@@ -487,6 +487,12 @@ namespace Rpg.Runtime
         [ThreadStatic]
         private static bool interactionInProgress;
 
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStaticState()
+        {
+            interactionInProgress = false;
+        }
+
         public RpgMapLivingWorldService(
             RpgWorldMapId mapId,
             RpgMapExplorationTracker tracker,

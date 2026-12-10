@@ -197,6 +197,12 @@ namespace Rpg.Runtime
         // synchronous settlement across instances on the current thread.
         [ThreadStatic] private static bool _studyInProgress;
 
+        [UnityEngine.RuntimeInitializeOnLoadMethod(UnityEngine.RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStaticState()
+        {
+            _studyInProgress = false;
+        }
+
         public RpgMapThreatCodexService(
             Func<string, int> getInt = null,
             Action<string, int> setInt = null,

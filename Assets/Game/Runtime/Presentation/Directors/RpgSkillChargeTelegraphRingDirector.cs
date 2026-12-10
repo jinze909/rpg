@@ -53,6 +53,12 @@ namespace Rpg.Runtime
         private float _chargeProgress;
         private bool _isShowing;
 
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStaticState()
+        {
+            _instance = null;
+        }
+
         public static RpgSkillChargeTelegraphRingDirector Instance
         {
             get

@@ -148,6 +148,12 @@ namespace Rpg.Runtime
         private readonly Dictionary<string, float> _buffExpiryByItemId =
             new Dictionary<string, float>(StringComparer.Ordinal);
 
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStaticState()
+        {
+            _consumeInProgress = false;
+        }
+
         public RpgMapFieldSupplyUseService(
             Func<string, int> getInt = null,
             Action<string, int> setInt = null,

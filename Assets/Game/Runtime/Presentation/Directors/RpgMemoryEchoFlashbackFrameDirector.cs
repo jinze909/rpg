@@ -51,6 +51,12 @@ namespace Rpg.Runtime
         private bool _isActive;
         private bool _isExiting;
 
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStaticState()
+        {
+            _instance = null;
+        }
+
         public static RpgMemoryEchoFlashbackFrameDirector Instance
         {
             get

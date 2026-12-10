@@ -198,11 +198,6 @@ namespace Rpg.Runtime
             SetRenderersEnabled(false);
         }
 
-        public static float SnapScalar(float value)
-        {
-            return Mathf.Round(value * PixelsPerUnit) / PixelsPerUnit;
-        }
-
         public static void ReleaseCachedSprites()
         {
             DestroyObjectSafe(ref s_crescentSprite);

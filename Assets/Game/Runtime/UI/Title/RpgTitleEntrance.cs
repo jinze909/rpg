@@ -281,7 +281,7 @@ namespace Rpg.Runtime
                 return authored;
 
             string keyboard = RpgInputAdapter.EntryKeyboardShortcutLabel();
-            var entry = Resources.Load<InputActionAsset>("Input/RpgControls")
+            var entry = Resources.Load<InputActionAsset>(RpgInputAdapter.ResourcePath)
                 ?.FindActionMap("Entry", false)?.FindAction("Interact", false);
             string gamepad = string.Empty;
             if (entry != null)

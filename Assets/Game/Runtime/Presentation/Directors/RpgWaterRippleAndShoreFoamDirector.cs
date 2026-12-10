@@ -51,6 +51,12 @@ namespace Rpg.Runtime
         private bool _isActive;
         private bool _isFadingOut;
 
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStaticState()
+        {
+            _instance = null;
+        }
+
         public static RpgWaterRippleAndShoreFoamDirector Instance
         {
             get

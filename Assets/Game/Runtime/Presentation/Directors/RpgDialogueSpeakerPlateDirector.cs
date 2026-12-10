@@ -56,6 +56,12 @@ namespace Rpg.Runtime
         private float _visibilityProgress;
         private bool _isShowing;
 
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStaticState()
+        {
+            _instance = null;
+        }
+
         public static RpgDialogueSpeakerPlateDirector Instance
         {
             get
