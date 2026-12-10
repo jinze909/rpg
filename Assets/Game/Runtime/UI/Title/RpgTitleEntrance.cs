@@ -91,8 +91,6 @@ namespace Rpg.Runtime
         private const float OutcomeRefreshInterval = 0.20f;
         private string shownPreludeProgressKey;
         private string shownReturnSummary;
-        private bool shownRescueSettled;
-        private string shownRescuerExperience = string.Empty;
 
         public string ReturnSummaryText => outcomeText != null ? outcomeText.text : string.Empty;
         public bool MemorialSquareOpen => currentMemorial != null;
@@ -964,54 +962,14 @@ namespace Rpg.Runtime
                 return;
 
             // A developer tool may supply its own last-exit summary; the
-            // title neither reads nor interprets that tool's state.
+            // title neither reads nor interprets that tool's state. Without a
+            // registered source (every player session) the line stays empty.
             string returnSummary = ReturnSummarySource?.Invoke() ?? string.Empty;
-            bool rescueSettled = EchoWellOrkParty.RescueSettled;
-            // Read the banked progress from the actual ORK player group.
-            // The result screen may outlive a replay or scene transition:
-            // never invent a duplicate UI experience balance.
-            string rescuerExperience = rescueSettled ? ReadRescuerExperience() : string.Empty;
-            if (!force && rescueSettled == shownRescueSettled &&
-                rescuerExperience == shownRescuerExperience &&
-                returnSummary == shownReturnSummary)
+            if (!force && returnSummary == shownReturnSummary)
                 return;
 
-            shownRescueSettled = rescueSettled;
-            shownRescuerExperience = rescuerExperience;
             shownReturnSummary = returnSummary;
             outcomeText.text = returnSummary;
-            if (rescueSettled)
-            {
-                outcomeText.text += (outcomeText.text.Length > 0 ? "\n" : "") +
-                    string.Format(RpgUiLocalization.Get("entry.rescue_experience"),
-                        EchoWellOrkParty.RescueExperience);
-                if (rescuerExperience.Length > 0)
-                    outcomeText.text += "\n" + rescuerExperience;
-            }
-        }
-
-        private static string ReadRescuerExperience()
-        {
-            if (!ORK.Initialized || ORK.Game?.PlayerHandler == null)
-                return string.Empty;
-            Group group = ORK.Game.PlayerHandler.GetGroup(0);
-            var members = group?.GetGroup();
-            if (members == null || members.Count != 3)
-                return string.Empty;
-
-            var amount = new string[members.Count];
-            for (int i = 0; i < members.Count; i++)
-            {
-                if (members[i] == null)
-                    return string.Empty;
-                amount[i] = members[i].Status[OrkPartyBridge.ExperienceStatus].GetValue()
-                    .ToString("0.##", System.Globalization.CultureInfo.InvariantCulture);
-            }
-            // "Rescuer" is already authored in the single saved EN/zh UI
-            // StringTables. Numbers come directly from ORK, not an extra
-            // wallet, Makinom flag, or PlayerPrefs shadow-save.
-            return RpgUiLocalization.Get("battle.rescuer") +
-                " 1-3: " + string.Join(" / ", amount);
         }
 
         // Developer tools (see the sandbox's own entry) may leave the title
