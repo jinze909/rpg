@@ -9,7 +9,12 @@ namespace Rpg.Runtime
     {
         WhitewaterSolo,
         WhitewaterBridgehead,
-        EchoWellParty
+        EchoWellParty,
+        // Neutral mode for every ORK battle that did not explicitly opt in to
+        // Echo Well presentation (EchoWellBattlePresentationScope): no
+        // lock-break HUD, no Echo Well subtitle. Appended to keep the
+        // existing numeric values stable.
+        Generic
     }
 
     public enum RecommendedCommand
@@ -21,7 +26,9 @@ namespace Rpg.Runtime
 
     /// <summary>
     /// Live runtime combat clash VFX director strictly subordinate to ORK 3.
-    /// Watches authoritative OrkPartyBridge HP/guard transitions and renders
+    /// Watches the authoritative HP/guard transitions of the OrkPartyBridge the
+    /// Echo Well trial explicitly registered in EchoWellBattlePresentationScope
+    /// (no other ORK battle is observed) and renders
     /// layered pixel-art crescent slash arcs, white-hot impact cores, shockwave
     /// rings, directional pixel sparks, bevelled shield ward pulses, drift-free
     /// squash-and-stretch status-card recoil with white hit-flash, and solo-vs-party
@@ -105,14 +112,33 @@ namespace Rpg.Runtime
                 RestorePulsedButton();
         }
 
-        public static BattleContextMode DetectContext(bool whitewaterActive, int allyCount)
+        /// <summary>
+        /// Echo Well presentation is explicit opt-in: a non-Whitewater battle
+        /// is <see cref="BattleContextMode.EchoWellParty"/> only when
+        /// <paramref name="echoWellTrialRegistered"/> is true (see
+        /// <see cref="EchoWellBattlePresentationScope"/>). Ally count alone
+        /// never implies Echo Well; the fallback is <see cref="BattleContextMode.Generic"/>.
+        /// </summary>
+        public static BattleContextMode DetectContext(bool whitewaterActive, int allyCount,
+            bool echoWellTrialRegistered = false)
         {
             if (whitewaterActive)
                 return allyCount <= 1
                     ? BattleContextMode.WhitewaterSolo
                     : BattleContextMode.WhitewaterBridgehead;
-            return BattleContextMode.EchoWellParty;
+            return echoWellTrialRegistered
+                ? BattleContextMode.EchoWellParty
+                : BattleContextMode.Generic;
         }
+
+        /// <summary>
+        /// <see cref="DetectContext"/> for <paramref name="party"/>'s battle,
+        /// reading the explicit Echo Well registration for that exact party.
+        /// </summary>
+        public static BattleContextMode DetectContextFor(OrkPartyBridge party,
+            bool whitewaterActive, int allyCount) =>
+            DetectContext(whitewaterActive, allyCount,
+                EchoWellBattlePresentationScope.IsRegisteredFor(party));
 
         public static string FormatContextSubtitle(BattleContextMode mode, bool zh)
         {
@@ -130,6 +156,9 @@ namespace Rpg.Runtime
                     return zh
                         ? "钟岭声井 · 声学协同救援"
                         : "ECHO WELL · ACOUSTIC RESCUE FORMATION";
+                case BattleContextMode.Generic:
+                    // Neutral: no story framing is claimed for an unregistered battle.
+                    return string.Empty;
                 default:
                     throw new ArgumentOutOfRangeException(nameof(mode));
             }
@@ -209,7 +238,10 @@ namespace Rpg.Runtime
             UpdateEffects(dt);
             UpdateRecoils(dt);
 
-            OrkPartyBridge party = FindFirstObjectByType<OrkPartyBridge>();
+            // The fixed slash/recoil layout belongs to the Echo Well trial HUD.
+            // Observe only the explicitly registered trial party: no per-frame
+            // scene-wide scan, and no Echo Well VFX on any other ORK battle.
+            OrkPartyBridge party = EchoWellBattlePresentationScope.Owner;
             bool active = party != null && party.BattleInProgress && party.RoleEncounter == null &&
                 !WhitewaterDefenseEncounter.OwnsBattlePresentation(party);
             if (!active)

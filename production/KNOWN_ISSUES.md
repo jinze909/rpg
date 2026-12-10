@@ -150,7 +150,7 @@
 ## S00-RETIRE-001 · 旧 S00 锁破规则退役后的残留（2026-12-09）
 
 - 类型与状态。PR #2269 删除了 S00 三声钟 / 锁破规则；以下只剩测试使用或只在兜底路径出现，留待后续候选。
-- 残留。① `RpgLargeMapLayouts.WhitewaterCrossingMapLayout`、`RpgLargeMapChunkRenderer.BuildForWhitewaterCrossing`、`RpgLargeMapMinimapAndBeaconHud.BuildForWhitewaterCrossing` 运行时已无调用者；② `RpgPixelArtManifest.bladeRepelTrailFrames` 及 `S00PlayerParry` 等精灵只被清单引用，删字段需连同 asset 与精灵来源；③ `BattleClashVfxDirector.FormatContextSubtitle` 对推断为白水渡的兜底战斗仍显示 "HOLD UNTIL THE THIRD BELL" 副标题，需叙事确认后处理。
+- 残留。① `RpgLargeMapLayouts.WhitewaterCrossingMapLayout`、`RpgLargeMapChunkRenderer.BuildForWhitewaterCrossing`、`RpgLargeMapMinimapAndBeaconHud.BuildForWhitewaterCrossing` 运行时已无调用者；② `RpgPixelArtManifest.bladeRepelTrailFrames` 及 `S00PlayerParry` 等精灵只被清单引用，删字段需连同 asset 与精灵来源；③ `BattleClashVfxDirector.FormatContextSubtitle` 仍保留白水渡的 "HOLD UNTIL THE THIRD BELL" 副标题文案，但 #2281 之后只有声井试验场登记的战斗会激活该 director，运行时已无调用方显示它，清理时一并删除。
 - 证据缺口。非声井、非白水渡的单人兜底 ORK 战斗不再显示旧三声钟 HUD；这条可见变化没有对应截图，记为未运行。
 
 ## S00-FX-001 · S00 教学战斗特效的已知限制（2026-12-09）

@@ -9,14 +9,24 @@ namespace Rpg.Tests.Editor
     public sealed class BattleClashVfxDirectorTests
     {
         [Test]
-        public void DetectContextDistinguishesSoloWhitewaterFromPartyEchoWell()
+        public void DetectContextDistinguishesSoloWhitewaterFromRegisteredEchoWellParty()
         {
             Assert.That(BattleClashVfxDirector.DetectContext(whitewaterActive: true, allyCount: 1),
                 Is.EqualTo(BattleContextMode.WhitewaterSolo));
             Assert.That(BattleClashVfxDirector.DetectContext(whitewaterActive: true, allyCount: 3),
                 Is.EqualTo(BattleContextMode.WhitewaterBridgehead));
+            // Three allies alone never imply the Echo Well trial.
             Assert.That(BattleClashVfxDirector.DetectContext(whitewaterActive: false, allyCount: 3),
-                Is.EqualTo(BattleContextMode.EchoWellParty));
+                Is.EqualTo(BattleContextMode.Generic));
+            Assert.That(BattleClashVfxDirector.DetectContext(whitewaterActive: false, allyCount: 3,
+                echoWellTrialRegistered: true), Is.EqualTo(BattleContextMode.EchoWellParty));
+            // Whitewater framing still wins for S00 even if a stale flag is passed.
+            Assert.That(BattleClashVfxDirector.DetectContext(whitewaterActive: true, allyCount: 3,
+                echoWellTrialRegistered: true), Is.EqualTo(BattleContextMode.WhitewaterBridgehead));
+            Assert.That(BattleClashVfxDirector.FormatContextSubtitle(
+                BattleContextMode.Generic, zh: true), Is.Empty);
+            Assert.That(BattleClashVfxDirector.FormatContextSubtitle(
+                BattleContextMode.EchoWellParty, zh: false), Does.Contain("ECHO WELL"));
 
             Assert.That(BattleClashVfxDirector.FormatContextSubtitle(
                 BattleContextMode.WhitewaterSolo, zh: true), Does.Contain("独守渡口"));
