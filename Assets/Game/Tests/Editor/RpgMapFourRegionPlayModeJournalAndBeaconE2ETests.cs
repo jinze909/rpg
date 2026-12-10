@@ -1,7 +1,10 @@
+using System.Collections;
 using System.Collections.Generic;
 using NUnit.Framework;
 using Rpg.Runtime;
+using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.TestTools;
 using UnityEngine.UI;
 
 namespace Rpg.Tests.Editor
@@ -111,6 +114,59 @@ namespace Rpg.Tests.Editor
                     Object.DestroyImmediate(host);
                 }
             }
+        }
+
+        [UnityTest]
+        public IEnumerator TrackingQuestBuildsOneSkinnedJournalRowSet()
+        {
+            EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            yield return new EnterPlayMode(expectDomainReload: true);
+
+            var host = new GameObject("Live journal first-frame evidence");
+            var ctrl = host.AddComponent<RpgMapPlayModeController>();
+            try
+            {
+                ctrl.Initialize(overrideMap: RpgWorldMapId.MineCamp,
+                    saveStorage: new RpgMapInMemorySaveSlotStorage(),
+                    overrideTileSlices: new Sprite[] { null });
+                ctrl.ProcessInputFrame(new RpgMapInputFrame
+                    { RequestedModalToggle = RpgMapModalKind.QuestJournal }, 0f);
+                var session = ctrl.Bootstrapper.Driver.Facade.Session;
+                var journal = session.JournalPanel;
+                Assert.That(journal.IsVisible, Is.True);
+                Transform card = journal.RootObject.transform.Find("JournalPanel");
+                RpgMapPlayModeControllerTests.AssertSkinDecoration(card, RpgLiveUiArtSkinOverhaul.PanelFrameName);
+                var tab = card.Find("TabBar/Tab_ActiveQuests");
+                RpgMapPlayModeControllerTests.AssertSkinDecoration(tab, RpgLiveUiArtSkinOverhaul.ButtonRimName);
+                var viewport = card.Find("Rows");
+                Assert.That(viewport.GetComponent<Image>().sprite, Is.Null);
+                Assert.That(viewport.GetComponent<Image>().raycastTarget, Is.True);
+                var rows = viewport.Find("Content");
+                FindInteractableRow(rows, "QuestRow_", out string quest, out Button previous);
+                Assert.That(previous, Is.Not.Null);
+                RpgMapPlayModeControllerTests.AssertSkinDecoration(previous.transform, RpgLiveUiArtSkinOverhaul.ButtonRimName);
+
+                int rowCount = journal.DisplayedRowCount;
+                int childrenBeforeTrack = rows.childCount;
+                previous.onClick.Invoke();
+                Assert.That(session.Host.Tracker.TrackedQuestId, Is.EqualTo(quest));
+                Assert.That(previous.gameObject.activeInHierarchy, Is.False);
+                Assert.That(rows.childCount - childrenBeforeTrack, Is.EqualTo(rowCount),
+                    "Deferred destruction leaves retired rows under Content until the frame ends. Tracking creates one replacement set.");
+                FindInteractableRow(rows, "QuestRow_", out string rebuiltQuest, out Button current);
+                Assert.That(current, Is.Not.Null);
+                Assert.That(rebuiltQuest, Is.EqualTo(quest));
+                Assert.That(current.GetComponentInChildren<Text>().text, Is.EqualTo("追踪中"));
+                RpgMapPlayModeControllerTests.AssertSkinDecoration(current.transform, RpgLiveUiArtSkinOverhaul.ButtonRimName);
+                EchoWellSmokeHost.CaptureStoryCanvas(journal.RootObject.GetComponent<Canvas>(), "world-journal-tracked-first-frame");
+            }
+            finally
+            {
+                ctrl.Shutdown();
+                Object.Destroy(host);
+            }
+
+            yield return new ExitPlayMode();
         }
 
         private static void FindInteractableRow(

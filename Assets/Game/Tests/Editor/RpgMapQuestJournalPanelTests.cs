@@ -84,6 +84,9 @@ namespace Rpg.Tests.Editor
             var tabs = (RectTransform)panelRect.Find("TabBar");
             var scroll = panelRect.Find("Rows").GetComponent<ScrollRect>();
             Transform firstRow = scroll.content.GetChild(0);
+            RpgMapPlayModeControllerTests.AssertSkinDecoration(panelRect, RpgLiveUiArtSkinOverhaul.PanelFrameName);
+            RpgMapPlayModeControllerTests.AssertSkinDecoration(firstRow.Find("ActionButton"),
+                RpgLiveUiArtSkinOverhaul.ButtonRimName);
             var cameraObject = new GameObject("Journal portrait evidence", typeof(Camera));
             var portrait = RenderTexture.GetTemporary(320, 800, 24);
             var desktop = RenderTexture.GetTemporary(960, 540, 24);
