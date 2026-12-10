@@ -141,7 +141,8 @@ namespace Rpg.Runtime
                 HandleRollCallConfirmed,
                 defaultBoardedCount,
                 fallbackBoardedCount,
-                defaultYidaChoice);
+                defaultYidaChoice,
+                taoJiRescuedInScene);
             return true;
         }
 
