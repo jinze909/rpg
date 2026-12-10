@@ -56,7 +56,7 @@ namespace Rpg.Runtime
             return new RpgLargeMapExplorerController(
                 layout.Width, layout.Height, layout.CameraBounds,
                 new Vector2(layout.PlayerSpawn.x + 0.5f, layout.PlayerSpawn.y + 0.5f),
-                (x, y) => EchoWellLargeMapLayout.IsWalkable(layout.Tiles[x, y], isGateOpen()),
+                (x, y) => RpgTileWalkability.IsWalkable(layout.Tiles[x, y], isGateOpen()),
                 layout.Zones, triggers, moveSpeedTilesPerSecond);
         }
 
