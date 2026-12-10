@@ -174,12 +174,29 @@ namespace Rpg.Tests.Editor
             foreach (var spec in RpgExpandedWorldScale.AllSpecs)
             {
                 var root = new GameObject("ChineseStatusOverlay_" + spec.MapId);
+                string previousLanguage = RpgUiLocalization.Language;
                 try
                 {
+                    RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                     using (var boot = new RpgMapSceneBootstrapper(
                         initialMapId: spec.MapId, overrideTileSlices: new Sprite[] { null }))
                     using (var overlay = new RpgMapStatusOverlayHud(root.transform))
                     {
+                        var facade = boot.Driver.Facade;
+                        var atmosphere = facade.Atmosphere;
+                        atmosphere.SetWeather(spec.MapId, RpgMapWeatherKind.GaleStorm);
+                        var snapshot = atmosphere.GetSnapshot(spec.MapId);
+                        Assert.AreEqual(RpgMapWeatherKind.GaleStorm, snapshot.Weather);
+                        string zhAtmosphere = snapshot.FormattedClock + " " + snapshot.PhaseDisplayName +
+                                              " · " + snapshot.WeatherDisplayName;
+                        string expectedEnglishWeather = spec.MapId switch
+                        {
+                            RpgWorldMapId.EchoWell => "Valley gale",
+                            RpgWorldMapId.RedSaltHarbor => "Salt-tide gale",
+                            RpgWorldMapId.WhitewaterCrossing => "River gale",
+                            RpgWorldMapId.MineCamp => "Mine sandstorm",
+                            _ => throw new System.ArgumentOutOfRangeException(nameof(spec.MapId))
+                        };
                         Assert.IsTrue(overlay.SyncFromDriver(boot.Driver), spec.MapId.ToString());
                         var overlayRoot = root.transform.Find("MapStatusOverlayHud");
                         var canvas = overlayRoot.GetComponent<Canvas>();
@@ -188,16 +205,30 @@ namespace Rpg.Tests.Editor
                         foreach (Text label in labels)
                             Assert.AreSame(expectedFont, label.font, label.name);
                         Assert.IsNotEmpty(overlay.EnvironmentReadout);
-                        StringAssert.Contains(StatusHudExpectedCopy.SaltSilver, overlay.WaypointAndEconomyReadout);
-                        StringAssert.Contains(StatusHudExpectedCopy.Explored, overlay.WaypointAndEconomyReadout);
+                        StringAssert.Contains("盐银", overlay.WaypointAndEconomyReadout);
+                        StringAssert.Contains("探索度", overlay.WaypointAndEconomyReadout);
+                        StringAssert.DoesNotContain("Salt-Silver", overlay.WaypointAndEconomyReadout);
+                        StringAssert.DoesNotContain("Explored", overlay.WaypointAndEconomyReadout);
                         foreach (char glyph in "盐银探索度航点")
                             Assert.IsTrue(expectedFont.HasCharacter(glyph), "Missing glyph: " + glyph);
                         foreach (Graphic graphic in overlayRoot.GetComponentsInChildren<Graphic>(true))
                             Assert.IsFalse(graphic.raycastTarget, graphic.name);
+                        StringAssert.Contains(zhAtmosphere, overlay.EnvironmentReadout);
+                        StringAssert.DoesNotContain(" · " + expectedEnglishWeather, overlay.EnvironmentReadout);
                         Canvas.ForceUpdateCanvases();
                         EchoWellSmokeHost.CaptureStoryCanvas(canvas, "map-status-overlay-chinese-" + spec.MapId);
 
+                        RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                         Assert.IsTrue(overlay.SyncFromDriver(boot.Driver));
+                        StringAssert.Contains(snapshot.FormattedClock + " ", overlay.EnvironmentReadout);
+                        StringAssert.Contains(" · " + expectedEnglishWeather, overlay.EnvironmentReadout);
+                        StringAssert.DoesNotContain(zhAtmosphere, overlay.EnvironmentReadout);
+                        StringAssert.Contains("Salt-Silver", overlay.WaypointAndEconomyReadout);
+                        StringAssert.Contains("Explored", overlay.WaypointAndEconomyReadout);
+                        StringAssert.DoesNotContain("盐银", overlay.WaypointAndEconomyReadout);
+                        StringAssert.DoesNotContain("探索度", overlay.WaypointAndEconomyReadout);
+                        Canvas.ForceUpdateCanvases();
+                        EchoWellSmokeHost.CaptureStoryCanvas(canvas, "map-status-overlay-english-" + spec.MapId);
                         foreach (Text label in labels)
                             Assert.AreSame(expectedFont, label.font, label.name);
                     }
@@ -205,6 +236,7 @@ namespace Rpg.Tests.Editor
                 }
                 finally
                 {
+                    RpgUiLocalization.SetLanguage(previousLanguage);
                     UnityEngine.Object.DestroyImmediate(root);
                 }
             }
