@@ -181,6 +181,13 @@ namespace Rpg.Tests.Editor
                             Assert.That(cardName.text, Does.StartWith(string.Format(
                                 RpgUiLocalization.Get("s00.tutorial.card.enemy", RpgUiLocalization.Chinese), 1)));
                             turnIndicator.Sample("T2 chinese chooser");
+                            float chineseDeadline = Time.realtimeSinceStartup + 5f;
+                            while (turnIndicator.ChinesePlayerFrames == 0 &&
+                                Time.realtimeSinceStartup < chineseDeadline)
+                            {
+                                yield return null;
+                                turnIndicator.Sample("T2 chinese chooser");
+                            }
                         }
                         finally
                         {
@@ -596,6 +603,8 @@ namespace Rpg.Tests.Editor
             private int stingerHiddenFrames;
             private int playerPhaseFrames;
             private int chinesePlayerFrames;
+
+            public int ChinesePlayerFrames => chinesePlayerFrames;
             private bool observedPlayerPhaseAfterEnemy;
 
             public TurnIndicatorObserver(Session session)
@@ -728,6 +737,9 @@ namespace Rpg.Tests.Editor
                     $"enemyLabels=[{labels}]");
                 Assert.That(stingerHiddenFrames, Is.GreaterThan(0),
                     "S00 optimal line must positively exercise battle stinger suppression.");
+                Assert.That(chinesePlayerFrames, Is.GreaterThan(0),
+                    $"S00 optimal line must positively observe the Chinese PlayerPhase label during T2; " +
+                    $"playerFrames={playerPhaseFrames}, stingerFrames={stingerFrames}, stingerHiddenFrames={stingerHiddenFrames}.");
                 Assert.That(observedEnemyLabels, Is.Not.Empty,
                     "S00 optimal line must display at least one live EnemyPhase turn indicator label.");
                 Assert.That(observedEnemySlots.Any(slot => slot > 0), Is.True,
