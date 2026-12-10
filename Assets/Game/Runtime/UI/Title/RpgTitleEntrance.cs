@@ -154,16 +154,16 @@ namespace Rpg.Runtime
             RpgUiTheme.FitReferenceArea(scaler);
             canvas.gameObject.AddComponent<GraphicRaycaster>();
 
-            titleText = EchoWellView.AddLabel(canvas.transform, "ECHO WELL SIGNAL TRIAL", 32,
+            titleText = RpgUiLabels.AddLabel(canvas.transform, "ECHO WELL SIGNAL TRIAL", 32,
                 new Color(0.86f, 0.93f, 0.97f), new Vector2(0f, 70f), new Vector2(520f, 48f));
             // Only this heading is eligible for the title crest; other labels keep their generic name.
             titleText.gameObject.name = "EchoWell entry title heading";
 
             // The title offers only the story and ordinary settings. The
             // developer EchoWell trial has no button, prompt or shortcut here.
-            footerText = EchoWellView.AddLabel(canvas.transform, "CLICK / ENTER / PAD A TO BEGIN", 15,
+            footerText = RpgUiLabels.AddLabel(canvas.transform, "CLICK / ENTER / PAD A TO BEGIN", 15,
                 new Color(0.65f, 0.78f, 0.83f), new Vector2(0f, -65f), new Vector2(440f, 28f));
-            outcomeText = EchoWellView.AddLabel(canvas.transform, "", 17,
+            outcomeText = RpgUiLabels.AddLabel(canvas.transform, "", 17,
                 new Color(0.58f, 0.88f, 0.76f), new Vector2(0f, -126f), new Vector2(600f, 64f));
 
             // Player-facing control for the existing persistent SFX mixer bus.
@@ -179,7 +179,7 @@ namespace Rpg.Runtime
             sfxButton = sfxObject.GetComponent<Button>();
             sfxButton.navigation = new Navigation { mode = Navigation.Mode.Automatic };
             sfxButton.onClick.AddListener(ToggleSfx);
-            sfxText = EchoWellView.AddLabel(sfxRect, "", 16,
+            sfxText = RpgUiLabels.AddLabel(sfxRect, "", 16,
                 new Color(0.80f, 0.91f, 0.93f), Vector2.zero, new Vector2(314f, 36f));
 
             // Let keyboard and gamepad users select their language BEFORE
@@ -196,7 +196,7 @@ namespace Rpg.Runtime
             languageButton = languageObject.GetComponent<Button>();
             languageButton.navigation = new Navigation { mode = Navigation.Mode.Automatic };
             languageButton.onClick.AddListener(RpgUiLocalization.Toggle);
-            languageText = EchoWellView.AddLabel(languageRect, "", 16,
+            languageText = RpgUiLabels.AddLabel(languageRect, "", 16,
                 new Color(0.80f, 0.91f, 0.93f), Vector2.zero, new Vector2(198f, 36f));
             // The story entry: the title's primary (and default-focused) action.
             var prologueObject = new GameObject("S00 Whitewater prologue button",
@@ -208,7 +208,7 @@ namespace Rpg.Runtime
             prologueObject.GetComponent<Image>().color = new Color(0.15f, 0.24f, 0.30f);
             prologueButton = prologueObject.GetComponent<Button>();
             prologueButton.onClick.AddListener(OpenPrelude);
-            var prologueLabel = EchoWellView.AddLabel(prologueRect,
+            var prologueLabel = RpgUiLabels.AddLabel(prologueRect,
                 RpgUiLocalization.Get("entry.whitewater_prologue"), 17,
                 new Color(0.98f, 0.80f, 0.52f), Vector2.zero, new Vector2(242f, 33f));
             // The compact 220px button must fit both authored languages;
@@ -494,7 +494,7 @@ namespace Rpg.Runtime
             rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0.5f);
             rect.sizeDelta = new Vector2(168f, 36f);
             go.GetComponent<Image>().color = new Color(0.15f, 0.24f, 0.30f);
-            label = EchoWellView.AddLabel(rect, "", 15,
+            label = RpgUiLabels.AddLabel(rect, "", 15,
                 new Color(0.85f, 0.92f, 0.94f), Vector2.zero, new Vector2(132f, 30f));
             label.resizeTextForBestFit = true;
             label.resizeTextMinSize = 11;
@@ -826,7 +826,7 @@ namespace Rpg.Runtime
             var titleShadow = titleText.gameObject.AddComponent<Shadow>();
             titleShadow.effectColor = new Color(0.08f, 0.05f, 0.02f, 0.95f);
             titleShadow.effectDistance = new Vector2(3f, -3f);
-            subtitleText = EchoWellView.AddLabel(canvas, "", 15, new Color(0.74f, 0.72f, 0.66f, 1f),
+            subtitleText = RpgUiLabels.AddLabel(canvas, "", 15, new Color(0.74f, 0.72f, 0.66f, 1f),
                 Vector2.zero, new Vector2(560f, 24f));
             subtitleText.gameObject.name = "EchoWell entry subtitle";
             subtitleText.raycastTarget = false;

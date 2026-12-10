@@ -2363,7 +2363,7 @@ namespace Rpg.Runtime
         private static Text Label(Transform parent, string message, int fontSize,
             Vector2 pos, Vector2 size, Color color)
         {
-            Text label = EchoWellView.AddLabel(parent, message, fontSize, color, pos, size);
+            Text label = RpgUiLabels.AddLabel(parent, message, fontSize, color, pos, size);
             label.font = RpgUiLocalization.PresentationFont(label.font);
             label.resizeTextForBestFit = true;
             label.resizeTextMinSize = Mathf.Max(12, fontSize - 5);

@@ -99,7 +99,7 @@ namespace Rpg.Runtime
             Color? color = null)
         {
             if (parent == null) throw new ArgumentNullException(nameof(parent));
-            var result = EchoWellView.AddLabel(parent, "", fontSize,
+            var result = RpgUiLabels.AddLabel(parent, "", fontSize,
                 color ?? DefaultInkColor, position, dimensions);
             result.resizeTextForBestFit = true;
             result.resizeTextMinSize = 10;
