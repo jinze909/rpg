@@ -1132,14 +1132,15 @@ namespace Rpg.Runtime
         private Button DefaultStoryButton => continueButton != null ? continueButton : prologueButton;
 
         /// <summary>
-        /// "Begin the story": straight into S00, or, when a saved story could
-        /// be continued, first ask whether to start over.
+        /// "Begin the story": straight into S00 unless the new voyage would
+        /// overwrite existing outbound progress, even when it cannot resume.
         /// </summary>
         public void BeginStoryFromTitle()
         {
             if (!CanOpenStory)
                 return;
-            if (ReturnStoryResume.Evaluate() != ReturnStoryResumePoint.None)
+            var variables = Maki.Initialized ? Maki.Game?.Variables : null;
+            if (variables != null && ReturnOpeningContinuation.HasPreviousOutboundFacts(key => variables.GetInt(key)))
             {
                 OpenStartOverConfirmation();
                 return;
