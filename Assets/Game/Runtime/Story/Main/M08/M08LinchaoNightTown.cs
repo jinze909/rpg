@@ -190,9 +190,11 @@ namespace Rpg.Runtime
                 }
                 else
                 {
+                    // The quay-steps spot depends on the host's view of this
+                    // town, which only exists once Begin returns: the host
+                    // calls RefreshSpots right after the assignment.
                     town.FallNight(world);
                     town.phase = M08NightTownPhase.Walking;
-                    town.RefreshSpots();
                 }
             }
             catch
@@ -222,7 +224,7 @@ namespace Rpg.Runtime
                 world.AddResident(QuayStepsMarker, 0, ShenLiKey, sprite, Color.white, false);
         }
 
-        private void RefreshSpots()
+        public void RefreshSpots()
         {
             if (IsDisposed)
                 return;

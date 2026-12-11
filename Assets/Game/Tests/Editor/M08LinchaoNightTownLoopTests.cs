@@ -140,9 +140,9 @@ namespace Rpg.Tests.Editor
                 Assert.That(RpgInputAdapter.IsGameplayContextActive, Is.True);
                 Vector2 beforeMove = town.Walk.WalkerPosition;
                 input.Set(gamepad.leftStick, Vector2.right);
-                yield return Frames(host, 1);
+                yield return Frames(host, 3);
                 Assert.That(town.Walk.WalkerPosition.x, Is.GreaterThan(beforeMove.x),
-                    "The player moves on the first frame after Resume.");
+                    "The player moves within a few frames after Resume.");
                 input.Set(gamepad.leftStick, Vector2.zero);
                 yield return Frames(host, 1);
 

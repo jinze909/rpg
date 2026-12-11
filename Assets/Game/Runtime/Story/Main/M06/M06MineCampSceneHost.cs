@@ -333,6 +333,12 @@ namespace Rpg.Runtime
                         campaignEntry.TryOpenOptionalM08DockTruth(),
                     OpenNoticeFromNightTown,
                     holdAsBackdrop: next == ReturnMidgameStage.M08WorkshopOrder);
+                // ShenLiPresentAtDock reads nightTown, so the spots of a town
+                // that starts walking can only be offered after the
+                // assignment above. A workshop backdrop offers them when the
+                // walk resumes.
+                if (next != ReturnMidgameStage.M08WorkshopOrder)
+                    nightTown.RefreshSpots();
             }
             catch (Exception error)
             {
