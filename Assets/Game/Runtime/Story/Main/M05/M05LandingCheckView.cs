@@ -14,6 +14,9 @@ namespace Rpg.Runtime
     {
         private readonly GameObject canvasObject;
         private readonly RectTransform panel;
+        private readonly RectTransform panelBorder;
+        private readonly RectTransform panelBacking;
+        private bool portraitLayout;
         private readonly RpgPixelArtManifest artManifest;
         private readonly Image statusIcon;
         private readonly Text heading;
@@ -26,6 +29,7 @@ namespace Rpg.Runtime
         private bool disposed;
 
         public M05LandingReport Report => report;
+        public Text Heading => heading;
         public Text Summary => summary;
         public Button ConfirmButton => confirmButton;
         public RectTransform Panel => panel;
@@ -54,10 +58,10 @@ namespace Rpg.Runtime
             panel.anchoredPosition = new Vector2(0f, 114f);
 
             // Bottom safe-region panel with fine border and dark backing.
-            RpgUiTheme.CreatePanel(panel, "M05 landing border",
-                new Vector2(904f, 206f), new Color(0.64f, 0.56f, 0.42f, 1f));
-            RpgUiTheme.CreatePanel(panel, "M05 landing backing",
-                new Vector2(900f, 202f), new Color(0.06f, 0.09f, 0.11f, 0.97f));
+            panelBorder = RpgUiTheme.CreatePanel(panel, "M05 landing border",
+                new Vector2(904f, 206f), new Color(0.64f, 0.56f, 0.42f, 1f)).rectTransform;
+            panelBacking = RpgUiTheme.CreatePanel(panel, "M05 landing backing",
+                new Vector2(900f, 202f), new Color(0.06f, 0.09f, 0.11f, 0.97f)).rectTransform;
             statusIcon = RpgStoryArtResolver.CreateOrUpdatePixelIcon(
                 panel, "M05 landing status icon",
                 new Vector2(-372f, 20f), new Vector2(96f, 96f),
@@ -66,6 +70,7 @@ namespace Rpg.Runtime
             heading = RpgUiTheme.CreateLabel(panel, 19,
                 new Vector2(64f, 78f), new Vector2(714f, 30f), ink);
             heading.alignment = TextAnchor.MiddleLeft;
+            heading.horizontalOverflow = HorizontalWrapMode.Wrap;
             summary = RpgUiTheme.CreateLabel(panel, 16,
                 new Vector2(64f, 8f), new Vector2(714f, 112f), ink);
             summary.alignment = TextAnchor.MiddleLeft;
@@ -92,6 +97,45 @@ namespace Rpg.Runtime
             if (float.IsNaN(aspect) || float.IsInfinity(aspect) || aspect <= 0f)
                 return;
             RpgUiTheme.ApplyViewportAspectScale(panel, aspect);
+            bool portrait = aspect <= 0.60f;
+            if (portraitLayout == portrait)
+                return;
+            portraitLayout = portrait;
+
+            float height = portrait ? 520f : 206f;
+            panel.sizeDelta = panelBorder.sizeDelta = new Vector2(904f, height);
+            panelBacking.sizeDelta = new Vector2(900f, height - 4f);
+            panel.anchoredPosition = new Vector2(0f, portrait ? height * 0.5f + 10f : 114f);
+
+            SetRect(statusIcon.rectTransform,
+                portrait ? -362f : -372f, portrait ? 182f : 20f,
+                portrait ? 112f : 96f, portrait ? 112f : 96f);
+
+            SetRect(heading.rectTransform, 64f, portrait ? 182f : 78f, 714f, portrait ? 76f : 30f);
+            SetType(heading, portrait ? 30 : 19);
+
+            SetRect(summary.rectTransform,
+                portrait ? 0f : 64f, portrait ? -2f : 8f,
+                portrait ? 842f : 714f, portrait ? 232f : 112f);
+            summary.alignment = portrait ? TextAnchor.UpperLeft : TextAnchor.MiddleLeft;
+            SetType(summary, portrait ? 29 : 16);
+
+            SetRect((RectTransform)confirmButton.transform,
+                portrait ? 0f : 302f, portrait ? -196f : -79f,
+                portrait ? 842f : 222f, portrait ? 72f : 35f);
+            SetType(confirmLabel, portrait ? 28 : 16);
+        }
+
+        private static void SetRect(RectTransform rect, float x, float y, float width, float height)
+        {
+            rect.anchoredPosition = new Vector2(x, y);
+            rect.sizeDelta = new Vector2(width, height);
+        }
+
+        private static void SetType(Text label, int size)
+        {
+            label.fontSize = size;
+            label.resizeTextMaxSize = size;
         }
 
         public void Refresh()
@@ -127,7 +171,8 @@ namespace Rpg.Runtime
 
         private bool CanvasDestroyed()
         {
-            return canvasObject == null || panel == null || heading == null ||
+            return canvasObject == null || panel == null || panelBorder == null ||
+                panelBacking == null || statusIcon == null || heading == null ||
                 summary == null || confirmButton == null || confirmLabel == null;
         }
 
