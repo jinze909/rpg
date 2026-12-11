@@ -250,7 +250,9 @@ namespace Rpg.Runtime
 
         private static ReturnMainChapter ResolveActiveMainChapter(Func<string, int> getInt)
         {
-            if (!M07ExtractionFacts.TryRead(getInt, out M07ExtractionRecord? m07) || !m07.HasValue)
+            if (!M07ExtractionFacts.TryRead(getInt, out M07ExtractionRecord? m07) || !m07.HasValue ||
+                !M07ExtractionFacts.TryReadReturnVoyage(getInt, out M07ReturnVoyageOutcome voyage) ||
+                voyage == M07ReturnVoyageOutcome.NotPlayed)
                 return ReturnMainChapter.BeforeM08;
             if (!M08FirstWorldNoticeFacts.TryRead(getInt, out bool noticeRead) || !noticeRead)
                 return ReturnMainChapter.M08FirstWorldNotice;
