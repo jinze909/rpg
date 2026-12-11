@@ -183,21 +183,32 @@ namespace Rpg.Runtime
             if (narrowChoiceLayout == narrow) return;
             narrowChoiceLayout = narrow;
 
-            // The same bottom inset and text area are preserved, while the
-            // narrow layout makes room below the pager for three distinct rows.
-            float height = narrow ? 480f : 268f;
-            float addedHalf = (height - 268f) * 0.5f;
+            // Grow toward the top in portrait so the nameplate and the
+            // paginated text can be read without moving the decision targets.
+            const float wideHeight = 268f;
+            const float portraitChoicesHeight = 480f;
+            float height = narrow ? 552f : wideHeight;
+            float addedHalf = (height - wideHeight) * 0.5f;
+            float portraitReadingGrowth = narrow ? height - portraitChoicesHeight : 0f;
             panel.sizeDelta = panelBorder.sizeDelta = new Vector2(904f, height);
             panelBacking.sizeDelta = new Vector2(900f, height - 4f);
             panel.anchoredPosition = new Vector2(0f, 144f + addedHalf);
             heading.rectTransform.anchoredPosition = new Vector2(0f, 108f + addedHalf);
-            body.rectTransform.anchoredPosition = new Vector2(0f, 34f + addedHalf);
+            heading.rectTransform.sizeDelta = new Vector2(842f, narrow ? 42f : 30f);
+            heading.fontSize = heading.resizeTextMaxSize = narrow ? 33 : 21;
+            heading.resizeTextMinSize = narrow ? 30 : 10;
+
+            float textHeight = narrow ? 176f : 112f;
+            body.rectTransform.sizeDelta = new Vector2(842f, textHeight);
+            body.rectTransform.anchoredPosition = new Vector2(0f,
+                34f + addedHalf + (textHeight - 112f) * 0.5f - portraitReadingGrowth);
+            body.fontSize = body.resizeTextMaxSize = narrow ? 36 : 18;
 
             for (int i = 0; i < choiceButtons.Length; i++)
             {
                 var rect = (RectTransform)choiceButtons[i].transform;
                 rect.anchoredPosition = narrow
-                    ? new Vector2(0f, 20f - 92f * i)
+                    ? new Vector2(0f, 20f - portraitReadingGrowth * 0.5f - 92f * i)
                     : new Vector2((i - 1) * 282f, -86f);
                 rect.sizeDelta = narrow ? new Vector2(840f, 84f) : new Vector2(272f, 46f);
                 choiceLabels[i].resizeTextMinSize = narrow ? 22 : 14;
