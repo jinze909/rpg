@@ -14,6 +14,8 @@ namespace Rpg.Runtime
     {
         private readonly GameObject canvasObject;
         private readonly RectTransform panel;
+        private readonly RectTransform panelBorder;
+        private readonly RectTransform panelBacking;
         private readonly Text heading;
         private readonly Text body;
         private readonly Button[] choiceButtons = new Button[3];
@@ -30,8 +32,10 @@ namespace Rpg.Runtime
         private ST05HomeArrangement? pendingArrangement;
         private ST05ChengAssignment? pendingAssignment;
         private bool submitting;
+        private bool? portraitLayout;
         private bool disposed;
         private RpgDialoguePager pager;
+        private readonly Text nextLabel;
         // Presentation only: how the bed came off the stairs, shown next.
         private ST05BedResolution? lastBed;
 
@@ -93,10 +97,10 @@ namespace Rpg.Runtime
             panel.sizeDelta = new Vector2(904f, 256f);
             panel.anchoredPosition = new Vector2(0f, 138f);
 
-            RpgUiTheme.CreatePanel(panel, "ST05 two doors border",
-                new Vector2(904f, 256f), new Color(0.68f, 0.55f, 0.42f, 1f));
-            RpgUiTheme.CreatePanel(panel, "ST05 two doors backing",
-                new Vector2(900f, 252f), new Color(0.06f, 0.09f, 0.11f, 0.97f));
+            panelBorder = RpgUiTheme.CreatePanel(panel, "ST05 two doors border",
+                new Vector2(904f, 256f), new Color(0.68f, 0.55f, 0.42f, 1f)).rectTransform;
+            panelBacking = RpgUiTheme.CreatePanel(panel, "ST05 two doors backing",
+                new Vector2(900f, 252f), new Color(0.06f, 0.09f, 0.11f, 0.97f)).rectTransform;
             Color ink = new Color(0.93f, 0.89f, 0.81f, 1f);
 
             heading = RpgUiTheme.CreateLabel(panel, 19,
@@ -134,6 +138,9 @@ namespace Rpg.Runtime
             }, "Yu He", "郁禾", "Cheng Wu", "程午");
             pager.SpeakerPages = true;
             pager.HoldChoices(choiceButtons);
+            nextLabel = pager.NextButton != null
+                ? pager.NextButton.GetComponentInChildren<Text>(true)
+                : null;
 
             LayoutForViewportAspect((float)Mathf.Max(1, Screen.width) /
                 Mathf.Max(1, Screen.height));
@@ -146,6 +153,54 @@ namespace Rpg.Runtime
             if (disposed || IsDestroyedExternally()) return;
             if (float.IsNaN(aspect) || float.IsInfinity(aspect) || aspect <= 0f) return;
             RpgUiTheme.ApplyViewportAspectScale(panel, aspect);
+            bool portrait = aspect <= 0.60f;
+            if (portraitLayout == portrait)
+                return;
+            portraitLayout = portrait;
+
+            float height = portrait ? 780f : 256f;
+            panel.sizeDelta = panelBorder.sizeDelta = new Vector2(904f, height);
+            panelBacking.sizeDelta = new Vector2(900f, height - 4f);
+            panel.anchoredPosition = new Vector2(0f, portrait ? 400f : 138f);
+
+            SetRect(heading.rectTransform, 0f, portrait ? 342f : 102f, 842f, portrait ? 56f : 28f);
+            SetType(heading, portrait ? 32 : 19);
+
+            SetRect(body.rectTransform, 0f, portrait ? 136f : 38f, 842f, portrait ? 320f : 88f);
+            SetType(body, portrait ? 29 : 15);
+
+            var legacyPositions = new[]
+            {
+                new Vector2(-282f, -72f),
+                new Vector2(0f, -72f),
+                new Vector2(282f, -72f)
+            };
+            for (int i = 0; i < choiceButtons.Length; i++)
+            {
+                Vector2 pos = portrait ? new Vector2(0f, -138f - 86f * i) : legacyPositions[i];
+                SetRect((RectTransform)choiceButtons[i].transform, pos.x, pos.y,
+                    portrait ? 842f : 272f, portrait ? 72f : 38f);
+                SetType(choiceLabels[i], portrait ? 28 : 13);
+            }
+
+            var nextRect = (RectTransform)pager.NextButton.transform;
+            nextRect.pivot = portrait ? new Vector2(1f, 1f) : new Vector2(0.5f, 0.5f);
+            nextRect.sizeDelta = portrait ? new Vector2(180f, 72f) : new Vector2(64f, 26f);
+            SetType(nextLabel, portrait ? 30 : 14);
+            pager.ReserveNextControlFooter = portrait;
+            pager.Sync();
+        }
+
+        private static void SetRect(RectTransform rect, float x, float y, float width, float height)
+        {
+            rect.anchoredPosition = new Vector2(x, y);
+            rect.sizeDelta = new Vector2(width, height);
+        }
+
+        private static void SetType(Text label, int size)
+        {
+            label.fontSize = size;
+            label.resizeTextMaxSize = size;
         }
 
         public void Refresh()
@@ -463,7 +518,10 @@ namespace Rpg.Runtime
 
         private bool CanvasDestroyed()
         {
-            if (canvasObject == null || panel == null || heading == null || body == null)
+            if (canvasObject == null || panel == null ||
+                panelBorder == null || panelBacking == null ||
+                heading == null || body == null ||
+                pager == null || pager.NextButton == null || nextLabel == null)
                 return true;
             for (int i = 0; i < choiceButtons.Length; i++)
             {

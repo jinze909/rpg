@@ -17,6 +17,8 @@ namespace Rpg.Runtime
         private readonly M02MissingReturnReview review;
         private readonly GameObject canvasObject;
         private readonly RectTransform authoredView;
+        private readonly RectTransform backdrop;
+        private readonly RectTransform paper;
         private readonly RpgPixelArtManifest artManifest;
         private readonly Image documentIcon;
         private readonly Text heading;
@@ -35,6 +37,7 @@ namespace Rpg.Runtime
         private Action<M02MissingReturnOutcome> finished;
         private bool disposed;
         private bool delivered;
+        private bool portraitLayout;
 
         /// <summary>Smallest body text size on location (best fit never goes below it).</summary>
         public const int OnLocationMinTextSize = 14;
@@ -47,6 +50,8 @@ namespace Rpg.Runtime
         public bool OnLocation { get; }
 
         public M02MissingReturnReview Review => review;
+        public RectTransform AuthoredPanel => authoredView;
+        public Text HeadingText => heading;
         public Text Narrative => narrative;
         public Image DocumentIcon => documentIcon;
         public Button RequestButton => requestButton;
@@ -72,6 +77,10 @@ namespace Rpg.Runtime
             canvasObject = RpgUiTheme.CreateOverlayCanvas(
                 parent, "M02 missing-return canvas", 124, out authoredView,
                 new Color(0.04f, 0.06f, 0.08f, 0.98f));
+            backdrop = canvasObject.transform.Find(
+                "M02 missing-return canvas backdrop") as RectTransform;
+            paper = authoredView.Find(
+                "M02 missing-return canvas paper") as RectTransform;
             if (onLocation)
             {
                 // Han Qiao's lit door stays on screen: a dialogue box along
@@ -181,6 +190,63 @@ namespace Rpg.Runtime
             if (float.IsNaN(aspect) || float.IsInfinity(aspect) || aspect <= 0f)
                 return;
             RpgUiTheme.ApplyViewportAspectScale(authoredView, aspect);
+            if (OnLocation)
+                return;
+
+            bool portrait = aspect <= 0.60f;
+            if (portraitLayout == portrait)
+                return;
+            portraitLayout = portrait;
+
+            if (backdrop != null)
+                backdrop.sizeDelta = new Vector2(950f, portrait ? 1840f : 530f);
+            authoredView.sizeDelta = new Vector2(960f, portrait ? 1800f : 540f);
+            if (paper != null)
+                paper.sizeDelta = new Vector2(920f, portrait ? 1760f : 515f);
+
+            if (documentIcon != null)
+                SetRect(documentIcon.rectTransform,
+                    portrait ? -344f : -346f, portrait ? 770f : 64f,
+                    portrait ? 120f : 112f, portrait ? 120f : 112f);
+
+            SetRect(heading.rectTransform,
+                portrait ? 72f : 0f, portrait ? 770f : 210f,
+                portrait ? 680f : 835f, portrait ? 100f : 50f);
+            SetType(heading, portrait ? 32 : 25, !portrait);
+
+            SetRect(narrative.rectTransform,
+                portrait ? 0f : 72f, portrait ? 210f : 52f,
+                portrait ? 840f : 678f, portrait ? 940f : 225f);
+            narrative.alignment = portrait ? TextAnchor.UpperLeft : TextAnchor.MiddleLeft;
+            SetType(narrative, portrait ? 26 : 20, !portrait);
+
+            SetRect((RectTransform)requestButton.transform,
+                0f, portrait ? -450f : -90f,
+                portrait ? 840f : 790f, portrait ? 104f : 49f);
+            SetType(requestText, portrait ? 28 : 17, !portrait);
+
+            SetRect((RectTransform)stampButton.transform,
+                0f, portrait ? -574f : -150f,
+                portrait ? 840f : 790f, portrait ? 104f : 49f);
+            SetType(stampText, portrait ? 28 : 17, !portrait);
+
+            SetRect((RectTransform)leaveButton.transform,
+                0f, portrait ? -708f : -211f,
+                portrait ? 840f : 420f, portrait ? 104f : 49f);
+            SetType(leaveText, portrait ? 30 : 17, !portrait);
+        }
+
+        private static void SetRect(RectTransform rect, float x, float y, float width, float height)
+        {
+            rect.anchoredPosition = new Vector2(x, y);
+            rect.sizeDelta = new Vector2(width, height);
+        }
+
+        private static void SetType(Text label, int size, bool bestFit)
+        {
+            label.resizeTextForBestFit = bestFit;
+            label.fontSize = size;
+            label.resizeTextMaxSize = size;
         }
 
         public void Refresh()

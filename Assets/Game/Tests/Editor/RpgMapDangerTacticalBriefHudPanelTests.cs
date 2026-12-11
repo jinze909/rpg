@@ -10,6 +10,118 @@ namespace Rpg.Tests.Editor
     public sealed class RpgMapDangerTacticalBriefHudPanelTests
     {
         [Test]
+        public void DangerTacticalBriefHudPanel_NarrowPortraitLayout_FitsRowsEmptyStateAndRestoresLegacyLayout()
+        {
+            var root = new GameObject("DangerBriefPortraitLayoutRoot");
+            try
+            {
+                using (var boot = new RpgMapSceneBootstrapper(
+                    initialMapId: RpgWorldMapId.EchoWell,
+                    overrideTileSlices: new Sprite[] { null }))
+                using (var panel = new RpgMapDangerTacticalBriefHudPanel(root.transform, boot))
+                {
+                    var canvas = root.transform.Find("MapDangerTacticalBriefHudPanel").GetComponent<Canvas>();
+                    var modal = canvas.transform.Find("DangerBriefModalBox").GetComponent<RectTransform>();
+                    var header = modal.Find("HeaderLabel").GetComponent<Text>();
+                    var ribbon = modal.Find("SummaryRibbonBox/SummaryRibbonLabel").GetComponent<Text>();
+                    var rowsRect = modal.Find("DangerZoneRows").GetComponent<RectTransform>();
+                    var empty = modal.Find("EmptyFilterLabel").GetComponent<Text>();
+                    var levelBtn = modal.Find("CycleThreatLevelButton").GetComponent<Button>();
+                    var tierBtn = modal.Find("CycleThreatTierButton").GetComponent<Button>();
+                    var refreshBtn = modal.Find("RefreshDangerBriefButton").GetComponent<Button>();
+                    var closeBtn = modal.Find("CloseDangerBriefButton").GetComponent<Button>();
+                    var levelLabel = levelBtn.GetComponentInChildren<Text>(true);
+                    var tierLabel = tierBtn.GetComponentInChildren<Text>(true);
+                    var refreshLabel = refreshBtn.GetComponentInChildren<Text>(true);
+                    var closeLabel = closeBtn.GetComponentInChildren<Text>(true);
+
+                    Assert.IsTrue(panel.Show(RpgMapDangerBriefFilter.AllZones));
+                    panel.ApplyLayoutForViewportAspect(320f / 800f);
+                    Assert.IsTrue(panel.IsNarrowPortraitLayout);
+                    Assert.AreEqual(1220f, modal.sizeDelta.x, 0.01f);
+                    Assert.AreEqual(2020f, modal.sizeDelta.y, 0.01f);
+                    Assert.AreEqual(34, header.fontSize);
+                    Assert.AreEqual(28, ribbon.fontSize);
+                    Assert.AreEqual(32, empty.fontSize);
+                    Assert.AreEqual(32, levelLabel.fontSize);
+                    Assert.AreEqual(32, tierLabel.fontSize);
+                    Assert.AreEqual(32, refreshLabel.fontSize);
+                    Assert.AreEqual(32, closeLabel.fontSize);
+                    Assert.IsFalse(header.resizeTextForBestFit);
+                    Assert.IsFalse(ribbon.resizeTextForBestFit);
+                    Assert.IsFalse(levelLabel.resizeTextForBestFit);
+                    Assert.IsFalse(tierLabel.resizeTextForBestFit);
+
+                    Canvas.ForceUpdateCanvases();
+                    Assert.GreaterOrEqual(header.rectTransform.rect.height + 1f, header.preferredHeight);
+                    Assert.GreaterOrEqual(ribbon.rectTransform.rect.height + 1f, ribbon.preferredHeight);
+                    Assert.GreaterOrEqual(levelLabel.rectTransform.rect.width + 1f, levelLabel.preferredWidth);
+                    Assert.GreaterOrEqual(tierLabel.rectTransform.rect.width + 1f, tierLabel.preferredWidth);
+                    Assert.GreaterOrEqual(refreshLabel.rectTransform.rect.width + 1f, refreshLabel.preferredWidth);
+                    Assert.GreaterOrEqual(closeLabel.rectTransform.rect.width + 1f, closeLabel.preferredWidth);
+
+                    Assert.Greater(rowsRect.childCount, 0);
+                    float rowsContainerHeight = rowsRect.rect.height;
+                    for (int i = 0; i < rowsRect.childCount; i++)
+                    {
+                        var rowRect = rowsRect.GetChild(i).GetComponent<RectTransform>();
+                        var rowLabel = rowRect.GetComponentInChildren<Text>(true);
+                        Assert.AreEqual(152f, rowRect.sizeDelta.y, 0.01f);
+                        Assert.AreEqual(28, rowLabel.fontSize);
+                        Assert.IsFalse(rowLabel.resizeTextForBestFit);
+                        Assert.GreaterOrEqual(rowLabel.rectTransform.rect.height + 1f, rowLabel.preferredHeight);
+                        float bottomExtent = -rowRect.anchoredPosition.y + rowRect.sizeDelta.y;
+                        Assert.LessOrEqual(bottomExtent, rowsContainerHeight + 1f);
+                    }
+
+                    RpgFrameCapture.CaptureOverlayCanvasAt(
+                        canvas, "map-danger-brief-portrait-all-zh", 320, 800);
+
+                    Assert.IsTrue(panel.TrySetThreatCriteria(5, RpgMapThreatTier.Skirmisher));
+                    Assert.IsTrue(panel.IsNarrowPortraitLayout);
+                    Assert.AreEqual(0, panel.DisplayedRowCount);
+                    Assert.IsTrue(empty.gameObject.activeSelf);
+                    Canvas.ForceUpdateCanvases();
+                    Assert.GreaterOrEqual(empty.rectTransform.rect.height + 1f, empty.preferredHeight);
+
+                    RpgFrameCapture.CaptureOverlayCanvasAt(
+                        canvas, "map-danger-brief-portrait-empty-zh", 320, 800);
+
+                    Assert.IsTrue(panel.TrySetThreatCriteria(1, null));
+                    panel.ApplyLayoutForViewportAspect(16f / 9f);
+                    Assert.IsFalse(panel.IsNarrowPortraitLayout);
+                    Assert.AreEqual(760f, modal.sizeDelta.x, 0.01f);
+                    Assert.AreEqual(500f, modal.sizeDelta.y, 0.01f);
+                    Assert.AreEqual(15, header.fontSize);
+                    Assert.AreEqual(12, ribbon.fontSize);
+                    Assert.AreEqual(14, empty.fontSize);
+                    Assert.AreEqual(12, levelLabel.fontSize);
+                    Assert.AreEqual(12, tierLabel.fontSize);
+                    Assert.AreEqual(36f, rowsRect.GetChild(0).GetComponent<RectTransform>().sizeDelta.y, 0.01f);
+                    Assert.AreEqual(11, rowsRect.GetChild(0).GetComponentInChildren<Text>(true).fontSize);
+
+                    RpgFrameCapture.CaptureOverlayCanvasAt(
+                        canvas, "map-danger-brief-legacy-restored-zh", 960, 540);
+
+                    panel.ApplyLayoutForViewportAspect(0f);
+                    Assert.IsFalse(panel.IsNarrowPortraitLayout);
+                    panel.ApplyLayoutForViewportAspect(-0.5f);
+                    Assert.IsFalse(panel.IsNarrowPortraitLayout);
+                    panel.ApplyLayoutForViewportAspect(float.NaN);
+                    Assert.IsFalse(panel.IsNarrowPortraitLayout);
+                    panel.ApplyLayoutForViewportAspect(float.PositiveInfinity);
+                    Assert.IsFalse(panel.IsNarrowPortraitLayout);
+                }
+
+                Assert.AreEqual(0, root.transform.childCount);
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
         public void DangerTacticalBriefHudPanel_AllFourRegions_ThreatCriteriaButtonsFilterLiveRowsAndExplainEmptyResults()
         {
             foreach (var spec in RpgExpandedWorldScale.AllSpecs)

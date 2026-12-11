@@ -18,12 +18,19 @@ namespace Rpg.Runtime
     /// </summary>
     public sealed class RpgMapExpeditionReadinessHudPanel : IDisposable
     {
+        private const float NarrowPortraitAspectThreshold = 0.60f;
+        private static readonly Vector2 LegacyModalSize = new Vector2(760f, 500f);
+        private static readonly Vector2 NarrowPortraitModalSize = new Vector2(1220f, 2020f);
+
         private readonly RpgMapSceneBootstrapper _bootstrapper;
         private readonly RpgMapFieldSupplyUseService _supplyUseService;
         private readonly GameObject _rootObject;
         private readonly Canvas _canvas;
+        private readonly RectTransform _modalRect;
         private readonly Transform _rowContainer;
+        private readonly RectTransform _rowContainerRect;
         private readonly Text _headerText;
+        private readonly RectTransform _gradeBannerRect;
         private readonly Image _gradeBannerImage;
         private readonly Text _gradeBannerText;
         private const string IntroFeedbackZh = "出发前核对疗伤、照明、战术信号与修桥整备状态。";
@@ -39,11 +46,13 @@ namespace Rpg.Runtime
         private RpgWorldMapId _displayedOriginMapId;
         private ulong _displayedRestoreRevision;
         private float _lastElapsedSeconds;
+        private bool _isNarrowPortraitLayout;
         private bool _visible;
         private bool _disposed;
 
         public bool IsVisible => !IsDisposed && _visible;
         public bool IsDisposed => _disposed || _rootObject == null;
+        public bool IsNarrowPortraitLayout => _isNarrowPortraitLayout;
         public RpgMapExpeditionReadinessReport LastReport => _lastReport;
         public RpgMapProvisioningReceipt LastProvisioningReceipt => _lastProvisioningReceipt;
         public RpgWorldMapId EvaluatedMapId => _lastReport.MapId;
@@ -82,8 +91,9 @@ namespace Rpg.Runtime
                 _rootObject.transform,
                 "ReadinessModalBox",
                 new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
-                Vector2.zero, new Vector2(760f, 500f),
+                Vector2.zero, LegacyModalSize,
                 new Color(0.08f, 0.09f, 0.12f, 0.96f));
+            _modalRect = modal.GetComponent<RectTransform>();
 
             _headerText = CreateText(
                 modal.transform,
@@ -100,9 +110,9 @@ namespace Rpg.Runtime
                 new Vector2(0.04f, 0.69f), new Vector2(0.96f, 0.87f), new Vector2(0.5f, 0.5f),
                 Vector2.zero, Vector2.zero,
                 new Color(0.14f, 0.30f, 0.22f, 0.94f));
-            var gradeRect = gradeBox.GetComponent<RectTransform>();
-            gradeRect.offsetMin = Vector2.zero;
-            gradeRect.offsetMax = Vector2.zero;
+            _gradeBannerRect = gradeBox.GetComponent<RectTransform>();
+            _gradeBannerRect.offsetMin = Vector2.zero;
+            _gradeBannerRect.offsetMax = Vector2.zero;
             _gradeBannerImage = gradeBox.GetComponent<Image>();
 
             _gradeBannerText = CreateText(
@@ -122,11 +132,11 @@ namespace Rpg.Runtime
 
             var rowsGo = new GameObject("ReadinessRows", typeof(RectTransform));
             rowsGo.transform.SetParent(modal.transform, false);
-            var rowsRect = rowsGo.GetComponent<RectTransform>();
-            rowsRect.anchorMin = new Vector2(0.04f, 0.16f);
-            rowsRect.anchorMax = new Vector2(0.96f, 0.60f);
-            rowsRect.offsetMin = Vector2.zero;
-            rowsRect.offsetMax = Vector2.zero;
+            _rowContainerRect = rowsGo.GetComponent<RectTransform>();
+            _rowContainerRect.anchorMin = new Vector2(0.04f, 0.16f);
+            _rowContainerRect.anchorMax = new Vector2(0.96f, 0.60f);
+            _rowContainerRect.offsetMin = Vector2.zero;
+            _rowContainerRect.offsetMax = Vector2.zero;
             _rowContainer = rowsGo.transform;
 
             _buyRecommendedButton = CreateActionButton(
@@ -165,7 +175,68 @@ namespace Rpg.Runtime
 
             _visible = false;
             _rootObject.SetActive(false);
+            ApplyLayoutForViewportAspect(ResolveCurrentViewportAspect());
             Refresh(0f);
+        }
+
+        public void ApplyLayoutForViewportAspect(float viewportAspect)
+        {
+            if (IsDisposed || float.IsNaN(viewportAspect) || float.IsInfinity(viewportAspect) || viewportAspect <= 0f)
+            {
+                return;
+            }
+
+            bool nextNarrow = viewportAspect <= NarrowPortraitAspectThreshold;
+            bool changed = nextNarrow != _isNarrowPortraitLayout;
+            _isNarrowPortraitLayout = nextNarrow;
+
+            if (_isNarrowPortraitLayout)
+            {
+                _modalRect.sizeDelta = NarrowPortraitModalSize;
+                SetAnchors(_headerText.rectTransform, new Vector2(0.04f, 0.905f), new Vector2(0.96f, 0.975f));
+                _headerText.fontSize = 34;
+
+                SetAnchors(_gradeBannerRect, new Vector2(0.04f, 0.720f), new Vector2(0.96f, 0.895f));
+                _gradeBannerText.fontSize = 30;
+
+                SetAnchors(_feedbackText.rectTransform, new Vector2(0.04f, 0.640f), new Vector2(0.96f, 0.710f));
+                _feedbackText.fontSize = 28;
+
+                SetAnchors(_rowContainerRect, new Vector2(0.04f, 0.165f), new Vector2(0.96f, 0.630f));
+
+                SetAnchors(_buyRecommendedButton.GetComponent<RectTransform>(), new Vector2(0.04f, 0.092f), new Vector2(0.96f, 0.150f));
+                SetAnchors(_refreshButton.GetComponent<RectTransform>(), new Vector2(0.04f, 0.022f), new Vector2(0.49f, 0.080f));
+                SetAnchors(_closeButton.GetComponent<RectTransform>(), new Vector2(0.51f, 0.022f), new Vector2(0.96f, 0.080f));
+                SetButtonFontSize(_buyRecommendedButton, 32);
+                SetButtonFontSize(_refreshButton, 30);
+                SetButtonFontSize(_closeButton, 30);
+            }
+            else
+            {
+                _modalRect.sizeDelta = LegacyModalSize;
+                SetAnchors(_headerText.rectTransform, new Vector2(0.04f, 0.89f), new Vector2(0.96f, 0.96f));
+                _headerText.fontSize = 15;
+
+                SetAnchors(_gradeBannerRect, new Vector2(0.04f, 0.69f), new Vector2(0.96f, 0.87f));
+                _gradeBannerText.fontSize = 13;
+
+                SetAnchors(_feedbackText.rectTransform, new Vector2(0.04f, 0.61f), new Vector2(0.96f, 0.68f));
+                _feedbackText.fontSize = 12;
+
+                SetAnchors(_rowContainerRect, new Vector2(0.04f, 0.16f), new Vector2(0.96f, 0.60f));
+
+                SetAnchors(_buyRecommendedButton.GetComponent<RectTransform>(), new Vector2(0.04f, 0.05f), new Vector2(0.46f, 0.13f));
+                SetAnchors(_refreshButton.GetComponent<RectTransform>(), new Vector2(0.49f, 0.05f), new Vector2(0.72f, 0.13f));
+                SetAnchors(_closeButton.GetComponent<RectTransform>(), new Vector2(0.75f, 0.05f), new Vector2(0.96f, 0.13f));
+                SetButtonFontSize(_buyRecommendedButton, 12);
+                SetButtonFontSize(_refreshButton, 12);
+                SetButtonFontSize(_closeButton, 12);
+            }
+
+            if (changed && !_bootstrapper.IsDisposed)
+            {
+                Refresh(_lastElapsedSeconds);
+            }
         }
 
         public bool Show(float elapsedSeconds = 0f)
@@ -251,8 +322,8 @@ namespace Rpg.Runtime
             _buyRecommendedButton.interactable = hasRecommendations;
             SetButtonColor(_buyRecommendedButton, hasRecommendations);
 
-            const float rowHeight = 42f;
-            const float spacing = 8f;
+            float rowHeight = _isNarrowPortraitLayout ? 200f : 42f;
+            float spacing = _isNarrowPortraitLayout ? 24f : 8f;
             SpawnCheckRow("Check_Healing", 0, rowHeight, spacing,
                 (_lastReport.HasHealingStock ? "[已备] " : "[欠缺] ") + "疗伤与干粮补给（止血纱布 / 行军干粮）",
                 _lastReport.HasHealingStock);
@@ -472,11 +543,12 @@ namespace Rpg.Runtime
                 ? new Color(0.15f, 0.25f, 0.18f, 0.92f)
                 : new Color(0.26f, 0.16f, 0.16f, 0.90f);
 
+            int rowFontSize = _isNarrowPortraitLayout ? 30 : 12;
             Text text = CreateText(
                 rowGo.transform,
                 "Label",
                 new Vector2(0.03f, 0.06f), new Vector2(0.97f, 0.94f),
-                _font, 12, TextAnchor.MiddleLeft,
+                _font, rowFontSize, TextAnchor.MiddleLeft,
                 Color.white);
             text.text = label;
 
@@ -496,6 +568,43 @@ namespace Rpg.Runtime
             }
 
             _spawnedRows.Clear();
+        }
+
+        private static float ResolveCurrentViewportAspect()
+        {
+            if (Screen.width > 0 && Screen.height > 0)
+            {
+                return (float)Screen.width / Screen.height;
+            }
+
+            return 16f / 9f;
+        }
+
+        private static void SetAnchors(RectTransform rect, Vector2 anchorMin, Vector2 anchorMax)
+        {
+            if (rect == null)
+            {
+                return;
+            }
+
+            rect.anchorMin = anchorMin;
+            rect.anchorMax = anchorMax;
+            rect.offsetMin = Vector2.zero;
+            rect.offsetMax = Vector2.zero;
+        }
+
+        private static void SetButtonFontSize(Button button, int fontSize)
+        {
+            if (button == null)
+            {
+                return;
+            }
+
+            Text txt = button.GetComponentInChildren<Text>(true);
+            if (txt != null)
+            {
+                txt.fontSize = fontSize;
+            }
         }
 
         private static Color ResolveGradeColor(RpgMapReadinessGrade grade)

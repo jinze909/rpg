@@ -13,7 +13,10 @@ namespace Rpg.Runtime
     public sealed class M04DepartureReadinessView : IDisposable
     {
         private readonly GameObject canvasObject;
+        private readonly RectTransform backdrop;
         private readonly RectTransform authored;
+        private readonly RectTransform paper;
+        private readonly RectTransform divider;
         private readonly Text heading;
         private readonly Image statusIcon;
         private readonly Text details;
@@ -21,17 +24,21 @@ namespace Rpg.Runtime
         private readonly Button confirm;
         private readonly Button back;
         private readonly Text backLabel;
+        private readonly Text nextLabel;
         private readonly Action<M04DepartureManifest> onConfirmed;
         private readonly Action onBack;
         private M04DepartureManifest manifest;
         private bool disposed;
         private bool delivered;
         private bool navigatingBack;
+        private bool? portraitLayout;
         private RpgDialoguePager pager;
 
         public M04DepartureManifest Manifest => manifest;
         /// <summary>Reads a long voyage check a page at a time.</summary>
         public RpgDialoguePager Pager => pager;
+        public RectTransform AuthoredPanel => authored;
+        public Text Heading => heading;
         public Image StatusIcon => statusIcon;
         public Text Details => details;
         public Button ConfirmButton => confirm;
@@ -49,9 +56,13 @@ namespace Rpg.Runtime
             canvasObject = RpgUiTheme.CreateOverlayCanvas(
                 parent, "M04 departure readiness canvas", 129, out authored,
                 paperColor: RpgUiTheme.DialogueBoxColor);
-            Image divider = RpgUiTheme.CreatePanel(authored, "M04 voyage check divider",
-                new Vector2(760f, 2f), RpgUiTheme.DialogueBorderColor);
-            divider.rectTransform.anchoredPosition = new Vector2(0f, 183f);
+            backdrop = canvasObject.transform.Find(
+                "M04 departure readiness canvas backdrop") as RectTransform;
+            paper = authored.Find(
+                "M04 departure readiness canvas paper") as RectTransform;
+            divider = RpgUiTheme.CreatePanel(authored, "M04 voyage check divider",
+                new Vector2(760f, 2f), RpgUiTheme.DialogueBorderColor).rectTransform;
+            divider.anchoredPosition = new Vector2(0f, 183f);
             heading = RpgUiTheme.CreateLabel(authored, 24,
                 new Vector2(0f, 209f), new Vector2(820f, 46f), RpgUiTheme.NameplateTextColor);
             heading.alignment = TextAnchor.MiddleCenter;
@@ -76,6 +87,9 @@ namespace Rpg.Runtime
             // the confirm and back controls are not held back.
             details.resizeTextForBestFit = false;
             pager = RpgDialoguePager.Attach(details);
+            nextLabel = pager.NextButton != null
+                ? pager.NextButton.GetComponentInChildren<Text>(true)
+                : null;
             pager.PageTurned += () =>
             {
                 if (!disposed && !CanvasDestroyed())
@@ -118,6 +132,72 @@ namespace Rpg.Runtime
             if (float.IsNaN(aspect) || float.IsInfinity(aspect) || aspect <= 0f)
                 return;
             RpgUiTheme.ApplyViewportAspectScale(authored, aspect);
+            bool portrait = aspect <= 0.60f;
+            if (portraitLayout == portrait)
+                return;
+            portraitLayout = portrait;
+
+            if (backdrop != null)
+                backdrop.sizeDelta = new Vector2(950f, portrait ? 1520f : 530f);
+            authored.sizeDelta = new Vector2(960f, portrait ? 1480f : 540f);
+            if (paper != null)
+                paper.sizeDelta = new Vector2(920f, portrait ? 1440f : 515f);
+
+            if (statusIcon != null)
+            {
+                SetRect(statusIcon.rectTransform,
+                    portrait ? -356f : -372f, portrait ? 620f : 118f,
+                    portrait ? 112f : 76f, portrait ? 112f : 76f);
+            }
+
+            SetRect(heading.rectTransform,
+                portrait ? 74f : 0f, portrait ? 620f : 209f,
+                portrait ? 692f : 820f, portrait ? 96f : 46f);
+            SetType(heading, portrait ? 34 : 24);
+
+            if (divider != null)
+                SetRect(divider, 0f, portrait ? 544f : 183f, portrait ? 840f : 760f, 2f);
+
+            SetRect(details.rectTransform,
+                portrait ? 0f : 44f, portrait ? 120f : 40f,
+                portrait ? 840f : 742f, portrait ? 780f : 277f);
+            SetType(details, portrait ? 30 : 18);
+
+            SetRect((RectTransform)confirm.transform,
+                portrait ? 0f : -210f, portrait ? -430f : -207f,
+                portrait ? 840f : 340f, portrait ? 88f : 46f);
+            SetType(confirmLabel, portrait ? 32 : 18);
+
+            SetRect((RectTransform)back.transform,
+                portrait ? 0f : 210f, portrait ? -544f : -207f,
+                portrait ? 840f : 340f, portrait ? 88f : 46f);
+            SetType(backLabel, portrait ? 32 : 18);
+
+            if (pager != null)
+            {
+                if (pager.NextButton != null)
+                {
+                    var nextRect = (RectTransform)pager.NextButton.transform;
+                    nextRect.pivot = portrait ? new Vector2(1f, 1f) : new Vector2(0.5f, 0.5f);
+                    nextRect.sizeDelta = portrait ? new Vector2(180f, 72f) : new Vector2(64f, 26f);
+                }
+                if (nextLabel != null)
+                    SetType(nextLabel, portrait ? 30 : 14);
+                pager.ReserveNextControlFooter = portrait;
+                pager.Sync();
+            }
+        }
+
+        private static void SetRect(RectTransform rect, float x, float y, float width, float height)
+        {
+            rect.anchoredPosition = new Vector2(x, y);
+            rect.sizeDelta = new Vector2(width, height);
+        }
+
+        private static void SetType(Text label, int size)
+        {
+            label.fontSize = size;
+            label.resizeTextMaxSize = size;
         }
 
         public void Refresh()

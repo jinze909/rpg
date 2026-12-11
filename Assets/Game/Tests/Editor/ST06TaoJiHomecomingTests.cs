@@ -13,7 +13,10 @@ namespace Rpg.Tests.Editor
             return key => values.TryGetValue(key, out int value) ? value : 0;
         }
 
-        private static void SeedM07(Dictionary<string, int> values, bool taoJiRescued)
+        private static void SeedM07(
+            Dictionary<string, int> values,
+            bool taoJiRescued,
+            bool recordReturnVoyage = true)
         {
             Action<string, int> write = (key, value) => values[key] = value;
             Func<string, int> read = Reader(values);
@@ -54,6 +57,8 @@ namespace Rpg.Tests.Editor
                     M07YidaChoice.HandToInspector,
                     taoJiRescued: taoJiRescued),
                 read, write), Is.True);
+            if (recordReturnVoyage)
+                Assert.That(M07ExtractionFacts.TryRecordReturnVoyage(read, write), Is.True);
         }
 
         [Test]
@@ -137,6 +142,61 @@ namespace Rpg.Tests.Editor
             Assert.That(ST06TaoJiHomecomingFacts.TryRead(null, out _), Is.False);
             if (!Maki.Initialized || Maki.Game?.Variables == null)
                 Assert.That(ST06TaoJiHomecomingFacts.TryRead(out _), Is.False);
+        }
+
+        [Test]
+        public void HomecomingRequiresReturnVoyageWithTaoJiAtRudderAndRejectsInvalidMarkers()
+        {
+            var record = new ST06HomecomingRecord(
+                ST06ChairResolution.RefundAndRebuild, false, true, false,
+                ST06LetterStatus.NotSent, false);
+
+            var values = new Dictionary<string, int>();
+            SeedM07(values, taoJiRescued: true, recordReturnVoyage: false);
+            Func<string, int> read = Reader(values);
+            Action<string, int> write = (k, v) => values[k] = v;
+
+            // Unplayed, mismatched, or undefined voyage markers all fail closed.
+            foreach (int badMarker in new[] { 0, (int)M07ReturnVoyageOutcome.PlayedWithoutTaoJi, 3, -1 })
+            {
+                values[M07ExtractionFacts.ReturnVoyageKey] = badMarker;
+                Assert.That(ST06TaoJiHomecomingSession.TryCreateFromSavedFacts(read, out _), Is.False,
+                    $"marker={badMarker}");
+                Assert.That(ST06TaoJiHomecomingFacts.CanRecord(record, read), Is.False,
+                    $"marker={badMarker}");
+                Assert.That(ST06TaoJiHomecomingFacts.TryRecord(record, read, write), Is.False,
+                    $"marker={badMarker}");
+            }
+
+            // A forged key 2 when Tao Ji was not rescued must also fail closed.
+            var forged = new Dictionary<string, int>();
+            SeedM07(forged, taoJiRescued: false, recordReturnVoyage: false);
+            forged[M07ExtractionFacts.ReturnVoyageKey] = (int)M07ReturnVoyageOutcome.PlayedWithTaoJiAtRudder;
+            Func<string, int> forgedRead = Reader(forged);
+            Action<string, int> forgedWrite = (k, v) => forged[k] = v;
+            Assert.That(ST06TaoJiHomecomingSession.TryCreateFromSavedFacts(forgedRead, out _), Is.False);
+            Assert.That(ST06TaoJiHomecomingFacts.CanRecord(record, forgedRead), Is.False);
+            Assert.That(ST06TaoJiHomecomingFacts.TryRecord(record, forgedRead, forgedWrite), Is.False);
+
+            // Recording the return voyage with Tao Ji at the rudder unlocks ST-06,
+            // and clearing or corrupting the voyage marker afterward fails closed on TryRead.
+            values[M07ExtractionFacts.ReturnVoyageKey] = 0;
+            Assert.That(M07ExtractionFacts.TryRecordReturnVoyage(read, write), Is.True);
+            Assert.That(read(M07ExtractionFacts.ReturnVoyageKey),
+                Is.EqualTo((int)M07ReturnVoyageOutcome.PlayedWithTaoJiAtRudder));
+            Assert.That(ST06TaoJiHomecomingSession.TryCreateFromSavedFacts(read, out var session), Is.True);
+            Assert.That(session, Is.Not.Null);
+            Assert.That(ST06TaoJiHomecomingFacts.TryRecord(record, read, write), Is.True);
+            Assert.That(ST06TaoJiHomecomingFacts.TryRead(read, out ST06HomecomingRecord? saved), Is.True);
+            Assert.That(saved.HasValue, Is.True);
+
+            foreach (int invalidMarker in new[] { 0, (int)M07ReturnVoyageOutcome.PlayedWithoutTaoJi, 3 })
+            {
+                values[M07ExtractionFacts.ReturnVoyageKey] = invalidMarker;
+                Assert.That(ST06TaoJiHomecomingFacts.TryRead(read, out ST06HomecomingRecord? invalidRead), Is.True,
+                    $"TryRead marker={invalidMarker}");
+                Assert.That(invalidRead, Is.Null, $"TryRead marker={invalidMarker}");
+            }
         }
     }
 }
