@@ -53,6 +53,7 @@ namespace Rpg.Tests.Editor
                     M07YidaChoice.HandToInspector,
                     taoJiRescued: true),
                 read, write), Is.True);
+            Assert.That(M07ExtractionFacts.TryRecordReturnVoyage(read, write), Is.True);
         }
 
         [Test]
