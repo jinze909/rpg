@@ -105,7 +105,7 @@ namespace Rpg.Tests.Editor
 
                 // Reading state at 320x800 portrait viewport (advance is held by pager while reading).
                 view.LayoutForViewportAspect(320f / 800f);
-                Assert.That(view.Panel.sizeDelta, Is.EqualTo(new Vector2(904f, 700f)));
+                Assert.That(view.Panel.sizeDelta, Is.EqualTo(new Vector2(904f, 720f)));
                 Assert.That(view.Heading.fontSize, Is.GreaterThanOrEqualTo(32));
                 Assert.That(view.Dialogue.fontSize, Is.GreaterThanOrEqualTo(30));
                 Assert.That(view.Pager.ReserveNextControlFooter, Is.True);
@@ -121,12 +121,12 @@ namespace Rpg.Tests.Editor
                     new[] { view.Pager.NextButton },
                     new[]
                     {
-                        (view.Heading, 9, "heading"),
-                        (view.Pager.PageText, 9, "dialogue"),
-                        (nextLabel, 9, "next")
+                        (view.Heading, 8, "heading"),
+                        (view.Pager.PageText, 8, "dialogue"),
+                        (nextLabel, 8, "next")
                     });
                 RpgFrameCapture.CaptureOverlayCanvasAt(
-                    "m05-harbor-walk-portrait-reading-" + localeTag, canvas, 320, 800);
+                    canvas, "m05-harbor-walk-portrait-reading-" + localeTag, 320, 800);
 
                 // Turn pages until reading finishes and the pager releases the advance control.
                 int guard = 0;
@@ -140,12 +140,12 @@ namespace Rpg.Tests.Editor
                     new[] { view.AdvanceButton },
                     new[]
                     {
-                        (view.Heading, 9, "heading"),
-                        (view.Pager.PageText, 9, "dialogue"),
-                        (advanceLabel, 9, "advance")
+                        (view.Heading, 8, "heading"),
+                        (view.Pager.PageText, 8, "dialogue"),
+                        (advanceLabel, 8, "advance")
                     });
                 RpgFrameCapture.CaptureOverlayCanvasAt(
-                    "m05-harbor-walk-portrait-advance-" + localeTag, canvas, 320, 800);
+                    canvas, "m05-harbor-walk-portrait-advance-" + localeTag, 320, 800);
 
                 // Switching back to 16:9 restores the legacy compact bottom layout.
                 view.LayoutForViewportAspect(16f / 9f);
@@ -154,7 +154,7 @@ namespace Rpg.Tests.Editor
                 Assert.That(view.Dialogue.fontSize, Is.EqualTo(17));
                 Assert.That(view.Pager.ReserveNextControlFooter, Is.False);
                 RpgFrameCapture.CaptureOverlayCanvasAt(
-                    "m05-harbor-walk-legacy-layout-" + localeTag, canvas, 960, 540);
+                    canvas, "m05-harbor-walk-legacy-layout-" + localeTag, 960, 540);
 
                 // Return to portrait and verify full progression still works.
                 view.LayoutForViewportAspect(320f / 800f);

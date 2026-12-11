@@ -146,30 +146,30 @@ namespace Rpg.Runtime
                 return;
             portraitLayout = portrait;
 
-            float height = portrait ? 700f : 202f;
+            float height = portrait ? 720f : 202f;
             panel.sizeDelta = panelBorder.sizeDelta = new Vector2(904f, height);
             panelBacking.sizeDelta = new Vector2(900f, height - 4f);
-            panel.anchoredPosition = new Vector2(0f, portrait ? 370f : 112f);
+            panel.anchoredPosition = new Vector2(0f, portrait ? 380f : 112f);
 
             if (speakerPortrait != null)
             {
                 SetRect(speakerPortrait.rectTransform,
-                    portrait ? -356f : -372f, portrait ? 256f : 20f,
+                    portrait ? -356f : -372f, portrait ? 264f : 20f,
                     portrait ? 128f : 96f, portrait ? 128f : 96f);
             }
 
             SetRect(heading.rectTransform,
-                portrait ? 82f : 64f, portrait ? 256f : 76f,
+                portrait ? 82f : 64f, portrait ? 264f : 76f,
                 portrait ? 676f : 714f, portrait ? 96f : 30f);
             SetType(heading, portrait ? 32 : 19);
 
             SetRect(dialogue.rectTransform,
-                portrait ? 0f : 64f, portrait ? -12f : 6f,
-                portrait ? 840f : 714f, portrait ? 360f : 110f);
+                portrait ? 0f : 64f, portrait ? 12f : 6f,
+                portrait ? 840f : 714f, portrait ? 336f : 110f);
             SetType(dialogue, portrait ? 30 : 17);
 
             SetRect((RectTransform)advance.transform,
-                portrait ? 0f : 312f, portrait ? -278f : -79f,
+                portrait ? 0f : 312f, portrait ? -284f : -79f,
                 portrait ? 840f : 202f, portrait ? 80f : 35f);
             SetType(advanceLabel, portrait ? 30 : 16);
 
@@ -179,7 +179,7 @@ namespace Rpg.Runtime
                 {
                     var nextRect = (RectTransform)pager.NextButton.transform;
                     nextRect.pivot = portrait ? new Vector2(1f, 1f) : new Vector2(0.5f, 0.5f);
-                    nextRect.sizeDelta = portrait ? new Vector2(200f, 76f) : new Vector2(64f, 26f);
+                    nextRect.sizeDelta = portrait ? new Vector2(180f, 72f) : new Vector2(64f, 26f);
                 }
                 if (nextLabel != null)
                     SetType(nextLabel, portrait ? 30 : 14);
