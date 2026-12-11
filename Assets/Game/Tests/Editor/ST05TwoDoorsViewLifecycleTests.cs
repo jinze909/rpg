@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using NUnit.Framework;
 using Rpg.Runtime;
 using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.UI;
 
 namespace Rpg.Tests.Editor
 {
@@ -259,6 +261,260 @@ namespace Rpg.Tests.Editor
             {
                 view?.Dispose();
                 UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
+        public void PortraitTwoDoorsScalesReadableTypeAndTouchTargetsInEnglish()
+        {
+            AssertPortraitTwoDoorsLayout(chinese: false);
+        }
+
+        [Test]
+        public void PortraitTwoDoorsScalesReadableTypeAndTouchTargetsInChinese()
+        {
+            AssertPortraitTwoDoorsLayout(chinese: true);
+        }
+
+        [Test]
+        public void MissingPortraitLayoutChildRetiresViewOnResize()
+        {
+            var root = new GameObject("ST05 missing border on resize");
+            var values = new Dictionary<string, int>();
+            ST05TwoDoorsView view = null;
+            try
+            {
+                ST05TwoDoorsSession session = CreateSession(values);
+                view = new ST05TwoDoorsView(
+                    root.transform, session, () => true, () => true, () => true,
+                    () => true, () => true, () => true, () => { }, () => { });
+                Transform border = view.Panel.Find("ST05 two doors border");
+                Assert.That(border, Is.Not.Null);
+                UnityEngine.Object.DestroyImmediate(border.gameObject);
+
+                Assert.That(view.IsDisposed, Is.True);
+                Assert.DoesNotThrow(() => view.LayoutForViewportAspect(320f / 800f));
+                Assert.That(view.Panel == null, Is.True);
+            }
+            finally
+            {
+                view?.Dispose();
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        private static void AssertPortraitTwoDoorsLayout(bool chinese)
+        {
+            var root = new GameObject("ST05 portrait regression");
+            var values = new Dictionary<string, int>();
+            string savedLanguage = RpgUiLocalization.Language;
+            ST05TwoDoorsView view = null;
+            try
+            {
+                RpgUiLocalization.SetLanguage(chinese ? RpgUiLocalization.Chinese : RpgUiLocalization.English);
+                ST05TwoDoorsSession session = CreateSession(values);
+                view = new ST05TwoDoorsView(
+                    root.transform, session, () => true, () => true, () => true,
+                    () => true, () => true, () => true, () => { }, () => { });
+                view.LayoutForViewportAspect(320f / 800f);
+
+                Canvas canvas = view.Heading.GetComponentInParent<Canvas>();
+                string suffix = chinese ? "-zh" : "-en";
+                var nextRect = (RectTransform)view.Pager.NextButton.transform;
+                var nextLabel = view.Pager.NextButton.GetComponentInChildren<Text>(true);
+                var choices = new[]
+                {
+                    view.RemoveDoorFrameButton,
+                    view.ConvertToBenchesButton,
+                    view.ReturnBedButton
+                };
+                var choiceLabels = new[]
+                {
+                    choices[0].GetComponentInChildren<Text>(true),
+                    choices[1].GetComponentInChildren<Text>(true),
+                    choices[2].GetComponentInChildren<Text>(true)
+                };
+
+                Assert.That(view.Panel.sizeDelta, Is.EqualTo(new Vector2(904f, 780f)));
+                Assert.That(view.Heading.fontSize, Is.EqualTo(32));
+                Assert.That(view.Heading.resizeTextMaxSize, Is.EqualTo(32));
+                Assert.That(view.Body.rectTransform.sizeDelta, Is.EqualTo(new Vector2(842f, 376f)));
+                Assert.That(view.Body.fontSize, Is.EqualTo(29));
+                Assert.That(view.Body.resizeTextMaxSize, Is.EqualTo(29));
+                Assert.That(nextRect.sizeDelta, Is.EqualTo(new Vector2(124f, 44f)));
+                Assert.That(nextLabel.fontSize, Is.EqualTo(28));
+                Assert.That(nextLabel.resizeTextMaxSize, Is.EqualTo(28));
+                Assert.That(view.Pager.IsReading, Is.True);
+
+                AssertNativePortraitRender(canvas,
+                    new[] { view.Pager.NextButton },
+                    new[]
+                    {
+                        (view.Heading, 9, "Heading"),
+                        (view.Body, 8, "Body"),
+                        (nextLabel, 8, "NextLabel")
+                    });
+                RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "st05-two-doors-portrait-reading" + suffix, 320, 800);
+
+                int guard = 0;
+                while (view.Pager.IsReading && guard++ < 20)
+                    view.Pager.NextButton.onClick.Invoke();
+                Assert.That(view.Pager.IsReading, Is.False);
+
+                float previousBottom = view.Body.rectTransform.anchoredPosition.y -
+                    view.Body.rectTransform.rect.height / 2f;
+                for (int i = 0; i < choices.Length; i++)
+                {
+                    var rect = (RectTransform)choices[i].transform;
+                    Assert.That(choices[i].gameObject.activeSelf, Is.True);
+                    Assert.That(rect.rect.height / 3f, Is.GreaterThanOrEqualTo(24f));
+                    Assert.That(choiceLabels[i].fontSize, Is.EqualTo(28));
+                    Assert.That(choiceLabels[i].resizeTextMaxSize, Is.EqualTo(28));
+                    float top = rect.anchoredPosition.y + rect.rect.height / 2f;
+                    float bottom = rect.anchoredPosition.y - rect.rect.height / 2f;
+                    Assert.That(top, Is.LessThan(previousBottom));
+                    previousBottom = bottom;
+                }
+                Assert.That(previousBottom, Is.GreaterThan(-view.Panel.rect.height / 2f));
+
+                AssertNativePortraitRender(canvas,
+                    choices,
+                    new[]
+                    {
+                        (view.Heading, 9, "Heading"),
+                        (view.Body, 8, "Body"),
+                        (choiceLabels[0], 8, "RemoveDoorFrame"),
+                        (choiceLabels[1], 8, "ConvertToBenches"),
+                        (choiceLabels[2], 8, "ReturnBed")
+                    });
+                RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "st05-two-doors-portrait-choices" + suffix, 320, 800);
+
+                // Restore 16:9 legacy layout and verify exact legacy metrics.
+                view.LayoutForViewportAspect(16f / 9f);
+                Assert.That(view.Panel.sizeDelta, Is.EqualTo(new Vector2(904f, 256f)));
+                Assert.That(view.Heading.fontSize, Is.EqualTo(19));
+                Assert.That(view.Heading.resizeTextMaxSize, Is.EqualTo(19));
+                Assert.That(view.Body.rectTransform.sizeDelta, Is.EqualTo(new Vector2(842f, 88f)));
+                Assert.That(view.Body.fontSize, Is.EqualTo(15));
+                Assert.That(view.Body.resizeTextMaxSize, Is.EqualTo(15));
+                Assert.That(nextRect.sizeDelta, Is.EqualTo(new Vector2(64f, 26f)));
+                Assert.That(nextLabel.fontSize, Is.EqualTo(14));
+                Assert.That(nextLabel.resizeTextMaxSize, Is.EqualTo(14));
+                for (int i = 0; i < choices.Length; i++)
+                {
+                    Assert.That(((RectTransform)choices[i].transform).sizeDelta,
+                        Is.EqualTo(new Vector2(272f, 38f)));
+                    Assert.That(choiceLabels[i].fontSize, Is.EqualTo(13));
+                    Assert.That(choiceLabels[i].resizeTextMaxSize, Is.EqualTo(13));
+                }
+                RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "st05-two-doors-legacy-layout" + suffix, 960, 540);
+
+                // Return to portrait and verify staircase choice advances cleanly.
+                view.LayoutForViewportAspect(320f / 800f);
+                guard = 0;
+                while (view.Pager.IsReading && guard++ < 20)
+                    view.Pager.NextButton.onClick.Invoke();
+                view.ConvertToBenchesButton.onClick.Invoke();
+                Assert.That(session.Phase, Is.EqualTo(ST05TwoDoorsPhase.TestMarketGifts));
+            }
+            finally
+            {
+                view?.Dispose();
+                RpgUiLocalization.SetLanguage(savedLanguage);
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        private static void AssertNativePortraitRender(
+            Canvas canvas,
+            Button[] controls,
+            (Text label, int minRenderedPx, string fieldName)[] labels)
+        {
+            if (SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.Null)
+                return;
+            var scaler = canvas.GetComponent<CanvasScaler>();
+            var raycaster = canvas.GetComponent<GraphicRaycaster>();
+            var oldActive = RenderTexture.active;
+            var oldMode = canvas.renderMode;
+            var oldCamera = canvas.worldCamera;
+            float oldDistance = canvas.planeDistance;
+            float oldScale = canvas.scaleFactor;
+            bool oldScaler = scaler.enabled;
+            var probeObject = new GameObject("ST05 320x800 canvas raycast", typeof(Camera));
+            var camera = probeObject.GetComponent<Camera>();
+            RenderTexture target = null;
+            try
+            {
+                target = RenderTexture.GetTemporary(320, 800, 24);
+                camera.enabled = false;
+                camera.clearFlags = CameraClearFlags.SolidColor;
+                camera.cullingMask = 1 << canvas.gameObject.layer;
+                camera.orthographic = true;
+                camera.transform.position = new Vector3(0f, 0f, -10f);
+                camera.targetTexture = target;
+                canvas.renderMode = RenderMode.ScreenSpaceCamera;
+                canvas.worldCamera = camera;
+                canvas.planeDistance = 1f;
+                scaler.enabled = false;
+                canvas.scaleFactor = Mathf.Min(320f / scaler.referenceResolution.x,
+                    800f / scaler.referenceResolution.y);
+                Canvas.ForceUpdateCanvases();
+                camera.Render();
+
+                var corners = new Vector3[4];
+                var hits = new List<RaycastResult>();
+                var data = new PointerEventData(EventSystem.current)
+                    { button = PointerEventData.InputButton.Left };
+                foreach (var button in controls)
+                {
+                    ((RectTransform)button.transform).GetWorldCorners(corners);
+                    Vector2 low = RectTransformUtility.WorldToScreenPoint(camera, corners[0]);
+                    Vector2 high = RectTransformUtility.WorldToScreenPoint(camera, corners[2]);
+                    Assert.That(low.x >= 0f && high.x <= 320f && low.y >= 0f && high.y <= 800f &&
+                        high.y - low.y > 2f, Is.True, button.name + " must fit the evidence viewport.");
+                    foreach (float y in new[] { low.y + 1f, high.y - 1f })
+                    {
+                        data.position = new Vector2((low.x + high.x) * 0.5f, y);
+                        hits.Clear();
+                        raycaster.Raycast(data, hits);
+                        Assert.That(hits, Is.Not.Empty, button.name + " at y=" + y);
+                        GameObject handler = ExecuteEvents.GetEventHandler<IPointerClickHandler>(hits[0].gameObject);
+                        Assert.That(handler, Is.SameAs(button.gameObject), button.name + " at y=" + y);
+                    }
+                }
+
+                foreach (var (label, minRenderedPx, fieldName) in labels)
+                {
+                    var actual = label.cachedTextGenerator;
+                    int renderedFontPx = label.resizeTextForBestFit
+                        ? actual.fontSizeUsedForBestFit
+                        : Mathf.RoundToInt(label.fontSize * canvas.scaleFactor);
+                    Assert.That(renderedFontPx, Is.GreaterThanOrEqualTo(minRenderedPx),
+                        fieldName + " rendered font size must reach portrait readability floor.");
+                    var settings = label.GetGenerationSettings(label.rectTransform.rect.size);
+                    settings.resizeTextForBestFit = false;
+                    settings.fontSize = label.resizeTextForBestFit
+                        ? Mathf.RoundToInt(renderedFontPx / settings.scaleFactor)
+                        : label.fontSize;
+                    settings.verticalOverflow = VerticalWrapMode.Overflow;
+                    var unclipped = new TextGenerator();
+                    Assert.That(unclipped.Populate(label.text, settings), Is.True, fieldName);
+                    Assert.That(actual.characterCountVisible, Is.GreaterThan(0), fieldName);
+                    Assert.That(actual.characterCountVisible, Is.EqualTo(unclipped.characterCountVisible),
+                        fieldName + " must render unclipped at portrait size.");
+                }
+            }
+            finally
+            {
+                RenderTexture.active = oldActive;
+                canvas.renderMode = oldMode;
+                canvas.worldCamera = oldCamera;
+                canvas.planeDistance = oldDistance;
+                canvas.scaleFactor = oldScale;
+                scaler.enabled = oldScaler;
+                Canvas.ForceUpdateCanvases();
+                if (target != null) RenderTexture.ReleaseTemporary(target);
+                UnityEngine.Object.DestroyImmediate(probeObject);
             }
         }
     }
