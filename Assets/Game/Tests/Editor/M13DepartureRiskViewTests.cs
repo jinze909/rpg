@@ -109,13 +109,15 @@ namespace Rpg.Tests.Editor
                         var nextButton = view.Pager.NextButton;
                         var nextCaption = nextButton.GetComponentInChildren<Text>(true);
                         Canvas.ForceUpdateCanvases();
+                        Assert.That(next.rect.size, Is.EqualTo(new Vector2(124f, 38f)),
+                            "Caption readability preserves the existing pager hitbox.");
                         Assert.That(nextCaption.fontSize, Is.EqualTo(30));
                         Assert.That(nextCaption.preferredWidth,
                             Is.LessThanOrEqualTo(nextCaption.rectTransform.rect.width));
                         RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "m13-chart-portrait-reading" + suffix, 320, 800);
 
                         Assert.That(view.Pager.PageIndex, Is.Zero);
-                        TapPortraitButton(canvas, nextButton, expectedInteractable: true);
+                        TapPortraitButton(canvas, nextButton, expectedInteractable: true, expectedHeight: 38f / 3f);
                         Assert.That(view.Pager.PageIndex, Is.EqualTo(1));
                         Assert.That(view.Pager.FullText, Is.EqualTo(fullWarning));
                         Assert.That(session.ExplicitHighRiskConsent, Is.False);
@@ -210,7 +212,8 @@ namespace Rpg.Tests.Editor
             }
         }
 
-        private static void TapPortraitButton(Canvas canvas, Button button, bool expectedInteractable)
+        private static void TapPortraitButton(Canvas canvas, Button button, bool expectedInteractable,
+            float expectedHeight = 24f)
         {
             var data = new PointerEventData(EventSystem.current) { button = PointerEventData.InputButton.Left };
             // Null renderers can prove click semantics but not screen geometry; the native artifact gate checks that.
@@ -267,7 +270,7 @@ namespace Rpg.Tests.Editor
                     Vector2 bottomRight = RectTransformUtility.WorldToScreenPoint(camera, corners[3]);
                     Assert.That(topLeft.x >= 0f && bottomRight.x <= 320f && bottomRight.y >= 0f && topLeft.y <= 800f,
                         Is.True, button.name);
-                    Assert.That(topLeft.y - bottomRight.y, Is.EqualTo(24f).Within(0.5f), button.name);
+                    Assert.That(topLeft.y - bottomRight.y, Is.EqualTo(expectedHeight).Within(0.5f), button.name);
                     Assert.That(Receiver(new Vector2(center.x, topLeft.y - 1f)), Is.SameAs(button.gameObject));
                     GameObject edge = Receiver(new Vector2(center.x, bottomRight.y + 1f));
                     Assert.That(edge, Is.SameAs(button.gameObject), "The actual portrait raycast must reach the intended action at its edge.");

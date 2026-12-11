@@ -9,7 +9,20 @@ namespace Rpg.Runtime
         RusLedgerConfrontation = 2,
         ReturnLettersCheck = 3,
         DockRollCall = 4,
-        Completed = 5
+        ReturnVoyage = 5,
+        Completed = 6
+    }
+
+    /// <summary>
+    /// The four advance-only pages of the voyage home (SCENE_SCRIPT_M07
+    /// section 四): casting off, the rudder tenon, the fog, the roster.
+    /// </summary>
+    public enum M07ReturnVoyagePage
+    {
+        CastOff = 1,
+        RudderTenon = 2,
+        Fog = 3,
+        Roster = 4
     }
 
     /// <summary>
@@ -18,7 +31,9 @@ namespace Rpg.Runtime
     /// (or pivots to FallbackOfficialHandover with stacked costs), restricts
     /// the 3-hour pump shutdown & "对不住了，老张" strictly to MinerShutdown,
     /// gates return letters on actually delivered M06 letters, and persists
-    /// the final M07ExtractionRecord with retry safety.
+    /// the final M07ExtractionRecord with retry safety. The record commits at
+    /// the roll call; the voyage home that follows is read page by page and
+    /// only marks M07ExtractionFacts.ReturnVoyageKey when its roster closes.
     /// </summary>
     public sealed class M07ExtractionNightSession
     {
@@ -43,6 +58,19 @@ namespace Rpg.Runtime
         public bool ReturnLettersCollected { get; private set; }
         public bool XiaoqiAnsweredByNumberSeventyTwo { get; private set; }
         public M07ExtractionRecord? CompletedRecord { get; private set; }
+        /// <summary>Current page of the voyage home (CastOff before it starts).</summary>
+        public M07ReturnVoyagePage VoyagePage { get; private set; } = M07ReturnVoyagePage.CastOff;
+        /// <summary>
+        /// Tao Ji is aboard the voyage home exactly when the committed roll
+        /// call rescued her (the saved record, not the live scene callback).
+        /// </summary>
+        public bool TaoJiAboard => CompletedRecord.HasValue && CompletedRecord.Value.TaoJiRescued;
+        /// <summary>
+        /// A Yuan sails the boat home: true when this session was loaded from
+        /// saves with a readable M05 landing (authored previews leave it false).
+        /// </summary>
+        public bool AYuanAboard { get; }
+        public M07ReturnVoyageOutcome? ReturnVoyageOutcome { get; private set; }
 
         public M07ExtractionNightSession(M06ReunionRecord m06Record)
             : this(m06Record, null)
@@ -50,12 +78,13 @@ namespace Rpg.Runtime
         }
 
         private M07ExtractionNightSession(
-            M06ReunionRecord m06Record, int? arrivalSequence)
+            M06ReunionRecord m06Record, int? arrivalSequence, bool aYuanAboard = false)
         {
             if (!Enum.IsDefined(typeof(M06RescuePlan), m06Record.Plan))
                 throw new ArgumentOutOfRangeException(nameof(m06Record));
             M06Record = m06Record;
             openedArrivalSequence = arrivalSequence;
+            AYuanAboard = aYuanAboard;
             Stage = M07ExtractionStage.RouteExecution;
         }
 
@@ -70,8 +99,10 @@ namespace Rpg.Runtime
                 !m06.HasValue)
                 return false;
 
+            bool aYuanAboard = M05LandingFacts.TryRead(getInt, out M05LandingReport? landing) &&
+                landing.HasValue;
             session = new M07ExtractionNightSession(
-                m06.Value, getInt(M05LandingFacts.ArrivalSequenceKey));
+                m06.Value, getInt(M05LandingFacts.ArrivalSequenceKey), aYuanAboard);
             return true;
         }
 
@@ -202,6 +233,49 @@ namespace Rpg.Runtime
 
             XiaoqiAnsweredByNumberSeventyTwo = true;
             CompletedRecord = record;
+            // The gangway is up: the voyage home is read before M07 ends.
+            VoyagePage = M07ReturnVoyagePage.CastOff;
+            Stage = M07ExtractionStage.ReturnVoyage;
+            return true;
+        }
+
+        /// <summary>Turn to the next page of the voyage home (not past the roster).</summary>
+        public void AdvanceReturnVoyagePage()
+        {
+            EnsureStage(M07ExtractionStage.ReturnVoyage);
+            if (VoyagePage == M07ReturnVoyagePage.Roster)
+                throw new InvalidOperationException(
+                    "The roster page closes the voyage home through TryCompleteReturnVoyage.");
+            VoyagePage = (M07ReturnVoyagePage)((int)VoyagePage + 1);
+        }
+
+        /// <summary>
+        /// Close the roster: mark the voyage home as played for this same
+        /// saved voyage and extraction record. Idempotent for an identical
+        /// earlier write; refuses another voyage or a different marker.
+        /// </summary>
+        public bool TryCompleteReturnVoyage(
+            Func<string, int> getInt,
+            Action<string, int> setInt)
+        {
+            EnsureStage(M07ExtractionStage.ReturnVoyage);
+            if (VoyagePage != M07ReturnVoyagePage.Roster)
+                throw new InvalidOperationException(
+                    $"The voyage home closes on the roster page, but is on {VoyagePage}.");
+            if (getInt == null || setInt == null || !CompletedRecord.HasValue ||
+                !HasSameSavedVoyage(getInt) ||
+                !M07ExtractionFacts.TryRead(getInt, out M07ExtractionRecord? saved) ||
+                !saved.HasValue || !MatchesRecord(CompletedRecord.Value, saved.Value))
+                return false;
+
+            M07ReturnVoyageOutcome expected =
+                M07ExtractionFacts.ReturnVoyageOutcomeFor(CompletedRecord.Value);
+            if (!M07ExtractionFacts.TryRecordReturnVoyage(getInt, setInt) ||
+                !M07ExtractionFacts.TryReadReturnVoyage(getInt, out M07ReturnVoyageOutcome stored) ||
+                stored != expected)
+                return false;
+
+            ReturnVoyageOutcome = stored;
             Stage = M07ExtractionStage.Completed;
             return true;
         }

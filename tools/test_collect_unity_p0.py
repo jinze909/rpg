@@ -1422,6 +1422,25 @@ class M06StoryFrameEvidenceTests(unittest.TestCase):
             (story / M06_STORY_FRAMES[0]).write_bytes(invalid_dimensions)
             self.assertEqual(len(validate_m06_story_frames(evidence)), 1)
 
+    def test_requires_the_m07_voyage_home_frame_from_the_live_walk(self):
+        # The M04 -> M07 PlayMode walk sails past the roll call and captures
+        # the voyage home (Tao Ji at the rudder) over the hidden camp.
+        self.assertIn("m07-return-voyage-rudder.png", M06_STORY_FRAMES)
+        with tempfile.TemporaryDirectory() as directory:
+            evidence = Path(directory)
+            story = evidence / "story"
+            story.mkdir()
+            valid_png = (
+                b"\x89PNG\r\n\x1a\n" + b"\x00" * 8 +
+                (960).to_bytes(4, "big") + (540).to_bytes(4, "big") +
+                b"\x00" * 1024
+            )
+            for filename in M06_STORY_FRAMES:
+                if filename != "m07-return-voyage-rudder.png":
+                    (story / filename).write_bytes(valid_png)
+            self.assertEqual(validate_m06_story_frames(evidence),
+                             ["Missing M06/M07 GameView frame: m07-return-voyage-rudder.png"])
+
 
 class TrialSceneIndependentFullSuiteTests(unittest.TestCase):
     """Deleting the EchoWell trial scene must never narrow verify CI."""

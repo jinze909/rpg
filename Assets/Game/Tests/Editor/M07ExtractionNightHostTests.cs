@@ -60,6 +60,17 @@ namespace Rpg.Tests.Editor
             view.AdvanceButton.onClick.Invoke();
         }
 
+        // The roll call commits M07 but keeps the view open for the voyage
+        // home; closing its roster (the fourth page) releases the view.
+        private static void CompleteReturnVoyage(M07ExtractionNightView view)
+        {
+            Assert.That(view, Is.Not.Null);
+            Assert.That(view.Session.Stage, Is.EqualTo(M07ExtractionStage.ReturnVoyage));
+            for (int page = 0; page < 4; page++)
+                view.AdvanceButton.onClick.Invoke();
+            Assert.That(view.Session.Stage, Is.EqualTo(M07ExtractionStage.Completed));
+        }
+
         [Test]
         public void HostCannotOpenWithoutVerifiedM06ReadinessOrCleanConfirmedKey()
         {
@@ -136,6 +147,7 @@ namespace Rpg.Tests.Editor
                 AdvanceToDockRollCall(host.ActiveView);
                 host.ActiveView.LiangStayButton.onClick.Invoke();
                 Assert.That(host.IsCompleted, Is.True);
+                CompleteReturnVoyage(host.ActiveView);
                 Assert.That(host.ActiveView, Is.Null);
             }
             finally
@@ -173,6 +185,7 @@ namespace Rpg.Tests.Editor
                 values[M08DockTruthFacts.ShenRelationResponseKey] = 0;
                 view.LiangStayButton.onClick.Invoke();
                 Assert.That(host.IsCompleted, Is.True);
+                CompleteReturnVoyage(host.ActiveView);
                 Assert.That(host.ActiveView, Is.Null);
             }
             finally
@@ -217,6 +230,7 @@ namespace Rpg.Tests.Editor
                 AdvanceToDockRollCall(host.ActiveView);
                 host.ActiveView.LiangStayButton.onClick.Invoke();
                 Assert.That(host.IsCompleted, Is.True);
+                CompleteReturnVoyage(host.ActiveView);
                 Assert.That(host.ActiveView, Is.Null);
             }
             finally
@@ -249,7 +263,12 @@ namespace Rpg.Tests.Editor
                 view.LiangStayButton.onClick.Invoke();
 
                 Assert.That(host.IsCompleted, Is.True);
+                Assert.That(host.ActiveView, Is.SameAs(view));
+                Assert.That(host.IsReturnVoyageCompleted, Is.False);
+                CompleteReturnVoyage(view);
                 Assert.That(host.ActiveView, Is.Null);
+                Assert.That(host.IsReturnVoyageCompleted, Is.True);
+                Assert.That(read(M07ExtractionFacts.ReturnVoyageKey), Is.EqualTo(2));
                 Assert.That(M07ExtractionFacts.TryRead(
                     read, out M07ExtractionRecord? saved), Is.True);
                 Assert.That(saved.HasValue, Is.True);
@@ -352,6 +371,7 @@ namespace Rpg.Tests.Editor
                 observeOldWrites = false;
                 AdvanceToDockRollCall(replacementView);
                 replacementView.LiangStayButton.onClick.Invoke();
+                CompleteReturnVoyage(replacementView);
                 Assert.That(host.ActiveView, Is.Null);
                 Assert.That(M07ExtractionFacts.TryRead(rawRead, out M07ExtractionRecord? saved), Is.True);
                 Assert.That(saved.HasValue, Is.True);
@@ -403,6 +423,7 @@ namespace Rpg.Tests.Editor
 
                 view.LiangPersuadeButton.onClick.Invoke();
                 Assert.That(confirmCommits, Is.EqualTo(1));
+                CompleteReturnVoyage(view);
                 Assert.That(host.ActiveView, Is.Null);
             }
             finally
@@ -490,6 +511,7 @@ namespace Rpg.Tests.Editor
                 ready = true;
                 view.LiangForceButton.onClick.Invoke();
                 Assert.That(host.IsCompleted, Is.True);
+                CompleteReturnVoyage(host.ActiveView);
                 Assert.That(host.ActiveView, Is.Null);
             }
             finally
