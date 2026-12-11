@@ -106,8 +106,20 @@ namespace Rpg.Tests.Editor
                         Assert.That(session.ExplicitHighRiskConsent, Is.False, "A read-locked row cannot consent.");
                         Assert.That(writes, Is.Zero, "The locked consent row cannot hit a departure action.");
                         Assert.That(session.SafetyPreparationComplete || session.ThreeBellReverseSignalAgreed, Is.False);
+                        var nextButton = view.Pager.NextButton;
+                        var nextCaption = nextButton.GetComponentInChildren<Text>(true);
+                        Canvas.ForceUpdateCanvases();
+                        Assert.That(nextCaption.fontSize, Is.EqualTo(30));
+                        Assert.That(nextCaption.preferredWidth,
+                            Is.LessThanOrEqualTo(nextCaption.rectTransform.rect.width));
                         RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "m13-chart-portrait-reading" + suffix, 320, 800);
 
+                        Assert.That(view.Pager.PageIndex, Is.Zero);
+                        TapPortraitButton(canvas, nextButton, expectedInteractable: true);
+                        Assert.That(view.Pager.PageIndex, Is.EqualTo(1));
+                        Assert.That(view.Pager.FullText, Is.EqualTo(fullWarning));
+                        Assert.That(session.ExplicitHighRiskConsent, Is.False);
+                        Assert.That(writes, Is.Zero);
                         view.Pager.FinishAll();
                         Assert.That(view.AcceptRiskConsentButton.IsInteractable(), Is.True);
                         Assert.That(view.RouteAButton.IsInteractable(), Is.True);

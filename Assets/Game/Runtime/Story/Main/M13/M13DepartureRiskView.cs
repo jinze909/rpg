@@ -186,7 +186,7 @@ namespace Rpg.Runtime
 
             var next = pager.NextButton;
             ((RectTransform)next.transform).sizeDelta = portrait ? new Vector2(124f, 38f) : new Vector2(64f, 26f);
-            SetType(nextLabel, portrait ? 24 : 14);
+            SetType(nextLabel, portrait ? 30 : 14);
             RefreshNightRouteLabels(RpgUiLocalization.Language == RpgUiLocalization.Chinese);
             pager.Sync();
         }
