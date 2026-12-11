@@ -358,6 +358,12 @@ namespace Rpg.Tests.Editor
                     Assert.That(host.TryOpen(), Is.True);
                     var view = host.ActiveView;
                     view.LayoutForViewportAspect(320f / 800f);
+                    Assert.That(view.Heading.fontSize, Is.EqualTo(32));
+                    Assert.That(view.Pager.PageText.fontSize, Is.EqualTo(29), "Afternoon walk stays readable in portrait.");
+                    Assert.That(((RectTransform)view.VisitWorkshopButton.transform).sizeDelta, Is.EqualTo(new Vector2(842f, 72f)));
+                    Assert.That(view.VisitWorkshopButton.GetComponentInChildren<Text>().fontSize, Is.EqualTo(30));
+                    Assert.That(((RectTransform)view.ProceedToDeskButton.transform).sizeDelta, Is.EqualTo(new Vector2(842f, 80f)));
+                    Assert.That(view.ProceedToDeskButton.GetComponentInChildren<Text>().fontSize, Is.EqualTo(30));
                     view.Pager.FinishAll();
                     view.ProceedToDeskButton.onClick.Invoke();
                     Assert.That(host.Session.Phase, Is.EqualTo(M16Phase.DeskLettersAndRegister));
@@ -558,6 +564,10 @@ namespace Rpg.Tests.Editor
                     Assert.That(M16EpilogueFacts.TryRead(read, out var stored), Is.True);
                     Assert.That(stored.Value.StandingSpot, Is.EqualTo(M16StandingSpot.MemorialSteleSunset));
                     Assert.That(host.ActiveView, Is.SameAs(view), "Do not dismiss the last line.");
+                    Assert.That(view.Heading.fontSize, Is.EqualTo(32));
+                    Assert.That(view.Pager.PageText.fontSize, Is.EqualTo(29), "Completed epilogue stays readable in portrait.");
+                    Assert.That(((RectTransform)view.CloseEndingButton.transform).sizeDelta, Is.EqualTo(new Vector2(842f, 80f)));
+                    Assert.That(view.CloseEndingButton.GetComponentInChildren<Text>().fontSize, Is.EqualTo(30));
                     view.Pager.FinishAll();
                     view.CloseEndingButton.onClick.Invoke();
                     Assert.That(host.ActiveView, Is.Null);
