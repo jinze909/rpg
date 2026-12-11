@@ -9,6 +9,118 @@ namespace Rpg.Tests.Editor
     public sealed class RpgMapFastTravelBeaconHudPanelTests
     {
         [Test]
+        public void FastTravelBeaconHudPanel_NarrowPortraitLayout_FitsRowsWarpsAndRestoresLegacyLayout()
+        {
+            var root = new GameObject("BeaconPortraitLayoutRoot");
+            try
+            {
+                using (var boot = new RpgMapSceneBootstrapper(
+                    initialMapId: RpgWorldMapId.RedSaltHarbor,
+                    overrideTileSlices: new Sprite[] { null }))
+                using (var panel = new RpgMapFastTravelBeaconHudPanel(root.transform, boot))
+                {
+                    var host = boot.Driver.Facade.Session.Host;
+                    const string marker = "rsh.salt-market";
+                    Assert.IsTrue(host.Tracker.TryDiscoverMarker(marker));
+                    Assert.IsTrue(panel.Show());
+
+                    var canvas = root.transform.Find("MapFastTravelBeaconHudPanel").GetComponent<Canvas>();
+                    var modal = canvas.transform.Find("BeaconWarpModalBox").GetComponent<RectTransform>();
+                    var header = modal.Find("HeaderLabel").GetComponent<Text>();
+                    var status = modal.Find("StatusLabel").GetComponent<Text>();
+                    var rowsRect = modal.Find("BeaconRows").GetComponent<RectTransform>();
+                    var closeBtn = modal.Find("CloseBeaconPanelButton").GetComponent<Button>();
+                    var closeLabel = closeBtn.GetComponentInChildren<Text>(true);
+
+                    panel.ApplyLayoutForViewportAspect(320f / 800f);
+                    Assert.IsTrue(panel.IsNarrowPortraitLayout);
+                    Assert.AreEqual(1220f, modal.sizeDelta.x, 0.01f);
+                    Assert.AreEqual(2020f, modal.sizeDelta.y, 0.01f);
+                    Assert.AreEqual(40, header.fontSize);
+                    Assert.AreEqual(30, status.fontSize);
+                    Assert.AreEqual(34, closeLabel.fontSize);
+                    Assert.IsFalse(header.resizeTextForBestFit);
+                    Assert.IsFalse(status.resizeTextForBestFit);
+                    Assert.IsFalse(closeLabel.resizeTextForBestFit);
+                    Assert.That(rowsRect.anchorMin.y, Is.GreaterThan(((RectTransform)closeBtn.transform).anchorMax.y));
+
+                    Canvas.ForceUpdateCanvases();
+                    Assert.GreaterOrEqual(header.rectTransform.rect.height + 1f, header.preferredHeight);
+                    Assert.GreaterOrEqual(closeLabel.rectTransform.rect.width + 1f, closeLabel.preferredWidth);
+                    Assert.GreaterOrEqual(closeLabel.rectTransform.rect.height + 1f, closeLabel.preferredHeight);
+
+                    Assert.Greater(rowsRect.childCount, 0);
+                    float rowsContainerHeight = rowsRect.rect.height;
+                    for (int i = 0; i < rowsRect.childCount; i++)
+                    {
+                        var rowRect = rowsRect.GetChild(i).GetComponent<RectTransform>();
+                        var nameText = rowRect.Find("Label").GetComponent<Text>();
+                        var detailsText = rowRect.Find("RouteDetails").GetComponent<Text>();
+                        var warpRect = (RectTransform)rowRect.Find("WarpButton");
+                        var warpLabel = warpRect.GetComponentInChildren<Text>(true);
+                        Assert.AreEqual(190f, rowRect.sizeDelta.y, 0.01f);
+                        Assert.AreEqual(34, nameText.fontSize);
+                        Assert.AreEqual(26, detailsText.fontSize);
+                        Assert.AreEqual(32, warpLabel.fontSize);
+                        Assert.IsFalse(nameText.resizeTextForBestFit);
+                        Assert.IsFalse(detailsText.resizeTextForBestFit);
+                        Assert.IsFalse(warpLabel.resizeTextForBestFit);
+                        Assert.That(nameText.rectTransform.anchorMin.y, Is.GreaterThan(detailsText.rectTransform.anchorMax.y));
+                        Assert.That(detailsText.rectTransform.anchorMax.x, Is.LessThan(warpRect.anchorMin.x));
+                        Assert.GreaterOrEqual(warpLabel.rectTransform.rect.width + 1f, warpLabel.preferredWidth);
+                        Assert.GreaterOrEqual(warpLabel.rectTransform.rect.height + 1f, warpLabel.preferredHeight);
+                        float bottomExtent = -rowRect.anchoredPosition.y + rowRect.sizeDelta.y;
+                        Assert.LessOrEqual(bottomExtent, rowsContainerHeight + 1f);
+                    }
+
+                    RpgFrameCapture.CaptureOverlayCanvasAt(
+                        canvas, "map-beacon-portrait-list-zh", 320, 800);
+
+                    Assert.IsTrue(panel.TryClickWarp(marker));
+                    Assert.IsTrue(panel.IsNarrowPortraitLayout);
+                    Assert.AreEqual(new Vector2Int(1700, 1260), host.CurrentTile);
+                    Assert.That(panel.StatusText, Does.Contain("已传送至"));
+                    Canvas.ForceUpdateCanvases();
+                    Assert.GreaterOrEqual(status.rectTransform.rect.height + 1f, status.preferredHeight);
+
+                    RpgFrameCapture.CaptureOverlayCanvasAt(
+                        canvas, "map-beacon-portrait-warped-zh", 320, 800);
+
+                    panel.ApplyLayoutForViewportAspect(16f / 9f);
+                    Assert.IsFalse(panel.IsNarrowPortraitLayout);
+                    Assert.AreEqual(940f, modal.sizeDelta.x, 0.01f);
+                    Assert.AreEqual(560f, modal.sizeDelta.y, 0.01f);
+                    Assert.AreEqual(20, header.fontSize);
+                    Assert.AreEqual(16, status.fontSize);
+                    Assert.AreEqual(18, closeLabel.fontSize);
+                    var firstRow = rowsRect.GetChild(0).GetComponent<RectTransform>();
+                    Assert.AreEqual(52f, firstRow.sizeDelta.y, 0.01f);
+                    Assert.AreEqual(20, firstRow.Find("Label").GetComponent<Text>().fontSize);
+                    Assert.AreEqual(16, firstRow.Find("RouteDetails").GetComponent<Text>().fontSize);
+                    Assert.AreEqual(18, firstRow.Find("WarpButton").GetComponentInChildren<Text>(true).fontSize);
+
+                    RpgFrameCapture.CaptureOverlayCanvasAt(
+                        canvas, "map-beacon-legacy-restored-zh", 960, 540);
+
+                    panel.ApplyLayoutForViewportAspect(0f);
+                    Assert.IsFalse(panel.IsNarrowPortraitLayout);
+                    panel.ApplyLayoutForViewportAspect(-1f);
+                    Assert.IsFalse(panel.IsNarrowPortraitLayout);
+                    panel.ApplyLayoutForViewportAspect(float.NaN);
+                    Assert.IsFalse(panel.IsNarrowPortraitLayout);
+                    panel.ApplyLayoutForViewportAspect(float.PositiveInfinity);
+                    Assert.IsFalse(panel.IsNarrowPortraitLayout);
+                }
+
+                Assert.AreEqual(0, root.transform.childCount);
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
         public void FastTravelBeaconHudPanel_AllFourRegions_RejectsReopenAfterOwnerDisposal()
         {
             foreach (var spec in RpgExpandedWorldScale.AllSpecs)

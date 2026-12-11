@@ -161,9 +161,11 @@ namespace Rpg.Tests.Editor
                 Assert.That(M07ExtractionFacts.TryRead(read, out M07ExtractionRecord? saved), Is.True);
                 Assert.That(saved.HasValue && saved.Value.TaoJiRescued, Is.True);
                 Assert.That(read(M07ExtractionFacts.TaoJiRescuedKey), Is.EqualTo(1));
+                Assert.That(ST06TaoJiHomecomingSession.TryCreateFromSavedFacts(read, out _), Is.False,
+                    "ST-06 waits for the voyage home to close with Tao Ji at the rudder.");
+                SailHome(host, view, taoJiAboard: true, read);
                 Assert.That(ST06TaoJiHomecomingSession.TryCreateFromSavedFacts(read, out ST06TaoJiHomecomingSession st06), Is.True);
                 Assert.That(st06, Is.Not.Null);
-                SailHome(host, view, taoJiAboard: true, read);
             }
             finally
             {

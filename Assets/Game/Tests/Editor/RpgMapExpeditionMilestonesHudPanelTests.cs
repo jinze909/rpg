@@ -10,6 +10,128 @@ namespace Rpg.Tests.Editor
     public sealed class RpgMapExpeditionMilestonesHudPanelTests
     {
         [Test]
+        public void ExpeditionMilestonesHudPanel_NarrowPortraitLayout_FitsRowsAndRestoresLegacyLayout()
+        {
+            var root = new GameObject("MilestonePortraitLayoutRoot");
+            var store = new Dictionary<string, int>(StringComparer.Ordinal);
+            foreach (var region in RpgExpandedWorldScale.AllSpecs)
+            {
+                store[RpgMapRegionalReputationService.ReputationKey(region.MapId)] =
+                    RpgMapRegionalReputationService.SwornThreshold;
+            }
+
+            try
+            {
+                using (var boot = new RpgMapSceneBootstrapper(
+                    initialMapId: RpgWorldMapId.EchoWell,
+                    overrideTileSlices: new Sprite[] { null }))
+                using (var panel = new RpgMapExpeditionMilestonesHudPanel(
+                    root.transform,
+                    boot,
+                    k => store.TryGetValue(k, out int value) ? value : 0,
+                    (k, v) => store[k] = v))
+                {
+                    var canvas = root.transform.Find("MapExpeditionMilestonesHudPanel").GetComponent<Canvas>();
+                    var modal = canvas.transform.Find("MilestonesModalBox").GetComponent<RectTransform>();
+                    var header = modal.Find("HeaderLabel").GetComponent<Text>();
+                    var summary = modal.Find("SummaryLabel").GetComponent<Text>();
+                    var status = modal.Find("StatusLabel").GetComponent<Text>();
+                    var claimBtn = modal.Find("ClaimAllButton").GetComponent<Button>();
+                    var claimLabel = claimBtn.GetComponentInChildren<Text>(true);
+                    var filterBtn = modal.Find("ToggleUnclaimedFilterButton").GetComponent<Button>();
+                    var filterLabel = filterBtn.GetComponentInChildren<Text>(true);
+                    var rowsRect = modal.Find("MilestoneRows").GetComponent<RectTransform>();
+
+                    Assert.IsTrue(panel.Show());
+                    panel.ApplyLayoutForViewportAspect(320f / 800f);
+                    Assert.IsTrue(panel.IsNarrowPortraitLayout);
+                    Assert.AreEqual(1220f, modal.sizeDelta.x, 0.01f);
+                    Assert.AreEqual(2020f, modal.sizeDelta.y, 0.01f);
+                    Assert.AreEqual(42, header.fontSize);
+                    Assert.AreEqual(30, summary.fontSize);
+                    Assert.AreEqual(28, status.fontSize);
+                    Assert.AreEqual(32, claimLabel.fontSize);
+                    Assert.AreEqual(32, filterLabel.fontSize);
+                    Assert.IsFalse(header.resizeTextForBestFit);
+                    Assert.IsFalse(summary.resizeTextForBestFit);
+                    Assert.IsFalse(status.resizeTextForBestFit);
+                    Assert.IsFalse(claimLabel.resizeTextForBestFit);
+                    Assert.IsFalse(filterLabel.resizeTextForBestFit);
+
+                    Canvas.ForceUpdateCanvases();
+                    Assert.GreaterOrEqual(header.rectTransform.rect.height + 1f, header.preferredHeight);
+                    Assert.GreaterOrEqual(summary.rectTransform.rect.height + 1f, summary.preferredHeight);
+                    Assert.GreaterOrEqual(claimLabel.rectTransform.rect.width + 1f, claimLabel.preferredWidth);
+                    Assert.GreaterOrEqual(claimLabel.rectTransform.rect.height + 1f, claimLabel.preferredHeight);
+                    Assert.GreaterOrEqual(filterLabel.rectTransform.rect.width + 1f, filterLabel.preferredWidth);
+                    Assert.GreaterOrEqual(filterLabel.rectTransform.rect.height + 1f, filterLabel.preferredHeight);
+
+                    Assert.AreEqual(8, rowsRect.childCount);
+                    float rowsContainerHeight = rowsRect.rect.height;
+                    for (int i = 0; i < rowsRect.childCount; i++)
+                    {
+                        var rowRect = rowsRect.GetChild(i).GetComponent<RectTransform>();
+                        var rowLabel = rowRect.GetComponentInChildren<Text>(true);
+                        Assert.AreEqual(140f, rowRect.sizeDelta.y, 0.01f);
+                        Assert.AreEqual(28, rowLabel.fontSize);
+                        Assert.IsFalse(rowLabel.resizeTextForBestFit);
+                        Assert.GreaterOrEqual(rowLabel.rectTransform.rect.height + 1f, rowLabel.preferredHeight);
+                        float bottomExtent = -rowRect.anchoredPosition.y + rowRect.sizeDelta.y;
+                        Assert.LessOrEqual(bottomExtent, rowsContainerHeight + 1f);
+                    }
+
+                    RpgFrameCapture.CaptureOverlayCanvasAt(
+                        canvas, "map-milestones-portrait-claimable-zh", 320, 800);
+
+                    Assert.IsTrue(panel.TryClickClaimAllEligible());
+                    Assert.IsTrue(panel.IsNarrowPortraitLayout);
+                    Assert.AreEqual(1, panel.ClaimedCount);
+                    Assert.IsTrue(panel.StatusText.Contains("300"));
+                    Assert.IsTrue(panel.TrySetUnclaimedOnly(true));
+                    Assert.AreEqual(7, panel.DisplayedMilestoneRowCount);
+
+                    Canvas.ForceUpdateCanvases();
+                    Assert.GreaterOrEqual(status.rectTransform.rect.height + 1f, status.preferredHeight);
+                    Assert.GreaterOrEqual(claimLabel.rectTransform.rect.width + 1f, claimLabel.preferredWidth);
+                    Assert.GreaterOrEqual(filterLabel.rectTransform.rect.width + 1f, filterLabel.preferredWidth);
+
+                    RpgFrameCapture.CaptureOverlayCanvasAt(
+                        canvas, "map-milestones-portrait-claimed-unclaimed-filter-zh", 320, 800);
+
+                    panel.ApplyLayoutForViewportAspect(16f / 9f);
+                    Assert.IsFalse(panel.IsNarrowPortraitLayout);
+                    Assert.AreEqual(760f, modal.sizeDelta.x, 0.01f);
+                    Assert.AreEqual(500f, modal.sizeDelta.y, 0.01f);
+                    Assert.AreEqual(15, header.fontSize);
+                    Assert.AreEqual(12, summary.fontSize);
+                    Assert.AreEqual(12, status.fontSize);
+                    Assert.AreEqual(12, claimLabel.fontSize);
+                    Assert.AreEqual(12, filterLabel.fontSize);
+                    Assert.AreEqual(32f, rowsRect.GetChild(0).GetComponent<RectTransform>().sizeDelta.y, 0.01f);
+                    Assert.AreEqual(11, rowsRect.GetChild(0).GetComponentInChildren<Text>(true).fontSize);
+
+                    RpgFrameCapture.CaptureOverlayCanvasAt(
+                        canvas, "map-milestones-legacy-restored-zh", 960, 540);
+
+                    panel.ApplyLayoutForViewportAspect(0f);
+                    Assert.IsFalse(panel.IsNarrowPortraitLayout);
+                    panel.ApplyLayoutForViewportAspect(-0.5f);
+                    Assert.IsFalse(panel.IsNarrowPortraitLayout);
+                    panel.ApplyLayoutForViewportAspect(float.NaN);
+                    Assert.IsFalse(panel.IsNarrowPortraitLayout);
+                    panel.ApplyLayoutForViewportAspect(float.PositiveInfinity);
+                    Assert.IsFalse(panel.IsNarrowPortraitLayout);
+                }
+
+                Assert.AreEqual(0, root.transform.childCount);
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
         public void ExpeditionMilestonesHudPanel_AllFourRegions_UnclaimedFilterButtonChangesRowsWithoutPayingRewards()
         {
             var font = Resources.Load<Font>("Fonts/RpgCjk");

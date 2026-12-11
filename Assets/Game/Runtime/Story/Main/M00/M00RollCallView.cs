@@ -19,7 +19,9 @@ namespace Rpg.Runtime
 
         private readonly M00RollCallSequence sequence;
         private readonly GameObject canvasObject;
+        private readonly RectTransform backdrop;
         private readonly RectTransform authoredView;
+        private readonly RectTransform paper;
         private readonly RpgPixelArtManifest artManifest;
         private readonly Image stageIcon;
         private readonly Text title;
@@ -32,6 +34,7 @@ namespace Rpg.Runtime
         private Action<M00RollCallOutcome> onContinue;
         private bool delivered;
         private bool disposed;
+        private bool? portraitLayout;
         private float lastViewAspect = -1f;
 
         public M00RollCallBeat CurrentBeat { get; private set; }
@@ -41,8 +44,10 @@ namespace Rpg.Runtime
         public int CallsMade => sequence.CallsMade;
         public Button ContinueButton => continueButton;
         public Image StageIcon => stageIcon;
+        public Text TitleText => title;
         public Text SpeakerText => speaker;
         public Text GuidanceText => guidance;
+        public RectTransform AuthoredPanel => authoredView;
         public bool IsDisposed => disposed || CanvasDestroyed();
 
         public M00RollCallView(Transform parent, M00RollCallSequence sequence,
@@ -62,6 +67,10 @@ namespace Rpg.Runtime
             canvasObject = RpgUiTheme.CreateOverlayCanvas(
                 parent, "M00 twelfth-year roll call canvas", 120, out authoredView,
                 new Color(0.035f, 0.055f, 0.065f, 0.94f), Paper);
+            backdrop = canvasObject.transform.Find(
+                "M00 twelfth-year roll call canvas backdrop") as RectTransform;
+            paper = authoredView.Find(
+                "M00 twelfth-year roll call canvas paper") as RectTransform;
 
             stageIcon = RpgStoryArtResolver.CreateOrUpdatePixelIcon(
                 authoredView, "M00 roll call stage icon",
@@ -225,6 +234,63 @@ namespace Rpg.Runtime
 
             RpgUiTheme.ApplyViewportAspectScale(authoredView, aspect);
             lastViewAspect = aspect;
+
+            bool portrait = aspect <= 0.60f;
+            if (portraitLayout == portrait)
+                return;
+            portraitLayout = portrait;
+
+            if (backdrop != null)
+                backdrop.sizeDelta = new Vector2(950f, portrait ? 1540f : 530f);
+            authoredView.sizeDelta = new Vector2(960f, portrait ? 1500f : 540f);
+            if (paper != null)
+                paper.sizeDelta = new Vector2(920f, portrait ? 1460f : 515f);
+
+            if (stageIcon != null)
+                SetRect(stageIcon.rectTransform,
+                    -346f, portrait ? 610f : 95f,
+                    portrait ? 112f : 96f, portrait ? 112f : 96f);
+
+            SetRect(title.rectTransform,
+                portrait ? 74f : 0f, portrait ? 610f : 184f,
+                portrait ? 692f : 820f, portrait ? 100f : 42f);
+            SetType(title, portrait ? 34 : 25, !portrait);
+
+            SetRect(speaker.rectTransform,
+                portrait ? 0f : 72f, portrait ? 340f : 91f,
+                portrait ? 840f : 676f, portrait ? 340f : 110f);
+            SetType(speaker, portrait ? 32 : 23, !portrait);
+
+            SetRect(guidance.rectTransform,
+                0f, portrait ? 40f : 14f,
+                portrait ? 840f : 820f, portrait ? 200f : 54f);
+            SetType(guidance, portrait ? 28 : 16, !portrait);
+
+            for (int i = 0; i < choiceButtons.Length; i++)
+            {
+                SetRect((RectTransform)choiceButtons[i].transform,
+                    0f, portrait ? -180f - i * 124f : -66f - i * 61f,
+                    portrait ? 840f : 720f, portrait ? 104f : 46f);
+                SetType(choiceLabels[i], portrait ? 28 : 17, !portrait);
+            }
+
+            SetRect((RectTransform)continueButton.transform,
+                0f, portrait ? -560f : -188f,
+                portrait ? 840f : 340f, portrait ? 104f : 48f);
+            SetType(continueLabel, portrait ? 30 : 17, !portrait);
+        }
+
+        private static void SetRect(RectTransform rect, float x, float y, float width, float height)
+        {
+            rect.anchoredPosition = new Vector2(x, y);
+            rect.sizeDelta = new Vector2(width, height);
+        }
+
+        private static void SetType(Text label, int size, bool bestFit)
+        {
+            label.resizeTextForBestFit = bestFit;
+            label.fontSize = size;
+            label.resizeTextMaxSize = size;
         }
 
         public void Dispose()

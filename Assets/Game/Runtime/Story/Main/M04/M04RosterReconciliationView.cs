@@ -15,7 +15,10 @@ namespace Rpg.Runtime
     {
         private readonly M04RosterLedger ledger;
         private readonly GameObject canvasObject;
+        private readonly RectTransform backdrop;
         private readonly RectTransform authored;
+        private readonly RectTransform paper;
+        private readonly Image divider;
         private readonly Text heading;
         private readonly Image rosterIcon;
         private readonly Text summary;
@@ -42,6 +45,7 @@ namespace Rpg.Runtime
         private readonly Action onBack;
         private int verifiedBerths;
         private int selectedIndex;
+        private bool portraitLayout;
         private bool delivered;
         private bool navigatingBack;
         private bool disposed;
@@ -49,6 +53,8 @@ namespace Rpg.Runtime
         public M04RosterLedger Ledger => ledger;
         public int VerifiedBerths => verifiedBerths;
         public int SelectedIndex => selectedIndex;
+        public RectTransform AuthoredPanel => authored;
+        public Text Heading => heading;
         public Image RosterIcon => rosterIcon;
         public Text Summary => summary;
         public Text SelectedDetails => selectedDetails;
@@ -81,8 +87,12 @@ namespace Rpg.Runtime
             canvasObject = RpgUiTheme.CreateOverlayCanvas(
                 parent, "M04 roster reconciliation canvas", 130, out authored,
                 paperColor: RpgUiTheme.DialogueBoxColor);
+            backdrop = canvasObject.transform.Find(
+                "M04 roster reconciliation canvas backdrop") as RectTransform;
+            paper = authored.Find(
+                "M04 roster reconciliation canvas paper") as RectTransform;
 
-            Image divider = RpgUiTheme.CreatePanel(authored, "M04 roster divider",
+            divider = RpgUiTheme.CreatePanel(authored, "M04 roster divider",
                 new Vector2(760f, 2f), RpgUiTheme.DialogueBorderColor);
             divider.rectTransform.anchoredPosition = new Vector2(0f, 190f);
             heading = RpgUiTheme.CreateLabel(authored, 23, new Vector2(0f, 215f),
@@ -154,6 +164,84 @@ namespace Rpg.Runtime
             if (float.IsNaN(aspect) || float.IsInfinity(aspect) || aspect <= 0f)
                 return;
             RpgUiTheme.ApplyViewportAspectScale(authored, aspect);
+            bool portrait = aspect <= 0.60f;
+            if (portraitLayout == portrait)
+                return;
+            portraitLayout = portrait;
+
+            if (backdrop != null)
+                backdrop.sizeDelta = new Vector2(950f, portrait ? 1520f : 530f);
+            authored.sizeDelta = new Vector2(960f, portrait ? 1480f : 540f);
+            if (paper != null)
+                paper.sizeDelta = new Vector2(920f, portrait ? 1440f : 515f);
+
+            if (divider != null)
+                SetRect(divider.rectTransform, 0f, portrait ? 572f : 190f,
+                    portrait ? 840f : 760f, 2f);
+
+            SetRect(heading.rectTransform, portrait ? 62f : 0f, portrait ? 636f : 215f,
+                portrait ? 716f : 840f, portrait ? 96f : 42f);
+            SetType(heading, portrait ? 32 : 23);
+
+            if (rosterIcon != null)
+                SetRect(rosterIcon.rectTransform, portrait ? -364f : -382f,
+                    portrait ? 636f : 108f, portrait ? 96f : 68f, portrait ? 96f : 68f);
+
+            SetRect(summary.rectTransform, portrait ? 0f : 44f, portrait ? 452f : 150f,
+                portrait ? 840f : 752f, portrait ? 212f : 72f);
+            SetType(summary, portrait ? 27 : 17);
+
+            SetRect(selectedDetails.rectTransform, portrait ? 0f : 44f, portrait ? 200f : 52f,
+                portrait ? 840f : 752f, portrait ? 256f : 108f);
+            SetType(selectedDetails, portrait ? 27 : 18);
+
+            SetRect((RectTransform)prevButton.transform, portrait ? -216f : -290f,
+                portrait ? 6f : -38f, portrait ? 408f : 240f, portrait ? 84f : 38f);
+            SetType(prevLabel, portrait ? 27 : 16);
+
+            SetRect((RectTransform)nextButton.transform, portrait ? 216f : 290f,
+                portrait ? 6f : -38f, portrait ? 408f : 240f, portrait ? 84f : 38f);
+            SetType(nextLabel, portrait ? 27 : 16);
+
+            SetRect((RectTransform)confirmDockButton.transform, portrait ? 0f : -280f,
+                portrait ? -94f : -92f, portrait ? 840f : 260f, portrait ? 84f : 40f);
+            SetType(confirmDockLabel, portrait ? 27 : 16);
+
+            SetRect((RectTransform)resolveRollButton.transform, 0f,
+                portrait ? -194f : -92f, portrait ? 840f : 260f, portrait ? 84f : 40f);
+            SetType(resolveRollLabel, portrait ? 27 : 16);
+
+            SetRect((RectTransform)bookButton.transform, portrait ? -216f : -210f,
+                portrait ? -294f : -146f, portrait ? 408f : 340f, portrait ? 84f : 40f);
+            SetType(bookLabel, portrait ? 27 : 16);
+
+            SetRect((RectTransform)unbookButton.transform, portrait ? 216f : 210f,
+                portrait ? -294f : -146f, portrait ? 408f : 340f, portrait ? 84f : 40f);
+            SetType(unbookLabel, portrait ? 27 : 16);
+
+            SetRect((RectTransform)declineButton.transform, portrait ? 0f : 280f,
+                portrait ? -394f : -92f, portrait ? 840f : 260f, portrait ? 84f : 40f);
+            SetType(declineLabel, portrait ? 27 : 16);
+
+            SetRect((RectTransform)finishButton.transform, portrait ? 0f : -210f,
+                portrait ? -514f : -206f, portrait ? 840f : 340f, portrait ? 88f : 44f);
+            SetType(finishLabel, portrait ? 28 : 16);
+
+            SetRect((RectTransform)backButton.transform, portrait ? 0f : 210f,
+                portrait ? -618f : -206f, portrait ? 840f : 340f, portrait ? 88f : 44f);
+            SetType(backLabel, portrait ? 28 : 16);
+        }
+
+        private static void SetRect(RectTransform rect, float x, float y, float w, float h)
+        {
+            rect.anchoredPosition = new Vector2(x, y);
+            rect.sizeDelta = new Vector2(w, h);
+        }
+
+        private static void SetType(Text label, int size)
+        {
+            label.resizeTextForBestFit = false;
+            label.fontSize = size;
         }
 
         public void Refresh()

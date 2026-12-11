@@ -12,7 +12,9 @@ namespace Rpg.Runtime
     {
         private readonly M04QiQueCupEncounter cup;
         private readonly GameObject canvasObject;
+        private readonly RectTransform backdrop;
         private readonly RectTransform authored;
+        private readonly RectTransform paper;
         private readonly RpgPixelArtManifest artManifest;
         private readonly Image giftIcon;
         private readonly Text heading;
@@ -22,9 +24,11 @@ namespace Rpg.Runtime
         private readonly Text[] choiceLabels = new Text[4];
         private readonly Button advance;
         private readonly Text advanceLabel;
+        private readonly Text nextLabel;
         private Action<M04QiQueCupEncounter> onFinished;
         private bool delivered;
         private bool disposed;
+        private bool? portraitLayout;
         private RpgDialoguePager pager;
 
         public M04QiQueCupEncounter Encounter => cup;
@@ -35,6 +39,7 @@ namespace Rpg.Runtime
         public Text Heading => heading;
         public Image GiftIcon => giftIcon;
         public Button AdvanceButton => advance;
+        public RectTransform AuthoredPanel => authored;
         public bool IsDisposed => disposed || CanvasDestroyed();
         public Button GetChoiceButton(int index)
         {
@@ -54,6 +59,10 @@ namespace Rpg.Runtime
             artManifest = RpgPixelArtManifest.LoadDefault();
             canvasObject = RpgUiTheme.CreateOverlayCanvas(
                 parent, "M04 Qi Que cup canvas", 128, out authored);
+            backdrop = canvasObject.transform.Find(
+                "M04 Qi Que cup canvas backdrop") as RectTransform;
+            paper = authored.Find(
+                "M04 Qi Que cup canvas paper") as RectTransform;
             giftIcon = RpgStoryArtResolver.CreateOrUpdatePixelIcon(
                 authored, "M04 Qi cup gift icon",
                 new Vector2(-346f, 75f), new Vector2(112f, 112f),
@@ -81,6 +90,9 @@ namespace Rpg.Runtime
                 if (!disposed && !CanvasDestroyed())
                     Refresh();
             }, "Qi Que", "祁雀");
+            nextLabel = pager.NextButton != null
+                ? pager.NextButton.GetComponentInChildren<Text>()
+                : null;
             // Each spoken line gets its own page, so the nameplate follows it.
             pager.SpeakerPages = true;
             pager.ReserveNextControlFooter = true;
@@ -103,6 +115,62 @@ namespace Rpg.Runtime
             if (float.IsNaN(aspect) || float.IsInfinity(aspect) || aspect <= 0f)
                 return;
             RpgUiTheme.ApplyViewportAspectScale(authored, aspect);
+            bool portrait = aspect <= 0.60f;
+            if (portraitLayout == portrait)
+                return;
+            portraitLayout = portrait;
+
+            if (backdrop != null)
+                backdrop.sizeDelta = new Vector2(950f, portrait ? 1520f : 530f);
+            authored.sizeDelta = new Vector2(960f, portrait ? 1480f : 540f);
+            if (paper != null)
+                paper.sizeDelta = new Vector2(920f, portrait ? 1440f : 515f);
+
+            if (giftIcon != null)
+                SetRect(giftIcon.rectTransform, portrait ? -352f : -346f,
+                    portrait ? 620f : 75f, 112f, 112f);
+
+            SetRect(heading.rectTransform, portrait ? 74f : 0f, portrait ? 620f : 210f,
+                portrait ? 692f : 840f, portrait ? 84f : 48f);
+            SetType(heading, portrait ? 34 : 24);
+
+            SetRect(dialogue.rectTransform, portrait ? 0f : 72f, portrait ? 276f : 75f,
+                portrait ? 840f : 678f, portrait ? 512f : 175f);
+            SetType(dialogue, portrait ? 30 : 20);
+
+            for (int i = 0; i < choices.Length; i++)
+            {
+                float y = portrait ? -80f - i * 102f : -93f - i * 45f;
+                SetRect((RectTransform)choices[i].transform, 0f, y,
+                    portrait ? 840f : 810f, portrait ? 86f : 40f);
+                SetType(choiceLabels[i], portrait ? 28 : 17);
+            }
+
+            SetRect((RectTransform)advance.transform, 0f, portrait ? -560f : -239f,
+                portrait ? 840f : 460f, portrait ? 88f : 38f);
+            SetType(advanceLabel, portrait ? 32 : 17);
+
+            if (pager != null && pager.NextButton != null)
+            {
+                var nextRect = (RectTransform)pager.NextButton.transform;
+                nextRect.pivot = portrait ? new Vector2(1f, 1f) : new Vector2(0.5f, 0.5f);
+                nextRect.sizeDelta = portrait ? new Vector2(180f, 72f) : new Vector2(64f, 26f);
+                if (nextLabel != null)
+                    SetType(nextLabel, portrait ? 30 : 14);
+                pager.Sync();
+            }
+        }
+
+        private static void SetRect(RectTransform rect, float x, float y, float width, float height)
+        {
+            rect.anchoredPosition = new Vector2(x, y);
+            rect.sizeDelta = new Vector2(width, height);
+        }
+
+        private static void SetType(Text label, int size)
+        {
+            label.fontSize = size;
+            label.resizeTextMaxSize = size;
         }
 
         public void Refresh()

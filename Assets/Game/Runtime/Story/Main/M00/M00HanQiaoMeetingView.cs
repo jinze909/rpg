@@ -18,7 +18,9 @@ namespace Rpg.Runtime
 
         private readonly M00HanQiaoMeetingSequence sequence;
         private readonly GameObject canvasObject;
+        private readonly RectTransform backdrop;
         private readonly RectTransform authoredView;
+        private readonly RectTransform paper;
         private readonly RpgPixelArtManifest artManifest;
         private readonly Image stageIcon;
         private readonly Text heading;
@@ -27,10 +29,12 @@ namespace Rpg.Runtime
         private readonly Text[] choiceLabels = new Text[3];
         private readonly Button continueButton;
         private readonly Text continueLabel;
+        private readonly Text nextLabel;
         private Action<M00HanQiaoMeetingSequence> onFinished;
         private Action onRansomCountShown;
         private bool delivered;
         private bool disposed;
+        private bool? portraitLayout;
         private RpgDialoguePager pager;
 
         public M00HanQiaoMeetingBeat CurrentBeat { get; private set; }
@@ -38,6 +42,7 @@ namespace Rpg.Runtime
         public Text HeadingText => heading;
         public Image StageIcon => stageIcon;
         public Button ContinueButton => continueButton;
+        public RectTransform AuthoredPanel => authoredView;
         /// <summary>Reads Han Qiao's lines a page at a time (presentation only).</summary>
         public RpgDialoguePager Pager => pager;
         public bool IsDisposed => disposed || CanvasDestroyed();
@@ -60,6 +65,10 @@ namespace Rpg.Runtime
             canvasObject = RpgUiTheme.CreateOverlayCanvas(
                 parent, "M00 Han Qiao meeting canvas", 122, out authoredView,
                 new Color(0.03f, 0.06f, 0.07f, 0.96f), Paper);
+            backdrop = canvasObject.transform.Find(
+                "M00 Han Qiao meeting canvas backdrop") as RectTransform;
+            paper = authoredView.Find(
+                "M00 Han Qiao meeting canvas paper") as RectTransform;
 
             stageIcon = RpgStoryArtResolver.CreateOrUpdatePixelIcon(
                 authoredView, "M00 Han Qiao stage icon",
@@ -100,6 +109,9 @@ namespace Rpg.Runtime
             });
             pager.HoldChoices(choices);
             pager.HoldChoices(continueButton);
+            nextLabel = pager.NextButton != null
+                ? pager.NextButton.GetComponentInChildren<Text>()
+                : null;
 
             LayoutForViewportAspect((float)Mathf.Max(1, Screen.width) /
                 Mathf.Max(1, Screen.height));
@@ -188,6 +200,69 @@ namespace Rpg.Runtime
             if (float.IsNaN(aspect) || float.IsInfinity(aspect) || aspect <= 0f)
                 return;
             RpgUiTheme.ApplyViewportAspectScale(authoredView, aspect);
+
+            bool portrait = aspect <= 0.60f;
+            if (portraitLayout == portrait)
+                return;
+            portraitLayout = portrait;
+
+            if (backdrop != null)
+                backdrop.sizeDelta = new Vector2(950f, portrait ? 1580f : 530f);
+            authoredView.sizeDelta = new Vector2(960f, portrait ? 1540f : 540f);
+            if (paper != null)
+                paper.sizeDelta = new Vector2(920f, portrait ? 1500f : 515f);
+
+            if (stageIcon != null)
+                SetRect(stageIcon.rectTransform,
+                    portrait ? -346f : -346f, portrait ? 650f : 65f,
+                    112f, 112f);
+
+            SetRect(heading.rectTransform,
+                portrait ? 74f : 0f, portrait ? 650f : 225f,
+                portrait ? 692f : 840f, portrait ? 92f : 46f);
+            SetType(heading, portrait ? 34 : 25, !portrait);
+
+            SetRect(dialogue.rectTransform,
+                portrait ? 0f : 72f, portrait ? 280f : 65f,
+                portrait ? 840f : 688f, portrait ? 560f : 275f);
+            dialogue.alignment = portrait ? TextAnchor.UpperLeft : TextAnchor.MiddleLeft;
+            SetType(dialogue, portrait ? 30 : 19, !portrait);
+
+            for (int i = 0; i < choices.Length; i++)
+            {
+                SetRect((RectTransform)choices[i].transform,
+                    0f, portrait ? -190f - 120f * i : -132f - 53f * i,
+                    portrait ? 840f : 830f, portrait ? 100f : 46f);
+                SetType(choiceLabels[i], portrait ? 28 : 17, !portrait);
+            }
+
+            SetRect((RectTransform)continueButton.transform,
+                0f, portrait ? -560f : -213f,
+                portrait ? 840f : 300f, portrait ? 100f : 46f);
+            SetType(continueLabel, portrait ? 30 : 17, !portrait);
+
+            if (pager != null && pager.NextButton != null)
+            {
+                var nextRect = (RectTransform)pager.NextButton.transform;
+                nextRect.pivot = portrait ? new Vector2(1f, 1f) : new Vector2(0.5f, 0.5f);
+                nextRect.sizeDelta = portrait ? new Vector2(200f, 80f) : new Vector2(64f, 26f);
+                if (nextLabel != null)
+                    SetType(nextLabel, portrait ? 30 : 14, !portrait);
+                pager.Sync();
+            }
+        }
+
+        private static void SetRect(RectTransform rect, float x, float y, float width, float height)
+        {
+            rect.anchoredPosition = new Vector2(x, y);
+            rect.sizeDelta = new Vector2(width, height);
+        }
+
+        private static void SetType(Text label, int size, bool bestFit)
+        {
+            label.resizeTextForBestFit = bestFit;
+            label.fontSize = size;
+            label.resizeTextMaxSize = size;
         }
 
         public void Dispose()
