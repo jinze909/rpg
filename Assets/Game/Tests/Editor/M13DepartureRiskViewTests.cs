@@ -112,8 +112,50 @@ namespace Rpg.Tests.Editor
                         Assert.That(next.rect.size, Is.EqualTo(new Vector2(124f, 38f)),
                             "Caption readability preserves the existing pager hitbox.");
                         Assert.That(nextCaption.fontSize, Is.EqualTo(30));
-                        Assert.That(nextCaption.preferredWidth,
-                            Is.LessThanOrEqualTo(nextCaption.rectTransform.rect.width));
+                        Vector2 captionSize = nextCaption.rectTransform.rect.size;
+                        Assert.That(captionSize, Is.EqualTo(new Vector2(116f, 42f)));
+                        Assert.That(nextCaption.raycastTarget, Is.False);
+                        Assert.That(nextCaption.text, Does.Match(@"^▼ \d+/\d+$"));
+                        var captionBounds = RectTransformUtility.CalculateRelativeRectTransformBounds(
+                            view.Panel, nextCaption.rectTransform);
+                        var pageBounds = RectTransformUtility.CalculateRelativeRectTransformBounds(view.Panel, body);
+                        var prepBounds = RectTransformUtility.CalculateRelativeRectTransformBounds(
+                            view.Panel, (RectTransform)prep[0].transform);
+                        Assert.That(captionBounds.max.y, Is.LessThan(pageBounds.min.y));
+                        Assert.That(captionBounds.min.y, Is.GreaterThan(prepBounds.max.y));
+                        Assert.That(view.Panel.rect.Contains(captionBounds.min, true) &&
+                            view.Panel.rect.Contains(captionBounds.max, true), Is.True);
+                        int EffectiveFontSize(Vector2 dimensions)
+                        {
+                            var settings = nextCaption.GetGenerationSettings(dimensions);
+                            settings.scaleFactor = 1f;
+                            Assert.That(settings.resizeTextForBestFit, Is.True);
+                            using (var generator = new TextGenerator())
+                            {
+                                Assert.That(generator.Populate(nextCaption.text, settings), Is.True);
+                                return generator.fontSizeUsedForBestFit;
+                            }
+                        }
+                        int oldEffective = EffectiveFontSize(new Vector2(104f, 34f));
+                        int currentEffective = EffectiveFontSize(captionSize);
+                        Assert.That(currentEffective, Is.GreaterThan(oldEffective),
+                            "The actual best-fit size must grow, not only the authored ceiling.");
+                        // Same page, caption, and footer alpha in the previous label rectangle.
+                        RectTransform captionRect = nextCaption.rectTransform;
+                        Vector2 grownMin = captionRect.offsetMin;
+                        Vector2 grownMax = captionRect.offsetMax;
+                        try
+                        {
+                            captionRect.offsetMin = new Vector2(10f, 2f);
+                            captionRect.offsetMax = new Vector2(-10f, -2f);
+                            RpgFrameCapture.CaptureOverlayCanvasAt(canvas,
+                                "m13-chart-portrait-reading-label-control" + suffix, 320, 800);
+                        }
+                        finally
+                        {
+                            captionRect.offsetMin = grownMin;
+                            captionRect.offsetMax = grownMax;
+                        }
                         RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "m13-chart-portrait-reading" + suffix, 320, 800);
 
                         Assert.That(view.Pager.PageIndex, Is.Zero);
@@ -150,6 +192,8 @@ namespace Rpg.Tests.Editor
                         Assert.That(((RectTransform)view.AcceptRiskConsentButton.transform).sizeDelta,
                             Is.EqualTo(new Vector2(272f, 34f)));
                         Assert.That(view.Pager.PageText.fontSize, Is.EqualTo(15));
+                        Assert.That(nextCaption.fontSize, Is.EqualTo(14));
+                        Assert.That(nextCaption.rectTransform.rect.size, Is.EqualTo(new Vector2(44f, 22f)));
                         StringAssert.DoesNotContain(locked, towerCaption.text);
                         StringAssert.DoesNotContain(locked, canalCaption.text);
                         RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "m13-chart-legacy-layout" + suffix, 320, 800);
