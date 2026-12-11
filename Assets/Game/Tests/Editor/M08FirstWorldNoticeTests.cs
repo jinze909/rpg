@@ -299,6 +299,7 @@ namespace Rpg.Tests.Editor
         private static void AssertNoticeLayout(M08FirstWorldNoticeView view, float aspect)
         {
             Canvas.ForceUpdateCanvases();
+            bool portrait = aspect <= 0.60f;
             var heading = new Vector3[4];
             var notice = new Vector3[4];
             var roster = new Vector3[4];
@@ -309,11 +310,10 @@ namespace Rpg.Tests.Editor
             view.CaseList.rectTransform.GetWorldCorners(roster);
             ((RectTransform)view.AcknowledgeButton.transform).GetWorldCorners(button);
             view.Panel.GetWorldCorners(panel);
-            bool portrait = aspect <= 0.60f;
             Assert.That(view.Notice.rectTransform.rect.height,
                 Is.EqualTo(portrait ? 220f : 58f).Within(0.5f));
             Assert.That(view.CaseList.rectTransform.rect.height,
-                Is.EqualTo(portrait ? 440f : 105f).Within(0.5f));
+                Is.EqualTo(portrait ? 412f : 105f).Within(0.5f));
             Assert.That(heading[0].y, Is.GreaterThan(notice[1].y));
             Assert.That(notice[0].y, Is.GreaterThan(roster[1].y),
                 "The dawn notice must not overlap the five-case roster.");
