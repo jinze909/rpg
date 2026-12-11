@@ -167,7 +167,7 @@ namespace Rpg.Tests.Editor
                     new[]
                     {
                         (view.Heading, 8, "Heading"),
-                        (view.Dialogue, 8, "Dialogue"),
+                        (view.Pager.PageText, 8, "PageText"),
                         (advanceLabel, 8, "AdvanceButton")
                     });
                 RpgFrameCapture.CaptureOverlayCanvasAt(
@@ -182,7 +182,7 @@ namespace Rpg.Tests.Editor
                     new[]
                     {
                         (view.Heading, 8, "Heading"),
-                        (view.Dialogue, 8, "Dialogue"),
+                        (view.Pager.PageText, 8, "PageText"),
                         (choiceLabels[0], 8, "Choice0"),
                         (choiceLabels[1], 8, "Choice1"),
                         (choiceLabels[2], 8, "Choice2"),
@@ -253,7 +253,7 @@ namespace Rpg.Tests.Editor
             float oldDistance = canvas.planeDistance;
             float oldScale = canvas.scaleFactor;
             bool oldScaler = scaler.enabled;
-            var probeObject = new GameObject("M04 QiCup 320x800 canvas raycast", typeof(Camera));
+            var probeObject = new GameObject("M04QiQueCup 320x800 canvas raycast", typeof(Camera));
             var camera = probeObject.GetComponent<Camera>();
             RenderTexture target = null;
             try
