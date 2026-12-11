@@ -11,10 +11,18 @@ namespace Rpg.Runtime
     /// exploration host from the shared Gameplay input map, owns the single
     /// EchoWell Cinemachine/Pixel Perfect camera for the 96x64 camp, and
     /// hands off settled M06 rescue plans into M07 extraction night and the
-    /// post-M07 ReturnCampaignEntryHost.
+    /// post-M07 ReturnCampaignEntryHost. The camp world, hero and camera stay
+    /// frozen behind the M07 panel and are released when M07 ends.
     /// </summary>
     public sealed class M06MineCampSceneHost : IDisposable
     {
+        /// <summary>
+        /// Share of the visible height the camera drops while M07 is open, so
+        /// the frozen hero sits in the upper half above the bottom panel
+        /// (its top edge is at about 0.51 of the 960x540 reference area).
+        /// </summary>
+        public const float M07BackdropFramingDrop = 0.18f;
+
         private readonly Transform parent;
         private readonly Func<string, int> getInt;
         private readonly Action<string, int> setInt;
@@ -151,7 +159,7 @@ namespace Rpg.Runtime
                 parent,
                 nightExtractionReady: () =>
                     !disposed && extractionNight != null && !extractionNight.IsDisposed,
-                taoJiRescuedInScene: () => false,
+                taoJiRescuedInScene: TaoJiMetInMineCamp,
                 getInt, setInt);
             extractionNight = next;
             if (!next.TryOpen())
@@ -161,8 +169,28 @@ namespace Rpg.Runtime
                 return;
             }
 
-            DisposeMineCampWorld();
+            // Keep the camp, hero and camera rendered behind the bottom M07
+            // panel instead of an empty screen. Freezing hides the camp HUD
+            // (district badge, prompt, minimap) so no title overlaps M07.
+            exploration?.SetFrozen(true);
+            // Lower the camera (still clamped to the camp) so the panel does
+            // not cover the hero. The world-map lens shows exactly
+            // ReferenceHeight / PixelsPerUnit world units vertically.
+            cameraRig?.SetFramingBias(new Vector2(0f,
+                -M07BackdropFramingDrop *
+                (RpgCameraRig.ReferenceHeight / (float)RpgCameraRig.PixelsPerUnit)));
             RpgInputAdapter.SetUiContext();
+        }
+
+        // SCENE_SCRIPT_M06/M07: Tao Ji comes to the gangway and answers the
+        // roll call only if the player actually met her in M06, i.e. handed
+        // her the letter in the pump room. Read live when the dock roll call
+        // is shown and settled.
+        private bool TaoJiMetInMineCamp()
+        {
+            return M06FamilyLetterDeliveryFacts.TryRead(
+                    getInt, out M06FamilyLetterDeliverySnapshot letters) &&
+                letters.IsHandled(M06FamilyLetterRecipient.TaoJi);
         }
 
         private void OpenCampaignEntry()
@@ -216,9 +244,15 @@ namespace Rpg.Runtime
                 extractionNight.Dispose();
                 extractionNight = null;
                 if (completed)
+                {
+                    // The frozen camp backdrop ends with M07.
+                    DisposeMineCampWorld();
                     OpenCampaignEntry();
+                }
                 else
+                {
                     Exit();
+                }
                 return;
             }
 

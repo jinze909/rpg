@@ -36,6 +36,7 @@ namespace Rpg.Runtime
         private Vector2 playerPosition;
         private Vector2 facing = Vector2.up;
         private bool disposed;
+        private bool frozen;
 
         public M06MineCampMapLayout Layout => layout;
         public RpgLargeMapChunkRenderer ChunkRenderer => chunkRenderer;
@@ -71,6 +72,12 @@ namespace Rpg.Runtime
                 activeReunionView = null;
         }
         public bool IsDisposed => disposed;
+        /// <summary>
+        /// True while a later story panel (M07 extraction night) plays over
+        /// the camp: the world stays rendered behind it, but movement and
+        /// interaction are rejected and the camp HUD stays hidden.
+        /// </summary>
+        public bool IsFrozen => frozen;
         public Text DistrictBanner => districtBanner;
         public Text PromptBanner => promptBanner;
 
@@ -149,9 +156,32 @@ namespace Rpg.Runtime
             RpgUiLocalization.Changed += RefreshHud;
         }
 
+        /// <summary>
+        /// Freezes the camp as a backdrop for a story panel, or releases it.
+        /// While frozen, the district badge, interact prompt and minimap are
+        /// hidden so no camp title competes with the panel, and a
+        /// localization refresh does not bring them back.
+        /// </summary>
+        public void SetFrozen(bool value)
+        {
+            if (disposed || frozen == value)
+                return;
+            frozen = value;
+            if (hudCanvasObject != null)
+                hudCanvasObject.SetActive(!value);
+            if (value)
+            {
+                if (minimapHud != null && !minimapHud.IsDisposed && minimapHud.Panel != null)
+                    minimapHud.Panel.gameObject.SetActive(false);
+                SyncHero(moving: false, deltaSeconds: 0f);
+                return;
+            }
+            RefreshHud();
+        }
+
         public bool TryPlaceAtWalkableTile(Vector2Int tile)
         {
-            if (disposed || parent == null || !IsWalkableTile(tile.x, tile.y))
+            if (disposed || frozen || parent == null || !IsWalkableTile(tile.x, tile.y))
                 return false;
 
             playerPosition = new Vector2(tile.x + 0.5f, tile.y + 0.5f);
@@ -164,7 +194,7 @@ namespace Rpg.Runtime
 
         public bool StepMovement(Vector2 input, float deltaSeconds)
         {
-            if (disposed || parent == null)
+            if (disposed || frozen || parent == null)
                 return false;
             float inputMagnitudeSquared = input.sqrMagnitude;
             if (IsDialogueOpen || !IsFinite(input) ||
@@ -287,7 +317,7 @@ namespace Rpg.Runtime
 
         public string FindNearbyInteractableTriggerId()
         {
-            if (disposed || parent == null || IsDialogueOpen)
+            if (disposed || frozen || parent == null || IsDialogueOpen)
                 return null;
 
             string bestId = null;
@@ -310,7 +340,7 @@ namespace Rpg.Runtime
 
         public bool TryInteractAtCurrentPosition()
         {
-            if (disposed || parent == null || IsDialogueOpen)
+            if (disposed || frozen || parent == null || IsDialogueOpen)
                 return false;
 
             string triggerId = FindNearbyInteractableTriggerId();
@@ -335,7 +365,8 @@ namespace Rpg.Runtime
 
         public void RefreshHud()
         {
-            if (disposed || parent == null || hudCanvasObject == null ||
+            // A frozen camp keeps its HUD hidden; SetFrozen(false) refreshes it.
+            if (disposed || frozen || parent == null || hudCanvasObject == null ||
                 districtBanner == null || promptBanner == null)
                 return;
 
