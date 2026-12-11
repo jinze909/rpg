@@ -14,8 +14,12 @@ namespace Rpg.Runtime
     /// </summary>
     public sealed class M09BerthTableView : IDisposable
     {
+        private const float PortraitAspectThreshold = 0.60f;
+
         private readonly GameObject canvasObject;
         private readonly RectTransform panel;
+        private readonly RectTransform panelBorder;
+        private readonly RectTransform panelBacking;
         private readonly Text heading;
         private readonly Text summary;
         private readonly Button hanQiaoButton;
@@ -36,6 +40,7 @@ namespace Rpg.Runtime
         // is created, charged, or inferred by the UI.
         private readonly Func<bool> shipwrightFeePaidInWorld;
         private Action<M09BerthTableSession> onSettleRequested;
+        private bool portraitLayout;
         private bool settling;
         private bool checkingFeeEvidence;
         private bool disposed;
@@ -82,10 +87,10 @@ namespace Rpg.Runtime
             panel.sizeDelta = new Vector2(904f, 328f);
             panel.anchoredPosition = new Vector2(0f, 174f);
 
-            RpgUiTheme.CreatePanel(panel, "M09 berth border",
-                new Vector2(904f, 328f), new Color(0.64f, 0.56f, 0.42f, 1f));
-            RpgUiTheme.CreatePanel(panel, "M09 berth backing",
-                new Vector2(900f, 324f), new Color(0.06f, 0.09f, 0.11f, 0.97f));
+            panelBorder = RpgUiTheme.CreatePanel(panel, "M09 berth border",
+                new Vector2(904f, 328f), new Color(0.64f, 0.56f, 0.42f, 1f)).rectTransform;
+            panelBacking = RpgUiTheme.CreatePanel(panel, "M09 berth backing",
+                new Vector2(900f, 324f), new Color(0.06f, 0.09f, 0.11f, 0.97f)).rectTransform;
             Color ink = new Color(0.93f, 0.89f, 0.81f, 1f);
 
             heading = RpgUiTheme.CreateLabel(panel, 19,
@@ -154,7 +159,63 @@ namespace Rpg.Runtime
             }
             if (float.IsNaN(aspect) || float.IsInfinity(aspect) || aspect <= 0f)
                 return;
+            portraitLayout = aspect <= PortraitAspectThreshold;
+            ApplyLayoutGeometry();
             RpgUiTheme.ApplyViewportAspectScale(panel, aspect);
+        }
+
+        private void ApplyLayoutGeometry()
+        {
+            if (portraitLayout)
+            {
+                panel.sizeDelta = new Vector2(904f, 980f);
+                panel.anchoredPosition = new Vector2(0f, 500f);
+                panelBorder.sizeDelta = new Vector2(904f, 980f);
+                panelBacking.sizeDelta = new Vector2(900f, 976f);
+
+                heading.rectTransform.anchoredPosition = new Vector2(0f, 444f);
+                heading.rectTransform.sizeDelta = new Vector2(842f, 56f);
+                heading.fontSize = 32;
+
+                summary.rectTransform.anchoredPosition = new Vector2(0f, 198f);
+                summary.rectTransform.sizeDelta = new Vector2(842f, 412f);
+                summary.fontSize = 26;
+
+                ApplyButtonGeometry(hanQiaoButton, hanQiaoLabel, new Vector2(0f, -58f), new Vector2(842f, 72f), 27);
+                ApplyButtonGeometry(shipwrightButton, shipwrightLabel, new Vector2(0f, -144f), new Vector2(842f, 72f), 27);
+                ApplyButtonGeometry(qiQueButton, qiQueLabel, new Vector2(0f, -230f), new Vector2(842f, 72f), 27);
+                ApplyButtonGeometry(reconcileButton, reconcileLabel, new Vector2(0f, -316f), new Vector2(842f, 72f), 27);
+                ApplyButtonGeometry(settleButton, settleLabel, new Vector2(0f, -412f), new Vector2(842f, 72f), 27);
+                return;
+            }
+
+            panel.sizeDelta = new Vector2(904f, 328f);
+            panel.anchoredPosition = new Vector2(0f, 174f);
+            panelBorder.sizeDelta = new Vector2(904f, 328f);
+            panelBacking.sizeDelta = new Vector2(900f, 324f);
+
+            heading.rectTransform.anchoredPosition = new Vector2(0f, 138f);
+            heading.rectTransform.sizeDelta = new Vector2(842f, 28f);
+            heading.fontSize = 19;
+
+            summary.rectTransform.anchoredPosition = new Vector2(0f, 44f);
+            summary.rectTransform.sizeDelta = new Vector2(842f, 150f);
+            summary.fontSize = 15;
+
+            ApplyButtonGeometry(hanQiaoButton, hanQiaoLabel, new Vector2(-216f, -60f), new Vector2(414f, 34f), 14);
+            ApplyButtonGeometry(shipwrightButton, shipwrightLabel, new Vector2(216f, -60f), new Vector2(414f, 34f), 14);
+            ApplyButtonGeometry(qiQueButton, qiQueLabel, new Vector2(-216f, -102f), new Vector2(414f, 34f), 14);
+            ApplyButtonGeometry(reconcileButton, reconcileLabel, new Vector2(216f, -102f), new Vector2(414f, 34f), 14);
+            ApplyButtonGeometry(settleButton, settleLabel, new Vector2(280f, -142f), new Vector2(286f, 34f), 15);
+        }
+
+        private static void ApplyButtonGeometry(
+            Button button, Text label, Vector2 position, Vector2 size, int fontSize)
+        {
+            var rect = (RectTransform)button.transform;
+            rect.anchoredPosition = position;
+            rect.sizeDelta = size;
+            label.fontSize = fontSize;
         }
 
         public void Refresh()
@@ -346,8 +407,9 @@ namespace Rpg.Runtime
 
         private bool CanvasDestroyed()
         {
-            return canvasObject == null || panel == null || heading == null ||
-                summary == null || hanQiaoButton == null || hanQiaoLabel == null ||
+            return canvasObject == null || panel == null || panelBorder == null ||
+                panelBacking == null || heading == null || summary == null ||
+                hanQiaoButton == null || hanQiaoLabel == null ||
                 shipwrightButton == null || shipwrightLabel == null ||
                 qiQueButton == null || qiQueLabel == null ||
                 reconcileButton == null || reconcileLabel == null ||
