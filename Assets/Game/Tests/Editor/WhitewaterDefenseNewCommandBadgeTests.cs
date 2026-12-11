@@ -79,7 +79,11 @@ namespace Rpg.Tests.Editor
                 Assert.That(badge.Label.raycastTarget, Is.False);
                 Assert.That(badge.Label.text, Is.EqualTo("NEW"));
                 Assert.That(badge.Label.preferredWidth, Is.LessThanOrEqualTo(badge.Label.rectTransform.rect.width + 1f));
-                Assert.That(badge.Label.preferredHeight, Is.LessThanOrEqualTo(badge.Label.rectTransform.rect.height + 1f));
+                // A legacy Text draws nothing when its line is taller than
+                // its rect (Truncate), so the caption must fit outright.
+                Assert.That(badge.Label.verticalOverflow, Is.EqualTo(VerticalWrapMode.Overflow));
+                Assert.That(badge.Label.horizontalOverflow, Is.EqualTo(HorizontalWrapMode.Overflow));
+                Assert.That(badge.Label.preferredHeight, Is.LessThanOrEqualTo(badge.Label.rectTransform.rect.height));
 
                 // Inside the button's right end, never over the map.
                 var rect = (RectTransform)badge.Root.transform;

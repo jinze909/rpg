@@ -127,12 +127,16 @@ namespace Rpg.Runtime
         /// <summary>
         /// Places and styles the plates for this frame. <paramref name="enemies"/>
         /// and <paramref name="hero"/> are the figures as drawn now; texts and
-        /// styles come straight from the spearman cards.
+        /// styles come straight from the spearman cards. <paramref name="scale"/>
+        /// is the HUD's portrait scale: a phone draws the plates as big as
+        /// its cards, so the intent stays readable over the small figures.
         /// </summary>
         public void Sync(Camera camera, Vector2 canvasSize, S00TutorialFigureAnchor? hero,
             S00TutorialFigureAnchor?[] enemies, string[] texts, S00IntentMarkerStyle[] styles,
-            bool[] acting, float now)
+            bool[] acting, float now, float scale = 1f)
         {
+            if (float.IsNaN(scale) || scale < 1f)
+                scale = 1f;
             if (camera == null || canvasSize.x <= 0f || canvasSize.y <= 0f)
             {
                 HideAll();
@@ -159,7 +163,7 @@ namespace Rpg.Runtime
                 bool warning = styles[i] == S00IntentMarkerStyle.Warning;
                 float textWidth = Mathf.Ceil(plate.Label.preferredWidth);
                 float width = textWidth + 2f * PadX + (warning ? WarningGlyphWidth : 0f);
-                sizes[i] = new Vector2(width, PlateHeight);
+                sizes[i] = new Vector2(Mathf.Ceil(width * scale), Mathf.Ceil(PlateHeight * scale));
                 heads[i] = new Vector2(figure.center.x, figure.yMax);
             }
 
@@ -181,12 +185,16 @@ namespace Rpg.Runtime
                 Style(plate, styles[i], acting != null && i < acting.Length && acting[i], now + i * 0.21f);
                 Rect box = placed[i];
                 plate.Rect.anchoredPosition = box.center;
-                plate.Rect.sizeDelta = box.size;
+                // The plate is laid out in canvas units and drawn in design
+                // units, scale times as big.
+                Vector2 design = box.size / scale;
+                plate.Rect.sizeDelta = design;
+                plate.Rect.localScale = new Vector3(scale, scale, 1f);
                 bool warning = styles[i] == S00IntentMarkerStyle.Warning;
                 float glyph = warning ? WarningGlyphWidth : 0f;
                 plate.Glyph.gameObject.SetActive(warning);
-                plate.Glyph.rectTransform.anchoredPosition = new Vector2(-box.width * 0.5f + PadX + glyph * 0.5f - 1f, 0f);
-                plate.Label.rectTransform.sizeDelta = new Vector2(box.width - 2f * PadX - glyph + 2f, PlateHeight);
+                plate.Glyph.rectTransform.anchoredPosition = new Vector2(-design.x * 0.5f + PadX + glyph * 0.5f - 1f, 0f);
+                plate.Label.rectTransform.sizeDelta = new Vector2(design.x - 2f * PadX - glyph + 2f, PlateHeight);
                 plate.Label.rectTransform.anchoredPosition = new Vector2(glyph * 0.5f, 0f);
             }
         }

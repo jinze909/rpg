@@ -14,7 +14,7 @@ namespace Rpg.Runtime
     public sealed class S00CommandNewBadge
     {
         public const int FontSize = 12;
-        public static readonly Vector2 Size = new Vector2(30f, 16f);
+        public static readonly Vector2 Size = new Vector2(30f, 18f);
         private static readonly Color BackgroundLow = new Color(0.84f, 0.64f, 0.22f, 0.96f);
         private static readonly Color BackgroundHigh = new Color(0.98f, 0.84f, 0.38f, 1f);
         private static readonly Color BorderColor = new Color(1f, 0.92f, 0.56f, 0.95f);
@@ -42,6 +42,10 @@ namespace Rpg.Runtime
             outline.effectDistance = new Vector2(1f, -1f);
             label = RpgUiLabels.AddLabel(rect, Caption(), FontSize, TextColor, Vector2.zero, Size);
             label.gameObject.name = objectName + " label";
+            // A 12 px pixel-font line is taller than 16 units; Truncate would
+            // draw an empty tag, so the caption may never be clipped.
+            label.horizontalOverflow = HorizontalWrapMode.Overflow;
+            label.verticalOverflow = VerticalWrapMode.Overflow;
             label.font = RpgUiLocalization.PresentationFont(label.font);
             go.SetActive(false);
         }

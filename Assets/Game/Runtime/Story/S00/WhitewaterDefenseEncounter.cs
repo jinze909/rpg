@@ -145,6 +145,8 @@ namespace Rpg.Runtime
         private WhitewaterDefenseIntentMarkers intentMarkers;
         private S00CommandNewBadge shieldNewBadge;
         private S00CommandNewBadge steadyNewBadge;
+        // True while the HUD uses the portrait layout (hero card under the spearman row).
+        private bool portraitLayout;
         private readonly S00TutorialFigureAnchor?[] markerAnchors = new S00TutorialFigureAnchor?[EnemyCount];
         private readonly string[] markerTexts = new string[EnemyCount];
         private readonly S00IntentMarkerStyle[] markerStyles = new S00IntentMarkerStyle[EnemyCount];
@@ -1286,7 +1288,7 @@ namespace Rpg.Runtime
                 markerActing[i] = shown && IsEnemyActing(i, now);
             }
             intentMarkers.Sync(camera, canvas, hero, markerAnchors, markerTexts,
-                markerStyles, markerActing, now);
+                markerStyles, markerActing, now, uiScale);
         }
 
         /// <summary>The overhead plates, for tests and captures (null without a HUD).</summary>
@@ -1380,6 +1382,7 @@ namespace Rpg.Runtime
                 ? 16f / 9f : aspect;
             layoutAspect = aspect;
             bool portrait = aspect < PortraitAspect;
+            portraitLayout = portrait;
             uiScale = HudUiScale(aspect);
             // The canvas keeps the whole 960x540 area on screen and extends
             // on one side (RpgUiTheme.LogicalCanvasSize). Everything below is
@@ -1979,7 +1982,7 @@ namespace Rpg.Runtime
         private static string FormatDamagePopup(int damage, bool braced) =>
             braced ? RpgUiLocalization.Get("battle.s00.braced") + " -" + damage : "-" + damage;
 
-        private static void PositionDamagePopup(DamagePopup popup, float now)
+        private void PositionDamagePopup(DamagePopup popup, float now)
         {
             if (popup.Label == null || popup.SourceCard == null)
                 return;
@@ -1987,8 +1990,14 @@ namespace Rpg.Runtime
             StatusCard card = popup.SourceCard;
             // Offsets are in design units; the card carries the HUD scale.
             float k = card.Root != null ? card.Root.transform.localScale.x : 1f;
+            // The hero's number rises above the hero card. On a portrait
+            // screen the spearman row stands right on top of that card, so
+            // the number starts above the row instead, over the water.
+            Vector2 heroOffset = portraitLayout
+                ? new Vector2(0f, HeroCardHeight * 0.5f + EnemyCardGap + EnemyCardHeight + EnemyCardGap + 12f)
+                : new Vector2(0f, 44f);
             Vector2 origin = popup.IsHero
-                ? card.Home + k * new Vector2(0f, 44f)
+                ? card.Home + k * heroOffset
                 : card.Home + k * new Vector2(-card.Width * 0.5f + 45f, -10f);
             float t = Mathf.Clamp01((now - popup.BornAt) / PopupSeconds);
             float rise = 30f * (1f - (1f - t) * (1f - t));

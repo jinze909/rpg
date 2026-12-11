@@ -222,6 +222,17 @@ namespace Rpg.Tests.Editor
                             .gameObject.activeSelf, Is.False);
                         Assert.That(hud.transform.Find(WhitewaterDefenseIntentMarkers.PlateNamePrefix + "1")
                             .GetComponent<Outline>().effectDistance.x, Is.EqualTo(2f), "The acting spearman's plate has a thick frame.");
+
+                        // A portrait HUD draws the plates as big as its cards.
+                        defence.IntentMarkers.Sync(worldCamera, canvas, hero, anchors, texts, styles,
+                            new[] { false, true, false }, now: 3f, scale: 2f);
+                        var plate0 = (RectTransform)hud.transform.Find(WhitewaterDefenseIntentMarkers.PlateNamePrefix + "0");
+                        Assert.That(plate0.localScale.x, Is.EqualTo(2f));
+                        Assert.That(defence.IntentMarkers.TryGetPlateRect(0, out Rect scaled), Is.True);
+                        Assert.That(scaled.height, Is.EqualTo(2f * WhitewaterDefenseIntentMarkers.PlateHeight));
+                        Assert.That(scaled.width, Is.EqualTo(2f * plate0.sizeDelta.x).Within(0.51f));
+                        Assert.That(scaled.yMin, Is.GreaterThanOrEqualTo(figureRects[1].yMax),
+                            "Scaled plates still stand above the figures.");
                     }
                 }
                 finally
