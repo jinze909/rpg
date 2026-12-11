@@ -43,6 +43,10 @@ namespace Rpg.Runtime
         private readonly Text[] choiceLabels = new Text[4];
         private readonly Image choicePanel;
         private Action<M01PensionChoice> onChosen;
+        private const int OnLocationBodySize = 18;
+        private const int OnLocationPortraitBodySize = 24;
+        private const float NarrowPortraitAspect = 0.60f;
+        private int onLocationBodySize = OnLocationBodySize;
         private bool delivered;
         private bool disposed;
         private bool? portraitLayout;
@@ -114,7 +118,7 @@ namespace Rpg.Runtime
                     RpgUiTheme.NameplateSize - new Vector2(16f, 2f),
                     RpgUiTheme.NameplateTextColor);
                 heading.alignment = TextAnchor.MiddleLeft;
-                dialogue = RpgUiTheme.CreateLabel(authoredView, 18,
+                dialogue = RpgUiTheme.CreateLabel(authoredView, OnLocationBodySize,
                     RpgUiTheme.DialogueTextPosition, RpgUiTheme.DialogueTextSize,
                     RpgUiTheme.DefaultPaperColor);
                 dialogue.alignment = TextAnchor.UpperLeft;
@@ -166,6 +170,7 @@ namespace Rpg.Runtime
                 // Each spoken line gets its own page so the nameplate and
                 // portrait follow whoever is talking.
                 pager.SpeakerPages = true;
+                pager.ReserveNextControlFooter = onLocationBodySize == OnLocationPortraitBodySize;
                 pager.HoldChoices(choices);
                 pager.HoldChoices(progressButton);
             }
@@ -201,9 +206,25 @@ namespace Rpg.Runtime
                 return;
             RpgUiTheme.ApplyViewportAspectScale(authoredView, aspect);
             if (OnLocation)
-                return;
+            {
+                int bodySize = aspect <= NarrowPortraitAspect
+                    ? OnLocationPortraitBodySize : OnLocationBodySize;
+                if (bodySize == onLocationBodySize)
+                    return;
 
-            bool portrait = aspect <= 0.60f;
+                onLocationBodySize = bodySize;
+                dialogue.fontSize = dialogue.resizeTextMaxSize = bodySize;
+                if (pager != null)
+                {
+                    // In portrait the larger type must never run under the Next
+                    // control. Preserve the original canvas and desktop layout.
+                    pager.ReserveNextControlFooter = bodySize == OnLocationPortraitBodySize;
+                    Refresh();
+                }
+                return;
+            }
+
+            bool portrait = aspect <= NarrowPortraitAspect;
             if (portraitLayout == portrait)
                 return;
             portraitLayout = portrait;
