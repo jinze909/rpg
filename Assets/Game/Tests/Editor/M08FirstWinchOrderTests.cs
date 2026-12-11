@@ -195,9 +195,22 @@ namespace Rpg.Tests.Editor
                             Assert.That(group.blocksRaycasts, Is.False);
                         }
                         AssertPortraitOverlayEdges(canvas, new[] { view.Pager.NextButton }, choices);
+                        var nextButton = view.Pager.NextButton;
+                        var nextCaption = nextButton.GetComponentInChildren<Text>(true);
+                        Canvas.ForceUpdateCanvases();
+                        Assert.That(nextCaption.fontSize, Is.EqualTo(30));
+                        Assert.That(nextCaption.preferredWidth,
+                            Is.LessThanOrEqualTo(nextCaption.rectTransform.rect.width));
                         RpgFrameCapture.CaptureOverlayCanvasAt(
                             canvas, "m08-winch-portrait-reading" + suffix, 320, 800);
 
+                        var readingStage = session.Stage;
+                        Assert.That(view.Pager.PageIndex, Is.Zero);
+                        nextButton.onClick.Invoke();
+                        Assert.That(view.Pager.PageIndex, Is.EqualTo(1));
+                        Assert.That(view.Pager.FullText, Is.EqualTo(fullText));
+                        Assert.That(session.Stage, Is.EqualTo(readingStage));
+                        Assert.That(completedCalls, Is.Zero);
                         view.Pager.FinishAll();
                         Canvas.ForceUpdateCanvases();
                         float edge = next.anchoredPosition.y - next.rect.height / 2f;
