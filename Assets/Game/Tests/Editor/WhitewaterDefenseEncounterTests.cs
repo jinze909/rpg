@@ -528,6 +528,65 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void S00BridgeheadHpBarsStayInsideTheirTrackAcrossReflows()
+        {
+            // A card resized by a new layout (16:9 -> portrait -> 16:9) keeps
+            // its HP fill and pale trail at the same fraction, inside its
+            // track, before any HP refresh: full, partial and down.
+            var root = new GameObject("S00 battle HUD bar reflow probe");
+            try
+            {
+                var defence = root.AddComponent<WhitewaterDefenseEncounter>();
+                var flags = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic;
+                var staticFlags = System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic;
+                var type = typeof(WhitewaterDefenseEncounter);
+                type.GetMethod("BuildHud", flags).Invoke(defence, null);
+                var layout = type.GetMethod("LayoutForViewportAspect", flags);
+                var setBar = type.GetMethod("SetBar", staticFlags);
+                Assert.That(setBar, Is.Not.Null);
+                var hud = root.GetComponentsInChildren<Canvas>(true)
+                    .Single(canvas => canvas.name == "S00 ORK bridgehead defence HUD");
+                var enemyCards = (System.Array)type.GetField("enemyCards", flags).GetValue(defence);
+                object heroCard = type.GetField("heroCard", flags).GetValue(defence);
+
+                layout.Invoke(defence, new object[] { 16f / 9f });
+                var cases = new (object card, string name, int hp, int max, bool down, float fraction)[]
+                {
+                    (enemyCards.GetValue(0), "S00 enemy card 0", 5, 5, false, 1f),
+                    (enemyCards.GetValue(1), "S00 enemy card 1", 2, 5, false, 0.4f),
+                    (enemyCards.GetValue(2), "S00 enemy card 2", 0, 5, true, 0f),
+                    (heroCard, "S00 hero health", 6, 10, false, 0.6f),
+                };
+                foreach (var c in cases)
+                    setBar.Invoke(null, new object[] { c.card, c.hp, c.max, c.down });
+
+                foreach (float aspect in new[] { 0.4f, 9f / 16f, 16f / 9f, 21f / 9f, 0.4f })
+                {
+                    layout.Invoke(defence, new object[] { aspect });
+                    foreach (var c in cases)
+                    {
+                        var track = (RectTransform)hud.transform.Find(c.name).Find(c.name + " track");
+                        var fill = (RectTransform)track.Find(c.name + " fill");
+                        var lag = (RectTransform)track.Find(c.name + " lag");
+                        string at = $"{c.name} at aspect {aspect:0.00}";
+                        float width = track.sizeDelta.x;
+                        Assert.That(width, Is.GreaterThan(0f), at);
+                        Assert.That(fill.sizeDelta.x, Is.EqualTo(width * c.fraction).Within(0.01f),
+                            "The fill keeps its HP fraction: " + at);
+                        Assert.That(fill.anchoredPosition.x, Is.EqualTo(0f), at);
+                        Assert.That(fill.sizeDelta.x, Is.LessThanOrEqualTo(width + 0.01f), "Fill inside track: " + at);
+                        Assert.That(lag.sizeDelta.x, Is.LessThanOrEqualTo(width + 0.01f), "Trail inside track: " + at);
+                        Assert.That(lag.sizeDelta.x, Is.GreaterThanOrEqualTo(fill.sizeDelta.x - 0.01f), at);
+                    }
+                }
+            }
+            finally
+            {
+                Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
         public void RetiredS00OrkHudFocusClearsOnlyItsOwnButtons()
         {
             var hud = new GameObject("S00 retiring defense HUD");

@@ -99,6 +99,8 @@ namespace Rpg.Runtime
             public float Width;
             public float ShakeUntil = float.NegativeInfinity;
             public float LagFraction = 1f;
+            // The HP fraction the fill shows; widths follow the track on reflow.
+            public float FillFraction = 1f;
         }
 
         // A hit number rises from the struck side's card and fades.
@@ -1831,6 +1833,7 @@ namespace Rpg.Runtime
             card.Label.rectTransform.anchoredPosition = new Vector2(-width * 0.5f + textLeft + textWidth * 0.5f, 11f);
             card.Track.sizeDelta = new Vector2(textWidth, 10f);
             card.Track.anchoredPosition = new Vector2(-width * 0.5f + textLeft + textWidth * 0.5f, -12f);
+            ReflowBar(card);
         }
 
         private static void LayoutEnemyCard(StatusCard card, Vector2 position, float width, float height)
@@ -1855,6 +1858,7 @@ namespace Rpg.Runtime
             card.Intent.rectTransform.anchoredPosition = new Vector2(textCenter, height * 0.5f - 28f);
             card.Track.sizeDelta = new Vector2(textWidth, 8f);
             card.Track.anchoredPosition = new Vector2(textCenter, -height * 0.5f + 8f);
+            ReflowBar(card);
         }
 
         private void UpdateHeroCard(bool hit)
@@ -1947,12 +1951,25 @@ namespace Rpg.Runtime
         private static void SetBar(StatusCard card, int hp, int max, bool down = false)
         {
             float fraction = down ? 0f : Mathf.Clamp01((float)hp / Mathf.Max(1, max));
-            float height = card.Fill.sizeDelta.y > 0f ? card.Fill.sizeDelta.y : 8f;
-            card.Fill.sizeDelta = new Vector2(card.Track.sizeDelta.x * fraction, height);
+            card.FillFraction = fraction;
             // A down card must not still look alive while the pale damage trail decays.
             if (down || fraction > card.LagFraction)
                 card.LagFraction = fraction;
-            card.Lag.sizeDelta = new Vector2(card.Track.sizeDelta.x * card.LagFraction, height);
+            ReflowBar(card);
+        }
+
+        // Sizes the fill and the pale trail from their fractions of the
+        // track, so a card resized by a new layout never draws its bar past
+        // the track (the widths were absolute before).
+        private static void ReflowBar(StatusCard card)
+        {
+            if (card?.Track == null || card.Fill == null || card.Lag == null)
+                return;
+            float width = card.Track.sizeDelta.x;
+            float height = card.Fill.sizeDelta.y > 0f ? card.Fill.sizeDelta.y : 8f;
+            card.Fill.sizeDelta = new Vector2(width * Mathf.Clamp01(card.FillFraction), height);
+            card.Lag.sizeDelta = new Vector2(width * Mathf.Clamp01(card.LagFraction),
+                card.Lag.sizeDelta.y > 0f ? card.Lag.sizeDelta.y : height);
         }
 
         private void ShowHit(StatusCard card, int damage, bool braced, bool hero)
@@ -2041,7 +2058,7 @@ namespace Rpg.Runtime
                 : card.Home;
             // The pale lag bar catches up with the HP fill.
             float target = card.Track.sizeDelta.x > 0f
-                ? card.Fill.sizeDelta.x / card.Track.sizeDelta.x : card.LagFraction;
+                ? card.FillFraction : card.LagFraction;
             if (card.LagFraction > target)
             {
                 card.LagFraction = Mathf.Max(target, card.LagFraction - Time.unscaledDeltaTime * 0.8f);
