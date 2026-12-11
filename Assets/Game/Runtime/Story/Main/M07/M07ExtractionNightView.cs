@@ -237,7 +237,7 @@ namespace Rpg.Runtime
             var next = pager.NextButton;
             ((RectTransform)next.transform).sizeDelta = portrait
                 ? new Vector2(124f, 38f) : new Vector2(64f, 26f);
-            SetType(nextLabel, portrait ? 24 : 14);
+            LayoutNextCaption();
             LayoutVoyageSea();
             pager.Sync();
         }
@@ -333,10 +333,19 @@ namespace Rpg.Runtime
             label.resizeTextMaxSize = size;
         }
 
+        private void LayoutNextCaption()
+        {
+            bool voyageCaption = portraitLayout && session.Stage == M07ExtractionStage.ReturnVoyage;
+            SetType(nextLabel, voyageCaption ? 27 : portraitLayout ? 24 : 14);
+            nextLabel.rectTransform.offsetMin = new Vector2(10f, voyageCaption ? 0f : 2f);
+            nextLabel.rectTransform.offsetMax = new Vector2(-10f, voyageCaption ? 0f : -2f);
+        }
+
         public void Refresh()
         {
             if (disposed || IsDestroyedExternally()) return;
 
+            LayoutNextCaption();
             bool zh = RpgUiLocalization.Language == RpgUiLocalization.Chinese;
             Font font = RpgUiLocalization.ResolveUiTextFont();
             heading.font = body.font = advanceLabel.font = font;
