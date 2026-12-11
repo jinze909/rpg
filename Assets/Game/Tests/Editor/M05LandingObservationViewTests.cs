@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using NUnit.Framework;
 using Rpg.Runtime;
 using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.UI;
 
 namespace Rpg.Tests.Editor
 {
@@ -296,6 +298,233 @@ namespace Rpg.Tests.Editor
             {
                 view?.Dispose();
                 UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        [TestCase(RpgUiLocalization.Chinese)]
+        [TestCase(RpgUiLocalization.English)]
+        public void PortraitLayoutReflowsControlsFitsViewportAndRestoresLegacyLayout(string language)
+        {
+            var root = new GameObject("M05 portrait layout " + language);
+            var values = new Dictionary<string, int>();
+            M04DepartureRecord departure = SeedCompletedCrossing(values);
+            string savedLanguage = RpgUiLocalization.Language;
+            M05LandingObservationView view = null;
+            M05LandingReport confirmed = default;
+            int confirmCount = 0;
+            try
+            {
+                RpgUiLocalization.SetLanguage(language);
+                view = new M05LandingObservationView(root.transform, departure,
+                    Reader(values), report =>
+                    {
+                        confirmCount++;
+                        confirmed = report;
+                    });
+
+                string suffix = language == RpgUiLocalization.Chinese ? "-zh" : "-en";
+                var canvas = view.AuthoredPanel.GetComponentInParent<Canvas>();
+                Assert.That(canvas, Is.Not.Null);
+
+                var buttons = new[]
+                {
+                    view.CrewMinusButton,
+                    view.CrewPlusButton,
+                    view.TenderButton,
+                    view.ReceiverButton,
+                    view.BerthMinusButton,
+                    view.BerthPlusButton,
+                    view.ConfirmButton
+                };
+                var crewMinusLabel = view.CrewMinusButton.GetComponentInChildren<Text>();
+                var crewPlusLabel = view.CrewPlusButton.GetComponentInChildren<Text>();
+                var tenderButtonLabel = view.TenderButton.GetComponentInChildren<Text>();
+                var receiverButtonLabel = view.ReceiverButton.GetComponentInChildren<Text>();
+                var berthMinusLabel = view.BerthMinusButton.GetComponentInChildren<Text>();
+                var berthPlusLabel = view.BerthPlusButton.GetComponentInChildren<Text>();
+                var confirmLabel = view.ConfirmButton.GetComponentInChildren<Text>();
+
+                var readableLabels = new[]
+                {
+                    (view.Heading, 8, "Heading"),
+                    (view.Instructions, 8, "Instructions"),
+                    (view.CrewLabel, 8, "CrewLabel"),
+                    (view.CrewValue, 8, "CrewValue"),
+                    (crewMinusLabel, 8, "CrewMinus"),
+                    (crewPlusLabel, 8, "CrewPlus"),
+                    (view.TenderLabel, 8, "TenderLabel"),
+                    (tenderButtonLabel, 8, "TenderButton"),
+                    (view.ReceiverLabel, 8, "ReceiverLabel"),
+                    (receiverButtonLabel, 8, "ReceiverButton"),
+                    (view.BerthLabel, 8, "BerthLabel"),
+                    (view.BerthValue, 8, "BerthValue"),
+                    (berthMinusLabel, 8, "BerthMinus"),
+                    (berthPlusLabel, 8, "BerthPlus"),
+                    (view.Status, 8, "Status"),
+                    (confirmLabel, 8, "ConfirmButton")
+                };
+
+                // Initial portrait state.
+                view.LayoutForViewportAspect(320f / 800f);
+                Assert.That(view.AuthoredPanel.sizeDelta, Is.EqualTo(new Vector2(960f, 1520f)));
+                Assert.That(view.Heading.fontSize, Is.EqualTo(34));
+                Assert.That(view.Instructions.fontSize, Is.EqualTo(28));
+                Assert.That(((RectTransform)view.ConfirmButton.transform).sizeDelta,
+                    Is.EqualTo(new Vector2(840f, 88f)));
+                AssertNativePortraitRender(canvas, buttons, readableLabels);
+                RpgFrameCapture.CaptureOverlayCanvasAt(
+                    canvas, "m05-landing-observation-portrait-initial" + suffix, 320, 800);
+
+                // Interactive state ready to confirm.
+                view.CrewPlusButton.onClick.Invoke();
+                view.CrewPlusButton.onClick.Invoke();
+                view.TenderButton.onClick.Invoke();
+                view.ReceiverButton.onClick.Invoke();
+                view.BerthPlusButton.onClick.Invoke();
+                view.BerthPlusButton.onClick.Invoke();
+                view.BerthPlusButton.onClick.Invoke();
+                Assert.That(view.CanConfirm, Is.True);
+                AssertNativePortraitRender(canvas, buttons, readableLabels);
+                RpgFrameCapture.CaptureOverlayCanvasAt(
+                    canvas, "m05-landing-observation-portrait-ready" + suffix, 320, 800);
+
+                // Restore 16:9 legacy layout and verify exact legacy metrics.
+                view.LayoutForViewportAspect(16f / 9f);
+                Assert.That(view.AuthoredPanel.sizeDelta, Is.EqualTo(new Vector2(960f, 540f)));
+                Assert.That(view.Heading.rectTransform.anchoredPosition, Is.EqualTo(new Vector2(0f, 214f)));
+                Assert.That(view.Heading.rectTransform.sizeDelta, Is.EqualTo(new Vector2(840f, 42f)));
+                Assert.That(view.Heading.fontSize, Is.EqualTo(24));
+                Assert.That(view.Heading.resizeTextMaxSize, Is.EqualTo(24));
+                Assert.That(view.Instructions.rectTransform.anchoredPosition, Is.EqualTo(new Vector2(0f, 163f)));
+                Assert.That(view.Instructions.rectTransform.sizeDelta, Is.EqualTo(new Vector2(840f, 52f)));
+                Assert.That(view.Instructions.fontSize, Is.EqualTo(16));
+                Assert.That(view.CrewLabel.rectTransform.anchoredPosition, Is.EqualTo(new Vector2(-285f, 91f)));
+                Assert.That(view.CrewLabel.fontSize, Is.EqualTo(18));
+                Assert.That(view.CrewValue.rectTransform.anchoredPosition, Is.EqualTo(new Vector2(-20f, 91f)));
+                Assert.That(view.CrewValue.fontSize, Is.EqualTo(20));
+                Assert.That(((RectTransform)view.CrewMinusButton.transform).sizeDelta, Is.EqualTo(new Vector2(52f, 40f)));
+                Assert.That(((RectTransform)view.CrewPlusButton.transform).sizeDelta, Is.EqualTo(new Vector2(52f, 40f)));
+                Assert.That(((RectTransform)view.TenderButton.transform).sizeDelta, Is.EqualTo(new Vector2(220f, 40f)));
+                Assert.That(tenderButtonLabel.fontSize, Is.EqualTo(16));
+                Assert.That(((RectTransform)view.ReceiverButton.transform).sizeDelta, Is.EqualTo(new Vector2(220f, 40f)));
+                Assert.That(receiverButtonLabel.fontSize, Is.EqualTo(16));
+                Assert.That(((RectTransform)view.BerthMinusButton.transform).sizeDelta, Is.EqualTo(new Vector2(52f, 40f)));
+                Assert.That(((RectTransform)view.BerthPlusButton.transform).sizeDelta, Is.EqualTo(new Vector2(52f, 40f)));
+                Assert.That(view.Status.rectTransform.anchoredPosition, Is.EqualTo(new Vector2(0f, -145f)));
+                Assert.That(view.Status.fontSize, Is.EqualTo(15));
+                Assert.That(((RectTransform)view.ConfirmButton.transform).anchoredPosition, Is.EqualTo(new Vector2(0f, -207f)));
+                Assert.That(((RectTransform)view.ConfirmButton.transform).sizeDelta, Is.EqualTo(new Vector2(300f, 44f)));
+                Assert.That(confirmLabel.fontSize, Is.EqualTo(18));
+                RpgFrameCapture.CaptureOverlayCanvasAt(
+                    canvas, "m05-landing-observation-legacy-layout" + suffix, 960, 540);
+
+                // Return to portrait and confirm report delivery.
+                view.LayoutForViewportAspect(320f / 800f);
+                view.ConfirmButton.onClick.Invoke();
+                Assert.That(confirmCount, Is.EqualTo(1));
+                Assert.That(confirmed.CrewArrived, Is.EqualTo(2));
+                Assert.That(confirmed.ReadyRescueBerths, Is.EqualTo(3));
+                Assert.That(confirmed.TenderArrived, Is.True);
+                Assert.That(confirmed.ReceiverMet, Is.True);
+            }
+            finally
+            {
+                view?.Dispose();
+                RpgUiLocalization.SetLanguage(savedLanguage);
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        private static void AssertNativePortraitRender(
+            Canvas canvas,
+            Button[] controls,
+            (Text label, int minRenderedPx, string fieldName)[] labels)
+        {
+            if (SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.Null)
+                return;
+            var scaler = canvas.GetComponent<CanvasScaler>();
+            var raycaster = canvas.GetComponent<GraphicRaycaster>();
+            var oldActive = RenderTexture.active;
+            var oldMode = canvas.renderMode;
+            var oldCamera = canvas.worldCamera;
+            float oldDistance = canvas.planeDistance;
+            float oldScale = canvas.scaleFactor;
+            bool oldScaler = scaler.enabled;
+            var probeObject = new GameObject("M05 320x800 canvas raycast", typeof(Camera));
+            var camera = probeObject.GetComponent<Camera>();
+            RenderTexture target = null;
+            try
+            {
+                target = RenderTexture.GetTemporary(320, 800, 24);
+                camera.enabled = false;
+                camera.clearFlags = CameraClearFlags.SolidColor;
+                camera.cullingMask = 1 << canvas.gameObject.layer;
+                camera.orthographic = true;
+                camera.transform.position = new Vector3(0f, 0f, -10f);
+                camera.targetTexture = target;
+                canvas.renderMode = RenderMode.ScreenSpaceCamera;
+                canvas.worldCamera = camera;
+                canvas.planeDistance = 1f;
+                scaler.enabled = false;
+                canvas.scaleFactor = Mathf.Min(320f / scaler.referenceResolution.x,
+                    800f / scaler.referenceResolution.y);
+                Canvas.ForceUpdateCanvases();
+                camera.Render();
+
+                var corners = new Vector3[4];
+                var hits = new List<RaycastResult>();
+                var data = new PointerEventData(EventSystem.current)
+                    { button = PointerEventData.InputButton.Left };
+                foreach (var button in controls)
+                {
+                    ((RectTransform)button.transform).GetWorldCorners(corners);
+                    Vector2 low = RectTransformUtility.WorldToScreenPoint(camera, corners[0]);
+                    Vector2 high = RectTransformUtility.WorldToScreenPoint(camera, corners[2]);
+                    Assert.That(low.x >= 0f && high.x <= 320f && low.y >= 0f && high.y <= 800f &&
+                        high.y - low.y >= 23.5f, Is.True, button.name + " must fit the evidence viewport.");
+                    foreach (float y in new[] { low.y + 1f, high.y - 1f })
+                    {
+                        data.position = new Vector2((low.x + high.x) * 0.5f, y);
+                        hits.Clear();
+                        raycaster.Raycast(data, hits);
+                        Assert.That(hits, Is.Not.Empty, button.name + " at y=" + y);
+                        GameObject handler = ExecuteEvents.GetEventHandler<IPointerClickHandler>(hits[0].gameObject);
+                        Assert.That(handler, Is.SameAs(button.gameObject), button.name + " at y=" + y);
+                    }
+                }
+
+                foreach (var (label, minRenderedPx, fieldName) in labels)
+                {
+                    var actual = label.cachedTextGenerator;
+                    int renderedFontPx = label.resizeTextForBestFit
+                        ? actual.fontSizeUsedForBestFit
+                        : Mathf.RoundToInt(label.fontSize * canvas.scaleFactor);
+                    Assert.That(renderedFontPx, Is.GreaterThanOrEqualTo(minRenderedPx),
+                        fieldName + " rendered font size must reach portrait readability floor.");
+                    var settings = label.GetGenerationSettings(label.rectTransform.rect.size);
+                    settings.resizeTextForBestFit = false;
+                    settings.fontSize = label.resizeTextForBestFit
+                        ? Mathf.RoundToInt(renderedFontPx / settings.scaleFactor)
+                        : label.fontSize;
+                    settings.verticalOverflow = VerticalWrapMode.Overflow;
+                    var unclipped = new TextGenerator();
+                    Assert.That(unclipped.Populate(label.text, settings), Is.True, fieldName);
+                    Assert.That(actual.characterCountVisible, Is.GreaterThan(0), fieldName);
+                    Assert.That(actual.characterCountVisible, Is.EqualTo(unclipped.characterCountVisible),
+                        fieldName + " must render unclipped at portrait size.");
+                }
+            }
+            finally
+            {
+                RenderTexture.active = oldActive;
+                canvas.renderMode = oldMode;
+                canvas.worldCamera = oldCamera;
+                canvas.planeDistance = oldDistance;
+                canvas.scaleFactor = oldScale;
+                scaler.enabled = oldScaler;
+                Canvas.ForceUpdateCanvases();
+                if (target != null) RenderTexture.ReleaseTemporary(target);
+                UnityEngine.Object.DestroyImmediate(probeObject);
             }
         }
     }

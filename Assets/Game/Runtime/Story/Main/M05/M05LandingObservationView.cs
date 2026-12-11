@@ -13,7 +13,9 @@ namespace Rpg.Runtime
     public sealed class M05LandingObservationView : IDisposable
     {
         private readonly GameObject canvasObject;
+        private readonly RectTransform backdrop;
         private readonly RectTransform authored;
+        private readonly RectTransform paper;
         private readonly M04DepartureRecord departure;
         private readonly Func<string, int> getInt;
         private Action<M05LandingReport> onConfirmed;
@@ -46,6 +48,7 @@ namespace Rpg.Runtime
         private bool receiverMet;
         private bool delivered;
         private bool disposed;
+        private bool? portraitLayout;
 
         public int CrewArrived => crewArrived;
         public int ReadyRescueBerths => readyRescueBerths;
@@ -54,7 +57,12 @@ namespace Rpg.Runtime
         public M05LandingReport Report => new M05LandingReport(
             crewArrived, readyRescueBerths, tenderArrived, receiverMet);
         public bool CanConfirm => CanConfirmCurrentReport();
+        public Text Heading => heading;
         public Text Instructions => instructions;
+        public Text CrewLabel => crewLabel;
+        public Text TenderLabel => tenderLabel;
+        public Text ReceiverLabel => receiverLabel;
+        public Text BerthLabel => berthLabel;
         public Text Status => status;
         public Text CrewValue => crewValue;
         public Text BerthValue => berthValue;
@@ -97,6 +105,10 @@ namespace Rpg.Runtime
             canvasObject = RpgUiTheme.CreateOverlayCanvas(
                 parent, "M05 actual arrival observation canvas", 131,
                 out authored);
+            backdrop = canvasObject.transform.Find(
+                "M05 actual arrival observation canvas backdrop") as RectTransform;
+            paper = authored.Find(
+                "M05 actual arrival observation canvas paper") as RectTransform;
 
             heading = RpgUiTheme.CreateLabel(authored, 24,
                 new Vector2(0f, 214f), new Vector2(840f, 42f));
@@ -168,7 +180,83 @@ namespace Rpg.Runtime
         public void LayoutForViewportAspect(float aspect)
         {
             if (!HasLiveUi()) return;
+            if (float.IsNaN(aspect) || float.IsInfinity(aspect) || aspect <= 0f) return;
             RpgUiTheme.ApplyViewportAspectScale(authored, aspect);
+            bool portrait = aspect <= 0.60f;
+            if (portraitLayout == portrait)
+                return;
+            portraitLayout = portrait;
+
+            if (backdrop != null)
+                backdrop.sizeDelta = new Vector2(950f, portrait ? 1560f : 530f);
+            authored.sizeDelta = new Vector2(960f, portrait ? 1520f : 540f);
+            if (paper != null)
+                paper.sizeDelta = new Vector2(920f, portrait ? 1480f : 515f);
+
+            SetRect(heading.rectTransform, 0f, portrait ? 650f : 214f, 840f, portrait ? 84f : 42f);
+            SetType(heading, portrait ? 34 : 24);
+
+            SetRect(instructions.rectTransform, 0f, portrait ? 504f : 163f, 840f, portrait ? 176f : 52f);
+            SetType(instructions, portrait ? 28 : 16);
+
+            SetRect(crewLabel.rectTransform, portrait ? 0f : -285f, portrait ? 354f : 91f,
+                portrait ? 840f : 310f, portrait ? 48f : 38f);
+            SetType(crewLabel, portrait ? 30 : 18);
+            SetRect(crewValue.rectTransform, portrait ? -260f : -20f, portrait ? 278f : 91f,
+                portrait ? 320f : 110f, portrait ? 76f : 38f);
+            SetType(crewValue, portrait ? 34 : 20);
+            SetRect((RectTransform)crewMinus.transform, portrait ? 80f : 100f, portrait ? 278f : 91f,
+                portrait ? 150f : 52f, portrait ? 76f : 40f);
+            SetType(crewMinusLabel, portrait ? 34 : 20);
+            SetRect((RectTransform)crewPlus.transform, portrait ? 270f : 160f, portrait ? 278f : 91f,
+                portrait ? 150f : 52f, portrait ? 76f : 40f);
+            SetType(crewPlusLabel, portrait ? 34 : 20);
+
+            SetRect(tenderLabel.rectTransform, portrait ? 0f : -285f, portrait ? 174f : 31f,
+                portrait ? 840f : 310f, portrait ? 48f : 38f);
+            SetType(tenderLabel, portrait ? 30 : 18);
+            SetRect((RectTransform)tenderButton.transform, portrait ? 0f : 145f, portrait ? 98f : 31f,
+                portrait ? 840f : 220f, portrait ? 76f : 40f);
+            SetType(tenderButtonLabel, portrait ? 30 : 16);
+
+            SetRect(receiverLabel.rectTransform, portrait ? 0f : -285f, portrait ? -6f : -29f,
+                portrait ? 840f : 310f, portrait ? 48f : 38f);
+            SetType(receiverLabel, portrait ? 30 : 18);
+            SetRect((RectTransform)receiverButton.transform, portrait ? 0f : 145f, portrait ? -82f : -29f,
+                portrait ? 840f : 220f, portrait ? 76f : 40f);
+            SetType(receiverButtonLabel, portrait ? 30 : 16);
+
+            SetRect(berthLabel.rectTransform, portrait ? 0f : -285f, portrait ? -186f : -89f,
+                portrait ? 840f : 310f, portrait ? 48f : 38f);
+            SetType(berthLabel, portrait ? 30 : 18);
+            SetRect(berthValue.rectTransform, portrait ? -260f : -20f, portrait ? -262f : -89f,
+                portrait ? 320f : 110f, portrait ? 76f : 38f);
+            SetType(berthValue, portrait ? 34 : 20);
+            SetRect((RectTransform)berthMinus.transform, portrait ? 80f : 100f, portrait ? -262f : -89f,
+                portrait ? 150f : 52f, portrait ? 76f : 40f);
+            SetType(berthMinusLabel, portrait ? 34 : 20);
+            SetRect((RectTransform)berthPlus.transform, portrait ? 270f : 160f, portrait ? -262f : -89f,
+                portrait ? 150f : 52f, portrait ? 76f : 40f);
+            SetType(berthPlusLabel, portrait ? 34 : 20);
+
+            SetRect(status.rectTransform, 0f, portrait ? -412f : -145f, 840f, portrait ? 148f : 34f);
+            SetType(status, portrait ? 28 : 15);
+
+            SetRect((RectTransform)confirmButton.transform, 0f, portrait ? -592f : -207f,
+                portrait ? 840f : 300f, portrait ? 88f : 44f);
+            SetType(confirmLabel, portrait ? 32 : 18);
+        }
+
+        private static void SetRect(RectTransform rect, float x, float y, float width, float height)
+        {
+            rect.anchoredPosition = new Vector2(x, y);
+            rect.sizeDelta = new Vector2(width, height);
+        }
+
+        private static void SetType(Text label, int size)
+        {
+            label.fontSize = size;
+            label.resizeTextMaxSize = size;
         }
 
         private bool CanConfirmCurrentReport()
