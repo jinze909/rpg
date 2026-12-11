@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using UnityEngine.EventSystems;
 using NUnit.Framework;
 using Rpg.Runtime;
 using UnityEngine;
@@ -323,6 +324,8 @@ namespace Rpg.Tests.Editor
                     Assert.That(view.Pager.HasMorePages, Is.True);
                     int visits = 1;
                     var canvas = view.Panel.GetComponentInParent<Canvas>();
+                    var nextRect = (RectTransform)view.Pager.NextButton.transform;
+                    Assert.That(nextRect.sizeDelta, Is.EqualTo(new Vector2(144f, 76f)));
                     while (view.Pager.HasMorePages)
                     {
                         view.Pager.RevealPage();
@@ -330,9 +333,26 @@ namespace Rpg.Tests.Editor
                         Assert.That(view.Pager.PageText.fontSize, Is.EqualTo(36));
                         Assert.That(view.Pager.CurrentPage, Is.Not.Empty);
                         if (visits == 1)
-                            RpgFrameCapture.CaptureOverlayCanvasAt(canvas,
-                                "m14-320x800-reading-" + (chinese ? "zh" : "en"), 320, 800);
-                        view.Pager.NextButton.onClick.Invoke();
+                        {
+                            RectTransform panel = view.Panel;
+                            var textBounds = RectTransformUtility.CalculateRelativeRectTransformBounds(
+                                panel, view.Pager.PageText.rectTransform);
+                            var nextBounds = RectTransformUtility.CalculateRelativeRectTransformBounds(panel, nextRect);
+                            Assert.That(nextBounds.max.y + 1f, Is.LessThanOrEqualTo(textBounds.min.y));
+                            Assert.That(nextBounds.min.x, Is.GreaterThanOrEqualTo(panel.rect.xMin));
+                            Assert.That(nextBounds.max.x, Is.LessThanOrEqualTo(panel.rect.xMax));
+                            Assert.That(nextBounds.min.y, Is.GreaterThanOrEqualTo(panel.rect.yMin));
+                            if (SystemInfo.graphicsDeviceType != UnityEngine.Rendering.GraphicsDeviceType.Null)
+                            {
+                                RpgFrameCapture.CaptureOverlayCanvasAt(canvas,
+                                    "m14-320x800-reading-" + (chinese ? "zh" : "en"), 320, 800);
+                                ClickPortraitPassageNextEdge(canvas, root, view.Pager.NextButton);
+                            }
+                            else
+                                view.Pager.NextButton.onClick.Invoke();
+                        }
+                        else
+                            view.Pager.NextButton.onClick.Invoke();
                         Assert.That(view.Pager.PageIndex, Is.EqualTo(visits));
                         Assert.That(++visits, Is.LessThanOrEqualTo(20));
                     }
@@ -341,12 +361,72 @@ namespace Rpg.Tests.Editor
                     Assert.That(view.Pager.ChoiceAlpha, Is.EqualTo(1f));
                     Assert.That(view.DetainLuJunButton.IsInteractable(), Is.True);
                     Assert.That(session.Phase, Is.EqualTo(M14Phase.RouteExecution));
+                    view.LayoutForViewportAspect(16f / 9f);
+                    Assert.That(nextRect.sizeDelta, Is.EqualTo(new Vector2(64f, 26f)));
                 }
             }
             finally
             {
                 RpgUiLocalization.SetLanguage(language);
                 UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        private static void ClickPortraitPassageNextEdge(Canvas canvas, GameObject root, Button next)
+        {
+            const int width = 320, height = 800;
+            var cameraObject = new GameObject("M14 Next raycast probe", typeof(Camera));
+            var camera = cameraObject.GetComponent<Camera>();
+            var target = RenderTexture.GetTemporary(width, height, 0);
+            var scaler = canvas.GetComponent<CanvasScaler>();
+            var raycaster = canvas.GetComponent<GraphicRaycaster>();
+            var events = EventSystem.current ?? root.AddComponent<EventSystem>();
+            RenderMode oldMode = canvas.renderMode;
+            Camera oldCamera = canvas.worldCamera;
+            float oldPlane = canvas.planeDistance;
+            float oldScale = canvas.scaleFactor;
+            bool oldScaler = scaler.enabled;
+            try
+            {
+                camera.enabled = false;
+                camera.orthographic = true;
+                camera.transform.position = new Vector3(0f, 0f, -10f);
+                camera.targetTexture = target;
+                canvas.renderMode = RenderMode.ScreenSpaceCamera;
+                canvas.worldCamera = camera;
+                canvas.planeDistance = 1f;
+                scaler.enabled = false;
+                canvas.scaleFactor = Mathf.Min(width / scaler.referenceResolution.x, height / scaler.referenceResolution.y);
+                Canvas.ForceUpdateCanvases();
+                var corners = new Vector3[4];
+                ((RectTransform)next.transform).GetWorldCorners(corners);
+                Vector2 low = RectTransformUtility.WorldToScreenPoint(camera, corners[0]);
+                Vector2 high = RectTransformUtility.WorldToScreenPoint(camera, corners[2]);
+                Assert.That(high.y - low.y, Is.GreaterThanOrEqualTo(24f));
+                Assert.That(low.x >= 0f && high.x <= width && low.y >= 0f && high.y <= height, Is.True);
+                var probe = new PointerEventData(events) { button = PointerEventData.InputButton.Left };
+                var hits = new List<RaycastResult>();
+                foreach (float y in new[] { high.y - 1f, low.y + 1f })
+                {
+                    hits.Clear();
+                    probe.position = new Vector2((low.x + high.x) * 0.5f, y);
+                    raycaster.Raycast(probe, hits);
+                    Assert.That(hits.Count, Is.GreaterThan(0));
+                    Assert.That(ExecuteEvents.GetEventHandler<IPointerClickHandler>(hits[0].gameObject),
+                        Is.SameAs(next.gameObject));
+                }
+                Assert.That(ExecuteEvents.Execute(next.gameObject, probe, ExecuteEvents.pointerClickHandler), Is.True);
+            }
+            finally
+            {
+                canvas.renderMode = oldMode;
+                canvas.worldCamera = oldCamera;
+                canvas.planeDistance = oldPlane;
+                canvas.scaleFactor = oldScale;
+                scaler.enabled = oldScaler;
+                camera.targetTexture = null;
+                UnityEngine.Object.DestroyImmediate(cameraObject);
+                RenderTexture.ReleaseTemporary(target);
             }
         }
 

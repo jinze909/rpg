@@ -204,6 +204,19 @@ namespace Rpg.Runtime
                 34f + addedHalf + (textHeight - 112f) * 0.5f - portraitReadingGrowth);
             body.fontSize = body.resizeTextMaxSize = narrow ? 36 : 18;
 
+            if (pager != null)
+            {
+                // Keep the pager's anchor and reserved text footer. Grow the
+                // portrait control left/down so its ink occupies the footer;
+                // choices are not interactable while Next is visible.
+                var next = (RectTransform)pager.NextButton.transform;
+                next.pivot = narrow ? new Vector2(0.75f, 0.78f) : new Vector2(0.5f, 0.5f);
+                next.sizeDelta = narrow ? new Vector2(144f, 76f) : new Vector2(64f, 26f);
+                var label = pager.NextButton.GetComponentInChildren<Text>(true);
+                label.fontSize = label.resizeTextMaxSize = narrow ? 24 : 14;
+                label.resizeTextForBestFit = !narrow;
+            }
+
             for (int i = 0; i < choiceButtons.Length; i++)
             {
                 var rect = (RectTransform)choiceButtons[i].transform;
