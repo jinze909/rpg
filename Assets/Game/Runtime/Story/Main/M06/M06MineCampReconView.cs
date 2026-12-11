@@ -13,10 +13,14 @@ namespace Rpg.Runtime
     {
         private readonly GameObject canvasObject;
         private readonly RectTransform panel;
+        private readonly RectTransform panelBorder;
+        private readonly RectTransform panelBacking;
+        private bool portraitLayout;
         private readonly Text heading;
         private readonly Text summary;
         private readonly Text confirmLabel;
         private readonly Button confirmButton;
+        private readonly Text nextLabel;
         private readonly M06MineCampLead lead;
         private Action<M06MineCampLead> onRecorded;
         private bool recorded;
@@ -59,14 +63,15 @@ namespace Rpg.Runtime
             panel.sizeDelta = new Vector2(904f, 206f);
             panel.anchoredPosition = new Vector2(0f, 114f);
 
-            RpgUiTheme.CreatePanel(panel, "M06 recon border",
-                new Vector2(904f, 206f), new Color(0.64f, 0.56f, 0.42f, 1f));
-            RpgUiTheme.CreatePanel(panel, "M06 recon backing",
-                new Vector2(900f, 202f), new Color(0.06f, 0.09f, 0.11f, 0.97f));
+            panelBorder = RpgUiTheme.CreatePanel(panel, "M06 recon border",
+                new Vector2(904f, 206f), new Color(0.64f, 0.56f, 0.42f, 1f)).rectTransform;
+            panelBacking = RpgUiTheme.CreatePanel(panel, "M06 recon backing",
+                new Vector2(900f, 202f), new Color(0.06f, 0.09f, 0.11f, 0.97f)).rectTransform;
             Color ink = new Color(0.93f, 0.89f, 0.81f, 1f);
             heading = RpgUiTheme.CreateLabel(panel, 19,
                 new Vector2(0f, 78f), new Vector2(842f, 30f), ink);
             heading.alignment = TextAnchor.MiddleLeft;
+            heading.horizontalOverflow = HorizontalWrapMode.Wrap;
             summary = RpgUiTheme.CreateLabel(panel, 16,
                 new Vector2(0f, 8f), new Vector2(842f, 112f), ink);
             summary.alignment = TextAnchor.MiddleLeft;
@@ -85,6 +90,7 @@ namespace Rpg.Runtime
                     Refresh();
             }, "Old guard", "押运处的老兵", "Old man", "煎鱼的老头",
                 "Skinny boy", "一个瘦小的少年", "Pump hand", "一个泵工");
+            nextLabel = pager.NextButton.GetComponentInChildren<Text>(true);
             // Each spoken line gets its own page, so the nameplate follows it.
             pager.SpeakerPages = true;
             pager.HoldChoices(confirmButton);
@@ -106,6 +112,45 @@ namespace Rpg.Runtime
             if (float.IsNaN(aspect) || float.IsInfinity(aspect) || aspect <= 0f)
                 return;
             RpgUiTheme.ApplyViewportAspectScale(panel, aspect);
+            bool portrait = aspect <= 0.60f;
+            if (portraitLayout == portrait)
+                return;
+            portraitLayout = portrait;
+
+            float height = portrait ? 620f : 206f;
+            panel.sizeDelta = panelBorder.sizeDelta = new Vector2(904f, height);
+            panelBacking.sizeDelta = new Vector2(900f, height - 4f);
+            panel.anchoredPosition = new Vector2(0f, portrait ? height * 0.5f + 10f : 114f);
+
+            SetRect(heading.rectTransform, 0f, portrait ? 254f : 78f, 842f, portrait ? 72f : 30f);
+            SetType(heading, portrait ? 30 : 19);
+
+            SetRect(summary.rectTransform, 0f, portrait ? 44f : 8f, 842f, portrait ? 320f : 112f);
+            SetType(summary, portrait ? 29 : 16);
+
+            SetRect((RectTransform)confirmButton.transform,
+                portrait ? 0f : 302f, portrait ? -240f : -79f,
+                portrait ? 842f : 222f, portrait ? 72f : 35f);
+            SetType(confirmLabel, portrait ? 28 : 16);
+
+            var next = pager.NextButton;
+            ((RectTransform)next.transform).sizeDelta = portrait
+                ? new Vector2(124f, 38f) : new Vector2(64f, 26f);
+            SetType(nextLabel, portrait ? 30 : 14);
+            pager.ReserveNextControlFooter = portrait;
+            pager.Sync();
+        }
+
+        private static void SetRect(RectTransform rect, float x, float y, float width, float height)
+        {
+            rect.anchoredPosition = new Vector2(x, y);
+            rect.sizeDelta = new Vector2(width, height);
+        }
+
+        private static void SetType(Text label, int size)
+        {
+            label.fontSize = size;
+            label.resizeTextMaxSize = size;
         }
 
         public void Refresh()
@@ -144,8 +189,10 @@ namespace Rpg.Runtime
 
         private bool CanvasDestroyed()
         {
-            return canvasObject == null || panel == null || heading == null ||
-                summary == null || confirmButton == null || confirmLabel == null;
+            return canvasObject == null || panel == null || panelBorder == null ||
+                panelBacking == null || pager == null || pager.NextButton == null ||
+                nextLabel == null || heading == null || summary == null ||
+                confirmButton == null || confirmLabel == null;
         }
 
         private void Confirm()
