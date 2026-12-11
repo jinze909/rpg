@@ -33,10 +33,26 @@ namespace Rpg.Runtime
         private bool worldMapFraming;
         private bool fillPortraitWorld;
         private int portraitContentWidth;
+        private Vector2 framingBias;
         private bool disposed;
 
         public CinemachineCamera VirtualCamera => virtualCamera;
         public Transform FramingTarget => framingTarget;
+        public Vector2 FramingBias => framingBias;
+
+        /// <summary>
+        /// Shifts the framing target by a world-space offset that is still
+        /// clamped to the visible map, for example to lift a frozen hero above
+        /// a bottom story panel. Zero restores the normal follow framing.
+        /// </summary>
+        public void SetFramingBias(Vector2 worldBias)
+        {
+            if (disposed)
+                return;
+            framingBias = new Vector2(
+                FiniteOrDefault(worldBias.x, 0f), FiniteOrDefault(worldBias.y, 0f));
+            RefreshFraming();
+        }
 
         public void InitializeForWorldMap(Camera camera, Transform leader,
             Transform mapFrame, Vector2 halfExtents, bool fillPortrait = false)
@@ -186,7 +202,8 @@ namespace Rpg.Runtime
                 FiniteOrDefault(maxFollowOffsets.y, 0.5f));
             Vector3 followWorld = trialRoot.TransformVector(new Vector3(
                 Mathf.Clamp(sourceLocal.x * followX, -maxFollowX, maxFollowX),
-                Mathf.Clamp(sourceLocal.y * followY, -maxFollowY, maxFollowY), 0f));
+                Mathf.Clamp(sourceLocal.y * followY, -maxFollowY, maxFollowY), 0f)) +
+                new Vector3(framingBias.x, framingBias.y, 0f);
             // Quantize and clamp BOTH screen-axis pans after transforming to
             // world space: a local X follow becomes world Y at 90 degrees.
             // Clamping before rotation let a far exit leave the screen.

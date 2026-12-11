@@ -393,6 +393,18 @@ namespace Rpg.Tests.Editor
                 yield return CaptureMineCampAt(mineCamp, owner.transform, new Vector2Int(78, 16),
                     "m06-salt-supply-yard.png");
 
+                // Back at the pump, the settled plan opens M07 over the frozen
+                // camp: the world stays behind the bottom panel instead of an
+                // empty screen, and the camera lifts the hero above the panel.
+                Assert.That(mineCamp.TryPlaceAtWalkableTile(new Vector2Int(54, 35)), Is.True);
+                Assert.That(mineCamp.FindNearbyInteractableTriggerId(), Is.EqualTo("m06.pump-reunion"));
+                Assert.That(mineCamp.TryInteractAtCurrentPosition(), Is.True);
+                Assert.That(activeMineCamp.ActiveExtractionNight?.ActiveView, Is.Not.Null);
+                Assert.That(activeMineCamp.Exploration, Is.SameAs(mineCamp));
+                Assert.That(mineCamp.IsFrozen, Is.True);
+                yield return CaptureM07OverMineCamp(mineCamp, activeMineCamp.CameraRig, owner.transform,
+                    "m07-extraction-night-over-camp.png");
+
                 activeMineCamp.Exit();
                 Assert.That(deliveries, Is.EqualTo(1));
                 Assert.That(continuation.ActiveMineCamp, Is.Null);
@@ -731,6 +743,57 @@ namespace Rpg.Tests.Editor
                 yield return new WaitForSecondsRealtime(0.05f);
             yield return new WaitForEndOfFrame();
             CaptureM06GameView(owner, filename, hero.position);
+        }
+
+        private static IEnumerator CaptureM07OverMineCamp(M06MineCampExplorationHost camp,
+            RpgCameraRig rig, Transform owner, string filename)
+        {
+            Assert.That(rig, Is.Not.Null);
+            Transform hero = camp.HeroVisual.ActorObject.transform;
+            Transform target = rig.FramingTarget;
+            // Wait for the damped camera to reach the lowered framing target.
+            float deadline = Time.realtimeSinceStartup + 4f;
+            while (Time.realtimeSinceStartup < deadline &&
+                (Mathf.Abs(Camera.main.transform.position.x - target.position.x) > 0.25f ||
+                 Mathf.Abs(Camera.main.transform.position.y - target.position.y) > 0.25f))
+                yield return new WaitForSecondsRealtime(0.05f);
+            yield return new WaitForEndOfFrame();
+
+            // The M07 panel's top edge is at about 0.51 of the 960x540 frame.
+            float visibleHeight = 2f * rig.VirtualCamera.Lens.OrthographicSize;
+            float heroViewportY = 0.5f +
+                (hero.position.y - Camera.main.transform.position.y) / visibleHeight;
+            Assert.That(heroViewportY, Is.GreaterThan(0.55f),
+                $"The frozen hero must sit above the M07 panel. Viewport y={heroViewportY}.");
+
+            CaptureStoryGameView(owner, filename, hero.position, "M07 ", false);
+
+            // The band above the panel shows the camp, not an empty screen.
+            byte[] png = File.ReadAllBytes(Path.Combine("artifacts", "p0", "story", filename));
+            var image = new Texture2D(2, 2);
+            try
+            {
+                Assert.That(image.LoadImage(png), Is.True);
+                Assert.That(image.width, Is.EqualTo(960));
+                Assert.That(image.height, Is.EqualTo(540));
+                Color32[] pixels = image.GetPixels32();
+                var colors = new HashSet<int>();
+                // Texture rows start at the bottom; the panel ends near row 274.
+                for (int y = 290; y < image.height; y += 3)
+                {
+                    for (int x = 0; x < image.width; x += 7)
+                    {
+                        Color32 pixel = pixels[y * image.width + x];
+                        colors.Add((pixel.r << 16) | (pixel.g << 8) | pixel.b);
+                    }
+                }
+                Assert.That(colors.Count, Is.GreaterThan(6),
+                    "The mine camp must stay visible above the M07 panel.");
+            }
+            finally
+            {
+                UnityEngine.Object.Destroy(image);
+            }
         }
 
         private static void CaptureM06GameView(Transform owner, string filename, Vector3 heroPosition) =>

@@ -4,6 +4,8 @@ using System.Text;
 using NUnit.Framework;
 using Rpg.Runtime;
 using UnityEngine;
+using UnityEngine.UI;
+using UnityEngine.EventSystems;
 
 namespace Rpg.Tests.Editor
 {
@@ -58,6 +60,220 @@ namespace Rpg.Tests.Editor
                 view?.Dispose();
                 RpgUiLocalization.SetLanguage(previousLanguage);
                 UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
+        public void NarrowChartTableKeepsConsentSeparateAndRoutesLockedUntilEarned()
+        {
+            var root = new GameObject("M13 portrait chart table proof");
+            string previousLanguage = RpgUiLocalization.Language;
+            try
+            {
+                foreach (string language in new[] { RpgUiLocalization.English, RpgUiLocalization.Chinese })
+                {
+                    var values = new Dictionary<string, int>();
+                    Func<string, int> read = Reader(values);
+                    var session = new M13DepartureRiskSession();
+                    RpgUiLocalization.SetLanguage(language);
+                    string suffix = language == RpgUiLocalization.Chinese ? "-zh" : "-en";
+                    int writes = 0;
+                    using (var view = new M13DepartureRiskView(root.transform, session, route =>
+                        Assert.That(session.TryConfirmDeparture(route, read, (key, value) =>
+                        {
+                            values[key] = value;
+                            writes++;
+                        }), Is.True)))
+                    {
+                        Canvas canvas = view.Panel.GetComponentInParent<Canvas>();
+                        var prep = new[] { view.CompletePrepButton, view.AgreeThreeBellsButton, view.AcceptRiskConsentButton };
+                        var routes = new[] { view.RouteAButton, view.RouteBButton, view.RouteCButton };
+                        view.LayoutForViewportAspect(320f / 800f);
+                        session.DeliverQiQueWarning();
+                        view.Refresh();
+                        view.Pager.RevealPage();
+                        Assert.That(view.Pager.HasMorePages, Is.True);
+                        string fullWarning = view.Pager.FullText;
+                        Assert.That(fullWarning, Does.Contain(language == RpgUiLocalization.Chinese
+                            ? "再也回不来" : "never return"));
+                        Assert.That(view.Pager.PageText.fontSize, Is.EqualTo(29));
+                        var body = view.Pager.PageText.rectTransform;
+                        var next = (RectTransform)view.Pager.NextButton.transform;
+                        Assert.That(next.anchoredPosition.y + next.rect.height / 2f,
+                            Is.LessThan(body.anchoredPosition.y - body.rect.height / 2f));
+                        Assert.That(view.AcceptRiskConsentButton.GetComponent<CanvasGroup>().blocksRaycasts, Is.False);
+                        TapPortraitButton(canvas, view.AcceptRiskConsentButton, expectedInteractable: false);
+                        Assert.That(session.ExplicitHighRiskConsent, Is.False, "A read-locked row cannot consent.");
+                        Assert.That(writes, Is.Zero, "The locked consent row cannot hit a departure action.");
+                        Assert.That(session.SafetyPreparationComplete || session.ThreeBellReverseSignalAgreed, Is.False);
+                        RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "m13-chart-portrait-reading" + suffix, 320, 800);
+
+                        view.Pager.FinishAll();
+                        Assert.That(view.AcceptRiskConsentButton.IsInteractable(), Is.True);
+                        Assert.That(view.RouteAButton.IsInteractable(), Is.True);
+                        Assert.That(view.RouteBButton.IsInteractable(), Is.False);
+                        Assert.That(view.RouteCButton.IsInteractable(), Is.False);
+                        float bottom = next.anchoredPosition.y - next.rect.height / 2f;
+                        foreach (Button button in new[] { prep[0], prep[1], prep[2], routes[0], routes[1], routes[2] })
+                        {
+                            var rect = (RectTransform)button.transform;
+                            Assert.That(rect.rect.height / 3f, Is.EqualTo(24f).Within(0.1f));
+                            Assert.That(rect.anchoredPosition.y + rect.rect.height / 2f, Is.LessThan(bottom));
+                            bottom = rect.anchoredPosition.y - rect.rect.height / 2f;
+                        }
+                        RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "m13-chart-portrait-locked" + suffix, 320, 800);
+
+                        view.LayoutForViewportAspect(16f / 9f);
+                        view.Pager.FinishAll();
+                        Assert.That(view.Pager.FullText, Is.EqualTo(fullWarning));
+                        Assert.That(((RectTransform)view.AcceptRiskConsentButton.transform).sizeDelta,
+                            Is.EqualTo(new Vector2(272f, 34f)));
+                        Assert.That(view.Pager.PageText.fontSize, Is.EqualTo(15));
+                        RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "m13-chart-legacy-layout" + suffix, 320, 800);
+
+                        view.LayoutForViewportAspect(320f / 800f);
+                        view.Pager.FinishAll();
+                        TapPortraitButton(canvas, view.RouteCButton, expectedInteractable: false);
+                        Assert.That(writes, Is.Zero);
+                        Assert.That(session.IsDeparted, Is.False);
+                        Assert.That(session.ExplicitHighRiskConsent, Is.False, "A locked route cannot hit consent.");
+                        Assert.That(session.SafetyPreparationComplete || session.ThreeBellReverseSignalAgreed, Is.False);
+                        TapPortraitButton(canvas, view.AcceptRiskConsentButton, expectedInteractable: true);
+                        view.Pager.FinishAll();
+                        Assert.That(session.ExplicitHighRiskConsent, Is.True);
+                        Assert.That(view.RouteBButton.IsInteractable(), Is.False);
+                        Assert.That(view.RouteCButton.IsInteractable(), Is.True);
+                        Assert.That(writes, Is.Zero, "Consent is not departure.");
+                        RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "m13-chart-portrait-consented" + suffix, 320, 800);
+                        TapPortraitButton(canvas, view.RouteCButton, expectedInteractable: true);
+                        Assert.That(M13DepartureRiskFacts.TryReadDeparture(read, out M13DepartureRecord? saved), Is.True);
+                        Assert.That(saved.HasValue, Is.True);
+                        Assert.That(session.ConfirmedRoute, Is.EqualTo(M13ApproachRoute.RouteCOldCanalNightRun));
+                        Assert.That(saved.Value.CanAyuanSufferHighRiskOutcome, Is.True);
+                    }
+                }
+            }
+            finally
+            {
+                RpgUiLocalization.SetLanguage(previousLanguage);
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
+        public void MissingLayoutChildRetiresTheChartTableOnResize()
+        {
+            foreach (string child in new[] { "border", "backing", "next", "next-label" })
+            {
+                var root = new GameObject("M13 missing portrait child");
+                try
+                {
+                    using (var view = new M13DepartureRiskView(root.transform, new M13DepartureRiskSession(), _ => { }))
+                    {
+                        view.LayoutForViewportAspect(16f / 9f);
+                        GameObject missing = child == "border" ? view.Panel.Find("M13 departure border").gameObject :
+                            child == "backing" ? view.Panel.Find("M13 departure backing").gameObject :
+                            child == "next" ? view.Pager.NextButton.gameObject :
+                            view.Pager.NextButton.GetComponentInChildren<Text>(true).gameObject;
+                        UnityEngine.Object.DestroyImmediate(missing);
+                        Assert.DoesNotThrow(() => view.LayoutForViewportAspect(320f / 800f), child);
+                        Assert.That(view.IsDisposed, Is.True, child);
+                    }
+                }
+                finally
+                {
+                    UnityEngine.Object.DestroyImmediate(root);
+                }
+            }
+        }
+
+        private static void TapPortraitButton(Canvas canvas, Button button, bool expectedInteractable)
+        {
+            var data = new PointerEventData(EventSystem.current) { button = PointerEventData.InputButton.Left };
+            // Null renderers can prove click semantics but not screen geometry; the native artifact gate checks that.
+            if (SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.Null)
+            {
+                Assert.That(button.isActiveAndEnabled && button.IsInteractable(), Is.EqualTo(expectedInteractable));
+                ExecuteEvents.Execute(button.gameObject, data, ExecuteEvents.pointerClickHandler);
+                return;
+            }
+
+            var scaler = canvas.GetComponent<CanvasScaler>();
+            var raycaster = canvas.GetComponent<GraphicRaycaster>();
+            var priorMode = canvas.renderMode;
+            var priorCamera = canvas.worldCamera;
+            float priorDistance = canvas.planeDistance;
+            float priorScale = canvas.scaleFactor;
+            bool priorScaler = scaler.enabled;
+            var priorTarget = RenderTexture.active;
+            var probe = new GameObject("M13 phone pointer probe", typeof(Camera));
+            var camera = probe.GetComponent<Camera>();
+            RenderTexture target = null;
+            try
+            {
+                target = RenderTexture.GetTemporary(320, 800, 24);
+                camera.enabled = false;
+                camera.orthographic = true;
+                camera.transform.position = new Vector3(0f, 0f, -10f);
+                camera.targetTexture = target;
+                camera.cullingMask = 1 << canvas.gameObject.layer;
+                canvas.renderMode = RenderMode.ScreenSpaceCamera;
+                canvas.worldCamera = camera;
+                canvas.planeDistance = 1f;
+                scaler.enabled = false;
+                canvas.scaleFactor = Mathf.Min(320f / scaler.referenceResolution.x, 800f / scaler.referenceResolution.y);
+                Canvas.ForceUpdateCanvases();
+                camera.Render();
+
+                var result = new List<RaycastResult>();
+                var rect = (RectTransform)button.transform;
+                GameObject Receiver(Vector2 at)
+                {
+                    data.position = at;
+                    result.Clear();
+                    raycaster.Raycast(data, result);
+                    return result.Count == 0 ? null :
+                        ExecuteEvents.GetEventHandler<IPointerClickHandler>(result[0].gameObject);
+                }
+                Vector2 center = RectTransformUtility.WorldToScreenPoint(camera, rect.TransformPoint(rect.rect.center));
+                if (expectedInteractable)
+                {
+                    var corners = new Vector3[4];
+                    rect.GetWorldCorners(corners);
+                    Vector2 topLeft = RectTransformUtility.WorldToScreenPoint(camera, corners[1]);
+                    Vector2 bottomRight = RectTransformUtility.WorldToScreenPoint(camera, corners[3]);
+                    Assert.That(topLeft.x >= 0f && bottomRight.x <= 320f && bottomRight.y >= 0f && topLeft.y <= 800f,
+                        Is.True, button.name);
+                    Assert.That(topLeft.y - bottomRight.y, Is.EqualTo(24f).Within(0.5f), button.name);
+                    Assert.That(Receiver(new Vector2(center.x, topLeft.y - 1f)), Is.SameAs(button.gameObject));
+                    GameObject edge = Receiver(new Vector2(center.x, bottomRight.y + 1f));
+                    Assert.That(edge, Is.SameAs(button.gameObject), "The actual portrait raycast must reach the intended action at its edge.");
+                    Assert.That(ExecuteEvents.Execute(edge, data, ExecuteEvents.pointerClickHandler), Is.True);
+                    return;
+                }
+
+                GameObject receiver = Receiver(center);
+                if (receiver != null)
+                {
+                    // A disabled button can still be hit. Dispatch whatever actually received the tap
+                    // so a neighboring action cannot slip through without exercising its handler.
+                    if (receiver == button.gameObject)
+                        Assert.That(button.IsInteractable(), Is.False);
+                    ExecuteEvents.Execute(receiver, data, ExecuteEvents.pointerClickHandler);
+                }
+            }
+            finally
+            {
+                RenderTexture.active = priorTarget;
+                canvas.renderMode = priorMode;
+                canvas.worldCamera = priorCamera;
+                canvas.planeDistance = priorDistance;
+                scaler.enabled = priorScaler;
+                canvas.scaleFactor = priorScale;
+                camera.targetTexture = null;
+                if (target != null) RenderTexture.ReleaseTemporary(target);
+                UnityEngine.Object.DestroyImmediate(probe);
+                Canvas.ForceUpdateCanvases();
             }
         }
 

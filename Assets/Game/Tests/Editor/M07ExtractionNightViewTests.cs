@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using NUnit.Framework;
 using Rpg.Runtime;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 namespace Rpg.Tests.Editor
@@ -388,6 +389,232 @@ namespace Rpg.Tests.Editor
                 view?.Dispose();
                 RpgUiLocalization.SetLanguage(previousLanguage);
                 UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
+        public void NarrowExtractionNightStacksFourChoicesAndAdvanceCleanlyInBothLanguages()
+        {
+            var root = new GameObject("M07 portrait extraction regression");
+            string previousLanguage = RpgUiLocalization.Language;
+            try
+            {
+                foreach (string language in new[] { RpgUiLocalization.English, RpgUiLocalization.Chinese })
+                {
+                    RpgUiLocalization.SetLanguage(language);
+                    string suffix = language == RpgUiLocalization.Chinese ? "-zh" : "-en";
+                    var values = new Dictionary<string, int>();
+                    SeedVerifiedM06(values, M06RescuePlan.MinerShutdown);
+                    Assert.That(M07ExtractionNightSession.TryCreateFromSavedFacts(
+                        Reader(values), out var session), Is.True);
+                    int rollCalls = 0;
+                    using (var view = new M07ExtractionNightView(
+                        root.transform, session, (_, __) => rollCalls++))
+                    {
+                        Canvas canvas = view.Panel.GetComponentInParent<Canvas>();
+                        view.LayoutForViewportAspect(320f / 800f);
+                        Canvas.ForceUpdateCanvases();
+
+                        // Advance to OulinLockAndYidaGate and verify the portrait Advance button.
+                        view.Pager.FinishAll();
+                        view.ExecutePlanButton.onClick.Invoke();
+                        Assert.That(session.Stage, Is.EqualTo(M07ExtractionStage.OulinLockAndYidaGate));
+                        view.Pager.FinishAll();
+                        var advanceRect = (RectTransform)view.AdvanceButton.transform;
+                        Assert.That(view.AdvanceButton.IsInteractable(), Is.True);
+                        Assert.That(advanceRect.rect.height / 3f, Is.EqualTo(24f).Within(0.1f));
+                        Assert.That(view.AdvanceButton.GetComponentInChildren<Text>().fontSize, Is.EqualTo(28));
+                        AssertPortraitOverlayEdges(canvas, new[] { view.AdvanceButton },
+                            new[] { view.Pager.NextButton });
+
+                        // Advance to RusLedgerConfrontation (4 simultaneous choices).
+                        view.AdvanceButton.onClick.Invoke();
+                        Assert.That(session.Stage, Is.EqualTo(M07ExtractionStage.RusLedgerConfrontation));
+                        var choices = new[]
+                        {
+                            view.ArrestRusButton,
+                            view.RusFledButton,
+                            view.RusLostContractButton,
+                            view.RusShelteredButton
+                        };
+
+                        view.Pager.RevealPage();
+                        Assert.That(view.Pager.HasMorePages, Is.True);
+                        string fullText = view.Pager.FullText;
+                        Assert.That(view.Heading.fontSize, Is.EqualTo(32));
+                        Assert.That(view.Pager.PageText.fontSize, Is.EqualTo(29));
+                        var printed = view.Pager.PageText.rectTransform;
+                        var next = (RectTransform)view.Pager.NextButton.transform;
+                        Assert.That(next.anchoredPosition.y + next.rect.height / 2f,
+                            Is.LessThan(printed.anchoredPosition.y - printed.rect.height / 2f));
+                        Assert.That(next.anchoredPosition.x + next.rect.width / 2f,
+                            Is.LessThanOrEqualTo(view.Panel.rect.width / 2f));
+                        foreach (Button button in choices)
+                        {
+                            var group = button.GetComponent<CanvasGroup>();
+                            Assert.That(group.alpha, Is.EqualTo(0f));
+                            Assert.That(group.blocksRaycasts, Is.False);
+                        }
+                        AssertPortraitOverlayEdges(canvas, new[] { view.Pager.NextButton }, choices);
+                        RpgFrameCapture.CaptureOverlayCanvasAt(
+                            canvas, "m07-rus-portrait-reading" + suffix, 320, 800);
+
+                        view.Pager.FinishAll();
+                        Canvas.ForceUpdateCanvases();
+                        float edge = next.anchoredPosition.y - next.rect.height / 2f;
+                        float panelBottom = -view.Panel.rect.height / 2f;
+                        foreach (Button button in choices)
+                        {
+                            var rect = (RectTransform)button.transform;
+                            Assert.That(button.IsInteractable(), Is.True);
+                            Assert.That(rect.rect.height / 3f, Is.EqualTo(24f).Within(0.1f));
+                            Assert.That(button.GetComponentInChildren<Text>().fontSize, Is.EqualTo(28));
+                            Assert.That(rect.anchoredPosition.y + rect.rect.height / 2f, Is.LessThan(edge));
+                            edge = rect.anchoredPosition.y - rect.rect.height / 2f;
+                            Assert.That(edge, Is.GreaterThan(panelBottom));
+                        }
+                        Assert.That(choices[0].FindSelectableOnDown(), Is.SameAs(choices[1]));
+                        Assert.That(choices[1].FindSelectableOnDown(), Is.SameAs(choices[2]));
+                        Assert.That(choices[2].FindSelectableOnDown(), Is.SameAs(choices[3]));
+                        AssertPortraitOverlayEdges(canvas, choices, new[] { view.Pager.NextButton });
+                        RpgFrameCapture.CaptureOverlayCanvasAt(
+                            canvas, "m07-rus-portrait-choices" + suffix, 320, 800);
+
+                        // Switching back to 16:9 restores legacy layout and preserves full text.
+                        view.LayoutForViewportAspect(16f / 9f);
+                        view.Pager.FinishAll();
+                        Assert.That(view.Pager.FullText, Is.EqualTo(fullText));
+                        Assert.That(view.Heading.fontSize, Is.EqualTo(19));
+                        Assert.That(view.Pager.PageText.fontSize, Is.EqualTo(15));
+                        Assert.That(((RectTransform)choices[0].transform).sizeDelta,
+                            Is.EqualTo(new Vector2(414f, 36f)));
+                        Assert.That(((RectTransform)view.AdvanceButton.transform).sizeDelta,
+                            Is.EqualTo(new Vector2(222f, 36f)));
+                        RpgFrameCapture.CaptureOverlayCanvasAt(
+                            canvas, "m07-rus-legacy-layout" + suffix, 320, 800);
+
+                        // Confirming a portrait choice advances cleanly without committing roll call.
+                        view.LayoutForViewportAspect(320f / 800f);
+                        view.Pager.FinishAll();
+                        view.ArrestRusButton.onClick.Invoke();
+                        Assert.That(session.Stage, Is.EqualTo(M07ExtractionStage.ReturnLettersCheck));
+                        Assert.That(rollCalls, Is.Zero);
+                    }
+                }
+            }
+            finally
+            {
+                RpgUiLocalization.SetLanguage(previousLanguage);
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
+        public void MissingPortraitLayoutChildRetiresViewOnResize()
+        {
+            foreach (string child in new[] { "border", "backing", "next", "next-label" })
+            {
+                var root = new GameObject("M07 missing portrait child");
+                var values = new Dictionary<string, int>();
+                SeedVerifiedM06(values, M06RescuePlan.MinerShutdown);
+                Assert.That(M07ExtractionNightSession.TryCreateFromSavedFacts(
+                    Reader(values), out var session), Is.True);
+                try
+                {
+                    using (var view = new M07ExtractionNightView(root.transform, session, (_, __) => { }))
+                    {
+                        view.LayoutForViewportAspect(16f / 9f);
+                        GameObject missing = child == "border" ? view.Panel.Find("M07 extraction border").gameObject :
+                            child == "backing" ? view.Panel.Find("M07 extraction backing").gameObject :
+                            child == "next" ? view.Pager.NextButton.gameObject :
+                            view.Pager.NextButton.GetComponentInChildren<Text>(true).gameObject;
+                        UnityEngine.Object.DestroyImmediate(missing);
+                        Assert.DoesNotThrow(() => view.LayoutForViewportAspect(320f / 800f), child);
+                        Assert.That(view.IsDisposed, Is.True, child);
+                    }
+                }
+                finally
+                {
+                    UnityEngine.Object.DestroyImmediate(root);
+                }
+            }
+        }
+
+        private static void AssertPortraitOverlayEdges(Canvas canvas, Button[] hits, Button[] hidden)
+        {
+            if (SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.Null)
+                return;
+            var scaler = canvas.GetComponent<CanvasScaler>();
+            var raycaster = canvas.GetComponent<GraphicRaycaster>();
+            var priorMode = canvas.renderMode;
+            var priorCamera = canvas.worldCamera;
+            float priorDistance = canvas.planeDistance;
+            float priorScale = canvas.scaleFactor;
+            bool priorScaler = scaler.enabled;
+            var priorTarget = RenderTexture.active;
+            var probe = new GameObject("M07 viewport edge raycast", typeof(Camera));
+            var camera = probe.GetComponent<Camera>();
+            RenderTexture target = null;
+            try
+            {
+                target = RenderTexture.GetTemporary(320, 800, 24);
+                camera.enabled = false;
+                camera.orthographic = true;
+                camera.transform.position = new Vector3(0f, 0f, -10f);
+                camera.targetTexture = target;
+                camera.cullingMask = 1 << canvas.gameObject.layer;
+                canvas.renderMode = RenderMode.ScreenSpaceCamera;
+                canvas.worldCamera = camera;
+                canvas.planeDistance = 1f;
+                scaler.enabled = false;
+                canvas.scaleFactor = Mathf.Min(
+                    320f / scaler.referenceResolution.x,
+                    800f / scaler.referenceResolution.y);
+                Canvas.ForceUpdateCanvases();
+                camera.Render();
+
+                var results = new List<RaycastResult>();
+                var data = new PointerEventData(EventSystem.current)
+                {
+                    button = PointerEventData.InputButton.Left
+                };
+                GameObject Receiver(Vector2 at)
+                {
+                    data.position = at;
+                    results.Clear();
+                    raycaster.Raycast(data, results);
+                    return results.Count == 0 ? null :
+                        ExecuteEvents.GetEventHandler<IPointerClickHandler>(results[0].gameObject);
+                }
+                var points = new Vector3[4];
+                foreach (Button button in hits)
+                {
+                    ((RectTransform)button.transform).GetWorldCorners(points);
+                    Vector2 lt = RectTransformUtility.WorldToScreenPoint(camera, points[1]);
+                    Vector2 rb = RectTransformUtility.WorldToScreenPoint(camera, points[3]);
+                    Assert.That(lt.x >= 0f && rb.x <= 320f && rb.y >= 0f && lt.y <= 800f,
+                        Is.True, button.name);
+                    float mid = (lt.x + rb.x) / 2f;
+                    Assert.That(Receiver(new Vector2(mid, lt.y - 1f)), Is.SameAs(button.gameObject));
+                    Assert.That(Receiver(new Vector2(mid, rb.y + 1f)), Is.SameAs(button.gameObject));
+                }
+                foreach (Button button in hidden)
+                    Assert.That(
+                        Receiver(RectTransformUtility.WorldToScreenPoint(camera, button.transform.position)),
+                        Is.Not.SameAs(button.gameObject));
+            }
+            finally
+            {
+                RenderTexture.active = priorTarget;
+                canvas.renderMode = priorMode;
+                canvas.worldCamera = priorCamera;
+                canvas.planeDistance = priorDistance;
+                scaler.enabled = priorScaler;
+                canvas.scaleFactor = priorScale;
+                camera.targetTexture = null;
+                if (target != null) RenderTexture.ReleaseTemporary(target);
+                UnityEngine.Object.DestroyImmediate(probe);
+                Canvas.ForceUpdateCanvases();
             }
         }
     }
