@@ -12,15 +12,6 @@ TextureImporter:
       213: -4835729581138992544
     second: parry_spark_3
   - first:
-      213: -4602556346817295907
-    second: blade_repel_trail_1
-  - first:
-      213: -4399202475906007301
-    second: blade_repel_trail_2
-  - first:
-      213: 155503559835634930
-    second: blade_repel_trail_3
-  - first:
       213: 6954993259250582423
     second: threat_lock_break_1
   - first:
@@ -200,9 +191,7 @@ TextureImporter:
       indices:
       edges: []
       weights: []
-    - serializedVersion: 2
-      name: blade_repel_trail_1
-      rect:
+
         serializedVersion: 2
         x: 0
         y: 48
@@ -222,9 +211,7 @@ TextureImporter:
       indices:
       edges: []
       weights: []
-    - serializedVersion: 2
-      name: blade_repel_trail_2
-      rect:
+
         serializedVersion: 2
         x: 24
         y: 48
@@ -244,9 +231,7 @@ TextureImporter:
       indices:
       edges: []
       weights: []
-    - serializedVersion: 2
-      name: blade_repel_trail_3
-      rect:
+
         serializedVersion: 2
         x: 48
         y: 48
@@ -415,9 +400,6 @@ TextureImporter:
       parry_spark_1: -7508502037416198904
       parry_spark_2: -2066146651123916629
       parry_spark_3: -4835729581138992544
-      blade_repel_trail_1: -4602556346817295907
-      blade_repel_trail_2: -4399202475906007301
-      blade_repel_trail_3: 155503559835634930
       threat_lock_break_1: 6954993259250582423
       threat_lock_break_2: 8617330578125121638
       threat_lock_break_3: -5392118076121756566

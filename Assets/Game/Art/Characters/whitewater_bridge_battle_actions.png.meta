@@ -21,9 +21,6 @@ TextureImporter:
       213: 126882573115214303
     second: s00_player_hold
   - first:
-      213: 8468001006950040244
-    second: s00_player_parry
-  - first:
       213: 1932763338343575456
     second: s00_player_hit
   - first:
@@ -266,9 +263,7 @@ TextureImporter:
       indices:
       edges: []
       weights: []
-    - serializedVersion: 2
-      name: s00_player_parry
-      rect:
+
         serializedVersion: 2
         x: 48
         y: 24
@@ -418,7 +413,6 @@ TextureImporter:
       s00_player_recover: 4034047103174184616
       s00_player_raise: 4225937320298762116
       s00_player_hold: 126882573115214303
-      s00_player_parry: 8468001006950040244
       s00_player_hit: 1932763338343575456
       s00_sapper_ready: 7040702582651873343
       s00_sapper_rush: 8744236570175366181
