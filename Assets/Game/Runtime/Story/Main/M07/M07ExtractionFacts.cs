@@ -58,6 +58,18 @@ namespace Rpg.Runtime
     }
 
     /// <summary>
+    /// SCENE_SCRIPT_M07 section 四: whether the voyage home after the dock
+    /// roll call was played to the closed roster, and whether Tao Ji was
+    /// aboard to fix the rudder tenon (only when the roll call rescued her).
+    /// </summary>
+    public enum M07ReturnVoyageOutcome
+    {
+        NotPlayed = 0,
+        PlayedWithoutTaoJi = 1,
+        PlayedWithTaoJiAtRudder = 2
+    }
+
+    /// <summary>
     /// Immutable M07 ("把还活着的人带出来") extraction night outcome persisted in
     /// Makinom. Keeps lower-level evacuation (500 to upper gallery under
     /// MinerShutdown) strictly separate from first-batch off-island boarding
@@ -121,6 +133,12 @@ namespace Rpg.Runtime
         public const string LiangChoiceKey = "rpg.story.m07.survivor-liang";
         public const string YidaChoiceKey = "rpg.story.m07.survivor-yida";
         public const string TaoJiRescuedKey = "rpg.story.m07.survivor-taoji";
+        /// <summary>
+        /// 0 not played, 1 played without Tao Ji, 2 played with Tao Ji at the
+        /// rudder. Written when the roster page of the voyage home is closed;
+        /// only meaningful beside a confirmed extraction record.
+        /// </summary>
+        public const string ReturnVoyageKey = "rpg.story.m07.return-voyage";
 
         public const int MaxFirstBatchBoarded = 300;
         public const int LowerLevelMinerCount = 500;
@@ -144,7 +162,8 @@ namespace Rpg.Runtime
                 getInt(LedgerStateKey) != 0 ||
                 getInt(LiangChoiceKey) != 0 ||
                 getInt(YidaChoiceKey) != 0 ||
-                getInt(TaoJiRescuedKey) != 0;
+                getInt(TaoJiRescuedKey) != 0 ||
+                getInt(ReturnVoyageKey) != 0;
         }
 
         // M08, RC-01..RC-05, ST-06, and M09..M16 are strictly downstream of a
@@ -177,7 +196,10 @@ namespace Rpg.Runtime
 
         public static bool CanRecord(M07ExtractionRecord record, Func<string, int> getInt)
         {
+            // A voyage-home marker without a confirmed extraction belongs to
+            // a torn reset of an older voyage; never adopt it.
             if (getInt == null || getInt(ConfirmedKey) != 0 ||
+                getInt(ReturnVoyageKey) != 0 ||
                 HasOrphanedM08SuccessorFacts(getInt))
                 return false;
             return IsValidRecord(record, getInt) &&
@@ -291,6 +313,7 @@ namespace Rpg.Runtime
             if (setInt == null)
                 return false;
             setInt(ConfirmedKey, 0);
+            setInt(ReturnVoyageKey, 0);
             setInt(ExecutedRouteKey, 0);
             setInt(PumpStateKey, 0);
             setInt(RouteCostsKey, 0);
@@ -302,6 +325,70 @@ namespace Rpg.Runtime
             setInt(YidaChoiceKey, 0);
             setInt(TaoJiRescuedKey, 0);
             return true;
+        }
+
+        /// <summary>
+        /// The voyage-home outcome this confirmed extraction allows once the
+        /// roster is closed: Tao Ji is at the rudder only if the roll call
+        /// rescued her.
+        /// </summary>
+        public static M07ReturnVoyageOutcome ReturnVoyageOutcomeFor(M07ExtractionRecord record) =>
+            record.TaoJiRescued
+                ? M07ReturnVoyageOutcome.PlayedWithTaoJiAtRudder
+                : M07ReturnVoyageOutcome.PlayedWithoutTaoJi;
+
+        public static bool TryReadReturnVoyage(out M07ReturnVoyageOutcome outcome)
+        {
+            outcome = M07ReturnVoyageOutcome.NotPlayed;
+            var variables = Maki.Initialized ? Maki.Game?.Variables : null;
+            return variables != null && TryReadReturnVoyage(
+                key => variables.GetInt(key), out outcome);
+        }
+
+        /// <summary>
+        /// Read the voyage-home marker. False for an unknown value, a played
+        /// voyage without a readable confirmed extraction, or Tao Ji at the
+        /// rudder although the roll call did not rescue her. A save from
+        /// before the voyage existed reads as NotPlayed.
+        /// </summary>
+        public static bool TryReadReturnVoyage(
+            Func<string, int> getInt, out M07ReturnVoyageOutcome outcome)
+        {
+            outcome = M07ReturnVoyageOutcome.NotPlayed;
+            if (getInt == null)
+                return false;
+            int raw = getInt(ReturnVoyageKey);
+            if (raw == 0)
+                return true;
+            if (!Enum.IsDefined(typeof(M07ReturnVoyageOutcome), raw))
+                return false;
+            if (!TryRead(getInt, out M07ExtractionRecord? record) || !record.HasValue ||
+                (M07ReturnVoyageOutcome)raw != ReturnVoyageOutcomeFor(record.Value))
+                return false;
+            outcome = (M07ReturnVoyageOutcome)raw;
+            return true;
+        }
+
+        /// <summary>
+        /// Record that the voyage home was played to the closed roster.
+        /// Requires the confirmed extraction record; accepts an identical
+        /// earlier write (commit-then-throw retry) and refuses any other
+        /// stored value.
+        /// </summary>
+        public static bool TryRecordReturnVoyage(
+            Func<string, int> getInt, Action<string, int> setInt)
+        {
+            if (getInt == null || setInt == null ||
+                !TryRead(getInt, out M07ExtractionRecord? record) || !record.HasValue)
+                return false;
+            int expected = (int)ReturnVoyageOutcomeFor(record.Value);
+            int existing = getInt(ReturnVoyageKey);
+            if (existing == expected)
+                return true;
+            if (existing != 0)
+                return false;
+            setInt(ReturnVoyageKey, expected);
+            return getInt(ReturnVoyageKey) == expected;
         }
 
         public static M07RouteCostFlags RequiredCostForPlan(M06RescuePlan plan)
