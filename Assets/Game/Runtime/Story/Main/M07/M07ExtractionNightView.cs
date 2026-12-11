@@ -241,9 +241,6 @@ namespace Rpg.Runtime
                 portrait ? 842f : 222f, portrait ? 72f : 36f);
             SetType(advanceLabel, portrait ? 28 : 15);
 
-            var next = pager.NextButton;
-            ((RectTransform)next.transform).sizeDelta = portrait
-                ? new Vector2(124f, 38f) : new Vector2(64f, 26f);
             LayoutNextCaption();
             LayoutVoyageSea();
             pager.Sync();
@@ -343,6 +340,12 @@ namespace Rpg.Runtime
         private void LayoutNextCaption()
         {
             bool voyageCaption = portraitLayout && session.Stage == M07ExtractionStage.ReturnVoyage;
+            // The reading-only voyage has a reserved pager footer above its
+            // separate advance action. Keep the dock choices' footprint unchanged.
+            var target = (RectTransform)pager.NextButton.transform;
+            target.pivot = voyageCaption ? new Vector2(0.75f, 0.78f) : new Vector2(0.5f, 0.5f);
+            target.sizeDelta = voyageCaption ? new Vector2(144f, 76f)
+                : portraitLayout ? new Vector2(124f, 38f) : new Vector2(64f, 26f);
             SetType(nextLabel, voyageCaption ? 27 : portraitLayout ? 24 : 14);
             nextLabel.rectTransform.offsetMin = new Vector2(10f, voyageCaption ? 0f : 2f);
             nextLabel.rectTransform.offsetMax = new Vector2(-10f, voyageCaption ? 0f : -2f);
