@@ -434,8 +434,8 @@ namespace Rpg.Runtime
                             : "Before dawn, the sky barely gray. Shen Li stands at the gangway with ") +
                         session.FormatRollCallRosterSource(zh) +
                         (zh
-                            ? "，一个一个念名字。\n沈砾：“七十二。”\n小七愣了一下，然后挺直身子，用比谁都大的声音答了一声“在！”码头上有人笑了，他红着脸跑上了跳板。"
-                            : ", reading out the names one by one.\nShen Li: \"Seventy-two.\"\nXiaoqi freezes, then straightens and answers louder than anyone: \"Here!\" Someone on the pier laughs, and he runs up the gangway red to the ears.") +
+                            ? "，一个一个念名字。\n沈砾：“欧林。”\n欧林：“在。别搜身。”\n他把开锁包往肩上一搭，从沈砾身边走过去，踏上跳板，没有回头。\n沈砾：“七十二。”\n小七愣了一下，然后挺直身子，用比谁都大的声音答了一声“在！”码头上有人笑了，他红着脸跑上了跳板。"
+                            : ", reading out the names one by one.\nShen Li: \"Oulin.\"\nOulin: \"Here. Don't search me.\"\nHe slings his lockpick bag over his shoulder, walks past Shen Li, and steps onto the gangway without looking back.\nShen Li: \"Seventy-two.\"\nXiaoqi freezes, then straightens and answers louder than anyone: \"Here!\" Someone on the pier laughs, and he runs up the gangway red to the ears.") +
                         taoJiRollCall +
                         (zh
                             ? "\n易达站在码头边上，没有人念他的名字。他自己走了过来。\n易达：“我也在名册里。刚才那道闸是我开的。”\n沈砾：“梁伯。”\n梁伯：“在。——我不走。我在营里娶了瑟兰寡妇，有两个孙辈，这儿有人给我留饭。”\n他身后站着一个瑟兰女人，手里牵着两个孩子。"
@@ -702,9 +702,18 @@ namespace Rpg.Runtime
             switch (page)
             {
                 case M07ReturnVoyagePage.CastOff:
-                    return zh
+                {
+                    bool forcedLiang = session.CompletedRecord.HasValue &&
+                        session.CompletedRecord.Value.LiangChoice == M07LiangChoice.ForcedToBoard;
+                    string forcedBeat = forcedLiang
+                        ? (zh
+                            ? "你让人去拉他，沈砾一步跨过来，站到梁伯那边拦住你。\n沈砾：“他答了‘在’，走不走由他自己定。”\n你没有退让。船工把梁伯架上了船，沈砾在他的名字旁写下“本人不愿，被强带”。\n"
+                            : "You signal the crew to pull him aboard. Shen Li steps across and plants herself beside Uncle Liang, blocking your way.\nShen Li: \"He answered 'Here.' Whether he goes is his to say.\"\nYou do not back down. The crew haul Uncle Liang up the gangway, and beside his name Shen Li writes: \"Unwilling, taken aboard by force.\"\n")
+                        : string.Empty;
+                    return forcedBeat + (zh
                         ? "沈砾最后一个踏上船板。岸上还有人在等：愿意走、这一班却没有铺位的人，站在码头边上，看着船。\n她扶着船舷，朝他们大喊：\n沈砾：“下一班我来接。”\n然后她把那几个名字一个一个写进册子里，写完了，才把册子合上。\n海上。回航。\n天亮了。船驶过外港的盐滩，盐滩在太阳底下白得刺眼。沈砾靠着船舷，看了很久。\n沈砾：“这里的盐比临潮的苦。”"
-                        : "Shen Li is the last to step aboard. People are still waiting on shore: those who want to go but have no berth on this run, standing at the edge of the pier, watching the boat.\nShe grips the rail and shouts to them:\nShen Li: \"I'll come back for you on the next run.\"\nThen she writes those names into the book, one by one, and only when she has finished does she close it.\nAt sea. Homeward.\nDay breaks. The boat passes the salt flats of the outer harbor, blinding white in the sun. Shen Li leans on the rail and looks at them for a long time.\nShen Li: \"The salt here is more bitter than Linchao's.\"";
+                        : "Shen Li is the last to step aboard. People are still waiting on shore: those who want to go but have no berth on this run, standing at the edge of the pier, watching the boat.\nShe grips the rail and shouts to them:\nShen Li: \"I'll come back for you on the next run.\"\nThen she writes those names into the book, one by one, and only when she has finished does she close it.\nAt sea. Homeward.\nDay breaks. The boat passes the salt flats of the outer harbor, blinding white in the sun. Shen Li leans on the rail and looks at them for a long time.\nShen Li: \"The salt here is more bitter than Linchao's.\"");
+                }
 
                 case M07ReturnVoyagePage.RudderTenon:
                     if (session.TaoJiAboard)
