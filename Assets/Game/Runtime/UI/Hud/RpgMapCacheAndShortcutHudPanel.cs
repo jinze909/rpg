@@ -20,15 +20,23 @@ namespace Rpg.Runtime
     /// </summary>
     public sealed class RpgMapCacheAndShortcutHudPanel : IDisposable
     {
+        private const float NarrowPortraitAspectThreshold = 0.60f;
+        private static readonly Vector2 LegacyModalSize = new Vector2(740f, 490f);
+        private static readonly Vector2 NarrowPortraitModalSize = new Vector2(1220f, 2020f);
+
         private readonly RpgMapSceneBootstrapper _bootstrapper;
         private readonly GameObject _rootObject;
         private readonly Canvas _canvas;
+        private readonly RectTransform _modalRect;
         private readonly Transform _rowContainer;
+        private readonly RectTransform _rowContainerRect;
         private readonly Text _headerText;
         private readonly Text _summaryText;
         private readonly Text _emptyStateText;
         private readonly Button _cachesTabButton;
+        private readonly Text _cachesTabText;
         private readonly Button _shortcutsTabButton;
+        private readonly Text _shortcutsTabText;
         private readonly Button _incompleteFilterButton;
         private readonly Text _incompleteFilterText;
         private readonly Font _font;
@@ -42,11 +50,13 @@ namespace Rpg.Runtime
         private string _nearestIncompleteId = string.Empty;
         private float _nearestIncompleteDistanceTiles;
         private string _nearestIncompleteLabelZh = string.Empty;
+        private bool _isNarrowPortraitLayout;
         private bool _visible;
         private bool _disposed;
 
         public bool IsVisible => !IsDisposed && _visible;
         public bool IsDisposed => _disposed || _rootObject == null;
+        public bool IsNarrowPortraitLayout => _isNarrowPortraitLayout;
         public RpgMapCacheShortcutTab ActiveTab => _activeTab;
         public RpgMapCacheShortcutProgressSummary LastProgressSummary => _lastProgressSummary;
         public string ProgressSummaryText => _lastProgressSummary.SummaryZh;
@@ -85,8 +95,9 @@ namespace Rpg.Runtime
                 _rootObject.transform,
                 "CacheShortcutModalBox",
                 new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
-                Vector2.zero, new Vector2(740f, 490f),
+                Vector2.zero, LegacyModalSize,
                 new Color(0.08f, 0.09f, 0.12f, 0.95f));
+            _modalRect = modal.GetComponent<RectTransform>();
 
             _headerText = CreateText(
                 modal.transform,
@@ -109,6 +120,7 @@ namespace Rpg.Runtime
                     _activeTab = RpgMapCacheShortcutTab.HiddenCaches;
                     Refresh();
                 });
+            _cachesTabText = _cachesTabButton.GetComponentInChildren<Text>();
 
             _shortcutsTabButton = CreateActionButton(
                 modal.transform, "Tab_Shortcuts",
@@ -124,6 +136,7 @@ namespace Rpg.Runtime
                     _activeTab = RpgMapCacheShortcutTab.Shortcuts;
                     Refresh();
                 });
+            _shortcutsTabText = _shortcutsTabButton.GetComponentInChildren<Text>();
 
             _incompleteFilterButton = CreateActionButton(
                 modal.transform, "IncompleteFilter",
@@ -146,11 +159,11 @@ namespace Rpg.Runtime
 
             var rowsGo = new GameObject("CacheShortcutRows", typeof(RectTransform));
             rowsGo.transform.SetParent(modal.transform, false);
-            var rowsRect = rowsGo.GetComponent<RectTransform>();
-            rowsRect.anchorMin = new Vector2(0.04f, 0.04f);
-            rowsRect.anchorMax = new Vector2(0.96f, 0.69f);
-            rowsRect.offsetMin = Vector2.zero;
-            rowsRect.offsetMax = Vector2.zero;
+            _rowContainerRect = rowsGo.GetComponent<RectTransform>();
+            _rowContainerRect.anchorMin = new Vector2(0.04f, 0.04f);
+            _rowContainerRect.anchorMax = new Vector2(0.96f, 0.69f);
+            _rowContainerRect.offsetMin = Vector2.zero;
+            _rowContainerRect.offsetMax = Vector2.zero;
             _rowContainer = rowsGo.transform;
 
             _emptyStateText = CreateText(
@@ -162,7 +175,86 @@ namespace Rpg.Runtime
 
             _visible = false;
             _rootObject.SetActive(false);
+            ApplyLayoutForViewportAspect(ResolveCurrentViewportAspect());
             Refresh();
+        }
+
+        public void ApplyLayoutForViewportAspect(float viewportAspect)
+        {
+            if (IsDisposed || float.IsNaN(viewportAspect) || float.IsInfinity(viewportAspect) || viewportAspect <= 0f)
+            {
+                return;
+            }
+
+            bool nextNarrow = viewportAspect <= NarrowPortraitAspectThreshold;
+            bool changed = nextNarrow != _isNarrowPortraitLayout;
+            _isNarrowPortraitLayout = nextNarrow;
+
+            if (_isNarrowPortraitLayout)
+            {
+                _modalRect.sizeDelta = NarrowPortraitModalSize;
+                SetAnchors(_headerText.rectTransform, new Vector2(0.04f, 0.905f), new Vector2(0.96f, 0.975f));
+                _headerText.fontSize = 34;
+
+                SetAnchors(_cachesTabButton.GetComponent<RectTransform>(), new Vector2(0.04f, 0.840f), new Vector2(0.49f, 0.895f));
+                SetAnchors(_shortcutsTabButton.GetComponent<RectTransform>(), new Vector2(0.51f, 0.840f), new Vector2(0.96f, 0.895f));
+                SetAnchors(_incompleteFilterButton.GetComponent<RectTransform>(), new Vector2(0.04f, 0.775f), new Vector2(0.96f, 0.830f));
+                if (_cachesTabText != null)
+                {
+                    _cachesTabText.fontSize = 32;
+                }
+                if (_shortcutsTabText != null)
+                {
+                    _shortcutsTabText.fontSize = 32;
+                }
+                if (_incompleteFilterText != null)
+                {
+                    _incompleteFilterText.fontSize = 30;
+                }
+
+                SetAnchors(_summaryText.rectTransform, new Vector2(0.04f, 0.705f), new Vector2(0.96f, 0.768f));
+                _summaryText.fontSize = 28;
+
+                SetAnchors(_rowContainerRect, new Vector2(0.04f, 0.030f), new Vector2(0.96f, 0.695f));
+
+                SetAnchors(_emptyStateText.rectTransform, new Vector2(0.06f, 0.30f), new Vector2(0.94f, 0.46f));
+                _emptyStateText.fontSize = 32;
+            }
+            else
+            {
+                _modalRect.sizeDelta = LegacyModalSize;
+                SetAnchors(_headerText.rectTransform, new Vector2(0.04f, 0.89f), new Vector2(0.96f, 0.96f));
+                _headerText.fontSize = 15;
+
+                SetAnchors(_cachesTabButton.GetComponent<RectTransform>(), new Vector2(0.04f, 0.80f), new Vector2(0.34f, 0.88f));
+                SetAnchors(_shortcutsTabButton.GetComponent<RectTransform>(), new Vector2(0.35f, 0.80f), new Vector2(0.65f, 0.88f));
+                SetAnchors(_incompleteFilterButton.GetComponent<RectTransform>(), new Vector2(0.66f, 0.80f), new Vector2(0.96f, 0.88f));
+                if (_cachesTabText != null)
+                {
+                    _cachesTabText.fontSize = 16;
+                }
+                if (_shortcutsTabText != null)
+                {
+                    _shortcutsTabText.fontSize = 16;
+                }
+                if (_incompleteFilterText != null)
+                {
+                    _incompleteFilterText.fontSize = 16;
+                }
+
+                SetAnchors(_summaryText.rectTransform, new Vector2(0.04f, 0.71f), new Vector2(0.96f, 0.79f));
+                _summaryText.fontSize = 12;
+
+                SetAnchors(_rowContainerRect, new Vector2(0.04f, 0.04f), new Vector2(0.96f, 0.69f));
+
+                SetAnchors(_emptyStateText.rectTransform, new Vector2(0.04f, 0.48f), new Vector2(0.96f, 0.66f));
+                _emptyStateText.fontSize = 16;
+            }
+
+            if (changed && !_bootstrapper.IsDisposed)
+            {
+                Refresh();
+            }
         }
 
         public bool Show(RpgMapCacheShortcutTab? tab = null)
@@ -269,8 +361,9 @@ namespace Rpg.Runtime
 
             if (_activeTab == RpgMapCacheShortcutTab.HiddenCaches)
             {
-                const float rowHeight = 24f;
-                const float spacing = 3f;
+                float rowHeight = _isNarrowPortraitLayout ? 108f : 24f;
+                float spacing = _isNarrowPortraitLayout ? 12f : 3f;
+                int rowFontSize = _isNarrowPortraitLayout ? 26 : 11;
                 int rowIndex = 0;
 
                 if (cacheCtrl.TryFindNearestUnlootedCache(playerPos, out RpgSupplyCacheDef nearestCache, out float nearestDist))
@@ -309,13 +402,15 @@ namespace Rpg.Runtime
                         rowHeight,
                         spacing,
                         line,
-                        looted ? new Color(0.15f, 0.21f, 0.16f, 0.88f) : new Color(0.12f, 0.14f, 0.19f, 0.88f));
+                        looted ? new Color(0.15f, 0.21f, 0.16f, 0.88f) : new Color(0.12f, 0.14f, 0.19f, 0.88f),
+                        rowFontSize);
                 }
             }
             else
             {
-                const float rowHeight = 52f;
-                const float spacing = 8f;
+                float rowHeight = _isNarrowPortraitLayout ? 220f : 52f;
+                float spacing = _isNarrowPortraitLayout ? 18f : 8f;
+                int rowFontSize = _isNarrowPortraitLayout ? 28 : 11;
                 int rowIndex = 0;
 
                 if (cacheCtrl.TryFindNearestLockedShortcut(playerPos, out RpgWorldShortcutDef nearestSc, out float nearestDist))
@@ -355,7 +450,8 @@ namespace Rpg.Runtime
                         rowHeight,
                         spacing,
                         line,
-                        unlocked ? new Color(0.16f, 0.24f, 0.18f, 0.90f) : new Color(0.13f, 0.15f, 0.21f, 0.88f));
+                        unlocked ? new Color(0.16f, 0.24f, 0.18f, 0.90f) : new Color(0.13f, 0.15f, 0.21f, 0.88f),
+                        rowFontSize);
                 }
             }
 
@@ -416,7 +512,8 @@ namespace Rpg.Runtime
             float height,
             float spacing,
             string label,
-            Color background)
+            Color background,
+            int fontSize)
         {
             var rowGo = new GameObject(name, typeof(RectTransform), typeof(Image));
             rowGo.transform.SetParent(_rowContainer, false);
@@ -432,7 +529,7 @@ namespace Rpg.Runtime
                 rowGo.transform,
                 "Label",
                 new Vector2(0.02f, 0.04f), new Vector2(0.98f, 0.96f),
-                _font, 11, TextAnchor.MiddleLeft,
+                _font, fontSize, TextAnchor.MiddleLeft,
                 Color.white);
             text.text = label;
 
@@ -452,6 +549,29 @@ namespace Rpg.Runtime
             }
 
             _spawnedRows.Clear();
+        }
+
+        private static float ResolveCurrentViewportAspect()
+        {
+            if (Screen.width > 0 && Screen.height > 0)
+            {
+                return (float)Screen.width / Screen.height;
+            }
+
+            return 16f / 9f;
+        }
+
+        private static void SetAnchors(RectTransform rect, Vector2 anchorMin, Vector2 anchorMax)
+        {
+            if (rect == null)
+            {
+                return;
+            }
+
+            rect.anchorMin = anchorMin;
+            rect.anchorMax = anchorMax;
+            rect.offsetMin = Vector2.zero;
+            rect.offsetMax = Vector2.zero;
         }
 
         private static GameObject CreateBox(
