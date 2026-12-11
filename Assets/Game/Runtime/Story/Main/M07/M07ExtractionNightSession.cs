@@ -106,6 +106,57 @@ namespace Rpg.Runtime
             return true;
         }
 
+        /// <summary>
+        /// Reopen the voyage home of a saved extraction whose roster was never
+        /// closed (the player left between the roll call and the roster, or
+        /// the save predates the voyage). The session starts on the first
+        /// voyage page with the saved record as its committed roll call, so
+        /// closing the roster writes the same marker a live night would.
+        /// Refuses unless the extraction record, the M06 plan and the current
+        /// M05 landing are all readable and the voyage marker is still 0.
+        /// </summary>
+        public static bool TryCreateReturnVoyageFromSavedFacts(
+            Func<string, int> getInt,
+            out M07ExtractionNightSession session)
+        {
+            session = null;
+            if (getInt == null ||
+                getInt(M07ExtractionFacts.ReturnVoyageKey) != 0 ||
+                !M07ExtractionFacts.TryRead(getInt, out M07ExtractionRecord? saved) ||
+                !saved.HasValue ||
+                !M06RescuePlanFacts.TryRead(getInt, out M06ReunionRecord? m06) ||
+                !m06.HasValue ||
+                !M05LandingFacts.TryRead(getInt, out M05LandingReport? landing) ||
+                !landing.HasValue)
+                return false;
+
+            int arrivalSequence = getInt(M05LandingFacts.ArrivalSequenceKey);
+            if (arrivalSequence < 0)
+                return false;
+
+            M07ExtractionRecord record = saved.Value;
+            var resumed = new M07ExtractionNightSession(m06.Value, arrivalSequence, aYuanAboard: true)
+            {
+                ExecutedRoute = record.ExecutedRoute,
+                PumpState = record.PumpState,
+                RouteCosts = record.RouteCosts,
+                BoardedFirstBatchCount = record.BoardedFirstBatchCount,
+                LowerLevelEvacuatedCount = record.LowerLevelEvacuatedCount,
+                OldZhangFarewellSpoken = record.ExecutedRoute == M07ExecutedRoute.MinerShutdown,
+                TunnelGateOpened = true,
+                RusFate = record.RusFate,
+                LedgerState = record.LedgerState,
+                ReturnLettersCollected =
+                    m06.Value.LetterDelivery == M06LetterDeliveryOutcome.DeliveredWithPending,
+                XiaoqiAnsweredByNumberSeventyTwo = true,
+                CompletedRecord = record,
+                VoyagePage = M07ReturnVoyagePage.CastOff,
+                Stage = M07ExtractionStage.ReturnVoyage
+            };
+            session = resumed;
+            return true;
+        }
+
         public void ExecuteRoute(bool blockedInField, int boardedFirstBatchCount)
         {
             EnsureStage(M07ExtractionStage.RouteExecution);

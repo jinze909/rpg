@@ -63,6 +63,23 @@ namespace Rpg.Tests.Editor
 
                     view.LayoutForViewportAspect(320f / 800f);
                     Assert.That(view.Pager.FullText, Is.EqualTo(originalText));
+                    Assert.That(view.Dialogue.fontSize, Is.EqualTo(30));
+                    Assert.That(view.Dialogue.resizeTextMaxSize, Is.EqualTo(30));
+                    Assert.That(view.Heading.fontSize, Is.EqualTo(34));
+                    Assert.That(view.Heading.resizeTextMinSize, Is.EqualTo(28));
+                    Assert.That(view.Heading.resizeTextMaxSize, Is.EqualTo(34));
+                    float dialogueTop = view.Dialogue.rectTransform.anchoredPosition.y +
+                        view.Dialogue.rectTransform.rect.height * 0.5f;
+                    float headingBottom = view.Heading.rectTransform.anchoredPosition.y -
+                        view.Heading.rectTransform.rect.height * 0.5f;
+                    float portraitBottom = view.SpeakerPortrait.rectTransform.anchoredPosition.y -
+                        view.SpeakerPortrait.rectTransform.rect.height * 0.5f;
+                    Assert.That(dialogueTop, Is.LessThan(headingBottom));
+                    Assert.That(dialogueTop, Is.LessThan(portraitBottom));
+                    var nextRect = (RectTransform)view.Pager.NextButton.transform;
+                    Text nextLabel = view.Pager.NextButton.GetComponentInChildren<Text>(true);
+                    Assert.That(nextRect.sizeDelta, Is.EqualTo(new Vector2(200f, 80f)));
+                    Assert.That(nextLabel.fontSize, Is.EqualTo(30));
                     view.Pager.RevealPage();
                     if (view.Pager.HasMorePages)
                     {
@@ -85,6 +102,11 @@ namespace Rpg.Tests.Editor
                     Assert.That(view.ReadPacketButton.gameObject.activeSelf, Is.False);
                     Assert.That(writes, Is.Zero);
                     view.LayoutForViewportAspect(16f / 9f);
+                    Assert.That(view.Dialogue.fontSize, Is.EqualTo(19));
+                    Assert.That(view.Heading.fontSize, Is.EqualTo(25));
+                    Assert.That(view.Heading.resizeTextMinSize, Is.EqualTo(10));
+                    Assert.That(nextRect.sizeDelta, Is.EqualTo(new Vector2(64f, 26f)));
+                    Assert.That(nextLabel.fontSize, Is.EqualTo(14));
                     Assert.That(((RectTransform)view.ContinueButton.transform).sizeDelta,
                         Is.EqualTo(new Vector2(580f, 45f)));
                     Assert.That(view.ContinueButton.GetComponentInChildren<Text>().resizeTextMaxSize, Is.EqualTo(18));

@@ -13,6 +13,8 @@ namespace Rpg.Runtime
     {
         private readonly GameObject canvasObject;
         private readonly RectTransform authored;
+        private readonly RectTransform backdrop;
+        private readonly RectTransform paper;
         private readonly RpgPixelArtManifest artManifest;
         private readonly Image speakerPortrait;
         private readonly Text heading;
@@ -29,8 +31,10 @@ namespace Rpg.Runtime
         private M05LetterDecision? selected;
         private bool packetOpened;
         private bool delivered;
+        private bool? portraitLayout;
         private bool disposed;
         private RpgDialoguePager pager;
+        private readonly Text nextLabel;
 
         public M05LetterDecision? SelectedDecision => selected;
         /// <summary>Reads the courier scene and the letters a page at a time.</summary>
@@ -53,6 +57,10 @@ namespace Rpg.Runtime
             artManifest = RpgPixelArtManifest.LoadDefault();
             canvasObject = RpgUiTheme.CreateOverlayCanvas(
                 parent, "M05 Seran letters canvas", 131, out authored);
+            backdrop = canvasObject.transform.Find(
+                "M05 Seran letters canvas backdrop") as RectTransform;
+            paper = authored.Find(
+                "M05 Seran letters canvas paper") as RectTransform;
 
             speakerPortrait = RpgStoryArtResolver.CreateOrUpdatePixelIcon(
                 authored, "M05 Seran portrait",
@@ -95,6 +103,9 @@ namespace Rpg.Runtime
             // Each spoken line gets its own page, so the nameplate follows it.
             pager.SpeakerPages = true;
             pager.HoldChoices(takeButton, leaveButton, readPacketButton, continueButton);
+            nextLabel = pager.NextButton != null
+                ? pager.NextButton.GetComponentInChildren<Text>(true)
+                : null;
             LayoutForViewportAspect((float)Mathf.Max(1, Screen.width) /
                 Mathf.Max(1, Screen.height));
             Refresh();
@@ -113,21 +124,68 @@ namespace Rpg.Runtime
                 return;
             RpgUiTheme.ApplyViewportAspectScale(authored, aspect);
             bool narrow = aspect <= 0.60f;
-            // Only enlarge the active decision rows. The same story and pager
-            // own visibility and choice order, with no new submit handlers.
-            LayoutLetterAction(takeButton, takeLabel, 780f, narrow ? -121f : -139f, narrow);
-            LayoutLetterAction(leaveButton, leaveLabel, 780f, narrow ? -213f : -192f, narrow);
-            LayoutLetterAction(readPacketButton, readPacketLabel, narrow ? 780f : 580f,
-                narrow ? -121f : -155f, narrow);
-            LayoutLetterAction(continueButton, continueLabel, narrow ? 780f : 580f,
-                narrow ? -213f : -210f, narrow);
+            if (portraitLayout == narrow)
+                return;
+            portraitLayout = narrow;
+
+            // Expand the sheet vertically in portrait so the heading, paged
+            // dialogue, Next control, and decision rows stay readable at phone
+            // width without changing choice order or submit handlers.
+            if (backdrop != null)
+                backdrop.sizeDelta = new Vector2(950f, narrow ? 1580f : 530f);
+            authored.sizeDelta = new Vector2(960f, narrow ? 1540f : 540f);
+            if (paper != null)
+                paper.sizeDelta = new Vector2(920f, narrow ? 1500f : 515f);
+
+            if (speakerPortrait != null)
+                SetRect(speakerPortrait.rectTransform,
+                    -346f, narrow ? 650f : 64f, 112f, 112f);
+
+            SetRect(heading.rectTransform,
+                narrow ? 74f : 0f, narrow ? 650f : 209f,
+                narrow ? 692f : 840f, narrow ? 92f : 46f);
+            heading.fontSize = heading.resizeTextMaxSize = narrow ? 34 : 25;
+            heading.resizeTextMinSize = narrow ? 28 : 10;
+
+            SetRect(dialogue.rectTransform,
+                narrow ? 0f : 72f, narrow ? 260f : 49f,
+                narrow ? 840f : 678f, narrow ? 560f : 248f);
+            dialogue.alignment = narrow ? TextAnchor.UpperLeft : TextAnchor.MiddleLeft;
+            dialogue.fontSize = dialogue.resizeTextMaxSize = narrow ? 30 : 19;
+
+            LayoutLetterAction(takeButton, takeLabel, narrow ? 840f : 780f, narrow ? -190f : -139f, narrow);
+            LayoutLetterAction(leaveButton, leaveLabel, narrow ? 840f : 780f, narrow ? -310f : -192f, narrow);
+            LayoutLetterAction(readPacketButton, readPacketLabel, narrow ? 840f : 580f,
+                narrow ? -190f : -155f, narrow);
+            LayoutLetterAction(continueButton, continueLabel, narrow ? 840f : 580f,
+                narrow ? -310f : -210f, narrow);
+
+            if (pager != null && pager.NextButton != null)
+            {
+                var nextRect = (RectTransform)pager.NextButton.transform;
+                nextRect.pivot = narrow ? new Vector2(1f, 1f) : new Vector2(0.5f, 0.5f);
+                nextRect.sizeDelta = narrow ? new Vector2(200f, 80f) : new Vector2(64f, 26f);
+                if (nextLabel != null)
+                {
+                    nextLabel.resizeTextForBestFit = !narrow;
+                    nextLabel.fontSize = nextLabel.resizeTextMaxSize = narrow ? 30 : 14;
+                }
+                pager.Sync();
+            }
+        }
+
+        private static void SetRect(RectTransform rect, float x, float y, float width, float height)
+        {
+            rect.anchoredPosition = new Vector2(x, y);
+            rect.sizeDelta = new Vector2(width, height);
         }
 
         private static void LayoutLetterAction(Button button, Text label, float width, float y, bool narrow)
         {
             var rect = (RectTransform)button.transform;
             rect.anchoredPosition = new Vector2(0f, y);
-            rect.sizeDelta = new Vector2(width, narrow ? 84f : 45f);
+            rect.sizeDelta = new Vector2(width, narrow ? 100f : 45f);
+            label.fontSize = narrow ? 29 : 18;
             label.resizeTextMinSize = narrow ? 24 : 10;
             label.resizeTextMaxSize = narrow ? 29 : 18;
         }

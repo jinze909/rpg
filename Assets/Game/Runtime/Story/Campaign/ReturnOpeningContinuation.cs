@@ -77,7 +77,33 @@ namespace Rpg.Runtime
         // physical farewell gift must never become facts of the new trip.
         // No new save authority is introduced; the existing Makinom keys
         // are reset before the next route is chosen.
-        public static bool TryResetPreviousOutboundFacts(Action<string, int> setInt)
+        public static bool TryResetPreviousOutboundFacts(Action<string, int> setInt) =>
+            VisitPreviousOutboundResetWrites(setInt);
+
+        public static bool HasPreviousOutboundFacts(Func<string, int> getInt)
+        {
+            if (getInt == null)
+                return false;
+            try
+            {
+                bool hasFacts = false;
+                bool completed = VisitPreviousOutboundResetWrites((key, _) =>
+                {
+                    if (!hasFacts)
+                        hasFacts = getInt(key) != 0;
+                });
+                return hasFacts || !completed;
+            }
+            catch (Exception)
+            {
+                // If the store could not be read, never silently allow replacement.
+                return true;
+            }
+        }
+
+        // This is only a visit to the ordered reset plan. Keep delegated overloads
+        // callback-only; do not read, write or resolve a native variable store here.
+        private static bool VisitPreviousOutboundResetWrites(Action<string, int> setInt)
         {
             if (setInt == null)
                 return false;
@@ -166,6 +192,34 @@ namespace Rpg.Runtime
         {
             onFinished = finished;
             gameObject.AddComponent<M00RollCallSession>().Begin(_ => OpenMeeting());
+        }
+
+        /// <summary>
+        /// Title Continue: pick the saved story up at the voyage home or the
+        /// post-M07 campaign entry instead of starting at M00. Driven by this
+        /// component's Update like the live mine camp, and finished through
+        /// the same CloseOpening (pause, return to title, or the end of the
+        /// flow). False, without calling finished, when the saved facts no
+        /// longer name that point; the title then stays where it is.
+        /// </summary>
+        public bool BeginResume(ReturnStoryResumePoint point, Action finished)
+        {
+            if (finished == null)
+                throw new ArgumentNullException(nameof(finished));
+            if (onFinished != null || mineCamp != null)
+                return false;
+            var variables = Maki.Initialized ? Maki.Game?.Variables : null;
+            if (variables == null)
+                return false;
+
+            Func<string, int> read = key => variables.GetInt(key);
+            Action<string, int> write = (key, value) => variables.Set(key, value);
+            if (!M06MineCampSceneHost.TryCreateResume(
+                    transform, point, read, write, CloseOpening, out M06MineCampSceneHost resumed))
+                return false;
+            onFinished = finished;
+            mineCamp = resumed;
+            return true;
         }
 
         private void OpenMeeting()

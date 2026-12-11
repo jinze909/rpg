@@ -155,6 +155,64 @@ namespace Rpg.Runtime
             return true;
         }
 
+        /// <summary>
+        /// Open only the voyage home of a saved extraction whose roster was
+        /// never closed (title Continue). The roll call is already committed,
+        /// so the view starts on the first voyage page and closing the roster
+        /// marks M07ExtractionFacts.ReturnVoyageKey exactly like a live night.
+        /// Refuses while a view is open, when the voyage is already recorded,
+        /// or when the saved extraction, M06 plan or M05 landing is unreadable.
+        /// </summary>
+        public bool TryOpenReturnVoyage()
+        {
+            if (opening)
+                return false;
+
+            opening = true;
+            try
+            {
+                return TryOpenReturnVoyageCore();
+            }
+            finally
+            {
+                opening = false;
+            }
+        }
+
+        private bool TryOpenReturnVoyageCore()
+        {
+            PruneDisposedView();
+
+            if (!CanOpenView() || !nightExtractionReady() || !CanOpenView())
+                return false;
+
+            int arrivalSequence = getInt(M05LandingFacts.ArrivalSequenceKey);
+            if (arrivalSequence < 0 || !CanOpenView())
+                return false;
+
+            if (!M07ExtractionNightSession.TryCreateReturnVoyageFromSavedFacts(
+                    getInt, out M07ExtractionNightSession created) ||
+                !CanOpenView() ||
+                getInt(M05LandingFacts.ArrivalSequenceKey) != arrivalSequence ||
+                !CanOpenView())
+                return false;
+
+            openedArrivalSequence = arrivalSequence;
+            session = created;
+            // The roll-call callback can never fire: the session is already
+            // past the dock. Only the roster close reaches the host.
+            activeView = new M07ExtractionNightView(
+                parent,
+                session,
+                HandleRollCallConfirmed,
+                defaultBoardedCount,
+                fallbackBoardedCount,
+                defaultYidaChoice,
+                taoJiRescuedInScene,
+                HandleReturnVoyageFinished);
+            return true;
+        }
+
         private void HandleRollCallConfirmed(
             M07LiangChoice liangChoice,
             M07YidaChoice yidaChoice)

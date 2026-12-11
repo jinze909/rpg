@@ -769,6 +769,8 @@ namespace Rpg.Tests.Editor
                 // real story action. The short entry may fit on a single page.
                 night.LayoutForViewportAspect(320f / 800f);
                 Assert.That(night.Pager.PageText.fontSize, Is.EqualTo(24));
+                Assert.That(((RectTransform)night.Pager.NextButton.transform).rect.size,
+                    Is.EqualTo(new Vector2(144f, 76f)));
                 box = AssertDarkPanel(authored, "M02 Qi Que dialogue box");
                 ReadWarehousePages(night, warehouseCanvas, authored, box, capture: null);
                 ClickWarehouseControl(warehouseCanvas, night.ProgressButton);
@@ -780,12 +782,16 @@ namespace Rpg.Tests.Editor
                     RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                     Assert.That(night.Pager.PageText.fontSize, Is.EqualTo(24),
                         "Changing language in portrait keeps the enlarged page text.");
+                    CaptureWarehouseDebtComposition(world, warehouseCanvas, authored, box,
+                        qiQueWarehouse, player, qiQue, "zh");
                     ReadWarehousePages(night, warehouseCanvas, authored, box,
                         "m02-qi-que-debt-320x800-overlay-zh", "船契");
 
                     RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                     Assert.That(night.Pager.PageText.fontSize, Is.EqualTo(24),
                         "Changing language in portrait keeps the enlarged page text.");
+                    CaptureWarehouseDebtComposition(world, warehouseCanvas, authored, box,
+                        qiQueWarehouse, player, qiQue, "en");
                     ReadWarehousePages(night, warehouseCanvas, authored, box,
                         "m02-qi-que-debt-320x800-overlay-en", "cleared the deed");
                     Assert.That(night.Night.Stage, Is.EqualTo(M02QiQueNightStage.ConfrontingDebt),
@@ -804,6 +810,8 @@ namespace Rpg.Tests.Editor
 
                 Assert.That(night.Pager.PageText.fontSize, Is.EqualTo(18),
                     "Landscape restores the existing type without reopening the warehouse.");
+                Assert.That(((RectTransform)night.Pager.NextButton.transform).rect.size,
+                    Is.EqualTo(new Vector2(64f, 26f)), "Landscape restores the existing hit target.");
                 box = AssertDarkPanel(authored, "M02 Qi Que dialogue box");
                 ReadWarehousePages(night, warehouseCanvas, authored, box, capture: null,
                     nativeRaycast: false);
@@ -1270,6 +1278,47 @@ namespace Rpg.Tests.Editor
             return new Rect(centre - size * 0.5f, size);
         }
 
+        private static void CaptureWarehouseDebtComposition(LinchaoSquareWorld world, Canvas canvas,
+            RectTransform authored, Rect logicalBox, SpriteRenderer warehouse, SpriteRenderer player,
+            SpriteRenderer qiQue, string language)
+        {
+            const int width = 320, height = 800;
+            Assert.That(world.Map.TryGetMarker(M02HarborTown.QiQueWarehouseDoorMarker, out Vector2Int door),
+                Is.True);
+            RpgFrameCapture.CaptureWorldWithNativePixelCrop(world,
+                "m02-qi-que-debt-320x800-composed-" + language, width, height,
+                requirePictureAtVerticalEdges: true, overlayCanvas: canvas, inspectRenderedCamera: camera =>
+                {
+                    AssertNativeFrameContains(camera, warehouse, player, qiQue);
+                    Rect ProjectCanvasRect(RectTransform rect)
+                    {
+                        var corners = new Vector3[4];
+                        rect.GetWorldCorners(corners);
+                        Vector2 min = RectTransformUtility.WorldToScreenPoint(camera, corners[0]);
+                        Vector2 max = RectTransformUtility.WorldToScreenPoint(camera, corners[2]);
+                        return Rect.MinMaxRect(min.x, min.y, max.x, max.y);
+                    }
+                    Rect panel = ProjectCanvasRect((RectTransform)authored.Find("M02 Qi Que dialogue box"));
+                    Rect name = ProjectCanvasRect((RectTransform)authored.Find("M02 Qi Que nameplate"));
+                    Rect screen = new Rect(0f, 0f, width, height);
+                    Assert.That(panel.width, Is.EqualTo(logicalBox.width / 3f).Within(2f));
+                    Assert.That(ContainsRect(screen, panel) && ContainsRect(screen, name), Is.True);
+                    Vector3 doorWorld = world.GroundTilemap.GetCellCenterWorld(new Vector3Int(door.x, door.y, 0));
+                    Vector3 doorScreen = camera.WorldToScreenPoint(doorWorld);
+                    Assert.That(doorScreen.z, Is.GreaterThan(0f));
+                    var doorway = new Rect(doorScreen.x - 24f, doorScreen.y - 24f, 48f, 48f);
+                    Assert.That(ContainsRect(screen, doorway) && !doorway.Overlaps(panel) &&
+                        !doorway.Overlaps(name), Is.True, "The actual door cell stays clear of the dialogue.");
+                    foreach (SpriteRenderer sprite in new[] { warehouse, player, qiQue })
+                    {
+                        Vector3 min = camera.WorldToScreenPoint(sprite.bounds.min);
+                        Vector3 max = camera.WorldToScreenPoint(sprite.bounds.max);
+                        Rect projected = Rect.MinMaxRect(min.x, min.y, max.x, max.y);
+                        Assert.That(!projected.Overlaps(panel) && !projected.Overlaps(name), Is.True, sprite.name);
+                    }
+                });
+        }
+
         private static void AssertNativeFrameContains(Camera camera, params SpriteRenderer[] sprites)
         {
             foreach (var sprite in sprites)
@@ -1632,13 +1681,15 @@ namespace Rpg.Tests.Editor
         private static string WithoutLayoutWhitespace(string text) =>
             new string(text.Where(c => !char.IsWhiteSpace(c)).ToArray());
 
-        private static void ClickWarehouseControl(Canvas canvas, Button control)
+        private static void ClickWarehouseControl(Canvas canvas, Button control, float minimumHeight = 3f,
+            Button hidden = null)
         {
             if (SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.Null)
                 control.onClick.Invoke(); // Model/text proof only on no-graphics runs.
             else
-                AssertM02NativeHitTargets(canvas, new[] { control }, activate: control,
-                    minimumHeight: 3f);
+                AssertM02NativeHitTargets(canvas, new[] { control },
+                    hidden: hidden == null ? null : new[] { hidden }, activate: control,
+                    minimumHeight: minimumHeight);
         }
 
         private static void ReadWarehousePages(M02QiQueNightView night, Canvas canvas,
@@ -1689,7 +1740,8 @@ namespace Rpg.Tests.Editor
                         densestLength = body.text.Length;
                     }
                     if (nativeRaycast)
-                        ClickWarehouseControl(canvas, pager.NextButton);
+                        ClickWarehouseControl(canvas, pager.NextButton, minimumHeight: 24f,
+                            hidden: night.ProgressButton);
                     else
                         pager.NextButton.onClick.Invoke(); // Existing landscape/model continuation.
                 }
