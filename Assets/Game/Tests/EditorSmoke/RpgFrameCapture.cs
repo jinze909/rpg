@@ -167,7 +167,8 @@ namespace Rpg.Runtime
 
         /// <summary>Capture the authored world camera without disabling its live URP crop.</summary>
         public static void CaptureWorldWithNativePixelCrop(RpgStageWorld world, string stage, int width, int height,
-            bool requirePictureAtVerticalEdges = false, Action<Camera> inspectRenderedCamera = null)
+            bool requirePictureAtVerticalEdges = false, Action<Camera> inspectRenderedCamera = null,
+            Canvas overlayCanvas = null)
         {
             if (SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.Null)
                 return;
@@ -185,6 +186,12 @@ namespace Rpg.Runtime
             Rect previousRect = camera.rect;
             float previousSize = camera.orthographicSize;
             var frame = new Texture2D(width, height, TextureFormat.RGB24, false);
+            var scaler = overlayCanvas != null ? overlayCanvas.GetComponent<CanvasScaler>() : null;
+            bool oldScalerEnabled = scaler != null && scaler.enabled;
+            float oldScale = overlayCanvas != null ? overlayCanvas.scaleFactor : 1f;
+            RenderMode oldMode = overlayCanvas != null ? overlayCanvas.renderMode : default;
+            Camera oldUiCamera = overlayCanvas != null ? overlayCanvas.worldCamera : null;
+            float oldPlane = overlayCanvas != null ? overlayCanvas.planeDistance : 1f;
             try
             {
                 world.Sync();
@@ -197,10 +204,36 @@ namespace Rpg.Runtime
                 RenderTexture.active = target;
                 GL.Clear(true, true, Color.black);
                 RenderTexture.active = previousActive;
+                void ReportCompositionGeometry(string checkpoint)
+                {
+                    if (overlayCanvas == null) return;
+                    Debug.Log($"RPG_NATIVE_COMPOSITION {stage} {checkpoint} screen={Screen.width}x{Screen.height} target={target.width}x{target.height} " +
+                        $"cameraRect={camera.pixelRect} lens={camera.orthographicSize:R} projection={camera.projectionMatrix.m00:R},{camera.projectionMatrix.m11:R} " +
+                        $"canvasRect={overlayCanvas.pixelRect} rootRect={((RectTransform)overlayCanvas.transform).rect} mode={overlayCanvas.renderMode} scale={overlayCanvas.scaleFactor:R}");
+                }
+                if (overlayCanvas != null)
+                {
+                    Require(scaler != null && overlayCanvas.isActiveAndEnabled && overlayCanvas.isRootCanvas,
+                        $"Native composition needs the active authored root Canvas and scaler: {stage}");
+                    ReportCompositionGeometry("before-native-warmup");
+                    // Resolve the live Pixel Perfect camera against this real
+                    // destination before sizing the screen-camera Canvas.
+                    camera.Render();
+                    ReportCompositionGeometry("after-native-warmup");
+                    overlayCanvas.renderMode = RenderMode.ScreenSpaceCamera;
+                    overlayCanvas.worldCamera = camera;
+                    overlayCanvas.planeDistance = 1f;
+                    scaler.enabled = false;
+                    overlayCanvas.scaleFactor = Mathf.Min(width / scaler.referenceResolution.x,
+                        height / scaler.referenceResolution.y);
+                    FinishStoryCaptureLayout(overlayCanvas);
+                    ReportCompositionGeometry("canvas-ready");
+                }
                 // Do not prescribe a viewport or replace the orthographic lens.
                 // Unlike the logical-layout frame, this probe leaves URP crop on.
                 camera.Render();
-                inspectRenderedCamera?.Invoke(camera);
+                ReportCompositionGeometry("after-composed-render");
+                if (overlayCanvas == null) inspectRenderedCamera?.Invoke(camera);
                 RenderTexture.active = target;
                 frame.ReadPixels(new Rect(0, 0, width, height), 0, 0);
                 frame.Apply();
@@ -229,9 +262,18 @@ namespace Rpg.Runtime
                 const string directory = "artifacts/p0/story";
                 Directory.CreateDirectory(directory);
                 File.WriteAllBytes(Path.Combine(directory, stage + ".png"), frame.EncodeToPNG());
+                if (overlayCanvas != null) inspectRenderedCamera?.Invoke(camera);
             }
             finally
             {
+                if (overlayCanvas != null)
+                {
+                    overlayCanvas.renderMode = oldMode;
+                    overlayCanvas.worldCamera = oldUiCamera;
+                    overlayCanvas.planeDistance = oldPlane;
+                    if (scaler != null) scaler.enabled = oldScalerEnabled;
+                    overlayCanvas.scaleFactor = oldScale;
+                }
                 camera.targetTexture = previousTarget;
                 camera.rect = previousRect;
                 camera.ResetAspect();
@@ -244,6 +286,7 @@ namespace Rpg.Runtime
                     UnityEngine.Object.Destroy(frame);
                 else
                     UnityEngine.Object.DestroyImmediate(frame);
+                if (overlayCanvas != null) Canvas.ForceUpdateCanvases();
             }
         }
 

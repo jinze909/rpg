@@ -111,26 +111,34 @@ namespace Rpg.Tests.Editor
                         Assert.That(view.Pager.PageText.fontSize, Is.EqualTo(29));
                         var printed = view.Pager.PageText.rectTransform;
                         var next = (RectTransform)view.Pager.NextButton.transform;
-                        Assert.That(next.anchoredPosition.y + next.rect.height / 2f,
+                        Assert.That(next.anchoredPosition.y + next.rect.yMax,
                             Is.LessThan(printed.anchoredPosition.y - printed.rect.height / 2f));
                         Assert.That(next.anchoredPosition.x + next.rect.width / 2f,
                             Is.LessThanOrEqualTo(view.Panel.rect.width / 2f));
                         var confirmGroup = view.ConfirmButton.GetComponent<CanvasGroup>();
                         Assert.That(confirmGroup.alpha, Is.EqualTo(0f));
                         Assert.That(confirmGroup.blocksRaycasts, Is.False);
-                        AssertPortraitOverlayEdges(canvas, new[] { view.Pager.NextButton },
-                            new[] { view.ConfirmButton });
+                        Assert.That(next.rect.size, Is.EqualTo(new Vector2(124f, 72f)));
+                        Assert.That(next.rect.yMax, Is.EqualTo(19f).Within(0.01f),
+                            "The larger Next must grow downward, not into the reader.");
                         var nextButton = view.Pager.NextButton;
                         var nextCaption = nextButton.GetComponentInChildren<Text>(true);
                         Canvas.ForceUpdateCanvases();
                         Assert.That(nextCaption.fontSize, Is.EqualTo(30));
                         Assert.That(nextCaption.preferredWidth,
                             Is.LessThanOrEqualTo(nextCaption.rectTransform.rect.width));
+                        var captionBounds = RectTransformUtility.CalculateRelativeRectTransformBounds(
+                            next, nextCaption.rectTransform);
+                        Assert.That(next.rect.Contains(captionBounds.min, true) &&
+                            next.rect.Contains(captionBounds.max, true), Is.True,
+                            "The caption remains centered within the visible and clickable Next button.");
+                        Assert.That(captionBounds.center.y, Is.EqualTo(next.rect.center.y).Within(0.1f));
                         RpgFrameCapture.CaptureOverlayCanvasAt(
                             canvas, "m06-recon-portrait-reading" + suffix, 320, 800);
 
                         Assert.That(view.Pager.PageIndex, Is.Zero);
-                        nextButton.onClick.Invoke();
+                        AssertPortraitOverlayEdges(canvas, new[] { nextButton },
+                            new[] { view.ConfirmButton }, activate: nextButton);
                         Assert.That(view.Pager.PageIndex, Is.EqualTo(1));
                         Assert.That(view.Pager.FullText, Is.EqualTo(fullText));
                         Assert.That(recordedCalls, Is.Zero);
@@ -143,7 +151,7 @@ namespace Rpg.Tests.Editor
                         Assert.That(confirmRect.rect.height / 3f, Is.EqualTo(24f).Within(0.1f));
                         Assert.That(view.ConfirmButton.GetComponentInChildren<Text>().fontSize, Is.EqualTo(28));
                         Assert.That(confirmRect.anchoredPosition.y + confirmRect.rect.height / 2f,
-                            Is.LessThan(next.anchoredPosition.y - next.rect.height / 2f));
+                            Is.LessThan(next.anchoredPosition.y + next.rect.yMin));
                         Assert.That(confirmRect.anchoredPosition.y - confirmRect.rect.height / 2f,
                             Is.GreaterThan(panelBottom));
                         AssertPortraitOverlayEdges(canvas, new[] { view.ConfirmButton },
@@ -159,6 +167,8 @@ namespace Rpg.Tests.Editor
                         Assert.That(view.Heading.fontSize, Is.EqualTo(19));
                         Assert.That(view.Pager.PageText.fontSize, Is.EqualTo(16));
                         Assert.That(confirmRect.sizeDelta, Is.EqualTo(new Vector2(222f, 35f)));
+                        Assert.That(next.sizeDelta, Is.EqualTo(new Vector2(64f, 26f)));
+                        Assert.That(next.pivot, Is.EqualTo(new Vector2(0.5f, 0.5f)));
                         RpgFrameCapture.CaptureOverlayCanvasAt(
                             canvas, "m06-recon-legacy-layout" + suffix, 320, 800);
 
@@ -208,10 +218,14 @@ namespace Rpg.Tests.Editor
             }
         }
 
-        private static void AssertPortraitOverlayEdges(Canvas canvas, Button[] hits, Button[] hidden)
+        private static void AssertPortraitOverlayEdges(Canvas canvas, Button[] hits, Button[] hidden,
+            Button activate = null)
         {
             if (SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.Null)
+            {
+                activate?.onClick.Invoke();
                 return;
+            }
             var scaler = canvas.GetComponent<CanvasScaler>();
             var raycaster = canvas.GetComponent<GraphicRaycaster>();
             var priorMode = canvas.renderMode;
@@ -255,6 +269,7 @@ namespace Rpg.Tests.Editor
                         ExecuteEvents.GetEventHandler<IPointerClickHandler>(results[0].gameObject);
                 }
                 var points = new Vector3[4];
+                Vector2 activationPoint = default;
                 foreach (Button button in hits)
                 {
                     ((RectTransform)button.transform).GetWorldCorners(points);
@@ -264,12 +279,21 @@ namespace Rpg.Tests.Editor
                         Is.True, button.name);
                     float mid = (lt.x + rb.x) / 2f;
                     Assert.That(Receiver(new Vector2(mid, lt.y - 1f)), Is.SameAs(button.gameObject));
+                    Assert.That(lt.y - rb.y, Is.EqualTo(24f).Within(0.1f), button.name);
                     Assert.That(Receiver(new Vector2(mid, rb.y + 1f)), Is.SameAs(button.gameObject));
+                    if (button == activate)
+                        activationPoint = new Vector2(mid, rb.y + 1f);
                 }
                 foreach (Button button in hidden)
                     Assert.That(
                         Receiver(RectTransformUtility.WorldToScreenPoint(camera, button.transform.position)),
                         Is.Not.SameAs(button.gameObject));
+                if (activate != null)
+                {
+                    GameObject receiver = Receiver(activationPoint);
+                    Assert.That(receiver, Is.SameAs(activate.gameObject));
+                    Assert.That(ExecuteEvents.Execute(receiver, data, ExecuteEvents.pointerClickHandler), Is.True);
+                }
             }
             finally
             {

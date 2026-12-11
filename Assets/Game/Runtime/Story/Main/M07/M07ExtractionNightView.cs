@@ -31,7 +31,7 @@ namespace Rpg.Runtime
         private readonly M07ExtractionNightSession session;
         private readonly int defaultBoardedCount;
         private readonly int fallbackBoardedCount;
-        private readonly M07YidaChoice defaultYidaChoice;
+        private M07YidaChoice selectedYidaChoice;
         private readonly Func<bool> taoJiRescuedInScene;
         private Action<M07LiangChoice, M07YidaChoice> onRollCallConfirmed;
         private Action onReturnVoyageFinished;
@@ -66,6 +66,11 @@ namespace Rpg.Runtime
         public Button LiangStayButton => choiceButtons[0];
         public Button LiangPersuadeButton => choiceButtons[1];
         public Button LiangForceButton => choiceButtons[2];
+        public Button YidaChoiceButton => choiceButtons[3];
+        public bool CanHandYidaToInspector =>
+            session.ExecutedRoute == M07ExecutedRoute.OfficialHandover ||
+            session.ExecutedRoute == M07ExecutedRoute.FallbackOfficialHandover;
+        public M07YidaChoice SelectedYidaChoice => ResolveEffectiveYidaChoice();
         /// <summary>
         /// The fog-sea card the voyage home is shown on (null before the
         /// voyage). Presentation only; no FogListeningSession drives it.
@@ -104,7 +109,9 @@ namespace Rpg.Runtime
 
             this.defaultBoardedCount = defaultBoardedCount;
             this.fallbackBoardedCount = fallbackBoardedCount;
-            this.defaultYidaChoice = defaultYidaChoice;
+            if (!Enum.IsDefined(typeof(M07YidaChoice), defaultYidaChoice))
+                throw new ArgumentOutOfRangeException(nameof(defaultYidaChoice));
+            this.selectedYidaChoice = defaultYidaChoice;
             this.taoJiRescuedInScene = taoJiRescuedInScene;
             this.onReturnVoyageFinished = onReturnVoyageFinished;
 
@@ -441,6 +448,7 @@ namespace Rpg.Runtime
                     ShowChoice(0, zh ? "好，留在岛上保重。" : "All right. Stay well here.", !submittingRollCall);
                     ShowChoice(1, zh ? "船上还有空位，跟我们走一趟？" : "There's a berth. Come with us a while?", !submittingRollCall);
                     ShowChoice(2, zh ? "强行带他上船（沈砾会拦）" : "Force him aboard (Shen Li objects)", !submittingRollCall);
+                    ShowChoice(3, FormatYidaChoiceLabel(zh, ResolveEffectiveYidaChoice()), !submittingRollCall);
                     if (!submittingRollCall)
                         RpgInputAdapter.KeepDialogFocus(canvasObject.transform, ReadingFocus(choiceButtons[0]));
                     break;
@@ -557,6 +565,45 @@ namespace Rpg.Runtime
                 RpgStoryArtResolver.ApplyPixelSprite(secondaryIcon, secondary);
         }
 
+        private M07YidaChoice ResolveEffectiveYidaChoice()
+        {
+            if (selectedYidaChoice == M07YidaChoice.HandToInspector && !CanHandYidaToInspector)
+                return M07YidaChoice.TakeAlong;
+            return selectedYidaChoice;
+        }
+
+        private void CycleYidaChoice()
+        {
+            M07YidaChoice current = ResolveEffectiveYidaChoice();
+            if (current == M07YidaChoice.TakeAlong)
+            {
+                selectedYidaChoice = CanHandYidaToInspector
+                    ? M07YidaChoice.HandToInspector
+                    : M07YidaChoice.LeaveBehind;
+            }
+            else if (current == M07YidaChoice.HandToInspector)
+            {
+                selectedYidaChoice = M07YidaChoice.LeaveBehind;
+            }
+            else
+            {
+                selectedYidaChoice = M07YidaChoice.TakeAlong;
+            }
+        }
+
+        private static string FormatYidaChoiceLabel(bool zh, M07YidaChoice choice)
+        {
+            switch (choice)
+            {
+                case M07YidaChoice.TakeAlong:
+                    return zh ? "易达：带他上船（点击切换）" : "Yida: Take aboard (switch)";
+                case M07YidaChoice.HandToInspector:
+                    return zh ? "易达：交镜湾监察方（点击切换）" : "Yida: Hand to inspectors (switch)";
+                default:
+                    return zh ? "易达：不带他走（点击切换）" : "Yida: Leave behind (switch)";
+            }
+        }
+
         private void ShowChoice(int index, string text, bool interactable = true)
         {
             choiceLabels[index].text = text;
@@ -599,6 +646,15 @@ namespace Rpg.Runtime
                 return;
             }
 
+            if (session.Stage == M07ExtractionStage.DockRollCall && !submittingRollCall && index == 3)
+            {
+                CycleYidaChoice();
+                choiceLabels[3].text = FormatYidaChoiceLabel(
+                    RpgUiLocalization.Language == RpgUiLocalization.Chinese, ResolveEffectiveYidaChoice());
+                RpgInputAdapter.KeepDialogFocus(canvasObject.transform, choiceButtons[3]);
+                return;
+            }
+
             if (session.Stage == M07ExtractionStage.DockRollCall && !submittingRollCall && index >= 0 && index <= 2)
             {
                 M07LiangChoice liang = (M07LiangChoice)(index + 1);
@@ -606,7 +662,7 @@ namespace Rpg.Runtime
                 Refresh();
                 try
                 {
-                    onRollCallConfirmed?.Invoke(liang, defaultYidaChoice);
+                    onRollCallConfirmed?.Invoke(liang, ResolveEffectiveYidaChoice());
                     if (session.Stage != M07ExtractionStage.DockRollCall)
                         onRollCallConfirmed = null;
                 }
