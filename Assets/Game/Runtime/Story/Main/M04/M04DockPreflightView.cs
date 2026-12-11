@@ -22,15 +22,19 @@ namespace Rpg.Runtime
     {
         private readonly GameObject canvasObject;
         private readonly RectTransform panel;
+        private readonly RectTransform panelBorder;
+        private readonly RectTransform panelBacking;
         private readonly RpgPixelArtManifest artManifest;
         private readonly Image stageIcon;
         private readonly Text heading;
         private readonly Text dialogue;
         private readonly Text advanceLabel;
+        private readonly Text nextLabel;
         private readonly Button advance;
         private Action onFinished;
         private bool delivering;
         private bool disposed;
+        private bool? portraitLayout;
         private RpgDialoguePager pager;
 
         public M03VoyageChoice Route { get; }
@@ -66,12 +70,12 @@ namespace Rpg.Runtime
             panel.anchoredPosition = new Vector2(0f, 123f);
 
             // Do not use an opaque full-screen canvas behind the dock map.
-            RpgUiTheme.CreatePanel(panel, "M04 preflight thin border",
+            panelBorder = RpgUiTheme.CreatePanel(panel, "M04 preflight thin border",
                 new Vector2(914f, 229f),
-                new Color(0.67f, 0.60f, 0.45f, 1f));
-            RpgUiTheme.CreatePanel(panel, "M04 preflight dark backing",
+                new Color(0.67f, 0.60f, 0.45f, 1f)).rectTransform;
+            panelBacking = RpgUiTheme.CreatePanel(panel, "M04 preflight dark backing",
                 new Vector2(910f, 225f),
-                new Color(0.06f, 0.10f, 0.12f, 0.97f));
+                new Color(0.06f, 0.10f, 0.12f, 0.97f)).rectTransform;
             stageIcon = RpgStoryArtResolver.CreateOrUpdatePixelIcon(
                 panel, "M04 preflight stage icon",
                 new Vector2(-376f, 22f), new Vector2(96f, 96f),
@@ -101,6 +105,9 @@ namespace Rpg.Runtime
             // Each spoken line gets its own page, so the nameplate follows it.
             pager.SpeakerPages = true;
             pager.HoldChoices(advance);
+            nextLabel = pager.NextButton != null
+                ? pager.NextButton.GetComponentInChildren<Text>(true)
+                : null;
             LayoutForViewportAspect((float)Mathf.Max(1, Screen.width) /
                 Mathf.Max(1, Screen.height));
             Refresh();
@@ -118,6 +125,64 @@ namespace Rpg.Runtime
             if (float.IsNaN(aspect) || float.IsInfinity(aspect) || aspect <= 0f)
                 return;
             RpgUiTheme.ApplyViewportAspectScale(panel, aspect);
+            bool portrait = aspect <= 0.60f;
+            if (portraitLayout == portrait)
+                return;
+            portraitLayout = portrait;
+
+            float width = portrait ? 904f : 914f;
+            float height = portrait ? 720f : 229f;
+            panel.sizeDelta = panelBorder.sizeDelta = new Vector2(width, height);
+            panelBacking.sizeDelta = new Vector2(width - 4f, height - 4f);
+            panel.anchoredPosition = new Vector2(0f, portrait ? 380f : 123f);
+
+            if (stageIcon != null)
+            {
+                SetRect(stageIcon.rectTransform,
+                    portrait ? -356f : -376f, portrait ? 264f : 22f,
+                    portrait ? 128f : 96f, portrait ? 128f : 96f);
+            }
+
+            SetRect(heading.rectTransform,
+                portrait ? 82f : 64f, portrait ? 264f : 91f,
+                portrait ? 676f : 730f, portrait ? 96f : 32f);
+            SetType(heading, portrait ? 32 : 20);
+
+            SetRect(dialogue.rectTransform,
+                portrait ? 0f : 64f, portrait ? 12f : 14f,
+                portrait ? 840f : 730f, portrait ? 336f : 137f);
+            SetType(dialogue, portrait ? 30 : 18);
+
+            SetRect((RectTransform)advance.transform,
+                portrait ? 0f : 295f, portrait ? -284f : -91f,
+                portrait ? 840f : 252f, portrait ? 80f : 36f);
+            SetType(advanceLabel, portrait ? 30 : 16);
+
+            if (pager != null)
+            {
+                if (pager.NextButton != null)
+                {
+                    var nextRect = (RectTransform)pager.NextButton.transform;
+                    nextRect.pivot = portrait ? new Vector2(1f, 1f) : new Vector2(0.5f, 0.5f);
+                    nextRect.sizeDelta = portrait ? new Vector2(180f, 72f) : new Vector2(64f, 26f);
+                }
+                if (nextLabel != null)
+                    SetType(nextLabel, portrait ? 30 : 14);
+                pager.ReserveNextControlFooter = portrait;
+                pager.Sync();
+            }
+        }
+
+        private static void SetRect(RectTransform rect, float x, float y, float width, float height)
+        {
+            rect.anchoredPosition = new Vector2(x, y);
+            rect.sizeDelta = new Vector2(width, height);
+        }
+
+        private static void SetType(Text label, int size)
+        {
+            label.fontSize = size;
+            label.resizeTextMaxSize = size;
         }
 
         public void Refresh()
@@ -157,8 +222,9 @@ namespace Rpg.Runtime
 
         private bool CanvasDestroyed()
         {
-            return canvasObject == null || panel == null || heading == null ||
-                dialogue == null || advance == null || advanceLabel == null;
+            return canvasObject == null || panel == null || panelBorder == null ||
+                panelBacking == null || heading == null || dialogue == null ||
+                advance == null || advanceLabel == null;
         }
 
         private Sprite ResolveStageSprite(M04DockPreflightStage currentStage)
