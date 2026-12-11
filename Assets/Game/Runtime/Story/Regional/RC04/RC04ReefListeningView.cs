@@ -15,6 +15,8 @@ namespace Rpg.Runtime
         private readonly RC04DingYueReefSession session;
         private readonly GameObject canvasObject;
         private readonly RectTransform panel;
+        private readonly RectTransform panelBorder;
+        private readonly RectTransform panelBacking;
         private readonly Text heading;
         private readonly Text body;
         private readonly Button slowEchoButton;
@@ -27,8 +29,10 @@ namespace Rpg.Runtime
         private bool lastPickedMimic;
         private bool requesting;
         private bool delivered;
+        private bool? portraitLayout;
         private bool disposed;
         private RpgDialoguePager pager;
+        private readonly Text nextLabel;
 
         public RC04DingYueReefSession Session => session;
         public RectTransform Panel => panel;
@@ -60,10 +64,10 @@ namespace Rpg.Runtime
             panel.anchorMin = panel.anchorMax = new Vector2(0.5f, 0f);
             panel.sizeDelta = new Vector2(904f, 248f);
             panel.anchoredPosition = new Vector2(0f, 134f);
-            RpgUiTheme.CreatePanel(panel, "RC04 listening border",
-                new Vector2(904f, 248f), new Color(0.64f, 0.56f, 0.42f, 1f));
-            RpgUiTheme.CreatePanel(panel, "RC04 listening backing",
-                new Vector2(900f, 244f), new Color(0.06f, 0.09f, 0.11f, 0.97f));
+            panelBorder = RpgUiTheme.CreatePanel(panel, "RC04 listening border",
+                new Vector2(904f, 248f), new Color(0.64f, 0.56f, 0.42f, 1f)).rectTransform;
+            panelBacking = RpgUiTheme.CreatePanel(panel, "RC04 listening backing",
+                new Vector2(900f, 244f), new Color(0.06f, 0.09f, 0.11f, 0.97f)).rectTransform;
             var ink = new Color(0.93f, 0.89f, 0.81f, 1f);
             heading = RpgUiTheme.CreateLabel(panel, 19,
                 new Vector2(0f, 97f), new Vector2(842f, 28f), ink);
@@ -101,6 +105,9 @@ namespace Rpg.Runtime
             pager.HoldChoices(slowEchoButton);
             pager.HoldChoices(fastEchoButton);
             pager.HoldChoices(approachButton);
+            nextLabel = pager.NextButton != null
+                ? pager.NextButton.GetComponentInChildren<Text>(true)
+                : null;
 
             LayoutForViewportAspect((float)Mathf.Max(1, Screen.width) /
                 Mathf.Max(1, Screen.height));
@@ -113,6 +120,55 @@ namespace Rpg.Runtime
             if (disposed || IsDestroyedExternally()) return;
             if (float.IsNaN(aspect) || float.IsInfinity(aspect) || aspect <= 0f) return;
             RpgUiTheme.ApplyViewportAspectScale(panel, aspect);
+            bool portrait = aspect <= 0.60f;
+            if (portraitLayout == portrait)
+                return;
+            portraitLayout = portrait;
+
+            float height = portrait ? 700f : 248f;
+            panel.sizeDelta = panelBorder.sizeDelta = new Vector2(904f, height);
+            panelBacking.sizeDelta = new Vector2(900f, height - 4f);
+            panel.anchoredPosition = new Vector2(0f, portrait ? 360f : 134f);
+
+            SetRect(heading.rectTransform, 0f, portrait ? 302f : 97f, 842f, portrait ? 56f : 28f);
+            SetType(heading, portrait ? 32 : 19);
+
+            SetRect(body.rectTransform, 0f, portrait ? 96f : 32f, 842f, portrait ? 320f : 91f);
+            SetType(body, portrait ? 29 : 15);
+
+            SetRect((RectTransform)slowEchoButton.transform,
+                portrait ? 0f : -226f, portrait ? -182f : -83f,
+                portrait ? 842f : 435f, portrait ? 72f : 38f);
+            SetType(slowEchoLabel, portrait ? 28 : 14);
+
+            SetRect((RectTransform)fastEchoButton.transform,
+                portrait ? 0f : 226f, portrait ? -268f : -83f,
+                portrait ? 842f : 435f, portrait ? 72f : 38f);
+            SetType(fastEchoLabel, portrait ? 28 : 14);
+
+            SetRect((RectTransform)approachButton.transform,
+                0f, portrait ? -225f : -83f,
+                portrait ? 842f : 492f, portrait ? 72f : 38f);
+            SetType(approachLabel, portrait ? 28 : 14);
+
+            var nextRect = (RectTransform)pager.NextButton.transform;
+            nextRect.pivot = portrait ? new Vector2(1f, 1f) : new Vector2(0.5f, 0.5f);
+            nextRect.sizeDelta = portrait ? new Vector2(180f, 72f) : new Vector2(64f, 26f);
+            SetType(nextLabel, portrait ? 30 : 14);
+            pager.ReserveNextControlFooter = portrait;
+            pager.Sync();
+        }
+
+        private static void SetRect(RectTransform rect, float x, float y, float width, float height)
+        {
+            rect.anchoredPosition = new Vector2(x, y);
+            rect.sizeDelta = new Vector2(width, height);
+        }
+
+        private static void SetType(Text label, int size)
+        {
+            label.fontSize = size;
+            label.resizeTextMaxSize = size;
         }
 
         public void Refresh()
@@ -258,7 +314,9 @@ namespace Rpg.Runtime
         private bool CanvasDestroyed()
         {
             return canvasObject == null || panel == null ||
+                panelBorder == null || panelBacking == null ||
                 heading == null || body == null ||
+                pager == null || pager.NextButton == null || nextLabel == null ||
                 slowEchoButton == null || slowEchoLabel == null ||
                 fastEchoButton == null || fastEchoLabel == null ||
                 approachButton == null || approachLabel == null;

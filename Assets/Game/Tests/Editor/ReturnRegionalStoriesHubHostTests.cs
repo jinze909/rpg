@@ -56,7 +56,10 @@ namespace Rpg.Tests.Editor
             public bool AlternativeWorksiteActuallyArranged => false;
         }
 
-        private static void SeedM07TaoJi(Dictionary<string, int> values, bool taoJiRescued)
+        private static void SeedM07TaoJi(
+            Dictionary<string, int> values,
+            bool taoJiRescued,
+            bool recordReturnVoyage = true)
         {
             Func<string, int> read = Reader(values);
             Action<string, int> write = (k, v) => values[k] = v;
@@ -90,6 +93,8 @@ namespace Rpg.Tests.Editor
                 M07LiangChoice.StayOnIsland,
                 M07YidaChoice.HandToInspector,
                 taoJiRescued: taoJiRescued), read, write), Is.True);
+            if (recordReturnVoyage)
+                Assert.That(M07ExtractionFacts.TryRecordReturnVoyage(read, write), Is.True);
         }
 
         [Test]
@@ -168,9 +173,14 @@ namespace Rpg.Tests.Editor
                     SeedM07TaoJi(values, taoJiRescued: false);
                     Assert.That(hub.IsStoryAvailable(ReturnRegionalStoryId.ST06TaoJiHomecoming), Is.False);
 
-                    // Reset M07 and re-seed with Tao Ji rescued -> ST-06 opens cleanly.
+                    // Tao Ji rescued without recording the voyage home -> ST-06 still waits.
                     values.Clear();
-                    SeedM07TaoJi(values, taoJiRescued: true);
+                    SeedM07TaoJi(values, taoJiRescued: true, recordReturnVoyage: false);
+                    Assert.That(hub.IsStoryAvailable(ReturnRegionalStoryId.ST06TaoJiHomecoming), Is.False);
+                    Assert.That(hub.TryOpenStory(ReturnRegionalStoryId.ST06TaoJiHomecoming), Is.False);
+
+                    // Recording the voyage home with Tao Ji at the rudder unlocks ST-06.
+                    Assert.That(M07ExtractionFacts.TryRecordReturnVoyage(read, write), Is.True);
                     Assert.That(hub.IsStoryAvailable(ReturnRegionalStoryId.ST06TaoJiHomecoming), Is.True);
                     Assert.That(hub.TryOpenStory(ReturnRegionalStoryId.ST06TaoJiHomecoming), Is.True);
                     Assert.That(hub.ActiveST06Host, Is.Not.Null);

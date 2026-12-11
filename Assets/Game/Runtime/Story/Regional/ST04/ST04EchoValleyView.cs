@@ -14,6 +14,8 @@ namespace Rpg.Runtime
     {
         private readonly GameObject canvasObject;
         private readonly RectTransform panel;
+        private readonly RectTransform panelBorder;
+        private readonly RectTransform panelBacking;
         private readonly Text heading;
         private readonly Text body;
         private readonly Button[] buttons = new Button[3];
@@ -23,8 +25,10 @@ namespace Rpg.Runtime
         private readonly Func<ST04RoadResolution, bool> canChooseRoad;
         private Action<ST04RoadResolution> onRoadChoice;
         private bool submitting;
+        private bool? portraitLayout;
         private bool disposed;
         private RpgDialoguePager pager;
+        private readonly Text nextLabel;
         // Presentation only: what the player just found or did, shown as
         // the next page.
         private ST04RoadClue? lastClue;
@@ -54,10 +58,10 @@ namespace Rpg.Runtime
             panel.anchorMin = panel.anchorMax = new Vector2(0.5f, 0f);
             panel.sizeDelta = new Vector2(904f, 256f);
             panel.anchoredPosition = new Vector2(0f, 138f);
-            RpgUiTheme.CreatePanel(panel, "ST04 valley border",
-                new Vector2(904f, 256f), new Color(0.64f, 0.56f, 0.42f, 1f));
-            RpgUiTheme.CreatePanel(panel, "ST04 valley backing",
-                new Vector2(900f, 252f), new Color(0.06f, 0.09f, 0.11f, 0.97f));
+            panelBorder = RpgUiTheme.CreatePanel(panel, "ST04 valley border",
+                new Vector2(904f, 256f), new Color(0.64f, 0.56f, 0.42f, 1f)).rectTransform;
+            panelBacking = RpgUiTheme.CreatePanel(panel, "ST04 valley backing",
+                new Vector2(900f, 252f), new Color(0.06f, 0.09f, 0.11f, 0.97f)).rectTransform;
             Color ink = new Color(0.93f, 0.89f, 0.81f, 1f);
             heading = RpgUiTheme.CreateLabel(panel, 19,
                 new Vector2(0f, 100f), new Vector2(840f, 30f), ink);
@@ -93,6 +97,9 @@ namespace Rpg.Runtime
             }, "Sang Jing", "桑荆", "Meng Hui", "孟茴", "Surveyor", "测路人");
             pager.SpeakerPages = true;
             pager.HoldChoices(buttons);
+            nextLabel = pager.NextButton != null
+                ? pager.NextButton.GetComponentInChildren<Text>(true)
+                : null;
 
             LayoutForViewportAspect((float)Mathf.Max(1, Screen.width) /
                 Mathf.Max(1, Screen.height));
@@ -118,6 +125,55 @@ namespace Rpg.Runtime
             if (float.IsNaN(aspect) || float.IsInfinity(aspect) || aspect <= 0f)
                 return;
             RpgUiTheme.ApplyViewportAspectScale(panel, aspect);
+            bool portrait = aspect <= 0.60f;
+            if (portraitLayout == portrait)
+                return;
+            portraitLayout = portrait;
+
+            float height = portrait ? 780f : 256f;
+            panel.sizeDelta = panelBorder.sizeDelta = new Vector2(904f, height);
+            panelBacking.sizeDelta = new Vector2(900f, height - 4f);
+            panel.anchoredPosition = new Vector2(0f, portrait ? 400f : 138f);
+
+            SetRect(heading.rectTransform, 0f, portrait ? 342f : 100f, 840f, portrait ? 56f : 30f);
+            SetType(heading, portrait ? 32 : 19);
+
+            SetRect(body.rectTransform, 0f, portrait ? 136f : 30f, 840f, portrait ? 320f : 106f);
+            SetType(body, portrait ? 29 : 14);
+
+            var legacyPositions = new[]
+            {
+                new Vector2(-282f, -86f),
+                new Vector2(0f, -86f),
+                new Vector2(282f, -86f)
+            };
+            for (int i = 0; i < buttons.Length; i++)
+            {
+                Vector2 pos = portrait ? new Vector2(0f, -138f - 86f * i) : legacyPositions[i];
+                SetRect((RectTransform)buttons[i].transform, pos.x, pos.y,
+                    portrait ? 840f : 272f, portrait ? 72f : 42f);
+                SetType(labels[i], portrait ? 28 : 13);
+            }
+
+            var nextRect = (RectTransform)pager.NextButton.transform;
+            nextRect.pivot = portrait ? new Vector2(1f, 1f) : new Vector2(0.5f, 0.5f);
+            nextRect.sizeDelta = portrait
+                ? new Vector2(180f, 72f) : new Vector2(64f, 26f);
+            SetType(nextLabel, portrait ? 30 : 14);
+            pager.ReserveNextControlFooter = portrait;
+            pager.Sync();
+        }
+
+        private static void SetRect(RectTransform rect, float x, float y, float width, float height)
+        {
+            rect.anchoredPosition = new Vector2(x, y);
+            rect.sizeDelta = new Vector2(width, height);
+        }
+
+        private static void SetType(Text label, int size)
+        {
+            label.fontSize = size;
+            label.resizeTextMaxSize = size;
         }
 
         public void Refresh()
@@ -442,7 +498,9 @@ namespace Rpg.Runtime
         private bool CanvasDestroyed()
         {
             if (canvasObject == null || panel == null ||
-                heading == null || body == null)
+                panelBorder == null || panelBacking == null ||
+                heading == null || body == null ||
+                pager == null || pager.NextButton == null || nextLabel == null)
                 return true;
             for (int i = 0; i < buttons.Length; i++)
                 if (buttons[i] == null || labels[i] == null)
