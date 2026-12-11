@@ -179,7 +179,7 @@ namespace Rpg.Tests.Editor
             Assert.That(ST06TaoJiHomecomingFacts.TryRecord(record, forgedRead, forgedWrite), Is.False);
 
             // Recording the return voyage with Tao Ji at the rudder unlocks ST-06,
-            // and clearing the voyage marker afterward fails closed on TryRead.
+            // and clearing or corrupting the voyage marker afterward fails closed on TryRead.
             values[M07ExtractionFacts.ReturnVoyageKey] = 0;
             Assert.That(M07ExtractionFacts.TryRecordReturnVoyage(read, write), Is.True);
             Assert.That(read(M07ExtractionFacts.ReturnVoyageKey),
@@ -190,9 +190,13 @@ namespace Rpg.Tests.Editor
             Assert.That(ST06TaoJiHomecomingFacts.TryRead(read, out ST06HomecomingRecord? saved), Is.True);
             Assert.That(saved.HasValue, Is.True);
 
-            values[M07ExtractionFacts.ReturnVoyageKey] = 0;
-            Assert.That(ST06TaoJiHomecomingFacts.TryRead(read, out ST06HomecomingRecord? withoutVoyage), Is.True);
-            Assert.That(withoutVoyage, Is.Null);
+            foreach (int invalidMarker in new[] { 0, (int)M07ReturnVoyageOutcome.PlayedWithoutTaoJi, 3 })
+            {
+                values[M07ExtractionFacts.ReturnVoyageKey] = invalidMarker;
+                Assert.That(ST06TaoJiHomecomingFacts.TryRead(read, out ST06HomecomingRecord? invalidRead), Is.True,
+                    $"TryRead marker={invalidMarker}");
+                Assert.That(invalidRead, Is.Null, $"TryRead marker={invalidMarker}");
+            }
         }
     }
 }
