@@ -155,7 +155,8 @@ namespace Rpg.Tests.Editor
                         float headingBottom = view.Heading.rectTransform.anchoredPosition.y - view.Heading.rectTransform.rect.height / 2f;
                         Assert.That(headingBottom, Is.GreaterThan(view.Body.rectTransform.anchoredPosition.y + view.Body.rectTransform.rect.height / 2f));
                         Assert.That(bodyBottom - buttonTop, Is.GreaterThanOrEqualTo(40f));
-                        Assert.That(view.Pager.PageText.fontSize, Is.EqualTo(18));
+                        Assert.That(view.Pager.PageText.fontSize,
+                            Is.EqualTo(aspect <= 0.60f ? 36 : 18));
                         Assert.That(view.DetainLuJunButton.GetComponentInChildren<Text>().fontSize, Is.EqualTo(16));
                         Assert.That(view.Panel.anchoredPosition.y - view.Panel.rect.height / 2f, Is.EqualTo(10f));
                     }
