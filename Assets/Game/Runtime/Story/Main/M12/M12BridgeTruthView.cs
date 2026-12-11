@@ -161,6 +161,10 @@ namespace Rpg.Runtime
                 portrait ? new Vector2(842f, 250f) : new Vector2(842f, 110f));
             SetType(heading, portrait ? 30 : 19);
             SetType(body, portrait ? 29 : 18);
+            var next = pager.NextButton;
+            ((RectTransform)next.transform).sizeDelta = portrait
+                ? new Vector2(108f, 32f) : new Vector2(64f, 26f);
+            SetType(next.GetComponentInChildren<Text>(true), portrait ? 24 : 14);
             for (int i = 0; i < choiceButtons.Length; i++)
             {
                 Place((RectTransform)choiceButtons[i].transform,

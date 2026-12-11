@@ -13,6 +13,8 @@ namespace Rpg.Runtime
     {
         private readonly GameObject canvasObject;
         private readonly RectTransform panel;
+        private readonly RectTransform panelBorder;
+        private readonly RectTransform panelBacking;
         private readonly Text heading;
         private readonly Text notice;
         private readonly Button acknowledgeButton;
@@ -20,6 +22,7 @@ namespace Rpg.Runtime
         private Func<bool> acknowledge;
         private bool acknowledging;
         private bool delivered;
+        private bool portraitLayout;
         private bool disposed;
 
         public RectTransform Panel => panel;
@@ -43,10 +46,10 @@ namespace Rpg.Runtime
             panel.anchorMin = panel.anchorMax = new Vector2(0.5f, 0f);
             panel.sizeDelta = new Vector2(904f, 230f);
             panel.anchoredPosition = new Vector2(0f, 126f);
-            RpgUiTheme.CreatePanel(panel, "M10 notice border",
-                new Vector2(904f, 230f), new Color(0.64f, 0.56f, 0.42f, 1f));
-            RpgUiTheme.CreatePanel(panel, "M10 notice backing",
-                new Vector2(900f, 226f), new Color(0.06f, 0.09f, 0.11f, 0.97f));
+            panelBorder = RpgUiTheme.CreatePanel(panel, "M10 notice border",
+                new Vector2(904f, 230f), new Color(0.64f, 0.56f, 0.42f, 1f)).rectTransform;
+            panelBacking = RpgUiTheme.CreatePanel(panel, "M10 notice backing",
+                new Vector2(900f, 226f), new Color(0.06f, 0.09f, 0.11f, 0.97f)).rectTransform;
             var ink = new Color(0.93f, 0.89f, 0.81f, 1f);
 
             heading = RpgUiTheme.CreateLabel(panel, 20,
@@ -77,6 +80,37 @@ namespace Rpg.Runtime
             if (float.IsNaN(aspect) || float.IsInfinity(aspect) || aspect <= 0f)
                 return;
             RpgUiTheme.ApplyViewportAspectScale(panel, aspect);
+            bool portrait = aspect <= 0.60f;
+            if (portraitLayout == portrait)
+                return;
+            portraitLayout = portrait;
+
+            float height = portrait ? 620f : 230f;
+            panel.sizeDelta = panelBorder.sizeDelta = new Vector2(904f, height);
+            panelBacking.sizeDelta = new Vector2(900f, height - 4f);
+            panel.anchoredPosition = new Vector2(0f, portrait ? 320f : 126f);
+
+            SetRect(heading.rectTransform, 0f, portrait ? 260f : 84f, 838f, portrait ? 56f : 28f);
+            SetType(heading, portrait ? 32 : 20);
+
+            SetRect(notice.rectTransform, 0f, portrait ? 32f : 6f, 838f, portrait ? 376f : 118f);
+            SetType(notice, portrait ? 29 : 18);
+
+            SetRect((RectTransform)acknowledgeButton.transform, 0f, portrait ? -238f : -82f,
+                portrait ? 838f : 474f, portrait ? 72f : 42f);
+            SetType(acknowledgeLabel, portrait ? 28 : 16);
+        }
+
+        private static void SetRect(RectTransform rect, float x, float y, float width, float height)
+        {
+            rect.anchoredPosition = new Vector2(x, y);
+            rect.sizeDelta = new Vector2(width, height);
+        }
+
+        private static void SetType(Text label, int size)
+        {
+            label.fontSize = size;
+            label.resizeTextMaxSize = size;
         }
 
         public void Refresh()
@@ -133,6 +167,7 @@ namespace Rpg.Runtime
         private bool CanvasDestroyed()
         {
             return canvasObject == null || panel == null ||
+                panelBorder == null || panelBacking == null ||
                 heading == null || notice == null ||
                 acknowledgeButton == null || acknowledgeLabel == null;
         }

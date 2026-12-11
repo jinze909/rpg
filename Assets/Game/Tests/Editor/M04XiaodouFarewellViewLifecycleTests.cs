@@ -1,7 +1,10 @@
 using System;
+using System.Collections.Generic;
 using NUnit.Framework;
 using Rpg.Runtime;
 using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.UI;
 
 namespace Rpg.Tests.Editor
 {
@@ -65,6 +68,210 @@ namespace Rpg.Tests.Editor
             {
                 view?.Dispose();
                 UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
+        public void NarrowFarewellReadsPagesChoicesAndAdvanceCleanlyInBothLanguages()
+        {
+            var root = new GameObject("M04 portrait Xiaodou farewell regression");
+            string previousLanguage = RpgUiLocalization.Language;
+            try
+            {
+                foreach (string language in new[] { RpgUiLocalization.English, RpgUiLocalization.Chinese })
+                {
+                    RpgUiLocalization.SetLanguage(language);
+                    string suffix = language == RpgUiLocalization.Chinese ? "-zh" : "-en";
+                    int finishedCalls = 0;
+                    using (var view = new M04XiaodouFarewellView(
+                        root.transform, true, _ => finishedCalls++))
+                    {
+                        Canvas canvas = view.Heading.GetComponentInParent<Canvas>();
+                        view.LayoutForViewportAspect(320f / 800f);
+                        view.Pager.RevealPage();
+                        Assert.That(view.Pager.HasMorePages, Is.True);
+                        string fullText = view.Pager.FullText;
+                        Assert.That(view.Heading.fontSize, Is.EqualTo(30));
+                        Assert.That(view.Pager.PageText.fontSize, Is.EqualTo(26));
+                        var printed = view.Pager.PageText.rectTransform;
+                        var next = (RectTransform)view.Pager.NextButton.transform;
+                        Assert.That(next.anchoredPosition.y + next.rect.height / 2f,
+                            Is.LessThan(printed.anchoredPosition.y - printed.rect.height / 2f));
+                        var advanceGroup = view.AdvanceButton.GetComponent<CanvasGroup>();
+                        Assert.That(advanceGroup.alpha, Is.EqualTo(0f));
+                        Assert.That(advanceGroup.blocksRaycasts, Is.False);
+                        AssertPortraitOverlayEdges(canvas, new[] { view.Pager.NextButton },
+                            new[] { view.AdvanceButton });
+                        var nextCaption = view.Pager.NextButton.GetComponentInChildren<Text>(true);
+                        Canvas.ForceUpdateCanvases();
+                        Assert.That(nextCaption.fontSize, Is.EqualTo(30));
+                        Assert.That(nextCaption.preferredWidth,
+                            Is.LessThanOrEqualTo(nextCaption.rectTransform.rect.width));
+                        RpgFrameCapture.CaptureOverlayCanvasAt(
+                            canvas, "m04-xiaodou-portrait-reading" + suffix, 320, 800);
+
+                        view.Pager.FinishAll();
+                        Canvas.ForceUpdateCanvases();
+                        var advanceRect = (RectTransform)view.AdvanceButton.transform;
+                        Assert.That(view.AdvanceButton.IsInteractable(), Is.True);
+                        Assert.That(advanceRect.rect.height / 3f, Is.EqualTo(24f).Within(0.1f));
+                        Assert.That(view.AdvanceButton.GetComponentInChildren<Text>().fontSize, Is.EqualTo(28));
+                        AssertPortraitOverlayEdges(canvas, new[] { view.AdvanceButton },
+                            new[] { view.Pager.NextButton });
+
+                        // Advance to ChoosingTrueLine and inspect both stacked portrait choices.
+                        view.AdvanceButton.onClick.Invoke();
+                        Assert.That(view.Encounter.Stage, Is.EqualTo(M04FarewellStage.ChoosingTrueLine));
+                        view.Pager.FinishAll();
+                        Canvas.ForceUpdateCanvases();
+                        var choices = new[] { view.GetChoiceButton(0), view.GetChoiceButton(1) };
+                        float edge = next.anchoredPosition.y - next.rect.height / 2f;
+                        foreach (Button choice in choices)
+                        {
+                            var rect = (RectTransform)choice.transform;
+                            Assert.That(choice.IsInteractable(), Is.True);
+                            Assert.That(rect.rect.height / 3f, Is.EqualTo(24f).Within(0.1f));
+                            Assert.That(choice.GetComponentInChildren<Text>().fontSize, Is.EqualTo(28));
+                            Assert.That(rect.anchoredPosition.y + rect.rect.height / 2f, Is.LessThan(edge));
+                            edge = rect.anchoredPosition.y - rect.rect.height / 2f;
+                        }
+                        AssertPortraitOverlayEdges(canvas, choices, new[] { view.Pager.NextButton });
+                        RpgFrameCapture.CaptureOverlayCanvasAt(
+                            canvas, "m04-xiaodou-portrait-choices" + suffix, 320, 800);
+
+                        // Switching back to 16:9 restores legacy geometry.
+                        view.LayoutForViewportAspect(16f / 9f);
+                        view.Pager.FinishAll();
+                        Canvas.ForceUpdateCanvases();
+                        Assert.That(view.Heading.fontSize, Is.EqualTo(24));
+                        Assert.That(view.Pager.PageText.fontSize, Is.EqualTo(20));
+                        Assert.That(((RectTransform)choices[0].transform).sizeDelta,
+                            Is.EqualTo(new Vector2(760f, 43f)));
+                        Assert.That(advanceRect.sizeDelta, Is.EqualTo(new Vector2(460f, 43f)));
+                        RpgFrameCapture.CaptureOverlayCanvasAt(
+                            canvas, "m04-xiaodou-legacy-layout" + suffix, 960, 540);
+
+                        // Finish the farewell in portrait.
+                        view.LayoutForViewportAspect(320f / 800f);
+                        view.Pager.FinishAll();
+                        choices[0].onClick.Invoke();
+                        Assert.That(view.Encounter.Stage, Is.EqualTo(M04FarewellStage.HearingResponse));
+                        view.Pager.FinishAll();
+                        Assert.That(finishedCalls, Is.Zero);
+                        view.AdvanceButton.onClick.Invoke();
+                        Assert.That(finishedCalls, Is.EqualTo(1));
+                        Assert.That(fullText, Is.Not.Empty);
+                    }
+                }
+            }
+            finally
+            {
+                RpgUiLocalization.SetLanguage(previousLanguage);
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
+        public void MissingPortraitLayoutChildRetiresViewOnResize()
+        {
+            foreach (string child in new[] { "icon", "next", "next-label" })
+            {
+                var root = new GameObject("M04 Xiaodou missing portrait child");
+                try
+                {
+                    using (var view = new M04XiaodouFarewellView(root.transform, true, _ => { }))
+                    {
+                        view.LayoutForViewportAspect(16f / 9f);
+                        GameObject missing = child == "icon" ? view.StageIcon.gameObject :
+                            child == "next" ? view.Pager.NextButton.gameObject :
+                            view.Pager.NextButton.GetComponentInChildren<Text>(true).gameObject;
+                        UnityEngine.Object.DestroyImmediate(missing);
+                        Assert.DoesNotThrow(() => view.LayoutForViewportAspect(320f / 800f), child);
+                        Assert.That(view.IsDisposed, Is.True, child);
+                    }
+                }
+                finally
+                {
+                    UnityEngine.Object.DestroyImmediate(root);
+                }
+            }
+        }
+
+        private static void AssertPortraitOverlayEdges(Canvas canvas, Button[] hits, Button[] hidden)
+        {
+            if (SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.Null)
+                return;
+            var scaler = canvas.GetComponent<CanvasScaler>();
+            var raycaster = canvas.GetComponent<GraphicRaycaster>();
+            var priorMode = canvas.renderMode;
+            var priorCamera = canvas.worldCamera;
+            float priorDistance = canvas.planeDistance;
+            float priorScale = canvas.scaleFactor;
+            bool priorScaler = scaler.enabled;
+            var priorTarget = RenderTexture.active;
+            var probe = new GameObject("M04 Xiaodou viewport edge raycast", typeof(Camera));
+            var camera = probe.GetComponent<Camera>();
+            RenderTexture target = null;
+            try
+            {
+                target = RenderTexture.GetTemporary(320, 800, 24);
+                camera.enabled = false;
+                camera.orthographic = true;
+                camera.transform.position = new Vector3(0f, 0f, -10f);
+                camera.targetTexture = target;
+                camera.cullingMask = 1 << canvas.gameObject.layer;
+                canvas.renderMode = RenderMode.ScreenSpaceCamera;
+                canvas.worldCamera = camera;
+                canvas.planeDistance = 1f;
+                scaler.enabled = false;
+                canvas.scaleFactor = Mathf.Min(
+                    320f / scaler.referenceResolution.x,
+                    800f / scaler.referenceResolution.y);
+                Canvas.ForceUpdateCanvases();
+                camera.Render();
+
+                var results = new List<RaycastResult>();
+                var data = new PointerEventData(EventSystem.current)
+                {
+                    button = PointerEventData.InputButton.Left
+                };
+                GameObject Receiver(Vector2 at)
+                {
+                    data.position = at;
+                    results.Clear();
+                    raycaster.Raycast(data, results);
+                    return results.Count == 0 ? null :
+                        ExecuteEvents.GetEventHandler<IPointerClickHandler>(results[0].gameObject);
+                }
+                var points = new Vector3[4];
+                foreach (Button button in hits)
+                {
+                    ((RectTransform)button.transform).GetWorldCorners(points);
+                    Vector2 lt = RectTransformUtility.WorldToScreenPoint(camera, points[1]);
+                    Vector2 rb = RectTransformUtility.WorldToScreenPoint(camera, points[3]);
+                    Assert.That(lt.x >= 0f && rb.x <= 320f && rb.y >= 0f && lt.y <= 800f,
+                        Is.True, button.name);
+                    float mid = (lt.x + rb.x) / 2f;
+                    Assert.That(Receiver(new Vector2(mid, lt.y - 1f)), Is.SameAs(button.gameObject));
+                    Assert.That(Receiver(new Vector2(mid, rb.y + 1f)), Is.SameAs(button.gameObject));
+                }
+                foreach (Button button in hidden)
+                    Assert.That(
+                        Receiver(RectTransformUtility.WorldToScreenPoint(camera, button.transform.position)),
+                        Is.Not.SameAs(button.gameObject));
+            }
+            finally
+            {
+                RenderTexture.active = priorTarget;
+                if (target != null)
+                    RenderTexture.ReleaseTemporary(target);
+                canvas.renderMode = priorMode;
+                canvas.worldCamera = priorCamera;
+                canvas.planeDistance = priorDistance;
+                canvas.scaleFactor = priorScale;
+                scaler.enabled = priorScaler;
+                Canvas.ForceUpdateCanvases();
+                UnityEngine.Object.DestroyImmediate(probe);
             }
         }
     }

@@ -11,6 +11,7 @@ namespace Rpg.Runtime
         private readonly M04XiaodouFarewell encounter;
         private readonly GameObject canvasObject;
         private readonly RectTransform authoredView;
+        private bool portraitLayout;
         private readonly RpgPixelArtManifest artManifest;
         private readonly Image stageIcon;
         private readonly Text heading;
@@ -19,6 +20,7 @@ namespace Rpg.Runtime
         private readonly Text advanceLabel;
         private readonly Button[] choices = new Button[2];
         private readonly Text[] choiceLabels = new Text[2];
+        private readonly Text nextLabel;
         private Action<M04XiaodouFarewell> onFinished;
         private bool disposed;
         private bool delivered;
@@ -77,6 +79,7 @@ namespace Rpg.Runtime
                 if (!disposed && !CanvasDestroyed())
                     Refresh();
             }, "Xiaodou", "小豆");
+            nextLabel = pager.NextButton.GetComponentInChildren<Text>(true);
             // Each spoken line gets its own page, so the nameplate follows it.
             pager.SpeakerPages = true;
             pager.HoldChoices(choices);
@@ -99,6 +102,52 @@ namespace Rpg.Runtime
             if (float.IsNaN(aspect) || float.IsInfinity(aspect) || aspect <= 0f)
                 return;
             RpgUiTheme.ApplyViewportAspectScale(authoredView, aspect);
+            bool portrait = aspect <= 0.60f;
+            if (portraitLayout == portrait)
+                return;
+            portraitLayout = portrait;
+
+            SetRect(stageIcon.rectTransform, -346f, portrait ? 66f : 53f, 112f, 112f);
+
+            SetRect(heading.rectTransform, 0f, portrait ? 212f : 208f, 820f, portrait ? 56f : 48f);
+            SetType(heading, portrait ? 30 : 24);
+
+            SetRect(dialogue.rectTransform, 72f, portrait ? 58f : 53f, 686f, portrait ? 234f : 237f);
+            SetType(dialogue, portrait ? 26 : 20);
+
+            for (int i = 0; i < choices.Length; i++)
+            {
+                float y = portrait ? (-121f - i * 86f) : (-124f - i * 49f);
+                LayoutAction(choices[i], choiceLabels[i], portrait ? 820f : 760f, y, portrait);
+            }
+            LayoutAction(advance, advanceLabel, portrait ? 820f : 460f, portrait ? -207f : -216f, portrait);
+
+            var next = pager.NextButton;
+            ((RectTransform)next.transform).sizeDelta = portrait
+                ? new Vector2(124f, 38f) : new Vector2(64f, 26f);
+            SetType(nextLabel, portrait ? 30 : 14);
+            pager.ReserveNextControlFooter = portrait;
+            pager.Sync();
+        }
+
+        private static void SetRect(RectTransform rect, float x, float y, float width, float height)
+        {
+            rect.anchoredPosition = new Vector2(x, y);
+            rect.sizeDelta = new Vector2(width, height);
+        }
+
+        private static void SetType(Text label, int size)
+        {
+            label.fontSize = size;
+            label.resizeTextMaxSize = size;
+        }
+
+        private static void LayoutAction(Button button, Text label, float width, float y, bool portrait)
+        {
+            SetRect((RectTransform)button.transform, 0f, y, width, portrait ? 72f : 43f);
+            label.fontSize = portrait ? 28 : 18;
+            label.resizeTextMinSize = portrait ? 22 : 10;
+            label.resizeTextMaxSize = portrait ? 28 : 18;
         }
 
         public void Refresh()
@@ -147,8 +196,9 @@ namespace Rpg.Runtime
 
         private bool CanvasDestroyed()
         {
-            if (canvasObject == null || authoredView == null || heading == null ||
-                dialogue == null || advance == null || advanceLabel == null)
+            if (canvasObject == null || authoredView == null || stageIcon == null ||
+                pager == null || pager.NextButton == null || nextLabel == null ||
+                heading == null || dialogue == null || advance == null || advanceLabel == null)
                 return true;
             for (int i = 0; i < choices.Length; i++)
                 if (choices[i] == null || choiceLabels[i] == null)

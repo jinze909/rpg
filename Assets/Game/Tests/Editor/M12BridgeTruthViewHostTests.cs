@@ -340,6 +340,13 @@ namespace Rpg.Tests.Editor
             Assert.That(view.Pager.NextButton.gameObject.activeInHierarchy, Is.True);
             var body = view.Pager.PageText.rectTransform;
             var next = (RectTransform)view.Pager.NextButton.transform;
+            var nextLabel = view.Pager.NextButton.GetComponentInChildren<UnityEngine.UI.Text>(true);
+            Canvas.ForceUpdateCanvases();
+            Assert.That(next.sizeDelta, Is.EqualTo(new Vector2(108f, 32f)));
+            Assert.That(nextLabel.fontSize, Is.EqualTo(24));
+            Assert.That(nextLabel.preferredWidth, Is.LessThanOrEqualTo(nextLabel.rectTransform.rect.width));
+            Assert.That(next.anchoredPosition.x + next.rect.width / 2f,
+                Is.LessThan(view.Panel.rect.width / 2f));
             Assert.That(next.anchoredPosition.y + next.rect.height / 2f,
                 Is.LessThan(body.anchoredPosition.y - body.rect.height / 2f));
             foreach (var choice in buttons)
@@ -375,6 +382,8 @@ namespace Rpg.Tests.Editor
 
             view.LayoutForViewportAspect(16f / 9f);
             view.Pager.FinishAll();
+            Assert.That(next.sizeDelta, Is.EqualTo(new Vector2(64f, 26f)));
+            Assert.That(nextLabel.fontSize, Is.EqualTo(14));
             Assert.That(view.Pager.FullText, Is.EqualTo(fullText));
             Assert.That(view.Pager.PageText.fontSize, Is.EqualTo(18));
             Assert.That(((RectTransform)buttons[0].transform).sizeDelta, Is.EqualTo(new Vector2(272f, 38f)));

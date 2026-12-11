@@ -142,11 +142,52 @@ namespace Rpg.Tests.Editor
                 }
 
                 var next = (RectTransform)view.Pager.NextButton.transform;
+                Text nextLabel = next.GetComponentInChildren<Text>(true);
+                Assert.That(next.rect.size, Is.EqualTo(new Vector2(64f, 26f)),
+                    "Readability must not resize the existing Next hitbox.");
+                Assert.That(nextLabel.raycastTarget, Is.False);
+                Assert.That(nextLabel.rectTransform.rect.size, Is.EqualTo(new Vector2(84f, 30f)));
+                Assert.That(nextLabel.fontSize, Is.EqualTo(20));
+                Assert.That(nextLabel.resizeTextMaxSize, Is.EqualTo(20));
+                Assert.That(nextLabel.text, Does.Match(@"^▼ \d+/\d+$"));
+                var nextSettings = nextLabel.GetGenerationSettings(nextLabel.rectTransform.rect.size);
+                nextSettings.resizeTextForBestFit = false;
+                nextSettings.fontSize = 20;
+                nextSettings.scaleFactor = 1f;
+                nextSettings.horizontalOverflow = HorizontalWrapMode.Overflow;
+                nextSettings.verticalOverflow = VerticalWrapMode.Overflow;
+                using (var nextTextGenerator = new TextGenerator())
+                {
+                    Assert.That(nextTextGenerator.GetPreferredWidth(nextLabel.text, nextSettings),
+                        Is.LessThanOrEqualTo(nextLabel.rectTransform.rect.width + 0.5f));
+                    Assert.That(nextTextGenerator.GetPreferredWidth("▼ 12/12", nextSettings),
+                        Is.LessThanOrEqualTo(nextLabel.rectTransform.rect.width + 0.5f),
+                        "Two-digit page counters must still fit.");
+                    Assert.That(nextTextGenerator.GetPreferredHeight(nextLabel.text, nextSettings),
+                        Is.LessThanOrEqualTo(nextLabel.rectTransform.rect.height + 0.5f));
+                }
+                Assert.That(submits, Is.Zero);
                 var firstChoice = (RectTransform)buttons[0].transform;
                 Assert.That(LocalCorner(view.Pager.PageText.rectTransform, 0).y,
                     Is.GreaterThan(LocalCorner(next, 1).y));
                 Assert.That(LocalCorner(next, 0).y, Is.GreaterThan(LocalCorner(firstChoice, 1).y));
+                Assert.That(LocalCorner(view.Pager.PageText.rectTransform, 0).y,
+                    Is.GreaterThan(LocalCorner(nextLabel.rectTransform, 1).y));
+                Assert.That(LocalCorner(nextLabel.rectTransform, 0).y, Is.GreaterThan(LocalCorner(firstChoice, 1).y));
+                Bounds caption = LocalBounds(nextLabel.rectTransform);
+                Rect captionPaper = view.Panel.rect;
+                Assert.That(captionPaper.Contains(caption.min, true) &&
+                    captionPaper.Contains(caption.max, true), Is.True);
                 RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "m15-stele-320x800-next-" + captureLanguage, 320, 800);
+                int originalPage = view.Pager.PageIndex;
+                string originalBody = view.Pager.FullText;
+                Button nextButton = view.Pager.NextButton;
+                ClickNarrowSteleControl(canvas, new[] { nextButton }, nextButton, 8.6f);
+                Assert.That(view.Pager.PageIndex, Is.EqualTo(originalPage + 1));
+                Assert.That(view.Pager.FullText, Is.EqualTo(originalBody));
+                Assert.That(view.Step, Is.EqualTo(M15RollCallViewStep.SelectSteleInscription));
+                Assert.That(submits, Is.Zero, "Reading Next does not submit an inscription.");
+                Assert.That(values, Is.Empty);
                 view.Pager.FinishAll();
                 Canvas.ForceUpdateCanvases();
 
@@ -175,6 +216,9 @@ namespace Rpg.Tests.Editor
                 RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "m15-stele-320x800-choices-" + captureLanguage, 320, 800);
                 view.LayoutForViewportAspect(16f / 9f);
                 Assert.That(view.Panel.rect.height, Is.EqualTo(256f));
+                Assert.That(nextLabel.fontSize, Is.EqualTo(14));
+                Assert.That(nextLabel.resizeTextMaxSize, Is.EqualTo(14));
+                Assert.That(nextLabel.rectTransform.rect.size, Is.EqualTo(new Vector2(44f, 22f)));
                 Assert.That(((RectTransform)buttons[0].transform).rect.height, Is.EqualTo(36f));
                 Assert.That(view.Panel.localScale.x, Is.EqualTo(1f).Within(0.001f));
                 // Expand preserves the authored root scale in both shapes.
@@ -185,11 +229,14 @@ namespace Rpg.Tests.Editor
                 view.LayoutForViewportAspect(320f / 800f);
                 Assert.That(view.Pager.HasMorePages, Is.False,
                     "Changing viewport after the choice is revealed must not lose the reader's place.");
-                ClickNarrowSteleChoice(canvas, buttons, buttons[1]);
+                Assert.That(nextLabel.fontSize, Is.EqualTo(20));
+                Assert.That(submits, Is.Zero);
+                ClickNarrowSteleControl(canvas, buttons, buttons[1], 27.9f);
                 Assert.That(submits, Is.EqualTo(1));
                 Assert.That(view.Step, Is.EqualTo(M15RollCallViewStep.Completed));
                 Assert.That(view.Panel.rect.height, Is.EqualTo(256f),
                     "The next stage restores the original single-button layout.");
+                Assert.That(nextLabel.fontSize, Is.EqualTo(14));
             }
             finally
             {
@@ -199,7 +246,8 @@ namespace Rpg.Tests.Editor
             }
         }
 
-        private static void ClickNarrowSteleChoice(Canvas canvas, Button[] choices, Button activate)
+        private static void ClickNarrowSteleControl(Canvas canvas, Button[] choices, Button activate,
+            float minHeight)
         {
             if (SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.Null)
             {
@@ -252,7 +300,7 @@ namespace Rpg.Tests.Editor
                     Vector2 low = RectTransformUtility.WorldToScreenPoint(camera, corners[0]);
                     Vector2 high = RectTransformUtility.WorldToScreenPoint(camera, corners[2]);
                     float midX = (low.x + high.x) * 0.5f;
-                    Assert.That(high.y - low.y, Is.GreaterThanOrEqualTo(27.9f), choice.name);
+                    Assert.That(high.y - low.y, Is.GreaterThanOrEqualTo(minHeight), choice.name);
                     Assert.That(low.x >= 0f && high.x <= width && low.y >= 0f && high.y <= height, Is.True);
                     Assert.That(Hit(new Vector2(midX, low.y + 1f)), Is.SameAs(choice.gameObject));
                     Assert.That(Hit(new Vector2(midX, high.y - 1f)), Is.SameAs(choice.gameObject));
