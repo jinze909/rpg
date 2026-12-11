@@ -120,8 +120,15 @@ namespace Rpg.Tests.Editor
                         (key, value) => values[key] = value), Is.True);
                 });
                 view.LayoutForViewportAspect(320f / 800f);
+                Assert.That(view.Panel.rect.height, Is.EqualTo(820f));
+                Assert.That(view.Heading.fontSize, Is.EqualTo(32));
+                Assert.That(view.Body.fontSize, Is.EqualTo(29));
+                Assert.That(((RectTransform)view.ProtagonistReaderButton.transform).rect.height, Is.EqualTo(84f));
+                Assert.That(view.ProtagonistReaderButton.GetComponentInChildren<Text>().fontSize, Is.EqualTo(28));
                 view.Pager.FinishAll();
                 view.HanQiaoReaderButton.onClick.Invoke();
+                Assert.That(view.Panel.rect.height, Is.EqualTo(820f));
+                Assert.That(view.Body.fontSize, Is.EqualTo(29));
                 view.Pager.FinishAll();
                 view.PublicTrueNameButton.onClick.Invoke();
                 Assert.That(view.Step, Is.EqualTo(M15RollCallViewStep.SelectSteleInscription));
@@ -143,16 +150,15 @@ namespace Rpg.Tests.Editor
 
                 var next = (RectTransform)view.Pager.NextButton.transform;
                 Text nextLabel = next.GetComponentInChildren<Text>(true);
-                Assert.That(next.rect.size, Is.EqualTo(new Vector2(64f, 26f)),
-                    "Readability must not resize the existing Next hitbox.");
+                Assert.That(next.rect.size, Is.EqualTo(new Vector2(140f, 38f)));
                 Assert.That(nextLabel.raycastTarget, Is.False);
-                Assert.That(nextLabel.rectTransform.rect.size, Is.EqualTo(new Vector2(84f, 30f)));
-                Assert.That(nextLabel.fontSize, Is.EqualTo(20));
-                Assert.That(nextLabel.resizeTextMaxSize, Is.EqualTo(20));
+                Assert.That(nextLabel.rectTransform.rect.size, Is.EqualTo(new Vector2(128f, 36f)));
+                Assert.That(nextLabel.fontSize, Is.EqualTo(24));
+                Assert.That(nextLabel.resizeTextMaxSize, Is.EqualTo(24));
                 Assert.That(nextLabel.text, Does.Match(@"^▼ \d+/\d+$"));
                 var nextSettings = nextLabel.GetGenerationSettings(nextLabel.rectTransform.rect.size);
                 nextSettings.resizeTextForBestFit = false;
-                nextSettings.fontSize = 20;
+                nextSettings.fontSize = 24;
                 nextSettings.scaleFactor = 1f;
                 nextSettings.horizontalOverflow = HorizontalWrapMode.Overflow;
                 nextSettings.verticalOverflow = VerticalWrapMode.Overflow;
@@ -209,13 +215,16 @@ namespace Rpg.Tests.Editor
                     settings.resizeTextForBestFit = false;
                     settings.fontSize = label.fontSize;
                     settings.scaleFactor = 1f;
-                    Assert.That(label.fontSize, Is.EqualTo(23));
+                    Assert.That(label.fontSize, Is.EqualTo(28));
                     Assert.That(generator.GetPreferredHeight(label.text, settings),
                         Is.LessThanOrEqualTo(label.rectTransform.rect.height + 0.5f));
                 }
                 RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "m15-stele-320x800-choices-" + captureLanguage, 320, 800);
                 view.LayoutForViewportAspect(16f / 9f);
                 Assert.That(view.Panel.rect.height, Is.EqualTo(256f));
+                Assert.That(view.Heading.fontSize, Is.EqualTo(19));
+                Assert.That(view.Body.fontSize, Is.EqualTo(15));
+                Assert.That(next.rect.size, Is.EqualTo(new Vector2(64f, 26f)));
                 Assert.That(nextLabel.fontSize, Is.EqualTo(14));
                 Assert.That(nextLabel.resizeTextMaxSize, Is.EqualTo(14));
                 Assert.That(nextLabel.rectTransform.rect.size, Is.EqualTo(new Vector2(44f, 22f)));
@@ -229,14 +238,17 @@ namespace Rpg.Tests.Editor
                 view.LayoutForViewportAspect(320f / 800f);
                 Assert.That(view.Pager.HasMorePages, Is.False,
                     "Changing viewport after the choice is revealed must not lose the reader's place.");
-                Assert.That(nextLabel.fontSize, Is.EqualTo(20));
+                Assert.That(nextLabel.fontSize, Is.EqualTo(24));
                 Assert.That(submits, Is.Zero);
                 ClickNarrowSteleControl(canvas, buttons, buttons[1], 27.9f);
                 Assert.That(submits, Is.EqualTo(1));
                 Assert.That(view.Step, Is.EqualTo(M15RollCallViewStep.Completed));
-                Assert.That(view.Panel.rect.height, Is.EqualTo(256f),
-                    "The next stage restores the original single-button layout.");
-                Assert.That(nextLabel.fontSize, Is.EqualTo(14));
+                Assert.That(view.Panel.rect.height, Is.EqualTo(820f),
+                    "The completed ending page stays readable in portrait.");
+                Assert.That(view.Heading.fontSize, Is.EqualTo(32));
+                Assert.That(view.Body.fontSize, Is.EqualTo(29));
+                Assert.That(nextLabel.fontSize, Is.EqualTo(24));
+                Assert.That(((RectTransform)view.CloseEndingButton.transform).rect.height, Is.EqualTo(84f));
             }
             finally
             {

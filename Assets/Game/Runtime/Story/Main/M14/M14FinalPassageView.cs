@@ -187,7 +187,10 @@ namespace Rpg.Runtime
             // paginated text can be read without moving the decision targets.
             const float wideHeight = 268f;
             const float portraitChoicesHeight = 480f;
-            float height = narrow ? 552f : wideHeight;
+            // Give the larger portrait Next its own vertical space without
+            // reducing the body height or moving the three choice targets.
+            float portraitNextSpace = narrow ? 30f : 0f;
+            float height = narrow ? 552f + portraitNextSpace : wideHeight;
             float addedHalf = (height - wideHeight) * 0.5f;
             float portraitReadingGrowth = narrow ? height - portraitChoicesHeight : 0f;
             panel.sizeDelta = panelBorder.sizeDelta = new Vector2(904f, height);
@@ -201,7 +204,7 @@ namespace Rpg.Runtime
             float textHeight = narrow ? 176f : 112f;
             body.rectTransform.sizeDelta = new Vector2(842f, textHeight);
             body.rectTransform.anchoredPosition = new Vector2(0f,
-                34f + addedHalf + (textHeight - 112f) * 0.5f - portraitReadingGrowth);
+                34f + addedHalf + (textHeight - 112f) * 0.5f - portraitReadingGrowth + portraitNextSpace);
             body.fontSize = body.resizeTextMaxSize = narrow ? 36 : 18;
 
             if (pager != null)

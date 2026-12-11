@@ -27,7 +27,7 @@ namespace Rpg.Runtime
         private readonly RectTransform panelBorder;
         private readonly RectTransform panelBacking;
         private float viewportAspect;
-        private bool expandedSteleLayout;
+        private bool portraitLayout;
         private readonly Text heading;
         private readonly Text body;
         private readonly Button previousButton;
@@ -166,54 +166,62 @@ namespace Rpg.Runtime
             if (float.IsNaN(aspect) || float.IsInfinity(aspect) || aspect <= 0f) return;
             viewportAspect = aspect;
             RpgUiTheme.ApplyViewportAspectScale(panel, aspect);
-            LayoutSteleChoices();
+            ApplyPortraitLayout();
             pager?.Sync();
         }
 
-        private void LayoutSteleChoices()
+        private void ApplyPortraitLayout()
         {
-            bool expand = viewportAspect > 0f && viewportAspect <= 0.6f &&
-                step == M15RollCallViewStep.SelectSteleInscription;
-            if (expand == expandedSteleLayout) return;
-            expandedSteleLayout = expand;
+            bool portrait = viewportAspect > 0f && viewportAspect <= 0.6f;
+            if (portrait == portraitLayout) return;
+            portraitLayout = portrait;
 
-            // Keep the bottom margin and choice order; reserve additional space
-            // above the larger targets for the body and its independent Next row.
-            float height = expand ? 386f : 256f;
+            // Keep the bottom margin and choice order across all M15 steps;
+            // expand the panel vertically in portrait so heading, paged body,
+            // Next control, and single-column choices stay readable on phone screens.
+            float height = portrait ? 820f : 256f;
             panel.sizeDelta = panelBorder.sizeDelta = new Vector2(904f, height);
             panelBacking.sizeDelta = new Vector2(900f, height - 4f);
             panel.anchoredPosition = new Vector2(0f, height * 0.5f + 10f);
-            float headingY = expand ? 160f : 102f;
-            heading.rectTransform.anchoredPosition = new Vector2(-127f, headingY);
+
+            float headingY = portrait ? 364f : 102f;
+            heading.rectTransform.anchoredPosition = new Vector2(portrait ? -140f : -127f, headingY);
+            heading.rectTransform.sizeDelta = new Vector2(portrait ? 562f : 588f, portrait ? 56f : 28f);
+            heading.fontSize = heading.resizeTextMaxSize = portrait ? 32 : 19;
+
             RectTransform previous = (RectTransform)previousButton.transform;
-            previous.anchoredPosition = new Vector2(306f, headingY);
-            previous.sizeDelta = new Vector2(230f, expand ? 52f : 30f);
-            previousLabel.fontSize = expand ? 20 : 14;
-            previousLabel.resizeTextMaxSize = previousLabel.fontSize;
-            body.rectTransform.anchoredPosition = new Vector2(0f, expand ? 59f : 24f);
-            body.rectTransform.sizeDelta = new Vector2(842f, expand ? 130f : 116f);
-            body.fontSize = expand ? 20 : 15;
-            body.resizeTextMaxSize = body.fontSize;
-            nextLabel.fontSize = nextLabel.resizeTextMaxSize = expand ? 20 : 14;
-            // More room for the non-raycast label only; the pager owns the
-            // original 64 x 26 button, focus target and footer placement.
-            nextLabel.rectTransform.offsetMin = expand ? new Vector2(-10f, -2f) : new Vector2(10f, 2f);
-            nextLabel.rectTransform.offsetMax = expand ? new Vector2(10f, 2f) : new Vector2(-10f, -2f);
+            previous.anchoredPosition = new Vector2(portrait ? 290f : 306f, headingY);
+            previous.sizeDelta = new Vector2(portrait ? 262f : 230f, portrait ? 56f : 30f);
+            previousLabel.fontSize = previousLabel.resizeTextMaxSize = portrait ? 24 : 14;
+
+            body.rectTransform.anchoredPosition = new Vector2(0f, portrait ? 166f : 24f);
+            body.rectTransform.sizeDelta = new Vector2(842f, portrait ? 320f : 116f);
+            body.fontSize = body.resizeTextMaxSize = portrait ? 29 : 15;
+
+            if (pager != null && pager.NextButton != null)
+            {
+                var nextRect = (RectTransform)pager.NextButton.transform;
+                nextRect.sizeDelta = portrait ? new Vector2(140f, 38f) : new Vector2(64f, 26f);
+            }
+            nextLabel.fontSize = nextLabel.resizeTextMaxSize = portrait ? 24 : 14;
+            nextLabel.rectTransform.offsetMin = portrait ? new Vector2(6f, 1f) : new Vector2(10f, 2f);
+            nextLabel.rectTransform.offsetMax = portrait ? new Vector2(-6f, -1f) : new Vector2(-10f, -2f);
+
             for (int i = 0; i < choiceButtons.Length; i++)
             {
                 RectTransform choice = (RectTransform)choiceButtons[i].transform;
-                float row = expand ? (i < 2 ? -55f : -146f) : (i < 2 ? -58f : -101f);
-                choice.anchoredPosition = new Vector2(i % 2 == 0 ? -216f : 216f, row);
-                choice.sizeDelta = new Vector2(414f, expand ? 84f : 36f);
-                choiceLabels[i].fontSize = expand ? 23 : 14;
-                choiceLabels[i].resizeTextMaxSize = choiceLabels[i].fontSize;
+                float x = portrait ? 0f : (i % 2 == 0 ? -216f : 216f);
+                float y = portrait ? (-58f - 96f * i) : (i < 2 ? -58f : -101f);
+                choice.anchoredPosition = new Vector2(x, y);
+                choice.sizeDelta = new Vector2(portrait ? 842f : 414f, portrait ? 84f : 36f);
+                choiceLabels[i].fontSize = choiceLabels[i].resizeTextMaxSize = portrait ? 28 : 14;
             }
         }
 
         public void Refresh()
         {
             if (disposed || IsDestroyedExternally()) return;
-            LayoutSteleChoices();
+            ApplyPortraitLayout();
 
             bool zh = RpgUiLocalization.Language == RpgUiLocalization.Chinese;
             Font font = RpgUiLocalization.ResolveUiTextFont();
