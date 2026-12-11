@@ -187,6 +187,7 @@ namespace Rpg.Runtime
             var next = pager.NextButton;
             ((RectTransform)next.transform).sizeDelta = portrait ? new Vector2(124f, 38f) : new Vector2(64f, 26f);
             SetType(nextLabel, portrait ? 24 : 14);
+            RefreshNightRouteLabels(RpgUiLocalization.Language == RpgUiLocalization.Chinese);
             pager.Sync();
         }
 
@@ -262,8 +263,6 @@ namespace Rpg.Runtime
             agreeThreeBellsLabel.text = zh ? "把三声钟约成“开门”暗号" : "Make three bells mean 'open'";
             acceptRiskConsentLabel.text = zh ? "“我明白，让阿鸢去守。”" : "\"I understand. Let A Yuan hold it.\"";
             routeALabel.text = zh ? "白天进广场（监督移交）" : "By day, through the square";
-            routeBLabel.text = zh ? "夜里夺钟楼" : "By night, take the bell tower";
-            routeCLabel.text = zh ? "旧运渠夜航，绕去镜湾" : "Night run up the old canal";
 
             bool open = !session.IsDeparted && !submitting;
             completePrepButton.gameObject.SetActive(!session.IsDeparted);
@@ -289,11 +288,22 @@ namespace Rpg.Runtime
             routeCButton.gameObject.SetActive(!session.IsDeparted);
             routeCButton.interactable = open &&
                 session.CanConfirmDeparture(M13ApproachRoute.RouteCOldCanalNightRun);
+            RefreshNightRouteLabels(zh);
 
             if (open)
                 RpgInputAdapter.KeepDialogFocus(canvasObject.transform, ReadingFocus(routeAButton));
             if (pager != null)
                 pager.Sync();
+        }
+
+        // Colour alone should not stand between the player and the route state.
+        private void RefreshNightRouteLabels(bool zh)
+        {
+            string unavailable = portraitLayout ? (zh ? "（未解锁）" : " [locked]") : string.Empty;
+            routeBLabel.text = (zh ? "夜里夺钟楼" : "By night, take the bell tower") +
+                (routeBButton.interactable ? string.Empty : unavailable);
+            routeCLabel.text = (zh ? "旧运渠夜航，绕去镜湾" : "Night run up the old canal") +
+                (routeCButton.interactable ? string.Empty : unavailable);
         }
 
         // SCENE_SCRIPT_M13.md section 1: only the companions the player's

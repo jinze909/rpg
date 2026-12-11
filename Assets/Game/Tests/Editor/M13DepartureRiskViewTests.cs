@@ -113,6 +113,13 @@ namespace Rpg.Tests.Editor
                         Assert.That(view.RouteAButton.IsInteractable(), Is.True);
                         Assert.That(view.RouteBButton.IsInteractable(), Is.False);
                         Assert.That(view.RouteCButton.IsInteractable(), Is.False);
+                        string locked = language == RpgUiLocalization.Chinese ? "（未解锁）" : " [locked]";
+                        Text towerCaption = view.RouteBButton.GetComponentInChildren<Text>();
+                        Text canalCaption = view.RouteCButton.GetComponentInChildren<Text>();
+                        StringAssert.EndsWith(locked, towerCaption.text);
+                        StringAssert.EndsWith(locked, canalCaption.text);
+                        Assert.That(towerCaption.preferredWidth, Is.LessThanOrEqualTo(towerCaption.rectTransform.rect.width));
+                        Assert.That(canalCaption.preferredWidth, Is.LessThanOrEqualTo(canalCaption.rectTransform.rect.width));
                         float bottom = next.anchoredPosition.y - next.rect.height / 2f;
                         foreach (Button button in new[] { prep[0], prep[1], prep[2], routes[0], routes[1], routes[2] })
                         {
@@ -129,6 +136,8 @@ namespace Rpg.Tests.Editor
                         Assert.That(((RectTransform)view.AcceptRiskConsentButton.transform).sizeDelta,
                             Is.EqualTo(new Vector2(272f, 34f)));
                         Assert.That(view.Pager.PageText.fontSize, Is.EqualTo(15));
+                        StringAssert.DoesNotContain(locked, towerCaption.text);
+                        StringAssert.DoesNotContain(locked, canalCaption.text);
                         RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "m13-chart-legacy-layout" + suffix, 320, 800);
 
                         view.LayoutForViewportAspect(320f / 800f);
@@ -143,6 +152,8 @@ namespace Rpg.Tests.Editor
                         Assert.That(session.ExplicitHighRiskConsent, Is.True);
                         Assert.That(view.RouteBButton.IsInteractable(), Is.False);
                         Assert.That(view.RouteCButton.IsInteractable(), Is.True);
+                        StringAssert.EndsWith(locked, towerCaption.text);
+                        StringAssert.DoesNotContain(locked, canalCaption.text);
                         Assert.That(writes, Is.Zero, "Consent is not departure.");
                         RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "m13-chart-portrait-consented" + suffix, 320, 800);
                         TapPortraitButton(canvas, view.RouteCButton, expectedInteractable: true);
