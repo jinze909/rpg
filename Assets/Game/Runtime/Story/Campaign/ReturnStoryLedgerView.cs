@@ -85,17 +85,11 @@ namespace Rpg.Runtime
             body.alignment = TextAnchor.UpperLeft;
             body.horizontalOverflow = HorizontalWrapMode.Wrap;
 
-            var positions = new[]
-            {
-                new Vector2(-282f, -74f),
-                new Vector2(0f, -74f),
-                new Vector2(282f, -74f)
-            };
             for (int i = 0; i < 3; i++)
             {
                 int index = i;
                 tabButtons[i] = RpgUiTheme.CreateButton(
-                    panel, "Return story ledger tab " + i, positions[i],
+                    panel, "Return story ledger tab " + i, new Vector2(-282f + 282f * i, -74f),
                     new Vector2(272f, 36f), 13, out tabLabels[i]);
                 tabButtons[i].onClick.AddListener(() => SelectTab((ReturnStoryLedgerTab)index));
             }
@@ -144,24 +138,23 @@ namespace Rpg.Runtime
 
                 heading.rectTransform.anchoredPosition = new Vector2(0f, 332f);
                 heading.rectTransform.sizeDelta = new Vector2(842f, 56f);
-                heading.fontSize = 32;
+                SetType(heading, 32);
 
                 body.rectTransform.anchoredPosition = new Vector2(0f, 152f);
                 body.rectTransform.sizeDelta = new Vector2(842f, 260f);
-                body.fontSize = 27;
+                SetType(body, 27);
 
-                var tabY = new[] { -28f, -114f, -200f };
                 for (int i = 0; i < tabButtons.Length; i++)
                 {
                     var rect = (RectTransform)tabButtons[i].transform;
-                    rect.anchoredPosition = new Vector2(0f, tabY[i]);
+                    rect.anchoredPosition = new Vector2(0f, -28f - 86f * i);
                     rect.sizeDelta = new Vector2(842f, 72f);
-                    tabLabels[i].fontSize = 28;
+                    SetType(tabLabels[i], 28);
                 }
 
                 closeRect.anchoredPosition = new Vector2(0f, -296f);
                 closeRect.sizeDelta = new Vector2(842f, 72f);
-                closeLabel.fontSize = 28;
+                SetType(closeLabel, 28);
                 return;
             }
 
@@ -172,24 +165,29 @@ namespace Rpg.Runtime
 
             heading.rectTransform.anchoredPosition = new Vector2(-110f, 102f);
             heading.rectTransform.sizeDelta = new Vector2(620f, 28f);
-            heading.fontSize = 19;
+            SetType(heading, 19);
 
             body.rectTransform.anchoredPosition = new Vector2(0f, 32f);
             body.rectTransform.sizeDelta = new Vector2(842f, 96f);
-            body.fontSize = 14;
+            SetType(body, 14);
 
-            var tabX = new[] { -282f, 0f, 282f };
             for (int i = 0; i < tabButtons.Length; i++)
             {
                 var rect = (RectTransform)tabButtons[i].transform;
-                rect.anchoredPosition = new Vector2(tabX[i], -74f);
+                rect.anchoredPosition = new Vector2(-282f + 282f * i, -74f);
                 rect.sizeDelta = new Vector2(272f, 36f);
-                tabLabels[i].fontSize = 13;
+                SetType(tabLabels[i], 13);
             }
 
             closeRect.anchoredPosition = new Vector2(312f, 102f);
             closeRect.sizeDelta = new Vector2(180f, 28f);
-            closeLabel.fontSize = 12;
+            SetType(closeLabel, 12);
+        }
+
+        private static void SetType(Text label, int size)
+        {
+            label.fontSize = size;
+            label.resizeTextMaxSize = size;
         }
 
         public void Refresh()

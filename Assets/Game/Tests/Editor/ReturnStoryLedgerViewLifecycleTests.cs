@@ -190,7 +190,9 @@ namespace Rpg.Tests.Editor
 
                 Assert.That(view.Panel.sizeDelta, Is.EqualTo(new Vector2(904f, 760f)));
                 Assert.That(view.Heading.fontSize, Is.EqualTo(32));
+                Assert.That(view.Heading.resizeTextMaxSize, Is.EqualTo(32));
                 Assert.That(view.Body.fontSize, Is.EqualTo(27));
+                Assert.That(view.Body.resizeTextMaxSize, Is.EqualTo(27));
 
                 var headingRect = view.Heading.rectTransform;
                 var bodyRect = view.Body.rectTransform;
@@ -205,38 +207,45 @@ namespace Rpg.Tests.Editor
                     Assert.That(rect.rect.height / 3f, Is.GreaterThanOrEqualTo(24f), button.name);
                     Assert.That(rect.anchoredPosition.x, Is.Zero, button.name);
                     Assert.That(label.fontSize, Is.EqualTo(28), button.name);
+                    Assert.That(label.resizeTextMaxSize, Is.EqualTo(28), button.name);
                     Assert.That(rect.anchoredPosition.y + rect.rect.height / 2f,
                         Is.LessThan(lowerEdge), button.name);
                     lowerEdge = rect.anchoredPosition.y - rect.rect.height / 2f;
                 }
 
-                AssertNativePortraitEdges(canvas, buttons);
+                AssertNativePortraitEdgesAndText(canvas, view, buttons);
                 RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "return-ledger-portrait-main" + suffix, 320, 800);
 
                 view.RosterTabButton.onClick.Invoke();
                 Assert.That(view.ActiveTab, Is.EqualTo(ReturnStoryLedgerTab.RosterCases));
                 Assert.That(view.RosterTabButton.interactable, Is.False);
                 Assert.That(view.MainTabButton.interactable, Is.True);
-                AssertNativePortraitEdges(canvas, buttons);
+                AssertNativePortraitEdgesAndText(canvas, view, buttons);
                 RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "return-ledger-portrait-roster" + suffix, 320, 800);
 
                 view.RegionalTabButton.onClick.Invoke();
                 Assert.That(view.ActiveTab, Is.EqualTo(ReturnStoryLedgerTab.RegionalTales));
                 Assert.That(view.RegionalTabButton.interactable, Is.False);
-                AssertNativePortraitEdges(canvas, buttons);
+                AssertNativePortraitEdgesAndText(canvas, view, buttons);
                 RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "return-ledger-portrait-regional" + suffix, 320, 800);
 
-                // Restore 16:9 legacy geometry and verify all exact legacy metrics.
+                // Restore 16:9 legacy geometry and verify all exact legacy metrics and Best Fit caps.
                 view.LayoutForViewportAspect(16f / 9f);
                 Assert.That(view.Panel.sizeDelta, Is.EqualTo(new Vector2(904f, 256f)));
                 Assert.That(view.Heading.fontSize, Is.EqualTo(19));
+                Assert.That(view.Heading.resizeTextMaxSize, Is.EqualTo(19));
                 Assert.That(view.Body.fontSize, Is.EqualTo(14));
+                Assert.That(view.Body.resizeTextMaxSize, Is.EqualTo(14));
                 Assert.That(((RectTransform)view.MainTabButton.transform).sizeDelta,
                     Is.EqualTo(new Vector2(272f, 36f)));
                 Assert.That(((RectTransform)view.CloseButton.transform).sizeDelta,
                     Is.EqualTo(new Vector2(180f, 28f)));
-                Assert.That(view.MainTabButton.GetComponentInChildren<Text>().fontSize, Is.EqualTo(13));
-                Assert.That(view.CloseButton.GetComponentInChildren<Text>().fontSize, Is.EqualTo(12));
+                var mainLabel = view.MainTabButton.GetComponentInChildren<Text>();
+                var closeLabel = view.CloseButton.GetComponentInChildren<Text>();
+                Assert.That(mainLabel.fontSize, Is.EqualTo(13));
+                Assert.That(mainLabel.resizeTextMaxSize, Is.EqualTo(13));
+                Assert.That(closeLabel.fontSize, Is.EqualTo(12));
+                Assert.That(closeLabel.resizeTextMaxSize, Is.EqualTo(12));
                 RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "return-ledger-legacy-layout" + suffix, 320, 800);
 
                 // Return to portrait and verify CloseButton still fires once and disposes.
@@ -253,7 +262,8 @@ namespace Rpg.Tests.Editor
             }
         }
 
-        private static void AssertNativePortraitEdges(Canvas canvas, Button[] controls)
+        private static void AssertNativePortraitEdgesAndText(
+            Canvas canvas, ReturnStoryLedgerView view, Button[] controls)
         {
             if (SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.Null)
                 return;
@@ -286,12 +296,17 @@ namespace Rpg.Tests.Editor
                 Canvas.ForceUpdateCanvases();
                 camera.Render();
 
+                AssertRenderedBestFitUnclipped(view.Heading, minRenderedPx: 9, "heading");
+                AssertRenderedBestFitUnclipped(view.Body, minRenderedPx: 8, "body");
+
                 var corners = new Vector3[4];
                 var hits = new List<RaycastResult>();
                 var data = new PointerEventData(EventSystem.current)
                     { button = PointerEventData.InputButton.Left };
                 foreach (var button in controls)
                 {
+                    AssertRenderedBestFitUnclipped(
+                        button.GetComponentInChildren<Text>(), minRenderedPx: 8, button.name);
                     ((RectTransform)button.transform).GetWorldCorners(corners);
                     Vector2 low = RectTransformUtility.WorldToScreenPoint(camera, corners[0]);
                     Vector2 high = RectTransformUtility.WorldToScreenPoint(camera, corners[2]);
@@ -319,6 +334,23 @@ namespace Rpg.Tests.Editor
                 Canvas.ForceUpdateCanvases();
                 if (target != null) RenderTexture.ReleaseTemporary(target);
                 UnityEngine.Object.DestroyImmediate(probeObject);
+            }
+        }
+
+        private static void AssertRenderedBestFitUnclipped(Text label, int minRenderedPx, string context)
+        {
+            var actual = label.cachedTextGenerator;
+            var settings = label.GetGenerationSettings(label.rectTransform.rect.size);
+            int renderedFontPx = actual.fontSizeUsedForBestFit;
+            Assert.That(renderedFontPx, Is.GreaterThanOrEqualTo(minRenderedPx), context);
+            settings.resizeTextForBestFit = false;
+            settings.fontSize = Mathf.RoundToInt(renderedFontPx / settings.scaleFactor);
+            settings.verticalOverflow = VerticalWrapMode.Overflow;
+            using (var unclipped = new TextGenerator())
+            {
+                Assert.That(unclipped.Populate(label.text, settings), Is.True, context);
+                Assert.That(actual.characterCountVisible, Is.GreaterThan(0), context);
+                Assert.That(actual.characterCountVisible, Is.EqualTo(unclipped.characterCountVisible), context);
             }
         }
     }
