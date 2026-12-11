@@ -157,22 +157,23 @@ namespace Rpg.Runtime
             SetRect(heading.rectTransform, 0f, portrait ? 332f : 102f, 842f, portrait ? 56f : 28f);
             SetType(heading, portrait ? 32 : 19);
 
-            SetRect(body.rectTransform, 0f, portrait ? 130f : 22f, 842f, portrait ? 320f : 120f);
+            SetRect(body.rectTransform, 0f, portrait ? 144f : 22f, 842f, portrait ? 296f : 120f);
             SetType(body, portrait ? 29 : 15);
 
             for (int i = 0; i < choiceButtons.Length; i++)
             {
                 float x = portrait ? 0f : (-282f + 282f * i);
-                float y = portrait ? (-104f - 86f * i) : -72f;
+                float y = portrait ? (-114f - 86f * i) : -72f;
                 SetRect((RectTransform)choiceButtons[i].transform, x, y,
                     portrait ? 842f : 272f, portrait ? 72f : 38f);
                 SetType(choiceLabels[i], portrait ? 28 : 13);
             }
 
-            var next = pager.NextButton;
-            ((RectTransform)next.transform).sizeDelta = portrait
-                ? new Vector2(124f, 38f) : new Vector2(64f, 26f);
-            SetType(nextLabel, portrait ? 24 : 14);
+            var nextRect = (RectTransform)pager.NextButton.transform;
+            nextRect.pivot = portrait ? new Vector2(1f, 1f) : new Vector2(0.5f, 0.5f);
+            nextRect.sizeDelta = portrait
+                ? new Vector2(180f, 72f) : new Vector2(64f, 26f);
+            SetType(nextLabel, portrait ? 30 : 14);
             pager.Sync();
         }
 
