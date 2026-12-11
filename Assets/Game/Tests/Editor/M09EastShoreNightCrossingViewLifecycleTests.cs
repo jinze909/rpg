@@ -359,14 +359,39 @@ namespace Rpg.Tests.Editor
 
                 Assert.That(view.Panel.sizeDelta, Is.EqualTo(new Vector2(904f, 760f)));
                 Assert.That(view.Pager.PageText.fontSize, Is.EqualTo(29));
-                view.Pager.RevealPage();
-                if (view.Pager.HasMorePages)
+                // Jetty Roll Call can be one page in both languages. Stress the
+                // real pager with the scene's localized passage before testing choices.
+                string rollCall = view.Body.text;
+                Assert.That(rollCall, Is.Not.Empty);
+                try
                 {
-                    var nextRect = (RectTransform)view.Pager.NextButton.transform;
+                    var paragraphs = new string[12];
+                    for (int i = 0; i < paragraphs.Length; i++)
+                        paragraphs[i] = rollCall;
+                    view.Body.text = string.Join("\n", paragraphs);
+                    view.Pager.Sync();
+                    view.Pager.RevealPage();
+                    Assert.That(view.Pager.HasMorePages, Is.True, "The Next assertion must not be skipped.");
+                    Assert.That(view.Pager.PageIndex, Is.Zero);
+                    var next = view.Pager.NextButton;
+                    var nextRect = (RectTransform)next.transform;
+                    var copy = view.Pager.PageText.rectTransform;
                     Assert.That(nextRect.sizeDelta, Is.EqualTo(new Vector2(124f, 38f)));
-                    Assert.That(view.Pager.NextButton.GetComponentInChildren<Text>().fontSize, Is.EqualTo(24));
-                    AssertNativePortraitEdges(canvas, new[] { view.Pager.NextButton });
-                    RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "m09-ferry-portrait-reading" + suffix, 320, 800);
+                    Assert.That(next.GetComponentInChildren<Text>().fontSize, Is.EqualTo(24));
+                    Assert.That(nextRect.anchoredPosition.y + nextRect.rect.height / 2f,
+                        Is.LessThan(copy.anchoredPosition.y - copy.rect.height / 2f));
+                    Assert.That(choices[0].GetComponent<CanvasGroup>().blocksRaycasts, Is.False);
+                    AssertNativePortraitEdges(canvas, new[] { next });
+                    RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "m09-ferry-portrait-reading-stress" + suffix, 320, 800);
+                    next.onClick.Invoke();
+                    Assert.That(view.Pager.PageIndex, Is.EqualTo(1));
+                    Assert.That(session.Stage, Is.EqualTo(M09NightCrossingStage.JettyRollCall));
+                    Assert.That(deliveries, Is.Zero);
+                }
+                finally
+                {
+                    view.Body.text = rollCall;
+                    view.Pager.Sync();
                 }
 
                 view.Pager.FinishAll();
