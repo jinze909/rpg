@@ -15,8 +15,8 @@ namespace Rpg.Runtime
         ShieldBlock = 2,
         /// <summary>A spearman is put off balance (by the shield or by Steady).</summary>
         GuardBroken = 4,
-        /// <summary>A spearman winds up: a heavy thrust comes next turn.</summary>
-        WindUp = 8,
+        // 8 was WindUp: the heavy-thrust warning now lives on the spearman's
+        // overhead intent plate (WhitewaterDefenseIntentMarkers).
     }
 
     /// <summary>
@@ -83,23 +83,12 @@ namespace Rpg.Runtime
         /// <summary>Stage name of the hero figure (WhitewaterCrossingWorld.PlayerStageName).</summary>
         public const string HeroFigureName = "S00 player";
 
-        private const float Pixel = 1f / 16f;
-        // Change only the warning sprite. Keep the ground ring and the
-        // regular intent marker centered on the targeted spearman.
-        // This tutorial's winding-up third spearman is on the left;
-        // put the badge on his outside edge rather than toward another actor.
-        public const float WindUpBadgeSideOffset = -11f * Pixel;
-
-        /// <summary>Half the height of the telegraph's 13 px "!" badge.</summary>
-        private const float TelegraphBadgeHalfHeight = 6.5f / 16f;
-
         /// <summary>Explicit effect hosts (tests); a null host uses the play-mode singleton.</summary>
         public sealed class Hosts
         {
             public RpgLiveCombatCriticalImpactStarburstOverhaul Starburst;
             public RpgLiveCombatShieldParrySparkOverhaul ShieldParry;
             public RpgLiveCombatArmorBreakShatterOverhaul ArmorBreak;
-            public RpgLiveCombatEnemyTelegraphIndicatorOverhaul Telegraph;
         }
 
         private readonly S00TutorialAnchorSource anchors;
@@ -196,8 +185,6 @@ namespace Rpg.Runtime
                     effects |= S00TutorialBattleEffect.ShieldBlock;
                 effects |= S00TutorialBattleEffect.GuardBroken;
             }
-            if (resolution.BecameCharged)
-                effects |= S00TutorialBattleEffect.WindUp;
             return effects;
         }
 
@@ -225,13 +212,11 @@ namespace Rpg.Runtime
                 PlayShieldBlock(hero.Center, hosts?.ShieldParry))
                 played |= S00TutorialBattleEffect.ShieldBlock;
 
-            if ((wanted & (S00TutorialBattleEffect.GuardBroken | S00TutorialBattleEffect.WindUp)) == 0 ||
+            if ((wanted & S00TutorialBattleEffect.GuardBroken) == 0 ||
                 !TryAnchor(enemyIndex, out S00TutorialFigureAnchor enemy))
                 return played;
             if ((wanted & S00TutorialBattleEffect.GuardBroken) != 0 && PlayGuardBroken(enemy.Center, hosts?.ArmorBreak))
                 played |= S00TutorialBattleEffect.GuardBroken;
-            if ((wanted & S00TutorialBattleEffect.WindUp) != 0 && PlayWindUp(enemy, hosts?.Telegraph))
-                played |= S00TutorialBattleEffect.WindUp;
             return played;
         }
 
@@ -299,51 +284,6 @@ namespace Rpg.Runtime
                 return false;
             host.TriggerArmorBreak(enemyCenter);
             return true;
-        }
-
-        /// <summary>
-        /// Where the heavy-thrust telegraph is anchored so its "!" badge clears
-        /// the figure's head by at least one pixel. The badge floats a fixed
-        /// <see cref="RpgLiveCombatEnemyTelegraphIndicatorOverhaul.OverheadOffsetY"/>
-        /// above the anchor, which is shorter than the 24 px bridge figures.
-        /// </summary>
-        public static Vector3 WindUpTelegraphAnchor(in S00TutorialFigureAnchor enemy)
-        {
-            float lowest = enemy.Top.y + Pixel + TelegraphBadgeHalfHeight -
-                RpgLiveCombatEnemyTelegraphIndicatorOverhaul.OverheadOffsetY;
-            return new Vector3(
-                Mathf.Round(enemy.Center.x * 16f) / 16f,
-                Mathf.Ceil(lowest * 16f - 0.001f) / 16f,
-                enemy.Center.z);
-        }
-
-        /// <summary>
-        /// The spearman winds up: an amber heavy-thrust warning over its head.
-        /// The threat ring sorts just behind the figure; the badge sits above it.
-        /// </summary>
-        public static bool PlayWindUp(in S00TutorialFigureAnchor enemy,
-            RpgLiveCombatEnemyTelegraphIndicatorOverhaul host = null)
-        {
-            Vector3 anchor = WindUpTelegraphAnchor(enemy);
-            int ringOrder = enemy.SortingOrder - 1;
-            // Use the shipped serialized material rather than a shader name lookup
-            // that could silently disappear from the Player build.
-            Material badgeMaterial = Resources.Load<S00BridgeheadTutorialTuning>(
-                S00BridgeheadTutorialTuning.ResourcePath)?.WindUpBadgeMaterial;
-            if (badgeMaterial != null &&
-                (badgeMaterial.shader == null || badgeMaterial.shader.name != "Sprites/Default"))
-                badgeMaterial = null;
-            if (host != null)
-                return host.SpawnTelegraph(anchor, RpgTelegraphThreatKind.HeavyArea,
-                    RpgLiveCombatEnemyTelegraphIndicatorOverhaul.DefaultTelegraphDurationSeconds,
-                    enemy.SortingLayerId, ringOrder, badgeMaterial, WindUpBadgeSideOffset);
-            // This effect exposes no instance on every baseline; its static
-            // entry point reaches the play-mode host (lazily where supported).
-            return Application.isPlaying &&
-                RpgLiveCombatEnemyTelegraphIndicatorOverhaul.ShowEnemyTelegraph(anchor,
-                    RpgTelegraphThreatKind.HeavyArea,
-                    RpgLiveCombatEnemyTelegraphIndicatorOverhaul.DefaultTelegraphDurationSeconds,
-                    enemy.SortingLayerId, ringOrder, badgeMaterial, WindUpBadgeSideOffset);
         }
 
         /// <summary>

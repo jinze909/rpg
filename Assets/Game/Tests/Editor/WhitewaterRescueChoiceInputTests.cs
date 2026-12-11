@@ -1961,6 +1961,10 @@ namespace Rpg.Tests.Editor
             }
             Assert.That(shield.gameObject.activeSelf || steady.gameObject.activeSelf, Is.False,
                 "Shield and Steady are introduced on their own turns.");
+            AssertIntentPlatesMatchCards(defence, hud);
+            for (int i = 0; i < 3; i++)
+                Assert.That(defence.IntentMarkers.Label(i).text, Is.EqualTo(CardIntent(i).text),
+                    "Each spearman's plate shows his card's intent.");
             RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
             yield return null;
             yield return null;
@@ -2003,6 +2007,10 @@ namespace Rpg.Tests.Editor
             yield return null;
             Assert.That(CardIntent(0).text, Is.EqualTo("Thrust 0"),
                 "With Shield focused the thrust card shows what lands: 2 - 2.");
+            Assert.That(defence.IsNewBadgeShown(S00TutorialActionKind.Shield), Is.True,
+                "The Shield command wears its NEW tag on the turn it unlocks.");
+            Assert.That(defence.IsNewBadgeShown(S00TutorialActionKind.Steady), Is.False);
+            AssertIntentPlatesMatchCards(defence, hud);
             yield return CaptureBridgeBattleInBothLanguages(stage, bridge, hud, "s00-tutorial-t2-shield-new");
             yield return SubmitTutorialCommand(input, pad, shield, false);
             var art = RpgPixelArtManifest.LoadDefault();
@@ -2026,6 +2034,9 @@ namespace Rpg.Tests.Editor
             yield return WaitForTutorialCommand(() => defence.CanAttackTarget(0), "T3 attack");
             Assert.That(readout.text, Is.EqualTo(RpgUiLocalization.Get("s00.tutorial.hint.t3")));
             Assert.That(CardIntent(0).text, Is.EqualTo(RpgUiLocalization.Get("s00.tutorial.intent.off_balance")));
+            Assert.That(defence.IsNewBadgeShown(S00TutorialActionKind.Shield), Is.False,
+                "The NEW tag lasts only the unlock turn.");
+            AssertIntentPlatesMatchCards(defence, hud);
             Assert.That(defence.AttackTarget, Is.EqualTo(0));
             yield return SubmitTutorialCommand(input, pad, attack, false);
             // The blow on the off-balance spearman bursts on his figure.
@@ -2050,6 +2061,10 @@ namespace Rpg.Tests.Editor
             Assert.That(readout.text, Is.EqualTo(RpgUiLocalization.Get("s00.tutorial.hint.t4")));
             Assert.That(shout.text, Is.EqualTo(RpgUiLocalization.Get(rules.ShenLiTurn4ShoutKey)),
                 "Shen Li shouts with the T4 hint.");
+            Assert.That(defence.IsNewBadgeShown(S00TutorialActionKind.Steady), Is.True,
+                "The Steady command wears its NEW tag on T4.");
+            Assert.That(defence.IntentMarkers.TryGetPlateRect(0, out _), Is.False, "No plate over a fallen spearman.");
+            AssertIntentPlatesMatchCards(defence, hud);
             yield return CaptureBridgeBattleInBothLanguages(stage, bridge, hud, "s00-tutorial-one-enemy-down");
 
             // Lose on purpose: attacking through the sway knocks the hero
@@ -2115,6 +2130,8 @@ namespace Rpg.Tests.Editor
             yield return null;
             yield return null;
             Assert.That(CardIntent(1).text, Is.EqualTo("Sway 0"), "Steady takes the sway's whole weight.");
+            Assert.That(defence.IsNewBadgeShown(S00TutorialActionKind.Steady), Is.True);
+            AssertIntentPlatesMatchCards(defence, hud);
             yield return CaptureBridgeBattleInBothLanguages(stage, bridge, hud, "s00-tutorial-t4-steady-sway");
             yield return SubmitTutorialCommand(input, pad, steady, false);
             yield return AssertTutorialTurn(tutorial, record++, 3, S00TutorialAction.Steady);
@@ -2128,11 +2145,15 @@ namespace Rpg.Tests.Editor
                 "Focus never rests on a disabled command.");
             Assert.That(shout.text, Is.Empty);
             Assert.That(defence.AttackTarget, Is.EqualTo(1));
+            Assert.That(defence.IsNewBadgeShown(S00TutorialActionKind.Steady), Is.False);
+            // Spearman 3 winds up this turn: his overhead plate turns amber
+            // with a "!", the warning the old ground ring failed to give.
+            Assert.That(CardIntent(2).text, Is.EqualTo(RpgUiLocalization.Get("s00.tutorial.intent.brace")));
+            AssertIntentPlatesMatchCards(defence, hud);
+            Assert.That(hud.transform.Find(WhitewaterDefenseIntentMarkers.PlateNamePrefix + "2 warning")
+                .gameObject.activeInHierarchy, Is.True, "Winding up shows the amber warning plate.");
+            yield return CaptureBridgeBattleInBothLanguages(stage, bridge, hud, "s00-tutorial-t5-windup");
             yield return SubmitTutorialCommand(input, pad, attack, false);
-            // Spearman 3 braces this turn: the amber heavy warning rises over him.
-            yield return CaptureTutorialEffect(stage, bridge, hud, "s00-tutorial-fx-windup-en",
-                () => AnyEffect<RpgLiveCombatEnemyTelegraphIndicatorOverhaul>(e => e.ActiveTelegraphCount > 0),
-                null, 0.3f, CaptureTutorialWindUpBadgeControl);
             yield return AssertTutorialTurn(tutorial, record++, 4, S00TutorialAction.Attack(1));
             Assert.That(enemies[1].Status.IsDead, Is.True);
 
@@ -2143,6 +2164,11 @@ namespace Rpg.Tests.Editor
             yield return null;
             yield return null;
             Assert.That(CardIntent(2).text, Is.EqualTo("Heavy 4"), "Shield takes 2 off the heavy 6.");
+            AssertIntentPlatesMatchCards(defence, hud);
+            Assert.That(defence.IntentMarkers.Label(2).text, Is.EqualTo("Heavy 4"),
+                "The plate over the heavy thrust shows the same damage ORK will resolve.");
+            Assert.That(hud.transform.Find(WhitewaterDefenseIntentMarkers.PlateNamePrefix + "2 warning")
+                .gameObject.activeInHierarchy, Is.True);
             yield return CaptureBridgeBattleInBothLanguages(stage, bridge, hud, "s00-tutorial-t6-heavy");
             Text[] beforeBrace = hud.GetComponentsInChildren<Text>(false);
             yield return SubmitTutorialCommand(input, pad, shield, false);
@@ -2339,77 +2365,6 @@ namespace Rpg.Tests.Editor
             captureControl?.Invoke(stage, bridge, hud, name);
         }
 
-        private static void CaptureTutorialWindUpBadgeControl(WhitewaterPrelude stage,
-            Canvas bridge, Canvas hud, string name)
-        {
-            if (SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.Null)
-                return;
-
-            var badges = Object.FindObjectsByType<RpgLiveCombatEnemyTelegraphIndicatorOverhaul>(
-                    FindObjectsInactive.Exclude, FindObjectsSortMode.None)
-                .Where(host => host.ActiveTelegraphCount > 0)
-                .SelectMany(host => host.GetComponentsInChildren<SpriteRenderer>(false))
-                .Where(renderer => renderer.name == "DangerExclamationBadge" &&
-                                   renderer.enabled && !renderer.forceRenderingOff)
-                .ToArray();
-            Assert.That(badges.Length, Is.EqualTo(1),
-                "T5 winds up exactly one spearman; the paired capture must isolate his warning badge.");
-            var badge = badges[0];
-            Color original = badge.color;
-            Assert.That(original.a, Is.GreaterThan(0f));
-            Material material = badge.sharedMaterial;
-            string shaderName = material != null && material.shader != null
-                ? material.shader.name : "<none>";
-            Debug.Log(System.FormattableString.Invariant(
-                $"RPG_S00_WINDUP_BADGE_CONTROL alpha={original.a:F3} shader={shaderName}"));
-            Assert.That(shaderName, Is.EqualTo("Sprites/Default"),
-                "The live Whitewater badge must already use its shipped unlit material.");
-            Assert.That(S00TutorialBattleEffects.TryGetFigureAnchor(stage.CrossingWorld, 2, out var spear),
-                Is.True, "T5 winds up the third actual spearman, not the selected attack target.");
-            Assert.That(badge.bounds.center.x,
-                Is.EqualTo(spear.Center.x + S00TutorialBattleEffects.WindUpBadgeSideOffset).Within(1f / 16f));
-            Assert.That(badge.bounds.min.y, Is.GreaterThanOrEqualTo(spear.Top.y));
-            Debug.Log(System.FormattableString.Invariant(
-                $"RPG_S00_WINDUP_SHIPPED spear=3 shader={shaderName} alpha={original.a:F3}"));
-            var intents = Object.FindObjectsByType<WhitewaterBridgeDefenseJuiceDirector>(
-                    FindObjectsInactive.Exclude, FindObjectsSortMode.None)
-                .Select(director => director.GetOverheadIntentMarkerForTest(2))
-                .Where(renderer => renderer != null && renderer.gameObject.activeInHierarchy &&
-                                   renderer.enabled && !renderer.forceRenderingOff)
-                .ToArray();
-            Assert.That(intents.Length, Is.EqualTo(1),
-                "Compare the real overhead intent of the same third spearman, not a synthetic overlay.");
-            SpriteRenderer intent = intents[0];
-            Assert.That(intent, Is.Not.SameAs(badge));
-            Assert.That(intent.sprite, Is.Not.Null);
-            Assert.That(intent.bounds.center.x, Is.EqualTo(spear.Center.x).Within(1f / 16f));
-            Assert.That(badge.bounds.max.x, Is.LessThan(intent.bounds.min.x - 1f / 16f),
-                "The live heavy warning and the overhead intent must have distinct visible slots.");
-            Debug.Log(System.FormattableString.Invariant(
-                $"RPG_S00_WINDUP_COEXISTENCE sprite={intent.sprite.name} badgeOrder={badge.sortingOrder} intentOrder={intent.sortingOrder}"));
-
-            // The caller already captured both sprites. Render the three
-            // remaining combinations without yielding or changing gameplay,
-            // pose, lights, HUD or ground rings. Then restore both controls.
-            bool badgeWasOff = badge.forceRenderingOff;
-            bool intentWasOff = intent.forceRenderingOff;
-            try
-            {
-                badge.forceRenderingOff = true;
-                CaptureBridgeBattle(stage, bridge, hud, name + "-badge-off");
-                intent.forceRenderingOff = true;
-                CaptureBridgeBattle(stage, bridge, hud, name + "-both-marks-off");
-                badge.forceRenderingOff = badgeWasOff;
-                CaptureBridgeBattle(stage, bridge, hud, name + "-intent-off");
-            }
-            finally
-            {
-                badge.forceRenderingOff = badgeWasOff;
-                intent.forceRenderingOff = intentWasOff;
-            }
-            CaptureBridgeBattle(stage, bridge, hud, name + "-badge-restored");
-        }
-
         private static bool AnyEffect<T>(System.Func<T, bool> test) where T : Object =>
             Object.FindObjectsByType<T>(FindObjectsInactive.Include, FindObjectsSortMode.None).Any(test);
 
@@ -2427,10 +2382,14 @@ namespace Rpg.Tests.Editor
                 yield return null;
                 yield return null;
                 CaptureBridgeBattle(stage, bridge, hud, name + "-zh");
+                // The same moment on an upright 320x800 phone (its 960x2400
+                // logical canvas: the HUD lays out and scales for that shape).
+                CaptureBridgeBattle(stage, bridge, hud, name + "-zh-portrait", 960, 2400);
                 RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                 yield return null;
                 yield return null;
                 CaptureBridgeBattle(stage, bridge, hud, name + "-en");
+                CaptureBridgeBattle(stage, bridge, hud, name + "-en-portrait", 960, 2400);
             }
             finally
             {
@@ -2520,7 +2479,63 @@ namespace Rpg.Tests.Editor
             }
         }
 
-        private static void CaptureBridgeBattle(WhitewaterPrelude stage, Canvas bridge, Canvas hud, string name)
+        // Every live plate shows exactly its spearman's card intent; a down
+        // spearman (or a hidden card) has none.
+        private static void AssertIntentPlatesMatchCards(WhitewaterDefenseEncounter defence, Canvas hud)
+        {
+            defence.RefreshIntentMarkers();
+            for (int i = 0; i < 3; i++)
+            {
+                Transform card = hud.transform.Find("S00 enemy card " + i);
+                Text intent = card.Find("S00 enemy card " + i + " intent").GetComponent<Text>();
+                bool down = intent.text == RpgUiLocalization.Get("s00.tutorial.intent.down");
+                bool shown = defence.IntentMarkers.TryGetPlateRect(i, out _);
+                Assert.That(shown, Is.EqualTo(card.gameObject.activeSelf && !down),
+                    $"Spearman {i + 1} has a plate exactly while his card shows a live intent ('{intent.text}').");
+                if (shown)
+                    Assert.That(defence.IntentMarkers.Label(i).text, Is.EqualTo(intent.text),
+                        $"Spearman {i + 1}'s plate and card agree.");
+            }
+        }
+
+        // In the captured frame: plates on no figure, on no other plate, on
+        // no HUD panel, and, in the 960x540 frame, below the far railing
+        // (72-80 px down, canvas y 198..190).
+        private static void AssertIntentPlatesInFrame(WhitewaterDefenseEncounter defence, Canvas hud,
+            int width, int height)
+        {
+            var figures = new Rect[4];
+            int figureCount = defence.IntentMarkers.CopyFigureRects(figures);
+            var placed = new System.Collections.Generic.List<Rect>();
+            for (int i = 0; i < 3; i++)
+            {
+                if (!defence.IntentMarkers.TryGetPlateRect(i, out Rect plate))
+                    continue;
+                for (int f = 0; f < figureCount; f++)
+                    Assert.That(plate.Overlaps(figures[f]), Is.False,
+                        $"Plate {i} covers a figure in the {width}x{height} frame ({plate}, {figures[f]}).");
+                foreach (Rect other in placed)
+                    Assert.That(plate.Overlaps(other), Is.False, $"Plates touch in the {width}x{height} frame.");
+                placed.Add(plate);
+                if (width == 960 && height == 540)
+                    Assert.That(plate.yMax, Is.LessThanOrEqualTo(270f - 82f),
+                        $"Plate {i} must stay below the far railing ({plate}).");
+                foreach (string part in new[] { "S00 bridgehead objective", "S00 enemy card 0",
+                             "S00 enemy card 1", "S00 enemy card 2", "S00 hero health", "S00 battle command bar" })
+                {
+                    var rect = (RectTransform)hud.transform.Find(part);
+                    if (!rect.gameObject.activeSelf)
+                        continue;
+                    Vector2 size = Vector2.Scale(rect.sizeDelta, rect.localScale);
+                    var panel = new Rect(rect.anchoredPosition - size * 0.5f, size);
+                    Assert.That(plate.Overlaps(panel), Is.False,
+                        $"Plate {i} runs under {part} in the {width}x{height} frame ({plate}, {panel}).");
+                }
+            }
+        }
+
+        private static void CaptureBridgeBattle(WhitewaterPrelude stage, Canvas bridge, Canvas hud, string name,
+            int width = 960, int height = 540)
         {
             if (SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.Null)
                 return;
@@ -2534,8 +2549,13 @@ namespace Rpg.Tests.Editor
                 var defence = hud.GetComponentInParent<WhitewaterDefenseEncounter>();
                 typeof(WhitewaterDefenseEncounter).GetMethod("LayoutForViewportAspect",
                         System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)
-                    ?.Invoke(defence, new object[] { 16f / 9f });
-                RpgFrameCapture.CaptureWorldWithCanvas(stage.CrossingWorld, hud, name);
+                    ?.Invoke(defence, new object[] { (float)width / height });
+                // The plates follow the capture camera's framing.
+                RpgFrameCapture.CaptureWorldWithCanvas(stage.CrossingWorld, hud, name, width, height, (w, h) =>
+                {
+                    defence.RefreshIntentMarkers();
+                    AssertIntentPlatesInFrame(defence, hud, w, h);
+                });
                 return;
             }
 

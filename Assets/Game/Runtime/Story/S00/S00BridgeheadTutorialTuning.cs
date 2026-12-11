@@ -99,10 +99,6 @@ namespace Rpg.Runtime
         [SerializeField] private string fallbackQuietHintKey = DefaultFallbackQuietHintKey;
         [SerializeField] private string shenLiTurn4ShoutKey = DefaultShenLiTurn4ShoutKey;
 
-        // Presentation-only direct reference; battle values and validation never depend on it.
-        [SerializeField] private Material windUpBadgeMaterial;
-        public Material WindUpBadgeMaterial => windUpBadgeMaterial;
-
         private static S00BridgeheadTutorialTuning cached;
 
         /// <summary>Loads the shipped asset from Resources; throws when it is missing or invalid.</summary>

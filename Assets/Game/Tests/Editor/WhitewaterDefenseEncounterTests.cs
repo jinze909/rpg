@@ -385,12 +385,15 @@ namespace Rpg.Tests.Editor
                     "S00 ORK attack", "S00 ORK shield", "S00 ORK steady", "S00 ORK retry",
                     "S00 ORK continue", "S00 ORK retreat",
                 };
-                float[] aspects = { 16f / 9f, 4f / 3f, 21f / 9f, 32f / 9f, 9f / 16f };
+                // 320x800 is the upright phone the captures use.
+                float[] aspects = { 16f / 9f, 4f / 3f, 21f / 9f, 32f / 9f, 9f / 16f, 320f / 800f };
                 Rect Box(string name)
                 {
                     var rect = (RectTransform)hud.transform.Find(name);
                     Assert.That(rect, Is.Not.Null, name);
-                    return new Rect(rect.anchoredPosition - rect.sizeDelta * 0.5f, rect.sizeDelta);
+                    // Portrait screens draw the HUD scaled up about each part's centre.
+                    Vector2 size = Vector2.Scale(rect.sizeDelta, rect.localScale);
+                    return new Rect(rect.anchoredPosition - size * 0.5f, size);
                 }
                 foreach (float aspect in aspects)
                 {
@@ -423,6 +426,17 @@ namespace Rpg.Tests.Editor
                         Assert.That(box.Overlaps(deck), Is.False,
                             $"{name} must not cover the bridge deck at aspect {aspect:0.00} ({box}, deck {deck}).");
                     }
+                    // The title plate ends above the far railing, which the
+                    // 960x540 frame draws 72-80 px down (canvas y 198..190):
+                    // three rows, even with Shen Li's shout, never touch it.
+                    Rect title = Box("S00 bridgehead objective");
+                    if (aspect >= 1f)
+                        Assert.That(title.yMin, Is.GreaterThanOrEqualTo(halfHeight - 70f - 0.01f),
+                            $"The title plate must end 70 px down at most at aspect {aspect:0.00} ({title}).");
+                    // A phone held upright gets a HUD big enough to read.
+                    if (aspect < 0.9f)
+                        Assert.That(((RectTransform)hud.transform.Find("S00 battle command bar")).localScale.x,
+                            Is.GreaterThanOrEqualTo(1.75f), $"Portrait HUD scale at aspect {aspect:0.00}.");
                     // The help column lives inside the backed command panel.
                     Rect panel = Box("S00 battle command bar");
                     Rect help = Box("S00 battle command hint");

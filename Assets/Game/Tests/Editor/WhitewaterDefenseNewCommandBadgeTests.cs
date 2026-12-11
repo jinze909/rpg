@@ -1,4 +1,3 @@
-using System.Linq;
 using NUnit.Framework;
 using Rpg.Runtime;
 using UnityEngine;
@@ -53,66 +52,73 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
-        public void OverlayBadgeLocalizesAnimatesAndCleansUpWithoutTouchingButtonHierarchy()
+        public void HudBadgeSitsInsideTheButtonLocalizesAnimatesAndHides()
         {
             string previousLanguage = RpgUiLocalization.Language;
-            var directorGo = new GameObject("S00 juice director badge test");
-            var buttonCanvasGo = new GameObject("S00 mock button canvas", typeof(RectTransform), typeof(Canvas));
+            var canvasGo = new GameObject("S00 mock battle HUD", typeof(RectTransform), typeof(Canvas));
             try
             {
                 RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
-                var director = directorGo.AddComponent<WhitewaterBridgeDefenseJuiceDirector>();
-                var canvas = buttonCanvasGo.GetComponent<Canvas>();
-                canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+                canvasGo.GetComponent<Canvas>().renderMode = RenderMode.ScreenSpaceOverlay;
                 var buttonGo = new GameObject("S00 ORK shield", typeof(RectTransform), typeof(Image), typeof(Button));
-                buttonGo.transform.SetParent(buttonCanvasGo.transform, false);
+                buttonGo.transform.SetParent(canvasGo.transform, false);
                 var buttonRect = (RectTransform)buttonGo.transform;
+                buttonRect.anchorMin = buttonRect.anchorMax = new Vector2(0.5f, 0.5f);
                 buttonRect.sizeDelta = new Vector2(184f, 34f);
+                buttonRect.anchoredPosition = new Vector2(360f, -150f);
 
-                director.SyncNewCommandBadgeForTest(0, buttonRect, true, 10f);
-                Assert.That(director.ActiveNewCommandBadgeCount, Is.EqualTo(1));
+                var badge = new S00CommandNewBadge(canvasGo.transform, "S00 shield new badge");
+                Assert.That(badge.IsShown, Is.False, "No tag until its unlock turn.");
+                badge.Sync(buttonRect, true, 10f);
+                Assert.That(badge.IsShown, Is.True);
                 Assert.That(buttonGo.transform.childCount, Is.EqualTo(0),
-                    "Badge must live on the juice overlay, never mutating the HUD button hierarchy.");
+                    "The tag is the button's sibling on the HUD, never its child.");
+                Assert.That(badge.Root.transform.parent, Is.SameAs(canvasGo.transform));
+                Image background = badge.Root.GetComponent<Image>();
+                Assert.That(background.raycastTarget, Is.False);
+                Assert.That(badge.Label.raycastTarget, Is.False);
+                Assert.That(badge.Label.text, Is.EqualTo("NEW"));
+                Assert.That(badge.Label.preferredWidth, Is.LessThanOrEqualTo(badge.Label.rectTransform.rect.width + 1f));
+                Assert.That(badge.Label.preferredHeight, Is.LessThanOrEqualTo(badge.Label.rectTransform.rect.height + 1f));
 
-                Transform badgeTransform = directorGo.GetComponentsInChildren<Transform>(true)
-                    .Single(t => t.name == "S00 shield new badge");
-                Image badgeBg = badgeTransform.GetComponent<Image>();
-                Text badgeLabel = badgeTransform.GetComponentInChildren<Text>(true);
-                Assert.That(badgeBg, Is.Not.Null);
-                Assert.That(badgeLabel, Is.Not.Null);
-                Assert.That(badgeBg.raycastTarget, Is.False);
-                Assert.That(badgeLabel.raycastTarget, Is.False);
-                Assert.That(badgeLabel.text, Is.EqualTo("NEW"));
-                Assert.That(badgeLabel.preferredWidth, Is.LessThanOrEqualTo(badgeLabel.rectTransform.rect.size.x + 1f));
-                Assert.That(badgeLabel.preferredHeight, Is.LessThanOrEqualTo(badgeLabel.rectTransform.rect.size.y + 1f));
+                // Inside the button's right end, never over the map.
+                var rect = (RectTransform)badge.Root.transform;
+                float right = rect.anchoredPosition.x;
+                float left = right - rect.sizeDelta.x * rect.localScale.x;
+                Assert.That(right, Is.LessThanOrEqualTo(buttonRect.anchoredPosition.x + 92f));
+                Assert.That(left, Is.GreaterThan(buttonRect.anchoredPosition.x + 30f),
+                    "The tag stays clear of the centred caption.");
+                Assert.That(rect.anchoredPosition.y, Is.EqualTo(buttonRect.anchoredPosition.y));
+                Assert.That(rect.sizeDelta.y, Is.LessThan(buttonRect.sizeDelta.y));
 
-                director.SyncNewCommandBadgeForTest(0, buttonRect, true, 10.175f);
-                Assert.That(badgeTransform.localScale.x, Is.GreaterThan(1.1f),
-                    "Badge should swell during its entry pop.");
+                badge.Sync(buttonRect, true, 10.175f);
+                Assert.That(rect.localScale.x, Is.GreaterThan(1.1f), "The tag pops in.");
+                Color low = background.color;
+                badge.Sync(buttonRect, true, 10.5f);
+                Assert.That(rect.localScale.x, Is.EqualTo(1f).Within(1e-4f), "The pop settles.");
+                Assert.That(background.color, Is.Not.EqualTo(low), "The tag keeps pulsing.");
 
                 RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
-                director.SyncNewCommandBadgeForTest(0, buttonRect, true, 10.5f);
-                Assert.That(badgeLabel.text, Is.EqualTo("新"));
-                Assert.That(badgeTransform.localScale.x, Is.EqualTo(1f).Within(1e-4f),
-                    "Badge should settle back to 1.0 after the entry pop.");
-                Assert.That(badgeLabel.preferredWidth, Is.LessThanOrEqualTo(badgeLabel.rectTransform.rect.size.x + 1f));
-                Assert.That(badgeLabel.preferredHeight, Is.LessThanOrEqualTo(badgeLabel.rectTransform.rect.size.y + 1f));
+                badge.RefreshLocalized(null);
+                Assert.That(badge.Label.text, Is.EqualTo("新"));
+                Assert.That(badge.Label.preferredWidth, Is.LessThanOrEqualTo(badge.Label.rectTransform.rect.width + 1f));
 
-                director.SyncNewCommandBadgeForTest(0, buttonRect, false, 11f);
-                Assert.That(director.ActiveNewCommandBadgeCount, Is.EqualTo(0));
-                Assert.That(badgeTransform.gameObject.activeSelf, Is.False);
-                Assert.That(badgeTransform.localScale, Is.EqualTo(Vector3.one));
+                // A portrait HUD scales the button; the tag follows it.
+                buttonRect.localScale = new Vector3(2f, 2f, 1f);
+                badge.Sync(buttonRect, true, 11f);
+                Assert.That(rect.localScale.x, Is.EqualTo(2f).Within(1e-4f));
+                Assert.That(rect.anchoredPosition.x, Is.EqualTo(buttonRect.anchoredPosition.x + 2f * 86f).Within(1e-3f));
 
-                director.SyncNewCommandBadgeForTest(1, buttonRect, true, 12f);
-                Assert.That(director.ActiveNewCommandBadgeCount, Is.EqualTo(1));
-                director.CleanupVisuals();
-                Assert.That(director.ActiveNewCommandBadgeCount, Is.EqualTo(0));
+                badge.Sync(buttonRect, false, 12f);
+                Assert.That(badge.IsShown, Is.False);
+                buttonGo.SetActive(false);
+                badge.Sync(buttonRect, true, 13f);
+                Assert.That(badge.IsShown, Is.False, "A hidden command shows no tag.");
             }
             finally
             {
                 RpgUiLocalization.SetLanguage(previousLanguage);
-                Object.DestroyImmediate(buttonCanvasGo);
-                Object.DestroyImmediate(directorGo);
+                Object.DestroyImmediate(canvasGo);
             }
         }
     }
