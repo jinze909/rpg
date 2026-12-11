@@ -301,9 +301,19 @@ namespace Rpg.Tests.Editor
             }
         }
 
-        [TestCase(RpgUiLocalization.Chinese)]
-        [TestCase(RpgUiLocalization.English)]
-        public void PortraitLayoutReflowsControlsFitsViewportAndRestoresLegacyLayout(string language)
+        [Test]
+        public void PortraitLayoutReflowsControlsFitsViewportAndRestoresLegacyLayoutChinese()
+        {
+            AssertPortraitLayout(RpgUiLocalization.Chinese);
+        }
+
+        [Test]
+        public void PortraitLayoutReflowsControlsFitsViewportAndRestoresLegacyLayoutEnglish()
+        {
+            AssertPortraitLayout(RpgUiLocalization.English);
+        }
+
+        private static void AssertPortraitLayout(string language)
         {
             var root = new GameObject("M05 portrait layout " + language);
             var values = new Dictionary<string, int>();
