@@ -24,6 +24,10 @@ namespace Rpg.Runtime
     {
         private readonly GameObject canvasObject;
         private readonly RectTransform panel;
+        private readonly RectTransform panelBorder;
+        private readonly RectTransform panelBacking;
+        private float viewportAspect;
+        private bool expandedSteleLayout;
         private readonly Text heading;
         private readonly Text body;
         private readonly Button previousButton;
@@ -94,10 +98,10 @@ namespace Rpg.Runtime
             panel.sizeDelta = new Vector2(904f, 256f);
             panel.anchoredPosition = new Vector2(0f, 138f);
 
-            RpgUiTheme.CreatePanel(panel, "M15 roll call border",
-                new Vector2(904f, 256f), new Color(0.64f, 0.56f, 0.42f, 1f));
-            RpgUiTheme.CreatePanel(panel, "M15 roll call backing",
-                new Vector2(900f, 252f), new Color(0.06f, 0.09f, 0.11f, 0.97f));
+            panelBorder = RpgUiTheme.CreatePanel(panel, "M15 roll call border",
+                new Vector2(904f, 256f), new Color(0.64f, 0.56f, 0.42f, 1f)).rectTransform;
+            panelBacking = RpgUiTheme.CreatePanel(panel, "M15 roll call backing",
+                new Vector2(900f, 252f), new Color(0.06f, 0.09f, 0.11f, 0.97f)).rectTransform;
             Color ink = new Color(0.93f, 0.89f, 0.81f, 1f);
 
             heading = RpgUiTheme.CreateLabel(panel, 19,
@@ -158,12 +162,51 @@ namespace Rpg.Runtime
         {
             if (disposed || IsDestroyedExternally()) return;
             if (float.IsNaN(aspect) || float.IsInfinity(aspect) || aspect <= 0f) return;
+            viewportAspect = aspect;
             RpgUiTheme.ApplyViewportAspectScale(panel, aspect);
+            LayoutSteleChoices();
+            pager?.Sync();
+        }
+
+        private void LayoutSteleChoices()
+        {
+            bool expand = viewportAspect > 0f && viewportAspect <= 0.6f &&
+                step == M15RollCallViewStep.SelectSteleInscription;
+            if (expand == expandedSteleLayout) return;
+            expandedSteleLayout = expand;
+
+            // Keep the bottom margin and choice order; reserve additional space
+            // above the larger targets for the body and its independent Next row.
+            float height = expand ? 386f : 256f;
+            panel.sizeDelta = panelBorder.sizeDelta = new Vector2(904f, height);
+            panelBacking.sizeDelta = new Vector2(900f, height - 4f);
+            panel.anchoredPosition = new Vector2(0f, height * 0.5f + 10f);
+            float headingY = expand ? 160f : 102f;
+            heading.rectTransform.anchoredPosition = new Vector2(-127f, headingY);
+            RectTransform previous = (RectTransform)previousButton.transform;
+            previous.anchoredPosition = new Vector2(306f, headingY);
+            previous.sizeDelta = new Vector2(230f, expand ? 52f : 30f);
+            previousLabel.fontSize = expand ? 20 : 14;
+            previousLabel.resizeTextMaxSize = previousLabel.fontSize;
+            body.rectTransform.anchoredPosition = new Vector2(0f, expand ? 59f : 24f);
+            body.rectTransform.sizeDelta = new Vector2(842f, expand ? 130f : 116f);
+            body.fontSize = expand ? 20 : 15;
+            body.resizeTextMaxSize = body.fontSize;
+            for (int i = 0; i < choiceButtons.Length; i++)
+            {
+                RectTransform choice = (RectTransform)choiceButtons[i].transform;
+                float row = expand ? (i < 2 ? -55f : -146f) : (i < 2 ? -58f : -101f);
+                choice.anchoredPosition = new Vector2(i % 2 == 0 ? -216f : 216f, row);
+                choice.sizeDelta = new Vector2(414f, expand ? 84f : 36f);
+                choiceLabels[i].fontSize = expand ? 23 : 14;
+                choiceLabels[i].resizeTextMaxSize = choiceLabels[i].fontSize;
+            }
         }
 
         public void Refresh()
         {
             if (disposed || IsDestroyedExternally()) return;
+            LayoutSteleChoices();
 
             bool zh = RpgUiLocalization.Language == RpgUiLocalization.Chinese;
             Font font = RpgUiLocalization.ResolveUiTextFont();
@@ -608,8 +651,8 @@ namespace Rpg.Runtime
 
         private bool CanvasDestroyed()
         {
-            if (canvasObject == null || panel == null || heading == null || body == null ||
-                previousButton == null || previousLabel == null)
+            if (canvasObject == null || panel == null || panelBorder == null || panelBacking == null ||
+                heading == null || body == null || previousButton == null || previousLabel == null)
                 return true;
             for (int i = 0; i < choiceButtons.Length; i++)
             {

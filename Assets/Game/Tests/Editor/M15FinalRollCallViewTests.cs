@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using NUnit.Framework;
 using Rpg.Runtime;
 using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.UI;
 
 namespace Rpg.Tests.Editor
 {
@@ -87,6 +89,189 @@ namespace Rpg.Tests.Editor
                 view?.Dispose();
                 RpgUiLocalization.SetLanguage(previousLanguage);
                 UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
+        public void EnglishNarrowSteleChoicesKeepTargetsAndNextSeparate() =>
+            CheckNarrowSteleChoices(RpgUiLocalization.English, "en");
+
+        [Test]
+        public void ChineseNarrowSteleChoicesKeepTargetsAndNextSeparate() =>
+            CheckNarrowSteleChoices(RpgUiLocalization.Chinese, "zh");
+
+        private static void CheckNarrowSteleChoices(string language, string captureLanguage)
+        {
+            var root = new GameObject("M15 narrow stele choices");
+            string oldLanguage = RpgUiLocalization.Language;
+            M15FinalRollCallView view = null;
+            try
+            {
+                RpgUiLocalization.SetLanguage(language);
+                var session = new M15FinalRollCallSession(
+                    bridgeTruthSealed: false, consentedVerifiedNamesCount: 4);
+                var values = new Dictionary<string, int>();
+                int submits = 0;
+                view = new M15FinalRollCallView(root.transform, session, (reader, identity, inscription) =>
+                {
+                    submits++;
+                    Assert.That(inscription, Is.EqualTo(M15SteleInscription.AddReturnedAliveLine));
+                    Assert.That(session.TryCompleteRollCall(reader, identity, inscription, Reader(values),
+                        (key, value) => values[key] = value), Is.True);
+                });
+                view.LayoutForViewportAspect(320f / 800f);
+                view.Pager.FinishAll();
+                view.HanQiaoReaderButton.onClick.Invoke();
+                view.Pager.FinishAll();
+                view.PublicTrueNameButton.onClick.Invoke();
+                Assert.That(view.Step, Is.EqualTo(M15RollCallViewStep.SelectSteleInscription));
+                var canvas = view.Panel.GetComponentInParent<Canvas>();
+                var buttons = new[] { view.KeepOriginalSteleButton, view.AddReturnedAliveSteleButton,
+                    view.CarveNamesSteleButton, view.LeaveBlankSteleButton };
+                view.Pager.RevealPage();
+                Assert.That(view.Pager.HasMorePages, Is.True);
+                Assert.That(view.Pager.NextButton.gameObject.activeInHierarchy, Is.True);
+                Canvas.ForceUpdateCanvases();
+                Bounds LocalBounds(RectTransform rect) =>
+                    RectTransformUtility.CalculateRelativeRectTransformBounds(view.Panel, rect);
+                Vector3 LocalCorner(RectTransform rect, int index)
+                {
+                    var corners = new Vector3[4];
+                    rect.GetWorldCorners(corners);
+                    return view.Panel.InverseTransformPoint(corners[index]);
+                }
+
+                var next = (RectTransform)view.Pager.NextButton.transform;
+                var firstChoice = (RectTransform)buttons[0].transform;
+                Assert.That(LocalCorner(view.Pager.PageText.rectTransform, 0).y,
+                    Is.GreaterThan(LocalCorner(next, 1).y));
+                Assert.That(LocalCorner(next, 0).y, Is.GreaterThan(LocalCorner(firstChoice, 1).y));
+                RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "m15-stele-320x800-next-" + captureLanguage, 320, 800);
+                view.Pager.FinishAll();
+                Canvas.ForceUpdateCanvases();
+
+                Rect paper = view.Panel.rect;
+                var generator = new TextGenerator();
+                for (int i = 0; i < buttons.Length; i++)
+                {
+                    Button button = buttons[i];
+                    Assert.That(button.gameObject.activeInHierarchy && button.IsInteractable(), Is.True);
+                    RectTransform rect = (RectTransform)button.transform;
+                    Bounds target = LocalBounds(rect);
+                    Assert.That(rect.rect.height, Is.EqualTo(84f));
+                    Assert.That(paper.Contains(target.min, true) && paper.Contains(target.max, true), Is.True,
+                        button.name + " stays inside the paper.");
+                    for (int j = 0; j < i; j++)
+                        Assert.That(target.Intersects(LocalBounds((RectTransform)buttons[j].transform)), Is.False);
+                    Text label = button.GetComponentInChildren<Text>();
+                    var settings = label.GetGenerationSettings(label.rectTransform.rect.size);
+                    settings.resizeTextForBestFit = false;
+                    settings.fontSize = label.fontSize;
+                    settings.scaleFactor = 1f;
+                    Assert.That(label.fontSize, Is.EqualTo(23));
+                    Assert.That(generator.GetPreferredHeight(label.text, settings),
+                        Is.LessThanOrEqualTo(label.rectTransform.rect.height + 0.5f));
+                }
+                RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "m15-stele-320x800-choices-" + captureLanguage, 320, 800);
+                view.LayoutForViewportAspect(16f / 9f);
+                Assert.That(view.Panel.rect.height, Is.EqualTo(256f));
+                Assert.That(((RectTransform)buttons[0].transform).rect.height, Is.EqualTo(36f));
+                Assert.That(view.Panel.localScale.x, Is.EqualTo(1f).Within(0.001f));
+                // Expand preserves the authored root scale in both shapes.
+                // Capture the restored legacy dimensions on the same 320×800 surface.
+                RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "m15-stele-320x800-legacy-layout-" + captureLanguage,
+                    320, 800);
+                RpgFrameCapture.CaptureStoryCanvas(canvas, "m15-stele-restored-landscape-" + captureLanguage);
+                view.LayoutForViewportAspect(320f / 800f);
+                Assert.That(view.Pager.HasMorePages, Is.False,
+                    "Changing viewport after the choice is revealed must not lose the reader's place.");
+                ClickNarrowSteleChoice(canvas, buttons, buttons[1]);
+                Assert.That(submits, Is.EqualTo(1));
+                Assert.That(view.Step, Is.EqualTo(M15RollCallViewStep.Completed));
+                Assert.That(view.Panel.rect.height, Is.EqualTo(256f),
+                    "The next stage restores the original single-button layout.");
+            }
+            finally
+            {
+                view?.Dispose();
+                RpgUiLocalization.SetLanguage(oldLanguage);
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        private static void ClickNarrowSteleChoice(Canvas canvas, Button[] choices, Button activate)
+        {
+            if (SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.Null)
+            {
+                activate.onClick.Invoke();
+                return;
+            }
+            const int width = 320;
+            const int height = 800;
+            var cameraObject = new GameObject("M15 stele raycast camera", typeof(Camera));
+            var camera = cameraObject.GetComponent<Camera>();
+            var target = RenderTexture.GetTemporary(width, height, 0);
+            var scaler = canvas.GetComponent<CanvasScaler>();
+            var raycaster = canvas.GetComponent<GraphicRaycaster>();
+            RenderMode oldMode = canvas.renderMode;
+            Camera oldCamera = canvas.worldCamera;
+            float oldDistance = canvas.planeDistance;
+            float oldScale = canvas.scaleFactor;
+            bool oldScaler = scaler.enabled;
+            try
+            {
+                camera.enabled = false;
+                camera.orthographic = true;
+                camera.transform.position = new Vector3(0f, 0f, -10f);
+                camera.targetTexture = target;
+                canvas.renderMode = RenderMode.ScreenSpaceCamera;
+                canvas.worldCamera = camera;
+                canvas.planeDistance = 1f;
+                scaler.enabled = false;
+                canvas.scaleFactor = Mathf.Min(width / scaler.referenceResolution.x,
+                    height / scaler.referenceResolution.y);
+                Canvas.ForceUpdateCanvases();
+
+                var hits = new List<RaycastResult>();
+                var data = new PointerEventData(EventSystem.current)
+                    { button = PointerEventData.InputButton.Left };
+                GameObject Hit(Vector2 point)
+                {
+                    hits.Clear();
+                    data.position = point;
+                    raycaster.Raycast(data, hits);
+                    return hits.Count == 0 ? null :
+                        ExecuteEvents.GetEventHandler<IPointerClickHandler>(hits[0].gameObject);
+                }
+
+                var corners = new Vector3[4];
+                Vector2 chosen = default;
+                foreach (Button choice in choices)
+                {
+                    ((RectTransform)choice.transform).GetWorldCorners(corners);
+                    Vector2 low = RectTransformUtility.WorldToScreenPoint(camera, corners[0]);
+                    Vector2 high = RectTransformUtility.WorldToScreenPoint(camera, corners[2]);
+                    float midX = (low.x + high.x) * 0.5f;
+                    Assert.That(high.y - low.y, Is.GreaterThanOrEqualTo(27.9f), choice.name);
+                    Assert.That(low.x >= 0f && high.x <= width && low.y >= 0f && high.y <= height, Is.True);
+                    Assert.That(Hit(new Vector2(midX, low.y + 1f)), Is.SameAs(choice.gameObject));
+                    Assert.That(Hit(new Vector2(midX, high.y - 1f)), Is.SameAs(choice.gameObject));
+                    if (choice == activate)
+                        chosen = (low + high) * 0.5f;
+                }
+                Assert.That(Hit(chosen), Is.SameAs(activate.gameObject));
+                ExecuteEvents.Execute(activate.gameObject, data, ExecuteEvents.pointerClickHandler);
+            }
+            finally
+            {
+                canvas.renderMode = oldMode;
+                canvas.worldCamera = oldCamera;
+                canvas.planeDistance = oldDistance;
+                canvas.scaleFactor = oldScale;
+                scaler.enabled = oldScaler;
+                camera.targetTexture = null;
+                RenderTexture.ReleaseTemporary(target);
+                UnityEngine.Object.DestroyImmediate(cameraObject);
             }
         }
 
