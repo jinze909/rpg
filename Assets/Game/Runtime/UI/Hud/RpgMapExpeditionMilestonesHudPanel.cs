@@ -14,21 +14,31 @@ namespace Rpg.Runtime
     /// </summary>
     public sealed class RpgMapExpeditionMilestonesHudPanel : IDisposable
     {
+        public const float NarrowPortraitAspectThreshold = 0.60f;
+
+        private static readonly Vector2 LegacyModalSize = new Vector2(760f, 500f);
+        private static readonly Vector2 NarrowPortraitModalSize = new Vector2(1220f, 2020f);
+
         private readonly RpgMapSceneBootstrapper _bootstrapper;
         private readonly Dictionary<string, int> _localClaimOverlay =
             new Dictionary<string, int>(StringComparer.Ordinal);
         private readonly RpgMapExpeditionMilestoneService _milestoneService;
         private readonly GameObject _rootObject;
         private readonly Canvas _canvas;
+        private readonly RectTransform _modalRect;
+        private readonly RectTransform _rowsRect;
         private readonly Transform _rowContainer;
         private readonly Text _headerText;
         private readonly Text _summaryText;
         private readonly Text _statusText;
         private readonly Button _claimAllButton;
+        private readonly Text _claimAllButtonText;
         private readonly Button _filterButton;
+        private readonly Text _filterButtonText;
         private readonly Font _font;
         private readonly List<GameObject> _spawnedRows = new List<GameObject>();
         private RpgMapMilestoneSummary _lastMilestoneSummary;
+        private bool _isNarrowPortraitLayout;
         private bool _unclaimedOnly;
         private int _claimableCount;
         private int _claimedCount;
@@ -37,6 +47,7 @@ namespace Rpg.Runtime
 
         public bool IsVisible => !IsDisposed && _visible;
         public bool IsDisposed => _disposed || _rootObject == null;
+        public bool IsNarrowPortraitLayout => _isNarrowPortraitLayout;
         public bool UnclaimedOnly => _unclaimedOnly;
         public RpgMapMilestoneSummary LastMilestoneSummary => _lastMilestoneSummary;
         public int ClaimableSaltSilver => _lastMilestoneSummary.UnclaimedSaltSilverReward;
@@ -121,8 +132,9 @@ namespace Rpg.Runtime
                 _rootObject.transform,
                 "MilestonesModalBox",
                 new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
-                Vector2.zero, new Vector2(760f, 500f),
+                Vector2.zero, LegacyModalSize,
                 new Color(0.08f, 0.09f, 0.12f, 0.95f));
+            _modalRect = modal.GetComponent<RectTransform>();
 
             _headerText = CreateText(
                 modal.transform,
@@ -139,6 +151,7 @@ namespace Rpg.Runtime
                 _font,
                 interactable: false,
                 HandleClaimAllClicked);
+            _claimAllButtonText = _claimAllButton.GetComponentInChildren<Text>(true);
 
             _summaryText = CreateText(
                 modal.transform,
@@ -166,19 +179,91 @@ namespace Rpg.Runtime
                         TrySetUnclaimedOnly(!_unclaimedOnly);
                     }
                 });
+            _filterButtonText = _filterButton.GetComponentInChildren<Text>(true);
 
             var rowsGo = new GameObject("MilestoneRows", typeof(RectTransform));
             rowsGo.transform.SetParent(modal.transform, false);
-            var rowsRect = rowsGo.GetComponent<RectTransform>();
-            rowsRect.anchorMin = new Vector2(0.04f, 0.04f);
-            rowsRect.anchorMax = new Vector2(0.96f, 0.67f);
-            rowsRect.offsetMin = Vector2.zero;
-            rowsRect.offsetMax = Vector2.zero;
+            _rowsRect = rowsGo.GetComponent<RectTransform>();
+            _rowsRect.anchorMin = new Vector2(0.04f, 0.04f);
+            _rowsRect.anchorMax = new Vector2(0.96f, 0.67f);
+            _rowsRect.offsetMin = Vector2.zero;
+            _rowsRect.offsetMax = Vector2.zero;
             _rowContainer = rowsGo.transform;
+
+            ApplyLayoutForViewportAspect(ResolveCurrentViewportAspect());
 
             _visible = false;
             _rootObject.SetActive(false);
             Refresh();
+        }
+
+        public void ApplyLayoutForViewportAspect(float viewportAspect)
+        {
+            if (IsDisposed)
+            {
+                return;
+            }
+
+            bool narrow = !float.IsNaN(viewportAspect) &&
+                          !float.IsInfinity(viewportAspect) &&
+                          viewportAspect > 0f &&
+                          viewportAspect <= NarrowPortraitAspectThreshold;
+            _isNarrowPortraitLayout = narrow;
+
+            if (narrow)
+            {
+                _modalRect.sizeDelta = NarrowPortraitModalSize;
+                SetAnchors(_headerText.rectTransform, new Vector2(0.04f, 0.910f), new Vector2(0.96f, 0.970f));
+                _headerText.fontSize = 42;
+
+                SetAnchors((RectTransform)_claimAllButton.transform, new Vector2(0.04f, 0.845f), new Vector2(0.64f, 0.895f));
+                if (_claimAllButtonText != null)
+                {
+                    _claimAllButtonText.fontSize = 32;
+                }
+
+                SetAnchors((RectTransform)_filterButton.transform, new Vector2(0.66f, 0.845f), new Vector2(0.96f, 0.895f));
+                if (_filterButtonText != null)
+                {
+                    _filterButtonText.fontSize = 32;
+                }
+
+                SetAnchors(_summaryText.rectTransform, new Vector2(0.04f, 0.705f), new Vector2(0.96f, 0.835f));
+                _summaryText.fontSize = 30;
+
+                SetAnchors(_statusText.rectTransform, new Vector2(0.04f, 0.650f), new Vector2(0.96f, 0.695f));
+                _statusText.fontSize = 28;
+
+                SetAnchors(_rowsRect, new Vector2(0.04f, 0.030f), new Vector2(0.96f, 0.640f));
+            }
+            else
+            {
+                _modalRect.sizeDelta = LegacyModalSize;
+                SetAnchors(_headerText.rectTransform, new Vector2(0.04f, 0.89f), new Vector2(0.70f, 0.96f));
+                _headerText.fontSize = 15;
+
+                SetAnchors((RectTransform)_claimAllButton.transform, new Vector2(0.72f, 0.89f), new Vector2(0.96f, 0.96f));
+                if (_claimAllButtonText != null)
+                {
+                    _claimAllButtonText.fontSize = 12;
+                }
+
+                SetAnchors((RectTransform)_filterButton.transform, new Vector2(0.75f, 0.69f), new Vector2(0.96f, 0.76f));
+                if (_filterButtonText != null)
+                {
+                    _filterButtonText.fontSize = 12;
+                }
+
+                SetAnchors(_summaryText.rectTransform, new Vector2(0.04f, 0.77f), new Vector2(0.96f, 0.88f));
+                _summaryText.fontSize = 12;
+
+                SetAnchors(_statusText.rectTransform, new Vector2(0.04f, 0.69f), new Vector2(0.73f, 0.76f));
+                _statusText.fontSize = 12;
+
+                SetAnchors(_rowsRect, new Vector2(0.04f, 0.04f), new Vector2(0.96f, 0.67f));
+            }
+
+            RelayoutSpawnedRows();
         }
 
         public bool Show()
@@ -190,6 +275,7 @@ namespace Rpg.Runtime
 
             _visible = true;
             _rootObject.SetActive(true);
+            ApplyLayoutForViewportAspect(ResolveCurrentViewportAspect());
             Refresh();
             return true;
         }
@@ -269,11 +355,13 @@ namespace Rpg.Runtime
                                 _lastMilestoneSummary.SummaryLineZh;
 
             UpdateClaimButtonState();
-            _filterButton.GetComponentInChildren<Text>(true).text =
-                _unclaimedOnly ? "显示：未领取" : "显示：全部";
+            if (_filterButtonText != null)
+            {
+                _filterButtonText.text = _unclaimedOnly ? "显示：未领取" : "显示：全部";
+            }
 
-            const float rowHeight = 32f;
-            const float spacing = 5f;
+            float rowHeight = _isNarrowPortraitLayout ? 140f : 32f;
+            float spacing = _isNarrowPortraitLayout ? 14f : 5f;
             int rowIndex = 0;
 
             for (int i = 0; i < statuses.Count; i++)
@@ -388,10 +476,9 @@ namespace Rpg.Runtime
                     : new Color(0.16f, 0.17f, 0.20f, 0.70f);
             }
 
-            Text txt = _claimAllButton.GetComponentInChildren<Text>();
-            if (txt != null)
+            if (_claimAllButtonText != null)
             {
-                txt.text = canClaim
+                _claimAllButtonText.text = canClaim
                     ? "领取奖励（" + _claimableCount + "｜+" + _lastMilestoneSummary.UnclaimedSaltSilverReward + "盐银）"
                     : "暂无可领";
             }
@@ -415,15 +502,69 @@ namespace Rpg.Runtime
             rect.sizeDelta = new Vector2(0f, height);
             rowGo.GetComponent<Image>().color = background;
 
+            Vector2 labelMin = _isNarrowPortraitLayout ? new Vector2(0.025f, 0.06f) : new Vector2(0.02f, 0.05f);
+            Vector2 labelMax = _isNarrowPortraitLayout ? new Vector2(0.975f, 0.94f) : new Vector2(0.98f, 0.95f);
+            int rowFontSize = _isNarrowPortraitLayout ? 28 : 11;
+
             Text text = CreateText(
                 rowGo.transform,
                 "Label",
-                new Vector2(0.02f, 0.05f), new Vector2(0.98f, 0.95f),
-                _font, 11, TextAnchor.MiddleLeft,
+                labelMin, labelMax,
+                _font, rowFontSize, TextAnchor.MiddleLeft,
                 Color.white);
             text.text = label;
 
             _spawnedRows.Add(rowGo);
+        }
+
+        private void RelayoutSpawnedRows()
+        {
+            float rowHeight = _isNarrowPortraitLayout ? 140f : 32f;
+            float spacing = _isNarrowPortraitLayout ? 14f : 5f;
+            int rowFontSize = _isNarrowPortraitLayout ? 28 : 11;
+            Vector2 labelMin = _isNarrowPortraitLayout ? new Vector2(0.025f, 0.06f) : new Vector2(0.02f, 0.05f);
+            Vector2 labelMax = _isNarrowPortraitLayout ? new Vector2(0.975f, 0.94f) : new Vector2(0.98f, 0.95f);
+
+            for (int i = 0; i < _spawnedRows.Count; i++)
+            {
+                GameObject rowGo = _spawnedRows[i];
+                if (rowGo == null)
+                {
+                    continue;
+                }
+
+                var rect = rowGo.GetComponent<RectTransform>();
+                if (rect != null)
+                {
+                    rect.anchoredPosition = new Vector2(0f, -(i * (rowHeight + spacing)));
+                    rect.sizeDelta = new Vector2(0f, rowHeight);
+                }
+
+                Text text = rowGo.GetComponentInChildren<Text>(true);
+                if (text != null)
+                {
+                    SetAnchors(text.rectTransform, labelMin, labelMax);
+                    text.fontSize = rowFontSize;
+                }
+            }
+        }
+
+        private static float ResolveCurrentViewportAspect()
+        {
+            return Screen.height > 0 ? (float)Screen.width / Screen.height : 16f / 9f;
+        }
+
+        private static void SetAnchors(RectTransform rect, Vector2 anchorMin, Vector2 anchorMax)
+        {
+            if (rect == null)
+            {
+                return;
+            }
+
+            rect.anchorMin = anchorMin;
+            rect.anchorMax = anchorMax;
+            rect.offsetMin = Vector2.zero;
+            rect.offsetMax = Vector2.zero;
         }
 
         private void ClearRows()
