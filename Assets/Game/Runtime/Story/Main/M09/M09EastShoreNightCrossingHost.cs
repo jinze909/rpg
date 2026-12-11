@@ -167,7 +167,10 @@ namespace Rpg.Runtime
                 // overwritten by this panel.
                 !RuiyaStillUnsettled() ||
                 !IsCurrentVoyage(submittingView) || !LiveTransferCountsMatch(
-                    allowVerifiedBoardingConsumption: true))
+                    allowVerifiedBoardingConsumption: true) ||
+                // The transfer-count callbacks may replay the voyage, so the
+                // voyage is checked again after them; not a duplicate.
+                !IsCurrentVoyage(submittingView))
                 throw new InvalidOperationException(
                     "Night crossing outcome cannot be committed while scene is not ready.");
 
