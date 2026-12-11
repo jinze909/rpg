@@ -230,13 +230,29 @@ namespace Rpg.Tests.Editor
                 Assert.That(view.Pager.HasMorePages, Is.True);
                 var nextRect = (RectTransform)view.Pager.NextButton.transform;
                 var nextText = view.Pager.NextButton.GetComponentInChildren<Text>();
-                Assert.That(nextRect.sizeDelta, Is.EqualTo(new Vector2(124f, 38f)));
-                Assert.That(nextText.fontSize, Is.EqualTo(24));
-                Assert.That(nextText.resizeTextMaxSize, Is.EqualTo(24));
+                var pageRect = view.Pager.PageText.rectTransform;
+                Assert.That(nextRect.pivot, Is.EqualTo(new Vector2(1f, 1f)));
+                Assert.That(nextRect.sizeDelta, Is.EqualTo(new Vector2(180f, 72f)));
+                Assert.That(nextRect.rect.height / 3f, Is.GreaterThanOrEqualTo(24f));
+                Assert.That(nextText.fontSize, Is.EqualTo(30));
+                Assert.That(nextText.resizeTextMaxSize, Is.EqualTo(30));
+                Assert.That(nextRect.anchoredPosition.x,
+                    Is.LessThan(view.Panel.rect.width * 0.5f));
+                Assert.That(nextRect.anchoredPosition.y,
+                    Is.LessThan(pageRect.anchoredPosition.y - pageRect.rect.height * 0.5f));
                 AssertNativePortraitRender(canvas,
                     new[] { view.Pager.NextButton },
-                    new[] { (view.Heading, 9), (nextText, 7) });
+                    new[] { (view.Heading, 9), (nextText, 9) });
                 RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "m08-truth-portrait-reading" + suffix, 320, 800);
+
+                // Exercise real Next button paging and verify stage/text/write invariants.
+                string readingFullText = view.Pager.FullText;
+                Assert.That(view.Pager.PageIndex, Is.Zero);
+                view.Pager.NextButton.onClick.Invoke();
+                Assert.That(view.Pager.PageIndex, Is.EqualTo(1));
+                Assert.That(view.Pager.FullText, Is.EqualTo(readingFullText));
+                Assert.That(session.Stage, Is.EqualTo(M08DockTruthStage.AwaitingTruth));
+                Assert.That(writes, Is.Zero);
 
                 // Finish reading, hear Shen Li's truth, and verify 3 stacked response buttons.
                 view.Pager.FinishAll();
@@ -296,10 +312,11 @@ namespace Rpg.Tests.Editor
                 Assert.That(hearText.fontSize, Is.EqualTo(15));
                 Assert.That(hearText.resizeTextMaxSize, Is.EqualTo(15));
                 Assert.That(((RectTransform)view.FinishButton.transform).sizeDelta, Is.EqualTo(new Vector2(388f, 34f)));
+                Assert.That(nextRect.pivot, Is.EqualTo(new Vector2(0.5f, 0.5f)));
                 Assert.That(nextRect.sizeDelta, Is.EqualTo(new Vector2(64f, 26f)));
                 Assert.That(nextText.fontSize, Is.EqualTo(14));
                 Assert.That(nextText.resizeTextMaxSize, Is.EqualTo(14));
-                RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "m08-truth-legacy-layout" + suffix, 320, 800);
+                RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "m08-truth-legacy-layout" + suffix, 960, 540);
 
                 // Return to portrait, pick a response, and verify FinishButton geometry and commit.
                 view.LayoutForViewportAspect(320f / 800f);
@@ -373,7 +390,8 @@ namespace Rpg.Tests.Editor
                     Vector2 low = RectTransformUtility.WorldToScreenPoint(camera, corners[0]);
                     Vector2 high = RectTransformUtility.WorldToScreenPoint(camera, corners[2]);
                     Assert.That(low.x >= 0f && high.x <= 320f && low.y >= 0f && high.y <= 800f &&
-                        high.y - low.y > 2f, Is.True, button.name + " must fit the evidence viewport.");
+                        high.y - low.y >= 23.5f, Is.True,
+                        button.name + " must fit the evidence viewport and meet the 24px touch floor.");
                     foreach (float y in new[] { low.y + 1f, high.y - 1f })
                     {
                         data.position = new Vector2((low.x + high.x) * 0.5f, y);

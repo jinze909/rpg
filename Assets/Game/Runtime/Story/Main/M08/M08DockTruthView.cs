@@ -141,30 +141,31 @@ namespace Rpg.Runtime
             SetRect(heading.rectTransform, 0f, portrait ? 332f : 98f, 842f, portrait ? 56f : 28f);
             SetType(heading, portrait ? 32 : 19);
 
-            SetRect(body.rectTransform, 0f, portrait ? 130f : 20f, 842f, portrait ? 320f : 120f);
+            SetRect(body.rectTransform, 0f, portrait ? 144f : 20f, 842f, portrait ? 296f : 120f);
             SetType(body, portrait ? 29 : 15);
 
-            SetRect((RectTransform)hearButton.transform, 0f, portrait ? -104f : -83f,
+            SetRect((RectTransform)hearButton.transform, 0f, portrait ? -114f : -83f,
                 portrait ? 842f : 418f, portrait ? 72f : 38f);
             SetType(hearLabel, portrait ? 28 : 15);
 
             for (int i = 0; i < responseButtons.Length; i++)
             {
                 float x = portrait ? 0f : (-286f + 286f * i);
-                float y = portrait ? (-104f - 86f * i) : -83f;
+                float y = portrait ? (-114f - 86f * i) : -83f;
                 SetRect((RectTransform)responseButtons[i].transform, x, y,
                     portrait ? 842f : 280f, portrait ? 72f : 38f);
                 SetType(responseLabels[i], portrait ? 28 : 14);
             }
 
-            SetRect((RectTransform)finishButton.transform, 0f, portrait ? -104f : -105f,
+            SetRect((RectTransform)finishButton.transform, 0f, portrait ? -114f : -105f,
                 portrait ? 842f : 388f, portrait ? 72f : 34f);
             SetType(finishLabel, portrait ? 28 : 15);
 
-            var next = pager.NextButton;
-            ((RectTransform)next.transform).sizeDelta = portrait
-                ? new Vector2(124f, 38f) : new Vector2(64f, 26f);
-            SetType(nextLabel, portrait ? 24 : 14);
+            var nextRect = (RectTransform)pager.NextButton.transform;
+            nextRect.pivot = portrait ? new Vector2(1f, 1f) : new Vector2(0.5f, 0.5f);
+            nextRect.sizeDelta = portrait
+                ? new Vector2(180f, 72f) : new Vector2(64f, 26f);
+            SetType(nextLabel, portrait ? 30 : 14);
             pager.Sync();
         }
 
