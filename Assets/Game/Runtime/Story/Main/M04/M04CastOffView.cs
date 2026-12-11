@@ -17,21 +17,26 @@ namespace Rpg.Runtime
         private readonly Action<string, int> write;
         private readonly GameObject canvasObject;
         private readonly RectTransform panel;
+        private readonly RectTransform panelBorder;
+        private readonly RectTransform panelBacking;
         private readonly RpgPixelArtManifest artManifest;
         private readonly Image statusIcon;
         private readonly Text heading;
         private readonly Text details;
         private readonly Text actionLabel;
+        private readonly Text nextLabel;
         private readonly Button castOffButton;
         private Action onSailed;
         private bool transitioning;
         private bool completed;
         private bool disposed;
+        private bool? portraitLayout;
         private RpgDialoguePager pager;
 
         public Button CastOffButton => castOffButton;
         /// <summary>Reads the cast-off briefing a page at a time.</summary>
         public RpgDialoguePager Pager => pager;
+        public Text Heading => heading;
         public Text Details => details;
         public RectTransform Panel => panel;
         public Image StatusIcon => statusIcon;
@@ -54,12 +59,12 @@ namespace Rpg.Runtime
             panel.anchorMin = panel.anchorMax = new Vector2(0.5f, 0f);
             panel.sizeDelta = new Vector2(912f, 196f);
             panel.anchoredPosition = new Vector2(0f, 107f);
-            RpgUiTheme.CreatePanel(panel, "M04 cast off border",
+            panelBorder = RpgUiTheme.CreatePanel(panel, "M04 cast off border",
                 new Vector2(912f, 196f),
-                new Color(0.66f, 0.59f, 0.43f, 1f));
-            RpgUiTheme.CreatePanel(panel, "M04 cast off dark backing",
+                new Color(0.66f, 0.59f, 0.43f, 1f)).rectTransform;
+            panelBacking = RpgUiTheme.CreatePanel(panel, "M04 cast off dark backing",
                 new Vector2(908f, 192f),
-                new Color(0.06f, 0.09f, 0.12f, 0.97f));
+                new Color(0.06f, 0.09f, 0.12f, 0.97f)).rectTransform;
             statusIcon = RpgStoryArtResolver.CreateOrUpdatePixelIcon(
                 panel, "M04 cast off lantern",
                 new Vector2(-376f, 20f), new Vector2(96f, 96f),
@@ -82,6 +87,9 @@ namespace Rpg.Runtime
             // (no best-fit shrinking); the cast-off control waits for it.
             details.resizeTextForBestFit = false;
             pager = RpgDialoguePager.Attach(details);
+            nextLabel = pager.NextButton != null
+                ? pager.NextButton.GetComponentInChildren<Text>()
+                : null;
             pager.PageTurned += () =>
             {
                 if (!disposed && !CanvasDestroyed())
@@ -105,6 +113,55 @@ namespace Rpg.Runtime
             if (float.IsNaN(aspect) || float.IsInfinity(aspect) || aspect <= 0f)
                 return;
             RpgUiTheme.ApplyViewportAspectScale(panel, aspect);
+            bool portrait = aspect <= 0.60f;
+            if (portraitLayout == portrait)
+                return;
+            portraitLayout = portrait;
+
+            float width = portrait ? 904f : 912f;
+            float height = portrait ? 720f : 196f;
+            panel.sizeDelta = panelBorder.sizeDelta = new Vector2(width, height);
+            panelBacking.sizeDelta = new Vector2(width - 4f, height - 4f);
+            panel.anchoredPosition = new Vector2(0f, portrait ? 370f : 107f);
+
+            if (statusIcon != null)
+                SetRect(statusIcon.rectTransform, portrait ? -356f : -376f,
+                    portrait ? 286f : 20f, 96f, 96f);
+
+            SetRect(heading.rectTransform, portrait ? 74f : 64f, portrait ? 286f : 71f,
+                portrait ? 700f : 707f, portrait ? 64f : 35f);
+            SetType(heading, portrait ? 34 : 21);
+
+            SetRect(details.rectTransform, portrait ? 0f : 64f, portrait ? 26f : 8f,
+                portrait ? 840f : 710f, portrait ? 396f : 95f);
+            SetType(details, portrait ? 30 : 17);
+
+            SetRect((RectTransform)castOffButton.transform, portrait ? 0f : 310f,
+                portrait ? -280f : -74f, portrait ? 840f : 220f, portrait ? 84f : 36f);
+            SetType(actionLabel, portrait ? 32 : 16);
+
+            if (pager != null && pager.NextButton != null)
+            {
+                var nextRect = (RectTransform)pager.NextButton.transform;
+                nextRect.pivot = portrait ? new Vector2(1f, 1f) : new Vector2(0.5f, 0.5f);
+                nextRect.sizeDelta = portrait ? new Vector2(180f, 72f) : new Vector2(64f, 26f);
+                if (nextLabel != null)
+                    SetType(nextLabel, portrait ? 30 : 14);
+                pager.ReserveNextControlFooter = portrait;
+                pager.Sync();
+            }
+        }
+
+        private static void SetRect(RectTransform rect, float x, float y, float width, float height)
+        {
+            rect.anchoredPosition = new Vector2(x, y);
+            rect.sizeDelta = new Vector2(width, height);
+        }
+
+        private static void SetType(Text label, int size)
+        {
+            label.fontSize = size;
+            label.resizeTextMaxSize = size;
         }
 
         public void Refresh()
@@ -150,8 +207,9 @@ namespace Rpg.Runtime
 
         private bool CanvasDestroyed()
         {
-            return canvasObject == null || panel == null || heading == null ||
-                details == null || castOffButton == null || actionLabel == null;
+            return canvasObject == null || panel == null || panelBorder == null ||
+                panelBacking == null || heading == null || details == null ||
+                castOffButton == null || actionLabel == null;
         }
 
         private Sprite ResolveStatusSprite(bool ready)
