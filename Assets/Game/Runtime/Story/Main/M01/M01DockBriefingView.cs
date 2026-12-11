@@ -14,7 +14,9 @@ namespace Rpg.Runtime
     {
         private readonly M01DockBriefing briefing;
         private readonly GameObject canvasObject;
+        private readonly RectTransform backdrop;
         private readonly RectTransform authoredView;
+        private readonly RectTransform paper;
         private readonly RpgPixelArtManifest artManifest;
         private readonly Image stageIcon;
         // On location only: the dark frame behind the portrait, shown only
@@ -28,11 +30,14 @@ namespace Rpg.Runtime
         private readonly Text advanceLabel;
         private readonly Image choicePanel;
         private Action onFinished;
+        private bool portraitLayout;
         private bool delivered;
         private bool disposed;
 
         public M01DockStage Stage => briefing.Stage;
         public M01VoyageLead? InspectedLead => briefing.InspectedLead;
+        public RectTransform AuthoredPanel => authoredView;
+        public Text Heading => heading;
         public Text Dialogue => dialogue;
         public Image StageIcon => stageIcon;
         public Button AdvanceButton => advanceButton;
@@ -76,6 +81,10 @@ namespace Rpg.Runtime
             canvasObject = RpgUiTheme.CreateOverlayCanvas(
                 parent, "M01 dock briefing canvas", 122, out authoredView,
                 new Color(0.05f, 0.07f, 0.08f, 0.98f));
+            backdrop = canvasObject.transform.Find(
+                "M01 dock briefing canvas backdrop") as RectTransform;
+            paper = authoredView.Find(
+                "M01 dock briefing canvas paper") as RectTransform;
 
             Color buttonColor = RpgUiTheme.CardButtonColor;
             if (onLocation)
@@ -188,6 +197,56 @@ namespace Rpg.Runtime
             if (float.IsNaN(aspect) || float.IsInfinity(aspect) || aspect <= 0f)
                 return;
             RpgUiTheme.ApplyViewportAspectScale(authoredView, aspect);
+            if (OnLocation)
+                return;
+
+            bool portrait = aspect <= 0.60f;
+            if (portraitLayout == portrait)
+                return;
+            portraitLayout = portrait;
+
+            if (backdrop != null)
+                backdrop.sizeDelta = new Vector2(950f, portrait ? 1520f : 530f);
+            authoredView.sizeDelta = new Vector2(960f, portrait ? 1480f : 540f);
+            if (paper != null)
+                paper.sizeDelta = new Vector2(920f, portrait ? 1440f : 515f);
+
+            if (stageIcon != null)
+                SetRect(stageIcon.rectTransform, portrait ? -352f : -346f,
+                    portrait ? 620f : 76f, 112f, 112f);
+
+            SetRect(heading.rectTransform, portrait ? 74f : 0f, portrait ? 620f : 216f,
+                portrait ? 692f : 830f, portrait ? 96f : 50f);
+            SetType(heading, portrait ? 34 : 25);
+
+            SetRect(dialogue.rectTransform, portrait ? 0f : 72f, portrait ? 240f : 76f,
+                portrait ? 840f : 686f, portrait ? 590f : 235f);
+            SetType(dialogue, portrait ? 27 : 20);
+            dialogue.alignment = portrait ? TextAnchor.UpperLeft : TextAnchor.MiddleLeft;
+
+            for (int i = 0; i < choices.Length; i++)
+            {
+                float y = portrait ? -130f - i * 108f : -72f - 59f * i;
+                SetRect((RectTransform)choices[i].transform, 0f, y,
+                    portrait ? 840f : 820f, portrait ? 92f : 48f);
+                SetType(choiceLabels[i], portrait ? 28 : 17);
+            }
+
+            SetRect((RectTransform)advanceButton.transform, 0f, portrait ? -520f : -227f,
+                portrait ? 840f : 440f, portrait ? 92f : 45f);
+            SetType(advanceLabel, portrait ? 30 : 17);
+        }
+
+        private static void SetRect(RectTransform rect, float x, float y, float w, float h)
+        {
+            rect.anchoredPosition = new Vector2(x, y);
+            rect.sizeDelta = new Vector2(w, h);
+        }
+
+        private static void SetType(Text label, int size)
+        {
+            label.resizeTextForBestFit = false;
+            label.fontSize = size;
         }
 
         public void Refresh()
