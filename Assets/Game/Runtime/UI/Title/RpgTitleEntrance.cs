@@ -53,7 +53,7 @@ namespace Rpg.Runtime
 
         public bool IsTitleMenuVisible =>
             entryCanvas != null && entryCanvas.isActiveAndEnabled && currentPrelude == null &&
-            currentMemorial == null && sceneLoad == null && !checkpointLoading;
+            currentMemorial == null && currentResume == null && sceneLoad == null && !checkpointLoading;
 
         public bool SceneLoadRequested => sceneLoad != null;
         internal AsyncOperation PendingSceneLoad => sceneLoad;
@@ -75,6 +75,22 @@ namespace Rpg.Runtime
         private Canvas entryCanvas;
         private WhitewaterPrelude currentPrelude;
         private M00MemorialSquare currentMemorial;
+        // The saved story picked up again by Continue (voyage home or the
+        // post-M07 campaign entry). Facts stay in Makinom; this only owns
+        // the running scene objects, like currentMemorial.
+        private ReturnOpeningContinuation currentResume;
+        // Continue exists only while the saved facts name a resume point;
+        // otherwise the button is not created, so navigation cannot reach it.
+        private Button continueButton;
+        private RectTransform continueRect;
+        private Text continueText;
+        private ReturnStoryResumePoint offeredResume;
+        // Begin the story over a resume point asks first (modal, built only
+        // while shown).
+        private GameObject startOverDialog;
+        private RectTransform startOverCard;
+        private Text startOverMessage, startOverConfirmText, startOverBackText;
+        private Button startOverConfirmButton, startOverBackButton;
         // A UGUI Submit that closes S00 can be the same gamepad-A event
         // read by the entry menu on that frame. Do not treat it as a second
         // request to reopen the prologue or start a developer scene load.
@@ -95,6 +111,15 @@ namespace Rpg.Runtime
         public string ReturnSummaryText => outcomeText != null ? outcomeText.text : string.Empty;
         public bool MemorialSquareOpen => currentMemorial != null;
         public M00MemorialSquare CurrentMemorialSquare => currentMemorial;
+        /// <summary>Where Continue would pick the story up (None hides Continue).</summary>
+        public ReturnStoryResumePoint OfferedResumePoint => offeredResume;
+        /// <summary>The Continue button while it is offered; null otherwise.</summary>
+        public Button ContinueButton => continueButton;
+        /// <summary>The story picked up by Continue while it runs; null otherwise.</summary>
+        public ReturnOpeningContinuation CurrentResume => currentResume;
+        public bool StartOverConfirmationOpen => startOverDialog != null;
+        public Button StartOverConfirmButton => startOverConfirmButton;
+        public Button StartOverBackButton => startOverBackButton;
 
         private void Awake()
         {
@@ -163,7 +188,7 @@ namespace Rpg.Runtime
             prologueRect.sizeDelta = new Vector2(254f, 36f);
             prologueObject.GetComponent<Image>().color = new Color(0.15f, 0.24f, 0.30f);
             prologueButton = prologueObject.GetComponent<Button>();
-            prologueButton.onClick.AddListener(OpenPrelude);
+            prologueButton.onClick.AddListener(BeginStoryFromTitle);
             var prologueLabel = RpgUiLabels.AddLabel(prologueRect,
                 RpgUiLocalization.Get("entry.whitewater_prologue"), 17,
                 new Color(0.98f, 0.80f, 0.52f), Vector2.zero, new Vector2(242f, 33f));
@@ -229,6 +254,8 @@ namespace Rpg.Runtime
             languageText.text = RpgUiLocalization.Get("action.language");
             RefreshPreludeProgress(true);
             RefreshCheckpointControls();
+            RefreshContinueText();
+            RefreshStartOverConfirmationText();
         }
 
         // S00 only records what the player ACTUALLY reached in Makinom.
@@ -325,6 +352,11 @@ namespace Rpg.Runtime
         {
             var save = Focusable(saveCheckpointButton) ? saveCheckpointButton : null;
             var load = Focusable(loadCheckpointButton) ? loadCheckpointButton : null;
+            if (continueButton != null)
+            {
+                ConfigureContinueNavigation(ultrawide, save, load);
+                return;
+            }
             if (ultrawide)
             {
                 // Match the two-column layout: story on the left, language,
@@ -405,6 +437,101 @@ namespace Rpg.Runtime
         }
 
 
+        // Continue sits directly above Begin the story and is the story
+        // column's first stop: Language -> Continue -> Begin -> Sound,
+        // wrapping; on 32:9 the two story buttons share the left column and
+        // every settings button returns left to Continue.
+        private void ConfigureContinueNavigation(bool ultrawide, Button save, Button load)
+        {
+            if (ultrawide)
+            {
+                continueButton.navigation = new Navigation
+                {
+                    mode = Navigation.Mode.Explicit,
+                    selectOnUp = prologueButton,
+                    selectOnDown = prologueButton,
+                    selectOnRight = languageButton
+                };
+                prologueButton.navigation = new Navigation
+                {
+                    mode = Navigation.Mode.Explicit,
+                    selectOnUp = continueButton,
+                    selectOnDown = continueButton,
+                    selectOnRight = sfxButton
+                };
+                languageButton.navigation = new Navigation
+                {
+                    mode = Navigation.Mode.Explicit,
+                    selectOnLeft = continueButton,
+                    selectOnDown = sfxButton
+                };
+                sfxButton.navigation = new Navigation
+                {
+                    mode = Navigation.Mode.Explicit,
+                    selectOnLeft = prologueButton,
+                    selectOnUp = languageButton,
+                    selectOnDown = save ?? load
+                };
+                saveCheckpointButton.navigation = new Navigation
+                {
+                    mode = Navigation.Mode.Explicit,
+                    selectOnLeft = prologueButton,
+                    selectOnRight = load,
+                    selectOnUp = sfxButton
+                };
+                loadCheckpointButton.navigation = new Navigation
+                {
+                    mode = Navigation.Mode.Explicit,
+                    selectOnLeft = save ?? prologueButton,
+                    selectOnUp = sfxButton
+                };
+                return;
+            }
+
+            continueButton.navigation = new Navigation
+            {
+                mode = Navigation.Mode.Explicit,
+                selectOnUp = languageButton,
+                selectOnDown = prologueButton
+            };
+            prologueButton.navigation = new Navigation
+            {
+                mode = Navigation.Mode.Explicit,
+                selectOnUp = continueButton,
+                selectOnDown = sfxButton
+            };
+            sfxButton.navigation = new Navigation
+            {
+                mode = Navigation.Mode.Explicit,
+                selectOnUp = prologueButton,
+                selectOnDown = languageButton
+            };
+            languageButton.navigation = new Navigation
+            {
+                mode = Navigation.Mode.Explicit,
+                selectOnUp = sfxButton,
+                selectOnDown = continueButton,
+                selectOnLeft = save ?? load,
+                selectOnRight = load ?? save
+            };
+            saveCheckpointButton.navigation = new Navigation
+            {
+                mode = Navigation.Mode.Explicit,
+                selectOnLeft = load ?? languageButton,
+                selectOnRight = languageButton,
+                selectOnUp = sfxButton,
+                selectOnDown = continueButton
+            };
+            loadCheckpointButton.navigation = new Navigation
+            {
+                mode = Navigation.Mode.Explicit,
+                selectOnLeft = languageButton,
+                selectOnRight = save ?? languageButton,
+                selectOnUp = sfxButton,
+                selectOnDown = continueButton
+            };
+        }
+
         private static bool Focusable(Button button) =>
             button != null && button.IsActive() && button.IsInteractable();
 
@@ -428,14 +555,14 @@ namespace Rpg.Runtime
                 (events.currentSelectedGameObject != null && events.currentSelectedGameObject != selected))
                 return;
 
-            Button fallback = retiringLoad && Focusable(saveCheckpointButton) ? saveCheckpointButton : prologueButton;
+            Button fallback = retiringLoad && Focusable(saveCheckpointButton) ? saveCheckpointButton : DefaultStoryButton;
             if (Focusable(fallback))
                 events.SetSelectedGameObject(fallback.gameObject);
         }
 
         private bool CheckpointReady =>
             entryCanvas != null && entryCanvas.isActiveAndEnabled && sceneLoad == null &&
-            currentPrelude == null && currentMemorial == null &&
+            currentPrelude == null && currentMemorial == null && currentResume == null &&
             lastOpeningExitFrame != Time.frameCount &&
             SceneManager.GetActiveScene().name == BootstrapSceneName &&
             Maki.Initialized && ORK.Initialized && Maki.Game?.Variables != null;
@@ -591,6 +718,8 @@ namespace Rpg.Runtime
             RefreshReturnOutcome(true);
             RefreshPreludeProgress(true);
             RefreshCheckpointControls();
+            // The loaded checkpoint may name a different resume point.
+            RefreshContinueOffer();
         }
 
         private void OnDestroy()
@@ -623,9 +752,11 @@ namespace Rpg.Runtime
         {
             // A real selection allows the standard UI Submit mapping (Enter / pad A)
             // without inventing a parallel focus/navigation implementation.
-            // "Begin the story" is the title's default focus.
+            // Continue, when a saved story can be picked up, else "Begin the
+            // story", is the title's default focus.
+            RefreshContinueOffer();
             if (EventSystem.current != null)
-                EventSystem.current.SetSelectedGameObject(prologueButton.gameObject);
+                EventSystem.current.SetSelectedGameObject(DefaultStoryButton.gameObject);
             RefreshReturnOutcome();
         }
 
@@ -660,8 +791,20 @@ namespace Rpg.Runtime
             titleText.resizeTextMaxSize = titleText.fontSize;
             Place(subtitleText.rectTransform, 0f, compact ? 130f : 104f * k, compact ? 340f : 560f, 24f);
             Place(titleRule.rectTransform, 0f, compact ? 113f : 88f * k, compact ? 220f : 300f, 2f);
-            Place(menuPanel.rectTransform, 0f, compact ? 21f : 16f * k, column + 34f, 84f);
-            Place(prologueRect, 0f, compact ? 21f : 16f * k, column, 52f);
+            bool offersContinue = continueRect != null;
+            if (offersContinue)
+            {
+                // Continue above Begin inside one taller menu panel, kept
+                // between the title rule and the control hint.
+                Place(menuPanel.rectTransform, 0f, compact ? 36f : 6f * k, column + 34f, compact ? 136f : 144f);
+                Place(continueRect, 0f, compact ? 66f : 36f * k, column, 52f);
+                Place(prologueRect, 0f, compact ? 6f : -24f * k, column, 52f);
+            }
+            else
+            {
+                Place(menuPanel.rectTransform, 0f, compact ? 21f : 16f * k, column + 34f, 84f);
+                Place(prologueRect, 0f, compact ? 21f : 16f * k, column, 52f);
+            }
             var prologueLabel = prologueButton.GetComponentInChildren<Text>();
             if (prologueLabel != null)
             {
@@ -673,6 +816,14 @@ namespace Rpg.Runtime
                 prologueLabel.resizeTextMinSize = narrowPortrait ? 15 : 12;
                 prologueLabel.resizeTextMaxSize = narrowPortrait ? 21 : 17;
                 prologueLabel.color = narrowPortrait ? new Color(0.99f, 0.95f, 0.84f, 1f) : Brass;
+            }
+            if (continueText != null)
+            {
+                continueText.rectTransform.sizeDelta = new Vector2(column - 20f, narrowPortrait ? 28f : 46f);
+                continueText.fontSize = narrowPortrait ? 20 : 17;
+                continueText.resizeTextMinSize = narrowPortrait ? 15 : 12;
+                continueText.resizeTextMaxSize = narrowPortrait ? 21 : 17;
+                continueText.color = narrowPortrait ? new Color(0.99f, 0.95f, 0.84f, 1f) : Brass;
             }
             Place(footerText.rectTransform, 0f, compact ? -75f : -95f * k, compact ? 320f : 460f, 30f);
             footerText.fontSize = narrowPortrait ? 18 : compact ? 12 : 14;
@@ -710,9 +861,20 @@ namespace Rpg.Runtime
             {
                 Place(titleText.rectTransform, -270f, 115f, 520f, 50f);
                 Place(subtitleText.rectTransform, -270f, 66f, 520f, 24f);
-                Place(prologueRect, -270f, 20f, 460f, 52f);
-                Place(footerText.rectTransform, -270f, -30f, 440f, 30f);
-                Place(outcomeText.rectTransform, -270f, -100f, 500f, 64f);
+                if (offersContinue)
+                {
+                    // Both story buttons stay in the left column.
+                    Place(continueRect, -270f, 20f, 460f, 52f);
+                    Place(prologueRect, -270f, -38f, 460f, 52f);
+                    Place(footerText.rectTransform, -270f, -88f, 440f, 30f);
+                    Place(outcomeText.rectTransform, -270f, -150f, 500f, 64f);
+                }
+                else
+                {
+                    Place(prologueRect, -270f, 20f, 460f, 52f);
+                    Place(footerText.rectTransform, -270f, -30f, 440f, 30f);
+                    Place(outcomeText.rectTransform, -270f, -100f, 500f, 64f);
+                }
 
                 Place(languageRect, 300f, 66f, 168f, 32f);
                 Place(sfxRect, 300f, 12f, 280f, 38f);
@@ -721,6 +883,8 @@ namespace Rpg.Runtime
             }
 
             ConfigureEntrySettingsNavigation(ultrawide);
+            if (startOverCard != null)
+                startOverCard.localScale = new Vector3(titleControlScale, titleControlScale, 1f);
         }
 
         private void ApplyUtilityTextLegibility(bool narrowPortrait)
@@ -879,7 +1043,7 @@ namespace Rpg.Runtime
         {
             RefreshTitleAtmosphere();
             // Keep ownership of the story objects without polling the hidden Entry UI.
-            if (currentPrelude != null || currentMemorial != null)
+            if (currentPrelude != null || currentMemorial != null || currentResume != null)
                 return;
 
             // ORK can create or reactivate its own EventSystem after this
@@ -901,8 +1065,12 @@ namespace Rpg.Runtime
                 RefreshReturnOutcome();
                 RefreshPreludeProgress();
                 RefreshCheckpointControls();
+                RefreshContinueOffer();
                 nextOutcomeRefreshAt = Time.unscaledTime + OutcomeRefreshInterval;
             }
+            // Esc / pad B backs out of the start-over question.
+            if (startOverDialog != null && UiCancelPressed())
+                CloseStartOverConfirmation(true);
             float aspect = (float)Screen.width / Mathf.Max(Screen.height, 1);
             if (!Mathf.Approximately(aspect, layoutAspect))
                 LayoutForViewportAspect(aspect);
@@ -913,9 +1081,9 @@ namespace Rpg.Runtime
 
         public void OpenPrelude()
         {
-            if (checkpointLoading || currentPrelude != null || currentMemorial != null || sceneLoad != null ||
-                lastOpeningExitFrame == Time.frameCount)
+            if (!CanOpenStory)
                 return;
+            CloseStartOverConfirmation(false);
             // Confirmation applies to this visit to the entry screen.
             HideCheckpointSeal();
             confirmCheckpointOverwrite = confirmCheckpointLoad = checkpointSaved = checkpointReadFailed = false;
@@ -943,16 +1111,290 @@ namespace Rpg.Runtime
                         lastOpeningExitFrame = Time.frameCount;
                         currentMemorial = null;
                         entryCanvas.gameObject.SetActive(true);
+                        RefreshContinueOffer();
                         if (EventSystem.current != null)
-                            EventSystem.current.SetSelectedGameObject(prologueButton.gameObject);
+                            EventSystem.current.SetSelectedGameObject(DefaultStoryButton.gameObject);
                     });
                     return;
                 }
                 entryCanvas.gameObject.SetActive(true);
                 RpgInputAdapter.SetEntryContext();
+                RefreshContinueOffer();
                 if (EventSystem.current != null)
-                    EventSystem.current.SetSelectedGameObject(prologueButton.gameObject);
+                    EventSystem.current.SetSelectedGameObject(DefaultStoryButton.gameObject);
             });
+        }
+
+        private bool CanOpenStory =>
+            !checkpointLoading && currentPrelude == null && currentMemorial == null &&
+            currentResume == null && sceneLoad == null && lastOpeningExitFrame != Time.frameCount;
+
+        private Button DefaultStoryButton => continueButton != null ? continueButton : prologueButton;
+
+        /// <summary>
+        /// "Begin the story": straight into S00, or, when a saved story could
+        /// be continued, first ask whether to start over.
+        /// </summary>
+        public void BeginStoryFromTitle()
+        {
+            if (!CanOpenStory)
+                return;
+            if (ReturnStoryResume.Evaluate() != ReturnStoryResumePoint.None)
+            {
+                OpenStartOverConfirmation();
+                return;
+            }
+            OpenPrelude();
+        }
+
+        /// <summary>
+        /// Continue: pick the saved story up where ReturnStoryResume says
+        /// (the voyage home, or the post-M07 campaign entry).
+        /// </summary>
+        public void ContinueStory()
+        {
+            if (!CanOpenStory || startOverDialog != null)
+                return;
+            ReturnStoryResumePoint point = ReturnStoryResume.Evaluate();
+            if (point == ReturnStoryResumePoint.None)
+            {
+                RefreshContinueOffer();
+                return;
+            }
+
+            HideCheckpointSeal();
+            confirmCheckpointOverwrite = confirmCheckpointLoad = checkpointSaved = checkpointReadFailed = false;
+            entryCanvas.gameObject.SetActive(false);
+            RpgTitleScreenAtmosphereDirector.Instance?.HideAtmosphere();
+            var runObject = new GameObject("Return story · continued");
+            runObject.transform.SetParent(transform, false);
+            var run = runObject.AddComponent<ReturnOpeningContinuation>();
+            currentResume = run;
+            bool started = false;
+            try
+            {
+                started = run.BeginResume(point, FinishResumedStory);
+            }
+            finally
+            {
+                if (!started && currentResume == run)
+                {
+                    // The saved facts changed under the title: stay here.
+                    currentResume = null;
+                    Destroy(runObject);
+                    entryCanvas.gameObject.SetActive(true);
+                    RpgInputAdapter.SetEntryContext();
+                    RefreshContinueOffer();
+                    if (EventSystem.current != null)
+                        EventSystem.current.SetSelectedGameObject(DefaultStoryButton.gameObject);
+                }
+            }
+        }
+
+        private void FinishResumedStory()
+        {
+            lastOpeningExitFrame = Time.frameCount;
+            ReturnOpeningContinuation finished = currentResume;
+            currentResume = null;
+            if (finished != null)
+                Destroy(finished.gameObject);
+            entryCanvas.gameObject.SetActive(true);
+            RpgInputAdapter.SetEntryContext();
+            RefreshContinueOffer();
+            if (EventSystem.current != null)
+                EventSystem.current.SetSelectedGameObject(DefaultStoryButton.gameObject);
+            nextOutcomeRefreshAt = 0f;
+        }
+
+        // Offer Continue exactly while the saved facts name a resume point.
+        // Called on the outcome poll, after a checkpoint load and whenever
+        // the title is shown again.
+        private void RefreshContinueOffer()
+        {
+            if (entryCanvas == null || prologueButton == null)
+                return;
+            ReturnStoryResumePoint point = ReturnStoryResume.Evaluate();
+            offeredResume = point;
+            bool offer = point != ReturnStoryResumePoint.None;
+            EventSystem events = EventSystem.current;
+            GameObject selected = events != null ? events.currentSelectedGameObject : null;
+            if (offer && continueButton == null)
+            {
+                CreateContinueButton();
+                LayoutForViewportAspect(layoutAspect > 0f ? layoutAspect
+                    : (float)Screen.width / Mathf.Max(Screen.height, 1));
+                // A newly offered Continue takes the default focus, unless
+                // the player is already on another title control.
+                if (events != null && IsTitleMenuVisible && startOverDialog == null &&
+                    (selected == null || selected == prologueButton.gameObject))
+                    events.SetSelectedGameObject(continueButton.gameObject);
+            }
+            else if (!offer && continueButton != null)
+            {
+                bool wasSelected = selected == continueButton.gameObject;
+                GameObject retired = continueButton.gameObject;
+                continueButton = null;
+                continueRect = null;
+                continueText = null;
+                retired.SetActive(false);
+                Destroy(retired);
+                LayoutForViewportAspect(layoutAspect > 0f ? layoutAspect
+                    : (float)Screen.width / Mathf.Max(Screen.height, 1));
+                if (wasSelected && events != null && IsTitleMenuVisible && startOverDialog == null)
+                    events.SetSelectedGameObject(prologueButton.gameObject);
+            }
+            if (continueButton != null)
+                continueButton.interactable = !checkpointLoading && sceneLoad == null;
+        }
+
+        private void CreateContinueButton()
+        {
+            var continueObject = new GameObject("Continue story button",
+                typeof(RectTransform), typeof(CanvasRenderer), typeof(Image), typeof(Button));
+            continueObject.transform.SetParent(entryCanvas.transform, false);
+            // Directly above Begin the story in the hierarchy as on screen.
+            continueObject.transform.SetSiblingIndex(prologueRect.GetSiblingIndex());
+            continueRect = (RectTransform)continueObject.transform;
+            continueRect.anchorMin = continueRect.anchorMax = new Vector2(0.5f, 0.5f);
+            continueRect.sizeDelta = new Vector2(254f, 36f);
+            var image = continueObject.GetComponent<Image>();
+            image.color = Color.white;
+            continueButton = continueObject.GetComponent<Button>();
+            continueButton.targetGraphic = image;
+            continueButton.transition = Selectable.Transition.ColorTint;
+            continueButton.colors = MenuTint();
+            image.canvasRenderer.SetColor(continueButton.colors.normalColor * continueButton.colors.colorMultiplier);
+            var border = continueObject.AddComponent<Outline>();
+            border.effectColor = PanelBorder;
+            border.effectDistance = new Vector2(1f, -1f);
+            continueButton.onClick.AddListener(ContinueStory);
+            continueText = RpgUiLabels.AddLabel(continueRect, "", 17, Brass,
+                Vector2.zero, new Vector2(242f, 33f));
+            continueText.resizeTextForBestFit = true;
+            continueText.resizeTextMinSize = 12;
+            continueText.resizeTextMaxSize = 17;
+            RefreshContinueText();
+        }
+
+        private void RefreshContinueText()
+        {
+            if (continueText == null)
+                return;
+            bool zh = RpgUiLocalization.Language == RpgUiLocalization.Chinese;
+            continueText.font = RpgUiLocalization.PresentationFont(englishFont);
+            continueText.text = zh ? "继续" : "Continue";
+        }
+
+        // A modal over the title menu: a dim full-screen backing that takes
+        // the pointer, and one dark bordered card with the question and two
+        // buttons. Focus starts on Back; Esc / pad B also go back.
+        private void OpenStartOverConfirmation()
+        {
+            if (startOverDialog != null || entryCanvas == null)
+                return;
+            Image backing = NewPlainImage(entryCanvas.transform, "Start over confirmation",
+                new Color(0.01f, 0.015f, 0.02f, 0.78f));
+            backing.raycastTarget = true;
+            RectTransform backingRect = backing.rectTransform;
+            backingRect.anchorMin = Vector2.zero;
+            backingRect.anchorMax = Vector2.one;
+            backingRect.offsetMin = backingRect.offsetMax = Vector2.zero;
+            backingRect.SetAsLastSibling();
+            startOverDialog = backing.gameObject;
+
+            Image card = RpgUiTheme.CreateBorderedPanel(backingRect, "Start over confirmation card",
+                Vector2.zero, new Vector2(440f, 176f),
+                new Color(0.03f, 0.045f, 0.065f, 0.97f), PanelBorder);
+            startOverCard = card.rectTransform;
+            startOverCard.localScale = new Vector3(titleControlScale, titleControlScale, 1f);
+            startOverMessage = RpgUiLabels.AddLabel(startOverCard, "", 18,
+                new Color(0.93f, 0.89f, 0.81f, 1f), new Vector2(0f, 30f), new Vector2(392f, 80f));
+            startOverMessage.horizontalOverflow = HorizontalWrapMode.Wrap;
+            startOverMessage.resizeTextForBestFit = true;
+            startOverMessage.resizeTextMinSize = 13;
+            startOverMessage.resizeTextMaxSize = 18;
+            startOverConfirmButton = NewStartOverButton("Start over confirm button",
+                new Vector2(-104f, -50f), out startOverConfirmText);
+            startOverBackButton = NewStartOverButton("Start over back button",
+                new Vector2(104f, -50f), out startOverBackText);
+            startOverConfirmButton.onClick.AddListener(ConfirmStartOver);
+            startOverBackButton.onClick.AddListener(() => CloseStartOverConfirmation(true));
+            startOverConfirmButton.navigation = new Navigation
+            {
+                mode = Navigation.Mode.Explicit,
+                selectOnLeft = startOverBackButton,
+                selectOnRight = startOverBackButton
+            };
+            startOverBackButton.navigation = new Navigation
+            {
+                mode = Navigation.Mode.Explicit,
+                selectOnLeft = startOverConfirmButton,
+                selectOnRight = startOverConfirmButton
+            };
+            RefreshStartOverConfirmationText();
+            if (EventSystem.current != null)
+                EventSystem.current.SetSelectedGameObject(startOverBackButton.gameObject);
+        }
+
+        private Button NewStartOverButton(string name, Vector2 position, out Text label)
+        {
+            Button button = RpgUiTheme.CreateButton(startOverCard, name, position,
+                new Vector2(184f, 40f), 17, out label);
+            button.colors = MenuTint();
+            button.targetGraphic.canvasRenderer.SetColor(button.colors.normalColor * button.colors.colorMultiplier);
+            var border = button.gameObject.AddComponent<Outline>();
+            border.effectColor = PanelBorder;
+            border.effectDistance = new Vector2(1f, -1f);
+            label.color = Brass;
+            return button;
+        }
+
+        private void RefreshStartOverConfirmationText()
+        {
+            if (startOverDialog == null || startOverMessage == null)
+                return;
+            bool zh = RpgUiLocalization.Language == RpgUiLocalization.Chinese;
+            Font font = RpgUiLocalization.PresentationFont(englishFont);
+            startOverMessage.font = startOverConfirmText.font = startOverBackText.font = font;
+            startOverMessage.text = zh
+                ? "从头开始会覆盖你出海之后的进度。确定吗？"
+                : "Starting over will overwrite your progress after the voyage out. Are you sure?";
+            startOverConfirmText.text = zh ? "从头开始" : "Start over";
+            startOverBackText.text = zh ? "返回" : "Back";
+        }
+
+        private void ConfirmStartOver()
+        {
+            if (startOverDialog == null)
+                return;
+            CloseStartOverConfirmation(false);
+            OpenPrelude();
+        }
+
+        // Back keeps every saved fact and returns focus to Begin the story.
+        private void CloseStartOverConfirmation(bool returnFocus)
+        {
+            if (startOverDialog == null)
+                return;
+            GameObject dialog = startOverDialog;
+            startOverDialog = null;
+            startOverCard = null;
+            startOverMessage = startOverConfirmText = startOverBackText = null;
+            startOverConfirmButton = startOverBackButton = null;
+            dialog.SetActive(false);
+            Destroy(dialog);
+            if (returnFocus && EventSystem.current != null && prologueButton != null)
+                EventSystem.current.SetSelectedGameObject(prologueButton.gameObject);
+        }
+
+        private static bool UiCancelPressed()
+        {
+            EventSystem events = EventSystem.current;
+            if (events == null)
+                return false;
+            var module = events.currentInputModule as InputSystemUIInputModule;
+            return module != null && module.cancel != null && module.cancel.action != null &&
+                module.cancel.action.WasPressedThisFrame();
         }
 
         public void RefreshReturnOutcome(bool force = false)
@@ -977,7 +1419,7 @@ namespace Rpg.Runtime
         // control or shortcut for it.
         internal bool CanLeaveTitle =>
             !checkpointLoading && sceneLoad == null &&
-            currentPrelude == null && currentMemorial == null &&
+            currentPrelude == null && currentMemorial == null && currentResume == null &&
             lastOpeningExitFrame != Time.frameCount;
 
         internal AsyncOperation LeaveForScene(string sceneName)
@@ -990,6 +1432,9 @@ namespace Rpg.Runtime
             sfxButton.interactable = false;
             languageButton.interactable = false;
             prologueButton.interactable = false;
+            if (continueButton != null)
+                continueButton.interactable = false;
+            CloseStartOverConfirmation(false);
             saveCheckpointButton.interactable = false;
             loadCheckpointButton.interactable = false;
             RpgTitleScreenAtmosphereDirector.Instance?.HideAtmosphere();

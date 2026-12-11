@@ -2144,7 +2144,20 @@ namespace Rpg.Tests.Editor
             yield return null;
             Assert.That(CardIntent(2).text, Is.EqualTo("Heavy 4"), "Shield takes 2 off the heavy 6.");
             yield return CaptureBridgeBattleInBothLanguages(stage, bridge, hud, "s00-tutorial-t6-heavy");
+            Text[] beforeBrace = hud.GetComponentsInChildren<Text>(false);
             yield return SubmitTutorialCommand(input, pad, shield, false);
+            string englishBrace = RpgUiLocalization.Get("battle.s00.braced", RpgUiLocalization.English) + " -4";
+            Text FindHeavyBrace() => hud.GetComponentsInChildren<Text>(false).FirstOrDefault(label =>
+                label.name == "S00 damage popup" && label.text == englishBrace && !beforeBrace.Contains(label));
+            deadline = Time.realtimeSinceStartup + 10f;
+            Text bracedDamage = FindHeavyBrace();
+            while (bracedDamage == null && Time.realtimeSinceStartup < deadline)
+            {
+                yield return null;
+                bracedDamage = FindHeavyBrace();
+            }
+            Assert.That(bracedDamage, Is.Not.Null, "T6 must show the actual shielded four damage.");
+            AssertLiveBraceCaptionFollowsLocale(defence, bracedDamage, stage, bridge, hud);
             yield return AssertTutorialTurn(tutorial, record++, 5, S00TutorialAction.Shield);
             Assert.That(HpOf(hero), Is.EqualTo(6), "Only the shielded heavy thrust lands: 10 - 4.");
 
@@ -2422,6 +2435,47 @@ namespace Rpg.Tests.Editor
             finally
             {
                 RpgUiLocalization.SetLanguage(language);
+            }
+        }
+
+        private static void AssertLiveBraceCaptionFollowsLocale(WhitewaterDefenseEncounter defence,
+            Text popup, WhitewaterPrelude stage, Canvas bridge, Canvas hud)
+        {
+            string oldLanguage = RpgUiLocalization.Language;
+            string english = popup.text;
+            Color tint = popup.color;
+            Vector2 position = popup.rectTransform.anchoredPosition;
+            var popups = (IEnumerable)typeof(WhitewaterDefenseEncounter)
+                .GetField("popups", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(defence);
+            object record = popups.Cast<object>().Single(item =>
+                (Text)item.GetType().GetField("Label").GetValue(item) == popup);
+            var birth = record.GetType().GetField("BornAt");
+            float bornAt = (float)birth.GetValue(record);
+            void AssertNotRestarted()
+            {
+                Assert.That(popup.gameObject.activeInHierarchy, Is.True);
+                Assert.That(popups.Cast<object>().Any(item => ReferenceEquals(item, record)), Is.True);
+                Assert.That((float)birth.GetValue(record), Is.EqualTo(bornAt));
+                Assert.That(popup.color, Is.EqualTo(tint));
+                Assert.That(popup.rectTransform.anchoredPosition, Is.EqualTo(position));
+            }
+            try
+            {
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                Assert.That(popup.text, Is.EqualTo("防住 -4"));
+                AssertNotRestarted();
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                Assert.That(popup.text, Is.EqualTo(english));
+                AssertNotRestarted();
+
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                CaptureBridgeBattle(stage, bridge, hud, "s00-tutorial-live-braced-zh");
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                CaptureBridgeBattle(stage, bridge, hud, "s00-tutorial-live-braced-en");
+            }
+            finally
+            {
+                RpgUiLocalization.SetLanguage(oldLanguage);
             }
         }
 

@@ -105,12 +105,12 @@ namespace Rpg.Tests.Editor
                 Assert.That(view, Is.Not.Null);
 
                 AdvanceToDockRollCall(view);
-                Assert.That(view.Body.text, Does.Not.Contain("陶霁：“在。”"));
-                Assert.That(view.Body.text, Does.Contain("码头上没人应声"));
+                Assert.That(view.Body.text, Does.Not.Contain("陶霁"));
+                Assert.That(view.Body.text, Does.Not.Contain("码头上没人应声"));
 
                 RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
-                Assert.That(view.Body.text, Does.Not.Contain("Tao Ji: \"Here.\""));
-                Assert.That(view.Body.text, Does.Contain("No one answers on the pier"));
+                Assert.That(view.Body.text, Does.Not.Contain("Tao Ji"));
+                Assert.That(view.Body.text, Does.Not.Contain("No one answers on the pier"));
 
                 view.LiangStayButton.onClick.Invoke();
                 Assert.That(host.IsCompleted, Is.True);

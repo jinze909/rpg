@@ -40,8 +40,8 @@ namespace Rpg.Runtime
     /// <summary>
     /// Scene-callable Act-2 / Midgame flow coordinator sequencing M08 Workshop Order,
     /// optional M08 Night-Dock Truth (never a compulsory gate), M08 First World Notice,
-    /// and M09 Second-Batch Berth Table, bridging verified M07 extraction directly into
-    /// Act-3 (ReturnFinaleFlowHost).
+    /// and M09 Second-Batch Berth Table, bridging verified M07 extraction and its
+    /// recorded voyage home directly into Act-3 (ReturnFinaleFlowHost).
     /// </summary>
     public sealed class ReturnMidgameFlowHost : IDisposable
     {
@@ -78,6 +78,12 @@ namespace Rpg.Runtime
         public ReturnMidgameStage EvaluateNextRequiredStage()
         {
             if (!M07ExtractionFacts.TryRead(getInt, out M07ExtractionRecord? m07) || !m07.HasValue)
+                return ReturnMidgameStage.None;
+            // M07 ends when the voyage home closes its roster. A save that
+            // stopped at the roll call (or predates the voyage) reads it
+            // first, through the title's Continue, before M08 opens.
+            if (!M07ExtractionFacts.TryReadReturnVoyage(getInt, out M07ReturnVoyageOutcome voyage) ||
+                voyage == M07ReturnVoyageOutcome.NotPlayed)
                 return ReturnMidgameStage.None;
             if (!M08WorkshopDepositFacts.TryRead(getInt, out bool depositPaid) || !depositPaid)
                 return getInt(M08WorkshopDepositFacts.CompletedKey) != 0 ||

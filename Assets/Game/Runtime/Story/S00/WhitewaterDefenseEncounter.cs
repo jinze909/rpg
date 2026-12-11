@@ -104,6 +104,8 @@ namespace Rpg.Runtime
             public Text Label;
             public StatusCard SourceCard;
             public bool IsHero;
+            public bool IsBraced;
+            public int Damage;
             public float BornAt;
         }
 
@@ -1422,6 +1424,10 @@ namespace Rpg.Runtime
                 if (BattleInProgress && active)
                     RefreshReadout();
             }
+            foreach (DamagePopup popup in popups)
+                if (popup.IsBraced && popup.Label != null)
+                    popup.Label.text = FormatDamagePopup(popup.Damage, braced: true);
+
             // The cards and the help line carry localized words as well. The
             // battle loop rewrites them every exchange, but after a defeat
             // (Retry offered) or a victory it has stopped, so a language
@@ -1747,10 +1753,7 @@ namespace Rpg.Runtime
                 return;
             float now = Time.unscaledTime;
             card.ShakeUntil = now + ShakeSeconds;
-            string text = "-" + damage;
-            if (braced)
-                text = RpgUiLocalization.Get("battle.s00.braced") + " " + text;
-            Text label = RpgUiLabels.AddLabel(hud.transform, text, braced ? 18 : 22,
+            Text label = RpgUiLabels.AddLabel(hud.transform, FormatDamagePopup(damage, braced), braced ? 18 : 22,
                 hero ? new Color(1f, 0.62f, 0.5f) : new Color(1f, 0.92f, 0.62f),
                 Vector2.zero, new Vector2(hero ? 200f : 90f, 30f));
             label.gameObject.name = "S00 damage popup";
@@ -1758,10 +1761,17 @@ namespace Rpg.Runtime
             var shadow = label.gameObject.AddComponent<Outline>();
             shadow.effectColor = new Color(0f, 0f, 0f, 0.85f);
             shadow.effectDistance = new Vector2(1.5f, -1.5f);
-            var popup = new DamagePopup { Label = label, SourceCard = card, IsHero = hero, BornAt = now };
+            var popup = new DamagePopup
+            {
+                Label = label, SourceCard = card, IsHero = hero,
+                IsBraced = braced, Damage = damage, BornAt = now
+            };
             popups.Add(popup);
             PositionDamagePopup(popup, now);
         }
+
+        private static string FormatDamagePopup(int damage, bool braced) =>
+            braced ? RpgUiLocalization.Get("battle.s00.braced") + " -" + damage : "-" + damage;
 
         private static void PositionDamagePopup(DamagePopup popup, float now)
         {

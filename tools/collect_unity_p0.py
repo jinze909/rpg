@@ -31,6 +31,18 @@ M06_STORY_FRAMES = (
     "m07-extraction-night-over-camp.png",
     "m07-return-voyage-rudder.png",
 )
+# Title Continue after M07: RpgTitleContinueTests (Bootstrap title) and
+# ReturnStoryResumeTests (resumed voyage / campaign entry), with sizes.
+TITLE_CONTINUE_FRAMES = (
+    ("entry-title-continue-zh.png", 960, 540),
+    ("entry-title-continue-en.png", 960, 540),
+    ("entry-title-continue-portrait-zh.png", 320, 800),
+    ("entry-title-continue-32x9-zh.png", 1920, 540),
+    ("entry-title-start-over-zh.png", 960, 540),
+    ("entry-title-start-over-en.png", 960, 540),
+    ("m07-resumed-voyage-castoff-zh.png", 960, 540),
+    ("m08-resumed-campaign-entry-zh.png", 960, 540),
+)
 PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
 
 
@@ -56,6 +68,30 @@ def validate_m06_story_frames(evidence: Path) -> list[str]:
         if (width, height) != (960, 540):
             errors.append(
                 f"M06/M07 GameView frame {filename} must be 960x540, got {width}x{height}."
+            )
+    return errors
+
+
+def validate_title_continue_frames(evidence: Path) -> list[str]:
+    errors = []
+    for filename, expected_width, expected_height in TITLE_CONTINUE_FRAMES:
+        frame = evidence / "story" / filename
+        if not frame.is_file():
+            errors.append(f"Missing title Continue GameView frame: {filename}")
+            continue
+        try:
+            data = frame.read_bytes()
+        except OSError as error:
+            errors.append(f"Could not read title Continue GameView frame {filename}: {error}")
+            continue
+        if len(data) < 1024 or data[:8] != PNG_SIGNATURE:
+            errors.append(f"Invalid title Continue GameView PNG: {filename}")
+            continue
+        width, height = struct.unpack(">II", data[16:24])
+        if (width, height) != (expected_width, expected_height):
+            errors.append(
+                f"Title Continue GameView frame {filename} must be "
+                f"{expected_width}x{expected_height}, got {width}x{height}."
             )
     return errors
 
@@ -174,6 +210,10 @@ ADDITIONAL_UNITY_TESTS = {
     "Assets/Game/Tests/Editor/RpgPlayerVisualAnimationTests.cs": {
         "LeaderActionAndHitFeedbackExpireDuringPausedOrkClock":
             "Rpg.Tests.Editor.RpgPlayerVisualAnimationTests.LeaderActionAndHitFeedbackExpireDuringPausedOrkClock",
+    },
+    "Assets/Game/Tests/Editor/RpgTitleContinueTests.cs": {
+        "ContinueResumesTheSavedVoyageAndBeginAsksBeforeStartingOver":
+            "Rpg.Tests.Editor.RpgTitleContinueTests.ContinueResumesTheSavedVoyageAndBeginAsksBeforeStartingOver",
     },
     "Assets/Game/Tests/Editor/RpgTitleGamepadEntryTests.cs": {
         "GamepadSubmitOnTitleDoesNotEnterTrialOrChangeFormation":
@@ -861,6 +901,8 @@ def collect(mode):
     if full_suite:
         # M04PreflightCastOffHandoffTests captures these; not trial-specific.
         errors.extend(validate_m06_story_frames(evidence))
+        # RpgTitleContinueTests and ReturnStoryResumeTests capture these.
+        errors.extend(validate_title_continue_frames(evidence))
 
     errors.extend(unity_result_errors(evidence / "editmode-results.xml", expected_tests))
 

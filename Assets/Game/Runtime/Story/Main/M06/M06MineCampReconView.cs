@@ -134,8 +134,11 @@ namespace Rpg.Runtime
             SetType(confirmLabel, portrait ? 28 : 16);
 
             var next = pager.NextButton;
-            ((RectTransform)next.transform).sizeDelta = portrait
-                ? new Vector2(124f, 38f) : new Vector2(64f, 26f);
+            var nextRect = (RectTransform)next.transform;
+            // The pager owns this anchor; keep the old top edge and grow the
+            // portrait button into the free space below it, away from the text.
+            nextRect.pivot = portrait ? new Vector2(0.5f, 53f / 72f) : new Vector2(0.5f, 0.5f);
+            nextRect.sizeDelta = portrait ? new Vector2(124f, 72f) : new Vector2(64f, 26f);
             SetType(nextLabel, portrait ? 30 : 14);
             pager.ReserveNextControlFooter = portrait;
             pager.Sync();
