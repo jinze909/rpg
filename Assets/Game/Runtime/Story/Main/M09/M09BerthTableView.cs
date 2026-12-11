@@ -175,11 +175,11 @@ namespace Rpg.Runtime
 
                 heading.rectTransform.anchoredPosition = new Vector2(0f, 444f);
                 heading.rectTransform.sizeDelta = new Vector2(842f, 56f);
-                heading.fontSize = 32;
+                SetType(heading, 32);
 
                 summary.rectTransform.anchoredPosition = new Vector2(0f, 198f);
                 summary.rectTransform.sizeDelta = new Vector2(842f, 412f);
-                summary.fontSize = 26;
+                SetType(summary, 26);
 
                 ApplyButtonGeometry(hanQiaoButton, hanQiaoLabel, new Vector2(0f, -58f), new Vector2(842f, 72f), 27);
                 ApplyButtonGeometry(shipwrightButton, shipwrightLabel, new Vector2(0f, -144f), new Vector2(842f, 72f), 27);
@@ -196,11 +196,11 @@ namespace Rpg.Runtime
 
             heading.rectTransform.anchoredPosition = new Vector2(0f, 138f);
             heading.rectTransform.sizeDelta = new Vector2(842f, 28f);
-            heading.fontSize = 19;
+            SetType(heading, 19);
 
             summary.rectTransform.anchoredPosition = new Vector2(0f, 44f);
             summary.rectTransform.sizeDelta = new Vector2(842f, 150f);
-            summary.fontSize = 15;
+            SetType(summary, 15);
 
             ApplyButtonGeometry(hanQiaoButton, hanQiaoLabel, new Vector2(-216f, -60f), new Vector2(414f, 34f), 14);
             ApplyButtonGeometry(shipwrightButton, shipwrightLabel, new Vector2(216f, -60f), new Vector2(414f, 34f), 14);
@@ -215,7 +215,13 @@ namespace Rpg.Runtime
             var rect = (RectTransform)button.transform;
             rect.anchoredPosition = position;
             rect.sizeDelta = size;
-            label.fontSize = fontSize;
+            SetType(label, fontSize);
+        }
+
+        private static void SetType(Text label, int size)
+        {
+            label.fontSize = size;
+            label.resizeTextMaxSize = size;
         }
 
         public void Refresh()

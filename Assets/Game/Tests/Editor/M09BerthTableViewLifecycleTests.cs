@@ -246,7 +246,9 @@ namespace Rpg.Tests.Editor
 
                 Assert.That(view.Panel.sizeDelta, Is.EqualTo(new Vector2(904f, 980f)));
                 Assert.That(view.Heading.fontSize, Is.EqualTo(32));
+                Assert.That(view.Heading.resizeTextMaxSize, Is.EqualTo(32));
                 Assert.That(view.Summary.fontSize, Is.EqualTo(26));
+                Assert.That(view.Summary.resizeTextMaxSize, Is.EqualTo(26));
 
                 var headingRect = view.Heading.rectTransform;
                 var summaryRect = view.Summary.rectTransform;
@@ -262,33 +264,40 @@ namespace Rpg.Tests.Editor
                     Assert.That(rect.rect.height / 3f, Is.GreaterThanOrEqualTo(24f), button.name);
                     Assert.That(rect.anchoredPosition.x, Is.Zero, button.name);
                     Assert.That(label.fontSize, Is.EqualTo(27), button.name);
+                    Assert.That(label.resizeTextMaxSize, Is.EqualTo(27), button.name);
                     Assert.That(rect.anchoredPosition.y + rect.rect.height / 2f,
                         Is.LessThan(lowerEdge), button.name);
                     lowerEdge = rect.anchoredPosition.y - rect.rect.height / 2f;
                 }
 
-                AssertNativePortraitEdges(canvas, buttons);
+                AssertNativePortraitEdgesAndText(canvas, view, buttons, minSummaryPx: 8);
                 RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "m09-berth-portrait-initial" + suffix, 320, 800);
 
-                // Trigger both disclosures (longest multi-paragraph summary) and verify portrait layout stays intact.
+                // Trigger both disclosures (longest multi-paragraph summary) and verify portrait layout and unclipped text.
                 view.QiQueButton.onClick.Invoke();
                 view.ReconcileButton.onClick.Invoke();
                 Assert.That(session.QiDebtDisclosedHere, Is.True);
                 Assert.That(session.ShenReconciled, Is.True);
-                AssertNativePortraitEdges(canvas, buttons);
+                AssertNativePortraitEdgesAndText(canvas, view, buttons, minSummaryPx: 7);
                 RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "m09-berth-portrait-disclosed" + suffix, 320, 800);
 
-                // Restore 16:9 legacy geometry and verify all exact legacy metrics.
+                // Restore 16:9 legacy geometry and verify all exact legacy metrics and Best Fit caps.
                 view.LayoutForViewportAspect(16f / 9f);
                 Assert.That(view.Panel.sizeDelta, Is.EqualTo(new Vector2(904f, 328f)));
                 Assert.That(view.Heading.fontSize, Is.EqualTo(19));
+                Assert.That(view.Heading.resizeTextMaxSize, Is.EqualTo(19));
                 Assert.That(view.Summary.fontSize, Is.EqualTo(15));
+                Assert.That(view.Summary.resizeTextMaxSize, Is.EqualTo(15));
                 Assert.That(((RectTransform)view.HanQiaoButton.transform).sizeDelta,
                     Is.EqualTo(new Vector2(414f, 34f)));
                 Assert.That(((RectTransform)view.SettleButton.transform).sizeDelta,
                     Is.EqualTo(new Vector2(286f, 34f)));
-                Assert.That(view.HanQiaoButton.GetComponentInChildren<Text>().fontSize, Is.EqualTo(14));
-                Assert.That(view.SettleButton.GetComponentInChildren<Text>().fontSize, Is.EqualTo(15));
+                var hanLabel = view.HanQiaoButton.GetComponentInChildren<Text>();
+                var settleLabel = view.SettleButton.GetComponentInChildren<Text>();
+                Assert.That(hanLabel.fontSize, Is.EqualTo(14));
+                Assert.That(hanLabel.resizeTextMaxSize, Is.EqualTo(14));
+                Assert.That(settleLabel.fontSize, Is.EqualTo(15));
+                Assert.That(settleLabel.resizeTextMaxSize, Is.EqualTo(15));
                 RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "m09-berth-legacy-layout" + suffix, 320, 800);
 
                 // Return to portrait and verify settle action fires cleanly.
@@ -304,7 +313,8 @@ namespace Rpg.Tests.Editor
             }
         }
 
-        private static void AssertNativePortraitEdges(Canvas canvas, Button[] controls)
+        private static void AssertNativePortraitEdgesAndText(
+            Canvas canvas, M09BerthTableView view, Button[] controls, int minSummaryPx)
         {
             if (SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.Null)
                 return;
@@ -337,12 +347,17 @@ namespace Rpg.Tests.Editor
                 Canvas.ForceUpdateCanvases();
                 camera.Render();
 
+                AssertRenderedBestFitUnclipped(view.Heading, minRenderedPx: 9, "heading");
+                AssertRenderedBestFitUnclipped(view.Summary, minRenderedPx: minSummaryPx, "summary");
+
                 var corners = new Vector3[4];
                 var hits = new List<RaycastResult>();
                 var data = new PointerEventData(EventSystem.current)
                     { button = PointerEventData.InputButton.Left };
                 foreach (var button in controls)
                 {
+                    AssertRenderedBestFitUnclipped(
+                        button.GetComponentInChildren<Text>(), minRenderedPx: 8, button.name);
                     ((RectTransform)button.transform).GetWorldCorners(corners);
                     Vector2 low = RectTransformUtility.WorldToScreenPoint(camera, corners[0]);
                     Vector2 high = RectTransformUtility.WorldToScreenPoint(camera, corners[2]);
@@ -370,6 +385,23 @@ namespace Rpg.Tests.Editor
                 Canvas.ForceUpdateCanvases();
                 if (target != null) RenderTexture.ReleaseTemporary(target);
                 UnityEngine.Object.DestroyImmediate(probeObject);
+            }
+        }
+
+        private static void AssertRenderedBestFitUnclipped(Text label, int minRenderedPx, string context)
+        {
+            var actual = label.cachedTextGenerator;
+            var settings = label.GetGenerationSettings(label.rectTransform.rect.size);
+            int renderedFontPx = actual.fontSizeUsedForBestFit;
+            Assert.That(renderedFontPx, Is.GreaterThanOrEqualTo(minRenderedPx), context);
+            settings.resizeTextForBestFit = false;
+            settings.fontSize = Mathf.RoundToInt(renderedFontPx / settings.scaleFactor);
+            settings.verticalOverflow = VerticalWrapMode.Overflow;
+            using (var unclipped = new TextGenerator())
+            {
+                Assert.That(unclipped.Populate(label.text, settings), Is.True, context);
+                Assert.That(actual.characterCountVisible, Is.GreaterThan(0), context);
+                Assert.That(actual.characterCountVisible, Is.EqualTo(unclipped.characterCountVisible), context);
             }
         }
     }
