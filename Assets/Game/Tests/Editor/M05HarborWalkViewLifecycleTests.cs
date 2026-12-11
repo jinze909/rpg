@@ -1,7 +1,10 @@
 using System;
+using System.Collections.Generic;
 using NUnit.Framework;
 using Rpg.Runtime;
 using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.UI;
 
 namespace Rpg.Tests.Editor
 {
@@ -71,6 +74,197 @@ namespace Rpg.Tests.Editor
             {
                 view?.Dispose();
                 UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
+        public void PortraitViewportRendersReadableAndHittableInChinese()
+        {
+            AssertPortraitViewportReadableAndHittable(RpgUiLocalization.Chinese, "zh");
+        }
+
+        [Test]
+        public void PortraitViewportRendersReadableAndHittableInEnglish()
+        {
+            AssertPortraitViewportReadableAndHittable(RpgUiLocalization.English, "en");
+        }
+
+        private static void AssertPortraitViewportReadableAndHittable(string language, string localeTag)
+        {
+            var root = new GameObject("M05HarborWalkPortrait_" + localeTag);
+            string previousLanguage = RpgUiLocalization.Language;
+            M05HarborWalkView view = null;
+
+            try
+            {
+                RpgUiLocalization.SetLanguage(language);
+                int finished = 0;
+                view = new M05HarborWalkView(root.transform, () => finished++);
+                var canvas = view.Panel.GetComponentInParent<Canvas>();
+                Assert.That(canvas, Is.Not.Null);
+
+                // Reading state at 320x800 portrait viewport.
+                view.LayoutForViewportAspect(320f / 800f);
+                Assert.That(view.Panel.sizeDelta, Is.EqualTo(new Vector2(904f, 700f)));
+                Assert.That(view.Heading.fontSize, Is.GreaterThanOrEqualTo(32));
+                Assert.That(view.Dialogue.fontSize, Is.GreaterThanOrEqualTo(30));
+                Assert.That(view.Pager.ReserveNextControlFooter, Is.True);
+                Assert.That(view.Pager.IsReading, Is.True);
+                Assert.That(view.Pager.NextButton.gameObject.activeInHierarchy, Is.True);
+
+                var nextLabel = view.Pager.NextButton.GetComponentInChildren<Text>(true);
+                var advanceLabel = view.AdvanceButton.GetComponentInChildren<Text>(true);
+                Assert.That(nextLabel, Is.Not.Null);
+                Assert.That(advanceLabel, Is.Not.Null);
+                AssertNativePortraitRender(
+                    canvas,
+                    new[] { view.Pager.NextButton, view.AdvanceButton },
+                    new[]
+                    {
+                        (view.Heading, 9, "heading"),
+                        (view.Pager.PageText, 9, "dialogue"),
+                        (nextLabel, 9, "next"),
+                        (advanceLabel, 9, "advance")
+                    });
+                RpgFrameCapture.CaptureOverlayCanvasAt(
+                    "m05-harbor-walk-portrait-reading-" + localeTag, canvas, 320, 800);
+
+                // Turn pages until the reading finishes and only the advance control remains.
+                int guard = 0;
+                while (view.Pager.IsReading && guard++ < 16)
+                    view.Pager.NextButton.onClick.Invoke();
+                Assert.That(view.Pager.IsReading, Is.False);
+                Assert.That(view.AdvanceButton.gameObject.activeInHierarchy, Is.True);
+
+                AssertNativePortraitRender(
+                    canvas,
+                    new[] { view.AdvanceButton },
+                    new[]
+                    {
+                        (view.Heading, 9, "heading"),
+                        (view.Pager.PageText, 9, "dialogue"),
+                        (advanceLabel, 9, "advance")
+                    });
+                RpgFrameCapture.CaptureOverlayCanvasAt(
+                    "m05-harbor-walk-portrait-advance-" + localeTag, canvas, 320, 800);
+
+                // Switching back to 16:9 restores the legacy compact bottom layout.
+                view.LayoutForViewportAspect(16f / 9f);
+                Assert.That(view.Panel.sizeDelta, Is.EqualTo(new Vector2(904f, 202f)));
+                Assert.That(view.Heading.fontSize, Is.EqualTo(19));
+                Assert.That(view.Dialogue.fontSize, Is.EqualTo(17));
+                Assert.That(view.Pager.ReserveNextControlFooter, Is.False);
+                RpgFrameCapture.CaptureOverlayCanvasAt(
+                    "m05-harbor-walk-legacy-layout-" + localeTag, canvas, 960, 540);
+
+                // Return to portrait and verify full progression still works.
+                view.LayoutForViewportAspect(320f / 800f);
+                view.AdvanceButton.onClick.Invoke();
+                Assert.That(view.Beat, Is.EqualTo(M05HarborBeat.FisherRumor));
+                view.AdvanceButton.onClick.Invoke();
+                Assert.That(view.Beat, Is.EqualTo(M05HarborBeat.MarketAccusation));
+                view.AdvanceButton.onClick.Invoke();
+                Assert.That(view.Beat, Is.EqualTo(M05HarborBeat.Finished));
+                Assert.That(finished, Is.EqualTo(1));
+            }
+            finally
+            {
+                view?.Dispose();
+                RpgUiLocalization.SetLanguage(previousLanguage);
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        private static void AssertNativePortraitRender(
+            Canvas canvas,
+            Button[] controls,
+            (Text label, int minRenderedPx, string fieldName)[] labels)
+        {
+            if (SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.Null)
+                return;
+            var scaler = canvas.GetComponent<CanvasScaler>();
+            var raycaster = canvas.GetComponent<GraphicRaycaster>();
+            var oldActive = RenderTexture.active;
+            var oldMode = canvas.renderMode;
+            var oldCamera = canvas.worldCamera;
+            float oldDistance = canvas.planeDistance;
+            float oldScale = canvas.scaleFactor;
+            bool oldScaler = scaler.enabled;
+            var probeObject = new GameObject("M05Harbor 320x800 canvas raycast", typeof(Camera));
+            var camera = probeObject.GetComponent<Camera>();
+            RenderTexture target = null;
+            try
+            {
+                target = RenderTexture.GetTemporary(320, 800, 24);
+                camera.enabled = false;
+                camera.clearFlags = CameraClearFlags.SolidColor;
+                camera.cullingMask = 1 << canvas.gameObject.layer;
+                camera.orthographic = true;
+                camera.transform.position = new Vector3(0f, 0f, -10f);
+                camera.targetTexture = target;
+                canvas.renderMode = RenderMode.ScreenSpaceCamera;
+                canvas.worldCamera = camera;
+                canvas.planeDistance = 1f;
+                scaler.enabled = false;
+                canvas.scaleFactor = Mathf.Min(320f / scaler.referenceResolution.x,
+                    800f / scaler.referenceResolution.y);
+                Canvas.ForceUpdateCanvases();
+                camera.Render();
+
+                var corners = new Vector3[4];
+                var hits = new List<RaycastResult>();
+                var data = new PointerEventData(EventSystem.current)
+                    { button = PointerEventData.InputButton.Left };
+                foreach (var button in controls)
+                {
+                    ((RectTransform)button.transform).GetWorldCorners(corners);
+                    Vector2 low = RectTransformUtility.WorldToScreenPoint(camera, corners[0]);
+                    Vector2 high = RectTransformUtility.WorldToScreenPoint(camera, corners[2]);
+                    Assert.That(low.x >= 0f && high.x <= 320f && low.y >= 0f && high.y <= 800f &&
+                        high.y - low.y >= 23.5f, Is.True, button.name + " must fit the evidence viewport.");
+                    foreach (float y in new[] { low.y + 1f, high.y - 1f })
+                    {
+                        data.position = new Vector2((low.x + high.x) * 0.5f, y);
+                        hits.Clear();
+                        raycaster.Raycast(data, hits);
+                        Assert.That(hits, Is.Not.Empty, button.name + " at y=" + y);
+                        GameObject handler = ExecuteEvents.GetEventHandler<IPointerClickHandler>(hits[0].gameObject);
+                        Assert.That(handler, Is.SameAs(button.gameObject), button.name + " at y=" + y);
+                    }
+                }
+
+                foreach (var (label, minRenderedPx, fieldName) in labels)
+                {
+                    var actual = label.cachedTextGenerator;
+                    int renderedFontPx = label.resizeTextForBestFit
+                        ? actual.fontSizeUsedForBestFit
+                        : Mathf.RoundToInt(label.fontSize * canvas.scaleFactor);
+                    Assert.That(renderedFontPx, Is.GreaterThanOrEqualTo(minRenderedPx),
+                        fieldName + " rendered font size must reach portrait readability floor.");
+                    var settings = label.GetGenerationSettings(label.rectTransform.rect.size);
+                    settings.resizeTextForBestFit = false;
+                    settings.fontSize = label.resizeTextForBestFit
+                        ? Mathf.RoundToInt(renderedFontPx / settings.scaleFactor)
+                        : label.fontSize;
+                    settings.verticalOverflow = VerticalWrapMode.Overflow;
+                    var unclipped = new TextGenerator();
+                    Assert.That(unclipped.Populate(label.text, settings), Is.True, fieldName);
+                    Assert.That(actual.characterCountVisible, Is.GreaterThan(0), fieldName);
+                    Assert.That(actual.characterCountVisible, Is.EqualTo(unclipped.characterCountVisible),
+                        fieldName + " must render unclipped at portrait size.");
+                }
+            }
+            finally
+            {
+                RenderTexture.active = oldActive;
+                canvas.renderMode = oldMode;
+                canvas.worldCamera = oldCamera;
+                canvas.planeDistance = oldDistance;
+                canvas.scaleFactor = oldScale;
+                scaler.enabled = oldScaler;
+                Canvas.ForceUpdateCanvases();
+                if (target != null) RenderTexture.ReleaseTemporary(target);
+                UnityEngine.Object.DestroyImmediate(probeObject);
             }
         }
     }
