@@ -64,9 +64,9 @@ namespace Rpg.Runtime
             panel.anchoredPosition = new Vector2(0f, 138f);
 
             panelBorder = RpgUiTheme.CreatePanel(panel, "ST01 theater border",
-                new Vector2(904f, 256f), new Color(0.64f, 0.56f, 0.42f, 1f));
+                new Vector2(904f, 256f), new Color(0.64f, 0.56f, 0.42f, 1f)).rectTransform;
             panelBacking = RpgUiTheme.CreatePanel(panel, "ST01 theater backing",
-                new Vector2(900f, 252f), new Color(0.06f, 0.09f, 0.11f, 0.97f));
+                new Vector2(900f, 252f), new Color(0.06f, 0.09f, 0.11f, 0.97f)).rectTransform;
             Color ink = new Color(0.93f, 0.89f, 0.81f, 1f);
             heading = RpgUiTheme.CreateLabel(panel, 19,
                 new Vector2(0f, 102f), new Vector2(842f, 28f), ink);
