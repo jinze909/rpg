@@ -106,8 +106,64 @@ namespace Rpg.Tests.Editor
                         Assert.That(session.ExplicitHighRiskConsent, Is.False, "A read-locked row cannot consent.");
                         Assert.That(writes, Is.Zero, "The locked consent row cannot hit a departure action.");
                         Assert.That(session.SafetyPreparationComplete || session.ThreeBellReverseSignalAgreed, Is.False);
+                        var nextButton = view.Pager.NextButton;
+                        var nextCaption = nextButton.GetComponentInChildren<Text>(true);
+                        Canvas.ForceUpdateCanvases();
+                        Assert.That(next.rect.size, Is.EqualTo(new Vector2(124f, 38f)),
+                            "Caption readability preserves the existing pager hitbox.");
+                        Assert.That(nextCaption.fontSize, Is.EqualTo(30));
+                        Vector2 captionSize = nextCaption.rectTransform.rect.size;
+                        Assert.That(captionSize, Is.EqualTo(new Vector2(116f, 42f)));
+                        Assert.That(nextCaption.raycastTarget, Is.False);
+                        Assert.That(nextCaption.text, Does.Match(@"^▼ \d+/\d+$"));
+                        var captionBounds = RectTransformUtility.CalculateRelativeRectTransformBounds(
+                            view.Panel, nextCaption.rectTransform);
+                        var pageBounds = RectTransformUtility.CalculateRelativeRectTransformBounds(view.Panel, body);
+                        var prepBounds = RectTransformUtility.CalculateRelativeRectTransformBounds(
+                            view.Panel, (RectTransform)prep[0].transform);
+                        Assert.That(captionBounds.max.y, Is.LessThan(pageBounds.min.y));
+                        Assert.That(captionBounds.min.y, Is.GreaterThan(prepBounds.max.y));
+                        Assert.That(view.Panel.rect.Contains(captionBounds.min, true) &&
+                            view.Panel.rect.Contains(captionBounds.max, true), Is.True);
+                        int EffectiveFontSize(Vector2 dimensions)
+                        {
+                            var settings = nextCaption.GetGenerationSettings(dimensions);
+                            settings.scaleFactor = 1f;
+                            Assert.That(settings.resizeTextForBestFit, Is.True);
+                            using (var generator = new TextGenerator())
+                            {
+                                Assert.That(generator.Populate(nextCaption.text, settings), Is.True);
+                                return generator.fontSizeUsedForBestFit;
+                            }
+                        }
+                        int oldEffective = EffectiveFontSize(new Vector2(104f, 34f));
+                        int currentEffective = EffectiveFontSize(captionSize);
+                        Assert.That(currentEffective, Is.GreaterThan(oldEffective),
+                            "The actual best-fit size must grow, not only the authored ceiling.");
+                        // Same page, caption, and footer alpha in the previous label rectangle.
+                        RectTransform captionRect = nextCaption.rectTransform;
+                        Vector2 grownMin = captionRect.offsetMin;
+                        Vector2 grownMax = captionRect.offsetMax;
+                        try
+                        {
+                            captionRect.offsetMin = new Vector2(10f, 2f);
+                            captionRect.offsetMax = new Vector2(-10f, -2f);
+                            RpgFrameCapture.CaptureOverlayCanvasAt(canvas,
+                                "m13-chart-portrait-reading-label-control" + suffix, 320, 800);
+                        }
+                        finally
+                        {
+                            captionRect.offsetMin = grownMin;
+                            captionRect.offsetMax = grownMax;
+                        }
                         RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "m13-chart-portrait-reading" + suffix, 320, 800);
 
+                        Assert.That(view.Pager.PageIndex, Is.Zero);
+                        TapPortraitButton(canvas, nextButton, expectedInteractable: true, expectedHeight: 38f / 3f);
+                        Assert.That(view.Pager.PageIndex, Is.EqualTo(1));
+                        Assert.That(view.Pager.FullText, Is.EqualTo(fullWarning));
+                        Assert.That(session.ExplicitHighRiskConsent, Is.False);
+                        Assert.That(writes, Is.Zero);
                         view.Pager.FinishAll();
                         Assert.That(view.AcceptRiskConsentButton.IsInteractable(), Is.True);
                         Assert.That(view.RouteAButton.IsInteractable(), Is.True);
@@ -136,6 +192,8 @@ namespace Rpg.Tests.Editor
                         Assert.That(((RectTransform)view.AcceptRiskConsentButton.transform).sizeDelta,
                             Is.EqualTo(new Vector2(272f, 34f)));
                         Assert.That(view.Pager.PageText.fontSize, Is.EqualTo(15));
+                        Assert.That(nextCaption.fontSize, Is.EqualTo(14));
+                        Assert.That(nextCaption.rectTransform.rect.size, Is.EqualTo(new Vector2(44f, 22f)));
                         StringAssert.DoesNotContain(locked, towerCaption.text);
                         StringAssert.DoesNotContain(locked, canalCaption.text);
                         RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "m13-chart-legacy-layout" + suffix, 320, 800);
@@ -198,7 +256,8 @@ namespace Rpg.Tests.Editor
             }
         }
 
-        private static void TapPortraitButton(Canvas canvas, Button button, bool expectedInteractable)
+        private static void TapPortraitButton(Canvas canvas, Button button, bool expectedInteractable,
+            float expectedHeight = 24f)
         {
             var data = new PointerEventData(EventSystem.current) { button = PointerEventData.InputButton.Left };
             // Null renderers can prove click semantics but not screen geometry; the native artifact gate checks that.
@@ -255,7 +314,7 @@ namespace Rpg.Tests.Editor
                     Vector2 bottomRight = RectTransformUtility.WorldToScreenPoint(camera, corners[3]);
                     Assert.That(topLeft.x >= 0f && bottomRight.x <= 320f && bottomRight.y >= 0f && topLeft.y <= 800f,
                         Is.True, button.name);
-                    Assert.That(topLeft.y - bottomRight.y, Is.EqualTo(24f).Within(0.5f), button.name);
+                    Assert.That(topLeft.y - bottomRight.y, Is.EqualTo(expectedHeight).Within(0.5f), button.name);
                     Assert.That(Receiver(new Vector2(center.x, topLeft.y - 1f)), Is.SameAs(button.gameObject));
                     GameObject edge = Receiver(new Vector2(center.x, bottomRight.y + 1f));
                     Assert.That(edge, Is.SameAs(button.gameObject), "The actual portrait raycast must reach the intended action at its edge.");

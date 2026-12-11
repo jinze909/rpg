@@ -186,7 +186,11 @@ namespace Rpg.Runtime
 
             var next = pager.NextButton;
             ((RectTransform)next.transform).sizeDelta = portrait ? new Vector2(124f, 38f) : new Vector2(64f, 26f);
-            SetType(nextLabel, portrait ? 24 : 14);
+            SetType(nextLabel, portrait ? 30 : 14);
+            // Only the non-raycast caption gains room. Keep its top at the
+            // existing button top so the page above stays clear.
+            nextLabel.rectTransform.offsetMin = portrait ? new Vector2(4f, -4f) : new Vector2(10f, 2f);
+            nextLabel.rectTransform.offsetMax = portrait ? new Vector2(-4f, 0f) : new Vector2(-10f, -2f);
             RefreshNightRouteLabels(RpgUiLocalization.Language == RpgUiLocalization.Chinese);
             pager.Sync();
         }
