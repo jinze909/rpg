@@ -31,6 +31,8 @@ namespace Rpg.Runtime
 
         /// <summary>Smallest body text size on location (best fit never goes below it).</summary>
         public const int OnLocationMinTextSize = 14;
+        private const int OnLocationBodyTextSize = 18;
+        private const int OnLocationPortraitBodyTextSize = 24;
 
         /// <summary>True when the conversation plays at the warehouse door instead of a paper card.</summary>
         private RpgDialoguePager pager;
@@ -84,7 +86,7 @@ namespace Rpg.Runtime
                     RpgUiTheme.NameplateSize - new Vector2(16f, 2f),
                     RpgUiTheme.NameplateTextColor);
                 heading.alignment = TextAnchor.MiddleLeft;
-                dialogue = RpgUiTheme.CreateLabel(authoredView, 18,
+                dialogue = RpgUiTheme.CreateLabel(authoredView, OnLocationBodyTextSize,
                     RpgUiTheme.DialogueTextPosition, RpgUiTheme.DialogueTextSize,
                     RpgUiTheme.DefaultPaperColor);
                 dialogue.alignment = TextAnchor.UpperLeft;
@@ -150,6 +152,16 @@ namespace Rpg.Runtime
             if (float.IsNaN(aspect) || float.IsInfinity(aspect) || aspect <= 0f)
                 return;
             RpgUiTheme.ApplyViewportAspectScale(authoredView, aspect);
+            if (!OnLocation)
+                return;
+
+            // Re-page larger narrow-screen type into the existing footer-safe box.
+            int bodySize = aspect <= 0.6f ? OnLocationPortraitBodyTextSize : OnLocationBodyTextSize;
+            if (dialogue.fontSize == bodySize && dialogue.resizeTextMaxSize == bodySize)
+                return;
+            dialogue.fontSize = bodySize;
+            dialogue.resizeTextMaxSize = bodySize;
+            pager?.Sync();
         }
 
         public void Refresh()

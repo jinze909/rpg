@@ -709,6 +709,7 @@ namespace Rpg.Tests.Editor
 
                 RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                 night.LayoutForViewportAspect(4f / 3f);
+                Assert.That(night.Pager.PageText.fontSize, Is.EqualTo(18));
                 box = AssertDarkPanel(authored, "M02 Qi Que dialogue box");
                 nameplate = Relative(authored, authored.Find("M02 Qi Que nameplate"));
                 AssertCastInFreeBand(world, new[] { player, qiQue }, box, nameplate, null,
@@ -724,6 +725,7 @@ namespace Rpg.Tests.Editor
 
                 RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                 night.LayoutForViewportAspect(21f / 9f);
+                Assert.That(night.Pager.PageText.fontSize, Is.EqualTo(18));
                 box = AssertDarkPanel(authored, "M02 Qi Que dialogue box");
                 nameplate = Relative(authored, authored.Find("M02 Qi Que nameplate"));
                 AssertCastInFreeBand(world, new[] { player, qiQue }, box, nameplate, null,
@@ -766,6 +768,7 @@ namespace Rpg.Tests.Editor
                 // Read through the actual warehouse entry before selecting its
                 // real story action. The short entry may fit on a single page.
                 night.LayoutForViewportAspect(320f / 800f);
+                Assert.That(night.Pager.PageText.fontSize, Is.EqualTo(24));
                 box = AssertDarkPanel(authored, "M02 Qi Que dialogue box");
                 ReadWarehousePages(night, warehouseCanvas, authored, box, capture: null);
                 ClickWarehouseControl(warehouseCanvas, night.ProgressButton);
@@ -775,10 +778,14 @@ namespace Rpg.Tests.Editor
                 try
                 {
                     RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                    Assert.That(night.Pager.PageText.fontSize, Is.EqualTo(24),
+                        "Changing language in portrait keeps the enlarged page text.");
                     ReadWarehousePages(night, warehouseCanvas, authored, box,
                         "m02-qi-que-debt-320x800-overlay-zh", "船契");
 
                     RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                    Assert.That(night.Pager.PageText.fontSize, Is.EqualTo(24),
+                        "Changing language in portrait keeps the enlarged page text.");
                     ReadWarehousePages(night, warehouseCanvas, authored, box,
                         "m02-qi-que-debt-320x800-overlay-en", "cleared the deed");
                     Assert.That(night.Night.Stage, Is.EqualTo(M02QiQueNightStage.ConfrontingDebt),
@@ -795,6 +802,8 @@ namespace Rpg.Tests.Editor
                     night.LayoutForViewportAspect(16f / 9f);
                 }
 
+                Assert.That(night.Pager.PageText.fontSize, Is.EqualTo(18),
+                    "Landscape restores the existing type without reopening the warehouse.");
                 box = AssertDarkPanel(authored, "M02 Qi Que dialogue box");
                 ReadWarehousePages(night, warehouseCanvas, authored, box, capture: null,
                     nativeRaycast: false);
