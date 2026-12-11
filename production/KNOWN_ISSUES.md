@@ -119,12 +119,14 @@
 ## COMBAT-001 · S00 多敌人战斗的表现层仍有部分只看第一个敌人（2026-12-07，2026-12-08 收窄）
 
 - 类型与状态。PR1 让 `OrkPartyBridge` 支持多个真实 ORK 敌人。PR2（`codex/pending/s00-bridgehead-tutorial`）把桥头战改成 3 名真实 ORK 持矛兵的脚本教学战，并修掉原问题 ① 和 ②：`BuildBattleReadout` 逐个列出敌人 HP；`WhitewaterDefenseEncounter` 显示 3 张敌人卡（名字、HP 条、带数字的意图、倒下状态），防误退判断改看 `AllEnemiesDefeated`，桥上 3 个人影各自受击、各自倒下，`Stop` 会释放额外敌人并清掉 `rpg.combat.s00.*` 变量。PR2 尚未通过同 SHA 的 Unity CI，以上为待验证状态。
-- 仍欠 PR3 的部分。① 意图只显示在右上角的敌人卡上，人影头顶还没有世界空间意图标记。② 新指令（T2 举盾、T4 稳缆）出现时只有出现本身，没有“新”标记和动效。③ `WhitewaterBridgeDefenseJuiceDirector` 已按敌人分别出受击特效，但 `RpgBattleTurnIndicatorDirector` 仍只看 `Beast.Actions.IsChoosing`，回合指示不分敌人。④ 布局只在 16:9 下截图检查；其他宽高比只有 EditMode 布局探针（不越界、不压桥面中部），没有截图，也没有检查各宽高比下的手柄焦点。
-- 截图检查（2026-12-09，8bc4d744）。敌人卡已横排在桥面上方，操作说明收进指令面板，中文界面下卡片同为中文。仍有三处小问题：T4 中文标题框有三行，下沿压到桥最上面一道栏杆（y 72–98）；胜利瞬间倒下敌人的血条拖尾仍接近满格，像还有血；主角卡上的伤害飘字（如 -10、Braced -4）会叠在血条上。留给 PR3。
+- PR3（[PR #2431](https://github.com/jinze909/rpg/pull/2431)，2026-12-11）已做。① 每个持矛兵头顶有一块深底细边的意图牌，文字直接取自他的敌人卡（如“刺 2”“晃缆 10”“蓄力”“失衡”），所以和卡片、ORK 实际结算一致；“预告 = 实际”的测试没有放宽，录屏走查在每回合比对牌与卡。牌由 `WhitewaterDefenseIntentMarkers` 按世界相机投影摆放，避开所有人影、彼此不重叠、不进标题框和敌人卡，不持有任何战斗状态。② T2 举盾、T4 稳缆第一次出现的那一回合，按钮右端有琥珀色“新 / NEW”小标签，先弹一下再脉动，下回合消失（`S00CommandNewBadge`）。③ 回合指示：每个持矛兵出手后约 0.6 秒，他的敌人卡和头顶牌换成金色粗边。`RpgBattleTurnIndicatorDirector` 的顶部横幅没有改，仍不分敌人。④ 竖屏（宽高比低于 0.9）时战斗界面整体放大（320×800 为 2.2 倍），敌人卡、主角卡和指令面板移到桥面下方，头顶牌同比放大；多宽高比焦点测试覆盖 16:9 之外的比例。
+- 截图小问题已修。T4 中文三行标题框收进 64 个单位高，下沿在桥栏上方；切换语言时伤害飘字随之换字体；主角伤害飘字在横屏位于主角卡上方，不压血条，竖屏从敌人卡行上方的水面升起；HP 条在布局变化（如 16:9 换竖屏）后按比例重排，不再伸出卡片；胜利时倒下敌人的血条为空。
+- 截图检查（f767fe13，Unity ORK P0 通过）。中英文 × 16:9 与竖屏（960×2400，即 320×800 放大 3 倍）各 18 张，覆盖 T1、T2（举盾“新”标签）、T4（稳缆“新”标签和三行标题）、T5 蓄力、T6 重刺、胜利、失败重试，全部打开看过。
+- 仍开着。敌人卡上的伤害飘字（如 -4、-5）从卡片左侧升起，会短暂压住卡上的名字，横竖屏都是，这是原有行为，没有改。竖屏时世界相机仍按 320 像素宽取景，人影在手机上只有约 16 像素高，桥上方留了大片水面；是否改取景未决定。金色出手边框只持续约 0.6 秒，截图都在玩家选指令时拍，所以没有截图证据，只有 EditMode 测试。
 - 已知限制。如果额外敌人死亡时 ORK 按原型设置销毁了它的物体（S00 运行期间 `deathKeepPrefab` 为 true，所以不会出现），ORK 会在它还属于敌方组时注销它，那么它出生时的空 Group 会留在 ORK 的组列表里，无害。
-- 未知。教学战是否好玩、新玩家第一次能否看懂意图与提示、T4 晃缆 10 点伤害是否显得不公平、真实显示器上的可读性，都没有验证。自动测试只能证明预告数字与 ORK 实际结算一致，不能证明好玩。
-- 证据计划。`S00BridgeheadTutorialOrkTests`（最优线获胜且每回合预告等于 ORK 实际伤害；只攻击在 T4 落败，3 次重试都回到该回合开头且不泄漏；中途 `Stop` 不留 ORK 状态）、`WhitewaterRescueChoiceInputTests` 用手柄打完 7 回合并在 T4 故意落败重试一次、`S00BridgeheadTutorialCopyTests`，以及 14 张 `s00-tutorial-*-{zh,en}` 截图。日志标记 `RPG_S00_TUTORIAL_TURN`、`RPG_S00_TUTORIAL_ORDER`，不得出现 `RPG_S00_INTENT_FALLBACK` 或 `RPG_S00_TUTORIAL_DESYNC`。结果以同 SHA 的 Unity ORK P0 为准。
-- 下一行动。实现：PR3 做世界空间意图标记、新指令动效、按敌人的回合指示和其他宽高比的截图与焦点检查。代理验证：PR2 同 SHA CI 通过后检查 14 张截图（标题不重叠、按钮不压桥和人物、字形不粘连）。
+- 未知。教学战是否好玩、新玩家第一次能否看懂头顶意图牌与提示、T4 晃缆 10 点伤害是否显得不公平、真实显示器与真实手机上的可读性，都没有验证。自动测试只能证明预告数字与 ORK 实际结算一致，不能证明好玩。
+- 证据。`S00BridgeheadTutorialOrkTests`、`WhitewaterRescueChoiceInputTests`（手柄打完 7 回合、T4 落败重试，每回合比对头顶牌与卡片、检查“新”标签出现与消失、截图里牌不压人物和面板）、`WhitewaterDefenseOverheadIntentMarkerTests`、`WhitewaterDefenseNewCommandBadgeTests`、`WhitewaterDefenseEncounterTests`（含 HP 条重排）、`WhitewaterDefenseMultiAspectFocusTests`，以及 36 张 `s00-tutorial-*-{zh,en}[-portrait]` 截图。结果以合入 SHA 的 Unity ORK P0 为准（见 PR #2431）。
+- 下一行动。决定竖屏取景和敌人卡飘字位置；有真人试玩时观察新玩家是否先看头顶牌还是右上角卡片。
 
 ## OPS-CLEANUP-002 · 闲置 72 小时规则仍会关闭 Claude Code 会话的 PR（2026-12-09）
 
@@ -165,11 +167,12 @@
 - 问题（修复前）。正在使用的 `RpgFloatingCombatPopupsDirector`（声井战斗 `OrkRoleEncounter` 调用）用 `Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf")`（即 Arial）绘制伤害数字，违反像素字体规则。未接线的 `RpgLiveCombatFloatingDamageNumbersOverhaul` 同样如此。
 - 后续。候选 `codex/pending/ui-text-font-helper` 新增 `RpgUiLocalization.ResolveUiTextFont()`，Directors 与三个 Live 类改用它（像素字体在时字体不变；场景过渡帘的标题在场景加载时改用不抛异常的 `ResolveUiTextFontOrBuiltin()`）；`RpgUiTextFontGuardTests` 用只减不增的白名单守住其余 83 个文件，待同 SHA Unity CI。
 
-## S00-FX-002 · 蓄力预警几乎不可见（2026-12-09）
+## S00-FX-002 · 蓄力预警几乎不可见（2026-12-09，2026-12-11 已修）
 
-- 类型与状态。美术缺陷，未修；见截图 `s00-tutorial-fx-windup-en`（#2270，62a505bf）。
-- 问题。琥珀色重击预警在 24px 的 S00 人影上：圆环压在胸口后面，"!" 标记没有显示，亮度被夜光压暗。敌人卡片已显示 "Heavy"，玩家仍能读到意图。
-- 下一行动。PR3 战斗界面打磨时调整位置和亮度，或改用头顶意图标记后撤掉。
+- 类型与状态。美术缺陷，随 [PR #2431](https://github.com/jinze909/rpg/pull/2431) 修复。原截图 `s00-tutorial-fx-windup-en`（#2270，62a505bf）里，琥珀色圆环压在人影胸口后面，"!" 没有显示，亮度被夜光压暗。
+- 修复。旧圆环和它的材质已撤掉。蓄力或重刺的持矛兵头顶意图牌变成琥珀底、深色字、带 "!" 并脉动，和敌人卡同一句话。
+- 证据。截图 `s00-tutorial-t5-windup-*` 和 `s00-tutorial-t6-heavy-*`（中英文 × 16:9 与竖屏，f767fe13）里琥珀牌清楚可见；录屏走查断言 T5、T6 的 "!" 已显示。结果以合入 SHA 的 Unity ORK P0 为准。
+- 未知。真实显示器上，夜间场景里琥珀牌是否抢过主角和沈砺的视线，没有验证。
 
 ## ISO-ECHO-001 · 主线读取声井救援配置（2026-12-10，已修）
 
