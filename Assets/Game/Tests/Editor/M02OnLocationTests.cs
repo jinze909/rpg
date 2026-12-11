@@ -769,6 +769,8 @@ namespace Rpg.Tests.Editor
                 // real story action. The short entry may fit on a single page.
                 night.LayoutForViewportAspect(320f / 800f);
                 Assert.That(night.Pager.PageText.fontSize, Is.EqualTo(24));
+                Assert.That(((RectTransform)night.Pager.NextButton.transform).rect.size,
+                    Is.EqualTo(new Vector2(144f, 76f)));
                 box = AssertDarkPanel(authored, "M02 Qi Que dialogue box");
                 ReadWarehousePages(night, warehouseCanvas, authored, box, capture: null);
                 ClickWarehouseControl(warehouseCanvas, night.ProgressButton);
@@ -808,6 +810,8 @@ namespace Rpg.Tests.Editor
 
                 Assert.That(night.Pager.PageText.fontSize, Is.EqualTo(18),
                     "Landscape restores the existing type without reopening the warehouse.");
+                Assert.That(((RectTransform)night.Pager.NextButton.transform).rect.size,
+                    Is.EqualTo(new Vector2(64f, 26f)), "Landscape restores the existing hit target.");
                 box = AssertDarkPanel(authored, "M02 Qi Que dialogue box");
                 ReadWarehousePages(night, warehouseCanvas, authored, box, capture: null,
                     nativeRaycast: false);
@@ -1677,13 +1681,15 @@ namespace Rpg.Tests.Editor
         private static string WithoutLayoutWhitespace(string text) =>
             new string(text.Where(c => !char.IsWhiteSpace(c)).ToArray());
 
-        private static void ClickWarehouseControl(Canvas canvas, Button control)
+        private static void ClickWarehouseControl(Canvas canvas, Button control, float minimumHeight = 3f,
+            Button hidden = null)
         {
             if (SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.Null)
                 control.onClick.Invoke(); // Model/text proof only on no-graphics runs.
             else
-                AssertM02NativeHitTargets(canvas, new[] { control }, activate: control,
-                    minimumHeight: 3f);
+                AssertM02NativeHitTargets(canvas, new[] { control },
+                    hidden: hidden == null ? null : new[] { hidden }, activate: control,
+                    minimumHeight: minimumHeight);
         }
 
         private static void ReadWarehousePages(M02QiQueNightView night, Canvas canvas,
@@ -1734,7 +1740,8 @@ namespace Rpg.Tests.Editor
                         densestLength = body.text.Length;
                     }
                     if (nativeRaycast)
-                        ClickWarehouseControl(canvas, pager.NextButton);
+                        ClickWarehouseControl(canvas, pager.NextButton, minimumHeight: 24f,
+                            hidden: night.ProgressButton);
                     else
                         pager.NextButton.onClick.Invoke(); // Existing landscape/model continuation.
                 }
