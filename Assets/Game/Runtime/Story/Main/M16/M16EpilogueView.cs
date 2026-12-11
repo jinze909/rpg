@@ -27,7 +27,8 @@ namespace Rpg.Runtime
         private readonly RectTransform border;
         private readonly RectTransform backing;
         private bool narrowViewport;
-        private bool portraitDesk;
+        private enum ChoiceLayout { Default, PortraitDesk, PortraitEvening }
+        private ChoiceLayout choiceLayout;
         private readonly Text heading;
         private readonly Text body;
         private readonly Button[] choiceButtons = new Button[3];
@@ -162,44 +163,64 @@ namespace Rpg.Runtime
             if (float.IsNaN(aspect) || float.IsInfinity(aspect) || aspect <= 0f) return;
             RpgUiTheme.ApplyViewportAspectScale(panel, aspect);
             narrowViewport = aspect <= 0.60f;
-            if (ApplyDeskLayout())
+            if (ApplyChoiceLayout())
                 pager?.Sync();
         }
 
-        private bool ApplyDeskLayout()
+        private bool ApplyChoiceLayout()
         {
-            bool narrow = narrowViewport && session.Phase == M16Phase.DeskLettersAndRegister;
-            if (portraitDesk == narrow)
+            var layout = !narrowViewport ? ChoiceLayout.Default :
+                session.Phase == M16Phase.DeskLettersAndRegister ? ChoiceLayout.PortraitDesk :
+                session.Phase == M16Phase.FinalStandingAndFadeOut ? ChoiceLayout.PortraitEvening :
+                ChoiceLayout.Default;
+            if (choiceLayout == layout)
                 return false;
-            portraitDesk = narrow;
+            choiceLayout = layout;
+            bool desk = layout == ChoiceLayout.PortraitDesk;
+            bool evening = layout == ChoiceLayout.PortraitEvening;
+            bool portrait = desk || evening;
 
-            panel.sizeDelta = border.sizeDelta = new Vector2(904f, narrow ? 600f : 256f);
+            float panelHeight = evening ? 704f : desk ? 600f : 256f;
+            panel.sizeDelta = border.sizeDelta = new Vector2(904f, panelHeight);
             backing.sizeDelta = panel.sizeDelta - new Vector2(4f, 4f);
-            panel.anchoredPosition = new Vector2(0f, narrow ? 310f : 138f);
-            Place(heading.rectTransform, narrow ? 0f : -110f, narrow ? 249f : 102f,
-                narrow ? 842f : 620f, narrow ? 62f : 28f);
-            Place(body.rectTransform, 0f, narrow ? 65f : 22f, 842f, narrow ? 276f : 120f);
-            SetType(heading, narrow ? 32 : 19);
-            SetType(body, narrow ? 29 : 15);
+            panel.anchoredPosition = new Vector2(0f, panelHeight / 2f + 10f);
+            Place(heading.rectTransform, portrait ? 0f : -110f, evening ? 305f : desk ? 249f : 102f,
+                portrait ? 842f : 620f, portrait ? 62f : 28f);
+            Place(body.rectTransform, 0f, evening ? 130f : desk ? 65f : 22f,
+                842f, evening ? 288f : desk ? 276f : 120f);
+            SetType(heading, portrait ? 32 : 19);
+            SetType(body, portrait ? 29 : 15);
 
-            Place((RectTransform)advanceButton.transform, narrow ? 0f : 312f,
-                narrow ? -238f : 102f, narrow ? 842f : 218f, narrow ? 80f : 28f);
-            SetType(advanceLabel, narrow ? 30 : 12);
-            for (int i = 0; i < 2; i++)
+            Place((RectTransform)advanceButton.transform, desk ? 0f : 312f,
+                desk ? -238f : 102f, desk ? 842f : 218f, desk ? 80f : 28f);
+            SetType(advanceLabel, desk ? 30 : 12);
+            for (int i = 0; i < choiceButtons.Length; i++)
             {
-                Place((RectTransform)choiceButtons[i].transform, narrow ? -217f + 434f * i : -282f + 282f * i,
-                    narrow ? -144f : -72f, narrow ? 414f : 272f, narrow ? 76f : 38f);
-                SetType(choiceLabels[i], narrow ? 28 : 13);
+                var rect = (RectTransform)choiceButtons[i].transform;
+                if (evening)
+                {
+                    Place(rect, 0f, -90f - i * 87f, 842f, 72f);
+                    SetType(choiceLabels[i], 30);
+                }
+                else if (desk && i < 2)
+                {
+                    Place(rect, -217f + 434f * i, -144f, 414f, 76f);
+                    SetType(choiceLabels[i], 28);
+                }
+                else
+                {
+                    Place(rect, -282f + 282f * i, -72f, 272f, 38f);
+                    SetType(choiceLabels[i], 13);
+                }
             }
 
             // The shared pager reserves 32 units and positions Next at bottom+12.
-            // Its 38-unit rect ends one unit below the rendered body, without
-            // touching either separate desk action. Don't change other pagers.
+            // Its 38-unit rect stops below the printed body and above the choices.
             if (pager != null)
             {
                 var next = (RectTransform)pager.NextButton.transform;
-                next.sizeDelta = new Vector2(narrow ? 124f : 64f, narrow ? 38f : 26f);
-                SetType(pager.NextButton.GetComponentInChildren<Text>(true), narrow ? 24 : 14);
+                next.sizeDelta = new Vector2(portrait ? 124f : 64f, portrait ? 38f : 26f);
+                SetType(pager.NextButton.GetComponentInChildren<Text>(true), portrait ? 24 : 14);
             }
             return true;
         }
@@ -219,7 +240,7 @@ namespace Rpg.Runtime
         public void Refresh()
         {
             if (disposed || IsDestroyedExternally()) return;
-            ApplyDeskLayout();
+            ApplyChoiceLayout();
 
             bool zh = RpgUiLocalization.Language == RpgUiLocalization.Chinese;
             Font font = RpgUiLocalization.ResolveUiTextFont();
