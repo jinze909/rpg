@@ -103,7 +103,7 @@ namespace Rpg.Tests.Editor
                 var canvas = view.Panel.GetComponentInParent<Canvas>();
                 Assert.That(canvas, Is.Not.Null);
 
-                // Reading state at 320x800 portrait viewport.
+                // Reading state at 320x800 portrait viewport (advance is held by pager while reading).
                 view.LayoutForViewportAspect(320f / 800f);
                 Assert.That(view.Panel.sizeDelta, Is.EqualTo(new Vector2(904f, 700f)));
                 Assert.That(view.Heading.fontSize, Is.GreaterThanOrEqualTo(32));
@@ -118,18 +118,17 @@ namespace Rpg.Tests.Editor
                 Assert.That(advanceLabel, Is.Not.Null);
                 AssertNativePortraitRender(
                     canvas,
-                    new[] { view.Pager.NextButton, view.AdvanceButton },
+                    new[] { view.Pager.NextButton },
                     new[]
                     {
                         (view.Heading, 9, "heading"),
                         (view.Pager.PageText, 9, "dialogue"),
-                        (nextLabel, 9, "next"),
-                        (advanceLabel, 9, "advance")
+                        (nextLabel, 9, "next")
                     });
                 RpgFrameCapture.CaptureOverlayCanvasAt(
                     "m05-harbor-walk-portrait-reading-" + localeTag, canvas, 320, 800);
 
-                // Turn pages until the reading finishes and only the advance control remains.
+                // Turn pages until reading finishes and the pager releases the advance control.
                 int guard = 0;
                 while (view.Pager.IsReading && guard++ < 16)
                     view.Pager.NextButton.onClick.Invoke();
