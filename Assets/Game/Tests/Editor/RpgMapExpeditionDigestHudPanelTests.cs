@@ -384,5 +384,116 @@ namespace Rpg.Tests.Editor
                 UnityEngine.Object.DestroyImmediate(root);
             }
         }
+
+        [Test]
+        public void ExpeditionDigestHudPanel_NarrowPortraitReflowsSafelyAndRestoresLandscape()
+        {
+            var root = new GameObject("MapExpeditionDigestPortraitTestRoot");
+            try
+            {
+                var supplyStore = new Dictionary<string, int>(StringComparer.Ordinal)
+                {
+                    ["rpg.world.supply.item.lamp_oil"] = 1
+                };
+                var supplyUse = new RpgMapFieldSupplyUseService(
+                    k => supplyStore.TryGetValue(k, out int v) ? v : 0,
+                    (k, v) => supplyStore[k] = v);
+
+                using (var boot = new RpgMapSceneBootstrapper(
+                    initialMapId: RpgWorldMapId.EchoWell,
+                    overrideTileSlices: new Sprite[] { null }))
+                using (var panel = new RpgMapExpeditionDigestHudPanel(root.transform, boot, supplyUse))
+                {
+                    var atmosphere = boot.Driver.Facade.Atmosphere;
+                    foreach (RpgWorldMapId map in Enum.GetValues(typeof(RpgWorldMapId)))
+                        atmosphere.SetWeather(map, RpgMapWeatherKind.Clear);
+
+                    Assert.IsTrue(panel.Show(2f));
+                    var canvas = root.transform.Find("MapExpeditionDigestHudPanel").GetComponent<Canvas>();
+                    var modal = canvas.transform.Find("DigestModalBox").GetComponent<RectTransform>();
+                    var header = modal.Find("HeaderLabel").GetComponent<Text>();
+                    var ribbon = modal.Find("StatusRibbonLabel").GetComponent<Text>();
+                    var riskBox = modal.Find("RiskBannerBox").GetComponent<RectTransform>();
+                    var riskLabel = riskBox.Find("RiskBannerLabel").GetComponent<Text>();
+                    var bodyBox = modal.Find("DigestBodyBox").GetComponent<RectTransform>();
+                    var bodyLabel = bodyBox.Find("DigestBodyLabel").GetComponent<Text>();
+                    var refreshBtn = modal.Find("RefreshDigestButton").GetComponent<Button>();
+                    var closeBtn = modal.Find("CloseDigestButton").GetComponent<Button>();
+
+                    // Safe state in narrow portrait (320x800).
+                    panel.LayoutForViewportAspect(320f / 800f);
+                    Assert.AreEqual(new Vector2(920f, 1520f), modal.sizeDelta);
+                    foreach (float invalid in new[] { 0f, -1f, float.NaN, float.PositiveInfinity, float.NegativeInfinity })
+                    {
+                        Assert.DoesNotThrow(() => panel.LayoutForViewportAspect(invalid));
+                        Assert.AreEqual(new Vector2(920f, 1520f), modal.sizeDelta);
+                    }
+                    AssertPortraitModalLayout(modal,
+                        new[] { header.rectTransform, ribbon.rectTransform, riskBox, bodyBox,
+                            (RectTransform)refreshBtn.transform, (RectTransform)closeBtn.transform },
+                        new[] { header, ribbon, riskLabel, bodyLabel,
+                            refreshBtn.GetComponentInChildren<Text>(), closeBtn.GetComponentInChildren<Text>() });
+                    Assert.AreSame(closeBtn, refreshBtn.navigation.selectOnDown);
+                    Assert.AreSame(refreshBtn, closeBtn.navigation.selectOnUp);
+                    RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "map-expedition-digest-portrait-safe", 320, 800);
+
+                    // Hazardous weather + active buff state (longest digest copy).
+                    Assert.IsTrue(supplyUse.TryConsumeSupply("lamp_oil", 5f).Succeeded);
+                    atmosphere.SetWeather(RpgWorldMapId.EchoWell, RpgMapWeatherKind.GaleStorm);
+                    atmosphere.SetWeather(RpgWorldMapId.RedSaltHarbor, RpgMapWeatherKind.GaleStorm);
+                    Assert.IsTrue(panel.TryClickRefresh(12f));
+                    AssertPortraitModalLayout(modal,
+                        new[] { header.rectTransform, ribbon.rectTransform, riskBox, bodyBox,
+                            (RectTransform)refreshBtn.transform, (RectTransform)closeBtn.transform },
+                        new[] { header, ribbon, riskLabel, bodyLabel,
+                            refreshBtn.GetComponentInChildren<Text>(), closeBtn.GetComponentInChildren<Text>() });
+                    RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "map-expedition-digest-portrait-hazardous", 320, 800);
+
+                    // Restore 16:9 legacy layout and verify exact legacy metrics.
+                    panel.LayoutForViewportAspect(16f / 9f);
+                    Assert.AreEqual(new Vector2(900f, 510f), modal.sizeDelta);
+                    Assert.AreEqual(20, header.fontSize);
+                    Assert.AreEqual(16, ribbon.fontSize);
+                    Assert.AreEqual(16, riskLabel.fontSize);
+                    Assert.AreEqual(16, bodyLabel.fontSize);
+                    Assert.AreEqual(16, refreshBtn.GetComponentInChildren<Text>().fontSize);
+                    Assert.AreEqual(16, closeBtn.GetComponentInChildren<Text>().fontSize);
+                    Assert.IsNull(refreshBtn.navigation.selectOnDown);
+                    Assert.IsNull(closeBtn.navigation.selectOnUp);
+                    AssertReadableLayout(canvas);
+                    RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "map-expedition-digest-legacy-layout", 960, 540);
+                }
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        private static void AssertPortraitModalLayout(
+            RectTransform modal,
+            RectTransform[] regions,
+            Text[] labels)
+        {
+            Canvas.ForceUpdateCanvases();
+            Rect modalRect = modal.rect;
+            var bounds = new Bounds[regions.Length];
+            for (int i = 0; i < regions.Length; i++)
+            {
+                bounds[i] = RectTransformUtility.CalculateRelativeRectTransformBounds(modal, regions[i]);
+                Assert.IsTrue(modalRect.Contains(bounds[i].min, true) && modalRect.Contains(bounds[i].max, true),
+                    regions[i].name + " must stay inside portrait modal.");
+                for (int j = 0; j < i; j++)
+                    Assert.IsFalse(bounds[i].Intersects(bounds[j]),
+                        regions[i].name + " overlaps " + regions[j].name);
+            }
+            foreach (Text label in labels)
+            {
+                Assert.GreaterOrEqual(label.fontSize, 24, label.name + " portrait font too small.");
+                Assert.IsFalse(label.resizeTextForBestFit, label.name + " must not silently shrink text.");
+                Assert.LessOrEqual(label.preferredHeight, label.rectTransform.rect.height + 1f,
+                    label.name + " clips wrapped text in portrait.");
+            }
+        }
     }
 }

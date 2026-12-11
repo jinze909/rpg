@@ -15,22 +15,30 @@ namespace Rpg.Runtime
     /// </summary>
     public sealed class RpgMapExpeditionDigestHudPanel : IDisposable
     {
+        private const float NarrowPortraitAspect = 0.60f;
+
         private readonly RpgMapSceneBootstrapper _bootstrapper;
         private readonly RpgMapFieldSupplyUseService _supplyUseService;
         private readonly GameObject _rootObject;
         private readonly Canvas _canvas;
+        private readonly RectTransform _modalRect;
+        private readonly RectTransform _riskRect;
+        private readonly RectTransform _bodyRect;
         private readonly Text _headerText;
         private readonly Text _statusRibbonText;
         private readonly Image _riskBannerImage;
         private readonly Text _riskBannerText;
         private readonly Text _digestBodyText;
         private readonly Button _refreshButton;
+        private readonly Text _refreshLabel;
         private readonly Button _closeButton;
+        private readonly Text _closeLabel;
         private readonly Font _font;
         private RpgMapExpeditionDigest _lastDigest;
         private float _lastElapsedSeconds;
         private int _refreshCount;
         private GameObject _focusBeforeOpen;
+        private bool _portraitLayout;
         private bool _visible;
         private bool _disposed;
 
@@ -79,6 +87,7 @@ namespace Rpg.Runtime
                 new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
                 Vector2.zero, new Vector2(900f, 510f),
                 new Color(0.08f, 0.09f, 0.12f, 0.96f));
+            _modalRect = modal.GetComponent<RectTransform>();
 
             _headerText = CreateText(
                 modal.transform,
@@ -100,9 +109,9 @@ namespace Rpg.Runtime
                 new Vector2(0.04f, 0.72f), new Vector2(0.96f, 0.81f), new Vector2(0.5f, 0.5f),
                 Vector2.zero, Vector2.zero,
                 new Color(0.14f, 0.28f, 0.20f, 0.92f));
-            var riskRect = riskBox.GetComponent<RectTransform>();
-            riskRect.offsetMin = Vector2.zero;
-            riskRect.offsetMax = Vector2.zero;
+            _riskRect = riskBox.GetComponent<RectTransform>();
+            _riskRect.offsetMin = Vector2.zero;
+            _riskRect.offsetMax = Vector2.zero;
             _riskBannerImage = riskBox.GetComponent<Image>();
 
             _riskBannerText = CreateText(
@@ -118,9 +127,9 @@ namespace Rpg.Runtime
                 new Vector2(0.04f, 0.145f), new Vector2(0.96f, 0.71f), new Vector2(0.5f, 0.5f),
                 Vector2.zero, Vector2.zero,
                 new Color(0.11f, 0.13f, 0.17f, 0.92f));
-            var bodyRect = bodyBox.GetComponent<RectTransform>();
-            bodyRect.offsetMin = Vector2.zero;
-            bodyRect.offsetMax = Vector2.zero;
+            _bodyRect = bodyBox.GetComponent<RectTransform>();
+            _bodyRect.offsetMin = Vector2.zero;
+            _bodyRect.offsetMax = Vector2.zero;
 
             _digestBodyText = CreateText(
                 bodyBox.transform,
@@ -143,7 +152,8 @@ namespace Rpg.Runtime
                     }
 
                     Refresh(_lastElapsedSeconds);
-                });
+                },
+                out _refreshLabel);
 
             _closeButton = CreateActionButton(
                 modal.transform,
@@ -159,22 +169,109 @@ namespace Rpg.Runtime
                     }
 
                     Hide();
-                });
+                },
+                out _closeLabel);
 
+            ConfigureActionNavigation(false);
+            LayoutForViewportAspect((float)Mathf.Max(1, Screen.width) /
+                Mathf.Max(1, Screen.height));
+            _visible = false;
+            _rootObject.SetActive(false);
+            Refresh(0f);
+        }
+
+        public void LayoutForViewportAspect(float aspect)
+        {
+            if (IsDisposed || _modalRect == null)
+            {
+                return;
+            }
+            if (float.IsNaN(aspect) || float.IsInfinity(aspect) || aspect <= 0f)
+            {
+                return;
+            }
+
+            ApplyLayout(aspect <= NarrowPortraitAspect);
+        }
+
+        private void ApplyLayout(bool portrait)
+        {
+            if (portrait == _portraitLayout)
+            {
+                return;
+            }
+            _portraitLayout = portrait;
+
+            if (portrait)
+            {
+                _modalRect.sizeDelta = new Vector2(920f, 1520f);
+                SetAnchors(_headerText.rectTransform, new Vector2(0.04f, 0.935f), new Vector2(0.96f, 0.980f));
+                _headerText.fontSize = 32;
+
+                SetAnchors(_statusRibbonText.rectTransform, new Vector2(0.04f, 0.855f), new Vector2(0.96f, 0.930f));
+                _statusRibbonText.fontSize = 26;
+
+                SetAnchors(_riskRect, new Vector2(0.04f, 0.760f), new Vector2(0.96f, 0.848f));
+                _riskBannerText.fontSize = 26;
+
+                SetAnchors(_bodyRect, new Vector2(0.04f, 0.175f), new Vector2(0.96f, 0.748f));
+                _digestBodyText.fontSize = 24;
+
+                SetAnchors((RectTransform)_refreshButton.transform, new Vector2(0.04f, 0.095f), new Vector2(0.96f, 0.163f));
+                _refreshLabel.fontSize = 28;
+
+                SetAnchors((RectTransform)_closeButton.transform, new Vector2(0.04f, 0.018f), new Vector2(0.96f, 0.086f));
+                _closeLabel.fontSize = 28;
+
+                ConfigureActionNavigation(true);
+                return;
+            }
+
+            _modalRect.sizeDelta = new Vector2(900f, 510f);
+            SetAnchors(_headerText.rectTransform, new Vector2(0.04f, 0.90f), new Vector2(0.96f, 0.97f));
+            _headerText.fontSize = 20;
+
+            SetAnchors(_statusRibbonText.rectTransform, new Vector2(0.04f, 0.82f), new Vector2(0.96f, 0.89f));
+            _statusRibbonText.fontSize = 16;
+
+            SetAnchors(_riskRect, new Vector2(0.04f, 0.72f), new Vector2(0.96f, 0.81f));
+            _riskBannerText.fontSize = 16;
+
+            SetAnchors(_bodyRect, new Vector2(0.04f, 0.145f), new Vector2(0.96f, 0.71f));
+            _digestBodyText.fontSize = 16;
+
+            SetAnchors((RectTransform)_refreshButton.transform, new Vector2(0.04f, 0.025f), new Vector2(0.48f, 0.125f));
+            _refreshLabel.fontSize = 16;
+
+            SetAnchors((RectTransform)_closeButton.transform, new Vector2(0.52f, 0.025f), new Vector2(0.96f, 0.125f));
+            _closeLabel.fontSize = 16;
+
+            ConfigureActionNavigation(false);
+        }
+
+        private void ConfigureActionNavigation(bool stacked)
+        {
             // Keep controller/keyboard navigation inside the two modal actions.
             _refreshButton.navigation = new Navigation
             {
                 mode = Navigation.Mode.Explicit,
-                selectOnRight = _closeButton
+                selectOnRight = _closeButton,
+                selectOnDown = stacked ? _closeButton : null
             };
             _closeButton.navigation = new Navigation
             {
                 mode = Navigation.Mode.Explicit,
-                selectOnLeft = _refreshButton
+                selectOnLeft = _refreshButton,
+                selectOnUp = stacked ? _refreshButton : null
             };
-            _visible = false;
-            _rootObject.SetActive(false);
-            Refresh(0f);
+        }
+
+        private static void SetAnchors(RectTransform rect, Vector2 min, Vector2 max)
+        {
+            rect.anchorMin = min;
+            rect.anchorMax = max;
+            rect.offsetMin = Vector2.zero;
+            rect.offsetMax = Vector2.zero;
         }
 
         public bool Show(float elapsedSeconds = 0f)
@@ -383,7 +480,8 @@ namespace Rpg.Runtime
             Vector2 anchorMax,
             string label,
             Font font,
-            Action onClick)
+            Action onClick,
+            out Text labelText)
         {
             var go = new GameObject(name, typeof(RectTransform), typeof(Image), typeof(Button));
             go.transform.SetParent(parent, false);
@@ -410,13 +508,13 @@ namespace Rpg.Runtime
                 btn.onClick.AddListener(() => onClick());
             }
 
-            Text txt = CreateText(
+            labelText = CreateText(
                 go.transform,
                 "Text",
                 Vector2.zero, Vector2.one,
                 font, 16, TextAnchor.MiddleCenter,
                 Color.white);
-            txt.text = label;
+            labelText.text = label;
             return btn;
         }
 
