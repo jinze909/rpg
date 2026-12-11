@@ -215,7 +215,7 @@ namespace Rpg.Runtime
                 SetAnchors(_summaryText.rectTransform, new Vector2(0.04f, 0.705f), new Vector2(0.96f, 0.768f));
                 _summaryText.fontSize = 28;
 
-                SetAnchors(_rowContainerRect, new Vector2(0.04f, 0.030f), new Vector2(0.96f, 0.695f));
+                SetAnchors(_rowContainerRect, new Vector2(0.04f, 0.025f), new Vector2(0.96f, 0.695f));
 
                 SetAnchors(_emptyStateText.rectTransform, new Vector2(0.06f, 0.30f), new Vector2(0.94f, 0.46f));
                 _emptyStateText.fontSize = 32;
@@ -361,8 +361,19 @@ namespace Rpg.Runtime
 
             if (_activeTab == RpgMapCacheShortcutTab.HiddenCaches)
             {
-                float rowHeight = _isNarrowPortraitLayout ? 108f : 24f;
-                float spacing = _isNarrowPortraitLayout ? 12f : 3f;
+                int visibleCount = 0;
+                for (int i = 0; i < caches.Count; i++)
+                {
+                    if (!_incompleteOnly || !cacheCtrl.IsCacheLooted(caches[i].Id))
+                    {
+                        visibleCount++;
+                    }
+                }
+
+                float spacing = _isNarrowPortraitLayout ? 10f : 3f;
+                float rowHeight = _isNarrowPortraitLayout
+                    ? FitPortraitRowHeight(100f, spacing, visibleCount)
+                    : 24f;
                 int rowFontSize = _isNarrowPortraitLayout ? 26 : 11;
                 int rowIndex = 0;
 
@@ -408,8 +419,19 @@ namespace Rpg.Runtime
             }
             else
             {
-                float rowHeight = _isNarrowPortraitLayout ? 220f : 52f;
+                int visibleCount = 0;
+                for (int i = 0; i < shortcuts.Count; i++)
+                {
+                    if (!_incompleteOnly || !cacheCtrl.IsShortcutUnlocked(shortcuts[i].Id))
+                    {
+                        visibleCount++;
+                    }
+                }
+
                 float spacing = _isNarrowPortraitLayout ? 18f : 8f;
+                float rowHeight = _isNarrowPortraitLayout
+                    ? FitPortraitRowHeight(220f, spacing, visibleCount)
+                    : 52f;
                 int rowFontSize = _isNarrowPortraitLayout ? 28 : 11;
                 int rowIndex = 0;
 
@@ -549,6 +571,23 @@ namespace Rpg.Runtime
             }
 
             _spawnedRows.Clear();
+        }
+
+        private static float FitPortraitRowHeight(float preferredHeight, float spacing, int rowCount)
+        {
+            if (rowCount <= 0)
+            {
+                return preferredHeight;
+            }
+
+            float maxHeight = (0.695f - 0.025f) * NarrowPortraitModalSize.y;
+            float totalHeight = (rowCount * preferredHeight) + ((rowCount - 1) * spacing);
+            if (totalHeight <= maxHeight)
+            {
+                return preferredHeight;
+            }
+
+            return Mathf.Floor((maxHeight - ((rowCount - 1) * spacing)) / rowCount);
         }
 
         private static float ResolveCurrentViewportAspect()
