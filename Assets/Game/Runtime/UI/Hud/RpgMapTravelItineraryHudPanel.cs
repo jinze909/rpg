@@ -17,10 +17,17 @@ namespace Rpg.Runtime
     /// </summary>
     public sealed class RpgMapTravelItineraryHudPanel : IDisposable
     {
+        private const float NarrowPortraitAspectThreshold = 0.60f;
+        private static readonly Vector2 LegacyModalSize = new Vector2(940f, 560f);
+        private static readonly Vector2 NarrowPortraitModalSize = new Vector2(1220f, 2020f);
+
         private readonly RpgMapSceneBootstrapper _bootstrapper;
         private readonly RpgMapFieldSupplyUseService _supplyUseService;
         private readonly GameObject _rootObject;
         private readonly Canvas _canvas;
+        private readonly RectTransform _modalRect;
+        private readonly RectTransform _summaryBannerRect;
+        private readonly RectTransform _rowsRect;
         private readonly Transform _rowContainer;
         private readonly Text _headerText;
         private readonly Image _summaryBannerImage;
@@ -42,8 +49,10 @@ namespace Rpg.Runtime
         private GameObject _focusBeforeOpen;
         private bool _visible;
         private bool _disposed;
+        private bool _isNarrowPortraitLayout;
 
         public bool IsVisible => !IsDisposed && _visible;
+        public bool IsNarrowPortraitLayout => _isNarrowPortraitLayout;
         public bool IsDisposed => _disposed || _rootObject == null;
         public RpgWorldMapId SelectedDestination => _selectedDestination;
         public RpgMapTravelItinerary LastItinerary => _lastItinerary;
@@ -83,8 +92,9 @@ namespace Rpg.Runtime
                 _rootObject.transform,
                 "ItineraryModalBox",
                 new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
-                Vector2.zero, new Vector2(940f, 560f),
+                Vector2.zero, LegacyModalSize,
                 new Color(0.08f, 0.09f, 0.12f, 0.96f));
+            _modalRect = modal.GetComponent<RectTransform>();
 
             _headerText = CreateText(
                 modal.transform,
@@ -104,6 +114,7 @@ namespace Rpg.Runtime
             var bannerRect = bannerBox.GetComponent<RectTransform>();
             bannerRect.offsetMin = Vector2.zero;
             bannerRect.offsetMax = Vector2.zero;
+            _summaryBannerRect = bannerRect;
             _summaryBannerImage = bannerBox.GetComponent<Image>();
 
             _summaryBannerText = CreateText(
@@ -128,6 +139,7 @@ namespace Rpg.Runtime
             rowsRect.anchorMax = new Vector2(0.96f, 0.60f);
             rowsRect.offsetMin = Vector2.zero;
             rowsRect.offsetMax = Vector2.zero;
+            _rowsRect = rowsRect;
             _rowContainer = rowsGo.transform;
 
             _autoProvisionButton = CreateActionButton(
@@ -157,6 +169,7 @@ namespace Rpg.Runtime
                     Hide();
                 });
 
+            ApplyLayoutForViewportAspect(ResolveLiveViewportAspect(), refreshRows: false);
             _visible = false;
             _rootObject.SetActive(false);
             Refresh(0f);
@@ -181,6 +194,7 @@ namespace Rpg.Runtime
                 _focusBeforeOpen = events != null ? events.currentSelectedGameObject : null;
             _visible = true;
             _rootObject.SetActive(true);
+            ApplyLayoutForViewportAspect(ResolveLiveViewportAspect(), refreshRows: false);
             Refresh(elapsedSeconds);
             if (opening)
                 FocusDestination(events);
@@ -198,6 +212,145 @@ namespace Rpg.Runtime
             _visible = false;
             _rootObject.SetActive(false);
             return true;
+        }
+
+        public void ApplyLayoutForViewportAspect(float viewportAspect)
+        {
+            ApplyLayoutForViewportAspect(viewportAspect, refreshRows: true);
+        }
+
+        private void ApplyLayoutForViewportAspect(float viewportAspect, bool refreshRows)
+        {
+            if (IsDisposed || float.IsNaN(viewportAspect) || float.IsInfinity(viewportAspect) || viewportAspect <= 0f)
+            {
+                return;
+            }
+
+            bool narrowPortrait = viewportAspect <= NarrowPortraitAspectThreshold;
+            bool changed = narrowPortrait != _isNarrowPortraitLayout;
+            _isNarrowPortraitLayout = narrowPortrait;
+
+            IReadOnlyList<RpgExpandedMapSpec> specs = RpgExpandedWorldScale.AllSpecs;
+            if (narrowPortrait)
+            {
+                _modalRect.sizeDelta = NarrowPortraitModalSize;
+                SetRectAnchors(_headerText.rectTransform, new Vector2(0.04f, 0.935f), new Vector2(0.96f, 0.980f));
+                _headerText.fontSize = 34;
+
+                for (int i = 0; i < specs.Count; i++)
+                {
+                    if (!_destinationButtons.TryGetValue(specs[i].MapId, out Button btn))
+                    {
+                        continue;
+                    }
+
+                    int row = i / 2;
+                    int col = i % 2;
+                    float xMin = col == 0 ? 0.04f : 0.51f;
+                    float xMax = col == 0 ? 0.49f : 0.96f;
+                    float yMax = row == 0 ? 0.925f : 0.858f;
+                    float yMin = row == 0 ? 0.865f : 0.798f;
+                    SetButtonLayout(btn, new Vector2(xMin, yMin), new Vector2(xMax, yMax), 30);
+                }
+
+                SetRectAnchors(_summaryBannerRect, new Vector2(0.04f, 0.690f), new Vector2(0.96f, 0.788f));
+                _summaryBannerText.fontSize = 28;
+
+                SetRectAnchors(_feedbackText.rectTransform, new Vector2(0.04f, 0.625f), new Vector2(0.96f, 0.682f));
+                _feedbackText.fontSize = 26;
+
+                SetRectAnchors(_rowsRect, new Vector2(0.04f, 0.190f), new Vector2(0.96f, 0.615f));
+
+                SetButtonLayout(_autoProvisionButton, new Vector2(0.04f, 0.105f), new Vector2(0.96f, 0.175f), 30);
+                SetButtonLayout(_departFirstLegButton, new Vector2(0.04f, 0.025f), new Vector2(0.49f, 0.095f), 30);
+                SetButtonLayout(_closeButton, new Vector2(0.51f, 0.025f), new Vector2(0.96f, 0.095f), 30);
+            }
+            else
+            {
+                _modalRect.sizeDelta = LegacyModalSize;
+                SetRectAnchors(_headerText.rectTransform, new Vector2(0.04f, 0.89f), new Vector2(0.96f, 0.96f));
+                _headerText.fontSize = 20;
+
+                float width = specs.Count > 0 ? 0.92f / specs.Count : 0.92f;
+                for (int i = 0; i < specs.Count; i++)
+                {
+                    if (!_destinationButtons.TryGetValue(specs[i].MapId, out Button btn))
+                    {
+                        continue;
+                    }
+
+                    float xMin = 0.04f + (i * width) + 0.004f;
+                    float xMax = 0.04f + ((i + 1) * width) - 0.004f;
+                    SetButtonLayout(btn, new Vector2(xMin, 0.80f), new Vector2(xMax, 0.88f), 16);
+                }
+
+                SetRectAnchors(_summaryBannerRect, new Vector2(0.04f, 0.69f), new Vector2(0.96f, 0.78f));
+                _summaryBannerText.fontSize = 16;
+
+                SetRectAnchors(_feedbackText.rectTransform, new Vector2(0.04f, 0.61f), new Vector2(0.96f, 0.68f));
+                _feedbackText.fontSize = 16;
+
+                SetRectAnchors(_rowsRect, new Vector2(0.04f, 0.16f), new Vector2(0.96f, 0.60f));
+
+                SetButtonLayout(_autoProvisionButton, new Vector2(0.04f, 0.05f), new Vector2(0.38f, 0.13f), 16);
+                SetButtonLayout(_departFirstLegButton, new Vector2(0.40f, 0.05f), new Vector2(0.72f, 0.13f), 16);
+                SetButtonLayout(_closeButton, new Vector2(0.74f, 0.05f), new Vector2(0.96f, 0.13f), 16);
+            }
+
+            if (refreshRows && changed && !_bootstrapper.IsDisposed)
+            {
+                Refresh(_lastElapsedSeconds);
+            }
+        }
+
+        private static float FitPortraitRowHeight(float preferredHeight, float spacing, int rowCount)
+        {
+            if (rowCount <= 0)
+            {
+                return preferredHeight;
+            }
+
+            float maxHeight = (0.615f - 0.190f) * NarrowPortraitModalSize.y;
+            float totalHeight = (rowCount * preferredHeight) + ((rowCount - 1) * spacing);
+            if (totalHeight <= maxHeight)
+            {
+                return preferredHeight;
+            }
+
+            return Mathf.Floor((maxHeight - ((rowCount - 1) * spacing)) / rowCount);
+        }
+
+        private static float ResolveLiveViewportAspect()
+        {
+            if (Screen.width > 0 && Screen.height > 0)
+            {
+                return (float)Screen.width / Screen.height;
+            }
+
+            return 16f / 9f;
+        }
+
+        private static void SetRectAnchors(RectTransform rect, Vector2 anchorMin, Vector2 anchorMax)
+        {
+            rect.anchorMin = anchorMin;
+            rect.anchorMax = anchorMax;
+            rect.offsetMin = Vector2.zero;
+            rect.offsetMax = Vector2.zero;
+        }
+
+        private static void SetButtonLayout(Button button, Vector2 anchorMin, Vector2 anchorMax, int fontSize)
+        {
+            if (button == null)
+            {
+                return;
+            }
+
+            SetRectAnchors(button.GetComponent<RectTransform>(), anchorMin, anchorMax);
+            Text text = button.GetComponentInChildren<Text>();
+            if (text != null)
+            {
+                text.fontSize = fontSize;
+            }
         }
 
         public bool TrySelectDestination(RpgWorldMapId destination)
@@ -289,8 +442,10 @@ namespace Rpg.Runtime
             _departFirstLegButton.interactable = canDepart;
             SetButtonColor(_departFirstLegButton, canDepart);
 
-            const float rowHeight = 70f;
-            const float spacing = 8f;
+            float spacing = _isNarrowPortraitLayout ? 18f : 8f;
+            float rowHeight = _isNarrowPortraitLayout
+                ? FitPortraitRowHeight(240f, spacing, _lastItinerary.Legs.Count)
+                : 70f;
             for (int i = 0; i < _lastItinerary.Legs.Count; i++)
             {
                 RpgMapItineraryLeg leg = _lastItinerary.Legs[i];
@@ -605,7 +760,7 @@ namespace Rpg.Runtime
                 rowGo.transform,
                 "Label",
                 new Vector2(0.02f, 0.04f), new Vector2(0.98f, 0.96f),
-                _font, 16, TextAnchor.MiddleLeft,
+                _font, _isNarrowPortraitLayout ? 28 : 16, TextAnchor.MiddleLeft,
                 Color.white);
             text.text = label;
 
