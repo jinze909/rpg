@@ -46,9 +46,20 @@ namespace Rpg.Tests.Editor
             }
             Assert.That(placed[2].yMin, Is.GreaterThanOrEqualTo(170f + WhitewaterDefenseIntentMarkers.HeadClearance),
                 "A plate rises over a taller figure it spans.");
-            // Only one row of stacking for neighbours 50 apart: the plates stay low over the deck.
-            Assert.That(placed.Max(rect => rect.yMax), Is.LessThanOrEqualTo(
-                158f + 2f * (18f + WhitewaterDefenseIntentMarkers.HeadClearance + WhitewaterDefenseIntentMarkers.PlateGap) + 12f));
+            // Each plate takes the lowest row that clears what it spans:
+            // plate 0 over the higher middle head, plate 1 one row up, and
+            // plate 2 (over the taller figure, touching plate 1) one more.
+            float clear = WhitewaterDefenseIntentMarkers.HeadClearance;
+            float step = 18f + WhitewaterDefenseIntentMarkers.PlateGap;
+            Assert.That(placed[0].yMin, Is.EqualTo(158f + clear));
+            Assert.That(placed[1].yMin, Is.EqualTo(158f + clear + step));
+            Assert.That(placed[2].yMin, Is.EqualTo(158f + clear + 2f * step));
+
+            // Without the taller figure, plate 2 sits on its own head, below
+            // plate 1: two rows are enough for neighbours 50 apart.
+            WhitewaterDefenseIntentMarkers.LayOut(figures, 3, heads, sizes, visible, placed);
+            Assert.That(placed[2].yMin, Is.EqualTo(148f + clear));
+            Assert.That(placed.Max(rect => rect.yMax), Is.EqualTo(158f + clear + step + 18f));
 
             visible[1] = false;
             WhitewaterDefenseIntentMarkers.LayOut(figures, figures.Length, heads, sizes, visible, placed);
@@ -203,9 +214,11 @@ namespace Rpg.Tests.Editor
                                 Assert.That(box.Overlaps(panel), Is.False, $"Plate {i} must clear {part} ({box}, {panel}).");
                             }
                         }
-                        Assert.That(hud.transform.Find(WhitewaterDefenseIntentMarkers.PlateNamePrefix + "1 warning")
+                        Assert.That(hud.transform.Find(WhitewaterDefenseIntentMarkers.PlateNamePrefix + "1")
+                            .Find(WhitewaterDefenseIntentMarkers.PlateNamePrefix + "1 warning")
                             .gameObject.activeSelf, Is.True, "A heavy thrust carries the amber \"!\".");
-                        Assert.That(hud.transform.Find(WhitewaterDefenseIntentMarkers.PlateNamePrefix + "0 warning")
+                        Assert.That(hud.transform.Find(WhitewaterDefenseIntentMarkers.PlateNamePrefix + "0")
+                            .Find(WhitewaterDefenseIntentMarkers.PlateNamePrefix + "0 warning")
                             .gameObject.activeSelf, Is.False);
                         Assert.That(hud.transform.Find(WhitewaterDefenseIntentMarkers.PlateNamePrefix + "1")
                             .GetComponent<Outline>().effectDistance.x, Is.EqualTo(2f), "The acting spearman's plate has a thick frame.");

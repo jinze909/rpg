@@ -84,8 +84,12 @@ namespace Rpg.Tests.Editor
                     }
                 }
 
-                Rect Box(RectTransform rect) =>
-                    new Rect(rect.anchoredPosition - rect.sizeDelta * 0.5f, rect.sizeDelta);
+                // Portrait screens draw the HUD uiScale times as big.
+                Rect Box(RectTransform rect)
+                {
+                    Vector2 size = Vector2.Scale(rect.sizeDelta, rect.localScale);
+                    return new Rect(rect.anchoredPosition - size * 0.5f, size);
+                }
 
                 void VerifyColumn(float aspect, string stateName, params Button[] expectedOrder)
                 {

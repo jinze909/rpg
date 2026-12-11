@@ -2150,7 +2150,8 @@ namespace Rpg.Tests.Editor
             // with a "!", the warning the old ground ring failed to give.
             Assert.That(CardIntent(2).text, Is.EqualTo(RpgUiLocalization.Get("s00.tutorial.intent.brace")));
             AssertIntentPlatesMatchCards(defence, hud);
-            Assert.That(hud.transform.Find(WhitewaterDefenseIntentMarkers.PlateNamePrefix + "2 warning")
+            Assert.That(hud.transform.Find(WhitewaterDefenseIntentMarkers.PlateNamePrefix + "2")
+                .Find(WhitewaterDefenseIntentMarkers.PlateNamePrefix + "2 warning")
                 .gameObject.activeInHierarchy, Is.True, "Winding up shows the amber warning plate.");
             yield return CaptureBridgeBattleInBothLanguages(stage, bridge, hud, "s00-tutorial-t5-windup");
             yield return SubmitTutorialCommand(input, pad, attack, false);
@@ -2167,7 +2168,8 @@ namespace Rpg.Tests.Editor
             AssertIntentPlatesMatchCards(defence, hud);
             Assert.That(defence.IntentMarkers.Label(2).text, Is.EqualTo("Heavy 4"),
                 "The plate over the heavy thrust shows the same damage ORK will resolve.");
-            Assert.That(hud.transform.Find(WhitewaterDefenseIntentMarkers.PlateNamePrefix + "2 warning")
+            Assert.That(hud.transform.Find(WhitewaterDefenseIntentMarkers.PlateNamePrefix + "2")
+                .Find(WhitewaterDefenseIntentMarkers.PlateNamePrefix + "2 warning")
                 .gameObject.activeInHierarchy, Is.True);
             yield return CaptureBridgeBattleInBothLanguages(stage, bridge, hud, "s00-tutorial-t6-heavy");
             Text[] beforeBrace = hud.GetComponentsInChildren<Text>(false);
