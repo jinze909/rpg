@@ -159,10 +159,7 @@ namespace Rpg.Tests.Editor
             Assert.That(saved.Value.MarketTicketEnclosed, Is.True);
         }
 
-        [TestCase(0, true, false)]
-        [TestCase(1, false, false)]
-        [TestCase(2, true, true)]
-        public void ST06HomecomingSessionRequiresTaoJiAtRudderOnRecordedReturnVoyage(
+        private static void AssertST06SessionReturnVoyageGate(
             int expectedReturnVoyage, bool taoJiRescued, bool canOpen)
         {
             var values = new Dictionary<string, int>();
@@ -176,9 +173,7 @@ namespace Rpg.Tests.Editor
             Assert.That(session != null, Is.EqualTo(canOpen));
         }
 
-        [TestCase(0, true)]
-        [TestCase(1, false)]
-        public void ST06HostRejectsReturnVoyageWithoutTaoJiAtRudder(
+        private static void AssertST06HostRejectsReturnVoyage(
             int expectedReturnVoyage, bool taoJiRescued)
         {
             var values = new Dictionary<string, int>();
@@ -201,6 +196,21 @@ namespace Rpg.Tests.Editor
             {
                 UnityEngine.Object.DestroyImmediate(parent);
             }
+        }
+
+        [Test]
+        public void ST06HomecomingSessionRequiresTaoJiAtRudderOnRecordedReturnVoyage()
+        {
+            AssertST06SessionReturnVoyageGate(expectedReturnVoyage: 0, taoJiRescued: true, canOpen: false);
+            AssertST06SessionReturnVoyageGate(expectedReturnVoyage: 1, taoJiRescued: false, canOpen: false);
+            AssertST06SessionReturnVoyageGate(expectedReturnVoyage: 2, taoJiRescued: true, canOpen: true);
+        }
+
+        [Test]
+        public void ST06HostRejectsReturnVoyageWithoutTaoJiAtRudder()
+        {
+            AssertST06HostRejectsReturnVoyage(expectedReturnVoyage: 0, taoJiRescued: true);
+            AssertST06HostRejectsReturnVoyage(expectedReturnVoyage: 1, taoJiRescued: false);
         }
     }
 }
