@@ -207,13 +207,13 @@ namespace Rpg.Tests.Editor
                 var ackRect = (RectTransform)view.AcknowledgeButton.transform;
                 var ackLabel = view.AcknowledgeButton.GetComponentInChildren<Text>();
 
-                Assert.That(view.Panel.sizeDelta, Is.EqualTo(new Vector2(904f, 760f)));
+                Assert.That(view.Panel.sizeDelta, Is.EqualTo(new Vector2(904f, 940f)));
                 Assert.That(view.Heading.fontSize, Is.EqualTo(32));
                 Assert.That(view.Heading.resizeTextMaxSize, Is.EqualTo(32));
-                Assert.That(view.Notice.fontSize, Is.EqualTo(28));
-                Assert.That(view.Notice.resizeTextMaxSize, Is.EqualTo(28));
-                Assert.That(view.CaseList.fontSize, Is.EqualTo(26));
-                Assert.That(view.CaseList.resizeTextMaxSize, Is.EqualTo(26));
+                Assert.That(view.Notice.fontSize, Is.EqualTo(30));
+                Assert.That(view.Notice.resizeTextMaxSize, Is.EqualTo(30));
+                Assert.That(view.CaseList.fontSize, Is.EqualTo(28));
+                Assert.That(view.CaseList.resizeTextMaxSize, Is.EqualTo(28));
                 Assert.That(ackRect.rect.height / 3f, Is.GreaterThanOrEqualTo(24f));
                 Assert.That(ackLabel.fontSize, Is.EqualTo(28));
                 Assert.That(ackLabel.resizeTextMaxSize, Is.EqualTo(28));
@@ -235,10 +235,10 @@ namespace Rpg.Tests.Editor
                     new[] { view.AcknowledgeButton },
                     new[]
                     {
-                        (view.Heading, 9),
-                        (view.Notice, 8),
-                        (view.CaseList, 8),
-                        (ackLabel, 8)
+                        ("Heading", view.Heading, 9),
+                        ("Notice", view.Notice, 8),
+                        ("CaseList", view.CaseList, 8),
+                        ("AcknowledgeLabel", ackLabel, 8)
                     });
                 RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "m08-notice-portrait" + suffix, 320, 800);
 
@@ -256,7 +256,7 @@ namespace Rpg.Tests.Editor
                 Assert.That(ackRect.sizeDelta, Is.EqualTo(new Vector2(474f, 38f)));
                 Assert.That(ackLabel.fontSize, Is.EqualTo(14));
                 Assert.That(ackLabel.resizeTextMaxSize, Is.EqualTo(14));
-                RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "m08-notice-legacy-layout" + suffix, 320, 800);
+                RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "m08-notice-legacy-layout" + suffix, 960, 540);
 
                 // Return to portrait and verify acknowledge callback delivers cleanly.
                 view.LayoutForViewportAspect(320f / 800f);
@@ -275,7 +275,7 @@ namespace Rpg.Tests.Editor
         private static void AssertNativePortraitRender(
             Canvas canvas,
             Button[] controls,
-            (Text label, int minRenderedPx)[] labels)
+            (string role, Text label, int minRenderedPx)[] labels)
         {
             if (SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.Null)
                 return;
@@ -318,7 +318,8 @@ namespace Rpg.Tests.Editor
                     Vector2 low = RectTransformUtility.WorldToScreenPoint(camera, corners[0]);
                     Vector2 high = RectTransformUtility.WorldToScreenPoint(camera, corners[2]);
                     Assert.That(low.x >= 0f && high.x <= 320f && low.y >= 0f && high.y <= 800f &&
-                        high.y - low.y > 2f, Is.True, button.name + " must fit the evidence viewport.");
+                        high.y - low.y >= 23.5f, Is.True,
+                        button.name + " must fit the evidence viewport and meet the 24px touch floor.");
                     foreach (float y in new[] { low.y + 1f, high.y - 1f })
                     {
                         data.position = new Vector2((low.x + high.x) * 0.5f, y);
@@ -330,21 +331,21 @@ namespace Rpg.Tests.Editor
                     }
                 }
 
-                foreach (var (label, minRenderedPx) in labels)
+                foreach (var (role, label, minRenderedPx) in labels)
                 {
                     var actual = label.cachedTextGenerator;
                     int renderedFontPx = actual.fontSizeUsedForBestFit;
                     Assert.That(renderedFontPx, Is.GreaterThanOrEqualTo(minRenderedPx),
-                        label.name + " rendered font size must reach portrait readability floor.");
+                        role + " (" + label.name + ") rendered font size must reach portrait readability floor.");
                     var settings = label.GetGenerationSettings(label.rectTransform.rect.size);
                     settings.resizeTextForBestFit = false;
                     settings.fontSize = Mathf.RoundToInt(renderedFontPx / settings.scaleFactor);
                     settings.verticalOverflow = VerticalWrapMode.Overflow;
                     var unclipped = new TextGenerator();
-                    Assert.That(unclipped.Populate(label.text, settings), Is.True, label.name);
-                    Assert.That(actual.characterCountVisible, Is.GreaterThan(0), label.name);
+                    Assert.That(unclipped.Populate(label.text, settings), Is.True, role);
+                    Assert.That(actual.characterCountVisible, Is.GreaterThan(0), role);
                     Assert.That(actual.characterCountVisible, Is.EqualTo(unclipped.characterCountVisible),
-                        label.name + " must render unclipped at portrait size.");
+                        role + " (" + label.name + ") must render unclipped at portrait size.");
                 }
             }
             finally

@@ -296,7 +296,7 @@ namespace Rpg.Tests.Editor
             Assert.That(M08FirstWorldNoticeFacts.TryRead(null, out readBack), Is.False);
         }
 
-        private static void AssertNoticeLayout(M08FirstWorldNoticeView view)
+        private static void AssertNoticeLayout(M08FirstWorldNoticeView view, float aspect)
         {
             Canvas.ForceUpdateCanvases();
             var heading = new Vector3[4];
@@ -309,8 +309,11 @@ namespace Rpg.Tests.Editor
             view.CaseList.rectTransform.GetWorldCorners(roster);
             ((RectTransform)view.AcknowledgeButton.transform).GetWorldCorners(button);
             view.Panel.GetWorldCorners(panel);
-            Assert.That(view.Notice.rectTransform.rect.height, Is.EqualTo(58f).Within(0.5f));
-            Assert.That(view.CaseList.rectTransform.rect.height, Is.EqualTo(105f).Within(0.5f));
+            bool portrait = aspect <= 0.60f;
+            Assert.That(view.Notice.rectTransform.rect.height,
+                Is.EqualTo(portrait ? 220f : 58f).Within(0.5f));
+            Assert.That(view.CaseList.rectTransform.rect.height,
+                Is.EqualTo(portrait ? 440f : 105f).Within(0.5f));
             Assert.That(heading[0].y, Is.GreaterThan(notice[1].y));
             Assert.That(notice[0].y, Is.GreaterThan(roster[1].y),
                 "The dawn notice must not overlap the five-case roster.");
@@ -342,7 +345,7 @@ namespace Rpg.Tests.Editor
                 foreach (float aspect in new[] { 9f / 16f, 16f / 9f, 32f / 9f })
                 {
                     Assert.DoesNotThrow(() => view.LayoutForViewportAspect(aspect));
-                    AssertNoticeLayout(view);
+                    AssertNoticeLayout(view, aspect);
                 }
                 view.LayoutForViewportAspect((float)Mathf.Max(1, Screen.width) / Mathf.Max(1, Screen.height));
                 RpgFrameCapture.CaptureStoryCanvas(view.Panel.GetComponentInParent<Canvas>(),
@@ -352,7 +355,7 @@ namespace Rpg.Tests.Editor
                 foreach (float aspect in new[] { 9f / 16f, 16f / 9f, 32f / 9f })
                 {
                     view.LayoutForViewportAspect(aspect);
-                    AssertNoticeLayout(view);
+                    AssertNoticeLayout(view, aspect);
                 }
                 view.LayoutForViewportAspect((float)Mathf.Max(1, Screen.width) / Mathf.Max(1, Screen.height));
                 RpgFrameCapture.CaptureStoryCanvas(view.Panel.GetComponentInParent<Canvas>(),

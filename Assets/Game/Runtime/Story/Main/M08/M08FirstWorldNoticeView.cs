@@ -85,21 +85,21 @@ namespace Rpg.Runtime
                 return;
             portraitLayout = portrait;
 
-            float height = portrait ? 760f : 270f;
+            float height = portrait ? 940f : 270f;
             panel.sizeDelta = panelBorder.sizeDelta = new Vector2(904f, height);
             panelBacking.sizeDelta = new Vector2(900f, height - 4f);
-            panel.anchoredPosition = new Vector2(0f, portrait ? 390f : 146f);
+            panel.anchoredPosition = new Vector2(0f, portrait ? 480f : 146f);
 
-            SetRect(heading.rectTransform, 0f, portrait ? 332f : 109f, 838f, portrait ? 56f : 28f);
+            SetRect(heading.rectTransform, 0f, portrait ? 420f : 109f, 838f, portrait ? 56f : 28f);
             SetType(heading, portrait ? 32 : 19);
 
-            SetRect(notice.rectTransform, 0f, portrait ? 202f : 64f, 838f, portrait ? 180f : 58f);
-            SetType(notice, portrait ? 28 : 16);
+            SetRect(notice.rectTransform, 0f, portrait ? 266f : 64f, 838f, portrait ? 220f : 58f);
+            SetType(notice, portrait ? 30 : 16);
 
-            SetRect(caseList.rectTransform, 0f, portrait ? -58f : -26f, 838f, portrait ? 310f : 105f);
-            SetType(caseList, portrait ? 26 : 14);
+            SetRect(caseList.rectTransform, 0f, portrait ? -82f : -26f, 838f, portrait ? 440f : 105f);
+            SetType(caseList, portrait ? 28 : 14);
 
-            SetRect((RectTransform)acknowledgeButton.transform, 0f, portrait ? -310f : -110f,
+            SetRect((RectTransform)acknowledgeButton.transform, 0f, portrait ? -396f : -110f,
                 portrait ? 838f : 474f, portrait ? 72f : 38f);
             SetType(acknowledgeLabel, portrait ? 28 : 14);
         }
