@@ -155,7 +155,7 @@ namespace Rpg.Tests.Editor
                     new[]
                     {
                         (view.Heading, 8, "Heading"),
-                        (view.Details, 8, "Details"),
+                        (view.Pager.PageText, 8, "PageText"),
                         (actionLabel, 8, "CastOffButton")
                     });
                 RpgFrameCapture.CaptureOverlayCanvasAt(
@@ -170,7 +170,7 @@ namespace Rpg.Tests.Editor
                     new[]
                     {
                         (view.Heading, 8, "Heading"),
-                        (view.Details, 8, "Details"),
+                        (view.Pager.PageText, 8, "PageText"),
                         (actionLabel, 8, "ContinueButton")
                     });
                 RpgFrameCapture.CaptureOverlayCanvasAt(
