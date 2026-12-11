@@ -30,9 +30,10 @@ namespace Rpg.Tests.Editor
         [UnityTest, Timeout(240000)]
         public IEnumerator ContinueResumesTheSavedVoyageAndBeginAsksBeforeStartingOver()
         {
-            string previousLanguage = RpgUiLocalization.Language;
             EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             yield return new EnterPlayMode(expectDomainReload: true);
+            // Read after the domain reload: locals captured before it are lost.
+            string previousLanguage = RpgUiLocalization.Language;
             try
             {
                 EditorSceneManager.LoadSceneInPlayMode(
@@ -260,7 +261,9 @@ namespace Rpg.Tests.Editor
             }
             finally
             {
-                RpgUiLocalization.SetLanguage(previousLanguage);
+                if (previousLanguage == RpgUiLocalization.Chinese ||
+                    previousLanguage == RpgUiLocalization.English)
+                    RpgUiLocalization.SetLanguage(previousLanguage);
             }
             yield return new ExitPlayMode();
         }
