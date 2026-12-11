@@ -2559,8 +2559,8 @@ namespace Rpg.Tests.Editor
                 return;
             }
 
-            const int width = 960;
-            const int height = 540;
+            const int fallbackWidth = 960;
+            const int fallbackHeight = 540;
             var cameraObject = new GameObject("S00 bridge battle evidence", typeof(Camera));
             var camera = cameraObject.GetComponent<Camera>();
             camera.enabled = false;
@@ -2568,9 +2568,9 @@ namespace Rpg.Tests.Editor
             camera.clearFlags = CameraClearFlags.SolidColor;
             camera.backgroundColor = Color.black;
             camera.cullingMask = (1 << bridge.gameObject.layer) | (1 << hud.gameObject.layer);
-            var target = RenderTexture.GetTemporary(width, height, 24);
+            var target = RenderTexture.GetTemporary(fallbackWidth, fallbackHeight, 24);
             var oldTarget = RenderTexture.active;
-            var frame = new Texture2D(width, height, TextureFormat.RGB24, false);
+            var frame = new Texture2D(fallbackWidth, fallbackHeight, TextureFormat.RGB24, false);
             try
             {
                 camera.targetTexture = target;
@@ -2582,7 +2582,7 @@ namespace Rpg.Tests.Editor
                 Canvas.ForceUpdateCanvases();
                 camera.Render();
                 RenderTexture.active = target;
-                frame.ReadPixels(new Rect(0, 0, width, height), 0, 0);
+                frame.ReadPixels(new Rect(0, 0, fallbackWidth, fallbackHeight), 0, 0);
                 frame.Apply();
                 Assert.That(frame.GetPixels32().Where((_, index) => index % 173 == 0)
                     .Distinct().Take(7).Count(), Is.EqualTo(7), "The live bridge capture must render.");
