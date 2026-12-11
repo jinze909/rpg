@@ -25,7 +25,7 @@ namespace Rpg.Runtime
         private readonly Func<ST04RoadResolution, bool> canChooseRoad;
         private Action<ST04RoadResolution> onRoadChoice;
         private bool submitting;
-        private bool portraitLayout;
+        private bool? portraitLayout;
         private bool disposed;
         private RpgDialoguePager pager;
         private readonly Text nextLabel;
@@ -138,7 +138,7 @@ namespace Rpg.Runtime
             SetRect(heading.rectTransform, 0f, portrait ? 342f : 100f, 840f, portrait ? 56f : 30f);
             SetType(heading, portrait ? 32 : 19);
 
-            SetRect(body.rectTransform, 0f, portrait ? 114f : 30f, 840f, portrait ? 376f : 106f);
+            SetRect(body.rectTransform, 0f, portrait ? 136f : 30f, 840f, portrait ? 320f : 106f);
             SetType(body, portrait ? 29 : 14);
 
             var legacyPositions = new[]
@@ -155,9 +155,11 @@ namespace Rpg.Runtime
                 SetType(labels[i], portrait ? 28 : 13);
             }
 
-            ((RectTransform)pager.NextButton.transform).sizeDelta = portrait
-                ? new Vector2(124f, 44f) : new Vector2(64f, 26f);
-            SetType(nextLabel, portrait ? 28 : 14);
+            var nextRect = (RectTransform)pager.NextButton.transform;
+            nextRect.pivot = portrait ? new Vector2(1f, 1f) : new Vector2(0.5f, 0.5f);
+            nextRect.sizeDelta = portrait
+                ? new Vector2(180f, 72f) : new Vector2(64f, 26f);
+            SetType(nextLabel, portrait ? 30 : 14);
             pager.ReserveNextControlFooter = portrait;
             pager.Sync();
         }

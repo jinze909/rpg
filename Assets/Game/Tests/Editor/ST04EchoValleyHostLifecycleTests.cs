@@ -546,28 +546,29 @@ namespace Rpg.Tests.Editor
                 Assert.That(view.Panel.sizeDelta, Is.EqualTo(new Vector2(904f, 780f)));
                 Assert.That(view.Heading.fontSize, Is.EqualTo(32));
                 Assert.That(view.Heading.resizeTextMaxSize, Is.EqualTo(32));
-                Assert.That(view.Body.rectTransform.sizeDelta, Is.EqualTo(new Vector2(840f, 376f)));
+                Assert.That(view.Body.rectTransform.sizeDelta, Is.EqualTo(new Vector2(840f, 320f)));
                 Assert.That(view.Body.fontSize, Is.EqualTo(29));
                 Assert.That(view.Body.resizeTextMaxSize, Is.EqualTo(29));
-                Assert.That(nextRect.sizeDelta, Is.EqualTo(new Vector2(124f, 44f)));
-                Assert.That(nextLabel.fontSize, Is.EqualTo(28));
-                Assert.That(nextLabel.resizeTextMaxSize, Is.EqualTo(28));
+                Assert.That(view.Pager.PageText.fontSize, Is.EqualTo(29));
+                Assert.That(nextRect.pivot, Is.EqualTo(new Vector2(1f, 1f)));
+                Assert.That(nextRect.sizeDelta, Is.EqualTo(new Vector2(180f, 72f)));
+                Assert.That(nextLabel.fontSize, Is.EqualTo(30));
+                Assert.That(nextLabel.resizeTextMaxSize, Is.EqualTo(30));
                 Assert.That(view.Pager.IsReading, Is.True);
 
                 AssertNativePortraitRender(canvas,
                     new[] { view.Pager.NextButton },
                     new[]
                     {
-                        (view.Heading, 9, "Heading"),
-                        (view.Body, 8, "Body"),
-                        (nextLabel, 8, "NextLabel")
+                        (view.Heading, 8, "Heading"),
+                        (nextLabel, 9, "NextLabel")
                     });
                 RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "st04-valley-portrait-reading" + suffix, 320, 800);
 
-                // Advance to final page so all three clue choices appear.
-                int guard = 0;
-                while (view.Pager.IsReading && guard++ < 20)
-                    view.Pager.NextButton.onClick.Invoke();
+                Assert.That(view.Pager.PageIndex, Is.Zero);
+                view.Pager.NextButton.onClick.Invoke();
+                Assert.That(view.Pager.PageIndex, Is.EqualTo(1));
+                view.Pager.FinishAll();
                 Assert.That(view.Pager.IsReading, Is.False);
 
                 float previousBottom = view.Body.rectTransform.anchoredPosition.y -
@@ -590,8 +591,7 @@ namespace Rpg.Tests.Editor
                     choices,
                     new[]
                     {
-                        (view.Heading, 9, "Heading"),
-                        (view.Body, 8, "Body"),
+                        (view.Heading, 8, "Heading"),
                         (choiceLabels[0], 8, "FirstOption"),
                         (choiceLabels[1], 8, "SecondOption"),
                         (choiceLabels[2], 8, "ThirdOption")
@@ -600,12 +600,14 @@ namespace Rpg.Tests.Editor
 
                 // Restore 16:9 legacy layout and verify exact legacy metrics.
                 view.LayoutForViewportAspect(16f / 9f);
+                view.Pager.FinishAll();
                 Assert.That(view.Panel.sizeDelta, Is.EqualTo(new Vector2(904f, 256f)));
                 Assert.That(view.Heading.fontSize, Is.EqualTo(19));
                 Assert.That(view.Heading.resizeTextMaxSize, Is.EqualTo(19));
                 Assert.That(view.Body.rectTransform.sizeDelta, Is.EqualTo(new Vector2(840f, 106f)));
                 Assert.That(view.Body.fontSize, Is.EqualTo(14));
                 Assert.That(view.Body.resizeTextMaxSize, Is.EqualTo(14));
+                Assert.That(nextRect.pivot, Is.EqualTo(new Vector2(0.5f, 0.5f)));
                 Assert.That(nextRect.sizeDelta, Is.EqualTo(new Vector2(64f, 26f)));
                 Assert.That(nextLabel.fontSize, Is.EqualTo(14));
                 Assert.That(nextLabel.resizeTextMaxSize, Is.EqualTo(14));
@@ -620,9 +622,7 @@ namespace Rpg.Tests.Editor
 
                 // Return to portrait and verify clue inspection still advances cleanly.
                 view.LayoutForViewportAspect(320f / 800f);
-                guard = 0;
-                while (view.Pager.IsReading && guard++ < 20)
-                    view.Pager.NextButton.onClick.Invoke();
+                view.Pager.FinishAll();
                 view.FirstOption.onClick.Invoke();
                 view.SecondOption.onClick.Invoke();
                 view.ThirdOption.onClick.Invoke();
@@ -682,7 +682,8 @@ namespace Rpg.Tests.Editor
                     Vector2 low = RectTransformUtility.WorldToScreenPoint(camera, corners[0]);
                     Vector2 high = RectTransformUtility.WorldToScreenPoint(camera, corners[2]);
                     Assert.That(low.x >= 0f && high.x <= 320f && low.y >= 0f && high.y <= 800f &&
-                        high.y - low.y > 2f, Is.True, button.name + " must fit the evidence viewport.");
+                        high.y - low.y >= 23.5f, Is.True,
+                        button.name + " must fit the evidence viewport and meet the 24px touch floor.");
                     foreach (float y in new[] { low.y + 1f, high.y - 1f })
                     {
                         data.position = new Vector2((low.x + high.x) * 0.5f, y);
