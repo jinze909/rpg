@@ -311,9 +311,9 @@ namespace Rpg.Tests.Editor
             ((RectTransform)view.AcknowledgeButton.transform).GetWorldCorners(button);
             view.Panel.GetWorldCorners(panel);
             Assert.That(view.Notice.rectTransform.rect.height,
-                Is.EqualTo(portrait ? 220f : 58f).Within(0.5f));
+                Is.EqualTo(portrait ? 276f : 58f).Within(0.5f));
             Assert.That(view.CaseList.rectTransform.rect.height,
-                Is.EqualTo(portrait ? 412f : 105f).Within(0.5f));
+                Is.EqualTo(portrait ? 544f : 105f).Within(0.5f));
             Assert.That(heading[0].y, Is.GreaterThan(notice[1].y));
             Assert.That(notice[0].y, Is.GreaterThan(roster[1].y),
                 "The dawn notice must not overlap the five-case roster.");

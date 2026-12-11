@@ -207,15 +207,15 @@ namespace Rpg.Tests.Editor
                 var ackRect = (RectTransform)view.AcknowledgeButton.transform;
                 var ackLabel = view.AcknowledgeButton.GetComponentInChildren<Text>();
 
-                Assert.That(view.Panel.sizeDelta, Is.EqualTo(new Vector2(904f, 860f)));
-                Assert.That(view.Heading.fontSize, Is.EqualTo(32));
-                Assert.That(view.Heading.resizeTextMaxSize, Is.EqualTo(32));
-                Assert.That(view.Notice.rectTransform.sizeDelta, Is.EqualTo(new Vector2(838f, 220f)));
-                Assert.That(view.Notice.fontSize, Is.EqualTo(29));
-                Assert.That(view.Notice.resizeTextMaxSize, Is.EqualTo(29));
-                Assert.That(view.CaseList.rectTransform.sizeDelta, Is.EqualTo(new Vector2(838f, 412f)));
-                Assert.That(view.CaseList.fontSize, Is.EqualTo(29));
-                Assert.That(view.CaseList.resizeTextMaxSize, Is.EqualTo(29));
+                Assert.That(view.Panel.sizeDelta, Is.EqualTo(new Vector2(904f, 1100f)));
+                Assert.That(view.Heading.fontSize, Is.EqualTo(34));
+                Assert.That(view.Heading.resizeTextMaxSize, Is.EqualTo(34));
+                Assert.That(view.Notice.rectTransform.sizeDelta, Is.EqualTo(new Vector2(838f, 276f)));
+                Assert.That(view.Notice.fontSize, Is.EqualTo(30));
+                Assert.That(view.Notice.resizeTextMaxSize, Is.EqualTo(30));
+                Assert.That(view.CaseList.rectTransform.sizeDelta, Is.EqualTo(new Vector2(838f, 544f)));
+                Assert.That(view.CaseList.fontSize, Is.EqualTo(30));
+                Assert.That(view.CaseList.resizeTextMaxSize, Is.EqualTo(30));
                 Assert.That(ackRect.rect.height / 3f, Is.GreaterThanOrEqualTo(24f));
                 Assert.That(ackLabel.fontSize, Is.EqualTo(28));
                 Assert.That(ackLabel.resizeTextMaxSize, Is.EqualTo(28));
@@ -258,7 +258,7 @@ namespace Rpg.Tests.Editor
                 Assert.That(ackRect.sizeDelta, Is.EqualTo(new Vector2(474f, 38f)));
                 Assert.That(ackLabel.fontSize, Is.EqualTo(14));
                 Assert.That(ackLabel.resizeTextMaxSize, Is.EqualTo(14));
-                RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "m08-notice-legacy-layout" + suffix, 320, 800);
+                RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "m08-notice-legacy-layout" + suffix, 960, 540);
 
                 // Return to portrait and verify acknowledge callback delivers cleanly.
                 view.LayoutForViewportAspect(320f / 800f);
