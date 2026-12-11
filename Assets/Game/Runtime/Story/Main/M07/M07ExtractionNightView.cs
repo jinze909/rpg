@@ -426,9 +426,7 @@ namespace Rpg.Runtime
                         ? (zh
                             ? "\n沈砾：“陶霁。”\n陶霁：“在。”"
                             : "\nShen Li: \"Tao Ji.\"\nTao Ji: \"Here.\"")
-                        : (zh
-                            ? "\n沈砾：“陶霁。”\n码头上没人应声。沈砾停了一息，在名字旁边画了道横线。"
-                            : "\nShen Li: \"Tao Ji.\"\nNo one answers on the pier. Shen Li pauses a beat and draws a line beside the name.");
+                        : string.Empty;
                     body.text = (zh
                             ? "黎明前，天边刚有一点灰。沈砾站在跳板前，手里拿着"
                             : "Before dawn, the sky barely gray. Shen Li stands at the gangway with ") +
