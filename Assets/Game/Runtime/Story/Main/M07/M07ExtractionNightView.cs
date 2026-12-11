@@ -661,7 +661,7 @@ namespace Rpg.Runtime
             switch (page)
             {
                 case M07ReturnVoyagePage.CastOff:
-                    return zh ? "赤盐码头 · 起航" : "RED SALT PIER · CAST OFF";
+                    return zh ? "赤盐码头 · 起航" : "RED SALT PIER · CASTING OFF";
                 case M07ReturnVoyagePage.RudderTenon:
                     return zh ? "回航 · 舵榫" : "THE VOYAGE HOME · THE RUDDER";
                 case M07ReturnVoyagePage.Fog:
@@ -702,7 +702,7 @@ namespace Rpg.Runtime
                     {
                         return zh
                             ? "船行到一半，舵手忽然骂了一声，舵变得发飘。还没等船工过去，陶霁已经第一个蹲到了舵边。她看了一眼，伸手一摸，就知道是舵榫松了。她从工具包里摸出东西，一声不吭地修好，拍了拍手上的木屑。\n然后她小声对自己说了一句：\n陶霁：“家里缺个会修东西的人。”\n她又说了一遍。过了一会儿，又说了一遍。三遍，一遍比一遍轻。你站在旁边，全听见了。\n过了一阵，她又去把舵榫检查了一遍，回来的时候正碰上沈砾。\n陶霁：“这舵榫我又紧了一遍。”\n沈砾：“我没看。”\n陶霁：“你看了。”\n沈砾：“……手艺行。”"
-                            : "Halfway across, the helmsman suddenly swears; the rudder has gone slack. Before any of the crew can get there, Tao Ji is already crouched beside it. One look, one touch, and she knows the rudder tenon has worked loose. She takes something from her tool bag, fixes it without a word, and brushes the wood shavings off her hands.\nThen she says something quietly, to herself:\nTao Ji: \"Home's short of someone who can fix things.\"\nShe says it again. A while later, once more. Three times, each quieter than the last. You are standing right beside her and hear every one.\nSome time later she goes back to check the tenon again, and on her way back she runs into Shen Li.\nTao Ji: \"I tightened that tenon again.\"\nShen Li: \"I didn't look.\"\nTao Ji: \"You looked.\"\nShen Li: \"...Good work.\"";
+                            : "Halfway across, the helmsman suddenly swears; the rudder has gone slack. Before any of the crew can get there, Tao Ji is already crouched beside it. One look, one touch, and she knows the rudder tenon has worked loose. She takes something from her tool bag, fixes it without a word, and brushes the wood shavings off her hands.\nThen she says something quietly, to herself:\nTao Ji: \"Home's short of someone who can fix things.\"\nShe says it again. A while later, once more. Three times, each quieter than the last. You are standing right beside her and hear every one.\nSome time later she goes back to check the tenon again, and on her way back she runs into Shen Li.\nTao Ji: \"I tightened that tenon again.\"\nShen Li: \"I didn't look.\"\nTao Ji: \"You looked.\"\nShen Li: \"...Decent work.\"";
                     }
                     return zh
                         ? "船行到一半，舵手忽然骂了一声，舵变得发飘。一个船工蹲到舵边看了看，是舵榫松了。他拿木槌把榫头敲回去，又塞进一片木楔，舵这才重新吃住了水。"
@@ -713,10 +713,10 @@ namespace Rpg.Runtime
                     string aYuan = session.AYuanAboard
                         ? (zh
                             ? "船尾传来弦声，阿鸢在唱那首歌，又是一个新的版本，这一回的词你一句也没听过。"
-                            : " From the stern comes the sound of strings: A Yuan is singing that song again, in yet another new version, and this time you have never heard a single one of the words.")
+                            : " From the stern comes the sound of strings: A Yuan is singing that song again, in yet another new version, and this time not one word of it is familiar.")
                         : string.Empty;
                     return (zh
-                        ? "午后起了雾。雾不大，可船上的人还是把声音放低了。\n沈砾：“雾真大。”\n欧林：“别叫我的名字。”\n沈砾：“我叫的是‘老欧’。”\n欧林：“那也是名字。”\n小七趴在船头，这是他第一次出海。他看了很久，看到雾散了又看。\n小七：“海没有边，天也没有边，那它们是怎么分开的？”\n没有人答得上来。"
+                        ? "午后起了雾。雾不大，可船上的人还是把声音放低了。\n沈砾：“雾真大，老欧。”\n欧林：“别叫我的名字。”\n沈砾：“我叫的是‘老欧’。”\n欧林：“那也是名字。”\n小七趴在船头，这是他第一次出海。他看了很久，看到雾散了又看。\n小七：“海没有边，天也没有边，那它们是怎么分开的？”\n没有人答得上来。"
                         : "In the afternoon a fog comes up. It is not thick, but everyone aboard lowers their voice anyway.\nShen Li: \"Thick fog, Old Ou.\"\nOulin: \"Don't say my name.\"\nShen Li: \"I said 'Old Ou.'\"\nOulin: \"That's still a name.\"\nXiaoqi lies on his stomach at the bow; it is his first time at sea. He watches for a long time, watches the fog lift, and keeps watching.\nXiaoqi: \"The sea has no edge and the sky has no edge. So how do they come apart?\"\nNo one can answer him.") + aYuan;
                 }
 
@@ -752,14 +752,14 @@ namespace Rpg.Runtime
                     .Append(liangStayed ? ", like Uncle Liang" : string.Empty)
                     .Append("; the ones who want to go and are waiting for the next boat; the ones in other camps you could not reach this time. And there are a few lines where all you can write is the last place anyone saw them.")
                     .Append("\nThis run takes ").Append(session.BoardedFirstBatchCount)
-                    .Append(" off the island, marked in transit.");
+                    .Append(" people off the island, all marked in transit.");
                 if (session.LowerLevelEvacuatedCount > 0)
                     text.Append(" The five hundred moved up to the upper level get a page of their own.");
                 text.Append('\n').Append(liang == M07LiangChoice.ForcedToBoard
                     ? "Beside Uncle Liang's name, the line Shen Li wrote, \"Unwilling, taken aboard by force,\" is still there. He sits at the stern and has not said a word to you all voyage."
                     : liang == M07LiangChoice.PersuadedToLeave
-                        ? "Uncle Liang's line reads: Agreed himself, went aboard."
-                        : "Uncle Liang's line reads: Chose to stay; someone there keeps a meal for him.");
+                        ? "Uncle Liang's line reads: Willing, went aboard."
+                        : "Uncle Liang's line reads: Staying by choice; someone on the island keeps a meal for him.");
                 text.Append("\nYou close the book and look up at the sea. Whoever the next boat must bring, this book remembers.");
             }
             return text.ToString();

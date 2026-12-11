@@ -341,7 +341,7 @@ namespace Rpg.Tests.Editor
                         Assert.That(zh, Does.Contain("陶霁：“这舵榫我又紧了一遍。”"));
                         Assert.That(zh, Does.Contain("沈砾：“……手艺行。”"));
                         Assert.That(en, Does.Contain("Tao Ji: \"Home's short of someone who can fix things.\""));
-                        Assert.That(en, Does.Contain("Shen Li: \"...Good work.\""));
+                        Assert.That(en, Does.Contain("Shen Li: \"...Decent work.\""));
                     }
                     else
                     {
@@ -462,7 +462,7 @@ namespace Rpg.Tests.Editor
                     Assert.That(zh, Does.StartWith("你翻开名册。"));
                     Assert.That(zh, Does.Contain(ledger));
                     Assert.That(zh, Does.Contain("这一班 300 人离岛，记作在途。"));
-                    Assert.That(en, Does.Contain("This run takes 300 off the island, marked in transit."));
+                    Assert.That(en, Does.Contain("This run takes 300 people off the island, all marked in transit."));
                     Assert.That(zh.TrimEnd(), Does.EndWith(closing));
                     Assert.That(zh, Does.Not.Contain("易达"));
                     Assert.That(en, Does.Not.Contain("Yida"));
@@ -483,7 +483,7 @@ namespace Rpg.Tests.Editor
                             Assert.That(zh, Does.Not.Contain("梁伯那样自己愿意留下的"));
                             Assert.That(zh, Does.Contain("梁伯那一行写着：本人点头，上了船。"));
                             Assert.That(en, Does.Not.Contain("like Uncle Liang"));
-                            Assert.That(en, Does.Contain("Agreed himself, went aboard."));
+                            Assert.That(en, Does.Contain("Willing, went aboard."));
                             break;
                         default:
                             Assert.That(zh, Does.Not.Contain("梁伯那样自己愿意留下的"));
