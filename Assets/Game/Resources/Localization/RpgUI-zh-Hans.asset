@@ -1594,6 +1594,46 @@ MonoBehaviour:
     m_Localized: "重试：从本回合开头再来。"
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955267729
+    m_Localized: "夜里了。回西巷姜婶家歇下。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267730
+    m_Localized: "姜婶家院门。按 {0}／手柄 A 进去歇下。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267731
+    m_Localized: "沈砾还在码头石阶上坐着。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267732
+    m_Localized: "码头石阶。按 {0}／手柄 A 在沈砾身边坐下。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267733
+    m_Localized: "天亮了。码头告示栏前围了几个船工，在念一张新贴的告示。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267734
+    m_Localized: "告示栏。按 {0}／手柄 A 凑过去看。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267735
+    m_Localized: "姜婶家 · 天亮"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267736
+    m_Localized: "院里的灯熄了。你躺下，听着潮水，一直睡到天亮。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267737
+    m_Localized: "你走到院门口，又停下了。沈砾还一个人坐在码头的石阶上。收工的时候她说过：“陪我去码头坐会儿。”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267738
+    m_Localized: "继续"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

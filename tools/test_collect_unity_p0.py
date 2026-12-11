@@ -32,8 +32,10 @@ from collect_unity_p0 import (
     TRIAL_TESTS,
     M06_STORY_FRAMES,
     TITLE_CONTINUE_FRAMES,
+    M08_NIGHT_TOWN_FRAMES,
     validate_m06_story_frames,
     validate_title_continue_frames,
+    validate_m08_night_town_frames,
     expected_tests_for,
     unregistered_unitytest_methods,
     format_performance_summary,
@@ -1481,6 +1483,40 @@ class TitleContinueFrameEvidenceTests(unittest.TestCase):
                           validate_title_continue_frames(evidence))
 
 
+class M08NightTownFrameEvidenceTests(unittest.TestCase):
+    png = staticmethod(TitleContinueFrameEvidenceTests.png)
+
+    def test_requires_every_stage_in_both_languages_and_both_shapes(self):
+        self.assertEqual(len(M08_NIGHT_TOWN_FRAMES), 32)
+        names = [name for name, _, _ in M08_NIGHT_TOWN_FRAMES]
+        self.assertEqual(len(set(names)), 32)
+        for stage in ("m08-town-night-quay-spawn", "m08-town-dock-truth-on-steps",
+                      "m08-town-rest-refused", "m08-town-rest-card",
+                      "m08-town-day-notice-crowd", "m08-town-notice-panel",
+                      "m08-town-pause", "m08-workshop-backdrop"):
+            for language in ("zh", "en"):
+                self.assertIn(f"{stage}-{language}-16x9.png", names)
+                self.assertIn(f"{stage}-{language}-portrait.png", names)
+        with tempfile.TemporaryDirectory() as directory:
+            evidence = Path(directory)
+            self.assertEqual(len(validate_m08_night_town_frames(evidence)), 32)
+            story = evidence / "story"
+            story.mkdir()
+            for name, width, height in M08_NIGHT_TOWN_FRAMES:
+                (story / name).write_bytes(self.png(width, height))
+            self.assertEqual(validate_m08_night_town_frames(evidence), [])
+
+            # A portrait frame captured at the landscape size is rejected.
+            (story / "m08-town-rest-refused-zh-portrait.png").write_bytes(self.png(960, 540))
+            self.assertEqual(
+                validate_m08_night_town_frames(evidence),
+                ["M08 night town GameView frame m08-town-rest-refused-zh-portrait.png "
+                 "must be 960x2400, got 960x540."])
+            (story / "m08-town-pause-en-16x9.png").unlink()
+            self.assertIn("Missing M08 night town GameView frame: m08-town-pause-en-16x9.png",
+                          validate_m08_night_town_frames(evidence))
+
+
 class TrialSceneIndependentFullSuiteTests(unittest.TestCase):
     """Deleting the EchoWell trial scene must never narrow verify CI."""
 
@@ -1576,7 +1612,7 @@ class TrialSceneIndependentFullSuiteTests(unittest.TestCase):
         png = b"\x89PNG\r\n\x1a\n" + b"\x00" * 8 + struct.pack(">II", 960, 540)
         for filename in M06_STORY_FRAMES:
             (evidence / "story" / filename).write_bytes(png + b"\x00" * 1024)
-        for filename, width, height in TITLE_CONTINUE_FRAMES:
+        for filename, width, height in (*TITLE_CONTINUE_FRAMES, *M08_NIGHT_TOWN_FRAMES):
             (evidence / "story" / filename).write_bytes(
                 b"\x89PNG\r\n\x1a\n" + b"\x00" * 8 + struct.pack(">II", width, height) +
                 b"\x00" * 1024)

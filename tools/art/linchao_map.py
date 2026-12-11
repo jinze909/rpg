@@ -102,6 +102,12 @@ MARKERS = {
     "crowd_1": (42, 17), "crowd_2": (44, 16), "crowd_3": (47, 17), "crowd_4": (50, 16),
     "crowd_5": (39, 23), "crowd_6": (42, 24), "crowd_7": (54, 24), "crowd_8": (58, 23),
     "crowd_9": (45, 26), "crowd_10": (56, 26), "crowd_11": (34, 23), "crowd_12": (61, 17),
+    # M08 night town after the workshop. Shen Li sits on the quay steps in
+    # the middle of the quay, clear of the bridge keeper's step (21..23, 13)
+    # and the east docks; the player stands at the dock notice board, which
+    # is the notice_board prop one cell north, west of Qi Que's warehouse.
+    "quay_steps": (42, 12),
+    "quay_notice_board": (73, 15),
 }
 
 def value_noise(x: float, y: float, scale: float = 6.0) -> float:
@@ -385,7 +391,7 @@ def props(ground):
     p += [(78, 14, "warehouse"), (89, 14, "house_d"), (93, 14, "house_a")]
     p += [(70, 15, "crate_stack"), (72, 16, "sacks"), (74, 14, "barrel"), (74, 15, "barrel"),
           (83, 15, "crate_stack"), (84, 13, "sacks"), (68, 12, "crate"), (81, 12, "net_pile"),
-          (91, 12, "rope_coil"), (67, 16, "lantern_pole")]
+          (91, 12, "rope_coil"), (67, 16, "lantern_pole"), (73, 16, "notice_board")]
     for (px0, px1, py0) in PIERS:
         p += [(px0, py0, "pier_post"), (px1, py0, "pier_post")]
     p += [(71, 11, "bollard"), (75, 11, "bollard"), (85, 11, "bollard"), (89, 11, "bollard"),

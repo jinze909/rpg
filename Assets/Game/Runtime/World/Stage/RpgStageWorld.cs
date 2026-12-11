@@ -118,6 +118,9 @@ namespace Rpg.Runtime
         /// <summary>Mark a map cell as filled by a standing character (the walker goes round it).</summary>
         protected void Occupy(Vector2Int cell) => occupiedCells.Add(cell);
 
+        /// <summary>Free a map cell a standing character has left (the walker may cross it again).</summary>
+        protected void Vacate(Vector2Int cell) => occupiedCells.Remove(cell);
+
         /// <summary>Whether a standing character fills this map cell.</summary>
         public bool IsOccupied(Vector2Int cell) => occupiedCells.Contains(cell);
 

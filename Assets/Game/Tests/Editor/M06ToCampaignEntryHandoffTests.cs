@@ -234,7 +234,7 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
-        public void MineCampSceneHostBridgesSettledM06IntoM07M08WorkshopAndStoryLedger()
+        public void MineCampSceneHostBridgesSettledM06IntoM07M08WorkshopAndNightTown()
         {
             var root = new GameObject("M06ToCampaignSceneHostRoot");
             Camera camera = CreateCamera(root);
@@ -308,18 +308,27 @@ namespace Rpg.Tests.Editor
                 Assert.That(M08WorkshopDepositFacts.TryRead(read, out bool depositPaid) && depositPaid, Is.True);
                 Assert.That(sceneHost.ActiveCampaignEntry.HasAnyActivePanel, Is.False);
 
-                // 3. Next tick opens the Story Ledger (without fabricating unwired M08 daybreak).
+                // 3. The workshop played over the town by day; the next tick
+                // lets night fall and hands the town to the player. No
+                // daybreak is fabricated, so neither the notice nor the ledger
+                // opens and the walk never leaves on its own
+                // (M08LinchaoNightTownTests).
+                M08LinchaoNightTown town = sceneHost.ActiveNightTown;
+                Assert.That(town, Is.Not.Null);
+                Assert.That(town.Phase, Is.EqualTo(M08NightTownPhase.Backdrop));
+                sceneHost.Tick(0.016f);
+                Assert.That(town.IsWalking, Is.True);
+                Assert.That(town.World.TimeOfDay, Is.EqualTo(LinchaoTimeOfDay.Night));
+                Assert.That(town.RealDaybreakObserved, Is.False);
                 sceneHost.Tick(0.016f);
                 Assert.That(sceneHost.ActiveCampaignEntry.ActiveMode,
-                    Is.EqualTo(ReturnCampaignEntryMode.StoryLedger));
-                ReturnStoryLedgerView ledgerView =
-                    sceneHost.ActiveCampaignEntry.CommandHub.LedgerHost.ActiveView;
-                Assert.That(ledgerView, Is.Not.Null);
+                    Is.EqualTo(ReturnCampaignEntryMode.None));
                 Assert.That(exitCount, Is.Zero);
 
-                // 4. Closing the Story Ledger cleanly exits the scene host.
-                ledgerView.CloseButton.onClick.Invoke();
-                Assert.That(exitCount, Is.EqualTo(1));
+                // 4. Disposing the scene host releases the town without an exit.
+                sceneHost.Dispose();
+                Assert.That(town.IsDisposed, Is.True);
+                Assert.That(exitCount, Is.Zero);
                 Assert.That(sceneHost.IsDisposed, Is.True);
                 Assert.That(sceneHost.ActiveCampaignEntry, Is.Null);
             }

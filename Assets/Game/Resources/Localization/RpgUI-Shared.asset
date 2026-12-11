@@ -1595,6 +1595,46 @@ MonoBehaviour:
     m_Key: s00.tutorial.help.retry
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955267729
+    m_Key: walk.m08.night.goal
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267730
+    m_Key: walk.m08.rest.arrive
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267731
+    m_Key: walk.m08.quay.goal
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267732
+    m_Key: walk.m08.quay.arrive
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267733
+    m_Key: walk.m08.board.goal
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267734
+    m_Key: walk.m08.board.arrive
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267735
+    m_Key: walk.m08.rest.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267736
+    m_Key: walk.m08.rest.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267737
+    m_Key: walk.m08.refusal.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267738
+    m_Key: walk.m08.card.continue
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:
