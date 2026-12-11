@@ -187,8 +187,14 @@ namespace Rpg.Tests.Editor
             sceneHost.Tick(0.016f);
 
             Assert.That(sceneHost.ActiveCampaignEntry, Is.Not.Null);
-            Assert.That(sceneHost.ActiveCampaignEntry.MidgameHub.ActiveWorkshopHost, Is.Not.Null);
-            Assert.That(sceneHost.ActiveCampaignEntry.MidgameHub.ActiveWorkshopHost.ActiveView, Is.Not.Null);
+            var workshop = sceneHost.ActiveCampaignEntry.MidgameHub.ActiveWorkshopHost;
+            Assert.That(workshop, Is.Not.Null);
+            var workshopView = workshop.ActiveView;
+            Assert.That(workshopView, Is.Not.Null);
+            var originalPhase = workshopView.Session.Phase;
+            var savedBeforePause = new Dictionary<string, int>(values);
+            Assert.That(M08WorkshopDepositFacts.TryRead(read, out bool completedBefore), Is.True);
+            Assert.That(completedBefore, Is.False, "The workshop order must not already be complete.");
 
             Canvas m08Canvas = hostObject.GetComponentsInChildren<Canvas>(true)
                 .Single(c => c.name == "M08 first winch order canvas");
@@ -204,8 +210,12 @@ namespace Rpg.Tests.Editor
             resumeButton.onClick.Invoke();
 
             Assert.That(sceneHost.IsPaused, Is.False);
-            Assert.That(sceneHost.ActiveCampaignEntry.MidgameHub.ActiveWorkshopHost.ActiveView, Is.Not.Null);
-            Assert.That(M08WorkshopDepositFacts.TryRead(read, out _), Is.False);
+            Assert.That(sceneHost.ActiveCampaignEntry.MidgameHub.ActiveWorkshopHost.ActiveView, Is.SameAs(workshopView));
+            Assert.That(workshopView.Session.Phase, Is.EqualTo(originalPhase));
+            Assert.That(M08WorkshopDepositFacts.TryRead(read, out bool completedAfter), Is.True);
+            Assert.That(completedAfter, Is.False, "Resuming pause must not earn the deposit.");
+            Assert.That(read(M08WorkshopDepositFacts.CompletedKey), Is.Zero);
+            Assert.That(values, Is.EquivalentTo(savedBeforePause), "No persisted facts may change.");
             Assert.That(exits, Is.Zero);
         }
     }
