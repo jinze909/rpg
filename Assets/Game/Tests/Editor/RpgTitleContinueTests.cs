@@ -151,7 +151,11 @@ namespace Rpg.Tests.Editor
                     }
                 }
 
-                // GameView evidence: zh and en at 960x540, zh at 320x800 and 32:9.
+                // GameView evidence: zh and en at 960x540, zh at 320x800 and 32:9,
+                // with focus back on Continue and its brass tint settled.
+                events.SetSelectedGameObject(resume.gameObject);
+                yield return new WaitForSecondsRealtime(0.25f);
+                Assert.That(events.currentSelectedGameObject, Is.SameAs(resume.gameObject));
                 foreach (string language in new[] { RpgUiLocalization.Chinese, RpgUiLocalization.English })
                 {
                     RpgUiLocalization.SetLanguage(language);
