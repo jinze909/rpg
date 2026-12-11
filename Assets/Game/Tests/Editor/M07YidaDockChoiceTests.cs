@@ -4,6 +4,7 @@ using NUnit.Framework;
 using Rpg.Runtime;
 using UnityEngine;
 using UnityEngine.UI;
+using UnityEngine.EventSystems;
 
 namespace Rpg.Tests.Editor
 {
@@ -62,6 +63,162 @@ namespace Rpg.Tests.Editor
             view.ArrestRusButton.onClick.Invoke();
             view.AdvanceButton.onClick.Invoke();
             Assert.That(view.Session.Stage, Is.EqualTo(M07ExtractionStage.DockRollCall));
+        }
+
+        [Test]
+        public void ChinesePortraitDockChoicesAreReachableAndCommitTogether()
+            => AssertLiveDockChoices(true, 320, 800);
+
+        [Test]
+        public void EnglishPortraitDockChoicesAreReachableAndCommitTogether()
+            => AssertLiveDockChoices(false, 320, 800);
+
+        [Test]
+        public void ChineseLandscapeDockChoicesAreReachableAndCommitTogether()
+            => AssertLiveDockChoices(true, 960, 540);
+
+        [Test]
+        public void EnglishLandscapeDockChoicesAreReachableAndCommitTogether()
+            => AssertLiveDockChoices(false, 960, 540);
+
+        private static void AssertLiveDockChoices(bool chinese, int width, int height)
+        {
+            string previousLanguage = RpgUiLocalization.Language;
+            var root = new GameObject("M07 final dock live choice evidence");
+            var values = new Dictionary<string, int>();
+            SeedVerifiedM06(values, M06RescuePlan.OfficialHandover);
+            var read = Reader(values);
+            M07ExtractionNightHost host = null;
+            try
+            {
+                RpgUiLocalization.SetLanguage(chinese ? RpgUiLocalization.Chinese : RpgUiLocalization.English);
+                host = new M07ExtractionNightHost(root.transform, () => true, () => true, read,
+                    (key, value) => values[key] = value);
+                Assert.That(host.TryOpen(), Is.True);
+                var view = host.ActiveView;
+                AdvanceToDockRollCall(view);
+                view.LayoutForViewportAspect((float)width / height);
+                var yida = view.YidaChoiceButton;
+                var liang = view.LiangStayButton;
+                var beforeChoices = new Dictionary<string, int>(values);
+                Assert.That(view.Pager.HasMorePages, Is.True);
+                Assert.That(yida.GetComponent<CanvasGroup>().blocksRaycasts, Is.False);
+                view.Pager.FinishAll();
+                view.Pager.RevealPage();
+                Assert.That(view.Pager.HasMorePages, Is.False);
+                Assert.That(yida.GetComponent<CanvasGroup>().blocksRaycasts, Is.True);
+                Assert.That(liang.GetComponent<CanvasGroup>().blocksRaycasts, Is.True);
+                Assert.That(view.SelectedYidaChoice, Is.EqualTo(M07YidaChoice.HandToInspector));
+
+                var canvas = view.Panel.GetComponentInParent<Canvas>();
+                string frame = $"m07-yida-dock-{width}x{height}-{(chinese ? "zh" : "en")}";
+                RpgFrameCapture.CaptureOverlayCanvasAt(canvas, frame + "-before", width, height);
+                var buttons = new[] { yida, liang, view.LiangPersuadeButton, view.LiangForceButton };
+                DispatchDockClick(canvas, buttons, yida, width, height);
+                Assert.That(view.SelectedYidaChoice, Is.EqualTo(M07YidaChoice.LeaveBehind));
+                Assert.That(view.Session.Stage, Is.EqualTo(M07ExtractionStage.DockRollCall));
+                Assert.That(values, Is.EquivalentTo(beforeChoices), "Changing Yida's choice must not save anything.");
+                Assert.That(yida.GetComponentInChildren<Text>(true).text,
+                    Does.Contain(chinese ? "不带他走" : "Leave behind"));
+                RpgFrameCapture.CaptureOverlayCanvasAt(canvas, frame + "-switched", width, height);
+
+                DispatchDockClick(canvas, buttons, liang, width, height);
+                Assert.That(M07ExtractionFacts.TryRead(read, out M07ExtractionRecord? saved), Is.True);
+                Assert.That(saved.HasValue, Is.True);
+                Assert.That(saved.Value.YidaChoice, Is.EqualTo(M07YidaChoice.LeaveBehind));
+            }
+            finally
+            {
+                RpgUiLocalization.SetLanguage(previousLanguage);
+                host?.Dispose();
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        private static void DispatchDockClick(Canvas canvas, Button[] choices, Button activate,
+            int width, int height)
+        {
+            if (SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.Null)
+            {
+                // Exercise logical state even when there can be no native hit evidence.
+                activate.onClick.Invoke();
+                return;
+            }
+            var scaler = canvas.GetComponent<CanvasScaler>();
+            var raycaster = canvas.GetComponent<GraphicRaycaster>();
+            var previousMode = canvas.renderMode;
+            var previousCamera = canvas.worldCamera;
+            var previousDistance = canvas.planeDistance;
+            var previousScale = canvas.scaleFactor;
+            var previousScaler = scaler.enabled;
+            var previousTarget = RenderTexture.active;
+            var probe = new GameObject("M07 dock edge raycast", typeof(Camera));
+            var camera = probe.GetComponent<Camera>();
+            RenderTexture target = null;
+            try
+            {
+                target = RenderTexture.GetTemporary(width, height, 24);
+                camera.enabled = false;
+                camera.orthographic = true;
+                camera.transform.position = new Vector3(0f, 0f, -10f);
+                camera.targetTexture = target;
+                camera.cullingMask = 1 << canvas.gameObject.layer;
+                canvas.renderMode = RenderMode.ScreenSpaceCamera;
+                canvas.worldCamera = camera;
+                canvas.planeDistance = 1f;
+                scaler.enabled = false;
+                canvas.scaleFactor = Mathf.Min(width / scaler.referenceResolution.x,
+                    height / scaler.referenceResolution.y);
+                Canvas.ForceUpdateCanvases();
+                camera.Render();
+
+                var results = new List<RaycastResult>();
+                var point = new PointerEventData(EventSystem.current) { button = PointerEventData.InputButton.Left };
+                GameObject Receiver(Vector2 at)
+                {
+                    point.position = at;
+                    results.Clear();
+                    raycaster.Raycast(point, results);
+                    return results.Count == 0 ? null :
+                        ExecuteEvents.GetEventHandler<IPointerClickHandler>(results[0].gameObject);
+                }
+
+                var corners = new Vector3[4];
+                var activationPoint = Vector2.zero;
+                foreach (var choice in choices)
+                {
+                    Assert.That(choice.IsInteractable(), Is.True, choice.name);
+                    ((RectTransform)choice.transform).GetWorldCorners(corners);
+                    Vector2 upperLeft = RectTransformUtility.WorldToScreenPoint(camera, corners[1]);
+                    Vector2 lowerRight = RectTransformUtility.WorldToScreenPoint(camera, corners[3]);
+                    Assert.That(upperLeft.x >= 0f && lowerRight.x <= width &&
+                        lowerRight.y >= 0f && upperLeft.y <= height, Is.True, choice.name);
+                    Assert.That(upperLeft.y - lowerRight.y,
+                        Is.GreaterThanOrEqualTo(width < height ? 23f : 35f), choice.name);
+                    float mid = (upperLeft.x + lowerRight.x) * 0.5f;
+                    var lowerEdge = new Vector2(mid, lowerRight.y + 1f);
+                    Assert.That(Receiver(lowerEdge), Is.SameAs(choice.gameObject), choice.name);
+                    Assert.That(Receiver(new Vector2(mid, upperLeft.y - 1f)),
+                        Is.SameAs(choice.gameObject), choice.name);
+                    if (choice == activate)
+                        activationPoint = lowerEdge;
+                }
+                var receiver = Receiver(activationPoint);
+                Assert.That(receiver, Is.SameAs(activate.gameObject));
+                Assert.That(ExecuteEvents.Execute(receiver, point, ExecuteEvents.pointerClickHandler), Is.True);
+            }
+            finally
+            {
+                canvas.renderMode = previousMode;
+                canvas.worldCamera = previousCamera;
+                canvas.planeDistance = previousDistance;
+                canvas.scaleFactor = previousScale;
+                scaler.enabled = previousScaler;
+                camera.targetTexture = null;
+                RenderTexture.active = previousTarget;
+                if (target != null) RenderTexture.ReleaseTemporary(target);
+                UnityEngine.Object.DestroyImmediate(probe);
+            }
         }
 
         [Test]
