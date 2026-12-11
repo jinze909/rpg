@@ -61,7 +61,7 @@ namespace Rpg.Tests.Editor
             try
             {
                 RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
-                var inquiry = new M02BridgeInquiry(M02BridgeEvidence.None);
+                var inquiry = new M02BridgeInquiry();
                 inquiry.Begin();
                 view = new M02BridgeInquiryView(
                     root.transform, inquiry, _ => { }, onObserved: null, onLocation: true);
