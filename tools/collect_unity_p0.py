@@ -28,6 +28,7 @@ TRIAL_TESTS = {
 M06_STORY_FRAMES = (
     "m06-mine-camp-map.png",
     "m06-pump-room-reunion.png",
+    "m07-extraction-night-over-camp.png",
 )
 PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
 
