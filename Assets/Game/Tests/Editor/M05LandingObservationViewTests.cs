@@ -376,9 +376,9 @@ namespace Rpg.Tests.Editor
 
                 // Initial portrait state.
                 view.LayoutForViewportAspect(320f / 800f);
-                Assert.That(view.AuthoredPanel.sizeDelta, Is.EqualTo(new Vector2(960f, 1520f)));
-                Assert.That(view.Heading.fontSize, Is.EqualTo(34));
-                Assert.That(view.Instructions.fontSize, Is.EqualTo(28));
+                Assert.That(view.AuthoredPanel.sizeDelta, Is.EqualTo(new Vector2(960f, 1620f)));
+                Assert.That(view.Heading.fontSize, Is.EqualTo(32));
+                Assert.That(view.Instructions.fontSize, Is.EqualTo(27));
                 Assert.That(((RectTransform)view.ConfirmButton.transform).sizeDelta,
                     Is.EqualTo(new Vector2(840f, 88f)));
                 AssertNativePortraitRender(canvas, buttons, readableLabels);
