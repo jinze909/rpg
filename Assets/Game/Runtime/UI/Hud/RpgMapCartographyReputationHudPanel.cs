@@ -14,9 +14,14 @@ namespace Rpg.Runtime
     /// </summary>
     public sealed class RpgMapCartographyReputationHudPanel : IDisposable
     {
+        private const float NarrowPortraitAspect = 0.60f;
+
         private readonly RpgMapSceneBootstrapper _bootstrapper;
         private readonly GameObject _rootObject;
         private readonly Canvas _canvas;
+        private readonly RectTransform _modalRect;
+        private readonly RectTransform _tabsRect;
+        private readonly RectTransform _rowsRect;
         private readonly Transform _tabContainer;
         private readonly Transform _rowContainer;
         private readonly Text _headerText;
@@ -24,6 +29,8 @@ namespace Rpg.Runtime
         private readonly Font _font;
         private readonly Dictionary<RpgWorldMapId, Button> _regionTabButtons =
             new Dictionary<RpgWorldMapId, Button>();
+        private readonly List<RectTransform> _tabRects = new List<RectTransform>();
+        private readonly List<Text> _tabLabels = new List<Text>();
         private readonly List<GameObject> _spawnedRows = new List<GameObject>();
         private RpgWorldMapId _selectedMapId;
         private RpgMapWorldReputationOverview _lastWorldReputationOverview;
@@ -33,6 +40,7 @@ namespace Rpg.Runtime
         private int _claimedMilestoneCount;
         private int _totalMilestoneCount;
         private int _remainingMilestoneSaltSilver;
+        private bool _portraitLayout;
         private bool _visible;
         private bool _disposed;
 
@@ -82,6 +90,7 @@ namespace Rpg.Runtime
                 new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
                 Vector2.zero, new Vector2(900f, 510f),
                 new Color(0.07f, 0.09f, 0.12f, 0.95f));
+            _modalRect = modal.GetComponent<RectTransform>();
 
             _headerText = CreateText(
                 modal.transform,
@@ -92,11 +101,11 @@ namespace Rpg.Runtime
 
             var tabsGo = new GameObject("RegionTabs", typeof(RectTransform));
             tabsGo.transform.SetParent(modal.transform, false);
-            var tabsRect = tabsGo.GetComponent<RectTransform>();
-            tabsRect.anchorMin = new Vector2(0.04f, 0.79f);
-            tabsRect.anchorMax = new Vector2(0.96f, 0.87f);
-            tabsRect.offsetMin = Vector2.zero;
-            tabsRect.offsetMax = Vector2.zero;
+            _tabsRect = tabsGo.GetComponent<RectTransform>();
+            _tabsRect.anchorMin = new Vector2(0.04f, 0.79f);
+            _tabsRect.anchorMax = new Vector2(0.96f, 0.87f);
+            _tabsRect.offsetMin = Vector2.zero;
+            _tabsRect.offsetMax = Vector2.zero;
             _tabContainer = tabsGo.transform;
 
             BuildRegionTabs();
@@ -110,16 +119,127 @@ namespace Rpg.Runtime
 
             var rowsGo = new GameObject("DistrictAndMilestoneRows", typeof(RectTransform));
             rowsGo.transform.SetParent(modal.transform, false);
-            var rowsRect = rowsGo.GetComponent<RectTransform>();
-            rowsRect.anchorMin = new Vector2(0.04f, 0.025f);
-            rowsRect.anchorMax = new Vector2(0.96f, 0.495f);
-            rowsRect.offsetMin = Vector2.zero;
-            rowsRect.offsetMax = Vector2.zero;
+            _rowsRect = rowsGo.GetComponent<RectTransform>();
+            _rowsRect.anchorMin = new Vector2(0.04f, 0.025f);
+            _rowsRect.anchorMax = new Vector2(0.96f, 0.495f);
+            _rowsRect.offsetMin = Vector2.zero;
+            _rowsRect.offsetMax = Vector2.zero;
             _rowContainer = rowsGo.transform;
 
+            float initialAspect = (float)Mathf.Max(1, Screen.width) / Mathf.Max(1, Screen.height);
+            ApplyLayout(initialAspect <= NarrowPortraitAspect, refreshRows: false);
             _visible = false;
             _rootObject.SetActive(false);
             Refresh();
+        }
+
+        public void LayoutForViewportAspect(float aspect)
+        {
+            if (IsDisposed || _modalRect == null)
+            {
+                return;
+            }
+            if (float.IsNaN(aspect) || float.IsInfinity(aspect) || aspect <= 0f)
+            {
+                return;
+            }
+
+            ApplyLayout(aspect <= NarrowPortraitAspect, refreshRows: true);
+        }
+
+        private void ApplyLayout(bool portrait, bool refreshRows)
+        {
+            if (portrait == _portraitLayout)
+            {
+                return;
+            }
+            _portraitLayout = portrait;
+
+            if (portrait)
+            {
+                _modalRect.sizeDelta = new Vector2(920f, 1520f);
+                SetAnchors(_headerText.rectTransform, new Vector2(0.04f, 0.915f), new Vector2(0.96f, 0.980f));
+                _headerText.fontSize = 28;
+
+                SetAnchors(_tabsRect, new Vector2(0.04f, 0.785f), new Vector2(0.96f, 0.905f));
+                LayoutTabButtons(true);
+
+                SetAnchors(_summaryText.rectTransform, new Vector2(0.04f, 0.545f), new Vector2(0.96f, 0.775f));
+                _summaryText.fontSize = 24;
+
+                SetAnchors(_rowsRect, new Vector2(0.04f, 0.025f), new Vector2(0.96f, 0.535f));
+            }
+            else
+            {
+                _modalRect.sizeDelta = new Vector2(900f, 510f);
+                SetAnchors(_headerText.rectTransform, new Vector2(0.04f, 0.88f), new Vector2(0.96f, 0.98f));
+                _headerText.fontSize = 18;
+
+                SetAnchors(_tabsRect, new Vector2(0.04f, 0.79f), new Vector2(0.96f, 0.87f));
+                LayoutTabButtons(false);
+
+                SetAnchors(_summaryText.rectTransform, new Vector2(0.04f, 0.51f), new Vector2(0.96f, 0.78f));
+                _summaryText.fontSize = 16;
+
+                SetAnchors(_rowsRect, new Vector2(0.04f, 0.025f), new Vector2(0.96f, 0.495f));
+            }
+
+            if (refreshRows && !IsDisposed && !_bootstrapper.IsDisposed)
+            {
+                Refresh();
+            }
+        }
+
+        private void LayoutTabButtons(bool portrait)
+        {
+            int total = _tabRects.Count;
+            if (total == 0)
+            {
+                return;
+            }
+
+            if (!portrait)
+            {
+                float width = 1f / total;
+                for (int i = 0; i < total; i++)
+                {
+                    float xMin = i * width + 0.006f;
+                    float xMax = (i == total - 1 ? 1f : (i + 1) * width) - 0.006f;
+                    SetAnchors(_tabRects[i], new Vector2(xMin, 0.05f), new Vector2(xMax, 0.95f));
+                    _tabLabels[i].fontSize = 16;
+                }
+                return;
+            }
+
+            int topCount = (total + 1) / 2;
+            int bottomCount = Mathf.Max(1, total - topCount);
+            for (int i = 0; i < total; i++)
+            {
+                if (i < topCount)
+                {
+                    float w = 1f / topCount;
+                    SetAnchors(_tabRects[i],
+                        new Vector2(i * w + 0.006f, 0.53f),
+                        new Vector2((i + 1) * w - 0.006f, 0.98f));
+                }
+                else
+                {
+                    int col = i - topCount;
+                    float w = 1f / bottomCount;
+                    SetAnchors(_tabRects[i],
+                        new Vector2(col * w + 0.006f, 0.02f),
+                        new Vector2((col + 1) * w - 0.006f, 0.47f));
+                }
+                _tabLabels[i].fontSize = 26;
+            }
+        }
+
+        private static void SetAnchors(RectTransform rect, Vector2 min, Vector2 max)
+        {
+            rect.anchorMin = min;
+            rect.anchorMax = max;
+            rect.offsetMin = Vector2.zero;
+            rect.offsetMax = Vector2.zero;
         }
 
         public bool Show()
@@ -254,8 +374,9 @@ namespace Rpg.Runtime
             IReadOnlyList<RpgMapDistrictDef> districts = RpgMapDistrictCatalog.GetDistricts(_selectedMapId);
             string activeDistrictId = isCurrentMap ? facade.DistrictTracker.CurrentDistrictId : string.Empty;
 
-            const float rowHeight = 29f;
-            const float spacing = 4f;
+            float rowHeight = _portraitLayout ? 96f : 29f;
+            float spacing = _portraitLayout ? 12f : 4f;
+            int rowFontSize = _portraitLayout ? 24 : 16;
             int rowIndex = 0;
 
             for (int i = 0; i < districts.Count; i++)
@@ -272,6 +393,7 @@ namespace Rpg.Runtime
                     rowIndex++,
                     rowHeight,
                     spacing,
+                    rowFontSize,
                     line,
                     isHere ? new Color(0.18f, 0.28f, 0.22f, 0.92f) : new Color(0.12f, 0.14f, 0.19f, 0.88f));
             }
@@ -287,6 +409,7 @@ namespace Rpg.Runtime
                     rowIndex++,
                     rowHeight,
                     spacing,
+                    rowFontSize,
                     line,
                     claimed ? new Color(0.18f, 0.22f, 0.16f, 0.90f) : new Color(0.14f, 0.13f, 0.18f, 0.86f));
             }
@@ -303,6 +426,8 @@ namespace Rpg.Runtime
             _visible = false;
             ClearRows();
             _regionTabButtons.Clear();
+            _tabRects.Clear();
+            _tabLabels.Clear();
             RpgPresentationMath.DestroySafe(_rootObject);
         }
 
@@ -351,6 +476,8 @@ namespace Rpg.Runtime
                 txt.text = spec.DisplayNameZh;
 
                 _regionTabButtons[spec.MapId] = btn;
+                _tabRects.Add(rect);
+                _tabLabels.Add(txt);
             }
 
             var highestGo = new GameObject("HighestStandingButton", typeof(RectTransform), typeof(Image), typeof(Button));
@@ -371,6 +498,8 @@ namespace Rpg.Runtime
                 Vector2.zero, Vector2.one, _font, 16, TextAnchor.MiddleCenter, Color.white);
             highestLabel.text = "最高声望";
             highestLabel.raycastTarget = false;
+            _tabRects.Add(highestRect);
+            _tabLabels.Add(highestLabel);
         }
 
         private void UpdateTabHighlight()
@@ -397,6 +526,7 @@ namespace Rpg.Runtime
             int index,
             float height,
             float spacing,
+            int fontSize,
             string label,
             Color background)
         {
@@ -414,7 +544,7 @@ namespace Rpg.Runtime
                 rowGo.transform,
                 "Label",
                 new Vector2(0.02f, 0.05f), new Vector2(0.98f, 0.95f),
-                _font, 16, TextAnchor.MiddleLeft,
+                _font, fontSize, TextAnchor.MiddleLeft,
                 Color.white);
             text.text = label;
 

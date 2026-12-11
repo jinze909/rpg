@@ -16,10 +16,16 @@ namespace Rpg.Runtime
     /// </summary>
     public sealed class RpgMapSaveSlotHudPanel : IDisposable
     {
+        private const float NarrowPortraitAspectThreshold = 0.60f;
+        private static readonly Vector2 LegacyModalSize = new Vector2(900f, 510f);
+        private static readonly Vector2 NarrowPortraitModalSize = new Vector2(916f, 1520f);
+
         private readonly RpgMapSceneBootstrapper _bootstrapper;
         private readonly RpgMapSaveSlotManager _slotManager;
         private readonly GameObject _rootObject;
         private readonly Canvas _canvas;
+        private readonly RectTransform _modalRect;
+        private readonly RectTransform _rowsRect;
         private readonly Transform _rowContainer;
         private readonly Text _headerText;
         private readonly Text _statusText;
@@ -45,8 +51,10 @@ namespace Rpg.Runtime
         private GameObject _focusBeforeOpen;
         private bool _visible;
         private bool _disposed;
+        private bool _isNarrowPortraitLayout;
 
         public bool IsVisible => !IsDisposed && _visible;
+        public bool IsNarrowPortraitLayout => _isNarrowPortraitLayout;
         public bool IsDisposed => _disposed || _rootObject == null;
         public int DisplayedSlotRowCount => _spawnedRows.Count;
         public string HeaderText => _headerText != null ? _headerText.text : string.Empty;
@@ -79,8 +87,9 @@ namespace Rpg.Runtime
                 _rootObject.transform,
                 "SaveSlotModalBox",
                 new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
-                Vector2.zero, new Vector2(900f, 510f),
+                Vector2.zero, LegacyModalSize,
                 new Color(0.08f, 0.09f, 0.12f, 0.95f));
+            _modalRect = modal.GetComponent<RectTransform>();
 
             _headerText = CreateText(
                 modal.transform,
@@ -122,8 +131,10 @@ namespace Rpg.Runtime
             rowsRect.anchorMax = new Vector2(0.96f, 0.74f);
             rowsRect.offsetMin = Vector2.zero;
             rowsRect.offsetMax = Vector2.zero;
+            _rowsRect = rowsRect;
             _rowContainer = rowsGo.transform;
 
+            ApplyLayoutForViewportAspect(ResolveLiveViewportAspect(), refreshRows: false);
             _visible = false;
             _rootObject.SetActive(false);
             Refresh();
@@ -145,6 +156,7 @@ namespace Rpg.Runtime
             }
             _visible = true;
             _rootObject.SetActive(true);
+            ApplyLayoutForViewportAspect(ResolveLiveViewportAspect(), refreshRows: false);
             Refresh();
             if (!OwnsSelection(EventSystem.current))
                 SelectFirstSlotAction();
@@ -163,6 +175,108 @@ namespace Rpg.Runtime
             _rootObject.SetActive(false);
             RestoreOutsideFocus();
             return true;
+        }
+
+        public void ApplyLayoutForViewportAspect(float viewportAspect)
+        {
+            ApplyLayoutForViewportAspect(viewportAspect, refreshRows: true);
+        }
+
+        private void ApplyLayoutForViewportAspect(float viewportAspect, bool refreshRows)
+        {
+            if (IsDisposed || float.IsNaN(viewportAspect) || float.IsInfinity(viewportAspect) || viewportAspect <= 0f)
+            {
+                return;
+            }
+
+            bool narrowPortrait = viewportAspect <= NarrowPortraitAspectThreshold;
+            bool changed = narrowPortrait != _isNarrowPortraitLayout;
+            _isNarrowPortraitLayout = narrowPortrait;
+
+            if (narrowPortrait)
+            {
+                _modalRect.sizeDelta = NarrowPortraitModalSize;
+                SetRectAnchors(_headerText.rectTransform, new Vector2(0.04f, 0.92f), new Vector2(0.96f, 0.975f));
+                _headerText.fontSize = 26;
+
+                SetRectAnchors(_statusText.rectTransform, new Vector2(0.04f, 0.845f), new Vector2(0.96f, 0.915f));
+                _statusText.fontSize = 22;
+
+                SetButtonLayout(_confirmDeleteButton, new Vector2(0.04f, 0.785f), new Vector2(0.48f, 0.838f), 22);
+                SetButtonLayout(_cancelDeleteButton, new Vector2(0.52f, 0.785f), new Vector2(0.96f, 0.838f), 22);
+                SetButtonLayout(_confirmOverwriteButton, new Vector2(0.04f, 0.785f), new Vector2(0.48f, 0.838f), 22);
+                SetButtonLayout(_cancelOverwriteButton, new Vector2(0.52f, 0.785f), new Vector2(0.96f, 0.838f), 22);
+
+                SetRectAnchors(_rowsRect, new Vector2(0.04f, 0.04f), new Vector2(0.96f, 0.77f));
+            }
+            else
+            {
+                _modalRect.sizeDelta = LegacyModalSize;
+                SetRectAnchors(_headerText.rectTransform, new Vector2(0.04f, 0.88f), new Vector2(0.96f, 0.96f));
+                _headerText.fontSize = 18;
+
+                SetRectAnchors(_statusText.rectTransform, new Vector2(0.04f, 0.76f), new Vector2(0.96f, 0.87f));
+                _statusText.fontSize = 16;
+
+                SetButtonLayout(_confirmDeleteButton, new Vector2(0.74f, 0.77f), new Vector2(0.85f, 0.85f), 16);
+                SetButtonLayout(_cancelDeleteButton, new Vector2(0.86f, 0.77f), new Vector2(0.96f, 0.85f), 16);
+                SetButtonLayout(_confirmOverwriteButton, new Vector2(0.74f, 0.77f), new Vector2(0.85f, 0.85f), 16);
+                SetButtonLayout(_cancelOverwriteButton, new Vector2(0.86f, 0.77f), new Vector2(0.96f, 0.85f), 16);
+
+                SetRectAnchors(_rowsRect, new Vector2(0.04f, 0.06f), new Vector2(0.96f, 0.74f));
+            }
+
+            UpdateStatusTextAnchorMax();
+
+            if (refreshRows && changed && !_bootstrapper.IsDisposed)
+            {
+                Refresh();
+            }
+        }
+
+        private void UpdateStatusTextAnchorMax()
+        {
+            bool hasPending = _pendingDeleteSlot.HasValue || _pendingOverwriteSlot.HasValue;
+            float maxX = (!_isNarrowPortraitLayout && hasPending) ? 0.72f : 0.96f;
+            float maxY = _isNarrowPortraitLayout ? 0.915f : 0.87f;
+            _statusText.rectTransform.anchorMax = new Vector2(maxX, maxY);
+        }
+
+        private static float ResolveLiveViewportAspect()
+        {
+            if (Screen.width > 0 && Screen.height > 0)
+            {
+                return (float)Screen.width / Screen.height;
+            }
+
+            return 16f / 9f;
+        }
+
+        private static void SetRectAnchors(RectTransform rect, Vector2 anchorMin, Vector2 anchorMax)
+        {
+            rect.anchorMin = anchorMin;
+            rect.anchorMax = anchorMax;
+            rect.offsetMin = Vector2.zero;
+            rect.offsetMax = Vector2.zero;
+        }
+
+        private static void SetButtonLayout(Button button, Vector2 anchorMin, Vector2 anchorMax, int fontSize)
+        {
+            if (button == null)
+            {
+                return;
+            }
+
+            SetRectAnchors(button.GetComponent<RectTransform>(), anchorMin, anchorMax);
+            Transform textChild = button.transform.Find("Text");
+            if (textChild != null)
+            {
+                Text text = textChild.GetComponent<Text>();
+                if (text != null)
+                {
+                    text.fontSize = fontSize;
+                }
+            }
         }
 
         public bool TryClickSave(RpgMapSaveSlotId slotId)
@@ -226,8 +340,8 @@ namespace Rpg.Runtime
 
             _headerText.text = "world-map 大世界远征存档簿（有效档位 " + validCount + "/" + slots.Count + "）";
 
-            const float rowHeight = 80f;
-            const float spacing = 8f;
+            float rowHeight = _isNarrowPortraitLayout ? 256f : 80f;
+            float spacing = _isNarrowPortraitLayout ? 18f : 8f;
 
             for (int i = 0; i < slots.Count; i++)
             {
@@ -331,8 +445,7 @@ namespace Rpg.Runtime
             CancelPendingAction();
             _pendingOverwriteSlot = slotId;
             _pendingOverwriteRevision = revision;
-            var max = _statusText.rectTransform.anchorMax;
-            _statusText.rectTransform.anchorMax = new Vector2(0.72f, max.y);
+            UpdateStatusTextAnchorMax();
             _statusText.text = "确定覆盖【" + RpgMapSaveSlotManager.GetSlotDisplayNameZh(slotId) +
                                "】？原存档会被当前进度替换。";
             _confirmOverwriteButton.gameObject.SetActive(true);
@@ -345,8 +458,7 @@ namespace Rpg.Runtime
             CancelPendingAction();
             _pendingDeleteSlot = slotId;
             _pendingDeleteRevision = revision;
-            var max = _statusText.rectTransform.anchorMax;
-            _statusText.rectTransform.anchorMax = new Vector2(0.72f, max.y);
+            UpdateStatusTextAnchorMax();
             _statusText.text = "确定清空【" + RpgMapSaveSlotManager.GetSlotDisplayNameZh(slotId) +
                                "】？当前远征不会退出。";
             _confirmDeleteButton.gameObject.SetActive(true);
@@ -471,8 +583,7 @@ namespace Rpg.Runtime
             _cancelOverwriteButton.gameObject.SetActive(false);
             _pendingDeleteSlot = null;
             _pendingDeleteRevision = null;
-            var max = _statusText.rectTransform.anchorMax;
-            _statusText.rectTransform.anchorMax = new Vector2(0.96f, max.y);
+            UpdateStatusTextAnchorMax();
             _statusText.text = string.Empty;
             _confirmDeleteButton.gameObject.SetActive(false);
             _cancelDeleteButton.gameObject.SetActive(false);
@@ -502,18 +613,29 @@ namespace Rpg.Runtime
                 ? new Color(0.26f, 0.12f, 0.13f, 0.90f)
                 : new Color(0.13f, 0.15f, 0.20f, 0.90f);
 
+            Vector2 labelMin = _isNarrowPortraitLayout ? new Vector2(0.03f, 0.36f) : new Vector2(0.02f, 0.06f);
+            Vector2 labelMax = _isNarrowPortraitLayout ? new Vector2(0.97f, 0.94f) : new Vector2(0.65f, 0.94f);
+            int rowFontSize = _isNarrowPortraitLayout ? 22 : 16;
+
             Text text = CreateText(
                 rowGo.transform,
                 "Label",
-                new Vector2(0.02f, 0.06f), new Vector2(0.65f, 0.94f),
-                _font, 16, TextAnchor.MiddleLeft,
+                labelMin, labelMax,
+                _font, rowFontSize, TextAnchor.MiddleLeft,
                 Color.white);
             text.text = label;
+
+            Vector2 saveMin = _isNarrowPortraitLayout ? new Vector2(0.03f, 0.08f) : new Vector2(0.67f, 0.16f);
+            Vector2 saveMax = _isNarrowPortraitLayout ? new Vector2(0.33f, 0.31f) : new Vector2(0.77f, 0.84f);
+            Vector2 loadMin = _isNarrowPortraitLayout ? new Vector2(0.35f, 0.08f) : new Vector2(0.78f, 0.16f);
+            Vector2 loadMax = _isNarrowPortraitLayout ? new Vector2(0.65f, 0.31f) : new Vector2(0.88f, 0.84f);
+            Vector2 deleteMin = _isNarrowPortraitLayout ? new Vector2(0.67f, 0.08f) : new Vector2(0.89f, 0.16f);
+            Vector2 deleteMax = _isNarrowPortraitLayout ? new Vector2(0.97f, 0.31f) : new Vector2(0.98f, 0.84f);
 
             _slotRevisions.TryGetValue(slotId, out string revision);
             _saveButtons[slotId] = CreateActionButton(
                 rowGo.transform, "SaveButton",
-                new Vector2(0.67f, 0.16f), new Vector2(0.77f, 0.84f),
+                saveMin, saveMax,
                 "保存", _font, canSave, () =>
                 {
                     if (!ValidateSlotRevision(slotId, revision))
@@ -523,25 +645,25 @@ namespace Rpg.Runtime
                         RequestOverwrite(slotId, revision);
                     else
                         HandleSaveClicked(slotId);
-                });
+                }, rowFontSize);
 
             _loadButtons[slotId] = CreateActionButton(
                 rowGo.transform, "LoadButton",
-                new Vector2(0.78f, 0.16f), new Vector2(0.88f, 0.84f),
+                loadMin, loadMax,
                 "读取", _font, canLoad, () =>
                 {
                     if (ValidateSlotRevision(slotId, revision))
                         HandleLoadClicked(slotId);
-                });
+                }, rowFontSize);
 
             _deleteButtons[slotId] = CreateActionButton(
                 rowGo.transform, "DeleteButton",
-                new Vector2(0.89f, 0.16f), new Vector2(0.98f, 0.84f),
+                deleteMin, deleteMax,
                 "删除", _font, canDelete, () =>
                 {
                     if (ValidateSlotRevision(slotId, revision))
                         RequestDelete(slotId, revision);
-                });
+                }, rowFontSize);
 
             _spawnedRows.Add(rowGo);
         }
@@ -657,7 +779,8 @@ namespace Rpg.Runtime
             string label,
             Font font,
             bool interactable,
-            Action onClick)
+            Action onClick,
+            int fontSize = 16)
         {
             var go = new GameObject(name, typeof(RectTransform), typeof(Image), typeof(Button));
             go.transform.SetParent(parent, false);
@@ -693,7 +816,7 @@ namespace Rpg.Runtime
                 go.transform,
                 "Text",
                 Vector2.zero, Vector2.one,
-                font, 16, TextAnchor.MiddleCenter,
+                font, fontSize, TextAnchor.MiddleCenter,
                 interactable ? new Color(0.94f, 0.96f, 0.98f, 1f) : new Color(0.54f, 0.56f, 0.60f, 1f));
             txt.text = label;
             return btn;

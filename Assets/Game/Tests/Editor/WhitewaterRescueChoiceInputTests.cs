@@ -1,5 +1,6 @@
 using System.Collections;
 using System.IO;
+using System.Reflection;
 using GamingIsLove.ORKFramework;
 using GamingIsLove.Makinom;
 using System.Linq;
@@ -2056,7 +2057,19 @@ namespace Rpg.Tests.Editor
             S00TutorialState turnStart = tutorial.State;
             int[] hpAtTurnStart = EnemyHp();
             int heroHpAtTurnStart = HpOf(hero);
+            Text[] preAttackLabels = hud.GetComponentsInChildren<Text>(false);
             yield return SubmitTutorialCommand(input, pad, attack, false);
+            deadline = Time.realtimeSinceStartup + 10f;
+            Text FindNewHeroDamage() => hud.GetComponentsInChildren<Text>(false).FirstOrDefault(label =>
+                label.name == "S00 damage popup" && label.color.g < 0.7f && !preAttackLabels.Contains(label));
+            Text heroDamage = FindNewHeroDamage();
+            while (heroDamage == null && Time.realtimeSinceStartup < deadline)
+            {
+                yield return null;
+                heroDamage = FindNewHeroDamage();
+            }
+            Assert.That(heroDamage, Is.Not.Null, "The actual unbraced sway must show hero damage.");
+            AssertLiveDamageFollowsReflow(defence, heroDamage, attack);
             deadline = Time.realtimeSinceStartup + 10f;
             while (!(retry.gameObject.activeInHierarchy && retry.IsInteractable()) &&
                    Time.realtimeSinceStartup < deadline)
@@ -2131,7 +2144,20 @@ namespace Rpg.Tests.Editor
             yield return null;
             Assert.That(CardIntent(2).text, Is.EqualTo("Heavy 4"), "Shield takes 2 off the heavy 6.");
             yield return CaptureBridgeBattleInBothLanguages(stage, bridge, hud, "s00-tutorial-t6-heavy");
+            Text[] beforeBrace = hud.GetComponentsInChildren<Text>(false);
             yield return SubmitTutorialCommand(input, pad, shield, false);
+            string englishBrace = RpgUiLocalization.Get("battle.s00.braced", RpgUiLocalization.English) + " -4";
+            Text FindHeavyBrace() => hud.GetComponentsInChildren<Text>(false).FirstOrDefault(label =>
+                label.name == "S00 damage popup" && label.text == englishBrace && !beforeBrace.Contains(label));
+            deadline = Time.realtimeSinceStartup + 10f;
+            Text bracedDamage = FindHeavyBrace();
+            while (bracedDamage == null && Time.realtimeSinceStartup < deadline)
+            {
+                yield return null;
+                bracedDamage = FindHeavyBrace();
+            }
+            Assert.That(bracedDamage, Is.Not.Null, "T6 must show the actual shielded four damage.");
+            AssertLiveBraceCaptionFollowsLocale(defence, bracedDamage, stage, bridge, hud);
             yield return AssertTutorialTurn(tutorial, record++, 5, S00TutorialAction.Shield);
             Assert.That(HpOf(hero), Is.EqualTo(6), "Only the shielded heavy thrust lands: 10 - 4.");
 
@@ -2409,6 +2435,88 @@ namespace Rpg.Tests.Editor
             finally
             {
                 RpgUiLocalization.SetLanguage(language);
+            }
+        }
+
+        private static void AssertLiveBraceCaptionFollowsLocale(WhitewaterDefenseEncounter defence,
+            Text popup, WhitewaterPrelude stage, Canvas bridge, Canvas hud)
+        {
+            string oldLanguage = RpgUiLocalization.Language;
+            string english = popup.text;
+            Color tint = popup.color;
+            Vector2 position = popup.rectTransform.anchoredPosition;
+            var popups = (IEnumerable)typeof(WhitewaterDefenseEncounter)
+                .GetField("popups", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(defence);
+            object record = popups.Cast<object>().Single(item =>
+                (Text)item.GetType().GetField("Label").GetValue(item) == popup);
+            var birth = record.GetType().GetField("BornAt");
+            float bornAt = (float)birth.GetValue(record);
+            void AssertNotRestarted()
+            {
+                Assert.That(popup.gameObject.activeInHierarchy, Is.True);
+                Assert.That(popups.Cast<object>().Any(item => ReferenceEquals(item, record)), Is.True);
+                Assert.That((float)birth.GetValue(record), Is.EqualTo(bornAt));
+                Assert.That(popup.color, Is.EqualTo(tint));
+                Assert.That(popup.rectTransform.anchoredPosition, Is.EqualTo(position));
+            }
+            try
+            {
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                Assert.That(popup.text, Is.EqualTo("防住 -4"));
+                AssertNotRestarted();
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                Assert.That(popup.text, Is.EqualTo(english));
+                AssertNotRestarted();
+
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                CaptureBridgeBattle(stage, bridge, hud, "s00-tutorial-live-braced-zh");
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                CaptureBridgeBattle(stage, bridge, hud, "s00-tutorial-live-braced-en");
+            }
+            finally
+            {
+                RpgUiLocalization.SetLanguage(oldLanguage);
+            }
+        }
+
+        private static void AssertLiveDamageFollowsReflow(WhitewaterDefenseEncounter defence, Text popup, Button command)
+        {
+            var layout = typeof(WhitewaterDefenseEncounter).GetMethod("LayoutForViewportAspect",
+                BindingFlags.Instance | BindingFlags.NonPublic);
+            var layoutAspect = typeof(WhitewaterDefenseEncounter).GetField("layoutAspect",
+                BindingFlags.Instance | BindingFlags.NonPublic);
+            float originalAspect = (float)layoutAspect.GetValue(defence);
+            var hero = typeof(WhitewaterDefenseEncounter).GetField("heroCard",
+                BindingFlags.Instance | BindingFlags.NonPublic).GetValue(defence);
+            var home = hero.GetType().GetField("Home");
+            string text = popup.text;
+            Color tint = popup.color;
+            bool commandActive = command.gameObject.activeSelf;
+            bool commandInteractable = command.IsInteractable();
+            try
+            {
+                layout.Invoke(defence, new object[] { 16f / 10f });
+                Vector2 oldHome = (Vector2)home.GetValue(hero);
+                Vector2 oldPopup = popup.rectTransform.anchoredPosition;
+                Vector2 oldCommand = ((RectTransform)command.transform).anchoredPosition;
+                layout.Invoke(defence, new object[] { 16f / 9f });
+                Vector2 movedHome = (Vector2)home.GetValue(hero);
+                Vector2 cardDelta = movedHome - oldHome;
+                Assert.That(cardDelta.y, Is.EqualTo(30f).Within(0.1f));
+                Vector2 movedPopup = popup.rectTransform.anchoredPosition;
+                Assert.That(Vector2.Distance(movedPopup - oldPopup, cardDelta), Is.LessThan(0.1f),
+                    "Active damage follows the HP card in the same layout call before the next animation tick.");
+                Assert.That(movedPopup.y - movedHome.y, Is.GreaterThanOrEqualTo(44f));
+                Assert.That(((RectTransform)command.transform).anchoredPosition.y - oldCommand.y,
+                    Is.EqualTo(30f).Within(0.1f));
+                Assert.That(popup.text, Is.EqualTo(text));
+                Assert.That(popup.color, Is.EqualTo(tint));
+                Assert.That(command.gameObject.activeSelf, Is.EqualTo(commandActive));
+                Assert.That(command.IsInteractable(), Is.EqualTo(commandInteractable));
+            }
+            finally
+            {
+                layout.Invoke(defence, new object[] { originalAspect });
             }
         }
 

@@ -137,9 +137,9 @@ namespace Rpg.Runtime
 
             if (storyId == ReturnRegionalStoryId.ST06TaoJiHomecoming)
             {
-                return M07ExtractionFacts.TryRead(getInt, out M07ExtractionRecord? m07) &&
-                    m07.HasValue &&
-                    m07.Value.TaoJiRescued;
+                return M07ExtractionFacts.TryReadReturnVoyage(
+                        getInt, out M07ReturnVoyageOutcome returnVoyage) &&
+                    returnVoyage == M07ReturnVoyageOutcome.PlayedWithTaoJiAtRudder;
             }
 
             return storyId == ReturnRegionalStoryId.ST01JingwanTheater ||

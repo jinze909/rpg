@@ -53,6 +53,116 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void WorldGazetteerHudPanel_NarrowPortraitLayoutKeepsOverviewPagedSearchAndLegacyRestoreReadable()
+        {
+            var root = new GameObject("MapGazetteerNarrowPortrait");
+            try
+            {
+                using (var boot = new RpgMapSceneBootstrapper(
+                    initialMapId: RpgWorldMapId.EchoWell,
+                    overrideTileSlices: new Sprite[] { null }))
+                using (var panel = new RpgMapWorldGazetteerHudPanel(root.transform, boot))
+                {
+                    Assert.IsTrue(panel.Show());
+                    panel.ApplyLayoutForViewportAspect(320f / 800f);
+                    Assert.IsTrue(panel.IsNarrowPortraitLayout);
+
+                    // Invalid aspects must not alter the active layout mode.
+                    panel.ApplyLayoutForViewportAspect(0f);
+                    panel.ApplyLayoutForViewportAspect(-0.5f);
+                    panel.ApplyLayoutForViewportAspect(float.NaN);
+                    panel.ApplyLayoutForViewportAspect(float.PositiveInfinity);
+                    Assert.IsTrue(panel.IsNarrowPortraitLayout);
+
+                    var canvas = root.transform.Find("MapWorldGazetteerHudPanel").GetComponent<Canvas>();
+                    var modal = canvas.transform.Find("GazetteerModalBox");
+                    var modalRect = modal.GetComponent<RectTransform>();
+                    var rows = modal.Find("GazetteerRows").GetComponent<RectTransform>();
+                    var pager = modal.Find("GazetteerSearchPager").GetComponent<RectTransform>();
+                    var scopeRect = modal.Find("ToggleSearchScopeButton").GetComponent<RectTransform>();
+                    var routeRect = modal.Find("ToggleRoutePreferenceButton").GetComponent<RectTransform>();
+                    var clearRect = modal.Find("ClearSearchButton").GetComponent<RectTransform>();
+                    var closeRect = modal.Find("CloseGazetteerButton").GetComponent<RectTransform>();
+
+                    void AssertPortraitGeometry(int expectedRows, int minFontSize, bool expectPager)
+                    {
+                        Canvas.ForceUpdateCanvases();
+                        Assert.IsTrue(panel.IsNarrowPortraitLayout);
+                        Assert.AreEqual(1220f, modalRect.rect.width, 0.1f);
+                        Assert.AreEqual(2020f, modalRect.rect.height, 0.1f);
+                        Assert.AreEqual(expectedRows, panel.DisplayedRowCount);
+
+                        // 2x2 bottom control grid with zero overlap.
+                        Assert.Greater(scopeRect.anchorMin.y, clearRect.anchorMax.y);
+                        Assert.Greater(routeRect.anchorMin.y, closeRect.anchorMax.y);
+                        Assert.Less(scopeRect.anchorMax.x, routeRect.anchorMin.x);
+                        Assert.Less(clearRect.anchorMax.x, closeRect.anchorMin.x);
+
+                        Assert.AreEqual(expectPager, pager.gameObject.activeSelf);
+                        if (expectPager)
+                        {
+                            Assert.Greater(rows.anchorMin.y, pager.anchorMax.y);
+                            Assert.Greater(pager.anchorMin.y, scopeRect.anchorMax.y);
+                        }
+
+                        float prevBottom = float.PositiveInfinity;
+                        int visibleRows = 0;
+                        foreach (Transform child in rows)
+                        {
+                            if (!child.gameObject.activeInHierarchy)
+                                continue;
+                            visibleRows++;
+                            var rect = child.GetComponent<RectTransform>();
+                            float top = rect.anchoredPosition.y;
+                            float bottom = top - rect.rect.height;
+                            Assert.LessOrEqual(top, prevBottom + 0.1f, child.name);
+                            Assert.GreaterOrEqual(bottom, -rows.rect.height - 0.1f, child.name);
+                            prevBottom = bottom;
+                        }
+                        Assert.AreEqual(expectedRows, visibleRows);
+
+                        foreach (Text label in modal.GetComponentsInChildren<Text>(false))
+                        {
+                            Assert.IsFalse(label.resizeTextForBestFit, label.name);
+                            Assert.GreaterOrEqual(label.fontSize, minFontSize, label.name);
+                            if (label.gameObject.name == "KeywordText" ||
+                                label.gameObject.name == "KeywordPlaceholder")
+                            {
+                                continue;
+                            }
+
+                            Assert.LessOrEqual(label.preferredHeight,
+                                label.rectTransform.rect.height + 1f, label.name);
+                        }
+                    }
+
+                    AssertPortraitGeometry(4, 28, false);
+                    RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "map-gazetteer-portrait-overview-zh", 320, 800);
+
+                    Assert.IsTrue(panel.TrySearch("_c", false));
+                    AssertPortraitGeometry(12, 24, true);
+                    RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "map-gazetteer-portrait-search-zh", 320, 800);
+
+                    Assert.IsTrue(panel.TrySelectTab(RpgMapGazetteerHudTab.RegionOverview));
+                    AssertPortraitGeometry(4, 28, false);
+
+                    panel.ApplyLayoutForViewportAspect(16f / 9f);
+                    Canvas.ForceUpdateCanvases();
+                    Assert.IsFalse(panel.IsNarrowPortraitLayout);
+                    Assert.AreEqual(760f, modalRect.rect.width, 0.1f);
+                    Assert.AreEqual(500f, modalRect.rect.height, 0.1f);
+                    Assert.AreEqual(scopeRect.anchorMin.y, closeRect.anchorMin.y, 0.001f);
+                    Assert.Less(clearRect.anchorMax.x, closeRect.anchorMin.x);
+                    RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "map-gazetteer-legacy-restored-zh", 960, 540);
+                }
+            }
+            finally
+            {
+                Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
         public void GazetteerSearchTab_AcceptsPlayerEnteredKeywordsAndClearResetsItsField()
         {
             var root = new GameObject("Gazetteer typed search");

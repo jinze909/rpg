@@ -21,17 +21,26 @@ namespace Rpg.Runtime
     /// </summary>
     public sealed class RpgMapBountyBoardHudPanel : IDisposable
     {
+        private const float NarrowPortraitAspectThreshold = 0.60f;
+        private static readonly Vector2 LegacyModalSize = new Vector2(1120f, 680f);
+        private static readonly Vector2 NarrowPortraitModalSize = new Vector2(1220f, 2020f);
+
         private readonly RpgMapSceneBootstrapper _bootstrapper;
         private readonly GameObject _rootObject;
         private readonly Canvas _canvas;
+        private readonly RectTransform _modalRect;
         private readonly Transform _rowContainer;
+        private readonly RectTransform _rowContainerRect;
         private readonly Text _headerText;
         private readonly Text _feedbackText;
         private readonly Button _activeMapTabButton;
+        private readonly Text _activeMapTabLabel;
         private readonly Button _allRegionsTabButton;
+        private readonly Text _allRegionsTabLabel;
         private readonly Button _claimButton;
         private readonly Text _claimButtonLabel;
         private readonly Button _closeButton;
+        private readonly Text _closeButtonLabel;
         private readonly Font _font;
         private readonly List<GameObject> _spawnedRows = new List<GameObject>();
         private readonly HashSet<string> _displayedClaimIds = new HashSet<string>(StringComparer.Ordinal);
@@ -41,11 +50,13 @@ namespace Rpg.Runtime
         private int _claimedCount;
         private int _claimableCount;
         private int _totalBountyCount;
+        private bool _isNarrowPortraitLayout;
         private bool _visible;
         private bool _disposed;
 
         public bool IsVisible => !IsDisposed && _visible;
         public bool IsDisposed => _disposed || _rootObject == null;
+        public bool IsNarrowPortraitLayout => _isNarrowPortraitLayout;
         public RpgMapBountyBoardScope ActiveScope => _activeScope;
         public RpgMapBountyBoardSummary ActiveMapSummary => _activeMapSummary;
         public int DisplayedRowCount => _spawnedRows.Count;
@@ -83,8 +94,9 @@ namespace Rpg.Runtime
                 _rootObject.transform,
                 "BountyBoardModalBox",
                 new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
-                Vector2.zero, new Vector2(1120f, 680f),
+                Vector2.zero, LegacyModalSize,
                 new Color(0.08f, 0.09f, 0.12f, 0.96f));
+            _modalRect = modal.GetComponent<RectTransform>();
 
             _headerText = CreateText(
                 modal.transform,
@@ -107,6 +119,7 @@ namespace Rpg.Runtime
                     _activeScope = RpgMapBountyBoardScope.ActiveMap;
                     Refresh();
                 });
+            _activeMapTabLabel = _activeMapTabButton.GetComponentInChildren<Text>();
 
             _allRegionsTabButton = CreateActionButton(
                 modal.transform, "Tab_AllRegions",
@@ -122,6 +135,7 @@ namespace Rpg.Runtime
                     _activeScope = RpgMapBountyBoardScope.AllRegions;
                     Refresh();
                 });
+            _allRegionsTabLabel = _allRegionsTabButton.GetComponentInChildren<Text>();
 
             _feedbackText = CreateText(
                 modal.transform,
@@ -133,11 +147,11 @@ namespace Rpg.Runtime
 
             var rowsGo = new GameObject("BountyRows", typeof(RectTransform));
             rowsGo.transform.SetParent(modal.transform, false);
-            var rowsRect = rowsGo.GetComponent<RectTransform>();
-            rowsRect.anchorMin = new Vector2(0.04f, 0.16f);
-            rowsRect.anchorMax = new Vector2(0.96f, 0.71f);
-            rowsRect.offsetMin = Vector2.zero;
-            rowsRect.offsetMax = Vector2.zero;
+            _rowContainerRect = rowsGo.GetComponent<RectTransform>();
+            _rowContainerRect.anchorMin = new Vector2(0.04f, 0.16f);
+            _rowContainerRect.anchorMax = new Vector2(0.96f, 0.71f);
+            _rowContainerRect.offsetMin = Vector2.zero;
+            _rowContainerRect.offsetMax = Vector2.zero;
             _rowContainer = rowsGo.transform;
 
             _claimButton = CreateActionButton(
@@ -160,10 +174,93 @@ namespace Rpg.Runtime
 
                     Hide();
                 });
+            _closeButtonLabel = _closeButton.GetComponentInChildren<Text>();
 
             _visible = false;
             _rootObject.SetActive(false);
+            ApplyLayoutForViewportAspect(ResolveCurrentViewportAspect());
             Refresh();
+        }
+
+        public void ApplyLayoutForViewportAspect(float viewportAspect)
+        {
+            if (IsDisposed || float.IsNaN(viewportAspect) || float.IsInfinity(viewportAspect) || viewportAspect <= 0f)
+            {
+                return;
+            }
+
+            _isNarrowPortraitLayout = viewportAspect <= NarrowPortraitAspectThreshold;
+
+            if (_isNarrowPortraitLayout)
+            {
+                _modalRect.sizeDelta = NarrowPortraitModalSize;
+                SetAnchors(_headerText.rectTransform, new Vector2(0.04f, 0.905f), new Vector2(0.96f, 0.975f));
+                _headerText.fontSize = 34;
+
+                SetAnchors(_activeMapTabButton.GetComponent<RectTransform>(), new Vector2(0.04f, 0.845f), new Vector2(0.49f, 0.895f));
+                SetAnchors(_allRegionsTabButton.GetComponent<RectTransform>(), new Vector2(0.51f, 0.845f), new Vector2(0.96f, 0.895f));
+                if (_activeMapTabLabel != null)
+                {
+                    _activeMapTabLabel.fontSize = 32;
+                }
+                if (_allRegionsTabLabel != null)
+                {
+                    _allRegionsTabLabel.fontSize = 32;
+                }
+
+                SetAnchors(_feedbackText.rectTransform, new Vector2(0.04f, 0.775f), new Vector2(0.96f, 0.835f));
+                _feedbackText.fontSize = 28;
+
+                SetAnchors(_rowContainerRect, new Vector2(0.04f, 0.145f), new Vector2(0.96f, 0.765f));
+
+                SetAnchors(_claimButton.GetComponent<RectTransform>(), new Vector2(0.04f, 0.082f), new Vector2(0.96f, 0.132f));
+                if (_claimButtonLabel != null)
+                {
+                    _claimButtonLabel.fontSize = 32;
+                }
+
+                SetAnchors(_closeButton.GetComponent<RectTransform>(), new Vector2(0.04f, 0.022f), new Vector2(0.96f, 0.072f));
+                if (_closeButtonLabel != null)
+                {
+                    _closeButtonLabel.fontSize = 32;
+                }
+            }
+            else
+            {
+                _modalRect.sizeDelta = LegacyModalSize;
+                SetAnchors(_headerText.rectTransform, new Vector2(0.04f, 0.89f), new Vector2(0.96f, 0.96f));
+                _headerText.fontSize = 20;
+
+                SetAnchors(_activeMapTabButton.GetComponent<RectTransform>(), new Vector2(0.04f, 0.80f), new Vector2(0.49f, 0.88f));
+                SetAnchors(_allRegionsTabButton.GetComponent<RectTransform>(), new Vector2(0.51f, 0.80f), new Vector2(0.96f, 0.88f));
+                if (_activeMapTabLabel != null)
+                {
+                    _activeMapTabLabel.fontSize = 18;
+                }
+                if (_allRegionsTabLabel != null)
+                {
+                    _allRegionsTabLabel.fontSize = 18;
+                }
+
+                SetAnchors(_feedbackText.rectTransform, new Vector2(0.04f, 0.72f), new Vector2(0.96f, 0.79f));
+                _feedbackText.fontSize = 18;
+
+                SetAnchors(_rowContainerRect, new Vector2(0.04f, 0.16f), new Vector2(0.96f, 0.71f));
+
+                SetAnchors(_claimButton.GetComponent<RectTransform>(), new Vector2(0.04f, 0.05f), new Vector2(0.58f, 0.13f));
+                if (_claimButtonLabel != null)
+                {
+                    _claimButtonLabel.fontSize = 18;
+                }
+
+                SetAnchors(_closeButton.GetComponent<RectTransform>(), new Vector2(0.62f, 0.05f), new Vector2(0.96f, 0.13f));
+                if (_closeButtonLabel != null)
+                {
+                    _closeButtonLabel.fontSize = 18;
+                }
+            }
+
+            RelayoutSpawnedRows();
         }
 
         public bool Show(RpgMapBountyBoardScope? scope = null)
@@ -181,6 +278,7 @@ namespace Rpg.Runtime
 
             _visible = true;
             _rootObject.SetActive(true);
+            ApplyLayoutForViewportAspect(ResolveCurrentViewportAspect());
             Refresh();
             return true;
         }
@@ -304,12 +402,12 @@ namespace Rpg.Runtime
                     : "领取本境已达标悬赏";
             }
 
+            ResolveRowMetrics(out float rowHeight, out float spacing, out int rowFontSize);
+
             if (_activeScope == RpgMapBountyBoardScope.ActiveMap)
             {
                 IReadOnlyList<RpgMapFieldBountyDef> activeBounties =
                     RpgMapBountyAndSupplyCatalog.GetBounties(activeMapId);
-                const float rowHeight = 76f;
-                const float spacing = 10f;
 
                 for (int i = 0; i < activeBounties.Count; i++)
                 {
@@ -329,13 +427,11 @@ namespace Rpg.Runtime
                             ? new Color(0.24f, 0.30f, 0.14f, 0.94f)
                             : new Color(0.12f, 0.14f, 0.20f, 0.90f));
 
-                    SpawnInfoRow("BountyRow_" + b.Id, i, rowHeight, spacing, line, rowColor);
+                    SpawnInfoRow("BountyRow_" + b.Id, i, rowHeight, spacing, rowFontSize, line, rowColor);
                 }
             }
             else
             {
-                const float rowHeight = 29f;
-                const float spacing = 2f;
                 int rowIndex = 0;
 
                 for (int s = 0; s < specs.Count; s++)
@@ -372,7 +468,7 @@ namespace Rpg.Runtime
                             ? new Color(0.15f, 0.21f, 0.16f, 0.88f)
                             : new Color(0.12f, 0.14f, 0.19f, 0.88f);
 
-                        SpawnInfoRow("AllBountyRow_" + b.Id, rowIndex++, rowHeight, spacing, line, rowColor);
+                        SpawnInfoRow("AllBountyRow_" + b.Id, rowIndex++, rowHeight, spacing, rowFontSize, line, rowColor);
                     }
                 }
             }
@@ -389,6 +485,89 @@ namespace Rpg.Runtime
             _visible = false;
             ClearRows();
             RpgPresentationMath.DestroySafe(_rootObject);
+        }
+
+        private static float ResolveCurrentViewportAspect()
+        {
+            return Screen.height > 0 ? (float)Screen.width / Screen.height : 16f / 9f;
+        }
+
+        private void ResolveRowMetrics(out float rowHeight, out float spacing, out int fontSize)
+        {
+            if (_activeScope == RpgMapBountyBoardScope.ActiveMap)
+            {
+                if (_isNarrowPortraitLayout)
+                {
+                    rowHeight = 240f;
+                    spacing = 24f;
+                    fontSize = 30;
+                }
+                else
+                {
+                    rowHeight = 76f;
+                    spacing = 10f;
+                    fontSize = 18;
+                }
+            }
+            else
+            {
+                if (_isNarrowPortraitLayout)
+                {
+                    rowHeight = 92f;
+                    spacing = 10f;
+                    fontSize = 26;
+                }
+                else
+                {
+                    rowHeight = 29f;
+                    spacing = 2f;
+                    fontSize = 18;
+                }
+            }
+        }
+
+        private void RelayoutSpawnedRows()
+        {
+            if (_spawnedRows.Count == 0)
+            {
+                return;
+            }
+
+            ResolveRowMetrics(out float rowHeight, out float spacing, out int fontSize);
+            for (int i = 0; i < _spawnedRows.Count; i++)
+            {
+                GameObject row = _spawnedRows[i];
+                if (row == null)
+                {
+                    continue;
+                }
+
+                var rect = row.GetComponent<RectTransform>();
+                if (rect != null)
+                {
+                    rect.anchoredPosition = new Vector2(0f, -(i * (rowHeight + spacing)));
+                    rect.sizeDelta = new Vector2(0f, rowHeight);
+                }
+
+                Text label = row.GetComponentInChildren<Text>(true);
+                if (label != null)
+                {
+                    label.fontSize = fontSize;
+                }
+            }
+        }
+
+        private static void SetAnchors(RectTransform rect, Vector2 anchorMin, Vector2 anchorMax)
+        {
+            if (rect == null)
+            {
+                return;
+            }
+
+            rect.anchorMin = anchorMin;
+            rect.anchorMax = anchorMax;
+            rect.offsetMin = Vector2.zero;
+            rect.offsetMax = Vector2.zero;
         }
 
         private bool CanClick(Button button)
@@ -480,6 +659,7 @@ namespace Rpg.Runtime
             int index,
             float height,
             float spacing,
+            int fontSize,
             string label,
             Color background)
         {
@@ -497,7 +677,7 @@ namespace Rpg.Runtime
                 rowGo.transform,
                 "Label",
                 new Vector2(0.02f, 0.04f), new Vector2(0.98f, 0.96f),
-                _font, 18, TextAnchor.MiddleLeft,
+                _font, fontSize, TextAnchor.MiddleLeft,
                 Color.white);
             text.text = label;
 
@@ -564,6 +744,7 @@ namespace Rpg.Runtime
             text.fontSize = fontSize;
             text.alignment = alignment;
             text.color = color;
+            text.resizeTextForBestFit = false;
             return text;
         }
 

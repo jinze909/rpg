@@ -105,12 +105,12 @@ namespace Rpg.Tests.Editor
                 Assert.That(view, Is.Not.Null);
 
                 AdvanceToDockRollCall(view);
-                Assert.That(view.Body.text, Does.Not.Contain("陶霁：“在。”"));
-                Assert.That(view.Body.text, Does.Contain("码头上没人应声"));
+                Assert.That(view.Body.text, Does.Not.Contain("陶霁"));
+                Assert.That(view.Body.text, Does.Not.Contain("码头上没人应声"));
 
                 RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
-                Assert.That(view.Body.text, Does.Not.Contain("Tao Ji: \"Here.\""));
-                Assert.That(view.Body.text, Does.Contain("No one answers on the pier"));
+                Assert.That(view.Body.text, Does.Not.Contain("Tao Ji"));
+                Assert.That(view.Body.text, Does.Not.Contain("No one answers on the pier"));
 
                 view.LiangStayButton.onClick.Invoke();
                 Assert.That(host.IsCompleted, Is.True);
@@ -161,9 +161,11 @@ namespace Rpg.Tests.Editor
                 Assert.That(M07ExtractionFacts.TryRead(read, out M07ExtractionRecord? saved), Is.True);
                 Assert.That(saved.HasValue && saved.Value.TaoJiRescued, Is.True);
                 Assert.That(read(M07ExtractionFacts.TaoJiRescuedKey), Is.EqualTo(1));
+                Assert.That(ST06TaoJiHomecomingSession.TryCreateFromSavedFacts(read, out _), Is.False,
+                    "ST-06 waits for the voyage home to close with Tao Ji at the rudder.");
+                SailHome(host, view, taoJiAboard: true, read);
                 Assert.That(ST06TaoJiHomecomingSession.TryCreateFromSavedFacts(read, out ST06TaoJiHomecomingSession st06), Is.True);
                 Assert.That(st06, Is.Not.Null);
-                SailHome(host, view, taoJiAboard: true, read);
             }
             finally
             {

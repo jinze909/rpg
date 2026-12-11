@@ -29,7 +29,9 @@ namespace Rpg.Runtime
 
         private readonly M02BridgeInquiry inquiry;
         private readonly GameObject canvasObject;
+        private readonly RectTransform backdrop;
         private readonly RectTransform authoredView;
+        private readonly RectTransform paper;
         private readonly RpgPixelArtManifest artManifest;
         private readonly Image stageIcon;
         private readonly Text heading;
@@ -48,6 +50,7 @@ namespace Rpg.Runtime
         private bool disposed;
         private bool completed;
         private bool walkingToArchive;
+        private bool? portraitLayout;
 
         /// <summary>Smallest body text size on location (best fit never goes below it).</summary>
         public const int OnLocationMinTextSize = 14;
@@ -70,8 +73,10 @@ namespace Rpg.Runtime
         public Func<bool> ArchiveWalk { get; set; }
 
         public Button ContinueButton => continueButton;
+        public Text Heading => heading;
         public Text Narrative => narrative;
         public Image StageIcon => stageIcon;
+        public RectTransform AuthoredPanel => authoredView;
         public M02BridgeInquiry Inquiry => inquiry;
         public bool IsDisposed => disposed || CanvasDestroyed();
 
@@ -122,6 +127,10 @@ namespace Rpg.Runtime
             canvasObject = RpgUiTheme.CreateOverlayCanvas(
                 parent, "M02 bridge evidence canvas", 122, out authoredView,
                 new Color(0.05f, 0.08f, 0.09f, 0.98f));
+            backdrop = canvasObject.transform.Find(
+                "M02 bridge evidence canvas backdrop") as RectTransform;
+            paper = authoredView.Find(
+                "M02 bridge evidence canvas paper") as RectTransform;
 
             if (onLocation)
             {
@@ -263,6 +272,61 @@ namespace Rpg.Runtime
             if (float.IsNaN(aspect) || float.IsInfinity(aspect) || aspect <= 0f)
                 return;
             RpgUiTheme.ApplyViewportAspectScale(authoredView, aspect);
+            if (OnLocation)
+                return;
+
+            bool portrait = aspect <= 0.60f;
+            if (portraitLayout == portrait)
+                return;
+            portraitLayout = portrait;
+
+            if (backdrop != null)
+                backdrop.sizeDelta = new Vector2(950f, portrait ? 1800f : 530f);
+            authoredView.sizeDelta = new Vector2(960f, portrait ? 1760f : 540f);
+            if (paper != null)
+                paper.sizeDelta = new Vector2(920f, portrait ? 1720f : 515f);
+
+            if (stageIcon != null)
+                SetRect(stageIcon.rectTransform,
+                    -346f, portrait ? 740f : 58f,
+                    112f, 112f);
+
+            SetRect(heading.rectTransform,
+                portrait ? 74f : 0f, portrait ? 740f : 215f,
+                portrait ? 692f : 840f, portrait ? 100f : 50f);
+            SetType(heading, portrait ? 32 : 24, !portrait);
+
+            SetRect(narrative.rectTransform,
+                portrait ? 0f : 72f, portrait ? 240f : 58f,
+                portrait ? 840f : 692f, portrait ? 820f : 205f);
+            narrative.alignment = portrait ? TextAnchor.UpperLeft : TextAnchor.MiddleLeft;
+            SetType(narrative, portrait ? 26 : 19, !portrait);
+
+            for (int i = 0; i < clueButtons.Length; i++)
+            {
+                SetRect((RectTransform)clueButtons[i].transform,
+                    0f, portrait ? -270f - 124f * i : -69f - 53f * i,
+                    portrait ? 840f : 820f, portrait ? 104f : 46f);
+                SetType(clueLabels[i], portrait ? 28 : 17, !portrait);
+            }
+
+            SetRect((RectTransform)continueButton.transform,
+                0f, portrait ? -660f : -225f,
+                portrait ? 840f : 450f, portrait ? 104f : 46f);
+            SetType(continueLabel, portrait ? 30 : 17, !portrait);
+        }
+
+        private static void SetRect(RectTransform rect, float x, float y, float width, float height)
+        {
+            rect.anchoredPosition = new Vector2(x, y);
+            rect.sizeDelta = new Vector2(width, height);
+        }
+
+        private static void SetType(Text label, int size, bool bestFit)
+        {
+            label.resizeTextForBestFit = bestFit;
+            label.fontSize = size;
+            label.resizeTextMaxSize = size;
         }
 
         public void Refresh()

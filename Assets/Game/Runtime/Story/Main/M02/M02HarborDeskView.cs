@@ -14,6 +14,8 @@ namespace Rpg.Runtime
         private readonly M02HarborDesk desk;
         private readonly GameObject canvasObject;
         private readonly RectTransform authoredView;
+        private readonly RectTransform backdrop;
+        private readonly RectTransform paper;
         private readonly RpgPixelArtManifest artManifest;
         private readonly Image stageIcon;
         private readonly Text title;
@@ -46,8 +48,11 @@ namespace Rpg.Runtime
         private const float PortraitChoiceSpacing = 10f;
         private const int PortraitChoiceTextSize = 21;
         private int onLocationBodySize = OnLocationTextSize;
+        private bool portraitLayout;
 
         public M02HarborDesk Desk => desk;
+        public RectTransform AuthoredPanel => authoredView;
+        public Text TitleText => title;
         public Text Dialogue => dialogue;
         public Image StageIcon => stageIcon;
         public Button LeaveButton => leaveButton;
@@ -108,6 +113,10 @@ namespace Rpg.Runtime
             canvasObject = RpgUiTheme.CreateOverlayCanvas(
                 parent, "M02 harbor desk canvas", 123, out authoredView,
                 new Color(0.05f, 0.07f, 0.09f, 0.98f));
+            backdrop = canvasObject.transform.Find(
+                "M02 harbor desk canvas backdrop") as RectTransform;
+            paper = authoredView.Find(
+                "M02 harbor desk canvas paper") as RectTransform;
 
             stageIcon = RpgStoryArtResolver.CreateOrUpdatePixelIcon(
                 authoredView, "M02 harbor desk stage icon",
@@ -165,7 +174,10 @@ namespace Rpg.Runtime
                 return;
             RpgUiTheme.ApplyViewportAspectScale(authoredView, aspect);
             if (!OnLocation)
+            {
+                ApplyCardLayout(aspect <= NarrowPortraitAspect);
                 return;
+            }
             int bodySize = aspect <= NarrowPortraitAspect
                 ? OnLocationPortraitTextSize : OnLocationTextSize;
             if (bodySize == onLocationBodySize)
@@ -178,6 +190,66 @@ namespace Rpg.Runtime
             RefreshVisibleChoiceColumn();
             if (!delivered)
                 RpgInputAdapter.KeepDialogFocus(canvasObject.transform, PreferredFocusTarget);
+        }
+
+        private void ApplyCardLayout(bool portrait)
+        {
+            if (portraitLayout == portrait)
+                return;
+            portraitLayout = portrait;
+
+            if (backdrop != null)
+                backdrop.sizeDelta = new Vector2(950f, portrait ? 1840f : 530f);
+            authoredView.sizeDelta = new Vector2(960f, portrait ? 1800f : 540f);
+            if (paper != null)
+                paper.sizeDelta = new Vector2(920f, portrait ? 1760f : 515f);
+
+            if (stageIcon != null)
+                SetRect(stageIcon.rectTransform,
+                    portrait ? -344f : -346f, portrait ? 770f : 74f,
+                    portrait ? 120f : 112f, portrait ? 120f : 112f);
+
+            SetRect(title.rectTransform,
+                portrait ? 72f : 0f, portrait ? 770f : 216f,
+                portrait ? 680f : 840f, portrait ? 100f : 45f);
+            SetType(title, portrait ? 32 : 24, !portrait);
+
+            SetRect(dialogue.rectTransform,
+                portrait ? 0f : 72f, portrait ? 240f : 74f,
+                portrait ? 840f : 696f, portrait ? 880f : 206f);
+            dialogue.alignment = portrait ? TextAnchor.UpperLeft : TextAnchor.MiddleLeft;
+            SetType(dialogue, portrait ? 26 : 18, !portrait);
+            if (!portrait)
+            {
+                bool chinese = RpgUiLocalization.Language == RpgUiLocalization.Chinese;
+                dialogue.resizeTextMaxSize = chinese ? 26 : 18;
+            }
+
+            for (int i = 0; i < actionButtons.Length; i++)
+            {
+                SetRect((RectTransform)actionButtons[i].transform,
+                    0f, portrait ? -292f - 114f * i : -58f - i * 43f,
+                    portrait ? 840f : 825f, portrait ? 96f : 39f);
+                SetType(actionLabels[i], portrait ? 26 : 16, !portrait);
+            }
+
+            SetRect((RectTransform)leaveButton.transform,
+                0f, portrait ? -760f : -230f,
+                portrait ? 840f : 400f, portrait ? 96f : 40f);
+            SetType(leaveLabel, portrait ? 28 : 16, !portrait);
+        }
+
+        private static void SetRect(RectTransform rect, float x, float y, float width, float height)
+        {
+            rect.anchoredPosition = new Vector2(x, y);
+            rect.sizeDelta = new Vector2(width, height);
+        }
+
+        private static void SetType(Text label, int size, bool bestFit)
+        {
+            label.resizeTextForBestFit = bestFit;
+            label.fontSize = size;
+            label.resizeTextMaxSize = size;
         }
 
         public void Refresh()
@@ -195,7 +267,8 @@ namespace Rpg.Runtime
             Font font = RpgUiLocalization.ResolveUiTextFont();
             title.font = dialogue.font = leaveLabel.font = font;
             // Give the pinned CJK face more room for dense glyphs; best-fit still wraps long replies.
-            dialogue.resizeTextMaxSize = chinese ? 26 : 18;
+            if (!portraitLayout)
+                dialogue.resizeTextMaxSize = chinese ? 26 : 18;
             title.text = chinese ? "临潮港务署 · 船坞与旧账" : "HARBOR OFFICE · SHIPS AND DEBTS";
             string intro = M02HarborDeskDialogue.Introduction(desk, chinese);
             // On location the box reads the clerk's answer on its own, so the

@@ -102,7 +102,10 @@ namespace Rpg.Runtime
         private sealed class DamagePopup
         {
             public Text Label;
-            public Vector2 Origin;
+            public StatusCard SourceCard;
+            public bool IsHero;
+            public bool IsBraced;
+            public int Damage;
             public float BornAt;
         }
 
@@ -1320,6 +1323,9 @@ namespace Rpg.Runtime
             if (compact && heroX + cardWidth * 0.5f > panelRight - panelWidth - 8f)
                 heroY = list.y + panelHeight * 0.5f + 44f + 29f;
             LayoutStatusCard(heroCard, new Vector2(heroX, heroY), cardWidth);
+            float now = Time.unscaledTime;
+            foreach (DamagePopup popup in popups)
+                PositionDamagePopup(popup, now);
         }
 
         private static void PositionButton(Button button, Vector2 position, float width, float height)
@@ -1418,6 +1424,10 @@ namespace Rpg.Runtime
                 if (BattleInProgress && active)
                     RefreshReadout();
             }
+            foreach (DamagePopup popup in popups)
+                if (popup.IsBraced && popup.Label != null)
+                    popup.Label.text = FormatDamagePopup(popup.Damage, braced: true);
+
             // The cards and the help line carry localized words as well. The
             // battle loop rewrites them every exchange, but after a defeat
             // (Retry offered) or a victory it has stopped, so a language
@@ -1743,10 +1753,7 @@ namespace Rpg.Runtime
                 return;
             float now = Time.unscaledTime;
             card.ShakeUntil = now + ShakeSeconds;
-            string text = "-" + damage;
-            if (braced)
-                text = RpgUiLocalization.Get("battle.s00.braced") + " " + text;
-            Text label = RpgUiLabels.AddLabel(hud.transform, text, braced ? 18 : 22,
+            Text label = RpgUiLabels.AddLabel(hud.transform, FormatDamagePopup(damage, braced), braced ? 18 : 22,
                 hero ? new Color(1f, 0.62f, 0.5f) : new Color(1f, 0.92f, 0.62f),
                 Vector2.zero, new Vector2(hero ? 200f : 90f, 30f));
             label.gameObject.name = "S00 damage popup";
@@ -1754,13 +1761,30 @@ namespace Rpg.Runtime
             var shadow = label.gameObject.AddComponent<Outline>();
             shadow.effectColor = new Color(0f, 0f, 0f, 0.85f);
             shadow.effectDistance = new Vector2(1.5f, -1.5f);
-            // The hero's number rises above its card; a spearman's from the
-            // left of his own card, so it stays in the top band, off the deck.
-            Vector2 origin = hero
+            var popup = new DamagePopup
+            {
+                Label = label, SourceCard = card, IsHero = hero,
+                IsBraced = braced, Damage = damage, BornAt = now
+            };
+            popups.Add(popup);
+            PositionDamagePopup(popup, now);
+        }
+
+        private static string FormatDamagePopup(int damage, bool braced) =>
+            braced ? RpgUiLocalization.Get("battle.s00.braced") + " -" + damage : "-" + damage;
+
+        private static void PositionDamagePopup(DamagePopup popup, float now)
+        {
+            if (popup.Label == null || popup.SourceCard == null)
+                return;
+            // Keep the same rise and anchor offset relative to the reflowed card.
+            StatusCard card = popup.SourceCard;
+            Vector2 origin = popup.IsHero
                 ? card.Home + new Vector2(0f, 44f)
                 : card.Home + new Vector2(-card.Width * 0.5f + 45f, -10f);
-            label.rectTransform.anchoredPosition = origin;
-            popups.Add(new DamagePopup { Label = label, Origin = origin, BornAt = now });
+            float t = Mathf.Clamp01((now - popup.BornAt) / PopupSeconds);
+            float rise = 30f * (1f - (1f - t) * (1f - t));
+            popup.Label.rectTransform.anchoredPosition = origin + new Vector2(0f, rise);
         }
 
         private void AnimateFeedback(float now)
@@ -1776,8 +1800,7 @@ namespace Rpg.Runtime
                     popups.RemoveAt(i);
                     continue;
                 }
-                float rise = 30f * (1f - (1f - t) * (1f - t));
-                popup.Label.rectTransform.anchoredPosition = popup.Origin + new Vector2(0f, rise);
+                PositionDamagePopup(popup, now);
                 Color color = popup.Label.color;
                 color.a = t < 0.6f ? 1f : 1f - (t - 0.6f) / 0.4f;
                 popup.Label.color = color;
