@@ -165,6 +165,15 @@ namespace Rpg.Tests.Editor
             view.AdvanceButton.onClick.Invoke();
         }
 
+        // Read the four pages of the voyage home and close its roster.
+        private static void CompleteReturnVoyage(M07ExtractionNightView view)
+        {
+            Assert.That(view.Session.Stage, Is.EqualTo(M07ExtractionStage.ReturnVoyage));
+            for (int page = 0; page < 4; page++)
+                view.AdvanceButton.onClick.Invoke();
+            Assert.That(view.Session.Stage, Is.EqualTo(M07ExtractionStage.Completed));
+        }
+
         private static void CompleteM08Winch(M08FirstWinchOrderView view)
         {
             view.PrimaryButton.onClick.Invoke();
@@ -254,13 +263,26 @@ namespace Rpg.Tests.Editor
                 Assert.That(exitCount, Is.Zero);
 
                 // Complete M07 dock roll call.
-                AdvanceM07ToDockRollCall(sceneHost.ActiveExtractionNight.ActiveView);
-                sceneHost.ActiveExtractionNight.ActiveView.LiangStayButton.onClick.Invoke();
+                M07ExtractionNightView night = sceneHost.ActiveExtractionNight.ActiveView;
+                AdvanceM07ToDockRollCall(night);
+                night.LiangStayButton.onClick.Invoke();
                 Assert.That(sceneHost.ActiveExtractionNight.IsCompleted, Is.True);
-                Assert.That(sceneHost.ActiveExtractionNight.ActiveView, Is.Null);
                 Assert.That(M07ExtractionFacts.TryRead(read, out M07ExtractionRecord? m07), Is.True);
                 Assert.That(m07.HasValue && m07.Value.TaoJiRescued, Is.True,
                     "Tao Ji received her letter in M06, so she answers the dock roll call.");
+
+                // The committed roll call keeps M07 open for the voyage home;
+                // the camp stays alive (hidden) until the roster closes.
+                Assert.That(sceneHost.ActiveExtractionNight.ActiveView, Is.SameAs(night));
+                Assert.That(night.Session.Stage, Is.EqualTo(M07ExtractionStage.ReturnVoyage));
+                sceneHost.Tick(0.016f);
+                Assert.That(sceneHost.ActiveCampaignEntry, Is.Null);
+                Assert.That(sceneHost.Exploration, Is.Not.Null);
+                Assert.That(sceneHost.IsCampHiddenForVoyage, Is.True);
+                CompleteReturnVoyage(night);
+                Assert.That(sceneHost.ActiveExtractionNight.ActiveView, Is.Null);
+                Assert.That(read(M07ExtractionFacts.ReturnVoyageKey),
+                    Is.EqualTo((int)M07ReturnVoyageOutcome.PlayedWithTaoJiAtRudder));
 
                 // 2. Tick advances M07 -> ReturnCampaignEntryHost (M08 Workshop Order)
                 // and releases the frozen camp backdrop first.
@@ -307,6 +329,7 @@ namespace Rpg.Tests.Editor
                 UnityEngine.Object.DestroyImmediate(root);
             }
         }
+
         [Test]
         public void M07DockRollCallAnswersForTaoJiWhenHerLetterWasDeliveredInM06()
         {
@@ -430,10 +453,20 @@ namespace Rpg.Tests.Editor
                 Assert.That(heroViewportY, Is.GreaterThan(0.6f),
                     $"Hero viewport y {heroViewportY} must sit above the M07 panel.");
 
-                // Ticks, localization refreshes and stray input keep it frozen.
+                // Ticks, a real language change and stray input keep it frozen.
                 for (int i = 0; i < 3; i++)
                     sceneHost.Tick(0.016f);
-                camp.RefreshHud();
+                string previousLanguage = RpgUiLocalization.Language;
+                try
+                {
+                    RpgUiLocalization.SetLanguage(previousLanguage == RpgUiLocalization.Chinese
+                        ? RpgUiLocalization.English : RpgUiLocalization.Chinese);
+                    AssertCampFrozenBehindM07(sceneHost);
+                }
+                finally
+                {
+                    RpgUiLocalization.SetLanguage(previousLanguage);
+                }
                 Assert.That(camp.StepMovement(Vector2.right, 0.5f), Is.False);
                 Assert.That(camp.TryPlaceAtWalkableTile(new Vector2Int(42, 12)), Is.False);
                 Assert.That(camp.FindNearbyInteractableTriggerId(), Is.Null);

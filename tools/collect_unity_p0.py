@@ -29,6 +29,7 @@ M06_STORY_FRAMES = (
     "m06-mine-camp-map.png",
     "m06-pump-room-reunion.png",
     "m07-extraction-night-over-camp.png",
+    "m07-return-voyage-rudder.png",
 )
 PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
 
@@ -38,23 +39,23 @@ def validate_m06_story_frames(evidence: Path) -> list[str]:
     for filename in M06_STORY_FRAMES:
         frame = evidence / "story" / filename
         if not frame.is_file():
-            errors.append(f"Missing M06 GameView frame: {filename}")
+            errors.append(f"Missing M06/M07 GameView frame: {filename}")
             continue
         try:
             data = frame.read_bytes()
         except OSError as error:
-            errors.append(f"Could not read M06 GameView frame {filename}: {error}")
+            errors.append(f"Could not read M06/M07 GameView frame {filename}: {error}")
             continue
         if len(data) < 1024 or data[:8] != PNG_SIGNATURE:
-            errors.append(f"Invalid M06 GameView PNG: {filename}")
+            errors.append(f"Invalid M06/M07 GameView PNG: {filename}")
             continue
         if len(data) < 24:
-            errors.append(f"Truncated M06 GameView PNG: {filename}")
+            errors.append(f"Truncated M06/M07 GameView PNG: {filename}")
             continue
         width, height = struct.unpack(">II", data[16:24])
         if (width, height) != (960, 540):
             errors.append(
-                f"M06 GameView frame {filename} must be 960x540, got {width}x{height}."
+                f"M06/M07 GameView frame {filename} must be 960x540, got {width}x{height}."
             )
     return errors
 

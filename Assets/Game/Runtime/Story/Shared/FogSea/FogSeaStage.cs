@@ -145,6 +145,39 @@ namespace Rpg.Runtime
             motion.Faint = faint;
         }
 
+        /// <summary>
+        /// Show the sea as plain sailing with no crossing to listen through
+        /// (M07's voyage home): the ship and its wakes under fog of the given
+        /// density (0 clear, 1 opaque), with no faint-sound rings, reef surf
+        /// or answered-signal lamp, and an undamaged hull. Needs no
+        /// FogListeningSession.
+        /// </summary>
+        public void ShowAmbient(float fogDensity)
+        {
+            if (root == null)
+                return;
+            FogDensity = float.IsNaN(fogDensity) ? 0f : Mathf.Clamp01(fogDensity);
+            for (int i = 0; i < fogBanks.Length; i++)
+            {
+                if (fogBanks[i] == null)
+                    continue;
+                fogBanks[i].sprite = RpgStoryArtResolver.ResolveM04FogLayerSprite(false, i, art);
+                Color c = fogBanks[i].color;
+                c.a = FogDensity * (0.75f + 0.25f * ((i * 37) % 4) / 3f);
+                fogBanks[i].color = c;
+            }
+            if (faintSound != null)
+                faintSound.gameObject.SetActive(false);
+            if (reefSurf != null)
+                reefSurf.gameObject.SetActive(false);
+            if (shipLamp != null)
+                shipLamp.gameObject.SetActive(false);
+            if (ship != null)
+                ship.color = Color.white;
+            if (motion != null)
+                motion.Faint = false;
+        }
+
         private Image Pixel(string name, Sprite sprite, Vector2 position, int scale = PixelScale)
         {
             Vector2 size = sprite != null ? sprite.rect.size * scale : new Vector2(32f, 32f) * scale;

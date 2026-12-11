@@ -147,13 +147,24 @@ namespace Rpg.Tests.Editor
                 taoJiRescued: true,
                 read, write), Is.True);
 
-            Assert.That(session.Stage, Is.EqualTo(M07ExtractionStage.Completed));
+            // The record commits at the roll call; the voyage home follows.
+            Assert.That(session.Stage, Is.EqualTo(M07ExtractionStage.ReturnVoyage));
+            Assert.That(session.VoyagePage, Is.EqualTo(M07ReturnVoyagePage.CastOff));
             Assert.That(session.XiaoqiAnsweredByNumberSeventyTwo, Is.True);
             Assert.That(M07ExtractionFacts.TryRead(read, out M07ExtractionRecord? saved), Is.True);
             Assert.That(saved.HasValue, Is.True);
             Assert.That(saved.Value.ExecutedRoute, Is.EqualTo(M07ExecutedRoute.MinerShutdown));
             Assert.That(saved.Value.BoardedFirstBatchCount, Is.EqualTo(300));
             Assert.That(saved.Value.LowerLevelEvacuatedCount, Is.EqualTo(500));
+            Assert.That(read(M07ExtractionFacts.ReturnVoyageKey), Is.Zero);
+
+            session.AdvanceReturnVoyagePage();
+            session.AdvanceReturnVoyagePage();
+            session.AdvanceReturnVoyagePage();
+            Assert.That(session.VoyagePage, Is.EqualTo(M07ReturnVoyagePage.Roster));
+            Assert.That(session.TryCompleteReturnVoyage(read, write), Is.True);
+            Assert.That(session.Stage, Is.EqualTo(M07ExtractionStage.Completed));
+            Assert.That(read(M07ExtractionFacts.ReturnVoyageKey), Is.EqualTo(2));
         }
 
         [Test]
@@ -225,7 +236,7 @@ namespace Rpg.Tests.Editor
                 M07YidaChoice.LeaveBehind,
                 taoJiRescued: true,
                 read, write), Is.True);
-            Assert.That(session.Stage, Is.EqualTo(M07ExtractionStage.Completed));
+            Assert.That(session.Stage, Is.EqualTo(M07ExtractionStage.ReturnVoyage));
         }
     }
 }
