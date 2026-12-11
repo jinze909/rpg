@@ -15,6 +15,10 @@ namespace Rpg.Runtime
     {
         private readonly GameObject canvasObject;
         private readonly RectTransform panel;
+        private readonly RectTransform panelBorder;
+        private readonly RectTransform panelBacking;
+        private bool narrowViewport;
+        private bool portraitDisclosure;
         private readonly Text heading;
         private readonly Text body;
         private readonly Button[] choiceButtons = new Button[3];
@@ -71,10 +75,10 @@ namespace Rpg.Runtime
             panel.sizeDelta = new Vector2(904f, 256f);
             panel.anchoredPosition = new Vector2(0f, 138f);
 
-            RpgUiTheme.CreatePanel(panel, "M12 bridge truth border",
-                new Vector2(904f, 256f), new Color(0.64f, 0.52f, 0.40f, 1f));
-            RpgUiTheme.CreatePanel(panel, "M12 bridge truth backing",
-                new Vector2(900f, 252f), new Color(0.06f, 0.09f, 0.11f, 0.97f));
+            panelBorder = RpgUiTheme.CreatePanel(panel, "M12 bridge truth border",
+                new Vector2(904f, 256f), new Color(0.64f, 0.52f, 0.40f, 1f)).rectTransform;
+            panelBacking = RpgUiTheme.CreatePanel(panel, "M12 bridge truth backing",
+                new Vector2(900f, 252f), new Color(0.06f, 0.09f, 0.11f, 0.97f)).rectTransform;
             Color ink = new Color(0.93f, 0.89f, 0.81f, 1f);
 
             heading = RpgUiTheme.CreateLabel(panel, 19,
@@ -136,11 +140,56 @@ namespace Rpg.Runtime
             if (float.IsNaN(aspect) || float.IsInfinity(aspect) || aspect <= 0f)
                 return;
             RpgUiTheme.ApplyViewportAspectScale(panel, aspect);
+            narrowViewport = aspect <= 0.60f;
+            if (ApplyDisclosureLayout())
+                pager.Sync();
+        }
+
+        private bool ApplyDisclosureLayout()
+        {
+            bool portrait = narrowViewport && session.Phase == M12Phase.TruthDisclosureChoice;
+            if (portraitDisclosure == portrait) return false;
+            portraitDisclosure = portrait;
+
+            float height = portrait ? 800f : 256f;
+            panel.sizeDelta = panelBorder.sizeDelta = new Vector2(904f, height);
+            panelBacking.sizeDelta = new Vector2(900f, height - 4f);
+            panel.anchoredPosition = new Vector2(0f, height / 2f + 10f);
+            Place(heading.rectTransform, portrait ? new Vector2(0f, 355f) : new Vector2(-110f, 102f),
+                portrait ? new Vector2(842f, 54f) : new Vector2(620f, 28f));
+            Place(body.rectTransform, portrait ? new Vector2(0f, 187f) : new Vector2(0f, 29f),
+                portrait ? new Vector2(842f, 250f) : new Vector2(842f, 110f));
+            SetType(heading, portrait ? 30 : 19);
+            SetType(body, portrait ? 29 : 18);
+            for (int i = 0; i < choiceButtons.Length; i++)
+            {
+                Place((RectTransform)choiceButtons[i].transform,
+                    portrait ? new Vector2(0f, -24f - 90f * i) : new Vector2((i - 1) * 282f, -72f),
+                    portrait ? new Vector2(842f, 80f) : new Vector2(272f, 38f));
+                SetType(choiceLabels[i], portrait ? 27 : 15);
+            }
+            Place((RectTransform)linSuEchoButton.transform,
+                portrait ? new Vector2(0f, -300f) : new Vector2(312f, 102f),
+                portrait ? new Vector2(842f, 74f) : new Vector2(218f, 28f));
+            SetType(linSuEchoLabel, portrait ? 26 : 14);
+            return true;
+        }
+
+        private static void Place(RectTransform rect, Vector2 position, Vector2 size)
+        {
+            rect.anchoredPosition = position;
+            rect.sizeDelta = size;
+        }
+
+        private static void SetType(Text label, int size)
+        {
+            label.fontSize = label.resizeTextMaxSize = size;
         }
 
         public void Refresh()
         {
             if (disposed || IsDestroyedExternally()) return;
+            ApplyDisclosureLayout();
 
             bool zh = RpgUiLocalization.Language == RpgUiLocalization.Chinese;
             Font font = RpgUiLocalization.ResolveUiTextFont();
@@ -520,7 +569,8 @@ namespace Rpg.Runtime
 
         private bool CanvasDestroyed()
         {
-            if (canvasObject == null || panel == null || heading == null || body == null ||
+            if (canvasObject == null || panel == null || panelBorder == null || panelBacking == null ||
+                heading == null || body == null ||
                 linSuEchoButton == null || linSuEchoLabel == null)
                 return true;
             for (int i = 0; i < choiceButtons.Length; i++)
