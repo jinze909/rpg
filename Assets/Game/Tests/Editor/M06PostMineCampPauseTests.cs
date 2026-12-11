@@ -165,6 +165,67 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void PauseOverStoryLedgerKeepsTheRegionalTabAndRequiresExitConfirmation()
+        {
+            Dictionary<string, int> values = CreateSettledM06Values();
+            Func<string, int> read = Reader(values);
+            var original = new Dictionary<string, int>(values);
+            int writes = 0;
+            int exits = 0;
+            using var sceneHost = new M06MineCampSceneHost(
+                hostObject.transform, cameraObject.GetComponent<Camera>(),
+                read, (key, value) => { writes++; values[key] = value; }, () => exits++);
+
+            // Feed incomplete post-mine-camp progress into the shipped campaign
+            // fallback; it opens the real ledger when no main stage is available.
+            var enter = typeof(M06MineCampSceneHost).GetMethod(
+                "OpenCampaignEntry", BindingFlags.Instance | BindingFlags.NonPublic);
+            Assert.That(enter, Is.Not.Null);
+            enter.Invoke(sceneHost, null);
+            var entry = sceneHost.ActiveCampaignEntry;
+            Assert.That(entry, Is.Not.Null);
+            Assert.That(entry.ActiveMode, Is.EqualTo(ReturnCampaignEntryMode.StoryLedger));
+            var ledgerView = entry.CommandHub.LedgerHost.ActiveView;
+            Assert.That(ledgerView, Is.Not.Null);
+            ledgerView.RegionalTabButton.onClick.Invoke();
+            var selectedTab = ledgerView.ActiveTab;
+            Assert.That(selectedTab, Is.EqualTo(ReturnStoryLedgerTab.RegionalTales));
+            string regionalBody = ledgerView.Body.text;
+
+            Canvas ledgerCanvas = ledgerView.Panel.GetComponentInParent<Canvas>();
+            Assert.That(sceneHost.OpenPause(), Is.True);
+            Canvas pauseCanvas = hostObject.GetComponentsInChildren<Canvas>(true)
+                .Single(c => c.name == "Story pause canvas");
+            Assert.That(pauseCanvas.sortingOrder, Is.GreaterThan(ledgerCanvas.sortingOrder));
+            Button resume = pauseCanvas.GetComponentsInChildren<Button>(true)
+                .Single(b => b.name == "Story pause continue");
+            BackdatePauseFrames(sceneHost);
+            resume.onClick.Invoke();
+            Assert.That(sceneHost.IsPaused, Is.False);
+            Assert.That(entry.CommandHub.LedgerHost.ActiveView, Is.SameAs(ledgerView));
+            Assert.That(ledgerView.ActiveTab, Is.EqualTo(selectedTab));
+            Assert.That(ledgerView.Body.text, Is.EqualTo(regionalBody));
+            Assert.That(exits, Is.Zero);
+
+            Assert.That(sceneHost.OpenPause(), Is.True);
+            pauseCanvas = hostObject.GetComponentsInChildren<Canvas>(true)
+                .Single(c => c.name == "Story pause canvas");
+            Button quit = pauseCanvas.GetComponentsInChildren<Button>(true)
+                .Single(b => b.name == "Story pause return");
+            BackdatePauseFrames(sceneHost);
+            quit.onClick.Invoke();
+            Assert.That(sceneHost.IsPaused, Is.True);
+            Assert.That(exits, Is.Zero);
+            Assert.That(entry.CommandHub.LedgerHost.ActiveView, Is.SameAs(ledgerView));
+            BackdatePauseFrames(sceneHost);
+            quit.onClick.Invoke();
+            Assert.That(exits, Is.EqualTo(1));
+            Assert.That(sceneHost.IsDisposed, Is.True);
+            Assert.That(writes, Is.Zero, "Neither ledger navigation nor pause may update the saved facts.");
+            Assert.That(values, Is.EquivalentTo(original));
+        }
+
+        [Test]
         public void PauseOverM08WorkshopOrderSortsAboveM08AndResumesWithoutSubmittingChoice()
         {
             Dictionary<string, int> values = CreateSettledM06Values();
