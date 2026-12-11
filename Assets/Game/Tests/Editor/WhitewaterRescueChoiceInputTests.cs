@@ -1,5 +1,6 @@
 using System.Collections;
 using System.IO;
+using System.Reflection;
 using GamingIsLove.ORKFramework;
 using GamingIsLove.Makinom;
 using System.Linq;
@@ -2056,7 +2057,19 @@ namespace Rpg.Tests.Editor
             S00TutorialState turnStart = tutorial.State;
             int[] hpAtTurnStart = EnemyHp();
             int heroHpAtTurnStart = HpOf(hero);
+            Text[] preAttackLabels = hud.GetComponentsInChildren<Text>(false);
             yield return SubmitTutorialCommand(input, pad, attack, false);
+            deadline = Time.realtimeSinceStartup + 10f;
+            Text FindNewHeroDamage() => hud.GetComponentsInChildren<Text>(false).FirstOrDefault(label =>
+                label.name == "S00 damage popup" && label.color.g < 0.7f && !preAttackLabels.Contains(label));
+            Text heroDamage = FindNewHeroDamage();
+            while (heroDamage == null && Time.realtimeSinceStartup < deadline)
+            {
+                yield return null;
+                heroDamage = FindNewHeroDamage();
+            }
+            Assert.That(heroDamage, Is.Not.Null, "The actual unbraced sway must show hero damage.");
+            AssertLiveDamageFollowsReflow(defence, heroDamage, attack);
             deadline = Time.realtimeSinceStartup + 10f;
             while (!(retry.gameObject.activeInHierarchy && retry.IsInteractable()) &&
                    Time.realtimeSinceStartup < deadline)
@@ -2409,6 +2422,47 @@ namespace Rpg.Tests.Editor
             finally
             {
                 RpgUiLocalization.SetLanguage(language);
+            }
+        }
+
+        private static void AssertLiveDamageFollowsReflow(WhitewaterDefenseEncounter defence, Text popup, Button command)
+        {
+            var layout = typeof(WhitewaterDefenseEncounter).GetMethod("LayoutForViewportAspect",
+                BindingFlags.Instance | BindingFlags.NonPublic);
+            var layoutAspect = typeof(WhitewaterDefenseEncounter).GetField("layoutAspect",
+                BindingFlags.Instance | BindingFlags.NonPublic);
+            float originalAspect = (float)layoutAspect.GetValue(defence);
+            var hero = typeof(WhitewaterDefenseEncounter).GetField("heroCard",
+                BindingFlags.Instance | BindingFlags.NonPublic).GetValue(defence);
+            var home = hero.GetType().GetField("Home");
+            string text = popup.text;
+            Color tint = popup.color;
+            bool commandActive = command.gameObject.activeSelf;
+            bool commandInteractable = command.IsInteractable();
+            try
+            {
+                layout.Invoke(defence, new object[] { 16f / 10f });
+                Vector2 oldHome = (Vector2)home.GetValue(hero);
+                Vector2 oldPopup = popup.rectTransform.anchoredPosition;
+                Vector2 oldCommand = ((RectTransform)command.transform).anchoredPosition;
+                layout.Invoke(defence, new object[] { 16f / 9f });
+                Vector2 movedHome = (Vector2)home.GetValue(hero);
+                Vector2 cardDelta = movedHome - oldHome;
+                Assert.That(cardDelta.y, Is.EqualTo(30f).Within(0.1f));
+                Vector2 movedPopup = popup.rectTransform.anchoredPosition;
+                Assert.That(Vector2.Distance(movedPopup - oldPopup, cardDelta), Is.LessThan(0.1f),
+                    "Active damage follows the HP card in the same layout call before the next animation tick.");
+                Assert.That(movedPopup.y - movedHome.y, Is.GreaterThanOrEqualTo(44f));
+                Assert.That(((RectTransform)command.transform).anchoredPosition.y - oldCommand.y,
+                    Is.EqualTo(30f).Within(0.1f));
+                Assert.That(popup.text, Is.EqualTo(text));
+                Assert.That(popup.color, Is.EqualTo(tint));
+                Assert.That(command.gameObject.activeSelf, Is.EqualTo(commandActive));
+                Assert.That(command.IsInteractable(), Is.EqualTo(commandInteractable));
+            }
+            finally
+            {
+                layout.Invoke(defence, new object[] { originalAspect });
             }
         }
 
