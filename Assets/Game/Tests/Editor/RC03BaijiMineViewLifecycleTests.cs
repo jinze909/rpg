@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using NUnit.Framework;
 using Rpg.Runtime;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 namespace Rpg.Tests.Editor
@@ -321,6 +322,315 @@ namespace Rpg.Tests.Editor
                 view1?.Dispose();
                 view2?.Dispose();
                 UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
+        public void PortraitBaijiMineScalesReadableTypeAndTouchTargetsInEnglish()
+        {
+            AssertPortraitBaijiMineLayout(chinese: false);
+        }
+
+        [Test]
+        public void PortraitBaijiMineScalesReadableTypeAndTouchTargetsInChinese()
+        {
+            AssertPortraitBaijiMineLayout(chinese: true);
+        }
+
+        [Test]
+        public void MissingPortraitLayoutChildRetiresViewOnResize()
+        {
+            var root = new GameObject("RC03 missing border on resize");
+            var values = new Dictionary<string, int>();
+            RC03BaijiMineView view = null;
+            try
+            {
+                RC03BaijiMineSession session = CreateSession(values);
+                view = new RC03BaijiMineView(
+                    root.transform, session, () => true, () => true, () => true, _ => { });
+                Transform border = view.Panel.Find("RC03 baiji border");
+                Assert.That(border, Is.Not.Null);
+                UnityEngine.Object.DestroyImmediate(border.gameObject);
+
+                Assert.That(view.IsDisposed, Is.True);
+                Assert.DoesNotThrow(() => view.LayoutForViewportAspect(320f / 800f));
+                Assert.That(view.Panel == null, Is.True);
+            }
+            finally
+            {
+                view?.Dispose();
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        private static void AssertPortraitBaijiMineLayout(bool chinese)
+        {
+            var root = new GameObject("RC03 portrait regression");
+            var values = new Dictionary<string, int>();
+            string savedLanguage = RpgUiLocalization.Language;
+            RC03BaijiMineView view = null;
+            try
+            {
+                RpgUiLocalization.SetLanguage(chinese ? RpgUiLocalization.Chinese : RpgUiLocalization.English);
+                RC03BaijiMineSession session = CreateSession(values);
+                view = new RC03BaijiMineView(
+                    root.transform, session, () => true, () => true, () => true, _ => { });
+                view.LayoutForViewportAspect(320f / 800f);
+
+                Canvas canvas = view.Heading.GetComponentInParent<Canvas>();
+                string suffix = chinese ? "-zh" : "-en";
+                var nextRect = (RectTransform)view.Pager.NextButton.transform;
+                var nextLabel = view.Pager.NextButton.GetComponentInChildren<Text>(true);
+                var topChoices = new[]
+                {
+                    view.CanteenVisitButton,
+                    view.PumpRoomVisitButton,
+                    view.CharterTalksButton
+                };
+                var topLabels = new[]
+                {
+                    topChoices[0].GetComponentInChildren<Text>(true),
+                    topChoices[1].GetComponentInChildren<Text>(true),
+                    topChoices[2].GetComponentInChildren<Text>(true)
+                };
+                var bottomChoices = new[]
+                {
+                    view.AmendCharterButton,
+                    view.SecretEvacuateButton,
+                    view.StayOneYearButton
+                };
+                var bottomLabels = new[]
+                {
+                    bottomChoices[0].GetComponentInChildren<Text>(true),
+                    bottomChoices[1].GetComponentInChildren<Text>(true),
+                    bottomChoices[2].GetComponentInChildren<Text>(true)
+                };
+
+                Assert.That(view.Panel.sizeDelta, Is.EqualTo(new Vector2(904f, 1020f)));
+                Assert.That(view.Heading.fontSize, Is.EqualTo(32));
+                Assert.That(view.Heading.resizeTextMaxSize, Is.EqualTo(32));
+                Assert.That(view.Body.rectTransform.sizeDelta, Is.EqualTo(new Vector2(842f, 300f)));
+                Assert.That(view.Body.fontSize, Is.EqualTo(29));
+                Assert.That(view.Body.resizeTextMaxSize, Is.EqualTo(29));
+                Assert.That(view.Pager.PageText.fontSize, Is.EqualTo(29));
+                Assert.That(nextRect.sizeDelta, Is.EqualTo(new Vector2(180f, 72f)));
+                Assert.That(nextLabel.fontSize, Is.EqualTo(30));
+                Assert.That(nextLabel.resizeTextMaxSize, Is.EqualTo(30));
+                Assert.That(view.Pager.IsReading, Is.True);
+                Assert.That(view.Pager.PageIndex, Is.EqualTo(0));
+
+                AssertNativePortraitRender(canvas,
+                    new[] { view.Pager.NextButton },
+                    new[]
+                    {
+                        (view.Heading, 8, "Heading"),
+                        (nextLabel, 9, "NextLabel")
+                    });
+                RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "rc03-baiji-mine-portrait-reading" + suffix, 320, 800);
+
+                view.Pager.NextButton.onClick.Invoke();
+                Assert.That(view.Pager.PageIndex, Is.EqualTo(1));
+                view.Pager.FinishAll();
+                Assert.That(view.Pager.IsReading, Is.False);
+
+                float previousBottom = view.Body.rectTransform.anchoredPosition.y -
+                    view.Body.rectTransform.rect.height / 2f;
+                for (int i = 0; i < topChoices.Length; i++)
+                {
+                    var rect = (RectTransform)topChoices[i].transform;
+                    Assert.That(topChoices[i].gameObject.activeSelf, Is.True);
+                    Assert.That(rect.rect.height / 3f, Is.GreaterThanOrEqualTo(24f));
+                    Assert.That(topLabels[i].fontSize, Is.EqualTo(28));
+                    Assert.That(topLabels[i].resizeTextMaxSize, Is.EqualTo(28));
+                    float top = rect.anchoredPosition.y + rect.rect.height / 2f;
+                    float bottom = rect.anchoredPosition.y - rect.rect.height / 2f;
+                    Assert.That(top, Is.LessThan(previousBottom));
+                    previousBottom = bottom;
+                }
+                Assert.That(previousBottom, Is.GreaterThan(-view.Panel.rect.height / 2f));
+
+                AssertNativePortraitRender(canvas,
+                    topChoices,
+                    new[]
+                    {
+                        (view.Heading, 8, "Heading"),
+                        (topLabels[0], 8, "CanteenVisit"),
+                        (topLabels[1], 8, "PumpRoomVisit"),
+                        (topLabels[2], 8, "CharterTalks")
+                    });
+                RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "rc03-baiji-mine-portrait-choices" + suffix, 320, 800);
+
+                // Advance to ResolutionDecision where all 6 buttons (top + bottom) are shown together.
+                view.CanteenVisitButton.onClick.Invoke();
+                view.Pager.FinishAll();
+                view.PumpRoomVisitButton.onClick.Invoke();
+                view.Pager.FinishAll();
+                view.CharterTalksButton.onClick.Invoke();
+                view.Pager.FinishAll();
+                Assert.That(session.Stage, Is.EqualTo(RC03Stage.ResolutionDecision));
+
+                var allSix = new[]
+                {
+                    topChoices[0], topChoices[1], topChoices[2],
+                    bottomChoices[0], bottomChoices[1], bottomChoices[2]
+                };
+                var allSixLabels = new[]
+                {
+                    topLabels[0], topLabels[1], topLabels[2],
+                    bottomLabels[0], bottomLabels[1], bottomLabels[2]
+                };
+                previousBottom = view.Body.rectTransform.anchoredPosition.y -
+                    view.Body.rectTransform.rect.height / 2f;
+                for (int i = 0; i < allSix.Length; i++)
+                {
+                    var rect = (RectTransform)allSix[i].transform;
+                    Assert.That(allSix[i].gameObject.activeSelf, Is.True);
+                    Assert.That(rect.rect.height / 3f, Is.GreaterThanOrEqualTo(24f));
+                    Assert.That(allSixLabels[i].fontSize, Is.EqualTo(28));
+                    Assert.That(allSixLabels[i].resizeTextMaxSize, Is.EqualTo(28));
+                    float top = rect.anchoredPosition.y + rect.rect.height / 2f;
+                    float bottom = rect.anchoredPosition.y - rect.rect.height / 2f;
+                    Assert.That(top, Is.LessThan(previousBottom));
+                    previousBottom = bottom;
+                }
+                Assert.That(previousBottom, Is.GreaterThan(-view.Panel.rect.height / 2f));
+
+                AssertNativePortraitRender(canvas,
+                    allSix,
+                    new[]
+                    {
+                        (view.Heading, 8, "Heading"),
+                        (allSixLabels[0], 8, "VerifyDiagram"),
+                        (allSixLabels[1], 8, "SecureTraining"),
+                        (allSixLabels[2], 8, "AskLanRuoStay"),
+                        (allSixLabels[3], 8, "AmendCharter"),
+                        (allSixLabels[4], 8, "SecretEvacuate"),
+                        (allSixLabels[5], 8, "StayOneYear")
+                    });
+                RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "rc03-baiji-mine-portrait-resolution" + suffix, 320, 800);
+
+                // Restore 16:9 legacy layout and verify exact legacy metrics.
+                view.LayoutForViewportAspect(16f / 9f);
+                Assert.That(view.Panel.sizeDelta, Is.EqualTo(new Vector2(904f, 256f)));
+                Assert.That(view.Heading.fontSize, Is.EqualTo(19));
+                Assert.That(view.Heading.resizeTextMaxSize, Is.EqualTo(19));
+                Assert.That(view.Body.rectTransform.sizeDelta, Is.EqualTo(new Vector2(842f, 78f)));
+                Assert.That(view.Body.fontSize, Is.EqualTo(15));
+                Assert.That(view.Body.resizeTextMaxSize, Is.EqualTo(15));
+                Assert.That(nextRect.sizeDelta, Is.EqualTo(new Vector2(64f, 26f)));
+                Assert.That(nextLabel.fontSize, Is.EqualTo(14));
+                Assert.That(nextLabel.resizeTextMaxSize, Is.EqualTo(14));
+                for (int i = 0; i < 3; i++)
+                {
+                    Assert.That(((RectTransform)topChoices[i].transform).sizeDelta,
+                        Is.EqualTo(new Vector2(272f, 34f)));
+                    Assert.That(topLabels[i].fontSize, Is.EqualTo(13));
+                    Assert.That(topLabels[i].resizeTextMaxSize, Is.EqualTo(13));
+                    Assert.That(((RectTransform)bottomChoices[i].transform).sizeDelta,
+                        Is.EqualTo(new Vector2(272f, 36f)));
+                    Assert.That(bottomLabels[i].fontSize, Is.EqualTo(13));
+                    Assert.That(bottomLabels[i].resizeTextMaxSize, Is.EqualTo(13));
+                }
+                RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "rc03-baiji-mine-legacy-layout" + suffix, 960, 540);
+            }
+            finally
+            {
+                view?.Dispose();
+                RpgUiLocalization.SetLanguage(savedLanguage);
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        private static void AssertNativePortraitRender(
+            Canvas canvas,
+            Button[] controls,
+            (Text label, int minRenderedPx, string fieldName)[] labels)
+        {
+            if (SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.Null)
+                return;
+            var scaler = canvas.GetComponent<CanvasScaler>();
+            var raycaster = canvas.GetComponent<GraphicRaycaster>();
+            var oldActive = RenderTexture.active;
+            var oldMode = canvas.renderMode;
+            var oldCamera = canvas.worldCamera;
+            float oldDistance = canvas.planeDistance;
+            float oldScale = canvas.scaleFactor;
+            bool oldScaler = scaler.enabled;
+            var probeObject = new GameObject("RC03 320x800 canvas raycast", typeof(Camera));
+            var camera = probeObject.GetComponent<Camera>();
+            RenderTexture target = null;
+            try
+            {
+                target = RenderTexture.GetTemporary(320, 800, 24);
+                camera.enabled = false;
+                camera.clearFlags = CameraClearFlags.SolidColor;
+                camera.cullingMask = 1 << canvas.gameObject.layer;
+                camera.orthographic = true;
+                camera.transform.position = new Vector3(0f, 0f, -10f);
+                camera.targetTexture = target;
+                canvas.renderMode = RenderMode.ScreenSpaceCamera;
+                canvas.worldCamera = camera;
+                canvas.planeDistance = 1f;
+                scaler.enabled = false;
+                canvas.scaleFactor = Mathf.Min(320f / scaler.referenceResolution.x,
+                    800f / scaler.referenceResolution.y);
+                Canvas.ForceUpdateCanvases();
+                camera.Render();
+
+                var corners = new Vector3[4];
+                var hits = new List<RaycastResult>();
+                var data = new PointerEventData(EventSystem.current)
+                    { button = PointerEventData.InputButton.Left };
+                foreach (var button in controls)
+                {
+                    ((RectTransform)button.transform).GetWorldCorners(corners);
+                    Vector2 low = RectTransformUtility.WorldToScreenPoint(camera, corners[0]);
+                    Vector2 high = RectTransformUtility.WorldToScreenPoint(camera, corners[2]);
+                    Assert.That(low.x >= 0f && high.x <= 320f && low.y >= 0f && high.y <= 800f &&
+                        high.y - low.y >= 23.5f, Is.True, button.name + " must fit the evidence viewport.");
+                    foreach (float y in new[] { low.y + 1f, high.y - 1f })
+                    {
+                        data.position = new Vector2((low.x + high.x) * 0.5f, y);
+                        hits.Clear();
+                        raycaster.Raycast(data, hits);
+                        Assert.That(hits, Is.Not.Empty, button.name + " at y=" + y);
+                        GameObject handler = ExecuteEvents.GetEventHandler<IPointerClickHandler>(hits[0].gameObject);
+                        Assert.That(handler, Is.SameAs(button.gameObject), button.name + " at y=" + y);
+                    }
+                }
+
+                foreach (var (label, minRenderedPx, fieldName) in labels)
+                {
+                    var actual = label.cachedTextGenerator;
+                    int renderedFontPx = label.resizeTextForBestFit
+                        ? actual.fontSizeUsedForBestFit
+                        : Mathf.RoundToInt(label.fontSize * canvas.scaleFactor);
+                    Assert.That(renderedFontPx, Is.GreaterThanOrEqualTo(minRenderedPx),
+                        fieldName + " rendered font size must reach portrait readability floor.");
+                    var settings = label.GetGenerationSettings(label.rectTransform.rect.size);
+                    settings.resizeTextForBestFit = false;
+                    settings.fontSize = label.resizeTextForBestFit
+                        ? Mathf.RoundToInt(renderedFontPx / settings.scaleFactor)
+                        : label.fontSize;
+                    settings.verticalOverflow = VerticalWrapMode.Overflow;
+                    var unclipped = new TextGenerator();
+                    Assert.That(unclipped.Populate(label.text, settings), Is.True, fieldName);
+                    Assert.That(actual.characterCountVisible, Is.GreaterThan(0), fieldName);
+                    Assert.That(actual.characterCountVisible, Is.EqualTo(unclipped.characterCountVisible),
+                        fieldName + " must render unclipped at portrait size.");
+                }
+            }
+            finally
+            {
+                RenderTexture.active = oldActive;
+                canvas.renderMode = oldMode;
+                canvas.worldCamera = oldCamera;
+                canvas.planeDistance = oldDistance;
+                canvas.scaleFactor = oldScale;
+                scaler.enabled = oldScaler;
+                Canvas.ForceUpdateCanvases();
+                if (target != null) RenderTexture.ReleaseTemporary(target);
+                UnityEngine.Object.DestroyImmediate(probeObject);
             }
         }
     }

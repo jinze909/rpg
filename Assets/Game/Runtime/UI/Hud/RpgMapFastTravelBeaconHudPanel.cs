@@ -15,11 +15,19 @@ namespace Rpg.Runtime
     /// </summary>
     public sealed class RpgMapFastTravelBeaconHudPanel : IDisposable
     {
+        public const float NarrowPortraitAspectThreshold = 0.60f;
+
         private const string EncounterBlockedStatus = "遭遇战进行中，结束后可传送";
+        private static readonly Vector2 LegacyModalSize = new Vector2(940f, 560f);
+        private static readonly Vector2 NarrowPortraitModalSize = new Vector2(1220f, 2020f);
+
         private readonly RpgMapSceneBootstrapper _bootstrapper;
         private readonly GameObject _rootObject;
         private readonly Canvas _canvas;
+        private readonly RectTransform _modalRect;
+        private readonly RectTransform _rowsRect;
         private readonly Button _closeButton;
+        private readonly Text _closeButtonText;
         private GameObject _focusBeforeOpen;
         private readonly Transform _rowContainer;
         private readonly Text _headerText;
@@ -35,11 +43,13 @@ namespace Rpg.Runtime
         private string _nearestUndiscoveredBeaconId = string.Empty;
         private float _nearestUndiscoveredBeaconDistanceTiles;
         private int _unlockedBeaconCount;
+        private bool _isNarrowPortraitLayout;
         private bool _visible;
         private bool _disposed;
 
         public bool IsVisible => !IsDisposed && _visible;
         public bool IsDisposed => _disposed || _rootObject == null;
+        public bool IsNarrowPortraitLayout => _isNarrowPortraitLayout;
         public RpgMapBeaconNetworkSummary LastNetworkSummary => _lastNetworkSummary;
         public string NetworkSummaryText => _lastNetworkSummary.SummaryZh;
         public int DisplayedBeaconRowCount => _spawnedRows.Count;
@@ -77,8 +87,9 @@ namespace Rpg.Runtime
                 _rootObject.transform,
                 "BeaconWarpModalBox",
                 new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
-                Vector2.zero, new Vector2(940f, 560f),
+                Vector2.zero, LegacyModalSize,
                 new Color(0.07f, 0.09f, 0.13f, 0.95f));
+            _modalRect = modal.GetComponent<RectTransform>();
 
             _headerText = CreateText(
                 modal.transform,
@@ -96,19 +107,74 @@ namespace Rpg.Runtime
 
             var rowsGo = new GameObject("BeaconRows", typeof(RectTransform));
             rowsGo.transform.SetParent(modal.transform, false);
-            var rowsRect = rowsGo.GetComponent<RectTransform>();
-            rowsRect.anchorMin = new Vector2(0.04f, 0.12f);
-            rowsRect.anchorMax = new Vector2(0.96f, 0.74f);
-            rowsRect.offsetMin = Vector2.zero;
-            rowsRect.offsetMax = Vector2.zero;
+            _rowsRect = rowsGo.GetComponent<RectTransform>();
+            _rowsRect.anchorMin = new Vector2(0.04f, 0.12f);
+            _rowsRect.anchorMax = new Vector2(0.96f, 0.74f);
+            _rowsRect.offsetMin = Vector2.zero;
+            _rowsRect.offsetMax = Vector2.zero;
             _rowContainer = rowsGo.transform;
 
             _closeButton = CreateActionButton(modal.transform, "CloseBeaconPanelButton",
                 new Vector2(0.75f, 0.035f), new Vector2(0.96f, 0.102f),
                 "关闭信标", _font, true, () => Hide());
+            _closeButtonText = _closeButton.GetComponentInChildren<Text>(true);
+
+            ApplyLayoutForViewportAspect(ResolveCurrentViewportAspect());
+
             _visible = false;
             _rootObject.SetActive(false);
             Refresh();
+        }
+
+        public void ApplyLayoutForViewportAspect(float viewportAspect)
+        {
+            if (IsDisposed)
+            {
+                return;
+            }
+
+            bool narrow = !float.IsNaN(viewportAspect) &&
+                          !float.IsInfinity(viewportAspect) &&
+                          viewportAspect > 0f &&
+                          viewportAspect <= NarrowPortraitAspectThreshold;
+            _isNarrowPortraitLayout = narrow;
+
+            if (narrow)
+            {
+                _modalRect.sizeDelta = NarrowPortraitModalSize;
+                SetAnchors(_headerText.rectTransform, new Vector2(0.04f, 0.905f), new Vector2(0.96f, 0.970f));
+                _headerText.fontSize = 40;
+
+                SetAnchors(_statusText.rectTransform, new Vector2(0.04f, 0.835f), new Vector2(0.96f, 0.895f));
+                _statusText.fontSize = 30;
+
+                SetAnchors(_rowsRect, new Vector2(0.04f, 0.115f), new Vector2(0.96f, 0.825f));
+
+                SetAnchors((RectTransform)_closeButton.transform, new Vector2(0.58f, 0.035f), new Vector2(0.96f, 0.100f));
+                if (_closeButtonText != null)
+                {
+                    _closeButtonText.fontSize = 34;
+                }
+            }
+            else
+            {
+                _modalRect.sizeDelta = LegacyModalSize;
+                SetAnchors(_headerText.rectTransform, new Vector2(0.04f, 0.88f), new Vector2(0.96f, 0.96f));
+                _headerText.fontSize = 20;
+
+                SetAnchors(_statusText.rectTransform, new Vector2(0.04f, 0.76f), new Vector2(0.96f, 0.87f));
+                _statusText.fontSize = 16;
+
+                SetAnchors(_rowsRect, new Vector2(0.04f, 0.12f), new Vector2(0.96f, 0.74f));
+
+                SetAnchors((RectTransform)_closeButton.transform, new Vector2(0.75f, 0.035f), new Vector2(0.96f, 0.102f));
+                if (_closeButtonText != null)
+                {
+                    _closeButtonText.fontSize = 18;
+                }
+            }
+
+            RelayoutSpawnedRows();
         }
 
         public bool Show()
@@ -124,6 +190,7 @@ namespace Rpg.Runtime
                 _focusBeforeOpen = system != null ? system.currentSelectedGameObject : null;
             _visible = true;
             _rootObject.SetActive(true);
+            ApplyLayoutForViewportAspect(ResolveCurrentViewportAspect());
             Refresh();
             // Opening the modal never puts Submit directly on a warp action.
             if (opening && system != null && !system.alreadySelecting && CanInvoke(_closeButton))
@@ -252,8 +319,8 @@ namespace Rpg.Runtime
             _headerText.text = host.Layout.Spec.DisplayNameZh + " · 区域信标快速传送（已点亮 " +
                                _unlockedBeaconCount + "/" + _lastNetworkSummary.TotalBeaconCount + "）";
 
-            const float rowHeight = 52f;
-            const float spacing = 6f;
+            float rowHeight = _isNarrowPortraitLayout ? 190f : 52f;
+            float spacing = _isNarrowPortraitLayout ? 16f : 6f;
 
             for (int i = 0; i < beacons.Count; i++)
             {
@@ -391,36 +458,132 @@ namespace Rpg.Runtime
                 ? new Color(0.12f, 0.16f, 0.22f, 0.90f)
                 : new Color(0.12f, 0.12f, 0.15f, 0.80f);
 
+            Vector2 labelMin = _isNarrowPortraitLayout ? new Vector2(0.025f, 0.52f) : new Vector2(0.02f, 0.50f);
+            Vector2 labelMax = _isNarrowPortraitLayout ? new Vector2(0.71f, 0.94f) : new Vector2(0.76f, 0.97f);
+            int labelFontSize = _isNarrowPortraitLayout ? 34 : 20;
+
             Text text = CreateText(
                 rowGo.transform,
                 "Label",
-                new Vector2(0.02f, 0.50f), new Vector2(0.76f, 0.97f),
-                _font, 20, TextAnchor.MiddleLeft,
+                labelMin, labelMax,
+                _font, labelFontSize, TextAnchor.MiddleLeft,
                 Color.white);
             // Unity's CJK line metrics can exceed a half-row even when the glyph ink fits.
             // Keep each line visible; the row anchors still separate their centers.
             text.verticalOverflow = VerticalWrapMode.Overflow;
             text.text = label;
+
+            Vector2 detailMin = _isNarrowPortraitLayout ? new Vector2(0.025f, 0.08f) : new Vector2(0.02f, 0.05f);
+            Vector2 detailMax = _isNarrowPortraitLayout ? new Vector2(0.71f, 0.48f) : new Vector2(0.76f, 0.47f);
+            int detailFontSize = _isNarrowPortraitLayout ? 26 : 16;
+
             Text detailText = CreateText(
                 rowGo.transform,
                 "RouteDetails",
-                new Vector2(0.02f, 0.05f), new Vector2(0.76f, 0.47f),
-                _font, 16, TextAnchor.MiddleLeft,
+                detailMin, detailMax,
+                _font, detailFontSize, TextAnchor.MiddleLeft,
                 new Color(0.78f, 0.85f, 0.91f, 1f));
             detailText.verticalOverflow = VerticalWrapMode.Overflow;
             detailText.text = details;
 
+            Vector2 btnMin = _isNarrowPortraitLayout ? new Vector2(0.73f, 0.14f) : new Vector2(0.78f, 0.14f);
+            Vector2 btnMax = _isNarrowPortraitLayout ? new Vector2(0.975f, 0.86f) : new Vector2(0.98f, 0.86f);
+            int btnFontSize = _isNarrowPortraitLayout ? 32 : 18;
+
             Button btn = CreateActionButton(
                 rowGo.transform,
                 "WarpButton",
-                new Vector2(0.78f, 0.14f), new Vector2(0.98f, 0.86f),
+                btnMin, btnMax,
                 buttonLabel,
                 _font,
                 interactable,
-                onClick);
+                onClick,
+                btnFontSize);
 
             _spawnedRows.Add(rowGo);
             return btn;
+        }
+
+        private void RelayoutSpawnedRows()
+        {
+            float rowHeight = _isNarrowPortraitLayout ? 190f : 52f;
+            float spacing = _isNarrowPortraitLayout ? 16f : 6f;
+            Vector2 labelMin = _isNarrowPortraitLayout ? new Vector2(0.025f, 0.52f) : new Vector2(0.02f, 0.50f);
+            Vector2 labelMax = _isNarrowPortraitLayout ? new Vector2(0.71f, 0.94f) : new Vector2(0.76f, 0.97f);
+            int labelFontSize = _isNarrowPortraitLayout ? 34 : 20;
+            Vector2 detailMin = _isNarrowPortraitLayout ? new Vector2(0.025f, 0.08f) : new Vector2(0.02f, 0.05f);
+            Vector2 detailMax = _isNarrowPortraitLayout ? new Vector2(0.71f, 0.48f) : new Vector2(0.76f, 0.47f);
+            int detailFontSize = _isNarrowPortraitLayout ? 26 : 16;
+            Vector2 btnMin = _isNarrowPortraitLayout ? new Vector2(0.73f, 0.14f) : new Vector2(0.78f, 0.14f);
+            Vector2 btnMax = _isNarrowPortraitLayout ? new Vector2(0.975f, 0.86f) : new Vector2(0.98f, 0.86f);
+            int btnFontSize = _isNarrowPortraitLayout ? 32 : 18;
+
+            for (int i = 0; i < _spawnedRows.Count; i++)
+            {
+                GameObject rowGo = _spawnedRows[i];
+                if (rowGo == null)
+                {
+                    continue;
+                }
+
+                var rect = rowGo.GetComponent<RectTransform>();
+                if (rect != null)
+                {
+                    rect.anchoredPosition = new Vector2(0f, -(i * (rowHeight + spacing)));
+                    rect.sizeDelta = new Vector2(0f, rowHeight);
+                }
+
+                Transform labelTf = rowGo.transform.Find("Label");
+                if (labelTf != null)
+                {
+                    Text labelText = labelTf.GetComponent<Text>();
+                    if (labelText != null)
+                    {
+                        SetAnchors(labelText.rectTransform, labelMin, labelMax);
+                        labelText.fontSize = labelFontSize;
+                    }
+                }
+
+                Transform detailTf = rowGo.transform.Find("RouteDetails");
+                if (detailTf != null)
+                {
+                    Text detailText = detailTf.GetComponent<Text>();
+                    if (detailText != null)
+                    {
+                        SetAnchors(detailText.rectTransform, detailMin, detailMax);
+                        detailText.fontSize = detailFontSize;
+                    }
+                }
+
+                Transform btnTf = rowGo.transform.Find("WarpButton");
+                if (btnTf != null)
+                {
+                    SetAnchors((RectTransform)btnTf, btnMin, btnMax);
+                    Text btnText = btnTf.GetComponentInChildren<Text>(true);
+                    if (btnText != null)
+                    {
+                        btnText.fontSize = btnFontSize;
+                    }
+                }
+            }
+        }
+
+        private static float ResolveCurrentViewportAspect()
+        {
+            return Screen.height > 0 ? (float)Screen.width / Screen.height : 16f / 9f;
+        }
+
+        private static void SetAnchors(RectTransform rect, Vector2 anchorMin, Vector2 anchorMax)
+        {
+            if (rect == null)
+            {
+                return;
+            }
+
+            rect.anchorMin = anchorMin;
+            rect.anchorMax = anchorMax;
+            rect.offsetMin = Vector2.zero;
+            rect.offsetMax = Vector2.zero;
         }
 
         private void ClearRows()
@@ -509,7 +672,8 @@ namespace Rpg.Runtime
             string label,
             Font font,
             bool interactable,
-            Action onClick)
+            Action onClick,
+            int fontSize = 18)
         {
             var go = new GameObject(name, typeof(RectTransform), typeof(Image), typeof(Button));
             go.transform.SetParent(parent, false);
@@ -539,7 +703,7 @@ namespace Rpg.Runtime
                 go.transform,
                 "Text",
                 Vector2.zero, Vector2.one,
-                font, 18, TextAnchor.MiddleCenter,
+                font, fontSize, TextAnchor.MiddleCenter,
                 interactable ? new Color(0.88f, 0.96f, 1f, 1f) : new Color(0.56f, 0.58f, 0.62f, 1f));
             txt.text = label;
             return btn;

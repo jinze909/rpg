@@ -321,5 +321,122 @@ namespace Rpg.Tests.Editor
                 UnityEngine.Object.DestroyImmediate(root);
             }
         }
+
+        [Test]
+        public void CartographyReputationHudPanel_NarrowPortraitReflowsTabsAndRowsAndRestoresLandscape()
+        {
+            var root = new GameObject("MapCartographyPortraitTestRoot");
+            try
+            {
+                using (var boot = new RpgMapSceneBootstrapper(
+                    initialMapId: RpgWorldMapId.EchoWell,
+                    overrideTileSlices: new Sprite[] { null }))
+                using (var panel = new RpgMapCartographyReputationHudPanel(root.transform, boot))
+                {
+                    var store = (System.Collections.Generic.IDictionary<string, int>)boot.Store;
+                    store[RpgMapRegionalReputationService.ReputationKey(RpgWorldMapId.EchoWell)] =
+                        RpgMapRegionalReputationService.SwornThreshold;
+
+                    Assert.IsTrue(panel.Show());
+                    var canvas = root.transform.Find("MapCartographyReputationHudPanel").GetComponent<Canvas>();
+                    var modal = canvas.transform.Find("CartographyReputationModalBox").GetComponent<RectTransform>();
+                    var header = modal.Find("HeaderLabel").GetComponent<UnityEngine.UI.Text>();
+                    var tabs = modal.Find("RegionTabs").GetComponent<RectTransform>();
+                    var summary = modal.Find("SummaryLabel").GetComponent<UnityEngine.UI.Text>();
+                    var rows = modal.Find("DistrictAndMilestoneRows").GetComponent<RectTransform>();
+
+                    // Current region (7 rows + Sworn title) in narrow portrait (320x800).
+                    panel.LayoutForViewportAspect(320f / 800f);
+                    Assert.AreEqual(new Vector2(920f, 1520f), modal.sizeDelta);
+                    foreach (float invalid in new[] { 0f, -1f, float.NaN, float.PositiveInfinity, float.NegativeInfinity })
+                    {
+                        Assert.DoesNotThrow(() => panel.LayoutForViewportAspect(invalid));
+                        Assert.AreEqual(new Vector2(920f, 1520f), modal.sizeDelta);
+                    }
+                    AssertPortraitCartographyLayout(canvas, modal, header, tabs, summary, rows);
+                    RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "map-cartography-portrait-current", 320, 800);
+
+                    // Switch region tab while in portrait mode and verify rows stay in portrait metrics.
+                    Assert.IsTrue(panel.TrySelectRegion(RpgWorldMapId.RedSaltHarbor));
+                    AssertPortraitCartographyLayout(canvas, modal, header, tabs, summary, rows);
+                    RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "map-cartography-portrait-remote", 320, 800);
+
+                    // Restore 16:9 legacy layout and verify exact legacy metrics.
+                    panel.LayoutForViewportAspect(16f / 9f);
+                    Canvas.ForceUpdateCanvases();
+                    Assert.AreEqual(new Vector2(900f, 510f), modal.sizeDelta);
+                    Assert.AreEqual(18, header.fontSize);
+                    Assert.AreEqual(16, summary.fontSize);
+                    foreach (var text in canvas.GetComponentsInChildren<UnityEngine.UI.Text>())
+                    {
+                        Assert.GreaterOrEqual(text.fontSize, 16, text.name);
+                        Assert.LessOrEqual(text.preferredHeight, text.rectTransform.rect.height + 1f, text.text);
+                    }
+                    RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "map-cartography-legacy-layout", 960, 540);
+                }
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        private static void AssertPortraitCartographyLayout(
+            Canvas canvas,
+            RectTransform modal,
+            UnityEngine.UI.Text header,
+            RectTransform tabs,
+            UnityEngine.UI.Text summary,
+            RectTransform rows)
+        {
+            Canvas.ForceUpdateCanvases();
+            Rect modalRect = modal.rect;
+            var regions = new[] { header.rectTransform, tabs, summary.rectTransform, rows };
+            var bounds = new Bounds[regions.Length];
+            for (int i = 0; i < regions.Length; i++)
+            {
+                bounds[i] = RectTransformUtility.CalculateRelativeRectTransformBounds(modal, regions[i]);
+                Assert.IsTrue(modalRect.Contains(bounds[i].min, true) && modalRect.Contains(bounds[i].max, true),
+                    regions[i].name + " must stay inside portrait modal.");
+                for (int j = 0; j < i; j++)
+                    Assert.IsFalse(bounds[i].Intersects(bounds[j]),
+                        regions[i].name + " overlaps " + regions[j].name);
+            }
+
+            // All 5 tabs must stay inside RegionTabs without overlapping each other.
+            var tabRects = new System.Collections.Generic.List<RectTransform>();
+            foreach (Transform child in tabs)
+                tabRects.Add(child.GetComponent<RectTransform>());
+            Assert.AreEqual(5, tabRects.Count);
+            var tabBounds = new Bounds[tabRects.Count];
+            Rect tabsRect = tabs.rect;
+            for (int i = 0; i < tabRects.Count; i++)
+            {
+                tabBounds[i] = RectTransformUtility.CalculateRelativeRectTransformBounds(tabs, tabRects[i]);
+                Assert.IsTrue(tabsRect.Contains(tabBounds[i].min, true) && tabsRect.Contains(tabBounds[i].max, true),
+                    tabRects[i].name + " must stay inside RegionTabs.");
+                for (int j = 0; j < i; j++)
+                    Assert.IsFalse(tabBounds[i].Intersects(tabBounds[j]),
+                        tabRects[i].name + " overlaps " + tabRects[j].name);
+            }
+
+            // All active rows must stay inside DistrictAndMilestoneRows.
+            foreach (Transform child in rows)
+            {
+                if (!child.gameObject.activeInHierarchy)
+                    continue;
+                var rect = child.GetComponent<RectTransform>();
+                Assert.GreaterOrEqual(rect.anchoredPosition.y - rect.rect.height,
+                    -rows.rect.height - 0.1f, child.name);
+            }
+
+            foreach (var text in canvas.GetComponentsInChildren<UnityEngine.UI.Text>())
+            {
+                Assert.GreaterOrEqual(text.fontSize, 24, text.name + " portrait font too small.");
+                Assert.IsFalse(text.resizeTextForBestFit, text.name + " must not silently shrink text.");
+                Assert.LessOrEqual(text.preferredHeight, text.rectTransform.rect.height + 1f,
+                    text.name + " clips wrapped text in portrait.");
+            }
+        }
     }
 }

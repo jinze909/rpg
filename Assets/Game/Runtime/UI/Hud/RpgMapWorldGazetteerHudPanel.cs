@@ -23,6 +23,10 @@ namespace Rpg.Runtime
     public sealed class RpgMapWorldGazetteerHudPanel : IDisposable
     {
         private const int MaxDisplayedSearchRows = 12;
+        private const float NarrowPortraitAspectThreshold = 0.60f;
+        private static readonly Vector2 LegacyOverviewModalSize = new Vector2(760f, 500f);
+        private static readonly Vector2 LegacySearchModalSize = new Vector2(760f, 552f);
+        private static readonly Vector2 NarrowPortraitModalSize = new Vector2(1220f, 2020f);
 
         private readonly RpgMapSceneBootstrapper _bootstrapper;
         private readonly GameObject _rootObject;
@@ -31,18 +35,31 @@ namespace Rpg.Runtime
         private readonly Text _headerText;
         private readonly Text _statusText;
         private readonly Button _overviewTabButton;
+        private readonly Text _overviewTabLabel;
         private readonly Button _searchTabButton;
+        private readonly Text _searchTabLabel;
         private readonly Button _submitSearchButton;
+        private readonly Text _submitSearchLabel;
         private readonly InputField _keywordInput;
+        private readonly RectTransform _keywordInputRect;
+        private readonly Text _keywordPlaceholder;
+        private readonly Text _keywordValueText;
         private readonly RectTransform _modalRect;
         private readonly RectTransform _rowsRect;
         private readonly Button _toggleScopeButton;
+        private readonly Text _toggleScopeLabel;
         private readonly Button _toggleRouteButton;
+        private readonly Text _toggleRouteLabel;
         private readonly Button _clearSearchButton;
+        private readonly Text _clearSearchLabel;
         private readonly Button _closeButton;
+        private readonly Text _closeButtonLabel;
         private readonly GameObject _searchPager;
+        private readonly RectTransform _searchPagerRect;
         private readonly Button _previousPageButton;
+        private readonly Text _previousPageLabel;
         private readonly Button _nextPageButton;
+        private readonly Text _nextPageLabel;
         private readonly Text _pageLabel;
         private readonly Font _font;
         private readonly List<GameObject> _spawnedRows = new List<GameObject>();
@@ -54,11 +71,13 @@ namespace Rpg.Runtime
         private int _lastSearchHitCount;
         private int _searchPage;
         private int _averageCompletionPercent;
+        private bool _isNarrowPortraitLayout;
         private bool _visible;
         private bool _disposed;
 
         public bool IsVisible => !IsDisposed && _visible;
         public bool IsDisposed => _disposed || _rootObject == null;
+        public bool IsNarrowPortraitLayout => _isNarrowPortraitLayout;
         public RpgMapGazetteerHudTab ActiveTab => _activeTab;
         public string SearchQuery => _searchQuery;
         public bool FilterActiveMapOnly => _filterActiveMapOnly;
@@ -94,7 +113,7 @@ namespace Rpg.Runtime
                 _rootObject.transform,
                 "GazetteerModalBox",
                 new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
-                Vector2.zero, new Vector2(760f, 500f),
+                Vector2.zero, LegacyOverviewModalSize,
                 new Color(0.08f, 0.09f, 0.12f, 0.96f));
             _modalRect = (RectTransform)modal.transform;
 
@@ -119,6 +138,7 @@ namespace Rpg.Runtime
                     _activeTab = RpgMapGazetteerHudTab.RegionOverview;
                     Refresh();
                 });
+            _overviewTabLabel = _overviewTabButton.GetComponentInChildren<Text>();
 
             _searchTabButton = CreateActionButton(
                 modal.transform, "Tab_SearchResults",
@@ -134,8 +154,10 @@ namespace Rpg.Runtime
                     _activeTab = RpgMapGazetteerHudTab.SearchResults;
                     Refresh();
                 });
+            _searchTabLabel = _searchTabButton.GetComponentInChildren<Text>();
 
-            _keywordInput = CreateKeywordInput(modal.transform, _font);
+            _keywordInput = CreateKeywordInput(modal.transform, _font, out _keywordPlaceholder, out _keywordValueText);
+            _keywordInputRect = _keywordInput.GetComponent<RectTransform>();
             _submitSearchButton = CreateActionButton(
                 modal.transform, "SubmitGazetteerSearchButton",
                 new Vector2(0.77f, 0.73f), new Vector2(0.96f, 0.79f),
@@ -144,6 +166,7 @@ namespace Rpg.Runtime
                     if (CanClick(_submitSearchButton) && _keywordInput.IsInteractable())
                         TrySearch(_keywordInput.text);
                 });
+            _submitSearchLabel = _submitSearchButton.GetComponentInChildren<Text>();
 
             _statusText = CreateText(
                 modal.transform,
@@ -169,12 +192,15 @@ namespace Rpg.Runtime
             pagerRect.anchorMax = new Vector2(0.96f, 0.178f);
             pagerRect.offsetMin = pagerRect.offsetMax = Vector2.zero;
             _searchPager = pager;
+            _searchPagerRect = pagerRect;
             _previousPageButton = CreateActionButton(pager.transform, "PreviousSearchPage",
                 new Vector2(0.16f, 0f), new Vector2(0.39f, 1f), "上一页", _font,
                 () => TurnSearchPage(-1, _previousPageButton));
+            _previousPageLabel = _previousPageButton.GetComponentInChildren<Text>();
             _nextPageButton = CreateActionButton(pager.transform, "NextSearchPage",
                 new Vector2(0.61f, 0f), new Vector2(0.84f, 1f), "下一页", _font,
                 () => TurnSearchPage(1, _nextPageButton));
+            _nextPageLabel = _nextPageButton.GetComponentInChildren<Text>();
             _pageLabel = CreateText(pager.transform, "SearchPageLabel",
                 new Vector2(0.39f, 0f), new Vector2(0.61f, 1f), _font, 12,
                 TextAnchor.MiddleCenter, Color.white);
@@ -194,6 +220,7 @@ namespace Rpg.Runtime
                     _searchPage = 0;
                     Refresh();
                 });
+            _toggleScopeLabel = _toggleScopeButton.GetComponentInChildren<Text>();
 
             _toggleRouteButton = CreateActionButton(
                 modal.transform, "ToggleRoutePreferenceButton",
@@ -208,6 +235,7 @@ namespace Rpg.Runtime
 
                     TryToggleSafestRoute();
                 });
+            _toggleRouteLabel = _toggleRouteButton.GetComponentInChildren<Text>();
 
             _clearSearchButton = CreateActionButton(
                 modal.transform, "ClearSearchButton",
@@ -225,6 +253,7 @@ namespace Rpg.Runtime
                     _keywordInput.SetTextWithoutNotify(string.Empty);
                     Refresh();
                 });
+            _clearSearchLabel = _clearSearchButton.GetComponentInChildren<Text>();
 
             _closeButton = CreateActionButton(
                 modal.transform, "CloseGazetteerButton",
@@ -239,10 +268,24 @@ namespace Rpg.Runtime
 
                     Hide();
                 });
+            _closeButtonLabel = _closeButton.GetComponentInChildren<Text>();
 
             _visible = false;
             _rootObject.SetActive(false);
+            ApplyLayoutForViewportAspect(ResolveCurrentViewportAspect());
             Refresh();
+        }
+
+        public void ApplyLayoutForViewportAspect(float viewportAspect)
+        {
+            if (IsDisposed || float.IsNaN(viewportAspect) || float.IsInfinity(viewportAspect) || viewportAspect <= 0f)
+            {
+                return;
+            }
+
+            _isNarrowPortraitLayout = viewportAspect <= NarrowPortraitAspectThreshold;
+            ApplyCurrentLayoutGeometry();
+            RelayoutSpawnedRows();
         }
 
         public bool Show(RpgMapGazetteerHudTab? tab = null)
@@ -259,6 +302,7 @@ namespace Rpg.Runtime
 
             _visible = true;
             _rootObject.SetActive(true);
+            ApplyLayoutForViewportAspect(ResolveCurrentViewportAspect());
             Refresh();
             return true;
         }
@@ -381,11 +425,7 @@ namespace Rpg.Runtime
             bool searching = _activeTab == RpgMapGazetteerHudTab.SearchResults;
             _keywordInput.gameObject.SetActive(searching);
             _submitSearchButton.gameObject.SetActive(searching);
-            _modalRect.sizeDelta = new Vector2(760f, searching ? 552f : 500f);
-            RectTransform status = _statusText.rectTransform;
-            status.anchorMin = new Vector2(0.04f, searching ? 0.67f : 0.72f);
-            status.anchorMax = new Vector2(0.96f, searching ? 0.72f : 0.79f);
-            _rowsRect.anchorMax = new Vector2(0.96f, searching ? 0.66f : 0.71f);
+            ApplyCurrentLayoutGeometry();
 
             RpgMapGrandRuntimeFacade facade = _bootstrapper.Driver.Facade;
             RpgWorldMapId activeMapId = facade.CurrentMapId;
@@ -417,14 +457,14 @@ namespace Rpg.Runtime
             UpdateButtonLabel(_toggleRouteButton, _preferSafestRoute ? "路径：避险优先" : "路径：最短耗时");
             UpdateTabHighlight();
 
+            ResolveRowMetrics(out float rowHeight, out float spacing, out int rowFontSize);
+
             if (_activeTab == RpgMapGazetteerHudTab.RegionOverview)
             {
                 _searchPager.SetActive(false);
                 _statusText.text = "当前所在：" + facade.Session.Host.Layout.Spec.DisplayNameZh +
                                    "｜共收录 4 处 world-map 巨幅区域" +
                                    (_preferSafestRoute ? "｜路径：避险优先" : "｜路径：最短耗时");
-                const float rowHeight = 56f;
-                const float spacing = 8f;
 
                 for (int i = 0; i < cards.Count; i++)
                 {
@@ -438,7 +478,7 @@ namespace Rpg.Runtime
                         ? new Color(0.16f, 0.25f, 0.34f, 0.94f)
                         : new Color(0.12f, 0.14f, 0.20f, 0.90f);
 
-                    SpawnInfoRow("GazetteerRegion_" + c.MapId, i, rowHeight, spacing, line, rowColor);
+                    SpawnInfoRow("GazetteerRegion_" + c.MapId, i, rowHeight, spacing, rowFontSize, line, rowColor);
                 }
             }
             else
@@ -459,8 +499,6 @@ namespace Rpg.Runtime
                                        (_filterActiveMapOnly ? "（仅本境）" : "（四境全图）");
                 }
 
-                const float rowHeight = 20f;
-                const float spacing = 2f;
                 int pageCount = Math.Max(1, 1 + (hits.Count - 1) / MaxDisplayedSearchRows);
                 _searchPage = Mathf.Clamp(_searchPage, 0, pageCount - 1);
                 _searchPager.SetActive(pageCount > 1);
@@ -480,7 +518,7 @@ namespace Rpg.Runtime
                         ? new Color(0.15f, 0.22f, 0.16f, 0.90f)
                         : new Color(0.12f, 0.14f, 0.19f, 0.88f);
 
-                    SpawnInfoRow("GazetteerHit_" + i + "_" + h.Id, i, rowHeight, spacing, line, rowColor);
+                    SpawnInfoRow("GazetteerHit_" + i + "_" + h.Id, i, rowHeight, spacing, rowFontSize, line, rowColor);
                 }
             }
         }
@@ -496,6 +534,185 @@ namespace Rpg.Runtime
             _visible = false;
             ClearRows();
             RpgPresentationMath.DestroySafe(_rootObject);
+        }
+
+        private static float ResolveCurrentViewportAspect()
+        {
+            return Screen.height > 0 ? (float)Screen.width / Screen.height : 16f / 9f;
+        }
+
+        private void ApplyCurrentLayoutGeometry()
+        {
+            bool searching = _activeTab == RpgMapGazetteerHudTab.SearchResults;
+
+            if (_isNarrowPortraitLayout)
+            {
+                _modalRect.sizeDelta = NarrowPortraitModalSize;
+                SetAnchors(_headerText.rectTransform, new Vector2(0.04f, 0.905f), new Vector2(0.96f, 0.975f));
+                _headerText.fontSize = 32;
+
+                SetAnchors(_overviewTabButton.GetComponent<RectTransform>(), new Vector2(0.04f, 0.845f), new Vector2(0.49f, 0.895f));
+                SetAnchors(_searchTabButton.GetComponent<RectTransform>(), new Vector2(0.51f, 0.845f), new Vector2(0.96f, 0.895f));
+                SetFontSize(_overviewTabLabel, 32);
+                SetFontSize(_searchTabLabel, 32);
+
+                SetAnchors(_keywordInputRect, new Vector2(0.04f, 0.780f), new Vector2(0.73f, 0.835f));
+                SetFontSize(_keywordPlaceholder, 28);
+                SetFontSize(_keywordValueText, 28);
+
+                SetAnchors(_submitSearchButton.GetComponent<RectTransform>(), new Vector2(0.75f, 0.780f), new Vector2(0.96f, 0.835f));
+                SetFontSize(_submitSearchLabel, 30);
+
+                SetAnchors(_statusText.rectTransform,
+                    new Vector2(0.04f, searching ? 0.720f : 0.775f),
+                    new Vector2(0.96f, searching ? 0.772f : 0.835f));
+                _statusText.fontSize = searching ? 26 : 28;
+
+                SetAnchors(_rowsRect,
+                    new Vector2(0.04f, searching ? 0.215f : 0.165f),
+                    new Vector2(0.96f, searching ? 0.715f : 0.765f));
+
+                SetAnchors(_searchPagerRect, new Vector2(0.04f, 0.160f), new Vector2(0.96f, 0.205f));
+                SetFontSize(_previousPageLabel, 28);
+                SetFontSize(_nextPageLabel, 28);
+                SetFontSize(_pageLabel, 28);
+
+                SetAnchors(_toggleScopeButton.GetComponent<RectTransform>(), new Vector2(0.04f, 0.088f), new Vector2(0.49f, 0.142f));
+                SetAnchors(_toggleRouteButton.GetComponent<RectTransform>(), new Vector2(0.51f, 0.088f), new Vector2(0.96f, 0.142f));
+                SetAnchors(_clearSearchButton.GetComponent<RectTransform>(), new Vector2(0.04f, 0.022f), new Vector2(0.49f, 0.076f));
+                SetAnchors(_closeButton.GetComponent<RectTransform>(), new Vector2(0.51f, 0.022f), new Vector2(0.96f, 0.076f));
+                SetFontSize(_toggleScopeLabel, 28);
+                SetFontSize(_toggleRouteLabel, 28);
+                SetFontSize(_clearSearchLabel, 28);
+                SetFontSize(_closeButtonLabel, 28);
+            }
+            else
+            {
+                _modalRect.sizeDelta = searching ? LegacySearchModalSize : LegacyOverviewModalSize;
+                SetAnchors(_headerText.rectTransform, new Vector2(0.04f, 0.89f), new Vector2(0.96f, 0.96f));
+                _headerText.fontSize = 15;
+
+                SetAnchors(_overviewTabButton.GetComponent<RectTransform>(), new Vector2(0.04f, 0.80f), new Vector2(0.49f, 0.88f));
+                SetAnchors(_searchTabButton.GetComponent<RectTransform>(), new Vector2(0.51f, 0.80f), new Vector2(0.96f, 0.88f));
+                SetFontSize(_overviewTabLabel, 12);
+                SetFontSize(_searchTabLabel, 12);
+
+                SetAnchors(_keywordInputRect, new Vector2(0.04f, 0.73f), new Vector2(0.75f, 0.79f));
+                SetFontSize(_keywordPlaceholder, 14);
+                SetFontSize(_keywordValueText, 14);
+
+                SetAnchors(_submitSearchButton.GetComponent<RectTransform>(), new Vector2(0.77f, 0.73f), new Vector2(0.96f, 0.79f));
+                SetFontSize(_submitSearchLabel, 12);
+
+                SetAnchors(_statusText.rectTransform,
+                    new Vector2(0.04f, searching ? 0.67f : 0.72f),
+                    new Vector2(0.96f, searching ? 0.72f : 0.79f));
+                _statusText.fontSize = 12;
+
+                SetAnchors(_rowsRect,
+                    new Vector2(0.04f, 0.16f),
+                    new Vector2(0.96f, searching ? 0.66f : 0.71f));
+
+                SetAnchors(_searchPagerRect, new Vector2(0.04f, 0.143f), new Vector2(0.96f, 0.178f));
+                SetFontSize(_previousPageLabel, 12);
+                SetFontSize(_nextPageLabel, 12);
+                SetFontSize(_pageLabel, 12);
+
+                SetAnchors(_toggleScopeButton.GetComponent<RectTransform>(), new Vector2(0.04f, 0.05f), new Vector2(0.29f, 0.13f));
+                SetAnchors(_toggleRouteButton.GetComponent<RectTransform>(), new Vector2(0.31f, 0.05f), new Vector2(0.55f, 0.13f));
+                SetAnchors(_clearSearchButton.GetComponent<RectTransform>(), new Vector2(0.57f, 0.05f), new Vector2(0.75f, 0.13f));
+                SetAnchors(_closeButton.GetComponent<RectTransform>(), new Vector2(0.77f, 0.05f), new Vector2(0.96f, 0.13f));
+                SetFontSize(_toggleScopeLabel, 12);
+                SetFontSize(_toggleRouteLabel, 12);
+                SetFontSize(_clearSearchLabel, 12);
+                SetFontSize(_closeButtonLabel, 12);
+            }
+        }
+
+        private void ResolveRowMetrics(out float rowHeight, out float spacing, out int fontSize)
+        {
+            if (_activeTab == RpgMapGazetteerHudTab.RegionOverview)
+            {
+                if (_isNarrowPortraitLayout)
+                {
+                    rowHeight = 270f;
+                    spacing = 24f;
+                    fontSize = 28;
+                }
+                else
+                {
+                    rowHeight = 56f;
+                    spacing = 8f;
+                    fontSize = 11;
+                }
+            }
+            else
+            {
+                if (_isNarrowPortraitLayout)
+                {
+                    rowHeight = 76f;
+                    spacing = 8f;
+                    fontSize = 24;
+                }
+                else
+                {
+                    rowHeight = 20f;
+                    spacing = 2f;
+                    fontSize = 11;
+                }
+            }
+        }
+
+        private void RelayoutSpawnedRows()
+        {
+            if (_spawnedRows.Count == 0)
+            {
+                return;
+            }
+
+            ResolveRowMetrics(out float rowHeight, out float spacing, out int fontSize);
+            for (int i = 0; i < _spawnedRows.Count; i++)
+            {
+                GameObject row = _spawnedRows[i];
+                if (row == null)
+                {
+                    continue;
+                }
+
+                var rect = row.GetComponent<RectTransform>();
+                if (rect != null)
+                {
+                    rect.anchoredPosition = new Vector2(0f, -(i * (rowHeight + spacing)));
+                    rect.sizeDelta = new Vector2(0f, rowHeight);
+                }
+
+                Text label = row.GetComponentInChildren<Text>(true);
+                if (label != null)
+                {
+                    label.fontSize = fontSize;
+                }
+            }
+        }
+
+        private static void SetAnchors(RectTransform rect, Vector2 anchorMin, Vector2 anchorMax)
+        {
+            if (rect == null)
+            {
+                return;
+            }
+
+            rect.anchorMin = anchorMin;
+            rect.anchorMax = anchorMax;
+            rect.offsetMin = Vector2.zero;
+            rect.offsetMax = Vector2.zero;
+        }
+
+        private static void SetFontSize(Text label, int fontSize)
+        {
+            if (label != null)
+            {
+                label.fontSize = fontSize;
+            }
         }
 
         private void TurnSearchPage(int delta, Button button)
@@ -554,6 +771,7 @@ namespace Rpg.Runtime
             int index,
             float height,
             float spacing,
+            int fontSize,
             string label,
             Color background)
         {
@@ -571,7 +789,7 @@ namespace Rpg.Runtime
                 rowGo.transform,
                 "Label",
                 new Vector2(0.02f, 0.04f), new Vector2(0.98f, 0.96f),
-                _font, 11, TextAnchor.MiddleLeft,
+                _font, fontSize, TextAnchor.MiddleLeft,
                 Color.white);
             text.text = label;
 
@@ -615,7 +833,11 @@ namespace Rpg.Runtime
             return go;
         }
 
-        private static InputField CreateKeywordInput(Transform parent, Font font)
+        private static InputField CreateKeywordInput(
+            Transform parent,
+            Font font,
+            out Text placeholder,
+            out Text value)
         {
             var box = CreateBox(parent, "GazetteerKeywordInput",
                 new Vector2(0.04f, 0.73f), new Vector2(0.75f, 0.79f),
@@ -623,12 +845,12 @@ namespace Rpg.Runtime
                 new Color(0.17f, 0.22f, 0.30f, 0.96f));
             var input = box.AddComponent<InputField>();
             input.targetGraphic = box.GetComponent<Image>();
-            Text placeholder = CreateText(box.transform, "KeywordPlaceholder",
+            placeholder = CreateText(box.transform, "KeywordPlaceholder",
                 new Vector2(0.025f, 0f), new Vector2(0.975f, 1f),
                 font, 14, TextAnchor.MiddleLeft, new Color(0.72f, 0.79f, 0.86f));
             placeholder.text = "输入关键词，如补给箱或地名";
             placeholder.raycastTarget = false;
-            Text value = CreateText(box.transform, "KeywordText",
+            value = CreateText(box.transform, "KeywordText",
                 new Vector2(0.025f, 0f), new Vector2(0.975f, 1f),
                 font, 14, TextAnchor.MiddleLeft, Color.white);
             value.raycastTarget = false;
@@ -662,6 +884,7 @@ namespace Rpg.Runtime
             text.fontSize = fontSize;
             text.alignment = alignment;
             text.color = color;
+            text.resizeTextForBestFit = false;
             return text;
         }
 

@@ -13,7 +13,10 @@ namespace Rpg.Tests.Editor
             return key => values.TryGetValue(key, out int value) ? value : 0;
         }
 
-        private static void SeedM07(Dictionary<string, int> values, bool taoJiRescued)
+        private static void SeedM07(
+            Dictionary<string, int> values,
+            bool taoJiRescued,
+            bool recordReturnVoyage = true)
         {
             Func<string, int> read = Reader(values);
             Action<string, int> write = (k, v) => values[k] = v;
@@ -48,6 +51,8 @@ namespace Rpg.Tests.Editor
                 M07LiangChoice.StayOnIsland,
                 M07YidaChoice.HandToInspector,
                 taoJiRescued: taoJiRescued), read, write), Is.True);
+            if (recordReturnVoyage)
+                Assert.That(M07ExtractionFacts.TryRecordReturnVoyage(read, write), Is.True);
         }
 
         [Test]
@@ -69,7 +74,15 @@ namespace Rpg.Tests.Editor
                 Assert.That(host.TryOpen(), Is.False);
 
                 values.Clear();
-                SeedM07(values, taoJiRescued: true);
+                SeedM07(values, taoJiRescued: true, recordReturnVoyage: false);
+                Assert.That(host.TryOpen(), Is.False,
+                    "ST-06 host must wait for return voyage key 2 (Tao Ji at rudder).");
+
+                values[M07ExtractionFacts.ReturnVoyageKey] = (int)M07ReturnVoyageOutcome.PlayedWithoutTaoJi;
+                Assert.That(host.TryOpen(), Is.False);
+                values[M07ExtractionFacts.ReturnVoyageKey] = 0;
+                Assert.That(M07ExtractionFacts.TryRecordReturnVoyage(read, write), Is.True);
+
                 present = false;
                 Assert.That(host.TryOpen(), Is.False);
 

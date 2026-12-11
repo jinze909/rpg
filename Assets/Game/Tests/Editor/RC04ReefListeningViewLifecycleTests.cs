@@ -1,7 +1,10 @@
 using System;
+using System.Collections.Generic;
 using NUnit.Framework;
 using Rpg.Runtime;
 using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.UI;
 
 namespace Rpg.Tests.Editor
 {
@@ -215,6 +218,261 @@ namespace Rpg.Tests.Editor
                 view1?.Dispose();
                 view2?.Dispose();
                 UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
+        public void PortraitReefListeningScalesReadableTypeAndTouchTargetsInEnglish()
+        {
+            AssertPortraitReefListeningLayout(chinese: false);
+        }
+
+        [Test]
+        public void PortraitReefListeningScalesReadableTypeAndTouchTargetsInChinese()
+        {
+            AssertPortraitReefListeningLayout(chinese: true);
+        }
+
+        [Test]
+        public void MissingPortraitLayoutChildRetiresViewOnResize()
+        {
+            var root = new GameObject("RC04 listening missing border on resize");
+            RC04ReefListeningView view = null;
+            try
+            {
+                var session = new RC04DingYueReefSession();
+                view = new RC04ReefListeningView(root.transform, session, _ => true);
+                Transform border = view.Panel.Find("RC04 listening border");
+                Assert.That(border, Is.Not.Null);
+                UnityEngine.Object.DestroyImmediate(border.gameObject);
+
+                Assert.That(view.IsDisposed, Is.True);
+                Assert.DoesNotThrow(() => view.LayoutForViewportAspect(320f / 800f));
+                Assert.That(view.Panel == null, Is.True);
+            }
+            finally
+            {
+                view?.Dispose();
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        private static void AssertPortraitReefListeningLayout(bool chinese)
+        {
+            var root = new GameObject("RC04 listening portrait regression");
+            string savedLanguage = RpgUiLocalization.Language;
+            RC04ReefListeningView view = null;
+            try
+            {
+                RpgUiLocalization.SetLanguage(chinese ? RpgUiLocalization.Chinese : RpgUiLocalization.English);
+                var session = new RC04DingYueReefSession();
+                view = new RC04ReefListeningView(root.transform, session, _ => true);
+                view.LayoutForViewportAspect(320f / 800f);
+
+                Canvas canvas = view.Heading.GetComponentInParent<Canvas>();
+                string suffix = chinese ? "-zh" : "-en";
+                var nextRect = (RectTransform)view.Pager.NextButton.transform;
+                var nextLabel = view.Pager.NextButton.GetComponentInChildren<Text>(true);
+                var choices = new[] { view.SlowEchoButton, view.FastEchoButton };
+                var choiceLabels = new[]
+                {
+                    choices[0].GetComponentInChildren<Text>(true),
+                    choices[1].GetComponentInChildren<Text>(true)
+                };
+                var approachLabel = view.ApproachButton.GetComponentInChildren<Text>(true);
+
+                Assert.That(view.Panel.sizeDelta, Is.EqualTo(new Vector2(904f, 700f)));
+                Assert.That(view.Heading.fontSize, Is.EqualTo(32));
+                Assert.That(view.Heading.resizeTextMaxSize, Is.EqualTo(32));
+                Assert.That(view.Body.rectTransform.sizeDelta, Is.EqualTo(new Vector2(842f, 320f)));
+                Assert.That(view.Body.fontSize, Is.EqualTo(29));
+                Assert.That(view.Body.resizeTextMaxSize, Is.EqualTo(29));
+                Assert.That(view.Pager.PageText.fontSize, Is.EqualTo(29));
+                Assert.That(nextRect.sizeDelta, Is.EqualTo(new Vector2(180f, 72f)));
+                Assert.That(nextLabel.fontSize, Is.EqualTo(30));
+                Assert.That(nextLabel.resizeTextMaxSize, Is.EqualTo(30));
+                Assert.That(view.Pager.IsReading, Is.True);
+                Assert.That(view.Pager.PageIndex, Is.EqualTo(0));
+
+                AssertNativePortraitRender(canvas,
+                    new[] { view.Pager.NextButton },
+                    new[]
+                    {
+                        (view.Heading, 8, "Heading"),
+                        (nextLabel, 9, "NextLabel")
+                    });
+                RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "rc04-reef-listening-portrait-reading" + suffix, 320, 800);
+
+                view.Pager.NextButton.onClick.Invoke();
+                Assert.That(view.Pager.PageIndex, Is.EqualTo(1));
+                view.Pager.FinishAll();
+                Assert.That(view.Pager.IsReading, Is.False);
+
+                float previousBottom = view.Body.rectTransform.anchoredPosition.y -
+                    view.Body.rectTransform.rect.height / 2f;
+                for (int i = 0; i < choices.Length; i++)
+                {
+                    var rect = (RectTransform)choices[i].transform;
+                    Assert.That(choices[i].gameObject.activeSelf, Is.True);
+                    Assert.That(rect.rect.height / 3f, Is.GreaterThanOrEqualTo(24f));
+                    Assert.That(choiceLabels[i].fontSize, Is.EqualTo(28));
+                    Assert.That(choiceLabels[i].resizeTextMaxSize, Is.EqualTo(28));
+                    float top = rect.anchoredPosition.y + rect.rect.height / 2f;
+                    float bottom = rect.anchoredPosition.y - rect.rect.height / 2f;
+                    Assert.That(top, Is.LessThan(previousBottom));
+                    previousBottom = bottom;
+                }
+                Assert.That(previousBottom, Is.GreaterThan(-view.Panel.rect.height / 2f));
+
+                AssertNativePortraitRender(canvas,
+                    choices,
+                    new[]
+                    {
+                        (view.Heading, 8, "Heading"),
+                        (choiceLabels[0], 8, "SlowEcho"),
+                        (choiceLabels[1], 8, "FastEcho")
+                    });
+                RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "rc04-reef-listening-portrait-choices" + suffix, 320, 800);
+
+                // Restore 16:9 legacy layout and verify exact legacy metrics.
+                view.LayoutForViewportAspect(16f / 9f);
+                Assert.That(view.Panel.sizeDelta, Is.EqualTo(new Vector2(904f, 248f)));
+                Assert.That(view.Heading.fontSize, Is.EqualTo(19));
+                Assert.That(view.Heading.resizeTextMaxSize, Is.EqualTo(19));
+                Assert.That(view.Body.rectTransform.sizeDelta, Is.EqualTo(new Vector2(842f, 91f)));
+                Assert.That(view.Body.fontSize, Is.EqualTo(15));
+                Assert.That(view.Body.resizeTextMaxSize, Is.EqualTo(15));
+                Assert.That(nextRect.sizeDelta, Is.EqualTo(new Vector2(64f, 26f)));
+                Assert.That(nextLabel.fontSize, Is.EqualTo(14));
+                Assert.That(nextLabel.resizeTextMaxSize, Is.EqualTo(14));
+                Assert.That(((RectTransform)view.SlowEchoButton.transform).sizeDelta,
+                    Is.EqualTo(new Vector2(435f, 38f)));
+                Assert.That(((RectTransform)view.FastEchoButton.transform).sizeDelta,
+                    Is.EqualTo(new Vector2(435f, 38f)));
+                Assert.That(((RectTransform)view.ApproachButton.transform).sizeDelta,
+                    Is.EqualTo(new Vector2(492f, 38f)));
+                Assert.That(choiceLabels[0].fontSize, Is.EqualTo(14));
+                Assert.That(choiceLabels[1].fontSize, Is.EqualTo(14));
+                Assert.That(approachLabel.fontSize, Is.EqualTo(14));
+                RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "rc04-reef-listening-legacy-layout" + suffix, 960, 540);
+
+                // Return to portrait and verify 3 rounds advance cleanly to the approach button.
+                view.LayoutForViewportAspect(320f / 800f);
+                for (int r = 0; r < 3; r++)
+                {
+                    view.Pager.FinishAll();
+                    view.SlowEchoButton.onClick.Invoke();
+                }
+                view.Pager.FinishAll();
+                Assert.That(session.TidalWindowLocated, Is.True);
+                Assert.That(view.ApproachButton.gameObject.activeSelf, Is.True);
+                Assert.That(approachLabel.fontSize, Is.EqualTo(28));
+                AssertNativePortraitRender(canvas,
+                    new[] { view.ApproachButton },
+                    new[]
+                    {
+                        (view.Heading, 8, "Heading"),
+                        (approachLabel, 8, "Approach")
+                    });
+            }
+            finally
+            {
+                view?.Dispose();
+                RpgUiLocalization.SetLanguage(savedLanguage);
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        private static void AssertNativePortraitRender(
+            Canvas canvas,
+            Button[] controls,
+            (Text label, int minRenderedPx, string fieldName)[] labels)
+        {
+            if (SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.Null)
+                return;
+            var scaler = canvas.GetComponent<CanvasScaler>();
+            var raycaster = canvas.GetComponent<GraphicRaycaster>();
+            var oldActive = RenderTexture.active;
+            var oldMode = canvas.renderMode;
+            var oldCamera = canvas.worldCamera;
+            float oldDistance = canvas.planeDistance;
+            float oldScale = canvas.scaleFactor;
+            bool oldScaler = scaler.enabled;
+            var probeObject = new GameObject("RC04 listening 320x800 canvas raycast", typeof(Camera));
+            var camera = probeObject.GetComponent<Camera>();
+            RenderTexture target = null;
+            try
+            {
+                target = RenderTexture.GetTemporary(320, 800, 24);
+                camera.enabled = false;
+                camera.clearFlags = CameraClearFlags.SolidColor;
+                camera.cullingMask = 1 << canvas.gameObject.layer;
+                camera.orthographic = true;
+                camera.transform.position = new Vector3(0f, 0f, -10f);
+                camera.targetTexture = target;
+                canvas.renderMode = RenderMode.ScreenSpaceCamera;
+                canvas.worldCamera = camera;
+                canvas.planeDistance = 1f;
+                scaler.enabled = false;
+                canvas.scaleFactor = Mathf.Min(320f / scaler.referenceResolution.x,
+                    800f / scaler.referenceResolution.y);
+                Canvas.ForceUpdateCanvases();
+                camera.Render();
+
+                var corners = new Vector3[4];
+                var hits = new List<RaycastResult>();
+                var data = new PointerEventData(EventSystem.current)
+                    { button = PointerEventData.InputButton.Left };
+                foreach (var button in controls)
+                {
+                    ((RectTransform)button.transform).GetWorldCorners(corners);
+                    Vector2 low = RectTransformUtility.WorldToScreenPoint(camera, corners[0]);
+                    Vector2 high = RectTransformUtility.WorldToScreenPoint(camera, corners[2]);
+                    Assert.That(low.x >= 0f && high.x <= 320f && low.y >= 0f && high.y <= 800f &&
+                        high.y - low.y >= 23.5f, Is.True, button.name + " must fit the evidence viewport.");
+                    foreach (float y in new[] { low.y + 1f, high.y - 1f })
+                    {
+                        data.position = new Vector2((low.x + high.x) * 0.5f, y);
+                        hits.Clear();
+                        raycaster.Raycast(data, hits);
+                        Assert.That(hits, Is.Not.Empty, button.name + " at y=" + y);
+                        GameObject handler = ExecuteEvents.GetEventHandler<IPointerClickHandler>(hits[0].gameObject);
+                        Assert.That(handler, Is.SameAs(button.gameObject), button.name + " at y=" + y);
+                    }
+                }
+
+                foreach (var (label, minRenderedPx, fieldName) in labels)
+                {
+                    var actual = label.cachedTextGenerator;
+                    int renderedFontPx = label.resizeTextForBestFit
+                        ? actual.fontSizeUsedForBestFit
+                        : Mathf.RoundToInt(label.fontSize * canvas.scaleFactor);
+                    Assert.That(renderedFontPx, Is.GreaterThanOrEqualTo(minRenderedPx),
+                        fieldName + " rendered font size must reach portrait readability floor.");
+                    var settings = label.GetGenerationSettings(label.rectTransform.rect.size);
+                    settings.resizeTextForBestFit = false;
+                    settings.fontSize = label.resizeTextForBestFit
+                        ? Mathf.RoundToInt(renderedFontPx / settings.scaleFactor)
+                        : label.fontSize;
+                    settings.verticalOverflow = VerticalWrapMode.Overflow;
+                    var unclipped = new TextGenerator();
+                    Assert.That(unclipped.Populate(label.text, settings), Is.True, fieldName);
+                    Assert.That(actual.characterCountVisible, Is.GreaterThan(0), fieldName);
+                    Assert.That(actual.characterCountVisible, Is.EqualTo(unclipped.characterCountVisible),
+                        fieldName + " must render unclipped at portrait size.");
+                }
+            }
+            finally
+            {
+                RenderTexture.active = oldActive;
+                canvas.renderMode = oldMode;
+                canvas.worldCamera = oldCamera;
+                canvas.planeDistance = oldDistance;
+                canvas.scaleFactor = oldScale;
+                scaler.enabled = oldScaler;
+                Canvas.ForceUpdateCanvases();
+                if (target != null) RenderTexture.ReleaseTemporary(target);
+                UnityEngine.Object.DestroyImmediate(probeObject);
             }
         }
     }

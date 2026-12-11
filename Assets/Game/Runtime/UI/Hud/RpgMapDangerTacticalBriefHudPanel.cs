@@ -21,21 +21,35 @@ namespace Rpg.Runtime
     /// </summary>
     public sealed class RpgMapDangerTacticalBriefHudPanel : IDisposable
     {
+        public const float NarrowPortraitAspectThreshold = 0.60f;
+
+        private static readonly Vector2 LegacyModalSize = new Vector2(760f, 500f);
+        private static readonly Vector2 NarrowPortraitModalSize = new Vector2(1220f, 2020f);
+
         private readonly RpgMapSceneBootstrapper _bootstrapper;
         private readonly Func<string, int> _overrideGetInt;
         private readonly GameObject _rootObject;
         private readonly Canvas _canvas;
+        private readonly RectTransform _modalRect;
+        private readonly RectTransform _ribbonRect;
+        private readonly RectTransform _rowsRect;
         private readonly Transform _rowContainer;
         private readonly Text _headerText;
         private readonly Image _summaryRibbonImage;
         private readonly Text _summaryRibbonText;
         private readonly Button _unclearedTabButton;
+        private readonly Text _unclearedTabText;
         private readonly Button _allZonesTabButton;
+        private readonly Text _allZonesTabText;
         private readonly Button _refreshButton;
+        private readonly Text _refreshButtonText;
         private readonly Button _threatLevelButton;
+        private readonly Text _threatLevelButtonText;
         private readonly Button _tierButton;
+        private readonly Text _tierButtonText;
         private readonly Text _emptyText;
         private readonly Button _closeButton;
+        private readonly Text _closeButtonText;
         private readonly Font _font;
         private readonly List<GameObject> _spawnedRows = new List<GameObject>();
         private RpgMapDangerBriefFilter _activeFilter = RpgMapDangerBriefFilter.UnclearedOnly;
@@ -45,11 +59,13 @@ namespace Rpg.Runtime
         private RpgMapDangerClearancePayoutSummary _lastPayoutSummary;
         private RpgMapFirstClearSummary _lastFirstClearSummary;
         private float _lastElapsedSeconds;
+        private bool _isNarrowPortraitLayout;
         private bool _visible;
         private bool _disposed;
 
         public bool IsVisible => !IsDisposed && _visible;
         public bool IsDisposed => _disposed || _rootObject == null;
+        public bool IsNarrowPortraitLayout => _isNarrowPortraitLayout;
         public RpgMapDangerBriefFilter ActiveFilter => _activeFilter;
         public int MinEffectiveThreatLevel => _minEffectiveThreatLevel;
         public RpgMapThreatTier? TierFilter => _tierFilter;
@@ -90,8 +106,9 @@ namespace Rpg.Runtime
                 _rootObject.transform,
                 "DangerBriefModalBox",
                 new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
-                Vector2.zero, new Vector2(760f, 500f),
+                Vector2.zero, LegacyModalSize,
                 new Color(0.08f, 0.09f, 0.12f, 0.96f));
+            _modalRect = modal.GetComponent<RectTransform>();
 
             _headerText = CreateText(
                 modal.transform,
@@ -114,6 +131,7 @@ namespace Rpg.Runtime
                     _activeFilter = RpgMapDangerBriefFilter.UnclearedOnly;
                     Refresh(_lastElapsedSeconds);
                 });
+            _unclearedTabText = _unclearedTabButton.GetComponentInChildren<Text>(true);
 
             _allZonesTabButton = CreateActionButton(
                 modal.transform, "Tab_AllZones",
@@ -129,6 +147,7 @@ namespace Rpg.Runtime
                     _activeFilter = RpgMapDangerBriefFilter.AllZones;
                     Refresh(_lastElapsedSeconds);
                 });
+            _allZonesTabText = _allZonesTabButton.GetComponentInChildren<Text>(true);
 
             GameObject ribbonBox = CreateBox(
                 modal.transform,
@@ -136,9 +155,9 @@ namespace Rpg.Runtime
                 new Vector2(0.04f, 0.70f), new Vector2(0.96f, 0.78f), new Vector2(0.5f, 0.5f),
                 Vector2.zero, Vector2.zero,
                 new Color(0.16f, 0.24f, 0.30f, 0.94f));
-            var ribbonRect = ribbonBox.GetComponent<RectTransform>();
-            ribbonRect.offsetMin = Vector2.zero;
-            ribbonRect.offsetMax = Vector2.zero;
+            _ribbonRect = ribbonBox.GetComponent<RectTransform>();
+            _ribbonRect.offsetMin = Vector2.zero;
+            _ribbonRect.offsetMax = Vector2.zero;
             _summaryRibbonImage = ribbonBox.GetComponent<Image>();
 
             _summaryRibbonText = CreateText(
@@ -150,11 +169,11 @@ namespace Rpg.Runtime
 
             var rowsGo = new GameObject("DangerZoneRows", typeof(RectTransform));
             rowsGo.transform.SetParent(modal.transform, false);
-            var rowsRect = rowsGo.GetComponent<RectTransform>();
-            rowsRect.anchorMin = new Vector2(0.04f, 0.16f);
-            rowsRect.anchorMax = new Vector2(0.96f, 0.68f);
-            rowsRect.offsetMin = Vector2.zero;
-            rowsRect.offsetMax = Vector2.zero;
+            _rowsRect = rowsGo.GetComponent<RectTransform>();
+            _rowsRect.anchorMin = new Vector2(0.04f, 0.16f);
+            _rowsRect.anchorMax = new Vector2(0.96f, 0.68f);
+            _rowsRect.offsetMin = Vector2.zero;
+            _rowsRect.offsetMax = Vector2.zero;
             _rowContainer = rowsGo.transform;
 
             _emptyText = CreateText(
@@ -172,6 +191,7 @@ namespace Rpg.Runtime
                     if (CanClick(_threatLevelButton))
                         TrySetThreatCriteria(_minEffectiveThreatLevel % 5 + 1, _tierFilter);
                 });
+            _threatLevelButtonText = _threatLevelButton.GetComponentInChildren<Text>(true);
 
             _tierButton = CreateActionButton(
                 modal.transform, "CycleThreatTierButton",
@@ -182,6 +202,7 @@ namespace Rpg.Runtime
                     if (CanClick(_tierButton))
                         TrySetThreatCriteria(_minEffectiveThreatLevel, NextTier(_tierFilter));
                 });
+            _tierButtonText = _tierButton.GetComponentInChildren<Text>(true);
 
             _refreshButton = CreateActionButton(
                 modal.transform, "RefreshDangerBriefButton",
@@ -196,6 +217,7 @@ namespace Rpg.Runtime
 
                     Refresh(_lastElapsedSeconds);
                 });
+            _refreshButtonText = _refreshButton.GetComponentInChildren<Text>(true);
 
             _closeButton = CreateActionButton(
                 modal.transform, "CloseDangerBriefButton",
@@ -210,10 +232,84 @@ namespace Rpg.Runtime
 
                     Hide();
                 });
+            _closeButtonText = _closeButton.GetComponentInChildren<Text>(true);
+
+            ApplyLayoutForViewportAspect(ResolveCurrentViewportAspect());
 
             _visible = false;
             _rootObject.SetActive(false);
             Refresh(0f);
+        }
+
+        public void ApplyLayoutForViewportAspect(float viewportAspect)
+        {
+            if (IsDisposed)
+            {
+                return;
+            }
+
+            bool narrow = !float.IsNaN(viewportAspect) &&
+                          !float.IsInfinity(viewportAspect) &&
+                          viewportAspect > 0f &&
+                          viewportAspect <= NarrowPortraitAspectThreshold;
+            _isNarrowPortraitLayout = narrow;
+
+            if (narrow)
+            {
+                _modalRect.sizeDelta = NarrowPortraitModalSize;
+                SetAnchors(_headerText.rectTransform, new Vector2(0.04f, 0.895f), new Vector2(0.96f, 0.975f));
+                _headerText.fontSize = 34;
+
+                SetAnchors((RectTransform)_unclearedTabButton.transform, new Vector2(0.04f, 0.835f), new Vector2(0.49f, 0.885f));
+                SetAnchors((RectTransform)_allZonesTabButton.transform, new Vector2(0.51f, 0.835f), new Vector2(0.96f, 0.885f));
+                if (_unclearedTabText != null) _unclearedTabText.fontSize = 32;
+                if (_allZonesTabText != null) _allZonesTabText.fontSize = 32;
+
+                SetAnchors(_ribbonRect, new Vector2(0.04f, 0.740f), new Vector2(0.96f, 0.825f));
+                _summaryRibbonText.fontSize = 28;
+
+                SetAnchors(_rowsRect, new Vector2(0.04f, 0.155f), new Vector2(0.96f, 0.730f));
+                SetAnchors(_emptyText.rectTransform, new Vector2(0.04f, 0.420f), new Vector2(0.96f, 0.580f));
+                _emptyText.fontSize = 32;
+
+                SetAnchors((RectTransform)_threatLevelButton.transform, new Vector2(0.04f, 0.092f), new Vector2(0.49f, 0.140f));
+                SetAnchors((RectTransform)_tierButton.transform, new Vector2(0.51f, 0.092f), new Vector2(0.96f, 0.140f));
+                SetAnchors((RectTransform)_refreshButton.transform, new Vector2(0.04f, 0.032f), new Vector2(0.49f, 0.080f));
+                SetAnchors((RectTransform)_closeButton.transform, new Vector2(0.51f, 0.032f), new Vector2(0.96f, 0.080f));
+                if (_threatLevelButtonText != null) _threatLevelButtonText.fontSize = 32;
+                if (_tierButtonText != null) _tierButtonText.fontSize = 32;
+                if (_refreshButtonText != null) _refreshButtonText.fontSize = 32;
+                if (_closeButtonText != null) _closeButtonText.fontSize = 32;
+            }
+            else
+            {
+                _modalRect.sizeDelta = LegacyModalSize;
+                SetAnchors(_headerText.rectTransform, new Vector2(0.04f, 0.89f), new Vector2(0.96f, 0.96f));
+                _headerText.fontSize = 15;
+
+                SetAnchors((RectTransform)_unclearedTabButton.transform, new Vector2(0.04f, 0.80f), new Vector2(0.49f, 0.88f));
+                SetAnchors((RectTransform)_allZonesTabButton.transform, new Vector2(0.51f, 0.80f), new Vector2(0.96f, 0.88f));
+                if (_unclearedTabText != null) _unclearedTabText.fontSize = 12;
+                if (_allZonesTabText != null) _allZonesTabText.fontSize = 12;
+
+                SetAnchors(_ribbonRect, new Vector2(0.04f, 0.70f), new Vector2(0.96f, 0.78f));
+                _summaryRibbonText.fontSize = 12;
+
+                SetAnchors(_rowsRect, new Vector2(0.04f, 0.16f), new Vector2(0.96f, 0.68f));
+                SetAnchors(_emptyText.rectTransform, new Vector2(0.04f, 0.48f), new Vector2(0.96f, 0.62f));
+                _emptyText.fontSize = 14;
+
+                SetAnchors((RectTransform)_threatLevelButton.transform, new Vector2(0.04f, 0.05f), new Vector2(0.26f, 0.13f));
+                SetAnchors((RectTransform)_tierButton.transform, new Vector2(0.28f, 0.05f), new Vector2(0.50f, 0.13f));
+                SetAnchors((RectTransform)_refreshButton.transform, new Vector2(0.52f, 0.05f), new Vector2(0.73f, 0.13f));
+                SetAnchors((RectTransform)_closeButton.transform, new Vector2(0.75f, 0.05f), new Vector2(0.96f, 0.13f));
+                if (_threatLevelButtonText != null) _threatLevelButtonText.fontSize = 12;
+                if (_tierButtonText != null) _tierButtonText.fontSize = 12;
+                if (_refreshButtonText != null) _refreshButtonText.fontSize = 12;
+                if (_closeButtonText != null) _closeButtonText.fontSize = 12;
+            }
+
+            RelayoutSpawnedRows();
         }
 
         public bool Show(RpgMapDangerBriefFilter? filter = null, float elapsedSeconds = 0f)
@@ -231,6 +327,7 @@ namespace Rpg.Runtime
 
             _visible = true;
             _rootObject.SetActive(true);
+            ApplyLayoutForViewportAspect(ResolveCurrentViewportAspect());
             Refresh(elapsedSeconds);
             return true;
         }
@@ -386,15 +483,21 @@ namespace Rpg.Runtime
                 break;
             }
 
-            _threatLevelButton.GetComponentInChildren<Text>(true).text = "最低威胁：" + _minEffectiveThreatLevel;
-            _tierButton.GetComponentInChildren<Text>(true).text = TierLabel(_tierFilter);
+            if (_threatLevelButtonText != null)
+            {
+                _threatLevelButtonText.text = "最低威胁：" + _minEffectiveThreatLevel;
+            }
+            if (_tierButtonText != null)
+            {
+                _tierButtonText.text = TierLabel(_tierFilter);
+            }
             _emptyText.text = _activeFilter == RpgMapDangerBriefFilter.UnclearedOnly && _lastBrief.RemainingDangerZones == 0
                 ? "本境危险区均已首破，切换全境危险区可查看记录。"
                 : "没有符合当前筛选的危险区，请调整威胁等级或类型。";
             _emptyText.gameObject.SetActive(filtered.Count == 0);
 
-            const float rowHeight = 36f;
-            const float spacing = 6f;
+            float rowHeight = _isNarrowPortraitLayout ? 152f : 36f;
+            float spacing = _isNarrowPortraitLayout ? 14f : 6f;
 
             for (int i = 0; i < filtered.Count; i++)
             {
@@ -484,15 +587,69 @@ namespace Rpg.Runtime
             rect.sizeDelta = new Vector2(0f, height);
             rowGo.GetComponent<Image>().color = background;
 
+            Vector2 labelMin = _isNarrowPortraitLayout ? new Vector2(0.025f, 0.04f) : new Vector2(0.02f, 0.04f);
+            Vector2 labelMax = _isNarrowPortraitLayout ? new Vector2(0.975f, 0.96f) : new Vector2(0.98f, 0.96f);
+            int rowFontSize = _isNarrowPortraitLayout ? 28 : 11;
+
             Text text = CreateText(
                 rowGo.transform,
                 "Label",
-                new Vector2(0.02f, 0.04f), new Vector2(0.98f, 0.96f),
-                _font, 11, TextAnchor.MiddleLeft,
+                labelMin, labelMax,
+                _font, rowFontSize, TextAnchor.MiddleLeft,
                 Color.white);
             text.text = label;
 
             _spawnedRows.Add(rowGo);
+        }
+
+        private void RelayoutSpawnedRows()
+        {
+            float rowHeight = _isNarrowPortraitLayout ? 152f : 36f;
+            float spacing = _isNarrowPortraitLayout ? 14f : 6f;
+            Vector2 labelMin = _isNarrowPortraitLayout ? new Vector2(0.025f, 0.04f) : new Vector2(0.02f, 0.04f);
+            Vector2 labelMax = _isNarrowPortraitLayout ? new Vector2(0.975f, 0.96f) : new Vector2(0.98f, 0.96f);
+            int rowFontSize = _isNarrowPortraitLayout ? 28 : 11;
+
+            for (int i = 0; i < _spawnedRows.Count; i++)
+            {
+                GameObject rowGo = _spawnedRows[i];
+                if (rowGo == null)
+                {
+                    continue;
+                }
+
+                var rect = rowGo.GetComponent<RectTransform>();
+                if (rect != null)
+                {
+                    rect.anchoredPosition = new Vector2(0f, -(i * (rowHeight + spacing)));
+                    rect.sizeDelta = new Vector2(0f, rowHeight);
+                }
+
+                Text text = rowGo.GetComponentInChildren<Text>(true);
+                if (text != null)
+                {
+                    SetAnchors(text.rectTransform, labelMin, labelMax);
+                    text.fontSize = rowFontSize;
+                }
+            }
+        }
+
+        private static float ResolveCurrentViewportAspect()
+        {
+            return Screen.height > 0 ? (float)Screen.width / Screen.height : 16f / 9f;
+        }
+
+        private static void SetAnchors(RectTransform rect, Vector2 anchorMin, Vector2 anchorMax)
+        {
+            if (rect == null)
+            {
+                return;
+            }
+
+            rect.anchorMin = anchorMin;
+            rect.anchorMax = anchorMax;
+            rect.offsetMin = Vector2.zero;
+            rect.offsetMax = Vector2.zero;
         }
 
         private void ClearRows()

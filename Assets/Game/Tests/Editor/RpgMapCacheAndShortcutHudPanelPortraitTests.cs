@@ -1,0 +1,94 @@
+using NUnit.Framework;
+using Rpg.Runtime;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace Rpg.Tests.Editor
+{
+    public sealed class RpgMapCacheAndShortcutHudPanelPortraitTests
+    {
+        [Test]
+        public void CacheAndShortcutHudPanel_NarrowPortraitLayout_FitsCachesShortcutsAndRestoresLegacy()
+        {
+            var root = new GameObject("CacheShortcutNarrowPortraitLayout");
+            try
+            {
+                using (var boot = new RpgMapSceneBootstrapper(
+                    initialMapId: RpgWorldMapId.EchoWell,
+                    overrideTileSlices: new Sprite[] { null }))
+                using (var panel = new RpgMapCacheAndShortcutHudPanel(root.transform, boot))
+                {
+                    var canvas = root.transform.Find("MapCacheAndShortcutHudPanel").GetComponent<Canvas>();
+                    var modal = canvas.transform.Find("CacheShortcutModalBox").GetComponent<RectTransform>();
+                    var header = modal.Find("HeaderLabel").GetComponent<Text>();
+                    var summary = modal.Find("SummaryLabel").GetComponent<Text>();
+                    var rows = modal.Find("CacheShortcutRows").GetComponent<RectTransform>();
+                    var cachesTab = modal.Find("Tab_HiddenCaches").GetComponent<RectTransform>();
+                    var shortcutsTab = modal.Find("Tab_Shortcuts").GetComponent<RectTransform>();
+                    var filterBtn = modal.Find("IncompleteFilter").GetComponent<RectTransform>();
+
+                    Assert.IsTrue(panel.Show(RpgMapCacheShortcutTab.HiddenCaches));
+                    panel.ApplyLayoutForViewportAspect(320f / 800f);
+                    Canvas.ForceUpdateCanvases();
+
+                    Assert.IsTrue(panel.IsNarrowPortraitLayout);
+                    Assert.AreEqual(new Vector2(1220f, 2020f), modal.sizeDelta);
+                    Assert.AreEqual(34, header.fontSize);
+                    Assert.AreEqual(28, summary.fontSize);
+                    Assert.Less(cachesTab.anchorMax.x, shortcutsTab.anchorMin.x);
+                    Assert.Greater(cachesTab.anchorMin.y, filterBtn.anchorMax.y);
+                    Assert.AreEqual(0.04f, filterBtn.anchorMin.x, 0.001f);
+                    Assert.AreEqual(0.96f, filterBtn.anchorMax.x, 0.001f);
+
+                    Assert.Greater(panel.DisplayedRowCount, 0);
+                    AssertRowsFit(rows, 26);
+                    RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "map-cache-shortcut-portrait-caches-zh", 320, 800);
+
+                    Assert.IsTrue(panel.TrySelectTab(RpgMapCacheShortcutTab.Shortcuts));
+                    Canvas.ForceUpdateCanvases();
+                    Assert.Greater(panel.DisplayedRowCount, 0);
+                    AssertRowsFit(rows, 28);
+                    RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "map-cache-shortcut-portrait-shortcuts-zh", 320, 800);
+
+                    // Invalid aspect values must not disturb active narrow-portrait state.
+                    panel.ApplyLayoutForViewportAspect(float.NaN);
+                    panel.ApplyLayoutForViewportAspect(float.PositiveInfinity);
+                    panel.ApplyLayoutForViewportAspect(0f);
+                    panel.ApplyLayoutForViewportAspect(-0.4f);
+                    Assert.IsTrue(panel.IsNarrowPortraitLayout);
+
+                    // Restoring 16:9 returns legacy geometry and font sizes cleanly.
+                    panel.ApplyLayoutForViewportAspect(16f / 9f);
+                    Canvas.ForceUpdateCanvases();
+                    Assert.IsFalse(panel.IsNarrowPortraitLayout);
+                    Assert.AreEqual(new Vector2(740f, 490f), modal.sizeDelta);
+                    Assert.AreEqual(15, header.fontSize);
+                    Assert.AreEqual(12, summary.fontSize);
+                    AssertRowsFit(rows, 11);
+                    RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "map-cache-shortcut-legacy-restored-zh", 960, 540);
+                }
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        private static void AssertRowsFit(RectTransform rows, int expectedFontSize)
+        {
+            float previousBottom = 0f;
+            foreach (Transform child in rows)
+            {
+                if (!child.gameObject.activeInHierarchy)
+                    continue;
+                var rect = child.GetComponent<RectTransform>();
+                Assert.LessOrEqual(rect.anchoredPosition.y, previousBottom + 0.1f, child.name);
+                previousBottom = rect.anchoredPosition.y - rect.rect.height;
+                Assert.GreaterOrEqual(previousBottom, -rows.rect.height - 0.1f, child.name);
+                var label = child.Find("Label").GetComponent<Text>();
+                Assert.AreEqual(expectedFontSize, label.fontSize, child.name);
+                Assert.LessOrEqual(label.preferredHeight, label.rectTransform.rect.height + 1f, label.text);
+            }
+        }
+    }
+}

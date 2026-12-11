@@ -16,6 +16,8 @@ namespace Rpg.Runtime
         private readonly M02QiQueNight night;
         private readonly GameObject canvasObject;
         private readonly RectTransform authoredView;
+        private readonly RectTransform backdrop;
+        private readonly RectTransform paper;
         private readonly RpgPixelArtManifest artManifest;
         private readonly Image stageIcon;
         private readonly Text heading;
@@ -28,6 +30,7 @@ namespace Rpg.Runtime
         private Action onFinished;
         private bool delivered;
         private bool disposed;
+        private bool portraitLayout;
 
         /// <summary>Smallest body text size on location (best fit never goes below it).</summary>
         public const int OnLocationMinTextSize = 14;
@@ -42,6 +45,8 @@ namespace Rpg.Runtime
         public bool OnLocation { get; }
 
         public M02QiQueNight Night => night;
+        public RectTransform AuthoredPanel => authoredView;
+        public Text HeadingText => heading;
         public Text Dialogue => dialogue;
         public Image StageIcon => stageIcon;
         public Button ProgressButton => progressButton;
@@ -64,6 +69,10 @@ namespace Rpg.Runtime
             canvasObject = RpgUiTheme.CreateOverlayCanvas(
                 parent, "M02 Qi Que warehouse canvas", 125, out authoredView,
                 new Color(0.04f, 0.06f, 0.08f, 0.98f));
+            backdrop = canvasObject.transform.Find(
+                "M02 Qi Que warehouse canvas backdrop") as RectTransform;
+            paper = authoredView.Find(
+                "M02 Qi Que warehouse canvas paper") as RectTransform;
             if (onLocation)
             {
                 // The lit warehouse door stays on screen in the night town:
@@ -153,7 +162,10 @@ namespace Rpg.Runtime
                 return;
             RpgUiTheme.ApplyViewportAspectScale(authoredView, aspect);
             if (!OnLocation)
+            {
+                ApplyCardLayout(aspect <= 0.60f);
                 return;
+            }
 
             // Re-page larger narrow-screen type into the existing footer-safe box.
             int bodySize = aspect <= 0.6f ? OnLocationPortraitBodyTextSize : OnLocationBodyTextSize;
@@ -162,6 +174,53 @@ namespace Rpg.Runtime
             dialogue.fontSize = bodySize;
             dialogue.resizeTextMaxSize = bodySize;
             pager?.Sync();
+        }
+
+        private void ApplyCardLayout(bool portrait)
+        {
+            if (portraitLayout == portrait)
+                return;
+            portraitLayout = portrait;
+
+            if (backdrop != null)
+                backdrop.sizeDelta = new Vector2(950f, portrait ? 1840f : 530f);
+            authoredView.sizeDelta = new Vector2(960f, portrait ? 1800f : 540f);
+            if (paper != null)
+                paper.sizeDelta = new Vector2(920f, portrait ? 1760f : 515f);
+
+            if (stageIcon != null)
+                SetRect(stageIcon.rectTransform,
+                    portrait ? -344f : -346f, portrait ? 770f : 39f,
+                    portrait ? 120f : 112f, portrait ? 120f : 112f);
+
+            SetRect(heading.rectTransform,
+                portrait ? 72f : 0f, portrait ? 770f : 211f,
+                portrait ? 680f : 835f, portrait ? 100f : 50f);
+            SetType(heading, portrait ? 32 : 25, !portrait);
+
+            SetRect(dialogue.rectTransform,
+                portrait ? 0f : 72f, portrait ? 110f : 39f,
+                portrait ? 840f : 678f, portrait ? 1140f : 265f);
+            dialogue.alignment = portrait ? TextAnchor.UpperLeft : TextAnchor.MiddleLeft;
+            SetType(dialogue, portrait ? 26 : 21, !portrait);
+
+            SetRect((RectTransform)progressButton.transform,
+                0f, portrait ? -642f : -213f,
+                portrait ? 840f : 540f, portrait ? 104f : 55f);
+            SetType(progressLabel, portrait ? 30 : 18, !portrait);
+        }
+
+        private static void SetRect(RectTransform rect, float x, float y, float width, float height)
+        {
+            rect.anchoredPosition = new Vector2(x, y);
+            rect.sizeDelta = new Vector2(width, height);
+        }
+
+        private static void SetType(Text label, int size, bool bestFit)
+        {
+            label.resizeTextForBestFit = bestFit;
+            label.fontSize = size;
+            label.resizeTextMaxSize = size;
         }
 
         public void Refresh()
