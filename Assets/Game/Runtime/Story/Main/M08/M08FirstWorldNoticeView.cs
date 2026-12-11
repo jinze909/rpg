@@ -94,9 +94,11 @@ namespace Rpg.Runtime
             SetType(heading, portrait ? 34 : 19);
 
             SetRect(notice.rectTransform, 0f, portrait ? 314f : 64f, 838f, portrait ? 276f : 58f);
+            notice.resizeTextForBestFit = !portrait;
             SetType(notice, portrait ? 30 : 16);
 
             SetRect(caseList.rectTransform, 0f, portrait ? -110f : -26f, 838f, portrait ? 544f : 105f);
+            caseList.resizeTextForBestFit = !portrait;
             SetType(caseList, portrait ? 30 : 14);
 
             SetRect((RectTransform)acknowledgeButton.transform, 0f, portrait ? -468f : -110f,

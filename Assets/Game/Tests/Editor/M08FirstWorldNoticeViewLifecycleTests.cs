@@ -335,12 +335,16 @@ namespace Rpg.Tests.Editor
                 foreach (var (label, minRenderedPx, fieldName) in labels)
                 {
                     var actual = label.cachedTextGenerator;
-                    int renderedFontPx = actual.fontSizeUsedForBestFit;
+                    int renderedFontPx = label.resizeTextForBestFit
+                        ? actual.fontSizeUsedForBestFit
+                        : Mathf.RoundToInt(label.fontSize * canvas.scaleFactor);
                     Assert.That(renderedFontPx, Is.GreaterThanOrEqualTo(minRenderedPx),
                         fieldName + " rendered font size must reach portrait readability floor.");
                     var settings = label.GetGenerationSettings(label.rectTransform.rect.size);
                     settings.resizeTextForBestFit = false;
-                    settings.fontSize = Mathf.RoundToInt(renderedFontPx / settings.scaleFactor);
+                    settings.fontSize = label.resizeTextForBestFit
+                        ? Mathf.RoundToInt(renderedFontPx / settings.scaleFactor)
+                        : label.fontSize;
                     settings.verticalOverflow = VerticalWrapMode.Overflow;
                     var unclipped = new TextGenerator();
                     Assert.That(unclipped.Populate(label.text, settings), Is.True, fieldName);
