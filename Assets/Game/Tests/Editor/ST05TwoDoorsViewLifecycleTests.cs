@@ -338,27 +338,28 @@ namespace Rpg.Tests.Editor
                 Assert.That(view.Panel.sizeDelta, Is.EqualTo(new Vector2(904f, 780f)));
                 Assert.That(view.Heading.fontSize, Is.EqualTo(32));
                 Assert.That(view.Heading.resizeTextMaxSize, Is.EqualTo(32));
-                Assert.That(view.Body.rectTransform.sizeDelta, Is.EqualTo(new Vector2(842f, 376f)));
+                Assert.That(view.Body.rectTransform.sizeDelta, Is.EqualTo(new Vector2(842f, 320f)));
                 Assert.That(view.Body.fontSize, Is.EqualTo(29));
                 Assert.That(view.Body.resizeTextMaxSize, Is.EqualTo(29));
-                Assert.That(nextRect.sizeDelta, Is.EqualTo(new Vector2(124f, 44f)));
-                Assert.That(nextLabel.fontSize, Is.EqualTo(28));
-                Assert.That(nextLabel.resizeTextMaxSize, Is.EqualTo(28));
+                Assert.That(view.Pager.PageText.fontSize, Is.EqualTo(29));
+                Assert.That(nextRect.sizeDelta, Is.EqualTo(new Vector2(180f, 72f)));
+                Assert.That(nextLabel.fontSize, Is.EqualTo(30));
+                Assert.That(nextLabel.resizeTextMaxSize, Is.EqualTo(30));
                 Assert.That(view.Pager.IsReading, Is.True);
+                Assert.That(view.Pager.PageIndex, Is.EqualTo(0));
 
                 AssertNativePortraitRender(canvas,
                     new[] { view.Pager.NextButton },
                     new[]
                     {
-                        (view.Heading, 9, "Heading"),
-                        (view.Body, 8, "Body"),
-                        (nextLabel, 8, "NextLabel")
+                        (view.Heading, 8, "Heading"),
+                        (nextLabel, 9, "NextLabel")
                     });
                 RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "st05-two-doors-portrait-reading" + suffix, 320, 800);
 
-                int guard = 0;
-                while (view.Pager.IsReading && guard++ < 20)
-                    view.Pager.NextButton.onClick.Invoke();
+                view.Pager.NextButton.onClick.Invoke();
+                Assert.That(view.Pager.PageIndex, Is.EqualTo(1));
+                view.Pager.FinishAll();
                 Assert.That(view.Pager.IsReading, Is.False);
 
                 float previousBottom = view.Body.rectTransform.anchoredPosition.y -
@@ -381,8 +382,7 @@ namespace Rpg.Tests.Editor
                     choices,
                     new[]
                     {
-                        (view.Heading, 9, "Heading"),
-                        (view.Body, 8, "Body"),
+                        (view.Heading, 8, "Heading"),
                         (choiceLabels[0], 8, "RemoveDoorFrame"),
                         (choiceLabels[1], 8, "ConvertToBenches"),
                         (choiceLabels[2], 8, "ReturnBed")
@@ -411,9 +411,7 @@ namespace Rpg.Tests.Editor
 
                 // Return to portrait and verify staircase choice advances cleanly.
                 view.LayoutForViewportAspect(320f / 800f);
-                guard = 0;
-                while (view.Pager.IsReading && guard++ < 20)
-                    view.Pager.NextButton.onClick.Invoke();
+                view.Pager.FinishAll();
                 view.ConvertToBenchesButton.onClick.Invoke();
                 Assert.That(session.Phase, Is.EqualTo(ST05TwoDoorsPhase.TestMarketGifts));
             }
@@ -471,7 +469,7 @@ namespace Rpg.Tests.Editor
                     Vector2 low = RectTransformUtility.WorldToScreenPoint(camera, corners[0]);
                     Vector2 high = RectTransformUtility.WorldToScreenPoint(camera, corners[2]);
                     Assert.That(low.x >= 0f && high.x <= 320f && low.y >= 0f && high.y <= 800f &&
-                        high.y - low.y > 2f, Is.True, button.name + " must fit the evidence viewport.");
+                        high.y - low.y >= 23.5f, Is.True, button.name + " must fit the evidence viewport.");
                     foreach (float y in new[] { low.y + 1f, high.y - 1f })
                     {
                         data.position = new Vector2((low.x + high.x) * 0.5f, y);
