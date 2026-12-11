@@ -381,9 +381,9 @@ namespace Rpg.Runtime
             if (!activeChunks.TryGetValue(chunkCoord, out ChunkHandle handle))
                 return;
             activeChunks.Remove(chunkCoord);
-            DestroySafe(handle.Obj);
-            DestroySafe(handle.Sprite);
-            DestroySafe(handle.Texture);
+            RpgPresentationMath.DestroySafe(handle.Obj);
+            RpgPresentationMath.DestroySafe(handle.Sprite);
+            RpgPresentationMath.DestroySafe(handle.Texture);
         }
 
         private void UpdateLightHaloVisibility(int minTileX, int maxTileX, int minTileY, int maxTileY)
@@ -563,32 +563,25 @@ namespace Rpg.Runtime
             }
         }
 
-        private static void DestroySafe(UnityEngine.Object obj)
-        {
-            if (obj == null) return;
-            if (Application.isPlaying) UnityEngine.Object.Destroy(obj);
-            else UnityEngine.Object.DestroyImmediate(obj);
-        }
-
         public void Dispose()
         {
             if (disposed) return;
             disposed = true;
             foreach (KeyValuePair<Vector2Int, ChunkHandle> kvp in activeChunks)
             {
-                DestroySafe(kvp.Value.Obj);
-                DestroySafe(kvp.Value.Sprite);
-                DestroySafe(kvp.Value.Texture);
+                RpgPresentationMath.DestroySafe(kvp.Value.Obj);
+                RpgPresentationMath.DestroySafe(kvp.Value.Sprite);
+                RpgPresentationMath.DestroySafe(kvp.Value.Texture);
             }
             activeChunks.Clear();
             lightHalos.Clear();
             lightAnchors.Clear();
-            DestroySafe(rootObject);
+            RpgPresentationMath.DestroySafe(rootObject);
             for (int i = 0; i < haloSprites.Count; i++)
-                DestroySafe(haloSprites[i]);
+                RpgPresentationMath.DestroySafe(haloSprites[i]);
             haloSprites.Clear();
             for (int i = 0; i < haloTextures.Count; i++)
-                DestroySafe(haloTextures[i]);
+                RpgPresentationMath.DestroySafe(haloTextures[i]);
             haloTextures.Clear();
         }
     }

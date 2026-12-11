@@ -253,6 +253,10 @@ ADDITIONAL_UNITY_TESTS = {
         "MineCampBackPausesAndRequiresTwoDistinctReturnPresses":
             "Rpg.Tests.Editor.M06MineCampSceneHostLifecycleTests.MineCampBackPausesAndRequiresTwoDistinctReturnPresses",
     },
+    "Assets/Game/Tests/Editor/WhitewaterBridgeDefenseJuiceTests.cs": {
+        "TwoPlayEntriesResetBridgeVfxCachesWithoutReloadingTheDomain":
+            "Rpg.Tests.Editor.WhitewaterBridgeDefenseJuiceTests.TwoPlayEntriesResetBridgeVfxCachesWithoutReloadingTheDomain",
+    },
     "Assets/Game/Tests/Editor/WhitewaterCrossingWorldTests.cs": {
         "LivePrologueRendersTheWorldBehindItsDialogue":
             "Rpg.Tests.Editor.WhitewaterCrossingWorldTests.LivePrologueRendersTheWorldBehindItsDialogue",

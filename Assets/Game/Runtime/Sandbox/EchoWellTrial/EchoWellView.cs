@@ -726,8 +726,7 @@ namespace Rpg.Runtime
                     openGateButton.interactable ? openGateButton : attackButton;
                 actionEventSystem.SetSelectedGameObject(target.gameObject);
             }
-            attackButtonLabel.font = RpgUiLocalization.PresentationFont(
-                Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf"));
+            attackButtonLabel.font = RpgUiLocalization.ResolveUiTextFont();
         }
 
         // ORK may apply a physical step before the next rendered Transform
@@ -1005,8 +1004,7 @@ namespace Rpg.Runtime
                 return;
             while (battleCards.Count < snapshots.Length)
                 battleCards.Add(CreateBattleCard(battleCards.Count));
-            Font font = RpgUiLocalization.PresentationFont(
-                Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf"));
+            Font font = RpgUiLocalization.ResolveUiTextFont();
             int allies = 0;
             foreach (var snapshot in snapshots)
                 if (!snapshot.IsEnemy)
@@ -1467,8 +1465,7 @@ namespace Rpg.Runtime
 
         private void RefreshLocalizedLabels()
         {
-            var displayFont = RpgUiLocalization.PresentationFont(
-                Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf"));
+            var displayFont = RpgUiLocalization.ResolveUiTextFont();
             foreach (var kv in localizedLabels)
             {
                 if (kv.Key == null)

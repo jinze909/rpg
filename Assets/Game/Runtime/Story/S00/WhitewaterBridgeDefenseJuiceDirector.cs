@@ -131,6 +131,17 @@ namespace Rpg.Runtime
 
         private static bool IsFinite(float v) => !float.IsNaN(v) && !float.IsInfinity(v);
 
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStaticState()
+        {
+            instance = null;
+            slashSprite = null;
+            ringSprite = null;
+            wardSprite = null;
+            sparkSprite = null;
+            System.Array.Clear(overheadIntentSprites, 0, overheadIntentSprites.Length);
+        }
+
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void EnsureDirector()
         {
@@ -574,7 +585,7 @@ namespace Rpg.Runtime
 
                 if (fx.Elapsed >= fx.Duration)
                 {
-                    DestroySafe(fx.Root);
+                    RpgPresentationMath.DestroySafe(fx.Root);
                     bursts.RemoveAt(i);
                 }
             }
@@ -969,19 +980,19 @@ namespace Rpg.Runtime
             figureJuices.Clear();
 
             for (int i = 0; i < bursts.Count; i++)
-                DestroySafe(bursts[i]?.Root);
+                RpgPresentationMath.DestroySafe(bursts[i]?.Root);
             bursts.Clear();
 
             for (int i = 0; i < newCommandBadges.Length; i++)
             {
-                DestroySafe(newCommandBadges[i]?.Root);
+                RpgPresentationMath.DestroySafe(newCommandBadges[i]?.Root);
                 newCommandBadges[i] = null;
             }
 
             for (int i = 0; i < overheadIntentMarkers.Length; i++)
             {
                 if (overheadIntentMarkers[i] != null)
-                    DestroySafe(overheadIntentMarkers[i].gameObject);
+                    RpgPresentationMath.DestroySafe(overheadIntentMarkers[i].gameObject);
                 overheadIntentMarkers[i] = null;
             }
 
@@ -1145,13 +1156,6 @@ namespace Rpg.Runtime
             sprite.name = name;
             sprite.hideFlags = HideFlags.DontSave;
             return sprite;
-        }
-
-        private static void DestroySafe(UnityEngine.Object obj)
-        {
-            if (obj == null) return;
-            if (Application.isPlaying) Destroy(obj);
-            else DestroyImmediate(obj);
         }
 
         private void OnDestroy()
