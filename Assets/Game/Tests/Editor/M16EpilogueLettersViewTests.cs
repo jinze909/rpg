@@ -464,6 +464,113 @@ namespace Rpg.Tests.Editor
             }
         }
 
+        [Test]
+        public void NarrowEveningKeepsAllThreeStandingSpotsReadableInEnglish()
+        {
+            AssertNarrowEveningStandingChoices(false);
+        }
+
+        [Test]
+        public void NarrowEveningKeepsAllThreeStandingSpotsReadableInChinese()
+        {
+            AssertNarrowEveningStandingChoices(true);
+        }
+
+        private static void AssertNarrowEveningStandingChoices(bool chinese)
+        {
+            var root = new GameObject("M16 portrait evening regression");
+            string originalLanguage = RpgUiLocalization.Language;
+            try
+            {
+                var values = new Dictionary<string, int>();
+                SeedM15WithCompletedRC01AndST02(values, inscription: M15SteleInscription.KeepOriginal);
+                var read = Reader(values);
+                int confirmations = 0;
+                using (var host = new M16EpilogueHost(root.transform, () => true, () => true,
+                    () => M16RespectAgencyTone.RespectedOthersChoices, read, (key, value) =>
+                    {
+                        values[key] = value;
+                        if (key == M16EpilogueFacts.ConfirmedKey && value == 1) confirmations++;
+                    }))
+                {
+                    RpgUiLocalization.SetLanguage(chinese ? RpgUiLocalization.Chinese : RpgUiLocalization.English);
+                    Assert.That(host.TryOpen(), Is.True);
+                    var view = host.ActiveView;
+                    view.LayoutForViewportAspect(320f / 800f);
+                    view.Pager.FinishAll();
+                    view.ProceedToDeskButton.onClick.Invoke();
+                    view.Pager.FinishAll();
+                    Assert.That(view.Pager.PageText.fontSize, Is.EqualTo(29), "Desk is unchanged.");
+                    view.StepOutsideButton.onClick.Invoke();
+                    Assert.That(host.Session.Phase, Is.EqualTo(M16Phase.FinalStandingAndFadeOut));
+                    var buttons = new[] { view.PierButton, view.SteleButton, view.WorkshopDoorButton };
+                    Canvas canvas = view.Body.GetComponentInParent<Canvas>();
+                    string suffix = chinese ? "-zh" : "-en";
+                    view.Pager.RevealPage();
+                    Assert.That(view.Pager.HasMorePages, Is.True,
+                        "The full authored evening must exercise the reading control.");
+                    string fullText = view.Pager.FullText;
+                    Assert.That(view.Pager.PageText.fontSize, Is.EqualTo(29));
+                    var pagerRow = (RectTransform)view.Pager.NextButton.transform;
+                    var printed = view.Pager.PageText.rectTransform;
+                    Assert.That(pagerRow.anchoredPosition.y + pagerRow.rect.height / 2f,
+                        Is.LessThan(printed.anchoredPosition.y - printed.rect.height / 2f));
+                    AssertNativeDeskEdges(canvas, new[] { view.Pager.NextButton }, buttons);
+                    RpgFrameCapture.CaptureOverlayCanvasAt(canvas,
+                        "m16-evening-narrow-reading" + suffix, 320, 800);
+                    view.Pager.FinishAll();
+
+                    float lowerEdge = pagerRow.anchoredPosition.y - pagerRow.rect.height / 2f;
+                    foreach (Button button in buttons)
+                    {
+                        var rect = (RectTransform)button.transform;
+                        var label = button.GetComponentInChildren<Text>();
+                        Assert.That(button.IsInteractable(), Is.True);
+                        Assert.That(rect.rect.height / 3f, Is.GreaterThanOrEqualTo(24f));
+                        Assert.That(rect.anchoredPosition.x, Is.Zero);
+                        Assert.That(label.fontSize, Is.EqualTo(30));
+                        Assert.That(rect.anchoredPosition.y + rect.rect.height / 2f,
+                            Is.LessThan(lowerEdge), button.name);
+                        lowerEdge = rect.anchoredPosition.y - rect.rect.height / 2f;
+                    }
+                    Assert.That(buttons[0].FindSelectableOnDown(), Is.SameAs(buttons[1]));
+                    Assert.That(buttons[1].FindSelectableOnDown(), Is.SameAs(buttons[2]));
+                    AssertNativeDeskEdges(canvas, buttons);
+                    RpgFrameCapture.CaptureOverlayCanvasAt(canvas,
+                        "m16-evening-narrow-choices" + suffix, 320, 800);
+
+                    // Replay the original geometry at the same pixel scale and in the same scene.
+                    view.LayoutForViewportAspect(16f / 9f);
+                    view.Pager.FinishAll();
+                    Assert.That(view.Pager.FullText, Is.EqualTo(fullText));
+                    Assert.That(((RectTransform)buttons[0].transform).sizeDelta, Is.EqualTo(new Vector2(272f, 38f)));
+                    Assert.That(view.Pager.PageText.fontSize, Is.EqualTo(15));
+                    RpgFrameCapture.CaptureOverlayCanvasAt(canvas,
+                        "m16-evening-legacy-layout" + suffix, 320, 800);
+                    view.LayoutForViewportAspect(320f / 800f);
+                    view.Pager.FinishAll();
+
+                    Assert.That(confirmations, Is.Zero);
+                    view.SteleButton.onClick.Invoke();
+                    Assert.That(host.Session.IsCompleted, Is.True);
+                    Assert.That(host.Session.StandingSpot, Is.EqualTo(M16StandingSpot.MemorialSteleSunset));
+                    Assert.That(confirmations, Is.EqualTo(1));
+                    Assert.That(M16EpilogueFacts.TryRead(read, out var stored), Is.True);
+                    Assert.That(stored.Value.StandingSpot, Is.EqualTo(M16StandingSpot.MemorialSteleSunset));
+                    Assert.That(host.ActiveView, Is.SameAs(view), "Do not dismiss the last line.");
+                    view.Pager.FinishAll();
+                    view.CloseEndingButton.onClick.Invoke();
+                    Assert.That(host.ActiveView, Is.Null);
+                    Assert.That(confirmations, Is.EqualTo(1));
+                }
+            }
+            finally
+            {
+                RpgUiLocalization.SetLanguage(originalLanguage);
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
         private static void AssertNativeDeskEdges(Canvas canvas, Button[] controls, Button[] hidden = null)
         {
             if (SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.Null)
