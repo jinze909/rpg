@@ -60,6 +60,30 @@ namespace Rpg.Tests.Editor
                     Is.False);
                 Assert.That(events.currentSelectedGameObject, Is.SameAs(story.gameObject));
 
+                // Torn data alone cannot Continue, but Begin must protect it.
+                var orphanStore = Maki.Game.Variables;
+                string orphan = M08DockTruthFacts.ShenRelationResponseKey;
+                int originalOrphan = orphanStore.GetInt(orphan);
+                try
+                {
+                    orphanStore.Set(orphan, 2);
+                    yield return null;
+                    Assert.That(entrance.OfferedResumePoint, Is.EqualTo(ReturnStoryResumePoint.None));
+                    Assert.That(entrance.ContinueButton, Is.Null);
+                    Submit(events, story);
+                    Assert.That(entrance.StartOverConfirmationOpen, Is.True);
+                    Assert.That(entrance.IsTitleMenuVisible, Is.True);
+                    entrance.StartOverBackButton.onClick.Invoke();
+                    Assert.That(entrance.StartOverConfirmationOpen, Is.False);
+                    Assert.That(orphanStore.GetInt(orphan), Is.EqualTo(2));
+                    Assert.That(entrance.GetComponentInChildren<WhitewaterPrelude>(true), Is.Null);
+                }
+                finally
+                {
+                    orphanStore.Set(orphan, originalOrphan);
+                }
+                yield return null;
+
                 // A save that committed M07's dock roll call but never closed
                 // the roster of the voyage home.
                 var variables = Maki.Game.Variables;

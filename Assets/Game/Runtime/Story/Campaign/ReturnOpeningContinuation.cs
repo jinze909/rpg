@@ -77,7 +77,33 @@ namespace Rpg.Runtime
         // physical farewell gift must never become facts of the new trip.
         // No new save authority is introduced; the existing Makinom keys
         // are reset before the next route is chosen.
-        public static bool TryResetPreviousOutboundFacts(Action<string, int> setInt)
+        public static bool TryResetPreviousOutboundFacts(Action<string, int> setInt) =>
+            VisitPreviousOutboundResetWrites(setInt);
+
+        public static bool HasPreviousOutboundFacts(Func<string, int> getInt)
+        {
+            if (getInt == null)
+                return false;
+            try
+            {
+                bool hasFacts = false;
+                bool completed = VisitPreviousOutboundResetWrites((key, _) =>
+                {
+                    if (!hasFacts)
+                        hasFacts = getInt(key) != 0;
+                });
+                return hasFacts || !completed;
+            }
+            catch (Exception)
+            {
+                // If the store could not be read, never silently allow replacement.
+                return true;
+            }
+        }
+
+        // This is only a visit to the ordered reset plan. Keep delegated overloads
+        // callback-only; do not read, write or resolve a native variable store here.
+        private static bool VisitPreviousOutboundResetWrites(Action<string, int> setInt)
         {
             if (setInt == null)
                 return false;
