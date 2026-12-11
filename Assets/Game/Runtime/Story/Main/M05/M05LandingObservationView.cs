@@ -193,7 +193,7 @@ namespace Rpg.Runtime
             if (paper != null)
                 paper.sizeDelta = new Vector2(920f, portrait ? 1480f : 515f);
 
-            SetRect(heading.rectTransform, 0f, portrait ? 650f : 214f, 840f, portrait ? 84f : 42f);
+            SetRect(heading.rectTransform, 0f, portrait ? 656f : 214f, 840f, portrait ? 96f : 42f);
             SetType(heading, portrait ? 34 : 24);
 
             SetRect(instructions.rectTransform, 0f, portrait ? 504f : 163f, 840f, portrait ? 176f : 52f);
