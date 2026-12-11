@@ -14,6 +14,8 @@ namespace Rpg.Runtime
     {
         private readonly GameObject canvasObject;
         private readonly RectTransform panel;
+        private readonly RectTransform panelBorder;
+        private readonly RectTransform panelBacking;
         private readonly Text heading;
         private readonly Text body;
         private readonly Button[] buttons = new Button[3];
@@ -24,6 +26,8 @@ namespace Rpg.Runtime
         private Action<ST01TheaterChoice> onSubmit;
         private bool disposed;
         private RpgDialoguePager pager;
+        private readonly Text nextLabel;
+        private bool? portraitLayout;
         private bool submitting;
 
         public RectTransform Panel => panel;
@@ -59,9 +63,9 @@ namespace Rpg.Runtime
             panel.sizeDelta = new Vector2(904f, 256f);
             panel.anchoredPosition = new Vector2(0f, 138f);
 
-            RpgUiTheme.CreatePanel(panel, "ST01 theater border",
+            panelBorder = RpgUiTheme.CreatePanel(panel, "ST01 theater border",
                 new Vector2(904f, 256f), new Color(0.64f, 0.56f, 0.42f, 1f));
-            RpgUiTheme.CreatePanel(panel, "ST01 theater backing",
+            panelBacking = RpgUiTheme.CreatePanel(panel, "ST01 theater backing",
                 new Vector2(900f, 252f), new Color(0.06f, 0.09f, 0.11f, 0.97f));
             Color ink = new Color(0.93f, 0.89f, 0.81f, 1f);
             heading = RpgUiTheme.CreateLabel(panel, 19,
@@ -96,6 +100,8 @@ namespace Rpg.Runtime
                 if (!disposed && !CanvasDestroyed())
                     Refresh();
             }, "Liu Ling", "柳翎", "Old boatman", "老船工");
+            nextLabel = pager.NextButton != null
+                ? pager.NextButton.GetComponentInChildren<Text>(true) : null;
             pager.SpeakerPages = true;
             pager.HoldChoices(buttons);
 
@@ -110,6 +116,50 @@ namespace Rpg.Runtime
             if (disposed || IsDestroyedExternally()) return;
             if (float.IsNaN(aspect) || float.IsInfinity(aspect) || aspect <= 0f) return;
             RpgUiTheme.ApplyViewportAspectScale(panel, aspect);
+            bool portrait = aspect <= 0.60f;
+            if (portraitLayout == portrait)
+                return;
+            portraitLayout = portrait;
+
+            float height = portrait ? 760f : 256f;
+            panel.sizeDelta = panelBorder.sizeDelta = new Vector2(904f, height);
+            panelBacking.sizeDelta = new Vector2(900f, height - 4f);
+            panel.anchoredPosition = new Vector2(0f, portrait ? 390f : 138f);
+
+            SetRect(heading.rectTransform, 0f, portrait ? 332f : 102f, 842f, portrait ? 56f : 28f);
+            SetType(heading, portrait ? 32 : 19);
+
+            SetRect(body.rectTransform, 0f, portrait ? 144f : 37f, 842f, portrait ? 296f : 94f);
+            SetType(body, portrait ? 29 : 14);
+            pager.ReserveNextControlFooter = portrait;
+
+            for (int i = 0; i < buttons.Length; i++)
+            {
+                float x = portrait ? 0f : (-286f + 286f * i);
+                float y = portrait ? (-114f - 86f * i) : -82f;
+                SetRect((RectTransform)buttons[i].transform, x, y,
+                    portrait ? 842f : 276f, portrait ? 72f : 38f);
+                SetType(labels[i], portrait ? 28 : 13);
+            }
+
+            var nextRect = (RectTransform)pager.NextButton.transform;
+            nextRect.pivot = portrait ? new Vector2(1f, 1f) : new Vector2(0.5f, 0.5f);
+            nextRect.sizeDelta = portrait
+                ? new Vector2(180f, 72f) : new Vector2(64f, 26f);
+            SetType(nextLabel, portrait ? 30 : 14);
+            pager.Sync();
+        }
+
+        private static void SetRect(RectTransform rect, float x, float y, float width, float height)
+        {
+            rect.anchoredPosition = new Vector2(x, y);
+            rect.sizeDelta = new Vector2(width, height);
+        }
+
+        private static void SetType(Text label, int size)
+        {
+            label.fontSize = size;
+            label.resizeTextMaxSize = size;
         }
 
         public void Refresh()
@@ -211,7 +261,9 @@ namespace Rpg.Runtime
         private bool CanvasDestroyed()
         {
             if (canvasObject == null || panel == null ||
-                heading == null || body == null)
+                panelBorder == null || panelBacking == null ||
+                heading == null || body == null ||
+                pager == null || pager.NextButton == null || nextLabel == null)
                 return true;
             for (int i = 0; i < buttons.Length; i++)
                 if (buttons[i] == null || labels[i] == null)
