@@ -329,6 +329,7 @@ namespace Rpg.Tests.Editor
                 UnityEngine.Object.DestroyImmediate(root);
             }
         }
+
         [Test]
         public void M07DockRollCallAnswersForTaoJiWhenHerLetterWasDeliveredInM06()
         {
@@ -452,10 +453,20 @@ namespace Rpg.Tests.Editor
                 Assert.That(heroViewportY, Is.GreaterThan(0.6f),
                     $"Hero viewport y {heroViewportY} must sit above the M07 panel.");
 
-                // Ticks, localization refreshes and stray input keep it frozen.
+                // Ticks, a real language change and stray input keep it frozen.
                 for (int i = 0; i < 3; i++)
                     sceneHost.Tick(0.016f);
-                camp.RefreshHud();
+                string previousLanguage = RpgUiLocalization.Language;
+                try
+                {
+                    RpgUiLocalization.SetLanguage(previousLanguage == RpgUiLocalization.Chinese
+                        ? RpgUiLocalization.English : RpgUiLocalization.Chinese);
+                    AssertCampFrozenBehindM07(sceneHost);
+                }
+                finally
+                {
+                    RpgUiLocalization.SetLanguage(previousLanguage);
+                }
                 Assert.That(camp.StepMovement(Vector2.right, 0.5f), Is.False);
                 Assert.That(camp.TryPlaceAtWalkableTile(new Vector2Int(42, 12)), Is.False);
                 Assert.That(camp.FindNearbyInteractableTriggerId(), Is.Null);

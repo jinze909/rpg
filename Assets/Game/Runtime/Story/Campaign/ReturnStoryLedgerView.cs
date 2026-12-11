@@ -19,8 +19,12 @@ namespace Rpg.Runtime
     /// </summary>
     public sealed class ReturnStoryLedgerView : IDisposable
     {
+        private const float PortraitAspectThreshold = 0.60f;
+
         private readonly GameObject canvasObject;
         private readonly RectTransform panel;
+        private readonly RectTransform panelBorder;
+        private readonly RectTransform panelBacking;
         private readonly Text heading;
         private readonly Text body;
         private readonly Button[] tabButtons = new Button[3];
@@ -30,6 +34,7 @@ namespace Rpg.Runtime
         private ReturnStoryProgressSnapshot snapshot;
         private ReturnStoryLedgerTab activeTab = ReturnStoryLedgerTab.MainStory;
         private Action onClosed;
+        private bool portraitLayout;
         private bool disposed;
 
         public RectTransform Panel => panel;
@@ -60,10 +65,10 @@ namespace Rpg.Runtime
             panel.sizeDelta = new Vector2(904f, 256f);
             panel.anchoredPosition = new Vector2(0f, 138f);
 
-            RpgUiTheme.CreatePanel(panel, "Return story ledger border",
-                new Vector2(904f, 256f), new Color(0.66f, 0.59f, 0.46f, 1f));
-            RpgUiTheme.CreatePanel(panel, "Return story ledger backing",
-                new Vector2(900f, 252f), new Color(0.06f, 0.09f, 0.11f, 0.97f));
+            panelBorder = RpgUiTheme.CreatePanel(panel, "Return story ledger border",
+                new Vector2(904f, 256f), new Color(0.66f, 0.59f, 0.46f, 1f)).rectTransform;
+            panelBacking = RpgUiTheme.CreatePanel(panel, "Return story ledger backing",
+                new Vector2(900f, 252f), new Color(0.06f, 0.09f, 0.11f, 0.97f)).rectTransform;
             Color ink = new Color(0.93f, 0.89f, 0.81f, 1f);
 
             heading = RpgUiTheme.CreateLabel(panel, 19,
@@ -80,17 +85,11 @@ namespace Rpg.Runtime
             body.alignment = TextAnchor.UpperLeft;
             body.horizontalOverflow = HorizontalWrapMode.Wrap;
 
-            var positions = new[]
-            {
-                new Vector2(-282f, -74f),
-                new Vector2(0f, -74f),
-                new Vector2(282f, -74f)
-            };
             for (int i = 0; i < 3; i++)
             {
                 int index = i;
                 tabButtons[i] = RpgUiTheme.CreateButton(
-                    panel, "Return story ledger tab " + i, positions[i],
+                    panel, "Return story ledger tab " + i, new Vector2(-282f + 282f * i, -74f),
                     new Vector2(272f, 36f), 13, out tabLabels[i]);
                 tabButtons[i].onClick.AddListener(() => SelectTab((ReturnStoryLedgerTab)index));
             }
@@ -122,7 +121,73 @@ namespace Rpg.Runtime
         {
             if (disposed || IsDestroyedExternally()) return;
             if (float.IsNaN(aspect) || float.IsInfinity(aspect) || aspect <= 0f) return;
+            portraitLayout = aspect <= PortraitAspectThreshold;
+            ApplyLayoutGeometry();
             RpgUiTheme.ApplyViewportAspectScale(panel, aspect);
+        }
+
+        private void ApplyLayoutGeometry()
+        {
+            var closeRect = (RectTransform)closeButton.transform;
+            if (portraitLayout)
+            {
+                panel.sizeDelta = new Vector2(904f, 760f);
+                panel.anchoredPosition = new Vector2(0f, 390f);
+                panelBorder.sizeDelta = new Vector2(904f, 760f);
+                panelBacking.sizeDelta = new Vector2(900f, 756f);
+
+                heading.rectTransform.anchoredPosition = new Vector2(0f, 332f);
+                heading.rectTransform.sizeDelta = new Vector2(842f, 56f);
+                SetType(heading, 32);
+
+                body.rectTransform.anchoredPosition = new Vector2(0f, 152f);
+                body.rectTransform.sizeDelta = new Vector2(842f, 260f);
+                SetType(body, 27);
+
+                for (int i = 0; i < tabButtons.Length; i++)
+                {
+                    var rect = (RectTransform)tabButtons[i].transform;
+                    rect.anchoredPosition = new Vector2(0f, -28f - 86f * i);
+                    rect.sizeDelta = new Vector2(842f, 72f);
+                    SetType(tabLabels[i], 28);
+                }
+
+                closeRect.anchoredPosition = new Vector2(0f, -296f);
+                closeRect.sizeDelta = new Vector2(842f, 72f);
+                SetType(closeLabel, 28);
+                return;
+            }
+
+            panel.sizeDelta = new Vector2(904f, 256f);
+            panel.anchoredPosition = new Vector2(0f, 138f);
+            panelBorder.sizeDelta = new Vector2(904f, 256f);
+            panelBacking.sizeDelta = new Vector2(900f, 252f);
+
+            heading.rectTransform.anchoredPosition = new Vector2(-110f, 102f);
+            heading.rectTransform.sizeDelta = new Vector2(620f, 28f);
+            SetType(heading, 19);
+
+            body.rectTransform.anchoredPosition = new Vector2(0f, 32f);
+            body.rectTransform.sizeDelta = new Vector2(842f, 96f);
+            SetType(body, 14);
+
+            for (int i = 0; i < tabButtons.Length; i++)
+            {
+                var rect = (RectTransform)tabButtons[i].transform;
+                rect.anchoredPosition = new Vector2(-282f + 282f * i, -74f);
+                rect.sizeDelta = new Vector2(272f, 36f);
+                SetType(tabLabels[i], 13);
+            }
+
+            closeRect.anchoredPosition = new Vector2(312f, 102f);
+            closeRect.sizeDelta = new Vector2(180f, 28f);
+            SetType(closeLabel, 12);
+        }
+
+        private static void SetType(Text label, int size)
+        {
+            label.fontSize = size;
+            label.resizeTextMaxSize = size;
         }
 
         public void Refresh()
@@ -241,8 +306,8 @@ namespace Rpg.Runtime
 
         private bool CanvasDestroyed()
         {
-            if (canvasObject == null || panel == null || heading == null || body == null ||
-                closeButton == null || closeLabel == null)
+            if (canvasObject == null || panel == null || panelBorder == null || panelBacking == null ||
+                heading == null || body == null || closeButton == null || closeLabel == null)
                 return true;
             for (int i = 0; i < tabButtons.Length; i++)
             {

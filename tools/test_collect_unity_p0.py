@@ -1439,7 +1439,7 @@ class M06StoryFrameEvidenceTests(unittest.TestCase):
                 if filename != "m07-return-voyage-rudder.png":
                     (story / filename).write_bytes(valid_png)
             self.assertEqual(validate_m06_story_frames(evidence),
-                             ["Missing M06 GameView frame: m07-return-voyage-rudder.png"])
+                             ["Missing M06/M07 GameView frame: m07-return-voyage-rudder.png"])
 
 
 class TrialSceneIndependentFullSuiteTests(unittest.TestCase):
@@ -1597,7 +1597,7 @@ class TrialSceneIndependentFullSuiteTests(unittest.TestCase):
             code, output, report = self.run_collector(root, "verify")
             self.assertEqual(code, 1, output)
             self.assertIn(f"Missing {ORK_UI_MARKER} in editmode.log.", report["errors"])
-            self.assertIn(f"Missing M06 GameView frame: {M06_STORY_FRAMES[0]}",
+            self.assertIn(f"Missing M06/M07 GameView frame: {M06_STORY_FRAMES[0]}",
                           report["errors"])
 
     def test_with_scene_trial_evidence_is_still_required(self):
