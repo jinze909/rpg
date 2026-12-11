@@ -10,7 +10,17 @@ namespace Rpg.Runtime
     /// <summary>A story-local pause overlay; the host owns input context and scene lifetime.</summary>
     internal sealed class RpgStoryPauseView : IDisposable
     {
+        internal const int PauseCanvasSortingOrder = 182;
+
+        private sealed class ModalFocusKeeper : MonoBehaviour
+        {
+            private RpgStoryPauseView owner;
+            internal void Bind(RpgStoryPauseView view) => owner = view;
+            private void LateUpdate() => owner?.KeepModalFocus();
+        }
+
         private readonly GameObject root;
+        private GameObject lastModalSelection;
         private readonly RectTransform page;
         private readonly Text heading;
         private readonly Text detail;
@@ -59,7 +69,7 @@ namespace Rpg.Runtime
             onResume = resume;
             onExit = exit;
             openedFrame = Time.frameCount;
-            root = RpgUiTheme.CreateOverlayCanvas(parent, "Story pause canvas", 130, out page,
+            root = RpgUiTheme.CreateOverlayCanvas(parent, "Story pause canvas", PauseCanvasSortingOrder, out page,
                 backdropColor: Color.clear, paperColor: Color.clear);
             // The card uses the 960x540 safe area, but the modal shield
             // must also cover the added sides/top/bottom on other ratios.
@@ -127,8 +137,40 @@ namespace Rpg.Runtime
             logPanel.SetActive(false);
             LayoutForViewportAspect(aspect);
             Refresh();
+            root.AddComponent<ModalFocusKeeper>().Bind(this);
             RpgLiveUiArtSkinOverhaul.SkinHierarchy(root.transform);
             FocusResume();
+        }
+
+        internal void KeepModalFocus()
+        {
+            if (disposed || root == null || !root.activeInHierarchy)
+                return;
+            EventSystem events = EventSystem.current;
+            if (events == null || events.alreadySelecting)
+                return;
+            GameObject selected = events.currentSelectedGameObject;
+            if (selected != null && selected.activeInHierarchy && selected.transform.IsChildOf(root.transform))
+            {
+                lastModalSelection = selected;
+                return;
+            }
+            if (lastModalSelection != null && lastModalSelection.activeInHierarchy &&
+                lastModalSelection.transform.IsChildOf(root.transform))
+            {
+                Selectable selectable = lastModalSelection.GetComponent<Selectable>();
+                if (selectable == null || selectable.IsInteractable())
+                {
+                    events.SetSelectedGameObject(lastModalSelection);
+                    return;
+                }
+            }
+            Button fallback = IsLogOpen ? logClose : ResumeButton;
+            if (fallback != null && fallback.IsActive() && fallback.IsInteractable())
+            {
+                lastModalSelection = fallback.gameObject;
+                events.SetSelectedGameObject(fallback.gameObject);
+            }
         }
 
         internal void LayoutForViewportAspect(float aspect)
@@ -476,8 +518,15 @@ namespace Rpg.Runtime
         {
             if (disposed || confirming || Time.frameCount == openedFrame)
                 return;
+            EventSystem events = EventSystem.current;
+            bool wasFocused = events != null && events.currentSelectedGameObject == textSpeedButton.gameObject;
             RpgTextSpeed.Cycle();
+            if (disposed)
+                return;
             Refresh();
+            if (wasFocused && EventSystem.current == events && !events.alreadySelecting &&
+                !confirming && !IsLogOpen && textSpeedButton.IsActive() && textSpeedButton.IsInteractable())
+                events.SetSelectedGameObject(textSpeedButton.gameObject);
         }
 
         private void Refresh()
