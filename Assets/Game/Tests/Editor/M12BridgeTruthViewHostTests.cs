@@ -326,6 +326,113 @@ namespace Rpg.Tests.Editor
             RpgFrameCapture.CaptureStoryCanvas(view.Panel.GetComponentInParent<Canvas>(), capture);
         }
 
+        private static void AssertAndCapturePortraitDisclosure(M12BridgeTruthView view, string language,
+            bool expectLinSu)
+        {
+            var caption = language == RpgUiLocalization.Chinese ? "-zh" : "-en";
+            var canvas = view.Panel.GetComponentInParent<Canvas>();
+            var buttons = new[] { view.PublishTruthButton, view.WillingKnowersButton, view.SealTruthButton };
+            var fullText = view.Pager.FullText;
+            view.LayoutForViewportAspect(320f / 800f);
+            view.Pager.RevealPage();
+            Assert.That(view.Pager.HasMorePages, Is.True);
+            Assert.That(view.Pager.PageText.fontSize, Is.EqualTo(29));
+            Assert.That(view.Pager.NextButton.gameObject.activeInHierarchy, Is.True);
+            var body = view.Pager.PageText.rectTransform;
+            var next = (RectTransform)view.Pager.NextButton.transform;
+            Assert.That(next.anchoredPosition.y + next.rect.height / 2f,
+                Is.LessThan(body.anchoredPosition.y - body.rect.height / 2f));
+            foreach (var choice in buttons)
+            {
+                var group = choice.GetComponent<CanvasGroup>();
+                Assert.That(group.alpha, Is.Zero);
+                Assert.That(group.blocksRaycasts, Is.False);
+            }
+            RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "m12-disclosure-portrait-reading" + caption, 320, 800);
+
+            view.Pager.FinishAll();
+            float bottom = next.anchoredPosition.y - next.rect.height / 2f;
+            foreach (var choice in buttons)
+            {
+                var rect = (RectTransform)choice.transform;
+                Assert.That(choice.IsInteractable(), Is.True);
+                Assert.That(rect.rect.height, Is.EqualTo(80f));
+                Assert.That(choice.GetComponentInChildren<UnityEngine.UI.Text>().fontSize, Is.EqualTo(27));
+                Assert.That(rect.anchoredPosition.y + rect.rect.height / 2f, Is.LessThan(bottom));
+                bottom = rect.anchoredPosition.y - rect.rect.height / 2f;
+            }
+            Assert.That(buttons[0].FindSelectableOnDown(), Is.SameAs(buttons[1]));
+            Assert.That(buttons[1].FindSelectableOnDown(), Is.SameAs(buttons[2]));
+            Assert.That(view.LinSuEchoButton.IsActive(), Is.EqualTo(expectLinSu));
+            if (expectLinSu)
+            {
+                var echo = (RectTransform)view.LinSuEchoButton.transform;
+                Assert.That(echo.anchoredPosition.y + echo.rect.height / 2f, Is.LessThan(bottom));
+                Assert.That(view.LinSuEchoButton.IsInteractable(), Is.True);
+                Assert.That(view.LinSuEchoButton.GetComponentInChildren<UnityEngine.UI.Text>().fontSize, Is.EqualTo(26));
+            }
+            RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "m12-disclosure-portrait-choices" + caption, 320, 800);
+
+            view.LayoutForViewportAspect(16f / 9f);
+            view.Pager.FinishAll();
+            Assert.That(view.Pager.FullText, Is.EqualTo(fullText));
+            Assert.That(view.Pager.PageText.fontSize, Is.EqualTo(18));
+            Assert.That(((RectTransform)buttons[0].transform).sizeDelta, Is.EqualTo(new Vector2(272f, 38f)));
+            if (expectLinSu)
+                Assert.That(((RectTransform)view.LinSuEchoButton.transform).sizeDelta, Is.EqualTo(new Vector2(218f, 28f)));
+        }
+
+        [Test]
+        public void PortraitDisclosureKeepsTheChoicesAndOptionalRecallSeparate()
+        {
+            var root = new GameObject("M12 portrait disclosure regression");
+            string previousLanguage = RpgUiLocalization.Language;
+            var values = new Dictionary<string, int>();
+            SeedThroughM11(values, M10HanLedgerUse.TradeForConcessions, seedRC01Completed: true);
+            int writes = 0;
+            var read = Reader(values);
+            try
+            {
+                using (var host = new M12BridgeTruthHost(
+                    root.transform, () => true, () => true, () => true,
+                    () => true, () => true, read,
+                    (key, value) => { values[key] = value; writes++; }))
+                {
+                    Assert.That(host.TryOpen(), Is.True);
+                    var view = host.ActiveView;
+                    view.YouSaidThatLastTimeButton.onClick.Invoke();
+                    view.HearHanAndYiLeiButton.onClick.Invoke();
+                    view.HearJiangShenButton.onClick.Invoke();
+                    view.HearShenLiButton.onClick.Invoke();
+                    Assert.That(host.Session.Phase, Is.EqualTo(M12Phase.TruthDisclosureChoice));
+                    Assert.That(host.Session.LinSuEchoHeard, Is.False);
+                    int before = writes;
+                    foreach (string language in new[] { RpgUiLocalization.English, RpgUiLocalization.Chinese })
+                    {
+                        RpgUiLocalization.SetLanguage(language);
+                        AssertAndCapturePortraitDisclosure(view, language, expectLinSu: true);
+                    }
+                    Assert.That(writes, Is.EqualTo(before));
+                    view.LayoutForViewportAspect(320f / 800f);
+                    view.Pager.FinishAll();
+                    view.LinSuEchoButton.onClick.Invoke();
+                    Assert.That(host.Session.LinSuEchoHeard, Is.True);
+                    Assert.That(host.Session.Phase, Is.EqualTo(M12Phase.TruthDisclosureChoice));
+                    Assert.That(writes, Is.EqualTo(before), "Hearing Lin Su must not settle the choice.");
+                    view.Pager.FinishAll();
+                    view.SealTruthButton.onClick.Invoke();
+                    Assert.That(host.IsCompleted, Is.True);
+                    Assert.That(M12BridgeTruthFacts.TryRead(read, out M12BridgeTruthRecord? saved), Is.True);
+                    Assert.That(saved.Value.LinSuEchoHeard, Is.True);
+                }
+            }
+            finally
+            {
+                RpgUiLocalization.SetLanguage(previousLanguage);
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
         [Test]
         public void FullFlowHandlesAbsentShenLiPublishTruthAndIrrevocableM10DraftOnce()
         {
