@@ -20,6 +20,9 @@ namespace Rpg.Runtime
     {
         private readonly GameObject canvasObject;
         private readonly RectTransform panel;
+        private readonly RectTransform panelBorder;
+        private readonly RectTransform panelBacking;
+        private bool portraitLayout;
         private readonly Text heading;
         private readonly Text summary;
         private readonly Button completePrepButton;
@@ -38,6 +41,7 @@ namespace Rpg.Runtime
         private readonly M13CompanionPresence companions;
         private readonly int openingTableState;
         private readonly RpgDialoguePager pager;
+        private readonly Text nextLabel;
         private Action<M13ApproachRoute> onDepartureRequested;
         private bool answered;
         private bool submitting;
@@ -81,10 +85,10 @@ namespace Rpg.Runtime
             panel.sizeDelta = new Vector2(904f, 256f);
             panel.anchoredPosition = new Vector2(0f, 138f);
 
-            RpgUiTheme.CreatePanel(panel, "M13 departure border",
-                new Vector2(904f, 256f), new Color(0.64f, 0.56f, 0.42f, 1f));
-            RpgUiTheme.CreatePanel(panel, "M13 departure backing",
-                new Vector2(900f, 252f), new Color(0.06f, 0.09f, 0.11f, 0.97f));
+            panelBorder = RpgUiTheme.CreatePanel(panel, "M13 departure border",
+                new Vector2(904f, 256f), new Color(0.64f, 0.56f, 0.42f, 1f)).rectTransform;
+            panelBacking = RpgUiTheme.CreatePanel(panel, "M13 departure backing",
+                new Vector2(900f, 252f), new Color(0.06f, 0.09f, 0.11f, 0.97f)).rectTransform;
             Color ink = new Color(0.93f, 0.89f, 0.81f, 1f);
 
             heading = RpgUiTheme.CreateLabel(panel, 19,
@@ -138,6 +142,7 @@ namespace Rpg.Runtime
                     Refresh();
             }, "Qi Que", "祁雀", "Shen Li", "沈砾", "Oulin", "欧林",
                 "A Yuan", "阿鸢");
+            nextLabel = pager.NextButton.GetComponentInChildren<Text>(true);
             pager.SpeakerPages = true;
             // Preserve the original 78px reading area and reserve 32px
             // for the pager above the two repositioned choice rows.
@@ -157,6 +162,54 @@ namespace Rpg.Runtime
             if (float.IsNaN(aspect) || float.IsInfinity(aspect) || aspect <= 0f)
                 return;
             RpgUiTheme.ApplyViewportAspectScale(panel, aspect);
+            bool portrait = aspect <= 0.60f;
+            if (portraitLayout == portrait) return;
+            portraitLayout = portrait;
+
+            float height = portrait ? 940f : 256f;
+            panel.sizeDelta = panelBorder.sizeDelta = new Vector2(904f, height);
+            panelBacking.sizeDelta = new Vector2(900f, height - 4f);
+            panel.anchoredPosition = new Vector2(0f, height / 2f + 10f);
+            SetRect(heading.rectTransform, 0f, portrait ? 421f : 102f, 842f, portrait ? 54f : 28f);
+            SetType(heading, portrait ? 32 : 19);
+            SetRect(summary.rectTransform, 0f, portrait ? 248f : 28f, 842f, portrait ? 274f : 110f);
+            SetType(summary, portrait ? 29 : 15);
+
+            // Keep the consent action in the preparation group, clear of the
+            // actual departure buttons. It never moves when it becomes visible.
+            PlaceAction(completePrepButton, completePrepLabel, 0, false);
+            PlaceAction(agreeThreeBellsButton, agreeThreeBellsLabel, 1, false);
+            PlaceAction(acceptRiskConsentButton, acceptRiskConsentLabel, 2, false);
+            PlaceAction(routeAButton, routeALabel, 0, true);
+            PlaceAction(routeBButton, routeBLabel, 1, true);
+            PlaceAction(routeCButton, routeCLabel, 2, true);
+
+            var next = pager.NextButton;
+            ((RectTransform)next.transform).sizeDelta = portrait ? new Vector2(124f, 38f) : new Vector2(64f, 26f);
+            SetType(nextLabel, portrait ? 24 : 14);
+            pager.Sync();
+        }
+
+        private void PlaceAction(Button button, Text text, int column, bool departure)
+        {
+            float x = portraitLayout ? 0f : -282f + 282f * column;
+            float y = portraitLayout ? (departure ? -244f - 84f * column : 48f - 88f * column)
+                : departure ? -99f : -55f;
+            SetRect((RectTransform)button.transform, x, y, portraitLayout ? 842f : 272f,
+                portraitLayout ? 72f : departure ? 36f : 34f);
+            SetType(text, portraitLayout ? 28 : 14);
+        }
+
+        private static void SetRect(RectTransform rect, float x, float y, float width, float height)
+        {
+            rect.anchoredPosition = new Vector2(x, y);
+            rect.sizeDelta = new Vector2(width, height);
+        }
+
+        private static void SetType(Text text, int size)
+        {
+            text.fontSize = size;
+            text.resizeTextMaxSize = size;
         }
 
         public void Refresh()
@@ -415,7 +468,8 @@ namespace Rpg.Runtime
 
         private bool CanvasDestroyed()
         {
-            return canvasObject == null || panel == null || heading == null ||
+            return canvasObject == null || panel == null || panelBorder == null || panelBacking == null ||
+                pager == null || pager.NextButton == null || nextLabel == null || heading == null ||
                 summary == null || completePrepButton == null || completePrepLabel == null ||
                 agreeThreeBellsButton == null || agreeThreeBellsLabel == null ||
                 acceptRiskConsentButton == null || acceptRiskConsentLabel == null ||
