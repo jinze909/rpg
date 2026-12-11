@@ -364,10 +364,18 @@ namespace Rpg.Tests.Editor
                     Assert.That(view.VisitWorkshopButton.GetComponentInChildren<Text>().fontSize, Is.EqualTo(30));
                     Assert.That(((RectTransform)view.ProceedToDeskButton.transform).sizeDelta, Is.EqualTo(new Vector2(842f, 80f)));
                     Assert.That(view.ProceedToDeskButton.GetComponentInChildren<Text>().fontSize, Is.EqualTo(30));
+                    var canvas = view.Body.GetComponentInParent<Canvas>();
                     view.Pager.FinishAll();
+                    AssertNativeDeskEdges(canvas, new[]
+                    {
+                        view.VisitWorkshopButton,
+                        view.VisitQiQueButton,
+                        view.VisitOulinAndWestLaneButton,
+                        view.ProceedToDeskButton
+                    });
+                    RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "m16-afternoon-narrow-en", 320, 800);
                     view.ProceedToDeskButton.onClick.Invoke();
                     Assert.That(host.Session.Phase, Is.EqualTo(M16Phase.DeskLettersAndRegister));
-                    var canvas = view.Body.GetComponentInParent<Canvas>();
                     foreach (string language in new[] { RpgUiLocalization.English, RpgUiLocalization.Chinese })
                     {
                         RpgUiLocalization.SetLanguage(language);
@@ -569,6 +577,8 @@ namespace Rpg.Tests.Editor
                     Assert.That(((RectTransform)view.CloseEndingButton.transform).sizeDelta, Is.EqualTo(new Vector2(842f, 80f)));
                     Assert.That(view.CloseEndingButton.GetComponentInChildren<Text>().fontSize, Is.EqualTo(30));
                     view.Pager.FinishAll();
+                    AssertNativeDeskEdges(canvas, new[] { view.CloseEndingButton });
+                    RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "m16-completed-narrow" + suffix, 320, 800);
                     view.CloseEndingButton.onClick.Invoke();
                     Assert.That(host.ActiveView, Is.Null);
                     Assert.That(confirmations, Is.EqualTo(1));
