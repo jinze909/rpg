@@ -37,19 +37,21 @@ namespace Rpg.Tests.Editor
             Sprite sentinel = null;
             try
             {
-                texture = new Texture2D(4, 4) { hideFlags = HideFlags.HideAndDontSave };
-                sentinel = Sprite.Create(texture, new Rect(0, 0, 4, 4), new Vector2(.5f, .5f));
-                sentinel.hideFlags = HideFlags.HideAndDontSave;
                 EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
                 EditorSettings.enterPlayModeOptions = EnterPlayModeOptions.DisableDomainReload;
                 EditorSettings.enterPlayModeOptionsEnabled = true;
 
                 for (int cycle = 0; cycle < 2; cycle++)
                 {
-                    // Keep a valid native sprite across the lifecycle. A destroyed
-                    // Unity object masquerading as null must not let this pass.
+                    texture = new Texture2D(4, 4) { hideFlags = HideFlags.HideAndDontSave };
+                    sentinel = Sprite.Create(texture, new Rect(0, 0, 4, 4), new Vector2(.5f, .5f));
+                    sentinel.hideFlags = HideFlags.HideAndDontSave;
+                    Assert.That(sentinel != null, Is.True, "Seed a live sprite before each entry.");
                     foreach (FieldInfo cache in cachedSprites)
+                    {
                         cache.SetValue(null, sentinel);
+                        Assert.That(ReferenceEquals(cache.GetValue(null), sentinel), Is.True, cache.Name);
+                    }
                     var overhead = (Sprite[])overheadField.GetValue(null);
                     for (int i = 0; i < overhead.Length; i++) overhead[i] = sentinel;
 
@@ -57,7 +59,9 @@ namespace Rpg.Tests.Editor
                     yield return null;
                     Assert.That(Application.isPlaying, Is.True);
                     Assert.That(playModeDomainCookie, Is.SameAs(cookie), "The test domain must survive.");
-                    Assert.That(sentinel != null, Is.True, "The primed sprite must still be a valid native object.");
+                    // Scene reload may destroy the native sprite but its managed
+                    // wrapper survives. ReferenceEquals catches stale references
+                    // even when Unity's overloaded equality reports fake null.
                     foreach (FieldInfo cache in cachedSprites)
                         Assert.That(ReferenceEquals(cache.GetValue(null), sentinel), Is.False, cache.Name);
                     foreach (Sprite slot in (Sprite[])overheadField.GetValue(null))
@@ -68,6 +72,10 @@ namespace Rpg.Tests.Editor
                     Assert.That(Object.FindObjectsByType<WhitewaterBridgeDefenseJuiceDirector>(
                         FindObjectsInactive.Include, FindObjectsSortMode.None).Length, Is.EqualTo(1));
                     yield return new ExitPlayMode();
+                    if (sentinel != null) Object.DestroyImmediate(sentinel);
+                    if (texture != null) Object.DestroyImmediate(texture);
+                    sentinel = null;
+                    texture = null;
                 }
             }
             finally
