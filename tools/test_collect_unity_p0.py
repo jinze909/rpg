@@ -31,7 +31,9 @@ from collect_unity_p0 import (
     TRIAL_MARKERS,
     TRIAL_TESTS,
     M06_STORY_FRAMES,
+    TITLE_CONTINUE_FRAMES,
     validate_m06_story_frames,
+    validate_title_continue_frames,
     expected_tests_for,
     unregistered_unitytest_methods,
     format_performance_summary,
@@ -1442,6 +1444,43 @@ class M06StoryFrameEvidenceTests(unittest.TestCase):
                              ["Missing M06/M07 GameView frame: m07-return-voyage-rudder.png"])
 
 
+class TitleContinueFrameEvidenceTests(unittest.TestCase):
+    @staticmethod
+    def png(width, height):
+        return (
+            b"\x89PNG\r\n\x1a\n" + b"\x00" * 8 +
+            width.to_bytes(4, "big") + height.to_bytes(4, "big") +
+            b"\x00" * 1024
+        )
+
+    def test_requires_each_title_continue_frame_at_its_own_size(self):
+        names = [name for name, _, _ in TITLE_CONTINUE_FRAMES]
+        self.assertIn("entry-title-continue-zh.png", names)
+        self.assertIn("entry-title-continue-portrait-zh.png", names)
+        self.assertIn("entry-title-start-over-zh.png", names)
+        self.assertIn("m07-resumed-voyage-castoff-zh.png", names)
+        self.assertIn("m08-resumed-campaign-entry-zh.png", names)
+        with tempfile.TemporaryDirectory() as directory:
+            evidence = Path(directory)
+            self.assertEqual(len(validate_title_continue_frames(evidence)),
+                             len(TITLE_CONTINUE_FRAMES))
+            story = evidence / "story"
+            story.mkdir()
+            for name, width, height in TITLE_CONTINUE_FRAMES:
+                (story / name).write_bytes(self.png(width, height))
+            self.assertEqual(validate_title_continue_frames(evidence), [])
+
+            # A portrait frame captured at the landscape size is rejected.
+            (story / "entry-title-continue-portrait-zh.png").write_bytes(self.png(960, 540))
+            self.assertEqual(
+                validate_title_continue_frames(evidence),
+                ["Title Continue GameView frame entry-title-continue-portrait-zh.png "
+                 "must be 320x800, got 960x540."])
+            (story / "entry-title-start-over-en.png").unlink()
+            self.assertIn("Missing title Continue GameView frame: entry-title-start-over-en.png",
+                          validate_title_continue_frames(evidence))
+
+
 class TrialSceneIndependentFullSuiteTests(unittest.TestCase):
     """Deleting the EchoWell trial scene must never narrow verify CI."""
 
@@ -1537,6 +1576,10 @@ class TrialSceneIndependentFullSuiteTests(unittest.TestCase):
         png = b"\x89PNG\r\n\x1a\n" + b"\x00" * 8 + struct.pack(">II", 960, 540)
         for filename in M06_STORY_FRAMES:
             (evidence / "story" / filename).write_bytes(png + b"\x00" * 1024)
+        for filename, width, height in TITLE_CONTINUE_FRAMES:
+            (evidence / "story" / filename).write_bytes(
+                b"\x89PNG\r\n\x1a\n" + b"\x00" * 8 + struct.pack(">II", width, height) +
+                b"\x00" * 1024)
         for name in ("test-editor-exit-code.txt", "batch-editor-exit-code.txt"):
             (evidence / name).write_text("0\n")
         (evidence / "editmode.log").write_text("\n".join(self.GENERAL_MARKERS) + "\n")

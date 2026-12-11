@@ -68,6 +68,8 @@ namespace Rpg.Tests.Editor
                 M07LiangChoice.StayOnIsland,
                 M07YidaChoice.HandToInspector,
                 taoJiRescued: false), read, write), Is.True);
+            // M07 ends when the voyage home closes its roster; M08 waits for it.
+            Assert.That(M07ExtractionFacts.TryRecordReturnVoyage(read, write), Is.True);
 
             var winch = new M08FirstWinchOrderSession();
             Assert.That(winch.TryAcquirePart(M08WinchPart.ScrapGear), Is.True);

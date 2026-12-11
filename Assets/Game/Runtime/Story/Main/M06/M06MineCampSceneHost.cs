@@ -14,7 +14,9 @@ namespace Rpg.Runtime
     /// post-M07 ReturnCampaignEntryHost. The camp world, hero and camera stay
     /// frozen behind the M07 panel; once the roll call is settled and the
     /// boat sails (M07's voyage home) the camp world and hero are hidden
-    /// behind M07's sea, and everything is released when M07 ends.
+    /// behind M07's sea, and everything is released when M07 ends. The
+    /// title's Continue reuses the same post-mine-camp flow without the camp
+    /// (TryCreateResume).
     /// </summary>
     public sealed class M06MineCampSceneHost : IDisposable
     {
@@ -104,6 +106,86 @@ namespace Rpg.Runtime
             {
                 Dispose();
                 throw;
+            }
+        }
+
+        // Title Continue: no camp world, hero, camera rig or gameplay input;
+        // only the post-mine-camp flow (M07's voyage home or the campaign
+        // entry) under the UI input context. onExit is attached only once
+        // something is open, so a refused resume never reports an exit.
+        private M06MineCampSceneHost(
+            Transform parent, Func<string, int> getInt, Action<string, int> setInt)
+        {
+            this.parent = parent;
+            this.getInt = getInt;
+            this.setInt = setInt;
+            RpgInputAdapter.SetUiContext();
+            ownsGameplayContext = true;
+        }
+
+        /// <summary>
+        /// Open the story where the title's Continue picks it up: the voyage
+        /// home of a saved extraction whose roster was never closed, or the
+        /// post-M07 campaign entry (next main chapter, else the story ledger).
+        /// The mine camp itself is not rebuilt. Fails closed, without calling
+        /// onExit, when the saved facts no longer name that resume point or
+        /// nothing can be shown; the caller then returns to the title.
+        /// </summary>
+        public static bool TryCreateResume(
+            Transform parent, ReturnStoryResumePoint point,
+            Func<string, int> getInt, Action<string, int> setInt, Action onExit,
+            out M06MineCampSceneHost host)
+        {
+            host = null;
+            if (parent == null) throw new ArgumentNullException(nameof(parent));
+            if (getInt == null) throw new ArgumentNullException(nameof(getInt));
+            if (setInt == null) throw new ArgumentNullException(nameof(setInt));
+            if (onExit == null) throw new ArgumentNullException(nameof(onExit));
+            if (point == ReturnStoryResumePoint.None || ReturnStoryResume.Evaluate(getInt) != point)
+                return false;
+
+            var resumed = new M06MineCampSceneHost(parent, getInt, setInt);
+            try
+            {
+                if (point == ReturnStoryResumePoint.ReturnVoyage)
+                    resumed.OpenResumedReturnVoyage();
+                else
+                    resumed.OpenCampaignEntry();
+            }
+            catch
+            {
+                resumed.Dispose();
+                throw;
+            }
+
+            bool opened = !resumed.disposed &&
+                (resumed.extractionNight?.ActiveView != null ||
+                 (resumed.campaignEntry != null && resumed.campaignEntry.HasAnyActivePanel));
+            if (!opened)
+            {
+                resumed.Dispose();
+                return false;
+            }
+            resumed.onExit = onExit;
+            host = resumed;
+            return true;
+        }
+
+        private void OpenResumedReturnVoyage()
+        {
+            if (disposed || parent == null || extractionNight != null || campaignEntry != null)
+                return;
+            var next = new M07ExtractionNightHost(
+                parent,
+                nightExtractionReady: () =>
+                    !disposed && extractionNight != null && !extractionNight.IsDisposed,
+                taoJiRescuedInScene: TaoJiMetInMineCamp,
+                getInt, setInt);
+            extractionNight = next;
+            if (!next.TryOpenReturnVoyage())
+            {
+                extractionNight = null;
+                next.Dispose();
             }
         }
 
