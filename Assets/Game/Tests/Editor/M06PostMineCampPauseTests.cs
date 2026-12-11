@@ -191,7 +191,7 @@ namespace Rpg.Tests.Editor
             Assert.That(workshop, Is.Not.Null);
             var workshopView = workshop.ActiveView;
             Assert.That(workshopView, Is.Not.Null);
-            var originalPhase = workshopView.Session.Phase;
+            var originalStage = workshopView.Session.Stage;
             var savedBeforePause = new Dictionary<string, int>(values);
             Assert.That(M08WorkshopDepositFacts.TryRead(read, out bool completedBefore), Is.True);
             Assert.That(completedBefore, Is.False, "The workshop order must not already be complete.");
@@ -211,7 +211,7 @@ namespace Rpg.Tests.Editor
 
             Assert.That(sceneHost.IsPaused, Is.False);
             Assert.That(sceneHost.ActiveCampaignEntry.MidgameHub.ActiveWorkshopHost.ActiveView, Is.SameAs(workshopView));
-            Assert.That(workshopView.Session.Phase, Is.EqualTo(originalPhase));
+            Assert.That(workshopView.Session.Stage, Is.EqualTo(originalStage));
             Assert.That(M08WorkshopDepositFacts.TryRead(read, out bool completedAfter), Is.True);
             Assert.That(completedAfter, Is.False, "Resuming pause must not earn the deposit.");
             Assert.That(read(M08WorkshopDepositFacts.CompletedKey), Is.Zero);
