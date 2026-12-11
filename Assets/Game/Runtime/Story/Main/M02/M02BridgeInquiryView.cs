@@ -47,6 +47,10 @@ namespace Rpg.Runtime
         private readonly Image choicePanelFill;
         private Action<M02BridgeEvidence> onCompleted;
         private Action<M02BridgeEvidence> onObserved;
+        private const int OnLocationTextSize = 17;
+        private const int OnLocationPortraitTextSize = 24;
+        private const float NarrowPortraitAspect = 0.60f;
+        private int onLocationBodySize = OnLocationTextSize;
         private bool disposed;
         private bool completed;
         private bool walkingToArchive;
@@ -165,7 +169,7 @@ namespace Rpg.Runtime
                     RpgUiTheme.NameplateSize - new Vector2(16f, 2f),
                     RpgUiTheme.NameplateTextColor);
                 heading.alignment = TextAnchor.MiddleLeft;
-                narrative = RpgUiTheme.CreateLabel(authoredView, 17,
+                narrative = RpgUiTheme.CreateLabel(authoredView, OnLocationTextSize,
                     RpgUiTheme.DialogueTextPosition, RpgUiTheme.DialogueTextSize,
                     RpgUiTheme.DefaultPaperColor);
                 narrative.alignment = TextAnchor.UpperLeft;
@@ -273,9 +277,25 @@ namespace Rpg.Runtime
                 return;
             RpgUiTheme.ApplyViewportAspectScale(authoredView, aspect);
             if (OnLocation)
-                return;
+            {
+                int bodySize = aspect <= NarrowPortraitAspect
+                    ? OnLocationPortraitTextSize : OnLocationTextSize;
+                if (bodySize == onLocationBodySize)
+                    return;
 
-            bool portrait = aspect <= 0.60f;
+                onLocationBodySize = bodySize;
+                narrative.fontSize = narrative.resizeTextMaxSize = bodySize;
+                if (pager != null)
+                {
+                    pager.Sync();
+                    LayoutClueColumn();
+                    if (!completed && !WalkingToArchive)
+                        RpgInputAdapter.KeepDialogFocus(canvasObject.transform, PreferredFocusTarget);
+                }
+                return;
+            }
+
+            bool portrait = aspect <= NarrowPortraitAspect;
             if (portraitLayout == portrait)
                 return;
             portraitLayout = portrait;
