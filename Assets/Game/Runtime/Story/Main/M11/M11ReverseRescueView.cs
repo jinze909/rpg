@@ -16,6 +16,10 @@ namespace Rpg.Runtime
     {
         private readonly GameObject canvasObject;
         private readonly RectTransform panel;
+        private readonly RectTransform panelBorder;
+        private readonly RectTransform panelBacking;
+        private bool narrowViewport;
+        private bool portraitEntry;
         private readonly Text heading;
         private readonly Text body;
         private readonly Button[] choiceButtons = new Button[3];
@@ -67,10 +71,10 @@ namespace Rpg.Runtime
             panel.sizeDelta = new Vector2(904f, 256f);
             panel.anchoredPosition = new Vector2(0f, 138f);
 
-            RpgUiTheme.CreatePanel(panel, "M11 reverse rescue border",
-                new Vector2(904f, 256f), new Color(0.60f, 0.54f, 0.44f, 1f));
-            RpgUiTheme.CreatePanel(panel, "M11 reverse rescue backing",
-                new Vector2(900f, 252f), new Color(0.06f, 0.09f, 0.11f, 0.97f));
+            panelBorder = RpgUiTheme.CreatePanel(panel, "M11 reverse rescue border",
+                new Vector2(904f, 256f), new Color(0.60f, 0.54f, 0.44f, 1f)).rectTransform;
+            panelBacking = RpgUiTheme.CreatePanel(panel, "M11 reverse rescue backing",
+                new Vector2(900f, 252f), new Color(0.06f, 0.09f, 0.11f, 0.97f)).rectTransform;
             Color ink = new Color(0.93f, 0.89f, 0.81f, 1f);
 
             heading = RpgUiTheme.CreateLabel(panel, 19,
@@ -137,11 +141,55 @@ namespace Rpg.Runtime
             if (float.IsNaN(aspect) || float.IsInfinity(aspect) || aspect <= 0f)
                 return;
             RpgUiTheme.ApplyViewportAspectScale(panel, aspect);
+            narrowViewport = aspect <= 0.60f;
+            if (ApplyEntryLayout())
+                pager.Sync();
+        }
+
+        private bool ApplyEntryLayout()
+        {
+            bool portrait = narrowViewport && session.Phase == M11Phase.ThreeBellsAndEntry;
+            if (portraitEntry == portrait) return false;
+            portraitEntry = portrait;
+
+            float height = portrait ? 690f : 256f;
+            panel.sizeDelta = panelBorder.sizeDelta = new Vector2(904f, height);
+            panelBacking.sizeDelta = new Vector2(900f, height - 4f);
+            panel.anchoredPosition = new Vector2(0f, height / 2f + 10f);
+            ApplyPrint(heading, portrait ? 296f : 102f, portrait ? 62f : 28f, portrait ? 32 : 19);
+            ApplyPrint(body, portrait ? 125f : 22f, portrait ? 268f : 120f, portrait ? 29 : 15);
+
+            for (int i = 0; i < choiceButtons.Length; i++)
+            {
+                var rect = (RectTransform)choiceButtons[i].transform;
+                rect.anchoredPosition = portrait ? new Vector2(0f, -86f - 86f * i) : new Vector2(-282f + 282f * i, -72f);
+                rect.sizeDelta = portrait ? new Vector2(842f, 72f) : new Vector2(272f, 38f);
+                SetType(choiceLabels[i], portrait ? 30 : 13);
+            }
+
+            var next = pager.NextButton;
+            ((RectTransform)next.transform).sizeDelta = portrait ? new Vector2(124f, 38f) : new Vector2(64f, 26f);
+            SetType(next.GetComponentInChildren<Text>(true), portrait ? 24 : 14);
+            return true;
+        }
+
+        private static void ApplyPrint(Text label, float y, float height, int size)
+        {
+            label.rectTransform.anchoredPosition = new Vector2(0f, y);
+            label.rectTransform.sizeDelta = new Vector2(842f, height);
+            SetType(label, size);
+        }
+
+        private static void SetType(Text label, int size)
+        {
+            label.fontSize = size;
+            label.resizeTextMaxSize = size;
         }
 
         public void Refresh()
         {
             if (disposed || IsDestroyedExternally()) return;
+            ApplyEntryLayout();
 
             bool zh = RpgUiLocalization.Language == RpgUiLocalization.Chinese;
             Font font = RpgUiLocalization.ResolveUiTextFont();

@@ -1401,7 +1401,7 @@ class M06StoryFrameEvidenceTests(unittest.TestCase):
     def test_requires_real_m06_gameview_pngs_with_expected_dimensions(self):
         with tempfile.TemporaryDirectory() as directory:
             evidence = Path(directory)
-            self.assertEqual(len(validate_m06_story_frames(evidence)), 2)
+            self.assertEqual(len(validate_m06_story_frames(evidence)), len(M06_STORY_FRAMES))
 
             story = evidence / "story"
             story.mkdir()
