@@ -60,6 +60,30 @@ namespace Rpg.Tests.Editor
             Assert.That(view.Session.Stage, Is.EqualTo(M07ExtractionStage.DockRollCall));
         }
 
+        // After the roll call the view stays open for the voyage home; its
+        // rudder page follows the saved Tao Ji answer, and closing the
+        // roster marks the voyage (1 without her, 2 with her at the rudder).
+        private static void SailHome(M07ExtractionNightHost host, M07ExtractionNightView view,
+            bool taoJiAboard, Func<string, int> read)
+        {
+            Assert.That(host.ActiveView, Is.SameAs(view));
+            Assert.That(view.Session.Stage, Is.EqualTo(M07ExtractionStage.ReturnVoyage));
+            view.AdvanceButton.onClick.Invoke();
+            Assert.That(view.Session.VoyagePage, Is.EqualTo(M07ReturnVoyagePage.RudderTenon));
+            RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+            Assert.That(view.Body.text.Contains("家里缺个会修东西的人"), Is.EqualTo(taoJiAboard));
+            Assert.That(view.Body.text.Contains("陶霁"), Is.EqualTo(taoJiAboard));
+            RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+            Assert.That(view.Body.text.Contains("Tao Ji"), Is.EqualTo(taoJiAboard));
+            view.AdvanceButton.onClick.Invoke();
+            view.AdvanceButton.onClick.Invoke();
+            view.AdvanceButton.onClick.Invoke();
+            Assert.That(host.ActiveView, Is.Null);
+            Assert.That(read(M07ExtractionFacts.ReturnVoyageKey), Is.EqualTo(taoJiAboard
+                ? (int)M07ReturnVoyageOutcome.PlayedWithTaoJiAtRudder
+                : (int)M07ReturnVoyageOutcome.PlayedWithoutTaoJi));
+        }
+
         [Test]
         public void DockRollCallSuppressesTaoJiAnswerAndLocksST06WhenScenePredicateIsFalseInBothLanguages()
         {
@@ -94,6 +118,7 @@ namespace Rpg.Tests.Editor
                 Assert.That(saved.HasValue && !saved.Value.TaoJiRescued, Is.True);
                 Assert.That(read(M07ExtractionFacts.TaoJiRescuedKey), Is.Zero);
                 Assert.That(ST06TaoJiHomecomingSession.TryCreateFromSavedFacts(read, out _), Is.False);
+                SailHome(host, view, taoJiAboard: false, read);
             }
             finally
             {
@@ -138,6 +163,7 @@ namespace Rpg.Tests.Editor
                 Assert.That(read(M07ExtractionFacts.TaoJiRescuedKey), Is.EqualTo(1));
                 Assert.That(ST06TaoJiHomecomingSession.TryCreateFromSavedFacts(read, out ST06TaoJiHomecomingSession st06), Is.True);
                 Assert.That(st06, Is.Not.Null);
+                SailHome(host, view, taoJiAboard: true, read);
             }
             finally
             {

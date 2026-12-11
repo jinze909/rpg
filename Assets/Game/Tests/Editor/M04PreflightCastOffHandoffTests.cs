@@ -405,7 +405,44 @@ namespace Rpg.Tests.Editor
                 yield return CaptureM07OverMineCamp(mineCamp, activeMineCamp.CameraRig, owner.transform,
                     "m07-extraction-night-over-camp.png");
 
+                // Settle the night and sail. The roll call commits M07, and
+                // the voyage home shows the boat on the sea card above the
+                // panel instead of the camp (hidden, not yet disposed).
+                M07ExtractionNightView night = activeMineCamp.ActiveExtractionNight.ActiveView;
+                ReadThrough(night.Pager);
+                night.ExecutePlanButton.onClick.Invoke();
+                ReadThrough(night.Pager);
+                night.AdvanceButton.onClick.Invoke();
+                ReadThrough(night.Pager);
+                night.ArrestRusButton.onClick.Invoke();
+                ReadThrough(night.Pager);
+                night.AdvanceButton.onClick.Invoke();
+                ReadThrough(night.Pager);
+                night.LiangStayButton.onClick.Invoke();
+                Assert.That(night.Session.Stage, Is.EqualTo(M07ExtractionStage.ReturnVoyage));
+                Assert.That(activeMineCamp.ActiveExtractionNight.IsCompleted, Is.True);
+                ReadThrough(night.Pager);
+                night.AdvanceButton.onClick.Invoke();
+                Assert.That(night.Session.VoyagePage, Is.EqualTo(M07ReturnVoyagePage.RudderTenon));
+                Assert.That(night.Session.TaoJiAboard, Is.True,
+                    "Tao Ji got her letter in the pump room, so she fixes the rudder tenon.");
+                yield return null;
+                yield return null;
+                Assert.That(activeMineCamp.IsCampHiddenForVoyage, Is.True);
+                Assert.That(activeMineCamp.Exploration, Is.SameAs(mineCamp));
+                Assert.That(mineCamp.ChunkRenderer.RootObject.activeInHierarchy, Is.False);
+                Assert.That(night.VoyageSea, Is.Not.Null);
+                Assert.That(night.VoyageSea.Root.gameObject.activeInHierarchy, Is.True);
+                Assert.That(night.VoyageSea.FaintSound.gameObject.activeSelf, Is.False);
+                yield return new WaitForEndOfFrame();
+                CaptureStoryGameView(owner.transform, "m07-return-voyage-rudder.png",
+                    mineCamp.HeroVisual.ActorObject.transform.position, "M07 ", false);
+
+                // Leaving mid-voyage exits like an abandoned M07: the record
+                // committed at the roll call stays, the voyage home is unplayed.
                 activeMineCamp.Exit();
+                Assert.That(vars.GetInt(M07ExtractionFacts.ConfirmedKey), Is.EqualTo(1));
+                Assert.That(vars.GetInt(M07ExtractionFacts.ReturnVoyageKey), Is.Zero);
                 Assert.That(deliveries, Is.EqualTo(1));
                 Assert.That(continuation.ActiveMineCamp, Is.Null);
 
