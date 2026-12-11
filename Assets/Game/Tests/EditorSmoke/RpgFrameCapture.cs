@@ -204,10 +204,22 @@ namespace Rpg.Runtime
                 RenderTexture.active = target;
                 GL.Clear(true, true, Color.black);
                 RenderTexture.active = previousActive;
+                void ReportCompositionGeometry(string checkpoint)
+                {
+                    if (overlayCanvas == null) return;
+                    Debug.Log($"RPG_NATIVE_COMPOSITION {stage} {checkpoint} screen={Screen.width}x{Screen.height} target={target.width}x{target.height} " +
+                        $"cameraRect={camera.pixelRect} lens={camera.orthographicSize:R} projection={camera.projectionMatrix.m00:R},{camera.projectionMatrix.m11:R} " +
+                        $"canvasRect={overlayCanvas.pixelRect} rootRect={((RectTransform)overlayCanvas.transform).rect} mode={overlayCanvas.renderMode} scale={overlayCanvas.scaleFactor:R}");
+                }
                 if (overlayCanvas != null)
                 {
                     Require(scaler != null && overlayCanvas.isActiveAndEnabled && overlayCanvas.isRootCanvas,
                         $"Native composition needs the active authored root Canvas and scaler: {stage}");
+                    ReportCompositionGeometry("before-native-warmup");
+                    // Resolve the live Pixel Perfect camera against this real
+                    // destination before sizing the screen-camera Canvas.
+                    camera.Render();
+                    ReportCompositionGeometry("after-native-warmup");
                     overlayCanvas.renderMode = RenderMode.ScreenSpaceCamera;
                     overlayCanvas.worldCamera = camera;
                     overlayCanvas.planeDistance = 1f;
@@ -215,11 +227,13 @@ namespace Rpg.Runtime
                     overlayCanvas.scaleFactor = Mathf.Min(width / scaler.referenceResolution.x,
                         height / scaler.referenceResolution.y);
                     FinishStoryCaptureLayout(overlayCanvas);
+                    ReportCompositionGeometry("canvas-ready");
                 }
                 // Do not prescribe a viewport or replace the orthographic lens.
                 // Unlike the logical-layout frame, this probe leaves URP crop on.
                 camera.Render();
-                inspectRenderedCamera?.Invoke(camera);
+                ReportCompositionGeometry("after-composed-render");
+                if (overlayCanvas == null) inspectRenderedCamera?.Invoke(camera);
                 RenderTexture.active = target;
                 frame.ReadPixels(new Rect(0, 0, width, height), 0, 0);
                 frame.Apply();
@@ -248,6 +262,7 @@ namespace Rpg.Runtime
                 const string directory = "artifacts/p0/story";
                 Directory.CreateDirectory(directory);
                 File.WriteAllBytes(Path.Combine(directory, stage + ".png"), frame.EncodeToPNG());
+                if (overlayCanvas != null) inspectRenderedCamera?.Invoke(camera);
             }
             finally
             {
