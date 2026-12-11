@@ -44,6 +44,7 @@ namespace Rpg.Runtime
         private bool submitting;
         private bool disposed;
         private RpgDialoguePager pager;
+        private readonly Text nextLabel;
         // In play, the ending page ignores Continue for a moment after it
         // (or its last page) appears, so a double click or mashed Submit
         // cannot close the stele result before it is read.
@@ -147,6 +148,7 @@ namespace Rpg.Runtime
             // Keep the 84px reading area, with a separate footer above the
             // two rows of memorial choices.
             pager.ReserveNextControlFooter = true;
+            nextLabel = pager.NextButton.GetComponentInChildren<Text>(true);
             pager.HoldChoices(choiceButtons);
             pager.PageTurned += HandlePageTurned;
             if (step == M15RollCallViewStep.Completed)
@@ -192,6 +194,11 @@ namespace Rpg.Runtime
             body.rectTransform.sizeDelta = new Vector2(842f, expand ? 130f : 116f);
             body.fontSize = expand ? 20 : 15;
             body.resizeTextMaxSize = body.fontSize;
+            nextLabel.fontSize = nextLabel.resizeTextMaxSize = expand ? 20 : 14;
+            // More room for the non-raycast label only; the pager owns the
+            // original 64 x 26 button, focus target and footer placement.
+            nextLabel.rectTransform.offsetMin = expand ? new Vector2(-10f, -2f) : new Vector2(10f, 2f);
+            nextLabel.rectTransform.offsetMax = expand ? new Vector2(10f, 2f) : new Vector2(-10f, -2f);
             for (int i = 0; i < choiceButtons.Length; i++)
             {
                 RectTransform choice = (RectTransform)choiceButtons[i].transform;
@@ -652,6 +659,7 @@ namespace Rpg.Runtime
         private bool CanvasDestroyed()
         {
             if (canvasObject == null || panel == null || panelBorder == null || panelBacking == null ||
+                pager == null || pager.NextButton == null || nextLabel == null ||
                 heading == null || body == null || previousButton == null || previousLabel == null)
                 return true;
             for (int i = 0; i < choiceButtons.Length; i++)
