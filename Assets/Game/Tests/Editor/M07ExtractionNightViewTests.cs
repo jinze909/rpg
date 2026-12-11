@@ -181,7 +181,7 @@ namespace Rpg.Tests.Editor
 
                 Assert.That(saves, Is.EqualTo(1));
                 AssertStageArt(view, "m07_boarding_gangway_raised", "m07_berth_tag_boarded");
-                Assert.That(session.Stage, Is.EqualTo(M07ExtractionStage.Completed));
+                Assert.That(session.Stage, Is.EqualTo(M07ExtractionStage.ReturnVoyage));
                 Assert.That(M07ExtractionFacts.TryRead(read, out M07ExtractionRecord? saved), Is.True);
                 Assert.That(saved.HasValue, Is.True);
                 Assert.That(saved.Value.LowerLevelEvacuatedCount, Is.EqualTo(500));
@@ -305,7 +305,7 @@ namespace Rpg.Tests.Editor
                 view.LiangStayButton.onClick.Invoke();
                 view.LiangStayButton.onClick.Invoke();
                 Assert.That(saves, Is.EqualTo(1));
-                Assert.That(session.Stage, Is.EqualTo(M07ExtractionStage.Completed));
+                Assert.That(session.Stage, Is.EqualTo(M07ExtractionStage.ReturnVoyage));
                 Assert.That(M07ExtractionFacts.TryRead(read, out M07ExtractionRecord? saved), Is.True);
                 Assert.That(saved.Value.LowerLevelEvacuatedCount, Is.EqualTo(500));
             }
@@ -348,7 +348,7 @@ namespace Rpg.Tests.Editor
 
                 view.LiangPersuadeButton.onClick.Invoke();
                 Assert.That(attempts, Is.EqualTo(2));
-                Assert.That(session.Stage, Is.EqualTo(M07ExtractionStage.Completed));
+                Assert.That(session.Stage, Is.EqualTo(M07ExtractionStage.ReturnVoyage));
             }
             finally
             {

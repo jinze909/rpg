@@ -245,6 +245,10 @@ namespace Rpg.Tests.Editor
             M07ExtractionNightView m07View = sceneHost.ActiveExtractionNight.ActiveView;
             AdvanceM07ToDockRollCall(m07View);
             m07View.LiangStayButton.onClick.Invoke();
+            // The voyage home follows the roll call; closing its roster ends M07.
+            Assert.That(m07View.Session.Stage, Is.EqualTo(M07ExtractionStage.ReturnVoyage));
+            for (int page = 0; page < 4; page++)
+                m07View.AdvanceButton.onClick.Invoke();
             sceneHost.Tick(0.016f);
 
             Assert.That(sceneHost.ActiveCampaignEntry, Is.Not.Null);

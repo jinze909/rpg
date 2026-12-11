@@ -9,7 +9,8 @@ namespace Rpg.Runtime
     /// readiness, M05 arrival voyage identity, and clean M07ExtractionFacts
     /// before opening M07ExtractionNightView, and persists roll-call settlement
     /// to Makinom with interrupted-write retry and idempotent commit-then-throw
-    /// recovery.
+    /// recovery. The view stays open after the roll call commits for the
+    /// voyage home and is released when its roster closes.
     /// </summary>
     public sealed class M07ExtractionNightHost : IDisposable
     {
@@ -37,9 +38,15 @@ namespace Rpg.Runtime
             }
         }
         public bool IsDisposed => disposed;
+        /// <summary>The extraction record is committed (at the dock roll call).</summary>
         public bool IsCompleted =>
             M07ExtractionFacts.TryRead(getInt, out M07ExtractionRecord? saved) &&
             saved.HasValue;
+        /// <summary>The voyage home after the roll call was read to the closed roster.</summary>
+        public bool IsReturnVoyageCompleted =>
+            IsCompleted &&
+            M07ExtractionFacts.TryReadReturnVoyage(getInt, out M07ReturnVoyageOutcome outcome) &&
+            outcome != M07ReturnVoyageOutcome.NotPlayed;
 
         public M07ExtractionNightHost(
             Transform parent,
@@ -83,6 +90,7 @@ namespace Rpg.Runtime
                 getInt(M07ExtractionFacts.LiangChoiceKey) != 0 ||
                 getInt(M07ExtractionFacts.YidaChoiceKey) != 0 ||
                 getInt(M07ExtractionFacts.TaoJiRescuedKey) != 0 ||
+                getInt(M07ExtractionFacts.ReturnVoyageKey) != 0 ||
                 M07ExtractionFacts.HasOrphanedM08SuccessorFacts(getInt);
         }
 
@@ -142,7 +150,8 @@ namespace Rpg.Runtime
                 defaultBoardedCount,
                 fallbackBoardedCount,
                 defaultYidaChoice,
-                taoJiRescuedInScene);
+                taoJiRescuedInScene,
+                HandleReturnVoyageFinished);
             return true;
         }
 
@@ -162,6 +171,42 @@ namespace Rpg.Runtime
             if (!IsCurrentView(submittingView, submittingSession))
                 return;
 
+            // The view stays open: the voyage home is read before M07 ends.
+            SubmitForCurrentView(submittingView, submittingSession,
+                (read, write) => submittingSession.TryCompleteDockRollCall(
+                    liangChoice, yidaChoice, taoJiRescued, read, write));
+        }
+
+        private void HandleReturnVoyageFinished()
+        {
+            PruneDisposedView();
+            var submittingView = activeView;
+            var submittingSession = session;
+            if (!IsCurrentView(submittingView, submittingSession) ||
+                !nightExtractionReady() ||
+                !IsCurrentView(submittingView, submittingSession))
+                return;
+
+            // The session re-checks the saved voyage and the exact committed
+            // extraction record before marking the voyage home.
+            if (!SubmitForCurrentView(submittingView, submittingSession,
+                    (read, write) => submittingSession.TryCompleteReturnVoyage(read, write)))
+                return;
+
+            submittingView.Dispose();
+            activeView = null;
+            openedArrivalSequence = null;
+        }
+
+        // Runs one guarded Makinom submission for the view that asked for it.
+        // Every read and write first proves that view and its arrival are
+        // still current; a callback that resets and reopens the rescue flow
+        // retires the old payload instead of publishing the rest of it.
+        private bool SubmitForCurrentView(
+            M07ExtractionNightView submittingView,
+            M07ExtractionNightSession submittingSession,
+            Func<Func<string, int>, Action<string, int>, bool> submit)
+        {
             int? submittingArrival = openedArrivalSequence;
 
             void RequireCurrentRollCall()
@@ -191,24 +236,18 @@ namespace Rpg.Runtime
 
             try
             {
-                // The session still checks the saved rescue and the exact
-                // complete extraction record before acknowledging a retry.
-                if (!submittingSession.TryCompleteDockRollCall(
-                        liangChoice, yidaChoice, taoJiRescued, ReadCurrent, WriteCurrent))
-                    return;
+                if (!submit(ReadCurrent, WriteCurrent))
+                    return false;
 
                 RequireCurrentRollCall();
+                return true;
             }
             catch (RetiredRollCallException)
             {
                 // Match the pre-submit stale-view behavior. Store failures
                 // (including a commit followed by a lost ack) propagate.
-                return;
+                return false;
             }
-
-            submittingView.Dispose();
-            activeView = null;
-            openedArrivalSequence = null;
         }
 
         private sealed class RetiredRollCallException : InvalidOperationException { }
