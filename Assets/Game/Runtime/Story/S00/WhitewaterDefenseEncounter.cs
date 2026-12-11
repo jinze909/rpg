@@ -23,6 +23,9 @@ namespace Rpg.Runtime
         private static readonly Color Threat = new Color(1f, 0.55f, 0.42f);
         private static readonly Color CardBorder = new Color(0.66f, 0.55f, 0.36f, 0.98f);
         private static readonly Color TargetBorder = new Color(1f, 0.86f, 0.45f, 1f);
+        // The spearman acting right now: a bright frame on his card and plate.
+        private static readonly Color ActingBorder = new Color(1f, 0.96f, 0.84f, 1f);
+        private const float ActingSeconds = 0.6f;
 
         // All authored player-visible bridgehead copy lives here. Internal
         // ORK diagnostics stay in logs, never in HUD dialogue or titles.
@@ -96,6 +99,8 @@ namespace Rpg.Runtime
             public float Width;
             public float ShakeUntil = float.NegativeInfinity;
             public float LagFraction = 1f;
+            // The HP fraction the fill shows; widths follow the track on reflow.
+            public float FillFraction = 1f;
         }
 
         // A hit number rises from the struck side's card and fades.
@@ -135,6 +140,22 @@ namespace Rpg.Runtime
         private float guardStartedAt = float.NegativeInfinity;
         private float heroAttackAt = float.NegativeInfinity;
         private readonly float[] enemyAttackAt = new float[EnemyCount];
+        // When each spearman last acted (any intent), for the "who is acting" frame.
+        private readonly float[] enemyActedAt = new float[EnemyCount];
+        // Overhead intent plates and NEW tags live on the HUD, read the cards'
+        // copy and own no battle state.
+        private WhitewaterDefenseIntentMarkers intentMarkers;
+        private S00CommandNewBadge shieldNewBadge;
+        private S00CommandNewBadge steadyNewBadge;
+        // True while the HUD uses the portrait layout (hero card under the spearman row).
+        private bool portraitLayout;
+        private readonly S00TutorialFigureAnchor?[] markerAnchors = new S00TutorialFigureAnchor?[EnemyCount];
+        private readonly string[] markerTexts = new string[EnemyCount];
+        private readonly S00IntentMarkerStyle[] markerStyles = new S00IntentMarkerStyle[EnemyCount];
+        private readonly bool[] markerActing = new bool[EnemyCount];
+        // HUD scale for tall portrait screens (1 on landscape): every panel
+        // is laid out in design units and drawn this many canvas units big.
+        private float uiScale = 1f;
         private int previousHeroHp;
         private readonly int[] previousEnemyHp = new int[EnemyCount];
         private float heroHitAt = float.NegativeInfinity;
@@ -503,7 +524,7 @@ namespace Rpg.Runtime
             for (int i = 0; i < EnemyCount; i++)
             {
                 previousEnemyHp[i] = Hp(tutorial.Enemy(i));
-                enemyAttackAt[i] = enemyHitAt[i] = float.NegativeInfinity;
+                enemyAttackAt[i] = enemyHitAt[i] = enemyActedAt[i] = float.NegativeInfinity;
                 enemyReach[i] = 0f;
                 enemyHitNow[i] = false;
                 enemyDown[i] = !start.IsEnemyAlive(i);
@@ -547,6 +568,9 @@ namespace Rpg.Runtime
         {
             if (enemyIndex < 0 || enemyIndex >= EnemyCount)
                 return;
+            // Every resolved action, even an advance or a wind-up, marks
+            // whose turn it is on the card and the overhead plate.
+            enemyActedAt[enemyIndex] = Time.unscaledTime;
             // Only a strike lunges; advancing and winding up stay in place.
             if (resolution.Intent == S00TutorialIntent.Thrust ||
                 resolution.Intent == S00TutorialIntent.Heavy ||
@@ -1076,6 +1100,8 @@ namespace Rpg.Runtime
             ReleaseTutorialEnemies();
             tutorial = null;
             stage = null;
+            intentMarkers = null;
+            shieldNewBadge = steadyNewBadge = null;
             if (hud != null)
             {
                 Canvas retiringHud = hud;
@@ -1128,6 +1154,8 @@ namespace Rpg.Runtime
             scaler.referenceResolution = new Vector2(960f, 540f);
             RpgUiTheme.FitReferenceArea(scaler);
             hud.gameObject.AddComponent<GraphicRaycaster>();
+            // First children: the overhead plates draw under every panel.
+            intentMarkers = new WhitewaterDefenseIntentMarkers(hud.transform, EnemyCount);
 
             art = RpgPixelArtManifest.LoadDefault();
             Color panel = new Color(0.05f, 0.07f, 0.09f, 0.9f);
@@ -1139,24 +1167,24 @@ namespace Rpg.Runtime
             objectivePanel = (RectTransform)CreatePanel("S00 bridgehead objective", Vector2.zero,
                 Vector2.zero, panel, CardBorder).transform;
             heading = RpgUiLabels.AddLabel(hud.transform,
-                Copy(PlayerCopyTitleEnglish, PlayerCopyTitleChinese), 16,
-                Brass, Vector2.zero, new Vector2(420f, 22f));
+                Copy(PlayerCopyTitleEnglish, PlayerCopyTitleChinese), 14,
+                Brass, Vector2.zero, new Vector2(420f, 20f));
             heading.alignment = TextAnchor.MiddleLeft;
             readout = RpgUiLabels.AddLabel(hud.transform,
                 Copy(PlayerCopyPreparingEnglish, PlayerCopyPreparingChinese),
-                15, Ink, Vector2.zero, new Vector2(420f, 24f));
+                15, Ink, Vector2.zero, new Vector2(420f, 20f));
             readout.gameObject.name = "S00 bridge defence readout";
             readout.alignment = TextAnchor.MiddleLeft;
             readout.resizeTextForBestFit = true;
             readout.resizeTextMinSize = 12;
             readout.resizeTextMaxSize = 15;
-            shout = RpgUiLabels.AddLabel(hud.transform, string.Empty, 14,
-                Brass, Vector2.zero, new Vector2(420f, 20f));
+            shout = RpgUiLabels.AddLabel(hud.transform, string.Empty, 13,
+                Brass, Vector2.zero, new Vector2(420f, 18f));
             shout.gameObject.name = "S00 tutorial shout";
             shout.alignment = TextAnchor.MiddleLeft;
             shout.resizeTextForBestFit = true;
             shout.resizeTextMinSize = 11;
-            shout.resizeTextMaxSize = 14;
+            shout.resizeTextMaxSize = 13;
             heroCard = CreateStatusCard("S00 hero health", new Color(0.38f, 0.75f, 0.54f),
                 art != null ? art.FerryGuideIdle : null, false);
             for (int i = 0; i < EnemyCount; i++)
@@ -1186,6 +1214,8 @@ namespace Rpg.Runtime
                 Vector2.zero, Continue);
             retreatButton = CreateButton("S00 ORK retreat", RpgUiLocalization.Get("s00.bridgehead.command.leave"),
                 Vector2.zero, Retreat);
+            shieldNewBadge = new S00CommandNewBadge(hud.transform, "S00 shield new badge");
+            steadyNewBadge = new S00CommandNewBadge(hud.transform, "S00 steady new badge");
             retryButton.gameObject.SetActive(false);
             continueButton.gameObject.SetActive(false);
             // Shield and Steady appear on their unlock turns.
@@ -1217,6 +1247,133 @@ namespace Rpg.Runtime
                 Mathf.Max(1, Screen.height);
             if (Mathf.Abs(layoutAspect - aspect) > 0.01f)
                 LayoutForViewportAspect(aspect);
+            RefreshIntentMarkers();
+        }
+
+        /// <summary>
+        /// Places the overhead intent plates over the spearmen as the world
+        /// camera draws them now (also called by captures after they frame
+        /// the camera). Each plate shows its spearman's card intent.
+        /// </summary>
+        public void RefreshIntentMarkers()
+        {
+            if (intentMarkers == null)
+                return;
+            RpgStageWorld world = stage != null ? stage.CrossingWorld : null;
+            Camera camera = world != null && !world.IsDisposed ? world.WorldCamera : null;
+            bool live = camera != null && tutorial != null && tutorial.IsAttached && tutorial.IsPrepared;
+            if (!live)
+            {
+                intentMarkers.HideAll();
+                return;
+            }
+            RenderTexture target = camera.targetTexture;
+            Vector2 screen = target != null
+                ? new Vector2(target.width, target.height)
+                : new Vector2(Mathf.Max(1, Screen.width), Mathf.Max(1, Screen.height));
+            Vector2 canvas = RpgUiTheme.LogicalCanvasSize(screen.x / screen.y);
+            S00TutorialActionKind kind = PreviewKind();
+            float now = Time.unscaledTime;
+            S00TutorialFigureAnchor? hero = S00TutorialBattleEffects.TryGetFigureAnchor(world,
+                S00TutorialBattleEffects.HeroActor, out S00TutorialFigureAnchor heroAnchor)
+                ? heroAnchor : (S00TutorialFigureAnchor?)null;
+            for (int i = 0; i < EnemyCount; i++)
+            {
+                markerAnchors[i] = S00TutorialBattleEffects.TryGetFigureAnchor(world, i,
+                    out S00TutorialFigureAnchor anchor) ? anchor : (S00TutorialFigureAnchor?)null;
+                StatusCard card = enemyCards[i];
+                Combatant enemy = tutorial.Enemy(i);
+                bool down = enemy == null || enemy.Status.IsDead || Hp(enemy) <= 0;
+                bool shown = !down && card != null && card.Root != null && card.Root.activeSelf;
+                markerTexts[i] = shown ? IntentLabel(i, kind) : null;
+                markerStyles[i] = shown ? MarkerStyle(i, kind) : S00IntentMarkerStyle.Hidden;
+                markerActing[i] = shown && IsEnemyActing(i, now);
+            }
+            intentMarkers.Sync(camera, canvas, hero, markerAnchors, markerTexts,
+                markerStyles, markerActing, now, uiScale);
+        }
+
+        /// <summary>The overhead plates, for tests and captures (null without a HUD).</summary>
+        public WhitewaterDefenseIntentMarkers IntentMarkers => intentMarkers;
+
+        /// <summary>True while the tag on a newly unlocked command is shown.</summary>
+        public bool IsNewBadgeShown(S00TutorialActionKind kind) =>
+            kind == S00TutorialActionKind.Shield ? shieldNewBadge != null && shieldNewBadge.IsShown
+            : kind == S00TutorialActionKind.Steady && steadyNewBadge != null && steadyNewBadge.IsShown;
+
+        private bool IsEnemyActing(int enemyIndex, float now) =>
+            now - enemyActedAt[enemyIndex] < ActingSeconds;
+
+        // Winding up and the heavy thrust that follows warn in amber; any
+        // other strike that hurts this turn reads red, the rest brass.
+        private S00IntentMarkerStyle MarkerStyle(int enemyIndex, S00TutorialActionKind kind)
+        {
+            if (!tutorial.State.IsOffBalance(enemyIndex))
+            {
+                S00TutorialIntent intent = tutorial.Intents[enemyIndex];
+                if (intent == S00TutorialIntent.Brace || intent == S00TutorialIntent.Heavy)
+                    return S00IntentMarkerStyle.Warning;
+            }
+            return IntentThreatens(enemyIndex, kind) ? S00IntentMarkerStyle.Threat : S00IntentMarkerStyle.Quiet;
+        }
+
+        private void SyncNewBadges(float now)
+        {
+            bool prepared = tutorial != null && tutorial.IsAttached && tutorial.IsPrepared;
+            int turn = prepared ? tutorial.State.Turn : -1;
+            shieldNewBadge?.Sync(guardButton != null ? (RectTransform)guardButton.transform : null,
+                prepared && WhitewaterBridgeDefenseJuiceDirector.ShouldShowNewCommandBadge(
+                    turn, tutorial.Rules.UnlockTurn(S00TutorialActionKind.Shield)), now);
+            steadyNewBadge?.Sync(steadyButton != null ? (RectTransform)steadyButton.transform : null,
+                prepared && WhitewaterBridgeDefenseJuiceDirector.ShouldShowNewCommandBadge(
+                    turn, tutorial.Rules.UnlockTurn(S00TutorialActionKind.Steady)), now);
+        }
+
+        // Below this width:height the HUD stacks for a phone held upright.
+        private const float PortraitAspect = 0.9f;
+        private const float MaxPortraitUiScale = 2.25f;
+        private const float HudMargin = 14f;
+        // The title plate's top margin: its 64 px end 70 px down the 960x540
+        // frame, above the deck's far railing (72-80 px down).
+        private const float PlateTopMargin = 6f;
+        private const float PlateHeight = 64f;
+        private const float EnemyCardHeight = 50f;
+        private const float EnemyCardGap = 8f;
+        private const float MinEnemyCardWidth = 130f;
+        private const float CommandRowHeight = 34f;
+        private const float CommandRowGap = 4f;
+        private const int CommandRows = 4;
+        private const float CommandPanelPad = 8f;
+        private const float CommandHelpWidth = 168f;
+        private const float CommandButtonWidth = 184f;
+        private const float HeroCardHeight = 58f;
+
+        /// <summary>
+        /// How many canvas units one HUD design unit takes on a screen of this
+        /// shape: 1 on landscape; on a tall portrait screen the panels grow so
+        /// their 12 px text stays legible, as far as the bands above and below
+        /// the deck and the screen width allow. The deck bound is the same
+        /// conservative one the layout tests use: on a canvas taller than 540
+        /// the deck grows at most by canvas height / 540 about the centre.
+        /// </summary>
+        public static float HudUiScale(float aspect)
+        {
+            if (float.IsNaN(aspect) || float.IsInfinity(aspect) || aspect <= 0f || aspect >= PortraitAspect)
+                return 1f;
+            Vector2 canvas = RpgUiTheme.LogicalCanvasSize(aspect);
+            float halfHeight = 0.5f * canvas.y;
+            float worldScale = Mathf.Max(1f, canvas.y / 540f);
+            float panelHeight = CommandRows * CommandRowHeight + (CommandRows - 1) * CommandRowGap +
+                2f * CommandPanelPad;
+            float bottomStack = HudMargin + panelHeight + EnemyCardGap + HeroCardHeight +
+                EnemyCardGap + EnemyCardHeight + EnemyCardGap;
+            float topStack = PlateTopMargin + PlateHeight + EnemyCardGap;
+            float rowWidth = 3f * MinEnemyCardWidth + 2f * EnemyCardGap + 2f * HudMargin;
+            float scale = Mathf.Min(MaxPortraitUiScale,
+                canvas.x / rowWidth,
+                (halfHeight - 89f * worldScale) / bottomStack,
+                (halfHeight - 198f * worldScale) / topStack);
+            return Mathf.Max(1f, Mathf.Floor(scale * 20f) / 20f);
         }
 
         private void LayoutForViewportAspect(float aspect)
@@ -1226,73 +1383,54 @@ namespace Rpg.Runtime
             aspect = float.IsNaN(aspect) || float.IsInfinity(aspect) || aspect <= 0f
                 ? 16f / 9f : aspect;
             layoutAspect = aspect;
+            bool portrait = aspect < PortraitAspect;
+            portraitLayout = portrait;
+            uiScale = HudUiScale(aspect);
             // The canvas keeps the whole 960x540 area on screen and extends
-            // on one side (RpgUiTheme.LogicalCanvasSize).
-            float halfWidth = 0.5f * RpgUiTheme.LogicalCanvasSize(aspect).x;
-            float halfHeight = 0.5f * RpgUiTheme.LogicalCanvasSize(aspect).y;
-            const float margin = 14f;
+            // on one side (RpgUiTheme.LogicalCanvasSize). Everything below is
+            // laid out in design units, then drawn uiScale times as big.
+            float halfWidth = 0.5f * RpgUiTheme.LogicalCanvasSize(aspect).x / uiScale;
+            float halfHeight = 0.5f * RpgUiTheme.LogicalCanvasSize(aspect).y / uiScale;
+            const float margin = HudMargin;
             bool compact = aspect <= 1.35f;
 
-            // Title plate: heading, this turn's hint, and Shen Li's shout.
-            const float plateHeight = 84f;
-            float plateWidth = Mathf.Min(440f, 2f * halfWidth - 2f * margin);
+            // Title plate: heading, this turn's hint, and Shen Li's shout,
+            // three rows that never reach the far railing.
+            float plateWidth = portrait ? 2f * halfWidth - 2f * margin
+                : Mathf.Min(440f, 2f * halfWidth - 2f * margin);
             Vector2 plate = new Vector2(-halfWidth + margin + plateWidth * 0.5f,
-                halfHeight - margin - plateHeight * 0.5f);
+                halfHeight - PlateTopMargin - PlateHeight * 0.5f);
             if (objectivePanel != null)
             {
                 objectivePanel.anchoredPosition = plate;
-                objectivePanel.sizeDelta = new Vector2(plateWidth, plateHeight);
+                objectivePanel.sizeDelta = new Vector2(plateWidth, PlateHeight);
             }
             if (heading != null)
             {
-                heading.rectTransform.anchoredPosition = plate + new Vector2(0f, 26f);
-                heading.rectTransform.sizeDelta = new Vector2(plateWidth - 20f, 22f);
+                heading.rectTransform.anchoredPosition = plate + new Vector2(0f, 20f);
+                heading.rectTransform.sizeDelta = new Vector2(plateWidth - 20f, 20f);
             }
             if (readout != null)
             {
-                readout.rectTransform.anchoredPosition = plate + new Vector2(0f, 2f);
-                readout.rectTransform.sizeDelta = new Vector2(plateWidth - 20f, 24f);
+                readout.rectTransform.anchoredPosition = plate;
+                readout.rectTransform.sizeDelta = new Vector2(plateWidth - 20f, 20f);
             }
             if (shout != null)
             {
-                shout.rectTransform.anchoredPosition = plate + new Vector2(0f, -24f);
-                shout.rectTransform.sizeDelta = new Vector2(plateWidth - 20f, 20f);
+                shout.rectTransform.anchoredPosition = plate + new Vector2(0f, -20f);
+                shout.rectTransform.sizeDelta = new Vector2(plateWidth - 20f, 18f);
             }
 
-            // The three spearman cards: one row in the top band, right of the
-            // title plate. In the 960x540 frame the deck's top railing starts
-            // 72 px below the top edge; the 50 px cards end 64 px below it.
-            // The canvas is never narrower than 960 (LogicalCanvasSize), so
-            // the row always has 484 px; wider screens keep it at the right.
-            const float enemyCardHeight = 50f;
-            const float enemyCardGap = 8f;
-            float rowLeft = plate.x + plateWidth * 0.5f + enemyCardGap;
-            float rowRight = halfWidth - margin;
-            float enemyCardWidth = Mathf.Min(156f, Mathf.Floor(
-                (rowRight - rowLeft - (EnemyCount - 1) * enemyCardGap) / EnemyCount));
-            float enemyY = halfHeight - margin - enemyCardHeight * 0.5f;
-            for (int i = 0; i < EnemyCount; i++)
-            {
-                float enemyX = rowRight - enemyCardWidth * 0.5f -
-                    (EnemyCount - 1 - i) * (enemyCardWidth + enemyCardGap);
-                LayoutEnemyCard(enemyCards[i], new Vector2(enemyX, enemyY), enemyCardWidth, enemyCardHeight);
-            }
-
-            // One command panel in the bottom-right corner, below the deck
+            // One command panel below the deck: bottom right on landscape
             // (its lower edge is 359 px down the 960x540 frame; the panel
-            // starts at 362): the help column on the left, the command list
-            // - Attack (or Retry / Continue), Shield, Steady, Leave - on the
-            // right. The panel widens over the water and the pier, never up.
-            const float rowHeight = 34f;
-            const float rowGap = 4f;
-            const int rows = 4;
-            const float panelPad = 8f;
-            const float helpWidth = 168f;
-            const float buttonWidth = 184f;
-            float panelWidth = Mathf.Min(buttonWidth + helpWidth + 3f * panelPad,
+            // starts at 362), centred on a portrait screen. The help column
+            // is on the left, the command list - Attack (or Retry / Continue),
+            // Shield, Steady, Leave - on the right.
+            float panelWidth = Mathf.Min(CommandButtonWidth + CommandHelpWidth + 3f * CommandPanelPad,
                 2f * halfWidth - 2f * margin);
-            float panelHeight = rows * rowHeight + (rows - 1) * rowGap + 2f * panelPad;
-            float panelRight = halfWidth - margin;
+            float panelHeight = CommandRows * CommandRowHeight + (CommandRows - 1) * CommandRowGap +
+                2f * CommandPanelPad;
+            float panelRight = portrait ? panelWidth * 0.5f : halfWidth - margin;
             Vector2 list = new Vector2(panelRight - panelWidth * 0.5f,
                 -halfHeight + margin + panelHeight * 0.5f);
             if (commandPanel != null)
@@ -1300,32 +1438,93 @@ namespace Rpg.Runtime
                 commandPanel.anchoredPosition = list;
                 commandPanel.sizeDelta = new Vector2(panelWidth, panelHeight);
             }
-            float buttonX = panelRight - panelPad - buttonWidth * 0.5f;
-            float top = list.y + panelHeight * 0.5f - panelPad - rowHeight * 0.5f;
-            float step = rowHeight + rowGap;
-            PositionButton(attackButton, new Vector2(buttonX, top), buttonWidth, rowHeight);
-            PositionButton(retryButton, new Vector2(buttonX, top), buttonWidth, rowHeight);
-            PositionButton(continueButton, new Vector2(buttonX, top), buttonWidth, rowHeight);
-            PositionButton(guardButton, new Vector2(buttonX, top - step), buttonWidth, rowHeight);
-            PositionButton(steadyButton, new Vector2(buttonX, top - 2f * step), buttonWidth, rowHeight);
-            PositionButton(retreatButton, new Vector2(buttonX, top - 3f * step), buttonWidth, rowHeight);
+            float buttonX = panelRight - CommandPanelPad - CommandButtonWidth * 0.5f;
+            float top = list.y + panelHeight * 0.5f - CommandPanelPad - CommandRowHeight * 0.5f;
+            float step = CommandRowHeight + CommandRowGap;
+            PositionButton(attackButton, new Vector2(buttonX, top), CommandButtonWidth, CommandRowHeight);
+            PositionButton(retryButton, new Vector2(buttonX, top), CommandButtonWidth, CommandRowHeight);
+            PositionButton(continueButton, new Vector2(buttonX, top), CommandButtonWidth, CommandRowHeight);
+            PositionButton(guardButton, new Vector2(buttonX, top - step), CommandButtonWidth, CommandRowHeight);
+            PositionButton(steadyButton, new Vector2(buttonX, top - 2f * step), CommandButtonWidth, CommandRowHeight);
+            PositionButton(retreatButton, new Vector2(buttonX, top - 3f * step), CommandButtonWidth, CommandRowHeight);
             if (commandHint != null)
             {
-                float hintWidth = Mathf.Max(0f, panelWidth - buttonWidth - 3f * panelPad);
-                commandHint.rectTransform.sizeDelta = new Vector2(hintWidth, panelHeight - 2f * panelPad);
+                float hintWidth = Mathf.Max(0f, panelWidth - CommandButtonWidth - 3f * CommandPanelPad);
+                commandHint.rectTransform.sizeDelta = new Vector2(hintWidth, panelHeight - 2f * CommandPanelPad);
                 commandHint.rectTransform.anchoredPosition = new Vector2(
-                    panelRight - panelWidth + panelPad + hintWidth * 0.5f, list.y);
+                    panelRight - panelWidth + CommandPanelPad + hintWidth * 0.5f, list.y);
             }
 
-            float cardWidth = Mathf.Min(250f, halfWidth - margin * 1.5f);
-            float heroX = -halfWidth + margin + cardWidth * 0.5f;
-            float heroY = -halfHeight + margin + 29f;
-            if (compact && heroX + cardWidth * 0.5f > panelRight - panelWidth - 8f)
+            float cardWidth = Mathf.Min(250f, portrait ? 2f * halfWidth - 2f * margin : halfWidth - margin * 1.5f);
+            float heroX = portrait ? 0f : -halfWidth + margin + cardWidth * 0.5f;
+            float heroY = -halfHeight + margin + HeroCardHeight * 0.5f;
+            if (portrait)
+                heroY = list.y + panelHeight * 0.5f + EnemyCardGap + HeroCardHeight * 0.5f;
+            else if (compact && heroX + cardWidth * 0.5f > panelRight - panelWidth - 8f)
                 heroY = list.y + panelHeight * 0.5f + 44f + 29f;
             LayoutStatusCard(heroCard, new Vector2(heroX, heroY), cardWidth);
+
+            // The three spearman cards: one row. On landscape it sits in the
+            // top band right of the title plate (the 50 px cards end 56 px
+            // down the 960x540 frame, above the railing at 72); the canvas is
+            // never narrower than 960, so the row always has 484 px and wider
+            // screens keep it at the right. On a portrait screen the row
+            // stands just above the hero card, below the deck.
+            float rowLeft = portrait ? -halfWidth + margin : plate.x + plateWidth * 0.5f + EnemyCardGap;
+            float rowRight = halfWidth - margin;
+            float enemyCardWidth = Mathf.Min(156f, Mathf.Floor(
+                (rowRight - rowLeft - (EnemyCount - 1) * EnemyCardGap) / EnemyCount));
+            float rowWidth = EnemyCount * enemyCardWidth + (EnemyCount - 1) * EnemyCardGap;
+            if (portrait)
+                rowRight = rowWidth * 0.5f;
+            float enemyY = portrait
+                ? heroY + HeroCardHeight * 0.5f + EnemyCardGap + EnemyCardHeight * 0.5f
+                : halfHeight - PlateTopMargin - EnemyCardHeight * 0.5f;
+            for (int i = 0; i < EnemyCount; i++)
+            {
+                float enemyX = rowRight - enemyCardWidth * 0.5f -
+                    (EnemyCount - 1 - i) * (enemyCardWidth + EnemyCardGap);
+                LayoutEnemyCard(enemyCards[i], new Vector2(enemyX, enemyY), enemyCardWidth, EnemyCardHeight);
+            }
+
+            ApplyUiScale();
             float now = Time.unscaledTime;
             foreach (DamagePopup popup in popups)
                 PositionDamagePopup(popup, now);
+            SyncNewBadges(now);
+        }
+
+        // Turns this layout's design positions into canvas positions.
+        private void ApplyUiScale()
+        {
+            float k = uiScale;
+            var scale = new Vector3(k, k, 1f);
+            void Scale(RectTransform rect)
+            {
+                if (rect == null)
+                    return;
+                rect.anchoredPosition *= k;
+                rect.localScale = scale;
+            }
+            Scale(objectivePanel);
+            Scale(heading != null ? heading.rectTransform : null);
+            Scale(readout != null ? readout.rectTransform : null);
+            Scale(shout != null ? shout.rectTransform : null);
+            Scale(commandPanel);
+            Scale(commandHint != null ? commandHint.rectTransform : null);
+            foreach (Button button in new[] { attackButton, retryButton, continueButton, guardButton,
+                         steadyButton, retreatButton })
+                Scale(button != null ? (RectTransform)button.transform : null);
+            foreach (StatusCard card in enemyCards)
+                ScaleCard(card);
+            ScaleCard(heroCard);
+            void ScaleCard(StatusCard card)
+            {
+                if (card == null || card.Root == null)
+                    return;
+                card.Home *= k;
+                Scale((RectTransform)card.Root.transform);
+            }
         }
 
         private static void PositionButton(Button button, Vector2 position, float width, float height)
@@ -1425,8 +1624,17 @@ namespace Rpg.Runtime
                     RefreshReadout();
             }
             foreach (DamagePopup popup in popups)
-                if (popup.IsBraced && popup.Label != null)
+            {
+                if (popup.Label == null)
+                    continue;
+                // Chinese glyphs need the CJK face even on a plain "-3".
+                popup.Label.font = font;
+                if (popup.IsBraced)
                     popup.Label.text = FormatDamagePopup(popup.Damage, braced: true);
+            }
+            intentMarkers?.RefreshFont(font);
+            shieldNewBadge?.RefreshLocalized(font);
+            steadyNewBadge?.RefreshLocalized(font);
 
             // The cards and the help line carry localized words as well. The
             // battle loop rewrites them every exchange, but after a defeat
@@ -1434,6 +1642,7 @@ namespace Rpg.Runtime
             // switch must re-render them here, in the same call.
             RefreshCardCopy();
             RefreshCommandHint();
+            RefreshIntentMarkers();
         }
 
         // Re-renders the cards that are on screen in the current language;
@@ -1624,6 +1833,7 @@ namespace Rpg.Runtime
             card.Label.rectTransform.anchoredPosition = new Vector2(-width * 0.5f + textLeft + textWidth * 0.5f, 11f);
             card.Track.sizeDelta = new Vector2(textWidth, 10f);
             card.Track.anchoredPosition = new Vector2(-width * 0.5f + textLeft + textWidth * 0.5f, -12f);
+            ReflowBar(card);
         }
 
         private static void LayoutEnemyCard(StatusCard card, Vector2 position, float width, float height)
@@ -1648,6 +1858,7 @@ namespace Rpg.Runtime
             card.Intent.rectTransform.anchoredPosition = new Vector2(textCenter, height * 0.5f - 28f);
             card.Track.sizeDelta = new Vector2(textWidth, 8f);
             card.Track.anchoredPosition = new Vector2(textCenter, -height * 0.5f + 8f);
+            ReflowBar(card);
         }
 
         private void UpdateHeroCard(bool hit)
@@ -1685,8 +1896,9 @@ namespace Rpg.Runtime
                 card.Label.color = down ? Muted : hit ? new Color(1f, 0.58f, 0.45f) : Ink;
                 card.Intent.text = down ? RpgUiLocalization.Get("s00.tutorial.intent.down") : IntentLabel(i, kind);
                 card.Intent.color = down ? Muted : IntentThreatens(i, kind) ? Threat : Brass;
-                card.Border.effectColor = targeted ? TargetBorder : CardBorder;
-                card.Border.effectDistance = targeted ? new Vector2(2f, -2f) : new Vector2(1.5f, -1.5f);
+                bool acting = !down && IsEnemyActing(i, now);
+                card.Border.effectColor = acting ? ActingBorder : targeted ? TargetBorder : CardBorder;
+                card.Border.effectDistance = acting || targeted ? new Vector2(2f, -2f) : new Vector2(1.5f, -1.5f);
                 card.Portrait.color = down ? new Color(0.4f, 0.4f, 0.4f, 0.6f)
                     : hit ? new Color(1f, 0.55f, 0.5f) : Color.white;
                 SetBar(card, hp, max, down);
@@ -1739,12 +1951,25 @@ namespace Rpg.Runtime
         private static void SetBar(StatusCard card, int hp, int max, bool down = false)
         {
             float fraction = down ? 0f : Mathf.Clamp01((float)hp / Mathf.Max(1, max));
-            float height = card.Fill.sizeDelta.y > 0f ? card.Fill.sizeDelta.y : 8f;
-            card.Fill.sizeDelta = new Vector2(card.Track.sizeDelta.x * fraction, height);
+            card.FillFraction = fraction;
             // A down card must not still look alive while the pale damage trail decays.
             if (down || fraction > card.LagFraction)
                 card.LagFraction = fraction;
-            card.Lag.sizeDelta = new Vector2(card.Track.sizeDelta.x * card.LagFraction, height);
+            ReflowBar(card);
+        }
+
+        // Sizes the fill and the pale trail from their fractions of the
+        // track, so a card resized by a new layout never draws its bar past
+        // the track (the widths were absolute before).
+        private static void ReflowBar(StatusCard card)
+        {
+            if (card?.Track == null || card.Fill == null || card.Lag == null)
+                return;
+            float width = card.Track.sizeDelta.x;
+            float height = card.Fill.sizeDelta.y > 0f ? card.Fill.sizeDelta.y : 8f;
+            card.Fill.sizeDelta = new Vector2(width * Mathf.Clamp01(card.FillFraction), height);
+            card.Lag.sizeDelta = new Vector2(width * Mathf.Clamp01(card.LagFraction),
+                card.Lag.sizeDelta.y > 0f ? card.Lag.sizeDelta.y : height);
         }
 
         private void ShowHit(StatusCard card, int damage, bool braced, bool hero)
@@ -1757,6 +1982,7 @@ namespace Rpg.Runtime
                 hero ? new Color(1f, 0.62f, 0.5f) : new Color(1f, 0.92f, 0.62f),
                 Vector2.zero, new Vector2(hero ? 200f : 90f, 30f));
             label.gameObject.name = "S00 damage popup";
+            label.rectTransform.localScale = new Vector3(uiScale, uiScale, 1f);
             label.font = RpgUiLocalization.PresentationFont(label.font);
             var shadow = label.gameObject.AddComponent<Outline>();
             shadow.effectColor = new Color(0f, 0f, 0f, 0.85f);
@@ -1773,18 +1999,27 @@ namespace Rpg.Runtime
         private static string FormatDamagePopup(int damage, bool braced) =>
             braced ? RpgUiLocalization.Get("battle.s00.braced") + " -" + damage : "-" + damage;
 
-        private static void PositionDamagePopup(DamagePopup popup, float now)
+        private void PositionDamagePopup(DamagePopup popup, float now)
         {
             if (popup.Label == null || popup.SourceCard == null)
                 return;
             // Keep the same rise and anchor offset relative to the reflowed card.
             StatusCard card = popup.SourceCard;
+            // Offsets are in design units; the card carries the HUD scale.
+            float k = card.Root != null ? card.Root.transform.localScale.x : 1f;
+            // The hero's number rises above the hero card. On a portrait
+            // screen the spearman row stands right on top of that card, so
+            // the number starts above the row instead, over the water.
+            Vector2 heroOffset = portraitLayout
+                ? new Vector2(0f, HeroCardHeight * 0.5f + EnemyCardGap + EnemyCardHeight + EnemyCardGap + 12f)
+                : new Vector2(0f, 44f);
             Vector2 origin = popup.IsHero
-                ? card.Home + new Vector2(0f, 44f)
-                : card.Home + new Vector2(-card.Width * 0.5f + 45f, -10f);
+                ? card.Home + k * heroOffset
+                : card.Home + k * new Vector2(-card.Width * 0.5f + 45f, -10f);
             float t = Mathf.Clamp01((now - popup.BornAt) / PopupSeconds);
             float rise = 30f * (1f - (1f - t) * (1f - t));
-            popup.Label.rectTransform.anchoredPosition = origin + new Vector2(0f, rise);
+            popup.Label.rectTransform.localScale = new Vector3(k, k, 1f);
+            popup.Label.rectTransform.anchoredPosition = origin + new Vector2(0f, k * rise);
         }
 
         private void AnimateFeedback(float now)
@@ -1808,6 +2043,7 @@ namespace Rpg.Runtime
             AnimateCard(heroCard, now);
             foreach (StatusCard card in enemyCards)
                 AnimateCard(card, now);
+            SyncNewBadges(now);
             RefreshCommandHint();
         }
 
@@ -1822,7 +2058,7 @@ namespace Rpg.Runtime
                 : card.Home;
             // The pale lag bar catches up with the HP fill.
             float target = card.Track.sizeDelta.x > 0f
-                ? card.Fill.sizeDelta.x / card.Track.sizeDelta.x : card.LagFraction;
+                ? card.FillFraction : card.LagFraction;
             if (card.LagFraction > target)
             {
                 card.LagFraction = Mathf.Max(target, card.LagFraction - Time.unscaledDeltaTime * 0.8f);
