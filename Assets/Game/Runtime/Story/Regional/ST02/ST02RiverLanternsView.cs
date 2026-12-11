@@ -70,9 +70,9 @@ namespace Rpg.Runtime
             panel.anchoredPosition = new Vector2(0f, 138f);
 
             panelBorder = RpgUiTheme.CreatePanel(panel, "ST02 river lanterns border",
-                new Vector2(904f, 256f), new Color(0.68f, 0.58f, 0.36f, 1f));
+                new Vector2(904f, 256f), new Color(0.68f, 0.58f, 0.36f, 1f)).rectTransform;
             panelBacking = RpgUiTheme.CreatePanel(panel, "ST02 river lanterns backing",
-                new Vector2(900f, 252f), new Color(0.06f, 0.09f, 0.11f, 0.97f));
+                new Vector2(900f, 252f), new Color(0.06f, 0.09f, 0.11f, 0.97f)).rectTransform;
             Color ink = new Color(0.93f, 0.89f, 0.81f, 1f);
 
             heading = RpgUiTheme.CreateLabel(panel, 19,
