@@ -4,11 +4,13 @@ using UnityEngine;
 namespace Rpg.Runtime
 {
     /// <summary>
-    /// Scene-callable M09 east-shore night crossing host. Enforces live
-    /// night-ferry readiness, valid berth/household counts, and an unsettled
-    /// M09 berth-table state before opening M09EastShoreNightCrossingView,
-    /// then hands off the verified Ruiya outcome to the owning scene's
-    /// authoritative commit callback without creating a parallel save store.
+    /// Scene-callable M09 east-shore night crossing host. Opens only after
+    /// the M09 berth table is confirmed and while Ruiya is still unsettled
+    /// (and before any M10 fact), with live night-ferry readiness and valid
+    /// berth/household counts. When the crossing completes, the owning scene
+    /// first accepts the verified outcome through its commit callback; the
+    /// host then writes Ruiya's outcome once into the M09 Makinom facts
+    /// (M09BerthTableFacts.TryRecordRuiyaOutcome), never a parallel store.
     /// </summary>
     public sealed class M09EastShoreNightCrossingHost : IDisposable
     {
@@ -19,6 +21,7 @@ namespace Rpg.Runtime
         private readonly Func<int, bool> confirmActuallyBoarded;
         private readonly Func<M09EastShoreNightCrossingSession, bool> commitVerifiedOutcome;
         private readonly Func<string, int> getInt;
+        private readonly Action<string, int> setInt;
         // An otherwise identical replayed voyage is a different M05 arrival;
         // stale UI must not invoke actual-boarding or save callbacks.
         private int? openedArrivalSequence;
@@ -40,6 +43,10 @@ namespace Rpg.Runtime
         public bool IsCommitted => committedOutcome.HasValue;
         public bool IsDisposed => disposed;
 
+        // commitVerifiedOutcome runs before the Ruiya fact write. If the
+        // write is then refused the panel stays open and a retry calls the
+        // callback again, so it must be idempotent and must never write
+        // M09BerthTableFacts.RuiyaOutcomeKey itself.
         public M09EastShoreNightCrossingHost(
             Transform parent,
             Func<bool> nightFerryReady,
@@ -47,7 +54,8 @@ namespace Rpg.Runtime
             Func<int> observedHouseholdSize,
             Func<int, bool> confirmActuallyBoarded,
             Func<M09EastShoreNightCrossingSession, bool> commitVerifiedOutcome,
-            Func<string, int> getInt)
+            Func<string, int> getInt,
+            Action<string, int> setInt)
         {
             this.parent = parent ?? throw new ArgumentNullException(nameof(parent));
             this.nightFerryReady = nightFerryReady ??
@@ -61,6 +69,7 @@ namespace Rpg.Runtime
             this.commitVerifiedOutcome = commitVerifiedOutcome ??
                 throw new ArgumentNullException(nameof(commitVerifiedOutcome));
             this.getInt = getInt ?? throw new ArgumentNullException(nameof(getInt));
+            this.setInt = setInt ?? throw new ArgumentNullException(nameof(setInt));
         }
 
         public bool TryOpen()
@@ -96,7 +105,7 @@ namespace Rpg.Runtime
                 return false;
 
             int arrivalSequence = getInt(M05LandingFacts.ArrivalSequenceKey);
-            if (arrivalSequence < 0 || !nightFerryReady() || !HasUnsettledCleanM09State())
+            if (arrivalSequence < 0 || !nightFerryReady() || !RuiyaStillUnsettled())
                 return false;
 
             int berths = availableBerths();
@@ -105,7 +114,7 @@ namespace Rpg.Runtime
             // Recheck persisted state before creating the UI, and check
             // lifetime again after the final potentially reentrant read.
             if (berths < 0 || household <= 0 || disposed || parent == null ||
-                !HasUnsettledCleanM09State() ||
+                !RuiyaStillUnsettled() ||
                 getInt(M05LandingFacts.ArrivalSequenceKey) != arrivalSequence ||
                 disposed || parent == null)
                 return false;
@@ -137,7 +146,7 @@ namespace Rpg.Runtime
                 // invalidates the panel before real boarding begins.
                 var boardingView = activeView;
                 return IsCurrentVoyage(boardingView) && nightFerryReady() &&
-                    HasUnsettledCleanM09State() && LiveTransferCountsMatch() &&
+                    RuiyaStillUnsettled() && LiveTransferCountsMatch() &&
                     IsCurrentVoyage(boardingView) &&
                     confirmActuallyBoarded(count) && IsCurrentVoyage(boardingView);
             }
@@ -153,16 +162,25 @@ namespace Rpg.Runtime
             if (disposed || submittingView == null || submittingView.IsDisposed ||
                 completed != session || !completed.IsComplete ||
                 !completed.Outcome.HasValue || !nightFerryReady() ||
-                // A competing, torn, or corrupted M09 settlement—or orphaned
-                // Act-3 downstream facts—must not be overwritten by this panel.
-                !HasUnsettledCleanM09State() ||
+                // A competing Ruiya settlement, a missing, torn or corrupted
+                // M09 table, or orphaned Act-3 downstream facts must not be
+                // overwritten by this panel.
+                !RuiyaStillUnsettled() ||
                 !IsCurrentVoyage(submittingView) || !LiveTransferCountsMatch(
-                    allowVerifiedBoardingConsumption: true) ||
-                !IsCurrentVoyage(submittingView))
+                    allowVerifiedBoardingConsumption: true))
                 throw new InvalidOperationException(
                     "Night crossing outcome cannot be committed while scene is not ready.");
 
             if (!commitVerifiedOutcome(completed))
+                throw new InvalidOperationException(
+                    "Authoritative M09 night crossing commit was declined or incomplete.");
+
+            // The scene callback may retire the panel, replace the voyage or
+            // settle Ruiya elsewhere. Recheck before the single fact write.
+            if (disposed || submittingView.IsDisposed || completed != session ||
+                !IsCurrentVoyage(submittingView) || !RuiyaStillUnsettled() ||
+                !M09BerthTableFacts.TryRecordRuiyaOutcome(
+                    completed.Outcome.Value, getInt, setInt))
                 throw new InvalidOperationException(
                     "Authoritative M09 night crossing commit was declined or incomplete.");
 
@@ -175,10 +193,11 @@ namespace Rpg.Runtime
             openedHouseholdSize = null;
         }
 
-        private bool HasUnsettledCleanM09State()
+        // The crossing belongs between the confirmed table and M10: Ruiya
+        // can be settled once, and never beside a missing or torn table.
+        private bool RuiyaStillUnsettled()
         {
-            return !M09BerthTableFacts.HasAnyPersistedFacts(getInt) &&
-                !M09BerthTableFacts.HasOrphanedDownstreamFacts(getInt);
+            return M09BerthTableFacts.CanRecordRuiyaOutcome(getInt);
         }
 
         // Before verifying boarding, the live berth and household counts

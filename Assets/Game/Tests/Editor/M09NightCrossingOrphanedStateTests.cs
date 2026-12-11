@@ -25,13 +25,14 @@ namespace Rpg.Tests.Editor
         {
             var root = new GameObject("M09 night crossing torn/act3 open guard");
             var values = new Dictionary<string, int>();
+            M09SplitCommitTestFacts.SeedConfirmedTable(values);
             Func<string, int> read = Reader(values);
             M09EastShoreNightCrossingHost host = null;
             try
             {
                 host = new M09EastShoreNightCrossingHost(
                     root.transform, () => true, () => 4, () => 2,
-                    _ => true, _ => true, read);
+                    _ => true, _ => true, read, (key, value) => values[key] = value);
 
                 foreach (string key in new[]
                 {
@@ -43,10 +44,13 @@ namespace Rpg.Tests.Editor
                     M16EpilogueFacts.ConfirmedKey
                 })
                 {
-                    values[key] = 1;
+                    // Tear the confirmed table (or settle Ruiya, or add an
+                    // Act-3 fact), then restore exactly what was saved.
+                    values.TryGetValue(key, out int saved);
+                    values[key] = saved == 1 ? 2 : 1;
                     Assert.That(host.TryOpen(), Is.False, key);
                     Assert.That(host.ActiveView, Is.Null, key);
-                    values[key] = 0;
+                    values[key] = saved;
                 }
 
                 Assert.That(host.TryOpen(), Is.True);
@@ -64,6 +68,7 @@ namespace Rpg.Tests.Editor
         {
             var root = new GameObject("M09 night crossing live torn/act3 guard");
             var values = new Dictionary<string, int>();
+            M09SplitCommitTestFacts.SeedConfirmedTable(values);
             Func<string, int> read = Reader(values);
             int boardChecks = 0;
             int commits = 0;
@@ -82,7 +87,7 @@ namespace Rpg.Tests.Editor
                         commits++;
                         return true;
                     },
-                    read);
+                    read, (key, value) => values[key] = value);
 
                 Assert.That(host.TryOpen(), Is.True);
                 var view = host.ActiveView;
@@ -91,11 +96,12 @@ namespace Rpg.Tests.Editor
                 Assert.That(host.Session.Stage,
                     Is.EqualTo(M09NightCrossingStage.AwaitingActualBoarding));
 
-                values[M09BerthTableFacts.PendingSignatureKey] = 42;
+                int signature = values[M09BerthTableFacts.PendingSignatureKey];
+                values[M09BerthTableFacts.PendingSignatureKey] = signature == 42 ? 43 : 42;
                 view.ListenOrProceedButton.onClick.Invoke();
                 Assert.That(boardChecks, Is.Zero);
                 Assert.That(host.Session.IsComplete, Is.False);
-                values[M09BerthTableFacts.PendingSignatureKey] = 0;
+                values[M09BerthTableFacts.PendingSignatureKey] = signature;
 
                 values[M16EpilogueFacts.StandingSpotKey] = (int)M16StandingSpot.PierSeaBreeze;
                 view.ListenOrProceedButton.onClick.Invoke();

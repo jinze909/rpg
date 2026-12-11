@@ -218,3 +218,12 @@
 - 修复。核对后，试验场里能让它生效的战斗只有大门遭遇战：试验场只在两处开 ORK 战斗，大门遭遇战（`TrialFlowController.Input.cs`，开战后立即 `Register`）和 `OrkRoleEncounter`（开战前先设 `RoleEncounter`，本来就被排除）；`Clear` 只在 ORK 判定胜利、`BattleInProgress` 已为假之后调用，所以加门槛不改变试验场里看到的内容。现在它只观察 `EchoWellBattlePresentationScope.Owner`，并要求 `IsRegisteredFor(party)`，原有条件保留；`AfterSceneLoad` 自举改为 `internal static EnsureInstance()`（受 `RpgLazyEffectHost.CanCreate` 约束），由 `TrialFlowController` 在登记大门遭遇战时与另外两个导演一起创建。
 - 证据。EditMode `CombatLockBreakRuntimeDirectorTests.TrialBattleDirectorsHaveNoSceneLoadBootstrapAndCreateNothingOutsidePlayMode` 覆盖三个导演：没有场景加载自举，Play Mode 外 `EnsureInstance` 不建宿主。P0 `EchoWellOrkBattleTests.ThreePlayerCombatantsEnterOneOrkTurnBasedBattle` 断言 Bootstrap 进入 Play Mode 后场景里没有它，登记大门遭遇战后恰好一个。没有测试或截图专门断言横幅、职责提示或飘字的内容；试验场战斗截图里的横幅与提示未逐帧比对。
 - 剩余。若飘字、镜头抖动以后要给主线战斗用，改成主线自己的表现组件，不要放开这个试验场导演的门槛。
+
+## M09-RUIYA-001 · M09 床位表与东岸夜航互相等待（2026-12-11，已修）
+
+- 类型与状态。流程缺陷，已修；候选 `codex/pending/m09-ruiya-split-commit`，待同 SHA Unity CI。
+- 问题（修复前）。M09 床位表要先拿到蕊亚结果（`ReturnMidgameFlowContext.RuiyaOutcome`）才能保存，而东岸夜航只在 M09 尚无任何事实时才能打开，场景里没有别的来源能提供蕊亚结果，床位表与夜航互相卡住；M13 也只从床位表记录里读蕊亚。
+- 修复。按 `docs/narrative/SCENE_SCRIPT_M09.md` 第三节（“三·结算”写 `survivor_ruiya`，缺省按“延后”）拆成两次提交：床位表只存舱位与三种交换，不再接收蕊亚（宿主、会话、`ReturnMidgameFlowContext` 与 `HasSceneInputs` 都去掉了这一输入），新签名不含蕊亚并带格式标记；夜航只在床位表已确认、蕊亚未定且没有任何 M10 事实时打开，结束时先经场景回调确认，再由宿主把结果一次写入原有键 `rpg.story.m09.survivor-ruiya`（`M09BerthTableFacts.TryRecordRuiyaOutcome`）。床位表已确认而蕊亚未定时，`M09BerthTableFacts.ReadRuiyaOutcomeOrDeferred` 读作“延后”且不写入；M13 改用它。夜航不是必经阶段：床位表确认后 `EvaluateNextRequiredStage` 仍直接进入第三幕。旧存档：带签名的旧记录按旧签名（含蕊亚）读，没有签名的更早记录须带有效蕊亚值；两者的蕊亚都视为已定，夜航不再打开。孤立的蕊亚值（床位表未确认）仍挡住新的床位表；损坏的蕊亚值使整张床位表不可读。两处新航次重置照旧经 `M09BerthTableFacts.TryResetForNewVoyage` 清除该键。
+- 证据。EditMode `M09RuiyaSplitCommitTests`（床位表不写蕊亚且读作延后、中期流程不需蕊亚输入并在床位表后进入第三幕、夜航开启门槛、夜航写入与场景拒绝时不写、M13 读取与默认、旧签名与无签名旧存档、孤立蕊亚值、三种重置），以及更新后的 M09 / M13 / 夜航相关测试。本地没有 Unity，未编译、未运行。
+- 遗留。东岸夜航宿主仍未接入任何场景或 `ReturnMidgameFlowHost`（修复前也没有）；接线后它的窗口是床位表确认到首个 M10 事实之间。剧本里沈砾不同行时“由你问”蕊亚、蕊亚上船后的整段对白是否随结果播放，未在此增量核对。
+- 下一步。实现：在 M09 场景接线时把夜航放到床位表之后、M10 之前。验证：同 SHA Unity CI 的 EditMode 通过。

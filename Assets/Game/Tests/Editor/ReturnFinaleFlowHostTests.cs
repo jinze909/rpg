@@ -93,7 +93,7 @@ namespace Rpg.Tests.Editor
             Assert.That(M08FirstWorldNoticeFacts.TryRecord(true, read, write), Is.True);
             Assert.That(M09BerthTableFacts.TryRecord(new M09BerthTableRecord(
                 20, 23, M09BerthExchangeFlags.HanQiaoCivilianVoyage,
-                M09RuiyaOutcome.Rescued, false, false), read, write), Is.True);
+                false, false), read, write), Is.True);
         }
 
         [Test]

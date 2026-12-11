@@ -51,7 +51,6 @@ namespace Rpg.Tests.Editor
             Dictionary<string, int> data,
             Func<bool> inScene = null,
             Func<bool> shenPresent = null,
-            Func<M09RuiyaOutcome?> ruiya = null,
             Action<string, int> writer = null,
             Func<bool> shipwrightFeePaidInWorld = null)
         {
@@ -59,7 +58,6 @@ namespace Rpg.Tests.Editor
                 parent, inScene ?? (() => true),
                 shenPresent ?? (() => true),
                 () => false, () => 18, () => 23,
-                ruiya ?? (() => M09RuiyaOutcome.Deferred),
                 Reader(data), writer ?? ((k, v) => data[k] = v),
                 shipwrightFeePaidInWorld);
         }
@@ -437,7 +435,7 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
-        public void NegotiatedCapacityAndKnownOutcomePersistExactlyOnce()
+        public void NegotiatedCapacityPersistsExactlyOnceWithoutSettlingRuiya()
         {
             var root = new GameObject("M09 host settlement");
             var values = new Dictionary<string, int>();
@@ -446,8 +444,7 @@ namespace Rpg.Tests.Editor
             M09BerthTableHost repeat = null;
             try
             {
-                host = NewHost(root.transform, values,
-                    ruiya: () => M09RuiyaOutcome.Rescued);
+                host = NewHost(root.transform, values);
                 Assert.That(host.TryOpen(), Is.True);
                 host.ActiveView.QiQueButton.onClick.Invoke();
                 host.ActiveView.ShipwrightButton.onClick.Invoke();
@@ -459,8 +456,10 @@ namespace Rpg.Tests.Editor
                 Assert.That(M09BerthTableFacts.TryRead(
                     Reader(values), out M09BerthTableRecord? saved), Is.True);
                 Assert.That(saved.Value.TotalBerths, Is.EqualTo(23));
-                Assert.That(saved.Value.RuiyaOutcome, Is.EqualTo(M09RuiyaOutcome.Rescued));
                 Assert.That(saved.Value.ShenReconciled, Is.True);
+                // The table leaves Ruiya to the east-shore crossing.
+                Assert.That(values.ContainsKey(M09BerthTableFacts.RuiyaOutcomeKey), Is.False);
+                Assert.That(M09BerthTableFacts.CanRecordRuiyaOutcome(Reader(values)), Is.True);
                 repeat = NewHost(root.transform, values);
                 Assert.That(repeat.TryOpen(), Is.False);
             }
@@ -473,23 +472,19 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
-        public void UnknownRuiyaOrChangedLiveSceneCannotSilentlySettle()
+        public void ChangedLiveSceneCannotSilentlySettle()
         {
             var root = new GameObject("M09 host live guards");
             var values = new Dictionary<string, int>();
             SeedVerifiedExtraction(values);
             bool inScene = true, present = true;
-            M09RuiyaOutcome? outcome = null;
             M09BerthTableHost host = null;
             try
             {
                 host = NewHost(root.transform, values,
-                    () => inScene, () => present, () => outcome);
+                    () => inScene, () => present);
                 Assert.That(host.TryOpen(), Is.True);
                 host.ActiveView.HanQiaoButton.onClick.Invoke();
-                host.ActiveView.SettleButton.onClick.Invoke();
-                Assert.That(host.HasRecordedTable, Is.False);
-                outcome = M09RuiyaOutcome.Deferred;
                 present = false;
                 host.ActiveView.SettleButton.onClick.Invoke();
                 Assert.That(host.HasRecordedTable, Is.False);
@@ -517,7 +512,7 @@ namespace Rpg.Tests.Editor
             int failBeforeCommit = 0, committed = 0;
             Action<string, int> unstable = (key, value) =>
             {
-                if (key == M09BerthTableFacts.RuiyaOutcomeKey &&
+                if (key == M09BerthTableFacts.QiDebtDisclosedKey &&
                     failBeforeCommit++ == 0)
                     throw new InvalidOperationException("Write interrupted");
                 values[key] = value;
@@ -591,7 +586,7 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
-        public void SettlementOutcomeEvidenceCannotSaveAfterClosingHost()
+        public void SettlementSceneEvidenceCannotSaveAfterClosingHost()
         {
             SettlementEvidenceCannotSaveAfterClosingHost(0);
         }
@@ -615,20 +610,20 @@ namespace Rpg.Tests.Editor
             SeedVerifiedExtraction(values);
             M09BerthTableHost host = null;
             bool closeOnRead = false;
-            int feeReads = 0, outcomeReads = 0;
+            int feeReads = 0, sceneReads = 0;
             try
             {
                 host = NewHost(root.transform, values,
-                    shenPresent: () => false,
-                    ruiya: () =>
+                    inScene: () =>
                     {
                         if (closeOnRead)
                         {
-                            outcomeReads++;
+                            sceneReads++;
                             if (closeAtFeeRead == 0) host.Dispose();
                         }
-                        return M09RuiyaOutcome.Deferred;
+                        return true;
                     },
+                    shenPresent: () => false,
                     shipwrightFeePaidInWorld: () =>
                     {
                         if (closeOnRead && ++feeReads == closeAtFeeRead)
@@ -643,7 +638,7 @@ namespace Rpg.Tests.Editor
 
                 Assert.DoesNotThrow(() => button.onClick.Invoke());
                 Assert.That(feeReads, Is.EqualTo(closeAtFeeRead == 2 ? 2 : 1));
-                Assert.That(outcomeReads, Is.EqualTo(closeAtFeeRead == 1 ? 0 : 1));
+                Assert.That(sceneReads, Is.EqualTo(closeAtFeeRead == 1 ? 0 : 1));
                 Assert.That(host.IsDisposed, Is.True);
                 Assert.That(host.ActiveView, Is.Null);
                 Assert.That(host.HasRecordedTable, Is.False);
@@ -658,23 +653,24 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
-        public void OutcomeEvidenceChangingSceneRequiresFreshSettlement()
+        public void PartyEvidenceChangingSceneRequiresFreshSettlement()
         {
             var root = new GameObject("M09 settlement scene change");
             var values = new Dictionary<string, int>();
             SeedVerifiedExtraction(values);
             M09BerthTableHost host = null;
-            bool inScene = true, leaveDuringRead = true;
+            bool inScene = true, leaveDuringRead = false;
             try
             {
                 host = NewHost(root.transform, values,
                     inScene: () => inScene,
-                    ruiya: () =>
+                    shenPresent: () =>
                     {
                         if (leaveDuringRead) inScene = false;
-                        return M09RuiyaOutcome.Deferred;
+                        return true;
                     });
                 Assert.That(host.TryOpen(), Is.True);
+                leaveDuringRead = true;
                 host.ActiveView.SettleButton.onClick.Invoke();
                 Assert.That(host.HasRecordedTable, Is.False);
                 Assert.That(Reader(values)(M09BerthTableFacts.PendingSignatureKey), Is.Zero);
@@ -734,7 +730,7 @@ namespace Rpg.Tests.Editor
             try
             {
                 host = new M09BerthTableHost(root.transform, () => true, () => true,
-                    () => false, () => 18, () => 23, () => M09RuiyaOutcome.Deferred,
+                    () => false, () => 18, () => 23,
                     key =>
                     {
                         if (armed && !interrupted && interruption != 2 &&

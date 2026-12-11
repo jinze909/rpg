@@ -23,7 +23,10 @@ namespace Rpg.Runtime
     /// Immutable M09 second-batch berth table and landing capacity record.
     /// Never double-counts M07's first-batch off-island evacuees, preserves
     /// unassigned pending names accurately, and gates Shen Li's reconciliation
-    /// on her actual presence in the party.
+    /// on her actual presence in the party. Ruiya's outcome is not part of
+    /// the table: it is settled later, at the east-shore night crossing
+    /// (SCENE_SCRIPT_M09 section three), through
+    /// M09BerthTableFacts.TryRecordRuiyaOutcome.
     /// </summary>
     public readonly struct M09BerthTableRecord
     {
@@ -31,7 +34,6 @@ namespace Rpg.Runtime
             int totalBerths,
             int pendingNames,
             M09BerthExchangeFlags exchanges,
-            M09RuiyaOutcome ruiyaOutcome,
             bool qiDebtDisclosedHere,
             bool shenReconciled,
             bool shipwrightFeePaid = false)
@@ -39,7 +41,6 @@ namespace Rpg.Runtime
             TotalBerths = totalBerths;
             PendingNames = pendingNames;
             Exchanges = exchanges;
-            RuiyaOutcome = ruiyaOutcome;
             QiDebtDisclosedHere = qiDebtDisclosedHere;
             ShenReconciled = shenReconciled;
             ShipwrightFeePaid = shipwrightFeePaid;
@@ -48,7 +49,6 @@ namespace Rpg.Runtime
         public int TotalBerths { get; }
         public int PendingNames { get; }
         public M09BerthExchangeFlags Exchanges { get; }
-        public M09RuiyaOutcome RuiyaOutcome { get; }
         public bool QiDebtDisclosedHere { get; }
         public bool ShenReconciled { get; }
         // True only after the party actually pays the shipyard in place
@@ -62,6 +62,13 @@ namespace Rpg.Runtime
     /// Persists and reads back M09 second-batch landing capacity and Ruiya
     /// outcomes through Makinom's single global variable store, gated strictly
     /// on verified M07ExtractionFacts.
+    /// The table and Ruiya are two commits. The table commits capacity and
+    /// exchanges only; the east-shore night crossing then writes Ruiya's
+    /// outcome once, into the same survivor-ruiya key, while the confirmed
+    /// table exists and no M10 fact has been written. An unset Ruiya on a
+    /// confirmed table reads as Deferred (the script's default).
+    /// Saves from before the split signed Ruiya into the table record; those
+    /// still read through the legacy signature with their saved outcome.
     /// </summary>
     public static class M09BerthTableFacts
     {
@@ -83,8 +90,12 @@ namespace Rpg.Runtime
                   M09BerthExchangeFlags.QiQueCargoVoyage);
 
         // A torn Makinom write must not be retried with a different set of
-        // passengers, exchanges, debt, Shen Li consent or Ruiya outcome.
+        // passengers, exchanges, debt or Shen Li consent.
         // The signed intent is stored first, before any individual payload.
+        // The tag keeps split-schema signatures apart from legacy ones,
+        // which also signed the Ruiya outcome.
+        private const int SplitSchemaTag = 2;
+
         private static uint MixSignature(uint hash, int value)
         {
             unchecked
@@ -103,10 +114,32 @@ namespace Rpg.Runtime
             unchecked
             {
                 uint hash = 2166136261u;
+                hash = MixSignature(hash, SplitSchemaTag);
                 hash = MixSignature(hash, record.TotalBerths);
                 hash = MixSignature(hash, record.PendingNames);
                 hash = MixSignature(hash, (int)record.Exchanges);
-                hash = MixSignature(hash, (int)record.RuiyaOutcome);
+                hash = MixSignature(hash, record.QiDebtDisclosedHere ? 1 : 0);
+                hash = MixSignature(hash, record.ShenReconciled ? 1 : 0);
+                hash = MixSignature(hash, record.ShipwrightFeePaid ? 1 : 0);
+                hash = MixSignature(hash, read(M05LandingFacts.ArrivalSequenceKey));
+                int signature = (int)hash;
+                return signature == 0 ? 1 : signature;
+            }
+        }
+
+        // Read-only: the signature saves wrote before the split, when the
+        // table committed Ruiya's outcome with the rest of the record.
+        // Nothing writes this form any more.
+        private static int LegacySignature(M09BerthTableRecord record, int rawRuiya,
+            Func<string, int> read)
+        {
+            unchecked
+            {
+                uint hash = 2166136261u;
+                hash = MixSignature(hash, record.TotalBerths);
+                hash = MixSignature(hash, record.PendingNames);
+                hash = MixSignature(hash, (int)record.Exchanges);
+                hash = MixSignature(hash, rawRuiya);
                 hash = MixSignature(hash, record.QiDebtDisclosedHere ? 1 : 0);
                 hash = MixSignature(hash, record.ShenReconciled ? 1 : 0);
                 hash = MixSignature(hash, record.ShipwrightFeePaid ? 1 : 0);
@@ -164,11 +197,13 @@ namespace Rpg.Runtime
                     getInt(ShipwrightFeePaidKey) == 0;
             }
 
+            // The table never writes Ruiya: an outcome beside an unfinished
+            // table is a torn legacy write or a stray crossing, not ours.
             return pending == Signature(record, getInt) &&
+                getInt(RuiyaOutcomeKey) == 0 &&
                 CompatiblePending(getInt, TotalBerthsKey, record.TotalBerths) &&
                 CompatiblePending(getInt, PendingNamesKey, record.PendingNames) &&
                 CompatiblePending(getInt, ExchangesKey, (int)record.Exchanges) &&
-                CompatiblePending(getInt, RuiyaOutcomeKey, (int)record.RuiyaOutcome) &&
                 CompatiblePending(getInt, QiDebtDisclosedKey, record.QiDebtDisclosedHere ? 1 : 0) &&
                 CompatiblePending(getInt, ShenReconciledKey, record.ShenReconciled ? 1 : 0) &&
                 CompatiblePending(getInt, ShipwrightFeePaidKey, record.ShipwrightFeePaid ? 1 : 0);
@@ -196,7 +231,6 @@ namespace Rpg.Runtime
             setInt(TotalBerthsKey, record.TotalBerths);
             setInt(PendingNamesKey, record.PendingNames);
             setInt(ExchangesKey, (int)record.Exchanges);
-            setInt(RuiyaOutcomeKey, (int)record.RuiyaOutcome);
             setInt(QiDebtDisclosedKey, record.QiDebtDisclosedHere ? 1 : 0);
             setInt(ShenReconciledKey, record.ShenReconciled ? 1 : 0);
             setInt(ShipwrightFeePaidKey, record.ShipwrightFeePaid ? 1 : 0);
@@ -227,8 +261,9 @@ namespace Rpg.Runtime
             int rawShen = getInt(ShenReconciledKey);
             int rawShipwrightFee = getInt(ShipwrightFeePaidKey);
 
+            // Unset Ruiya (0) is valid: the crossing has not settled it yet.
             if (rawExchanges < 0 || (rawExchanges & ~AllExchangesMask) != 0 ||
-                !Enum.IsDefined(typeof(M09RuiyaOutcome), rawRuiya) ||
+                (rawRuiya != 0 && !Enum.IsDefined(typeof(M09RuiyaOutcome), rawRuiya)) ||
                 (rawQiDebt != 0 && rawQiDebt != 1) ||
                 (rawShen != 0 && rawShen != 1) ||
                 (rawShipwrightFee != 0 && rawShipwrightFee != 1))
@@ -238,18 +273,98 @@ namespace Rpg.Runtime
                 berths,
                 pending,
                 (M09BerthExchangeFlags)rawExchanges,
-                (M09RuiyaOutcome)rawRuiya,
                 rawQiDebt == 1,
                 rawShen == 1,
                 rawShipwrightFee == 1);
 
-            // Old confirmed saves predate this intent key. New confirmed
-            // saves must still match their original signed facts and arrival.
+            // Old confirmed saves predate this intent key; every one of them
+            // also committed Ruiya with the table. Signed saves must still
+            // match their original facts and arrival, through either the
+            // split signature (Ruiya unset or settled by the crossing) or
+            // the legacy one (Ruiya signed into the table).
             int pendingSignature = getInt(PendingSignatureKey);
-            if (IsValidRecord(saved, getInt) &&
-                (pendingSignature == 0 || pendingSignature == Signature(saved, getInt)))
+            bool signatureMatches = pendingSignature == 0
+                ? rawRuiya != 0
+                : pendingSignature == Signature(saved, getInt) ||
+                    (rawRuiya != 0 &&
+                     pendingSignature == LegacySignature(saved, rawRuiya, getInt));
+            if (signatureMatches && IsValidRecord(saved, getInt))
                 record = saved;
             return true;
+        }
+
+        /// <summary>
+        /// Reads Ruiya's settled outcome beside a verified, confirmed table.
+        /// Returns false when there is no valid table (or the outcome is
+        /// corrupt); otherwise true, with a null outcome while the east-shore
+        /// crossing has not settled it yet.
+        /// </summary>
+        public static bool TryReadRuiyaOutcome(Func<string, int> getInt,
+            out M09RuiyaOutcome? outcome)
+        {
+            outcome = null;
+            if (getInt == null ||
+                !TryRead(getInt, out M09BerthTableRecord? table) || !table.HasValue)
+                return false;
+            int raw = getInt(RuiyaOutcomeKey);
+            if (raw == 0)
+                return true;
+            if (!Enum.IsDefined(typeof(M09RuiyaOutcome), raw))
+                return false;
+            outcome = (M09RuiyaOutcome)raw;
+            return true;
+        }
+
+        /// <summary>
+        /// Ruiya's outcome as later chapters see it: the crossing's settled
+        /// value, or Deferred when the confirmed table exists and the crossing
+        /// never settled her (SCENE_SCRIPT_M09: default is deferred). Null when
+        /// the table itself is missing, torn or corrupt. Never writes.
+        /// </summary>
+        public static M09RuiyaOutcome? ReadRuiyaOutcomeOrDeferred(Func<string, int> getInt)
+        {
+            if (!TryReadRuiyaOutcome(getInt, out M09RuiyaOutcome? outcome))
+                return null;
+            return outcome ?? M09RuiyaOutcome.Deferred;
+        }
+
+        /// <summary>
+        /// The east-shore crossing may settle Ruiya only after the table is
+        /// confirmed, only once, and only before any M10 fact exists.
+        /// </summary>
+        public static bool CanRecordRuiyaOutcome(Func<string, int> getInt)
+        {
+            return getInt != null &&
+                TryReadRuiyaOutcome(getInt, out M09RuiyaOutcome? settled) &&
+                !settled.HasValue &&
+                !HasOrphanedDownstreamFacts(getInt);
+        }
+
+        public static bool TryRecordRuiyaOutcome(M09RuiyaOutcome outcome)
+        {
+            var variables = Maki.Initialized ? Maki.Game?.Variables : null;
+            return variables != null && TryRecordRuiyaOutcome(
+                outcome,
+                key => variables.GetInt(key),
+                (key, value) => variables.Set(key, value));
+        }
+
+        /// <summary>
+        /// Writes Ruiya's outcome as one value, so it cannot tear. The table's
+        /// signature does not cover it; the confirmed table's own arrival
+        /// identity and the reset for a new voyage bound its lifetime.
+        /// </summary>
+        public static bool TryRecordRuiyaOutcome(
+            M09RuiyaOutcome outcome,
+            Func<string, int> getInt,
+            Action<string, int> setInt)
+        {
+            if (setInt == null || !Enum.IsDefined(typeof(M09RuiyaOutcome), outcome) ||
+                !CanRecordRuiyaOutcome(getInt))
+                return false;
+            setInt(RuiyaOutcomeKey, (int)outcome);
+            return TryReadRuiyaOutcome(getInt, out M09RuiyaOutcome? saved) &&
+                saved == outcome;
         }
 
         public static bool TryResetForNewVoyage()
@@ -281,8 +396,6 @@ namespace Rpg.Runtime
                 return false;
             int rawExchanges = (int)record.Exchanges;
             if (rawExchanges < 0 || (rawExchanges & ~AllExchangesMask) != 0)
-                return false;
-            if (!Enum.IsDefined(typeof(M09RuiyaOutcome), record.RuiyaOutcome))
                 return false;
             if (record.QiDebtDisclosedHere &&
                 (record.Exchanges & M09BerthExchangeFlags.QiQueCargoVoyage) == 0)

@@ -76,7 +76,7 @@ namespace Rpg.Tests.Editor
                 view = new M09BerthTableView(root.transform, session, s =>
                 {
                     saves++;
-                    Assert.That(s.TrySettleBerthTable(M09RuiyaOutcome.Rescued, read, write), Is.True);
+                    Assert.That(s.TrySettleBerthTable(read, write), Is.True);
                 });
 
                 Assert.That(view.Summary.text, Does.Contain("尚缺铺位：5"));
@@ -183,7 +183,7 @@ namespace Rpg.Tests.Editor
                 view = new M09BerthTableView(root.transform, session, s =>
                 {
                     saves++;
-                    Assert.That(s.TrySettleBerthTable(M09RuiyaOutcome.Deferred, read, write), Is.True);
+                    Assert.That(s.TrySettleBerthTable(read, write), Is.True);
                 });
                 var group = view.Panel.gameObject.AddComponent<CanvasGroup>();
                 group.interactable = false;
@@ -251,7 +251,7 @@ namespace Rpg.Tests.Editor
                     shenLiPresent: false, qiDebtPreviouslyKnown: true);
                 view = new M09BerthTableView(root.transform, session, s =>
                 {
-                    Assert.That(s.TrySettleBerthTable(M09RuiyaOutcome.Deferred, read, write), Is.True);
+                    Assert.That(s.TrySettleBerthTable(read, write), Is.True);
                 });
 
                 Assert.That(view.ShipwrightButton.gameObject.activeSelf, Is.False);
@@ -288,8 +288,7 @@ namespace Rpg.Tests.Editor
                 RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                 var session = new M09BerthTableSession(shenLiPresent: false);
                 view = new M09BerthTableView(root.transform, session,
-                    s => Assert.That(s.TrySettleBerthTable(
-                        M09RuiyaOutcome.Deferred, read, write), Is.True),
+                    s => Assert.That(s.TrySettleBerthTable(read, write), Is.True),
                     shipwrightFeePaidInWorld: () => feeVerified);
                 Assert.That(view.ShipwrightButton.gameObject.activeSelf, Is.False);
                 view.ShipwrightButton.onClick.Invoke();
@@ -344,7 +343,7 @@ namespace Rpg.Tests.Editor
                     attempts++;
                     if (attempts == 1)
                         throw new InvalidOperationException("Interrupted M09 settle write");
-                    Assert.That(s.TrySettleBerthTable(M09RuiyaOutcome.Deferred, read, write), Is.True);
+                    Assert.That(s.TrySettleBerthTable(read, write), Is.True);
                 });
 
                 Assert.Throws<InvalidOperationException>(() => view.SettleButton.onClick.Invoke());

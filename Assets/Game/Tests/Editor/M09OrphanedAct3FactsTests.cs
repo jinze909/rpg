@@ -62,7 +62,7 @@ namespace Rpg.Tests.Editor
 
             var record = new M09BerthTableRecord(
                 20, 23, M09BerthExchangeFlags.HanQiaoCivilianVoyage,
-                M09RuiyaOutcome.Rescued, false, false);
+                false, false);
 
             foreach (string m10Key in new[]
             {
@@ -125,7 +125,6 @@ namespace Rpg.Tests.Editor
                     () => false,
                     () => 18,
                     () => 23,
-                    () => M09RuiyaOutcome.Deferred,
                     read,
                     write);
 
