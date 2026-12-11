@@ -15,6 +15,8 @@ namespace Rpg.Runtime
         private readonly M08DockTruthSession session;
         private readonly GameObject canvasObject;
         private readonly RectTransform panel;
+        private readonly RectTransform panelBorder;
+        private readonly RectTransform panelBacking;
         private readonly Text heading;
         private readonly Text body;
         private readonly Button hearButton;
@@ -25,10 +27,13 @@ namespace Rpg.Runtime
         private readonly Text finishLabel;
         private Func<M08DockTruthResponse, bool> recordResponse;
         private bool acknowledging;
+        private bool portraitLayout;
         private bool disposed;
         private RpgDialoguePager pager;
+        private Text nextLabel;
 
         public M08DockTruthSession Session => session;
+        public Text Heading => heading;
         public Text Body => body;
         /// <summary>Reads the night-dock conversation a page at a time at full size.</summary>
         public RpgDialoguePager Pager => pager;
@@ -60,10 +65,10 @@ namespace Rpg.Runtime
             panel.anchorMin = panel.anchorMax = new Vector2(0.5f, 0f);
             panel.sizeDelta = new Vector2(904f, 248f);
             panel.anchoredPosition = new Vector2(0f, 134f);
-            RpgUiTheme.CreatePanel(panel, "M08 truth border",
-                new Vector2(904f, 248f), new Color(0.64f, 0.56f, 0.42f, 1f));
-            RpgUiTheme.CreatePanel(panel, "M08 truth backing",
-                new Vector2(900f, 244f), new Color(0.06f, 0.09f, 0.11f, 0.97f));
+            panelBorder = RpgUiTheme.CreatePanel(panel, "M08 truth border",
+                new Vector2(904f, 248f), new Color(0.64f, 0.56f, 0.42f, 1f)).rectTransform;
+            panelBacking = RpgUiTheme.CreatePanel(panel, "M08 truth backing",
+                new Vector2(900f, 244f), new Color(0.06f, 0.09f, 0.11f, 0.97f)).rectTransform;
             var ink = new Color(0.93f, 0.89f, 0.81f, 1f);
             heading = RpgUiTheme.CreateLabel(panel, 19,
                 new Vector2(0f, 98f), new Vector2(842f, 28f), ink);
@@ -103,6 +108,8 @@ namespace Rpg.Runtime
                 if (!disposed && !CanvasDestroyed())
                     Refresh();
             }, "Shen Li", "沈砾");
+            nextLabel = pager.NextButton != null
+                ? pager.NextButton.GetComponentInChildren<Text>(true) : null;
             pager.SpeakerPages = true;
             // Preserve the 88px reading area and give the next control its own footer.
             pager.ReserveNextControlFooter = true;
@@ -121,6 +128,57 @@ namespace Rpg.Runtime
             if (float.IsNaN(aspect) || float.IsInfinity(aspect) || aspect <= 0f)
                 return;
             RpgUiTheme.ApplyViewportAspectScale(panel, aspect);
+            bool portrait = aspect <= 0.60f;
+            if (portraitLayout == portrait)
+                return;
+            portraitLayout = portrait;
+
+            float height = portrait ? 760f : 248f;
+            panel.sizeDelta = panelBorder.sizeDelta = new Vector2(904f, height);
+            panelBacking.sizeDelta = new Vector2(900f, height - 4f);
+            panel.anchoredPosition = new Vector2(0f, portrait ? 390f : 134f);
+
+            SetRect(heading.rectTransform, 0f, portrait ? 332f : 98f, 842f, portrait ? 56f : 28f);
+            SetType(heading, portrait ? 32 : 19);
+
+            SetRect(body.rectTransform, 0f, portrait ? 144f : 20f, 842f, portrait ? 296f : 120f);
+            SetType(body, portrait ? 29 : 15);
+
+            SetRect((RectTransform)hearButton.transform, 0f, portrait ? -114f : -83f,
+                portrait ? 842f : 418f, portrait ? 72f : 38f);
+            SetType(hearLabel, portrait ? 28 : 15);
+
+            for (int i = 0; i < responseButtons.Length; i++)
+            {
+                float x = portrait ? 0f : (-286f + 286f * i);
+                float y = portrait ? (-114f - 86f * i) : -83f;
+                SetRect((RectTransform)responseButtons[i].transform, x, y,
+                    portrait ? 842f : 280f, portrait ? 72f : 38f);
+                SetType(responseLabels[i], portrait ? 28 : 14);
+            }
+
+            SetRect((RectTransform)finishButton.transform, 0f, portrait ? -114f : -105f,
+                portrait ? 842f : 388f, portrait ? 72f : 34f);
+            SetType(finishLabel, portrait ? 28 : 15);
+
+            var nextRect = (RectTransform)pager.NextButton.transform;
+            nextRect.pivot = portrait ? new Vector2(1f, 1f) : new Vector2(0.5f, 0.5f);
+            nextRect.sizeDelta = portrait
+                ? new Vector2(180f, 72f) : new Vector2(64f, 26f);
+            SetType(nextLabel, portrait ? 30 : 14);
+            pager.Sync();
+        }
+
+        private static void SetRect(RectTransform rect, float x, float y, float width, float height)
+        {
+            rect.anchoredPosition = new Vector2(x, y);
+            rect.sizeDelta = new Vector2(width, height);
+        }
+
+        private static void SetType(Text label, int size)
+        {
+            label.fontSize = size;
+            label.resizeTextMaxSize = size;
         }
 
         public void Refresh()
@@ -274,9 +332,11 @@ namespace Rpg.Runtime
 
         private bool CanvasDestroyed()
         {
-            if (canvasObject == null || panel == null || heading == null ||
+            if (canvasObject == null || panel == null || panelBorder == null ||
+                panelBacking == null || heading == null ||
                 body == null || hearButton == null || hearLabel == null ||
-                finishButton == null || finishLabel == null) return true;
+                finishButton == null || finishLabel == null ||
+                pager == null || pager.NextButton == null || nextLabel == null) return true;
             for (int i = 0; i < responseButtons.Length; i++)
                 if (responseButtons[i] == null || responseLabels[i] == null) return true;
             return false;
