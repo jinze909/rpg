@@ -80,6 +80,107 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void BountyBoardHudPanel_NarrowPortraitLayoutKeepsBothScopesAndStackedActionsReadableAndRestoresLegacy()
+        {
+            var root = new GameObject("MapBountyBoardNarrowPortrait");
+            try
+            {
+                using (var boot = new RpgMapSceneBootstrapper(
+                    initialMapId: RpgWorldMapId.EchoWell,
+                    overrideTileSlices: new Sprite[] { null }))
+                using (var panel = new RpgMapBountyBoardHudPanel(root.transform, boot))
+                {
+                    UnlockRegionShortcuts(boot, RpgWorldMapId.EchoWell);
+                    Assert.IsTrue(panel.Show());
+                    panel.ApplyLayoutForViewportAspect(320f / 800f);
+                    Assert.IsTrue(panel.IsNarrowPortraitLayout);
+
+                    // Invalid aspects must not alter the active layout mode.
+                    panel.ApplyLayoutForViewportAspect(0f);
+                    panel.ApplyLayoutForViewportAspect(-0.5f);
+                    panel.ApplyLayoutForViewportAspect(float.NaN);
+                    panel.ApplyLayoutForViewportAspect(float.PositiveInfinity);
+                    Assert.IsTrue(panel.IsNarrowPortraitLayout);
+
+                    var canvas = root.transform.Find("MapBountyBoardHudPanel").GetComponent<Canvas>();
+                    var modal = canvas.transform.Find("BountyBoardModalBox");
+                    var modalRect = modal.GetComponent<RectTransform>();
+                    var rows = modal.Find("BountyRows").GetComponent<RectTransform>();
+                    var claimRect = modal.Find("ClaimEligibleBountiesButton").GetComponent<RectTransform>();
+                    var closeRect = modal.Find("CloseBountyBoardButton").GetComponent<RectTransform>();
+
+                    void AssertPortraitGeometry(int expectedRows, int minRowFontSize)
+                    {
+                        Canvas.ForceUpdateCanvases();
+                        Assert.IsTrue(panel.IsNarrowPortraitLayout);
+                        Assert.AreEqual(1220f, modalRect.rect.width, 0.1f);
+                        Assert.AreEqual(2020f, modalRect.rect.height, 0.1f);
+                        Assert.AreEqual(expectedRows, panel.DisplayedRowCount);
+
+                        // Stacked full-width action buttons with no overlap.
+                        Assert.Greater(claimRect.anchorMin.y, closeRect.anchorMax.y);
+                        Assert.AreEqual(0.04f, claimRect.anchorMin.x, 0.001f);
+                        Assert.AreEqual(0.96f, claimRect.anchorMax.x, 0.001f);
+                        Assert.AreEqual(0.04f, closeRect.anchorMin.x, 0.001f);
+                        Assert.AreEqual(0.96f, closeRect.anchorMax.x, 0.001f);
+
+                        float prevBottom = float.PositiveInfinity;
+                        int visibleRows = 0;
+                        foreach (Transform child in rows)
+                        {
+                            if (!child.gameObject.activeInHierarchy)
+                                continue;
+                            visibleRows++;
+                            var rect = child.GetComponent<RectTransform>();
+                            float top = rect.anchoredPosition.y;
+                            float bottom = top - rect.rect.height;
+                            Assert.LessOrEqual(top, prevBottom + 0.1f, child.name);
+                            Assert.GreaterOrEqual(bottom, -rows.rect.height - 0.1f, child.name);
+                            prevBottom = bottom;
+                        }
+                        Assert.AreEqual(expectedRows, visibleRows);
+
+                        foreach (Text label in modal.GetComponentsInChildren<Text>())
+                        {
+                            Assert.IsFalse(label.resizeTextForBestFit, label.name);
+                            Assert.GreaterOrEqual(label.fontSize, minRowFontSize, label.name);
+                            Assert.LessOrEqual(label.preferredHeight,
+                                label.rectTransform.rect.height + 1f, label.name);
+                        }
+                    }
+
+                    AssertPortraitGeometry(3, 28);
+                    RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "map-bounty-portrait-active-zh", 320, 800);
+
+                    Assert.IsTrue(panel.TrySelectScope(RpgMapBountyBoardScope.AllRegions));
+                    AssertPortraitGeometry(12, 26);
+                    RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "map-bounty-portrait-all-zh", 320, 800);
+
+                    Assert.IsTrue(panel.TrySelectScope(RpgMapBountyBoardScope.ActiveMap));
+                    AssertPortraitGeometry(3, 28);
+
+                    int before = boot.Driver.Facade.BountyAndSupply.SaltSilverBalance;
+                    Assert.IsTrue(panel.TryClickClaimEligible());
+                    Assert.Greater(boot.Driver.Facade.BountyAndSupply.SaltSilverBalance, before);
+                    AssertPortraitGeometry(3, 28);
+
+                    panel.ApplyLayoutForViewportAspect(16f / 9f);
+                    Canvas.ForceUpdateCanvases();
+                    Assert.IsFalse(panel.IsNarrowPortraitLayout);
+                    Assert.AreEqual(1120f, modalRect.rect.width, 0.1f);
+                    Assert.AreEqual(680f, modalRect.rect.height, 0.1f);
+                    Assert.AreEqual(claimRect.anchorMin.y, closeRect.anchorMin.y, 0.001f);
+                    Assert.Less(claimRect.anchorMax.x, closeRect.anchorMin.x);
+                    RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "map-bounty-legacy-restored-zh", 960, 540);
+                }
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
         public void BountyBoardHudPanel_AllFourRegions_RejectsInvalidScopeAndDisposedOwner()
         {
             var invalidScope = (RpgMapBountyBoardScope)255;
