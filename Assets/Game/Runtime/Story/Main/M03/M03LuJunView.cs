@@ -22,6 +22,8 @@ namespace Rpg.Runtime
         private readonly M03LuJunEncounter encounter;
         private readonly GameObject canvasObject;
         private readonly RectTransform authoredView;
+        private readonly RectTransform backdrop;
+        private readonly RectTransform paper;
         private readonly RpgPixelArtManifest artManifest;
         private readonly Image stageIcon;
         private readonly Text heading;
@@ -42,8 +44,11 @@ namespace Rpg.Runtime
         private bool showingInformant;
         private bool walkingToInformant;
         private int onLocationBodySize = OnLocationBodySize;
+        private bool portraitLayout;
 
         public M03LuJunEncounter Encounter => encounter;
+        public RectTransform AuthoredPanel => authoredView;
+        public Text HeadingText => heading;
         public Text Dialogue => dialogue;
         public Image StageIcon => stageIcon;
         public Button AdvanceButton => advance;
@@ -100,6 +105,10 @@ namespace Rpg.Runtime
             OnLocation = onLocation;
             canvasObject = RpgUiTheme.CreateOverlayCanvas(
                 parent, "M03 Lu Jun camp canvas", 126, out authoredView);
+            backdrop = canvasObject.transform.Find(
+                "M03 Lu Jun camp canvas backdrop") as RectTransform;
+            paper = authoredView.Find(
+                "M03 Lu Jun camp canvas paper") as RectTransform;
             if (onLocation)
             {
                 // The camp stays on screen: no paper, a dialogue box along the
@@ -244,7 +253,10 @@ namespace Rpg.Runtime
                 return;
             RpgUiTheme.ApplyViewportAspectScale(authoredView, aspect);
             if (!OnLocation)
+            {
+                ApplyCardLayout(aspect <= NarrowPortraitAspect);
                 return;
+            }
 
             int bodySize = aspect <= NarrowPortraitAspect
                 ? OnLocationPortraitBodySize : OnLocationBodySize;
@@ -261,6 +273,57 @@ namespace Rpg.Runtime
                 pager.ReserveNextControlFooter = bodySize == OnLocationPortraitBodySize;
                 Refresh();
             }
+        }
+
+        private void ApplyCardLayout(bool portrait)
+        {
+            if (portraitLayout == portrait)
+                return;
+            portraitLayout = portrait;
+
+            if (backdrop != null)
+                backdrop.sizeDelta = new Vector2(950f, portrait ? 1840f : 530f);
+            authoredView.sizeDelta = new Vector2(960f, portrait ? 1800f : 540f);
+            if (paper != null)
+                paper.sizeDelta = new Vector2(920f, portrait ? 1760f : 515f);
+
+            if (stageIcon != null)
+                SetRect(stageIcon.rectTransform,
+                    portrait ? -344f : -346f, portrait ? 770f : 106f,
+                    portrait ? 120f : 112f, portrait ? 120f : 112f);
+
+            SetRect(heading.rectTransform,
+                portrait ? 72f : 0f, portrait ? 770f : 218f,
+                portrait ? 680f : 835f, portrait ? 100f : 48f);
+            SetType(heading, portrait ? 32 : 23, !portrait);
+
+            if (!portrait)
+            {
+                for (int i = 0; i < choices.Length; i++)
+                {
+                    ((RectTransform)choices[i].transform).sizeDelta = new Vector2(825f, 39f);
+                    SetType(choiceLabels[i], 17, true);
+                }
+                ((RectTransform)advance.transform).sizeDelta = new Vector2(405f, 38f);
+                SetType(advanceLabel, 17, true);
+                SetRect((RectTransform)informantButton.transform, -210f, -238f, 400f, 38f);
+                SetType(informantLabel, 17, true);
+            }
+            if (heading.font != null)
+                Refresh();
+        }
+
+        private static void SetRect(RectTransform rect, float x, float y, float width, float height)
+        {
+            rect.anchoredPosition = new Vector2(x, y);
+            rect.sizeDelta = new Vector2(width, height);
+        }
+
+        private static void SetType(Text label, int size, bool bestFit)
+        {
+            label.resizeTextForBestFit = bestFit;
+            label.fontSize = size;
+            label.resizeTextMaxSize = size;
         }
 
         public void Refresh()
@@ -313,6 +376,8 @@ namespace Rpg.Runtime
                 encounter.Stage == M03LuJunStage.VisitingVeterans;
             if (OnLocation)
                 RefreshOnLocation(atRollCall, options.Length, chinese, font);
+            else if (portraitLayout)
+                RefreshPortraitCard(atRollCall, options.Length, chinese, font);
             else
             {
                 // The roll call has no choice rows: use that space for readable
@@ -354,6 +419,47 @@ namespace Rpg.Runtime
             }
             if (!delivered)
                 RpgInputAdapter.KeepDialogFocus(canvasObject.transform, PreferredFocusTarget);
+        }
+
+        private void RefreshPortraitCard(bool atRollCall, int optionCount, bool chinese, Font font)
+        {
+            dialogue.alignment = TextAnchor.UpperLeft;
+            dialogue.horizontalOverflow = HorizontalWrapMode.Wrap;
+            if (atRollCall)
+            {
+                SetRect(dialogue.rectTransform, 0f, 75f, 840f, 1210f);
+                SetType(dialogue, 26, false);
+            }
+            else if (optionCount > 3)
+            {
+                SetRect(dialogue.rectTransform, 0f, 220f, 840f, 920f);
+                SetType(dialogue, 25, false);
+                for (int i = 0; i < choices.Length; i++)
+                {
+                    SetRect((RectTransform)choices[i].transform, 0f, -320f - 110f * i, 840f, 96f);
+                    SetType(choiceLabels[i], 25, false);
+                }
+            }
+            else
+            {
+                SetRect(dialogue.rectTransform, 0f, 125f, 840f, 1110f);
+                SetType(dialogue, 25, false);
+                for (int i = 0; i < choices.Length; i++)
+                {
+                    SetRect((RectTransform)choices[i].transform, 0f, -514f - 118f * i, 840f, 100f);
+                    SetType(choiceLabels[i], 26, false);
+                }
+            }
+
+            advance.gameObject.SetActive(atRollCall);
+            SetRect((RectTransform)advance.transform, 0f, -750f, 840f, 104f);
+            SetType(advanceLabel, 28, false);
+
+            informantLabel.font = font;
+            informantLabel.text = chinese ? "询问矿区线人" : "Ask the miner informant";
+            informantButton.gameObject.SetActive(atRollCall && !informantVisited);
+            SetRect((RectTransform)informantButton.transform, 0f, -626f, 840f, 104f);
+            SetType(informantLabel, 28, false);
         }
 
         // Page-break rules in the shared pager do not control physical lines
