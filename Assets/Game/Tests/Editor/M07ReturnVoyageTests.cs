@@ -1015,6 +1015,10 @@ namespace Rpg.Tests.Editor
             {
                 Assert.That(M07ExtractionNightSession.TryCreateFromSavedFacts(read, out var session), Is.True);
                 view = OpenSessionView(root.transform, session, read, write, taoJiRescued: true);
+                view.LayoutForViewportAspect(320f / 800f);
+                Assert.That(session.Stage, Is.Not.EqualTo(M07ExtractionStage.ReturnVoyage));
+                Assert.That(view.Pager.NextButton.GetComponentInChildren<Text>(true).fontSize, Is.EqualTo(24));
+                view.LayoutForViewportAspect(960f / 540f);
                 SailTo(view, M07ReturnVoyagePage.RudderTenon);
                 Canvas canvas = view.Panel.GetComponentInParent<Canvas>();
                 Assert.That(canvas.name, Is.EqualTo("M07 extraction night canvas"));
@@ -1026,16 +1030,62 @@ namespace Rpg.Tests.Editor
                     string suffix = lang == RpgUiLocalization.Chinese ? "-zh" : "-en";
                     view.LayoutForViewportAspect(960f / 540f);
                     Canvas.ForceUpdateCanvases();
+                    Button next = view.Pager.NextButton;
+                    Text caption = next.GetComponentInChildren<Text>(true);
+                    Assert.That(caption.fontSize, Is.EqualTo(14));
+                    Assert.That(caption.rectTransform.rect.size, Is.EqualTo(new Vector2(44f, 22f)));
                     RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "m07-return-voyage-p2-taoji" + suffix, 960, 540);
                     view.LayoutForViewportAspect(320f / 800f);
                     Canvas.ForceUpdateCanvases();
+                    view.Pager.RevealPage();
+                    Assert.That(view.Pager.PageIndex, Is.Zero,
+                        "Capture the same first authored rudder text in both languages.");
+                    Assert.That(view.Pager.HasMorePages, Is.True);
+                    Assert.That(next.IsActive() && next.IsInteractable(), Is.True);
+                    Assert.That(((RectTransform)next.transform).rect.size, Is.EqualTo(new Vector2(124f, 38f)));
+                    Assert.That(caption.rectTransform.rect.size, Is.EqualTo(new Vector2(104f, 38f)));
+                    Assert.That(caption.fontSize, Is.EqualTo(27));
+                    Assert.That(caption.raycastTarget, Is.False);
+                    var settings = caption.GetGenerationSettings(caption.rectTransform.rect.size);
+                    settings.fontSize = 27;
+                    settings.resizeTextForBestFit = false;
+                    settings.scaleFactor = 1f;
+                    settings.horizontalOverflow = HorizontalWrapMode.Overflow;
+                    settings.verticalOverflow = VerticalWrapMode.Overflow;
+                    using (var generator = new TextGenerator())
+                    {
+                        Assert.That(generator.GetPreferredWidth(caption.text, settings),
+                            Is.LessThanOrEqualTo(caption.rectTransform.rect.width + 0.5f));
+                        Assert.That(generator.GetPreferredHeight(caption.text, settings),
+                            Is.LessThanOrEqualTo(caption.rectTransform.rect.height + 0.5f));
+                    }
+                    Bounds labelBounds = RectTransformUtility.CalculateRelativeRectTransformBounds(
+                        view.Panel, caption.rectTransform);
+                    Bounds pageBounds = RectTransformUtility.CalculateRelativeRectTransformBounds(
+                        view.Panel, view.Pager.PageText.rectTransform);
+                    Assert.That(labelBounds.max.y, Is.LessThan(pageBounds.min.y));
+                    Assert.That(view.Panel.rect.Contains(labelBounds.min, true) &&
+                        view.Panel.rect.Contains(labelBounds.max, true), Is.True);
                     RpgFrameCapture.CaptureOverlayCanvasAt(canvas,
                         "m07-return-voyage-p2-taoji-portrait" + suffix, 320, 800);
+                    int beforePage = view.Pager.PageIndex;
+                    string fullText = view.Pager.FullText;
+                    var beforeFacts = new Dictionary<string, int>(values);
+                    // Invoke the real revealed pager button, not the voyage advance action.
+                    next.onClick.Invoke();
+                    Assert.That(view.Pager.PageIndex, Is.EqualTo(beforePage + 1));
+                    Assert.That(view.Pager.FullText, Is.EqualTo(fullText));
+                    Assert.That(view.Session.Stage, Is.EqualTo(M07ExtractionStage.ReturnVoyage));
+                    Assert.That(view.Session.VoyagePage, Is.EqualTo(M07ReturnVoyagePage.RudderTenon));
+                    Assert.That(read(M07ExtractionFacts.ReturnVoyageKey), Is.Zero);
+                    Assert.That(values, Is.EquivalentTo(beforeFacts));
                 }
 
                 RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                 view.LayoutForViewportAspect(960f / 540f);
+                view.Pager.FinishAll();
                 view.AdvanceButton.onClick.Invoke();
+                view.Pager.FinishAll();
                 view.AdvanceButton.onClick.Invoke();
                 Assert.That(view.Session.VoyagePage, Is.EqualTo(M07ReturnVoyagePage.Roster));
                 Canvas.ForceUpdateCanvases();
