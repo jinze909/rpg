@@ -8,7 +8,9 @@ namespace Rpg.Runtime
     /// Bottom-anchored safe-region UGUI panel driving M07ExtractionNightSession
     /// through route execution (or blocked fallback), Oulin's reverse lock and
     /// Yida's gate, Rus's ledger confrontation, real return-letter collection,
-    /// and pre-dawn dock roll call with retry-safe Makinom persistence.
+    /// pre-dawn dock roll call with retry-safe Makinom persistence, and the
+    /// four advance-only pages of the voyage home (SCENE_SCRIPT_M07 section
+    /// 四), shown over a fog-sea card in the free area above the panel.
     /// </summary>
     public sealed class M07ExtractionNightView : IDisposable
     {
@@ -32,10 +34,21 @@ namespace Rpg.Runtime
         private readonly M07YidaChoice defaultYidaChoice;
         private readonly Func<bool> taoJiRescuedInScene;
         private Action<M07LiangChoice, M07YidaChoice> onRollCallConfirmed;
+        private Action onReturnVoyageFinished;
         private bool submittingRollCall;
+        private bool submittingVoyage;
         private bool disposed;
         private readonly RpgDialoguePager pager;
         private readonly Text nextLabel;
+        private float layoutAspect = 16f / 9f;
+        private Image voyageBackdrop;
+        private FogSeaStage voyageSea;
+
+        /// <summary>Gap kept between the sea card, the panel and the canvas edge.</summary>
+        public const float VoyageSeaMargin = 12f;
+        /// <summary>Screens this narrow or narrower use the tall portrait panel.</summary>
+        public const float PortraitAspectLimit = 0.60f;
+        private static readonly Color VoyageBackdropColor = new Color(0.03f, 0.06f, 0.08f, 1f);
 
         public M07ExtractionNightSession Session => session;
         public RectTransform Panel => panel;
@@ -53,6 +66,13 @@ namespace Rpg.Runtime
         public Button LiangStayButton => choiceButtons[0];
         public Button LiangPersuadeButton => choiceButtons[1];
         public Button LiangForceButton => choiceButtons[2];
+        /// <summary>
+        /// The fog-sea card the voyage home is shown on (null before the
+        /// voyage). Presentation only; no FogListeningSession drives it.
+        /// </summary>
+        public FogSeaStage VoyageSea => voyageSea;
+        /// <summary>Full-screen backing behind the sea card during the voyage home.</summary>
+        public Image VoyageBackdrop => voyageBackdrop;
         public bool IsDisposed
         {
             get
@@ -70,7 +90,8 @@ namespace Rpg.Runtime
             int defaultBoardedCount = 300,
             int fallbackBoardedCount = 180,
             M07YidaChoice defaultYidaChoice = M07YidaChoice.HandToInspector,
-            Func<bool> taoJiRescuedInScene = null)
+            Func<bool> taoJiRescuedInScene = null,
+            Action onReturnVoyageFinished = null)
         {
             if (parent == null) throw new ArgumentNullException(nameof(parent));
             this.session = session ?? throw new ArgumentNullException(nameof(session));
@@ -85,6 +106,7 @@ namespace Rpg.Runtime
             this.fallbackBoardedCount = fallbackBoardedCount;
             this.defaultYidaChoice = defaultYidaChoice;
             this.taoJiRescuedInScene = taoJiRescuedInScene;
+            this.onReturnVoyageFinished = onReturnVoyageFinished;
 
             canvasObject = RpgUiTheme.CreateScreenCanvas(parent, "M07 extraction night canvas", 136).gameObject;
 
@@ -168,10 +190,14 @@ namespace Rpg.Runtime
             if (disposed || IsDestroyedExternally()) return;
             if (float.IsNaN(aspect) || float.IsInfinity(aspect) || aspect <= 0f)
                 return;
+            layoutAspect = aspect;
             RpgUiTheme.ApplyViewportAspectScale(panel, aspect);
-            bool portrait = aspect <= 0.60f;
+            bool portrait = aspect <= PortraitAspectLimit;
             if (portraitLayout == portrait)
+            {
+                LayoutVoyageSea();
                 return;
+            }
             portraitLayout = portrait;
 
             float height = portrait ? 820f : 264f;
@@ -212,7 +238,87 @@ namespace Rpg.Runtime
             ((RectTransform)next.transform).sizeDelta = portrait
                 ? new Vector2(124f, 38f) : new Vector2(64f, 26f);
             SetType(nextLabel, portrait ? 24 : 14);
+            LayoutVoyageSea();
             pager.Sync();
+        }
+
+        /// <summary>
+        /// Where the sea card goes for this screen shape: centred in the band
+        /// between the panel's top edge and the top of the area every screen
+        /// of the same layout shows (the 960x540 reference in landscape, the
+        /// shortest portrait canvas in portrait), shrunk in quarter steps
+        /// until it fits. It never covers the panel and never depends on how
+        /// much extra room a particular monitor adds above.
+        /// </summary>
+        public static void ComputeVoyageSeaFrame(float aspect, float panelTop,
+            out Vector2 bottomAnchoredCenter, out float scale)
+        {
+            bool portrait = aspect > 0f && aspect <= PortraitAspectLimit;
+            float visibleHeight = portrait
+                ? RpgUiTheme.ReferenceWidth / PortraitAspectLimit
+                : RpgUiTheme.ReferenceHeight;
+            float bottom = panelTop + VoyageSeaMargin;
+            float available = Mathf.Max(0f, visibleHeight - VoyageSeaMargin - bottom);
+            float fit = Mathf.Min(1f, Mathf.Min(
+                available / FogSeaStage.Size.y,
+                (RpgUiTheme.ReferenceWidth - 2f * VoyageSeaMargin) / FogSeaStage.Size.x));
+            scale = Mathf.Max(0.25f, Mathf.Floor(fit * 4f) / 4f);
+            bottomAnchoredCenter = new Vector2(0f, Mathf.Round(bottom + available * 0.5f));
+        }
+
+        /// <summary>Top edge of the bottom panel above the canvas bottom.</summary>
+        public float PanelTop =>
+            panel.anchoredPosition.y + panel.sizeDelta.y * 0.5f * panel.localScale.y;
+
+        private void LayoutVoyageSea()
+        {
+            if (voyageSea == null || voyageSea.Root == null || panel == null)
+                return;
+            ComputeVoyageSeaFrame(layoutAspect, PanelTop, out Vector2 center, out float scale);
+            RectTransform root = voyageSea.Root;
+            root.anchorMin = root.anchorMax = new Vector2(0.5f, 0f);
+            root.pivot = new Vector2(0.5f, 0.5f);
+            root.localScale = new Vector3(scale, scale, 1f);
+            root.anchoredPosition = center;
+        }
+
+        // The voyage home is shown, not only read: a dark full-screen backing
+        // (the camp is behind the boat now) and the boat running east on the
+        // fog-sea card. Built once, the first time the voyage is shown.
+        private void EnsureVoyageBackdrop()
+        {
+            if (voyageBackdrop != null && voyageSea != null)
+                return;
+            if (voyageBackdrop == null)
+            {
+                voyageBackdrop = RpgUiTheme.CreatePanel(canvasObject.transform,
+                    "M07 return voyage backdrop", Vector2.zero, VoyageBackdropColor);
+                RectTransform rect = voyageBackdrop.rectTransform;
+                rect.anchorMin = Vector2.zero;
+                rect.anchorMax = Vector2.one;
+                rect.sizeDelta = Vector2.zero;
+                rect.anchoredPosition = Vector2.zero;
+                rect.SetAsFirstSibling();
+            }
+            if (voyageSea == null)
+                voyageSea = new FogSeaStage(voyageBackdrop.rectTransform, artManifest);
+            LayoutVoyageSea();
+        }
+
+        /// <summary>
+        /// How thick the fog is drawn on each page of the voyage home: clear
+        /// while casting off and at the rudder, a light afternoon fog, clear
+        /// again over the roster.
+        /// </summary>
+        public static float VoyageFogDensity(M07ReturnVoyagePage page) =>
+            page == M07ReturnVoyagePage.Fog ? 0.5f : 0f;
+
+        private void ShowVoyageSea(M07ReturnVoyagePage page)
+        {
+            EnsureVoyageBackdrop();
+            if (voyageBackdrop != null && !voyageBackdrop.gameObject.activeSelf)
+                voyageBackdrop.gameObject.SetActive(true);
+            voyageSea?.ShowAmbient(VoyageFogDensity(page));
         }
 
         private static void SetRect(RectTransform rect, float x, float y, float width, float height)
@@ -332,18 +438,22 @@ namespace Rpg.Runtime
                         RpgInputAdapter.KeepDialogFocus(canvasObject.transform, ReadingFocus(choiceButtons[0]));
                     break;
 
+                case M07ExtractionStage.ReturnVoyage:
                 case M07ExtractionStage.Completed:
-                    heading.text = zh ? "赤盐码头 · 起航" : "RED SALT PIER · CAST OFF";
-                    body.text = zh
-                        ? $"沈砾最后一个踏上船板，把名册合上。船离了码头。\n这一班载走 {session.BoardedFirstBatchCount} 人。" +
-                            (session.LowerLevelEvacuatedCount > 0
-                                ? $"还有 {session.LowerLevelEvacuatedCount} 人在上层等着天亮，等泵重新转起来。"
-                                : string.Empty)
-                        : $"Shen Li is the last up the gangway. She closes the roster, and the boat pulls away from the pier.\nThis run carries {session.BoardedFirstBatchCount} people off the island." +
-                            (session.LowerLevelEvacuatedCount > 0
-                                ? $" Another {session.LowerLevelEvacuatedCount} wait on the upper level for dawn, and for the pump to turn again."
-                                : string.Empty);
+                {
+                    // A finished voyage left on screen keeps the closed roster.
+                    M07ReturnVoyagePage page = session.Stage == M07ExtractionStage.Completed
+                        ? M07ReturnVoyagePage.Roster : session.VoyagePage;
+                    ShowVoyageSea(page);
+                    heading.text = FormatReturnVoyageHeading(page, zh);
+                    body.text = FormatReturnVoyagePage(page, zh);
+                    if (session.Stage == M07ExtractionStage.ReturnVoyage)
+                    {
+                        ShowAdvance(FormatReturnVoyageAdvance(page, zh));
+                        advanceButton.interactable = !submittingVoyage;
+                    }
                     break;
+                }
             }
             if (pager != null)
                 pager.Sync();
@@ -414,10 +524,24 @@ namespace Rpg.Runtime
                         primary = artManifest.M07BoardingGangwayLowered;
                         secondary = artManifest.M07BerthTagAvailable;
                         break;
+                    case M07ExtractionStage.ReturnVoyage:
                     case M07ExtractionStage.Completed:
-                        primary = artManifest.M07BoardingGangwayRaised;
-                        secondary = artManifest.M07BerthTagBoarded;
+                    {
+                        M07ReturnVoyagePage voyagePage = session.Stage == M07ExtractionStage.Completed
+                            ? M07ReturnVoyagePage.Roster : session.VoyagePage;
+                        // The gangway comes up as the boat casts off; the
+                        // roster closes on the boarded berth tags.
+                        if (voyagePage == M07ReturnVoyagePage.CastOff)
+                        {
+                            primary = artManifest.M07BoardingGangwayRaised;
+                            secondary = artManifest.M07BerthTagBoarded;
+                        }
+                        else if (voyagePage == M07ReturnVoyagePage.Roster)
+                        {
+                            secondary = artManifest.M07BerthTagBoarded;
+                        }
                         break;
+                    }
                 }
             }
             if (primaryIcon != null)
@@ -476,7 +600,7 @@ namespace Rpg.Runtime
                 try
                 {
                     onRollCallConfirmed?.Invoke(liang, defaultYidaChoice);
-                    if (session.Stage == M07ExtractionStage.Completed)
+                    if (session.Stage != M07ExtractionStage.DockRollCall)
                         onRollCallConfirmed = null;
                 }
                 finally
@@ -504,6 +628,141 @@ namespace Rpg.Runtime
                 session.AdvanceReturnLettersCheck();
                 Refresh();
             }
+            else if (session.Stage == M07ExtractionStage.ReturnVoyage && !submittingVoyage)
+            {
+                if (session.VoyagePage != M07ReturnVoyagePage.Roster)
+                {
+                    session.AdvanceReturnVoyagePage();
+                    Refresh();
+                    return;
+                }
+
+                // Closing the roster marks the voyage home; the owner saves
+                // it and releases the view. A failed or interrupted save
+                // keeps the roster open so the same close can be retried.
+                submittingVoyage = true;
+                Refresh();
+                try
+                {
+                    onReturnVoyageFinished?.Invoke();
+                    if (session.Stage == M07ExtractionStage.Completed)
+                        onReturnVoyageFinished = null;
+                }
+                finally
+                {
+                    submittingVoyage = false;
+                    if (!disposed) Refresh();
+                }
+            }
+        }
+
+        private static string FormatReturnVoyageHeading(M07ReturnVoyagePage page, bool zh)
+        {
+            switch (page)
+            {
+                case M07ReturnVoyagePage.CastOff:
+                    return zh ? "赤盐码头 · 起航" : "RED SALT PIER · CAST OFF";
+                case M07ReturnVoyagePage.RudderTenon:
+                    return zh ? "回航 · 舵榫" : "THE VOYAGE HOME · THE RUDDER";
+                case M07ReturnVoyagePage.Fog:
+                    return zh ? "回航 · 午后的雾" : "THE VOYAGE HOME · AFTERNOON FOG";
+                default:
+                    return zh ? "回航 · 名册" : "THE VOYAGE HOME · THE ROSTER";
+            }
+        }
+
+        private static string FormatReturnVoyageAdvance(M07ReturnVoyagePage page, bool zh)
+        {
+            switch (page)
+            {
+                case M07ReturnVoyagePage.CastOff:
+                    return zh ? "往外海去" : "Out to sea";
+                case M07ReturnVoyagePage.RudderTenon:
+                    return zh ? "继续航行" : "Sail on";
+                case M07ReturnVoyagePage.Fog:
+                    return zh ? "翻开名册" : "Open the roster";
+                default:
+                    return zh ? "合上名册" : "Close the roster";
+            }
+        }
+
+        // SCENE_SCRIPT_M07 三·幕末 and 四. Script lines are kept verbatim
+        // (speech in quotes for the nameplate); branches follow saved facts.
+        private string FormatReturnVoyagePage(M07ReturnVoyagePage page, bool zh)
+        {
+            switch (page)
+            {
+                case M07ReturnVoyagePage.CastOff:
+                    return zh
+                        ? "沈砾最后一个踏上船板。岸上还有人在等：愿意走、这一班却没有铺位的人，站在码头边上，看着船。\n她扶着船舷，朝他们大喊：\n沈砾：“下一班我来接。”\n然后她把那几个名字一个一个写进册子里，写完了，才把册子合上。\n海上。回航。\n天亮了。船驶过外港的盐滩，盐滩在太阳底下白得刺眼。沈砾靠着船舷，看了很久。\n沈砾：“这里的盐比临潮的苦。”"
+                        : "Shen Li is the last to step aboard. People are still waiting on shore: those who want to go but have no berth on this run, standing at the edge of the pier, watching the boat.\nShe grips the rail and shouts to them:\nShen Li: \"I'll come back for you on the next run.\"\nThen she writes those names into the book, one by one, and only when she has finished does she close it.\nAt sea. Homeward.\nDay breaks. The boat passes the salt flats of the outer harbor, blinding white in the sun. Shen Li leans on the rail and looks at them for a long time.\nShen Li: \"The salt here is more bitter than Linchao's.\"";
+
+                case M07ReturnVoyagePage.RudderTenon:
+                    if (session.TaoJiAboard)
+                    {
+                        return zh
+                            ? "船行到一半，舵手忽然骂了一声，舵变得发飘。还没等船工过去，陶霁已经第一个蹲到了舵边。她看了一眼，伸手一摸，就知道是舵榫松了。她从工具包里摸出东西，一声不吭地修好，拍了拍手上的木屑。\n然后她小声对自己说了一句：\n陶霁：“家里缺个会修东西的人。”\n她又说了一遍。过了一会儿，又说了一遍。三遍，一遍比一遍轻。你站在旁边，全听见了。\n过了一阵，她又去把舵榫检查了一遍，回来的时候正碰上沈砾。\n陶霁：“这舵榫我又紧了一遍。”\n沈砾：“我没看。”\n陶霁：“你看了。”\n沈砾：“……手艺行。”"
+                            : "Halfway across, the helmsman suddenly swears; the rudder has gone slack. Before any of the crew can get there, Tao Ji is already crouched beside it. One look, one touch, and she knows the rudder tenon has worked loose. She takes something from her tool bag, fixes it without a word, and brushes the wood shavings off her hands.\nThen she says something quietly, to herself:\nTao Ji: \"Home's short of someone who can fix things.\"\nShe says it again. A while later, once more. Three times, each quieter than the last. You are standing right beside her and hear every one.\nSome time later she goes back to check the tenon again, and on her way back she runs into Shen Li.\nTao Ji: \"I tightened that tenon again.\"\nShen Li: \"I didn't look.\"\nTao Ji: \"You looked.\"\nShen Li: \"...Good work.\"";
+                    }
+                    return zh
+                        ? "船行到一半，舵手忽然骂了一声，舵变得发飘。一个船工蹲到舵边看了看，是舵榫松了。他拿木槌把榫头敲回去，又塞进一片木楔，舵这才重新吃住了水。"
+                        : "Halfway across, the helmsman suddenly swears; the rudder has gone slack. A deckhand crouches beside it and looks: the rudder tenon has worked loose. He knocks it home with a mallet and drives in a wooden wedge, and the rudder bites the water again.";
+
+                case M07ReturnVoyagePage.Fog:
+                {
+                    string aYuan = session.AYuanAboard
+                        ? (zh
+                            ? "船尾传来弦声，阿鸢在唱那首歌，又是一个新的版本，这一回的词你一句也没听过。"
+                            : " From the stern comes the sound of strings: A Yuan is singing that song again, in yet another new version, and this time you have never heard a single one of the words.")
+                        : string.Empty;
+                    return (zh
+                        ? "午后起了雾。雾不大，可船上的人还是把声音放低了。\n沈砾：“雾真大。”\n欧林：“别叫我的名字。”\n沈砾：“我叫的是‘老欧’。”\n欧林：“那也是名字。”\n小七趴在船头，这是他第一次出海。他看了很久，看到雾散了又看。\n小七：“海没有边，天也没有边，那它们是怎么分开的？”\n没有人答得上来。"
+                        : "In the afternoon a fog comes up. It is not thick, but everyone aboard lowers their voice anyway.\nShen Li: \"Thick fog, Old Ou.\"\nOulin: \"Don't say my name.\"\nShen Li: \"I said 'Old Ou.'\"\nOulin: \"That's still a name.\"\nXiaoqi lies on his stomach at the bow; it is his first time at sea. He watches for a long time, watches the fog lift, and keeps watching.\nXiaoqi: \"The sea has no edge and the sky has no edge. So how do they come apart?\"\nNo one can answer him.") + aYuan;
+                }
+
+                default:
+                    return FormatReturnVoyageRoster(zh);
+            }
+        }
+
+        private string FormatReturnVoyageRoster(bool zh)
+        {
+            M07LiangChoice liang = session.CompletedRecord.HasValue
+                ? session.CompletedRecord.Value.LiangChoice : M07LiangChoice.StayOnIsland;
+            bool liangStayed = liang == M07LiangChoice.StayOnIsland;
+            var text = new System.Text.StringBuilder();
+            if (zh)
+            {
+                text.Append("你翻开名册。\n已经离岛的人，一个一个注上航次；在海上的，记作在途，等靠了岸再补上去了哪里。还在岛上的人分开记：")
+                    .Append(liangStayed ? "梁伯那样自己愿意留下的；" : "自己愿意留下的；")
+                    .Append("愿意走、等下一班的；身在别的营区、这一回没能碰上的。还有几行，你只写得出最后一次有人见到他们的地方。")
+                    .Append("\n这一班 ").Append(session.BoardedFirstBatchCount).Append(" 人离岛，记作在途。");
+                if (session.LowerLevelEvacuatedCount > 0)
+                    text.Append("撤到上层的五百人另记一页。");
+                text.Append('\n').Append(liang == M07LiangChoice.ForcedToBoard
+                    ? "梁伯名下，沈砾写的那行“本人不愿，被强带”还在；他坐在船尾，一路没同你说话。"
+                    : liang == M07LiangChoice.PersuadedToLeave
+                        ? "梁伯那一行写着：本人点头，上了船。"
+                        : "梁伯那一行写着：本人愿留，岛上有人给他留饭。");
+                text.Append("\n你把册子合上，抬头看海。下一班船要接谁，这本册子都记着。");
+            }
+            else
+            {
+                text.Append("You open the roster.\nThose who have left the island get their voyage noted beside them, one by one; those still at sea are marked in transit, with where they went to be filled in once they land. Those still on the island are kept apart: the ones who chose to stay")
+                    .Append(liangStayed ? ", like Uncle Liang" : string.Empty)
+                    .Append("; the ones who want to go and are waiting for the next boat; the ones in other camps you could not reach this time. And there are a few lines where all you can write is the last place anyone saw them.")
+                    .Append("\nThis run takes ").Append(session.BoardedFirstBatchCount)
+                    .Append(" off the island, marked in transit.");
+                if (session.LowerLevelEvacuatedCount > 0)
+                    text.Append(" The five hundred moved up to the upper level get a page of their own.");
+                text.Append('\n').Append(liang == M07LiangChoice.ForcedToBoard
+                    ? "Beside Uncle Liang's name, the line Shen Li wrote, \"Unwilling, taken aboard by force,\" is still there. He sits at the stern and has not said a word to you all voyage."
+                    : liang == M07LiangChoice.PersuadedToLeave
+                        ? "Uncle Liang's line reads: Agreed himself, went aboard."
+                        : "Uncle Liang's line reads: Chose to stay; someone there keeps a meal for him.");
+                text.Append("\nYou close the book and look up at the sea. Whoever the next boat must bring, this book remembers.");
+            }
+            return text.ToString();
         }
 
         private bool IsDestroyedExternally()
@@ -534,6 +793,7 @@ namespace Rpg.Runtime
             if (disposed) return;
             disposed = true;
             onRollCallConfirmed = null;
+            onReturnVoyageFinished = null;
             RpgUiLocalization.Changed -= Refresh;
             if (advanceButton != null) advanceButton.onClick.RemoveAllListeners();
             for (int i = 0; i < choiceButtons.Length; i++)

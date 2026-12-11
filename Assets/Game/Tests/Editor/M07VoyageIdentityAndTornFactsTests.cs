@@ -82,7 +82,8 @@ namespace Rpg.Tests.Editor
                 (M07ExtractionFacts.LedgerStateKey, (int)M07LedgerState.Preserved),
                 (M07ExtractionFacts.LiangChoiceKey, (int)M07LiangChoice.StayOnIsland),
                 (M07ExtractionFacts.YidaChoiceKey, (int)M07YidaChoice.HandToInspector),
-                (M07ExtractionFacts.TaoJiRescuedKey, 1)
+                (M07ExtractionFacts.TaoJiRescuedKey, 1),
+                (M07ExtractionFacts.ReturnVoyageKey, (int)M07ReturnVoyageOutcome.PlayedWithoutTaoJi)
             };
 
             try
@@ -166,7 +167,13 @@ namespace Rpg.Tests.Editor
                 AdvanceToDockRollCall(currentHost.ActiveView);
                 currentHost.ActiveView.LiangPersuadeButton.onClick.Invoke();
                 Assert.That(currentHost.IsCompleted, Is.True);
+                M07ExtractionNightView voyage = currentHost.ActiveView;
+                Assert.That(voyage.Session.Stage, Is.EqualTo(M07ExtractionStage.ReturnVoyage));
+                for (int page = 0; page < 4; page++)
+                    voyage.AdvanceButton.onClick.Invoke();
                 Assert.That(currentHost.ActiveView, Is.Null);
+                Assert.That(read(M07ExtractionFacts.ReturnVoyageKey),
+                    Is.EqualTo((int)M07ReturnVoyageOutcome.PlayedWithoutTaoJi));
                 Assert.That(M07ExtractionFacts.TryRead(read, out M07ExtractionRecord? currentSaved), Is.True);
                 Assert.That(currentSaved.HasValue, Is.True);
                 Assert.That(currentSaved.Value.LiangChoice, Is.EqualTo(M07LiangChoice.PersuadedToLeave));

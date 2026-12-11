@@ -12,7 +12,9 @@ namespace Rpg.Runtime
     /// EchoWell Cinemachine/Pixel Perfect camera for the 96x64 camp, and
     /// hands off settled M06 rescue plans into M07 extraction night and the
     /// post-M07 ReturnCampaignEntryHost. The camp world, hero and camera stay
-    /// frozen behind the M07 panel and are released when M07 ends.
+    /// frozen behind the M07 panel; once the roll call is settled and the
+    /// boat sails (M07's voyage home) the camp world and hero are hidden
+    /// behind M07's sea, and everything is released when M07 ends.
     /// </summary>
     public sealed class M06MineCampSceneHost : IDisposable
     {
@@ -32,6 +34,7 @@ namespace Rpg.Runtime
         private M07ExtractionNightHost extractionNight;
         private ReturnCampaignEntryHost campaignEntry;
         private bool campaignLedgerShown;
+        private bool campHiddenForVoyage;
         private float layoutAspect;
         private Action onExit;
         private bool disposed;
@@ -45,6 +48,8 @@ namespace Rpg.Runtime
         public M06MineCampExplorationHost Exploration => exploration;
         public RpgCameraRig CameraRig => cameraRig;
         public M07ExtractionNightHost ActiveExtractionNight => extractionNight;
+        /// <summary>True while M07's voyage home hides the frozen camp world and hero.</summary>
+        public bool IsCampHiddenForVoyage => campHiddenForVoyage;
         public ReturnCampaignEntryHost ActiveCampaignEntry => campaignEntry;
         public bool IsDisposed =>
             disposed || parent == null ||
@@ -230,8 +235,13 @@ namespace Rpg.Runtime
         {
             if (extractionNight != null)
             {
-                if (extractionNight.ActiveView != null)
+                M07ExtractionNightView night = extractionNight.ActiveView;
+                if (night != null)
                 {
+                    M07ExtractionStage stage = night.Session.Stage;
+                    if (stage == M07ExtractionStage.ReturnVoyage ||
+                        stage == M07ExtractionStage.Completed)
+                        HideMineCampForVoyage();
                     if (PostMineCampPauseRequested())
                     {
                         OpenPause();
@@ -240,7 +250,10 @@ namespace Rpg.Runtime
                     SyncPostMineCampAspect();
                     return;
                 }
-                bool completed = extractionNight.IsCompleted;
+                // M07 hands off only after its voyage home reached the closed
+                // roster. A view closed earlier (even after the roll call has
+                // committed) exits like an abandoned M07.
+                bool completed = extractionNight.IsReturnVoyageCompleted;
                 extractionNight.Dispose();
                 extractionNight = null;
                 if (completed)
@@ -311,6 +324,19 @@ namespace Rpg.Runtime
                 module.cancel.action.WasPressedThisFrame();
         }
 
+        // The boat has left the pier: the camp map, its props and the frozen
+        // hero stop rendering behind M07's sea. They stay alive (hidden) and
+        // are disposed with the rest of the camp when M07 ends.
+        private void HideMineCampForVoyage()
+        {
+            if (campHiddenForVoyage || exploration == null || exploration.IsDisposed)
+                return;
+            campHiddenForVoyage = true;
+            GameObject world = exploration.ChunkRenderer?.RootObject;
+            if (world != null)
+                world.SetActive(false);
+        }
+
         private void SyncPostMineCampAspect()
         {
             float aspect = (float)Mathf.Max(1, Screen.width) / Mathf.Max(1, Screen.height);
@@ -332,6 +358,7 @@ namespace Rpg.Runtime
             cameraRig = null;
             exploration?.Dispose();
             exploration = null;
+            campHiddenForVoyage = false;
             if (cameraFrame != null) DestroyOwned(cameraFrame);
             cameraFrame = null;
         }
