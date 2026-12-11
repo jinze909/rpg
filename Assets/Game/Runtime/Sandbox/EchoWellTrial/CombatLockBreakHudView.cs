@@ -15,13 +15,17 @@ namespace Rpg.Runtime
     /// </summary>
     public sealed class CombatLockBreakHudView : IDisposable
     {
+        private const float NarrowPortraitAspect = 0.60f;
+
         private readonly GameObject canvasObject;
         private readonly RectTransform panel;
         private readonly Image borderImage;
+        private readonly RectTransform backingRect;
         private readonly Text objectiveLabel;
         private readonly Text locksLabel;
         private readonly Text momentumLabel;
         private EchoWellAcousticBreakTracker echoWellTracker;
+        private bool portraitLayout;
         private bool disposed;
 
         public RectTransform Panel => panel;
@@ -60,21 +64,24 @@ namespace Rpg.Runtime
 
             borderImage = RpgUiTheme.CreatePanel(panel, "Lock-break border",
                 new Vector2(780f, 58f), new Color(0.68f, 0.58f, 0.40f, 0.92f));
-            RpgUiTheme.CreatePanel(panel, "Lock-break backing",
-                new Vector2(776f, 54f), new Color(0.06f, 0.08f, 0.11f, 0.92f));
+            backingRect = RpgUiTheme.CreatePanel(panel, "Lock-break backing",
+                new Vector2(776f, 54f), new Color(0.06f, 0.08f, 0.11f, 0.92f)).rectTransform;
 
             Color ink = new Color(0.94f, 0.90f, 0.82f, 1f);
             objectiveLabel = RpgUiTheme.CreateLabel(panel, 14,
                 new Vector2(-120f, 13f), new Vector2(510f, 22f), ink);
             objectiveLabel.alignment = TextAnchor.MiddleLeft;
+            objectiveLabel.horizontalOverflow = HorizontalWrapMode.Wrap;
 
             momentumLabel = RpgUiTheme.CreateLabel(panel, 14,
                 new Vector2(260f, 13f), new Vector2(220f, 22f), new Color(0.96f, 0.80f, 0.42f, 1f));
             momentumLabel.alignment = TextAnchor.MiddleRight;
+            momentumLabel.horizontalOverflow = HorizontalWrapMode.Wrap;
 
             locksLabel = RpgUiTheme.CreateLabel(panel, 13,
                 new Vector2(0f, -13f), new Vector2(746f, 22f), ink);
             locksLabel.alignment = TextAnchor.MiddleLeft;
+            locksLabel.horizontalOverflow = HorizontalWrapMode.Wrap;
 
             LayoutForViewportAspect((float)Mathf.Max(1, Screen.width) /
                 Mathf.Max(1, Screen.height));
@@ -93,6 +100,66 @@ namespace Rpg.Runtime
             if (float.IsNaN(aspect) || float.IsInfinity(aspect) || aspect <= 0f)
                 return;
             RpgUiTheme.ApplyViewportAspectScale(panel, aspect);
+            ApplyLayout(aspect <= NarrowPortraitAspect);
+        }
+
+        private void ApplyLayout(bool portrait)
+        {
+            if (portrait == portraitLayout)
+                return;
+            portraitLayout = portrait;
+
+            RectTransform borderRect = borderImage.rectTransform;
+            if (portrait)
+            {
+                panel.sizeDelta = new Vector2(920f, 248f);
+                panel.anchoredPosition = new Vector2(0f, -146f);
+                borderRect.sizeDelta = new Vector2(920f, 248f);
+                backingRect.sizeDelta = new Vector2(914f, 242f);
+
+                SetRect(momentumLabel.rectTransform, new Vector2(0f, 84f), new Vector2(864f, 44f));
+                momentumLabel.alignment = TextAnchor.MiddleLeft;
+                SetType(momentumLabel, 30, false);
+
+                SetRect(objectiveLabel.rectTransform, new Vector2(0f, 14f), new Vector2(864f, 80f));
+                objectiveLabel.alignment = TextAnchor.MiddleLeft;
+                SetType(objectiveLabel, 29, false);
+
+                SetRect(locksLabel.rectTransform, new Vector2(0f, -72f), new Vector2(864f, 76f));
+                locksLabel.alignment = TextAnchor.MiddleLeft;
+                SetType(locksLabel, 28, false);
+                return;
+            }
+
+            panel.sizeDelta = new Vector2(780f, 58f);
+            panel.anchoredPosition = new Vector2(0f, -44f);
+            borderRect.sizeDelta = new Vector2(780f, 58f);
+            backingRect.sizeDelta = new Vector2(776f, 54f);
+
+            SetRect(objectiveLabel.rectTransform, new Vector2(-120f, 13f), new Vector2(510f, 22f));
+            objectiveLabel.alignment = TextAnchor.MiddleLeft;
+            SetType(objectiveLabel, 14, true);
+
+            SetRect(momentumLabel.rectTransform, new Vector2(260f, 13f), new Vector2(220f, 22f));
+            momentumLabel.alignment = TextAnchor.MiddleRight;
+            SetType(momentumLabel, 14, true);
+
+            SetRect(locksLabel.rectTransform, new Vector2(0f, -13f), new Vector2(746f, 22f));
+            locksLabel.alignment = TextAnchor.MiddleLeft;
+            SetType(locksLabel, 13, true);
+        }
+
+        private static void SetRect(RectTransform rect, Vector2 position, Vector2 size)
+        {
+            rect.anchoredPosition = position;
+            rect.sizeDelta = size;
+        }
+
+        private static void SetType(Text label, int size, bool bestFit)
+        {
+            label.fontSize = size;
+            label.resizeTextForBestFit = bestFit;
+            label.resizeTextMaxSize = size;
         }
 
         public void Refresh()
@@ -183,7 +250,8 @@ namespace Rpg.Runtime
         private bool CanvasDestroyed()
         {
             return canvasObject == null || panel == null || borderImage == null ||
-                objectiveLabel == null || locksLabel == null || momentumLabel == null;
+                backingRect == null || objectiveLabel == null ||
+                locksLabel == null || momentumLabel == null;
         }
 
         public void Dispose()
