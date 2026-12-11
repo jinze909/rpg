@@ -27,7 +27,9 @@ namespace Rpg.Runtime
         private readonly M00RollCallOutcome identity;
         private readonly bool xiaodouPrompted;
         private readonly GameObject canvasObject;
+        private readonly RectTransform backdrop;
         private readonly RectTransform authoredView;
+        private readonly RectTransform paper;
         private readonly RpgPixelArtManifest artManifest;
         private readonly Image stageIcon;
         // On location only: the dark frame behind the portrait, shown only
@@ -43,6 +45,7 @@ namespace Rpg.Runtime
         private Action<M01PensionChoice> onChosen;
         private bool delivered;
         private bool disposed;
+        private bool? portraitLayout;
 
         public M01WestLaneStage Stage { get; private set; }
         public M01PensionChoice? Decision { get; private set; }
@@ -50,6 +53,7 @@ namespace Rpg.Runtime
         public Text HeadingText => heading;
         public Image StageIcon => stageIcon;
         public Button ProgressButton => progressButton;
+        public RectTransform AuthoredPanel => authoredView;
         public bool IsDisposed => disposed || CanvasDestroyed();
         /// <summary>True when the scene plays over the live town instead of a paper card.</summary>
         private RpgDialoguePager pager;
@@ -80,6 +84,10 @@ namespace Rpg.Runtime
             canvasObject = RpgUiTheme.CreateOverlayCanvas(
                 parent, "M01 West Lane canvas", 121, out authoredView,
                 paperColor: Paper);
+            backdrop = canvasObject.transform.Find(
+                "M01 West Lane canvas backdrop") as RectTransform;
+            paper = authoredView.Find(
+                "M01 West Lane canvas paper") as RectTransform;
             if (onLocation)
             {
                 // The town stays on screen: no paper, a dialogue box along the
@@ -192,6 +200,61 @@ namespace Rpg.Runtime
             if (float.IsNaN(aspect) || float.IsInfinity(aspect) || aspect <= 0f)
                 return;
             RpgUiTheme.ApplyViewportAspectScale(authoredView, aspect);
+            if (OnLocation)
+                return;
+
+            bool portrait = aspect <= 0.60f;
+            if (portraitLayout == portrait)
+                return;
+            portraitLayout = portrait;
+
+            if (backdrop != null)
+                backdrop.sizeDelta = new Vector2(950f, portrait ? 1840f : 530f);
+            authoredView.sizeDelta = new Vector2(960f, portrait ? 1800f : 540f);
+            if (paper != null)
+                paper.sizeDelta = new Vector2(920f, portrait ? 1760f : 515f);
+
+            if (stageIcon != null)
+                SetRect(stageIcon.rectTransform,
+                    portrait ? -344f : -346f, portrait ? 770f : 69f,
+                    portrait ? 120f : 112f, portrait ? 120f : 112f);
+
+            SetRect(heading.rectTransform,
+                portrait ? 72f : 0f, portrait ? 770f : 216f,
+                portrait ? 680f : 845f, portrait ? 100f : 43f);
+            SetType(heading, portrait ? 32 : 24, !portrait);
+
+            SetRect(dialogue.rectTransform,
+                portrait ? 0f : 72f, portrait ? 260f : 69f,
+                portrait ? 840f : 688f, portrait ? 860f : 232f);
+            dialogue.alignment = portrait ? TextAnchor.UpperLeft : TextAnchor.MiddleLeft;
+            SetType(dialogue, portrait ? 26 : 19, !portrait);
+
+            for (int i = 0; i < choices.Length; i++)
+            {
+                SetRect((RectTransform)choices[i].transform,
+                    0f, portrait ? -270f - 124f * i : -72f - 57f * i,
+                    portrait ? 840f : 830f, portrait ? 104f : 48f);
+                SetType(choiceLabels[i], portrait ? 28 : 17, !portrait);
+            }
+
+            SetRect((RectTransform)progressButton.transform,
+                0f, portrait ? -642f : -199f,
+                portrait ? 840f : 360f, portrait ? 104f : 50f);
+            SetType(progressLabel, portrait ? 30 : 17, !portrait);
+        }
+
+        private static void SetRect(RectTransform rect, float x, float y, float width, float height)
+        {
+            rect.anchoredPosition = new Vector2(x, y);
+            rect.sizeDelta = new Vector2(width, height);
+        }
+
+        private static void SetType(Text label, int size, bool bestFit)
+        {
+            label.resizeTextForBestFit = bestFit;
+            label.fontSize = size;
+            label.resizeTextMaxSize = size;
         }
 
         public void Refresh()
