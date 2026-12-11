@@ -31,6 +31,7 @@ namespace Rpg.Runtime
         private bool delivered;
         private bool disposed;
         private bool portraitLayout;
+        private bool warehouseNextPortrait;
 
         /// <summary>Smallest body text size on location (best fit never goes below it).</summary>
         public const int OnLocationMinTextSize = 14;
@@ -124,8 +125,8 @@ namespace Rpg.Runtime
                 progressButton.onClick.AddListener(Advance);
             }
 
-            LayoutForViewportAspect((float)Mathf.Max(1, Screen.width) /
-                Mathf.Max(1, Screen.height));
+            float aspect = (float)Mathf.Max(1, Screen.width) / Mathf.Max(1, Screen.height);
+            LayoutForViewportAspect(aspect);
             // On location the scene is read a page at a time at full size,
             // the nameplate following whoever speaks (RpgDialoguePager).
             if (OnLocation)
@@ -135,6 +136,7 @@ namespace Rpg.Runtime
                 // portrait turn to Qi Que while she speaks.
                 pager.SpeakerPages = true;
                 pager.ReserveNextControlFooter = true;
+                ApplyWarehouseNext(aspect <= 0.60f);
                 pager.HoldChoices(progressButton);
             }
             Refresh();
@@ -168,12 +170,29 @@ namespace Rpg.Runtime
             }
 
             // Re-page larger narrow-screen type into the existing footer-safe box.
-            int bodySize = aspect <= 0.6f ? OnLocationPortraitBodyTextSize : OnLocationBodyTextSize;
+            bool portrait = aspect <= 0.60f;
+            ApplyWarehouseNext(portrait);
+            int bodySize = portrait ? OnLocationPortraitBodyTextSize : OnLocationBodyTextSize;
             if (dialogue.fontSize == bodySize && dialogue.resizeTextMaxSize == bodySize)
                 return;
             dialogue.fontSize = bodySize;
             dialogue.resizeTextMaxSize = bodySize;
             pager?.Sync();
+        }
+
+        private void ApplyWarehouseNext(bool portrait)
+        {
+            if (pager == null || warehouseNextPortrait == portrait)
+                return;
+            warehouseNextPortrait = portrait;
+            var next = (RectTransform)pager.NextButton.transform;
+            // Grow left and down from the pager's existing footer anchor.
+            // The portrait control stays below the text and inside the box;
+            // the final story action is still held by the pager until reveal.
+            next.pivot = portrait ? new Vector2(0.75f, 0.78f) : new Vector2(0.5f, 0.5f);
+            next.sizeDelta = portrait ? new Vector2(144f, 76f) : new Vector2(64f, 26f);
+            Text label = pager.NextButton.GetComponentInChildren<Text>(true);
+            SetType(label, portrait ? 24 : 14, !portrait);
         }
 
         private void ApplyCardLayout(bool portrait)
