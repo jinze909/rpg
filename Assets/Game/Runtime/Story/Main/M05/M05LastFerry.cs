@@ -51,6 +51,11 @@ namespace Rpg.Runtime
                     Prop("bollard", wall.Tile, 5, 2), Prop("net_rack", wall.Tile, 3, 5),
                     Prop("house_c", wall.Tile, -5, 5), Prop("pot_0", wall.Tile, -3, 4)
                 }, RpgStageAtlas.LinchaoTexturePath, RpgStageAtlas.LinchaoDataPath);
+                // The shared small-map Y sort bottoms out above row 200.
+                // At these piers (rows 500–670), a tie can draw the net over
+                // the inspecting actor's face. Keep quay dressing below actors.
+                foreach (var prop in decor.Renderers)
+                    prop.sortingOrder = RpgMapDecorRenderer.BaseSortingOrder - 1;
                 var art = RpgPixelArtManifest.LoadDefault();
                 repairer = new RpgMapActorVisualBinder(map, "Ferry repairer", art?.HarborRepairer);
                 mother = new RpgMapActorVisualBinder(map, "Ferry mother", art?.MiningFamilySaltVendor);

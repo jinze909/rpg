@@ -93,6 +93,12 @@ namespace Rpg.Tests.Editor
                 Use();
                 Assert.That(Read(progress), Is.EqualTo(1));
                 Assert.That(Hint(), Does.Contain(west ? "Inspector" : "两短一长"));
+                var hero = world.Host.HeroVisual.SpriteRenderer;
+                string clue = west ? "Decor_rope_coil_" : "Decor_net_pile_";
+                var prop = world.Host.ChunkRenderer.RootObject.GetComponentsInChildren<SpriteRenderer>()
+                    .Single(item => item.enabled && item.name.StartsWith(clue));
+                Assert.That(prop.sortingOrder, Is.LessThan(hero.sortingOrder),
+                    "Inspecting the net or coil must not put the prop over the player's face.");
                 Capture(root, world, route + "-clue");
                 Vector2 wrong = west ? Vector2.right : Vector2.left;
                 Walk(wrong, 5);
