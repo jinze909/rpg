@@ -224,3 +224,13 @@
 - 修复。核对后，试验场里能让它生效的战斗只有大门遭遇战：试验场只在两处开 ORK 战斗，大门遭遇战（`TrialFlowController.Input.cs`，开战后立即 `Register`）和 `OrkRoleEncounter`（开战前先设 `RoleEncounter`，本来就被排除）；`Clear` 只在 ORK 判定胜利、`BattleInProgress` 已为假之后调用，所以加门槛不改变试验场里看到的内容。现在它只观察 `EchoWellBattlePresentationScope.Owner`，并要求 `IsRegisteredFor(party)`，原有条件保留；`AfterSceneLoad` 自举改为 `internal static EnsureInstance()`（受 `RpgLazyEffectHost.CanCreate` 约束），由 `TrialFlowController` 在登记大门遭遇战时与另外两个导演一起创建。
 - 证据。EditMode `CombatLockBreakRuntimeDirectorTests.TrialBattleDirectorsHaveNoSceneLoadBootstrapAndCreateNothingOutsidePlayMode` 覆盖三个导演：没有场景加载自举，Play Mode 外 `EnsureInstance` 不建宿主。P0 `EchoWellOrkBattleTests.ThreePlayerCombatantsEnterOneOrkTurnBasedBattle` 断言 Bootstrap 进入 Play Mode 后场景里没有它，登记大门遭遇战后恰好一个。没有测试或截图专门断言横幅、职责提示或飘字的内容；试验场战斗截图里的横幅与提示未逐帧比对。
 - 剩余。若飘字、镜头抖动以后要给主线战斗用，改成主线自己的表现组件，不要放开这个试验场导演的门槛。
+
+## M08-NIGHT-TOWN-001 · 夜间小镇恢复路径与同 SHA 画面验收未闭合（2026-12-11）
+
+- 类型与状态。M08 夜间临潮小镇候选 PR [#2434](https://github.com/jinze909/rpg/pull/2434)，候选分支 `codex/pending/m08-linchao-night-town`，失败候选 SHA `896bb65d60fdcd7dcc2f15bee2811f5e926ef81e`。同 SHA Unity ORK P0 [Run #48868680447](https://github.com/jinze909/rpg/actions/runs/48868680447) 失败：Repo rules 已通过；EditMode XML 共 3,512 项，3,511 通过、1 项失败。唯一失败为 `M08LinchaoNightTownLoopTests.NightTownLoopFromTheWorkshopToTheNoticeCapturesGameView`，异常为 `NullReferenceException`，Unity 堆栈报告 `Assets/Game/Tests/Editor/M08LinchaoNightTownLoopTests.cs:52`。P0 wrapper 记录 `tests_exit=2`、`batch_exit=0`；循环测试中断后，验收收集器报告 32 张 M08 必需帧全部缺失。此结果不能作为 M08 流程或画面验收通过。
+- 所有权。失败候选的提交带有 `Claude-Session:` trailer。按 [AGENTS.md](../AGENTS.md) 的会话优先规则，本记录不修改、回退、关闭或覆盖 PR #2434；候选修复由其所属会话继续。
+- 静态审查发现（尚未由 Unity 运行时复现）：
+  1. `M08LinchaoNightTown.IsDisposed` 只检查 `disposed || walk == null`；而 `RpgStageWalk.Update()` 在 `stageWorld == null || stageWorld.IsDisposed` 时直接返回。若只有 world 被销毁而 walk 仍存活，`IsWalking` 可能持续为 true，`M06MineCampSceneHost.TickNightTown()` 每帧提前返回，无法进入既有 world-loss recovery。需要在 Walking 状态只销毁 town.World 的回归，断言宿主清理或进入明确的 fallback。
+  2. `BeginNightTownIfDue()` 在把 `M08LinchaoNightTown.Begin(...)` 结果赋给 `nightTown` 后直接调用 `RefreshSpots()`。`Begin()` 可以返回 null；此外首次 `RefreshSpots()` 抛异常时，catch 只把 `nightTown` 置 null，没有释放已创建的 walk/world 与本地化订阅。需要在 Continue 路径覆盖 null 返回与注入读取异常，并在失败时通过 `ReleaseNightTown()` 清理已创建对象。
+- 待验收证据。由候选所有者修复唯一失败测试及上述恢复路径后，必须对修复后的最终候选 SHA 重新跑 Repo rules、工具与叙事单测及 Unity ORK P0；同一 SHA 需完整生成 32 张中英文、16:9/竖屏 GameView 帧，并逐张检查人物/UI 遮挡、标题重叠、竖屏可读性与昼夜变化。当前没有这些画面证据，也没有真人体验证据。
+- 下一步。保持 PR #2434 原分支和所有权不变；由其所属 Claude Code 会话修复测试与生命周期问题并推送新 SHA。之后再核对新 SHA 的完整 CI 与 32 张画面，不沿用旧 SHA 的失败或成功结果。
