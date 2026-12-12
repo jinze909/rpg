@@ -54,6 +54,11 @@ namespace Rpg.Tests.Editor
 
         private static IEnumerator RunNightTownLoop()
         {
+            // The domain reload reset what DialogueTypingTestSetup set for
+            // the suite: read every page at once again, as the panel clicks
+            // below expect.
+            float typing = RpgDialoguePager.CharactersPerSecond;
+            RpgDialoguePager.CharactersPerSecond = 0f;
             var input = new InputTestFixture();
             var root = new GameObject("M08 night town loop");
             string language = RpgUiLocalization.Language;
@@ -261,6 +266,7 @@ namespace Rpg.Tests.Editor
                 again?.Dispose();
                 host?.Dispose();
                 RpgUiLocalization.SetLanguage(language);
+                RpgDialoguePager.CharactersPerSecond = typing;
                 input.TearDown();
                 UnityEngine.Object.Destroy(root);
             }
