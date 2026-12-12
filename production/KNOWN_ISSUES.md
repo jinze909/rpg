@@ -83,13 +83,13 @@
 - 竖屏可读性。后续 `45d5f419` 加大勘测按钮和结果文字，`61cdbce6` 预留天气长文空间。以上 dev 工件的 `map-bottom-hud-portrait.png` 和 `map-bottom-hud-portrait-weather-zh-Hans-GaleStorm.png` 可核对实际排布。
 - 未做。其余仍在参考区内居中的 HUD 贴边适配，界面缩放与字号设置，以及 1440p（2.67 倍）等非整数倍下的像素字体笔画均匀性。
 
-## STORY-VOICE-001 · 剧情台词假设“标准路径”在场的人物（2026-12-05，2026-12-12 收窄）
+## STORY-VOICE-001 · 剧情台词假设“标准路径”在场的人物（2026-12-05，2026-12-12 关闭）
 
-- 类型与状态。叙事分支缺口。三项事实已补（见下方“已修”），只剩 M14 阿鸢第三个按钮待用户决定。
+- 类型与状态。已关闭。三项事实已补（见下方“已修”）；M14 阿鸢第三个按钮已按剧本删去（见“阿鸢第三个按钮”）。
 - 问题。M12/M14 台词改为人物开口后（#1946 之后的 M12–M14 候选），有几句按剧本标准路径写：M12 渔棚里姜婶“坐船来了”、伊蕾以监察身份说话；M14 路线 A 伊蕾摆出两张桌子、陆钧“站在栏杆边”。现有 Session/Facts 没有字段记录姜婶是否到场、伊蕾是否仍有监察权限、陆钧此时是否仍在关内，台词无法按剧本（SCENE_SCRIPT_M12 三·姜婶/伊蕾，M14 A·监察/陆钧，CHARACTERS“伊蕾失去权限时”）给出替代版本。
-- 另：M14 阿鸢高风险时刻剧本只有两种结果（拉回重伤 / 守住失去），代码有第三个按钮“喊他撤回”（Safe）。台词已改为如实说明三种可能，剧本与实现的差异仍待设计决定：保留第三个按钮还是按剧本删去，**需用户决定**。
+- 阿鸢第三个按钮（2026-12-12 关闭）。原问题：M14 阿鸢高风险时刻剧本只有两种结果（拉回重伤 / 守住失去），代码多一个“喊他撤回船上”按钮，点了记 `crew_ayuan = 安全`。用户把去留交给我们按上下文定，依据文档删去：SCENE_SCRIPT_M14 正文〔分岔·阿鸢〕与实现注记五只写“选项一 / 选项二”两种结果，且前提是“原定安全撤出窗口已经错过”；NARRATIVE_FACTS 的 `crew_ayuan` 写明知情接受风险的节点只在“派人救回但重伤”与“坚持留守而没回来”之间决定；VALIDATION_PLAN N38 只列这两种。保留按钮会让 M13 的独立风险确认在 M14 不付代价就撤销，即 NARRATIVE_GUIDE 第 7 条批评的“安全变成了没有任何东西可以失去”；“总有足够准备的办法让他活着”由 M13 补齐准备与路线 A 保证，不在 M14。改动：`M14FinalPassageView` 高风险时只显示“拼力拉他回来（重伤）”“守住通路（他回不来）”两个按钮（占第一、二格），正文改为“你只剩最后一次选择”；`M14FinalPassageSession.TrySettleAyuanAndCommit` 在 `CanAyuanSufferHighRiskOutcome` 时拒绝 `Safe`；非高风险路径仍只有“上船，走”并记安全。存档读取与 M15/M16 不变（M14 目前玩家走不到，见 RUNTIME-REACH-001，没有既有存档受影响）。测试：`M14FinalPassageTests.NestedSettlementCannotChangeAyuanOutcomeOrReopenTheVerifiedCensus` 断言高风险下 `Safe` 被拒且不写存档，`M14FinalPassageViewHostTests` 与 `M14FinalPassageViewLifecycleTests` 断言第三格隐藏、两项按钮位置与竖屏可点。
 - 已修。M12 姜婶是否到场与伊蕾的监察权限由 #2303 加入事实与视图分支（合入 `1025582c`，候选同 SHA [Run 48529209608](https://github.com/jinze909/rpg/actions/runs/48529209608)）；M14 路线 A 伊蕾的权限与陆钧是否在关内由 #2311 加入（合入 `af5507a2`，候选同 SHA [Run 48554972076](https://github.com/jinze909/rpg/actions/runs/48554972076)），#2314 经 `ReturnFinaleFlowHost` 接通（合入 `0b3e51cf`，候选 `5eff65b0` 同 SHA 通过）。注意 M12/M14 目前玩家还走不到（见 RUNTIME-REACH-001），这些分支只有测试覆盖；本次核对没有逐张查看 `m12-*`/`m14-*` 截图。
-- 下一行动。阿鸢第三个按钮去留等用户决定；其余无必需项。
+- 下一行动。无必需项。
 
 ## STORY-VOICE-002 · 终章结算画面玩家看不到
 

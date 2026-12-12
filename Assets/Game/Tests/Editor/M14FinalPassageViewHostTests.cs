@@ -14,6 +14,11 @@ namespace Rpg.Tests.Editor
             return key => values.TryGetValue(key, out int value) ? value : 0;
         }
 
+        private static string ChoiceLabel(Button button)
+        {
+            return button.GetComponentInChildren<Text>(true).text;
+        }
+
         private static void SeedM13Departure(
             Dictionary<string, int> values,
             M13ApproachRoute route,
@@ -198,7 +203,8 @@ namespace Rpg.Tests.Editor
 
                 view.VerifyCivilianExitButton.onClick.Invoke();
                 Assert.That(host.Session.Phase, Is.EqualTo(M14Phase.AyuanPositionResolution));
-                Assert.That(view.SettleAyuanInjuredButton.gameObject.activeSelf, Is.False);
+                Assert.That(ChoiceLabel(view.SettleAyuanSafeButton),
+                    Does.Not.Contain("badly hurt").And.Not.Contain("重伤"));
                 Assert.That(view.SettleAyuanLostButton.gameObject.activeSelf, Is.False);
 
                 view.SettleAyuanSafeButton.onClick.Invoke();
@@ -608,6 +614,9 @@ namespace Rpg.Tests.Editor
                 view.VerifyCivilianExitButton.onClick.Invoke();
                 Assert.That(view.SettleAyuanInjuredButton.gameObject.activeSelf, Is.True);
                 Assert.That(view.SettleAyuanLostButton.gameObject.activeSelf, Is.True);
+                // The script's last withdrawal chance has no third, safe option.
+                Assert.That(view.Panel.Find("M14 final passage choice 2").gameObject.activeSelf, Is.False);
+                Assert.That(ChoiceLabel(view.SettleAyuanInjuredButton), Does.Contain("badly hurt").Or.Contain("重伤"));
 
                 Assert.Throws<InvalidOperationException>(() =>
                     view.SettleAyuanInjuredButton.onClick.Invoke());
