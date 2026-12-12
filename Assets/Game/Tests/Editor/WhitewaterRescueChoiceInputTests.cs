@@ -728,9 +728,22 @@ namespace Rpg.Tests.Editor
                     "Only a saved third-bell completion may expose the replay skip.");
                 Text label = skip.GetComponentInChildren<Text>(true);
                 Assert.That(label.text, Is.EqualTo("Skip to Memorial Day"));
+                CaptureReplayCornerControls(stage, "en");
                 RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                 Assert.That(label.text, Is.EqualTo("跳到临潮纪念日"),
                     "The skip control must follow the live saved language.");
+                // Reopen in Chinese so the capture shows a whole Chinese
+                // scene, not only the two relabelled corner controls.
+                stage.Close();
+                stage = null;
+                yield return null;
+                entry.OpenPrelude();
+                yield return null;
+                stage = entry.GetComponentInChildren<WhitewaterPrelude>(true);
+                Assert.That(stage, Is.Not.Null);
+                skip = FindButton(stage, "S00 skip completed prologue");
+                Assert.That(skip.gameObject.activeInHierarchy, Is.True);
+                CaptureReplayCornerControls(stage, "zh");
                 Assert.That(stage.Phase, Is.Zero,
                     "The replay skip is available before the player starts the roll call.");
 
@@ -2897,6 +2910,67 @@ namespace Rpg.Tests.Editor
                 "Returning into real station reach must switch to a ready-to-interact cue.");
             Assert.That(stage.CurrentInstructions, Does.Contain("press "),
                 "A ready station must tell the player which input to use before pressing it.");
+        }
+
+        // On a replay the way back and the skip share the real top-right
+        // corner of the screen (landscape) and never cover each other; both
+        // speak the live language. Portrait keeps the way back at the foot
+        // of its column and the skip in the corner.
+        private static void CaptureReplayCornerControls(WhitewaterPrelude stage, string language)
+        {
+            // The live UI skin frames buttons and cards within 0.15 s of a
+            // scene opening; apply it now so the frames show what a player
+            // sees, not the bare panels of the first frame.
+            RpgLiveUiArtSkinOverhaul.SkinActiveSceneUi();
+            Button exit = FindButton(stage, "S00 return to Bootstrap");
+            Button skip = FindButton(stage, "S00 skip completed prologue");
+            Text exitText = exit.GetComponentInChildren<Text>(true);
+            Text skipText = skip.GetComponentInChildren<Text>(true);
+            bool chinese = language == "zh";
+            Assert.That(exitText.text, Is.EqualTo(chinese ? "返回入口" : "Back to entry"),
+                "The way back follows the live language like the skip beside it.");
+            Assert.That(skipText.text, Is.EqualTo(chinese ? "跳到临潮纪念日" : "Skip to Memorial Day"));
+            var canvas = (RectTransform)stage.transform.Find("S00 Whitewater playable canvas");
+            Assert.That(canvas, Is.Not.Null);
+            foreach (var shape in new[]
+            {
+                (Width: 960, Height: 540, Name: "16x9"), (Width: 1280, Height: 540, Name: "21x9"),
+                (Width: 960, Height: 720, Name: "4x3"), (Width: 960, Height: 2400, Name: "portrait"),
+            })
+            {
+                float aspect = (float)shape.Width / shape.Height;
+                stage.LayoutForAspect(aspect);
+                Vector2 half = 0.5f * RpgUiTheme.LogicalCanvasSize(aspect);
+                Rect exitRect = CenteredRect((RectTransform)exit.transform, half);
+                Rect skipRect = CenteredRect((RectTransform)skip.transform, half);
+                Assert.That(exitRect.Overlaps(skipRect), Is.False,
+                    "The replay skip must not cover the way back: " + shape.Name);
+                foreach (Rect r in new[] { exitRect, skipRect })
+                    Assert.That(r.xMin >= -half.x && r.xMax <= half.x &&
+                        r.yMin >= -half.y && r.yMax <= half.y, Is.True,
+                        "Corner controls stay on screen: " + shape.Name);
+                Assert.That(half.x - skipRect.xMax, Is.InRange(6f, 16f), shape.Name);
+                Assert.That(half.y - skipRect.yMax, Is.InRange(40f, 60f), shape.Name);
+                Assert.That(half.x - exitRect.xMax, Is.InRange(6f, 16f),
+                    "The way back keeps to the right edge: " + shape.Name);
+                Assert.That(half.y - exitRect.yMax, Is.InRange(5f, 16f),
+                    "The way back keeps to the top edge: " + shape.Name);
+                RpgFrameCapture.CaptureWhitewaterAt(stage,
+                    "s00-replay-corner-controls-" + language + "-" + shape.Name, shape.Width, shape.Height);
+            }
+            stage.LayoutForAspect(0f);
+        }
+
+        // A control's rect in canvas units, measured from the canvas centre
+        // for a canvas of the given half size, whatever its anchors.
+        private static Rect CenteredRect(RectTransform rect, Vector2 half)
+        {
+            var anchor = new Vector2(
+                Mathf.Lerp(-half.x, half.x, rect.anchorMin.x),
+                Mathf.Lerp(-half.y, half.y, rect.anchorMin.y));
+            Vector2 center = anchor + rect.anchoredPosition +
+                Vector2.Scale(new Vector2(0.5f, 0.5f) - rect.pivot, rect.sizeDelta);
+            return new Rect(center - 0.5f * rect.sizeDelta, rect.sizeDelta);
         }
 
         private static Button FindButton(WhitewaterPrelude stage, string name)
