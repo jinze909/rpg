@@ -1,4 +1,7 @@
+using System.Collections.Generic;
+using System.Reflection;
 using NUnit.Framework;
+using UnityEditor;
 using Rpg.Runtime;
 using UnityEngine;
 
@@ -224,5 +227,56 @@ namespace Rpg.Tests.Editor
                 UnityEngine.Object.DestroyImmediate(root);
             }
         }
+        [Test]
+        public void EveryManifestTextureKeepsPixelArtImporterSettings()
+        {
+            RpgPixelArtManifest manifest = RpgPixelArtManifest.LoadDefault();
+            Assert.That(manifest, Is.Not.Null);
+
+            // The manifest is the authoritative inventory of shipped pixel-art
+            // sprites. Inspect its serialized Sprite and Sprite[] fields so a
+            // newly added sheet receives the same import guard automatically.
+            var textures = new HashSet<Texture2D>();
+            foreach (FieldInfo field in typeof(RpgPixelArtManifest).GetFields(
+                BindingFlags.Instance | BindingFlags.NonPublic))
+            {
+                if (field.FieldType == typeof(Sprite))
+                {
+                    var sprite = field.GetValue(manifest) as Sprite;
+                    if (sprite != null && sprite.texture != null)
+                        textures.Add(sprite.texture);
+                }
+                else if (field.FieldType == typeof(Sprite[]))
+                {
+                    var sprites = field.GetValue(manifest) as Sprite[];
+                    if (sprites == null)
+                        continue;
+                    foreach (Sprite sprite in sprites)
+                        if (sprite != null && sprite.texture != null)
+                            textures.Add(sprite.texture);
+                }
+            }
+
+            Assert.That(textures, Is.Not.Empty,
+                "The pixel-art manifest must expose at least one source texture.");
+            foreach (Texture2D texture in textures)
+            {
+                string path = AssetDatabase.GetAssetPath(texture);
+                Assert.That(path, Is.Not.Empty,
+                    texture.name + " must resolve to a source texture asset.");
+                var importer = AssetImporter.GetAtPath(path) as TextureImporter;
+                Assert.That(importer, Is.Not.Null,
+                    path + " must use a TextureImporter.");
+                Assert.That(importer.textureType, Is.EqualTo(TextureImporterType.Sprite), path);
+                Assert.That(importer.spritePixelsPerUnit,
+                    Is.EqualTo(RpgWorldMapScale.PixelsPerUnit).Within(0.0001f), path);
+                Assert.That(importer.filterMode, Is.EqualTo(FilterMode.Point), path);
+                Assert.That(importer.mipmapEnabled, Is.False, path);
+                Assert.That(importer.textureCompression,
+                    Is.EqualTo(TextureImporterCompression.Uncompressed), path);
+                Assert.That(importer.crunchedCompression, Is.False, path);
+            }
+        }
+
     }
 }
