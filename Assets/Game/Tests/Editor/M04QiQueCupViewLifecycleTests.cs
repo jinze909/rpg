@@ -160,6 +160,9 @@ namespace Rpg.Tests.Editor
                 Assert.That(view.AuthoredPanel.sizeDelta, Is.EqualTo(new Vector2(960f, 1480f)));
                 Assert.That(view.Heading.fontSize, Is.EqualTo(34));
                 Assert.That(view.Dialogue.fontSize, Is.EqualTo(30));
+                Assert.That(nextRect.sizeDelta, Is.EqualTo(new Vector2(180f, 72f)));
+                Assert.That(nextLabel.fontSize, Is.EqualTo(30));
+                Assert.That(nextLabel.resizeTextForBestFit, Is.False);
                 Assert.That(((RectTransform)view.AdvanceButton.transform).sizeDelta,
                     Is.EqualTo(new Vector2(840f, 88f)));
                 AssertNativePortraitRender(canvas,
@@ -217,6 +220,7 @@ namespace Rpg.Tests.Editor
                 Assert.That(advanceLabel.fontSize, Is.EqualTo(17));
                 Assert.That(nextRect.sizeDelta, Is.EqualTo(new Vector2(64f, 26f)));
                 Assert.That(nextLabel.fontSize, Is.EqualTo(14));
+                Assert.That(nextLabel.resizeTextForBestFit, Is.True);
                 RpgFrameCapture.CaptureOverlayCanvasAt(
                     canvas, "m04-qi-que-cup-legacy-layout" + suffix, 960, 540);
 
