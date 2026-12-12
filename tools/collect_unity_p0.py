@@ -53,6 +53,10 @@ CAMPAIGN_MAP_FRAMES = tuple(
     (f"campaign-map-{width}x{height}-{lang}.png", width, height)
     for lang in ("zh", "en")
     for width, height in ((960, 540), (1260, 540), (720, 540), (320, 800))
+) + (
+    ("campaign-rc01-ferry-zh.png", 960, 540),
+    ("campaign-rc01-flatbread-zh.png", 960, 540),
+    ("campaign-rc01-farewell-zh.png", 960, 540),
 )
 PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
 
@@ -151,6 +155,8 @@ ORK_UI_MARKER = "RPG_ORK_UI_SURFACE_VALIDATED"
 # partial/skipped results or silently disregard a new UnityTest.
 ADDITIONAL_UNITY_TESTS = {
     "Assets/Game/Tests/Editor/CampaignMapTests.cs": {
+        "WhiteReedJourneyWritesOnlyChenYanAndReturnsThroughTheMap":
+            "Rpg.Tests.Editor.CampaignMapTests.WhiteReedJourneyWritesOnlyChenYanAndReturnsThroughTheMap",
         "CampaignJourneyOpensAfterDawnAndReturnsToTheSameLedger":
             "Rpg.Tests.Editor.CampaignMapTests.CampaignJourneyOpensAfterDawnAndReturnsToTheSameLedger",
     },

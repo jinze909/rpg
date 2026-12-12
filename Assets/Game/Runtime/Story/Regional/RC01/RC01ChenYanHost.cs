@@ -167,9 +167,14 @@ namespace Rpg.Runtime
                         ReadWhileCurrent, WriteWhileCurrent) || !IsCurrent())
                     return;
 
-                expectedView.Dispose();
-                activeView = null;
                 openedArrivalSequence = null;
+                // A journey keeps the already-settled last page on screen.
+                // Only its return button is live. Standalone callers close now.
+                if (expectedView.LeaveAfterReading == null)
+                {
+                    expectedView.Dispose();
+                    activeView = null;
+                }
             }
             catch (AbandonedRosterException)
             {

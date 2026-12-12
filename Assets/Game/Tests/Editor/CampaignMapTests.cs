@@ -1,11 +1,13 @@
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
+using GamingIsLove.Makinom;
 using NUnit.Framework;
 using Rpg.Runtime;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
 using UnityEngine.UI;
 
@@ -129,6 +131,144 @@ namespace Rpg.Tests.Editor
                 Object.Destroy(root);
                 input.TearDown();
             }
+        }
+
+        [UnityTest]
+        public IEnumerator WhiteReedJourneyWritesOnlyChenYanAndReturnsThroughTheMap()
+        {
+            EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            yield return new EnterPlayMode(expectDomainReload: true);
+            yield return null;
+            yield return InvestigateAfterReload();
+            yield return new ExitPlayMode();
+        }
+
+        private static IEnumerator InvestigateAfterReload()
+        {
+            EditorSceneManager.LoadSceneInPlayMode("Assets/Game/Scenes/Bootstrap.unity",
+                new LoadSceneParameters(LoadSceneMode.Single));
+            float deadline = Time.realtimeSinceStartup + 10f;
+            while ((!Maki.Initialized || Maki.Game?.Variables == null) && Time.realtimeSinceStartup < deadline)
+                yield return null;
+            Assert.That(Maki.Initialized && Maki.Game?.Variables != null, Is.True);
+
+            var variables = Maki.Game.Variables;
+            var writes = new List<string>();
+            int Read(string key) => variables.GetInt(key);
+            void Write(string key, int value)
+            {
+                writes.Add(key);
+                variables.Set(key, value);
+            }
+
+            string language = RpgUiLocalization.Language;
+            var root = new GameObject("White Reed campaign");
+            M06MineCampSceneHost scene = null;
+            try
+            {
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                Assert.That(ReturnOpeningContinuation.TryResetPreviousOutboundFacts(Write), Is.True);
+                ReturnStoryResumeTests.SeedVerifiedM06(Read, Write, M06RescuePlan.OfficialHandover);
+                Assert.That(M07ExtractionFacts.TryRecord(ReturnStoryResumeTests.RecordFor(
+                    M06RescuePlan.OfficialHandover, M07LiangChoice.StayOnIsland, false, 120), Read, Write), Is.True);
+                Assert.That(M07ExtractionFacts.TryRecordReturnVoyage(Read, Write), Is.True);
+                ReturnStoryResumeTests.PayWorkshopDeposit(Read, Write);
+                Assert.That(M06MineCampSceneHost.TryCreateResume(root.transform,
+                    ReturnStoryResumePoint.CampaignEntry, Read, Write, () => { }, out scene), Is.True);
+                var entry = scene.ActiveCampaignEntry;
+                var ledger = entry.CommandHub.LedgerHost.ActiveView;
+                ledger.DepartureButton.onClick.Invoke();
+                Assert.That(entry.CommandHub.RosterHub.IsCaseAvailable(ReturnRosterCaseId.RC01ChenYan), Is.False);
+                entry.DawnNotice.AcknowledgeButton.onClick.Invoke();
+                writes.Clear();
+                ledger.DepartureButton.onClick.Invoke();
+                yield return null;
+
+                var map = entry.ActiveMap;
+                var route = map.CampaignRoute;
+                var hud = route.Hud;
+                Assert.That(hud.InvestigateButton.gameObject.activeSelf, Is.False);
+                Assert.That(route.AtFerry, Is.False);
+                // Take the southern bridge. The case is still hidden at midspan.
+                map.ProcessInputFrame(new RpgMapInputFrame { Move = Vector2.down }, 0.5f);
+                var west = new RpgMapInputFrame { Move = Vector2.left };
+                map.ProcessInputFrame(west, 4f);
+                Assert.That(hud.InvestigateButton.gameObject.activeSelf, Is.False);
+                map.ProcessInputFrame(west, 22f / 6f);
+                map.ProcessInputFrame(new RpgMapInputFrame { Move = Vector2.up }, 0.5f);
+                Assert.That(route.AtFerry, Is.True);
+                Vector2 ferry = route.Position;
+                Assert.That(hud.InvestigateButton.isActiveAndEnabled, Is.True);
+                hud.LayoutForViewportAspect(16f / 9f);
+                hud.WorldCamera.Render();
+                RpgFrameCapture.CaptureOverlayCanvasAt(hud.Canvas, "campaign-rc01-ferry-zh", 960, 540);
+                map.ProcessInputFrame(new RpgMapInputFrame { InteractPressed = true }, 0.016f);
+                Assert.That(entry.ActiveMode, Is.EqualTo(ReturnCampaignEntryMode.RosterCase));
+                Assert.That(RpgInputAdapter.IsUiContextActive, Is.True);
+                Assert.That(hud.Canvas.gameObject.activeInHierarchy, Is.False);
+                var view = entry.CommandHub.RosterHub.ActiveRC01Host.ActiveView;
+                map.ProcessInputFrame(west, 1f);
+                Assert.That(route.Position, Is.EqualTo(ferry));
+                var storyCanvas = view.Panel.GetComponentInParent<Canvas>();
+                hud.WorldCamera.Render();
+                RpgFrameCapture.CaptureOverlayCanvasAt(storyCanvas, "campaign-rc01-flatbread-zh", 960, 540);
+
+                ReadThenChoose(view, view.WristScarButton);
+                ReadThenChoose(view, view.DoughTuneButton);
+                ReadThenChoose(view, view.ShrineTabletButton);
+                ReadThenChoose(view, view.ConfrontButton);
+                ReadThenChoose(view, view.TalkLinSuButton);
+                ReadThenChoose(view, view.TalkQiuniangButton);
+                Assert.That(view.Session.Stage, Is.EqualTo(RC01InvestigationStage.RosterDecision));
+                Assert.That(writes, Is.Empty, "Investigating is not a roster decision.");
+                ReadThenChoose(view, view.NewReturneeNameButton);
+                Assert.That(view.IsDisposed, Is.False, "The farewell must be readable after commit.");
+                Assert.That(RC01ChenYanFacts.TryRead(Read, out RC01ChenYanRecord? result), Is.True);
+                Assert.That(result.HasValue, Is.True);
+                Assert.That(result.Value.Outcome, Is.EqualTo(RC01ChenYanOutcome.IssueNewReturneeName));
+                Assert.That(result.Value.CluesFound, Is.EqualTo(RC01FerryClues.All));
+                Assert.That(result.Value.TalkOrder, Is.EqualTo(RC01TalkOrder.LinSuFirst));
+                view.Pager.FinishAll();
+                RpgFrameCapture.CaptureOverlayCanvasAt(storyCanvas, "campaign-rc01-farewell-zh", 960, 540);
+                ReadThenChoose(view, view.ReturnToFerryButton);
+                yield return null;
+                Assert.That(entry.ActiveMode, Is.EqualTo(ReturnCampaignEntryMode.CampaignMap));
+                Assert.That(hud.Canvas.gameObject.activeInHierarchy, Is.True);
+                Assert.That(RpgInputAdapter.IsWorldMapContextActive, Is.True);
+                Assert.That(route.Position, Is.EqualTo(ferry));
+                Assert.That(hud.InvestigateButton.gameObject.activeSelf, Is.False);
+                Assert.That(writes, Is.EquivalentTo(new[]
+                {
+                    RC01ChenYanFacts.PendingSignatureKey, RC01ChenYanFacts.CluesMaskKey,
+                    RC01ChenYanFacts.TalkOrderKey, RC01ChenYanFacts.OutcomeKey,
+                    RC01ChenYanFacts.LinSuNoteKey, RC01ChenYanFacts.ConfirmedKey
+                }), "Each RC-01 key exactly once, including the commit marker. No unrelated writes.");
+                writes.Clear();
+                hud.ReturnButton.onClick.Invoke();
+                Assert.That(writes, Is.EquivalentTo(new[] { "rpg.story.map.white-reed.footing" }));
+                Assert.That(entry.ActiveMode, Is.EqualTo(ReturnCampaignEntryMode.StoryLedger));
+                Assert.That(entry.MidgameHub.EvaluateNextRequiredStage(),
+                    Is.EqualTo(ReturnMidgameStage.M09BerthTable));
+                Assert.That(entry.TryBuildProgressSnapshot(out var snapshot), Is.True);
+                Assert.That(snapshot.SettledRosterCaseCount, Is.EqualTo(1));
+                Assert.That(snapshot.RC01State, Is.EqualTo(ReturnRosterCaseState.Settled));
+                ledger.DepartureButton.onClick.Invoke();
+                Assert.That(entry.ActiveMap.CampaignRoute.AtFerry, Is.True);
+                Assert.That(entry.ActiveMap.CampaignRoute.Hud.InvestigateButton.gameObject.activeSelf, Is.False);
+            }
+            finally
+            {
+                scene?.Dispose();
+                Object.Destroy(root);
+                RpgUiLocalization.SetLanguage(language);
+            }
+        }
+
+        private static void ReadThenChoose(RC01ChenYanView view, Button choice)
+        {
+            view.Pager.FinishAll();
+            Assert.That(choice.isActiveAndEnabled && choice.IsInteractable(), Is.True, choice.name);
+            choice.onClick.Invoke();
         }
 
         private static void CaptureRoute(RpgCampaignMapHud hud)

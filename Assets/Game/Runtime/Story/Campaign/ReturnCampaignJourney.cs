@@ -13,6 +13,7 @@ namespace Rpg.Runtime
         private readonly Action<string, int> write;
         private readonly ReturnMidgameFlowHost flow;
         private readonly ReturnStoryLedgerHost ledger;
+        private readonly ReturnRosterCasesHubHost cases;
         private M08FirstWorldNoticeHost notice;
         private Canvas morning;
         private int arrival;
@@ -22,13 +23,14 @@ namespace Rpg.Runtime
         internal M08FirstWorldNoticeView Notice => notice?.ActiveView;
 
         internal ReturnCampaignJourney(Transform parent, Func<string, int> read,
-            Action<string, int> write, ReturnMidgameFlowHost flow, ReturnStoryLedgerHost ledger)
+            Action<string, int> write, ReturnMidgameFlowHost flow, ReturnHarborCommandHubHost hub)
         {
             this.parent = parent;
             this.read = read;
             this.write = write;
             this.flow = flow;
-            this.ledger = ledger;
+            ledger = hub.LedgerHost;
+            cases = hub.RosterHub;
         }
 
         internal void OfferDeparture()
@@ -65,6 +67,7 @@ namespace Rpg.Runtime
                 root.transform.SetParent(parent, false);
                 Map = root.AddComponent<RpgMapPlayModeController>();
                 Map.InitializeCampaign(read(FootingKey), ReturnToLedger);
+                Map.CampaignRoute.BindFerry(CanInvestigate, OpenCase);
             }
             catch
             {
@@ -101,6 +104,24 @@ namespace Rpg.Runtime
             RpgLiveUiArtSkinOverhaul.SkinHierarchy(opened.Panel);
         }
 
+        internal bool AtWhiteReedFerry => Map != null && Map.CampaignRoute.AtFerry &&
+            arrival == read(M05LandingFacts.ArrivalSequenceKey);
+
+        private bool CanInvestigate() =>
+            AtWhiteReedFerry && flow.EvaluateNextRequiredStage() == ReturnMidgameStage.M09BerthTable &&
+            cases.IsCaseAvailable(ReturnRosterCaseId.RC01ChenYan);
+
+        private RC01ChenYanView OpenCase()
+        {
+            if (!CanInvestigate() || !cases.TryOpenCase(ReturnRosterCaseId.RC01ChenYan))
+                return null;
+            var view = cases.ActiveRC01Host.ActiveView;
+            view.LeaveAfterReading = cases.CloseActiveCase;
+            RpgLiveUiArtSkinOverhaul.SkinHierarchy(view.Panel);
+            RpgInputAdapter.SetUiContext();
+            return view;
+        }
+
         private void ReturnToLedger()
         {
             if (!ledger.IsOpen) return;
@@ -121,6 +142,7 @@ namespace Rpg.Runtime
             var current = Map;
             Map = null;
             if (current == null) return;
+            cases.CloseActiveCase();
             int? footing = current.CampaignRoute?.Footing;
             current.Shutdown();
             RpgUiTheme.SafeDestroyCanvas(current.gameObject);

@@ -15,6 +15,9 @@ namespace Rpg.Runtime
         private readonly Text controls;
         private readonly Text returnText;
         private readonly RawImage viewport;
+        private readonly Text investigateText;
+        private RawImage caseBackdrop;
+        private float caseAspect;
         private RenderTexture target;
         private float aspect;
         private int district = -1;
@@ -22,6 +25,7 @@ namespace Rpg.Runtime
         public Canvas Canvas { get; }
         public Camera WorldCamera { get; }
         public Button ReturnButton { get; }
+        public Button InvestigateButton { get; }
 
         internal RpgCampaignMapHud(Transform parent, Transform world,
             RpgLargeMapExplorerController walker, Action leave)
@@ -43,6 +47,10 @@ namespace Rpg.Runtime
             controls = RpgUiTheme.CreateLabel(root, 16, Vector2.zero, Vector2.zero);
             ReturnButton = RpgUiTheme.CreateButton(root, "Back to campaign",
                 Vector2.zero, new Vector2(216, 38), 17, out returnText);
+            InvestigateButton = RpgUiTheme.CreateButton(root, "Ferry flatbread",
+                Vector2.zero, new Vector2(260, 38), 17, out investigateText);
+            InvestigateButton.navigation = new Navigation { mode = Navigation.Mode.None };
+            InvestigateButton.gameObject.SetActive(false);
             ReturnButton.navigation = new Navigation { mode = Navigation.Mode.None };
             ReturnButton.onClick.AddListener(() => leave());
 
@@ -98,6 +106,8 @@ namespace Rpg.Runtime
             At(direction.rectTransform, 1, narrow ? 0 : size.x / 4, narrow ? -56 : -27, column, 30);
             At(controls.rectTransform, 0, narrow ? 0 : -124, narrow ? 75 : 32,
                 size.x - (narrow ? 16 : 292), 32);
+            At((RectTransform)InvestigateButton.transform, 0, narrow ? 0 : -size.x / 2 + 152,
+                narrow ? 76 : 32, 260, 38);
             At((RectTransform)ReturnButton.transform, 0, narrow ? 0 : size.x / 2 - 130,
                 32, 216, 38);
 
@@ -123,7 +133,7 @@ namespace Rpg.Runtime
         }
 
         private int District => walker.TryFindNearestTrigger(out _) ? 0 :
-            walker.Position.x < 25 ? 1 : walker.Position.x < 40 ? 2 : 3;
+            walker.Position.x < 11 ? 4 : walker.Position.x < 25 ? 1 : walker.Position.x < 40 ? 2 : 3;
 
         internal void Follow(float seconds)
         {
@@ -137,17 +147,71 @@ namespace Rpg.Runtime
             bool zh = RpgUiLocalization.Language == RpgUiLocalization.Chinese;
             district = District;
             place.font = direction.font = controls.font = returnText.font = RpgUiLocalization.ResolveUiTextFont();
-            place.text = district == 0 ? (zh ? "白苇渡口" : "White Reed Ferry") :
+            place.text = district == 0 || district == 4 ? (zh ? "白苇渡口" : "White Reed Ferry") :
                 district == 1 ? (zh ? "白苇平原" : "White Reed Plain") :
                 district == 2 ? (zh ? "水上栈道" : "Boardwalk") :
                 (zh ? "临潮港" : "Linchao Harbor");
             direction.text = district == 0 ? (zh ? "向东回临潮港" : "East to Linchao") :
+                district == 4 ? (zh ? "蓝棚在栈桥中段" : "Blue awning by the middle pier") :
                 district == 3 ? (zh ? "往西，走南桥或北桥" : "West across either bridge") :
                 (zh ? "向西去白苇渡口" : "West to White Reed Ferry");
             string move = RpgInputAdapter.GameplayKeyboardMovementLabel();
             string use = RpgInputAdapter.GameplayKeyboardInteractionLabel();
             controls.text = zh ? $"{move} 移动   Esc / B 暂停" : $"{move} Move   Esc / B Pause";
-            returnText.text = zh ? $"返回主线  {use} / A" : $"Return  {use} / A";
+            investigateText.font = returnText.font;
+            investigateText.text = zh ? $"尝一张葱油饼  {use} / A" : $"Try the flatbread  {use} / A";
+            returnText.text = InvestigateButton.gameObject.activeSelf
+                ? (zh ? "返回主线" : "Return")
+                : (zh ? $"返回主线  {use} / A" : $"Return  {use} / A");
+        }
+
+        internal void OfferInvestigation(bool offer)
+        {
+            controls.gameObject.SetActive(!offer);
+            InvestigateButton.gameObject.SetActive(offer);
+            Refresh();
+        }
+
+        internal void PresentCase(RC01ChenYanView view)
+        {
+            // Reuse the real frozen road in the space above the case text.
+            // The case canvas owns this image and destroys it with the panel.
+            Canvas.gameObject.SetActive(false);
+            Transform root = view.Panel.parent;
+            var ink = RpgUiTheme.CreatePanel(root, "Ferry ink", Vector2.zero,
+                new Color(0.052f, 0.083f, 0.102f, 1f));
+            ink.transform.SetAsFirstSibling();
+            Stretch(ink.rectTransform, 0, 0);
+            var image = new GameObject("Ferry view", typeof(RectTransform), typeof(RawImage));
+            image.transform.SetParent(root, false);
+            image.transform.SetSiblingIndex(1);
+            caseBackdrop = image.GetComponent<RawImage>();
+            caseBackdrop.raycastTarget = false;
+            caseAspect = 0;
+            LayoutCase(view);
+        }
+
+        internal void LayoutCase(RC01ChenYanView view)
+        {
+            float next = ScreenAspect;
+            if (Mathf.Approximately(caseAspect, next)) return;
+            caseAspect = next;
+            view.LayoutForViewportAspect(next);
+            LayoutForViewportAspect(next);
+            caseBackdrop.texture = target;
+            var size = RpgUiTheme.LogicalCanvasSize(next);
+            float bottom = view.Panel.anchoredPosition.y + view.Panel.sizeDelta.y * 0.5f + 8;
+            Stretch(caseBackdrop.rectTransform, bottom, 0);
+            float ratio = size.x / (size.y - bottom) / WorldCamera.aspect;
+            float x = Mathf.Min(1, ratio), y = Mathf.Min(1, 1 / ratio);
+            caseBackdrop.uvRect = new Rect((1 - x) / 2, (1 - y) / 2, x, y);
+        }
+
+        internal void ResumeJourney()
+        {
+            caseBackdrop = null;
+            Canvas.gameObject.SetActive(true);
+            LayoutForViewportAspect(ScreenAspect);
         }
 
         private void ReleaseTarget()
