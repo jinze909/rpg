@@ -92,7 +92,8 @@ namespace Rpg.Runtime
                     return false;
 
                 RequireOpening();
-                var view = new RC01ChenYanView(parent, created, HandleOutcomeSubmitted);
+                var view = new RC01ChenYanView(parent, created,
+                    HandleOutcomeSubmitted, HandleDeferred);
                 try
                 {
                     RequireOpening();
@@ -184,6 +185,27 @@ namespace Rpg.Runtime
             finally
             {
                 settling = false;
+            }
+        }
+
+        private void HandleDeferred()
+        {
+            if (settling || disposed || activeView == null)
+                return;
+
+            RC01ChenYanView expectedView = activeView;
+            if (expectedView.IsDisposed)
+            {
+                activeView = null;
+                openedArrivalSequence = null;
+                return;
+            }
+
+            expectedView.Dispose();
+            if (ReferenceEquals(activeView, expectedView))
+            {
+                activeView = null;
+                openedArrivalSequence = null;
             }
         }
 

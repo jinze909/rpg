@@ -32,6 +32,18 @@ namespace Rpg.Runtime
         IssueNewReturneeName = 3
     }
 
+    public enum RC01Household
+    {
+        LinSu = 1,
+        Qiuniang = 2
+    }
+
+    public enum RC01Registrar
+    {
+        HanQiao = 1,
+        YiLei = 2
+    }
+
     /// <summary>
     /// Immutable RC-01 ("砚叔的两个家") roster-case outcome persisted in Makinom.
     /// Enforces SCENE_SCRIPT_RC01.md v1.2:
@@ -74,6 +86,17 @@ namespace Rpg.Runtime
         public const string TalkOrderKey = "rpg.story.rc01.talk-order";
         public const string OutcomeKey = "rpg.story.rc01.chen-yan";
         public const string LinSuNoteKey = "rpg.story.rc01.linsu-register-note";
+        public const string PendingOutcomeKey = "rpg.story.rc01.pending-outcome";
+        public const string ApprovalSignatureKey = "rpg.story.rc01.registration-approval-signature";
+        public const string ChenYanRestoreConsentKey = "rpg.story.rc01.chen-yan-restore-consent";
+        public const string ChenYanKeepDeadConsentKey = "rpg.story.rc01.chen-yan-keep-dead-consent";
+        public const string ChenYanNewNameConsentKey = "rpg.story.rc01.chen-yan-new-name-consent";
+        public const string LinSuRestoreConsentKey = "rpg.story.rc01.linsu-restore-consent";
+        public const string LinSuNewNameConsentKey = "rpg.story.rc01.linsu-new-name-consent";
+        public const string QiuniangRestoreConsentKey = "rpg.story.rc01.qiuniang-restore-consent";
+        public const string QiuniangNewNameConsentKey = "rpg.story.rc01.qiuniang-new-name-consent";
+        public const string AuthorityRestoreApprovalKey = "rpg.story.rc01.authority-restore-approval";
+        public const string AuthorityNewNameApprovalKey = "rpg.story.rc01.authority-new-name-approval";
 
         public static bool IsValidRecord(RC01ChenYanRecord record, Func<string, int> getInt)
         {
@@ -88,7 +111,18 @@ namespace Rpg.Runtime
                 !available)
                 return false;
 
-            return true;
+            return HasRequiredApprovals(record.Outcome, getInt);
+        }
+
+        private static bool IsLegacyValidRecord(RC01ChenYanRecord record, Func<string, int> getInt)
+        {
+            if (record.CluesFound != RC01FerryClues.All ||
+                !Enum.IsDefined(typeof(RC01TalkOrder), record.TalkOrder) ||
+                !Enum.IsDefined(typeof(RC01ChenYanOutcome), record.Outcome) ||
+                !record.LinSuRegisterNoteRecorded)
+                return false;
+
+            return CaseAvailable(getInt);
         }
 
         // A lost acknowledgement cannot let a second registration replace
@@ -99,11 +133,227 @@ namespace Rpg.Runtime
             return 1000 + (int)record.Outcome * 10 + (int)record.TalkOrder;
         }
 
+        private static int ApprovalSignature(RC01ChenYanRecord record)
+        {
+            return 2000 + (int)record.Outcome * 10 + (int)record.TalkOrder;
+        }
+
         private static bool CompatiblePending(Func<string, int> read,
             string key, int expected)
         {
             int actual = read(key);
             return actual == 0 || actual == expected;
+        }
+
+        private static bool IsIdentityRegistrationOutcome(RC01ChenYanOutcome outcome) =>
+            outcome == RC01ChenYanOutcome.RestoreLivingName ||
+            outcome == RC01ChenYanOutcome.IssueNewReturneeName;
+
+        private static string ChenYanConsentKey(RC01ChenYanOutcome outcome)
+        {
+            switch (outcome)
+            {
+                case RC01ChenYanOutcome.RestoreLivingName: return ChenYanRestoreConsentKey;
+                case RC01ChenYanOutcome.KeepMarkedDead: return ChenYanKeepDeadConsentKey;
+                case RC01ChenYanOutcome.IssueNewReturneeName: return ChenYanNewNameConsentKey;
+                default: return null;
+            }
+        }
+
+        private static string HouseholdConsentKey(
+            RC01Household household, RC01ChenYanOutcome outcome)
+        {
+            if (outcome == RC01ChenYanOutcome.RestoreLivingName)
+                return household == RC01Household.LinSu ? LinSuRestoreConsentKey :
+                    household == RC01Household.Qiuniang ? QiuniangRestoreConsentKey : null;
+            if (outcome == RC01ChenYanOutcome.IssueNewReturneeName)
+                return household == RC01Household.LinSu ? LinSuNewNameConsentKey :
+                    household == RC01Household.Qiuniang ? QiuniangNewNameConsentKey : null;
+            return null;
+        }
+
+        private static string AuthorityApprovalKey(RC01ChenYanOutcome outcome)
+        {
+            switch (outcome)
+            {
+                case RC01ChenYanOutcome.RestoreLivingName: return AuthorityRestoreApprovalKey;
+                case RC01ChenYanOutcome.IssueNewReturneeName: return AuthorityNewNameApprovalKey;
+                default: return null;
+            }
+        }
+
+        private static bool CaseAvailable(Func<string, int> getInt)
+        {
+            return M08FirstWorldNoticeFacts.TryCaseAvailable(
+                RosterCaseNumber, getInt, out bool available) && available;
+        }
+
+        private static bool TryWriteImmutableDecision(
+            string key, int value, RC01ChenYanOutcome outcome,
+            Func<string, int> getInt, Action<string, int> setInt)
+        {
+            if (string.IsNullOrEmpty(key) || value <= 0 ||
+                getInt == null || setInt == null || !Enum.IsDefined(typeof(RC01ChenYanOutcome), outcome) ||
+                !CaseAvailable(getInt) || getInt(ConfirmedKey) != 0 ||
+                getInt(PendingSignatureKey) != 0 || getInt(ApprovalSignatureKey) != 0)
+                return false;
+
+            int pendingOutcome = getInt(PendingOutcomeKey);
+            if (pendingOutcome != 0 && pendingOutcome != (int)outcome)
+                return false;
+
+            int existing = getInt(key);
+            if (existing == value) return true;
+            if (existing != 0) return false;
+
+            setInt(key, value);
+            return getInt(key) == value;
+        }
+
+        /// <summary>
+        /// Records Chen Yan's own decision. An agreement also pins the selected
+        /// outcome so a later visit resumes that exact pending registration.
+        /// The pending marker is written first; either half can be retried.
+        /// </summary>
+        public static bool TryRecordChenYanConsent(
+            RC01ChenYanOutcome outcome, bool agrees,
+            Func<string, int> getInt, Action<string, int> setInt)
+        {
+            string key = ChenYanConsentKey(outcome);
+            if (key == null || getInt == null || setInt == null || !CaseAvailable(getInt))
+                return false;
+
+            int desired = agrees ? 1 : 2;
+            int pending = getInt(PendingOutcomeKey);
+            int existing = getInt(key);
+            if (getInt(ConfirmedKey) != 0)
+                return pending == (int)outcome && existing == desired;
+            if (pending != 0 && pending != (int)outcome)
+                return false;
+            if (!agrees && pending == (int)outcome)
+                return false;
+            if (existing != 0 && existing != desired)
+                return false;
+
+            if (agrees && pending == 0)
+            {
+                setInt(PendingOutcomeKey, (int)outcome);
+                if (getInt(PendingOutcomeKey) != (int)outcome)
+                    return false;
+            }
+
+            if (existing == 0)
+            {
+                setInt(key, desired);
+            }
+
+            return getInt(key) == desired &&
+                (!agrees || getInt(PendingOutcomeKey) == (int)outcome);
+        }
+
+        /// <summary>
+        /// Records one household's independent answer for a specific legal
+        /// outcome. A player's selection cannot stand in for either answer.
+        /// </summary>
+        public static bool TryRecordHouseholdConsent(
+            RC01Household household, RC01ChenYanOutcome outcome, bool agrees,
+            Func<string, int> getInt, Action<string, int> setInt)
+        {
+            if (!IsIdentityRegistrationOutcome(outcome))
+                return false;
+            string key = HouseholdConsentKey(household, outcome);
+            return TryWriteImmutableDecision(key, agrees ? 1 : 2, outcome, getInt, setInt);
+        }
+
+        /// <summary>
+        /// Only a named registrar can record approval, and only after both
+        /// households have agreed to this same registration outcome.
+        /// </summary>
+        public static bool TryRecordAuthorityApproval(
+            RC01ChenYanOutcome outcome, RC01Registrar registrar,
+            Func<string, int> getInt, Action<string, int> setInt)
+        {
+            if (!IsIdentityRegistrationOutcome(outcome) ||
+                !Enum.IsDefined(typeof(RC01Registrar), registrar) ||
+                getInt == null ||
+                getInt(HouseholdConsentKey(RC01Household.LinSu, outcome)) != 1 ||
+                getInt(HouseholdConsentKey(RC01Household.Qiuniang, outcome)) != 1)
+                return false;
+
+            return TryWriteImmutableDecision(
+                AuthorityApprovalKey(outcome), (int)registrar, outcome, getInt, setInt);
+        }
+
+        /// <summary>
+        /// Returns the consented outcome, if one is pending. It also recovers
+        /// the narrow crash window between the consent key and pending marker.
+        /// </summary>
+        public static bool TryReadPendingOutcome(
+            Func<string, int> getInt, out RC01ChenYanOutcome? outcome,
+            out bool chenYanConsentRecorded)
+        {
+            outcome = null;
+            chenYanConsentRecorded = false;
+            if (getInt == null || getInt(ConfirmedKey) != 0)
+                return false;
+
+            int pending = getInt(PendingOutcomeKey);
+            if (pending != 0 && !Enum.IsDefined(typeof(RC01ChenYanOutcome), pending))
+                return false;
+
+            int agreedCount = 0;
+            RC01ChenYanOutcome agreedOutcome = RC01ChenYanOutcome.KeepMarkedDead;
+            foreach (RC01ChenYanOutcome candidate in Enum.GetValues(typeof(RC01ChenYanOutcome)))
+            {
+                int decision = getInt(ChenYanConsentKey(candidate));
+                if (decision < 0 || decision > 2)
+                    return false;
+                if (decision == 1)
+                {
+                    agreedCount++;
+                    agreedOutcome = candidate;
+                }
+            }
+
+            if (agreedCount > 1)
+                return false;
+            if (pending == 0)
+            {
+                if (agreedCount == 1)
+                {
+                    outcome = agreedOutcome;
+                    chenYanConsentRecorded = true;
+                }
+                return true;
+            }
+
+            outcome = (RC01ChenYanOutcome)pending;
+            int selectedDecision = getInt(ChenYanConsentKey(outcome.Value));
+            if (selectedDecision == 2 ||
+                (agreedCount == 1 && agreedOutcome != outcome.Value))
+                return false;
+            chenYanConsentRecorded = selectedDecision == 1;
+            return true;
+        }
+
+        public static bool HasRequiredApprovals(
+            RC01ChenYanOutcome outcome, Func<string, int> getInt)
+        {
+            if (getInt == null || !Enum.IsDefined(typeof(RC01ChenYanOutcome), outcome) ||
+                getInt(PendingOutcomeKey) != (int)outcome ||
+                getInt(ChenYanConsentKey(outcome)) != 1)
+                return false;
+
+            if (outcome == RC01ChenYanOutcome.KeepMarkedDead)
+                return true;
+            if (!IsIdentityRegistrationOutcome(outcome))
+                return false;
+
+            int registrar = getInt(AuthorityApprovalKey(outcome));
+            return getInt(HouseholdConsentKey(RC01Household.LinSu, outcome)) == 1 &&
+                getInt(HouseholdConsentKey(RC01Household.Qiuniang, outcome)) == 1 &&
+                (registrar == (int)RC01Registrar.HanQiao ||
+                 registrar == (int)RC01Registrar.YiLei);
         }
 
         public static bool CanRecord(RC01ChenYanRecord record, Func<string, int> getInt)
@@ -113,17 +363,20 @@ namespace Rpg.Runtime
                 return false;
 
             int intent = getInt(PendingSignatureKey);
-            if (intent == 0)
+            int approval = getInt(ApprovalSignatureKey);
+            if (intent == 0 && approval == 0)
             {
-                // No intent means a clean new encounter only. Legacy orphaned
-                // payloads cannot be silently adopted as a new outcome.
-                return getInt(CluesMaskKey) == 0 &&
+                // No commit intent means a clean payload. Consent and approval
+                // facts may already exist, but no roster result may be orphaned.
+                return getInt(PendingOutcomeKey) == (int)record.Outcome &&
+                    getInt(CluesMaskKey) == 0 &&
                     getInt(TalkOrderKey) == 0 &&
                     getInt(OutcomeKey) == 0 &&
                     getInt(LinSuNoteKey) == 0;
             }
 
-            return intent == Signature(record) &&
+            return (intent == 0 || intent == Signature(record)) &&
+                (approval == 0 || approval == ApprovalSignature(record)) &&
                 CompatiblePending(getInt, CluesMaskKey, (int)RC01FerryClues.All) &&
                 CompatiblePending(getInt, TalkOrderKey, (int)record.TalkOrder) &&
                 CompatiblePending(getInt, OutcomeKey, (int)record.Outcome) &&
@@ -147,6 +400,7 @@ namespace Rpg.Runtime
             if (getInt == null || setInt == null || !CanRecord(record, getInt))
                 return false;
 
+            setInt(ApprovalSignatureKey, ApprovalSignature(record));
             setInt(PendingSignatureKey, Signature(record));
             setInt(CluesMaskKey, (int)record.CluesFound);
             setInt(TalkOrderKey, (int)record.TalkOrder);
@@ -174,6 +428,7 @@ namespace Rpg.Runtime
                 // Torn records must be recovered by the exact prior choice,
                 // never represented as a clean or completed roster case.
                 return getInt(PendingSignatureKey) == 0 &&
+                    getInt(ApprovalSignatureKey) == 0 &&
                     getInt(CluesMaskKey) == 0 &&
                     getInt(TalkOrderKey) == 0 &&
                     getInt(OutcomeKey) == 0 &&
@@ -201,8 +456,15 @@ namespace Rpg.Runtime
             // Fully confirmed pre-upgrade saves have no intent key.
             // Retain them while rejecting mismatched new confirmations.
             int intent = getInt(PendingSignatureKey);
-            if (IsValidRecord(saved, getInt) &&
-                (intent == 0 || intent == Signature(saved)))
+            int approval = getInt(ApprovalSignatureKey);
+            bool valid = approval == 0
+                // Saves written before the consent gate remain readable.
+                ? IsLegacyValidRecord(saved, getInt) &&
+                    (intent == 0 || intent == Signature(saved))
+                : IsValidRecord(saved, getInt) &&
+                    approval == ApprovalSignature(saved) &&
+                    intent == Signature(saved);
+            if (valid)
                 record = saved;
             return true;
         }
@@ -220,6 +482,17 @@ namespace Rpg.Runtime
                 return false;
             setInt(ConfirmedKey, 0);
             setInt(PendingSignatureKey, 0);
+            setInt(ApprovalSignatureKey, 0);
+            setInt(PendingOutcomeKey, 0);
+            setInt(ChenYanRestoreConsentKey, 0);
+            setInt(ChenYanKeepDeadConsentKey, 0);
+            setInt(ChenYanNewNameConsentKey, 0);
+            setInt(LinSuRestoreConsentKey, 0);
+            setInt(LinSuNewNameConsentKey, 0);
+            setInt(QiuniangRestoreConsentKey, 0);
+            setInt(QiuniangNewNameConsentKey, 0);
+            setInt(AuthorityRestoreApprovalKey, 0);
+            setInt(AuthorityNewNameApprovalKey, 0);
             setInt(CluesMaskKey, 0);
             setInt(TalkOrderKey, 0);
             setInt(OutcomeKey, 0);

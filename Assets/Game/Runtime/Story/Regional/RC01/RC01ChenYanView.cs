@@ -22,6 +22,7 @@ namespace Rpg.Runtime
         private readonly Text[] choiceLabels = new Text[3];
         private readonly RC01ChenYanSession session;
         private Action<RC01ChenYanOutcome> onOutcomeSubmitted;
+        private Action onDeferred;
         private bool submitting;
         private bool disposed;
         private RpgDialoguePager pager;
@@ -48,17 +49,22 @@ namespace Rpg.Runtime
         public Button RestoreLivingButton => choiceButtons[0];
         public Button KeepDeadButton => choiceButtons[1];
         public Button NewReturneeNameButton => choiceButtons[2];
+        public Button ConfirmChenYanButton => choiceButtons[0];
+        public Button RecheckRegistrationButton => choiceButtons[0];
+        public Button DeferButton => choiceButtons[1];
         public bool IsDisposed => disposed || CanvasDestroyed();
 
         public RC01ChenYanView(
             Transform parent,
             RC01ChenYanSession session,
-            Action<RC01ChenYanOutcome> onOutcomeSubmitted)
+            Action<RC01ChenYanOutcome> onOutcomeSubmitted,
+            Action onDeferred = null)
         {
             if (parent == null) throw new ArgumentNullException(nameof(parent));
             this.session = session ?? throw new ArgumentNullException(nameof(session));
             this.onOutcomeSubmitted = onOutcomeSubmitted ??
                 throw new ArgumentNullException(nameof(onOutcomeSubmitted));
+            this.onDeferred = onDeferred;
 
             canvasObject = RpgUiTheme.CreateScreenCanvas(parent, "RC01 chen yan canvas", 145).gameObject;
 
@@ -258,6 +264,31 @@ namespace Rpg.Runtime
                     if (!submitting) FocusFirstInteractable();
                     break;
 
+                case RC01InvestigationStage.ChenYanConsent:
+                    heading.text = zh ? "等陈砚点头" : "WAIT FOR CHEN YAN";
+                    string selectedPath = session.SelectedOutcome == RC01ChenYanOutcome.RestoreLivingName
+                        ? (zh ? "恢复在世" : "restore him as living")
+                        : session.SelectedOutcome == RC01ChenYanOutcome.KeepMarkedDead
+                            ? (zh ? "保持战死" : "keep him recorded as dead")
+                            : (zh ? "新名字" : "a new returnee name");
+                    body.text = zh
+                        ? $"你已经把“{selectedPath}”的后果讲清。陈砚要自己点头；你不能替他决定。"
+                        : $"You have explained what {selectedPath} would cost. Chen Yan must agree for himself; you cannot decide in his place.";
+                    ShowChoice(0, zh ? "陈砚点头" : "Chen Yan agrees");
+                    ShowChoice(1, zh ? "他还没点头，改日再谈" : "Not yet. Come back later");
+                    FocusFirstInteractable();
+                    break;
+
+                case RC01InvestigationStage.AwaitingRegistration:
+                    heading.text = zh ? "名册暂留空白" : "REGISTRATION ON HOLD";
+                    body.text = zh
+                        ? "陈砚已经点头。这项身份变更还要等林素、秋娘各自谈妥，并由伊蕾或韩峤正式核定。批文和两家的答复没有齐全前，名册这一页先空着，改日再谈。"
+                        : "Chen Yan has agreed. This identity change still needs Lin Su's and Qiuniang's separate agreement, then formal approval from Yi Lei or Han Qiao. Until both answers and the official seal are in place, this roster page stays blank.";
+                    ShowChoice(0, zh ? "重新核验" : "Check again");
+                    ShowChoice(1, zh ? "改日再谈" : "Come back later");
+                    FocusFirstInteractable();
+                    break;
+
                 case RC01InvestigationStage.Completed:
                     heading.text = zh ? "名册上的一行" : "ONE LINE ON THE ROSTER";
                     RC01ChenYanOutcome? chosen = session.CompletedRecord.HasValue
@@ -420,22 +451,44 @@ namespace Rpg.Runtime
                     break;
 
                 case RC01InvestigationStage.RosterDecision:
-                    if (submitting) return;
                     var outcome = (RC01ChenYanOutcome)(index + 1);
-                    submitting = true;
-                    Refresh();
-                    try
-                    {
-                        onOutcomeSubmitted?.Invoke(outcome);
-                        if (session.IsResolved)
-                            onOutcomeSubmitted = null;
-                    }
-                    finally
-                    {
-                        submitting = false;
-                        if (!disposed) Refresh();
-                    }
+                    if (session.TrySelectOutcome(outcome))
+                        Refresh();
                     break;
+
+                case RC01InvestigationStage.ChenYanConsent:
+                    if (index == 0 && session.SelectedOutcome.HasValue)
+                        SubmitSelectedOutcome();
+                    else if (index == 1)
+                        onDeferred?.Invoke();
+                    break;
+
+                case RC01InvestigationStage.AwaitingRegistration:
+                    if (index == 0)
+                        SubmitSelectedOutcome();
+                    else if (index == 1)
+                        onDeferred?.Invoke();
+                    break;
+            }
+        }
+
+        private void SubmitSelectedOutcome()
+        {
+            if (submitting || !session.SelectedOutcome.HasValue)
+                return;
+
+            submitting = true;
+            Refresh();
+            try
+            {
+                onOutcomeSubmitted?.Invoke(session.SelectedOutcome.Value);
+                if (session.IsResolved)
+                    onOutcomeSubmitted = null;
+            }
+            finally
+            {
+                submitting = false;
+                if (!disposed) Refresh();
             }
         }
 
@@ -467,6 +520,7 @@ namespace Rpg.Runtime
             disposed = true;
             LeaveAfterReading = null;
             onOutcomeSubmitted = null;
+            onDeferred = null;
             RpgUiLocalization.Changed -= Refresh;
             for (int i = 0; i < choiceButtons.Length; i++)
             {
