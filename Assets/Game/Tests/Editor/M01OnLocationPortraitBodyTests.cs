@@ -17,6 +17,8 @@ namespace Rpg.Tests.Editor
             {
                 RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                 view = new M01DockBriefingView(root.transform, () => { }, onLocation: true);
+                Canvas canvas = view.Dialogue.GetComponentInParent<Canvas>();
+                Assert.That(canvas, Is.Not.Null);
 
                 view.LayoutForViewportAspect(16f / 9f);
                 Assert.That(view.Dialogue.fontSize, Is.EqualTo(17));
@@ -25,17 +27,29 @@ namespace Rpg.Tests.Editor
                 AssertOnLocationNextButton(view.Pager, portrait: false);
 
                 view.LayoutForViewportAspect(320f / 800f);
+                Canvas.ForceUpdateCanvases();
+                view.Pager.RevealPage();
                 Assert.That(view.Dialogue.fontSize, Is.EqualTo(24));
                 Assert.That(view.Dialogue.resizeTextMaxSize, Is.EqualTo(24));
                 Assert.That(view.Pager.ReserveNextControlFooter, Is.True);
                 Assert.That(view.Pager.PageText.text, Is.Not.Empty);
+                Assert.That(view.Pager.HasMorePages, Is.True);
+                Assert.That(view.Pager.NextButton.gameObject.activeInHierarchy, Is.True);
                 AssertOnLocationNextButton(view.Pager, portrait: true);
+                RpgFrameCapture.CaptureOverlayCanvasAt(
+                    canvas, "m01-dock-briefing-on-location-portrait-zh", 320, 800);
 
                 RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                Canvas.ForceUpdateCanvases();
+                view.Pager.RevealPage();
                 Assert.That(view.Dialogue.fontSize, Is.EqualTo(24));
                 Assert.That(view.Pager.ReserveNextControlFooter, Is.True);
                 Assert.That(view.Pager.PageText.text, Is.Not.Empty);
+                Assert.That(view.Pager.HasMorePages, Is.True);
+                Assert.That(view.Pager.NextButton.gameObject.activeInHierarchy, Is.True);
                 AssertOnLocationNextButton(view.Pager, portrait: true);
+                RpgFrameCapture.CaptureOverlayCanvasAt(
+                    canvas, "m01-dock-briefing-on-location-portrait-en", 320, 800);
 
                 view.LayoutForViewportAspect(16f / 9f);
                 Assert.That(view.Dialogue.fontSize, Is.EqualTo(17));
@@ -62,27 +76,45 @@ namespace Rpg.Tests.Editor
                 RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                 view = new M01WestLaneView(
                     root.transform, M00RollCallOutcome.Silent, false, _ => { }, onLocation: true);
+                Canvas canvas = view.DialogueText.GetComponentInParent<Canvas>();
+                Assert.That(canvas, Is.Not.Null);
 
                 view.LayoutForViewportAspect(16f / 9f);
                 Assert.That(view.DialogueText.fontSize, Is.EqualTo(18));
                 Assert.That(view.DialogueText.resizeTextMaxSize, Is.EqualTo(18));
                 Assert.That(view.Pager.ReserveNextControlFooter, Is.False);
+                AssertOnLocationNextButton(view.Pager, portrait: false);
 
                 view.LayoutForViewportAspect(320f / 800f);
+                Canvas.ForceUpdateCanvases();
+                view.Pager.RevealPage();
                 Assert.That(view.DialogueText.fontSize, Is.EqualTo(24));
                 Assert.That(view.DialogueText.resizeTextMaxSize, Is.EqualTo(24));
                 Assert.That(view.Pager.ReserveNextControlFooter, Is.True);
                 Assert.That(view.Pager.PageText.text, Is.Not.Empty);
+                Assert.That(view.Pager.HasMorePages, Is.True);
+                Assert.That(view.Pager.NextButton.gameObject.activeInHierarchy, Is.True);
+                AssertOnLocationNextButton(view.Pager, portrait: true);
+                RpgFrameCapture.CaptureOverlayCanvasAt(
+                    canvas, "m01-west-lane-on-location-portrait-zh", 320, 800);
 
                 RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                Canvas.ForceUpdateCanvases();
+                view.Pager.RevealPage();
                 Assert.That(view.DialogueText.fontSize, Is.EqualTo(24));
                 Assert.That(view.Pager.ReserveNextControlFooter, Is.True);
                 Assert.That(view.Pager.PageText.text, Is.Not.Empty);
+                Assert.That(view.Pager.HasMorePages, Is.True);
+                Assert.That(view.Pager.NextButton.gameObject.activeInHierarchy, Is.True);
+                AssertOnLocationNextButton(view.Pager, portrait: true);
+                RpgFrameCapture.CaptureOverlayCanvasAt(
+                    canvas, "m01-west-lane-on-location-portrait-en", 320, 800);
 
                 view.LayoutForViewportAspect(16f / 9f);
                 Assert.That(view.DialogueText.fontSize, Is.EqualTo(18));
                 Assert.That(view.DialogueText.resizeTextMaxSize, Is.EqualTo(18));
                 Assert.That(view.Pager.ReserveNextControlFooter, Is.False);
+                AssertOnLocationNextButton(view.Pager, portrait: false);
             }
             finally
             {
