@@ -1998,6 +1998,18 @@ MonoBehaviour:
     m_Localized: "继续"
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955267830
+    m_Localized: "去码头找祁雀；要看账册或出发，回姜婶家院门。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267831
+    m_Localized: "祁雀的货栈。按 {0}／手柄 A 进去排床位表。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267832
+    m_Localized: "姜婶家院门。按 {0}／手柄 A 翻开名册，也可以从那里出发。"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

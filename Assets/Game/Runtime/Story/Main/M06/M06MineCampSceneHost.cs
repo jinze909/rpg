@@ -24,7 +24,11 @@ namespace Rpg.Runtime
     /// walks the town; the optional dock truth and the notice open only from
     /// the town's own spots. While the player walks or reads a town card the
     /// campaign entry never advances on its own (no ledger, no exit), and
-    /// Esc / pad B pauses the walk like any other scene.
+    /// Esc / pad B pauses the walk like any other scene. After the notice
+    /// the day goes on in the town until the M09 berth table: Qi Que's door
+    /// opens the table over the quay, and Jiang Shen's gate leaves for the
+    /// story ledger (and the campaign map), whose Close walks back out onto
+    /// the quay.
     /// </summary>
     public sealed class M06MineCampSceneHost : IDisposable
     {
@@ -62,7 +66,7 @@ namespace Rpg.Runtime
         /// <summary>True while M07's voyage home hides the frozen camp world and hero.</summary>
         public bool IsCampHiddenForVoyage => campHiddenForVoyage;
         public ReturnCampaignEntryHost ActiveCampaignEntry => campaignEntry;
-        /// <summary>Linchao on the M08 night (null outside the workshop-to-notice stretch).</summary>
+        /// <summary>Linchao on the M08 night and the day after (null outside the workshop-to-M09-table stretch).</summary>
         public M08LinchaoNightTown ActiveNightTown => nightTown;
         public bool IsDisposed =>
             disposed || parent == null ||
@@ -314,7 +318,16 @@ namespace Rpg.Runtime
                     M02QiQueDebtFacts.TryRead(getInt, out bool debtKnown) && debtKnown,
                 // Only the live night town supplies these scene events.
                 ShenLiPresentAtDock = () => nightTown != null && nightTown.ShenLiOnQuay,
-                RealDaybreakObserved = () => nightTown != null && nightTown.RealDaybreakObserved
+                RealDaybreakObserved = () => nightTown != null && nightTown.RealDaybreakObserved,
+                // M09 table inputs: the scene event (Qi Que's door in the
+                // live town) and saved facts; each fails closed on its own.
+                AtSecondBatchTable = () => nightTown != null && nightTown.AtSecondBatchTable &&
+                    M08FirstWorldNoticeFacts.TryReadShenDivision(getInt, out _),
+                ShenLiPresentAtTable = () =>
+                    M08FirstWorldNoticeFacts.TryReadShenDivision(getInt, out M08ShenDivision division) &&
+                    division != M08ShenDivision.SplitPaths,
+                BaseBerths = () => M09WaitingList.DeriveBaseBerths(getInt),
+                PendingNames = () => M09WaitingList.Derive(getInt)
             };
             campaignEntry = new ReturnCampaignEntryHost(
                 parent, getInt, setInt, midgameContext: midgameContext);
@@ -327,13 +340,16 @@ namespace Rpg.Runtime
 
         // The workshop plays over the town by day; after it is paid (and on
         // a Continue after it) the player walks the night town until the
-        // first world notice has been read.
+        // first world notice has been read, then on by day to Qi Que's door
+        // until the M09 berth table is confirmed (a Continue in between
+        // starts there, by day).
         private void BeginNightTownIfDue()
         {
             if (disposed || parent == null || nightTown != null || campaignEntry == null)
                 return;
             ReturnMidgameStage next = campaignEntry.MidgameHub.EvaluateNextRequiredStage();
-            if (next != ReturnMidgameStage.M08WorkshopOrder && next != ReturnMidgameStage.M08FirstWorldNotice)
+            if (next != ReturnMidgameStage.M08WorkshopOrder && next != ReturnMidgameStage.M08FirstWorldNotice &&
+                next != ReturnMidgameStage.M09BerthTable)
                 return;
             try
             {
@@ -343,7 +359,9 @@ namespace Rpg.Runtime
                     () => campaignEntry != null && !campaignEntry.IsDisposed &&
                         campaignEntry.TryOpenOptionalM08DockTruth(),
                     OpenNoticeFromNightTown,
-                    holdAsBackdrop: next == ReturnMidgameStage.M08WorkshopOrder);
+                    holdAsBackdrop: next == ReturnMidgameStage.M08WorkshopOrder,
+                    openBerthTable: OpenBerthTableFromNightTown,
+                    noticeAlreadyRead: next == ReturnMidgameStage.M09BerthTable);
                 // ShenLiPresentAtDock reads nightTown, so the spots of a town
                 // that starts walking can only be offered after the
                 // assignment above. A workshop backdrop offers them when the
@@ -366,6 +384,46 @@ namespace Rpg.Runtime
             campaignEntry != null && !campaignEntry.IsDisposed && !campaignEntry.HasAnyActivePanel &&
             campaignEntry.MidgameHub.EvaluateNextRequiredStage() == ReturnMidgameStage.M08FirstWorldNotice &&
             campaignEntry.TryOpenNextMainStoryStage();
+
+        private bool OpenBerthTableFromNightTown()
+        {
+            if (campaignEntry == null || campaignEntry.IsDisposed || campaignEntry.HasAnyActivePanel ||
+                campaignEntry.MidgameHub.EvaluateNextRequiredStage() != ReturnMidgameStage.M09BerthTable)
+                return false;
+            if (!campaignEntry.TryOpenNextMainStoryStage())
+            {
+                // A missing or invalid input keeps the table closed (M09WaitingList,
+                // M08FirstWorldNoticeFacts.TryReadShenDivision); the walk goes on.
+                Debug.LogWarning("[M08] berth table refused at " + M08LinchaoNightTown.QiQueMarker +
+                    ": an M09 input is missing or invalid.");
+                return false;
+            }
+            Debug.Log("[M08] berth table opened at " + M08LinchaoNightTown.QiQueMarker +
+                " arrival=" + getInt(M05LandingFacts.ArrivalSequenceKey));
+            return true;
+        }
+
+        // Jiang Shen's gate by day: the town gives way to the story ledger
+        // (and its departure to the campaign map). Closing the ledger walks
+        // back out onto the quay while the berth table is still to come.
+        private void LeaveNightTownForLedger()
+        {
+            ReleaseNightTown();
+            if (campaignEntry.TryOpenStoryLedger(ReturnToQuayFromLedger))
+                return;
+            AdvanceCampaignEntry();
+        }
+
+        private void ReturnToQuayFromLedger()
+        {
+            if (disposed || campaignEntry == null || campaignEntry.IsDisposed)
+                return;
+            BeginNightTownIfDue();
+            if (nightTown != null && nightTown.IsWalking)
+                return;
+            ReleaseNightTown();
+            Exit();
+        }
 
         private void ReleaseNightTown()
         {
@@ -470,6 +528,11 @@ namespace Rpg.Runtime
                     OpenPause();
                 return;
             }
+            if (nightTown.WantsLedger && !campaignEntry.HasAnyActivePanel)
+            {
+                LeaveNightTownForLedger();
+                return;
+            }
             if (nightTown.HasCard || (nightTown.IsHoldingForPanel && campaignEntry.HasAnyActivePanel))
             {
                 if (PostMineCampPauseRequested())
@@ -491,12 +554,13 @@ namespace Rpg.Runtime
         }
 
         // The panel the town was held behind has closed: walk on while the
-        // notice is still to come, open the workshop again if it was not
-        // paid, else leave the town for the campaign entry.
+        // notice or the berth table is still to come, open the workshop again
+        // if it was not paid, else leave the town for the campaign entry.
         private void ContinueNightTownAfterPanel()
         {
             ReturnMidgameStage next = campaignEntry.MidgameHub.EvaluateNextRequiredStage();
-            if (next == ReturnMidgameStage.M08FirstWorldNotice && nightTown.TryResumeWalking())
+            if ((next == ReturnMidgameStage.M08FirstWorldNotice || next == ReturnMidgameStage.M09BerthTable) &&
+                nightTown.TryResumeWalking())
                 return;
             if (next == ReturnMidgameStage.M08WorkshopOrder && nightTown.IsBackdrop &&
                 campaignEntry.TryOpenNextMainStoryStage())
@@ -575,6 +639,7 @@ namespace Rpg.Runtime
             campaignEntry?.MidgameHub?.ActiveWorkshopHost?.ActiveView?.LayoutForViewportAspect(aspect);
             campaignEntry?.MidgameHub?.ActiveDockTruthHost?.ActiveView?.LayoutForViewportAspect(aspect);
             campaignEntry?.MidgameHub?.ActiveFirstNoticeHost?.ActiveView?.LayoutForViewportAspect(aspect);
+            campaignEntry?.MidgameHub?.ActiveBerthTableHost?.ActiveView?.LayoutForViewportAspect(aspect);
             campaignEntry?.CommandHub?.LedgerHost?.ActiveView?.LayoutForViewportAspect(aspect);
             nightTown?.LayoutForViewportAspect(aspect);
         }

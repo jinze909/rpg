@@ -1999,6 +1999,18 @@ MonoBehaviour:
     m_Key: walk.m08.card.continue
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955267830
+    m_Key: walk.m08.qi_que.goal
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267831
+    m_Key: walk.m08.qi_que.arrive
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267832
+    m_Key: walk.m08.ledger.arrive
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:
