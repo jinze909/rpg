@@ -2918,6 +2918,10 @@ namespace Rpg.Tests.Editor
         // of its column and the skip in the corner.
         private static void CaptureReplayCornerControls(WhitewaterPrelude stage, string language)
         {
+            // The live UI skin frames buttons and cards within 0.15 s of a
+            // scene opening; apply it now so the frames show what a player
+            // sees, not the bare panels of the first frame.
+            RpgLiveUiArtSkinOverhaul.SkinActiveSceneUi();
             Button exit = FindButton(stage, "S00 return to Bootstrap");
             Button skip = FindButton(stage, "S00 skip completed prologue");
             Text exitText = exit.GetComponentInChildren<Text>(true);
