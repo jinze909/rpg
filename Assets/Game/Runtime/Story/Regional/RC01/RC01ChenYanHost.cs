@@ -83,6 +83,7 @@ namespace Rpg.Runtime
 
                 if (ReadWhileOpening(RC01ChenYanFacts.ConfirmedKey) != 0 ||
                     ReadWhileOpening(RC01ChenYanFacts.PendingSignatureKey) != 0 ||
+                    ReadWhileOpening(RC01ChenYanFacts.ApprovalSignatureKey) != 0 ||
                     ReadWhileOpening(RC01ChenYanFacts.CluesMaskKey) != 0 ||
                     ReadWhileOpening(RC01ChenYanFacts.TalkOrderKey) != 0 ||
                     ReadWhileOpening(RC01ChenYanFacts.OutcomeKey) != 0 ||

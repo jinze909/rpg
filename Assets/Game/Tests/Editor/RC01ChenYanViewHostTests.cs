@@ -225,6 +225,7 @@ namespace Rpg.Tests.Editor
                 foreach (string orphanedKey in new[]
                 {
                     RC01ChenYanFacts.PendingSignatureKey,
+                    RC01ChenYanFacts.ApprovalSignatureKey,
                     RC01ChenYanFacts.CluesMaskKey,
                     RC01ChenYanFacts.TalkOrderKey,
                     RC01ChenYanFacts.OutcomeKey,
@@ -467,7 +468,7 @@ namespace Rpg.Tests.Editor
                 {
                     writes.Add(key);
                     values[key] = value;
-                    if (armed && leaveDuringWrite && key == RC01ChenYanFacts.PendingSignatureKey)
+                    if (armed && leaveDuringWrite && key == RC01ChenYanFacts.PendingCluesMaskKey)
                     {
                         armed = false;
                         atFerry = false;
