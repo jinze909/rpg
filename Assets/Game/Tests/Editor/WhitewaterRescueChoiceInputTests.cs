@@ -2953,7 +2953,9 @@ namespace Rpg.Tests.Editor
         // for a canvas of the given half size, whatever its anchors.
         private static Rect CenteredRect(RectTransform rect, Vector2 half)
         {
-            Vector2 anchor = Vector2.Lerp(-half, half, rect.anchorMin);
+            var anchor = new Vector2(
+                Mathf.Lerp(-half.x, half.x, rect.anchorMin.x),
+                Mathf.Lerp(-half.y, half.y, rect.anchorMin.y));
             Vector2 center = anchor + rect.anchoredPosition +
                 Vector2.Scale(new Vector2(0.5f, 0.5f) - rect.pivot, rect.sizeDelta);
             return new Rect(center - 0.5f * rect.sizeDelta, rect.sizeDelta);
