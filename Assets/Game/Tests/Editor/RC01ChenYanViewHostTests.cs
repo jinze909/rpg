@@ -334,6 +334,54 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void DeferredIdentityChangeReopensWithTheSamePendingOutcomeAndCanBeApprovedLater()
+        {
+            var root = new GameObject("RC01 deferred registration");
+            var values = new Dictionary<string, int>();
+            SeedM08RosterCasesAvailable(values);
+            Func<string, int> read = Reader(values);
+            Action<string, int> write = (key, value) => values[key] = value;
+            RC01ChenYanHost host = null;
+            try
+            {
+                host = new RC01ChenYanHost(root.transform, () => true, read, write);
+                Assert.That(host.TryOpen(), Is.True);
+                var first = host.ActiveView;
+                ReachTwoHomesTalk(first);
+                first.RestoreLivingButton.onClick.Invoke();
+                first.ConfirmChenYanButton.onClick.Invoke();
+
+                Assert.That(host.IsResolved, Is.False);
+                Assert.That(first.Session.Stage, Is.EqualTo(RC01InvestigationStage.AwaitingRegistration));
+                Assert.That(read(RC01ChenYanFacts.OutcomeKey), Is.Zero);
+                Assert.That(first.Body.text, Does.Contain("官署").And.Contain("改日再谈"));
+
+                first.DeferButton.onClick.Invoke();
+                Assert.That(host.ActiveView, Is.Null);
+                Assert.That(host.TryOpen(), Is.True);
+
+                var resumed = host.ActiveView;
+                Assert.That(resumed.Session.Stage, Is.EqualTo(RC01InvestigationStage.AwaitingRegistration));
+                Assert.That(resumed.Session.SelectedOutcome,
+                    Is.EqualTo(RC01ChenYanOutcome.RestoreLivingName));
+                Assert.That(resumed.Session.TalkOrder, Is.EqualTo(RC01TalkOrder.LinSuFirst));
+
+                ApproveIdentityRegistration(values, RC01ChenYanOutcome.RestoreLivingName);
+                resumed.RecheckRegistrationButton.onClick.Invoke();
+                Assert.That(host.IsResolved, Is.True);
+                Assert.That(host.ActiveView, Is.Null);
+                Assert.That(RC01ChenYanFacts.TryRead(read, out RC01ChenYanRecord? saved), Is.True);
+                Assert.That(saved.HasValue, Is.True);
+                Assert.That(saved.Value.Outcome, Is.EqualTo(RC01ChenYanOutcome.RestoreLivingName));
+            }
+            finally
+            {
+                host?.Dispose();
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
         public void InterruptedSaveAndCommitThenThrowRecoverWithoutDuplicateWrites()
         {
             var root = new GameObject("RC01 host retry");

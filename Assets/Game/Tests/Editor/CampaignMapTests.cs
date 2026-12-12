@@ -173,12 +173,6 @@ namespace Rpg.Tests.Editor
                     M06RescuePlan.OfficialHandover, M07LiangChoice.StayOnIsland, false, 120), Read, Write), Is.True);
                 Assert.That(M07ExtractionFacts.TryRecordReturnVoyage(Read, Write), Is.True);
                 ReturnStoryResumeTests.PayWorkshopDeposit(Read, Write);
-                Assert.That(RC01ChenYanFacts.TryRecordHouseholdConsent(
-                    RC01Household.LinSu, RC01ChenYanOutcome.IssueNewReturneeName, true, Read, Write), Is.True);
-                Assert.That(RC01ChenYanFacts.TryRecordHouseholdConsent(
-                    RC01Household.Qiuniang, RC01ChenYanOutcome.IssueNewReturneeName, true, Read, Write), Is.True);
-                Assert.That(RC01ChenYanFacts.TryRecordAuthorityApproval(
-                    RC01ChenYanOutcome.IssueNewReturneeName, RC01Registrar.YiLei, Read, Write), Is.True);
                 Assert.That(M06MineCampSceneHost.TryCreateResume(root.transform,
                     ReturnStoryResumePoint.CampaignEntry, Read, Write, () => { }, out scene), Is.True);
                 var entry = scene.ActiveCampaignEntry;
@@ -186,6 +180,12 @@ namespace Rpg.Tests.Editor
                 ledger.DepartureButton.onClick.Invoke();
                 Assert.That(entry.CommandHub.RosterHub.IsCaseAvailable(ReturnRosterCaseId.RC01ChenYan), Is.False);
                 entry.DawnNotice.AcknowledgeButton.onClick.Invoke();
+                Assert.That(RC01ChenYanFacts.TryRecordHouseholdConsent(
+                    RC01Household.LinSu, RC01ChenYanOutcome.IssueNewReturneeName, true, Read, Write), Is.True);
+                Assert.That(RC01ChenYanFacts.TryRecordHouseholdConsent(
+                    RC01Household.Qiuniang, RC01ChenYanOutcome.IssueNewReturneeName, true, Read, Write), Is.True);
+                Assert.That(RC01ChenYanFacts.TryRecordAuthorityApproval(
+                    RC01ChenYanOutcome.IssueNewReturneeName, RC01Registrar.YiLei, Read, Write), Is.True);
                 writes.Clear();
                 ledger.DepartureButton.onClick.Invoke();
                 yield return null;

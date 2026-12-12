@@ -63,20 +63,6 @@ namespace Rpg.Tests.Editor
             return session;
         }
 
-        private static void ApproveIdentityRegistration(
-            Dictionary<string, int> values, RC01ChenYanOutcome outcome,
-            RC01Registrar registrar = RC01Registrar.HanQiao)
-        {
-            Func<string, int> read = Reader(values);
-            Action<string, int> write = (key, value) => values[key] = value;
-            Assert.That(RC01ChenYanFacts.TryRecordHouseholdConsent(
-                RC01Household.LinSu, outcome, true, read, write), Is.True);
-            Assert.That(RC01ChenYanFacts.TryRecordHouseholdConsent(
-                RC01Household.Qiuniang, outcome, true, read, write), Is.True);
-            Assert.That(RC01ChenYanFacts.TryRecordAuthorityApproval(
-                outcome, registrar, read, write), Is.True);
-        }
-
         private static void AdvanceToRosterDecision(RC01ChenYanView view)
         {
             view.WristScarButton.onClick.Invoke();
@@ -208,7 +194,6 @@ namespace Rpg.Tests.Editor
             try
             {
                 RC01ChenYanSession session = CreateSession(values);
-                ApproveIdentityRegistration(values, RC01ChenYanOutcome.IssueNewReturneeName, RC01Registrar.YiLei);
                 int submissions = 0;
                 view = new RC01ChenYanView(root.transform, session, outcome =>
                 {
@@ -244,7 +229,6 @@ namespace Rpg.Tests.Editor
                 Assert.That(read(RC01ChenYanFacts.ConfirmedKey), Is.Zero);
                 Assert.That(view.NewReturneeNameButton.IsInteractable(), Is.True);
                 view.NewReturneeNameButton.onClick.Invoke();
-                view.ConfirmChenYanButton.onClick.Invoke();
                 view.RestoreLivingButton.onClick.Invoke();
 
                 Assert.That(submissions, Is.EqualTo(1));
@@ -277,19 +261,17 @@ namespace Rpg.Tests.Editor
             try
             {
                 RC01ChenYanSession session = CreateSession(values);
-                ApproveIdentityRegistration(values, RC01ChenYanOutcome.RestoreLivingName);
                 int invocations = 0;
                 view = new RC01ChenYanView(root.transform, session, outcome =>
                 {
                     invocations++;
-                    Assert.That(view.ConfirmChenYanButton.interactable, Is.False);
-                    view.ConfirmChenYanButton.onClick.Invoke();
+                    Assert.That(view.RestoreLivingButton.interactable, Is.False);
+                    view.RestoreLivingButton.onClick.Invoke();
                     Assert.That(session.TrySettleRosterEntry(outcome, read, write), Is.True);
                 });
 
                 AdvanceToRosterDecision(view);
                 view.RestoreLivingButton.onClick.Invoke();
-                view.ConfirmChenYanButton.onClick.Invoke();
 
                 Assert.That(invocations, Is.EqualTo(1));
                 Assert.That(session.IsResolved, Is.True);
@@ -317,8 +299,7 @@ namespace Rpg.Tests.Editor
                 });
 
                 AdvanceToRosterDecision(view);
-                view.KeepDeadButton.onClick.Invoke();
-                Assert.Throws<InvalidOperationException>(() => view.ConfirmChenYanButton.onClick.Invoke());
+                Assert.Throws<InvalidOperationException>(() => view.KeepDeadButton.onClick.Invoke());
                 Assert.That(view.IsDisposed, Is.True);
                 Assert.DoesNotThrow(() => view.Refresh());
                 Assert.DoesNotThrow(() => view.LayoutForViewportAspect(16f / 9f));

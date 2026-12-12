@@ -274,8 +274,8 @@ namespace Rpg.Runtime
                     body.text = zh
                         ? $"你已经把“{selectedPath}”的后果讲清。陈砚要自己点头；你不能替他决定。"
                         : $"You have explained what {selectedPath} would cost. Chen Yan must agree for himself; you cannot decide in his place.";
-                    ShowChoice(0, zh ? "陈砚点头" : "Chen Yan agrees");
-                    ShowChoice(1, zh ? "他还没点头，改日再谈" : "Not yet. Come back later");
+                    ShowChoice(0, zh ? "陈砚点头" : "Chen Yan agrees", !submitting);
+                    ShowChoice(1, zh ? "他还没点头，改日再谈" : "Not yet. Come back later", !submitting);
                     FocusFirstInteractable();
                     break;
 
@@ -284,8 +284,8 @@ namespace Rpg.Runtime
                     body.text = zh
                         ? "陈砚已经点头。这项身份变更还要等林素、秋娘各自谈妥，并由伊蕾或韩峤正式核定。批文和两家的答复没有齐全前，名册这一页先空着，改日再谈。"
                         : "Chen Yan has agreed. This identity change still needs Lin Su's and Qiuniang's separate agreement, then formal approval from Yi Lei or Han Qiao. Until both answers and the official seal are in place, this roster page stays blank.";
-                    ShowChoice(0, zh ? "重新核验" : "Check again");
-                    ShowChoice(1, zh ? "改日再谈" : "Come back later");
+                    ShowChoice(0, zh ? "重新核验" : "Check again", !submitting);
+                    ShowChoice(1, zh ? "改日再谈" : "Come back later", !submitting);
                     FocusFirstInteractable();
                     break;
 
