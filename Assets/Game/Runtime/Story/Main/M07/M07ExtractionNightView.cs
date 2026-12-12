@@ -470,8 +470,13 @@ namespace Rpg.Runtime
                         body.text = zh
                             ? "你刚让人去拉梁伯，沈砾一步跨过来，站到梁伯那边拦住你。\n沈砾：“他答了‘在’，走不走由他自己定。”"
                             : "You signal the crew to take Uncle Liang. Shen Li steps across and blocks your way beside him.\nShen Li: \"He answered 'Here.' Whether he goes is his decision.\"";
+                        bool canStillBoardLiang = session.CanBoardLiang(ResolveEffectiveYidaChoice());
                         ShowChoice(0, zh ? "退一步，让梁伯留下" : "Back down. Let Uncle Liang stay.", !submittingRollCall);
-                        ShowChoice(2, zh ? "坚持强带" : "Persist. Take him aboard.", !submittingRollCall);
+                        ShowChoice(2,
+                            canStillBoardLiang
+                                ? (zh ? "坚持强带" : "Persist. Take him aboard.")
+                                : (zh ? "没有核实的剩余舱位，不能强带" : "No verified berth remains; taking him is not possible."),
+                            !submittingRollCall && canStillBoardLiang);
                         if (!submittingRollCall)
                             RpgInputAdapter.KeepDialogFocus(canvasObject.transform, ReadingFocus(choiceButtons[0]));
                         break;
@@ -507,12 +512,24 @@ namespace Rpg.Runtime
                         (zh
                             ? "\n易达站在码头边上，没有人念他的名字。他自己走了过来。\n易达：“我也在名册里。刚才那道闸是我开的。”\n沈砾：“梁伯。”\n梁伯：“在。——我不走。我在营里娶了瑟兰寡妇，有两个孙辈，这儿有人给我留饭。”\n他身后站着一个瑟兰女人，手里牵着两个孩子。"
                             : "\nYida stands at the edge of the pier. No one has called his name. He walks over anyway.\nYida: \"I'm on that roster too. That gate back there, I opened it.\"\nShen Li: \"Uncle Liang.\"\nUncle Liang: \"Here. —I'm not going. I married a Seran widow in the camp, I have two grandchildren, and somebody here keeps a meal for me.\"\nBehind him stands a Seran woman holding two children by the hand.");
+                    M07YidaChoice effectiveYidaChoice = ResolveEffectiveYidaChoice();
+                    bool canBoardLiang = session.CanBoardLiang(effectiveYidaChoice);
+                    bool canCycleYida = session.CanTakeYidaAlong || CanHandYidaToInspector;
                     ShowChoice(0, zh ? "好，留在岛上保重。" : "All right. Stay well here.", !submittingRollCall);
-                    ShowChoice(1, zh ? "船上还有空位，跟我们走一趟？" : "There's a berth. Come with us a while?", !submittingRollCall);
-                    ShowChoice(2, RpgChoiceConsequences.Label(
-                        zh ? "强行带他上船" : "Force him aboard",
-                        zh ? "沈砾会拦" : "Shen Li objects", zh), !submittingRollCall);
-                    ShowChoice(3, FormatYidaChoiceLabel(zh, ResolveEffectiveYidaChoice()), !submittingRollCall);
+                    ShowChoice(1,
+                        canBoardLiang
+                            ? (zh ? "船上还有空位，跟我们走一趟？" : "There's a berth. Come with us a while?")
+                            : (zh ? "没有核实的额外舱位，梁伯留在岛上" : "No verified spare berth; Uncle Liang stays ashore."),
+                        !submittingRollCall && canBoardLiang);
+                    ShowChoice(2,
+                        canBoardLiang
+                            ? RpgChoiceConsequences.Label(
+                                zh ? "强行带他上船" : "Force him aboard",
+                                zh ? "沈砾会拦" : "Shen Li objects", zh)
+                            : (zh ? "没有核实的额外舱位，不能强带" : "No verified spare berth; cannot force him aboard."),
+                        !submittingRollCall && canBoardLiang);
+                    ShowChoice(3, FormatYidaChoiceLabel(zh, effectiveYidaChoice, canCycleYida),
+                        !submittingRollCall && canCycleYida);
                     if (!submittingRollCall)
                         RpgInputAdapter.KeepDialogFocus(canvasObject.transform, ReadingFocus(choiceButtons[0]));
                     break;
@@ -632,7 +649,13 @@ namespace Rpg.Runtime
         private M07YidaChoice ResolveEffectiveYidaChoice()
         {
             if (selectedYidaChoice == M07YidaChoice.HandToInspector && !CanHandYidaToInspector)
-                return M07YidaChoice.TakeAlong;
+                return session.CanTakeYidaAlong
+                    ? M07YidaChoice.TakeAlong
+                    : M07YidaChoice.LeaveBehind;
+            if (selectedYidaChoice == M07YidaChoice.TakeAlong && !session.CanTakeYidaAlong)
+                return CanHandYidaToInspector
+                    ? M07YidaChoice.HandToInspector
+                    : M07YidaChoice.LeaveBehind;
             return selectedYidaChoice;
         }
 
@@ -651,12 +674,21 @@ namespace Rpg.Runtime
             }
             else
             {
-                selectedYidaChoice = M07YidaChoice.TakeAlong;
+                selectedYidaChoice = session.CanTakeYidaAlong
+                    ? M07YidaChoice.TakeAlong
+                    : CanHandYidaToInspector
+                        ? M07YidaChoice.HandToInspector
+                        : M07YidaChoice.LeaveBehind;
             }
         }
 
-        private static string FormatYidaChoiceLabel(bool zh, M07YidaChoice choice)
+        private static string FormatYidaChoiceLabel(
+            bool zh, M07YidaChoice choice, bool canCycle = true)
         {
+            if (!canCycle && choice == M07YidaChoice.LeaveBehind)
+                return zh
+                    ? "易达：不带他走（没有核实的额外舱位）"
+                    : "Yida: Leave behind (no verified spare berth)";
             switch (choice)
             {
                 case M07YidaChoice.TakeAlong:
@@ -719,7 +751,7 @@ namespace Rpg.Runtime
                         showingLiangForceConfrontation = false;
                         Refresh();
                     }
-                    else if (index == 2)
+                    else if (index == 2 && session.CanBoardLiang(ResolveEffectiveYidaChoice()))
                     {
                         showingLiangForceConfrontation = false;
                         showingLiangForceResult = true;
@@ -735,20 +767,27 @@ namespace Rpg.Runtime
                 {
                     CycleYidaChoice();
                     choiceLabels[3].text = FormatYidaChoiceLabel(
-                        RpgUiLocalization.Language == RpgUiLocalization.Chinese, ResolveEffectiveYidaChoice());
+                        RpgUiLocalization.Language == RpgUiLocalization.Chinese,
+                        ResolveEffectiveYidaChoice(),
+                        session.CanTakeYidaAlong || CanHandYidaToInspector);
                     RpgInputAdapter.KeepDialogFocus(canvasObject.transform, choiceButtons[3]);
                     return;
                 }
 
                 if (index == 2)
                 {
-                    showingLiangForceConfrontation = true;
-                    Refresh();
+                    if (session.CanBoardLiang(ResolveEffectiveYidaChoice()))
+                    {
+                        showingLiangForceConfrontation = true;
+                        Refresh();
+                    }
                     return;
                 }
 
-                if (index == 0 || index == 1)
-                    SubmitRollCall((M07LiangChoice)(index + 1));
+                if (index == 0)
+                    SubmitRollCall(M07LiangChoice.StayOnIsland);
+                else if (index == 1 && session.CanBoardLiang(ResolveEffectiveYidaChoice()))
+                    SubmitRollCall(M07LiangChoice.PersuadedToLeave);
             }
         }
 
