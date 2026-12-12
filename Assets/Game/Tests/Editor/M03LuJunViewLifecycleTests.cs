@@ -154,15 +154,15 @@ namespace Rpg.Tests.Editor
             view.LayoutForViewportAspect(320f / 800f);
             Assert.That(view.AuthoredPanel.sizeDelta, Is.EqualTo(new Vector2(960f, 1800f)));
             Assert.That(view.HeadingText.fontSize, Is.EqualTo(32));
-            Assert.That(view.Dialogue.fontSize, Is.EqualTo(26));
+            Assert.That(view.Dialogue.fontSize, Is.EqualTo(30));
             AssertNativePortraitRender(canvas,
                 new[] { view.InformantButton, view.AdvanceButton },
                 new[]
                 {
-                    (view.HeadingText, 8, "Heading"),
-                    (view.Dialogue, 8, "Dialogue"),
-                    (informantLabel, 8, "Informant"),
-                    (advanceLabel, 8, "Advance")
+                    (view.HeadingText, 10, "Heading"),
+                    (view.Dialogue, 10, "Dialogue"),
+                    (informantLabel, 10, "Informant"),
+                    (advanceLabel, 10, "Advance")
                 });
             RpgFrameCapture.CaptureOverlayCanvasAt(
                 canvas, "m03-lu-jun-portrait-rollcall" + suffix, 320, 800);
@@ -173,15 +173,16 @@ namespace Rpg.Tests.Editor
             Assert.That(view.Encounter.Stage, Is.EqualTo(M03LuJunStage.ChoosingOpening));
             choiceButtons[0].onClick.Invoke();
             Assert.That(view.Encounter.Stage, Is.EqualTo(M03LuJunStage.RespondingToConfession));
+            Assert.That(view.Dialogue.fontSize, Is.EqualTo(30));
             AssertNativePortraitRender(canvas,
                 new[] { choiceButtons[0], choiceButtons[1], choiceButtons[2] },
                 new[]
                 {
-                    (view.HeadingText, 8, "Heading"),
-                    (view.Dialogue, 8, "Dialogue"),
-                    (choiceLabels[0], 8, "Choice0"),
-                    (choiceLabels[1], 8, "Choice1"),
-                    (choiceLabels[2], 8, "Choice2")
+                    (view.HeadingText, 10, "Heading"),
+                    (view.Dialogue, 10, "Dialogue"),
+                    (choiceLabels[0], 10, "Choice0"),
+                    (choiceLabels[1], 10, "Choice1"),
+                    (choiceLabels[2], 10, "Choice2")
                 });
             RpgFrameCapture.CaptureOverlayCanvasAt(
                 canvas, "m03-lu-jun-portrait-confession" + suffix, 320, 800);
@@ -191,17 +192,18 @@ namespace Rpg.Tests.Editor
             Assert.That(view.Encounter.Stage, Is.EqualTo(M03LuJunStage.ReplyingToSecrecyRequest));
             choiceButtons[0].onClick.Invoke();
             Assert.That(view.Encounter.Stage, Is.EqualTo(M03LuJunStage.ChoosingVoyage));
+            Assert.That(view.Dialogue.fontSize, Is.EqualTo(30));
             AssertNativePortraitRender(canvas,
                 choiceButtons,
                 new[]
                 {
-                    (view.HeadingText, 8, "Heading"),
-                    (view.Dialogue, 8, "Dialogue"),
-                    (choiceLabels[0], 8, "Choice0"),
-                    (choiceLabels[1], 8, "Choice1"),
-                    (choiceLabels[2], 8, "Choice2"),
-                    (choiceLabels[3], 8, "Choice3"),
-                    (choiceLabels[4], 8, "Choice4")
+                    (view.HeadingText, 10, "Heading"),
+                    (view.Dialogue, 10, "Dialogue"),
+                    (choiceLabels[0], 10, "Choice0"),
+                    (choiceLabels[1], 10, "Choice1"),
+                    (choiceLabels[2], 10, "Choice2"),
+                    (choiceLabels[3], 10, "Choice3"),
+                    (choiceLabels[4], 10, "Choice4")
                 });
             RpgFrameCapture.CaptureOverlayCanvasAt(
                 canvas, "m03-lu-jun-portrait-voyage" + suffix, 320, 800);
