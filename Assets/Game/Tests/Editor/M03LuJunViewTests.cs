@@ -481,6 +481,12 @@ namespace Rpg.Tests.Editor
                 Assert.That(next.anchoredPosition.y + next.rect.height * (1f - next.pivot.y),
                     Is.LessThan(printed.anchoredPosition.y - printed.rect.height * printed.pivot.y),
                     "The actual portrait page button must not overlap the printed body.");
+                var nextLabel = pager.NextButton.GetComponentInChildren<UnityEngine.UI.Text>(true);
+                Assert.That(nextLabel, Is.Not.Null);
+                Assert.That(nextLabel.fontSize, Is.EqualTo(24));
+                Assert.That(nextLabel.resizeTextForBestFit, Is.False);
+                Assert.That(next.rect.width, Is.GreaterThanOrEqualTo(124f));
+                Assert.That(next.rect.height, Is.GreaterThanOrEqualTo(36f));
                 exercisedFooters++;
             }
             for (int beat = 0; beat < 4; beat++)
@@ -503,6 +509,9 @@ namespace Rpg.Tests.Editor
             {
                 view.LayoutForViewportAspect(aspect);
                 Assert.That(view.Dialogue.fontSize, Is.EqualTo(18));
+                var desktopNextLabel = view.Pager.NextButton.GetComponentInChildren<UnityEngine.UI.Text>(true);
+                Assert.That(desktopNextLabel.fontSize, Is.EqualTo(14));
+                Assert.That(desktopNextLabel.resizeTextForBestFit, Is.True);
                 Assert.That(view.Dialogue.text, Is.EqualTo(lastSource));
                 Assert.That(view.Encounter.Stage, Is.EqualTo(M03LuJunStage.ChoosingOpening));
                 for (int i = 0; i < 3; i++)
