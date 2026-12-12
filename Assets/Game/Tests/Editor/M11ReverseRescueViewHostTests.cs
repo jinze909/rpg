@@ -173,9 +173,14 @@ namespace Rpg.Tests.Editor
                         string fullText = view.Pager.FullText;
                         var printed = view.Pager.PageText.rectTransform;
                         var next = (RectTransform)view.Pager.NextButton.transform;
+                        var nextLabel = view.Pager.NextButton.GetComponentInChildren<Text>(true);
                         Assert.That(view.Pager.PageText.fontSize, Is.EqualTo(29));
-                        Assert.That(next.anchoredPosition.y + next.rect.height / 2f,
-                            Is.LessThan(printed.anchoredPosition.y - printed.rect.height / 2f));
+                        Assert.That(next.sizeDelta, Is.EqualTo(new Vector2(144f, 76f)));
+                        Assert.That(nextLabel.fontSize, Is.EqualTo(30));
+                        Assert.That(nextLabel.resizeTextMaxSize, Is.EqualTo(30));
+                        Assert.That(nextLabel.resizeTextForBestFit, Is.False);
+                        Assert.That(next.anchoredPosition.y + next.rect.yMax,
+                            Is.LessThan(printed.anchoredPosition.y + printed.rect.yMin));
                         foreach (Button button in choices)
                         {
                             var g = button.GetComponent<CanvasGroup>();
@@ -185,7 +190,7 @@ namespace Rpg.Tests.Editor
                         AssertEntryOverlayEdges(canvas, new[] { view.Pager.NextButton }, choices);
                         RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "m11-entry-portrait-reading" + suffix, 320, 800);
                         view.Pager.FinishAll();
-                        float edge = next.anchoredPosition.y - next.rect.height / 2f;
+                        float edge = next.anchoredPosition.y + next.rect.yMin;
                         foreach (Button button in choices)
                         {
                             var rect = (RectTransform)button.transform;
@@ -203,6 +208,9 @@ namespace Rpg.Tests.Editor
                         view.Pager.FinishAll();
                         Assert.That(view.Pager.FullText, Is.EqualTo(fullText));
                         Assert.That(view.Pager.PageText.fontSize, Is.EqualTo(15));
+                        Assert.That(next.sizeDelta, Is.EqualTo(new Vector2(64f, 26f)));
+                        Assert.That(nextLabel.fontSize, Is.EqualTo(14));
+                        Assert.That(nextLabel.resizeTextForBestFit, Is.True);
                         Assert.That(((RectTransform)choices[0].transform).sizeDelta,
                             Is.EqualTo(new Vector2(272f, 38f)));
                         RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "m11-entry-legacy-layout" + suffix, 320, 800);

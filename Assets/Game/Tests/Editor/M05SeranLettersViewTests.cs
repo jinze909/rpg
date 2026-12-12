@@ -4,6 +4,7 @@ using NUnit.Framework;
 using Rpg.Runtime;
 using UnityEngine;
 using UnityEngine.UI;
+using UnityEngine.EventSystems;
 
 namespace Rpg.Tests.Editor
 {
@@ -63,6 +64,23 @@ namespace Rpg.Tests.Editor
 
                     view.LayoutForViewportAspect(320f / 800f);
                     Assert.That(view.Pager.FullText, Is.EqualTo(originalText));
+                    Assert.That(view.Dialogue.fontSize, Is.EqualTo(30));
+                    Assert.That(view.Dialogue.resizeTextMaxSize, Is.EqualTo(30));
+                    Assert.That(view.Heading.fontSize, Is.EqualTo(34));
+                    Assert.That(view.Heading.resizeTextMinSize, Is.EqualTo(28));
+                    Assert.That(view.Heading.resizeTextMaxSize, Is.EqualTo(34));
+                    float dialogueTop = view.Dialogue.rectTransform.anchoredPosition.y +
+                        view.Dialogue.rectTransform.rect.height * 0.5f;
+                    float headingBottom = view.Heading.rectTransform.anchoredPosition.y -
+                        view.Heading.rectTransform.rect.height * 0.5f;
+                    float portraitBottom = view.SpeakerPortrait.rectTransform.anchoredPosition.y -
+                        view.SpeakerPortrait.rectTransform.rect.height * 0.5f;
+                    Assert.That(dialogueTop, Is.LessThan(headingBottom));
+                    Assert.That(dialogueTop, Is.LessThan(portraitBottom));
+                    var nextRect = (RectTransform)view.Pager.NextButton.transform;
+                    Text nextLabel = view.Pager.NextButton.GetComponentInChildren<Text>(true);
+                    Assert.That(nextRect.sizeDelta, Is.EqualTo(new Vector2(200f, 80f)));
+                    Assert.That(nextLabel.fontSize, Is.EqualTo(30));
                     view.Pager.RevealPage();
                     if (view.Pager.HasMorePages)
                     {
@@ -85,6 +103,11 @@ namespace Rpg.Tests.Editor
                     Assert.That(view.ReadPacketButton.gameObject.activeSelf, Is.False);
                     Assert.That(writes, Is.Zero);
                     view.LayoutForViewportAspect(16f / 9f);
+                    Assert.That(view.Dialogue.fontSize, Is.EqualTo(19));
+                    Assert.That(view.Heading.fontSize, Is.EqualTo(25));
+                    Assert.That(view.Heading.resizeTextMinSize, Is.EqualTo(10));
+                    Assert.That(nextRect.sizeDelta, Is.EqualTo(new Vector2(64f, 26f)));
+                    Assert.That(nextLabel.fontSize, Is.EqualTo(14));
                     Assert.That(((RectTransform)view.ContinueButton.transform).sizeDelta,
                         Is.EqualTo(new Vector2(580f, 45f)));
                     Assert.That(view.ContinueButton.GetComponentInChildren<Text>().resizeTextMaxSize, Is.EqualTo(18));
@@ -96,6 +119,145 @@ namespace Rpg.Tests.Editor
             {
                 RpgUiLocalization.SetLanguage(previousLanguage);
                 UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
+        public void EnglishPortraitLetterNextTurnsARealPageWithoutCommitting()
+        {
+            AssertPortraitLetterNextTurnsARealPageWithoutCommitting(false);
+        }
+
+        [Test]
+        public void ChinesePortraitLetterNextTurnsARealPageWithoutCommitting()
+        {
+            AssertPortraitLetterNextTurnsARealPageWithoutCommitting(true);
+        }
+
+        private static void AssertPortraitLetterNextTurnsARealPageWithoutCommitting(bool chinese)
+        {
+            var root = new GameObject("M05 fresh active reading evidence");
+            string language = RpgUiLocalization.Language;
+            var events = EventSystem.current;
+            if (events == null)
+                events = root.AddComponent<EventSystem>();
+            GameObject previousSelection = events.currentSelectedGameObject;
+            try
+            {
+                RpgUiLocalization.SetLanguage(chinese ? RpgUiLocalization.Chinese : RpgUiLocalization.English);
+                int writes = 0;
+                using (var view = new M05SeranLettersView(root.transform, _ => writes++))
+                {
+                    view.LayoutForViewportAspect(320f / 800f);
+                    var pager = view.Pager;
+                    Assert.That(pager.PageIndex, Is.Zero);
+                    pager.RevealPage();
+                    Assert.That(pager.HasMorePages, Is.True, "The authored opening needs to have a real next page.");
+                    Assert.That(pager.NextButton.gameObject.activeInHierarchy, Is.True);
+                    AssertHeldLetterActions(view);
+                    string before = pager.CurrentPage;
+                    string fullText = pager.FullText;
+                    string locale = chinese ? "zh" : "en";
+                    var canvas = view.Dialogue.GetComponentInParent<Canvas>();
+                    if (SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.Null)
+                        Assert.Ignore("No native pointer/capture evidence with a null graphics device.");
+                    RpgFrameCapture.CaptureOverlayCanvasAt(canvas,
+                        "m05-seran-320x800-active-next-" + locale, 320, 800);
+                    ClickPortraitLetterNextEdge(canvas, events, pager.NextButton);
+                    Assert.That(pager.PageIndex, Is.EqualTo(1));
+                    Assert.That(pager.CurrentPage, Is.Not.Empty.And.Not.EqualTo(before));
+                    Assert.That(pager.FullText, Is.EqualTo(fullText));
+                    Assert.That(view.SelectedDecision, Is.Null);
+                    Assert.That(writes, Is.Zero, "Turning a page must not invoke the host settlement callback.");
+                    Assert.That(view.ReadPacketButton.gameObject.activeInHierarchy, Is.False);
+                    Assert.That(view.ContinueButton.gameObject.activeInHierarchy, Is.False);
+                    if (pager.HasMorePages)
+                        AssertHeldLetterActions(view);
+                    pager.RevealPage();
+                    Assert.That(pager.PageIndex, Is.EqualTo(1), "Evidence must show the actual page reached by the click.");
+                    RpgFrameCapture.CaptureOverlayCanvasAt(canvas,
+                        "m05-seran-320x800-after-active-next-" + locale, 320, 800);
+                }
+            }
+            finally
+            {
+                RpgUiLocalization.SetLanguage(language);
+                if (events != null && events.gameObject != root)
+                    events.SetSelectedGameObject(previousSelection);
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        private static void AssertHeldLetterActions(M05SeranLettersView view)
+        {
+            foreach (Button choice in new[] { view.TakeButton, view.LeaveButton })
+            {
+                CanvasGroup held = choice.GetComponent<CanvasGroup>();
+                Assert.That(held, Is.Not.Null);
+                Assert.That(held.alpha, Is.Zero);
+                Assert.That(held.blocksRaycasts, Is.False);
+            }
+            Assert.That(view.ReadPacketButton.gameObject.activeInHierarchy, Is.False);
+            Assert.That(view.ContinueButton.gameObject.activeInHierarchy, Is.False);
+        }
+
+        private static void ClickPortraitLetterNextEdge(Canvas canvas, EventSystem events, Button next)
+        {
+            const int width = 320;
+            const int height = 800;
+            var cameraObject = new GameObject("M05 next pointer probe", typeof(Camera));
+            var camera = cameraObject.GetComponent<Camera>();
+            var texture = RenderTexture.GetTemporary(width, height, 0);
+            var scaler = canvas.GetComponent<CanvasScaler>();
+            var raycaster = canvas.GetComponent<GraphicRaycaster>();
+            RenderMode oldMode = canvas.renderMode;
+            Camera oldCamera = canvas.worldCamera;
+            float oldDistance = canvas.planeDistance;
+            float oldScale = canvas.scaleFactor;
+            bool oldEnabled = scaler.enabled;
+            try
+            {
+                camera.enabled = false;
+                camera.orthographic = true;
+                camera.transform.position = new Vector3(0f, 0f, -10f);
+                camera.targetTexture = texture;
+                canvas.renderMode = RenderMode.ScreenSpaceCamera;
+                canvas.worldCamera = camera;
+                canvas.planeDistance = 1f;
+                scaler.enabled = false;
+                canvas.scaleFactor = Mathf.Min(width / scaler.referenceResolution.x,
+                    height / scaler.referenceResolution.y);
+                Canvas.ForceUpdateCanvases();
+                var corners = new Vector3[4];
+                ((RectTransform)next.transform).GetWorldCorners(corners);
+                Vector2 low = RectTransformUtility.WorldToScreenPoint(camera, corners[0]);
+                Vector2 high = RectTransformUtility.WorldToScreenPoint(camera, corners[2]);
+                Assert.That(high.y - low.y, Is.GreaterThanOrEqualTo(24f));
+                Assert.That(low.x >= 0f && high.x <= width && low.y >= 0f && high.y <= height, Is.True);
+                float x = (low.x + high.x) * 0.5f;
+                var probe = new PointerEventData(events) { button = PointerEventData.InputButton.Left };
+                var hits = new List<RaycastResult>();
+                foreach (float y in new[] { high.y - 1f, low.y + 1f })
+                {
+                    hits.Clear();
+                    probe.position = new Vector2(x, y);
+                    raycaster.Raycast(probe, hits);
+                    Assert.That(hits.Count, Is.GreaterThan(0));
+                    Assert.That(ExecuteEvents.GetEventHandler<IPointerClickHandler>(hits[0].gameObject),
+                        Is.SameAs(next.gameObject));
+                }
+                Assert.That(ExecuteEvents.Execute(next.gameObject, probe, ExecuteEvents.pointerClickHandler), Is.True);
+            }
+            finally
+            {
+                canvas.renderMode = oldMode;
+                canvas.worldCamera = oldCamera;
+                canvas.planeDistance = oldDistance;
+                canvas.scaleFactor = oldScale;
+                scaler.enabled = oldEnabled;
+                camera.targetTexture = null;
+                UnityEngine.Object.DestroyImmediate(cameraObject);
+                RenderTexture.ReleaseTemporary(texture);
             }
         }
 

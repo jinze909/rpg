@@ -95,12 +95,12 @@ namespace Rpg.Tests.Editor
                         Assert.That(view.Pager.HasMorePages, Is.True);
                         string fullWarning = view.Pager.FullText;
                         Assert.That(fullWarning, Does.Contain(language == RpgUiLocalization.Chinese
-                            ? "再也回不来" : "never return"));
+                            ? "会有人回不来" : "won't come back"));
                         Assert.That(view.Pager.PageText.fontSize, Is.EqualTo(29));
                         var body = view.Pager.PageText.rectTransform;
                         var next = (RectTransform)view.Pager.NextButton.transform;
-                        Assert.That(next.anchoredPosition.y + next.rect.height / 2f,
-                            Is.LessThan(body.anchoredPosition.y - body.rect.height / 2f));
+                        Assert.That(next.anchoredPosition.y + next.rect.yMax,
+                            Is.LessThan(body.anchoredPosition.y + body.rect.yMin));
                         Assert.That(view.AcceptRiskConsentButton.GetComponent<CanvasGroup>().blocksRaycasts, Is.False);
                         TapPortraitButton(canvas, view.AcceptRiskConsentButton, expectedInteractable: false);
                         Assert.That(session.ExplicitHighRiskConsent, Is.False, "A read-locked row cannot consent.");
@@ -109,8 +109,8 @@ namespace Rpg.Tests.Editor
                         var nextButton = view.Pager.NextButton;
                         var nextCaption = nextButton.GetComponentInChildren<Text>(true);
                         Canvas.ForceUpdateCanvases();
-                        Assert.That(next.rect.size, Is.EqualTo(new Vector2(124f, 38f)),
-                            "Caption readability preserves the existing pager hitbox.");
+                        Assert.That(next.rect.size, Is.EqualTo(new Vector2(124f, 72f)),
+                            "The portrait pager needs a 24-pixel tall real target at 320px width.");
                         Assert.That(nextCaption.fontSize, Is.EqualTo(30));
                         Vector2 captionSize = nextCaption.rectTransform.rect.size;
                         Assert.That(captionSize, Is.EqualTo(new Vector2(116f, 42f)));
@@ -123,6 +123,9 @@ namespace Rpg.Tests.Editor
                             view.Panel, (RectTransform)prep[0].transform);
                         Assert.That(captionBounds.max.y, Is.LessThan(pageBounds.min.y));
                         Assert.That(captionBounds.min.y, Is.GreaterThan(prepBounds.max.y));
+                        var nextBounds = RectTransformUtility.CalculateRelativeRectTransformBounds(view.Panel, next);
+                        Assert.That(nextBounds.min.y, Is.GreaterThan(prepBounds.max.y),
+                            "The expanded target cannot cover the top preparation action.");
                         Assert.That(view.Panel.rect.Contains(captionBounds.min, true) &&
                             view.Panel.rect.Contains(captionBounds.max, true), Is.True);
                         int EffectiveFontSize(Vector2 dimensions)
@@ -146,7 +149,7 @@ namespace Rpg.Tests.Editor
                         Vector2 grownMax = captionRect.offsetMax;
                         try
                         {
-                            captionRect.offsetMin = new Vector2(10f, 2f);
+                            captionRect.offsetMin = new Vector2(10f, 36f);
                             captionRect.offsetMax = new Vector2(-10f, -2f);
                             RpgFrameCapture.CaptureOverlayCanvasAt(canvas,
                                 "m13-chart-portrait-reading-label-control" + suffix, 320, 800);
@@ -159,7 +162,7 @@ namespace Rpg.Tests.Editor
                         RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "m13-chart-portrait-reading" + suffix, 320, 800);
 
                         Assert.That(view.Pager.PageIndex, Is.Zero);
-                        TapPortraitButton(canvas, nextButton, expectedInteractable: true, expectedHeight: 38f / 3f);
+                        TapPortraitButton(canvas, nextButton, expectedInteractable: true);
                         Assert.That(view.Pager.PageIndex, Is.EqualTo(1));
                         Assert.That(view.Pager.FullText, Is.EqualTo(fullWarning));
                         Assert.That(session.ExplicitHighRiskConsent, Is.False);
@@ -176,7 +179,7 @@ namespace Rpg.Tests.Editor
                         StringAssert.EndsWith(locked, canalCaption.text);
                         Assert.That(towerCaption.preferredWidth, Is.LessThanOrEqualTo(towerCaption.rectTransform.rect.width));
                         Assert.That(canalCaption.preferredWidth, Is.LessThanOrEqualTo(canalCaption.rectTransform.rect.width));
-                        float bottom = next.anchoredPosition.y - next.rect.height / 2f;
+                        float bottom = next.anchoredPosition.y + next.rect.yMin;
                         foreach (Button button in new[] { prep[0], prep[1], prep[2], routes[0], routes[1], routes[2] })
                         {
                             var rect = (RectTransform)button.transform;
@@ -193,6 +196,8 @@ namespace Rpg.Tests.Editor
                             Is.EqualTo(new Vector2(272f, 34f)));
                         Assert.That(view.Pager.PageText.fontSize, Is.EqualTo(15));
                         Assert.That(nextCaption.fontSize, Is.EqualTo(14));
+                        Assert.That(next.pivot, Is.EqualTo(new Vector2(0.5f, 0.5f)));
+                        Assert.That(next.rect.size, Is.EqualTo(new Vector2(64f, 26f)));
                         Assert.That(nextCaption.rectTransform.rect.size, Is.EqualTo(new Vector2(44f, 22f)));
                         StringAssert.DoesNotContain(locked, towerCaption.text);
                         StringAssert.DoesNotContain(locked, canalCaption.text);
@@ -353,6 +358,7 @@ namespace Rpg.Tests.Editor
             var root = new GameObject("M13 explicit risk disclosure");
             string previousLanguage = RpgUiLocalization.Language;
             M13DepartureRiskView view = null;
+            using (new ChoiceConsequencesSetting(true))
             try
             {
                 RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
@@ -385,6 +391,61 @@ namespace Rpg.Tests.Editor
                 view?.Dispose();
                 RpgUiLocalization.SetLanguage(previousLanguage);
                 UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
+        public void ChoiceConsequencesToggleControlsRiskSummaryOutcomeSpoilers()
+        {
+            var root = new GameObject("M13 choice consequences toggle");
+            string previousLanguage = RpgUiLocalization.Language;
+            M13DepartureRiskView view = null;
+            using (new ChoiceConsequencesSetting(false))
+            {
+                try
+                {
+                    var session = new M13DepartureRiskSession();
+                    view = new M13DepartureRiskView(root.transform, session, _ => { });
+                    session.DeliverQiQueWarning();
+                    view.Refresh();
+
+                    RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                    Assert.That(view.Summary.text, Does.Contain("会有人回不来"));
+                    Assert.That(view.Summary.text, Does.Not.Contain("重伤离船"));
+                    Assert.That(view.Summary.text, Does.Not.Contain("再也回不来"));
+
+                    RpgChoiceConsequences.Set(true);
+                    Assert.That(view.Summary.text, Does.Contain("重伤离船"));
+                    Assert.That(view.Summary.text, Does.Contain("再也回不来"));
+
+                    RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                    Assert.That(view.Summary.text, Does.Contain("badly injured"));
+                    Assert.That(view.Summary.text, Does.Contain("never return"));
+
+                    RpgChoiceConsequences.Set(false);
+                    Assert.That(view.Summary.text, Does.Contain("won't come back"));
+                    Assert.That(view.Summary.text, Does.Not.Contain("badly injured"));
+                    Assert.That(view.Summary.text, Does.Not.Contain("never return"));
+
+                    view.AcceptRiskConsentButton.onClick.Invoke();
+                    Assert.That(view.Summary.text, Does.Not.Contain("badly injured"));
+                    Assert.That(view.Summary.text, Does.Not.Contain("never return"));
+
+                    RpgChoiceConsequences.Set(true);
+                    Assert.That(view.Summary.text, Does.Contain("badly injured"));
+                    Assert.That(view.Summary.text, Does.Contain("never return"));
+
+                    RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                    Assert.That(view.Summary.text, Does.Contain("重伤离船"));
+                    RpgChoiceConsequences.Set(false);
+                    Assert.That(view.Summary.text, Does.Not.Contain("重伤离船"));
+                }
+                finally
+                {
+                    view?.Dispose();
+                    RpgUiLocalization.SetLanguage(previousLanguage);
+                    UnityEngine.Object.DestroyImmediate(root);
+                }
             }
         }
 

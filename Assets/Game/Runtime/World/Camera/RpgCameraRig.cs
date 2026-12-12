@@ -70,6 +70,20 @@ namespace Rpg.Runtime
             Initialize(camera, leader, mapFrame);
         }
 
+        // Both maps use the same world axes and camera frame. Cut on a map
+        // transition so the lens never travels through unloaded chunks.
+        internal void FollowWorldMap(Transform leader, Vector2 halfExtents)
+        {
+            if (disposed || !worldMapFraming || leader == null || virtualCamera == null)
+                throw new InvalidOperationException("A mounted world camera and leader are required.");
+            player = leader;
+            playerBody = leader.GetComponent<Rigidbody2D>();
+            trialHalfExtents = maxFollowOffsets = halfExtents;
+            trialRoot.localPosition = halfExtents;
+            RefreshFraming();
+            virtualCamera.PreviousStateIsValid = false;
+        }
+
         public void Initialize(Camera camera, Transform leader, Transform sceneRoot)
         {
             if (disposed || sceneCamera != null || camera == null || leader == null || sceneRoot == null)
@@ -123,6 +137,27 @@ namespace Rpg.Runtime
 
         public void SetPortraitContentWidth(int artPixels) =>
             portraitContentWidth = Mathf.Clamp(artPixels, 0, ReferenceWidth);
+
+        /// <summary>True while a portrait screen is filled with world at the content width's zoom.</summary>
+        public bool FillsPortrait => fillPortraitWorld;
+
+        /// <summary>
+        /// Turns the portrait fill (see InitializeForWorldMap) on or off after
+        /// initialisation, for example for one battle. Landscape framing is the
+        /// same either way; turning it off restores the 320x180 windowbox.
+        /// </summary>
+        public void SetFillPortrait(bool fill)
+        {
+            if (disposed || fillPortraitWorld == fill)
+                return;
+            fillPortraitWorld = fill;
+            if (!fill && createdPixelCamera != null)
+            {
+                createdPixelCamera.refResolutionX = ReferenceWidth;
+                createdPixelCamera.cropFrame = PixelPerfectCamera.CropFrame.Windowbox;
+            }
+            RefreshFraming();
+        }
 
         public void RefreshFraming()
         {

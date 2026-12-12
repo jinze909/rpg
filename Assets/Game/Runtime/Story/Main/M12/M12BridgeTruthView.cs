@@ -151,29 +151,34 @@ namespace Rpg.Runtime
             if (portraitDisclosure == portrait) return false;
             portraitDisclosure = portrait;
 
-            float height = portrait ? 800f : 256f;
+            float addedHalf = portrait ? 6f : 0f;
+            float height = portrait ? 800f + 2f * addedHalf : 256f;
             panel.sizeDelta = panelBorder.sizeDelta = new Vector2(904f, height);
             panelBacking.sizeDelta = new Vector2(900f, height - 4f);
             panel.anchoredPosition = new Vector2(0f, height / 2f + 10f);
-            Place(heading.rectTransform, portrait ? new Vector2(0f, 355f) : new Vector2(-110f, 102f),
+            Place(heading.rectTransform, portrait ? new Vector2(0f, 355f + addedHalf) : new Vector2(-110f, 102f),
                 portrait ? new Vector2(842f, 54f) : new Vector2(620f, 28f));
-            Place(body.rectTransform, portrait ? new Vector2(0f, 187f) : new Vector2(0f, 29f),
+            Place(body.rectTransform, portrait ? new Vector2(0f, 187f + addedHalf) : new Vector2(0f, 29f),
                 portrait ? new Vector2(842f, 250f) : new Vector2(842f, 110f));
             SetType(heading, portrait ? 30 : 19);
             SetType(body, portrait ? 29 : 18);
-            var next = pager.NextButton;
-            ((RectTransform)next.transform).sizeDelta = portrait
-                ? new Vector2(108f, 32f) : new Vector2(64f, 26f);
-            SetType(next.GetComponentInChildren<Text>(true), portrait ? 24 : 14);
+            var nextRect = (RectTransform)pager.NextButton.transform;
+            nextRect.pivot = portrait ? new Vector2(0.75f, 0.78f) : new Vector2(0.5f, 0.5f);
+            nextRect.sizeDelta = portrait ? new Vector2(144f, 76f) : new Vector2(64f, 26f);
+            var nextLabel = pager.NextButton.GetComponentInChildren<Text>(true);
+            SetType(nextLabel, portrait ? 30 : 14);
+            nextLabel.resizeTextForBestFit = !portrait;
+            nextLabel.rectTransform.offsetMin = portrait ? new Vector2(6f, 1f) : new Vector2(10f, 2f);
+            nextLabel.rectTransform.offsetMax = portrait ? new Vector2(-6f, -1f) : new Vector2(-10f, -2f);
             for (int i = 0; i < choiceButtons.Length; i++)
             {
                 Place((RectTransform)choiceButtons[i].transform,
-                    portrait ? new Vector2(0f, -24f - 90f * i) : new Vector2((i - 1) * 282f, -72f),
+                    portrait ? new Vector2(0f, -24f - addedHalf - 90f * i) : new Vector2((i - 1) * 282f, -72f),
                     portrait ? new Vector2(842f, 80f) : new Vector2(272f, 38f));
                 SetType(choiceLabels[i], portrait ? 27 : 15);
             }
             Place((RectTransform)linSuEchoButton.transform,
-                portrait ? new Vector2(0f, -300f) : new Vector2(312f, 102f),
+                portrait ? new Vector2(0f, -300f - addedHalf) : new Vector2(312f, 102f),
                 portrait ? new Vector2(842f, 74f) : new Vector2(218f, 28f));
             SetType(linSuEchoLabel, portrait ? 26 : 14);
             return true;
@@ -299,7 +304,10 @@ namespace Rpg.Runtime
                               : "A ledger means no one forced, nothing hidden. First hand the verified copies and firsthand testimony to a custodian with authority. Once the transfer is complete, families who ask can consult the verified copies. Most won't come. The ones who do will carry it alone.\n" +
                                 "If you seal it, an authorized custodian keeps only what has not been disclosed, and existing relief reviews continue."));
                     ShowChoice(0, zh ? "公开已核实的材料" : "Publish verified evidence", !submitting);
-                    ShowChoice(1, zh ? "设愿知者名册（交出副本）" : "Keep a ledger for those who ask", !submitting);
+                    ShowChoice(1, zh
+                        ? RpgChoiceConsequences.Label("设愿知者名册", "交出副本", true)
+                        : RpgChoiceConsequences.Label("Keep a ledger for those who ask", "hand over the copies", false),
+                        !submitting);
                     ShowChoice(2, zh ? "封存未公开的材料" : "Seal undisclosed material", !submitting);
                     ShowLinSuChoice(zh);
                     if (!submitting) FocusFirstInteractable();

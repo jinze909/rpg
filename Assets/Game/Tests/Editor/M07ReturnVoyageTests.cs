@@ -6,6 +6,7 @@ using System.Reflection;
 using NUnit.Framework;
 using Rpg.Runtime;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 namespace Rpg.Tests.Editor
@@ -958,8 +959,8 @@ namespace Rpg.Tests.Editor
                 var shapes = new[]
                 {
                     (Name: "960x540", Aspect: 960f / 540f, PanelTop: 274f),
-                    (Name: "320x800", Aspect: 320f / 800f, PanelTop: 830f),
-                    (Name: "1080x1920", Aspect: 1080f / 1920f, PanelTop: 830f),
+                    (Name: "320x800", Aspect: 320f / 800f, PanelTop: 854f),
+                    (Name: "1080x1920", Aspect: 1080f / 1920f, PanelTop: 854f),
                     (Name: "4:3", Aspect: 4f / 3f, PanelTop: 274f),
                     (Name: "21:9", Aspect: 21f / 9f, PanelTop: 274f),
                     (Name: "32:9", Aspect: 32f / 9f, PanelTop: 274f)
@@ -1017,7 +1018,14 @@ namespace Rpg.Tests.Editor
                 view = OpenSessionView(root.transform, session, read, write, taoJiRescued: true);
                 view.LayoutForViewportAspect(320f / 800f);
                 Assert.That(session.Stage, Is.Not.EqualTo(M07ExtractionStage.ReturnVoyage));
-                Assert.That(view.Pager.NextButton.GetComponentInChildren<Text>(true).fontSize, Is.EqualTo(24));
+                var dockNext = (RectTransform)view.Pager.NextButton.transform;
+                var dockCaption = view.Pager.NextButton.GetComponentInChildren<Text>(true);
+                Assert.That(dockNext.sizeDelta, Is.EqualTo(new Vector2(144f, 76f)));
+                Assert.That(dockNext.pivot, Is.EqualTo(new Vector2(0.75f, 0.78f)));
+                Assert.That(dockCaption.fontSize, Is.EqualTo(30));
+                Assert.That(dockCaption.resizeTextMaxSize, Is.EqualTo(30));
+                Assert.That(dockCaption.resizeTextForBestFit, Is.False);
+                Assert.That(view.Pager.PageText.fontSize, Is.EqualTo(29), "Earlier dock text remains unchanged.");
                 view.LayoutForViewportAspect(960f / 540f);
                 SailTo(view, M07ReturnVoyagePage.RudderTenon);
                 Canvas canvas = view.Panel.GetComponentInParent<Canvas>();
@@ -1034,16 +1042,28 @@ namespace Rpg.Tests.Editor
                     Text caption = next.GetComponentInChildren<Text>(true);
                     Assert.That(caption.fontSize, Is.EqualTo(14));
                     Assert.That(caption.rectTransform.rect.size, Is.EqualTo(new Vector2(44f, 22f)));
+                    Assert.That(view.Pager.PageText.fontSize, Is.EqualTo(15), "Keep landscape text unchanged.");
                     RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "m07-return-voyage-p2-taoji" + suffix, 960, 540);
                     view.LayoutForViewportAspect(320f / 800f);
                     Canvas.ForceUpdateCanvases();
                     view.Pager.RevealPage();
                     Assert.That(view.Pager.PageIndex, Is.Zero,
                         "Capture the same first authored rudder text in both languages.");
+                    Assert.That(view.Pager.PageText.fontSize, Is.EqualTo(32));
+                    Assert.That(view.Pager.PageText.rectTransform.rect.height,
+                        Is.EqualTo(368f).Within(0.1f),
+                        "The 400-unit portrait body keeps its 32-unit pager footer reserved.");
+                    StringAssert.Contains(lang == RpgUiLocalization.Chinese
+                        ? "然后她小声对自己说了一句" : "Then she says something quietly, to herself:",
+                        view.Pager.CurrentPage, "Larger type must not strand the narration lead-in on another page.");
                     Assert.That(view.Pager.HasMorePages, Is.True);
                     Assert.That(next.IsActive() && next.IsInteractable(), Is.True);
-                    Assert.That(((RectTransform)next.transform).rect.size, Is.EqualTo(new Vector2(124f, 38f)));
-                    Assert.That(caption.rectTransform.rect.size, Is.EqualTo(new Vector2(104f, 38f)));
+                    var advanceGroup = view.AdvanceButton.GetComponent<CanvasGroup>();
+                    Assert.That(advanceGroup, Is.Not.Null);
+                    Assert.That(advanceGroup.alpha, Is.Zero, "The separate sailing action is hidden during reading.");
+                    Assert.That(advanceGroup.blocksRaycasts, Is.False, "The hidden sailing action cannot receive pointer hits.");
+                    Assert.That(((RectTransform)next.transform).rect.size, Is.EqualTo(new Vector2(144f, 76f)));
+                    Assert.That(caption.rectTransform.rect.size, Is.EqualTo(new Vector2(124f, 76f)));
                     Assert.That(caption.fontSize, Is.EqualTo(27));
                     Assert.That(caption.raycastTarget, Is.False);
                     var settings = caption.GetGenerationSettings(caption.rectTransform.rect.size);
@@ -1063,7 +1083,15 @@ namespace Rpg.Tests.Editor
                         view.Panel, caption.rectTransform);
                     Bounds pageBounds = RectTransformUtility.CalculateRelativeRectTransformBounds(
                         view.Panel, view.Pager.PageText.rectTransform);
+                    Bounds targetBounds = RectTransformUtility.CalculateRelativeRectTransformBounds(
+                        view.Panel, (RectTransform)next.transform);
+                    Bounds advanceBounds = RectTransformUtility.CalculateRelativeRectTransformBounds(
+                        view.Panel, (RectTransform)view.AdvanceButton.transform);
                     Assert.That(labelBounds.max.y, Is.LessThan(pageBounds.min.y));
+                    Assert.That(targetBounds.max.y + 1f, Is.LessThanOrEqualTo(pageBounds.min.y));
+                    Assert.That(targetBounds.min.y, Is.GreaterThan(advanceBounds.max.y));
+                    Assert.That(view.Panel.rect.Contains(targetBounds.min, true) &&
+                        view.Panel.rect.Contains(targetBounds.max, true), Is.True);
                     Assert.That(view.Panel.rect.Contains(labelBounds.min, true) &&
                         view.Panel.rect.Contains(labelBounds.max, true), Is.True);
                     RpgFrameCapture.CaptureOverlayCanvasAt(canvas,
@@ -1071,19 +1099,38 @@ namespace Rpg.Tests.Editor
                     int beforePage = view.Pager.PageIndex;
                     string fullText = view.Pager.FullText;
                     var beforeFacts = new Dictionary<string, int>(values);
-                    // Invoke the real revealed pager button, not the voyage advance action.
-                    next.onClick.Invoke();
+                    // With a native renderer, exercise the portrait hit surface,
+                    // not just the callback behind it.
+                    if (SystemInfo.graphicsDeviceType != UnityEngine.Rendering.GraphicsDeviceType.Null)
+                        ClickPortraitRudderNextEdge(canvas, root, next, view.AdvanceButton);
+                    else
+                        next.onClick.Invoke();
                     Assert.That(view.Pager.PageIndex, Is.EqualTo(beforePage + 1));
                     Assert.That(view.Pager.FullText, Is.EqualTo(fullText));
                     Assert.That(view.Session.Stage, Is.EqualTo(M07ExtractionStage.ReturnVoyage));
                     Assert.That(view.Session.VoyagePage, Is.EqualTo(M07ReturnVoyagePage.RudderTenon));
                     Assert.That(read(M07ExtractionFacts.ReturnVoyageKey), Is.Zero);
                     Assert.That(values, Is.EquivalentTo(beforeFacts));
+                    view.Pager.RevealPage();
+                    Assert.That(view.Pager.PageIndex, Is.EqualTo(beforePage + 1));
+                    RpgFrameCapture.CaptureOverlayCanvasAt(canvas,
+                        "m07-return-voyage-p2-taoji-after-next-portrait" + suffix, 320, 800);
+                    view.LayoutForViewportAspect(960f / 540f);
+                    Assert.That(((RectTransform)next.transform).sizeDelta,
+                        Is.EqualTo(new Vector2(64f, 26f)));
+                    Assert.That(((RectTransform)next.transform).pivot,
+                        Is.EqualTo(new Vector2(0.5f, 0.5f)));
+                    Assert.That(view.Pager.FullText, Is.EqualTo(fullText));
+                    Assert.That(values, Is.EquivalentTo(beforeFacts));
                 }
 
                 RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                 view.LayoutForViewportAspect(960f / 540f);
                 view.Pager.FinishAll();
+                Assert.That(view.Pager.NextButton.gameObject.activeInHierarchy, Is.False);
+                Assert.That(view.AdvanceButton.IsActive() && view.AdvanceButton.IsInteractable(), Is.True,
+                    "Sailing becomes reachable after the last reading page.");
+                Assert.That(view.AdvanceButton.GetComponent<CanvasGroup>().blocksRaycasts, Is.True);
                 view.AdvanceButton.onClick.Invoke();
                 view.Pager.FinishAll();
                 view.AdvanceButton.onClick.Invoke();
@@ -1096,6 +1143,65 @@ namespace Rpg.Tests.Editor
                 view?.Dispose();
                 RpgUiLocalization.SetLanguage(language);
                 UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+        private static void ClickPortraitRudderNextEdge(Canvas canvas, GameObject root,
+            Button next, Button advance)
+        {
+            const int width = 320, height = 800;
+            var cameraObject = new GameObject("M07 rudder pager raycast", typeof(Camera));
+            var camera = cameraObject.GetComponent<Camera>();
+            var target = RenderTexture.GetTemporary(width, height, 0);
+            var scaler = canvas.GetComponent<CanvasScaler>();
+            var raycaster = canvas.GetComponent<GraphicRaycaster>();
+            var events = EventSystem.current ?? root.AddComponent<EventSystem>();
+            RenderMode oldMode = canvas.renderMode;
+            Camera oldCamera = canvas.worldCamera;
+            float oldPlane = canvas.planeDistance;
+            float oldScale = canvas.scaleFactor;
+            bool oldScaler = scaler.enabled;
+            try
+            {
+                camera.enabled = false;
+                camera.orthographic = true;
+                camera.transform.position = new Vector3(0f, 0f, -10f);
+                camera.targetTexture = target;
+                canvas.renderMode = RenderMode.ScreenSpaceCamera;
+                canvas.worldCamera = camera;
+                canvas.planeDistance = 1f;
+                scaler.enabled = false;
+                canvas.scaleFactor = Mathf.Min(width / scaler.referenceResolution.x, height / scaler.referenceResolution.y);
+                Canvas.ForceUpdateCanvases();
+                var corners = new Vector3[4];
+                ((RectTransform)next.transform).GetWorldCorners(corners);
+                Vector2 low = RectTransformUtility.WorldToScreenPoint(camera, corners[0]);
+                Vector2 high = RectTransformUtility.WorldToScreenPoint(camera, corners[2]);
+                Assert.That(high.y - low.y, Is.GreaterThanOrEqualTo(24f));
+                var pointer = new PointerEventData(events) { button = PointerEventData.InputButton.Left };
+                var hits = new List<RaycastResult>();
+                foreach (float y in new[] { high.y - 1f, low.y + 1f })
+                {
+                    hits.Clear();
+                    pointer.position = new Vector2((low.x + high.x) * 0.5f, y);
+                    raycaster.Raycast(pointer, hits);
+                    Assert.That(hits.Count, Is.GreaterThan(0));
+                    Assert.That(ExecuteEvents.GetEventHandler<IPointerClickHandler>(hits[0].gameObject),
+                        Is.SameAs(next.gameObject));
+                    Assert.That(hits.Any(hit => ExecuteEvents.GetEventHandler<IPointerClickHandler>(hit.gameObject)
+                        == advance.gameObject), Is.False);
+                }
+                Assert.That(ExecuteEvents.Execute(next.gameObject, pointer, ExecuteEvents.pointerClickHandler), Is.True);
+            }
+            finally
+            {
+                canvas.renderMode = oldMode;
+                canvas.worldCamera = oldCamera;
+                canvas.planeDistance = oldPlane;
+                canvas.scaleFactor = oldScale;
+                scaler.enabled = oldScaler;
+                camera.targetTexture = null;
+                UnityEngine.Object.DestroyImmediate(cameraObject);
+                RenderTexture.ReleaseTemporary(target);
             }
         }
     }

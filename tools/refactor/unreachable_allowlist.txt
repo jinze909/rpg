@@ -152,8 +152,6 @@ Assets/Game/Runtime/UI/Hud/RpgMapExpeditionReadinessHudPanel.cs
 Assets/Game/Runtime/UI/Hud/RpgMapFastTravelBeaconHudPanel.cs
 Assets/Game/Runtime/UI/Hud/RpgMapFieldRumorAndLoreHudPanel.cs
 Assets/Game/Runtime/UI/Hud/RpgMapFieldSupplyHotbarHud.cs
-Assets/Game/Runtime/UI/Hud/RpgMapMinimapHud.cs
-Assets/Game/Runtime/UI/Hud/RpgMapQuestJournalPanel.cs
 Assets/Game/Runtime/UI/Hud/RpgMapQuickMenuDockHud.cs
 Assets/Game/Runtime/UI/Hud/RpgMapReconPulseHudBar.cs
 Assets/Game/Runtime/UI/Hud/RpgMapSaveSlotHudPanel.cs
@@ -175,21 +173,17 @@ Assets/Game/Runtime/World/Map/RpgMapDistrictProgressTracker.cs
 Assets/Game/Runtime/World/Map/RpgMapEnrichedContentAuditor.cs
 Assets/Game/Runtime/World/Map/RpgMapExpeditionMilestoneService.cs
 Assets/Game/Runtime/World/Map/RpgMapExpeditionReadinessService.cs
-Assets/Game/Runtime/World/Map/RpgMapExplorationHost.cs
 Assets/Game/Runtime/World/Map/RpgMapFastTravelItineraryService.cs
-Assets/Game/Runtime/World/Map/RpgMapFastTravelRoutePlanner.cs
 Assets/Game/Runtime/World/Map/RpgMapFieldBountyAndSupplyService.cs
 Assets/Game/Runtime/World/Map/RpgMapFieldNpcsAndAmbientEvents.cs
 Assets/Game/Runtime/World/Map/RpgMapFieldReconScannerService.cs
 Assets/Game/Runtime/World/Map/RpgMapFieldSupplyUseService.cs
 Assets/Game/Runtime/World/Map/RpgMapGrandRuntimeFacade.cs
 Assets/Game/Runtime/World/Map/RpgMapIntegrityValidator.cs
-Assets/Game/Runtime/World/Map/RpgMapLayouts.cs
 Assets/Game/Runtime/World/Map/RpgMapMaintenanceReport.cs
 Assets/Game/Runtime/World/Map/RpgMapPatrolAndEncounterDirector.cs
 Assets/Game/Runtime/World/Map/RpgMapPlayModeController.cs::RpgMapPlayModeController
 Assets/Game/Runtime/World/Map/RpgMapPlayabilityMaintenanceGate.cs
-Assets/Game/Runtime/World/Map/RpgMapPlayableSession.cs
 Assets/Game/Runtime/World/Map/RpgMapProceduralPropAtlas.cs
 Assets/Game/Runtime/World/Map/RpgMapPropVisualSpawner.cs
 Assets/Game/Runtime/World/Map/RpgMapRegionalReputationService.cs
@@ -201,5 +195,3 @@ Assets/Game/Runtime/World/Map/RpgMapWeatherTravelAdvisoryService.cs
 Assets/Game/Runtime/World/Map/RpgMapWorldActivityDirector.cs
 Assets/Game/Runtime/World/Map/RpgMapWorldAtlasPortalService.cs
 Assets/Game/Runtime/World/Map/RpgMapWorldGazetteerService.cs
-Assets/Game/Runtime/World/Stage/RpgWorldLandmarksAndQuests.cs
-Assets/Game/Runtime/World/Stage/RpgWorldOrkExplorationBridge.cs

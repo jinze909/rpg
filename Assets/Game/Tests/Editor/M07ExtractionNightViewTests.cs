@@ -445,9 +445,18 @@ namespace Rpg.Tests.Editor
                         Assert.That(view.Pager.PageText.fontSize, Is.EqualTo(29));
                         var printed = view.Pager.PageText.rectTransform;
                         var next = (RectTransform)view.Pager.NextButton.transform;
-                        Assert.That(next.anchoredPosition.y + next.rect.height / 2f,
-                            Is.LessThan(printed.anchoredPosition.y - printed.rect.height / 2f));
-                        Assert.That(next.anchoredPosition.x + next.rect.width / 2f,
+                        var nextLabel = view.Pager.NextButton.GetComponentInChildren<Text>(true);
+                        Canvas.ForceUpdateCanvases();
+                        Assert.That(next.sizeDelta, Is.EqualTo(new Vector2(144f, 76f)));
+                        Assert.That(next.pivot, Is.EqualTo(new Vector2(0.75f, 0.78f)));
+                        Assert.That(nextLabel.fontSize, Is.EqualTo(30));
+                        Assert.That(nextLabel.resizeTextMaxSize, Is.EqualTo(30));
+                        Assert.That(nextLabel.resizeTextForBestFit, Is.False);
+                        Assert.That(nextLabel.preferredWidth,
+                            Is.LessThanOrEqualTo(nextLabel.rectTransform.rect.width));
+                        Assert.That(next.anchoredPosition.y + next.rect.yMax,
+                            Is.LessThan(printed.anchoredPosition.y + printed.rect.yMin));
+                        Assert.That(next.anchoredPosition.x + next.rect.xMax,
                             Is.LessThanOrEqualTo(view.Panel.rect.width / 2f));
                         foreach (Button button in choices)
                         {
@@ -461,7 +470,7 @@ namespace Rpg.Tests.Editor
 
                         view.Pager.FinishAll();
                         Canvas.ForceUpdateCanvases();
-                        float edge = next.anchoredPosition.y - next.rect.height / 2f;
+                        float edge = next.anchoredPosition.y + next.rect.yMin;
                         float panelBottom = -view.Panel.rect.height / 2f;
                         foreach (Button button in choices)
                         {
@@ -469,8 +478,8 @@ namespace Rpg.Tests.Editor
                             Assert.That(button.IsInteractable(), Is.True);
                             Assert.That(rect.rect.height / 3f, Is.EqualTo(24f).Within(0.1f));
                             Assert.That(button.GetComponentInChildren<Text>().fontSize, Is.EqualTo(28));
-                            Assert.That(rect.anchoredPosition.y + rect.rect.height / 2f, Is.LessThan(edge));
-                            edge = rect.anchoredPosition.y - rect.rect.height / 2f;
+                            Assert.That(rect.anchoredPosition.y + rect.rect.yMax, Is.LessThan(edge));
+                            edge = rect.anchoredPosition.y + rect.rect.yMin;
                             Assert.That(edge, Is.GreaterThan(panelBottom));
                         }
                         Assert.That(choices[0].FindSelectableOnDown(), Is.SameAs(choices[1]));
@@ -486,6 +495,12 @@ namespace Rpg.Tests.Editor
                         Assert.That(view.Pager.FullText, Is.EqualTo(fullText));
                         Assert.That(view.Heading.fontSize, Is.EqualTo(19));
                         Assert.That(view.Pager.PageText.fontSize, Is.EqualTo(15));
+                        var landscapeNext = (RectTransform)view.Pager.NextButton.transform;
+                        var landscapeNextLabel = view.Pager.NextButton.GetComponentInChildren<Text>(true);
+                        Assert.That(landscapeNext.sizeDelta, Is.EqualTo(new Vector2(64f, 26f)));
+                        Assert.That(landscapeNext.pivot, Is.EqualTo(new Vector2(0.5f, 0.5f)));
+                        Assert.That(landscapeNextLabel.fontSize, Is.EqualTo(14));
+                        Assert.That(landscapeNextLabel.resizeTextForBestFit, Is.True);
                         Assert.That(((RectTransform)choices[0].transform).sizeDelta,
                             Is.EqualTo(new Vector2(414f, 36f)));
                         Assert.That(((RectTransform)view.AdvanceButton.transform).sizeDelta,
@@ -615,6 +630,65 @@ namespace Rpg.Tests.Editor
                 if (target != null) RenderTexture.ReleaseTemporary(target);
                 UnityEngine.Object.DestroyImmediate(probe);
                 Canvas.ForceUpdateCanvases();
+            }
+        }
+
+        [Test]
+        public void ChoiceConsequencesToggleControlsRusAndLiangParentheticals()
+        {
+            var root = new GameObject("M07 choice consequences toggle");
+            var values = new Dictionary<string, int>();
+            SeedVerifiedM06(values, M06RescuePlan.MinerShutdown, M05LetterDecision.TakePacket);
+            Func<string, int> read = Reader(values);
+            string previousLanguage = RpgUiLocalization.Language;
+            M07ExtractionNightView view = null;
+            using (new ChoiceConsequencesSetting(false))
+            {
+                try
+                {
+                    Assert.That(M07ExtractionNightSession.TryCreateFromSavedFacts(read, out var session), Is.True);
+                    view = new M07ExtractionNightView(root.transform, session, (_, __) => { });
+
+                    view.Pager.FinishAll();
+                    view.ExecutePlanButton.onClick.Invoke();
+                    view.Pager.FinishAll();
+                    view.AdvanceButton.onClick.Invoke();
+                    view.Pager.FinishAll();
+                    Assert.That(session.Stage, Is.EqualTo(M07ExtractionStage.RusLedgerConfrontation));
+
+                    Text rusFled = view.RusFledButton.GetComponentInChildren<Text>(true);
+                    RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                    Assert.That(rusFled.text, Is.EqualTo("放走鲁斯，先护船"));
+                    RpgChoiceConsequences.Set(true);
+                    Assert.That(rusFled.text, Is.EqualTo("放走鲁斯，先护船（账本烧掉一半）"));
+                    RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                    Assert.That(rusFled.text, Is.EqualTo("Let Rus go; guard the boats (ledger burns)"));
+                    RpgChoiceConsequences.Set(false);
+                    Assert.That(rusFled.text, Is.EqualTo("Let Rus go; guard the boats"));
+
+                    view.Pager.FinishAll();
+                    view.RusFledButton.onClick.Invoke();
+                    view.Pager.FinishAll();
+                    view.AdvanceButton.onClick.Invoke();
+                    view.Pager.FinishAll();
+                    Assert.That(session.Stage, Is.EqualTo(M07ExtractionStage.DockRollCall));
+
+                    Text liangForce = view.LiangForceButton.GetComponentInChildren<Text>(true);
+                    RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                    Assert.That(liangForce.text, Is.EqualTo("强行带他上船"));
+                    RpgChoiceConsequences.Set(true);
+                    Assert.That(liangForce.text, Is.EqualTo("强行带他上船（沈砾会拦）"));
+                    RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                    Assert.That(liangForce.text, Is.EqualTo("Force him aboard (Shen Li objects)"));
+                    RpgChoiceConsequences.Set(false);
+                    Assert.That(liangForce.text, Is.EqualTo("Force him aboard"));
+                }
+                finally
+                {
+                    view?.Dispose();
+                    RpgUiLocalization.SetLanguage(previousLanguage);
+                    UnityEngine.Object.DestroyImmediate(root);
+                }
             }
         }
     }

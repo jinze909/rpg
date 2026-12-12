@@ -71,6 +71,12 @@ namespace Rpg.Tests.Editor
             Assert.That(initial.RC01State, Is.EqualTo(ReturnRosterCaseState.Locked));
 
             SeedThroughM08Notice(values);
+            int completedReturnVoyage = read(M07ExtractionFacts.ReturnVoyageKey);
+            write(M07ExtractionFacts.ReturnVoyageKey, (int)M07ReturnVoyageOutcome.NotPlayed);
+            Assert.That(ReturnStoryLedger.TryBuildSnapshot(read, out var beforeReturn), Is.True);
+            Assert.That(beforeReturn.ActiveChapter, Is.EqualTo(ReturnMainChapter.BeforeM08),
+                "A populated M08/M09 save cannot make the ledger skip an unplayed M07 return voyage.");
+            write(M07ExtractionFacts.ReturnVoyageKey, completedReturnVoyage);
             Assert.That(ReturnStoryLedger.TryBuildSnapshot(read, out var atM09), Is.True);
             Assert.That(atM09.ActiveChapter, Is.EqualTo(ReturnMainChapter.M09BerthTable));
             Assert.That(atM09.RC01State, Is.EqualTo(ReturnRosterCaseState.Available));

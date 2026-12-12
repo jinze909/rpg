@@ -192,6 +192,7 @@ namespace Rpg.Tests.Editor
             var root = new GameObject("M06 reunion portrait regression");
             string savedLanguage = RpgUiLocalization.Language;
             M06PumpRoomReunionView view = null;
+            using (new ChoiceConsequencesSetting(true))
             try
             {
                 RpgUiLocalization.SetLanguage(chinese ? RpgUiLocalization.Chinese : RpgUiLocalization.English);
@@ -210,14 +211,15 @@ namespace Rpg.Tests.Editor
                 var advanceRect = (RectTransform)view.AdvanceButton.transform;
                 var advanceLabel = view.AdvanceButton.GetComponentInChildren<Text>(true);
 
-                Assert.That(view.Panel.sizeDelta, Is.EqualTo(new Vector2(904f, 836f)));
+                Assert.That(view.Panel.sizeDelta, Is.EqualTo(new Vector2(904f, 880f)));
                 Assert.That(view.Heading.fontSize, Is.EqualTo(32));
                 Assert.That(view.Heading.resizeTextMaxSize, Is.EqualTo(32));
                 Assert.That(view.Body.fontSize, Is.EqualTo(29));
                 Assert.That(view.Body.resizeTextMaxSize, Is.EqualTo(29));
-                Assert.That(nextRect.sizeDelta, Is.EqualTo(new Vector2(124f, 38f)));
-                Assert.That(nextLabel.fontSize, Is.EqualTo(24));
-                Assert.That(nextLabel.resizeTextMaxSize, Is.EqualTo(24));
+                Assert.That(nextRect.sizeDelta, Is.EqualTo(new Vector2(144f, 76f)));
+                Assert.That(nextLabel.fontSize, Is.EqualTo(30));
+                Assert.That(nextLabel.resizeTextMaxSize, Is.EqualTo(30));
+                Assert.That(nextLabel.resizeTextForBestFit, Is.False);
                 Assert.That(advanceRect.sizeDelta, Is.EqualTo(new Vector2(842f, 72f)));
                 Assert.That(advanceRect.rect.height / 3f, Is.GreaterThanOrEqualTo(24f));
                 Assert.That(advanceLabel.fontSize, Is.EqualTo(28));
@@ -240,7 +242,7 @@ namespace Rpg.Tests.Editor
                     {
                         (view.Heading, 9, "Heading"),
                         (view.Pager.PageText, 8, "BodyPageText"),
-                        (nextLabel, 6, "PagerNextLabel")
+                        (nextLabel, 10, "PagerNextLabel")
                     });
                 RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "m06-reunion-portrait-reading" + suffix, 320, 800);
 
@@ -259,7 +261,7 @@ namespace Rpg.Tests.Editor
                     view.MinerShutdownButton,
                     view.ForceBreakoutButton
                 };
-                float upperEdge = view.Body.rectTransform.anchoredPosition.y - view.Body.rectTransform.rect.height / 2f;
+                float upperEdge = nextRect.anchoredPosition.y + nextRect.rect.yMin;
                 var choiceLabels = new (Text label, int minRenderedPx, string fieldName)[planButtons.Length + 2];
                 choiceLabels[0] = (view.Heading, 9, "Heading");
                 choiceLabels[1] = (view.Pager.PageText, 8, "BodyPageText");
@@ -269,19 +271,25 @@ namespace Rpg.Tests.Editor
                     var label = planButtons[i].GetComponentInChildren<Text>();
                     Assert.That(planButtons[i].gameObject.activeInHierarchy, Is.True, planButtons[i].name);
                     Assert.That(planButtons[i].IsInteractable(), Is.True, planButtons[i].name);
-                    Assert.That(rect.sizeDelta, Is.EqualTo(new Vector2(842f, 72f)), planButtons[i].name);
-                    Assert.That(rect.rect.height / 3f, Is.GreaterThanOrEqualTo(24f), planButtons[i].name);
-                    Assert.That(label.fontSize, Is.EqualTo(28), planButtons[i].name);
-                    Assert.That(label.resizeTextMaxSize, Is.EqualTo(28), planButtons[i].name);
+                    Assert.That(rect.sizeDelta, Is.EqualTo(new Vector2(842f, 82f)), planButtons[i].name);
+                    Assert.That(rect.rect.height / 3f, Is.GreaterThanOrEqualTo(26f), planButtons[i].name);
+                    Assert.That(label.fontSize, Is.EqualTo(32), planButtons[i].name);
+                    Assert.That(label.resizeTextMaxSize, Is.EqualTo(32), planButtons[i].name);
+                    Assert.That(label.lineSpacing, Is.EqualTo(0.88f), planButtons[i].name);
+                    string plan = M06PumpRoomReunionSession.FormatPlanLabel((M06RescuePlan)(i + 1), chinese);
+                    int cost = plan.IndexOf(chinese ? '（' : '(');
+                    Assert.That(cost, Is.GreaterThan(0), planButtons[i].name);
+                    Assert.That(label.text, Is.EqualTo(plan.Substring(0, cost).TrimEnd()
+                        + "\n" + plan.Substring(cost)));
                     float top = rect.anchoredPosition.y + rect.rect.height / 2f;
                     float bottom = rect.anchoredPosition.y - rect.rect.height / 2f;
                     Assert.That(top, Is.LessThan(upperEdge), planButtons[i].name);
                     Assert.That(bottom, Is.GreaterThan(-view.Panel.rect.height / 2f), planButtons[i].name);
                     upperEdge = bottom;
-                    choiceLabels[i + 2] = (label, 8, "RescueChoice" + i);
+                    choiceLabels[i + 2] = (label, 10, "RescueChoice" + i);
                 }
 
-                AssertNativePortraitRender(canvas, planButtons, choiceLabels);
+                AssertNativePortraitRender(canvas, planButtons, choiceLabels, exactTwoLineButtons: planButtons);
                 RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "m06-reunion-portrait-plans" + suffix, 320, 800);
 
                 // Restore 16:9 legacy geometry and verify all exact legacy metrics.
@@ -295,8 +303,17 @@ namespace Rpg.Tests.Editor
                 Assert.That(nextRect.sizeDelta, Is.EqualTo(new Vector2(64f, 26f)));
                 Assert.That(nextLabel.fontSize, Is.EqualTo(14));
                 Assert.That(nextLabel.resizeTextMaxSize, Is.EqualTo(14));
+                Assert.That(nextLabel.resizeTextForBestFit, Is.True);
                 Assert.That(((RectTransform)view.OfficialHandoverButton.transform).sizeDelta,
                     Is.EqualTo(new Vector2(414f, 36f)));
+                for (int i = 0; i < planButtons.Length; i++)
+                {
+                    var label = planButtons[i].GetComponentInChildren<Text>();
+                    Assert.That(label.fontSize, Is.EqualTo(14));
+                    Assert.That(label.lineSpacing, Is.EqualTo(1f));
+                    Assert.That(label.text,
+                        Is.EqualTo(M06PumpRoomReunionSession.FormatPlanLabel((M06RescuePlan)(i + 1), chinese)));
+                }
                 Assert.That(advanceRect.sizeDelta, Is.EqualTo(new Vector2(222f, 36f)));
                 RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "m06-reunion-legacy-layout" + suffix, 320, 800);
 
@@ -316,7 +333,7 @@ namespace Rpg.Tests.Editor
         private static void AssertNativePortraitRender(
             Canvas canvas,
             Button[] controls,
-            (Text label, int minRenderedPx, string fieldName)[] labels)
+            (Text label, int minRenderedPx, string fieldName)[] labels, Button[] exactTwoLineButtons = null)
         {
             if (SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.Null)
                 return;
@@ -390,6 +407,10 @@ namespace Rpg.Tests.Editor
                     Assert.That(actual.characterCountVisible, Is.GreaterThan(0), fieldName);
                     Assert.That(actual.characterCountVisible, Is.EqualTo(unclipped.characterCountVisible),
                         fieldName + " must render unclipped at portrait size.");
+                    if (exactTwoLineButtons != null &&
+                        Array.Exists(exactTwoLineButtons, b => label.transform.IsChildOf(b.transform)))
+                        Assert.That(actual.lineCount, Is.EqualTo(2),
+                            fieldName + " keeps the decision on one line and its cost on the next.");
                 }
             }
             finally
@@ -403,6 +424,78 @@ namespace Rpg.Tests.Editor
                 Canvas.ForceUpdateCanvases();
                 if (target != null) RenderTexture.ReleaseTemporary(target);
                 UnityEngine.Object.DestroyImmediate(probeObject);
+            }
+        }
+
+        [Test]
+        public void ChoiceConsequencesToggleControlsFourRescuePlanLabelsInPortraitAndLandscape()
+        {
+            var root = new GameObject("M06 choice consequences toggle");
+            string savedLanguage = RpgUiLocalization.Language;
+            M06PumpRoomReunionView view = null;
+            using (new ChoiceConsequencesSetting(false))
+            {
+                try
+                {
+                    var session = CreateSession();
+                    view = new M06PumpRoomReunionView(root.transform, session, _ => { });
+                    session.AnswerVesselBriefing(M06ReunionGreeting.ComeToBringYouBack);
+                    session.WitnessPumpRoomAndInspection();
+                    session.HearOulinRetaliationTruth();
+                    session.RespondToShen(M06ShenResponse.HelpRepairValve);
+                    view.Refresh();
+                    view.Pager.FinishAll();
+
+                    var buttons = new[]
+                    {
+                        view.OfficialHandoverButton,
+                        view.CargoCoverButton,
+                        view.MinerShutdownButton,
+                        view.ForceBreakoutButton
+                    };
+                    Text Label(int i) => buttons[i].GetComponentInChildren<Text>(true);
+
+                    // Portrait, default off: clean single-line action labels without parentheses or newline split.
+                    view.LayoutForViewportAspect(320f / 800f);
+                    RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                    Assert.That(Label(0).text, Is.EqualTo("凭伊蕾的副本走移交"));
+                    Assert.That(Label(1).text, Is.EqualTo("人藏盐箱走货船"));
+                    Assert.That(Label(2).text, Is.EqualTo("先撤五百人，停泵三小时"));
+                    Assert.That(Label(3).text, Is.EqualTo("武装夺栈桥"));
+
+                    RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                    Assert.That(Label(0).text, Is.EqualTo("Legal release via Yi Lei"));
+                    Assert.That(Label(1).text, Is.EqualTo("Hide them in salt crates"));
+                    Assert.That(Label(2).text, Is.EqualTo("Shut the pump 3 hours"));
+                    Assert.That(Label(3).text, Is.EqualTo("Seize the pier"));
+
+                    // Toggle on in portrait: splits cleanly onto two lines at the consequence parenthetical.
+                    RpgChoiceConsequences.Set(true);
+                    Assert.That(Label(0).text, Is.EqualTo("Legal release via Yi Lei\n(slow, costly)"));
+                    Assert.That(Label(1).text, Is.EqualTo("Hide them in salt crates\n(freight lost)"));
+                    Assert.That(Label(2).text, Is.EqualTo("Shut the pump 3 hours\n(500 move up)"));
+                    Assert.That(Label(3).text, Is.EqualTo("Seize the pier\n(wreckage, wounded)"));
+
+                    RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                    Assert.That(Label(0).text, Is.EqualTo("凭伊蕾的副本走移交\n（慢，补给账涨）"));
+                    Assert.That(Label(1).text, Is.EqualTo("人藏盐箱走货船\n（让出运费）"));
+                    Assert.That(Label(2).text, Is.EqualTo("先撤五百人，停泵三小时\n（检修费）"));
+                    Assert.That(Label(3).text, Is.EqualTo("武装夺栈桥\n（码头毁，有人伤）"));
+
+                    // Landscape keeps single-line parenthetical when on and hides it when toggled off.
+                    view.LayoutForViewportAspect(16f / 9f);
+                    Assert.That(Label(0).text, Is.EqualTo("凭伊蕾的副本走移交（慢，补给账涨）"));
+                    Assert.That(Label(3).text, Is.EqualTo("武装夺栈桥（码头毁，有人伤）"));
+                    RpgChoiceConsequences.Set(false);
+                    Assert.That(Label(0).text, Is.EqualTo("凭伊蕾的副本走移交"));
+                    Assert.That(Label(3).text, Is.EqualTo("武装夺栈桥"));
+                }
+                finally
+                {
+                    view?.Dispose();
+                    RpgUiLocalization.SetLanguage(savedLanguage);
+                    UnityEngine.Object.DestroyImmediate(root);
+                }
             }
         }
     }

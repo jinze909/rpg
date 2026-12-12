@@ -1595,6 +1595,14 @@ MonoBehaviour:
     m_Key: s00.tutorial.help.retry
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955267729
+    m_Key: settings.choice_consequences.hidden
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267730
+    m_Key: settings.choice_consequences.shown
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

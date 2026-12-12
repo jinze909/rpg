@@ -116,6 +116,9 @@ namespace Rpg.Tests.Editor
                 var advanceLabel = view.AdvanceButton.GetComponentInChildren<Text>(true);
                 Assert.That(nextLabel, Is.Not.Null);
                 Assert.That(advanceLabel, Is.Not.Null);
+                Assert.That(nextLabel.fontSize, Is.EqualTo(30));
+                Assert.That(nextLabel.resizeTextMaxSize, Is.EqualTo(30));
+                Assert.That(nextLabel.resizeTextForBestFit, Is.False);
                 AssertNativePortraitRender(
                     canvas,
                     new[] { view.Pager.NextButton },
@@ -153,6 +156,9 @@ namespace Rpg.Tests.Editor
                 Assert.That(view.Heading.fontSize, Is.EqualTo(19));
                 Assert.That(view.Dialogue.fontSize, Is.EqualTo(17));
                 Assert.That(view.Pager.ReserveNextControlFooter, Is.False);
+                Assert.That(nextLabel.fontSize, Is.EqualTo(14));
+                Assert.That(nextLabel.resizeTextMaxSize, Is.EqualTo(14));
+                Assert.That(nextLabel.resizeTextForBestFit, Is.True);
                 RpgFrameCapture.CaptureOverlayCanvasAt(
                     canvas, "m05-harbor-walk-legacy-layout-" + localeTag, 960, 540);
 

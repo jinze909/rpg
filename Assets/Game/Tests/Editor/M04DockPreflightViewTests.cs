@@ -265,5 +265,37 @@ namespace Rpg.Tests.Editor
                 UnityEngine.Object.DestroyImmediate(root);
             }
         }
+
+        [Test]
+        public void DockPreflightUsesDarkDialogueBackingInsteadOfPaperCard()
+        {
+            var root = new GameObject("M04 dock preflight dark dialogue panel");
+            M04DockPreflightView view = null;
+            try
+            {
+                view = new M04DockPreflightView(root.transform,
+                    M03VoyageChoice.QiQueMerchant, () => { });
+
+                var backing = view.Panel.Find("M04 preflight dark backing");
+                Assert.That(backing, Is.Not.Null);
+                var image = backing.GetComponent<Image>();
+                Assert.That(image, Is.Not.Null);
+                Assert.That(image.color.r, Is.LessThan(0.1f));
+                Assert.That(image.color.g, Is.LessThan(0.12f));
+                Assert.That(image.color.b, Is.LessThan(0.14f));
+                Assert.That(image.color.a, Is.GreaterThan(0.9f));
+                Assert.That(view.Heading.color.r, Is.GreaterThan(image.color.r));
+                Assert.That(view.Heading.color.g, Is.GreaterThan(image.color.g));
+                Assert.That(view.Dialogue.color.r, Is.GreaterThan(image.color.r));
+                Assert.That(view.Dialogue.color.g, Is.GreaterThan(image.color.g));
+                Assert.That(view.Panel.sizeDelta.y, Is.LessThan(245f),
+                    "The dark dialogue panel must remain a compact overlay, not an opaque full-screen card.");
+            }
+            finally
+            {
+                view?.Dispose();
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
     }
 }

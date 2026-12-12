@@ -87,7 +87,10 @@ namespace Rpg.Tests.Editor
                         root.transform, true, _ => finishedCalls++))
                     {
                         Canvas canvas = view.Heading.GetComponentInParent<Canvas>();
+                        var paper = (RectTransform)view.Heading.transform.parent.Find("M04 Xiaodou farewell canvas paper");
+                        Assert.That(paper, Is.Not.Null);
                         view.LayoutForViewportAspect(320f / 800f);
+                        Assert.That(paper.rect.height, Is.EqualTo(RpgUiTheme.ReferenceHeight - 25f));
                         view.Pager.RevealPage();
                         Assert.That(view.Pager.HasMorePages, Is.True);
                         string fullText = view.Pager.FullText;
@@ -95,20 +98,37 @@ namespace Rpg.Tests.Editor
                         Assert.That(view.Pager.PageText.fontSize, Is.EqualTo(26));
                         var printed = view.Pager.PageText.rectTransform;
                         var next = (RectTransform)view.Pager.NextButton.transform;
-                        Assert.That(next.anchoredPosition.y + next.rect.height / 2f,
-                            Is.LessThan(printed.anchoredPosition.y - printed.rect.height / 2f));
+                        Assert.That(next.rect.height / 3f, Is.GreaterThanOrEqualTo(24f));
+                        Assert.That(next.anchoredPosition.y + next.rect.yMax,
+                            Is.LessThan(printed.anchoredPosition.y + printed.rect.yMin));
                         var advanceGroup = view.AdvanceButton.GetComponent<CanvasGroup>();
                         Assert.That(advanceGroup.alpha, Is.EqualTo(0f));
                         Assert.That(advanceGroup.blocksRaycasts, Is.False);
-                        AssertPortraitOverlayEdges(canvas, new[] { view.Pager.NextButton },
-                            new[] { view.AdvanceButton });
                         var nextCaption = view.Pager.NextButton.GetComponentInChildren<Text>(true);
                         Canvas.ForceUpdateCanvases();
                         Assert.That(nextCaption.fontSize, Is.EqualTo(30));
+                        Assert.That(nextCaption.resizeTextForBestFit, Is.False);
                         Assert.That(nextCaption.preferredWidth,
                             Is.LessThanOrEqualTo(nextCaption.rectTransform.rect.width));
+                        Assert.That(nextCaption.preferredHeight,
+                            Is.LessThanOrEqualTo(nextCaption.rectTransform.rect.height));
                         RpgFrameCapture.CaptureOverlayCanvasAt(
                             canvas, "m04-xiaodou-portrait-reading" + suffix, 320, 800);
+
+                        int page = view.Pager.PageIndex;
+                        if (SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.Null)
+                            view.Pager.NextButton.onClick.Invoke();
+                        else
+                            AssertPortraitOverlayEdges(canvas, new[] { view.Pager.NextButton },
+                                new[] { view.AdvanceButton, view.GetChoiceButton(0), view.GetChoiceButton(1) },
+                                click: view.Pager.NextButton);
+                        Assert.That(view.Pager.PageIndex, Is.EqualTo(page + 1));
+                        Assert.That(view.Pager.FullText, Is.EqualTo(fullText));
+                        Assert.That(view.Encounter.Stage, Is.EqualTo(M04FarewellStage.Greeting));
+                        Assert.That(finishedCalls, Is.Zero);
+                        view.Pager.RevealPage();
+                        RpgFrameCapture.CaptureOverlayCanvasAt(
+                            canvas, "m04-xiaodou-portrait-after-next" + suffix, 320, 800);
 
                         view.Pager.FinishAll();
                         Canvas.ForceUpdateCanvases();
@@ -125,7 +145,7 @@ namespace Rpg.Tests.Editor
                         view.Pager.FinishAll();
                         Canvas.ForceUpdateCanvases();
                         var choices = new[] { view.GetChoiceButton(0), view.GetChoiceButton(1) };
-                        float edge = next.anchoredPosition.y - next.rect.height / 2f;
+                        float edge = next.anchoredPosition.y + next.rect.yMin;
                         foreach (Button choice in choices)
                         {
                             var rect = (RectTransform)choice.transform;
@@ -135,6 +155,11 @@ namespace Rpg.Tests.Editor
                             Assert.That(rect.anchoredPosition.y + rect.rect.height / 2f, Is.LessThan(edge));
                             edge = rect.anchoredPosition.y - rect.rect.height / 2f;
                         }
+                        float paperBottom = paper.anchoredPosition.y + paper.rect.yMin;
+                        Assert.That(edge - paperBottom, Is.GreaterThanOrEqualTo(18f),
+                            "Both portrait choices must leave at least 6 projected pixels inside the brass bottom rule.");
+                        Assert.That(paper.anchoredPosition.y + paper.rect.yMax,
+                            Is.EqualTo((RpgUiTheme.ReferenceHeight - 25f) / 2f));
                         AssertPortraitOverlayEdges(canvas, choices, new[] { view.Pager.NextButton });
                         RpgFrameCapture.CaptureOverlayCanvasAt(
                             canvas, "m04-xiaodou-portrait-choices" + suffix, 320, 800);
@@ -143,8 +168,14 @@ namespace Rpg.Tests.Editor
                         view.LayoutForViewportAspect(16f / 9f);
                         view.Pager.FinishAll();
                         Canvas.ForceUpdateCanvases();
+                        Assert.That(paper.rect.height, Is.EqualTo(RpgUiTheme.ReferenceHeight - 25f));
+                        Assert.That(paper.anchoredPosition.y, Is.Zero);
                         Assert.That(view.Heading.fontSize, Is.EqualTo(24));
                         Assert.That(view.Pager.PageText.fontSize, Is.EqualTo(20));
+                        Assert.That(next.sizeDelta, Is.EqualTo(new Vector2(64f, 26f)));
+                        Assert.That(next.pivot, Is.EqualTo(new Vector2(0.5f, 0.5f)));
+                        Assert.That(nextCaption.fontSize, Is.EqualTo(14));
+                        Assert.That(nextCaption.resizeTextForBestFit, Is.True);
                         Assert.That(((RectTransform)choices[0].transform).sizeDelta,
                             Is.EqualTo(new Vector2(760f, 43f)));
                         Assert.That(advanceRect.sizeDelta, Is.EqualTo(new Vector2(460f, 43f)));
@@ -156,6 +187,7 @@ namespace Rpg.Tests.Editor
                         view.Pager.FinishAll();
                         choices[0].onClick.Invoke();
                         Assert.That(view.Encounter.Stage, Is.EqualTo(M04FarewellStage.HearingResponse));
+                        Assert.That(paper.rect.height, Is.EqualTo(RpgUiTheme.ReferenceHeight - 25f));
                         view.Pager.FinishAll();
                         Assert.That(finishedCalls, Is.Zero);
                         view.AdvanceButton.onClick.Invoke();
@@ -197,7 +229,8 @@ namespace Rpg.Tests.Editor
             }
         }
 
-        private static void AssertPortraitOverlayEdges(Canvas canvas, Button[] hits, Button[] hidden)
+        private static void AssertPortraitOverlayEdges(Canvas canvas, Button[] hits, Button[] hidden,
+            Button click = null)
         {
             if (SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.Null)
                 return;
@@ -244,6 +277,7 @@ namespace Rpg.Tests.Editor
                         ExecuteEvents.GetEventHandler<IPointerClickHandler>(results[0].gameObject);
                 }
                 var points = new Vector3[4];
+                Vector2? clickPoint = null;
                 foreach (Button button in hits)
                 {
                     ((RectTransform)button.transform).GetWorldCorners(points);
@@ -253,12 +287,25 @@ namespace Rpg.Tests.Editor
                         Is.True, button.name);
                     float mid = (lt.x + rb.x) / 2f;
                     Assert.That(Receiver(new Vector2(mid, lt.y - 1f)), Is.SameAs(button.gameObject));
-                    Assert.That(Receiver(new Vector2(mid, rb.y + 1f)), Is.SameAs(button.gameObject));
+                    var lower = new Vector2(mid, rb.y + 1f);
+                    Assert.That(Receiver(lower), Is.SameAs(button.gameObject));
+                    if (button == click)
+                    {
+                        Assert.That(lt.y - rb.y, Is.GreaterThanOrEqualTo(24f));
+                        clickPoint = lower;
+                    }
                 }
                 foreach (Button button in hidden)
                     Assert.That(
                         Receiver(RectTransformUtility.WorldToScreenPoint(camera, button.transform.position)),
                         Is.Not.SameAs(button.gameObject));
+                if (click != null)
+                {
+                    Assert.That(clickPoint.HasValue, Is.True);
+                    var receiver = Receiver(clickPoint.Value);
+                    Assert.That(receiver, Is.SameAs(click.gameObject));
+                    Assert.That(ExecuteEvents.Execute(receiver, data, ExecuteEvents.pointerClickHandler), Is.True);
+                }
             }
             finally
             {

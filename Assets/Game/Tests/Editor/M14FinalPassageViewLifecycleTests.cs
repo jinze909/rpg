@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using UnityEngine.EventSystems;
 using NUnit.Framework;
 using Rpg.Runtime;
 using UnityEngine;
@@ -203,6 +204,8 @@ namespace Rpg.Tests.Editor
 
                     view.LayoutForViewportAspect(320f / 800f);
                     Assert.That(view.Pager.FullText, Is.EqualTo(originalText));
+                    Assert.That(view.Pager.PageText.fontSize, Is.EqualTo(36));
+                    Assert.That(view.Heading.resizeTextMinSize, Is.EqualTo(30));
                     AssertPortraitDecisions(view, view.RelieveLuJunButton, view.DetainLuJunButton,
                         view.WithdrawLuJunButton);
                     RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "m14-320x800-route-" + locale, 320, 800);
@@ -214,7 +217,8 @@ namespace Rpg.Tests.Editor
                     Assert.That(session.Phase, Is.EqualTo(M14Phase.AyuanPositionResolution));
                     view.Pager.FinishAll();
                     Assert.That(view.SettleAyuanSafeButton.IsInteractable(), Is.True);
-                    Assert.That(view.SettleAyuanInjuredButton.gameObject.activeSelf, Is.False);
+                    Assert.That(view.SettleAyuanSafeButton.GetComponentInChildren<Text>(true).text,
+                        Does.Not.Contain("badly hurt").And.Not.Contain("重伤"));
                     Assert.That(view.SettleAyuanLostButton.gameObject.activeSelf, Is.False,
                         "The supervised route must not offer high-risk A Yuan choices.");
                 }
@@ -232,19 +236,20 @@ namespace Rpg.Tests.Editor
                     view.VerifyCivilianExitButton.onClick.Invoke();
                     Assert.That(highRiskSession.Phase, Is.EqualTo(M14Phase.AyuanPositionResolution));
                     view.Pager.FinishAll();
-                    AssertPortraitDecisions(view, view.SettleAyuanSafeButton, view.SettleAyuanInjuredButton,
-                        view.SettleAyuanLostButton);
+                    // The missed withdrawal window offers only the script's two outcomes.
+                    AssertPortraitDecisions(view, view.SettleAyuanInjuredButton, view.SettleAyuanLostButton);
+                    Assert.That(view.Panel.Find("M14 final passage choice 2").gameObject.activeSelf, Is.False);
                     RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "m14-320x800-ayuan-" + locale, 320, 800);
                     Assert.That(writes, Is.Zero, "Changing aspect or reading pages must not submit a choice.");
 
                     view.LayoutForViewportAspect(16f / 9f);
-                    var first = (RectTransform)view.SettleAyuanSafeButton.transform;
-                    var middle = (RectTransform)view.SettleAyuanInjuredButton.transform;
-                    var third = (RectTransform)view.SettleAyuanLostButton.transform;
+                    var first = (RectTransform)view.SettleAyuanInjuredButton.transform;
+                    var second = (RectTransform)view.SettleAyuanLostButton.transform;
                     Assert.That(first.anchoredPosition, Is.EqualTo(new Vector2(-282f, -86f)));
-                    Assert.That(middle.anchoredPosition, Is.EqualTo(new Vector2(0f, -86f)));
-                    Assert.That(third.anchoredPosition, Is.EqualTo(new Vector2(282f, -86f)));
+                    Assert.That(second.anchoredPosition, Is.EqualTo(new Vector2(0f, -86f)));
                     Assert.That(first.rect.size, Is.EqualTo(new Vector2(272f, 46f)));
+                    Assert.That(view.Pager.PageText.fontSize, Is.EqualTo(18));
+                    Assert.That(view.Heading.resizeTextMaxSize, Is.EqualTo(21));
                 }
             }
             finally
@@ -262,6 +267,7 @@ namespace Rpg.Tests.Editor
             var next = (RectTransform)view.Pager.NextButton.transform;
             // Reserve the actual next footprint even while the final page hides it.
             float priorBottom = bodyRect.anchoredPosition.y + bodyRect.rect.yMin + 12f + next.rect.yMin;
+            int row = 0;
             foreach (Button button in buttons)
             {
                 Assert.That(button.IsInteractable(), Is.True);
@@ -272,6 +278,12 @@ namespace Rpg.Tests.Editor
                 Assert.That(boxBottom, Is.GreaterThan(backing.rect.yMin + 8f),
                     "The lowest action must clear the actual panel border.");
                 Assert.That(box.rect.height / 3f, Is.GreaterThanOrEqualTo(26f));
+                float panelBottom = view.Panel.anchoredPosition.y - view.Panel.rect.height / 2f;
+                // The text card grows upward; options still occupy the same
+                // bottom-relative rows players could reach in the old layout.
+                Assert.That(panelBottom, Is.EqualTo(10f));
+                Assert.That(view.Panel.anchoredPosition.y + box.anchoredPosition.y,
+                    Is.EqualTo(270f - 92f * row++));
                 var label = button.GetComponentInChildren<Text>();
                 Assert.That(label.text, Is.Not.Empty);
                 var settings = label.GetGenerationSettings(label.rectTransform.rect.size);
@@ -284,6 +296,156 @@ namespace Rpg.Tests.Editor
                         Is.GreaterThan(0f).And.LessThanOrEqualTo(label.rectTransform.rect.height + 0.5f),
                         $"Full-size caption for {button.name} must fit on the portrait row.");
                 priorBottom = boxBottom;
+            }
+        }
+
+        [Test]
+        public void EnglishPortraitReadingKeepsChoicesOutOfTheWayUntilTheLastPage()
+            => AssertPortraitReading(false);
+
+        [Test]
+        public void ChinesePortraitReadingKeepsChoicesOutOfTheWayUntilTheLastPage()
+            => AssertPortraitReading(true);
+
+        private static void AssertPortraitReading(bool chinese)
+        {
+            var root = new GameObject("M14 portrait reading input");
+            string language = RpgUiLocalization.Language;
+            try
+            {
+                RpgUiLocalization.SetLanguage(chinese ? RpgUiLocalization.Chinese : RpgUiLocalization.English);
+                var session = CreateVerifiedSession();
+                using (var view = CreateView(root.transform, session,
+                    _ => Assert.Fail("Reading a page cannot settle A Yuan.")))
+                {
+                    view.LayoutForViewportAspect(320f / 800f);
+                    string full = view.Pager.FullText;
+                    Assert.That(view.Pager.PageIndex, Is.Zero);
+                    Assert.That(view.Pager.HasMorePages, Is.True);
+                    int visits = 1;
+                    var canvas = view.Panel.GetComponentInParent<Canvas>();
+                    var nextRect = (RectTransform)view.Pager.NextButton.transform;
+                    Assert.That(nextRect.sizeDelta, Is.EqualTo(new Vector2(144f, 76f)));
+                    var nextLabel = view.Pager.NextButton.GetComponentInChildren<Text>(true);
+                    Assert.That(nextLabel.fontSize, Is.EqualTo(30));
+                    while (view.Pager.HasMorePages)
+                    {
+                        view.Pager.RevealPage();
+                        Assert.That(view.Pager.ChoiceAlpha, Is.Zero);
+                        Assert.That(view.Pager.PageText.fontSize, Is.EqualTo(36));
+                        Assert.That(view.Pager.CurrentPage, Is.Not.Empty);
+                        if (visits == 1)
+                        {
+                            RectTransform panel = view.Panel;
+                            var textBounds = RectTransformUtility.CalculateRelativeRectTransformBounds(
+                                panel, view.Pager.PageText.rectTransform);
+                            var nextBounds = RectTransformUtility.CalculateRelativeRectTransformBounds(panel, nextRect);
+                            Assert.That(nextBounds.max.y + 1f, Is.LessThanOrEqualTo(textBounds.min.y));
+                            Assert.That(nextBounds.min.x, Is.GreaterThanOrEqualTo(panel.rect.xMin));
+                            Assert.That(nextBounds.max.x, Is.LessThanOrEqualTo(panel.rect.xMax));
+                            Assert.That(nextBounds.min.y, Is.GreaterThanOrEqualTo(panel.rect.yMin));
+                            if (SystemInfo.graphicsDeviceType != UnityEngine.Rendering.GraphicsDeviceType.Null)
+                            {
+                                RpgFrameCapture.CaptureOverlayCanvasAt(canvas,
+                                    "m14-320x800-reading-" + (chinese ? "zh" : "en"), 320, 800);
+                                ClickPortraitPassageNextEdge(canvas, root, view.Pager.NextButton);
+                            }
+                            else
+                                view.Pager.NextButton.onClick.Invoke();
+                        }
+                        else
+                            view.Pager.NextButton.onClick.Invoke();
+                        Assert.That(view.Pager.PageIndex, Is.EqualTo(visits));
+                        Assert.That(++visits, Is.LessThanOrEqualTo(20));
+                    }
+                    view.Pager.RevealPage();
+                    Assert.That(view.Pager.FullText, Is.EqualTo(full));
+                    Assert.That(view.Pager.ChoiceAlpha, Is.EqualTo(1f));
+                    Assert.That(view.DetainLuJunButton.IsInteractable(), Is.True);
+                    Assert.That(session.Phase, Is.EqualTo(M14Phase.RouteExecution));
+                    view.LayoutForViewportAspect(16f / 9f);
+                    Assert.That(nextRect.sizeDelta, Is.EqualTo(new Vector2(64f, 26f)));
+                    Assert.That(nextLabel.fontSize, Is.EqualTo(14), "Landscape pager type must restore with its control.");
+                }
+            }
+            finally
+            {
+                RpgUiLocalization.SetLanguage(language);
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        private static void ClickPortraitPassageNextEdge(Canvas canvas, GameObject root, Button next)
+        {
+            const int width = 320, height = 800;
+            var cameraObject = new GameObject("M14 Next raycast probe", typeof(Camera));
+            var camera = cameraObject.GetComponent<Camera>();
+            var target = RenderTexture.GetTemporary(width, height, 0);
+            var scaler = canvas.GetComponent<CanvasScaler>();
+            var raycaster = canvas.GetComponent<GraphicRaycaster>();
+            var events = EventSystem.current ?? root.AddComponent<EventSystem>();
+            RenderMode oldMode = canvas.renderMode;
+            Camera oldCamera = canvas.worldCamera;
+            float oldPlane = canvas.planeDistance;
+            float oldScale = canvas.scaleFactor;
+            bool oldScaler = scaler.enabled;
+            try
+            {
+                camera.enabled = false;
+                camera.orthographic = true;
+                camera.transform.position = new Vector3(0f, 0f, -10f);
+                camera.targetTexture = target;
+                canvas.renderMode = RenderMode.ScreenSpaceCamera;
+                canvas.worldCamera = camera;
+                canvas.planeDistance = 1f;
+                scaler.enabled = false;
+                canvas.scaleFactor = Mathf.Min(width / scaler.referenceResolution.x, height / scaler.referenceResolution.y);
+                Canvas.ForceUpdateCanvases();
+                var corners = new Vector3[4];
+                ((RectTransform)next.transform).GetWorldCorners(corners);
+                Vector2 low = RectTransformUtility.WorldToScreenPoint(camera, corners[0]);
+                Vector2 high = RectTransformUtility.WorldToScreenPoint(camera, corners[2]);
+                Assert.That(high.y - low.y, Is.GreaterThanOrEqualTo(24f));
+                Text caption = next.GetComponentInChildren<Text>(true);
+                Assert.That(caption.fontSize * canvas.scaleFactor, Is.GreaterThanOrEqualTo(9.99f));
+                Assert.That(caption.preferredWidth, Is.LessThanOrEqualTo(caption.rectTransform.rect.width + 0.5f));
+                Assert.That(caption.preferredHeight, Is.LessThanOrEqualTo(caption.rectTransform.rect.height + 0.5f));
+                string actualCaption = caption.text;
+                try
+                {
+                    caption.text = "▼ 12/12";
+                    Assert.That(caption.preferredWidth, Is.LessThanOrEqualTo(caption.rectTransform.rect.width + 0.5f),
+                        "The full two-digit counter must fit on one line without reducing its type.");
+                    Assert.That(caption.preferredHeight, Is.LessThanOrEqualTo(caption.rectTransform.rect.height + 0.5f));
+                }
+                finally
+                {
+                    caption.text = actualCaption;
+                }
+                Assert.That(low.x >= 0f && high.x <= width && low.y >= 0f && high.y <= height, Is.True);
+                var probe = new PointerEventData(events) { button = PointerEventData.InputButton.Left };
+                var hits = new List<RaycastResult>();
+                foreach (float y in new[] { high.y - 1f, low.y + 1f })
+                {
+                    hits.Clear();
+                    probe.position = new Vector2((low.x + high.x) * 0.5f, y);
+                    raycaster.Raycast(probe, hits);
+                    Assert.That(hits.Count, Is.GreaterThan(0));
+                    Assert.That(ExecuteEvents.GetEventHandler<IPointerClickHandler>(hits[0].gameObject),
+                        Is.SameAs(next.gameObject));
+                }
+                Assert.That(ExecuteEvents.Execute(next.gameObject, probe, ExecuteEvents.pointerClickHandler), Is.True);
+            }
+            finally
+            {
+                canvas.renderMode = oldMode;
+                canvas.worldCamera = oldCamera;
+                canvas.planeDistance = oldPlane;
+                canvas.scaleFactor = oldScale;
+                scaler.enabled = oldScaler;
+                camera.targetTexture = null;
+                UnityEngine.Object.DestroyImmediate(cameraObject);
+                RenderTexture.ReleaseTemporary(target);
             }
         }
 

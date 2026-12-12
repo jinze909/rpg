@@ -201,7 +201,9 @@ namespace Rpg.Runtime
                 // Each spoken line gets its own page so the nameplate and
                 // portrait follow whoever is talking.
                 pager.SpeakerPages = true;
-                pager.ReserveNextControlFooter = onLocationBodySize == OnLocationPortraitBodySize;
+                bool portrait = onLocationBodySize == OnLocationPortraitBodySize;
+                pager.ReserveNextControlFooter = portrait;
+                ApplyOnLocationNextControlLayout(portrait);
                 pager.HoldChoices(choices);
                 pager.HoldChoices(advance, informantButton);
             }
@@ -216,6 +218,8 @@ namespace Rpg.Runtime
         private const float NarrowPortraitAspect = 0.60f;
         private const float PortraitChoiceHeight = 96f;
         private const float PortraitChoiceSpacing = 10f;
+        private const float PortraitVoyageChoiceWidth = 444f;
+        private const int PortraitVoyageChoiceMinText = 30;
 
         // Without the action row (the answer stages) the text may use the
         // full height of the dialogue box: the confession and the voyage
@@ -270,8 +274,26 @@ namespace Rpg.Runtime
             {
                 // In portrait the larger type must never run under the Next
                 // control. Preserve the original canvas and desktop layout.
-                pager.ReserveNextControlFooter = bodySize == OnLocationPortraitBodySize;
+                bool portrait = bodySize == OnLocationPortraitBodySize;
+                pager.ReserveNextControlFooter = portrait;
+                ApplyOnLocationNextControlLayout(portrait);
                 Refresh();
+            }
+        }
+
+        private void ApplyOnLocationNextControlLayout(bool portrait)
+        {
+            if (pager == null || pager.NextButton == null)
+                return;
+            var nextRect = (RectTransform)pager.NextButton.transform;
+            nextRect.pivot = portrait ? new Vector2(0.75f, 0.65f) : new Vector2(0.5f, 0.5f);
+            nextRect.sizeDelta = portrait ? new Vector2(124f, 36f) : new Vector2(64f, 26f);
+            var nextLabel = pager.NextButton.GetComponentInChildren<Text>(true);
+            if (nextLabel != null)
+            {
+                SetType(nextLabel, portrait ? OnLocationPortraitBodySize : 14, !portrait);
+                nextLabel.rectTransform.offsetMin = portrait ? new Vector2(6f, 1f) : new Vector2(8f, 2f);
+                nextLabel.rectTransform.offsetMax = portrait ? new Vector2(-6f, -1f) : new Vector2(-8f, -2f);
             }
         }
 
@@ -347,16 +369,17 @@ namespace Rpg.Runtime
                     : M03LuJunCopy.RollCallMoment(rollCallBeat, chinese))
                 : M03LuJunCopy.Narration(encounter, chinese);
             string[] options = M03LuJunCopy.Choices(encounter, chinese);
-            bool keepStampNoticeTogether = OnLocation && chinese &&
+            bool keepStampNoticeTogether = OnLocation &&
                 onLocationBodySize == OnLocationPortraitBodySize && encounter.Stage == M03LuJunStage.ChoosingVoyage;
             for (int i = 0; i < choices.Length; i++)
             {
                 choiceLabels[i].font = font;
                 string option = i < options.Length ? options[i] : string.Empty;
-                // Keep the stamp prerequisite together on the narrow choice rows.
-                // Soft wrapping can otherwise leave the closing bracket on its own.
-                int stampNotice = keepStampNoticeTogether ? option.IndexOf('（') : -1;
-                choiceLabels[i].text = stampNotice > 0 ? option.Insert(stampNotice, "\n") : option;
+                // Keep the whole stamp prerequisite on its own line in each locale.
+                var openingBracket = chinese ? '（' : '(';
+                int stampNotice = keepStampNoticeTogether ? option.IndexOf(openingBracket) : -1;
+                choiceLabels[i].text = stampNotice > 0
+                    ? option.Substring(0, stampNotice).TrimEnd() + "\n" + option.Substring(stampNotice) : option;
                 bool visible = i < options.Length && !delivered;
                 bool eligible = visible &&
                     (encounter.Stage != M03LuJunStage.ChoosingVoyage ||
@@ -546,8 +569,13 @@ namespace Rpg.Runtime
             int slots = Mathf.Max(1, Mathf.Max(rows, optionCount));
             float rowHeight = portrait ? PortraitChoiceHeight : RpgUiTheme.ChoiceHeight;
             float gap = portrait ? PortraitChoiceSpacing : RpgUiTheme.ChoiceSpacing;
+            bool portraitVoyage = portrait && encounter.Stage == M03LuJunStage.ChoosingVoyage;
+            float choiceWidth = portraitVoyage ? PortraitVoyageChoiceWidth : RpgUiTheme.ChoiceColumnWidth;
+            // Keep the established right edge; use the empty centerward
+            // space above the dialogue for longer ship names and stamp notices.
+            float columnX = RpgUiTheme.ChoiceColumnX + (RpgUiTheme.ChoiceColumnWidth - choiceWidth) * 0.5f;
             Vector2 ColumnSize(int count) => new Vector2(
-                RpgUiTheme.ChoiceColumnSize(count).x,
+                choiceWidth + 2f * RpgUiTheme.ChoiceColumnPadding,
                 count * rowHeight + (count - 1) * gap + 2f * RpgUiTheme.ChoiceColumnPadding);
             if (choicePanel != null)
             {
@@ -557,7 +585,7 @@ namespace Rpg.Runtime
                     Vector2 size = ColumnSize(rows);
                     choicePanel.rectTransform.sizeDelta = size + new Vector2(
                         2f * RpgUiTheme.DialogueBorderWidth, 2f * RpgUiTheme.DialogueBorderWidth);
-                    choicePanel.rectTransform.anchoredPosition = new Vector2(RpgUiTheme.ChoiceColumnX,
+                    choicePanel.rectTransform.anchoredPosition = new Vector2(columnX,
                         RpgUiTheme.ChoiceColumnBottom + size.y * 0.5f);
                     if (choicePanelFill != null)
                         choicePanelFill.rectTransform.sizeDelta = size;
@@ -569,12 +597,12 @@ namespace Rpg.Runtime
             for (int i = 0; i < choices.Length; i++)
             {
                 var rect = (RectTransform)choices[i].transform;
-                rect.anchoredPosition = new Vector2(RpgUiTheme.ChoiceColumnX,
+                rect.anchoredPosition = new Vector2(columnX,
                     top - RpgUiTheme.ChoiceColumnPadding - rowHeight * 0.5f - i * (rowHeight + gap));
-                rect.sizeDelta = new Vector2(RpgUiTheme.ChoiceColumnWidth, rowHeight);
+                rect.sizeDelta = new Vector2(choiceWidth, rowHeight);
                 var label = choiceLabels[i];
                 label.fontSize = label.resizeTextMaxSize = portrait ? 34 : 16;
-                label.resizeTextMinSize = portrait ? 24 : 10;
+                label.resizeTextMinSize = portraitVoyage ? PortraitVoyageChoiceMinText : portrait ? 24 : 10;
             }
             advance.gameObject.SetActive(atRollCall);
             dialogue.rectTransform.sizeDelta = atRollCall

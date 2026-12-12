@@ -123,34 +123,40 @@ namespace Rpg.Runtime
                 return;
             portraitLayout = portrait;
 
-            float height = portrait ? 740f : 248f;
+            float addedHalf = portrait ? 12f : 0f;
+            float height = portrait ? 740f + 2f * addedHalf : 248f;
             panel.sizeDelta = panelBorder.sizeDelta = new Vector2(904f, height);
             panelBacking.sizeDelta = new Vector2(900f, height - 4f);
             panel.anchoredPosition = new Vector2(0f, height * 0.5f + 10f);
 
-            SetRect(heading.rectTransform, 0f, portrait ? 322f : 98f, 842f, portrait ? 56f : 28f);
+            SetRect(heading.rectTransform, 0f, portrait ? 322f + addedHalf : 98f, 842f, portrait ? 56f : 28f);
             SetType(heading, portrait ? 32 : 19);
 
-            SetRect(body.rectTransform, 0f, portrait ? 120f : 19f, 842f, portrait ? 320f : 114f);
+            SetRect(body.rectTransform, 0f, portrait ? 120f + addedHalf : 19f, 842f, portrait ? 320f : 114f);
             SetType(body, portrait ? 29 : 15);
 
             for (int i = 0; i < choices.Length; i++)
             {
                 float x = portrait ? 0f : -280f + 280f * i;
-                float y = portrait ? (-104f - 86f * i) : -72f;
+                float y = portrait ? (-104f - addedHalf - 86f * i) : -72f;
                 SetRect((RectTransform)choices[i].transform, x, y,
                     portrait ? 842f : 270f, portrait ? 72f : 36f);
                 SetType(labels[i], portrait ? 28 : 14);
             }
 
-            SetRect((RectTransform)finishButton.transform, 0f, portrait ? -276f : -110f,
+            SetRect((RectTransform)finishButton.transform, 0f, portrait ? -276f - addedHalf : -110f,
                 portrait ? 842f : 360f, portrait ? 72f : 34f);
             SetType(finishLabel, portrait ? 28 : 15);
 
             var next = pager.NextButton;
-            ((RectTransform)next.transform).sizeDelta = portrait
-                ? new Vector2(124f, 38f) : new Vector2(64f, 26f);
+            var nextRect = (RectTransform)next.transform;
+            nextRect.pivot = portrait ? new Vector2(0.75f, 0.78f) : new Vector2(0.5f, 0.5f);
+            nextRect.sizeDelta = portrait
+                ? new Vector2(144f, 76f) : new Vector2(64f, 26f);
             SetType(nextLabel, portrait ? 30 : 14);
+            nextLabel.resizeTextForBestFit = !portrait;
+            nextLabel.rectTransform.offsetMin = portrait ? new Vector2(6f, 1f) : new Vector2(10f, 2f);
+            nextLabel.rectTransform.offsetMax = portrait ? new Vector2(-6f, -1f) : new Vector2(-10f, -2f);
             pager.Sync();
         }
 

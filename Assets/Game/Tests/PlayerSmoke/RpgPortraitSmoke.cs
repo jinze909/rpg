@@ -37,6 +37,7 @@ namespace Rpg.Runtime
                 Fail($"Expected {Width}x{Height}, got {Screen.width}x{Screen.height}.");
                 yield break;
             }
+            RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
             var atmosphere = RpgTitleScreenAtmosphereDirector.Instance;
             yield return WaitFor(() => atmosphere != null && atmosphere.IsAtmosphereActive);
             if (GameObject.Find("Enter EchoWell button") != null ||
@@ -110,6 +111,34 @@ namespace Rpg.Runtime
             yield return new WaitForEndOfFrame();
             Capture(Path.ChangeExtension(screenshot, "arrival.png"));
             Debug.Log("RPG_PORTRAIT_ARRIVAL_PLAQUE_VALIDATED");
+
+            string arrivalLanguage = RpgUiLocalization.Language;
+            try
+            {
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                yield return new WaitForEndOfFrame();
+                // Keep the exact frame even if the plaque kept its previous locale.
+                Capture(Path.ChangeExtension(screenshot, "arrival-zh.png"));
+                string chineseTitle = RpgUiLocalization.Get("hud.title");
+                if (arrival.PlaqueAlpha < 0.9f || chineseTitle == expectedTitle ||
+                    arrival.CurrentAreaLabel != chineseTitle || label.text != chineseTitle ||
+                    label.font == null || !label.font.HasCharacter('声') ||
+                    !FitScreen(label.rectTransform, out _))
+                {
+                    Fail("Switching to Chinese must update the already-visible arrival plaque without restarting it.");
+                    yield break;
+                }
+            }
+            finally
+            {
+                RpgUiLocalization.SetLanguage(arrivalLanguage);
+            }
+            if (arrival.CurrentAreaLabel != expectedTitle || label.text != expectedTitle)
+            {
+                Fail("The still-visible arrival plaque must restore its original language.");
+                yield break;
+            }
+            Debug.Log("RPG_PORTRAIT_ARRIVAL_PLAQUE_LIVE_LOCALE_VALIDATED");
 
             yield return WaitFor(() => FindFirstObjectByType<OrkPartyBridge>()?.IsReady == true &&
                 FindFirstObjectByType<EchoWellTrial>()?.IsReady == true);

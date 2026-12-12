@@ -334,21 +334,21 @@ namespace Rpg.Runtime
             switch (plan)
             {
                 case M06RescuePlan.OfficialHandover:
-                    return zh
-                        ? "凭伊蕾的副本走移交（慢，补给账涨）"
-                        : "Legal release via Yi Lei (slow, costly)";
+                    return RpgChoiceConsequences.Label(
+                        zh ? "凭伊蕾的副本走移交" : "Legal release via Yi Lei",
+                        zh ? "慢，补给账涨" : "slow, costly", zh);
                 case M06RescuePlan.CargoCover:
-                    return zh
-                        ? "人藏盐箱走货船（让出运费）"
-                        : "Hide them in salt crates (freight lost)";
+                    return RpgChoiceConsequences.Label(
+                        zh ? "人藏盐箱走货船" : "Hide them in salt crates",
+                        zh ? "让出运费" : "freight lost", zh);
                 case M06RescuePlan.MinerShutdown:
-                    return zh
-                        ? "先撤五百人，停泵三小时（检修费）"
-                        : "Shut the pump 3 hours (500 move up)";
+                    return RpgChoiceConsequences.Label(
+                        zh ? "先撤五百人，停泵三小时" : "Shut the pump 3 hours",
+                        zh ? "检修费" : "500 move up", zh);
                 case M06RescuePlan.ForceBreakout:
-                    return zh
-                        ? "武装夺栈桥（码头毁，有人伤）"
-                        : "Seize the pier (wreckage, wounded)";
+                    return RpgChoiceConsequences.Label(
+                        zh ? "武装夺栈桥" : "Seize the pier",
+                        zh ? "码头毁，有人伤" : "wreckage, wounded", zh);
                 default:
                     throw new ArgumentOutOfRangeException(nameof(plan));
             }

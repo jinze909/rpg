@@ -341,13 +341,15 @@ namespace Rpg.Tests.Editor
             var next = (RectTransform)view.Pager.NextButton.transform;
             var nextLabel = view.Pager.NextButton.GetComponentInChildren<UnityEngine.UI.Text>(true);
             Canvas.ForceUpdateCanvases();
-            Assert.That(next.sizeDelta, Is.EqualTo(new Vector2(108f, 32f)));
-            Assert.That(nextLabel.fontSize, Is.EqualTo(24));
+            Assert.That(next.sizeDelta, Is.EqualTo(new Vector2(144f, 76f)));
+            Assert.That(nextLabel.fontSize, Is.EqualTo(30));
+            Assert.That(nextLabel.resizeTextMaxSize, Is.EqualTo(30));
+            Assert.That(nextLabel.resizeTextForBestFit, Is.False);
             Assert.That(nextLabel.preferredWidth, Is.LessThanOrEqualTo(nextLabel.rectTransform.rect.width));
-            Assert.That(next.anchoredPosition.x + next.rect.width / 2f,
+            Assert.That(next.anchoredPosition.x + next.rect.xMax,
                 Is.LessThan(view.Panel.rect.width / 2f));
-            Assert.That(next.anchoredPosition.y + next.rect.height / 2f,
-                Is.LessThan(body.anchoredPosition.y - body.rect.height / 2f));
+            Assert.That(next.anchoredPosition.y + next.rect.yMax,
+                Is.LessThan(body.anchoredPosition.y + body.rect.yMin));
             foreach (var choice in buttons)
             {
                 var group = choice.GetComponent<CanvasGroup>();
@@ -357,7 +359,7 @@ namespace Rpg.Tests.Editor
             RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "m12-disclosure-portrait-reading" + caption, 320, 800);
 
             view.Pager.FinishAll();
-            float bottom = next.anchoredPosition.y - next.rect.height / 2f;
+            float bottom = next.anchoredPosition.y + next.rect.yMin;
             foreach (var choice in buttons)
             {
                 var rect = (RectTransform)choice.transform;
@@ -383,6 +385,7 @@ namespace Rpg.Tests.Editor
             view.Pager.FinishAll();
             Assert.That(next.sizeDelta, Is.EqualTo(new Vector2(64f, 26f)));
             Assert.That(nextLabel.fontSize, Is.EqualTo(14));
+            Assert.That(nextLabel.resizeTextForBestFit, Is.True);
             Assert.That(view.Pager.FullText, Is.EqualTo(fullText));
             Assert.That(view.Pager.PageText.fontSize, Is.EqualTo(18));
             Assert.That(((RectTransform)buttons[0].transform).sizeDelta, Is.EqualTo(new Vector2(272f, 38f)));

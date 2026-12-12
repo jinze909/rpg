@@ -8,9 +8,12 @@ namespace Rpg.Runtime
     // departure is ready, and persist only the finished answer.
     public sealed class M04XiaodouFarewellView : IDisposable
     {
+        private const string CanvasName = "M04 Xiaodou farewell canvas";
         private readonly M04XiaodouFarewell encounter;
         private readonly GameObject canvasObject;
         private readonly RectTransform authoredView;
+        private readonly RectTransform paper;
+        private readonly RectTransform backdrop;
         private bool portraitLayout;
         private readonly RpgPixelArtManifest artManifest;
         private readonly Image stageIcon;
@@ -46,8 +49,9 @@ namespace Rpg.Runtime
             encounter = new M04XiaodouFarewell(promptedOnStage);
             encounter.Begin();
             artManifest = RpgPixelArtManifest.LoadDefault();
-            canvasObject = RpgUiTheme.CreateOverlayCanvas(
-                parent, "M04 Xiaodou farewell canvas", 127, out authoredView);
+            canvasObject = RpgUiTheme.CreateOverlayCanvas(parent, CanvasName, 127, out authoredView);
+            paper = authoredView.Find(CanvasName + " paper") as RectTransform;
+            backdrop = canvasObject.transform.Find(CanvasName + " backdrop") as RectTransform;
 
             stageIcon = RpgStoryArtResolver.CreateOrUpdatePixelIcon(
                 authoredView, "M04 Xiaodou farewell stage icon",
@@ -117,17 +121,34 @@ namespace Rpg.Runtime
 
             for (int i = 0; i < choices.Length; i++)
             {
-                float y = portrait ? (-121f - i * 86f) : (-124f - i * 49f);
+                // Keep the final choices below the taller, separate reading footer.
+                float y = portrait ? (-142f - i * 86f) : (-124f - i * 49f);
                 LayoutAction(choices[i], choiceLabels[i], portrait ? 820f : 760f, y, portrait);
             }
             LayoutAction(advance, advanceLabel, portrait ? 820f : 460f, portrait ? -207f : -216f, portrait);
 
             var next = pager.NextButton;
-            ((RectTransform)next.transform).sizeDelta = portrait
-                ? new Vector2(124f, 38f) : new Vector2(64f, 26f);
+            var nextRect = (RectTransform)next.transform;
+            nextRect.pivot = portrait ? new Vector2(0.75f, 0.75f) : new Vector2(0.5f, 0.5f);
+            nextRect.sizeDelta = portrait ? new Vector2(144f, 74f) : new Vector2(64f, 26f);
             SetType(nextLabel, portrait ? 30 : 14);
+            nextLabel.resizeTextForBestFit = !portrait;
+            nextLabel.rectTransform.offsetMin = portrait ? new Vector2(6f, 1f) : new Vector2(10f, 2f);
+            nextLabel.rectTransform.offsetMax = portrait ? new Vector2(-6f, -1f) : new Vector2(-10f, -2f);
+            ApplyChoiceSurface();
             pager.ReserveNextControlFooter = portrait;
             pager.Sync();
+        }
+
+        private void ApplyChoiceSurface()
+        {
+            // The two portrait answer rows need extra paper below them, not a
+            // smaller hit area. Preserve the top edge, body and row positions.
+            float extra = portraitLayout && encounter.Stage == M04FarewellStage.ChoosingTrueLine ? 30f : 0f;
+            SetRect(paper, 0f, -extra * 0.5f, RpgUiTheme.ReferenceWidth - 40f,
+                RpgUiTheme.ReferenceHeight - 25f + extra);
+            SetRect(backdrop, 0f, -extra * 0.5f, RpgUiTheme.ReferenceWidth - 10f,
+                RpgUiTheme.ReferenceHeight - 10f + extra);
         }
 
         private static void SetRect(RectTransform rect, float x, float y, float width, float height)
@@ -158,6 +179,7 @@ namespace Rpg.Runtime
                 Dispose();
                 return;
             }
+            ApplyChoiceSurface();
             if (stageIcon != null)
                 RpgStoryArtResolver.ApplyPixelSprite(stageIcon, ResolveStageSprite());
             bool zh = RpgUiLocalization.Language == RpgUiLocalization.Chinese;
@@ -196,7 +218,7 @@ namespace Rpg.Runtime
 
         private bool CanvasDestroyed()
         {
-            if (canvasObject == null || authoredView == null || stageIcon == null ||
+            if (canvasObject == null || authoredView == null || paper == null || backdrop == null || stageIcon == null ||
                 pager == null || pager.NextButton == null || nextLabel == null ||
                 heading == null || dialogue == null || advance == null || advanceLabel == null)
                 return true;

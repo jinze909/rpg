@@ -57,6 +57,7 @@ namespace Rpg.Tests.Editor
                 M07LiangChoice.StayOnIsland,
                 M07YidaChoice.HandToInspector,
                 taoJiRescued: false), read, write), Is.True);
+            Assert.That(M07ExtractionFacts.TryRecordReturnVoyage(read, write), Is.True);
 
             var winch = new M08FirstWinchOrderSession();
             Assert.That(winch.TryAcquirePart(M08WinchPart.ScrapGear), Is.True);

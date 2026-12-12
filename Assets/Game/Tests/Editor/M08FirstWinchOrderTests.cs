@@ -184,9 +184,10 @@ namespace Rpg.Tests.Editor
                         Assert.That(view.Pager.PageText.fontSize, Is.EqualTo(29));
                         var printed = view.Pager.PageText.rectTransform;
                         var next = (RectTransform)view.Pager.NextButton.transform;
-                        Assert.That(next.anchoredPosition.y + next.rect.height / 2f,
-                            Is.LessThan(printed.anchoredPosition.y - printed.rect.height / 2f));
-                        Assert.That(next.anchoredPosition.x + next.rect.width / 2f,
+                        Assert.That(next.sizeDelta, Is.EqualTo(new Vector2(144f, 76f)));
+                        Assert.That(next.anchoredPosition.y + next.rect.yMax,
+                            Is.LessThan(printed.anchoredPosition.y + printed.rect.yMin));
+                        Assert.That(next.anchoredPosition.x + next.rect.xMax,
                             Is.LessThanOrEqualTo(view.Panel.rect.width / 2f));
                         foreach (Button button in choices)
                         {
@@ -199,6 +200,8 @@ namespace Rpg.Tests.Editor
                         var nextCaption = nextButton.GetComponentInChildren<Text>(true);
                         Canvas.ForceUpdateCanvases();
                         Assert.That(nextCaption.fontSize, Is.EqualTo(30));
+                        Assert.That(nextCaption.resizeTextMaxSize, Is.EqualTo(30));
+                        Assert.That(nextCaption.resizeTextForBestFit, Is.False);
                         Assert.That(nextCaption.preferredWidth,
                             Is.LessThanOrEqualTo(nextCaption.rectTransform.rect.width));
                         RpgFrameCapture.CaptureOverlayCanvasAt(
@@ -213,7 +216,7 @@ namespace Rpg.Tests.Editor
                         Assert.That(completedCalls, Is.Zero);
                         view.Pager.FinishAll();
                         Canvas.ForceUpdateCanvases();
-                        float edge = next.anchoredPosition.y - next.rect.height / 2f;
+                        float edge = next.anchoredPosition.y + next.rect.yMin;
                         float panelBottom = -view.Panel.rect.height / 2f;
                         foreach (Button button in choices)
                         {
@@ -235,6 +238,9 @@ namespace Rpg.Tests.Editor
                         view.Pager.FinishAll();
                         Assert.That(view.Pager.FullText, Is.EqualTo(fullText));
                         Assert.That(view.Pager.PageText.fontSize, Is.EqualTo(15));
+                        Assert.That(next.sizeDelta, Is.EqualTo(new Vector2(64f, 26f)));
+                        Assert.That(nextCaption.fontSize, Is.EqualTo(14));
+                        Assert.That(nextCaption.resizeTextForBestFit, Is.True);
                         Assert.That(((RectTransform)choices[0].transform).sizeDelta,
                             Is.EqualTo(new Vector2(270f, 36f)));
                         Assert.That(((RectTransform)view.FinishButton.transform).sizeDelta,

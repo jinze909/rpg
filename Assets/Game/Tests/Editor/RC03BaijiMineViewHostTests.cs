@@ -140,6 +140,7 @@ namespace Rpg.Tests.Editor
             Action<string, int> write = (k, v) => values[k] = v;
             RC03BaijiMineHost host = null;
             RC03BaijiMineHost duplicate = null;
+            ChoiceConsequencesSetting choiceOutcomes = null;
             try
             {
                 host = new RC03BaijiMineHost(
@@ -162,6 +163,10 @@ namespace Rpg.Tests.Editor
                 var amendLabel = view.AmendCharterButton.GetComponentInChildren<UnityEngine.UI.Text>();
                 var canvas = view.Body.GetComponentInParent<Canvas>();
                 RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                // Choice outcomes are off by default: the button names the act only.
+                choiceOutcomes = new ChoiceConsequencesSetting(false);
+                Assert.That(amendLabel.text, Is.EqualTo("改会章"));
+                RpgChoiceConsequences.Set(true);
                 Assert.That(amendLabel.text, Does.Contain("候船").And.Not.Contain("登船"));
                 Assert.That(view.Body.text, Does.Contain("舱位另核"));
                 Canvas.ForceUpdateCanvases();
@@ -189,6 +194,7 @@ namespace Rpg.Tests.Editor
             }
             finally
             {
+                choiceOutcomes?.Dispose();
                 duplicate?.Dispose();
                 host?.Dispose();
                 RpgUiLocalization.SetLanguage(previousLanguage);

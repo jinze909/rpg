@@ -146,7 +146,17 @@ namespace Rpg.Tests.Editor
                 Is.EqualTo(ReturnStoryResumePoint.None));
 
             Dictionary<string, int> m06Only = SeedVerifiedM06(M06RescuePlan.OfficialHandover);
-            Assert.That(ReturnStoryResume.Evaluate(Reader(m06Only)), Is.EqualTo(ReturnStoryResumePoint.None));
+            Assert.That(ReturnStoryResume.Evaluate(Reader(m06Only)),
+                Is.EqualTo(ReturnStoryResumePoint.M07ExtractionNight));
+
+            // Missing M05 landing or orphaned M08+ facts must still refuse resume.
+            var m06WithoutLanding = new Dictionary<string, int>(m06Only);
+            m06WithoutLanding[M05LandingFacts.ConfirmedKey] = 0;
+            Assert.That(ReturnStoryResume.Evaluate(Reader(m06WithoutLanding)), Is.EqualTo(ReturnStoryResumePoint.None));
+
+            var m06WithOrphanM08 = new Dictionary<string, int>(m06Only);
+            m06WithOrphanM08[M08DockTruthFacts.ShenRelationResponseKey] = 2;
+            Assert.That(ReturnStoryResume.Evaluate(Reader(m06WithOrphanM08)), Is.EqualTo(ReturnStoryResumePoint.None));
 
             // Leftover fields (and even a voyage marker) without a confirmed record.
             m06Only[M07ExtractionFacts.ExecutedRouteKey] = 1;
@@ -607,6 +617,147 @@ namespace Rpg.Tests.Editor
             finally
             {
                 host?.Dispose();
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
+        public void ResumedExtractionNightOpensWithoutCampAndKeepsOfferWhenLeftEarly()
+        {
+            Dictionary<string, int> values = SeedVerifiedM06(M06RescuePlan.OfficialHandover);
+            Func<string, int> read = Reader(values);
+            Action<string, int> write = (k, v) => values[k] = v;
+            var root = new GameObject("Resumed extraction night");
+            M06MineCampSceneHost host = null;
+            try
+            {
+                int exits = 0;
+                Assert.That(ReturnStoryResume.Evaluate(read),
+                    Is.EqualTo(ReturnStoryResumePoint.M07ExtractionNight));
+                Assert.That(M06MineCampSceneHost.TryCreateResume(root.transform,
+                    ReturnStoryResumePoint.M07ExtractionNight, read, write, () => exits++, out host), Is.True);
+                Assert.That(host.Exploration, Is.Null);
+                Assert.That(host.CameraRig, Is.Null);
+                M07ExtractionNightView view = host.ActiveExtractionNight.ActiveView;
+                Assert.That(view, Is.Not.Null);
+                Assert.That(view.Session.Stage, Is.EqualTo(M07ExtractionStage.RouteExecution));
+                var saved = new Dictionary<string, int>(values);
+
+                Assert.That(host.OpenPause(), Is.True);
+                BackdatePauseFrames(host);
+                Button quit = PauseButton(root, "Story pause return");
+                quit.onClick.Invoke();
+                BackdatePauseFrames(host);
+                quit.onClick.Invoke();
+
+                Assert.That(exits, Is.EqualTo(1));
+                Assert.That(view.IsDisposed, Is.True);
+                Assert.That(values, Is.EquivalentTo(saved), "Leaving M07 before roll call writes nothing.");
+                Assert.That(ReturnStoryResume.Evaluate(read),
+                    Is.EqualTo(ReturnStoryResumePoint.M07ExtractionNight));
+            }
+            finally
+            {
+                host?.Dispose();
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        private static Dictionary<string, int> SeedVerifiedM05ForMineCamp(
+            M05LetterDecision? decision = M05LetterDecision.TakePacket)
+        {
+            var values = new Dictionary<string, int>();
+            Func<string, int> read = Reader(values);
+            Action<string, int> write = (k, v) => values[k] = v;
+
+            var manifest = new M04DepartureManifest(
+                M03VoyageChoice.QiQueMerchant,
+                "Confirmed hull", "A Yuan", 4, "Shallow tender",
+                true, 16, 8, "Named receiver", false, false);
+            Assert.That(manifest.ConfirmDeparture(), Is.True);
+            Assert.That(M04DepartureFacts.TryRecord(manifest, write), Is.True);
+            Assert.That(M04DepartureFacts.TryMarkSailed(read, write), Is.True);
+
+            var fog = new FogListeningSession(
+                new[] { new FogListeningCue(FogBearing.Ahead, FogCueKind.ClearWater, 80) },
+                maxListenFocus: 1, maxHullIntegrity: 2);
+            fog.ApplyHelmAction(FogHelmAction.HoldCourse);
+            Assert.That(FogListeningFacts.TryRecord(fog, write), Is.True);
+            Assert.That(M05LandingFacts.TryRecord(
+                new M05LandingReport(3, 10, true, true), read, write), Is.True);
+            if (decision.HasValue)
+                Assert.That(M05LettersFacts.TryRecord(decision.Value, read, write), Is.True);
+            return values;
+        }
+
+        [Test]
+        public void EvaluateOffersM06MineCampAfterVerifiedLandingAndLettersOnly()
+        {
+            Dictionary<string, int> tookPacket = SeedVerifiedM05ForMineCamp(M05LetterDecision.TakePacket);
+            Assert.That(ReturnStoryResume.Evaluate(Reader(tookPacket)),
+                Is.EqualTo(ReturnStoryResumePoint.M06MineCamp));
+
+            Dictionary<string, int> leftForNextBoat = SeedVerifiedM05ForMineCamp(M05LetterDecision.LeaveForNextBoat);
+            Assert.That(ReturnStoryResume.Evaluate(Reader(leftForNextBoat)),
+                Is.EqualTo(ReturnStoryResumePoint.M06MineCamp));
+
+            Dictionary<string, int> noLetters = SeedVerifiedM05ForMineCamp(decision: null);
+            Assert.That(ReturnStoryResume.Evaluate(Reader(noLetters)),
+                Is.EqualTo(ReturnStoryResumePoint.None));
+
+            var tornPlan = new Dictionary<string, int>(tookPacket);
+            tornPlan[M06RescuePlanFacts.PlanKey] = (int)M06RescuePlan.OfficialHandover;
+            Assert.That(ReturnStoryResume.Evaluate(Reader(tornPlan)),
+                Is.EqualTo(ReturnStoryResumePoint.None));
+
+            var orphanM08 = new Dictionary<string, int>(tookPacket);
+            orphanM08[M08DockTruthFacts.ShenRelationResponseKey] = 2;
+            Assert.That(ReturnStoryResume.Evaluate(Reader(orphanM08)),
+                Is.EqualTo(ReturnStoryResumePoint.None));
+        }
+
+        [Test]
+        public void ResumedMineCampOpensExplorationAndKeepsOfferWhenLeftEarly()
+        {
+            Dictionary<string, int> values = SeedVerifiedM05ForMineCamp(M05LetterDecision.TakePacket);
+            Func<string, int> read = Reader(values);
+            Action<string, int> write = (k, v) => values[k] = v;
+            var root = new GameObject("Resumed mine camp");
+            var camObj = new GameObject("Resumed mine camp camera", typeof(Camera));
+            Camera camera = camObj.GetComponent<Camera>();
+            camera.orthographic = true;
+            M06MineCampSceneHost host = null;
+            try
+            {
+                int exits = 0;
+                Assert.That(ReturnStoryResume.Evaluate(read),
+                    Is.EqualTo(ReturnStoryResumePoint.M06MineCamp));
+                Assert.That(M06MineCampSceneHost.TryCreateResume(root.transform,
+                    ReturnStoryResumePoint.M06MineCamp, read, write, () => exits++, out host, camera), Is.True);
+                Assert.That(host.Exploration, Is.Not.Null);
+                Assert.That(host.CameraRig, Is.Not.Null);
+                Assert.That(host.ActiveExtractionNight, Is.Null);
+                Assert.That(RpgInputAdapter.IsGameplayContextActive, Is.True);
+                var saved = new Dictionary<string, int>(values);
+
+                Assert.That(host.OpenPause(), Is.True);
+                BackdatePauseFrames(host);
+                Button quit = PauseButton(root, "Story pause return");
+                quit.onClick.Invoke();
+                BackdatePauseFrames(host);
+                quit.onClick.Invoke();
+
+                Assert.That(exits, Is.EqualTo(1));
+                Assert.That(host.IsDisposed, Is.True);
+                Assert.That(RpgInputAdapter.IsEntryContextActive, Is.True);
+                Assert.That(values, Is.EquivalentTo(saved), "Leaving M06 early writes nothing.");
+                Assert.That(ReturnStoryResume.Evaluate(read),
+                    Is.EqualTo(ReturnStoryResumePoint.M06MineCamp));
+            }
+            finally
+            {
+                host?.Dispose();
+                UnityEngine.Object.DestroyImmediate(camObj);
                 UnityEngine.Object.DestroyImmediate(root);
             }
         }

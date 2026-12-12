@@ -26,8 +26,6 @@ namespace Rpg.Tests.Editor
                 cachedSprites[i] = director.GetField(cacheNames[i], flags);
                 Assert.That(cachedSprites[i], Is.Not.Null, cacheNames[i]);
             }
-            var overheadField = director.GetField("overheadIntentSprites", flags);
-            Assert.That(overheadField, Is.Not.Null);
 
             bool oldEnabled = EditorSettings.enterPlayModeOptionsEnabled;
             var oldOptions = EditorSettings.enterPlayModeOptions;
@@ -52,8 +50,6 @@ namespace Rpg.Tests.Editor
                         cache.SetValue(null, sentinel);
                         Assert.That(ReferenceEquals(cache.GetValue(null), sentinel), Is.True, cache.Name);
                     }
-                    var overhead = (Sprite[])overheadField.GetValue(null);
-                    for (int i = 0; i < overhead.Length; i++) overhead[i] = sentinel;
 
                     yield return new EnterPlayMode(expectDomainReload: false);
                     yield return null;
@@ -64,8 +60,6 @@ namespace Rpg.Tests.Editor
                     // even when Unity's overloaded equality reports fake null.
                     foreach (FieldInfo cache in cachedSprites)
                         Assert.That(ReferenceEquals(cache.GetValue(null), sentinel), Is.False, cache.Name);
-                    foreach (Sprite slot in (Sprite[])overheadField.GetValue(null))
-                        Assert.That(ReferenceEquals(slot, sentinel), Is.False, "Stale overhead sprite.");
                     var fresh = WhitewaterBridgeDefenseJuiceDirector.SlashSprite();
                     Assert.That(fresh != null && !ReferenceEquals(fresh, sentinel), Is.True);
                     Assert.That(fresh.texture.filterMode, Is.EqualTo(FilterMode.Point));
@@ -85,9 +79,6 @@ namespace Rpg.Tests.Editor
                 playModeDomainCookie = null;
                 foreach (FieldInfo cache in cachedSprites)
                     if (ReferenceEquals(cache.GetValue(null), sentinel)) cache.SetValue(null, null);
-                var overhead = (Sprite[])overheadField.GetValue(null);
-                for (int i = 0; i < overhead.Length; i++)
-                    if (ReferenceEquals(overhead[i], sentinel)) overhead[i] = null;
                 if (sentinel != null) Object.DestroyImmediate(sentinel);
                 if (texture != null) Object.DestroyImmediate(texture);
             }

@@ -147,6 +147,9 @@ namespace Rpg.Runtime
             nextRect.sizeDelta = portrait
                 ? new Vector2(180f, 72f) : new Vector2(64f, 26f);
             SetType(nextLabel, portrait ? 30 : 14);
+            nextLabel.resizeTextForBestFit = !portrait;
+            nextLabel.rectTransform.offsetMin = portrait ? new Vector2(6f, 1f) : new Vector2(8f, 2f);
+            nextLabel.rectTransform.offsetMax = portrait ? new Vector2(-6f, -1f) : new Vector2(-8f, -2f);
             pager.Sync();
         }
 
@@ -194,9 +197,11 @@ namespace Rpg.Runtime
                   "Liu Ling: \"I know what was cut. But this is my first lead, and the merchant guild is paying for it.\"\n" +
                   "Liu Ling: \"If I rewrite it, the guild pulls its money tonight and we start again in some back room. If I don't, those doorplates watch me from the seats.\"";
 
-            labels[0].text = zh ? "帮她改戏，商会会撤资" : "Help her rewrite; lose the guild";
+            labels[0].text = zh ? RpgChoiceConsequences.Label("帮她改戏", "商会会撤资", true)
+                : RpgChoiceConsequences.Label("Help her rewrite", "lose the guild", false);
             labels[1].text = zh ? "保合同，演后请住户上台" : "Keep contract; residents speak";
-            labels[2].text = zh ? "公开抵制，可能就此决裂" : "Boycott it; risk the friendship";
+            labels[2].text = zh ? RpgChoiceConsequences.Label("公开抵制", "可能就此决裂", true)
+                : RpgChoiceConsequences.Label("Boycott it", "risk the friendship", false);
 
             for (int i = 0; i < buttons.Length; i++)
             {

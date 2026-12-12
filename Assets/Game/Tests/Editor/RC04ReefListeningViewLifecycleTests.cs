@@ -291,6 +291,7 @@ namespace Rpg.Tests.Editor
                 Assert.That(nextRect.sizeDelta, Is.EqualTo(new Vector2(180f, 72f)));
                 Assert.That(nextLabel.fontSize, Is.EqualTo(30));
                 Assert.That(nextLabel.resizeTextMaxSize, Is.EqualTo(30));
+                Assert.That(nextLabel.resizeTextForBestFit, Is.False);
                 Assert.That(view.Pager.IsReading, Is.True);
                 Assert.That(view.Pager.PageIndex, Is.EqualTo(0));
 
@@ -345,6 +346,7 @@ namespace Rpg.Tests.Editor
                 Assert.That(nextRect.sizeDelta, Is.EqualTo(new Vector2(64f, 26f)));
                 Assert.That(nextLabel.fontSize, Is.EqualTo(14));
                 Assert.That(nextLabel.resizeTextMaxSize, Is.EqualTo(14));
+                Assert.That(nextLabel.resizeTextForBestFit, Is.True);
                 Assert.That(((RectTransform)view.SlowEchoButton.transform).sizeDelta,
                     Is.EqualTo(new Vector2(435f, 38f)));
                 Assert.That(((RectTransform)view.FastEchoButton.transform).sizeDelta,

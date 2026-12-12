@@ -7,152 +7,97 @@ using UnityEngine.UI;
 
 namespace Rpg.Tests.Editor
 {
+    /// <summary>
+    /// The overhead intent plates: one dark, thin-bordered plate per living
+    /// spearman with its card's intent and damage, above every figure it
+    /// spans, never on another plate, on the battle HUD.
+    /// </summary>
     public sealed class WhitewaterDefenseOverheadIntentMarkerTests
     {
         [Test]
-        public void ResolveOverheadIntentKindPrioritizesDeathAndOffBalanceOverBaseIntent()
+        public void PlatesStackAboveEveryFigureTheySpanWithoutTouching()
         {
-            Assert.That(
-                WhitewaterBridgeDefenseJuiceDirector.ResolveOverheadIntentKind(
-                    S00TutorialIntent.Heavy, isAlive: false, isOffBalance: true),
-                Is.EqualTo(S00OverheadIntentVisualKind.None),
-                "Dead spearmen must never display an overhead intent marker.");
+            // Three spearmen 50 canvas units apart (the 960x540 bridge), the
+            // middle one standing higher, and a taller figure under plate 2.
+            var figures = new[]
+            {
+                new Rect(151f, 100f, 48f, 48f),
+                new Rect(201f, 110f, 48f, 48f),
+                new Rect(251f, 100f, 48f, 48f),
+                new Rect(290f, 100f, 48f, 70f),
+            };
+            var heads = new[] { new Vector2(175f, 148f), new Vector2(225f, 158f), new Vector2(275f, 148f) };
+            var sizes = new[] { new Vector2(62f, 18f), new Vector2(58f, 18f), new Vector2(48f, 18f) };
+            var visible = new[] { true, true, true };
+            var placed = new Rect[3];
 
-            Assert.That(
-                WhitewaterBridgeDefenseJuiceDirector.ResolveOverheadIntentKind(
-                    S00TutorialIntent.Thrust, isAlive: true, isOffBalance: true),
-                Is.EqualTo(S00OverheadIntentVisualKind.OffBalance),
-                "Off-balance spearmen must show the off-balance marker instead of their normal strike.");
+            WhitewaterDefenseIntentMarkers.LayOut(figures, figures.Length, heads, sizes, visible, placed);
 
-            Assert.That(
-                WhitewaterBridgeDefenseJuiceDirector.ResolveOverheadIntentKind(
-                    S00TutorialIntent.Thrust, isAlive: true, isOffBalance: false),
-                Is.EqualTo(S00OverheadIntentVisualKind.Thrust));
-            Assert.That(
-                WhitewaterBridgeDefenseJuiceDirector.ResolveOverheadIntentKind(
-                    S00TutorialIntent.Heavy, isAlive: true, isOffBalance: false),
-                Is.EqualTo(S00OverheadIntentVisualKind.Heavy));
-            Assert.That(
-                WhitewaterBridgeDefenseJuiceDirector.ResolveOverheadIntentKind(
-                    S00TutorialIntent.Brace, isAlive: true, isOffBalance: false),
-                Is.EqualTo(S00OverheadIntentVisualKind.Brace));
-            Assert.That(
-                WhitewaterBridgeDefenseJuiceDirector.ResolveOverheadIntentKind(
-                    S00TutorialIntent.Sway, isAlive: true, isOffBalance: false),
-                Is.EqualTo(S00OverheadIntentVisualKind.Sway));
-            Assert.That(
-                WhitewaterBridgeDefenseJuiceDirector.ResolveOverheadIntentKind(
-                    S00TutorialIntent.Advance, isAlive: true, isOffBalance: false),
-                Is.EqualTo(S00OverheadIntentVisualKind.Advance));
-            Assert.That(
-                WhitewaterBridgeDefenseJuiceDirector.ResolveOverheadIntentKind(
-                    S00TutorialIntent.None, isAlive: true, isOffBalance: false),
-                Is.EqualTo(S00OverheadIntentVisualKind.None));
+            for (int i = 0; i < 3; i++)
+            {
+                Assert.That(placed[i].center.x, Is.EqualTo(heads[i].x).Within(1f), $"Plate {i} is centred on its head.");
+                foreach (Rect figure in figures)
+                    Assert.That(placed[i].Overlaps(figure), Is.False, $"Plate {i} must not cover a figure ({placed[i]}, {figure}).");
+                Assert.That(placed[i].yMin, Is.GreaterThanOrEqualTo(heads[i].y + WhitewaterDefenseIntentMarkers.HeadClearance));
+                for (int j = 0; j < i; j++)
+                    Assert.That(placed[i].Overlaps(placed[j]), Is.False, $"Plates {j} and {i} must not touch.");
+                Assert.That(placed[i].x, Is.EqualTo(Mathf.Round(placed[i].x)), "Whole canvas units keep the pixel font sharp.");
+                Assert.That(placed[i].y, Is.EqualTo(Mathf.Round(placed[i].y)));
+            }
+            Assert.That(placed[2].yMin, Is.GreaterThanOrEqualTo(170f + WhitewaterDefenseIntentMarkers.HeadClearance),
+                "A plate rises over a taller figure it spans.");
+            // Each plate takes the lowest row that clears what it spans:
+            // plate 0 over the higher middle head, plate 1 one row up, and
+            // plate 2 (over the taller figure, touching plate 1) one more.
+            float clear = WhitewaterDefenseIntentMarkers.HeadClearance;
+            float step = 18f + WhitewaterDefenseIntentMarkers.PlateGap;
+            Assert.That(placed[0].yMin, Is.EqualTo(158f + clear));
+            Assert.That(placed[1].yMin, Is.EqualTo(158f + clear + step));
+            Assert.That(placed[2].yMin, Is.EqualTo(158f + clear + 2f * step));
+
+            // Without the taller figure, plate 2 sits on its own head, below
+            // plate 1: two rows are enough for neighbours 50 apart.
+            WhitewaterDefenseIntentMarkers.LayOut(figures, 3, heads, sizes, visible, placed);
+            Assert.That(placed[2].yMin, Is.EqualTo(148f + clear));
+            Assert.That(placed.Max(rect => rect.yMax), Is.EqualTo(158f + clear + step + 18f));
+
+            visible[1] = false;
+            WhitewaterDefenseIntentMarkers.LayOut(figures, figures.Length, heads, sizes, visible, placed);
+            Assert.That(placed[1], Is.EqualTo(default(Rect)), "A hidden plate takes no room.");
         }
 
         [Test]
-        public void OverheadIntentMarkersTrackThreeSpearmenAboveHeadAndCleanUpOnBattleEnd()
+        public void HudPlatesDrawUnderThePanelsAndCarryNoInput()
         {
-            var host = new GameObject("S00 overhead intent test host");
+            var root = new GameObject("S00 intent plate HUD probe");
             try
             {
-                var director = host.AddComponent<WhitewaterBridgeDefenseJuiceDirector>();
-
-                var a0 = new S00TutorialFigureAnchor(
-                    new Vector3(1.0f, 0.5f, 0f), new Vector3(1.0f, 1.4f, 0f),
-                    sortingLayerId: 0, sortingOrder: 20);
-                var a1 = new S00TutorialFigureAnchor(
-                    new Vector3(2.2f, 0.5f, 0f), new Vector3(2.2f, 1.5f, 0f),
-                    sortingLayerId: 0, sortingOrder: 22);
-                var a2 = new S00TutorialFigureAnchor(
-                    new Vector3(3.4f, 0.5f, 0f), new Vector3(3.4f, 1.6f, 0f),
-                    sortingLayerId: 0, sortingOrder: 24);
-
-                S00TutorialFigureAnchor?[] anchors = { a0, a1, a2 };
-                S00TutorialIntent[] intents =
+                var defence = root.AddComponent<WhitewaterDefenseEncounter>();
+                typeof(WhitewaterDefenseEncounter).GetMethod("BuildHud", BindingFlags.Instance | BindingFlags.NonPublic)
+                    .Invoke(defence, null);
+                Canvas hud = root.GetComponentsInChildren<Canvas>(true)
+                    .Single(c => c.name == "S00 ORK bridgehead defence HUD");
+                Assert.That(defence.IntentMarkers, Is.Not.Null);
+                Assert.That(defence.IntentMarkers.Count, Is.EqualTo(3));
+                for (int i = 0; i < 3; i++)
                 {
-                    S00TutorialIntent.Thrust,
-                    S00TutorialIntent.Sway,
-                    S00TutorialIntent.Heavy,
-                };
-                bool[] alive = { true, true, true };
-                bool[] offBalance = { false, false, false };
-
-                director.SyncOverheadIntentMarkersForTest(anchors, intents, alive, offBalance, now: 0f);
-                Assert.That(director.ActiveOverheadIntentMarkerCount, Is.EqualTo(3));
-
-                SpriteRenderer m0 = director.GetOverheadIntentMarkerForTest(0);
-                SpriteRenderer m1 = director.GetOverheadIntentMarkerForTest(1);
-                SpriteRenderer m2 = director.GetOverheadIntentMarkerForTest(2);
-                Assert.That(m0, Is.Not.Null);
-                Assert.That(m1, Is.Not.Null);
-                Assert.That(m2, Is.Not.Null);
-
-                Assert.That(m0.transform.position.x, Is.EqualTo(a0.Top.x).Within(1e-4f));
-                Assert.That(m0.transform.position.y, Is.GreaterThan(a0.Top.y));
-                Assert.That(m1.transform.position.y, Is.GreaterThan(a1.Top.y));
-                Assert.That(m2.transform.position.y, Is.GreaterThan(a2.Top.y));
-
-                Assert.That(m0.sortingOrder, Is.GreaterThan(a0.SortingOrder));
-                Assert.That(m1.sortingOrder, Is.GreaterThan(a1.SortingOrder));
-                Assert.That(m2.sortingOrder, Is.GreaterThan(a2.SortingOrder));
-
-                Assert.That(m0.sprite, Is.Not.Null);
-                Assert.That(m1.sprite, Is.Not.Null);
-                Assert.That(m2.sprite, Is.Not.Null);
-                Assert.That(m0.sprite, Is.Not.SameAs(m1.sprite));
-                Assert.That(m1.sprite, Is.Not.SameAs(m2.sprite));
-                Assert.That(m0.color, Is.EqualTo(
-                    WhitewaterBridgeDefenseJuiceDirector.ResolveOverheadIntentColor(
-                        S00OverheadIntentVisualKind.Thrust)));
-                Assert.That(m2.color, Is.EqualTo(
-                    WhitewaterBridgeDefenseJuiceDirector.ResolveOverheadIntentColor(
-                        S00OverheadIntentVisualKind.Heavy)));
-
-                // Check the actual bottom edge of each marker at both bob extrema,
-                // accounting for the per-slot bob phase offset.
-                for (int i = 0; i < anchors.Length; i++)
-                {
-                    foreach (float phase in new[] { 0.25f, 0.75f })
-                    {
-                        director.SyncOverheadIntentMarkersForTest(anchors, intents, alive, offBalance,
-                            now: phase / 2.2f - i * 0.17f);
-                        SpriteRenderer marker = director.GetOverheadIntentMarkerForTest(i);
-                        Assert.That(marker.bounds.min.y, Is.GreaterThanOrEqualTo(anchors[i].Value.Top.y + 0.05f),
-                            $"Spearman {i}: the actual marker bottom must clear the head throughout its bob.");
-                    }
+                    Transform plate = hud.transform.Find(WhitewaterDefenseIntentMarkers.PlateNamePrefix + i);
+                    Assert.That(plate, Is.Not.Null);
+                    Assert.That(plate.GetSiblingIndex(), Is.EqualTo(i), "Plates draw under every HUD panel.");
+                    Assert.That(plate.gameObject.activeSelf, Is.False, "No plate before the first tutorial turn.");
+                    Assert.That(plate.GetComponentsInChildren<Graphic>(true).Any(g => g.raycastTarget), Is.False);
+                    Assert.That(plate.GetComponent<Outline>(), Is.Not.Null, "A thin border frames the plate.");
                 }
-
-                // Spearman 0 falls, spearman 1 is off-balance, spearman 2 braces.
-                alive[0] = false;
-                offBalance[1] = true;
-                intents[2] = S00TutorialIntent.Brace;
-                director.SyncOverheadIntentMarkersForTest(anchors, intents, alive, offBalance, now: 0.25f);
-
-                Assert.That(director.ActiveOverheadIntentMarkerCount, Is.EqualTo(2));
-                Assert.That(m0.gameObject.activeSelf, Is.False, "Dead spearman marker must hide.");
-                Assert.That(m1.gameObject.activeSelf, Is.True);
-                Assert.That(m1.color, Is.EqualTo(
-                    WhitewaterBridgeDefenseJuiceDirector.ResolveOverheadIntentColor(
-                        S00OverheadIntentVisualKind.OffBalance)));
-                Assert.That(m2.color, Is.EqualTo(
-                    WhitewaterBridgeDefenseJuiceDirector.ResolveOverheadIntentColor(
-                        S00OverheadIntentVisualKind.Brace)));
-
-                director.CleanupVisuals();
-                Assert.That(director.ActiveOverheadIntentMarkerCount, Is.Zero);
-                Assert.That(director.GetOverheadIntentMarkerForTest(0), Is.Null);
-                Assert.That(director.GetOverheadIntentMarkerForTest(1), Is.Null);
-                Assert.That(director.GetOverheadIntentMarkerForTest(2), Is.Null);
+                Assert.That(defence.IntentMarkers.TryGetPlateRect(0, out _), Is.False);
             }
             finally
             {
-                UnityEngine.Object.DestroyImmediate(host);
+                Object.DestroyImmediate(root);
             }
         }
 
         [Test]
-        public void OverheadIntentMarkersClearObjectivePlateIn960x540WorldProjection()
+        public void PlatesClearFiguresTitleAndCardsIn960x540WorldProjection()
         {
             const float screenWidth = 960f;
             const float screenHeight = 540f;
@@ -208,12 +153,6 @@ namespace Rpg.Tests.Editor
 
                 Canvas hud = root.GetComponentsInChildren<Canvas>(true)
                     .Single(c => c.name == "S00 ORK bridgehead defence HUD");
-                var objectiveRect = (RectTransform)hud.transform.Find("S00 bridgehead objective");
-                Assert.That(objectiveRect, Is.Not.Null);
-
-                float plateMinX = objectiveRect.anchoredPosition.x - objectiveRect.sizeDelta.x * 0.5f + screenWidth * 0.5f;
-                float plateMaxX = objectiveRect.anchoredPosition.x + objectiveRect.sizeDelta.x * 0.5f + screenWidth * 0.5f;
-                float plateMinY = objectiveRect.anchoredPosition.y - objectiveRect.sizeDelta.y * 0.5f + screenHeight * 0.5f;
 
                 var anchors = new S00TutorialFigureAnchor?[3];
                 for (int i = 0; i < 3; i++)
@@ -223,57 +162,85 @@ namespace Rpg.Tests.Editor
                     anchors[i] = anchor;
                 }
 
-                var director = root.AddComponent<WhitewaterBridgeDefenseJuiceDirector>();
-                S00TutorialIntent[] intents =
+                string previousLanguage = RpgUiLocalization.Language;
+                try
                 {
-                    S00TutorialIntent.Thrust,
-                    S00TutorialIntent.Heavy,
-                    S00TutorialIntent.Advance,
-                };
-                bool[] alive = { true, true, true };
-                bool[] offBalance = { false, false, false };
-
-                int middleOverlapPhases = 0;
-                for (int i = 0; i < anchors.Length; i++)
-                {
-                    foreach (float phase in new[] { 0.25f, 0.75f })
+                    foreach (string language in new[] { RpgUiLocalization.English, RpgUiLocalization.Chinese })
                     {
-                        director.SyncOverheadIntentMarkersForTest(anchors, intents, alive, offBalance,
-                            now: phase / 2.2f - i * 0.17f);
-                        SpriteRenderer marker = director.GetOverheadIntentMarkerForTest(i);
-                        Assert.That(marker, Is.Not.Null);
-
-                        Bounds bounds = marker.bounds;
-                        Assert.That(bounds.min.y, Is.GreaterThanOrEqualTo(anchors[i].Value.Top.y + 0.05f),
-                            $"Spearman {i}: marker bottom must stay above the sprite head at phase {phase}.");
-
-                        Vector3 minVp = worldCamera.WorldToViewportPoint(bounds.min);
-                        Vector3 maxVp = worldCamera.WorldToViewportPoint(bounds.max);
-                        float markerMinX = minVp.x * screenWidth;
-                        float markerMaxX = maxVp.x * screenWidth;
-                        float markerMinY = minVp.y * screenHeight;
-                        float markerMaxY = maxVp.y * screenHeight;
-
-                        Assert.That(markerMinX, Is.GreaterThanOrEqualTo(0f), $"Spearman {i}: marker clipped left.");
-                        Assert.That(markerMaxX, Is.LessThanOrEqualTo(screenWidth), $"Spearman {i}: marker clipped right.");
-                        Assert.That(markerMinY, Is.GreaterThanOrEqualTo(0f), $"Spearman {i}: marker clipped bottom.");
-                        Assert.That(markerMaxY, Is.LessThanOrEqualTo(screenHeight), $"Spearman {i}: marker clipped top.");
-
-                        if (markerMaxX > plateMinX && markerMinX < plateMaxX)
+                        RpgUiLocalization.SetLanguage(language);
+                        string[] texts =
                         {
-                            if (i == 1)
-                                middleOverlapPhases++;
-                            Assert.That(markerMaxY, Is.LessThanOrEqualTo(plateMinY - 2f),
-                                $"Spearman {i} (phase {phase}): marker top ({markerMaxY:F1}px) must clear " +
-                                $"S00 bridgehead objective bottom ({plateMinY:F1}px).");
+                            string.Format(RpgUiLocalization.Get("s00.tutorial.intent.thrust"), 2),
+                            string.Format(RpgUiLocalization.Get("s00.tutorial.intent.heavy"), 6),
+                            RpgUiLocalization.Get("s00.tutorial.intent.brace"),
+                        };
+                        S00IntentMarkerStyle[] styles =
+                        {
+                            S00IntentMarkerStyle.Threat, S00IntentMarkerStyle.Warning, S00IntentMarkerStyle.Warning,
+                        };
+                        S00TutorialBattleEffects.TryGetFigureAnchor(world, S00TutorialBattleEffects.HeroActor,
+                            out S00TutorialFigureAnchor hero);
+                        var canvas = new Vector2(screenWidth, screenHeight);
+                        defence.IntentMarkers.Sync(worldCamera, canvas, hero, anchors, texts, styles,
+                            new[] { false, true, false }, now: 3f);
+
+                        var figureRects = new Rect[4];
+                        int figureCount = defence.IntentMarkers.CopyFigureRects(figureRects);
+                        Assert.That(figureCount, Is.EqualTo(4), "Hero and three spearmen are kept clear.");
+                        var plates = new Rect[3];
+                        for (int i = 0; i < 3; i++)
+                        {
+                            Assert.That(defence.IntentMarkers.TryGetPlateRect(i, out plates[i]), Is.True);
+                            Text label = defence.IntentMarkers.Label(i);
+                            Assert.That(label.text, Is.EqualTo(texts[i]), "The plate shows the card's words.");
+                            Assert.That(label.preferredWidth, Is.LessThanOrEqualTo(label.rectTransform.rect.width + 1f),
+                                $"'{label.text}' fits its plate ({language}).");
+                            Assert.That(label.preferredHeight, Is.LessThanOrEqualTo(label.rectTransform.rect.height + 1f));
+                            Rect box = plates[i];
+                            Assert.That(box.xMin >= -screenWidth * 0.5f && box.xMax <= screenWidth * 0.5f &&
+                                        box.yMin >= -screenHeight * 0.5f && box.yMax <= screenHeight * 0.5f, Is.True,
+                                $"Plate {i} stays on screen ({box}).");
+                            for (int f = 0; f < figureCount; f++)
+                                Assert.That(box.Overlaps(figureRects[f]), Is.False,
+                                    $"Plate {i} must not cover figure {f} ({box}, {figureRects[f]}).");
+                            for (int j = 0; j < i; j++)
+                                Assert.That(box.Overlaps(plates[j]), Is.False, $"Plates {j} and {i} must not touch.");
+                            foreach (string part in new[] { "S00 bridgehead objective", "S00 enemy card 0",
+                                         "S00 enemy card 1", "S00 enemy card 2" })
+                            {
+                                var rect = (RectTransform)hud.transform.Find(part);
+                                Vector2 size = Vector2.Scale(rect.sizeDelta, rect.localScale);
+                                var panel = new Rect(rect.anchoredPosition - size * 0.5f, size);
+                                Assert.That(box.Overlaps(panel), Is.False, $"Plate {i} must clear {part} ({box}, {panel}).");
+                            }
                         }
+                        Assert.That(hud.transform.Find(WhitewaterDefenseIntentMarkers.PlateNamePrefix + "1")
+                            .Find(WhitewaterDefenseIntentMarkers.PlateNamePrefix + "1 warning")
+                            .gameObject.activeSelf, Is.True, "A heavy thrust carries the amber \"!\".");
+                        Assert.That(hud.transform.Find(WhitewaterDefenseIntentMarkers.PlateNamePrefix + "0")
+                            .Find(WhitewaterDefenseIntentMarkers.PlateNamePrefix + "0 warning")
+                            .gameObject.activeSelf, Is.False);
+                        Assert.That(hud.transform.Find(WhitewaterDefenseIntentMarkers.PlateNamePrefix + "1")
+                            .GetComponent<Outline>().effectDistance.x, Is.EqualTo(2f), "The acting spearman's plate has a thick frame.");
+
+                        // A portrait HUD draws the plates as big as its cards.
+                        defence.IntentMarkers.Sync(worldCamera, canvas, hero, anchors, texts, styles,
+                            new[] { false, true, false }, now: 3f, scale: 2f);
+                        var plate0 = (RectTransform)hud.transform.Find(WhitewaterDefenseIntentMarkers.PlateNamePrefix + "0");
+                        Assert.That(plate0.localScale.x, Is.EqualTo(2f));
+                        Assert.That(defence.IntentMarkers.TryGetPlateRect(0, out Rect scaled), Is.True);
+                        Assert.That(scaled.height, Is.EqualTo(2f * WhitewaterDefenseIntentMarkers.PlateHeight));
+                        Assert.That(scaled.width, Is.EqualTo(2f * plate0.sizeDelta.x).Within(0.51f));
+                        Assert.That(scaled.yMin, Is.GreaterThanOrEqualTo(figureRects[1].yMax),
+                            "Scaled plates still stand above the figures.");
                     }
                 }
-
-                Assert.That(middleOverlapPhases, Is.EqualTo(2),
-                    "The middle spearman must exercise the plate clearance assertion at both bob extrema.");
-
-                director.CleanupVisuals();
+                finally
+                {
+                    RpgUiLocalization.SetLanguage(previousLanguage);
+                }
+                defence.IntentMarkers.HideAll();
+                Assert.That(defence.IntentMarkers.TryGetPlateRect(1, out _), Is.False);
             }
             finally
             {

@@ -361,7 +361,17 @@ namespace Rpg.Tests.Editor
             Assert.That(read(M05LandingFacts.ArrivalSequenceKey), Is.EqualTo(1));
 
             // The next replay resets this visit but keeps the monotonic identity.
+            const string mooring = "q.rsh.secure-tender-mooring";
+            string discovery = RpgMapExplorationTracker.MarkerDiscoveryKey("rsh.outer-berth");
+            string progress = RpgMapExplorationTracker.QuestProgressKey(mooring);
+            string reward = RpgWorldOrkExplorationBridge.QuestRewardedKey(mooring);
+            write(discovery, 1);
+            write(progress, 2);
+            write(reward, 1);
             Assert.That(M05LandingFacts.TryResetForNewVisit(write), Is.True);
+            Assert.That(read(discovery), Is.Zero);
+            Assert.That(read(progress), Is.Zero);
+            Assert.That(read(reward), Is.Zero);
             Assert.That(read(M05LandingFacts.ArrivalSequenceKey), Is.EqualTo(1));
             Assert.Throws<InvalidOperationException>(() =>
                 M05LandingFacts.TryRecord(first, read, (key, value) =>

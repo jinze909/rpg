@@ -119,9 +119,18 @@ namespace Rpg.Tests.Editor
                     Assert.That(session.TryCompleteRollCall(reader, identity, inscription, Reader(values),
                         (key, value) => values[key] = value), Is.True);
                 });
+                AssertStelePortraitThresholdKeepsReadingBudget(view);
                 view.LayoutForViewportAspect(320f / 800f);
+                Assert.That(view.Panel.rect.height, Is.EqualTo(850f));
+                Assert.That(view.Heading.fontSize, Is.EqualTo(32));
+                Assert.That(view.Body.fontSize, Is.EqualTo(29));
+                Assert.That(((RectTransform)view.ProtagonistReaderButton.transform).rect.height, Is.EqualTo(84f));
+                Assert.That(view.ProtagonistReaderButton.GetComponentInChildren<Text>().fontSize, Is.EqualTo(28));
                 view.Pager.FinishAll();
                 view.HanQiaoReaderButton.onClick.Invoke();
+                AssertStelePortraitThresholdKeepsReadingBudget(view);
+                Assert.That(view.Panel.rect.height, Is.EqualTo(850f));
+                Assert.That(view.Body.fontSize, Is.EqualTo(29));
                 view.Pager.FinishAll();
                 view.PublicTrueNameButton.onClick.Invoke();
                 Assert.That(view.Step, Is.EqualTo(M15RollCallViewStep.SelectSteleInscription));
@@ -143,16 +152,18 @@ namespace Rpg.Tests.Editor
 
                 var next = (RectTransform)view.Pager.NextButton.transform;
                 Text nextLabel = next.GetComponentInChildren<Text>(true);
-                Assert.That(next.rect.size, Is.EqualTo(new Vector2(64f, 26f)),
-                    "Readability must not resize the existing Next hitbox.");
+                Assert.That(next.rect.size, Is.EqualTo(new Vector2(144f, 76f)));
                 Assert.That(nextLabel.raycastTarget, Is.False);
-                Assert.That(nextLabel.rectTransform.rect.size, Is.EqualTo(new Vector2(84f, 30f)));
-                Assert.That(nextLabel.fontSize, Is.EqualTo(20));
-                Assert.That(nextLabel.resizeTextMaxSize, Is.EqualTo(20));
+                Assert.That(view.Body.rectTransform.rect.height, Is.EqualTo(320f),
+                    "The enlarged tap target must not cost a line of portrait story text.");
+                Assert.That(nextLabel.rectTransform.rect.size, Is.EqualTo(new Vector2(132f, 74f)));
+                Assert.That(nextLabel.fontSize, Is.EqualTo(30));
+                Assert.That(nextLabel.resizeTextMaxSize, Is.EqualTo(30));
+                Assert.That(nextLabel.resizeTextForBestFit, Is.False);
                 Assert.That(nextLabel.text, Does.Match(@"^▼ \d+/\d+$"));
                 var nextSettings = nextLabel.GetGenerationSettings(nextLabel.rectTransform.rect.size);
                 nextSettings.resizeTextForBestFit = false;
-                nextSettings.fontSize = 20;
+                nextSettings.fontSize = 30;
                 nextSettings.scaleFactor = 1f;
                 nextSettings.horizontalOverflow = HorizontalWrapMode.Overflow;
                 nextSettings.verticalOverflow = VerticalWrapMode.Overflow;
@@ -175,20 +186,46 @@ namespace Rpg.Tests.Editor
                     Is.GreaterThan(LocalCorner(nextLabel.rectTransform, 1).y));
                 Assert.That(LocalCorner(nextLabel.rectTransform, 0).y, Is.GreaterThan(LocalCorner(firstChoice, 1).y));
                 Bounds caption = LocalBounds(nextLabel.rectTransform);
+                Bounds nextBounds = LocalBounds(next);
                 Rect captionPaper = view.Panel.rect;
+                Assert.That(captionPaper.Contains(nextBounds.min, true) &&
+                    captionPaper.Contains(nextBounds.max, true), Is.True);
                 Assert.That(captionPaper.Contains(caption.min, true) &&
                     captionPaper.Contains(caption.max, true), Is.True);
                 RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "m15-stele-320x800-next-" + captureLanguage, 320, 800);
                 int originalPage = view.Pager.PageIndex;
+                int pageCount = view.Pager.PageCount;
                 string originalBody = view.Pager.FullText;
+                AssertRevealedSteleBodyFits(view.Pager.PageText);
                 Button nextButton = view.Pager.NextButton;
-                ClickNarrowSteleControl(canvas, new[] { nextButton }, nextButton, 8.6f);
+                ClickNarrowSteleControl(canvas, new[] { nextButton }, nextButton, 24f);
                 Assert.That(view.Pager.PageIndex, Is.EqualTo(originalPage + 1));
                 Assert.That(view.Pager.FullText, Is.EqualTo(originalBody));
                 Assert.That(view.Step, Is.EqualTo(M15RollCallViewStep.SelectSteleInscription));
                 Assert.That(submits, Is.Zero, "Reading Next does not submit an inscription.");
                 Assert.That(values, Is.Empty);
-                view.Pager.FinishAll();
+                // The compact footer must not trade a better target for clipped story text.
+                // Use the real pager, not FinishAll, through to the last readable page.
+                for (int page = originalPage + 1; page < pageCount; page++)
+                {
+                    Assert.That(view.Pager.PageIndex, Is.EqualTo(page));
+                    Assert.That(view.Pager.FullText, Is.EqualTo(originalBody));
+                    view.Pager.RevealPage();
+                    Canvas.ForceUpdateCanvases();
+                    AssertRevealedSteleBodyFits(view.Pager.PageText);
+                    Assert.That(view.Step, Is.EqualTo(M15RollCallViewStep.SelectSteleInscription));
+                    Assert.That(submits, Is.Zero);
+                    Assert.That(values, Is.Empty);
+                    if (page == originalPage + 1)
+                        RpgFrameCapture.CaptureOverlayCanvasAt(canvas,
+                            "m15-stele-320x800-after-next-" + captureLanguage, 320, 800);
+                    if (page + 1 < pageCount)
+                    {
+                        Assert.That(view.Pager.HasMorePages, Is.True);
+                        ClickNarrowSteleControl(canvas, new[] { nextButton }, nextButton, 24f);
+                    }
+                }
+                Assert.That(view.Pager.HasMorePages, Is.False);
                 Canvas.ForceUpdateCanvases();
 
                 Rect paper = view.Panel.rect;
@@ -200,6 +237,10 @@ namespace Rpg.Tests.Editor
                     RectTransform rect = (RectTransform)button.transform;
                     Bounds target = LocalBounds(rect);
                     Assert.That(rect.rect.height, Is.EqualTo(84f));
+                    Assert.That(view.Panel.anchoredPosition.y + rect.anchoredPosition.y,
+                        Is.EqualTo(362f - 96f * i), "Keep the prior choice screen positions.");
+                    Assert.That(target.min.y - paper.yMin, Is.GreaterThanOrEqualTo(20f),
+                        "A choice target must stay clear of the visible lower trim.");
                     Assert.That(paper.Contains(target.min, true) && paper.Contains(target.max, true), Is.True,
                         button.name + " stays inside the paper.");
                     for (int j = 0; j < i; j++)
@@ -209,15 +250,19 @@ namespace Rpg.Tests.Editor
                     settings.resizeTextForBestFit = false;
                     settings.fontSize = label.fontSize;
                     settings.scaleFactor = 1f;
-                    Assert.That(label.fontSize, Is.EqualTo(23));
+                    Assert.That(label.fontSize, Is.EqualTo(28));
                     Assert.That(generator.GetPreferredHeight(label.text, settings),
                         Is.LessThanOrEqualTo(label.rectTransform.rect.height + 0.5f));
                 }
                 RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "m15-stele-320x800-choices-" + captureLanguage, 320, 800);
                 view.LayoutForViewportAspect(16f / 9f);
                 Assert.That(view.Panel.rect.height, Is.EqualTo(256f));
+                Assert.That(view.Heading.fontSize, Is.EqualTo(19));
+                Assert.That(view.Body.fontSize, Is.EqualTo(15));
+                Assert.That(next.rect.size, Is.EqualTo(new Vector2(64f, 26f)));
                 Assert.That(nextLabel.fontSize, Is.EqualTo(14));
                 Assert.That(nextLabel.resizeTextMaxSize, Is.EqualTo(14));
+                Assert.That(nextLabel.resizeTextForBestFit, Is.True);
                 Assert.That(nextLabel.rectTransform.rect.size, Is.EqualTo(new Vector2(44f, 22f)));
                 Assert.That(((RectTransform)buttons[0].transform).rect.height, Is.EqualTo(36f));
                 Assert.That(view.Panel.localScale.x, Is.EqualTo(1f).Within(0.001f));
@@ -229,14 +274,19 @@ namespace Rpg.Tests.Editor
                 view.LayoutForViewportAspect(320f / 800f);
                 Assert.That(view.Pager.HasMorePages, Is.False,
                     "Changing viewport after the choice is revealed must not lose the reader's place.");
-                Assert.That(nextLabel.fontSize, Is.EqualTo(20));
+                Assert.That(nextLabel.fontSize, Is.EqualTo(30));
                 Assert.That(submits, Is.Zero);
                 ClickNarrowSteleControl(canvas, buttons, buttons[1], 27.9f);
                 Assert.That(submits, Is.EqualTo(1));
                 Assert.That(view.Step, Is.EqualTo(M15RollCallViewStep.Completed));
-                Assert.That(view.Panel.rect.height, Is.EqualTo(256f),
-                    "The next stage restores the original single-button layout.");
-                Assert.That(nextLabel.fontSize, Is.EqualTo(14));
+                AssertStelePortraitThresholdKeepsReadingBudget(view);
+                Assert.That(view.Panel.rect.height, Is.EqualTo(850f),
+                    "The completed ending page stays readable in portrait.");
+                Assert.That(submits, Is.EqualTo(1), "Rotating the ending cannot re-submit.");
+                Assert.That(view.Heading.fontSize, Is.EqualTo(32));
+                Assert.That(view.Body.fontSize, Is.EqualTo(29));
+                Assert.That(nextLabel.fontSize, Is.EqualTo(30));
+                Assert.That(((RectTransform)view.CloseEndingButton.transform).rect.height, Is.EqualTo(84f));
             }
             finally
             {
@@ -244,6 +294,46 @@ namespace Rpg.Tests.Editor
                 RpgUiLocalization.SetLanguage(oldLanguage);
                 UnityEngine.Object.DestroyImmediate(root);
             }
+        }
+
+        private static void AssertStelePortraitThresholdKeepsReadingBudget(M15FinalRollCallView view)
+        {
+            string body = view.Pager.FullText;
+            M15RollCallViewStep step = view.Step;
+            var next = (RectTransform)view.Pager.NextButton.transform;
+            view.LayoutForViewportAspect(0.60f);
+            Assert.That(view.Panel.rect.height, Is.EqualTo(850f));
+            Assert.That(view.Panel.anchoredPosition.y + view.Panel.rect.yMin, Is.EqualTo(10f));
+            Assert.That(view.Body.rectTransform.rect.height, Is.EqualTo(320f));
+            Assert.That(next.sizeDelta, Is.EqualTo(new Vector2(144f, 76f)));
+            Assert.That(next.pivot, Is.EqualTo(new Vector2(0.75f, 0.78f)));
+
+            view.LayoutForViewportAspect(0.6001f);
+            Assert.That(view.Panel.rect.height, Is.EqualTo(256f));
+            Assert.That(view.Panel.anchoredPosition.y + view.Panel.rect.yMin, Is.EqualTo(10f));
+            Assert.That(view.Body.rectTransform.rect.height, Is.EqualTo(116f));
+            Assert.That(next.sizeDelta, Is.EqualTo(new Vector2(64f, 26f)));
+            Assert.That(next.pivot, Is.EqualTo(new Vector2(0.5f, 0.5f)));
+
+            view.LayoutForViewportAspect(320f / 800f);
+            Assert.That(view.Pager.FullText, Is.EqualTo(body));
+            Assert.That(view.Step, Is.EqualTo(step));
+        }
+
+        private static void AssertRevealedSteleBodyFits(Text pageText)
+        {
+            Assert.That(pageText.text, Is.Not.Empty);
+            Rect rect = pageText.rectTransform.rect;
+            var settings = pageText.GetGenerationSettings(rect.size);
+            settings.resizeTextForBestFit = false;
+            settings.fontSize = pageText.fontSize;
+            settings.scaleFactor = 1f;
+            settings.horizontalOverflow = HorizontalWrapMode.Wrap;
+            settings.verticalOverflow = VerticalWrapMode.Overflow;
+            using (var generator = new TextGenerator())
+                Assert.That(generator.GetPreferredHeight(pageText.text, settings),
+                    Is.GreaterThan(0f).And.LessThanOrEqualTo(rect.height + 0.5f),
+                    "Every revealed portrait stele page fits its actual native text rectangle.");
         }
 
         private static void ClickNarrowSteleControl(Canvas canvas, Button[] choices, Button activate,

@@ -187,9 +187,9 @@ namespace Rpg.Tests.Editor
                 {
                     (view.HeadingText, 8, "Heading"),
                     (view.Pager.PageText, 8, "PageText"),
-                    (choiceLabels[0], 8, "Choice0"),
-                    (choiceLabels[1], 8, "Choice1"),
-                    (choiceLabels[2], 8, "Choice2")
+                    (choiceLabels[0], 11, "Choice0"),
+                    (choiceLabels[1], 11, "Choice1"),
+                    (choiceLabels[2], 11, "Choice2")
                 });
             RpgFrameCapture.CaptureOverlayCanvasAt(
                 canvas, "m00-hanqiao-portrait-choices" + suffix, 320, 800);
@@ -235,6 +235,24 @@ namespace Rpg.Tests.Editor
             view.ContinueButton.onClick.Invoke();
             while (view.Pager.IsReading)
                 view.Pager.NextButton.onClick.Invoke();
+
+            // The bridge follow-up has the longest localized choice labels.
+            // Check actual glyph fit and targets before activating either answer.
+            Assert.That(choiceButtons[0].gameObject.activeInHierarchy, Is.True);
+            Assert.That(choiceButtons[1].gameObject.activeInHierarchy, Is.True);
+            Assert.That(choiceButtons[2].gameObject.activeInHierarchy, Is.False);
+            AssertNativePortraitRender(canvas,
+                new[] { choiceButtons[0], choiceButtons[1] },
+                new[]
+                {
+                    (view.HeadingText, 8, "FollowupHeading"),
+                    (view.Pager.PageText, 8, "FollowupText"),
+                    (choiceLabels[0], 11, "FollowupChoice0"),
+                    (choiceLabels[1], 11, "FollowupChoice1")
+                });
+            RpgFrameCapture.CaptureOverlayCanvasAt(
+                canvas, "m00-hanqiao-portrait-followup-choices" + suffix, 320, 800);
+
             choiceButtons[0].onClick.Invoke();
             while (view.Pager.IsReading)
                 view.Pager.NextButton.onClick.Invoke();

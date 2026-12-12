@@ -31,7 +31,7 @@ namespace Rpg.Runtime
         private readonly M07ExtractionNightSession session;
         private readonly int defaultBoardedCount;
         private readonly int fallbackBoardedCount;
-        private readonly M07YidaChoice defaultYidaChoice;
+        private M07YidaChoice selectedYidaChoice;
         private readonly Func<bool> taoJiRescuedInScene;
         private Action<M07LiangChoice, M07YidaChoice> onRollCallConfirmed;
         private Action onReturnVoyageFinished;
@@ -66,6 +66,11 @@ namespace Rpg.Runtime
         public Button LiangStayButton => choiceButtons[0];
         public Button LiangPersuadeButton => choiceButtons[1];
         public Button LiangForceButton => choiceButtons[2];
+        public Button YidaChoiceButton => choiceButtons[3];
+        public bool CanHandYidaToInspector =>
+            session.ExecutedRoute == M07ExecutedRoute.OfficialHandover ||
+            session.ExecutedRoute == M07ExecutedRoute.FallbackOfficialHandover;
+        public M07YidaChoice SelectedYidaChoice => ResolveEffectiveYidaChoice();
         /// <summary>
         /// The fog-sea card the voyage home is shown on (null before the
         /// voyage). Presentation only; no FogListeningSession drives it.
@@ -104,7 +109,9 @@ namespace Rpg.Runtime
 
             this.defaultBoardedCount = defaultBoardedCount;
             this.fallbackBoardedCount = fallbackBoardedCount;
-            this.defaultYidaChoice = defaultYidaChoice;
+            if (!Enum.IsDefined(typeof(M07YidaChoice), defaultYidaChoice))
+                throw new ArgumentOutOfRangeException(nameof(defaultYidaChoice));
+            this.selectedYidaChoice = defaultYidaChoice;
             this.taoJiRescuedInScene = taoJiRescuedInScene;
             this.onReturnVoyageFinished = onReturnVoyageFinished;
 
@@ -200,30 +207,30 @@ namespace Rpg.Runtime
             }
             portraitLayout = portrait;
 
-            float height = portrait ? 820f : 264f;
+            float height = portrait ? 844f : 264f;
             panel.sizeDelta = panelBorder.sizeDelta = new Vector2(904f, height);
             panelBacking.sizeDelta = new Vector2(900f, height - 4f);
             panel.anchoredPosition = new Vector2(0f, height * 0.5f + 10f);
 
-            SetRect(heading.rectTransform, portrait ? -80f : -40f, portrait ? 360f : 106f,
+            SetRect(heading.rectTransform, portrait ? -80f : -40f, portrait ? 372f : 106f,
                 portrait ? 682f : 762f, portrait ? 56f : 28f);
             SetType(heading, portrait ? 32 : 19);
 
-            SetRect(body.rectTransform, portrait ? 0f : -40f, portrait ? 148f : 28f,
+            SetRect(body.rectTransform, portrait ? 0f : -40f, portrait ? 160f : 28f,
                 portrait ? 842f : 762f, portrait ? 336f : 120f);
-            SetType(body, portrait ? 29 : 15);
+            LayoutReadingType();
 
             if (primaryIcon != null)
                 primaryIcon.rectTransform.anchoredPosition = portrait
-                    ? new Vector2(314f, 360f) : new Vector2(388f, 90f);
+                    ? new Vector2(314f, 372f) : new Vector2(388f, 90f);
             if (secondaryIcon != null)
                 secondaryIcon.rectTransform.anchoredPosition = portrait
-                    ? new Vector2(388f, 360f) : new Vector2(388f, 24f);
+                    ? new Vector2(388f, 372f) : new Vector2(388f, 24f);
 
             for (int i = 0; i < choiceButtons.Length; i++)
             {
                 float x = portrait ? 0f : (i % 2 == 0 ? -216f : 216f);
-                float y = portrait ? (-82f - 86f * i) : (i < 2 ? -54f : -100f);
+                float y = portrait ? (-106f - 86f * i) : (i < 2 ? -54f : -100f);
                 SetRect((RectTransform)choiceButtons[i].transform, x, y,
                     portrait ? 842f : 414f, portrait ? 72f : 36f);
                 SetType(choiceLabels[i], portrait ? 28 : 14);
@@ -234,9 +241,6 @@ namespace Rpg.Runtime
                 portrait ? 842f : 222f, portrait ? 72f : 36f);
             SetType(advanceLabel, portrait ? 28 : 15);
 
-            var next = pager.NextButton;
-            ((RectTransform)next.transform).sizeDelta = portrait
-                ? new Vector2(124f, 38f) : new Vector2(64f, 26f);
             LayoutNextCaption();
             LayoutVoyageSea();
             pager.Sync();
@@ -333,18 +337,48 @@ namespace Rpg.Runtime
             label.resizeTextMaxSize = size;
         }
 
+        private void LayoutReadingType()
+        {
+            bool portraitVoyage = portraitLayout &&
+                session.Stage == M07ExtractionStage.ReturnVoyage;
+            SetType(body, !portraitLayout ? 15 : portraitVoyage ? 32 : 29);
+            if (!portraitVoyage)
+                return;
+
+            // Preserve the original top edge while giving 32pt voyage text
+            // enough room before the separate Next footer. The pager still
+            // reserves its own 32-unit footer below this body.
+            RectTransform rect = body.rectTransform;
+            float top = rect.anchoredPosition.y +
+                rect.sizeDelta.y * (1f - rect.pivot.y);
+            rect.sizeDelta = new Vector2(rect.sizeDelta.x, 400f);
+            rect.anchoredPosition = new Vector2(rect.anchoredPosition.x,
+                top - rect.sizeDelta.y * (1f - rect.pivot.y));
+        }
+
         private void LayoutNextCaption()
         {
-            bool voyageCaption = portraitLayout && session.Stage == M07ExtractionStage.ReturnVoyage;
-            SetType(nextLabel, voyageCaption ? 27 : portraitLayout ? 24 : 14);
-            nextLabel.rectTransform.offsetMin = new Vector2(10f, voyageCaption ? 0f : 2f);
-            nextLabel.rectTransform.offsetMax = new Vector2(-10f, voyageCaption ? 0f : -2f);
+            bool portrait = portraitLayout;
+            bool voyageCaption = portrait && session.Stage == M07ExtractionStage.ReturnVoyage;
+            // Keep the extraction pager footer readable without changing the
+            // return-voyage caption or the legacy landscape control.
+            var target = (RectTransform)pager.NextButton.transform;
+            target.pivot = portrait ? new Vector2(0.75f, 0.78f) : new Vector2(0.5f, 0.5f);
+            target.sizeDelta = portrait ? new Vector2(144f, 76f) : new Vector2(64f, 26f);
+            SetType(nextLabel, voyageCaption ? 27 : portrait ? 30 : 14);
+            if (!voyageCaption)
+                nextLabel.resizeTextForBestFit = !portrait;
+            nextLabel.rectTransform.offsetMin = voyageCaption ? new Vector2(10f, 0f)
+                : portrait ? new Vector2(6f, 1f) : new Vector2(10f, 2f);
+            nextLabel.rectTransform.offsetMax = voyageCaption ? new Vector2(-10f, 0f)
+                : portrait ? new Vector2(-6f, -1f) : new Vector2(-10f, -2f);
         }
 
         public void Refresh()
         {
             if (disposed || IsDestroyedExternally()) return;
 
+            LayoutReadingType();
             LayoutNextCaption();
             bool zh = RpgUiLocalization.Language == RpgUiLocalization.Chinese;
             Font font = RpgUiLocalization.ResolveUiTextFont();
@@ -400,7 +434,9 @@ namespace Rpg.Runtime
                         ? "你把鲁斯逼进了账房。他没有去拔武器，坐在桌子后面，先给你倒了一杯热茶。\n鲁斯：“路上晕不晕船？”\n你没有接那杯茶。他把账本翻开，转过来推到你面前。口粮单价一行一行，后面一栏写着“损耗”，每个死去的矿工占一行。你在里面看见了老张。\n鲁斯：“你们要把人带走，明年谁给留下的人付粮？”\n你答不上来。他也没有等你答，把账本推向炭盆，火苗一下子窜了起来。\n这一本烧了也不算什么。矿工有自己记的账，船上有船单，伊蕾手里有监察副本。可撤离的窗口在一点一点缩短，你只来得及做一件事。"
                         : "You have Rus cornered in the ledger office. He does not reach for a weapon. He sits behind his desk and pours you a cup of hot tea first.\nRus: \"Did the crossing turn your stomach?\"\nYou leave the tea where it is. He opens the ledger, turns it around and slides it across. Ration prices, line after line; then a column headed \"losses\", one line for every miner who died. Old Zhang is in it.\nRus: \"You take these people away. Who pays grain for the ones left behind next year?\"\nYou have no answer. He does not wait for one. He pushes the ledger toward the brazier and the flames leap up.\nOne burned book changes little. The miners kept their own accounts, the boats have manifests, Yi Lei holds the inspection copy. But the window is closing, and you have time for one thing.";
                     ShowChoice(0, zh ? "扣下鲁斯，从火里抢出账本" : "Seize Rus, pull the ledger out");
-                    ShowChoice(1, zh ? "放走鲁斯，先护船（账本烧掉一半）" : "Let Rus go; guard the boats (ledger burns)");
+                    ShowChoice(1, RpgChoiceConsequences.Label(
+                        zh ? "放走鲁斯，先护船" : "Let Rus go; guard the boats",
+                        zh ? "账本烧掉一半" : "ledger burns", zh));
                     ShowChoice(2, zh ? "抢出账本，让他丢掉矿务合同" : "Save the ledger; he loses the contract");
                     ShowChoice(3, zh ? "抢出账本，任他躲进庇护所" : "Save the ledger; he runs for shelter");
                     RpgInputAdapter.KeepDialogFocus(canvasObject.transform, ReadingFocus(choiceButtons[0]));
@@ -440,7 +476,10 @@ namespace Rpg.Runtime
                             : "\nYida stands at the edge of the pier. No one has called his name. He walks over anyway.\nYida: \"I'm on that roster too. That gate back there, I opened it.\"\nShen Li: \"Uncle Liang.\"\nUncle Liang: \"Here. —I'm not going. I married a Seran widow in the camp, I have two grandchildren, and somebody here keeps a meal for me.\"\nBehind him stands a Seran woman holding two children by the hand.");
                     ShowChoice(0, zh ? "好，留在岛上保重。" : "All right. Stay well here.", !submittingRollCall);
                     ShowChoice(1, zh ? "船上还有空位，跟我们走一趟？" : "There's a berth. Come with us a while?", !submittingRollCall);
-                    ShowChoice(2, zh ? "强行带他上船（沈砾会拦）" : "Force him aboard (Shen Li objects)", !submittingRollCall);
+                    ShowChoice(2, RpgChoiceConsequences.Label(
+                        zh ? "强行带他上船" : "Force him aboard",
+                        zh ? "沈砾会拦" : "Shen Li objects", zh), !submittingRollCall);
+                    ShowChoice(3, FormatYidaChoiceLabel(zh, ResolveEffectiveYidaChoice()), !submittingRollCall);
                     if (!submittingRollCall)
                         RpgInputAdapter.KeepDialogFocus(canvasObject.transform, ReadingFocus(choiceButtons[0]));
                     break;
@@ -557,6 +596,45 @@ namespace Rpg.Runtime
                 RpgStoryArtResolver.ApplyPixelSprite(secondaryIcon, secondary);
         }
 
+        private M07YidaChoice ResolveEffectiveYidaChoice()
+        {
+            if (selectedYidaChoice == M07YidaChoice.HandToInspector && !CanHandYidaToInspector)
+                return M07YidaChoice.TakeAlong;
+            return selectedYidaChoice;
+        }
+
+        private void CycleYidaChoice()
+        {
+            M07YidaChoice current = ResolveEffectiveYidaChoice();
+            if (current == M07YidaChoice.TakeAlong)
+            {
+                selectedYidaChoice = CanHandYidaToInspector
+                    ? M07YidaChoice.HandToInspector
+                    : M07YidaChoice.LeaveBehind;
+            }
+            else if (current == M07YidaChoice.HandToInspector)
+            {
+                selectedYidaChoice = M07YidaChoice.LeaveBehind;
+            }
+            else
+            {
+                selectedYidaChoice = M07YidaChoice.TakeAlong;
+            }
+        }
+
+        private static string FormatYidaChoiceLabel(bool zh, M07YidaChoice choice)
+        {
+            switch (choice)
+            {
+                case M07YidaChoice.TakeAlong:
+                    return zh ? "易达：带他上船（点击切换）" : "Yida: Take aboard (switch)";
+                case M07YidaChoice.HandToInspector:
+                    return zh ? "易达：交镜湾监察方（点击切换）" : "Yida: Hand to inspectors (switch)";
+                default:
+                    return zh ? "易达：不带他走（点击切换）" : "Yida: Leave behind (switch)";
+            }
+        }
+
         private void ShowChoice(int index, string text, bool interactable = true)
         {
             choiceLabels[index].text = text;
@@ -599,6 +677,15 @@ namespace Rpg.Runtime
                 return;
             }
 
+            if (session.Stage == M07ExtractionStage.DockRollCall && !submittingRollCall && index == 3)
+            {
+                CycleYidaChoice();
+                choiceLabels[3].text = FormatYidaChoiceLabel(
+                    RpgUiLocalization.Language == RpgUiLocalization.Chinese, ResolveEffectiveYidaChoice());
+                RpgInputAdapter.KeepDialogFocus(canvasObject.transform, choiceButtons[3]);
+                return;
+            }
+
             if (session.Stage == M07ExtractionStage.DockRollCall && !submittingRollCall && index >= 0 && index <= 2)
             {
                 M07LiangChoice liang = (M07LiangChoice)(index + 1);
@@ -606,7 +693,7 @@ namespace Rpg.Runtime
                 Refresh();
                 try
                 {
-                    onRollCallConfirmed?.Invoke(liang, defaultYidaChoice);
+                    onRollCallConfirmed?.Invoke(liang, ResolveEffectiveYidaChoice());
                     if (session.Stage != M07ExtractionStage.DockRollCall)
                         onRollCallConfirmed = null;
                 }

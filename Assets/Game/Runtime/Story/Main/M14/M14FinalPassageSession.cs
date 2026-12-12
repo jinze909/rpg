@@ -185,6 +185,11 @@ namespace Rpg.Runtime
 
             if (outcome != M14AyuanOutcome.Safe && !Departure.CanAyuanSufferHighRiskOutcome)
                 return false;
+            // Once A Yuan holds an unsupported post after informed consent, the
+            // missed withdrawal window leaves only the script's two outcomes:
+            // dragged back badly hurt, or lost holding the passage.
+            if (outcome == M14AyuanOutcome.Safe && Departure.CanAyuanSufferHighRiskOutcome)
+                return false;
 
             // Keep the original census and outcome fixed across synchronous
             // storage callbacks, including the first write and final readback.

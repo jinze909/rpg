@@ -649,6 +649,36 @@ namespace Rpg.Runtime
                 RpgSaveSealToastDirector.Instance?.ShowToast(SaveSealKind.Saved);
         }
 
+        // Story exits are safe points: silently replace slot 0, then read the
+        // file back before announcing that the automatic checkpoint exists.
+        // Unlike the player's manual Save button, this path never asks for an
+        // overwrite confirmation and never prevents returning to the title.
+        private void SaveCheckpointAfterStoryReturn()
+        {
+            checkpointSaved = false;
+            checkpointReadFailed = false;
+            confirmCheckpointOverwrite = confirmCheckpointLoad = false;
+            if (checkpointLoading || !Maki.Initialized || !ORK.Initialized ||
+                Maki.Game?.Variables == null)
+                return;
+
+            HideCheckpointSeal();
+            var saves = Maki.SaveGame;
+            try
+            {
+                saves.Save(0);
+                checkpointSaved = saves.FileExists(0) && CanReadCheckpoint(saves.LoadFile(0));
+            }
+            catch (System.Exception ex)
+            {
+                Debug.LogWarning("Automatic ORK checkpoint save failed: " + ex.Message);
+            }
+
+            RefreshCheckpointControls();
+            if (checkpointSaved)
+                RpgSaveSealToastDirector.Instance?.ShowToast(SaveSealKind.Saved);
+        }
+
         private static void HideCheckpointSeal()
         {
             var toast = RpgSaveSealToastDirector.Instance;
@@ -1111,6 +1141,7 @@ namespace Rpg.Runtime
                         lastOpeningExitFrame = Time.frameCount;
                         currentMemorial = null;
                         entryCanvas.gameObject.SetActive(true);
+                        SaveCheckpointAfterStoryReturn();
                         RefreshContinueOffer();
                         if (EventSystem.current != null)
                             EventSystem.current.SetSelectedGameObject(DefaultStoryButton.gameObject);
@@ -1119,6 +1150,7 @@ namespace Rpg.Runtime
                 }
                 entryCanvas.gameObject.SetActive(true);
                 RpgInputAdapter.SetEntryContext();
+                SaveCheckpointAfterStoryReturn();
                 RefreshContinueOffer();
                 if (EventSystem.current != null)
                     EventSystem.current.SetSelectedGameObject(DefaultStoryButton.gameObject);
@@ -1132,14 +1164,15 @@ namespace Rpg.Runtime
         private Button DefaultStoryButton => continueButton != null ? continueButton : prologueButton;
 
         /// <summary>
-        /// "Begin the story": straight into S00, or, when a saved story could
-        /// be continued, first ask whether to start over.
+        /// "Begin the story": straight into S00 unless the new voyage would
+        /// overwrite existing outbound progress, even when it cannot resume.
         /// </summary>
         public void BeginStoryFromTitle()
         {
             if (!CanOpenStory)
                 return;
-            if (ReturnStoryResume.Evaluate() != ReturnStoryResumePoint.None)
+            var variables = Maki.Initialized ? Maki.Game?.Variables : null;
+            if (variables != null && ReturnOpeningContinuation.HasPreviousOutboundFacts(key => variables.GetInt(key)))
             {
                 OpenStartOverConfirmation();
                 return;
@@ -1200,6 +1233,7 @@ namespace Rpg.Runtime
                 Destroy(finished.gameObject);
             entryCanvas.gameObject.SetActive(true);
             RpgInputAdapter.SetEntryContext();
+            SaveCheckpointAfterStoryReturn();
             RefreshContinueOffer();
             if (EventSystem.current != null)
                 EventSystem.current.SetSelectedGameObject(DefaultStoryButton.gameObject);
@@ -1357,8 +1391,8 @@ namespace Rpg.Runtime
             Font font = RpgUiLocalization.PresentationFont(englishFont);
             startOverMessage.font = startOverConfirmText.font = startOverBackText.font = font;
             startOverMessage.text = zh
-                ? "从头开始会覆盖你出海之后的进度。确定吗？"
-                : "Starting over will overwrite your progress after the voyage out. Are you sure?";
+                ? "旧航次进度会在进入陆钧营地时清除。仍要从头开始吗？"
+                : "Your previous voyage progress is cleared when you enter Lu Jun's camp. Start over?";
             startOverConfirmText.text = zh ? "从头开始" : "Start over";
             startOverBackText.text = zh ? "返回" : "Back";
         }

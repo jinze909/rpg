@@ -167,24 +167,46 @@ namespace Rpg.Tests.Editor
             Assert.That(view.AuthoredPanel.sizeDelta, Is.EqualTo(new Vector2(960f, 1800f)));
             Assert.That(view.HeadingText.fontSize, Is.EqualTo(32));
             Assert.That(view.DialogueText.fontSize, Is.EqualTo(26));
-            Assert.That(((RectTransform)view.ProgressButton.transform).sizeDelta,
-                Is.EqualTo(new Vector2(840f, 104f)));
-            AssertNativePortraitRender(canvas,
+            var progressRect = (RectTransform)view.ProgressButton.transform;
+            var bodyRect = view.DialogueText.rectTransform;
+            Assert.That(progressRect.sizeDelta, Is.EqualTo(new Vector2(840f, 104f)));
+            Assert.That(progressRect.anchoredPosition.y, Is.EqualTo(240f));
+            Assert.That(bodyRect.anchoredPosition.y + bodyRect.rect.yMax, Is.EqualTo(690f));
+            Assert.That(bodyRect.anchoredPosition.y + bodyRect.rect.yMin -
+                (progressRect.anchoredPosition.y + progressRect.rect.yMax), Is.EqualTo(28f));
+            RpgFrameCapture.CaptureOverlayCanvasAt(
+                canvas, "m01-west-lane-portrait-door" + suffix, 320, 800);
+            AssertNativeChoiceRender(canvas,
                 new[] { view.ProgressButton },
                 new[]
                 {
                     (view.HeadingText, 8, "Heading"),
                     (view.DialogueText, 8, "Dialogue"),
                     (progressLabel, 8, "ProgressButton")
-                });
+                }, click: view.ProgressButton);
+            Assert.That(view.Stage, Is.EqualTo(M01WestLaneStage.AtIronBox));
+            Assert.That(deliveredCount, Is.Zero, "Knocking does not record a pension decision.");
+            Assert.That(progressRect.anchoredPosition.y, Is.EqualTo(118f));
+            Assert.That(bodyRect.sizeDelta, Is.EqualTo(new Vector2(840f, 470f)));
+            Assert.That(bodyRect.anchoredPosition.y + bodyRect.rect.yMax, Is.EqualTo(690f));
+            Assert.That(bodyRect.anchoredPosition.y + bodyRect.rect.yMin -
+                (progressRect.anchoredPosition.y + progressRect.rect.yMax), Is.EqualTo(50f));
+            Assert.That(progressRect.anchoredPosition.y + progressRect.rect.yMax,
+                Is.LessThan(240f + progressRect.rect.yMin), "A second tap at the old door action cannot open the box.");
+            AssertNativeChoiceRender(canvas, new[] { view.ProgressButton }, new[]
+            {
+                (view.HeadingText, 8, "Heading"),
+                (view.DialogueText, 8, "Dialogue"),
+                (progressLabel, 8, "ProgressButton")
+            });
             RpgFrameCapture.CaptureOverlayCanvasAt(
-                canvas, "m01-west-lane-portrait-door" + suffix, 320, 800);
+                canvas, "m01-west-lane-portrait-after-knock" + suffix, 320, 800);
 
             // Stage 3: ChoosingPension (longest dialogue + 4 choice buttons).
             view.ProgressButton.onClick.Invoke();
-            view.ProgressButton.onClick.Invoke();
             Assert.That(view.Stage, Is.EqualTo(M01WestLaneStage.ChoosingPension));
-            AssertNativePortraitRender(canvas,
+            Assert.That(bodyRect.sizeDelta, Is.EqualTo(new Vector2(840f, 860f)));
+            AssertNativeChoiceRender(canvas,
                 choiceButtons,
                 new[]
                 {
@@ -198,7 +220,7 @@ namespace Rpg.Tests.Editor
             RpgFrameCapture.CaptureOverlayCanvasAt(
                 canvas, "m01-west-lane-portrait-choices" + suffix, 320, 800);
 
-            // Restore 16:9 legacy layout and verify exact legacy metrics.
+            // Restore 16:9 and verify the wide panel, including its choice/border separation.
             view.LayoutForViewportAspect(16f / 9f);
             Assert.That(view.AuthoredPanel.sizeDelta, Is.EqualTo(new Vector2(960f, 540f)));
             Assert.That(view.StageIcon.rectTransform.anchoredPosition, Is.EqualTo(new Vector2(-346f, 69f)));
@@ -212,11 +234,34 @@ namespace Rpg.Tests.Editor
             Assert.That(view.DialogueText.alignment, Is.EqualTo(TextAnchor.MiddleLeft));
             Assert.That(view.DialogueText.fontSize, Is.EqualTo(19));
             Assert.That(((RectTransform)choiceButtons[0].transform).anchoredPosition, Is.EqualTo(new Vector2(0f, -72f)));
-            Assert.That(((RectTransform)choiceButtons[0].transform).sizeDelta, Is.EqualTo(new Vector2(830f, 48f)));
+            var paper = view.AuthoredPanel.Find("M01 West Lane canvas paper") as RectTransform;
+            Assert.That(paper, Is.Not.Null);
+            Assert.That(paper.sizeDelta, Is.EqualTo(new Vector2(920f, 515f)));
+            float previousBottom = view.DialogueText.rectTransform.anchoredPosition.y -
+                view.DialogueText.rectTransform.sizeDelta.y * 0.5f;
+            for (int index = 0; index < choiceButtons.Length; index++)
+            {
+                var button = (RectTransform)choiceButtons[index].transform;
+                float top = button.anchoredPosition.y + button.sizeDelta.y * 0.5f;
+                float bottom = button.anchoredPosition.y - button.sizeDelta.y * 0.5f;
+                Assert.That(button.sizeDelta, Is.EqualTo(new Vector2(830f, 44f)));
+                Assert.That(previousBottom - top, Is.GreaterThanOrEqualTo(index == 0 ? 3f : 8f));
+                Assert.That(bottom - (paper.anchoredPosition.y - paper.sizeDelta.y * 0.5f),
+                    Is.GreaterThanOrEqualTo(7f), button.name + " must not cover the paper frame.");
+                previousBottom = bottom;
+            }
             Assert.That(choiceLabels[0].fontSize, Is.EqualTo(17));
             Assert.That(((RectTransform)view.ProgressButton.transform).anchoredPosition, Is.EqualTo(new Vector2(0f, -199f)));
             Assert.That(((RectTransform)view.ProgressButton.transform).sizeDelta, Is.EqualTo(new Vector2(360f, 50f)));
             Assert.That(progressLabel.fontSize, Is.EqualTo(17));
+            AssertNativeChoiceRender(canvas, choiceButtons,
+                new[]
+                {
+                    (choiceLabels[0], 14, "WideChoice0"),
+                    (choiceLabels[1], 14, "WideChoice1"),
+                    (choiceLabels[2], 14, "WideChoice2"),
+                    (choiceLabels[3], 14, "WideChoice3")
+                }, width: 960, height: 540, minControlHeight: 43f, inactivePaperEdge: paper);
             RpgFrameCapture.CaptureOverlayCanvasAt(
                 canvas, "m01-west-lane-legacy-layout" + suffix, 960, 540);
 
@@ -224,7 +269,7 @@ namespace Rpg.Tests.Editor
             view.LayoutForViewportAspect(320f / 800f);
             choiceButtons[2].onClick.Invoke();
             Assert.That(view.Stage, Is.EqualTo(M01WestLaneStage.Concluded));
-            AssertNativePortraitRender(canvas,
+            AssertNativeChoiceRender(canvas,
                 new[] { view.ProgressButton },
                 new[]
                 {
@@ -237,13 +282,19 @@ namespace Rpg.Tests.Editor
             Assert.That(deliveredChoice, Is.EqualTo(M01PensionChoice.RequestMissingReturnReview));
         }
 
-        private static void AssertNativePortraitRender(
+        private static void AssertNativeChoiceRender(
             Canvas canvas,
             Button[] controls,
-            (Text label, int minRenderedPx, string fieldName)[] labels)
+            (Text label, int minRenderedPx, string fieldName)[] labels, Button click = null,
+            int width = 320, int height = 800, float minControlHeight = 23.5f,
+            RectTransform inactivePaperEdge = null)
         {
             if (SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.Null)
+            {
+                if (click != null)
+                    click.onClick.Invoke();
                 return;
+            }
             var scaler = canvas.GetComponent<CanvasScaler>();
             var raycaster = canvas.GetComponent<GraphicRaycaster>();
             var oldActive = RenderTexture.active;
@@ -252,12 +303,12 @@ namespace Rpg.Tests.Editor
             float oldDistance = canvas.planeDistance;
             float oldScale = canvas.scaleFactor;
             bool oldScaler = scaler.enabled;
-            var probeObject = new GameObject("M01 West Lane 320x800 canvas raycast", typeof(Camera));
+            var probeObject = new GameObject($"M01 West Lane {width}x{height} canvas raycast", typeof(Camera));
             var camera = probeObject.GetComponent<Camera>();
             RenderTexture target = null;
             try
             {
-                target = RenderTexture.GetTemporary(320, 800, 24);
+                target = RenderTexture.GetTemporary(width, height, 24);
                 camera.enabled = false;
                 camera.clearFlags = CameraClearFlags.SolidColor;
                 camera.cullingMask = 1 << canvas.gameObject.layer;
@@ -268,8 +319,8 @@ namespace Rpg.Tests.Editor
                 canvas.worldCamera = camera;
                 canvas.planeDistance = 1f;
                 scaler.enabled = false;
-                canvas.scaleFactor = Mathf.Min(320f / scaler.referenceResolution.x,
-                    800f / scaler.referenceResolution.y);
+                canvas.scaleFactor = Mathf.Min(width / scaler.referenceResolution.x,
+                    height / scaler.referenceResolution.y);
                 Canvas.ForceUpdateCanvases();
                 camera.Render();
 
@@ -277,13 +328,18 @@ namespace Rpg.Tests.Editor
                 var hits = new List<RaycastResult>();
                 var data = new PointerEventData(EventSystem.current)
                     { button = PointerEventData.InputButton.Left };
+                Vector2? clickPoint = null;
                 foreach (var button in controls)
                 {
+                    if (inactivePaperEdge != null)
+                        Assert.That(button.IsInteractable(), Is.True, button.name + " must accept wide input.");
                     ((RectTransform)button.transform).GetWorldCorners(corners);
                     Vector2 low = RectTransformUtility.WorldToScreenPoint(camera, corners[0]);
                     Vector2 high = RectTransformUtility.WorldToScreenPoint(camera, corners[2]);
-                    Assert.That(low.x >= 0f && high.x <= 320f && low.y >= 0f && high.y <= 800f &&
-                        high.y - low.y >= 23.5f, Is.True, button.name + " must fit the evidence viewport.");
+                    Assert.That(low.x >= 0f && high.x <= width && low.y >= 0f && high.y <= height &&
+                        high.y - low.y >= minControlHeight, Is.True, button.name + " must fit the evidence viewport.");
+                    if (button == click)
+                        clickPoint = new Vector2((low.x + high.x) * 0.5f, low.y + 1f);
                     foreach (float y in new[] { low.y + 1f, high.y - 1f })
                     {
                         data.position = new Vector2((low.x + high.x) * 0.5f, y);
@@ -295,6 +351,28 @@ namespace Rpg.Tests.Editor
                     }
                 }
 
+                // A pointer one pixel inside the brass divider must not
+                // select the last answer (or any other choice).
+                if (inactivePaperEdge != null)
+                {
+                    inactivePaperEdge.GetWorldCorners(corners);
+                    Vector2 left = RectTransformUtility.WorldToScreenPoint(camera, corners[0]);
+                    Vector2 right = RectTransformUtility.WorldToScreenPoint(camera, corners[3]);
+                    data.position = new Vector2((left.x + right.x) * 0.5f, left.y + 1f);
+                    Assert.That(data.position.x >= 0f && data.position.x < width &&
+                        data.position.y >= 0f && data.position.y < height,
+                        Is.True, "The divider probe must be inside the evidence viewport.");
+                    hits.Clear();
+                    raycaster.Raycast(data, hits);
+                    foreach (RaycastResult result in hits)
+                    {
+                        GameObject handler = ExecuteEvents.GetEventHandler<IPointerClickHandler>(result.gameObject);
+                        foreach (var button in controls)
+                            Assert.That(handler, Is.Not.SameAs(button.gameObject),
+                                button.name + " must not respond to a pointer on the paper divider.");
+                    }
+                }
+
                 foreach (var (label, minRenderedPx, fieldName) in labels)
                 {
                     var actual = label.cachedTextGenerator;
@@ -302,7 +380,7 @@ namespace Rpg.Tests.Editor
                         ? actual.fontSizeUsedForBestFit
                         : Mathf.RoundToInt(label.fontSize * canvas.scaleFactor);
                     Assert.That(renderedFontPx, Is.GreaterThanOrEqualTo(minRenderedPx),
-                        fieldName + " rendered font size must reach portrait readability floor.");
+                        fieldName + " rendered font size must reach the evidence viewport readability floor.");
                     var settings = label.GetGenerationSettings(label.rectTransform.rect.size);
                     settings.resizeTextForBestFit = false;
                     settings.fontSize = label.resizeTextForBestFit
@@ -313,7 +391,26 @@ namespace Rpg.Tests.Editor
                     Assert.That(unclipped.Populate(label.text, settings), Is.True, fieldName);
                     Assert.That(actual.characterCountVisible, Is.GreaterThan(0), fieldName);
                     Assert.That(actual.characterCountVisible, Is.EqualTo(unclipped.characterCountVisible),
-                        fieldName + " must render unclipped at portrait size.");
+                        fieldName + " must render unclipped at the evidence viewport size.");
+                }
+
+                if (click != null)
+                {
+                    Assert.That(clickPoint.HasValue, Is.True);
+                    data.position = clickPoint.Value;
+                    hits.Clear();
+                    raycaster.Raycast(data, hits);
+                    Assert.That(hits, Is.Not.Empty);
+                    var handler = ExecuteEvents.GetEventHandler<IPointerClickHandler>(hits[0].gameObject);
+                    Assert.That(handler, Is.SameAs(click.gameObject));
+                    Assert.That(ExecuteEvents.Execute(handler, data, ExecuteEvents.pointerClickHandler), Is.True);
+                    Canvas.ForceUpdateCanvases();
+                    hits.Clear();
+                    raycaster.Raycast(data, hits);
+                    Assert.That(hits.Count == 0 ? null :
+                        ExecuteEvents.GetEventHandler<IPointerClickHandler>(hits[0].gameObject),
+                        Is.Not.SameAs(click.gameObject),
+                        "Reusing the old knock point must not hit the iron-box action.");
                 }
             }
             finally

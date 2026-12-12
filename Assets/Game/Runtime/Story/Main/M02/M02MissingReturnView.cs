@@ -170,6 +170,7 @@ namespace Rpg.Runtime
                 // to Han Qiao while he speaks.
                 pager.SpeakerPages = true;
                 pager.ReserveNextControlFooter = true;
+                ApplyOnLocationNextControlLayout(onLocationBodySize == OnLocationPortraitTextSize);
                 pager.HoldChoices(requestButton, stampButton);
             }
             Refresh();
@@ -194,15 +195,16 @@ namespace Rpg.Runtime
             if (float.IsNaN(aspect) || float.IsInfinity(aspect) || aspect <= 0f)
                 return;
             RpgUiTheme.ApplyViewportAspectScale(authoredView, aspect);
+            bool portrait = aspect <= NarrowPortraitAspect;
             if (OnLocation)
             {
-                int bodySize = aspect <= NarrowPortraitAspect
-                    ? OnLocationPortraitTextSize : OnLocationTextSize;
+                int bodySize = portrait ? OnLocationPortraitTextSize : OnLocationTextSize;
                 if (bodySize == onLocationBodySize)
                     return;
 
                 onLocationBodySize = bodySize;
                 narrative.fontSize = narrative.resizeTextMaxSize = bodySize;
+                ApplyOnLocationNextControlLayout(portrait);
                 if (pager != null)
                 {
                     pager.Sync();
@@ -215,7 +217,6 @@ namespace Rpg.Runtime
                 return;
             }
 
-            bool portrait = aspect <= NarrowPortraitAspect;
             if (portraitLayout == portrait)
                 return;
             portraitLayout = portrait;
@@ -262,6 +263,22 @@ namespace Rpg.Runtime
         {
             rect.anchoredPosition = new Vector2(x, y);
             rect.sizeDelta = new Vector2(width, height);
+        }
+
+        private void ApplyOnLocationNextControlLayout(bool portrait)
+        {
+            if (pager == null || pager.NextButton == null)
+                return;
+            var nextRect = (RectTransform)pager.NextButton.transform;
+            nextRect.pivot = portrait ? new Vector2(0.75f, 0.65f) : new Vector2(0.5f, 0.5f);
+            nextRect.sizeDelta = portrait ? new Vector2(124f, 36f) : new Vector2(64f, 26f);
+            var nextLabel = pager.NextButton.GetComponentInChildren<Text>(true);
+            if (nextLabel != null)
+            {
+                SetType(nextLabel, portrait ? OnLocationPortraitTextSize : 14, !portrait);
+                nextLabel.rectTransform.offsetMin = portrait ? new Vector2(6f, 1f) : new Vector2(8f, 2f);
+                nextLabel.rectTransform.offsetMax = portrait ? new Vector2(-6f, -1f) : new Vector2(-8f, -2f);
+            }
         }
 
         private static void SetType(Text label, int size, bool bestFit)
@@ -319,9 +336,9 @@ namespace Rpg.Runtime
                     rows++;
             if (choicePanel != null)
             {
-                choicePanel.gameObject.SetActive(rows > 0);
-                // Earlier pages hide the held buttons; do not leave an empty opaque column.
-                choicePanel.GetComponent<CanvasGroup>().alpha = pager != null && pager.HasMorePages ? 0f : 1f;
+                // Hide the entire backing while the pager is holding the choices.
+                // Alpha alone left an empty column visible in the captured GameView.
+                choicePanel.gameObject.SetActive(rows > 0 && (pager == null || !pager.HasMorePages));
                 if (rows > 0)
                 {
                     Vector2 size = RpgUiTheme.ChoiceColumnSize(rows);
