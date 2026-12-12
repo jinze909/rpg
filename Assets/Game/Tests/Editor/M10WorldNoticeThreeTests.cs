@@ -49,6 +49,7 @@ namespace Rpg.Tests.Editor
                 M07LiangChoice.StayOnIsland,
                 M07YidaChoice.HandToInspector,
                 taoJiRescued: false), read, write), Is.True);
+            Assert.That(M07ExtractionFacts.TryRecordReturnVoyage(read, write), Is.True);
             Assert.That(M09BerthTableFacts.TryRecord(new M09BerthTableRecord(
                 totalBerths: 20,
                 pendingNames: 23,

@@ -112,6 +112,13 @@ namespace Rpg.Runtime
 
         public ReturnFinaleStage EvaluateNextStage()
         {
+            // Act-3 is downstream of the completed M07 return voyage, not
+            // merely a saved M09 berth table. Old or torn saves must not
+            // bypass the return-voyage gate through the finale command hub.
+            if (!M07ExtractionFacts.TryRead(getInt, out M07ExtractionRecord? m07) || !m07.HasValue ||
+                !M07ExtractionFacts.TryReadReturnVoyage(getInt, out M07ReturnVoyageOutcome voyage) ||
+                voyage == M07ReturnVoyageOutcome.NotPlayed)
+                return ReturnFinaleStage.None;
             if (!M09BerthTableFacts.TryRead(getInt, out M09BerthTableRecord? m09) || !m09.HasValue)
                 return ReturnFinaleStage.None;
             if (!M10AssemblyFacts.TryRead(getInt, out M10AssemblyRecord? m10) || !m10.HasValue)
