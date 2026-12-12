@@ -434,7 +434,9 @@ namespace Rpg.Runtime
                         ? "你把鲁斯逼进了账房。他没有去拔武器，坐在桌子后面，先给你倒了一杯热茶。\n鲁斯：“路上晕不晕船？”\n你没有接那杯茶。他把账本翻开，转过来推到你面前。口粮单价一行一行，后面一栏写着“损耗”，每个死去的矿工占一行。你在里面看见了老张。\n鲁斯：“你们要把人带走，明年谁给留下的人付粮？”\n你答不上来。他也没有等你答，把账本推向炭盆，火苗一下子窜了起来。\n这一本烧了也不算什么。矿工有自己记的账，船上有船单，伊蕾手里有监察副本。可撤离的窗口在一点一点缩短，你只来得及做一件事。"
                         : "You have Rus cornered in the ledger office. He does not reach for a weapon. He sits behind his desk and pours you a cup of hot tea first.\nRus: \"Did the crossing turn your stomach?\"\nYou leave the tea where it is. He opens the ledger, turns it around and slides it across. Ration prices, line after line; then a column headed \"losses\", one line for every miner who died. Old Zhang is in it.\nRus: \"You take these people away. Who pays grain for the ones left behind next year?\"\nYou have no answer. He does not wait for one. He pushes the ledger toward the brazier and the flames leap up.\nOne burned book changes little. The miners kept their own accounts, the boats have manifests, Yi Lei holds the inspection copy. But the window is closing, and you have time for one thing.";
                     ShowChoice(0, zh ? "扣下鲁斯，从火里抢出账本" : "Seize Rus, pull the ledger out");
-                    ShowChoice(1, zh ? "放走鲁斯，先护船（账本烧掉一半）" : "Let Rus go; guard the boats (ledger burns)");
+                    ShowChoice(1, RpgChoiceConsequences.Label(
+                        zh ? "放走鲁斯，先护船" : "Let Rus go; guard the boats",
+                        zh ? "账本烧掉一半" : "ledger burns", zh));
                     ShowChoice(2, zh ? "抢出账本，让他丢掉矿务合同" : "Save the ledger; he loses the contract");
                     ShowChoice(3, zh ? "抢出账本，任他躲进庇护所" : "Save the ledger; he runs for shelter");
                     RpgInputAdapter.KeepDialogFocus(canvasObject.transform, ReadingFocus(choiceButtons[0]));
@@ -474,7 +476,9 @@ namespace Rpg.Runtime
                             : "\nYida stands at the edge of the pier. No one has called his name. He walks over anyway.\nYida: \"I'm on that roster too. That gate back there, I opened it.\"\nShen Li: \"Uncle Liang.\"\nUncle Liang: \"Here. —I'm not going. I married a Seran widow in the camp, I have two grandchildren, and somebody here keeps a meal for me.\"\nBehind him stands a Seran woman holding two children by the hand.");
                     ShowChoice(0, zh ? "好，留在岛上保重。" : "All right. Stay well here.", !submittingRollCall);
                     ShowChoice(1, zh ? "船上还有空位，跟我们走一趟？" : "There's a berth. Come with us a while?", !submittingRollCall);
-                    ShowChoice(2, zh ? "强行带他上船（沈砾会拦）" : "Force him aboard (Shen Li objects)", !submittingRollCall);
+                    ShowChoice(2, RpgChoiceConsequences.Label(
+                        zh ? "强行带他上船" : "Force him aboard",
+                        zh ? "沈砾会拦" : "Shen Li objects", zh), !submittingRollCall);
                     ShowChoice(3, FormatYidaChoiceLabel(zh, ResolveEffectiveYidaChoice()), !submittingRollCall);
                     if (!submittingRollCall)
                         RpgInputAdapter.KeepDialogFocus(canvasObject.transform, ReadingFocus(choiceButtons[0]));

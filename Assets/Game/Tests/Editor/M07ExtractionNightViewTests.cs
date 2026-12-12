@@ -632,5 +632,64 @@ namespace Rpg.Tests.Editor
                 Canvas.ForceUpdateCanvases();
             }
         }
+
+        [Test]
+        public void ChoiceConsequencesToggleControlsRusAndLiangParentheticals()
+        {
+            var root = new GameObject("M07 choice consequences toggle");
+            var values = new Dictionary<string, int>();
+            SeedVerifiedM06(values, M06RescuePlan.MinerShutdown, M05LetterDecision.TakePacket);
+            Func<string, int> read = Reader(values);
+            string previousLanguage = RpgUiLocalization.Language;
+            M07ExtractionNightView view = null;
+            using (new ChoiceConsequencesSetting(false))
+            {
+                try
+                {
+                    Assert.That(M07ExtractionNightSession.TryCreateFromSavedFacts(read, out var session), Is.True);
+                    view = new M07ExtractionNightView(root.transform, session, (_, __) => { });
+
+                    view.Pager.FinishAll();
+                    view.ExecutePlanButton.onClick.Invoke();
+                    view.Pager.FinishAll();
+                    view.AdvanceButton.onClick.Invoke();
+                    view.Pager.FinishAll();
+                    Assert.That(session.Stage, Is.EqualTo(M07ExtractionStage.RusLedgerConfrontation));
+
+                    Text rusFled = view.RusFledButton.GetComponentInChildren<Text>(true);
+                    RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                    Assert.That(rusFled.text, Is.EqualTo("放走鲁斯，先护船"));
+                    RpgChoiceConsequences.Set(true);
+                    Assert.That(rusFled.text, Is.EqualTo("放走鲁斯，先护船（账本烧掉一半）"));
+                    RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                    Assert.That(rusFled.text, Is.EqualTo("Let Rus go; guard the boats (ledger burns)"));
+                    RpgChoiceConsequences.Set(false);
+                    Assert.That(rusFled.text, Is.EqualTo("Let Rus go; guard the boats"));
+
+                    view.Pager.FinishAll();
+                    view.RusFledButton.onClick.Invoke();
+                    view.Pager.FinishAll();
+                    view.AdvanceButton.onClick.Invoke();
+                    view.Pager.FinishAll();
+                    Assert.That(session.Stage, Is.EqualTo(M07ExtractionStage.DockRollCall));
+
+                    Text liangForce = view.LiangForceButton.GetComponentInChildren<Text>(true);
+                    RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                    Assert.That(liangForce.text, Is.EqualTo("强行带他上船"));
+                    RpgChoiceConsequences.Set(true);
+                    Assert.That(liangForce.text, Is.EqualTo("强行带他上船（沈砾会拦）"));
+                    RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                    Assert.That(liangForce.text, Is.EqualTo("Force him aboard (Shen Li objects)"));
+                    RpgChoiceConsequences.Set(false);
+                    Assert.That(liangForce.text, Is.EqualTo("Force him aboard"));
+                }
+                finally
+                {
+                    view?.Dispose();
+                    RpgUiLocalization.SetLanguage(previousLanguage);
+                    UnityEngine.Object.DestroyImmediate(root);
+                }
+            }
+        }
     }
 }
