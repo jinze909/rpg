@@ -207,24 +207,24 @@ namespace Rpg.Runtime
             next.gameObject.SetActive(false);
             pager.HoldChoices(next);
             exit = Button(canvas.transform, "S00 return to Bootstrap",
-                new Vector2(388f, 232f), new Vector2(144f, 32f), RequestStageExit);
+                new Vector2(388f, 232f), ExitButtonSize, RequestStageExit);
             exit.gameObject.AddComponent<RpgActionMenuCancelHandler>()
                 .Initialize(Close);
-            Label(exit.transform, Copy("s00.button.back_to_entry"), 14,
-                Vector2.zero, new Vector2(136f, 28f), Ink);
+            exitLabel = Label(exit.transform, Copy("s00.button.back_to_entry"), 14,
+                Vector2.zero, ExitButtonSize - new Vector2(8f, 4f), Ink);
 
             // A completed S00 can be skipped on replay, but never resumed from
             // an unearned checkpoint. The existing Makinom third-bell fact is
             // the sole gate; this button grants no battle or quest reward.
             skipCompletedReplay = Button(canvas.transform,
                 "S00 skip completed prologue", Vector2.zero,
-                new Vector2(180f, 28f), SkipCompletedPrologue);
+                SkipReplaySize, SkipCompletedPrologue);
             skipCompletedReplay.gameObject.AddComponent<RpgActionMenuCancelHandler>()
                 .Initialize(Close);
             RectTransform skipRect = (RectTransform)skipCompletedReplay.transform;
             skipRect.anchorMin = skipRect.anchorMax = new Vector2(1f, 1f);
-            skipRect.anchoredPosition = new Vector2(-18f, -18f);
-            skipRect.sizeDelta = new Vector2(180f, 28f);
+            skipRect.anchoredPosition = SkipReplayCornerOffset;
+            skipRect.sizeDelta = SkipReplaySize;
             skipCompletedReplayLabel = Label(skipCompletedReplay.transform, "", 13,
                 Vector2.zero, new Vector2(176f, 26f), Ink);
             skipCompletedReplay.gameObject.SetActive(HasEarnedThirdBell());
@@ -259,6 +259,9 @@ namespace Rpg.Runtime
             if (float.IsNaN(aspect) || float.IsInfinity(aspect) || aspect <= 0f)
                 aspect = 16f / 9f;
 
+            // Portrait keeps the story column in the middle of the screen,
+            // but the way back is a corner control there too: in the top
+            // right above the replay skip, not floating over the river.
             if (aspect <= 0.95f)
                 return new[]
                 {
@@ -266,12 +269,17 @@ namespace Rpg.Runtime
                     new Vector2(0f, -45f), new Vector2(0f, -105f),
                     new Vector2(0f, -150f), new Vector2(0f, -204f),
                     new Vector2(0f, -258f), new Vector2(0f, -300f),
-                    new Vector2(0f, -343f)
+                    CornerExitSlot(aspect, 14f)
                 };
 
+            // The way back is a corner control: it follows the real screen
+            // corner, not the 960x540 reference area, so on 21:9 and 32:9 it
+            // does not sit inside the picture and on 4:3 it does not hang
+            // over the bridge below the top edge.
+            Vector2 half = 0.5f * RpgUiTheme.LogicalCanvasSize(aspect);
             if (aspect >= 2.55f)
             {
-                float halfHeight = 0.5f * RpgUiTheme.LogicalCanvasSize(aspect).y;
+                float halfHeight = half.y;
                 return new[]
                 {
                     new Vector2(0f, halfHeight - 30f),
@@ -282,27 +290,46 @@ namespace Rpg.Runtime
                     new Vector2(0f, halfHeight - 245f),
                     new Vector2(250f, halfHeight - 245f),
                     new Vector2(145f, halfHeight - 296f),
-                    // The way back sits in the top-right corner, off the bridge.
-                    new Vector2(400f, halfHeight - 22f)
+                    CornerExitSlot(aspect, 6f)
                 };
             }
 
             // Landscape uses the on-location layout every other scene uses:
             // the dialogue box along the bottom, the prompt in its lower
             // left, the answers in a column on the right above it, and the
-            // continue control in the box's lower right.
+            // continue control in the box's lower right. The chapter card
+            // keeps to the top edge of the screen (unchanged at 16:9).
             return new[]
             {
-                new Vector2(0f, 238f), new Vector2(0f, 212f),
+                new Vector2(0f, half.y - 32f), new Vector2(0f, half.y - 58f),
                 // Keep the body below the 30px speaker plate and its 2px outline.
                 new Vector2(0f, -140f), new Vector2(-130f, -232f),
                 ChoiceSlot(0, 3), ChoiceSlot(1, 3), ChoiceSlot(2, 3),
                 RpgUiTheme.DialogueAdvancePosition,
                 // The way back sits in the top-right corner, off the bridge
                 // and clear of the chapter card.
-                new Vector2(396f, 240f)
+                CornerExitSlot(aspect, 14f)
             };
         }
+
+        // Size of the way back to the entry, and its distance from the
+        // right edge of the screen. At 16:9 this is the authored (396, 240).
+        public static readonly Vector2 ExitButtonSize = new Vector2(144f, 32f);
+        public const float CornerRightMargin = 12f;
+
+        public static Vector2 CornerExitSlot(float aspect, float topMargin)
+        {
+            Vector2 half = 0.5f * RpgUiTheme.LogicalCanvasSize(aspect);
+            return new Vector2(
+                half.x - CornerRightMargin - 0.5f * ExitButtonSize.x,
+                half.y - topMargin - 0.5f * ExitButtonSize.y);
+        }
+
+        // The replay skip stands right under the way back, right edges
+        // aligned, so the two corner controls never cover each other.
+        public static readonly Vector2 SkipReplaySize = new Vector2(180f, 28f);
+        public static readonly Vector2 SkipReplayCornerOffset = new Vector2(
+            -CornerRightMargin - 0.5f * 180f, -52f - 0.5f * 28f);
 
         private static Vector2[] TwoChoiceLayoutSlots(float aspect)
         {
