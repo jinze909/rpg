@@ -117,7 +117,7 @@ namespace Rpg.Runtime
             SetType(heading, portrait ? 30 : 24);
 
             SetRect(dialogue.rectTransform, 72f, portrait ? 58f : 53f, 686f, portrait ? 234f : 237f);
-            SetType(dialogue, portrait ? 26 : 20);
+            SetType(dialogue, portrait ? 30 : 20);
 
             for (int i = 0; i < choices.Length; i++)
             {
@@ -166,9 +166,9 @@ namespace Rpg.Runtime
         private static void LayoutAction(Button button, Text label, float width, float y, bool portrait)
         {
             SetRect((RectTransform)button.transform, 0f, y, width, portrait ? 72f : 43f);
-            label.fontSize = portrait ? 28 : 18;
-            label.resizeTextMinSize = portrait ? 22 : 10;
-            label.resizeTextMaxSize = portrait ? 28 : 18;
+            label.fontSize = portrait ? 30 : 18;
+            label.resizeTextMinSize = portrait ? 24 : 10;
+            label.resizeTextMaxSize = portrait ? 30 : 18;
         }
 
         public void Refresh()
