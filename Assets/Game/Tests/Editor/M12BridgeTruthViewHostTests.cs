@@ -72,7 +72,6 @@ namespace Rpg.Tests.Editor
                 totalBerths: 20,
                 pendingNames: 23,
                 M09BerthExchangeFlags.HanQiaoCivilianVoyage,
-                M09RuiyaOutcome.Rescued,
                 qiDebtDisclosedHere: false,
                 shenReconciled: false), read, write), Is.True);
 
@@ -336,7 +335,7 @@ namespace Rpg.Tests.Editor
             view.LayoutForViewportAspect(320f / 800f);
             view.Pager.RevealPage();
             Assert.That(view.Pager.HasMorePages, Is.True);
-            Assert.That(view.Pager.PageText.fontSize, Is.EqualTo(29));
+            Assert.That(view.Pager.PageText.fontSize, Is.EqualTo(30));
             Assert.That(view.Pager.NextButton.gameObject.activeInHierarchy, Is.True);
             var body = view.Pager.PageText.rectTransform;
             var next = (RectTransform)view.Pager.NextButton.transform;
@@ -366,7 +365,7 @@ namespace Rpg.Tests.Editor
                 var rect = (RectTransform)choice.transform;
                 Assert.That(choice.IsInteractable(), Is.True);
                 Assert.That(rect.rect.height, Is.EqualTo(80f));
-                Assert.That(choice.GetComponentInChildren<UnityEngine.UI.Text>().fontSize, Is.EqualTo(27));
+                Assert.That(choice.GetComponentInChildren<UnityEngine.UI.Text>().fontSize, Is.EqualTo(30));
                 Assert.That(rect.anchoredPosition.y + rect.rect.height / 2f, Is.LessThan(bottom));
                 bottom = rect.anchoredPosition.y - rect.rect.height / 2f;
             }
@@ -378,7 +377,7 @@ namespace Rpg.Tests.Editor
                 var echo = (RectTransform)view.LinSuEchoButton.transform;
                 Assert.That(echo.anchoredPosition.y + echo.rect.height / 2f, Is.LessThan(bottom));
                 Assert.That(view.LinSuEchoButton.IsInteractable(), Is.True);
-                Assert.That(view.LinSuEchoButton.GetComponentInChildren<UnityEngine.UI.Text>().fontSize, Is.EqualTo(26));
+                Assert.That(view.LinSuEchoButton.GetComponentInChildren<UnityEngine.UI.Text>().fontSize, Is.EqualTo(30));
             }
             RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "m12-disclosure-portrait-choices" + caption, 320, 800);
 
@@ -412,7 +411,16 @@ namespace Rpg.Tests.Editor
                 {
                     Assert.That(host.TryOpen(), Is.True);
                     var view = host.ActiveView;
+                    view.LayoutForViewportAspect(320f / 800f);
+                    Assert.That(host.Session.Phase, Is.EqualTo(M12Phase.BellTowerConfrontation));
+                    Assert.That(view.Pager.PageText.fontSize, Is.EqualTo(30));
+                    Assert.That(view.YouSaidThatLastTimeButton.GetComponentInChildren<UnityEngine.UI.Text>().fontSize, Is.EqualTo(30));
+                    Assert.That(((RectTransform)view.YouSaidThatLastTimeButton.transform).rect.height, Is.EqualTo(80f));
                     view.YouSaidThatLastTimeButton.onClick.Invoke();
+                    Assert.That(host.Session.Phase, Is.EqualTo(M12Phase.StakeholderStatements));
+                    Assert.That(view.Pager.PageText.fontSize, Is.EqualTo(30));
+                    Assert.That(view.HearHanAndYiLeiButton.GetComponentInChildren<UnityEngine.UI.Text>().fontSize, Is.EqualTo(30));
+                    Assert.That(view.LinSuEchoButton.GetComponentInChildren<UnityEngine.UI.Text>().fontSize, Is.EqualTo(30));
                     view.HearHanAndYiLeiButton.onClick.Invoke();
                     view.HearJiangShenButton.onClick.Invoke();
                     view.HearShenLiButton.onClick.Invoke();

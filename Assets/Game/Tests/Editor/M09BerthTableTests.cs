@@ -65,7 +65,7 @@ namespace Rpg.Tests.Editor
 
             var session = new M09BerthTableSession();
             Assert.That(session.CurrentShortfall, Is.EqualTo(5));
-            Assert.That(session.TrySettleBerthTable(M09RuiyaOutcome.Deferred, read, write), Is.False);
+            Assert.That(session.TrySettleBerthTable(read, write), Is.False);
             Assert.That(values, Is.Empty);
         }
 
@@ -95,13 +95,17 @@ namespace Rpg.Tests.Editor
             Assert.That(session.CurrentShortfall, Is.Zero);
 
             Assert.That(session.TryPlayShenReconciliation(), Is.True);
-            Assert.That(session.TrySettleBerthTable(M09RuiyaOutcome.Rescued, read, write), Is.True);
+            Assert.That(session.TrySettleBerthTable(read, write), Is.True);
 
             Assert.That(M09BerthTableFacts.TryRead(read, out M09BerthTableRecord? saved), Is.True);
             Assert.That(saved.HasValue, Is.True);
             Assert.That(saved.Value.TotalBerths, Is.EqualTo(23));
             Assert.That(saved.Value.RemainingUnassigned, Is.Zero);
-            Assert.That(saved.Value.RuiyaOutcome, Is.EqualTo(M09RuiyaOutcome.Rescued));
+            // Ruiya is asked in person at the east-shore crossing, not here.
+            Assert.That(values.ContainsKey(M09BerthTableFacts.RuiyaOutcomeKey), Is.False);
+            Assert.That(M09BerthTableFacts.TryReadRuiyaOutcome(
+                read, out M09RuiyaOutcome? ruiya), Is.True);
+            Assert.That(ruiya, Is.Null);
             Assert.That(saved.Value.QiDebtDisclosedHere, Is.True);
             Assert.That(saved.Value.ShenReconciled, Is.True);
         }
@@ -124,7 +128,7 @@ namespace Rpg.Tests.Editor
             Assert.That(session.OfficialLivingRegistrationRequired, Is.True);
             Assert.That(session.CurrentShortfall, Is.EqualTo(3));
 
-            Assert.That(session.TrySettleBerthTable(M09RuiyaOutcome.Deferred, read, write), Is.True);
+            Assert.That(session.TrySettleBerthTable(read, write), Is.True);
             Assert.That(M09BerthTableFacts.TryRead(read, out M09BerthTableRecord? saved), Is.True);
             Assert.That(saved.HasValue, Is.True);
             Assert.That(saved.Value.AssignedCount, Is.EqualTo(20));
@@ -158,8 +162,7 @@ namespace Rpg.Tests.Editor
             Assert.That(session.TryPlayShenReconciliation(), Is.False);
             Assert.That(session.CurrentShortfall, Is.Zero);
 
-            Assert.That(session.TrySettleBerthTable(
-                M09RuiyaOutcome.Rescued, read, write), Is.True);
+            Assert.That(session.TrySettleBerthTable(read, write), Is.True);
             Assert.That(M09BerthTableFacts.TryRead(
                 read, out M09BerthTableRecord? saved), Is.True);
             Assert.That(saved.HasValue, Is.True);
@@ -187,7 +190,7 @@ namespace Rpg.Tests.Editor
             Action<string, int> write = (key, value) => values[key] = value;
             var invalid = new M09BerthTableRecord(
                 23, 23, M09BerthExchangeFlags.None,
-                M09RuiyaOutcome.Deferred, false, false,
+                false, false,
                 shipwrightFeePaid: true);
 
             Assert.That(M09BerthTableFacts.TryRecord(invalid, read, write), Is.False);
@@ -216,9 +219,9 @@ namespace Rpg.Tests.Editor
             var session = new M09BerthTableSession();
             int failOnce = 0;
             Assert.Throws<InvalidOperationException>(() =>
-                session.TrySettleBerthTable(M09RuiyaOutcome.NotRescued, read, (k, v) =>
+                session.TrySettleBerthTable(read, (k, v) =>
                 {
-                    if (k == M09BerthTableFacts.RuiyaOutcomeKey && failOnce++ == 0)
+                    if (k == M09BerthTableFacts.QiDebtDisclosedKey && failOnce++ == 0)
                         throw new InvalidOperationException("Interrupted M09 write");
                     write(k, v);
                 }));
@@ -226,7 +229,7 @@ namespace Rpg.Tests.Editor
             Assert.That(M09BerthTableFacts.TryRead(read, out M09BerthTableRecord? partial), Is.True);
             Assert.That(partial, Is.Null);
 
-            Assert.That(session.TrySettleBerthTable(M09RuiyaOutcome.NotRescued, read, write), Is.True);
+            Assert.That(session.TrySettleBerthTable(read, write), Is.True);
             Assert.That(M09BerthTableFacts.TryRead(read, out M09BerthTableRecord? confirmed), Is.True);
             Assert.That(confirmed.HasValue, Is.True);
 
@@ -239,7 +242,7 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
-        public void TornWriteCannotReplaceRuiyaRescueCapacityOrShipwrightCost()
+        public void TornWriteCannotReplaceQiDebtCapacityOrShipwrightCost()
         {
             var values = new Dictionary<string, int>();
             SeedVerifiedM07(values);
@@ -249,17 +252,14 @@ namespace Rpg.Tests.Editor
                 23, 23,
                 M09BerthExchangeFlags.QiQueCargoVoyage |
                 M09BerthExchangeFlags.ShipwrightExtraBerths,
-                M09RuiyaOutcome.Rescued, true, true,
+                true, true,
                 shipwrightFeePaid: false);
-            var changedRescue = new M09BerthTableRecord(
-                23, 23, original.Exchanges, M09RuiyaOutcome.NotRescued,
-                true, true);
+            var changedDebt = new M09BerthTableRecord(
+                23, 23, original.Exchanges, false, true);
             var changedBerths = new M09BerthTableRecord(
-                24, 23, original.Exchanges, original.RuiyaOutcome,
-                true, true);
+                24, 23, original.Exchanges, true, true);
             var changedCost = new M09BerthTableRecord(
-                23, 23, original.Exchanges, original.RuiyaOutcome,
-                true, true, shipwrightFeePaid: true);
+                23, 23, original.Exchanges, true, true, shipwrightFeePaid: true);
 
             Assert.Throws<InvalidOperationException>(() =>
                 M09BerthTableFacts.TryRecord(original, read, (key, value) =>
@@ -270,19 +270,25 @@ namespace Rpg.Tests.Editor
                 }));
             int intent = read(M09BerthTableFacts.PendingSignatureKey);
             Assert.That(intent, Is.Not.Zero);
-            Assert.That(M09BerthTableFacts.TryRecord(changedRescue, read, write), Is.False);
+            Assert.That(M09BerthTableFacts.TryRecord(changedDebt, read, write), Is.False);
             Assert.That(M09BerthTableFacts.TryRecord(changedBerths, read, write), Is.False);
             Assert.That(M09BerthTableFacts.TryRecord(changedCost, read, write), Is.False);
             Assert.That(M09BerthTableFacts.TryRecord(original, read, write), Is.True);
             Assert.That(M09BerthTableFacts.TryRead(
                 read, out M09BerthTableRecord? saved), Is.True);
             Assert.That(saved.HasValue, Is.True);
-            Assert.That(saved.Value.RuiyaOutcome, Is.EqualTo(M09RuiyaOutcome.Rescued));
+            Assert.That(saved.Value.QiDebtDisclosedHere, Is.True);
+            Assert.That(read(M09BerthTableFacts.RuiyaOutcomeKey), Is.Zero);
             Assert.That(saved.Value.TotalBerths, Is.EqualTo(23));
             Assert.That(saved.Value.ShipwrightFeePaid, Is.False);
 
-            // A confirmed legacy berth table has no intent key.
+            // A confirmed legacy berth table has no intent key; every such
+            // save also committed Ruiya's outcome with the table.
             values[M09BerthTableFacts.PendingSignatureKey] = 0;
+            Assert.That(M09BerthTableFacts.TryRead(
+                read, out M09BerthTableRecord? unsignedWithoutRuiya), Is.True);
+            Assert.That(unsignedWithoutRuiya, Is.Null);
+            values[M09BerthTableFacts.RuiyaOutcomeKey] = (int)M09RuiyaOutcome.Deferred;
             Assert.That(M09BerthTableFacts.TryRead(
                 read, out M09BerthTableRecord? legacy), Is.True);
             Assert.That(legacy.HasValue, Is.True);
@@ -303,7 +309,7 @@ namespace Rpg.Tests.Editor
             Action<string, int> write = (k, v) => values[k] = v;
             var record = new M09BerthTableRecord(
                 18, 23, M09BerthExchangeFlags.None,
-                M09RuiyaOutcome.Deferred, false, false);
+                false, false);
             Assert.Throws<InvalidOperationException>(() =>
                 M09BerthTableFacts.TryRecord(record, read, (key, value) =>
                 {
@@ -320,7 +326,7 @@ namespace Rpg.Tests.Editor
         public void MissingSaveAuthorityOrNullDelegatesNeverFabricateM09Facts()
         {
             var record = new M09BerthTableRecord(
-                18, 23, M09BerthExchangeFlags.None, M09RuiyaOutcome.Deferred, false, false);
+                18, 23, M09BerthExchangeFlags.None, false, false);
             Assert.That(M09BerthTableFacts.TryRead(null, out M09BerthTableRecord? missing), Is.False);
             Assert.That(missing, Is.Null);
             Assert.That(M09BerthTableFacts.TryRecord(record, null, (_, __) => { }), Is.False);

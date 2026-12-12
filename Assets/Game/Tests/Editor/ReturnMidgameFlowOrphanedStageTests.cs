@@ -23,7 +23,6 @@ namespace Rpg.Tests.Editor
                 ShenLiPresentAtTable = () => true,
                 BaseBerths = () => 18,
                 PendingNames = () => 23,
-                RuiyaOutcome = () => M09RuiyaOutcome.Rescued
             };
         }
 

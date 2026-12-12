@@ -49,7 +49,7 @@ namespace Rpg.Tests.Editor
                 taoJiRescued: false), read, write), Is.True);
             Assert.That(M09BerthTableFacts.TryRecord(new M09BerthTableRecord(
                 20, 23, M09BerthExchangeFlags.HanQiaoCivilianVoyage,
-                M09RuiyaOutcome.Rescued, false, false), read, write), Is.True);
+                false, false), read, write), Is.True);
             Assert.That(M10AssemblyFacts.TryRecord(new M10AssemblyRecord(
                 true, M10RosterAccuracy.VerifiedFirstPass, M10BattleReportSource.CarriedFromM02,
                 M10HanLedgerUse.PublishDraft, M10SupplyContractStatus.SignedFullCoverage,

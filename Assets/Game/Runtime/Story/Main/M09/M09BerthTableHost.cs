@@ -5,8 +5,9 @@ namespace Rpg.Runtime
 {
     /// <summary>
     /// Scene-callable M09 second-batch berth table host. The owning scene
-    /// supplies live location, party, berth count and Ruiya outcome facts;
-    /// Makinom remains the only persistence authority.
+    /// supplies live location, party and berth count facts; Makinom remains
+    /// the only persistence authority. Ruiya is not a table input: the
+    /// east-shore night crossing settles her after the table is confirmed.
     /// </summary>
     public sealed class M09BerthTableHost : IDisposable
     {
@@ -16,7 +17,6 @@ namespace Rpg.Runtime
         private readonly Func<bool> qiDebtAlreadyKnown;
         private readonly Func<int> baseBerths;
         private readonly Func<int> pendingNames;
-        private readonly Func<M09RuiyaOutcome?> ruiyaOutcome;
         private readonly Func<bool> shipwrightFeePaidInWorld;
         private readonly Func<string, int> getInt;
         private readonly Action<string, int> setInt;
@@ -43,7 +43,6 @@ namespace Rpg.Runtime
             Func<bool> qiDebtAlreadyKnown,
             Func<int> baseBerths,
             Func<int> pendingNames,
-            Func<M09RuiyaOutcome?> ruiyaOutcome,
             Func<string, int> getInt,
             Action<string, int> setInt,
             Func<bool> shipwrightFeePaidInWorld = null)
@@ -57,8 +56,6 @@ namespace Rpg.Runtime
                 throw new ArgumentNullException(nameof(qiDebtAlreadyKnown));
             this.baseBerths = baseBerths ?? throw new ArgumentNullException(nameof(baseBerths));
             this.pendingNames = pendingNames ?? throw new ArgumentNullException(nameof(pendingNames));
-            this.ruiyaOutcome = ruiyaOutcome ??
-                throw new ArgumentNullException(nameof(ruiyaOutcome));
             this.getInt = getInt ?? throw new ArgumentNullException(nameof(getInt));
             this.setInt = setInt ?? throw new ArgumentNullException(nameof(setInt));
             this.shipwrightFeePaidInWorld = shipwrightFeePaidInWorld ?? (() => false);
@@ -149,7 +146,8 @@ namespace Rpg.Runtime
 
         // A previous Makinom write can stop before ConfirmedKey is set.
         // A reopened table must not replace that unfinished manifest with
-        // a newly negotiated capacity or a different Ruiya outcome.
+        // a newly negotiated capacity. A Ruiya outcome without a confirmed
+        // table is also unfinished (a torn pre-split save) and blocks it.
         // The original live panel can still retry its own interrupted write.
         private bool HasUnconfirmedBerthPayload()
         {
@@ -183,12 +181,6 @@ namespace Rpg.Runtime
                 !IsCurrentTable(submittingView, proposed))
                 return;
 
-            M09RuiyaOutcome? outcome = ruiyaOutcome();
-            if (!IsCurrentTable(submittingView, proposed) ||
-                !outcome.HasValue ||
-                !Enum.IsDefined(typeof(M09RuiyaOutcome), outcome.Value))
-                return;
-
             // Live callbacks can close the table or change its scene while
             // returning evidence. Recheck the original table before saving.
             if ((proposed.ShipwrightFeePaid && !shipwrightFeePaidInWorld()) ||
@@ -203,7 +195,7 @@ namespace Rpg.Runtime
             // identical snapshot and never write it a second time.
             if (existing.HasValue)
             {
-                if (!Matches(existing.Value, proposed, outcome.Value))
+                if (!Matches(existing.Value, proposed))
                     return;
             }
             else
@@ -226,7 +218,7 @@ namespace Rpg.Runtime
 
                 try
                 {
-                    if (!proposed.TrySettleBerthTable(outcome.Value, getInt, WriteWhileCurrent))
+                    if (!proposed.TrySettleBerthTable(getInt, WriteWhileCurrent))
                         return;
                 }
                 catch (AbandonedSettlementException)
@@ -236,7 +228,7 @@ namespace Rpg.Runtime
             }
 
             if (!M09BerthTableFacts.TryRead(getInt, out M09BerthTableRecord? saved) ||
-                !saved.HasValue || !Matches(saved.Value, proposed, outcome.Value) ||
+                !saved.HasValue || !Matches(saved.Value, proposed) ||
                 !IsCurrentVoyage(submittingView, proposed))
                 return;
 
@@ -269,13 +261,11 @@ namespace Rpg.Runtime
 
         private static bool Matches(
             M09BerthTableRecord record,
-            M09BerthTableSession active,
-            M09RuiyaOutcome outcome)
+            M09BerthTableSession active)
         {
             return record.TotalBerths == active.TotalBerths &&
                 record.PendingNames == active.PendingNames &&
                 record.Exchanges == active.NegotiatedExchanges &&
-                record.RuiyaOutcome == outcome &&
                 record.QiDebtDisclosedHere == active.QiDebtDisclosedHere &&
                 record.ShenReconciled == active.ShenReconciled &&
                 record.ShipwrightFeePaid == active.ShipwrightFeePaid;

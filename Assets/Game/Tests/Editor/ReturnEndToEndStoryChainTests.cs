@@ -88,7 +88,7 @@ namespace Rpg.Tests.Editor
             // M09 -> M10 (RC-02 weakens leverage; PublishDraft exposes Han Qiao).
             Assert.That(M09BerthTableFacts.TryRecord(new M09BerthTableRecord(
                 20, 23, M09BerthExchangeFlags.HanQiaoCivilianVoyage,
-                M09RuiyaOutcome.Rescued, false, false), read, write), Is.True);
+                false, false), read, write), Is.True);
 
             Assert.That(M10AssemblySession.TryCreateFromSavedFacts(read, out var m10), Is.True);
             Assert.That(m10.TryObserveWorldNoticeThree(), Is.True);
@@ -180,7 +180,7 @@ namespace Rpg.Tests.Editor
                 oldWomanStoneMentioned: true), read, write), Is.True);
             Assert.That(M09BerthTableFacts.TryRecord(new M09BerthTableRecord(
                 20, 23, M09BerthExchangeFlags.HanQiaoCivilianVoyage,
-                M09RuiyaOutcome.Rescued, false, false), read, write), Is.True);
+                false, false), read, write), Is.True);
 
             Assert.That(M10AssemblySession.TryCreateFromSavedFacts(read, out var m10), Is.True);
             Assert.That(m10.TryObserveWorldNoticeThree(), Is.True);
@@ -239,7 +239,7 @@ namespace Rpg.Tests.Editor
             // Seed downstream main story M09 -> M10 -> M11 -> M13 -> M14 -> M15 -> M16.
             Assert.That(M09BerthTableFacts.TryRecord(new M09BerthTableRecord(
                 20, 23, M09BerthExchangeFlags.HanQiaoCivilianVoyage,
-                M09RuiyaOutcome.Rescued, false, false), read, write), Is.True);
+                false, false), read, write), Is.True);
             Assert.That(M10AssemblyFacts.TryRecord(new M10AssemblyRecord(
                 true, M10RosterAccuracy.VerifiedFirstPass, M10BattleReportSource.CarriedFromM02,
                 M10HanLedgerUse.KeepConfidential, M10SupplyContractStatus.SignedFullCoverage,

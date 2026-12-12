@@ -95,21 +95,19 @@ namespace Rpg.Runtime
             return true;
         }
 
+        // Ruiya's outcome is not settled here: the table leaves her line
+        // open until the east-shore night crossing asks her in person.
         public bool TrySettleBerthTable(
-            M09RuiyaOutcome ruiyaOutcome,
             Func<string, int> getInt,
             Action<string, int> setInt)
         {
             if (IsSettled)
                 return false;
-            if (!Enum.IsDefined(typeof(M09RuiyaOutcome), ruiyaOutcome))
-                throw new ArgumentOutOfRangeException(nameof(ruiyaOutcome));
 
             var record = new M09BerthTableRecord(
                 TotalBerths,
                 PendingNames,
                 NegotiatedExchanges,
-                ruiyaOutcome,
                 QiDebtDisclosedHere,
                 ShenReconciled,
                 ShipwrightFeePaid);
