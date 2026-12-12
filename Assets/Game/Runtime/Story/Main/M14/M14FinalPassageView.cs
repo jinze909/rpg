@@ -378,10 +378,22 @@ namespace Rpg.Runtime
                             ? (zh ? "钟楼下层那根连着关门机构的信号绳边" : "the signal rope on the tower's lower floor, the one that works the gate")
                             : (zh ? "运渠口的那道闸边" : "the gate at the canal mouth");
                         body.text = zh
-                            ? RouteCost(zh) + "原定撤出的时机已经错过了。阿鸢还守在" + post + "，没有走。\n你想起祁雀在海图桌前说的话：这两处，我的人里会有人回不来。\n你只剩最后一次选择：拼力去拉他，他能活着回来，可要重伤离船；守住通路，船能走，他回不来。"
-                            : RouteCost(zh) + "The planned moment to pull out has passed. A Yuan is still at " + post + ", and he hasn't left.\nYou remember what Qi Que said at the chart table: at those two places, some of my people won't come back.\nOne choice is left. Go all out to drag him back, and he lives, but badly hurt, and his voyage is over. Hold the passage, and the boats get through; he doesn't come back.";
-                        ShowChoice(0, zh ? "拼力拉他回来（重伤）" : "Drag him back (badly hurt)", !submitting);
-                        ShowChoice(1, zh ? "守住通路（他回不来）" : "Hold the passage (he's lost)", !submitting);
+                            ? RouteCost(zh) + "原定撤出的时机已经错过了。阿鸢还守在" + post + "，没有走。\n你想起祁雀在海图桌前说的话：这两处，我的人里会有人回不来。\n" +
+                              RpgChoiceConsequences.Pick(
+                                  "你只剩最后一次选择：拼力去拉他，还是守住通路。",
+                                  "你只剩最后一次选择：拼力去拉他，他能活着回来，可要重伤离船；守住通路，船能走，他回不来。")
+                            : RouteCost(zh) + "The planned moment to pull out has passed. A Yuan is still at " + post + ", and he hasn't left.\nYou remember what Qi Que said at the chart table: at those two places, some of my people won't come back.\n" +
+                              RpgChoiceConsequences.Pick(
+                                  "One choice is left. Go all out to drag him back, or hold the passage.",
+                                  "One choice is left. Go all out to drag him back, and he lives, but badly hurt, and his voyage is over. Hold the passage, and the boats get through; he doesn't come back.");
+                        // The outcomes stay off the buttons and out of the line above
+                        // unless the player turned on choice outcomes in the pause menu.
+                        ShowChoice(0, zh
+                            ? RpgChoiceConsequences.Label("拼力拉他回来", "重伤", true)
+                            : RpgChoiceConsequences.Label("Drag him back", "badly hurt", false), !submitting);
+                        ShowChoice(1, zh
+                            ? RpgChoiceConsequences.Label("守住通路", "他回不来", true)
+                            : RpgChoiceConsequences.Label("Hold the passage", "he's lost", false), !submitting);
                     }
                     else
                     {

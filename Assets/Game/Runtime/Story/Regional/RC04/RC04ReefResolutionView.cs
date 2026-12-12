@@ -260,10 +260,11 @@ namespace Rpg.Runtime
                                 : "A Yuan's song throws it off; kill it";
             labels[1].text = zh ? "假声源引兽，船工伏击杀兽"
                                 : "Decoy and ambush; kill it";
-            labels[2].text = zh ? "引开兽，带丁岳上岸（赔偿未了）"
-                                : "Lure it off; take Ding Yue ashore";
-            labels[3].text = zh ? "留兽设航标（船队绕远）"
-                                : "Set a beacon; the ships go around";
+            labels[2].text = zh ? RpgChoiceConsequences.Label("引开兽，带丁岳上岸", "赔偿未了", true)
+                                : RpgChoiceConsequences.Label("Lure it off; take Ding Yue ashore",
+                                    "her claim still open", false);
+            labels[3].text = zh ? RpgChoiceConsequences.Label("留兽设航标", "船队绕远", true)
+                                : RpgChoiceConsequences.Label("Set a beacon", "the ships go around", false);
 
             Button focus = null;
             for (int i = 0; i < buttons.Length; i++)

@@ -262,9 +262,13 @@ namespace Rpg.Runtime
                         body.text = leverageNote + copyLine + (zh
                             ? "然后你问起另一件事：他那本赎俘账册的最后一页，你的名字被墨涂掉过三次。\n韩峤：“你要骂我，我坐着听。你要我把字改回来，那是另一笔账，我得先知道谁来付。”\n他没有否认。署名的时候，他知道桥那头还有人；可那时的规矩是，被俘的人家里拿不到抚恤，战死的人家里才能拿钱活下去。他也知道，一旦更正，抚恤要追缴，碑要重刻。\n停战以后的八年，他借商船私下赎回了四十一个人。\n韩峤：“账册的最后一页，是还在谈的名字。你那一行，我划过三次。每一回都是矿营把赎价抬高了，我先拿钱去换了重伤的人。”\n廊外的天暗下来了。他站在那里，等你决定。"
                             : "Then you ask about something else: on the last page of his ransom ledger, your name has been inked out three times.\nHan Qiao: \"If you want to curse me, I'll sit and listen. If you want me to change the words back, that's a different account, and I need to know who pays it.\"\nHe doesn't deny it. When he signed, he knew there were still men on the far side of the bridge; but back then a prisoner's family got no pension, and only the families of the dead got money to live on. He knows, too, that a correction means clawing back pensions and recarving the memorial.\nIn the eight years since the ceasefire, he has quietly bought back forty-one people on merchant ships.\nHan Qiao: \"The last page holds the names still under negotiation. I struck your line three times. Each time the camp raised the price, and I spent the money on the badly wounded first.\"\nOutside the corridor the sky goes dark. He stands there, waiting for your decision.");
-                        ShowChoice(0, zh ? "公开底稿（他丢官，碑要重刻）" : "Publish it (he loses his post)");
+                        ShowChoice(0, zh
+                            ? RpgChoiceConsequences.Label("公开底稿", "他丢官，碑要重刻", true)
+                            : RpgChoiceConsequences.Label("Publish it", "he loses his post", false));
                         ShowChoice(1, zh ? "不公开，换他认活人、划泊位" : "Trade it for berths and his word");
-                        ShowChoice(2, zh ? "替他保密（欠姜婶一个说法）" : "Keep it secret (owe Aunt Jiang)");
+                        ShowChoice(2, zh
+                            ? RpgChoiceConsequences.Label("替他保密", "欠姜婶一个说法", true)
+                            : RpgChoiceConsequences.Label("Keep it secret", "owe Aunt Jiang", false));
                     }
                     FocusFirstInteractable();
                     break;

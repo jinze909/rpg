@@ -304,7 +304,10 @@ namespace Rpg.Runtime
                               : "A ledger means no one forced, nothing hidden. First hand the verified copies and firsthand testimony to a custodian with authority. Once the transfer is complete, families who ask can consult the verified copies. Most won't come. The ones who do will carry it alone.\n" +
                                 "If you seal it, an authorized custodian keeps only what has not been disclosed, and existing relief reviews continue."));
                     ShowChoice(0, zh ? "公开已核实的材料" : "Publish verified evidence", !submitting);
-                    ShowChoice(1, zh ? "设愿知者名册（交出副本）" : "Keep a ledger for those who ask", !submitting);
+                    ShowChoice(1, zh
+                        ? RpgChoiceConsequences.Label("设愿知者名册", "交出副本", true)
+                        : RpgChoiceConsequences.Label("Keep a ledger for those who ask", "hand over the copies", false),
+                        !submitting);
                     ShowChoice(2, zh ? "封存未公开的材料" : "Seal undisclosed material", !submitting);
                     ShowLinSuChoice(zh);
                     if (!submitting) FocusFirstInteractable();

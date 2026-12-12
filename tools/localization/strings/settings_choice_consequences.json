@@ -1,0 +1,4 @@
+{
+  "settings.choice_consequences.hidden": {"en": "Choice outcomes: hidden", "zh": "选项后果：不显示"},
+  "settings.choice_consequences.shown": {"en": "Choice outcomes: shown", "zh": "选项后果：显示"}
+}

@@ -226,6 +226,12 @@ namespace Rpg.Runtime
             Changed?.Invoke();
         }
 
+        /// <summary>
+        /// Asks every open view to redraw its text in the current language,
+        /// for a display setting that changes wording (RpgChoiceConsequences).
+        /// </summary>
+        public static void RefreshDisplayedText() => Changed?.Invoke();
+
         // Persist only an intentional player UI toggle, not programmatic
         // language changes used for diagnostics or isolated Unity tests.
         public static void Toggle()

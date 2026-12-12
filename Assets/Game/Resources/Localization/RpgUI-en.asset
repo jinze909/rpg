@@ -1598,6 +1598,14 @@ MonoBehaviour:
     m_Localized: "Retry: start this turn again."
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955267729
+    m_Localized: "Choice outcomes: hidden"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267730
+    m_Localized: "Choice outcomes: shown"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
