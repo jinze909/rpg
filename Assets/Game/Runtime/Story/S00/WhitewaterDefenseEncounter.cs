@@ -129,8 +129,8 @@ namespace Rpg.Runtime
         private const float EnemyPopupGutter = EnemyCardRightPad + EnemyPopupWidth + EnemyPopupGap;
         // The number's centre rises from just above the card's lower edge
         // to just under the name line (card-local, 50 px card).
-        private const float EnemyPopupLowY = -14f;
-        private const float EnemyPopupRise = 8f;
+        private const float EnemyPopupLowY = -11f;
+        private const float EnemyPopupRise = 5f;
         private const int EnemyPopupTextSize = 20;
         private const float PopupSeconds = 0.9f;
         private const float ShakeSeconds = 0.28f;
