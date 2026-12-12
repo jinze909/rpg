@@ -287,7 +287,9 @@ namespace Rpg.Runtime
                           "Before you can say a word, Xie Zhi throws a line and hauls Wen Sheng's boat in. Wen Sheng spares no thought for his costly lacquer; he climbs the frame and starts taking apart the mechanism he is proudest of.\n" +
                           "Neither looks at the other. Neither's hands stop for a moment.");
                     ShowChoice(0, zh ? "照试航时的受力点撑开" : "Brace at the trial's stress point", !submitting);
-                    ShowChoice(1, zh ? "卸掉灯架拖舟，伤得重" : "Strip the frame; heavy damage", !submitting);
+                    ShowChoice(1, zh
+                        ? RpgChoiceConsequences.Label("卸掉灯架拖舟", "伤得重", true)
+                        : RpgChoiceConsequences.Label("Strip the frame and tow", "heavy damage", false), !submitting);
                     if (!submitting) FocusFirstInteractable();
                     break;
 

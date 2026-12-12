@@ -266,7 +266,9 @@ namespace Rpg.Runtime
                             ? "\n长桌后面站着一班人，等着副手发话。领头的是郝烈。副手朝他抬了抬下巴，示意他去帮着收票。郝烈看了你一眼，没有动。"
                             : "\nBehind the table stands a squad, waiting for the deputy's word. Hao Lie leads them. The deputy jerks his chin: go help collect. Hao Lie looks at you and doesn't move.");
                         ShowChoice(0, zh ? "“郝烈，这些票别收。”" : "\"Hao Lie, leave those tickets.\"");
-                        ShowChoice(1, zh ? "“我不插手。”（他们去收票）" : "Stay out of it (they collect)");
+                        ShowChoice(1, zh
+                            ? RpgChoiceConsequences.Label("“我不插手。”", "他们去收票", true)
+                            : RpgChoiceConsequences.Label("Stay out of it", "they collect", false));
                     }
                     else
                     {
@@ -318,7 +320,9 @@ namespace Rpg.Runtime
                         body.text = trapped + (zh
                             ? "\n雾里传来桨声。是你们先前在关外约好的那条船：雇来的修船匠多要了工钱，摸着旧运渠的暗口靠过来。船小，划得慢，可它来了。"
                             : "\nOars in the fog. It's the boat you arranged outside the pass: hired shipwrights who wanted extra pay, feeling their way in through a hidden mouth of the old canal. The boat is small and slow, but it came.");
-                        ShowChoice(0, zh ? "上雇来的船（多付工钱）" : "Board the hired boat (pay more)");
+                        ShowChoice(0, zh
+                            ? RpgChoiceConsequences.Label("上雇来的船", "多付工钱", true)
+                            : RpgChoiceConsequences.Label("Board the hired boat", "pay more", false));
                     }
                     FocusFirstInteractable();
                     break;

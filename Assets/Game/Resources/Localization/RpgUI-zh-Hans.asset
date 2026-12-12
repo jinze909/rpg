@@ -1594,6 +1594,14 @@ MonoBehaviour:
     m_Localized: "重试：从本回合开头再来。"
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955267729
+    m_Localized: "选项后果：不显示"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267730
+    m_Localized: "选项后果：显示"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

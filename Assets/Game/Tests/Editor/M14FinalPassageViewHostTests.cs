@@ -601,6 +601,7 @@ namespace Rpg.Tests.Editor
                     throw new InvalidOperationException("Lost ack after confirm");
             };
             M14FinalPassageHost host = null;
+            ChoiceConsequencesSetting choiceOutcomes = null;
             try
             {
                 host = new M14FinalPassageHost(
@@ -616,7 +617,39 @@ namespace Rpg.Tests.Editor
                 Assert.That(view.SettleAyuanLostButton.gameObject.activeSelf, Is.True);
                 // The script's last withdrawal chance has no third, safe option.
                 Assert.That(view.Panel.Find("M14 final passage choice 2").gameObject.activeSelf, Is.False);
-                Assert.That(ChoiceLabel(view.SettleAyuanInjuredButton), Does.Contain("badly hurt").Or.Contain("重伤"));
+                // Choice outcomes are off by default: the buttons and the line
+                // above them name the two acts without saying how each ends.
+                choiceOutcomes = new ChoiceConsequencesSetting(false);
+                string previousLanguage = RpgUiLocalization.Language;
+                try
+                {
+                    RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                    Assert.That(ChoiceLabel(view.SettleAyuanInjuredButton), Is.EqualTo("拼力拉他回来"));
+                    Assert.That(ChoiceLabel(view.SettleAyuanLostButton), Is.EqualTo("守住通路"));
+                    Assert.That(view.Pager.FullText, Does.Contain("你只剩最后一次选择").And.Not.Contain("重伤离船"));
+                    CaptureRevealedPages(view, "m14-ayuan-last-choice-outcomes-hidden-zh");
+                    RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                    Assert.That(ChoiceLabel(view.SettleAyuanInjuredButton), Is.EqualTo("Drag him back"));
+                    Assert.That(ChoiceLabel(view.SettleAyuanLostButton), Is.EqualTo("Hold the passage"));
+                    Assert.That(view.Pager.FullText, Does.Contain("One choice is left").And.Not.Contain("badly hurt"));
+                    CaptureRevealedPages(view, "m14-ayuan-last-choice-outcomes-hidden-en");
+
+                    // Turning the setting on redraws the open choice at once.
+                    RpgChoiceConsequences.Set(true);
+                    Assert.That(ChoiceLabel(view.SettleAyuanInjuredButton), Is.EqualTo("Drag him back (badly hurt)"));
+                    Assert.That(ChoiceLabel(view.SettleAyuanLostButton), Is.EqualTo("Hold the passage (he's lost)"));
+                    Assert.That(view.Pager.FullText, Does.Contain("badly hurt, and his voyage is over"));
+                    CaptureRevealedPages(view, "m14-ayuan-last-choice-outcomes-shown-en");
+                    RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                    Assert.That(ChoiceLabel(view.SettleAyuanInjuredButton), Is.EqualTo("拼力拉他回来（重伤）"));
+                    Assert.That(ChoiceLabel(view.SettleAyuanLostButton), Is.EqualTo("守住通路（他回不来）"));
+                    Assert.That(view.Pager.FullText, Does.Contain("可要重伤离船"));
+                    CaptureRevealedPages(view, "m14-ayuan-last-choice-outcomes-shown-zh");
+                }
+                finally
+                {
+                    RpgUiLocalization.SetLanguage(previousLanguage);
+                }
 
                 Assert.Throws<InvalidOperationException>(() =>
                     view.SettleAyuanInjuredButton.onClick.Invoke());
@@ -636,6 +669,7 @@ namespace Rpg.Tests.Editor
             }
             finally
             {
+                choiceOutcomes?.Dispose();
                 host?.Dispose();
                 UnityEngine.Object.DestroyImmediate(root);
             }
