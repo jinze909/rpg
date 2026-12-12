@@ -35,6 +35,7 @@ namespace Rpg.Runtime
         private GameObject cameraFrame;
         private M07ExtractionNightHost extractionNight;
         private ReturnCampaignEntryHost campaignEntry;
+        private ReturnMidgameFlowContext midgameContext;
         private bool campaignLedgerShown;
         private bool campHiddenForVoyage;
         private float layoutAspect;
@@ -60,8 +61,10 @@ namespace Rpg.Runtime
 
         public M06MineCampSceneHost(
             Transform parent, Camera camera,
-            Func<string, int> getInt, Action<string, int> setInt, Action onExit)
+            Func<string, int> getInt, Action<string, int> setInt, Action onExit,
+            ReturnMidgameFlowContext midgameContext = null)
         {
+            this.midgameContext = midgameContext;
             this.parent = parent != null ? parent :
                 throw new ArgumentNullException(nameof(parent));
             this.onExit = onExit ?? throw new ArgumentNullException(nameof(onExit));
@@ -114,8 +117,10 @@ namespace Rpg.Runtime
         // entry) under the UI input context. onExit is attached only once
         // something is open, so a refused resume never reports an exit.
         private M06MineCampSceneHost(
-            Transform parent, Func<string, int> getInt, Action<string, int> setInt)
+            Transform parent, Func<string, int> getInt, Action<string, int> setInt,
+            ReturnMidgameFlowContext midgameContext = null)
         {
+            this.midgameContext = midgameContext;
             this.parent = parent;
             this.getInt = getInt;
             this.setInt = setInt;
@@ -134,7 +139,8 @@ namespace Rpg.Runtime
         public static bool TryCreateResume(
             Transform parent, ReturnStoryResumePoint point,
             Func<string, int> getInt, Action<string, int> setInt, Action onExit,
-            out M06MineCampSceneHost host, Camera camera = null)
+            out M06MineCampSceneHost host, Camera camera = null,
+            ReturnMidgameFlowContext midgameContext = null)
         {
             host = null;
             if (parent == null) throw new ArgumentNullException(nameof(parent));
@@ -149,11 +155,12 @@ namespace Rpg.Runtime
                 Camera activeCamera = camera != null ? camera : Camera.main;
                 if (activeCamera == null)
                     return false;
-                host = new M06MineCampSceneHost(parent, activeCamera, getInt, setInt, onExit);
+                host = new M06MineCampSceneHost(
+                    parent, activeCamera, getInt, setInt, onExit, midgameContext);
                 return true;
             }
 
-            var resumed = new M06MineCampSceneHost(parent, getInt, setInt);
+            var resumed = new M06MineCampSceneHost(parent, getInt, setInt, midgameContext);
             try
             {
                 if (point == ReturnStoryResumePoint.M07ExtractionNight)
@@ -296,11 +303,9 @@ namespace Rpg.Runtime
             if (disposed || parent == null || campaignEntry != null)
                 return;
 
-            var midgameContext = new ReturnMidgameFlowContext
-            {
-                QiDebtAlreadyKnown = () =>
-                    M02QiQueDebtFacts.TryRead(getInt, out bool debtKnown) && debtKnown
-            };
+            midgameContext ??= new ReturnMidgameFlowContext();
+            midgameContext.QiDebtAlreadyKnown = () =>
+                M02QiQueDebtFacts.TryRead(getInt, out bool debtKnown) && debtKnown;
             campaignEntry = new ReturnCampaignEntryHost(
                 parent, getInt, setInt, midgameContext: midgameContext);
             campaignLedgerShown = false;
@@ -312,6 +317,8 @@ namespace Rpg.Runtime
             if (disposed || campaignEntry == null || campaignEntry.IsDisposed)
                 return;
             if (campaignEntry.HasAnyActivePanel)
+                return;
+            if (campaignEntry.TryOpenOptionalM09NightCrossing())
                 return;
             if (campaignEntry.TryOpenNextMainStoryStage())
                 return;
@@ -438,6 +445,7 @@ namespace Rpg.Runtime
             layoutAspect = aspect;
             extractionNight?.ActiveView?.LayoutForViewportAspect(aspect);
             campaignEntry?.MidgameHub?.ActiveWorkshopHost?.ActiveView?.LayoutForViewportAspect(aspect);
+            campaignEntry?.MidgameHub?.ActiveNightCrossingHost?.ActiveView?.LayoutForViewportAspect(aspect);
             campaignEntry?.CommandHub?.LedgerHost?.ActiveView?.LayoutForViewportAspect(aspect);
         }
 

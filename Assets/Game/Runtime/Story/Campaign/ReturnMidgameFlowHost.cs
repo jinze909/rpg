@@ -10,6 +10,7 @@ namespace Rpg.Runtime
         M08OptionalDockTruth = 82,
         M08FirstWorldNotice = 83,
         M09BerthTable = 90,
+        M09EastShoreNightCrossing = 91,
         ReadyForActThree = 100
     }
 
@@ -36,6 +37,15 @@ namespace Rpg.Runtime
         /// coordinator never infers payment from the M08 workshop deposit.
         /// </summary>
         public Func<bool> ShipwrightFeePaidInWorld { get; set; } = () => false;
+
+        // The optional east-shore crossing is opened only when a scene can
+        // provide live ferry readiness, actual berths, the observed household
+        // size, independent boarding proof, and its own verified commit.
+        public Func<bool> NightFerryReady { get; set; } = () => false;
+        public Func<int> NightFerryAvailableBerths { get; set; } = () => 0;
+        public Func<int> ObservedRuiyaHouseholdSize { get; set; } = () => 0;
+        public Func<int, bool> ConfirmRuiyaActuallyBoarded { get; set; } = _ => false;
+        public Func<M09EastShoreNightCrossingSession, bool> CommitRuiyaOutcome { get; set; } = _ => false;
     }
 
     /// <summary>
@@ -63,6 +73,8 @@ namespace Rpg.Runtime
         public M08DockTruthHost ActiveDockTruthHost => activeHost as M08DockTruthHost;
         public M08FirstWorldNoticeHost ActiveFirstNoticeHost => activeHost as M08FirstWorldNoticeHost;
         public M09BerthTableHost ActiveBerthTableHost => activeHost as M09BerthTableHost;
+        public M09EastShoreNightCrossingHost ActiveNightCrossingHost =>
+            activeHost as M09EastShoreNightCrossingHost;
 
         public ReturnMidgameFlowHost(
             Transform uiParent,
@@ -119,6 +131,8 @@ namespace Rpg.Runtime
                 return !notice.IsDisposed && notice.ActiveView != null;
             if (activeHost is M09BerthTableHost berth)
                 return !berth.IsDisposed && berth.ActiveView != null;
+            if (activeHost is M09EastShoreNightCrossingHost crossing)
+                return !crossing.IsDisposed && crossing.ActiveView != null;
             return false;
         }
 
@@ -144,6 +158,42 @@ namespace Rpg.Runtime
             var host = new M08DockTruthHost(
                 uiParent, context.ShenLiPresentAtDock, getInt, setInt);
             return Activate(ReturnMidgameStage.M08OptionalDockTruth, host, host.TryOpen());
+        }
+
+        public bool CanOpenOptionalNightCrossing()
+        {
+            if (disposed || context.NightFerryReady == null ||
+                context.NightFerryAvailableBerths == null ||
+                context.ObservedRuiyaHouseholdSize == null ||
+                context.ConfirmRuiyaActuallyBoarded == null ||
+                context.CommitRuiyaOutcome == null ||
+                !M09BerthTableFacts.CanRecordRuiyaOutcome(getInt))
+                return false;
+            return context.NightFerryReady();
+        }
+
+        public bool TryOpenOptionalNightCrossing()
+        {
+            // A completed/deferred crossing closes its view before M10 opens.
+            // Retire that finished host on the next coordinator advance.
+            if (activeHost is M09EastShoreNightCrossingHost completed &&
+                completed.ActiveView == null)
+                CloseActiveHost();
+
+            if (disposed || uiParent == null || IsActiveHostOpen() ||
+                !CanOpenOptionalNightCrossing())
+                return false;
+
+            CloseActiveHost();
+            var host = new M09EastShoreNightCrossingHost(
+                uiParent,
+                context.NightFerryReady,
+                context.NightFerryAvailableBerths,
+                context.ObservedRuiyaHouseholdSize,
+                context.ConfirmRuiyaActuallyBoarded,
+                context.CommitRuiyaOutcome,
+                getInt, setInt);
+            return Activate(ReturnMidgameStage.M09EastShoreNightCrossing, host, host.TryOpen());
         }
 
         // Validate callbacks before closing a prior host. The sub-hosts
