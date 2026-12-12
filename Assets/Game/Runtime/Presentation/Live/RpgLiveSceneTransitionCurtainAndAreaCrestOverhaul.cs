@@ -312,14 +312,16 @@ namespace Rpg.Runtime
             if (!trialArrival)
                 return false;
 
-            if (FindFirstObjectByType<OrkRoleEncounter>() != null)
+            if (RpgBattleActivity.HasResolvedActionPresenter)
                 return true;
 
-            // The direct ORK gate keeps the same trial controller, and does
-            // not install the separate role-encounter presentation owner.
-            var trial = FindFirstObjectByType<TrialFlowController>();
-            return trial != null && trial.gameObject.scene == SceneManager.GetActiveScene() &&
-                trial.DirectCombatStarted && !trial.DirectCombatComplete;
+            // A direct encounter may suppress the crest without an intent panel.
+            var active = SceneManager.GetActiveScene();
+            foreach (var bridge in FindObjectsByType<OrkPartyBridge>())
+                if (bridge.gameObject.scene == active && bridge.TryGetComponent<IRpgBattleArrival>(out var owner) &&
+                    owner.SuppressAreaCrest)
+                    return true;
+            return false;
         }
 
         public void ClearImmediately()
