@@ -79,6 +79,15 @@ namespace Rpg.Runtime
         {
         }
 
+        // Authored previews and focused tests may supply a capacity snapshot
+        // only when it was read from the same verified M04/M05 facts.
+        public M07ExtractionNightSession(
+            M06ReunionRecord m06Record, M07AggregateDockCapacity dockCapacity)
+            : this(m06Record, null)
+        {
+            DockCapacity = dockCapacity;
+        }
+
         private M07ExtractionNightSession(
             M06ReunionRecord m06Record, int? arrivalSequence, bool aYuanAboard = false)
         {
@@ -241,6 +250,31 @@ namespace Rpg.Runtime
                 : "the original transfer roster you pulled out of Rus's fire";
         }
 
+        /// <summary>
+        /// Yida's choice consumes the first extra berth when he boards. Liang
+        /// may be persuaded or forced aboard only if another verified berth
+        /// remains after that assignment.
+        /// </summary>
+        public bool CanTakeYidaAlong => DockCapacity.CanAssignAdditionalBerth(0);
+
+        public bool CanBoardLiang(M07YidaChoice yidaChoice)
+        {
+            if (!Enum.IsDefined(typeof(M07YidaChoice), yidaChoice))
+                return false;
+            int alreadyAssigned = yidaChoice == M07YidaChoice.TakeAlong ? 1 : 0;
+            return DockCapacity.CanAssignAdditionalBerth(alreadyAssigned);
+        }
+
+        private bool CanCompleteDockRollCall(
+            M07LiangChoice liangChoice, M07YidaChoice yidaChoice)
+        {
+            int requiredAdditionalBerths =
+                (yidaChoice == M07YidaChoice.TakeAlong ? 1 : 0) +
+                (liangChoice == M07LiangChoice.StayOnIsland ? 0 : 1);
+            return requiredAdditionalBerths == 0 ||
+                DockCapacity.RemainingAdditionalBerths(0) >= requiredAdditionalBerths;
+        }
+
         public bool TryCompleteDockRollCall(
             M07LiangChoice liangChoice,
             M07YidaChoice yidaChoice,
@@ -253,6 +287,8 @@ namespace Rpg.Runtime
                 throw new ArgumentOutOfRangeException(nameof(liangChoice));
             if (!Enum.IsDefined(typeof(M07YidaChoice), yidaChoice))
                 throw new ArgumentOutOfRangeException(nameof(yidaChoice));
+            if (!CanCompleteDockRollCall(liangChoice, yidaChoice))
+                return false;
 
             var record = new M07ExtractionRecord(
                 ExecutedRoute.Value,
