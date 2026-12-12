@@ -3048,6 +3048,21 @@ namespace Rpg.Tests.Editor
                     "The way back keeps to the right edge: " + shape.Name);
                 Assert.That(half.y - exitRect.yMax, Is.InRange(5f, 16f),
                     "The way back keeps to the top edge: " + shape.Name);
+                // Deliberately capture the same focused state in both languages,
+                // since the old ornament covered the first glyph on the next button.
+                Button pageTurn = stage.Pager.NextButton;
+                Assert.That(pageTurn.gameObject.activeInHierarchy, Is.True, shape.Name);
+                EventSystem current = EventSystem.current;
+                Assert.That(current, Is.Not.Null);
+                current.SetSelectedGameObject(null);
+                current.SetSelectedGameObject(pageTurn.gameObject);
+                Assert.That(current.currentSelectedGameObject, Is.SameAs(pageTurn.gameObject));
+                Image rim = pageTurn.transform.Find(RpgLiveUiArtSkinOverhaul.FocusGlowName).GetComponent<Image>();
+                Image cursor = pageTurn.transform.Find(RpgLiveUiArtSkinOverhaul.FocusCursorName).GetComponent<Image>();
+                Assert.That(rim.enabled && !rim.raycastTarget, Is.True, shape.Name);
+                Assert.That(cursor.enabled, Is.False, "The focus chevron must not cover the next-page arrow.");
+                Text pageLabel = pageTurn.GetComponentInChildren<Text>(true);
+                Assert.That(pageLabel.text, Does.StartWith("▼ "), shape.Name);
                 RpgFrameCapture.CaptureWhitewaterAt(stage,
                     "s00-replay-corner-controls-" + language + "-" + shape.Name, shape.Width, shape.Height);
             }
