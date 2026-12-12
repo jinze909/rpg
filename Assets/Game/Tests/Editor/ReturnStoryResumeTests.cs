@@ -697,8 +697,8 @@ namespace Rpg.Tests.Editor
             Assert.That(ReturnStoryResume.Evaluate(Reader(tookPacket)),
                 Is.EqualTo(ReturnStoryResumePoint.M06MineCamp));
 
-            Dictionary<string, int> refusedPacket = SeedVerifiedM05ForMineCamp(M05LetterDecision.RefusePacket);
-            Assert.That(ReturnStoryResume.Evaluate(Reader(refusedPacket)),
+            Dictionary<string, int> leftForNextBoat = SeedVerifiedM05ForMineCamp(M05LetterDecision.LeaveForNextBoat);
+            Assert.That(ReturnStoryResume.Evaluate(Reader(leftForNextBoat)),
                 Is.EqualTo(ReturnStoryResumePoint.M06MineCamp));
 
             Dictionary<string, int> noLetters = SeedVerifiedM05ForMineCamp(decision: null);
