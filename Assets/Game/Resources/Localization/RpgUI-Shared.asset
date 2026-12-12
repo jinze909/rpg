@@ -1603,6 +1603,218 @@ MonoBehaviour:
     m_Key: settings.choice_consequences.shown
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955267731
+    m_Key: m00.memorial.chapter.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267732
+    m_Key: m00.memorial.chapter.subtitle
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267733
+    m_Key: m00.memorial.opening
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267734
+    m_Key: m00.memorial.nameplate.square_day
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267735
+    m_Key: m00.memorial.roll_call.caption
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267736
+    m_Key: m00.memorial.stage.forgot_line
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267737
+    m_Key: m00.memorial.stage.crowd_laughs
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267738
+    m_Key: m00.memorial.controls.fallback.move
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267739
+    m_Key: m00.memorial.controls.fallback.interact
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267740
+    m_Key: m00.memorial.controls.fallback.confirm
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267741
+    m_Key: m00.memorial.objective.statue_near
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267742
+    m_Key: m00.memorial.objective.statue_far
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267743
+    m_Key: m00.memorial.objective.old_woman_near
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267744
+    m_Key: m00.memorial.objective.old_woman_far
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267745
+    m_Key: m00.memorial.objective.stage_near
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267746
+    m_Key: m00.memorial.objective.stage_wait
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267747
+    m_Key: m00.memorial.objective.stage_far
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267748
+    m_Key: m00.memorial.statue.inscription
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267749
+    m_Key: m00.memorial.statue.narration
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267750
+    m_Key: m00.memorial.nameplate.epitaph
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267751
+    m_Key: m00.memorial.stage.loud_line
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267752
+    m_Key: m00.memorial.old_woman.narration
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267753
+    m_Key: m00.memorial.nameplate.old_woman
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267754
+    m_Key: m00.memorial.stage.stuck
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267755
+    m_Key: m00.memorial.nameplate.xiaodou
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267756
+    m_Key: m00.memorial.nameplate.statue_reaction
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267757
+    m_Key: m00.memorial.xiaodou.outcome.prompt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267758
+    m_Key: m00.memorial.xiaodou.outcome.find_someone
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267759
+    m_Key: m00.memorial.xiaodou.outcome.stay
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267760
+    m_Key: m00.memorial.roll_call.instruction
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267761
+    m_Key: m00.memorial.nameplate.square
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267762
+    m_Key: m00.memorial.pause.heading.confirm
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267763
+    m_Key: m00.memorial.pause.heading
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267764
+    m_Key: m00.memorial.pause.message.confirm
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267765
+    m_Key: m00.memorial.pause.message
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267766
+    m_Key: m00.memorial.pause.cancel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267767
+    m_Key: m00.memorial.pause.continue
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267768
+    m_Key: m00.memorial.pause.confirm_return
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267769
+    m_Key: m00.memorial.pause.return
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267770
+    m_Key: m00.memorial.pause.sound_off
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267771
+    m_Key: m00.memorial.pause.sound_on
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267772
+    m_Key: m00.memorial.controls
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267773
+    m_Key: m00.memorial.statue.reaction.nose
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267774
+    m_Key: m00.memorial.statue.reaction.cloak
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267775
+    m_Key: m00.memorial.statue.reaction.take_down
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267776
+    m_Key: m00.memorial.statue.reaction.who_paid
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267777
+    m_Key: m00.memorial.statue.aftermath.nose
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267778
+    m_Key: m00.memorial.statue.aftermath.cloak
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267779
+    m_Key: m00.memorial.statue.aftermath.take_down
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267780
+    m_Key: m00.memorial.statue.aftermath.who_paid
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267781
+    m_Key: m00.memorial.xiaodou.choice.prompt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267782
+    m_Key: m00.memorial.xiaodou.choice.find_someone
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267783
+    m_Key: m00.memorial.xiaodou.choice.stay
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:
