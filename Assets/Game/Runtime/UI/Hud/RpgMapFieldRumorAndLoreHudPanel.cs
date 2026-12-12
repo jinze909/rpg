@@ -755,6 +755,7 @@ namespace Rpg.Runtime
             rect.sizeDelta = Vector2.zero;
             rect.offsetMin = Vector2.zero;
             rect.offsetMax = Vector2.zero;
+            labelText.rectTransform.sizeDelta = Vector2.zero;
             labelText.gameObject.name = "Text";
             btn.interactable = interactable;
             if (onClick != null)
