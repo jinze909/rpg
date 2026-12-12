@@ -263,26 +263,6 @@ TextureImporter:
       indices:
       edges: []
       weights: []
-
-        serializedVersion: 2
-        x: 48
-        y: 24
-        width: 24
-        height: 24
-      alignment: 9
-      pivot: {x: 0.5, y: 0.125}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData:
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 4b248e8ec02648570800000000000000
-      internalID: 8468001006950040244
-      vertices: []
-      indices:
-      edges: []
-      weights: []
     - serializedVersion: 2
       name: s00_player_hit
       rect:
