@@ -20,6 +20,8 @@ namespace Rpg.Runtime
         public const string JiangAuntKey = "jiang_aunt";
         public const string QiQueKey = "qi_que";
         public const string HanQiaoKey = "han_qiao";
+        /// <summary>Shen Li on the quay steps on the M08 night (M08LinchaoNightTown); she has no door.</summary>
+        public const string ShenLiKey = "shen_li";
 
         /// <summary>Cells right of the door the speaker stands (left of the player).</summary>
         public const int SpeakerOffset = -1;
@@ -45,6 +47,7 @@ namespace Rpg.Runtime
                 case "Qi Que": case "祁雀": return QiQueKey;
                 case "Aunt Jiang": case "姜婶": case "蒋婶": return JiangAuntKey;
                 case "Old keeper": case "老守桥人": return M02HarborTown.BridgeKeeperMarker;
+                case "Shen Li": case "沈砾": return ShenLiKey;
                 default: return null;
             }
         }
