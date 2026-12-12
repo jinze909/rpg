@@ -331,6 +331,9 @@ namespace Rpg.Editor
             ("m00.meeting.choice.bridge_broke", "The report says the enemy burned the bridge. But I remember the bridge broke first.", "战报说桥被敌军烧了。可我记得，桥是先断的。"),
             ("m00.meeting.choice.find_ship", "Find a ship first. I want to go to Red Salt.", "先弄船。我要去赤盐。"),
             ("m00.meeting.closing", "Han Qiao is still for a beat.\nHan Qiao: 'We'll talk about the ship at the harbor office tomorrow. Tonight, go see Aunt Jiang in West Lane. You left her as your emergency contact twelve years ago; she's been receiving the death benefits in your name ever since.'\nHe gets up to pour tea and stands with his back to you, waiting on water that hasn't boiled.\nHis ransom ledger lies open on the table under an empty bowl. On the last page your name has been inked out, written back in, and inked out again.\nThe kettle boils. Han Qiao doesn't turn around.", "韩峤停了一拍。\n韩峤：“船的事，明天来港务署谈。你今晚先去西巷看一眼姜婶——十二年前你留的紧急联系人是她，抚恤一直发在她手里。”\n他起身去倒茶，背对着你。水还没开，他就站在炉子边等。\n桌上，他的赎俘账册摊开着，压在一只空碗底下。最后一页，你的名字被墨涂过，涂了又写，写了又涂。\n炉子上的水开了。韩峤没有回头。"),
+            // Han Qiao meeting view heading and button (tools/localization/strings/m00_meeting_view.json).
+            ("m00.meeting.heading", "BEHIND THE MEMORIAL", "石碑后的小屋"),
+            ("m00.meeting.continue", "Continue", "继续"),
             // Pause-menu text speed captions (RpgTextSpeed.Caption).
             // Source of truth: tools/localization/strings/m00_memorial_square.json.
             ("m00.memorial.chapter.title", "Your Name Carved in Stone", "你的名字刻在石头上"),
@@ -395,6 +398,23 @@ namespace Rpg.Editor
             // Source of truth: tools/localization/strings/settings_choice_consequences.json.
             ("settings.choice_consequences.hidden", "Choice outcomes: hidden", "选项后果：不显示"),
             ("settings.choice_consequences.shown", "Choice outcomes: shown", "选项后果：显示"),
+            // M01 Qi Que warehouse briefing (M01DockBriefing, M01DockBriefingView).
+            // Source of truth: tools/localization/strings/m01_dock_briefing.json.
+            ("m01.dock.lead.official_dock", "Qi Que: \"One: borrow Han Qiao's dock. Big ship, official papers. The dock only honors the harbor seal. A restored living registration will do, and so will a stamped missing-return petition.\"", "祁雀：“第一条，借韩峤的船坞。船大，有官凭。船坞只认港务署的印：你恢复了活人户籍，自然能借；想按‘失踪归还’办，也得等那份文书盖了印。”"),
+            ("m01.dock.lead.old_guard", "Qi Que: \"Two: Lu Jun's old guard, out on the tidal flats. He has escorts, and contacts inside the mine camp. His price: your ship flies the old Third Brigade flag where the whole strait can see it.\"", "祁雀：“第二条，去海边滩涂找陆钧的旧部。他有护卫，矿营里还有线人。条件是船上得公开挂第三旅旧军旗，满海峡都看得见。”"),
+            ("m01.dock.lead.merchant_route", "Qi Que: \"Three: my quiet merchant route. Nobody looks twice at it, but it's a small ship, a dozen or so people a trip. And the crew's wages and the repairs still have to come from somewhere.\"", "祁雀：“第三条，走我的隐蔽商路，最不惹眼。可我的船小，一次只装得下十几个人。船工的薪水、修船的钱，照样得有人出。”"),
+            ("m01.dock.opening", "Night, in the warehouse south of the docks. Sacks and crates are stacked to the beams; the air smells of tung oil and salt fish. A lamp swings overhead and every shadow moves.\nQi Que sits on a crate, drinking tea from a crooked clay cup with a handle like an ear. She glances up at you and doesn't get up.\nQi Que: \"Your debt didn't die with you.\"", "夜里，码头南侧货栈。麻袋和木箱堆到梁下，一股桐油和咸鱼的味道。梁上一盏灯晃着，满屋的影子都在动。\n祁雀坐在木箱上，端着一只歪嘴的粗陶杯喝茶，把手像一只耳朵。她抬头看你一眼，没有站起来。\n祁雀：“你欠我的钱可没跟着阵亡。”"),
+            ("m01.dock.cake", "Qi Que sets down her cup and stops joking. She lets you tell the whole story of Shen Li left behind at Red Salt without a word, except that when you say \"split up and shipped off\", one finger taps her knee.\nShe opens her pastry box, picks out an osmanthus cake and hands it to you first.\nQi Que: \"Try the cake, it's fresh. As for the voyage, I've done the sums.\"\nYou've known her too long. When it's about money, or she's about to lie, she feeds you first. The surer she sounds about the sums, the less likely she's finished them.\nQi Que: \"I'm in. But fair warning: my hull still owes the shipyard for repairs, my crew want their wages, and I'm saving for a proper trading-house sign of my own. Friendship's friendship. My ship doesn't sail for free.\"", "祁雀放下茶杯，没再开玩笑。你把沈砾留在赤盐的事讲完，她一句话也没插，只在你说到“拆散转运”的时候，手指在膝盖上敲了一下。\n她打开点心匣子，拈起一块桂花糕，先递给你。\n祁雀：“先尝块糕，刚买的。——出海的事，我算过了。”\n你认识她太久了：她说到钱，或者要撒谎，总会先递吃的。她越肯定说“我算过了”，越可能根本没算完。\n祁雀：“我愿意出力。不过丑话说前头：船底还欠着船坞一笔修船钱，船工们等着发薪水，我还在攒钱立一块自己的远航商号招牌。友谊归友谊，我的船不能白跑。”"),
+            ("m01.dock.routes.headline", "She hops off the crate and spreads the strait chart on the table, pinning one corner with her cup.\nQi Que: \"There are three ways to Red Salt right now. None of them is settled yet, so ask me about each. Turn any one down and there's another way, but you pay for it in room, secrecy, money or favors.\"", "她跳下木箱，在桌上摊开海峡图，用茶杯压住一个角。\n祁雀：“眼下你想去赤盐，有三条路。哪条都还没谈下来，你挨个问。拒绝哪一条都有别的法子，只是代价要落在容量、隐蔽、钱和人情上。”"),
+            ("m01.dock.opening.reply.old_debt", "You still remember that old debt?", "十二年了，你还留着那笔烂账？"),
+            ("m01.dock.opening.reply.ugly_cup", "That cup is uglier than the last one.", "你这杯子比以前那个还难看。"),
+            ("m01.dock.opening.reply.need_ship", "Shen Li is at Red Salt. I need a ship.", "沈砾还在赤盐矿，我需要一条船。"),
+            ("m01.dock.routes.ask.official_dock", "What about Han Qiao's dock?", "韩峤的船坞怎么说？"),
+            ("m01.dock.routes.ask.old_guard", "And Lu Jun's old guard?", "陆钧的旧部呢？"),
+            ("m01.dock.routes.ask.merchant_route", "What about your own route?", "你自己的商路呢？"),
+            ("m01.dock.heading", "HARBOR · QI QUE'S WAREHOUSE", "临潮 · 祁雀的货栈"),
+            ("m01.dock.action.take_cake", "Take the osmanthus cake", "接过桂花糕"),
+            ("m01.dock.action.leave", "Thank her and step outside", "道声谢，走出货栈"),
             // M10 third world notice (tools/localization/strings/m10_world_notice.json).
             ("m10.notice.heading", "LINCHAO FERRY · A NEW NOTICE", "临潮渡口 · 新告示"),
             ("m10.notice.body", "Dawn. A new notice on the ferry board, the ink still wet.\nA call to arms. Across the top: While the bridge stands, so do I. Signed, Lu Jun.\nSomeone reads it aloud, slowly, the way people read names off the memorial.\nTwelve years ago you shouted something else on that bridge: \"Who has spare rope?\"", "清晨。渡口的告示栏上贴出一张新告示，墨还没干透。\n最上面四个大字：桥在我在。下面是征召的条款，落款是陆钧。\n早起赶船的人停下来。有人把那四个字念了一遍，念得很慢，像在念一块碑。\n十二年前，你在桥上喊的不是这句。你喊的是：谁带了多余的绳子。"),
@@ -417,6 +437,11 @@ namespace Rpg.Editor
             ("m01.west_lane.outcome.public_witness_warning", "Aunt Jiang glances toward the mouth of the lane.\nAunt Jiang: \"So many heads turned in the square today. Be careful.\"", "姜婶（往巷口看了一眼）：“今天那么多人回过头，你当心点。”"),
             ("m01.west_lane.outcome.missing_return", "You rest your hand on the lid. You don't open it, and you don't push it back.\nYou: \"Leave the box for now. Tomorrow I'll talk to Han Qiao about changing my record to 'missing, returned', and settle the pension slowly as back pay.\"\nAunt Jiang: \"Words on official paper don't change that easily. Go that way and you'll need something to bargain with Lord Han first.\"\nEven as she says it, she closes the lid gently and tucks the note further in so the wind won't take it.\nAunt Jiang: \"The noodles are going soggy. Eat before you go.\"\nYou eat a bowl in the yard. Xiaodou sits on the doorstep watching you eat, watching your left hand guard the rim of the bowl. She doesn't ask, and you don't explain.", "你把手按在铁盒的盖子上，没有打开，也没有推回去。\n你：“先别动铁盒。明天我去找韩峤谈，看能不能改登记成‘失踪归还’，这笔抚恤当成迟到的补偿，慢慢清算。”\n姜婶：“官面上的字哪那么容易改？你要走这条路，怕是得先拿到能跟韩大人讲条件的把柄。”\n她嘴上这么说，手却把盒盖轻轻合上，又把那张字条往里塞了塞，免得被风吹走。\n姜婶：“面要坨了。吃了再走。”\n你在院里吃了一碗面。小豆坐在门槛上，一直看你吃，看你左手护着碗沿。她没问，你也没解释。"),
             ("m01.west_lane.outcome.leave", "You stand up without touching the iron box.\nAunt Jiang: \"If you can't decide, go and sleep on it. The box isn't going anywhere.\"\nWhen you step out of the yard, Xiaodou is still holding the door frame, watching you.", "你站起身，没有碰那只铁盒。\n姜婶：“想不好，就先回去睡一觉。盒子在这儿，跑不了。”\n你走出院门的时候，小豆还扒着门框看你。"),
+            // Xiaodou's greeting inside the West Lane iron-box page (M01HomecomingResponse).
+            // Source of truth: tools/localization/strings/m01_xiaodou_greeting.json.
+            ("m01.xiaodou_greeting.answered", "Grandma... is this the person who answered the roll call in the square today?", "奶奶……这就是今天在广场上应声的那个人？"),
+            ("m01.xiaodou_greeting.prompted", "Grandma... is this the person who prompted my lines from below the stage today?", "奶奶……这就是今天在台下帮我提词的那个人？"),
+            ("m01.xiaodou_greeting.unknown", "Grandma... is this person really here?", "奶奶……这人是真的吗？"),
         };
 
         public static void Prepare()

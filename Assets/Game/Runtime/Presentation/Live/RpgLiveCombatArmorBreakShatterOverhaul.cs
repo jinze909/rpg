@@ -354,6 +354,7 @@ namespace Rpg.Runtime
             var leftGo = new GameObject("ArmorBreakLeftHalf" + suffix);
             leftGo.transform.SetParent(transform, false);
             var leftHalfRenderer = leftGo.AddComponent<SpriteRenderer>();
+            RpgLiveCombatEffectMaterial.Apply(leftHalfRenderer);
             leftHalfRenderer.sprite = GetOrCreateLeftHalfSprite();
             leftHalfRenderer.sortingOrder = SortingOrderHalves;
             leftHalfRenderer.enabled = false;
@@ -361,6 +362,7 @@ namespace Rpg.Runtime
             var rightGo = new GameObject("ArmorBreakRightHalf" + suffix);
             rightGo.transform.SetParent(transform, false);
             var rightHalfRenderer = rightGo.AddComponent<SpriteRenderer>();
+            RpgLiveCombatEffectMaterial.Apply(rightHalfRenderer);
             rightHalfRenderer.sprite = GetOrCreateRightHalfSprite();
             rightHalfRenderer.sortingOrder = SortingOrderHalves;
             rightHalfRenderer.enabled = false;
@@ -375,6 +377,7 @@ namespace Rpg.Runtime
                 var spGo = new GameObject(splinterName);
                 spGo.transform.SetParent(transform, false);
                 var sr = spGo.AddComponent<SpriteRenderer>();
+                RpgLiveCombatEffectMaterial.Apply(sr);
                 sr.sprite = splinterSprite;
                 sr.sortingOrder = SortingOrderSplinters;
                 sr.enabled = false;

@@ -114,6 +114,8 @@ namespace Rpg.Tests.Editor
             "m00.meeting.follow_up.where_shen_li", "m00.meeting.response",
             "m00.meeting.choice.bridge_broke", "m00.meeting.choice.find_ship",
             "m00.meeting.closing",
+            // tools/localization/strings/m00_meeting_view.json
+            "m00.meeting.heading", "m00.meeting.continue",
             // tools/localization/strings/m00_memorial_square.json
             "m00.memorial.chapter.title", "m00.memorial.chapter.subtitle", "m00.memorial.opening",
             "m00.memorial.nameplate.square_day", "m00.memorial.roll_call.caption",
@@ -144,6 +146,15 @@ namespace Rpg.Tests.Editor
             // tools/localization/strings/settings_text_speed.json
             "settings.text_speed.slow", "settings.text_speed.normal", "settings.text_speed.fast",
             "settings.text_speed.instant",
+            // tools/localization/strings/m01_dock_briefing.json
+            "m01.dock.lead.official_dock", "m01.dock.lead.old_guard",
+            "m01.dock.lead.merchant_route", "m01.dock.opening",
+            "m01.dock.cake", "m01.dock.routes.headline",
+            "m01.dock.opening.reply.old_debt", "m01.dock.opening.reply.ugly_cup",
+            "m01.dock.opening.reply.need_ship", "m01.dock.routes.ask.official_dock",
+            "m01.dock.routes.ask.old_guard", "m01.dock.routes.ask.merchant_route",
+            "m01.dock.heading", "m01.dock.action.take_cake",
+            "m01.dock.action.leave",
             // tools/localization/strings/m10_world_notice.json
             "m10.notice.heading", "m10.notice.body", "m10.notice.acknowledge",
             // tools/localization/strings/m01_west_lane.json
@@ -155,6 +166,9 @@ namespace Rpg.Tests.Editor
             "m01.west_lane.action.warehouse", "m01.west_lane.outcome.register",
             "m01.west_lane.outcome.keep_unregistered", "m01.west_lane.outcome.public_witness_warning",
             "m01.west_lane.outcome.missing_return", "m01.west_lane.outcome.leave",
+            // tools/localization/strings/m01_xiaodou_greeting.json
+            "m01.xiaodou_greeting.answered", "m01.xiaodou_greeting.prompted",
+            "m01.xiaodou_greeting.unknown",
         };
 
         [Test]

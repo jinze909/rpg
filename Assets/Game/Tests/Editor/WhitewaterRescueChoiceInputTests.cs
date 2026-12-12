@@ -3012,7 +3012,38 @@ namespace Rpg.Tests.Editor
                         r.yMin >= -half.y && r.yMax <= half.y, Is.True,
                         "Corner controls stay on screen: " + shape.Name);
                 Assert.That(half.x - skipRect.xMax, Is.InRange(6f, 16f), shape.Name);
-                Assert.That(half.y - skipRect.yMax, Is.InRange(40f, 60f), shape.Name);
+                Assert.That(exitRect.yMin - skipRect.yMax, Is.InRange(4f, 16f),
+                    "The skip stands right under the way back: " + shape.Name);
+                // One frame on the chapter card: its fill stays inside its border.
+                var card = (RectTransform)canvas.Find("S00 chapter card");
+                var cardFill = (RectTransform)card.Find("S00 chapter card fill");
+                Assert.That(cardFill.sizeDelta.x < card.sizeDelta.x && cardFill.sizeDelta.y < card.sizeDelta.y,
+                    Is.True, "The chapter card fill keeps inside its border: " + shape.Name);
+                // On a phone every line here reads at 30pt (10px at 320x800).
+                int expected = WhitewaterPrelude.NarrowPortrait(aspect) ? WhitewaterPrelude.NarrowPortraitTextSize : 0;
+                if (expected > 0)
+                {
+                    Assert.That(exitText.fontSize, Is.EqualTo(expected), shape.Name);
+                    Assert.That(skipText.fontSize, Is.EqualTo(expected), shape.Name);
+                    Assert.That(stage.Pager.PageText.fontSize, Is.EqualTo(expected),
+                        "The dialogue body reads at 30pt on a phone.");
+                    Button next = stage.Pager.NextButton;
+                    if (next != null && next.gameObject.activeInHierarchy)
+                    {
+                        // The page-turn control shows its "▼ 1/5", not an
+                        // empty bar: a truncated 30pt line draws nothing.
+                        Text nextText = next.GetComponentInChildren<Text>(true);
+                        Canvas.ForceUpdateCanvases();
+                        Assert.That(nextText.fontSize, Is.EqualTo(expected), shape.Name);
+                        Assert.That(nextText.cachedTextGenerator.characterCountVisible, Is.GreaterThan(0),
+                            "The next control draws its label on a phone: " + shape.Name);
+                    }
+                }
+                else
+                {
+                    Assert.That(exitText.fontSize, Is.EqualTo(14), shape.Name);
+                    Assert.That(stage.Pager.PageText.fontSize, Is.EqualTo(18), shape.Name);
+                }
                 Assert.That(half.x - exitRect.xMax, Is.InRange(6f, 16f),
                     "The way back keeps to the right edge: " + shape.Name);
                 Assert.That(half.y - exitRect.yMax, Is.InRange(5f, 16f),
@@ -3020,6 +3051,33 @@ namespace Rpg.Tests.Editor
                 RpgFrameCapture.CaptureWhitewaterAt(stage,
                     "s00-replay-corner-controls-" + language + "-" + shape.Name, shape.Width, shape.Height);
             }
+
+            // Read the roll call through to its answers on a phone: the
+            // body, the nameplate, the hint and the three answers all at
+            // 30pt, the answers in their column above the dialogue box.
+            stage.LayoutForAspect(320f / 800f);
+            for (int i = 0; i < 24 && stage.Pager.IsReading; i++)
+                stage.Pager.Continue();
+            stage.Pager.RevealPage();
+            Canvas.ForceUpdateCanvases();
+            Assert.That(stage.Pager.IsReading, Is.False, "The roll call reads through to its answers.");
+            Button[] answers = Enumerable.Range(0, 3)
+                .Select(i => FindButton(stage, "S00 choice " + i))
+                .Where(b => b.gameObject.activeInHierarchy).ToArray();
+            Assert.That(answers.Length, Is.GreaterThanOrEqualTo(2), "The roll call offers its answers.");
+            var box = (RectTransform)canvas.Find("S00 dialogue box");
+            Assert.That(box, Is.Not.Null);
+            Vector2 phoneHalf = 0.5f * RpgUiTheme.LogicalCanvasSize(320f / 800f);
+            Rect boxRect = CenteredRect(box, phoneHalf);
+            foreach (Button answer in answers)
+            {
+                Assert.That(answer.GetComponentInChildren<Text>(true).fontSize,
+                    Is.EqualTo(WhitewaterPrelude.NarrowPortraitTextSize));
+                Assert.That(CenteredRect((RectTransform)answer.transform, phoneHalf).Overlaps(boxRect), Is.False,
+                    "An answer never covers the dialogue box on a phone.");
+            }
+            Assert.That(stage.Pager.PageText.fontSize, Is.EqualTo(WhitewaterPrelude.NarrowPortraitTextSize));
+            RpgFrameCapture.CaptureWhitewaterAt(stage, "s00-phone-roll-call-answers-" + language, 960, 2400);
             stage.LayoutForAspect(0f);
         }
 
