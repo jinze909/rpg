@@ -119,6 +119,15 @@ namespace Rpg.Tests.Editor
             "settings.text_speed.instant",
             // tools/localization/strings/m10_world_notice.json
             "m10.notice.heading", "m10.notice.body", "m10.notice.acknowledge",
+            // tools/localization/strings/m01_west_lane.json
+            "m01.west_lane.heading", "m01.west_lane.at_door",
+            "m01.west_lane.action.knock", "m01.west_lane.iron_box",
+            "m01.west_lane.action.open_box", "m01.west_lane.pension",
+            "m01.west_lane.choice.register", "m01.west_lane.choice.keep_unregistered",
+            "m01.west_lane.choice.missing_return", "m01.west_lane.choice.leave",
+            "m01.west_lane.action.warehouse", "m01.west_lane.outcome.register",
+            "m01.west_lane.outcome.keep_unregistered", "m01.west_lane.outcome.public_witness_warning",
+            "m01.west_lane.outcome.missing_return", "m01.west_lane.outcome.leave",
         };
 
         [Test]

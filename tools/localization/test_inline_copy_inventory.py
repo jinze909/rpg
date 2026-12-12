@@ -24,5 +24,14 @@ class InventoryTest(unittest.TestCase):
             self.assertEqual(inv.inventory(root), [(2, "Assets/Game/Runtime/A.cs"), (1, "Assets/Game/Runtime/B.cs")])
 
 
+    def test_m01_west_lane_keeps_only_speaker_tokens_inline(self):
+        # The West Lane copy lives in tools/localization/strings/m01_west_lane.json; the one
+        # inline Chinese line left is the pager's speaker-name tokens, which match the text.
+        rel = "Assets/Game/Runtime/Story/Main/M01/M01WestLaneView.cs"
+        lines = [line for line in (inv.ROOT / rel).read_text(encoding="utf-8").splitlines()
+                 if inv.LITERAL.search(line) and not line.strip().startswith("//")]
+        self.assertEqual(len(lines), 1, lines)
+        self.assertIn("RpgDialoguePager.AttachScene(", lines[0])
+
 if __name__ == "__main__":
     unittest.main()
