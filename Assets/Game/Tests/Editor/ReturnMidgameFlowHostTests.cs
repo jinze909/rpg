@@ -341,9 +341,15 @@ namespace Rpg.Tests.Editor
 
                     Assert.That(flow.EvaluateNextRequiredStage(),
                         Is.EqualTo(ReturnMidgameStage.ReadyForActThree));
+                    var confirmBoarding = context.ConfirmRuiyaActuallyBoarded;
                     context.ConfirmRuiyaActuallyBoarded = null;
                     Assert.That(flow.CanOpenOptionalNightCrossing(), Is.False);
                     Assert.That(flow.TryOpenOptionalNightCrossing(), Is.False);
+                    context.ConfirmRuiyaActuallyBoarded = confirmBoarding;
+                    var commitOutcome = context.CommitRuiyaOutcome;
+                    context.CommitRuiyaOutcome = null;
+                    Assert.That(flow.CanOpenOptionalNightCrossing(), Is.False);
+                    context.CommitRuiyaOutcome = commitOutcome;
                     Assert.That(flow.EvaluateNextRequiredStage(),
                         Is.EqualTo(ReturnMidgameStage.ReadyForActThree),
                         "Missing scene evidence must not block M10.");

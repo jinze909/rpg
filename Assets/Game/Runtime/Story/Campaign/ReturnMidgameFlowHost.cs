@@ -41,11 +41,11 @@ namespace Rpg.Runtime
         // The optional east-shore crossing is opened only when a scene can
         // provide live ferry readiness, actual berths, the observed household
         // size, independent boarding proof, and its own verified commit.
-        public Func<bool> NightFerryReady { get; set; } = () => false;
-        public Func<int> NightFerryAvailableBerths { get; set; } = () => 0;
-        public Func<int> ObservedRuiyaHouseholdSize { get; set; } = () => 0;
-        public Func<int, bool> ConfirmRuiyaActuallyBoarded { get; set; } = _ => false;
-        public Func<M09EastShoreNightCrossingSession, bool> CommitRuiyaOutcome { get; set; } = _ => false;
+        public Func<bool> NightFerryReady { get; set; }
+        public Func<int> NightFerryAvailableBerths { get; set; }
+        public Func<int> ObservedRuiyaHouseholdSize { get; set; }
+        public Func<int, bool> ConfirmRuiyaActuallyBoarded { get; set; }
+        public Func<M09EastShoreNightCrossingSession, bool> CommitRuiyaOutcome { get; set; }
     }
 
     /// <summary>
