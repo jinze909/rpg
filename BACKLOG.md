@@ -38,7 +38,7 @@ ST01–ST06 的生命周期与结算保护已合入（#1003、#1005、#1014，�
 | --- | --- | --- |
 | M1 · URP 2D | 2D Renderer、项目管线、材质/相机/UGUI/场景回归 | **工程交付，#3 closed**；`3a346522` [Run 42744816128](https://github.com/jinze909/rpg/actions/runs/42744816128)。S00/临潮/营地已用 Light2D |
 | M2 · Input System | `Both` 兼容、游戏自有 Input Actions/重绑定、键鼠手柄/UGUI 回归 | **#4 open**；声井与剧情场景走 `RpgInputAdapter`，大地图改走 World 动作表、`Assets/Game` 不再读旧 `Input.*`（#1696）。剩余：手柄布局实玩验证 |
-| M3 · Cinemachine 3 | 唯一摄像机控制路径，2D 跟随、边界、各宽高比和战斗镜头 | **#5 open**；`RpgCameraRig` 是唯一镜头控制者，各世界走 `InitializeForWorldMap`。剩余：多比例截图与战斗镜头逐项对照原票 |
+| M3 · Cinemachine 3 | 唯一摄像机控制路径，2D 跟随、边界、各宽高比和战斗镜头 | **#5 open**；`RpgCameraRig` 是唯一镜头控制者，各世界走 `InitializeForWorldMap`。2026-12-12 核对玩家流程里的镜头写入：M04 出航前码头原先手写跟随镜头（改 `camera.rect`、正交尺寸与位置），已改走 `RpgCameraRig`（`codex/pending/m04-wharf-camera-rig`）；`RpgMapRuntimeDriver`、`RpgLive*` 里另有直接写镜头的代码，但都不在玩家流程里（见 RUNTIME-REACH-001），接线时须改走 `RpgCameraRig`。剩余：多比例截图与战斗镜头逐项对照原票 |
 | M4 · 2D 动画 | 可见角色待机/移动/战斗/受击闭环 | **#6 open**；主角四向四帧行走（`RpgHeroWalkCycle`）、待机呼吸等已在用；战斗攻击/受击逐帧仍未完成 |
 | M5 · Tilemap Extras | 真实区域的 Rule Tile、Tilemap、碰撞与排序 | **#7 open**；声井墙 RuleTile；S00/临潮/营地用运行时生成的 Tile。剩余：完整路径证据归档 |
 | M6 · Audio Mixer | 音乐/环境/SFX 分组、快照与混音 | **#8 open**；原生 mixer 与 SFX 路由，程序化环境声 `RpgAmbience`（含夜港声）。真实听感未验 |
