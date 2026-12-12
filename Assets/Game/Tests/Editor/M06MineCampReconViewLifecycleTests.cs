@@ -113,18 +113,21 @@ namespace Rpg.Tests.Editor
                         var next = (RectTransform)view.Pager.NextButton.transform;
                         Assert.That(next.anchoredPosition.y + next.rect.yMax,
                             Is.LessThan(printed.anchoredPosition.y - printed.rect.height / 2f));
-                        Assert.That(next.anchoredPosition.x + next.rect.width / 2f,
+                        Assert.That(next.anchoredPosition.x + next.rect.xMax,
                             Is.LessThanOrEqualTo(view.Panel.rect.width / 2f));
                         var confirmGroup = view.ConfirmButton.GetComponent<CanvasGroup>();
                         Assert.That(confirmGroup.alpha, Is.EqualTo(0f));
                         Assert.That(confirmGroup.blocksRaycasts, Is.False);
-                        Assert.That(next.rect.size, Is.EqualTo(new Vector2(124f, 72f)));
-                        Assert.That(next.rect.yMax, Is.EqualTo(19f).Within(0.01f),
+                        Assert.That(next.rect.size, Is.EqualTo(new Vector2(144f, 76f)));
+                        Assert.That(next.pivot, Is.EqualTo(new Vector2(0.75f, 0.78f)));
+                        Assert.That(next.rect.yMax, Is.LessThanOrEqualTo(19f),
                             "The larger Next must grow downward, not into the reader.");
                         var nextButton = view.Pager.NextButton;
                         var nextCaption = nextButton.GetComponentInChildren<Text>(true);
                         Canvas.ForceUpdateCanvases();
                         Assert.That(nextCaption.fontSize, Is.EqualTo(30));
+                        Assert.That(nextCaption.resizeTextMaxSize, Is.EqualTo(30));
+                        Assert.That(nextCaption.resizeTextForBestFit, Is.False);
                         Assert.That(nextCaption.preferredWidth,
                             Is.LessThanOrEqualTo(nextCaption.rectTransform.rect.width));
                         var captionBounds = RectTransformUtility.CalculateRelativeRectTransformBounds(
@@ -169,6 +172,8 @@ namespace Rpg.Tests.Editor
                         Assert.That(confirmRect.sizeDelta, Is.EqualTo(new Vector2(222f, 35f)));
                         Assert.That(next.sizeDelta, Is.EqualTo(new Vector2(64f, 26f)));
                         Assert.That(next.pivot, Is.EqualTo(new Vector2(0.5f, 0.5f)));
+                        Assert.That(nextCaption.fontSize, Is.EqualTo(14));
+                        Assert.That(nextCaption.resizeTextForBestFit, Is.True);
                         RpgFrameCapture.CaptureOverlayCanvasAt(
                             canvas, "m06-recon-legacy-layout" + suffix, 320, 800);
 
@@ -279,7 +284,10 @@ namespace Rpg.Tests.Editor
                         Is.True, button.name);
                     float mid = (lt.x + rb.x) / 2f;
                     Assert.That(Receiver(new Vector2(mid, lt.y - 1f)), Is.SameAs(button.gameObject));
-                    Assert.That(lt.y - rb.y, Is.EqualTo(24f).Within(0.1f), button.name);
+                    Assert.That(lt.y - rb.y,
+                        Is.EqualTo(((RectTransform)button.transform).rect.height / 3f).Within(0.1f),
+                        button.name);
+                    Assert.That(lt.y - rb.y, Is.GreaterThanOrEqualTo(23.9f), button.name);
                     Assert.That(Receiver(new Vector2(mid, rb.y + 1f)), Is.SameAs(button.gameObject));
                     if (button == activate)
                         activationPoint = new Vector2(mid, rb.y + 1f);
