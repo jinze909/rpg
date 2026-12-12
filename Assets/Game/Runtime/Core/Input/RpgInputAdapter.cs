@@ -354,7 +354,14 @@ namespace Rpg.Runtime
                     !string.IsNullOrEmpty(binding.effectivePath) &&
                     binding.effectivePath.StartsWith(devicePrefix,
                         StringComparison.OrdinalIgnoreCase))
+                {
+                    // With no physical keyboard, Escape can be a control
+                    // character instead of a printable label. Match the
+                    // effective path so remapped keys keep their own label.
+                    if (string.Equals(binding.effectivePath, "<Keyboard>/escape", StringComparison.OrdinalIgnoreCase))
+                        return "Escape";
                     return action.GetBindingDisplayString(i);
+                }
             }
             return string.Empty;
         }

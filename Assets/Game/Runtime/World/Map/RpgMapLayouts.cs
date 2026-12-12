@@ -277,7 +277,7 @@ namespace Rpg.Runtime
                     tiles[pier.x + dx, pier.y + 2] = footprint;
                 FillRect(tiles, w, h, new RectInt(pier.x - 6, pier.y + 5, yard ? 5 : 3, 2), footprint);
                 FillRect(tiles, w, h, new RectInt(pier.x + (yard ? 1 : 3), pier.y + 5, 2, 1), footprint);
-                tiles[pier.x + (yard ? 7 : 6), pier.y + 4] = footprint;
+                tiles[pier.x - (yard ? 1 : 3), pier.y + 4] = footprint;
                 tiles[pier.x - 9, pier.y + 1] = tiles[pier.x + 9, pier.y + 1] = (byte)HarborTileKind.LanternPost;
             }
 

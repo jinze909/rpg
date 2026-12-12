@@ -57,6 +57,7 @@ namespace Rpg.Runtime
                 interact = Hint(RpgInputAdapter.GameplayKeyboardInteractionLabel());
                 prompt = RpgUiTheme.CreateHudPlate(rect, "M05 survey hint", new Vector2(0.5f, 0f),
                     new Vector2(0f, 47f), new Vector2(744f, 68f), 20, RpgUiTheme.CardAccentColor, out _);
+                RpgLiveUiArtSkinOverhaul.SkinHierarchy(Session.MinimapHud.RootObject.transform);
                 RpgLiveUiArtSkinOverhaul.SkinHierarchy(hud.transform);
                 RefreshHint();
             }

@@ -38,18 +38,18 @@ namespace Rpg.Runtime
             westCoil = Prop("rope_coil", RpgMapLayout.WestPost, 1, 0);
             eastCoil = Prop("rope_coil", RpgMapLayout.EastPost, -1, 0);
             ferry = Prop("boat", quay, 0, -3);
-            shiftBoat = Prop("boat", yard.Tile, -4, -3);
-            fishingBoat = Prop("boat", wall.Tile, 4, -3);
+            shiftBoat = Prop("boat", yard.Tile, -4, -2);
+            fishingBoat = Prop("boat", wall.Tile, 4, -2);
             try
             {
                 decor = RpgMapDecorRenderer.Build(map, new[] {
                     westCoil, eastCoil, ferry, shiftBoat, fishingBoat,
                     Prop("crate", yard.Tile, -5, 2), Prop("rope_coil", yard.Tile, 0, 2),
                     Prop("barrel", yard.Tile, 5, 2), Prop("warehouse", yard.Tile, -4, 5),
-                    Prop("crate_stack", yard.Tile, 2, 5), Prop("sacks", yard.Tile, 7, 4),
+                    Prop("crate_stack", yard.Tile, 2, 5), Prop("sacks", yard.Tile, -1, 4),
                     Prop("fish_rack", wall.Tile, -5, 2), Prop("net_pile", wall.Tile, 0, 2),
                     Prop("bollard", wall.Tile, 5, 2), Prop("net_rack", wall.Tile, 3, 5),
-                    Prop("house_c", wall.Tile, -5, 5), Prop("pot_0", wall.Tile, 6, 4)
+                    Prop("house_c", wall.Tile, -5, 5), Prop("pot_0", wall.Tile, -3, 4)
                 }, RpgStageAtlas.LinchaoTexturePath, RpgStageAtlas.LinchaoDataPath);
                 var art = RpgPixelArtManifest.LoadDefault();
                 repairer = new RpgMapActorVisualBinder(map, "Ferry repairer", art?.HarborRepairer);
@@ -93,10 +93,11 @@ namespace Rpg.Runtime
             repairer.ActorObject.SetActive(lines == 2);
             mother.ActorObject.SetActive(lines == 2);
             son.ActorObject.SetActive(found);
+            // Keep both faces below the compass text in the first view from the quay.
             Stand(repairer, passenger == Passenger.Repairer ? yard.Tile + new Vector2Int(-2, 1)
-                : RpgMapLayout.WestLamp + Vector2Int.right, false);
+                : RpgMapLayout.WestLamp + new Vector2Int(1, -1), false);
             Stand(mother, passenger == Passenger.Mother ? wall.Tile + new Vector2Int(2, 1)
-                : RpgMapLayout.EastLamp + Vector2Int.left, true);
+                : RpgMapLayout.EastLamp + new Vector2Int(-1, -1), !found);
             Stand(son, wall.Tile + new Vector2Int(3, 1), true);
         }
 

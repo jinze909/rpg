@@ -53,6 +53,9 @@ namespace Rpg.Tests.Editor
                 Assert.That(quay.TryInteractAtCurrentPosition(), Is.True);
                 var world = scene.ActiveSurvey;
                 Assert.That(world, Is.Not.Null);
+                var backLabel = root.transform.Find("M05 outer berth survey/M05 survey controls/M05 return to quay")
+                    .GetComponentInChildren<Text>();
+                Assert.That(backLabel.text, Does.StartWith("[Escape]"));
                 Walk(Vector2.left, 5);
                 Use();
                 Walk(Vector2.right, 10);
@@ -84,6 +87,7 @@ namespace Rpg.Tests.Editor
                     Is.LessThan(0.1f));
                 Use();
                 Assert.That(Read(progress), Is.Zero, "Arrival alone is not an inspection.");
+                Capture(root, world, route + "-arrival");
                 Walk(Vector2.up, 1);
                 Use();
                 Use();
