@@ -172,10 +172,25 @@ namespace Rpg.Tests.Editor
             RpgFrameCapture.CaptureOverlayCanvasAt(
                 canvas, "m02-bridge-inquiry-portrait-warehouse" + suffix, 320, 800);
 
-            // Archive state after examining WarReportDraft.
+            // Enter the archive at the same aspect: Leave must move without a resize.
+            var archiveContinue = (RectTransform)view.ContinueButton.transform;
+            Vector2 warehouseContinue = archiveContinue.anchoredPosition;
+            Assert.That(warehouseContinue, Is.EqualTo(new Vector2(0f, -660f)));
             view.ContinueButton.onClick.Invoke();
             Assert.That(inquiry.Location, Is.EqualTo(M02EvidenceLocation.HarborArchive));
+            Assert.That(completedCount, Is.Zero);
+            Assert.That(archiveContinue.anchoredPosition, Is.EqualTo(new Vector2(0f, -394f)));
+            var archiveClue = (RectTransform)clueButtons[0].transform;
+            float separation = archiveClue.anchoredPosition.y - archiveClue.sizeDelta.y * 0.5f -
+                (archiveContinue.anchoredPosition.y + archiveContinue.sizeDelta.y * 0.5f);
+            Assert.That(separation, Is.EqualTo(20f));
+            Assert.That(Mathf.Abs(warehouseContinue.y - archiveContinue.anchoredPosition.y),
+                Is.GreaterThan(archiveContinue.sizeDelta.y), "An old warehouse press cannot hit Leave.");
+            Assert.That(clueButtons[0].gameObject.activeSelf, Is.True);
+            Assert.That(clueButtons[1].gameObject.activeSelf, Is.False);
+            Assert.That(clueButtons[2].gameObject.activeSelf, Is.False);
             clueButtons[0].onClick.Invoke();
+            Assert.That(inquiry.Location, Is.EqualTo(M02EvidenceLocation.HarborArchive));
             AssertNativePortraitRender(canvas,
                 new[] { clueButtons[0], view.ContinueButton },
                 new[]
@@ -210,8 +225,9 @@ namespace Rpg.Tests.Editor
             RpgFrameCapture.CaptureOverlayCanvasAt(
                 canvas, "m02-bridge-inquiry-legacy-layout" + suffix, 960, 540);
 
-            // Return to portrait and finish archive inquiry.
+            // Return to portrait and keep the two archive actions adjacent.
             view.LayoutForViewportAspect(320f / 800f);
+            Assert.That(archiveContinue.anchoredPosition, Is.EqualTo(new Vector2(0f, -394f)));
             view.ContinueButton.onClick.Invoke();
             Assert.That(completedCount, Is.EqualTo(1));
             Assert.That(completedEvidence, Is.EqualTo(

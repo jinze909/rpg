@@ -330,10 +330,18 @@ namespace Rpg.Runtime
                 SetType(clueLabels[i], portrait ? 28 : 17, !portrait);
             }
 
-            SetRect((RectTransform)continueButton.transform,
-                0f, portrait ? -660f : -225f,
-                portrait ? 840f : 450f, portrait ? 104f : 46f);
+            LayoutCardContinue(portrait, inquiry.Location);
             SetType(continueLabel, portrait ? 30 : 17, !portrait);
+        }
+
+        private void LayoutCardContinue(bool portrait, M02EvidenceLocation location)
+        {
+            // The archive only offers one clue. Place Leave in its next row
+            // instead of leaving two empty warehouse clue rows above it.
+            float y = !portrait ? -225f :
+                location == M02EvidenceLocation.HarborArchive ? -394f : -660f;
+            SetRect((RectTransform)continueButton.transform,
+                0f, y, portrait ? 840f : 450f, portrait ? 104f : 46f);
         }
 
         private static void SetRect(RectTransform rect, float x, float y, float width, float height)
@@ -406,6 +414,10 @@ namespace Rpg.Runtime
             {
                 pager?.Sync();
                 LayoutClueColumn();
+            }
+            else if (portraitLayout == true)
+            {
+                LayoutCardContinue(portrait: true, location: location);
             }
             // While the player walks to the archive the canvas is hidden;
             // a language change then must not select inside it.
