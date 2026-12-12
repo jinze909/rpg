@@ -319,9 +319,9 @@ namespace Rpg.Runtime
                     rows++;
             if (choicePanel != null)
             {
-                choicePanel.gameObject.SetActive(rows > 0);
-                // Earlier pages hide the held buttons; do not leave an empty opaque column.
-                choicePanel.GetComponent<CanvasGroup>().alpha = pager != null && pager.HasMorePages ? 0f : 1f;
+                // Hide the entire backing while the pager is holding the choices.
+                // Alpha alone left an empty column visible in the captured GameView.
+                choicePanel.gameObject.SetActive(rows > 0 && (pager == null || !pager.HasMorePages));
                 if (rows > 0)
                 {
                     Vector2 size = RpgUiTheme.ChoiceColumnSize(rows);
