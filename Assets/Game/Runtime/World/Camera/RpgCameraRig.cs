@@ -124,6 +124,27 @@ namespace Rpg.Runtime
         public void SetPortraitContentWidth(int artPixels) =>
             portraitContentWidth = Mathf.Clamp(artPixels, 0, ReferenceWidth);
 
+        /// <summary>True while a portrait screen is filled with world at the content width's zoom.</summary>
+        public bool FillsPortrait => fillPortraitWorld;
+
+        /// <summary>
+        /// Turns the portrait fill (see InitializeForWorldMap) on or off after
+        /// initialisation, for example for one battle. Landscape framing is the
+        /// same either way; turning it off restores the 320x180 windowbox.
+        /// </summary>
+        public void SetFillPortrait(bool fill)
+        {
+            if (disposed || fillPortraitWorld == fill)
+                return;
+            fillPortraitWorld = fill;
+            if (!fill && createdPixelCamera != null)
+            {
+                createdPixelCamera.refResolutionX = ReferenceWidth;
+                createdPixelCamera.cropFrame = PixelPerfectCamera.CropFrame.Windowbox;
+            }
+            RefreshFraming();
+        }
+
         public void RefreshFraming()
         {
             if (sceneCamera == null || player == null || framingTarget == null)

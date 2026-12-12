@@ -13,6 +13,7 @@ using UnityEngine.InputSystem;
 using UnityEngine.EventSystems;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
+using UnityEngine.Tilemaps;
 using UnityEngine.TestTools;
 
 namespace Rpg.Tests.Editor
@@ -2536,6 +2537,69 @@ namespace Rpg.Tests.Editor
             }
         }
 
+        /// <summary>
+        /// The shared capture frames the 320x180 view; a portrait battle
+        /// fills the screen instead (RpgCameraRig with the pixel camera on).
+        /// Frame the capture the way the player's portrait screen does: the
+        /// battle's own focus shift and the largest whole zoom that keeps
+        /// its content width.
+        /// </summary>
+        private static void FramePortraitBattleCapture(RpgStageWorld world, int width, int height)
+        {
+            int content = world.PortraitBattleContentWidth;
+            Assert.That(content, Is.EqualTo(WhitewaterDefenseEncounter.PortraitBattleContentWidth),
+                "A portrait battle frames the world for the fight, not the 320x180 view.");
+            world.SnapCameraToFocus();
+            int zoom = Mathf.Max(1, Mathf.Min(width / content, height / RpgCameraRig.ReferenceHeight));
+            world.WorldCamera.orthographicSize = height / (2f * RpgCameraRig.PixelsPerUnit * zoom);
+        }
+
+        private static void AssertPortraitBattleFraming(WhitewaterDefenseEncounter defence, RpgStageWorld world,
+            Canvas hud, int width, int height)
+        {
+            Camera camera = world.WorldCamera;
+            // 960 px wide shows 240 art pixels: every world pixel is 4x4.
+            Assert.That(camera.orthographicSize * 2f * RpgCameraRig.PixelsPerUnit,
+                Is.LessThanOrEqualTo(height / 4f + 0.01f), $"The {width}x{height} battle must draw the world at 4x.");
+            // The view stays on the map, so the live rig (which clamps to the
+            // map) frames the same spot as this capture.
+            Tilemap ground = world.GroundTilemap;
+            Vector3 mapMin = ground.CellToWorld(Vector3Int.zero);
+            Vector3 mapMax = ground.CellToWorld(new Vector3Int(world.Map.Width, world.Map.Height, 0));
+            Vector3 eye = camera.transform.position;
+            float halfHeight = camera.orthographicSize;
+            float halfWidth = halfHeight * width / height;
+            Assert.That(eye.x - halfWidth, Is.GreaterThanOrEqualTo(mapMin.x + 0.12f), "Portrait view leaves the map (left).");
+            Assert.That(eye.x + halfWidth, Is.LessThanOrEqualTo(mapMax.x - 0.12f), "Portrait view leaves the map (right).");
+            Assert.That(eye.y - halfHeight, Is.GreaterThanOrEqualTo(mapMin.y + 0.12f), "Portrait view leaves the map (bottom).");
+            Assert.That(eye.y + halfHeight, Is.LessThanOrEqualTo(mapMax.y - 0.12f), "Portrait view leaves the map (top).");
+
+            // Every figure is whole on screen and clear of the HUD.
+            Vector2 canvasSize = RpgUiTheme.LogicalCanvasSize((float)width / height);
+            var frame = new Rect(-canvasSize * 0.5f, canvasSize);
+            var figures = new Rect[4];
+            int figureCount = defence.IntentMarkers.CopyFigureRects(figures);
+            Assert.That(figureCount, Is.GreaterThanOrEqualTo(1), "The portrait battle shows the player.");
+            for (int f = 0; f < figureCount; f++)
+            {
+                Rect figure = figures[f];
+                Assert.That(figure.xMin >= frame.xMin + 8f && figure.xMax <= frame.xMax - 8f &&
+                    figure.yMin >= frame.yMin && figure.yMax <= frame.yMax, Is.True,
+                    $"Figure {f} leaves the {width}x{height} frame ({figure}).");
+                foreach (string part in new[] { "S00 bridgehead objective", "S00 enemy card 0",
+                             "S00 enemy card 1", "S00 enemy card 2", "S00 hero health", "S00 battle command bar" })
+                {
+                    var rect = (RectTransform)hud.transform.Find(part);
+                    if (!rect.gameObject.activeSelf)
+                        continue;
+                    Vector2 size = Vector2.Scale(rect.sizeDelta, rect.localScale);
+                    var panel = new Rect(rect.anchoredPosition - size * 0.5f, size);
+                    Assert.That(figure.Overlaps(panel), Is.False,
+                        $"Figure {f} runs under {part} in the {width}x{height} frame ({figure}, {panel}).");
+                }
+            }
+        }
+
         private static void CaptureBridgeBattle(WhitewaterPrelude stage, Canvas bridge, Canvas hud, string name,
             int width = 960, int height = 540)
         {
@@ -2553,10 +2617,22 @@ namespace Rpg.Tests.Editor
                         System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)
                     ?.Invoke(defence, new object[] { (float)width / height });
                 // The plates follow the capture camera's framing.
-                RpgFrameCapture.CaptureWorldWithCanvas(stage.CrossingWorld, hud, name, width, height, (w, h) =>
+                RpgStageWorld world = stage.CrossingWorld;
+                RpgFrameCapture.CaptureWorldWithCanvas(world, hud, name, width, height, (w, h) =>
                 {
+                    bool portrait = h > w;
+                    if (portrait)
+                        FramePortraitBattleCapture(world, w, h);
+                    else
+                    {
+                        // Landscape keeps the normal follow framing.
+                        Assert.That(world.PortraitBattleContentWidth, Is.Zero);
+                        Assert.That(world.CameraRig.FramingBias, Is.EqualTo(Vector2.zero));
+                    }
                     defence.RefreshIntentMarkers();
                     AssertIntentPlatesInFrame(defence, hud, w, h);
+                    if (portrait)
+                        AssertPortraitBattleFraming(defence, world, hud, w, h);
                 });
                 return;
             }

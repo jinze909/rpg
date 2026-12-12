@@ -1099,6 +1099,7 @@ namespace Rpg.Runtime
             }
             ReleaseTutorialEnemies();
             tutorial = null;
+            FrameWorldForBattle(false);
             stage = null;
             intentMarkers = null;
             shieldNewBadge = steadyNewBadge = null;
@@ -1376,6 +1377,28 @@ namespace Rpg.Runtime
             return Mathf.Max(1f, Mathf.Floor(scale * 20f) / 20f);
         }
 
+        /// <summary>
+        /// On a portrait screen the battle fills the screen with world at
+        /// the largest whole zoom that still shows the whole fight (spearmen,
+        /// their intent plates, the player and Shen Li): the camera sits a
+        /// little left of the player, toward the spearmen, and below them, so
+        /// the bridge sits in the open middle between the title plate and
+        /// the cards. Landscape keeps the normal 320x180 view.
+        /// </summary>
+        public const int PortraitBattleContentWidth = 240;
+
+        /// <summary>World units the portrait battle camera moves from the player.</summary>
+        public static readonly Vector2 PortraitBattleFocusShift = new Vector2(-1.25f, -5f);
+
+        private void FrameWorldForBattle(bool portrait)
+        {
+            RpgStageWorld world = stage != null ? stage.CrossingWorld : null;
+            if (world == null || world.IsDisposed)
+                return;
+            world.FramePortraitBattle(portrait ? PortraitBattleContentWidth : 0,
+                portrait ? PortraitBattleFocusShift : Vector2.zero);
+        }
+
         private void LayoutForViewportAspect(float aspect)
         {
             if (hud == null)
@@ -1386,6 +1409,7 @@ namespace Rpg.Runtime
             bool portrait = aspect < PortraitAspect;
             portraitLayout = portrait;
             uiScale = HudUiScale(aspect);
+            FrameWorldForBattle(portrait);
             // The canvas keeps the whole 960x540 area on screen and extends
             // on one side (RpgUiTheme.LogicalCanvasSize). Everything below is
             // laid out in design units, then drawn uiScale times as big.
