@@ -74,6 +74,43 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void TriggerArmorBreak_FollowsMovingFigureAndDetachesWhenFigureLeaves()
+        {
+            var go = new GameObject("TestAnchoredArmorBreakShatterOverhaul");
+            var figure = new GameObject("Moving spearman figure");
+            try
+            {
+                var overhaul = go.AddComponent<RpgLiveCombatArmorBreakShatterOverhaul>();
+                figure.transform.position = new Vector3(2f, 3f, 0f);
+                Vector3 offset = new Vector3(0.125f, 0.25f, 0f);
+                overhaul.TriggerArmorBreak(figure.transform, offset, 0.6f);
+
+                var left = go.transform.Find("ArmorBreakLeftHalf")?.GetComponent<SpriteRenderer>();
+                Assert.IsNotNull(left);
+                Vector3 before = left.transform.position;
+                Vector3 recoil = new Vector3(0.5f, 0.25f, 0f);
+                figure.transform.position += recoil;
+                overhaul.AdvanceShatter(0f);
+                Assert.AreEqual(before.x + recoil.x, left.transform.position.x, 1e-4f);
+                Assert.AreEqual(before.y + recoil.y, left.transform.position.y, 1e-4f);
+
+                figure.SetActive(false);
+                Vector3 detached = left.transform.position;
+                figure.transform.position += new Vector3(2f, 0f, 0f);
+                overhaul.AdvanceShatter(0f);
+                Assert.AreEqual(detached.x, left.transform.position.x, 1e-4f,
+                    "A hidden figure releases its anchor without teleporting the remaining effect.");
+                Assert.AreEqual(detached.y, left.transform.position.y, 1e-4f);
+            }
+            finally
+            {
+                Object.DestroyImmediate(figure);
+                Object.DestroyImmediate(go);
+                RpgLiveCombatArmorBreakShatterOverhaul.ReleaseCachedSprites();
+            }
+        }
+
+        [Test]
         public void TriggerArmorBreak_SupportsThreeConcurrentShattersWithoutInterruptingEarlierBursts()
         {
             var go = new GameObject("TestConcurrentArmorBreakShatterOverhaul");

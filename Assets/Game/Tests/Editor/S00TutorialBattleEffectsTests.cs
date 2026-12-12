@@ -37,6 +37,7 @@ namespace Rpg.Tests.Editor
         private RpgLiveCombatEnemyTelegraphIndicatorOverhaul telegraph;
         private S00TutorialBattleEffects.Hosts hosts;
         private bool[] figureVisible;
+        private Transform[] figureTransforms;
 
         [SetUp]
         public void SetUp()
@@ -53,6 +54,14 @@ namespace Rpg.Tests.Editor
                 ArmorBreak = armorBreak,
             };
             figureVisible = new[] { true, true, true, true };
+            figureTransforms = new Transform[4];
+            for (int i = 0; i < figureTransforms.Length; i++)
+            {
+                var figure = new GameObject("S00 fake figure " + (i - 1));
+                figure.transform.SetParent(root.transform, false);
+                figure.transform.position = i == 0 ? HeroCenter : EnemyCenters[i - 1];
+                figureTransforms[i] = figure.transform;
+            }
         }
 
         [TearDown]
@@ -113,6 +122,29 @@ namespace Rpg.Tests.Editor
             Assert.AreEqual(EnemyCenters[0].x, left.position.x + 0.04f, 0.07f,
                 "The broken guard splits around the thruster, not the hero.");
             AssertOnly(Effect.ShieldBlock | Effect.GuardBroken);
+        }
+
+        [Test]
+        public void ShieldedThrust_ArmorBreakFollowsTheSpearmanDuringDashBack()
+        {
+            var effects = new S00TutorialBattleEffects(FakeAnchors, hosts);
+            Transform figure = figureTransforms[1];
+
+            Effect played = effects.PresentEnemyAction(0,
+                new S00TutorialEnemyResolution(0, S00TutorialIntent.Thrust, 1, true, false));
+
+            Assert.AreEqual(Effect.ShieldBlock | Effect.GuardBroken, played);
+            Transform left = armorBreak.transform.Find("ArmorBreakLeftHalf");
+            Assert.IsNotNull(left);
+            Vector3 before = left.position;
+            Vector3 recoil = new Vector3(0.5f, 0.25f, 0f);
+            figure.position += recoil;
+            armorBreak.AdvanceShatter(0f);
+
+            Assert.AreEqual(before.x + recoil.x, left.position.x, 1e-4f,
+                "The split shield follows the visible spearman's horizontal recoil.");
+            Assert.AreEqual(before.y + recoil.y, left.position.y, 1e-4f,
+                "The split shield follows the visible spearman's vertical recoil.");
         }
 
         [Test]
@@ -289,6 +321,7 @@ namespace Rpg.Tests.Editor
                     Assert.AreEqual(renderer.bounds.center.y, anchor.Center.y, 1e-4f);
                     Assert.AreEqual(renderer.bounds.max.y, anchor.Top.y, 1e-4f);
                     Assert.AreEqual(renderer.sortingOrder, anchor.SortingOrder);
+                    Assert.AreSame(renderer.transform, anchor.FollowTarget);
                 }
 
                 figures[0].gameObject.SetActive(false);
@@ -318,13 +351,16 @@ namespace Rpg.Tests.Editor
             anchor = default;
             if (!figureVisible[actor + 1])
                 return false;
-            anchor = Anchor(actor == S00TutorialBattleEffects.HeroActor ? HeroCenter : EnemyCenters[actor]);
+            Transform followTarget = figureTransforms[actor + 1];
+            Vector3 center = followTarget.position;
+            anchor = Anchor(center, followTarget);
             return true;
         }
 
         // A 16x24 figure: its top edge is 12 px above its center.
-        private static S00TutorialFigureAnchor Anchor(Vector3 center) =>
-            new S00TutorialFigureAnchor(center, center + new Vector3(0f, 12f * Pixel, 0f), 0, FigureOrder);
+        private static S00TutorialFigureAnchor Anchor(Vector3 center, Transform followTarget = null) =>
+            new S00TutorialFigureAnchor(center, center + new Vector3(0f, 12f * Pixel, 0f),
+                0, FigureOrder, followTarget);
 
         private void AssertOnly(Effect expected)
         {

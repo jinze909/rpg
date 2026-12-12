@@ -29,13 +29,17 @@ namespace Rpg.Runtime
         public readonly Vector3 Top;
         public readonly int SortingLayerId;
         public readonly int SortingOrder;
+        /// <summary>The visible figure transform, used to keep anchored feedback with moving sprites.</summary>
+        public readonly Transform FollowTarget;
 
-        public S00TutorialFigureAnchor(Vector3 center, Vector3 top, int sortingLayerId, int sortingOrder)
+        public S00TutorialFigureAnchor(Vector3 center, Vector3 top, int sortingLayerId, int sortingOrder,
+            Transform followTarget = null)
         {
             Center = center;
             Top = top;
             SortingLayerId = sortingLayerId;
             SortingOrder = sortingOrder;
+            FollowTarget = followTarget;
         }
 
         public static S00TutorialFigureAnchor FromRenderer(SpriteRenderer renderer)
@@ -43,7 +47,7 @@ namespace Rpg.Runtime
             Bounds bounds = renderer.bounds;
             return new S00TutorialFigureAnchor(bounds.center,
                 new Vector3(bounds.center.x, bounds.max.y, bounds.center.z),
-                renderer.sortingLayerID, renderer.sortingOrder);
+                renderer.sortingLayerID, renderer.sortingOrder, renderer.transform);
         }
     }
 
@@ -215,7 +219,7 @@ namespace Rpg.Runtime
             if ((wanted & S00TutorialBattleEffect.GuardBroken) == 0 ||
                 !TryAnchor(enemyIndex, out S00TutorialFigureAnchor enemy))
                 return played;
-            if ((wanted & S00TutorialBattleEffect.GuardBroken) != 0 && PlayGuardBroken(enemy.Center, hosts?.ArmorBreak))
+            if ((wanted & S00TutorialBattleEffect.GuardBroken) != 0 && PlayGuardBroken(enemy, hosts?.ArmorBreak))
                 played |= S00TutorialBattleEffect.GuardBroken;
             return played;
         }
@@ -283,6 +287,30 @@ namespace Rpg.Runtime
             if (host == null)
                 return false;
             host.TriggerArmorBreak(enemyCenter);
+            return true;
+        }
+
+        /// <summary>
+        /// Plays a guard break on the visible figure and follows that figure
+        /// while it moves through its recoil. If no live transform is supplied,
+        /// the captured world position remains the fallback anchor.
+        /// </summary>
+        public static bool PlayGuardBroken(S00TutorialFigureAnchor enemy,
+            RpgLiveCombatArmorBreakShatterOverhaul host = null)
+        {
+            host = Resolve(host, () => RpgLiveCombatArmorBreakShatterOverhaul.Instance);
+            if (host == null)
+                return false;
+
+            if (enemy.FollowTarget != null)
+            {
+                host.TriggerArmorBreak(enemy.FollowTarget,
+                    enemy.Center - enemy.FollowTarget.position);
+            }
+            else
+            {
+                host.TriggerArmorBreak(enemy.Center);
+            }
             return true;
         }
 
