@@ -28,6 +28,7 @@ class InventoryTest(unittest.TestCase):
         # would bypass the tables again.
         migrated = {
             "Assets/Game/Runtime/Story/Main/M00/M00MemorialSquare.cs",
+            "Assets/Game/Runtime/Story/Main/M00/M00HanQiaoMeetingView.cs",
         }
         for rel in migrated:
             self.assertTrue((inv.ROOT / rel).is_file(), rel)
@@ -62,6 +63,17 @@ class InventoryTest(unittest.TestCase):
         self.assertEqual(found["M01DockBriefing.cs"], [])
         self.assertEqual(len(found["M01DockBriefingView.cs"]), 1, found)
         self.assertIn("RpgDialoguePager.AttachScene(", found["M01DockBriefingView.cs"][0])
+
+    def test_m02_harbor_desk_keeps_only_speaker_tokens_inline(self):
+        # The harbor office copy lives in tools/localization/strings/m02_harbor_desk.json.
+        found = {}
+        for name in ("M02HarborDesk.cs", "M02HarborDeskView.cs"):
+            path = inv.ROOT / "Assets/Game/Runtime/Story/Main/M02" / name
+            found[name] = [line for line in path.read_text(encoding="utf-8").splitlines()
+                           if inv.LITERAL.search(line) and not line.strip().startswith("//")]
+        self.assertEqual(found["M02HarborDesk.cs"], [])
+        self.assertEqual(len(found["M02HarborDeskView.cs"]), 1, found)
+        self.assertIn('"Han Qiao", "韩峤"', found["M02HarborDeskView.cs"][0])
 
 if __name__ == "__main__":
     unittest.main()

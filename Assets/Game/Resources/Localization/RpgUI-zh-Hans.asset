@@ -1950,6 +1950,122 @@ MonoBehaviour:
     m_Localized: "奶奶……这人是真的吗？"
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955267818
+    m_Localized: "石碑后的小屋"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267819
+    m_Localized: "继续"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267820
+    m_Localized: "夜里了。回西巷姜婶家歇下。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267821
+    m_Localized: "姜婶家院门。按 {0}／手柄 A 进去歇下。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267822
+    m_Localized: "沈砾还在码头石阶上坐着。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267823
+    m_Localized: "码头石阶。按 {0}／手柄 A 在沈砾身边坐下。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267824
+    m_Localized: "天亮了。码头告示栏前围了几个船工，在念一张新贴的告示。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267825
+    m_Localized: "告示栏。按 {0}／手柄 A 凑过去看。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267826
+    m_Localized: "姜婶家 · 天亮"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267827
+    m_Localized: "院里的灯熄了。你躺下，听着潮水，一直睡到天亮。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267828
+    m_Localized: "你走到院门口，又停下了。沈砾还一个人坐在码头的石阶上。收工的时候她说过：“陪我去码头坐会儿。”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267829
+    m_Localized: "继续"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267830
+    m_Localized: "长廊上排着办事的人：卖鱼的，领粮的，来问船期的。\n墙上贴着一张潮汐表，被人用指甲划出一道一道的记号。\n韩峤坐在桌后，一手压着粮册，一手拨算盘。见你进来，他没起身，从粮册底下抽出一份镜湾赎人文书，推到桌角，转过来让你看。\n纸角盖着两三个印。文书上说，赤盐矿主鲁斯正把部分战俘转记成“债工”，准备赶在监察船到达之前拆散转运。\n页边一行小字，是镜湾监察官伊蕾的批注：她能提供合法登岛的窗口，命令不了私人押运队。\n韩峤：“一船三十个人，单是备四天的面，就够我算一阵。船坞里有一条能用的船，可船坞只认港务署盖过印的身份文书。”\n韩峤：“我不能替所有人担保。我能替第一条船担保。”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267831
+    m_Localized: "\n韩峤：“名单上的人，有一半我对不上。”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267832
+    m_Localized: "\n你那份恢复户籍的呈文上，印泥还没干透。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267833
+    m_Localized: "\n恢复户籍的呈文还揣在你怀里，名字是用真名写的。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267834
+    m_Localized: "\n你告诉他，你答应过姜婶，暂不登记。\n韩峤把船坞的文书放回原处。\n韩峤：“那我先不给船坞发话。商船和旧部的护卫，你都还可以问。”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267835
+    m_Localized: "\n“要是我现在不想公开战死者的真名呢？”\n韩峤把算盘推到一边，看了你一会儿。\n韩峤：“申请我可以先收。你得给我一个批注的凭据，或者替我核一份移交名册。等我盖了印，船坞也认这份文书。”\n韩峤：“名单上的人，有一半我对不上。你替我核，核得准，申请的事就好说。”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267836
+    m_Localized: "你把呈文放到他桌上：“我决定用真名登记。姜婶那边的抚恤账，我来担。”\n韩峤看了你一眼，提起印，在呈文上按下去。\n韩峤：“好。官船坞的第一条船给你备着。船往哪儿开，你自己定。”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267837
+    m_Localized: "你说祁雀有条船，而且她已经算过了。\n韩峤抬头看了你一眼，手指在算盘边上敲了敲。\n韩峤：“祁雀的船贷，下个月初五到期。船还押在港务署，债权是我管的账。她没跟你说？”\n你没说话。她没告诉你。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267838
+    m_Localized: "你说陆钧的人也在找你，说能出护卫。\n韩峤：“陆钧的旧部？刀是真能使，矿营里也有他们的线人。”\n韩峤：“可他们要明着挂第三旅的旧军旗。旗子一升，看见的就不只是你我了。你自己掂量。”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267839
+    m_Localized: "你把那份赎人文书拿起来，折好，揣进怀里。\n韩峤：“伊蕾能开登岛的窗口，私人押运队可不听她的。名字核对了，人才赎得回来。”\n韩峤：“你替我核，核得准，别的事都好说。”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267840
+    m_Localized: "临潮港务署 · 船坞与旧账"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267841
+    m_Localized: "递上恢复户籍的呈文"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267842
+    m_Localized: "“祁雀说她有条船。”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267843
+    m_Localized: "“陆钧的人说能出护卫。”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267844
+    m_Localized: "答应替他核移交名单"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267845
+    m_Localized: "（已谈）"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267846
+    m_Localized: "离开港务署"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

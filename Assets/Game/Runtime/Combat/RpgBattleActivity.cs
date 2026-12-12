@@ -44,6 +44,32 @@ namespace Rpg.Runtime
             Sources.Remove(source);
         }
 
+        public static bool IsRunning(IRpgBattleActivitySource source) =>
+            !IsMissing(source) && source.IsBattleInProgress;
+
+        public static IRpgBattleTurnSource CurrentTurnSource => FindPresentation(false);
+
+        // An encounter can own effects and the curtain before its first ORK turn.
+        public static bool HasResolvedActionPresenter => FindPresentation(true) != null;
+
+        private static IRpgBattleTurnSource FindPresentation(bool requirePresenter)
+        {
+            IRpgBattleTurnSource fallback = null;
+            for (int i = Sources.Count - 1; i >= 0; --i)
+            {
+                if (IsMissing(Sources[i]))
+                {
+                    Sources.RemoveAt(i);
+                    continue;
+                }
+                if (!(Sources[i] is IRpgBattleTurnSource source)) continue;
+                if (!requirePresenter && !source.IsBattleInProgress) continue;
+                if (source.PresentsResolvedActions) return source;
+                if (!requirePresenter && fallback == null) fallback = source;
+            }
+            return fallback;
+        }
+
         public static bool AnyBattleInProgress()
         {
             for (int i = Sources.Count - 1; i >= 0; i--)

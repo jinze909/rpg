@@ -114,6 +114,8 @@ namespace Rpg.Tests.Editor
             "m00.meeting.follow_up.where_shen_li", "m00.meeting.response",
             "m00.meeting.choice.bridge_broke", "m00.meeting.choice.find_ship",
             "m00.meeting.closing",
+            // tools/localization/strings/m00_meeting_view.json
+            "m00.meeting.heading", "m00.meeting.continue",
             // tools/localization/strings/m00_memorial_square.json
             "m00.memorial.chapter.title", "m00.memorial.chapter.subtitle", "m00.memorial.opening",
             "m00.memorial.nameplate.square_day", "m00.memorial.roll_call.caption",
@@ -155,6 +157,11 @@ namespace Rpg.Tests.Editor
             "m01.dock.action.leave",
             // tools/localization/strings/m10_world_notice.json
             "m10.notice.heading", "m10.notice.body", "m10.notice.acknowledge",
+            // tools/localization/strings/m08_night_town.json
+            "walk.m08.night.goal", "walk.m08.rest.arrive", "walk.m08.quay.goal",
+            "walk.m08.quay.arrive", "walk.m08.board.goal", "walk.m08.board.arrive",
+            "walk.m08.rest.title", "walk.m08.rest.body", "walk.m08.refusal.body",
+            "walk.m08.card.continue",
             // tools/localization/strings/m01_west_lane.json
             "m01.west_lane.heading", "m01.west_lane.at_door",
             "m01.west_lane.action.knock", "m01.west_lane.iron_box",
@@ -167,6 +174,16 @@ namespace Rpg.Tests.Editor
             // tools/localization/strings/m01_xiaodou_greeting.json
             "m01.xiaodou_greeting.answered", "m01.xiaodou_greeting.prompted",
             "m01.xiaodou_greeting.unknown",
+            // tools/localization/strings/m02_harbor_desk.json
+            "m02.harbor_desk.opening", "m02.harbor_desk.list_unmatched",
+            "m02.harbor_desk.intro.stamped", "m02.harbor_desk.intro.carrying_petition",
+            "m02.harbor_desk.intro.kept_unregistered", "m02.harbor_desk.intro.undecided",
+            "m02.harbor_desk.result.present_registration", "m02.harbor_desk.result.qi_que_ship",
+            "m02.harbor_desk.result.lu_jun_escort", "m02.harbor_desk.result.transfer_list",
+            "m02.harbor_desk.title", "m02.harbor_desk.action.present_petition",
+            "m02.harbor_desk.action.qi_que_ship", "m02.harbor_desk.action.lu_jun_escort",
+            "m02.harbor_desk.action.transfer_list", "m02.harbor_desk.action.discussed",
+            "m02.harbor_desk.leave",
         };
 
         [Test]

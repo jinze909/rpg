@@ -269,7 +269,7 @@ namespace Rpg.Runtime
             // Give the pinned CJK face more room for dense glyphs; best-fit still wraps long replies.
             if (!portraitLayout)
                 dialogue.resizeTextMaxSize = chinese ? 26 : 18;
-            title.text = chinese ? "临潮港务署 · 船坞与旧账" : "HARBOR OFFICE · SHIPS AND DEBTS";
+            title.text = RpgUiLocalization.Get("m02.harbor_desk.title");
             string intro = M02HarborDeskDialogue.Introduction(desk, chinese);
             // On location the box reads the clerk's answer on its own, so the
             // player is not paged back through the opening after each
@@ -280,18 +280,24 @@ namespace Rpg.Runtime
                 dialogue.text = intro + (desk.LastAction.HasValue
                     ? "\n\n" + M02HarborDeskDialogue.Result(desk.LastAction.Value, chinese)
                     : string.Empty);
-            string[] en = { "Present your real-name petition", "\"Qi Que says she has a ship.\"", "\"Lu Jun's men offer an escort.\"", "Agree to check the transfer list" };
-            string[] zh = { "递上恢复户籍的呈文", "“祁雀说她有条船。”", "“陆钧的人说能出护卫。”", "答应替他核移交名单" };
+            // M9: labels live in tools/localization/strings/m02_harbor_desk.json.
+            string[] actionKeys =
+            {
+                "m02.harbor_desk.action.present_petition",
+                "m02.harbor_desk.action.qi_que_ship",
+                "m02.harbor_desk.action.lu_jun_escort",
+                "m02.harbor_desk.action.transfer_list",
+            };
             for (int i = 0; i < actionButtons.Length; i++)
             {
                 actionLabels[i].font = font;
-                actionLabels[i].text = (chinese ? zh[i] : en[i]) +
+                actionLabels[i].text = RpgUiLocalization.Get(actionKeys[i]) +
                     (ActionAlreadyDiscussed((M02HarborDeskAction)i)
-                        ? (chinese ? "（已谈）" : " (discussed)") : string.Empty);
+                        ? RpgUiLocalization.Get("m02.harbor_desk.action.discussed") : string.Empty);
                 actionButtons[i].gameObject.SetActive(!delivered &&
                     (i != 0 || desk.CanPresentLivingPapers));
             }
-            leaveLabel.text = chinese ? "离开港务署" : "Leave the harbor office";
+            leaveLabel.text = RpgUiLocalization.Get("m02.harbor_desk.leave");
             leaveButton.gameObject.SetActive(!delivered);
             if (OnLocation)
                 RefreshOnLocation(chinese);
