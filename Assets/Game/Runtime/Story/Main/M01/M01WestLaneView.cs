@@ -173,7 +173,9 @@ namespace Rpg.Runtime
                 // Each spoken line gets its own page so the nameplate and
                 // portrait follow whoever is talking.
                 pager.SpeakerPages = true;
-                pager.ReserveNextControlFooter = onLocationBodySize == OnLocationPortraitBodySize;
+                bool portrait = onLocationBodySize == OnLocationPortraitBodySize;
+                pager.ReserveNextControlFooter = portrait;
+                ApplyOnLocationNextControlLayout(portrait);
                 pager.HoldChoices(choices);
                 pager.HoldChoices(progressButton);
             }
@@ -221,7 +223,9 @@ namespace Rpg.Runtime
                 {
                     // In portrait the larger type must never run under the Next
                     // control. Preserve the original canvas and desktop layout.
-                    pager.ReserveNextControlFooter = bodySize == OnLocationPortraitBodySize;
+                    bool onLocationPortrait = bodySize == OnLocationPortraitBodySize;
+                    pager.ReserveNextControlFooter = onLocationPortrait;
+                    ApplyOnLocationNextControlLayout(onLocationPortrait);
                     Refresh();
                 }
                 return;
@@ -289,6 +293,22 @@ namespace Rpg.Runtime
         {
             rect.anchoredPosition = new Vector2(x, y);
             rect.sizeDelta = new Vector2(width, height);
+        }
+
+        private void ApplyOnLocationNextControlLayout(bool portrait)
+        {
+            if (pager == null || pager.NextButton == null)
+                return;
+            var nextRect = (RectTransform)pager.NextButton.transform;
+            nextRect.pivot = portrait ? new Vector2(0.75f, 0.65f) : new Vector2(0.5f, 0.5f);
+            nextRect.sizeDelta = portrait ? new Vector2(124f, 36f) : new Vector2(64f, 26f);
+            var nextLabel = pager.NextButton.GetComponentInChildren<Text>(true);
+            if (nextLabel != null)
+            {
+                SetType(nextLabel, portrait ? OnLocationPortraitBodySize : 14, !portrait);
+                nextLabel.rectTransform.offsetMin = portrait ? new Vector2(6f, 1f) : new Vector2(8f, 2f);
+                nextLabel.rectTransform.offsetMax = portrait ? new Vector2(-6f, -1f) : new Vector2(-8f, -2f);
+            }
         }
 
         private static void SetType(Text label, int size, bool bestFit)
