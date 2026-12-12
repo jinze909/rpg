@@ -538,6 +538,7 @@ namespace Rpg.Tests.Editor
                 var dock = continuation.ActiveDockVerification;
                 Assert.That(dock, Is.Not.Null);
                 Assert.That(RpgInputAdapter.IsGameplayContextActive, Is.True);
+                AssertWharfHasTheOnlyCameraController(dock);
                 AssertDepartureUnrecorded(read);
 
                 Vector2 beforePause = dock.PlayerPosition;
@@ -667,6 +668,8 @@ namespace Rpg.Tests.Editor
                 yield return WalkAxis(input, keyboard, dock, Key.A, 17.75f);
                 yield return WalkAxis(input, keyboard, dock, Key.S, 13.75f);
                 yield return Interact(input, keyboard);
+                yield return WaitForWharfCameraOnHero(dock);
+                AssertWharfHasTheOnlyCameraController(dock);
                 CaptureStoryGameView(owner.transform, "m04-live-wharf-gangway.png",
                     dock.PlayerPosition, "M04 wharf HUD", false);
 
@@ -697,6 +700,8 @@ namespace Rpg.Tests.Editor
                 Assert.That(read(M04DepartureFacts.SailedKey), Is.Zero);
                 Assert.That(continuation.ActiveDockVerification, Is.Null);
                 Assert.That(read(M05LandingFacts.ConfirmedKey), Is.Zero);
+                yield return null;
+                AssertWharfReleasedTheCamera(Camera.main);
 
                 FindButton(owner, "M04 cast off confirm").onClick.Invoke();
                 Assert.That(read(M04DepartureFacts.SailedKey), Is.EqualTo(1));
@@ -709,6 +714,66 @@ namespace Rpg.Tests.Editor
                 if (owner != null) UnityEngine.Object.DestroyImmediate(owner);
                 input.TearDown();
             }
+        }
+
+        // M3: the wharf is framed by RpgCameraRig, the one camera controller
+        // of every walkable world: a single Brain and pixel camera on the
+        // Bootstrap camera, one live virtual camera, and a framing target that
+        // follows the hero but never shows past the quay's 48 x 26 tiles.
+        private static void AssertWharfHasTheOnlyCameraController(M04DockVerification dock)
+        {
+            Camera camera = Camera.main;
+            Assert.That(camera, Is.Not.Null);
+            RpgCameraRig rig = dock.CameraRig;
+            Assert.That(rig, Is.Not.Null, "The wharf must be framed by RpgCameraRig.");
+            Assert.That(camera.GetComponents<RpgCameraRig>(), Is.EqualTo(new[] { rig }));
+            Assert.That(camera.GetComponents<Unity.Cinemachine.CinemachineBrain>().Length, Is.EqualTo(1));
+            Assert.That(camera.GetComponents<UnityEngine.Rendering.Universal.PixelPerfectCamera>().Length,
+                Is.EqualTo(1));
+            Assert.That(UnityEngine.Object.FindObjectsByType<Unity.Cinemachine.CinemachineBrain>(
+                FindObjectsInactive.Exclude, FindObjectsSortMode.None).Length, Is.EqualTo(1),
+                "No second brain may compete for the wharf camera.");
+            Assert.That(rig.VirtualCamera, Is.Not.Null);
+            Assert.That(rig.VirtualCamera.isActiveAndEnabled, Is.True);
+            float halfHeight = RpgCameraRig.ReferenceHeight / (2f * RpgCameraRig.PixelsPerUnit);
+            Assert.That(rig.VirtualCamera.Lens.OrthographicSize, Is.EqualTo(halfHeight).Within(0.001f));
+
+            Vector3 target = rig.FramingTarget.position;
+            Assert.That(target.y, Is.InRange(halfHeight - 0.01f, 26f - halfHeight + 0.01f),
+                $"The wharf camera must stay on the quay. Target {target}.");
+            Assert.That(target.x, Is.InRange(halfHeight - 0.01f, 48f - halfHeight + 0.01f),
+                $"The wharf camera must stay on the quay. Target {target}.");
+            Assert.That(Mathf.Abs(target.x * RpgCameraRig.PixelsPerUnit -
+                Mathf.Round(target.x * RpgCameraRig.PixelsPerUnit)), Is.LessThan(0.001f),
+                "The wharf framing must land on whole world pixels.");
+            Assert.That(Mathf.Abs(target.y * RpgCameraRig.PixelsPerUnit -
+                Mathf.Round(target.y * RpgCameraRig.PixelsPerUnit)), Is.LessThan(0.001f),
+                "The wharf framing must land on whole world pixels.");
+        }
+
+        private static IEnumerator WaitForWharfCameraOnHero(M04DockVerification dock)
+        {
+            Transform target = dock.CameraRig.FramingTarget;
+            float deadline = Time.realtimeSinceStartup + 4f;
+            while (Time.realtimeSinceStartup < deadline &&
+                (Mathf.Abs(Camera.main.transform.position.x - target.position.x) > 0.1f ||
+                 Mathf.Abs(Camera.main.transform.position.y - target.position.y) > 0.1f))
+                yield return new WaitForSecondsRealtime(0.05f);
+            yield return new WaitForEndOfFrame();
+            Assert.That(Mathf.Abs(Camera.main.transform.position.x - target.position.x), Is.LessThan(0.1f),
+                "The Cinemachine wharf camera must settle on its framing target.");
+            Assert.That(Mathf.Abs(Camera.main.transform.position.y - target.position.y), Is.LessThan(0.1f),
+                "The Cinemachine wharf camera must settle on its framing target.");
+        }
+
+        private static void AssertWharfReleasedTheCamera(Camera camera)
+        {
+            Assert.That(camera, Is.Not.Null);
+            Assert.That(camera.GetComponent<RpgCameraRig>() == null, Is.True,
+                "Leaving the wharf must hand the Bootstrap camera back.");
+            Assert.That(camera.GetComponent<Unity.Cinemachine.CinemachineBrain>() == null, Is.True);
+            Assert.That(camera.GetComponent<UnityEngine.Rendering.Universal.PixelPerfectCamera>() == null, Is.True);
+            Assert.That(GameObject.Find("M04 wharf camera bounds") == null, Is.True);
         }
 
         private static void AssertDepartureUnrecorded(Func<string, int> read, string message = null)

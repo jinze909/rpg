@@ -90,7 +90,8 @@
 - 证据计划。`SoundwellUiThemeTests.EveryScreenShapeGetsTheWholeReferenceArea` 覆盖 1920×1080、2560×1440、3840×2160、1366×768、1280×800、1920×1200、2560×1600、1024×768、2560×1080、3440×1440、5120×1440；新增截图 `s00-world-roll-call-{21x9,16x10,4x3}`、`m00-memorial-square-choices-{21x9,16x10,4x3}`；`m02-linchao-night-overview` 应看到灯笼光晕。
 - 世界探索底部 HUD。补给栏在 21:9、32:9 与勘测、天气卡对齐底边。16:9、16:10、4:3 和 320×800 下随卡片高度重排。4:3、21:9、320×800 的 HUD 隔离截图在同一修复的两轮验证中逐字节一致。候选 `b7c84d61ea751f4e44f4bdccba176bfb55345f69` 的 3,125 项 Unity 测试全部通过，合入 `064b407dfbe57e31a02dc08677d4f47ea9ad0b07`。该次 dev 运行被后续推送接替，包含修复的 dev 提交 `c12ba9cc6fca2500313e4ae5be564d48c744c6e5` 完成了 3,170 项 Unity 测试。 [PR #2170](https://github.com/jinze909/rpg/pull/2170) · [候选 Unity P0](https://github.com/jinze909/rpg/actions/runs/47989837197) · [dev Unity P0](https://github.com/jinze909/rpg/actions/runs/48146828318)
 - 竖屏可读性。后续 `45d5f419` 加大勘测按钮和结果文字，`61cdbce6` 预留天气长文空间。以上 dev 工件的 `map-bottom-hud-portrait.png` 和 `map-bottom-hud-portrait-weather-zh-Hans-GaleStorm.png` 可核对实际排布。
-- 未做。其余仍在参考区内居中的 HUD 贴边适配，界面缩放与字号设置，以及 1440p（2.67 倍）等非整数倍下的像素字体笔画均匀性。
+- HUD 贴边（2026-12-12，分支 `codex/pending/hud-edge-anchoring`）。盘点后仍在 960×540 参考区里居中的 HUD 只有三处，都改成跟着真实屏幕边缘走，16:9 位置不变：① S00 白水渡「返回入口」按钮在 21:9、32:9 时贴右上角，4:3 时贴顶边，竖屏也移到右上角（以前悬在地图中间的河面上）；重玩时出现的「跳到临潮纪念日」原来在 16:9 下与它重叠，现在排在它正下方、右边对齐；「返回入口」的文字也跟着切换语言（以前开场时定死）。② S00 章节牌在 4:3、16:10 时贴顶边，不再压在浮桥上。③ M00 纪念广场右上角的目标牌在 21:9 贴右边、4:3 和竖屏贴顶边，目标文字和操作提示随牌移动。世界地图 HUD（状态、小地图、快捷栏、侦察、天气、补给栏）、M04 码头、M05 勘测、M06 矿营、红盐港探索 HUD 和 S00 战斗卡片原本就贴边；各种面板、对话框、选项列和标题卡是居中的弹窗或剧情面板，不算 HUD。临潮步行头栏（`RpgStageWalk`、`LinchaoTownWalk`）由别的会话在改，这次没动。测试：`WhitewaterPreludeTests.S00CornerControlsHugTheScreenCornerOnEveryShape`，`M00MemorialSquareTests` 的贴边断言，截图 `s00-replay-corner-controls-{en,zh}-{16x9,21x9,4x3,portrait}` 与 `m00-objective-screen-corner-{en,zh}-{16x9,21x9,4x3,portrait}`，16 张都打开看过。#2535 合入 `b1a62dcd`，候选 `d208ad7c` 同 SHA 通过 Unity ORK P0（[Run 49014577547](https://github.com/jinze909/rpg/actions/runs/49014577547)）。
+- 未做。界面缩放与字号设置（这次只记录，没有做），以及 1440p（2.67 倍）等非整数倍下的像素字体笔画均匀性。竖屏 320×800 下 S00 与 M00 的逻辑画布是 960×2400，按钮和目标牌在手机上只有三分之一大小，字很小，属于界面缩放与字号的范围。另：S00 进行中切换语言时，只有「返回入口」和「跳到临潮纪念日」两个按钮立即换字，章节牌和当前这句旁白要到重新进入 S00 才换（截图里中文版因此改为切换语言后重新打开 S00 再拍）。S00 对话框的继续按钮在被选中时，界面皮肤的菱形光标压在按钮文字「▼ 1/5」的三角上，看起来像「▶▼」，属于皮肤光标与按钮文字的间距问题，未改。
 
 ## STORY-VOICE-001 · 剧情台词假设“标准路径”在场的人物（2026-12-05，2026-12-12 关闭）
 
@@ -148,17 +149,18 @@
 ## AGENT-TEXT-001 · 指令文本精简后的未验证项（2026-12-09）
 
 - 类型与状态。`claude/sleepy-galileo-ep3egd` 把 AGENTS.md 缩到约 2 KB，删除角色、技能和流程文件，机械规则改由 `tools/repo_rules/check.py`（24 项）和 `Repo rules` 工作流执行；架构/规格文档按逐条分类删去复述代码的部分，见[逐条清单](../docs/technical/agent-text-eval/INVENTORY.md)。
-- 证据缺口。① 该分支为 5 个 `.meta` 补了末尾换行，最终 SHA 尚未跑 Unity ORK P0。② 消融每格只有 3 次、两个任务，并且只测了 Claude；B 的地图与 UI 指引在这两个任务里没有被考到，删除只说明它不值得常驻上下文，不说明它是错的。
-- 下一行动。等同 SHA 的 Unity ORK P0 结果；地图或 UI 任务里反复出现同类缺陷时，把它做成测试或检查，而不是加回散文。
+- 证据缺口。① 已补：该分支为 5 个 `.meta` 补了末尾换行，经 [PR #2260](https://github.com/jinze909/rpg/pull/2260) 合入 `757bef339797702e62c1c655628eabc205499d4f`；最终候选 `fefae6baf19a1671c38936bab5455c327eeb9934` 的 Unity ORK P0 [Run 48276283127](https://github.com/jinze909/rpg/actions/runs/48276283127) 同 SHA 通过。② 消融每格只有 3 次、两个任务，并且只测了 Claude；B 的地图与 UI 指引在这两个任务里没有被考到，删除只说明它不值得常驻上下文，不说明它是错的。
+- 下一行动。地图或 UI 任务里反复出现同类缺陷时，把它做成测试或检查，而不是加回散文。
 
-## STORY-M04-FOG-RESET-001 · 雾海结算跨越新航次重置窗口（2026-12-09）
+## STORY-M04-FOG-RESET-001 · 雾海结算跨越新航次重置窗口（2026-12-09，2026-12-12 关闭）
 
-- 类型与状态。已确认的 M04 存档回调生命周期缺陷；修复候选待验收。
+- 类型与状态。已关闭。M04 存档回调生命周期缺陷，修复已合入。
 - 问题。雾海面板仍打开时，外港返回流程可清除 M04 的启航标志与离港记录，但下一次实际启航前不会增加单调航行序号。旧面板回调原先只复核视图与序号，因而可能在这个窗口继续写入旧航次的雾海结果。
 - 影响。上一航次的雾海事实可能污染已经重置、尚未重新启航的新访次，并错误影响 M04→M05 的推进状态。
 - 修复。统一以视图存活、航行序号、M03 当前路线、M04 已确认离港记录和实际启航标志核验当前航程；初次提交、每个结果字段写入前及导航前均复核。新增回归在写入 pending signature 后、下一次启航前重置全部出航事实，断言旧回调不再写入或导航。
 - 证据。基线 SHA 7a8a04412ca37392069be04b3a323dd2734a8362 的 Unity ORK P0 [Run 48286197602](https://github.com/jinze909/rpg/actions/runs/48286197602) 通过，但不包含本修复，不能作为修复验收。候选必须在最终完整 SHA 上通过 Repo rules 与 Unity ORK P0。
-- 下一行动。完成提交前仓库规则和 Python 回归；候选推送后核验同 SHA 的 Repo rules、Unity ORK P0 与 story-frame 证据，再按 AGENTS.md 快进交付。
+- 验收。[PR #2264](https://github.com/jinze909/rpg/pull/2264) 合入 `fd04a5daf05eea86cb3bba9df12a273c98ad296c`；候选 `b522943840f3882a7c2bc996822b0d9c7c17318f` 的 Repo rules 与 Unity ORK P0 [Run 48297471834](https://github.com/jinze909/rpg/actions/runs/48297471834) 同 SHA 通过。P0 的证据收集要求全部 EditMode 测试逐项通过，新增的重置窗口回归包含在内。
+- 下一行动。无必需项。
 
 ## S00-RETIRE-001 · 旧 S00 锁破规则退役后的残留（2026-12-09，2026-12-11 清理完成）
 
@@ -177,7 +179,7 @@
 
 - 类型与状态。美术缺陷，已关闭：`5ae1313ff` 起飘字导演已走 `RpgUiLocalization.PresentationFont`，系统字体只作缺失时的后备。
 - 问题（修复前）。正在使用的 `RpgFloatingCombatPopupsDirector`（声井战斗 `OrkRoleEncounter` 调用）用 `Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf")`（即 Arial）绘制伤害数字，违反像素字体规则。未接线的 `RpgLiveCombatFloatingDamageNumbersOverhaul` 同样如此。
-- 后续。候选 `codex/pending/ui-text-font-helper` 新增 `RpgUiLocalization.ResolveUiTextFont()`，Directors 与三个 Live 类改用它（像素字体在时字体不变；场景过渡帘的标题在场景加载时改用不抛异常的 `ResolveUiTextFontOrBuiltin()`）；`RpgUiTextFontGuardTests` 用只减不增的白名单守住其余 83 个文件，待同 SHA Unity CI。
+- 后续。候选 `codex/pending/ui-text-font-helper` 新增 `RpgUiLocalization.ResolveUiTextFont()`，Directors 与三个 Live 类改用它（像素字体在时字体不变；场景过渡帘的标题在场景加载时改用不抛异常的 `ResolveUiTextFontOrBuiltin()`）；`RpgUiTextFontGuardTests` 用只减不增的白名单守住其余 83 个文件。[PR #2313](https://github.com/jinze909/rpg/pull/2313) 合入 `b3823e57659c104339ba2cd0608e9b92efdbe3fd`，同 SHA Unity ORK P0 [Run 48570499489](https://github.com/jinze909/rpg/actions/runs/48570499489) 通过。
 
 ## S00-FX-002 · 蓄力预警几乎不可见（2026-12-09，2026-12-11 已修）
 
@@ -188,22 +190,22 @@
 
 ## ISO-ECHO-001 · 主线读取声井救援配置（2026-12-10，已修）
 
-- 类型与状态。技术债，候选 `codex/pending/iso-echo-rescue-members` 已修，待同 SHA Unity CI。
+- 类型与状态。技术债，已修。[PR #2304](https://github.com/jinze909/rpg/pull/2304) 合入 `e83197d4de6a02fd61e95b87b01f322bf6626fd1`；候选 `c6d772f2700a3d5b9a9e865998b47109160b89f5` 的 Unity ORK P0 [Run 48523167865](https://github.com/jinze909/rpg/actions/runs/48523167865) 同 SHA 通过。
 - 修复。`RescueQuestGuid`/`RescueExperience`/`RescueSettled`/`SettleRescue` 从 `OrkPartyBridge` 移到试验场子类 `EchoWellOrkParty`（脚本与 GUID 不变）；主线只保留 `ExperienceStatus` 与 `PrototypeCombatantGuid`。旧原型存档的经验转移改由虚属性 `TransferLegacyPrototypeExperience` 决定，基类恒为 false，只有试验场在救援已结算时开启。救援后续 `EchoWellRescueAftermath` 只接受 `EchoWellOrkParty`。`RpgTitleTrialIsolationTests.MainlinePartyBridgeDoesNotOwnTheTrialRescue` 禁止 `OrkPartyBridge.cs` 再提及这些成员和 `EchoWellRescueConfig`。
 - 剩余。S00 `Bootstrap` 的基类队伍不再为「救援已结算 + 旧 0 号战斗者存档」转移经验；玩家无法进入试验场，此路径只影响开发存档。`tools/refactor/rename_manifest.json` 仍记录旧的 `Trial/EchoWellPartyConfig` 目标，只是历史改名记录，不再运行。
 - 下一步。试验场战斗驱动 `OrkRoleEncounter`、`RoleCombatView`、`RoleBattleAtmosphereAndJuiceDirector`、`RpgEchoWellBattleEffects` 已移入 `Runtime/Sandbox/EchoWellTrial/`（GUID 不变）。主线仍按类型名引用 `OrkRoleEncounter`：`OrkPartyBridge`、`RpgBattleTurnIndicatorDirector` 和两个 Live 表现类，要等主线有队伍战斗后再拆。
 
-## FX-LAZY-001 · 退出时不创建特效的检查没有自动化证据（2026-12-10）
+## FX-LAZY-001 · 退出时不创建特效的检查没有自动化证据（2026-12-10，2026-12-12 关闭）
 
-- 类型与状态。测试缺口，候选 `codex/pending/fx-lazy-quitting-test` 已补测试，待同 SHA Unity CI。
+- 类型与状态。已关闭。[PR #2309](https://github.com/jinze909/rpg/pull/2309) 合入 `47a220a2fe80a9a8d43c1e8ccb9ac3323297d6ac`；候选 `223d6c29c07a57d4677177971296ad1225530a99` 的 Unity ORK P0 [Run 48552364648](https://github.com/jinze909/rpg/actions/runs/48552364648) 同 SHA 通过（第二次尝试；第一次 bootstrap 失败后重跑）。`GlobalHostEntryPointsCreateNothingWhileQuittingInPlayMode` 登记在 `tools/collect_unity_p0.py` 的 `ADDITIONAL_UNITY_TESTS`，证据收集要求它出现且通过，所以 P0 通过即包含它的通过结果。
 - 问题。34 个特效公开创建入口已统一检查 `RpgLazyEffectHost.CanCreate`。EditMode 测试 `GlobalHostEntryPointsCreateNothingOutsidePlayMode` 只能覆盖"非运行状态"那一半；"正在退出"那一半（`s_quitting`）只靠读代码确认，21 个原本已查 `isPlaying` 的入口在旧代码上同样能通过该测试。
 - 补法。Play Mode 测试 `GlobalHostEntryPointsCreateNothingWhileQuittingInPlayMode` 在空场景进入 Play Mode，反射置 `s_quitting = true`（字段改名会直接失败），调用与 EditMode 测试同一批入口（共用扫描方法），确认没有新建根对象，`finally` 复位；随后以 `RpgLiveCombatAmberAnvilSlamOverhaul.EnsureLiveInstance` 做对照，确认未退出时确实会建宿主；同时在退出状态下读取全部懒加载特效的 `Instance`，确认同样不建宿主。
-- 常驻特效。6 个常驻特效（如 `RpgLiveLootPickupCoinSparkleOverhaul`）的 `EnsureRuntimeInstance` 原来只查 `isPlaying`，退出时宿主若已被销毁会重建；本候选在已有实例检查之后加了 `CanCreate` 判断，已有宿主照常返回，退出时不再新建。这 6 处新判断没有测试走到（Play Mode 下宿主已存在），只靠读代码确认。
-- 下一行动。实现：无。验证：候选同 SHA CI 通过后核对该测试结果，再关闭本条。
+- 常驻特效。6 个常驻特效（如 `RpgLiveLootPickupCoinSparkleOverhaul`）的 `EnsureRuntimeInstance` 原来只查 `isPlaying`，退出时宿主若已被销毁会重建；本候选在已有实例检查之后加了 `CanCreate` 判断，已有宿主照常返回，退出时不再新建。同一测试的 `AssertEagerHostExitBoundary` 对这 6 个特效逐个销毁已存在的宿主，再在退出状态下调用 `EnsureRuntimeInstance`，断言不重建；门开后能恢复为单个宿主。
+- 下一行动。无必需项。
 
 ## RUNTIME-REACH-001 · 大量运行时代码没有接入玩家流程（2026-12-10）
 
-- 类型与状态。结构性缺口，未修；代码保留（不删除），等玩法任务接线。候选 `codex/pending/runtime-reachability-guard` 新增静态可达性检查，防止再新增孤立代码。
+- 类型与状态。结构性缺口，未修；代码保留（不删除），等玩法任务接线。静态可达性检查由 [PR #2327](https://github.com/jinze909/rpg/pull/2327) 合入（`c6f517647e718a5dce4cfb8a860f89ceca6ad3a1`，该 dev SHA 的 Unity ORK P0 [Run 48623421481](https://github.com/jinze909/rpg/actions/runs/48623421481) 通过），防止再新增孤立代码。
 - 事实。① `ReturnCampaignEntryHost` 除自身文件外只在三个 EditMode 测试里出现，运行时从未构造；因此 `ReturnMidgameFlowHost`、`ReturnFinaleFlowHost`、三个 hub、`ReturnStoryLedger*`、M07–M16 的 Host/Session/View、RC01–RC05 与 ST01–ST06 只有测试能走到。② 大地图 `RpgMapPlayModeController` 不在任何场景、prefab 或 asset 里（脚本 GUID 无引用），运行时代码也没有 `AddComponent` 它；`RpgInputAdapter` 只在注释里提到它，同文件的 `RpgMapInputFrame` 才被引用。连带 `World/Map` 37 个文件、`UI/Hud` 的 22 个 `RpgMap*` 面板、`RpgMapSaveSlotManager` 与 `RpgMapSaveSnapshotSerializer` 都不可达。③ 117 个懒加载特效（`Presentation/Live` 85、`Presentation/Directors` 32）只有 `SubsystemRegistration` 静态复位钩子，没有调用方创建它们。④ 意外项：M04 在玩家链上，但 `M04RosterReconciliationView` 与 `M04VoyageBatchPlan` 不可达；`RpgMapMenuRouter`、`M08DockTruthSession` 是可达文件中的孤立类型。
 - 数据。`python3 tools/refactor/reachability.py --stats`（ac8000bcc，7d9f2ab5c 同样通过）：Sandbox 以外 484 个运行时文件中 268 个不可达，共 103,480 行（Live 85 个 / 35,076 行，Directors 32 / 14,057，Story/Main 40 / 11,902，Story/Regional 39 / 10,285，Story/Campaign 9 / 2,519，World/Map 37 / 14,737，UI/Hud 22 / 12,510，World/Stage 2 / 1,362，Core/Save 2 / 1,032）；另有 4 个可达文件中的孤立类型。根为 55 个类型：`Bootstrap.unity` 的四个脚本（`RpgTitleEntrance`、`WhitewaterDefenseEncounter`、`OrkPartyBridge`、`PartyMovement2D`）、`Assets/Game/Resources` 的四个 ScriptableObject 脚本，以及 47 个带实际工作的 `RuntimeInitializeOnLoadMethod`（只复位静态字段的 `SubsystemRegistration` 钩子不算）。`EchoWellTrial.unity` 虽在构建设置里启用，但只能从编辑器或 `-rpg-dev-trial` 进入，不算根；ORK/Makinom 数据（解码 `byteData`）与资源文本里没有提到任何运行时类型名。
 - 影响。玩家实际能玩到的大约是标题 → S00 → M00–M06；中后期主线、区域故事、角色案件和大地图在玩家构建里不可玩，其测试通过不代表玩家能遇到。
@@ -212,23 +214,23 @@
 
 ## M07-VOYAGE-001 · M07 回航一节已实现，续玩与 M08 入口已接上，几处剧本出入待办（2026-12-11 更新）
 
-- 类型与状态。剧情实现，部分修复。候选 `codex/pending/m07-return-voyage` 实现了 `docs/narrative/SCENE_SCRIPT_M07.md` 第四节“回航：船舵榫与三类名册”，待同 SHA Unity CI；下列遗留项未做。
+- 类型与状态。剧情实现，部分修复。[PR #2361](https://github.com/jinze909/rpg/pull/2361) 实现了 `docs/narrative/SCENE_SCRIPT_M07.md` 第四节“回航：船舵榫与三类名册”，合入 `8bf334e6b56f9ea8e97294823a75d68ce94501d9`；候选 `7bde5c86e58940cb28d4b0e57f89e63c5e9966e8` 的 Unity ORK P0 [Run 48708312797](https://github.com/jinze909/rpg/actions/runs/48708312797) 同 SHA 通过。下列遗留项未做。
 - 已做。码头点名确认后 M07 记录照旧立即写入，面板不再关闭，转入新阶段 `M07ExtractionStage.ReturnVoyage`：四页只能前进的回航（起航、舵榫、午后的雾、名册），中英文齐全；剧本第三节幕末与第四节的台词逐字保留（说话行加引号以便名牌显示）。舵榫一页按已存的 `TaoJiRescued` 分支：她被接出时播放修舵榫、三遍“家里缺个会修东西的人”与和沈砾的四句，否则由船工敲回舵榫、不出现她的台词；阿鸢的弦声只在 M05 靠岸记录可读时出现；名册一页按实际记录写离岛人数、停机线另记的五百人与梁伯三种结果（留下 / 本人点头上船 / 沈砾写的“本人不愿，被强带”），不提易达。名册合上时写入新键 `rpg.story.m07.return-voyage`（`M07ExtractionFacts.ReturnVoyageKey`：0 未回航，1 回航时陶霁不在，2 陶霁在舵边；2 只在点名接出她时有效），重试幂等、换了航次不写；两处新航次重置（`ReturnStoryLedger.TryResetAllDownstreamVoyageFacts`、`ReturnOpeningContinuation.TryResetPreviousOutboundFacts`）经 `M07ExtractionFacts.TryResetForNewVoyage` 清除它，孤立的该键算作 M07 残留。回航期间 M06 矿营地图与主角隐藏（不销毁），面板上方的空白区显示 FogSea 海面卡（`FogSeaStage.ShowAmbient`，无听雾会话；第一、二、四页无雾，第三页雾 0.5），名册合上后才释放矿营并进入 M08；暂停照常可用。`survivor_taoji` 仍在点名确认时写入，剧本该行改为“点名确认、跳板收起时记”。 ST06 开线现由 `ST06TaoJiHomecomingHost.TryOpen` 经 `ST06TaoJiHomecomingSession.TryCreateFromSavedFacts` 强制要求 `M07ExtractionFacts.ReturnVoyageKey == 2`（陶霁在舵边）；键 `0`（未回航）与键 `1`（回航时陶霁不在）均拒绝开线，`ST06TaoJiHomecomingFacts.IsValidRecord` 在结算时再次校验。EditMode `M07AndST06TornCommitLockTests` 新增键 `0/1/2` 与 Host.TryOpen 回归覆盖。
 - 遗留。① 已由候选 `codex/pending/title-continue-after-m07` 处理（见下条 TITLE-CONTINUE-001）：回航中途退出后，标题“继续”从回航第一页（起航）重开；旧存档（有 M07 记录、没有回航键，哪怕已过 M08）也先补播一次回航；`ReturnMidgameFlowHost.EvaluateNextRequiredStage` 在回航键为 0 或不可读时返回 None，M08 等回航名册合上才开。② 剧本“回航时还要看她上的是哪条船”的分船舱位没有建模（全员视为同一班船）；“岸边无人候船则不喊‘下一班我来接’”也未区分，固定播放。③ 旧版 M06 营救计划存档（没有逐封送信记录）里陶霁不会到场，也就没有她修舵榫的一页，与现有点名一致。④ 剧本出入（creative-director 标出，未改）：鲁斯的四种结局与剧本的优先行动不完全对应；强带梁伯时，剧本第 132 行沈砾当面阻拦、在名字旁写“本人不愿，被强带”的那一幕没有播出，名册页只留下这行字。当前代码已包含并由 `M07RollCallChoiceAndRosterTests` 覆盖：易达可按路线循环选择带走 / 交监察 / 不带（非监察路线不提供交接）；欧林会被点名；只有回到跳板的陶霁才会被点名。 另有两处剧本出入：剧本第 304 行要求岸上已无人等候时沈砾不喊“下一班我来接”，现在起航页总会喊（是否存在全员登船的路线待确认）；强带梁伯时，剧本第 132 行沈砾当面阻拦、在名字旁写“本人不愿，被强带”的那一幕没有播出，名册页只留下这行字。
 - 证据。EditMode `M07ReturnVoyageTests`（阶段顺序与记录先于回航写入、逐字台词对照剧本、舵榫与阿鸢分支、名册三种梁伯与停机线、回航键幂等/换航次/失败重试、重置与孤立键、矿营隐藏与海面雾度、每页暂停、中途退出、海面卡在 960×540 与 320×800 等比例下不压底部面板）及相关 M06/M07 测试已更新；码头走查 `[UnityTest]` `M04PreflightCastOffHandoffTests`（CI 只跑 EditMode 平台） 新增 `m07-return-voyage-rudder.png`（已列入 `tools/collect_unity_p0.py` 的必需帧），EditMode 另出 `m07-return-voyage-p2-taoji-{zh,en}`、`m07-return-voyage-p2-taoji-portrait-{zh,en}`、`m07-return-voyage-p4-zh`。Unity ORK P0 在 f1236299 上通过；横屏中英 P2、P4 与竖屏 320×800 P2 截图已人工查看：雾海卡片与底部面板不重叠，无重复标题；竖屏正文字号偏小、卡片上方留白较多，待竖屏可读性统一调整时处理。收集脚本只把 `m07-return-voyage-rudder.png` 列为必需帧，其余五张 EditMode 截图会发布但不强制检查（与 `m07-rus-portrait-*` 等现有做法一致）。
-- 下一步。验证：同 SHA Unity ORK P0 通过后，复核 ST06 键 0/1/2 开线门槛与 M07 回航截图（海面卡不压面板、标题不重叠、竖屏可读）；随后再处理分船舱位与无人候船台词的剧本出入。
+- 下一步。ST06 键 0/1/2 开线门槛的 EditMode 回归已随上述同 SHA P0 通过。M07 回航截图的人工复核记录停在 `f1236299`，最终合入 SHA 的截图未重新逐张查看。随后处理分船舱位与无人候船台词的剧本出入。
 
 ## TITLE-CONTINUE-001 · 标题“继续”只覆盖 M07 之后，几处边界待办（2026-12-11）
 
-- 类型与状态。功能实现与已知边界；候选 `codex/pending/title-continue-after-m07`，待同 SHA Unity CI。
+- 类型与状态。功能已合入，边界待办。[PR #2373](https://github.com/jinze909/rpg/pull/2373) 合入 `4af81a011779ed0a19933814d0506a425a3adae9`；候选 `e0aea90a8211d4b7a668ce48c16a15a156d684f8` 的 Unity ORK P0 [Run 48855885542](https://github.com/jinze909/rpg/actions/runs/48855885542) 同 SHA 通过。
 - 已做。`ReturnStoryResume.Evaluate` 只读存档事实，给出 None / 回航（M07 记录可读、回航键 0、M06 计划与 M05 靠岸可读）/ 战役入口（回航键 1 或 2 且与记录一致）。标题在菜单面板里“开始故事”上方显示“继续”（只在有续玩点时创建，隐藏时销毁），有它时默认焦点在它；每 0.2 秒轮询、读档后与从剧情返回时重新判断；读档中或离开标题时不可按。“继续”复用 M06 场景宿主的 M07 之后流程（`M06MineCampSceneHost.TryCreateResume`，不建矿营地图、镜头与玩法输入），回航名册合上后进入战役入口；没有可开的章节就打开故事账册，账册也打不开就回标题。有续玩点时按“开始故事”先弹确认（中文“从头开始会覆盖你出海之后的进度。确定吗？”，按钮“从头开始”/“返回”，焦点在“返回”，Esc / 手柄 B 等同返回）。
-- 遗留。① “继续”只在 Makinom 当前内存里有 M07 记录时出现；重启游戏后要先在标题按“读取检查点”，而那份检查点只在玩家按过“保存检查点”时才有。后续：从剧情回到标题时自动存档。② “从头开始”并不立即清除进度：清除发生在新航次选定时（M03 陆钧交接处的 `TryResetPreviousOutboundFacts`）。确认“从头开始”后在 S00 / M00 / M01 / M02 中途退出，回到标题仍会看到“继续”，原进度仍在。③ 现有战役流程在 M08 工坊之后只能打开故事账册：`ReturnMidgameFlowContext.RealDaybreakObserved` 默认 false，M06 宿主没有接线，所以 M08 首份告示与之后的章节在实际游玩中不会自动打开（续玩与原流程相同）。④ M05、M06 与 M07 夜间（点名之前）中途退出尚不能续玩：这些阶段没有续玩点，“继续”不出现，只能从头开始。⑤ 只给 `ReturnMidgameFlowHost.EvaluateNextRequiredStage` 加了回航门槛；其他终章入口（如 `ReturnHarborCommandHubHost.TryOpenNextFinaleStage`、故事账册里的下一章提示）没有重新加门槛，回航键为 0 时账册仍可能把 M08 写成下一章。⑥ 已完成整个故事的存档“继续”只会打开故事账册。 另：M07 之后的剧情面板（含续玩进入的 M08 工坊）背后是全黑背景，没有临潮场景；计划在 M08 夜间临潮小镇增量里一并给面板接上场景背景。
+- 遗留。① “继续”只在 Makinom 当前内存里有 M07 记录时出现；重启游戏后要先在标题按“读取检查点”，而那份检查点只在玩家按过“保存检查点”时才有。后续：从剧情回到标题时自动存档。② “从头开始”并不立即清除进度：清除发生在新航次选定时（M03 陆钧交接处的 `TryResetPreviousOutboundFacts`）。确认“从头开始”后在 S00 / M00 / M01 / M02 中途退出，回到标题仍会看到“继续”，原进度仍在。③ 现有战役流程在 M08 工坊之后只能打开故事账册：`ReturnMidgameFlowContext.RealDaybreakObserved` 默认 false，M06 宿主没有接线，所以 M08 首份告示与之后的章节在实际游玩中不会自动打开（续玩与原流程相同）。④ M05、M06 与 M07 夜间（点名之前）中途退出尚不能续玩：这些阶段没有续玩点，“继续”不出现，只能从头开始。⑤ 已由 [PR #2458](https://github.com/jinze909/rpg/pull/2458) 修复（合入 `5f227649f4e650e4e3fad979a0cd2351cfb1f74a`，候选 `77d76589` 的 [Run 48910444067](https://github.com/jinze909/rpg/actions/runs/48910444067) 同 SHA 通过）：`ReturnFinaleFlowHost` 与 `ReturnHarborCommandHubHost.TryOpenNextFinaleStage` 要求回航已记，故事账册在回航键为 0 时不把 M08 写成下一章，均有回归。原记录：只给 `ReturnMidgameFlowHost.EvaluateNextRequiredStage` 加了回航门槛；其他终章入口（如 `ReturnHarborCommandHubHost.TryOpenNextFinaleStage`、故事账册里的下一章提示）没有重新加门槛，回航键为 0 时账册仍可能把 M08 写成下一章。⑥ 已完成整个故事的存档“继续”只会打开故事账册。 另：M07 之后的剧情面板（含续玩进入的 M08 工坊）背后是全黑背景，没有临潮场景；计划在 M08 夜间临潮小镇增量里一并给面板接上场景背景。
 - 证据。EditMode `ReturnStoryResumeTests`（续玩点各分支含撕裂事实与旧存档、回航从第一页重开且名册按已存记录、回航键只写一次与提交后抛异常重试、换航次与回航已记时拒绝、M08 门槛、续玩宿主不建矿营且交给战役入口、暂停退出、账册兜底与过期续玩点）；Bootstrap `[UnityTest]` `RpgTitleContinueTests`（“继续”出现与焦点、16:9 / 320×800 / 32:9 布局不重叠与导航、确认框返回不改任何事实、续玩回航到 M08 再回标题、从头开始进入 S00）。截图 `entry-title-continue-{zh,en}`、`entry-title-continue-portrait-zh`（320×800）、`entry-title-continue-32x9-zh`、`entry-title-start-over-{zh,en}`、`m07-resumed-voyage-castoff-zh`、`m08-resumed-campaign-entry-zh` 已列入 `tools/collect_unity_p0.py` 必需帧（按尺寸检查）；尚未有人逐张查看。 Unity ORK P0 在 84c20249 上通过（3389 项中唯一失败的标题测试已修：进入运行模式后再读语言）；8 张截图已人工查看：标题“继续”在中英文、320×800、32:9 下不压其他按钮和文字，确认弹窗暗底细边、无重复标题，续玩回航与续玩 M08 工坊各只有一个面板。截图里的按钮高亮落在测试导航后的音效按钮上，已改为截图前把焦点放回“继续”。
 - 下一步。实现：从剧情返回标题时自动存档；M05–M07 夜间的续玩点；“从头开始”是否应立即清除另行决定。验证：同 SHA CI 通过后逐张查看上述截图（标题不重叠、按钮不压画面、字形不粘连）。
 
 ## TRIAL-FEEL-001 · 试验场战斗提示会套用到任何未登记的 ORK 战斗（2026-12-10，已修）
 
-- 类型与状态。潜在缺陷，当前内容里碰不到；候选 `codex/pending/trial-feel-director-scope` 已修，待同 SHA Unity CI。
+- 类型与状态。潜在缺陷，当前内容里碰不到；已修。[PR #2337](https://github.com/jinze909/rpg/pull/2337) 合入 `b6c581a6b4875607e69be6559901928301c8de57`；候选 `0b04c697d0737c519db78960a1b2c4d86feef572` 的 Unity ORK P0 [Run 48638404785](https://github.com/jinze909/rpg/actions/runs/48638404785) 同 SHA 通过。
 - 问题（修复前）。`Sandbox/EchoWellTrial/BattleFeelAndTelegraphDirector` 随游戏启动自动创建（`AfterSceneLoad`），每帧在全场景查找 `OrkPartyBridge`，只要有 ORK 战斗进行、`RoleEncounter` 为空且 `WhitewaterDefenseEncounter.OwnsBattlePresentation` 为假，就显示威胁横幅、先锋/破阵/支援三格职责提示、伤害飘字、镜头抖动和两段合成音效；它不看 `EchoWellBattlePresentationScope`。主线以后新增的 ORK 队伍战斗会自动出现这套试验场提示，主线每帧也多一次全场景查找。
 - 修复。核对后，试验场里能让它生效的战斗只有大门遭遇战：试验场只在两处开 ORK 战斗，大门遭遇战（`TrialFlowController.Input.cs`，开战后立即 `Register`）和 `OrkRoleEncounter`（开战前先设 `RoleEncounter`，本来就被排除）；`Clear` 只在 ORK 判定胜利、`BattleInProgress` 已为假之后调用，所以加门槛不改变试验场里看到的内容。现在它只观察 `EchoWellBattlePresentationScope.Owner`，并要求 `IsRegisteredFor(party)`，原有条件保留；`AfterSceneLoad` 自举改为 `internal static EnsureInstance()`（受 `RpgLazyEffectHost.CanCreate` 约束），由 `TrialFlowController` 在登记大门遭遇战时与另外两个导演一起创建。
 - 证据。EditMode `CombatLockBreakRuntimeDirectorTests.TrialBattleDirectorsHaveNoSceneLoadBootstrapAndCreateNothingOutsidePlayMode` 覆盖三个导演：没有场景加载自举，Play Mode 外 `EnsureInstance` 不建宿主。P0 `EchoWellOrkBattleTests.ThreePlayerCombatantsEnterOneOrkTurnBasedBattle` 断言 Bootstrap 进入 Play Mode 后场景里没有它，登记大门遭遇战后恰好一个。没有测试或截图专门断言横幅、职责提示或飘字的内容；试验场战斗截图里的横幅与提示未逐帧比对。

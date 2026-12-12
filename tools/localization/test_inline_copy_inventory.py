@@ -23,6 +23,17 @@ class InventoryTest(unittest.TestCase):
                 (root / rel).write_text(text, encoding="utf-8")
             self.assertEqual(inv.inventory(root), [(2, "Assets/Game/Runtime/A.cs"), (1, "Assets/Game/Runtime/B.cs")])
 
+    def test_migrated_screens_stay_free_of_inline_copy(self):
+        # Screens whose copy moved to the saved tables; a new inline literal here
+        # would bypass the tables again.
+        migrated = {
+            "Assets/Game/Runtime/Story/Main/M00/M00MemorialSquare.cs",
+        }
+        for rel in migrated:
+            self.assertTrue((inv.ROOT / rel).is_file(), rel)
+        left = {rel for _, rel in inv.inventory()} & migrated
+        self.assertEqual(left, set())
+
 
     def test_m01_west_lane_keeps_only_speaker_tokens_inline(self):
         # The West Lane copy lives in tools/localization/strings/m01_west_lane.json; the one

@@ -1607,66 +1607,278 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267731
-    m_Localized: "WEST LANE · THE IRON BOX"
+    m_Localized: "Your Name Carved in Stone"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267732
-    m_Localized: "Dusk in West Lane. The eaves almost touch overhead, leaving a thin strip of red sky.\nAunt Jiang's house is at the far end. Coarse laundry turns slowly on the line; noodle soup with scallion and a little lard drifts from inside.\nYou stand at the door. You raise your hand, then lower it."
+    m_Localized: "Twelve years later · Linchao Harbor Memorial Day"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267733
-    m_Localized: "Knock on the door"
+    m_Localized: "Daytime. Linchao Harbor. The sea wind carries a vendor’s call for “hero sugar figures.” Children line up to touch the memorial; one patch of stone has been polished bright."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267734
-    m_Localized: "You knock three times. The rolling pin inside goes quiet.\nThe door opens. Aunt Jiang stands there, rolling pin still in hand, staring at your face for a long time.\nSlowly she bends and lays the rolling pin on the ground, gently, then goes inside and comes back with an iron box. She sets it on the stone table in the yard.\nXiaodou peeks out from behind the door, still in that too-long uniform, sleeves rolled three times.\nXiaodou: \"{0}\"\nAunt Jiang doesn't answer her. She wipes the lid with her apron and pushes the box toward you."
+    m_Localized: "Linchao Harbor · Memorial Day"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267735
-    m_Localized: "Open the iron box"
+    m_Localized: "Go to the stone for the roll call"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267736
-    m_Localized: "The lid is rusty and squeaks as it opens. Inside are twelve years of pension slips, one bundle per year, tied with hemp string. Beside them, a small cloth purse pinned under a note in crooked, careful handwriting: \"To pay back if the person comes home.\"\nYou count it. What's in the box is nowhere near twelve years of payments.\nAunt Jiang: \"Twelve years the pension came to me. I raised Xiaodou on it and sent her to school. I put a little aside every month... it's still far short.\"\nAunt Jiang: \"Even if you don't ask for it, the office clerks will. Come back to life on paper and the pension stops that month, and they'll want the twelve years back by law. Xiaodou's school fees stop next month.\"\nAunt Jiang: \"If you're in a hurry to sail and save someone, take the cash for passage. If you'd rather stay in Linchao with no name, I'll keep a bowl of noodles for you. Your call.\""
+    m_Localized: "Xiaodou: “...the bridge...”"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267737
-    m_Localized: "I'll register. The debt is mine."
+    m_Localized: "Someone in the crowd laughs. The child reddens."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267738
-    m_Localized: "Stay off the books; keep her fees"
+    m_Localized: "move"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267739
-    m_Localized: "Leave the box; ask Han Qiao first"
+    m_Localized: "Interact"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267740
-    m_Localized: "I can't decide tonight."
+    m_Localized: "confirm"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267741
-    m_Localized: "Go to the warehouse"
+    m_Localized: "At the statue: interact to read the inscription."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267742
-    m_Localized: "You: \"I'll register under my real name. The repayment is mine to carry. You two shouldn't answer for hiding me.\"\nAunt Jiang sighs and presses the iron box into your arms.\nAunt Jiang: \"Take it. Coming home alive beats a name carved in stone.\""
+    m_Localized: "Approach the statue and read the name carved in stone."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267743
-    m_Localized: "You close the box and push it back.\nYou: \"The one on the memorial is dead. Keep this for Xiaodou's school fees.\"\nAunt Jiang stares at you, eyes reddening.\nAunt Jiang: \"Then keep your hat brim low in the street. If the office ever proves it, the debt comes due all the same. And if you never register, Lord Han won't lend you a ship.\""
+    m_Localized: "Observe the old woman wiping the name beside the stone."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267744
-    m_Localized: "Aunt Jiang glances toward the mouth of the lane.\nAunt Jiang: \"So many heads turned in the square today. Be careful.\""
+    m_Localized: "Approach the old woman beside the memorial stone."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267745
-    m_Localized: "You rest your hand on the lid. You don't open it, and you don't push it back.\nYou: \"Leave the box for now. Tomorrow I'll talk to Han Qiao about changing my record to 'missing, returned', and settle the pension slowly as back pay.\"\nAunt Jiang: \"Words on official paper don't change that easily. Go that way and you'll need something to bargain with Lord Han first.\"\nEven as she says it, she closes the lid gently and tucks the note further in so the wind won't take it.\nAunt Jiang: \"The noodles are going soggy. Eat before you go.\"\nYou eat a bowl in the yard. Xiaodou sits on the doorstep watching you eat, watching your left hand guard the rim of the bowl. She doesn't ask, and you don't explain."
+    m_Localized: "At the stage: press interact to respond to Xiaodou’s forgotten line."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267746
+    m_Localized: "Wait a moment. Xiaodou is in the middle of her lines."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267747
+    m_Localized: "Approach the stage. Xiaodou is performing for the crowd."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267748
+    m_Localized: "The stone is warm from the sun. It reads:\n“The enemy burned the pontoon bridge. The Third Brigade held the bridgehead; all perished.”\nName after name below. Yours is there, cut deep, its edges worn round by children’s fingers."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267749
+    m_Localized: "Beside the Third Brigade’s stone stands a statue. The you in stone is taller than you, and cleaner: chin up, cloak carved as if into the wind."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267750
+    m_Localized: "The memorial · the epitaph"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267751
+    m_Localized: "Xiaodou (loudly): “While the bridge stands, so do I!”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267752
+    m_Localized: "She is wiping “3rd Brigade, 1st Battalion, 3rd Squad · Hao Lie,” stroke by stroke, as if the name could hurt. Someone shoves past; she gives half a step without a word, then goes back to it."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267753
+    m_Localized: "The old woman at the stone"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267754
+    m_Localized: "Xiaodou stands with her mouth open, the wooden sword held up. Someone laughs; she flushes and looks to the wings for a grown-up. No one gives her the line."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267755
+    m_Localized: "Xiaodou · on the stage"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267756
+    m_Localized: "You, at the memorial"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267757
+    m_Localized: "You push two steps closer and say it low, toward the stage: “Who has spare rope?”\nXiaodou blinks at you. She doesn’t repeat it, but the sword comes down and the red fades. She nods, and finds the rest on her own."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267758
+    m_Localized: "You skirt the stage and push out through the crowd to find someone. Behind you, the laughter hasn’t stopped."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267759
+    m_Localized: "You stay where you are. On the stage, the child still holds the wooden sword up, looking to the wings."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267760
+    m_Localized: "The play breaks up and the crowd drifts to the stone. Han Qiao is reading the last page of names."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267761
+    m_Localized: "The memorial square"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267762
+    m_Localized: "Return to title?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267763
+    m_Localized: "Paused"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267764
+    m_Localized: "Unsaved progress in this scene will be lost."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267765
+    m_Localized: "Continue whenever you’re ready."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267766
+    m_Localized: "Cancel"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267767
+    m_Localized: "Continue"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267768
+    m_Localized: "Confirm return"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267769
+    m_Localized: "Return to title…"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267770
+    m_Localized: "Sound effects: off"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267771
+    m_Localized: "Sound effects: on"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267772
+    m_Localized: "Move {0} / left stick · Interact {1} / Pad {2}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267773
+    m_Localized: "The nose is too straight."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267774
+    m_Localized: "Who picked the cloak? I didn’t even have a blanket back then."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267775
+    m_Localized: "Take it down."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267776
+    m_Localized: "Who paid for this?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267777
+    m_Localized: "You: “The nose is too straight.”\nA sugar-figure seller glances back, doesn’t follow, and goes back to calling his wares."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267778
+    m_Localized: "You: “Who picked the cloak? I didn’t even have a blanket back then.”\nA child in the queue looks up at the statue, then at you."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267779
+    m_Localized: "You: “Take it down.”\nThe sea wind carries it off. The children keep queuing to touch the stone."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267780
+    m_Localized: "You: “Who paid for this?”\nNobody answers. The sugar-figure seller only calls louder."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267781
+    m_Localized: "Step forward and prompt: “Who has spare rope?”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267782
+    m_Localized: "Turn away and go look for someone."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267783
+    m_Localized: "Stay where you are."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267784
+    m_Localized: "WEST LANE · THE IRON BOX"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267785
+    m_Localized: "Dusk in West Lane. The eaves almost touch overhead, leaving a thin strip of red sky.\nAunt Jiang's house is at the far end. Coarse laundry turns slowly on the line; noodle soup with scallion and a little lard drifts from inside.\nYou stand at the door. You raise your hand, then lower it."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267786
+    m_Localized: "Knock on the door"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267787
+    m_Localized: "You knock three times. The rolling pin inside goes quiet.\nThe door opens. Aunt Jiang stands there, rolling pin still in hand, staring at your face for a long time.\nSlowly she bends and lays the rolling pin on the ground, gently, then goes inside and comes back with an iron box. She sets it on the stone table in the yard.\nXiaodou peeks out from behind the door, still in that too-long uniform, sleeves rolled three times.\nXiaodou: \"{0}\"\nAunt Jiang doesn't answer her. She wipes the lid with her apron and pushes the box toward you."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267788
+    m_Localized: "Open the iron box"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267789
+    m_Localized: "The lid is rusty and squeaks as it opens. Inside are twelve years of pension slips, one bundle per year, tied with hemp string. Beside them, a small cloth purse pinned under a note in crooked, careful handwriting: \"To pay back if the person comes home.\"\nYou count it. What's in the box is nowhere near twelve years of payments.\nAunt Jiang: \"Twelve years the pension came to me. I raised Xiaodou on it and sent her to school. I put a little aside every month... it's still far short.\"\nAunt Jiang: \"Even if you don't ask for it, the office clerks will. Come back to life on paper and the pension stops that month, and they'll want the twelve years back by law. Xiaodou's school fees stop next month.\"\nAunt Jiang: \"If you're in a hurry to sail and save someone, take the cash for passage. If you'd rather stay in Linchao with no name, I'll keep a bowl of noodles for you. Your call.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267790
+    m_Localized: "I'll register. The debt is mine."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267791
+    m_Localized: "Stay off the books; keep her fees"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267792
+    m_Localized: "Leave the box; ask Han Qiao first"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267793
+    m_Localized: "I can't decide tonight."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267794
+    m_Localized: "Go to the warehouse"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267795
+    m_Localized: "You: \"I'll register under my real name. The repayment is mine to carry. You two shouldn't answer for hiding me.\"\nAunt Jiang sighs and presses the iron box into your arms.\nAunt Jiang: \"Take it. Coming home alive beats a name carved in stone.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267796
+    m_Localized: "You close the box and push it back.\nYou: \"The one on the memorial is dead. Keep this for Xiaodou's school fees.\"\nAunt Jiang stares at you, eyes reddening.\nAunt Jiang: \"Then keep your hat brim low in the street. If the office ever proves it, the debt comes due all the same. And if you never register, Lord Han won't lend you a ship.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267797
+    m_Localized: "Aunt Jiang glances toward the mouth of the lane.\nAunt Jiang: \"So many heads turned in the square today. Be careful.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267798
+    m_Localized: "You rest your hand on the lid. You don't open it, and you don't push it back.\nYou: \"Leave the box for now. Tomorrow I'll talk to Han Qiao about changing my record to 'missing, returned', and settle the pension slowly as back pay.\"\nAunt Jiang: \"Words on official paper don't change that easily. Go that way and you'll need something to bargain with Lord Han first.\"\nEven as she says it, she closes the lid gently and tucks the note further in so the wind won't take it.\nAunt Jiang: \"The noodles are going soggy. Eat before you go.\"\nYou eat a bowl in the yard. Xiaodou sits on the doorstep watching you eat, watching your left hand guard the rim of the bowl. She doesn't ask, and you don't explain."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267799
     m_Localized: "You stand up without touching the iron box.\nAunt Jiang: \"If you can't decide, go and sleep on it. The box isn't going anywhere.\"\nWhen you step out of the yard, Xiaodou is still holding the door frame, watching you."
     m_Metadata:
       m_Items: []
