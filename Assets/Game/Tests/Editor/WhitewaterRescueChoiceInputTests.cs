@@ -2024,11 +2024,13 @@ namespace Rpg.Tests.Editor
             // hero and the thruster's guard breaks (S00TutorialBattleEffects).
             Assert.That(stage.CrossingWorld != null && stage.CrossingWorld.Presents(bridge), Is.True,
                 "The tutorial effects anchor on the crossing world's figures.");
+            TutorialShatterSample firstShatterFrame = default;
             yield return CaptureTutorialEffect(stage, bridge, hud, "s00-tutorial-fx-shield-block-en",
                 () => AnyEffect<RpgLiveCombatShieldParrySparkOverhaul>(e => e.IsGuardActive) &&
                       AnyEffect<RpgLiveCombatArmorBreakShatterOverhaul>(e => e.IsShatterActive),
                 () => MaxEffect<RpgLiveCombatShieldParrySparkOverhaul>(e => e.IsGuardActive ? e.GuardElapsed : -1f),
-                0.1f);
+                0.1f, observeCapture: () => { TrySampleTutorialShatter(stage.CrossingWorld, out firstShatterFrame); },
+                captureFollow: () => CaptureTutorialShatterFollow(stage, bridge, hud, firstShatterFrame));
             yield return AssertTutorialTurn(tutorial, record++, 1, S00TutorialAction.Shield);
 
             // T3: the shielded spearman is off balance; one blow drops him.
@@ -2329,7 +2331,8 @@ namespace Rpg.Tests.Editor
         // `elapsed` reads the effect's own clock; null uses real time.
         private static IEnumerator CaptureTutorialEffect(WhitewaterPrelude stage, Canvas bridge, Canvas hud,
             string name, System.Func<bool> active, System.Func<float> elapsed, float settleSeconds,
-            System.Action<WhitewaterPrelude, Canvas, Canvas, string> captureControl = null)
+            System.Action<WhitewaterPrelude, Canvas, Canvas, string> captureControl = null,
+            System.Action observeCapture = null, System.Func<IEnumerator> captureFollow = null)
         {
             float deadline = Time.realtimeSinceStartup + 10f;
             float longestFrame = Time.unscaledDeltaTime;
@@ -2364,8 +2367,110 @@ namespace Rpg.Tests.Editor
                 Debug.LogWarning($"RPG_S00_FX_CAPTURE_MISSED {name}: the effect ended before the capture frame.");
                 yield break;
             }
-            CaptureBridgeBattle(stage, bridge, hud, name);
+            CaptureBridgeBattle(stage, bridge, hud, name, observeCapture: observeCapture);
             captureControl?.Invoke(stage, bridge, hud, name);
+            if (captureFollow != null)
+                yield return captureFollow();
+        }
+
+        private readonly struct TutorialShatterSample
+        {
+            public readonly RpgLiveCombatArmorBreakShatterOverhaul Host;
+            public readonly Transform Actor;
+            public readonly SpriteRenderer Left, Right;
+            public readonly float ActorX, ActorTransformX, MidX, Elapsed;
+            public readonly int Frame;
+
+            public TutorialShatterSample(RpgLiveCombatArmorBreakShatterOverhaul host, Transform actor,
+                SpriteRenderer left, SpriteRenderer right, float actorX)
+            {
+                Host = host;
+                Actor = actor;
+                Left = left;
+                Right = right;
+                ActorX = actorX;
+                ActorTransformX = actor.position.x;
+                MidX = (left.transform.position.x + right.transform.position.x) * 0.5f;
+                Elapsed = host.ShatterElapsed;
+                Frame = Time.frameCount;
+            }
+
+            public bool FollowsActor => Host != null && Mathf.Abs(MidX - ActorX) <= 1f / 16f + 0.001f;
+        }
+
+        private static bool TrySampleTutorialShatter(RpgStageWorld world, out TutorialShatterSample sample)
+        {
+            sample = default;
+            if (!S00TutorialBattleEffects.TryGetFigureAnchor(world, 0, out var anchor) ||
+                anchor.FollowTarget == null)
+                return false;
+
+            var hosts = Object.FindObjectsByType<RpgLiveCombatArmorBreakShatterOverhaul>(
+                FindObjectsInactive.Exclude, FindObjectsSortMode.None)
+                .Where(effect => effect.ActiveShatterCount == 1).Take(2).ToArray();
+            if (hosts.Length != 1)
+                return false;
+            var halves = hosts[0].GetComponentsInChildren<SpriteRenderer>().Where(r => r.enabled).ToArray();
+            SpriteRenderer UniqueHalf(string prefix)
+            {
+                var found = halves.Where(r => r.name.StartsWith(prefix, System.StringComparison.Ordinal))
+                    .Take(2).ToArray();
+                return found.Length == 1 ? found[0] : null;
+            }
+
+            var left = UniqueHalf("ArmorBreakLeftHalf");
+            var right = UniqueHalf("ArmorBreakRightHalf");
+            if (left == null || right == null)
+                return false;
+            sample = new TutorialShatterSample(hosts[0], anchor.FollowTarget, left, right, anchor.Center.x);
+            return true;
+        }
+
+        private static bool IsLaterTutorialShatterSample(TutorialShatterSample first, TutorialShatterSample sample)
+        {
+            // Bounds can shift when the sprite changes pose even if the actor does not move.
+            float actorStep = sample.ActorTransformX - first.ActorTransformX;
+            float fragmentStep = sample.MidX - first.MidX;
+            return sample.FollowsActor && sample.Host == first.Host && sample.Actor == first.Actor &&
+                sample.Left == first.Left && sample.Right == first.Right &&
+                sample.Frame > first.Frame && sample.Elapsed > first.Elapsed &&
+                Mathf.Abs(actorStep) >= 2f / 16f && Mathf.Abs(fragmentStep) >= 1f / 16f &&
+                Mathf.Sign(actorStep) == Mathf.Sign(fragmentStep) &&
+                Mathf.Abs(actorStep - fragmentStep) <= 2f / 16f + 0.001f;
+        }
+
+        private static IEnumerator CaptureTutorialShatterFollow(WhitewaterPrelude stage, Canvas bridge, Canvas hud,
+            TutorialShatterSample first)
+        {
+            if (!first.FollowsActor)
+            {
+                Debug.LogWarning("RPG_S00_SHATTER_FOLLOW_MISSED: no matching world sample in the original shield frame.");
+                yield break;
+            }
+            float deadline = Time.realtimeSinceStartup + 0.7f;
+            while (Time.realtimeSinceStartup < deadline)
+            {
+                yield return null;
+                if (first.Host == null || first.Host.ActiveShatterCount != 1 || first.Host.ShatterElapsed < first.Elapsed)
+                    break;
+                if (!TrySampleTutorialShatter(stage.CrossingWorld, out var next) ||
+                    !IsLaterTutorialShatterSample(first, next))
+                    continue;
+
+                TutorialShatterSample captured = default;
+                CaptureBridgeBattle(stage, bridge, hud, "s00-tutorial-fx-shield-block-en-follow",
+                    observeCapture: () => { TrySampleTutorialShatter(stage.CrossingWorld, out captured); });
+                if (captured.Frame == next.Frame && IsLaterTutorialShatterSample(first, captured))
+                {
+                    Debug.Log(System.FormattableString.Invariant(
+                        $"RPG_S00_SHATTER_FOLLOW_PAIR target=Spear1 first={first.Frame}:{first.Elapsed:R}:{first.ActorTransformX:R}:{first.ActorX:R}:{first.MidX:R} follow={captured.Frame}:{captured.Elapsed:R}:{captured.ActorTransformX:R}:{captured.ActorX:R}:{captured.MidX:R}"));
+                    yield break;
+                }
+
+                // An image without this paired sample is not evidence of moving shatter.
+                break;
+            }
+            Debug.LogWarning("RPG_S00_SHATTER_FOLLOW_MISSED: no second verified natural frame of the same T2 shatter.");
         }
 
         private static bool AnyEffect<T>(System.Func<T, bool> test) where T : Object =>
@@ -2601,7 +2706,7 @@ namespace Rpg.Tests.Editor
         }
 
         private static void CaptureBridgeBattle(WhitewaterPrelude stage, Canvas bridge, Canvas hud, string name,
-            int width = 960, int height = 540)
+            int width = 960, int height = 540, System.Action observeCapture = null)
         {
             if (SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.Null)
                 return;
@@ -2633,6 +2738,7 @@ namespace Rpg.Tests.Editor
                     AssertIntentPlatesInFrame(defence, hud, w, h);
                     if (portrait)
                         AssertPortraitBattleFraming(defence, world, hud, w, h);
+                    observeCapture?.Invoke();
                 });
                 return;
             }
