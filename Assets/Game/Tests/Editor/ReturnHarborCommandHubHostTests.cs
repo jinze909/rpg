@@ -63,6 +63,39 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void FinaleCommandCannotBypassMissingM07ReturnVoyage()
+        {
+            var root = new GameObject("CommandHubRequiresM07ReturnVoyageRoot");
+            var values = new Dictionary<string, int>();
+            SeedThroughM09(values);
+            Func<string, int> read = Reader(values);
+            Action<string, int> write = (k, v) => values[k] = v;
+            write(M07ExtractionFacts.ReturnVoyageKey, (int)M07ReturnVoyageOutcome.NotPlayed);
+
+            try
+            {
+                using (var hub = new ReturnHarborCommandHubHost(
+                    root.transform, read, write,
+                    finaleContext: new ReturnFinaleFlowContext
+                    {
+                        AtJingwanAssembly = () => true
+                    }))
+                {
+                    Assert.That(M09BerthTableFacts.TryRead(read, out M09BerthTableRecord? m09), Is.True);
+                    Assert.That(m09.HasValue, Is.True);
+                    Assert.That(hub.TryOpenNextFinaleStage(), Is.False);
+                    Assert.That(hub.ActiveMode, Is.EqualTo(ReturnCommandHubMode.None));
+                    Assert.That(hub.FinaleHub.CurrentStage, Is.EqualTo(ReturnFinaleStage.None));
+                    Assert.That(root.transform.childCount, Is.Zero);
+                }
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
         public void EnforcesCrossHubMutualExclusionAcrossLedgerRosterRegionalAndFinalePanels()
         {
             var root = new GameObject("CommandHubExclusionRoot");
