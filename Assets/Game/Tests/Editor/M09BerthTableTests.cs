@@ -56,7 +56,7 @@ namespace Rpg.Tests.Editor
                 read, write), Is.True);
 
             // Shared M09 facts fixtures follow the stamped M02 registration route.
-            data[M02OfficialDockFacts.LivingRegistrationStampedKey] = 1;
+            values[M02OfficialDockFacts.LivingRegistrationStampedKey] = 1;
         }
 
         [Test]
