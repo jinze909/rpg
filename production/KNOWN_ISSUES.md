@@ -228,10 +228,11 @@
 
 ## M08-NIGHT-TOWN-001 · M08 工坊之后的夜间临潮（2026-12-11）
 
-- 类型与状态。新玩法增量；候选 `codex/pending/m08-linchao-night-town`，待 lead-programmer 审查与同 SHA Unity CI。本地没有 Unity，代码尚未编译或运行。
+- 类型与状态。新玩法增量；候选 `codex/pending/m08-linchao-night-town`（PR [#2434](https://github.com/jinze909/rpg/pull/2434)），待同 SHA Unity CI。本地没有 Unity。
 - 已做。M08 工坊面板以白天的临潮为背景（工坊旁白写“白天，临潮街巷”，沈砾在工作台边，所以不在石阶上）。付完押金后入夜，玩家站在码头上，沈砾坐在新标记 `quay_steps`（42,12）的石阶上，三种梁伯路线都一样。走查同时开放三个互动点（`RpgStageWalk` 新增的多点接口，原有单目标走查行为不变）：码头石阶打开原有 M08 码头夜谈（沉默仍是有效回答）；西巷姜婶家院门（`jiang_house_door`）用来歇下；白天的码头告示栏（新标记 `quay_notice_board`（73,15），复用 `notice_board` 道具）打开 M08 首份告示。码头没有任务标记，夜间目标指向回家。码头夜谈仍能打开时（由存档事实加“沈砾在石阶上”判断，不看玩家离她多远），走到院门会显示创意总监定稿的拒绝句，时间不走，目标改为指向码头；之后再歇下显示“姜婶家 · 天亮”卡，切到白天，三名船工围在告示栏前，目标改为告示栏。`RealDaybreakObserved` 与 `ShenLiPresentAtDock` 只来自这座小镇的场景事件，只存在内存里，并归属当前 `ArrivalSequenceKey`；不新增存档键或 Makinom 事实。走查和卡片期间战役入口不会自行打开账册或退出；Esc / 手柄 B 打开剧情暂停，继续后下一帧就能走，从暂停退出不写任何事实。标题“继续”在付押金之后、读告示之前进入夜间小镇（天亮不存档，所以总从夜里开始）。
 - 遗留。① 撕裂存档（夜谈回答已写、确认未写）时沈砾不在石阶上，可以直接歇下（创意总监决定）。② 白天时 M00 节日人群也会出现在广场，与告示栏前的船工并存。③ 拒绝卡没有标题（创意总监只给了正文）；卡片按钮“继续 / Continue”不是创意总监提供的文案。④ 竖屏截图按 320×800 对应的逻辑画布 960×2400 拍摄（截图工具要求至少 960×540），与标题续玩截图的 320×800 像素尺寸不同。⑤ 告示之后的 M09 泊位桌（后续 PR3）与船匠费用（PR4）未接，读完告示仍打开故事账册。⑥ 工坊白天到入夜、歇下到天亮都是直接切换，没有过渡画面。⑦ `ReturnOpeningContinuation` 销毁时会在 OnDestroy 里释放小镇（停用并销毁走查对象），与该路径现有画布销毁方式一致，尚未在 Unity 中验证。
 - 未验证的体验假设（qa-lead 列出）。夜里的安静是否会显得无目的；拒绝句读来是体贴还是唠叨；没有标记时玩家能否自己找到石阶上的沈砾；天亮切换是否看得出来；码头到西巷院门（约 70 格）的走查长度是否合适。自动化不能证明这些成立。
+- 已修的问题。① lead-programmer 审查：从标题“继续”直接进入夜路时码头石阶的互动不出现（小镇创建期间宿主尚未持有它，`ShenLiPresentAtDock` 读成否）；改为创建后再刷新地点。② `896bb65d` 的 Unity ORK P0（Run 48868680447）3512 项里只有流程测试失败：被 lambda 捕获的局部变量所在的编译器闭包在进入运行模式前创建，域重载后为空，第 52 行报空引用，32 张帧因此缺失；测试主体改到重载后才开始的独立迭代器。③ 另一会话的静态审查：只有世界被销毁、行走组件还在时，`IsDisposed` 仍为否，宿主每帧等它；改为世界销毁也算小镇已失，并加回归 `LosingOnlyTheTownWorldWhileWalkingReleasesTheTown`。`Begin` 返回空时不再刷新地点，创建中途出错时通过 `ReleaseNightTown` 释放已建对象。
 - 证据。EditMode `M08LinchaoNightTownTests`（三种路线开局、拒绝只看事实不看距离、沉默后歇下天亮、天亮归属本小镇与本航次、夜里告示栏不开、撕裂存档、工坊背景、走查不开账册不退出与暂停、标记可走可达且旧标记不变、多点接口不影响单目标走查、告示后回到账册）；已更新 `M06ToCampaignEntryHandoffTests`、`ReturnStoryResumeTests`、`RpgWorldStringsTests`。`[UnityTest]` `M08LinchaoNightTownLoopTests.NightTownLoopFromTheWorkshopToTheNoticeCapturesGameView`（已登记）用手柄 A/B、Esc 与摇杆走完整个循环，拍 8 个画面 × 中英 × 16:9 / 竖屏共 32 张（`m08-workshop-backdrop`、`m08-town-night-quay-spawn`、`m08-town-rest-refused`、`m08-town-pause`、`m08-town-dock-truth-on-steps`、`m08-town-rest-card`、`m08-town-day-notice-crowd`、`m08-town-notice-panel`，后缀 `-{zh,en}-{16x9,portrait}`），已列入 `tools/collect_unity_p0.py` 必需帧并按尺寸检查。尚无 CI 结果，截图未经查看。
 - 下一步。实现：PR2–PR4（M09 拆分提交、泊位桌输入、船匠费用）。验证：同 SHA CI 通过后逐张查看 32 张截图（面板不压人物、标题不重叠、竖屏可读、天亮可辨）。
 
@@ -242,16 +243,6 @@
 - 修复。核对后，试验场里能让它生效的战斗只有大门遭遇战：试验场只在两处开 ORK 战斗，大门遭遇战（`TrialFlowController.Input.cs`，开战后立即 `Register`）和 `OrkRoleEncounter`（开战前先设 `RoleEncounter`，本来就被排除）；`Clear` 只在 ORK 判定胜利、`BattleInProgress` 已为假之后调用，所以加门槛不改变试验场里看到的内容。现在它只观察 `EchoWellBattlePresentationScope.Owner`，并要求 `IsRegisteredFor(party)`，原有条件保留；`AfterSceneLoad` 自举改为 `internal static EnsureInstance()`（受 `RpgLazyEffectHost.CanCreate` 约束），由 `TrialFlowController` 在登记大门遭遇战时与另外两个导演一起创建。
 - 证据。EditMode `CombatLockBreakRuntimeDirectorTests.TrialBattleDirectorsHaveNoSceneLoadBootstrapAndCreateNothingOutsidePlayMode` 覆盖三个导演：没有场景加载自举，Play Mode 外 `EnsureInstance` 不建宿主。P0 `EchoWellOrkBattleTests.ThreePlayerCombatantsEnterOneOrkTurnBasedBattle` 断言 Bootstrap 进入 Play Mode 后场景里没有它，登记大门遭遇战后恰好一个。没有测试或截图专门断言横幅、职责提示或飘字的内容；试验场战斗截图里的横幅与提示未逐帧比对。
 - 剩余。若飘字、镜头抖动以后要给主线战斗用，改成主线自己的表现组件，不要放开这个试验场导演的门槛。
-
-## M08-NIGHT-TOWN-001 · 夜间小镇恢复路径与同 SHA 画面验收未闭合（2026-12-11）
-
-- 类型与状态。M08 夜间临潮小镇候选 PR [#2434](https://github.com/jinze909/rpg/pull/2434)，候选分支 `codex/pending/m08-linchao-night-town`，失败候选 SHA `896bb65d60fdcd7dcc2f15bee2811f5e926ef81e`。同 SHA Unity ORK P0 [Run #48868680447](https://github.com/jinze909/rpg/actions/runs/48868680447) 失败：Repo rules 已通过；EditMode XML 共 3,512 项，3,511 通过、1 项失败。唯一失败为 `M08LinchaoNightTownLoopTests.NightTownLoopFromTheWorkshopToTheNoticeCapturesGameView`，异常为 `NullReferenceException`，Unity 堆栈报告 `Assets/Game/Tests/Editor/M08LinchaoNightTownLoopTests.cs:52`。P0 wrapper 记录 `tests_exit=2`、`batch_exit=0`；循环测试中断后，验收收集器报告 32 张 M08 必需帧全部缺失。此结果不能作为 M08 流程或画面验收通过。
-- 所有权。失败候选的提交带有 `Claude-Session:` trailer。按 [AGENTS.md](../AGENTS.md) 的会话优先规则，本记录不修改、回退、关闭或覆盖 PR #2434；候选修复由其所属会话继续。
-- 静态审查发现（尚未由 Unity 运行时复现）：
-  1. `M08LinchaoNightTown.IsDisposed` 只检查 `disposed || walk == null`；而 `RpgStageWalk.Update()` 在 `stageWorld == null || stageWorld.IsDisposed` 时直接返回。若只有 world 被销毁而 walk 仍存活，`IsWalking` 可能持续为 true，`M06MineCampSceneHost.TickNightTown()` 每帧提前返回，无法进入既有 world-loss recovery。需要在 Walking 状态只销毁 town.World 的回归，断言宿主清理或进入明确的 fallback。
-  2. `BeginNightTownIfDue()` 在把 `M08LinchaoNightTown.Begin(...)` 结果赋给 `nightTown` 后直接调用 `RefreshSpots()`。`Begin()` 可以返回 null；此外首次 `RefreshSpots()` 抛异常时，catch 只把 `nightTown` 置 null，没有释放已创建的 walk/world 与本地化订阅。需要在 Continue 路径覆盖 null 返回与注入读取异常，并在失败时通过 `ReleaseNightTown()` 清理已创建对象。
-- 待验收证据。由候选所有者修复唯一失败测试及上述恢复路径后，必须对修复后的最终候选 SHA 重新跑 Repo rules、工具与叙事单测及 Unity ORK P0；同一 SHA 需完整生成 32 张中英文、16:9/竖屏 GameView 帧，并逐张检查人物/UI 遮挡、标题重叠、竖屏可读性与昼夜变化。当前没有这些画面证据，也没有真人体验证据。
-- 下一步。保持 PR #2434 原分支和所有权不变；由其所属 Claude Code 会话修复测试与生命周期问题并推送新 SHA。之后再核对新 SHA 的完整 CI 与 32 张画面，不沿用旧 SHA 的失败或成功结果。
 
 ## STORY-CHOICE-OUTCOME-001 · 剧情选项后果默认隐藏，章节覆盖已完成（2026-12-12）
 

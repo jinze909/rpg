@@ -347,15 +347,18 @@ namespace Rpg.Runtime
                 // ShenLiPresentAtDock reads nightTown, so the spots of a town
                 // that starts walking can only be offered after the
                 // assignment above. A workshop backdrop offers them when the
-                // walk resumes.
-                if (next != ReturnMidgameStage.M08WorkshopOrder)
+                // walk resumes. Begin returns null when the town cannot be
+                // built; the campaign panels then open without it.
+                if (nightTown != null && next != ReturnMidgameStage.M08WorkshopOrder)
                     nightTown.RefreshSpots();
             }
             catch (Exception error)
             {
                 // The campaign panels still open, as before the town existed.
+                // A town built before the failure is released with its walk,
+                // world and language subscription.
                 Debug.LogWarning("M08 night town unavailable: " + error);
-                nightTown = null;
+                ReleaseNightTown();
             }
         }
 

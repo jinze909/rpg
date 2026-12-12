@@ -91,7 +91,9 @@ namespace Rpg.Runtime
         public LinchaoTownWalk Walk => walk != null ? walk : null;
         public LinchaoSquareWorld World => walk != null ? walk.World : null;
         public M08NightTownCardView ActiveCard => card != null && !card.IsDisposed ? card : null;
-        public bool IsDisposed => disposed || walk == null;
+        // A town whose world was destroyed under a live walk is gone too:
+        // the walk stops updating, so the owner must see it and recover.
+        public bool IsDisposed => disposed || walk == null || walk.World == null || walk.World.IsDisposed;
         /// <summary>The player has control (not while an interaction hands off to its scene).</summary>
         public bool IsWalking => !IsDisposed && phase == M08NightTownPhase.Walking && !walk.HasArrived;
         public bool HasCard => !IsDisposed && phase == M08NightTownPhase.Card && ActiveCard != null;

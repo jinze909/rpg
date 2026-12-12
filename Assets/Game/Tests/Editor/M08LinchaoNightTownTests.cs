@@ -218,6 +218,36 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void LosingOnlyTheTownWorldWhileWalkingReleasesTheTown()
+        {
+            Dictionary<string, int> values = SeedAfterVoyage(payDeposit: true);
+            var written = new List<string>();
+            int exits = 0;
+            M06MineCampSceneHost host = Resume(root, values, written, () => exits++);
+            try
+            {
+                M08LinchaoNightTown town = host.ActiveNightTown;
+                Assert.That(town, Is.Not.Null);
+                Assert.That(town.IsWalking, Is.True);
+
+                // Only the world goes; the walk component stays alive.
+                town.World.Dispose();
+                Assert.That(town.Walk, Is.Not.Null);
+                Assert.That(town.IsDisposed, Is.True, "A town without its world is gone.");
+                Assert.That(town.IsWalking, Is.False);
+
+                host.Tick(0.016f);
+                Assert.That(host.ActiveNightTown, Is.Not.SameAs(town),
+                    "The host releases the lost town instead of waiting on it every frame.");
+                Assert.That(exits, Is.Zero);
+            }
+            finally
+            {
+                host.Dispose();
+            }
+        }
+
+        [Test]
         public void RestBeforeTheDockTruthStopsAtTheGateWhereverThePlayerStands()
         {
             Dictionary<string, int> values = SeedAfterVoyage(payDeposit: true);
