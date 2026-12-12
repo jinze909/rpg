@@ -147,7 +147,7 @@ namespace Rpg.Runtime
 
         private bool ApplyDisclosureLayout()
         {
-            bool portrait = narrowViewport && session.Phase == M12Phase.TruthDisclosureChoice;
+            bool portrait = narrowViewport;
             if (portraitDisclosure == portrait) return false;
             portraitDisclosure = portrait;
 
@@ -161,7 +161,7 @@ namespace Rpg.Runtime
             Place(body.rectTransform, portrait ? new Vector2(0f, 187f + addedHalf) : new Vector2(0f, 29f),
                 portrait ? new Vector2(842f, 250f) : new Vector2(842f, 110f));
             SetType(heading, portrait ? 30 : 19);
-            SetType(body, portrait ? 29 : 18);
+            SetType(body, portrait ? 30 : 18);
             var nextRect = (RectTransform)pager.NextButton.transform;
             nextRect.pivot = portrait ? new Vector2(0.75f, 0.78f) : new Vector2(0.5f, 0.5f);
             nextRect.sizeDelta = portrait ? new Vector2(144f, 76f) : new Vector2(64f, 26f);
@@ -175,12 +175,12 @@ namespace Rpg.Runtime
                 Place((RectTransform)choiceButtons[i].transform,
                     portrait ? new Vector2(0f, -24f - addedHalf - 90f * i) : new Vector2((i - 1) * 282f, -72f),
                     portrait ? new Vector2(842f, 80f) : new Vector2(272f, 38f));
-                SetType(choiceLabels[i], portrait ? 27 : 15);
+                SetType(choiceLabels[i], portrait ? 30 : 15);
             }
             Place((RectTransform)linSuEchoButton.transform,
                 portrait ? new Vector2(0f, -300f - addedHalf) : new Vector2(312f, 102f),
                 portrait ? new Vector2(842f, 74f) : new Vector2(218f, 28f));
-            SetType(linSuEchoLabel, portrait ? 26 : 14);
+            SetType(linSuEchoLabel, portrait ? 30 : 14);
             return true;
         }
 
