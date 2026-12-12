@@ -148,8 +148,8 @@
 ## AGENT-TEXT-001 · 指令文本精简后的未验证项（2026-12-09）
 
 - 类型与状态。`claude/sleepy-galileo-ep3egd` 把 AGENTS.md 缩到约 2 KB，删除角色、技能和流程文件，机械规则改由 `tools/repo_rules/check.py`（24 项）和 `Repo rules` 工作流执行；架构/规格文档按逐条分类删去复述代码的部分，见[逐条清单](../docs/technical/agent-text-eval/INVENTORY.md)。
-- 证据缺口。① 该分支为 5 个 `.meta` 补了末尾换行，最终 SHA 尚未跑 Unity ORK P0。② 消融每格只有 3 次、两个任务，并且只测了 Claude；B 的地图与 UI 指引在这两个任务里没有被考到，删除只说明它不值得常驻上下文，不说明它是错的。
-- 下一行动。等同 SHA 的 Unity ORK P0 结果；地图或 UI 任务里反复出现同类缺陷时，把它做成测试或检查，而不是加回散文。
+- 证据缺口。① 已补：该分支为 5 个 `.meta` 补了末尾换行，经 [PR #2260](https://github.com/jinze909/rpg/pull/2260) 合入 `757bef339797702e62c1c655628eabc205499d4f`；最终候选 `fefae6baf19a1671c38936bab5455c327eeb9934` 的 Unity ORK P0 [Run 48276283127](https://github.com/jinze909/rpg/actions/runs/48276283127) 同 SHA 通过。② 消融每格只有 3 次、两个任务，并且只测了 Claude；B 的地图与 UI 指引在这两个任务里没有被考到，删除只说明它不值得常驻上下文，不说明它是错的。
+- 下一行动。地图或 UI 任务里反复出现同类缺陷时，把它做成测试或检查，而不是加回散文。
 
 ## STORY-M04-FOG-RESET-001 · 雾海结算跨越新航次重置窗口（2026-12-09，2026-12-12 关闭）
 
