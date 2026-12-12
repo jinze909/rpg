@@ -306,6 +306,10 @@ namespace Rpg.Runtime
             midgameContext ??= new ReturnMidgameFlowContext();
             midgameContext.QiDebtAlreadyKnown = () =>
                 M02QiQueDebtFacts.TryRead(getInt, out bool debtKnown) && debtKnown;
+            midgameContext.ShenLiPresentAtDock = () =>
+                nightTown != null && nightTown.ShenLiOnQuay;
+            midgameContext.RealDaybreakObserved = () =>
+                nightTown != null && nightTown.RealDaybreakObserved;
             campaignEntry = new ReturnCampaignEntryHost(
                 parent, getInt, setInt, midgameContext: midgameContext);
             campaignLedgerShown = false;
