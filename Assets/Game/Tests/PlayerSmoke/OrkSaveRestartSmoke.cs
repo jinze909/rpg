@@ -117,7 +117,6 @@ namespace Rpg.Runtime
                     yield break;
                 }
                 string path = CheckpointPath(saves);
-                byte[] recorded = File.ReadAllBytes(path);
                 // Start a confirmation, then leave and return to the same Bootstrap owner.
                 var saveLabel = saveButton.GetComponentInChildren<UnityEngine.UI.Text>();
                 saveButton.onClick.Invoke();
@@ -134,17 +133,26 @@ namespace Rpg.Runtime
                     yield break;
                 }
                 prelude.Close();
-                yield return WaitFor(() => saveButton.IsInteractable() && saveLabel.text == "Save checkpoint");
-                if (saveLabel.text != "Save checkpoint")
+                // Returning to entry now silently writes a fresh, readable checkpoint.
+                yield return WaitFor(() => saveButton.IsInteractable() && saveLabel.text == "Checkpoint saved");
+                if (saveLabel.text != "Checkpoint saved")
                 {
-                    Fail("The overwrite confirmation did not expire on return to entry.");
+                    Fail("Returning to entry did not finish the automatic checkpoint save.");
                     yield break;
                 }
+                DataObject automaticCheckpoint = saves.LoadFile(Slot);
+                if (automaticCheckpoint?.GetFile("game") == null ||
+                    automaticCheckpoint.GetFile("ORK")?.GetFile("game") == null)
+                {
+                    Fail("The automatic checkpoint did not pass the required-root read-back.");
+                    yield break;
+                }
+                byte[] automaticCheckpointBytes = File.ReadAllBytes(path);
                 saveButton.onClick.Invoke();
                 if (saveLabel.text != "Confirm overwrite" ||
-                    !System.Linq.Enumerable.SequenceEqual(recorded, File.ReadAllBytes(path)))
+                    !System.Linq.Enumerable.SequenceEqual(automaticCheckpointBytes, File.ReadAllBytes(path)))
                 {
-                    Fail("An overwrite confirmation survived leaving the entry screen.");
+                    Fail("The manual overwrite confirmation wrote before the player confirmed it.");
                     yield break;
                 }
                 Debug.Log("RPG_ORK_SAVE_RESTART_WRITE");

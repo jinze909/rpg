@@ -269,6 +269,12 @@ namespace Rpg.Tests.Editor
                 // Leaving returns to the title, which now offers the campaign entry.
                 resumed.Exit();
                 Assert.That(entrance.CurrentResume, Is.Null);
+                Assert.That(Maki.SaveGame.FileExists(0), Is.True,
+                    "Returning from Continue writes an automatic checkpoint.");
+                DataObject automaticCheckpoint = Maki.SaveGame.LoadFile(0);
+                Assert.That(automaticCheckpoint?.GetFile("game"), Is.Not.Null);
+                Assert.That(automaticCheckpoint?.GetFile("ORK")?.GetFile("game"), Is.Not.Null,
+                    "The automatic checkpoint must pass the same required-root read-back as manual saves.");
                 yield return null;
                 Assert.That(entrance.IsTitleMenuVisible, Is.True);
                 Assert.That(entrance.OfferedResumePoint, Is.EqualTo(ReturnStoryResumePoint.CampaignEntry));
