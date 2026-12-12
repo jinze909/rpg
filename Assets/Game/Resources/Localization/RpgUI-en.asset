@@ -1942,6 +1942,14 @@ MonoBehaviour:
     m_Localized: "Thank her and step outside"
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955267815
+    m_Localized: "BEHIND THE MEMORIAL"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267816
+    m_Localized: "Continue"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

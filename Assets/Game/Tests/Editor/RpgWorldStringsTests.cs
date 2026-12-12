@@ -114,6 +114,8 @@ namespace Rpg.Tests.Editor
             "m00.meeting.follow_up.where_shen_li", "m00.meeting.response",
             "m00.meeting.choice.bridge_broke", "m00.meeting.choice.find_ship",
             "m00.meeting.closing",
+            // tools/localization/strings/m00_meeting_view.json
+            "m00.meeting.heading", "m00.meeting.continue",
             // tools/localization/strings/m00_memorial_square.json
             "m00.memorial.chapter.title", "m00.memorial.chapter.subtitle", "m00.memorial.opening",
             "m00.memorial.nameplate.square_day", "m00.memorial.roll_call.caption",

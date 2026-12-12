@@ -28,6 +28,7 @@ class InventoryTest(unittest.TestCase):
         # would bypass the tables again.
         migrated = {
             "Assets/Game/Runtime/Story/Main/M00/M00MemorialSquare.cs",
+            "Assets/Game/Runtime/Story/Main/M00/M00HanQiaoMeetingView.cs",
         }
         for rel in migrated:
             self.assertTrue((inv.ROOT / rel).is_file(), rel)

@@ -331,6 +331,9 @@ namespace Rpg.Editor
             ("m00.meeting.choice.bridge_broke", "The report says the enemy burned the bridge. But I remember the bridge broke first.", "战报说桥被敌军烧了。可我记得，桥是先断的。"),
             ("m00.meeting.choice.find_ship", "Find a ship first. I want to go to Red Salt.", "先弄船。我要去赤盐。"),
             ("m00.meeting.closing", "Han Qiao is still for a beat.\nHan Qiao: 'We'll talk about the ship at the harbor office tomorrow. Tonight, go see Aunt Jiang in West Lane. You left her as your emergency contact twelve years ago; she's been receiving the death benefits in your name ever since.'\nHe gets up to pour tea and stands with his back to you, waiting on water that hasn't boiled.\nHis ransom ledger lies open on the table under an empty bowl. On the last page your name has been inked out, written back in, and inked out again.\nThe kettle boils. Han Qiao doesn't turn around.", "韩峤停了一拍。\n韩峤：“船的事，明天来港务署谈。你今晚先去西巷看一眼姜婶——十二年前你留的紧急联系人是她，抚恤一直发在她手里。”\n他起身去倒茶，背对着你。水还没开，他就站在炉子边等。\n桌上，他的赎俘账册摊开着，压在一只空碗底下。最后一页，你的名字被墨涂过，涂了又写，写了又涂。\n炉子上的水开了。韩峤没有回头。"),
+            // Han Qiao meeting view heading and button (tools/localization/strings/m00_meeting_view.json).
+            ("m00.meeting.heading", "BEHIND THE MEMORIAL", "石碑后的小屋"),
+            ("m00.meeting.continue", "Continue", "继续"),
             // Pause-menu text speed captions (RpgTextSpeed.Caption).
             // Source of truth: tools/localization/strings/m00_memorial_square.json.
             ("m00.memorial.chapter.title", "Your Name Carved in Stone", "你的名字刻在石头上"),
