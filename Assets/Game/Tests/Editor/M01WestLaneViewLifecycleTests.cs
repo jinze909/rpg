@@ -176,7 +176,7 @@ namespace Rpg.Tests.Editor
                 (progressRect.anchoredPosition.y + progressRect.rect.yMax), Is.EqualTo(28f));
             RpgFrameCapture.CaptureOverlayCanvasAt(
                 canvas, "m01-west-lane-portrait-door" + suffix, 320, 800);
-            AssertNativePortraitRender(canvas,
+            AssertNativeChoiceRender(canvas,
                 new[] { view.ProgressButton },
                 new[]
                 {
@@ -193,7 +193,7 @@ namespace Rpg.Tests.Editor
                 (progressRect.anchoredPosition.y + progressRect.rect.yMax), Is.EqualTo(50f));
             Assert.That(progressRect.anchoredPosition.y + progressRect.rect.yMax,
                 Is.LessThan(240f + progressRect.rect.yMin), "A second tap at the old door action cannot open the box.");
-            AssertNativePortraitRender(canvas, new[] { view.ProgressButton }, new[]
+            AssertNativeChoiceRender(canvas, new[] { view.ProgressButton }, new[]
             {
                 (view.HeadingText, 8, "Heading"),
                 (view.DialogueText, 8, "Dialogue"),
@@ -206,7 +206,7 @@ namespace Rpg.Tests.Editor
             view.ProgressButton.onClick.Invoke();
             Assert.That(view.Stage, Is.EqualTo(M01WestLaneStage.ChoosingPension));
             Assert.That(bodyRect.sizeDelta, Is.EqualTo(new Vector2(840f, 860f)));
-            AssertNativePortraitRender(canvas,
+            AssertNativeChoiceRender(canvas,
                 choiceButtons,
                 new[]
                 {
@@ -254,6 +254,14 @@ namespace Rpg.Tests.Editor
             Assert.That(((RectTransform)view.ProgressButton.transform).anchoredPosition, Is.EqualTo(new Vector2(0f, -199f)));
             Assert.That(((RectTransform)view.ProgressButton.transform).sizeDelta, Is.EqualTo(new Vector2(360f, 50f)));
             Assert.That(progressLabel.fontSize, Is.EqualTo(17));
+            AssertNativeChoiceRender(canvas, choiceButtons,
+                new[]
+                {
+                    (choiceLabels[0], 14, "WideChoice0"),
+                    (choiceLabels[1], 14, "WideChoice1"),
+                    (choiceLabels[2], 14, "WideChoice2"),
+                    (choiceLabels[3], 14, "WideChoice3")
+                }, width: 960, height: 540, minControlHeight: 43f, inactivePaperEdge: paper);
             RpgFrameCapture.CaptureOverlayCanvasAt(
                 canvas, "m01-west-lane-legacy-layout" + suffix, 960, 540);
 
@@ -261,7 +269,7 @@ namespace Rpg.Tests.Editor
             view.LayoutForViewportAspect(320f / 800f);
             choiceButtons[2].onClick.Invoke();
             Assert.That(view.Stage, Is.EqualTo(M01WestLaneStage.Concluded));
-            AssertNativePortraitRender(canvas,
+            AssertNativeChoiceRender(canvas,
                 new[] { view.ProgressButton },
                 new[]
                 {
@@ -274,10 +282,12 @@ namespace Rpg.Tests.Editor
             Assert.That(deliveredChoice, Is.EqualTo(M01PensionChoice.RequestMissingReturnReview));
         }
 
-        private static void AssertNativePortraitRender(
+        private static void AssertNativeChoiceRender(
             Canvas canvas,
             Button[] controls,
-            (Text label, int minRenderedPx, string fieldName)[] labels, Button click = null)
+            (Text label, int minRenderedPx, string fieldName)[] labels, Button click = null,
+            int width = 320, int height = 800, float minControlHeight = 23.5f,
+            RectTransform inactivePaperEdge = null)
         {
             if (SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.Null)
             {
@@ -293,12 +303,12 @@ namespace Rpg.Tests.Editor
             float oldDistance = canvas.planeDistance;
             float oldScale = canvas.scaleFactor;
             bool oldScaler = scaler.enabled;
-            var probeObject = new GameObject("M01 West Lane 320x800 canvas raycast", typeof(Camera));
+            var probeObject = new GameObject($"M01 West Lane {width}x{height} canvas raycast", typeof(Camera));
             var camera = probeObject.GetComponent<Camera>();
             RenderTexture target = null;
             try
             {
-                target = RenderTexture.GetTemporary(320, 800, 24);
+                target = RenderTexture.GetTemporary(width, height, 24);
                 camera.enabled = false;
                 camera.clearFlags = CameraClearFlags.SolidColor;
                 camera.cullingMask = 1 << canvas.gameObject.layer;
@@ -309,8 +319,8 @@ namespace Rpg.Tests.Editor
                 canvas.worldCamera = camera;
                 canvas.planeDistance = 1f;
                 scaler.enabled = false;
-                canvas.scaleFactor = Mathf.Min(320f / scaler.referenceResolution.x,
-                    800f / scaler.referenceResolution.y);
+                canvas.scaleFactor = Mathf.Min(width / scaler.referenceResolution.x,
+                    height / scaler.referenceResolution.y);
                 Canvas.ForceUpdateCanvases();
                 camera.Render();
 
@@ -321,11 +331,13 @@ namespace Rpg.Tests.Editor
                 Vector2? clickPoint = null;
                 foreach (var button in controls)
                 {
+                    if (inactivePaperEdge != null)
+                        Assert.That(button.IsInteractable(), Is.True, button.name + " must accept wide input.");
                     ((RectTransform)button.transform).GetWorldCorners(corners);
                     Vector2 low = RectTransformUtility.WorldToScreenPoint(camera, corners[0]);
                     Vector2 high = RectTransformUtility.WorldToScreenPoint(camera, corners[2]);
-                    Assert.That(low.x >= 0f && high.x <= 320f && low.y >= 0f && high.y <= 800f &&
-                        high.y - low.y >= 23.5f, Is.True, button.name + " must fit the evidence viewport.");
+                    Assert.That(low.x >= 0f && high.x <= width && low.y >= 0f && high.y <= height &&
+                        high.y - low.y >= minControlHeight, Is.True, button.name + " must fit the evidence viewport.");
                     if (button == click)
                         clickPoint = new Vector2((low.x + high.x) * 0.5f, low.y + 1f);
                     foreach (float y in new[] { low.y + 1f, high.y - 1f })
@@ -339,6 +351,28 @@ namespace Rpg.Tests.Editor
                     }
                 }
 
+                // A pointer one pixel inside the brass divider must not
+                // select the last answer (or any other choice).
+                if (inactivePaperEdge != null)
+                {
+                    inactivePaperEdge.GetWorldCorners(corners);
+                    Vector2 left = RectTransformUtility.WorldToScreenPoint(camera, corners[0]);
+                    Vector2 right = RectTransformUtility.WorldToScreenPoint(camera, corners[3]);
+                    data.position = new Vector2((left.x + right.x) * 0.5f, left.y + 1f);
+                    Assert.That(data.position.x >= 0f && data.position.x < width &&
+                        data.position.y >= 0f && data.position.y < height,
+                        Is.True, "The divider probe must be inside the evidence viewport.");
+                    hits.Clear();
+                    raycaster.Raycast(data, hits);
+                    foreach (RaycastResult result in hits)
+                    {
+                        GameObject handler = ExecuteEvents.GetEventHandler<IPointerClickHandler>(result.gameObject);
+                        foreach (var button in controls)
+                            Assert.That(handler, Is.Not.SameAs(button.gameObject),
+                                button.name + " must not respond to a pointer on the paper divider.");
+                    }
+                }
+
                 foreach (var (label, minRenderedPx, fieldName) in labels)
                 {
                     var actual = label.cachedTextGenerator;
@@ -346,7 +380,7 @@ namespace Rpg.Tests.Editor
                         ? actual.fontSizeUsedForBestFit
                         : Mathf.RoundToInt(label.fontSize * canvas.scaleFactor);
                     Assert.That(renderedFontPx, Is.GreaterThanOrEqualTo(minRenderedPx),
-                        fieldName + " rendered font size must reach portrait readability floor.");
+                        fieldName + " rendered font size must reach the evidence viewport readability floor.");
                     var settings = label.GetGenerationSettings(label.rectTransform.rect.size);
                     settings.resizeTextForBestFit = false;
                     settings.fontSize = label.resizeTextForBestFit
@@ -357,7 +391,7 @@ namespace Rpg.Tests.Editor
                     Assert.That(unclipped.Populate(label.text, settings), Is.True, fieldName);
                     Assert.That(actual.characterCountVisible, Is.GreaterThan(0), fieldName);
                     Assert.That(actual.characterCountVisible, Is.EqualTo(unclipped.characterCountVisible),
-                        fieldName + " must render unclipped at portrait size.");
+                        fieldName + " must render unclipped at the evidence viewport size.");
                 }
 
                 if (click != null)
