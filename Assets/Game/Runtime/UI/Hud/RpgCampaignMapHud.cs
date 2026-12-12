@@ -206,7 +206,10 @@ namespace Rpg.Runtime
             Stretch(caseBackdrop.rectTransform, bottom, 0);
             float ratio = size.x / (size.y - bottom) / WorldCamera.aspect;
             float x = Mathf.Min(1, ratio), y = Mathf.Min(1, 1 / ratio);
-            caseBackdrop.uvRect = new Rect((1 - x) / 2, (1 - y) / 2, x, y);
+            // Keep the top of the road fixed when the header disappears.
+            // Only trim pixels hidden behind the dialogue, without scaling
+            // the character to the shorter space above it.
+            caseBackdrop.uvRect = new Rect((1 - x) / 2, 1 - y, x, y);
         }
 
         internal void ResumeJourney()
