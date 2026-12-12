@@ -232,7 +232,14 @@ namespace Rpg.Runtime
             {
                 var next = (RectTransform)pager.NextButton.transform;
                 next.sizeDelta = new Vector2(portrait ? 124f : 64f, portrait ? 38f : 26f);
-                SetType(pager.NextButton.GetComponentInChildren<Text>(true), portrait ? 24 : 14);
+                var nextLabel = pager.NextButton.GetComponentInChildren<Text>(true);
+                if (nextLabel != null)
+                {
+                    SetType(nextLabel, portrait ? 24 : 14);
+                    nextLabel.resizeTextForBestFit = !portrait;
+                    nextLabel.rectTransform.offsetMin = portrait ? new Vector2(6f, 1f) : new Vector2(8f, 2f);
+                    nextLabel.rectTransform.offsetMax = portrait ? new Vector2(-6f, -1f) : new Vector2(-8f, -2f);
+                }
             }
             return true;
         }
