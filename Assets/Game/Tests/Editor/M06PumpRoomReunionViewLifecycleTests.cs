@@ -210,14 +210,15 @@ namespace Rpg.Tests.Editor
                 var advanceRect = (RectTransform)view.AdvanceButton.transform;
                 var advanceLabel = view.AdvanceButton.GetComponentInChildren<Text>(true);
 
-                Assert.That(view.Panel.sizeDelta, Is.EqualTo(new Vector2(904f, 836f)));
+                Assert.That(view.Panel.sizeDelta, Is.EqualTo(new Vector2(904f, 880f)));
                 Assert.That(view.Heading.fontSize, Is.EqualTo(32));
                 Assert.That(view.Heading.resizeTextMaxSize, Is.EqualTo(32));
                 Assert.That(view.Body.fontSize, Is.EqualTo(29));
                 Assert.That(view.Body.resizeTextMaxSize, Is.EqualTo(29));
-                Assert.That(nextRect.sizeDelta, Is.EqualTo(new Vector2(124f, 38f)));
-                Assert.That(nextLabel.fontSize, Is.EqualTo(24));
-                Assert.That(nextLabel.resizeTextMaxSize, Is.EqualTo(24));
+                Assert.That(nextRect.sizeDelta, Is.EqualTo(new Vector2(144f, 76f)));
+                Assert.That(nextLabel.fontSize, Is.EqualTo(30));
+                Assert.That(nextLabel.resizeTextMaxSize, Is.EqualTo(30));
+                Assert.That(nextLabel.resizeTextForBestFit, Is.False);
                 Assert.That(advanceRect.sizeDelta, Is.EqualTo(new Vector2(842f, 72f)));
                 Assert.That(advanceRect.rect.height / 3f, Is.GreaterThanOrEqualTo(24f));
                 Assert.That(advanceLabel.fontSize, Is.EqualTo(28));
@@ -240,7 +241,7 @@ namespace Rpg.Tests.Editor
                     {
                         (view.Heading, 9, "Heading"),
                         (view.Pager.PageText, 8, "BodyPageText"),
-                        (nextLabel, 6, "PagerNextLabel")
+                        (nextLabel, 10, "PagerNextLabel")
                     });
                 RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "m06-reunion-portrait-reading" + suffix, 320, 800);
 
@@ -259,7 +260,7 @@ namespace Rpg.Tests.Editor
                     view.MinerShutdownButton,
                     view.ForceBreakoutButton
                 };
-                float upperEdge = view.Body.rectTransform.anchoredPosition.y - view.Body.rectTransform.rect.height / 2f;
+                float upperEdge = nextRect.anchoredPosition.y + nextRect.rect.yMin;
                 var choiceLabels = new (Text label, int minRenderedPx, string fieldName)[planButtons.Length + 2];
                 choiceLabels[0] = (view.Heading, 9, "Heading");
                 choiceLabels[1] = (view.Pager.PageText, 8, "BodyPageText");
@@ -301,6 +302,7 @@ namespace Rpg.Tests.Editor
                 Assert.That(nextRect.sizeDelta, Is.EqualTo(new Vector2(64f, 26f)));
                 Assert.That(nextLabel.fontSize, Is.EqualTo(14));
                 Assert.That(nextLabel.resizeTextMaxSize, Is.EqualTo(14));
+                Assert.That(nextLabel.resizeTextForBestFit, Is.True);
                 Assert.That(((RectTransform)view.OfficialHandoverButton.transform).sizeDelta,
                     Is.EqualTo(new Vector2(414f, 36f)));
                 for (int i = 0; i < planButtons.Length; i++)
