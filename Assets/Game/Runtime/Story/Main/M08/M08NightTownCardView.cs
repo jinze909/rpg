@@ -67,6 +67,9 @@ namespace Rpg.Runtime
             body = RpgUiTheme.CreateLabel(panel, 16, Vector2.zero, Vector2.zero, ink);
             body.alignment = TextAnchor.UpperLeft;
             body.horizontalOverflow = HorizontalWrapMode.Wrap;
+            // Best fit treats an unbroken run of Chinese as one word and
+            // shrinks it onto a single line; the body wraps at its set size.
+            body.resizeTextForBestFit = false;
             continueButton = RpgUiTheme.CreateButton(panel, "M08 night town card continue",
                 Vector2.zero, Vector2.zero, 15, out continueLabel);
             continueButton.onClick.AddListener(Continue);
