@@ -27,7 +27,13 @@ namespace Rpg.Runtime
         /// rescue plan has not yet started committing (with no torn M06/M07 or
         /// orphaned M08+ facts): pick up in the M06 mine camp.
         /// </summary>
-        M06MineCamp = 4
+        M06MineCamp = 4,
+        /// <summary>
+        /// The M05 landing is verified and Seran's letter choice has not yet
+        /// committed (with readable M05 letter/visit facts and no M06/M07 or
+        /// orphaned M08+ facts): pick up in the M05 Red Salt outer harbor.
+        /// </summary>
+        M05RedSaltHarbor = 5
     }
 
     /// <summary>
@@ -83,9 +89,14 @@ namespace Rpg.Runtime
             if (M06RescuePlanFacts.HasAnyPersistedFacts(getInt))
                 return ReturnStoryResumePoint.None;
 
-            return M05LettersFacts.TryRead(getInt, out M05LetterDecision? letters) &&
-                letters.HasValue
-                ? ReturnStoryResumePoint.M06MineCamp
+            if (!M05LettersFacts.TryRead(getInt, out M05LetterDecision? letters))
+                return ReturnStoryResumePoint.None;
+
+            if (letters.HasValue)
+                return ReturnStoryResumePoint.M06MineCamp;
+
+            return M05HarborVisitFacts.TryRead(getInt, out _)
+                ? ReturnStoryResumePoint.M05RedSaltHarbor
                 : ReturnStoryResumePoint.None;
         }
     }

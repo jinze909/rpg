@@ -55,6 +55,31 @@ namespace Rpg.Runtime
                 M05HarborVisitFacts.TryRead(getInt, out _);
         }
 
+        public static bool TryCreateResume(
+            Transform parent, ReturnStoryResumePoint point,
+            Func<string, int> getInt, Action<string, int> setInt,
+            Action<M05OuterHarborOutcome> onCompleted, Action onExit,
+            out M05RedSaltHarborSceneHost host, Camera camera = null)
+        {
+            host = null;
+            if (parent == null) throw new ArgumentNullException(nameof(parent));
+            if (getInt == null) throw new ArgumentNullException(nameof(getInt));
+            if (setInt == null) throw new ArgumentNullException(nameof(setInt));
+            if (onCompleted == null) throw new ArgumentNullException(nameof(onCompleted));
+            if (onExit == null) throw new ArgumentNullException(nameof(onExit));
+            if (point != ReturnStoryResumePoint.M05RedSaltHarbor ||
+                ReturnStoryResume.Evaluate(getInt) != point ||
+                !CanOpen(getInt))
+                return false;
+
+            Camera activeCamera = camera != null ? camera : Camera.main;
+            if (activeCamera == null)
+                return false;
+            host = new M05RedSaltHarborSceneHost(
+                parent, activeCamera, getInt, setInt, onCompleted, onExit);
+            return true;
+        }
+
         public M05RedSaltHarborSceneHost(
             Transform parent, Camera camera,
             Func<string, int> getInt, Action<string, int> setInt,

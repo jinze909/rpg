@@ -118,7 +118,6 @@ namespace Rpg.Tests.Editor
                     ShenLiPresentAtTable = () => true,
                     BaseBerths = () => 14,
                     PendingNames = () => 23,
-                    RuiyaOutcome = () => M09RuiyaOutcome.Rescued
                 };
                 using (var flow = new ReturnMidgameFlowHost(root.transform, ctx, read, write))
                 {
@@ -154,7 +153,7 @@ namespace Rpg.Tests.Editor
 
                     Assert.That(M09BerthTableFacts.TryRecord(new M09BerthTableRecord(
                         20, 23, M09BerthExchangeFlags.HanQiaoCivilianVoyage,
-                        M09RuiyaOutcome.Rescued, false, false), read, write), Is.True);
+                        false, false), read, write), Is.True);
 
                     Assert.That(flow.TryOpenNextRequiredStage(), Is.False);
                     Assert.That(flow.CurrentStage, Is.EqualTo(ReturnMidgameStage.ReadyForActThree));
@@ -187,7 +186,6 @@ namespace Rpg.Tests.Editor
                     QiDebtAlreadyKnown = () => true,
                     BaseBerths = () => 18,
                     PendingNames = () => 23,
-                    RuiyaOutcome = () => M09RuiyaOutcome.Deferred,
                     ShipwrightFeePaidInWorld = () => feeVerified
                 };
 
