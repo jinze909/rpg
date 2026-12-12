@@ -450,7 +450,7 @@ namespace Rpg.Tests.Editor
                     Assert.That(Label(paidView.ShipwrightButton), Is.EqualTo("Shipwright's bunks"));
                     RpgChoiceConsequences.Set(true);
                     Assert.That(Label(paidView.ShipwrightButton),
-                        Is.EqualTo("Shipwright's bunks (+2 berths, fee already paid)"));
+                        Is.EqualTo("Shipwright's bunks (+2, fee already paid)"));
                 }
                 finally
                 {
