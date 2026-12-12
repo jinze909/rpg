@@ -118,9 +118,19 @@ namespace Rpg.Runtime
         // and the command help use its native size (16 px line height).
         private const int CardTextSize = 12;
         private const float EnemyCardTextLeft = 30f;
+        // A struck spearman's number rises in a gutter at the card's lower
+        // right, beside the HP bar: the intent line and the bar end before
+        // it, so the cue never covers the name, the intent, the bar or the
+        // portrait. The name line keeps the full width above it.
         private const float EnemyPopupWidth = 26f;
-        private const float EnemyPopupHeight = 28f;
-        private const float EnemyPopupInset = 14.5f;
+        private const float EnemyPopupHeight = 20f;
+        private const float EnemyCardRightPad = 4f;
+        private const float EnemyPopupGap = 4f;
+        private const float EnemyPopupGutter = EnemyCardRightPad + EnemyPopupWidth + EnemyPopupGap;
+        // The number's centre rises from just above the card's lower edge
+        // to just under the name line (card-local, 50 px card).
+        private const float EnemyPopupLowY = -14f;
+        private const float EnemyPopupRise = 8f;
         private const int EnemyPopupTextSize = 20;
         private const float PopupSeconds = 0.9f;
         private const float ShakeSeconds = 0.28f;
@@ -1874,21 +1884,23 @@ namespace Rpg.Runtime
             card.Width = width;
             rect.anchoredPosition = position;
             rect.sizeDelta = new Vector2(width, height);
-            // The portrait gutter also carries the struck enemy's damage cue.
-            // Reserve it even if the portrait sprite is unavailable.
+            // Reserve the portrait gutter even if the sprite is unavailable.
             float textLeft = EnemyCardTextLeft;
             float textWidth = width - textLeft - 8f;
             float textCenter = -width * 0.5f + textLeft + textWidth * 0.5f;
+            // The intent line and the bar stop short of the damage gutter.
+            float lowerWidth = width - textLeft - EnemyPopupGutter;
+            float lowerCenter = -width * 0.5f + textLeft + lowerWidth * 0.5f;
             card.Portrait.rectTransform.anchoredPosition = new Vector2(-width * 0.5f + 15f, 0f);
             // Two short lines and the bar: "Spear 1  5/5", then the intent
             // ("Thrust 2", "Reeling", "Down"), then HP. 18 px rows hold the
             // 16 px line of the 12 px face.
             card.Label.rectTransform.sizeDelta = new Vector2(textWidth, 18f);
             card.Label.rectTransform.anchoredPosition = new Vector2(textCenter, height * 0.5f - 11f);
-            card.Intent.rectTransform.sizeDelta = new Vector2(textWidth, 18f);
-            card.Intent.rectTransform.anchoredPosition = new Vector2(textCenter, height * 0.5f - 28f);
-            card.Track.sizeDelta = new Vector2(textWidth, 8f);
-            card.Track.anchoredPosition = new Vector2(textCenter, -height * 0.5f + 8f);
+            card.Intent.rectTransform.sizeDelta = new Vector2(lowerWidth, 18f);
+            card.Intent.rectTransform.anchoredPosition = new Vector2(lowerCenter, height * 0.5f - 28f);
+            card.Track.sizeDelta = new Vector2(lowerWidth, 8f);
+            card.Track.anchoredPosition = new Vector2(lowerCenter, -height * 0.5f + 8f);
             ReflowBar(card);
         }
 
@@ -2013,8 +2025,18 @@ namespace Rpg.Runtime
                 FormatDamagePopup(damage, braced), hero ? (braced ? 18 : 22) : EnemyPopupTextSize,
                 hero ? new Color(1f, 0.62f, 0.5f) : new Color(1f, 0.92f, 0.62f),
                 Vector2.zero, hero ? new Vector2(200f, 30f) : new Vector2(EnemyPopupWidth, EnemyPopupHeight));
+            if (!hero)
+            {
+                // The line is taller than the 20 px gutter; let it overflow
+                // the rect vertically instead of being dropped.
+                label.verticalOverflow = VerticalWrapMode.Overflow;
+                label.horizontalOverflow = HorizontalWrapMode.Overflow;
+            }
             if (!hero && damage >= 10)
             {
+                // Best fit shrinks a two-digit number into the gutter rect.
+                label.horizontalOverflow = HorizontalWrapMode.Wrap;
+                label.verticalOverflow = VerticalWrapMode.Truncate;
                 label.resizeTextForBestFit = true;
                 label.resizeTextMinSize = 12;
                 label.resizeTextMaxSize = EnemyPopupTextSize;
@@ -2046,12 +2068,13 @@ namespace Rpg.Runtime
             float rise = 1f - (1f - t) * (1f - t);
             if (!popup.IsHero)
             {
-                // Inherit the struck card's reflow, shake and scale. Keep the
-                // complete outlined cue to the left of both text rows, and
-                // keep even its highest point on-screen in the wide layout.
+                // Inherit the struck card's reflow, shake and scale. The cue
+                // rises in the lower-right gutter, beside the HP bar and under
+                // the name line, inside the card in every layout.
                 popup.Label.rectTransform.localScale = Vector3.one;
-                popup.Label.rectTransform.anchoredPosition =
-                    new Vector2(-card.Width * 0.5f + EnemyPopupInset, 4f + 10f * rise);
+                popup.Label.rectTransform.anchoredPosition = new Vector2(
+                    card.Width * 0.5f - EnemyCardRightPad - EnemyPopupWidth * 0.5f,
+                    EnemyPopupLowY + EnemyPopupRise * rise);
                 return;
             }
             float k = card.Root != null ? card.Root.transform.localScale.x : 1f;
