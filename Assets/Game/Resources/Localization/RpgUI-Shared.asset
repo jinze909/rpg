@@ -1815,6 +1815,46 @@ MonoBehaviour:
     m_Key: m00.memorial.xiaodou.choice.stay
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955267784
+    m_Key: walk.m08.night.goal
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267785
+    m_Key: walk.m08.rest.arrive
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267786
+    m_Key: walk.m08.quay.goal
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267787
+    m_Key: walk.m08.quay.arrive
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267788
+    m_Key: walk.m08.board.goal
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267789
+    m_Key: walk.m08.board.arrive
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267790
+    m_Key: walk.m08.rest.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267791
+    m_Key: walk.m08.rest.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267792
+    m_Key: walk.m08.refusal.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267793
+    m_Key: walk.m08.card.continue
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

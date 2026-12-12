@@ -88,6 +88,7 @@ namespace Rpg.Runtime
         {
             public string Marker;
             public SpriteRenderer Renderer;
+            public Vector2Int Cell;
         }
 
         private sealed class TownLight
@@ -389,16 +390,56 @@ namespace Rpg.Runtime
             if (IsDisposed || sprite == null || string.IsNullOrEmpty(marker) || string.IsNullOrEmpty(key) ||
                 HasResidentAt(key) || Map == null || !Map.TryGetMarker(marker, out Vector2Int cell))
                 return false;
-            var ground = new Vector2(cell.x + cellsRight + 0.5f, cell.y + 0.3f);
+            PlaceResident(new Vector2Int(cell.x + cellsRight, cell.y), key, sprite, tint, faceLeft);
+            return true;
+        }
+
+        /// <summary>
+        /// Put a townsperson on a map cell, keyed by name (e.g. the boatmen
+        /// round the dock notice board in the M08 morning). False on a
+        /// cell outside the map or a key already standing.
+        /// </summary>
+        public bool AddResidentAtCell(Vector2Int cell, string key, Sprite sprite, Color tint, bool faceLeft)
+        {
+            if (IsDisposed || sprite == null || string.IsNullOrEmpty(key) || HasResidentAt(key) ||
+                Map == null || !Map.InBounds(cell.x, cell.y))
+                return false;
+            PlaceResident(cell, key, sprite, tint, faceLeft);
+            return true;
+        }
+
+        private void PlaceResident(Vector2Int cell, string key, Sprite sprite, Color tint, bool faceLeft)
+        {
+            var ground = new Vector2(cell.x + 0.5f, cell.y + 0.3f);
             // The player walks round a townsperson, not through them.
-            Occupy(new Vector2Int(cell.x + cellsRight, cell.y));
+            Occupy(cell);
             SpriteRenderer renderer = NewSprite("Linchao resident " + key, sprite, ground);
             renderer.color = tint;
             renderer.flipX = faceLeft;
             PlaceOnGround(renderer, ground);
             renderer.sortingOrder = SortingOrderFor(ground.y);
-            residents.Add(new Resident { Marker = key, Renderer = renderer });
-            return true;
+            residents.Add(new Resident { Marker = key, Renderer = renderer, Cell = cell });
+        }
+
+        /// <summary>
+        /// Send a resident away (e.g. Shen Li getting up from the quay steps):
+        /// the sprite goes and the walker may cross the cell again. False when
+        /// nobody stands under that key.
+        /// </summary>
+        public bool RemoveResident(string key)
+        {
+            for (int i = 0; i < residents.Count; i++)
+            {
+                Resident resident = residents[i];
+                if (resident.Marker != key)
+                    continue;
+                residents.RemoveAt(i);
+                Vacate(resident.Cell);
+                if (resident.Renderer != null)
+                    DestroyOwned(resident.Renderer.gameObject);
+                return true;
+            }
+            return false;
         }
 
         // ------------------------------------------------ speech bubble

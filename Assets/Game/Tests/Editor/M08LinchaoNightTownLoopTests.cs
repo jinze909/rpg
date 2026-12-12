@@ -1,0 +1,379 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.Linq;
+using System.Reflection;
+using NUnit.Framework;
+using Rpg.Runtime;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.LowLevel;
+using UnityEngine.TestTools;
+using UnityEngine.UI;
+
+namespace Rpg.Tests.Editor
+{
+    /// <summary>
+    /// The M08 night town played live: a title Continue into the workshop
+    /// over the daytime town, night falls on the quay, the gate turns the
+    /// player back to Shen Li, Back pauses the walk and Resume hands it back
+    /// at once, the quay steps open the dock truth (silence), the night's
+    /// rest breaks the day, the boatmen crowd the notice board and the board
+    /// opens the notice; leaving from the pause writes nothing and the next
+    /// Continue starts the town at night again. GameView frames in Chinese
+    /// and English at 16:9 and phone portrait (see M08NightTownFrames in
+    /// tools/collect_unity_p0.py).
+    /// </summary>
+    public sealed class M08LinchaoNightTownLoopTests
+    {
+        // A 320x800 phone screen as the logical canvas the shared Expand fit
+        // gives it: 960 wide (CaptureWorldWithCanvas needs >= 960x540).
+        private const int PortraitWidth = 960;
+        private const int PortraitHeight = 2400;
+
+        private static readonly Type PauseType = typeof(RpgDialogueLog).Assembly.GetType(
+            "Rpg.Runtime.RpgStoryPauseView", throwOnError: true);
+        private static readonly MethodInfo PauseLayout = PauseType.GetMethod(
+            "LayoutForViewportAspect", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
+        private static readonly FieldInfo HostPauseField = typeof(M06MineCampSceneHost).GetField(
+            "pause", BindingFlags.Instance | BindingFlags.NonPublic);
+
+        [UnityTest]
+        public IEnumerator NightTownLoopFromTheWorkshopToTheNoticeCapturesGameView()
+        {
+            EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            yield return new EnterPlayMode(expectDomainReload: true);
+            yield return null;
+            // Locals that lambdas capture live in a compiler closure created
+            // when their scope starts. Created before the domain reload it
+            // would be lost, so the loop runs in its own iterator.
+            yield return RunNightTownLoop();
+            yield return new ExitPlayMode();
+        }
+
+        private static IEnumerator RunNightTownLoop()
+        {
+            // The domain reload reset what DialogueTypingTestSetup set for
+            // the suite: read every page at once again, as the panel clicks
+            // below expect.
+            float typing = RpgDialoguePager.CharactersPerSecond;
+            RpgDialoguePager.CharactersPerSecond = 0f;
+            var input = new InputTestFixture();
+            var root = new GameObject("M08 night town loop");
+            string language = RpgUiLocalization.Language;
+            M06MineCampSceneHost host = null;
+            M06MineCampSceneHost again = null;
+            input.Setup();
+            try
+            {
+                Gamepad gamepad = InputSystem.AddDevice<Gamepad>();
+                Keyboard keyboard = InputSystem.AddDevice<Keyboard>();
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                Dictionary<string, int> values = M08LinchaoNightTownTests.SeedAfterVoyage(payDeposit: false);
+                Func<string, int> read = M08LinchaoNightTownTests.Reader(values);
+                var written = new List<string>();
+                Action<string, int> write = (k, v) =>
+                {
+                    written.Add(k);
+                    values[k] = v;
+                };
+                int exits = 0;
+
+                // Title Continue after M07: the workshop over the town by day.
+                Assert.That(ReturnStoryResume.Evaluate(read), Is.EqualTo(ReturnStoryResumePoint.CampaignEntry));
+                Assert.That(M06MineCampSceneHost.TryCreateResume(root.transform,
+                    ReturnStoryResumePoint.CampaignEntry, read, write, () => exits++, out host), Is.True);
+                yield return Frames(host, 1);
+                M08LinchaoNightTown town = host.ActiveNightTown;
+                Assert.That(town, Is.Not.Null, "The workshop plays over the town, not a black screen.");
+                Assert.That(town.Phase, Is.EqualTo(M08NightTownPhase.Backdrop));
+                Assert.That(town.World.HostsScene, Is.True);
+                M08FirstWinchOrderView workshop = host.ActiveCampaignEntry.MidgameHub.ActiveWorkshopHost.ActiveView;
+                Assert.That(workshop, Is.Not.Null);
+                CaptureFrames(town.World, workshop.Panel.GetComponentInParent<Canvas>(), "m08-workshop-backdrop",
+                    workshop.LayoutForViewportAspect);
+
+                // In play mode the pager holds the choices until its last
+                // page is read and they have faded in, as for a player.
+                yield return ClickWhenReady(host, workshop.Pager, () => workshop.PrimaryButton);
+                yield return ClickWhenReady(host, workshop.Pager, () => workshop.SecondaryButton);
+                yield return ClickWhenReady(host, workshop.Pager, () => workshop.PrimaryButton);
+                yield return ClickWhenReady(host, workshop.Pager, () => workshop.SecondaryButton);
+                yield return ClickWhenReady(host, workshop.Pager, () => workshop.PrimaryButton);
+                Assert.That(workshop.Session.IsCompleted, Is.True);
+                yield return ClickWhenReady(host, workshop.Pager, () => workshop.FinishButton);
+                yield return Frames(host, 2);
+
+                // Night on the quay: the player walks, Shen Li on the steps.
+                Assert.That(host.ActiveNightTown, Is.SameAs(town));
+                Assert.That(town.IsWalking, Is.True);
+                Assert.That(town.World.TimeOfDay, Is.EqualTo(LinchaoTimeOfDay.Night));
+                Assert.That(town.ShenLiOnQuay, Is.True);
+                Assert.That(RpgInputAdapter.IsGameplayContextActive, Is.True);
+                Assert.That(town.Walk.ObjectiveText, Is.EqualTo(
+                    RpgUiLocalization.Get(M08LinchaoNightTown.NightGoalKey, RpgUiLocalization.English)));
+                Canvas walkCanvas = town.Walk.GetComponentsInChildren<Canvas>(true)
+                    .Single(c => c.name == M08LinchaoNightTown.WalkName + " canvas");
+                CaptureFrames(town.World, walkCanvas, "m08-town-night-quay-spawn", null);
+                Dictionary<string, int> afterWorkshop = new Dictionary<string, int>(values);
+
+                // Turning in first: stopped at the gate by Shen Li's words.
+                Assert.That(town.Walk.PlaceAtSpot(M08LinchaoNightTown.RestSpot), Is.True);
+                yield return Frames(host, 1);
+                Assert.That(town.Walk.SpotInReach, Is.EqualTo(M08LinchaoNightTown.RestSpot));
+                yield return PressAndWait(host, gamepad, GamepadButton.South, () => town.HasCard);
+                Assert.That(town.HasCard, Is.True, "Pad A at the gate interacts.");
+                M08NightTownCardView refusal = town.ActiveCard;
+                Assert.That(refusal.BodyKey, Is.EqualTo(M08LinchaoNightTown.RefusalBodyKey));
+                Assert.That(town.World.TimeOfDay, Is.EqualTo(LinchaoTimeOfDay.Night));
+                yield return Frames(host, 3);
+                Assert.That(town.ActiveCard, Is.SameAs(refusal), "The card waits for the player.");
+                Assert.That(host.ActiveCampaignEntry.ActiveMode, Is.EqualTo(ReturnCampaignEntryMode.None));
+                CaptureFrames(town.World, refusal.Canvas, "m08-town-rest-refused", town.LayoutForViewportAspect);
+                refusal.ContinueButton.onClick.Invoke();
+                yield return Frames(host, 1);
+                Assert.That(town.IsWalking, Is.True);
+                Assert.That(town.GoalKey, Is.EqualTo(M08LinchaoNightTown.QuayGoalKey));
+                Assert.That(values, Is.EquivalentTo(afterWorkshop), "The gate writes nothing.");
+
+                // Pad B pauses the walk; Resume gives the player the quay back at once.
+                Vector2Int steps = town.World.Map.TryGetMarker(M08LinchaoNightTown.QuayStepsMarker,
+                    out Vector2Int stepsCell) ? stepsCell : default;
+                Assert.That(town.Walk.PlaceAtCell(steps + M08LinchaoNightTown.SpawnOffset), Is.True);
+                yield return PressAndWait(host, gamepad, GamepadButton.East, () => host.IsPaused);
+                Assert.That(host.IsPaused, Is.True, "Pad B on the walk opens the pause.");
+                Assert.That(RpgInputAdapter.IsUiContextActive, Is.True);
+                Assert.That(exits, Is.Zero);
+                Assert.That(host.ActiveCampaignEntry.ActiveMode, Is.EqualTo(ReturnCampaignEntryMode.None));
+                Canvas pauseCanvas = root.GetComponentsInChildren<Canvas>()
+                    .Single(c => c.name == "Story pause canvas");
+                object pause = HostPauseField.GetValue(host);
+                Assert.That(pause, Is.Not.Null);
+                Assert.That(PauseLayout, Is.Not.Null);
+                CaptureFrames(town.World, pauseCanvas, "m08-town-pause",
+                    aspect => PauseLayout.Invoke(pause, new object[] { aspect }));
+                yield return null;
+                pauseCanvas.GetComponentsInChildren<Button>(true)
+                    .Single(b => b.name == "Story pause continue").onClick.Invoke();
+                Assert.That(host.IsPaused, Is.False);
+                Assert.That(RpgInputAdapter.IsGameplayContextActive, Is.True);
+                Vector2 beforeMove = town.Walk.WalkerPosition;
+                input.Set(gamepad.leftStick, Vector2.right);
+                yield return Frames(host, 3);
+                Assert.That(town.Walk.WalkerPosition.x, Is.GreaterThan(beforeMove.x),
+                    "The player moves within a few frames after Resume.");
+                input.Set(gamepad.leftStick, Vector2.zero);
+                yield return Frames(host, 1);
+
+                // Esc pauses the walk too.
+                yield return PressKeyAndWait(host, keyboard, Key.Escape, () => host.IsPaused);
+                Assert.That(host.IsPaused, Is.True, "Esc on the walk opens the pause.");
+                yield return null;
+                root.GetComponentsInChildren<Canvas>().Single(c => c.name == "Story pause canvas")
+                    .GetComponentsInChildren<Button>(true)
+                    .Single(b => b.name == "Story pause continue").onClick.Invoke();
+                Assert.That(RpgInputAdapter.IsGameplayContextActive, Is.True);
+                yield return Frames(host, 1);
+
+                // Sitting down beside Shen Li: the existing dock truth, answered with silence.
+                Assert.That(town.Walk.PlaceAtSpot(M08LinchaoNightTown.QuayStepsSpot), Is.True);
+                yield return Frames(host, 1);
+                Assert.That(town.Walk.SpotInReach, Is.EqualTo(M08LinchaoNightTown.QuayStepsSpot));
+                yield return PressAndWait(host, gamepad, GamepadButton.South,
+                    () => host.ActiveCampaignEntry.MidgameHub.ActiveDockTruthHost?.ActiveView != null);
+                M08DockTruthView dock = host.ActiveCampaignEntry.MidgameHub.ActiveDockTruthHost?.ActiveView;
+                Assert.That(dock, Is.Not.Null, "Pad A on the steps opens the dock truth.");
+                Assert.That(town.Phase, Is.EqualTo(M08NightTownPhase.Scene));
+                CaptureFrames(town.World, dock.Panel.GetComponentInParent<Canvas>(), "m08-town-dock-truth-on-steps",
+                    dock.LayoutForViewportAspect);
+                yield return ClickWhenReady(host, dock.Pager, () => dock.HearButton);
+                yield return ClickWhenReady(host, dock.Pager, () => dock.SecondResponseButton);
+                yield return ClickWhenReady(host, dock.Pager, () => dock.FinishButton);
+                Assert.That(M08DockTruthFacts.TryRead(read, out M08DockTruthResponse? reply), Is.True);
+                Assert.That(reply, Is.EqualTo(M08DockTruthResponse.StaySilent));
+                yield return Frames(host, 2);
+                Assert.That(town.IsWalking, Is.True);
+                Assert.That(town.ShenLiOnQuay, Is.False);
+                Assert.That(town.GoalKey, Is.EqualTo(M08LinchaoNightTown.NightGoalKey));
+
+                // The night's rest, then daybreak.
+                Assert.That(town.Walk.PlaceAtSpot(M08LinchaoNightTown.RestSpot), Is.True);
+                yield return Frames(host, 1);
+                yield return PressAndWait(host, gamepad, GamepadButton.South, () => town.HasCard);
+                M08NightTownCardView rest = town.ActiveCard;
+                Assert.That(rest, Is.Not.Null);
+                Assert.That(rest.BodyKey, Is.EqualTo(M08LinchaoNightTown.RestBodyKey));
+                Assert.That(town.World.TimeOfDay, Is.EqualTo(LinchaoTimeOfDay.Night));
+                CaptureFrames(town.World, rest.Canvas, "m08-town-rest-card", town.LayoutForViewportAspect);
+                rest.ContinueButton.onClick.Invoke();
+                yield return Frames(host, 1);
+                Assert.That(town.World.TimeOfDay, Is.EqualTo(LinchaoTimeOfDay.Day));
+                Assert.That(town.RealDaybreakObserved, Is.True);
+                Assert.That(town.IsWalking, Is.True);
+                foreach (string boatman in M08LinchaoNightTown.BoatmanKeys)
+                    Assert.That(town.World.HasResidentAt(boatman), Is.True, boatman);
+
+                // Morning: boatmen round the notice board; only the board opens the notice.
+                Vector2Int board = town.World.Map.TryGetMarker(M08LinchaoNightTown.NoticeBoardMarker,
+                    out Vector2Int boardCell) ? boardCell : default;
+                Assert.That(town.Walk.PlaceAtCell(board + new Vector2Int(0, -2)), Is.True);
+                yield return Frames(host, 3);
+                Assert.That(host.ActiveCampaignEntry.ActiveMode, Is.EqualTo(ReturnCampaignEntryMode.None));
+                Assert.That(town.Walk.ObjectiveText, Is.EqualTo(
+                    RpgUiLocalization.Get(M08LinchaoNightTown.BoardGoalKey, RpgUiLocalization.English)));
+                CaptureFrames(town.World, walkCanvas, "m08-town-day-notice-crowd", null);
+                Assert.That(town.Walk.PlaceAtSpot(M08LinchaoNightTown.NoticeBoardSpot), Is.True);
+                yield return Frames(host, 1);
+                yield return PressAndWait(host, gamepad, GamepadButton.South,
+                    () => host.ActiveCampaignEntry.MidgameHub.ActiveFirstNoticeHost?.ActiveView != null);
+                M08FirstWorldNoticeView notice = host.ActiveCampaignEntry.MidgameHub.ActiveFirstNoticeHost?.ActiveView;
+                Assert.That(notice, Is.Not.Null, "Pad A at the board opens the notice by day.");
+                CaptureFrames(town.World, notice.Panel.GetComponentInParent<Canvas>(), "m08-town-notice-panel",
+                    notice.LayoutForViewportAspect);
+
+                // Leaving from the pause over the notice writes nothing.
+                var beforeExit = new Dictionary<string, int>(values);
+                int writesBeforeExit = written.Count;
+                Assert.That(host.OpenPause(), Is.True);
+                yield return null;
+                Button leave = root.GetComponentsInChildren<Canvas>()
+                    .Single(c => c.name == "Story pause canvas")
+                    .GetComponentsInChildren<Button>(true)
+                    .Single(b => b.name == "Story pause return");
+                leave.onClick.Invoke();
+                Assert.That(exits, Is.Zero, "The first press asks to confirm.");
+                yield return null;
+                leave.onClick.Invoke();
+                Assert.That(exits, Is.EqualTo(1));
+                Assert.That(host.IsDisposed, Is.True);
+                Assert.That(town.IsDisposed, Is.True);
+                Assert.That(written.Count, Is.EqualTo(writesBeforeExit), "Exit writes nothing.");
+                Assert.That(values, Is.EquivalentTo(beforeExit));
+                Assert.That(read(M08FirstWorldNoticeFacts.ConfirmedKey), Is.Zero);
+                Assert.That(written.Distinct(), Is.EquivalentTo(new[]
+                {
+                    M08WorkshopDepositFacts.CompletedKey,
+                    M08DockTruthFacts.ConfirmedKey, M08DockTruthFacts.ShenRelationResponseKey,
+                }), "Only the existing workshop and dock-truth facts were written.");
+
+                // The next Continue starts the town at night again (daybreak is not saved).
+                Assert.That(ReturnStoryResume.Evaluate(read), Is.EqualTo(ReturnStoryResumePoint.CampaignEntry));
+                Assert.That(M06MineCampSceneHost.TryCreateResume(root.transform,
+                    ReturnStoryResumePoint.CampaignEntry, read, write, () => exits++, out again), Is.True);
+                yield return Frames(again, 1);
+                Assert.That(again.ActiveNightTown, Is.Not.Null);
+                Assert.That(again.ActiveNightTown.IsWalking, Is.True);
+                Assert.That(again.ActiveNightTown.World.TimeOfDay, Is.EqualTo(LinchaoTimeOfDay.Night));
+                Assert.That(again.ActiveNightTown.RealDaybreakObserved, Is.False);
+                Assert.That(again.ActiveNightTown.ShenLiOnQuay, Is.False, "She has had her say.");
+            }
+            finally
+            {
+                again?.Dispose();
+                host?.Dispose();
+                RpgUiLocalization.SetLanguage(language);
+                RpgDialoguePager.CharactersPerSecond = typing;
+                input.TearDown();
+                UnityEngine.Object.Destroy(root);
+            }
+        }
+
+        // Drive the scene host as ReturnOpeningContinuation.Update does.
+        private static IEnumerator Frames(M06MineCampSceneHost host, int count)
+        {
+            for (int i = 0; i < count; i++)
+            {
+                yield return null;
+                if (host != null && !host.IsDisposed)
+                    host.Tick(Time.unscaledDeltaTime);
+            }
+        }
+
+        // A fresh press on its own frame, then release, until done or two seconds pass.
+        private static IEnumerator PressAndWait(M06MineCampSceneHost host, Gamepad gamepad, GamepadButton button,
+            Func<bool> done)
+        {
+            yield return Frames(host, 1);
+            InputSystem.QueueStateEvent(gamepad, new GamepadState().WithButton(button));
+            float deadline = Time.realtimeSinceStartup + 2f;
+            do
+            {
+                yield return Frames(host, 1);
+            } while (!done() && Time.realtimeSinceStartup < deadline);
+            InputSystem.QueueStateEvent(gamepad, new GamepadState());
+            yield return null;
+        }
+
+        private static IEnumerator PressKeyAndWait(M06MineCampSceneHost host, Keyboard keyboard, Key key,
+            Func<bool> done)
+        {
+            yield return Frames(host, 1);
+            InputSystem.QueueStateEvent(keyboard, new KeyboardState(key));
+            float deadline = Time.realtimeSinceStartup + 2f;
+            do
+            {
+                yield return Frames(host, 1);
+            } while (!done() && Time.realtimeSinceStartup < deadline);
+            InputSystem.QueueStateEvent(keyboard, new KeyboardState());
+            yield return null;
+        }
+
+        // Read the pager to its last page, wait for the held choice to fade
+        // in, then press it: the clicks a player makes, without timing guesses.
+        private static IEnumerator ClickWhenReady(M06MineCampSceneHost host, RpgDialoguePager pager,
+            Func<Button> button)
+        {
+            float deadline = Time.realtimeSinceStartup + 5f;
+            while (Time.realtimeSinceStartup < deadline)
+            {
+                Button target = button();
+                if (pager != null)
+                {
+                    pager.RevealPage();
+                    if (pager.HasMorePages)
+                    {
+                        pager.NextButton.onClick.Invoke();
+                        yield return Frames(host, 1);
+                        continue;
+                    }
+                }
+                if (target != null && target.IsActive() && target.IsInteractable())
+                    break;
+                yield return Frames(host, 1);
+            }
+            Button ready = button();
+            Assert.That(ready != null && ready.IsActive() && ready.IsInteractable(), Is.True,
+                "The choice " + (ready != null ? ready.name : "(none)") + " never became pressable.");
+            ready.onClick.Invoke();
+            yield return Frames(host, 1);
+        }
+
+        // Both languages at 16:9 and phone portrait; the scene lays itself
+        // out for each shape and back for the screen afterwards.
+        private static void CaptureFrames(RpgStageWorld world, Canvas canvas, string stage, Action<float> layout)
+        {
+            Assert.That(world, Is.Not.Null, stage);
+            Assert.That(canvas, Is.Not.Null, stage);
+            string previous = RpgUiLocalization.Language;
+            try
+            {
+                foreach (string language in new[] { RpgUiLocalization.Chinese, RpgUiLocalization.English })
+                {
+                    RpgUiLocalization.SetLanguage(language);
+                    string suffix = language == RpgUiLocalization.Chinese ? "zh" : "en";
+                    RpgFrameCapture.CaptureWorldWithCanvas(world, canvas, stage + "-" + suffix + "-16x9", 960, 540,
+                        (width, height) => layout?.Invoke((float)width / height));
+                    RpgFrameCapture.CaptureWorldWithCanvas(world, canvas, stage + "-" + suffix + "-portrait",
+                        PortraitWidth, PortraitHeight, (width, height) => layout?.Invoke((float)width / height));
+                }
+            }
+            finally
+            {
+                RpgUiLocalization.SetLanguage(previous);
+                layout?.Invoke((float)Mathf.Max(1, Screen.width) / Mathf.Max(1, Screen.height));
+                Canvas.ForceUpdateCanvases();
+            }
+        }
+    }
+}

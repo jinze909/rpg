@@ -49,6 +49,25 @@ TITLE_CONTINUE_FRAMES = (
     ("m07-resumed-voyage-castoff-zh.png", 960, 540),
     ("m08-resumed-campaign-entry-zh.png", 960, 540),
 )
+# M08 night town: M08LinchaoNightTownLoopTests, in Chinese and English at
+# 16:9 and at phone portrait (320x800 captured as the 960x2400 logical
+# canvas the shared Expand fit gives it), with sizes.
+M08_NIGHT_TOWN_STAGES = (
+    "m08-workshop-backdrop",
+    "m08-town-night-quay-spawn",
+    "m08-town-rest-refused",
+    "m08-town-pause",
+    "m08-town-dock-truth-on-steps",
+    "m08-town-rest-card",
+    "m08-town-day-notice-crowd",
+    "m08-town-notice-panel",
+)
+M08_NIGHT_TOWN_FRAMES = tuple(
+    (f"{stage}-{language}-{shape}.png", width, height)
+    for stage in M08_NIGHT_TOWN_STAGES
+    for language in ("zh", "en")
+    for shape, width, height in (("16x9", 960, 540), ("portrait", 960, 2400))
+)
 PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
 
 
@@ -124,6 +143,30 @@ def validate_title_continue_frames(evidence: Path) -> list[str]:
         if (width, height) != (expected_width, expected_height):
             errors.append(
                 f"Title Continue GameView frame {filename} must be "
+                f"{expected_width}x{expected_height}, got {width}x{height}."
+            )
+    return errors
+
+
+def validate_m08_night_town_frames(evidence: Path) -> list[str]:
+    errors = []
+    for filename, expected_width, expected_height in M08_NIGHT_TOWN_FRAMES:
+        frame = evidence / "story" / filename
+        if not frame.is_file():
+            errors.append(f"Missing M08 night town GameView frame: {filename}")
+            continue
+        try:
+            data = frame.read_bytes()
+        except OSError as error:
+            errors.append(f"Could not read M08 night town GameView frame {filename}: {error}")
+            continue
+        if len(data) < 1024 or data[:8] != PNG_SIGNATURE:
+            errors.append(f"Invalid M08 night town GameView PNG: {filename}")
+            continue
+        width, height = struct.unpack(">II", data[16:24])
+        if (width, height) != (expected_width, expected_height):
+            errors.append(
+                f"M08 night town GameView frame {filename} must be "
                 f"{expected_width}x{expected_height}, got {width}x{height}."
             )
     return errors
@@ -321,6 +364,10 @@ ADDITIONAL_UNITY_TESTS = {
     "Assets/Game/Tests/Editor/M06MineCampSceneHostLifecycleTests.cs": {
         "MineCampBackPausesAndRequiresTwoDistinctReturnPresses":
             "Rpg.Tests.Editor.M06MineCampSceneHostLifecycleTests.MineCampBackPausesAndRequiresTwoDistinctReturnPresses",
+    },
+    "Assets/Game/Tests/Editor/M08LinchaoNightTownLoopTests.cs": {
+        "NightTownLoopFromTheWorkshopToTheNoticeCapturesGameView":
+            "Rpg.Tests.Editor.M08LinchaoNightTownLoopTests.NightTownLoopFromTheWorkshopToTheNoticeCapturesGameView",
     },
     "Assets/Game/Tests/Editor/WhitewaterBridgeDefenseJuiceTests.cs": {
         "TwoPlayEntriesResetBridgeVfxCachesWithoutReloadingTheDomain":
@@ -931,6 +978,8 @@ def collect(mode):
         errors.extend(validate_m07_portrait_frames(evidence))
         # RpgTitleContinueTests and ReturnStoryResumeTests capture these.
         errors.extend(validate_title_continue_frames(evidence))
+        # M08LinchaoNightTownLoopTests captures these.
+        errors.extend(validate_m08_night_town_frames(evidence))
 
     errors.extend(unity_result_errors(evidence / "editmode-results.xml", expected_tests))
 

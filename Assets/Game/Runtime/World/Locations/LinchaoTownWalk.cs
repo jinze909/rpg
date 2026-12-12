@@ -124,5 +124,16 @@ namespace Rpg.Runtime
             BeginWalk<LinchaoTownWalk>(parent, name, fromMarker, toMarker, Vector2Int.zero,
                 englishGoal, chineseGoal, arrived, englishArrive, chineseArrive, holdWorldOnArrival,
                 ArriveRadius, SceneFocusDrop);
+
+        /// <summary>
+        /// Start a free walk through the town with several interaction spots
+        /// (see RpgStageWalk.AddSpot) instead of one door: the player starts
+        /// at a marker plus a cell offset. Returns null when the town cannot
+        /// be built.
+        /// </summary>
+        public static LinchaoTownWalk BeginAtSpots(Transform parent, string name, string fromMarker,
+            Vector2Int fromOffset, string englishGoal, string chineseGoal) =>
+            BeginSpotWalk<LinchaoTownWalk>(parent, name, fromMarker, fromOffset,
+                englishGoal, chineseGoal, SceneFocusDrop);
     }
 }

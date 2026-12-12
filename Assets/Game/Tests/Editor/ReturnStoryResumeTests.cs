@@ -579,6 +579,8 @@ namespace Rpg.Tests.Editor
             Action<string, int> write = (k, v) => values[k] = v;
             Assert.That(M07ExtractionFacts.TryRecordReturnVoyage(read, write), Is.True);
             PayWorkshopDeposit(read, write);
+            // Past the M08 night town: the dawn notice has been read.
+            Assert.That(M08FirstWorldNoticeFacts.TryRecord(true, read, write), Is.True);
             var root = new GameObject("Resumed campaign entry");
             M06MineCampSceneHost host = null;
             try
@@ -598,13 +600,16 @@ namespace Rpg.Tests.Editor
                 }
                 Assert.That(exits, Is.Zero, "A refused resume never reports an exit.");
 
-                // The next chapter (the dawn notice) needs a daybreak this
-                // resume cannot observe, so the story ledger opens instead of
-                // a blank screen; closing it returns to the title once.
+                // The next chapter (the M09 berth table) needs a table this
+                // resume cannot supply yet, so the story ledger opens instead
+                // of a blank screen; closing it returns to the title once.
+                // (Before the notice the resume lands in the M08 night town:
+                // M08LinchaoNightTownTests.)
                 Assert.That(M06MineCampSceneHost.TryCreateResume(root.transform,
                     ReturnStoryResumePoint.CampaignEntry, read, write, () => exits++, out host), Is.True);
                 Assert.That(host.Exploration, Is.Null);
                 Assert.That(host.CameraRig, Is.Null);
+                Assert.That(host.ActiveNightTown, Is.Null);
                 Assert.That(host.ActiveCampaignEntry.ActiveMode, Is.EqualTo(ReturnCampaignEntryMode.StoryLedger));
                 ReturnStoryLedgerView ledger = host.ActiveCampaignEntry.CommandHub.LedgerHost.ActiveView;
                 Assert.That(ledger, Is.Not.Null);

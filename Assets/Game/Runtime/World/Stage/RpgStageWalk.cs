@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -22,6 +23,14 @@ namespace Rpg.Runtime
     /// that scene plays on location. A held walk can walk on to another
     /// marker in the same world (ContinueTo) and hold again on arrival. Its
     /// owner calls Release when the scene ends.
+    ///
+    /// A spot walk (BeginSpotWalk) has no single target: it starts at a
+    /// marker and offers several interaction spots at once (AddSpot), each
+    /// with its own prompt and callback. Interacting in reach of a spot holds
+    /// the world for that spot's scene exactly like an arrival; ResumeWalk
+    /// hands control back afterwards and HoldHere holds the world without an
+    /// arrival (a backdrop for a scene that does not start on foot). Walks
+    /// made by BeginWalk have no spots and behave exactly as before.
     /// </summary>
     public abstract class RpgStageWalk : MonoBehaviour
     {
@@ -63,6 +72,22 @@ namespace Rpg.Runtime
         private bool holding;
         private bool released;
         private bool listening;
+        // False only for a spot walk (BeginSpotWalk): its target is unused.
+        private bool singleTarget = true;
+        private readonly List<WalkSpot> spots = new List<WalkSpot>();
+        private string arrivedSpotKey;
+        // The Submit that closed a spot's scene must not use the spot again.
+        private int spotResumeFrame = -1;
+
+        private sealed class WalkSpot
+        {
+            public string Key;
+            public Vector2Int Cell;
+            public float Radius;
+            public string EnglishArrive;
+            public string ChineseArrive;
+            public Action Arrived;
+        }
 
         public Vector2 WalkerPosition => walker;
         /// <summary>The world this walk crosses (null once it failed to build).</summary>
@@ -85,7 +110,7 @@ namespace Rpg.Runtime
         {
             get
             {
-                if (arrived || stageWorld == null || stageWorld.Map == null)
+                if (!singleTarget || arrived || stageWorld == null || stageWorld.Map == null)
                     return false;
                 Vector2 door = new Vector2(target.x + 0.5f, target.y + 0.5f);
                 return (Feet() - door).sqrMagnitude <= arriveRadius * arriveRadius;
@@ -128,8 +153,8 @@ namespace Rpg.Runtime
             bool built;
             try
             {
-                built = setup.Build(fromMarker, toMarker, toOffset, englishGoal, chineseGoal,
-                    englishArrive ?? DefaultArriveEnglish, chineseArrive ?? DefaultArriveChinese, arrived);
+                built = setup.Build(fromMarker, Vector2Int.zero, toMarker, toOffset, englishGoal, chineseGoal,
+                    englishArrive ?? DefaultArriveEnglish, chineseArrive ?? DefaultArriveChinese, arrived, false);
             }
             catch
             {
@@ -150,6 +175,50 @@ namespace Rpg.Runtime
             return walk;
         }
 
+        /// <summary>
+        /// Start a spot walk of type T at a map marker plus a cell offset (the
+        /// marker cell when the offset cell is blocked): no single target,
+        /// interaction spots are added with AddSpot. The walk always holds the
+        /// world when a spot is used. Returns null when the world cannot be
+        /// built.
+        /// </summary>
+        protected static T BeginSpotWalk<T>(Transform parent, string name, string fromMarker,
+            Vector2Int fromOffset, string englishGoal, string chineseGoal,
+            float sceneFocusDrop) where T : RpgStageWalk
+        {
+            if (parent == null)
+                throw new ArgumentNullException(nameof(parent));
+            var host = new GameObject(name);
+            host.transform.SetParent(parent, false);
+            T walk = host.AddComponent<T>();
+            RpgStageWalk setup = walk;
+            setup.holdWorldOnArrival = true;
+            setup.arriveRadius = ArriveRadius;
+            setup.sceneFocusDrop = float.IsNaN(sceneFocusDrop) || float.IsInfinity(sceneFocusDrop)
+                ? SceneFocusDrop : sceneFocusDrop;
+            setup.sceneFocusShift = 0f;
+            bool built;
+            try
+            {
+                built = setup.Build(fromMarker, fromOffset, null, Vector2Int.zero, englishGoal, chineseGoal,
+                    DefaultArriveEnglish, DefaultArriveChinese, null, true);
+            }
+            catch
+            {
+                RpgInputAdapter.SetUiContext();
+                setup.ReleaseWorld();
+                DestroyNow(host);
+                throw;
+            }
+            if (!built)
+            {
+                setup.ReleaseWorld();
+                DestroyNow(host);
+                return null;
+            }
+            return walk;
+        }
+
         private void ReleaseWorld()
         {
             Unlisten();
@@ -157,8 +226,9 @@ namespace Rpg.Runtime
                 stageWorld.Dispose();
         }
 
-        private bool Build(string fromMarker, string toMarker, Vector2Int toOffset, string english,
-            string chinese, string arriveEnglish, string arriveChinese, Action arrivedAction)
+        private bool Build(string fromMarker, Vector2Int fromOffset, string toMarker, Vector2Int toOffset,
+            string english, string chinese, string arriveEnglish, string arriveChinese, Action arrivedAction,
+            bool spotWalk)
         {
             englishGoal = english;
             chineseGoal = chinese;
@@ -212,10 +282,15 @@ namespace Rpg.Runtime
 
             stageWorld = AttachStageWorld(authoredView);
             if (stageWorld == null || stageWorld.Map == null || !stageWorld.Map.HasWalkMask ||
-                !stageWorld.Map.TryGetMarker(fromMarker, out Vector2Int from) ||
-                !stageWorld.Map.TryGetMarker(toMarker, out Vector2Int to))
+                !stageWorld.Map.TryGetMarker(fromMarker, out Vector2Int from))
                 return false;
-            target = to + toOffset;
+            Vector2Int to = from;
+            if (!spotWalk && !stageWorld.Map.TryGetMarker(toMarker, out to))
+                return false;
+            singleTarget = !spotWalk;
+            if (spotWalk && fromOffset != Vector2Int.zero && Walkable(CellToWalker(from + fromOffset)))
+                from += fromOffset;
+            target = spotWalk ? from : to + toOffset;
             walker = CellToWalker(from);
             RpgInputAdapter.EnsureEventSystem(transform);
             RpgInputAdapter.SetGameplayContext();
@@ -330,6 +405,8 @@ namespace Rpg.Runtime
             Refresh();
             if (frame.Ring && CanArrive)
                 Arrive();
+            else if (frame.Ring && spots.Count > 0 && Time.frameCount != spotResumeFrame)
+                ArriveAtSpot(SpotInReachOrNull());
         }
 
         private Vector2 Move(Vector2 from, Vector2 delta)
@@ -385,9 +462,12 @@ namespace Rpg.Runtime
             string keyboard = RpgInputAdapter.GameplayKeyboardInteractionLabel();
             if (string.IsNullOrEmpty(keyboard))
                 keyboard = RpgUiLocalization.Get("walk.interact");
+            WalkSpot spot = spots.Count > 0 ? SpotInReachOrNull() : null;
             string text = CanArrive
                 ? string.Format(Copy(englishArrive, chineseArrive), keyboard)
-                : Copy(englishGoal, chineseGoal);
+                : spot != null
+                    ? string.Format(Copy(spot.EnglishArrive, spot.ChineseArrive), keyboard)
+                    : Copy(englishGoal, chineseGoal);
             if (objective.text != text)
                 objective.text = text;
         }
@@ -455,7 +535,8 @@ namespace Rpg.Runtime
         {
             if (arrived == null)
                 throw new ArgumentNullException(nameof(arrived));
-            if (!IsHolding || stageWorld == null || stageWorld.IsDisposed || stageWorld.Map == null ||
+            // A spot walk has no single target to walk on to (see ResumeWalk).
+            if (!singleTarget || !IsHolding || stageWorld == null || stageWorld.IsDisposed || stageWorld.Map == null ||
                 !stageWorld.Map.TryGetMarker(toMarker, out Vector2Int to))
                 return false;
             target = to + toOffset;
@@ -479,6 +560,186 @@ namespace Rpg.Runtime
             return true;
         }
 
+        // ------------------------------------------------------------ spots
+
+        /// <summary>The key of the spot the player last used (null before any, or while walking again).</summary>
+        public string ArrivedSpotKey => arrivedSpotKey;
+        /// <summary>How many interaction spots this walk offers now.</summary>
+        public int SpotCount => spots.Count;
+        /// <summary>True for a walk without a single target (BeginSpotWalk).</summary>
+        public bool IsSpotWalk => !singleTarget;
+
+        /// <summary>The key of the nearest open spot the player can use now, or null.</summary>
+        public string SpotInReach => SpotInReachOrNull()?.Key;
+
+        public bool HasSpot(string key) => FindSpot(key) != null;
+
+        /// <summary>The map cell of a spot (false when there is no such spot).</summary>
+        public bool TryGetSpotCell(string key, out Vector2Int cell)
+        {
+            WalkSpot spot = FindSpot(key);
+            cell = spot != null ? spot.Cell : default;
+            return spot != null;
+        }
+
+        /// <summary>
+        /// Offer an interaction spot at a map marker plus a cell offset on a
+        /// spot walk. Interacting within radius cells of it holds the world
+        /// and calls arrived once (the prompt names the interact key as {0}).
+        /// Replaces a spot with the same key. False on a single-target walk,
+        /// for an unknown marker or a released world.
+        /// </summary>
+        public bool AddSpot(string key, string marker, Vector2Int offset, string englishArrive,
+            string chineseArrive, Action arrived, float radius = ArriveRadius)
+        {
+            if (arrived == null)
+                throw new ArgumentNullException(nameof(arrived));
+            if (singleTarget || released || string.IsNullOrEmpty(key) || stageWorld == null ||
+                stageWorld.IsDisposed || stageWorld.Map == null ||
+                !stageWorld.Map.TryGetMarker(marker, out Vector2Int cell))
+                return false;
+            RemoveSpotEntry(key);
+            spots.Add(new WalkSpot
+            {
+                Key = key,
+                Cell = cell + offset,
+                Radius = radius > 0f && !float.IsNaN(radius) && !float.IsInfinity(radius) ? radius : ArriveRadius,
+                EnglishArrive = englishArrive ?? DefaultArriveEnglish,
+                ChineseArrive = chineseArrive ?? DefaultArriveChinese,
+                Arrived = arrived,
+            });
+            Refresh();
+            return true;
+        }
+
+        /// <summary>Stop offering a spot. False when there was none.</summary>
+        public bool RemoveSpot(string key)
+        {
+            bool removed = RemoveSpotEntry(key);
+            if (removed)
+                Refresh();
+            return removed;
+        }
+
+        private bool RemoveSpotEntry(string key)
+        {
+            for (int i = 0; i < spots.Count; i++)
+            {
+                if (spots[i].Key != key)
+                    continue;
+                spots.RemoveAt(i);
+                return true;
+            }
+            return false;
+        }
+
+        private WalkSpot FindSpot(string key)
+        {
+            foreach (WalkSpot spot in spots)
+                if (spot.Key == key)
+                    return spot;
+            return null;
+        }
+
+        private WalkSpot SpotInReachOrNull()
+        {
+            if (arrived || released || stageWorld == null || stageWorld.IsDisposed || stageWorld.Map == null)
+                return null;
+            Vector2 feet = Feet();
+            WalkSpot nearest = null;
+            float best = float.MaxValue;
+            foreach (WalkSpot spot in spots)
+            {
+                float distance = (feet - new Vector2(spot.Cell.x + 0.5f, spot.Cell.y + 0.5f)).sqrMagnitude;
+                if (distance > spot.Radius * spot.Radius || distance >= best)
+                    continue;
+                best = distance;
+                nearest = spot;
+            }
+            return nearest;
+        }
+
+        /// <summary>Interact at the spot in reach (tools and tests). False when none is in reach.</summary>
+        public bool TryArriveAtSpot() => ArriveAtSpot(SpotInReachOrNull());
+
+        private bool ArriveAtSpot(WalkSpot spot)
+        {
+            if (spot == null || arrived)
+                return false;
+            arrivedSpotKey = spot.Key;
+            onArrived = spot.Arrived;
+            Arrive();
+            return true;
+        }
+
+        /// <summary>
+        /// Put the walker on a spot's cell, or on the first walkable cell
+        /// next to it within its reach (a spot can be where someone stands).
+        /// Tools and tests. False when no such cell is walkable.
+        /// </summary>
+        public bool PlaceAtSpot(string key)
+        {
+            WalkSpot spot = FindSpot(key);
+            if (spot == null || released || stageWorld == null || stageWorld.IsDisposed || stageWorld.Map == null)
+                return false;
+            Vector2Int[] around =
+            {
+                Vector2Int.zero, Vector2Int.down, Vector2Int.left, Vector2Int.right, Vector2Int.up,
+            };
+            foreach (Vector2Int step in around)
+                if (step.sqrMagnitude <= spot.Radius * spot.Radius && PlaceAtCell(spot.Cell + step))
+                    return true;
+            return false;
+        }
+
+        /// <summary>
+        /// Hold the world where the player stands without an arrival: input
+        /// stops, the objective hides and the world is framed for a scene
+        /// (e.g. the backdrop of a scene that opens before the walk). Spot
+        /// walks only; ResumeWalk hands control back.
+        /// </summary>
+        public bool HoldHere()
+        {
+            if (singleTarget || released || arrived || holding || stageWorld == null || stageWorld.IsDisposed)
+                return false;
+            arrived = true;
+            handOffNextFrame = false;
+            onArrived = null;
+            Unlisten();
+            RpgInputAdapter.SetUiContext();
+            HoldForScene();
+            return true;
+        }
+
+        /// <summary>
+        /// Walk on from a held stop of a spot walk with a new objective: the
+        /// objective returns, the world drops its scene framing and the
+        /// player walks again among the open spots. False unless this spot
+        /// walk is holding.
+        /// </summary>
+        public bool ResumeWalk(string english, string chinese)
+        {
+            if (singleTarget || !IsHolding || stageWorld == null || stageWorld.IsDisposed || stageWorld.Map == null)
+                return false;
+            englishGoal = english;
+            chineseGoal = chinese;
+            arrived = false;
+            arrivedSpotKey = null;
+            spotResumeFrame = Time.frameCount;
+            handOffNextFrame = false;
+            holding = false;
+            onArrived = null;
+            if (objectiveBar != null)
+                objectiveBar.gameObject.SetActive(true);
+            stageWorld.FrameForScene(null);
+            RpgInputAdapter.SetGameplayContext();
+            enabled = true;
+            Listen();
+            PlacePlayer(Vector2.zero, false);
+            Refresh();
+            return true;
+        }
+
         /// <summary>
         /// End a held walk: release the world and remove the walk. Idempotent;
         /// safe in edit mode, where OnDestroy does not run.
@@ -490,6 +751,7 @@ namespace Rpg.Runtime
             released = true;
             holding = false;
             onArrived = null;
+            spots.Clear();
             Unlisten();
             ReleaseWorld();
             if (this == null)

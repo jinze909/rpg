@@ -146,6 +146,11 @@ namespace Rpg.Tests.Editor
             "settings.text_speed.instant",
             // tools/localization/strings/m10_world_notice.json
             "m10.notice.heading", "m10.notice.body", "m10.notice.acknowledge",
+            // tools/localization/strings/m08_night_town.json
+            "walk.m08.night.goal", "walk.m08.rest.arrive", "walk.m08.quay.goal",
+            "walk.m08.quay.arrive", "walk.m08.board.goal", "walk.m08.board.arrive",
+            "walk.m08.rest.title", "walk.m08.rest.body", "walk.m08.refusal.body",
+            "walk.m08.card.continue",
         };
 
         [Test]
