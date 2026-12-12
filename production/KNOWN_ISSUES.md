@@ -227,7 +227,7 @@
 
 ## M08-NIGHT-TOWN-001 · 夜间小镇恢复路径与同 SHA 画面验收未闭合（2026-12-11）
 
-- 类型与状态。M08 夜间临潮小镇候选 PR [#2434](https://github.com/jinze909/rpg/pull/2434)，候选分支 `codex/pending/m08-linchao-night-town`，失败候选 SHA `896bb65d60fdcd7dcc2f15bee2811f5e926ef81e`。同 SHA Unity ORK P0 [Run #48868680447](https://github.com/jinze909/rpg/actions/runs/48868680447) 失败：Repo rules 已通过；EditMode XML 共 3,512 项，3,511 通过、1 项失败。唯一失败为 `M08LinchaoNightTownLoopTests.NightTownLoopFromTheWorkshopToTheNoticeCapturesGameView`，异常为 `NullReferenceException`，Unity 堆栈报告 `M08LinchaoNightTownLoopTests.cs:52`。P0 wrapper 记录 `tests_exit=2`、`batch_exit=0`；循环测试中断后，验收收集器报告 32 张 M08 必需帧全部缺失。此结果不能作为 M08 流程或画面验收通过。
+- 类型与状态。M08 夜间临潮小镇候选 PR [#2434](https://github.com/jinze909/rpg/pull/2434)，候选分支 `codex/pending/m08-linchao-night-town`，失败候选 SHA `896bb65d60fdcd7dcc2f15bee2811f5e926ef81e`。同 SHA Unity ORK P0 [Run #48868680447](https://github.com/jinze909/rpg/actions/runs/48868680447) 失败：Repo rules 已通过；EditMode XML 共 3,512 项，3,511 通过、1 项失败。唯一失败为 `M08LinchaoNightTownLoopTests.NightTownLoopFromTheWorkshopToTheNoticeCapturesGameView`，异常为 `NullReferenceException`，Unity 堆栈报告 `Assets/Game/Tests/Editor/M08LinchaoNightTownLoopTests.cs:52`。P0 wrapper 记录 `tests_exit=2`、`batch_exit=0`；循环测试中断后，验收收集器报告 32 张 M08 必需帧全部缺失。此结果不能作为 M08 流程或画面验收通过。
 - 所有权。失败候选的提交带有 `Claude-Session:` trailer。按 [AGENTS.md](../AGENTS.md) 的会话优先规则，本记录不修改、回退、关闭或覆盖 PR #2434；候选修复由其所属会话继续。
 - 静态审查发现（尚未由 Unity 运行时复现）：
   1. `M08LinchaoNightTown.IsDisposed` 只检查 `disposed || walk == null`；而 `RpgStageWalk.Update()` 在 `stageWorld == null || stageWorld.IsDisposed` 时直接返回。若只有 world 被销毁而 walk 仍存活，`IsWalking` 可能持续为 true，`M06MineCampSceneHost.TickNightTown()` 每帧提前返回，无法进入既有 world-loss recovery。需要在 Walking 状态只销毁 town.World 的回归，断言宿主清理或进入明确的 fallback。
