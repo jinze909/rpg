@@ -147,7 +147,9 @@ namespace Rpg.Runtime
             var resumed = new M06MineCampSceneHost(parent, getInt, setInt);
             try
             {
-                if (point == ReturnStoryResumePoint.ReturnVoyage)
+                if (point == ReturnStoryResumePoint.M07ExtractionNight)
+                    resumed.BeginExtractionNight();
+                else if (point == ReturnStoryResumePoint.ReturnVoyage)
                     resumed.OpenResumedReturnVoyage();
                 else
                     resumed.OpenCampaignEntry();
