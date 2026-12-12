@@ -49,7 +49,7 @@ namespace Rpg.Runtime
         {
             if (party == null) return new RpgBattleTurn(-1, 0, false);
             int slot = ResolveActingEnemyIndex(party);
-            bool choosing = party.ChoosingRescuerIndex >= 0;
+            bool choosing = party.ChoosingMemberIndex >= 0;
             var enemies = party.Enemies;
             if (slot < 0 && !choosing && lastEnemySlot >= 0 && lastEnemySlot < enemies.Count &&
                 enemies[lastEnemySlot] != null && !enemies[lastEnemySlot].Status.IsDead)
@@ -93,9 +93,9 @@ namespace Rpg.Runtime
                 return -1;
             }
 
-            return party.Beast != null && !party.Beast.Status.IsDead &&
-                party.Beast.Actions != null &&
-                (party.Beast.Actions.IsChoosing || IsEnemyTurnAction(party.Beast.Actions.Current))
+            return party.PrimaryEnemy != null && !party.PrimaryEnemy.Status.IsDead &&
+                party.PrimaryEnemy.Actions != null &&
+                (party.PrimaryEnemy.Actions.IsChoosing || IsEnemyTurnAction(party.PrimaryEnemy.Actions.Current))
                 ? 0
                 : -1;
         }
