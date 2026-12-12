@@ -404,5 +404,63 @@ namespace Rpg.Tests.Editor
                 Assert.That(actual.characterCountVisible, Is.EqualTo(unclipped.characterCountVisible), context);
             }
         }
+        [Test]
+        public void BerthExchangeConsequencesFollowPlayerSettingInBothLanguages()
+        {
+            string previousLanguage = RpgUiLocalization.Language;
+            var root = new GameObject("M09 berth choice consequences");
+            var paidRoot = new GameObject("M09 paid shipwright consequences");
+            M09BerthTableView view = null;
+            M09BerthTableView paidView = null;
+            using (new ChoiceConsequencesSetting(false))
+            {
+                ChoiceConsequencesSetting.Clear();
+                try
+                {
+                    RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                    view = new M09BerthTableView(root.transform,
+                        new M09BerthTableSession(), _ => { });
+                    string Label(Button button) => button.GetComponentInChildren<Text>(true).text;
+
+                    Assert.That(RpgChoiceConsequences.Shown, Is.False);
+                    Assert.That(Label(view.HanQiaoButton), Is.EqualTo("找韩峤批民用航次"));
+                    Assert.That(Label(view.ShipwrightButton), Is.EqualTo("找修船匠加铺"));
+                    Assert.That(Label(view.QiQueButton), Is.EqualTo("请祁雀让出载货航次"));
+
+                    RpgChoiceConsequences.Set(true);
+                    Assert.That(Label(view.HanQiaoButton), Is.EqualTo("找韩峤批民用航次（+3 张床，需盖印户籍）"));
+                    Assert.That(Label(view.ShipwrightButton), Is.EqualTo("找修船匠加铺（+2 张床，沈砾教徒弟两天）"));
+                    Assert.That(Label(view.QiQueButton), Is.EqualTo("请祁雀让出载货航次（+3 张床，谈船工分成）"));
+
+                    RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                    Assert.That(Label(view.HanQiaoButton), Is.EqualTo("Ask Han Qiao for a run (+3 berths, stamped papers)"));
+                    Assert.That(Label(view.ShipwrightButton), Is.EqualTo("Shipwright's bunks (+2 berths, Shen Li teaches for two days)"));
+                    Assert.That(Label(view.QiQueButton), Is.EqualTo("Ask Qi Que for her cargo run (+3 berths, crew's cut)"));
+
+                    RpgChoiceConsequences.Set(false);
+                    Assert.That(Label(view.HanQiaoButton), Is.EqualTo("Ask Han Qiao for a run"));
+                    Assert.That(Label(view.ShipwrightButton), Is.EqualTo("Shipwright's bunks"));
+                    Assert.That(Label(view.QiQueButton), Is.EqualTo("Ask Qi Que for her cargo run"));
+
+                    paidView = new M09BerthTableView(paidRoot.transform,
+                        new M09BerthTableSession(shenLiPresent: false), _ => { },
+                        shipwrightFeePaidInWorld: () => true);
+                    Assert.That(paidView.ShipwrightButton.gameObject.activeSelf, Is.True);
+                    Assert.That(Label(paidView.ShipwrightButton), Is.EqualTo("Shipwright's bunks"));
+                    RpgChoiceConsequences.Set(true);
+                    Assert.That(Label(paidView.ShipwrightButton),
+                        Is.EqualTo("Shipwright's bunks (+2 berths, fee already paid)"));
+                }
+                finally
+                {
+                    paidView?.Dispose();
+                    view?.Dispose();
+                    RpgUiLocalization.SetLanguage(previousLanguage);
+                    UnityEngine.Object.DestroyImmediate(paidRoot);
+                    UnityEngine.Object.DestroyImmediate(root);
+                }
+            }
+        }
+
     }
 }
