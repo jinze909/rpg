@@ -111,6 +111,39 @@ namespace Rpg.Tests.Editor
             AssertPortraitCardLayout(RpgUiLocalization.English);
         }
 
+        [Test]
+        public void OnLocationPortraitNextCaptionReachesReadableFloorInBothLanguages()
+        {
+            view = new M02QiQueNightView(root.transform, true, () => { }, onLocation: true);
+            var canvas = view.AuthoredPanel.GetComponentInParent<Canvas>();
+            Assert.That(canvas, Is.Not.Null);
+            view.LayoutForViewportAspect(320f / 800f);
+            view.Pager.FinishAll();
+            view.ProgressButton.onClick.Invoke();
+            Assert.That(view.Night.Stage, Is.EqualTo(M02QiQueNightStage.ConfrontingDebt));
+
+            var nextRect = (RectTransform)view.Pager.NextButton.transform;
+            var nextLabel = view.Pager.NextButton.GetComponentInChildren<Text>(true);
+            foreach (string language in new[] { RpgUiLocalization.English, RpgUiLocalization.Chinese })
+            {
+                RpgUiLocalization.SetLanguage(language);
+                view.Pager.RevealPage();
+                Assert.That(view.Pager.HasMorePages, Is.True, language);
+                Assert.That(nextRect.sizeDelta, Is.EqualTo(new Vector2(144f, 76f)));
+                Assert.That(nextLabel.fontSize, Is.EqualTo(30));
+                Assert.That(nextLabel.resizeTextMaxSize, Is.EqualTo(30));
+                Assert.That(nextLabel.resizeTextForBestFit, Is.False);
+                AssertNativePortraitRender(canvas,
+                    new[] { view.Pager.NextButton },
+                    new[] { (nextLabel, 10, "PagerNextLabel") });
+            }
+
+            view.LayoutForViewportAspect(16f / 9f);
+            Assert.That(nextRect.sizeDelta, Is.EqualTo(new Vector2(64f, 26f)));
+            Assert.That(nextLabel.fontSize, Is.EqualTo(14));
+            Assert.That(nextLabel.resizeTextForBestFit, Is.True);
+        }
+
         private void AssertPortraitCardLayout(string language)
         {
             RpgUiLocalization.SetLanguage(language);

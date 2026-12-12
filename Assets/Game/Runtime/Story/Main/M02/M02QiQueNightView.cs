@@ -192,7 +192,9 @@ namespace Rpg.Runtime
             next.pivot = portrait ? new Vector2(0.75f, 0.78f) : new Vector2(0.5f, 0.5f);
             next.sizeDelta = portrait ? new Vector2(144f, 76f) : new Vector2(64f, 26f);
             Text label = pager.NextButton.GetComponentInChildren<Text>(true);
-            SetType(label, portrait ? 24 : 14, !portrait);
+            SetType(label, portrait ? 30 : 14, !portrait);
+            label.rectTransform.offsetMin = portrait ? new Vector2(6f, 1f) : new Vector2(10f, 2f);
+            label.rectTransform.offsetMax = portrait ? new Vector2(-6f, -1f) : new Vector2(-10f, -2f);
         }
 
         private void ApplyCardLayout(bool portrait)
