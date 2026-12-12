@@ -649,6 +649,36 @@ namespace Rpg.Runtime
                 RpgSaveSealToastDirector.Instance?.ShowToast(SaveSealKind.Saved);
         }
 
+        // Story exits are safe points: silently replace slot 0, then read the
+        // file back before announcing that the automatic checkpoint exists.
+        // Unlike the player's manual Save button, this path never asks for an
+        // overwrite confirmation and never prevents returning to the title.
+        private void SaveCheckpointAfterStoryReturn()
+        {
+            checkpointSaved = false;
+            checkpointReadFailed = false;
+            confirmCheckpointOverwrite = confirmCheckpointLoad = false;
+            if (checkpointLoading || !Maki.Initialized || !ORK.Initialized ||
+                Maki.Game?.Variables == null)
+                return;
+
+            HideCheckpointSeal();
+            var saves = Maki.SaveGame;
+            try
+            {
+                saves.Save(0);
+                checkpointSaved = saves.FileExists(0) && CanReadCheckpoint(saves.LoadFile(0));
+            }
+            catch (System.Exception ex)
+            {
+                Debug.LogWarning("Automatic ORK checkpoint save failed: " + ex.Message);
+            }
+
+            RefreshCheckpointControls();
+            if (checkpointSaved)
+                RpgSaveSealToastDirector.Instance?.ShowToast(SaveSealKind.Saved);
+        }
+
         private static void HideCheckpointSeal()
         {
             var toast = RpgSaveSealToastDirector.Instance;
@@ -1111,6 +1141,7 @@ namespace Rpg.Runtime
                         lastOpeningExitFrame = Time.frameCount;
                         currentMemorial = null;
                         entryCanvas.gameObject.SetActive(true);
+                        SaveCheckpointAfterStoryReturn();
                         RefreshContinueOffer();
                         if (EventSystem.current != null)
                             EventSystem.current.SetSelectedGameObject(DefaultStoryButton.gameObject);
@@ -1119,6 +1150,7 @@ namespace Rpg.Runtime
                 }
                 entryCanvas.gameObject.SetActive(true);
                 RpgInputAdapter.SetEntryContext();
+                SaveCheckpointAfterStoryReturn();
                 RefreshContinueOffer();
                 if (EventSystem.current != null)
                     EventSystem.current.SetSelectedGameObject(DefaultStoryButton.gameObject);
@@ -1201,6 +1233,7 @@ namespace Rpg.Runtime
                 Destroy(finished.gameObject);
             entryCanvas.gameObject.SetActive(true);
             RpgInputAdapter.SetEntryContext();
+            SaveCheckpointAfterStoryReturn();
             RefreshContinueOffer();
             if (EventSystem.current != null)
                 EventSystem.current.SetSelectedGameObject(DefaultStoryButton.gameObject);
