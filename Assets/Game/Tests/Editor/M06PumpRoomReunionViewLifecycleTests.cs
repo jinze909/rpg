@@ -269,19 +269,25 @@ namespace Rpg.Tests.Editor
                     var label = planButtons[i].GetComponentInChildren<Text>();
                     Assert.That(planButtons[i].gameObject.activeInHierarchy, Is.True, planButtons[i].name);
                     Assert.That(planButtons[i].IsInteractable(), Is.True, planButtons[i].name);
-                    Assert.That(rect.sizeDelta, Is.EqualTo(new Vector2(842f, 72f)), planButtons[i].name);
-                    Assert.That(rect.rect.height / 3f, Is.GreaterThanOrEqualTo(24f), planButtons[i].name);
-                    Assert.That(label.fontSize, Is.EqualTo(28), planButtons[i].name);
-                    Assert.That(label.resizeTextMaxSize, Is.EqualTo(28), planButtons[i].name);
+                    Assert.That(rect.sizeDelta, Is.EqualTo(new Vector2(842f, 82f)), planButtons[i].name);
+                    Assert.That(rect.rect.height / 3f, Is.GreaterThanOrEqualTo(26f), planButtons[i].name);
+                    Assert.That(label.fontSize, Is.EqualTo(32), planButtons[i].name);
+                    Assert.That(label.resizeTextMaxSize, Is.EqualTo(32), planButtons[i].name);
+                    Assert.That(label.lineSpacing, Is.EqualTo(0.88f), planButtons[i].name);
+                    string plan = M06PumpRoomReunionSession.FormatPlanLabel((M06RescuePlan)(i + 1), chinese);
+                    int cost = plan.IndexOf(chinese ? '（' : '(');
+                    Assert.That(cost, Is.GreaterThan(0), planButtons[i].name);
+                    Assert.That(label.text, Is.EqualTo(plan.Substring(0, cost).TrimEnd()
+                        + "\n" + plan.Substring(cost)));
                     float top = rect.anchoredPosition.y + rect.rect.height / 2f;
                     float bottom = rect.anchoredPosition.y - rect.rect.height / 2f;
                     Assert.That(top, Is.LessThan(upperEdge), planButtons[i].name);
                     Assert.That(bottom, Is.GreaterThan(-view.Panel.rect.height / 2f), planButtons[i].name);
                     upperEdge = bottom;
-                    choiceLabels[i + 2] = (label, 8, "RescueChoice" + i);
+                    choiceLabels[i + 2] = (label, 10, "RescueChoice" + i);
                 }
 
-                AssertNativePortraitRender(canvas, planButtons, choiceLabels);
+                AssertNativePortraitRender(canvas, planButtons, choiceLabels, exactTwoLineButtons: planButtons);
                 RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "m06-reunion-portrait-plans" + suffix, 320, 800);
 
                 // Restore 16:9 legacy geometry and verify all exact legacy metrics.
@@ -297,6 +303,14 @@ namespace Rpg.Tests.Editor
                 Assert.That(nextLabel.resizeTextMaxSize, Is.EqualTo(14));
                 Assert.That(((RectTransform)view.OfficialHandoverButton.transform).sizeDelta,
                     Is.EqualTo(new Vector2(414f, 36f)));
+                for (int i = 0; i < planButtons.Length; i++)
+                {
+                    var label = planButtons[i].GetComponentInChildren<Text>();
+                    Assert.That(label.fontSize, Is.EqualTo(14));
+                    Assert.That(label.lineSpacing, Is.EqualTo(1f));
+                    Assert.That(label.text,
+                        Is.EqualTo(M06PumpRoomReunionSession.FormatPlanLabel((M06RescuePlan)(i + 1), chinese)));
+                }
                 Assert.That(advanceRect.sizeDelta, Is.EqualTo(new Vector2(222f, 36f)));
                 RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "m06-reunion-legacy-layout" + suffix, 320, 800);
 
@@ -316,7 +330,7 @@ namespace Rpg.Tests.Editor
         private static void AssertNativePortraitRender(
             Canvas canvas,
             Button[] controls,
-            (Text label, int minRenderedPx, string fieldName)[] labels)
+            (Text label, int minRenderedPx, string fieldName)[] labels, Button[] exactTwoLineButtons = null)
         {
             if (SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.Null)
                 return;
@@ -390,6 +404,10 @@ namespace Rpg.Tests.Editor
                     Assert.That(actual.characterCountVisible, Is.GreaterThan(0), fieldName);
                     Assert.That(actual.characterCountVisible, Is.EqualTo(unclipped.characterCountVisible),
                         fieldName + " must render unclipped at portrait size.");
+                    if (exactTwoLineButtons != null &&
+                        Array.Exists(exactTwoLineButtons, b => label.transform.IsChildOf(b.transform)))
+                        Assert.That(actual.lineCount, Is.EqualTo(2),
+                            fieldName + " keeps the decision on one line and its cost on the next.");
                 }
             }
             finally

@@ -195,7 +195,32 @@ namespace Rpg.Runtime
                 portrait ? 842f : 222f, portrait ? 72f : 36f);
             SetType(advanceLabel, portrait ? 28 : 15);
 
+            LayoutRescuePlanChoices();
             pager.Sync();
+        }
+
+        private void LayoutRescuePlanChoices()
+        {
+            bool planning = session.Stage == M06ReunionStage.RescuePlanDecision;
+            for (int i = 0; i < choiceButtons.Length; i++)
+            {
+                var rect = (RectTransform)choiceButtons[i].transform;
+                rect.sizeDelta = new Vector2(rect.sizeDelta.x, portraitLayout ? (planning ? 82f : 72f) : 36f);
+                SetType(choiceLabels[i], portraitLayout ? (planning ? 32 : 28) : 14);
+                // Fit the two lines without dropping the font size on the narrow canvas.
+                choiceLabels[i].lineSpacing = portraitLayout && planning ? 0.88f : 1f;
+            }
+
+            if (!planning)
+                return;
+            bool zh = RpgUiLocalization.Language == RpgUiLocalization.Chinese;
+            for (int i = 0; i < choiceLabels.Length; i++)
+            {
+                string label = M06PumpRoomReunionSession.FormatPlanLabel((M06RescuePlan)(i + 1), zh);
+                int cost = portraitLayout ? label.IndexOf(zh ? '（' : '(') : -1;
+                choiceLabels[i].text = cost > 0
+                    ? label.Substring(0, cost).TrimEnd() + "\n" + label.Substring(cost) : label;
+            }
         }
 
         private static void SetRect(RectTransform rect, float x, float y, float width, float height)
@@ -321,6 +346,7 @@ namespace Rpg.Runtime
                         : string.Empty;
                     break;
             }
+            LayoutRescuePlanChoices();
             if (pager != null)
                 pager.Sync();
         }
