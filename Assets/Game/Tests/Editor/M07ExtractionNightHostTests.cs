@@ -60,6 +60,13 @@ namespace Rpg.Tests.Editor
             view.AdvanceButton.onClick.Invoke();
         }
 
+        private static void ReadCurrentDialogue(M07ExtractionNightView view)
+        {
+            int attempts = 0;
+            while (view.Pager.IsReading && attempts++ < 32)
+                view.Pager.NextButton.onClick.Invoke();
+            Assert.That(view.Pager.IsReading, Is.False, "The current M07 dialogue should finish within 32 pages.");
+        }
         // The roll call commits M07 but keeps the view open for the voyage
         // home; closing its roster (the fourth page) releases the view.
         private static void CompleteReturnVoyage(M07ExtractionNightView view)
@@ -504,12 +511,18 @@ namespace Rpg.Tests.Editor
                 AdvanceToDockRollCall(view);
 
                 ready = false;
+                ReadCurrentDialogue(view);
                 view.LiangForceButton.onClick.Invoke();
+                ReadCurrentDialogue(view);
+                view.LiangForcePersistButton.onClick.Invoke();
+                ReadCurrentDialogue(view);
+                view.AdvanceButton.onClick.Invoke();
                 Assert.That(host.IsCompleted, Is.False);
                 Assert.That(host.ActiveView, Is.Not.Null);
+                Assert.That(view.IsLiangForceResultVisible, Is.True, "A failed readiness check must leave the force consequence available for retry.");
 
                 ready = true;
-                view.LiangForceButton.onClick.Invoke();
+                view.AdvanceButton.onClick.Invoke();
                 Assert.That(host.IsCompleted, Is.True);
                 CompleteReturnVoyage(host.ActiveView);
                 Assert.That(host.ActiveView, Is.Null);
