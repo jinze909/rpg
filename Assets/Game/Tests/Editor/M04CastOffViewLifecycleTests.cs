@@ -150,6 +150,10 @@ namespace Rpg.Tests.Editor
                 Assert.That(((RectTransform)view.CastOffButton.transform).sizeDelta,
                     Is.EqualTo(new Vector2(840f, 84f)));
                 Assert.That(actionLabel.fontSize, Is.EqualTo(32));
+                Assert.That(nextRect.sizeDelta, Is.EqualTo(new Vector2(180f, 72f)));
+                Assert.That(nextLabel.fontSize, Is.EqualTo(30));
+                Assert.That(nextLabel.resizeTextForBestFit, Is.False);
+                Assert.That(nextLabel.preferredHeight, Is.LessThanOrEqualTo(nextRect.sizeDelta.y));
                 AssertNativePortraitRender(canvas,
                     new[] { view.CastOffButton },
                     new[]
@@ -198,6 +202,7 @@ namespace Rpg.Tests.Editor
                 Assert.That(actionLabel.fontSize, Is.EqualTo(16));
                 Assert.That(nextRect.sizeDelta, Is.EqualTo(new Vector2(64f, 26f)));
                 Assert.That(nextLabel.fontSize, Is.EqualTo(14));
+                Assert.That(nextLabel.resizeTextForBestFit, Is.True);
                 RpgFrameCapture.CaptureOverlayCanvasAt(
                     canvas, "m04-cast-off-legacy-layout" + suffix, 960, 540);
 
