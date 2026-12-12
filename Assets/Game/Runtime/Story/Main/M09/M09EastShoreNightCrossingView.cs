@@ -157,6 +157,11 @@ namespace Rpg.Runtime
             ((RectTransform)next.transform).sizeDelta = portrait
                 ? new Vector2(124f, 38f) : new Vector2(64f, 26f);
             SetType(nextLabel, portrait ? 24 : 14);
+            nextLabel.resizeTextForBestFit = !portrait;
+            nextLabel.rectTransform.offsetMin = portrait
+                ? new Vector2(6f, 1f) : new Vector2(10f, 2f);
+            nextLabel.rectTransform.offsetMax = portrait
+                ? new Vector2(-6f, -1f) : new Vector2(-10f, -2f);
             pager.Sync();
         }
 
