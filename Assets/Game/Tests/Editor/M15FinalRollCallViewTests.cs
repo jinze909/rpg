@@ -157,12 +157,13 @@ namespace Rpg.Tests.Editor
                 Assert.That(view.Body.rectTransform.rect.height, Is.EqualTo(320f),
                     "The enlarged tap target must not cost a line of portrait story text.");
                 Assert.That(nextLabel.rectTransform.rect.size, Is.EqualTo(new Vector2(132f, 74f)));
-                Assert.That(nextLabel.fontSize, Is.EqualTo(24));
-                Assert.That(nextLabel.resizeTextMaxSize, Is.EqualTo(24));
+                Assert.That(nextLabel.fontSize, Is.EqualTo(30));
+                Assert.That(nextLabel.resizeTextMaxSize, Is.EqualTo(30));
+                Assert.That(nextLabel.resizeTextForBestFit, Is.False);
                 Assert.That(nextLabel.text, Does.Match(@"^▼ \d+/\d+$"));
                 var nextSettings = nextLabel.GetGenerationSettings(nextLabel.rectTransform.rect.size);
                 nextSettings.resizeTextForBestFit = false;
-                nextSettings.fontSize = 24;
+                nextSettings.fontSize = 30;
                 nextSettings.scaleFactor = 1f;
                 nextSettings.horizontalOverflow = HorizontalWrapMode.Overflow;
                 nextSettings.verticalOverflow = VerticalWrapMode.Overflow;
@@ -261,6 +262,7 @@ namespace Rpg.Tests.Editor
                 Assert.That(next.rect.size, Is.EqualTo(new Vector2(64f, 26f)));
                 Assert.That(nextLabel.fontSize, Is.EqualTo(14));
                 Assert.That(nextLabel.resizeTextMaxSize, Is.EqualTo(14));
+                Assert.That(nextLabel.resizeTextForBestFit, Is.True);
                 Assert.That(nextLabel.rectTransform.rect.size, Is.EqualTo(new Vector2(44f, 22f)));
                 Assert.That(((RectTransform)buttons[0].transform).rect.height, Is.EqualTo(36f));
                 Assert.That(view.Panel.localScale.x, Is.EqualTo(1f).Within(0.001f));
@@ -272,7 +274,7 @@ namespace Rpg.Tests.Editor
                 view.LayoutForViewportAspect(320f / 800f);
                 Assert.That(view.Pager.HasMorePages, Is.False,
                     "Changing viewport after the choice is revealed must not lose the reader's place.");
-                Assert.That(nextLabel.fontSize, Is.EqualTo(24));
+                Assert.That(nextLabel.fontSize, Is.EqualTo(30));
                 Assert.That(submits, Is.Zero);
                 ClickNarrowSteleControl(canvas, buttons, buttons[1], 27.9f);
                 Assert.That(submits, Is.EqualTo(1));
@@ -283,7 +285,7 @@ namespace Rpg.Tests.Editor
                 Assert.That(submits, Is.EqualTo(1), "Rotating the ending cannot re-submit.");
                 Assert.That(view.Heading.fontSize, Is.EqualTo(32));
                 Assert.That(view.Body.fontSize, Is.EqualTo(29));
-                Assert.That(nextLabel.fontSize, Is.EqualTo(24));
+                Assert.That(nextLabel.fontSize, Is.EqualTo(30));
                 Assert.That(((RectTransform)view.CloseEndingButton.transform).rect.height, Is.EqualTo(84f));
             }
             finally
