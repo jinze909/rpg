@@ -117,6 +117,11 @@ namespace Rpg.Runtime
         // The pinned Fusion Pixel face is drawn at 12 px: the spearman cards
         // and the command help use its native size (16 px line height).
         private const int CardTextSize = 12;
+        private const float EnemyCardTextLeft = 30f;
+        private const float EnemyPopupWidth = 26f;
+        private const float EnemyPopupHeight = 28f;
+        private const float EnemyPopupInset = 14.5f;
+        private const int EnemyPopupTextSize = 20;
         private const float PopupSeconds = 0.9f;
         private const float ShakeSeconds = 0.28f;
         private readonly List<DamagePopup> popups = new List<DamagePopup>();
@@ -1869,7 +1874,9 @@ namespace Rpg.Runtime
             card.Width = width;
             rect.anchoredPosition = position;
             rect.sizeDelta = new Vector2(width, height);
-            float textLeft = card.Portrait.enabled ? 30f : 8f;
+            // The portrait gutter also carries the struck enemy's damage cue.
+            // Reserve it even if the portrait sprite is unavailable.
+            float textLeft = EnemyCardTextLeft;
             float textWidth = width - textLeft - 8f;
             float textCenter = -width * 0.5f + textLeft + textWidth * 0.5f;
             card.Portrait.rectTransform.anchoredPosition = new Vector2(-width * 0.5f + 15f, 0f);
@@ -2002,9 +2009,16 @@ namespace Rpg.Runtime
                 return;
             float now = Time.unscaledTime;
             card.ShakeUntil = now + ShakeSeconds;
-            Text label = RpgUiLabels.AddLabel(hud.transform, FormatDamagePopup(damage, braced), braced ? 18 : 22,
+            Text label = RpgUiLabels.AddLabel(hero ? hud.transform : card.Root.transform,
+                FormatDamagePopup(damage, braced), hero ? (braced ? 18 : 22) : EnemyPopupTextSize,
                 hero ? new Color(1f, 0.62f, 0.5f) : new Color(1f, 0.92f, 0.62f),
-                Vector2.zero, new Vector2(hero ? 200f : 90f, 30f));
+                Vector2.zero, hero ? new Vector2(200f, 30f) : new Vector2(EnemyPopupWidth, EnemyPopupHeight));
+            if (!hero && damage >= 10)
+            {
+                label.resizeTextForBestFit = true;
+                label.resizeTextMinSize = 12;
+                label.resizeTextMaxSize = EnemyPopupTextSize;
+            }
             label.gameObject.name = "S00 damage popup";
             label.rectTransform.localScale = new Vector3(uiScale, uiScale, 1f);
             label.font = RpgUiLocalization.PresentationFont(label.font);
@@ -2027,9 +2041,19 @@ namespace Rpg.Runtime
         {
             if (popup.Label == null || popup.SourceCard == null)
                 return;
-            // Keep the same rise and anchor offset relative to the reflowed card.
             StatusCard card = popup.SourceCard;
-            // Offsets are in design units; the card carries the HUD scale.
+            float t = Mathf.Clamp01((now - popup.BornAt) / PopupSeconds);
+            float rise = 1f - (1f - t) * (1f - t);
+            if (!popup.IsHero)
+            {
+                // Inherit the struck card's reflow, shake and scale. Keep the
+                // complete outlined cue to the left of both text rows, and
+                // keep even its highest point on-screen in the wide layout.
+                popup.Label.rectTransform.localScale = Vector3.one;
+                popup.Label.rectTransform.anchoredPosition =
+                    new Vector2(-card.Width * 0.5f + EnemyPopupInset, 4f + 10f * rise);
+                return;
+            }
             float k = card.Root != null ? card.Root.transform.localScale.x : 1f;
             // The hero's number rises above the hero card. On a portrait
             // screen the spearman row stands right on top of that card, so
@@ -2037,13 +2061,8 @@ namespace Rpg.Runtime
             Vector2 heroOffset = portraitLayout
                 ? new Vector2(0f, HeroCardHeight * 0.5f + EnemyCardGap + EnemyCardHeight + EnemyCardGap + 12f)
                 : new Vector2(0f, 44f);
-            Vector2 origin = popup.IsHero
-                ? card.Home + k * heroOffset
-                : card.Home + k * new Vector2(-card.Width * 0.5f + 45f, -10f);
-            float t = Mathf.Clamp01((now - popup.BornAt) / PopupSeconds);
-            float rise = 30f * (1f - (1f - t) * (1f - t));
             popup.Label.rectTransform.localScale = new Vector3(k, k, 1f);
-            popup.Label.rectTransform.anchoredPosition = origin + new Vector2(0f, k * rise);
+            popup.Label.rectTransform.anchoredPosition = card.Home + k * heroOffset + new Vector2(0f, k * 30f * rise);
         }
 
         private void AnimateFeedback(float now)
