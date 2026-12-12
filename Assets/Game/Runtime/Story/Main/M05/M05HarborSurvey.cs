@@ -89,14 +89,15 @@ namespace Rpg.Runtime
             return button;
         }
 
-        internal bool Tick(float seconds)
+        internal bool Tick(float seconds) => Tick(seconds, RpgInputAdapter.ReadWorldMap());
+
+        internal bool Tick(float seconds, RpgMapInputFrame frame)
         {
             if (disposed || root == null || hud == null || prompt == null || Session.IsDisposed || Session.JournalPanel.IsDisposed ||
                 Session.MinimapHud.IsDisposed || Session.Host.HeroVisual.IsDisposed ||
                 read(M05LandingFacts.ArrivalSequenceKey) != arrival || read(M05LandingFacts.ConfirmedKey) != 1)
                 return false;
 
-            RpgMapInputFrame frame = RpgInputAdapter.ReadWorldMap();
             // Start/Tab opens the journal on this outing. M expands the chart.
             bool journal = journalRequested || frame.ToggleOverviewMapPressed ||
                 frame.RequestedModalToggle == RpgMapModalKind.QuestJournal;

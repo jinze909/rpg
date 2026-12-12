@@ -1,12 +1,8 @@
 using System;
-using System.Collections;
 using System.Collections.Generic;
 using NUnit.Framework;
 using Rpg.Runtime;
-using UnityEditor.SceneManagement;
 using UnityEngine;
-using UnityEngine.InputSystem;
-using UnityEngine.TestTools;
 
 namespace Rpg.Tests.Editor
 {
@@ -56,43 +52,20 @@ namespace Rpg.Tests.Editor
             Assert.That(Vector2.Distance(host.PlayerPosition, target), Is.LessThan(0.5f));
         }
 
-        private static void Press(
-            InputTestFixture input, Keyboard keyboard, M05RedSaltHarborSceneHost scene, Key key)
+        [Test]
+        public void SurveyModalHotkeysSwitchAnOpenJournalWithoutResumingMovement()
         {
-            input.Press(keyboard[key]);
-            InputSystem.Update();
-            scene.Tick(0f);
-            input.Release(keyboard[key]);
-            InputSystem.Update();
-            scene.Tick(0f);
-        }
+            GameObject root = new GameObject("M05 survey modal-switch regression");
+            GameObject cameraObject = new GameObject("M05 survey modal-switch camera", typeof(Camera));
+            Camera camera = cameraObject.GetComponent<Camera>();
+            camera.orthographic = true;
 
-        [UnityTest]
-        public IEnumerator SurveyModalHotkeysSwitchAnOpenJournalWithoutResumingMovement()
-        {
-            EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
-            yield return new EnterPlayMode(expectDomainReload: true);
-            yield return null;
-
-            // InputTestFixture requires Play Mode with a fresh domain so it
-            // owns the input runtime before RpgInputAdapter loads RpgControls.
-            var input = new InputTestFixture();
-            input.Setup();
-            GameObject root = null;
-            GameObject cameraObject = null;
+            var values = new Dictionary<string, int>();
+            Func<string, int> read = Reader(values);
+            Action<string, int> write = (key, value) => values[key] = value;
             M05RedSaltHarborSceneHost scene = null;
             try
             {
-                root = new GameObject("M05 survey modal-switch regression");
-                cameraObject = new GameObject("M05 survey modal-switch camera", typeof(Camera));
-                Camera camera = cameraObject.GetComponent<Camera>();
-                camera.orthographic = true;
-
-                var values = new Dictionary<string, int>();
-                Func<string, int> read = Reader(values);
-                Action<string, int> write = (key, value) => values[key] = value;
-
-                Keyboard keyboard = InputSystem.AddDevice<Keyboard>();
                 SeedVerifiedLanding(read, write);
                 scene = new M05RedSaltHarborSceneHost(
                     root.transform, camera, read, write, _ => { }, () => { });
@@ -103,13 +76,17 @@ namespace Rpg.Tests.Editor
                 Assert.That(survey, Is.Not.Null);
                 Assert.That(RpgInputAdapter.IsWorldMapContextActive, Is.True);
 
-                Press(input, keyboard, scene, Key.Tab);
+                scene.StepSurvey(new RpgMapInputFrame { ToggleOverviewMapPressed = true }, 0f);
                 Assert.That(survey.JournalPanel.IsVisible, Is.True);
                 Assert.That(survey.JournalPanel.CurrentTab,
                     Is.EqualTo(RpgQuestJournalTab.ActiveQuests));
 
                 Vector2 beforeTravelHotkey = survey.Host.PlayerPosition;
-                Press(input, keyboard, scene, Key.T);
+                scene.StepSurvey(new RpgMapInputFrame
+                {
+                    RequestedModalToggle = RpgMapModalKind.FastTravelBeacons,
+                    Move = Vector2.right
+                }, 0.5f);
                 Assert.That(survey.JournalPanel.IsVisible, Is.True);
                 Assert.That(survey.JournalPanel.CurrentTab,
                     Is.EqualTo(RpgQuestJournalTab.FastTravelBeacons));
@@ -117,12 +94,15 @@ namespace Rpg.Tests.Editor
                 Assert.That(survey.Host.PlayerPosition, Is.EqualTo(beforeTravelHotkey),
                     "Switching journal tabs must not leak the same input frame into movement.");
 
-                Press(input, keyboard, scene, Key.M);
+                scene.StepSurvey(new RpgMapInputFrame
+                {
+                    RequestedModalToggle = RpgMapModalKind.WorldAtlas
+                }, 0f);
                 Assert.That(survey.JournalPanel.IsVisible, Is.False);
                 Assert.That(survey.MinimapHud.IsOverviewMode, Is.True);
                 Assert.That(scene.ActiveSurvey, Is.SameAs(survey));
 
-                Press(input, keyboard, scene, Key.Escape);
+                scene.StepSurvey(new RpgMapInputFrame { CloseModalPressed = true }, 0f);
                 Assert.That(survey.MinimapHud.IsOverviewMode, Is.False);
                 Assert.That(scene.ActiveSurvey, Is.SameAs(survey));
                 Assert.That(RpgInputAdapter.IsWorldMapContextActive, Is.True);
@@ -130,11 +110,9 @@ namespace Rpg.Tests.Editor
             finally
             {
                 scene?.Dispose();
-                if (root != null) UnityEngine.Object.Destroy(root);
-                if (cameraObject != null) UnityEngine.Object.Destroy(cameraObject);
-                input.TearDown();
+                if (root != null) UnityEngine.Object.DestroyImmediate(root);
+                if (cameraObject != null) UnityEngine.Object.DestroyImmediate(cameraObject);
             }
-            yield return new ExitPlayMode();
         }
     }
 }
