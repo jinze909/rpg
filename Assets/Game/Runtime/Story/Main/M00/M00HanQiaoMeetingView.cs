@@ -144,9 +144,9 @@ namespace Rpg.Runtime
             heading.font = font;
             dialogue.font = font;
             continueLabel.font = font;
-            heading.text = chinese ? "石碑后的小屋" : "BEHIND THE MEMORIAL";
+            heading.text = RpgUiLocalization.Get("m00.meeting.heading");
             dialogue.text = CurrentBeat.Text;
-            continueLabel.text = chinese ? "继续" : "Continue";
+            continueLabel.text = RpgUiLocalization.Get("m00.meeting.continue");
 
             for (int i = 0; i < choices.Length; i++)
             {

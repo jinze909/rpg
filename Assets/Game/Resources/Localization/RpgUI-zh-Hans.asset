@@ -1950,6 +1950,14 @@ MonoBehaviour:
     m_Localized: "奶奶……这人是真的吗？"
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955267818
+    m_Localized: "石碑后的小屋"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267819
+    m_Localized: "继续"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
