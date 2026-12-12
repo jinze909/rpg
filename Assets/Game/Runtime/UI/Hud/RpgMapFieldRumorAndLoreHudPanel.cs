@@ -70,6 +70,7 @@ namespace Rpg.Runtime
         public string NearestUndiscoveredLabelZh => _nearestUndiscoveredLabelZh;
         public int DisplayedRowCount => _spawnedRows.Count;
         public string HeaderText => _headerText != null ? _headerText.text : string.Empty;
+        public string ProgressText => _progressText != null ? _progressText.text : string.Empty;
         public string StatusText => _statusText != null ? _statusText.text : string.Empty;
 
         public RpgMapFieldRumorAndLoreHudPanel(
@@ -327,8 +328,8 @@ namespace Rpg.Runtime
 
             if (_activeTab == RpgMapRumorLoreTab.FieldRumors)
             {
-                float rowHeight = _isNarrowPortraitLayout ? 180f : 42f;
-                float spacing = _isNarrowPortraitLayout ? 18f : 5f;
+                float rowHeight = _isNarrowPortraitLayout ? 180f : 46f;
+                float spacing = _isNarrowPortraitLayout ? 18f : 4f;
                 int rowIndex = 0;
 
                 if (livingWorld.TryFindNearestUnheardRumorNpc(playerPos, out RpgFieldNpcDef nearestNpc, out float nearestDist))
