@@ -112,6 +112,14 @@ namespace Rpg.Tests.Editor
 
                         RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                         LiangButton(view, choice).onClick.Invoke();
+                        if (choice == M07LiangChoice.ForcedToBoard)
+                        {
+                            Assert.That(view.IsLiangForceConfrontationVisible, Is.True);
+                            Assert.That(PageText(view, RpgUiLocalization.Chinese), Does.Contain("沈砾"));
+                            view.LiangForcePersistButton.onClick.Invoke();
+                            Assert.That(view.IsLiangForceResultVisible, Is.True);
+                            view.AdvanceButton.onClick.Invoke();
+                        }
                         Assert.That(view.Session.Stage, Is.EqualTo(M07ExtractionStage.ReturnVoyage));
                         Assert.That(view.Session.VoyagePage, Is.EqualTo(M07ReturnVoyagePage.CastOff));
 

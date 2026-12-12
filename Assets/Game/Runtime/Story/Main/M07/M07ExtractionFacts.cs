@@ -194,6 +194,20 @@ namespace Rpg.Runtime
             return raw == 0 || raw == expected;
         }
 
+        private static bool HasRequiredAdditionalBerths(
+            M07ExtractionRecord record, Func<string, int> getInt)
+        {
+            int requiredAdditionalBerths =
+                (record.YidaChoice == M07YidaChoice.TakeAlong ? 1 : 0) +
+                (record.LiangChoice == M07LiangChoice.StayOnIsland ? 0 : 1);
+            if (requiredAdditionalBerths == 0)
+                return true;
+
+            return M07AggregateDockCapacity.TryRead(
+                    getInt, out M07AggregateDockCapacity capacity) &&
+                capacity.RemainingAdditionalBerths(0) >= requiredAdditionalBerths;
+        }
+
         public static bool CanRecord(M07ExtractionRecord record, Func<string, int> getInt)
         {
             // A voyage-home marker without a confirmed extraction belongs to
@@ -203,6 +217,7 @@ namespace Rpg.Runtime
                 HasOrphanedM08SuccessorFacts(getInt))
                 return false;
             return IsValidRecord(record, getInt) &&
+                HasRequiredAdditionalBerths(record, getInt) &&
                 CompatiblePending(getInt, ExecutedRouteKey, (int)record.ExecutedRoute) &&
                 CompatiblePending(getInt, PumpStateKey, (int)record.PumpState) &&
                 CompatiblePending(getInt, RouteCostsKey, (int)record.RouteCosts) &&

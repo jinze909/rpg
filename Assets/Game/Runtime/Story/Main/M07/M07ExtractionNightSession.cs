@@ -79,15 +79,6 @@ namespace Rpg.Runtime
         {
         }
 
-        // Authored previews and focused tests may supply a capacity snapshot
-        // only when it was read from the same verified M04/M05 facts.
-        public M07ExtractionNightSession(
-            M06ReunionRecord m06Record, M07AggregateDockCapacity dockCapacity)
-            : this(m06Record, null)
-        {
-            DockCapacity = dockCapacity;
-        }
-
         private M07ExtractionNightSession(
             M06ReunionRecord m06Record, int? arrivalSequence, bool aYuanAboard = false)
         {

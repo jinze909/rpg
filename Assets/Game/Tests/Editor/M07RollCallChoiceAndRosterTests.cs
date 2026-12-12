@@ -8,11 +8,14 @@ namespace Rpg.Tests.Editor
 {
     public sealed class M07RollCallChoiceAndRosterTests
     {
-        private static M07AggregateDockCapacity VerifiedDockCapacity(int readyRescueBerths)
+        private static Func<string, int> Reader(Dictionary<string, int> values) =>
+            key => values.TryGetValue(key, out int value) ? value : 0;
+
+        private static Dictionary<string, int> SeedVerifiedM06(
+            M06RescuePlan plan, int readyRescueBerths)
         {
             var values = new Dictionary<string, int>();
-            Func<string, int> read = key =>
-                values.TryGetValue(key, out int value) ? value : 0;
+            Func<string, int> read = Reader(values);
             Action<string, int> write = (key, value) => values[key] = value;
 
             var manifest = new M04DepartureManifest(
@@ -29,20 +32,32 @@ namespace Rpg.Tests.Editor
             Assert.That(FogListeningFacts.TryRecord(fog, write), Is.True);
             Assert.That(M05LandingFacts.TryRecord(
                 new M05LandingReport(3, readyRescueBerths, true, true), read, write), Is.True);
-            Assert.That(M07AggregateDockCapacity.TryRead(
-                read, out M07AggregateDockCapacity capacity), Is.True);
-            return capacity;
+            Assert.That(M05LettersFacts.TryRecord(
+                M05LetterDecision.TakePacket, read, write), Is.True);
+            foreach (M06FamilyLetterRecipient recipient in new[]
+            {
+                M06FamilyLetterRecipient.TaoJi,
+                M06FamilyLetterRecipient.LedgerMiner,
+                M06FamilyLetterRecipient.PendingMiner
+            })
+                Assert.That(M06FamilyLetterDeliveryFacts.TryRecord(recipient, read, write), Is.True);
+
+            Assert.That(M06RescuePlanFacts.TryRecord(
+                new M06ReunionRecord(
+                    plan, reportedUsableCapacity: true,
+                    letterDelivery: M06LetterDeliveryOutcome.DeliveredWithPending,
+                    retaliationHistoryHeard: true),
+                read, write), Is.True);
+            return values;
         }
 
         private static M07ExtractionNightSession AtDockRollCall(
             M06RescuePlan plan, int readyRescueBerths = 10)
         {
-            var m06 = new M06ReunionRecord(
-                plan, reportedUsableCapacity: true,
-                letterDelivery: M06LetterDeliveryOutcome.NotCarried,
-                retaliationHistoryHeard: true);
-            var session = new M07ExtractionNightSession(
-                m06, VerifiedDockCapacity(readyRescueBerths));
+            var values = SeedVerifiedM06(plan, readyRescueBerths);
+            Func<string, int> read = Reader(values);
+            Assert.That(M07ExtractionNightSession.TryCreateFromSavedFacts(
+                read, out M07ExtractionNightSession session), Is.True);
             session.ExecuteRoute(blockedInField: false, boardedFirstBatchCount: 4);
             session.AdvanceTunnelOpening();
             session.ResolveRusConfrontation(M07RusFate.Fled, M07LedgerState.Preserved);
