@@ -331,6 +331,9 @@ namespace Rpg.Editor
             ("m00.meeting.choice.bridge_broke", "The report says the enemy burned the bridge. But I remember the bridge broke first.", "战报说桥被敌军烧了。可我记得，桥是先断的。"),
             ("m00.meeting.choice.find_ship", "Find a ship first. I want to go to Red Salt.", "先弄船。我要去赤盐。"),
             ("m00.meeting.closing", "Han Qiao is still for a beat.\nHan Qiao: 'We'll talk about the ship at the harbor office tomorrow. Tonight, go see Aunt Jiang in West Lane. You left her as your emergency contact twelve years ago; she's been receiving the death benefits in your name ever since.'\nHe gets up to pour tea and stands with his back to you, waiting on water that hasn't boiled.\nHis ransom ledger lies open on the table under an empty bowl. On the last page your name has been inked out, written back in, and inked out again.\nThe kettle boils. Han Qiao doesn't turn around.", "韩峤停了一拍。\n韩峤：“船的事，明天来港务署谈。你今晚先去西巷看一眼姜婶——十二年前你留的紧急联系人是她，抚恤一直发在她手里。”\n他起身去倒茶，背对着你。水还没开，他就站在炉子边等。\n桌上，他的赎俘账册摊开着，压在一只空碗底下。最后一页，你的名字被墨涂过，涂了又写，写了又涂。\n炉子上的水开了。韩峤没有回头。"),
+            // Han Qiao meeting view heading and button (tools/localization/strings/m00_meeting_view.json).
+            ("m00.meeting.heading", "BEHIND THE MEMORIAL", "石碑后的小屋"),
+            ("m00.meeting.continue", "Continue", "继续"),
             // Pause-menu text speed captions (RpgTextSpeed.Caption).
             // Source of truth: tools/localization/strings/m00_memorial_square.json.
             ("m00.memorial.chapter.title", "Your Name Carved in Stone", "你的名字刻在石头上"),
@@ -434,6 +437,11 @@ namespace Rpg.Editor
             ("m01.west_lane.outcome.public_witness_warning", "Aunt Jiang glances toward the mouth of the lane.\nAunt Jiang: \"So many heads turned in the square today. Be careful.\"", "姜婶（往巷口看了一眼）：“今天那么多人回过头，你当心点。”"),
             ("m01.west_lane.outcome.missing_return", "You rest your hand on the lid. You don't open it, and you don't push it back.\nYou: \"Leave the box for now. Tomorrow I'll talk to Han Qiao about changing my record to 'missing, returned', and settle the pension slowly as back pay.\"\nAunt Jiang: \"Words on official paper don't change that easily. Go that way and you'll need something to bargain with Lord Han first.\"\nEven as she says it, she closes the lid gently and tucks the note further in so the wind won't take it.\nAunt Jiang: \"The noodles are going soggy. Eat before you go.\"\nYou eat a bowl in the yard. Xiaodou sits on the doorstep watching you eat, watching your left hand guard the rim of the bowl. She doesn't ask, and you don't explain.", "你把手按在铁盒的盖子上，没有打开，也没有推回去。\n你：“先别动铁盒。明天我去找韩峤谈，看能不能改登记成‘失踪归还’，这笔抚恤当成迟到的补偿，慢慢清算。”\n姜婶：“官面上的字哪那么容易改？你要走这条路，怕是得先拿到能跟韩大人讲条件的把柄。”\n她嘴上这么说，手却把盒盖轻轻合上，又把那张字条往里塞了塞，免得被风吹走。\n姜婶：“面要坨了。吃了再走。”\n你在院里吃了一碗面。小豆坐在门槛上，一直看你吃，看你左手护着碗沿。她没问，你也没解释。"),
             ("m01.west_lane.outcome.leave", "You stand up without touching the iron box.\nAunt Jiang: \"If you can't decide, go and sleep on it. The box isn't going anywhere.\"\nWhen you step out of the yard, Xiaodou is still holding the door frame, watching you.", "你站起身，没有碰那只铁盒。\n姜婶：“想不好，就先回去睡一觉。盒子在这儿，跑不了。”\n你走出院门的时候，小豆还扒着门框看你。"),
+            // Xiaodou's greeting inside the West Lane iron-box page (M01HomecomingResponse).
+            // Source of truth: tools/localization/strings/m01_xiaodou_greeting.json.
+            ("m01.xiaodou_greeting.answered", "Grandma... is this the person who answered the roll call in the square today?", "奶奶……这就是今天在广场上应声的那个人？"),
+            ("m01.xiaodou_greeting.prompted", "Grandma... is this the person who prompted my lines from below the stage today?", "奶奶……这就是今天在台下帮我提词的那个人？"),
+            ("m01.xiaodou_greeting.unknown", "Grandma... is this person really here?", "奶奶……这人是真的吗？"),
         };
 
         public static void Prepare()

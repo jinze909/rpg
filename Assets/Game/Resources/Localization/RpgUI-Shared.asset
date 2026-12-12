@@ -1939,6 +1939,66 @@ MonoBehaviour:
     m_Key: m01.dock.action.leave
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955267815
+    m_Key: m01.xiaodou_greeting.answered
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267816
+    m_Key: m01.xiaodou_greeting.prompted
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267817
+    m_Key: m01.xiaodou_greeting.unknown
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267818
+    m_Key: m00.meeting.heading
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267819
+    m_Key: m00.meeting.continue
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267820
+    m_Key: walk.m08.night.goal
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267821
+    m_Key: walk.m08.rest.arrive
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267822
+    m_Key: walk.m08.quay.goal
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267823
+    m_Key: walk.m08.quay.arrive
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267824
+    m_Key: walk.m08.board.goal
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267825
+    m_Key: walk.m08.board.arrive
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267826
+    m_Key: walk.m08.rest.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267827
+    m_Key: walk.m08.rest.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267828
+    m_Key: walk.m08.refusal.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267829
+    m_Key: walk.m08.card.continue
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

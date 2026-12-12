@@ -1,0 +1,5 @@
+{
+  "m01.xiaodou_greeting.answered": {"en": "Grandma... is this the person who answered the roll call in the square today?", "zh": "奶奶……这就是今天在广场上应声的那个人？"},
+  "m01.xiaodou_greeting.prompted": {"en": "Grandma... is this the person who prompted my lines from below the stage today?", "zh": "奶奶……这就是今天在台下帮我提词的那个人？"},
+  "m01.xiaodou_greeting.unknown": {"en": "Grandma... is this person really here?", "zh": "奶奶……这人是真的吗？"}
+}
