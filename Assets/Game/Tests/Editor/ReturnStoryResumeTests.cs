@@ -146,7 +146,17 @@ namespace Rpg.Tests.Editor
                 Is.EqualTo(ReturnStoryResumePoint.None));
 
             Dictionary<string, int> m06Only = SeedVerifiedM06(M06RescuePlan.OfficialHandover);
-            Assert.That(ReturnStoryResume.Evaluate(Reader(m06Only)), Is.EqualTo(ReturnStoryResumePoint.None));
+            Assert.That(ReturnStoryResume.Evaluate(Reader(m06Only)),
+                Is.EqualTo(ReturnStoryResumePoint.M07ExtractionNight));
+
+            // Missing M05 landing or orphaned M08+ facts must still refuse resume.
+            var m06WithoutLanding = new Dictionary<string, int>(m06Only);
+            m06WithoutLanding[M05LandingFacts.ConfirmedKey] = 0;
+            Assert.That(ReturnStoryResume.Evaluate(Reader(m06WithoutLanding)), Is.EqualTo(ReturnStoryResumePoint.None));
+
+            var m06WithOrphanM08 = new Dictionary<string, int>(m06Only);
+            m06WithOrphanM08[M08DockTruthFacts.ShenRelationResponseKey] = 2;
+            Assert.That(ReturnStoryResume.Evaluate(Reader(m06WithOrphanM08)), Is.EqualTo(ReturnStoryResumePoint.None));
 
             // Leftover fields (and even a voyage marker) without a confirmed record.
             m06Only[M07ExtractionFacts.ExecutedRouteKey] = 1;
@@ -603,6 +613,48 @@ namespace Rpg.Tests.Editor
                 ledger.CloseButton.onClick.Invoke();
                 Assert.That(exits, Is.EqualTo(1));
                 Assert.That(host.IsDisposed, Is.True);
+            }
+            finally
+            {
+                host?.Dispose();
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
+        public void ResumedExtractionNightOpensWithoutCampAndKeepsOfferWhenLeftEarly()
+        {
+            Dictionary<string, int> values = SeedVerifiedM06(M06RescuePlan.OfficialHandover);
+            Func<string, int> read = Reader(values);
+            Action<string, int> write = (k, v) => values[k] = v;
+            var root = new GameObject("Resumed extraction night");
+            M06MineCampSceneHost host = null;
+            try
+            {
+                int exits = 0;
+                Assert.That(ReturnStoryResume.Evaluate(read),
+                    Is.EqualTo(ReturnStoryResumePoint.M07ExtractionNight));
+                Assert.That(M06MineCampSceneHost.TryCreateResume(root.transform,
+                    ReturnStoryResumePoint.M07ExtractionNight, read, write, () => exits++, out host), Is.True);
+                Assert.That(host.Exploration, Is.Null);
+                Assert.That(host.CameraRig, Is.Null);
+                M07ExtractionNightView view = host.ActiveExtractionNight.ActiveView;
+                Assert.That(view, Is.Not.Null);
+                Assert.That(view.Session.Stage, Is.EqualTo(M07ExtractionStage.RouteExecution));
+                var saved = new Dictionary<string, int>(values);
+
+                Assert.That(host.OpenPause(), Is.True);
+                BackdatePauseFrames(host);
+                Button quit = PauseButton(root, "Story pause return");
+                quit.onClick.Invoke();
+                BackdatePauseFrames(host);
+                quit.onClick.Invoke();
+
+                Assert.That(exits, Is.EqualTo(1));
+                Assert.That(view.IsDisposed, Is.True);
+                Assert.That(values, Is.EquivalentTo(saved), "Leaving M07 before roll call writes nothing.");
+                Assert.That(ReturnStoryResume.Evaluate(read),
+                    Is.EqualTo(ReturnStoryResumePoint.M07ExtractionNight));
             }
             finally
             {

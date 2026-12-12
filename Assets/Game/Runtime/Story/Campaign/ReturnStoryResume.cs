@@ -6,7 +6,7 @@ namespace Rpg.Runtime
     /// <summary>Where the title's Continue picks the story up again.</summary>
     public enum ReturnStoryResumePoint
     {
-        /// <summary>Nothing to continue: no verified M07 extraction record.</summary>
+        /// <summary>Nothing to continue: no verified M06 rescue plan or M07 extraction record.</summary>
         None = 0,
         /// <summary>
         /// The extraction is saved but the voyage home (M07 section 四) was
@@ -15,7 +15,13 @@ namespace Rpg.Runtime
         /// </summary>
         ReturnVoyage = 1,
         /// <summary>The voyage home is recorded: open the post-M07 campaign entry.</summary>
-        CampaignEntry = 2
+        CampaignEntry = 2,
+        /// <summary>
+        /// The M06 rescue plan and M05 landing are verified and M07 extraction
+        /// night has not yet committed (with no torn M07 or M08+ successor
+        /// facts): pick up at M07 extraction night without rebuilding the camp.
+        /// </summary>
+        M07ExtractionNight = 3
     }
 
     /// <summary>
@@ -36,24 +42,38 @@ namespace Rpg.Runtime
 
         public static ReturnStoryResumePoint Evaluate(Func<string, int> getInt)
         {
-            if (getInt == null ||
-                !M07ExtractionFacts.TryRead(getInt, out M07ExtractionRecord? m07) ||
-                !m07.HasValue)
+            if (getInt == null)
                 return ReturnStoryResumePoint.None;
 
-            // An unknown marker, or Tao Ji at the rudder although the roll
-            // call did not rescue her, is a torn save: nothing to continue.
-            if (!M07ExtractionFacts.TryReadReturnVoyage(getInt, out M07ReturnVoyageOutcome voyage))
+            if (M07ExtractionFacts.TryRead(getInt, out M07ExtractionRecord? m07) && m07.HasValue)
+            {
+                // An unknown marker, or Tao Ji at the rudder although the roll
+                // call did not rescue her, is a torn save: nothing to continue.
+                if (!M07ExtractionFacts.TryReadReturnVoyage(getInt, out M07ReturnVoyageOutcome voyage))
+                    return ReturnStoryResumePoint.None;
+
+                if (voyage == M07ReturnVoyageOutcome.NotPlayed)
+                    return M07ExtractionNightSession.TryCreateReturnVoyageFromSavedFacts(getInt, out _)
+                        ? ReturnStoryResumePoint.ReturnVoyage
+                        : ReturnStoryResumePoint.None;
+
+                // The recorded voyage proves a readable extraction; the campaign
+                // entry itself routes to the next chapter or the story ledger.
+                return ReturnStoryResumePoint.CampaignEntry;
+            }
+
+            // Leaving M07 before the dock roll call commits keeps the verified
+            // M06 rescue plan and M05 landing intact. Refuse torn M07 fields or
+            // orphaned M08+ successor keys so corrupted saves still fail closed.
+            if (M07ExtractionFacts.HasAnyPersistedFacts(getInt) ||
+                M07ExtractionFacts.HasOrphanedM08SuccessorFacts(getInt) ||
+                !M05LandingFacts.TryRead(getInt, out M05LandingReport? landing) ||
+                !landing.HasValue)
                 return ReturnStoryResumePoint.None;
 
-            if (voyage == M07ReturnVoyageOutcome.NotPlayed)
-                return M07ExtractionNightSession.TryCreateReturnVoyageFromSavedFacts(getInt, out _)
-                    ? ReturnStoryResumePoint.ReturnVoyage
-                    : ReturnStoryResumePoint.None;
-
-            // The recorded voyage proves a readable extraction; the campaign
-            // entry itself routes to the next chapter or the story ledger.
-            return ReturnStoryResumePoint.CampaignEntry;
+            return M07ExtractionNightSession.TryCreateFromSavedFacts(getInt, out _)
+                ? ReturnStoryResumePoint.M07ExtractionNight
+                : ReturnStoryResumePoint.None;
         }
     }
 }
