@@ -76,7 +76,12 @@ namespace Rpg.Tests.Editor
                     { kb.escapeKey, pad.buttonEast })
                 {
                     yield return null;
+                    // The fixture queues events in Play Mode. Pump the
+                    // device once before the manual story tick, in the same
+                    // update in which UI Cancel.WasPressedThisFrame is true.
                     input.Press(cancel);
+                    InputSystem.Update();
+                    Assert.That(cancel.isPressed, Is.True, cancel.path);
                     scene.Tick(0.016f);
                     Assert.That(scene.IsPaused, Is.True, cancel.path);
                     Assert.That(RpgInputAdapter.IsUiContextActive, Is.True);
@@ -84,6 +89,7 @@ namespace Rpg.Tests.Editor
                     map.ProcessInputFrame(left, 0.5f);
                     Assert.That(route.Position, Is.EqualTo(stopped));
                     input.Release(cancel);
+                    InputSystem.Update();
                     yield return null;
                     root.GetComponentsInChildren<Button>().Single(b =>
                         b.name == "Story pause continue").onClick.Invoke();

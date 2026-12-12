@@ -102,7 +102,7 @@ namespace Rpg.Runtime
                 32, 216, 38);
 
             // Render at the native 16 pixels per tile with a point sampler.
-            float zoom = narrow ? 2f : 3f;
+            const float zoom = 2f;
             int w = Mathf.RoundToInt(size.x / zoom);
             int h = Mathf.RoundToInt((size.y - top - bottom) / zoom);
             ReleaseTarget();
