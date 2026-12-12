@@ -170,10 +170,14 @@ namespace Rpg.Runtime
 
         private bool LiveSceneStillMatches()
         {
-            if (session == null ||
-                !M02OfficialDockFacts.TryReadEffective(
+            if (session == null)
+                return false;
+            // Only a selected Han Qiao voyage depends on this upstream paper.
+            // A later unrelated registration change must not block other deals.
+            if (session.OfficialLivingRegistrationRequired &&
+                (!M02OfficialDockFacts.TryReadEffective(
                     getInt, out bool currentOfficialRegistrationEffective) ||
-                currentOfficialRegistrationEffective != session.OfficialRegistrationEffective)
+                 !currentOfficialRegistrationEffective))
                 return false;
 
             return !disposed && atSecondBatchTable() &&
