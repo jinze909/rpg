@@ -775,7 +775,8 @@ namespace Rpg.Tests.Editor
                 Is.EqualTo(ReturnStoryResumePoint.None));
 
             var corruptVisit = new Dictionary<string, int>(landingOnly);
-            corruptVisit[M05HarborVisitFacts.VisitedMaskKey] = 1;
+            corruptVisit[M05HarborVisitFacts.VisitedMaskKey] =
+                M05HarborVisitFacts.AllBeatsMask + 1;
             Assert.That(ReturnStoryResume.Evaluate(Reader(corruptVisit)),
                 Is.EqualTo(ReturnStoryResumePoint.None));
 
