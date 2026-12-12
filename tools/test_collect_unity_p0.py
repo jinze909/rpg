@@ -1611,6 +1611,10 @@ class TrialSceneIndependentFullSuiteTests(unittest.TestCase):
         png = b"\x89PNG\r\n\x1a\n" + b"\x00" * 8 + struct.pack(">II", 960, 540)
         for filename in M06_STORY_FRAMES:
             (evidence / "story" / filename).write_bytes(png + b"\x00" * 1024)
+        for filename, width, height in M07_PORTRAIT_FRAMES:
+            (evidence / "story" / filename).write_bytes(
+                b"\x89PNG\r\n\x1a\n" + b"\x00" * 8 + struct.pack(">II", width, height) +
+                b"\x00" * 1024)
         for filename, width, height in TITLE_CONTINUE_FRAMES:
             (evidence / "story" / filename).write_bytes(
                 b"\x89PNG\r\n\x1a\n" + b"\x00" * 8 + struct.pack(">II", width, height) +
