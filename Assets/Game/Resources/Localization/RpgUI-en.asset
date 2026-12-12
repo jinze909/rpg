@@ -1994,6 +1994,14 @@ MonoBehaviour:
     m_Localized: "Continue"
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955267828
+    m_Localized: "BEHIND THE MEMORIAL"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267829
+    m_Localized: "Continue"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
