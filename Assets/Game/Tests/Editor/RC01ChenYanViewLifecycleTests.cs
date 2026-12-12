@@ -389,6 +389,7 @@ namespace Rpg.Tests.Editor
                 Assert.That(nextRect.sizeDelta, Is.EqualTo(new Vector2(180f, 72f)));
                 Assert.That(nextLabel.fontSize, Is.EqualTo(30));
                 Assert.That(nextLabel.resizeTextMaxSize, Is.EqualTo(30));
+                Assert.That(nextLabel.resizeTextForBestFit, Is.False);
                 Assert.That(view.Pager.IsReading, Is.True);
 
                 AssertNativePortraitRender(canvas,
@@ -445,6 +446,7 @@ namespace Rpg.Tests.Editor
                 Assert.That(nextRect.sizeDelta, Is.EqualTo(new Vector2(64f, 26f)));
                 Assert.That(nextLabel.fontSize, Is.EqualTo(14));
                 Assert.That(nextLabel.resizeTextMaxSize, Is.EqualTo(14));
+                Assert.That(nextLabel.resizeTextForBestFit, Is.True);
                 for (int i = 0; i < choices.Length; i++)
                 {
                     Assert.That(((RectTransform)choices[i].transform).sizeDelta,
