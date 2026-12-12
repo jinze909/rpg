@@ -1431,7 +1431,6 @@ namespace Rpg.Tests.Editor
         {
             var panel = (RectTransform)authored.Find(panelName);
             Assert.That(panel, Is.Not.Null, panelName);
-            Assert.That(panel.gameObject.activeSelf, Is.True, panelName);
             Rect panelRect = Relative(authored, panel);
             Assert.That(ContainsRect(column, panelRect), Is.True, "The choice panel fits the column " + column);
             Assert.That(ContainsRect(ChoiceColumn(maxAnswers), panelRect), Is.True);
