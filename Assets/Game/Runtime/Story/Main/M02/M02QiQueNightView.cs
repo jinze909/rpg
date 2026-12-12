@@ -36,7 +36,7 @@ namespace Rpg.Runtime
         /// <summary>Smallest body text size on location (best fit never goes below it).</summary>
         public const int OnLocationMinTextSize = 14;
         private const int OnLocationBodyTextSize = 18;
-        private const int OnLocationPortraitBodyTextSize = 24;
+        private const int OnLocationPortraitBodyTextSize = 30;
 
         /// <summary>True when the conversation plays at the warehouse door instead of a paper card.</summary>
         private RpgDialoguePager pager;
