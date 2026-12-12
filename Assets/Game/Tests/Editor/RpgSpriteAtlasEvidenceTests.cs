@@ -16,8 +16,8 @@ namespace Rpg.Tests.Editor
     // target and compares the source textures it binds (their sprites' own
     // textures) with the atlas pages those sprites resolve to, and their GPU
     // sizes. It logs one RPG_SPRITE_ATLAS_EVIDENCE line per atlas for the
-    // BACKLOG M7 record and fails only if an atlas makes things worse: more
-    // pages than sources, or a sprite that does not resolve to a page.
+    // BACKLOG M7 record and fails if an atlas makes things worse: more pages
+    // than sources, no packed sprites, or block-compressed pages.
     public sealed class RpgSpriteAtlasEvidenceTests
     {
         [Test]
@@ -94,6 +94,15 @@ namespace Rpg.Tests.Editor
                 Assert.That(pages.Length, Is.GreaterThan(0), atlasPaths[i]);
                 Assert.That(pages.Length, Is.LessThanOrEqualTo(sources.Length),
                     atlasPaths[i] + " splits its sources over more pages than it started with.");
+                // The sheets are imported uncompressed on purpose: block compression
+                // shifts colours inside every 4x4 block, which smears 16px pixel art.
+                // An atlas with no platform override recompresses them anyway.
+                foreach (Texture2D source in sources)
+                    Assert.That(GraphicsFormatUtility.IsCompressedFormat(source.graphicsFormat), Is.False,
+                        source.name + " must stay an uncompressed pixel-art sheet.");
+                foreach (Texture2D page in pages)
+                    Assert.That(GraphicsFormatUtility.IsCompressedFormat(page.graphicsFormat), Is.False,
+                        atlasPaths[i] + " packs its pixel art into block-compressed " + page.graphicsFormat + ".");
             }
             Debug.Log($"RPG_SPRITE_ATLAS_EVIDENCE total atlases={atlases.Length} sources={totalSources} " +
                 $"pages={totalPages} sourceBytes={totalSourceBytes} pageBytes={totalPageBytes}");
