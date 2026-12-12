@@ -150,13 +150,13 @@
 - 证据。基线 SHA 7a8a04412ca37392069be04b3a323dd2734a8362 的 Unity ORK P0 [Run 48286197602](https://github.com/jinze909/rpg/actions/runs/48286197602) 通过，但不包含本修复，不能作为修复验收。候选必须在最终完整 SHA 上通过 Repo rules 与 Unity ORK P0。
 - 下一行动。完成提交前仓库规则和 Python 回归；候选推送后核验同 SHA 的 Repo rules、Unity ORK P0 与 story-frame 证据，再按 AGENTS.md 快进交付。
 
-## S00-RETIRE-001 · 旧 S00 锁破规则退役后的残留（2026-12-09）
+## S00-RETIRE-001 · 旧 S00 锁破规则退役后的残留（2026-12-09，2026-12-11 清理完成）
 
-- 类型与状态。PR #2269 删除了 S00 三声钟 / 锁破规则；① 已修，②③ 仍未修，留待后续候选。
+- 类型与状态。PR #2269 删除了 S00 三声钟 / 锁破规则；①②③ 均已修复或核实，不再有必需代码清理。
 - 已修。① 渡口地图代码 `RpgLargeMapLayouts.WhitewaterCrossingMapLayout`、`RpgLargeMapChunkRenderer.BuildForWhitewaterCrossing`、`RpgLargeMapMinimapAndBeaconHud.BuildForWhitewaterCrossing` 由 PR #2322（64a11bd5）删除，相关测试同步移除或改用 `BuildForEchoWell`；同 SHA Unity ORK P0 [Run 48600197408](https://github.com/jinze909/rpg/actions/runs/48600197408) 通过。保留 `WhitewaterCrossingMinWidth`/`WhitewaterCrossingMinHeight`（`RpgWorldLandmarksAndQuests` 仍在用）。`RpgMapLayouts.BuildWhitewaterCrossing` 等四区大地图里的白水渡数据不属于锁破残留，按 RUNTIME-REACH-001 保留。
-- 残留。② `RpgPixelArtManifest.bladeRepelTrailFrames` 及 `S00PlayerParry` 等精灵只被清单引用，删字段需连同 asset 与精灵来源；③ `BattleClashVfxDirector.FormatContextSubtitle` 仍保留白水渡的 "HOLD UNTIL THE THIRD BELL" 副标题文案，但 #2281 之后只有声井试验场登记的战斗会激活该 director，运行时已无调用方显示它，清理时一并删除。
-- 证据缺口。非声井、非白水渡的单人兜底 ORK 战斗不再显示旧三声钟 HUD；这条可见变化没有对应截图，记为未运行。
-
+- 已修。② 本候选从 `RpgPixelArtManifest` 类与资源资产移除未使用的 `S00PlayerParry` 和 `bladeRepelTrailFrames` 引用；同时从两张共享图集的 sprite 元数据中删除对应的 1 个与 3 个孤立切片。共享纹理及仍在使用的招式、格挡火花、锁破和声波脉冲切片保留。清单测试继续检查剩余 11 个 S00 动作与 3 组通用战斗反馈帧。
+- 已核实。③ 当前 `BattleClashVfxDirector.FormatContextSubtitle` 对 `WhitewaterSolo`、`WhitewaterBridgehead` 与 `Generic` 均返回空字符串，测试也明确断言白水渡模式没有副标题；旧的 "HOLD UNTIL THE THIRD BELL" 文案已不在此方法中，无需再删除代码。
+- 证据缺口。非声井、非白水渡的单人兜底 ORK 战斗不再显示旧三声钟 HUD；这条可见变化没有对应截图，仍记为未运行。
 ## S00-FX-001 · S00 教学战斗特效的已知限制（2026-12-09）
 
 - 类型与状态。PR #2270 把暴击星爆、格挡火花、破甲碎裂、重击预警接到教学战斗；以下为已知限制，未修。
