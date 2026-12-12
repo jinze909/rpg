@@ -1046,6 +1046,9 @@ namespace Rpg.Tests.Editor
                     Assert.That(view.Pager.PageIndex, Is.Zero,
                         "Capture the same first authored rudder text in both languages.");
                     Assert.That(view.Pager.PageText.fontSize, Is.EqualTo(32));
+                    Assert.That(view.Pager.PageText.rectTransform.rect.height,
+                        Is.EqualTo(368f).Within(0.1f),
+                        "The 400-unit portrait body keeps its 32-unit pager footer reserved.");
                     StringAssert.Contains(lang == RpgUiLocalization.Chinese
                         ? "然后她小声对自己说了一句" : "Then she says something quietly, to herself:",
                         view.Pager.CurrentPage, "Larger type must not strand the narration lead-in on another page.");

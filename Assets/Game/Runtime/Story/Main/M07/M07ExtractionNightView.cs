@@ -337,8 +337,24 @@ namespace Rpg.Runtime
             label.resizeTextMaxSize = size;
         }
 
-        private void LayoutReadingType() => SetType(body,
-            !portraitLayout ? 15 : session.Stage == M07ExtractionStage.ReturnVoyage ? 32 : 29);
+        private void LayoutReadingType()
+        {
+            bool portraitVoyage = portraitLayout &&
+                session.Stage == M07ExtractionStage.ReturnVoyage;
+            SetType(body, !portraitLayout ? 15 : portraitVoyage ? 32 : 29);
+            if (!portraitVoyage)
+                return;
+
+            // Preserve the original top edge while giving 32pt voyage text
+            // enough room before the separate Next footer. The pager still
+            // reserves its own 32-unit footer below this body.
+            RectTransform rect = body.rectTransform;
+            float top = rect.anchoredPosition.y +
+                rect.sizeDelta.y * (1f - rect.pivot.y);
+            rect.sizeDelta = new Vector2(rect.sizeDelta.x, 400f);
+            rect.anchoredPosition = new Vector2(rect.anchoredPosition.x,
+                top - rect.sizeDelta.y * (1f - rect.pivot.y));
+        }
 
         private void LayoutNextCaption()
         {
