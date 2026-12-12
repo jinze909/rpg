@@ -322,6 +322,9 @@ namespace Rpg.Tests.Editor
                     RpgFrameCapture.CaptureStoryCanvasAt(squareCanvas,
                         "m00-memorial-square-choices-" + shape.Name, shape.Width, shape.Height);
                 }
+                // The same answers on a phone held upright, in 30pt type.
+                AssertPhoneHud(memorial, 320f / 800f);
+                RpgFrameCapture.CaptureStoryCanvasAt(squareCanvas, "m00-memorial-square-choices-phone", 960, 2400);
                 memorial.LayoutForViewportAspect((float)Mathf.Max(1, Screen.width) / Mathf.Max(1, Screen.height));
 
                 memorial.GetComponentsInChildren<Button>(true)
@@ -634,6 +637,21 @@ namespace Rpg.Tests.Editor
         private const float AuthoredPerUnit = RpgUiTheme.ReferenceHeight /
             ((float)RpgCameraRig.ReferenceHeight / RpgCameraRig.PixelsPerUnit);
 
+        private static Rect OwnRect(RectTransform authored, string name)
+        {
+            var rect = authored.Find(name) as RectTransform;
+            Assert.That(rect, Is.Not.Null, name);
+            return OwnRect(rect);
+        }
+
+        // A direct child's rect in authored units from its own anchored
+        // position, size and pivot, whether or not it is showing.
+        private static Rect OwnRect(RectTransform rect)
+        {
+            Vector2 center = rect.anchoredPosition + Vector2.Scale(new Vector2(0.5f, 0.5f) - rect.pivot, rect.sizeDelta);
+            return new Rect(center - 0.5f * rect.sizeDelta, rect.sizeDelta);
+        }
+
         private static RectTransform MemorialView(M00MemorialSquare memorial) =>
             memorial.GetComponentsInChildren<RectTransform>(true)
                 .Single(rect => rect.gameObject.name == "M00 responsive authored view");
@@ -903,8 +921,69 @@ namespace Rpg.Tests.Editor
                     edgePlate.Overlaps(HudRect(authored, "M00 story box")), Is.False,
                     "The objective plate stays clear of the other panels at " + aspect);
             }
+            foreach (float aspect in new[] { 320f / 800f, 9f / 16f })
+                AssertPhoneHud(memorial, aspect);
             memorial.LayoutForViewportAspect(
                 (float)Mathf.Max(1, Screen.width) / Mathf.Max(1, Screen.height));
+        }
+
+        // On a phone (320x800 or 9:16) the authored view is drawn at full
+        // canvas scale, so M00 reads in 30pt type: the story box on the
+        // bottom edge of the screen, its nameplate on the box's top edge,
+        // the answers in a full-width column right above it and the
+        // objective plate in the top-right corner, none covering another.
+        private static void AssertPhoneHud(M00MemorialSquare memorial, float aspect)
+        {
+            RectTransform authored = MemorialView(memorial);
+            Assert.That(M00MemorialSquare.NarrowPortrait(aspect), Is.True, aspect.ToString());
+            memorial.LayoutForViewportAspect(aspect);
+            Assert.That(authored.localScale.x, Is.EqualTo(1f).Within(0.0001f),
+                "On a phone authored units are canvas units.");
+            // Measured from each control's own rect, so a hidden panel
+            // (the answers or the stage strip between beats) is checked too.
+            Vector2 half = 0.5f * RpgUiTheme.LogicalCanvasSize(aspect);
+            var screen = new Rect(-half, 2f * half);
+            Rect box = OwnRect(authored, "M00 story box");
+            Rect nameplate = OwnRect(authored, "M00 story nameplate");
+            Rect portrait = OwnRect(authored, "M00 story portrait frame");
+            Rect column = OwnRect(authored, "M00 choice panel");
+            Rect plate = OwnRect(authored, "M00 objective plate");
+            Rect title = OwnRect(authored, "M00 title backing");
+            Rect strip = OwnRect(authored, "M00 stage dialogue panel");
+            Rect story = OwnRect(authored, "M00 scene narration");
+            Rect child = OwnRect(authored, "M00 Xiaodou stage line");
+            Rect crowd = OwnRect(authored, "M00 crowd reaction");
+            foreach (Rect r in new[] { box, nameplate, portrait, column, plate, title })
+                Assert.That(Inside(screen, r), Is.True, "On screen at " + aspect + ": " + r);
+            Assert.That(box.yMin + half.y, Is.InRange(16f, 48f),
+                "The story box keeps to the foot of the screen at " + aspect);
+            Assert.That(Inside(box, story) && Inside(box, strip) && Inside(box, portrait), Is.True);
+            Assert.That(Inside(strip, child) && Inside(strip, crowd), Is.True);
+            Assert.That(story.Overlaps(strip) || story.Overlaps(portrait) || story.Overlaps(nameplate) ||
+                child.Overlaps(crowd), Is.False, "The story box parts keep apart at " + aspect);
+            Assert.That(nameplate.yMin, Is.LessThan(box.yMax));
+            Assert.That(nameplate.yMax, Is.GreaterThan(box.yMax));
+            Assert.That(column.Overlaps(box) || column.Overlaps(nameplate) || column.Overlaps(plate) ||
+                column.Overlaps(title), Is.False, "The answers stand above the story box at " + aspect);
+            Assert.That(plate.Overlaps(title) || plate.Overlaps(box), Is.False);
+            Assert.That(title.Overlaps(box) || title.Overlaps(nameplate), Is.False);
+            foreach (Button button in memorial.GetComponentsInChildren<Button>(true)
+                .Where(b => b.gameObject.activeSelf &&
+                    (b.gameObject.name.StartsWith("M00 choice ") || b.gameObject.name == "M00 begin roll call")))
+            {
+                Assert.That(Inside(column, OwnRect((RectTransform)button.transform)), Is.True,
+                    button.gameObject.name + " stays in its column at " + aspect);
+                Assert.That(button.GetComponentInChildren<Text>(true).fontSize,
+                    Is.EqualTo(M00MemorialSquare.NarrowPortraitTextSize), button.gameObject.name);
+            }
+            int text = M00MemorialSquare.NarrowPortraitTextSize;
+            foreach (string label in new[] { "M00 scene narration", "M00 memorial inscription", "M00 story name",
+                         "M00 Xiaodou stage line", "M00 crowd reaction", "M00 objective", "M00 chapter subtitle" })
+                Assert.That(authored.Find(label).GetComponent<Text>().fontSize, Is.EqualTo(text), label);
+            Assert.That(authored.Find("M00 objective controls").GetComponent<Text>().fontSize,
+                Is.EqualTo(M00MemorialSquare.NarrowPortraitControlsSize));
+            Assert.That(story.height, Is.GreaterThanOrEqualTo(5f * text + 30f),
+                "Five 30pt lines of narration fit at " + aspect);
         }
 
         // Between M00 and M01, and between M01 and the dock, the player walks
@@ -1344,6 +1423,8 @@ namespace Rpg.Tests.Editor
                 Rect rect = HudRect(authored, plate);
                 Assert.That(half.x - rect.xMax, Is.InRange(6f, 16f), shape.Name);
                 Assert.That(half.y - rect.yMax, Is.InRange(6f, 16f), shape.Name);
+                Assert.That(objective.fontSize, Is.EqualTo(M00MemorialSquare.NarrowPortrait(aspect)
+                    ? M00MemorialSquare.NarrowPortraitTextSize : 14), shape.Name);
                 RpgFrameCapture.CaptureStoryCanvasAt(canvas,
                     "m00-objective-screen-corner-" + language + "-" + shape.Name, shape.Width, shape.Height);
             }
