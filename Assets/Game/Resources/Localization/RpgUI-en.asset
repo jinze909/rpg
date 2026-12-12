@@ -1882,6 +1882,18 @@ MonoBehaviour:
     m_Localized: "You stand up without touching the iron box.\nAunt Jiang: \"If you can't decide, go and sleep on it. The box isn't going anywhere.\"\nWhen you step out of the yard, Xiaodou is still holding the door frame, watching you."
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955267800
+    m_Localized: "Grandma... is this the person who answered the roll call in the square today?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267801
+    m_Localized: "Grandma... is this the person who prompted my lines from below the stage today?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267802
+    m_Localized: "Grandma... is this person really here?"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

@@ -1878,6 +1878,18 @@ MonoBehaviour:
     m_Localized: "你站起身，没有碰那只铁盒。\n姜婶：“想不好，就先回去睡一觉。盒子在这儿，跑不了。”\n你走出院门的时候，小豆还扒着门框看你。"
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955267800
+    m_Localized: "奶奶……这就是今天在广场上应声的那个人？"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267801
+    m_Localized: "奶奶……这就是今天在台下帮我提词的那个人？"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267802
+    m_Localized: "奶奶……这人是真的吗？"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

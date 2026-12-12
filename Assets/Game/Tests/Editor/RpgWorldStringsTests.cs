@@ -155,6 +155,9 @@ namespace Rpg.Tests.Editor
             "m01.west_lane.action.warehouse", "m01.west_lane.outcome.register",
             "m01.west_lane.outcome.keep_unregistered", "m01.west_lane.outcome.public_witness_warning",
             "m01.west_lane.outcome.missing_return", "m01.west_lane.outcome.leave",
+            // tools/localization/strings/m01_xiaodou_greeting.json
+            "m01.xiaodou_greeting.answered", "m01.xiaodou_greeting.prompted",
+            "m01.xiaodou_greeting.unknown",
         };
 
         [Test]

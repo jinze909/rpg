@@ -1879,6 +1879,18 @@ MonoBehaviour:
     m_Key: m01.west_lane.outcome.leave
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955267800
+    m_Key: m01.xiaodou_greeting.answered
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267801
+    m_Key: m01.xiaodou_greeting.prompted
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267802
+    m_Key: m01.xiaodou_greeting.unknown
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:
