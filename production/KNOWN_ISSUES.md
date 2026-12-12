@@ -126,12 +126,6 @@
 - 证据。`S00BridgeheadTutorialOrkTests`、`WhitewaterRescueChoiceInputTests`（手柄打完 7 回合、T4 落败重试，每回合比对头顶牌与卡片、检查“新”标签出现与消失、截图里牌不压人物和面板）、`WhitewaterDefenseOverheadIntentMarkerTests`、`WhitewaterDefenseNewCommandBadgeTests`、`WhitewaterDefenseEncounterTests`（含 HP 条重排）、`WhitewaterDefenseMultiAspectFocusTests`，以及 36 张 `s00-tutorial-*-{zh,en}[-portrait]` 截图。结果以合入 SHA 的 Unity ORK P0 为准（见 PR #2431）。
 - 下一行动。有真人试玩时观察新玩家是否先看头顶牌还是右上角卡片，以及右下角飘字是否看得到。
 
-## OPS-CLEANUP-002 · 闲置 72 小时规则仍会关闭 Claude Code 会话的 PR（2026-12-09）
-
-- 类型与状态。随 [PR #2261](https://github.com/jinze909/rpg/pull/2261) 修复（由 #2246 移到 `codex/pending/cleanup-keep-claude-session-prs`）。`.github/scripts/pending_cleanup.py` 的规则 2（闲置 72 小时即关闭）原先不区分提交是否带 `Claude-Session:` 尾注，与 AGENTS.md 的 Claude Code 优先级冲突。
-- 修复内容。闲置规则豁免任一提交带整行会话尾注（URL 形式，允许 CRLF 行尾）的 PR。提交列表读取失败、JSON 或结构异常、为空，或达到 250 个提交上限时，一律保留 PR 并记录，不让整次清理崩溃，也不误关；只对已闲置的 PR 拉提交；已交付规则不变。`tools/test_collect_unity_p0.py` 的三个回归在旧脚本上失败、新脚本通过。
-- 证据。Unity ORK P0 以合入 SHA 的结果为准（见 PR #2261）。生产环境中的清理运行尚未覆盖到这条路径。
-
 ## AGENT-TEXT-001 · 指令文本精简后的未验证项（2026-12-09）
 
 - 类型与状态。`claude/sleepy-galileo-ep3egd` 把 AGENTS.md 缩到约 2 KB，删除角色、技能和流程文件，机械规则改由 `tools/repo_rules/check.py`（24 项）和 `Repo rules` 工作流执行；架构/规格文档按逐条分类删去复述代码的部分，见[逐条清单](../docs/technical/agent-text-eval/INVENTORY.md)。
