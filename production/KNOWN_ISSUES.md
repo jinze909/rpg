@@ -239,6 +239,16 @@
 - 证据。EditMode `CombatLockBreakRuntimeDirectorTests.TrialBattleDirectorsHaveNoSceneLoadBootstrapAndCreateNothingOutsidePlayMode` 覆盖三个导演：没有场景加载自举，Play Mode 外 `EnsureInstance` 不建宿主。P0 `EchoWellOrkBattleTests.ThreePlayerCombatantsEnterOneOrkTurnBasedBattle` 断言 Bootstrap 进入 Play Mode 后场景里没有它，登记大门遭遇战后恰好一个。没有测试或截图专门断言横幅、职责提示或飘字的内容；试验场战斗截图里的横幅与提示未逐帧比对。
 - 剩余。若飘字、镜头抖动以后要给主线战斗用，改成主线自己的表现组件，不要放开这个试验场导演的门槛。
 
+## M09-HANQIAO-002 · M09 床位表持久化层未校验韩峤民用航次登记（2026-12-12）
+
+- 类型与状态。持久化事实层缺少与场景准入一致的门槛；独立修复候选 `codex/pending/m09-persisted-registration-gate`，待同 SHA Repo rules、工具单测与 Unity ORK P0。它不改动仍在验收的 PR #2552。
+- 问题。PR #2552 在 M09 宿主、视图和会话层落实 M02 登记门槛，但原 `M09BerthTableFacts.IsValidRecord` 只验证 M09 自身字段与 M07 前置事实。直接调用 `TryRecord` 可绕过宿主，把没有有效 M02 盖印/审批的韩峤民用航次写入；读取已保存记录时也不检查该上游事实。
+- 修复。持久化验证现在仅在记录包含 `HanQiaoCivilianVoyage` 时要求 `M02OfficialDockFacts.TryReadEffective` 为真；因此 `CanRecord/TryRecord/TryRead` 共用同一门槛，盖印和失踪归还审批两条合法路径均可通过。祁雀与修船匠的交换不受影响。
+- 回归。覆盖无登记时拒绝直接写入、登记被撤销时拒绝读取、失踪归还审批可恢复读取，以及其他两类交换不要求官方登记。共享 M09 测试夹具明确代表 M02 已盖印路线。
+- 验证。等待修复候选同 SHA 的 Repo rules、工具与 Unity ORK P0；源码测试尚不等于 Unity 通过。
+- 边界。逐个乘客是否愿意使用真名登记仍没有逐人同意数据；本修复只保证官方航次所需的 M02 身份登记事实。
+- 下一步。完成同 SHA CI；通过后按仓库规则合入，并与 PR #2552 的会话门槛保持一致。
+
 ## M09-RUIYA-001 · M09 床位表与东岸夜航互相等待（2026-12-11，已修）
 
 - 类型与状态。流程缺陷，已修；候选 `codex/pending/m09-ruiya-split-commit`，待同 SHA Unity CI。

@@ -406,6 +406,15 @@ namespace Rpg.Runtime
                 (record.Exchanges & M09BerthExchangeFlags.ShipwrightExtraBerths) == 0)
                 return false;
 
+            // Persistence is an independent trust boundary: a caller that
+            // bypasses the M09 session/view must not mint Han Qiao's civilian
+            // voyage without the effective M02 stamp or approved return.
+            if ((record.Exchanges & M09BerthExchangeFlags.HanQiaoCivilianVoyage) != 0 &&
+                (!M02OfficialDockFacts.TryReadEffective(
+                    getInt, out bool officialRegistrationEffective) ||
+                 !officialRegistrationEffective))
+                return false;
+
             if (!M07ExtractionFacts.TryRead(getInt, out M07ExtractionRecord? m07) ||
                 !m07.HasValue)
                 return false;

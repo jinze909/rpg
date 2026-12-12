@@ -54,6 +54,9 @@ namespace Rpg.Tests.Editor
                     M07YidaChoice.HandToInspector,
                     taoJiRescued: true),
                 read, write), Is.True);
+
+            // Shared M09 facts fixtures follow the stamped M02 registration route.
+            data[M02OfficialDockFacts.LivingRegistrationStampedKey] = 1;
         }
 
         [Test]
@@ -67,6 +70,64 @@ namespace Rpg.Tests.Editor
             Assert.That(session.CurrentShortfall, Is.EqualTo(5));
             Assert.That(session.TrySettleBerthTable(read, write), Is.False);
             Assert.That(values, Is.Empty);
+        }
+
+        [Test]
+        public void HanQiaoVoyageRequiresEffectiveM02RegistrationAtWriteAndRead()
+        {
+            var values = new Dictionary<string, int>();
+            SeedVerifiedM07(values);
+            Func<string, int> read = Reader(values);
+            Action<string, int> write = (key, value) => values[key] = value;
+            var record = new M09BerthTableRecord(
+                20, 23, M09BerthExchangeFlags.HanQiaoCivilianVoyage,
+                false, false);
+
+            values[M02OfficialDockFacts.LivingRegistrationStampedKey] = 0;
+            Assert.That(M09BerthTableFacts.TryRecord(record, read, write), Is.False);
+            Assert.That(values.ContainsKey(M09BerthTableFacts.PendingSignatureKey), Is.False);
+            Assert.That(values.ContainsKey(M09BerthTableFacts.ConfirmedKey), Is.False);
+
+            // An observed M02 stamp permits both direct persistence and readback.
+            values[M02OfficialDockFacts.LivingRegistrationStampedKey] = 1;
+            Assert.That(M09BerthTableFacts.TryRecord(record, read, write), Is.True);
+            Assert.That(M09BerthTableFacts.TryRead(
+                read, out M09BerthTableRecord? stamped), Is.True);
+            Assert.That(stamped.HasValue, Is.True);
+
+            // Revoking the effective upstream fact invalidates the saved
+            // Han Qiao record even if its M09 signature remains intact.
+            values[M02OfficialDockFacts.LivingRegistrationStampedKey] = 0;
+            Assert.That(M09BerthTableFacts.TryRead(
+                read, out M09BerthTableRecord? withoutPapers), Is.True);
+            Assert.That(withoutPapers, Is.Null);
+
+            // The separately approved missing-return route is equally valid.
+            values[M02MissingReturnFacts.ApprovalKey] = 1;
+            Assert.That(M09BerthTableFacts.TryRead(
+                read, out M09BerthTableRecord? approvedReturn), Is.True);
+            Assert.That(approvedReturn.HasValue, Is.True);
+        }
+
+        [Test]
+        public void NonHanQiaoBerthExchangesDoNotRequireOfficialRegistration()
+        {
+            var values = new Dictionary<string, int>();
+            SeedVerifiedM07(values);
+            values[M02OfficialDockFacts.LivingRegistrationStampedKey] = 0;
+            Func<string, int> read = Reader(values);
+            Action<string, int> write = (key, value) => values[key] = value;
+            var record = new M09BerthTableRecord(
+                23, 23,
+                M09BerthExchangeFlags.QiQueCargoVoyage |
+                M09BerthExchangeFlags.ShipwrightExtraBerths,
+                true, false);
+
+            Assert.That(M09BerthTableFacts.TryRecord(record, read, write), Is.True);
+            Assert.That(M09BerthTableFacts.TryRead(
+                read, out M09BerthTableRecord? saved), Is.True);
+            Assert.That(saved.HasValue, Is.True);
+            Assert.That(saved.Value.Exchanges, Is.EqualTo(record.Exchanges));
         }
 
         [Test]
