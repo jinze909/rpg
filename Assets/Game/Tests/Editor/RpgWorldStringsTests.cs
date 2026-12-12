@@ -157,6 +157,11 @@ namespace Rpg.Tests.Editor
             "m01.dock.action.leave",
             // tools/localization/strings/m10_world_notice.json
             "m10.notice.heading", "m10.notice.body", "m10.notice.acknowledge",
+            // tools/localization/strings/m08_night_town.json
+            "walk.m08.night.goal", "walk.m08.rest.arrive", "walk.m08.quay.goal",
+            "walk.m08.quay.arrive", "walk.m08.board.goal", "walk.m08.board.arrive",
+            "walk.m08.rest.title", "walk.m08.rest.body", "walk.m08.refusal.body",
+            "walk.m08.card.continue",
             // tools/localization/strings/m01_west_lane.json
             "m01.west_lane.heading", "m01.west_lane.at_door",
             "m01.west_lane.action.knock", "m01.west_lane.iron_box",
