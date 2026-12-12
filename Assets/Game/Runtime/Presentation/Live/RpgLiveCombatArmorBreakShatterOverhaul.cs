@@ -41,6 +41,8 @@ namespace Rpg.Runtime
             public float Elapsed;
             public float Duration;
             public Vector3 Origin;
+            public Transform FollowTarget;
+            public Vector3 FollowOffset;
         }
 
         private static RpgLiveCombatArmorBreakShatterOverhaul s_instance;
@@ -422,7 +424,31 @@ namespace Rpg.Runtime
         public void TriggerArmorBreak(Vector3 worldPosition, float durationSeconds = DefaultDurationSeconds)
         {
             ShatterSlot slot = AcquireSlot();
+            slot.FollowTarget = null;
+            slot.FollowOffset = Vector3.zero;
             slot.Origin = worldPosition;
+            ActivateSlot(slot, durationSeconds);
+        }
+
+        /// <summary>
+        /// Starts a shatter anchored to a moving figure. The offset preserves
+        /// the captured SpriteRenderer bounds center relative to its transform.
+        /// </summary>
+        public void TriggerArmorBreak(Transform followTarget, Vector3 followOffset,
+            float durationSeconds = DefaultDurationSeconds)
+        {
+            if (followTarget == null)
+                return;
+
+            ShatterSlot slot = AcquireSlot();
+            slot.FollowTarget = followTarget;
+            slot.FollowOffset = followOffset;
+            slot.Origin = followTarget.position + followOffset;
+            ActivateSlot(slot, durationSeconds);
+        }
+
+        private void ActivateSlot(ShatterSlot slot, float durationSeconds)
+        {
             slot.Duration = Mathf.Max(0.2f, durationSeconds);
             slot.Elapsed = 0f;
             slot.ActivationOrder = ++_activationOrder;
@@ -437,6 +463,8 @@ namespace Rpg.Runtime
                 ShatterSlot slot = _slots[i];
                 slot.Active = false;
                 slot.Elapsed = 0f;
+                slot.FollowTarget = null;
+                slot.FollowOffset = Vector3.zero;
                 HideSlotVisuals(slot);
             }
         }
@@ -460,18 +488,41 @@ namespace Rpg.Runtime
                     continue;
                 }
 
+                UpdateFollowAnchor(slot);
                 slot.Elapsed += dt;
                 float t = slot.Elapsed / slot.Duration;
                 if (t >= 1f)
                 {
                     slot.Active = false;
                     slot.Elapsed = 0f;
+                    slot.FollowTarget = null;
+                    slot.FollowOffset = Vector3.zero;
                     HideSlotVisuals(slot);
                     continue;
                 }
 
                 ApplyFrame(slot, t);
             }
+        }
+
+        private static void UpdateFollowAnchor(ShatterSlot slot)
+        {
+            if (slot.FollowTarget == null)
+            {
+                slot.FollowTarget = null;
+                slot.FollowOffset = Vector3.zero;
+                return;
+            }
+
+            if (!slot.FollowTarget.gameObject.activeInHierarchy)
+            {
+                // Keep the last world origin if the figure is hidden or removed.
+                slot.FollowTarget = null;
+                slot.FollowOffset = Vector3.zero;
+                return;
+            }
+
+            slot.Origin = slot.FollowTarget.position + slot.FollowOffset;
         }
 
         private static void ApplyFrame(ShatterSlot slot, float t)
