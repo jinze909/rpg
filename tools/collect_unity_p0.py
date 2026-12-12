@@ -31,6 +31,12 @@ M06_STORY_FRAMES = (
     "m07-extraction-night-over-camp.png",
     "m07-return-voyage-rudder.png",
 )
+M07_PORTRAIT_FRAMES = (
+    ("m07-rus-portrait-reading-zh.png", 320, 800),
+    ("m07-rus-portrait-reading-en.png", 320, 800),
+    ("m07-rus-portrait-choices-zh.png", 320, 800),
+    ("m07-rus-portrait-choices-en.png", 320, 800),
+)
 # Title Continue after M07: RpgTitleContinueTests (Bootstrap title) and
 # ReturnStoryResumeTests (resumed voyage / campaign entry), with sizes.
 TITLE_CONTINUE_FRAMES = (
@@ -68,6 +74,33 @@ def validate_m06_story_frames(evidence: Path) -> list[str]:
         if (width, height) != (960, 540):
             errors.append(
                 f"M06/M07 GameView frame {filename} must be 960x540, got {width}x{height}."
+            )
+    return errors
+
+
+def validate_m07_portrait_frames(evidence: Path) -> list[str]:
+    errors = []
+    for filename, expected_width, expected_height in M07_PORTRAIT_FRAMES:
+        frame = evidence / "story" / filename
+        if not frame.is_file():
+            errors.append(f"Missing M07 portrait frame: {filename}")
+            continue
+        try:
+            data = frame.read_bytes()
+        except OSError as error:
+            errors.append(f"Could not read M07 portrait frame {filename}: {error}")
+            continue
+        if len(data) < 1024 or data[:8] != PNG_SIGNATURE:
+            errors.append(f"Invalid M07 portrait PNG: {filename}")
+            continue
+        if len(data) < 24:
+            errors.append(f"Truncated M07 portrait PNG: {filename}")
+            continue
+        width, height = struct.unpack(">II", data[16:24])
+        if (width, height) != (expected_width, expected_height):
+            errors.append(
+                f"M07 portrait frame {filename} must be "
+                f"{expected_width}x{expected_height}, got {width}x{height}."
             )
     return errors
 
@@ -895,6 +928,7 @@ def collect(mode):
     if full_suite:
         # M04PreflightCastOffHandoffTests captures these; not trial-specific.
         errors.extend(validate_m06_story_frames(evidence))
+        errors.extend(validate_m07_portrait_frames(evidence))
         # RpgTitleContinueTests and ReturnStoryResumeTests capture these.
         errors.extend(validate_title_continue_frames(evidence))
 
