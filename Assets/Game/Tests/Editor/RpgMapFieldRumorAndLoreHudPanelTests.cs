@@ -44,8 +44,8 @@ namespace Rpg.Tests.Editor
                                 Assert.AreSame(font, label.font, spec.MapId + ":" + label.name);
                                 Assert.IsFalse(label.raycastTarget, spec.MapId + ":" + label.name);
                                 Assert.IsTrue(label.resizeTextForBestFit, spec.MapId + ":" + label.name);
-                                hasDiscoveredEntry |= label.text.StartsWith("[已打听]") || label.text.StartsWith("[已勘察]");
-                                hasUnknownEntry |= label.text.StartsWith("[未打听]") || label.text.StartsWith("[未勘察]");
+                                hasDiscoveredEntry |= label.text.StartsWith("已打听") || label.text.StartsWith("已勘察");
+                                hasUnknownEntry |= label.text.StartsWith("未打听") || label.text.StartsWith("未勘察");
                             }
                             Assert.IsTrue(hasDiscoveredEntry && hasUnknownEntry, spec.MapId + ":" + tab);
                             RpgFrameCapture.CaptureStoryCanvas(canvas, "map-rumor-lore-" + spec.MapId + "-" + tab + "-zh");
