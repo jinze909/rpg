@@ -2008,6 +2008,7 @@ namespace Rpg.Tests.Editor
             while (!popupShown() && Time.realtimeSinceStartup < deadline)
                 yield return null;
             Assert.That(popupShown(), Is.True, "A landed thrust must show the damage it did.");
+            CaptureEnemyDamageRising(defence, stage, bridge, hud, "s00-tutorial-enemy-damage-rising");
             yield return AssertTutorialTurn(tutorial, record++, 0, S00TutorialAction.Attack(0));
             CollectionAssert.AreEqual(new[] { 4, 5, 5 }, EnemyHp(), "Only the chosen spearman is hit.");
 
@@ -2492,6 +2493,67 @@ namespace Rpg.Tests.Editor
         private static float MaxEffect<T>(System.Func<T, float> value) where T : Object =>
             Object.FindObjectsByType<T>(FindObjectsInactive.Include, FindObjectsSortMode.None)
                 .Select(value).DefaultIfEmpty(-1f).Max();
+
+        // The struck spearman's number while it rises beside his HP bar, in
+        // both languages, at 16:9 and on an upright 320x800 phone. The live
+        // popup is pinned to 0.3 s of its 0.9 s rise so every frame shows the
+        // same mid-rise moment (no frame passes between the four captures),
+        // and each frame checks it clears the name, the intent and the bar.
+        private static void CaptureEnemyDamageRising(WhitewaterDefenseEncounter defence, WhitewaterPrelude stage,
+            Canvas bridge, Canvas hud, string name)
+        {
+            var flags = BindingFlags.Instance | BindingFlags.NonPublic;
+            var popups = (IEnumerable)typeof(WhitewaterDefenseEncounter).GetField("popups", flags).GetValue(defence);
+            object record = popups.Cast<object>().FirstOrDefault(item =>
+                !(bool)item.GetType().GetField("IsHero").GetValue(item) &&
+                item.GetType().GetField("Label").GetValue(item) is Text label && label != null);
+            Assert.That(record, Is.Not.Null, "The struck spearman's card must show the damage it took.");
+            record.GetType().GetField("BornAt").SetValue(record, Time.unscaledTime - 0.3f);
+            var popup = (Text)record.GetType().GetField("Label").GetValue(record);
+            Transform card = popup.transform.parent;
+            string cardName = card.name;
+            Rect WorldBox(Transform t)
+            {
+                var corners = new Vector3[4];
+                ((RectTransform)t).GetWorldCorners(corners);
+                return Rect.MinMaxRect(corners[0].x, corners[0].y, corners[2].x, corners[2].y);
+            }
+            void AssertClear(string frame)
+            {
+                Rect number = WorldBox(popup.transform);
+                Rect nameBox = WorldBox(card.Find(cardName + " name"));
+                Rect intentBox = WorldBox(card.Find(cardName + " intent"));
+                Rect barBox = WorldBox(card.Find(cardName + " track"));
+                Rect portraitBox = WorldBox(card.Find(cardName + " portrait"));
+                Rect cardBox = WorldBox(card);
+                float tolerance = 0.01f * cardBox.height;
+                Assert.That(popup.gameObject.activeInHierarchy && popup.color.a > 0.99f, Is.True,
+                    $"The damage number is fully shown in {frame}.");
+                Assert.That(number.xMin + tolerance >= Mathf.Max(intentBox.xMax, barBox.xMax, portraitBox.xMax) &&
+                            number.yMax <= nameBox.yMin + tolerance &&
+                            number.xMax <= cardBox.xMax + tolerance && number.yMin >= cardBox.yMin - tolerance,
+                    Is.True, $"In {frame} the number ({number}) rises beside the HP bar ({barBox}), " +
+                             $"under the name ({nameBox}), clear of the intent ({intentBox}), inside the card ({cardBox}).");
+            }
+
+            string language = RpgUiLocalization.Language;
+            try
+            {
+                foreach (string code in new[] { RpgUiLocalization.Chinese, RpgUiLocalization.English })
+                {
+                    RpgUiLocalization.SetLanguage(code);
+                    string suffix = code == RpgUiLocalization.Chinese ? "-zh" : "-en";
+                    CaptureBridgeBattle(stage, bridge, hud, name + suffix,
+                        observeCapture: () => AssertClear(name + suffix));
+                    CaptureBridgeBattle(stage, bridge, hud, name + suffix + "-portrait", 960, 2400,
+                        observeCapture: () => AssertClear(name + suffix + "-portrait"));
+                }
+            }
+            finally
+            {
+                RpgUiLocalization.SetLanguage(language);
+            }
+        }
 
         private static IEnumerator CaptureBridgeBattleInBothLanguages(WhitewaterPrelude stage, Canvas bridge,
             Canvas hud, string name)
