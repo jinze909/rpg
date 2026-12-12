@@ -766,10 +766,7 @@ namespace Rpg.Runtime
                 if (index == 3)
                 {
                     CycleYidaChoice();
-                    choiceLabels[3].text = FormatYidaChoiceLabel(
-                        RpgUiLocalization.Language == RpgUiLocalization.Chinese,
-                        ResolveEffectiveYidaChoice(),
-                        session.CanTakeYidaAlong || CanHandYidaToInspector);
+                    Refresh();
                     RpgInputAdapter.KeepDialogFocus(canvasObject.transform, choiceButtons[3]);
                     return;
                 }
