@@ -40,18 +40,18 @@ namespace Rpg.Tests.Editor
             Assert.That(RpgLiveCombatBladeSlashAndHitFlashOverhaul.TryResolveRoleImpactStyle(
                 true, false, null, false, out _), Is.False);
             Assert.That(RpgLiveCombatBladeSlashAndHitFlashOverhaul.TryResolveRoleImpactStyle(
-                false, true, OrkRoleEncounter.Threat.Lunge, false, out _), Is.False);
+                false, true, OrkRoleEncounter.ImpactOf(OrkRoleEncounter.Threat.Lunge), false, out _), Is.False);
             Assert.That(RpgLiveCombatBladeSlashAndHitFlashOverhaul.TryResolveRoleImpactStyle(
-                false, false, OrkRoleEncounter.Threat.Gather, false, out _), Is.False);
+                false, false, OrkRoleEncounter.ImpactOf(OrkRoleEncounter.Threat.Gather), false, out _), Is.False);
             Assert.That(RpgLiveCombatBladeSlashAndHitFlashOverhaul.TryResolveRoleImpactStyle(
-                false, false, OrkRoleEncounter.Threat.Howl, false, out _), Is.False);
+                false, false, OrkRoleEncounter.ImpactOf(OrkRoleEncounter.Threat.Howl), false, out _), Is.False);
         }
 
         [Test]
         public void RoleImpactStyleComesFromResolvedStrikeKind()
         {
             Assert.That(RpgLiveCombatBladeSlashAndHitFlashOverhaul.TryResolveRoleImpactStyle(
-                false, false, OrkRoleEncounter.Threat.Lunge, false, out var enemy), Is.True);
+                false, false, OrkRoleEncounter.ImpactOf(OrkRoleEncounter.Threat.Lunge), false, out var enemy), Is.True);
             Assert.That(enemy, Is.EqualTo(RpgLiveSlashStyle.BeastClawRend));
             Assert.That(RpgLiveCombatBladeSlashAndHitFlashOverhaul.TryResolveRoleImpactStyle(
                 false, false, null, true, out var exposed), Is.True);
