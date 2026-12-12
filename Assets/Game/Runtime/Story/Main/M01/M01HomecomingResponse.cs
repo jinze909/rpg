@@ -71,19 +71,18 @@ namespace Rpg.Runtime
             M00RollCallOutcome identity, bool xiaodouPrompted, bool chinese)
         {
             if (AnsweredAtMemorial(identity))
-                return chinese
-                    ? "奶奶……这就是今天在广场上应声的那个人？"
-                    : "Grandma... is this the person who answered the roll call in the square today?";
+                return Greeting("m01.xiaodou_greeting.answered", chinese);
 
             if (xiaodouPrompted)
-                return chinese
-                    ? "奶奶……这就是今天在台下帮我提词的那个人？"
-                    : "Grandma... is this the person who prompted my lines from below the stage today?";
+                return Greeting("m01.xiaodou_greeting.prompted", chinese);
 
-            return chinese
-                ? "奶奶……这人是真的吗？"
-                : "Grandma... is this person really here?";
+            return Greeting("m01.xiaodou_greeting.unknown", chinese);
         }
+
+        // M9: copy lives in tools/localization/strings/m01_xiaodou_greeting.json and the
+        // saved "Rpg UI" tables. Callers pass the language, so tests read either one.
+        private static string Greeting(string key, bool chinese) =>
+            RpgUiLocalization.Get(key, chinese ? RpgUiLocalization.Chinese : RpgUiLocalization.English);
 
         /// <summary>
         /// Asking about missing-return registration in M01 is not approval.

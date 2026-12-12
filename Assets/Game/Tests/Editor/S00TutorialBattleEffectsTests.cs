@@ -75,6 +75,25 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void ProceduralCombatEffectsUseTheSharedUnlitSpriteMaterial()
+        {
+            Material material = RpgLiveCombatEffectMaterial.UnlitSpriteMaterial;
+            Assert.IsNotNull(material, "The unlit combat-effect material must be included in Resources.");
+            Assert.IsNotNull(material.shader);
+            Assert.AreEqual("Universal Render Pipeline/2D/Sprite-Unlit-Default", material.shader.name);
+
+            // EditMode AddComponent does not invoke runtime Awake; trigger each
+            // effect once so its pooled SpriteRenderers exist before inspection.
+            starburst.TriggerCriticalImpact(Vector3.zero);
+            shieldParry.TriggerShieldBlock(Vector3.zero);
+            armorBreak.TriggerArmorBreak(Vector3.zero);
+
+            AssertHostUsesMaterial(starburst, material);
+            AssertHostUsesMaterial(shieldParry, material);
+            AssertHostUsesMaterial(armorBreak, material);
+        }
+
+        [Test]
         public void AttackOnOffBalanceSpearman_PlaysOnlyTheBonusStarburstOnIt()
         {
             var effects = new S00TutorialBattleEffects(FakeAnchors, hosts);
@@ -337,6 +356,14 @@ namespace Rpg.Tests.Editor
                 // OnDestroy does not run in edit mode; release tiles and sprites.
                 world?.Dispose();
             }
+        }
+
+        private static void AssertHostUsesMaterial(Component host, Material expected)
+        {
+            SpriteRenderer[] renderers = host.GetComponentsInChildren<SpriteRenderer>(true);
+            Assert.IsNotEmpty(renderers);
+            foreach (SpriteRenderer renderer in renderers)
+                Assert.AreSame(expected, renderer.sharedMaterial, renderer.name);
         }
 
         private T Host<T>(string name) where T : Component
