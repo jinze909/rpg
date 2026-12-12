@@ -806,6 +806,31 @@ namespace Rpg.Tests.Editor
             Assert.That(world.JournalPanel.IsVisible, Is.False);
             Assert.That(scene.ActiveSurvey, Is.SameAs(world));
 
+            Press(Key.Tab);
+            Assert.That(world.JournalPanel.IsVisible, Is.True);
+            Assert.That(world.JournalPanel.CurrentTab, Is.EqualTo(RpgQuestJournalTab.ActiveQuests));
+            Press(Key.Escape);
+            Assert.That(world.JournalPanel.IsVisible, Is.False);
+            Assert.That(scene.ActiveSurvey, Is.SameAs(world));
+
+            Press(Key.T);
+            Assert.That(world.JournalPanel.IsVisible, Is.True);
+            Assert.That(world.JournalPanel.CurrentTab, Is.EqualTo(RpgQuestJournalTab.FastTravelBeacons));
+            Press(Key.D, 0.5f);
+            Assert.That(world.Host.PlayerPosition, Is.EqualTo(spawn), "The beacon list owns the input.");
+            Press(Key.Escape);
+            Assert.That(world.JournalPanel.IsVisible, Is.False);
+            Assert.That(scene.ActiveSurvey, Is.SameAs(world));
+
+            Press(Key.M);
+            Assert.That(world.MinimapHud.IsOverviewMode, Is.True);
+            Press(Key.Escape);
+            Assert.That(world.MinimapHud.IsOverviewMode, Is.False);
+            Assert.That(scene.ActiveSurvey, Is.SameAs(world), "Back closes the map before returning to the quay.");
+            Assert.That(world.CurrentMapId, Is.EqualTo(RpgWorldMapId.RedSaltHarbor));
+            Assert.That(world.Host.PlayerPosition, Is.EqualTo(spawn));
+            Assert.That(read(progress), Is.Zero, "UI shortcuts do not advance the rope objective.");
+
             Press(Key.E);
             Assert.That(read(progress), Is.Zero, "Being in the discovery radius is insufficient.");
             Press(Key.A, 5f / world.Host.BaseMoveSpeed);
