@@ -45,6 +45,13 @@ class InventoryTest(unittest.TestCase):
         self.assertEqual(len(lines), 1, lines)
         self.assertIn("RpgDialoguePager.AttachScene(", lines[0])
 
+    def test_m01_homecoming_keeps_only_saved_pension_path_values_inline(self):
+        # Xiaodou's greeting lives in tools/localization/strings/m01_xiaodou_greeting.json.
+        # The three literals left are PensionPathFor's saved story values, not display copy.
+        rel = "Assets/Game/Runtime/Story/Main/M01/M01HomecomingResponse.cs"
+        lines = [line.strip() for line in (inv.ROOT / rel).read_text(encoding="utf-8").splitlines()
+                 if inv.LITERAL.search(line) and not line.strip().startswith("//")]
+        self.assertEqual(lines, ['return "公开";', 'return "隐瞒";', 'return "未处理";'])
     def test_m01_dock_briefing_keeps_only_speaker_tokens_inline(self):
         # The warehouse copy lives in tools/localization/strings/m01_dock_briefing.json.
         # M01DockBriefing.cs carries none; the view keeps the pager's speaker-name tokens.

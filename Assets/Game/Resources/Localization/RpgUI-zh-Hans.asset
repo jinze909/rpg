@@ -1939,10 +1939,22 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267815
-    m_Localized: "石碑后的小屋"
+    m_Localized: "奶奶……这就是今天在广场上应声的那个人？"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267816
+    m_Localized: "奶奶……这就是今天在台下帮我提词的那个人？"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267817
+    m_Localized: "奶奶……这人是真的吗？"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267818
+    m_Localized: "石碑后的小屋"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267819
     m_Localized: "继续"
     m_Metadata:
       m_Items: []

@@ -52,6 +52,9 @@ namespace Rpg.Runtime
         private Canvas canvas;
         private RectTransform authoredView;
         private float lastViewAspect = -1f;
+        // The phone aspect the HUD is laid out for, or 0 for the authored layout.
+        private float phoneAspect;
+        private int shownChoiceRows = 4;
         private Image playerImage;
         private RpgPixelArtManifest artManifest;
         private RpgHeroWalkCycle heroWalk;
@@ -364,17 +367,21 @@ namespace Rpg.Runtime
         // Size the choice column to the rows it shows (the roll call is one).
         private void FitChoiceColumn(int rows)
         {
+            shownChoiceRows = rows;
             var rect = choicePanel.rectTransform;
-            Vector2 inner = RpgUiTheme.ChoiceColumnSize(rows);
-            rect.anchoredPosition = RpgUiTheme.ChoiceColumnPosition(rows);
+            bool phone = phoneAspect > 0f;
+            Vector2 inner = phone ? NarrowPortraitChoiceColumn(phoneAspect, rows).size : RpgUiTheme.ChoiceColumnSize(rows);
+            rect.anchoredPosition = phone ? NarrowPortraitChoiceColumn(phoneAspect, rows).center
+                : RpgUiTheme.ChoiceColumnPosition(rows);
             rect.sizeDelta = inner + new Vector2(2f * RpgUiTheme.DialogueBorderWidth,
                 2f * RpgUiTheme.DialogueBorderWidth);
             var fill = (RectTransform)rect.Find("M00 choice panel fill");
             if (fill != null)
                 fill.sizeDelta = inner;
             for (int i = 0; i < choices.Length; i++)
-                ((RectTransform)choices[i].transform).anchoredPosition =
-                    RpgUiTheme.ChoicePosition(i, rows);
+                ((RectTransform)choices[i].transform).anchoredPosition = phone
+                    ? NarrowPortraitChoice(phoneAspect, i, rows).center
+                    : RpgUiTheme.ChoicePosition(i, rows);
         }
 
         /// <summary>Show a read beat in the story box: who or where it is, and its picture.</summary>
@@ -537,8 +544,124 @@ namespace Rpg.Runtime
             if (scale < 1f)
                 scale *= 0.95f;
             authoredView.localScale = new Vector3(scale, scale, 1f);
+            ApplyHudLayout(aspect);
             PlaceObjectivePlate(ObjectivePlateCenter(aspect, scale));
             lastViewAspect = aspect;
+        }
+
+        // Phone or authored places and type for every story panel. The
+        // narrow view is drawn at scale 1, so authored units are canvas units.
+        private void ApplyHudLayout(float aspect)
+        {
+            bool phone = NarrowPortrait(aspect);
+            phoneAspect = phone ? aspect : 0f;
+            PhoneHud hud = phone ? NarrowPortraitHud(aspect) : default;
+            int text = NarrowPortraitTextSize;
+
+            SetBordered(storyBox, phone ? hud.Box.center : RpgUiTheme.DialogueBoxPosition,
+                phone ? hud.Box.size : RpgUiTheme.DialogueBoxSize);
+            SetBordered(storyNameplate, phone ? hud.Nameplate.center : RpgUiTheme.NameplatePosition,
+                phone ? hud.Nameplate.size : RpgUiTheme.NameplateSize);
+            Vector2 portrait = phone ? hud.Portrait.center : RpgUiTheme.DialoguePortraitPosition;
+            SetBordered(storyPortraitFrame, portrait, RpgUiTheme.DialoguePortraitSize + new Vector2(6f, 6f));
+            if (storyPortrait != null)
+                storyPortrait.rectTransform.anchoredPosition = portrait;
+            Place(storyNameLabel, phone ? hud.Nameplate.center : RpgUiTheme.NameplatePosition,
+                (phone ? hud.Nameplate.size : RpgUiTheme.NameplateSize) - new Vector2(16f, 2f),
+                phone ? text : 16, phone);
+            Place(narration, phone ? hud.Narration.center : NarrationPosition,
+                phone ? hud.Narration.size : NarrationSize, phone ? text : 16, phone);
+            Place(inscription, phone ? hud.Narration.center : NarrationPosition,
+                phone ? hud.Narration.size : NarrationSize, phone ? text : 16, phone);
+            if (stageDialoguePanel != null)
+            {
+                Vector2 size = phone ? hud.StageLinePanel.size : StageLinePanelSize;
+                stageDialoguePanel.rectTransform.anchoredPosition =
+                    phone ? hud.StageLinePanel.center : StageLinePanelPosition;
+                stageDialoguePanel.rectTransform.sizeDelta = size;
+                var backing = (RectTransform)stageDialoguePanel.transform.Find("M00 stage dialogue backing");
+                if (backing != null)
+                    backing.sizeDelta = size - new Vector2(2f, 2f);
+            }
+            Place(childLine, phone ? hud.ChildLine.center : StageLinePanelPosition + new Vector2(0f, 11f),
+                phone ? hud.ChildLine.size : new Vector2(StageLinePanelSize.x - 24f, 22f), phone ? text : 16, phone);
+            Place(crowdLine, phone ? hud.CrowdLine.center : StageLinePanelPosition + new Vector2(0f, -13f),
+                phone ? hud.CrowdLine.size : new Vector2(StageLinePanelSize.x - 24f, 18f), phone ? text : 13, phone);
+
+            SetBordered(titlePlate, phone ? hud.ChapterCard.center : ChapterCardPosition,
+                phone ? hud.ChapterCard.size : ChapterCardSize);
+            Place(titleLabel, phone ? hud.Title.center : ChapterCardPosition + new Vector2(0f, 12f),
+                phone ? hud.Title.size : new Vector2(ChapterCardSize.x - 24f, 36f),
+                phone ? NarrowPortraitTitleSize : 27, phone);
+            Place(subtitleLabel, phone ? hud.Subtitle.center : ChapterCardPosition + new Vector2(0f, -19f),
+                phone ? hud.Subtitle.size : new Vector2(ChapterCardSize.x - 24f, 24f), phone ? text : 15, phone);
+
+            // The objective plate: its size here, its corner in PlaceObjectivePlate.
+            Vector2 plate = ObjectivePlateSizeFor(aspect);
+            SetBordered(objectivePlate != null ? objectivePlate.GetComponent<Image>() : null,
+                objectivePlate != null ? objectivePlate.anchoredPosition : Vector2.zero, plate);
+            SetType(instructions, phone ? text : 14, phone);
+            if (instructions != null && !phone)
+                instructions.resizeTextMinSize = 11;
+            if (instructions != null)
+                instructions.rectTransform.sizeDelta = phone ? new Vector2(plate.x - 20f, 68f) : new Vector2(plate.x - 20f, 34f);
+            SetType(controlsLabel, phone ? NarrowPortraitControlsSize : 11, phone);
+            if (controlsLabel != null)
+                controlsLabel.rectTransform.sizeDelta = phone ? new Vector2(plate.x - 20f, 40f) : new Vector2(plate.x - 20f, 16f);
+
+            Vector2 choiceSize = phone ? NarrowPortraitChoice(aspect, 0, 1).size : RpgUiTheme.ChoiceSize;
+            foreach (Button button in choices)
+                SizeButton(button, choiceSize, phone ? text : 15, phone);
+            SizeButton(rollCallButton, choiceSize, phone ? text : 16, phone);
+            if (rollCallButton != null)
+                ((RectTransform)rollCallButton.transform).anchoredPosition =
+                    phone ? NarrowPortraitChoice(aspect, 0, 1).center : RpgUiTheme.ChoicePosition(0, 1);
+            if (choicePanel != null)
+                FitChoiceColumn(shownChoiceRows);
+        }
+
+        private static void SetBordered(Image border, Vector2 center, Vector2 inner)
+        {
+            if (border == null)
+                return;
+            border.rectTransform.anchoredPosition = center;
+            border.rectTransform.sizeDelta = inner + new Vector2(2f * RpgUiTheme.DialogueBorderWidth,
+                2f * RpgUiTheme.DialogueBorderWidth);
+            var fill = (RectTransform)border.transform.Find(border.gameObject.name + " fill");
+            if (fill != null)
+                fill.sizeDelta = inner;
+        }
+
+        private static void Place(Text label, Vector2 center, Vector2 size, int fontSize, bool phone)
+        {
+            if (label == null)
+                return;
+            label.rectTransform.anchoredPosition = center;
+            label.rectTransform.sizeDelta = size;
+            SetType(label, fontSize, phone);
+        }
+
+        // Best fit may shrink a long line only a little on a phone.
+        private static void SetType(Text label, int fontSize, bool phone)
+        {
+            if (label == null)
+                return;
+            label.fontSize = fontSize;
+            label.resizeTextMaxSize = fontSize;
+            label.resizeTextMinSize = phone ? fontSize - 6 : Mathf.Max(10, fontSize - 4);
+        }
+
+        private static void SizeButton(Button button, Vector2 size, int fontSize, bool phone)
+        {
+            if (button == null)
+                return;
+            ((RectTransform)button.transform).sizeDelta = size;
+            Text caption = button.GetComponentInChildren<Text>(true);
+            if (caption == null)
+                return;
+            caption.fontSize = fontSize;
+            caption.resizeTextMaxSize = fontSize;
+            caption.resizeTextMinSize = phone ? fontSize - 6 : 11;
         }
 
         /// <summary>
@@ -552,10 +675,90 @@ namespace Rpg.Runtime
             if (!(viewScale > 0f))
                 viewScale = 1f;
             Vector2 half = 0.5f * RpgUiTheme.LogicalCanvasSize(aspect);
+            Vector2 size = ObjectivePlateSizeFor(aspect);
             return new Vector2(
-                half.x / viewScale - ObjectivePlateRightMargin - 0.5f * ObjectivePlateSize.x,
-                half.y / viewScale - ObjectivePlateTopMargin - 0.5f * ObjectivePlateSize.y);
+                half.x / viewScale - ObjectivePlateRightMargin - 0.5f * size.x,
+                half.y / viewScale - ObjectivePlateTopMargin - 0.5f * size.y);
         }
+
+        // ------------------------------------------------------ phones
+        // At 320x800 the canvas is 960x2400 logical units and the authored
+        // view is drawn at full canvas scale, so its 960x540 type came out
+        // at a third of its size (16pt narration was about 5px). At this
+        // aspect and narrower the story box, its nameplate, the stage line,
+        // the answers and the objective plate use 30pt type, about 10px on
+        // a 320x800 screen, the same as M12 and S00 on a phone. The story box
+        // stands on the bottom edge of the screen over the harbour water,
+        // and the answers stack in a full-width column right above it.
+        public const float NarrowPortraitAspect = 0.60f;
+        public const int NarrowPortraitTextSize = 30;
+        public const int NarrowPortraitTitleSize = 40;
+        public const int NarrowPortraitControlsSize = 24;
+        public static readonly Vector2 NarrowPortraitObjectivePlateSize = new Vector2(640f, 132f);
+
+        public static bool NarrowPortrait(float aspect) =>
+            aspect > 0f && !float.IsInfinity(aspect) && aspect <= NarrowPortraitAspect;
+
+        /// <summary>Inner size of the objective plate for a screen shape.</summary>
+        public static Vector2 ObjectivePlateSizeFor(float aspect) =>
+            NarrowPortrait(aspect) ? NarrowPortraitObjectivePlateSize : ObjectivePlateSize;
+
+        /// <summary>Where each story panel sits on a phone, in authored units from the centre (inner sizes for bordered panels).</summary>
+        public struct PhoneHud
+        {
+            public Rect Box, Nameplate, Portrait, Narration, StageLinePanel, ChildLine, CrowdLine;
+            public Rect ChapterCard, Title, Subtitle;
+        }
+
+        public static PhoneHud NarrowPortraitHud(float aspect)
+        {
+            float boxTop = PhoneBoxTop(aspect);
+            const float boxHeight = 400f;
+            var hud = new PhoneHud
+            {
+                Box = Centered(new Vector2(0f, boxTop - 2f - 0.5f * boxHeight), new Vector2(916f, boxHeight)),
+                Nameplate = Centered(new Vector2(-270f, boxTop + 20f), new Vector2(356f, 48f)),
+                Portrait = Centered(new Vector2(-386f, boxTop - 92f), RpgUiTheme.DialoguePortraitSize),
+                // Five 30pt lines beside the portrait.
+                Narration = Centered(new Vector2(62f, boxTop - 133f), new Vector2(764f, 190f)),
+                StageLinePanel = Centered(new Vector2(0f, boxTop - 298f), new Vector2(880f, 116f)),
+                ChapterCard = Centered(new Vector2(0f, 150f), new Vector2(760f, 124f)),
+            };
+            hud.ChildLine = Centered(hud.StageLinePanel.center + new Vector2(0f, 26f), new Vector2(856f, 46f));
+            hud.CrowdLine = Centered(hud.StageLinePanel.center + new Vector2(0f, -28f), new Vector2(856f, 44f));
+            hud.Title = Centered(hud.ChapterCard.center + new Vector2(0f, 24f), new Vector2(736f, 56f));
+            hud.Subtitle = Centered(hud.ChapterCard.center + new Vector2(0f, -32f), new Vector2(736f, 40f));
+            return hud;
+        }
+
+        /// <summary>An answer on a phone: full width, two 30pt lines, first answer on top.</summary>
+        public static Rect NarrowPortraitChoice(float aspect, int index, int count)
+        {
+            int rows = Mathf.Max(1, count);
+            float bottom = PhoneBoxTop(aspect) + 66f;
+            return Centered(new Vector2(0f, bottom + 38f + (rows - 1 - index) * 88f), new Vector2(880f, 76f));
+        }
+
+        /// <summary>Inner rect of the panel behind the answers on a phone.</summary>
+        public static Rect NarrowPortraitChoiceColumn(float aspect, int count)
+        {
+            int rows = Mathf.Max(1, count);
+            Rect top = NarrowPortraitChoice(aspect, 0, rows);
+            Rect bottom = NarrowPortraitChoice(aspect, rows - 1, rows);
+            return Rect.MinMaxRect(top.xMin - 12f, bottom.yMin - 12f, top.xMax + 12f, top.yMax + 12f);
+        }
+
+        // Top edge of the story box (its border) on a phone: the box keeps
+        // 36 units above the bottom edge of the screen.
+        private static float PhoneBoxTop(float aspect)
+        {
+            if (!NarrowPortrait(aspect))
+                aspect = 9f / 16f;
+            return -0.5f * RpgUiTheme.LogicalCanvasSize(aspect).y + 36f + 404f;
+        }
+
+        private static Rect Centered(Vector2 center, Vector2 size) =>
+            new Rect(center - 0.5f * size, size);
 
         // Move the plate and the two lines printed on it together.
         private void PlaceObjectivePlate(Vector2 center)
@@ -563,10 +766,11 @@ namespace Rpg.Runtime
             if (objectivePlate == null)
                 return;
             objectivePlate.anchoredPosition = center;
+            bool phone = phoneAspect > 0f;
             if (instructions != null)
-                instructions.rectTransform.anchoredPosition = center + new Vector2(0f, 8f);
+                instructions.rectTransform.anchoredPosition = center + new Vector2(0f, phone ? 24f : 8f);
             if (controlsLabel != null)
-                controlsLabel.rectTransform.anchoredPosition = center + new Vector2(0f, -18f);
+                controlsLabel.rectTransform.anchoredPosition = center + new Vector2(0f, phone ? -40f : -18f);
         }
 
         private void RefreshViewLayout()

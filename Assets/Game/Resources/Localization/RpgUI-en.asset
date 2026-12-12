@@ -1943,10 +1943,22 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267815
-    m_Localized: "BEHIND THE MEMORIAL"
+    m_Localized: "Grandma... is this the person who answered the roll call in the square today?"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267816
+    m_Localized: "Grandma... is this the person who prompted my lines from below the stage today?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267817
+    m_Localized: "Grandma... is this person really here?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267818
+    m_Localized: "BEHIND THE MEMORIAL"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267819
     m_Localized: "Continue"
     m_Metadata:
       m_Items: []
