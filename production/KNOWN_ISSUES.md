@@ -67,11 +67,20 @@
 
 ## WORLD-001
 
-- 类型与状态。M02 临潮就地演出的地标取景断言已合入（#2077，dev `798430410bfcb8b8430bf47f3157f76139db4ca3`；最终候选 `d9bc92dc87d65cd538e2c6061ddcd72a7ebc3573` 的 [Run 47740743447](https://github.com/jinze909/rpg/actions/runs/47740743447) 通过）。截图逐张检查尚无记录。
+- 类型与状态。M02 临潮就地演出的地标取景断言已合入（#2077，dev `798430410bfcb8b8430bf47f3157f76139db4ca3`；最终候选 `d9bc92dc87d65cd538e2c6061ddcd72a7ebc3573` 的 [Run 47740743447](https://github.com/jinze909/rpg/actions/runs/47740743447) 通过）。截图逐张检查已完成，见下方复核记录。
 - 证据。#1625 的旧复查只读代码，未运行 Unity。当前代码中 `LinchaoSquareWorld.BuildDecorativeWindowBatch` 每帧最多创建 6 个装饰窗灯；`M02OnLocationTests.TownTimeOfDayDimsTheSkyAndLightsLanternsAndWindows` 检查首帧 6 个、后续队列复用和白天暂停。港务署与祁雀货栈视图已有 `RestoreLostWorldBackdrop`；`M02OnLocationTests.HeldHarborTownWalksOnToQiQueAndRecoversWhenTheTownIsLost` 检查世界丢失后对话页、按钮交互状态与深色背景保留。
 - 影响。① ~~夜里仍播白天节日的港口环境声~~（#1637：`RpgAmbience.HarborNight` 程序化夜港声，黄昏交叉混入、入夜完全替换白天港口声）；② ~~韩峤、祁雀没有现今时期的世界精灵，港务署与货栈对话对着空门~~（#1635：`LinchaoDoorCast` 让蒋婶、祁雀、韩峤站在门口，主角就位后转身面对）；③ ~~守桥老人、档案室老书记与营地外的镇民可以被穿过~~（#1636：`RpgStageWorld.IsWalkableStage` 扣除站立角色所占格，临潮五名镇民均在空地上且不截断任何路线；营地人物原本已写入行走遮罩）；④ ~~第一次进入黄昏时一次性创建约 65 个 Light2D，可能有一帧卡顿~~（装饰窗灯每帧最多创建 6 个，故事窗灯和灯笼即时建立，已有回归断言）；⑤ ~~城镇在对话中途丢失时，当前对话保留透明底板到下一场~~（视图恢复深色背景，已有世界丢失回归断言）；⑥ 现有取景断言只检查玩家/同行者和 UI，没有检查会谈门与建筑本身。
 - 已合入。#2077 在 M02 全流程测试中加入门格与实际建筑 SpriteRenderer 的视口、屏幕边界及对话框/名牌/选项栏避让检查；覆盖港务署、渡口仓库、档案室、前厅、祁雀货栈，以及已有的 16:9、4:3、9:20、21:9 取景条件。取景断言以 M02 立面 `house_c`（57, 34）为港务署建筑。⑥ 由此关闭。
-- 下一行动。验证：从 `refs/story-frames/codex/pending/m02-scene-landmark-framing` 取回 `m02-*-on-location*` 截图逐张确认门、建筑、角色和文字的实际遮挡；若门格或建筑越界，先调整对应场景取景再复验。
+- 截图复核（2026-12-12，Run 47740743447，artifact 16027555200）。18 张 `m02-*-on-location*.png` 已逐张查看；16:9、4:3、9:20、21:9 下会谈门、建筑与主要人物均在画面内，对话文字没有溢出面板。三张未读页截图仍显示空的右侧选择栏底板，单独记为 WORLD-002。
+- 下一行动。WORLD-001 的地标取景复核完成；空选择栏按 WORLD-002 修复与验收。
+
+## WORLD-002 · M02 对话尚未读完时空选择栏遮住临潮背景（2026-12-12）
+
+- 类型与状态。由原生 Unity 截图确认；修复候选 `codex/pending/m02-hide-empty-choice-columns`，同 SHA 验收待完成。
+- 证据。Run 47740743447 的 artifact 16027555200 中，`m02-bridge-keeper-on-location.png`、`m02-walk-to-ferry-warehouse-on-location.png`、`m02-walk-to-front-hall-on-location.png` 在仍有未读页时显示空的右侧选择栏底板；按钮本身隐藏，底板仍遮住场景。旧实现只将 `CanvasGroup.alpha` 设为 0，实际 GameView 截图仍显示底板。
+- 修复候选。`M02BridgeInquiryView.LayoutClueColumn` 与 `M02MissingReturnView.LayoutRequestColumn` 改为仅在存在可用选择且 pager 没有未读页时激活整个底板；其余时候停用底板 GameObject。`M02OnLocationTests` 改为断言底板在未读页时层级停用、读完后重新激活。
+- 验证。候选尚待同 SHA Repo rules 与 Unity ORK P0；旧 Run 47740743447 仅是缺陷截图证据，不是修复验收。
+- 下一行动。完成候选同 SHA 的 Repo rules 与 Unity ORK P0；若 dev 前进，按 AGENTS.md 合并 dev 并重新验证。
 
 ## DISPLAY-001 · 不同屏幕比例的适配与夜间灯光（2026-12-03）
 

@@ -251,7 +251,15 @@ namespace Rpg.Tests.Editor
                 Rect noticeBounds = ScreenBounds(toast.ToastRect);
                 foreach (string panelName in new[] { "M02 bridge inquiry dialogue box", "M02 bridge inquiry choice panel" })
                 {
-                    var panel = GameObject.Find(panelName)?.GetComponent<RectTransform>();
+                    RectTransform panel = null;
+                    foreach (RectTransform candidatePanel in liveRoot.GetComponentsInChildren<RectTransform>(true))
+                    {
+                        if (candidatePanel.name == panelName)
+                        {
+                            panel = candidatePanel;
+                            break;
+                        }
+                    }
                     Assert.That(panel, Is.Not.Null, panelName);
                     Assert.That(noticeBounds.Overlaps(ScreenBounds(panel)), Is.False,
                         "The live notice must not cover " + panelName);

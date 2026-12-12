@@ -579,10 +579,12 @@ namespace Rpg.Tests.Editor
                 Assert.That(inquiry.Pager.HasMorePages, Is.True, "The opening must include unread pages.");
                 AssertPageFooterClear(authored, box, inquiry.Pager);
                 var inquiryBacking = authored.Find("M02 bridge inquiry choice panel").GetComponent<CanvasGroup>();
-                Assert.That(inquiryBacking.alpha, Is.Zero, "An empty choice backing must not obscure the map.");
+                Assert.That(inquiryBacking.gameObject.activeSelf, Is.False,
+                    "An empty choice backing must be inactive so the map remains visible.");
                 RpgFrameCapture.CaptureWorldWithCanvas(world, inquiryCanvas, "m02-bridge-keeper-on-location");
                 inquiry.Pager.FinishAll();
-                Assert.That(inquiryBacking.alpha, Is.EqualTo(1f), "The backing returns when the choices appear.");
+                Assert.That(inquiryBacking.gameObject.activeSelf, Is.True,
+                    "The backing returns when the choices appear.");
 
                 inquiry.GetEvidenceButton(0).onClick.Invoke();
                 Assert.That(investigation.Has(M02BridgeEvidence.CleanCableCut), Is.True);
@@ -665,10 +667,12 @@ namespace Rpg.Tests.Editor
                 Assert.That(review.Pager.HasMorePages, Is.True, "The opening must include unread pages.");
                 AssertPageFooterClear(authored, box, review.Pager);
                 var reviewBacking = authored.Find("M02 missing-return choice panel").GetComponent<CanvasGroup>();
-                Assert.That(reviewBacking.alpha, Is.Zero, "An empty choice backing must not obscure the map.");
+                Assert.That(reviewBacking.gameObject.activeSelf, Is.False,
+                    "An empty choice backing must be inactive so the map remains visible.");
                 RpgFrameCapture.CaptureWorldWithCanvas(world, reviewCanvas, "m02-front-hall-on-location");
                 review.Pager.FinishAll();
-                Assert.That(reviewBacking.alpha, Is.EqualTo(1f), "The backing returns when the choices appear.");
+                Assert.That(reviewBacking.gameObject.activeSelf, Is.True,
+                    "The backing returns when the choices appear.");
                 review.RequestButton.onClick.Invoke();
                 AssertAnswersInColumn(authored, box, column, "M02 missing-return choice panel",
                     new[] { review.StampButton }, 2);
@@ -1427,7 +1431,6 @@ namespace Rpg.Tests.Editor
         {
             var panel = (RectTransform)authored.Find(panelName);
             Assert.That(panel, Is.Not.Null, panelName);
-            Assert.That(panel.gameObject.activeSelf, Is.True, panelName);
             Rect panelRect = Relative(authored, panel);
             Assert.That(ContainsRect(column, panelRect), Is.True, "The choice panel fits the column " + column);
             Assert.That(ContainsRect(ChoiceColumn(maxAnswers), panelRect), Is.True);
