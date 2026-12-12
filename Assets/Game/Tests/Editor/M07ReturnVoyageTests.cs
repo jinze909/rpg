@@ -91,12 +91,32 @@ namespace Rpg.Tests.Editor
             liang == M07LiangChoice.PersuadedToLeave ? view.LiangPersuadeButton :
             view.LiangForceButton;
 
+        private static void ReadCurrentDialogue(M07ExtractionNightView view)
+        {
+            int attempts = 0;
+            while (view.Pager.IsReading && attempts++ < 32)
+                view.Pager.NextButton.onClick.Invoke();
+            Assert.That(view.Pager.IsReading, Is.False, "The current M07 dialogue should finish within 32 pages.");
+        }
+
         // Roll call, then turn to the requested page of the voyage home.
         private static void SailTo(M07ExtractionNightView view, M07ReturnVoyagePage page,
             M07LiangChoice liang = M07LiangChoice.StayOnIsland)
         {
             AdvanceToDockRollCall(view);
-            LiangButton(view, liang).onClick.Invoke();
+            if (liang == M07LiangChoice.ForcedToBoard)
+            {
+                ReadCurrentDialogue(view);
+                view.LiangForceButton.onClick.Invoke();
+                ReadCurrentDialogue(view);
+                view.LiangForcePersistButton.onClick.Invoke();
+                ReadCurrentDialogue(view);
+                view.AdvanceButton.onClick.Invoke();
+            }
+            else
+            {
+                LiangButton(view, liang).onClick.Invoke();
+            }
             Assert.That(view.Session.Stage, Is.EqualTo(M07ExtractionStage.ReturnVoyage));
             Assert.That(view.Session.VoyagePage, Is.EqualTo(M07ReturnVoyagePage.CastOff));
             while (view.Session.VoyagePage != page)
@@ -246,6 +266,68 @@ namespace Rpg.Tests.Editor
             }
         }
 
+        [Test]
+        public void ForcedLiangConfrontationPlaysAtThePierAndCommitsOnlyAfterThePlayerPersists()
+        {
+            string previousLanguage = RpgUiLocalization.Language;
+            foreach (string language in new[] { RpgUiLocalization.Chinese, RpgUiLocalization.English })
+            {
+                bool chinese = language == RpgUiLocalization.Chinese;
+                var root = new GameObject("M07 Liang force confrontation " + language);
+                Dictionary<string, int> values = SeedVerifiedM06(M06RescuePlan.CargoCover);
+                Func<string, int> read = Reader(values);
+                Action<string, int> write = (k, v) => values[k] = v;
+                M07ExtractionNightView view = null;
+                try
+                {
+                    RpgUiLocalization.SetLanguage(language);
+                    Assert.That(M07ExtractionNightSession.TryCreateFromSavedFacts(read, out M07ExtractionNightSession session), Is.True);
+                    view = OpenSessionView(root.transform, session, read, write, taoJiRescued: false);
+                    AdvanceToDockRollCall(view);
+                    ReadCurrentDialogue(view);
+
+                    view.LiangForceButton.onClick.Invoke();
+                    Assert.That(view.IsLiangForceConfrontationVisible, Is.True);
+                    ReadCurrentDialogue(view);
+                    string confrontation = view.Body.text;
+                    StringAssert.Contains(chinese ? "沈砾一步跨过来" : "Shen Li steps across", confrontation);
+                    StringAssert.Contains(chinese ? "他答了‘在’，走不走由他自己定。" : "He answered 'Here.' Whether he goes is his decision.", confrontation);
+                    Assert.That(read(M07ExtractionFacts.ConfirmedKey), Is.Zero, "Shen Li's objection is played before the extraction record commits.");
+
+                    view.LiangForceBackDownButton.onClick.Invoke();
+                    Assert.That(view.IsLiangForceConfrontationVisible, Is.False);
+                    Assert.That(view.Session.Stage, Is.EqualTo(M07ExtractionStage.DockRollCall));
+                    Assert.That(read(M07ExtractionFacts.ConfirmedKey), Is.Zero, "Backing down leaves the roll call open and does not save a forced outcome.");
+
+                    ReadCurrentDialogue(view);
+                    view.LiangForceButton.onClick.Invoke();
+                    ReadCurrentDialogue(view);
+                    view.LiangForcePersistButton.onClick.Invoke();
+                    Assert.That(view.IsLiangForceResultVisible, Is.True);
+                    ReadCurrentDialogue(view);
+                    string result = view.Body.text;
+                    StringAssert.Contains(chinese ? "沈砾在他的名字旁写下“本人不愿，被强带”" : "Shen Li writes \"Unwilling, taken aboard by force\" beside his name", result);
+                    Assert.That(read(M07ExtractionFacts.ConfirmedKey), Is.Zero, "The boarding consequence is read before the roll-call commit.");
+
+                    view.AdvanceButton.onClick.Invoke();
+                    Assert.That(session.Stage, Is.EqualTo(M07ExtractionStage.ReturnVoyage));
+                    Assert.That(read(M07ExtractionFacts.ConfirmedKey), Is.EqualTo(1));
+                    Assert.That(M07ExtractionFacts.TryRead(read, out M07ExtractionRecord? saved), Is.True);
+                    Assert.That(saved.HasValue, Is.True);
+                    Assert.That(saved.Value.LiangChoice, Is.EqualTo(M07LiangChoice.ForcedToBoard));
+
+                    ReadCurrentDialogue(view);
+                    string castOff = view.Body.text;
+                    StringAssert.DoesNotContain(chinese ? "沈砾一步跨过来" : "Shen Li steps across", castOff, "The confrontation belongs to the dock roll call, not the later voyage page.");
+                }
+                finally
+                {
+                    view?.Dispose();
+                    RpgUiLocalization.SetLanguage(previousLanguage);
+                    UnityEngine.Object.DestroyImmediate(root);
+                }
+            }
+        }
         // ---------------------------------------------------------- order
 
         [Test]

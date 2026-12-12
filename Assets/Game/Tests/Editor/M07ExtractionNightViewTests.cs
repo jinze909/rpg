@@ -238,7 +238,16 @@ namespace Rpg.Tests.Editor
                 view.AdvanceButton.onClick.Invoke();
 
                 view.LiangForceButton.onClick.Invoke();
+                Assert.That(view.IsLiangForceConfrontationVisible, Is.True);
+                Assert.That(M07ExtractionFacts.TryRead(read, out M07ExtractionRecord? beforeCommit), Is.True);
+                Assert.That(beforeCommit.HasValue, Is.False,
+                    "The first click opens the confrontation; it must not commit the forced boarding.");
+                view.LiangForcePersistButton.onClick.Invoke();
+                Assert.That(view.IsLiangForceResultVisible, Is.True);
+                view.AdvanceButton.onClick.Invoke();
+
                 Assert.That(M07ExtractionFacts.TryRead(read, out M07ExtractionRecord? saved), Is.True);
+                Assert.That(saved.HasValue, Is.True);
                 Assert.That(saved.Value.ExecutedRoute, Is.EqualTo(M07ExecutedRoute.FallbackOfficialHandover));
                 Assert.That(saved.Value.StrainsShenRelation, Is.True);
             }
