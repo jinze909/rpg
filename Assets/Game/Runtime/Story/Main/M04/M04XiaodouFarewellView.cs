@@ -132,6 +132,9 @@ namespace Rpg.Runtime
             nextRect.pivot = portrait ? new Vector2(0.75f, 0.75f) : new Vector2(0.5f, 0.5f);
             nextRect.sizeDelta = portrait ? new Vector2(144f, 74f) : new Vector2(64f, 26f);
             SetType(nextLabel, portrait ? 30 : 14);
+            nextLabel.resizeTextForBestFit = !portrait;
+            nextLabel.rectTransform.offsetMin = portrait ? new Vector2(6f, 1f) : new Vector2(10f, 2f);
+            nextLabel.rectTransform.offsetMax = portrait ? new Vector2(-6f, -1f) : new Vector2(-10f, -2f);
             ApplyChoiceSurface();
             pager.ReserveNextControlFooter = portrait;
             pager.Sync();

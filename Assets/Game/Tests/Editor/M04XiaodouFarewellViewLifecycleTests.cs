@@ -107,8 +107,11 @@ namespace Rpg.Tests.Editor
                         var nextCaption = view.Pager.NextButton.GetComponentInChildren<Text>(true);
                         Canvas.ForceUpdateCanvases();
                         Assert.That(nextCaption.fontSize, Is.EqualTo(30));
+                        Assert.That(nextCaption.resizeTextForBestFit, Is.False);
                         Assert.That(nextCaption.preferredWidth,
                             Is.LessThanOrEqualTo(nextCaption.rectTransform.rect.width));
+                        Assert.That(nextCaption.preferredHeight,
+                            Is.LessThanOrEqualTo(nextCaption.rectTransform.rect.height));
                         RpgFrameCapture.CaptureOverlayCanvasAt(
                             canvas, "m04-xiaodou-portrait-reading" + suffix, 320, 800);
 
@@ -171,6 +174,8 @@ namespace Rpg.Tests.Editor
                         Assert.That(view.Pager.PageText.fontSize, Is.EqualTo(20));
                         Assert.That(next.sizeDelta, Is.EqualTo(new Vector2(64f, 26f)));
                         Assert.That(next.pivot, Is.EqualTo(new Vector2(0.5f, 0.5f)));
+                        Assert.That(nextCaption.fontSize, Is.EqualTo(14));
+                        Assert.That(nextCaption.resizeTextForBestFit, Is.True);
                         Assert.That(((RectTransform)choices[0].transform).sizeDelta,
                             Is.EqualTo(new Vector2(760f, 43f)));
                         Assert.That(advanceRect.sizeDelta, Is.EqualTo(new Vector2(460f, 43f)));
