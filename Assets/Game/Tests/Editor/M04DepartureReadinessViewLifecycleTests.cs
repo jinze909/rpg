@@ -131,8 +131,10 @@ namespace Rpg.Tests.Editor
 
             var confirmLabel = view.ConfirmButton.GetComponentInChildren<Text>(true);
             var backLabel = view.BackButton.GetComponentInChildren<Text>(true);
+            var nextLabel = view.Pager.NextButton.GetComponentInChildren<Text>(true);
             Assert.That(confirmLabel, Is.Not.Null);
             Assert.That(backLabel, Is.Not.Null);
+            Assert.That(nextLabel, Is.Not.Null);
 
             // Portrait ready state at 320x800.
             view.LayoutForViewportAspect(320f / 800f);
@@ -141,6 +143,9 @@ namespace Rpg.Tests.Editor
             Assert.That(view.Heading.fontSize, Is.EqualTo(34));
             Assert.That(view.Details.fontSize, Is.EqualTo(30));
             Assert.That(view.Pager.ReserveNextControlFooter, Is.True);
+            Assert.That(nextLabel.fontSize, Is.EqualTo(30));
+            Assert.That(nextLabel.resizeTextMaxSize, Is.EqualTo(30));
+            Assert.That(nextLabel.resizeTextForBestFit, Is.False);
             AssertNativePortraitRender(
                 canvas,
                 new[] { view.ConfirmButton, view.BackButton },
@@ -184,6 +189,9 @@ namespace Rpg.Tests.Editor
             Assert.That(((RectTransform)view.BackButton.transform).anchoredPosition,
                 Is.EqualTo(new Vector2(210f, -207f)));
             Assert.That(view.Pager.ReserveNextControlFooter, Is.False);
+            Assert.That(nextLabel.fontSize, Is.EqualTo(14));
+            Assert.That(nextLabel.resizeTextMaxSize, Is.EqualTo(14));
+            Assert.That(nextLabel.resizeTextForBestFit, Is.True);
             RpgFrameCapture.CaptureOverlayCanvasAt(
                 canvas, "m04-departure-readiness-legacy-layout-" + localeTag, 960, 540);
 
