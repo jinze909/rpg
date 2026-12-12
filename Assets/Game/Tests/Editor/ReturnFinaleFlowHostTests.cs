@@ -48,7 +48,7 @@ namespace Rpg.Tests.Editor
             };
         }
 
-        private static void SeedThroughM09(Dictionary<string, int> values)
+        private static void SeedThroughM09(Dictionary<string, int> values, bool recordReturnVoyage = true)
         {
             Func<string, int> read = Reader(values);
             Action<string, int> write = (k, v) => values[k] = v;
@@ -82,6 +82,8 @@ namespace Rpg.Tests.Editor
                 M07LiangChoice.StayOnIsland,
                 M07YidaChoice.HandToInspector,
                 taoJiRescued: false), read, write), Is.True);
+            if (recordReturnVoyage)
+                Assert.That(M07ExtractionFacts.TryRecordReturnVoyage(read, write), Is.True);
 
             var winch = new M08FirstWinchOrderSession();
             Assert.That(winch.TryAcquirePart(M08WinchPart.ScrapGear), Is.True);
@@ -94,6 +96,39 @@ namespace Rpg.Tests.Editor
             Assert.That(M09BerthTableFacts.TryRecord(new M09BerthTableRecord(
                 20, 23, M09BerthExchangeFlags.HanQiaoCivilianVoyage,
                 M09RuiyaOutcome.Rescued, false, false), read, write), Is.True);
+        }
+
+        [Test]
+        public void M09FactsCannotBypassTheM07ReturnVoyageGate()
+        {
+            var root = new GameObject("FinaleRequiresM07ReturnVoyageRoot");
+            var values = new Dictionary<string, int>();
+            SeedThroughM09(values, recordReturnVoyage: false);
+            Func<string, int> read = Reader(values);
+            Action<string, int> write = (k, v) => values[k] = v;
+
+            try
+            {
+                Assert.That(M09BerthTableFacts.TryRead(read, out M09BerthTableRecord? m09), Is.True);
+                Assert.That(m09.HasValue, Is.True, "The downstream M09 facts exist.");
+                Assert.That(M07ExtractionFacts.TryReadReturnVoyage(
+                    read, out M07ReturnVoyageOutcome voyage), Is.True);
+                Assert.That(voyage, Is.EqualTo(M07ReturnVoyageOutcome.NotPlayed));
+
+                using (var flow = new ReturnFinaleFlowHost(
+                    root.transform, ObservedFinaleScenes(), read, write))
+                {
+                    Assert.That(flow.EvaluateNextStage(), Is.EqualTo(ReturnFinaleStage.None));
+                    Assert.That(flow.TryOpenNextStage(), Is.False);
+                    Assert.That(flow.CurrentStage, Is.EqualTo(ReturnFinaleStage.None));
+                    Assert.That(flow.HasActiveHost, Is.False);
+                    Assert.That(root.transform.childCount, Is.Zero);
+                }
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(root);
+            }
         }
 
         [Test]

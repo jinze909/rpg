@@ -208,7 +208,8 @@ namespace Rpg.Runtime
                 nextRect.pivot = portrait ? new Vector2(0.75f, 0.78f) : new Vector2(0.5f, 0.5f);
                 nextRect.sizeDelta = portrait ? new Vector2(144f, 76f) : new Vector2(64f, 26f);
             }
-            nextLabel.fontSize = nextLabel.resizeTextMaxSize = portrait ? 24 : 14;
+            nextLabel.fontSize = nextLabel.resizeTextMaxSize = portrait ? 30 : 14;
+            nextLabel.resizeTextForBestFit = !portrait;
             nextLabel.rectTransform.offsetMin = portrait ? new Vector2(6f, 1f) : new Vector2(10f, 2f);
             nextLabel.rectTransform.offsetMax = portrait ? new Vector2(-6f, -1f) : new Vector2(-10f, -2f);
 
@@ -505,7 +506,7 @@ namespace Rpg.Runtime
             }
             string stoneEn = showZhonglingStone
                 ? "At dawn the delivered Zhongling quarry stone stands ready beside the old stele, the carts' tracks still pressed into the square. The stonemason sets his chisel at the foot of the stone.\n"
-                : "The stonemason sets his chisel at the foot of the stele.\n";
+                : "The stonemason sets his chisel at the foot of the stone.\n";
             string consentEn = count > 1
                 ? count + " returnees have pressed their thumbprints to the list, willing to have their names carved."
                 : count == 1
