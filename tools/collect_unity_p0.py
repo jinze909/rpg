@@ -56,6 +56,7 @@ CAMPAIGN_MAP_FRAMES = tuple(
 ) + (
     ("campaign-rc01-ferry-zh.png", 960, 540),
     ("campaign-rc01-flatbread-zh.png", 960, 540),
+    ("campaign-rc01-chen-yan-consent-zh.png", 960, 540),
     ("campaign-rc01-farewell-zh.png", 960, 540),
 )
 PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"

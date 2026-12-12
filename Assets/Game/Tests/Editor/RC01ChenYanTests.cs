@@ -58,30 +58,6 @@ namespace Rpg.Tests.Editor
             Assert.That(M08FirstWorldNoticeFacts.TryRecord(true, read, write), Is.True);
         }
 
-        private static void ApproveIdentityRegistration(
-            Dictionary<string, int> values, RC01ChenYanOutcome outcome,
-            RC01Registrar registrar = RC01Registrar.HanQiao)
-        {
-            Func<string, int> read = Reader(values);
-            Action<string, int> write = (key, value) => values[key] = value;
-            Assert.That(RC01ChenYanFacts.TryRecordHouseholdConsent(
-                RC01Household.LinSu, outcome, true, read, write), Is.True);
-            Assert.That(RC01ChenYanFacts.TryRecordHouseholdConsent(
-                RC01Household.Qiuniang, outcome, true, read, write), Is.True);
-            Assert.That(RC01ChenYanFacts.TryRecordAuthorityApproval(
-                outcome, registrar, read, write), Is.True);
-        }
-
-        private static void RecordChenYanConsentForDirectRecord(
-            Dictionary<string, int> values, RC01ChenYanOutcome outcome,
-            RC01TalkOrder talkOrder = RC01TalkOrder.LinSuFirst)
-        {
-            Func<string, int> read = Reader(values);
-            Action<string, int> write = (key, value) => values[key] = value;
-            Assert.That(RC01ChenYanFacts.TryRecordChenYanConsent(
-                outcome, true, RC01FerryClues.All, talkOrder, read, write), Is.True);
-        }
-
         [Test]
         public void CaseRequiresM08NoticeAndAllThreeFerryCluesBeforeConfrontation()
         {
@@ -129,8 +105,6 @@ namespace Rpg.Tests.Editor
 
             Assert.That(linFirst.TryTalkToQiuniang(), Is.True);
             Assert.That(linFirst.Stage, Is.EqualTo(RC01InvestigationStage.RosterDecision));
-            ApproveIdentityRegistration(values1, RC01ChenYanOutcome.RestoreLivingName);
-            Assert.That(linFirst.TrySelectOutcome(RC01ChenYanOutcome.RestoreLivingName), Is.True);
             Assert.That(linFirst.TrySettleRosterEntry(RC01ChenYanOutcome.RestoreLivingName, read1, write1), Is.True);
             Assert.That(RC01ChenYanFacts.TryRead(read1, out RC01ChenYanRecord? saved1), Is.True);
             Assert.That(saved1.Value.Atmosphere, Is.EqualTo(RC01TalkAtmosphere.GuardedWithQiuniang));
@@ -148,78 +122,10 @@ namespace Rpg.Tests.Editor
             Assert.That(qiuFirst.TryConfrontAtFerry(), Is.True);
             Assert.That(qiuFirst.TryTalkToQiuniang(), Is.True);
             Assert.That(qiuFirst.TryTalkToLinSu(), Is.True);
-            ApproveIdentityRegistration(values2, RC01ChenYanOutcome.IssueNewReturneeName, RC01Registrar.YiLei);
-            Assert.That(qiuFirst.TrySelectOutcome(RC01ChenYanOutcome.IssueNewReturneeName), Is.True);
             Assert.That(qiuFirst.TrySettleRosterEntry(RC01ChenYanOutcome.IssueNewReturneeName, read2, write2), Is.True);
             Assert.That(RC01ChenYanFacts.TryRead(read2, out RC01ChenYanRecord? saved2), Is.True);
             Assert.That(saved2.Value.Atmosphere, Is.EqualTo(RC01TalkAtmosphere.CalmWithLinSu));
             Assert.That(saved2.Value.Outcome, Is.EqualTo(RC01ChenYanOutcome.IssueNewReturneeName));
-        }
-
-        [Test]
-        public void IdentityChangesWaitForBothHouseholdsAndARegistrarThenResumeTheSameDecision()
-        {
-            var values = new Dictionary<string, int>();
-            SeedM08RosterCasesAvailable(values);
-            Func<string, int> read = Reader(values);
-            Action<string, int> write = (key, value) => values[key] = value;
-
-            Assert.That(RC01ChenYanSession.TryCreateFromSavedFacts(read, out var session), Is.True);
-            Assert.That(session.TryObserveClue(RC01FerryClues.WristScar), Is.True);
-            Assert.That(session.TryObserveClue(RC01FerryClues.DoughHumTune), Is.True);
-            Assert.That(session.TryObserveClue(RC01FerryClues.BlankShrineTablet), Is.True);
-            Assert.That(session.TryConfrontAtFerry(), Is.True);
-            Assert.That(session.TryTalkToLinSu(), Is.True);
-            Assert.That(session.TryTalkToQiuniang(), Is.True);
-            Assert.That(session.TrySelectOutcome(RC01ChenYanOutcome.RestoreLivingName), Is.True);
-
-            Assert.That(session.TrySettleRosterEntry(
-                RC01ChenYanOutcome.RestoreLivingName, read, write), Is.False);
-            Assert.That(session.Stage, Is.EqualTo(RC01InvestigationStage.AwaitingRegistration));
-            Assert.That(read(RC01ChenYanFacts.PendingOutcomeKey),
-                Is.EqualTo((int)RC01ChenYanOutcome.RestoreLivingName));
-            Assert.That(read(RC01ChenYanFacts.ChenYanRestoreConsentKey), Is.EqualTo(1));
-            Assert.That(read(RC01ChenYanFacts.OutcomeKey), Is.Zero);
-            Assert.That(read(RC01ChenYanFacts.ConfirmedKey), Is.Zero);
-
-            Assert.That(RC01ChenYanFacts.TryRecordHouseholdConsent(
-                RC01Household.LinSu, RC01ChenYanOutcome.RestoreLivingName, true, read, write), Is.True);
-            Assert.That(RC01ChenYanFacts.TryRecordAuthorityApproval(
-                RC01ChenYanOutcome.RestoreLivingName, RC01Registrar.HanQiao, read, write), Is.False,
-                "The registrar cannot approve before Qiuniang has independently agreed.");
-            Assert.That(RC01ChenYanFacts.TryRecordHouseholdConsent(
-                RC01Household.Qiuniang, RC01ChenYanOutcome.RestoreLivingName, true, read, write), Is.True);
-            Assert.That(RC01ChenYanFacts.TryRecordAuthorityApproval(
-                RC01ChenYanOutcome.RestoreLivingName, RC01Registrar.HanQiao, read, write), Is.True);
-
-            Assert.That(RC01ChenYanSession.TryCreateFromSavedFacts(read, out var resumed), Is.True);
-            Assert.That(resumed.Stage, Is.EqualTo(RC01InvestigationStage.AwaitingRegistration));
-            Assert.That(resumed.SelectedOutcome, Is.EqualTo(RC01ChenYanOutcome.RestoreLivingName));
-            Assert.That(resumed.CluesFound, Is.EqualTo(RC01FerryClues.All));
-            Assert.That(resumed.TalkOrder, Is.EqualTo(RC01TalkOrder.LinSuFirst));
-            Assert.That(resumed.TrySettleRosterEntry(
-                RC01ChenYanOutcome.RestoreLivingName, read, write), Is.True);
-            Assert.That(RC01ChenYanFacts.TryRead(read, out RC01ChenYanRecord? saved), Is.True);
-            Assert.That(saved.HasValue, Is.True);
-            Assert.That(saved.Value.Outcome, Is.EqualTo(RC01ChenYanOutcome.RestoreLivingName));
-        }
-
-        [Test]
-        public void DeclinedHouseholdConsentCannotBeOverwrittenOrUsedForAnotherOutcome()
-        {
-            var values = new Dictionary<string, int>();
-            SeedM08RosterCasesAvailable(values);
-            Func<string, int> read = Reader(values);
-            Action<string, int> write = (key, value) => values[key] = value;
-
-            Assert.That(RC01ChenYanFacts.TryRecordHouseholdConsent(
-                RC01Household.LinSu, RC01ChenYanOutcome.RestoreLivingName, false, read, write), Is.True);
-            Assert.That(RC01ChenYanFacts.TryRecordHouseholdConsent(
-                RC01Household.LinSu, RC01ChenYanOutcome.RestoreLivingName, true, read, write), Is.False);
-            Assert.That(RC01ChenYanFacts.TryRecordAuthorityApproval(
-                RC01ChenYanOutcome.RestoreLivingName, RC01Registrar.YiLei, read, write), Is.False);
-            Assert.That(RC01ChenYanFacts.TryRecordHouseholdConsent(
-                RC01Household.LinSu, RC01ChenYanOutcome.IssueNewReturneeName, true, read, write), Is.True);
         }
 
         [Test]
@@ -246,7 +152,6 @@ namespace Rpg.Tests.Editor
             Assert.That(session.TryConfrontAtFerry(), Is.True);
             Assert.That(session.TryTalkToLinSu(), Is.True);
             Assert.That(session.TryTalkToQiuniang(), Is.True);
-            Assert.That(session.TrySelectOutcome(RC01ChenYanOutcome.KeepMarkedDead), Is.True);
 
             Assert.Throws<InvalidOperationException>(() =>
                 session.TrySettleRosterEntry(RC01ChenYanOutcome.KeepMarkedDead, read, unstable));
@@ -274,8 +179,6 @@ namespace Rpg.Tests.Editor
             SeedM08RosterCasesAvailable(values);
             Func<string, int> read = Reader(values);
             Action<string, int> write = (key, value) => values[key] = value;
-            ApproveIdentityRegistration(values, RC01ChenYanOutcome.RestoreLivingName);
-            RecordChenYanConsentForDirectRecord(values, RC01ChenYanOutcome.RestoreLivingName);
             var original = new RC01ChenYanRecord(
                 RC01FerryClues.All, RC01TalkOrder.LinSuFirst,
                 RC01ChenYanOutcome.RestoreLivingName, true);
@@ -305,14 +208,8 @@ namespace Rpg.Tests.Editor
             Assert.That(saved.Value.Outcome, Is.EqualTo(original.Outcome));
             Assert.That(saved.Value.TalkOrder, Is.EqualTo(original.TalkOrder));
 
-            // A new-format save remains verifiable without its older intent marker.
+            // Fully confirmed legacy registrations have no intent signature.
             values[RC01ChenYanFacts.PendingSignatureKey] = 0;
-            Assert.That(RC01ChenYanFacts.TryRead(
-                read, out RC01ChenYanRecord? stillVerified), Is.True);
-            Assert.That(stillVerified.HasValue, Is.True);
-
-            // Pre-gate confirmed saves remain readable without approval metadata.
-            values[RC01ChenYanFacts.ApprovalSignatureKey] = 0;
             Assert.That(RC01ChenYanFacts.TryRead(
                 read, out RC01ChenYanRecord? oldSave), Is.True);
             Assert.That(oldSave.HasValue, Is.True);
@@ -332,8 +229,6 @@ namespace Rpg.Tests.Editor
             Func<string, int> read = Reader(values);
             Action<string, int> write = (k, v) => values[k] = v;
 
-            RecordChenYanConsentForDirectRecord(values,
-                RC01ChenYanOutcome.KeepMarkedDead, RC01TalkOrder.QiuniangFirst);
             Assert.That(RC01ChenYanFacts.TryRecord(
                 new RC01ChenYanRecord(
                     RC01FerryClues.All,

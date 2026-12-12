@@ -173,6 +173,12 @@ namespace Rpg.Tests.Editor
                     M06RescuePlan.OfficialHandover, M07LiangChoice.StayOnIsland, false, 120), Read, Write), Is.True);
                 Assert.That(M07ExtractionFacts.TryRecordReturnVoyage(Read, Write), Is.True);
                 ReturnStoryResumeTests.PayWorkshopDeposit(Read, Write);
+                Assert.That(RC01ChenYanFacts.TryRecordHouseholdConsent(
+                    RC01Household.LinSu, RC01ChenYanOutcome.IssueNewReturneeName, true, Read, Write), Is.True);
+                Assert.That(RC01ChenYanFacts.TryRecordHouseholdConsent(
+                    RC01Household.Qiuniang, RC01ChenYanOutcome.IssueNewReturneeName, true, Read, Write), Is.True);
+                Assert.That(RC01ChenYanFacts.TryRecordAuthorityApproval(
+                    RC01ChenYanOutcome.IssueNewReturneeName, RC01Registrar.YiLei, Read, Write), Is.True);
                 Assert.That(M06MineCampSceneHost.TryCreateResume(root.transform,
                     ReturnStoryResumePoint.CampaignEntry, Read, Write, () => { }, out scene), Is.True);
                 var entry = scene.ActiveCampaignEntry;
@@ -228,6 +234,9 @@ namespace Rpg.Tests.Editor
                 Assert.That(view.Session.Stage, Is.EqualTo(RC01InvestigationStage.RosterDecision));
                 Assert.That(writes, Is.Empty, "Investigating is not a roster decision.");
                 ReadThenChoose(view, view.NewReturneeNameButton);
+                RpgFrameCapture.CaptureOverlayCanvasAt(storyCanvas,
+                    "campaign-rc01-chen-yan-consent-zh", 960, 540);
+                ReadThenChoose(view, view.ConfirmChenYanButton);
                 Assert.That(view.IsDisposed, Is.False, "The farewell must be readable after commit.");
                 Assert.That(RC01ChenYanFacts.TryRead(Read, out RC01ChenYanRecord? result), Is.True);
                 Assert.That(result.HasValue, Is.True);
@@ -245,8 +254,11 @@ namespace Rpg.Tests.Editor
                 Assert.That(hud.InvestigateButton.gameObject.activeSelf, Is.False);
                 Assert.That(writes, Is.EquivalentTo(new[]
                 {
-                    RC01ChenYanFacts.PendingSignatureKey, RC01ChenYanFacts.CluesMaskKey,
-                    RC01ChenYanFacts.TalkOrderKey, RC01ChenYanFacts.OutcomeKey,
+                    RC01ChenYanFacts.PendingCluesMaskKey, RC01ChenYanFacts.PendingTalkOrderKey,
+                    RC01ChenYanFacts.PendingOutcomeKey, RC01ChenYanFacts.ChenYanNewNameConsentKey,
+                    RC01ChenYanFacts.ApprovalSignatureKey, RC01ChenYanFacts.PendingSignatureKey,
+                    RC01ChenYanFacts.CluesMaskKey, RC01ChenYanFacts.TalkOrderKey,
+                    RC01ChenYanFacts.OutcomeKey,
                     RC01ChenYanFacts.LinSuNoteKey, RC01ChenYanFacts.ConfirmedKey
                 }), "Each RC-01 key exactly once, including the commit marker. No unrelated writes.");
                 writes.Clear();
