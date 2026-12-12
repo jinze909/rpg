@@ -116,5 +116,41 @@ namespace Rpg.Tests.Editor
                 UnityEngine.Object.DestroyImmediate(root);
             }
         }
+
+        [Test]
+        public void CommandHubCannotOpenFinaleBeforeM07ReturnVoyageEvenWithDownstreamFacts()
+        {
+            var root = new GameObject("Return voyage finale entry gate");
+            var values = new Dictionary<string, int>();
+            SeedThroughM07WithoutReturnVoyage(values);
+            SeedM08AndM09(values);
+            Func<string, int> read = Reader(values);
+            Action<string, int> write = (k, v) => values[k] = v;
+            ReturnHarborCommandHubHost hub = null;
+            try
+            {
+                hub = new ReturnHarborCommandHubHost(root.transform, read, write);
+
+                Assert.That(hub.FinaleHub.EvaluateNextStage(), Is.EqualTo(ReturnFinaleStage.None));
+                Assert.That(hub.TryOpenNextFinaleStage(), Is.False,
+                    "A saved M09 berth table must not bypass the M07 return-voyage gate.");
+                Assert.That(hub.FinaleHub.HasActiveHost, Is.False);
+
+                values[M07ExtractionFacts.ReturnVoyageKey] = 99;
+                Assert.That(hub.FinaleHub.EvaluateNextStage(), Is.EqualTo(ReturnFinaleStage.None));
+                Assert.That(hub.TryOpenNextFinaleStage(), Is.False,
+                    "A corrupt return-voyage value must fail closed at the command hub.");
+
+                values[M07ExtractionFacts.ReturnVoyageKey] = 0;
+                Assert.That(M07ExtractionFacts.TryRecordReturnVoyage(read, write), Is.True);
+                Assert.That(hub.FinaleHub.EvaluateNextStage(), Is.EqualTo(ReturnFinaleStage.M10Assembly));
+            }
+            finally
+            {
+                hub?.Dispose();
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
     }
 }
