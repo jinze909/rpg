@@ -703,7 +703,7 @@ namespace Rpg.Tests.Editor
 
             Dictionary<string, int> noLetters = SeedVerifiedM05ForMineCamp(decision: null);
             Assert.That(ReturnStoryResume.Evaluate(Reader(noLetters)),
-                Is.EqualTo(ReturnStoryResumePoint.None));
+                Is.EqualTo(ReturnStoryResumePoint.M05RedSaltHarbor));
 
             var tornPlan = new Dictionary<string, int>(tookPacket);
             tornPlan[M06RescuePlanFacts.PlanKey] = (int)M06RescuePlan.OfficialHandover;
@@ -753,6 +753,73 @@ namespace Rpg.Tests.Editor
                 Assert.That(values, Is.EquivalentTo(saved), "Leaving M06 early writes nothing.");
                 Assert.That(ReturnStoryResume.Evaluate(read),
                     Is.EqualTo(ReturnStoryResumePoint.M06MineCamp));
+            }
+            finally
+            {
+                host?.Dispose();
+                UnityEngine.Object.DestroyImmediate(camObj);
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
+        public void EvaluateOffersM05RedSaltHarborAfterVerifiedLandingOnly()
+        {
+            Dictionary<string, int> landingOnly = SeedVerifiedM05ForMineCamp(decision: null);
+            Assert.That(ReturnStoryResume.Evaluate(Reader(landingOnly)),
+                Is.EqualTo(ReturnStoryResumePoint.M05RedSaltHarbor));
+
+            var corruptLetters = new Dictionary<string, int>(landingOnly);
+            corruptLetters[M05LettersFacts.DecisionKey] = 99;
+            Assert.That(ReturnStoryResume.Evaluate(Reader(corruptLetters)),
+                Is.EqualTo(ReturnStoryResumePoint.None));
+
+            var corruptVisit = new Dictionary<string, int>(landingOnly);
+            corruptVisit[M05HarborVisitFacts.VisitedMaskKey] = 1;
+            Assert.That(ReturnStoryResume.Evaluate(Reader(corruptVisit)),
+                Is.EqualTo(ReturnStoryResumePoint.None));
+
+            var orphanM06 = new Dictionary<string, int>(landingOnly);
+            orphanM06[M06RescuePlanFacts.PlanKey] = (int)M06RescuePlan.OfficialHandover;
+            Assert.That(ReturnStoryResume.Evaluate(Reader(orphanM06)),
+                Is.EqualTo(ReturnStoryResumePoint.None));
+        }
+
+        [Test]
+        public void ResumedRedSaltHarborOpensExplorationAndKeepsOfferWhenLeftEarly()
+        {
+            Dictionary<string, int> values = SeedVerifiedM05ForMineCamp(decision: null);
+            Func<string, int> read = Reader(values);
+            Action<string, int> write = (k, v) => values[k] = v;
+            var root = new GameObject("Resumed red salt harbor");
+            var camObj = new GameObject("Resumed red salt harbor camera", typeof(Camera));
+            Camera camera = camObj.GetComponent<Camera>();
+            camera.orthographic = true;
+            M05RedSaltHarborSceneHost host = null;
+            try
+            {
+                int completions = 0;
+                int exits = 0;
+                Assert.That(ReturnStoryResume.Evaluate(read),
+                    Is.EqualTo(ReturnStoryResumePoint.M05RedSaltHarbor));
+                Assert.That(M05RedSaltHarborSceneHost.TryCreateResume(root.transform,
+                    ReturnStoryResumePoint.M05RedSaltHarbor, read, write,
+                    _ => completions++, () => exits++, out host, camera), Is.True);
+                Assert.That(host.Exploration, Is.Not.Null);
+                Assert.That(host.CameraRig, Is.Not.Null);
+                Assert.That(host.ActiveSurvey, Is.Null);
+                Assert.That(RpgInputAdapter.IsGameplayContextActive, Is.True);
+                var saved = new Dictionary<string, int>(values);
+
+                host.Exit();
+
+                Assert.That(exits, Is.EqualTo(1));
+                Assert.That(completions, Is.EqualTo(0));
+                Assert.That(host.IsDisposed, Is.True);
+                Assert.That(RpgInputAdapter.IsEntryContextActive, Is.True);
+                Assert.That(values, Is.EquivalentTo(saved), "Leaving M05 early writes nothing.");
+                Assert.That(ReturnStoryResume.Evaluate(read),
+                    Is.EqualTo(ReturnStoryResumePoint.M05RedSaltHarbor));
             }
             finally
             {
