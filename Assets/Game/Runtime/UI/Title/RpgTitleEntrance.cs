@@ -1391,8 +1391,8 @@ namespace Rpg.Runtime
             Font font = RpgUiLocalization.PresentationFont(englishFont);
             startOverMessage.font = startOverConfirmText.font = startOverBackText.font = font;
             startOverMessage.text = zh
-                ? "从头开始会覆盖你出海之后的进度。确定吗？"
-                : "Starting over will overwrite your progress after the voyage out. Are you sure?";
+                ? "旧航次进度会在进入陆钧营地时清除。仍要从头开始吗？"
+                : "Your previous voyage progress is cleared when you enter Lu Jun's camp. Start over?";
             startOverConfirmText.text = zh ? "从头开始" : "Start over";
             startOverBackText.text = zh ? "返回" : "Back";
         }
