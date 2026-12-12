@@ -94,8 +94,15 @@ namespace Rpg.Tests.Editor
                 CaptureFrames(town.World, workshop.Panel.GetComponentInParent<Canvas>(), "m08-workshop-backdrop",
                     workshop.LayoutForViewportAspect);
 
-                M08LinchaoNightTownTests.CompleteM08Winch(workshop);
-                workshop.FinishButton.onClick.Invoke();
+                // In play mode the pager holds the choices until its last
+                // page is read and they have faded in, as for a player.
+                yield return ClickWhenReady(host, workshop.Pager, () => workshop.PrimaryButton);
+                yield return ClickWhenReady(host, workshop.Pager, () => workshop.SecondaryButton);
+                yield return ClickWhenReady(host, workshop.Pager, () => workshop.PrimaryButton);
+                yield return ClickWhenReady(host, workshop.Pager, () => workshop.SecondaryButton);
+                yield return ClickWhenReady(host, workshop.Pager, () => workshop.PrimaryButton);
+                Assert.That(workshop.Session.IsCompleted, Is.True);
+                yield return ClickWhenReady(host, workshop.Pager, () => workshop.FinishButton);
                 yield return Frames(host, 2);
 
                 // Night on the quay: the player walks, Shen Li on the steps.
@@ -180,9 +187,9 @@ namespace Rpg.Tests.Editor
                 Assert.That(town.Phase, Is.EqualTo(M08NightTownPhase.Scene));
                 CaptureFrames(town.World, dock.Panel.GetComponentInParent<Canvas>(), "m08-town-dock-truth-on-steps",
                     dock.LayoutForViewportAspect);
-                dock.HearButton.onClick.Invoke();
-                dock.SecondResponseButton.onClick.Invoke();
-                dock.FinishButton.onClick.Invoke();
+                yield return ClickWhenReady(host, dock.Pager, () => dock.HearButton);
+                yield return ClickWhenReady(host, dock.Pager, () => dock.SecondResponseButton);
+                yield return ClickWhenReady(host, dock.Pager, () => dock.FinishButton);
                 Assert.That(M08DockTruthFacts.TryRead(read, out M08DockTruthResponse? reply), Is.True);
                 Assert.That(reply, Is.EqualTo(M08DockTruthResponse.StaySilent));
                 yield return Frames(host, 2);
@@ -310,6 +317,36 @@ namespace Rpg.Tests.Editor
             } while (!done() && Time.realtimeSinceStartup < deadline);
             InputSystem.QueueStateEvent(keyboard, new KeyboardState());
             yield return null;
+        }
+
+        // Read the pager to its last page, wait for the held choice to fade
+        // in, then press it: the clicks a player makes, without timing guesses.
+        private static IEnumerator ClickWhenReady(M06MineCampSceneHost host, RpgDialoguePager pager,
+            Func<Button> button)
+        {
+            float deadline = Time.realtimeSinceStartup + 5f;
+            while (Time.realtimeSinceStartup < deadline)
+            {
+                Button target = button();
+                if (pager != null)
+                {
+                    pager.RevealPage();
+                    if (pager.HasMorePages)
+                    {
+                        pager.NextButton.onClick.Invoke();
+                        yield return Frames(host, 1);
+                        continue;
+                    }
+                }
+                if (target != null && target.IsActive() && target.IsInteractable())
+                    break;
+                yield return Frames(host, 1);
+            }
+            Button ready = button();
+            Assert.That(ready != null && ready.IsActive() && ready.IsInteractable(), Is.True,
+                "The choice " + (ready != null ? ready.name : "(none)") + " never became pressable.");
+            ready.onClick.Invoke();
+            yield return Frames(host, 1);
         }
 
         // Both languages at 16:9 and phone portrait; the scene lays itself
