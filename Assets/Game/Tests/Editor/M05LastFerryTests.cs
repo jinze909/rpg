@@ -74,6 +74,11 @@ namespace Rpg.Tests.Editor
                 Assert.That(Read(passenger), Is.Zero);
                 Back();
                 scene.StepSurvey(new RpgMapInputFrame { RequestedModalToggle = RpgMapModalKind.WorldAtlas }, 0f);
+                scene.StepSurvey(new RpgMapInputFrame { RequestedModalToggle = RpgMapModalKind.QuestJournal }, 0f);
+                scene.StepSurvey(new RpgMapInputFrame
+                    { RequestedModalToggle = RpgMapModalKind.WorldAtlas, InteractPressed = true }, 0f);
+                Assert.That(world.JournalPanel.IsVisible, Is.False);
+                Assert.That(world.MinimapHud.IsOverviewMode, Is.True);
                 Use();
                 Assert.That(Read(passenger), Is.Zero);
                 Back();
