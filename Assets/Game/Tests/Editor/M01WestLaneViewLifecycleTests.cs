@@ -220,7 +220,7 @@ namespace Rpg.Tests.Editor
             RpgFrameCapture.CaptureOverlayCanvasAt(
                 canvas, "m01-west-lane-portrait-choices" + suffix, 320, 800);
 
-            // Restore 16:9 legacy layout and verify exact legacy metrics.
+            // Restore 16:9 and verify the wide panel, including its choice/border separation.
             view.LayoutForViewportAspect(16f / 9f);
             Assert.That(view.AuthoredPanel.sizeDelta, Is.EqualTo(new Vector2(960f, 540f)));
             Assert.That(view.StageIcon.rectTransform.anchoredPosition, Is.EqualTo(new Vector2(-346f, 69f)));
@@ -234,7 +234,22 @@ namespace Rpg.Tests.Editor
             Assert.That(view.DialogueText.alignment, Is.EqualTo(TextAnchor.MiddleLeft));
             Assert.That(view.DialogueText.fontSize, Is.EqualTo(19));
             Assert.That(((RectTransform)choiceButtons[0].transform).anchoredPosition, Is.EqualTo(new Vector2(0f, -72f)));
-            Assert.That(((RectTransform)choiceButtons[0].transform).sizeDelta, Is.EqualTo(new Vector2(830f, 48f)));
+            var paper = view.AuthoredPanel.Find("M01 West Lane canvas paper") as RectTransform;
+            Assert.That(paper, Is.Not.Null);
+            Assert.That(paper.sizeDelta, Is.EqualTo(new Vector2(920f, 515f)));
+            float previousBottom = view.DialogueText.rectTransform.anchoredPosition.y -
+                view.DialogueText.rectTransform.sizeDelta.y * 0.5f;
+            for (int index = 0; index < choiceButtons.Length; index++)
+            {
+                var button = (RectTransform)choiceButtons[index].transform;
+                float top = button.anchoredPosition.y + button.sizeDelta.y * 0.5f;
+                float bottom = button.anchoredPosition.y - button.sizeDelta.y * 0.5f;
+                Assert.That(button.sizeDelta, Is.EqualTo(new Vector2(830f, 44f)));
+                Assert.That(previousBottom - top, Is.GreaterThanOrEqualTo(index == 0 ? 3f : 8f));
+                Assert.That(bottom - (paper.anchoredPosition.y - paper.sizeDelta.y * 0.5f),
+                    Is.GreaterThanOrEqualTo(7f), button.name + " must not cover the paper frame.");
+                previousBottom = bottom;
+            }
             Assert.That(choiceLabels[0].fontSize, Is.EqualTo(17));
             Assert.That(((RectTransform)view.ProgressButton.transform).anchoredPosition, Is.EqualTo(new Vector2(0f, -199f)));
             Assert.That(((RectTransform)view.ProgressButton.transform).sizeDelta, Is.EqualTo(new Vector2(360f, 50f)));
