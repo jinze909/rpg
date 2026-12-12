@@ -43,6 +43,10 @@ namespace Rpg.Tests.Editor
                 void Write(string key, int value) => facts[key] = value;
                 Assert.That(M07ExtractionFacts.TryRecordReturnVoyage(Read, Write), Is.True);
                 ReturnStoryResumeTests.PayWorkshopDeposit(Read, Write);
+                // Daybreak and the first notice are walked in the night town
+                // (M08LinchaoNightTownLoopTests); the map leaves from the
+                // ledger that opens once the notice has been read.
+                Assert.That(M08FirstWorldNoticeFacts.TryRecord(true, Read, Write), Is.True);
                 int exits = 0;
                 Assert.That(M06MineCampSceneHost.TryCreateResume(root.transform,
                     ReturnStoryResumePoint.CampaignEntry, Read, Write, () => exits++, out scene), Is.True);
@@ -50,12 +54,9 @@ namespace Rpg.Tests.Editor
                 yield return null;
                 var entry = scene.ActiveCampaignEntry;
                 var ledger = entry.CommandHub.LedgerHost.ActiveView;
+                Assert.That(scene.ActiveNightTown, Is.Null);
+                Assert.That(ledger, Is.Not.Null);
                 Assert.That(ledger.DepartureButton, Is.Not.Null);
-                ledger.DepartureButton.onClick.Invoke();
-                Assert.That(entry.ActiveMap, Is.Null);
-                Assert.That(entry.DawnNotice, Is.Not.Null);
-                Assert.That(Read(M08FirstWorldNoticeFacts.ConfirmedKey), Is.Zero);
-                entry.DawnNotice.AcknowledgeButton.onClick.Invoke();
                 Assert.That(entry.DawnNotice, Is.Null);
                 Assert.That(entry.MidgameHub.EvaluateNextRequiredStage(),
                     Is.EqualTo(ReturnMidgameStage.M09BerthTable));
@@ -173,13 +174,14 @@ namespace Rpg.Tests.Editor
                     M06RescuePlan.OfficialHandover, M07LiangChoice.StayOnIsland, false, 120), Read, Write), Is.True);
                 Assert.That(M07ExtractionFacts.TryRecordReturnVoyage(Read, Write), Is.True);
                 ReturnStoryResumeTests.PayWorkshopDeposit(Read, Write);
+                // The night town walks the player to the first notice; this
+                // journey starts from the ledger after it has been read.
+                Assert.That(M08FirstWorldNoticeFacts.TryRecord(true, Read, Write), Is.True);
                 Assert.That(M06MineCampSceneHost.TryCreateResume(root.transform,
                     ReturnStoryResumePoint.CampaignEntry, Read, Write, () => { }, out scene), Is.True);
                 var entry = scene.ActiveCampaignEntry;
+                Assert.That(scene.ActiveNightTown, Is.Null);
                 var ledger = entry.CommandHub.LedgerHost.ActiveView;
-                ledger.DepartureButton.onClick.Invoke();
-                Assert.That(entry.CommandHub.RosterHub.IsCaseAvailable(ReturnRosterCaseId.RC01ChenYan), Is.False);
-                entry.DawnNotice.AcknowledgeButton.onClick.Invoke();
                 Assert.That(RC01ChenYanFacts.TryRecordHouseholdConsent(
                     RC01Household.LinSu, RC01ChenYanOutcome.IssueNewReturneeName, true, Read, Write), Is.True);
                 Assert.That(RC01ChenYanFacts.TryRecordHouseholdConsent(
