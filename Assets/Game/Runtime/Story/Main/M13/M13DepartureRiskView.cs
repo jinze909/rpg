@@ -184,12 +184,13 @@ namespace Rpg.Runtime
             PlaceAction(routeBButton, routeBLabel, 1, true);
             PlaceAction(routeCButton, routeCLabel, 2, true);
 
-            var next = pager.NextButton;
-            ((RectTransform)next.transform).sizeDelta = portrait ? new Vector2(124f, 38f) : new Vector2(64f, 26f);
+            var nextRect = (RectTransform)pager.NextButton.transform;
+            // Extend the portrait hit target downward: the printed page and
+            // non-raycast caption keep their former positions.
+            nextRect.pivot = portrait ? new Vector2(0.5f, 53f / 72f) : new Vector2(0.5f, 0.5f);
+            nextRect.sizeDelta = portrait ? new Vector2(124f, 72f) : new Vector2(64f, 26f);
             SetType(nextLabel, portrait ? 30 : 14);
-            // Only the non-raycast caption gains room. Keep its top at the
-            // existing button top so the page above stays clear.
-            nextLabel.rectTransform.offsetMin = portrait ? new Vector2(4f, -4f) : new Vector2(10f, 2f);
+            nextLabel.rectTransform.offsetMin = portrait ? new Vector2(4f, 30f) : new Vector2(10f, 2f);
             nextLabel.rectTransform.offsetMax = portrait ? new Vector2(-4f, 0f) : new Vector2(-10f, -2f);
             RefreshNightRouteLabels(RpgUiLocalization.Language == RpgUiLocalization.Chinese);
             pager.Sync();
@@ -198,7 +199,8 @@ namespace Rpg.Runtime
         private void PlaceAction(Button button, Text text, int column, bool departure)
         {
             float x = portraitLayout ? 0f : -282f + 282f * column;
-            float y = portraitLayout ? (departure ? -244f - 84f * column : 48f - 88f * column)
+            // Lower only the preparation group to leave a clear gap under Next.
+            float y = portraitLayout ? (departure ? -244f - 84f * column : 28f - 88f * column)
                 : departure ? -99f : -55f;
             SetRect((RectTransform)button.transform, x, y, portraitLayout ? 842f : 272f,
                 portraitLayout ? 72f : departure ? 36f : 34f);

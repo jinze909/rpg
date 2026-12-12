@@ -207,30 +207,30 @@ namespace Rpg.Runtime
             }
             portraitLayout = portrait;
 
-            float height = portrait ? 820f : 264f;
+            float height = portrait ? 844f : 264f;
             panel.sizeDelta = panelBorder.sizeDelta = new Vector2(904f, height);
             panelBacking.sizeDelta = new Vector2(900f, height - 4f);
             panel.anchoredPosition = new Vector2(0f, height * 0.5f + 10f);
 
-            SetRect(heading.rectTransform, portrait ? -80f : -40f, portrait ? 360f : 106f,
+            SetRect(heading.rectTransform, portrait ? -80f : -40f, portrait ? 372f : 106f,
                 portrait ? 682f : 762f, portrait ? 56f : 28f);
             SetType(heading, portrait ? 32 : 19);
 
-            SetRect(body.rectTransform, portrait ? 0f : -40f, portrait ? 148f : 28f,
+            SetRect(body.rectTransform, portrait ? 0f : -40f, portrait ? 160f : 28f,
                 portrait ? 842f : 762f, portrait ? 336f : 120f);
             LayoutReadingType();
 
             if (primaryIcon != null)
                 primaryIcon.rectTransform.anchoredPosition = portrait
-                    ? new Vector2(314f, 360f) : new Vector2(388f, 90f);
+                    ? new Vector2(314f, 372f) : new Vector2(388f, 90f);
             if (secondaryIcon != null)
                 secondaryIcon.rectTransform.anchoredPosition = portrait
-                    ? new Vector2(388f, 360f) : new Vector2(388f, 24f);
+                    ? new Vector2(388f, 372f) : new Vector2(388f, 24f);
 
             for (int i = 0; i < choiceButtons.Length; i++)
             {
                 float x = portrait ? 0f : (i % 2 == 0 ? -216f : 216f);
-                float y = portrait ? (-82f - 86f * i) : (i < 2 ? -54f : -100f);
+                float y = portrait ? (-106f - 86f * i) : (i < 2 ? -54f : -100f);
                 SetRect((RectTransform)choiceButtons[i].transform, x, y,
                     portrait ? 842f : 414f, portrait ? 72f : 36f);
                 SetType(choiceLabels[i], portrait ? 28 : 14);
@@ -358,16 +358,20 @@ namespace Rpg.Runtime
 
         private void LayoutNextCaption()
         {
-            bool voyageCaption = portraitLayout && session.Stage == M07ExtractionStage.ReturnVoyage;
-            // The reading-only voyage has a reserved pager footer above its
-            // separate advance action. Keep the dock choices' footprint unchanged.
+            bool portrait = portraitLayout;
+            bool voyageCaption = portrait && session.Stage == M07ExtractionStage.ReturnVoyage;
+            // Keep the extraction pager footer readable without changing the
+            // return-voyage caption or the legacy landscape control.
             var target = (RectTransform)pager.NextButton.transform;
-            target.pivot = voyageCaption ? new Vector2(0.75f, 0.78f) : new Vector2(0.5f, 0.5f);
-            target.sizeDelta = voyageCaption ? new Vector2(144f, 76f)
-                : portraitLayout ? new Vector2(124f, 38f) : new Vector2(64f, 26f);
-            SetType(nextLabel, voyageCaption ? 27 : portraitLayout ? 24 : 14);
-            nextLabel.rectTransform.offsetMin = new Vector2(10f, voyageCaption ? 0f : 2f);
-            nextLabel.rectTransform.offsetMax = new Vector2(-10f, voyageCaption ? 0f : -2f);
+            target.pivot = portrait ? new Vector2(0.75f, 0.78f) : new Vector2(0.5f, 0.5f);
+            target.sizeDelta = portrait ? new Vector2(144f, 76f) : new Vector2(64f, 26f);
+            SetType(nextLabel, voyageCaption ? 27 : portrait ? 30 : 14);
+            if (!voyageCaption)
+                nextLabel.resizeTextForBestFit = !portrait;
+            nextLabel.rectTransform.offsetMin = voyageCaption ? new Vector2(10f, 0f)
+                : portrait ? new Vector2(6f, 1f) : new Vector2(10f, 2f);
+            nextLabel.rectTransform.offsetMax = voyageCaption ? new Vector2(-10f, 0f)
+                : portrait ? new Vector2(-6f, -1f) : new Vector2(-10f, -2f);
         }
 
         public void Refresh()
