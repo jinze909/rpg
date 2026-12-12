@@ -276,17 +276,19 @@ namespace Rpg.Runtime
                 : $"Berths: {session.TotalBerths}  |  Names waiting: {session.PendingNames}  |  Short: {session.CurrentShortfall}{debtNote}{shenNote}\n") +
                 tableLine + debtMoment + shenMoment;
 
-            hanQiaoLabel.text = zh
-                ? $"找韩峤批民用航次（+{hanQiaoGain}，需盖印户籍）"
-                : $"Ask Han Qiao for a run (+{hanQiaoGain}, stamped papers)";
+            hanQiaoLabel.text = RpgChoiceConsequences.Label(
+                zh ? "找韩峤批民用航次" : "Ask Han Qiao for a run",
+                zh ? $"+{hanQiaoGain}，需盖印户籍" : $"+{hanQiaoGain}, stamped papers");
             shipwrightLabel.text = session.ShenLiPresent
-                ? (zh ? $"找修船匠加铺（+{shipwrightGain}，沈砾教徒弟两天）"
-                      : $"Shipwright's bunks (+{shipwrightGain}, Shen Li teaches 2 days)")
-                : (zh ? $"找修船匠加铺（+{shipwrightGain}，已付修船费）"
-                      : $"Shipwright's bunks (+{shipwrightGain}, fee already paid)");
-            qiQueLabel.text = zh
-                ? $"请祁雀让出载货航次（+{qiQueGain}，谈船工分成）"
-                : $"Ask Qi Que for her cargo run (+{qiQueGain}, crew's cut)";
+                ? RpgChoiceConsequences.Label(
+                    zh ? "找修船匠加铺" : "Shipwright's bunks",
+                    zh ? $"+{shipwrightGain}，沈砾教徒弟两天" : $"+{shipwrightGain}, Shen Li teaches 2 days")
+                : RpgChoiceConsequences.Label(
+                    zh ? "找修船匠加铺" : "Shipwright's bunks",
+                    zh ? $"+{shipwrightGain}，已付修船费" : $"+{shipwrightGain}, fee already paid");
+            qiQueLabel.text = RpgChoiceConsequences.Label(
+                zh ? "请祁雀让出载货航次" : "Ask Qi Que for her cargo run",
+                zh ? $"+{qiQueGain}，谈船工分成" : $"+{qiQueGain}, crew's cut");
             reconcileLabel.text = zh
                 ? "“把我们的名单摆到一张桌上。”"
                 : "\"Let's put both our lists on one table.\"";

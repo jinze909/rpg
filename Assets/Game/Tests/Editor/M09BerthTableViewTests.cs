@@ -299,8 +299,20 @@ namespace Rpg.Tests.Editor
                 view.Refresh();
                 Assert.That(view.ShipwrightButton.gameObject.activeSelf, Is.True);
                 Assert.That(view.ShipwrightButton.interactable, Is.True);
-                Assert.That(view.ShipwrightButton.GetComponentInChildren<UnityEngine.UI.Text>().text,
-                    Does.Contain("已付修船费"));
+                bool previousShow = RpgChoiceConsequences.Show;
+                try
+                {
+                    RpgChoiceConsequences.Set(false);
+                    Assert.That(view.ShipwrightButton.GetComponentInChildren<UnityEngine.UI.Text>().text,
+                        Is.EqualTo("找修船匠加铺"));
+                    RpgChoiceConsequences.Set(true);
+                    Assert.That(view.ShipwrightButton.GetComponentInChildren<UnityEngine.UI.Text>().text,
+                        Does.Contain("已付修船费"));
+                }
+                finally
+                {
+                    RpgChoiceConsequences.Set(previousShow);
+                }
                 feeVerified = false; // The world proof was revoked before the click.
                 view.ShipwrightButton.onClick.Invoke();
                 Assert.That(session.AddedBerths, Is.Zero);
@@ -389,6 +401,52 @@ namespace Rpg.Tests.Editor
             finally
             {
                 view?.Dispose();
+                RpgUiLocalization.SetLanguage(previousLanguage);
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
+        public void ChoiceConsequencesToggleControlsExchangeParentheticals()
+        {
+            var root = new GameObject("M09 choice consequences toggle");
+            string previousLanguage = RpgUiLocalization.Language;
+            bool previousShow = RpgChoiceConsequences.Show;
+            M09BerthTableView view = null;
+            try
+            {
+                RpgChoiceConsequences.Set(false);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                var session = new M09BerthTableSession(shenLiPresent: true);
+                view = new M09BerthTableView(root.transform, session, _ => { });
+
+                var hanText = view.HanQiaoButton.GetComponentInChildren<UnityEngine.UI.Text>();
+                var shipText = view.ShipwrightButton.GetComponentInChildren<UnityEngine.UI.Text>();
+                var qiText = view.QiQueButton.GetComponentInChildren<UnityEngine.UI.Text>();
+
+                Assert.That(hanText.text, Is.EqualTo("找韩峤批民用航次"));
+                Assert.That(shipText.text, Is.EqualTo("找修船匠加铺"));
+                Assert.That(qiText.text, Is.EqualTo("请祁雀让出载货航次"));
+
+                RpgChoiceConsequences.Set(true);
+                Assert.That(hanText.text, Is.EqualTo("找韩峤批民用航次（+3，需盖印户籍）"));
+                Assert.That(shipText.text, Is.EqualTo("找修船匠加铺（+2，沈砾教徒弟两天）"));
+                Assert.That(qiText.text, Is.EqualTo("请祁雀让出载货航次（+3，谈船工分成）"));
+
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                Assert.That(hanText.text, Is.EqualTo("Ask Han Qiao for a run (+3, stamped papers)"));
+                Assert.That(shipText.text, Is.EqualTo("Shipwright's bunks (+2, Shen Li teaches 2 days)"));
+                Assert.That(qiText.text, Is.EqualTo("Ask Qi Que for her cargo run (+3, crew's cut)"));
+
+                RpgChoiceConsequences.Set(false);
+                Assert.That(hanText.text, Is.EqualTo("Ask Han Qiao for a run"));
+                Assert.That(shipText.text, Is.EqualTo("Shipwright's bunks"));
+                Assert.That(qiText.text, Is.EqualTo("Ask Qi Que for her cargo run"));
+            }
+            finally
+            {
+                view?.Dispose();
+                RpgChoiceConsequences.Set(previousShow);
                 RpgUiLocalization.SetLanguage(previousLanguage);
                 UnityEngine.Object.DestroyImmediate(root);
             }
