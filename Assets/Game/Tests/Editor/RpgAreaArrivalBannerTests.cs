@@ -37,6 +37,7 @@ namespace Rpg.Tests.Editor
         {
             var roleHost = new GameObject("Role encounter presentation");
             var plaqueHost = new GameObject("EchoWell transition presentation");
+            OrkRoleEncounter roleEncounter = null;
             try
             {
                 var trigger = typeof(RpgAreaArrivalBannerDirector).GetMethod("TryTriggerForScene",
@@ -51,7 +52,11 @@ namespace Rpg.Tests.Editor
                 Assert.That(plaque.PlaqueAlpha, Is.GreaterThan(0f));
                 Assert.That(plaque.CurtainAlpha, Is.GreaterThan(0f));
 
-                roleHost.AddComponent<OrkRoleEncounter>();
+                // EditMode does not invoke OnEnable; register the real source explicitly.
+                roleEncounter = roleHost.AddComponent<OrkRoleEncounter>();
+                RpgBattleActivity.Register(roleEncounter);
+                Assert.That(RpgBattleActivity.HasResolvedActionPresenter, Is.True,
+                    "The role encounter owns the arrival before its first ORK turn.");
                 plaque.StepAnimation(0.01f);
                 Assert.That(plaque.PlaqueAlpha, Is.Zero);
                 Assert.That(plaque.CurtainAlpha, Is.Zero);
@@ -59,6 +64,7 @@ namespace Rpg.Tests.Editor
             }
             finally
             {
+                RpgBattleActivity.Unregister(roleEncounter);
                 UnityEngine.Object.DestroyImmediate(roleHost);
                 UnityEngine.Object.DestroyImmediate(plaqueHost);
             }

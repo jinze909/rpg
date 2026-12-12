@@ -1962,6 +1962,114 @@ MonoBehaviour:
     m_Localized: "Continue"
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955267820
+    m_Localized: "Night. Head back to Jiang Shen's in the West Lane and turn in."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267821
+    m_Localized: "Jiang Shen's gate. Press {0} / Pad A to turn in for the night."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267822
+    m_Localized: "Shen Li is still sitting on the quay steps."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267823
+    m_Localized: "The quay steps. Press {0} / Pad A to sit down beside Shen Li."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267824
+    m_Localized: "Morning. A few boatmen are crowded round the quay notice board, reading out a fresh notice."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267825
+    m_Localized: "The notice board. Press {0} / Pad A to read it."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267826
+    m_Localized: "Jiang Shen's · Daybreak"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267827
+    m_Localized: "The yard lamp goes out. You lie down to the sound of the tide and sleep until it is light."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267828
+    m_Localized: "You reach the gate and stop. Shen Li is still sitting alone on the quay steps. When you packed up, she said: \"Come and sit on the quay with me a while.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267829
+    m_Localized: "Continue"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267830
+    m_Localized: "Outside, a queue fills the corridor; thumbnail marks score the tide table on the wall.\nHan Qiao is at his abacus. Without getting up, he slides a ransom warrant from Jingwan across the desk.\nRus of the Red Salt mines is relabeling prisoners as bonded laborers, to split them up and ship them off before the inspection ship arrives.\nIn the margin, Yi Lei of Jingwan has noted that she can open a lawful landing window but cannot command private escorts.\nHan Qiao: \"Thirty people, four days of flour. That alone keeps me counting. There's one ship in the dock fit to sail, but the dock only takes papers this office has stamped.\"\nHan Qiao: \"I can't vouch for everyone. I can vouch for the first ship.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267831
+    m_Localized: "\nHan Qiao: \"Half the names on that list, I can't match.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267832
+    m_Localized: "\nThe seal on your registration petition is still wet."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267833
+    m_Localized: "\nYour petition to restore your registration is still inside your coat, made out in your real name."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267834
+    m_Localized: "\nYou tell him you promised Aunt Jiang to stay off the register for now.\nHan Qiao puts the dock papers back where they were.\nHan Qiao: \"Then I won't send word to the dock yet. You can still ask about a merchant ship, or an escort from the old brigade.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267835
+    m_Localized: "\n\"What if I'd rather not go public with a dead man's name just yet?\"\nHan Qiao pushes the abacus aside and studies you a moment.\nHan Qiao: \"You can file a missing-return petition with me now. To sign it I need grounds: something I can annotate, or you checking a transfer list for me. Once it bears my seal, the dock will take it.\"\nHan Qiao: \"Half the names on that list, I can't match. Check them for me, check them right, and your petition gets easier.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267836
+    m_Localized: "You lay the petition on his desk. \"I'm registering under my real name. Aunt Jiang's pension account is mine to carry.\"\nHan Qiao looks at you a moment, then presses his seal onto the petition.\nHan Qiao: \"Good. The first ship at the official dock is yours to fit out. Where she sails is your call.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267837
+    m_Localized: "You tell him Qi Que has a ship, and she has already run the numbers.\nHan Qiao glances up and drums his fingers on the desk.\nHan Qiao: \"Qi Que's ship loan falls due on the fifth of next month. Her ship is still mortgaged to this office, and I keep that account. She didn't tell you?\"\nYou say nothing. She didn't."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267838
+    m_Localized: "You mention that Lu Jun's people are looking for you too, offering an escort.\nHan Qiao: \"Lu Jun's old soldiers? They can fight, and they have contacts inside the mine camps.\"\nHan Qiao: \"But they'll want the Third Brigade flag flying, in the open. Once that flag goes up, it isn't only you and me who see it. Weigh that.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267839
+    m_Localized: "You pick up the warrant, fold it, and tuck it inside your coat.\nHan Qiao: \"Yi Lei can open a landing window, but the private escorts don't answer to her. Get the names right and we can buy those people back.\"\nHan Qiao: \"Check it right, and the rest gets easier.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267840
+    m_Localized: "HARBOR OFFICE · SHIPS AND DEBTS"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267841
+    m_Localized: "Present your real-name petition"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267842
+    m_Localized: "\"Qi Que says she has a ship.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267843
+    m_Localized: "\"Lu Jun's men offer an escort.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267844
+    m_Localized: "Agree to check the transfer list"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267845
+    m_Localized: " (discussed)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267846
+    m_Localized: "Leave the harbor office"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

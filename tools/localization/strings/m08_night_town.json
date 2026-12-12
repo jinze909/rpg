@@ -1,0 +1,12 @@
+{
+  "walk.m08.night.goal": {"en": "Night. Head back to Jiang Shen's in the West Lane and turn in.", "zh": "夜里了。回西巷姜婶家歇下。"},
+  "walk.m08.rest.arrive": {"en": "Jiang Shen's gate. Press {0} / Pad A to turn in for the night.", "zh": "姜婶家院门。按 {0}／手柄 A 进去歇下。"},
+  "walk.m08.quay.goal": {"en": "Shen Li is still sitting on the quay steps.", "zh": "沈砾还在码头石阶上坐着。"},
+  "walk.m08.quay.arrive": {"en": "The quay steps. Press {0} / Pad A to sit down beside Shen Li.", "zh": "码头石阶。按 {0}／手柄 A 在沈砾身边坐下。"},
+  "walk.m08.board.goal": {"en": "Morning. A few boatmen are crowded round the quay notice board, reading out a fresh notice.", "zh": "天亮了。码头告示栏前围了几个船工，在念一张新贴的告示。"},
+  "walk.m08.board.arrive": {"en": "The notice board. Press {0} / Pad A to read it.", "zh": "告示栏。按 {0}／手柄 A 凑过去看。"},
+  "walk.m08.rest.title": {"en": "Jiang Shen's · Daybreak", "zh": "姜婶家 · 天亮"},
+  "walk.m08.rest.body": {"en": "The yard lamp goes out. You lie down to the sound of the tide and sleep until it is light.", "zh": "院里的灯熄了。你躺下，听着潮水，一直睡到天亮。"},
+  "walk.m08.refusal.body": {"en": "You reach the gate and stop. Shen Li is still sitting alone on the quay steps. When you packed up, she said: \"Come and sit on the quay with me a while.\"", "zh": "你走到院门口，又停下了。沈砾还一个人坐在码头的石阶上。收工的时候她说过：“陪我去码头坐会儿。”"},
+  "walk.m08.card.continue": {"en": "Continue", "zh": "继续"}
+}

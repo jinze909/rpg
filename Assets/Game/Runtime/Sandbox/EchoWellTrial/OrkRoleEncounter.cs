@@ -8,7 +8,7 @@ using UnityEngine.SceneManagement;
 namespace Rpg.Runtime
 {
     /// <summary>Player-facing rescue encounter. All actions and health belong to ORK.</summary>
-    public sealed class OrkRoleEncounter : MonoBehaviour, IRpgBattleActivitySource
+    public sealed class OrkRoleEncounter : MonoBehaviour, IRpgBattleTurnSource
     {
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void RegisterSceneEntry()
@@ -95,6 +95,18 @@ namespace Rpg.Runtime
         private UnityEngine.Rendering.Universal.PixelPerfectCamera previousPixelCamera;
         private UnityEngine.Rendering.Universal.PixelPerfectCamera.CropFrame previousCropFrame;
         private int previousPixelWidth, previousPixelHeight;
+
+        bool IRpgBattleTurnSource.PresentsResolvedActions => true;
+        IRpgBattleTurnSignals IRpgBattleTurnSource.Signals => null;
+
+        RpgBattleTurn IRpgBattleTurnSource.ReadTurn(int lastEnemySlot) =>
+            new RpgBattleTurn(EnemyChooserActive || ActiveEnemyAction.HasValue ? 0 : -1, 1,
+                party != null && party.ChoosingRescuerIndex >= 0 && !IsPresenting, IsExposed, true,
+                view?.Canvas?.transform.Find("Enemy intent") as RectTransform);
+
+        public static RpgEnemyImpact? ImpactOf(Threat? threat) =>
+            !threat.HasValue ? (RpgEnemyImpact?)null :
+            threat == Threat.Lunge ? RpgEnemyImpact.Claw : RpgEnemyImpact.NonStriking;
 
         public OrkPartyBridge Party => party;
         public bool IsConfigured => configured;
@@ -748,7 +760,7 @@ namespace Rpg.Runtime
                     if (hasTarget && !utility && !interruptedAction && audioSource != null)
                         audioSource.PlayOneShot(hitSound);
                     if (hasTarget && RpgLiveCombatBladeSlashAndHitFlashOverhaul.TryResolveRoleImpactStyle(
-                        utility, interruptedAction, enemyAction?.Kind, exposedStrike, out var slashStyle))
+                        utility, interruptedAction, ImpactOf(enemyAction?.Kind), exposedStrike, out var slashStyle))
                     {
                         Transform struck = !enemy && beastRenderer != null ? beastRenderer.transform : FindVisual(target);
                         if (struck != null && struck.TryGetComponent<SpriteRenderer>(out var struckRenderer))
