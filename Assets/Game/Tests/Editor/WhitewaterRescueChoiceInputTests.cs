@@ -732,6 +732,17 @@ namespace Rpg.Tests.Editor
                 RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                 Assert.That(label.text, Is.EqualTo("跳到临潮纪念日"),
                     "The skip control must follow the live saved language.");
+                // Reopen in Chinese so the capture shows a whole Chinese
+                // scene, not only the two relabelled corner controls.
+                stage.Close();
+                stage = null;
+                yield return null;
+                entry.OpenPrelude();
+                yield return null;
+                stage = entry.GetComponentInChildren<WhitewaterPrelude>(true);
+                Assert.That(stage, Is.Not.Null);
+                skip = FindButton(stage, "S00 skip completed prologue");
+                Assert.That(skip.gameObject.activeInHierarchy, Is.True);
                 CaptureReplayCornerControls(stage, "zh");
                 Assert.That(stage.Phase, Is.Zero,
                     "The replay skip is available before the player starts the roll call.");
@@ -2936,13 +2947,10 @@ namespace Rpg.Tests.Editor
                         "Corner controls stay on screen: " + shape.Name);
                 Assert.That(half.x - skipRect.xMax, Is.InRange(6f, 16f), shape.Name);
                 Assert.That(half.y - skipRect.yMax, Is.InRange(40f, 60f), shape.Name);
-                if (shape.Height <= shape.Width)
-                {
-                    Assert.That(half.x - exitRect.xMax, Is.InRange(6f, 16f),
-                        "The way back keeps to the right edge: " + shape.Name);
-                    Assert.That(half.y - exitRect.yMax, Is.InRange(5f, 16f),
-                        "The way back keeps to the top edge: " + shape.Name);
-                }
+                Assert.That(half.x - exitRect.xMax, Is.InRange(6f, 16f),
+                    "The way back keeps to the right edge: " + shape.Name);
+                Assert.That(half.y - exitRect.yMax, Is.InRange(5f, 16f),
+                    "The way back keeps to the top edge: " + shape.Name);
                 RpgFrameCapture.CaptureWhitewaterAt(stage,
                     "s00-replay-corner-controls-" + language + "-" + shape.Name, shape.Width, shape.Height);
             }

@@ -57,7 +57,7 @@ namespace Rpg.Tests.Editor
         }
 
         // The way back to the entry and the replay skip are corner controls:
-        // on every landscape shape they hug the real top-right corner of the
+        // on every shape, portrait included, they hug the real top-right corner of the
         // screen (not the 960x540 reference area), never cover each other,
         // and the chapter card keeps to the top edge clear of both.
         [Test]
@@ -69,7 +69,7 @@ namespace Rpg.Tests.Editor
             Assert.That(layout, Is.Not.Null);
             Vector2 exitSize = WhitewaterPrelude.ExitButtonSize;
             Vector2 skipSize = WhitewaterPrelude.SkipReplaySize;
-            foreach (float aspect in new[] { 4f / 3f, 16f / 10f, 16f / 9f, 1280f / 540f, 21f / 9f, 32f / 9f, 5f })
+            foreach (float aspect in new[] { 320f / 800f, 9f / 16f, 4f / 3f, 16f / 10f, 16f / 9f, 1280f / 540f, 21f / 9f, 32f / 9f, 5f })
             {
                 var slots = (Vector2[])layout.Invoke(null, new object[] { aspect });
                 Vector2 half = 0.5f * RpgUiTheme.LogicalCanvasSize(aspect);
@@ -87,6 +87,10 @@ namespace Rpg.Tests.Editor
                 Assert.That(skip.xMax, Is.EqualTo(exit.xMax).Within(0.01f));
                 Assert.That(skip.yMax, Is.LessThan(exit.yMin));
                 Assert.That(skip.xMin, Is.GreaterThan(-half.x));
+
+                // Portrait keeps its chapter card in the story column.
+                if (aspect <= 0.95f)
+                    continue;
 
                 // Landscape shows the compact card; 32:9 and wider the tall one.
                 var chapterCard = aspect < 2.55f ? new Vector2(440f, 58f) : new Vector2(600f, 92f);

@@ -259,6 +259,9 @@ namespace Rpg.Runtime
             if (float.IsNaN(aspect) || float.IsInfinity(aspect) || aspect <= 0f)
                 aspect = 16f / 9f;
 
+            // Portrait keeps the story column in the middle of the screen,
+            // but the way back is a corner control there too: in the top
+            // right above the replay skip, not floating over the river.
             if (aspect <= 0.95f)
                 return new[]
                 {
@@ -266,7 +269,7 @@ namespace Rpg.Runtime
                     new Vector2(0f, -45f), new Vector2(0f, -105f),
                     new Vector2(0f, -150f), new Vector2(0f, -204f),
                     new Vector2(0f, -258f), new Vector2(0f, -300f),
-                    new Vector2(0f, -343f)
+                    CornerExitSlot(aspect, 14f)
                 };
 
             // The way back is a corner control: it follows the real screen
