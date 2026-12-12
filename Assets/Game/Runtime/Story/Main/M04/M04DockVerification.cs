@@ -35,6 +35,8 @@ namespace Rpg.Runtime
         private readonly SpriteRenderer ledger;
         private readonly SpriteRenderer[] crew;
         private readonly Canvas hud;
+        private readonly Transform cameraFrame;
+        private RpgCameraRig cameraRig;
         private readonly Text heading;
         private readonly Text prompt;
         private readonly bool official;
@@ -116,7 +118,28 @@ namespace Rpg.Runtime
             prompt = AddHudBand(hud.transform, "Dock interaction", 0f);
             RpgUiLocalization.Changed += RefreshHud;
             RpgInputAdapter.SetGameplayContext();
-            camera.transform.position = new Vector3(spawn.x, spawn.y, savedCameraPosition.z);
+
+            // M3: the wharf is framed by the same single camera controller as
+            // every other walkable world (Cinemachine + URP pixel camera), not
+            // by a hand-written follow. The rig frames the hero, clamps to the
+            // quay and snaps to whole world pixels; Dispose hands the camera back.
+            var frame = new GameObject("M04 wharf camera bounds");
+            frame.transform.SetParent(parent, false);
+            frame.transform.SetPositionAndRotation(
+                world.TransformPoint(new Vector3(Width * 0.5f, Height * 0.5f, 0f)), world.rotation);
+            frame.transform.localScale = world.localScale;
+            cameraFrame = frame.transform;
+            try
+            {
+                cameraRig = camera.gameObject.AddComponent<RpgCameraRig>();
+                cameraRig.InitializeForWorldMap(camera, hero.ActorObject.transform, cameraFrame,
+                    new Vector2(Width * 0.5f, Height * 0.5f));
+            }
+            catch
+            {
+                Dispose();
+                throw;
+            }
             LayoutForViewportAspect(Aspect());
             RefreshHud();
         }
@@ -281,7 +304,6 @@ namespace Rpg.Runtime
             hero.Sync(explorer.Position, explorer.Facing, moved ? RpgActorVisualState.Moving :
                 RpgActorVisualState.Idle, deltaTime);
             if (moved) map.UpdateStreamingFocus(explorer.Position);
-            FollowCamera(deltaTime);
             if (frame.Ring)
             {
                 Inspect();
@@ -300,20 +322,13 @@ namespace Rpg.Runtime
             viewportAspect = aspect;
             readiness?.LayoutForViewportAspect(aspect);
             pause?.LayoutForViewportAspect(aspect);
-            camera.rect = new Rect(0f, SafeBand, 1f, 1f - 2f * SafeBand);
-            camera.orthographicSize = Mathf.Max(5.625f, 3.6f * camera.rect.height / aspect);
-            FollowCamera(0f);
+            cameraRig?.RefreshFraming();
         }
+
+        /// <summary>The wharf's only camera controller while the wharf is open.</summary>
+        public RpgCameraRig CameraRig => cameraRig;
 
         private static float Aspect() => (float)Mathf.Max(1, Screen.width) / Mathf.Max(1, Screen.height);
-
-        private void FollowCamera(float deltaTime)
-        {
-            float halfHeight = camera.orthographicSize;
-            float halfWidth = halfHeight * viewportAspect / camera.rect.height;
-            camera.transform.position = explorer.ComputeClampedCameraPosition(
-                camera.transform.position, deltaTime, halfWidth, halfHeight);
-        }
 
         private void Inspect()
         {
@@ -440,6 +455,14 @@ namespace Rpg.Runtime
             pause = null;
             readiness?.Dispose();
             readiness = null;
+            if (cameraRig != null)
+            {
+                cameraRig.Dispose();
+                DestroyOwned(cameraRig);
+                cameraRig = null;
+            }
+            if (cameraFrame != null)
+                DestroyOwned(cameraFrame.gameObject);
             hero.Dispose();
             map.Dispose();
             RpgUiTheme.SafeDestroyCanvas(hud.gameObject);
@@ -450,6 +473,15 @@ namespace Rpg.Runtime
                 camera.rect = savedCameraRect;
             }
             RpgInputAdapter.SetUiContext();
+        }
+
+        private static void DestroyOwned(UnityEngine.Object value)
+        {
+            if (value == null) return;
+            if (Application.isPlaying)
+                UnityEngine.Object.Destroy(value);
+            else
+                UnityEngine.Object.DestroyImmediate(value);
         }
     }
 }

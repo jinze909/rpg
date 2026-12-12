@@ -38,9 +38,9 @@ ST01–ST06 的生命周期与结算保护已合入（#1003、#1005、#1014，�
 | --- | --- | --- |
 | M1 · URP 2D | 2D Renderer、项目管线、材质/相机/UGUI/场景回归 | **工程交付，#3 closed**；`3a346522` [Run 42744816128](https://github.com/jinze909/rpg/actions/runs/42744816128)。S00/临潮/营地已用 Light2D |
 | M2 · Input System | `Both` 兼容、游戏自有 Input Actions/重绑定、键鼠手柄/UGUI 回归 | **#4 open**；声井与剧情场景走 `RpgInputAdapter`，大地图改走 World 动作表、`Assets/Game` 不再读旧 `Input.*`（#1696）。剩余：手柄布局实玩验证 |
-| M3 · Cinemachine 3 | 唯一摄像机控制路径，2D 跟随、边界、各宽高比和战斗镜头 | **#5 open**；`RpgCameraRig` 是唯一镜头控制者，各世界走 `InitializeForWorldMap`。剩余：多比例截图与战斗镜头逐项对照原票 |
+| M3 · Cinemachine 3 | 唯一摄像机控制路径，2D 跟随、边界、各宽高比和战斗镜头 | **#5 open**；`RpgCameraRig` 是唯一镜头控制者，各世界走 `InitializeForWorldMap`。2026-12-12 核对玩家流程里的镜头写入：M04 出航前码头原先手写跟随镜头（改 `camera.rect`、正交尺寸与位置），已改走 `RpgCameraRig`（[PR #2533](https://github.com/jinze909/rpg/pull/2533)，Unity ORK P0 在 `a9ded95a` 通过，以 `0113c157` 合入；码头截图逐张看过：16:9 下像素按 3 倍整数放大、铺满画面，顶部和底部提示条盖在画面边缘，不挡主角和船员；竖屏显示 320×180 窗口，与 M05、M06 相同，没有竖屏截图）；`RpgMapRuntimeDriver`、`RpgLive*` 里另有直接写镜头的代码，但都不在玩家流程里（见 RUNTIME-REACH-001），接线时须改走 `RpgCameraRig`。剩余：多比例截图与战斗镜头逐项对照原票 |
 | M4 · 2D 动画 | 可见角色待机/移动/战斗/受击闭环 | **#6 open**；主角四向四帧行走（`RpgHeroWalkCycle`）、待机呼吸等已在用；战斗攻击/受击逐帧仍未完成 |
-| M5 · Tilemap Extras | 真实区域的 Rule Tile、Tilemap、碰撞与排序 | **#7 open**；声井墙 RuleTile；S00/临潮/营地用运行时生成的 Tile。剩余：完整路径证据归档 |
+| M5 · Tilemap Extras | 真实区域的 Rule Tile、Tilemap、碰撞与排序 | **#7 open**；声井墙 RuleTile；S00/临潮/营地用运行时生成的 Tile。2026-12-12 证据核对：原票要求的路径都已由每次 Unity ORK P0 跑的测试覆盖——`EchoWellTilemapSetup.Validate`（`RPG_TILEMAP_VALIDATED`：只有一种 RuleTile 占墙、墙格与设计一致、不与旧碰撞重复）、`EchoWellTrialTests.PlayerCanRingWrapRetreatAndRetry`（移动、摇铃、包铃、撤退、重试）、`BellOnlyRescueWorksWithoutOptionalCluesOrEscortRope`（只靠铃的逃生线）、`EchoWellLargeMapExplorationHostTests.EchoWellHostEnforcesAcousticBreakBeforeIronGateOpensAndAllowsExtraction`（开门与撤离）；最近一次同 SHA 通过见 [Run 49010327458](https://github.com/jinze909/rpg/actions/runs/49010327458)。声井自 #2109 起只作开发入口，玩家世界（S00、临潮、营地）用 `RpgStageWorld` 的 Tilemap 渲染，碰撞只由逻辑行走格决定（没有 TilemapCollider2D，不存在双重阻挡）。工程上可关票；玩家世界若改用 RuleTile 另开任务 |
 | M6 · Audio Mixer | 音乐/环境/SFX 分组、快照与混音 | **#8 open**；原生 mixer 与 SFX 路由，程序化环境声 `RpgAmbience`（含夜港声）。真实听感未验 |
 | M7 · Sprite Atlas V2 | 有精灵和 Draw Call/内存证据时建图集 | **#9 open**；7 个图集（含 M06 矿营、赤盐外港，#1699）。缺前后 Draw Call/内存对照 |
 | M8 · Pixel Perfect | 严格像素风下与相机/渲染组合 | **#10 open**；16 PPU / 320×180。视觉验收待审 |

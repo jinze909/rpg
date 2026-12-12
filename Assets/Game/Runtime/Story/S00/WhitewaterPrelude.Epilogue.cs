@@ -17,6 +17,9 @@ namespace Rpg.Runtime
         {
             if (skipCompletedReplayLabel != null)
                 skipCompletedReplayLabel.text = Copy("s00.skip_replay");
+            // The corner pair changes language together, never half and half.
+            if (exitLabel != null)
+                exitLabel.text = Copy("s00.button.back_to_entry");
         }
 
         private static bool HasEarnedThirdBell()

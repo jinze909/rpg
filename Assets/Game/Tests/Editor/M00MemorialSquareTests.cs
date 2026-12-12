@@ -881,6 +881,28 @@ namespace Rpg.Tests.Editor
                         rect.name + " clipped vertically at " + aspect);
                 }
             }
+            // The objective plate is HUD: on every shape it keeps to the real
+            // top-right corner of the screen, with its two lines on it, and
+            // stays clear of the chapter card and the choice column.
+            foreach (float aspect in new[] { 320f / 800f, 9f / 16f, 4f / 3f, 16f / 10f, 16f / 9f,
+                         1280f / 540f, 21f / 9f, 32f / 9f })
+            {
+                memorial.LayoutForViewportAspect(aspect);
+                float scale = authored.localScale.x;
+                Vector2 half = 0.5f * RpgUiTheme.LogicalCanvasSize(aspect) / scale;
+                Rect edgePlate = HudRect(authored, "M00 objective plate");
+                Assert.That(half.x - edgePlate.xMax, Is.InRange(6f, 16f),
+                    "The objective plate keeps to the right edge of the screen at " + aspect);
+                Assert.That(half.y - edgePlate.yMax, Is.InRange(6f, 16f),
+                    "The objective plate keeps to the top edge of the screen at " + aspect);
+                Assert.That(Inside(edgePlate, HudRect(authored, instructions.transform)) &&
+                    Inside(edgePlate, HudRect(authored, controls.transform)), Is.True,
+                    "The objective and the controls move with their plate at " + aspect);
+                Assert.That(edgePlate.Overlaps(HudRect(authored, "M00 title backing")) ||
+                    edgePlate.Overlaps(HudRect(authored, "M00 choice panel")) ||
+                    edgePlate.Overlaps(HudRect(authored, "M00 story box")), Is.False,
+                    "The objective plate stays clear of the other panels at " + aspect);
+            }
             memorial.LayoutForViewportAspect(
                 (float)Mathf.Max(1, Screen.width) / Mathf.Max(1, Screen.height));
         }
@@ -1296,6 +1318,38 @@ namespace Rpg.Tests.Editor
                 .Single(button => button.gameObject.name == name);
         }
 
+        // The objective plate is HUD and keeps to the real top-right corner
+        // of the screen: 16:9, 21:9, 4:3 and a 320x800 phone held upright.
+        private static void CaptureObjectivePlateAtScreenCorner(M00MemorialSquare memorial, string language)
+        {
+            var canvas = memorial.GetComponentsInChildren<Canvas>(true)
+                .Single(candidate => candidate.gameObject.name == "M00 memorial square canvas");
+            RectTransform authored = MemorialView(memorial);
+            var plate = (RectTransform)authored.Find("M00 objective plate");
+            Text objective = authored.Find("M00 objective").GetComponent<Text>();
+            Assert.That(plate.gameObject.activeInHierarchy, Is.True);
+            Assert.That(objective.text, Is.Not.Empty);
+            if (language == "zh")
+                Assert.That(objective.text, Does.Match("[\\u4e00-\\u9fff]"),
+                    "The Chinese capture must show the Chinese objective.");
+            foreach (var shape in new[]
+            {
+                (Width: 960, Height: 540, Name: "16x9"), (Width: 1280, Height: 540, Name: "21x9"),
+                (Width: 960, Height: 720, Name: "4x3"), (Width: 960, Height: 2400, Name: "portrait"),
+            })
+            {
+                float aspect = (float)shape.Width / shape.Height;
+                memorial.LayoutForViewportAspect(aspect);
+                Vector2 half = 0.5f * RpgUiTheme.LogicalCanvasSize(aspect) / authored.localScale.x;
+                Rect rect = HudRect(authored, plate);
+                Assert.That(half.x - rect.xMax, Is.InRange(6f, 16f), shape.Name);
+                Assert.That(half.y - rect.yMax, Is.InRange(6f, 16f), shape.Name);
+                RpgFrameCapture.CaptureStoryCanvasAt(canvas,
+                    "m00-objective-screen-corner-" + language + "-" + shape.Name, shape.Width, shape.Height);
+            }
+            memorial.LayoutForViewportAspect((float)Mathf.Max(1, Screen.width) / Mathf.Max(1, Screen.height));
+        }
+
         [UnityTest]
         public IEnumerator MemorialOpeningIsChainedOnlyAfterTheEarnedThirdBell()
         {
@@ -1303,11 +1357,13 @@ namespace Rpg.Tests.Editor
             // reload; a pre-reload object can turn into a null test runtime.
             InputTestFixture input = null;
             bool inputReady = false;
+            string originalLanguage = null;
             EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             try
             {
                 yield return new EnterPlayMode(expectDomainReload: true);
                 yield return null;
+                originalLanguage = RpgUiLocalization.Language;
                 input = new InputTestFixture();
                 input.Setup();
                 inputReady = true;
@@ -1349,18 +1405,35 @@ namespace Rpg.Tests.Editor
                 Assert.That(languageButton.IsActive(), Is.True,
                     "Returning to Bootstrap must restore its controls.");
 
-                entrance.OpenPrelude();
-                yield return null;
-                prelude = (WhitewaterPrelude)currentPrelude.GetValue(entrance);
-                Assert.That(prelude, Is.Not.Null);
-                thirdBell.SetValue(prelude, true);
-                prelude.Close();
-                yield return null;
-                Assert.That(entrance.MemorialSquareOpen, Is.True);
-                Assert.That(languageButton.IsActive(), Is.False,
-                    "The memorial must keep the entry controls inactive.");
-                var memorial = entrance.CurrentMemorialSquare;
-                Assert.That(memorial, Is.Not.Null);
+                // Open the earned M00 once per language: the objective plate
+                // is captured at the screen corner on every shape in both.
+                M00MemorialSquare memorial = null;
+                string[] languages = { RpgUiLocalization.English, RpgUiLocalization.Chinese };
+                for (int i = 0; i < languages.Length; i++)
+                {
+                    RpgUiLocalization.SetLanguage(languages[i]);
+                    entrance.OpenPrelude();
+                    yield return null;
+                    prelude = (WhitewaterPrelude)currentPrelude.GetValue(entrance);
+                    Assert.That(prelude, Is.Not.Null);
+                    thirdBell.SetValue(prelude, true);
+                    prelude.Close();
+                    yield return null;
+                    Assert.That(entrance.MemorialSquareOpen, Is.True);
+                    Assert.That(languageButton.IsActive(), Is.False,
+                        "The memorial must keep the entry controls inactive.");
+                    memorial = entrance.CurrentMemorialSquare;
+                    Assert.That(memorial, Is.Not.Null);
+                    yield return null;
+                    CaptureObjectivePlateAtScreenCorner(memorial,
+                        languages[i] == RpgUiLocalization.Chinese ? "zh" : "en");
+                    if (i == languages.Length - 1)
+                        break;
+                    memorial.Close();
+                    yield return null;
+                    yield return null;
+                    Assert.That(entrance.MemorialSquareOpen, Is.False);
+                }
                 memorial.Close();
                 Assert.That(languageButton.IsActive(), Is.True);
                 Assert.That(entrance.OpenTrial(), Is.Null,
@@ -1374,6 +1447,8 @@ namespace Rpg.Tests.Editor
             }
             finally
             {
+                if (originalLanguage != null)
+                    RpgUiLocalization.SetLanguage(originalLanguage);
                 var memorial = Object.FindFirstObjectByType<M00MemorialSquare>();
                 if (memorial != null)
                     memorial.Close();

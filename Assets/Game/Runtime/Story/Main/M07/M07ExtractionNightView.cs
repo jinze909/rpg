@@ -36,6 +36,8 @@ namespace Rpg.Runtime
         private Action<M07LiangChoice, M07YidaChoice> onRollCallConfirmed;
         private Action onReturnVoyageFinished;
         private bool submittingRollCall;
+        private bool showingLiangForceConfrontation;
+        private bool showingLiangForceResult;
         private bool submittingVoyage;
         private bool disposed;
         private readonly RpgDialoguePager pager;
@@ -66,6 +68,12 @@ namespace Rpg.Runtime
         public Button LiangStayButton => choiceButtons[0];
         public Button LiangPersuadeButton => choiceButtons[1];
         public Button LiangForceButton => choiceButtons[2];
+        /// <summary>Back down after Shen Li objects to taking Uncle Liang by force.</summary>
+        public Button LiangForceBackDownButton => choiceButtons[0];
+        /// <summary>Persist after Shen Li's objection and take Uncle Liang aboard.</summary>
+        public Button LiangForcePersistButton => choiceButtons[2];
+        public bool IsLiangForceConfrontationVisible => showingLiangForceConfrontation;
+        public bool IsLiangForceResultVisible => showingLiangForceResult;
         public Button YidaChoiceButton => choiceButtons[3];
         public bool CanHandYidaToInspector =>
             session.ExecutedRoute == M07ExecutedRoute.OfficialHandover ||
@@ -455,6 +463,31 @@ namespace Rpg.Runtime
                     break;
 
                 case M07ExtractionStage.DockRollCall:
+                {
+                    if (showingLiangForceConfrontation)
+                    {
+                        heading.text = zh ? "赤盐码头 · 梁伯" : "RED SALT PIER · UNCLE LIANG";
+                        body.text = zh
+                            ? "你刚让人去拉梁伯，沈砾一步跨过来，站到梁伯那边拦住你。\n沈砾：“他答了‘在’，走不走由他自己定。”"
+                            : "You signal the crew to take Uncle Liang. Shen Li steps across and blocks your way beside him.\nShen Li: \"He answered 'Here.' Whether he goes is his decision.\"";
+                        ShowChoice(0, zh ? "退一步，让梁伯留下" : "Back down. Let Uncle Liang stay.", !submittingRollCall);
+                        ShowChoice(2, zh ? "坚持强带" : "Persist. Take him aboard.", !submittingRollCall);
+                        if (!submittingRollCall)
+                            RpgInputAdapter.KeepDialogFocus(canvasObject.transform, ReadingFocus(choiceButtons[0]));
+                        break;
+                    }
+
+                    if (showingLiangForceResult)
+                    {
+                        heading.text = zh ? "赤盐码头 · 梁伯" : "RED SALT PIER · UNCLE LIANG";
+                        body.text = zh
+                            ? "你没有退让。船工把梁伯架上了船。沈砾在他的名字旁写下“本人不愿，被强带”。她不会原谅这一次，梁伯上船以后也不再同你说话。"
+                            : "You do not back down. The crew haul Uncle Liang aboard. Shen Li writes \"Unwilling, taken aboard by force\" beside his name. She will not forgive this; Uncle Liang says nothing to you for the rest of the voyage.";
+                        ShowAdvance(zh ? "继续点名" : "Continue roll call");
+                        advanceButton.interactable = !submittingRollCall;
+                        break;
+                    }
+
                     bool taoJiPresent = taoJiRescuedInScene != null && taoJiRescuedInScene();
                     if (disposed || IsDestroyedExternally()) return;
                     heading.text = zh ? "黎明前 · 赤盐码头" : "BEFORE DAWN · RED SALT PIER";
@@ -483,7 +516,7 @@ namespace Rpg.Runtime
                     if (!submittingRollCall)
                         RpgInputAdapter.KeepDialogFocus(canvasObject.transform, ReadingFocus(choiceButtons[0]));
                     break;
-
+                }
                 case M07ExtractionStage.ReturnVoyage:
                 case M07ExtractionStage.Completed:
                 {
@@ -677,34 +710,79 @@ namespace Rpg.Runtime
                 return;
             }
 
-            if (session.Stage == M07ExtractionStage.DockRollCall && !submittingRollCall && index == 3)
+            if (session.Stage == M07ExtractionStage.DockRollCall && !submittingRollCall)
             {
-                CycleYidaChoice();
-                choiceLabels[3].text = FormatYidaChoiceLabel(
-                    RpgUiLocalization.Language == RpgUiLocalization.Chinese, ResolveEffectiveYidaChoice());
-                RpgInputAdapter.KeepDialogFocus(canvasObject.transform, choiceButtons[3]);
-                return;
-            }
+                if (showingLiangForceConfrontation)
+                {
+                    if (index == 0)
+                    {
+                        showingLiangForceConfrontation = false;
+                        Refresh();
+                    }
+                    else if (index == 2)
+                    {
+                        showingLiangForceConfrontation = false;
+                        showingLiangForceResult = true;
+                        Refresh();
+                    }
+                    return;
+                }
 
-            if (session.Stage == M07ExtractionStage.DockRollCall && !submittingRollCall && index >= 0 && index <= 2)
-            {
-                M07LiangChoice liang = (M07LiangChoice)(index + 1);
-                submittingRollCall = true;
-                Refresh();
-                try
+                if (showingLiangForceResult)
+                    return;
+
+                if (index == 3)
                 {
-                    onRollCallConfirmed?.Invoke(liang, ResolveEffectiveYidaChoice());
-                    if (session.Stage != M07ExtractionStage.DockRollCall)
-                        onRollCallConfirmed = null;
+                    CycleYidaChoice();
+                    choiceLabels[3].text = FormatYidaChoiceLabel(
+                        RpgUiLocalization.Language == RpgUiLocalization.Chinese, ResolveEffectiveYidaChoice());
+                    RpgInputAdapter.KeepDialogFocus(canvasObject.transform, choiceButtons[3]);
+                    return;
                 }
-                finally
+
+                if (index == 2)
                 {
-                    submittingRollCall = false;
-                    if (!disposed) Refresh();
+                    showingLiangForceConfrontation = true;
+                    Refresh();
+                    return;
                 }
+
+                if (index == 0 || index == 1)
+                    SubmitRollCall((M07LiangChoice)(index + 1));
             }
         }
 
+        private void SubmitRollCall(
+            M07LiangChoice liangChoice,
+            bool restoreForceResultOnFailure = false)
+        {
+            if (submittingRollCall)
+                return;
+
+            if (restoreForceResultOnFailure)
+                showingLiangForceResult = false;
+            submittingRollCall = true;
+            Refresh();
+            try
+            {
+                onRollCallConfirmed?.Invoke(liangChoice, ResolveEffectiveYidaChoice());
+                if (session.Stage != M07ExtractionStage.DockRollCall)
+                    onRollCallConfirmed = null;
+                else if (restoreForceResultOnFailure)
+                    showingLiangForceResult = true;
+            }
+            catch
+            {
+                if (restoreForceResultOnFailure)
+                    showingLiangForceResult = true;
+                throw;
+            }
+            finally
+            {
+                submittingRollCall = false;
+                if (!disposed) Refresh();
+            }
+        }
         private void HandleAdvanceClick()
         {
             if (disposed || IsDestroyedExternally()) return;
@@ -712,7 +790,12 @@ namespace Rpg.Runtime
             if (!advanceButton.IsActive() || !advanceButton.IsInteractable())
                 return;
 
-            if (session.Stage == M07ExtractionStage.OulinLockAndYidaGate)
+            if (session.Stage == M07ExtractionStage.DockRollCall &&
+                showingLiangForceResult && !submittingRollCall)
+            {
+                SubmitRollCall(M07LiangChoice.ForcedToBoard, restoreForceResultOnFailure: true);
+            }
+            else if (session.Stage == M07ExtractionStage.OulinLockAndYidaGate)
             {
                 session.AdvanceTunnelOpening();
                 Refresh();
@@ -787,19 +870,9 @@ namespace Rpg.Runtime
             switch (page)
             {
                 case M07ReturnVoyagePage.CastOff:
-                {
-                    bool forcedLiang = session.CompletedRecord.HasValue &&
-                        session.CompletedRecord.Value.LiangChoice == M07LiangChoice.ForcedToBoard;
-                    string forcedBeat = forcedLiang
-                        ? (zh
-                            ? "你让人去拉他，沈砾一步跨过来，站到梁伯那边拦住你。\n沈砾：“他答了‘在’，走不走由他自己定。”\n你没有退让。船工把梁伯架上了船，沈砾在他的名字旁写下“本人不愿，被强带”。\n"
-                            : "You signal the crew to pull him aboard. Shen Li steps across and plants herself beside Uncle Liang, blocking your way.\nShen Li: \"He answered 'Here.' Whether he goes is his to say.\"\nYou do not back down. The crew haul Uncle Liang up the gangway, and beside his name Shen Li writes: \"Unwilling, taken aboard by force.\"\n")
-                        : string.Empty;
-                    return forcedBeat + (zh
+                    return zh
                         ? "沈砾最后一个踏上船板。岸上还有人在等：愿意走、这一班却没有铺位的人，站在码头边上，看着船。\n她扶着船舷，朝他们大喊：\n沈砾：“下一班我来接。”\n然后她把那几个名字一个一个写进册子里，写完了，才把册子合上。\n海上。回航。\n天亮了。船驶过外港的盐滩，盐滩在太阳底下白得刺眼。沈砾靠着船舷，看了很久。\n沈砾：“这里的盐比临潮的苦。”"
-                        : "Shen Li is the last to step aboard. People are still waiting on shore: those who want to go but have no berth on this run, standing at the edge of the pier, watching the boat.\nShe grips the rail and shouts to them:\nShen Li: \"I'll come back for you on the next run.\"\nThen she writes those names into the book, one by one, and only when she has finished does she close it.\nAt sea. Homeward.\nDay breaks. The boat passes the salt flats of the outer harbor, blinding white in the sun. Shen Li leans on the rail and looks at them for a long time.\nShen Li: \"The salt here is more bitter than Linchao's.\"");
-                }
-
+                        : "Shen Li is the last to step aboard. People are still waiting on shore: those who want to go but have no berth on this run, standing at the edge of the pier, watching the boat.\nShe grips the rail and shouts to them:\nShen Li: \"I'll come back for you on the next run.\"\nThen she writes those names into the book, one by one, and only when she has finished does she close it.\nAt sea. Homeward.\nDay breaks. The boat passes the salt flats of the outer harbor, blinding white in the sun. Shen Li leans on the rail and looks at them for a long time.\nShen Li: \"The salt here is more bitter than Linchao's.";
                 case M07ReturnVoyagePage.RudderTenon:
                     if (session.TaoJiAboard)
                     {
@@ -897,6 +970,8 @@ namespace Rpg.Runtime
             disposed = true;
             onRollCallConfirmed = null;
             onReturnVoyageFinished = null;
+            showingLiangForceConfrontation = false;
+            showingLiangForceResult = false;
             RpgUiLocalization.Changed -= Refresh;
             if (advanceButton != null) advanceButton.onClick.RemoveAllListeners();
             for (int i = 0; i < choiceButtons.Length; i++)

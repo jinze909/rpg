@@ -112,6 +112,26 @@ namespace Rpg.Tests.Editor
 
                         RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                         LiangButton(view, choice).onClick.Invoke();
+                        if (choice == M07LiangChoice.ForcedToBoard)
+                        {
+                            Assert.That(view.IsLiangForceConfrontationVisible, Is.True);
+                            string confrontationZh = PageText(view, RpgUiLocalization.Chinese);
+                            Assert.That(confrontationZh, Does.Contain("沈砾：“他答了‘在’，走不走由他自己定。”"));
+                            string confrontationEn = PageText(view, RpgUiLocalization.English);
+                            Assert.That(confrontationEn, Does.Contain(
+                                "Shen Li: \"He answered 'Here.' Whether he goes is his decision.\""));
+
+                            RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                            view.LiangForcePersistButton.onClick.Invoke();
+                            Assert.That(view.IsLiangForceResultVisible, Is.True);
+                            string resultZh = PageText(view, RpgUiLocalization.Chinese);
+                            Assert.That(resultZh, Does.Contain("沈砾在他的名字旁写下“本人不愿，被强带”"));
+                            string resultEn = PageText(view, RpgUiLocalization.English);
+                            Assert.That(resultEn, Does.Contain("Unwilling, taken aboard by force"));
+
+                            RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                            view.AdvanceButton.onClick.Invoke();
+                        }
                         Assert.That(view.Session.Stage, Is.EqualTo(M07ExtractionStage.ReturnVoyage));
                         Assert.That(view.Session.VoyagePage, Is.EqualTo(M07ReturnVoyagePage.CastOff));
 
@@ -123,20 +143,16 @@ namespace Rpg.Tests.Editor
 
                         if (choice == M07LiangChoice.ForcedToBoard)
                         {
-                            Assert.That(castOffZh, Does.Contain("沈砾：“他答了‘在’，走不走由他自己定。”"));
-                            Assert.That(castOffZh, Does.Contain("沈砾在他的名字旁写下“本人不愿，被强带”"));
-                            Assert.That(castOffZh.IndexOf("本人不愿，被强带", StringComparison.Ordinal),
-                                Is.LessThan(castOffZh.IndexOf("下一班我来接", StringComparison.Ordinal)));
-                            Assert.That(castOffEn, Does.Contain(
-                                "Shen Li: \"He answered 'Here.' Whether he goes is his to say.\""));
-                            Assert.That(castOffEn, Does.Contain(
-                                "Unwilling, taken aboard by force."));
+                            Assert.That(castOffZh, Does.Not.Contain("他答了‘在’，走不走由他自己定"));
+                            Assert.That(castOffZh, Does.Not.Contain("本人不愿，被强带"));
+                            Assert.That(castOffEn, Does.Not.Contain("Whether he goes is his decision."));
+                            Assert.That(castOffEn, Does.Not.Contain("Unwilling, taken aboard by force"));
                         }
                         else
                         {
                             Assert.That(castOffZh, Does.Not.Contain("他答了‘在’，走不走由他自己定"));
                             Assert.That(castOffZh, Does.Not.Contain("本人不愿，被强带"));
-                            Assert.That(castOffEn, Does.Not.Contain("Unwilling, taken aboard by force."));
+                            Assert.That(castOffEn, Does.Not.Contain("Unwilling, taken aboard by force"));
                         }
                     }
                     finally
