@@ -307,12 +307,14 @@ namespace Rpg.Runtime
             var ringGo = new GameObject("CritShockwaveRing");
             ringGo.transform.SetParent(transform, false);
             _ringRenderer = ringGo.AddComponent<SpriteRenderer>();
+            RpgLiveCombatEffectMaterial.Apply(_ringRenderer);
             _ringRenderer.sprite = GetOrCreateRingSprite();
             _ringRenderer.sortingOrder = SortingOrderRing;
 
             var starGo = new GameObject("CritImpactStarburst");
             starGo.transform.SetParent(transform, false);
             _starburstRenderer = starGo.AddComponent<SpriteRenderer>();
+            RpgLiveCombatEffectMaterial.Apply(_starburstRenderer);
             _starburstRenderer.sprite = GetOrCreateStarburstSprite();
             _starburstRenderer.sortingOrder = SortingOrderStarburst;
 
@@ -326,6 +328,7 @@ namespace Rpg.Runtime
                 var shGo = new GameObject($"CritSparkShard_{i}");
                 shGo.transform.SetParent(transform, false);
                 var sr = shGo.AddComponent<SpriteRenderer>();
+                RpgLiveCombatEffectMaterial.Apply(sr);
                 sr.sprite = shardSprite;
                 sr.sortingOrder = SortingOrderShards;
                 _shardRenderers[i] = sr;
