@@ -207,7 +207,7 @@ namespace Rpg.Runtime
         {
             if (finished == null)
                 throw new ArgumentNullException(nameof(finished));
-            if (onFinished != null || mineCamp != null)
+            if (onFinished != null || mineCamp != null || redSaltHarbor != null)
                 return false;
             var variables = Maki.Initialized ? Maki.Game?.Variables : null;
             if (variables == null)
@@ -215,6 +215,16 @@ namespace Rpg.Runtime
 
             Func<string, int> read = key => variables.GetInt(key);
             Action<string, int> write = (key, value) => variables.Set(key, value);
+            if (point == ReturnStoryResumePoint.M05RedSaltHarbor)
+            {
+                if (!M05RedSaltHarborSceneHost.TryCreateResume(
+                        transform, point, read, write, OpenMineCamp, CloseOpening,
+                        out M05RedSaltHarborSceneHost resumedHarbor))
+                    return false;
+                onFinished = finished;
+                redSaltHarbor = resumedHarbor;
+                return true;
+            }
             if (!M06MineCampSceneHost.TryCreateResume(
                     transform, point, read, write, CloseOpening, out M06MineCampSceneHost resumed))
                 return false;

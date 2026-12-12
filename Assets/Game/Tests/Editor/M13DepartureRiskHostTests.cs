@@ -206,18 +206,20 @@ namespace Rpg.Tests.Editor
             M09BerthTableFacts.ConfirmedKey, M09BerthTableFacts.RuiyaOutcomeKey
         };
 
+        // Ruiya is read beside a verified M09 berth table: seed a real one,
+        // then apply this case's confirmation marker and crossing outcome.
         private static Dictionary<string, int> CompanionFacts(int confirmed, int shenLi,
-            int oulin, int ruiya)
+            int oulin, int ruiya, bool taoJiRescued = false)
         {
-            return new Dictionary<string, int>
-            {
-                [M12BridgeTruthFacts.ConfirmedKey] = confirmed,
-                [M12BridgeTruthFacts.ShenLiParticipatingKey] = shenLi,
-                [M11ReverseRescueFacts.ConfirmedKey] = confirmed,
-                [M11ReverseRescueFacts.OulinJoinedKey] = oulin,
-                [M09BerthTableFacts.ConfirmedKey] = confirmed,
-                [M09BerthTableFacts.RuiyaOutcomeKey] = ruiya
-            };
+            var values = new Dictionary<string, int>();
+            M09SplitCommitTestFacts.SeedConfirmedTable(values, taoJiRescued);
+            values[M12BridgeTruthFacts.ConfirmedKey] = confirmed;
+            values[M12BridgeTruthFacts.ShenLiParticipatingKey] = shenLi;
+            values[M11ReverseRescueFacts.ConfirmedKey] = confirmed;
+            values[M11ReverseRescueFacts.OulinJoinedKey] = oulin;
+            values[M09BerthTableFacts.ConfirmedKey] = confirmed;
+            values[M09BerthTableFacts.RuiyaOutcomeKey] = ruiya;
+            return values;
         }
 
         // Opens the M13 host over these facts in Chinese and returns who it
@@ -277,9 +279,10 @@ namespace Rpg.Tests.Editor
         {
             // Tao Ji's M07 rescue is not presence at M13 (script notes):
             // a confirmed rescue still does not seat her.
-            Dictionary<string, int> facts = CompanionFacts(1, 1, 1, (int)M09RuiyaOutcome.Rescued);
-            facts[M07ExtractionFacts.ConfirmedKey] = 1;
-            facts[M07ExtractionFacts.TaoJiRescuedKey] = 1;
+            Dictionary<string, int> facts = CompanionFacts(1, 1, 1, (int)M09RuiyaOutcome.Rescued,
+                taoJiRescued: true);
+            Assert.That(facts[M07ExtractionFacts.ConfirmedKey], Is.EqualTo(1));
+            Assert.That(facts[M07ExtractionFacts.TaoJiRescuedKey], Is.EqualTo(1));
             M13CompanionPresence everyone = OpenWithCompanionFacts(facts, out string summary);
             Assert.That(everyone.ShenLiPresent, Is.True);
             Assert.That(everyone.OulinPresent, Is.True);
@@ -312,6 +315,8 @@ namespace Rpg.Tests.Editor
                 ["torn"] = CompanionFacts(0, 1, 1, (int)M09RuiyaOutcome.Rescued),
                 ["not-confirmed"] = CompanionFacts(2, 1, 1, (int)M09RuiyaOutcome.Rescued),
                 ["out-of-range"] = CompanionFacts(1, 2, -1, 9),
+                // A confirmed table whose crossing never settled Ruiya reads
+                // as Deferred (M09 script default), which is not a rescue.
                 ["explicitly-absent"] = CompanionFacts(1, 0, 0, 0)
             };
             foreach (var entry in cases)
@@ -319,7 +324,10 @@ namespace Rpg.Tests.Editor
                 M13CompanionPresence seated = OpenWithCompanionFacts(entry.Value, out string summary);
                 Assert.That(seated.ShenLiPresent, Is.False, entry.Key);
                 Assert.That(seated.OulinPresent, Is.False, entry.Key);
-                Assert.That(seated.RuiyaOutcome, Is.Null, entry.Key);
+                if (entry.Key == "explicitly-absent")
+                    Assert.That(seated.RuiyaOutcome, Is.EqualTo(M09RuiyaOutcome.Deferred), entry.Key);
+                else
+                    Assert.That(seated.RuiyaOutcome, Is.Null, entry.Key);
                 Assert.That(seated.RuiyaRescued, Is.False, entry.Key);
                 foreach (string absent in new[] { "沈砾", "水闸", "欧林", "蕊亚", "陶霁", "舵榫", "小七" })
                     StringAssert.DoesNotContain(absent, summary, entry.Key + ": " + absent);

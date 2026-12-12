@@ -20,23 +20,11 @@ namespace Rpg.Tests.Editor
             view.ListenOrProceedButton.onClick.Invoke();
         }
 
+        // The crossing settles Ruiya only beside a confirmed berth table on
+        // an actual landing; each call mints a new arrival with its own table.
         private static void SeedActualLanding(Dictionary<string, int> values)
         {
-            Func<string, int> read = Reader(values);
-            Action<string, int> write = (key, value) => values[key] = value;
-            var manifest = new M04DepartureManifest(
-                M03VoyageChoice.QiQueMerchant, "Confirmed ferry hull", "A Yuan",
-                4, "Shallow tender", true, 16, 8, "Named receiver", false, false);
-            Assert.That(manifest.ConfirmDeparture(), Is.True);
-            Assert.That(M04DepartureFacts.TryRecord(manifest, write), Is.True);
-            Assert.That(M04DepartureFacts.TryMarkSailed(read, write), Is.True);
-            var fog = new FogListeningSession(
-                new[] { new FogListeningCue(FogBearing.Ahead, FogCueKind.ClearWater, 80) },
-                maxListenFocus: 1, maxHullIntegrity: 2);
-            fog.ApplyHelmAction(FogHelmAction.HoldCourse);
-            Assert.That(FogListeningFacts.TryRecord(fog, write), Is.True);
-            Assert.That(M05LandingFacts.TryRecord(
-                new M05LandingReport(3, 8, true, true), read, write), Is.True);
+            M09SplitCommitTestFacts.SeedConfirmedTable(values);
         }
 
         [Test]
@@ -56,7 +44,7 @@ namespace Rpg.Tests.Editor
                 oldHost = new M09EastShoreNightCrossingHost(
                     root.transform, () => true, () => 4, () => 2,
                     _ => { boardChecks++; return true; },
-                    _ => { committed++; return true; }, read);
+                    _ => { committed++; return true; }, read, (key, value) => values[key] = value);
                 Assert.That(oldHost.TryOpen(), Is.True);
                 var oldView = oldHost.ActiveView;
                 ReachJetty(oldView);
@@ -90,7 +78,7 @@ namespace Rpg.Tests.Editor
                 newHost = new M09EastShoreNightCrossingHost(
                     root.transform, () => true, () => 4, () => 2,
                     _ => { boardChecks++; return true; },
-                    _ => { committed++; return true; }, read);
+                    _ => { committed++; return true; }, read, (key, value) => values[key] = value);
                 Assert.That(newHost.TryOpen(), Is.True);
                 ReachJetty(newHost.ActiveView);
                 newHost.ActiveView.ListenOrProceedButton.onClick.Invoke();
@@ -164,7 +152,7 @@ namespace Rpg.Tests.Editor
                         return 4;
                     }, () => 2,
                     _ => { boardingChecks++; return true; },
-                    _ => { commits++; return true; }, read);
+                    _ => { commits++; return true; }, read, (key, value) => values[key] = value);
                 Assert.That(host.TryOpen(), Is.True);
                 var view = host.ActiveView;
                 ReachJetty(view);
@@ -209,10 +197,11 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
-        public void HostCannotOpenBeforeReadyWithInvalidCountsOrAlreadyConfirmedBerthTable()
+        public void HostCannotOpenBeforeReadyWithInvalidCountsOrAlreadySettledRuiya()
         {
             var root = new GameObject("M09 night host prerequisites");
             var values = new Dictionary<string, int>();
+            SeedActualLanding(values);
             Func<string, int> read = Reader(values);
             bool ready = false;
             int berths = 4;
@@ -222,7 +211,7 @@ namespace Rpg.Tests.Editor
             {
                 host = new M09EastShoreNightCrossingHost(
                     root.transform, () => ready, () => berths, () => household,
-                    _ => true, _ => true, read);
+                    _ => true, _ => true, read, (key, value) => values[key] = value);
                 Assert.That(host.TryOpen(), Is.False);
 
                 ready = true;
@@ -234,10 +223,16 @@ namespace Rpg.Tests.Editor
                 Assert.That(host.TryOpen(), Is.False);
 
                 household = 2;
-                values[M09BerthTableFacts.ConfirmedKey] = 1;
+                // Ruiya already settled for this table: the crossing is over.
+                values[M09BerthTableFacts.RuiyaOutcomeKey] = (int)M09RuiyaOutcome.Deferred;
                 Assert.That(host.TryOpen(), Is.False);
 
+                // Without a readable confirmed table there is nothing to settle beside.
+                values[M09BerthTableFacts.RuiyaOutcomeKey] = 0;
                 values[M09BerthTableFacts.ConfirmedKey] = 0;
+                Assert.That(host.TryOpen(), Is.False);
+
+                values[M09BerthTableFacts.ConfirmedKey] = 1;
                 Assert.That(host.TryOpen(), Is.True);
                 Assert.That(host.TryOpen(), Is.False);
                 Assert.That(host.ActiveView, Is.Not.Null);
@@ -251,10 +246,11 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
-        public void PreviouslyOpenedNightFerryCannotBoardOrCommitAfterBerthTableIsConfirmedElsewhere()
+        public void PreviouslyOpenedNightFerryCannotBoardOrCommitAfterRuiyaIsSettledElsewhere()
         {
-            var root = new GameObject("M09 competing berth-table confirmation");
+            var root = new GameObject("M09 competing Ruiya settlement");
             var values = new Dictionary<string, int>();
+            SeedActualLanding(values);
             Func<string, int> read = Reader(values);
             int boardChecks = 0, commits = 0;
             M09EastShoreNightCrossingHost host = null;
@@ -263,7 +259,7 @@ namespace Rpg.Tests.Editor
                 host = new M09EastShoreNightCrossingHost(
                     root.transform, () => true, () => 4, () => 2,
                     count => { boardChecks++; return count == 2; },
-                    _ => { commits++; return true; }, read);
+                    _ => { commits++; return true; }, read, (key, value) => values[key] = value);
                 Assert.That(host.TryOpen(), Is.True);
                 var view = host.ActiveView;
                 ReachJetty(view);
@@ -271,39 +267,42 @@ namespace Rpg.Tests.Editor
                 Assert.That(host.Session.Stage,
                     Is.EqualTo(M09NightCrossingStage.AwaitingActualBoarding));
 
-                // A different session wins the authoritative berth-table
-                // settlement after this ferry panel has already opened.
-                values[M09BerthTableFacts.ConfirmedKey] = 1;
+                // A different session settles Ruiya after this ferry panel
+                // has already opened.
+                values[M09BerthTableFacts.RuiyaOutcomeKey] = (int)M09RuiyaOutcome.Deferred;
                 view.ListenOrProceedButton.onClick.Invoke();
                 Assert.That(boardChecks, Is.Zero,
                     "No irreversible boarding callback may run after settlement.");
                 Assert.That(host.Session.IsComplete, Is.False);
 
-                // When the authoritative marker is cleared for an actually
-                // unsettled voyage, the same valid panel may proceed.
-                values[M09BerthTableFacts.ConfirmedKey] = 0;
+                // When Ruiya is actually unsettled again, the same valid
+                // panel may proceed.
+                values[M09BerthTableFacts.RuiyaOutcomeKey] = 0;
                 view.ListenOrProceedButton.onClick.Invoke();
                 Assert.That(boardChecks, Is.EqualTo(1));
                 Assert.That(host.Session.Outcome,
                     Is.EqualTo(M09RuiyaOutcome.Rescued));
 
-                // A confirmed or malformed commit flag arriving after
-                // boarding also blocks stale final outcome callbacks.
+                // A competing outcome or a malformed table marker arriving
+                // after boarding also blocks stale final outcome callbacks.
                 values[M09BerthTableFacts.ConfirmedKey] = 2;
                 Assert.Throws<InvalidOperationException>(() =>
                     view.FinishButton.onClick.Invoke());
                 values[M09BerthTableFacts.ConfirmedKey] = 1;
+                values[M09BerthTableFacts.RuiyaOutcomeKey] = (int)M09RuiyaOutcome.NotRescued;
                 Assert.Throws<InvalidOperationException>(() =>
                     view.FinishButton.onClick.Invoke());
                 Assert.That(commits, Is.Zero);
                 Assert.That(host.IsCommitted, Is.False);
                 Assert.That(view.FinishButton.interactable, Is.True);
 
-                values[M09BerthTableFacts.ConfirmedKey] = 0;
+                values[M09BerthTableFacts.RuiyaOutcomeKey] = 0;
                 view.FinishButton.onClick.Invoke();
                 Assert.That(commits, Is.EqualTo(1));
                 Assert.That(host.CommittedBoardedCount, Is.EqualTo(2));
                 Assert.That(host.ActiveView, Is.Null);
+                Assert.That(read(M09BerthTableFacts.RuiyaOutcomeKey),
+                    Is.EqualTo((int)M09RuiyaOutcome.Rescued));
             }
             finally
             {
@@ -348,6 +347,7 @@ namespace Rpg.Tests.Editor
         {
             var root = new GameObject("M09 night host rescued");
             var values = new Dictionary<string, int>();
+            SeedActualLanding(values);
             Func<string, int> read = Reader(values);
             int commits = 0;
             M09EastShoreNightCrossingHost host = null;
@@ -361,7 +361,7 @@ namespace Rpg.Tests.Editor
                         commits++;
                         return completed.Outcome == M09RuiyaOutcome.Rescued;
                     },
-                    read);
+                    read, (key, value) => values[key] = value);
                 Assert.That(host.TryOpen(), Is.True);
                 var view = host.ActiveView;
                 ReachJetty(view);
@@ -383,6 +383,8 @@ namespace Rpg.Tests.Editor
                 Assert.That(host.IsCommitted, Is.True);
                 Assert.That(host.CommittedOutcome, Is.EqualTo(M09RuiyaOutcome.Rescued));
                 Assert.That(host.CommittedBoardedCount, Is.EqualTo(2));
+                Assert.That(read(M09BerthTableFacts.RuiyaOutcomeKey),
+                    Is.EqualTo((int)M09RuiyaOutcome.Rescued));
                 Assert.That(host.ActiveView, Is.Null);
                 Assert.That(host.TryOpen(), Is.False);
             }
@@ -398,6 +400,7 @@ namespace Rpg.Tests.Editor
         {
             var root = new GameObject("M09 live roll call and berth drift");
             var values = new Dictionary<string, int>();
+            SeedActualLanding(values);
             Func<string, int> read = Reader(values);
             int berths = 4, household = 2;
             int boardChecks = 0, commits = 0;
@@ -407,7 +410,7 @@ namespace Rpg.Tests.Editor
                 host = new M09EastShoreNightCrossingHost(
                     root.transform, () => true, () => berths, () => household,
                     count => { boardChecks++; return count == 2; },
-                    _ => { commits++; return true; }, read);
+                    _ => { commits++; return true; }, read, (key, value) => values[key] = value);
                 Assert.That(host.TryOpen(), Is.True);
                 var view = host.ActiveView;
                 ReachJetty(view);
@@ -465,6 +468,7 @@ namespace Rpg.Tests.Editor
         {
             var root = new GameObject("M09 reentrant boarding verification");
             var values = new Dictionary<string, int>();
+            SeedActualLanding(values);
             Func<string, int> read = Reader(values);
             int freeBerths = 4, boardChecks = 0, commits = 0;
             M09EastShoreNightCrossingHost host = null;
@@ -481,7 +485,7 @@ namespace Rpg.Tests.Editor
                         freeBerths -= count;
                         return true;
                     },
-                    _ => { commits++; return true; }, read);
+                    _ => { commits++; return true; }, read, (key, value) => values[key] = value);
                 Assert.That(host.TryOpen(), Is.True);
                 var view = host.ActiveView;
                 ReachJetty(view);
@@ -510,6 +514,7 @@ namespace Rpg.Tests.Editor
         {
             var root = new GameObject("M09 consumed ferry berth evidence");
             var values = new Dictionary<string, int>();
+            SeedActualLanding(values);
             Func<string, int> read = Reader(values);
             int freeBerths = 4, boardingChecks = 0, commits = 0;
             M09EastShoreNightCrossingHost host = null;
@@ -529,7 +534,7 @@ namespace Rpg.Tests.Editor
                     {
                         commits++;
                         return completed.Outcome == M09RuiyaOutcome.Rescued;
-                    }, read);
+                    }, read, (key, value) => values[key] = value);
                 Assert.That(host.TryOpen(), Is.True);
                 var view = host.ActiveView;
                 ReachJetty(view);
@@ -566,6 +571,7 @@ namespace Rpg.Tests.Editor
         {
             var root = new GameObject("M09 night host retry");
             var values = new Dictionary<string, int>();
+            SeedActualLanding(values);
             Func<string, int> read = Reader(values);
             bool ready = true;
             int attempts = 0;
@@ -582,7 +588,7 @@ namespace Rpg.Tests.Editor
                         if (attempts == 2) throw new InvalidOperationException("Interrupted write");
                         return true;
                     },
-                    read);
+                    read, (key, value) => values[key] = value);
                 Assert.That(host.TryOpen(), Is.True);
                 var view = host.ActiveView;
                 ReachJetty(view);
@@ -617,13 +623,14 @@ namespace Rpg.Tests.Editor
         {
             var root = new GameObject("M09 night host refused");
             var values = new Dictionary<string, int>();
+            SeedActualLanding(values);
             Func<string, int> read = Reader(values);
             M09EastShoreNightCrossingHost host = null;
             try
             {
                 host = new M09EastShoreNightCrossingHost(
                     root.transform, () => true, () => 4, () => 2,
-                    _ => false, _ => true, read);
+                    _ => false, _ => true, read, (key, value) => values[key] = value);
                 Assert.That(host.TryOpen(), Is.True);
                 var view = host.ActiveView;
                 ReachJetty(view);
@@ -647,6 +654,7 @@ namespace Rpg.Tests.Editor
         {
             var root = new GameObject("M09 night host dispose");
             var values = new Dictionary<string, int>();
+            SeedActualLanding(values);
             Func<string, int> read = Reader(values);
             int commits = 0;
             M09EastShoreNightCrossingHost host = null;
@@ -654,7 +662,7 @@ namespace Rpg.Tests.Editor
             {
                 host = new M09EastShoreNightCrossingHost(
                     root.transform, () => true, () => 3, () => 2,
-                    _ => true, _ => { commits++; return true; }, read);
+                    _ => true, _ => { commits++; return true; }, read, (key, value) => values[key] = value);
                 Assert.That(host.TryOpen(), Is.True);
                 var view = host.ActiveView;
                 ReachJetty(view);
