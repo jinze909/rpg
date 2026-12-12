@@ -49,6 +49,11 @@ TITLE_CONTINUE_FRAMES = (
     ("m07-resumed-voyage-castoff-zh.png", 960, 540),
     ("m08-resumed-campaign-entry-zh.png", 960, 540),
 )
+CAMPAIGN_MAP_FRAMES = tuple(
+    (f"campaign-map-{width}x{height}-{lang}.png", width, height)
+    for lang in ("zh", "en")
+    for width, height in ((960, 540), (1260, 540), (720, 540), (320, 800))
+)
 PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
 
 
@@ -106,24 +111,29 @@ def validate_m07_portrait_frames(evidence: Path) -> list[str]:
 
 
 def validate_title_continue_frames(evidence: Path) -> list[str]:
+    return validate_sized_story_frames(evidence, TITLE_CONTINUE_FRAMES, "Title Continue")
+
+
+def validate_sized_story_frames(evidence: Path, frames, label: str) -> list[str]:
     errors = []
-    for filename, expected_width, expected_height in TITLE_CONTINUE_FRAMES:
+    context = label[0].lower() + label[1:]
+    for filename, expected_width, expected_height in frames:
         frame = evidence / "story" / filename
         if not frame.is_file():
-            errors.append(f"Missing title Continue GameView frame: {filename}")
+            errors.append(f"Missing {context} GameView frame: {filename}")
             continue
         try:
             data = frame.read_bytes()
         except OSError as error:
-            errors.append(f"Could not read title Continue GameView frame {filename}: {error}")
+            errors.append(f"Could not read {context} GameView frame {filename}: {error}")
             continue
         if len(data) < 1024 or data[:8] != PNG_SIGNATURE:
-            errors.append(f"Invalid title Continue GameView PNG: {filename}")
+            errors.append(f"Invalid {context} GameView PNG: {filename}")
             continue
         width, height = struct.unpack(">II", data[16:24])
         if (width, height) != (expected_width, expected_height):
             errors.append(
-                f"Title Continue GameView frame {filename} must be "
+                f"{label} GameView frame {filename} must be "
                 f"{expected_width}x{expected_height}, got {width}x{height}."
             )
     return errors
@@ -140,6 +150,10 @@ ORK_UI_MARKER = "RPG_ORK_UI_SURFACE_VALIDATED"
 # Require every test actually declared in the clean candidate; never accept
 # partial/skipped results or silently disregard a new UnityTest.
 ADDITIONAL_UNITY_TESTS = {
+    "Assets/Game/Tests/Editor/CampaignMapTests.cs": {
+        "CampaignJourneyOpensAfterDawnAndReturnsToTheSameLedger":
+            "Rpg.Tests.Editor.CampaignMapTests.CampaignJourneyOpensAfterDawnAndReturnsToTheSameLedger",
+    },
     "Assets/Game/Tests/Editor/RpgMapSaveSlotHudPanelTests.cs": {
         "SaveBookFocusStartsInThePanelAndDeleteOrOverwriteDefaultsToCancel":
             "Rpg.Tests.Editor.RpgMapSaveSlotHudPanelTests.SaveBookFocusStartsInThePanelAndDeleteOrOverwriteDefaultsToCancel",
@@ -931,6 +945,7 @@ def collect(mode):
         errors.extend(validate_m07_portrait_frames(evidence))
         # RpgTitleContinueTests and ReturnStoryResumeTests capture these.
         errors.extend(validate_title_continue_frames(evidence))
+        errors.extend(validate_sized_story_frames(evidence, CAMPAIGN_MAP_FRAMES, "Campaign map"))
 
     errors.extend(unity_result_errors(evidence / "editmode-results.xml", expected_tests))
 

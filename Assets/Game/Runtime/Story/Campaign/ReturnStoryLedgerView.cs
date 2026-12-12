@@ -31,6 +31,9 @@ namespace Rpg.Runtime
         private readonly Text[] tabLabels = new Text[3];
         private readonly Button closeButton;
         private readonly Text closeLabel;
+        private Text departureLabel;
+        private bool atNight;
+        public Button DepartureButton { get; private set; }
         private ReturnStoryProgressSnapshot snapshot;
         private ReturnStoryLedgerTab activeTab = ReturnStoryLedgerTab.MainStory;
         private Action onClosed;
@@ -100,6 +103,26 @@ namespace Rpg.Runtime
             RpgUiLocalization.Changed += Refresh;
         }
 
+        internal void OfferDeparture(bool night, Action depart)
+        {
+            atNight = night;
+            if (DepartureButton == null)
+            {
+                DepartureButton = RpgUiTheme.CreateButton(panel, "Campaign departure",
+                    Vector2.zero, new Vector2(180f, 28f), 14, out departureLabel);
+                RpgLiveUiArtSkinOverhaul.SkinButton(DepartureButton);
+            }
+            DepartureButton.onClick.RemoveAllListeners();
+            DepartureButton.onClick.AddListener(() => depart());
+            ApplyLayoutGeometry();
+            Refresh();
+        }
+
+        internal void Suspend(bool hidden)
+        {
+            if (!IsDisposed) canvasObject.SetActive(!hidden);
+        }
+
         public void UpdateSnapshot(ReturnStoryProgressSnapshot nextSnapshot)
         {
             if (disposed || IsDestroyedExternally()) return;
@@ -155,6 +178,15 @@ namespace Rpg.Runtime
                 closeRect.anchoredPosition = new Vector2(0f, -296f);
                 closeRect.sizeDelta = new Vector2(842f, 72f);
                 SetType(closeLabel, 28);
+                if (DepartureButton != null)
+                {
+                    closeRect.sizeDelta = new Vector2(404f, 72f);
+                    closeRect.anchoredPosition = new Vector2(214f, -296f);
+                    var depart = (RectTransform)DepartureButton.transform;
+                    depart.sizeDelta = closeRect.sizeDelta;
+                    depart.anchoredPosition = new Vector2(-214f, -296f);
+                    SetType(departureLabel, 28);
+                }
                 return;
             }
 
@@ -182,6 +214,15 @@ namespace Rpg.Runtime
             closeRect.anchoredPosition = new Vector2(312f, 102f);
             closeRect.sizeDelta = new Vector2(180f, 28f);
             SetType(closeLabel, 12);
+            if (DepartureButton != null)
+            {
+                heading.rectTransform.anchoredPosition = new Vector2(-211f, 102f);
+                heading.rectTransform.sizeDelta = new Vector2(420f, 28f);
+                var depart = (RectTransform)DepartureButton.transform;
+                depart.sizeDelta = new Vector2(190f, 32f);
+                depart.anchoredPosition = new Vector2(104f, 102f);
+                SetType(departureLabel, 14);
+            }
         }
 
         private static void SetType(Text label, int size)
@@ -200,6 +241,13 @@ namespace Rpg.Runtime
             for (int i = 0; i < tabLabels.Length; i++)
                 tabLabels[i].font = font;
 
+            if (departureLabel != null)
+            {
+                departureLabel.font = font;
+                departureLabel.text = atNight
+                    ? (zh ? "休息到天亮" : "Rest until dawn")
+                    : (zh ? "出发 · 地图" : "Set out · Map");
+            }
             closeLabel.text = zh ? "合上名册" : "Close Ledger";
             tabLabels[0].text = zh ? "主线进度" : "Main Story";
             tabLabels[1].text = zh
@@ -228,7 +276,8 @@ namespace Rpg.Runtime
                     break;
             }
 
-            RpgInputAdapter.KeepDialogFocus(canvasObject.transform, closeButton);
+            if (canvasObject.activeInHierarchy)
+                RpgInputAdapter.KeepDialogFocus(canvasObject.transform, closeButton);
         }
 
         private string FormatMainStoryBody(bool zh)
@@ -323,6 +372,8 @@ namespace Rpg.Runtime
             disposed = true;
             onClosed = null;
             RpgUiLocalization.Changed -= Refresh;
+            if (DepartureButton != null)
+                DepartureButton.onClick.RemoveAllListeners();
             if (closeButton != null)
                 closeButton.onClick.RemoveAllListeners();
             for (int i = 0; i < tabButtons.Length; i++)

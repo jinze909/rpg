@@ -1815,6 +1815,70 @@ MonoBehaviour:
     m_Key: m00.memorial.xiaodou.choice.stay
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955267784
+    m_Key: m01.west_lane.heading
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267785
+    m_Key: m01.west_lane.at_door
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267786
+    m_Key: m01.west_lane.action.knock
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267787
+    m_Key: m01.west_lane.iron_box
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267788
+    m_Key: m01.west_lane.action.open_box
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267789
+    m_Key: m01.west_lane.pension
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267790
+    m_Key: m01.west_lane.choice.register
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267791
+    m_Key: m01.west_lane.choice.keep_unregistered
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267792
+    m_Key: m01.west_lane.choice.missing_return
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267793
+    m_Key: m01.west_lane.choice.leave
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267794
+    m_Key: m01.west_lane.action.warehouse
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267795
+    m_Key: m01.west_lane.outcome.register
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267796
+    m_Key: m01.west_lane.outcome.keep_unregistered
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267797
+    m_Key: m01.west_lane.outcome.public_witness_warning
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267798
+    m_Key: m01.west_lane.outcome.missing_return
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267799
+    m_Key: m01.west_lane.outcome.leave
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

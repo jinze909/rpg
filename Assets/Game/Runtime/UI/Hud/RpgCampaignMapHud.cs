@@ -1,0 +1,172 @@
+using System;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace Rpg.Runtime
+{
+    /// <summary>The map is rendered between two fixed rails. Text never
+    /// covers the walkable road, including on a portrait display.</summary>
+    public sealed class RpgCampaignMapHud : IDisposable
+    {
+        private static readonly Vector2 Reference = new Vector2(320f, 540f);
+        private readonly RpgLargeMapExplorerController walker;
+        private readonly Text place;
+        private readonly Text direction;
+        private readonly Text controls;
+        private readonly Text returnText;
+        private readonly RawImage viewport;
+        private RenderTexture target;
+        private float aspect;
+        private int district = -1;
+
+        public Canvas Canvas { get; }
+        public Camera WorldCamera { get; }
+        public Button ReturnButton { get; }
+
+        internal RpgCampaignMapHud(Transform parent, Transform world,
+            RpgLargeMapExplorerController walker, Action leave)
+        {
+            this.walker = walker;
+            Canvas = RpgUiTheme.CreateScreenCanvas(parent, "Campaign map", 171);
+            RpgUiTheme.FitReferenceArea(Canvas.GetComponent<CanvasScaler>(), Reference);
+            Transform root = Canvas.transform;
+            var ground = RpgUiTheme.CreatePanel(root, "Ink", Vector2.zero,
+                new Color(0.052f, 0.083f, 0.102f, 1f));
+            Stretch(ground.rectTransform, 0f, 0f);
+            var line = RpgUiTheme.CreatePanel(root, "Brass", Vector2.zero, RpgUiTheme.CardBorderColor);
+            var window = new GameObject("Road", typeof(RectTransform), typeof(RawImage));
+            window.transform.SetParent(root, false);
+            viewport = window.GetComponent<RawImage>();
+            viewport.raycastTarget = false;
+            place = RpgUiTheme.CreateLabel(root, 22, Vector2.zero, Vector2.zero, RpgUiTheme.CardAccentColor);
+            direction = RpgUiTheme.CreateLabel(root, 17, Vector2.zero, Vector2.zero);
+            controls = RpgUiTheme.CreateLabel(root, 16, Vector2.zero, Vector2.zero);
+            ReturnButton = RpgUiTheme.CreateButton(root, "Back to campaign",
+                Vector2.zero, new Vector2(216, 38), 17, out returnText);
+            ReturnButton.navigation = new Navigation { mode = Navigation.Mode.None };
+            ReturnButton.onClick.AddListener(() => leave());
+
+            var lens = new GameObject("Road camera", typeof(Camera));
+            lens.transform.SetParent(world, false);
+            WorldCamera = lens.GetComponent<Camera>();
+            WorldCamera.orthographic = true;
+            WorldCamera.clearFlags = CameraClearFlags.SolidColor;
+            WorldCamera.backgroundColor = ground.color;
+            WorldCamera.transform.localPosition = new Vector3(walker.Position.x, walker.Position.y, -10f);
+            WorldCamera.allowMSAA = false;
+            WorldCamera.allowHDR = false;
+            border = line.rectTransform;
+            LayoutForViewportAspect(ScreenAspect);
+            Refresh();
+            RpgLiveUiArtSkinOverhaul.SkinHierarchy(root);
+            RpgUiLocalization.Changed += Refresh;
+        }
+
+        private readonly RectTransform border;
+        private static float ScreenAspect => (float)Mathf.Max(1, Screen.width) / Mathf.Max(1, Screen.height);
+
+        private static void Stretch(RectTransform rect, float bottom, float top)
+        {
+            rect.anchorMin = Vector2.zero;
+            rect.anchorMax = Vector2.one;
+            rect.offsetMin = new Vector2(0f, bottom);
+            rect.offsetMax = new Vector2(0f, -top);
+        }
+
+        private static void At(RectTransform rect, float edge, float x, float y, float width, float height)
+        {
+            rect.anchorMin = rect.anchorMax = new Vector2(0.5f, edge);
+            rect.anchoredPosition = new Vector2(x, y);
+            rect.sizeDelta = new Vector2(width, height);
+        }
+
+        public void LayoutForViewportAspect(float next)
+        {
+            if (!(next > 0f) || float.IsInfinity(next) || Mathf.Approximately(aspect, next)) return;
+            aspect = next;
+            Vector2 size = RpgUiTheme.LogicalCanvasSize(aspect, Reference);
+            bool narrow = size.x < 680f;
+            float top = narrow ? 80f : 54f;
+            float bottom = narrow ? 100f : 64f;
+            Stretch(border, bottom - 1, top - 1);
+            Stretch(viewport.rectTransform, bottom, top);
+            float column = narrow ? size.x - 24 : size.x * 0.5f - 44;
+            place.alignment = narrow ? TextAnchor.MiddleCenter : TextAnchor.MiddleLeft;
+            direction.alignment = narrow ? TextAnchor.MiddleCenter : TextAnchor.MiddleRight;
+            controls.alignment = place.alignment;
+            At(place.rectTransform, 1, narrow ? 0 : -size.x / 4, -27, column, 34);
+            At(direction.rectTransform, 1, narrow ? 0 : size.x / 4, narrow ? -56 : -27, column, 30);
+            At(controls.rectTransform, 0, narrow ? 0 : -124, narrow ? 75 : 32,
+                size.x - (narrow ? 16 : 292), 32);
+            At((RectTransform)ReturnButton.transform, 0, narrow ? 0 : size.x / 2 - 130,
+                32, 216, 38);
+
+            // Render at the native 16 pixels per tile with a point sampler.
+            const float zoom = 2f;
+            int w = Mathf.RoundToInt(size.x / zoom);
+            int h = Mathf.RoundToInt((size.y - top - bottom) / zoom);
+            ReleaseTarget();
+            target = new RenderTexture(w, h, 24) { filterMode = FilterMode.Point };
+            viewport.texture = WorldCamera.targetTexture = target;
+            WorldCamera.orthographicSize = h / 32f;
+            WorldCamera.aspect = (float)w / h;
+            Focus(2f);
+        }
+
+        private void Focus(float seconds)
+        {
+            float half = WorldCamera.orthographicSize;
+            Vector3 position = walker.ComputeClampedCameraPosition(WorldCamera.transform.localPosition,
+                seconds, half * WorldCamera.aspect, half);
+            WorldCamera.transform.localPosition = new Vector3(
+                Mathf.Round(position.x * 16f) / 16f, Mathf.Round(position.y * 16f) / 16f, -10f);
+        }
+
+        private int District => walker.TryFindNearestTrigger(out _) ? 0 :
+            walker.Position.x < 25 ? 1 : walker.Position.x < 40 ? 2 : 3;
+
+        internal void Follow(float seconds)
+        {
+            LayoutForViewportAspect(ScreenAspect);
+            Focus(seconds);
+            if (district != District) Refresh();
+        }
+
+        private void Refresh()
+        {
+            bool zh = RpgUiLocalization.Language == RpgUiLocalization.Chinese;
+            district = District;
+            place.font = direction.font = controls.font = returnText.font = RpgUiLocalization.ResolveUiTextFont();
+            place.text = district == 0 ? (zh ? "白苇渡口" : "White Reed Ferry") :
+                district == 1 ? (zh ? "白苇平原" : "White Reed Plain") :
+                district == 2 ? (zh ? "水上栈道" : "Boardwalk") :
+                (zh ? "临潮港" : "Linchao Harbor");
+            direction.text = district == 0 ? (zh ? "向东回临潮港" : "East to Linchao") :
+                district == 3 ? (zh ? "往西，走南桥或北桥" : "West across either bridge") :
+                (zh ? "向西去白苇渡口" : "West to White Reed Ferry");
+            string move = RpgInputAdapter.GameplayKeyboardMovementLabel();
+            string use = RpgInputAdapter.GameplayKeyboardInteractionLabel();
+            controls.text = zh ? $"{move} 移动   Esc / B 暂停" : $"{move} Move   Esc / B Pause";
+            returnText.text = zh ? $"返回主线  {use} / A" : $"Return  {use} / A";
+        }
+
+        private void ReleaseTarget()
+        {
+            if (target == null) return;
+            if (WorldCamera != null) WorldCamera.targetTexture = null;
+            if (viewport != null) viewport.texture = null;
+            target.Release();
+            if (Application.isPlaying) UnityEngine.Object.Destroy(target);
+            else UnityEngine.Object.DestroyImmediate(target);
+            target = null;
+        }
+
+        public void Dispose()
+        {
+            RpgUiLocalization.Changed -= Refresh;
+            if (WorldCamera != null) WorldCamera.enabled = false;
+            ReleaseTarget();
+            if (Canvas != null) RpgUiTheme.SafeDestroyCanvas(Canvas.gameObject);
+        }
+    }
+}
