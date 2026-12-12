@@ -526,7 +526,11 @@ namespace Rpg.Tests.Editor
                     string fullText = view.Pager.FullText;
                     Assert.That(view.Pager.PageText.fontSize, Is.EqualTo(29));
                     var pagerRow = (RectTransform)view.Pager.NextButton.transform;
+                    var nextText = view.Pager.NextButton.GetComponentInChildren<Text>(true);
                     var printed = view.Pager.PageText.rectTransform;
+                    Assert.That(nextText.fontSize, Is.EqualTo(24));
+                    Assert.That(nextText.resizeTextMaxSize, Is.EqualTo(24));
+                    Assert.That(nextText.resizeTextForBestFit, Is.False);
                     Assert.That(pagerRow.anchoredPosition.y + pagerRow.rect.height / 2f,
                         Is.LessThan(printed.anchoredPosition.y - printed.rect.height / 2f));
                     AssertNativeDeskEdges(canvas, new[] { view.Pager.NextButton }, buttons);
@@ -559,6 +563,9 @@ namespace Rpg.Tests.Editor
                     Assert.That(view.Pager.FullText, Is.EqualTo(fullText));
                     Assert.That(((RectTransform)buttons[0].transform).sizeDelta, Is.EqualTo(new Vector2(272f, 38f)));
                     Assert.That(view.Pager.PageText.fontSize, Is.EqualTo(15));
+                    Assert.That(nextText.fontSize, Is.EqualTo(14));
+                    Assert.That(nextText.resizeTextMaxSize, Is.EqualTo(14));
+                    Assert.That(nextText.resizeTextForBestFit, Is.True);
                     RpgFrameCapture.CaptureOverlayCanvasAt(canvas,
                         "m16-evening-legacy-layout" + suffix, 320, 800);
                     view.LayoutForViewportAspect(320f / 800f);
