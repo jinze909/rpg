@@ -15,6 +15,9 @@ namespace Rpg.Runtime
         private readonly RpgMapActorVisualBinder guide;
         private readonly Action leave;
         private readonly int openedFrame;
+        private Func<bool> canInvestigate;
+        private Func<RC01ChenYanView> openCase;
+        private RC01ChenYanView investigation;
         private readonly GameObject world;
 
         public RpgCampaignMapHud Hud { get; }
@@ -71,6 +74,7 @@ namespace Rpg.Runtime
                 if (y >= 23 && y <= 26) return HarborTileKind.Footprint;
                 if (y >= 14 && y <= 22)
                 {
+                    if (x <= 6 && (y == 18 || y == 19)) return HarborTileKind.Footprint;
                     if (y == 14 && (x == 10 || x == 19 || x == 42 || x == 56))
                         return HarborTileKind.Footprint;
                     if (x < 10) return HarborTileKind.BridgePlank;
@@ -90,6 +94,7 @@ namespace Rpg.Runtime
 
         private static RpgMapDecor[] Dressing() => new[]
         {
+            new RpgMapDecor("stall_blue_snacks", 5, 18, 2, 2),
             Prop("boat", 3, 17), Prop("boat", 8, 11), Prop("rope_coil", 10, 14),
             Prop("net_rack", 9, 23), Prop("house_c", 14, 23), Prop("fish_rack", 19, 23),
             Prop("barrel", 19, 14), Prop("pot_0", 16, 23), Prop("lantern_pole", 24, 23),
@@ -99,6 +104,29 @@ namespace Rpg.Runtime
             Prop("boat", 50, 11), Prop("boat", 60, 19)
         };
 
+        internal void BindFerry(Func<bool> available, Func<RC01ChenYanView> open)
+        {
+            canInvestigate = available;
+            openCase = open;
+            Hud.InvestigateButton.onClick.AddListener(Investigate);
+            RefreshFerry();
+        }
+
+        private void RefreshFerry() =>
+            Hud.OfferInvestigation(AtFerry && canInvestigate != null && canInvestigate());
+
+        private void Investigate()
+        {
+            if (investigation != null || !RpgInputAdapter.IsWorldMapContextActive || !AtFerry) return;
+            investigation = openCase?.Invoke();
+            if (investigation == null)
+            {
+                RefreshFerry();
+                return;
+            }
+            Hud.PresentCase(investigation);
+        }
+
         private void Leave()
         {
             if (RpgInputAdapter.IsWorldMapContextActive) leave();
@@ -106,18 +134,35 @@ namespace Rpg.Runtime
 
         internal void Step(RpgMapInputFrame frame, float seconds)
         {
+            if (investigation != null)
+            {
+                if (!investigation.IsDisposed)
+                {
+                    Hud.LayoutCase(investigation);
+                    return;
+                }
+                investigation = null;
+                Hud.ResumeJourney();
+                RefreshFerry();
+                RpgInputAdapter.SetWorldMapContext();
+                return;
+            }
+
             // Escape / pad B is consumed once by the enclosing story pause.
             if (!RpgInputAdapter.IsWorldMapContextActive || frame.CloseModalPressed ||
                 Time.frameCount == openedFrame) return;
             if (frame.InteractPressed)
             {
-                Leave();
+                if (Hud.InvestigateButton.isActiveAndEnabled) Investigate();
+                else Leave();
                 return;
             }
+            bool wasAtFerry = AtFerry;
             bool moved = walker.StepMovement(frame.Move, frame.Sprint ? seconds * 1.5f : seconds);
             if (moved) chunks.UpdateStreamingFocus(Position);
             guide.Sync(Position, walker.Facing, moved ? RpgActorVisualState.Moving : RpgActorVisualState.Idle, seconds);
             Hud.Follow(seconds);
+            if (AtFerry != wasAtFerry) RefreshFerry();
         }
 
         public void Dispose()
