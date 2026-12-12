@@ -16,7 +16,8 @@ namespace Rpg.Tests.Editor
             M09BerthTableView view = null;
             try
             {
-                var session = new M09BerthTableSession(shenLiPresent: false);
+                var session = new M09BerthTableSession(
+                    shenLiPresent: false, officialRegistrationEffective: true);
                 bool paid = true, insideRead = false, exerciseReentry = false;
                 int settleCalls = 0, reads = 0;
                 view = new M09BerthTableView(root.transform, session, _ => settleCalls++,

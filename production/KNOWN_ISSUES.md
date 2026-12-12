@@ -248,6 +248,15 @@
 - 遗留。东岸夜航宿主仍未接入任何场景或 `ReturnMidgameFlowHost`（修复前也没有）；接线后它的窗口是床位表确认到首个 M10 事实之间。剧本里沈砾不同行时“由你问”蕊亚、蕊亚上船后的整段对白是否随结果播放，未在此增量核对。
 - 下一步。实现：在 M09 场景接线时把夜航放到床位表之后、M10 之前。验证：同 SHA Unity CI 的 EditMode 通过。
 
+## M09-HANQIAO-001 · 韩峤民用航次未校验有效盖印身份登记（2026-12-12）
+
+- 类型与状态。M09 第二批床位表的条件门槛缺失；修复候选 `codex/pending/m09-hanqiao-registration-gate`，待同 SHA Repo rules、工具单测与 Unity ORK P0。
+- 剧本条件。[SCENE_SCRIPT_M09.md](../docs/narrative/SCENE_SCRIPT_M09.md) 第二节明确规定：只有 `harbor_registration` 已生效（M02 实际盖印，或 M02 失踪归还审批）才可走韩峤民用航次；M01 的登记意愿本身不够。
+- 缺陷。修复前 `M09BerthTableView` 总是启用韩峤按钮，`M09BerthTableSession.TryNegotiateExchange` 也不检查登记事实；没有盖印或审批的存档仍可增加民用航次床位。
+- 修复候选。宿主通过 `M02OfficialDockFacts.TryReadEffective` 读取实际有效登记，把快照传入会话；会话拒绝未获授权的韩峤交换，视图保留选项说明但禁用按钮；开场发布与最终结算都复核登记状态。测试覆盖 M02 盖印、失踪归还审批、无有效登记，以及面板打开后登记事实变化。
+- 验证。等待修复候选的同 SHA 证据；未把静态审查或测试源码当成 Unity 通过。
+- 边界。剧本另要求只有愿意用真名登记的乘客走民用航次；当前 M09 名单接口只提供人数，未提供逐人同意记录。本修复只落实官方航次准入，不把人数推断成乘客同意，也不声称完成逐人分流。
+
 ## M08-NIGHT-TOWN-001 · 夜间小镇恢复路径与同 SHA 画面验收未闭合（2026-12-11）
 
 - 类型与状态。M08 夜间临潮小镇候选 PR [#2434](https://github.com/jinze909/rpg/pull/2434)，候选分支 `codex/pending/m08-linchao-night-town`，失败候选 SHA `896bb65d60fdcd7dcc2f15bee2811f5e926ef81e`。同 SHA Unity ORK P0 [Run #48868680447](https://github.com/jinze909/rpg/actions/runs/48868680447) 失败：Repo rules 已通过；EditMode XML 共 3,512 项，3,511 通过、1 项失败。唯一失败为 `M08LinchaoNightTownLoopTests.NightTownLoopFromTheWorkshopToTheNoticeCapturesGameView`，异常为 `NullReferenceException`，Unity 堆栈报告 `Assets/Game/Tests/Editor/M08LinchaoNightTownLoopTests.cs:52`。P0 wrapper 记录 `tests_exit=2`、`batch_exit=0`；循环测试中断后，验收收集器报告 32 张 M08 必需帧全部缺失。此结果不能作为 M08 流程或画面验收通过。
