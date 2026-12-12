@@ -28,6 +28,71 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void JettyQuestionUsesShenLiWhenSheIsPresentAtOpening()
+        {
+            var root = new GameObject("M09 Ruiya roll call with Shen Li");
+            var values = new Dictionary<string, int>();
+            SeedActualLanding(values);
+            Func<string, int> read = Reader(values);
+            bool shenLiPresent = true;
+            int presenceReads = 0;
+            M09EastShoreNightCrossingHost host = null;
+            try
+            {
+                host = new M09EastShoreNightCrossingHost(
+                    root.transform, () => true, () => 4, () => 2,
+                    _ => true, _ => true, read, (key, value) => values[key] = value,
+                    () => { presenceReads++; return shenLiPresent; });
+                Assert.That(host.TryOpen(), Is.True);
+
+                // Presence is a scene fact captured at opening, not a live
+                // label that can change halfway through the same roll call.
+                shenLiPresent = false;
+                ReachJetty(host.ActiveView);
+                string question = "沈砾：“蕊亚，这班船，你们走不走？”";
+                Assert.That(host.ActiveView.Pager.FullText, Does.Contain(question));
+                Assert.That(host.ActiveView.Pager.FullText, Does.Not.Contain("你：“蕊亚"));
+                Assert.That(RpgDialoguePager.SpeakerOf(
+                    question, host.ActiveView.Pager.Speakers), Is.EqualTo("沈砾"));
+                Assert.That(presenceReads, Is.EqualTo(1));
+            }
+            finally
+            {
+                host?.Dispose();
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
+        public void JettyQuestionUsesPlayerWhenShenLiIsNotPresent()
+        {
+            var root = new GameObject("M09 Ruiya roll call without Shen Li");
+            var values = new Dictionary<string, int>();
+            SeedActualLanding(values);
+            Func<string, int> read = Reader(values);
+            M09EastShoreNightCrossingHost host = null;
+            try
+            {
+                host = new M09EastShoreNightCrossingHost(
+                    root.transform, () => true, () => 4, () => 2,
+                    _ => true, _ => true, read, (key, value) => values[key] = value,
+                    () => false);
+                Assert.That(host.TryOpen(), Is.True);
+                ReachJetty(host.ActiveView);
+                string question = "你：“蕊亚，这班船，你们走不走？”";
+                Assert.That(host.ActiveView.Pager.FullText, Does.Contain(question));
+                Assert.That(host.ActiveView.Pager.FullText, Does.Not.Contain("沈砾：“蕊亚"));
+                Assert.That(RpgDialoguePager.SpeakerOf(
+                    question, host.ActiveView.Pager.Speakers), Is.EqualTo("你"));
+            }
+            finally
+            {
+                host?.Dispose();
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
         public void PreviousVoyageCannotVerifyBoardingOrCommitIntoIdenticalNewLanding()
         {
             var root = new GameObject("M09 stale night ferry replay");
