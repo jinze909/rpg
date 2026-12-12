@@ -1,6 +1,6 @@
 # 当前问题与证据缺口
 
-由智能体维护，不要求用户试玩、评审、开 Issue 或上传反馈。每条保留类型、证据版本、影响、下一行动与状态；修复后补实际 SHA/Run，不抹去失败证据。仅未知的体验不能写成确认缺陷，也不因无人反馈而停止开发。长期技术卡已有记录时只互链，避免复制多个状态源。
+由智能体维护，不要求用户试玩、评审、开 Issue 或上传反馈。每条保留类型、证据版本、影响、下一行动与状态；修复后补实际 SHA/Run，不抹去失败证据；关闭或已修的条目连同证据原样移到 [KNOWN_ISSUES_CLOSED.md](KNOWN_ISSUES_CLOSED.md)。仅未知的体验不能写成确认缺陷，也不因无人反馈而停止开发。长期技术卡已有记录时只互链，避免复制多个状态源。
 
 ## SW-001
 
@@ -94,14 +94,6 @@
 - 手机竖屏字号（2026-12-12）。竖屏 320×800 下 S00 与 M00 的逻辑画布是 960×2400，字只有三分之一大小。现在宽高比不超过 0.60 时（与 M12、M01 的手机判断相同），S00 的旁白、提示、三个回答、继续按钮、章节牌、「返回入口」「跳到临潮纪念日」和对话翻页键「▼ 1/5」都用 30 号字（标题 40 号），对话框贴底、回答排在框上方；M00 纪念广场的故事框、名牌、旁白、舞台台词、选项、章节卡和右上角目标牌也用 30 号字（标题 40 号，操作提示 24 号），故事框不压广场人物。横屏与平板竖屏保持原样。同时修了两个顺带发现的问题：S00 章节牌的底色块不跟着边框缩放，横屏和竖屏都多出一道框（现在只有一道）；竖屏 30 号的「▼ 1/5」比按钮内高还高，被 Unity 整行截掉，按钮看起来是空的。测试：`WhitewaterPreludeTests.S00PhoneLayoutGivesEveryControlRoomFor30ptType`、`WhitewaterRescueChoiceInputTests` 的竖屏字号与翻页键文字断言、`M00MemorialSquareTests` 的 `AssertPhoneHud`；截图 `s00-phone-roll-call-answers-{en,zh}`、`s00-replay-corner-controls-{en,zh}-portrait`、`m00-memorial-square-choices-phone`、`m00-objective-screen-corner-{en,zh}-portrait` 都打开看过。M00 #2543 合入 `2b122c98`（候选 `e1385a95`，[Run 49024566894](https://github.com/jinze909/rpg/actions/runs/49024566894)），S00 #2542 合入 `cb98afbd`（候选 `76eaa879`，[Run 49024589648](https://github.com/jinze909/rpg/actions/runs/49024589648)）；两次都是验证期间 dev 又前进，按规则用合并提交落地。
 - 未做。界面缩放与字号设置（这次只记录，没有做），以及 1440p（2.67 倍）等非整数倍下的像素字体笔画均匀性。手机竖屏下 S00 与 M00 的暂停面板、世界里的人名与地名标签仍是原大小（三分之一），这次没改。另：S00 进行中切换语言时，只有「返回入口」和「跳到临潮纪念日」两个按钮立即换字，章节牌和当前这句旁白要到重新进入 S00 才换（截图里中文版因此改为切换语言后重新打开 S00 再拍）。S00 对话框的继续按钮在被选中时，界面皮肤的菱形光标压在按钮文字「▼ 1/5」的三角上，看起来像「▶▼」，属于皮肤光标与按钮文字的间距问题，未改。
 
-## STORY-VOICE-001 · 剧情台词假设“标准路径”在场的人物（2026-12-05，2026-12-12 关闭）
-
-- 类型与状态。已关闭。三项事实已补（见下方“已修”）；M14 阿鸢第三个按钮已按剧本删去（见“阿鸢第三个按钮”）。
-- 问题。M12/M14 台词改为人物开口后（#1946 之后的 M12–M14 候选），有几句按剧本标准路径写：M12 渔棚里姜婶“坐船来了”、伊蕾以监察身份说话；M14 路线 A 伊蕾摆出两张桌子、陆钧“站在栏杆边”。现有 Session/Facts 没有字段记录姜婶是否到场、伊蕾是否仍有监察权限、陆钧此时是否仍在关内，台词无法按剧本（SCENE_SCRIPT_M12 三·姜婶/伊蕾，M14 A·监察/陆钧，CHARACTERS“伊蕾失去权限时”）给出替代版本。
-- 阿鸢第三个按钮（2026-12-12 关闭）。原问题：M14 阿鸢高风险时刻剧本只有两种结果（拉回重伤 / 守住失去），代码多一个“喊他撤回船上”按钮，点了记 `crew_ayuan = 安全`。用户把去留交给我们按上下文定，依据文档删去：SCENE_SCRIPT_M14 正文〔分岔·阿鸢〕与实现注记五只写“选项一 / 选项二”两种结果，且前提是“原定安全撤出窗口已经错过”；NARRATIVE_FACTS 的 `crew_ayuan` 写明知情接受风险的节点只在“派人救回但重伤”与“坚持留守而没回来”之间决定；VALIDATION_PLAN N38 只列这两种。保留按钮会让 M13 的独立风险确认在 M14 不付代价就撤销，即 NARRATIVE_GUIDE 第 7 条批评的“安全变成了没有任何东西可以失去”；“总有足够准备的办法让他活着”由 M13 补齐准备与路线 A 保证，不在 M14。改动：`M14FinalPassageView` 高风险时只显示“拼力拉他回来（重伤）”“守住通路（他回不来）”两个按钮（占第一、二格），正文改为“你只剩最后一次选择”；`M14FinalPassageSession.TrySettleAyuanAndCommit` 在 `CanAyuanSufferHighRiskOutcome` 时拒绝 `Safe`；非高风险路径仍只有“上船，走”并记安全。存档读取与 M15/M16 不变（M14 目前玩家走不到，见 RUNTIME-REACH-001，没有既有存档受影响）。测试：`M14FinalPassageTests.NestedSettlementCannotChangeAyuanOutcomeOrReopenTheVerifiedCensus` 断言高风险下 `Safe` 被拒且不写存档，`M14FinalPassageViewHostTests` 与 `M14FinalPassageViewLifecycleTests` 断言第三格隐藏、两项按钮位置与竖屏可点。
-- 已修。M12 姜婶是否到场与伊蕾的监察权限由 #2303 加入事实与视图分支（合入 `1025582c`，候选同 SHA [Run 48529209608](https://github.com/jinze909/rpg/actions/runs/48529209608)）；M14 路线 A 伊蕾的权限与陆钧是否在关内由 #2311 加入（合入 `af5507a2`，候选同 SHA [Run 48554972076](https://github.com/jinze909/rpg/actions/runs/48554972076)），#2314 经 `ReturnFinaleFlowHost` 接通（合入 `0b3e51cf`，候选 `5eff65b0` 同 SHA 通过）。注意 M12/M14 目前玩家还走不到（见 RUNTIME-REACH-001），这些分支只有测试覆盖；本次核对没有逐张查看 `m12-*`/`m14-*` 截图。
-- 下一行动。无必需项。
-
 ## STORY-VOICE-002 · 终章结算画面玩家看不到
 
 - 类型与状态。表现缺口，已修复并验收（M16 #1994 合入 `0f19314397d84ca23c163c033ebf3ef504363936`；M15 #2053 合入 `f4ecd29e58442b639c4f941809230ad02c164545`）。
@@ -112,14 +104,6 @@
 - 限制。这些截图由 `CaptureStoryCanvas` 只抓画布，上半屏为纯黑；M15/M16 结果页目前本来也没有世界背景（不在临潮石碑或码头就地演），属于后续表现改进，不是本条缺陷。
 - 后续（已完成）。M16 傍晚石碑前写出 M15 实际刻字：`M16EpilogueSession.SteleInscription` 读入 M15 存档的 `M15SteleInscription`，`M16EpilogueView.FormatSteleReadback` 按刻名字 / 加一行“他们活着回来了” / 空出一行分别写出，保留原碑文时不加句。#2062 合入 `80812270d182c0ee3ba1ec6a0227cf381b0f3241`，同 SHA [Run 47699336971](https://github.com/jinze909/rpg/actions/runs/47699336971) 通过；`m16-evening-saved-stele-en/zh` 已检查，第一页即写出新刻的一行，标题、正文与页码不重叠。
 - 下一行动。无必需项。可选表现改进：M15 刻碑结果页与 M16 尾声改到临潮石碑、码头就地演（需要世界背景与新截图）。
-
-## TITLE-001 · 标题画面只留开始故事与设置（2026-12-07，2026-12-12 关闭）
-
-- 类型与状态。已关闭。主修复 #2109 合入 `3b422330`（同 SHA [Run 47762024681](https://github.com/jinze909/rpg/actions/runs/47762024681)），下方“后续”三项也都已合入。
-- 问题。① 玩家标题画面上有试验场按钮、「[F2 / Pad A] 进入试炼」提示和移动 / 固定阵位开关，都是开发对照用的入口。② 标题截图上副标题与菜单被火星、光晕和烟团盖住：`RpgLiveTavernHearthFireflyMoteOverhaul` 常驻宿主在原点留有禁用的 Hearth 渲染器；Bootstrap 里本身有 `PartyMovement2D`，火星扫描误以为是探索场景，又不看渲染器是否启用，就给它们挂了火星池；烟雾扫描再按名字给火星池挂烟。
-- 修复。标题只剩「开始故事」、音效、语言、存档、读档，焦点导航闭合，默认焦点在「开始故事」。试验场只能经 `RpgDevTrialEntry.OpenDevTrial()` / `OpenTrial()`（2026-12-10 从标题移出）进入：编辑器内可用，独立构建只认精确参数 `-rpg-dev-trial`（`RunPlayerRegression` 统一传入）。阵位对照仍可用 `OrkPartyBridge.SetPreferredFixedFormation` 在代码里切换，BASELINE 中阵位对照仍是待验证假设。火星扫描跳过禁用渲染器且标题可见时不扫；烟雾扫描标题可见时隐藏烟团、不扫。
-- 证据计划。新增 `TitleMenuOffersOnlyStoryAndSettingsInEnglish/InChinese`、`BootstrapTitleKeepsFireAndSmokeDormantAndDevEntryStartsRoleEncounter`、`DevTrialEntryRequiresTheExactCommandLineArgument`；截图 `entry-title-16x9`、`entry-title-portrait`、`entry-title-32x9`。
-- 后续（均已完成，2026-12-12 核对）。① 由 #2128 补了超宽屏两列导航；② 由 #2161 删除 `ShouldRefreshBindingPrompt`、#2266 把测试改名为 `RpgTitleGamepadEntryTests.GamepadSubmitOnTitleDoesNotEnterTrialOrChangeFormation` 并更新收集器名单（收集器测试里针对旧名的反向断言已无意义，2026-12-12 删去）；③ 由 #2118、#2127 修复。原记录：① 32:9 下「开始故事」在左列、设置在右列，导航仍按上下环走，空间方向不直观，应为超宽屏补左右导航。② `SoundwellEntrance.ShouldRefreshBindingPrompt`（2026-12-09 核对：该方法已不在任何 .cs 中，此项可关闭）生产中已无调用，只剩反射测试在用；`FormationPreferenceGamepadSubmitTogglesModeWithoutEnteringTrial` 名称与现行为不符，应一并清理改名并更新收集器名单。③ 已有问题：`RpgLiveChimneyAndBrazierSmokePlumesOverhaul` 防递归只排除自己的烟团，探索场景每个火堆的 `CampfireEmber_*` / `HearthWarmGlow` 都会被登记成烟源，烟团重复叠加并占满 `MaxEmitters`。
 
 ## TEST-ORDER-001 · 试验场首帧换肤时序（2026-12-07）
 
@@ -154,56 +138,11 @@
 - 证据缺口。① 已补：该分支为 5 个 `.meta` 补了末尾换行，经 [PR #2260](https://github.com/jinze909/rpg/pull/2260) 合入 `757bef339797702e62c1c655628eabc205499d4f`；最终候选 `fefae6baf19a1671c38936bab5455c327eeb9934` 的 Unity ORK P0 [Run 48276283127](https://github.com/jinze909/rpg/actions/runs/48276283127) 同 SHA 通过。② 消融每格只有 3 次、两个任务，并且只测了 Claude；B 的地图与 UI 指引在这两个任务里没有被考到，删除只说明它不值得常驻上下文，不说明它是错的。
 - 下一行动。地图或 UI 任务里反复出现同类缺陷时，把它做成测试或检查，而不是加回散文。
 
-## STORY-M04-FOG-RESET-001 · 雾海结算跨越新航次重置窗口（2026-12-09，2026-12-12 关闭）
-
-- 类型与状态。已关闭。M04 存档回调生命周期缺陷，修复已合入。
-- 问题。雾海面板仍打开时，外港返回流程可清除 M04 的启航标志与离港记录，但下一次实际启航前不会增加单调航行序号。旧面板回调原先只复核视图与序号，因而可能在这个窗口继续写入旧航次的雾海结果。
-- 影响。上一航次的雾海事实可能污染已经重置、尚未重新启航的新访次，并错误影响 M04→M05 的推进状态。
-- 修复。统一以视图存活、航行序号、M03 当前路线、M04 已确认离港记录和实际启航标志核验当前航程；初次提交、每个结果字段写入前及导航前均复核。新增回归在写入 pending signature 后、下一次启航前重置全部出航事实，断言旧回调不再写入或导航。
-- 证据。基线 SHA 7a8a04412ca37392069be04b3a323dd2734a8362 的 Unity ORK P0 [Run 48286197602](https://github.com/jinze909/rpg/actions/runs/48286197602) 通过，但不包含本修复，不能作为修复验收。候选必须在最终完整 SHA 上通过 Repo rules 与 Unity ORK P0。
-- 验收。[PR #2264](https://github.com/jinze909/rpg/pull/2264) 合入 `fd04a5daf05eea86cb3bba9df12a273c98ad296c`；候选 `b522943840f3882a7c2bc996822b0d9c7c17318f` 的 Repo rules 与 Unity ORK P0 [Run 48297471834](https://github.com/jinze909/rpg/actions/runs/48297471834) 同 SHA 通过。P0 的证据收集要求全部 EditMode 测试逐项通过，新增的重置窗口回归包含在内。
-- 下一行动。无必需项。
-
-## S00-RETIRE-001 · 旧 S00 锁破规则退役后的残留（2026-12-09，2026-12-11 清理完成）
-
-- 类型与状态。PR #2269 删除了 S00 三声钟 / 锁破规则；①②③ 均已修复或核实，不再有必需代码清理。
-- 已修。① 渡口地图代码 `RpgLargeMapLayouts.WhitewaterCrossingMapLayout`、`RpgLargeMapChunkRenderer.BuildForWhitewaterCrossing`、`RpgLargeMapMinimapAndBeaconHud.BuildForWhitewaterCrossing` 由 PR #2322（64a11bd5）删除，相关测试同步移除或改用 `BuildForEchoWell`；同 SHA Unity ORK P0 [Run 48600197408](https://github.com/jinze909/rpg/actions/runs/48600197408) 通过。保留 `WhitewaterCrossingMinWidth`/`WhitewaterCrossingMinHeight`（`RpgWorldLandmarksAndQuests` 仍在用）。`RpgMapLayouts.BuildWhitewaterCrossing` 等四区大地图里的白水渡数据不属于锁破残留，按 RUNTIME-REACH-001 保留。
-- 已修。② 本候选从 `RpgPixelArtManifest` 类与资源资产移除未使用的 `S00PlayerParry` 和 `bladeRepelTrailFrames` 引用；同时从两张共享图集的 sprite 元数据中删除对应的 1 个与 3 个孤立切片。共享纹理及仍在使用的招式、格挡火花、锁破和声波脉冲切片保留。清单测试继续检查剩余 11 个 S00 动作与 3 组通用战斗反馈帧。
-- 已核实。③ 当前 `BattleClashVfxDirector.FormatContextSubtitle` 对 `WhitewaterSolo`、`WhitewaterBridgehead` 与 `Generic` 均返回空字符串，测试也明确断言白水渡模式没有副标题；旧的 "HOLD UNTIL THE THIRD BELL" 文案已不在此方法中，无需再删除代码。
-- 证据缺口。非声井、非白水渡的单人兜底 ORK 战斗不再显示旧三声钟 HUD；这条可见变化没有对应截图，仍记为未运行。
 ## S00-FX-001 · S00 教学战斗特效的已知限制（2026-12-09）
 
 - 类型与状态。PR #2270 把暴击星爆、格挡火花、破甲碎裂、重击预警接到教学战斗；以下为已知限制，未修。
 - 限制。① 破甲与格挡火花是单实例：第 8 回合起三名矛兵同回合都刺击时，举盾会连续触发三次，前两次破甲被打断，只看得清最后一名。最优 7 回合路线不会遇到。② 破甲锚在矛兵静止位置，冲刺回退的约 0.3 秒内碎片与人影错位。③ 特效用默认精灵材质，可能被白水渡的蓝色夜光压暗。
 - 证据。三张 `s00-tutorial-fx-*-en` 截图逐张检查；日志里出现 `RPG_S00_FX_CAPTURE_MISSED` 表示该张因长帧未截到，不算通过。
-
-## FX-FONT-001 · 战斗伤害飘字用系统字体（2026-12-09，已修）
-
-- 类型与状态。美术缺陷，已关闭：`5ae1313ff` 起飘字导演已走 `RpgUiLocalization.PresentationFont`，系统字体只作缺失时的后备。
-- 问题（修复前）。正在使用的 `RpgFloatingCombatPopupsDirector`（声井战斗 `OrkRoleEncounter` 调用）用 `Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf")`（即 Arial）绘制伤害数字，违反像素字体规则。未接线的 `RpgLiveCombatFloatingDamageNumbersOverhaul` 同样如此。
-- 后续。候选 `codex/pending/ui-text-font-helper` 新增 `RpgUiLocalization.ResolveUiTextFont()`，Directors 与三个 Live 类改用它（像素字体在时字体不变；场景过渡帘的标题在场景加载时改用不抛异常的 `ResolveUiTextFontOrBuiltin()`）；`RpgUiTextFontGuardTests` 用只减不增的白名单守住其余 83 个文件。[PR #2313](https://github.com/jinze909/rpg/pull/2313) 合入 `b3823e57659c104339ba2cd0608e9b92efdbe3fd`，同 SHA Unity ORK P0 [Run 48570499489](https://github.com/jinze909/rpg/actions/runs/48570499489) 通过。
-
-## S00-FX-002 · 蓄力预警几乎不可见（2026-12-09，2026-12-11 已修）
-
-- 类型与状态。美术缺陷，随 [PR #2431](https://github.com/jinze909/rpg/pull/2431) 修复。原截图 `s00-tutorial-fx-windup-en`（#2270，62a505bf）里，琥珀色圆环压在人影胸口后面，"!" 没有显示，亮度被夜光压暗。
-- 修复。旧圆环和它的材质已撤掉。蓄力或重刺的持矛兵头顶意图牌变成琥珀底、深色字、带 "!" 并脉动，和敌人卡同一句话。
-- 证据。截图 `s00-tutorial-t5-windup-*` 和 `s00-tutorial-t6-heavy-*`（中英文 × 16:9 与竖屏，f767fe13）里琥珀牌清楚可见；录屏走查断言 T5、T6 的 "!" 已显示。结果以合入 SHA 的 Unity ORK P0 为准。
-- 未知。真实显示器上，夜间场景里琥珀牌是否抢过主角和沈砺的视线，没有验证。
-
-## ISO-ECHO-001 · 主线读取声井救援配置（2026-12-10，已修）
-
-- 类型与状态。技术债，已修。[PR #2304](https://github.com/jinze909/rpg/pull/2304) 合入 `e83197d4de6a02fd61e95b87b01f322bf6626fd1`；候选 `c6d772f2700a3d5b9a9e865998b47109160b89f5` 的 Unity ORK P0 [Run 48523167865](https://github.com/jinze909/rpg/actions/runs/48523167865) 同 SHA 通过。
-- 修复。`RescueQuestGuid`/`RescueExperience`/`RescueSettled`/`SettleRescue` 从 `OrkPartyBridge` 移到试验场子类 `EchoWellOrkParty`（脚本与 GUID 不变）；主线只保留 `ExperienceStatus` 与 `PrototypeCombatantGuid`。旧原型存档的经验转移改由虚属性 `TransferLegacyPrototypeExperience` 决定，基类恒为 false，只有试验场在救援已结算时开启。救援后续 `EchoWellRescueAftermath` 只接受 `EchoWellOrkParty`。`RpgTitleTrialIsolationTests.MainlinePartyBridgeDoesNotOwnTheTrialRescue` 禁止 `OrkPartyBridge.cs` 再提及这些成员和 `EchoWellRescueConfig`。
-- 剩余。S00 `Bootstrap` 的基类队伍不再为「救援已结算 + 旧 0 号战斗者存档」转移经验；玩家无法进入试验场，此路径只影响开发存档。`tools/refactor/rename_manifest.json` 仍记录旧的 `Trial/EchoWellPartyConfig` 目标，只是历史改名记录，不再运行。
-- 下一步。试验场战斗驱动 `OrkRoleEncounter`、`RoleCombatView`、`RoleBattleAtmosphereAndJuiceDirector`、`RpgEchoWellBattleEffects` 已移入 `Runtime/Sandbox/EchoWellTrial/`（GUID 不变）。主线仍按类型名引用 `OrkRoleEncounter`：`OrkPartyBridge`、`RpgBattleTurnIndicatorDirector` 和两个 Live 表现类，要等主线有队伍战斗后再拆。
-
-## FX-LAZY-001 · 退出时不创建特效的检查没有自动化证据（2026-12-10，2026-12-12 关闭）
-
-- 类型与状态。已关闭。[PR #2309](https://github.com/jinze909/rpg/pull/2309) 合入 `47a220a2fe80a9a8d43c1e8ccb9ac3323297d6ac`；候选 `223d6c29c07a57d4677177971296ad1225530a99` 的 Unity ORK P0 [Run 48552364648](https://github.com/jinze909/rpg/actions/runs/48552364648) 同 SHA 通过（第二次尝试；第一次 bootstrap 失败后重跑）。`GlobalHostEntryPointsCreateNothingWhileQuittingInPlayMode` 登记在 `tools/collect_unity_p0.py` 的 `ADDITIONAL_UNITY_TESTS`，证据收集要求它出现且通过，所以 P0 通过即包含它的通过结果。
-- 问题。34 个特效公开创建入口已统一检查 `RpgLazyEffectHost.CanCreate`。EditMode 测试 `GlobalHostEntryPointsCreateNothingOutsidePlayMode` 只能覆盖"非运行状态"那一半；"正在退出"那一半（`s_quitting`）只靠读代码确认，21 个原本已查 `isPlaying` 的入口在旧代码上同样能通过该测试。
-- 补法。Play Mode 测试 `GlobalHostEntryPointsCreateNothingWhileQuittingInPlayMode` 在空场景进入 Play Mode，反射置 `s_quitting = true`（字段改名会直接失败），调用与 EditMode 测试同一批入口（共用扫描方法），确认没有新建根对象，`finally` 复位；随后以 `RpgLiveCombatAmberAnvilSlamOverhaul.EnsureLiveInstance` 做对照，确认未退出时确实会建宿主；同时在退出状态下读取全部懒加载特效的 `Instance`，确认同样不建宿主。
-- 常驻特效。6 个常驻特效（如 `RpgLiveLootPickupCoinSparkleOverhaul`）的 `EnsureRuntimeInstance` 原来只查 `isPlaying`，退出时宿主若已被销毁会重建；本候选在已有实例检查之后加了 `CanCreate` 判断，已有宿主照常返回，退出时不再新建。同一测试的 `AssertEagerHostExitBoundary` 对这 6 个特效逐个销毁已存在的宿主，再在退出状态下调用 `EnsureRuntimeInstance`，断言不重建；门开后能恢复为单个宿主。
-- 下一行动。无必需项。
 
 ## RUNTIME-REACH-001 · 大量运行时代码没有接入玩家流程（2026-12-12 更新）
 
