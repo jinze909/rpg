@@ -91,11 +91,11 @@ namespace Rpg.Runtime
                     Fail("Could not save from the Bootstrap checkpoint.");
                     yield break;
                 }
-                // Persist the actual M03 route, M04 departure/roster, completed
-                // fog passage, M05 landing observation, and the player's
-                // arrival-specific letter choice into the same ORK save slot.
-                if (!RecordVoyageFacts())
+                if (!HasFreshVoyageFacts())
+                {
+                    Fail("The initial manual checkpoint must start without voyage facts.");
                     yield break;
+                }
                 yield return WaitFor(() => CheckpointButton("Save")?.IsInteractable() == true);
                 var saveButton = CheckpointButton("Save");
                 if (saveButton == null || !saveButton.IsInteractable())
@@ -125,6 +125,10 @@ namespace Rpg.Runtime
                     Fail("The overwrite prompt must not show a successful save before confirmation.");
                     yield break;
                 }
+                // These voyage facts must reach the next process through the
+                // automatic return checkpoint, not the earlier manual save.
+                if (!RecordVoyageFacts())
+                    yield break;
                 FindFirstObjectByType<RpgTitleEntrance>().OpenPrelude();
                 var prelude = FindFirstObjectByType<WhitewaterPrelude>();
                 if (prelude == null)
