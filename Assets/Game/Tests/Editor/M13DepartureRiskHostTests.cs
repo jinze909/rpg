@@ -260,7 +260,7 @@ namespace Rpg.Tests.Editor
                 Assert.That(host.TryDeliverQiQueWarning(), Is.True);
                 Assert.That(host.ActiveView.ShowsCompanionScene, Is.False);
                 StringAssert.DoesNotContain("倒扣的木箱", host.ActiveView.Summary.text);
-                StringAssert.Contains("重伤离船", host.ActiveView.Summary.text);
+                StringAssert.Contains("会有人回不来", host.ActiveView.Summary.text);
                 Assert.That(writes, Is.Zero);
                 return seated;
             }
