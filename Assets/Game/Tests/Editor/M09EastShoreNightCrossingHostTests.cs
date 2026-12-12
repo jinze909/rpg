@@ -27,69 +27,84 @@ namespace Rpg.Tests.Editor
             M09SplitCommitTestFacts.SeedConfirmedTable(values);
         }
 
-        [Test]
-        public void JettyQuestionUsesShenLiWhenSheIsPresentAtOpening()
+        private static void AssertJettyQuestionForPresence(bool shenLiPresentAtOpening)
         {
-            var root = new GameObject("M09 Ruiya roll call with Shen Li");
-            var values = new Dictionary<string, int>();
-            SeedActualLanding(values);
-            Func<string, int> read = Reader(values);
-            bool shenLiPresent = true;
-            int presenceReads = 0;
-            M09EastShoreNightCrossingHost host = null;
+            string previousLanguage = RpgUiLocalization.Language;
             try
             {
-                host = new M09EastShoreNightCrossingHost(
-                    root.transform, () => true, () => 4, () => 2,
-                    _ => true, _ => true, read, (key, value) => values[key] = value,
-                    () => { presenceReads++; return shenLiPresent; });
-                Assert.That(host.TryOpen(), Is.True);
+                foreach (string language in new[]
+                {
+                    RpgUiLocalization.Chinese,
+                    RpgUiLocalization.English
+                })
+                {
+                    RpgUiLocalization.SetLanguage(language);
+                    bool chinese = language == RpgUiLocalization.Chinese;
+                    var root = new GameObject("M09 Ruiya roll call speaker locale regression");
+                    var values = new Dictionary<string, int>();
+                    SeedActualLanding(values);
+                    Func<string, int> read = Reader(values);
+                    bool shenLiPresent = shenLiPresentAtOpening;
+                    int presenceReads = 0;
+                    M09EastShoreNightCrossingHost host = null;
+                    try
+                    {
+                        host = new M09EastShoreNightCrossingHost(
+                            root.transform, () => true, () => 4, () => 2,
+                            _ => true, _ => true, read, (key, value) => values[key] = value,
+                            () => { presenceReads++; return shenLiPresent; });
+                        Assert.That(host.TryOpen(), Is.True);
 
-                // Presence is a scene fact captured at opening, not a live
-                // label that can change halfway through the same roll call.
-                shenLiPresent = false;
-                ReachJetty(host.ActiveView);
-                string question = "沈砾：“蕊亚，这班船，你们走不走？”";
-                Assert.That(host.ActiveView.Pager.FullText, Does.Contain(question));
-                Assert.That(host.ActiveView.Pager.FullText, Does.Not.Contain("你：“蕊亚"));
-                Assert.That(RpgDialoguePager.SpeakerOf(
-                    question, host.ActiveView.Pager.Speakers), Is.EqualTo("沈砾"));
-                Assert.That(presenceReads, Is.EqualTo(1));
+                        // Presence is a scene fact captured at opening, not a
+                        // live label that can change halfway through roll call.
+                        if (shenLiPresentAtOpening)
+                            shenLiPresent = false;
+                        ReachJetty(host.ActiveView);
+
+                        string expectedQuestion = shenLiPresentAtOpening
+                            ? (chinese ? "沈砾：“蕊亚，这班船，你们走不走？”"
+                                       : "Shen Li: “Ruiya, are you taking this boat?”")
+                            : (chinese ? "你：“蕊亚，这班船，你们走不走？”"
+                                       : "You: “Ruiya, are you taking this boat?”");
+                        string otherQuestion = shenLiPresentAtOpening
+                            ? (chinese ? "你：“蕊亚，这班船，你们走不走？”"
+                                       : "You: “Ruiya, are you taking this boat?”")
+                            : (chinese ? "沈砾：“蕊亚，这班船，你们走不走？”"
+                                       : "Shen Li: “Ruiya, are you taking this boat?”");
+                        string expectedSpeaker = shenLiPresentAtOpening
+                            ? (chinese ? "沈砾" : "Shen Li")
+                            : (chinese ? "你" : "You");
+
+                        Assert.That(host.ActiveView.Pager.FullText, Does.Contain(expectedQuestion));
+                        Assert.That(host.ActiveView.Pager.FullText, Does.Not.Contain(otherQuestion));
+                        Assert.That(RpgDialoguePager.SpeakerOf(
+                            expectedQuestion, host.ActiveView.Pager.Speakers),
+                            Is.EqualTo(expectedSpeaker));
+                        Assert.That(presenceReads, Is.EqualTo(1));
+                    }
+                    finally
+                    {
+                        host?.Dispose();
+                        UnityEngine.Object.DestroyImmediate(root);
+                    }
+                }
             }
             finally
             {
-                host?.Dispose();
-                UnityEngine.Object.DestroyImmediate(root);
+                RpgUiLocalization.SetLanguage(previousLanguage);
             }
+        }
+
+        [Test]
+        public void JettyQuestionUsesShenLiWhenSheIsPresentAtOpening()
+        {
+            AssertJettyQuestionForPresence(shenLiPresentAtOpening: true);
         }
 
         [Test]
         public void JettyQuestionUsesPlayerWhenShenLiIsNotPresent()
         {
-            var root = new GameObject("M09 Ruiya roll call without Shen Li");
-            var values = new Dictionary<string, int>();
-            SeedActualLanding(values);
-            Func<string, int> read = Reader(values);
-            M09EastShoreNightCrossingHost host = null;
-            try
-            {
-                host = new M09EastShoreNightCrossingHost(
-                    root.transform, () => true, () => 4, () => 2,
-                    _ => true, _ => true, read, (key, value) => values[key] = value,
-                    () => false);
-                Assert.That(host.TryOpen(), Is.True);
-                ReachJetty(host.ActiveView);
-                string question = "你：“蕊亚，这班船，你们走不走？”";
-                Assert.That(host.ActiveView.Pager.FullText, Does.Contain(question));
-                Assert.That(host.ActiveView.Pager.FullText, Does.Not.Contain("沈砾：“蕊亚"));
-                Assert.That(RpgDialoguePager.SpeakerOf(
-                    question, host.ActiveView.Pager.Speakers), Is.EqualTo("你"));
-            }
-            finally
-            {
-                host?.Dispose();
-                UnityEngine.Object.DestroyImmediate(root);
-            }
+            AssertJettyQuestionForPresence(shenLiPresentAtOpening: false);
         }
 
         [Test]

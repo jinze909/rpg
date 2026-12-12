@@ -40,8 +40,8 @@ namespace Rpg.Tests.Editor
                 view.ListenOrProceedButton.onClick.Invoke();
                 Assert.That(session.Stage, Is.EqualTo(M09NightCrossingStage.JettyRollCall));
                 Assert.That(view.Body.text, Does.Contain("Household: 3. Free berths: 1."));
-                Assert.That(view.Pager.FullText, Does.Contain("Not enough berths")
-                    .And.Contain("take the next ferry").And.Not.Contain("come on this boat"));
+                Assert.That(view.Pager.FullText, Does.Contain("There are not enough berths tonight")
+                    .And.Contain("wait for the next ferry").And.Not.Contain("come on this boat"));
                 Assert.That(view.ListenOrProceedButton.GetComponentInChildren<UnityEngine.UI.Text>().text,
                     Is.EqualTo("She agrees to the next ferry"));
                 Assert.That(view.DeferButton.GetComponentInChildren<UnityEngine.UI.Text>().text,
@@ -49,7 +49,7 @@ namespace Rpg.Tests.Editor
                 view.Pager.FinishAll();
                 RpgFrameCapture.CaptureStoryCanvas(view.Panel.GetComponentInParent<Canvas>(), "m09-ferry-berth-shortfall");
                 RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
-                Assert.That(view.Pager.FullText, Does.Contain("愿不愿等下一班").And.Not.Contain("这班船，走不走"));
+                Assert.That(view.Pager.FullText, Does.Contain("可以等下一班").And.Not.Contain("这班船，走不走"));
                 Assert.That(view.ListenOrProceedButton.GetComponentInChildren<UnityEngine.UI.Text>().text,
                     Is.EqualTo("她愿等下一班"));
                 Assert.That(view.DeferButton.GetComponentInChildren<UnityEngine.UI.Text>().text,

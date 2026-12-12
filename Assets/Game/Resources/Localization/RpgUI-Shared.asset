@@ -1939,6 +1939,18 @@ MonoBehaviour:
     m_Key: m01.dock.action.leave
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955267815
+    m_Key: m01.xiaodou_greeting.answered
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267816
+    m_Key: m01.xiaodou_greeting.prompted
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267817
+    m_Key: m01.xiaodou_greeting.unknown
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:
