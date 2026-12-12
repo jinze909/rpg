@@ -60,6 +60,19 @@ namespace Rpg.Tests.Editor
                 new M06ReunionRecord(plan, true, letterOutcome, true), read, write), Is.True);
         }
 
+        private static M07ExtractionNightSession AtDock(Dictionary<string, int> values)
+        {
+            Func<string, int> read = Reader(values);
+            Assert.That(M07ExtractionNightSession.TryCreateFromSavedFacts(
+                read, out M07ExtractionNightSession session), Is.True);
+            session.ExecuteRoute(blockedInField: false, boardedFirstBatchCount: 30);
+            session.AdvanceTunnelOpening();
+            session.ResolveRusConfrontation(M07RusFate.Fled, M07LedgerState.Preserved);
+            session.AdvanceReturnLettersCheck();
+            Assert.That(session.Stage, Is.EqualTo(M07ExtractionStage.DockRollCall));
+            return session;
+        }
+
         [Test]
         public void SavedSessionReadsAggregateAdditionalBerthsFromTheVerifiedLanding()
         {
@@ -275,5 +288,63 @@ namespace Rpg.Tests.Editor
                 read, write), Is.True);
             Assert.That(session.Stage, Is.EqualTo(M07ExtractionStage.ReturnVoyage));
         }
+        [Test]
+        public void NamedBoardingChoicesConsumeOnlyVerifiedAdditionalBerths()
+        {
+            var noSpare = new Dictionary<string, int>();
+            SeedVerifiedM06(noSpare, M06RescuePlan.CargoCover,
+                M05LetterDecision.LeaveForNextBoat, readyRescueBerths: 8);
+            Func<string, int> noSpareRead = Reader(noSpare);
+            Action<string, int> noSpareWrite = (key, value) => noSpare[key] = value;
+            M07ExtractionNightSession full = AtDock(noSpare);
+
+            Assert.That(full.CanTakeYidaAlong, Is.False);
+            Assert.That(full.CanBoardLiang(M07YidaChoice.LeaveBehind), Is.False);
+            Assert.That(full.TryCompleteDockRollCall(
+                M07LiangChoice.PersuadedToLeave, M07YidaChoice.LeaveBehind,
+                false, noSpareRead, noSpareWrite), Is.False,
+                "A full reserve cannot be bypassed by persuasion.");
+            Assert.That(full.TryCompleteDockRollCall(
+                M07LiangChoice.ForcedToBoard, M07YidaChoice.LeaveBehind,
+                false, noSpareRead, noSpareWrite), Is.False,
+                "A full reserve cannot be bypassed by force.");
+            Assert.That(full.TryCompleteDockRollCall(
+                M07LiangChoice.StayOnIsland, M07YidaChoice.LeaveBehind,
+                false, noSpareRead, noSpareWrite), Is.True,
+                "The factual roll call can still close without extra passengers.");
+
+            var oneSpare = new Dictionary<string, int>();
+            SeedVerifiedM06(oneSpare, M06RescuePlan.CargoCover,
+                M05LetterDecision.LeaveForNextBoat, readyRescueBerths: 9);
+            Func<string, int> oneSpareRead = Reader(oneSpare);
+            Action<string, int> oneSpareWrite = (key, value) => oneSpare[key] = value;
+            M07ExtractionNightSession one = AtDock(oneSpare);
+
+            Assert.That(one.CanTakeYidaAlong, Is.True);
+            Assert.That(one.CanBoardLiang(M07YidaChoice.TakeAlong), Is.False,
+                "Yida consumes the only additional berth before Liang is considered.");
+            Assert.That(one.CanBoardLiang(M07YidaChoice.LeaveBehind), Is.True);
+            Assert.That(one.TryCompleteDockRollCall(
+                M07LiangChoice.ForcedToBoard, M07YidaChoice.TakeAlong,
+                false, oneSpareRead, oneSpareWrite), Is.False);
+            Assert.That(one.TryCompleteDockRollCall(
+                M07LiangChoice.ForcedToBoard, M07YidaChoice.LeaveBehind,
+                false, oneSpareRead, oneSpareWrite), Is.True);
+
+            var twoSpare = new Dictionary<string, int>();
+            SeedVerifiedM06(twoSpare, M06RescuePlan.CargoCover,
+                M05LetterDecision.LeaveForNextBoat, readyRescueBerths: 10);
+            Func<string, int> twoSpareRead = Reader(twoSpare);
+            Action<string, int> twoSpareWrite = (key, value) => twoSpare[key] = value;
+            M07ExtractionNightSession two = AtDock(twoSpare);
+
+            Assert.That(two.DockCapacity.AdditionalBerths, Is.EqualTo(2));
+            Assert.That(two.CanBoardLiang(M07YidaChoice.TakeAlong), Is.True);
+            Assert.That(two.TryCompleteDockRollCall(
+                M07LiangChoice.ForcedToBoard, M07YidaChoice.TakeAlong,
+                false, twoSpareRead, twoSpareWrite), Is.True,
+                "Two verified extra berths permit Yida and Liang to board together.");
+        }
+
     }
 }
