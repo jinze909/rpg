@@ -290,6 +290,12 @@ namespace Rpg.Runtime
                 yield break;
             }
 
+            // Add Combatant assigns the asset's name during registration.
+            // Keep scene anchors intact and restore the authored names only
+            // on actors spawned by this bridge, after ORK has adopted them.
+            for (int i = 1; i < actors.Count; i++)
+                actors[i].name = roster.Allies[i].Name;
+
             var previousGroup = ORK.Game.PlayerHandler.GetGroup(0);
             var previousMembers = previousGroup?.GetGroup();
             if (previousMembers != null && previousMembers.Count == members.Count)
@@ -1062,6 +1068,7 @@ namespace Rpg.Runtime
                     Debug.LogError("ORK did not accept extra enemy " + index + " into the enemy group.", this);
                     yield break;
                 }
+                actor.name = seat.Name;
                 extraEnemySpawnGroups[enemy] = spawnGroup;
                 enemies.Add(enemy);
             }
