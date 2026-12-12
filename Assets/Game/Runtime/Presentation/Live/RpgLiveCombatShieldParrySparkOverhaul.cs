@@ -404,6 +404,7 @@ namespace Rpg.Runtime
             var ringGo = new GameObject("GuardHexDeflectionRing" + suffix);
             ringGo.transform.SetParent(transform, false);
             var hexRingRenderer = ringGo.AddComponent<SpriteRenderer>();
+            RpgLiveCombatEffectMaterial.Apply(hexRingRenderer);
             hexRingRenderer.sprite = GetOrCreateHexRingSprite();
             hexRingRenderer.sortingOrder = SortingOrderHexRing;
             hexRingRenderer.enabled = false;
@@ -411,6 +412,7 @@ namespace Rpg.Runtime
             var shieldGo = new GameObject("GuardShieldWardCrest" + suffix);
             shieldGo.transform.SetParent(transform, false);
             var shieldRenderer = shieldGo.AddComponent<SpriteRenderer>();
+            RpgLiveCombatEffectMaterial.Apply(shieldRenderer);
             shieldRenderer.sprite = GetOrCreateShieldSprite();
             shieldRenderer.sortingOrder = SortingOrderShield;
             shieldRenderer.enabled = false;
@@ -425,6 +427,7 @@ namespace Rpg.Runtime
                 var spGo = new GameObject(sparkName);
                 spGo.transform.SetParent(transform, false);
                 var sr = spGo.AddComponent<SpriteRenderer>();
+                RpgLiveCombatEffectMaterial.Apply(sr);
                 sr.sprite = sparkSprite;
                 sr.sortingOrder = SortingOrderRicochet;
                 sr.enabled = false;
