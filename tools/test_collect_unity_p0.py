@@ -674,10 +674,6 @@ class EchoWellAcceptanceContractTests(unittest.TestCase):
             name = "Rpg.Tests.Editor.RpgTitleGamepadEntryTests." + method
             expected = expected_tests_for("verify", True, source_root)
             self.assertIn(name, expected)
-            self.assertNotIn(
-                "Rpg.Tests.Editor.EchoWellOrkBattleTests.FormationPreferenceGamepadSubmitTogglesModeWithoutEnteringTrial",
-                expected,
-            )
 
 
 class OrkUiAcceptanceContractTests(unittest.TestCase):
@@ -736,10 +732,10 @@ class Urp2DAcceptanceContractTests(unittest.TestCase):
             )
             self.assertEqual(len(added), 10)
 
-            direct_file = source_root / "Assets/Game/Tests/Editor/EchoWellDirectVictoryEscortTests.cs"
-            direct_file.write_text(
+            title_file = source_root / "Assets/Game/Tests/Editor/RpgTitleGamepadEntryTests.cs"
+            title_file.write_text(
                 "[UnityTest] public IEnumerator "
-                "OrkVictoryDoesNotBypassSurvivorEscortOrSafeArrival() { yield break; }",
+                "GamepadSubmitOnTitleDoesNotEnterTrialOrChangeFormation() { yield break; }",
                 encoding="utf-8",
             )
             self.assertEqual(len(expected_tests_for("verify", True, source_root=source_root)), 11)
@@ -747,8 +743,8 @@ class Urp2DAcceptanceContractTests(unittest.TestCase):
                 expected_tests_for("prepare", True, source_root=source_root), EXPECTED_TESTS
             )
             # A method without UnityTest cannot satisfy the acceptance contract.
-            direct_file.write_text(
-                "public IEnumerator OrkVictoryDoesNotBypassSurvivorEscortOrSafeArrival()"
+            title_file.write_text(
+                "public IEnumerator GamepadSubmitOnTitleDoesNotEnterTrialOrChangeFormation()"
                 " { yield break; }", encoding="utf-8"
             )
             self.assertEqual(len(expected_tests_for("verify", True, source_root=source_root)), 10)
