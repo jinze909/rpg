@@ -138,8 +138,7 @@ namespace Rpg.Runtime
 
             if (survey != null)
             {
-                if (!survey.Tick(deltaSeconds))
-                    CloseSurvey();
+                StepSurvey(RpgInputAdapter.ReadWorldMap(), deltaSeconds);
                 return;
             }
 
@@ -173,6 +172,13 @@ namespace Rpg.Runtime
             if (!float.IsNaN(deltaSeconds) && !float.IsInfinity(deltaSeconds) && deltaSeconds > 0f)
                 exploration.StepExploration(frame.Movement, deltaSeconds);
             if (frame.Ring) exploration.TryInteractAtCurrentPosition();
+        }
+
+        public void StepSurvey(RpgMapInputFrame frame, float seconds)
+        {
+            if (disposed || survey == null) return;
+            if (!survey.Tick(seconds, frame))
+                CloseSurvey();
         }
 
         private bool OpenSurvey()

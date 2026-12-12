@@ -89,14 +89,15 @@ namespace Rpg.Runtime
             return button;
         }
 
-        internal bool Tick(float seconds)
+        internal bool Tick(float seconds) => Tick(seconds, RpgInputAdapter.ReadWorldMap());
+
+        internal bool Tick(float seconds, RpgMapInputFrame frame)
         {
             if (disposed || root == null || hud == null || prompt == null || Session.IsDisposed || Session.JournalPanel.IsDisposed ||
                 Session.MinimapHud.IsDisposed || Session.Host.HeroVisual.IsDisposed ||
                 read(M05LandingFacts.ArrivalSequenceKey) != arrival || read(M05LandingFacts.ConfirmedKey) != 1)
                 return false;
 
-            RpgMapInputFrame frame = RpgInputAdapter.ReadWorldMap();
             // Start/Tab opens the journal on this outing. M expands the chart.
             bool journal = journalRequested || frame.ToggleOverviewMapPressed ||
                 frame.RequestedModalToggle == RpgMapModalKind.QuestJournal;
@@ -107,7 +108,28 @@ namespace Rpg.Runtime
             if (!hud.activeSelf)
             {
                 if (back || journal)
+                {
                     Session.JournalPanel.Hide();
+                }
+                else if (frame.RequestedModalToggle == RpgMapModalKind.FastTravelBeacons)
+                {
+                    // A second modal hotkey switches the visible journal tab
+                    // without briefly handing movement back to the world.
+                    Session.ToggleJournal(RpgQuestJournalTab.FastTravelBeacons);
+                    Session.JournalPanel.FocusCurrentTab();
+                    return true;
+                }
+                else if (frame.RequestedModalToggle == RpgMapModalKind.WorldAtlas)
+                {
+                    // The overview chart and journal are mutually exclusive
+                    // in this compact survey; restore its HUD before opening it.
+                    Session.JournalPanel.Hide();
+                    hud.SetActive(true);
+                    Session.MinimapHud.RootObject.SetActive(true);
+                    Session.ToggleOverviewMap();
+                    RefreshHint();
+                    return true;
+                }
                 if (!Session.JournalPanel.IsVisible)
                 {
                     hud.SetActive(true);
