@@ -32,9 +32,14 @@ namespace Rpg.Tests.Editor
                 }
                 foreach (int button in new[] { 7, 8 })
                 {
-                    // Continue is 228 wide; the corner way back is 144 x 32.
-                    float halfButtonWidth = button == 7 ? 114f : 0.5f * WhitewaterPrelude.ExitButtonSize.x;
-                    float halfButtonHeight = button == 7 ? 14.5f : 0.5f * WhitewaterPrelude.ExitButtonSize.y;
+                    // Continue is 228 wide (520 on a phone); the corner way
+                    // back is 144 x 32 (300 x 56 on a phone).
+                    Vector2 continueSize = WhitewaterPrelude.NarrowPortrait(aspect)
+                        ? WhitewaterPrelude.NarrowPortraitLayout(aspect).Continue.size
+                        : new Vector2(228f, 29f);
+                    Vector2 exitButton = WhitewaterPrelude.ExitButtonSizeFor(aspect);
+                    float halfButtonWidth = 0.5f * (button == 7 ? continueSize.x : exitButton.x);
+                    float halfButtonHeight = 0.5f * (button == 7 ? continueSize.y : exitButton.y);
                     Assert.That(Mathf.Abs(slots[button].x) + halfButtonWidth,
                         Is.LessThanOrEqualTo(halfWidth - 6f));
                     Assert.That(Mathf.Abs(slots[button].y) + halfButtonHeight,
@@ -67,10 +72,10 @@ namespace Rpg.Tests.Editor
                 System.Reflection.BindingFlags.Static |
                 System.Reflection.BindingFlags.NonPublic);
             Assert.That(layout, Is.Not.Null);
-            Vector2 exitSize = WhitewaterPrelude.ExitButtonSize;
-            Vector2 skipSize = WhitewaterPrelude.SkipReplaySize;
             foreach (float aspect in new[] { 320f / 800f, 9f / 16f, 4f / 3f, 16f / 10f, 16f / 9f, 1280f / 540f, 21f / 9f, 32f / 9f, 5f })
             {
+                Vector2 exitSize = WhitewaterPrelude.ExitButtonSizeFor(aspect);
+                Vector2 skipSize = WhitewaterPrelude.SkipReplaySizeFor(aspect);
                 var slots = (Vector2[])layout.Invoke(null, new object[] { aspect });
                 Vector2 half = 0.5f * RpgUiTheme.LogicalCanvasSize(aspect);
                 Rect exit = new Rect(slots[8] - 0.5f * exitSize, exitSize);
@@ -80,7 +85,7 @@ namespace Rpg.Tests.Editor
                     "The way back keeps to the top edge of the screen at " + aspect);
 
                 // The skip is anchored to the canvas top-right corner.
-                Vector2 skipCenter = half + WhitewaterPrelude.SkipReplayCornerOffset;
+                Vector2 skipCenter = half + WhitewaterPrelude.SkipReplayCornerOffsetFor(aspect);
                 Rect skip = new Rect(skipCenter - 0.5f * skipSize, skipSize);
                 Assert.That(skip.Overlaps(exit), Is.False,
                     "The replay skip must not cover the way back at " + aspect);
@@ -104,6 +109,104 @@ namespace Rpg.Tests.Editor
                     "The chapter card stays clear of the corner controls at " + aspect);
             }
         }
+
+        // On a phone (320x800 or 9:16) the canvas is two to three times the
+        // screen, so S00 reads at the foot of the screen in 30pt type: the
+        // dialogue box along the bottom edge, the answers in a full-width
+        // column right above it, the corner controls at the top right and
+        // the chapter card above the bridge. Nothing covers anything else.
+        [Test]
+        public void S00PhoneLayoutGivesEveryControlRoomFor30ptType()
+        {
+            Assert.That(WhitewaterPrelude.NarrowPortraitTextSize, Is.EqualTo(30));
+            Assert.That(WhitewaterPrelude.NarrowPortrait(0.95f), Is.False,
+                "Tablets in portrait keep the authored type.");
+            Assert.That(WhitewaterPrelude.NarrowPortrait(16f / 9f), Is.False);
+            var flags = System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic;
+            var layout = typeof(WhitewaterPrelude).GetMethod("StageLayoutSlots", flags);
+            var twoLayout = typeof(WhitewaterPrelude).GetMethod("TwoChoiceLayoutSlots", flags);
+            Assert.That(layout, Is.Not.Null);
+            Assert.That(twoLayout, Is.Not.Null);
+            const float text = WhitewaterPrelude.NarrowPortraitTextSize;
+            foreach (float aspect in new[] { 320f / 800f, 9f / 16f, 0.6f })
+            {
+                Assert.That(WhitewaterPrelude.NarrowPortrait(aspect), Is.True, aspect.ToString());
+                WhitewaterPrelude.NarrowPortraitStage phone = WhitewaterPrelude.NarrowPortraitLayout(aspect);
+                Vector2 half = 0.5f * RpgUiTheme.LogicalCanvasSize(aspect);
+                var screen = new Rect(-half, 2f * half);
+                Rect exit = Centered(WhitewaterPrelude.CornerExitSlot(aspect, 14f),
+                    WhitewaterPrelude.ExitButtonSizeFor(aspect));
+                Rect skip = Centered(half + WhitewaterPrelude.SkipReplayCornerOffsetFor(aspect),
+                    WhitewaterPrelude.SkipReplaySizeFor(aspect));
+
+                // Every control is wholly on screen.
+                foreach (Rect r in new[] { phone.Box, phone.Plate, phone.Narration, phone.Instructions,
+                    phone.Continue, phone.ChapterCard, exit, skip })
+                    Assert.That(Inside(screen, r), Is.True, "On screen at " + aspect + ": " + r);
+                foreach (Rect r in phone.Choices)
+                    Assert.That(Inside(screen, r), Is.True, "Answer on screen at " + aspect);
+
+                // The box stands on the bottom edge and holds the body and
+                // the control hint; the nameplate sits on its top edge.
+                Assert.That(phone.Box.yMin + half.y, Is.InRange(16f, 48f),
+                    "The dialogue box keeps to the foot of the screen at " + aspect);
+                Assert.That(Inside(phone.Box, phone.Narration) && Inside(phone.Box, phone.Instructions), Is.True);
+                Assert.That(phone.Narration.Overlaps(phone.Instructions), Is.False);
+                Assert.That(phone.Plate.Overlaps(phone.Narration), Is.False,
+                    "The nameplate never covers the first line at " + aspect);
+                Assert.That(phone.Plate.yMax, Is.GreaterThan(phone.Box.yMax));
+                Assert.That(phone.Plate.yMin, Is.LessThan(phone.Box.yMax));
+                // Four 30pt lines (line spacing 1.25) plus the pager's 32px
+                // footer for "▼ 1/5"; two lines for the control hint.
+                Assert.That(phone.Narration.height, Is.GreaterThanOrEqualTo(4f * text * 1.25f + 32f));
+                Assert.That(phone.Instructions.height, Is.GreaterThanOrEqualTo(2f * text));
+                Assert.That(phone.Plate.height, Is.GreaterThanOrEqualTo(text + 16f));
+
+                // Answers: a full-width column above the box and nameplate,
+                // two lines of 30pt each, first answer on top, none touching.
+                for (int i = 0; i < phone.Choices.Length; i++)
+                {
+                    Rect choice = phone.Choices[i];
+                    Assert.That(choice.height, Is.GreaterThanOrEqualTo(2f * text + 8f));
+                    Assert.That(choice.Overlaps(phone.Box) || choice.Overlaps(phone.Plate), Is.False,
+                        "An answer never covers the dialogue at " + aspect);
+                    Assert.That(choice.Overlaps(exit) || choice.Overlaps(skip) || choice.Overlaps(phone.ChapterCard),
+                        Is.False);
+                    if (i > 0)
+                    {
+                        Assert.That(phone.Choices[i - 1].yMin, Is.GreaterThan(choice.yMax),
+                            "Answers stack in authored order without touching at " + aspect);
+                    }
+                }
+                Assert.That(phone.Continue.Overlaps(phone.Box) || phone.Continue.Overlaps(phone.Plate), Is.False);
+                Assert.That(phone.ChapterCard.Overlaps(exit) || phone.ChapterCard.Overlaps(skip), Is.False);
+                Assert.That(skip.yMax, Is.LessThan(exit.yMin));
+                Assert.That(exit.height, Is.GreaterThanOrEqualTo(text + 16f));
+                Assert.That(skip.height, Is.GreaterThanOrEqualTo(text + 16f));
+                // "Skip to Memorial Day" is 20 half-width glyphs of 15 units.
+                Assert.That(skip.width, Is.GreaterThanOrEqualTo(20f * 0.5f * text + 24f));
+
+                // The stage uses exactly these places.
+                var slots = (Vector2[])layout.Invoke(null, new object[] { aspect });
+                Assert.That(slots[2], Is.EqualTo(phone.Narration.center));
+                Assert.That(slots[3], Is.EqualTo(phone.Instructions.center));
+                for (int i = 0; i < 3; i++)
+                    Assert.That(slots[4 + i], Is.EqualTo(phone.Choices[i].center));
+                Assert.That(slots[7], Is.EqualTo(phone.Continue.center));
+                var two = (Vector2[])twoLayout.Invoke(null, new object[] { aspect });
+                Assert.That(two[0], Is.EqualTo(phone.TwoChoices[0].center));
+                Assert.That(two[1], Is.EqualTo(phone.TwoChoices[1].center));
+                Assert.That(phone.TwoChoices[0].yMin, Is.GreaterThan(phone.TwoChoices[1].yMax));
+                Assert.That(phone.TwoChoices[1].Overlaps(phone.Plate), Is.False);
+            }
+        }
+
+        private static Rect Centered(Vector2 center, Vector2 size) =>
+            new Rect(center - 0.5f * size, size);
+
+        private static bool Inside(Rect outer, Rect inner) =>
+            inner.xMin >= outer.xMin - 0.01f && inner.xMax <= outer.xMax + 0.01f &&
+            inner.yMin >= outer.yMin - 0.01f && inner.yMax <= outer.yMax + 0.01f;
 
         [Test]
         public void WhitewaterPreludeTitleMatchesSelectedSceneLanguage()
