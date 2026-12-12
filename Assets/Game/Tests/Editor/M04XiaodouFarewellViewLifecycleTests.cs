@@ -95,7 +95,7 @@ namespace Rpg.Tests.Editor
                         Assert.That(view.Pager.HasMorePages, Is.True);
                         string fullText = view.Pager.FullText;
                         Assert.That(view.Heading.fontSize, Is.EqualTo(30));
-                        Assert.That(view.Pager.PageText.fontSize, Is.EqualTo(26));
+                        Assert.That(view.Pager.PageText.fontSize, Is.EqualTo(30));
                         var printed = view.Pager.PageText.rectTransform;
                         var next = (RectTransform)view.Pager.NextButton.transform;
                         Assert.That(next.rect.height / 3f, Is.GreaterThanOrEqualTo(24f));
@@ -135,7 +135,7 @@ namespace Rpg.Tests.Editor
                         var advanceRect = (RectTransform)view.AdvanceButton.transform;
                         Assert.That(view.AdvanceButton.IsInteractable(), Is.True);
                         Assert.That(advanceRect.rect.height / 3f, Is.EqualTo(24f).Within(0.1f));
-                        Assert.That(view.AdvanceButton.GetComponentInChildren<Text>().fontSize, Is.EqualTo(28));
+                        Assert.That(view.AdvanceButton.GetComponentInChildren<Text>().fontSize, Is.EqualTo(30));
                         AssertPortraitOverlayEdges(canvas, new[] { view.AdvanceButton },
                             new[] { view.Pager.NextButton });
 
@@ -151,7 +151,7 @@ namespace Rpg.Tests.Editor
                             var rect = (RectTransform)choice.transform;
                             Assert.That(choice.IsInteractable(), Is.True);
                             Assert.That(rect.rect.height / 3f, Is.EqualTo(24f).Within(0.1f));
-                            Assert.That(choice.GetComponentInChildren<Text>().fontSize, Is.EqualTo(28));
+                            Assert.That(choice.GetComponentInChildren<Text>().fontSize, Is.EqualTo(30));
                             Assert.That(rect.anchoredPosition.y + rect.rect.height / 2f, Is.LessThan(edge));
                             edge = rect.anchoredPosition.y - rect.rect.height / 2f;
                         }
