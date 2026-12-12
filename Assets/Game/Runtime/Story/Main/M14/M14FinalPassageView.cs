@@ -216,7 +216,7 @@ namespace Rpg.Runtime
                 next.pivot = narrow ? new Vector2(0.75f, 0.78f) : new Vector2(0.5f, 0.5f);
                 next.sizeDelta = narrow ? new Vector2(144f, 76f) : new Vector2(64f, 26f);
                 var label = pager.NextButton.GetComponentInChildren<Text>(true);
-                label.fontSize = label.resizeTextMaxSize = narrow ? 24 : 14;
+                label.fontSize = label.resizeTextMaxSize = narrow ? 30 : 14;
                 label.resizeTextForBestFit = !narrow;
             }
 

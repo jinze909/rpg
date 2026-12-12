@@ -326,6 +326,8 @@ namespace Rpg.Tests.Editor
                     var canvas = view.Panel.GetComponentInParent<Canvas>();
                     var nextRect = (RectTransform)view.Pager.NextButton.transform;
                     Assert.That(nextRect.sizeDelta, Is.EqualTo(new Vector2(144f, 76f)));
+                    var nextLabel = view.Pager.NextButton.GetComponentInChildren<Text>(true);
+                    Assert.That(nextLabel.fontSize, Is.EqualTo(30));
                     while (view.Pager.HasMorePages)
                     {
                         view.Pager.RevealPage();
@@ -363,6 +365,7 @@ namespace Rpg.Tests.Editor
                     Assert.That(session.Phase, Is.EqualTo(M14Phase.RouteExecution));
                     view.LayoutForViewportAspect(16f / 9f);
                     Assert.That(nextRect.sizeDelta, Is.EqualTo(new Vector2(64f, 26f)));
+                    Assert.That(nextLabel.fontSize, Is.EqualTo(14), "Landscape pager type must restore with its control.");
                 }
             }
             finally
@@ -403,6 +406,22 @@ namespace Rpg.Tests.Editor
                 Vector2 low = RectTransformUtility.WorldToScreenPoint(camera, corners[0]);
                 Vector2 high = RectTransformUtility.WorldToScreenPoint(camera, corners[2]);
                 Assert.That(high.y - low.y, Is.GreaterThanOrEqualTo(24f));
+                Text caption = next.GetComponentInChildren<Text>(true);
+                Assert.That(caption.fontSize * canvas.scaleFactor, Is.GreaterThanOrEqualTo(9.99f));
+                Assert.That(caption.preferredWidth, Is.LessThanOrEqualTo(caption.rectTransform.rect.width + 0.5f));
+                Assert.That(caption.preferredHeight, Is.LessThanOrEqualTo(caption.rectTransform.rect.height + 0.5f));
+                string actualCaption = caption.text;
+                try
+                {
+                    caption.text = "▼ 12/12";
+                    Assert.That(caption.preferredWidth, Is.LessThanOrEqualTo(caption.rectTransform.rect.width + 0.5f),
+                        "The full two-digit counter must fit on one line without reducing its type.");
+                    Assert.That(caption.preferredHeight, Is.LessThanOrEqualTo(caption.rectTransform.rect.height + 0.5f));
+                }
+                finally
+                {
+                    caption.text = actualCaption;
+                }
                 Assert.That(low.x >= 0f && high.x <= width && low.y >= 0f && high.y <= height, Is.True);
                 var probe = new PointerEventData(events) { button = PointerEventData.InputButton.Left };
                 var hits = new List<RaycastResult>();
