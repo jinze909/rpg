@@ -1607,42 +1607,254 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267731
-    m_Localized: "Night. Head back to Jiang Shen's in the West Lane and turn in."
+    m_Localized: "Your Name Carved in Stone"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267732
-    m_Localized: "Jiang Shen's gate. Press {0} / Pad A to turn in for the night."
+    m_Localized: "Twelve years later · Linchao Harbor Memorial Day"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267733
-    m_Localized: "Shen Li is still sitting on the quay steps."
+    m_Localized: "Daytime. Linchao Harbor. The sea wind carries a vendor’s call for “hero sugar figures.” Children line up to touch the memorial; one patch of stone has been polished bright."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267734
-    m_Localized: "The quay steps. Press {0} / Pad A to sit down beside Shen Li."
+    m_Localized: "Linchao Harbor · Memorial Day"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267735
-    m_Localized: "Morning. A few boatmen are crowded round the quay notice board, reading out a fresh notice."
+    m_Localized: "Go to the stone for the roll call"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267736
-    m_Localized: "The notice board. Press {0} / Pad A to read it."
+    m_Localized: "Xiaodou: “...the bridge...”"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267737
-    m_Localized: "Jiang Shen's · Daybreak"
+    m_Localized: "Someone in the crowd laughs. The child reddens."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267738
-    m_Localized: "The yard lamp goes out. You lie down to the sound of the tide and sleep until it is light."
+    m_Localized: "move"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267739
-    m_Localized: "You reach the gate and stop. Shen Li is still sitting alone on the quay steps. When you packed up, she said: \"Come and sit on the quay with me a while.\""
+    m_Localized: "Interact"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267740
+    m_Localized: "confirm"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267741
+    m_Localized: "At the statue: interact to read the inscription."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267742
+    m_Localized: "Approach the statue and read the name carved in stone."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267743
+    m_Localized: "Observe the old woman wiping the name beside the stone."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267744
+    m_Localized: "Approach the old woman beside the memorial stone."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267745
+    m_Localized: "At the stage: press interact to respond to Xiaodou’s forgotten line."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267746
+    m_Localized: "Wait a moment. Xiaodou is in the middle of her lines."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267747
+    m_Localized: "Approach the stage. Xiaodou is performing for the crowd."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267748
+    m_Localized: "The stone is warm from the sun. It reads:\n“The enemy burned the pontoon bridge. The Third Brigade held the bridgehead; all perished.”\nName after name below. Yours is there, cut deep, its edges worn round by children’s fingers."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267749
+    m_Localized: "Beside the Third Brigade’s stone stands a statue. The you in stone is taller than you, and cleaner: chin up, cloak carved as if into the wind."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267750
+    m_Localized: "The memorial · the epitaph"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267751
+    m_Localized: "Xiaodou (loudly): “While the bridge stands, so do I!”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267752
+    m_Localized: "She is wiping “3rd Brigade, 1st Battalion, 3rd Squad · Hao Lie,” stroke by stroke, as if the name could hurt. Someone shoves past; she gives half a step without a word, then goes back to it."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267753
+    m_Localized: "The old woman at the stone"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267754
+    m_Localized: "Xiaodou stands with her mouth open, the wooden sword held up. Someone laughs; she flushes and looks to the wings for a grown-up. No one gives her the line."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267755
+    m_Localized: "Xiaodou · on the stage"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267756
+    m_Localized: "You, at the memorial"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267757
+    m_Localized: "You push two steps closer and say it low, toward the stage: “Who has spare rope?”\nXiaodou blinks at you. She doesn’t repeat it, but the sword comes down and the red fades. She nods, and finds the rest on her own."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267758
+    m_Localized: "You skirt the stage and push out through the crowd to find someone. Behind you, the laughter hasn’t stopped."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267759
+    m_Localized: "You stay where you are. On the stage, the child still holds the wooden sword up, looking to the wings."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267760
+    m_Localized: "The play breaks up and the crowd drifts to the stone. Han Qiao is reading the last page of names."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267761
+    m_Localized: "The memorial square"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267762
+    m_Localized: "Return to title?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267763
+    m_Localized: "Paused"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267764
+    m_Localized: "Unsaved progress in this scene will be lost."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267765
+    m_Localized: "Continue whenever you’re ready."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267766
+    m_Localized: "Cancel"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267767
+    m_Localized: "Continue"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267768
+    m_Localized: "Confirm return"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267769
+    m_Localized: "Return to title…"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267770
+    m_Localized: "Sound effects: off"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267771
+    m_Localized: "Sound effects: on"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267772
+    m_Localized: "Move {0} / left stick · Interact {1} / Pad {2}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267773
+    m_Localized: "The nose is too straight."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267774
+    m_Localized: "Who picked the cloak? I didn’t even have a blanket back then."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267775
+    m_Localized: "Take it down."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267776
+    m_Localized: "Who paid for this?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267777
+    m_Localized: "You: “The nose is too straight.”\nA sugar-figure seller glances back, doesn’t follow, and goes back to calling his wares."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267778
+    m_Localized: "You: “Who picked the cloak? I didn’t even have a blanket back then.”\nA child in the queue looks up at the statue, then at you."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267779
+    m_Localized: "You: “Take it down.”\nThe sea wind carries it off. The children keep queuing to touch the stone."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267780
+    m_Localized: "You: “Who paid for this?”\nNobody answers. The sugar-figure seller only calls louder."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267781
+    m_Localized: "Step forward and prompt: “Who has spare rope?”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267782
+    m_Localized: "Turn away and go look for someone."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267783
+    m_Localized: "Stay where you are."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267784
+    m_Localized: "Night. Head back to Jiang Shen's in the West Lane and turn in."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267785
+    m_Localized: "Jiang Shen's gate. Press {0} / Pad A to turn in for the night."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267786
+    m_Localized: "Shen Li is still sitting on the quay steps."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267787
+    m_Localized: "The quay steps. Press {0} / Pad A to sit down beside Shen Li."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267788
+    m_Localized: "Morning. A few boatmen are crowded round the quay notice board, reading out a fresh notice."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267789
+    m_Localized: "The notice board. Press {0} / Pad A to read it."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267790
+    m_Localized: "Jiang Shen's · Daybreak"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267791
+    m_Localized: "The yard lamp goes out. You lie down to the sound of the tide and sleep until it is light."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267792
+    m_Localized: "You reach the gate and stop. Shen Li is still sitting alone on the quay steps. When you packed up, she said: \"Come and sit on the quay with me a while.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267793
     m_Localized: "Continue"
     m_Metadata:
       m_Items: []

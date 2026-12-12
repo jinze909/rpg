@@ -1603,42 +1603,254 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267731
-    m_Localized: "夜里了。回西巷姜婶家歇下。"
+    m_Localized: "你的名字刻在石头上"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267732
-    m_Localized: "姜婶家院门。按 {0}／手柄 A 进去歇下。"
+    m_Localized: "十二年后 · 临潮港纪念日"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267733
-    m_Localized: "沈砾还在码头石阶上坐着。"
+    m_Localized: "白天。临潮港。海风里有人叫卖“英雄糖人”。孩子们排着队，摸石碑上刻的字，那一块已经摸得发亮。"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267734
-    m_Localized: "码头石阶。按 {0}／手柄 A 在沈砾身边坐下。"
+    m_Localized: "临潮港 · 纪念日"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267735
-    m_Localized: "天亮了。码头告示栏前围了几个船工，在念一张新贴的告示。"
+    m_Localized: "到碑前听点名"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267736
-    m_Localized: "告示栏。按 {0}／手柄 A 凑过去看。"
+    m_Localized: "小豆：“……桥……”"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267737
-    m_Localized: "姜婶家 · 天亮"
+    m_Localized: "台下有人笑，孩子红了脸。"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267738
-    m_Localized: "院里的灯熄了。你躺下，听着潮水，一直睡到天亮。"
+    m_Localized: "移动"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267739
-    m_Localized: "你走到院门口，又停下了。沈砾还一个人坐在码头的石阶上。收工的时候她说过：“陪我去码头坐会儿。”"
+    m_Localized: "互动"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267740
+    m_Localized: "确认"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267741
+    m_Localized: "已到雕像旁：按互动键阅读碑文。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267742
+    m_Localized: "走近石碑，看看刻在石头上的名字。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267743
+    m_Localized: "观察石碑旁擦拭名字的老妇人。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267744
+    m_Localized: "走近纪念碑旁擦拭名字的老妇人。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267745
+    m_Localized: "已到高台旁：按互动键回应小豆忘掉的台词。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267746
+    m_Localized: "稍等，台上的小豆正背着词。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267747
+    m_Localized: "走近高台，小豆正在为人群表演。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267748
+    m_Localized: "石头被太阳晒得温热。上面刻着：\n“敌军火攻浮桥，第三旅死守桥头，全员殉国。”\n下面一行行是名字。你的名字也在其中，刻得很深，边上被孩子的手指磨圆了。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267749
+    m_Localized: "第三旅的石碑旁立着一尊雕像。石头上的你比你高，比你干净，下巴抬着，披风被雕成迎风的样子。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267750
+    m_Localized: "纪念碑 · 碑文"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267751
+    m_Localized: "小豆（背得很响）：“桥在我在！”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267752
+    m_Localized: "她擦的名字是“第三旅一营三班·郝烈”，一笔一画地擦，像是怕把字擦疼了。有人挤过来，她不争，只往旁边让了半步，等那人走了又继续擦。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267753
+    m_Localized: "碑旁的老妇人"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267754
+    m_Localized: "小豆张着嘴，木刀举在半空。台下有人笑，孩子红了脸，眼睛往台边找大人，台边没有人提她。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267755
+    m_Localized: "小豆 · 高台上"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267756
+    m_Localized: "你，站在碑前"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267757
+    m_Localized: "你往前挤了两步，压低声音朝台上说：“谁带了多余的绳子。”\n小豆愣了一下。她没有照着念，可是刀放下来了，脸也没那么红了。她冲你点点头，自己想起了后半段。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267758
+    m_Localized: "你绕开高台，从人群里挤出去，去找人。身后，台下的笑声还没停。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267759
+    m_Localized: "你留在原地。台上，孩子还举着木刀，眼睛往台边找。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267760
+    m_Localized: "小戏散场，人群往碑前聚拢。韩峤在念最后一页名单。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267761
+    m_Localized: "纪念广场"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267762
+    m_Localized: "返回标题界面？"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267763
+    m_Localized: "已暂停"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267764
+    m_Localized: "本场景尚未保存的进度将丢失。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267765
+    m_Localized: "准备好后可以继续。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267766
+    m_Localized: "取消"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267767
+    m_Localized: "继续游戏"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267768
+    m_Localized: "确认返回"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267769
+    m_Localized: "返回标题界面…"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267770
+    m_Localized: "音效：关闭"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267771
+    m_Localized: "音效：开启"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267772
+    m_Localized: "移动 {0}／左摇杆 · 互动 {1}／手柄 {2}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267773
+    m_Localized: "鼻子雕得太直了。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267774
+    m_Localized: "谁给挑的披风？我那会儿连被子都没有。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267775
+    m_Localized: "拆了吧。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267776
+    m_Localized: "这钱是谁捐的？"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267777
+    m_Localized: "你：“鼻子雕得太直了。”\n旁边一个卖糖人的听见了，回头看你一眼，没听懂，又转回去吆喝。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267778
+    m_Localized: "你：“谁给挑的披风？我那会儿连被子都没有。”\n排队的孩子抬头看看雕像，又看看你。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267779
+    m_Localized: "你：“拆了吧。”\n话被海风吹散了。孩子们还在排队摸碑。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267780
+    m_Localized: "你：“这钱是谁捐的？”\n没人回答。卖糖人吆喝得更响了。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267781
+    m_Localized: "上前提词：“谁带了多余的绳子。”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267782
+    m_Localized: "绕开，去找人"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267783
+    m_Localized: "留在原地"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267784
+    m_Localized: "夜里了。回西巷姜婶家歇下。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267785
+    m_Localized: "姜婶家院门。按 {0}／手柄 A 进去歇下。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267786
+    m_Localized: "沈砾还在码头石阶上坐着。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267787
+    m_Localized: "码头石阶。按 {0}／手柄 A 在沈砾身边坐下。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267788
+    m_Localized: "天亮了。码头告示栏前围了几个船工，在念一张新贴的告示。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267789
+    m_Localized: "告示栏。按 {0}／手柄 A 凑过去看。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267790
+    m_Localized: "姜婶家 · 天亮"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267791
+    m_Localized: "院里的灯熄了。你躺下，听着潮水，一直睡到天亮。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267792
+    m_Localized: "你走到院门口，又停下了。沈砾还一个人坐在码头的石阶上。收工的时候她说过：“陪我去码头坐会儿。”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267793
     m_Localized: "继续"
     m_Metadata:
       m_Items: []

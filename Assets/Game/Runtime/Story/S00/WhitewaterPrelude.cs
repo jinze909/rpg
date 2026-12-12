@@ -126,6 +126,7 @@ namespace Rpg.Runtime
         private GameObject speakerPlate;
         private float lastStageLayoutAspect = -1f;
         private Button exit;
+        private Text exitLabel;
         private Button next;
         private Button skipCompletedReplay;
         private Text skipCompletedReplayLabel;

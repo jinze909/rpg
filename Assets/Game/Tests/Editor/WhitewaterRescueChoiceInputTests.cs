@@ -728,9 +728,22 @@ namespace Rpg.Tests.Editor
                     "Only a saved third-bell completion may expose the replay skip.");
                 Text label = skip.GetComponentInChildren<Text>(true);
                 Assert.That(label.text, Is.EqualTo("Skip to Memorial Day"));
+                CaptureReplayCornerControls(stage, "en");
                 RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                 Assert.That(label.text, Is.EqualTo("跳到临潮纪念日"),
                     "The skip control must follow the live saved language.");
+                // Reopen in Chinese so the capture shows a whole Chinese
+                // scene, not only the two relabelled corner controls.
+                stage.Close();
+                stage = null;
+                yield return null;
+                entry.OpenPrelude();
+                yield return null;
+                stage = entry.GetComponentInChildren<WhitewaterPrelude>(true);
+                Assert.That(stage, Is.Not.Null);
+                skip = FindButton(stage, "S00 skip completed prologue");
+                Assert.That(skip.gameObject.activeInHierarchy, Is.True);
+                CaptureReplayCornerControls(stage, "zh");
                 Assert.That(stage.Phase, Is.Zero,
                     "The replay skip is available before the player starts the roll call.");
 
@@ -1995,6 +2008,7 @@ namespace Rpg.Tests.Editor
             while (!popupShown() && Time.realtimeSinceStartup < deadline)
                 yield return null;
             Assert.That(popupShown(), Is.True, "A landed thrust must show the damage it did.");
+            CaptureEnemyDamageRising(defence, stage, bridge, hud, "s00-tutorial-enemy-damage-rising");
             yield return AssertTutorialTurn(tutorial, record++, 0, S00TutorialAction.Attack(0));
             CollectionAssert.AreEqual(new[] { 4, 5, 5 }, EnemyHp(), "Only the chosen spearman is hit.");
 
@@ -2480,6 +2494,67 @@ namespace Rpg.Tests.Editor
             Object.FindObjectsByType<T>(FindObjectsInactive.Include, FindObjectsSortMode.None)
                 .Select(value).DefaultIfEmpty(-1f).Max();
 
+        // The struck spearman's number while it rises beside his HP bar, in
+        // both languages, at 16:9 and on an upright 320x800 phone. The live
+        // popup is pinned to 0.3 s of its 0.9 s rise so every frame shows the
+        // same mid-rise moment (no frame passes between the four captures),
+        // and each frame checks it clears the name, the intent and the bar.
+        private static void CaptureEnemyDamageRising(WhitewaterDefenseEncounter defence, WhitewaterPrelude stage,
+            Canvas bridge, Canvas hud, string name)
+        {
+            var flags = BindingFlags.Instance | BindingFlags.NonPublic;
+            var popups = (IEnumerable)typeof(WhitewaterDefenseEncounter).GetField("popups", flags).GetValue(defence);
+            object record = popups.Cast<object>().FirstOrDefault(item =>
+                !(bool)item.GetType().GetField("IsHero").GetValue(item) &&
+                item.GetType().GetField("Label").GetValue(item) is Text label && label != null);
+            Assert.That(record, Is.Not.Null, "The struck spearman's card must show the damage it took.");
+            record.GetType().GetField("BornAt").SetValue(record, Time.unscaledTime - 0.3f);
+            var popup = (Text)record.GetType().GetField("Label").GetValue(record);
+            Transform card = popup.transform.parent;
+            string cardName = card.name;
+            Rect WorldBox(Transform t)
+            {
+                var corners = new Vector3[4];
+                ((RectTransform)t).GetWorldCorners(corners);
+                return Rect.MinMaxRect(corners[0].x, corners[0].y, corners[2].x, corners[2].y);
+            }
+            void AssertClear(string frame)
+            {
+                Rect number = WorldBox(popup.transform);
+                Rect nameBox = WorldBox(card.Find(cardName + " name"));
+                Rect intentBox = WorldBox(card.Find(cardName + " intent"));
+                Rect barBox = WorldBox(card.Find(cardName + " track"));
+                Rect portraitBox = WorldBox(card.Find(cardName + " portrait"));
+                Rect cardBox = WorldBox(card);
+                float tolerance = 0.01f * cardBox.height;
+                Assert.That(popup.gameObject.activeInHierarchy && popup.color.a > 0.99f, Is.True,
+                    $"The damage number is fully shown in {frame}.");
+                Assert.That(number.xMin + tolerance >= Mathf.Max(intentBox.xMax, barBox.xMax, portraitBox.xMax) &&
+                            number.yMax <= nameBox.yMin + tolerance &&
+                            number.xMax <= cardBox.xMax + tolerance && number.yMin >= cardBox.yMin - tolerance,
+                    Is.True, $"In {frame} the number ({number}) rises beside the HP bar ({barBox}), " +
+                             $"under the name ({nameBox}), clear of the intent ({intentBox}), inside the card ({cardBox}).");
+            }
+
+            string language = RpgUiLocalization.Language;
+            try
+            {
+                foreach (string code in new[] { RpgUiLocalization.Chinese, RpgUiLocalization.English })
+                {
+                    RpgUiLocalization.SetLanguage(code);
+                    string suffix = code == RpgUiLocalization.Chinese ? "-zh" : "-en";
+                    CaptureBridgeBattle(stage, bridge, hud, name + suffix,
+                        observeCapture: () => AssertClear(name + suffix));
+                    CaptureBridgeBattle(stage, bridge, hud, name + suffix + "-portrait", 960, 2400,
+                        observeCapture: () => AssertClear(name + suffix + "-portrait"));
+                }
+            }
+            finally
+            {
+                RpgUiLocalization.SetLanguage(language);
+            }
+        }
+
         private static IEnumerator CaptureBridgeBattleInBothLanguages(WhitewaterPrelude stage, Canvas bridge,
             Canvas hud, string name)
         {
@@ -2897,6 +2972,67 @@ namespace Rpg.Tests.Editor
                 "Returning into real station reach must switch to a ready-to-interact cue.");
             Assert.That(stage.CurrentInstructions, Does.Contain("press "),
                 "A ready station must tell the player which input to use before pressing it.");
+        }
+
+        // On a replay the way back and the skip share the real top-right
+        // corner of the screen (landscape) and never cover each other; both
+        // speak the live language. Portrait keeps the way back at the foot
+        // of its column and the skip in the corner.
+        private static void CaptureReplayCornerControls(WhitewaterPrelude stage, string language)
+        {
+            // The live UI skin frames buttons and cards within 0.15 s of a
+            // scene opening; apply it now so the frames show what a player
+            // sees, not the bare panels of the first frame.
+            RpgLiveUiArtSkinOverhaul.SkinActiveSceneUi();
+            Button exit = FindButton(stage, "S00 return to Bootstrap");
+            Button skip = FindButton(stage, "S00 skip completed prologue");
+            Text exitText = exit.GetComponentInChildren<Text>(true);
+            Text skipText = skip.GetComponentInChildren<Text>(true);
+            bool chinese = language == "zh";
+            Assert.That(exitText.text, Is.EqualTo(chinese ? "返回入口" : "Back to entry"),
+                "The way back follows the live language like the skip beside it.");
+            Assert.That(skipText.text, Is.EqualTo(chinese ? "跳到临潮纪念日" : "Skip to Memorial Day"));
+            var canvas = (RectTransform)stage.transform.Find("S00 Whitewater playable canvas");
+            Assert.That(canvas, Is.Not.Null);
+            foreach (var shape in new[]
+            {
+                (Width: 960, Height: 540, Name: "16x9"), (Width: 1280, Height: 540, Name: "21x9"),
+                (Width: 960, Height: 720, Name: "4x3"), (Width: 960, Height: 2400, Name: "portrait"),
+            })
+            {
+                float aspect = (float)shape.Width / shape.Height;
+                stage.LayoutForAspect(aspect);
+                Vector2 half = 0.5f * RpgUiTheme.LogicalCanvasSize(aspect);
+                Rect exitRect = CenteredRect((RectTransform)exit.transform, half);
+                Rect skipRect = CenteredRect((RectTransform)skip.transform, half);
+                Assert.That(exitRect.Overlaps(skipRect), Is.False,
+                    "The replay skip must not cover the way back: " + shape.Name);
+                foreach (Rect r in new[] { exitRect, skipRect })
+                    Assert.That(r.xMin >= -half.x && r.xMax <= half.x &&
+                        r.yMin >= -half.y && r.yMax <= half.y, Is.True,
+                        "Corner controls stay on screen: " + shape.Name);
+                Assert.That(half.x - skipRect.xMax, Is.InRange(6f, 16f), shape.Name);
+                Assert.That(half.y - skipRect.yMax, Is.InRange(40f, 60f), shape.Name);
+                Assert.That(half.x - exitRect.xMax, Is.InRange(6f, 16f),
+                    "The way back keeps to the right edge: " + shape.Name);
+                Assert.That(half.y - exitRect.yMax, Is.InRange(5f, 16f),
+                    "The way back keeps to the top edge: " + shape.Name);
+                RpgFrameCapture.CaptureWhitewaterAt(stage,
+                    "s00-replay-corner-controls-" + language + "-" + shape.Name, shape.Width, shape.Height);
+            }
+            stage.LayoutForAspect(0f);
+        }
+
+        // A control's rect in canvas units, measured from the canvas centre
+        // for a canvas of the given half size, whatever its anchors.
+        private static Rect CenteredRect(RectTransform rect, Vector2 half)
+        {
+            var anchor = new Vector2(
+                Mathf.Lerp(-half.x, half.x, rect.anchorMin.x),
+                Mathf.Lerp(-half.y, half.y, rect.anchorMin.y));
+            Vector2 center = anchor + rect.anchoredPosition +
+                Vector2.Scale(new Vector2(0.5f, 0.5f) - rect.pivot, rect.sizeDelta);
+            return new Rect(center - 0.5f * rect.sizeDelta, rect.sizeDelta);
         }
 
         private static Button FindButton(WhitewaterPrelude stage, string name)
