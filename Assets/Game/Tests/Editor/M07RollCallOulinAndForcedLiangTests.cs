@@ -127,7 +127,7 @@ namespace Rpg.Tests.Editor
                             string resultZh = PageText(view, RpgUiLocalization.Chinese);
                             Assert.That(resultZh, Does.Contain("沈砾在他的名字旁写下“本人不愿，被强带”"));
                             string resultEn = PageText(view, RpgUiLocalization.English);
-                            Assert.That(resultEn, Does.Contain("Unwilling, taken aboard by force."));
+                            Assert.That(resultEn, Does.Contain("Unwilling, taken aboard by force"));
 
                             RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                             view.AdvanceButton.onClick.Invoke();
@@ -146,13 +146,13 @@ namespace Rpg.Tests.Editor
                             Assert.That(castOffZh, Does.Not.Contain("他答了‘在’，走不走由他自己定"));
                             Assert.That(castOffZh, Does.Not.Contain("本人不愿，被强带"));
                             Assert.That(castOffEn, Does.Not.Contain("Whether he goes is his decision."));
-                            Assert.That(castOffEn, Does.Not.Contain("Unwilling, taken aboard by force."));
+                            Assert.That(castOffEn, Does.Not.Contain("Unwilling, taken aboard by force"));
                         }
                         else
                         {
                             Assert.That(castOffZh, Does.Not.Contain("他答了‘在’，走不走由他自己定"));
                             Assert.That(castOffZh, Does.Not.Contain("本人不愿，被强带"));
-                            Assert.That(castOffEn, Does.Not.Contain("Unwilling, taken aboard by force."));
+                            Assert.That(castOffEn, Does.Not.Contain("Unwilling, taken aboard by force"));
                         }
                     }
                     finally
