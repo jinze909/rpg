@@ -451,38 +451,38 @@ namespace Rpg.Runtime
             if (atRollCall)
             {
                 SetRect(dialogue.rectTransform, 0f, 75f, 840f, 1210f);
-                SetType(dialogue, 26, false);
+                SetType(dialogue, 30, false);
             }
             else if (optionCount > 3)
             {
                 SetRect(dialogue.rectTransform, 0f, 220f, 840f, 920f);
-                SetType(dialogue, 25, false);
+                SetType(dialogue, 30, false);
                 for (int i = 0; i < choices.Length; i++)
                 {
                     SetRect((RectTransform)choices[i].transform, 0f, -320f - 110f * i, 840f, 96f);
-                    SetType(choiceLabels[i], 25, false);
+                    SetType(choiceLabels[i], 30, false);
                 }
             }
             else
             {
                 SetRect(dialogue.rectTransform, 0f, 125f, 840f, 1110f);
-                SetType(dialogue, 25, false);
+                SetType(dialogue, 30, false);
                 for (int i = 0; i < choices.Length; i++)
                 {
                     SetRect((RectTransform)choices[i].transform, 0f, -514f - 118f * i, 840f, 100f);
-                    SetType(choiceLabels[i], 26, false);
+                    SetType(choiceLabels[i], 30, false);
                 }
             }
 
             advance.gameObject.SetActive(atRollCall);
             SetRect((RectTransform)advance.transform, 0f, -750f, 840f, 104f);
-            SetType(advanceLabel, 28, false);
+            SetType(advanceLabel, 30, false);
 
             informantLabel.font = font;
             informantLabel.text = chinese ? "询问矿区线人" : "Ask the miner informant";
             informantButton.gameObject.SetActive(atRollCall && !informantVisited);
             SetRect((RectTransform)informantButton.transform, 0f, -626f, 840f, 104f);
-            SetType(informantLabel, 28, false);
+            SetType(informantLabel, 30, false);
         }
 
         // Page-break rules in the shared pager do not control physical lines
