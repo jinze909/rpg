@@ -45,7 +45,15 @@ namespace Rpg.Tests.Editor
             EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             yield return new EnterPlayMode(expectDomainReload: true);
             yield return null;
+            // Locals that lambdas capture live in a compiler closure created
+            // when their scope starts. Created before the domain reload it
+            // would be lost, so the loop runs in its own iterator.
+            yield return RunNightTownLoop();
+            yield return new ExitPlayMode();
+        }
 
+        private static IEnumerator RunNightTownLoop()
+        {
             var input = new InputTestFixture();
             var root = new GameObject("M08 night town loop");
             string language = RpgUiLocalization.Language;
@@ -256,7 +264,6 @@ namespace Rpg.Tests.Editor
                 input.TearDown();
                 UnityEngine.Object.Destroy(root);
             }
-            yield return new ExitPlayMode();
         }
 
         // Drive the scene host as ReturnOpeningContinuation.Update does.
