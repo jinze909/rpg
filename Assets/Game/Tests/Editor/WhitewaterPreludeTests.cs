@@ -32,9 +32,12 @@ namespace Rpg.Tests.Editor
                 }
                 foreach (int button in new[] { 7, 8 })
                 {
-                    Assert.That(Mathf.Abs(slots[button].x) + 114f,
+                    // Continue is 228 wide; the corner way back is 144 x 32.
+                    float halfButtonWidth = button == 7 ? 114f : 0.5f * WhitewaterPrelude.ExitButtonSize.x;
+                    float halfButtonHeight = button == 7 ? 14.5f : 0.5f * WhitewaterPrelude.ExitButtonSize.y;
+                    Assert.That(Mathf.Abs(slots[button].x) + halfButtonWidth,
                         Is.LessThanOrEqualTo(halfWidth - 6f));
-                    Assert.That(Mathf.Abs(slots[button].y) + 14.5f,
+                    Assert.That(Mathf.Abs(slots[button].y) + halfButtonHeight,
                         Is.LessThanOrEqualTo(halfHeight - 6f),
                         "Continue and return are needed to leave the prelude.");
                 }
@@ -51,6 +54,51 @@ namespace Rpg.Tests.Editor
                 "Landscape answers stand in the on-location choice column above the dialogue box.");
             Assert.That(regular[8], Is.EqualTo(new Vector2(396f, 240f)),
                 "The way back to the entry sits in the top-right corner, off the bridge.");
+        }
+
+        // The way back to the entry and the replay skip are corner controls:
+        // on every landscape shape they hug the real top-right corner of the
+        // screen (not the 960x540 reference area), never cover each other,
+        // and the chapter card keeps to the top edge clear of both.
+        [Test]
+        public void S00CornerControlsHugTheScreenCornerOnEveryShape()
+        {
+            var layout = typeof(WhitewaterPrelude).GetMethod("StageLayoutSlots",
+                System.Reflection.BindingFlags.Static |
+                System.Reflection.BindingFlags.NonPublic);
+            Assert.That(layout, Is.Not.Null);
+            Vector2 exitSize = WhitewaterPrelude.ExitButtonSize;
+            Vector2 skipSize = WhitewaterPrelude.SkipReplaySize;
+            foreach (float aspect in new[] { 4f / 3f, 16f / 10f, 16f / 9f, 1280f / 540f, 21f / 9f, 32f / 9f, 5f })
+            {
+                var slots = (Vector2[])layout.Invoke(null, new object[] { aspect });
+                Vector2 half = 0.5f * RpgUiTheme.LogicalCanvasSize(aspect);
+                Rect exit = new Rect(slots[8] - 0.5f * exitSize, exitSize);
+                Assert.That(exit.xMax, Is.EqualTo(half.x - WhitewaterPrelude.CornerRightMargin).Within(0.01f),
+                    "The way back keeps to the right edge of the screen at " + aspect);
+                Assert.That(half.y - exit.yMax, Is.InRange(5.99f, 14.01f),
+                    "The way back keeps to the top edge of the screen at " + aspect);
+
+                // The skip is anchored to the canvas top-right corner.
+                Vector2 skipCenter = half + WhitewaterPrelude.SkipReplayCornerOffset;
+                Rect skip = new Rect(skipCenter - 0.5f * skipSize, skipSize);
+                Assert.That(skip.Overlaps(exit), Is.False,
+                    "The replay skip must not cover the way back at " + aspect);
+                Assert.That(skip.xMax, Is.EqualTo(exit.xMax).Within(0.01f));
+                Assert.That(skip.yMax, Is.LessThan(exit.yMin));
+                Assert.That(skip.xMin, Is.GreaterThan(-half.x));
+
+                // Landscape shows the compact card; 32:9 and wider the tall one.
+                var chapterCard = aspect < 2.55f ? new Vector2(440f, 58f) : new Vector2(600f, 92f);
+                Vector2 cardCenter = 0.5f * (slots[0] + slots[1]);
+                Rect card = new Rect(cardCenter - 0.5f * chapterCard, chapterCard);
+                Assert.That(card.yMax, Is.LessThanOrEqualTo(half.y - 4f),
+                    "The chapter card stays on screen at " + aspect);
+                Assert.That(half.y - card.yMax, Is.LessThanOrEqualTo(24f),
+                    "The chapter card keeps to the top edge, not inside the picture, at " + aspect);
+                Assert.That(card.Overlaps(exit) || card.Overlaps(skip), Is.False,
+                    "The chapter card stays clear of the corner controls at " + aspect);
+            }
         }
 
         [Test]

@@ -116,6 +116,7 @@ namespace Rpg.Runtime
         private Text subtitleLabel;
         private Image titlePlate;
         private Text controlsLabel;
+        private RectTransform objectivePlate;
         private Image storyBox;
         private Image storyNameplate;
         private Text storyNameLabel;
@@ -136,6 +137,12 @@ namespace Rpg.Runtime
         public static readonly Vector2 ChapterCardSize = new Vector2(540f, 74f);
         public static readonly Vector2 ObjectivePlatePosition = new Vector2(280f, 228f);
         public static readonly Vector2 ObjectivePlateSize = new Vector2(380f, 58f);
+        // The objective plate is HUD, so it keeps to the real top-right corner
+        // of the screen, not of the 960x540 view: on 21:9 and 32:9 it no
+        // longer sits inside the picture and on 4:3 or portrait it does not
+        // hang over the square. At 16:9 this is ObjectivePlatePosition.
+        public const float ObjectivePlateRightMargin = 10f;
+        public const float ObjectivePlateTopMargin = 13f;
         private static readonly Vector2 NarrationPosition = new Vector2(56f, -116f);
         private static readonly Vector2 NarrationSize = new Vector2(740f, 58f);
         private static readonly Vector2 StageLinePanelPosition = new Vector2(56f, -186f);
@@ -275,6 +282,7 @@ namespace Rpg.Runtime
             Image plate = RpgUiTheme.CreateBorderedPanel(authoredView, "M00 objective plate",
                 ObjectivePlatePosition, ObjectivePlateSize);
             plate.raycastTarget = false;
+            objectivePlate = plate.rectTransform;
             instructions = Label(authoredView, "", 14, RpgUiTheme.NameplateTextColor,
                 ObjectivePlatePosition + new Vector2(0f, 8f), new Vector2(ObjectivePlateSize.x - 20f, 34f));
             instructions.gameObject.name = "M00 objective";
@@ -548,7 +556,36 @@ namespace Rpg.Runtime
             if (scale < 1f)
                 scale *= 0.95f;
             authoredView.localScale = new Vector3(scale, scale, 1f);
+            PlaceObjectivePlate(ObjectivePlateCenter(aspect, scale));
             lastViewAspect = aspect;
+        }
+
+        /// <summary>
+        /// Centre of the objective plate in the authored view for a screen
+        /// shape: its top-right corner sits at the real screen corner. The
+        /// view is centred, so the screen corner is half the logical canvas
+        /// away, divided by the view's scale.
+        /// </summary>
+        public static Vector2 ObjectivePlateCenter(float aspect, float viewScale)
+        {
+            if (!(viewScale > 0f))
+                viewScale = 1f;
+            Vector2 half = 0.5f * RpgUiTheme.LogicalCanvasSize(aspect);
+            return new Vector2(
+                half.x / viewScale - ObjectivePlateRightMargin - 0.5f * ObjectivePlateSize.x,
+                half.y / viewScale - ObjectivePlateTopMargin - 0.5f * ObjectivePlateSize.y);
+        }
+
+        // Move the plate and the two lines printed on it together.
+        private void PlaceObjectivePlate(Vector2 center)
+        {
+            if (objectivePlate == null)
+                return;
+            objectivePlate.anchoredPosition = center;
+            if (instructions != null)
+                instructions.rectTransform.anchoredPosition = center + new Vector2(0f, 8f);
+            if (controlsLabel != null)
+                controlsLabel.rectTransform.anchoredPosition = center + new Vector2(0f, -18f);
         }
 
         private void RefreshViewLayout()
