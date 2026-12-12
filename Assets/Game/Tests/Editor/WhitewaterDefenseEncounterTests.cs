@@ -528,6 +528,89 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void S00EnemyDamageCueRisesInTheStruckCardWithoutCoveringItsText()
+        {
+            foreach (int damage in new[] { 4, 10, 99 })
+                AssertEnemyDamageCueForValue(damage);
+        }
+
+        private static void AssertEnemyDamageCueForValue(int damage)
+        {
+            string originalLanguage = RpgUiLocalization.Language;
+            var root = new GameObject("S00 damage cue layout probe");
+            try
+            {
+                var defence = root.AddComponent<WhitewaterDefenseEncounter>();
+                var flags = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic;
+                var type = typeof(WhitewaterDefenseEncounter);
+                var layout = type.GetMethod("LayoutForViewportAspect", flags);
+                var position = type.GetMethod("PositionDamagePopup", flags);
+                type.GetMethod("BuildHud", flags).Invoke(defence, null);
+                var cards = (Array)type.GetField("enemyCards", flags).GetValue(defence);
+                var popupList = (System.Collections.IList)type.GetField("popups", flags).GetValue(defence);
+                var hud = root.GetComponentsInChildren<Canvas>(true)
+                    .Single(canvas => canvas.name == "S00 ORK bridgehead defence HUD");
+                Transform enemy = hud.transform.Find("S00 enemy card 1");
+                enemy.gameObject.SetActive(true);
+                type.GetMethod("ShowHit", flags).Invoke(defence, new object[] { cards.GetValue(1), damage, false, false });
+                Text number = hud.GetComponentsInChildren<Text>(true)
+                    .Single(label => label.name == "S00 damage popup");
+                Assert.That(number.transform.parent, Is.SameAs(enemy), "Feedback must follow the enemy that was hit.");
+                Assert.That(number.raycastTarget, Is.False, "Feedback must never intercept target selection.");
+                Text name = enemy.Find("S00 enemy card 1 name").GetComponent<Text>();
+                Text intent = enemy.Find("S00 enemy card 1 intent").GetComponent<Text>();
+                var border = number.GetComponent<Outline>();
+                object popup = popupList[0];
+                float born = (float)popup.GetType().GetField("BornAt").GetValue(popup);
+                float Left(Text label) => label.rectTransform.anchoredPosition.x - 0.5f * label.rectTransform.rect.width;
+                foreach (string language in new[] { RpgUiLocalization.English, RpgUiLocalization.Chinese })
+                {
+                    RpgUiLocalization.SetLanguage(language);
+                    type.GetMethod("RefreshLocalizedPresentation", flags).Invoke(defence, null);
+                    foreach (float aspect in new[] { 16f / 9f, 320f / 800f, 4f / 3f, 32f / 9f, 16f / 9f })
+                    {
+                        layout.Invoke(defence, new object[] { aspect });
+                        name.text = string.Format(RpgUiLocalization.Get("s00.tutorial.card.enemy"), 2) + "  10/10";
+                        intent.text = RpgUiLocalization.Get("s00.tutorial.intent.off_balance");
+                        Assert.That(name.preferredWidth, Is.LessThanOrEqualTo(name.rectTransform.rect.width + 1f));
+                        Assert.That(intent.preferredWidth, Is.LessThanOrEqualTo(intent.rectTransform.rect.width + 1f));
+                        Assert.That(number.text, Is.EqualTo("-" + damage));
+                        var settings = number.GetGenerationSettings(number.rectTransform.rect.size);
+                        var rendered = new TextGenerator();
+                        Assert.That(rendered.Populate(number.text, settings), Is.True);
+                        Assert.That(rendered.characterCountVisible, Is.EqualTo(number.text.Length),
+                            "The minus and every digit must remain visible at this font, language and aspect.");
+                        Assert.That(rendered.lineCount, Is.EqualTo(1), "Damage must not wrap in its gutter.");
+                        var card = (RectTransform)enemy;
+                        float k = card.localScale.y;
+                        float screenTop = RpgUiTheme.LogicalCanvasSize(aspect).y * 0.5f;
+                        float lastY = float.NegativeInfinity;
+                        foreach (float elapsed in new[] { 0f, 0.2f, 0.45f, 0.89f })
+                        {
+                            position.Invoke(defence, new[] { popup, (object)(born + elapsed) });
+                            RectTransform rect = number.rectTransform;
+                            float outlineRight = rect.anchoredPosition.x + 0.5f * rect.rect.width +
+                                Mathf.Abs(border.effectDistance.x);
+                            float outlineTop = rect.anchoredPosition.y + 0.5f * rect.rect.height +
+                                Mathf.Abs(border.effectDistance.y);
+                            Assert.That(outlineRight, Is.LessThan(Mathf.Min(Left(name), Left(intent))),
+                                $"Damage must not cover either text line ({language}, {aspect}, {elapsed}).");
+                            Assert.That(card.anchoredPosition.y + k * outlineTop, Is.LessThan(screenTop),
+                                "The rising cue must stay inside the viewport.");
+                            Assert.That(rect.anchoredPosition.y, Is.GreaterThan(lastY), "The cue should still rise.");
+                            lastY = rect.anchoredPosition.y;
+                        }
+                    }
+                }
+            }
+            finally
+            {
+                Object.DestroyImmediate(root);
+                RpgUiLocalization.SetLanguage(originalLanguage);
+            }
+        }
+
+        [Test]
         public void S00BridgeheadHpBarsStayInsideTheirTrackAcrossReflows()
         {
             // A card resized by a new layout (16:9 -> portrait -> 16:9) keeps
