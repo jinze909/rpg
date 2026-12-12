@@ -21,8 +21,8 @@ namespace Rpg.Runtime
     public sealed class RpgMapFieldRumorAndLoreHudPanel : IDisposable
     {
         private const float NarrowPortraitAspectThreshold = 0.60f;
-        private static readonly Vector2 LegacyModalSize = new Vector2(740f, 470f);
-        private static readonly Vector2 NarrowPortraitModalSize = new Vector2(1220f, 2020f);
+        private static readonly Vector2 LegacyModalSize = new Vector2(900f, 500f);
+        private static readonly Vector2 NarrowPortraitModalSize = new Vector2(900f, 2250f);
 
         private readonly RpgMapSceneBootstrapper _bootstrapper;
         private readonly GameObject _rootObject;
@@ -31,8 +31,8 @@ namespace Rpg.Runtime
         private readonly Transform _rowContainer;
         private readonly RectTransform _rowContainerRect;
         private readonly Text _headerText;
+        private readonly Text _progressText;
         private readonly Text _statusText;
-        private readonly Font _font;
         private readonly Button _rumorsTabButton;
         private readonly Button _loreTabButton;
         private readonly List<GameObject> _spawnedRows = new List<GameObject>();
@@ -77,7 +77,6 @@ namespace Rpg.Runtime
             RpgMapSceneBootstrapper bootstrapper)
         {
             _bootstrapper = bootstrapper ?? throw new ArgumentNullException(nameof(bootstrapper));
-            _font = RpgUiLocalization.ResolveUiTextFontOrBuiltin();
 
             _rootObject = new GameObject("MapFieldRumorAndLoreHudPanel", typeof(RectTransform), typeof(Canvas));
             if (parent != null)
@@ -90,7 +89,7 @@ namespace Rpg.Runtime
             _canvas.sortingOrder = 68;
 
             var scaler = _rootObject.AddComponent<CanvasScaler>();
-            RpgUiTheme.FitReferenceArea(scaler, new Vector2(1280f, 720f));
+            RpgUiTheme.FitReferenceArea(scaler, new Vector2(960f, 540f));
 
             GameObject modal = CreateBox(
                 _rootObject.transform,
@@ -103,42 +102,49 @@ namespace Rpg.Runtime
             _headerText = CreateText(
                 modal.transform,
                 "HeaderLabel",
-                new Vector2(0.04f, 0.89f), new Vector2(0.96f, 0.96f),
-                _font, 15, TextAnchor.MiddleLeft,
+                new Vector2(0.04f, 0.90f), new Vector2(0.96f, 0.97f),
+                22, TextAnchor.MiddleLeft,
                 new Color(0.96f, 0.86f, 0.60f, 1f));
+
+            _progressText = CreateText(
+                modal.transform,
+                "ProgressLabel",
+                new Vector2(0.04f, 0.73f), new Vector2(0.96f, 0.79f),
+                16, TextAnchor.MiddleLeft,
+                new Color(0.76f, 0.84f, 0.90f, 1f));
 
             _rumorsTabButton = CreateActionButton(
                 modal.transform, "Tab_FieldRumors",
                 new Vector2(0.04f, 0.80f), new Vector2(0.49f, 0.88f),
-                "野外传闻线索", _font, interactable: true,
+                "野外传闻线索", interactable: true,
                 () =>
                 {
                     _activeTab = RpgMapRumorLoreTab.FieldRumors;
                     Refresh();
-                });
+                }, 18);
 
             _loreTabButton = CreateActionButton(
                 modal.transform, "Tab_StorySpots",
                 new Vector2(0.51f, 0.80f), new Vector2(0.96f, 0.88f),
-                "风物轶事志", _font, interactable: true,
+                "风物轶事志", interactable: true,
                 () =>
                 {
                     _activeTab = RpgMapRumorLoreTab.StorySpots;
                     Refresh();
-                });
+                }, 18);
 
             _statusText = CreateText(
                 modal.transform,
                 "StatusLabel",
-                new Vector2(0.04f, 0.70f), new Vector2(0.96f, 0.79f),
-                _font, 12, TextAnchor.MiddleLeft,
+                new Vector2(0.04f, 0.67f), new Vector2(0.96f, 0.72f),
+                14, TextAnchor.MiddleLeft,
                 new Color(0.84f, 0.92f, 0.96f, 1f));
 
             var rowsGo = new GameObject("RumorLoreRows", typeof(RectTransform));
             rowsGo.transform.SetParent(modal.transform, false);
             _rowContainerRect = rowsGo.GetComponent<RectTransform>();
             _rowContainerRect.anchorMin = new Vector2(0.04f, 0.05f);
-            _rowContainerRect.anchorMax = new Vector2(0.96f, 0.68f);
+            _rowContainerRect.anchorMax = new Vector2(0.96f, 0.65f);
             _rowContainerRect.offsetMin = Vector2.zero;
             _rowContainerRect.offsetMax = Vector2.zero;
             _rowContainer = rowsGo.transform;
@@ -163,34 +169,38 @@ namespace Rpg.Runtime
             if (_isNarrowPortraitLayout)
             {
                 _modalRect.sizeDelta = NarrowPortraitModalSize;
-                SetAnchors(_headerText.rectTransform, new Vector2(0.04f, 0.905f), new Vector2(0.96f, 0.975f));
-                _headerText.fontSize = 34;
+                SetAnchors(_headerText.rectTransform, new Vector2(0.04f, 0.92f), new Vector2(0.96f, 0.98f));
+                SetTextFontSize(_headerText, 66);
 
-                SetAnchors(_rumorsTabButton.GetComponent<RectTransform>(), new Vector2(0.04f, 0.835f), new Vector2(0.49f, 0.895f));
-                SetAnchors(_loreTabButton.GetComponent<RectTransform>(), new Vector2(0.51f, 0.835f), new Vector2(0.96f, 0.895f));
-                SetButtonFontSize(_rumorsTabButton, 32);
-                SetButtonFontSize(_loreTabButton, 32);
+                SetAnchors(_rumorsTabButton.GetComponent<RectTransform>(), new Vector2(0.04f, 0.84f), new Vector2(0.49f, 0.91f));
+                SetAnchors(_loreTabButton.GetComponent<RectTransform>(), new Vector2(0.51f, 0.84f), new Vector2(0.96f, 0.91f));
+                SetButtonFontSize(_rumorsTabButton, 54);
+                SetButtonFontSize(_loreTabButton, 54);
 
-                SetAnchors(_statusText.rectTransform, new Vector2(0.04f, 0.760f), new Vector2(0.96f, 0.825f));
-                _statusText.fontSize = 28;
+                SetAnchors(_progressText.rectTransform, new Vector2(0.04f, 0.77f), new Vector2(0.96f, 0.83f));
+                SetTextFontSize(_progressText, 48);
+                SetAnchors(_statusText.rectTransform, new Vector2(0.04f, 0.72f), new Vector2(0.96f, 0.76f));
+                SetTextFontSize(_statusText, 42);
 
-                SetAnchors(_rowContainerRect, new Vector2(0.04f, 0.030f), new Vector2(0.96f, 0.750f));
+                SetAnchors(_rowContainerRect, new Vector2(0.04f, 0.03f), new Vector2(0.96f, 0.70f));
             }
             else
             {
                 _modalRect.sizeDelta = LegacyModalSize;
-                SetAnchors(_headerText.rectTransform, new Vector2(0.04f, 0.89f), new Vector2(0.96f, 0.96f));
-                _headerText.fontSize = 15;
+                SetAnchors(_headerText.rectTransform, new Vector2(0.04f, 0.90f), new Vector2(0.96f, 0.97f));
+                SetTextFontSize(_headerText, 22);
 
                 SetAnchors(_rumorsTabButton.GetComponent<RectTransform>(), new Vector2(0.04f, 0.80f), new Vector2(0.49f, 0.88f));
                 SetAnchors(_loreTabButton.GetComponent<RectTransform>(), new Vector2(0.51f, 0.80f), new Vector2(0.96f, 0.88f));
-                SetButtonFontSize(_rumorsTabButton, 12);
-                SetButtonFontSize(_loreTabButton, 12);
+                SetButtonFontSize(_rumorsTabButton, 18);
+                SetButtonFontSize(_loreTabButton, 18);
 
-                SetAnchors(_statusText.rectTransform, new Vector2(0.04f, 0.70f), new Vector2(0.96f, 0.79f));
-                _statusText.fontSize = 12;
+                SetAnchors(_progressText.rectTransform, new Vector2(0.04f, 0.73f), new Vector2(0.96f, 0.79f));
+                SetTextFontSize(_progressText, 16);
+                SetAnchors(_statusText.rectTransform, new Vector2(0.04f, 0.67f), new Vector2(0.96f, 0.72f));
+                SetTextFontSize(_statusText, 14);
 
-                SetAnchors(_rowContainerRect, new Vector2(0.04f, 0.05f), new Vector2(0.96f, 0.68f));
+                SetAnchors(_rowContainerRect, new Vector2(0.04f, 0.05f), new Vector2(0.96f, 0.65f));
             }
 
             if (changed && !_bootstrapper.IsDisposed)
@@ -309,14 +319,15 @@ namespace Rpg.Runtime
             _inspectedStorySpotCount = _lastProgressSummary.InspectedStorySpotCount;
             _totalStorySpotCount = _lastProgressSummary.TotalStorySpotCount;
 
-            _headerText.text = mapNameZh + " · 野外见闻与风物志（传闻 " + _heardRumorCount + "/" + _totalRumorCount +
-                               "｜轶事 " + _inspectedStorySpotCount + "/" + _totalStorySpotCount + "）";
+            _headerText.text = mapNameZh + " · 野外见闻与风物志";
+            _progressText.text = "传闻 " + _heardRumorCount + "/" + _totalRumorCount +
+                                 "  ·  风物轶事 " + _inspectedStorySpotCount + "/" + _totalStorySpotCount;
 
             UpdateTabHighlight();
 
             if (_activeTab == RpgMapRumorLoreTab.FieldRumors)
             {
-                float rowHeight = _isNarrowPortraitLayout ? 216f : 42f;
+                float rowHeight = _isNarrowPortraitLayout ? 180f : 42f;
                 float spacing = _isNarrowPortraitLayout ? 18f : 5f;
                 int rowIndex = 0;
 
@@ -349,16 +360,16 @@ namespace Rpg.Runtime
                     bool foundMarker = hasTarget &&
                         RpgWorldLandmarkCatalog.TryGetMarker(mapId, npc.RumorTargetMarkerId, out targetMarker);
 
-                    string line;
+                    string title = (heard ? "已打听  ·  " : "未打听  ·  ") + npc.DisplayNameZh;
+                    string detail;
                     if (heard)
                     {
-                        string targetLabel = foundMarker ? " -> " + targetMarker.TitleZh : string.Empty;
-                        line = "[已打听] " + npc.DisplayNameZh + targetLabel + "：" + npc.RumorHintZh;
+                        string targetLabel = foundMarker ? "  ·  可追踪地标：" + targetMarker.TitleZh : string.Empty;
+                        detail = npc.RumorHintZh + targetLabel;
                     }
                     else
                     {
-                        line = "[未打听] " + npc.DisplayNameZh + "（坐标 " + npc.Tile.x + "," + npc.Tile.y +
-                               "｜前往交谈获取线索）";
+                        detail = "坐标 " + npc.Tile.x + "," + npc.Tile.y + "  ·  前往交谈获取线索";
                     }
 
                     bool canTrack = heard && foundMarker;
@@ -369,7 +380,10 @@ namespace Rpg.Runtime
                         rowIndex++,
                         rowHeight,
                         spacing,
-                        line,
+                        title,
+                        detail,
+                        heard ? new Color(0.96f, 0.86f, 0.60f, 1f) : new Color(0.82f, 0.87f, 0.92f, 1f),
+                        new Color(0.86f, 0.90f, 0.94f, 1f),
                         canTrack ? "追踪地标" : "未获取",
                         canTrack,
                         () => HandleTrackClicked(capturedMarkerId, capturedMarkerTitle));
@@ -407,17 +421,22 @@ namespace Rpg.Runtime
                         continue;
                     }
 
-                    string line = inspected
-                        ? "[已勘察] " + spot.TitleZh + "\n" + spot.DescriptionZh
-                        : "[未勘察] 未知风物轶事点（坐标 " + spot.Tile.x + "," + spot.Tile.y + "）";
+                    string title = inspected
+                        ? "已勘察  ·  " + spot.TitleZh
+                        : "未勘察  ·  未知风物轶事点";
+                    string detail = inspected
+                        ? spot.DescriptionZh
+                        : "坐标 " + spot.Tile.x + "," + spot.Tile.y + "  ·  靠近后调查";
 
                     SpawnInfoRow(
                         "LoreRow_" + spot.Id,
                         rowIndex++,
                         rowHeight,
                         spacing,
-                        line,
-                        inspected ? new Color(0.16f, 0.22f, 0.18f, 0.90f) : new Color(0.12f, 0.13f, 0.17f, 0.86f));
+                        title,
+                        detail,
+                        inspected ? new Color(0.16f, 0.22f, 0.18f, 0.90f) : new Color(0.12f, 0.13f, 0.17f, 0.86f),
+                        inspected ? new Color(0.96f, 0.86f, 0.60f, 1f) : new Color(0.82f, 0.87f, 0.92f, 1f));
                 }
             }
         }
@@ -480,12 +499,15 @@ namespace Rpg.Runtime
                 return;
             }
 
+            Color fill = active
+                ? new Color(0.24f, 0.36f, 0.48f, 0.96f)
+                : new Color(0.14f, 0.16f, 0.21f, 0.86f);
+            btn.colors = RpgUiTheme.ButtonTint(fill);
             var img = btn.GetComponent<Image>();
             if (img != null)
             {
-                img.color = active
-                    ? new Color(0.24f, 0.36f, 0.48f, 0.96f)
-                    : new Color(0.14f, 0.16f, 0.21f, 0.86f);
+                img.color = Color.white;
+                img.canvasRenderer.SetColor(btn.colors.normalColor * btn.colors.colorMultiplier);
             }
         }
 
@@ -494,7 +516,10 @@ namespace Rpg.Runtime
             int index,
             float height,
             float spacing,
-            string label,
+            string title,
+            string detail,
+            Color titleColor,
+            Color detailColor,
             string buttonLabel,
             bool interactable,
             Action onClick)
@@ -510,29 +535,36 @@ namespace Rpg.Runtime
             rowGo.GetComponent<Image>().color = interactable
                 ? new Color(0.14f, 0.17f, 0.22f, 0.90f)
                 : new Color(0.12f, 0.12f, 0.16f, 0.82f);
+            rowGo.GetComponent<Image>().raycastTarget = false;
 
-            Vector2 labelAnchorMin = _isNarrowPortraitLayout ? new Vector2(0.025f, 0.06f) : new Vector2(0.02f, 0.06f);
-            Vector2 labelAnchorMax = _isNarrowPortraitLayout ? new Vector2(0.73f, 0.94f) : new Vector2(0.78f, 0.94f);
-            int labelFontSize = _isNarrowPortraitLayout ? 28 : 12;
-
-            Text text = CreateText(
+            int titleFontSize = _isNarrowPortraitLayout ? 54 : 18;
+            int detailFontSize = _isNarrowPortraitLayout ? 36 : 14;
+            Text titleText = CreateText(
                 rowGo.transform,
-                "Label",
-                labelAnchorMin, labelAnchorMax,
-                _font, labelFontSize, TextAnchor.MiddleLeft,
-                Color.white);
-            text.text = label;
+                "Title",
+                new Vector2(0.02f, 0.54f), new Vector2(0.78f, 0.96f),
+                titleFontSize, TextAnchor.MiddleLeft,
+                titleColor);
+            titleText.fontStyle = FontStyle.Bold;
+            titleText.text = title;
+
+            Text detailText = CreateText(
+                rowGo.transform,
+                "Detail",
+                new Vector2(0.02f, 0.05f), new Vector2(0.78f, 0.52f),
+                detailFontSize, TextAnchor.MiddleLeft,
+                detailColor);
+            detailText.text = detail;
 
             Vector2 btnAnchorMin = _isNarrowPortraitLayout ? new Vector2(0.75f, 0.18f) : new Vector2(0.80f, 0.14f);
             Vector2 btnAnchorMax = _isNarrowPortraitLayout ? new Vector2(0.975f, 0.82f) : new Vector2(0.98f, 0.86f);
-            int btnFontSize = _isNarrowPortraitLayout ? 28 : 12;
+            int btnFontSize = _isNarrowPortraitLayout ? 42 : 16;
 
             Button btn = CreateActionButton(
                 rowGo.transform,
                 "TrackButton",
                 btnAnchorMin, btnAnchorMax,
                 buttonLabel,
-                _font,
                 interactable,
                 onClick,
                 btnFontSize);
@@ -546,8 +578,10 @@ namespace Rpg.Runtime
             int index,
             float height,
             float spacing,
-            string label,
-            Color background)
+            string title,
+            string detail,
+            Color background,
+            Color titleColor)
         {
             var rowGo = new GameObject(name, typeof(RectTransform), typeof(Image));
             rowGo.transform.SetParent(_rowContainer, false);
@@ -558,15 +592,26 @@ namespace Rpg.Runtime
             rect.anchoredPosition = new Vector2(0f, -(index * (height + spacing)));
             rect.sizeDelta = new Vector2(0f, height);
             rowGo.GetComponent<Image>().color = background;
+            rowGo.GetComponent<Image>().raycastTarget = false;
 
-            int labelFontSize = _isNarrowPortraitLayout ? 28 : 12;
-            Text text = CreateText(
+            int titleFontSize = _isNarrowPortraitLayout ? 54 : 18;
+            int detailFontSize = _isNarrowPortraitLayout ? 36 : 14;
+            Text titleText = CreateText(
                 rowGo.transform,
-                "Label",
-                new Vector2(0.025f, 0.06f), new Vector2(0.975f, 0.94f),
-                _font, labelFontSize, TextAnchor.MiddleLeft,
-                Color.white);
-            text.text = label;
+                "Title",
+                new Vector2(0.025f, 0.54f), new Vector2(0.975f, 0.96f),
+                titleFontSize, TextAnchor.MiddleLeft,
+                titleColor);
+            titleText.fontStyle = FontStyle.Bold;
+            titleText.text = title;
+
+            Text detailText = CreateText(
+                rowGo.transform,
+                "Detail",
+                new Vector2(0.025f, 0.05f), new Vector2(0.975f, 0.52f),
+                detailFontSize, TextAnchor.MiddleLeft,
+                new Color(0.86f, 0.90f, 0.94f, 1f));
+            detailText.text = detail;
 
             _spawnedRows.Add(rowGo);
         }
@@ -617,6 +662,14 @@ namespace Rpg.Runtime
             rect.offsetMax = Vector2.zero;
         }
 
+        private static void SetTextFontSize(Text text, int fontSize)
+        {
+            if (text == null)
+                return;
+            text.fontSize = fontSize;
+            text.resizeTextMaxSize = fontSize;
+        }
+
         private static void SetButtonFontSize(Button button, int fontSize)
         {
             if (button == null)
@@ -628,6 +681,7 @@ namespace Rpg.Runtime
             if (txt != null)
             {
                 txt.fontSize = fontSize;
+                txt.resizeTextMaxSize = fontSize;
             }
         }
 
@@ -658,24 +712,21 @@ namespace Rpg.Runtime
             string name,
             Vector2 anchorMin,
             Vector2 anchorMax,
-            Font font,
             int fontSize,
             TextAnchor alignment,
             Color color)
         {
-            var go = new GameObject(name, typeof(RectTransform), typeof(Text));
-            go.transform.SetParent(parent, false);
-            var rect = go.GetComponent<RectTransform>();
+            Text text = RpgUiTheme.CreateLabel(parent, fontSize, Vector2.zero, Vector2.zero, color);
+            text.gameObject.name = name;
+            var rect = text.rectTransform;
             rect.anchorMin = anchorMin;
             rect.anchorMax = anchorMax;
             rect.offsetMin = Vector2.zero;
             rect.offsetMax = Vector2.zero;
-
-            var text = go.GetComponent<Text>();
-            text.font = font;
-            text.fontSize = fontSize;
             text.alignment = alignment;
-            text.color = color;
+            text.horizontalOverflow = HorizontalWrapMode.Wrap;
+            text.verticalOverflow = VerticalWrapMode.Truncate;
+            text.raycastTarget = false;
             return text;
         }
 
@@ -685,23 +736,25 @@ namespace Rpg.Runtime
             Vector2 anchorMin,
             Vector2 anchorMax,
             string label,
-            Font font,
             bool interactable,
             Action onClick,
-            int fontSize = 12)
+            int fontSize = 16)
         {
-            var go = new GameObject(name, typeof(RectTransform), typeof(Image), typeof(Button));
-            go.transform.SetParent(parent, false);
-            var rect = go.GetComponent<RectTransform>();
-            rect.anchorMin = anchorMin;
-            rect.anchorMax = anchorMax;
-            rect.offsetMin = Vector2.zero;
-            rect.offsetMax = Vector2.zero;
-            go.GetComponent<Image>().color = interactable
+            Color fill = interactable
                 ? new Color(0.22f, 0.30f, 0.42f, 0.95f)
                 : new Color(0.16f, 0.17f, 0.20f, 0.68f);
-
-            var btn = go.GetComponent<Button>();
+            Color ink = interactable ? Color.white : new Color(0.55f, 0.57f, 0.62f, 1f);
+            Button btn = RpgUiTheme.CreateButton(
+                parent, name, Vector2.zero, Vector2.zero, fontSize,
+                out Text labelText, fill, ink);
+            var rect = btn.GetComponent<RectTransform>();
+            rect.anchorMin = anchorMin;
+            rect.anchorMax = anchorMax;
+            rect.anchoredPosition = Vector2.zero;
+            rect.sizeDelta = Vector2.zero;
+            rect.offsetMin = Vector2.zero;
+            rect.offsetMax = Vector2.zero;
+            labelText.gameObject.name = "Text";
             btn.interactable = interactable;
             if (onClick != null)
             {
@@ -713,13 +766,6 @@ namespace Rpg.Runtime
                 });
             }
 
-            Text txt = CreateText(
-                go.transform,
-                "Text",
-                Vector2.zero, Vector2.one,
-                font, fontSize, TextAnchor.MiddleCenter,
-                interactable ? Color.white : new Color(0.55f, 0.57f, 0.62f, 1f));
-            txt.text = label;
             return btn;
         }
     }

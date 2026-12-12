@@ -42,6 +42,8 @@ namespace Rpg.Tests.Editor
                                 if (string.IsNullOrEmpty(label.text))
                                     continue;
                                 Assert.AreSame(font, label.font, spec.MapId + ":" + label.name);
+                                Assert.IsFalse(label.raycastTarget, spec.MapId + ":" + label.name);
+                                Assert.IsTrue(label.resizeTextForBestFit, spec.MapId + ":" + label.name);
                                 hasDiscoveredEntry |= label.text.StartsWith("[已打听]") || label.text.StartsWith("[已勘察]");
                                 hasUnknownEntry |= label.text.StartsWith("[未打听]") || label.text.StartsWith("[未勘察]");
                             }
@@ -54,6 +56,122 @@ namespace Rpg.Tests.Editor
                 {
                     Object.DestroyImmediate(root);
                 }
+            }
+        }
+
+        [Test]
+        public void RumorAndLoreHudPanel_UsesReadableLandscapeAndPortraitHierarchy()
+        {
+            var root = new GameObject("RumorLoreResponsiveLayoutRoot");
+            var cameraObject = new GameObject("RumorLore portrait evidence camera", typeof(Camera));
+            var portrait = RenderTexture.GetTemporary(320, 800, 24);
+            try
+            {
+                using (var boot = new RpgMapSceneBootstrapper(
+                    initialMapId: RpgWorldMapId.EchoWell,
+                    overrideTileSlices: new Sprite[] { null }))
+                using (var panel = new RpgMapFieldRumorAndLoreHudPanel(root.transform, boot))
+                {
+                    Assert.IsTrue(panel.Show());
+                    var canvas = root.transform.Find("MapFieldRumorAndLoreHudPanel").GetComponent<Canvas>();
+                    var modal = (RectTransform)canvas.transform.Find("RumorLoreModalBox");
+                    var rows = (RectTransform)modal.Find("RumorLoreRows");
+                    var firstNpc = RpgMapLivingWorldCatalog.GetFieldNpcs(RpgWorldMapId.EchoWell)[0];
+                    var firstRow = (RectTransform)rows.Find("RumorRow_" + firstNpc.Id);
+                    var title = firstRow.Find("Title").GetComponent<Text>();
+                    var detail = firstRow.Find("Detail").GetComponent<Text>();
+                    var button = firstRow.Find("TrackButton").GetComponent<Button>();
+                    var buttonLabel = button.GetComponentInChildren<Text>(true);
+
+                    panel.ApplyLayoutForViewportAspect(16f / 9f);
+                    Canvas.ForceUpdateCanvases();
+                    Assert.AreEqual(new Vector2(960f, 540f),
+                        canvas.GetComponent<CanvasScaler>().referenceResolution);
+                    Assert.AreEqual(new Vector2(900f, 500f), modal.sizeDelta);
+                    Assert.AreEqual(42f, firstRow.rect.height);
+                    Assert.AreEqual(18, title.fontSize);
+                    Assert.AreEqual(14, detail.fontSize);
+                    Assert.AreEqual(16, buttonLabel.fontSize);
+                    Assert.GreaterOrEqual(rows.rect.height, 6f * 42f + 5f * 5f);
+
+                    panel.ApplyLayoutForViewportAspect(320f / 800f);
+                    Canvas.ForceUpdateCanvases();
+                    Assert.AreEqual(new Vector2(900f, 2250f), modal.sizeDelta);
+                    Assert.AreEqual(180f, firstRow.rect.height);
+                    Assert.AreEqual(66, modal.Find("HeaderLabel").GetComponent<Text>().fontSize);
+                    Assert.AreEqual(48, modal.Find("ProgressLabel").GetComponent<Text>().fontSize);
+                    Assert.AreEqual(54, title.fontSize);
+                    Assert.AreEqual(36, detail.fontSize);
+                    Assert.AreEqual(42, buttonLabel.fontSize);
+                    Assert.IsFalse(title.raycastTarget);
+                    Assert.IsFalse(detail.raycastTarget);
+                    Assert.IsTrue(title.resizeTextForBestFit);
+                    Assert.IsTrue(detail.resizeTextForBestFit);
+                    Assert.GreaterOrEqual(rows.rect.height, 6f * 180f + 5f * 20f);
+
+                    Camera camera = cameraObject.GetComponent<Camera>();
+                    camera.enabled = false;
+                    camera.targetTexture = portrait;
+                    canvas.renderMode = RenderMode.ScreenSpaceCamera;
+                    canvas.worldCamera = camera;
+                    canvas.planeDistance = 1f;
+                    Canvas.ForceUpdateCanvases();
+                    SaveRumorPortrait(camera, portrait, modal, "map-rumor-lore-EchoWell-FieldRumors-portrait-zh.png");
+
+                    Assert.IsTrue(panel.TrySelectTab(RpgMapRumorLoreTab.StorySpots));
+                    Canvas.ForceUpdateCanvases();
+                    SaveRumorPortrait(camera, portrait, modal, "map-rumor-lore-EchoWell-StorySpots-portrait-zh.png");
+                }
+            }
+            finally
+            {
+                RenderTexture.ReleaseTemporary(portrait);
+                Object.DestroyImmediate(cameraObject);
+                Object.DestroyImmediate(root);
+            }
+        }
+
+        private static void SaveRumorPortrait(
+            Camera camera,
+            RenderTexture target,
+            RectTransform modal,
+            string fileName)
+        {
+            if (SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.Null)
+                return;
+
+            camera.clearFlags = CameraClearFlags.SolidColor;
+            camera.backgroundColor = Color.black;
+            camera.orthographic = true;
+            camera.transform.position = new Vector3(0f, 0f, -10f);
+            var previous = RenderTexture.active;
+            var pixels = new Texture2D(target.width, target.height, TextureFormat.RGB24, false);
+            try
+            {
+                camera.Render();
+                var corners = new Vector3[4];
+                modal.GetWorldCorners(corners);
+                var lower = camera.WorldToViewportPoint(corners[0]);
+                var upper = camera.WorldToViewportPoint(corners[2]);
+                Assert.That(lower.x, Is.GreaterThanOrEqualTo(0f));
+                Assert.That(upper.x, Is.LessThanOrEqualTo(1f));
+                Assert.That(lower.y, Is.GreaterThanOrEqualTo(0f));
+                Assert.That(upper.y, Is.LessThanOrEqualTo(1f));
+
+                RenderTexture.active = target;
+                pixels.ReadPixels(new Rect(0f, 0f, target.width, target.height), 0, 0);
+                pixels.Apply();
+                Color center = pixels.GetPixel(160, 400);
+                Assert.That(center.r + center.g + center.b, Is.GreaterThan(0.05f),
+                    "Portrait evidence must contain the live rumor/lore panel, not a black render target.");
+                const string folder = "artifacts/p0/story";
+                System.IO.Directory.CreateDirectory(folder);
+                System.IO.File.WriteAllBytes(System.IO.Path.Combine(folder, fileName), pixels.EncodeToPNG());
+            }
+            finally
+            {
+                RenderTexture.active = previous;
+                Object.DestroyImmediate(pixels);
             }
         }
 
