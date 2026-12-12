@@ -268,5 +268,33 @@ namespace Rpg.Tests.Editor
         {
             return new M01WestLaneView(root.transform, identity, prompted, done);
         }
+
+        [Test]
+        public void OnLocationPortraitNextCaptionStaysReadableWithoutOverlappingBody()
+        {
+            view = new M01WestLaneView(root.transform, M00RollCallOutcome.AnsweredThird,
+                true, _ => { }, onLocation: true);
+            Assert.That(view.Pager, Is.Not.Null);
+            var nextRect = (RectTransform)view.Pager.NextButton.transform;
+            var nextLabel = view.Pager.NextButton.GetComponentInChildren<Text>(true);
+            Assert.That(nextLabel, Is.Not.Null);
+
+            view.LayoutForViewportAspect(320f / 800f);
+            Assert.That(view.Pager.ReserveNextControlFooter, Is.True);
+            Assert.That(nextLabel.fontSize, Is.EqualTo(24));
+            Assert.That(nextLabel.resizeTextForBestFit, Is.False);
+            Assert.That(nextRect.sizeDelta.x, Is.GreaterThanOrEqualTo(124f));
+            Assert.That(nextRect.sizeDelta.y, Is.GreaterThanOrEqualTo(36f));
+
+            var printed = view.Pager.PageText.rectTransform;
+            Assert.That(nextRect.anchoredPosition.y + nextRect.rect.height * (1f - nextRect.pivot.y),
+                Is.LessThan(printed.anchoredPosition.y - printed.rect.height * printed.pivot.y));
+
+            view.LayoutForViewportAspect(16f / 9f);
+            Assert.That(view.Pager.ReserveNextControlFooter, Is.False);
+            Assert.That(nextLabel.fontSize, Is.EqualTo(14));
+            Assert.That(nextLabel.resizeTextForBestFit, Is.True);
+            Assert.That(nextRect.sizeDelta, Is.EqualTo(new Vector2(64f, 26f)));
+        }
     }
 }
