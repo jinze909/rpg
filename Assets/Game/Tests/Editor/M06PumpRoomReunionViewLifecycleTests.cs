@@ -192,6 +192,7 @@ namespace Rpg.Tests.Editor
             var root = new GameObject("M06 reunion portrait regression");
             string savedLanguage = RpgUiLocalization.Language;
             M06PumpRoomReunionView view = null;
+            using (new ChoiceConsequencesSetting(true))
             try
             {
                 RpgUiLocalization.SetLanguage(chinese ? RpgUiLocalization.Chinese : RpgUiLocalization.English);
@@ -423,6 +424,78 @@ namespace Rpg.Tests.Editor
                 Canvas.ForceUpdateCanvases();
                 if (target != null) RenderTexture.ReleaseTemporary(target);
                 UnityEngine.Object.DestroyImmediate(probeObject);
+            }
+        }
+
+        [Test]
+        public void ChoiceConsequencesToggleControlsFourRescuePlanLabelsInPortraitAndLandscape()
+        {
+            var root = new GameObject("M06 choice consequences toggle");
+            string savedLanguage = RpgUiLocalization.Language;
+            M06PumpRoomReunionView view = null;
+            using (new ChoiceConsequencesSetting(false))
+            {
+                try
+                {
+                    var session = CreateSession();
+                    view = new M06PumpRoomReunionView(root.transform, session, _ => { });
+                    session.AnswerVesselBriefing(M06ReunionGreeting.ComeToBringYouBack);
+                    session.WitnessPumpRoomAndInspection();
+                    session.HearOulinRetaliationTruth();
+                    session.RespondToShen(M06ShenResponse.HelpRepairValve);
+                    view.Refresh();
+                    view.Pager.FinishAll();
+
+                    var buttons = new[]
+                    {
+                        view.OfficialHandoverButton,
+                        view.CargoCoverButton,
+                        view.MinerShutdownButton,
+                        view.ForceBreakoutButton
+                    };
+                    Text Label(int i) => buttons[i].GetComponentInChildren<Text>(true);
+
+                    // Portrait, default off: clean single-line action labels without parentheses or newline split.
+                    view.LayoutForViewportAspect(320f / 800f);
+                    RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                    Assert.That(Label(0).text, Is.EqualTo("凭伊蕾的副本走移交"));
+                    Assert.That(Label(1).text, Is.EqualTo("人藏盐箱走货船"));
+                    Assert.That(Label(2).text, Is.EqualTo("先撤五百人，停泵三小时"));
+                    Assert.That(Label(3).text, Is.EqualTo("武装夺栈桥"));
+
+                    RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                    Assert.That(Label(0).text, Is.EqualTo("Legal release via Yi Lei"));
+                    Assert.That(Label(1).text, Is.EqualTo("Hide them in salt crates"));
+                    Assert.That(Label(2).text, Is.EqualTo("Shut the pump 3 hours"));
+                    Assert.That(Label(3).text, Is.EqualTo("Seize the pier"));
+
+                    // Toggle on in portrait: splits cleanly onto two lines at the consequence parenthetical.
+                    RpgChoiceConsequences.Set(true);
+                    Assert.That(Label(0).text, Is.EqualTo("Legal release via Yi Lei\n(slow, costly)"));
+                    Assert.That(Label(1).text, Is.EqualTo("Hide them in salt crates\n(freight lost)"));
+                    Assert.That(Label(2).text, Is.EqualTo("Shut the pump 3 hours\n(500 move up)"));
+                    Assert.That(Label(3).text, Is.EqualTo("Seize the pier\n(wreckage, wounded)"));
+
+                    RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                    Assert.That(Label(0).text, Is.EqualTo("凭伊蕾的副本走移交\n（慢，补给账涨）"));
+                    Assert.That(Label(1).text, Is.EqualTo("人藏盐箱走货船\n（让出运费）"));
+                    Assert.That(Label(2).text, Is.EqualTo("先撤五百人，停泵三小时\n（检修费）"));
+                    Assert.That(Label(3).text, Is.EqualTo("武装夺栈桥\n（码头毁，有人伤）"));
+
+                    // Landscape keeps single-line parenthetical when on and hides it when toggled off.
+                    view.LayoutForViewportAspect(16f / 9f);
+                    Assert.That(Label(0).text, Is.EqualTo("凭伊蕾的副本走移交（慢，补给账涨）"));
+                    Assert.That(Label(3).text, Is.EqualTo("武装夺栈桥（码头毁，有人伤）"));
+                    RpgChoiceConsequences.Set(false);
+                    Assert.That(Label(0).text, Is.EqualTo("凭伊蕾的副本走移交"));
+                    Assert.That(Label(3).text, Is.EqualTo("武装夺栈桥"));
+                }
+                finally
+                {
+                    view?.Dispose();
+                    RpgUiLocalization.SetLanguage(savedLanguage);
+                    UnityEngine.Object.DestroyImmediate(root);
+                }
             }
         }
     }
