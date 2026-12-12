@@ -494,6 +494,33 @@ def check_budget() -> list[str]:
     return out
 
 
+# production/KNOWN_ISSUES.md is opened by nearly every agent run, so closed
+# entries cost context on every task. An entry whose heading ends in a closed
+# status moves verbatim, evidence included, to KNOWN_ISSUES_CLOSED.md.
+KNOWN_ISSUES = "production/KNOWN_ISSUES.md"
+KNOWN_ISSUES_CLOSED = "production/KNOWN_ISSUES_CLOSED.md"
+CLOSED_STATUS = re.compile(r"^(?:\d{4}-\d{2}-\d{2}\s*)?(?:已?关闭|已修复?|清理完成|closed|fixed)$", re.I)
+
+
+def known_issue_closed(heading: str) -> bool:
+    """True when the heading's last parenthetical ends in a closed status, e.g. "（2026-12-09，2026-12-12 关闭）"."""
+    m = re.search(r"[（(]([^（）()]*)[）)]\s*$", heading)
+    if not m:
+        return False
+    last = re.split(r"[，,;；]", m.group(1))[-1].strip()
+    return bool(CLOSED_STATUS.match(last))
+
+
+def check_known_issues() -> list[str]:
+    if not (ROOT / KNOWN_ISSUES).exists():
+        return []
+    out = []
+    for line in read(KNOWN_ISSUES).splitlines():
+        if line.startswith("## ") and known_issue_closed(line[3:]):
+            out.append(f"knownissues: '{line[3:].split(' ')[0]}' is closed; move the entry verbatim to {KNOWN_ISSUES_CLOSED}")
+    return out
+
+
 LINK = re.compile(r"(?<!!)\[[^\]]*\]\(([^)\s]+)(?:\s+\"[^\"]*\")?\)")
 HEADING = re.compile(r"^ {0,3}#{1,6}[ \t]+(.*?)[ \t]*#*[ \t]*$")
 
@@ -574,6 +601,7 @@ CHECKS = {
     "narrative": check_superseded,
     "agents": check_agents_and_skills,
     "budget": check_budget,
+    "knownissues": check_known_issues,
     "links": check_links,
 }
 
