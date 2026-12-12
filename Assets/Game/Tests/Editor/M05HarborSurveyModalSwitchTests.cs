@@ -1,9 +1,12 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using NUnit.Framework;
 using Rpg.Runtime;
+using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.TestTools;
 
 namespace Rpg.Tests.Editor
 {
@@ -64,22 +67,31 @@ namespace Rpg.Tests.Editor
             scene.Tick(0f);
         }
 
-        [Test]
-        public void SurveyModalHotkeysSwitchAnOpenJournalWithoutResumingMovement()
+        [UnityTest]
+        public IEnumerator SurveyModalHotkeysSwitchAnOpenJournalWithoutResumingMovement()
         {
+            EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            yield return new EnterPlayMode(expectDomainReload: true);
+            yield return null;
+
+            // InputTestFixture requires Play Mode with a fresh domain so it
+            // owns the input runtime before RpgInputAdapter loads RpgControls.
             var input = new InputTestFixture();
             input.Setup();
-            GameObject root = new GameObject("M05 survey modal-switch regression");
-            GameObject cameraObject = new GameObject("M05 survey modal-switch camera", typeof(Camera));
-            Camera camera = cameraObject.GetComponent<Camera>();
-            camera.orthographic = true;
-
-            var values = new Dictionary<string, int>();
-            Func<string, int> read = Reader(values);
-            Action<string, int> write = (key, value) => values[key] = value;
+            GameObject root = null;
+            GameObject cameraObject = null;
             M05RedSaltHarborSceneHost scene = null;
             try
             {
+                root = new GameObject("M05 survey modal-switch regression");
+                cameraObject = new GameObject("M05 survey modal-switch camera", typeof(Camera));
+                Camera camera = cameraObject.GetComponent<Camera>();
+                camera.orthographic = true;
+
+                var values = new Dictionary<string, int>();
+                Func<string, int> read = Reader(values);
+                Action<string, int> write = (key, value) => values[key] = value;
+
                 Keyboard keyboard = InputSystem.AddDevice<Keyboard>();
                 SeedVerifiedLanding(read, write);
                 scene = new M05RedSaltHarborSceneHost(
@@ -118,10 +130,11 @@ namespace Rpg.Tests.Editor
             finally
             {
                 scene?.Dispose();
-                if (root != null) UnityEngine.Object.DestroyImmediate(root);
-                if (cameraObject != null) UnityEngine.Object.DestroyImmediate(cameraObject);
+                if (root != null) UnityEngine.Object.Destroy(root);
+                if (cameraObject != null) UnityEngine.Object.Destroy(cameraObject);
                 input.TearDown();
             }
+            yield return new ExitPlayMode();
         }
     }
 }
