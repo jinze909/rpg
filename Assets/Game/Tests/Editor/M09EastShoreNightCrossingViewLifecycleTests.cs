@@ -383,6 +383,12 @@ namespace Rpg.Tests.Editor
                 // Restore 16:9 legacy geometry and verify all exact legacy metrics.
                 view.LayoutForViewportAspect(16f / 9f);
                 view.Pager.FinishAll();
+                var legacyNextLabel = view.Pager.NextButton.GetComponentInChildren<Text>();
+                Assert.That(legacyNextLabel.fontSize, Is.EqualTo(14));
+                Assert.That(legacyNextLabel.resizeTextMaxSize, Is.EqualTo(14));
+                Assert.That(legacyNextLabel.resizeTextForBestFit, Is.True);
+                Assert.That(legacyNextLabel.rectTransform.offsetMin, Is.EqualTo(new Vector2(10f, 2f)));
+                Assert.That(legacyNextLabel.rectTransform.offsetMax, Is.EqualTo(new Vector2(-10f, -2f)));
                 Assert.That(view.Panel.sizeDelta, Is.EqualTo(new Vector2(904f, 248f)));
                 Assert.That(view.Pager.PageText.fontSize, Is.EqualTo(15));
                 Assert.That(((RectTransform)choices[0].transform).sizeDelta, Is.EqualTo(new Vector2(270f, 36f)));
@@ -409,7 +415,11 @@ namespace Rpg.Tests.Editor
                 var nextRect = (RectTransform)next.transform;
                 var copy = view.Pager.PageText.rectTransform;
                 Assert.That(nextRect.sizeDelta, Is.EqualTo(new Vector2(124f, 38f)));
-                Assert.That(next.GetComponentInChildren<Text>().fontSize, Is.EqualTo(24));
+                var nextLabel = next.GetComponentInChildren<Text>();
+                Assert.That(nextLabel.fontSize, Is.EqualTo(24));
+                Assert.That(nextLabel.resizeTextForBestFit, Is.False);
+                Assert.That(nextLabel.rectTransform.offsetMin, Is.EqualTo(new Vector2(6f, 1f)));
+                Assert.That(nextLabel.rectTransform.offsetMax, Is.EqualTo(new Vector2(-6f, -1f)));
                 Assert.That(nextRect.anchoredPosition.y + nextRect.rect.height / 2f,
                     Is.LessThan(copy.anchoredPosition.y - copy.rect.height / 2f));
                 Assert.That(view.FinishButton.GetComponent<CanvasGroup>().blocksRaycasts, Is.False);

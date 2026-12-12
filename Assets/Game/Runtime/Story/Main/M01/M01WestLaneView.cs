@@ -323,8 +323,6 @@ namespace Rpg.Runtime
 
             foreach (Button choice in choices)
                 choice.gameObject.SetActive(Stage == M01WestLaneStage.ChoosingPension);
-            if (choicePanel != null)
-                choicePanel.gameObject.SetActive(Stage == M01WestLaneStage.ChoosingPension);
             for (int i = 0; i < choiceLabels.Length; i++)
                 choiceLabels[i].font = font;
 
@@ -394,6 +392,14 @@ namespace Rpg.Runtime
                     break;
                 default:
                     throw new InvalidOperationException("Unknown West Lane scene stage.");
+            }
+            if (choicePanel != null)
+            {
+                // Choices are separate siblings. Hiding their controls alone
+                // used to leave a blank opaque plate over West Lane while pages remain.
+                pager?.Sync();
+                choicePanel.gameObject.SetActive(Stage == M01WestLaneStage.ChoosingPension &&
+                    (pager == null || !pager.HasMorePages));
             }
         }
 
