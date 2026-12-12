@@ -153,10 +153,13 @@ namespace Rpg.Tests.Editor
             yield return null;
 
             GameObject owner = null;
+            var input = new InputTestFixture();
+            input.Setup();
             GameObject failedOwner = null;
             GameObject noShipOwner = null;
             try
             {
+                Keyboard keyboard = InputSystem.AddDevice<Keyboard>();
                 EditorSceneManager.LoadSceneInPlayMode(
                     "Assets/Game/Scenes/Bootstrap.unity",
                     new LoadSceneParameters(LoadSceneMode.Single));
@@ -256,6 +259,7 @@ namespace Rpg.Tests.Editor
                 Assert.That(savedLanding.Value.ReceiverMet, Is.True);
 
                 RedSaltHarborExplorationHost harbor = redSalt.Exploration;
+                yield return SurveyOuterBerth(redSalt, input, keyboard, read);
                 VisitHarbor(harbor, 50.5f, 26.5f);
                 ReadThrough(harbor.ActiveSeranView.Pager);
                 harbor.ActiveSeranView.TakeButton.onClick.Invoke();
@@ -481,6 +485,7 @@ namespace Rpg.Tests.Editor
                 if (owner != null) UnityEngine.Object.Destroy(owner);
                 if (failedOwner != null) UnityEngine.Object.Destroy(failedOwner);
                 if (noShipOwner != null) UnityEngine.Object.Destroy(noShipOwner);
+                input.TearDown();
             }
             yield return new ExitPlayMode();
         }
@@ -745,6 +750,89 @@ namespace Rpg.Tests.Editor
             input.Press(keyboard.eKey);
             yield return null;
             input.Release(keyboard.eKey);
+            yield return null;
+        }
+
+        private static IEnumerator SurveyOuterBerth(M05RedSaltHarborSceneHost scene,
+            InputTestFixture input, Keyboard keyboard, Func<string, int> read)
+        {
+            // Feed the real action maps to the live scene with deterministic
+            // movement durations. No teleport, synthesized quest or second save.
+            void Press(Key key, float seconds = 0f)
+            {
+                input.Press(keyboard[key]);
+                InputSystem.Update();
+                scene.Tick(seconds);
+                input.Release(keyboard[key]);
+                InputSystem.Update();
+                scene.Tick(0f);
+            }
+
+            const string quest = "q.rsh.secure-tender-mooring";
+            string progress = RpgMapExplorationTracker.QuestProgressKey(quest);
+            string reward = RpgWorldOrkExplorationBridge.QuestRewardedKey(quest);
+            var harbor = scene.Exploration;
+            var rig = scene.CameraRig;
+            Press(Key.D, 6f / harbor.Explorer.MoveSpeedTilesPerSecond);
+            Vector2 pier = harbor.PlayerPosition;
+            Assert.That(pier.x, Is.EqualTo(22.5f).Within(0.01f));
+            Press(Key.E);
+            var world = scene.ActiveSurvey;
+            Assert.That(world, Is.Not.Null);
+            Assert.That(world.CurrentMapId, Is.EqualTo(RpgWorldMapId.RedSaltHarbor));
+            Assert.That(RpgInputAdapter.IsWorldMapContextActive, Is.True);
+            Assert.That(harbor.HeroVisual.ActorObject.activeInHierarchy, Is.False);
+            Assert.That(harbor.TryInteractAtCurrentPosition(), Is.False);
+            Assert.That(read(progress), Is.Zero);
+            Assert.That(read(RpgMapExplorationTracker.MarkerDiscoveryKey("rsh.outer-berth")), Is.EqualTo(1));
+            var hero = world.Host.HeroVisual.ActorObject.transform;
+            yield return null;
+            yield return new WaitForEndOfFrame();
+            CaptureStoryGameView(world.Host.ChunkRenderer.RootObject.transform.parent,
+                "m05-outer-berth-survey.png", hero.position, "", false);
+
+            Press(Key.J);
+            Assert.That(world.JournalPanel.IsVisible, Is.True);
+            Assert.That(world.JournalPanel.TryClickTrackQuest(quest), Is.True);
+            Assert.That(world.Host.Tracker.TrackedQuestId, Is.EqualTo(quest));
+            Vector2 spawn = world.Host.PlayerPosition;
+            Press(Key.A, 0.5f);
+            Assert.That(world.Host.PlayerPosition, Is.EqualTo(spawn), "Journal owns the input.");
+            yield return null;
+            yield return new WaitForEndOfFrame();
+            CaptureStoryGameView(world.Host.ChunkRenderer.RootObject.transform.parent,
+                "m05-outer-berth-journal.png", hero.position, "", false);
+            Press(Key.Escape);
+            Assert.That(world.JournalPanel.IsVisible, Is.False);
+            Assert.That(scene.ActiveSurvey, Is.SameAs(world));
+
+            Press(Key.E);
+            Assert.That(read(progress), Is.Zero, "Being in the discovery radius is insufficient.");
+            Press(Key.A, 5f / world.Host.BaseMoveSpeed);
+            Press(Key.E);
+            Press(Key.E);
+            Assert.That(read(progress), Is.EqualTo(1), "The west post cannot secure the stern.");
+            Assert.That(read(reward), Is.Zero);
+            Press(Key.D, 10f / world.Host.BaseMoveSpeed);
+            Press(Key.E);
+            Assert.That(read(progress), Is.EqualTo(2));
+            Assert.That(read(reward), Is.EqualTo(1));
+            Press(Key.Escape);
+            Assert.That(world.IsDisposed, Is.True);
+            Assert.That(scene.ActiveSurvey, Is.Null);
+            Assert.That(harbor.HeroVisual.ActorObject.activeInHierarchy, Is.True);
+            Assert.That(scene.CameraRig, Is.SameAs(rig));
+            Assert.That(harbor.PlayerPosition, Is.EqualTo(pier));
+            Assert.That(RpgInputAdapter.IsGameplayContextActive, Is.True);
+            yield return null;
+            Assert.That(Vector2.Distance(rig.FramingTarget.position, pier), Is.LessThan(0.1f));
+            Press(Key.E);
+            Assert.That(scene.ActiveSurvey.Host.Tracker.GetQuestState(quest),
+                Is.EqualTo(RpgLandmarkQuestState.Completed));
+            Assert.That(scene.ActiveSurvey.Host.Bridge.IsQuestRewarded(quest), Is.True);
+            Press(Key.Escape);
+            Assert.That(read(M05LettersFacts.DecisionKey), Is.Zero);
+            Assert.That(read(M05HarborVisitFacts.VisitedMaskKey), Is.Zero);
             yield return null;
         }
 

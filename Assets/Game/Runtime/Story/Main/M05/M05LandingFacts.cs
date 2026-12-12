@@ -252,6 +252,15 @@ namespace Rpg.Runtime
             setInt(ReadyBerthsKey, 0);
             setInt(TenderArrivedKey, 0);
             setInt(ReceiverMetKey, 0);
+            // Only the outer harbor is visited on this leg. Never reset the
+            // other regions or the monotonic arrival identity here.
+            foreach (var marker in RpgWorldLandmarkCatalog.GetMarkers(RpgWorldMapId.RedSaltHarbor))
+                setInt(RpgMapExplorationTracker.MarkerDiscoveryKey(marker.Id), 0);
+            foreach (var quest in RpgWorldLandmarkCatalog.GetQuests(RpgWorldMapId.RedSaltHarbor))
+            {
+                setInt(RpgMapExplorationTracker.QuestProgressKey(quest.QuestId), 0);
+                setInt(RpgWorldOrkExplorationBridge.QuestRewardedKey(quest.QuestId), 0);
+            }
             return true;
         }
 

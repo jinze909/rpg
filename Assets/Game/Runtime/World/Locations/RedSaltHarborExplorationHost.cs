@@ -24,6 +24,7 @@ namespace Rpg.Runtime
         private readonly Func<string, int> getInt;
         private readonly Action<string, int> setInt;
         private readonly M05LandingReport? observedLanding;
+        private readonly Func<bool> openSurvey;
         private readonly RedSaltHarborMapLayout layout;
         private readonly RpgLargeMapChunkRenderer chunkRenderer;
         private readonly RpgMapDecorRenderer decorRenderer;
@@ -78,13 +79,15 @@ namespace Rpg.Runtime
             Func<string, int> getInt,
             Action<string, int> setInt,
             M05LandingReport? observedLanding = null,
-            Sprite[] harborTileSlices = null)
+            Sprite[] harborTileSlices = null,
+            Func<bool> openSurvey = null)
         {
             if (parent == null) throw new ArgumentNullException(nameof(parent));
             this.parent = parent;
             this.getInt = getInt ?? throw new ArgumentNullException(nameof(getInt));
             this.setInt = setInt ?? throw new ArgumentNullException(nameof(setInt));
             this.observedLanding = observedLanding;
+            this.openSurvey = openSurvey;
 
             RpgPixelArtManifest manifest = RpgPixelArtManifest.LoadDefault();
             layout = RedSaltHarborMapLayout.Build();
@@ -216,7 +219,7 @@ namespace Rpg.Runtime
 
         public bool StepExploration(Vector2 moveInput, float deltaTime)
         {
-            if (disposed || parent == null)
+            if (disposed || parent == null || !parent.gameObject.activeInHierarchy)
                 return false;
             PruneDisposedDialogueViews();
             if (IsDialogueOpen)
@@ -266,7 +269,7 @@ namespace Rpg.Runtime
 
         public bool TryInteractAtCurrentPosition()
         {
-            if (disposed || parent == null)
+            if (disposed || parent == null || !parent.gameObject.activeInHierarchy)
                 return false;
             PruneDisposedDialogueViews();
             if (IsDialogueOpen)
@@ -277,7 +280,7 @@ namespace Rpg.Runtime
             switch (trigger.Id)
             {
                 case "m05.landing-check":
-                    return TryOpenLandingCheck();
+                    return CanSurvey ? openSurvey() : TryOpenLandingCheck();
                 case "m05.seran-letters":
                     return TryOpenSeranLetters();
                 case "m05.repair-stall":
@@ -468,12 +471,14 @@ namespace Rpg.Runtime
             return true;
         }
 
+        private bool CanSurvey => openSurvey != null && HasVerifiedLanding() && !HarborWalkCompleted;
+
         private bool CanOfferPrompt(string id)
         {
             switch (id)
             {
                 case "m05.landing-check":
-                    return CanConfirmObservedLanding();
+                    return CanSurvey || CanConfirmObservedLanding();
                 case "m05.seran-letters":
                     return HasVerifiedLanding() &&
                         getInt(M05LettersFacts.DecisionKey) == 0;
@@ -624,11 +629,13 @@ namespace Rpg.Runtime
             netSparkleEffects.Add(effect);
         }
 
-        private static string FormatTriggerPrompt(string triggerId, bool zh)
+        private string FormatTriggerPrompt(string triggerId, bool zh)
         {
             switch (triggerId)
             {
                 case "m05.landing-check":
+                    if (CanSurvey)
+                        return zh ? "去大港区看看小艇的系缆（可选）" : "Explore the harbor and check the moorings (optional)";
                     return zh ? "核查靠岸与驳船运力" : "Verify Landing & Berth";
                 case "m05.seran-letters":
                     return zh ? "与瑟兰老人对话（八封家书）" : "Speak with Seran Courier";

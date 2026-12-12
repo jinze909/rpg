@@ -70,6 +70,20 @@ namespace Rpg.Runtime
             Initialize(camera, leader, mapFrame);
         }
 
+        // Both maps use the same world axes and camera frame. Cut on a map
+        // transition so the lens never travels through unloaded chunks.
+        internal void FollowWorldMap(Transform leader, Vector2 halfExtents)
+        {
+            if (disposed || !worldMapFraming || leader == null || virtualCamera == null)
+                throw new InvalidOperationException("A mounted world camera and leader are required.");
+            player = leader;
+            playerBody = leader.GetComponent<Rigidbody2D>();
+            trialHalfExtents = maxFollowOffsets = halfExtents;
+            trialRoot.localPosition = halfExtents;
+            RefreshFraming();
+            virtualCamera.PreviousStateIsValid = false;
+        }
+
         public void Initialize(Camera camera, Transform leader, Transform sceneRoot)
         {
             if (disposed || sceneCamera != null || camera == null || leader == null || sceneRoot == null)

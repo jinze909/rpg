@@ -194,6 +194,10 @@ namespace Rpg.Runtime
                 BuildLandmarkLights(markers, new Color(1.0f, 0.78f, 0.45f, 1f)));
         }
 
+        internal static readonly Vector2Int OuterBerth = new Vector2Int(360, 540);
+        internal static readonly Vector2Int WestPost = OuterBerth + new Vector2Int(-5, -1);
+        internal static readonly Vector2Int EastPost = OuterBerth + new Vector2Int(5, -1);
+
         private static RpgMapLayout BuildRedSaltHarbor()
         {
             RpgExpandedMapSpec spec = RpgExpandedWorldScale.GetSpec(RpgWorldMapId.RedSaltHarbor);
@@ -233,6 +237,19 @@ namespace Rpg.Runtime
                 FillRect(tiles, w, h, new RectInt(t.x - 14, t.y - 14, 28, 28), (byte)HarborTileKind.QuayStone);
             }
 
+            // Cut a slip from the sea to the marked berth. Keep the center
+            // tile and the full east/west approach clear for beacon arrivals.
+            for (int x = OuterBerth.x - 11; x <= OuterBerth.x + 11; x++)
+            {
+                for (int y = 420; y < OuterBerth.y - 1; y++)
+                    tiles[x, y] = (byte)(y == OuterBerth.y - 2
+                        ? HarborTileKind.WaterFoam : HarborTileKind.WaterCalm);
+                tiles[x, OuterBerth.y - 1] = (byte)HarborTileKind.BridgePlank;
+            }
+            tiles[WestPost.x, WestPost.y] = tiles[EastPost.x, EastPost.y] = (byte)HarborTileKind.MooringPost;
+            tiles[OuterBerth.x - 7, OuterBerth.y + 2] = (byte)HarborTileKind.LanternPost;
+            tiles[OuterBerth.x + 7, OuterBerth.y + 2] = (byte)HarborTileKind.LanternPost;
+
             var districts = new[]
             {
                 new RpgMapZone("harbor.outer-berth", "Outer Berth", "外港浅水泊位", new RectInt(120, 420, 560, 460)),
@@ -245,7 +262,7 @@ namespace Rpg.Runtime
 
             return new RpgMapLayout(
                 RpgWorldMapId.RedSaltHarbor, spec, usesHarborPalette: true, tiles,
-                playerSpawn: new Vector2Int(360, 540),
+                playerSpawn: OuterBerth,
                 districts, markers,
                 RpgWorldLandmarkCatalog.GetQuests(RpgWorldMapId.RedSaltHarbor),
                 BuildLandmarkLights(markers, new Color(1.0f, 0.80f, 0.48f, 1f)));

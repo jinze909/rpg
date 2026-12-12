@@ -19,7 +19,11 @@ namespace Rpg.Runtime
     {
         private readonly Transform parent;
         private readonly Func<string, int> getInt;
+        private readonly GameObject harborRoot;
+        private readonly Action<string, int> setInt;
         private RedSaltHarborExplorationHost exploration;
+        private M05HarborSurvey survey;
+        public RpgMapPlayableSession ActiveSurvey => survey?.Session;
         private RpgCameraRig cameraRig;
         private GameObject cameraFrame;
         private Action<M05OuterHarborOutcome> onCompleted;
@@ -59,16 +63,19 @@ namespace Rpg.Runtime
             this.parent = parent != null ? parent :
                 throw new ArgumentNullException(nameof(parent));
             this.getInt = getInt ?? throw new ArgumentNullException(nameof(getInt));
-            if (setInt == null) throw new ArgumentNullException(nameof(setInt));
+            this.setInt = setInt ?? throw new ArgumentNullException(nameof(setInt));
             this.onCompleted = onCompleted ?? throw new ArgumentNullException(nameof(onCompleted));
             this.onExit = onExit ?? throw new ArgumentNullException(nameof(onExit));
             if (!CanOpen(getInt))
                 throw new InvalidOperationException(
                     "The Red Salt harbor walk needs the current voyage's saved landing.");
 
-            exploration = new RedSaltHarborExplorationHost(parent, getInt, setInt);
+            harborRoot = new GameObject("M05 harbor walk");
+            harborRoot.transform.SetParent(parent, false);
             try
             {
+                exploration = new RedSaltHarborExplorationHost(harborRoot.transform,
+                    getInt, setInt, openSurvey: OpenSurvey);
                 camera = camera != null ? camera : Camera.main;
                 if (camera != null)
                 {
@@ -111,7 +118,7 @@ namespace Rpg.Runtime
         public bool TryReadOutcome(out M05OuterHarborOutcome outcome)
         {
             outcome = default;
-            if (exploration == null || exploration.IsDisposed || exploration.IsDialogueOpen ||
+            if (survey != null || exploration == null || exploration.IsDisposed || exploration.IsDialogueOpen ||
                 !exploration.HarborWalkCompleted ||
                 !M05LandingFacts.TryRead(getInt, out M05LandingReport? landing) || !landing.HasValue ||
                 !M05LettersFacts.TryRead(getInt, out M05LetterDecision? letters) || !letters.HasValue)
@@ -126,6 +133,13 @@ namespace Rpg.Runtime
             if (parent == null || exploration == null || exploration.IsDisposed)
             {
                 Exit();
+                return;
+            }
+
+            if (survey != null)
+            {
+                if (!survey.Tick(deltaSeconds))
+                    CloseSurvey();
                 return;
             }
 
@@ -159,6 +173,41 @@ namespace Rpg.Runtime
             if (!float.IsNaN(deltaSeconds) && !float.IsInfinity(deltaSeconds) && deltaSeconds > 0f)
                 exploration.StepExploration(frame.Movement, deltaSeconds);
             if (frame.Ring) exploration.TryInteractAtCurrentPosition();
+        }
+
+        private bool OpenSurvey()
+        {
+            if (disposed || pause != null || handoff.HasValue || survey != null ||
+                cameraRig == null || !CanOpen(getInt))
+                return false;
+
+            survey = new M05HarborSurvey(parent, getInt, setInt);
+            try
+            {
+                harborRoot.SetActive(false);
+                RpgMapExplorationHost world = survey.Session.Host;
+                cameraRig.FollowWorldMap(world.HeroVisual.ActorObject.transform,
+                    new Vector2(world.Layout.Width, world.Layout.Height) * 0.5f);
+                RpgInputAdapter.SetWorldMapContext();
+                return true;
+            }
+            catch
+            {
+                CloseSurvey();
+                throw;
+            }
+        }
+
+        private void CloseSurvey()
+        {
+            survey.Dispose();
+            survey = null;
+            harborRoot.SetActive(true);
+            cameraRig.FollowWorldMap(exploration.HeroVisual.ActorObject.transform,
+                new Vector2(exploration.Layout.Width, exploration.Layout.Height) * 0.5f);
+            RpgInputAdapter.SetGameplayContext();
+            resumedPauseFrame = Time.frameCount;
+            exploration.RefreshHud();
         }
 
         internal bool IsPaused => pause != null;
@@ -209,6 +258,8 @@ namespace Rpg.Runtime
             disposed = true;
             pause?.Dispose();
             pause = null;
+            survey?.Dispose();
+            survey = null;
             if (ownsGameplayContext)
             {
                 RpgInputAdapter.SetEntryContext();
@@ -219,6 +270,7 @@ namespace Rpg.Runtime
             cameraRig = null;
             exploration?.Dispose();
             exploration = null;
+            if (harborRoot != null) DestroyOwned(harborRoot);
             if (cameraFrame != null) DestroyOwned(cameraFrame);
             cameraFrame = null;
             onExit = null;
