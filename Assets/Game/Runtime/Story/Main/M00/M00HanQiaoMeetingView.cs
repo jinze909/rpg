@@ -233,7 +233,7 @@ namespace Rpg.Runtime
                 SetRect((RectTransform)choices[i].transform,
                     0f, portrait ? -190f - 120f * i : -132f - 53f * i,
                     portrait ? 840f : 830f, portrait ? 100f : 46f);
-                SetType(choiceLabels[i], portrait ? 28 : 17, !portrait);
+                SetType(choiceLabels[i], portrait ? 34 : 17, !portrait);
             }
 
             SetRect((RectTransform)continueButton.transform,
