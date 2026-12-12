@@ -178,6 +178,18 @@ namespace Rpg.Runtime
             return true;
         }
 
+        public static bool HasAnyPersistedFacts(Func<string, int> getInt)
+        {
+            return getInt != null &&
+                (getInt(ConfirmedKey) != 0 ||
+                 getInt(PendingSignatureKey) != 0 ||
+                 getInt(PlanKey) != 0 ||
+                 getInt(UsableCapacityKey) != 0 ||
+                 getInt(LetterDeliveryKey) != 0 ||
+                 getInt(RetaliationHeardKey) != 0 ||
+                 getInt(ShenResponseKey) != 0);
+        }
+
         public static bool TryRead(out M06ReunionRecord? record)
         {
             record = null;

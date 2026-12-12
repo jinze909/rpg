@@ -21,7 +21,13 @@ namespace Rpg.Runtime
         /// night has not yet committed (with no torn M07 or M08+ successor
         /// facts): pick up at M07 extraction night without rebuilding the camp.
         /// </summary>
-        M07ExtractionNight = 3
+        M07ExtractionNight = 3,
+        /// <summary>
+        /// The M05 landing and Seran letter choice are verified and the M06
+        /// rescue plan has not yet started committing (with no torn M06/M07 or
+        /// orphaned M08+ facts): pick up in the M06 mine camp.
+        /// </summary>
+        M06MineCamp = 4
     }
 
     /// <summary>
@@ -71,8 +77,15 @@ namespace Rpg.Runtime
                 !landing.HasValue)
                 return ReturnStoryResumePoint.None;
 
-            return M07ExtractionNightSession.TryCreateFromSavedFacts(getInt, out _)
-                ? ReturnStoryResumePoint.M07ExtractionNight
+            if (M07ExtractionNightSession.TryCreateFromSavedFacts(getInt, out _))
+                return ReturnStoryResumePoint.M07ExtractionNight;
+
+            if (M06RescuePlanFacts.HasAnyPersistedFacts(getInt))
+                return ReturnStoryResumePoint.None;
+
+            return M05LettersFacts.TryRead(getInt, out M05LetterDecision? letters) &&
+                letters.HasValue
+                ? ReturnStoryResumePoint.M06MineCamp
                 : ReturnStoryResumePoint.None;
         }
     }
