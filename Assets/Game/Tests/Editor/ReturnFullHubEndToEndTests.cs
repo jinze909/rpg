@@ -78,7 +78,6 @@ namespace Rpg.Tests.Editor
                         ShenLiPresentAtTable = () => true,
                         BaseBerths = () => 14,
                         PendingNames = () => 23,
-                        RuiyaOutcome = () => M09RuiyaOutcome.Rescued
                     }, read, write))
                 using (var rosterHub = new ReturnRosterCasesHubHost(
                     root.transform, new ReturnRosterCasesHubContext
@@ -160,7 +159,7 @@ namespace Rpg.Tests.Editor
                     Assert.That(midgame.CurrentStage, Is.EqualTo(ReturnMidgameStage.M09BerthTable));
                     Assert.That(M09BerthTableFacts.TryRecord(new M09BerthTableRecord(
                         20, 23, M09BerthExchangeFlags.HanQiaoCivilianVoyage,
-                        M09RuiyaOutcome.Rescued, false, false), read, write), Is.True);
+                        false, false), read, write), Is.True);
                     Assert.That(midgame.TryOpenNextRequiredStage(), Is.False);
                     Assert.That(midgame.CurrentStage, Is.EqualTo(ReturnMidgameStage.ReadyForActThree));
 

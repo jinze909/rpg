@@ -16,7 +16,10 @@ namespace Rpg.Runtime
     /// <summary>
     /// Live scene-readiness and context delegates for sequencing M08 through M09
     /// via ReturnMidgameFlowHost. An unwired scene must not manufacture daylight,
-    /// berth availability, a rescued Ruiya, or Shen Li's attendance.
+    /// berth availability, or Shen Li's attendance. Ruiya is not an input here:
+    /// the berth table commits without her, and the optional east-shore night
+    /// crossing (M09EastShoreNightCrossingHost) settles her afterwards; unset
+    /// reads as Deferred.
     /// </summary>
     public sealed class ReturnMidgameFlowContext
     {
@@ -28,8 +31,6 @@ namespace Rpg.Runtime
         public Func<bool> QiDebtAlreadyKnown { get; set; } = () => false;
         public Func<int> BaseBerths { get; set; } = () => 0;
         public Func<int> PendingNames { get; set; } = () => 0;
-        public Func<M09RuiyaOutcome?> RuiyaOutcome { get; set; } =
-            () => null;
         /// <summary>
         /// Scene-owned proof that the shipyard quote was actually paid. The
         /// coordinator never infers payment from the M08 workshop deposit.
@@ -100,6 +101,9 @@ namespace Rpg.Runtime
                     M09BerthTableFacts.HasOrphanedDownstreamFacts(getInt)
                     ? ReturnMidgameStage.None
                     : ReturnMidgameStage.M09BerthTable;
+            // The east-shore night crossing is not a required stage: it may
+            // settle Ruiya until M10 begins, and an unsettled Ruiya reads as
+            // Deferred (SCENE_SCRIPT_M09 section three, default).
             return ReturnMidgameStage.ReadyForActThree;
         }
 
@@ -155,8 +159,7 @@ namespace Rpg.Runtime
                         context.ShenLiPresentAtTable != null &&
                         context.QiDebtAlreadyKnown != null &&
                         context.BaseBerths != null &&
-                        context.PendingNames != null &&
-                        context.RuiyaOutcome != null;
+                        context.PendingNames != null;
                 default:
                     return true;
             }
@@ -204,7 +207,6 @@ namespace Rpg.Runtime
                         context.QiDebtAlreadyKnown,
                         context.BaseBerths,
                         context.PendingNames,
-                        context.RuiyaOutcome,
                         getInt, setInt,
                         context.ShipwrightFeePaidInWorld);
                     return Activate(next, host, host.TryOpen());

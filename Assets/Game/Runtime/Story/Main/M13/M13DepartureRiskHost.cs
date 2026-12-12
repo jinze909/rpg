@@ -29,7 +29,11 @@ namespace Rpg.Runtime
         public bool ShenLiPresent { get; }
         /// <summary>Oulin joined the extraction (confirmed M11 record).</summary>
         public bool OulinPresent { get; }
-        /// <summary>Ruiya's outcome from the confirmed M09 table; null when unknown.</summary>
+        /// <summary>
+        /// Ruiya's outcome as settled at the M09 east-shore crossing, or
+        /// Deferred when the confirmed table exists and the crossing never
+        /// settled her; null when the M09 table is missing, torn or corrupt.
+        /// </summary>
         public M09RuiyaOutcome? RuiyaOutcome { get; }
         public bool RuiyaRescued => RuiyaOutcome == M09RuiyaOutcome.Rescued;
 
@@ -54,14 +58,12 @@ namespace Rpg.Runtime
             return getInt(confirmedKey) == 1 && getInt(flagKey) == 1;
         }
 
+        // Read-only: the M09 facts own the split table/crossing schema,
+        // the legacy record that signed Ruiya into the table, and the
+        // Deferred default for a crossing that never settled her.
         private static M09RuiyaOutcome? ConfirmedRuiya(Func<string, int> getInt)
         {
-            if (getInt(M09BerthTableFacts.ConfirmedKey) != 1)
-                return null;
-            int raw = getInt(M09BerthTableFacts.RuiyaOutcomeKey);
-            return Enum.IsDefined(typeof(M09RuiyaOutcome), raw)
-                ? (M09RuiyaOutcome?)(M09RuiyaOutcome)raw
-                : null;
+            return M09BerthTableFacts.ReadRuiyaOutcomeOrDeferred(getInt);
         }
     }
 
