@@ -218,7 +218,7 @@ namespace Rpg.Runtime
 
             SetRect(body.rectTransform, portrait ? 0f : -40f, portrait ? 160f : 28f,
                 portrait ? 842f : 762f, portrait ? 336f : 120f);
-            SetType(body, portrait ? 29 : 15);
+            LayoutReadingType();
 
             if (primaryIcon != null)
                 primaryIcon.rectTransform.anchoredPosition = portrait
@@ -337,6 +337,25 @@ namespace Rpg.Runtime
             label.resizeTextMaxSize = size;
         }
 
+        private void LayoutReadingType()
+        {
+            bool portraitVoyage = portraitLayout &&
+                session.Stage == M07ExtractionStage.ReturnVoyage;
+            SetType(body, !portraitLayout ? 15 : portraitVoyage ? 32 : 29);
+            if (!portraitVoyage)
+                return;
+
+            // Preserve the original top edge while giving 32pt voyage text
+            // enough room before the separate Next footer. The pager still
+            // reserves its own 32-unit footer below this body.
+            RectTransform rect = body.rectTransform;
+            float top = rect.anchoredPosition.y +
+                rect.sizeDelta.y * (1f - rect.pivot.y);
+            rect.sizeDelta = new Vector2(rect.sizeDelta.x, 400f);
+            rect.anchoredPosition = new Vector2(rect.anchoredPosition.x,
+                top - rect.sizeDelta.y * (1f - rect.pivot.y));
+        }
+
         private void LayoutNextCaption()
         {
             bool portrait = portraitLayout;
@@ -359,6 +378,7 @@ namespace Rpg.Runtime
         {
             if (disposed || IsDestroyedExternally()) return;
 
+            LayoutReadingType();
             LayoutNextCaption();
             bool zh = RpgUiLocalization.Language == RpgUiLocalization.Chinese;
             Font font = RpgUiLocalization.ResolveUiTextFont();

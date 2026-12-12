@@ -1042,12 +1042,20 @@ namespace Rpg.Tests.Editor
                     Text caption = next.GetComponentInChildren<Text>(true);
                     Assert.That(caption.fontSize, Is.EqualTo(14));
                     Assert.That(caption.rectTransform.rect.size, Is.EqualTo(new Vector2(44f, 22f)));
+                    Assert.That(view.Pager.PageText.fontSize, Is.EqualTo(15), "Keep landscape text unchanged.");
                     RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "m07-return-voyage-p2-taoji" + suffix, 960, 540);
                     view.LayoutForViewportAspect(320f / 800f);
                     Canvas.ForceUpdateCanvases();
                     view.Pager.RevealPage();
                     Assert.That(view.Pager.PageIndex, Is.Zero,
                         "Capture the same first authored rudder text in both languages.");
+                    Assert.That(view.Pager.PageText.fontSize, Is.EqualTo(32));
+                    Assert.That(view.Pager.PageText.rectTransform.rect.height,
+                        Is.EqualTo(368f).Within(0.1f),
+                        "The 400-unit portrait body keeps its 32-unit pager footer reserved.");
+                    StringAssert.Contains(lang == RpgUiLocalization.Chinese
+                        ? "然后她小声对自己说了一句" : "Then she says something quietly, to herself:",
+                        view.Pager.CurrentPage, "Larger type must not strand the narration lead-in on another page.");
                     Assert.That(view.Pager.HasMorePages, Is.True);
                     Assert.That(next.IsActive() && next.IsInteractable(), Is.True);
                     var advanceGroup = view.AdvanceButton.GetComponent<CanvasGroup>();
