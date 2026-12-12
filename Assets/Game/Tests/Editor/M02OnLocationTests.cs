@@ -768,7 +768,7 @@ namespace Rpg.Tests.Editor
                 // Read through the actual warehouse entry before selecting its
                 // real story action. The short entry may fit on a single page.
                 night.LayoutForViewportAspect(320f / 800f);
-                Assert.That(night.Pager.PageText.fontSize, Is.EqualTo(24));
+                Assert.That(night.Pager.PageText.fontSize, Is.EqualTo(30));
                 Assert.That(((RectTransform)night.Pager.NextButton.transform).rect.size,
                     Is.EqualTo(new Vector2(144f, 76f)));
                 box = AssertDarkPanel(authored, "M02 Qi Que dialogue box");
@@ -780,7 +780,7 @@ namespace Rpg.Tests.Editor
                 try
                 {
                     RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
-                    Assert.That(night.Pager.PageText.fontSize, Is.EqualTo(24),
+                    Assert.That(night.Pager.PageText.fontSize, Is.EqualTo(30),
                         "Changing language in portrait keeps the enlarged page text.");
                     CaptureWarehouseDebtComposition(world, warehouseCanvas, authored, box,
                         qiQueWarehouse, player, qiQue, "zh");
@@ -788,7 +788,7 @@ namespace Rpg.Tests.Editor
                         "m02-qi-que-debt-320x800-overlay-zh", "船契");
 
                     RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
-                    Assert.That(night.Pager.PageText.fontSize, Is.EqualTo(24),
+                    Assert.That(night.Pager.PageText.fontSize, Is.EqualTo(30),
                         "Changing language in portrait keeps the enlarged page text.");
                     CaptureWarehouseDebtComposition(world, warehouseCanvas, authored, box,
                         qiQueWarehouse, player, qiQue, "en");
@@ -1701,7 +1701,13 @@ namespace Rpg.Tests.Editor
             Assert.That(pager.PageIndex, Is.Zero, "A new localized story passage starts at page one.");
             int count = pager.PageCount;
             if (capture != null)
+            {
                 Assert.That(count, Is.GreaterThan(1), "The debt dialogue has an actual page-turn control.");
+                var scaler = canvas.GetComponent<CanvasScaler>();
+                float nativeScale = Mathf.Min(320f / scaler.referenceResolution.x, 800f / scaler.referenceResolution.y);
+                Assert.That(pager.PageText.fontSize * nativeScale, Is.GreaterThanOrEqualTo(10f - 0.01f),
+                    "The warehouse debt prose should reach ten display pixels at the portrait reference.");
+            }
             var read = new System.Text.StringBuilder();
             var visible = new System.Text.StringBuilder();
             var generator = new TextGenerator();
