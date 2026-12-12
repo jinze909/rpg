@@ -95,7 +95,7 @@ namespace Rpg.Tests.Editor
                         Assert.That(view.Pager.HasMorePages, Is.True);
                         string fullWarning = view.Pager.FullText;
                         Assert.That(fullWarning, Does.Contain(language == RpgUiLocalization.Chinese
-                            ? "再也回不来" : "never return"));
+                            ? "会有人回不来" : "won't come back"));
                         Assert.That(view.Pager.PageText.fontSize, Is.EqualTo(29));
                         var body = view.Pager.PageText.rectTransform;
                         var next = (RectTransform)view.Pager.NextButton.transform;
@@ -358,6 +358,7 @@ namespace Rpg.Tests.Editor
             var root = new GameObject("M13 explicit risk disclosure");
             string previousLanguage = RpgUiLocalization.Language;
             M13DepartureRiskView view = null;
+            using (new ChoiceConsequencesSetting(true))
             try
             {
                 RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
@@ -390,6 +391,61 @@ namespace Rpg.Tests.Editor
                 view?.Dispose();
                 RpgUiLocalization.SetLanguage(previousLanguage);
                 UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
+        public void ChoiceConsequencesToggleControlsRiskSummaryOutcomeSpoilers()
+        {
+            var root = new GameObject("M13 choice consequences toggle");
+            string previousLanguage = RpgUiLocalization.Language;
+            M13DepartureRiskView view = null;
+            using (new ChoiceConsequencesSetting(false))
+            {
+                try
+                {
+                    var session = new M13DepartureRiskSession();
+                    view = new M13DepartureRiskView(root.transform, session, _ => { });
+                    session.DeliverQiQueWarning();
+                    view.Refresh();
+
+                    RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                    Assert.That(view.Summary.text, Does.Contain("会有人回不来"));
+                    Assert.That(view.Summary.text, Does.Not.Contain("重伤离船"));
+                    Assert.That(view.Summary.text, Does.Not.Contain("再也回不来"));
+
+                    RpgChoiceConsequences.Set(true);
+                    Assert.That(view.Summary.text, Does.Contain("重伤离船"));
+                    Assert.That(view.Summary.text, Does.Contain("再也回不来"));
+
+                    RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                    Assert.That(view.Summary.text, Does.Contain("badly injured"));
+                    Assert.That(view.Summary.text, Does.Contain("never return"));
+
+                    RpgChoiceConsequences.Set(false);
+                    Assert.That(view.Summary.text, Does.Contain("won't come back"));
+                    Assert.That(view.Summary.text, Does.Not.Contain("badly injured"));
+                    Assert.That(view.Summary.text, Does.Not.Contain("never return"));
+
+                    view.AcceptRiskConsentButton.onClick.Invoke();
+                    Assert.That(view.Summary.text, Does.Not.Contain("badly injured"));
+                    Assert.That(view.Summary.text, Does.Not.Contain("never return"));
+
+                    RpgChoiceConsequences.Set(true);
+                    Assert.That(view.Summary.text, Does.Contain("badly injured"));
+                    Assert.That(view.Summary.text, Does.Contain("never return"));
+
+                    RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                    Assert.That(view.Summary.text, Does.Contain("重伤离船"));
+                    RpgChoiceConsequences.Set(false);
+                    Assert.That(view.Summary.text, Does.Not.Contain("重伤离船"));
+                }
+                finally
+                {
+                    view?.Dispose();
+                    RpgUiLocalization.SetLanguage(previousLanguage);
+                    UnityEngine.Object.DestroyImmediate(root);
+                }
             }
         }
 
