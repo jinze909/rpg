@@ -46,6 +46,9 @@ namespace Rpg.Runtime
         private const int OnLocationBodySize = 18;
         private const int OnLocationPortraitBodySize = 24;
         private const float NarrowPortraitAspect = 0.60f;
+        private const float WideChoiceFirstY = -72f;
+        private const float WideChoiceRowStep = 52f;
+        private const float WideChoiceHeight = 44f;
         private int onLocationBodySize = OnLocationBodySize;
         private bool delivered;
         private bool disposed;
@@ -146,8 +149,8 @@ namespace Rpg.Runtime
                         RpgUiTheme.ChoiceSize, 16, out choiceLabels[i])
                     : RpgUiTheme.CreateButton(authoredView,
                         "M01 pension choice " + i,
-                        new Vector2(0f, -72f - 57f * i),
-                        new Vector2(830f, 48f), 17, out choiceLabels[i]);
+                        new Vector2(0f, WideChoiceFirstY - WideChoiceRowStep * i),
+                        new Vector2(830f, WideChoiceHeight), 17, out choiceLabels[i]);
                 choices[i].onClick.AddListener(() => Choose((M01PensionChoice)selected));
             }
 
@@ -170,7 +173,9 @@ namespace Rpg.Runtime
                 // Each spoken line gets its own page so the nameplate and
                 // portrait follow whoever is talking.
                 pager.SpeakerPages = true;
-                pager.ReserveNextControlFooter = onLocationBodySize == OnLocationPortraitBodySize;
+                bool portrait = onLocationBodySize == OnLocationPortraitBodySize;
+                pager.ReserveNextControlFooter = portrait;
+                ApplyOnLocationNextControlLayout(portrait);
                 pager.HoldChoices(choices);
                 pager.HoldChoices(progressButton);
             }
@@ -218,7 +223,9 @@ namespace Rpg.Runtime
                 {
                     // In portrait the larger type must never run under the Next
                     // control. Preserve the original canvas and desktop layout.
-                    pager.ReserveNextControlFooter = bodySize == OnLocationPortraitBodySize;
+                    bool onLocationPortrait = bodySize == OnLocationPortraitBodySize;
+                    pager.ReserveNextControlFooter = onLocationPortrait;
+                    ApplyOnLocationNextControlLayout(onLocationPortrait);
                     Refresh();
                 }
                 return;
@@ -245,30 +252,63 @@ namespace Rpg.Runtime
                 portrait ? 680f : 845f, portrait ? 100f : 43f);
             SetType(heading, portrait ? 32 : 24, !portrait);
 
-            SetRect(dialogue.rectTransform,
-                portrait ? 0f : 72f, portrait ? 260f : 69f,
-                portrait ? 840f : 688f, portrait ? 860f : 232f);
+            LayoutCardDialogueAndProgress(portrait);
             dialogue.alignment = portrait ? TextAnchor.UpperLeft : TextAnchor.MiddleLeft;
             SetType(dialogue, portrait ? 26 : 19, !portrait);
 
+            // The last wide choice must sit inside the paper, rather than hiding its bottom frame.
             for (int i = 0; i < choices.Length; i++)
             {
                 SetRect((RectTransform)choices[i].transform,
-                    0f, portrait ? -270f - 124f * i : -72f - 57f * i,
-                    portrait ? 840f : 830f, portrait ? 104f : 48f);
+                    0f, portrait ? -270f - 124f * i : WideChoiceFirstY - WideChoiceRowStep * i,
+                    portrait ? 840f : 830f, portrait ? 104f : WideChoiceHeight);
                 SetType(choiceLabels[i], portrait ? 28 : 17, !portrait);
             }
 
-            SetRect((RectTransform)progressButton.transform,
-                0f, portrait ? -642f : -199f,
-                portrait ? 840f : 360f, portrait ? 104f : 50f);
             SetType(progressLabel, portrait ? 30 : 17, !portrait);
+        }
+
+        private void LayoutCardDialogueAndProgress(bool portrait)
+        {
+            // Keep the two opening actions near the prose. Extend the reading area
+            // at the iron box, with the next action below the previous hit zone.
+            float bodyHeight = 232f;
+            float bodyY = 69f;
+            float progressY = -199f;
+            if (portrait)
+            {
+                bodyHeight = Stage == M01WestLaneStage.AtDoor ? 370f
+                    : Stage == M01WestLaneStage.AtIronBox ? 470f : 860f;
+                bodyY = 690f - bodyHeight / 2f;
+                progressY = Stage == M01WestLaneStage.AtDoor ? 240f
+                    : Stage == M01WestLaneStage.AtIronBox ? 118f : -642f;
+            }
+            SetRect(dialogue.rectTransform, portrait ? 0f : 72f, bodyY,
+                portrait ? 840f : 688f, bodyHeight);
+            SetRect((RectTransform)progressButton.transform, 0f, progressY,
+                portrait ? 840f : 360f, portrait ? 104f : 50f);
         }
 
         private static void SetRect(RectTransform rect, float x, float y, float width, float height)
         {
             rect.anchoredPosition = new Vector2(x, y);
             rect.sizeDelta = new Vector2(width, height);
+        }
+
+        private void ApplyOnLocationNextControlLayout(bool portrait)
+        {
+            if (pager == null || pager.NextButton == null)
+                return;
+            var nextRect = (RectTransform)pager.NextButton.transform;
+            nextRect.pivot = portrait ? new Vector2(0.75f, 0.65f) : new Vector2(0.5f, 0.5f);
+            nextRect.sizeDelta = portrait ? new Vector2(124f, 36f) : new Vector2(64f, 26f);
+            var nextLabel = pager.NextButton.GetComponentInChildren<Text>(true);
+            if (nextLabel != null)
+            {
+                SetType(nextLabel, portrait ? OnLocationPortraitBodySize : 14, !portrait);
+                nextLabel.rectTransform.offsetMin = portrait ? new Vector2(6f, 1f) : new Vector2(8f, 2f);
+                nextLabel.rectTransform.offsetMax = portrait ? new Vector2(-6f, -1f) : new Vector2(-8f, -2f);
+            }
         }
 
         private static void SetType(Text label, int size, bool bestFit)
@@ -292,6 +332,8 @@ namespace Rpg.Runtime
             if (portraitFrame != null)
                 portraitFrame.gameObject.SetActive(stageIcon != null && stageIcon.gameObject.activeSelf);
 
+            if (!OnLocation && portraitLayout == true)
+                LayoutCardDialogueAndProgress(portrait: true);
             bool chinese = RpgUiLocalization.Language == RpgUiLocalization.Chinese;
             Font font = RpgUiLocalization.ResolveUiTextFont();
             heading.font = font;
@@ -301,8 +343,6 @@ namespace Rpg.Runtime
 
             foreach (Button choice in choices)
                 choice.gameObject.SetActive(Stage == M01WestLaneStage.ChoosingPension);
-            if (choicePanel != null)
-                choicePanel.gameObject.SetActive(Stage == M01WestLaneStage.ChoosingPension);
             for (int i = 0; i < choiceLabels.Length; i++)
                 choiceLabels[i].font = font;
 
@@ -372,6 +412,14 @@ namespace Rpg.Runtime
                     break;
                 default:
                     throw new InvalidOperationException("Unknown West Lane scene stage.");
+            }
+            if (choicePanel != null)
+            {
+                // Choices are separate siblings. Hiding their controls alone
+                // used to leave a blank opaque plate over West Lane while pages remain.
+                pager?.Sync();
+                choicePanel.gameObject.SetActive(Stage == M01WestLaneStage.ChoosingPension &&
+                    (pager == null || !pager.HasMorePages));
             }
         }
 

@@ -31,9 +31,11 @@ from collect_unity_p0 import (
     TRIAL_MARKERS,
     TRIAL_TESTS,
     M06_STORY_FRAMES,
+    M07_PORTRAIT_FRAMES,
     TITLE_CONTINUE_FRAMES,
     M08_NIGHT_TOWN_FRAMES,
     validate_m06_story_frames,
+    validate_m07_portrait_frames,
     validate_title_continue_frames,
     validate_m08_night_town_frames,
     expected_tests_for,
@@ -676,10 +678,6 @@ class EchoWellAcceptanceContractTests(unittest.TestCase):
             name = "Rpg.Tests.Editor.RpgTitleGamepadEntryTests." + method
             expected = expected_tests_for("verify", True, source_root)
             self.assertIn(name, expected)
-            self.assertNotIn(
-                "Rpg.Tests.Editor.EchoWellOrkBattleTests.FormationPreferenceGamepadSubmitTogglesModeWithoutEnteringTrial",
-                expected,
-            )
 
 
 class OrkUiAcceptanceContractTests(unittest.TestCase):
@@ -738,10 +736,10 @@ class Urp2DAcceptanceContractTests(unittest.TestCase):
             )
             self.assertEqual(len(added), 10)
 
-            direct_file = source_root / "Assets/Game/Tests/Editor/EchoWellDirectVictoryEscortTests.cs"
-            direct_file.write_text(
+            title_file = source_root / "Assets/Game/Tests/Editor/RpgTitleGamepadEntryTests.cs"
+            title_file.write_text(
                 "[UnityTest] public IEnumerator "
-                "OrkVictoryDoesNotBypassSurvivorEscortOrSafeArrival() { yield break; }",
+                "GamepadSubmitOnTitleDoesNotEnterTrialOrChangeFormation() { yield break; }",
                 encoding="utf-8",
             )
             self.assertEqual(len(expected_tests_for("verify", True, source_root=source_root)), 11)
@@ -749,8 +747,8 @@ class Urp2DAcceptanceContractTests(unittest.TestCase):
                 expected_tests_for("prepare", True, source_root=source_root), EXPECTED_TESTS
             )
             # A method without UnityTest cannot satisfy the acceptance contract.
-            direct_file.write_text(
-                "public IEnumerator OrkVictoryDoesNotBypassSurvivorEscortOrSafeArrival()"
+            title_file.write_text(
+                "public IEnumerator GamepadSubmitOnTitleDoesNotEnterTrialOrChangeFormation()"
                 " { yield break; }", encoding="utf-8"
             )
             self.assertEqual(len(expected_tests_for("verify", True, source_root=source_root)), 10)
@@ -1446,6 +1444,43 @@ class M06StoryFrameEvidenceTests(unittest.TestCase):
                              ["Missing M06/M07 GameView frame: m07-return-voyage-rudder.png"])
 
 
+class M07PortraitFrameEvidenceTests(unittest.TestCase):
+    @staticmethod
+    def png(width, height):
+        return (
+            b"\x89PNG\r\n\x1a\n" + b"\x00" * 8 +
+            width.to_bytes(4, "big") + height.to_bytes(4, "big") +
+            b"\x00" * 1024
+        )
+
+    def test_requires_extraction_reading_and_choice_frames_at_320x800(self):
+        names = [name for name, _, _ in M07_PORTRAIT_FRAMES]
+        self.assertEqual(len(names), 4)
+        self.assertEqual(len(set(names)), 4)
+        self.assertIn("m07-rus-portrait-reading-zh.png", names)
+        self.assertIn("m07-rus-portrait-choices-en.png", names)
+        with tempfile.TemporaryDirectory() as directory:
+            evidence = Path(directory)
+            self.assertEqual(len(validate_m07_portrait_frames(evidence)), 4)
+            story = evidence / "story"
+            story.mkdir()
+            for name, width, height in M07_PORTRAIT_FRAMES:
+                (story / name).write_bytes(self.png(width, height))
+            self.assertEqual(validate_m07_portrait_frames(evidence), [])
+
+            (story / "m07-rus-portrait-reading-zh.png").write_bytes(self.png(960, 540))
+            self.assertEqual(
+                validate_m07_portrait_frames(evidence),
+                ["M07 portrait frame m07-rus-portrait-reading-zh.png "
+                 "must be 320x800, got 960x540."]
+            )
+            (story / "m07-rus-portrait-choices-en.png").unlink()
+            self.assertIn(
+                "Missing M07 portrait frame: m07-rus-portrait-choices-en.png",
+                validate_m07_portrait_frames(evidence)
+            )
+
+
 class TitleContinueFrameEvidenceTests(unittest.TestCase):
     @staticmethod
     def png(width, height):
@@ -1612,6 +1647,10 @@ class TrialSceneIndependentFullSuiteTests(unittest.TestCase):
         png = b"\x89PNG\r\n\x1a\n" + b"\x00" * 8 + struct.pack(">II", 960, 540)
         for filename in M06_STORY_FRAMES:
             (evidence / "story" / filename).write_bytes(png + b"\x00" * 1024)
+        for filename, width, height in M07_PORTRAIT_FRAMES:
+            (evidence / "story" / filename).write_bytes(
+                b"\x89PNG\r\n\x1a\n" + b"\x00" * 8 + struct.pack(">II", width, height) +
+                b"\x00" * 1024)
         for filename, width, height in (*TITLE_CONTINUE_FRAMES, *M08_NIGHT_TOWN_FRAMES):
             (evidence / "story" / filename).write_bytes(
                 b"\x89PNG\r\n\x1a\n" + b"\x00" * 8 + struct.pack(">II", width, height) +

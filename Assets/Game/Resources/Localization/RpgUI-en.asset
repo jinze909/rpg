@@ -1599,42 +1599,50 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267729
-    m_Localized: "Night. Head back to Jiang Shen's in the West Lane and turn in."
+    m_Localized: "Choice outcomes: hidden"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267730
-    m_Localized: "Jiang Shen's gate. Press {0} / Pad A to turn in for the night."
+    m_Localized: "Choice outcomes: shown"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267731
-    m_Localized: "Shen Li is still sitting on the quay steps."
+    m_Localized: "Night. Head back to Jiang Shen's in the West Lane and turn in."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267732
-    m_Localized: "The quay steps. Press {0} / Pad A to sit down beside Shen Li."
+    m_Localized: "Jiang Shen's gate. Press {0} / Pad A to turn in for the night."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267733
-    m_Localized: "Morning. A few boatmen are crowded round the quay notice board, reading out a fresh notice."
+    m_Localized: "Shen Li is still sitting on the quay steps."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267734
-    m_Localized: "The notice board. Press {0} / Pad A to read it."
+    m_Localized: "The quay steps. Press {0} / Pad A to sit down beside Shen Li."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267735
-    m_Localized: "Jiang Shen's · Daybreak"
+    m_Localized: "Morning. A few boatmen are crowded round the quay notice board, reading out a fresh notice."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267736
-    m_Localized: "The yard lamp goes out. You lie down to the sound of the tide and sleep until it is light."
+    m_Localized: "The notice board. Press {0} / Pad A to read it."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267737
-    m_Localized: "You reach the gate and stop. Shen Li is still sitting alone on the quay steps. When you packed up, she said: \"Come and sit on the quay with me a while.\""
+    m_Localized: "Jiang Shen's · Daybreak"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267738
+    m_Localized: "The yard lamp goes out. You lie down to the sound of the tide and sleep until it is light."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267739
+    m_Localized: "You reach the gate and stop. Shen Li is still sitting alone on the quay steps. When you packed up, she said: \"Come and sit on the quay with me a while.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267740
     m_Localized: "Continue"
     m_Metadata:
       m_Items: []

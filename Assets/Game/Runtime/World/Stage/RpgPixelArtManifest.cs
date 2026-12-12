@@ -50,7 +50,6 @@ namespace Rpg.Runtime
         [SerializeField] private Sprite s00PlayerRecover;
         [SerializeField] private Sprite s00PlayerRaise;
         [SerializeField] private Sprite s00PlayerHold;
-        [SerializeField] private Sprite s00PlayerParry;
         [SerializeField] private Sprite s00PlayerHit;
         [SerializeField] private Sprite s00SapperReady;
         [SerializeField] private Sprite s00SapperRush;
@@ -59,7 +58,6 @@ namespace Rpg.Runtime
 
         [Header("Universal Combat Feedback VFX (24x24, 3 frames each)")]
         [SerializeField] private Sprite[] parrySparkFrames;
-        [SerializeField] private Sprite[] bladeRepelTrailFrames;
         [SerializeField] private Sprite[] threatLockBreakFrames;
         [SerializeField] private Sprite[] acousticPulseFrames;
 
@@ -220,7 +218,6 @@ namespace Rpg.Runtime
         public Sprite S00PlayerRecover => s00PlayerRecover;
         public Sprite S00PlayerRaise => s00PlayerRaise;
         public Sprite S00PlayerHold => s00PlayerHold;
-        public Sprite S00PlayerParry => s00PlayerParry;
         public Sprite S00PlayerHit => s00PlayerHit;
         public Sprite S00SapperReady => s00SapperReady;
         public Sprite S00SapperRush => s00SapperRush;
@@ -228,7 +225,6 @@ namespace Rpg.Runtime
         public Sprite S00SapperRepelled => s00SapperRepelled;
 
         public Sprite[] ParrySparkFrames => parrySparkFrames;
-        public Sprite[] BladeRepelTrailFrames => bladeRepelTrailFrames;
         public Sprite[] ThreatLockBreakFrames => threatLockBreakFrames;
         public Sprite[] AcousticPulseFrames => acousticPulseFrames;
 

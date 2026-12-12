@@ -152,24 +152,31 @@ namespace Rpg.Runtime
             if (portraitEntry == portrait) return false;
             portraitEntry = portrait;
 
-            float height = portrait ? 690f : 256f;
+            float addedHalf = portrait ? 18f : 0f;
+            float height = portrait ? 690f + 2f * addedHalf : 256f;
             panel.sizeDelta = panelBorder.sizeDelta = new Vector2(904f, height);
             panelBacking.sizeDelta = new Vector2(900f, height - 4f);
             panel.anchoredPosition = new Vector2(0f, height / 2f + 10f);
-            ApplyPrint(heading, portrait ? 296f : 102f, portrait ? 62f : 28f, portrait ? 32 : 19);
-            ApplyPrint(body, portrait ? 125f : 22f, portrait ? 268f : 120f, portrait ? 29 : 15);
+            ApplyPrint(heading, portrait ? 296f + addedHalf : 102f, portrait ? 62f : 28f, portrait ? 32 : 19);
+            ApplyPrint(body, portrait ? 125f + addedHalf : 22f, portrait ? 268f : 120f, portrait ? 29 : 15);
 
             for (int i = 0; i < choiceButtons.Length; i++)
             {
                 var rect = (RectTransform)choiceButtons[i].transform;
-                rect.anchoredPosition = portrait ? new Vector2(0f, -86f - 86f * i) : new Vector2(-282f + 282f * i, -72f);
+                rect.anchoredPosition = portrait ? new Vector2(0f, -86f - addedHalf - 86f * i) : new Vector2(-282f + 282f * i, -72f);
                 rect.sizeDelta = portrait ? new Vector2(842f, 72f) : new Vector2(272f, 38f);
                 SetType(choiceLabels[i], portrait ? 30 : 13);
             }
 
             var next = pager.NextButton;
-            ((RectTransform)next.transform).sizeDelta = portrait ? new Vector2(124f, 38f) : new Vector2(64f, 26f);
-            SetType(next.GetComponentInChildren<Text>(true), portrait ? 24 : 14);
+            var nextRect = (RectTransform)next.transform;
+            nextRect.pivot = portrait ? new Vector2(0.75f, 0.78f) : new Vector2(0.5f, 0.5f);
+            nextRect.sizeDelta = portrait ? new Vector2(144f, 76f) : new Vector2(64f, 26f);
+            var nextLabel = next.GetComponentInChildren<Text>(true);
+            SetType(nextLabel, portrait ? 30 : 14);
+            nextLabel.resizeTextForBestFit = !portrait;
+            nextLabel.rectTransform.offsetMin = portrait ? new Vector2(6f, 1f) : new Vector2(10f, 2f);
+            nextLabel.rectTransform.offsetMax = portrait ? new Vector2(-6f, -1f) : new Vector2(-10f, -2f);
             return true;
         }
 
@@ -259,7 +266,9 @@ namespace Rpg.Runtime
                             ? "\n长桌后面站着一班人，等着副手发话。领头的是郝烈。副手朝他抬了抬下巴，示意他去帮着收票。郝烈看了你一眼，没有动。"
                             : "\nBehind the table stands a squad, waiting for the deputy's word. Hao Lie leads them. The deputy jerks his chin: go help collect. Hao Lie looks at you and doesn't move.");
                         ShowChoice(0, zh ? "“郝烈，这些票别收。”" : "\"Hao Lie, leave those tickets.\"");
-                        ShowChoice(1, zh ? "“我不插手。”（他们去收票）" : "Stay out of it (they collect)");
+                        ShowChoice(1, zh
+                            ? RpgChoiceConsequences.Label("“我不插手。”", "他们去收票", true)
+                            : RpgChoiceConsequences.Label("Stay out of it", "they collect", false));
                     }
                     else
                     {
@@ -311,7 +320,9 @@ namespace Rpg.Runtime
                         body.text = trapped + (zh
                             ? "\n雾里传来桨声。是你们先前在关外约好的那条船：雇来的修船匠多要了工钱，摸着旧运渠的暗口靠过来。船小，划得慢，可它来了。"
                             : "\nOars in the fog. It's the boat you arranged outside the pass: hired shipwrights who wanted extra pay, feeling their way in through a hidden mouth of the old canal. The boat is small and slow, but it came.");
-                        ShowChoice(0, zh ? "上雇来的船（多付工钱）" : "Board the hired boat (pay more)");
+                        ShowChoice(0, zh
+                            ? RpgChoiceConsequences.Label("上雇来的船", "多付工钱", true)
+                            : RpgChoiceConsequences.Label("Board the hired boat", "pay more", false));
                     }
                     FocusFirstInteractable();
                     break;

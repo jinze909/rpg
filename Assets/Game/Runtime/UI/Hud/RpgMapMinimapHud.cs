@@ -25,6 +25,7 @@ namespace Rpg.Runtime
             new ProfilerMarker("Rpg.RpgMapMinimapHud.RefreshLandmarkPins");
 
         private readonly RpgExpandedMapSpec spec;
+        private readonly bool useEnglish;
         private readonly RpgMapExplorationTracker tracker;
         private readonly GameObject rootObject;
         private readonly RectTransform mapPanelRect;
@@ -59,7 +60,8 @@ namespace Rpg.Runtime
             bool useHarborPalette,
             RpgMapExplorationTracker tracker,
             int textureWidth = DefaultTextureWidth,
-            int textureHeight = DefaultTextureHeight)
+            int textureHeight = DefaultTextureHeight,
+            bool useEnglish = false)
         {
             if (parent == null) throw new ArgumentNullException(nameof(parent));
             if (tileSampler == null) throw new ArgumentNullException(nameof(tileSampler));
@@ -68,6 +70,7 @@ namespace Rpg.Runtime
             if (textureHeight <= 0) throw new ArgumentOutOfRangeException(nameof(textureHeight));
 
             this.spec = spec;
+            this.useEnglish = useEnglish;
             this.tracker = tracker;
             markers = RpgWorldLandmarkCatalog.GetMarkers(spec.MapId);
 
@@ -267,20 +270,37 @@ namespace Rpg.Runtime
 
             RefreshLandmarkPins();
 
-            string district = string.IsNullOrEmpty(currentDistrictZh) ? spec.DisplayNameZh : currentDistrictZh;
-            string header = district + " | 地标 " + tracker.DiscoveredMarkerCount + "/" + tracker.TotalMarkerCount +
-                " | 任务 " + tracker.CompletedQuestCount + "/" + tracker.TotalQuestCount;
+            string district = string.IsNullOrEmpty(currentDistrictZh)
+                ? (useEnglish ? spec.DisplayNameEn : spec.DisplayNameZh) : currentDistrictZh;
+            string header = district + (useEnglish ? " | Sites " : " | 地标 ") +
+                tracker.DiscoveredMarkerCount + "/" + tracker.TotalMarkerCount +
+                (useEnglish ? " | Quests " : " | 任务 ") + tracker.CompletedQuestCount + "/" + tracker.TotalQuestCount;
             if (tracker.TryGetWayfindingReading(playerTile, out RpgWayfindingReading reading))
             {
                 int distTiles = Mathf.RoundToInt(reading.DistanceTiles);
-                compassText.text = header + "\n追踪：" + reading.TitleZh + " · " +
-                    reading.CompassDirectionZh + " " + distTiles + "格";
+                if (useEnglish)
+                {
+                    string title = RpgWorldLandmarkCatalog.TryGetQuest(spec.MapId, reading.TargetId, out var quest)
+                        ? quest.TitleEn : RpgWorldLandmarkCatalog.TryGetMarker(spec.MapId, reading.TargetId, out var marker)
+                            ? marker.TitleEn : reading.TitleZh;
+                    compassText.text = header + "\n" + title + " · " +
+                        EnglishBearing(reading.CompassDirectionZh) + " " + distTiles;
+                }
+                else
+                    compassText.text = header + "\n追踪：" + reading.TitleZh + " · " +
+                        reading.CompassDirectionZh + " " + distTiles + "格";
             }
             else
             {
                 compassText.text = header;
             }
         }
+
+        private static string EnglishBearing(string bearing) => bearing switch
+        {
+            "正东" => "E", "东北" => "NE", "正北" => "N", "西北" => "NW",
+            "正西" => "W", "西南" => "SW", "正南" => "S", "东南" => "SE", _ => "Here"
+        };
 
         public bool UpdateThreatMarker(Vector2 threatTile, bool visible)
         {

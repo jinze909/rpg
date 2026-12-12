@@ -74,6 +74,7 @@ namespace Rpg.Tests.Editor
                 const string canvasName = "M01 West Lane canvas";
                 RectTransform authored = AssertTransparentCanvas(canvasName);
                 Bounds box = AssertDialogueBox(authored, "M01 West Lane dialogue box");
+                view.Pager.FinishAll();
                 AssertDialogueContent(authored, box, view.DialogueText, view.HeadingText,
                     view.StageIcon, view.ProgressButton);
 
@@ -85,6 +86,10 @@ namespace Rpg.Tests.Editor
                 view.ProgressButton.onClick.Invoke();
                 view.ProgressButton.onClick.Invoke();
                 Assert.That(view.Stage, Is.EqualTo(M01WestLaneStage.ChoosingPension));
+                Assert.That(view.Pager.HasMorePages, Is.True);
+                Assert.That(choicePanel.gameObject.activeSelf, Is.False,
+                    "No empty choice panel while unread pages remain.");
+                view.Pager.FinishAll();
                 Assert.That(choicePanel.gameObject.activeSelf, Is.True);
                 AssertChoicesInRightColumn(authored, box, choicePanel,
                     Enumerable.Range(0, 4).Select(view.GetChoiceButton).ToArray());
@@ -275,6 +280,7 @@ namespace Rpg.Tests.Editor
                 view.ProgressButton.onClick.Invoke();
                 view.ProgressButton.onClick.Invoke();
                 Assert.That(view.Stage, Is.EqualTo(M01WestLaneStage.ChoosingPension));
+                view.Pager.FinishAll();
                 Button pendingChoice = view.GetChoiceButton(3);
                 Assert.That(pendingChoice.gameObject.activeInHierarchy && pendingChoice.IsInteractable(), Is.True);
                 int page = view.Pager.PageIndex;

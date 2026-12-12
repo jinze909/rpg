@@ -26,6 +26,7 @@ namespace Rpg.Runtime
         private readonly Action<string, string> onRewardGranted;
         private readonly int streamingRadiusChunks;
         private readonly Sprite[] overrideTileSlices;
+        private readonly bool useEnglish;
 
         private RpgMapExplorationHost host;
         private RpgMapMinimapHud minimapHud;
@@ -46,7 +47,8 @@ namespace Rpg.Runtime
             Action<string> onPartyRecover = null,
             Action<string, string> onRewardGranted = null,
             int streamingRadiusChunks = RpgExpandedWorldScale.DefaultStreamingRadiusChunks,
-            Sprite[] overrideTileSlices = null)
+            Sprite[] overrideTileSlices = null,
+            bool useEnglish = false)
         {
             this.parent = parent ?? throw new ArgumentNullException(nameof(parent));
             this.getInt = getInt;
@@ -55,6 +57,7 @@ namespace Rpg.Runtime
             this.onRewardGranted = onRewardGranted;
             this.streamingRadiusChunks = streamingRadiusChunks;
             this.overrideTileSlices = overrideTileSlices;
+            this.useEnglish = useEnglish;
 
             MountMap(initialMapId);
         }
@@ -152,9 +155,9 @@ namespace Rpg.Runtime
 
         private void SyncMinimap()
         {
-            string district = host.CurrentDistrict.HasValue
-                ? host.CurrentDistrict.Value.DisplayNameZh
-                : host.Layout.Spec.DisplayNameZh;
+            string district = useEnglish
+                ? host.CurrentDistrict?.DisplayNameEn ?? host.Layout.Spec.DisplayNameEn
+                : host.CurrentDistrict?.DisplayNameZh ?? host.Layout.Spec.DisplayNameZh;
             minimapHud?.UpdatePlayerAndCompass(host.PlayerPosition, district);
         }
 
@@ -172,14 +175,14 @@ namespace Rpg.Runtime
                     host.Layout.Spec,
                     host.Layout.GetTileId,
                     host.Layout.UsesHarborPalette,
-                    host.Tracker);
+                    host.Tracker, useEnglish: useEnglish);
 
                 journalPanel = new RpgMapQuestJournalPanel(
                     parent,
                     host.Tracker,
                     onFastTravelRequested: HandleJournalFastTravel,
                     // The journal refreshes its own rows after notifying us.
-                    onTrackedQuestChanged: _ => SyncMinimap());
+                    onTrackedQuestChanged: _ => SyncMinimap(), useEnglish: useEnglish);
 
                 SyncHud();
             }

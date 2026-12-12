@@ -91,11 +91,11 @@ namespace Rpg.Runtime
                     Fail("Could not save from the Bootstrap checkpoint.");
                     yield break;
                 }
-                // Persist the actual M03 route, M04 departure/roster, completed
-                // fog passage, M05 landing observation, and the player's
-                // arrival-specific letter choice into the same ORK save slot.
-                if (!RecordVoyageFacts())
+                if (!HasFreshVoyageFacts())
+                {
+                    Fail("The initial manual checkpoint must start without voyage facts.");
                     yield break;
+                }
                 yield return WaitFor(() => CheckpointButton("Save")?.IsInteractable() == true);
                 var saveButton = CheckpointButton("Save");
                 if (saveButton == null || !saveButton.IsInteractable())
@@ -117,7 +117,6 @@ namespace Rpg.Runtime
                     yield break;
                 }
                 string path = CheckpointPath(saves);
-                byte[] recorded = File.ReadAllBytes(path);
                 // Start a confirmation, then leave and return to the same Bootstrap owner.
                 var saveLabel = saveButton.GetComponentInChildren<UnityEngine.UI.Text>();
                 saveButton.onClick.Invoke();
@@ -126,6 +125,10 @@ namespace Rpg.Runtime
                     Fail("The overwrite prompt must not show a successful save before confirmation.");
                     yield break;
                 }
+                // These voyage facts must reach the next process through the
+                // automatic return checkpoint, not the earlier manual save.
+                if (!RecordVoyageFacts())
+                    yield break;
                 FindFirstObjectByType<RpgTitleEntrance>().OpenPrelude();
                 var prelude = FindFirstObjectByType<WhitewaterPrelude>();
                 if (prelude == null)
@@ -134,17 +137,26 @@ namespace Rpg.Runtime
                     yield break;
                 }
                 prelude.Close();
-                yield return WaitFor(() => saveButton.IsInteractable() && saveLabel.text == "Save checkpoint");
-                if (saveLabel.text != "Save checkpoint")
+                // Returning to entry now silently writes a fresh, readable checkpoint.
+                yield return WaitFor(() => saveButton.IsInteractable() && saveLabel.text == "Checkpoint saved");
+                if (saveLabel.text != "Checkpoint saved")
                 {
-                    Fail("The overwrite confirmation did not expire on return to entry.");
+                    Fail("Returning to entry did not finish the automatic checkpoint save.");
                     yield break;
                 }
+                DataObject automaticCheckpoint = saves.LoadFile(Slot);
+                if (automaticCheckpoint?.GetFile("game") == null ||
+                    automaticCheckpoint.GetFile("ORK")?.GetFile("game") == null)
+                {
+                    Fail("The automatic checkpoint did not pass the required-root read-back.");
+                    yield break;
+                }
+                byte[] automaticCheckpointBytes = File.ReadAllBytes(path);
                 saveButton.onClick.Invoke();
                 if (saveLabel.text != "Confirm overwrite" ||
-                    !System.Linq.Enumerable.SequenceEqual(recorded, File.ReadAllBytes(path)))
+                    !System.Linq.Enumerable.SequenceEqual(automaticCheckpointBytes, File.ReadAllBytes(path)))
                 {
-                    Fail("An overwrite confirmation survived leaving the entry screen.");
+                    Fail("The manual overwrite confirmation wrote before the player confirmed it.");
                     yield break;
                 }
                 Debug.Log("RPG_ORK_SAVE_RESTART_WRITE");

@@ -37,6 +37,7 @@ namespace Rpg.Tests.Editor
         private RpgLiveCombatEnemyTelegraphIndicatorOverhaul telegraph;
         private S00TutorialBattleEffects.Hosts hosts;
         private bool[] figureVisible;
+        private Transform[] figureTransforms;
 
         [SetUp]
         public void SetUp()
@@ -51,9 +52,16 @@ namespace Rpg.Tests.Editor
                 Starburst = starburst,
                 ShieldParry = shieldParry,
                 ArmorBreak = armorBreak,
-                Telegraph = telegraph,
             };
             figureVisible = new[] { true, true, true, true };
+            figureTransforms = new Transform[4];
+            for (int i = 0; i < figureTransforms.Length; i++)
+            {
+                var figure = new GameObject("S00 fake figure " + (i - 1));
+                figure.transform.SetParent(root.transform, false);
+                figure.transform.position = i == 0 ? HeroCenter : EnemyCenters[i - 1];
+                figureTransforms[i] = figure.transform;
+            }
         }
 
         [TearDown]
@@ -117,6 +125,29 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void ShieldedThrust_ArmorBreakFollowsTheSpearmanDuringDashBack()
+        {
+            var effects = new S00TutorialBattleEffects(FakeAnchors, hosts);
+            Transform figure = figureTransforms[1];
+
+            Effect played = effects.PresentEnemyAction(0,
+                new S00TutorialEnemyResolution(0, S00TutorialIntent.Thrust, 1, true, false));
+
+            Assert.AreEqual(Effect.ShieldBlock | Effect.GuardBroken, played);
+            Transform left = armorBreak.transform.Find("ArmorBreakLeftHalf");
+            Assert.IsNotNull(left);
+            Vector3 before = left.position;
+            Vector3 recoil = new Vector3(0.5f, 0.25f, 0f);
+            figure.position += recoil;
+            armorBreak.AdvanceShatter(0f);
+
+            Assert.AreEqual(before.x + recoil.x, left.position.x, 1e-4f,
+                "The split shield follows the visible spearman's horizontal recoil.");
+            Assert.AreEqual(before.y + recoil.y, left.position.y, 1e-4f,
+                "The split shield follows the visible spearman's vertical recoil.");
+        }
+
+        [Test]
         public void ShieldedHeavyThrust_PlaysTheSameGuardAndBrokenGuard()
         {
             var effects = new S00TutorialBattleEffects(FakeAnchors, hosts);
@@ -141,62 +172,20 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
-        public void WindUp_RaisesAmberHeavyWarningAboveTheSpearmansHead()
+        public void WindUp_LeavesTheWarningToTheOverheadIntentPlate()
         {
-            Assert.That(telegraph.SpawnTelegraph(Vector3.zero), Is.True);
-            SpriteRenderer FindRenderer(string name) => System.Array.Find(
-                telegraph.GetComponentsInChildren<SpriteRenderer>(false), renderer => renderer.name == name);
-            SpriteRenderer baselineBadge = FindRenderer("DangerExclamationBadge");
-            Material defaultBadge = baselineBadge.sharedMaterial;
-            Material defaultRing = FindRenderer("ThreatGroundRing").sharedMaterial;
-            telegraph.ClearActiveTelegraphs();
+            // The old amber ground ring and side "!" badge were almost
+            // invisible on the night bridge (S00-FX-002). The heavy-thrust
+            // warning is now the spearman's own overhead intent plate, so a
+            // wind-up starts no separate effect, not even with a host present.
             var effects = new S00TutorialBattleEffects(FakeAnchors, hosts);
 
             Effect played = effects.PresentEnemyAction(2,
                 new S00TutorialEnemyResolution(2, S00TutorialIntent.Brace, 0, false, true));
 
-            Assert.AreEqual(Effect.WindUp, played);
-            Assert.AreEqual(1, telegraph.ActiveTelegraphCount);
-            SpriteRenderer badge = null;
-            SpriteRenderer ring = null;
-            foreach (SpriteRenderer renderer in telegraph.GetComponentsInChildren<SpriteRenderer>(false))
-            {
-                if (renderer.name == "DangerExclamationBadge")
-                    badge = renderer;
-                else if (renderer.name == "ThreatGroundRing")
-                    ring = renderer;
-            }
-            Assert.IsNotNull(badge);
-            Assert.IsNotNull(ring);
-            S00TutorialFigureAnchor enemy = Anchor(EnemyCenters[2]);
-            Assert.GreaterOrEqual(badge.transform.position.y - 6.5f * Pixel, enemy.Top.y + Pixel - 1e-4f,
-                "The warning badge must clear the spearman's head.");
-            Assert.AreEqual(enemy.Center.x + S00TutorialBattleEffects.WindUpBadgeSideOffset,
-                badge.transform.position.x, 1e-4f, "The badge shifts to its own horizontal slot.");
-            Assert.AreEqual(enemy.Center.x, ring.transform.position.x, 1e-4f,
-                "Separating the badge must not move the spearman's ground ring.");
-            Assert.AreEqual(FigureOrder - 1, ring.sortingOrder, "The ring passes behind the figure.");
-            Assert.AreEqual(FigureOrder, badge.sortingOrder);
-            Color amber = RpgLiveCombatEnemyTelegraphIndicatorOverhaul.GetTintForKind(RpgTelegraphThreatKind.HeavyArea);
-            Assert.AreEqual(amber.r, ring.color.r, 1e-3f);
-            Assert.AreEqual(amber.g, ring.color.g, 1e-3f);
-            var shipped = S00BridgeheadTutorialTuning.Load().WindUpBadgeMaterial;
-            Assert.That(shipped, Is.Not.Null);
-            Assert.That(shipped.shader.name, Is.EqualTo("Sprites/Default"));
-            Assert.That(shipped, Is.Not.SameAs(defaultBadge));
-            Assert.That(badge, Is.SameAs(baselineBadge), "The old slot is reused.");
-            Assert.That(badge.sharedMaterial, Is.SameAs(shipped));
-            Assert.That(ring.sharedMaterial, Is.SameAs(defaultRing));
-            AssertOnly(Effect.WindUp);
-
-            telegraph.ClearActiveTelegraphs();
-            Assert.That(telegraph.SpawnTelegraph(Vector3.zero), Is.True);
-            Assert.That(FindRenderer("DangerExclamationBadge"), Is.SameAs(baselineBadge));
-            Assert.That(baselineBadge.sharedMaterial, Is.SameAs(defaultBadge),
-                "A standard call must restore the original pooled material.");
-            Assert.That(baselineBadge.transform.position.x, Is.Zero,
-                "A standard call must restore the original centered badge.");
-            Assert.That(FindRenderer("ThreatGroundRing").sharedMaterial, Is.SameAs(defaultRing));
+            Assert.AreEqual(Effect.None, played);
+            Assert.AreEqual(0, telegraph.ActiveTelegraphCount, "No telegraph ring or badge on the bridge.");
+            AssertOnly(Effect.None);
         }
 
         [Test]
@@ -257,7 +246,7 @@ namespace Rpg.Tests.Editor
             effects.PresentHeroAction(S00TutorialAction.Attack(0), new S00TutorialState(2, 8, 5, 5, 5, 1, 0));
             effects.PresentEnemyAction(1, new S00TutorialEnemyResolution(1, S00TutorialIntent.Thrust, 1, true, false));
             effects.PresentEnemyAction(2, new S00TutorialEnemyResolution(2, S00TutorialIntent.Brace, 0, false, true));
-            AssertOnly(Effect.BonusStrike | Effect.ShieldBlock | Effect.GuardBroken | Effect.WindUp);
+            AssertOnly(Effect.BonusStrike | Effect.ShieldBlock | Effect.GuardBroken);
             int before = HostCount();
 
             S00TutorialBattleEffects.StopAll();
@@ -332,6 +321,7 @@ namespace Rpg.Tests.Editor
                     Assert.AreEqual(renderer.bounds.center.y, anchor.Center.y, 1e-4f);
                     Assert.AreEqual(renderer.bounds.max.y, anchor.Top.y, 1e-4f);
                     Assert.AreEqual(renderer.sortingOrder, anchor.SortingOrder);
+                    Assert.AreSame(renderer.transform, anchor.FollowTarget);
                 }
 
                 figures[0].gameObject.SetActive(false);
@@ -361,20 +351,23 @@ namespace Rpg.Tests.Editor
             anchor = default;
             if (!figureVisible[actor + 1])
                 return false;
-            anchor = Anchor(actor == S00TutorialBattleEffects.HeroActor ? HeroCenter : EnemyCenters[actor]);
+            Transform followTarget = figureTransforms[actor + 1];
+            Vector3 center = followTarget.position;
+            anchor = Anchor(center, followTarget);
             return true;
         }
 
         // A 16x24 figure: its top edge is 12 px above its center.
-        private static S00TutorialFigureAnchor Anchor(Vector3 center) =>
-            new S00TutorialFigureAnchor(center, center + new Vector3(0f, 12f * Pixel, 0f), 0, FigureOrder);
+        private static S00TutorialFigureAnchor Anchor(Vector3 center, Transform followTarget = null) =>
+            new S00TutorialFigureAnchor(center, center + new Vector3(0f, 12f * Pixel, 0f),
+                0, FigureOrder, followTarget);
 
         private void AssertOnly(Effect expected)
         {
             Assert.AreEqual((expected & Effect.BonusStrike) != 0, starburst.IsBurstActive, "Bonus starburst");
             Assert.AreEqual((expected & Effect.ShieldBlock) != 0, shieldParry.IsGuardActive, "Shield guard");
             Assert.AreEqual((expected & Effect.GuardBroken) != 0, armorBreak.IsShatterActive, "Broken guard");
-            Assert.AreEqual((expected & Effect.WindUp) != 0, telegraph.ActiveTelegraphCount > 0, "Wind-up warning");
+            Assert.AreEqual(0, telegraph.ActiveTelegraphCount, "S00 starts no telegraph ring or badge");
         }
 
         private static int HostCount() =>

@@ -159,20 +159,25 @@ namespace Rpg.Runtime
                 return;
             portraitLayout = portrait;
 
-            float height = portrait ? 836f : 244f;
+            float addedHalf = portrait ? 22f : 0f;
+            float height = portrait ? 836f + 2f * addedHalf : 244f;
             panel.sizeDelta = panelBorder.sizeDelta = new Vector2(904f, height);
             panelBacking.sizeDelta = new Vector2(900f, height - 4f);
-            panel.anchoredPosition = new Vector2(0f, portrait ? 428f : 132f);
+            panel.anchoredPosition = new Vector2(0f, portrait ? 428f + addedHalf : 132f);
 
-            SetRect(heading.rectTransform, 0f, portrait ? 370f : 96f, 842f, portrait ? 56f : 28f);
+            SetRect(heading.rectTransform, 0f, portrait ? 370f + addedHalf : 96f, 842f, portrait ? 56f : 28f);
             SetType(heading, portrait ? 32 : 19);
 
-            SetRect(body.rectTransform, 0f, portrait ? 142f : 27f, 842f, portrait ? 376f : 102f);
+            SetRect(body.rectTransform, 0f, portrait ? 142f + addedHalf : 27f, 842f, portrait ? 376f : 102f);
             SetType(body, portrait ? 29 : 15);
 
             var nextRect = (RectTransform)pager.NextButton.transform;
-            nextRect.sizeDelta = portrait ? new Vector2(124f, 38f) : new Vector2(64f, 26f);
-            SetType(nextLabel, portrait ? 24 : 14);
+            nextRect.pivot = portrait ? new Vector2(0.75f, 0.78f) : new Vector2(0.5f, 0.5f);
+            nextRect.sizeDelta = portrait ? new Vector2(144f, 76f) : new Vector2(64f, 26f);
+            SetType(nextLabel, portrait ? 30 : 14);
+            nextLabel.resizeTextForBestFit = !portrait;
+            nextLabel.rectTransform.offsetMin = portrait ? new Vector2(6f, 1f) : new Vector2(10f, 2f);
+            nextLabel.rectTransform.offsetMax = portrait ? new Vector2(-6f, -1f) : new Vector2(-10f, -2f);
 
             var legacyChoicePositions = new[]
             {
@@ -183,7 +188,7 @@ namespace Rpg.Runtime
             };
             for (int i = 0; i < choiceButtons.Length; i++)
             {
-                Vector2 pos = portrait ? new Vector2(0f, -98f - 86f * i) : legacyChoicePositions[i];
+                Vector2 pos = portrait ? new Vector2(0f, -98f - addedHalf - 86f * i) : legacyChoicePositions[i];
                 SetRect((RectTransform)choiceButtons[i].transform, pos.x, pos.y,
                     portrait ? 842f : 414f, portrait ? 72f : 36f);
                 SetType(choiceLabels[i], portrait ? 28 : 14);
@@ -191,11 +196,36 @@ namespace Rpg.Runtime
 
             float legacyAdvanceX = session.Stage == M06ReunionStage.LetterHandoff ? 216f : 302f;
             SetRect((RectTransform)advanceButton.transform,
-                portrait ? 0f : legacyAdvanceX, portrait ? -356f : -92f,
+                portrait ? 0f : legacyAdvanceX, portrait ? -356f - addedHalf : -92f,
                 portrait ? 842f : 222f, portrait ? 72f : 36f);
             SetType(advanceLabel, portrait ? 28 : 15);
 
+            LayoutRescuePlanChoices();
             pager.Sync();
+        }
+
+        private void LayoutRescuePlanChoices()
+        {
+            bool planning = session.Stage == M06ReunionStage.RescuePlanDecision;
+            for (int i = 0; i < choiceButtons.Length; i++)
+            {
+                var rect = (RectTransform)choiceButtons[i].transform;
+                rect.sizeDelta = new Vector2(rect.sizeDelta.x, portraitLayout ? (planning ? 82f : 72f) : 36f);
+                SetType(choiceLabels[i], portraitLayout ? (planning ? 32 : 28) : 14);
+                // Fit the two lines without dropping the font size on the narrow canvas.
+                choiceLabels[i].lineSpacing = portraitLayout && planning ? 0.88f : 1f;
+            }
+
+            if (!planning)
+                return;
+            bool zh = RpgUiLocalization.Language == RpgUiLocalization.Chinese;
+            for (int i = 0; i < choiceLabels.Length; i++)
+            {
+                string label = M06PumpRoomReunionSession.FormatPlanLabel((M06RescuePlan)(i + 1), zh);
+                int cost = portraitLayout ? label.IndexOf(zh ? '（' : '(') : -1;
+                choiceLabels[i].text = cost > 0
+                    ? label.Substring(0, cost).TrimEnd() + "\n" + label.Substring(cost) : label;
+            }
         }
 
         private static void SetRect(RectTransform rect, float x, float y, float width, float height)
@@ -321,6 +351,7 @@ namespace Rpg.Runtime
                         : string.Empty;
                     break;
             }
+            LayoutRescuePlanChoices();
             if (pager != null)
                 pager.Sync();
         }
@@ -395,9 +426,9 @@ namespace Rpg.Runtime
             if (portraitLayout)
             {
                 ((RectTransform)choiceButtons[2].transform).anchoredPosition =
-                    new Vector2(0f, -270f);
+                    new Vector2(0f, -292f);
                 ((RectTransform)advanceButton.transform).anchoredPosition =
-                    new Vector2(0f, -356f);
+                    new Vector2(0f, -378f);
                 return;
             }
             ((RectTransform)choiceButtons[2].transform).anchoredPosition =

@@ -481,6 +481,12 @@ namespace Rpg.Tests.Editor
                 Assert.That(next.anchoredPosition.y + next.rect.height * (1f - next.pivot.y),
                     Is.LessThan(printed.anchoredPosition.y - printed.rect.height * printed.pivot.y),
                     "The actual portrait page button must not overlap the printed body.");
+                var nextLabel = pager.NextButton.GetComponentInChildren<UnityEngine.UI.Text>(true);
+                Assert.That(nextLabel, Is.Not.Null);
+                Assert.That(nextLabel.fontSize, Is.EqualTo(24));
+                Assert.That(nextLabel.resizeTextForBestFit, Is.False);
+                Assert.That(next.rect.width, Is.GreaterThanOrEqualTo(124f));
+                Assert.That(next.rect.height, Is.GreaterThanOrEqualTo(36f));
                 exercisedFooters++;
             }
             for (int beat = 0; beat < 4; beat++)
@@ -503,6 +509,9 @@ namespace Rpg.Tests.Editor
             {
                 view.LayoutForViewportAspect(aspect);
                 Assert.That(view.Dialogue.fontSize, Is.EqualTo(18));
+                var desktopNextLabel = view.Pager.NextButton.GetComponentInChildren<UnityEngine.UI.Text>(true);
+                Assert.That(desktopNextLabel.fontSize, Is.EqualTo(14));
+                Assert.That(desktopNextLabel.resizeTextForBestFit, Is.True);
                 Assert.That(view.Dialogue.text, Is.EqualTo(lastSource));
                 Assert.That(view.Encounter.Stage, Is.EqualTo(M03LuJunStage.ChoosingOpening));
                 for (int i = 0; i < 3; i++)
@@ -520,37 +529,39 @@ namespace Rpg.Tests.Editor
             Assert.That(view.Encounter.Stage, Is.EqualTo(M03LuJunStage.ChoosingVoyage));
             Assert.That(view.Encounter.Voyage, Is.Null);
             RevealThroughLastCampPage(view.Pager);
-            AssertPortraitChoiceTargets(5);
+            AssertPortraitChoiceTargets(5, voyage: true);
             Assert.That(view.GetChoiceButton(2).IsInteractable(), Is.False);
             Assert.That(view.GetChoiceButton(3).IsInteractable(), Is.False);
-            if (chinese)
+            for (int i = 2; i <= 3; i++)
             {
-                for (int i = 2; i <= 3; i++)
+                var label = view.GetChoiceButton(i).GetComponentInChildren<UnityEngine.UI.Text>();
+                StringAssert.EndsWith(chinese ? "\n（须已盖印）" : "\n(requires stamp)", label.text);
+                var layout = label.GetGenerationSettings(label.rectTransform.rect.size);
+                layout.fontSize = label.resizeTextMaxSize;
+                layout.resizeTextForBestFit = false;
+                layout.scaleFactor = 1f;
+                layout.verticalOverflow = VerticalWrapMode.Overflow;
+                using (var lines = new TextGenerator())
                 {
-                    var label = view.GetChoiceButton(i).GetComponentInChildren<UnityEngine.UI.Text>();
-                    StringAssert.EndsWith("\n（须已盖印）", label.text);
-                    var layout = label.GetGenerationSettings(label.rectTransform.rect.size);
-                    layout.fontSize = label.resizeTextMaxSize;
-                    layout.resizeTextForBestFit = false;
-                    layout.scaleFactor = 1f;
-                    layout.verticalOverflow = VerticalWrapMode.Overflow;
-                    using (var lines = new TextGenerator())
-                    {
-                        Assert.That(lines.Populate(label.text, layout), Is.True);
-                        Assert.That(lines.lineCount, Is.EqualTo(2), "The stamp notice must fit as one complete line.");
-                    }
+                    Assert.That(lines.Populate(label.text, layout), Is.True);
+                    Assert.That(lines.lineCount, Is.EqualTo(2), "The stamp notice must fit as one complete line.");
                 }
             }
             RpgFrameCapture.CaptureOverlayCanvasAt(canvas,
                 "m03-roll-call-320x800-voyage-choices-" + language, 320, 800);
             view.LayoutForViewportAspect(16f / 9f);
             Assert.That(view.Pager.ReserveNextControlFooter, Is.False);
-            for (int i = 2; i <= 3; i++)
+            for (int i = 0; i < 5; i++)
+            {
+                var choice = (RectTransform)view.GetChoiceButton(i).transform;
+                Assert.That(choice.rect.size, Is.EqualTo(RpgUiTheme.ChoiceSize));
+                Assert.That(choice.anchoredPosition, Is.EqualTo(RpgUiTheme.ChoicePosition(i, 5)));
                 Assert.That(view.GetChoiceButton(i).GetComponentInChildren<UnityEngine.UI.Text>().text,
                     Is.EqualTo(M03LuJunCopy.Choices(view.Encounter, chinese)[i]));
+            }
         }
 
-        private void AssertPortraitChoiceTargets(int count)
+        private void AssertPortraitChoiceTargets(int count, bool voyage = false)
         {
             const float scale = 320f / RpgUiTheme.ReferenceWidth;
             float previousBottom = RpgUiTheme.LogicalCanvasSize(320f / 800f).y * 0.5f;
@@ -563,7 +574,10 @@ namespace Rpg.Tests.Editor
                 float bottom = box.anchoredPosition.y - box.rect.height * 0.5f;
                 Assert.That(button.gameObject.activeInHierarchy, Is.True);
                 Assert.That(box.rect.height * scale, Is.GreaterThanOrEqualTo(32f));
-                Assert.That(box.anchoredPosition.x, Is.EqualTo(RpgUiTheme.ChoiceColumnX));
+                float expectedRight = RpgUiTheme.ChoiceColumnX + RpgUiTheme.ChoiceColumnWidth * 0.5f;
+                Assert.That(box.anchoredPosition.x + box.rect.width * 0.5f, Is.EqualTo(expectedRight));
+                Assert.That(box.rect.width, Is.EqualTo(voyage ? 444f : RpgUiTheme.ChoiceColumnWidth));
+                Assert.That(label.resizeTextMinSize, Is.EqualTo(voyage ? 30 : 24));
                 Assert.That(top, Is.LessThan(previousBottom));
                 Assert.That(bottom, Is.GreaterThan(RpgUiTheme.DialogueBoxPosition.y +
                     RpgUiTheme.DialogueBoxSize.y * 0.5f));
@@ -573,8 +587,17 @@ namespace Rpg.Tests.Editor
                 layout.resizeTextForBestFit = false;
                 layout.scaleFactor = 1f;
                 layout.verticalOverflow = VerticalWrapMode.Overflow;
-                Assert.That(new TextGenerator().GetPreferredHeight(label.text, layout),
-                    Is.LessThanOrEqualTo(area.y), "The full label fits above the old tiny font size.");
+                using (var lines = new TextGenerator())
+                {
+                    Assert.That(lines.GetPreferredHeight(label.text, layout), Is.LessThanOrEqualTo(area.y),
+                        "The full label fits at the authored readability floor.");
+                    if (voyage)
+                    {
+                        Assert.That(lines.Populate(label.text, layout), Is.True);
+                        Assert.That(lines.lineCount, Is.LessThanOrEqualTo(2),
+                            "A ship option and its prerequisite fit on no more than two lines.");
+                    }
+                }
                 previousBottom = bottom;
             }
         }

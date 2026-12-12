@@ -175,6 +175,9 @@ namespace Rpg.Runtime
             nextRect.pivot = portrait ? new Vector2(1f, 1f) : new Vector2(0.5f, 0.5f);
             nextRect.sizeDelta = portrait ? new Vector2(180f, 72f) : new Vector2(64f, 26f);
             SetType(nextLabel, portrait ? 30 : 14);
+            nextLabel.resizeTextForBestFit = !portrait;
+            nextLabel.rectTransform.offsetMin = portrait ? new Vector2(6f, 1f) : new Vector2(8f, 2f);
+            nextLabel.rectTransform.offsetMax = portrait ? new Vector2(-6f, -1f) : new Vector2(-8f, -2f);
             pager.ReserveNextControlFooter = portrait;
             pager.Sync();
         }
@@ -251,9 +254,11 @@ namespace Rpg.Runtime
                     Show(topButtons[2], topLabels[2], zh ? "问蓝箬肯不肯留一年" : "Ask Lan Ruo to stay a year",
                         open && !session.LanRuoConsentedToStay);
 
-                    Show(bottomButtons[0], bottomLabels[0], zh ? "改会章（蓝箬可候船）" : "Amend the charter (join queue)",
+                    Show(bottomButtons[0], bottomLabels[0], zh ? RpgChoiceConsequences.Label("改会章", "蓝箬可候船", true)
+                        : RpgChoiceConsequences.Label("Amend the charter", "join queue", false),
                         open && session.CanSettle(RC03Resolution.AmendCharterWithSuccessors));
-                    Show(bottomButtons[1], bottomLabels[1], zh ? "帮她悄悄走（半岛停水）" : "Slip her out; the water stops",
+                    Show(bottomButtons[1], bottomLabels[1], zh ? RpgChoiceConsequences.Label("帮她悄悄走", "半岛停水", true)
+                        : RpgChoiceConsequences.Label("Slip her out", "the water stops", false),
                         open && session.CanSettle(RC03Resolution.SecretlyEvacuateLanRuo));
                     Show(bottomButtons[2], bottomLabels[2], zh ? "留一年，你替她查父亲" : "Stay a year; you look for her father",
                         open && session.CanSettle(RC03Resolution.StayOneYearByConsent));

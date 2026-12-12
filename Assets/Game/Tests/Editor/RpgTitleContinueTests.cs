@@ -60,6 +60,30 @@ namespace Rpg.Tests.Editor
                     Is.False);
                 Assert.That(events.currentSelectedGameObject, Is.SameAs(story.gameObject));
 
+                // Torn data alone cannot Continue, but Begin must protect it.
+                var orphanStore = Maki.Game.Variables;
+                string orphan = M08DockTruthFacts.ShenRelationResponseKey;
+                int originalOrphan = orphanStore.GetInt(orphan);
+                try
+                {
+                    orphanStore.Set(orphan, 2);
+                    yield return null;
+                    Assert.That(entrance.OfferedResumePoint, Is.EqualTo(ReturnStoryResumePoint.None));
+                    Assert.That(entrance.ContinueButton, Is.Null);
+                    Submit(events, story);
+                    Assert.That(entrance.StartOverConfirmationOpen, Is.True);
+                    Assert.That(entrance.IsTitleMenuVisible, Is.True);
+                    entrance.StartOverBackButton.onClick.Invoke();
+                    Assert.That(entrance.StartOverConfirmationOpen, Is.False);
+                    Assert.That(orphanStore.GetInt(orphan), Is.EqualTo(2));
+                    Assert.That(entrance.GetComponentInChildren<WhitewaterPrelude>(true), Is.Null);
+                }
+                finally
+                {
+                    orphanStore.Set(orphan, originalOrphan);
+                }
+                yield return null;
+
                 // A save that committed M07's dock roll call but never closed
                 // the roster of the voyage home.
                 var variables = Maki.Game.Variables;
@@ -182,7 +206,7 @@ namespace Rpg.Tests.Editor
                 Assert.That(events.currentSelectedGameObject, Is.SameAs(back.gameObject));
                 Text message = TextUnder(entrance, "Start over confirmation card", t =>
                     t.GetComponentInParent<Button>() == null);
-                Assert.That(message.text, Is.EqualTo("从头开始会覆盖你出海之后的进度。确定吗？"));
+                Assert.That(message.text, Is.EqualTo("旧航次进度会在进入陆钧营地时清除。仍要从头开始吗？"));
                 Assert.That(back.GetComponentInChildren<Text>(true).text, Is.EqualTo("返回"));
                 Assert.That(startOver.GetComponentInChildren<Text>(true).text, Is.EqualTo("从头开始"));
                 Assert.That(message.text, Does.Not.Match("M\\d\\d"), "No chapter codes for players.");
@@ -196,7 +220,7 @@ namespace Rpg.Tests.Editor
                 RpgFrameCapture.CaptureOverlayCanvasAt(titleCanvas, "entry-title-start-over-zh", 960, 540);
                 RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                 Assert.That(message.text, Is.EqualTo(
-                    "Starting over will overwrite your progress after the voyage out. Are you sure?"));
+                    "Your previous voyage progress is cleared when you enter Lu Jun's camp. Start over?"));
                 Assert.That(back.GetComponentInChildren<Text>(true).text, Is.EqualTo("Back"));
                 Assert.That(startOver.GetComponentInChildren<Text>(true).text, Is.EqualTo("Start over"));
                 RpgFrameCapture.CaptureOverlayCanvasAt(titleCanvas, "entry-title-start-over-en", 960, 540);
@@ -245,6 +269,12 @@ namespace Rpg.Tests.Editor
                 // Leaving returns to the title, which now offers the campaign entry.
                 resumed.Exit();
                 Assert.That(entrance.CurrentResume, Is.Null);
+                Assert.That(Maki.SaveGame.FileExists(0), Is.True,
+                    "Returning from Continue writes an automatic checkpoint.");
+                DataObject automaticCheckpoint = Maki.SaveGame.LoadFile(0);
+                Assert.That(automaticCheckpoint?.GetFile("game"), Is.Not.Null);
+                Assert.That(automaticCheckpoint?.GetFile("ORK")?.GetFile("game"), Is.Not.Null,
+                    "The automatic checkpoint must pass the same required-root read-back as manual saves.");
                 yield return null;
                 Assert.That(entrance.IsTitleMenuVisible, Is.True);
                 Assert.That(entrance.OfferedResumePoint, Is.EqualTo(ReturnStoryResumePoint.CampaignEntry));
@@ -254,14 +284,17 @@ namespace Rpg.Tests.Editor
                 Assert.That(run == null, Is.True, "The finished run is destroyed.");
 
                 // Start over: the question again, then the prologue. The saved
-                // facts stay until the new voyage is chosen (M03).
+                // facts stay until the successful later entry to Lu Jun’s camp (M03).
                 Submit(events, story);
                 Assert.That(entrance.StartOverConfirmationOpen, Is.True);
+                int savedVoyageBeforePrologue = read(M07ExtractionFacts.ReturnVoyageKey);
                 entrance.StartOverConfirmButton.onClick.Invoke();
                 Assert.That(entrance.StartOverConfirmationOpen, Is.False);
                 Assert.That(entrance.IsTitleMenuVisible, Is.False);
                 Assert.That(entrance.GetComponentInChildren<WhitewaterPrelude>(true), Is.Not.Null);
                 Assert.That(read(M07ExtractionFacts.ConfirmedKey), Is.EqualTo(1));
+                Assert.That(read(M07ExtractionFacts.ReturnVoyageKey), Is.EqualTo(savedVoyageBeforePrologue),
+                    "Opening the prologue does not reach the later camp reset.");
             }
             finally
             {

@@ -153,6 +153,9 @@ namespace Rpg.Runtime
             nextRect.sizeDelta = portrait
                 ? new Vector2(180f, 72f) : new Vector2(64f, 26f);
             SetType(nextLabel, portrait ? 30 : 14);
+            nextLabel.resizeTextForBestFit = !portrait;
+            nextLabel.rectTransform.offsetMin = portrait ? new Vector2(6f, 1f) : new Vector2(8f, 2f);
+            nextLabel.rectTransform.offsetMax = portrait ? new Vector2(-6f, -1f) : new Vector2(-8f, -2f);
             pager.ReserveNextControlFooter = portrait;
             pager.Sync();
         }
@@ -243,8 +246,12 @@ namespace Rpg.Runtime
                     body.text = secondTalk + (zh
                         ? "你回到渡口。陈砚坐在船头，等你把两家的话都带回来。\n秋娘的话他听着，点头。林素那句“他走得很稳”，他听完，把脸转向了河。\n她们愿不愿见他、孩子愿不愿来往，是她们自己的事。你能定的，只有名册上这一笔怎么写。\n陈砚：“你把哪条路要还谁的账告诉我。写我的名字，等我自己点头。”\n你把三条路一条一条讲给他听。\n恢复在世：林素的再婚作废，抚恤追缴，婉儿的婚事受牵连；他和秋娘的婚事也不作数，阿河成了没户籍的孩子。\n保持战死：两个家各自完整，他再也用不回本名，点名那天不能答。\n办一个归还者的新名字：两边都不推翻，可“陈砚”在法律上永远死了，婉儿没法在官册上认他做父亲。"
                         : "You go back to the ferry. Chen Yan sits in the bow, waiting for what both homes said.\nHe listens to Qiuniang's words and nods. When you get to Lin Su's \"he walked so steadily,\" he turns his face to the river.\nWhether they want to see him, whether the children keep in touch, is theirs to decide. All you decide is how this line is written.\nChen Yan: \"Tell me what each road costs, and who pays. Write my name, then wait for me to nod.\"\nYou lay out the three roads for him, one by one.\nRestore him as living: Lin Su's remarriage is void, the pension is clawed back, Wan's betrothal suffers; his marriage to Qiuniang is void too, and A-He is left with no household registration.\nKeep him dead: both homes stay whole. He never uses his own name again, and at the roll call he cannot answer.\nA new returnee name: nothing is overturned, but Chen Yan is dead in law for good, and Wan can never list him as her father.");
-                    ShowChoice(0, zh ? "恢复在世（林素再婚作废）" : "Restore him; void her remarriage", !submitting);
-                    ShowChoice(1, zh ? "保持战死（两家各自完整）" : "Keep him dead; both homes whole", !submitting);
+                    ShowChoice(0, zh
+                        ? RpgChoiceConsequences.Label("恢复在世", "林素再婚作废", true)
+                        : RpgChoiceConsequences.Label("Restore him", "void her remarriage", false), !submitting);
+                    ShowChoice(1, zh
+                        ? RpgChoiceConsequences.Label("保持战死", "两家各自完整", true)
+                        : RpgChoiceConsequences.Label("Keep him dead", "both homes whole", false), !submitting);
                     ShowChoice(2, zh ? "办归还者新名字" : "Give him a new returnee name", !submitting);
                     if (!submitting) FocusFirstInteractable();
                     break;

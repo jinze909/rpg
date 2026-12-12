@@ -78,4 +78,62 @@ namespace Rpg.Runtime
             }
         }
     }
+
+    /// <summary>
+    /// Whether story choice buttons also say what a choice will cost or lead
+    /// to, such as "Drag him back (badly hurt)". Off by default so a choice
+    /// does not spoil its outcome; the player can turn it on in the pause
+    /// menu. Stored in PlayerPrefs like the text speed; it changes wording
+    /// only and never touches story state.
+    /// </summary>
+    public static class RpgChoiceConsequences
+    {
+        public const string PreferenceKey = "rpg.settings.choice-consequences.v1";
+
+        /// <summary>True when choice buttons show their consequence note.</summary>
+        public static bool Shown => PlayerPrefs.GetInt(PreferenceKey, 0) == 1;
+
+        /// <summary>
+        /// Stores the setting and asks open views to redraw their text
+        /// (through <see cref="RpgUiLocalization.Changed"/>, which every story
+        /// view already listens to for language changes).
+        /// </summary>
+        public static void Set(bool shown)
+        {
+            bool changed = Shown != shown;
+            PlayerPrefs.SetInt(PreferenceKey, shown ? 1 : 0);
+            PlayerPrefs.Save();
+            if (changed)
+                RpgUiLocalization.RefreshDisplayedText();
+        }
+
+        public static bool Toggle()
+        {
+            bool next = !Shown;
+            Set(next);
+            return next;
+        }
+
+        /// <summary>
+        /// A choice caption: the action alone, or with its consequence in
+        /// brackets ("拼力拉他回来（重伤）", "Drag him back (badly hurt)") when
+        /// the player asked to see consequences.
+        /// </summary>
+        public static string Label(string action, string consequence, bool chinese)
+        {
+            if (!Shown || string.IsNullOrEmpty(consequence))
+                return action;
+            return chinese ? action + "（" + consequence + "）" : action + " (" + consequence + ")";
+        }
+
+        /// <summary>Picks between two whole texts, for passages that spell an outcome out.</summary>
+        public static string Pick(string withoutConsequence, string withConsequence) =>
+            Shown ? withConsequence : withoutConsequence;
+
+        // M9: captions from tools/localization/strings/settings_choice_consequences.json.
+        /// <summary>The pause-menu caption for the current setting.</summary>
+        public static string Caption(bool chinese) =>
+            RpgUiLocalization.Get(Shown ? "settings.choice_consequences.shown" : "settings.choice_consequences.hidden",
+                chinese ? RpgUiLocalization.Chinese : RpgUiLocalization.English);
+    }
 }

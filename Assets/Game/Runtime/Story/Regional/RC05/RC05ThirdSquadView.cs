@@ -177,6 +177,9 @@ namespace Rpg.Runtime
             nextRect.pivot = portrait ? new Vector2(1f, 1f) : new Vector2(0.5f, 0.5f);
             nextRect.sizeDelta = portrait ? new Vector2(180f, 72f) : new Vector2(64f, 26f);
             SetType(nextLabel, portrait ? 30 : 14);
+            nextLabel.resizeTextForBestFit = !portrait;
+            nextLabel.rectTransform.offsetMin = portrait ? new Vector2(6f, 1f) : new Vector2(8f, 2f);
+            nextLabel.rectTransform.offsetMax = portrait ? new Vector2(-6f, -1f) : new Vector2(-8f, -2f);
             pager.ReserveNextControlFooter = portrait;
             pager.Sync();
         }
@@ -263,9 +266,15 @@ namespace Rpg.Runtime
                           "Tax officer: \"Papers and a pardon. Stop smuggling and pay your taxes.\"\n" +
                           "Recruiter: \"Re-enlist as one squad. General Lu gives rations and papers.\"\n" +
                           "A pardon cuts the grain line until a supply contract takes over; smuggling hurts trade.";
-                    ShowChoice(0, zh ? "赦免登记（走私要停）" : "Take the pardon; stop smuggling", !submitting);
-                    ShowChoice(1, zh ? "引荐陆钧（原班入伍）" : "Enlist under Lu Jun as one squad", !submitting);
-                    ShowChoice(2, zh ? "替他们遮掩（商路受损）" : "Cover for them; trade suffers", !submitting);
+                    ShowChoice(0, zh
+                        ? RpgChoiceConsequences.Label("赦免登记", "走私要停", true)
+                        : RpgChoiceConsequences.Label("Take the pardon", "stop smuggling", false), !submitting);
+                    ShowChoice(1, zh
+                        ? RpgChoiceConsequences.Label("引荐陆钧", "原班入伍", true)
+                        : RpgChoiceConsequences.Label("Enlist under Lu Jun", "as one squad", false), !submitting);
+                    ShowChoice(2, zh
+                        ? RpgChoiceConsequences.Label("替他们遮掩", "商路受损", true)
+                        : RpgChoiceConsequences.Label("Cover for them", "trade suffers", false), !submitting);
                     if (!submitting) FocusFirstInteractable();
                     break;
 

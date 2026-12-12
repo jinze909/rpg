@@ -166,6 +166,9 @@ namespace Rpg.Runtime
             nextRect.pivot = portrait ? new Vector2(1f, 1f) : new Vector2(0.5f, 0.5f);
             nextRect.sizeDelta = portrait ? new Vector2(180f, 72f) : new Vector2(64f, 26f);
             SetType(nextLabel, portrait ? 30 : 14);
+            nextLabel.resizeTextForBestFit = !portrait;
+            nextLabel.rectTransform.offsetMin = portrait ? new Vector2(6f, 1f) : new Vector2(8f, 2f);
+            nextLabel.rectTransform.offsetMax = portrait ? new Vector2(-6f, -1f) : new Vector2(-8f, -2f);
             pager.ReserveNextControlFooter = portrait;
             pager.Sync();
         }
@@ -245,8 +248,12 @@ namespace Rpg.Runtime
                             ? "你问他是谁。\n男人：“石棱。我叫石棱。瑟兰人和晏国人生的，欠着一笔永远还不完的债。我在矿营听说名册上有人名字还在、人却不在，就借了郑沅的名字，想换一条出路。我没想到老妇人还在。”\n他抬头看了一眼屋顶。\n石棱：“屋顶我修了三次。她说瓦是他小时候最爱爬的。她一说，我就去修。”\n石棱：“她第一眼就知道我不是。”\n你问他，她为什么不说。\n石棱：“我也问过她。她说，‘我儿子没有这么温柔。’”\n屋里的灯晃了一下，老妇人在里头翻了个身。\n石棱：“十二年没有人叫过她一声娘。”\n他就那么站着，不求你，也不赶你走。你下坡时回头看了一眼，他还站在屋檐底下，手背在身后，像在守着那片补过三次的瓦。\n第二天，接纳处。伊蕾坐着，老妇人坐着，石棱站着。伊蕾面前摆着三张空白的表，一张一张排开。\n伊蕾：“先说清楚，这张通行文书得我签。是查债籍，还是给临时通行，条件我都写在这里。两个人愿不愿作一家，也得他们自己开口。”\n伊蕾：“例外放行，总得有人担责。”"
                             : "You ask him who he is.\nThe man: \"Shi Leng. My name is Shi Leng. Half Seran, half Yan, and owing a debt I'll never finish paying. In the mine camp I heard some names on the roster were still there while the men were gone, so I borrowed Zheng Yuan's to buy a way out. I never thought his mother would still be alive.\"\nHe glances up at the roof.\nShi Leng: \"I've fixed that roof three times. She said he loved climbing on those tiles as a boy. Every time she mentions it, I go up and fix it.\"\nShi Leng: \"She knew I wasn't him the moment she saw me.\"\nYou ask why she never said so.\nShi Leng: \"I asked her too. She said, 'My son was never this gentle.'\"\nThe lamp inside flickers; the old woman turns over in her sleep.\nShi Leng: \"Twelve years, and nobody had called her Mother.\"\nHe just stands there. He doesn't plead, and he doesn't send you off. Halfway down the slope you look back. He is still under the eaves, hands behind his back, as if guarding those thrice-patched tiles.\nThe next day, at the intake desk. Yi Lei sits, the old woman sits, Shi Leng stands. Three blank forms lie in a row in front of Yi Lei.\nYi Lei: \"Let's be clear: I sign this pass. Whether it's a debt-registry check or a temporary pass, the terms are written here. Whether the two of them want to be a family, they say so themselves.\"\nYi Lei: \"An exception needs someone to answer for it.\"";
                     }
-                    ShowChoice(0, zh ? "揭穿（石棱退回债籍）" : "Expose him; he goes back to debt", !submitting);
-                    ShowChoice(1, zh ? "例外放行（伊蕾签字担责）" : "Pass by exception; Yi Lei signs", !submitting);
+                    ShowChoice(0, zh
+                        ? RpgChoiceConsequences.Label("揭穿", "石棱退回债籍", true)
+                        : RpgChoiceConsequences.Label("Expose him", "he goes back to debt", false), !submitting);
+                    ShowChoice(1, zh
+                        ? RpgChoiceConsequences.Label("例外放行", "伊蕾签字担责", true)
+                        : RpgChoiceConsequences.Label("Pass by exception", "Yi Lei signs", false), !submitting);
                     ShowChoice(2, zh ? "商谈收养（须叫他石棱）" : "Adopt, if she says \"Shi Leng\"", !submitting);
                     if (!submitting) FocusFirstInteractable();
                     break;

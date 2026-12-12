@@ -145,7 +145,7 @@ namespace Rpg.Runtime
         public static bool TryCreateResume(
             Transform parent, ReturnStoryResumePoint point,
             Func<string, int> getInt, Action<string, int> setInt, Action onExit,
-            out M06MineCampSceneHost host)
+            out M06MineCampSceneHost host, Camera camera = null)
         {
             host = null;
             if (parent == null) throw new ArgumentNullException(nameof(parent));
@@ -155,10 +155,21 @@ namespace Rpg.Runtime
             if (point == ReturnStoryResumePoint.None || ReturnStoryResume.Evaluate(getInt) != point)
                 return false;
 
+            if (point == ReturnStoryResumePoint.M06MineCamp)
+            {
+                Camera activeCamera = camera != null ? camera : Camera.main;
+                if (activeCamera == null)
+                    return false;
+                host = new M06MineCampSceneHost(parent, activeCamera, getInt, setInt, onExit);
+                return true;
+            }
+
             var resumed = new M06MineCampSceneHost(parent, getInt, setInt);
             try
             {
-                if (point == ReturnStoryResumePoint.ReturnVoyage)
+                if (point == ReturnStoryResumePoint.M07ExtractionNight)
+                    resumed.BeginExtractionNight();
+                else if (point == ReturnStoryResumePoint.ReturnVoyage)
                     resumed.OpenResumedReturnVoyage();
                 else
                     resumed.OpenCampaignEntry();

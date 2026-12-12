@@ -27,7 +27,7 @@ namespace Rpg.Runtime
         private readonly RectTransform border;
         private readonly RectTransform backing;
         private bool narrowViewport;
-        private enum ChoiceLayout { Default, PortraitDesk, PortraitEvening }
+        private enum ChoiceLayout { Default, PortraitAfternoon, PortraitDesk, PortraitEvening, PortraitCompleted }
         private ChoiceLayout choiceLayout;
         private readonly Text heading;
         private readonly Text body;
@@ -170,34 +170,46 @@ namespace Rpg.Runtime
         private bool ApplyChoiceLayout()
         {
             var layout = !narrowViewport ? ChoiceLayout.Default :
+                session.Phase == M16Phase.AfternoonWalk ? ChoiceLayout.PortraitAfternoon :
                 session.Phase == M16Phase.DeskLettersAndRegister ? ChoiceLayout.PortraitDesk :
                 session.Phase == M16Phase.FinalStandingAndFadeOut ? ChoiceLayout.PortraitEvening :
-                ChoiceLayout.Default;
+                ChoiceLayout.PortraitCompleted;
             if (choiceLayout == layout)
                 return false;
             choiceLayout = layout;
+            bool afternoon = layout == ChoiceLayout.PortraitAfternoon;
             bool desk = layout == ChoiceLayout.PortraitDesk;
             bool evening = layout == ChoiceLayout.PortraitEvening;
-            bool portrait = desk || evening;
+            bool completed = layout == ChoiceLayout.PortraitCompleted;
+            bool portrait = layout != ChoiceLayout.Default;
 
-            float panelHeight = evening ? 704f : desk ? 600f : 256f;
+            float panelHeight = afternoon ? 820f : evening ? 704f : desk ? 600f : completed ? 520f : 256f;
             panel.sizeDelta = border.sizeDelta = new Vector2(904f, panelHeight);
             backing.sizeDelta = panel.sizeDelta - new Vector2(4f, 4f);
             panel.anchoredPosition = new Vector2(0f, panelHeight / 2f + 10f);
-            Place(heading.rectTransform, portrait ? 0f : -110f, evening ? 305f : desk ? 249f : 102f,
+            float headingY = afternoon ? 360f : evening ? 305f : desk ? 249f : completed ? 209f : 102f;
+            Place(heading.rectTransform, portrait ? 0f : -110f, headingY,
                 portrait ? 842f : 620f, portrait ? 62f : 28f);
-            Place(body.rectTransform, 0f, evening ? 130f : desk ? 65f : 22f,
-                842f, evening ? 288f : desk ? 276f : 120f);
+            float bodyY = afternoon ? 174f : evening ? 130f : desk ? 65f : completed ? 25f : 22f;
+            float bodyH = afternoon ? 292f : evening ? 288f : (desk || completed) ? 276f : 120f;
+            Place(body.rectTransform, 0f, bodyY, 842f, bodyH);
             SetType(heading, portrait ? 32 : 19);
             SetType(body, portrait ? 29 : 15);
 
-            Place((RectTransform)advanceButton.transform, desk ? 0f : 312f,
-                desk ? -238f : 102f, desk ? 842f : 218f, desk ? 80f : 28f);
-            SetType(advanceLabel, desk ? 30 : 12);
+            bool fullWidthAdvance = afternoon || desk || completed;
+            float advanceY = afternoon ? -302f : desk ? -238f : completed ? -194f : 102f;
+            Place((RectTransform)advanceButton.transform, fullWidthAdvance ? 0f : 312f,
+                advanceY, fullWidthAdvance ? 842f : 218f, fullWidthAdvance ? 80f : 28f);
+            SetType(advanceLabel, fullWidthAdvance ? 30 : 12);
             for (int i = 0; i < choiceButtons.Length; i++)
             {
                 var rect = (RectTransform)choiceButtons[i].transform;
-                if (evening)
+                if (afternoon)
+                {
+                    Place(rect, 0f, -32f - i * 86f, 842f, 72f);
+                    SetType(choiceLabels[i], 30);
+                }
+                else if (evening)
                 {
                     Place(rect, 0f, -90f - i * 87f, 842f, 72f);
                     SetType(choiceLabels[i], 30);
@@ -220,7 +232,14 @@ namespace Rpg.Runtime
             {
                 var next = (RectTransform)pager.NextButton.transform;
                 next.sizeDelta = new Vector2(portrait ? 124f : 64f, portrait ? 38f : 26f);
-                SetType(pager.NextButton.GetComponentInChildren<Text>(true), portrait ? 24 : 14);
+                var nextLabel = pager.NextButton.GetComponentInChildren<Text>(true);
+                if (nextLabel != null)
+                {
+                    SetType(nextLabel, portrait ? 24 : 14);
+                    nextLabel.resizeTextForBestFit = !portrait;
+                    nextLabel.rectTransform.offsetMin = portrait ? new Vector2(6f, 1f) : new Vector2(8f, 2f);
+                    nextLabel.rectTransform.offsetMax = portrait ? new Vector2(-6f, -1f) : new Vector2(-8f, -2f);
+                }
             }
             return true;
         }

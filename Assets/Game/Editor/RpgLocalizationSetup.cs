@@ -337,6 +337,10 @@ namespace Rpg.Editor
             ("settings.text_speed.normal", "Text speed: normal", "文字速度：中"),
             ("settings.text_speed.fast", "Text speed: fast", "文字速度：快"),
             ("settings.text_speed.instant", "Text speed: instant", "文字速度：立即"),
+            // Pause-menu choice-outcome captions (RpgChoiceConsequences.Caption).
+            // Source of truth: tools/localization/strings/settings_choice_consequences.json.
+            ("settings.choice_consequences.hidden", "Choice outcomes: hidden", "选项后果：不显示"),
+            ("settings.choice_consequences.shown", "Choice outcomes: shown", "选项后果：显示"),
             // M10 third world notice (tools/localization/strings/m10_world_notice.json).
             ("m10.notice.heading", "LINCHAO FERRY · A NEW NOTICE", "临潮渡口 · 新告示"),
             ("m10.notice.body", "Dawn. A new notice on the ferry board, the ink still wet.\nA call to arms. Across the top: While the bridge stands, so do I. Signed, Lu Jun.\nSomeone reads it aloud, slowly, the way people read names off the memorial.\nTwelve years ago you shouted something else on that bridge: \"Who has spare rope?\"", "清晨。渡口的告示栏上贴出一张新告示，墨还没干透。\n最上面四个大字：桥在我在。下面是征召的条款，落款是陆钧。\n早起赶船的人停下来。有人把那四个字念了一遍，念得很慢，像在念一块碑。\n十二年前，你在桥上喊的不是这句。你喊的是：谁带了多余的绳子。"),

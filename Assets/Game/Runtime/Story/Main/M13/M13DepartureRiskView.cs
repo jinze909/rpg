@@ -184,12 +184,13 @@ namespace Rpg.Runtime
             PlaceAction(routeBButton, routeBLabel, 1, true);
             PlaceAction(routeCButton, routeCLabel, 2, true);
 
-            var next = pager.NextButton;
-            ((RectTransform)next.transform).sizeDelta = portrait ? new Vector2(124f, 38f) : new Vector2(64f, 26f);
+            var nextRect = (RectTransform)pager.NextButton.transform;
+            // Extend the portrait hit target downward: the printed page and
+            // non-raycast caption keep their former positions.
+            nextRect.pivot = portrait ? new Vector2(0.5f, 53f / 72f) : new Vector2(0.5f, 0.5f);
+            nextRect.sizeDelta = portrait ? new Vector2(124f, 72f) : new Vector2(64f, 26f);
             SetType(nextLabel, portrait ? 30 : 14);
-            // Only the non-raycast caption gains room. Keep its top at the
-            // existing button top so the page above stays clear.
-            nextLabel.rectTransform.offsetMin = portrait ? new Vector2(4f, -4f) : new Vector2(10f, 2f);
+            nextLabel.rectTransform.offsetMin = portrait ? new Vector2(4f, 30f) : new Vector2(10f, 2f);
             nextLabel.rectTransform.offsetMax = portrait ? new Vector2(-4f, 0f) : new Vector2(-10f, -2f);
             RefreshNightRouteLabels(RpgUiLocalization.Language == RpgUiLocalization.Chinese);
             pager.Sync();
@@ -198,7 +199,8 @@ namespace Rpg.Runtime
         private void PlaceAction(Button button, Text text, int column, bool departure)
         {
             float x = portraitLayout ? 0f : -282f + 282f * column;
-            float y = portraitLayout ? (departure ? -244f - 84f * column : 48f - 88f * column)
+            // Lower only the preparation group to leave a clear gap under Next.
+            float y = portraitLayout ? (departure ? -244f - 84f * column : 28f - 88f * column)
                 : departure ? -99f : -55f;
             SetRect((RectTransform)button.transform, x, y, portraitLayout ? 842f : 272f,
                 portraitLayout ? 72f : departure ? 36f : 34f);
@@ -249,12 +251,20 @@ namespace Rpg.Runtime
                     : "On the chart, nobody can yet back up the bell-tower signal rope or the canal gate. The daytime road through the square is open; the other two need crews and relief boats first.";
             else if (!session.ExplicitHighRiskConsent)
                 riskLine = zh
-                    ? "祁雀：“这两处，我的人里会有人回不来。”\n阿鸢靠在门框上。\n阿鸢：“这趟回来我要把第三段唱完。”\n接应不齐就让他去守，他可能重伤离船，也可能再也回不来。"
-                    : "Qi Que: \"At those two places, some of my people won't come back.\"\nA Yuan leans in the doorway.\nA Yuan: \"I'll finish the third verse.\"\nWithout full backup, A Yuan may leave the ship badly injured, or never return.";
+                    ? RpgChoiceConsequences.Pick(
+                        "祁雀：“这两处，我的人里会有人回不来。”\n阿鸢靠在门框上。\n阿鸢：“这趟回来我要把第三段唱完。”\n接应不齐就让他去守，这一趟谁也保不住他。",
+                        "祁雀：“这两处，我的人里会有人回不来。”\n阿鸢靠在门框上。\n阿鸢：“这趟回来我要把第三段唱完。”\n接应不齐就让他去守，他可能重伤离船，也可能再也回不来。")
+                    : RpgChoiceConsequences.Pick(
+                        "Qi Que: \"At those two places, some of my people won't come back.\"\nA Yuan leans in the doorway.\nA Yuan: \"I'll finish the third verse.\"\nWithout full backup, no one can promise A Yuan makes it back.",
+                        "Qi Que: \"At those two places, some of my people won't come back.\"\nA Yuan leans in the doorway.\nA Yuan: \"I'll finish the third verse.\"\nWithout full backup, A Yuan may leave the ship badly injured, or never return.");
             else
                 riskLine = zh
-                    ? "你对祁雀说你听明白了：接应不齐，阿鸢去守，他可能重伤离船，也可能再也回不来。祁雀没有再说什么，在名册上做了个记号。"
-                    : "You have told Qi Que you understand: without full backup, A Yuan may leave the ship badly injured, or never return. She makes a mark in her roster.";
+                    ? RpgChoiceConsequences.Pick(
+                        "你对祁雀说你听明白了：接应不齐，这一趟谁也保不住阿鸢。祁雀没有再说什么，在名册上做了个记号。",
+                        "你对祁雀说你听明白了：接应不齐，阿鸢去守，他可能重伤离船，也可能再也回不来。祁雀没有再说什么，在名册上做了个记号。")
+                    : RpgChoiceConsequences.Pick(
+                        "You have told Qi Que you understand: without full backup, no one can promise A Yuan makes it back. She makes a mark in her roster.",
+                        "You have told Qi Que you understand: without full backup, A Yuan may leave the ship badly injured, or never return. She makes a mark in her roster.");
             string bellLine = session.ThreeBellReverseSignalAgreed
                 ? (zh ? "三声钟改作“开门”的暗号，已经告诉了船队和关里接应的人。"
                       : "Three bells now mean \"open the gate,\" and the convoy and your people inside the pass know it.")

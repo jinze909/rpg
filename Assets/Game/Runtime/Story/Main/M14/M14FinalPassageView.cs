@@ -69,9 +69,13 @@ namespace Rpg.Runtime
         public Button PursueWarehousesButton => choiceButtons[1];
         public Button CompleteFogRelayButton => choiceButtons[0];
         public Button VerifyCivilianExitButton => choiceButtons[0];
+        /// <summary>Casting off when A Yuan never stood at an unsupported post.</summary>
         public Button SettleAyuanSafeButton => choiceButtons[0];
-        public Button SettleAyuanInjuredButton => choiceButtons[1];
-        public Button SettleAyuanLostButton => choiceButtons[2];
+        // The last withdrawal chance has exactly the script's two outcomes
+        // (SCENE_SCRIPT_M14 实现注记五), so they take the first two slots and
+        // share the first one with the cast-off button of the safe path.
+        public Button SettleAyuanInjuredButton => choiceButtons[0];
+        public Button SettleAyuanLostButton => choiceButtons[1];
         public bool IsDisposed => disposed || CanvasDestroyed();
 
         public M14FinalPassageView(
@@ -183,21 +187,48 @@ namespace Rpg.Runtime
             if (narrowChoiceLayout == narrow) return;
             narrowChoiceLayout = narrow;
 
-            // The same bottom inset and text area are preserved, while the
-            // narrow layout makes room below the pager for three distinct rows.
-            float height = narrow ? 480f : 268f;
-            float addedHalf = (height - 268f) * 0.5f;
+            // Grow toward the top in portrait so the nameplate and the
+            // paginated text can be read without moving the decision targets.
+            const float wideHeight = 268f;
+            const float portraitChoicesHeight = 480f;
+            // Give the larger portrait Next its own vertical space without
+            // reducing the body height or moving the three choice targets.
+            float portraitNextSpace = narrow ? 30f : 0f;
+            float height = narrow ? 552f + portraitNextSpace : wideHeight;
+            float addedHalf = (height - wideHeight) * 0.5f;
+            float portraitReadingGrowth = narrow ? height - portraitChoicesHeight : 0f;
             panel.sizeDelta = panelBorder.sizeDelta = new Vector2(904f, height);
             panelBacking.sizeDelta = new Vector2(900f, height - 4f);
             panel.anchoredPosition = new Vector2(0f, 144f + addedHalf);
             heading.rectTransform.anchoredPosition = new Vector2(0f, 108f + addedHalf);
-            body.rectTransform.anchoredPosition = new Vector2(0f, 34f + addedHalf);
+            heading.rectTransform.sizeDelta = new Vector2(842f, narrow ? 42f : 30f);
+            heading.fontSize = heading.resizeTextMaxSize = narrow ? 33 : 21;
+            heading.resizeTextMinSize = narrow ? 30 : 10;
+
+            float textHeight = narrow ? 176f : 112f;
+            body.rectTransform.sizeDelta = new Vector2(842f, textHeight);
+            body.rectTransform.anchoredPosition = new Vector2(0f,
+                34f + addedHalf + (textHeight - 112f) * 0.5f - portraitReadingGrowth + portraitNextSpace);
+            body.fontSize = body.resizeTextMaxSize = narrow ? 36 : 18;
+
+            if (pager != null)
+            {
+                // Keep the pager's anchor and reserved text footer. Grow the
+                // portrait control left/down so its ink occupies the footer;
+                // choices are not interactable while Next is visible.
+                var next = (RectTransform)pager.NextButton.transform;
+                next.pivot = narrow ? new Vector2(0.75f, 0.78f) : new Vector2(0.5f, 0.5f);
+                next.sizeDelta = narrow ? new Vector2(144f, 76f) : new Vector2(64f, 26f);
+                var label = pager.NextButton.GetComponentInChildren<Text>(true);
+                label.fontSize = label.resizeTextMaxSize = narrow ? 30 : 14;
+                label.resizeTextForBestFit = !narrow;
+            }
 
             for (int i = 0; i < choiceButtons.Length; i++)
             {
                 var rect = (RectTransform)choiceButtons[i].transform;
                 rect.anchoredPosition = narrow
-                    ? new Vector2(0f, 20f - 92f * i)
+                    ? new Vector2(0f, 20f - portraitReadingGrowth * 0.5f - 92f * i)
                     : new Vector2((i - 1) * 282f, -86f);
                 rect.sizeDelta = narrow ? new Vector2(840f, 84f) : new Vector2(272f, 46f);
                 choiceLabels[i].resizeTextMinSize = narrow ? 22 : 14;
@@ -347,11 +378,22 @@ namespace Rpg.Runtime
                             ? (zh ? "钟楼下层那根连着关门机构的信号绳边" : "the signal rope on the tower's lower floor, the one that works the gate")
                             : (zh ? "运渠口的那道闸边" : "the gate at the canal mouth");
                         body.text = zh
-                            ? RouteCost(zh) + "原定撤出的时机已经错过了。阿鸢还守在" + post + "，没有走。\n你想起祁雀在海图桌前说的话：这两处，我的人里会有人回不来。\n还剩最后一点时间。现在喊他撤，他也许还赶得上船；拼力去拉他，他能活着回来，可要重伤离船；守住通路，船能走，他回不来。"
-                            : RouteCost(zh) + "The planned moment to pull out has passed. A Yuan is still at " + post + ", and he hasn't left.\nYou remember what Qi Que said at the chart table: at those two places, some of my people won't come back.\nThere is a little time left. Call him back now and he may yet make the boat. Go all out to drag him back, and he lives, but badly hurt, and his voyage is over. Hold the passage, and the boats get through; he doesn't come back.";
-                        ShowChoice(0, zh ? "喊他撤回船上" : "Shout for him to fall back", !submitting);
-                        ShowChoice(1, zh ? "拼力拉他回来（重伤）" : "Drag him back (badly hurt)", !submitting);
-                        ShowChoice(2, zh ? "守住通路（他回不来）" : "Hold the passage (he's lost)", !submitting);
+                            ? RouteCost(zh) + "原定撤出的时机已经错过了。阿鸢还守在" + post + "，没有走。\n你想起祁雀在海图桌前说的话：这两处，我的人里会有人回不来。\n" +
+                              RpgChoiceConsequences.Pick(
+                                  "你只剩最后一次选择：拼力去拉他，还是守住通路。",
+                                  "你只剩最后一次选择：拼力去拉他，他能活着回来，可要重伤离船；守住通路，船能走，他回不来。")
+                            : RouteCost(zh) + "The planned moment to pull out has passed. A Yuan is still at " + post + ", and he hasn't left.\nYou remember what Qi Que said at the chart table: at those two places, some of my people won't come back.\n" +
+                              RpgChoiceConsequences.Pick(
+                                  "One choice is left. Go all out to drag him back, or hold the passage.",
+                                  "One choice is left. Go all out to drag him back, and he lives, but badly hurt, and his voyage is over. Hold the passage, and the boats get through; he doesn't come back.");
+                        // The outcomes stay off the buttons and out of the line above
+                        // unless the player turned on choice outcomes in the pause menu.
+                        ShowChoice(0, zh
+                            ? RpgChoiceConsequences.Label("拼力拉他回来", "重伤", true)
+                            : RpgChoiceConsequences.Label("Drag him back", "badly hurt", false), !submitting);
+                        ShowChoice(1, zh
+                            ? RpgChoiceConsequences.Label("守住通路", "他回不来", true)
+                            : RpgChoiceConsequences.Label("Hold the passage", "he's lost", false), !submitting);
                     }
                     else
                     {
@@ -686,7 +728,19 @@ namespace Rpg.Runtime
 
                 case M14Phase.AyuanPositionResolution:
                     if (submitting) return;
-                    var outcome = (M14AyuanOutcome)(index + 1);
+                    M14AyuanOutcome outcome;
+                    if (session.Departure.CanAyuanSufferHighRiskOutcome)
+                    {
+                        if (index > 1) return;
+                        outcome = index == 0
+                            ? M14AyuanOutcome.SeverelyInjuredRetired
+                            : M14AyuanOutcome.Lost;
+                    }
+                    else
+                    {
+                        if (index != 0) return;
+                        outcome = M14AyuanOutcome.Safe;
+                    }
                     submitting = true;
                     try
                     {

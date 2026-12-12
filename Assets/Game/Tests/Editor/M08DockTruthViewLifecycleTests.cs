@@ -236,6 +236,7 @@ namespace Rpg.Tests.Editor
                 Assert.That(nextRect.rect.height / 3f, Is.GreaterThanOrEqualTo(24f));
                 Assert.That(nextText.fontSize, Is.EqualTo(30));
                 Assert.That(nextText.resizeTextMaxSize, Is.EqualTo(30));
+                Assert.That(nextText.resizeTextForBestFit, Is.False);
                 Assert.That(nextRect.anchoredPosition.x,
                     Is.LessThan(view.Panel.rect.width * 0.5f));
                 Assert.That(nextRect.anchoredPosition.y,
@@ -316,6 +317,7 @@ namespace Rpg.Tests.Editor
                 Assert.That(nextRect.sizeDelta, Is.EqualTo(new Vector2(64f, 26f)));
                 Assert.That(nextText.fontSize, Is.EqualTo(14));
                 Assert.That(nextText.resizeTextMaxSize, Is.EqualTo(14));
+                Assert.That(nextText.resizeTextForBestFit, Is.True);
                 RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "m08-truth-legacy-layout" + suffix, 960, 540);
 
                 // Return to portrait, pick a response, and verify FinishButton geometry and commit.
@@ -406,7 +408,9 @@ namespace Rpg.Tests.Editor
                 foreach (var (label, minRenderedPx) in labels)
                 {
                     var actual = label.cachedTextGenerator;
-                    int renderedFontPx = actual.fontSizeUsedForBestFit;
+                    int renderedFontPx = label.resizeTextForBestFit
+                        ? actual.fontSizeUsedForBestFit
+                        : Mathf.RoundToInt(label.fontSize * canvas.scaleFactor);
                     Assert.That(renderedFontPx, Is.GreaterThanOrEqualTo(minRenderedPx),
                         label.name + " rendered font size must reach portrait readability floor.");
                     var settings = label.GetGenerationSettings(label.rectTransform.rect.size);
