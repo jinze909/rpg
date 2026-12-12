@@ -74,13 +74,13 @@
 - 截图复核（2026-12-12，Run 47740743447，artifact 16027555200）。18 张 `m02-*-on-location*.png` 已逐张查看；16:9、4:3、9:20、21:9 下会谈门、建筑与主要人物均在画面内，对话文字没有溢出面板。三张未读页截图仍显示空的右侧选择栏底板，单独记为 WORLD-002。
 - 下一行动。WORLD-001 的地标取景复核完成；空选择栏按 WORLD-002 修复与验收。
 
-## WORLD-002 · M02 对话尚未读完时空选择栏遮住临潮背景（2026-12-12）
+## WORLD-002 · M02 对话尚未读完时空选择栏遮住临潮背景（2026-12-12，已修）
 
-- 类型与状态。由原生 Unity 截图确认；修复候选 `codex/pending/m02-hide-empty-choice-columns`，同 SHA 验收待完成。
-- 证据。Run 47740743447 的 artifact 16027555200 中，`m02-bridge-keeper-on-location.png`、`m02-walk-to-ferry-warehouse-on-location.png`、`m02-walk-to-front-hall-on-location.png` 在仍有未读页时显示空的右侧选择栏底板；按钮本身隐藏，底板仍遮住场景。旧实现只将 `CanvasGroup.alpha` 设为 0，实际 GameView 截图仍显示底板。
-- 修复候选。`M02BridgeInquiryView.LayoutClueColumn` 与 `M02MissingReturnView.LayoutRequestColumn` 改为仅在存在可用选择且 pager 没有未读页时激活整个底板；其余时候停用底板 GameObject。`M02OnLocationTests` 改为断言底板在未读页时层级停用、读完后重新激活。
-- 验证。候选尚待同 SHA Repo rules 与 Unity ORK P0；旧 Run 47740743447 仅是缺陷截图证据，不是修复验收。
-- 下一行动。完成候选同 SHA 的 Repo rules 与 Unity ORK P0；若 dev 前进，按 AGENTS.md 合并 dev 并重新验证。
+- 类型与状态。视图缺陷，已修并合入 [PR #2502](https://github.com/jinze909/rpg/pull/2502)，合入提交 `7b272e592542f4373593789b99752600970c73b9`。最终候选 `bf498a87a5f9c5e9a46f93df860a55d0530709c0` 已通过同 SHA 验收。
+- 问题。原生 GameView 截图显示，M02 对话仍有未读页时，右侧选择栏按钮虽已隐藏，底板仍遮住临潮背景；仅把 `CanvasGroup.alpha` 设为 0 不会停用底板。
+- 修复。`M02BridgeInquiryView.LayoutClueColumn` 与 `M02MissingReturnView.LayoutRequestColumn` 只在存在可用选择且 pager 没有未读页时激活整个底板；其余时候停用底板 GameObject。更新后的 `M02OnLocationTests` 断言未读时底板在层级中停用，读完后重新激活。
+- 证据。缺陷截图来自 [Run 47740743447](https://github.com/jinze909/rpg/actions/runs/47740743447) 的 artifact 16027555200：`m02-bridge-keeper-on-location.png`、`m02-walk-to-ferry-warehouse-on-location.png`、`m02-walk-to-front-hall-on-location.png`。修复候选 Repo rules [Run 48983812218](https://github.com/jinze909/rpg/actions/runs/48983812218) 与 Unity ORK P0 [Run 48983812370](https://github.com/jinze909/rpg/actions/runs/48983812370) 均在同一最终 SHA 上通过。旧截图只作为缺陷证据，不冒充修复后截图；本条没有真人体验证据。
+- 下一步。无必需代码项；如后续复现空底板，再按当前 M02 视图和同 SHA 证据重新检查。
 
 ## DISPLAY-001 · 不同屏幕比例的适配与夜间灯光（2026-12-03）
 
