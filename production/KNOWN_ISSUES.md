@@ -54,12 +54,12 @@
 
 ## BASE-001 · 基础体验审查（2026-12-02）
 
-- 类型与状态。基础项审查。①②③ 已修（#1640）；④ 已修（共享暂停菜单）；⑧ 已修（#2100）；⑤⑥⑦ 2026-12-07 未逐项复核。
-- 已修。① 英文界面原用系统 Arial（LegacyRuntime），与像素美术和中文的 Fusion Pixel 不一致；现在 `SoundwellUiLocalization.PresentationFont` / `SoundwellView.AddLabel` 对中英文都用同一像素字体（字体已核对含全部拉丁字形）。② Fusion Pixel（OFL 1.1）原无随附许可文本；已加 [许可](../docs/licenses/fusion-pixel-font-OFL.txt) 与 [第三方声明](../docs/licenses/THIRD_PARTY_NOTICES.md)。③ 窗口现可调整大小。保留 Unity 公司名、产品名与 Windows Store 包标识，避免已有存档和玩家偏好被转到新路径；游戏内继续显示《归来 / RETURN》。修改系统窗口名或包标识前先验证旧数据迁移。
-- 待做。④ 剧情中按 Esc / 手柄 B 会直接退出当前剧情回到入口（S00 移动阶段、M00、码头核验），无确认、无暂停菜单，误触即丢进度；需要统一的暂停菜单（继续 / 语言 / 音效 / 返回标题并确认）并改写相应测试。⑤ M03/M04 的米色整屏纸片卡与就地演出的深色面板风格不一致。⑥ 世界 world-map 系列面板自建 Text 与字体，仍是表格式文字墙。⑦ Soundwell 试炼竖屏下地图缩得过小、右侧按钮列压住地图。⑧ 发布包需随附第三方声明（见 ENG-003）。
-- 后续（2026-12-07 核对 dev `7dde55cf`）。④ `RpgStoryPauseView` 提供继续 / 语言 / 音效 / 文字速度 / 对话记录 / 返回标题并确认，已接入 S00（`WhitewaterPrelude`）、开场连续流程、M04 码头核验、M05 与 M06（#1656、#1819、#1839、#1952 等）。⑧ #2100（`f435870b`）让 Linux/Windows 独立构建在 `ThirdPartyNotices/` 随附第三方声明与 Fusion Pixel OFL；ORK/Makinom 再分发许可仍见 ENG-003。⑦ 之后有多项声井竖屏战斗控件修复（#1794、#1882、#1886 等），但“地图缩得过小、按钮列压住地图”是否已消除没有逐张截图结论。⑤⑥ 未复核。
-- 下一行动。实现：⑤⑥⑦ 先取当前截图确认是否仍存在，再拆成独立 PR。验证：每项附同 SHA CI 与截图检查。
-
+- 类型与状态。基础项审查。①②③④⑤⑧已修；⑥⑦仍待逐项复核。
+- 已修。① 英文界面原用系统 Arial（LegacyRuntime），与像素美术和中文的 Fusion Pixel 不一致；现在 `SoundwellUiLocalization.PresentationFont` / `SoundwellView.AddLabel` 对中英文都用同一像素字体（字体已核对含全部拉丁字形）。② Fusion Pixel（OFL 1.1）原无随附许可文本；已加 [许可](../docs/licenses/fusion-pixel-font-OFL.txt) 与 [第三方声明](../docs/licenses/THIRD_PARTY_NOTICES.md)。③ 窗口现可调整大小。保留 Unity 公司名、产品名与 Windows Store 包标识，避免已有存档和玩家偏好被转到新路径；游戏内继续显示《归来 / RETURN》。④ `RpgStoryPauseView` 提供继续 / 语言 / 音效 / 文字速度 / 对话记录 / 返回标题并确认，已接入 S00、开场连续流程、M04 码头核验、M05 与 M06。⑧ #2100（`f435870b`）让 Linux/Windows 独立构建在 `ThirdPartyNotices/` 随附第三方声明与 Fusion Pixel OFL；ORK/Makinom 再分发许可仍见 ENG-003。
+- 已修（2026-12-12）。⑤ M03/M04 原“米色整屏纸片卡”与就地深色面板不一致的问题，经同 SHA Unity ORK P0 画面复核已关闭。候选 `10535803d5bbaa741441384966ddfe094835e0fc` 的 [Run #8013](https://github.com/jinze909/rpg/actions/runs/48978545745) 通过；已查看 `m03-confession-card-roomy-en.png`、`m04-dock-preflight-legacy-layout-en.png`、`m04-roster-legacy-layout-en.png` 与 `m04-roster-dark-readiness-en.png`，正文面板均为深色，不再是米色整屏卡。M04 roster 另有测试断言底板使用 `RpgUiTheme.DialogueBoxColor`；本次补充 `M04DockPreflightViewTests.DockPreflightUsesDarkDialogueBackingInsteadOfPaperCard`，防止码头核验退回不透明纸片卡。
+- 剩余。⑥ world-map 系列面板仍自建 Text 与字体，呈表格式文字墙。⑦ Soundwell 试炼竖屏下地图缩得过小、右侧按钮列压住地图；虽已有多项控件修复，仍缺当前同 SHA 的逐张截图结论。
+- 后续（2026-12-12）。④ 的暂停菜单接入范围与既有回归保持不变。⑦ 需检查竖屏实际 GameView，确认地图、按钮列和文字不互相遮挡；⑥ 需先检查当前玩家流程可达的世界地图界面，再拆成独立修复。
+- 下一行动。实现：⑥、⑦ 分别取当前截图并定位具体视图后独立修复。验证：每项使用同 SHA Unity ORK P0 与截图检查；未检查的分辨率或未接入玩家流程的视图不标为通过。
 ## ENG-004 · Unity 产物恢复回滚
 
 - 已修复。旧恢复工具遇到后面的目标路径冲突时，会留下先前写入的部分文件。现在先确认所有路径并暂存完整产物，再原子替换文件。替换失败后回滚已替换的原件。
@@ -235,9 +235,21 @@
 - 待验收证据。由候选所有者修复唯一失败测试及上述恢复路径后，必须对修复后的最终候选 SHA 重新跑 Repo rules、工具与叙事单测及 Unity ORK P0；同一 SHA 需完整生成 32 张中英文、16:9/竖屏 GameView 帧，并逐张检查人物/UI 遮挡、标题重叠、竖屏可读性与昼夜变化。当前没有这些画面证据，也没有真人体验证据。
 - 下一步。保持 PR #2434 原分支和所有权不变；由其所属 Claude Code 会话修复测试与生命周期问题并推送新 SHA。之后再核对新 SHA 的完整 CI 与 32 张画面，不沿用旧 SHA 的失败或成功结果。
 
-## STORY-CHOICE-OUTCOME-001 · 剧情选项默认不写后果，部分章节未改（2026-12-12）
+## STORY-CHOICE-OUTCOME-001 · 剧情选项后果默认隐藏，章节覆盖已完成（2026-12-12）
 
-- 类型与状态。剧透问题，部分已修。John 指出 M14 选项把「重伤」「他回不来」写进按钮会剧透。PR [#2491](https://github.com/jinze909/rpg/pull/2491) 让 M10、M11、M12、M14、RC01–RC05、ST01、ST02 的选项默认只写动作；剧情暂停菜单新增「选项后果：不显示 / 显示」（默认不显示，存于 `rpg.settings.choice-consequences.v1`），打开后恢复原有中英括注。M14 阿鸢最后一选在不显示时正文也不写结果，只保留「你只剩最后一次选择」。
+- 类型与状态。选项后果偏好已覆盖所有已列章节：默认只显示行动，玩家可在剧情暂停菜单切换「选项后果：不显示 / 显示」，设置保存于 `rpg.settings.choice-consequences.v1`；设置变化会刷新已打开的故事视图。显示时恢复原有中英后果括注。
+- 已覆盖。PR [#2491](https://github.com/jinze909/rpg/pull/2491) 覆盖 M10、M11、M12、M14、RC01–RC05、ST01、ST02，并隐藏 M14 阿鸢最后一选正文中的结果句；PR [#2512](https://github.com/jinze909/rpg/pull/2512) 覆盖 M07「账本烧掉一半」「沈砾会拦」；PR [#2513](https://github.com/jinze909/rpg/pull/2513) 覆盖 M06 四个救援方案；PR [#2514](https://github.com/jinze909/rpg/pull/2514) 覆盖 M13 风险摘要中的机械结果剧透，同时保留祁雀的危险警告；PR [#2515](https://github.com/jinze909/rpg/pull/2515) 覆盖 M09 泊位交换的增益与代价。
 - 保留不改。条件或状态类括注不算后果：M03「须已盖印」、M02「已查/已谈」、M13「未解锁」、M15「未起名」、M16「N 封未读」、RC02「须叫他石棱」、红盐「可选」等。
-- 未改（其他会话负责这些目录）。M06 泵房四个方案的括注（慢，补给账涨／让出运费／检修费／码头毁，有人伤），且 `M06PumpRoomReunionView` 竖屏按括号拆行、生命周期测试断言括号存在；M07 撤离夜「账本烧掉一半」「沈砾会拦」；M09 泊位表三项增益与代价括注；M13 风险摘要「重伤离船」。由所属会话或之后的任务接上同一开关。M12、RC04 正文在选项前叙述取舍，是否也算剧透待 John 决定。
-- 证据缺口。标题画面没有该开关，只在剧情暂停菜单里；新行在竖屏与横屏的画面以 PR 最终 SHA 的截图为准，没有真人试玩证据。
+- 未裁决。M12、RC04 正文在选项前叙述取舍，是否也算剧透仍待 John 决定；不擅自改写剧情正文。
+- 同候选 SHA 验证。以下每项的 Repo rules 与 Unity ORK P0 均在表列候选 SHA 上通过：
+
+| PR | 候选 SHA | Repo rules | Unity ORK P0 |
+|---|---|---|---|
+| #2491 | `1a97bf7598f829fe6b02a4a1b54d10505f8fe0f7` | [Run #1192](https://github.com/jinze909/rpg/actions/runs/48956163515) | [Run #7959](https://github.com/jinze909/rpg/actions/runs/48956163568) |
+| #2512 | `7a6b1bc36e23d1441ded27fd0e3cda97765c7b88` | [Run #1279](https://github.com/jinze909/rpg/actions/runs/48974391039) | [Run #8002](https://github.com/jinze909/rpg/actions/runs/48974391107) |
+| #2513 | `10535803d5bbaa741441384966ddfe094835e0fc` | [Run #1301](https://github.com/jinze909/rpg/actions/runs/48978545750) | [Run #8013](https://github.com/jinze909/rpg/actions/runs/48978545745) |
+| #2514 | `6b2ff83bae83aa76a287a09492a2d0833bdad22a` | [Run #1288](https://github.com/jinze909/rpg/actions/runs/48976894932) | [Run #8007](https://github.com/jinze909/rpg/actions/runs/48976894994) |
+| #2515 | `c790348e91422307315a10c369d160aa9babf80e` | [Run #1306](https://github.com/jinze909/rpg/actions/runs/48980085020) | [Run #8015](https://github.com/jinze909/rpg/actions/runs/48980085101) |
+
+- 补充验收。PR [#2516](https://github.com/jinze909/rpg/pull/2516) 只增加 M09 开放视图在切换偏好时刷新的生命周期回归测试；其候选 `487cf4c59290b3ac8cd30a251538c4f1053a510d` 的 Repo rules 已通过，Unity ORK P0 [Run #8021](https://github.com/jinze909/rpg/actions/runs/48983658068) 当时仍在运行，不把它记作通过。#2515 的运行时实现已在同 SHA P0 通过，不依赖该补充 PR 才成立。
+- 边界。开关目前位于剧情暂停菜单，不在标题菜单；没有真人试玩证据，不把自动化验收写成玩家体验或乐趣已验证。
