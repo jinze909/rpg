@@ -15,7 +15,8 @@ namespace Rpg.Tests.Editor
         private static void SeedVerifiedM06(
             Dictionary<string, int> values,
             M06RescuePlan plan,
-            M05LetterDecision? letterDecision = M05LetterDecision.TakePacket)
+            M05LetterDecision? letterDecision = M05LetterDecision.TakePacket,
+            int readyRescueBerths = 10)
         {
             Action<string, int> write = (key, value) => values[key] = value;
             Func<string, int> read = Reader(values);
@@ -35,7 +36,7 @@ namespace Rpg.Tests.Editor
             Assert.That(FogListeningFacts.TryRecord(fog, write), Is.True);
 
             Assert.That(M05LandingFacts.TryRecord(
-                new M05LandingReport(3, 10, true, true), read, write), Is.True);
+                new M05LandingReport(3, readyRescueBerths, true, true), read, write), Is.True);
 
             var letterOutcome = M06LetterDeliveryOutcome.NotCarried;
             if (letterDecision.HasValue)
@@ -57,6 +58,42 @@ namespace Rpg.Tests.Editor
 
             Assert.That(M06RescuePlanFacts.TryRecord(
                 new M06ReunionRecord(plan, true, letterOutcome, true), read, write), Is.True);
+        }
+
+        [Test]
+        public void SavedSessionReadsAggregateAdditionalBerthsFromTheVerifiedLanding()
+        {
+            var extra = new Dictionary<string, int>();
+            SeedVerifiedM06(extra, M06RescuePlan.CargoCover, readyRescueBerths: 10);
+            Assert.That(M07ExtractionNightSession.TryCreateFromSavedFacts(
+                Reader(extra), out M07ExtractionNightSession extraSession), Is.True);
+            Assert.That(extraSession.DockCapacity.IsKnown, Is.True);
+            Assert.That(extraSession.DockCapacity.PlannedFirstBatchBerths, Is.EqualTo(8));
+            Assert.That(extraSession.DockCapacity.ReadyBerths, Is.EqualTo(10));
+            Assert.That(extraSession.DockCapacity.AdditionalBerths, Is.EqualTo(2));
+            Assert.That(extraSession.DockCapacity.BerthShortfall, Is.Zero);
+            Assert.That(extraSession.DockCapacity.CanAssignAdditionalBerth(0), Is.True);
+            Assert.That(extraSession.DockCapacity.CanAssignAdditionalBerth(1), Is.True);
+            Assert.That(extraSession.DockCapacity.CanAssignAdditionalBerth(2), Is.False);
+            Assert.That(extraSession.DockCapacity.RemainingAdditionalBerths(1), Is.EqualTo(1));
+
+            var fullyReserved = new Dictionary<string, int>();
+            SeedVerifiedM06(fullyReserved, M06RescuePlan.CargoCover, readyRescueBerths: 8);
+            Assert.That(M07ExtractionNightSession.TryCreateFromSavedFacts(
+                Reader(fullyReserved), out M07ExtractionNightSession fullSession), Is.True);
+            Assert.That(fullSession.DockCapacity.IsKnown, Is.True);
+            Assert.That(fullSession.DockCapacity.AdditionalBerths, Is.Zero);
+            Assert.That(fullSession.DockCapacity.BerthShortfall, Is.Zero);
+            Assert.That(fullSession.DockCapacity.CanAssignAdditionalBerth(0), Is.False);
+
+            var shortfall = new Dictionary<string, int>();
+            SeedVerifiedM06(shortfall, M06RescuePlan.CargoCover, readyRescueBerths: 6);
+            Assert.That(M07ExtractionNightSession.TryCreateFromSavedFacts(
+                Reader(shortfall), out M07ExtractionNightSession shortfallSession), Is.True);
+            Assert.That(shortfallSession.DockCapacity.IsKnown, Is.True);
+            Assert.That(shortfallSession.DockCapacity.AdditionalBerths, Is.Zero);
+            Assert.That(shortfallSession.DockCapacity.BerthShortfall, Is.EqualTo(2));
+            Assert.That(shortfallSession.DockCapacity.CanAssignAdditionalBerth(0), Is.False);
         }
 
         [Test]
