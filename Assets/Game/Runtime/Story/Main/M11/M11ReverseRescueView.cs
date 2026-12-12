@@ -152,24 +152,31 @@ namespace Rpg.Runtime
             if (portraitEntry == portrait) return false;
             portraitEntry = portrait;
 
-            float height = portrait ? 690f : 256f;
+            float addedHalf = portrait ? 18f : 0f;
+            float height = portrait ? 690f + 2f * addedHalf : 256f;
             panel.sizeDelta = panelBorder.sizeDelta = new Vector2(904f, height);
             panelBacking.sizeDelta = new Vector2(900f, height - 4f);
             panel.anchoredPosition = new Vector2(0f, height / 2f + 10f);
-            ApplyPrint(heading, portrait ? 296f : 102f, portrait ? 62f : 28f, portrait ? 32 : 19);
-            ApplyPrint(body, portrait ? 125f : 22f, portrait ? 268f : 120f, portrait ? 29 : 15);
+            ApplyPrint(heading, portrait ? 296f + addedHalf : 102f, portrait ? 62f : 28f, portrait ? 32 : 19);
+            ApplyPrint(body, portrait ? 125f + addedHalf : 22f, portrait ? 268f : 120f, portrait ? 29 : 15);
 
             for (int i = 0; i < choiceButtons.Length; i++)
             {
                 var rect = (RectTransform)choiceButtons[i].transform;
-                rect.anchoredPosition = portrait ? new Vector2(0f, -86f - 86f * i) : new Vector2(-282f + 282f * i, -72f);
+                rect.anchoredPosition = portrait ? new Vector2(0f, -86f - addedHalf - 86f * i) : new Vector2(-282f + 282f * i, -72f);
                 rect.sizeDelta = portrait ? new Vector2(842f, 72f) : new Vector2(272f, 38f);
                 SetType(choiceLabels[i], portrait ? 30 : 13);
             }
 
             var next = pager.NextButton;
-            ((RectTransform)next.transform).sizeDelta = portrait ? new Vector2(124f, 38f) : new Vector2(64f, 26f);
-            SetType(next.GetComponentInChildren<Text>(true), portrait ? 24 : 14);
+            var nextRect = (RectTransform)next.transform;
+            nextRect.pivot = portrait ? new Vector2(0.75f, 0.78f) : new Vector2(0.5f, 0.5f);
+            nextRect.sizeDelta = portrait ? new Vector2(144f, 76f) : new Vector2(64f, 26f);
+            var nextLabel = next.GetComponentInChildren<Text>(true);
+            SetType(nextLabel, portrait ? 30 : 14);
+            nextLabel.resizeTextForBestFit = !portrait;
+            nextLabel.rectTransform.offsetMin = portrait ? new Vector2(6f, 1f) : new Vector2(10f, 2f);
+            nextLabel.rectTransform.offsetMax = portrait ? new Vector2(-6f, -1f) : new Vector2(-10f, -2f);
             return true;
         }
 
