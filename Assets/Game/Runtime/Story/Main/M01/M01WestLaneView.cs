@@ -245,9 +245,7 @@ namespace Rpg.Runtime
                 portrait ? 680f : 845f, portrait ? 100f : 43f);
             SetType(heading, portrait ? 32 : 24, !portrait);
 
-            SetRect(dialogue.rectTransform,
-                portrait ? 0f : 72f, portrait ? 260f : 69f,
-                portrait ? 840f : 688f, portrait ? 860f : 232f);
+            LayoutCardDialogueAndProgress(portrait);
             dialogue.alignment = portrait ? TextAnchor.UpperLeft : TextAnchor.MiddleLeft;
             SetType(dialogue, portrait ? 26 : 19, !portrait);
 
@@ -259,10 +257,28 @@ namespace Rpg.Runtime
                 SetType(choiceLabels[i], portrait ? 28 : 17, !portrait);
             }
 
-            SetRect((RectTransform)progressButton.transform,
-                0f, portrait ? -642f : -199f,
-                portrait ? 840f : 360f, portrait ? 104f : 50f);
             SetType(progressLabel, portrait ? 30 : 17, !portrait);
+        }
+
+        private void LayoutCardDialogueAndProgress(bool portrait)
+        {
+            // Keep the two opening actions near the prose. Extend the reading area
+            // at the iron box, with the next action below the previous hit zone.
+            float bodyHeight = 232f;
+            float bodyY = 69f;
+            float progressY = -199f;
+            if (portrait)
+            {
+                bodyHeight = Stage == M01WestLaneStage.AtDoor ? 370f
+                    : Stage == M01WestLaneStage.AtIronBox ? 470f : 860f;
+                bodyY = 690f - bodyHeight / 2f;
+                progressY = Stage == M01WestLaneStage.AtDoor ? 240f
+                    : Stage == M01WestLaneStage.AtIronBox ? 118f : -642f;
+            }
+            SetRect(dialogue.rectTransform, portrait ? 0f : 72f, bodyY,
+                portrait ? 840f : 688f, bodyHeight);
+            SetRect((RectTransform)progressButton.transform, 0f, progressY,
+                portrait ? 840f : 360f, portrait ? 104f : 50f);
         }
 
         private static void SetRect(RectTransform rect, float x, float y, float width, float height)
@@ -292,6 +308,8 @@ namespace Rpg.Runtime
             if (portraitFrame != null)
                 portraitFrame.gameObject.SetActive(stageIcon != null && stageIcon.gameObject.activeSelf);
 
+            if (!OnLocation && portraitLayout == true)
+                LayoutCardDialogueAndProgress(portrait: true);
             bool chinese = RpgUiLocalization.Language == RpgUiLocalization.Chinese;
             Font font = RpgUiLocalization.ResolveUiTextFont();
             heading.font = font;

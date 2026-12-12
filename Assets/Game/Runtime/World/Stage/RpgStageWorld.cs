@@ -107,6 +107,8 @@ namespace Rpg.Runtime
         private StageMirror playerMirror;
         private Light2D globalLight;
         private float? sceneFocusDrop;
+        private int scenePortraitContentWidth;
+        private int battlePortraitContentWidth;
         private float sceneFocusShift;
         private bool disposed;
 
@@ -710,10 +712,39 @@ namespace Rpg.Runtime
                 !float.IsInfinity(focusDrop.Value) ? focusDrop : null;
             sceneFocusShift = sceneFocusDrop.HasValue && !float.IsNaN(focusShiftX) &&
                 !float.IsInfinity(focusShiftX) ? focusShiftX : 0f;
-            if (cameraRig != null)
-                cameraRig.SetPortraitContentWidth(sceneFocusDrop.HasValue ? portraitContentWidth : 0);
+            scenePortraitContentWidth = sceneFocusDrop.HasValue ? Mathf.Max(0, portraitContentWidth) : 0;
+            if (cameraRig != null && battlePortraitContentWidth <= 0)
+                cameraRig.SetPortraitContentWidth(scenePortraitContentWidth);
             Sync();
         }
+
+        /// <summary>
+        /// Frames a battle on a portrait screen: the world fills the screen at
+        /// the largest whole zoom that still shows contentWidth art pixels,
+        /// with the camera moved focusShift world units from the player so
+        /// the fight sits in the screen's open middle. Zero width restores the
+        /// world's own framing. Callers set this only while the screen is
+        /// portrait; landscape screens keep the 320x180 windowbox either way.
+        /// </summary>
+        public void FramePortraitBattle(int contentWidth, Vector2 focusShift = default)
+        {
+            if (disposed || cameraRig == null)
+                return;
+            bool wasFraming = battlePortraitContentWidth > 0;
+            battlePortraitContentWidth = Mathf.Clamp(contentWidth, 0, RpgCameraRig.ReferenceWidth);
+            bool framing = battlePortraitContentWidth > 0;
+            if (!framing && !wasFraming)
+                return;
+            bool finite = !float.IsNaN(focusShift.x) && !float.IsInfinity(focusShift.x) &&
+                !float.IsNaN(focusShift.y) && !float.IsInfinity(focusShift.y);
+            cameraRig.SetFillPortrait(framing || FillPortraitWorldCamera);
+            cameraRig.SetPortraitContentWidth(framing ? battlePortraitContentWidth : scenePortraitContentWidth);
+            cameraRig.SetFramingBias(framing && finite ? focusShift : Vector2.zero);
+            Sync();
+        }
+
+        /// <summary>The portrait battle content width in art pixels (0 when not framing a battle).</summary>
+        public int PortraitBattleContentWidth => disposed ? 0 : battlePortraitContentWidth;
 
         /// <summary>Horizontal camera offset from the player while a scene plays (world units).</summary>
         public float SceneFocusShift => HostsScene ? sceneFocusShift : 0f;

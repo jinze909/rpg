@@ -117,14 +117,16 @@ namespace Rpg.Runtime
 
             for (int i = 0; i < choices.Length; i++)
             {
-                float y = portrait ? (-121f - i * 86f) : (-124f - i * 49f);
+                // Keep the final choices below the taller, separate reading footer.
+                float y = portrait ? (-142f - i * 86f) : (-124f - i * 49f);
                 LayoutAction(choices[i], choiceLabels[i], portrait ? 820f : 760f, y, portrait);
             }
             LayoutAction(advance, advanceLabel, portrait ? 820f : 460f, portrait ? -207f : -216f, portrait);
 
             var next = pager.NextButton;
-            ((RectTransform)next.transform).sizeDelta = portrait
-                ? new Vector2(124f, 38f) : new Vector2(64f, 26f);
+            var nextRect = (RectTransform)next.transform;
+            nextRect.pivot = portrait ? new Vector2(0.75f, 0.75f) : new Vector2(0.5f, 0.5f);
+            nextRect.sizeDelta = portrait ? new Vector2(144f, 74f) : new Vector2(64f, 26f);
             SetType(nextLabel, portrait ? 30 : 14);
             pager.ReserveNextControlFooter = portrait;
             pager.Sync();

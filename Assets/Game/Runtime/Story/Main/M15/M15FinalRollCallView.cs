@@ -179,12 +179,15 @@ namespace Rpg.Runtime
             // Keep the bottom margin and choice order across all M15 steps;
             // expand the panel vertically in portrait so heading, paged body,
             // Next control, and single-column choices stay readable on phone screens.
-            float height = portrait ? 820f : 256f;
+            // The reading header and body rise with the added paper, but
+            // the four choice targets stay at their original screen y.
+            float addedHalf = portrait ? 15f : 0f;
+            float height = portrait ? 820f + 2f * addedHalf : 256f;
             panel.sizeDelta = panelBorder.sizeDelta = new Vector2(904f, height);
             panelBacking.sizeDelta = new Vector2(900f, height - 4f);
             panel.anchoredPosition = new Vector2(0f, height * 0.5f + 10f);
 
-            float headingY = portrait ? 364f : 102f;
+            float headingY = portrait ? 364f + addedHalf : 102f;
             heading.rectTransform.anchoredPosition = new Vector2(portrait ? -140f : -127f, headingY);
             heading.rectTransform.sizeDelta = new Vector2(portrait ? 562f : 588f, portrait ? 56f : 28f);
             heading.fontSize = heading.resizeTextMaxSize = portrait ? 32 : 19;
@@ -194,14 +197,16 @@ namespace Rpg.Runtime
             previous.sizeDelta = new Vector2(portrait ? 262f : 230f, portrait ? 56f : 30f);
             previousLabel.fontSize = previousLabel.resizeTextMaxSize = portrait ? 24 : 14;
 
-            body.rectTransform.anchoredPosition = new Vector2(0f, portrait ? 166f : 24f);
+            body.rectTransform.anchoredPosition = new Vector2(0f, portrait ? 166f + addedHalf : 24f);
             body.rectTransform.sizeDelta = new Vector2(842f, portrait ? 320f : 116f);
             body.fontSize = body.resizeTextMaxSize = portrait ? 29 : 15;
 
             if (pager != null && pager.NextButton != null)
             {
                 var nextRect = (RectTransform)pager.NextButton.transform;
-                nextRect.sizeDelta = portrait ? new Vector2(140f, 38f) : new Vector2(64f, 26f);
+                // Enlarge into a dedicated portrait footer without covering the body or first choice.
+                nextRect.pivot = portrait ? new Vector2(0.75f, 0.78f) : new Vector2(0.5f, 0.5f);
+                nextRect.sizeDelta = portrait ? new Vector2(144f, 76f) : new Vector2(64f, 26f);
             }
             nextLabel.fontSize = nextLabel.resizeTextMaxSize = portrait ? 24 : 14;
             nextLabel.rectTransform.offsetMin = portrait ? new Vector2(6f, 1f) : new Vector2(10f, 2f);
@@ -211,7 +216,7 @@ namespace Rpg.Runtime
             {
                 RectTransform choice = (RectTransform)choiceButtons[i].transform;
                 float x = portrait ? 0f : (i % 2 == 0 ? -216f : 216f);
-                float y = portrait ? (-58f - 96f * i) : (i < 2 ? -58f : -101f);
+                float y = portrait ? (-58f - addedHalf - 96f * i) : (i < 2 ? -58f : -101f);
                 choice.anchoredPosition = new Vector2(x, y);
                 choice.sizeDelta = new Vector2(portrait ? 842f : 414f, portrait ? 84f : 36f);
                 choiceLabels[i].fontSize = choiceLabels[i].resizeTextMaxSize = portrait ? 28 : 14;

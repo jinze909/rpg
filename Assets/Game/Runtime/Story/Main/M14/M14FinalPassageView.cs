@@ -187,7 +187,10 @@ namespace Rpg.Runtime
             // paginated text can be read without moving the decision targets.
             const float wideHeight = 268f;
             const float portraitChoicesHeight = 480f;
-            float height = narrow ? 552f : wideHeight;
+            // Give the larger portrait Next its own vertical space without
+            // reducing the body height or moving the three choice targets.
+            float portraitNextSpace = narrow ? 30f : 0f;
+            float height = narrow ? 552f + portraitNextSpace : wideHeight;
             float addedHalf = (height - wideHeight) * 0.5f;
             float portraitReadingGrowth = narrow ? height - portraitChoicesHeight : 0f;
             panel.sizeDelta = panelBorder.sizeDelta = new Vector2(904f, height);
@@ -201,8 +204,21 @@ namespace Rpg.Runtime
             float textHeight = narrow ? 176f : 112f;
             body.rectTransform.sizeDelta = new Vector2(842f, textHeight);
             body.rectTransform.anchoredPosition = new Vector2(0f,
-                34f + addedHalf + (textHeight - 112f) * 0.5f - portraitReadingGrowth);
+                34f + addedHalf + (textHeight - 112f) * 0.5f - portraitReadingGrowth + portraitNextSpace);
             body.fontSize = body.resizeTextMaxSize = narrow ? 36 : 18;
+
+            if (pager != null)
+            {
+                // Keep the pager's anchor and reserved text footer. Grow the
+                // portrait control left/down so its ink occupies the footer;
+                // choices are not interactable while Next is visible.
+                var next = (RectTransform)pager.NextButton.transform;
+                next.pivot = narrow ? new Vector2(0.75f, 0.78f) : new Vector2(0.5f, 0.5f);
+                next.sizeDelta = narrow ? new Vector2(144f, 76f) : new Vector2(64f, 26f);
+                var label = pager.NextButton.GetComponentInChildren<Text>(true);
+                label.fontSize = label.resizeTextMaxSize = narrow ? 24 : 14;
+                label.resizeTextForBestFit = !narrow;
+            }
 
             for (int i = 0; i < choiceButtons.Length; i++)
             {
