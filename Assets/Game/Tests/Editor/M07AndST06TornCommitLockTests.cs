@@ -38,6 +38,26 @@ namespace Rpg.Tests.Editor
                     M06LetterDeliveryOutcome.NotCarried, true), read, write), Is.True);
         }
 
+        private static void SeedM07ReturnVoyage(
+            Dictionary<string, int> values, bool taoJiRescued, bool recordReturnVoyage)
+        {
+            Func<string, int> read = Reader(values);
+            Action<string, int> write = (k, v) => values[k] = v;
+            var record = new M07ExtractionRecord(
+                M07ExecutedRoute.OfficialHandover,
+                M07PumpShutdownState.KeptRunning,
+                M07RouteCostFlags.HarborSupplyDebt,
+                boardedFirstBatchCount: 10,
+                lowerLevelEvacuatedCount: 0,
+                M07RusFate.Arrested, M07LedgerState.Preserved,
+                M07LiangChoice.StayOnIsland,
+                M07YidaChoice.HandToInspector,
+                taoJiRescued: taoJiRescued);
+            Assert.That(M07ExtractionFacts.TryRecord(record, read, write), Is.True);
+            if (recordReturnVoyage)
+                Assert.That(M07ExtractionFacts.TryRecordReturnVoyage(read, write), Is.True);
+        }
+
         [Test]
         public void M07InterruptedExtractionLocksOutCompetingSurvivorChoicesAndAllowsIdenticalRetry()
         {
@@ -137,6 +157,60 @@ namespace Rpg.Tests.Editor
             Assert.That(saved.Value.ChairResolution,
                 Is.EqualTo(ST06ChairResolution.RefundAndRebuild));
             Assert.That(saved.Value.MarketTicketEnclosed, Is.True);
+        }
+
+        private static void AssertST06SessionReturnVoyageGate(
+            int expectedReturnVoyage, bool taoJiRescued, bool canOpen)
+        {
+            var values = new Dictionary<string, int>();
+            SeedThroughM06(values);
+            SeedM07ReturnVoyage(values, taoJiRescued, expectedReturnVoyage != 0);
+            Func<string, int> read = Reader(values);
+
+            Assert.That(read(M07ExtractionFacts.ReturnVoyageKey), Is.EqualTo(expectedReturnVoyage));
+            Assert.That(ST06TaoJiHomecomingSession.TryCreateFromSavedFacts(
+                read, out ST06TaoJiHomecomingSession session), Is.EqualTo(canOpen));
+            Assert.That(session != null, Is.EqualTo(canOpen));
+        }
+
+        private static void AssertST06HostRejectsReturnVoyage(
+            int expectedReturnVoyage, bool taoJiRescued)
+        {
+            var values = new Dictionary<string, int>();
+            SeedThroughM06(values);
+            Func<string, int> read = Reader(values);
+            Action<string, int> write = (k, v) => values[k] = v;
+            SeedM07ReturnVoyage(values, taoJiRescued, expectedReturnVoyage != 0);
+
+            var parent = new UnityEngine.GameObject("ST06 return-voyage gate test");
+            try
+            {
+                using (var host = new ST06TaoJiHomecomingHost(
+                    parent.transform, () => true, read, write))
+                {
+                    Assert.That(host.TryOpen(), Is.False);
+                    Assert.That(host.ActiveView, Is.Null);
+                }
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(parent);
+            }
+        }
+
+        [Test]
+        public void ST06HomecomingSessionRequiresTaoJiAtRudderOnRecordedReturnVoyage()
+        {
+            AssertST06SessionReturnVoyageGate(expectedReturnVoyage: 0, taoJiRescued: true, canOpen: false);
+            AssertST06SessionReturnVoyageGate(expectedReturnVoyage: 1, taoJiRescued: false, canOpen: false);
+            AssertST06SessionReturnVoyageGate(expectedReturnVoyage: 2, taoJiRescued: true, canOpen: true);
+        }
+
+        [Test]
+        public void ST06HostRejectsReturnVoyageWithoutTaoJiAtRudder()
+        {
+            AssertST06HostRejectsReturnVoyage(expectedReturnVoyage: 0, taoJiRescued: true);
+            AssertST06HostRejectsReturnVoyage(expectedReturnVoyage: 1, taoJiRescued: false);
         }
     }
 }
