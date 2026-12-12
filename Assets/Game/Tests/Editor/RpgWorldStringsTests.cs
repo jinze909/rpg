@@ -144,6 +144,15 @@ namespace Rpg.Tests.Editor
             // tools/localization/strings/settings_text_speed.json
             "settings.text_speed.slow", "settings.text_speed.normal", "settings.text_speed.fast",
             "settings.text_speed.instant",
+            // tools/localization/strings/m01_dock_briefing.json
+            "m01.dock.lead.official_dock", "m01.dock.lead.old_guard",
+            "m01.dock.lead.merchant_route", "m01.dock.opening",
+            "m01.dock.cake", "m01.dock.routes.headline",
+            "m01.dock.opening.reply.old_debt", "m01.dock.opening.reply.ugly_cup",
+            "m01.dock.opening.reply.need_ship", "m01.dock.routes.ask.official_dock",
+            "m01.dock.routes.ask.old_guard", "m01.dock.routes.ask.merchant_route",
+            "m01.dock.heading", "m01.dock.action.take_cake",
+            "m01.dock.action.leave",
             // tools/localization/strings/m10_world_notice.json
             "m10.notice.heading", "m10.notice.body", "m10.notice.acknowledge",
             // tools/localization/strings/m08_night_town.json
@@ -151,6 +160,15 @@ namespace Rpg.Tests.Editor
             "walk.m08.quay.arrive", "walk.m08.board.goal", "walk.m08.board.arrive",
             "walk.m08.rest.title", "walk.m08.rest.body", "walk.m08.refusal.body",
             "walk.m08.card.continue",
+            // tools/localization/strings/m01_west_lane.json
+            "m01.west_lane.heading", "m01.west_lane.at_door",
+            "m01.west_lane.action.knock", "m01.west_lane.iron_box",
+            "m01.west_lane.action.open_box", "m01.west_lane.pension",
+            "m01.west_lane.choice.register", "m01.west_lane.choice.keep_unregistered",
+            "m01.west_lane.choice.missing_return", "m01.west_lane.choice.leave",
+            "m01.west_lane.action.warehouse", "m01.west_lane.outcome.register",
+            "m01.west_lane.outcome.keep_unregistered", "m01.west_lane.outcome.public_witness_warning",
+            "m01.west_lane.outcome.missing_return", "m01.west_lane.outcome.leave",
         };
 
         [Test]

@@ -31,6 +31,8 @@ namespace Rpg.Runtime
         // the session owns which clues are found).
         private RC01FerryClues lastClue = RC01FerryClues.None;
 
+        internal Action LeaveAfterReading { get; set; }
+        public Button ReturnToFerryButton => choiceButtons[0];
         public RC01ChenYanSession Session => session;
         public RectTransform Panel => panel;
         public Text Heading => heading;
@@ -275,6 +277,11 @@ namespace Rpg.Runtime
                     body.text = (zh
                         ? "他听完，很久没出声。然后他把船篙从水里提起来，横放在船头，点了头。\n"
                         : "He hears you out and says nothing for a long time. Then he lifts the pole from the water, lays it across the bow, and nods.\n") + entry;
+                    if (LeaveAfterReading != null)
+                    {
+                        ShowChoice(0, zh ? "回到渡口" : "Back to the ferry");
+                        FocusFirstInteractable();
+                    }
                     break;
             }
             if (pager != null)
@@ -408,6 +415,10 @@ namespace Rpg.Runtime
                     else if (index == 1 && session.TryTalkToQiuniang()) Refresh();
                     break;
 
+                case RC01InvestigationStage.Completed:
+                    if (index == 0 && !pager.IsReading) LeaveAfterReading?.Invoke();
+                    break;
+
                 case RC01InvestigationStage.RosterDecision:
                     if (submitting) return;
                     var outcome = (RC01ChenYanOutcome)(index + 1);
@@ -454,6 +465,7 @@ namespace Rpg.Runtime
         {
             if (disposed) return;
             disposed = true;
+            LeaveAfterReading = null;
             onOutcomeSubmitted = null;
             RpgUiLocalization.Changed -= Refresh;
             for (int i = 0; i < choiceButtons.Length; i++)

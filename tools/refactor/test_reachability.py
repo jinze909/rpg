@@ -246,6 +246,7 @@ class RepositoryTests(unittest.TestCase):
     def test_player_entry_chain_is_reachable(self):
         for name in ("RpgTitleEntrance", "WhitewaterPrelude", "ReturnOpeningContinuation",
                      "M00MemorialSquare", "M07ExtractionNightHost", "ReturnCampaignEntryHost",
+                     "RpgMapPlayModeController", "RpgCampaignRoute", "RpgCampaignMapHud",
                      "M16EpilogueHost", "OrkPartyBridge", "PartyMovement2D"):
             with self.subTest(name=name):
                 self.assertTrue(self.analysis.chain(name), f"{name} should be reachable from a player root")
@@ -253,7 +254,7 @@ class RepositoryTests(unittest.TestCase):
 
     def test_known_orphans_are_reported(self):
         # Guards against the analysis silently becoming too lenient.
-        for name in ("RpgMapPlayModeController", "M04VoyageBatchPlan"):
+        for name in ("RpgMapIntegrityValidator", "M04VoyageBatchPlan"):
             with self.subTest(name=name):
                 self.assertEqual(self.analysis.chain(name), [])
 
