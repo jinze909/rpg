@@ -191,10 +191,12 @@ namespace Rpg.Runtime
             LayoutCase(view);
         }
 
-        internal void LayoutCase(RC01ChenYanView view)
+        internal void LayoutCase(RC01ChenYanView view) => LayoutCaseForViewportAspect(view, ScreenAspect);
+
+        public void LayoutCaseForViewportAspect(RC01ChenYanView view, float next)
         {
-            float next = ScreenAspect;
-            if (Mathf.Approximately(caseAspect, next)) return;
+            if (caseBackdrop == null || view == null || view.IsDisposed || !(next > 0f) ||
+                float.IsInfinity(next) || Mathf.Approximately(caseAspect, next)) return;
             caseAspect = next;
             view.LayoutForViewportAspect(next);
             LayoutForViewportAspect(next);

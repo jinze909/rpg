@@ -210,7 +210,11 @@ namespace Rpg.Tests.Editor
                 map.ProcessInputFrame(west, 1f);
                 Assert.That(route.Position, Is.EqualTo(ferry));
                 var storyCanvas = view.Panel.GetComponentInParent<Canvas>();
+                hud.LayoutCaseForViewportAspect(view, 16f / 9f);
                 hud.WorldCamera.Render();
+                var backdrop = storyCanvas.GetComponentInChildren<RawImage>();
+                Assert.That(hud.WorldCamera.aspect * backdrop.uvRect.width / backdrop.uvRect.height,
+                    Is.EqualTo(960f / (540f - 274f)).Within(0.01f), "The dock keeps square pixels above the dialogue.");
                 RpgFrameCapture.CaptureOverlayCanvasAt(storyCanvas, "campaign-rc01-flatbread-zh", 960, 540);
 
                 ReadThenChoose(view, view.WristScarButton);
