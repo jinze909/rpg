@@ -224,6 +224,7 @@ namespace Rpg.Runtime
             setInt(ST06TaoJiHomecomingFacts.ConfirmedKey, 0);
 
             // Step 2: Clear all voyage-bound fields through each Facts owner.
+            setInt(ReturnCampaignJourney.FootingKey, 0);
             return M06MineCampReconFacts.TryResetForNewVoyage(setInt) &&
                 M06FamilyLetterDeliveryFacts.TryResetForNewVoyage(setInt) &&
                 M06RescuePlanFacts.TryResetForNewVoyage(setInt) &&

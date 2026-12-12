@@ -87,7 +87,7 @@ namespace Rpg.Tests.Editor
         }
 
         // A save that committed the dock roll call (voyage marker still 0).
-        private static Dictionary<string, int> SeedRollCall(
+        internal static Dictionary<string, int> SeedRollCall(
             M06RescuePlan plan = M06RescuePlan.OfficialHandover,
             M07LiangChoice liang = M07LiangChoice.StayOnIsland,
             bool taoJiRescued = false, int boarded = 120)
@@ -101,7 +101,7 @@ namespace Rpg.Tests.Editor
             return values;
         }
 
-        private static void PayWorkshopDeposit(Func<string, int> read, Action<string, int> write)
+        internal static void PayWorkshopDeposit(Func<string, int> read, Action<string, int> write)
         {
             var winch = new M08FirstWinchOrderSession();
             Assert.That(winch.TryAcquirePart(M08WinchPart.ScrapGear), Is.True);

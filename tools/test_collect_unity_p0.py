@@ -33,6 +33,8 @@ from collect_unity_p0 import (
     M06_STORY_FRAMES,
     M07_PORTRAIT_FRAMES,
     TITLE_CONTINUE_FRAMES,
+    CAMPAIGN_MAP_FRAMES,
+    validate_sized_story_frames,
     validate_m06_story_frames,
     validate_m07_portrait_frames,
     validate_title_continue_frames,
@@ -1488,6 +1490,21 @@ class TitleContinueFrameEvidenceTests(unittest.TestCase):
             b"\x00" * 1024
         )
 
+    def test_campaign_map_requires_both_languages_at_four_sizes(self):
+        with tempfile.TemporaryDirectory() as directory:
+            evidence = Path(directory)
+            story = evidence / "story"
+            story.mkdir()
+            for language in ("zh", "en"):
+                for w, h in ((960, 540), (1260, 540), (720, 540), (320, 800)):
+                    (story / f"campaign-map-{w}x{h}-{language}.png").write_bytes(self.png(w, h))
+            def errors():
+                return validate_sized_story_frames(evidence, CAMPAIGN_MAP_FRAMES, "Campaign map")
+            self.assertEqual(errors(), [])
+            (story / "campaign-map-320x800-en.png").write_bytes(self.png(960, 540))
+            (story / "campaign-map-1260x540-zh.png").unlink()
+            self.assertEqual(len(errors()), 2)
+
     def test_requires_each_title_continue_frame_at_its_own_size(self):
         names = [name for name, _, _ in TITLE_CONTINUE_FRAMES]
         self.assertIn("entry-title-continue-zh.png", names)
@@ -1615,7 +1632,7 @@ class TrialSceneIndependentFullSuiteTests(unittest.TestCase):
             (evidence / "story" / filename).write_bytes(
                 b"\x89PNG\r\n\x1a\n" + b"\x00" * 8 + struct.pack(">II", width, height) +
                 b"\x00" * 1024)
-        for filename, width, height in TITLE_CONTINUE_FRAMES:
+        for filename, width, height in TITLE_CONTINUE_FRAMES + CAMPAIGN_MAP_FRAMES:
             (evidence / "story" / filename).write_bytes(
                 b"\x89PNG\r\n\x1a\n" + b"\x00" * 8 + struct.pack(">II", width, height) +
                 b"\x00" * 1024)

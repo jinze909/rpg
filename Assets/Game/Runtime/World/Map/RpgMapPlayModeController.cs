@@ -68,7 +68,9 @@ namespace Rpg.Runtime
         private string _lastAutoSaveStatusZh = string.Empty;
         private string _lastDangerVictoryBannerZh = string.Empty;
 
-        public bool IsInitialized => _initialized && _bootstrapper != null && !_bootstrapper.IsDisposed;
+        public RpgCampaignRoute CampaignRoute { get; private set; }
+        public bool IsInitialized => _initialized &&
+            (CampaignRoute != null || (_bootstrapper != null && !_bootstrapper.IsDisposed));
         public RpgMapSceneBootstrapper Bootstrapper => _bootstrapper;
         public RpgMapCampHavenService CampHaven => _campHaven;
         public RpgMapSaveSlotManager SaveSlotManager => _saveSlotManager;
@@ -116,7 +118,7 @@ namespace Rpg.Runtime
 
         private void Update()
         {
-            if (!Application.isPlaying || !IsInitialized)
+            if (!Application.isPlaying || !IsInitialized || CampaignRoute != null)
             {
                 return;
             }
@@ -128,6 +130,13 @@ namespace Rpg.Runtime
 
         private void LateUpdate()
         {
+            // Let the EventSystem and the enclosing story pause consume
+            // their inputs before a world action can restore ledger focus.
+            if (Application.isPlaying && IsInitialized && CampaignRoute != null)
+            {
+                ProcessInputFrame(PollHardwareInput(), Time.deltaTime);
+                return;
+            }
             // The EventSystem can resize the recon card after our Update.
             if (Application.isPlaying && IsInitialized)
                 LayoutBottomHudForViewportAspect(CurrentViewportAspect());
@@ -161,6 +170,18 @@ namespace Rpg.Runtime
         private void OnDestroy()
         {
             Shutdown();
+        }
+
+        // Campaign facts, inventory and saves already belong to Makinom/ORK.
+        // Do not bootstrap standalone map slots, quests, or their menus here.
+        internal void InitializeCampaign(int savedTile, Action leave)
+        {
+            autoInitializeOnStart = false;
+            Shutdown();
+            CampaignRoute = new RpgCampaignRoute(transform, savedTile, leave);
+            RpgInputAdapter.SetWorldMapContext();
+            _ownsWorldInputContext = true;
+            _initialized = true;
         }
 
         public void Initialize(
@@ -248,7 +269,7 @@ namespace Rpg.Runtime
         {
             encounterResult = default;
             reward = default;
-            if (!IsInitialized)
+            if (!IsInitialized || CampaignRoute != null)
             {
                 return false;
             }
@@ -272,7 +293,7 @@ namespace Rpg.Runtime
 
         public RpgMapExpeditionDigest BuildExpeditionDigest()
         {
-            if (!IsInitialized)
+            if (!IsInitialized || CampaignRoute != null)
             {
                 return default;
             }
@@ -289,6 +310,12 @@ namespace Rpg.Runtime
         {
             if (!IsInitialized)
             {
+                return default;
+            }
+
+            if (CampaignRoute != null)
+            {
+                CampaignRoute.Step(frame, deltaSeconds);
                 return default;
             }
 
@@ -500,6 +527,12 @@ namespace Rpg.Runtime
         public void Shutdown()
         {
             RpgLiveCoastalRainAndPuddleSplashOverhaul.Instance?.ReleaseCoastalDrizzle(this);
+            if (CampaignRoute != null)
+            {
+                CampaignRoute.Dispose();
+                CampaignRoute = null;
+                if (RpgInputAdapter.IsWorldMapContextActive) RpgInputAdapter.SetUiContext();
+            }
             _initialized = false;
             _allowWorldHudInput = false;
             if (_ownsWorldInputContext)

@@ -9,14 +9,10 @@
 # reachable or no longer exists (delete its line). Entries are runtime paths,
 # or `path::Type` for an orphan type inside an otherwise reachable file.
 #
-# The entries are expected, not approved: they are story (M07-M16, RC, ST,
-# campaign hubs), world-map (RpgMapPlayModeController and its services and
-# HUD panels) and lazily created effect code that is kept until a gameplay
+# Remaining map utilities and effect code are kept until a gameplay
 # task wires it into the player flow. See production/KNOWN_ISSUES.md,
 # RUNTIME-REACH-001. Do not add lines to silence the check for new code;
 # wire the new code in, or keep it out of Assets/Game/Runtime.
-Assets/Game/Runtime/Core/Save/RpgMapSaveSlotManager.cs
-Assets/Game/Runtime/Core/Save/RpgMapSaveSnapshotSerializer.cs
 Assets/Game/Runtime/Presentation/Directors/RpgAmbientLightShaftsDirector.cs
 Assets/Game/Runtime/Presentation/Directors/RpgBattleCritSlashAndImpactFrameDirector.cs
 Assets/Game/Runtime/Presentation/Directors/RpgBattleResolutionBannerDirector.cs
@@ -106,7 +102,6 @@ Assets/Game/Runtime/Presentation/Live/RpgLiveHarborTideFoamCrestOverhaul.cs
 Assets/Game/Runtime/Presentation/Live/RpgLiveHarborTidepoolSeaGlassShimmerOverhaul.cs
 Assets/Game/Runtime/Presentation/Live/RpgLiveHarborWharfMooringLanternSwayOverhaul.cs
 Assets/Game/Runtime/Presentation/Live/RpgLiveHarborWindvaneBreezeStreamerOverhaul.cs
-Assets/Game/Runtime/Presentation/Live/RpgLiveInnRestRecoveryZzzOverhaul.cs
 Assets/Game/Runtime/Presentation/Live/RpgLiveInvestigationClueMagnifierGlintOverhaul.cs
 Assets/Game/Runtime/Presentation/Live/RpgLiveLanternMothHaloOverhaul.cs
 Assets/Game/Runtime/Presentation/Live/RpgLiveLighthouseBeaconSweepOverhaul.cs
@@ -120,12 +115,10 @@ Assets/Game/Runtime/Presentation/Live/RpgLivePartyLevelUpCrestOverhaul.cs
 Assets/Game/Runtime/Presentation/Live/RpgLivePierRopeLanternSwayOverhaul.cs
 Assets/Game/Runtime/Presentation/Live/RpgLivePotionSipBubbleShimmerOverhaul.cs
 Assets/Game/Runtime/Presentation/Live/RpgLiveQuestScrollSealSparkleOverhaul.cs
-Assets/Game/Runtime/Presentation/Live/RpgLiveQuestWaypointBeaconOverhaul.cs
 Assets/Game/Runtime/Presentation/Live/RpgLiveRainPuddleSplashOverhaul.cs
 Assets/Game/Runtime/Presentation/Live/RpgLiveRiverLanternWaterFloatGlowOverhaul.cs
 Assets/Game/Runtime/Presentation/Live/RpgLiveSaveBellShrineChimeAuraOverhaul.cs
 Assets/Game/Runtime/Presentation/Live/RpgLiveSaveBookFeatherQuillSealOverhaul.cs
-Assets/Game/Runtime/Presentation/Live/RpgLiveSaveSealAndJournalToastOverhaul.cs
 Assets/Game/Runtime/Presentation/Live/RpgLiveShopCoinPouchGleamOverhaul.cs
 Assets/Game/Runtime/Presentation/Live/RpgLiveShrineIncenseAuraOverhaul.cs
 Assets/Game/Runtime/Presentation/Live/RpgLiveSkillCastChargeSigilOverhaul.cs
@@ -140,58 +133,8 @@ Assets/Game/Runtime/Story/Main/M09/M09EastShoreNightCrossingSession.cs
 Assets/Game/Runtime/Story/Main/M09/M09EastShoreNightCrossingView.cs
 Assets/Game/Runtime/Story/Regional/ST01/ST01WhiteReedBackstageHost.cs
 Assets/Game/Runtime/Story/Regional/ST01/ST01WhiteReedBackstageSession.cs
-Assets/Game/Runtime/UI/Hud/RpgMapBestiaryHudPanel.cs
-Assets/Game/Runtime/UI/Hud/RpgMapBountyBoardHudPanel.cs
-Assets/Game/Runtime/UI/Hud/RpgMapCacheAndShortcutHudPanel.cs
-Assets/Game/Runtime/UI/Hud/RpgMapCampMerchantHudPanel.cs
-Assets/Game/Runtime/UI/Hud/RpgMapCartographyReputationHudPanel.cs
-Assets/Game/Runtime/UI/Hud/RpgMapDangerTacticalBriefHudPanel.cs
-Assets/Game/Runtime/UI/Hud/RpgMapExpeditionDigestHudPanel.cs
-Assets/Game/Runtime/UI/Hud/RpgMapExpeditionMilestonesHudPanel.cs
-Assets/Game/Runtime/UI/Hud/RpgMapExpeditionReadinessHudPanel.cs
-Assets/Game/Runtime/UI/Hud/RpgMapFastTravelBeaconHudPanel.cs
-Assets/Game/Runtime/UI/Hud/RpgMapFieldRumorAndLoreHudPanel.cs
-Assets/Game/Runtime/UI/Hud/RpgMapFieldSupplyHotbarHud.cs
-Assets/Game/Runtime/UI/Hud/RpgMapQuickMenuDockHud.cs
-Assets/Game/Runtime/UI/Hud/RpgMapReconPulseHudBar.cs
-Assets/Game/Runtime/UI/Hud/RpgMapSaveSlotHudPanel.cs
-Assets/Game/Runtime/UI/Hud/RpgMapStatusOverlayHud.cs
-Assets/Game/Runtime/UI/Hud/RpgMapTravelItineraryHudPanel.cs
-Assets/Game/Runtime/UI/Hud/RpgMapWeatherAdvisoryHudBadge.cs
-Assets/Game/Runtime/UI/Hud/RpgMapWorldAtlasHudPanel.cs
-Assets/Game/Runtime/UI/Hud/RpgMapWorldGazetteerHudPanel.cs
-Assets/Game/Runtime/UI/Menus/RpgMapMenuRouter.cs::RpgMapMenuRouter
-Assets/Game/Runtime/World/Map/RpgMapBestiaryAndThreatCodex.cs
-Assets/Game/Runtime/World/Map/RpgMapCachesAndShortcuts.cs
-Assets/Game/Runtime/World/Map/RpgMapCampHavenService.cs
-Assets/Game/Runtime/World/Map/RpgMapCampProvisioningService.cs
-Assets/Game/Runtime/World/Map/RpgMapCampfireJournalDigestService.cs
-Assets/Game/Runtime/World/Map/RpgMapDangerVictoryRewardService.cs
-Assets/Game/Runtime/World/Map/RpgMapDangerZoneTacticalBriefService.cs
 Assets/Game/Runtime/World/Map/RpgMapDiscoveryBannerAndLedger.cs
-Assets/Game/Runtime/World/Map/RpgMapDistrictProgressTracker.cs
-Assets/Game/Runtime/World/Map/RpgMapEnrichedContentAuditor.cs
-Assets/Game/Runtime/World/Map/RpgMapExpeditionMilestoneService.cs
-Assets/Game/Runtime/World/Map/RpgMapExpeditionReadinessService.cs
-Assets/Game/Runtime/World/Map/RpgMapFastTravelItineraryService.cs
-Assets/Game/Runtime/World/Map/RpgMapFieldBountyAndSupplyService.cs
-Assets/Game/Runtime/World/Map/RpgMapFieldNpcsAndAmbientEvents.cs
-Assets/Game/Runtime/World/Map/RpgMapFieldReconScannerService.cs
-Assets/Game/Runtime/World/Map/RpgMapFieldSupplyUseService.cs
-Assets/Game/Runtime/World/Map/RpgMapGrandRuntimeFacade.cs
 Assets/Game/Runtime/World/Map/RpgMapIntegrityValidator.cs
 Assets/Game/Runtime/World/Map/RpgMapMaintenanceReport.cs
 Assets/Game/Runtime/World/Map/RpgMapPatrolAndEncounterDirector.cs
-Assets/Game/Runtime/World/Map/RpgMapPlayModeController.cs::RpgMapPlayModeController
 Assets/Game/Runtime/World/Map/RpgMapPlayabilityMaintenanceGate.cs
-Assets/Game/Runtime/World/Map/RpgMapProceduralPropAtlas.cs
-Assets/Game/Runtime/World/Map/RpgMapPropVisualSpawner.cs
-Assets/Game/Runtime/World/Map/RpgMapRegionalReputationService.cs
-Assets/Game/Runtime/World/Map/RpgMapRuntimeDriver.cs
-Assets/Game/Runtime/World/Map/RpgMapSceneBootstrapper.cs
-Assets/Game/Runtime/World/Map/RpgMapWaypointNavigator.cs
-Assets/Game/Runtime/World/Map/RpgMapWeatherAndTimeOfDay.cs
-Assets/Game/Runtime/World/Map/RpgMapWeatherTravelAdvisoryService.cs
-Assets/Game/Runtime/World/Map/RpgMapWorldActivityDirector.cs
-Assets/Game/Runtime/World/Map/RpgMapWorldAtlasPortalService.cs
-Assets/Game/Runtime/World/Map/RpgMapWorldGazetteerService.cs

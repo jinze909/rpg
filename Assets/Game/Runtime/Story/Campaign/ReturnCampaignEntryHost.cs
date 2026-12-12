@@ -10,7 +10,8 @@ namespace Rpg.Runtime
         StoryLedger = 2,
         RosterCase = 3,
         RegionalStory = 4,
-        FinaleFlow = 5
+        FinaleFlow = 5,
+        CampaignMap = 6
     }
 
     /// <summary>
@@ -26,7 +27,11 @@ namespace Rpg.Runtime
         private readonly ReturnMidgameFlowHost midgameHub;
         private readonly ReturnHarborCommandHubHost commandHub;
         private readonly Action<string, int> setInt;
+        private readonly ReturnCampaignJourney journey;
         private bool disposed;
+
+        public RpgMapPlayModeController ActiveMap => journey.Map;
+        public M08FirstWorldNoticeView DawnNotice => journey.Notice;
 
         public ReturnMidgameFlowHost MidgameHub => midgameHub;
         public ReturnHarborCommandHubHost CommandHub => commandHub;
@@ -38,6 +43,10 @@ namespace Rpg.Runtime
             {
                 if (disposed)
                     return ReturnCampaignEntryMode.None;
+                if (journey.Map != null)
+                    return ReturnCampaignEntryMode.CampaignMap;
+                if (journey.Notice != null)
+                    return ReturnCampaignEntryMode.MidgameFlow;
                 if (midgameHub.HasActiveHost)
                     return ReturnCampaignEntryMode.MidgameFlow;
                 switch (commandHub.ActiveMode)
@@ -75,6 +84,7 @@ namespace Rpg.Runtime
                 uiParent, midgameContext ?? new ReturnMidgameFlowContext(), getInt, setInt);
             commandHub = new ReturnHarborCommandHubHost(
                 uiParent, getInt, setInt, rosterContext, regionalContext, finaleContext);
+            journey = new ReturnCampaignJourney(uiParent, getInt, setInt, midgameHub, commandHub.LedgerHost);
         }
 
         public bool TryBuildProgressSnapshot(out ReturnStoryProgressSnapshot snapshot)
@@ -120,7 +130,10 @@ namespace Rpg.Runtime
         {
             if (disposed || uiParent == null || midgameHub.HasActiveHost)
                 return false;
-            return commandHub.TryOpenStoryLedger(onClosed);
+            if (journey.Map != null || journey.Notice != null ||
+                !commandHub.TryOpenStoryLedger(onClosed)) return false;
+            journey.OfferDeparture();
+            return true;
         }
 
         public bool TryOpenRosterCase(ReturnRosterCaseId caseId)
@@ -140,6 +153,7 @@ namespace Rpg.Runtime
         public void CloseActivePanel()
         {
             if (disposed) return;
+            journey.Close();
             midgameHub.CloseActiveHost();
             commandHub.CloseActivePanel();
         }
@@ -165,6 +179,7 @@ namespace Rpg.Runtime
         {
             if (disposed) return;
             disposed = true;
+            journey.Close();
             midgameHub.Dispose();
             commandHub.Dispose();
         }
