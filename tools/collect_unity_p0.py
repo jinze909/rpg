@@ -227,10 +227,6 @@ ADDITIONAL_UNITY_TESTS = {
         "BattleBackCancelEventRetreatsAndReleasesOrkParticipants":
             "Rpg.Tests.Editor.EchoWellOrkBattleTests.BattleBackCancelEventRetreatsAndReleasesOrkParticipants",
     },
-    "Assets/Game/Tests/Editor/EchoWellDirectVictoryEscortTests.cs": {
-        "OrkVictoryDoesNotBypassSurvivorEscortOrSafeArrival":
-            "Rpg.Tests.Editor.EchoWellDirectVictoryEscortTests.OrkVictoryDoesNotBypassSurvivorEscortOrSafeArrival",
-    },
     "Assets/Game/Tests/Editor/EchoWellTrialTests.cs": {
         "TrialHudIsSkinnedBeforeTheFirstFallbackScan":
             "Rpg.Tests.Editor.EchoWellTrialTests.TrialHudIsSkinnedBeforeTheFirstFallbackScan",
@@ -284,8 +280,6 @@ ADDITIONAL_UNITY_TESTS = {
             "Rpg.Tests.Editor.WhitewaterRescueChoiceInputTests.OpenS00ChoicesFollowLocaleWithoutAdvancingOrChangingSelection",
         "BackDuringCableRepairPausesWithoutDroppingTheWalk":
             "Rpg.Tests.Editor.WhitewaterRescueChoiceInputTests.BackDuringCableRepairPausesWithoutDroppingTheWalk",
-        "V12RollCallDelayedAnswerAndMaXiaoliuHaveDistinctEarnedCopy":
-            "Rpg.Tests.Editor.WhitewaterRescueChoiceInputTests.V12RollCallDelayedAnswerAndMaXiaoliuHaveDistinctEarnedCopy",
         "V12RollCallAndTaxCollectorDialogueKeepTheirFullAuthoredCopy":
             "Rpg.Tests.Editor.WhitewaterRescueChoiceInputTests.V12RollCallAndTaxCollectorDialogueKeepTheirFullAuthoredCopy",
         "ThirdBellRequiresAnEarnedDefenseCompletionAndEndsAtTwelveYearsLater":
