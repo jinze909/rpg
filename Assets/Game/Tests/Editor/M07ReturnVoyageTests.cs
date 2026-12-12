@@ -959,8 +959,8 @@ namespace Rpg.Tests.Editor
                 var shapes = new[]
                 {
                     (Name: "960x540", Aspect: 960f / 540f, PanelTop: 274f),
-                    (Name: "320x800", Aspect: 320f / 800f, PanelTop: 830f),
-                    (Name: "1080x1920", Aspect: 1080f / 1920f, PanelTop: 830f),
+                    (Name: "320x800", Aspect: 320f / 800f, PanelTop: 854f),
+                    (Name: "1080x1920", Aspect: 1080f / 1920f, PanelTop: 854f),
                     (Name: "4:3", Aspect: 4f / 3f, PanelTop: 274f),
                     (Name: "21:9", Aspect: 21f / 9f, PanelTop: 274f),
                     (Name: "32:9", Aspect: 32f / 9f, PanelTop: 274f)
@@ -1018,9 +1018,14 @@ namespace Rpg.Tests.Editor
                 view = OpenSessionView(root.transform, session, read, write, taoJiRescued: true);
                 view.LayoutForViewportAspect(320f / 800f);
                 Assert.That(session.Stage, Is.Not.EqualTo(M07ExtractionStage.ReturnVoyage));
-                Assert.That(((RectTransform)view.Pager.NextButton.transform).sizeDelta,
-                    Is.EqualTo(new Vector2(124f, 38f)), "Keep the earlier dock layout unchanged.");
-                Assert.That(view.Pager.NextButton.GetComponentInChildren<Text>(true).fontSize, Is.EqualTo(24));
+                var dockNext = (RectTransform)view.Pager.NextButton.transform;
+                var dockCaption = view.Pager.NextButton.GetComponentInChildren<Text>(true);
+                Assert.That(dockNext.sizeDelta, Is.EqualTo(new Vector2(144f, 76f)));
+                Assert.That(dockNext.pivot, Is.EqualTo(new Vector2(0.75f, 0.78f)));
+                Assert.That(dockCaption.fontSize, Is.EqualTo(30));
+                Assert.That(dockCaption.resizeTextMaxSize, Is.EqualTo(30));
+                Assert.That(dockCaption.resizeTextForBestFit, Is.False);
+                Assert.That(view.Pager.PageText.fontSize, Is.EqualTo(29), "Earlier dock text remains unchanged.");
                 view.LayoutForViewportAspect(960f / 540f);
                 SailTo(view, M07ReturnVoyagePage.RudderTenon);
                 Canvas canvas = view.Panel.GetComponentInParent<Canvas>();
