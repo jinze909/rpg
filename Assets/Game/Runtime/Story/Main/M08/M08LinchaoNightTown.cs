@@ -169,7 +169,10 @@ namespace Rpg.Runtime
             LinchaoTownWalk walk = LinchaoTownWalk.BeginAtSpots(parent, WalkName, QuayStepsMarker, SpawnOffset,
                 Text(NightGoalKey, RpgUiLocalization.English), Text(NightGoalKey, RpgUiLocalization.Chinese));
             if (walk == null)
+            {
+                town.Dispose();
                 return null;
+            }
             town.walk = walk;
             try
             {
