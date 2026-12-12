@@ -244,16 +244,17 @@ namespace Rpg.Runtime
             {
                 int pendingClues = getInt(PendingCluesMaskKey);
                 int pendingOrder = getInt(PendingTalkOrderKey);
-                if ((pendingClues != 0 && pendingClues != (int)cluesFound) ||
-                    (pendingOrder != 0 && pendingOrder != (int)talkOrder))
+                if ((pending != 0 || existing != 0) &&
+                    ((pendingClues != 0 && pendingClues != (int)cluesFound) ||
+                     (pendingOrder != 0 && pendingOrder != (int)talkOrder)))
                     return false;
 
-                if (pendingClues == 0)
+                if (pendingClues != (int)cluesFound)
                     setInt(PendingCluesMaskKey, (int)cluesFound);
                 if (getInt(PendingCluesMaskKey) != (int)cluesFound)
                     return false;
 
-                if (pendingOrder == 0)
+                if (pendingOrder != (int)talkOrder)
                     setInt(PendingTalkOrderKey, (int)talkOrder);
                 if (getInt(PendingTalkOrderKey) != (int)talkOrder)
                     return false;
