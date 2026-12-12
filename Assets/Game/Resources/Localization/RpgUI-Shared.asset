@@ -1880,14 +1880,74 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267800
-    m_Key: m01.xiaodou_greeting.answered
+    m_Key: m01.dock.lead.official_dock
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267801
-    m_Key: m01.xiaodou_greeting.prompted
+    m_Key: m01.dock.lead.old_guard
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267802
+    m_Key: m01.dock.lead.merchant_route
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267803
+    m_Key: m01.dock.opening
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267804
+    m_Key: m01.dock.cake
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267805
+    m_Key: m01.dock.routes.headline
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267806
+    m_Key: m01.dock.opening.reply.old_debt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267807
+    m_Key: m01.dock.opening.reply.ugly_cup
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267808
+    m_Key: m01.dock.opening.reply.need_ship
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267809
+    m_Key: m01.dock.routes.ask.official_dock
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267810
+    m_Key: m01.dock.routes.ask.old_guard
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267811
+    m_Key: m01.dock.routes.ask.merchant_route
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267812
+    m_Key: m01.dock.heading
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267813
+    m_Key: m01.dock.action.take_cake
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267814
+    m_Key: m01.dock.action.leave
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267815
+    m_Key: m01.xiaodou_greeting.answered
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267816
+    m_Key: m01.xiaodou_greeting.prompted
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267817
     m_Key: m01.xiaodou_greeting.unknown
     m_Metadata:
       m_Items: []

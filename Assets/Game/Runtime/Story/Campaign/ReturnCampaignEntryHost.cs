@@ -44,7 +44,8 @@ namespace Rpg.Runtime
                 if (disposed)
                     return ReturnCampaignEntryMode.None;
                 if (journey.Map != null)
-                    return ReturnCampaignEntryMode.CampaignMap;
+                    return commandHub.RosterHub.HasActiveCase
+                        ? ReturnCampaignEntryMode.RosterCase : ReturnCampaignEntryMode.CampaignMap;
                 if (journey.Notice != null)
                     return ReturnCampaignEntryMode.MidgameFlow;
                 if (midgameHub.HasActiveHost)
@@ -82,9 +83,13 @@ namespace Rpg.Runtime
 
             midgameHub = new ReturnMidgameFlowHost(
                 uiParent, midgameContext ?? new ReturnMidgameFlowContext(), getInt, setInt);
+            rosterContext ??= new ReturnRosterCasesHubContext
+            {
+                AtWhiteReedFerry = () => journey != null && journey.AtWhiteReedFerry
+            };
             commandHub = new ReturnHarborCommandHubHost(
                 uiParent, getInt, setInt, rosterContext, regionalContext, finaleContext);
-            journey = new ReturnCampaignJourney(uiParent, getInt, setInt, midgameHub, commandHub.LedgerHost);
+            journey = new ReturnCampaignJourney(uiParent, getInt, setInt, midgameHub, commandHub);
         }
 
         public bool TryBuildProgressSnapshot(out ReturnStoryProgressSnapshot snapshot)

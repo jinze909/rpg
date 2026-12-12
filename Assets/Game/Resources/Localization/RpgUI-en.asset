@@ -1883,14 +1883,74 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267800
-    m_Localized: "Grandma... is this the person who answered the roll call in the square today?"
+    m_Localized: "Qi Que: \"One: borrow Han Qiao's dock. Big ship, official papers. The dock only honors the harbor seal. A restored living registration will do, and so will a stamped missing-return petition.\""
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267801
-    m_Localized: "Grandma... is this the person who prompted my lines from below the stage today?"
+    m_Localized: "Qi Que: \"Two: Lu Jun's old guard, out on the tidal flats. He has escorts, and contacts inside the mine camp. His price: your ship flies the old Third Brigade flag where the whole strait can see it.\""
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267802
+    m_Localized: "Qi Que: \"Three: my quiet merchant route. Nobody looks twice at it, but it's a small ship, a dozen or so people a trip. And the crew's wages and the repairs still have to come from somewhere.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267803
+    m_Localized: "Night, in the warehouse south of the docks. Sacks and crates are stacked to the beams; the air smells of tung oil and salt fish. A lamp swings overhead and every shadow moves.\nQi Que sits on a crate, drinking tea from a crooked clay cup with a handle like an ear. She glances up at you and doesn't get up.\nQi Que: \"Your debt didn't die with you.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267804
+    m_Localized: "Qi Que sets down her cup and stops joking. She lets you tell the whole story of Shen Li left behind at Red Salt without a word, except that when you say \"split up and shipped off\", one finger taps her knee.\nShe opens her pastry box, picks out an osmanthus cake and hands it to you first.\nQi Que: \"Try the cake, it's fresh. As for the voyage, I've done the sums.\"\nYou've known her too long. When it's about money, or she's about to lie, she feeds you first. The surer she sounds about the sums, the less likely she's finished them.\nQi Que: \"I'm in. But fair warning: my hull still owes the shipyard for repairs, my crew want their wages, and I'm saving for a proper trading-house sign of my own. Friendship's friendship. My ship doesn't sail for free.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267805
+    m_Localized: "She hops off the crate and spreads the strait chart on the table, pinning one corner with her cup.\nQi Que: \"There are three ways to Red Salt right now. None of them is settled yet, so ask me about each. Turn any one down and there's another way, but you pay for it in room, secrecy, money or favors.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267806
+    m_Localized: "You still remember that old debt?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267807
+    m_Localized: "That cup is uglier than the last one."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267808
+    m_Localized: "Shen Li is at Red Salt. I need a ship."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267809
+    m_Localized: "What about Han Qiao's dock?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267810
+    m_Localized: "And Lu Jun's old guard?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267811
+    m_Localized: "What about your own route?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267812
+    m_Localized: "HARBOR · QI QUE'S WAREHOUSE"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267813
+    m_Localized: "Take the osmanthus cake"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267814
+    m_Localized: "Thank her and step outside"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267815
+    m_Localized: "Grandma... is this the person who answered the roll call in the square today?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267816
+    m_Localized: "Grandma... is this the person who prompted my lines from below the stage today?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267817
     m_Localized: "Grandma... is this person really here?"
     m_Metadata:
       m_Items: []
