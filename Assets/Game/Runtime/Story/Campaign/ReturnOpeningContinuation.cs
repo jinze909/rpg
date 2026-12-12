@@ -155,6 +155,7 @@ namespace Rpg.Runtime
             setInt(RC05ThirdSquadFacts.ConfirmedKey, 0);
             setInt(ST06TaoJiHomecomingFacts.ConfirmedKey, 0);
 
+            setInt(ReturnCampaignJourney.FootingKey, 0);
             return M04DepartureFacts.TryResetForNewVisit(setInt) &&
                 M04RosterFacts.TryResetForNewVisit(setInt) &&
                 FogListeningFacts.TryResetForNewLeg(setInt) &&
