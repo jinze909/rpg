@@ -54,13 +54,24 @@ namespace Rpg.Runtime
 
             if (!RC01ChenYanFacts.TryReadPendingOutcome(
                     getInt, out RC01ChenYanOutcome? pendingOutcome,
-                    out bool chenYanConsentRecorded))
+                    out bool chenYanConsentRecorded, out RC01FerryClues pendingClues,
+                    out RC01TalkOrder? pendingTalkOrder))
                 return false;
 
             session = new RC01ChenYanSession();
             if (pendingOutcome.HasValue)
             {
+                if (!pendingTalkOrder.HasValue || pendingClues != RC01FerryClues.All)
+                {
+                    session = null;
+                    return false;
+                }
                 session.SelectedOutcome = pendingOutcome;
+                session.CluesFound = pendingClues;
+                session.IdentityAdmitted = true;
+                session.LinSuTalked = true;
+                session.QiuniangTalked = true;
+                session.TalkOrder = pendingTalkOrder;
                 session.Stage = chenYanConsentRecorded
                     ? RC01InvestigationStage.AwaitingRegistration
                     : RC01InvestigationStage.ChenYanConsent;
@@ -147,7 +158,7 @@ namespace Rpg.Runtime
                 return false;
 
             if (!RC01ChenYanFacts.TryRecordChenYanConsent(
-                    outcome, agrees: true, getInt, setInt))
+                    outcome, agrees: true, CluesFound, TalkOrder.Value, getInt, setInt))
                 return false;
 
             if (!RC01ChenYanFacts.HasRequiredApprovals(outcome, getInt))

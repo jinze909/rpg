@@ -87,6 +87,8 @@ namespace Rpg.Runtime
         public const string OutcomeKey = "rpg.story.rc01.chen-yan";
         public const string LinSuNoteKey = "rpg.story.rc01.linsu-register-note";
         public const string PendingOutcomeKey = "rpg.story.rc01.pending-outcome";
+        public const string PendingCluesMaskKey = "rpg.story.rc01.pending-clues-mask";
+        public const string PendingTalkOrderKey = "rpg.story.rc01.pending-talk-order";
         public const string ApprovalSignatureKey = "rpg.story.rc01.registration-approval-signature";
         public const string ChenYanRestoreConsentKey = "rpg.story.rc01.chen-yan-restore-consent";
         public const string ChenYanKeepDeadConsentKey = "rpg.story.rc01.chen-yan-keep-dead-consent";
@@ -217,10 +219,13 @@ namespace Rpg.Runtime
         /// </summary>
         public static bool TryRecordChenYanConsent(
             RC01ChenYanOutcome outcome, bool agrees,
+            RC01FerryClues cluesFound, RC01TalkOrder talkOrder,
             Func<string, int> getInt, Action<string, int> setInt)
         {
             string key = ChenYanConsentKey(outcome);
-            if (key == null || getInt == null || setInt == null || !CaseAvailable(getInt))
+            if (key == null || getInt == null || setInt == null || !CaseAvailable(getInt) ||
+                cluesFound != RC01FerryClues.All ||
+                !Enum.IsDefined(typeof(RC01TalkOrder), talkOrder))
                 return false;
 
             int desired = agrees ? 1 : 2;
@@ -235,17 +240,32 @@ namespace Rpg.Runtime
             if (existing != 0 && existing != desired)
                 return false;
 
-            if (agrees && pending == 0)
+            if (agrees)
             {
-                setInt(PendingOutcomeKey, (int)outcome);
+                int pendingClues = getInt(PendingCluesMaskKey);
+                int pendingOrder = getInt(PendingTalkOrderKey);
+                if ((pendingClues != 0 && pendingClues != (int)cluesFound) ||
+                    (pendingOrder != 0 && pendingOrder != (int)talkOrder))
+                    return false;
+
+                if (pendingClues == 0)
+                    setInt(PendingCluesMaskKey, (int)cluesFound);
+                if (getInt(PendingCluesMaskKey) != (int)cluesFound)
+                    return false;
+
+                if (pendingOrder == 0)
+                    setInt(PendingTalkOrderKey, (int)talkOrder);
+                if (getInt(PendingTalkOrderKey) != (int)talkOrder)
+                    return false;
+
+                if (pending == 0)
+                    setInt(PendingOutcomeKey, (int)outcome);
                 if (getInt(PendingOutcomeKey) != (int)outcome)
                     return false;
             }
 
             if (existing == 0)
-            {
                 setInt(key, desired);
-            }
 
             return getInt(key) == desired &&
                 (!agrees || getInt(PendingOutcomeKey) == (int)outcome);
@@ -290,10 +310,13 @@ namespace Rpg.Runtime
         /// </summary>
         public static bool TryReadPendingOutcome(
             Func<string, int> getInt, out RC01ChenYanOutcome? outcome,
-            out bool chenYanConsentRecorded)
+            out bool chenYanConsentRecorded, out RC01FerryClues cluesFound,
+            out RC01TalkOrder? talkOrder)
         {
             outcome = null;
             chenYanConsentRecorded = false;
+            cluesFound = RC01FerryClues.None;
+            talkOrder = null;
             if (getInt == null || getInt(ConfirmedKey) != 0)
                 return false;
 
@@ -317,22 +340,31 @@ namespace Rpg.Runtime
 
             if (agreedCount > 1)
                 return false;
+            if (pending == 0 && agreedCount == 0)
+                return true;
+
             if (pending == 0)
             {
-                if (agreedCount == 1)
-                {
-                    outcome = agreedOutcome;
-                    chenYanConsentRecorded = true;
-                }
-                return true;
+                outcome = agreedOutcome;
+                chenYanConsentRecorded = true;
+            }
+            else
+            {
+                outcome = (RC01ChenYanOutcome)pending;
+                int selectedDecision = getInt(ChenYanConsentKey(outcome.Value));
+                if (selectedDecision == 2 ||
+                    (agreedCount == 1 && agreedOutcome != outcome.Value))
+                    return false;
+                chenYanConsentRecorded = selectedDecision == 1;
             }
 
-            outcome = (RC01ChenYanOutcome)pending;
-            int selectedDecision = getInt(ChenYanConsentKey(outcome.Value));
-            if (selectedDecision == 2 ||
-                (agreedCount == 1 && agreedOutcome != outcome.Value))
+            int rawClues = getInt(PendingCluesMaskKey);
+            int rawOrder = getInt(PendingTalkOrderKey);
+            if (rawClues != (int)RC01FerryClues.All ||
+                !Enum.IsDefined(typeof(RC01TalkOrder), rawOrder))
                 return false;
-            chenYanConsentRecorded = selectedDecision == 1;
+            cluesFound = (RC01FerryClues)rawClues;
+            talkOrder = (RC01TalkOrder)rawOrder;
             return true;
         }
 
@@ -484,6 +516,8 @@ namespace Rpg.Runtime
             setInt(PendingSignatureKey, 0);
             setInt(ApprovalSignatureKey, 0);
             setInt(PendingOutcomeKey, 0);
+            setInt(PendingCluesMaskKey, 0);
+            setInt(PendingTalkOrderKey, 0);
             setInt(ChenYanRestoreConsentKey, 0);
             setInt(ChenYanKeepDeadConsentKey, 0);
             setInt(ChenYanNewNameConsentKey, 0);
