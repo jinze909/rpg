@@ -60,7 +60,7 @@ namespace Rpg.Runtime
     /// placed on the hero. <see cref="ClearTutorialKeys"/> removes every
     /// <see cref="VariablePrefix"/> key on exit.
     /// </summary>
-    public sealed class S00BridgeheadTutorial : IOrkScriptedIntentResolver
+    public sealed class S00BridgeheadTutorial : IOrkScriptedIntentResolver, IRpgBattleTurnSignals
     {
         public const string VariablePrefix = "rpg.combat.s00.";
         public const string OffBalanceKey = VariablePrefix + "off_balance";
@@ -123,6 +123,7 @@ namespace Rpg.Runtime
         /// <summary>Shen Li shouts only together with the authored T4 hint.</summary>
         public bool ShowsShenLiShout => rules.HintIdFor(state) == S00TutorialHint.Turn4;
 
+        public event Action<int> ActorChanged;
         public event Action TurnStarted;
         public event Action<S00TutorialAction> HeroActed;
         public event Action<int, S00TutorialEnemyResolution> EnemyActed;
@@ -275,6 +276,7 @@ namespace Rpg.Runtime
                 return;
             }
             HeroActed?.Invoke(step.Action);
+            ActorChanged?.Invoke(-1);
             if (step.Action.Kind == S00TutorialActionKind.Attack && step.HeroDamageDealt > 0)
                 OrkScriptedIntentAction.ApplyDamage(enemies[step.Action.Target], hero, step.HeroDamageDealt, action);
         }
@@ -333,6 +335,7 @@ namespace Rpg.Runtime
             SetFlag(enemy, OffBalanceKey, offBalance);
             SetFlag(enemy, ChargedKey, charged);
             EnemyActed?.Invoke(index, new S00TutorialEnemyResolution(index, intent, damage, offBalance, charged));
+            ActorChanged?.Invoke(index);
             OrkScriptedIntentAction.ApplyDamage(hero, enemy, damage, action);
         }
 
@@ -474,6 +477,7 @@ namespace Rpg.Runtime
             prepared = true;
             TurnSerial++;
             TurnStarted?.Invoke();
+            ActorChanged?.Invoke(-1);
         }
 
         private void FinishTurn()

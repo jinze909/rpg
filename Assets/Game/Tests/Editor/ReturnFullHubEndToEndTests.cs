@@ -157,6 +157,7 @@ namespace Rpg.Tests.Editor
                     // Complete M09 -> Midgame reaches ReadyForActThree and Finale unlocks at M10.
                     Assert.That(midgame.TryOpenNextRequiredStage(), Is.True);
                     Assert.That(midgame.CurrentStage, Is.EqualTo(ReturnMidgameStage.M09BerthTable));
+                    values[M02OfficialDockFacts.LivingRegistrationStampedKey] = 1;
                     Assert.That(M09BerthTableFacts.TryRecord(new M09BerthTableRecord(
                         20, 23, M09BerthExchangeFlags.HanQiaoCivilianVoyage,
                         false, false), read, write), Is.True);

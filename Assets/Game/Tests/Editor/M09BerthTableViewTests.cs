@@ -16,6 +16,7 @@ namespace Rpg.Tests.Editor
         private static void SeedVerifiedM07(Dictionary<string, int> values)
         {
             Action<string, int> write = (key, value) => values[key] = value;
+            values[M02OfficialDockFacts.LivingRegistrationStampedKey] = 1;
             Func<string, int> read = Reader(values);
 
             var manifest = new M04DepartureManifest(

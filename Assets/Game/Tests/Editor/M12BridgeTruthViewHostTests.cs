@@ -68,6 +68,7 @@ namespace Rpg.Tests.Editor
                     linSuRegisterNoteRecorded: true), read, write), Is.True);
             }
 
+            values[M02OfficialDockFacts.LivingRegistrationStampedKey] = 1;
             Assert.That(M09BerthTableFacts.TryRecord(new M09BerthTableRecord(
                 totalBerths: 20,
                 pendingNames: 23,

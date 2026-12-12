@@ -188,6 +188,7 @@ namespace Rpg.Tests.Editor
             Assert.That(ST06TaoJiHomecomingFacts.TryRecord(new ST06HomecomingRecord(
                 ST06ChairResolution.TeachJointTogether, false, true, false,
                 ST06LetterStatus.Delivered, false), read, write), Is.True);
+            values[M02OfficialDockFacts.LivingRegistrationStampedKey] = 1;
             Assert.That(M09BerthTableFacts.TryRecord(new M09BerthTableRecord(
                 20, 23, M09BerthExchangeFlags.HanQiaoCivilianVoyage,
                 false, false), read, write), Is.True);

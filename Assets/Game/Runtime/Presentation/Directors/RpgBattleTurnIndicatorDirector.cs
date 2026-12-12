@@ -48,10 +48,9 @@ namespace Rpg.Runtime
         private Color _currentAccent = new Color(0.94f, 0.80f, 0.44f, 1f);
         private float _elapsed;
         private float _pollTimer;
-        private OrkRoleEncounter _observedRoleEncounter;
-        private WhitewaterDefenseEncounter _observedWhitewaterEncounter;
-        private S00BridgeheadTutorial _observedWhitewaterTutorial;
-        private int _latchedWhitewaterEnemySlot = -1;
+        private IRpgBattleTurnSource observed;
+        private IRpgBattleTurnSignals signals;
+        private int lastEnemySlot = -1;
 
         public static RpgBattleTurnIndicatorDirector Instance => _instance;
         public Canvas IndicatorCanvas => _canvas;
@@ -96,7 +95,7 @@ namespace Rpg.Runtime
 
         private void OnDestroy()
         {
-            UnbindWhitewaterTutorial();
+            Bind(null);
             CleanupVisuals();
             if (_instance == this)
             {
@@ -112,126 +111,51 @@ namespace Rpg.Runtime
             }
 
             float dt = Mathf.Clamp(Time.unscaledDeltaTime, 0f, 0.05f);
-            // Once the real role encounter is known, read its authoritative
-            // state each frame without more scene-wide searches. A short enemy
-            // move can start and finish between two discovery polls.
-            if (_observedRoleEncounter != null && _observedRoleEncounter.isActiveAndEnabled &&
-                _observedRoleEncounter.IsActive && _observedRoleEncounter.Party != null)
-            {
-                RefreshRolePhase(_observedRoleEncounter);
-            }
-            else if (_observedWhitewaterEncounter != null && _observedWhitewaterEncounter.isActiveAndEnabled &&
-                _observedWhitewaterEncounter.IsActive && _observedWhitewaterEncounter.BattleInProgress)
-            {
-                RefreshWhitewaterPhase(_observedWhitewaterEncounter);
-            }
-            else
-            {
-                _pollTimer -= dt;
-                if (_pollTimer <= 0f || _observedRoleEncounter != null || _observedWhitewaterEncounter != null)
-                {
-                    _pollTimer = ContextPollInterval;
-                    RefreshLiveBattleState();
-                }
-            }
+            // Discovery can be slow. Reading a bound source must not miss
+            // a short action between polls, including the last enemy slot.
+            if (RpgBattleActivity.IsRunning(observed))
+                RefreshTurn();
+            else if (observed != null || (_pollTimer -= dt) <= 0f)
+                RefreshLiveBattleState();
 
             if (IsIndicatorVisible)
-            {
                 StepIndicator(dt);
-            }
         }
 
         public void RefreshLiveBattleState()
         {
-            _observedRoleEncounter = null;
-            _observedWhitewaterEncounter = null;
+            _pollTimer = ContextPollInterval;
+            Bind(RpgBattleActivity.CurrentTurnSource);
+            if (observed == null)
+                HideIndicator();
+            else
+                RefreshTurn();
+        }
 
-            foreach (var encounter in UnityEngine.Object.FindObjectsByType<OrkRoleEncounter>())
-            {
-                if (!encounter.isActiveAndEnabled || !encounter.IsActive || encounter.Party == null)
-                    continue;
-
-                UnbindWhitewaterTutorial();
-                _observedRoleEncounter = encounter;
-                RefreshRolePhase(encounter);
+        private void Bind(IRpgBattleTurnSource source)
+        {
+            var next = source?.Signals;
+            if (ReferenceEquals(observed, source) && ReferenceEquals(signals, next))
                 return;
-            }
-
-            foreach (var encounter in UnityEngine.Object.FindObjectsByType<WhitewaterDefenseEncounter>())
-            {
-                if (!encounter.isActiveAndEnabled || !encounter.IsActive || !encounter.BattleInProgress)
-                    continue;
-
-                _observedWhitewaterEncounter = encounter;
-                RefreshWhitewaterPhase(encounter);
-                return;
-            }
-
-            UnbindWhitewaterTutorial();
-            HideIndicator();
+            if (signals != null)
+                signals.ActorChanged -= OnActorChanged;
+            lastEnemySlot = -1;
+            observed = source;
+            signals = next;
+            if (signals != null)
+                signals.ActorChanged += OnActorChanged;
         }
 
-        private void BindWhitewaterTutorial(S00BridgeheadTutorial tutorial)
+        private void OnActorChanged(int enemySlot)
         {
-            if (_observedWhitewaterTutorial == tutorial)
-                return;
-
-            UnbindWhitewaterTutorial();
-            _observedWhitewaterTutorial = tutorial;
-            if (_observedWhitewaterTutorial != null)
-            {
-                _observedWhitewaterTutorial.EnemyActed += OnWhitewaterEnemyActed;
-                _observedWhitewaterTutorial.HeroActed += OnWhitewaterHeroActed;
-                _observedWhitewaterTutorial.TurnStarted += OnWhitewaterTurnStarted;
-            }
+            lastEnemySlot = enemySlot;
+            if (RpgBattleActivity.IsRunning(observed))
+                RefreshTurn();
         }
 
-        private void UnbindWhitewaterTutorial()
+        private void RefreshTurn()
         {
-            if (_observedWhitewaterTutorial != null)
-            {
-                _observedWhitewaterTutorial.EnemyActed -= OnWhitewaterEnemyActed;
-                _observedWhitewaterTutorial.HeroActed -= OnWhitewaterHeroActed;
-                _observedWhitewaterTutorial.TurnStarted -= OnWhitewaterTurnStarted;
-                _observedWhitewaterTutorial = null;
-            }
-
-            _latchedWhitewaterEnemySlot = -1;
-        }
-
-        private void OnWhitewaterEnemyActed(int enemyIndex, S00TutorialEnemyResolution resolution)
-        {
-            _latchedWhitewaterEnemySlot = enemyIndex;
-            if (_observedWhitewaterEncounter != null && _observedWhitewaterEncounter.isActiveAndEnabled &&
-                _observedWhitewaterEncounter.IsActive && _observedWhitewaterEncounter.BattleInProgress)
-            {
-                RefreshWhitewaterPhase(_observedWhitewaterEncounter);
-            }
-        }
-
-        private void OnWhitewaterHeroActed(S00TutorialAction action)
-        {
-            _latchedWhitewaterEnemySlot = -1;
-            if (_observedWhitewaterEncounter != null && _observedWhitewaterEncounter.isActiveAndEnabled &&
-                _observedWhitewaterEncounter.IsActive && _observedWhitewaterEncounter.BattleInProgress)
-            {
-                RefreshWhitewaterPhase(_observedWhitewaterEncounter);
-            }
-        }
-
-        private void OnWhitewaterTurnStarted()
-        {
-            _latchedWhitewaterEnemySlot = -1;
-            if (_observedWhitewaterEncounter != null && _observedWhitewaterEncounter.isActiveAndEnabled &&
-                _observedWhitewaterEncounter.IsActive && _observedWhitewaterEncounter.BattleInProgress)
-            {
-                RefreshWhitewaterPhase(_observedWhitewaterEncounter);
-            }
-        }
-
-        private void RefreshWhitewaterPhase(WhitewaterDefenseEncounter encounter)
-        {
-            BindWhitewaterTutorial(encounter.Tutorial);
+            Bind(observed); // a retry can replace the signal emitter on the same owner
             var cinematic = RpgBattleCinematicsOverlayDirector.Instance;
             if (cinematic != null && cinematic.IsPlayingStinger)
             {
@@ -239,60 +163,24 @@ namespace Rpg.Runtime
                 return;
             }
 
-            var party = encounter.GetComponent<OrkPartyBridge>();
-            int actingEnemyIndex = ResolveActingEnemyIndex(party);
-            int enemyCount = party != null && party.Enemies != null ? party.Enemies.Count : 0;
-            if (actingEnemyIndex >= 0)
+            RpgBattleTurn turn = observed.ReadTurn(lastEnemySlot);
+            lastEnemySlot = turn.EnemySlot;
+            BattleTurnPhase phase = ResolveLivePhase(turn.EnemySlot >= 0, turn.PlayerChoosing, turn.Exposed);
+            if (!turn.UseIntentAnchor)
             {
-                _latchedWhitewaterEnemySlot = actingEnemyIndex;
-            }
-            else if (encounter.ChoosingRescuerIndex >= 0)
-            {
-                _latchedWhitewaterEnemySlot = -1;
-            }
-            else if (_latchedWhitewaterEnemySlot >= 0)
-            {
-                if (party != null && party.Enemies != null &&
-                    _latchedWhitewaterEnemySlot < party.Enemies.Count &&
-                    party.Enemies[_latchedWhitewaterEnemySlot] != null &&
-                    !party.Enemies[_latchedWhitewaterEnemySlot].Status.IsDead)
-                {
-                    actingEnemyIndex = _latchedWhitewaterEnemySlot;
-                }
-                else
-                {
-                    _latchedWhitewaterEnemySlot = -1;
-                }
+                string label = phase == BattleTurnPhase.EnemyPhase
+                    ? ResolveEnemyPhaseLabel(turn.EnemySlot, turn.EnemyCount) : null;
+                ApplyObservedPhase(phase, Mathf.Max(TopMarginPx, Screen.height * 0.155f), label);
+                return;
             }
 
-            BattleTurnPhase phase = ResolveLivePhase(
-                actingEnemyIndex >= 0, encounter.ChoosingRescuerIndex >= 0, false);
-            string enemyLabel = phase == BattleTurnPhase.EnemyPhase
-                ? ResolveEnemyPhaseLabel(actingEnemyIndex, enemyCount)
-                : null;
-            ApplyObservedPhase(phase, Mathf.Max(TopMarginPx, Screen.height * 0.155f), enemyLabel);
-        }
-
-        private void RefreshRolePhase(OrkRoleEncounter encounter)
-        {
-            var cinematic = RpgBattleCinematicsOverlayDirector.Instance;
-            if (cinematic != null && cinematic.IsPlayingStinger)
+            if (turn.IntentAnchor == null || phase == BattleTurnPhase.Hidden)
             {
                 HideIndicator();
                 return;
             }
 
-            bool enemyActing = encounter.EnemyChooserActive || encounter.ActiveEnemyAction.HasValue;
-            BattleTurnPhase phase = ResolveLivePhase(enemyActing,
-                encounter.Party.ChoosingRescuerIndex >= 0 && !encounter.IsPresenting, encounter.IsExposed);
-            RectTransform intent = encounter.View?.Canvas?.transform.Find("Enemy intent") as RectTransform;
-            if (intent == null || phase == BattleTurnPhase.Hidden)
-            {
-                HideIndicator();
-                return;
-            }
-
-            intent.GetWorldCorners(_intentCorners);
+            turn.IntentAnchor.GetWorldCorners(_intentCorners);
             Vector2 bottom = RectTransformUtility.WorldToScreenPoint(null, _intentCorners[0]);
             ApplyObservedPhase(phase, Mathf.Max(TopMarginPx, Screen.height - bottom.y + 4f));
         }
@@ -315,48 +203,10 @@ namespace Rpg.Runtime
             _panelRect.anchoredPosition = new Vector2(0f, -topOffset);
         }
 
-        public static bool IsEnemyTurnAction(BaseAction action)
-        {
-            return action != null &&
-                !action.IsType(ActionType.Death) &&
-                !action.IsType(ActionType.Join) &&
-                !action.IsType(ActionType.ChangeMember) &&
-                !action.IsType(ActionType.GridMove);
-        }
+        public static bool IsEnemyTurnAction(BaseAction action) => RpgBattleTurn.IsEnemyTurnAction(action);
 
-        public static int ResolveActingEnemyIndex(OrkPartyBridge party)
-        {
-            if (party == null)
-                return -1;
-
-            var enemies = party.Enemies;
-            if (enemies != null && enemies.Count > 0)
-            {
-                for (int i = 0; i < enemies.Count; i++)
-                {
-                    var enemy = enemies[i];
-                    if (enemy != null && !enemy.Status.IsDead && enemy.Actions != null &&
-                        enemy.Actions.IsChoosing)
-                        return i;
-                }
-
-                for (int i = 0; i < enemies.Count; i++)
-                {
-                    var enemy = enemies[i];
-                    if (enemy != null && !enemy.Status.IsDead && enemy.Actions != null &&
-                        IsEnemyTurnAction(enemy.Actions.Current))
-                        return i;
-                }
-
-                return -1;
-            }
-
-            return party.Beast != null && !party.Beast.Status.IsDead &&
-                party.Beast.Actions != null &&
-                (party.Beast.Actions.IsChoosing || IsEnemyTurnAction(party.Beast.Actions.Current))
-                ? 0
-                : -1;
-        }
+        public static int ResolveActingEnemyIndex(OrkPartyBridge party) =>
+            RpgBattleTurn.ResolveActingEnemyIndex(party);
 
         public static string ResolveEnemyPhaseLabel(int enemyIndex, int enemyCount)
         {

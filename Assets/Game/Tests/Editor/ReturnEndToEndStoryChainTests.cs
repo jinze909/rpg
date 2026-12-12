@@ -86,6 +86,7 @@ namespace Rpg.Tests.Editor
                 ST02LockRescueMethod.BraceHullStressPoint), read, write), Is.True);
 
             // M09 -> M10 (RC-02 weakens leverage; PublishDraft exposes Han Qiao).
+            values[M02OfficialDockFacts.LivingRegistrationStampedKey] = 1;
             Assert.That(M09BerthTableFacts.TryRecord(new M09BerthTableRecord(
                 20, 23, M09BerthExchangeFlags.HanQiaoCivilianVoyage,
                 false, false), read, write), Is.True);

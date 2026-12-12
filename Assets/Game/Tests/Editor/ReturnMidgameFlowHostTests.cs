@@ -151,6 +151,7 @@ namespace Rpg.Tests.Editor
                     Assert.That(flow.CurrentStage, Is.EqualTo(ReturnMidgameStage.M09BerthTable));
                     Assert.That(flow.ActiveBerthTableHost, Is.Not.Null);
 
+                    values[M02OfficialDockFacts.LivingRegistrationStampedKey] = 1;
                     Assert.That(M09BerthTableFacts.TryRecord(new M09BerthTableRecord(
                         20, 23, M09BerthExchangeFlags.HanQiaoCivilianVoyage,
                         false, false), read, write), Is.True);

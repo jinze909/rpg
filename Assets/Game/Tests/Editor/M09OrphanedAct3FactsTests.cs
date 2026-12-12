@@ -102,6 +102,7 @@ namespace Rpg.Tests.Editor
             Assert.That(M16EpilogueFacts.TryResetForNewVoyage(write), Is.True);
 
             Assert.That(M09BerthTableFacts.HasOrphanedDownstreamFacts(read), Is.False);
+            values[M02OfficialDockFacts.LivingRegistrationStampedKey] = 1;
             Assert.That(M09BerthTableFacts.TryRecord(record, read, write), Is.True);
             Assert.That(M09BerthTableFacts.TryRead(read, out M09BerthTableRecord? saved), Is.True);
             Assert.That(saved.HasValue, Is.True);

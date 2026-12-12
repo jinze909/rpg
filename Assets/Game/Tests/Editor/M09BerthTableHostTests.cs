@@ -17,6 +17,7 @@ namespace Rpg.Tests.Editor
         {
             Func<string, int> read = Reader(data);
             Action<string, int> write = (k, v) => data[k] = v;
+            data[M02OfficialDockFacts.LivingRegistrationStampedKey] = 1;
             var manifest = new M04DepartureManifest(
                 M03VoyageChoice.QiQueMerchant,
                 "Confirmed hull", "A Yuan", 4, "Shallow tender",
