@@ -44,5 +44,17 @@ class InventoryTest(unittest.TestCase):
         self.assertEqual(len(lines), 1, lines)
         self.assertIn("RpgDialoguePager.AttachScene(", lines[0])
 
+    def test_m01_dock_briefing_keeps_only_speaker_tokens_inline(self):
+        # The warehouse copy lives in tools/localization/strings/m01_dock_briefing.json.
+        # M01DockBriefing.cs carries none; the view keeps the pager's speaker-name tokens.
+        found = {}
+        for name in ("M01DockBriefing.cs", "M01DockBriefingView.cs"):
+            path = inv.ROOT / "Assets/Game/Runtime/Story/Main/M01" / name
+            found[name] = [line for line in path.read_text(encoding="utf-8").splitlines()
+                           if inv.LITERAL.search(line) and not line.strip().startswith("//")]
+        self.assertEqual(found["M01DockBriefing.cs"], [])
+        self.assertEqual(len(found["M01DockBriefingView.cs"]), 1, found)
+        self.assertIn("RpgDialoguePager.AttachScene(", found["M01DockBriefingView.cs"][0])
+
 if __name__ == "__main__":
     unittest.main()
