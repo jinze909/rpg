@@ -37,6 +37,7 @@ namespace Rpg.Tests.Editor
         {
             var root = new GameObject("M09 nested night crossing");
             var values = new Dictionary<string, int>();
+            M09SplitCommitTestFacts.SeedConfirmedTable(values);
             int commits = 0, boardingChecks = 0;
             bool attempted = false, nestedOpened = true;
             M09EastShoreNightCrossingHost host = null;
@@ -55,7 +56,7 @@ namespace Rpg.Tests.Editor
                     () => 2,
                     count => { boardingChecks++; return count == 2; },
                     completed => { commits++; return completed.Outcome == M09RuiyaOutcome.Rescued; },
-                    Reader(values));
+                    Reader(values), (key, value) => values[key] = value);
 
                 Assert.That(host.TryOpen(), Is.True);
                 Assert.That(attempted, Is.True);
@@ -85,6 +86,7 @@ namespace Rpg.Tests.Editor
         {
             var root = new GameObject("M09 opening exception");
             var values = new Dictionary<string, int>();
+            M09SplitCommitTestFacts.SeedConfirmedTable(values);
             bool fail = true;
             M09EastShoreNightCrossingHost host = null;
             try
@@ -96,7 +98,7 @@ namespace Rpg.Tests.Editor
                         if (fail) throw new InvalidOperationException("Berth count unavailable");
                         return 3;
                     },
-                    () => 2, _ => true, _ => true, Reader(values));
+                    () => 2, _ => true, _ => true, Reader(values), (key, value) => values[key] = value);
                 Assert.Throws<InvalidOperationException>(() => host.TryOpen());
                 Assert.That(host.ActiveView, Is.Null);
                 fail = false;
@@ -115,13 +117,14 @@ namespace Rpg.Tests.Editor
         {
             var root = new GameObject("M09 retired during count read");
             var values = new Dictionary<string, int>();
+            M09SplitCommitTestFacts.SeedConfirmedTable(values);
             M09EastShoreNightCrossingHost host = null;
             try
             {
                 host = new M09EastShoreNightCrossingHost(
                     root.transform, () => true, () => 3,
                     () => { host.Dispose(); return 2; },
-                    _ => true, _ => true, Reader(values));
+                    _ => true, _ => true, Reader(values), (key, value) => values[key] = value);
                 Assert.That(host.TryOpen(), Is.False);
                 Assert.That(host.IsDisposed, Is.True);
                 Assert.That(host.ActiveView, Is.Null);
@@ -140,6 +143,7 @@ namespace Rpg.Tests.Editor
         {
             var root = new GameObject("M09 arrival changed during count read");
             var values = new Dictionary<string, int>();
+            M09SplitCommitTestFacts.SeedConfirmedTable(values);
             bool changeArrival = true;
             M09EastShoreNightCrossingHost host = null;
             try
@@ -150,12 +154,16 @@ namespace Rpg.Tests.Editor
                     {
                         if (changeArrival)
                         {
+                            // A replayed voyage lands again and confirms its
+                            // own berth table under a new arrival.
                             changeArrival = false;
-                            values[M05LandingFacts.ArrivalSequenceKey] = 1;
+                            Assert.That(ReturnOpeningContinuation.TryResetPreviousOutboundFacts(
+                                (key, value) => values[key] = value), Is.True);
+                            M09SplitCommitTestFacts.SeedConfirmedTable(values);
                         }
                         return 2;
                     },
-                    _ => true, _ => true, Reader(values));
+                    _ => true, _ => true, Reader(values), (key, value) => values[key] = value);
                 Assert.That(host.TryOpen(), Is.False);
                 Assert.That(host.ActiveView, Is.Null);
                 Assert.That(host.Session, Is.Null);
@@ -175,6 +183,7 @@ namespace Rpg.Tests.Editor
         {
             var root = new GameObject("M09 night host external dispose");
             var values = new Dictionary<string, int>();
+            M09SplitCommitTestFacts.SeedConfirmedTable(values);
             Func<string, int> read = Reader(values);
             int commits = 0;
             M09EastShoreNightCrossingHost host = null;
@@ -188,7 +197,7 @@ namespace Rpg.Tests.Editor
                         commits++;
                         return completed.Outcome == M09RuiyaOutcome.Rescued;
                     },
-                    read);
+                    read, (key, value) => values[key] = value);
                 Assert.That(host.TryOpen(), Is.True);
                 var firstView = host.ActiveView;
                 Assert.That(firstView, Is.Not.Null);
@@ -223,6 +232,7 @@ namespace Rpg.Tests.Editor
         {
             var root = new GameObject("M09 night host canvas destroy");
             var values = new Dictionary<string, int>();
+            M09SplitCommitTestFacts.SeedConfirmedTable(values);
             Func<string, int> read = Reader(values);
             int commits = 0;
             M09EastShoreNightCrossingHost host = null;
@@ -236,7 +246,7 @@ namespace Rpg.Tests.Editor
                         commits++;
                         return true;
                     },
-                    read);
+                    read, (key, value) => values[key] = value);
                 Assert.That(host.TryOpen(), Is.True);
                 var firstView = host.ActiveView;
                 Assert.That(firstView, Is.Not.Null);
@@ -269,13 +279,14 @@ namespace Rpg.Tests.Editor
         {
             var root = new GameObject("M09 night host parent destroy");
             var values = new Dictionary<string, int>();
+            M09SplitCommitTestFacts.SeedConfirmedTable(values);
             Func<string, int> read = Reader(values);
             M09EastShoreNightCrossingHost host = null;
             try
             {
                 host = new M09EastShoreNightCrossingHost(
                     root.transform, () => true, () => 3, () => 2,
-                    _ => true, _ => true, read);
+                    _ => true, _ => true, read, (key, value) => values[key] = value);
                 UnityEngine.Object.DestroyImmediate(root);
                 root = null;
 

@@ -54,7 +54,6 @@ namespace Rpg.Tests.Editor
                 totalBerths: 20,
                 pendingNames: 23,
                 M09BerthExchangeFlags.HanQiaoCivilianVoyage,
-                M09RuiyaOutcome.Rescued,
                 qiDebtDisclosedHere: false,
                 shenReconciled: false), read, write), Is.True);
             Assert.That(M10AssemblyFacts.TryRecord(new M10AssemblyRecord(
