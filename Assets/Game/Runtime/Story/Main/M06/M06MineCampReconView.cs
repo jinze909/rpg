@@ -135,11 +135,14 @@ namespace Rpg.Runtime
 
             var next = pager.NextButton;
             var nextRect = (RectTransform)next.transform;
-            // The pager owns this anchor; keep the old top edge and grow the
-            // portrait button into the free space below it, away from the text.
-            nextRect.pivot = portrait ? new Vector2(0.5f, 53f / 72f) : new Vector2(0.5f, 0.5f);
-            nextRect.sizeDelta = portrait ? new Vector2(124f, 72f) : new Vector2(64f, 26f);
+            // The pager owns this anchor; grow the portrait button inward and
+            // downward into the reserved footer so the fixed 30pt caption fits.
+            nextRect.pivot = portrait ? new Vector2(0.75f, 0.78f) : new Vector2(0.5f, 0.5f);
+            nextRect.sizeDelta = portrait ? new Vector2(144f, 76f) : new Vector2(64f, 26f);
             SetType(nextLabel, portrait ? 30 : 14);
+            nextLabel.resizeTextForBestFit = !portrait;
+            nextLabel.rectTransform.offsetMin = portrait ? new Vector2(6f, 1f) : new Vector2(10f, 2f);
+            nextLabel.rectTransform.offsetMax = portrait ? new Vector2(-6f, -1f) : new Vector2(-10f, -2f);
             pager.ReserveNextControlFooter = portrait;
             pager.Sync();
         }
