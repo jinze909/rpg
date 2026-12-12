@@ -284,6 +284,10 @@ namespace Rpg.Tests.Editor
                 Assert.That(image.color.g, Is.LessThan(0.12f));
                 Assert.That(image.color.b, Is.LessThan(0.14f));
                 Assert.That(image.color.a, Is.GreaterThan(0.9f));
+                Assert.That(view.Heading.color.r, Is.GreaterThan(image.color.r));
+                Assert.That(view.Heading.color.g, Is.GreaterThan(image.color.g));
+                Assert.That(view.Dialogue.color.r, Is.GreaterThan(image.color.r));
+                Assert.That(view.Dialogue.color.g, Is.GreaterThan(image.color.g));
                 Assert.That(view.Panel.sizeDelta.y, Is.LessThan(245f),
                     "The dark dialogue panel must remain a compact overlay, not an opaque full-screen card.");
             }
