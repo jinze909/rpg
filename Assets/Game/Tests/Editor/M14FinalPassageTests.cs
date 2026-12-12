@@ -161,7 +161,8 @@ namespace Rpg.Tests.Editor
                     Assert.That(reopen.Invoke(session, null), Is.EqualTo(false));
                     Assert.That(session.TryVerifyCivilianExit(1, 0, 0), Is.False);
                     Assert.That(session.TrySettleAyuanAndCommit(M14AyuanOutcome.Lost, read, nestedWrite), Is.False);
-                    Assert.That(session.TrySettleAyuanAndCommit(M14AyuanOutcome.Safe, read, nestedWrite), Is.False);
+                    Assert.That(session.TrySettleAyuanAndCommit(
+                        M14AyuanOutcome.SeverelyInjuredRetired, read, nestedWrite), Is.False);
                     Assert.That(session.IsCompleted, Is.False);
                 }
                 values[k] = v;
@@ -169,19 +170,24 @@ namespace Rpg.Tests.Editor
                     confirmWrites++;
             };
 
-            Assert.That(session.TrySettleAyuanAndCommit(M14AyuanOutcome.Safe, read, write), Is.True);
+            // The missed withdrawal window has only the script's two outcomes.
+            Assert.That(session.TrySettleAyuanAndCommit(M14AyuanOutcome.Safe, read, write), Is.False);
+            Assert.That(attempted, Is.False);
+            Assert.That(M14FinalPassageFacts.HasAnyPersistedFacts(read), Is.False);
+            Assert.That(session.TrySettleAyuanAndCommit(
+                M14AyuanOutcome.SeverelyInjuredRetired, read, write), Is.True);
             Assert.That(attempted, Is.True);
             Assert.That(nestedWrites, Is.Zero);
             Assert.That(confirmWrites, Is.EqualTo(1));
             Assert.That(session.IsCompleted, Is.True);
             Assert.That(M14FinalPassageFacts.TryRead(read, out var saved), Is.True);
             Assert.That(saved.HasValue, Is.True);
-            Assert.That(saved.Value.AyuanOutcome, Is.EqualTo(M14AyuanOutcome.Safe));
+            Assert.That(saved.Value.AyuanOutcome, Is.EqualTo(M14AyuanOutcome.SeverelyInjuredRetired));
             Assert.That(saved.Value.VerifiedDepartingCount, Is.EqualTo(20));
             Assert.That(saved.Value.VerifiedStayingCount, Is.EqualTo(1));
             Assert.That(saved.Value.UndecidedHoldingTicketCount, Is.EqualTo(2));
             Assert.That(M13DepartureRiskFacts.TryReadAyuanOutcome(read, out var crewOutcome), Is.True);
-            Assert.That(crewOutcome, Is.EqualTo(M14AyuanOutcome.Safe));
+            Assert.That(crewOutcome, Is.EqualTo(M14AyuanOutcome.SeverelyInjuredRetired));
         }
 
         [Test]

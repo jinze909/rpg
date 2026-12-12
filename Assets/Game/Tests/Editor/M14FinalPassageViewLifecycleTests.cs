@@ -217,7 +217,8 @@ namespace Rpg.Tests.Editor
                     Assert.That(session.Phase, Is.EqualTo(M14Phase.AyuanPositionResolution));
                     view.Pager.FinishAll();
                     Assert.That(view.SettleAyuanSafeButton.IsInteractable(), Is.True);
-                    Assert.That(view.SettleAyuanInjuredButton.gameObject.activeSelf, Is.False);
+                    Assert.That(view.SettleAyuanSafeButton.GetComponentInChildren<Text>(true).text,
+                        Does.Not.Contain("badly hurt").And.Not.Contain("重伤"));
                     Assert.That(view.SettleAyuanLostButton.gameObject.activeSelf, Is.False,
                         "The supervised route must not offer high-risk A Yuan choices.");
                 }
@@ -235,18 +236,17 @@ namespace Rpg.Tests.Editor
                     view.VerifyCivilianExitButton.onClick.Invoke();
                     Assert.That(highRiskSession.Phase, Is.EqualTo(M14Phase.AyuanPositionResolution));
                     view.Pager.FinishAll();
-                    AssertPortraitDecisions(view, view.SettleAyuanSafeButton, view.SettleAyuanInjuredButton,
-                        view.SettleAyuanLostButton);
+                    // The missed withdrawal window offers only the script's two outcomes.
+                    AssertPortraitDecisions(view, view.SettleAyuanInjuredButton, view.SettleAyuanLostButton);
+                    Assert.That(view.Panel.Find("M14 final passage choice 2").gameObject.activeSelf, Is.False);
                     RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "m14-320x800-ayuan-" + locale, 320, 800);
                     Assert.That(writes, Is.Zero, "Changing aspect or reading pages must not submit a choice.");
 
                     view.LayoutForViewportAspect(16f / 9f);
-                    var first = (RectTransform)view.SettleAyuanSafeButton.transform;
-                    var middle = (RectTransform)view.SettleAyuanInjuredButton.transform;
-                    var third = (RectTransform)view.SettleAyuanLostButton.transform;
+                    var first = (RectTransform)view.SettleAyuanInjuredButton.transform;
+                    var second = (RectTransform)view.SettleAyuanLostButton.transform;
                     Assert.That(first.anchoredPosition, Is.EqualTo(new Vector2(-282f, -86f)));
-                    Assert.That(middle.anchoredPosition, Is.EqualTo(new Vector2(0f, -86f)));
-                    Assert.That(third.anchoredPosition, Is.EqualTo(new Vector2(282f, -86f)));
+                    Assert.That(second.anchoredPosition, Is.EqualTo(new Vector2(0f, -86f)));
                     Assert.That(first.rect.size, Is.EqualTo(new Vector2(272f, 46f)));
                     Assert.That(view.Pager.PageText.fontSize, Is.EqualTo(18));
                     Assert.That(view.Heading.resizeTextMaxSize, Is.EqualTo(21));
