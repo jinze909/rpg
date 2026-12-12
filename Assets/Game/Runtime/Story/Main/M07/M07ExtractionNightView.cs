@@ -218,7 +218,7 @@ namespace Rpg.Runtime
 
             SetRect(body.rectTransform, portrait ? 0f : -40f, portrait ? 148f : 28f,
                 portrait ? 842f : 762f, portrait ? 336f : 120f);
-            SetType(body, portrait ? 29 : 15);
+            LayoutReadingType();
 
             if (primaryIcon != null)
                 primaryIcon.rectTransform.anchoredPosition = portrait
@@ -337,6 +337,9 @@ namespace Rpg.Runtime
             label.resizeTextMaxSize = size;
         }
 
+        private void LayoutReadingType() => SetType(body,
+            !portraitLayout ? 15 : session.Stage == M07ExtractionStage.ReturnVoyage ? 32 : 29);
+
         private void LayoutNextCaption()
         {
             bool voyageCaption = portraitLayout && session.Stage == M07ExtractionStage.ReturnVoyage;
@@ -355,6 +358,7 @@ namespace Rpg.Runtime
         {
             if (disposed || IsDestroyedExternally()) return;
 
+            LayoutReadingType();
             LayoutNextCaption();
             bool zh = RpgUiLocalization.Language == RpgUiLocalization.Chinese;
             Font font = RpgUiLocalization.ResolveUiTextFont();

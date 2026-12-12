@@ -1021,6 +1021,7 @@ namespace Rpg.Tests.Editor
                 Assert.That(((RectTransform)view.Pager.NextButton.transform).sizeDelta,
                     Is.EqualTo(new Vector2(124f, 38f)), "Keep the earlier dock layout unchanged.");
                 Assert.That(view.Pager.NextButton.GetComponentInChildren<Text>(true).fontSize, Is.EqualTo(24));
+                Assert.That(view.Pager.PageText.fontSize, Is.EqualTo(29), "Earlier dock text remains unchanged.");
                 view.LayoutForViewportAspect(960f / 540f);
                 SailTo(view, M07ReturnVoyagePage.RudderTenon);
                 Canvas canvas = view.Panel.GetComponentInParent<Canvas>();
@@ -1037,12 +1038,17 @@ namespace Rpg.Tests.Editor
                     Text caption = next.GetComponentInChildren<Text>(true);
                     Assert.That(caption.fontSize, Is.EqualTo(14));
                     Assert.That(caption.rectTransform.rect.size, Is.EqualTo(new Vector2(44f, 22f)));
+                    Assert.That(view.Pager.PageText.fontSize, Is.EqualTo(15), "Keep landscape text unchanged.");
                     RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "m07-return-voyage-p2-taoji" + suffix, 960, 540);
                     view.LayoutForViewportAspect(320f / 800f);
                     Canvas.ForceUpdateCanvases();
                     view.Pager.RevealPage();
                     Assert.That(view.Pager.PageIndex, Is.Zero,
                         "Capture the same first authored rudder text in both languages.");
+                    Assert.That(view.Pager.PageText.fontSize, Is.EqualTo(32));
+                    StringAssert.Contains(lang == RpgUiLocalization.Chinese
+                        ? "然后她小声对自己说了一句" : "Then she says something quietly, to herself:",
+                        view.Pager.CurrentPage, "Larger type must not strand the narration lead-in on another page.");
                     Assert.That(view.Pager.HasMorePages, Is.True);
                     Assert.That(next.IsActive() && next.IsInteractable(), Is.True);
                     var advanceGroup = view.AdvanceButton.GetComponent<CanvasGroup>();
