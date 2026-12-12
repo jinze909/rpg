@@ -252,6 +252,7 @@ namespace Rpg.Runtime
             setInt(ReadyBerthsKey, 0);
             setInt(TenderArrivedKey, 0);
             setInt(ReceiverMetKey, 0);
+            setInt(M05LastFerry.PassengerKey, 0);
             // Only the outer harbor is visited on this leg. Never reset the
             // other regions or the monotonic arrival identity here.
             foreach (var marker in RpgWorldLandmarkCatalog.GetMarkers(RpgWorldMapId.RedSaltHarbor))

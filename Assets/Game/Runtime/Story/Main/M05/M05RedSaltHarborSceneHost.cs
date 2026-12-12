@@ -174,11 +174,23 @@ namespace Rpg.Runtime
             if (frame.Ring) exploration.TryInteractAtCurrentPosition();
         }
 
+        // As with StepExploration, dispatch a single world input frame. A ferry
+        // crossing or a journal jump must cut past the unloaded chunks.
         public void StepSurvey(RpgMapInputFrame frame, float seconds)
         {
             if (disposed || survey == null) return;
             if (!survey.Tick(seconds, frame))
+            {
                 CloseSurvey();
+                return;
+            }
+
+            var world = survey.Session.Host;
+            if (cameraRig != null && cameraRig.FramingTarget != null &&
+                Vector2.Distance(cameraRig.FramingTarget.position, world.HeroVisual.ActorObject.transform.position)
+                    > RpgWorldMapScale.LogicalScreenTilesX)
+                cameraRig.FollowWorldMap(world.HeroVisual.ActorObject.transform,
+                    new Vector2(world.Layout.Width, world.Layout.Height) * 0.5f);
         }
 
         private bool OpenSurvey()
