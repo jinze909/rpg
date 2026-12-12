@@ -70,6 +70,8 @@ namespace Rpg.Runtime
         /// saves with a readable M05 landing (authored previews leave it false).
         /// </summary>
         public bool AYuanAboard { get; }
+        /// <summary>Aggregate spare berths verified by the M04 manifest and M05 landing; default means unknown.</summary>
+        public M07AggregateDockCapacity DockCapacity { get; private set; }
         public M07ReturnVoyageOutcome? ReturnVoyageOutcome { get; private set; }
 
         public M07ExtractionNightSession(M06ReunionRecord m06Record)
@@ -101,8 +103,12 @@ namespace Rpg.Runtime
 
             bool aYuanAboard = M05LandingFacts.TryRead(getInt, out M05LandingReport? landing) &&
                 landing.HasValue;
+            M07AggregateDockCapacity.TryRead(getInt, out M07AggregateDockCapacity dockCapacity);
             session = new M07ExtractionNightSession(
-                m06.Value, getInt(M05LandingFacts.ArrivalSequenceKey), aYuanAboard);
+                m06.Value, getInt(M05LandingFacts.ArrivalSequenceKey), aYuanAboard)
+            {
+                DockCapacity = dockCapacity
+            };
             return true;
         }
 
@@ -135,8 +141,10 @@ namespace Rpg.Runtime
                 return false;
 
             M07ExtractionRecord record = saved.Value;
+            M07AggregateDockCapacity.TryRead(getInt, out M07AggregateDockCapacity dockCapacity);
             var resumed = new M07ExtractionNightSession(m06.Value, arrivalSequence, aYuanAboard: true)
             {
+                DockCapacity = dockCapacity,
                 ExecutedRoute = record.ExecutedRoute,
                 PumpState = record.PumpState,
                 RouteCosts = record.RouteCosts,
