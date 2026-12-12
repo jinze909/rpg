@@ -299,19 +299,13 @@ namespace Rpg.Tests.Editor
                 view.Refresh();
                 Assert.That(view.ShipwrightButton.gameObject.activeSelf, Is.True);
                 Assert.That(view.ShipwrightButton.interactable, Is.True);
-                bool previousShow = RpgChoiceConsequences.Show;
-                try
+                using (new ChoiceConsequencesSetting(false))
                 {
-                    RpgChoiceConsequences.Set(false);
                     Assert.That(view.ShipwrightButton.GetComponentInChildren<UnityEngine.UI.Text>().text,
                         Is.EqualTo("找修船匠加铺"));
                     RpgChoiceConsequences.Set(true);
                     Assert.That(view.ShipwrightButton.GetComponentInChildren<UnityEngine.UI.Text>().text,
                         Does.Contain("已付修船费"));
-                }
-                finally
-                {
-                    RpgChoiceConsequences.Set(previousShow);
                 }
                 feeVerified = false; // The world proof was revoked before the click.
                 view.ShipwrightButton.onClick.Invoke();
@@ -411,11 +405,10 @@ namespace Rpg.Tests.Editor
         {
             var root = new GameObject("M09 choice consequences toggle");
             string previousLanguage = RpgUiLocalization.Language;
-            bool previousShow = RpgChoiceConsequences.Show;
             M09BerthTableView view = null;
+            using (new ChoiceConsequencesSetting(false))
             try
             {
-                RpgChoiceConsequences.Set(false);
                 RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                 var session = new M09BerthTableSession(shenLiPresent: true);
                 view = new M09BerthTableView(root.transform, session, _ => { });
@@ -446,7 +439,6 @@ namespace Rpg.Tests.Editor
             finally
             {
                 view?.Dispose();
-                RpgChoiceConsequences.Set(previousShow);
                 RpgUiLocalization.SetLanguage(previousLanguage);
                 UnityEngine.Object.DestroyImmediate(root);
             }

@@ -278,17 +278,21 @@ namespace Rpg.Runtime
 
             hanQiaoLabel.text = RpgChoiceConsequences.Label(
                 zh ? "找韩峤批民用航次" : "Ask Han Qiao for a run",
-                zh ? $"+{hanQiaoGain}，需盖印户籍" : $"+{hanQiaoGain}, stamped papers");
+                zh ? $"+{hanQiaoGain}，需盖印户籍" : $"+{hanQiaoGain}, stamped papers",
+                zh);
             shipwrightLabel.text = session.ShenLiPresent
                 ? RpgChoiceConsequences.Label(
                     zh ? "找修船匠加铺" : "Shipwright's bunks",
-                    zh ? $"+{shipwrightGain}，沈砾教徒弟两天" : $"+{shipwrightGain}, Shen Li teaches 2 days")
+                    zh ? $"+{shipwrightGain}，沈砾教徒弟两天" : $"+{shipwrightGain}, Shen Li teaches 2 days",
+                    zh)
                 : RpgChoiceConsequences.Label(
                     zh ? "找修船匠加铺" : "Shipwright's bunks",
-                    zh ? $"+{shipwrightGain}，已付修船费" : $"+{shipwrightGain}, fee already paid");
+                    zh ? $"+{shipwrightGain}，已付修船费" : $"+{shipwrightGain}, fee already paid",
+                    zh);
             qiQueLabel.text = RpgChoiceConsequences.Label(
                 zh ? "请祁雀让出载货航次" : "Ask Qi Que for her cargo run",
-                zh ? $"+{qiQueGain}，谈船工分成" : $"+{qiQueGain}, crew's cut");
+                zh ? $"+{qiQueGain}，谈船工分成" : $"+{qiQueGain}, crew's cut",
+                zh);
             reconcileLabel.text = zh
                 ? "“把我们的名单摆到一张桌上。”"
                 : "\"Let's put both our lists on one table.\"";
