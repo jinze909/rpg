@@ -77,11 +77,13 @@ namespace Rpg.Runtime
             activeInstance = this;
             EnsureVisualHierarchy();
             SceneManager.sceneLoaded += HandleSceneLoaded;
+            RpgUiLocalization.Changed += RefreshActiveTrialTitle;
         }
 
         private void OnDestroy()
         {
             SceneManager.sceneLoaded -= HandleSceneLoaded;
+            RpgUiLocalization.Changed -= RefreshActiveTrialTitle;
             if (activeInstance == this)
                 activeInstance = null;
         }
@@ -227,26 +229,38 @@ namespace Rpg.Runtime
             ApplyCurtainAlpha(1f);
 
             string displayName = ResolveLocalizedAreaDisplayName(sceneName, RpgUiLocalization.Language);
-            currentAreaLabel = displayName;
             if (!string.IsNullOrEmpty(displayName))
             {
                 plaqueActive = true;
                 plaqueElapsed = 0f;
-                if (areaTitleText != null)
-                {
-                    areaTitleText.font = RpgUiLocalization.ResolveUiTextFont();
-                    areaTitleText.text = displayName;
-                }
+                ApplyAreaTitle(displayName);
                 if (plaqueGroup != null)
                     plaqueGroup.alpha = 0f;
             }
             else
             {
+                currentAreaLabel = string.Empty;
                 plaqueActive = false;
                 plaqueElapsed = 0f;
                 if (plaqueGroup != null)
                     plaqueGroup.alpha = 0f;
             }
+        }
+
+        private void RefreshActiveTrialTitle()
+        {
+            if (trialArrival && plaqueActive)
+                ApplyAreaTitle(ResolveLocalizedAreaDisplayName(RpgDevTrialEntry.SceneName, RpgUiLocalization.Language));
+        }
+
+        private void ApplyAreaTitle(string displayName)
+        {
+            currentAreaLabel = displayName;
+            if (areaTitleText == null)
+                return;
+
+            areaTitleText.font = RpgUiLocalization.ResolveUiTextFont();
+            areaTitleText.text = displayName;
         }
 
         public void StepAnimation(float deltaTime)
