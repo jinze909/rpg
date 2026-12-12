@@ -10,11 +10,11 @@ namespace Rpg.Runtime
     /// </summary>
     internal sealed class M05HarborSurvey : IDisposable
     {
-        private const string Mooring = "q.rsh.secure-tender-mooring";
+        internal const string Mooring = "q.rsh.secure-tender-mooring";
         private readonly GameObject root;
         private readonly Func<string, int> read;
         private readonly int arrival;
-        private readonly RpgMapDecorRenderer decor;
+        private readonly M05LastFerry ferry;
         private readonly GameObject hud;
         private readonly Text prompt;
         private readonly string interact;
@@ -37,14 +37,7 @@ namespace Rpg.Runtime
                 Session = new RpgMapPlayableSession(root.transform, RpgWorldMapId.RedSaltHarbor,
                     getInt, setInt, streamingRadiusChunks: 1, useEnglish: english);
                 Session.JournalPanel.AddCloseButton();
-                var host = Session.Host;
-                var berth = host.Layout.PlayerSpawn;
-                decor = RpgMapDecorRenderer.Build(host.ChunkRenderer.RootObject.transform,
-                    new[] {
-                        new RpgMapDecor("boat", berth.x, berth.y - 4, 0, 0),
-                        new RpgMapDecor("rope_coil", RpgMapLayout.WestPost.x + 1, berth.y - 1, 0, 0),
-                        new RpgMapDecor("rope_coil", RpgMapLayout.EastPost.x - 1, berth.y - 1, 0, 0)
-                    }, RpgStageAtlas.LinchaoTexturePath, RpgStageAtlas.LinchaoDataPath);
+                ferry = new M05LastFerry(Session.Host, getInt, setInt, english);
 
                 hud = new GameObject("M05 survey controls", typeof(RectTransform),
                     typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
@@ -63,7 +56,7 @@ namespace Rpg.Runtime
                 back.onClick.AddListener(() => returnRequested = true);
                 interact = Hint(RpgInputAdapter.GameplayKeyboardInteractionLabel());
                 prompt = RpgUiTheme.CreateHudPlate(rect, "M05 survey hint", new Vector2(0.5f, 0f),
-                    new Vector2(0f, 38f), new Vector2(644f, 48f), 20, RpgUiTheme.CardAccentColor, out _);
+                    new Vector2(0f, 47f), new Vector2(744f, 68f), 20, RpgUiTheme.CardAccentColor, out _);
                 RpgLiveUiArtSkinOverhaul.SkinHierarchy(hud.transform);
                 RefreshHint();
             }
@@ -89,14 +82,13 @@ namespace Rpg.Runtime
             return button;
         }
 
-        internal bool Tick(float seconds)
+        internal bool Tick(float seconds, RpgMapInputFrame frame)
         {
             if (disposed || root == null || hud == null || prompt == null || Session.IsDisposed || Session.JournalPanel.IsDisposed ||
                 Session.MinimapHud.IsDisposed || Session.Host.HeroVisual.IsDisposed ||
                 read(M05LandingFacts.ArrivalSequenceKey) != arrival || read(M05LandingFacts.ConfirmedKey) != 1)
                 return false;
 
-            RpgMapInputFrame frame = RpgInputAdapter.ReadWorldMap();
             // Start/Tab opens the journal on this outing. M expands the chart.
             bool journal = journalRequested || frame.ToggleOverviewMapPressed ||
                 frame.RequestedModalToggle == RpgMapModalKind.QuestJournal;
@@ -131,61 +123,74 @@ namespace Rpg.Runtime
                 return true;
             }
             if (frame.RequestedModalToggle == RpgMapModalKind.WorldAtlas)
+            {
                 Session.ToggleOverviewMap();
+                return true;
+            }
+            // Don't commit the only crossing while the map obscures the lamps.
+            if (Session.MinimapHud.IsOverviewMode)
+                return true;
 
             bool moved = Session.StepMovement(frame.Move, seconds, frame.Sprint);
-            if (frame.InteractPressed && CanInspect(out _))
-            {
-                // No generic rest or danger encounter here: this trip has
-                // no healing or combat handoff. Only the landmark may advance.
-                if (Session.Host.TryInteractNearbyLandmarkQuest(1, out _))
-                    Session.SyncHud();
-            }
             if (moved || frame.InteractPressed)
-                RefreshHint();
+                RefreshHint(frame.InteractPressed);
             return true;
         }
 
-        private bool CanInspect(out RpgMapLandmarkMarker marker)
+        private void RefreshHint(bool pressed = false)
         {
             var host = Session.Host;
-            if (!host.FindNearbyMarker(out marker) || string.IsNullOrEmpty(marker.LinkedQuestId) ||
-                marker.Category == RpgMapMarkerCategory.DangerZone ||
-                host.Tracker.GetQuestState(marker.LinkedQuestId) == RpgLandmarkQuestState.Completed)
-                return false;
-            if (marker.LinkedQuestId != Mooring) return true;
+            if (host.FindNearbyMarker(out var marker))
+            {
+                if (marker.LinkedQuestId == Mooring && host.Tracker.GetQuestProgress(Mooring) < 2)
+                {
+                    bool bow = host.Tracker.GetQuestProgress(Mooring) == 0;
+                    var post = bow ? RpgMapLayout.WestPost : RpgMapLayout.EastPost;
+                    bool nearby = (host.PlayerPosition - ((Vector2)post + Vector2.one * 0.5f)).sqrMagnitude <= 2.25f * 2.25f;
+                    if (pressed && nearby && Advance())
+                        return;
+                    if (bow)
+                        prompt.text = nearby ? interact + (english ? "Tie the bow line" : "系紧船头缆")
+                            : (english ? "The bow is drifting. Find the west post." : "船头在往外漂。去西边的缆桩旁。");
+                    else
+                        prompt.text = nearby ? interact + (english ? "Leave slack for low tide" : "给退潮留出余绳")
+                            : (english ? "Bow secured. Take the stern line to the east post." : "船头稳了。带着船尾缆去东桩。");
+                    return;
+                }
 
-            // The same cleat cannot take both ends of the boat. Reopening
-            // the map derives the next post from the saved quest step.
-            Vector2Int post = host.Tracker.GetQuestProgress(Mooring) == 0
-                ? RpgMapLayout.WestPost : RpgMapLayout.EastPost;
-            return (host.PlayerPosition - ((Vector2)post + Vector2.one * 0.5f)).sqrMagnitude <= 2.25f * 2.25f;
+                if (ferry.TryOffer(marker, pressed, interact, out string hint, out bool changed))
+                {
+                    if (changed)
+                        AfterInteraction();
+                    else
+                        prompt.text = hint;
+                    return;
+                }
+
+                if (!string.IsNullOrEmpty(marker.LinkedQuestId) && marker.Category != RpgMapMarkerCategory.DangerZone &&
+                    host.Tracker.GetQuestState(marker.LinkedQuestId) != RpgLandmarkQuestState.Completed)
+                {
+                    if (pressed && Advance())
+                        return;
+                    prompt.text = interact + (english ? marker.TitleEn : marker.TitleZh);
+                    return;
+                }
+            }
+            prompt.text = english ? "Follow a landmark in the journal." : "在地标日志里选一个去处，跟随右上角的指引。";
         }
 
-        private void RefreshHint()
+        private bool Advance()
         {
-            bool nearby = CanInspect(out RpgMapLandmarkMarker marker);
-            var tracker = Session.Host.Tracker;
-            int steps = tracker.GetQuestProgress(Mooring);
-            // Each secured end takes one coil off the planks.
-            for (int i = 1; i < decor.Count; i++)
-                if (decor.Renderers[i] != null)
-                    decor.Renderers[i].enabled = i > steps;
-            if (marker.LinkedQuestId == Mooring)
-            {
-                if (steps == 0)
-                    prompt.text = nearby ? interact + (english ? "Tie the bow line" : "系紧船头缆")
-                        : (english ? "The bow is drifting. Find the west post." : "船头在往外漂。去西边的缆桩旁。");
-                else if (steps == 1)
-                    prompt.text = nearby ? interact + (english ? "Leave slack for low tide" : "给退潮留出余绳")
-                        : (english ? "Bow secured. Take the stern line to the east post." : "船头稳了。带着船尾缆去东桩。");
-                else
-                    prompt.text = english ? "Both lines hold. The tide can fall safely." : "两根缆绳都吃住劲了。退潮时，小艇也能浮稳。";
-            }
-            else if (nearby)
-                prompt.text = interact + (english ? marker.TitleEn : marker.TitleZh);
-            else
-                prompt.text = english ? "Follow a landmark in the journal." : "在地标日志里选一个去处，跟随右上角的指引。";
+            if (!Session.Host.TryInteractNearbyLandmarkQuest(1, out _)) return false;
+            AfterInteraction();
+            return true;
+        }
+
+        private void AfterInteraction()
+        {
+            Session.SyncHud();
+            ferry.SyncVisuals();
+            RefreshHint();
         }
 
         public void Dispose()
@@ -193,7 +198,7 @@ namespace Rpg.Runtime
             if (disposed) return;
             disposed = true;
             if (root != null) root.SetActive(false);
-            decor?.Dispose();
+            ferry?.Dispose();
             Session?.Dispose();
             RpgPresentationMath.DestroySafe(root);
         }
