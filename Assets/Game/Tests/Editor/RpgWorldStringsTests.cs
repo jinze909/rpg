@@ -169,6 +169,16 @@ namespace Rpg.Tests.Editor
             // tools/localization/strings/m01_xiaodou_greeting.json
             "m01.xiaodou_greeting.answered", "m01.xiaodou_greeting.prompted",
             "m01.xiaodou_greeting.unknown",
+            // tools/localization/strings/m02_harbor_desk.json
+            "m02.harbor_desk.opening", "m02.harbor_desk.list_unmatched",
+            "m02.harbor_desk.intro.stamped", "m02.harbor_desk.intro.carrying_petition",
+            "m02.harbor_desk.intro.kept_unregistered", "m02.harbor_desk.intro.undecided",
+            "m02.harbor_desk.result.present_registration", "m02.harbor_desk.result.qi_que_ship",
+            "m02.harbor_desk.result.lu_jun_escort", "m02.harbor_desk.result.transfer_list",
+            "m02.harbor_desk.title", "m02.harbor_desk.action.present_petition",
+            "m02.harbor_desk.action.qi_que_ship", "m02.harbor_desk.action.lu_jun_escort",
+            "m02.harbor_desk.action.transfer_list", "m02.harbor_desk.action.discussed",
+            "m02.harbor_desk.leave",
         };
 
         [Test]
