@@ -87,7 +87,10 @@ namespace Rpg.Tests.Editor
                         root.transform, true, _ => finishedCalls++))
                     {
                         Canvas canvas = view.Heading.GetComponentInParent<Canvas>();
+                        var paper = (RectTransform)view.Heading.transform.parent.Find("M04 Xiaodou farewell canvas paper");
+                        Assert.That(paper, Is.Not.Null);
                         view.LayoutForViewportAspect(320f / 800f);
+                        Assert.That(paper.rect.height, Is.EqualTo(RpgUiTheme.ReferenceHeight - 25f));
                         view.Pager.RevealPage();
                         Assert.That(view.Pager.HasMorePages, Is.True);
                         string fullText = view.Pager.FullText;
@@ -149,6 +152,11 @@ namespace Rpg.Tests.Editor
                             Assert.That(rect.anchoredPosition.y + rect.rect.height / 2f, Is.LessThan(edge));
                             edge = rect.anchoredPosition.y - rect.rect.height / 2f;
                         }
+                        float paperBottom = paper.anchoredPosition.y + paper.rect.yMin;
+                        Assert.That(edge - paperBottom, Is.GreaterThanOrEqualTo(18f),
+                            "Both portrait choices must leave at least 6 projected pixels inside the brass bottom rule.");
+                        Assert.That(paper.anchoredPosition.y + paper.rect.yMax,
+                            Is.EqualTo((RpgUiTheme.ReferenceHeight - 25f) / 2f));
                         AssertPortraitOverlayEdges(canvas, choices, new[] { view.Pager.NextButton });
                         RpgFrameCapture.CaptureOverlayCanvasAt(
                             canvas, "m04-xiaodou-portrait-choices" + suffix, 320, 800);
@@ -157,6 +165,8 @@ namespace Rpg.Tests.Editor
                         view.LayoutForViewportAspect(16f / 9f);
                         view.Pager.FinishAll();
                         Canvas.ForceUpdateCanvases();
+                        Assert.That(paper.rect.height, Is.EqualTo(RpgUiTheme.ReferenceHeight - 25f));
+                        Assert.That(paper.anchoredPosition.y, Is.Zero);
                         Assert.That(view.Heading.fontSize, Is.EqualTo(24));
                         Assert.That(view.Pager.PageText.fontSize, Is.EqualTo(20));
                         Assert.That(next.sizeDelta, Is.EqualTo(new Vector2(64f, 26f)));
@@ -172,6 +182,7 @@ namespace Rpg.Tests.Editor
                         view.Pager.FinishAll();
                         choices[0].onClick.Invoke();
                         Assert.That(view.Encounter.Stage, Is.EqualTo(M04FarewellStage.HearingResponse));
+                        Assert.That(paper.rect.height, Is.EqualTo(RpgUiTheme.ReferenceHeight - 25f));
                         view.Pager.FinishAll();
                         Assert.That(finishedCalls, Is.Zero);
                         view.AdvanceButton.onClick.Invoke();

@@ -63,13 +63,13 @@ namespace Rpg.Tests.Editor
             Assert.That(manifest.OuterHarborFisher, Is.Not.Null);
             Assert.That(manifest.MiningFamilySaltVendor, Is.Not.Null);
 
-            // P0 S00 battle actions (12 slices, 24x24)
+            // P0 S00 battle actions (11 slices, 24x24)
             foreach (Sprite s in new[]
             {
                 manifest.S00PlayerReady, manifest.S00PlayerDraw,
                 manifest.S00PlayerSlash, manifest.S00PlayerRecover,
                 manifest.S00PlayerRaise, manifest.S00PlayerHold,
-                manifest.S00PlayerParry, manifest.S00PlayerHit,
+                manifest.S00PlayerHit,
                 manifest.S00SapperReady, manifest.S00SapperRush,
                 manifest.S00SapperCut, manifest.S00SapperRepelled
             })
@@ -79,11 +79,10 @@ namespace Rpg.Tests.Editor
                 Assert.That(Mathf.RoundToInt(s.textureRect.height), Is.EqualTo(24));
             }
 
-            // P0 universal combat feedback VFX (4 groups x 3 frames, 24x24)
+            // P0 universal combat feedback VFX (3 groups x 3 frames, 24x24)
             foreach (Sprite[] group in new[]
             {
                 manifest.ParrySparkFrames,
-                manifest.BladeRepelTrailFrames,
                 manifest.ThreatLockBreakFrames,
                 manifest.AcousticPulseFrames
             })

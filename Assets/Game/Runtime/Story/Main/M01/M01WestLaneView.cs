@@ -46,6 +46,9 @@ namespace Rpg.Runtime
         private const int OnLocationBodySize = 18;
         private const int OnLocationPortraitBodySize = 24;
         private const float NarrowPortraitAspect = 0.60f;
+        private const float WideChoiceFirstY = -72f;
+        private const float WideChoiceRowStep = 52f;
+        private const float WideChoiceHeight = 44f;
         private int onLocationBodySize = OnLocationBodySize;
         private bool delivered;
         private bool disposed;
@@ -146,8 +149,8 @@ namespace Rpg.Runtime
                         RpgUiTheme.ChoiceSize, 16, out choiceLabels[i])
                     : RpgUiTheme.CreateButton(authoredView,
                         "M01 pension choice " + i,
-                        new Vector2(0f, -72f - 57f * i),
-                        new Vector2(830f, 48f), 17, out choiceLabels[i]);
+                        new Vector2(0f, WideChoiceFirstY - WideChoiceRowStep * i),
+                        new Vector2(830f, WideChoiceHeight), 17, out choiceLabels[i]);
                 choices[i].onClick.AddListener(() => Choose((M01PensionChoice)selected));
             }
 
@@ -249,11 +252,12 @@ namespace Rpg.Runtime
             dialogue.alignment = portrait ? TextAnchor.UpperLeft : TextAnchor.MiddleLeft;
             SetType(dialogue, portrait ? 26 : 19, !portrait);
 
+            // The last wide choice must sit inside the paper, rather than hiding its bottom frame.
             for (int i = 0; i < choices.Length; i++)
             {
                 SetRect((RectTransform)choices[i].transform,
-                    0f, portrait ? -270f - 124f * i : -72f - 57f * i,
-                    portrait ? 840f : 830f, portrait ? 104f : 48f);
+                    0f, portrait ? -270f - 124f * i : WideChoiceFirstY - WideChoiceRowStep * i,
+                    portrait ? 840f : 830f, portrait ? 104f : WideChoiceHeight);
                 SetType(choiceLabels[i], portrait ? 28 : 17, !portrait);
             }
 
