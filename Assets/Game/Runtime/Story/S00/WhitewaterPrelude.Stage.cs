@@ -549,8 +549,17 @@ namespace Rpg.Runtime
                 choiceLabels[i].rectTransform.sizeDelta = choiceSize - new Vector2(16f, 4f);
             }
             if (chapterCard != null)
-                chapterCard.rectTransform.sizeDelta = landscape ? new Vector2(440f, 58f) :
+            {
+                Vector2 card = landscape ? new Vector2(440f, 58f) :
                     narrow ? phone.ChapterCard.size : new Vector2(600f, 92f);
+                chapterCard.rectTransform.sizeDelta = card;
+                // The fill keeps inside its border; left at its built size it
+                // stood out past the compact landscape card as a second frame.
+                var fill = (RectTransform)chapterCard.transform.Find("S00 chapter card fill");
+                if (fill != null)
+                    fill.sizeDelta = card - new Vector2(2f * RpgUiTheme.DialogueBorderWidth,
+                        2f * RpgUiTheme.DialogueBorderWidth);
+            }
 
             // In portrait, constrain narrative copy to the actual Canvas
             // width instead of letting labels bleed behind the entry screen.
@@ -653,6 +662,11 @@ namespace Rpg.Runtime
             nextLabel.resizeTextForBestFit = !narrow;
             nextLabel.fontSize = size;
             nextLabel.resizeTextMaxSize = size;
+            // A 30pt pixel line is taller than the 38px inside the button;
+            // truncated, Unity drew no line at all and the control read as
+            // an empty brass bar. Let the glyphs run past the label's rect.
+            nextLabel.verticalOverflow = narrow ? VerticalWrapMode.Overflow : VerticalWrapMode.Truncate;
+            nextLabel.horizontalOverflow = narrow ? HorizontalWrapMode.Overflow : HorizontalWrapMode.Wrap;
             nextLabel.rectTransform.offsetMin = narrow ? new Vector2(6f, 1f) : new Vector2(10f, 2f);
             nextLabel.rectTransform.offsetMax = narrow ? new Vector2(-6f, -1f) : new Vector2(-10f, -2f);
         }

@@ -3014,6 +3014,11 @@ namespace Rpg.Tests.Editor
                 Assert.That(half.x - skipRect.xMax, Is.InRange(6f, 16f), shape.Name);
                 Assert.That(exitRect.yMin - skipRect.yMax, Is.InRange(4f, 16f),
                     "The skip stands right under the way back: " + shape.Name);
+                // One frame on the chapter card: its fill stays inside its border.
+                var card = (RectTransform)canvas.Find("S00 chapter card");
+                var cardFill = (RectTransform)card.Find("S00 chapter card fill");
+                Assert.That(cardFill.sizeDelta.x < card.sizeDelta.x && cardFill.sizeDelta.y < card.sizeDelta.y,
+                    Is.True, "The chapter card fill keeps inside its border: " + shape.Name);
                 // On a phone every line here reads at 30pt (10px at 320x800).
                 int expected = WhitewaterPrelude.NarrowPortrait(aspect) ? WhitewaterPrelude.NarrowPortraitTextSize : 0;
                 if (expected > 0)
@@ -3022,6 +3027,17 @@ namespace Rpg.Tests.Editor
                     Assert.That(skipText.fontSize, Is.EqualTo(expected), shape.Name);
                     Assert.That(stage.Pager.PageText.fontSize, Is.EqualTo(expected),
                         "The dialogue body reads at 30pt on a phone.");
+                    Button next = stage.Pager.NextButton;
+                    if (next != null && next.gameObject.activeInHierarchy)
+                    {
+                        // The page-turn control shows its "▼ 1/5", not an
+                        // empty bar: a truncated 30pt line draws nothing.
+                        Text nextText = next.GetComponentInChildren<Text>(true);
+                        Canvas.ForceUpdateCanvases();
+                        Assert.That(nextText.fontSize, Is.EqualTo(expected), shape.Name);
+                        Assert.That(nextText.cachedTextGenerator.characterCountVisible, Is.GreaterThan(0),
+                            "The next control draws its label on a phone: " + shape.Name);
+                    }
                 }
                 else
                 {
