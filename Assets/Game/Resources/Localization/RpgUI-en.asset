@@ -1818,6 +1818,70 @@ MonoBehaviour:
     m_Localized: "Stay where you are."
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955267784
+    m_Localized: "WEST LANE · THE IRON BOX"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267785
+    m_Localized: "Dusk in West Lane. The eaves almost touch overhead, leaving a thin strip of red sky.\nAunt Jiang's house is at the far end. Coarse laundry turns slowly on the line; noodle soup with scallion and a little lard drifts from inside.\nYou stand at the door. You raise your hand, then lower it."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267786
+    m_Localized: "Knock on the door"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267787
+    m_Localized: "You knock three times. The rolling pin inside goes quiet.\nThe door opens. Aunt Jiang stands there, rolling pin still in hand, staring at your face for a long time.\nSlowly she bends and lays the rolling pin on the ground, gently, then goes inside and comes back with an iron box. She sets it on the stone table in the yard.\nXiaodou peeks out from behind the door, still in that too-long uniform, sleeves rolled three times.\nXiaodou: \"{0}\"\nAunt Jiang doesn't answer her. She wipes the lid with her apron and pushes the box toward you."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267788
+    m_Localized: "Open the iron box"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267789
+    m_Localized: "The lid is rusty and squeaks as it opens. Inside are twelve years of pension slips, one bundle per year, tied with hemp string. Beside them, a small cloth purse pinned under a note in crooked, careful handwriting: \"To pay back if the person comes home.\"\nYou count it. What's in the box is nowhere near twelve years of payments.\nAunt Jiang: \"Twelve years the pension came to me. I raised Xiaodou on it and sent her to school. I put a little aside every month... it's still far short.\"\nAunt Jiang: \"Even if you don't ask for it, the office clerks will. Come back to life on paper and the pension stops that month, and they'll want the twelve years back by law. Xiaodou's school fees stop next month.\"\nAunt Jiang: \"If you're in a hurry to sail and save someone, take the cash for passage. If you'd rather stay in Linchao with no name, I'll keep a bowl of noodles for you. Your call.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267790
+    m_Localized: "I'll register. The debt is mine."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267791
+    m_Localized: "Stay off the books; keep her fees"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267792
+    m_Localized: "Leave the box; ask Han Qiao first"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267793
+    m_Localized: "I can't decide tonight."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267794
+    m_Localized: "Go to the warehouse"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267795
+    m_Localized: "You: \"I'll register under my real name. The repayment is mine to carry. You two shouldn't answer for hiding me.\"\nAunt Jiang sighs and presses the iron box into your arms.\nAunt Jiang: \"Take it. Coming home alive beats a name carved in stone.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267796
+    m_Localized: "You close the box and push it back.\nYou: \"The one on the memorial is dead. Keep this for Xiaodou's school fees.\"\nAunt Jiang stares at you, eyes reddening.\nAunt Jiang: \"Then keep your hat brim low in the street. If the office ever proves it, the debt comes due all the same. And if you never register, Lord Han won't lend you a ship.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267797
+    m_Localized: "Aunt Jiang glances toward the mouth of the lane.\nAunt Jiang: \"So many heads turned in the square today. Be careful.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267798
+    m_Localized: "You rest your hand on the lid. You don't open it, and you don't push it back.\nYou: \"Leave the box for now. Tomorrow I'll talk to Han Qiao about changing my record to 'missing, returned', and settle the pension slowly as back pay.\"\nAunt Jiang: \"Words on official paper don't change that easily. Go that way and you'll need something to bargain with Lord Han first.\"\nEven as she says it, she closes the lid gently and tucks the note further in so the wind won't take it.\nAunt Jiang: \"The noodles are going soggy. Eat before you go.\"\nYou eat a bowl in the yard. Xiaodou sits on the doorstep watching you eat, watching your left hand guard the rim of the bowl. She doesn't ask, and you don't explain."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267799
+    m_Localized: "You stand up without touching the iron box.\nAunt Jiang: \"If you can't decide, go and sleep on it. The box isn't going anywhere.\"\nWhen you step out of the yard, Xiaodou is still holding the door frame, watching you."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

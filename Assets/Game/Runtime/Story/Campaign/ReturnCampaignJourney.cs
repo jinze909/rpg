@@ -1,0 +1,133 @@
+using System;
+using UnityEngine;
+using UnityEngine.EventSystems;
+
+namespace Rpg.Runtime
+{
+    /// <summary>Optional trips from the existing post-workshop story ledger.</summary>
+    internal sealed class ReturnCampaignJourney
+    {
+        internal const string FootingKey = "rpg.story.map.white-reed.footing";
+        private readonly Transform parent;
+        private readonly Func<string, int> read;
+        private readonly Action<string, int> write;
+        private readonly ReturnMidgameFlowHost flow;
+        private readonly ReturnStoryLedgerHost ledger;
+        private M08FirstWorldNoticeHost notice;
+        private Canvas morning;
+        private int arrival;
+        private bool transitioning;
+
+        internal RpgMapPlayModeController Map { get; private set; }
+        internal M08FirstWorldNoticeView Notice => notice?.ActiveView;
+
+        internal ReturnCampaignJourney(Transform parent, Func<string, int> read,
+            Action<string, int> write, ReturnMidgameFlowHost flow, ReturnStoryLedgerHost ledger)
+        {
+            this.parent = parent;
+            this.read = read;
+            this.write = write;
+            this.flow = flow;
+            this.ledger = ledger;
+        }
+
+        internal void OfferDeparture()
+        {
+            ReturnStoryLedgerView view = ledger.ActiveView;
+            var stage = flow.EvaluateNextRequiredStage();
+            int sequence = read(M05LandingFacts.ArrivalSequenceKey);
+            if (view == null || view.IsDisposed || sequence < 0) return;
+            if (stage == ReturnMidgameStage.M08FirstWorldNotice ||
+                stage == ReturnMidgameStage.M09BerthTable)
+                view.OfferDeparture(stage == ReturnMidgameStage.M08FirstWorldNotice,
+                    () => Depart(view, stage, sequence));
+        }
+
+        private void Depart(ReturnStoryLedgerView view, ReturnMidgameStage stage, int sequence)
+        {
+            if (transitioning || Map != null || notice != null || parent == null) return;
+            transitioning = true;
+            try
+            {
+                if (stage != flow.EvaluateNextRequiredStage() ||
+                    sequence != read(M05LandingFacts.ArrivalSequenceKey) ||
+                    view != ledger.ActiveView || !view.DepartureButton.isActiveAndEnabled) return;
+                arrival = sequence;
+                view.Suspend(true);
+                EventSystem.current?.SetSelectedGameObject(null);
+                if (stage == ReturnMidgameStage.M08FirstWorldNotice)
+                {
+                    RestUntilDawn();
+                    return;
+                }
+
+                var root = new GameObject("Campaign journey");
+                root.transform.SetParent(parent, false);
+                Map = root.AddComponent<RpgMapPlayModeController>();
+                Map.InitializeCampaign(read(FootingKey), ReturnToLedger);
+            }
+            catch
+            {
+                Close();
+                view.Suspend(false);
+                throw;
+            }
+            finally { transitioning = false; }
+        }
+
+        // The player explicitly ends the night. The original notice host
+        // checks the live morning scene again when the player signs off.
+        private void RestUntilDawn()
+        {
+            morning = RpgUiTheme.CreateScreenCanvas(parent, "Linchao morning", 139);
+            var sea = new FogSeaStage((RectTransform)morning.transform, RpgPixelArtManifest.LoadDefault());
+            sea.ShowAmbient(0f);
+            sea.Root.anchorMin = sea.Root.anchorMax = new Vector2(0.5f, 1f);
+            sea.Root.localScale = Vector3.one * 0.80f;
+            sea.Root.anchoredPosition = new Vector2(0f, -120f);
+            notice = new M08FirstWorldNoticeHost(parent,
+                () => morning != null && morning.isActiveAndEnabled && sea.Root.gameObject.activeInHierarchy,
+                read, write);
+            if (!notice.TryOpen())
+            {
+                ReturnToLedger();
+                return;
+            }
+            var opened = Notice;
+            opened.AcknowledgeButton.onClick.AddListener(() =>
+            {
+                if (opened.IsDelivered && notice != null) ReturnToLedger();
+            });
+            RpgLiveUiArtSkinOverhaul.SkinHierarchy(opened.Panel);
+        }
+
+        private void ReturnToLedger()
+        {
+            if (!ledger.IsOpen) return;
+            Close();
+            ledger.ActiveView.Suspend(false);
+            if (!ledger.TryOpenOrRefresh()) return;
+            OfferDeparture();
+            var button = ledger.ActiveView?.DepartureButton;
+            if (button != null) button.Select();
+        }
+
+        internal void Close()
+        {
+            notice?.Dispose();
+            notice = null;
+            if (morning != null) RpgUiTheme.SafeDestroyCanvas(morning.gameObject);
+            morning = null;
+            var current = Map;
+            Map = null;
+            if (current == null) return;
+            int? footing = current.CampaignRoute?.Footing;
+            current.Shutdown();
+            RpgUiTheme.SafeDestroyCanvas(current.gameObject);
+            if (footing.HasValue && arrival == read(M05LandingFacts.ArrivalSequenceKey) &&
+                flow.EvaluateNextRequiredStage() == ReturnMidgameStage.M09BerthTable &&
+                read(FootingKey) != footing)
+                write(FootingKey, footing.Value);
+        }
+    }
+}
