@@ -25,7 +25,7 @@ namespace Rpg.Tests.Editor
             M07YidaChoice defaultYidaChoice = M07YidaChoice.HandToInspector)
         {
             return new M07ExtractionNightView(
-                parent, AtDockRollCall(plan), (_, _) => { },
+                parent, AtDockRollCall(plan), (liang, yida) => { },
                 defaultYidaChoice: defaultYidaChoice,
                 taoJiRescuedInScene: () => taoJiAtGangway);
         }
