@@ -227,9 +227,12 @@ namespace Rpg.Tests.Editor
             try
             {
                 RpgUiLocalization.SetLanguage(chinese ? RpgUiLocalization.Chinese : RpgUiLocalization.English);
+                // Effective M02 papers keep Han Qiao's voyage on offer, so
+                // all five actions are laid out live.
                 var session = new M09BerthTableSession(
                     baseBerths: 18, pendingNames: 23,
-                    shenLiPresent: true, qiDebtPreviouslyKnown: false);
+                    shenLiPresent: true, qiDebtPreviouslyKnown: false,
+                    officialRegistrationEffective: true);
                 int settleCalls = 0;
                 view = new M09BerthTableView(root.transform, session, _ => settleCalls++);
                 view.LayoutForViewportAspect(320f / 800f);
