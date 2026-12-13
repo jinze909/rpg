@@ -54,6 +54,7 @@ namespace Rpg.Tests.Editor
         {
             var values = new Dictionary<string, int>();
             SeedVerifiedM07(values);
+            values[M02OfficialDockFacts.LivingRegistrationStampedKey] = 1;
             Func<string, int> read = Reader(values);
             Action<string, int> write = (k, v) => values[k] = v;
 
