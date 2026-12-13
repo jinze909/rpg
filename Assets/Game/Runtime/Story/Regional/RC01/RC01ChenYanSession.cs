@@ -8,7 +8,9 @@ namespace Rpg.Runtime
         IdentityConfrontation = 1,
         TwoHomesTalk = 2,
         RosterDecision = 3,
-        Completed = 4
+        ChenYanConsent = 4,
+        AwaitingRegistration = 5,
+        Completed = 6
     }
 
     /// <summary>
@@ -35,6 +37,7 @@ namespace Rpg.Runtime
                     : RC01TalkAtmosphere.CalmWithLinSu)
                 : (RC01TalkAtmosphere?)null;
         public RC01ChenYanRecord? CompletedRecord { get; private set; }
+        public RC01ChenYanOutcome? SelectedOutcome { get; private set; }
         public bool IsResolved => Stage == RC01InvestigationStage.Completed;
 
         public static bool TryCreateFromSavedFacts(
@@ -49,7 +52,30 @@ namespace Rpg.Runtime
                 !available)
                 return false;
 
+            if (!RC01ChenYanFacts.TryReadPendingOutcome(
+                    getInt, out RC01ChenYanOutcome? pendingOutcome,
+                    out bool chenYanConsentRecorded, out RC01FerryClues pendingClues,
+                    out RC01TalkOrder? pendingTalkOrder))
+                return false;
+
             session = new RC01ChenYanSession();
+            if (pendingOutcome.HasValue)
+            {
+                if (!pendingTalkOrder.HasValue || pendingClues != RC01FerryClues.All)
+                {
+                    session = null;
+                    return false;
+                }
+                session.SelectedOutcome = pendingOutcome;
+                session.CluesFound = pendingClues;
+                session.IdentityAdmitted = true;
+                session.LinSuTalked = true;
+                session.QiuniangTalked = true;
+                session.TalkOrder = pendingTalkOrder;
+                session.Stage = chenYanConsentRecorded
+                    ? RC01InvestigationStage.AwaitingRegistration
+                    : RC01InvestigationStage.ChenYanConsent;
+            }
             return true;
         }
 
@@ -107,16 +133,39 @@ namespace Rpg.Runtime
             return true;
         }
 
+        public bool TrySelectOutcome(RC01ChenYanOutcome outcome)
+        {
+            if (Stage != RC01InvestigationStage.RosterDecision ||
+                !Enum.IsDefined(typeof(RC01ChenYanOutcome), outcome))
+                return false;
+
+            SelectedOutcome = outcome;
+            Stage = RC01InvestigationStage.ChenYanConsent;
+            return true;
+        }
+
         public bool TrySettleRosterEntry(
             RC01ChenYanOutcome outcome,
             Func<string, int> getInt,
             Action<string, int> setInt)
         {
-            if (Stage != RC01InvestigationStage.RosterDecision ||
+            if ((Stage != RC01InvestigationStage.ChenYanConsent &&
+                 Stage != RC01InvestigationStage.AwaitingRegistration) ||
+                !SelectedOutcome.HasValue || SelectedOutcome.Value != outcome ||
                 !TalkOrder.HasValue ||
                 !Enum.IsDefined(typeof(RC01ChenYanOutcome), outcome) ||
                 getInt == null || setInt == null)
                 return false;
+
+            if (!RC01ChenYanFacts.TryRecordChenYanConsent(
+                    outcome, agrees: true, CluesFound, TalkOrder.Value, getInt, setInt))
+                return false;
+
+            if (!RC01ChenYanFacts.HasRequiredApprovals(outcome, getInt))
+            {
+                Stage = RC01InvestigationStage.AwaitingRegistration;
+                return false;
+            }
 
             var record = new RC01ChenYanRecord(
                 CluesFound,

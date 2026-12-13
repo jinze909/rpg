@@ -211,6 +211,7 @@ namespace Rpg.Tests.Editor
                 foreach (string orphanedKey in new[]
                 {
                     RC01ChenYanFacts.PendingSignatureKey,
+                    RC01ChenYanFacts.ApprovalSignatureKey,
                     RC01ChenYanFacts.CluesMaskKey,
                     RC01ChenYanFacts.TalkOrderKey,
                     RC01ChenYanFacts.OutcomeKey,
@@ -246,6 +247,7 @@ namespace Rpg.Tests.Editor
             string prevLang = RpgUiLocalization.Language;
             RC01ChenYanHost host = null;
             RC01ChenYanHost duplicate = null;
+            RC01TestFacts.ApproveIdentityRegistration(read, write, RC01ChenYanOutcome.RestoreLivingName);
             try
             {
                 RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
@@ -259,6 +261,7 @@ namespace Rpg.Tests.Editor
                 view.TalkQiuniangButton.onClick.Invoke();
                 Assert.That(view.Body.text, Does.Contain("绷着"));
                 view.RestoreLivingButton.onClick.Invoke();
+                view.ConfirmChenYanButton.onClick.Invoke();
 
                 Assert.That(host.IsResolved, Is.True);
                 Assert.That(host.ActiveView, Is.Null);
@@ -288,6 +291,7 @@ namespace Rpg.Tests.Editor
             Action<string, int> write = (k, v) => values[k] = v;
             string prevLang = RpgUiLocalization.Language;
             RC01ChenYanHost host = null;
+            RC01TestFacts.ApproveIdentityRegistration(read, write, RC01ChenYanOutcome.IssueNewReturneeName, RC01Registrar.YiLei);
             try
             {
                 RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
@@ -301,6 +305,7 @@ namespace Rpg.Tests.Editor
                 view.TalkLinSuButton.onClick.Invoke();
                 Assert.That(view.Body.text, Does.Contain("很平静"));
                 view.NewReturneeNameButton.onClick.Invoke();
+                view.ConfirmChenYanButton.onClick.Invoke();
 
                 Assert.That(host.IsResolved, Is.True);
                 Assert.That(RC01ChenYanFacts.TryRead(read, out RC01ChenYanRecord? saved), Is.True);
@@ -311,6 +316,61 @@ namespace Rpg.Tests.Editor
             {
                 host?.Dispose();
                 RpgUiLocalization.SetLanguage(prevLang);
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
+        public void DeferredIdentityChangeReopensWithTheSamePendingOutcomeAndCanBeApprovedLater()
+        {
+            var root = new GameObject("RC01 deferred registration");
+            var values = new Dictionary<string, int>();
+            SeedM08RosterCasesAvailable(values);
+            Func<string, int> read = Reader(values);
+            Action<string, int> write = (key, value) => values[key] = value;
+            string language = RpgUiLocalization.Language;
+            RC01ChenYanHost host = null;
+            try
+            {
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                host = new RC01ChenYanHost(root.transform, () => true, read, write);
+                Assert.That(host.TryOpen(), Is.True);
+                var first = host.ActiveView;
+                ReachTwoHomesTalk(first);
+                first.TalkLinSuButton.onClick.Invoke();
+                first.TalkQiuniangButton.onClick.Invoke();
+                Assert.That(first.Session.Stage, Is.EqualTo(RC01InvestigationStage.RosterDecision));
+                first.RestoreLivingButton.onClick.Invoke();
+                Assert.That(first.Session.Stage, Is.EqualTo(RC01InvestigationStage.ChenYanConsent));
+                first.ConfirmChenYanButton.onClick.Invoke();
+
+                Assert.That(host.IsResolved, Is.False);
+                Assert.That(first.Session.Stage, Is.EqualTo(RC01InvestigationStage.AwaitingRegistration));
+                Assert.That(read(RC01ChenYanFacts.OutcomeKey), Is.Zero);
+                Assert.That(first.Body.text, Does.Contain("伊蕾或韩峤正式核定").And.Contain("改日再谈"));
+
+                first.DeferButton.onClick.Invoke();
+                Assert.That(host.ActiveView, Is.Null);
+                Assert.That(host.TryOpen(), Is.True);
+
+                var resumed = host.ActiveView;
+                Assert.That(resumed.Session.Stage, Is.EqualTo(RC01InvestigationStage.AwaitingRegistration));
+                Assert.That(resumed.Session.SelectedOutcome,
+                    Is.EqualTo(RC01ChenYanOutcome.RestoreLivingName));
+                Assert.That(resumed.Session.TalkOrder, Is.EqualTo(RC01TalkOrder.LinSuFirst));
+
+                RC01TestFacts.ApproveIdentityRegistration(read, write, RC01ChenYanOutcome.RestoreLivingName);
+                resumed.RecheckRegistrationButton.onClick.Invoke();
+                Assert.That(host.IsResolved, Is.True);
+                Assert.That(host.ActiveView, Is.Null);
+                Assert.That(RC01ChenYanFacts.TryRead(read, out RC01ChenYanRecord? saved), Is.True);
+                Assert.That(saved.HasValue, Is.True);
+                Assert.That(saved.Value.Outcome, Is.EqualTo(RC01ChenYanOutcome.RestoreLivingName));
+            }
+            finally
+            {
+                host?.Dispose();
+                RpgUiLocalization.SetLanguage(language);
                 UnityEngine.Object.DestroyImmediate(root);
             }
         }
@@ -342,17 +402,18 @@ namespace Rpg.Tests.Editor
                 view.TalkLinSuButton.onClick.Invoke();
                 view.TalkQiuniangButton.onClick.Invoke();
 
+                view.KeepDeadButton.onClick.Invoke();
                 Assert.Throws<InvalidOperationException>(() =>
-                    view.KeepDeadButton.onClick.Invoke());
+                    view.ConfirmChenYanButton.onClick.Invoke());
                 Assert.That(host.IsResolved, Is.False);
                 Assert.That(host.ActiveView, Is.Not.Null);
 
                 Assert.Throws<InvalidOperationException>(() =>
-                    view.KeepDeadButton.onClick.Invoke());
+                    view.ConfirmChenYanButton.onClick.Invoke());
                 Assert.That(host.IsResolved, Is.True);
                 Assert.That(confirmCommits, Is.EqualTo(1));
 
-                view.KeepDeadButton.onClick.Invoke();
+                view.ConfirmChenYanButton.onClick.Invoke();
                 Assert.That(confirmCommits, Is.EqualTo(1));
                 Assert.That(host.ActiveView, Is.Null);
             }
@@ -400,7 +461,7 @@ namespace Rpg.Tests.Editor
                 {
                     writes.Add(key);
                     values[key] = value;
-                    if (armed && leaveDuringWrite && key == RC01ChenYanFacts.PendingSignatureKey)
+                    if (armed && leaveDuringWrite && key == RC01ChenYanFacts.PendingCluesMaskKey)
                     {
                         armed = false;
                         atFerry = false;
@@ -414,23 +475,26 @@ namespace Rpg.Tests.Editor
                 view.TalkQiuniangButton.onClick.Invoke();
                 Assert.That(view.Session.Stage, Is.EqualTo(RC01InvestigationStage.RosterDecision));
 
+                view.KeepDeadButton.onClick.Invoke();
                 armed = true;
-                Assert.DoesNotThrow(() => view.KeepDeadButton.onClick.Invoke());
+                Assert.DoesNotThrow(() => view.ConfirmChenYanButton.onClick.Invoke());
                 Assert.That(armed, Is.False);
                 Assert.That(writes.Count, Is.EqualTo(leaveDuringWrite ? 1 : 0));
                 Assert.That(read(RC01ChenYanFacts.ConfirmedKey), Is.Zero);
                 Assert.That(host.ActiveView, Is.SameAs(view));
-                Assert.That(view.Session.Stage, Is.EqualTo(RC01InvestigationStage.RosterDecision));
+                Assert.That(view.Session.Stage, Is.EqualTo(RC01InvestigationStage.ChenYanConsent));
 
                 atFerry = true;
                 if (leaveDuringWrite)
                 {
-                    Assert.That(writes[0], Is.EqualTo(RC01ChenYanFacts.PendingSignatureKey));
-                    view.RestoreLivingButton.onClick.Invoke();
+                    Assert.That(writes[0], Is.EqualTo(RC01ChenYanFacts.PendingCluesMaskKey));
+                    Assert.That(view.Session.SelectedOutcome,
+                        Is.EqualTo(RC01ChenYanOutcome.KeepMarkedDead));
+                    Assert.That(view.Session.TrySelectOutcome(RC01ChenYanOutcome.RestoreLivingName), Is.False);
                     Assert.That(writes.Count, Is.EqualTo(1));
                     Assert.That(host.IsResolved, Is.False);
                 }
-                view.KeepDeadButton.onClick.Invoke();
+                view.ConfirmChenYanButton.onClick.Invoke();
                 Assert.That(host.IsResolved, Is.True);
                 Assert.That(host.ActiveView, Is.Null);
                 Assert.That(RC01ChenYanFacts.TryRead(read, out RC01ChenYanRecord? saved), Is.True);
@@ -474,13 +538,14 @@ namespace Rpg.Tests.Editor
                 ReachTwoHomesTalk(view);
                 view.TalkLinSuButton.onClick.Invoke();
                 view.TalkQiuniangButton.onClick.Invoke();
-                armed = true;
                 view.KeepDeadButton.onClick.Invoke();
+                armed = true;
+                view.ConfirmChenYanButton.onClick.Invoke();
                 Assert.That(armed, Is.False);
                 Assert.That(writes, Is.Zero);
                 Assert.That(read(RC01ChenYanFacts.ConfirmedKey), Is.Zero);
-                Assert.That(view.Session.Stage, Is.EqualTo(RC01InvestigationStage.RosterDecision));
-                view.KeepDeadButton.onClick.Invoke();
+                Assert.That(view.Session.Stage, Is.EqualTo(RC01InvestigationStage.ChenYanConsent));
+                view.ConfirmChenYanButton.onClick.Invoke();
                 Assert.That(writes, Is.Zero);
             }
             finally
@@ -516,14 +581,16 @@ namespace Rpg.Tests.Editor
                 view.TalkLinSuButton.onClick.Invoke();
                 view.TalkQiuniangButton.onClick.Invoke();
                 var keepBtn = view.KeepDeadButton;
+                keepBtn.onClick.Invoke();
+                var confirmBtn = view.ConfirmChenYanButton;
 
                 atFerry = false;
-                keepBtn.onClick.Invoke();
+                confirmBtn.onClick.Invoke();
                 Assert.That(host.IsResolved, Is.False);
 
                 atFerry = true;
                 host.Dispose();
-                keepBtn.onClick.Invoke();
+                confirmBtn.onClick.Invoke();
                 Assert.That(host.IsDisposed, Is.True);
                 Assert.That(host.IsResolved, Is.False);
             }

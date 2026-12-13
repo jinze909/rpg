@@ -1,7 +1,3 @@
-# 当前问题与证据缺口
-
-由智能体维护，不要求用户试玩、评审、开 Issue 或上传反馈。每条保留类型、证据版本、影响、下一行动与状态；修复后补实际 SHA/Run，不抹去失败证据；关闭或已修的条目连同证据原样移到 [KNOWN_ISSUES_CLOSED.md](KNOWN_ISSUES_CLOSED.md)。仅未知的体验不能写成确认缺陷，也不因无人反馈而停止开发。长期技术卡已有记录时只互链，避免复制多个状态源。
-
 ## SW-001
 
 - 类型与状态。最小真实普攻入口已修复。
@@ -62,10 +58,6 @@
 - 剩余。⑥ 部分修复（候选 `codex/pending/gazetteer-search-cards`，2026-12-13）：四境风物总录的检索结果从单行紧凑表格改为桌面双行卡片（6 项/页，标题 14px、详情 12px），面板文字统一经 `RpgUiTheme.CreateLabel`；竖屏 8 项/页的现有紧凑布局保持。其他世界地图面板仍待逐项复核与统一。⑦ Soundwell 试炼竖屏下地图缩得过小、右侧按钮列压住地图；虽已有多项控件修复，仍缺当前同 SHA 的逐张截图结论。
 - 后续（2026-12-12）。④ 的暂停菜单接入范围与既有回归保持不变。⑦ 需检查竖屏实际 GameView，确认地图、按钮列和文字不互相遮挡；⑥ 需先检查当前玩家流程可达的世界地图界面，再拆成独立修复。
 - 下一行动。⑥ 继续检查玩家流程可达的 Atlas 与其他世界地图面板，逐个拆成独立修复；本候选需同 SHA Unity ORK P0 通过并人工查看桌面搜索首/末页及竖屏截图。⑦ 先取当前 Soundwell 试炼竖屏截图，再决定是否调整；未检查的分辨率或未接入玩家流程的视图不标为通过。
-## ENG-004 · Unity 产物恢复回滚
-
-- 已修复。旧恢复工具遇到后面的目标路径冲突时，会留下先前写入的部分文件。现在先确认所有路径并暂存完整产物，再原子替换文件。替换失败后回滚已替换的原件。
-- 证据。Python 回归验证目标目录冲突、替换中途失败、旧文件权限与准备模式保留。用真实 Unity 归档恢复出的 8 个文件逐字节匹配生成提交。[原生准备归档](https://github.com/jinze909/rpg/actions/runs/44371817356)
 
 ## WORLD-001
 
@@ -96,24 +88,6 @@
 - 手机竖屏字号（2026-12-12）。竖屏 320×800 下 S00 与 M00 的逻辑画布是 960×2400，字只有三分之一大小。现在宽高比不超过 0.60 时（与 M12、M01 的手机判断相同），S00 的旁白、提示、三个回答、继续按钮、章节牌、「返回入口」「跳到临潮纪念日」和对话翻页键「▼ 1/5」都用 30 号字（标题 40 号），对话框贴底、回答排在框上方；M00 纪念广场的故事框、名牌、旁白、舞台台词、选项、章节卡和右上角目标牌也用 30 号字（标题 40 号，操作提示 24 号），故事框不压广场人物。横屏与平板竖屏保持原样。同时修了两个顺带发现的问题：S00 章节牌的底色块不跟着边框缩放，横屏和竖屏都多出一道框（现在只有一道）；竖屏 30 号的「▼ 1/5」比按钮内高还高，被 Unity 整行截掉，按钮看起来是空的。测试：`WhitewaterPreludeTests.S00PhoneLayoutGivesEveryControlRoomFor30ptType`、`WhitewaterRescueChoiceInputTests` 的竖屏字号与翻页键文字断言、`M00MemorialSquareTests` 的 `AssertPhoneHud`；截图 `s00-phone-roll-call-answers-{en,zh}`、`s00-replay-corner-controls-{en,zh}-portrait`、`m00-memorial-square-choices-phone`、`m00-objective-screen-corner-{en,zh}-portrait` 都打开看过。M00 #2543 合入 `2b122c98`（候选 `e1385a95`，[Run 49024566894](https://github.com/jinze909/rpg/actions/runs/49024566894)），S00 #2542 合入 `cb98afbd`（候选 `76eaa879`，[Run 49024589648](https://github.com/jinze909/rpg/actions/runs/49024589648)）；两次都是验证期间 dev 又前进，按规则用合并提交落地。
 - 未做。界面缩放与字号设置（这次只记录，没有做），以及 1440p（2.67 倍）等非整数倍下的像素字体笔画均匀性。手机竖屏下 S00 与 M00 的暂停面板、世界里的人名与地名标签仍是原大小（三分之一），这次没改。另：S00 进行中切换语言时，只有「返回入口」和「跳到临潮纪念日」两个按钮立即换字，章节牌和当前这句旁白要到重新进入 S00 才换（截图里中文版因此改为切换语言后重新打开 S00 再拍）。S00 对话框的继续按钮在被选中时，界面皮肤的菱形光标压在按钮文字「▼ 1/5」的三角上，看起来像「▶▼」，属于皮肤光标与按钮文字的间距问题，未改。
 
-## STORY-VOICE-002 · 终章结算画面玩家看不到
-
-- 类型与状态。表现缺口，已修复并验收（M16 #1994 合入 `0f19314397d84ca23c163c033ebf3ef504363936`；M15 #2053 合入 `f4ecd29e58442b639c4f941809230ad02c164545`）。
-- 原证据。读代码（未运行 Unity）：`M15FinalRollCallHost.cs:234` 与 `M16EpilogueHost.cs:161-163` 在存档写入并读回成功后立刻销毁视图，所以 `M15FinalRollCallView.FormatCompletedBody`（石碑刻字结果）和 M16 Completed 阶段的收尾文字（按站立位置与沈砾去留）在游戏里永远不会显示。
-- 影响（修复前）。最后一次点名之后的刻碑结果、全剧最后一句话都被跳过，玩家点完选项后画面直接关闭。
-- 修复。M16 由 #1994（`0f193143`）完成：Completed 时保留视图，`CloseEndingButton`（「结束尾声」）关闭，`ReturnFinaleFlowHost` 在结尾关闭前不进入 Completed。M15 同样处理：存档仍在选定刻碑那一刻写入并读回；视图停在 Completed，显示刻碑结果与点名收尾，唯一按钮为「继续」/“Continue”（复用第一格选项按钮 `CloseEndingButton`，被 pager 托到最后一页，焦点落在它上面）；点「继续」才由 `M15FinalRollCallHost.HandleEndingDismissed` 清空并销毁视图。`ReturnFinaleFlowHost` 在 M15 结果页仍打开时既不关闭 M15 画布也不打开 M16，点「继续」后的下一次 `TryOpenNextStage` 打开 M16。丢失确认后的重试也会让会话读回已存记录（该路径的写入函数一旦被调用就中止，结构上不会重复写入），从而同样进入结果页。防误触：M15 与 M16 的结果页在运行时（编辑器测试不受影响）若正文仍在打字或还有下一页，按「继续」/「结束尾声」只会翻页或补完正文；结果页出现或翻到最后一页后 0.5 秒内的关闭也会被忽略，所以双击、连按 Submit / 手柄 A 或“即时”文字速度都不会让玩家没读就跳过。`ReturnFinaleFlowHost` 只在 M15 视图确实停在 Completed、M16 视图会话确实处于 Completed 阶段时才挡住推进。测试：M15 主机/视图/流程与全港口端到端测试改为先点「继续」，新增 `M15FinalRollCallHostTests.FinalSteleChoiceKeepsEndingOpenUntilContinue` 与 `ReturnFinaleFlowHostTests.M15EndingStaysOpenUntilContinueThenFlowOpensM16`。
-- 证据。#2053 两个候选 SHA 的 Unity ORK P0 均通过：`a08959a61597ff5fbd75a8cf8abb2c32ebce8d76`（[Run 47685667256](https://github.com/jinze909/rpg/actions/runs/47685667256)）与最终 `8b4245bb01aa1f0a2bb36d1f6ffbd20069ea79d9`（[Run 47688890949](https://github.com/jinze909/rpg/actions/runs/47688890949)，evidence、bootstrap、story-frames 成功）。`refs/story-frames/codex/pending/m15-ending-continue`（`bf89b059`，SOURCE_SHA 为 `8b4245bb`）中的 `m15-ending-returned-alive-en/zh` 与 `m16-ending-pier-en/zh` 已逐张检查：标题与正文不重叠，「继续」/“Continue”与「结束尾声」/“Close the epilogue”在面板内不遮挡正文，中英文字形清晰。
-- 限制。这些截图由 `CaptureStoryCanvas` 只抓画布，上半屏为纯黑；M15/M16 结果页目前本来也没有世界背景（不在临潮石碑或码头就地演），属于后续表现改进，不是本条缺陷。
-- 后续（已完成）。M16 傍晚石碑前写出 M15 实际刻字：`M16EpilogueSession.SteleInscription` 读入 M15 存档的 `M15SteleInscription`，`M16EpilogueView.FormatSteleReadback` 按刻名字 / 加一行“他们活着回来了” / 空出一行分别写出，保留原碑文时不加句。#2062 合入 `80812270d182c0ee3ba1ec6a0227cf381b0f3241`，同 SHA [Run 47699336971](https://github.com/jinze909/rpg/actions/runs/47699336971) 通过；`m16-evening-saved-stele-en/zh` 已检查，第一页即写出新刻的一行，标题、正文与页码不重叠。
-- 下一行动。无必需项。可选表现改进：M15 刻碑结果页与 M16 尾声改到临潮石碑、码头就地演（需要世界背景与新截图）。
-
-## TEST-ORDER-001 · 试验场首帧换肤时序（2026-12-07）
-
-- 状态。已修复并合入 `codex/dev`，代码提交 `98b23be00e0145e80ea7a1c2cf1532a40d809bda`。[PR #2154](https://github.com/jinze909/rpg/pull/2154)
-- 原因。常驻的 `RpgLiveUiArtSkinOverhaul` 在 `sceneLoaded` 后每隔 0.15 秒扫描 UGUI。试验场在 `Start` 创建操作 HUD，晚于场景加载扫描。重载后的烟测在首次就绪时拍摄，因此截图可能先于下一次扫描。金边是换肤器为按钮和提示框附加的常显黄铜边。
-- 历史证据。#2142 的 `bc6f1e76` 和 `f57d529b` 中，`soundwell/14-localized-zh-Hans.png` 有边。#2115 的 `fd6d047f` 中，`trial/14-localized-zh-Hans.png` 无边，但同一运行的 `trial/01-ringing.png` 和 `trial/02-wrapped-searching.png` 均有边，说明同一烟测内的换肤器已在工作。JUnit 日志记录了类名变更后的执行顺序变化。[有边运行 47913625961](https://github.com/jinze909/rpg/actions/runs/47913625961) · [有边运行 47919932443](https://github.com/jinze909/rpg/actions/runs/47919932443) · [重载帧无边运行 47926212254](https://github.com/jinze909/rpg/actions/runs/47926212254)
-- 修复与验收。操作 HUD 构造结束时同步换肤，原轮询继续兜底。同 SHA 的 Unity P0 verify 通过 3113 项，零失败、零跳过。回归在暂停自动扫描时验证首次进入与重载后首帧均有边，显式重扫后装饰仍各一份。修复后第 14 张图恢复了两张旧有边图上采样的全部 4811 个框色像素，第 01、02 张图与对应历史框色签名一致。[验证运行](https://github.com/jinze909/rpg/actions/runs/47941436964) · [原生截图及日志](https://github.com/jinze909/rpg/actions/runs/47941436964/artifacts/16114864865)
-
 ## COMBAT-001 · S00 多敌人战斗的表现层仍有部分只看第一个敌人（2026-12-07，2026-12-08 收窄）
 
 - 类型与状态。PR1 让 `OrkPartyBridge` 支持多个真实 ORK 敌人。PR2（`codex/pending/s00-bridgehead-tutorial`）把桥头战改成 3 名真实 ORK 持矛兵的脚本教学战，并修掉原问题 ① 和 ②：`BuildBattleReadout` 逐个列出敌人 HP；`WhitewaterDefenseEncounter` 显示 3 张敌人卡（名字、HP 条、带数字的意图、倒下状态），防误退判断改看 `AllEnemiesDefeated`，桥上 3 个人影各自受击、各自倒下，`Stop` 会释放额外敌人并清掉 `rpg.combat.s00.*` 变量。PR2 尚未通过同 SHA 的 Unity CI，以上为待验证状态。
@@ -127,12 +101,6 @@
 - 未知。教学战是否好玩、新玩家第一次能否看懂头顶意图牌与提示、T4 晃缆 10 点伤害是否显得不公平、真实显示器与真实手机上的可读性，都没有验证。自动测试只能证明预告数字与 ORK 实际结算一致，不能证明好玩。
 - 证据。`S00BridgeheadTutorialOrkTests`、`WhitewaterRescueChoiceInputTests`（手柄打完 7 回合、T4 落败重试，每回合比对头顶牌与卡片、检查“新”标签出现与消失、截图里牌不压人物和面板）、`WhitewaterDefenseOverheadIntentMarkerTests`、`WhitewaterDefenseNewCommandBadgeTests`、`WhitewaterDefenseEncounterTests`（含 HP 条重排）、`WhitewaterDefenseMultiAspectFocusTests`，以及 36 张 `s00-tutorial-*-{zh,en}[-portrait]` 截图。结果以合入 SHA 的 Unity ORK P0 为准（见 PR #2431）。
 - 下一行动。有真人试玩时观察新玩家是否先看头顶牌还是右上角卡片，以及右下角飘字是否看得到。
-
-## OPS-CLEANUP-002 · 闲置 72 小时规则仍会关闭 Claude Code 会话的 PR（2026-12-09）
-
-- 类型与状态。随 [PR #2261](https://github.com/jinze909/rpg/pull/2261) 修复（由 #2246 移到 `codex/pending/cleanup-keep-claude-session-prs`）。`.github/scripts/pending_cleanup.py` 的规则 2（闲置 72 小时即关闭）原先不区分提交是否带 `Claude-Session:` 尾注，与 AGENTS.md 的 Claude Code 优先级冲突。
-- 修复内容。闲置规则豁免任一提交带整行会话尾注（URL 形式，允许 CRLF 行尾）的 PR。提交列表读取失败、JSON 或结构异常、为空，或达到 250 个提交上限时，一律保留 PR 并记录，不让整次清理崩溃，也不误关；只对已闲置的 PR 拉提交；已交付规则不变。`tools/test_collect_unity_p0.py` 的三个回归在旧脚本上失败、新脚本通过。
-- 证据。Unity ORK P0 以合入 SHA 的结果为准（见 PR #2261）。生产环境中的清理运行尚未覆盖到这条路径。
 
 ## AGENT-TEXT-001 · 指令文本精简后的未验证项（2026-12-09）
 
@@ -184,25 +152,6 @@
 - 与大地图的衔接（#2534 合入后）。#2534 在故事账册上加了“出发”：告示未读时它直接歇到天亮并打开首份告示（`ReturnCampaignJourney.RestUntilDawn`），读过后进入大地图。小镇存在时账册在读完告示前不会打开，所以“歇到天亮”只在小镇建不起来时兜底；正常流程是小镇走到告示栏、读完告示、回到账册、再“出发”进大地图。`CampaignMapTests` 两项改为先记下告示再从账册出发，天亮与告示由 `M08LinchaoNightTownLoopTests` 覆盖。 补丁 `codex/pending/m08-night-town-fallback`：`LosingOnlyTheTownWorldWhileWalkingReleasesTheTown` 现走完兜底整条（账册出发 → 歇到天亮 → 告示前 RC01 不出现、未记已读 → 确认 → 出发进大地图）；小镇在它打开的码头夜谈或首份告示面板背后丢失时，先关掉该面板（关面板不写任何事实）再回到账册，不再卡在点不动的确认上（`LosingTheTownBehindItsNoticeFallsBackToTheLedger`、`…DockTruthFallsBackToTheLedger`）。工坊面板不读小镇，保持打开。
 - 下一步。实现：PR2–PR4（M09 拆分提交、泊位桌输入、船匠费用）。验证：同 SHA CI 通过后逐张查看 32 张截图（面板不压人物、标题不重叠、竖屏可读、天亮可辨）。
 
-## TRIAL-FEEL-001 · 试验场战斗提示会套用到任何未登记的 ORK 战斗（2026-12-10，已修）
-
-- 类型与状态。潜在缺陷，当前内容里碰不到；已修。[PR #2337](https://github.com/jinze909/rpg/pull/2337) 合入 `b6c581a6b4875607e69be6559901928301c8de57`；候选 `0b04c697d0737c519db78960a1b2c4d86feef572` 的 Unity ORK P0 [Run 48638404785](https://github.com/jinze909/rpg/actions/runs/48638404785) 同 SHA 通过。
-- 问题（修复前）。`Sandbox/EchoWellTrial/BattleFeelAndTelegraphDirector` 随游戏启动自动创建（`AfterSceneLoad`），每帧在全场景查找 `OrkPartyBridge`，只要有 ORK 战斗进行、`RoleEncounter` 为空且 `WhitewaterDefenseEncounter.OwnsBattlePresentation` 为假，就显示威胁横幅、先锋/破阵/支援三格职责提示、伤害飘字、镜头抖动和两段合成音效；它不看 `EchoWellBattlePresentationScope`。主线以后新增的 ORK 队伍战斗会自动出现这套试验场提示，主线每帧也多一次全场景查找。
-- 修复。核对后，试验场里能让它生效的战斗只有大门遭遇战：试验场只在两处开 ORK 战斗，大门遭遇战（`TrialFlowController.Input.cs`，开战后立即 `Register`）和 `OrkRoleEncounter`（开战前先设 `RoleEncounter`，本来就被排除）；`Clear` 只在 ORK 判定胜利、`BattleInProgress` 已为假之后调用，所以加门槛不改变试验场里看到的内容。现在它只观察 `EchoWellBattlePresentationScope.Owner`，并要求 `IsRegisteredFor(party)`，原有条件保留；`AfterSceneLoad` 自举改为 `internal static EnsureInstance()`（受 `RpgLazyEffectHost.CanCreate` 约束），由 `TrialFlowController` 在登记大门遭遇战时与另外两个导演一起创建。
-- 证据。EditMode `CombatLockBreakRuntimeDirectorTests.TrialBattleDirectorsHaveNoSceneLoadBootstrapAndCreateNothingOutsidePlayMode` 覆盖三个导演：没有场景加载自举，Play Mode 外 `EnsureInstance` 不建宿主。P0 `EchoWellOrkBattleTests.ThreePlayerCombatantsEnterOneOrkTurnBasedBattle` 断言 Bootstrap 进入 Play Mode 后场景里没有它，登记大门遭遇战后恰好一个。没有测试或截图专门断言横幅、职责提示或飘字的内容；试验场战斗截图里的横幅与提示未逐帧比对。
-- 剩余。若飘字、镜头抖动以后要给主线战斗用，改成主线自己的表现组件，不要放开这个试验场导演的门槛。
-
-## M09-RUIYA-001 · M09 床位表与东岸夜航互相等待（2026-12-11，已修）
-
-- 类型与状态。流程缺陷，已修；候选 `codex/pending/m09-ruiya-split-commit`，待同 SHA Unity CI。
-- 问题（修复前）。M09 床位表要先拿到蕊亚结果（`ReturnMidgameFlowContext.RuiyaOutcome`）才能保存，而东岸夜航只在 M09 尚无任何事实时才能打开，场景里没有别的来源能提供蕊亚结果，床位表与夜航互相卡住；M13 也只从床位表记录里读蕊亚。
-- 修复。按 `docs/narrative/SCENE_SCRIPT_M09.md` 第三节（“三·结算”写 `survivor_ruiya`，缺省按“延后”）拆成两次提交：床位表只存舱位与三种交换，不再接收蕊亚（宿主、会话、`ReturnMidgameFlowContext` 与 `HasSceneInputs` 都去掉了这一输入），新签名不含蕊亚并带格式标记；夜航只在床位表已确认、蕊亚未定且没有任何 M10 事实时打开，结束时先经场景回调确认，再由宿主把结果一次写入原有键 `rpg.story.m09.survivor-ruiya`（`M09BerthTableFacts.TryRecordRuiyaOutcome`）。床位表已确认而蕊亚未定时，`M09BerthTableFacts.ReadRuiyaOutcomeOrDeferred` 读作“延后”且不写入；M13 改用它。夜航不是必经阶段：床位表确认后 `EvaluateNextRequiredStage` 仍直接进入第三幕。旧存档：带签名的旧记录按旧签名（含蕊亚）读，没有签名的更早记录须带有效蕊亚值；两者的蕊亚都视为已定，夜航不再打开。孤立的蕊亚值（床位表未确认）仍挡住新的床位表；损坏的蕊亚值使整张床位表不可读。两处新航次重置照旧经 `M09BerthTableFacts.TryResetForNewVoyage` 清除该键。
-- 证据。EditMode `M09RuiyaSplitCommitTests`（床位表不写蕊亚且读作延后、中期流程不需蕊亚输入并在床位表后进入第三幕、夜航开启门槛、夜航写入与场景拒绝时不写、M13 读取与默认、旧签名与无签名旧存档、孤立蕊亚值、三种重置），以及更新后的 M09 / M13 / 夜航相关测试。本地没有 Unity，未编译、未运行。
-- 遗留。东岸夜航宿主仍未接入任何场景或 `ReturnMidgameFlowHost`（修复前也没有）；接线后它的窗口是床位表确认到首个 M10 事实之间。蕊亚上船后的整段对白仍需在同 SHA 场景验收中核对是否只随“接出”结果播放。
-- 对话条件补充（2026-12-12）。夜航 roll call 按开场时的现场事实选择提问者：沈砾同行时由沈砾问；她不在时由玩家问。提问者在打开时快照，不会在同一场对话中途切换；中英文 speaker-page 测试覆盖两条路径。场景接线方仍须提供真实的沈砾在场回调；未提供时默认由玩家提问。
-- Unity 回归失败与修复（2026-12-12）。原候选 `211a553d924b7ca184e0a79d537230723ea6137d` 的 [Unity ORK P0 #8137](https://github.com/jinze909/rpg/actions/runs/49029060198) 有 3 项 Editor 断言失败（3,557/3,560 通过），不是编译错误：两个提问者测试未显式设语言，实际运行在默认英文却断言中文；铺位不足测试仍断言旧英文/中文文案。修复候选显式覆盖中英文两种语言，并把铺位不足断言改为与当前视图文案一致；等待新 SHA 同一 Unity P0 复验。
-- 下一步。实现：在 M09 场景接线时把夜航放到床位表之后、M10 之前。验证：同 SHA Unity CI 的 EditMode 通过。
-
 ## M09-HANQIAO-001 · 韩峤民用航次未校验有效盖印身份登记（2026-12-12）
 
 - 类型与状态。M09 第二批床位表的条件门槛缺失；修复候选 `codex/pending/m09-hanqiao-registration-gate`，待同 SHA Repo rules、工具单测与 Unity ORK P0。
@@ -231,3 +180,11 @@
 
 - 补充验收。PR [#2516](https://github.com/jinze909/rpg/pull/2516) 只增加 M09 开放视图在切换偏好时刷新的生命周期回归测试；其候选 `487cf4c59290b3ac8cd30a251538c4f1053a510d` 的 Repo rules 已通过，Unity ORK P0 [Run #8021](https://github.com/jinze909/rpg/actions/runs/48983658068) 当时仍在运行，不把它记作通过。#2515 的运行时实现已在同 SHA P0 通过，不依赖该补充 PR 才成立。
 - 边界。开关目前位于剧情暂停菜单，不在标题菜单；没有真人试玩证据，不把自动化验收写成玩家体验或乐趣已验证。
+
+## RC01-REGISTRATION-CONSENT-001 · 身份变更必须由本人、两家与官署分别确认（2026-12-12）
+
+- 类型与状态。流程门槛修复已实现，[PR #2545](https://github.com/jinze909/rpg/pull/2545) 记录合入状态与最终 SHA 的验证结果。两家与官署的实际交互仍待接入。
+- 实现。陈砚必须对具体处理亲自点头；“恢复在世”和“归还者新名字”分别要求林素、秋娘对同一方案独立同意，再由伊蕾或韩峤核定。玩家选择不能代替任何人的答复。未齐全时只保存待办选择，不写 `rc01_chen_yan`，可离开并在同一航次回来继续；“保持战死”只需陈砚本人同意。新格式提交带独立审批签名；既有已确认存档仍按旧格式读取。
+- 证据。[运行 49039707609](https://github.com/jinze909/rpg/actions/runs/49039707609/job/150848345659) 有 32 项失败，涉及直接写入结案的准备数据、遗漏的对话与确认步骤、新旧签名兼容。回归覆盖两种既有结案存档从账册到 M12 林素回声、M16 陈砚来信的连续流程，并检查延期重开和审批不全时禁止结案。
+- 遗留。当前仓库尚无林素/秋娘对具体登记方案作出独立答复的实际场景，也尚无伊蕾/韩峤为 RC-01 出具核定的实际交互。事实 API 已提供，未获得这些真实答复前，两种身份变更会安全停在待办状态；不得由玩家或默认值代填。
+- 下一步。接入两家独立答复与官署核定的实际剧情交互，验证玩家可以带着待办离开、取得答复并返回渡口核验。

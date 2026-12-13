@@ -332,14 +332,14 @@ namespace Rpg.Runtime
             if (alreadyRecorded || !M02BridgeEvidenceFacts.TryRead(out observed) || (observed & clue) == 0)
                 return true;
 
-            bool zh = RpgUiLocalization.Language == RpgUiLocalization.Chinese;
+            // M9: toast labels live in tools/localization/strings/m02_harbor_visit.json.
             string label;
             switch (clue)
             {
-                case M02BridgeEvidence.CleanCableCut: label = zh ? "断缆切口" : "Cut mooring cable"; break;
-                case M02BridgeEvidence.FerrymanLog: label = zh ? "守桥旧记录" : "Old bridge log"; break;
-                case M02BridgeEvidence.ThirdBellSignal: label = zh ? "三声钟信号" : "Third-bell signal"; break;
-                case M02BridgeEvidence.WarReportDraft: label = zh ? "战报草稿" : "War report draft"; break;
+                case M02BridgeEvidence.CleanCableCut: label = RpgUiLocalization.Get("m02.harbor_visit.clue.clean_cable_cut"); break;
+                case M02BridgeEvidence.FerrymanLog: label = RpgUiLocalization.Get("m02.harbor_visit.clue.ferryman_log"); break;
+                case M02BridgeEvidence.ThirdBellSignal: label = RpgUiLocalization.Get("m02.harbor_visit.clue.third_bell_signal"); break;
+                case M02BridgeEvidence.WarReportDraft: label = RpgUiLocalization.Get("m02.harbor_visit.clue.war_report_draft"); break;
                 default: return true;
             }
             var kind = clue == M02BridgeEvidence.FerrymanLog || clue == M02BridgeEvidence.WarReportDraft
