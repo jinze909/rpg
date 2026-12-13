@@ -567,7 +567,7 @@ namespace Rpg.Runtime
             SceneManager.GetActiveScene().name == BootstrapSceneName &&
             Maki.Initialized && ORK.Initialized && Maki.Game?.Variables != null;
 
-        private static Button NewCheckpointButton(Transform parent, string name,
+        private Button NewCheckpointButton(Transform parent, string name,
             out RectTransform rect, out Text label)
         {
             var go = new GameObject(name, typeof(RectTransform),
@@ -582,7 +582,24 @@ namespace Rpg.Runtime
             label.resizeTextForBestFit = true;
             label.resizeTextMinSize = 11;
             label.resizeTextMaxSize = 15;
+            // Consent belongs to this visit to the button. A cancel or
+            // focus change must take effect even within one input frame.
+            var trigger = go.AddComponent<EventTrigger>();
+            foreach (var id in new[] { EventTriggerType.Deselect, EventTriggerType.Cancel })
+            {
+                var entry = new EventTrigger.Entry { eventID = id };
+                entry.callback.AddListener(CancelCheckpointConfirmation);
+                trigger.triggers.Add(entry);
+            }
             return go.GetComponent<Button>();
+        }
+
+        private void CancelCheckpointConfirmation(BaseEventData unused)
+        {
+            if (!confirmCheckpointOverwrite && !confirmCheckpointLoad)
+                return;
+            confirmCheckpointOverwrite = confirmCheckpointLoad = false;
+            RefreshCheckpointControls();
         }
 
         private void RefreshCheckpointControls()

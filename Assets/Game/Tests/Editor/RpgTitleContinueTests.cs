@@ -27,6 +27,107 @@ namespace Rpg.Tests.Editor
         private const string ContinueName = "Continue story button";
         private const string StoryName = "S00 Whitewater prologue button";
 
+        // Exercise the real Makinom serializer without touching a developer's
+        // persistent slot or inheriting files from a preceding Play Mode test.
+        private sealed class CheckpointFiles : BaseSaveGameFileHandler
+        {
+            public string Contents;
+            public int Writes;
+
+            public override void SaveFile(int index, string data)
+            {
+                Assert.That(index, Is.Zero);
+                Contents = data;
+                Writes++;
+            }
+
+            public override string LoadFile(int index) => index == 0 ? Contents : null;
+            public override void DeleteFile(int index) { if (index == 0) Contents = null; }
+            public override bool FileExists(int index) => index == 0 && Contents != null;
+        }
+
+        [UnityTest, Timeout(120000)]
+        public IEnumerator LeavingOrCancelingCheckpointConfirmationProtectsTheUnloadedFile()
+        {
+            EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            yield return new EnterPlayMode(expectDomainReload: true);
+            yield return CheckCheckpointConfirmation();
+            yield return new ExitPlayMode();
+        }
+
+        private static IEnumerator CheckCheckpointConfirmation()
+        {
+            EditorSceneManager.LoadSceneInPlayMode("Assets/Game/Scenes/Bootstrap.unity",
+                new LoadSceneParameters(LoadSceneMode.Single));
+            yield return WaitForFrameworkInitialization();
+            yield return null;
+            var saves = Maki.SaveGame;
+            var original = saves.SaveFileHandler;
+            string originalLanguage = RpgUiLocalization.Language;
+            var files = new CheckpointFiles();
+            saves.SetSaveFileHandler(files);
+            try
+            {
+                // Use a real ORK file without loading it into the current game.
+                string data = saves.GetSaveData().ToXML("savegame");
+                files.Contents = saves.CompressionHandler?.CompressString(data) ?? data;
+                string prior = files.Contents;
+                Assert.That(saves.LoadFile(0)?.GetFile("ORK")?.GetFile("game"), Is.Not.Null);
+                Assert.That(saves.LastIndex, Is.Not.EqualTo(0));
+                var title = UnityEngine.Object.FindFirstObjectByType<RpgTitleEntrance>();
+                Button save = TitleButton(title, "Save ORK checkpoint button");
+                Button load = TitleButton(title, "Load ORK checkpoint button");
+                Button language = TitleButton(title, "EchoWell entry Language button");
+                yield return Until(() => save.IsInteractable() && load.IsInteractable(),
+                    "the unopened checkpoint appears");
+
+                var events = EventSystem.current;
+                foreach (string locale in new[] { RpgUiLocalization.Chinese, RpgUiLocalization.English })
+                {
+                    RpgUiLocalization.SetLanguage(locale);
+                    foreach (Button button in new[] { save, load })
+                    {
+                        var label = button.GetComponentInChildren<Text>();
+                        string normal = label.text;
+                        Submit(events, button);
+                        string question = label.text;
+                        Assert.That(question, Is.Not.EqualTo(normal));
+                        if (button == save)
+                            RpgFrameCapture.CaptureOverlayCanvasAt(button.GetComponentInParent<Canvas>(),
+                                "entry-title-confirm-overwrite-" + locale, 960, 540);
+
+                        // Even leaving and returning in one frame cancels the question.
+                        events.SetSelectedGameObject(language.gameObject);
+                        Assert.That(label.text, Is.EqualTo(normal));
+                        Submit(events, button);
+                        Assert.That(label.text, Is.EqualTo(question), "Returning must ask again.");
+                        Assert.That(ExecuteEvents.Execute(button.gameObject,
+                            new BaseEventData(events), ExecuteEvents.cancelHandler), Is.True);
+                        Assert.That(events.currentSelectedGameObject, Is.SameAs(button.gameObject));
+                        Assert.That(label.text, Is.EqualTo(normal));
+                        if (button == save)
+                            RpgFrameCapture.CaptureOverlayCanvasAt(button.GetComponentInParent<Canvas>(),
+                                "entry-title-cancel-overwrite-" + locale, 960, 540);
+                        Assert.That(files.Writes, Is.Zero);
+                        Assert.That(files.Contents == prior, Is.True);
+                        Assert.That(saves.LastIndex, Is.Not.EqualTo(0));
+                        Assert.That(saves.IsLoading, Is.False);
+                    }
+                }
+
+                Submit(events, save);
+                Assert.That(files.Writes, Is.Zero, "Canceled consent must never carry over.");
+                Submit(events, save);
+                Assert.That(files.Writes, Is.EqualTo(1), "Two deliberate submits still overwrite once.");
+                Assert.That(saves.LoadFile(0)?.GetFile("ORK")?.GetFile("game"), Is.Not.Null);
+            }
+            finally
+            {
+                saves.SetSaveFileHandler(original);
+                RpgUiLocalization.SetLanguage(originalLanguage);
+            }
+        }
+
         [UnityTest, Timeout(240000)]
         public IEnumerator ContinueResumesTheSavedVoyageAndBeginAsksBeforeStartingOver()
         {
