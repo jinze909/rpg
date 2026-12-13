@@ -191,7 +191,7 @@ namespace Rpg.Runtime
             bool zh = RpgUiLocalization.Language == RpgUiLocalization.Chinese;
             var font = RpgUiLocalization.ResolveUiTextFont();
             heading.font = dialogue.font = advanceLabel.font = font;
-            heading.text = zh ? "出航前 · 祁雀的丑杯子" : "BEFORE DEPARTURE · QI QUE'S CUP";
+            heading.text = RpgUiLocalization.Get("m04.qi_que_cup.title");
             dialogue.text = M04QiQueCupCopy.Narration(cup, zh);
             if (pager != null)
                 pager.Sync();
@@ -200,13 +200,13 @@ namespace Rpg.Runtime
             {
                 choiceLabels[i].font = font;
                 bool decline = i == DeclineIndex && cup.Stage == M04QiQueCupStage.ChoosingReply;
-                choiceLabels[i].text = decline ? (zh ? "谢谢你，我还是不收了。" : "Thank you, but I will leave it with you.") :
+                choiceLabels[i].text = decline ? RpgUiLocalization.Get("m04.qi_que_cup.choice.decline") :
                     i < options.Length ? options[i] : "";
                 choices[i].gameObject.SetActive(!delivered && (decline || i < options.Length));
             }
             advanceLabel.text = cup.Stage == M04QiQueCupStage.OfferingCup
-                ? (zh ? "看看那只杯子" : "Look at the cup")
-                : (zh ? "继续出航准备" : "Continue preparations");
+                ? RpgUiLocalization.Get("m04.qi_que_cup.action.look_at_cup")
+                : RpgUiLocalization.Get("m04.qi_que_cup.action.continue");
             advance.gameObject.SetActive(!delivered &&
                 (cup.Stage == M04QiQueCupStage.OfferingCup ||
                  cup.Stage == M04QiQueCupStage.Responding ||

@@ -2486,6 +2486,78 @@ MonoBehaviour:
     m_Localized: "Say goodbye to Xiaodou"
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955267951
+    m_Localized: "That cup will keep me awake."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267952
+    m_Localized: "You owe me a nicer one after this."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267953
+    m_Localized: "We'll settle the loan when I'm back."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267954
+    m_Localized: "The dinner has broken up; only a few storm lanterns are left on the jetty. You and Qi Que sit side by side at the edge of the moored deck, feet over the water. The hull rubs softly against the piles.\nQi Que drags out a small crate and lifts the lid. Nested in straw are the cups she has collected from every port: crooked spouts, cracked rims, glazes the color of day-old porridge.\nShe picks through them and draws out the ugliest: a chipped black-clay cup with the potter's fingerprints still in it. She pushes it across to you.\nQi Que: \"Take it to sea. Ugly enough that you'll want to come back alive and swap it.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267955
+    m_Localized: "You pick the cup up and turn it once in your hand. The chip sits exactly where your lip would touch.\nQi Que hugs her knees and waits for you to say something."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267956
+    m_Localized: "You say: \"This cup really is too ugly to sleep next to.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267957
+    m_Localized: "You say: \"When I bring Shen Li back, you owe me a prettier one.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267958
+    m_Localized: "You say: \"The ship loan. We'll settle it together when this run is done.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267959
+    m_Localized: "\nQi Que swirls the tea in her own cup.\nQi Que: \"Don't fuss over me. I've already picked the name for my trading house. After this run I'm getting a seal carved. You just don't lose your life halfway there, and that's money saved.\"\nYou pack the cup in your sea bag, next to the tide chart you copied. She shuts the crate and pats the lid, like patting a sleeping cat."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267960
+    m_Localized: "You slide the cup gently back and thank Qi Que.\nQi Que tucks it back into the straw.\nQi Que: \"Fine, I'll keep it for you. In the fog we'll know each other by the ordinary signal lamp we agreed on.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267961
+    m_Localized: "The dinner breaks up and Qi Que never shows. No crate, no cup.\nIn the fog, the ships will have to know each other by the ordinary signal lamp you agreed on."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267962
+    m_Localized: "The black-clay cup rides in your bag beside the tide chart. You get up to finish readying the ship."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267963
+    m_Localized: "The cup stays in Qi Que's crate. You get up to finish readying the ship."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267964
+    m_Localized: "One by one the dock lamps go dark. You get up to finish readying the ship."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267965
+    m_Localized: "BEFORE DEPARTURE · QI QUE'S CUP"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267966
+    m_Localized: "Thank you, but I will leave it with you."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267967
+    m_Localized: "Look at the cup"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267968
+    m_Localized: "Continue preparations"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
