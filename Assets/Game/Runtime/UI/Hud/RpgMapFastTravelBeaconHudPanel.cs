@@ -17,7 +17,10 @@ namespace Rpg.Runtime
     {
         public const float NarrowPortraitAspectThreshold = 0.60f;
 
-        private const string EncounterBlockedStatus = "遭遇战进行中，结束后可传送";
+        // This panel is Chinese-only: its copy reads the zh-Hans Rpg UI table
+        // whatever the current UI language, exactly as the inline copy did.
+        private static string Zh(string key) => RpgUiLocalization.Get(key, RpgUiLocalization.Chinese);
+        private static string EncounterBlockedStatus => Zh("map.fast_travel.panel.encounter_blocked");
         private static readonly Vector2 LegacyModalSize = new Vector2(940f, 560f);
         private static readonly Vector2 NarrowPortraitModalSize = new Vector2(1220f, 2020f);
 
@@ -116,7 +119,7 @@ namespace Rpg.Runtime
 
             _closeButton = CreateActionButton(modal.transform, "CloseBeaconPanelButton",
                 new Vector2(0.75f, 0.035f), new Vector2(0.96f, 0.102f),
-                "关闭信标", _font, true, () => Hide());
+                Zh("map.fast_travel.panel.close"), _font, true, () => Hide());
             _closeButtonText = _closeButton.GetComponentInChildren<Text>(true);
 
             ApplyLayoutForViewportAspect(ResolveCurrentViewportAspect());
@@ -316,8 +319,8 @@ namespace Rpg.Runtime
                 }
             }
 
-            _headerText.text = host.Layout.Spec.DisplayNameZh + " · 区域信标快速传送（已点亮 " +
-                               _unlockedBeaconCount + "/" + _lastNetworkSummary.TotalBeaconCount + "）";
+            _headerText.text = string.Format(Zh("map.fast_travel.panel.header"), host.Layout.Spec.DisplayNameZh,
+                               _unlockedBeaconCount, _lastNetworkSummary.TotalBeaconCount);
 
             float rowHeight = _isNarrowPortraitLayout ? 190f : 52f;
             float spacing = _isNarrowPortraitLayout ? 16f : 6f;
@@ -333,12 +336,16 @@ namespace Rpg.Runtime
                     tracker: null);
 
                 int distTiles = Mathf.CeilToInt(plan.DirectWalkTiles);
-                string dangerNote = plan.CrossesDangerZone ? " · 直行途经危险区" : string.Empty;
-                string stateTag = unlocked ? "[已点亮] " : "[未探索] ";
-                string label = stateTag + beacon.TitleZh;
-                string details = "坐标 " + beacon.Tile.x + "," + beacon.Tile.y +
-                                 " ｜ 直线 " + distTiles + " 格" + dangerNote;
-                string btnLabel = !unlocked ? "未解锁" : (encounterActive ? "战斗中" : "立即传送");
+                string label = string.Format(
+                    Zh(unlocked ? "map.fast_travel.panel.row.lit" : "map.fast_travel.panel.row.unexplored"),
+                    beacon.TitleZh);
+                string details = string.Format(
+                    Zh(plan.CrossesDangerZone
+                        ? "map.fast_travel.panel.row.details_danger"
+                        : "map.fast_travel.panel.row.details"),
+                    beacon.Tile.x, beacon.Tile.y, distTiles);
+                string btnLabel = Zh(!unlocked ? "map.fast_travel.panel.button.locked"
+                    : (encounterActive ? "map.fast_travel.panel.button.in_combat" : "map.fast_travel.panel.button.warp"));
 
                 string capturedId = beacon.Id;
                 Button btn = SpawnRow(
@@ -422,15 +429,15 @@ namespace Rpg.Runtime
                 }
 
                 _statusMapId = facade.CurrentMapId;
-                _statusText.text = "已传送至【" + markerTitleZh + "】（坐标 " +
-                                   host.CurrentTile.x + "," + host.CurrentTile.y + "）";
+                _statusText.text = string.Format(Zh("map.fast_travel.panel.status.warped"), markerTitleZh,
+                                   host.CurrentTile.x, host.CurrentTile.y);
                 Refresh();
                 return true;
             }
 
             // A stale row tap is an error in the currently open region.
             _statusMapId = facade.CurrentMapId;
-            _statusText.text = "信标当前不可用，请重新确认";
+            _statusText.text = Zh("map.fast_travel.panel.status.unavailable");
             Refresh();
             return false;
         }

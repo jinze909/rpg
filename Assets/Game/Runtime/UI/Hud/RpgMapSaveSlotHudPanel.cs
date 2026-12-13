@@ -19,6 +19,9 @@ namespace Rpg.Runtime
         private const float NarrowPortraitAspectThreshold = 0.60f;
         private static readonly Vector2 LegacyModalSize = new Vector2(900f, 510f);
         private static readonly Vector2 NarrowPortraitModalSize = new Vector2(916f, 1520f);
+        // This panel is Chinese-only (the seal toast aside): its copy reads the
+        // zh-Hans Rpg UI table whatever the current UI language, as before.
+        private static string Zh(string key) => RpgUiLocalization.Get(key, RpgUiLocalization.Chinese);
 
         private readonly RpgMapSceneBootstrapper _bootstrapper;
         private readonly RpgMapSaveSlotManager _slotManager;
@@ -107,18 +110,18 @@ namespace Rpg.Runtime
 
             _confirmDeleteButton = CreateActionButton(modal.transform, "ConfirmDeleteButton",
                 new Vector2(0.74f, 0.77f), new Vector2(0.85f, 0.85f),
-                "确认删除", _font, true, ConfirmDelete);
+                Zh("map.save_slot.button.confirm_delete"), _font, true, ConfirmDelete);
             _cancelDeleteButton = CreateActionButton(modal.transform, "CancelDeleteButton",
                 new Vector2(0.86f, 0.77f), new Vector2(0.96f, 0.85f),
-                "取消", _font, true, CancelFromButton);
+                Zh("map.save_slot.button.cancel"), _font, true, CancelFromButton);
             _confirmDeleteButton.gameObject.SetActive(false);
             _cancelDeleteButton.gameObject.SetActive(false);
             _confirmOverwriteButton = CreateActionButton(modal.transform, "ConfirmOverwriteButton",
                 new Vector2(0.74f, 0.77f), new Vector2(0.85f, 0.85f),
-                "确认覆盖", _font, true, () => TryClickConfirmOverwrite());
+                Zh("map.save_slot.button.confirm_overwrite"), _font, true, () => TryClickConfirmOverwrite());
             _cancelOverwriteButton = CreateActionButton(modal.transform, "CancelOverwriteButton",
                 new Vector2(0.86f, 0.77f), new Vector2(0.96f, 0.85f),
-                "取消", _font, true, CancelFromButton);
+                Zh("map.save_slot.button.cancel"), _font, true, CancelFromButton);
             _confirmOverwriteButton.gameObject.SetActive(false);
             _cancelOverwriteButton.gameObject.SetActive(false);
             LinkConfirmationButtons(_confirmDeleteButton, _cancelDeleteButton);
@@ -338,7 +341,7 @@ namespace Rpg.Runtime
                     validCount++;
             }
 
-            _headerText.text = "world-map 大世界远征存档簿（有效档位 " + validCount + "/" + slots.Count + "）";
+            _headerText.text = string.Format(Zh("map.save_slot.header"), validCount, slots.Count);
 
             float rowHeight = _isNarrowPortraitLayout ? 256f : 80f;
             float spacing = _isNarrowPortraitLayout ? 18f : 8f;
@@ -350,24 +353,25 @@ namespace Rpg.Runtime
                 bool readable = _slotRevisions.ContainsKey(s.SlotId);
                 if (!readable)
                 {
-                    line = "[" + s.SlotDisplayNameZh + "] 读取失败，原档状态未确认（请刷新）";
+                    line = string.Format(Zh("map.save_slot.row.unreadable"), s.SlotDisplayNameZh);
                 }
                 else if (!s.IsOccupied)
                 {
-                    line = "[" + s.SlotDisplayNameZh + "] 空档位（可随时写入当前远征进度）";
+                    line = string.Format(Zh("map.save_slot.row.empty"), s.SlotDisplayNameZh);
                 }
                 else if (s.IsCorrupted)
                 {
-                    line = "[" + s.SlotDisplayNameZh + "] [损坏已隔离] " + s.DiagnosticMessageZh;
+                    line = string.Format(Zh("map.save_slot.row.corrupted"), s.SlotDisplayNameZh, s.DiagnosticMessageZh);
                 }
                 else
                 {
                     string custom = FormatCustomLabelForDisplay(s.CustomLabelZh);
-                    line = "[" + s.SlotDisplayNameZh + "] " + s.MapDisplayNameZh +
-                           "｜第 " + s.DayCount + " 日 " + s.FormattedClock +
-                           "｜盐银 " + s.SaltSilverBalance +
-                           "\n记录时间：" + RpgMapSaveSlotManager.FormatSavedAtUtcForDisplay(s.SavedAtUtcIso) + "（世界标记 " + s.WorldFlagCount + " 项）" +
-                           (string.IsNullOrEmpty(custom) ? string.Empty : "\n备注：" + custom);
+                    line = string.Format(Zh("map.save_slot.row.valid"), s.SlotDisplayNameZh, s.MapDisplayNameZh,
+                               s.DayCount, s.FormattedClock, s.SaltSilverBalance) +
+                           "\n" + string.Format(Zh("map.save_slot.row.saved_at"),
+                               RpgMapSaveSlotManager.FormatSavedAtUtcForDisplay(s.SavedAtUtcIso), s.WorldFlagCount) +
+                           (string.IsNullOrEmpty(custom) ? string.Empty
+                               : "\n" + string.Format(Zh("map.save_slot.row.note"), custom));
                 }
 
                 RpgMapSaveSlotId capturedId = s.SlotId;
@@ -408,16 +412,14 @@ namespace Rpg.Runtime
             bool written = _slotManager.TrySaveSlot(_bootstrapper, slotId, out RpgMapSaveSlotSummary saved, out string err);
             if (written)
             {
-                _statusText.text = "已保存至【" + saved.SlotDisplayNameZh + "】· " +
-                                   saved.MapDisplayNameZh + "（盐银 " + saved.SaltSilverBalance + "）";
+                _statusText.text = string.Format(Zh("map.save_slot.status.saved"), saved.SlotDisplayNameZh,
+                                   saved.MapDisplayNameZh, saved.SaltSilverBalance);
                 RpgLiveSaveSealAndJournalToastOverhaul.ShowSaveSealToast(
-                    RpgUiLocalization.Language == RpgUiLocalization.English
-                        ? "Record sealed"
-                        : "已封存记录");
+                    RpgUiLocalization.Get("map.save_slot.toast.sealed"));
             }
             else
             {
-                _statusText.text = "保存失败：" + err;
+                _statusText.text = string.Format(Zh("map.save_slot.status.save_failed"), err);
             }
 
             Refresh();
@@ -429,12 +431,12 @@ namespace Rpg.Runtime
             CancelPendingAction();
             if (_slotManager.TryLoadSlot(_bootstrapper, slotId, out RpgMapSaveSlotSummary loaded, out string err))
             {
-                _statusText.text = "已读取【" + loaded.SlotDisplayNameZh + "】· 返回 " +
-                                   loaded.MapDisplayNameZh + "（盐银 " + loaded.SaltSilverBalance + "）";
+                _statusText.text = string.Format(Zh("map.save_slot.status.loaded"), loaded.SlotDisplayNameZh,
+                                   loaded.MapDisplayNameZh, loaded.SaltSilverBalance);
             }
             else
             {
-                _statusText.text = "读取失败：" + err;
+                _statusText.text = string.Format(Zh("map.save_slot.status.load_failed"), err);
             }
 
             Refresh();
@@ -446,8 +448,8 @@ namespace Rpg.Runtime
             _pendingOverwriteSlot = slotId;
             _pendingOverwriteRevision = revision;
             UpdateStatusTextAnchorMax();
-            _statusText.text = "确定覆盖【" + RpgMapSaveSlotManager.GetSlotDisplayNameZh(slotId) +
-                               "】？原存档会被当前进度替换。";
+            _statusText.text = string.Format(Zh("map.save_slot.status.confirm_overwrite"),
+                               RpgMapSaveSlotManager.GetSlotDisplayNameZh(slotId));
             _confirmOverwriteButton.gameObject.SetActive(true);
             _cancelOverwriteButton.gameObject.SetActive(true);
             SelectButton(_cancelOverwriteButton);
@@ -459,8 +461,8 @@ namespace Rpg.Runtime
             _pendingDeleteSlot = slotId;
             _pendingDeleteRevision = revision;
             UpdateStatusTextAnchorMax();
-            _statusText.text = "确定清空【" + RpgMapSaveSlotManager.GetSlotDisplayNameZh(slotId) +
-                               "】？当前远征不会退出。";
+            _statusText.text = string.Format(Zh("map.save_slot.status.confirm_delete"),
+                               RpgMapSaveSlotManager.GetSlotDisplayNameZh(slotId));
             _confirmDeleteButton.gameObject.SetActive(true);
             _cancelDeleteButton.gameObject.SetActive(true);
             SelectButton(_cancelDeleteButton);
@@ -481,7 +483,7 @@ namespace Rpg.Runtime
 
             string nameZh = RpgMapSaveSlotManager.GetSlotDisplayNameZh(slotId);
             bool deleted = _slotManager.DeleteSlot(slotId);
-            _statusText.text = deleted ? "已清空【" + nameZh + "】" : "【" + nameZh + "】清空未确认，请检查档位";
+            _statusText.text = string.Format(Zh(deleted ? "map.save_slot.status.deleted" : "map.save_slot.status.delete_unconfirmed"), nameZh);
             Refresh();
             return deleted;
         }
@@ -636,7 +638,7 @@ namespace Rpg.Runtime
             _saveButtons[slotId] = CreateActionButton(
                 rowGo.transform, "SaveButton",
                 saveMin, saveMax,
-                "保存", _font, canSave, () =>
+                Zh("map.save_slot.button.save"), _font, canSave, () =>
                 {
                     if (!ValidateSlotRevision(slotId, revision))
                         return;
@@ -650,7 +652,7 @@ namespace Rpg.Runtime
             _loadButtons[slotId] = CreateActionButton(
                 rowGo.transform, "LoadButton",
                 loadMin, loadMax,
-                "读取", _font, canLoad, () =>
+                Zh("map.save_slot.button.load"), _font, canLoad, () =>
                 {
                     if (ValidateSlotRevision(slotId, revision))
                         HandleLoadClicked(slotId);
@@ -659,7 +661,7 @@ namespace Rpg.Runtime
             _deleteButtons[slotId] = CreateActionButton(
                 rowGo.transform, "DeleteButton",
                 deleteMin, deleteMax,
-                "删除", _font, canDelete, () =>
+                Zh("map.save_slot.button.delete"), _font, canDelete, () =>
                 {
                     if (ValidateSlotRevision(slotId, revision))
                         RequestDelete(slotId, revision);
@@ -690,7 +692,7 @@ namespace Rpg.Runtime
                 return true;
 
             CancelPendingAction();
-            _statusText.text = readable ? "档位已更新，请确认后重试" : "档位读取失败，未执行操作，请刷新后重试";
+            _statusText.text = Zh(readable ? "map.save_slot.status.slot_changed" : "map.save_slot.status.slot_unreadable");
             Refresh();
             return false;
         }
