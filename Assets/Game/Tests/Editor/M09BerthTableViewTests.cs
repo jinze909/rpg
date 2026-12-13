@@ -79,6 +79,83 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void ExchangeButtonsAreDarkAndReadableAndUnavailableOnesAreDimmed()
+        {
+            var root = new GameObject("M09 berth button contrast");
+            M09BerthTableView view = null;
+            try
+            {
+                // As the day quay opens it: Shen Li along, no stamped papers.
+                var session = new M09BerthTableSession(
+                    shenLiPresent: true, officialRegistrationEffective: false);
+                view = new M09BerthTableView(root.transform, session, _ => { });
+                // The live skinner restyles buttons in play mode; it must not
+                // change the tint or the label ink.
+                Color backing = new Color(0.06f, 0.09f, 0.11f, 1f);
+                var buttons = new[]
+                {
+                    view.HanQiaoButton, view.ShipwrightButton, view.QiQueButton,
+                    view.ReconcileButton, view.SettleButton,
+                };
+                foreach (var button in buttons)
+                    RpgLiveUiArtSkinOverhaul.SkinButton(button);
+
+                float availableInk = -1f;
+                foreach (var button in buttons)
+                {
+                    Assert.That(button.gameObject.activeSelf, Is.True, button.name);
+                    Color label = button.GetComponentInChildren<UnityEngine.UI.Text>().color;
+                    // The bar shows the image colour multiplied by the renderer tint.
+                    Color rendered = button.image.color * button.targetGraphic.canvasRenderer.GetColor();
+                    Color fill = Over(rendered, backing);
+                    Color ink = Over(label, fill);
+                    Assert.That(RelativeLuminance(fill), Is.LessThan(0.05f),
+                        button.name + " is a dark bar, not a light one.");
+                    Assert.That((RelativeLuminance(ink) + 0.05f) / (RelativeLuminance(fill) + 0.05f),
+                        Is.GreaterThanOrEqualTo(4.5f), button.name + " keeps its label legible.");
+                    if (button.interactable)
+                    {
+                        Assert.That(button.targetGraphic.canvasRenderer.GetColor(),
+                            Is.EqualTo(button.colors.normalColor * button.colors.colorMultiplier),
+                            button.name + " rests on its normal tint.");
+                        availableInk = RelativeLuminance(ink);
+                    }
+                }
+
+                Assert.That(view.HanQiaoButton.interactable, Is.False);
+                Assert.That(view.QiQueButton.interactable, Is.True);
+                Color hanLabel = view.HanQiaoButton.GetComponentInChildren<UnityEngine.UI.Text>().color;
+                Color hanFill = Over(view.HanQiaoButton.image.color * view.HanQiaoButton.targetGraphic.canvasRenderer.GetColor(), backing);
+                Assert.That(availableInk - RelativeLuminance(Over(hanLabel, hanFill)), Is.GreaterThan(0.2f),
+                    "Han Qiao without stamped papers reads as unavailable.");
+
+                // A used exchange dims; the label stays legible.
+                view.QiQueButton.onClick.Invoke();
+                Assert.That(view.QiQueButton.interactable, Is.False);
+                Color qiLabel = view.QiQueButton.GetComponentInChildren<UnityEngine.UI.Text>().color;
+                Assert.That(qiLabel.a, Is.LessThan(1f));
+            }
+            finally
+            {
+                view?.Dispose();
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        private static Color Over(Color top, Color under)
+        {
+            Color result = Color.Lerp(under, top, top.a);
+            result.a = 1f;
+            return result;
+        }
+
+        private static float RelativeLuminance(Color color)
+        {
+            Color linear = color.linear;
+            return linear.r * 0.2126f + linear.g * 0.7152f + linear.b * 0.0722f;
+        }
+
+        [Test]
         public void NegotiatingExchangesUpdatesShortfallDisclosesQiDebtAndSettlesOnce()
         {
             var root = new GameObject("M09 view negotiate");

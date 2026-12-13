@@ -17,10 +17,12 @@ namespace Rpg.Tests.Editor
     /// steps; turning in while the dock truth can still open stops at the
     /// gate (decided by the saved facts and Shen Li on the quay, never by the
     /// player's distance from her); turning in afterwards breaks the day; the
-    /// notice board opens the notice only by day. Daybreak and Shen Li's
-    /// presence are in-memory scene events of one town and one arrival; the
-    /// walk writes no save key, never opens the ledger or leaves on its own,
-    /// and pauses like any other scene.
+    /// notice board opens the notice only by day; after the notice the day
+    /// goes on with Qi Que at her warehouse door (the M09 berth table,
+    /// M09BerthTableInputsTests). Daybreak and Shen Li's presence are
+    /// in-memory scene events of one town and one arrival; the walk writes
+    /// no save key, never opens the ledger or leaves on its own, and pauses
+    /// like any other scene.
     /// </summary>
     public sealed class M08LinchaoNightTownTests
     {
@@ -267,8 +269,11 @@ namespace Rpg.Tests.Editor
                 Assert.That(entry.DawnNotice, Is.Null);
                 Assert.That(dawn.IsDisposed, Is.True);
                 Assert.That(M08FirstWorldNoticeFacts.TryRead(read, out bool noticeRead) && noticeRead, Is.True);
-                Assert.That(written.Distinct(), Is.EquivalentTo(new[] { M08FirstWorldNoticeFacts.ConfirmedKey }),
-                    "Only the existing notice fact is written.");
+                Assert.That(written.Distinct(), Is.EquivalentTo(new[]
+                    {
+                        M08FirstWorldNoticeFacts.ShenDivisionKey, M08FirstWorldNoticeFacts.ConfirmedKey
+                    }),
+                    "Only the notice and Shen Li's division, written with it, are recorded.");
                 Assert.That(entry.MidgameHub.EvaluateNextRequiredStage(),
                     Is.EqualTo(ReturnMidgameStage.M09BerthTable));
                 Assert.That(entry.CommandHub.RosterHub.IsCaseAvailable(ReturnRosterCaseId.RC01ChenYan), Is.True);
@@ -341,7 +346,10 @@ namespace Rpg.Tests.Editor
                 Assert.That(entry.DawnNotice, Is.Not.Null, "The player is not stuck: the ledger ends the night.");
                 entry.DawnNotice.AcknowledgeButton.onClick.Invoke();
                 Assert.That(M08FirstWorldNoticeFacts.TryRead(read, out bool noticeRead) && noticeRead, Is.True);
-                Assert.That(written.Distinct(), Is.EquivalentTo(new[] { M08FirstWorldNoticeFacts.ConfirmedKey }));
+                Assert.That(written.Distinct(), Is.EquivalentTo(new[]
+                {
+                    M08FirstWorldNoticeFacts.ShenDivisionKey, M08FirstWorldNoticeFacts.ConfirmedKey
+                }));
                 Assert.That(entry.ActiveMode, Is.EqualTo(ReturnCampaignEntryMode.StoryLedger));
                 Assert.That(exits, Is.Zero);
             }
@@ -522,6 +530,10 @@ namespace Rpg.Tests.Editor
                 Assert.That(town.GoalKey, Is.EqualTo(M08LinchaoNightTown.BoardGoalKey));
                 Assert.That(town.Walk.HasSpot(M08LinchaoNightTown.RestSpot), Is.False);
                 Assert.That(town.Walk.HasSpot(M08LinchaoNightTown.NoticeBoardSpot), Is.True);
+                Assert.That(town.Walk.HasSpot(M08LinchaoNightTown.QiQueSpot), Is.False, "Nothing at Qi Que's before the notice.");
+                Assert.That(town.Walk.HasSpot(M08LinchaoNightTown.LedgerSpot), Is.False);
+                Assert.That(town.IsAfterNotice, Is.False);
+                Assert.That(town.AtSecondBatchTable, Is.False);
                 foreach (string boatman in M08LinchaoNightTown.BoatmanKeys)
                     Assert.That(town.World.HasResidentAt(boatman), Is.True, boatman);
                 Vector2Int board = Marker(town.World.Map, M08LinchaoNightTown.NoticeBoardMarker);
@@ -540,22 +552,41 @@ namespace Rpg.Tests.Editor
                 Assert.That(town.Phase, Is.EqualTo(M08NightTownPhase.Scene));
                 M08FirstWorldNoticeView notice = entry.MidgameHub.ActiveFirstNoticeHost.ActiveView;
                 Assert.That(notice, Is.Not.Null);
+                Assert.That(notice.ShowsShenLine, Is.True, "Shen Li goes on with the player this run.");
                 notice.AcknowledgeButton.onClick.Invoke();
                 Assert.That(M08FirstWorldNoticeFacts.TryRead(read, out bool noticeRead) && noticeRead, Is.True);
+                Assert.That(M08FirstWorldNoticeFacts.TryReadShenDivision(read, out M08ShenDivision division) &&
+                    division == M08ShenDivision.ContinueTogether, Is.True);
 
-                // The town ends with the notice; the campaign entry goes on
-                // (the berth table is not wired yet, so the ledger opens).
+                // The day goes on in the same town: Qi Que waits at her
+                // warehouse door with the M09 berth table; no ledger yet.
                 host.Tick(0.016f);
-                Assert.That(host.ActiveNightTown, Is.Null);
-                Assert.That(town.IsDisposed, Is.True);
-                Assert.That(entry.ActiveMode, Is.EqualTo(ReturnCampaignEntryMode.StoryLedger));
+                Assert.That(host.ActiveNightTown, Is.SameAs(town));
+                Assert.That(town.IsWalking, Is.True);
+                Assert.That(town.IsAfterNotice, Is.True);
+                Assert.That(town.World.TimeOfDay, Is.EqualTo(LinchaoTimeOfDay.Day));
+                Assert.That(town.World.HasResidentAt(M08LinchaoNightTown.QiQueKey), Is.True);
+                Assert.That(town.GoalKey, Is.EqualTo(M08LinchaoNightTown.QiQueGoalKey));
+                Assert.That(town.Walk.HasSpot(M08LinchaoNightTown.NoticeBoardSpot), Is.False);
+                Assert.That(town.Walk.HasSpot(M08LinchaoNightTown.QiQueSpot), Is.True);
+                Assert.That(town.Walk.HasSpot(M08LinchaoNightTown.LedgerSpot), Is.True);
+                Assert.That(entry.ActiveMode, Is.EqualTo(ReturnCampaignEntryMode.None));
+                Assert.That(town.AtSecondBatchTable, Is.False);
+                Assert.That(town.Walk.PlaceAtSpot(M08LinchaoNightTown.QiQueSpot), Is.True);
+                Assert.That(town.Walk.TryArriveAtSpot(), Is.True);
+                Assert.That(town.AtSecondBatchTable, Is.True);
+                M09BerthTableView table = entry.MidgameHub.ActiveBerthTableHost?.ActiveView;
+                Assert.That(table, Is.Not.Null, "Qi Que's door opens the berth table.");
+                Assert.That(table.Session.BaseBerths, Is.EqualTo(M09BerthTableFacts.DefaultBaseBerths));
+                Assert.That(table.Session.PendingNames, Is.EqualTo(M09WaitingList.AuthoredBaseRows));
+                Assert.That(table.Session.ShenLiPresent, Is.True);
                 Assert.That(exits, Is.Zero);
 
                 Assert.That(written.Distinct(), Is.EquivalentTo(new[]
                 {
                     M08DockTruthFacts.ConfirmedKey, M08DockTruthFacts.ShenRelationResponseKey,
-                    M08FirstWorldNoticeFacts.ConfirmedKey
-                }), "Only the existing dock-truth and notice facts are written; no new key.");
+                    M08FirstWorldNoticeFacts.ShenDivisionKey, M08FirstWorldNoticeFacts.ConfirmedKey
+                }), "Only the dock-truth facts and the notice with Shen Li's division are written.");
             }
             finally
             {
@@ -915,7 +946,7 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
-        public void ResumedCampaignEntryAfterTheNoticeFallsBackToTheLedgerWithoutTheTown()
+        public void ResumedCampaignEntryAfterTheNoticeStartsOnTheDayQuayWithQiQue()
         {
             Dictionary<string, int> values = SeedAfterVoyage(payDeposit: true);
             Func<string, int> read = Reader(values);
@@ -927,9 +958,15 @@ namespace Rpg.Tests.Editor
                 int exits = 0;
                 Assert.That(M06MineCampSceneHost.TryCreateResume(root.transform,
                     ReturnStoryResumePoint.CampaignEntry, read, write, () => exits++, out host), Is.True);
-                Assert.That(host.ActiveNightTown, Is.Null, "The night town ends with the notice.");
-                Assert.That(host.ActiveCampaignEntry.ActiveMode, Is.EqualTo(ReturnCampaignEntryMode.StoryLedger));
-                Assert.That(root.GetComponentsInChildren<LinchaoTownWalk>(true), Is.Empty);
+                M08LinchaoNightTown town = host.ActiveNightTown;
+                Assert.That(town, Is.Not.Null, "Before the M09 table the day quay walk goes on.");
+                Assert.That(town.IsWalking, Is.True);
+                Assert.That(town.IsAfterNotice, Is.True);
+                Assert.That(town.World.TimeOfDay, Is.EqualTo(LinchaoTimeOfDay.Day));
+                Assert.That(town.RealDaybreakObserved, Is.False, "No daybreak is fabricated.");
+                Assert.That(town.Walk.ObjectiveText, Is.EqualTo(En(M08LinchaoNightTown.QiQueGoalKey)));
+                Assert.That(host.ActiveCampaignEntry.ActiveMode, Is.EqualTo(ReturnCampaignEntryMode.None));
+                Assert.That(exits, Is.Zero);
             }
             finally
             {

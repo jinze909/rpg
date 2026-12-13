@@ -579,7 +579,7 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
-        public void ResumedCampaignEntryFallsBackToTheLedgerAndRefusesStalePoints()
+        public void ResumedCampaignEntryWalksTheQuayUntilTheTableThenFallsBackToTheLedgerAndRefusesStalePoints()
         {
             Dictionary<string, int> values = SeedRollCall();
             Func<string, int> read = Reader(values);
@@ -607,15 +607,27 @@ namespace Rpg.Tests.Editor
                 }
                 Assert.That(exits, Is.Zero, "A refused resume never reports an exit.");
 
-                // The next chapter (the M09 berth table) needs a table this
-                // resume cannot supply yet, so the story ledger opens instead
-                // of a blank screen; closing it returns to the title once.
+                // The next chapter (the M09 berth table) is reached on the
+                // day quay at Qi Que's door (M09BerthTableInputsTests), so
+                // the resume lands in the town, not on a blank screen. Once
+                // the table is settled nothing in M08-M09 is left and the
+                // story ledger opens; closing it returns to the title once.
                 // (Before the notice the resume lands in the M08 night town:
                 // M08LinchaoNightTownTests.)
                 Assert.That(M06MineCampSceneHost.TryCreateResume(root.transform,
                     ReturnStoryResumePoint.CampaignEntry, read, write, () => exits++, out host), Is.True);
                 Assert.That(host.Exploration, Is.Null);
                 Assert.That(host.CameraRig, Is.Null);
+                Assert.That(host.ActiveNightTown, Is.Not.Null);
+                Assert.That(host.ActiveNightTown.IsAfterNotice, Is.True);
+                host.Dispose();
+                Assert.That(exits, Is.Zero, "Disposing is not an exit.");
+
+                Assert.That(M09BerthTableFacts.TryRecord(new M09BerthTableRecord(
+                    M09BerthTableFacts.DefaultBaseBerths, M09WaitingList.AuthoredBaseRows,
+                    M09BerthExchangeFlags.None, false, false), read, write), Is.True);
+                Assert.That(M06MineCampSceneHost.TryCreateResume(root.transform,
+                    ReturnStoryResumePoint.CampaignEntry, read, write, () => exits++, out host), Is.True);
                 Assert.That(host.ActiveNightTown, Is.Null);
                 Assert.That(host.ActiveCampaignEntry.ActiveMode, Is.EqualTo(ReturnCampaignEntryMode.StoryLedger));
                 ReturnStoryLedgerView ledger = host.ActiveCampaignEntry.CommandHub.LedgerHost.ActiveView;
