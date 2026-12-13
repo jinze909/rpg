@@ -147,10 +147,20 @@ namespace Rpg.Runtime
             var button = obj.GetComponent<Button>();
             button.targetGraphic = image;
             button.colors = ButtonTint(fill);
-            // The Button component is enabled before its palette is assigned.
-            // Seed its resting tint now; otherwise the first rendered frame
-            // can use Unity's white multiplier until ColorTint has ticked.
-            image.canvasRenderer.SetColor(button.colors.normalColor * button.colors.colorMultiplier);
+            // The Button component is enabled before its palette is assigned,
+            // so its renderer starts at Unity's white default. In play mode
+            // the palette assignment above starts a fadeDuration ColorTween
+            // from that white toward the resting fill, and a plain
+            // canvasRenderer.SetColor seed is overwritten by the tween on the
+            // next frame: an interactable button whose state does not change
+            // that frame shows a near-white bar with unreadable light text
+            // (M09 berth table frames). Seed the resting tint, then a
+            // zero-duration cross-fade to that same tint stops the running
+            // tween (Graphic.CrossFadeColor stops it when the renderer is
+            // already at the target), in edit and play mode alike.
+            Color resting = button.colors.normalColor * button.colors.colorMultiplier;
+            image.canvasRenderer.SetColor(resting);
+            image.CrossFadeColor(resting, 0f, true, true);
             Color ink = textColor ?? (fill.grayscale > 0.5f ? new Color(0.12f, 0.17f, 0.20f, 1f) : CardInkColor);
             label = CreateLabel(obj.transform, fontSize, Vector2.zero, size, ink);
             label.rectTransform.anchorMin = Vector2.zero;

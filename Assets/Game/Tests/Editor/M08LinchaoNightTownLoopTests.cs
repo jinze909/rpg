@@ -278,6 +278,47 @@ namespace Rpg.Tests.Editor
                 Assert.That(table.Session.BaseBerths, Is.EqualTo(M09BerthTableFacts.DefaultBaseBerths));
                 Assert.That(table.Session.PendingNames, Is.EqualTo(M09WaitingList.AuthoredBaseRows));
                 Assert.That(table.Session.ShenLiPresent, Is.True);
+                // Right after opening, a pressable exchange that is neither
+                // focused nor changing state shows its resting dark fill, not
+                // a play-mode fade from Unity's white default.
+                GameObject focused = UnityEngine.EventSystems.EventSystem.current != null
+                    ? UnityEngine.EventSystems.EventSystem.current.currentSelectedGameObject
+                    : null;
+                int resting = 0;
+                foreach (Button choice in new[]
+                         {
+                             table.HanQiaoButton, table.ShipwrightButton, table.QiQueButton,
+                             table.ReconcileButton, table.SettleButton,
+                         })
+                {
+                    if (!choice.IsActive() || !choice.IsInteractable() || choice.gameObject == focused)
+                        continue;
+                    resting++;
+                    Assert.That(choice.targetGraphic.canvasRenderer.GetColor(),
+                        Is.EqualTo(choice.colors.normalColor * choice.colors.colorMultiplier),
+                        choice.name + " opens on its resting dark fill.");
+                }
+                Assert.That(resting, Is.GreaterThan(0));
+                // Deterministic guard for the shared factory: a button built
+                // on a live canvas in play mode rests on its fill from the
+                // first frame and stays there (the white-start fade lasted
+                // fadeDuration, so the check above alone depends on timing).
+                Button probe = RpgUiTheme.CreateButton(table.Panel.transform, "FadeProbe",
+                    Vector2.zero, new Vector2(40f, 20f), 12, out Text _);
+                Color probeResting = probe.colors.normalColor * probe.colors.colorMultiplier;
+                Assert.That(probe.targetGraphic.canvasRenderer.GetColor(), Is.EqualTo(probeResting),
+                    "A new themed button starts on its resting fill.");
+                yield return null;
+                Assert.That(probe.targetGraphic.canvasRenderer.GetColor(), Is.EqualTo(probeResting),
+                    "No fade from Unity's white default overwrites the resting fill.");
+                yield return null;
+                Assert.That(probe.targetGraphic.canvasRenderer.GetColor(), Is.EqualTo(probeResting));
+                UnityEngine.Object.Destroy(probe.gameObject);
+                // Let the focus and disabled tints finish so the frames show
+                // the table as a player sees it.
+                float tintsSettle = Time.realtimeSinceStartup + 0.15f;
+                while (Time.realtimeSinceStartup < tintsSettle)
+                    yield return Frames(host, 1);
                 CaptureFrames(town.World, table.Panel.GetComponentInParent<Canvas>(), "m09-table-at-quay",
                     table.LayoutForViewportAspect);
 

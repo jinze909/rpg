@@ -328,8 +328,27 @@ namespace Rpg.Runtime
 
             settleButton.gameObject.SetActive(!session.IsSettled);
             settleButton.interactable = active;
+
+            ShowAvailability(hanQiaoButton, hanQiaoLabel);
+            ShowAvailability(shipwrightButton, shipwrightLabel);
+            ShowAvailability(qiQueButton, qiQueLabel);
+            ShowAvailability(reconcileButton, reconcileLabel);
+            ShowAvailability(settleButton, settleLabel);
             if (active)
                 RpgInputAdapter.KeepDialogFocus(canvasObject.transform, settleButton);
+        }
+
+        // The shared disabled tint only halves the dark fill's alpha, which on
+        // this dark backing is almost the resting fill: an unavailable exchange
+        // (Han Qiao without stamped papers, a used exchange) would read as
+        // pressable. Dim its label too, still legible on the dark bar.
+        private static readonly Color AvailableLabelInk = RpgUiTheme.CardInkColor;
+        private static readonly Color UnavailableLabelInk = new Color(
+            RpgUiTheme.CardInkColor.r, RpgUiTheme.CardInkColor.g, RpgUiTheme.CardInkColor.b, 0.55f);
+
+        private static void ShowAvailability(Button button, Text label)
+        {
+            label.color = button.interactable ? AvailableLabelInk : UnavailableLabelInk;
         }
 
         private static bool CanInvoke(Button button)
