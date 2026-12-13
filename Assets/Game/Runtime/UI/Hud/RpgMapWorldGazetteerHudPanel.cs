@@ -678,6 +678,10 @@ namespace Rpg.Runtime
             }
         }
 
+        // Overview rows are often created in desktop mode before the GameView
+        // is resized; both paths must leave room for the same two text lines.
+        private float OverviewDetailBottomAnchor => _isNarrowPortraitLayout ? 0.025f : 0.04f;
+
         private void RelayoutSpawnedRows()
         {
             if (_spawnedRows.Count == 0)
@@ -703,8 +707,13 @@ namespace Rpg.Runtime
 
                 foreach (Text label in row.GetComponentsInChildren<Text>(true))
                 {
-                    label.fontSize = label.gameObject.name == "Detail"
-                        ? detailFontSize : titleFontSize;
+                    bool isDetail = label.gameObject.name == "Detail";
+                    label.fontSize = isDetail ? detailFontSize : titleFontSize;
+                    if (isDetail)
+                    {
+                        var detailRect = label.rectTransform;
+                        detailRect.anchorMin = new Vector2(detailRect.anchorMin.x, OverviewDetailBottomAnchor);
+                    }
                 }
             }
         }
@@ -828,15 +837,10 @@ namespace Rpg.Runtime
                 titleText.fontStyle = FontStyle.Bold;
                 titleText.text = title;
 
-                // The taller portrait type needs 126 logical units for the longest overview
-                // entry. Use a little more of the row's bottom padding rather than shrinking it.
-                float detailBottom = _isNarrowPortraitLayout && _activeTab == RpgMapGazetteerHudTab.RegionOverview
-                    ? 0.03f
-                    : 0.04f;
                 Text detailText = CreateText(
                     rowGo.transform,
                     "Detail",
-                    new Vector2(0.02f, detailBottom), new Vector2(0.98f, 0.50f),
+                    new Vector2(0.02f, OverviewDetailBottomAnchor), new Vector2(0.98f, 0.50f),
                     _font, detailFontSize, TextAnchor.MiddleLeft,
                     new Color(0.84f, 0.89f, 0.94f, 1f));
                 detailText.text = detail;

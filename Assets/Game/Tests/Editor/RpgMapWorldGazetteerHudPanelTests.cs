@@ -134,6 +134,8 @@ namespace Rpg.Tests.Editor
                                 Assert.IsNotEmpty(detail.text);
                                 Assert.AreEqual(36, title.fontSize);
                                 Assert.AreEqual(32, detail.fontSize);
+                                Assert.AreEqual(0.025f, detail.rectTransform.anchorMin.y, 0.001f,
+                                    "Existing desktop rows must use the same anchors as rebuilt portrait rows.");
                                 Assert.AreEqual(FontStyle.Bold, title.fontStyle);
                                 Assert.Greater(title.rectTransform.anchorMin.y, detail.rectTransform.anchorMax.y);
                             }
@@ -194,6 +196,13 @@ namespace Rpg.Tests.Editor
                     Assert.AreEqual(500f, modalRect.rect.height, 0.1f);
                     Assert.AreEqual(scopeRect.anchorMin.y, closeRect.anchorMin.y, 0.001f);
                     Assert.Less(clearRect.anchorMax.x, closeRect.anchorMin.x);
+                    foreach (Transform child in rows)
+                    {
+                        if (!child.gameObject.activeInHierarchy)
+                            continue;
+                        Assert.AreEqual(0.04f, child.Find("Detail").GetComponent<RectTransform>().anchorMin.y,
+                            0.001f, "Resizing back must restore the desktop detail inset.");
+                    }
                     RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "map-gazetteer-legacy-restored-zh", 960, 540);
                 }
             }
