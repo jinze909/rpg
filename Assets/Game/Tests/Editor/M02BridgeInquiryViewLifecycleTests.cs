@@ -159,6 +159,10 @@ namespace Rpg.Tests.Editor
             Assert.That(view.Heading.fontSize, Is.EqualTo(32));
             Assert.That(view.Narrative.fontSize, Is.EqualTo(30));
             RectTransform bodyRect = view.Narrative.rectTransform;
+            Assert.That(bodyRect.anchoredPosition.y + bodyRect.sizeDelta.y * 0.5f,
+                Is.EqualTo(668f), "Reserve room for the header without moving this top edge.");
+            Assert.That(bodyRect.sizeDelta.y, Is.EqualTo(932f),
+                "Keep headroom for the complete long English witness response.");
             var firstClue = (RectTransform)clueButtons[0].transform;
             Assert.That(bodyRect.anchoredPosition.y - bodyRect.sizeDelta.y * 0.5f,
                 Is.GreaterThan(firstClue.anchoredPosition.y + firstClue.sizeDelta.y * 0.5f),
@@ -180,11 +184,11 @@ namespace Rpg.Tests.Editor
             // Enter the archive at the same aspect: Leave must move without a resize.
             var archiveContinue = (RectTransform)view.ContinueButton.transform;
             Vector2 warehouseContinue = archiveContinue.anchoredPosition;
-            Assert.That(warehouseContinue, Is.EqualTo(new Vector2(0f, -660f)));
+            Assert.That(warehouseContinue, Is.EqualTo(new Vector2(0f, -724f)));
             view.ContinueButton.onClick.Invoke();
             Assert.That(inquiry.Location, Is.EqualTo(M02EvidenceLocation.HarborArchive));
             Assert.That(completedCount, Is.Zero);
-            Assert.That(archiveContinue.anchoredPosition, Is.EqualTo(new Vector2(0f, -394f)));
+            Assert.That(archiveContinue.anchoredPosition, Is.EqualTo(new Vector2(0f, -458f)));
             var archiveClue = (RectTransform)clueButtons[0].transform;
             float separation = archiveClue.anchoredPosition.y - archiveClue.sizeDelta.y * 0.5f -
                 (archiveContinue.anchoredPosition.y + archiveContinue.sizeDelta.y * 0.5f);
@@ -232,7 +236,7 @@ namespace Rpg.Tests.Editor
 
             // Return to portrait and keep the two archive actions adjacent.
             view.LayoutForViewportAspect(320f / 800f);
-            Assert.That(archiveContinue.anchoredPosition, Is.EqualTo(new Vector2(0f, -394f)));
+            Assert.That(archiveContinue.anchoredPosition, Is.EqualTo(new Vector2(0f, -458f)));
             view.ContinueButton.onClick.Invoke();
             Assert.That(completedCount, Is.EqualTo(1));
             Assert.That(completedEvidence, Is.EqualTo(
