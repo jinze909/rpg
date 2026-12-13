@@ -194,6 +194,7 @@ namespace Rpg.Tests.Editor
             try
             {
                 RC01ChenYanSession session = CreateSession(values);
+                RC01TestFacts.ApproveIdentityRegistration(read, write, RC01ChenYanOutcome.IssueNewReturneeName, RC01Registrar.YiLei);
                 int submissions = 0;
                 view = new RC01ChenYanView(root.transform, session, outcome =>
                 {
@@ -229,6 +230,7 @@ namespace Rpg.Tests.Editor
                 Assert.That(read(RC01ChenYanFacts.ConfirmedKey), Is.Zero);
                 Assert.That(view.NewReturneeNameButton.IsInteractable(), Is.True);
                 view.NewReturneeNameButton.onClick.Invoke();
+                view.ConfirmChenYanButton.onClick.Invoke();
                 view.RestoreLivingButton.onClick.Invoke();
 
                 Assert.That(submissions, Is.EqualTo(1));
@@ -261,17 +263,19 @@ namespace Rpg.Tests.Editor
             try
             {
                 RC01ChenYanSession session = CreateSession(values);
+                RC01TestFacts.ApproveIdentityRegistration(read, write, RC01ChenYanOutcome.RestoreLivingName);
                 int invocations = 0;
                 view = new RC01ChenYanView(root.transform, session, outcome =>
                 {
                     invocations++;
-                    Assert.That(view.RestoreLivingButton.interactable, Is.False);
-                    view.RestoreLivingButton.onClick.Invoke();
+                    Assert.That(view.ConfirmChenYanButton.interactable, Is.False);
+                    view.ConfirmChenYanButton.onClick.Invoke();
                     Assert.That(session.TrySettleRosterEntry(outcome, read, write), Is.True);
                 });
 
                 AdvanceToRosterDecision(view);
                 view.RestoreLivingButton.onClick.Invoke();
+                view.ConfirmChenYanButton.onClick.Invoke();
 
                 Assert.That(invocations, Is.EqualTo(1));
                 Assert.That(session.IsResolved, Is.True);
@@ -299,7 +303,8 @@ namespace Rpg.Tests.Editor
                 });
 
                 AdvanceToRosterDecision(view);
-                Assert.Throws<InvalidOperationException>(() => view.KeepDeadButton.onClick.Invoke());
+                view.KeepDeadButton.onClick.Invoke();
+                Assert.Throws<InvalidOperationException>(() => view.ConfirmChenYanButton.onClick.Invoke());
                 Assert.That(view.IsDisposed, Is.True);
                 Assert.DoesNotThrow(() => view.Refresh());
                 Assert.DoesNotThrow(() => view.LayoutForViewportAspect(16f / 9f));

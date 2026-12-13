@@ -61,11 +61,7 @@ namespace Rpg.Tests.Editor
                 Assert.That(winch.TryTestLift(), Is.True);
                 Assert.That(M08WorkshopDepositFacts.TryConfirm(winch, read, write), Is.True);
                 Assert.That(M08FirstWorldNoticeFacts.TryRecord(true, read, write), Is.True);
-                Assert.That(RC01ChenYanFacts.TryRecord(new RC01ChenYanRecord(
-                    RC01FerryClues.All,
-                    RC01TalkOrder.LinSuFirst,
-                    RC01ChenYanOutcome.KeepMarkedDead,
-                    linSuRegisterNoteRecorded: true), read, write), Is.True);
+                RC01TestFacts.SeedCompleted(read, write, RC01ChenYanOutcome.KeepMarkedDead);
             }
 
             Assert.That(M09BerthTableFacts.TryRecord(new M09BerthTableRecord(

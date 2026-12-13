@@ -126,6 +126,9 @@ namespace Rpg.Tests.Editor
 
                     active[M05LandingFacts.ArrivalSequenceKey] = 3;
                     staleRC01.ActiveView.KeepDeadButton.onClick.Invoke();
+                    staleRC01.ActiveView.ConfirmChenYanButton.onClick.Invoke();
+                    Assert.That(read(RC01ChenYanFacts.PendingOutcomeKey), Is.Zero);
+                    Assert.That(read(RC01ChenYanFacts.ChenYanKeepDeadConsentKey), Is.Zero);
                     Assert.That(staleRC01.IsResolved, Is.False);
                     Assert.That(staleRC01.ActiveView, Is.Not.Null);
                 }
@@ -143,6 +146,8 @@ namespace Rpg.Tests.Editor
                     Assert.That(freshRC01.TryOpen(), Is.True);
                     AdvanceRC01ToDecision(freshRC01.ActiveView);
                     freshRC01.ActiveView.KeepDeadButton.onClick.Invoke();
+                    Assert.That(freshRC01.IsResolved, Is.False);
+                    freshRC01.ActiveView.ConfirmChenYanButton.onClick.Invoke();
                     Assert.That(freshRC01.IsResolved, Is.True);
                 }
             }

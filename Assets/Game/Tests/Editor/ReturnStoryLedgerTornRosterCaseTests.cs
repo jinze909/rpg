@@ -93,9 +93,7 @@ namespace Rpg.Tests.Editor
             Assert.That(cleanSnap.RC01State, Is.EqualTo(ReturnRosterCaseState.Available));
             Assert.That(cleanSnap.RC03State, Is.EqualTo(ReturnRosterCaseState.Available));
 
-            Assert.That(RC01ChenYanFacts.TryRecord(new RC01ChenYanRecord(
-                RC01FerryClues.All, RC01TalkOrder.LinSuFirst,
-                RC01ChenYanOutcome.KeepMarkedDead, true), read, write), Is.True);
+            RC01TestFacts.SeedCompleted(read, write, RC01ChenYanOutcome.KeepMarkedDead);
 
             Assert.That(ReturnStoryLedger.TryBuildSnapshot(read, out var settledSnap), Is.True);
             Assert.That(settledSnap.RC01State, Is.EqualTo(ReturnRosterCaseState.Settled));
