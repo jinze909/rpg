@@ -1,0 +1,483 @@
+using System;
+using UnityEngine;
+using UnityEngine.EventSystems;
+
+namespace Rpg.Runtime
+{
+    /// <summary>What the M10 arrival is doing now (M10JingwanArrival).</summary>
+    public enum M10JingwanPhase
+    {
+        None = 0,
+        /// <summary>The player walks Linchao on the morning after the M09 table.</summary>
+        TownWalking = 1,
+        /// <summary>Held at the ferry notice board behind the M10 notice.</summary>
+        TownNotice = 2,
+        /// <summary>The ferry deadline card is open over the town.</summary>
+        FerryCard = 3,
+        /// <summary>The sea-crossing card, over the town the boat is leaving.</summary>
+        Crossing = 4,
+        /// <summary>The player walks the Jingwan quay (or reads one of its stops).</summary>
+        Quay = 5,
+        /// <summary>Left the town at Jiang Shen's gate for the story ledger.</summary>
+        Ledger = 6,
+        Released = 7
+    }
+
+    /// <summary>
+    /// M10 on foot. After the M09 berth table the day goes on in Linchao:
+    /// the third world notice hangs on the ferry notice board (the M10
+    /// world-notice view opens there: AtLinchaoFerry), then the Jingwan
+    /// ferry waits at the quay steps behind a deadline card (board now, or
+    /// keep walking: there is no timer; Jiang Shen's gate still opens the
+    /// story ledger). Boarding crosses the strait to the
+    /// Jingwan quay, where the registry desk stops Ruiya, Yi Lei's bench
+    /// matches her name (ThreeRecordsMatched) and the merchants' hall door
+    /// opens the M10 assembly (AtJingwanAssembly). Its Return ferries back
+    /// to Linchao.
+    ///
+    /// Presentation and scene evidence only. The owner
+    /// (M06MineCampSceneHost) keeps the campaign entry and the Makinom
+    /// store: the notice and the assembly write their own facts. The
+    /// registry visit and the matched name are in-memory scene events of
+    /// the M05 arrival this walk began in; a Continue plays them again.
+    /// </summary>
+    public sealed class M10JingwanArrival : IDisposable
+    {
+        public const string WalkName = "M10 Linchao morning";
+        public const string NoticeBoardMarker = M08LinchaoNightTown.NoticeBoardMarker;
+        /// <summary>The Jingwan ferry ties up below the quay steps.</summary>
+        public const string FerryMarker = M08LinchaoNightTown.QuayStepsMarker;
+        public const string GateMarker = LinchaoDoorCast.WestLaneDoorMarker;
+        public const string NoticeSpot = "m10.notice_board";
+        public const string FerrySpot = "m10.ferry";
+        public const string LedgerSpot = "m10.ledger";
+
+        public const string BoardGoalKey = "walk.m10.board.goal";
+        public const string BoardArriveKey = "walk.m10.board.arrive";
+        public const string FerryGoalKey = "walk.m10.ferry.goal";
+        public const string FerryArriveKey = "walk.m10.ferry.arrive";
+        public const string LedgerArriveKey = "walk.m10.ledger.arrive";
+        public const string FerryHeadingKey = "m10.ferry.heading";
+        public const string FerryBodyKey = "m10.ferry.body";
+        public const string BoardKey = "m10.ferry.board";
+        public const string NotYetKey = "m10.ferry.not_yet";
+        public const string CrossingHeadingKey = "m10.crossing.heading";
+        public const string CrossingBodyKey = "m10.crossing.body";
+        public const string LandKey = "m10.crossing.land";
+        public const string RegistryGoalKey = "m10.jingwan.goal.registry";
+        public const string BenchGoalKey = "m10.jingwan.goal.bench";
+        public const string HallGoalKey = "m10.jingwan.goal.hall";
+        public const string RegistryHeadingKey = "m10.jingwan.registry.heading";
+        public const string RegistryBodyKey = "m10.jingwan.registry.body";
+        public const string BenchHeadingKey = "m10.jingwan.bench.heading";
+        public const string BenchBodyKey = "m10.jingwan.bench.body";
+        public const string OwnNameKey = "m10.jingwan.bench.own_name";
+        public const string FamilyKey = "m10.jingwan.bench.family";
+        public const string BerthKey = "m10.jingwan.bench.berth";
+        public const string MatchedKey = "m10.jingwan.bench.matched";
+        /// <summary>A wrong comparison: the line goes to the back of the queue, retry at once.</summary>
+        public const string MismatchKey = "m10.assembly.one_name.delay";
+        public const string HallLockedKey = "m10.jingwan.hall.locked";
+        public const string PastryKey = "m10.jingwan.pastry.body";
+        public const string CloseKey = "m10.jingwan.close";
+        public const int BoardChoice = 0;
+        public const int NotYetChoice = 1;
+        /// <summary>Bench choices, in card order; only the family's names match.</summary>
+        public const int OwnNameChoice = 0, FamilyChoice = 1, BerthChoice = 2;
+
+        public const string RegistryStop = RpgJingwanQuayPlace.RegistryStop;
+        public const string BenchStop = RpgJingwanQuayPlace.BenchStop;
+        public const string HallStop = RpgJingwanQuayPlace.HallStop;
+        public const string PastryStop = RpgJingwanQuayPlace.PastryStop;
+
+        /// <summary>The player starts on the quay a few steps east of the steps (as in M08).</summary>
+        public static readonly Vector2Int SpawnOffset = M08LinchaoNightTown.SpawnOffset;
+
+        private readonly Transform parent;
+        private readonly Func<string, int> getInt;
+        private readonly Func<bool> openNotice;
+        private readonly Func<IRpgCampaignStopView> openAssembly;
+        private readonly int arrival;
+        private LinchaoTownWalk walk;
+        private RpgStoryChoiceCardView card;
+        private GameObject quayRoot;
+        private M10JingwanPhase phase;
+        private bool registryVisited;
+        private bool matched;
+        private bool disposed;
+
+        public M10JingwanPhase Phase => phase;
+        public LinchaoTownWalk Walk => walk != null ? walk : null;
+        public RpgStoryChoiceCardView ActiveCard => card != null && !card.IsDisposed ? card : null;
+        public RpgMapPlayModeController Map { get; private set; }
+        public RpgCampaignRoute Quay => Map != null ? Map.CampaignRoute : null;
+        public bool RegistryVisited => registryVisited;
+
+        private bool SameArrival => getInt(M05LandingFacts.ArrivalSequenceKey) == arrival;
+
+        public bool IsDisposed
+        {
+            get
+            {
+                if (disposed) return true;
+                switch (phase)
+                {
+                    case M10JingwanPhase.TownWalking:
+                    case M10JingwanPhase.TownNotice:
+                        return walk == null || walk.World == null || walk.World.IsDisposed;
+                    case M10JingwanPhase.FerryCard:
+                    case M10JingwanPhase.Crossing:
+                        return ActiveCard == null;
+                    case M10JingwanPhase.Quay:
+                        return Map == null || Quay == null;
+                    case M10JingwanPhase.Ledger:
+                        return false;
+                    default:
+                        return true;
+                }
+            }
+        }
+
+        /// <summary>The player has control in the town.</summary>
+        public bool IsWalkingTown => !IsDisposed && phase == M10JingwanPhase.TownWalking && !walk.HasArrived;
+        public bool IsOnQuay => !IsDisposed && phase == M10JingwanPhase.Quay;
+        public bool HasCard => !IsDisposed && (phase == M10JingwanPhase.FerryCard || phase == M10JingwanPhase.Crossing);
+        public bool IsHeldForNotice => !IsDisposed && phase == M10JingwanPhase.TownNotice;
+        public bool WantsLedger => !disposed && phase == M10JingwanPhase.Ledger;
+
+        /// <summary>
+        /// Held at the ferry notice board in the live town, in this arrival
+        /// (ReturnFinaleFlowContext.AtLinchaoFerry).
+        /// </summary>
+        public bool AtLinchaoFerry => IsHeldForNotice && SameArrival;
+
+        /// <summary>
+        /// At the merchants' hall door on the live Jingwan quay, in this
+        /// arrival (ReturnFinaleFlowContext.AtJingwanAssembly).
+        /// </summary>
+        public bool AtJingwanAssembly =>
+            IsOnQuay && SameArrival && Quay.StopHere == HallStop;
+
+        /// <summary>
+        /// Ruiya's name was matched at Yi Lei's bench in this arrival
+        /// (ReturnFinaleFlowContext.ThreeRecordsMatched). Never saved.
+        /// </summary>
+        public bool ThreeRecordsMatched => !disposed && matched && SameArrival;
+
+        public string QuayGoalKey => !registryVisited ? RegistryGoalKey : !ThreeRecordsMatched ? BenchGoalKey : HallGoalKey;
+
+        private bool NoticeRead() =>
+            M10WorldNoticeThreeFacts.TryReadForCurrentArrival(getInt, out bool read) && read;
+
+        public string TownGoalKey => NoticeRead() ? FerryGoalKey : BoardGoalKey;
+
+        private M10JingwanArrival(Transform parent, Func<string, int> getInt, Func<bool> openNotice,
+            Func<IRpgCampaignStopView> openAssembly, int arrival)
+        {
+            this.parent = parent;
+            this.getInt = getInt;
+            this.openNotice = openNotice;
+            this.openAssembly = openAssembly;
+            this.arrival = arrival;
+        }
+
+        /// <summary>
+        /// Build the morning town with the player on the quay. openNotice
+        /// opens the M10 world notice (the owner's finale entry, which reads
+        /// AtLinchaoFerry); openAssembly opens the M10 assembly at the hall
+        /// door and returns its view. Null when the voyage has no arrival or
+        /// the town cannot be built; the owner then goes on without it.
+        /// </summary>
+        public static M10JingwanArrival Begin(Transform parent, Func<string, int> getInt,
+            Func<bool> openNotice, Func<IRpgCampaignStopView> openAssembly)
+        {
+            if (parent == null) throw new ArgumentNullException(nameof(parent));
+            if (getInt == null) throw new ArgumentNullException(nameof(getInt));
+            if (openNotice == null) throw new ArgumentNullException(nameof(openNotice));
+            if (openAssembly == null) throw new ArgumentNullException(nameof(openAssembly));
+            int arrival = getInt(M05LandingFacts.ArrivalSequenceKey);
+            if (arrival < 0)
+                return null;
+            var trip = new M10JingwanArrival(parent, getInt, openNotice, openAssembly, arrival);
+            if (!trip.BuildTown())
+            {
+                trip.Dispose();
+                return null;
+            }
+            return trip;
+        }
+
+        // ------------------------------------------------------------ town
+
+        private bool BuildTown()
+        {
+            string goal = TownGoalKey;
+            walk = LinchaoTownWalk.BeginAtSpots(parent, WalkName, FerryMarker, SpawnOffset,
+                Text(goal, RpgUiLocalization.English), Text(goal, RpgUiLocalization.Chinese));
+            if (walk == null || walk.World == null)
+                return false;
+            LinchaoSquareWorld world = walk.World;
+            world.SetTimeOfDay(LinchaoTimeOfDay.Day);
+            if (world.Map.TryGetMarker(NoticeBoardMarker, out Vector2Int board))
+                walk.FaceToward(board);
+            phase = M10JingwanPhase.TownWalking;
+            RefreshSpots();
+            return true;
+        }
+
+        private void RefreshSpots()
+        {
+            if (walk == null)
+                return;
+            bool read = NoticeRead();
+            if (!read)
+                walk.AddSpot(NoticeSpot, NoticeBoardMarker, Vector2Int.zero,
+                    Text(BoardArriveKey, RpgUiLocalization.English), Text(BoardArriveKey, RpgUiLocalization.Chinese),
+                    OnNoticeBoard);
+            else
+                walk.RemoveSpot(NoticeSpot);
+            if (read)
+                walk.AddSpot(FerrySpot, FerryMarker, Vector2Int.zero,
+                    Text(FerryArriveKey, RpgUiLocalization.English), Text(FerryArriveKey, RpgUiLocalization.Chinese),
+                    OnFerry);
+            else
+                walk.RemoveSpot(FerrySpot);
+            walk.AddSpot(LedgerSpot, GateMarker, Vector2Int.zero,
+                Text(LedgerArriveKey, RpgUiLocalization.English), Text(LedgerArriveKey, RpgUiLocalization.Chinese),
+                OnLedger);
+        }
+
+        private bool ResumeTown()
+        {
+            if (walk == null || walk.World == null || walk.World.IsDisposed)
+                return false;
+            RefreshSpots();
+            string goal = TownGoalKey;
+            if (!walk.ResumeWalk(Text(goal, RpgUiLocalization.English), Text(goal, RpgUiLocalization.Chinese)))
+                return false;
+            phase = M10JingwanPhase.TownWalking;
+            return true;
+        }
+
+        private void OnNoticeBoard()
+        {
+            if (disposed || NoticeRead())
+            {
+                ResumeTown();
+                return;
+            }
+            phase = M10JingwanPhase.TownNotice;
+            FaceMarker(NoticeBoardMarker, Vector2Int.up);
+            if (!openNotice())
+                ResumeTown();
+        }
+
+        /// <summary>
+        /// The owner calls this once the notice panel the town was held
+        /// behind has closed: the walk goes on, to the ferry once it is read.
+        /// </summary>
+        public bool ContinueAfterNotice() => IsHeldForNotice && ResumeTown();
+
+        private void OnFerry()
+        {
+            if (disposed)
+                return;
+            if (!NoticeRead())
+            {
+                ResumeTown();
+                return;
+            }
+            FaceMarker(FerryMarker, Vector2Int.down);
+            phase = M10JingwanPhase.FerryCard;
+            card = new RpgStoryChoiceCardView(parent, FerryHeadingKey, FerryBodyKey,
+                (BoardKey, Board), (NotYetKey, NotYet));
+        }
+
+        private void NotYet()
+        {
+            if (disposed || phase != M10JingwanPhase.FerryCard)
+                return;
+            CloseCard();
+            ResumeTown();
+        }
+
+        private void Board()
+        {
+            if (disposed || phase != M10JingwanPhase.FerryCard)
+                return;
+            CloseCard();
+            // The town stays behind the crossing card as the boat pulls out.
+            EventSystem.current?.SetSelectedGameObject(null);
+            phase = M10JingwanPhase.Crossing;
+            card = new RpgStoryChoiceCardView(parent, CrossingHeadingKey, CrossingBodyKey, (LandKey, Land));
+        }
+
+        private void OnLedger()
+        {
+            if (disposed)
+                return;
+            FaceMarker(GateMarker, Vector2Int.up);
+            phase = M10JingwanPhase.Ledger;
+        }
+
+        /// <summary>
+        /// The owner has opened the ledger: the town goes away. Closing the
+        /// ledger begins a new walk (Begin) while M10 is still to come.
+        /// </summary>
+        public void LeaveForLedger()
+        {
+            ReleaseTown();
+            Dispose();
+        }
+
+        private void FaceMarker(string marker, Vector2Int offset)
+        {
+            LinchaoSquareWorld world = walk != null ? walk.World : null;
+            if (world != null && world.Map != null && world.Map.TryGetMarker(marker, out Vector2Int cell))
+                walk.FaceToward(cell + offset);
+        }
+
+        private void ReleaseTown()
+        {
+            LinchaoTownWalk held = walk;
+            walk = null;
+            if (!ReferenceEquals(held, null))
+                held.Release();
+        }
+
+        // ------------------------------------------------------------ quay
+
+        private void Land()
+        {
+            if (disposed || phase != M10JingwanPhase.Crossing)
+                return;
+            CloseCard();
+            ReleaseTown();
+            EventSystem.current?.SetSelectedGameObject(null);
+            try
+            {
+                quayRoot = new GameObject("M10 Jingwan quay");
+                quayRoot.transform.SetParent(parent, false);
+                Map = quayRoot.AddComponent<RpgMapPlayModeController>();
+                Map.InitializeCampaign(0, FerryBack, new RpgJingwanQuayPlace(() => QuayGoalKey));
+                // Interact away from a stop is the keyboard and pad way to
+                // the Return ferry (its button has no navigation); taking it
+                // by mistake only costs a crossing, nothing is lost.
+                Map.CampaignRoute.BindStop(RegistryStop, "m10.jingwan.stop.registry", () => IsOnQuay, OpenRegistry);
+                Map.CampaignRoute.BindStop(BenchStop, "m10.jingwan.stop.bench",
+                    () => IsOnQuay && registryVisited, OpenBench);
+                Map.CampaignRoute.BindStop(PastryStop, "m10.jingwan.stop.pastry", () => IsOnQuay, OpenPastry);
+                Map.CampaignRoute.BindStop(HallStop, "m10.jingwan.stop.hall", () => IsOnQuay, OpenHall);
+                phase = M10JingwanPhase.Quay;
+            }
+            catch (Exception error)
+            {
+                // Without the quay, go back to the Linchao ferry rather than stall.
+                Debug.LogWarning("Jingwan quay unavailable; back to the Linchao ferry: " + error);
+                FerryBack();
+            }
+        }
+
+        private IRpgCampaignStopView StopCard(string heading, string body)
+        {
+            var stop = new RpgStoryChoiceCardView(parent, heading, body, (CloseKey, CloseCard));
+            card = stop;
+            RpgLiveUiArtSkinOverhaul.SkinHierarchy(stop.Panel);
+            RpgInputAdapter.SetUiContext();
+            return stop;
+        }
+
+        private IRpgCampaignStopView OpenRegistry()
+        {
+            registryVisited = true;
+            return StopCard(RegistryHeadingKey, RegistryBodyKey);
+        }
+
+        private IRpgCampaignStopView OpenBench()
+        {
+            if (!registryVisited)
+                return null;
+            if (ThreeRecordsMatched)
+                return StopCard(BenchHeadingKey, MatchedKey);
+            var bench = new RpgStoryChoiceCardView(parent, BenchHeadingKey, BenchBodyKey,
+                (OwnNameKey, Mismatch), (FamilyKey, Match), (BerthKey, Mismatch));
+            card = bench;
+            RpgLiveUiArtSkinOverhaul.SkinHierarchy(bench.Panel);
+            RpgInputAdapter.SetUiContext();
+            return bench;
+        }
+
+        // A wrong comparison costs nothing: the same three records, again.
+        private void Mismatch() => ActiveCard?.ShowBody(MismatchKey);
+
+        private void Match()
+        {
+            if (disposed || !SameArrival)
+                return;
+            matched = true;
+            RpgStoryChoiceCardView bench = ActiveCard;
+            bench?.ShowOutcome(MatchedKey, CloseKey, CloseCard);
+            // One choice is left: the road above the panel grows to meet it.
+            if (bench != null) Quay?.Hud.RefreshCaseLayout(bench);
+        }
+
+        private IRpgCampaignStopView OpenPastry() => StopCard(null, PastryKey);
+
+        private IRpgCampaignStopView OpenHall()
+        {
+            if (!ThreeRecordsMatched)
+                return StopCard(null, HallLockedKey);
+            return openAssembly();
+        }
+
+        /// <summary>The Jingwan Return: the ferry back to Linchao, by day, at the quay steps.</summary>
+        private void FerryBack()
+        {
+            if (disposed)
+                return;
+            CloseCard();
+            ReleaseQuay();
+            if (!BuildTown())
+            {
+                Debug.LogWarning("Linchao town unavailable after the Jingwan ferry.");
+                phase = M10JingwanPhase.Released;
+                return;
+            }
+            walk.PlaceAtSpot(FerrySpot);
+        }
+
+        private void ReleaseQuay()
+        {
+            var current = Map;
+            Map = null;
+            if (current != null) current.Shutdown();
+            if (quayRoot != null) RpgUiTheme.SafeDestroyCanvas(quayRoot);
+            quayRoot = null;
+        }
+
+        // ------------------------------------------------------------ cards
+
+        private void CloseCard()
+        {
+            RpgStoryChoiceCardView closing = card;
+            card = null;
+            closing?.Dispose();
+        }
+
+        /// <summary>Lay the open card out for the screen shape.</summary>
+        public void LayoutForViewportAspect(float aspect) => ActiveCard?.LayoutForViewportAspect(aspect);
+
+        private static string Text(string key, string language) => RpgUiLocalization.Get(key, language);
+
+        public void Dispose()
+        {
+            if (disposed)
+                return;
+            disposed = true;
+            phase = M10JingwanPhase.Released;
+            CloseCard();
+            ReleaseQuay();
+            ReleaseTown();
+        }
+    }
+}

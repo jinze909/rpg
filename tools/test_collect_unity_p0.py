@@ -35,6 +35,7 @@ from collect_unity_p0 import (
     TITLE_CONTINUE_FRAMES,
     M08_NIGHT_TOWN_FRAMES,
     CAMPAIGN_MAP_FRAMES,
+    M10_JINGWAN_FRAMES,
     validate_sized_story_frames,
     validate_m06_story_frames,
     validate_m07_portrait_frames,
@@ -1508,6 +1509,8 @@ class TitleContinueFrameEvidenceTests(unittest.TestCase):
             for language in ("zh", "en"):
                 (story / f"st01-playbill-card-{language}-16x9.png").write_bytes(self.png(960, 540))
                 (story / f"st01-playbill-card-{language}-portrait.png").write_bytes(self.png(960, 2400))
+            for name, width, height in M10_JINGWAN_FRAMES:
+                (story / name).write_bytes(self.png(width, height))
             def errors():
                 return validate_sized_story_frames(evidence, CAMPAIGN_MAP_FRAMES, "Campaign map")
             self.assertEqual(errors(), [])

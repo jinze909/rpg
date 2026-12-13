@@ -174,11 +174,11 @@ namespace Rpg.Runtime
 
         // Campaign facts, inventory and saves already belong to Makinom/ORK.
         // Do not bootstrap standalone map slots, quests, or their menus here.
-        internal void InitializeCampaign(int savedTile, Action leave)
+        internal void InitializeCampaign(int savedTile, Action leave, RpgCampaignPlace place = null)
         {
             autoInitializeOnStart = false;
             Shutdown();
-            CampaignRoute = new RpgCampaignRoute(transform, savedTile, leave);
+            CampaignRoute = new RpgCampaignRoute(transform, savedTile, leave, place);
             RpgInputAdapter.SetWorldMapContext();
             _ownsWorldInputContext = true;
             _initialized = true;

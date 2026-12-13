@@ -61,14 +61,14 @@ namespace Rpg.Tests.Editor
             int goneOn = 0;
             var detour = ReturnWhiteReedDetour.TryOffer(root.transform, Read(values), writes.Write, () => goneOn++);
             Assert.That(detour, Is.Not.Null, "A fresh save can still meet the troupe.");
-            ST01PlaybillCardView card = detour.Card;
+            RpgStoryChoiceCardView card = detour.Card;
             Assert.That(card, Is.Not.Null);
             Assert.That(detour.IsActive, Is.True);
             Assert.That(detour.Map, Is.Null, "The road is only built when the player walks west.");
-            Assert.That(card.GoButton.isActiveAndEnabled && card.SkipButton.isActiveAndEnabled, Is.True);
+            Assert.That(card.Choice(ReturnWhiteReedDetour.GoChoice).isActiveAndEnabled && card.Choice(ReturnWhiteReedDetour.SkipChoice).isActiveAndEnabled, Is.True);
 
-            card.SkipButton.onClick.Invoke();
-            card.SkipButton.onClick.Invoke();
+            card.Choice(ReturnWhiteReedDetour.SkipChoice).onClick.Invoke();
+            card.Choice(ReturnWhiteReedDetour.SkipChoice).onClick.Invoke();
             Assert.That(goneOn, Is.EqualTo(1), "Missing the show goes on to Lu Jun exactly once.");
             Assert.That(writes.Keys, Is.Empty, "Missing the show is not a saved fact.");
             Assert.That(detour.IsActive, Is.False);
@@ -83,14 +83,14 @@ namespace Rpg.Tests.Editor
             {
                 var values = new Dictionary<string, int>();
                 var detour = ReturnWhiteReedDetour.TryOffer(root.transform, Read(values), (k, v) => values[k] = v, () => { });
-                ST01PlaybillCardView card = detour.Card;
+                RpgStoryChoiceCardView card = detour.Card;
                 RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                 Assert.That(card.Heading.text, Is.EqualTo("第二天傍晚 · 一张戏单"));
                 Assert.That(card.Body.text, Does.Contain("柳翎主演").And.Contain("只演这一晚"));
-                Assert.That(card.SkipButton.GetComponentInChildren<Text>().text, Does.Contain("错过今晚的戏"));
+                Assert.That(card.Choice(ReturnWhiteReedDetour.SkipChoice).GetComponentInChildren<Text>().text, Does.Contain("错过今晚的戏"));
                 RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                 Assert.That(card.Body.text, Does.Contain("this one night"));
-                Assert.That(card.SkipButton.GetComponentInChildren<Text>().text, Does.Contain("Miss Tonight's Show"));
+                Assert.That(card.Choice(ReturnWhiteReedDetour.SkipChoice).GetComponentInChildren<Text>().text, Does.Contain("Miss Tonight's Show"));
                 detour.Dispose();
             }
             finally
@@ -198,7 +198,7 @@ namespace Rpg.Tests.Editor
                 // The next day at dusk, by the warehouse door.
                 ReturnWhiteReedDetour detour = opening.ActiveWhiteReedDetour;
                 Assert.That(detour, Is.Not.Null, "The playbill follows Qi Que's night.");
-                ST01PlaybillCardView card = detour.Card;
+                RpgStoryChoiceCardView card = detour.Card;
                 Assert.That(card, Is.Not.Null);
                 LinchaoTownWalk town = opening.ActiveSceneBackdrop;
                 Assert.That(town, Is.Not.Null, "The town stays behind the playbill.");
@@ -210,7 +210,7 @@ namespace Rpg.Tests.Editor
                 ContinueFromPause(opening);
                 Assert.That(opening.IsStoryPaused, Is.False);
 
-                card.GoButton.onClick.Invoke();
+                card.Choice(ReturnWhiteReedDetour.GoChoice).onClick.Invoke();
                 Assert.That(opening.ActiveSceneBackdrop, Is.Null, "The road replaces the town.");
                 RpgMapPlayModeController map = detour.Map;
                 Assert.That(map, Is.Not.Null);

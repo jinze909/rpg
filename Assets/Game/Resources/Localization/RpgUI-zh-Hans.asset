@@ -10694,6 +10694,146 @@ MonoBehaviour:
     m_Localized: "去海边找陆钧（错过今晚的戏）"
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955270008
+    m_Localized: "去渡口看告示。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270009
+    m_Localized: "渡口告示栏。按 {0}／手柄 A 看新贴的告示。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270010
+    m_Localized: "上渡船去镜湾。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270011
+    m_Localized: "去镜湾的渡船。按 {0}／手柄 A 上船。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270012
+    m_Localized: "姜婶家院门。按 {0}／手柄 A 翻开名册。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270013
+    m_Localized: "去镜湾"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270014
+    m_Localized: "会盟一开，没办完的名册案就带不上桌了，那几行只记“下落待查”。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270015
+    m_Localized: "上船，去镜湾"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270016
+    m_Localized: "还有事要办"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270017
+    m_Localized: "北渡海峡"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270018
+    m_Localized: "渡船往北走了一上午。雾从船舷边散开，镜湾的桅杆一排一排地冒出来。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270019
+    m_Localized: "上岸"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270020
+    m_Localized: "去登记台。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270021
+    m_Localized: "帮伊蕾对名字。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270022
+    m_Localized: "进商会大厅。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270023
+    m_Localized: "镜湾泊位"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270024
+    m_Localized: "镜湾码头"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270025
+    m_Localized: "商会大厅"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270026
+    m_Localized: "坐渡船回临潮"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270027
+    m_Localized: "坐渡船回临潮  {0} / A"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270028
+    m_Localized: "登记台"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270029
+    m_Localized: "伊蕾的长凳"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270030
+    m_Localized: "商会大厅"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270031
+    m_Localized: "点心铺"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270032
+    m_Localized: "登记台"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270033
+    m_Localized: "书记员顺着名单往下划，停在蕊亚那一行：东岸的写法和登船簿对不上。“对上之前，她先在外面等。伊蕾在大厅旁那条长凳上核名字。”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270034
+    m_Localized: "三份记录"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270035
+    m_Localized: "接应名单和登船簿上，她的名字是两种写法。蕊亚把自己和家里每个人的名字，一个音一个音念了一遍。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270036
+    m_Localized: "比她本人的名字"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270037
+    m_Localized: "比全家人的名字"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270038
+    m_Localized: "比登船铺位号"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270039
+    m_Localized: "对上了。伊蕾拿起印章。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270040
+    m_Localized: "伊蕾：“名字还没对上，进去也是空手。”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270041
+    m_Localized: "祁雀：“这里的甜点贵三倍，我买。”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270042
+    m_Localized: "继续"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
