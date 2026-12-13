@@ -98,5 +98,16 @@ class InventoryTest(unittest.TestCase):
         self.assertEqual(len(found["M02BridgeInquiryView.cs"]), 1, found)
         self.assertIn('"Old keeper", "老守桥人", "守桥老人"', found["M02BridgeInquiryView.cs"][0])
 
+    def test_m02_qi_que_night_keeps_only_speaker_tokens_inline(self):
+        # The dock warehouse night copy lives in tools/localization/strings/m02_qi_que_night.json.
+        found = {}
+        for name in ("M02QiQueNight.cs", "M02QiQueNightView.cs"):
+            path = inv.ROOT / "Assets/Game/Runtime/Story/Main/M02" / name
+            found[name] = [line.strip() for line in path.read_text(encoding="utf-8").splitlines()
+                           if inv.LITERAL.search(line) and not line.strip().startswith("//")]
+        self.assertEqual(found["M02QiQueNight.cs"], [])
+        self.assertEqual(len(found["M02QiQueNightView.cs"]), 1, found)
+        self.assertIn('"Qi Que", "祁雀"', found["M02QiQueNightView.cs"][0])
+
 if __name__ == "__main__":
     unittest.main()
