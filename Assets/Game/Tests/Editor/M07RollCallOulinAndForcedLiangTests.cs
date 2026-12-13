@@ -138,8 +138,12 @@ namespace Rpg.Tests.Editor
                         string castOffZh = PageText(view, RpgUiLocalization.Chinese);
                         string castOffEn = PageText(view, RpgUiLocalization.English);
                         Assert.That(HasCjk(castOffEn), Is.False);
-                        Assert.That(castOffZh, Does.Contain("下一班我来接"));
-                        Assert.That(castOffEn, Does.Contain("I'll come back for you on the next run."));
+                        Assert.That(view.Session.DockCapacity.IsKnown, Is.True);
+                        Assert.That(view.Session.DockCapacity.BerthShortfall, Is.Zero);
+                        Assert.That(view.Session.HasVerifiedNextBoatWaiters, Is.False,
+                            "The confirmed plan has 8 returnees and 10 ready berths.");
+                        Assert.That(castOffZh, Does.Not.Contain("下一班我来接"));
+                        Assert.That(castOffEn, Does.Not.Contain("I'll come back for you on the next run."));
 
                         if (choice == M07LiangChoice.ForcedToBoard)
                         {

@@ -461,6 +461,20 @@ namespace Rpg.Editor
             ("m02.harbor_desk.action.transfer_list", "Agree to check the transfer list", "答应替他核移交名单"),
             ("m02.harbor_desk.action.discussed", " (discussed)", "（已谈）"),
             ("m02.harbor_desk.leave", "Leave the harbor office", "离开港务署"),
+            ("m02.missing_return.declined", "The front hall has emptied; only Han Qiao's lamp is still lit.\nHe looks up from the grain ledger, sees it is you, and looks back down.\nHan Qiao: \"You've made up your own mind about your papers. I won't change that for you. It's dark. Go and get some rest.\"", "前厅的人散尽了，只有韩峤屋里还亮着灯。\n他从粮册上抬起眼，见是你，又低下头去。\n韩峤：“户籍的事，你自己拿了主意，我这儿不替你改。天黑了，早些回去歇着。”"),
+            ("m02.missing_return.approved", "He writes a line on the petition and stamps it. The seal paste is red, and he presses down hard.\nHan Qiao: \"The sum stays on the harbor ledger for now. Aunt Jiang's twelve years of pension, we settle in full around the summit.\"\nHan Qiao: \"Show it at the official dock and they'll fit out a ship for you.\"", "他在申请上写了一行字，盖了印。印泥是红的，按得很重。\n韩峤：“这笔数先挂在港务署的账上。姜婶这十二年的抚恤，等会盟前后再一并清算。”\n韩峤：“拿给船坞看，他们就给你备船。”"),
+            ("m02.missing_return.no_grounds", "You hand him the petition. \"Register me as missing-return. Aunt Jiang's twelve years of pension can be settled bit by bit.\"\nHan Qiao slides it under his paperweight and leaves the brush where it lies.\nHan Qiao: \"I'll keep it on file until the time is right. No grounds I can annotate, and you haven't agreed to check the list. What would I sign it on?\"", "你把申请递过去：“把我登记为失踪归还。姜婶那十二年的抚恤，慢慢清算。”\n韩峤把申请压在镇纸底下，没有提笔。\n韩峤：“申请我收着，等条件成熟再说。没有能批注的凭据，名单你也没答应替我核，我拿什么批？”"),
+            ("m02.missing_return.report_draft", "You lay the copy of the battle report draft on his desk, open, the signature facing him. \"Register me as missing-return. Aunt Jiang's twelve years of pension can be settled bit by bit, as late compensation.\"\nHan Qiao looks down and sees his own name.\nHe doesn't pick the page up, and he doesn't push it away. The room is so quiet you can hear the tide climbing the stone steps outside, one step at a time.\nHe is silent a moment, longer than you expected.\nHan Qiao: \"...Very well.\"", "你把战报底稿的副本放在桌上，摊开，署名朝着他：“把我登记为失踪归还。姜婶那十二年的抚恤，作为迟到的补偿，慢慢清算。”\n韩峤低头，看见自己的署名。\n他没有去拿那张纸，也没有把它推开。屋里很静，能听见外面的潮水一层一层往石阶上爬。\n他沉默了片刻，片刻比你想的长。\n韩峤：“……可以。”"),
+            ("m02.missing_return.list_check", "You hand him the petition. \"Register me as missing-return. Aunt Jiang's twelve years of pension can be settled bit by bit.\"\nHan Qiao opens the transfer list he showed you earlier and lays it beside the petition.\nHan Qiao: \"Then I'm counting on you to check that list.\"\nHe studies you a moment, then wets his brush.", "你把申请递过去：“把我登记为失踪归还。姜婶那十二年的抚恤，慢慢清算。”\n韩峤翻开先前给你看的那份移交名册，按在申请旁边。\n韩峤：“那份名单就托你核了。”\n他看了你一会儿，把笔蘸饱了墨。"),
+            ("m02.missing_return.arrival", "It is dark now. The corridor has nearly emptied; only Han Qiao's room is still lit.", "天已经暗了。长廊上的人散得差不多，只有韩峤的屋里还亮着灯。"),
+            ("m02.missing_return.carried.report_draft", "\nThe copy of the battle report draft is inside your coat; its corner presses against your chest.", "\n战报底稿的副本揣在你怀里，纸角硌着胸口。"),
+            ("m02.missing_return.carried.warrant", "\nThe ransom warrant is still folded inside your coat.", "\n那份赎人文书还折在你怀里。"),
+            ("m02.missing_return.carried.empty_handed", "\nYou come empty-handed, with only something to say.", "\n你两手空空，只带着一句话来。"),
+            ("m02.missing_return.han_qiao_looks_up", "\nHan Qiao looks up from the grain ledger.\nHan Qiao: \"This late? What is it?\"", "\n韩峤从粮册上抬起头。\n韩峤：“这么晚了，还有事？”"),
+            ("m02.missing_return.title", "HARBOR OFFICE · THE LIT WINDOW", "港务署前厅 · 亮着的灯"),
+            ("m02.missing_return.request", "\"Register me as missing-return.\"", "“把我登记为失踪归还。”"),
+            ("m02.missing_return.stamp", "Watch him sign and stamp", "看他批注、盖印"),
+            ("m02.missing_return.leave", "Leave the harbor office", "离开港务署"),
         };
 
         public static void Prepare()

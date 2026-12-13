@@ -71,6 +71,15 @@ namespace Rpg.Tests.Editor
                         Assert.GreaterOrEqual(studyButton.rect.width * nativeScale, 44f, child.name);
                         Assert.LessOrEqual(studyBtnText.preferredHeight,
                             studyBtnText.rectTransform.rect.height + 1f, studyBtnText.text);
+                        if (studyButton.GetComponent<Button>().interactable)
+                        {
+                            StringAssert.StartsWith("研读\n+", studyBtnText.text);
+                            StringAssert.EndsWith("盐银", studyBtnText.text);
+                            var generator = new TextGenerator();
+                            Assert.IsTrue(generator.Populate(studyBtnText.text,
+                                studyBtnText.GetGenerationSettings(studyBtnText.rectTransform.rect.size)));
+                            Assert.AreEqual(2, generator.lineCount, "Action and reward should each fit one line.");
+                        }
                         Assert.AreEqual(FontStyle.Bold, rowTitle.fontStyle, child.name);
                         StringAssert.Contains("弱点：", rowDetail.text);
                         StringAssert.Contains("推荐补给：", rowDetail.text);
