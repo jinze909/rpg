@@ -88,6 +88,25 @@ namespace Rpg.Runtime
             return true;
         }
 
+        /// <summary>
+        /// A runtime bridge (a story skirmish) borrows the saved ORK assets of
+        /// a scene bridge and stands on its own anchors. Only before Start.
+        /// </summary>
+        internal bool TryAdoptSceneAssets(OrkPartyBridge template, Transform leaderActor, Transform enemyActor)
+        {
+            if (template == null || template == this || leaderActor == null || enemyActor == null ||
+                registrationStarted || template.playerFaction == null || template.enemyFaction == null ||
+                template.defaultCombatant == null || template.turnBasedBattleSystem == null)
+                return false;
+            leader = leaderActor;
+            primaryEnemyActor = enemyActor;
+            playerFaction = template.playerFaction;
+            enemyFaction = template.enemyFaction;
+            defaultCombatant = template.defaultCombatant;
+            turnBasedBattleSystem = template.turnBasedBattleSystem;
+            return true;
+        }
+
         protected virtual bool CustomFormationActive => false;
         protected virtual string DefaultAllyLabel => null;
         protected virtual string DefaultEnemyLabel => null;

@@ -1,0 +1,323 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using GamingIsLove.Makinom;
+using GamingIsLove.ORKFramework;
+using NUnit.Framework;
+using Rpg.Runtime;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.TestTools;
+
+namespace Rpg.Tests.Editor
+{
+    /// <summary>
+    /// RC-05's mountain-trail skirmish (docs/gameplay/STORY_ENCOUNTERS.md):
+    /// the morning standoff, the avoidable ORK fight, and the one fact it
+    /// may write. The PlayMode tests drive commands through the director,
+    /// not through clicks: they prove the ORK result, not that a player
+    /// finds it.
+    /// </summary>
+    public sealed class RC05MountainSkirmishTests
+    {
+        private const int You = RC05MountainSkirmish.You;
+        private const int Hao = RC05MountainSkirmish.HaoLie;
+        private const int Zheng = RC05MountainSkirmish.ZhengYuan;
+        private const int Lead = RC05MountainSkirmish.LeadBailiff;
+        private const int A = RC05MountainSkirmish.BailiffA;
+        private const int B = RC05MountainSkirmish.BailiffB;
+
+        private static Func<string, int> Reader(Dictionary<string, int> values) =>
+            key => values.TryGetValue(key, out int value) ? value : 0;
+
+        private static RC05ThirdSquadHost OpenAtStandoff(Transform parent, Dictionary<string, int> values)
+        {
+            RC05ThirdSquadViewHostTests.SeedM08RosterCasesAvailable(values);
+            var host = new RC05ThirdSquadHost(parent, () => true, () => false, () => true,
+                () => true, () => true, () => false, Reader(values), (k, v) => values[k] = v);
+            Assert.That(host.TryOpen(), Is.True);
+            var view = host.ActiveView;
+            view.ObserveRollCallButton.onClick.Invoke();
+            view.DeliverSaltGrainButton.onClick.Invoke();
+            view.ProceedTalksButton.onClick.Invoke();
+            Assert.That(host.Session.Stage, Is.EqualTo(RC05Stage.MillMeeting));
+            Assert.That(view.AtStandoff, Is.True);
+            Assert.That(view.GuardSaltButton.gameObject.activeSelf, Is.True);
+            Assert.That(view.ProceedTalksButton.gameObject.activeSelf, Is.True);
+            return host;
+        }
+
+        [Test]
+        public void HearingThemOutSkipsTheFightAndRecordsNoSkirmish()
+        {
+            var root = new GameObject("RC05 standoff talk");
+            var values = new Dictionary<string, int>();
+            RC05ThirdSquadHost host = null;
+            try
+            {
+                host = OpenAtStandoff(root.transform, values);
+                host.ActiveView.ProceedTalksButton.onClick.Invoke();
+                Assert.That(host.ActiveSkirmish, Is.Null);
+                Assert.That(host.Session.Stage, Is.EqualTo(RC05Stage.ThreePartyDecision));
+                Assert.That(host.Session.SkirmishOccurred, Is.False);
+                host.ActiveView.CivilianPardonButton.onClick.Invoke();
+                Assert.That(host.IsResolved, Is.True);
+                Assert.That(values[RC05ThirdSquadFacts.SkirmishKey], Is.EqualTo(0));
+            }
+            finally
+            {
+                host?.Dispose();
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
+        public void WithoutAnOrkSceneTheFightIsUnavailableAndBackingOffRecordsNoSkirmish()
+        {
+            EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            var root = new GameObject("RC05 standoff without ORK");
+            var values = new Dictionary<string, int>();
+            RC05ThirdSquadHost host = null;
+            try
+            {
+                host = OpenAtStandoff(root.transform, values);
+                var caseView = host.ActiveView;
+                LogAssert.Expect(LogType.Warning, new System.Text.RegularExpressions.Regex("Story skirmish unavailable"));
+                caseView.GuardSaltButton.onClick.Invoke();
+                RC05MountainSkirmish skirmish = host.ActiveSkirmish;
+                Assert.That(skirmish, Is.Not.Null);
+                Assert.That(caseView.SkirmishActive, Is.True);
+                Assert.That(caseView.Panel.gameObject.activeInHierarchy, Is.False, "The fight panel replaces the case panel.");
+                Assert.That(skirmish.Runner.Phase, Is.EqualTo(RpgSkirmishPhase.Unavailable));
+                Assert.That(skirmish.View.Commands[0].gameObject.activeSelf, Is.True);
+                Assert.That(skirmish.View.Commands[1].gameObject.activeSelf, Is.False);
+
+                skirmish.View.Commands[0].onClick.Invoke(); // step back and hear them out
+                Assert.That(skirmish.IsDisposed, Is.True);
+                Assert.That(host.ActiveSkirmish, Is.Null);
+                Assert.That(caseView.Panel.gameObject.activeInHierarchy, Is.True);
+                Assert.That(host.Session.Stage, Is.EqualTo(RC05Stage.ThreePartyDecision));
+                Assert.That(host.Session.SkirmishOccurred, Is.False);
+                caseView.ContinueSmugglingButton.onClick.Invoke();
+                Assert.That(values[RC05ThirdSquadFacts.SkirmishKey], Is.EqualTo(0));
+            }
+            finally
+            {
+                host?.Dispose();
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        // ---- Real ORK -------------------------------------------------------
+
+        private static IEnumerator EnterBootstrap()
+        {
+            EditorSceneManager.OpenScene("Assets/Game/Scenes/Bootstrap.unity", OpenSceneMode.Single);
+            yield return new EnterPlayMode(expectDomainReload: true);
+            double deadline = EditorApplication.timeSinceStartup + 30;
+            while ((!Maki.Initialized || !ORK.Initialized) && EditorApplication.timeSinceStartup < deadline)
+                yield return null;
+            Assert.That(Maki.Initialized && ORK.Initialized, Is.True);
+        }
+
+        private static IEnumerator WaitFor(Func<bool> done, double seconds, string what)
+        {
+            double deadline = EditorApplication.timeSinceStartup + seconds;
+            while (!done() && EditorApplication.timeSinceStartup < deadline)
+                yield return null;
+            Assert.That(done(), Is.True, "Timed out waiting for " + what);
+        }
+
+        private static RpgSkirmishCommand WinningLine(RpgSkirmishRules rules, RpgSkirmishState state, int ally)
+        {
+            RpgSkirmishCommand[] plan;
+            if (state.Round == 0)
+                plan = new[] { RpgSkirmishCommand.Strike(A), RpgSkirmishCommand.Strike(A), RpgSkirmishCommand.Special(B) };
+            else if (state.Round == 1)
+                plan = new[] { RpgSkirmishCommand.Strike(B), RpgSkirmishCommand.Strike(B), RpgSkirmishCommand.Strike(Lead) };
+            else
+                plan = new[] { RpgSkirmishCommand.Strike(Lead), RpgSkirmishCommand.Strike(Lead), RpgSkirmishCommand.Strike(Lead) };
+            return plan[ally];
+        }
+
+        /// <summary>Commits each standing ally's command as ORK asks for it, until ORK ends the fight.</summary>
+        private static IEnumerator Fight(RpgSkirmishRunner runner,
+            Func<RpgSkirmishRules, RpgSkirmishState, int, RpgSkirmishCommand> line, int maxRounds)
+        {
+            RpgSkirmishOrkDirector director = runner.Director;
+            int startRound = director.State.Round;
+            while (runner.Phase == RpgSkirmishPhase.Fighting && director.State.Round - startRound < maxRounds)
+            {
+                double deadline = EditorApplication.timeSinceStartup + 30;
+                while (runner.Phase == RpgSkirmishPhase.Fighting && director.ChoosingAlly < 0 &&
+                       EditorApplication.timeSinceStartup < deadline)
+                    yield return null;
+                if (runner.Phase != RpgSkirmishPhase.Fighting) break;
+                int ally = director.ChoosingAlly;
+                Assert.That(ally, Is.GreaterThanOrEqualTo(0), "ORK never asked the party for a command in " + director.State);
+                RpgSkirmishCommand command = line(director.Rules, director.State, ally);
+                Assert.That(director.TryCommit(ally, command), Is.True, $"ORK refused {command} for ally {ally}");
+                yield return null;
+            }
+            Assert.That(director.DesyncCount, Is.Zero, "ORK HP must equal the rules after every round.");
+            Assert.That(director.FallbackCount, Is.Zero, "No native enemy action may replace a telegraphed beat.");
+        }
+
+        private static void AssertOrkHolds(RpgSkirmishOrkDirector director, RpgSkirmishState state)
+        {
+            for (int i = 0; i < state.AllyCount; i++)
+                Assert.That(RpgSkirmishOrkDirector.Hp(director.Ally(i)), Is.EqualTo(state.AllyHp(i)), "ally " + i);
+            for (int i = 0; i < state.EnemyCount; i++)
+                Assert.That(RpgSkirmishOrkDirector.Hp(director.Enemy(i)), Is.EqualTo(state.EnemyHp(i)), "enemy " + i);
+        }
+
+        private static void Capture(RpgSkirmishView view, string stage)
+        {
+            Canvas canvas = view.Panel.GetComponentInParent<Canvas>();
+            foreach (string language in new[] { RpgUiLocalization.Chinese, RpgUiLocalization.English })
+            {
+                RpgUiLocalization.SetLanguage(language);
+                string suffix = language == RpgUiLocalization.Chinese ? "zh" : "en";
+                view.LayoutForViewportAspect(16f / 9f);
+                view.Refresh();
+                Canvas.ForceUpdateCanvases();
+                RpgFrameCapture.CaptureOverlayCanvasAt(canvas, $"rc05-skirmish-{stage}-{suffix}-16x9", 960, 540);
+                view.LayoutForViewportAspect(450f / 1000f);
+                view.Refresh();
+                Canvas.ForceUpdateCanvases();
+                RpgFrameCapture.CaptureOverlayCanvasAt(canvas, $"rc05-skirmish-{stage}-{suffix}-portrait", 450, 1000);
+            }
+            view.LayoutForViewportAspect(16f / 9f);
+        }
+
+        private static List<int> PartyExperience(Group group)
+        {
+            var result = new List<int>();
+            if (group == null) return result;
+            foreach (Combatant member in group.GetGroup())
+                result.Add(member == null ? -1 : member.Status[OrkPartyBridge.ExperienceStatus].GetValue());
+            return result;
+        }
+
+        [UnityTest]
+        public IEnumerator GuardingTheSaltIsAnOrkFightThatOnlyRecordsTheSkirmish()
+        {
+            yield return EnterBootstrap();
+            var root = new GameObject("RC05 skirmish ORK");
+            var values = new Dictionary<string, int>();
+            string language = RpgUiLocalization.Language;
+            Group previous = ORK.Game.PlayerHandler.GetGroup(0);
+            List<int> experience = PartyExperience(previous);
+            RC05ThirdSquadHost host = null;
+            try
+            {
+                host = OpenAtStandoff(root.transform, values);
+                var caseView = host.ActiveView;
+                caseView.GuardSaltButton.onClick.Invoke();
+                RC05MountainSkirmish skirmish = host.ActiveSkirmish;
+                Assert.That(skirmish, Is.Not.Null);
+                RpgSkirmishRunner runner = skirmish.Runner;
+                yield return WaitFor(() => runner.Phase != RpgSkirmishPhase.Loading, 45, "the ORK party");
+                Assert.That(runner.Phase, Is.EqualTo(RpgSkirmishPhase.Fighting), runner.Error);
+                yield return WaitFor(() => runner.Director.ChoosingAlly >= 0, 30, "the first chooser");
+                AssertOrkHolds(runner.Director, runner.Rules.Initial());
+                Assert.That(skirmish.View.EnemyLine(A), Does.Contain("3"));
+                Assert.That(skirmish.View.Commands[0].gameObject.activeSelf, Is.True);
+                Capture(skirmish.View, "opening");
+
+                yield return Fight(runner, WinningLine, 6);
+                yield return WaitFor(() => runner.Phase != RpgSkirmishPhase.Fighting, 20, "ORK to end the fight");
+                Assert.That(runner.Phase, Is.EqualTo(RpgSkirmishPhase.Won));
+                Assert.That(runner.Director.History.Count, Is.EqualTo(3));
+                AssertOrkHolds(runner.Director, runner.Director.State);
+                Assert.That(runner.Director.State.AllyHp(Hao), Is.EqualTo(4));
+                Assert.That(ORK.Game.Combatants.GetInBattle(), Is.Empty);
+                Assert.That(ORK.Game.PlayerHandler.GetGroup(0), Is.SameAs(previous), "ORK saves the story's own party.");
+                CollectionAssert.AreEqual(experience, PartyExperience(previous), "The skirmish grants no experience.");
+                Capture(skirmish.View, "won");
+
+                skirmish.View.Commands[0].onClick.Invoke(); // go on
+                Assert.That(skirmish.IsDisposed, Is.True);
+                Assert.That(host.Session.Stage, Is.EqualTo(RC05Stage.ThreePartyDecision));
+                Assert.That(host.Session.SkirmishOccurred, Is.True);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                Assert.That(caseView.Body.text, Does.Contain("山路上那一仗打完"));
+                caseView.CivilianPardonButton.onClick.Invoke();
+                Assert.That(host.IsResolved, Is.True);
+                Assert.That(values[RC05ThirdSquadFacts.SkirmishKey], Is.EqualTo(1));
+                Assert.That(values.ContainsKey(RC02ZhengYuanFacts.RealZhengYuanFoundKey) &&
+                    values[RC02ZhengYuanFacts.RealZhengYuanFoundKey] != 0, Is.False,
+                    "Winning the fight verifies nobody.");
+                yield return null;
+                Assert.That(UnityEngine.Object.FindAnyObjectByType<RpgStoryBattleBridge>(), Is.Null);
+            }
+            finally
+            {
+                RpgUiLocalization.SetLanguage(language);
+                host?.Dispose();
+                UnityEngine.Object.Destroy(root);
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator ALostFightRetriesFromItsOpeningAndLeavingRestoresTheParty()
+        {
+            yield return EnterBootstrap();
+            var root = new GameObject("RC05 skirmish ORK retry");
+            var values = new Dictionary<string, int>();
+            string language = RpgUiLocalization.Language;
+            Group previous = ORK.Game.PlayerHandler.GetGroup(0);
+            RC05ThirdSquadHost host = null;
+            try
+            {
+                host = OpenAtStandoff(root.transform, values);
+                host.ActiveView.GuardSaltButton.onClick.Invoke();
+                RC05MountainSkirmish skirmish = host.ActiveSkirmish;
+                RpgSkirmishRunner runner = skirmish.Runner;
+                yield return WaitFor(() => runner.Phase != RpgSkirmishPhase.Loading, 45, "the ORK party");
+                Assert.That(runner.Phase, Is.EqualTo(RpgSkirmishPhase.Fighting), runner.Error);
+
+                yield return Fight(runner, (rules, state, ally) =>
+                    RpgSkirmishRulesTests.PassiveCommands(rules, state)[ally], 30);
+                yield return WaitFor(() => runner.Phase != RpgSkirmishPhase.Fighting, 20, "ORK to end the fight");
+                Assert.That(runner.Phase, Is.EqualTo(RpgSkirmishPhase.Lost));
+                Assert.That(ORK.Game.PlayerHandler.GetGroup(0), Is.SameAs(previous));
+                Assert.That(skirmish.View.Commands[0].gameObject.activeSelf, Is.True, "Try again");
+                Assert.That(skirmish.View.Commands[1].gameObject.activeSelf, Is.True, "Step back");
+                Capture(skirmish.View, "lost");
+
+                skirmish.View.Commands[0].onClick.Invoke(); // try again
+                yield return WaitFor(() => runner.Phase == RpgSkirmishPhase.Fighting, 30, "the retry");
+                Assert.That(runner.Attempts, Is.EqualTo(2));
+                Assert.That(runner.Director.State, Is.EqualTo(runner.Rules.Initial()));
+                Assert.That(runner.Director.LastStep, Is.Null);
+                yield return WaitFor(() => runner.Director.ChoosingAlly >= 0, 30, "the first chooser of the retry");
+                AssertOrkHolds(runner.Director, runner.Rules.Initial());
+
+                // Leaving mid-fight ends the ORK battle and hands the party back.
+                host.Dispose();
+                host = null;
+                Assert.That(skirmish.IsDisposed, Is.True);
+                yield return null;
+                Assert.That(ORK.Game.Combatants.GetInBattle(), Is.Empty);
+                Assert.That(ORK.Game.PlayerHandler.GetGroup(0), Is.SameAs(previous));
+                Assert.That(values.ContainsKey(RC05ThirdSquadFacts.SkirmishKey) &&
+                    values[RC05ThirdSquadFacts.SkirmishKey] != 0, Is.False);
+            }
+            finally
+            {
+                RpgUiLocalization.SetLanguage(language);
+                host?.Dispose();
+                UnityEngine.Object.Destroy(root);
+            }
+        }
+
+        [UnityTearDown]
+        public IEnumerator ExitPlay()
+        {
+            if (EditorApplication.isPlaying)
+                yield return new ExitPlayMode();
+        }
+    }
+}

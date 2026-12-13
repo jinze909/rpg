@@ -5659,6 +5659,218 @@ MonoBehaviour:
     m_Key: rc01.white_reed.map_label
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955268745
+    m_Key: battle.skirmish.heading
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268746
+    m_Key: battle.skirmish.hp
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268747
+    m_Key: battle.skirmish.intent.hit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268748
+    m_Key: battle.skirmish.intent.rally
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268749
+    m_Key: battle.skirmish.intent.screened
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268750
+    m_Key: battle.skirmish.down.enemy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268751
+    m_Key: battle.skirmish.down.ally
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268752
+    m_Key: battle.skirmish.your_turn
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268753
+    m_Key: battle.skirmish.prompt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268754
+    m_Key: battle.skirmish.strike
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268755
+    m_Key: battle.skirmish.special.cover
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268756
+    m_Key: battle.skirmish.special.count_off
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268757
+    m_Key: battle.skirmish.special.call_out
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268758
+    m_Key: battle.skirmish.special.resting
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268759
+    m_Key: battle.skirmish.pick.strike
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268760
+    m_Key: battle.skirmish.pick.cover
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268761
+    m_Key: battle.skirmish.pick.call_out
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268762
+    m_Key: battle.skirmish.target.strike
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268763
+    m_Key: battle.skirmish.back
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268764
+    m_Key: battle.skirmish.committed.strike
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268765
+    m_Key: battle.skirmish.committed.cover
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268766
+    m_Key: battle.skirmish.committed.call_out
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268767
+    m_Key: battle.skirmish.waiting
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268768
+    m_Key: battle.skirmish.continue
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268769
+    m_Key: battle.skirmish.retry
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268770
+    m_Key: battle.skirmish.unavailable
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268771
+    m_Key: battle.skirmish.log.separator
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268772
+    m_Key: battle.skirmish.log.cover
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268773
+    m_Key: battle.skirmish.log.count_off
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268774
+    m_Key: battle.skirmish.log.call_out
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268775
+    m_Key: battle.skirmish.log.strike
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268776
+    m_Key: battle.skirmish.log.strike_screened
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268777
+    m_Key: battle.skirmish.log.wasted
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268778
+    m_Key: battle.skirmish.log.rally
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268779
+    m_Key: battle.skirmish.log.hit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268780
+    m_Key: battle.skirmish.log.hit_covered
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268781
+    m_Key: battle.skirmish.log.missed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268782
+    m_Key: battle.skirmish.log.stand_down
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268783
+    m_Key: rc05.skirmish.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268784
+    m_Key: rc05.skirmish.objective
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268785
+    m_Key: rc05.skirmish.unit.you
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268786
+    m_Key: rc05.skirmish.unit.hao_lie
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268787
+    m_Key: rc05.skirmish.unit.zheng_yuan
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268788
+    m_Key: rc05.skirmish.unit.lead_bailiff
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268789
+    m_Key: rc05.skirmish.unit.bailiff_a
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268790
+    m_Key: rc05.skirmish.unit.bailiff_b
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268791
+    m_Key: rc05.skirmish.won
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268792
+    m_Key: rc05.skirmish.lost
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268793
+    m_Key: rc05.skirmish.back_off
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268794
+    m_Key: rc05.third_squad.title.standoff
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268795
+    m_Key: rc05.third_squad.standoff.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268796
+    m_Key: rc05.third_squad.choice.guard_salt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268797
+    m_Key: rc05.third_squad.choice.hear_them_out
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

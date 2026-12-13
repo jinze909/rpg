@@ -1,0 +1,540 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace Rpg.Runtime
+{
+    /// <summary>Story-specific copy keys for one skirmish panel.</summary>
+    public sealed class RpgSkirmishCopy
+    {
+        public string TitleKey;
+        public string ObjectiveKey;
+        public string WonKey;
+        public string LostKey;
+        /// <summary>The way out that skips the fight (shown after a loss).</summary>
+        public string BackOffKey;
+    }
+
+    /// <summary>
+    /// UGUI panel for an <see cref="RpgSkirmishRunner"/>: every opponent's
+    /// telegraphed beat, every ally's HP and command, the round's results,
+    /// and the commands of whoever ORK is asking. Holds no fight state: all
+    /// numbers come from the director (the rules' preview, which is what ORK
+    /// is given) and every command goes through it.
+    /// </summary>
+    public sealed class RpgSkirmishView : IDisposable
+    {
+        private const int CommandCount = 4;
+        private static readonly Color Ink = new Color(0.93f, 0.89f, 0.81f, 1f);
+        private static readonly Color Accent = new Color(0.94f, 0.78f, 0.48f, 1f);
+        private static readonly Color Muted = new Color(0.62f, 0.60f, 0.55f, 1f);
+        private static readonly Color Threat = new Color(0.95f, 0.56f, 0.44f, 1f);
+        private static readonly Color CardFill = new Color(0.10f, 0.13f, 0.15f, 1f);
+        private static readonly Color ActiveFill = new Color(0.20f, 0.17f, 0.10f, 1f);
+
+        private sealed class Card
+        {
+            public RectTransform Root;
+            public Image Fill;
+            public Text Name;
+            public Text Hp;
+            public Text Line;
+        }
+
+        private enum Picking { None, StrikeTarget, SpecialTarget }
+
+        private readonly RpgSkirmishRunner runner;
+        private readonly RpgSkirmishCopy copy;
+        private readonly Action<bool> finished;
+        private readonly GameObject canvasObject;
+        private readonly RectTransform panel;
+        private readonly Image border;
+        private readonly Image backing;
+        private readonly Text heading;
+        private readonly Text objective;
+        private readonly Text log;
+        private readonly Text prompt;
+        private readonly Card[] enemyCards;
+        private readonly Card[] allyCards;
+        private readonly Button[] commands = new Button[CommandCount];
+        private readonly Text[] commandLabels = new Text[CommandCount];
+        private readonly Action[] commandActions = new Action[CommandCount];
+        private Picking picking;
+        private int pickingAlly = -1;
+        private bool? portraitLayout;
+        private bool disposed;
+        private bool reported;
+
+        public RectTransform Panel => panel;
+        public Text Heading => heading;
+        public Text Log => log;
+        public Text Prompt => prompt;
+        public IReadOnlyList<Button> Commands => commands;
+        public bool IsDisposed => disposed || canvasObject == null;
+
+        public string EnemyLine(int index) => enemyCards[index].Line.text;
+        public string AllyLine(int index) => allyCards[index].Line.text;
+
+        public RpgSkirmishView(Transform parent, RpgSkirmishRunner runner, RpgSkirmishCopy copy,
+            Action<bool> finished)
+        {
+            if (parent == null) throw new ArgumentNullException(nameof(parent));
+            this.runner = runner != null ? runner : throw new ArgumentNullException(nameof(runner));
+            this.copy = copy ?? throw new ArgumentNullException(nameof(copy));
+            this.finished = finished ?? throw new ArgumentNullException(nameof(finished));
+
+            canvasObject = RpgUiTheme.CreateScreenCanvas(parent, "Story skirmish canvas", 156).gameObject;
+            RpgUiTheme.CreatePanel(canvasObject.transform, "Story skirmish dim",
+                new Vector2(4000f, 4000f), new Color(0f, 0f, 0f, 0.55f));
+            var holder = new GameObject("Story skirmish panel", typeof(RectTransform));
+            holder.transform.SetParent(canvasObject.transform, false);
+            panel = (RectTransform)holder.transform;
+            panel.anchorMin = panel.anchorMax = new Vector2(0.5f, 0.5f);
+            border = RpgUiTheme.CreatePanel(panel, "Story skirmish border", Vector2.one, RpgUiTheme.CardBorderColor);
+            backing = RpgUiTheme.CreatePanel(panel, "Story skirmish backing", Vector2.one,
+                new Color(0.06f, 0.09f, 0.11f, 0.97f));
+
+            heading = Label(20, Accent, TextAnchor.MiddleLeft);
+            objective = Label(14, Ink, TextAnchor.UpperLeft);
+            log = Label(14, Ink, TextAnchor.UpperLeft);
+            prompt = Label(15, Accent, TextAnchor.MiddleLeft);
+
+            enemyCards = new Card[runner.Rules.Enemies.Count];
+            for (int i = 0; i < enemyCards.Length; i++)
+                enemyCards[i] = CreateCard("Skirmish opponent card " + i);
+            allyCards = new Card[runner.Rules.Allies.Count];
+            for (int i = 0; i < allyCards.Length; i++)
+                allyCards[i] = CreateCard("Skirmish ally card " + i);
+
+            for (int i = 0; i < CommandCount; i++)
+            {
+                int index = i;
+                commands[i] = RpgUiTheme.CreateButton(panel, "Skirmish command " + i, Vector2.zero,
+                    new Vector2(200f, 40f), 14, out commandLabels[i]);
+                commands[i].onClick.AddListener(() => HandleCommand(index));
+            }
+
+            LayoutForViewportAspect((float)Mathf.Max(1, Screen.width) / Mathf.Max(1, Screen.height));
+            runner.Changed += Refresh;
+            RpgUiLocalization.Changed += Refresh;
+            Refresh();
+        }
+
+        private Text Label(int size, Color color, TextAnchor anchor)
+        {
+            Text label = RpgUiTheme.CreateLabel(panel, size, Vector2.zero, new Vector2(100f, 20f), color);
+            label.alignment = anchor;
+            label.horizontalOverflow = HorizontalWrapMode.Wrap;
+            return label;
+        }
+
+        private Card CreateCard(string name)
+        {
+            var card = new Card();
+            card.Fill = RpgUiTheme.CreatePanel(panel, name, new Vector2(280f, 84f), CardFill);
+            card.Root = card.Fill.rectTransform;
+            var outline = card.Fill.gameObject.AddComponent<Outline>();
+            outline.effectColor = RpgUiTheme.CardBorderColor;
+            outline.effectDistance = new Vector2(1f, -1f);
+            card.Name = RpgUiTheme.CreateLabel(card.Root, 15, Vector2.zero, new Vector2(100f, 20f), Accent);
+            card.Name.alignment = TextAnchor.MiddleLeft;
+            card.Hp = RpgUiTheme.CreateLabel(card.Root, 14, Vector2.zero, new Vector2(100f, 20f), Ink);
+            card.Hp.alignment = TextAnchor.MiddleRight;
+            card.Line = RpgUiTheme.CreateLabel(card.Root, 14, Vector2.zero, new Vector2(100f, 20f), Ink);
+            card.Line.alignment = TextAnchor.MiddleLeft;
+            return card;
+        }
+
+        /// <summary>Landscape keeps one row of opponents above one row of the
+        /// party; a tall screen stacks every card so the type stays large.</summary>
+        public void LayoutForViewportAspect(float aspect)
+        {
+            if (IsDisposed || float.IsNaN(aspect) || float.IsInfinity(aspect) || aspect <= 0f) return;
+            RpgUiTheme.ApplyViewportAspectScale(panel, aspect);
+            bool portrait = aspect <= 0.60f;
+            if (portraitLayout == portrait) return;
+            portraitLayout = portrait;
+            float k = portrait ? 1.9f : 1f;
+            float width = 904f;
+            float height = portrait ? 1640f : 500f;
+            panel.sizeDelta = border.rectTransform.sizeDelta = new Vector2(width, height);
+            backing.rectTransform.sizeDelta = new Vector2(width - 4f, height - 4f);
+            panel.anchoredPosition = Vector2.zero;
+            float top = height / 2f;
+            float inner = width - 48f;
+
+            Place(heading, 0f, top - 26f * k, inner, 30f * k, Size(20, k));
+            Place(objective, 0f, top - 66f * k, inner, 44f * k, Size(14, k));
+
+            float y = top - 96f * k;
+            if (portrait)
+            {
+                float cardH = 112f;
+                for (int i = 0; i < enemyCards.Length; i++)
+                    PlaceCard(enemyCards[i], 0f, y - cardH / 2f - i * (cardH + 10f), inner, cardH, k);
+                y -= enemyCards.Length * (cardH + 10f) + 24f;
+                for (int i = 0; i < allyCards.Length; i++)
+                    PlaceCard(allyCards[i], 0f, y - cardH / 2f - i * (cardH + 10f), inner, cardH, k);
+                y -= allyCards.Length * (cardH + 10f) + 12f;
+                Place(log, 0f, y - 110f, inner, 220f, Size(14, k));
+                y -= 236f;
+                Place(prompt, 0f, y - 30f, inner, 56f, Size(15, k));
+                y -= 72f;
+                for (int i = 0; i < CommandCount; i++)
+                {
+                    float x = i % 2 == 0 ? -inner / 4f - 6f : inner / 4f + 6f;
+                    float row = y - 50f - (i / 2) * 112f;
+                    PlaceButton(i, x, row, inner / 2f - 12f, 96f, Size(14, k));
+                }
+            }
+            else
+            {
+                float cardW = (inner - 20f) / 3f;
+                for (int i = 0; i < enemyCards.Length; i++)
+                    PlaceCard(enemyCards[i], (i - 1) * (cardW + 10f), y - 42f, cardW, 84f, k);
+                y -= 84f + 14f;
+                for (int i = 0; i < allyCards.Length; i++)
+                    PlaceCard(allyCards[i], (i - 1) * (cardW + 10f), y - 42f, cardW, 84f, k);
+                y -= 84f + 10f;
+                Place(log, 0f, y - 36f, inner, 72f, Size(14, k));
+                y -= 80f;
+                Place(prompt, 0f, y - 14f, inner, 26f, Size(15, k));
+                y -= 34f;
+                float buttonW = (inner - 30f) / 4f;
+                for (int i = 0; i < CommandCount; i++)
+                    PlaceButton(i, (i - 1.5f) * (buttonW + 10f), y - 22f, buttonW, 42f, Size(14, k));
+            }
+        }
+
+        private static int Size(int size, float k) => Mathf.RoundToInt(size * k);
+
+        private static void Place(Text label, float x, float y, float w, float h, int size)
+        {
+            label.rectTransform.anchoredPosition = new Vector2(x, y);
+            label.rectTransform.sizeDelta = new Vector2(w, h);
+            label.fontSize = size;
+            label.resizeTextMaxSize = size;
+        }
+
+        private static void PlaceCard(Card card, float x, float y, float w, float h, float k)
+        {
+            card.Root.anchoredPosition = new Vector2(x, y);
+            card.Root.sizeDelta = new Vector2(w, h);
+            float pad = 12f;
+            Place(card.Name, -w / 4f + pad / 2f, h / 2f - 18f * k, w / 2f - pad, 26f * k, Size(15, k));
+            Place(card.Hp, w / 4f - pad / 2f, h / 2f - 18f * k, w / 2f - pad, 26f * k, Size(14, k));
+            Place(card.Line, 0f, -h / 2f + 24f * k, w - pad * 2f, 40f * k, Size(14, k));
+        }
+
+        private void PlaceButton(int index, float x, float y, float w, float h, int size)
+        {
+            var rect = (RectTransform)commands[index].transform;
+            rect.anchoredPosition = new Vector2(x, y);
+            rect.sizeDelta = new Vector2(w, h);
+            commandLabels[index].fontSize = size;
+            commandLabels[index].resizeTextMaxSize = size;
+        }
+
+        private static string T(string key) => RpgUiLocalization.Get(key);
+        private static string F(string key, params object[] args) => string.Format(T(key), args);
+
+        private string AllyName(int i) => T(runner.Rules.Allies[i].NameKey);
+        private string EnemyName(int i) => T(runner.Rules.Enemies[i].NameKey);
+
+        public void Refresh()
+        {
+            if (IsDisposed) return;
+            Font font = RpgUiLocalization.ResolveUiTextFont();
+            foreach (Text label in panel.GetComponentsInChildren<Text>(true))
+                label.font = font;
+
+            RpgSkirmishOrkDirector director = runner.Director;
+            RpgSkirmishState state = director?.State;
+            int round = state != null ? state.Round + 1 : 1;
+            heading.text = F("battle.skirmish.heading", T(copy.TitleKey), round);
+            objective.text = T(copy.ObjectiveKey);
+
+            for (int i = 0; i < enemyCards.Length; i++)
+                RefreshEnemy(i, state);
+            int choosing = runner.Phase == RpgSkirmishPhase.Fighting && director != null ? director.ChoosingAlly : -1;
+            if (choosing != pickingAlly)
+            {
+                picking = Picking.None;
+                pickingAlly = choosing;
+            }
+            for (int i = 0; i < allyCards.Length; i++)
+                RefreshAlly(i, state, choosing);
+
+            log.text = RoundLog(director);
+            ClearCommands();
+            switch (runner.Phase)
+            {
+                case RpgSkirmishPhase.Loading:
+                case RpgSkirmishPhase.Restarting:
+                    prompt.text = T("battle.skirmish.waiting");
+                    break;
+                case RpgSkirmishPhase.Fighting:
+                    ShowCommands(choosing, state);
+                    break;
+                case RpgSkirmishPhase.Won:
+                    log.text = RoundLog(director) + "\n" + T(copy.WonKey);
+                    prompt.text = string.Empty;
+                    Offer(0, T("battle.skirmish.continue"), () => Report(true));
+                    break;
+                case RpgSkirmishPhase.Lost:
+                    log.text = RoundLog(director) + "\n" + T(copy.LostKey);
+                    prompt.text = string.Empty;
+                    Offer(0, T("battle.skirmish.retry"), () => runner.TryRetry());
+                    Offer(1, T(copy.BackOffKey), () => Report(false));
+                    break;
+                case RpgSkirmishPhase.Unavailable:
+                    prompt.text = T("battle.skirmish.unavailable");
+                    Offer(0, T(copy.BackOffKey), () => Report(false));
+                    break;
+            }
+            FocusFirstCommand();
+        }
+
+        private void RefreshEnemy(int i, RpgSkirmishState state)
+        {
+            Card card = enemyCards[i];
+            RpgSkirmishEnemy enemy = runner.Rules.Enemies[i];
+            card.Name.text = EnemyName(i);
+            int hp = state != null ? state.EnemyHp(i) : enemy.MaxHp;
+            card.Hp.text = F("battle.skirmish.hp", hp, enemy.MaxHp);
+            card.Fill.color = CardFill;
+            if (state == null || hp <= 0)
+            {
+                card.Line.text = hp <= 0 ? T("battle.skirmish.down.enemy") : string.Empty;
+                card.Line.color = Muted;
+                return;
+            }
+            RpgSkirmishBeat beat = runner.Rules.BeatFor(state, i);
+            string line = beat.Kind == RpgSkirmishBeatKind.Rally
+                ? T("battle.skirmish.intent.rally")
+                : F("battle.skirmish.intent.hit", AllyName(beat.Target), beat.Damage);
+            if (i == runner.Rules.Leader && runner.Rules.IsLeaderScreened(state))
+                line += T("battle.skirmish.intent.screened");
+            card.Line.text = line;
+            card.Line.color = beat.Kind == RpgSkirmishBeatKind.Hit ? Threat : Ink;
+        }
+
+        private void RefreshAlly(int i, RpgSkirmishState state, int choosing)
+        {
+            Card card = allyCards[i];
+            RpgSkirmishAlly ally = runner.Rules.Allies[i];
+            card.Name.text = AllyName(i);
+            int hp = state != null ? state.AllyHp(i) : ally.MaxHp;
+            card.Hp.text = F("battle.skirmish.hp", hp, ally.MaxHp);
+            card.Fill.color = i == choosing ? ActiveFill : CardFill;
+            card.Line.color = Ink;
+            RpgSkirmishCommand? command = runner.Director?.CommittedCommand(i);
+            if (state != null && hp <= 0)
+            {
+                card.Line.text = T("battle.skirmish.down.ally");
+                card.Line.color = Muted;
+            }
+            else if (command.HasValue)
+                card.Line.text = CommandText(i, command.Value);
+            else if (i == choosing)
+            {
+                card.Line.text = T("battle.skirmish.your_turn");
+                card.Line.color = Accent;
+            }
+            else
+                card.Line.text = string.Empty;
+        }
+
+        private string SpecialLabel(int ally) =>
+            T("battle.skirmish.special." + SpecialId(runner.Rules.Allies[ally].Special));
+
+        private static string SpecialId(RpgSkirmishSpecial special)
+        {
+            switch (special)
+            {
+                case RpgSkirmishSpecial.Cover: return "cover";
+                case RpgSkirmishSpecial.CountOff: return "count_off";
+                case RpgSkirmishSpecial.CallOut: return "call_out";
+                default: return "none";
+            }
+        }
+
+        private string CommandText(int ally, RpgSkirmishCommand command)
+        {
+            if (command.Kind == RpgSkirmishCommandKind.Strike)
+                return F("battle.skirmish.committed.strike", EnemyName(command.Target));
+            switch (runner.Rules.Allies[ally].Special)
+            {
+                case RpgSkirmishSpecial.Cover:
+                    return F("battle.skirmish.committed.cover", AllyName(command.Target));
+                case RpgSkirmishSpecial.CallOut:
+                    return F("battle.skirmish.committed.call_out", EnemyName(command.Target));
+                default:
+                    return SpecialLabel(ally);
+            }
+        }
+
+        private void ShowCommands(int ally, RpgSkirmishState state)
+        {
+            if (ally < 0 || state == null)
+            {
+                prompt.text = T("battle.skirmish.waiting");
+                return;
+            }
+            RpgSkirmishRules rules = runner.Rules;
+            RpgSkirmishSpecial special = rules.Allies[ally].Special;
+            if (picking == Picking.None)
+            {
+                prompt.text = F("battle.skirmish.prompt", AllyName(ally));
+                Offer(0, T("battle.skirmish.strike"), () => { picking = Picking.StrikeTarget; Refresh(); });
+                if (special == RpgSkirmishSpecial.None) return;
+                bool ready = rules.CanUseSpecial(state, ally);
+                string label = ready ? SpecialLabel(ally) : F("battle.skirmish.special.resting", SpecialLabel(ally));
+                if (special == RpgSkirmishSpecial.CountOff)
+                    Offer(1, label, () => Commit(ally, RpgSkirmishCommand.Special()), ready);
+                else
+                    Offer(1, label, () => { picking = Picking.SpecialTarget; Refresh(); }, ready);
+                return;
+            }
+
+            int slot = 0;
+            if (picking == Picking.StrikeTarget)
+            {
+                prompt.text = F("battle.skirmish.pick.strike", AllyName(ally));
+                for (int e = 0; e < rules.Enemies.Count && slot < CommandCount - 1; e++)
+                {
+                    if (!state.IsEnemyUp(e)) continue;
+                    int target = e;
+                    Offer(slot++, F("battle.skirmish.target.strike", EnemyName(e), rules.StrikePreview(state, ally, e)),
+                        () => Commit(ally, RpgSkirmishCommand.Strike(target)));
+                }
+            }
+            else if (special == RpgSkirmishSpecial.Cover)
+            {
+                prompt.text = F("battle.skirmish.pick.cover", AllyName(ally));
+                for (int a = 0; a < rules.Allies.Count && slot < CommandCount - 1; a++)
+                {
+                    if (a == ally || !state.IsAllyUp(a)) continue;
+                    int target = a;
+                    Offer(slot++, AllyName(a), () => Commit(ally, RpgSkirmishCommand.Special(target)));
+                }
+            }
+            else
+            {
+                prompt.text = F("battle.skirmish.pick.call_out", AllyName(ally));
+                for (int e = 0; e < rules.Enemies.Count && slot < CommandCount - 1; e++)
+                {
+                    if (!state.IsEnemyUp(e)) continue;
+                    int target = e;
+                    Offer(slot++, EnemyName(e), () => Commit(ally, RpgSkirmishCommand.Special(target)));
+                }
+            }
+            Offer(CommandCount - 1, T("battle.skirmish.back"), () => { picking = Picking.None; Refresh(); });
+        }
+
+        private void Commit(int ally, RpgSkirmishCommand command)
+        {
+            picking = Picking.None;
+            runner.Director.TryCommit(ally, command);
+            Refresh();
+        }
+
+        private string RoundLog(RpgSkirmishOrkDirector director)
+        {
+            RpgSkirmishStep step = director?.LastStep;
+            if (step == null) return string.Empty;
+            var lines = new List<string>();
+            foreach (RpgSkirmishEvent line in step.Events)
+            {
+                switch (line.Kind)
+                {
+                    case RpgSkirmishEventKind.Special:
+                        RpgSkirmishSpecial special = runner.Rules.Allies[line.Actor].Special;
+                        if (special == RpgSkirmishSpecial.Cover)
+                            lines.Add(F("battle.skirmish.log.cover", AllyName(line.Actor), AllyName(line.Target)));
+                        else if (special == RpgSkirmishSpecial.CallOut)
+                            lines.Add(F("battle.skirmish.log.call_out", AllyName(line.Actor), EnemyName(line.Target)));
+                        else
+                            lines.Add(F("battle.skirmish.log.count_off", AllyName(line.Actor)));
+                        break;
+                    case RpgSkirmishEventKind.Strike:
+                        lines.Add(F(line.Screened ? "battle.skirmish.log.strike_screened" : "battle.skirmish.log.strike",
+                            AllyName(line.Actor), EnemyName(line.Target), line.Amount));
+                        break;
+                    case RpgSkirmishEventKind.StrikeWasted:
+                        lines.Add(F("battle.skirmish.log.wasted", AllyName(line.Actor)));
+                        break;
+                    case RpgSkirmishEventKind.Rally:
+                        lines.Add(F("battle.skirmish.log.rally", EnemyName(line.Actor)));
+                        break;
+                    case RpgSkirmishEventKind.Hit:
+                        lines.Add(F(line.Covered ? "battle.skirmish.log.hit_covered" : "battle.skirmish.log.hit",
+                            EnemyName(line.Actor), AllyName(line.Target), line.Amount));
+                        break;
+                    case RpgSkirmishEventKind.HitMissed:
+                        lines.Add(F("battle.skirmish.log.missed", EnemyName(line.Actor)));
+                        break;
+                    case RpgSkirmishEventKind.StandDown:
+                        lines.Add(F("battle.skirmish.log.stand_down", EnemyName(line.Actor)));
+                        break;
+                }
+            }
+            return string.Join(T("battle.skirmish.log.separator"), lines);
+        }
+
+        private void ClearCommands()
+        {
+            for (int i = 0; i < CommandCount; i++)
+            {
+                commands[i].gameObject.SetActive(false);
+                commands[i].interactable = false;
+                commandActions[i] = null;
+            }
+            if (runner.Phase != RpgSkirmishPhase.Fighting)
+                prompt.text = string.Empty;
+        }
+
+        private void Offer(int index, string label, Action action, bool interactable = true)
+        {
+            commandLabels[index].text = label;
+            commandActions[index] = action;
+            commands[index].gameObject.SetActive(true);
+            commands[index].interactable = interactable;
+        }
+
+        private void HandleCommand(int index)
+        {
+            if (IsDisposed || index < 0 || index >= CommandCount) return;
+            if (!commands[index].IsActive() || !commands[index].IsInteractable()) return;
+            commandActions[index]?.Invoke();
+        }
+
+        private void FocusFirstCommand()
+        {
+            for (int i = 0; i < CommandCount; i++)
+                if (commands[i].gameObject.activeSelf && commands[i].interactable)
+                {
+                    RpgInputAdapter.KeepDialogFocus(canvasObject.transform, commands[i]);
+                    return;
+                }
+        }
+
+        private void Report(bool won)
+        {
+            if (reported) return;
+            reported = true;
+            finished(won);
+        }
+
+        public void Dispose()
+        {
+            if (disposed) return;
+            disposed = true;
+            if (runner != null)
+                runner.Changed -= Refresh;
+            RpgUiLocalization.Changed -= Refresh;
+            RpgUiTheme.SafeDestroyCanvas(canvasObject);
+        }
+    }
+}
