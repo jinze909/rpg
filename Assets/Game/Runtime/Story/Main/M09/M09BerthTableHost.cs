@@ -25,12 +25,15 @@ namespace Rpg.Runtime
         private int? openedArrivalSequence;
         private M09BerthTableSession session;
         private M09BerthTableView view;
+        private M09CabinOpeningView openingView;
         private bool disposed;
         private bool opening;
 
         public M09BerthTableSession Session => session;
         public M09BerthTableView ActiveView =>
             view != null && !view.IsDisposed ? view : null;
+        public M09CabinOpeningView ActiveOpeningView =>
+            openingView != null && !openingView.IsDisposed ? openingView : null;
         public bool IsDisposed => disposed;
         public bool HasRecordedTable =>
             M09BerthTableFacts.TryRead(getInt, out M09BerthTableRecord? record) &&
@@ -81,14 +84,18 @@ namespace Rpg.Runtime
 
         private bool TryOpenCore()
         {
-            if (view != null && view.IsDisposed)
+            if ((view != null && view.IsDisposed) ||
+                (openingView != null && openingView.IsDisposed))
             {
-                view.Dispose();
+                view?.Dispose();
+                openingView?.Dispose();
                 view = null;
+                openingView = null;
+                session = null;
                 openedArrivalSequence = null;
             }
 
-            if (disposed || parent == null || view != null)
+            if (disposed || parent == null || view != null || openingView != null)
                 return false;
 
             int arrivalSequence = getInt(M05LandingFacts.ArrivalSequenceKey);
@@ -128,39 +135,74 @@ namespace Rpg.Runtime
                 available, waiting, shenPresent, debtKnown, officialRegistrationEffective);
             var createdView = new M09BerthTableView(parent, created, ConfirmTable,
                 shipwrightFeePaidInWorld: shipwrightFeePaidInWorld,
-                showSecondWorldNotice: !secondWorldNoticeSeen);
+                showSecondWorldNotice: false);
+            M09CabinOpeningView createdOpeningView = null;
             bool published = false;
             try
             {
+                if (!secondWorldNoticeSeen)
+                    createdOpeningView = new M09CabinOpeningView(parent, ContinueOpening);
+
                 if (!M02OfficialDockFacts.TryReadEffective(
                         getInt, out bool currentOfficialRegistrationEffective) ||
                     currentOfficialRegistrationEffective != officialRegistrationEffective)
                     return false;
                 if (disposed || parent == null || createdView.IsDisposed ||
+                    (createdOpeningView != null && createdOpeningView.IsDisposed) ||
                     !atSecondBatchTable() || disposed || parent == null ||
                     getInt(M05LandingFacts.ArrivalSequenceKey) != arrivalSequence ||
                     disposed || parent == null || createdView.IsDisposed)
                     return false;
 
-                if (!secondWorldNoticeSeen &&
-                    !M09SecondWorldNoticeFacts.TryRecord(getInt, setInt))
-                    return false;
-                if (disposed || parent == null || createdView.IsDisposed ||
-                    !atSecondBatchTable() ||
-                    getInt(M05LandingFacts.ArrivalSequenceKey) != arrivalSequence)
-                    return false;
-
                 openedArrivalSequence = arrivalSequence;
                 session = created;
                 view = createdView;
+                openingView = createdOpeningView;
                 published = true;
                 return true;
             }
             finally
             {
                 if (!published)
+                {
+                    createdOpeningView?.Dispose();
                     createdView.Dispose();
+                }
             }
+        }
+
+        private void ContinueOpening()
+        {
+            M09CabinOpeningView expected = openingView;
+            if (disposed || expected == null || expected.IsDisposed || session == null ||
+                !LiveSceneStillMatches() || openingView != expected)
+                return;
+
+            if (!M09SecondWorldNoticeFacts.TryRead(getInt, out bool seen))
+                return;
+            if (!seen)
+            {
+                // An interrupted Makinom write leaves the opening on screen.
+                // The player can press Continue again; the fact writer is idempotent.
+                try
+                {
+                    if (!M09SecondWorldNoticeFacts.TryRecord(getInt, setInt))
+                        return;
+                }
+                catch (Exception)
+                {
+                    return;
+                }
+            }
+
+            if (disposed || expected.IsDisposed || openingView != expected ||
+                !LiveSceneStillMatches())
+                return;
+
+            expected.Dispose();
+            openingView = null;
+            if (view != null && !view.IsDisposed)
+                view.Refresh();
         }
 
         // A previous Makinom write can stop before ConfirmedKey is set.
@@ -205,6 +247,8 @@ namespace Rpg.Runtime
 
         private void ConfirmTable(M09BerthTableSession proposed)
         {
+            if (openingView != null && !openingView.IsDisposed)
+                return;
             M09BerthTableView submittingView = view;
             if (!IsCurrentTable(submittingView, proposed) || !LiveSceneStillMatches() ||
                 !IsCurrentTable(submittingView, proposed))
@@ -304,8 +348,11 @@ namespace Rpg.Runtime
         {
             if (disposed) return;
             disposed = true;
+            openingView?.Dispose();
+            openingView = null;
             view?.Dispose();
             view = null;
+            session = null;
             openedArrivalSequence = null;
         }
     }

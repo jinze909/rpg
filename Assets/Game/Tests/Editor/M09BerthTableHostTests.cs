@@ -64,6 +64,16 @@ namespace Rpg.Tests.Editor
                 shipwrightFeePaidInWorld);
         }
 
+        private static bool OpenTable(M09BerthTableHost host)
+        {
+            if (host == null || !host.TryOpen())
+                return false;
+            M09CabinOpeningView opening = host.ActiveOpeningView;
+            if (opening != null)
+                opening.ContinueButton.onClick.Invoke();
+            return host.ActiveView != null && host.ActiveOpeningView == null;
+        }
+
         [Test]
         public void OldBerthTableCannotSettleAnIdenticallyReplayedVoyage()
         {
@@ -78,7 +88,7 @@ namespace Rpg.Tests.Editor
             {
                 int previousArrival = read(M05LandingFacts.ArrivalSequenceKey);
                 oldHost = NewHost(root.transform, values);
-                Assert.That(oldHost.TryOpen(), Is.True);
+                Assert.That(OpenTable(oldHost), Is.True);
                 oldHost.ActiveView.HanQiaoButton.onClick.Invoke();
 
                 // The first negotiation stays on screen while M03 starts a
@@ -100,7 +110,7 @@ namespace Rpg.Tests.Editor
                 oldHost.Dispose();
                 oldHost = null;
                 newHost = NewHost(root.transform, values);
-                Assert.That(newHost.TryOpen(), Is.True);
+                Assert.That(OpenTable(newHost), Is.True);
                 newHost.ActiveView.HanQiaoButton.onClick.Invoke();
                 newHost.ActiveView.SettleButton.onClick.Invoke();
                 Assert.That(newHost.HasRecordedTable, Is.True);
@@ -148,7 +158,7 @@ namespace Rpg.Tests.Editor
                 host = NewHost(root.transform, values,
                     inScene: duringPartyRead ? null : callback,
                     shenPresent: duringPartyRead ? callback : null);
-                Assert.That(host.TryOpen(), Is.True);
+                Assert.That(OpenTable(host), Is.True);
                 Assert.That(attempted, Is.True);
                 Assert.That(nestedOpened, Is.False);
                 Assert.That(host.ActiveView, Is.Not.Null);
@@ -184,7 +194,7 @@ namespace Rpg.Tests.Editor
                 Assert.Throws<InvalidOperationException>(() => host.TryOpen());
                 Assert.That(host.ActiveView, Is.Null);
                 fail = false;
-                Assert.That(host.TryOpen(), Is.True);
+                Assert.That(OpenTable(host), Is.True);
                 host.ActiveView.SettleButton.onClick.Invoke();
                 Assert.That(host.HasRecordedTable, Is.True);
             }
@@ -246,7 +256,7 @@ namespace Rpg.Tests.Editor
                 Assert.That(host.TryOpen(), Is.False);
                 Assert.That(host.ActiveView, Is.Null);
                 Assert.That(host.HasRecordedTable, Is.False);
-                Assert.That(host.TryOpen(), Is.True);
+                Assert.That(OpenTable(host), Is.True);
                 host.ActiveView.SettleButton.onClick.Invoke();
                 Assert.That(host.HasRecordedTable, Is.True);
             }
@@ -321,7 +331,7 @@ namespace Rpg.Tests.Editor
                 Assert.That(root.transform.childCount, Is.Zero);
                 Assert.That(host.HasRecordedTable, Is.False);
 
-                Assert.That(host.TryOpen(), Is.True);
+                Assert.That(OpenTable(host), Is.True);
                 Assert.That(root.transform.childCount, Is.EqualTo(1));
                 host.ActiveView.ShipwrightButton.onClick.Invoke();
                 host.ActiveView.SettleButton.onClick.Invoke();
@@ -358,7 +368,7 @@ namespace Rpg.Tests.Editor
                 Assert.That(host.HasRecordedTable, Is.False);
 
                 fail = false;
-                Assert.That(host.TryOpen(), Is.True);
+                Assert.That(OpenTable(host), Is.True);
                 Assert.That(root.transform.childCount, Is.EqualTo(1));
                 host.ActiveView.SettleButton.onClick.Invoke();
                 Assert.That(host.HasRecordedTable, Is.True);
@@ -380,7 +390,7 @@ namespace Rpg.Tests.Editor
             try
             {
                 host = NewHost(root.transform, values);
-                Assert.That(host.TryOpen(), Is.True);
+                Assert.That(OpenTable(host), Is.True);
                 Assert.That(host.ActiveView.HanQiaoButton.interactable, Is.True);
                 host.ActiveView.HanQiaoButton.onClick.Invoke();
                 Assert.That(host.Session.NegotiatedExchanges,
@@ -390,7 +400,7 @@ namespace Rpg.Tests.Editor
 
                 values[M02OfficialDockFacts.LivingRegistrationStampedKey] = 0;
                 host = NewHost(root.transform, values);
-                Assert.That(host.TryOpen(), Is.True);
+                Assert.That(OpenTable(host), Is.True);
                 Assert.That(host.ActiveView.HanQiaoButton.interactable, Is.False);
                 host.ActiveView.HanQiaoButton.onClick.Invoke();
                 Assert.That(host.Session.AddedBerths, Is.Zero);
@@ -401,7 +411,7 @@ namespace Rpg.Tests.Editor
 
                 values[M02MissingReturnFacts.ApprovalKey] = 1;
                 host = NewHost(root.transform, values);
-                Assert.That(host.TryOpen(), Is.True);
+                Assert.That(OpenTable(host), Is.True);
                 Assert.That(host.ActiveView.HanQiaoButton.interactable, Is.True);
                 host.ActiveView.HanQiaoButton.onClick.Invoke();
                 Assert.That(host.Session.NegotiatedExchanges,
@@ -424,7 +434,7 @@ namespace Rpg.Tests.Editor
             try
             {
                 host = NewHost(root.transform, values);
-                Assert.That(host.TryOpen(), Is.True);
+                Assert.That(OpenTable(host), Is.True);
                 host.ActiveView.HanQiaoButton.onClick.Invoke();
                 values[M02OfficialDockFacts.LivingRegistrationStampedKey] = 0;
                 host.ActiveView.SettleButton.onClick.Invoke();
@@ -457,7 +467,7 @@ namespace Rpg.Tests.Editor
                 values[M09BerthTableFacts.ConfirmedKey] = 2;
                 Assert.That(host.TryOpen(), Is.False);
                 values[M09BerthTableFacts.ConfirmedKey] = 0;
-                Assert.That(host.TryOpen(), Is.True);
+                Assert.That(OpenTable(host), Is.True);
                 Assert.That(host.TryOpen(), Is.False);
             }
             finally
@@ -497,7 +507,7 @@ namespace Rpg.Tests.Editor
                         (key, value) => values[key] = value), Is.True);
                 }
 
-                Assert.That(host.TryOpen(), Is.True,
+                Assert.That(OpenTable(host), Is.True,
                     "A clean new voyage can still negotiate the second-batch table.");
                 Assert.That(host.ActiveView, Is.Not.Null);
             }
@@ -519,7 +529,7 @@ namespace Rpg.Tests.Editor
             try
             {
                 host = NewHost(root.transform, values);
-                Assert.That(host.TryOpen(), Is.True);
+                Assert.That(OpenTable(host), Is.True);
                 host.ActiveView.QiQueButton.onClick.Invoke();
                 host.ActiveView.ShipwrightButton.onClick.Invoke();
                 host.ActiveView.ReconcileButton.onClick.Invoke();
@@ -557,7 +567,7 @@ namespace Rpg.Tests.Editor
             {
                 host = NewHost(root.transform, values,
                     () => inScene, () => present);
-                Assert.That(host.TryOpen(), Is.True);
+                Assert.That(OpenTable(host), Is.True);
                 host.ActiveView.HanQiaoButton.onClick.Invoke();
                 present = false;
                 host.ActiveView.SettleButton.onClick.Invoke();
@@ -598,7 +608,7 @@ namespace Rpg.Tests.Editor
             try
             {
                 host = NewHost(root.transform, values, writer: unstable);
-                Assert.That(host.TryOpen(), Is.True);
+                Assert.That(OpenTable(host), Is.True);
                 var button = host.ActiveView.SettleButton;
                 Assert.Throws<InvalidOperationException>(() => button.onClick.Invoke());
                 Assert.That(host.HasRecordedTable, Is.False);
@@ -630,7 +640,7 @@ namespace Rpg.Tests.Editor
                 host = NewHost(root.transform, values,
                     shenPresent: () => false,
                     shipwrightFeePaidInWorld: () => feeVerified);
-                Assert.That(host.TryOpen(), Is.True);
+                Assert.That(OpenTable(host), Is.True);
                 host.ActiveView.ShipwrightButton.onClick.Invoke();
                 Assert.That(host.Session.ShipwrightFeePaid, Is.True);
                 Assert.That(host.Session.ShenLiTwoDayApprenticeLeave, Is.False);
@@ -704,7 +714,7 @@ namespace Rpg.Tests.Editor
                             host.Dispose();
                         return true;
                     });
-                Assert.That(host.TryOpen(), Is.True);
+                Assert.That(OpenTable(host), Is.True);
                 host.ActiveView.ShipwrightButton.onClick.Invoke();
                 Assert.That(host.Session.ShipwrightFeePaid, Is.True);
                 var button = host.ActiveView.SettleButton;
@@ -743,7 +753,7 @@ namespace Rpg.Tests.Editor
                         if (leaveDuringRead) inScene = false;
                         return true;
                     });
-                Assert.That(host.TryOpen(), Is.True);
+                Assert.That(OpenTable(host), Is.True);
                 leaveDuringRead = true;
                 host.ActiveView.SettleButton.onClick.Invoke();
                 Assert.That(host.HasRecordedTable, Is.False);
@@ -820,7 +830,7 @@ namespace Rpg.Tests.Editor
                             key == M09BerthTableFacts.PendingSignatureKey)
                             interrupt();
                     });
-                Assert.That(host.TryOpen(), Is.True);
+                Assert.That(OpenTable(host), Is.True);
                 // Opening the table records the once-per-arrival notice; count settlement writes only.
                 attemptedWrites = 0;
                 var oldSession = host.Session;
@@ -835,7 +845,7 @@ namespace Rpg.Tests.Editor
                 {
                     Assert.That(read(M05LandingFacts.ArrivalSequenceKey), Is.GreaterThan(originalArrival));
                     host.ActiveView.Dispose();
-                    Assert.That(host.TryOpen(), Is.True);
+                    Assert.That(OpenTable(host), Is.True);
                     host.ActiveView.SettleButton.onClick.Invoke();
                     Assert.That(host.HasRecordedTable, Is.True);
                     Assert.That(host.ActiveView, Is.Null);
@@ -858,7 +868,7 @@ namespace Rpg.Tests.Editor
             try
             {
                 host = NewHost(root.transform, values);
-                Assert.That(host.TryOpen(), Is.True);
+                Assert.That(OpenTable(host), Is.True);
                 var button = host.ActiveView.SettleButton;
                 host.Dispose();
                 button.onClick.Invoke();
@@ -882,7 +892,7 @@ namespace Rpg.Tests.Editor
             try
             {
                 host = NewHost(root.transform, values);
-                Assert.That(host.TryOpen(), Is.True);
+                Assert.That(OpenTable(host), Is.True);
                 var firstView = host.ActiveView;
                 Assert.That(firstView, Is.Not.Null);
 
@@ -890,7 +900,7 @@ namespace Rpg.Tests.Editor
                 Assert.That(firstView.IsDisposed, Is.True);
                 Assert.That(host.ActiveView, Is.Null);
 
-                Assert.That(host.TryOpen(), Is.True);
+                Assert.That(OpenTable(host), Is.True);
                 var reopenedView = host.ActiveView;
                 Assert.That(reopenedView, Is.Not.Null);
                 Assert.That(reopenedView, Is.Not.SameAs(firstView));
@@ -917,7 +927,7 @@ namespace Rpg.Tests.Editor
             try
             {
                 host = NewHost(root.transform, values);
-                Assert.That(host.TryOpen(), Is.True);
+                Assert.That(OpenTable(host), Is.True);
                 var firstView = host.ActiveView;
                 Assert.That(firstView, Is.Not.Null);
                 Canvas canvas = firstView.Panel.GetComponentInParent<Canvas>();
@@ -927,7 +937,7 @@ namespace Rpg.Tests.Editor
                 Assert.That(firstView.IsDisposed, Is.True);
                 Assert.That(host.ActiveView, Is.Null);
 
-                Assert.That(host.TryOpen(), Is.True);
+                Assert.That(OpenTable(host), Is.True);
                 var reopenedView = host.ActiveView;
                 Assert.That(reopenedView, Is.Not.Null);
                 Assert.That(reopenedView, Is.Not.SameAs(firstView));
@@ -958,7 +968,7 @@ namespace Rpg.Tests.Editor
                 root = null;
 
                 bool opened = true;
-                Assert.DoesNotThrow(() => opened = host.TryOpen());
+                Assert.DoesNotThrow(() => opened = OpenTable(host));
                 Assert.That(opened, Is.False);
                 Assert.That(host.ActiveView, Is.Null);
                 Assert.That(host.HasRecordedTable, Is.False);
@@ -972,9 +982,9 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
-        public void FirstTableOpenShowsAndRecordsSecondWorldNoticeOnlyOncePerArrival()
+        public void FirstCabinOpeningShowsTheSecondWorldNoticeAndOlinBeforeTheBerthTable()
         {
-            var root = new GameObject("M09 second world notice host");
+            var root = new GameObject("M09 cabin opening host");
             var values = new Dictionary<string, int>();
             SeedVerifiedExtraction(values);
             string previousLanguage = RpgUiLocalization.Language;
@@ -984,13 +994,27 @@ namespace Rpg.Tests.Editor
                 RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                 host = NewHost(root.transform, values);
                 Assert.That(host.TryOpen(), Is.True);
-                const string notice = "A runner brought word that the army had “borrowed” a friend's cargo ship near Huilan Pass.";
-                Assert.That(host.ActiveView.Summary.text, Does.Contain(notice));
+                M09CabinOpeningView opening = host.ActiveOpeningView;
+                Assert.That(opening, Is.Not.Null);
+                Assert.That(opening.Body.text, Does.Contain("Huilan Pass"));
+                Assert.That(opening.Body.text, Does.Contain("Olin: Who did you promise something to this time?"));
+                Assert.That(opening.Body.text, Does.Contain("Shen Li: ...I just picked it up."));
                 Assert.That(M09SecondWorldNoticeFacts.TryRead(Reader(values), out bool seen), Is.True);
+                Assert.That(seen, Is.False, "The notice is not committed until the player continues.");
+                opening.LayoutForViewportAspect(320f / 800f);
+                Assert.That(opening.Panel.rect.height, Is.GreaterThan(1000f));
+                opening.ContinueButton.onClick.Invoke();
+                Assert.That(host.ActiveOpeningView, Is.Null);
+                Assert.That(M09SecondWorldNoticeFacts.TryRead(Reader(values), out seen), Is.True);
                 Assert.That(seen, Is.True);
+                Assert.That(host.ActiveView, Is.Not.Null);
+                Assert.That(host.ActiveView.Summary.text, Does.Not.Contain("Huilan Pass"));
+
                 host.ActiveView.Dispose();
                 Assert.That(host.TryOpen(), Is.True);
-                Assert.That(host.ActiveView.Summary.text, Does.Not.Contain(notice));
+                Assert.That(host.ActiveOpeningView, Is.Null,
+                    "The second entry for this arrival goes straight to the berth table.");
+                Assert.That(host.ActiveView.Summary.text, Does.Not.Contain("Huilan Pass"));
             }
             finally
             {

@@ -10679,6 +10679,46 @@ MonoBehaviour:
     m_Key: m09.shipwright_fee.body
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955270004
+    m_Key: m09.cabin_opening.heading
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270005
+    m_Key: m09.cabin_opening.notice
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270006
+    m_Key: m09.cabin_opening.enter
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270007
+    m_Key: m09.cabin_opening.olin.first
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270008
+    m_Key: m09.cabin_opening.shen.first
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270009
+    m_Key: m09.cabin_opening.olin.second
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270010
+    m_Key: m09.cabin_opening.shen.second
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270011
+    m_Key: m09.cabin_opening.table
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270012
+    m_Key: m09.cabin_opening.qique
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270013
+    m_Key: m09.cabin_opening.continue
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

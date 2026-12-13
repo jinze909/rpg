@@ -281,9 +281,16 @@ namespace Rpg.Tests.Editor
                 yield return Frames(host, 1);
                 Assert.That(town.Walk.SpotInReach, Is.EqualTo(M08LinchaoNightTown.QiQueSpot));
                 yield return PressAndWait(host, gamepad, GamepadButton.South,
-                    () => host.ActiveCampaignEntry.MidgameHub.ActiveBerthTableHost?.ActiveView != null);
+                    () => host.ActiveCampaignEntry.MidgameHub.ActiveBerthTableHost?.ActiveOpeningView != null);
+                M09CabinOpeningView cabinOpening =
+                    host.ActiveCampaignEntry.MidgameHub.ActiveBerthTableHost?.ActiveOpeningView;
+                Assert.That(cabinOpening, Is.Not.Null, "Pad A at Qi Que's door opens the cabin scene first.");
+                CaptureFrames(town.World, cabinOpening.Canvas, "m09-cabin-opening",
+                    cabinOpening.LayoutForViewportAspect);
+                cabinOpening.ContinueButton.onClick.Invoke();
+                yield return Frames(host, 2);
                 M09BerthTableView table = host.ActiveCampaignEntry.MidgameHub.ActiveBerthTableHost?.ActiveView;
-                Assert.That(table, Is.Not.Null, "Pad A at Qi Que's door opens the berth table.");
+                Assert.That(table, Is.Not.Null, "Continue from the cabin scene opens the berth table.");
                 Assert.That(town.AtSecondBatchTable, Is.True);
                 Assert.That(table.Session.BaseBerths, Is.EqualTo(M09BerthTableFacts.DefaultBaseBerths));
                 Assert.That(table.Session.PendingNames, Is.EqualTo(M09WaitingList.AuthoredBaseRows));

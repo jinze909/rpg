@@ -10682,6 +10682,46 @@ MonoBehaviour:
     m_Localized: "The shipwright has quoted the fee for two extra narrow berths. Shen Li has gone her own way on this route, so you must settle the repair bill yourself. Press Continue to accept the quoted fee."
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955270004
+    m_Localized: "LINCHAO SHIPYARD · QI QUE'S CABIN"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270005
+    m_Localized: "A runner brought word that the army had “borrowed” a friend's cargo ship near Huilan Pass. Qi Que only said, “I know.” Since then she has kept tracing the east-shore route on the strait map, stopping at Huilan Pass."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270006
+    m_Localized: "You step into the cabin. Shen Li and Olin are already there."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270007
+    m_Localized: "Olin: Who did you promise something to this time?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270008
+    m_Localized: "Shen Li: No one."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270009
+    m_Localized: "Olin: Then why is there another list in your hand?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270010
+    m_Localized: "Shen Li: ...I just picked it up."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270011
+    m_Localized: "The berth list lies open under Qi Que's cups: eighteen bunks, twenty-three names. Each name carries an age, injuries, and a note on who they would share a cabin with."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270012
+    m_Localized: "Qi Que takes the pencil from Shen Li and taps the table. “Finished arguing? My ship has eighteen bunks. That's all.”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270013
+    m_Localized: "Continue"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

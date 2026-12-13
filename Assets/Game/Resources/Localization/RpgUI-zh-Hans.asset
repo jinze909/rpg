@@ -10678,6 +10678,46 @@ MonoBehaviour:
     m_Localized: "修船匠报出了加铺两张窄铺的工钱。沈砾这趟已分头行动，这笔修理费由你按报价结清。按“继续”确认。"
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955270004
+    m_Localized: "临潮船坞 · 祁雀的船舱"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270005
+    m_Localized: "一个跑船的人捎来消息：祁雀一位老友的货船在回澜关附近被军方“借用”了。她只说了一句“知道了”，之后便总把海峡地图摊开，沿着东岸航道一寸一寸地看，到了回澜关就停住。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270006
+    m_Localized: "你进船舱的时候，沈砾和欧林已经在了。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270007
+    m_Localized: "欧林：你又替谁答应了什么？"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270008
+    m_Localized: "沈砾：没有。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270009
+    m_Localized: "欧林：那你手里怎么多了一张单子。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270010
+    m_Localized: "沈砾：……顺手接的。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270011
+    m_Localized: "床位表摊在桌上，四个角压着祁雀的杯子：十八个铺位，二十三个名字。每个名字旁边都写着年纪、伤情，以及愿意和谁同舱。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270012
+    m_Localized: "祁雀走过来，一把将铅笔从沈砾手里抽走，往床位表上一戳：“吵完了？船上就这些床。我的船只有十八张床。”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270013
+    m_Localized: "继续"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
