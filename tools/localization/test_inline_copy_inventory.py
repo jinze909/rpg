@@ -178,5 +178,12 @@ class InventoryTest(unittest.TestCase):
                  if inv.LITERAL.search(line) and not line.strip().startswith("//")]
         self.assertEqual(found, [])
 
+    def test_m04_departure_readiness_keeps_no_copy_inline(self):
+        # The departure readiness copy lives in tools/localization/strings/m04_departure_readiness.json.
+        path = inv.ROOT / "Assets/Game/Runtime/Story/Main/M04/M04DepartureReadinessView.cs"
+        found = [line.strip() for line in path.read_text(encoding="utf-8").splitlines()
+                 if inv.LITERAL.search(line) and not line.strip().startswith("//")]
+        self.assertEqual(found, [])
+
 if __name__ == "__main__":
     unittest.main()

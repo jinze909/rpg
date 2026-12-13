@@ -2750,6 +2750,122 @@ MonoBehaviour:
     m_Localized: "Booked for voyage"
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955268017
+    m_Localized: "BEFORE DEPARTURE · VOYAGE CHECK"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268018
+    m_Localized: "Readiness confirmed"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268019
+    m_Localized: "Confirm readiness"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268020
+    m_Localized: "Return to preparations"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268021
+    m_Localized: "Verified berths: {0}; rescue berths to reserve: {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268022
+    m_Localized: "Vessel: {0}; pilot: {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268023
+    m_Localized: "Crew: {0}; tender: {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268024
+    m_Localized: "Landing receiver: {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268025
+    m_Localized: "Vessel: {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268026
+    m_Localized: "Pilot: {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268027
+    m_Localized: "Tender: {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268028
+    m_Localized: "Crew: {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268029
+    m_Localized: "Departure readiness has been confirmed and the ledger is shut. The lines are still on the piles; the ship has not left the dock yet."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268030
+    m_Localized: "The ship and the landing arrangements tally, line by line. You may confirm this plan and close the ledger."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268031
+    m_Localized: "Draft: checked"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268032
+    m_Localized: "Official registration: stamped"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268033
+    m_Localized: "Public escort flag: accepted"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268034
+    m_Localized: "You can't sail yet. These lines in the ledger aren't settled:"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268035
+    m_Localized: "Verified so far:"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268036
+    m_Localized: "No confirmed vessel"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268037
+    m_Localized: "No confirmed pilot"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268038
+    m_Localized: "No assigned crew"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268039
+    m_Localized: "Draft has not been checked"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268040
+    m_Localized: "No shallow-water tender"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268041
+    m_Localized: "No named landing receiver"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268042
+    m_Localized: "Plan how many berths to reserve for the rescue"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268043
+    m_Localized: "Not enough verified berths"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268044
+    m_Localized: "Official passage lacks a valid stamp"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268045
+    m_Localized: "Lu Jun's public escort flag is not accepted"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
