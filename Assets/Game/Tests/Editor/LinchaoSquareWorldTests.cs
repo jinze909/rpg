@@ -280,6 +280,9 @@ namespace Rpg.Tests.Editor
                 Vector2 expected = world.Map.StageToWorld(new Vector2(-45f, 12f));
                 Assert.That(sprite.transform.localPosition.x, Is.EqualTo(expected.x).Within(0.6f));
                 RpgFrameCapture.CaptureWorldWithCanvas(world, null, "m00-linchao-stage-overview");
+                // DISPLAY-002: the same daylight view through the live Pixel
+                // Perfect camera, to tell soft capture pixels from soft play.
+                RpgFrameCapture.CaptureWorldWithNativePixelCrop(world, "m00-linchao-stage-overview-native", 960, 540);
 
                 player.rectTransform.anchoredPosition = new Vector2(150f, 12f);
                 world.Sync();
