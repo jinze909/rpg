@@ -46,7 +46,7 @@ namespace Rpg.Runtime
             if (crossingWorld != null)
             {
                 crossingWorld.Sync();
-                crossingWorld.HoldBattleFocus = true;
+                crossingWorld.SetBridgeDefenseView(true);
             }
             SetNarrationCopy("s00.defense.narration");
             instructions.text = Copy("s00.defense.prompt");
