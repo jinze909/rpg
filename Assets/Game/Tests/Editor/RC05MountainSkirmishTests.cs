@@ -83,7 +83,7 @@ namespace Rpg.Tests.Editor
             {
                 host = OpenAtStandoff(root.transform, values);
                 var caseView = host.ActiveView;
-                LogAssert.Expect(LogType.Warning, new System.Text.RegularExpressions.Regex("Story skirmish unavailable"));
+                LogAssert.Expect(UnityEngine.LogType.Warning, new System.Text.RegularExpressions.Regex("Story skirmish unavailable"));
                 caseView.GuardSaltButton.onClick.Invoke();
                 RC05MountainSkirmish skirmish = host.ActiveSkirmish;
                 Assert.That(skirmish, Is.Not.Null);
