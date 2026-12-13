@@ -49,6 +49,7 @@ namespace Rpg.Runtime
         private ReturnCampaignEntryHost campaignEntry;
         private ReturnMidgameFlowContext midgameContext;
         private M08LinchaoNightTown nightTown;
+        private M08NightTownCardView shipwrightFeeCard;
         private bool campaignLedgerShown;
         private bool campHiddenForVoyage;
         private float layoutAspect;
@@ -69,6 +70,8 @@ namespace Rpg.Runtime
         public ReturnCampaignEntryHost ActiveCampaignEntry => campaignEntry;
         /// <summary>Linchao on the M08 night and the day after (null outside the workshop-to-M09-table stretch).</summary>
         public M08LinchaoNightTown ActiveNightTown => nightTown;
+        public M08NightTownCardView ActiveShipwrightFeeCard =>
+            shipwrightFeeCard != null && !shipwrightFeeCard.IsDisposed ? shipwrightFeeCard : null;
         public bool IsDisposed =>
             disposed || parent == null ||
             (extractionNight == null && campaignEntry == null &&
@@ -343,6 +346,8 @@ namespace Rpg.Runtime
             midgameContext.ShenLiPresentAtTable = () =>
                 M08FirstWorldNoticeFacts.TryReadShenDivision(getInt, out M08ShenDivision division) &&
                 division != M08ShenDivision.SplitPaths;
+            midgameContext.ShipwrightFeePaidInWorld = () =>
+                nightTown != null && nightTown.ShipwrightFeePaidInWorld;
             midgameContext.BaseBerths = () => M09WaitingList.DeriveBaseBerths(getInt);
             midgameContext.PendingNames = () => M09WaitingList.Derive(getInt);
             campaignEntry = new ReturnCampaignEntryHost(
@@ -377,6 +382,7 @@ namespace Rpg.Runtime
                     OpenNoticeFromNightTown,
                     holdAsBackdrop: next == ReturnMidgameStage.M08WorkshopOrder,
                     openBerthTable: OpenBerthTableFromNightTown,
+                    openShipwrightFee: OpenShipwrightFeeFromNightTown,
                     noticeAlreadyRead: next == ReturnMidgameStage.M09BerthTable);
                 // ShenLiPresentAtDock reads nightTown, so the spots of a town
                 // that starts walking can only be offered after the
@@ -419,6 +425,59 @@ namespace Rpg.Runtime
             return true;
         }
 
+        private bool OpenShipwrightFeeFromNightTown()
+        {
+            if (disposed || parent == null || campaignEntry == null || campaignEntry.IsDisposed ||
+                campaignEntry.HasAnyActivePanel ||
+                campaignEntry.MidgameHub.EvaluateNextRequiredStage() != ReturnMidgameStage.M09BerthTable ||
+                nightTown == null || !nightTown.AtShipwright || ActiveShipwrightFeeCard != null ||
+                !M09BerthTableFacts.CanRecordShipwrightFeePaidInWorld(getInt))
+                return false;
+
+            int arrival = getInt(M05LandingFacts.ArrivalSequenceKey);
+            if (arrival < 0)
+                return false;
+            try
+            {
+                shipwrightFeeCard = new M08NightTownCardView(parent,
+                    M08LinchaoNightTown.ShipwrightFeeHeadingKey,
+                    M08LinchaoNightTown.ShipwrightFeeBodyKey,
+                    () => ConfirmShipwrightFee(arrival));
+                return true;
+            }
+            catch (Exception error)
+            {
+                Debug.LogWarning("[M09] Shipwright quote unavailable: " + error);
+                shipwrightFeeCard = null;
+                return false;
+            }
+        }
+
+        private void ConfirmShipwrightFee(int arrival)
+        {
+            M08NightTownCardView closing = shipwrightFeeCard;
+            shipwrightFeeCard = null;
+            closing?.Dispose();
+
+            if (disposed || nightTown == null || !nightTown.AtShipwright ||
+                getInt(M05LandingFacts.ArrivalSequenceKey) != arrival)
+            {
+                Debug.LogWarning("[M09] Shipwright quote expired before payment confirmation; no fee proof was written.");
+                return;
+            }
+
+            try
+            {
+                if (!M09BerthTableFacts.TryRecordShipwrightFeePaidInWorld(getInt, setInt))
+                    Debug.LogWarning("[M09] Shipwright fee proof was not recorded; the extra-berth offer remains unavailable.");
+            }
+            catch (Exception error)
+            {
+                Debug.LogWarning("[M09] Shipwright fee proof write failed: " + error);
+            }
+        }
+
+
         // Jiang Shen's gate by day: the town gives way to the story ledger
         // (and its departure to the campaign map). Closing the ledger walks
         // back out onto the quay while the berth table is still to come.
@@ -443,6 +502,8 @@ namespace Rpg.Runtime
 
         private void ReleaseNightTown()
         {
+            shipwrightFeeCard?.Dispose();
+            shipwrightFeeCard = null;
             M08LinchaoNightTown town = nightTown;
             nightTown = null;
             town?.Dispose();
@@ -533,6 +594,8 @@ namespace Rpg.Runtime
 
         private void TickNightTown()
         {
+            if (shipwrightFeeCard != null && shipwrightFeeCard.IsDisposed)
+                shipwrightFeeCard = null;
             if (nightTown.IsDisposed)
             {
                 // The town went away under us (e.g. its world was destroyed).
@@ -552,7 +615,8 @@ namespace Rpg.Runtime
                 LeaveNightTownForLedger();
                 return;
             }
-            if (nightTown.HasCard || (nightTown.IsHoldingForPanel && campaignEntry.HasAnyActivePanel))
+            if (nightTown.HasCard || ActiveShipwrightFeeCard != null ||
+                (nightTown.IsHoldingForPanel && campaignEntry.HasAnyActivePanel))
             {
                 if (PostMineCampPauseRequested())
                 {
@@ -582,6 +646,8 @@ namespace Rpg.Runtime
         // workshop does not read the town and stays open.
         private void CloseTownBoundPanel()
         {
+            shipwrightFeeCard?.Dispose();
+            shipwrightFeeCard = null;
             if (campaignEntry == null || campaignEntry.IsDisposed)
                 return;
             ReturnMidgameFlowHost midgame = campaignEntry.MidgameHub;
@@ -620,7 +686,8 @@ namespace Rpg.Runtime
             {
                 bool hasPanel = extractionNight?.ActiveView != null ||
                     (campaignEntry != null && campaignEntry.HasAnyActivePanel) ||
-                    walkingTown || (nightTown != null && nightTown.HasCard);
+                    walkingTown || (nightTown != null && nightTown.HasCard) ||
+                    ActiveShipwrightFeeCard != null;
                 if (!hasPanel)
                     return false;
             }
@@ -680,6 +747,7 @@ namespace Rpg.Runtime
             campaignEntry?.MidgameHub?.ActiveNightCrossingHost?.ActiveView?.LayoutForViewportAspect(aspect);
             campaignEntry?.CommandHub?.LedgerHost?.ActiveView?.LayoutForViewportAspect(aspect);
             nightTown?.LayoutForViewportAspect(aspect);
+            ActiveShipwrightFeeCard?.LayoutForViewportAspect(aspect);
         }
 
         private void DisposeMineCampWorld()

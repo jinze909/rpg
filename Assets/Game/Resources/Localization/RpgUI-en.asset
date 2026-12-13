@@ -10666,6 +10666,22 @@ MonoBehaviour:
     m_Localized: "Firms up the pump shutdown plan"
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955270000
+    m_Localized: "The shipwright is by the notice board. Settle the quoted fee for two extra berths before going to Qi Que."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270001
+    m_Localized: "Shipwright's quote. Press {0} / Pad A to review and settle the repair fee."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270002
+    m_Localized: "SHIPWRIGHT'S QUOTE · TWO EXTRA BERTHS"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270003
+    m_Localized: "The shipwright has quoted the fee for two extra narrow berths. Shen Li has gone her own way on this route, so you must settle the repair bill yourself. Press Continue to accept the quoted fee."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
