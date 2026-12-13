@@ -5011,6 +5011,506 @@ MonoBehaviour:
     m_Key: st04.echo_valley.title.mule_cart
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955268583
+    m_Key: st05.two_doors.bed.returned
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268584
+    m_Key: st05.two_doors.bed.frame_removed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268585
+    m_Key: st05.two_doors.bed.benches
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268586
+    m_Key: st05.two_doors.ending.stays
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268587
+    m_Key: st05.two_doors.ending.leaves
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268588
+    m_Key: st05.two_doors.title.two_doors
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268589
+    m_Key: st05.two_doors.choice.leaves
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268590
+    m_Key: st05.two_doors.choice.stays
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268591
+    m_Key: st05.two_doors.letter.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268592
+    m_Key: st05.two_doors.letter.two_doors
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268593
+    m_Key: st05.two_doors.letter.share_trial
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268594
+    m_Key: st05.two_doors.title.letter
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268595
+    m_Key: st05.two_doors.choice.share_trial
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268596
+    m_Key: st05.two_doors.choice.two_doors
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268597
+    m_Key: st05.two_doors.table.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268598
+    m_Key: st05.two_doors.title.long_table
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268599
+    m_Key: st05.two_doors.choice.hard_lines
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268600
+    m_Key: st05.two_doors.page.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268601
+    m_Key: st05.two_doors.title.supper_page
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268602
+    m_Key: st05.two_doors.choice.recover_page
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268603
+    m_Key: st05.two_doors.lamps.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268604
+    m_Key: st05.two_doors.title.supper
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268605
+    m_Key: st05.two_doors.choice.test_lamps
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268606
+    m_Key: st05.two_doors.market.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268607
+    m_Key: st05.two_doors.title.market
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268608
+    m_Key: st05.two_doors.choice.return_bed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268609
+    m_Key: st05.two_doors.choice.benches
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268610
+    m_Key: st05.two_doors.choice.remove_frame
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268611
+    m_Key: st05.two_doors.bed.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268612
+    m_Key: st05.two_doors.title.stuck_bed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268613
+    m_Key: st03.bathhouse.clue.notes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268614
+    m_Key: st03.bathhouse.clue.lockers
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268615
+    m_Key: st03.bathhouse.clue.boiler
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268616
+    m_Key: st03.bathhouse.ending.default
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268617
+    m_Key: st03.bathhouse.ending.subsidized
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268618
+    m_Key: st03.bathhouse.ending.sell
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268619
+    m_Key: st03.bathhouse.ending.elder_backroom
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268620
+    m_Key: st03.bathhouse.title.third_bell
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268621
+    m_Key: st03.bathhouse.choice.sell
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268622
+    m_Key: st03.bathhouse.choice.elder_backroom
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268623
+    m_Key: st03.bathhouse.choice.subsidized
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268624
+    m_Key: st03.bathhouse.accounts.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268625
+    m_Key: st03.bathhouse.title.accounts
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268626
+    m_Key: st03.bathhouse.choice.accounts
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268627
+    m_Key: st03.bathhouse.trial_night.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268628
+    m_Key: st03.bathhouse.title.trial_night
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268629
+    m_Key: st03.bathhouse.choice.trial_night
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268630
+    m_Key: st03.bathhouse.path_down.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268631
+    m_Key: st03.bathhouse.title.path_down
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268632
+    m_Key: st03.bathhouse.choice.walk_down
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268633
+    m_Key: st03.bathhouse.care_home.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268634
+    m_Key: st03.bathhouse.title.care_home
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268635
+    m_Key: st03.bathhouse.choice.walk_uphill
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268636
+    m_Key: st03.bathhouse.ledger.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268637
+    m_Key: st03.bathhouse.title.ledger
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268638
+    m_Key: st03.bathhouse.choice.notes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268639
+    m_Key: st03.bathhouse.choice.lockers
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268640
+    m_Key: st03.bathhouse.choice.boiler
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268641
+    m_Key: st03.bathhouse.closed.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268642
+    m_Key: st03.bathhouse.title.closed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268643
+    m_Key: st02.river_lanterns.boat.new
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268644
+    m_Key: st02.river_lanterns.boat.old
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268645
+    m_Key: st02.river_lanterns.ending.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268646
+    m_Key: st02.river_lanterns.ending.braced
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268647
+    m_Key: st02.river_lanterns.ending.dismantled
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268648
+    m_Key: st02.river_lanterns.title.lead_lanterns
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268649
+    m_Key: st02.river_lanterns.choice.strip_frame
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268650
+    m_Key: st02.river_lanterns.choice.strip_frame_cost
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268651
+    m_Key: st02.river_lanterns.choice.brace
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268652
+    m_Key: st02.river_lanterns.lock.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268653
+    m_Key: st02.river_lanterns.lock.separate
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268654
+    m_Key: st02.river_lanterns.lock.joint_bid
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268655
+    m_Key: st02.river_lanterns.title.old_lock
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268656
+    m_Key: st02.river_lanterns.choice.joint_bid
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268657
+    m_Key: st02.river_lanterns.choice.lead_and_sub
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268658
+    m_Key: st02.river_lanterns.contract.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268659
+    m_Key: st02.river_lanterns.contract.private
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268660
+    m_Key: st02.river_lanterns.contract.published
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268661
+    m_Key: st02.river_lanterns.title.contract
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268662
+    m_Key: st02.river_lanterns.choice.private_results
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268663
+    m_Key: st02.river_lanterns.choice.publish_both
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268664
+    m_Key: st02.river_lanterns.after_trial.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268665
+    m_Key: st02.river_lanterns.title.after_trial
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268666
+    m_Key: st02.river_lanterns.choice.ask_ferry
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268667
+    m_Key: st02.river_lanterns.choice.pass_words
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268668
+    m_Key: st02.river_lanterns.trial.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268669
+    m_Key: st02.river_lanterns.trial.passed_words
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268670
+    m_Key: st02.river_lanterns.title.trial_run
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268671
+    m_Key: st02.river_lanterns.choice.new_boat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268672
+    m_Key: st02.river_lanterns.choice.old_boat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268673
+    m_Key: st02.river_lanterns.workshops.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268674
+    m_Key: st02.river_lanterns.workshops.one_left
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268675
+    m_Key: st02.river_lanterns.title.workshops
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268676
+    m_Key: rc05.third_squad.answer.scout_verified
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268677
+    m_Key: rc05.third_squad.answer.scout_silent
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268678
+    m_Key: rc05.third_squad.answer.old_woman
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268679
+    m_Key: rc05.third_squad.mill.stay_in_hills
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268680
+    m_Key: rc05.third_squad.mill.scout
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268681
+    m_Key: rc05.third_squad.mill.arrival
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268682
+    m_Key: rc05.third_squad.ending.pardon
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268683
+    m_Key: rc05.third_squad.ending.smuggling
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268684
+    m_Key: rc05.third_squad.ending.enlist
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268685
+    m_Key: rc05.third_squad.title.millstone_end
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268686
+    m_Key: rc05.third_squad.choice.cover
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268687
+    m_Key: rc05.third_squad.choice.cover_cost
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268688
+    m_Key: rc05.third_squad.choice.enlist
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268689
+    m_Key: rc05.third_squad.choice.enlist_cost
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268690
+    m_Key: rc05.third_squad.choice.pardon
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268691
+    m_Key: rc05.third_squad.choice.pardon_cost
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268692
+    m_Key: rc05.third_squad.title.millstone
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268693
+    m_Key: rc05.third_squad.choice.stay_night
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268694
+    m_Key: rc05.third_squad.choice.ask_scout
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268695
+    m_Key: rc05.third_squad.choice.old_woman
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268696
+    m_Key: rc05.third_squad.title.mill
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268697
+    m_Key: rc05.third_squad.choice.carry_salt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268698
+    m_Key: rc05.third_squad.boat.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268699
+    m_Key: rc05.third_squad.boat.refused
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268700
+    m_Key: rc05.third_squad.title.roll_call_boat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268701
+    m_Key: rc05.third_squad.choice.lie_in_wait
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268702
+    m_Key: rc05.third_squad.pass.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268703
+    m_Key: rc05.third_squad.title.roll_call
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268704
+    m_Key: rc05.third_squad.mill.why_not_home
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268705
+    m_Key: rc05.third_squad.decision.after_fight
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268706
+    m_Key: rc05.third_squad.decision.next_morning
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268707
+    m_Key: rc05.third_squad.decision.body
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

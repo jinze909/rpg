@@ -326,5 +326,41 @@ class InventoryTest(unittest.TestCase):
                  if inv.LITERAL.search(line) and not line.strip().startswith("//")]
         self.assertEqual(found, ['}, "Sang Jing", "桑荆", "Meng Hui", "孟茴", "Surveyor", "测路人");'])
 
+    def test_st05_two_doors_keeps_only_speaker_tokens_inline(self):
+        # ST-05 copy lives in tools/localization/strings/st05_two_doors.json.
+        # The pager's speaker tokens stay inline because they match names inside the beats.
+        path = inv.ROOT / "Assets/Game/Runtime/Story/Regional/ST05/ST05TwoDoorsView.cs"
+        found = [line.strip() for line in path.read_text(encoding="utf-8").splitlines()
+                 if inv.LITERAL.search(line) and not line.strip().startswith("//")]
+        self.assertEqual(found, ['}, "Yu He", "郁禾", "Cheng Wu", "程午");'])
+
+    def test_st03_bathhouse_keeps_only_speaker_tokens_inline(self):
+        # ST-03 copy lives in tools/localization/strings/st03_bathhouse.json.
+        # The pager's speaker tokens stay inline because they match names inside the beats.
+        path = inv.ROOT / "Assets/Game/Runtime/Story/Regional/ST03/ST03BathhouseView.cs"
+        found = [line.strip() for line in path.read_text(encoding="utf-8").splitlines()
+                 if inv.LITERAL.search(line) and not line.strip().startswith("//")]
+        self.assertEqual(found, ['}, "He Di", "贺荻", "Wu Su", "伍肃", "Stoker", "炉工");'])
+
+    def test_st02_river_lanterns_keeps_only_speaker_tokens_inline(self):
+        # ST-02 copy lives in tools/localization/strings/st02_river_lanterns.json.
+        # The pager's speaker tokens stay inline because they match names inside the beats.
+        path = inv.ROOT / "Assets/Game/Runtime/Story/Regional/ST02/ST02RiverLanternsView.cs"
+        found = [line.strip() for line in path.read_text(encoding="utf-8").splitlines()
+                 if inv.LITERAL.search(line) and not line.strip().startswith("//")]
+        self.assertEqual(found, ['}, "Xie Zhi", "谢枝", "Wen Sheng", "闻笙", "Town clerk", "承办人");'])
+
+    def test_rc05_third_squad_keeps_only_speaker_tokens_inline(self):
+        # RC-05 copy lives in tools/localization/strings/rc05_third_squad.json.
+        # The pager's speaker tokens stay inline because they match names inside the beats.
+        path = inv.ROOT / "Assets/Game/Runtime/Story/Regional/RC05/RC05ThirdSquadView.cs"
+        found = [line.strip() for line in path.read_text(encoding="utf-8").splitlines()
+                 if inv.LITERAL.search(line) and not line.strip().startswith("//")]
+        self.assertEqual(found, [
+            '}, "Hao Lie", "郝烈", "Zheng Yuan", "郑沅", "Tax officer", "税吏",',
+            '"Recruiter", "招募人", "Market-goer", "赶集的人", "A voice", "声音",',
+            '"Boatman", "船工");',
+        ])
+
 if __name__ == "__main__":
     unittest.main()
