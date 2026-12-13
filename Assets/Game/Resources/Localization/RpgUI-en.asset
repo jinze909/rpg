@@ -10682,6 +10682,22 @@ MonoBehaviour:
     m_Localized: "The shipwright has quoted the fee for two extra narrow berths. Shen Li has gone her own way on this route, so you must settle the repair bill yourself. Press Continue to accept the quoted fee."
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955270004
+    m_Localized: "Next Day, Dusk · A Playbill"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270005
+    m_Localized: "A new playbill hangs by the warehouse door: the touring troupe opens tonight on White Reed Plain, Liu Ling in the lead.\nDown at the dock, a man is asking for someone quick and quiet to lend a hand at the troupe's back door before the show.\nThey play this one night and leave before dawn."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270006
+    m_Localized: "Walk West to White Reed"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270007
+    m_Localized: "Go to Lu Jun (Miss Tonight's Show)"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

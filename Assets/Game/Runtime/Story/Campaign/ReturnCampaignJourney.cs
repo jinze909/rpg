@@ -71,8 +71,9 @@ namespace Rpg.Runtime
                 Map.InitializeCampaign(read(FootingKey), ReturnToLedger);
                 Map.CampaignRoute.BindStop(RpgCampaignRoute.FerryStop,
                     "rc01.white_reed.map_label", CanInvestigate, OpenCase);
-                Map.CampaignRoute.BindStop(RpgCampaignRoute.TroupeStop,
-                    "st01.white_reed.map_label", CanEnterBackstage, OpenBackstage);
+                // The troupe played its one night between M02 and M03
+                // (ReturnWhiteReedDetour); by now it has moved on.
+                Map.CampaignRoute.ClearTroupe();
             }
             catch
             {
@@ -122,38 +123,6 @@ namespace Rpg.Runtime
                 return null;
             var view = cases.ActiveRC01Host.ActiveView;
             view.LeaveAfterReading = cases.CloseActiveCase;
-            RpgLiveUiArtSkinOverhaul.SkinHierarchy(view.Panel);
-            RpgInputAdapter.SetUiContext();
-            return view;
-        }
-
-        // ST-01's first encounter. Same window as the ferry case: the map
-        // only exists between the first notice and the M09 berth table.
-        internal bool AtWhiteReedTroupe => Map != null && Map.CampaignRoute.AtWhiteReedTroupe &&
-            arrival == read(M05LandingFacts.ArrivalSequenceKey);
-
-        internal bool LiuLingBackstage => AtWhiteReedTroupe && Map.CampaignRoute.LiuLingBackstage;
-        internal bool LiuManByTheStage => AtWhiteReedTroupe && Map.CampaignRoute.LiuManByTheStage;
-        internal bool AShaoOnStage => AtWhiteReedTroupe && Map.CampaignRoute.AShaoOnStage;
-
-        private bool CanEnterBackstage() =>
-            AtWhiteReedTroupe && flow.EvaluateNextRequiredStage() == ReturnMidgameStage.M09BerthTable &&
-            regional.IsStoryAvailable(ReturnRegionalStoryId.ST01WhiteReedBackstage);
-
-        private IRpgCampaignStopView OpenBackstage()
-        {
-            if (!CanEnterBackstage() ||
-                !regional.TryOpenStory(ReturnRegionalStoryId.ST01WhiteReedBackstage))
-                return null;
-            var view = regional.ActiveST01WhiteReedHost?.ActiveView;
-            if (view == null)
-            {
-                regional.CloseActiveStory();
-                return null;
-            }
-            // Leaving before the departure choice, or after the farewell,
-            // closes the story; nothing is saved until the curtain.
-            view.LeaveAfterReading = regional.CloseActiveStory;
             RpgLiveUiArtSkinOverhaul.SkinHierarchy(view.Panel);
             RpgInputAdapter.SetUiContext();
             return view;
