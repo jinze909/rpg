@@ -500,6 +500,11 @@ namespace Rpg.Tests.Editor
             "st01.white_reed.ending.boat",
             "st01.white_reed.back",
             "st01.white_reed.not_kept",
+            // tools/localization/strings/st01_playbill.json
+            "st01.playbill.heading",
+            "st01.playbill.body",
+            "st01.playbill.go",
+            "st01.playbill.skip",
             "m06.recon.heading",
             "m06.recon.title.escort_schedule",
             "m06.recon.title.guard_patrol",

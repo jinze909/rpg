@@ -1273,6 +1273,7 @@ namespace Rpg.Tests.Editor
                 text.text.Contains("made up your mind")), Is.True,
                 "Reading Qi Que's chart must not silently select the route.");
             nightContinue.onClick.Invoke();
+            M03LiveCoastHandoffTests.SkipThePlaybill(continuation);
             yield return null;
             Assert.That(continuation.ActiveSceneBackdrop, Is.Null, "Leaving Qi Que leaves Linchao.");
             yield return WalkIntoLuJunsCamp(memorial, "m03-walk-into-camp");

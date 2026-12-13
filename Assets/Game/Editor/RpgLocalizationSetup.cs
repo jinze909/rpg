@@ -775,6 +775,11 @@ namespace Rpg.Editor
             ("st01.white_reed.ending.boat", "The boat for Jingwan leaves before dawn.", "去镜湾的船天亮前开。"),
             ("st01.white_reed.back", "Back to White Reed Plain", "回到白苇平原"),
             ("st01.white_reed.not_kept", "Nothing from tonight was kept.", "这一晚没有记下来。"),
+            // tools/localization/strings/st01_playbill.json
+            ("st01.playbill.heading", "Next Day, Dusk · A Playbill", "第二天傍晚 · 一张戏单"),
+            ("st01.playbill.body", "A new playbill hangs by the warehouse door: the touring troupe opens tonight on White Reed Plain, Liu Ling in the lead.\nDown at the dock, a man is asking for someone quick and quiet to lend a hand at the troupe's back door before the show.\nThey play this one night and leave before dawn.", "货栈门外新贴了一张戏单：巡演戏班今晚在白苇平原开锣，柳翎主演。\n码头上有人在打听，谁手脚利落、嘴又紧，肯在开演前去戏班后门帮个忙。\n戏班只演这一晚，天亮前就走。"),
+            ("st01.playbill.go", "Walk West to White Reed", "往西去白苇平原"),
+            ("st01.playbill.skip", "Go to Lu Jun (Miss Tonight's Show)", "去海边找陆钧（错过今晚的戏）"),
             ("m06.recon.heading", "RED SALT MINE CAMP · {0}", "赤盐矿营侦察 · {0}"),
             ("m06.recon.title.escort_schedule", "Escort Checkpost", "押运处"),
             ("m06.recon.title.guard_patrol", "Guards & Patrol Boat", "看守与巡逻艇"),

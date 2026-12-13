@@ -82,6 +82,7 @@ namespace Rpg.Tests.Editor
 
                 Assert.That(night.gameObject.activeInHierarchy, Is.False,
                     "The finished night should not remain interactive.");
+                SkipThePlaybill(opening);
                 Assert.That(opening.ActiveSceneBackdrop, Is.Null, "Leaving Qi Que leaves Linchao.");
                 yield return WalkToLuJunsTable(opening);
                 Button roll = FindButton(owner, "M03 Lu Jun advance");
@@ -252,6 +253,27 @@ namespace Rpg.Tests.Editor
             Assert.That(opening.ActiveSceneBackdrop, Is.SameAs(walk));
             Assert.That(walk.IsHolding, Is.True);
             Assert.That(walk.World.HostsScene, Is.True);
+        }
+
+        // The next day's playbill (ST-01's first encounter) waits before
+        // M03 while the troupe can still be met; missing the show writes
+        // nothing (ST01PlaybillDetourTests walks the other way).
+        internal static void SkipThePlaybill(ReturnOpeningContinuation opening)
+        {
+            ReturnWhiteReedDetour detour = opening.ActiveWhiteReedDetour;
+            if (detour == null)
+            {
+                Assert.That(ST01RegionalStoryFacts.TryRead(out ST01RegionalOutcome settled) &&
+                    settled.Departure.HasValue, Is.True, "Only a settled White Reed night skips the playbill.");
+                return;
+            }
+            Assert.That(detour.Card, Is.Not.Null);
+            Assert.That(opening.ActiveCampWalk, Is.Null, "Lu Jun waits for the player's answer.");
+            int departure = Maki.Game.Variables.GetInt(ST01RegionalStoryFacts.DepartureConfirmedKey);
+            detour.Card.SkipButton.onClick.Invoke();
+            Assert.That(opening.ActiveWhiteReedDetour, Is.Null);
+            Assert.That(Maki.Game.Variables.GetInt(ST01RegionalStoryFacts.DepartureConfirmedKey),
+                Is.EqualTo(departure), "Missing the show is not a saved fact.");
         }
 
         // M03 is reached on foot through Lu Jun's camp; the conversation then

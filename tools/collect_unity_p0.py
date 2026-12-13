@@ -87,6 +87,10 @@ CAMPAIGN_MAP_FRAMES = tuple(
     ("campaign-st01-curtain-zh.png", 960, 540),
     ("campaign-st01-farewell-zh.png", 960, 540),
     ("campaign-st01-farewell-en.png", 960, 540),
+) + tuple(
+    (f"st01-playbill-card-{language}-{shape}.png", width, height)
+    for language in ("zh", "en")
+    for shape, width, height in (("16x9", 960, 540), ("portrait", 960, 2400))
 )
 PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
 
@@ -211,10 +215,12 @@ ADDITIONAL_UNITY_TESTS = {
     "Assets/Game/Tests/Editor/CampaignMapTests.cs": {
         "WhiteReedJourneyWritesOnlyChenYanAndReturnsThroughTheMap":
             "Rpg.Tests.Editor.CampaignMapTests.WhiteReedJourneyWritesOnlyChenYanAndReturnsThroughTheMap",
-        "WhiteReedBackstageWritesOnlyDepartureAndReturnsThroughTheMap":
-            "Rpg.Tests.Editor.CampaignMapTests.WhiteReedBackstageWritesOnlyDepartureAndReturnsThroughTheMap",
         "CampaignJourneyOpensAfterDawnAndReturnsToTheSameLedger":
             "Rpg.Tests.Editor.CampaignMapTests.CampaignJourneyOpensAfterDawnAndReturnsToTheSameLedger",
+    },
+    "Assets/Game/Tests/Editor/ST01PlaybillDetourTests.cs": {
+        "WhiteReedBackstageOpensBetweenM02AndM03AndWritesOnlyTheDeparture":
+            "Rpg.Tests.Editor.ST01PlaybillDetourTests.WhiteReedBackstageOpensBetweenM02AndM03AndWritesOnlyTheDeparture",
     },
     "Assets/Game/Tests/Editor/RpgMapSaveSlotHudPanelTests.cs": {
         "SaveBookFocusStartsInThePanelAndDeleteOrOverwriteDefaultsToCancel":

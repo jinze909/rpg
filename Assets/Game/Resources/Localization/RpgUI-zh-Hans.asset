@@ -5658,6 +5658,22 @@ MonoBehaviour:
     m_Localized: "尝一张葱油饼"
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955268745
+    m_Localized: "第二天傍晚 · 一张戏单"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268746
+    m_Localized: "货栈门外新贴了一张戏单：巡演戏班今晚在白苇平原开锣，柳翎主演。\n码头上有人在打听，谁手脚利落、嘴又紧，肯在开演前去戏班后门帮个忙。\n戏班只演这一晚，天亮前就走。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268747
+    m_Localized: "往西去白苇平原"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268748
+    m_Localized: "去海边找陆钧（错过今晚的戏）"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

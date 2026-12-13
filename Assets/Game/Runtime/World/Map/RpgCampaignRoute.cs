@@ -26,7 +26,7 @@ namespace Rpg.Runtime
         private readonly RpgMapActorVisualBinder guide;
         // PLACEHOLDER cast (ART_REVIEW_REQUIRED): existing NPC sprites stand
         // in for Liu Ling, Liu Man and A Shao until they have their own.
-        private readonly RpgMapActorVisualBinder liuLing, liuMan, aShao;
+        private RpgMapActorVisualBinder liuLing, liuMan, aShao;
         private readonly Action leave;
         private readonly int openedFrame;
         private readonly List<Stop> stops = new List<Stop>();
@@ -128,6 +128,18 @@ namespace Rpg.Runtime
                 baseSortingOrder: order);
             actor.Sync(spot, facing, RpgActorVisualState.Idle);
             return actor;
+        }
+
+        /// <summary>The touring troupe has left (after its one night between
+        /// M02 and M03): the stage stays, the cast goes.</summary>
+        public bool HasTroupe => liuLing != null || liuMan != null || aShao != null;
+
+        internal void ClearTroupe()
+        {
+            liuLing?.Dispose();
+            liuMan?.Dispose();
+            aShao?.Dispose();
+            liuLing = liuMan = aShao = null;
         }
 
         private static bool Stands(RpgMapActorVisualBinder actor, Vector2 spot, float radius) =>

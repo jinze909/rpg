@@ -662,11 +662,52 @@ namespace Rpg.Runtime
         {
             qiQueNight?.Dispose();
             qiQueNight = null;
-            // Leave Linchao: Lu Jun's camp is a walk of its own.
             qiQueWalkDebt = null;
+            if (OfferWhiteReed())
+                return;
+            GoOnToLuJun();
+        }
+
+        private void GoOnToLuJun()
+        {
+            whiteReed = null;
+            // Leave Linchao: Lu Jun's camp is a walk of its own.
             ReleaseSceneBackdrop();
             luJunPending = true;
             OpenLuJunWhenReady();
+        }
+
+        private ReturnWhiteReedDetour whiteReed;
+        /// <summary>The playbill or the western road to the White Reed troupe
+        /// between M02 and M03 (ST-01's first encounter), or null.</summary>
+        public ReturnWhiteReedDetour ActiveWhiteReedDetour => whiteReed;
+
+        // The next day at dusk, by the warehouse door: the town stays held
+        // behind the playbill. Without the Makinom store the opening goes on.
+        private bool OfferWhiteReed()
+        {
+            var variables = Maki.Initialized ? Maki.Game?.Variables : null;
+            if (variables == null || onFinished == null)
+                return false;
+            whiteReed = ReturnWhiteReedDetour.TryOffer(transform, key => variables.GetInt(key),
+                (key, value) => variables.Set(key, value), GoOnToLuJun);
+            if (whiteReed == null)
+                return false;
+            LinchaoTownWalk backdrop = sceneBackdrop;
+            if (backdrop != null && backdrop.IsHolding && backdrop.World != null)
+            {
+                try
+                {
+                    backdrop.World.SetTimeOfDay(LinchaoTimeOfDay.Dusk);
+                }
+                catch (Exception error)
+                {
+                    Debug.LogWarning("Linchao dusk unavailable: " + error);
+                }
+            }
+            // The road replaces the town once the player walks west.
+            whiteReed.WalkingWest = ReleaseSceneBackdrop;
+            return true;
         }
 
         private void OpenLuJunWhenReady()
@@ -1109,7 +1150,8 @@ namespace Rpg.Runtime
             seaCrossing == null && mineCamp == null && redSaltHarbor == null &&
             (meeting != null || westLane != null || dock != null || harborVisit != null ||
              qiQueNight != null || luJun != null || xiaodouFarewell != null || qiQueCup != null ||
-             dockPreflight != null || townWalk != null || campWalk != null);
+             dockPreflight != null || townWalk != null || campWalk != null ||
+             (whiteReed != null && whiteReed.IsActive));
 
         private static bool UiCancelPressed()
         {
@@ -1181,6 +1223,8 @@ namespace Rpg.Runtime
             ReleaseCampWalk();
             qiQueNight?.Dispose();
             qiQueNight = null;
+            whiteReed?.Dispose();
+            whiteReed = null;
             luJun?.Dispose();
             luJun = null;
             xiaodouFarewell?.Dispose();
@@ -1273,6 +1317,7 @@ namespace Rpg.Runtime
                 westLane?.LayoutForViewportAspect(aspect);
                 dock?.LayoutForViewportAspect(aspect);
                 qiQueNight?.LayoutForViewportAspect(aspect);
+                whiteReed?.LayoutForViewportAspect(aspect);
                 luJun?.LayoutForViewportAspect(aspect);
                 xiaodouFarewell?.LayoutForViewportAspect(aspect);
                 qiQueCup?.LayoutForViewportAspect(aspect);
@@ -1298,6 +1343,8 @@ namespace Rpg.Runtime
             qiQueWalkDebt = null;
             harborVisit?.Dispose();
             qiQueNight?.Dispose();
+            whiteReed?.Dispose();
+            whiteReed = null;
             luJun?.Dispose();
             xiaodouFarewell?.Dispose();
             qiQueCup?.Dispose();
