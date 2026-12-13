@@ -341,7 +341,9 @@ namespace Rpg.Runtime
 
         public static bool CanRecordShipwrightFeePaidInWorld(Func<string, int> getInt)
         {
-            if (getInt == null || HasAnyPersistedFacts(getInt) ||
+            // The first berth-table open records the independent second-world notice.
+            // That notice must not block this separate, arrival-bound shipwright payment.
+            if (getInt == null || HasAnyBerthTableFacts(getInt) ||
                 M10AssemblyFacts.HasAnyPersistedFacts(getInt) ||
                 M10AssemblyFacts.HasOrphanedDownstreamFacts(getInt) ||
                 getInt(M05LandingFacts.ArrivalSequenceKey) < 0 ||

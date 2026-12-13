@@ -419,6 +419,10 @@ namespace Rpg.Tests.Editor
             Assert.That(M09BerthTableFacts.TryRecordShipwrightFeePaidInWorld(read, write), Is.False);
 
             values[M08FirstWorldNoticeFacts.ShenDivisionKey] = (int)M08ShenDivision.SplitPaths;
+            Assert.That(M09SecondWorldNoticeFacts.TryRecord(read, write), Is.True,
+                "The berth-table open records the independent second-world notice before this fee.");
+            Assert.That(M09BerthTableFacts.HasAnyPersistedFacts(read), Is.True,
+                "The notice exists but must not block the separate shipwright fee proof.");
             Assert.That(M09BerthTableFacts.TryReadShipwrightFeePaidInWorld(read, out bool paid), Is.True);
             Assert.That(paid, Is.False);
             int arrival = read(M05LandingFacts.ArrivalSequenceKey);
