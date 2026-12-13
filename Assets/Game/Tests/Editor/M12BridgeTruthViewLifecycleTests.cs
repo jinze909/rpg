@@ -154,6 +154,50 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void PortraitRecallHasItsOwnVisualCueWithoutChangingTheDecisions()
+        {
+            var root = new GameObject("M12 optional recall palette");
+            try
+            {
+                using (var view = new M12BridgeTruthView(root.transform, CreateVerifiedSession(),
+                    () => false, _ => Assert.Fail("Resizing must not submit a disclosure.")))
+                {
+                    AdvanceToDisclosure(view);
+                    view.Pager.FinishAll();
+                    view.LayoutForViewportAspect(16f / 9f);
+                    var recall = view.LinSuEchoButton;
+                    var decision = view.PublishTruthButton;
+                    var widePalette = recall.colors;
+                    var decisionPalette = decision.colors;
+                    var marker = recall.transform.Find("M12 recall marker")
+                        .GetComponent<UnityEngine.UI.Image>();
+                    Assert.That(marker.gameObject.activeSelf, Is.False);
+                    Assert.That(widePalette, Is.EqualTo(decisionPalette));
+                    view.LayoutForViewportAspect(320f / 800f);
+                    Canvas.ForceUpdateCanvases();
+                    Assert.That(recall.colors.normalColor, Is.Not.EqualTo(decision.colors.normalColor));
+                    Assert.That(recall.colors.selectedColor, Is.Not.EqualTo(recall.colors.normalColor));
+                    Assert.That(decision.colors, Is.EqualTo(decisionPalette));
+                    Assert.That(marker.gameObject.activeSelf, Is.True);
+                    Assert.That(marker.raycastTarget, Is.False);
+                    Assert.That(marker.rectTransform.rect.width, Is.EqualTo(9f).Within(0.01f));
+                    Assert.That(marker.rectTransform.rect.height, Is.GreaterThan(30f));
+                    Assert.That(recall.gameObject.activeInHierarchy, Is.False,
+                        "The style must not make recall available when Lin Su is absent.");
+                    Assert.That(view.Session.Phase, Is.EqualTo(M12Phase.TruthDisclosureChoice));
+                    view.LayoutForViewportAspect(16f / 9f);
+                    Assert.That(marker.gameObject.activeSelf, Is.False);
+                    Assert.That(recall.colors, Is.EqualTo(widePalette));
+                    Assert.That(decision.colors, Is.EqualTo(decisionPalette));
+                }
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
         public void ReentrantDisclosureClickIsBlockedWhileHostCallbackIsInFlight()
         {
             var root = new GameObject("M12 view reentrant disclosure");
