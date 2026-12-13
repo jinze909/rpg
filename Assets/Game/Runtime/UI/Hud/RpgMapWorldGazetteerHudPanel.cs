@@ -26,7 +26,7 @@ namespace Rpg.Runtime
         private const int PhoneSearchPageSize = 8;
         private const float NarrowPortraitAspectThreshold = 0.60f;
         private static readonly Vector2 LegacyOverviewModalSize = new Vector2(760f, 500f);
-        private static readonly Vector2 LegacySearchModalSize = new Vector2(760f, 552f);
+        private static readonly Vector2 LegacySearchModalSize = new Vector2(760f, 584f);
         private static readonly Vector2 NarrowPortraitModalSize = new Vector2(1220f, 2020f);
 
         private readonly RpgMapSceneBootstrapper _bootstrapper;
@@ -634,7 +634,7 @@ namespace Rpg.Runtime
                 _statusText.fontSize = 12;
 
                 SetAnchors(_rowsRect,
-                    new Vector2(0.04f, 0.16f),
+                    new Vector2(0.04f, searching ? 0.185f : 0.16f),
                     new Vector2(0.96f, searching ? 0.66f : 0.71f));
 
                 SetAnchors(_searchPagerRect, new Vector2(0.04f, 0.143f), new Vector2(0.96f, 0.178f));

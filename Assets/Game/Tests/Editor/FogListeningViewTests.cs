@@ -270,6 +270,9 @@ namespace Rpg.Tests.Editor
                 CaptureAndCheckPortraitStatus(view, canvas, "focus-exhausted-zh");
 
                 RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                Assert.That(session.IsComplete, Is.False);
+                Assert.That(view.SlowButton.IsInteractable(), Is.True);
+                CaptureAndCheckPortraitStatus(view, canvas, "focus-exhausted-en");
                 view.SlowButton.onClick.Invoke();
                 Assert.That(session.IsComplete, Is.True);
                 Assert.That(view.PreferredFocusButton, Is.SameAs(view.ContinueButton));
@@ -313,6 +316,7 @@ namespace Rpg.Tests.Editor
             RpgFrameCapture.CaptureOverlayCanvasAt(canvas,
                 "m04-fog-status-320x800-control-" + state, 320, 800);
             view.LayoutForViewportAspect(320f / 800f);
+            AssertHelmCaptionsFit(view, portrait: true);
             Assert.That(status.fontSize, Is.EqualTo(23));
             Assert.That(status.resizeTextForBestFit, Is.False);
             Assert.That(status.lineSpacing, Is.EqualTo(0.75f));
@@ -363,6 +367,7 @@ namespace Rpg.Tests.Editor
             AssertDesktopFogStatus(status);
             view.LayoutForViewportAspect(16f / 9f);
             AssertDesktopFogStatus(status);
+            AssertHelmCaptionsFit(view, portrait: false);
             Assert.That(focusRect.anchoredPosition, Is.EqualTo(focusPosition));
             Assert.That(focusRect.sizeDelta, Is.EqualTo(focusSize));
             Assert.That(status.text, Is.EqualTo(exactStatus));
@@ -375,6 +380,33 @@ namespace Rpg.Tests.Editor
                 Assert.That(focusRect.sizeDelta.y, Is.EqualTo(84f));
                 Assert.That(view.PreferredFocusButton, Is.SameAs(preferred));
                 view.LayoutForViewportAspect(16f / 9f);
+            }
+        }
+
+        private static void AssertHelmCaptionsFit(FogListeningView view, bool portrait)
+        {
+            foreach (Button button in new[] { view.PortButton, view.HoldButton, view.StarboardButton,
+                view.FocusButton, view.SlowButton, view.SignalButton })
+            {
+                Text label = button.GetComponentInChildren<Text>(true);
+                Assert.That(label, Is.Not.Null, button.name);
+                Assert.That(label.text, Is.Not.Empty, button.name);
+                Assert.That(label.raycastTarget, Is.False, button.name);
+                Assert.That(label.fontSize, Is.EqualTo(portrait ? 26 : 16), button.name);
+                Assert.That(label.resizeTextForBestFit, Is.EqualTo(!portrait), button.name);
+                Assert.That(((RectTransform)button.transform).sizeDelta, Is.EqualTo(new Vector2(270f, 40f)));
+                if (!portrait)
+                    continue;
+
+                Vector2 size = label.rectTransform.rect.size;
+                var measure = new TextGenerator();
+                TextGenerationSettings settings = label.GetGenerationSettings(size);
+                settings.resizeTextForBestFit = false;
+                settings.horizontalOverflow = HorizontalWrapMode.Overflow;
+                settings.verticalOverflow = VerticalWrapMode.Overflow;
+                settings.scaleFactor = 1f;
+                Assert.That(measure.GetPreferredWidth(label.text, settings), Is.LessThanOrEqualTo(size.x), label.text);
+                Assert.That(measure.GetPreferredHeight(label.text, settings), Is.LessThanOrEqualTo(size.y), label.text);
             }
         }
 

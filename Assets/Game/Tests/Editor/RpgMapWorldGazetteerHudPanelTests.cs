@@ -28,6 +28,23 @@ namespace Rpg.Tests.Editor
                     var previous = pager.Find("PreviousSearchPage").GetComponent<Button>();
                     var next = pager.Find("NextSearchPage").GetComponent<Button>();
                     var rows = modal.Find("GazetteerRows");
+                    void AssertDesktopPagerClearsEveryCard()
+                    {
+                        Canvas.ForceUpdateCanvases();
+                        var pagerBounds = RectTransformUtility.CalculateRelativeRectTransformBounds(modal, pager);
+                        int visibleCards = 0;
+                        foreach (Transform row in rows)
+                        {
+                            if (!row.gameObject.activeInHierarchy)
+                                continue;
+                            visibleCards++;
+                            var bounds = RectTransformUtility.CalculateRelativeRectTransformBounds(modal, row);
+                            Assert.That(bounds.min.y - pagerBounds.max.y, Is.GreaterThanOrEqualTo(4f),
+                                row.name + " must not overlap either desktop paging control.");
+                        }
+                        Assert.That(visibleCards, Is.EqualTo(panel.DisplayedRowCount));
+                    }
+
                     Assert.That(previous.IsInteractable(), Is.False);
                     Assert.That(next.IsInteractable(), Is.True);
                     Assert.That(panel.DisplayedRowCount, Is.EqualTo(6));
@@ -45,12 +62,14 @@ namespace Rpg.Tests.Editor
                         firstDetail.rectTransform.anchorMax.y);
                     Assert.LessOrEqual(firstDetail.preferredHeight,
                         firstDetail.rectTransform.rect.height + 1f);
+                    AssertDesktopPagerClearsEveryCard();
                     RpgFrameCapture.CaptureStoryCanvas(canvas, "map-gazetteer-search-page-one");
 
                     next.onClick.Invoke();
                     Assert.That(previous.IsInteractable(), Is.True);
                     Assert.That(rows.Find("GazetteerHit_0_" + expected[6].Id), Is.Not.Null);
                     Assert.That(panel.LastSearchHitCount, Is.EqualTo(expected.Count));
+                    AssertDesktopPagerClearsEveryCard();
                     RpgFrameCapture.CaptureStoryCanvas(canvas, "map-gazetteer-search-page-two");
                     previous.onClick.Invoke();
                     Assert.That(rows.Find("GazetteerHit_0_" + expected[0].Id), Is.Not.Null);
