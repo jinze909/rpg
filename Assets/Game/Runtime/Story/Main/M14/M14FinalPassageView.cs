@@ -231,8 +231,13 @@ namespace Rpg.Runtime
                     ? new Vector2(0f, 20f - portraitReadingGrowth * 0.5f - 92f * i)
                     : new Vector2((i - 1) * 282f, -86f);
                 rect.sizeDelta = narrow ? new Vector2(840f, 84f) : new Vector2(272f, 46f);
-                choiceLabels[i].resizeTextMinSize = narrow ? 22 : 14;
-                choiceLabels[i].resizeTextMaxSize = narrow ? 27 : 16;
+                // These short decisions need the same nominal reading size as
+                // the passage on phones. Keep the original wide best-fit behavior.
+                Text caption = choiceLabels[i];
+                caption.fontSize = narrow ? 36 : 16;
+                caption.resizeTextForBestFit = !narrow;
+                caption.resizeTextMinSize = narrow ? 36 : 14;
+                caption.resizeTextMaxSize = narrow ? 36 : 16;
             }
             pager?.Sync();
         }

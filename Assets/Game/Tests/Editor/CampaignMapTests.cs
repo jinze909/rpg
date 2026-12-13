@@ -183,6 +183,8 @@ namespace Rpg.Tests.Editor
                 var entry = scene.ActiveCampaignEntry;
                 Assert.That(scene.ActiveNightTown, Is.Null);
                 var ledger = entry.CommandHub.LedgerHost.ActiveView;
+                RC01TestFacts.ApproveIdentityRegistration(
+                    Read, Write, RC01ChenYanOutcome.IssueNewReturneeName, RC01Registrar.YiLei);
                 writes.Clear();
                 ledger.DepartureButton.onClick.Invoke();
                 yield return null;
@@ -231,6 +233,9 @@ namespace Rpg.Tests.Editor
                 Assert.That(view.Session.Stage, Is.EqualTo(RC01InvestigationStage.RosterDecision));
                 Assert.That(writes, Is.Empty, "Investigating is not a roster decision.");
                 ReadThenChoose(view, view.NewReturneeNameButton);
+                RpgFrameCapture.CaptureOverlayCanvasAt(storyCanvas,
+                    "campaign-rc01-chen-yan-consent-zh", 960, 540);
+                ReadThenChoose(view, view.ConfirmChenYanButton);
                 Assert.That(view.IsDisposed, Is.False, "The farewell must be readable after commit.");
                 Assert.That(RC01ChenYanFacts.TryRead(Read, out RC01ChenYanRecord? result), Is.True);
                 Assert.That(result.HasValue, Is.True);
@@ -238,6 +243,7 @@ namespace Rpg.Tests.Editor
                 Assert.That(result.Value.CluesFound, Is.EqualTo(RC01FerryClues.All));
                 Assert.That(result.Value.TalkOrder, Is.EqualTo(RC01TalkOrder.LinSuFirst));
                 view.Pager.FinishAll();
+                Assert.That(view.Body.text, Does.Contain("批文到了").And.Contain("写下他的新名字"));
                 RpgFrameCapture.CaptureOverlayCanvasAt(storyCanvas, "campaign-rc01-farewell-zh", 960, 540);
                 ReadThenChoose(view, view.ReturnToFerryButton);
                 yield return null;
@@ -248,8 +254,11 @@ namespace Rpg.Tests.Editor
                 Assert.That(hud.InvestigateButton.gameObject.activeSelf, Is.False);
                 Assert.That(writes, Is.EquivalentTo(new[]
                 {
-                    RC01ChenYanFacts.PendingSignatureKey, RC01ChenYanFacts.CluesMaskKey,
-                    RC01ChenYanFacts.TalkOrderKey, RC01ChenYanFacts.OutcomeKey,
+                    RC01ChenYanFacts.PendingCluesMaskKey, RC01ChenYanFacts.PendingTalkOrderKey,
+                    RC01ChenYanFacts.PendingOutcomeKey, RC01ChenYanFacts.ChenYanNewNameConsentKey,
+                    RC01ChenYanFacts.ApprovalSignatureKey, RC01ChenYanFacts.PendingSignatureKey,
+                    RC01ChenYanFacts.CluesMaskKey, RC01ChenYanFacts.TalkOrderKey,
+                    RC01ChenYanFacts.OutcomeKey,
                     RC01ChenYanFacts.LinSuNoteKey, RC01ChenYanFacts.ConfirmedKey
                 }), "Each RC-01 key exactly once, including the commit marker. No unrelated writes.");
                 writes.Clear();

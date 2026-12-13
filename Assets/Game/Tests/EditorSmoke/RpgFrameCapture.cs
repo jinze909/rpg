@@ -191,6 +191,46 @@ namespace Rpg.Runtime
             }
         }
 
+        /// <summary>
+        /// Render a test-only evidence camera, one no <see cref="RpgCameraRig"/>
+        /// owns, the way the player's camera renders: through a temporary URP
+        /// Pixel Perfect camera at 16 PPU, at the largest whole zoom of the
+        /// 320x180 view that fits its target. A bare orthographic camera at the
+        /// same size renders visibly soft pixels in these captures that players
+        /// never see (DISPLAY-002, M8).
+        /// </summary>
+        public static void RenderPixelPerfect(Camera camera)
+        {
+            Require(camera != null && camera.orthographic && camera.targetTexture != null,
+                "Pixel Perfect evidence needs an orthographic camera with a capture target.");
+            Require(camera.GetComponent<PixelPerfectCamera>() == null,
+                "A live Pixel Perfect camera captures through CaptureWorldWithCanvas.");
+            RenderTexture target = camera.targetTexture;
+            int zoom = Mathf.Max(1, Mathf.Min(target.width / RpgCameraRig.ReferenceWidth,
+                target.height / RpgCameraRig.ReferenceHeight));
+            var pixelPerfect = camera.gameObject.AddComponent<PixelPerfectCamera>();
+            try
+            {
+                pixelPerfect.assetsPPU = RpgCameraRig.PixelsPerUnit;
+                // A reference of target / zoom makes it pick exactly this zoom;
+                // no crop keeps the extra world of other screen shapes.
+                pixelPerfect.refResolutionX = target.width / zoom;
+                pixelPerfect.refResolutionY = target.height / zoom;
+                pixelPerfect.cropFrame = PixelPerfectCamera.CropFrame.None;
+                pixelPerfect.gridSnapping = PixelPerfectCamera.GridSnapping.PixelSnapping;
+                // The first render resolves its lens against this target.
+                camera.Render();
+                camera.Render();
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(pixelPerfect);
+                // It installs a snapped view matrix on render; go back to the
+                // pose-driven one.
+                camera.ResetWorldToCameraMatrix();
+            }
+        }
+
         /// <summary>Capture the authored world camera without disabling its live URP crop.</summary>
         public static void CaptureWorldWithNativePixelCrop(RpgStageWorld world, string stage, int width, int height,
             bool requirePictureAtVerticalEdges = false, Action<Camera> inspectRenderedCamera = null,
