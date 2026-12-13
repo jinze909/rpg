@@ -421,7 +421,7 @@ namespace Rpg.Tests.Editor
                 {
                     var rect = (RectTransform)buttons[i].transform;
                     Assert.That(buttons[i].gameObject.activeSelf, Is.True);
-                    Assert.That(rect.rect.height / 3f, Is.GreaterThanOrEqualTo(24f));
+                    Assert.That(rect.rect.height / 3f, Is.EqualTo(30f));
                     Assert.That(buttonLabels[i].fontSize, Is.EqualTo(28));
                     Assert.That(buttonLabels[i].resizeTextMaxSize, Is.EqualTo(28));
                     float top = rect.anchoredPosition.y + rect.rect.height / 2f;
@@ -524,7 +524,8 @@ namespace Rpg.Tests.Editor
                     Vector2 low = RectTransformUtility.WorldToScreenPoint(camera, corners[0]);
                     Vector2 high = RectTransformUtility.WorldToScreenPoint(camera, corners[2]);
                     Assert.That(low.x >= 0f && high.x <= 320f && low.y >= 0f && high.y <= 800f &&
-                        high.y - low.y >= 23.5f, Is.True, button.name + " must fit the evidence viewport.");
+                        high.y - low.y >= (controls.Length == 1 ? 23.5f : 29.5f), Is.True,
+                        button.name + " must fit its portrait hit-area floor.");
                     foreach (float y in new[] { low.y + 1f, high.y - 1f })
                     {
                         data.position = new Vector2((low.x + high.x) * 0.5f, y);
