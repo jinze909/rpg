@@ -31,6 +31,20 @@ namespace Rpg.Tests.Editor
                         Assert.AreEqual(new Vector2(960f, 540f),
                             canvas.GetComponent<UnityEngine.UI.CanvasScaler>().referenceResolution);
                         Assert.AreEqual(4, panel.DisplayedRegionRowCount);
+                        foreach (var entry in panel.LastAtlasSummary.Entries)
+                        {
+                            var row = rows.Find("RegionRow_" + entry.MapId);
+                            var title = row.Find("Title").GetComponent<UnityEngine.UI.Text>();
+                            var detail = row.Find("Detail").GetComponent<UnityEngine.UI.Text>();
+                            Assert.AreEqual(entry.DisplayNameZh, title.text);
+                            StringAssert.Contains(entry.Reputation.FactionNameZh, detail.text);
+                            StringAssert.Contains(entry.Reputation.RankNameZh, detail.text);
+                            StringAssert.Contains(entry.ClaimedBounties + "/" + entry.TotalBounties, detail.text);
+                            Assert.AreEqual(FontStyle.Bold, title.fontStyle);
+                            Assert.AreEqual(18, title.fontSize);
+                            Assert.AreEqual(16, detail.fontSize);
+                            Assert.Greater(title.rectTransform.anchorMin.y, detail.rectTransform.anchorMax.y);
+                        }
                         var expectedFont = Resources.Load<Font>("Fonts/RpgCjk");
                         Assert.IsNotNull(expectedFont);
                         foreach (var label in canvas.GetComponentsInChildren<UnityEngine.UI.Text>())
@@ -201,9 +215,17 @@ namespace Rpg.Tests.Editor
                         var row = rows.Find("RegionRow_" + item.MapId);
                         Assert.IsNotNull(row, item.MapId.ToString());
                         var action = row.Find("TravelButton").GetComponent<UnityEngine.UI.Button>();
-                        var caption = row.Find("Label").GetComponent<UnityEngine.UI.Text>();
-                        StringAssert.Contains(item.DisplayNameZh, caption.text);
-                        StringAssert.Contains("悬赏 ", caption.text);
+                        var title = row.Find("Title").GetComponent<UnityEngine.UI.Text>();
+                        var detail = row.Find("Detail").GetComponent<UnityEngine.UI.Text>();
+                        Assert.AreEqual(item.DisplayNameZh, title.text);
+                        StringAssert.Contains(item.Reputation.FactionNameZh, detail.text);
+                        StringAssert.Contains(item.Reputation.RankNameZh, detail.text);
+                        StringAssert.Contains("悬赏 ", detail.text);
+                        Assert.AreEqual(54, title.fontSize);
+                        Assert.AreEqual(36, detail.fontSize);
+                        Assert.Greater(title.rectTransform.anchorMin.y, detail.rectTransform.anchorMax.y);
+                        Assert.Less(title.rectTransform.anchorMax.x, action.GetComponent<RectTransform>().anchorMin.x);
+                        Assert.Less(detail.rectTransform.anchorMax.x, action.GetComponent<RectTransform>().anchorMin.x);
                         string label = action.GetComponentInChildren<UnityEngine.UI.Text>().text;
                         if (item.MapId == RpgWorldMapId.EchoWell)
                         {
@@ -462,9 +484,12 @@ namespace Rpg.Tests.Editor
                 Rect rowPixels = Project((RectTransform)row);
                 Assert.LessOrEqual(rowPixels.yMax, previousBottom + tolerance, row.name);
                 previousBottom = rowPixels.yMin;
-                Rect caption = Project((RectTransform)row.Find("Label"));
+                Rect title = Project((RectTransform)row.Find("Title"));
+                Rect detail = Project((RectTransform)row.Find("Detail"));
                 Rect action = Project((RectTransform)row.Find("TravelButton"));
-                Assert.Less(caption.xMax, action.xMin, row.name);
+                Assert.Less(title.xMax, action.xMin, row.name);
+                Assert.Less(detail.xMax, action.xMin, row.name);
+                Assert.Less(detail.yMax, title.yMin, row.name);
                 Assert.GreaterOrEqual(action.width * camera.targetTexture.width, 44, row.name);
                 Assert.GreaterOrEqual(action.height * camera.targetTexture.height, 44, row.name);
             }
