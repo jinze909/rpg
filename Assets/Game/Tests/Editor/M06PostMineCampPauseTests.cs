@@ -165,6 +165,74 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void ExternalLanguageChangesRefreshPauseCardAndOpenLogUntilDisposed()
+        {
+            string originalLanguage = RpgUiLocalization.Language;
+            RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+            Dictionary<string, int> values = CreateSettledM06Values();
+            Func<string, int> read = Reader(values);
+            Action<string, int> write = (k, v) => values[k] = v;
+
+            using var sceneHost = new M06MineCampSceneHost(
+                hostObject.transform,
+                cameraObject.GetComponent<Camera>(),
+                read, write, () => { });
+            try
+            {
+                Assert.That(sceneHost.Exploration.TryPlaceAtWalkableTile(new Vector2Int(54, 35)), Is.True);
+                Assert.That(sceneHost.Exploration.TryInteractAtCurrentPosition(), Is.True);
+                Assert.That(sceneHost.OpenPause(), Is.True);
+
+                Canvas pauseCanvas = hostObject.GetComponentsInChildren<Canvas>(true)
+                    .Single(c => c.name == "Story pause canvas");
+                Text heading = pauseCanvas.GetComponentsInChildren<Text>(true)
+                    .Single(t => t.text == "Paused");
+                Text language = pauseCanvas.GetComponentsInChildren<Text>(true)
+                    .Single(t => t.text == "Language: English");
+                object pause = HostPauseField.GetValue(sceneHost);
+                Assert.That(pause, Is.Not.Null);
+
+                FieldInfo changedField = typeof(RpgUiLocalization).GetField(
+                    "Changed", BindingFlags.Static | BindingFlags.NonPublic);
+                Assert.That(changedField, Is.Not.Null);
+                Delegate handlers = (Delegate)changedField.GetValue(null);
+                Assert.That(handlers.GetInvocationList().Any(handler => ReferenceEquals(handler.Target, pause)),
+                    Is.True, "The open pause view subscribes to external localization refreshes.");
+
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                Assert.That(heading.text, Is.EqualTo("已暂停"));
+                Assert.That(language.text, Is.EqualTo("语言：简体中文"));
+
+                Button logButton = pauseCanvas.GetComponentsInChildren<Button>(true)
+                    .Single(b => b.name == "Story pause dialogue log");
+                BackdatePauseFrames(sceneHost);
+                logButton.onClick.Invoke();
+
+                Text logTitle = pauseCanvas.GetComponentsInChildren<Text>(true)
+                    .Single(t => t.text == "对话记录");
+                Text logBody = pauseCanvas.GetComponentsInChildren<Text>(true)
+                    .Single(t => t.text == "这一路上还没有对话。");
+                Text logBack = pauseCanvas.GetComponentsInChildren<Text>(true)
+                    .Single(t => t.text == "返回");
+
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                Assert.That(logTitle.text, Is.EqualTo("Dialogue log"));
+                Assert.That(logBody.text, Is.EqualTo("Nothing has been said yet on this journey."));
+                Assert.That(logBack.text, Is.EqualTo("Back"));
+
+                sceneHost.Dispose();
+                Delegate handlersAfterDispose = (Delegate)changedField.GetValue(null);
+                Assert.That(handlersAfterDispose == null ||
+                    !handlersAfterDispose.GetInvocationList().Any(handler => ReferenceEquals(handler.Target, pause)),
+                    Is.True, "Disposing the pause view removes its localization subscription.");
+            }
+            finally
+            {
+                RpgUiLocalization.SetLanguage(originalLanguage);
+            }
+        }
+
+        [Test]
         public void PauseOverStoryLedgerKeepsTheRegionalTabAndRequiresExitConfirmation()
         {
             Dictionary<string, int> values = CreateSettledM06Values();
