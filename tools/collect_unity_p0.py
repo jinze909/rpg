@@ -262,6 +262,10 @@ ADDITIONAL_UNITY_TESTS = {
         "WalkTheWharfToConfirmAFirstDeparture":
             "Rpg.Tests.Editor.M04PreflightCastOffHandoffTests.WalkTheWharfToConfirmAFirstDeparture",
     },
+    "Assets/Game/Tests/Editor/RpgSpriteAtlasDrawCallTests.cs": {
+        "AtlasPageDrawsInterleavedSheetsInFewerDrawCalls":
+            "Rpg.Tests.Editor.RpgSpriteAtlasDrawCallTests.AtlasPageDrawsInterleavedSheetsInFewerDrawCalls",
+    },
     "Assets/Game/Tests/Editor/M04QiQueCupFactsTests.cs": {
         "CupStateDistinguishesUnplayedDepartureFromCompletedGiftAndNoGift":
             "Rpg.Tests.Editor.M04QiQueCupFactsTests.CupStateDistinguishesUnplayedDepartureFromCompletedGiftAndNoGift",
