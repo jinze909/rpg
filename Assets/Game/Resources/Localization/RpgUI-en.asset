@@ -3186,6 +3186,150 @@ MonoBehaviour:
     m_Localized: "Someone catches the line and taps the same rhythm back.\nHe waits for someone who knows the signal."
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955268126
+    m_Localized: "Slip backstage"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268127
+    m_Localized: "BORROWED APPLAUSE"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268128
+    m_Localized: "Leave backstage"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268129
+    m_Localized: "White Reed Plain, behind the touring stage.\nGongs and drums roll in from the stage out front, now quick, now slow. Backstage there's no room to turn: a whole rail of costumes, greasepaint and sweat.\nA middleman pulls you behind the trunks and presses a purse into your hand. Tonight, during the show, he wants you to 'kidnap' Liu Ling, the troupe's brightest young star, and get her away.\nHe hands you the ransom note meant for her table. You unfold it and stop. It reads like a curtain speech: it opens 'Honoured audience' and ends with a bow."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268130
+    m_Localized: "Dig through the wastebasket"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268131
+    m_Localized: "Read A Shao's rehearsal book"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268132
+    m_Localized: "Check Liu Man's ledger"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268133
+    m_Localized: "Two more drafts. The second is struck through in red, so hard the paper tore. Same hand as the note: she wrote it herself."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268134
+    m_Localized: "Liu Ling wants to go to Jingwan and fight for a part that is truly her own. She has asked A Shao to go on for her tonight, without telling her this leaving is for good."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268135
+    m_Localized: "Liu Man has just taken a deposit for an extended run on her daughter's behalf. It's already in the troupe's books."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268136
+    m_Localized: "Laid side by side, they tell you two things. Liu Ling isn't coming back, and A Shao doesn't know it. And her mother's deposit has already written her into the troupe's books."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268137
+    m_Localized: "Ask Liu Man about the extended run"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268138
+    m_Localized: "Ask Liu Ling about tonight"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268139
+    m_Localized: "Liu Man (watching the stage): \"I'm not holding my daughter back. I'm afraid that once she goes, the troupe falls apart. And I want to stage my own Umbrella Borrower, the whole thing, just once.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268140
+    m_Localized: "Liu Ling (gripping the Jingwan ticket): \"I'm not running. If I wait until Mother spends the whole deposit, I'm tied to this playbill for life. I want to choose before I'm made to.\"\nShe grips the ticket so hard its corners crumple."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268141
+    m_Localized: "Talk it out: the ticket, the deposit and the stand-in, laid out before her mother and A Shao.\nStage it: leave the letter, keep her mother and A Shao in the dark, slip away by water after the show. The troupe eats the lost deposit and the missed nights."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268142
+    m_Localized: "Urge her to talk it out"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268143
+    m_Localized: "Help stage the kidnapping"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268144
+    m_Localized: "She bites her lip a long time, then nods. That night, by the trunks, mother, daughter and A Shao lay the ticket, the deposit and the stand-in on the table one by one. Nobody shouts. Nobody looks well, either."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268145
+    m_Localized: "Then the show begins. Halfway through her aria, A Shao loses her words. The gongs miss a beat; the crowd stirs; someone up front stands and shouts for a refund."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268146
+    m_Localized: "Pass the prop from the wings"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268147
+    m_Localized: "Whisper the missed line"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268148
+    m_Localized: "Settle the man shouting for a refund"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268149
+    m_Localized: "You dash to the wings and pass a prop up. A Shao catches it, and her hands steady a little."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268150
+    m_Localized: "Behind the curtain, Liu Ling points at the prop box. You pass the prop up, and A Shao takes it."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268151
+    m_Localized: "Pressed against the wing, you whisper the cue. A Shao's lips move; she catches half the line."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268152
+    m_Localized: "You whisper the cue. Behind the curtain someone hums half the line with you, surer of it than you are."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268153
+    m_Localized: "You turn to the front row and settle the loudest of them: \"Give it two more lines.\" He mutters, and sits."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268154
+    m_Localized: "You settle the man shouting for a refund: \"Give it two more lines.\" He sits back down, eyes on the curtain."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268155
+    m_Localized: "Liu Ling sees A Shao lose the beat and decides to step in. In a plain blue robe she plays a nameless maid and picks up the lost passage. She sings softly, half a step behind A Shao, and the light stays on A Shao."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268156
+    m_Localized: "Behind the curtain Liu Ling sings the next line low and has you pass the prop on stage. The audience sees only A Shao finish. A Shao hears Liu Ling's voice."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268157
+    m_Localized: "After the curtain call, A Shao hands the ticket back to her in the wings.\nA Shao: \"Write when you get there. And next time you swap someone in, tell me straight first.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268158
+    m_Localized: "As the house empties, A Shao finds the ransom note and pulls you aside.\nA Shao: \"She was just picking up half a line for me. So who's taken her?\"\nLiu Ling is already out the back door, running for the boat. A Shao can keep her secret. The lost deposit, and everything kept from them, still has to be paid for."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268159
+    m_Localized: "The boat for Jingwan leaves before dawn."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268160
+    m_Localized: "Back to White Reed Plain"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268161
+    m_Localized: "Try the flatbread"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

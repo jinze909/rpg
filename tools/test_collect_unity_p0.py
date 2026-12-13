@@ -1502,6 +1502,9 @@ class TitleContinueFrameEvidenceTests(unittest.TestCase):
                     (story / f"campaign-map-{w}x{h}-{language}.png").write_bytes(self.png(w, h))
             for scene in ("ferry", "flatbread", "chen-yan-consent", "farewell"):
                 (story / f"campaign-rc01-{scene}-zh.png").write_bytes(self.png(960, 540))
+            for scene in ("backstage-door-zh", "drafts-zh", "departure-zh", "departure-en",
+                          "curtain-zh", "farewell-zh"):
+                (story / f"campaign-st01-{scene}.png").write_bytes(self.png(960, 540))
             def errors():
                 return validate_sized_story_frames(evidence, CAMPAIGN_MAP_FRAMES, "Campaign map")
             self.assertEqual(errors(), [])
