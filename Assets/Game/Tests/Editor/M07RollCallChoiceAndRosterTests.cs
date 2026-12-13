@@ -106,6 +106,82 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void ForcedLiangChoiceShowsShenLiObjectionAndResultInBothLanguages()
+        {
+            string previousLanguage = RpgUiLocalization.Language;
+            var root = new GameObject("M07 forced Liang confrontation regression");
+            try
+            {
+                foreach (string language in new[]
+                {
+                    RpgUiLocalization.English,
+                    RpgUiLocalization.Chinese
+                })
+                {
+                    RpgUiLocalization.SetLanguage(language);
+                    bool chinese = language == RpgUiLocalization.Chinese;
+                    var session = AtDockRollCall(M06RescuePlan.CargoCover);
+                    int submissions = 0;
+                    M07LiangChoice? submittedChoice = null;
+                    M07ExtractionNightView view = null;
+                    try
+                    {
+                        view = new M07ExtractionNightView(root.transform, session,
+                            (liang, yida) =>
+                            {
+                                submissions++;
+                                submittedChoice = liang;
+                            },
+                            taoJiRescuedInScene: () => false);
+
+                        view.LiangForceButton.onClick.Invoke();
+                        Assert.That(view.IsLiangForceConfrontationVisible, Is.True);
+                        StringAssert.Contains(chinese
+                            ? "沈砾一步跨过来，站到梁伯那边拦住你"
+                            : "Shen Li steps across and blocks your way beside him",
+                            view.Body.text);
+                        StringAssert.Contains(chinese
+                            ? "他答了‘在’，走不走由他自己定"
+                            : "He answered 'Here.' Whether he goes is his decision",
+                            view.Body.text);
+                        Assert.That(submissions, Is.Zero);
+
+                        view.LiangForceBackDownButton.onClick.Invoke();
+                        Assert.That(view.IsLiangForceConfrontationVisible, Is.False);
+                        Assert.That(submissions, Is.Zero);
+
+                        view.LiangForceButton.onClick.Invoke();
+                        view.LiangForcePersistButton.onClick.Invoke();
+                        Assert.That(view.IsLiangForceResultVisible, Is.True);
+                        StringAssert.Contains(chinese
+                            ? "船工把梁伯架上了船"
+                            : "The crew haul Uncle Liang aboard",
+                            view.Body.text);
+                        StringAssert.Contains(chinese
+                            ? "本人不愿，被强带"
+                            : "Unwilling, taken aboard by force",
+                            view.Body.text);
+                        StringAssert.Contains(chinese
+                            ? "她不会原谅这一次"
+                            : "She will not forgive this",
+                            view.Body.text);
+                        Assert.That(submissions, Is.Zero);
+
+                        view.AdvanceButton.onClick.Invoke();
+                        Assert.That(submissions, Is.EqualTo(1));
+                        Assert.That(submittedChoice, Is.EqualTo(M07LiangChoice.ForcedToBoard));
+                    }
+                    finally { view?.Dispose(); }
+                }
+            }
+            finally
+            {
+                RpgUiLocalization.SetLanguage(previousLanguage);
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
         public void YidaChoiceCyclesOnlyThroughOptionsSupportedByTheExecutedRoute()
         {
             var root = new GameObject("M07 Yida choice regression");

@@ -2746,6 +2746,122 @@ MonoBehaviour:
     m_Localized: "已登记铺位"
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955268017
+    m_Localized: "启航前 · 船位与接应核验"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268018
+    m_Localized: "准备已确认"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268019
+    m_Localized: "确认准备齐全"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268020
+    m_Localized: "返回准备"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268021
+    m_Localized: "实际核对的铺位：{0}；计划预留的救援舱位：{1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268022
+    m_Localized: "船只：{0}；领航：{1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268023
+    m_Localized: "船员：{0}；接驳：{1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268024
+    m_Localized: "登岸接应：{0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268025
+    m_Localized: "船只：{0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268026
+    m_Localized: "领航：{0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268027
+    m_Localized: "接驳：{0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268028
+    m_Localized: "船员：{0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268029
+    m_Localized: "本航次启航准备已经确认，账本合上了。缆还拴在桩上，船还没有离岸。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268030
+    m_Localized: "船和登岸的接应一格一格都对上了。可以合上账本，确认这份安排。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268031
+    m_Localized: "吃水：已核查"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268032
+    m_Localized: "官署登记：已盖印"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268033
+    m_Localized: "公开护航旗：已接受"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268034
+    m_Localized: "还不能开船。账上还有这几件没落实："
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268035
+    m_Localized: "已经核实的准备："
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268036
+    m_Localized: "尚无核实的船只"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268037
+    m_Localized: "缺少确认的领航人"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268038
+    m_Localized: "尚未安排船员"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268039
+    m_Localized: "尚未检查船只吃水"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268040
+    m_Localized: "缺少浅滩接驳艇"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268041
+    m_Localized: "尚无指定登岸接应"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268042
+    m_Localized: "先确定本航次要预留的救援舱位"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268043
+    m_Localized: "已核实铺位不足"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268044
+    m_Localized: "官方航路缺少有效的登记批准"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268045
+    m_Localized: "陆钧的公开护航旗尚未确认"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

@@ -526,12 +526,17 @@ namespace Rpg.Runtime
                         (zh
                             ? "\n易达站在码头边上，没有人念他的名字。他自己走了过来。\n易达：“我也在名册里。刚才那道闸是我开的。”\n沈砾：“梁伯。”\n梁伯：“在。——我不走。我在营里娶了瑟兰寡妇，有两个孙辈，这儿有人给我留饭。”\n他身后站着一个瑟兰女人，手里牵着两个孩子。"
                             : "\nYida stands at the edge of the pier. No one has called his name. He walks over anyway.\nYida: \"I'm on that roster too. That gate back there, I opened it.\"\nShen Li: \"Uncle Liang.\"\nUncle Liang: \"Here. —I'm not going. I married a Seran widow in the camp, I have two grandchildren, and somebody here keeps a meal for me.\"\nBehind him stands a Seran woman holding two children by the hand.");
+                    M07YidaChoice effectiveYidaChoice = ResolveEffectiveYidaChoice();
+                    bool canBoardLiang = session.CanBoardLiang(effectiveYidaChoice);
                     ShowChoice(0, zh ? "好，留在岛上保重。" : "All right. Stay well here.", !submittingRollCall);
-                    ShowChoice(1, zh ? "船上还有空位，跟我们走一趟？" : "There's a berth. Come with us a while?", !submittingRollCall);
+                    ShowChoice(1, zh ? "船上还有空位，跟我们走一趟？" : "There's a berth. Come with us a while?",
+                        !submittingRollCall && canBoardLiang);
                     ShowChoice(2, RpgChoiceConsequences.Label(
                         zh ? "强行带他上船" : "Force him aboard",
-                        zh ? "沈砾会拦" : "Shen Li objects", zh), !submittingRollCall);
-                    ShowChoice(3, FormatYidaChoiceLabel(zh, ResolveEffectiveYidaChoice()), !submittingRollCall);
+                        zh ? "沈砾会拦" : "Shen Li objects", zh),
+                        !submittingRollCall && canBoardLiang);
+                    ShowChoice(3, FormatYidaChoiceLabel(zh, effectiveYidaChoice),
+                        !submittingRollCall && GetAvailableYidaChoices().Count > 1);
                     if (taoJiPresent)
                     {
                         taoJiVesselButton.gameObject.SetActive(true);
@@ -656,30 +661,30 @@ namespace Rpg.Runtime
                 RpgStoryArtResolver.ApplyPixelSprite(secondaryIcon, secondary);
         }
 
+        private List<M07YidaChoice> GetAvailableYidaChoices()
+        {
+            var options = new List<M07YidaChoice>();
+            if (session.CanTakeYidaAlong)
+                options.Add(M07YidaChoice.TakeAlong);
+            if (CanHandYidaToInspector)
+                options.Add(M07YidaChoice.HandToInspector);
+            options.Add(M07YidaChoice.LeaveBehind);
+            return options;
+        }
+
         private M07YidaChoice ResolveEffectiveYidaChoice()
         {
-            if (selectedYidaChoice == M07YidaChoice.HandToInspector && !CanHandYidaToInspector)
-                return M07YidaChoice.TakeAlong;
-            return selectedYidaChoice;
+            List<M07YidaChoice> options = GetAvailableYidaChoices();
+            return options.Contains(selectedYidaChoice) ? selectedYidaChoice : options[0];
         }
 
         private void CycleYidaChoice()
         {
-            M07YidaChoice current = ResolveEffectiveYidaChoice();
-            if (current == M07YidaChoice.TakeAlong)
-            {
-                selectedYidaChoice = CanHandYidaToInspector
-                    ? M07YidaChoice.HandToInspector
-                    : M07YidaChoice.LeaveBehind;
-            }
-            else if (current == M07YidaChoice.HandToInspector)
-            {
-                selectedYidaChoice = M07YidaChoice.LeaveBehind;
-            }
-            else
-            {
-                selectedYidaChoice = M07YidaChoice.TakeAlong;
-            }
+            List<M07YidaChoice> options = GetAvailableYidaChoices();
+            if (options.Count <= 1)
+                return;
+            int current = options.IndexOf(ResolveEffectiveYidaChoice());
+            selectedYidaChoice = options[(current + 1) % options.Count];
         }
 
         private List<M07TaoJiVesselAssignment> GetAvailableTaoJiVesselAssignments()

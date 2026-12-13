@@ -2747,6 +2747,122 @@ MonoBehaviour:
     m_Key: m04.roster.status.booked_for_voyage
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955268017
+    m_Key: m04.departure.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268018
+    m_Key: m04.departure.action.confirmed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268019
+    m_Key: m04.departure.action.confirm
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268020
+    m_Key: m04.departure.action.back
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268021
+    m_Key: m04.departure.berths
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268022
+    m_Key: m04.departure.ready.vessel_pilot
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268023
+    m_Key: m04.departure.ready.crew_tender
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268024
+    m_Key: m04.departure.label.receiver
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268025
+    m_Key: m04.departure.label.vessel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268026
+    m_Key: m04.departure.label.pilot
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268027
+    m_Key: m04.departure.label.tender
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268028
+    m_Key: m04.departure.label.crew
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268029
+    m_Key: m04.departure.ready.confirmed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268030
+    m_Key: m04.departure.ready.may_confirm
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268031
+    m_Key: m04.departure.ready.draft_checked
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268032
+    m_Key: m04.departure.ready.official_stamped
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268033
+    m_Key: m04.departure.ready.escort_flag_accepted
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268034
+    m_Key: m04.departure.blocked.heading
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268035
+    m_Key: m04.departure.so_far.heading
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268036
+    m_Key: m04.departure.blocker.no_vessel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268037
+    m_Key: m04.departure.blocker.no_pilot
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268038
+    m_Key: m04.departure.blocker.no_crew
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268039
+    m_Key: m04.departure.blocker.draft_unchecked
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268040
+    m_Key: m04.departure.blocker.no_tender
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268041
+    m_Key: m04.departure.blocker.no_receiver
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268042
+    m_Key: m04.departure.blocker.no_rescue_plan
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268043
+    m_Key: m04.departure.blocker.not_enough_berths
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268044
+    m_Key: m04.departure.blocker.no_official_stamp
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268045
+    m_Key: m04.departure.blocker.no_escort_flag
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

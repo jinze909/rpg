@@ -88,10 +88,35 @@ namespace Rpg.Tests.Editor
                 M07LedgerState.Preserved,
                 M07LiangChoice.ForcedToBoard,
                 M07YidaChoice.LeaveBehind,
-                taoJiRescued: true);
+                taoJiRescued: false);
 
             Assert.That(M07ExtractionFacts.CanRecord(forcedRecord, read), Is.False);
             Assert.That(M07ExtractionFacts.TryRecord(forcedRecord, read, write), Is.False);
+            Assert.That(read(M07ExtractionFacts.ConfirmedKey), Is.Zero);
+        }
+
+        [Test]
+        public void ExtractionFactsRejectsTwoExtraBoardersWhenOnlyOneAdditionalBerthIsVerified()
+        {
+            var values = new Dictionary<string, int>();
+            SeedVerifiedM06Plan(values, M06RescuePlan.CargoCover, readyRescueBerths: 9);
+            Func<string, int> read = Reader(values);
+            Action<string, int> write = (key, value) => values[key] = value;
+
+            var overbooked = new M07ExtractionRecord(
+                M07ExecutedRoute.CargoCover,
+                M07PumpShutdownState.KeptRunning,
+                M07RouteCostFlags.FreightCapacityLoss,
+                boardedFirstBatchCount: 200,
+                lowerLevelEvacuatedCount: 0,
+                M07RusFate.Fled,
+                M07LedgerState.Preserved,
+                M07LiangChoice.ForcedToBoard,
+                M07YidaChoice.TakeAlong,
+                taoJiRescued: false);
+
+            Assert.That(M07ExtractionFacts.CanRecord(overbooked, read), Is.False);
+            Assert.That(M07ExtractionFacts.TryRecord(overbooked, read, write), Is.False);
             Assert.That(read(M07ExtractionFacts.ConfirmedKey), Is.Zero);
         }
 

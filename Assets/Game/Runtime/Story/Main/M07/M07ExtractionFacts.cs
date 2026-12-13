@@ -326,7 +326,9 @@ namespace Rpg.Runtime
                 rawTaoJi == 1,
                 taoJiVesselAssignment);
 
-            if (IsValidRecord(saved, getInt, allowLegacyTaoJiVessel: rawTaoJiVessel == 0))
+            if (IsValidRecord(saved, getInt,
+                allowLegacyTaoJiVessel: rawTaoJiVessel == 0,
+                allowLegacyUnknownDockCapacity: true))
                 record = saved;
             return true;
         }
@@ -445,7 +447,8 @@ namespace Rpg.Runtime
 
         private static bool IsValidRecord(
             M07ExtractionRecord record, Func<string, int> getInt,
-            bool allowLegacyTaoJiVessel = false)
+            bool allowLegacyTaoJiVessel = false,
+            bool allowLegacyUnknownDockCapacity = false)
         {
             if (!Enum.IsDefined(typeof(M07ExecutedRoute), record.ExecutedRoute) ||
                 !Enum.IsDefined(typeof(M07PumpShutdownState), record.PumpState) ||
@@ -464,8 +467,13 @@ namespace Rpg.Runtime
 
             bool hasDockCapacity = M07AggregateDockCapacity.TryRead(
                 getInt, out M07AggregateDockCapacity dockCapacity);
+            int additionalBerthsRequired =
+                (record.YidaChoice == M07YidaChoice.TakeAlong ? 1 : 0) +
+                (record.LiangChoice != M07LiangChoice.StayOnIsland ? 1 : 0);
             if (hasDockCapacity)
             {
+                if (additionalBerthsRequired > dockCapacity.AdditionalBerths)
+                    return false;
                 if (record.TaoJiVesselAssignment ==
                         M07TaoJiVesselAssignment.PlayerVessel &&
                     !dockCapacity.CanAssignTaoJiToPlayerVessel && !allowLegacyTaoJiVessel)
@@ -479,12 +487,17 @@ namespace Rpg.Runtime
                     !dockCapacity.HasWaitingTaoJiOption)
                     return false;
             }
-            else if (record.TaoJiVesselAssignment ==
-                         M07TaoJiVesselAssignment.ReceiverVessel ||
-                     record.TaoJiVesselAssignment ==
-                         M07TaoJiVesselAssignment.WaitingNextRun)
+            else
             {
-                return false;
+                // New writes fail closed without M04/M05 capacity proof. Existing
+                // records remain readable for saves made before split capacity.
+                if (additionalBerthsRequired > 0 && !allowLegacyUnknownDockCapacity)
+                    return false;
+                if (record.TaoJiVesselAssignment ==
+                        M07TaoJiVesselAssignment.ReceiverVessel ||
+                    record.TaoJiVesselAssignment ==
+                        M07TaoJiVesselAssignment.WaitingNextRun)
+                    return false;
             }
 
             int rawCosts = (int)record.RouteCosts;

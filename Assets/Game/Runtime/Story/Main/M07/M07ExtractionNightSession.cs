@@ -76,6 +76,21 @@ namespace Rpg.Runtime
         public bool AYuanAboard { get; }
         /// <summary>Aggregate spare berths verified by the M04 manifest and M05 landing; default means unknown.</summary>
         public M07AggregateDockCapacity DockCapacity { get; private set; }
+        /// <summary>Yida can board only when one verified additional berth is available.</summary>
+        public bool CanTakeYidaAlong => DockCapacity.CanAssignAdditionalBerth(0);
+
+        /// <summary>
+        /// Liang's boarding choice consumes one additional berth after Yida's
+        /// selected choice has been accounted for.
+        /// </summary>
+        public bool CanBoardLiang(M07YidaChoice yidaChoice)
+        {
+            if (!Enum.IsDefined(typeof(M07YidaChoice), yidaChoice))
+                return false;
+            int alreadyAssigned = yidaChoice == M07YidaChoice.TakeAlong ? 1 : 0;
+            return DockCapacity.CanAssignAdditionalBerth(alreadyAssigned);
+        }
+
         /// <summary>
         /// A next-run promise is justified only by a verified M04/M05 berth
         /// shortfall. Unknown legacy records and previews never invent waiters.
@@ -264,6 +279,12 @@ namespace Rpg.Runtime
                 throw new ArgumentOutOfRangeException(nameof(liangChoice));
             if (!Enum.IsDefined(typeof(M07YidaChoice), yidaChoice))
                 throw new ArgumentOutOfRangeException(nameof(yidaChoice));
+
+            // Yida and Liang are not part of the reserved first batch. Their
+            // boarding choices must fit in separately verified spare berths.
+            if ((yidaChoice == M07YidaChoice.TakeAlong && !CanTakeYidaAlong) ||
+                (liangChoice != M07LiangChoice.StayOnIsland && !CanBoardLiang(yidaChoice)))
+                return false;
 
             var record = new M07ExtractionRecord(
                 ExecutedRoute.Value,

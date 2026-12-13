@@ -452,6 +452,58 @@ namespace Rpg.Tests.Editor
                 }
             }
         }
+        [Test]
+        public void CaptureForcedLiangAtThePierInBothLanguagesBeforeAnyRecordIsWritten()
+        {
+            string previousLanguage = RpgUiLocalization.Language;
+            foreach (string language in new[] { RpgUiLocalization.Chinese, RpgUiLocalization.English })
+            {
+                var root = new GameObject("M07 Liang native portrait evidence");
+                Dictionary<string, int> values = SeedVerifiedM06(M06RescuePlan.CargoCover);
+                Func<string, int> read = Reader(values);
+                M07ExtractionNightView view = null;
+                try
+                {
+                    RpgUiLocalization.SetLanguage(language);
+                    Assert.That(M07ExtractionNightSession.TryCreateFromSavedFacts(read, out M07ExtractionNightSession session), Is.True);
+                    view = OpenSessionView(root.transform, session, read, (key, value) => values[key] = value, taoJiRescued: false);
+                    view.LayoutForViewportAspect(320f / 800f);
+                    AdvanceToDockRollCall(view);
+                    ReadCurrentDialogue(view);
+                    string locale = language == RpgUiLocalization.Chinese ? "zh" : "en";
+
+                    view.LiangForceButton.onClick.Invoke();
+                    Assert.That(view.IsLiangForceConfrontationVisible, Is.True);
+                    CaptureNextBoatBeat(view, "m07-liang-objection-portrait-" + locale);
+                    Assert.That(view.LiangForceBackDownButton.IsInteractable(), Is.True);
+                    Assert.That(view.LiangForcePersistButton.IsInteractable(), Is.True);
+                    Assert.That(read(M07ExtractionFacts.ConfirmedKey), Is.Zero);
+
+                    view.LiangForceBackDownButton.onClick.Invoke();
+                    Assert.That(session.Stage, Is.EqualTo(M07ExtractionStage.DockRollCall));
+                    Assert.That(read(M07ExtractionFacts.ConfirmedKey), Is.Zero);
+                    ReadCurrentDialogue(view);
+
+                    view.LiangForceButton.onClick.Invoke();
+                    ReadCurrentDialogue(view);
+                    view.LiangForcePersistButton.onClick.Invoke();
+                    Assert.That(view.IsLiangForceResultVisible, Is.True);
+                    CaptureNextBoatBeat(view, "m07-liang-result-portrait-" + locale);
+                    Assert.That(view.AdvanceButton.IsInteractable(), Is.True);
+                    Assert.That(read(M07ExtractionFacts.ConfirmedKey), Is.Zero);
+                    view.AdvanceButton.onClick.Invoke();
+                    Assert.That(session.Stage, Is.EqualTo(M07ExtractionStage.ReturnVoyage));
+                    Assert.That(read(M07ExtractionFacts.ConfirmedKey), Is.EqualTo(1));
+                }
+                finally
+                {
+                    view?.Dispose();
+                    RpgUiLocalization.SetLanguage(previousLanguage);
+                    UnityEngine.Object.DestroyImmediate(root);
+                }
+            }
+        }
+
         // ---------------------------------------------------------- order
 
         [Test]
