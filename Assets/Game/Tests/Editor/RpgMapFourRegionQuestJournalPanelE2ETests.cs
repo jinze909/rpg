@@ -97,6 +97,89 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void AllFourRegions_EnglishJournalShowsTheAuthoredObjectiveInEveryActiveRow()
+        {
+            foreach (var spec in RpgExpandedWorldScale.AllSpecs)
+            {
+                var root = new GameObject("EnglishJournalObjectives_" + spec.MapId);
+                try
+                {
+                    var tracker = new RpgMapExplorationTracker(spec.MapId);
+                    using var panel = new RpgMapQuestJournalPanel(root.transform, tracker, useEnglish: true);
+                    Assert.IsTrue(panel.Show(RpgQuestJournalTab.ActiveQuests));
+                    var modal = panel.RootObject.transform.Find("JournalPanel");
+                    var content = modal.Find("Rows").GetComponent<ScrollRect>().content;
+                    var quests = RpgWorldLandmarkCatalog.GetQuests(spec.MapId);
+                    Assert.AreEqual(quests.Count, content.childCount);
+                    foreach (var quest in quests)
+                    {
+                        var row = content.Find("QuestRow_" + quest.QuestId);
+                        Assert.That(row, Is.Not.Null, quest.QuestId);
+                        var title = row.Find("Label").GetComponent<Text>();
+                        var detail = row.Find("DetailText").GetComponent<Text>();
+                        Assert.That(quest.ObjectiveSummaryEn, Is.Not.Empty, quest.QuestId);
+                        Assert.That(detail.text, Is.EqualTo(quest.ObjectiveSummaryEn), quest.QuestId);
+                        Assert.That(detail.gameObject.activeSelf, Is.True, quest.QuestId);
+                        Assert.That(detail.raycastTarget, Is.False, quest.QuestId);
+                        Assert.That(title.text, Does.StartWith(quest.TitleEn), quest.QuestId);
+                    }
+                    Canvas canvas = panel.RootObject.GetComponent<Canvas>();
+                    var cameraObject = new GameObject("English journal 320x800 probe", typeof(Camera));
+                    var target = RenderTexture.GetTemporary(320, 800, 24);
+                    Camera camera = cameraObject.GetComponent<Camera>();
+                    camera.enabled = false;
+                    RenderMode previousMode = canvas.renderMode;
+                    Camera previousCamera = canvas.worldCamera;
+                    float previousDistance = canvas.planeDistance;
+                    try
+                    {
+                        camera.targetTexture = target;
+                        canvas.worldCamera = camera;
+                        canvas.planeDistance = 1f;
+                        canvas.renderMode = RenderMode.ScreenSpaceCamera;
+                        Canvas.ForceUpdateCanvases();
+                        LayoutRebuilder.ForceRebuildLayoutImmediate(content);
+                        Canvas.ForceUpdateCanvases();
+                        Assert.That(((RectTransform)modal).rect.width, Is.EqualTo(296f).Within(0.1f));
+                        foreach (Transform row in content)
+                            AssertCompleteObjectiveInk(row.Find("DetailText").GetComponent<Text>());
+                    }
+                    finally
+                    {
+                        canvas.renderMode = previousMode;
+                        canvas.worldCamera = previousCamera;
+                        canvas.planeDistance = previousDistance;
+                        camera.targetTexture = null;
+                        RenderTexture.ReleaseTemporary(target);
+                        Object.DestroyImmediate(cameraObject);
+                    }
+                    RpgFrameCapture.CaptureOverlayCanvasAt(canvas,
+                        "map-quest-journal-objectives-en-native-portrait-" + spec.MapId, 320, 800);
+                }
+                finally
+                {
+                    Object.DestroyImmediate(root);
+                }
+            }
+        }
+
+        private static void AssertCompleteObjectiveInk(Text label)
+        {
+            var settings = label.GetGenerationSettings(label.rectTransform.rect.size);
+            var constrained = new TextGenerator();
+            Assert.That(constrained.Populate(label.text, settings), Is.True, label.text);
+            if (settings.resizeTextForBestFit)
+                settings.fontSize = constrained.fontSizeUsedForBestFit;
+            settings.resizeTextForBestFit = false;
+            settings.verticalOverflow = VerticalWrapMode.Overflow;
+            var unbounded = new TextGenerator();
+            Assert.That(unbounded.Populate(label.text, settings), Is.True, label.text);
+            Assert.That(unbounded.characterCountVisible, Is.GreaterThan(0), label.text);
+            Assert.That(constrained.characterCountVisible, Is.EqualTo(unbounded.characterCountVisible),
+                "The portrait journal cuts off objective text: " + label.text);
+        }
+
+        [Test]
         public void AllFourRegions_QuestJournalEmptyFeedbackFollowsActualCompletion()
         {
             foreach (var spec in RpgExpandedWorldScale.AllSpecs)

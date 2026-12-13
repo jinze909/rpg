@@ -332,7 +332,7 @@ namespace Rpg.Runtime
 
                 int steps = tracker.GetQuestProgress(q.QuestId);
                 string title = (useEnglish ? q.TitleEn : q.TitleZh) + " (" + steps + "/" + q.RequiredSteps + ")";
-                string detail = useEnglish ? string.Empty : q.ObjectiveSummaryZh;
+                string detail = useEnglish ? q.ObjectiveSummaryEn : q.ObjectiveSummaryZh;
                 bool tracked = tracker.TrackedQuestId == q.QuestId;
                 Button btn = SpawnRow("QuestRow_" + q.QuestId, title, detail,
                     actionLabel: useEnglish ? (isDone ? "Done" : tracked ? "Set" : "Track")

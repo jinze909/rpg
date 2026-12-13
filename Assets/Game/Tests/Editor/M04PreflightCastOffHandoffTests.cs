@@ -1058,6 +1058,8 @@ namespace Rpg.Tests.Editor
             RenderTexture previousActive = RenderTexture.active;
             bool portrait = width < height;
             var brain = camera.GetComponent<Unity.Cinemachine.CinemachineBrain>();
+            var previousBrainMode = brain != null ? brain.UpdateMethod : default;
+            bool ownsManualTick = false;
             RenderTexture target = RenderTexture.GetTemporary(width, height, 24, RenderTextureFormat.ARGB32);
             Texture2D frame = null;
 
@@ -1070,6 +1072,10 @@ namespace Rpg.Tests.Editor
                     Assert.That(rig?.FillsPortrait, Is.True,
                         "The runtime wharf rig must opt into true portrait world framing.");
                     Assert.That(brain, Is.Not.Null);
+                    // Cinemachine rejects external ticks while its usual frame loop owns the brain.
+                    // Only this synchronous evidence capture may hold manual mode.
+                    brain.UpdateMethod = Unity.Cinemachine.CinemachineBrain.UpdateMethods.ManualUpdate;
+                    ownsManualTick = true;
                     rig.RefreshFraming();
                     brain.ManualUpdate();
                     var pixelCamera = camera.GetComponent<UnityEngine.Rendering.Universal.PixelPerfectCamera>();
@@ -1163,30 +1169,36 @@ namespace Rpg.Tests.Editor
             }
             finally
             {
-                for (int index = 0; index < canvases.Length; index++)
+                try
                 {
-                    Canvas canvas = canvases[index];
-                    if (canvas == null) continue;
-                    canvas.renderMode = previousModes[index];
-                    canvas.worldCamera = previousWorldCameras[index];
-                    canvas.planeDistance = previousPlaneDistances[index];
-                    canvas.sortingOrder = previousSortingOrders[index];
-                }
+                    for (int index = 0; index < canvases.Length; index++)
+                    {
+                        Canvas canvas = canvases[index];
+                        if (canvas == null) continue;
+                        canvas.renderMode = previousModes[index];
+                        canvas.worldCamera = previousWorldCameras[index];
+                        canvas.planeDistance = previousPlaneDistances[index];
+                        canvas.sortingOrder = previousSortingOrders[index];
+                    }
 
-                camera.cullingMask = previousCullingMask;
-                camera.orthographicSize = previousOrthographicSize;
-                camera.aspect = previousAspect;
-                camera.targetTexture = previousTarget;
-                camera.rect = previousRect;
-                if (portrait && rig != null && brain != null)
-                {
-                    rig.RefreshFraming();
-                    brain.ManualUpdate();
+                    camera.cullingMask = previousCullingMask;
+                    camera.orthographicSize = previousOrthographicSize;
+                    camera.aspect = previousAspect;
+                    camera.targetTexture = previousTarget;
+                    camera.rect = previousRect;
+                    if (ownsManualTick && rig != null)
+                        rig.RefreshFraming();
+                    // The brain resumes automatic updates on the next editor frame.
                 }
-                RenderTexture.active = previousActive;
-                Canvas.ForceUpdateCanvases();
-                RenderTexture.ReleaseTemporary(target);
-                if (frame != null) UnityEngine.Object.Destroy(frame);
+                finally
+                {
+                    if (ownsManualTick && brain != null)
+                        brain.UpdateMethod = previousBrainMode;
+                    RenderTexture.active = previousActive;
+                    RenderTexture.ReleaseTemporary(target);
+                    if (frame != null) UnityEngine.Object.Destroy(frame);
+                    Canvas.ForceUpdateCanvases();
+                }
             }
         }
 
