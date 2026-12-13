@@ -238,8 +238,10 @@ namespace Rpg.Tests.Editor
                 Assert.That(runner.Phase, Is.EqualTo(RpgSkirmishPhase.Fighting), runner.Error + " / " + runner.Describe());
                 yield return WaitFor(() => runner.Director.ChoosingAlly >= 0, 30, "the first chooser");
                 AssertOrkHolds(runner.Director, runner.Rules.Initial());
+                // The view follows the runner's change signal on its next update.
+                yield return WaitFor(() => skirmish.View.Commands[0].gameObject.activeSelf, 5,
+                    "the first commands", runner);
                 Assert.That(skirmish.View.EnemyLine(A), Does.Contain("3"));
-                Assert.That(skirmish.View.Commands[0].gameObject.activeSelf, Is.True);
                 Capture(skirmish.View, "opening");
 
                 yield return Fight(runner, WinningLine, 6);
