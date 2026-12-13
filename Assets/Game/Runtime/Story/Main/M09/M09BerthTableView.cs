@@ -33,6 +33,7 @@ namespace Rpg.Runtime
         private readonly Button settleButton;
         private readonly Text settleLabel;
         private readonly M09BerthTableSession session;
+        private readonly bool showSecondWorldNotice;
         private readonly int hanQiaoGain;
         private readonly int shipwrightGain;
         private readonly int qiQueGain;
@@ -63,7 +64,8 @@ namespace Rpg.Runtime
             int hanQiaoGain = 3,
             int shipwrightGain = 2,
             int qiQueGain = 3,
-            Func<bool> shipwrightFeePaidInWorld = null)
+            Func<bool> shipwrightFeePaidInWorld = null,
+            bool showSecondWorldNotice = false)
         {
             if (parent == null) throw new ArgumentNullException(nameof(parent));
             this.session = session ?? throw new ArgumentNullException(nameof(session));
@@ -77,6 +79,7 @@ namespace Rpg.Runtime
             this.shipwrightGain = shipwrightGain;
             this.qiQueGain = qiQueGain;
             this.shipwrightFeePaidInWorld = shipwrightFeePaidInWorld ?? (() => false);
+            this.showSecondWorldNotice = showSecondWorldNotice;
 
             canvasObject = RpgUiTheme.CreateScreenCanvas(parent, "M09 berth table canvas", 138).gameObject;
 
@@ -257,6 +260,11 @@ namespace Rpg.Runtime
                 : (zh
                     ? "床位表又改了一遍。这一回，没有一个名字被挤出去。"
                     : "The berth table gets redrawn once more. This time, no name is squeezed out.");
+            string secondWorldNotice = showSecondWorldNotice
+                ? (zh
+                    ? "跑船人带来消息：祁雀老友的货船在回澜关附近被军方“借用”了。她只说“知道了”，没多问，也没多说；之后常把海峡地图摊开，手指沿东岸航道挪到回澜关，就停在那里。"
+                    : "A runner brought word that the army had “borrowed” a friend's cargo ship near Huilan Pass. Qi Que only said, “I see,” and asked nothing more; since then, her finger keeps tracing the east-shore route on the strait map until it stops at Huilan Pass.")
+                : string.Empty;
             // Both conversations may occur in either order. Never let
             // reconciliation hide the actual price of Qi Que's cargo deal,
             // or either conversation hide the remaining names.
@@ -274,6 +282,7 @@ namespace Rpg.Runtime
             summary.text = (zh
                 ? $"铺位 {session.TotalBerths}  ｜  等着上船的名字 {session.PendingNames}  ｜  尚缺铺位：{session.CurrentShortfall}{debtNote}{shenNote}\n"
                 : $"Berths: {session.TotalBerths}  |  Names waiting: {session.PendingNames}  |  Short: {session.CurrentShortfall}{debtNote}{shenNote}\n") +
+                secondWorldNotice + (showSecondWorldNotice ? "\n" : string.Empty) +
                 tableLine + debtMoment + shenMoment;
 
             hanQiaoLabel.text = RpgChoiceConsequences.Label(

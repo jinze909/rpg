@@ -467,5 +467,48 @@ namespace Rpg.Tests.Editor
                 UnityEngine.Object.DestroyImmediate(root);
             }
         }
+        [Test]
+        public void SecondWorldNoticeAppearsInBothLanguagesAndCanBeOmittedAfterFirstRead()
+        {
+            string previousLanguage = RpgUiLocalization.Language;
+            try
+            {
+                foreach (string language in new[] { RpgUiLocalization.Chinese, RpgUiLocalization.English })
+                {
+                    RpgUiLocalization.SetLanguage(language);
+                    bool zh = language == RpgUiLocalization.Chinese;
+                    var root = new GameObject("M09 second world notice");
+                    M09BerthTableView view = null;
+                    try
+                    {
+                        view = new M09BerthTableView(root.transform,
+                            new M09BerthTableSession(), _ => { },
+                            showSecondWorldNotice: true);
+                        string expected = zh
+                            ? "跑船人带来消息：祁雀老友的货船在回澜关附近被军方“借用”了。"
+                            : "A runner brought word that the army had “borrowed” a friend's cargo ship near Huilan Pass.";
+                        Assert.That(view.Summary.text, Does.Contain(expected));
+                        RpgFrameCapture.CaptureStoryCanvas(
+                            view.Panel.GetComponentInParent<Canvas>(),
+                            "m09-second-world-notice-" + (zh ? "zh" : "en"));
+
+                        view.Dispose();
+                        view = new M09BerthTableView(root.transform,
+                            new M09BerthTableSession(), _ => { },
+                            showSecondWorldNotice: false);
+                        Assert.That(view.Summary.text, Does.Not.Contain(expected));
+                    }
+                    finally
+                    {
+                        view?.Dispose();
+                        UnityEngine.Object.DestroyImmediate(root);
+                    }
+                }
+            }
+            finally
+            {
+                RpgUiLocalization.SetLanguage(previousLanguage);
+            }
+        }
     }
 }

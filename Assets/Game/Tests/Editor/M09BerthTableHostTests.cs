@@ -968,5 +968,34 @@ namespace Rpg.Tests.Editor
             }
         }
 
+        [Test]
+        public void FirstTableOpenShowsAndRecordsSecondWorldNoticeOnlyOncePerArrival()
+        {
+            var root = new GameObject("M09 second world notice host");
+            var values = new Dictionary<string, int>();
+            SeedVerifiedExtraction(values);
+            string previousLanguage = RpgUiLocalization.Language;
+            M09BerthTableHost host = null;
+            try
+            {
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                host = NewHost(root.transform, values);
+                Assert.That(host.TryOpen(), Is.True);
+                const string notice = "A runner brought word that the army had “borrowed” a friend's cargo ship near Huilan Pass.";
+                Assert.That(host.ActiveView.Summary.text, Does.Contain(notice));
+                Assert.That(M09SecondWorldNoticeFacts.TryRead(Reader(values), out bool seen), Is.True);
+                Assert.That(seen, Is.True);
+
+                host.ActiveView.Dispose();
+                Assert.That(host.TryOpen(), Is.True);
+                Assert.That(host.ActiveView.Summary.text, Does.Not.Contain(notice));
+            }
+            finally
+            {
+                host?.Dispose();
+                RpgUiLocalization.SetLanguage(previousLanguage);
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
     }
 }
