@@ -15,7 +15,8 @@ namespace Rpg.Tests.Editor
 
         private static void SeedVerifiedM06Plan(
             Dictionary<string, int> values,
-            M06RescuePlan plan)
+            M06RescuePlan plan,
+            int readyRescueBerths = 10)
         {
             Action<string, int> write = (key, value) => values[key] = value;
             Func<string, int> read = Reader(values);
@@ -35,7 +36,7 @@ namespace Rpg.Tests.Editor
             Assert.That(FogListeningFacts.TryRecord(fog, write), Is.True);
 
             Assert.That(M05LandingFacts.TryRecord(
-                new M05LandingReport(3, 10, true, true), read, write), Is.True);
+                new M05LandingReport(3, readyRescueBerths, true, true), read, write), Is.True);
 
             Assert.That(M06RescuePlanFacts.TryRecord(
                 new M06ReunionRecord(
@@ -67,6 +68,31 @@ namespace Rpg.Tests.Editor
 
             Assert.That(M07ExtractionFacts.TryRecord(record, read, write), Is.False);
             Assert.That(values, Is.Empty);
+        }
+
+        [Test]
+        public void ExtractionFactsRejectNamedBoardingWithoutVerifiedAdditionalBerths()
+        {
+            var values = new Dictionary<string, int>();
+            SeedVerifiedM06Plan(values, M06RescuePlan.MinerShutdown, readyRescueBerths: 8);
+            Func<string, int> read = Reader(values);
+            Action<string, int> write = (key, value) => values[key] = value;
+
+            var forcedRecord = new M07ExtractionRecord(
+                M07ExecutedRoute.MinerShutdown,
+                M07PumpShutdownState.SafelyStoppedThreeHours,
+                M07RouteCostFlags.PumpOverhaulShiftCost,
+                boardedFirstBatchCount: 300,
+                lowerLevelEvacuatedCount: 500,
+                M07RusFate.LostContract,
+                M07LedgerState.Preserved,
+                M07LiangChoice.ForcedToBoard,
+                M07YidaChoice.LeaveBehind,
+                taoJiRescued: true);
+
+            Assert.That(M07ExtractionFacts.CanRecord(forcedRecord, read), Is.False);
+            Assert.That(M07ExtractionFacts.TryRecord(forcedRecord, read, write), Is.False);
+            Assert.That(read(M07ExtractionFacts.ConfirmedKey), Is.Zero);
         }
 
         [Test]
