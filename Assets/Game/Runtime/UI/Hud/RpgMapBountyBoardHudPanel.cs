@@ -108,7 +108,7 @@ namespace Rpg.Runtime
             _activeMapTabButton = CreateActionButton(
                 modal.transform, "Tab_ActiveMap",
                 new Vector2(0.04f, 0.80f), new Vector2(0.49f, 0.88f),
-                "本境悬赏（3）", _font,
+                RpgUiLocalization.Get("map.bounty.board.tab.active_map", RpgUiLocalization.Chinese), _font,
                 () =>
                 {
                     if (!CanClick(_activeMapTabButton))
@@ -124,7 +124,7 @@ namespace Rpg.Runtime
             _allRegionsTabButton = CreateActionButton(
                 modal.transform, "Tab_AllRegions",
                 new Vector2(0.51f, 0.80f), new Vector2(0.96f, 0.88f),
-                "四境总榜（12）", _font,
+                RpgUiLocalization.Get("map.bounty.board.tab.all_regions", RpgUiLocalization.Chinese), _font,
                 () =>
                 {
                     if (!CanClick(_allRegionsTabButton))
@@ -143,7 +143,7 @@ namespace Rpg.Runtime
                 new Vector2(0.04f, 0.72f), new Vector2(0.96f, 0.79f),
                 _font, 18, TextAnchor.MiddleLeft,
                 new Color(0.84f, 0.92f, 0.96f, 1f));
-            _feedbackText.text = "完成片区踏勘、补给回收或捷径贯通后，可在此一键结算盐银悬赏。";
+            _feedbackText.text = RpgUiLocalization.Get("map.bounty.board.intro", RpgUiLocalization.Chinese);
 
             var rowsGo = new GameObject("BountyRows", typeof(RectTransform));
             rowsGo.transform.SetParent(modal.transform, false);
@@ -157,14 +157,14 @@ namespace Rpg.Runtime
             _claimButton = CreateActionButton(
                 modal.transform, "ClaimEligibleBountiesButton",
                 new Vector2(0.04f, 0.05f), new Vector2(0.58f, 0.13f),
-                "领取本境已达标悬赏", _font,
+                RpgUiLocalization.Get("map.bounty.board.claim", RpgUiLocalization.Chinese), _font,
                 HandleClaimClicked);
             _claimButtonLabel = _claimButton.GetComponentInChildren<Text>();
 
             _closeButton = CreateActionButton(
                 modal.transform, "CloseBountyBoardButton",
                 new Vector2(0.62f, 0.05f), new Vector2(0.96f, 0.13f),
-                "关闭悬赏榜", _font,
+                RpgUiLocalization.Get("map.bounty.board.close", RpgUiLocalization.Chinese), _font,
                 () =>
                 {
                     if (!CanClick(_closeButton))
@@ -386,11 +386,9 @@ namespace Rpg.Runtime
                 }
             }
 
-            _headerText.text = "【四境悬赏榜】" + activeMapNameZh +
-                               "（总进度 " + _claimedCount + "/" + _totalBountyCount +
-                               "｜本境可领 " + _claimableCount +
-                               "｜剩余总赏 " + _activeMapSummary.RemainingSaltSilver +
-                               "｜盐银 " + bountySvc.SaltSilverBalance + "）";
+            _headerText.text = string.Format(RpgUiLocalization.Get("map.bounty.board.header", RpgUiLocalization.Chinese),
+                activeMapNameZh, _claimedCount, _totalBountyCount, _claimableCount,
+                _activeMapSummary.RemainingSaltSilver, bountySvc.SaltSilverBalance);
 
             UpdateTabHighlight();
             _claimButton.interactable = _claimableCount > 0;
@@ -398,8 +396,8 @@ namespace Rpg.Runtime
             if (_claimButtonLabel != null)
             {
                 _claimButtonLabel.text = _claimableCount > 0
-                    ? "领取本境已达标悬赏（+" + _activeMapSummary.ClaimableSaltSilver + " 盐银）"
-                    : "领取本境已达标悬赏";
+                    ? string.Format(RpgUiLocalization.Get("map.bounty.board.claim_amount", RpgUiLocalization.Chinese), _activeMapSummary.ClaimableSaltSilver)
+                    : RpgUiLocalization.Get("map.bounty.board.claim", RpgUiLocalization.Chinese);
             }
 
             ResolveRowMetrics(out float rowHeight, out float spacing, out int rowFontSize);
@@ -416,9 +414,11 @@ namespace Rpg.Runtime
                     int progress = RpgMapFieldBountyAndSupplyService.EvaluateProgressCount(b, activeSummary);
                     bool ready = !claimed && progress >= b.TargetCount;
 
-                    string tag = claimed ? "[已领取] " : (ready ? "[可领取] " : "[进行中] ");
-                    string line = tag + b.TitleZh + "｜赏金：盐银 +" + b.SaltSilverReward +
-                                  "｜进度：" + Math.Min(progress, b.TargetCount) + "/" + b.TargetCount + "\n" +
+                    string tag = claimed ? RpgUiLocalization.Get("map.bounty.board.row.claimed", RpgUiLocalization.Chinese)
+                        : (ready ? RpgUiLocalization.Get("map.bounty.board.row.ready", RpgUiLocalization.Chinese) : RpgUiLocalization.Get("map.bounty.board.row.in_progress", RpgUiLocalization.Chinese));
+                    string line = string.Format(RpgUiLocalization.Get("map.bounty.board.row", RpgUiLocalization.Chinese),
+                                      tag, b.TitleZh, b.SaltSilverReward,
+                                      Math.Min(progress, b.TargetCount), b.TargetCount) + "\n" +
                                   b.DescriptionZh;
 
                     Color rowColor = claimed
@@ -447,22 +447,22 @@ namespace Rpg.Runtime
                         string statusTag;
                         if (claimed)
                         {
-                            statusTag = "[已领]";
+                            statusTag = RpgUiLocalization.Get("map.bounty.board.all.claimed", RpgUiLocalization.Chinese);
                         }
                         else if (spec.MapId == activeMapId)
                         {
                             int progress = RpgMapFieldBountyAndSupplyService.EvaluateProgressCount(b, activeSummary);
                             statusTag = progress >= b.TargetCount
-                                ? "[可领]"
+                                ? RpgUiLocalization.Get("map.bounty.board.all.ready", RpgUiLocalization.Chinese)
                                 : "[" + progress + "/" + b.TargetCount + "]";
                         }
                         else
                         {
-                            statusTag = "[未领]";
+                            statusTag = RpgUiLocalization.Get("map.bounty.board.all.unclaimed", RpgUiLocalization.Chinese);
                         }
 
-                        string line = statusTag + " " + spec.DisplayNameZh + " · " + b.TitleZh +
-                                      "（目标 " + b.TargetCount + "｜盐银 +" + b.SaltSilverReward + "）";
+                        string line = string.Format(RpgUiLocalization.Get("map.bounty.board.all.row", RpgUiLocalization.Chinese),
+                            statusTag, spec.DisplayNameZh, b.TitleZh, b.TargetCount, b.SaltSilverReward);
 
                         Color rowColor = claimed
                             ? new Color(0.15f, 0.21f, 0.16f, 0.88f)
@@ -590,7 +590,7 @@ namespace Rpg.Runtime
             if (facade.CurrentMapId != _activeMapSummary.MapId ||
                 _bootstrapper.SaveRestoreRevision != _displayedRestoreRevision)
             {
-                _feedbackText.text = "本境悬赏已更新，请确认后重试";
+                _feedbackText.text = RpgUiLocalization.Get("map.bounty.board.feedback.changed", RpgUiLocalization.Chinese);
                 Refresh();
                 return;
             }
@@ -601,7 +601,7 @@ namespace Rpg.Runtime
                 if (IsClaimable(facade.BountyAndSupply, bounty, summary) !=
                     _displayedClaimIds.Contains(bounty.Id))
                 {
-                    _feedbackText.text = "本境悬赏已更新，请确认后重试";
+                    _feedbackText.text = RpgUiLocalization.Get("map.bounty.board.feedback.changed", RpgUiLocalization.Chinese);
                     Refresh();
                     return;
                 }
@@ -616,12 +616,12 @@ namespace Rpg.Runtime
                     totalSilver += claimed[i].SaltSilverReward;
                 }
 
-                _feedbackText.text = "已结算 " + claimed.Count + " 项悬赏，入账盐银 +" + totalSilver + "！";
+                _feedbackText.text = string.Format(RpgUiLocalization.Get("map.bounty.board.feedback.claimed", RpgUiLocalization.Chinese), claimed.Count, totalSilver);
                 _bootstrapper.StatusHud.SyncFromDriver(_bootstrapper.Driver);
             }
             else
             {
-                _feedbackText.text = "当前暂无达到结算条件的本境悬赏。";
+                _feedbackText.text = RpgUiLocalization.Get("map.bounty.board.feedback.none", RpgUiLocalization.Chinese);
             }
 
             Refresh();

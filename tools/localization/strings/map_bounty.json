@@ -1,0 +1,23 @@
+{
+  "map.bounty.summary.all_claimed": {"en": "[Bounty progress] Claimed {0}/{1} · Every bounty in this region is settled", "zh": "【悬赏进度】已领 {0}/{1} · 本境悬赏已全部结清"},
+  "map.bounty.summary.claimable": {"en": "[Bounty progress] Claimed {0}/{1} · {2} ready (+{3} Salt-Silver) · {4} Salt-Silver left in rewards", "zh": "【悬赏进度】已领 {0}/{1} · 可领 {2} 项（+{3} 盐银）· 剩余总赏 {4} 盐银"},
+  "map.bounty.summary.pending": {"en": "[Bounty progress] Claimed {0}/{1} · {2} to complete · {3} Salt-Silver left in rewards", "zh": "【悬赏进度】已领 {0}/{1} · 待完成 {2} 项 · 剩余总赏 {3} 盐银"},
+  "map.bounty.board.tab.active_map": {"en": "This region (3)", "zh": "本境悬赏（3）"},
+  "map.bounty.board.tab.all_regions": {"en": "All four regions (12)", "zh": "四境总榜（12）"},
+  "map.bounty.board.intro": {"en": "After surveying districts, recovering supplies or opening shortcuts, settle your Salt-Silver bounties here in one go.", "zh": "完成片区踏勘、补给回收或捷径贯通后，可在此一键结算盐银悬赏。"},
+  "map.bounty.board.claim": {"en": "Claim completed bounties here", "zh": "领取本境已达标悬赏"},
+  "map.bounty.board.claim_amount": {"en": "Claim completed bounties here (+{0} Salt-Silver)", "zh": "领取本境已达标悬赏（+{0} 盐银）"},
+  "map.bounty.board.close": {"en": "Close bounty board", "zh": "关闭悬赏榜"},
+  "map.bounty.board.header": {"en": "[Four-region bounty board] {0} (overall {1}/{2} | ready here {3} | rewards left {4} | Salt-Silver {5})", "zh": "【四境悬赏榜】{0}（总进度 {1}/{2}｜本境可领 {3}｜剩余总赏 {4}｜盐银 {5}）"},
+  "map.bounty.board.row.claimed": {"en": "[Claimed] ", "zh": "[已领取] "},
+  "map.bounty.board.row.ready": {"en": "[Ready] ", "zh": "[可领取] "},
+  "map.bounty.board.row.in_progress": {"en": "[In progress] ", "zh": "[进行中] "},
+  "map.bounty.board.row": {"en": "{0}{1} | Reward: Salt-Silver +{2} | Progress: {3}/{4}", "zh": "{0}{1}｜赏金：盐银 +{2}｜进度：{3}/{4}"},
+  "map.bounty.board.all.claimed": {"en": "[Claimed]", "zh": "[已领]"},
+  "map.bounty.board.all.ready": {"en": "[Ready]", "zh": "[可领]"},
+  "map.bounty.board.all.unclaimed": {"en": "[Open]", "zh": "[未领]"},
+  "map.bounty.board.all.row": {"en": "{0} {1} · {2} (target {3} | Salt-Silver +{4})", "zh": "{0} {1} · {2}（目标 {3}｜盐银 +{4}）"},
+  "map.bounty.board.feedback.changed": {"en": "This region's bounties changed. Check them and try again.", "zh": "本境悬赏已更新，请确认后重试"},
+  "map.bounty.board.feedback.claimed": {"en": "Settled {0} bounties, Salt-Silver +{1}!", "zh": "已结算 {0} 项悬赏，入账盐银 +{1}！"},
+  "map.bounty.board.feedback.none": {"en": "No bounties in this region are ready to settle yet.", "zh": "当前暂无达到结算条件的本境悬赏。"}
+}

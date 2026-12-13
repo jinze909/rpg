@@ -120,7 +120,7 @@ namespace Rpg.Runtime
             _unclearedTabButton = CreateActionButton(
                 modal.transform, "Tab_UnclearedOnly",
                 new Vector2(0.04f, 0.80f), new Vector2(0.49f, 0.88f),
-                "未清剿目标", _font,
+                RpgUiLocalization.Get("map.danger.panel.tab.uncleared", RpgUiLocalization.Chinese), _font,
                 () =>
                 {
                     if (!CanClick(_unclearedTabButton))
@@ -136,7 +136,7 @@ namespace Rpg.Runtime
             _allZonesTabButton = CreateActionButton(
                 modal.transform, "Tab_AllZones",
                 new Vector2(0.51f, 0.80f), new Vector2(0.96f, 0.88f),
-                "全境危险区", _font,
+                RpgUiLocalization.Get("map.danger.panel.tab.all", RpgUiLocalization.Chinese), _font,
                 () =>
                 {
                     if (!CanClick(_allZonesTabButton))
@@ -185,7 +185,7 @@ namespace Rpg.Runtime
             _threatLevelButton = CreateActionButton(
                 modal.transform, "CycleThreatLevelButton",
                 new Vector2(0.04f, 0.05f), new Vector2(0.26f, 0.13f),
-                "最低威胁：1", _font,
+                string.Format(RpgUiLocalization.Get("map.danger.panel.min_threat", RpgUiLocalization.Chinese), 1), _font,
                 () =>
                 {
                     if (CanClick(_threatLevelButton))
@@ -196,7 +196,7 @@ namespace Rpg.Runtime
             _tierButton = CreateActionButton(
                 modal.transform, "CycleThreatTierButton",
                 new Vector2(0.28f, 0.05f), new Vector2(0.50f, 0.13f),
-                "类型：全部", _font,
+                RpgUiLocalization.Get("map.danger.panel.tier.all", RpgUiLocalization.Chinese), _font,
                 () =>
                 {
                     if (CanClick(_tierButton))
@@ -207,7 +207,7 @@ namespace Rpg.Runtime
             _refreshButton = CreateActionButton(
                 modal.transform, "RefreshDangerBriefButton",
                 new Vector2(0.52f, 0.05f), new Vector2(0.73f, 0.13f),
-                "刷新战备简报", _font,
+                RpgUiLocalization.Get("map.danger.panel.refresh", RpgUiLocalization.Chinese), _font,
                 () =>
                 {
                     if (!CanClick(_refreshButton))
@@ -222,7 +222,7 @@ namespace Rpg.Runtime
             _closeButton = CreateActionButton(
                 modal.transform, "CloseDangerBriefButton",
                 new Vector2(0.75f, 0.05f), new Vector2(0.96f, 0.13f),
-                "关闭简报", _font,
+                RpgUiLocalization.Get("map.danger.panel.close", RpgUiLocalization.Chinese), _font,
                 () =>
                 {
                     if (!CanClick(_closeButton))
@@ -400,10 +400,10 @@ namespace Rpg.Runtime
         {
             switch (tier)
             {
-                case RpgMapThreatTier.Skirmisher: return "类型：游击";
-                case RpgMapThreatTier.ElitePatrol: return "类型：精英巡逻";
-                case RpgMapThreatTier.HazardBoss: return "类型：首领";
-                default: return "类型：全部";
+                case RpgMapThreatTier.Skirmisher: return RpgUiLocalization.Get("map.danger.panel.tier.skirmisher", RpgUiLocalization.Chinese);
+                case RpgMapThreatTier.ElitePatrol: return RpgUiLocalization.Get("map.danger.panel.tier.elite_patrol", RpgUiLocalization.Chinese);
+                case RpgMapThreatTier.HazardBoss: return RpgUiLocalization.Get("map.danger.panel.tier.hazard_boss", RpgUiLocalization.Chinese);
+                default: return RpgUiLocalization.Get("map.danger.panel.tier.all", RpgUiLocalization.Chinese);
             }
         }
 
@@ -452,13 +452,12 @@ namespace Rpg.Runtime
                 _bootstrapper.Driver.Facade.Session.Host.Layout,
                 read);
 
-            _headerText.text = "【危险区战备简报】" + _lastBrief.MapDisplayNameZh +
-                               "（已首破 " + _lastBrief.ClearedDangerZones + "/" + _lastBrief.TotalDangerZones +
-                               "｜剩余 " + _lastBrief.RemainingDangerZones +
-                               "｜余赏 " + _lastPayoutSummary.RemainingStandardSilver +
-                               "/破锁 " + _lastPayoutSummary.RemainingLockBreakSilver +
-                               "｜余声望 " + _lastFirstClearSummary.RemainingStandardReputation +
-                               "/破锁 " + _lastFirstClearSummary.RemainingLockBreakReputation + "）";
+            _headerText.text = string.Format(RpgUiLocalization.Get("map.danger.panel.header", RpgUiLocalization.Chinese),
+                _lastBrief.MapDisplayNameZh, _lastBrief.ClearedDangerZones, _lastBrief.TotalDangerZones,
+                _lastBrief.RemainingDangerZones, _lastPayoutSummary.RemainingStandardSilver,
+                _lastPayoutSummary.RemainingLockBreakSilver,
+                _lastFirstClearSummary.RemainingStandardReputation,
+                _lastFirstClearSummary.RemainingLockBreakReputation);
 
             _summaryRibbonImage.color = ResolveRiskColor(_lastBrief.TravelRiskLevel);
 
@@ -473,27 +472,27 @@ namespace Rpg.Runtime
             // The regional risk color remains regional. The target below it must be
             // one the player can actually see under the current threat filters.
             _summaryRibbonText.text = _lastBrief.HasNearestUncleared
-                ? "当前筛选下没有未清剿目标（本境仍有 " + _lastBrief.RemainingDangerZones + " 处）。"
-                : "本境所有危险区均已完成首破清剿。";
+                ? string.Format(RpgUiLocalization.Get("map.danger.panel.ribbon.filtered_out", RpgUiLocalization.Chinese), _lastBrief.RemainingDangerZones)
+                : RpgUiLocalization.Get("map.danger.brief.all_cleared", RpgUiLocalization.Chinese);
             foreach (RpgMapDangerZoneTacticalEntry entry in filtered)
             {
                 if (entry.IsCleared)
                     continue;
-                _summaryRibbonText.text = "最近未清剿：" + entry.SummaryLineZh;
+                _summaryRibbonText.text = string.Format(RpgUiLocalization.Get("map.danger.panel.ribbon.nearest", RpgUiLocalization.Chinese), entry.SummaryLineZh);
                 break;
             }
 
             if (_threatLevelButtonText != null)
             {
-                _threatLevelButtonText.text = "最低威胁：" + _minEffectiveThreatLevel;
+                _threatLevelButtonText.text = string.Format(RpgUiLocalization.Get("map.danger.panel.min_threat", RpgUiLocalization.Chinese), _minEffectiveThreatLevel);
             }
             if (_tierButtonText != null)
             {
                 _tierButtonText.text = TierLabel(_tierFilter);
             }
             _emptyText.text = _activeFilter == RpgMapDangerBriefFilter.UnclearedOnly && _lastBrief.RemainingDangerZones == 0
-                ? "本境危险区均已首破，切换全境危险区可查看记录。"
-                : "没有符合当前筛选的危险区，请调整威胁等级或类型。";
+                ? RpgUiLocalization.Get("map.danger.panel.empty.all_cleared", RpgUiLocalization.Chinese)
+                : RpgUiLocalization.Get("map.danger.panel.empty.filtered", RpgUiLocalization.Chinese);
             _emptyText.gameObject.SetActive(filtered.Count == 0);
 
             float rowHeight = _isNarrowPortraitLayout ? 152f : 36f;

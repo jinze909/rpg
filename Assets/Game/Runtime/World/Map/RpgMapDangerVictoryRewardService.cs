@@ -163,9 +163,10 @@ namespace Rpg.Runtime
 
             int remaining = Math.Max(0, total - cleared);
             string summaryZh = remaining > 0
-                ? "【首破悬赏余量】" + layout.Spec.DisplayNameZh + "｜已首破 " + cleared + "/" + total +
-                  "｜剩余盐银 " + remStdSilver + "（破锁 " + remLbSilver + "）｜声望 " + remStdRep + "（破锁 " + remLbRep + "）"
-                : "【首破悬赏余量】" + layout.Spec.DisplayNameZh + "｜已全部完成首破（" + cleared + "/" + total + "）";
+                ? string.Format(RpgUiLocalization.Get("map.danger.first_clear.remaining", RpgUiLocalization.Chinese),
+                    layout.Spec.DisplayNameZh, cleared, total, remStdSilver, remLbSilver, remStdRep, remLbRep)
+                : string.Format(RpgUiLocalization.Get("map.danger.first_clear.all_done", RpgUiLocalization.Chinese),
+                    layout.Spec.DisplayNameZh, cleared, total);
 
             return new RpgMapFirstClearSummary(
                 mapId,
@@ -219,11 +220,15 @@ namespace Rpg.Runtime
             string supplyNameZh = grantSupply ? ResolveSupplyNameZh(supplyId) : string.Empty;
             int supplyQty = grantSupply && !string.IsNullOrEmpty(supplyId) ? 1 : 0;
 
-            string clearTag = isFirstClear ? "首破" : "清剿";
-            string lbTag = lockBreakAchieved ? " · 破锁精通" : string.Empty;
-            string supplySegment = supplyQty > 0 ? "｜缴获" + supplyNameZh + " ×" + supplyQty : string.Empty;
-            string banner = "[" + clearTag + lbTag + "] 击败" + profile.EnemyNameZh +
-                            "：盐银 +" + finalSilver + "｜声望 +" + finalRep + supplySegment;
+            string clearTag = isFirstClear
+                ? RpgUiLocalization.Get("map.danger.reward.tag.first_clear", RpgUiLocalization.Chinese)
+                : RpgUiLocalization.Get("map.danger.reward.tag.clear", RpgUiLocalization.Chinese);
+            string lbTag = lockBreakAchieved ? RpgUiLocalization.Get("map.danger.reward.tag.lock_break", RpgUiLocalization.Chinese) : string.Empty;
+            string supplySegment = supplyQty > 0
+                ? string.Format(RpgUiLocalization.Get("map.danger.reward.loot", RpgUiLocalization.Chinese), supplyNameZh, supplyQty)
+                : string.Empty;
+            string banner = string.Format(RpgUiLocalization.Get("map.danger.reward.banner", RpgUiLocalization.Chinese),
+                clearTag, lbTag, profile.EnemyNameZh, finalSilver, finalRep, supplySegment);
 
             return new RpgMapDangerVictoryReward(
                 mapId,
@@ -261,7 +266,7 @@ namespace Rpg.Runtime
                 return new RpgMapDangerVictoryReward(
                     mapId, markerId, string.Empty, default, false, false,
                     0, 0, string.Empty, string.Empty, 0,
-                    "【战斗结算】奖励正在结算，未重复发放。");
+                    RpgUiLocalization.Get("map.danger.settle.in_progress", RpgUiLocalization.Chinese));
             }
 
             _settlementInProgress = true;
@@ -311,7 +316,7 @@ namespace Rpg.Runtime
                 return new RpgMapDangerVictoryReward(
                     mapId, markerId, string.Empty, default, false, false,
                     0, 0, string.Empty, string.Empty, 0,
-                    "【战斗结算】危险区地标无效，未发放奖励。");
+                    RpgUiLocalization.Get("map.danger.settle.invalid_marker", RpgUiLocalization.Chinese));
             }
 
             Func<string, int> reader = getInt ??
@@ -334,7 +339,7 @@ namespace Rpg.Runtime
                     return new RpgMapDangerVictoryReward(
                         mapId, markerId, reward.EnemyNameZh, reward.Tier, false,
                         lockBreakAchieved, 0, 0, string.Empty, string.Empty, 0,
-                        "【战斗结算】首破记录未确认，未发放奖励。");
+                        RpgUiLocalization.Get("map.danger.settle.unconfirmed", RpgUiLocalization.Chinese));
                 }
             }
 
@@ -357,10 +362,14 @@ namespace Rpg.Runtime
                 // must describe what the authoritative inventory actually received.
                 if (granted != reward.BonusSupplyQuantity)
                 {
-                    string originalLoot = "｜缴获" + reward.BonusSupplyNameZh + " ×" + reward.BonusSupplyQuantity;
+                    string lootFormat = RpgUiLocalization.Get("map.danger.reward.loot", RpgUiLocalization.Chinese);
+                    string originalLoot = string.Format(lootFormat,
+                        reward.BonusSupplyNameZh, reward.BonusSupplyQuantity);
                     string actualLoot = granted > 0
-                        ? "｜缴获" + reward.BonusSupplyNameZh + " ×" + granted
-                        : owned >= item.MaxStock ? "｜补给已达持有上限" : "｜补给入账未确认";
+                        ? string.Format(lootFormat, reward.BonusSupplyNameZh, granted)
+                        : owned >= item.MaxStock
+                            ? RpgUiLocalization.Get("map.danger.reward.loot_full", RpgUiLocalization.Chinese)
+                            : RpgUiLocalization.Get("map.danger.reward.loot_unconfirmed", RpgUiLocalization.Chinese);
                     reward = new RpgMapDangerVictoryReward(
                         reward.MapId, reward.MarkerId, reward.EnemyNameZh, reward.Tier,
                         reward.IsFirstClear, reward.LockBreakAchieved, reward.SaltSilverReward,
