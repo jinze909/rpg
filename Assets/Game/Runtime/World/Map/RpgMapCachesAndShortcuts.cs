@@ -428,9 +428,8 @@ namespace Rpg.Runtime
 
             int remainingCaches = Math.Max(0, TotalCacheCount - LootedCacheCount);
             int lockedShortcuts = Math.Max(0, TotalShortcutCount - UnlockedShortcutCount);
-            string summaryZh = "【秘藏与捷径】补给箱 " + LootedCacheCount + "/" + TotalCacheCount +
-                               "（余盐银 +" + remainingSilver + "）｜捷径 " +
-                               UnlockedShortcutCount + "/" + TotalShortcutCount;
+            string summaryZh = string.Format(RpgUiLocalization.Get("map.cache.summary", RpgUiLocalization.Chinese),
+                LootedCacheCount, TotalCacheCount, remainingSilver, UnlockedShortcutCount, TotalShortcutCount);
 
             return new RpgMapCacheShortcutProgressSummary(
                 layout.MapId,
