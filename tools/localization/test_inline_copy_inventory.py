@@ -171,5 +171,12 @@ class InventoryTest(unittest.TestCase):
         self.assertEqual(found["M04DockPreflightView.cs"],
                          ['}, "Courier", "随从", "Lu Jun\'s contact", "陆钧的联络人", "Qi Que", "祁雀");'])
 
+    def test_m04_roster_keeps_no_copy_inline(self):
+        # The roster reconciliation copy lives in tools/localization/strings/m04_roster.json.
+        path = inv.ROOT / "Assets/Game/Runtime/Story/Main/M04/M04RosterReconciliationView.cs"
+        found = [line.strip() for line in path.read_text(encoding="utf-8").splitlines()
+                 if inv.LITERAL.search(line) and not line.strip().startswith("//")]
+        self.assertEqual(found, [])
+
 if __name__ == "__main__":
     unittest.main()
