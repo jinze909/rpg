@@ -2048,6 +2048,17 @@ namespace Rpg.Tests.Editor
                 "The Shield command wears its NEW tag on the turn it unlocks.");
             Assert.That(defence.IsNewBadgeShown(S00TutorialActionKind.Steady), Is.False);
             AssertIntentPlatesMatchCards(defence, hud);
+            Color previousActionBorder = new Color(1f, 0.96f, 0.84f, 1f);
+            defence.RefreshIntentMarkers();
+            for (int i = 0; i < 3; i++)
+            {
+                Transform card = hud.transform.Find("S00 enemy card " + i);
+                Transform plate = hud.transform.Find(WhitewaterDefenseIntentMarkers.PlateNamePrefix + i);
+                Assert.That(card.GetComponent<Outline>().effectColor, Is.Not.EqualTo(previousActionBorder),
+                    "Once Shield is a real choice, no status card may still mark the previous actor.");
+                Assert.That(plate.GetComponent<Outline>().effectColor, Is.Not.EqualTo(previousActionBorder),
+                    "The overhead intent must also return to next-command prediction.");
+            }
             yield return CaptureBridgeBattleInBothLanguages(stage, bridge, hud, "s00-tutorial-t2-shield-new");
             yield return SubmitTutorialCommand(input, pad, shield, false);
             var art = RpgPixelArtManifest.LoadDefault();

@@ -316,6 +316,19 @@ namespace Rpg.Runtime
         }
 
         /// <summary>
+        /// Counter-scale authored UI that lives inside a smaller Expand-fit
+        /// screen or a world-space canvas. Invalid sizes preserve the base scale.
+        /// </summary>
+        public static float ReferenceAreaCounterScale(int screenWidth, int screenHeight)
+        {
+            if (screenWidth <= 0 || screenHeight <= 0)
+                return 1f;
+
+            float fitScale = Mathf.Min(screenWidth / ReferenceWidth, screenHeight / ReferenceHeight);
+            return fitScale > 0f && fitScale < 1f ? 1f / fitScale : 1f;
+        }
+
+        /// <summary>
         /// The canvas size, in reference units, that a screen of this shape
         /// gets: never smaller than 960x540 on either side.
         /// </summary>

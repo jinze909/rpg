@@ -50,6 +50,10 @@ namespace Rpg.Runtime
         private const int OnLocationTextSize = 17;
         private const int OnLocationPortraitTextSize = 24;
         private const float NarrowPortraitAspect = 0.60f;
+        // Keep full fixed-size English copy at 320×800. The added room is below
+        // the narrative's unchanged top edge; move the clue and Leave rows
+        // together so no button covers it or falls outside the paper.
+        private const float PortraitNarrativeExtraHeight = 64f;
         private int onLocationBodySize = OnLocationTextSize;
         private bool disposed;
         private bool completed;
@@ -318,21 +322,21 @@ namespace Rpg.Runtime
             SetType(heading, portrait ? 32 : 24, !portrait);
 
             SetRect(narrative.rectTransform,
-                portrait ? 0f : 72f, portrait ? 240f : 58f,
-                portrait ? 840f : 692f, portrait ? 820f : 205f);
+                portrait ? 0f : 72f, portrait ? 234f - PortraitNarrativeExtraHeight * 0.5f : 58f,
+                portrait ? 888f : 692f, portrait ? 868f + PortraitNarrativeExtraHeight : 205f);
             narrative.alignment = portrait ? TextAnchor.UpperLeft : TextAnchor.MiddleLeft;
-            SetType(narrative, portrait ? 26 : 19, !portrait);
+            SetType(narrative, portrait ? 30 : 19, !portrait);
 
             for (int i = 0; i < clueButtons.Length; i++)
             {
                 SetRect((RectTransform)clueButtons[i].transform,
-                    0f, portrait ? -270f - 124f * i : -69f - 53f * i,
+                    0f, portrait ? -270f - PortraitNarrativeExtraHeight - 124f * i : -69f - 53f * i,
                     portrait ? 840f : 820f, portrait ? 104f : 46f);
-                SetType(clueLabels[i], portrait ? 28 : 17, !portrait);
+                SetType(clueLabels[i], portrait ? 32 : 17, !portrait);
             }
 
             LayoutCardContinue(portrait, inquiry.Location);
-            SetType(continueLabel, portrait ? 30 : 17, !portrait);
+            SetType(continueLabel, portrait ? 32 : 17, !portrait);
         }
 
         private void LayoutCardContinue(bool portrait, M02EvidenceLocation location)
@@ -340,7 +344,7 @@ namespace Rpg.Runtime
             // The archive only offers one clue. Place Leave in its next row
             // instead of leaving two empty warehouse clue rows above it.
             float y = !portrait ? -225f :
-                location == M02EvidenceLocation.HarborArchive ? -394f : -660f;
+                (location == M02EvidenceLocation.HarborArchive ? -394f : -660f) - PortraitNarrativeExtraHeight;
             SetRect((RectTransform)continueButton.transform,
                 0f, y, portrait ? 840f : 450f, portrait ? 104f : 46f);
         }
