@@ -17,6 +17,10 @@ namespace Rpg.Runtime
     {
         private const float NarrowPortraitAspect = 0.60f;
 
+        // This panel presents Chinese text regardless of the story UI language
+        // (see ResolveUiFont): read the zh-Hans table whatever the language.
+        private static string Copy(string key) => RpgUiLocalization.Get(key, RpgUiLocalization.Chinese);
+
         private readonly RpgMapSceneBootstrapper _bootstrapper;
         private readonly RpgMapFieldSupplyUseService _supplyUseService;
         private readonly GameObject _rootObject;
@@ -142,7 +146,7 @@ namespace Rpg.Runtime
                 modal.transform,
                 "RefreshDigestButton",
                 new Vector2(0.04f, 0.025f), new Vector2(0.48f, 0.125f),
-                "刷新营火手记",
+                Copy("map.expedition.digest.refresh_button"),
                 _font,
                 () =>
                 {
@@ -159,7 +163,7 @@ namespace Rpg.Runtime
                 modal.transform,
                 "CloseDigestButton",
                 new Vector2(0.52f, 0.025f), new Vector2(0.96f, 0.125f),
-                "合上手记",
+                Copy("map.expedition.digest.close_button"),
                 _font,
                 () =>
                 {
@@ -320,19 +324,18 @@ namespace Rpg.Runtime
                 _supplyUseService);
             _refreshCount++;
 
-            _headerText.text = "【远征营火手记】" + _lastDigest.MapDisplayNameZh + " · " + _lastDigest.DistrictDisplayNameZh;
-            _statusRibbonText.text = "第 " + _lastDigest.DayCount + " 日 " + _lastDigest.FormattedClock +
-                                     "｜" + _lastDigest.WeatherDisplayNameZh +
-                                     "｜" + _lastDigest.FactionNameZh + "「" + _lastDigest.ReputationRankZh + "」" +
-                                     "｜盐银 " + _lastDigest.SaltSilverBalance +
-                                     "｜随身补给 " + _lastDigest.TotalOwnedSupplyItemsDisplayZh + " 件";
+            _headerText.text = string.Format(Copy("map.expedition.digest.header"),
+                _lastDigest.MapDisplayNameZh, _lastDigest.DistrictDisplayNameZh);
+            _statusRibbonText.text = string.Format(Copy("map.expedition.digest.status_ribbon"),
+                _lastDigest.DayCount, _lastDigest.FormattedClock, _lastDigest.WeatherDisplayNameZh,
+                _lastDigest.FactionNameZh, _lastDigest.ReputationRankZh, _lastDigest.SaltSilverBalance,
+                _lastDigest.TotalOwnedSupplyItemsDisplayZh);
 
             _riskBannerImage.color = ResolveRiskColor(_lastDigest.TravelRiskLevel);
             _riskBannerText.text = ResolveRiskLabelZh(_lastDigest.TravelRiskLevel) +
-                                   "｜本图堪舆 " + _lastDigest.ActiveMapCompletionPercent + "%" +
-                                   "｜四境总进度 " + _lastDigest.GlobalWorldCompletionPercent + "%" +
-                                   "｜待领里程碑 " + _lastDigest.ClaimableMilestoneCount + " 项" +
-                                   "｜高危区域 " + _lastDigest.HazardousRegionCount + " 境";
+                                   string.Format(Copy("map.expedition.digest.risk_banner"),
+                                       _lastDigest.ActiveMapCompletionPercent, _lastDigest.GlobalWorldCompletionPercent,
+                                       _lastDigest.ClaimableMilestoneCount, _lastDigest.HazardousRegionCount);
 
             _digestBodyText.text = _lastDigest.FormattedDigestZh;
         }
@@ -416,11 +419,11 @@ namespace Rpg.Runtime
             switch (level)
             {
                 case RpgMapTravelRiskLevel.Hazardous:
-                    return "行旅风险：高危";
+                    return Copy("map.expedition.digest.risk.hazardous");
                 case RpgMapTravelRiskLevel.Caution:
-                    return "行旅风险：谨慎";
+                    return Copy("map.expedition.digest.risk.caution");
                 default:
-                    return "行旅风险：平稳";
+                    return Copy("map.expedition.digest.risk.safe");
             }
         }
 

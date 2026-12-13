@@ -558,7 +558,7 @@ namespace Rpg.Runtime
             }
             else
             {
-                districtLabel.text = zh ? "赤盐外港" : "Red Salt Harbor";
+                districtLabel.text = HarborCopy("world.red_salt.district.outer_harbor", zh);
             }
 
             // Initialize before the short-circuit so the trigger is definitely assigned
@@ -657,20 +657,23 @@ namespace Rpg.Runtime
             {
                 case "m05.landing-check":
                     if (CanSurvey)
-                        return zh ? "去大港区看看小艇的系缆（可选）" : "Explore the harbor and check the moorings (optional)";
-                    return zh ? "核查靠岸与驳船运力" : "Verify Landing & Berth";
+                        return HarborCopy("world.red_salt.prompt.survey_moorings", zh);
+                    return HarborCopy("world.red_salt.prompt.landing_check", zh);
                 case "m05.seran-letters":
-                    return zh ? "与瑟兰老人对话（八封家书）" : "Speak with Seran Courier";
+                    return HarborCopy("world.red_salt.prompt.seran_letters", zh);
                 case "m05.repair-stall":
-                    return zh ? "靠近修船摊听矿工交谈" : "Listen at Repair Stall";
+                    return HarborCopy("world.red_salt.prompt.repair_stall", zh);
                 case "m05.fisher-rumor":
-                    return zh ? "询问东南防波堤渔民" : "Ask Breakwater Fisherman";
+                    return HarborCopy("world.red_salt.prompt.fisher_rumor", zh);
                 case "m05.salt-market":
-                    return zh ? "走进赤盐盐市摊位" : "Approach Salt Market Stall";
+                    return HarborCopy("world.red_salt.prompt.salt_market", zh);
                 default:
-                    return zh ? "查看" : "Inspect";
+                    return HarborCopy("world.red_salt.prompt.inspect", zh);
             }
         }
+
+        private static string HarborCopy(string key, bool zh) =>
+            RpgUiLocalization.Get(key, zh ? RpgUiLocalization.Chinese : RpgUiLocalization.English);
 
         public void Dispose()
         {

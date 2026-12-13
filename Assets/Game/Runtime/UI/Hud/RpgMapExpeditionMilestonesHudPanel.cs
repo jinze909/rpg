@@ -14,6 +14,10 @@ namespace Rpg.Runtime
     /// </summary>
     public sealed class RpgMapExpeditionMilestonesHudPanel : IDisposable
     {
+        // This panel is authored in Chinese only for now: read the zh-Hans table
+        // whatever the current language, so the copy matches the service records.
+        private static string Copy(string key) => RpgUiLocalization.Get(key, RpgUiLocalization.Chinese);
+
         public const float NarrowPortraitAspectThreshold = 0.60f;
 
         private static readonly Vector2 LegacyModalSize = new Vector2(760f, 500f);
@@ -147,7 +151,7 @@ namespace Rpg.Runtime
                 modal.transform,
                 "ClaimAllButton",
                 new Vector2(0.72f, 0.89f), new Vector2(0.96f, 0.96f),
-                "一键领取奖励",
+                Copy("map.expedition.milestones.claim_all_button"),
                 _font,
                 interactable: false,
                 HandleClaimAllClicked);
@@ -170,7 +174,7 @@ namespace Rpg.Runtime
             _filterButton = CreateActionButton(
                 modal.transform, "ToggleUnclaimedFilterButton",
                 new Vector2(0.75f, 0.69f), new Vector2(0.96f, 0.76f),
-                "显示：全部", _font, interactable: true,
+                Copy("map.expedition.milestones.filter_all"), _font, interactable: true,
                 () =>
                 {
                     if (CanReceiveInput() && _filterButton != null &&
@@ -342,22 +346,26 @@ namespace Rpg.Runtime
                 }
             }
 
-            _headerText.text = "四境远征总录（总完成度 " + progress.OverallWorldCompletionPercent +
-                               "%｜里程碑 " + _claimedCount + "/" + statuses.Count + "）";
+            _headerText.text = string.Format(Copy("map.expedition.milestones.header"),
+                progress.OverallWorldCompletionPercent, _claimedCount, statuses.Count);
 
-            _summaryText.text = "补给箱 " + progress.LootedCaches + "/" + progress.TotalCaches +
-                                "｜捷径 " + progress.UnlockedShortcuts + "/" + progress.TotalShortcuts +
-                                "｜野外传闻 " + progress.HeardRumors + "/" + progress.TotalFieldNpcs +
-                                "｜风物轶事 " + progress.InspectedStorySpots + "/" + progress.TotalStorySpots + "\n" +
-                                "区域悬赏 " + progress.ClaimedBounties + "/" + progress.TotalBounties +
-                                "｜堪舆里程碑 " + progress.ClaimedCartographyMilestones + "/" + progress.TotalCartographyMilestones +
-                                "｜生死托付阵营 " + progress.SwornFactions + "/" + progress.TotalFactions + "\n" +
+            _summaryText.text = string.Format(Copy("map.expedition.milestones.progress_line1"),
+                                    progress.LootedCaches, progress.TotalCaches,
+                                    progress.UnlockedShortcuts, progress.TotalShortcuts,
+                                    progress.HeardRumors, progress.TotalFieldNpcs,
+                                    progress.InspectedStorySpots, progress.TotalStorySpots) + "\n" +
+                                string.Format(Copy("map.expedition.milestones.progress_line2"),
+                                    progress.ClaimedBounties, progress.TotalBounties,
+                                    progress.ClaimedCartographyMilestones, progress.TotalCartographyMilestones,
+                                    progress.SwornFactions, progress.TotalFactions) + "\n" +
                                 _lastMilestoneSummary.SummaryLineZh;
 
             UpdateClaimButtonState();
             if (_filterButtonText != null)
             {
-                _filterButtonText.text = _unclaimedOnly ? "显示：未领取" : "显示：全部";
+                _filterButtonText.text = Copy(_unclaimedOnly
+                    ? "map.expedition.milestones.filter_unclaimed"
+                    : "map.expedition.milestones.filter_all");
             }
 
             float rowHeight = _isNarrowPortraitLayout ? 140f : 32f;
@@ -373,9 +381,11 @@ namespace Rpg.Runtime
                 }
 
                 RpgMapExpeditionMilestoneDef d = st.Definition;
-                string badge = st.IsClaimed ? "[已领取] " : (st.IsSatisfied ? "[可领取] " : "[进行中] ");
-                string line = badge + d.TitleZh + "（" + st.CurrentCount + "/" + d.TargetCount +
-                              "）｜" + d.DescriptionZh + "｜奖：盐银 +" + d.SaltSilverReward;
+                string badge = Copy(st.IsClaimed
+                    ? "map.expedition.milestones.badge_claimed"
+                    : (st.IsSatisfied ? "map.expedition.milestones.badge_claimable" : "map.expedition.milestones.badge_in_progress"));
+                string line = badge + string.Format(Copy("map.expedition.milestones.row"),
+                    d.TitleZh, st.CurrentCount, d.TargetCount, d.DescriptionZh, d.SaltSilverReward);
 
                 Color bg = st.IsClaimed
                     ? new Color(0.16f, 0.22f, 0.16f, 0.90f)
@@ -452,8 +462,8 @@ namespace Rpg.Runtime
                 }
 
                 _bootstrapper.StatusHud.SyncFromDriver(_bootstrapper.Driver);
-                _statusText.text = "已领取 " + claimed.Count + " 项远征里程碑，获得盐银 +" + totalSilver +
-                                   "（当前余额 " + _bootstrapper.Driver.Facade.BountyAndSupply.SaltSilverBalance + "）";
+                _statusText.text = string.Format(Copy("map.expedition.milestones.claimed_status"),
+                    claimed.Count, totalSilver, _bootstrapper.Driver.Facade.BountyAndSupply.SaltSilverBalance);
             }
 
             Refresh();
@@ -479,8 +489,9 @@ namespace Rpg.Runtime
             if (_claimAllButtonText != null)
             {
                 _claimAllButtonText.text = canClaim
-                    ? "领取奖励（" + _claimableCount + "｜+" + _lastMilestoneSummary.UnclaimedSaltSilverReward + "盐银）"
-                    : "暂无可领";
+                    ? string.Format(Copy("map.expedition.milestones.claim_button"),
+                        _claimableCount, _lastMilestoneSummary.UnclaimedSaltSilverReward)
+                    : Copy("map.expedition.milestones.claim_none");
             }
         }
 

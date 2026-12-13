@@ -14,6 +14,10 @@ namespace Rpg.Runtime
     /// </summary>
     public sealed class RpgMapCartographyReputationHudPanel : IDisposable
     {
+        // This panel is authored in Chinese only for now: read the zh-Hans table
+        // whatever the current language, so the copy matches the service records.
+        private static string Copy(string key) => RpgUiLocalization.Get(key, RpgUiLocalization.Chinese);
+
         private const float NarrowPortraitAspect = 0.60f;
 
         private readonly RpgMapSceneBootstrapper _bootstrapper;
@@ -330,11 +334,12 @@ namespace Rpg.Runtime
             string mapNameZh = ResolveMapDisplayNameZh(_selectedMapId);
             string honorSegment = string.IsNullOrEmpty(rep.HonorTitleZh)
                 ? string.Empty
-                : "｜称号【" + rep.HonorTitleZh + "】";
+                : string.Format(Copy("map.reputation.panel.honor_segment"), rep.HonorTitleZh);
 
-            _headerText.text = mapNameZh + (isCurrentMap ? " [当前所在]" : string.Empty);
-            _reputationText.text = rep.FactionNameZh + " · " + rep.RankNameZh + " " + rep.Points + " 点" +
-                                   "｜营地折扣 -" + rep.CampSupplyDiscountPercent + "%" + honorSegment;
+            _headerText.text = mapNameZh + (isCurrentMap ? Copy("map.reputation.panel.current_suffix") : string.Empty);
+            _reputationText.text = string.Format(Copy("map.reputation.panel.standing"),
+                                       rep.FactionNameZh, rep.RankNameZh, rep.Points, rep.CampSupplyDiscountPercent) +
+                                   honorSegment;
 
             UpdateTabHighlight();
 
@@ -355,8 +360,8 @@ namespace Rpg.Runtime
             }
 
             string nextRankText = rep.PointsToNextRank > 0
-                ? "距下一声望阶差 " + rep.PointsToNextRank + " 点"
-                : "已达最高声望阶";
+                ? string.Format(Copy("map.reputation.panel.next_rank"), rep.PointsToNextRank)
+                : Copy("map.reputation.panel.top_rank");
 
             if (isCurrentMap)
             {
@@ -364,14 +369,14 @@ namespace Rpg.Runtime
                 _lastCartographyPreview = facade.DistrictTracker.BuildCartographyPreview(comp.OverallCompletionPercent);
                 _hasCurrentMapCartographyPreview = true;
                 _activeDistrictCoverageRatio = facade.DistrictTracker.ComputeDistrictChunkCoverageRatio(facade.DistrictTracker.CurrentDistrictId);
-                _summaryText.text = "综合堪舆度：" + comp.OverallCompletionPercent + "%（区块 " +
-                                    comp.VisitedChunks + "/" + comp.TotalChunks +
-                                    "｜地标 " + comp.DiscoveredMarkers + "/" + comp.TotalMarkers +
-                                    "｜暗藏补给 " + comp.LootedCaches + "/" + comp.TotalCaches +
-                                    "｜捷径 " + comp.UnlockedShortcuts + "/" + comp.TotalShortcuts +
-                                    "｜轶事点 " + comp.InspectedStorySpots + "/" + comp.TotalStorySpots + "）\n" +
-                                    "堪舆里程碑：" + _claimedMilestoneCount + "/" + milestones.Length +
-                                    "（待领盐银 +" + _remainingMilestoneSaltSilver + "）｜" + nextRankText + "\n" +
+                _summaryText.text = string.Format(Copy("map.reputation.panel.cartography"),
+                                        comp.OverallCompletionPercent, comp.VisitedChunks, comp.TotalChunks,
+                                        comp.DiscoveredMarkers, comp.TotalMarkers, comp.LootedCaches, comp.TotalCaches,
+                                        comp.UnlockedShortcuts, comp.TotalShortcuts,
+                                        comp.InspectedStorySpots, comp.TotalStorySpots) + "\n" +
+                                    string.Format(Copy("map.reputation.panel.milestones"),
+                                        _claimedMilestoneCount, milestones.Length, _remainingMilestoneSaltSilver,
+                                        nextRankText) + "\n" +
                                     _lastCartographyPreview.SummaryZh + "\n" +
                                     _lastWorldReputationOverview.SummaryLineZh;
             }
@@ -380,9 +385,10 @@ namespace Rpg.Runtime
                 _hasCurrentMapCartographyPreview = false;
                 _lastCartographyPreview = default;
                 _activeDistrictCoverageRatio = 0f;
-                _summaryText.text = "非当前所在区域（切换前往后可实时统计区块迷雾覆盖）\n" +
-                                    "已领堪舆里程碑：" + _claimedMilestoneCount + "/" + milestones.Length +
-                                    "（待领盐银 +" + _remainingMilestoneSaltSilver + "）｜" + nextRankText + "\n" +
+                _summaryText.text = Copy("map.reputation.panel.remote_region") + "\n" +
+                                    string.Format(Copy("map.reputation.panel.milestones_claimed"),
+                                        _claimedMilestoneCount, milestones.Length, _remainingMilestoneSaltSilver,
+                                        nextRankText) + "\n" +
                                     _lastWorldReputationOverview.SummaryLineZh;
             }
 
@@ -398,11 +404,13 @@ namespace Rpg.Runtime
             {
                 RpgMapDistrictDef d = districts[i];
                 bool isHere = isCurrentMap && string.Equals(d.Id, activeDistrictId, StringComparison.Ordinal);
-                string tag = isHere ? "[所在片区] " : "[片区] ";
+                string tag = Copy(isHere ? "map.reputation.panel.district_here" : "map.reputation.panel.district");
                 string coverageSegment = isCurrentMap
-                    ? "｜区块覆盖 " + Mathf.RoundToInt(facade.DistrictTracker.ComputeDistrictChunkCoverageRatio(d.Id) * 100f) + "%"
+                    ? string.Format(Copy("map.reputation.panel.district_coverage"),
+                        Mathf.RoundToInt(facade.DistrictTracker.ComputeDistrictChunkCoverageRatio(d.Id) * 100f))
                     : string.Empty;
-                string line = tag + d.DisplayNameZh + "（范围 " + d.BoundsTiles.width + "×" + d.BoundsTiles.height + " 格）" + coverageSegment;
+                string line = tag + string.Format(Copy("map.reputation.panel.district_row"),
+                    d.DisplayNameZh, d.BoundsTiles.width, d.BoundsTiles.height) + coverageSegment;
                 SpawnInfoRow(
                     "DistrictRow_" + d.Id,
                     rowIndex++,
@@ -417,8 +425,10 @@ namespace Rpg.Runtime
             {
                 RpgMapCartographyMilestone m = milestones[i];
                 bool claimed = read(m.MakinomKey) == 1;
-                string status = claimed ? "已领取" : "未达成";
-                string line = "[堪舆里程碑 · " + status + "] " + m.TitleZh + "｜奖励：盐银 +" + m.SaltSilverReward;
+                string line = string.Format(Copy(claimed
+                        ? "map.reputation.panel.milestone_row_claimed"
+                        : "map.reputation.panel.milestone_row_open"),
+                    m.TitleZh, m.SaltSilverReward);
                 SpawnInfoRow(
                     "MilestoneRow_" + m.ThresholdPercent,
                     rowIndex++,
@@ -511,7 +521,7 @@ namespace Rpg.Runtime
             });
             Text highestLabel = CreateText(highestGo.transform, "Label",
                 Vector2.zero, Vector2.one, _font, 16, TextAnchor.MiddleCenter, Color.white);
-            highestLabel.text = "最高声望";
+            highestLabel.text = Copy("map.reputation.panel.highest_tab");
             highestLabel.raycastTarget = false;
             _tabRects.Add(highestRect);
             _tabLabels.Add(highestLabel);

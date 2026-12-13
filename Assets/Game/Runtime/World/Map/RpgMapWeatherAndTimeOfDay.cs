@@ -362,19 +362,24 @@ namespace Rpg.Runtime
             }
         }
 
+        // The atmosphere snapshot's display names are its Chinese record fields
+        // (callers pair them with other *Zh copy), so they read the zh-Hans table
+        // whatever the current language.
+        private static string CopyZh(string key) => RpgUiLocalization.Get(key, RpgUiLocalization.Chinese);
+
         public static string GetPhaseDisplayName(RpgMapTimePhase phase)
         {
             switch (phase)
             {
                 case RpgMapTimePhase.Dawn:
-                    return "拂晓";
+                    return CopyZh("map.weather.phase.dawn");
                 case RpgMapTimePhase.Day:
-                    return "白昼";
+                    return CopyZh("map.weather.phase.day");
                 case RpgMapTimePhase.Dusk:
-                    return "黄昏";
+                    return CopyZh("map.weather.phase.dusk");
                 case RpgMapTimePhase.Night:
                 default:
-                    return "深夜";
+                    return CopyZh("map.weather.phase.night");
             }
         }
 
@@ -385,39 +390,39 @@ namespace Rpg.Runtime
                 case RpgWorldMapId.RedSaltHarbor:
                     switch (weather)
                     {
-                        case RpgMapWeatherKind.MistFog: return "海港浓雾";
-                        case RpgMapWeatherKind.RainDrizzle: return "咸风骤雨";
-                        case RpgMapWeatherKind.GaleStorm: return "盐潮狂风";
-                        case RpgMapWeatherKind.AshHaze: return "码头烟霾";
-                        default: return "海盐晴日";
+                        case RpgMapWeatherKind.MistFog: return CopyZh("map.weather.name.red_salt_harbor.mist_fog");
+                        case RpgMapWeatherKind.RainDrizzle: return CopyZh("map.weather.name.red_salt_harbor.rain_drizzle");
+                        case RpgMapWeatherKind.GaleStorm: return CopyZh("map.weather.name.red_salt_harbor.gale_storm");
+                        case RpgMapWeatherKind.AshHaze: return CopyZh("map.weather.name.red_salt_harbor.ash_haze");
+                        default: return CopyZh("map.weather.name.red_salt_harbor.clear");
                     }
                 case RpgWorldMapId.WhitewaterCrossing:
                     switch (weather)
                     {
-                        case RpgMapWeatherKind.MistFog: return "急流江雾";
-                        case RpgMapWeatherKind.RainDrizzle: return "渡口细雨";
-                        case RpgMapWeatherKind.GaleStorm: return "江面疾风";
-                        case RpgMapWeatherKind.AshHaze: return "渡口薄烟";
-                        default: return "白水晴空";
+                        case RpgMapWeatherKind.MistFog: return CopyZh("map.weather.name.whitewater.mist_fog");
+                        case RpgMapWeatherKind.RainDrizzle: return CopyZh("map.weather.name.whitewater.rain_drizzle");
+                        case RpgMapWeatherKind.GaleStorm: return CopyZh("map.weather.name.whitewater.gale_storm");
+                        case RpgMapWeatherKind.AshHaze: return CopyZh("map.weather.name.whitewater.ash_haze");
+                        default: return CopyZh("map.weather.name.whitewater.clear");
                     }
                 case RpgWorldMapId.MineCamp:
                     switch (weather)
                     {
-                        case RpgMapWeatherKind.MistFog: return "矿谷寒雾";
-                        case RpgMapWeatherKind.RainDrizzle: return "矿坡冷雨";
-                        case RpgMapWeatherKind.GaleStorm: return "矿坑砂暴";
-                        case RpgMapWeatherKind.AshHaze: return "煤烟灰霾";
-                        default: return "矿场干风";
+                        case RpgMapWeatherKind.MistFog: return CopyZh("map.weather.name.mine_camp.mist_fog");
+                        case RpgMapWeatherKind.RainDrizzle: return CopyZh("map.weather.name.mine_camp.rain_drizzle");
+                        case RpgMapWeatherKind.GaleStorm: return CopyZh("map.weather.name.mine_camp.gale_storm");
+                        case RpgMapWeatherKind.AshHaze: return CopyZh("map.weather.name.mine_camp.ash_haze");
+                        default: return CopyZh("map.weather.name.mine_camp.clear");
                     }
                 case RpgWorldMapId.EchoWell:
                 default:
                     switch (weather)
                     {
-                        case RpgMapWeatherKind.MistFog: return "山间薄雾";
-                        case RpgMapWeatherKind.RainDrizzle: return "轻岚细雨";
-                        case RpgMapWeatherKind.GaleStorm: return "山谷疾风";
-                        case RpgMapWeatherKind.AshHaze: return "炊烟薄霭";
-                        default: return "晴岚微风";
+                        case RpgMapWeatherKind.MistFog: return CopyZh("map.weather.name.echo_well.mist_fog");
+                        case RpgMapWeatherKind.RainDrizzle: return CopyZh("map.weather.name.echo_well.rain_drizzle");
+                        case RpgMapWeatherKind.GaleStorm: return CopyZh("map.weather.name.echo_well.gale_storm");
+                        case RpgMapWeatherKind.AshHaze: return CopyZh("map.weather.name.echo_well.ash_haze");
+                        default: return CopyZh("map.weather.name.echo_well.clear");
                     }
             }
         }

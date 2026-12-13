@@ -604,15 +604,15 @@ namespace Rpg.Runtime
             bool zh = RpgUiLocalization.Language == RpgUiLocalization.Chinese;
             var font = RpgUiLocalization.PresentationFont(englishFont);
             saveCheckpointText.font = loadCheckpointText.font = font;
-            saveCheckpointText.text = !ready ? (zh ? "存档暂不可用" : "Save unavailable")
-                : confirmCheckpointOverwrite && exists ? (zh ? "确认覆盖存档" : "Confirm overwrite")
-                : checkpointSaved && exists ? (zh ? "已存档" : "Checkpoint saved")
-                : (zh ? "保存检查点" : "Save checkpoint");
-            loadCheckpointText.text = checkpointLoading ? (zh ? "正在读档" : "Loading checkpoint")
-                : checkpointReadFailed ? (zh ? "无法读取存档" : "Could not read checkpoint")
-                : !exists || !ready ? (zh ? "暂无存档" : "No saved checkpoint")
-                : confirmCheckpointLoad ? (zh ? "确认读取存档" : "Confirm load")
-                : (zh ? "读取检查点" : "Load checkpoint");
+            saveCheckpointText.text = !ready ? TitleCopy("ui.title.checkpoint.save_unavailable", zh)
+                : confirmCheckpointOverwrite && exists ? TitleCopy("ui.title.checkpoint.confirm_overwrite", zh)
+                : checkpointSaved && exists ? TitleCopy("ui.title.checkpoint.saved", zh)
+                : TitleCopy("ui.title.checkpoint.save", zh);
+            loadCheckpointText.text = checkpointLoading ? TitleCopy("ui.title.checkpoint.loading", zh)
+                : checkpointReadFailed ? TitleCopy("ui.title.checkpoint.read_failed", zh)
+                : !exists || !ready ? TitleCopy("ui.title.checkpoint.none", zh)
+                : confirmCheckpointLoad ? TitleCopy("ui.title.checkpoint.confirm_load", zh)
+                : TitleCopy("ui.title.checkpoint.load", zh);
         }
 
         private void SaveCheckpoint()
@@ -1317,7 +1317,7 @@ namespace Rpg.Runtime
                 return;
             bool zh = RpgUiLocalization.Language == RpgUiLocalization.Chinese;
             continueText.font = RpgUiLocalization.PresentationFont(englishFont);
-            continueText.text = zh ? "继续" : "Continue";
+            continueText.text = TitleCopy("ui.title.continue", zh);
         }
 
         // A modal over the title menu: a dim full-screen backing that takes
@@ -1391,12 +1391,13 @@ namespace Rpg.Runtime
             bool zh = RpgUiLocalization.Language == RpgUiLocalization.Chinese;
             Font font = RpgUiLocalization.PresentationFont(englishFont);
             startOverMessage.font = startOverConfirmText.font = startOverBackText.font = font;
-            startOverMessage.text = zh
-                ? "旧航次进度会在进入陆钧营地时清除。仍要从头开始吗？"
-                : "Your previous voyage progress is cleared when you enter Lu Jun's camp. Start over?";
-            startOverConfirmText.text = zh ? "从头开始" : "Start over";
-            startOverBackText.text = zh ? "返回" : "Back";
+            startOverMessage.text = TitleCopy("ui.title.start_over.message", zh);
+            startOverConfirmText.text = TitleCopy("ui.title.start_over.confirm", zh);
+            startOverBackText.text = TitleCopy("ui.title.start_over.back", zh);
         }
+
+        private static string TitleCopy(string key, bool zh) =>
+            RpgUiLocalization.Get(key, zh ? RpgUiLocalization.Chinese : RpgUiLocalization.English);
 
         private void ConfirmStartOver()
         {

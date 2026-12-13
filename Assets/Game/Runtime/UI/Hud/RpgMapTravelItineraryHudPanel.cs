@@ -19,6 +19,9 @@ namespace Rpg.Runtime
     {
         private const float NarrowPortraitAspectThreshold = 0.60f;
         private static readonly Vector2 LegacyModalSize = new Vector2(940f, 560f);
+        // This panel is Chinese-only: its copy reads the zh-Hans Rpg UI table
+        // whatever the current UI language, exactly as the inline copy did.
+        private static string Zh(string key) => RpgUiLocalization.Get(key, RpgUiLocalization.Chinese);
         private static readonly Vector2 NarrowPortraitModalSize = new Vector2(1220f, 2020f);
 
         private readonly RpgMapSceneBootstrapper _bootstrapper;
@@ -130,7 +133,7 @@ namespace Rpg.Runtime
                 new Vector2(0.04f, 0.61f), new Vector2(0.96f, 0.68f),
                 _font, 16, TextAnchor.MiddleLeft,
                 new Color(0.84f, 0.92f, 0.96f, 1f));
-            _feedbackText.text = "选择目标区域查看最优多跳路线、耗时与沿途天时风险。";
+            _feedbackText.text = Zh("map.itinerary.panel.intro");
 
             var rowsGo = new GameObject("ItineraryLegRows", typeof(RectTransform));
             rowsGo.transform.SetParent(modal.transform, false);
@@ -145,20 +148,20 @@ namespace Rpg.Runtime
             _autoProvisionButton = CreateActionButton(
                 modal.transform, "AutoProvisionItineraryButton",
                 new Vector2(0.04f, 0.05f), new Vector2(0.38f, 0.13f),
-                "按行程一键整备", _font,
+                Zh("map.itinerary.panel.button.provision"), _font,
                 HandleAutoProvisionClicked);
             _autoProvisionButtonLabel = _autoProvisionButton.GetComponentInChildren<Text>();
 
             _departFirstLegButton = CreateActionButton(
                 modal.transform, "DepartFirstLegButton",
                 new Vector2(0.40f, 0.05f), new Vector2(0.72f, 0.13f),
-                "沿首段路线启程", _font,
+                Zh("map.itinerary.panel.button.depart"), _font,
                 HandleDepartFirstLegClicked);
 
             _closeButton = CreateActionButton(
                 modal.transform, "CloseItineraryButton",
                 new Vector2(0.74f, 0.05f), new Vector2(0.96f, 0.13f),
-                "关闭行程规划", _font,
+                Zh("map.itinerary.panel.button.close"), _font,
                 () =>
                 {
                     if (!CanClick(_closeButton))
@@ -422,7 +425,7 @@ namespace Rpg.Runtime
                 _lastElapsedSeconds,
                 _supplyUseService);
 
-            _headerText.text = "【四境多跳行程规划】当前位置：" + facade.Session.Host.Layout.Spec.DisplayNameZh;
+            _headerText.text = string.Format(Zh("map.itinerary.panel.header"), facade.Session.Host.Layout.Spec.DisplayNameZh);
             _summaryBannerImage.color = ResolveRiskColor(_lastItinerary.HighestRiskLevel);
             _summaryBannerText.text = _lastItinerary.SummaryZh;
 
@@ -434,7 +437,7 @@ namespace Rpg.Runtime
             if (_autoProvisionButtonLabel != null)
             {
                 _autoProvisionButtonLabel.text = needsProvisioning
-                    ? "一键整备(" + _lastProvisioningPlan.TotalRequiredSaltSilver + "盐银)"
+                    ? string.Format(Zh("map.itinerary.panel.button.provision_cost"), _lastProvisioningPlan.TotalRequiredSaltSilver)
                     : RpgMapCampProvisioningService.FormatPlanBreakdownZh(_lastProvisioningPlan);
             }
 
@@ -449,8 +452,8 @@ namespace Rpg.Runtime
             for (int i = 0; i < _lastItinerary.Legs.Count; i++)
             {
                 RpgMapItineraryLeg leg = _lastItinerary.Legs[i];
-                string line = "第 " + (i + 1) + " 段：" + leg.Route.RouteNameZh +
-                              "（耗时 " + leg.Route.TravelMinutesInGame + " 分钟｜落点风险：" + leg.DestinationRiskLabelZh + "）\n" +
+                string line = string.Format(Zh("map.itinerary.panel.leg"), i + 1, leg.Route.RouteNameZh,
+                                  leg.Route.TravelMinutesInGame, leg.DestinationRiskLabelZh) + "\n" +
                               leg.Route.FlavorNoteZh;
                 Color rowColor = leg.DestinationRiskLevel == RpgMapTravelRiskLevel.Hazardous
                     ? new Color(0.32f, 0.14f, 0.16f, 0.92f)
@@ -610,7 +613,7 @@ namespace Rpg.Runtime
             // Replan without purchasing until the player confirms the new origin.
             if (_lastItinerary.OriginMapId != _bootstrapper.Driver.Facade.CurrentMapId)
             {
-                _feedbackText.text = "当前位置已变化，整备报价已更新，请确认后重新整备。";
+                _feedbackText.text = Zh("map.itinerary.panel.feedback.origin_changed_quote");
                 Refresh(_lastElapsedSeconds);
                 return;
             }
@@ -619,7 +622,7 @@ namespace Rpg.Runtime
                 _bootstrapper, _selectedDestination, _lastElapsedSeconds, _supplyUseService);
             if (!MatchesProvisioningQuote(_lastProvisioningPlan, livePlan))
             {
-                _feedbackText.text = "物资或盐银已变化，整备报价已更新，请确认后重新整备。";
+                _feedbackText.text = Zh("map.itinerary.panel.feedback.stock_changed_quote");
                 Refresh(_lastElapsedSeconds);
                 return;
             }
@@ -679,7 +682,7 @@ namespace Rpg.Runtime
             RpgWorldMapId liveOrigin = _bootstrapper.Driver.Facade.CurrentMapId;
             if (_lastItinerary.OriginMapId != liveOrigin || firstLeg.Route.FromMap != liveOrigin)
             {
-                _feedbackText.text = "当前位置已变化，行程已更新，请确认后重新启程。";
+                _feedbackText.text = Zh("map.itinerary.panel.feedback.origin_changed_route");
                 Refresh(_lastElapsedSeconds);
                 return;
             }
@@ -693,7 +696,7 @@ namespace Rpg.Runtime
             }
             else
             {
-                _feedbackText.text = "当前无法启程，请确认未处于危险遭遇战中。";
+                _feedbackText.text = Zh("map.itinerary.panel.feedback.cannot_depart");
             }
 
             Refresh(_lastElapsedSeconds);

@@ -181,18 +181,17 @@ namespace Rpg.Runtime
                 claimableMilestones);
 
             var sb = new StringBuilder(640);
-            sb.AppendLine("【远征营火纪要】" + mapNameZh + " · " + districtNameZh);
-            sb.AppendLine("天时：第 " + atmo.DayCount + " 日 " + atmo.FormattedClock + " " +
-                          atmo.PhaseDisplayName + " · " + atmo.WeatherDisplayName +
-                          "（" + advisory.RiskLabelZh + "）");
-            sb.AppendLine("声望与补给：" + rep.FactionNameZh + "「" + rep.RankNameZh + "」（营地 -" +
-                          rep.CampSupplyDiscountPercent + "%）｜盐银 " + saltSilver +
-                          "｜随身补给 " + supplyCountZh + " 件");
-            sb.Append("整备状态：").Append(readiness.Score).Append("/100（").Append(readiness.GradeLabelZh).Append("）");
+            sb.AppendLine(string.Format(RpgUiLocalization.Get("map.camp.digest.title", RpgUiLocalization.Chinese), mapNameZh, districtNameZh));
+            sb.AppendLine(string.Format(RpgUiLocalization.Get("map.camp.digest.time", RpgUiLocalization.Chinese),
+                atmo.DayCount, atmo.FormattedClock, atmo.PhaseDisplayName, atmo.WeatherDisplayName,
+                advisory.RiskLabelZh));
+            sb.AppendLine(string.Format(RpgUiLocalization.Get("map.camp.digest.reputation", RpgUiLocalization.Chinese),
+                rep.FactionNameZh, rep.RankNameZh, rep.CampSupplyDiscountPercent, saltSilver, supplyCountZh));
+            sb.AppendFormat(RpgUiLocalization.Get("map.camp.digest.readiness", RpgUiLocalization.Chinese), readiness.Score, readiness.GradeLabelZh);
             if (localPlan.Lines.Count > 0)
             {
-                sb.Append("｜本境待补 ").Append(localPlan.Lines.Count).Append(" 项（需 ")
-                  .Append(localPlan.TotalRequiredSaltSilver).AppendLine(" 盐银，按 P/Y 可一键整备）");
+                sb.AppendLine(string.Format(RpgUiLocalization.Get("map.camp.digest.local_plan", RpgUiLocalization.Chinese),
+                    localPlan.Lines.Count, localPlan.TotalRequiredSaltSilver));
             }
             else
             {
@@ -201,21 +200,21 @@ namespace Rpg.Runtime
                 bool allPrepCategoriesReady = readiness.HasHealingStock && readiness.HasVisibilityPrep &&
                     readiness.HasStealthOrFlarePrep && readiness.HasShortcutTools;
                 sb.AppendLine(allPrepCategoriesReady
-                    ? "｜行囊已齐备"
-                    : "｜当前天时无需补购，仍可选备辅助物资");
+                    ? RpgUiLocalization.Get("map.camp.digest.pack_ready", RpgUiLocalization.Chinese)
+                    : RpgUiLocalization.Get("map.camp.digest.optional_only", RpgUiLocalization.Chinese));
             }
 
-            sb.AppendLine("堪舆进度：本图 " + mapComp.OverallCompletionPercent + "%｜四境总进度 " +
-                          globalComp.OverallWorldCompletionPercent + "%（待领里程碑 " + claimableMilestones + " 项）");
+            sb.AppendLine(string.Format(RpgUiLocalization.Get("map.camp.digest.cartography", RpgUiLocalization.Chinese),
+                mapComp.OverallCompletionPercent, globalComp.OverallWorldCompletionPercent, claimableMilestones));
             sb.AppendLine(worldWeather.WorldBulletinZh);
             sb.AppendLine(worldRep.SummaryLineZh);
             sb.AppendLine(milestoneSummary.SummaryLineZh);
             if (!string.IsNullOrEmpty(activeBuffCaption))
             {
-                sb.AppendLine("当前增益：" + activeBuffCaption);
+                sb.AppendLine(string.Format(RpgUiLocalization.Get("map.camp.digest.buffs", RpgUiLocalization.Chinese), activeBuffCaption));
             }
 
-            sb.Append("下一步建议：" + nextHint);
+            sb.AppendFormat(RpgUiLocalization.Get("map.camp.digest.next", RpgUiLocalization.Chinese), nextHint);
 
             return new RpgMapExpeditionDigest(
                 mapId,
@@ -253,12 +252,12 @@ namespace Rpg.Runtime
         {
             if (claimableMilestones > 0)
             {
-                return "有 " + claimableMilestones + " 项跨境远征里程碑待领取，打开远征总录（U）领取盐银奖励。";
+                return string.Format(RpgUiLocalization.Get("map.camp.digest.hint.milestones", RpgUiLocalization.Chinese), claimableMilestones);
             }
 
             if (advisory.RecommendCampfireRest)
             {
-                return "当前天时高危，建议先在附近营火休整至次日拂晓再继续深入。";
+                return RpgUiLocalization.Get("map.camp.digest.hint.rest", RpgUiLocalization.Chinese);
             }
 
             var scanner = new RpgMapFieldReconScannerService(read, cooldownSeconds: 0f);
@@ -267,7 +266,7 @@ namespace Rpg.Runtime
             // hide the nearest actionable target or block the adjacent-region hint.
             if (TryFindActionablePing(scanner, mapId, playerPos, 900f, out var nearby))
             {
-                return "优先前往近处未探索目标：" + nearby.FormattedPingZh;
+                return string.Format(RpgUiLocalization.Get("map.camp.digest.hint.nearby", RpgUiLocalization.Chinese), nearby.FormattedPingZh);
             }
 
             // Finish the current region's tracked objectives before sending the player away.
@@ -275,7 +274,7 @@ namespace Rpg.Runtime
             if (TryFindActionablePing(scanner, mapId, playerPos,
                 currentSpec.ExpandedWidth + currentSpec.ExpandedHeight, out var distant))
             {
-                return "附近暂无未探索目标，本境仍有较远目标：" + distant.FormattedPingZh;
+                return string.Format(RpgUiLocalization.Get("map.camp.digest.hint.distant", RpgUiLocalization.Chinese), distant.FormattedPingZh);
             }
 
             // Choose the shortest existing itinerary to a region that actually has
@@ -307,11 +306,11 @@ namespace Rpg.Runtime
             {
                 string routeName = best.Legs[0].Route.RouteNameZh;
                 return best.HopCount == 1
-                    ? "本境暂无未探索野外目标，可沿【" + routeName + "】前往相邻区域" + destinationName + "继续远征。"
-                    : "本境暂无未探索野外目标，可先沿【" + routeName + "】中转，前往" + destinationName + "继续远征。";
+                    ? string.Format(RpgUiLocalization.Get("map.camp.digest.hint.adjacent", RpgUiLocalization.Chinese), routeName, destinationName)
+                    : string.Format(RpgUiLocalization.Get("map.camp.digest.hint.via", RpgUiLocalization.Chinese), routeName, destinationName);
             }
 
-            return "四境暂无未探索野外目标，继续沿主线、悬赏与堪舆目标推进。";
+            return RpgUiLocalization.Get("map.camp.digest.hint.world_clear", RpgUiLocalization.Chinese);
         }
 
         private static bool TryFindActionablePing(

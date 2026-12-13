@@ -57,13 +57,17 @@ namespace Rpg.Runtime
     /// </summary>
     public static class RpgMapWaypointNavigator
     {
+        // The navigator's readouts are the Chinese (*Zh) channel; they read
+        // the zh-Hans Rpg UI table whatever the current UI language.
+        private static string Zh(string key) => RpgUiLocalization.Get(key, RpgUiLocalization.Chinese);
+
         public static string ResolveCompassDirectionZh(Vector2 delta)
         {
             if (float.IsNaN(delta.x) || float.IsInfinity(delta.x) ||
                 float.IsNaN(delta.y) || float.IsInfinity(delta.y) ||
                 (Mathf.Abs(delta.x) < 0.001f && Mathf.Abs(delta.y) < 0.001f))
             {
-                return "当前位置";
+                return Zh("map.waypoint.compass.here");
             }
 
             float angleDeg = Mathf.Atan2(delta.y, delta.x) * Mathf.Rad2Deg;
@@ -72,14 +76,14 @@ namespace Rpg.Runtime
                 angleDeg += 360f;
             }
 
-            if (angleDeg >= 337.5f || angleDeg < 22.5f) return "正东";
-            if (angleDeg < 67.5f) return "东北";
-            if (angleDeg < 112.5f) return "正北";
-            if (angleDeg < 157.5f) return "西北";
-            if (angleDeg < 202.5f) return "正西";
-            if (angleDeg < 247.5f) return "西南";
-            if (angleDeg < 292.5f) return "正南";
-            return "东南";
+            if (angleDeg >= 337.5f || angleDeg < 22.5f) return Zh("map.waypoint.compass.east");
+            if (angleDeg < 67.5f) return Zh("map.waypoint.compass.northeast");
+            if (angleDeg < 112.5f) return Zh("map.waypoint.compass.north");
+            if (angleDeg < 157.5f) return Zh("map.waypoint.compass.northwest");
+            if (angleDeg < 202.5f) return Zh("map.waypoint.compass.west");
+            if (angleDeg < 247.5f) return Zh("map.waypoint.compass.southwest");
+            if (angleDeg < 292.5f) return Zh("map.waypoint.compass.south");
+            return Zh("map.waypoint.compass.southeast");
         }
 
         public static RpgMapWaypointGuidance BuildGuidance(
@@ -101,7 +105,7 @@ namespace Rpg.Runtime
             {
                 return new RpgMapWaypointGuidance(category, entityId, safeLabel,
                     string.Empty, targetTile, 0f, string.Empty, false,
-                    "导航暂不可用：目标类别无效");
+                    Zh("map.waypoint.unavailable.category"));
             }
 
             if (!IsInsideMap(mapId, playerTile) ||
@@ -110,7 +114,7 @@ namespace Rpg.Runtime
             {
                 return new RpgMapWaypointGuidance(category, entityId, safeLabel,
                     string.Empty, targetTile, 0f, string.Empty, false,
-                    "导航暂不可用：区域、当前位置或目标无效");
+                    Zh("map.waypoint.unavailable.position"));
             }
 
             string compass = ResolveCompassDirectionZh(delta);
@@ -127,16 +131,16 @@ namespace Rpg.Runtime
             if (arrived)
             {
                 readout = string.IsNullOrEmpty(districtName)
-                    ? "已抵达 · " + safeLabel
-                    : "已抵达 · " + safeLabel + "（" + districtName + "）";
+                    ? string.Format(Zh("map.waypoint.readout.arrived"), safeLabel)
+                    : string.Format(Zh("map.waypoint.readout.arrived_district"), safeLabel, districtName);
             }
             else
             {
                 // Never understate the remaining grid distance in the compass HUD.
                 int distInt = Mathf.Max(1, Mathf.CeilToInt(distance));
                 readout = string.IsNullOrEmpty(districtName)
-                    ? compass + " " + distInt + " 格 · " + safeLabel
-                    : compass + " " + distInt + " 格 · " + safeLabel + "（" + districtName + "）";
+                    ? string.Format(Zh("map.waypoint.readout.heading"), compass, distInt, safeLabel)
+                    : string.Format(Zh("map.waypoint.readout.heading_district"), compass, distInt, safeLabel, districtName);
             }
 
             return new RpgMapWaypointGuidance(

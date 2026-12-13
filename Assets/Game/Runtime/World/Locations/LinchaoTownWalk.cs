@@ -24,14 +24,14 @@ namespace Rpg.Runtime
     {
         public LinchaoSquareWorld World => StageWorld as LinchaoSquareWorld;
 
-        private static readonly (Vector2 Centre, string English, string Chinese)[] ExpansionDistricts =
+        private static readonly (Vector2 Centre, string Key)[] ExpansionDistricts =
         {
-            (new Vector2(112.5f, 17.5f), "Fishing Village", "渔村"),
-            (new Vector2(120.5f, 20.5f), "East Market", "东市"),
-            (new Vector2(177.5f, 24.5f), "Headland", "海岬"),
-            (new Vector2(130.5f, 76.5f), "Upper Village", "上村"),
-            (new Vector2(20.5f, 90.5f), "Terraced Fields", "梯田"),
-            (new Vector2(48.5f, 111.5f), "Shrine Courtyard", "神社院落"),
+            (new Vector2(112.5f, 17.5f), "world.linchao.district.fishing_village"),
+            (new Vector2(120.5f, 20.5f), "world.linchao.district.east_market"),
+            (new Vector2(177.5f, 24.5f), "world.linchao.district.headland"),
+            (new Vector2(130.5f, 76.5f), "world.linchao.district.upper_village"),
+            (new Vector2(20.5f, 90.5f), "world.linchao.district.terraced_fields"),
+            (new Vector2(48.5f, 111.5f), "world.linchao.district.shrine_courtyard"),
         };
         private Image districtPlate;
         private Text districtLabel;
@@ -122,16 +122,16 @@ namespace Rpg.Runtime
         private static string DistrictAt(Vector2 point)
         {
             float closest = 36f;
-            string text = string.Empty;
+            string key = null;
             foreach (var district in ExpansionDistricts)
             {
                 float distance = (point - district.Centre).sqrMagnitude;
                 if (distance >= closest)
                     continue;
                 closest = distance;
-                text = Copy(district.English, district.Chinese);
+                key = district.Key;
             }
-            return text;
+            return key == null ? string.Empty : RpgUiLocalization.Get(key);
         }
 
         /// <summary>

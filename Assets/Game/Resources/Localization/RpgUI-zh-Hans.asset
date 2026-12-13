@@ -6039,18 +6039,4642 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955268840
-    m_Localized: "第二天傍晚 · 一张戏单"
+    m_Localized: "休息到天亮"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955268841
-    m_Localized: "货栈门外新贴了一张戏单：巡演戏班今晚在白苇平原开锣，柳翎主演。\n码头上有人在打听，谁手脚利落、嘴又紧，肯在开演前去戏班后门帮个忙。\n戏班只演这一晚，天亮前就走。"
+    m_Localized: "出发 · 地图"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955268842
-    m_Localized: "往西去白苇平原"
+    m_Localized: "合上名册"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955268843
+    m_Localized: "主线进度"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268844
+    m_Localized: "名册五案 ({0}/5)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268845
+    m_Localized: "地方故事 ({0}/6)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268846
+    m_Localized: "《归来》 · 航程主线名册"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268847
+    m_Localized: "《归来》 · 名册五案核查"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268848
+    m_Localized: "《归来》 · 地方故事与回信"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268849
+    m_Localized: "当前主线阶段：{0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268850
+    m_Localized: "已结名册案件：{0}/5 ｜ 已结地方故事：{1}/6"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268851
+    m_Localized: "RC-01 砚叔：{0} ｜ RC-02 郑远：{1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268852
+    m_Localized: "RC-03 白矶岛：{0} ｜ RC-04 丁越礁：{1} ｜ RC-05 第三班：{2}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268853
+    m_Localized: "ST-01 镜湾戏院：{0} ｜ ST-02 两盏河灯：{1} ｜ ST-03 第三声钟澡堂：{2}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268854
+    m_Localized: "ST-04 钟岭回声谷：{0} ｜ ST-05 两扇门乔迁宴：{1} ｜ ST-06 陶霁返乡：{2}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268855
+    m_Localized: "已落盘"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268856
+    m_Localized: "未完成"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268857
+    m_Localized: "已结案"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268858
+    m_Localized: "可调查"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268859
+    m_Localized: "未开启"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268860
+    m_Localized: "M00–M07 启航与首次营救"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268861
+    m_Localized: "M08 临潮第一张告示"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268862
+    m_Localized: "M09 船位谈判与东岸夜渡"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268863
+    m_Localized: "M10 三方对账与集结"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268864
+    m_Localized: "M11 回澜关逆向营救"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268865
+    m_Localized: "M12 断桥真相与公开抉择"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268866
+    m_Localized: "M13 终航路线与风险告知"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268867
+    m_Localized: "M14 最后一趟通道"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268868
+    m_Localized: "M15 终局点名与刻碑"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268869
+    m_Localized: "M16 一个普通的下午"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268870
+    m_Localized: "全剧已终场落盘"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268871
+    m_Localized: "夜里的码头 · 我一直知道，没说"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268872
+    m_Localized: "夜里，码头上。你们并排坐在石阶上，石头还留着一点白天的热。\n她讲你不认识的矿工朋友：谁打呼噜像拉风箱，谁把半个馒头藏在鞋里藏了一个月。你讲她不知道的临潮人：姜婶的汤，小豆的台词，祁雀那一柜子难看的杯子。\n后来两个人都不说了。潮水一下一下拍着石阶。\n沈砾看着黑色的海潮，开口了。她说得很平，像在报一个早就量准了的尺寸。\n沈砾：“天亮一看，我们那岸的桥桩上挂着一截断缆。”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268873
+    m_Localized: "听她说下去"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268874
+    m_Localized: "沈砾：“那口子我认得，工兵刀落下去就是那样。我怀疑是自己人，没敢跟你说。你当时只剩一口气。”\n她说到“那口子我认得”的时候，没有停顿，也没有看你。那不是猜。她修了这么多年的东西，刀口和烧口，一眼就分得清。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268875
+    m_Localized: "“那你也替我做了决定。”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268876
+    m_Localized: "（沉默）"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268877
+    m_Localized: "“我也是，我也怕你撑不下去。”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268878
+    m_Localized: "你说：“那你也替我做了决定。你凭什么觉得我扛不住？”\n沈砾看着水面，没有躲。\n沈砾：“是。那时候你背上全是血，我怕我一说，你就把最后一口气咽下去了。往后我不替你瞒了。”\n你们坐在那里，谁也没有起身。过了很久，她把手边一块小石子丢进海里，听着它落水。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268879
+    m_Localized: "你没有说话。\n沈砾也没有再解释，陪你在海风里坐了很久。潮水一下一下拍着石阶。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268880
+    m_Localized: "你说：“我也是。有些事，我也怕你知道了撑不下去。”\n沈砾偏过头看了你一眼，轻轻叹了口气。\n沈砾：“那咱们俩算扯平了。”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268881
+    m_Localized: "起身，往回走"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268882
+    m_Localized: "潮水退下去一点。这一晚，没有人赢了谁。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268883
+    m_Localized: "临潮旧维修铺 · 第一张订单"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268884
+    m_Localized: "去旧货摊翻齿轮"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268885
+    m_Localized: "去船坞要钢索"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268886
+    m_Localized: "齿轮、轴、一捆旧钢索，在铺子的工作台上一样一样摆开。\n沈砾：“装起来。装好了先别高兴，旧钢索得试过才算数。”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268887
+    m_Localized: "动手组装绞盘"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268888
+    m_Localized: "绞盘立起来了。沈砾拨了拨钢索，皱起眉头。\n沈砾：“钢索现在偏松。你可以先收紧，也可以直接吊吊看。吊不起来也没事，拆开再修。”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268889
+    m_Localized: "钢索已经收紧，拨一下嗡嗡地响。\n沈砾：“行了。吊吧。”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268890
+    m_Localized: "吊起重物试一试"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268891
+    m_Localized: "先把钢索收紧"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268892
+    m_Localized: "绞盘吭哧一声，钢索一滑，重物晃了晃，又落回地上。\n沈砾不急。她蹲下去拆开，指给你看哪里松了，哪里咬得太死。\n沈砾：“小毛病。紧一紧，再来。”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268893
+    m_Localized: "把钢索重新固定"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268894
+    m_Localized: "重物被稳稳地吊了起来，钢索一寸一寸绷紧，没有一点晃。\n欧林靠在门框上看你们折腾，伸手拨了拨铺子的门闩。\n欧林：“这个闸三分。”\n沈砾：“我给它五分。”\n欧林：“你给什么都五分。”\n沈砾：“因为我修过。”\n她拍了拍铁架，给这台小绞盘起了名字。\n沈砾：“就叫它‘债主’。因为它专门把东西拉过来。”\n第一张订单完工了，工钱正好够付铺子的押金。她心情好，顺手想把隔壁船铺的一把旧锁塞给欧林。欧林把工具袋一收，往后退了一步。\n欧林：“今天不接这单。”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268895
+    m_Localized: "收下工钱，交上押金"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268896
+    m_Localized: "沈砾：“还差一捆钢索。去船坞问问。”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268897
+    m_Localized: "沈砾：“还差个齿轮。旧货摊上肯定有。”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268898
+    m_Localized: "白天，临潮街巷。路过纪念碑的时候，小七在碑前停下，伸手摸了摸碑面上的一块。\n小七：“这一块怎么这么亮？”\n祁雀：“有人天天摸。”\n小七把手缩了回去，看了你一眼。\n沈砾借下了一间旧维修铺，墙上还挂着前一任主人留下的钩子。她接下第一张民间订单：一台小绞盘，工钱正好付铺子的押金。\n沈砾：“齿轮去旧货摊翻，钢索去船坞要。两样都得有。”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268899
+    m_Localized: "你们在旧货摊上翻了一上午，翻出一个齿轮、一根轴。摊主要价太高，沈砾拿起齿轮对着光看了看。\n沈砾：“这齿崩了两颗。”\n价钱就下来了一半。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268900
+    m_Localized: "船坞的老师傅从库房角落拖出一捆旧钢索，还能用。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268901
+    m_Localized: "临潮码头 · 清晨"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268902
+    m_Localized: "第二天一早，码头告示栏上贴出新告示，几个船工围着念：回澜关加收通行税。\n祁雀站在人群后面看完，一句话没说，回到船上就把货价牌改了。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268903
+    m_Localized: "你翻开从赤盐带回来的名册。大部分名字后面都写上了结果：离岛，在途，留居，待接。\n只有五行，后面什么也没有：\n炊事兵陈砚　　斥候郑沅　　白矶矿的二十七人\n渡引丁岳　　第三班郝烈等十二人\n先做哪一行，做几行，由你自己定。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268904
+    m_Localized: "合上名册，去查那五行"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268905
+    m_Localized: "第二班接驳 · 船舱床位表"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268906
+    m_Localized: "  ｜  祁雀已摊开船贷"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268907
+    m_Localized: "  ｜  已与沈砾谈妥各自打算"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268908
+    m_Localized: "  ｜  沈砾未同行"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268909
+    m_Localized: "床位表四个角压着祁雀的杯子。排到最后还差 {0} 张床；排不上的名字不划掉，留给下一班。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268910
+    m_Localized: "床位表又改了一遍。这一回，没有一个名字被挤出去。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268911
+    m_Localized: "跑船人带来消息：祁雀老友的货船在回澜关附近被军方“借用”了。她只说“知道了”，没多问，也没多说；之后常把海峡地图摊开，手指沿东岸航道挪到回澜关，就停在那里。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268912
+    m_Localized: "祁雀：“船还押在临潮港务署，债主是韩峤管的账。让一个载货航次，就是晚还一期。”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268913
+    m_Localized: "沈砾把铅笔还给你：“靠上东岸码头，我再亲口问蕊亚走不走。”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268914
+    m_Localized: "铺位 {0}  ｜  等着上船的名字 {1}  ｜  尚缺铺位：{2}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268915
+    m_Localized: "找韩峤批民用航次"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268916
+    m_Localized: "+{0}，需盖印户籍"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268917
+    m_Localized: "找修船匠加铺"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268918
+    m_Localized: "+{0}，沈砾教徒弟两天"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268919
+    m_Localized: "+{0}，已付修船费"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268920
+    m_Localized: "请祁雀让出载货航次"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268921
+    m_Localized: "+{0}，谈船工分成"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268922
+    m_Localized: "“把我们的名单摆到一张桌上。”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268923
+    m_Localized: "就按这张床位表走"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268924
+    m_Localized: "东岸渔村 · 夜航"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268925
+    m_Localized: "船上空铺：{0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268926
+    m_Localized: "夜。东岸渔村的小码头外，浓雾。船关了灯，在雾里慢慢地走。海面上有巡逻船。\n雾里传来桨声，越来越近。所有人都趴低了。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268927
+    m_Localized: "闭上眼，听桨声"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268928
+    m_Localized: "不等了，直接划过去"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268929
+    m_Localized: "你闭上眼睛听。桨声在左边，一下，一下，拖得很长。\n巡逻船的灯从雾里扫过来，在离船头不远的地方晃了晃。没有人出声，连桨都提出了水面。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268930
+    m_Localized: "屏住气，等它过去"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268931
+    m_Localized: "趁现在划向岸边"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268932
+    m_Localized: "桨一下水，雾里那盏灯就停住了，慢慢转了过来。巡逻船上有人喊了一句什么。\n你们只能缩进芦苇的影子里，等它再走远。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268933
+    m_Localized: "躲进芦苇，重新听"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268934
+    m_Localized: "灯扫走了。桨声一点一点远了。\n等它彻底听不见，通向渔村小码头的水道才空出来。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268935
+    m_Localized: "靠上渔村的小码头"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268936
+    m_Localized: "沈砾：“蕊亚，这班船，你们走不走？”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268937
+    m_Localized: "你：“蕊亚，这班船，你们走不走？”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268938
+    m_Localized: "蕊亚看了一眼名单，准备回答。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268939
+    m_Localized: "这班铺位不够。蕊亚可以等下一班，也可以不走。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268940
+    m_Localized: "码头上站着一群人，提着包袱，抱着孩子。你拿着名单一个一个对名字，找到了蕊亚一家。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268941
+    m_Localized: "名单上写着：一家 {0} 口人；船上还剩 {1} 个空铺。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268942
+    m_Localized: "她点头：这班就走"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268943
+    m_Localized: "她愿等下一班"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268944
+    m_Localized: "她摇头：不走"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268945
+    m_Localized: "今晚接不了，留在名单上"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268946
+    m_Localized: "先不记答复，保留名单"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268947
+    m_Localized: "她点了头。可点了头还不算上船。\n船工守在跳板边，一个一个对着名字，人真踩上了甲板，才在名单上勾掉。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268948
+    m_Localized: "看着全家踩上甲板"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268949
+    m_Localized: "上不来，留在名单上"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268950
+    m_Localized: "码头附近的芦苇荡边，还停着一条没挂旗的小艇。艇上的人压低了声音，一个一个地问刚上船的青壮：愿不愿意“回队”？\n那是陆钧的招募人。它没有靠过来，也没有走。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268951
+    m_Localized: "芦苇荡边还停着一条没挂旗的小艇。陆钧的招募人压低嗓音，“回队”两个字顺着水面传了过来。小艇没有靠近，也没有离开。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268952
+    m_Localized: "跳板收了起来。蕊亚一家 {0} 口人，都在甲板上。\n蕊亚抱着一摞账本上了船，借着灯看了一眼贴在舱壁上的航次费用表，手指在上面一点。\n蕊亚：“这笔停靠费算重了两次。”\n她转过身来，看着你。\n蕊亚：“我对你们晏国人没成见，也没感情。我只想知道，这趟船费到底谁来付？”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268953
+    m_Localized: "蕊亚一家愿意走，可这班铺位不足。她把包袱放回脚边，站回码头上等下一班。名单上那一行留着，没有勾。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268954
+    m_Localized: "今晚接不走。蕊亚一家留在码头上，名单上那一行留着，等下一班。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268955
+    m_Localized: "蕊亚摇了摇头，抱紧了怀里的账本。她不走。你在名单上照实记下。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268956
+    m_Localized: "收起跳板，离开码头"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268957
+    m_Localized: "出发以前 · 祁雀的海图桌"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268958
+    m_Localized: "六项准备都核完了。钟楼的信号绳、运渠口的闸，谁去守，背后都有人手和接应船，阿鸢能平安回来。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268959
+    m_Localized: "海图上，钟楼的信号绳和运渠口的那道闸，还没有人能接应。白天进广场的路走得通；另外两条，得先把人手和接应补齐。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268960
+    m_Localized: "祁雀：“这两处，我的人里会有人回不来。”\n阿鸢靠在门框上。\n阿鸢：“这趟回来我要把第三段唱完。”\n接应不齐就让他去守，这一趟谁也保不住他。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268961
+    m_Localized: "祁雀：“这两处，我的人里会有人回不来。”\n阿鸢靠在门框上。\n阿鸢：“这趟回来我要把第三段唱完。”\n接应不齐就让他去守，他可能重伤离船，也可能再也回不来。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268962
+    m_Localized: "你对祁雀说你听明白了：接应不齐，这一趟谁也保不住阿鸢。祁雀没有再说什么，在名册上做了个记号。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268963
+    m_Localized: "你对祁雀说你听明白了：接应不齐，阿鸢去守，他可能重伤离船，也可能再也回不来。祁雀没有再说什么，在名册上做了个记号。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268964
+    m_Localized: "三声钟改作“开门”的暗号，已经告诉了船队和关里接应的人。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268965
+    m_Localized: "三声钟的新暗号还没告诉船队和关里的人；夜里去夺钟楼之前，得先约好。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268966
+    m_Localized: "核验六项准备"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268967
+    m_Localized: "把三声钟约成“开门”暗号"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268968
+    m_Localized: "“我明白，让阿鸢去守。”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268969
+    m_Localized: "白天进广场（监督移交）"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268970
+    m_Localized: "（未解锁）"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268971
+    m_Localized: "夜里夺钟楼"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268972
+    m_Localized: "旧运渠夜航，绕去镜湾"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268973
+    m_Localized: "傍晚。出发前的船坞。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268974
+    m_Localized: "潮水退了一半，船坞里的木桩露出一截长满藤壶的根。几条船并排泊着，船工们在甲板上收帆、绕缆，有人在补一面旧帆，针穿过帆布的声音一下一下的。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268975
+    m_Localized: "你把愿意来的人请到船坞尽头的棚子底下。没有桌子，大家就围着一只倒扣的木箱坐。木箱上放着一壶茶，没有人去倒。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268976
+    m_Localized: "这一趟要进回澜关。去之前，每个人都要把自己愿意负责的部分说清楚，也把底线说清楚。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268977
+    m_Localized: "沈砾第一个开口。她一边说，一边把工具袋里的东西一样一样倒出来，摆在膝盖上，又一样一样装回去。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268978
+    m_Localized: "沈砾：“旧运渠的水闸和关内的机械交给我。我把话说在前面：我之后想留着工坊的计划，而且我不接受拿工匠和伤员去填路的命令。”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268979
+    m_Localized: "她说完，把最后一把扳手塞回袋里，扎紧了口。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268980
+    m_Localized: "祁雀拿着船工名册，翻到折了角的那一页。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268981
+    m_Localized: "祁雀：“船工们商量过了，愿意跟你跑这一趟。但我的船负荷有上限，哪条水道能进、哪条不能硬闯，得按我的吃水线来。”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268982
+    m_Localized: "她把名册合上，压在膝盖底下。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268983
+    m_Localized: "欧林坐在最外边，手里擦着开锁的工具，一根一根地擦，擦完了对着光看一眼。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268984
+    m_Localized: "欧林：“我代表自愿跟来的工匠与家属出力，不替全体东岸人发言。”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268985
+    m_Localized: "他停了一下，把最后一根工具收进皮套里。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268986
+    m_Localized: "欧林：“干完这一场，我要带蕊亚回家吃饭。”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268987
+    m_Localized: "他把最后一根工具收进皮套里。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268988
+    m_Localized: "欧林：“接应的事还没办完。等这趟结束，我再去落实。”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268989
+    m_Localized: "阿鸢坐在船舷上，晃着两条腿，拨了一下弦，没有唱。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268990
+    m_Localized: "所有人都说完了，看着你。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268991
+    m_Localized: "【跨境路线】已在当前大区，无需跨区跋涉"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268992
+    m_Localized: "【跨境路线】共 {0} 段｜预计耗时 {1} 分钟（{2}）"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268993
+    m_Localized: "已沿【{0}】抵达 · 第 {1} 日 {2} {3}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268994
+    m_Localized: "【四境总览】悬赏 {0}/{1}｜总声望 {2}｜最高声望：{3}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268995
+    m_Localized: "遭遇战进行中，结束后可旅行或休整"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268996
+    m_Localized: "营地休整并存档"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268997
+    m_Localized: "战斗中"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268998
+    m_Localized: "四境世界图册 · 第 {0} 日 {1} {2}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268999
+    m_Localized: "{0} · {1} · 悬赏 {2}/{3}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269000
+    m_Localized: "当前所在"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269001
+    m_Localized: "启程（{0}分）"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269002
+    m_Localized: "未直连"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269003
+    m_Localized: "所在区域或存档已变化，请重新确认启程"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269004
+    m_Localized: "所在区域或存档已变化，请重新确认休整"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269005
+    m_Localized: "{0}｜已存档"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269006
+    m_Localized: "休整完成，自动存档失败：{0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269007
+    m_Localized: "显示：全部图鉴"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269008
+    m_Localized: "显示：未研读"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269009
+    m_Localized: "类型：{0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269010
+    m_Localized: "全部"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269011
+    m_Localized: "危险头目"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269012
+    m_Localized: "精英巡逻"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269013
+    m_Localized: "游击哨兵"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269014
+    m_Localized: "关闭图鉴"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269015
+    m_Localized: "已批量研读 {0} 份威胁图鉴，入账盐银 +{1}！"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269016
+    m_Localized: "{0} · 危险区威胁图鉴（已收录 {1}/{2}｜待研读盐银 +{3}）"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269017
+    m_Localized: "本境图鉴均已研读，切换全部图鉴可回顾战术。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269018
+    m_Localized: "没有符合当前筛选的图鉴，请调整筛选条件。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269019
+    m_Localized: "｜坐标 {0},{1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269020
+    m_Localized: "弱点：{0}｜推荐补给：{1}（持有 {2}）{3}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269021
+    m_Localized: "+{0}盐银"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269022
+    m_Localized: "已收录"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269023
+    m_Localized: "研读"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269024
+    m_Localized: "研读（{0}）"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269025
+    m_Localized: "图鉴状态已更新，请确认后重新研读。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269026
+    m_Localized: "｜路线：{0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269027
+    m_Localized: "战术建议：{0}{1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269028
+    m_Localized: "【图鉴考据】暂无危险区图鉴"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269029
+    m_Localized: "【图鉴考据】已考据 {0}/{1}｜待考据 {2} 项｜剩余盐银 +{3}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269030
+    m_Localized: "【图鉴考据】已考据 {0}/{1} · 本境异兽图鉴已全部收录"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269031
+    m_Localized: "【悬赏进度】已领 {0}/{1} · 本境悬赏已全部结清"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269032
+    m_Localized: "【悬赏进度】已领 {0}/{1} · 可领 {2} 项（+{3} 盐银）· 剩余总赏 {4} 盐银"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269033
+    m_Localized: "【悬赏进度】已领 {0}/{1} · 待完成 {2} 项 · 剩余总赏 {3} 盐银"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269034
+    m_Localized: "本境悬赏（3）"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269035
+    m_Localized: "四境总榜（12）"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269036
+    m_Localized: "完成片区踏勘、补给回收或捷径贯通后，可在此一键结算盐银悬赏。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269037
+    m_Localized: "领取本境已达标悬赏"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269038
+    m_Localized: "领取本境已达标悬赏（+{0} 盐银）"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269039
+    m_Localized: "关闭悬赏榜"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269040
+    m_Localized: "【四境悬赏榜】{0}（总进度 {1}/{2}｜本境可领 {3}｜剩余总赏 {4}｜盐银 {5}）"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269041
+    m_Localized: "[已领取] "
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269042
+    m_Localized: "[可领取] "
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269043
+    m_Localized: "[进行中] "
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269044
+    m_Localized: "{0}{1}｜赏金：盐银 +{2}｜进度：{3}/{4}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269045
+    m_Localized: "[已领]"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269046
+    m_Localized: "[可领]"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269047
+    m_Localized: "[未领]"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269048
+    m_Localized: "{0} {1} · {2}（目标 {3}｜盐银 +{4}）"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269049
+    m_Localized: "本境悬赏已更新，请确认后重试"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269050
+    m_Localized: "已结算 {0} 项悬赏，入账盐银 +{1}！"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269051
+    m_Localized: "当前暂无达到结算条件的本境悬赏。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269052
+    m_Localized: "暗藏补给箱"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269053
+    m_Localized: "可解锁捷径"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269054
+    m_Localized: "仅未完成"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269055
+    m_Localized: "显示全部"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269056
+    m_Localized: "{0} · 秘藏补给与捷径图谱（补给 {1}/{2}｜捷径 {3}/{4}）"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269057
+    m_Localized: "当前坐标：{0},{1}｜随身便携修桥铁件：{2}｜未领补给盐银：{3}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269058
+    m_Localized: "{0}（{1} {2} 格｜盐银 +{3}）"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269059
+    m_Localized: "本境补给箱已全部开启"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269060
+    m_Localized: "{0}（{1} {2} 格）"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269061
+    m_Localized: "本境捷径已全部打通"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269062
+    m_Localized: "已开启"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269063
+    m_Localized: "未开启"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269064
+    m_Localized: "已打通"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269065
+    m_Localized: "未解锁"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269066
+    m_Localized: "[{0}] {1}｜盐银 +{2}｜方位：{3} {4} 格（{5},{6}）"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269067
+    m_Localized: "[{0}] {1}｜方位：{2} {3} 格（触发点 {4},{5}）"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269068
+    m_Localized: "抵达触发点按交互键打通捷径通道"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269069
+    m_Localized: "【秘藏与捷径】补给箱 {0}/{1}（余盐银 +{2}）｜捷径 {3}/{4}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269070
+    m_Localized: "目的地不可达（无法制定整备方案）"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269071
+    m_Localized: "、"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269072
+    m_Localized: "{0} ×{1}（{2} 盐银）"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269073
+    m_Localized: "｜合计 {0} 盐银"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269074
+    m_Localized: "行囊已齐备（无需补购）"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269075
+    m_Localized: "当前路线无需补购，仍可选备辅助物资"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269076
+    m_Localized: "【营地整备方案】目的地不可达，无法制定整备方案。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269077
+    m_Localized: "【营地整备方案】{0}（结余盐银 {1}）。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269078
+    m_Localized: "【营地整备方案】建议补购 {0} 类物资，总计 {1} 盐银（当前持有 {2}，{3}）。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269079
+    m_Localized: "可全额备齐"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269080
+    m_Localized: "盐银不足，可按优先级部分补购"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269081
+    m_Localized: "【一键整备】目的地不可达，已取消采购，未产生花费。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269082
+    m_Localized: "【一键整备】{0}，未产生额外花费。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269083
+    m_Localized: "【一键整备】超出预算上限（需 {0}，上限 {1}），已取消扣款。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269084
+    m_Localized: "【一键整备】盐银不足以全额采购（需 {0}，持有 {1}），已取消扣款。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269085
+    m_Localized: "全额备齐"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269086
+    m_Localized: "采购未完整确认，退款或库存恢复失败，已停止后续采购"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269087
+    m_Localized: "采购未完整确认"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269088
+    m_Localized: "按预算部分备齐"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269089
+    m_Localized: "【一键整备】{0}｜支出 {1} 盐银，结余 {2}｜整备评分 {3} → {4}（{5}）。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269090
+    m_Localized: "【远征营火纪要】{0} · {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269091
+    m_Localized: "天时：第 {0} 日 {1} {2} · {3}（{4}）"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269092
+    m_Localized: "声望与补给：{0}「{1}」（营地 -{2}%）｜盐银 {3}｜随身补给 {4} 件"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269093
+    m_Localized: "整备状态：{0}/100（{1}）"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269094
+    m_Localized: "｜本境待补 {0} 项（需 {1} 盐银，按 P/Y 可一键整备）"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269095
+    m_Localized: "｜行囊已齐备"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269096
+    m_Localized: "｜当前天时无需补购，仍可选备辅助物资"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269097
+    m_Localized: "堪舆进度：本图 {0}%｜四境总进度 {1}%（待领里程碑 {2} 项）"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269098
+    m_Localized: "当前增益：{0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269099
+    m_Localized: "下一步建议：{0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269100
+    m_Localized: "有 {0} 项跨境远征里程碑待领取，打开远征总录（U）领取盐银奖励。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269101
+    m_Localized: "当前天时高危，建议先在附近营火休整至次日拂晓再继续深入。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269102
+    m_Localized: "优先前往近处未探索目标：{0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269103
+    m_Localized: "附近暂无未探索目标，本境仍有较远目标：{0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269104
+    m_Localized: "本境暂无未探索野外目标，可沿【{0}】前往相邻区域{1}继续远征。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269105
+    m_Localized: "本境暂无未探索野外目标，可先沿【{0}】中转，前往{1}继续远征。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269106
+    m_Localized: "四境暂无未探索野外目标，继续沿主线、悬赏与堪舆目标推进。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269107
+    m_Localized: "【营地补给报价】未知营地区域"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269108
+    m_Localized: "【营地补给报价】未知补给项"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269109
+    m_Localized: "【营地补给报价】{0}｜声望折扣 {1}%（单价 {2} 盐银，原价 {3}）｜可购上限 {4}（库存余量 {5}）"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269110
+    m_Localized: "危险遭遇尚未结束，暂不可营地休整或存档。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269111
+    m_Localized: "营地休整完成 · 第 {0} 日 {1} {2}｜{3}（{4}，折扣 {5}%）｜盐银 {6}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269112
+    m_Localized: "营地补给兑换"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269113
+    m_Localized: "区域悬赏契约"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269114
+    m_Localized: "{0}（{1} · 折扣 {2}%）｜盐银余额 {3}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269115
+    m_Localized: "{0} — {1}（单价 {2} 盐银 · 余 {3}）"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269116
+    m_Localized: "已售罄"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269117
+    m_Localized: "兑换×1"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269118
+    m_Localized: "盐银不足"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269119
+    m_Localized: "{0} ({1}/{2})｜奖励 盐银+{3} — {4}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269120
+    m_Localized: "已领取"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269121
+    m_Localized: "可领取"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269122
+    m_Localized: "进行中"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269123
+    m_Localized: "一次性结算本区域全部已完成悬赏契约"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269124
+    m_Localized: "领取已完成悬赏"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269125
+    m_Localized: "暂无可领"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269126
+    m_Localized: "营地报价已更新，请确认后重试"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269127
+    m_Localized: "已兑换【{0}】×1（消耗盐银 {1}）"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269128
+    m_Localized: "补给兑换结算中，请稍后重试"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269129
+    m_Localized: "营地余额或库存已更新，请确认后重试"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269130
+    m_Localized: "兑换失败：回退未完成，实际扣除盐银 {0}，请核对余额与库存"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269131
+    m_Localized: "兑换失败：库存写入未完成，已退回扣款"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269132
+    m_Localized: "兑换失败：盐银扣款未完成"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269133
+    m_Localized: "兑换失败：{0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269134
+    m_Localized: "已结算 {0} 项悬赏，获得盐银 +{1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269135
+    m_Localized: "[已首破] "
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269136
+    m_Localized: "[未清剿] "
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269137
+    m_Localized: "{0}{1}｜威胁 Lv.{2}｜方位：{3} {4} 格｜预计盐银 {5}（破锁 {6}）"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269138
+    m_Localized: "【危险区战备简报】{0}（已清剿 {1}/{2}｜{3}）"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269139
+    m_Localized: "最近未清剿目标：{0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269140
+    m_Localized: "本境所有危险区均已完成首破清剿。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269141
+    m_Localized: "【清剿收益预估】{0}：本境危险区已全部首破，暂无待清剿赏金"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269142
+    m_Localized: "【清剿收益预估】{0}：待清剿 {1} 处 · 最高威胁 Lv.{2} · 预计盐银 {3}（破锁 {4}，额外 +{5}）"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269143
+    m_Localized: "【首破悬赏余量】{0}｜已首破 {1}/{2}｜剩余盐银 {3}（破锁 {4}）｜声望 {5}（破锁 {6}）"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269144
+    m_Localized: "【首破悬赏余量】{0}｜已全部完成首破（{1}/{2}）"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269145
+    m_Localized: "首破"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269146
+    m_Localized: "清剿"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269147
+    m_Localized: " · 破锁精通"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269148
+    m_Localized: "｜缴获{0} ×{1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269149
+    m_Localized: "[{0}{1}] 击败{2}：盐银 +{3}｜声望 +{4}{5}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269150
+    m_Localized: "｜补给已达持有上限"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269151
+    m_Localized: "｜补给入账未确认"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269152
+    m_Localized: "【战斗结算】奖励正在结算，未重复发放。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269153
+    m_Localized: "【战斗结算】危险区地标无效，未发放奖励。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269154
+    m_Localized: "【战斗结算】首破记录未确认，未发放奖励。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269155
+    m_Localized: "未清剿目标"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269156
+    m_Localized: "全境危险区"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269157
+    m_Localized: "最低威胁：{0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269158
+    m_Localized: "类型：全部"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269159
+    m_Localized: "类型：游击"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269160
+    m_Localized: "类型：精英巡逻"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269161
+    m_Localized: "类型：首领"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269162
+    m_Localized: "刷新战备简报"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269163
+    m_Localized: "关闭简报"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269164
+    m_Localized: "【危险区战备简报】{0}（已首破 {1}/{2}｜剩余 {3}｜余赏 {4}/破锁 {5}｜余声望 {6}/破锁 {7}）"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269165
+    m_Localized: "当前筛选下没有未清剿目标（本境仍有 {0} 处）。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269166
+    m_Localized: "最近未清剿：{0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269167
+    m_Localized: "本境危险区均已首破，切换全境危险区可查看记录。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269168
+    m_Localized: "没有符合当前筛选的危险区，请调整威胁等级或类型。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269169
+    m_Localized: "【堪舆里程碑】已领 {0}/{1} · 本境堪舆里程碑已全部结清"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269170
+    m_Localized: "【堪舆里程碑】已领 {0}/{1} · 可领 {2} 项（+{3} 盐银）· 剩余总赏 {4} 盐银"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269171
+    m_Localized: "【堪舆里程碑】已领 {0}/{1} · 下一阶 {2}%（当前 {3}%）· 剩余总赏 {4} 盐银"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269172
+    m_Localized: "【整备评估】{0}｜评分 {1}/100（{2}）｜{3}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269173
+    m_Localized: "｜建议补购："
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269174
+    m_Localized: "、"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269175
+    m_Localized: "｜随身整备齐全"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269176
+    m_Localized: "｜当前天时无需补购，仍可选备辅助物资"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269177
+    m_Localized: "，可直接启程"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269178
+    m_Localized: "｜天时高危，建议营火休整后启程"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269179
+    m_Localized: "整备周全"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269180
+    m_Localized: "可启程"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269181
+    m_Localized: "补给不足"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269182
+    m_Localized: "高危缺备"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269183
+    m_Localized: "出发前核对疗伤、照明、战术信号与修桥整备状态。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269184
+    m_Localized: "一键补购欠缺补给"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269185
+    m_Localized: "刷新评估"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269186
+    m_Localized: "关闭整备单"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269187
+    m_Localized: "【远征预检】{0}｜盐银余额 {1}｜未通捷径 {2} 处"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269188
+    m_Localized: "【启程整备核验】{0}｜盐银余额 {1}｜未通捷径 {2} 处"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269189
+    m_Localized: "[已备] "
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269190
+    m_Localized: "[欠缺] "
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269191
+    m_Localized: "疗伤与干粮补给（止血纱布 / 行军干粮）"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269192
+    m_Localized: "夜间与浓雾照明准备（矿灯灯油或生效增益）"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269193
+    m_Localized: "潜行消声与盲区信号准备（防潮湿布 / 应急信号弹）"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269194
+    m_Localized: "捷径与吊桥检修工具（便携修桥铁件或本境已全通）"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269195
+    m_Localized: "所在地区已变化，请核对新的整备单后再补购。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269196
+    m_Localized: "存档已变化，请核对新的整备单后再补购。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269197
+    m_Localized: "推荐补给已变化，请核对新的整备单后再补购。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269198
+    m_Localized: "推荐补给已齐备，无需重复购买。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269199
+    m_Localized: "已补购 {0} 项推荐补给，整备状态已更新。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269200
+    m_Localized: "已补购 {0} 项推荐补给，另有 {1} 项因盐银或库存不足未能购入。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269201
+    m_Localized: "盐银余额不足，暂无法补购推荐补给。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269202
+    m_Localized: "【远征里程碑】已领 {0}/{1}｜待领 {2} 项（+{3} 盐银）"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269203
+    m_Localized: "【远征里程碑】已领 {0}/{1}｜最近目标「{2}」{3}/{4}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269204
+    m_Localized: "【远征里程碑】已全数达成（{0}/{1}）"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269205
+    m_Localized: "一键领取奖励"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269206
+    m_Localized: "显示：全部"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269207
+    m_Localized: "显示：未领取"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269208
+    m_Localized: "四境远征总录（总完成度 {0}%｜里程碑 {1}/{2}）"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269209
+    m_Localized: "补给箱 {0}/{1}｜捷径 {2}/{3}｜野外传闻 {4}/{5}｜风物轶事 {6}/{7}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269210
+    m_Localized: "区域悬赏 {0}/{1}｜堪舆里程碑 {2}/{3}｜生死托付阵营 {4}/{5}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269211
+    m_Localized: "[已领取] "
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269212
+    m_Localized: "[可领取] "
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269213
+    m_Localized: "[进行中] "
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269214
+    m_Localized: "{0}（{1}/{2}）｜{3}｜奖：盐银 +{4}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269215
+    m_Localized: "已领取 {0} 项远征里程碑，获得盐银 +{1}（当前余额 {2}）"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269216
+    m_Localized: "领取奖励（{0}｜+{1}盐银）"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269217
+    m_Localized: "暂无可领"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269218
+    m_Localized: "刷新营火手记"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269219
+    m_Localized: "合上手记"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269220
+    m_Localized: "【远征营火手记】{0} · {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269221
+    m_Localized: "第 {0} 日 {1}｜{2}｜{3}「{4}」｜盐银 {5}｜随身补给 {6} 件"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269222
+    m_Localized: "｜本图堪舆 {0}%｜四境总进度 {1}%｜待领里程碑 {2} 项｜高危区域 {3} 境"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269223
+    m_Localized: "行旅风险：高危"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269224
+    m_Localized: "行旅风险：谨慎"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269225
+    m_Localized: "行旅风险：平稳"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269226
+    m_Localized: "｜生效增益 {0} 项（{1}）"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269227
+    m_Localized: "｜当前无生效增益"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269228
+    m_Localized: "【随身补给】共 {0} 件（{1}/{2} 类）{3}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269229
+    m_Localized: "无效时间戳"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269230
+    m_Localized: "未知补给品"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269231
+    m_Localized: "补给结算中，请稍后重试"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269232
+    m_Localized: "未持有【{0}】"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269233
+    m_Localized: "当前时钟无法记录补给时长，未消耗"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269234
+    m_Localized: "增益时长接近上限，请稍后使用（未消耗补给）"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269235
+    m_Localized: "补给库存已更新，请确认后重试（未消耗补给）"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269236
+    m_Localized: "补给库存扣减未确认，未生效"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269237
+    m_Localized: "补给库存恢复未确认，未生效，请检查库存"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269238
+    m_Localized: "已使用【{0}】：{1}（剩余 {2}）"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269239
+    m_Localized: "补给无法使用"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269240
+    m_Localized: "灯油照明"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269241
+    m_Localized: "湿布消声"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269242
+    m_Localized: "信号弹压制"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269243
+    m_Localized: "铁件抢修"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269244
+    m_Localized: "{0}：{1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269245
+    m_Localized: "包扎止血，小队回复 {0}% 生命"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269246
+    m_Localized: "补充干粮，小队回复 {0}% 体力与生命"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269247
+    m_Localized: "提灯照明范围扩大（{0} 秒）"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269248
+    m_Localized: "脚步与回声噪音降低（{0} 秒）"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269249
+    m_Localized: "照亮盲区并压制巡逻侦测（{0} 秒）"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269250
+    m_Localized: "捷径与吊桥检修加速（{0} 秒）"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269251
+    m_Localized: "生效"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269252
+    m_Localized: "生效增益：{0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269253
+    m_Localized: "生效增益：无"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269254
+    m_Localized: "野外补给快捷栏：点击已持有补给品立即生效"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269255
+    m_Localized: "纱布"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269256
+    m_Localized: "干粮"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269257
+    m_Localized: "灯油"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269258
+    m_Localized: "湿布"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269259
+    m_Localized: "信号弹"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269260
+    m_Localized: "铁件"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269261
+    m_Localized: "补给"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269262
+    m_Localized: "｜"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269263
+    m_Localized: "｜"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269264
+    m_Localized: "【{0}】"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269265
+    m_Localized: "{0}「{1}」｜补给箱 {2}/{3}｜捷径 {4}/{5}｜悬赏 {6}/{7}｜完成度 {8}%"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269266
+    m_Localized: "｜本境"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269267
+    m_Localized: "｜{0}跳险途"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269268
+    m_Localized: "｜{0}跳可达"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269269
+    m_Localized: "｜待补 {0} 盐银（可备齐）"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269270
+    m_Localized: "｜待补 {0} 盐银（盐银不足）"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269271
+    m_Localized: "盐银 +{0}｜坐标({1},{2})"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269272
+    m_Localized: "触发点({0},{1})"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269273
+    m_Localized: "{0}（盐银 +{1}）"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269274
+    m_Localized: "环境微事件区"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269275
+    m_Localized: "四境总览（4）"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269276
+    m_Localized: "风物关键词检索"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269277
+    m_Localized: "检索"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269278
+    m_Localized: "上一页"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269279
+    m_Localized: "下一页"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269280
+    m_Localized: "检索范围：四境全图"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269281
+    m_Localized: "检索范围：仅本境"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269282
+    m_Localized: "路径：最短耗时"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269283
+    m_Localized: "路径：避险优先"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269284
+    m_Localized: "清空关键词"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269285
+    m_Localized: "关闭总录"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269286
+    m_Localized: "【四境风物总录】四境均完成度 {0}%｜补给箱 {1} · 捷径 {2} · 悬赏 {3}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269287
+    m_Localized: "当前所在：{0}｜共收录 4 处 world-map 巨幅区域"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269288
+    m_Localized: "｜环境微事件 {0} 处｜连通区域 {1} 处｜营地折扣 -{2}%"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269289
+    m_Localized: "[当前] "
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269290
+    m_Localized: "输入关键词（如补给箱、捷径、悬赏名）即可在{0}内检索。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269291
+    m_Localized: "本境"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269292
+    m_Localized: "四境全图"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269293
+    m_Localized: "关键词「{0}」命中 {1} 项（仅本境）"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269294
+    m_Localized: "关键词「{0}」命中 {1} 项（四境全图）"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269295
+    m_Localized: "第 {0} / {1} 页"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269296
+    m_Localized: "[已完成] "
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269297
+    m_Localized: "输入关键词，如补给箱或地名"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269298
+    m_Localized: "日志"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269299
+    m_Localized: "图志"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269300
+    m_Localized: "营商"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269301
+    m_Localized: "图鉴"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269302
+    m_Localized: "信标"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269303
+    m_Localized: "堪舆"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269304
+    m_Localized: "存档"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269305
+    m_Localized: "传闻"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269306
+    m_Localized: "远征"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269307
+    m_Localized: "秘藏"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269308
+    m_Localized: "手记"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269309
+    m_Localized: "悬赏"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269310
+    m_Localized: "整备"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269311
+    m_Localized: "战备"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269312
+    m_Localized: "总录"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269313
+    m_Localized: "行程"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269314
+    m_Localized: "进行中"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269315
+    m_Localized: "已完成"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269316
+    m_Localized: "传送灯标"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269317
+    m_Localized: "已发现地标 {0}/{1} | 地标任务 {2}/{3}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269318
+    m_Localized: "快速传送灯标 {0}/{1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269319
+    m_Localized: "地标日志与传送灯标"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269320
+    m_Localized: "已完成"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269321
+    m_Localized: "追踪中"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269322
+    m_Localized: "追踪"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269323
+    m_Localized: "尚未完成地标任务，探索本地区后再来查看。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269324
+    m_Localized: "本地区的地标任务已全部完成。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269325
+    m_Localized: "格位 {0}，{1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269326
+    m_Localized: "传送"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269327
+    m_Localized: "未发现"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269328
+    m_Localized: "{0} | 地标 {1}/{2} | 任务 {3}/{4}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269329
+    m_Localized: "追踪：{0} · {1} {2}格"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269330
+    m_Localized: "东"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269331
+    m_Localized: "东北"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269332
+    m_Localized: "北"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269333
+    m_Localized: "西北"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269334
+    m_Localized: "西"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269335
+    m_Localized: "西南"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269336
+    m_Localized: "南"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269337
+    m_Localized: "东南"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269338
+    m_Localized: "此处"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269339
+    m_Localized: "暂无附近航点"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269340
+    m_Localized: "盐银 {0} · 探索度 {1}%"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269341
+    m_Localized: "钟岭声井 · 96×60"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269342
+    m_Localized: "赤盐外港 · 140×84"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269343
+    m_Localized: "赤盐矿营 · 96×64"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269344
+    m_Localized: "【风土与传闻】传闻 {0}/{1}｜轶事点 {2}/{3}｜微事件区 {4} 处"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269345
+    m_Localized: "勘测坐标或时钟无效"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269346
+    m_Localized: "勘测区域无效"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269347
+    m_Localized: "勘测坐标超出区域"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269348
+    m_Localized: "勘测分类无效"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269349
+    m_Localized: "勘测时钟无效"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269350
+    m_Localized: "勘测脉冲冷却中（剩余 {0} 秒）"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269351
+    m_Localized: "勘测正在进行，请稍后重试"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269352
+    m_Localized: "半径 {0} 格内暂无未探索目标"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269353
+    m_Localized: "勘测发现 {0} 处近处目标 · 最近：{1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269354
+    m_Localized: "正东"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269355
+    m_Localized: "东北"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269356
+    m_Localized: "正北"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269357
+    m_Localized: "西北"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269358
+    m_Localized: "正西"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269359
+    m_Localized: "西南"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269360
+    m_Localized: "正南"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269361
+    m_Localized: "东南"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269362
+    m_Localized: "脚下"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269363
+    m_Localized: "方位不明"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269364
+    m_Localized: "暗藏补给"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269365
+    m_Localized: "待开捷径"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269366
+    m_Localized: "野外见闻"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269367
+    m_Localized: "风物轶事"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269368
+    m_Localized: "环境异象"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269369
+    m_Localized: "[{0}] {1}（{2} {3} 格）"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269370
+    m_Localized: "野外勘测 [就绪]"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269371
+    m_Localized: "冷却中 ({0}s)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269372
+    m_Localized: "全部分类"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269373
+    m_Localized: "暗藏补给"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269374
+    m_Localized: "未通捷径"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269375
+    m_Localized: "未闻传闻"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269376
+    m_Localized: "待查旧迹"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269377
+    m_Localized: "环境事件"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269378
+    m_Localized: "勘测发现 {0} 处目标"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269379
+    m_Localized: "勘测发现 1 处目标"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269380
+    m_Localized: "范围内暂无未探索目标"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269381
+    m_Localized: "勘测暂不可用"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269382
+    m_Localized: "请重新勘测附近目标"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269383
+    m_Localized: "扫描附近补给、捷径与传闻"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269384
+    m_Localized: "初来乍到"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269385
+    m_Localized: "互通有无"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269386
+    m_Localized: "同舟共济"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269387
+    m_Localized: "生死托付"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269388
+    m_Localized: "未知区域"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269389
+    m_Localized: "【四境声望总览】累计 {0} 点｜生死托付 {1}/{2} 境｜最高折扣 -{3}%（{4}）"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269390
+    m_Localized: "｜称号【{0}】"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269391
+    m_Localized: " [当前所在]"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269392
+    m_Localized: "{0} · {1} {2} 点｜营地折扣 -{3}%"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269393
+    m_Localized: "距下一声望阶差 {0} 点"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269394
+    m_Localized: "已达最高声望阶"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269395
+    m_Localized: "综合堪舆度：{0}%（区块 {1}/{2}｜地标 {3}/{4}｜暗藏补给 {5}/{6}｜捷径 {7}/{8}｜轶事点 {9}/{10}）"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269396
+    m_Localized: "堪舆里程碑：{0}/{1}（待领盐银 +{2}）｜{3}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269397
+    m_Localized: "非当前所在区域（切换前往后可实时统计区块迷雾覆盖）"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269398
+    m_Localized: "已领堪舆里程碑：{0}/{1}（待领盐银 +{2}）｜{3}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269399
+    m_Localized: "[所在片区] "
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269400
+    m_Localized: "[片区] "
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269401
+    m_Localized: "｜区块覆盖 {0}%"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269402
+    m_Localized: "{0}（范围 {1}×{2} 格）"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269403
+    m_Localized: "[堪舆里程碑 · 已领取] {0}｜奖励：盐银 +{1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269404
+    m_Localized: "[堪舆里程碑 · 未达成] {0}｜奖励：盐银 +{1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269405
+    m_Localized: "最高声望"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269406
+    m_Localized: "野外传闻线索"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269407
+    m_Localized: "风物轶事志"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269408
+    m_Localized: "{0} · 野外见闻与风物志"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269409
+    m_Localized: "传闻 {0}/{1}  ·  风物轶事 {2}/{3}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269410
+    m_Localized: "{0}（{1} {2} 格）"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269411
+    m_Localized: "本境野外传闻已全部打听"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269412
+    m_Localized: "未知风物轶事点（{0} {1} 格）"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269413
+    m_Localized: "本境风物轶事已全部勘察"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269414
+    m_Localized: "已打听  ·  {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269415
+    m_Localized: "未打听  ·  {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269416
+    m_Localized: "{0}  ·  可追踪地标：{1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269417
+    m_Localized: "坐标 {0},{1}  ·  前往交谈获取线索"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269418
+    m_Localized: "追踪地标"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269419
+    m_Localized: "未获取"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269420
+    m_Localized: "已勘察  ·  {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269421
+    m_Localized: "未勘察  ·  未知风物轶事点"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269422
+    m_Localized: "坐标 {0},{1}  ·  靠近后调查"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269423
+    m_Localized: "传闻记录已更新，请确认后重新追踪。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269424
+    m_Localized: "已将传闻目标【{0}】设为罗盘追踪"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269425
+    m_Localized: "{0}｜{1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269426
+    m_Localized: "营火休整完成"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269427
+    m_Localized: "第 {0} 日 {1} {2}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269428
+    m_Localized: "威胁图鉴收录：{0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269429
+    m_Localized: "进入片区"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269430
+    m_Localized: "获得盐银 +{0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269431
+    m_Localized: "自动存档成功：{0}（盐银 {1}）"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269432
+    m_Localized: "自动存档失败：{0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269433
+    m_Localized: "已完成快速存档"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269434
+    m_Localized: "快速存档未成功，请重试"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269435
+    m_Localized: "{0}：{1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269436
+    m_Localized: "远征存档一"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269437
+    m_Localized: "远征存档二"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269438
+    m_Localized: "远征存档三"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269439
+    m_Localized: "自动存档"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269440
+    m_Localized: "无效档位"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269441
+    m_Localized: "遭遇战进行中，结束后可存档"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269442
+    m_Localized: "存档原记录读取失败，未执行写入"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269443
+    m_Localized: "存档写入未确认，请重试"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269444
+    m_Localized: "存档存储写入或读取失败"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269445
+    m_Localized: "{0}；原档恢复未确认，请检查档位"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269446
+    m_Localized: "档位读取失败，原档状态未确认"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269447
+    m_Localized: "空档位"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269448
+    m_Localized: "存档校验失败（已隔离保护）：{0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269449
+    m_Localized: "校验通过"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269450
+    m_Localized: "确认删除"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269451
+    m_Localized: "取消"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269452
+    m_Localized: "确认覆盖"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269453
+    m_Localized: "保存"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269454
+    m_Localized: "读取"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269455
+    m_Localized: "删除"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269456
+    m_Localized: "world-map 大世界远征存档簿（有效档位 {0}/{1}）"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269457
+    m_Localized: "[{0}] 读取失败，原档状态未确认（请刷新）"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269458
+    m_Localized: "[{0}] 空档位（可随时写入当前远征进度）"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269459
+    m_Localized: "[{0}] [损坏已隔离] {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269460
+    m_Localized: "[{0}] {1}｜第 {2} 日 {3}｜盐银 {4}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269461
+    m_Localized: "记录时间：{0}（世界标记 {1} 项）"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269462
+    m_Localized: "备注：{0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269463
+    m_Localized: "已保存至【{0}】· {1}（盐银 {2}）"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269464
+    m_Localized: "已封存记录"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269465
+    m_Localized: "保存失败：{0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269466
+    m_Localized: "已读取【{0}】· 返回 {1}（盐银 {2}）"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269467
+    m_Localized: "读取失败：{0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269468
+    m_Localized: "确定覆盖【{0}】？原存档会被当前进度替换。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269469
+    m_Localized: "确定清空【{0}】？当前远征不会退出。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269470
+    m_Localized: "已清空【{0}】"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269471
+    m_Localized: "【{0}】清空未确认，请检查档位"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269472
+    m_Localized: "档位已更新，请确认后重试"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269473
+    m_Localized: "档位读取失败，未执行操作，请刷新后重试"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269474
+    m_Localized: "当前位置"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269475
+    m_Localized: "正东"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269476
+    m_Localized: "东北"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269477
+    m_Localized: "正北"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269478
+    m_Localized: "西北"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269479
+    m_Localized: "正西"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269480
+    m_Localized: "西南"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269481
+    m_Localized: "正南"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269482
+    m_Localized: "东南"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269483
+    m_Localized: "导航暂不可用：目标类别无效"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269484
+    m_Localized: "导航暂不可用：区域、当前位置或目标无效"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269485
+    m_Localized: "已抵达 · {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269486
+    m_Localized: "已抵达 · {0}（{1}）"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269487
+    m_Localized: "{0} {1} 格 · {2}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269488
+    m_Localized: "{0} {1} 格 · {2}（{3}）"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269489
+    m_Localized: "【传送烽火】未知大区"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269490
+    m_Localized: "【传送烽火】区域探索状态不匹配，暂不可用"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269491
+    m_Localized: "【传送烽火】全境 {0} 处烽火已全部点亮"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269492
+    m_Localized: "【传送烽火】已点亮 {0}/{1} 处（{2}%）"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269493
+    m_Localized: "路线暂不可用：区域、当前位置或目的地无效"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269494
+    m_Localized: "路线暂不可用：区域探索状态不匹配"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269495
+    m_Localized: "建议传送至【{0}】再步行 {1} 格（节省 {2} 格，约 {3} 秒）"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269496
+    m_Localized: "遭遇战进行中，传送暂不可用；脱战后步行约 {0} 格（{1} 秒）"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269497
+    m_Localized: "直行更近（{0} 格，约 {1} 秒）"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269498
+    m_Localized: "{0} · 途经危险区"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269499
+    m_Localized: "【行程规划】未找到有效区域路径。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269500
+    m_Localized: "【行程规划】目标区域当前不可达。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269501
+    m_Localized: "【行程规划】当前已在目的地（{0}），无需跨区跋涉。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269502
+    m_Localized: "【跨境行程】{0} → {1}（共 {2} 段，耗时 {3} 分钟｜最高风险：{4}）"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269503
+    m_Localized: "【安全绕行行程】{0} → {1}（共 {2} 段，耗时 {3} 分钟｜最高风险：{4}）"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269504
+    m_Localized: "{0}｜建议途经营火休整"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269505
+    m_Localized: "遭遇战进行中，结束后可传送"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269506
+    m_Localized: "关闭信标"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269507
+    m_Localized: "{0} · 区域信标快速传送（已点亮 {1}/{2}）"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269508
+    m_Localized: "[已点亮] {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269509
+    m_Localized: "[未探索] {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269510
+    m_Localized: "坐标 {0},{1} ｜ 直线 {2} 格"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269511
+    m_Localized: "坐标 {0},{1} ｜ 直线 {2} 格 · 直行途经危险区"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269512
+    m_Localized: "未解锁"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269513
+    m_Localized: "战斗中"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269514
+    m_Localized: "立即传送"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269515
+    m_Localized: "已传送至【{0}】（坐标 {1},{2}）"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269516
+    m_Localized: "信标当前不可用，请重新确认"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269517
+    m_Localized: "选择目标区域查看最优多跳路线、耗时与沿途天时风险。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269518
+    m_Localized: "按行程一键整备"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269519
+    m_Localized: "沿首段路线启程"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269520
+    m_Localized: "关闭行程规划"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269521
+    m_Localized: "【四境多跳行程规划】当前位置：{0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269522
+    m_Localized: "一键整备({0}盐银)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269523
+    m_Localized: "第 {0} 段：{1}（耗时 {2} 分钟｜落点风险：{3}）"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269524
+    m_Localized: "当前位置已变化，整备报价已更新，请确认后重新整备。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269525
+    m_Localized: "物资或盐银已变化，整备报价已更新，请确认后重新整备。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269526
+    m_Localized: "当前位置已变化，行程已更新，请确认后重新启程。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269527
+    m_Localized: "当前无法启程，请确认未处于危险遭遇战中。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269528
+    m_Localized: "拂晓"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269529
+    m_Localized: "白昼"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269530
+    m_Localized: "黄昏"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269531
+    m_Localized: "深夜"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269532
+    m_Localized: "海盐晴日"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269533
+    m_Localized: "海港浓雾"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269534
+    m_Localized: "咸风骤雨"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269535
+    m_Localized: "盐潮狂风"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269536
+    m_Localized: "码头烟霾"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269537
+    m_Localized: "白水晴空"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269538
+    m_Localized: "急流江雾"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269539
+    m_Localized: "渡口细雨"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269540
+    m_Localized: "江面疾风"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269541
+    m_Localized: "渡口薄烟"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269542
+    m_Localized: "矿场干风"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269543
+    m_Localized: "矿谷寒雾"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269544
+    m_Localized: "矿坡冷雨"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269545
+    m_Localized: "矿坑砂暴"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269546
+    m_Localized: "煤烟灰霾"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269547
+    m_Localized: "晴岚微风"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269548
+    m_Localized: "山间薄雾"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269549
+    m_Localized: "轻岚细雨"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269550
+    m_Localized: "山谷疾风"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269551
+    m_Localized: "炊烟薄霭"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269552
+    m_Localized: "高危预警"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269553
+    m_Localized: "谨慎行进"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269554
+    m_Localized: "潜行良机"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269555
+    m_Localized: "行路平稳"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269556
+    m_Localized: "【四境气象速报】"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269557
+    m_Localized: "｜"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269558
+    m_Localized: "[{0}] {1} {2} · {3}：行进受阻且遭遇张力升高，建议先在营火休整至次日拂晓｜距{4}约 {5} 分钟"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269559
+    m_Localized: "[{0}] {1} {2} · {3}：巡逻视野受限，适合潜行穿越危险区外围｜距{4}约 {5} 分钟"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269560
+    m_Localized: "[{0}] {1} {2} · {3}：夜色或烟霾偏重，建议备足干粮与风灯再深入｜距{4}约 {5} 分钟"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269561
+    m_Localized: "[{0}] {1} {2} · {3}：视野明朗、步速平稳，适合长途勘测与清扫支线｜距{4}约 {5} 分钟"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269562
+    m_Localized: "异象预测暂不可用"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269563
+    m_Localized: "异象激活中（剩余 {0}s）："
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269564
+    m_Localized: "下次异象（{0}s 后）："
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269565
+    m_Localized: "当前区域无周期环境异象"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269566
+    m_Localized: "夜巡营地 · 残垣哨所"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269567
+    m_Localized: "旧守备营"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269568
+    m_Localized: "潮汐镇 · 中心石阶"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269569
+    m_Localized: "临潮广场"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269570
+    m_Localized: "敌势逼近"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269571
+    m_Localized: "举盾戒备"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269572
+    m_Localized: "声井共鸣"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269573
+    m_Localized: "疾步斩击"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269574
+    m_Localized: "渡口照应"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269575
+    m_Localized: "迎敌戒备"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269576
+    m_Localized: "遭遇战"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269577
+    m_Localized: "趁势追击"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269578
+    m_Localized: "破绽击破"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269579
+    m_Localized: "潮声暂息"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269580
+    m_Localized: "战斗胜利"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269581
+    m_Localized: "敌方行动 · {0}/{1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269582
+    m_Localized: "敌方行动"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269583
+    m_Localized: "破绽追击"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269584
+    m_Localized: "我方行动"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269585
+    m_Localized: "破"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269586
+    m_Localized: "凝"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269587
+    m_Localized: "护"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269588
+    m_Localized: "振"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269589
+    m_Localized: "伤"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269590
+    m_Localized: "启动"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269591
+    m_Localized: "进入"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269592
+    m_Localized: "调查"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269593
+    m_Localized: "摇铃"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269594
+    m_Localized: "对话"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269595
+    m_Localized: "获得线索"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269596
+    m_Localized: "获得文书"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269597
+    m_Localized: "获得器物"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269598
+    m_Localized: "获得补给"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269599
+    m_Localized: "断桥笔录"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269600
+    m_Localized: "渡口旧档"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269601
+    m_Localized: "声井铜铃"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269602
+    m_Localized: "行军伤药"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269603
+    m_Localized: "新线索"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269604
+    m_Localized: "目标达成"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269605
+    m_Localized: "目标更新"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269606
+    m_Localized: "已记录节点"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269607
+    m_Localized: "已存档"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269608
+    m_Localized: "正在存档…"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269609
+    m_Localized: "白苇渡口"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269610
+    m_Localized: "白苇平原，渡口。河水很缓，芦苇贴着水面伏下去，又慢慢直起来。岸边支着一口平底锅，油在锅底滋滋地响。\n摆渡人砚叔正在锅前烙葱油饼。面里掺着炒过的盐，香气和当年第三旅炊事班的一模一样。他把一张饼装进纸袋递给你。\n砚叔：“刚出锅的，趁热。要过河还是歇脚？”\n盐粒在牙间碎开。你问他，是不是在第三旅炊事班待过。\n砚叔：“客官认错人了。我从没当过兵，一辈子就会撑船、烙饼。”\n他把下一团面拍进锅里。秋娘坐在跳板头上数铜钱，抬头看了你一眼，又低下头去。\n你在渡口住了下来，帮他撑船、跑腿。他不赶你，也不问你为什么还不走。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269611
+    m_Localized: "晌午帮他劈柴"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269612
+    m_Localized: "傍晚陪他收摊"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269613
+    m_Localized: "去渡口边的小祠看看"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269614
+    m_Localized: "渡口岸边"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269615
+    m_Localized: "晚上，渡口岸边。河风吹着芦苇，沙沙地响。秋娘带阿河睡下了，屋里的灯灭了一盏。\n砚叔坐在凉了的锅边。你手里有三样东西：一道烫疤，半句小调，一块没有字的牌位。\n还有临潮旧档里的那一行：陈砚，第三旅炊事兵，下落待查。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269616
+    m_Localized: "把三处细节和旧档摆在他面前"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269617
+    m_Localized: "两个家"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269618
+    m_Localized: "你把烫疤、小调、牌位和旧档上的那一行，一样一样摆在他面前。\n他看着那页纸，沉默了很久。锅早就凉了，他还是伸手摸了一下锅沿，像是要确认它还在。终于，他点了点头。\n陈砚：“是我。我叫陈砚。”\n你问他，八年前就逃出来了，为什么不回临潮家里。\n陈砚：“停战那年我从营区逃出来，走了几个月走回临潮。刚到城门外，就看见我妻子林素挽着另一个男人，牵着我们的女儿陈婉从集上回来。”\n陈砚：“那个男人手里提着菜，正低头给婉儿擦嘴角。我被官府登记了战死，林素是合法改嫁的。”\n陈砚：“我没有敲门，顺着河走了三个月，到这渡口落了脚。小祠里那块无字牌位，是我给自己立的。陈砚那个人，十二年前就已经死在白水渡了。”\n他把那页纸推回给你，像推回一笔不该收的饼钱。\n名册上这一行，牵着两个家。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269619
+    m_Localized: "去临潮城里找林素谈"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269620
+    m_Localized: "在白苇渡口找秋娘谈"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269621
+    m_Localized: "名册上的一行"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269622
+    m_Localized: "你回到渡口。陈砚坐在船头，等你把两家的话都带回来。\n秋娘的话他听着，点头。林素那句“他走得很稳”，他听完，把脸转向了河。\n她们愿不愿见他、孩子愿不愿来往，是她们自己的事。你能定的，只有名册上这一笔怎么写。\n陈砚：“你把哪条路要还谁的账告诉我。写我的名字，等我自己点头。”\n你把三条路一条一条讲给他听。\n恢复在世：林素的再婚作废，抚恤追缴，婉儿的婚事受牵连；他和秋娘的婚事也不作数，阿河成了没户籍的孩子。\n保持战死：两个家各自完整，他再也用不回本名，点名那天不能答。\n办一个归还者的新名字：两边都不推翻，可“陈砚”在法律上永远死了，婉儿没法在官册上认他做父亲。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269623
+    m_Localized: "办归还者新名字"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269624
+    m_Localized: "等陈砚点头"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269625
+    m_Localized: "恢复在世"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269626
+    m_Localized: "保持战死"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269627
+    m_Localized: "新名字"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269628
+    m_Localized: "陈砚点头"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269629
+    m_Localized: "他还没点头，改日再谈"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269630
+    m_Localized: "名册暂留空白"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269631
+    m_Localized: "陈砚已经点头。这项身份变更还要等林素、秋娘各自谈妥，并由伊蕾或韩峤正式核定。批文和两家的答复没有齐全前，名册这一页先空着，改日再谈。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269632
+    m_Localized: "重新核验"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269633
+    m_Localized: "改日再谈"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269634
+    m_Localized: "名册上的一行"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269635
+    m_Localized: "你在陈砚那一页写下“在世”。那一页底下多了一行字，是林素亲手写的。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269636
+    m_Localized: "陈砚那一页没有改。批文到了，你另起一页，写下他的新名字。旧的那一页底下多了一行字，是林素亲手写的。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269637
+    m_Localized: "名册上陈砚那一页没有改。可是你翻开它的时候，那一页底下多了一行字，是林素亲手写的。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269638
+    m_Localized: "他听完，很久没出声。然后他把船篙从水里提起来，横放在船头，点了头。\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269639
+    m_Localized: "回到渡口"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269640
+    m_Localized: "晌午劈柴。砚叔挽起袖子，斧头落下去，木柴应声裂成两半。\n他左手腕内侧有一道弯月形的旧烫疤，边缘发白。\n那形状你认得：军中行军大铜锅的耳扣烫出来的。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269641
+    m_Localized: "傍晚收摊。他低着头擦案板，抹布一圈一圈地转，嘴里无意识地哼了半句小调。\n那是第三旅炊事班天没亮揉面时才会唱的调子。\n你等他哼下半句。他没有再哼，把抹布搭在了锅沿上。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269642
+    m_Localized: "渡口边有一座极小的小祠，矮得要弯腰才进得去。角落里立着一块没有字的木牌位，被香火熏得发黑。\n镇上的人说，砚叔是八年前一个人从下游走来的，后来娶了秋娘，生了阿河。每月初一，他都独自来这儿上一炷香，从没说过是给谁上的。\n香炉里的灰是新的。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269643
+    m_Localized: "你带着那包饼去了临潮。林素坐在屋里缝陈婉的嫁衣，红布摊在膝上，针脚很密。\n你把油纸包放在桌角，还没开口，她一闻到面里炒盐的香气，手里的针就停住了。不用你多说，她便知道他在渡口过得安稳。\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269644
+    m_Localized: "临潮城里。林素坐在屋里缝一件陈婉的嫁衣，红布摊在膝上，针脚很密。\n你把渡口的事说了。她没有惊讶。\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269645
+    m_Localized: "林素：“八年前在城门外，我其实在人群里认出他了。”\n你问她，认出了为什么没喊住他。\n林素：“他走得很稳。我那时候想，他是想好了的。我就没喊。”\n她低头看着手里的布。这件事她一个人藏了八年。窗外有人挑着担子走过去，扁担吱呀了几声。\n林素：“我现在的丈夫是个老实木匠，待我和婉儿极好；婉儿下个月就要定亲了。”\n林素：“如果你让‘陈砚’活过来，我的再婚在法理上就作废了，十二年的抚恤要追缴，婉儿的婚事也会受牵连。”\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269646
+    m_Localized: "她把针重新穿过红布，这一针走得很直。整场谈话都很平静，像是她早就在等一个人来问这些话。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269647
+    m_Localized: "她没有哭。她从针线笸箩最底层取出一只纳了一半的旧布鞋底，托你带去渡口。那只鞋底，她藏了八年。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269648
+    m_Localized: "你带着那只鞋底回到渡口。\n秋娘一眼看见它，脸色就变了，把阿河紧紧护在身后。\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269649
+    m_Localized: "秋娘把阿河拉到身后，看着渡口的船。船绳在木桩上勒出一道很深的印子。\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269650
+    m_Localized: "秋娘：“我不管他以前在石碑上叫什么。这八年渡口发大水、阿河生病，是他一篙一篙撑过来的。”\n秋娘：“如果官府恢复他的旧名、恢复他前头的婚事，那我和阿河算什么？阿河一辈子都要当个没户籍的孩子吗？”\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269651
+    m_Localized: "阿河从她身后探出脑袋看你，又被她按了回去。这一场谈话，从头到尾都绷着。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269652
+    m_Localized: "阿河从她身后探出脑袋看你，又被她按了回去。\n你要走的时候，她追到门口，把一个还热着的油纸包塞进你手里：两张刚出锅的葱油饼。\n秋娘：“路上吃。”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269653
+    m_Localized: "恢复在世"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269654
+    m_Localized: "林素再婚作废"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269655
+    m_Localized: "保持战死"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269656
+    m_Localized: "两家各自完整"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269657
+    m_Localized: "你已经把“{0}”的后果讲清。陈砚要自己点头；你不能替他决定。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269658
+    m_Localized: "{0}：{1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269659
+    m_Localized: "镜湾 · 《潮路》首演前夜"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269660
+    m_Localized: "在这之前，你只在戏单上见过柳翎的名字。这是你们第一次相遇。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269661
+    m_Localized: "你想起白苇后台那一晚：她当着母亲和阿芍，把船票、订金和替角的事一件一件摆上了桌。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269662
+    m_Localized: "白苇那场假绑架留下的订金和误工，到现在还没抹平。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269663
+    m_Localized: "保合同，演后请住户上台"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269664
+    m_Localized: "剧院门口挂着柳翎的大幅画像，颜色鲜得刺眼。台阶下站着几个老船工，怀里抱着从旧屋上拆下来的门牌，漆剥了，号码还看得清。{0}\n老船工：“戏里把我们被赶出南岸船坞，写成家家户户敲锣打鼓欢送新港落成！我们就想问问台上的角儿，敢不敢念一句真词！”\n你把原稿和删改稿并排对过，也看了彩排。删掉的那几段，写的正是南岸船坞拆屋那天。\n柳翎：“我知道删掉了什么。可这出戏是商会出钱捧我的第一部主角戏。”\n柳翎：“改了，商会当场撤资，小剧场和票都得从头找。照演，那些门牌就在台下看着我。”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269665
+    m_Localized: "帮她改戏"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269666
+    m_Localized: "商会会撤资"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269667
+    m_Localized: "公开抵制"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269668
+    m_Localized: "可能就此决裂"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269669
+    m_Localized: "桥西镇 · 修错的椅子"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269670
+    m_Localized: "收铺的时候，陶霁看见一张椅子晃，顺手打进了一枚榫钉。小满去送客，回来的时候，那张椅子已经交出去了。\n第二天，那位老顾客拄着拐来退椅子。\n老顾客：“这椅子摇，我坐着像骑在驴上。”\n陶霁：“我修好了啊，我昨天……”\n她把椅子翻过来。座底下的接口，被她用榫钉封死了。\n小满：“那个是座高调节的接口，给坐不稳的老人用的。”\n陶霁：“……我不知道。”\n她看着自己的手。\n陶霁：“十二年了，现在的椅子都变了。”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269671
+    m_Localized: "先退钱，再一起拆了重修"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269672
+    m_Localized: "请小满教她新接口，一起说明"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269673
+    m_Localized: "让陶霁自己去跟顾客说"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269674
+    m_Localized: "替她遮掩，只换椅子不解释"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269675
+    m_Localized: "桥西镇 · 陶家旧铺"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269676
+    m_Localized: "你陪陶霁和小满分别去见了两位顾客。错在哪里，怎么退赔，怎么修，她们自己一条一条讲清楚了。\n钱退了，两张椅子都重新修过。老顾客哼了一声，没再说什么。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269677
+    m_Localized: "陪她们去向两位顾客讲清、退赔"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269678
+    m_Localized: "去吃陶家的欢迎饭"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269679
+    m_Localized: "道别，离开旧铺"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269680
+    m_Localized: "桥西镇 · 戏台边"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269681
+    m_Localized: "临走前，你们站在戏台边上。从前这里是一口井。她只对你说了一句。\n陶霁：“我家的井填了。可是我还是会往那个方向走。”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269682
+    m_Localized: "你们先把钱退给了老顾客。他想了想，把旧椅子留下，让你们重新量座高。\n返工的工夫和料钱，陶霁和小满一起担，一个子儿也没推给顾客。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269683
+    m_Localized: "小满把椅子翻过来，一处一处讲清那个接口是做什么用的。陶霁听完，自己动手把榫钉起了出来，重新修正。\n老顾客在旁边看着。修错的事他知道了，往后还找不找陶家，由他自己定。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269684
+    m_Localized: "老顾客拿着新椅子走了，谁也没提旧椅子修错了什么。\n三天后，小满交货时被另一位顾客问起：换下的那张旧椅子，怎么再也调不了座高了？\n小满回来的时候，脸色很难看。两位顾客都等着一个说法，和一笔赔钱。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269685
+    m_Localized: "被换下的那张椅子，她们后来自己去跟两位顾客讲清楚了，该退的钱也退了。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269686
+    m_Localized: "陶霁走到老顾客面前，躬下身。她没说“对不起”。\n陶霁：“我修错了，您坐这个，等我改好。”\n老顾客哼了一声，坐下了，但没有走。\n你和小满、陶霁一起把那张椅子拆开看。小满一边拆一边皱眉：新配件在潮天容易胀裂，她早就为这个头疼。陶霁拿起那块配件，对着光看了看木纹，指给她看哪一面会胀，哪一面不会。\n小满看了她一眼，把那块配件翻了个面，重新装了回去。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269687
+    m_Localized: "傍晚，陶家摆了一桌菜。父亲从村外赶来，他这些年在村外养蜂，手里提着一罐自己割的蜂蜜。他记得陶霁爱吃的菜，一样一样往她碗里夹，又照着旧口味给她倒了一杯甜酒。\n陶霁把杯子推开一点。\n陶霁：“这些年我不喝甜的了。”\n小满起身，给她换了一杯茶。父亲清了清嗓子，坐直了，像念名册一样，叫了她的名字。\n父亲：“陶霁。”\n陶霁（愣了一下）：“……在。”\n桌上安静了一会儿。小满先笑出声，然后父亲也笑了，笑着笑着，没了声音。\n父亲：“这么多年，我一直想这么叫你一次。”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269688
+    m_Localized: "这一路上还没有对话。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269689
+    m_Localized: "对话记录"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269690
+    m_Localized: "◀ 更早"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269691
+    m_Localized: "更近 ▶"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269692
+    m_Localized: "返回"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269693
+    m_Localized: "已暂停"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269694
+    m_Localized: "返回标题界面？"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269695
+    m_Localized: "准备好后可以继续。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269696
+    m_Localized: "本场景尚未保存的进度将丢失。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269697
+    m_Localized: "取消"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269698
+    m_Localized: "继续游戏"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269699
+    m_Localized: "确认返回"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269700
+    m_Localized: "返回标题界面…"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269701
+    m_Localized: "语言：简体中文"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269702
+    m_Localized: "音效：关闭"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269703
+    m_Localized: "音效：开启"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269704
+    m_Localized: "对话记录"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269705
+    m_Localized: "存档暂不可用"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269706
+    m_Localized: "确认覆盖存档"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269707
+    m_Localized: "已存档"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269708
+    m_Localized: "保存检查点"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269709
+    m_Localized: "正在读档"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269710
+    m_Localized: "无法读取存档"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269711
+    m_Localized: "暂无存档"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269712
+    m_Localized: "确认读取存档"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269713
+    m_Localized: "读取检查点"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269714
+    m_Localized: "继续"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269715
+    m_Localized: "旧航次进度会在进入陆钧营地时清除。仍要从头开始吗？"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269716
+    m_Localized: "从头开始"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269717
+    m_Localized: "返回"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269718
+    m_Localized: "白苇渡口"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269719
+    m_Localized: "白苇平原"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269720
+    m_Localized: "水上栈道"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269721
+    m_Localized: "临潮港"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269722
+    m_Localized: "向东回临潮港"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269723
+    m_Localized: "蓝棚在栈桥中段"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269724
+    m_Localized: "往西，走南桥或北桥"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269725
+    m_Localized: "向西去白苇渡口"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269726
+    m_Localized: "{0} 移动   Esc / B 暂停"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269727
+    m_Localized: "返回主线"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269728
+    m_Localized: "返回主线  {0} / A"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269729
+    m_Localized: "下井主入口"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269730
+    m_Localized: "旧井口绞盘"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269731
+    m_Localized: "西侧回声壁龛"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269732
+    m_Localized: "北侧回声长廊"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269733
+    m_Localized: "苔藓蓄水池"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269734
+    m_Localized: "沉降排水渠"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269735
+    m_Localized: "中央钟岭主井厅"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269736
+    m_Localized: "青铜共鸣石柱"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269737
+    m_Localized: "断绳矿梯井"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269738
+    m_Localized: "东侧铜铃祭台"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269739
+    m_Localized: "湿布阴干台"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269740
+    m_Localized: "矿工避险石室"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269741
+    m_Localized: "西侧铁闸拉杆位"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269742
+    m_Localized: "锈蚀水阀廊道"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269743
+    m_Localized: "积水闸门间"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269744
+    m_Localized: "深层回声溶洞"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269745
+    m_Localized: "南侧撤退井口"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269746
+    m_Localized: "应急拉索吊架"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269747
+    m_Localized: "外港浅水泊位"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269748
+    m_Localized: "登岸查验岗"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269749
+    m_Localized: "潮位标尺塔"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269750
+    m_Localized: "外港石码头长堤"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269751
+    m_Localized: "瑟兰代书摊"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269752
+    m_Localized: "税关核册台"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269753
+    m_Localized: "缆绳沥青库"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269754
+    m_Localized: "修船摊院落"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269755
+    m_Localized: "干船坞木滑道"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269756
+    m_Localized: "东南防波堤"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269757
+    m_Localized: "雾角信号台"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269758
+    m_Localized: "渔民晒网栈桥"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269759
+    m_Localized: "赤盐盐市广场"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269760
+    m_Localized: "晒盐灶台区"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269761
+    m_Localized: "旧盐秤公房"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269762
+    m_Localized: "港区伤病棚"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269763
+    m_Localized: "西货场栈棚"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269764
+    m_Localized: "北口石门坊"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269765
+    m_Localized: "矿道盘查亭"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269766
+    m_Localized: "矿营入山口"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269767
+    m_Localized: "西岸前线营地"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269768
+    m_Localized: "西岸辎重车阵"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269769
+    m_Localized: "西岸南侧火盆"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269770
+    m_Localized: "西岸北侧火盆"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269771
+    m_Localized: "浮桥铁索主锚"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269772
+    m_Localized: "旧摆渡石埠"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269773
+    m_Localized: "北沙洲哨位"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269774
+    m_Localized: "西桥头防线"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269775
+    m_Localized: "江心浮筏中段"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269776
+    m_Localized: "东桥段拒马阵"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269777
+    m_Localized: "残断旧桥墩"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269778
+    m_Localized: "东岸南侧火盆"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269779
+    m_Localized: "东岸桥头阵地"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269780
+    m_Localized: "东岸观江哨塔"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269781
+    m_Localized: "东岸弹药补给棚"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269782
+    m_Localized: "东岸撤离山口"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269783
+    m_Localized: "矿营南门入口"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269784
+    m_Localized: "入营检疫岗"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269785
+    m_Localized: "护矿队营房"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269786
+    m_Localized: "外围巡逻哨楼"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269787
+    m_Localized: "矿营物资账房"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269788
+    m_Localized: "盐煤露天堆场"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269789
+    m_Localized: "矿具铁匠棚"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269790
+    m_Localized: "换班通道闸口"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269791
+    m_Localized: "矿工宿舍排屋"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269792
+    m_Localized: "大灶蒸汽伙房"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269793
+    m_Localized: "矿车转盘枢纽"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269794
+    m_Localized: "北侧通风竖井"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269795
+    m_Localized: "上层疏散通道"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269796
+    m_Localized: "提升机控制室"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269797
+    m_Localized: "地下主泵房大厅"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269798
+    m_Localized: "水压表读数室"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269799
+    m_Localized: "下层排水闸门"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269800
+    m_Localized: "下层矿脉避难洞"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269801
+    m_Localized: "到了。按 {0}／手柄 A。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269802
+    m_Localized: "赤盐外港"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269803
+    m_Localized: "去大港区看看小艇的系缆（可选）"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269804
+    m_Localized: "核查靠岸与驳船运力"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269805
+    m_Localized: "与瑟兰老人对话（八封家书）"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269806
+    m_Localized: "靠近修船摊听矿工交谈"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269807
+    m_Localized: "询问东南防波堤渔民"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269808
+    m_Localized: "走进赤盐盐市摊位"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269809
+    m_Localized: "查看"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269810
+    m_Localized: "渔村"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269811
+    m_Localized: "东市"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269812
+    m_Localized: "海岬"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269813
+    m_Localized: "上村"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269814
+    m_Localized: "梯田"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269815
+    m_Localized: "神社院落"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269816
+    m_Localized: "核验下井绳索"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269817
+    m_Localized: "检查井口三处承重锚钉与下井信号绳。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269818
+    m_Localized: "解锁下井快速返程路标"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269819
+    m_Localized: "疏通旧绞盘"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269820
+    m_Localized: "清理旧绞盘齿轮上的盐锈并补充机油。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269821
+    m_Localized: "获得备用滑轮件"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269822
+    m_Localized: "记录壁龛回声"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269823
+    m_Localized: "对比壁龛低语与清脆敲击的反射延迟。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269824
+    m_Localized: "补全声学笔记"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269825
+    m_Localized: "测绘北廊回声区"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269826
+    m_Localized: "沿北侧长廊插下三处静音路标避开盲区。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269827
+    m_Localized: "解锁北廊快速传送点"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269828
+    m_Localized: "取用蓄水池清水"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269829
+    m_Localized: "装满随身水壶供后续湿布与应急包扎使用。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269830
+    m_Localized: "补给清水与湿布耐久"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269831
+    m_Localized: "清理沉降排水栅"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269832
+    m_Localized: "移开堵塞栅格的碎石，降低积水涉水噪音。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269833
+    m_Localized: "主厅涉水噪声下降"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269834
+    m_Localized: "点亮主厅应急风灯"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269835
+    m_Localized: "在主井厅四角固定防风信号灯确认撤离路线。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269836
+    m_Localized: "解锁中央井厅传送点"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269837
+    m_Localized: "核对青铜石柱音高"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269838
+    m_Localized: "记录旧矿工刻在柱身的警示刻痕与频率。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269839
+    m_Localized: "获得矿井旧档线索"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269840
+    m_Localized: "回收断梯滑轮"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269841
+    m_Localized: "从废弃矿梯井厢拆下完好的黄铜滑轮。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269842
+    m_Localized: "获得修缮物资"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269843
+    m_Localized: "勘验东室铜铃"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269844
+    m_Localized: "检查铜铃裂纹与吊环，确认敲击传声范围。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269845
+    m_Localized: "推进声井试炼线索"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269846
+    m_Localized: "浸润隔音湿布"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269847
+    m_Localized: "取用阴干台厚帆布并在渗水槽充分浸湿。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269848
+    m_Localized: "备齐闷铃湿布"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269849
+    m_Localized: "补给避险室风灯"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269850
+    m_Localized: "点亮避险室油灯并清点残留干粮与绷带。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269851
+    m_Localized: "解锁东室休整营地"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269852
+    m_Localized: "检修铁闸配重"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269853
+    m_Localized: "确认铁闸拉杆锁扣顺畅且无卡死风险。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269854
+    m_Localized: "铁闸开启前置就绪"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269855
+    m_Localized: "泄放水阀余压"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269856
+    m_Localized: "缓慢旋开锈蚀水阀避免突发水锤惊动借声兽。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269857
+    m_Localized: "降低暗廊异响风险"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269858
+    m_Localized: "标记借声兽巢穴"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269859
+    m_Localized: "在深层溶洞口留下警示记号供后续队员规避。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269860
+    m_Localized: "小地图标出高危巡逻区"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269861
+    m_Localized: "加固浅水小艇系缆"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269862
+    m_Localized: "核对泊位系缆桩与退潮留绳长度。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269863
+    m_Localized: "确保返航小艇安全"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269864
+    m_Localized: "核对登岸告示"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269865
+    m_Localized: "在登岸岗抄录最新入港管制与矿区通行条文。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269866
+    m_Localized: "补全外港情报"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269867
+    m_Localized: "记录平潮窗口"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269868
+    m_Localized: "读取潮位标尺塔刻度并换算夜间离港窗口。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269869
+    m_Localized: "获得潮汐时刻记录"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269870
+    m_Localized: "核对代书家信"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269871
+    m_Localized: "协助瑟兰核对发往临潮与矿营的待寄家书清单。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269872
+    m_Localized: "解锁更多家书线索"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269873
+    m_Localized: "比对税关货册"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269874
+    m_Localized: "查看近三日矿营发出的盐包与劳工转运批号。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269875
+    m_Localized: "获得矿营转运证据"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269876
+    m_Localized: "采购麻丝与沥青"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269877
+    m_Localized: "在缆绳库挑选防渗麻丝以备小艇应急修补。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269878
+    m_Localized: "获得修船补给"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269879
+    m_Localized: "查验修船木料"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269880
+    m_Localized: "在修船摊询问船底补板工艺与暗礁擦痕。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269881
+    m_Localized: "解锁修船摊传送点"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269882
+    m_Localized: "勘察滑道绞车"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269883
+    m_Localized: "确认干船坞木滑道承重与夜间拖船动静。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269884
+    m_Localized: "记录外港拖船路线"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269885
+    m_Localized: "防波堤听风声"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269886
+    m_Localized: "向东南防波堤老渔户打听夜间雾海异响与船影。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269887
+    m_Localized: "解锁防波堤传送点"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269888
+    m_Localized: "校准雾角簧片"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269889
+    m_Localized: "清理雾角铜管盐渍，记录不同吹响节奏的含义。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269890
+    m_Localized: "掌握外港雾号信号"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269891
+    m_Localized: "测绘暗礁流向"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269892
+    m_Localized: "依据晒网栈桥渔民口述标出东南暗礁安全航道。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269893
+    m_Localized: "更新海图安全航线"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269894
+    m_Localized: "摸底赤盐行情"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269895
+    m_Localized: "走访盐市广场三家盐铺核实近期盐价与欠薪传闻。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269896
+    m_Localized: "解锁盐市广场传送点"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269897
+    m_Localized: "查看盐灶卤水"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269898
+    m_Localized: "核查灶台排水沟是否混入矿井下层矿泥。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269899
+    m_Localized: "获得矿水渗透佐证"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269900
+    m_Localized: "核对旧盐秤底簿"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269901
+    m_Localized: "比对旧公房秤码与矿营交割斤两差额。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269902
+    m_Localized: "补充账册交叉证据"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269903
+    m_Localized: "送药至港区伤病棚"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269904
+    m_Localized: "将随身干净纱布与清水送给受伤搬运工。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269905
+    m_Localized: "解锁伤病棚休整点"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269906
+    m_Localized: "记录货场换岗间隔"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269907
+    m_Localized: "观察西货场巡逻换班节奏以规划北上潜行路线。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269908
+    m_Localized: "标记北门安全空档"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269909
+    m_Localized: "整编西岸渡江队列"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269910
+    m_Localized: "核对西岸前线营地伤员与工兵编组。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269911
+    m_Localized: "解锁西岸营地传送点"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269912
+    m_Localized: "清点备用桥板"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269913
+    m_Localized: "确认车阵内的备换松木板与铁钉数量。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269914
+    m_Localized: "获得修桥补给"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269915
+    m_Localized: "添旺西岸引航火盆"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269916
+    m_Localized: "为南北两座火盆补充松脂照亮桥头雾面。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269917
+    m_Localized: "扩大桥头视野"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269918
+    m_Localized: "加固主缆铁锚"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269919
+    m_Localized: "紧固浮桥主缆楔块，防止急流冲击脱锚。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269920
+    m_Localized: "稳固浮桥主索"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269921
+    m_Localized: "寻回旧渡口水文簿"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269922
+    m_Localized: "在旧石埠木箱里找回记录汛期流速的水文簿。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269923
+    m_Localized: "补充白水渡背景档案"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269924
+    m_Localized: "侦察北沙洲浅滩"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269925
+    m_Localized: "查明敌方是否可从北侧浅滩涉水包抄。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269926
+    m_Localized: "标注北岸侧翼警戒"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269927
+    m_Localized: "稳住西桥头掩体"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269928
+    m_Localized: "架设木盾掩体并标定桥面火力交叉点。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269929
+    m_Localized: "提升桥头防御稳固度"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269930
+    m_Localized: "清理江心浮木卡阻"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269931
+    m_Localized: "撬开卡在江心浮筏底部的枯木以防断桥。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269932
+    m_Localized: "解锁江心浮筏传送点"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269933
+    m_Localized: "拆除东段拒马"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269934
+    m_Localized: "拆开东桥段铁丝与木拒马打通渡江通道。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269935
+    m_Localized: "打通东岸登陆口"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269936
+    m_Localized: "标定旧断桥暗桩"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269937
+    m_Localized: "记录旧桥墩水下暗桩供撤退船只避让。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269938
+    m_Localized: "更新江面障碍标记"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269939
+    m_Localized: "点燃东岸信号火盆"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269940
+    m_Localized: "向西岸发出已控制东岸桥头的回信号。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269941
+    m_Localized: "解锁东岸桥头传送点"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269942
+    m_Localized: "登塔眺望东岸纵深"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269943
+    m_Localized: "从观江哨塔核对撤离山口与追兵动向。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269944
+    m_Localized: "显示东岸全境标点"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269945
+    m_Localized: "回收东岸补给箱"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269946
+    m_Localized: "清点并带走东岸补给棚里的伤药与信号弹。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269947
+    m_Localized: "获得渡江补给物资"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269948
+    m_Localized: "查验南门通行规则"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269949
+    m_Localized: "核对矿营南门出入登记牌与夜禁时辰。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269950
+    m_Localized: "解锁矿营南门传送点"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269951
+    m_Localized: "抄录检疫与伤病名单"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269952
+    m_Localized: "核对检疫岗张贴的矿工留营与病休记录。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269953
+    m_Localized: "补充矿工去向线索"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269954
+    m_Localized: "摸清护矿队巡逻表"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269955
+    m_Localized: "在不惊动守卫的情况下记录护矿队换班时刻。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269956
+    m_Localized: "标记营房警戒窗口"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269957
+    m_Localized: "测绘哨楼照明盲区"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269958
+    m_Localized: "标出探照风灯覆盖死角供夜间撤离使用。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269959
+    m_Localized: "更新撤离潜行路线"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269960
+    m_Localized: "核对矿营物资总账"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269961
+    m_Localized: "比对口粮、煤油与下层矿工实有人数差额。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269962
+    m_Localized: "解锁账房传送点"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269963
+    m_Localized: "取用防爆矿灯油"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269964
+    m_Localized: "从堆场角棚补充备用矿灯油与火石。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269965
+    m_Localized: "矿灯照明补给充足"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269966
+    m_Localized: "借取大号闸阀扳手"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269967
+    m_Localized: "在铁匠棚找到适配主泵房泄压阀的扳手。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269968
+    m_Localized: "获得停泵检修工具"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269969
+    m_Localized: "核对换班钟声间隔"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269970
+    m_Localized: "记录换班通道闸口开放与关闭的准确时长。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269971
+    m_Localized: "解锁换班通道传送点"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269972
+    m_Localized: "走访宿舍排屋"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269973
+    m_Localized: "核对矿工床位牌并寻找熟悉下层矿道的工友。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269974
+    m_Localized: "获得下层矿道口信"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269975
+    m_Localized: "核查伙房口粮配给"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269976
+    m_Localized: "了解大灶每日送往下层矿道的饮水与干粮数。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269977
+    m_Localized: "解锁伙房补给点"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269978
+    m_Localized: "疏通矿车转盘道岔"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269979
+    m_Localized: "清理卡石使上层疏散矿车可平滑转向。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269980
+    m_Localized: "打通矿车快速通道"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269981
+    m_Localized: "测验通风竖井气流"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269982
+    m_Localized: "确认北侧竖井风向可安全导排下层潮气。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269983
+    m_Localized: "确认疏散通风安全"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269984
+    m_Localized: "清理上层疏散道杂物"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269985
+    m_Localized: "移开堆放木箱确保 3 人及以上队伍顺畅通过。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269986
+    m_Localized: "解锁上层疏散道传送点"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269987
+    m_Localized: "校验提升机制动器"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269988
+    m_Localized: "检查控制室制动闸瓦，防止满载撤离溜车。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269989
+    m_Localized: "保障撤离提升机安全"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269990
+    m_Localized: "勘验地下主泵机组"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269991
+    m_Localized: "核对主泵停机开关与沈梨约定的三小时排水窗口。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269992
+    m_Localized: "解锁主泵房传送点"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269993
+    m_Localized: "记录三小时涨水曲线"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269994
+    m_Localized: "抄录水压表历史读数确认安全停泵上限。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269995
+    m_Localized: "完善停泵方案依据"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269996
+    m_Localized: "第二天傍晚 · 一张戏单"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269997
+    m_Localized: "货栈门外新贴了一张戏单：巡演戏班今晚在白苇平原开锣，柳翎主演。\n码头上有人在打听，谁手脚利落、嘴又紧，肯在开演前去戏班后门帮个忙。\n戏班只演这一晚，天亮前就走。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269998
+    m_Localized: "往西去白苇平原"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269999
     m_Localized: "去海边找陆钧（错过今晚的戏）"
     m_Metadata:
       m_Items: []

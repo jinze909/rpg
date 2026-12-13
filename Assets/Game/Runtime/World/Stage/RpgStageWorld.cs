@@ -166,6 +166,9 @@ namespace Rpg.Runtime
         public RpgCameraRig CameraRig => cameraRig;
         public Transform WorldRoot => worldRoot;
         public Transform CameraFocus => cameraFocus;
+        // Keep the established composition during battle lunges. The player
+        // sprite and its light still move, and the rig still handles resizes.
+        internal bool HoldBattleFocus { get; set; }
         public Tilemap GroundTilemap => groundMap;
         public Tilemap FarSpanTilemap => farSpanMap;
         public Tilemap NearSpanTilemap => nearSpanMap;
@@ -818,7 +821,8 @@ namespace Rpg.Runtime
                 Vector3 local = playerMirror.Renderer.transform.localPosition;
                 float drop = sceneFocusDrop ?? FocusDropBelowPlayer;
                 float shift = sceneFocusDrop.HasValue ? sceneFocusShift : 0f;
-                cameraFocus.localPosition = new Vector3(local.x + shift, local.y - drop, 0f);
+                if (!HoldBattleFocus)
+                    cameraFocus.localPosition = new Vector3(local.x + shift, local.y - drop, 0f);
                 if (playerLight != null)
                     playerLight.gameObject.SetActive(playerMirror.Renderer.gameObject.activeSelf);
             }

@@ -335,7 +335,7 @@ namespace Rpg.Runtime
                 return new RpgMapCodexSummary(
                     RpgWorldMapId.EchoWell, 0, 0, 0, 0,
                     Array.Empty<string>(),
-                    "【图鉴考据】暂无危险区图鉴");
+                    RpgUiLocalization.Get("map.bestiary.summary.none", RpgUiLocalization.Chinese));
             }
 
             List<RpgMapDangerZoneDossier> dossiers = BuildMapDossiers(layout);
@@ -364,8 +364,10 @@ namespace Rpg.Runtime
             int total = dossiers.Count;
             int unstudied = Math.Max(0, total - studied);
             string summaryZh = unstudied > 0
-                ? "【图鉴考据】已考据 " + studied + "/" + total + "｜待考据 " + unstudied + " 项｜剩余盐银 +" + remainingSilver
-                : "【图鉴考据】已考据 " + studied + "/" + total + " · 本境异兽图鉴已全部收录";
+                ? string.Format(RpgUiLocalization.Get("map.bestiary.summary.progress", RpgUiLocalization.Chinese),
+                    studied, total, unstudied, remainingSilver)
+                : string.Format(RpgUiLocalization.Get("map.bestiary.summary.complete", RpgUiLocalization.Chinese),
+                    studied, total);
 
             return new RpgMapCodexSummary(
                 layout.MapId,

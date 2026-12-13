@@ -33,7 +33,10 @@ namespace Rpg.Runtime
         private readonly RectTransform _gradeBannerRect;
         private readonly Image _gradeBannerImage;
         private readonly Text _gradeBannerText;
-        private const string IntroFeedbackZh = "出发前核对疗伤、照明、战术信号与修桥整备状态。";
+        // This panel is authored in Chinese only for now: read the zh-Hans table
+        // whatever the current language, so the copy matches the service records.
+        private static string Copy(string key) => RpgUiLocalization.Get(key, RpgUiLocalization.Chinese);
+        private static string IntroFeedbackZh => Copy("map.expedition.readiness.intro");
         private readonly Text _feedbackText;
         private readonly Button _buyRecommendedButton;
         private readonly Button _refreshButton;
@@ -142,13 +145,13 @@ namespace Rpg.Runtime
             _buyRecommendedButton = CreateActionButton(
                 modal.transform, "BuyRecommendedSuppliesButton",
                 new Vector2(0.04f, 0.05f), new Vector2(0.46f, 0.13f),
-                "一键补购欠缺补给", _font,
+                Copy("map.expedition.readiness.buy_button"), _font,
                 () => { HandleBuyRecommendedClicked(); });
 
             _refreshButton = CreateActionButton(
                 modal.transform, "RefreshReadinessButton",
                 new Vector2(0.49f, 0.05f), new Vector2(0.72f, 0.13f),
-                "刷新评估", _font,
+                Copy("map.expedition.readiness.refresh_button"), _font,
                 () =>
                 {
                     if (!CanClick(_refreshButton))
@@ -162,7 +165,7 @@ namespace Rpg.Runtime
             _closeButton = CreateActionButton(
                 modal.transform, "CloseReadinessButton",
                 new Vector2(0.75f, 0.05f), new Vector2(0.96f, 0.13f),
-                "关闭整备单", _font,
+                Copy("map.expedition.readiness.close_button"), _font,
                 () =>
                 {
                     if (!CanClick(_closeButton))
@@ -310,10 +313,10 @@ namespace Rpg.Runtime
                     _supplyUseService);
 
             int balance = _bootstrapper.Driver.Facade.BountyAndSupply.SaltSilverBalance;
-            string prefix = IsPreviewingRemoteMap ? "【远征预检】" : "【启程整备核验】";
-            _headerText.text = prefix + _lastReport.MapDisplayNameZh +
-                               "｜盐银余额 " + balance +
-                               "｜未通捷径 " + _lastReport.LockedShortcutCount + " 处";
+            _headerText.text = string.Format(Copy(IsPreviewingRemoteMap
+                    ? "map.expedition.readiness.header_preview"
+                    : "map.expedition.readiness.header"),
+                _lastReport.MapDisplayNameZh, balance, _lastReport.LockedShortcutCount);
 
             _gradeBannerImage.color = ResolveGradeColor(_lastReport.Grade);
             _gradeBannerText.text = _lastReport.ChecklistSummaryZh;
@@ -325,18 +328,21 @@ namespace Rpg.Runtime
             float rowHeight = _isNarrowPortraitLayout ? 200f : 42f;
             float spacing = _isNarrowPortraitLayout ? 24f : 8f;
             SpawnCheckRow("Check_Healing", 0, rowHeight, spacing,
-                (_lastReport.HasHealingStock ? "[已备] " : "[欠缺] ") + "疗伤与干粮补给（止血纱布 / 行军干粮）",
+                CheckLabel(_lastReport.HasHealingStock, "map.expedition.readiness.check.healing"),
                 _lastReport.HasHealingStock);
             SpawnCheckRow("Check_Visibility", 1, rowHeight, spacing,
-                (_lastReport.HasVisibilityPrep ? "[已备] " : "[欠缺] ") + "夜间与浓雾照明准备（矿灯灯油或生效增益）",
+                CheckLabel(_lastReport.HasVisibilityPrep, "map.expedition.readiness.check.visibility"),
                 _lastReport.HasVisibilityPrep);
             SpawnCheckRow("Check_StealthFlare", 2, rowHeight, spacing,
-                (_lastReport.HasStealthOrFlarePrep ? "[已备] " : "[欠缺] ") + "潜行消声与盲区信号准备（防潮湿布 / 应急信号弹）",
+                CheckLabel(_lastReport.HasStealthOrFlarePrep, "map.expedition.readiness.check.stealth_flare"),
                 _lastReport.HasStealthOrFlarePrep);
             SpawnCheckRow("Check_ShortcutTools", 3, rowHeight, spacing,
-                (_lastReport.HasShortcutTools ? "[已备] " : "[欠缺] ") + "捷径与吊桥检修工具（便携修桥铁件或本境已全通）",
+                CheckLabel(_lastReport.HasShortcutTools, "map.expedition.readiness.check.shortcut_tools"),
                 _lastReport.HasShortcutTools);
         }
+
+        private static string CheckLabel(bool ready, string key) =>
+            Copy(ready ? "map.expedition.readiness.check_ready" : "map.expedition.readiness.check_missing") + Copy(key);
 
         public bool TryClickBuyRecommended()
         {
@@ -445,8 +451,8 @@ namespace Rpg.Runtime
             // context even when a remote preview still names the same destination.
             Refresh(_lastElapsedSeconds);
             _feedbackText.text = originChanged
-                ? "所在地区已变化，请核对新的整备单后再补购。"
-                : "存档已变化，请核对新的整备单后再补购。";
+                ? Copy("map.expedition.readiness.stale_region")
+                : Copy("map.expedition.readiness.stale_save");
             return true;
         }
 
@@ -466,7 +472,7 @@ namespace Rpg.Runtime
                     _bootstrapper, _lastElapsedSeconds, _supplyUseService);
             if (current.MapId != _lastReport.MapId)
             {
-                _feedbackText.text = "所在地区已变化，请核对新的整备单后再补购。";
+                _feedbackText.text = Copy("map.expedition.readiness.stale_region");
                 Refresh(_lastElapsedSeconds);
                 return false;
             }
@@ -480,7 +486,7 @@ namespace Rpg.Runtime
                 if (!displayed.Contains(rec[i]))
                 {
                     Refresh(_lastElapsedSeconds);
-                    _feedbackText.text = "推荐补给已变化，请核对新的整备单后再补购。";
+                    _feedbackText.text = Copy("map.expedition.readiness.stale_recommendations");
                     return false;
                 }
             }
@@ -488,7 +494,7 @@ namespace Rpg.Runtime
             RpgMapFieldBountyAndSupplyService shop = _bootstrapper.Driver.Facade.BountyAndSupply;
             if (rec.Count == 0)
             {
-                _feedbackText.text = "推荐补给已齐备，无需重复购买。";
+                _feedbackText.text = Copy("map.expedition.readiness.nothing_to_buy");
                 Refresh(_lastElapsedSeconds);
                 return true;
             }
@@ -510,13 +516,13 @@ namespace Rpg.Runtime
             if (bought > 0)
             {
                 _feedbackText.text = skipped == 0
-                    ? "已补购 " + bought + " 项推荐补给，整备状态已更新。"
-                    : "已补购 " + bought + " 项推荐补给，另有 " + skipped + " 项因盐银或库存不足未能购入。";
+                    ? string.Format(Copy("map.expedition.readiness.bought"), bought)
+                    : string.Format(Copy("map.expedition.readiness.bought_partial"), bought, skipped);
                 _bootstrapper.StatusHud.SyncFromDriver(_bootstrapper.Driver);
             }
             else
             {
-                _feedbackText.text = "盐银余额不足，暂无法补购推荐补给。";
+                _feedbackText.text = Copy("map.expedition.readiness.insufficient_silver");
             }
 
             Refresh(_lastElapsedSeconds);
