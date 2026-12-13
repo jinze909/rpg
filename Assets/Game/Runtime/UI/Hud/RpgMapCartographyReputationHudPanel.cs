@@ -111,8 +111,8 @@ namespace Rpg.Runtime
             var tabsGo = new GameObject("RegionTabs", typeof(RectTransform));
             tabsGo.transform.SetParent(modal.transform, false);
             _tabsRect = tabsGo.GetComponent<RectTransform>();
-            _tabsRect.anchorMin = new Vector2(0.04f, 0.79f);
-            _tabsRect.anchorMax = new Vector2(0.96f, 0.87f);
+            _tabsRect.anchorMin = new Vector2(0.04f, 0.70f);
+            _tabsRect.anchorMax = new Vector2(0.96f, 0.78f);
             _tabsRect.offsetMin = Vector2.zero;
             _tabsRect.offsetMax = Vector2.zero;
             _tabContainer = tabsGo.transform;
@@ -122,7 +122,7 @@ namespace Rpg.Runtime
             _summaryText = CreateText(
                 modal.transform,
                 "SummaryLabel",
-                new Vector2(0.04f, 0.51f), new Vector2(0.96f, 0.78f),
+                new Vector2(0.04f, 0.43f), new Vector2(0.96f, 0.69f),
                 _font, 16, TextAnchor.MiddleLeft,
                 new Color(0.84f, 0.92f, 0.96f, 1f));
 
@@ -130,7 +130,7 @@ namespace Rpg.Runtime
             rowsGo.transform.SetParent(modal.transform, false);
             _rowsRect = rowsGo.GetComponent<RectTransform>();
             _rowsRect.anchorMin = new Vector2(0.04f, 0.025f);
-            _rowsRect.anchorMax = new Vector2(0.96f, 0.495f);
+            _rowsRect.anchorMax = new Vector2(0.96f, 0.42f);
             _rowsRect.offsetMin = Vector2.zero;
             _rowsRect.offsetMax = Vector2.zero;
             _rowContainer = rowsGo.transform;
