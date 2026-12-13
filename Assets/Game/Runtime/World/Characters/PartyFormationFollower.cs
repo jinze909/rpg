@@ -24,6 +24,7 @@ namespace Rpg.Runtime
         private readonly float?[] lastCompanionHp = new float?[3];
         private readonly float[] companionHitUntil = new float[3];
         private readonly Color[] companionTints = new Color[3];
+        private readonly Vector2[] offsets = new Vector2[3];
         private static readonly Color CompanionHitTint = new Color(1f, 0.43f, 0.36f);
         private const float CompanionHitSeconds = 0.30f;
         private readonly GameObject[] actors = new GameObject[3];
@@ -91,7 +92,7 @@ namespace Rpg.Runtime
             RecordLeader();
             var art = RpgPixelArtManifest.LoadDefault();
             if (art == null)
-                throw new System.InvalidOperationException("The authored EchoWell companion art manifest is missing.");
+                throw new System.InvalidOperationException("The companion art manifest is missing.");
             riggerIdleSprite = art.RescueRiggerIdle;
             walkingSprite = art.RescueRiggerWalk1;
             attackSprite = art.RescueRiggerSideIdle;
@@ -110,6 +111,7 @@ namespace Rpg.Runtime
             GameObject actor = new GameObject(name);
             actor.SetActive(false);
             actor.transform.SetParent(parent, true);
+            offsets[index] = offset;
             actor.transform.position = LeaderPosition + WorldFormationOffset(offset);
             actor.transform.localScale = Vector3.one;
             var renderer = actor.AddComponent<SpriteRenderer>();
@@ -157,8 +159,7 @@ namespace Rpg.Runtime
             {
                 if (actors[i] == null)
                     continue;
-                actors[i].transform.position = checkpointAnchor + WorldFormationOffset(
-                    i == 2 ? config.ThirdFollowerOffset : config.SecondFollowerOffset);
+                actors[i].transform.position = checkpointAnchor + WorldFormationOffset(offsets[i]);
                 var renderer = followerRenderers[i];
                 if (renderer != null)
                     renderer.sprite = i == 2 ? hoodIdleSprite : riggerIdleSprite;
@@ -249,8 +250,7 @@ namespace Rpg.Runtime
                             : CombatVisualClock < companionStepUntil[i] ? walking : idle;
                     continue;
                 }
-                Vector3 goal = pathPosition + WorldFormationOffset(i == 2
-                    ? config.ThirdFollowerOffset : config.SecondFollowerOffset);
+                Vector3 goal = pathPosition + WorldFormationOffset(offsets[i]);
                 goal.z = 0f;
                 if (leaderRelocated)
                 {
