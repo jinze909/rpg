@@ -248,6 +248,11 @@ namespace Rpg.Tests.Editor
                     Assert.That(first.anchoredPosition, Is.EqualTo(new Vector2(-282f, -86f)));
                     Assert.That(second.anchoredPosition, Is.EqualTo(new Vector2(0f, -86f)));
                     Assert.That(first.rect.size, Is.EqualTo(new Vector2(272f, 46f)));
+                    var desktopCaption = first.GetComponentInChildren<Text>();
+                    Assert.That(desktopCaption.fontSize, Is.EqualTo(16));
+                    Assert.That(desktopCaption.resizeTextForBestFit, Is.True);
+                    Assert.That(desktopCaption.resizeTextMinSize, Is.EqualTo(14));
+                    Assert.That(desktopCaption.resizeTextMaxSize, Is.EqualTo(16));
                     Assert.That(view.Pager.PageText.fontSize, Is.EqualTo(18));
                     Assert.That(view.Heading.resizeTextMaxSize, Is.EqualTo(21));
                 }
@@ -286,15 +291,24 @@ namespace Rpg.Tests.Editor
                     Is.EqualTo(270f - 92f * row++));
                 var label = button.GetComponentInChildren<Text>();
                 Assert.That(label.text, Is.Not.Empty);
+                Assert.That(label.fontSize, Is.EqualTo(view.Body.fontSize));
+                Assert.That(label.fontSize, Is.EqualTo(36));
+                Assert.That(label.resizeTextForBestFit, Is.False);
                 var settings = label.GetGenerationSettings(label.rectTransform.rect.size);
-                settings.fontSize = label.resizeTextMaxSize;
+                settings.fontSize = label.fontSize;
                 settings.resizeTextForBestFit = false;
+                settings.horizontalOverflow = HorizontalWrapMode.Overflow;
                 settings.verticalOverflow = VerticalWrapMode.Overflow;
                 settings.scaleFactor = 1f;
                 using (var generator = new TextGenerator())
+                {
+                    Assert.That(generator.GetPreferredWidth(label.text, settings),
+                        Is.GreaterThan(0f).And.LessThanOrEqualTo(label.rectTransform.rect.width + 0.5f),
+                        $"Full-size caption for {button.name} must fit without clipping on the portrait row.");
                     Assert.That(generator.GetPreferredHeight(label.text, settings),
                         Is.GreaterThan(0f).And.LessThanOrEqualTo(label.rectTransform.rect.height + 0.5f),
                         $"Full-size caption for {button.name} must fit on the portrait row.");
+                }
                 priorBottom = boxBottom;
             }
         }
