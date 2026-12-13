@@ -384,13 +384,13 @@ namespace Rpg.Tests.Editor
                 {
                     // Capture must not pin later CPU-side projections to the
                     // photographed desk while the story moves to another location.
-                    Camera live = world.WorldCamera;
-                    Vector3 restoredPosition = live.transform.position;
+                    Camera captureCamera = world.WorldCamera;
+                    Vector3 restoredPosition = captureCamera.transform.position;
                     try
                     {
-                        live.transform.position = restoredPosition + new Vector3(1.25f, -0.75f, 0f);
-                        Vector3 center = live.WorldToViewportPoint(
-                            live.transform.position + live.transform.forward * 5f);
+                        captureCamera.transform.position = restoredPosition + new Vector3(1.25f, -0.75f, 0f);
+                        Vector3 center = captureCamera.WorldToViewportPoint(
+                            captureCamera.transform.position + captureCamera.transform.forward * 5f);
                         Assert.That(center.x, Is.EqualTo(0.5f).Within(0.002f),
                             "Story capture must not retain a stale Pixel Perfect view matrix on X.");
                         Assert.That(center.y, Is.EqualTo(0.5f).Within(0.002f),
@@ -398,7 +398,7 @@ namespace Rpg.Tests.Editor
                     }
                     finally
                     {
-                        live.transform.position = restoredPosition;
+                        captureCamera.transform.position = restoredPosition;
                     }
                 }
                 // The old body preference is still available on desktop. For the controlled
