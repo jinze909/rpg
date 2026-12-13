@@ -333,10 +333,24 @@ namespace Rpg.Tests.Editor
                         Is.LessThanOrEqualTo(body.rectTransform.rect.height + 0.5f),
                         "Enlarged body must not overflow into the footer on page " + i + suffix);
                     if (!view.Pager.HasMorePages) break;
-                    Assert.That(buttons[3].gameObject.activeSelf, Is.False,
-                        "Enlarging the text must not expose the resolution before its last page.");
+                    // The pager holds its choices with a CanvasGroup, not
+                    // by deactivating their GameObjects. In EditMode the
+                    // group keeps its interactable flag for other direct
+                    // tests; no early choice may be visible or take a pointer.
+                    Assert.That(view.Pager.ChoiceAlpha, Is.Zero,
+                        "Enlarging the story must leave early choices invisible.");
+                    foreach (var choice in buttons)
+                    {
+                        var group = choice.GetComponent<CanvasGroup>();
+                        Assert.That(group, Is.Not.Null, choice.name);
+                        Assert.That(group.alpha, Is.Zero, choice.name);
+                        Assert.That(group.blocksRaycasts, Is.False, choice.name);
+                    }
+                    Assert.That(view.Pager.NextButton.gameObject.activeInHierarchy, Is.True);
                     view.Pager.NextButton.onClick.Invoke();
                 }
+                Assert.That(view.Pager.PageIndex, Is.EqualTo(portraitPages - 1));
+                Assert.That(view.Pager.ChoiceAlpha, Is.EqualTo(1f));
                 Assert.That(view.Pager.FullText, Is.EqualTo(immutableCopy));
                 Assert.That(view.Pager.IsReading, Is.False);
 

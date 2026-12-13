@@ -236,6 +236,8 @@ namespace Rpg.Tests.Editor
                 var hud = route.Hud;
                 Assert.That(hud.InvestigateButton.gameObject.activeSelf, Is.False);
                 Assert.That(route.AtFerry, Is.False);
+                Assert.That(route.HasTroupe, Is.False,
+                    "The troupe played its one night between M02 and M03 (ST01PlaybillDetourTests).");
                 // Take the southern bridge. The case is still hidden at midspan.
                 map.ProcessInputFrame(new RpgMapInputFrame { Move = Vector2.down }, 0.5f);
                 var west = new RpgMapInputFrame { Move = Vector2.left };
@@ -324,153 +326,6 @@ namespace Rpg.Tests.Editor
             }
         }
 
-        [UnityTest]
-        public IEnumerator WhiteReedBackstageWritesOnlyDepartureAndReturnsThroughTheMap()
-        {
-            EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
-            yield return new EnterPlayMode(expectDomainReload: true);
-            yield return null;
-            yield return SlipBackstageAfterReload();
-            yield return new ExitPlayMode();
-        }
-
-        // ST-01's first encounter (SCENE_SCRIPT_ST01.md section 一) from the
-        // stage door on White Reed Plain, east of the ferry: the talk route.
-        private static IEnumerator SlipBackstageAfterReload()
-        {
-            yield return LoadBootstrap();
-            string language = RpgUiLocalization.Language;
-            var root = new GameObject("White Reed backstage");
-            var run = new CampaignRun();
-            try
-            {
-                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
-                yield return ReachLedger(root.transform, run);
-                var entry = run.Entry;
-                var ledger = entry.CommandHub.LedgerHost.ActiveView;
-                var regional = entry.CommandHub.RegionalHub;
-                Assert.That(ST01RegionalStoryFacts.TryResetForNewGame(run.Write), Is.True);
-                int settled = regional.CountSettledStories();
-                Assert.That(regional.IsStoryAvailable(ReturnRegionalStoryId.ST01WhiteReedBackstage), Is.True);
-                run.Writes.Clear();
-                ledger.DepartureButton.onClick.Invoke();
-                yield return null;
-
-                var map = entry.ActiveMap;
-                var route = map.CampaignRoute;
-                var hud = route.Hud;
-                var stopLabel = hud.InvestigateButton.GetComponentInChildren<Text>(true);
-                Assert.That(hud.InvestigateButton.gameObject.activeSelf, Is.False);
-                Assert.That(route.AtWhiteReedTroupe, Is.False);
-                // South bridge, then up the plain to the stage door.
-                WalkUntil(map, new RpgMapInputFrame { Move = Vector2.down },
-                    () => route.Position.y <= 15.6f, 2f);
-                var west = new RpgMapInputFrame { Move = Vector2.left };
-                WalkUntil(map, west, () => route.Position.x <= 22f, 8f);
-                Assert.That(route.AtWhiteReedTroupe, Is.False, "The road below the door is not backstage.");
-                Assert.That(hud.InvestigateButton.gameObject.activeSelf, Is.False);
-                WalkUntil(map, new RpgMapInputFrame { Move = Vector2.up }, () => route.AtWhiteReedTroupe, 3f);
-                Assert.That(route.Position.y, Is.GreaterThan(23f), "The prompt appears only inside the alcove.");
-                Assert.That(route.AtFerry, Is.False);
-                Assert.That(hud.InvestigateButton.isActiveAndEnabled, Is.True);
-                Assert.That(stopLabel.text, Does.StartWith("溜进戏班后台"));
-                Vector2 door = route.Position;
-                hud.LayoutForViewportAspect(16f / 9f);
-                hud.WorldCamera.Render();
-                RpgFrameCapture.CaptureOverlayCanvasAt(hud.Canvas, "campaign-st01-backstage-door-zh", 960, 540);
-                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
-                Assert.That(stopLabel.text, Does.StartWith("Slip backstage"));
-                hud.WorldCamera.Render();
-                RpgFrameCapture.CaptureOverlayCanvasAt(hud.Canvas, "campaign-st01-backstage-door-en", 960, 540);
-                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
-
-                map.ProcessInputFrame(new RpgMapInputFrame { InteractPressed = true }, 0.016f);
-                Assert.That(entry.ActiveMode, Is.EqualTo(ReturnCampaignEntryMode.RegionalStory));
-                Assert.That(RpgInputAdapter.IsUiContextActive, Is.True);
-                Assert.That(hud.Canvas.gameObject.activeInHierarchy, Is.False);
-                var view = regional.ActiveST01WhiteReedHost.ActiveView;
-                Assert.That(view, Is.Not.Null);
-                Assert.That(view.Body.text, Does.Contain("诸位看官"));
-                Assert.That(view.LeaveButton.isActiveAndEnabled, Is.True, "Leaving is open before the choice.");
-                map.ProcessInputFrame(west, 1f);
-                Assert.That(route.Position, Is.EqualTo(door));
-                var storyCanvas = view.Panel.GetComponentInParent<Canvas>();
-                hud.LayoutCaseForViewportAspect(view, 16f / 9f);
-                hud.WorldCamera.Render();
-
-                ReadThenChoose(view, view.WastebasketButton);
-                view.Pager.FinishAll();
-                RpgFrameCapture.CaptureOverlayCanvasAt(storyCanvas, "campaign-st01-drafts-zh", 960, 540);
-                ReadThenChoose(view, view.RehearsalBookButton);
-                ReadThenChoose(view, view.LedgerButton);
-                Assert.That(view.Session.Phase, Is.EqualTo(ST01WhiteReedPhase.HearLiuLingAndLiuMan));
-                ReadThenChoose(view, view.AskLiuManButton);
-                Assert.That(view.Body.text, Does.Contain("借伞人").And.Not.Contain("船票"),
-                    "Liu Man has not seen the ticket when she is asked.");
-                ReadThenChoose(view, view.AskLiuLingButton);
-                Assert.That(view.Session.Phase, Is.EqualTo(ST01WhiteReedPhase.DecideDeparture));
-                Assert.That(run.Writes, Is.Empty, "Looking and listening is not a decision.");
-                view.Pager.FinishAll();
-                RpgFrameCapture.CaptureOverlayCanvasAt(storyCanvas, "campaign-st01-departure-zh", 960, 540);
-                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
-                view.Pager.FinishAll();
-                Assert.That(view.Body.text, Does.Contain("Talk it out").And.Contain("A Shao"));
-                RpgFrameCapture.CaptureOverlayCanvasAt(storyCanvas, "campaign-st01-departure-en", 960, 540);
-                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
-
-                ReadThenChoose(view, view.TalkItOutButton);
-                Assert.That(view.LeaveButton.gameObject.activeSelf, Is.False, "No backing out after the choice.");
-                view.Pager.FinishAll();
-                Assert.That(view.Body.text, Does.Contain("没有人吵").And.Contain("喊退票"));
-                RpgFrameCapture.CaptureOverlayCanvasAt(storyCanvas, "campaign-st01-curtain-zh", 960, 540);
-                ReadThenChoose(view, view.PassPropButton);
-                ReadThenChoose(view, view.WhisperLineButton);
-                Assert.That(run.Writes, Is.Empty, "Nothing is saved before Liu Ling steps in.");
-                ReadThenChoose(view, view.SettleRefundButton);
-                Assert.That(view.IsDisposed, Is.False, "The farewell must be readable after commit.");
-                Assert.That(view.Session.Phase, Is.EqualTo(ST01WhiteReedPhase.Completed));
-                Assert.That(run.Writes, Is.EqualTo(new[]
-                {
-                    ST01RegionalStoryFacts.DepartureChoiceKey, ST01RegionalStoryFacts.DepartureConfirmedKey
-                }), "The departure choice, then its commit marker, each once. No other writes.");
-                Assert.That(ST01RegionalStoryFacts.TryRead(run.Read, out ST01RegionalOutcome saved), Is.True);
-                Assert.That(saved.Departure, Is.EqualTo(ST01DepartureChoice.TalkTogether));
-                Assert.That(saved.Theater.HasValue, Is.False);
-                view.Pager.FinishAll();
-                Assert.That(view.Body.text, Does.Contain("先给我个准话").And.Contain("去镜湾的船天亮前开"));
-                RpgFrameCapture.CaptureOverlayCanvasAt(storyCanvas, "campaign-st01-farewell-zh", 960, 540);
-                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
-                view.Pager.FinishAll();
-                Assert.That(view.Body.text, Does.Contain("tell me straight first")
-                    .And.Contain("The boat for Jingwan leaves before dawn."));
-                RpgFrameCapture.CaptureOverlayCanvasAt(storyCanvas, "campaign-st01-farewell-en", 960, 540);
-                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
-                ReadThenChoose(view, view.BackToPlainButton);
-                yield return null;
-                Assert.That(entry.ActiveMode, Is.EqualTo(ReturnCampaignEntryMode.CampaignMap));
-                Assert.That(hud.Canvas.gameObject.activeInHierarchy, Is.True);
-                Assert.That(RpgInputAdapter.IsWorldMapContextActive, Is.True);
-                Assert.That(route.Position, Is.EqualTo(door));
-                Assert.That(route.AtWhiteReedTroupe, Is.True);
-                Assert.That(hud.InvestigateButton.gameObject.activeSelf, Is.False, "The encounter is settled.");
-                Assert.That(regional.CountSettledStories(), Is.EqualTo(settled));
-                Assert.That(run.Writes.Count, Is.EqualTo(2));
-                run.Writes.Clear();
-                hud.ReturnButton.onClick.Invoke();
-                Assert.That(run.Writes, Is.EquivalentTo(new[] { "rpg.story.map.white-reed.footing" }));
-                Assert.That(entry.ActiveMode, Is.EqualTo(ReturnCampaignEntryMode.StoryLedger));
-                ledger.DepartureButton.onClick.Invoke();
-                Assert.That(entry.ActiveMap.CampaignRoute.AtWhiteReedTroupe, Is.True);
-                Assert.That(entry.ActiveMap.CampaignRoute.Hud.InvestigateButton.gameObject.activeSelf, Is.False);
-            }
-            finally
-            {
-                run.Scene?.Dispose();
-                Object.Destroy(root);
-                RpgUiLocalization.SetLanguage(language);
-            }
-        }
-
         // Walk in small steps until the road says we are there, so the test
         // follows the map's real walkable tiles rather than fixed timings.
         private static void WalkUntil(RpgMapPlayModeController map, RpgMapInputFrame frame,
@@ -481,13 +336,6 @@ namespace Rpg.Tests.Editor
                 map.ProcessInputFrame(frame, dt);
             Assert.That(done(), Is.True,
                 $"Walking {frame.Move} for up to {maxSeconds}s stopped at {map.CampaignRoute.Position}.");
-        }
-
-        private static void ReadThenChoose(ST01WhiteReedBackstageView view, Button choice)
-        {
-            view.Pager.FinishAll();
-            Assert.That(choice.isActiveAndEnabled && choice.IsInteractable(), Is.True, choice.name);
-            choice.onClick.Invoke();
         }
 
         private static void ReadThenChoose(RC01ChenYanView view, Button choice)
