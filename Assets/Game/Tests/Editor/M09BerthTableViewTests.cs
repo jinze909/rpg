@@ -271,6 +271,7 @@ namespace Rpg.Tests.Editor
             var root = new GameObject("M09 berth table input lock");
             var values = new Dictionary<string, int>();
             SeedVerifiedM07(values);
+            values[M02OfficialDockFacts.LivingRegistrationStampedKey] = 1;
             Func<string, int> read = Reader(values);
             Action<string, int> write = (key, value) => values[key] = value;
             M09BerthTableView view = null;
@@ -340,6 +341,7 @@ namespace Rpg.Tests.Editor
             var root = new GameObject("M09 view absent shen");
             var values = new Dictionary<string, int>();
             SeedVerifiedM07(values);
+            values[M02OfficialDockFacts.LivingRegistrationStampedKey] = 1;
             Func<string, int> read = Reader(values);
             Action<string, int> write = (k, v) => values[k] = v;
             string previousLanguage = RpgUiLocalization.Language;

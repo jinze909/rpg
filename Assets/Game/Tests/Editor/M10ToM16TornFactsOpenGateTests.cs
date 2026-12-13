@@ -61,9 +61,7 @@ namespace Rpg.Tests.Editor
             Assert.That(winch.TryTestLift(), Is.True);
             Assert.That(M08WorkshopDepositFacts.TryConfirm(winch, read, write), Is.True);
             Assert.That(M08FirstWorldNoticeFacts.TryRecord(true, read, write), Is.True);
-            Assert.That(M09BerthTableFacts.TryRecord(new M09BerthTableRecord(
-                20, 23, M09BerthExchangeFlags.HanQiaoCivilianVoyage,
-                false, false), read, write), Is.True);
+            M09SplitCommitTestFacts.SeedStampedHanQiaoTable(read, write);
         }
 
         [Test]
