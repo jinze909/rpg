@@ -108,6 +108,9 @@ namespace Rpg.Runtime
 
             bool shenPresent = shenLiPresent();
             bool debtKnown = qiDebtAlreadyKnown();
+            if (!M02OfficialDockFacts.TryReadEffective(
+                    getInt, out bool officialRegistrationEffective))
+                return false;
             // A live reader can retire the host or replace the voyage before
             // the view exists. Never publish that stale negotiation.
             if (disposed || parent == null ||
@@ -119,12 +122,16 @@ namespace Rpg.Runtime
             // fee reader. Keep the candidate private until that callback and
             // the final live checks have completed.
             var created = new M09BerthTableSession(
-                available, waiting, shenPresent, debtKnown);
+                available, waiting, shenPresent, debtKnown, officialRegistrationEffective);
             var createdView = new M09BerthTableView(parent, created, ConfirmTable,
                 shipwrightFeePaidInWorld: shipwrightFeePaidInWorld);
             bool published = false;
             try
             {
+                if (!M02OfficialDockFacts.TryReadEffective(
+                        getInt, out bool currentOfficialRegistrationEffective) ||
+                    currentOfficialRegistrationEffective != officialRegistrationEffective)
+                    return false;
                 if (disposed || parent == null || createdView.IsDisposed ||
                     !atSecondBatchTable() || disposed || parent == null ||
                     getInt(M05LandingFacts.ArrivalSequenceKey) != arrivalSequence ||
@@ -163,7 +170,17 @@ namespace Rpg.Runtime
 
         private bool LiveSceneStillMatches()
         {
-            return !disposed && atSecondBatchTable() && session != null &&
+            if (session == null)
+                return false;
+            // Only a selected Han Qiao voyage depends on this upstream paper.
+            // A later unrelated registration change must not block other deals.
+            if (session.OfficialLivingRegistrationRequired &&
+                (!M02OfficialDockFacts.TryReadEffective(
+                    getInt, out bool currentOfficialRegistrationEffective) ||
+                 !currentOfficialRegistrationEffective))
+                return false;
+
+            return !disposed && atSecondBatchTable() &&
                 openedArrivalSequence.HasValue &&
                 getInt(M05LandingFacts.ArrivalSequenceKey) == openedArrivalSequence.Value &&
                 shenLiPresent() == session.ShenLiPresent &&

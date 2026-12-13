@@ -20,6 +20,7 @@ namespace Rpg.Runtime
         private readonly Func<int> observedHouseholdSize;
         private readonly Func<int, bool> confirmActuallyBoarded;
         private readonly Func<M09EastShoreNightCrossingSession, bool> commitVerifiedOutcome;
+        private readonly Func<bool> shenLiPresentAtJetty;
         private readonly Func<string, int> getInt;
         private readonly Action<string, int> setInt;
         // An otherwise identical replayed voyage is a different M05 arrival;
@@ -55,7 +56,8 @@ namespace Rpg.Runtime
             Func<int, bool> confirmActuallyBoarded,
             Func<M09EastShoreNightCrossingSession, bool> commitVerifiedOutcome,
             Func<string, int> getInt,
-            Action<string, int> setInt)
+            Action<string, int> setInt,
+            Func<bool> shenLiPresentAtJetty = null)
         {
             this.parent = parent ?? throw new ArgumentNullException(nameof(parent));
             this.nightFerryReady = nightFerryReady ??
@@ -68,6 +70,7 @@ namespace Rpg.Runtime
                 throw new ArgumentNullException(nameof(confirmActuallyBoarded));
             this.commitVerifiedOutcome = commitVerifiedOutcome ??
                 throw new ArgumentNullException(nameof(commitVerifiedOutcome));
+            this.shenLiPresentAtJetty = shenLiPresentAtJetty;
             this.getInt = getInt ?? throw new ArgumentNullException(nameof(getInt));
             this.setInt = setInt ?? throw new ArgumentNullException(nameof(setInt));
         }
@@ -119,6 +122,15 @@ namespace Rpg.Runtime
                 disposed || parent == null)
                 return false;
 
+            // Capture the scene's party state once for this roll call. A later
+            // party change cannot rewrite who asked Ruiya after the scene opened.
+            bool shenLiPresent = shenLiPresentAtJetty != null &&
+                shenLiPresentAtJetty();
+            if (disposed || parent == null || !nightFerryReady() ||
+                !RuiyaStillUnsettled() ||
+                getInt(M05LandingFacts.ArrivalSequenceKey) != arrivalSequence)
+                return false;
+
             openedArrivalSequence = arrivalSequence;
             openedAvailableBerths = berths;
             openedHouseholdSize = household;
@@ -128,7 +140,8 @@ namespace Rpg.Runtime
                 session,
                 household,
                 TryVerifyActualBoarding,
-                HandleCompleted);
+                HandleCompleted,
+                shenLiPresent);
             return true;
         }
 
