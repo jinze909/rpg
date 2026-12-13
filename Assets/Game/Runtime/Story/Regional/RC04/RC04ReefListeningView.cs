@@ -162,9 +162,6 @@ namespace Rpg.Runtime
             pager.Sync();
         }
 
-        private static string Copy(string key, bool chinese) =>
-            RpgUiLocalization.Get(key, chinese ? RpgUiLocalization.Chinese : RpgUiLocalization.English);
-
         private static void SetRect(RectTransform rect, float x, float y, float width, float height)
         {
             rect.anchoredPosition = new Vector2(x, y);
@@ -185,6 +182,11 @@ namespace Rpg.Runtime
                 pager.Sync();
         }
 
+        // M9: copy lives in tools/localization/strings/rc04_reef.json and the saved
+        // "Rpg UI" tables. Callers pass the language so tests can read either one.
+        private static string Copy(string key, bool chinese) =>
+            RpgUiLocalization.Get(key, chinese ? RpgUiLocalization.Chinese : RpgUiLocalization.English);
+
         private void RefreshContent()
         {
             bool zh = RpgUiLocalization.Language == RpgUiLocalization.Chinese;
@@ -197,22 +199,22 @@ namespace Rpg.Runtime
             slowEchoButton.interactable = false;
             fastEchoButton.interactable = false;
             approachButton.interactable = false;
-            heading.text = Copy("rc04.reef.listening.title", zh);
+            heading.text = Copy("rc04.reef_listening.title", zh);
 
             if (session.IsResolved)
             {
-                body.text = Copy("rc04.reef.listening.resolved", zh);
+                body.text = Copy("rc04.reef_listening.resolved", zh);
                 return;
             }
             if (delivered)
             {
-                body.text = Copy("rc04.reef.listening.delivered", zh);
+                body.text = Copy("rc04.reef_listening.delivered", zh);
                 return;
             }
             if (session.TidalWindowLocated)
             {
-                body.text = Copy("rc04.reef.listening.located", zh);
-                approachLabel.text = Copy("rc04.reef.listening.choice.approach", zh);
+                body.text = Copy("rc04.reef_listening.tide_found", zh);
+                approachLabel.text = Copy("rc04.reef_listening.choice.approach", zh);
                 approachButton.gameObject.SetActive(true);
                 approachButton.interactable = !requesting;
                 if (!requesting)
@@ -225,21 +227,21 @@ namespace Rpg.Runtime
             switch (round)
             {
                 case 1:
-                    prompt = Copy("rc04.reef.listening.round1", zh);
+                    prompt = Copy("rc04.reef_listening.round.first", zh);
                     break;
                 case 2:
-                    prompt = Copy("rc04.reef.listening.round2", zh);
+                    prompt = Copy("rc04.reef_listening.round.second", zh);
                     break;
                 default:
-                    prompt = Copy("rc04.reef.listening.round3", zh);
+                    prompt = Copy("rc04.reef_listening.round.third", zh);
                     break;
             }
             string correction = lastPickedMimic
-                ? Copy("rc04.reef.listening.correction", zh)
+                ? Copy("rc04.reef_listening.correction", zh)
                 : "";
             body.text = correction + prompt;
-            slowEchoLabel.text = Copy("rc04.reef.listening.choice.slow", zh);
-            fastEchoLabel.text = Copy("rc04.reef.listening.choice.fast", zh);
+            slowEchoLabel.text = Copy("rc04.reef_listening.choice.slow", zh);
+            fastEchoLabel.text = Copy("rc04.reef_listening.choice.fast", zh);
             slowEchoButton.gameObject.SetActive(true);
             fastEchoButton.gameObject.SetActive(true);
             slowEchoButton.interactable = true;
