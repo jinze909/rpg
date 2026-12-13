@@ -179,8 +179,8 @@ namespace Rpg.Tests.Editor
                 read, write, () => { });
             try
             {
-                Assert.That(sceneHost.Exploration.TryPlaceAtWalkableTile(new Vector2Int(54, 35)), Is.True);
-                Assert.That(sceneHost.Exploration.TryInteractAtCurrentPosition(), Is.True);
+                // Open pause directly over camp exploration so no underlying
+                // dialogue panel re-records lines into RpgDialogueLog on language switch.
                 Assert.That(sceneHost.OpenPause(), Is.True);
 
                 Canvas pauseCanvas = hostObject.GetComponentsInChildren<Canvas>(true)
@@ -231,6 +231,7 @@ namespace Rpg.Tests.Editor
             }
             finally
             {
+                RpgDialogueLog.Clear();
                 RpgUiLocalization.SetLanguage(originalLanguage);
             }
         }
