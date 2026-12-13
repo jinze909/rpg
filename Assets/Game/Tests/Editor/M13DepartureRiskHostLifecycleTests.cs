@@ -101,6 +101,40 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void RetirementDuringLivePreparationVerificationCannotConfirmLocalState()
+        {
+            var root = new GameObject("M13 retired preparation verification");
+            var values = new Dictionary<string, int>();
+            M13DepartureRiskHost host = null;
+            bool livePreparationComplete = false;
+            bool retire = false;
+            try
+            {
+                host = new M13DepartureRiskHost(root.transform, () => true, () =>
+                {
+                    if (retire) host.Dispose();
+                    return livePreparationComplete;
+                }, () => true, Reader(values), (key, value) => values[key] = value);
+                Assert.That(host.TryOpen(), Is.True);
+                var view = host.ActiveView;
+                livePreparationComplete = true;
+                retire = true;
+
+                Assert.DoesNotThrow(() => view.CompletePrepButton.onClick.Invoke());
+                Assert.That(host.IsDisposed, Is.True);
+                Assert.That(host.ActiveView, Is.Null);
+                Assert.That(host.Session.SafetyPreparationComplete, Is.False);
+                Assert.That(host.IsDeparted, Is.False);
+                Assert.That(values.ContainsKey(M13DepartureRiskFacts.DepartureConfirmedKey), Is.False);
+            }
+            finally
+            {
+                host?.Dispose();
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
         public void RetirementDuringWarningProofCannotDeliverStaleWarning()
         {
             var root = new GameObject("M13 retired warning proof");
