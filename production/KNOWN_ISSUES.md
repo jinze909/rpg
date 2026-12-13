@@ -96,6 +96,14 @@
 - 手机竖屏字号（2026-12-12）。竖屏 320×800 下 S00 与 M00 的逻辑画布是 960×2400，字只有三分之一大小。现在宽高比不超过 0.60 时（与 M12、M01 的手机判断相同），S00 的旁白、提示、三个回答、继续按钮、章节牌、「返回入口」「跳到临潮纪念日」和对话翻页键「▼ 1/5」都用 30 号字（标题 40 号），对话框贴底、回答排在框上方；M00 纪念广场的故事框、名牌、旁白、舞台台词、选项、章节卡和右上角目标牌也用 30 号字（标题 40 号，操作提示 24 号），故事框不压广场人物。横屏与平板竖屏保持原样。同时修了两个顺带发现的问题：S00 章节牌的底色块不跟着边框缩放，横屏和竖屏都多出一道框（现在只有一道）；竖屏 30 号的「▼ 1/5」比按钮内高还高，被 Unity 整行截掉，按钮看起来是空的。测试：`WhitewaterPreludeTests.S00PhoneLayoutGivesEveryControlRoomFor30ptType`、`WhitewaterRescueChoiceInputTests` 的竖屏字号与翻页键文字断言、`M00MemorialSquareTests` 的 `AssertPhoneHud`；截图 `s00-phone-roll-call-answers-{en,zh}`、`s00-replay-corner-controls-{en,zh}-portrait`、`m00-memorial-square-choices-phone`、`m00-objective-screen-corner-{en,zh}-portrait` 都打开看过。M00 #2543 合入 `2b122c98`（候选 `e1385a95`，[Run 49024566894](https://github.com/jinze909/rpg/actions/runs/49024566894)），S00 #2542 合入 `cb98afbd`（候选 `76eaa879`，[Run 49024589648](https://github.com/jinze909/rpg/actions/runs/49024589648)）；两次都是验证期间 dev 又前进，按规则用合并提交落地。
 - 未做。界面缩放与字号设置（这次只记录，没有做），以及 1440p（2.67 倍）等非整数倍下的像素字体笔画均匀性。手机竖屏下 S00 与 M00 的暂停面板、世界里的人名与地名标签仍是原大小（三分之一），这次没改。另：S00 进行中切换语言时，只有「返回入口」和「跳到临潮纪念日」两个按钮立即换字，章节牌和当前这句旁白要到重新进入 S00 才换（截图里中文版因此改为切换语言后重新打开 S00 再拍）。S00 对话框的继续按钮在被选中时，界面皮肤的菱形光标压在按钮文字「▼ 1/5」的三角上，看起来像「▶▼」，属于皮肤光标与按钮文字的间距问题，未改。
 
+## DISPLAY-002 · 临潮等舞台场景的截图像素发软（2026-12-13）
+
+- 类型与状态。证据缺口；目前的证据指向截图方法，不像玩家画面的问题。
+- 证据。[Run 49062004117](https://github.com/jinze909/rpg/actions/runs/49062004117)（`601e117b`）的 960×540 剧情截图里，按 3×3 像素块统计“块内颜色一致”的比例：M04 码头、M05 赤盐港、M06 矿营约 0.95–0.98（整数倍放大、边缘锐利）；走 `RpgStageWorld` 的临潮与 S00 场景只有 0.11–0.36（如 `m00-linchao-stage-overview`、`m02-linchao-expanded-*`、`s00-world-bridge-overview`），边缘出现 7 个屏幕像素的渐变，更接近双线性插值。两类截图走不同的截取路径：舞台场景用 `RpgFrameCapture.CaptureWorldWithCanvas`（停用 Pixel Perfect、直接按 3 倍正交尺寸渲染到 960×540 RT），M04–M06 用各自的 GameView 截取。贴图、图集和运行时切图都是 Point 过滤，管线 MSAA 关闭、渲染缩放 1。
+- 对照。同一次运行里，开着 Pixel Perfect 截取的舞台场景是锐利的：`RpgFrameCapture.CaptureWorldWithNativePixelCrop` 截的 M02 夜访齐雀 `m02-qi-que-night-native-landscape-640x360`（2 倍）按 2×2 块统计为 0.97，竖屏 `m02-qi-que-night-native-fill-320x800`（1 倍）为 0.98。所以发软多半出在 `CaptureWorldWithCanvas` 停用 Pixel Perfect 后的渲染，而不是舞台本身；临潮白天场景还没有开着 Pixel Perfect 的截图可对照。
+- 影响。如果玩家画面也是这样，临潮（M00–M02、M08）和 S00 的像素画会比 M04–M06 糊，违背 M8 像素风。
+- 下一步。给临潮白天场景补一张 `CaptureWorldWithNativePixelCrop` 截图确认；确认后改 `CaptureWorldWithCanvas`，让剧情截图和玩家看到的一样锐利，以免以后据此误判画质。`RpgStageWorld.cs`、`RpgStageWalk.cs` 当时由其他会话在改，本线程未动。
+
 ## STORY-VOICE-002 · 终章结算画面玩家看不到
 
 - 类型与状态。表现缺口，已修复并验收（M16 #1994 合入 `0f19314397d84ca23c163c033ebf3ef504363936`；M15 #2053 合入 `f4ecd29e58442b639c4f941809230ad02c164545`）。
@@ -121,7 +129,7 @@
 - 截图小问题已修。T4 中文三行标题框收进 64 个单位高，下沿在桥栏上方；切换语言时伤害飘字随之换字体；主角伤害飘字在横屏位于主角卡上方，不压血条，竖屏从敌人卡行上方的水面升起；HP 条在布局变化（如 16:9 换竖屏）后按比例重排，不再伸出卡片；胜利时倒下敌人的血条为空。
 - 截图检查（f767fe13，Unity ORK P0 通过）。中英文 × 16:9 与竖屏（960×2400，即 320×800 放大 3 倍）各 18 张，覆盖 T1、T2（举盾“新”标签）、T4（稳缆“新”标签和三行标题）、T5 蓄力、T6 重刺、胜利、失败重试，全部打开看过。
 - 敌人卡伤害飘字（2026-12-12 修复，分支 `codex/pending/s00-enemy-card-float-position`）。原先飘字从卡片左侧升起：最早压住名字，#2461 挪进左侧头像栏后又压住头像、“-”号伸出卡片左边框。现在飘字在卡片右下角、HP 条右侧的一栏里升起：意图行和 HP 条在这栏之前结束，名字行保持全宽，飘字始终在名字行下方、卡片下沿上方，不压名字、意图、HP 条和头像。只改表现，ORK 结算不变。EditMode `WhitewaterDefenseEncounterTests.S00EnemyDamageCueRisesBesideTheHpBarClearOfNameBarAndPortrait` 按实际字形墨迹（加描边）检查 -4、-10、-99 在中英文和 16:9、320×800、9:16、4:3、21:9、32:9 下整段上升过程；录屏走查在 T1 命中后截 `s00-tutorial-enemy-damage-rising-{zh,en}[-portrait]` 四张（飘字定在 0.9 秒上升过程的 0.3 秒处），每张截图时断言飘字在名字下、HP 条和意图右侧、卡片内；四张都打开看过。#2531 合入 `5087fdf4`，候选 `b901f2ba` 同 SHA 通过 Unity ORK P0（[Run 49015265328](https://github.com/jinze909/rpg/actions/runs/49015265328)）。
-- 仍开着。金色出手边框只持续约 0.6 秒，截图都在玩家选指令时拍，所以没有截图证据，只有 EditMode 测试。
+- 金色出手提示的截图证据。候选新增 `WhitewaterRescueChoiceInputTests.CaptureEnemyActingCue`：等待真实 ORK 敌方动作点亮卡片，再在同一帧断言对应卡片与头顶意图牌的金色粗边，并捕获中英文 × 横屏/竖屏画面。结论以该候选 SHA 的 Unity ORK P0 为准；真人可读性仍未知。
 - 竖屏取景已改（[PR #2451](https://github.com/jinze909/rpg/pull/2451)，2026-12-12，Unity ORK P0 在 044499e8 通过，以 c75b3be3 合入 codex/dev）。竖屏战斗时世界铺满屏幕，按能放下 240 个美术像素宽的最大整数倍放大（960 宽为 4 倍，原先截图 3 倍、真机只画 320×180 一条），镜头向持矛兵一侧偏 1.25、向下偏 5 个世界单位，桥和人影落在标题框和卡片之间的中部，桥上方水面明显变少。横屏取景不变（截图测试断言横屏无偏移），ORK 结算不变。中英文 8 个时刻的竖屏截图都打开看过：人影、头顶牌都在画面内，不压界面。截图里的竖屏取景由测试按真机规则模拟（截图会关掉 Pixel Perfect），真机竖屏效果未在真手机上看过；比 960×2400 更宽或更矮的竖屏没有截图，只按公式算过不出框。
 - 已知限制。如果额外敌人死亡时 ORK 按原型设置销毁了它的物体（S00 运行期间 `deathKeepPrefab` 为 true，所以不会出现），ORK 会在它还属于敌方组时注销它，那么它出生时的空 Group 会留在 ORK 的组列表里，无害。
 - 未知。教学战是否好玩、新玩家第一次能否看懂头顶意图牌与提示、T4 晃缆 10 点伤害是否显得不公平、真实显示器与真实手机上的可读性，都没有验证。自动测试只能证明预告数字与 ORK 实际结算一致，不能证明好玩。
@@ -198,8 +206,20 @@
 - 问题（修复前）。M09 床位表要先拿到蕊亚结果（`ReturnMidgameFlowContext.RuiyaOutcome`）才能保存，而东岸夜航只在 M09 尚无任何事实时才能打开，场景里没有别的来源能提供蕊亚结果，床位表与夜航互相卡住；M13 也只从床位表记录里读蕊亚。
 - 修复。按 `docs/narrative/SCENE_SCRIPT_M09.md` 第三节（“三·结算”写 `survivor_ruiya`，缺省按“延后”）拆成两次提交：床位表只存舱位与三种交换，不再接收蕊亚（宿主、会话、`ReturnMidgameFlowContext` 与 `HasSceneInputs` 都去掉了这一输入），新签名不含蕊亚并带格式标记；夜航只在床位表已确认、蕊亚未定且没有任何 M10 事实时打开，结束时先经场景回调确认，再由宿主把结果一次写入原有键 `rpg.story.m09.survivor-ruiya`（`M09BerthTableFacts.TryRecordRuiyaOutcome`）。床位表已确认而蕊亚未定时，`M09BerthTableFacts.ReadRuiyaOutcomeOrDeferred` 读作“延后”且不写入；M13 改用它。夜航不是必经阶段：床位表确认后 `EvaluateNextRequiredStage` 仍直接进入第三幕。旧存档：带签名的旧记录按旧签名（含蕊亚）读，没有签名的更早记录须带有效蕊亚值；两者的蕊亚都视为已定，夜航不再打开。孤立的蕊亚值（床位表未确认）仍挡住新的床位表；损坏的蕊亚值使整张床位表不可读。两处新航次重置照旧经 `M09BerthTableFacts.TryResetForNewVoyage` 清除该键。
 - 证据。EditMode `M09RuiyaSplitCommitTests`（床位表不写蕊亚且读作延后、中期流程不需蕊亚输入并在床位表后进入第三幕、夜航开启门槛、夜航写入与场景拒绝时不写、M13 读取与默认、旧签名与无签名旧存档、孤立蕊亚值、三种重置），以及更新后的 M09 / M13 / 夜航相关测试。本地没有 Unity，未编译、未运行。
-- 遗留。东岸夜航宿主仍未接入任何场景或 `ReturnMidgameFlowHost`（修复前也没有）；接线后它的窗口是床位表确认到首个 M10 事实之间。剧本里沈砾不同行时“由你问”蕊亚、蕊亚上船后的整段对白是否随结果播放，未在此增量核对。
+- 遗留。东岸夜航宿主仍未接入任何场景或 `ReturnMidgameFlowHost`（修复前也没有）；接线后它的窗口是床位表确认到首个 M10 事实之间。蕊亚上船后的整段对白仍需在同 SHA 场景验收中核对是否只随“接出”结果播放。
+- 对话条件补充（2026-12-12）。夜航 roll call 按开场时的现场事实选择提问者：沈砾同行时由沈砾问；她不在时由玩家问。提问者在打开时快照，不会在同一场对话中途切换；中英文 speaker-page 测试覆盖两条路径。场景接线方仍须提供真实的沈砾在场回调；未提供时默认由玩家提问。
+- Unity 回归失败与修复（2026-12-12）。原候选 `211a553d924b7ca184e0a79d537230723ea6137d` 的 [Unity ORK P0 #8137](https://github.com/jinze909/rpg/actions/runs/49029060198) 有 3 项 Editor 断言失败（3,557/3,560 通过），不是编译错误：两个提问者测试未显式设语言，实际运行在默认英文却断言中文；铺位不足测试仍断言旧英文/中文文案。修复候选显式覆盖中英文两种语言，并把铺位不足断言改为与当前视图文案一致；等待新 SHA 同一 Unity P0 复验。
 - 下一步。实现：在 M09 场景接线时把夜航放到床位表之后、M10 之前。验证：同 SHA Unity CI 的 EditMode 通过。
+
+## M09-HANQIAO-001 · 韩峤民用航次未校验有效盖印身份登记（2026-12-12）
+
+- 类型与状态。M09 第二批床位表的条件门槛缺失；修复候选 `codex/pending/m09-hanqiao-registration-gate`，待同 SHA Repo rules、工具单测与 Unity ORK P0。
+- 剧本条件。[SCENE_SCRIPT_M09.md](../docs/narrative/SCENE_SCRIPT_M09.md) 第二节明确规定：只有 `harbor_registration` 已生效（M02 实际盖印，或 M02 失踪归还审批）才可走韩峤民用航次；M01 的登记意愿本身不够。
+- 缺陷。修复前 `M09BerthTableView` 总是启用韩峤按钮，`M09BerthTableSession.TryNegotiateExchange` 也不检查登记事实；没有盖印或审批的存档仍可增加民用航次床位。
+- 修复候选。宿主通过 `M02OfficialDockFacts.TryReadEffective` 读取实际有效登记，把快照传入会话；会话拒绝未获授权的韩峤交换，视图保留选项说明但禁用按钮；开场发布与最终结算都复核登记状态。测试覆盖 M02 盖印、失踪归还审批、无有效登记，以及面板打开后登记事实变化。
+- 验证。等待修复候选的同 SHA 证据；未把静态审查或测试源码当成 Unity 通过。
+- 存档层。另一候选 #2554 曾在 `M09BerthTableFacts.IsValidRecord` 里加同样的检查；该函数也用于读取，会让已存的、含韩峤航次但没有盖印的旧存档整体读不出，第三幕全部锁死（Unity 162 项失败）。已关闭，不在读取侧校验；准入只在会话/视图层判断，旧存档照常有效。
+- 边界。剧本另要求只有愿意用真名登记的乘客走民用航次；当前 M09 名单接口只提供人数，未提供逐人同意记录。本修复只落实官方航次准入，不把人数推断成乘客同意，也不声称完成逐人分流。
 
 ## STORY-CHOICE-OUTCOME-001 · 剧情选项后果默认隐藏，章节覆盖已完成（2026-12-12）
 
