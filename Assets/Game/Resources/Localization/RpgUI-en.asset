@@ -2070,6 +2070,62 @@ MonoBehaviour:
     m_Localized: "Leave the harbor office"
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955267847
+    m_Localized: "The front hall has emptied; only Han Qiao's lamp is still lit.\nHe looks up from the grain ledger, sees it is you, and looks back down.\nHan Qiao: \"You've made up your own mind about your papers. I won't change that for you. It's dark. Go and get some rest.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267848
+    m_Localized: "He writes a line on the petition and stamps it. The seal paste is red, and he presses down hard.\nHan Qiao: \"The sum stays on the harbor ledger for now. Aunt Jiang's twelve years of pension, we settle in full around the summit.\"\nHan Qiao: \"Show it at the official dock and they'll fit out a ship for you.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267849
+    m_Localized: "You hand him the petition. \"Register me as missing-return. Aunt Jiang's twelve years of pension can be settled bit by bit.\"\nHan Qiao slides it under his paperweight and leaves the brush where it lies.\nHan Qiao: \"I'll keep it on file until the time is right. No grounds I can annotate, and you haven't agreed to check the list. What would I sign it on?\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267850
+    m_Localized: "You lay the copy of the battle report draft on his desk, open, the signature facing him. \"Register me as missing-return. Aunt Jiang's twelve years of pension can be settled bit by bit, as late compensation.\"\nHan Qiao looks down and sees his own name.\nHe doesn't pick the page up, and he doesn't push it away. The room is so quiet you can hear the tide climbing the stone steps outside, one step at a time.\nHe is silent a moment, longer than you expected.\nHan Qiao: \"...Very well.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267851
+    m_Localized: "You hand him the petition. \"Register me as missing-return. Aunt Jiang's twelve years of pension can be settled bit by bit.\"\nHan Qiao opens the transfer list he showed you earlier and lays it beside the petition.\nHan Qiao: \"Then I'm counting on you to check that list.\"\nHe studies you a moment, then wets his brush."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267852
+    m_Localized: "It is dark now. The corridor has nearly emptied; only Han Qiao's room is still lit."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267853
+    m_Localized: "\nThe copy of the battle report draft is inside your coat; its corner presses against your chest."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267854
+    m_Localized: "\nThe ransom warrant is still folded inside your coat."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267855
+    m_Localized: "\nYou come empty-handed, with only something to say."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267856
+    m_Localized: "\nHan Qiao looks up from the grain ledger.\nHan Qiao: \"This late? What is it?\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267857
+    m_Localized: "HARBOR OFFICE · THE LIT WINDOW"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267858
+    m_Localized: "\"Register me as missing-return.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267859
+    m_Localized: "Watch him sign and stamp"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267860
+    m_Localized: "Leave the harbor office"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
