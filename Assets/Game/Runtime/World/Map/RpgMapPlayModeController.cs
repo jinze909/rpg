@@ -324,10 +324,11 @@ namespace Rpg.Runtime
                 _elapsedPlaySeconds += deltaSeconds;
             }
 
-            // Do not let world movement or interaction leak through in the same
-            // input frame that dismisses a modal (Escape or its toggle hotkey).
+            // Consume pointer Close here, so the same closing-frame guard also
+            // blocks movement, world interaction and competing modal hotkeys.
             bool wasModalOpen = _menuRouter.HasAnyModalOpen;
-            if (frame.CloseModalPressed && wasModalOpen)
+            bool closeAtlasRequested = _menuRouter.AtlasPanel.TryTakeCloseRequest();
+            if ((frame.CloseModalPressed || closeAtlasRequested) && wasModalOpen)
             {
                 _menuRouter.CloseAll();
             }
