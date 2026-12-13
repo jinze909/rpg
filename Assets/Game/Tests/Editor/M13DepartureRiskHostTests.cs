@@ -47,6 +47,93 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void PreparationButtonCannotSelfAssertAndOnlyConfirmsLiveSixPrepEvidence()
+        {
+            var root = new GameObject("M13 live preparation proof");
+            var values = new Dictionary<string, int>();
+            Func<string, int> read = Reader(values);
+            bool livePreparationComplete = false;
+            int writes = 0;
+            M13DepartureRiskHost host = null;
+            try
+            {
+                host = new M13DepartureRiskHost(root.transform, () => true,
+                    () => livePreparationComplete, () => true, read, (key, value) =>
+                    {
+                        writes++;
+                        values[key] = value;
+                    });
+                Assert.That(host.TryOpen(), Is.True);
+                var view = host.ActiveView;
+                Assert.That(view.CompletePrepButton.IsInteractable(), Is.True);
+
+                view.CompletePrepButton.onClick.Invoke();
+                Assert.That(host.Session.SafetyPreparationComplete, Is.False,
+                    "Clicking the verification control cannot manufacture six completed preparations.");
+                Assert.That(view.RouteCButton.interactable, Is.False);
+                Assert.That(writes, Is.Zero);
+
+                livePreparationComplete = true;
+                view.CompletePrepButton.onClick.Invoke();
+                Assert.That(host.Session.SafetyPreparationComplete, Is.True);
+                Assert.That(view.RouteCButton.interactable, Is.True);
+                Assert.That(writes, Is.Zero,
+                    "Reading the live preparation proof must not itself persist a departure.");
+
+                view.RouteCButton.onClick.Invoke();
+                Assert.That(host.IsDeparted, Is.True);
+                Assert.That(M13DepartureRiskFacts.TryReadDeparture(
+                    read, out M13DepartureRecord? saved), Is.True);
+                Assert.That(saved.HasValue, Is.True);
+                Assert.That(saved.Value.SafetyPreparationComplete, Is.True);
+                Assert.That(saved.Value.CanAyuanSufferHighRiskOutcome, Is.False);
+            }
+            finally
+            {
+                host?.Dispose();
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
+        public void LivePreparationWithdrawalBlocksDepartureUntilProofReturns()
+        {
+            var root = new GameObject("M13 live preparation withdrawal");
+            var values = new Dictionary<string, int>();
+            Func<string, int> read = Reader(values);
+            bool livePreparationComplete = true;
+            int writes = 0;
+            M13DepartureRiskHost host = null;
+            try
+            {
+                host = new M13DepartureRiskHost(root.transform, () => true,
+                    () => livePreparationComplete, () => true, read, (key, value) =>
+                    {
+                        writes++;
+                        values[key] = value;
+                    });
+                Assert.That(host.TryOpen(), Is.True);
+                var view = host.ActiveView;
+
+                livePreparationComplete = false;
+                view.RouteAButton.onClick.Invoke();
+                Assert.That(host.IsDeparted, Is.False);
+                Assert.That(host.ActiveView, Is.SameAs(view));
+                Assert.That(writes, Is.Zero);
+
+                livePreparationComplete = true;
+                view.RouteAButton.onClick.Invoke();
+                Assert.That(host.IsDeparted, Is.True);
+                Assert.That(writes, Is.GreaterThan(0));
+            }
+            finally
+            {
+                host?.Dispose();
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
         public void QiQueWarningAndConsentFlowDepartsRouteCOnceAndBlocksReopen()
         {
             var root = new GameObject("M13 host route C");

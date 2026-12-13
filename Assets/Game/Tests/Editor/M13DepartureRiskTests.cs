@@ -60,7 +60,7 @@ namespace Rpg.Tests.Editor
             Action<string, int> write = (k, v) => values[k] = v;
 
             var session = new M13DepartureRiskSession(safetyPreparationComplete: false);
-            session.CompleteSafetyPreparation();
+            Assert.That(session.TryConfirmSafetyPreparation(true), Is.True);
             Assert.That(session.CanConfirmDeparture(M13ApproachRoute.RouteBBellTowerAssault), Is.False,
                 "Route B requires the 3-bell reverse-signal agreement with the fleet.");
 
@@ -175,7 +175,7 @@ namespace Rpg.Tests.Editor
                 {
                     if (++writes == 1)
                     {
-                        session.CompleteSafetyPreparation();
+                        Assert.That(session.TryConfirmSafetyPreparation(true), Is.False);
                         session.AgreeThreeBellReverseSignal();
                         Assert.That(session.TryConfirmDeparture(M13ApproachRoute.RouteASupervisedCivilian,
                             read, (nestedKey, nestedValue) => Assert.Fail("Nested departure wrote facts")), Is.False);

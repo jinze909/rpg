@@ -23,12 +23,18 @@ namespace Rpg.Runtime
             SafetyPreparationComplete = safetyPreparationComplete;
         }
 
-        public void CompleteSafetyPreparation()
+        // Only the host may pass a live read of the six preparation facts.
+        // A button press alone is never evidence that preparation is complete.
+        public bool TryConfirmSafetyPreparation(bool livePreparationComplete)
         {
-            if (committing || IsDeparted) return;
+            if (committing || IsDeparted || !livePreparationComplete ||
+                SafetyPreparationComplete)
+                return false;
+
             SafetyPreparationComplete = true;
             // Once safety prep is complete, high-risk consent is no longer active.
             ExplicitHighRiskConsent = false;
+            return true;
         }
 
         public void AgreeThreeBellReverseSignal()
