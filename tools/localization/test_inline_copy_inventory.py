@@ -1,4 +1,6 @@
 """tools/localization/inline_copy_inventory.py counts inline Chinese UI literals in game code only."""
+import json
+import re
 import sys
 import tempfile
 import unittest
@@ -453,6 +455,24 @@ class InventoryTest(unittest.TestCase):
             found = [line.strip() for line in path.read_text(encoding="utf-8").splitlines()
                      if inv.LITERAL.search(line) and not line.strip().startswith("//")]
             self.assertEqual(found, lines, name)
+
+    def test_rc04_copy_wrappers_use_exact_saved_keys(self):
+        # The general inventory checks inline CJK, and repo_rules checks direct
+        # RpgUiLocalization calls. The two RC04 views forward through Copy().
+        expected = set(json.loads(
+            (inv.ROOT / "tools/localization/strings/rc04_reef.json").read_text(encoding="utf-8")))
+        calls = re.compile(
+            r'//[^\n]*|/\*[\s\S]*?\*/|'
+            r'\b(Copy|RpgUiLocalization\.Get)\s*\(\s*"([^"]+)"')
+        # The views may still use a shared direct label outside the chapter.
+        chapter_prefix = ("rc04.reef_listening.", "rc04.reef_resolution.")
+        view_root = inv.ROOT / "Assets/Game/Runtime/Story/Regional/RC04"
+        used = set()
+        for name in ("RC04ReefListeningView.cs", "RC04ReefResolutionView.cs"):
+            source = (view_root / name).read_text(encoding="utf-8")
+            used.update(key for function, key in calls.findall(source)
+                        if function == "Copy" or (key and key.startswith(chapter_prefix)))
+        self.assertSetEqual(used, expected)
 
 if __name__ == "__main__":
     unittest.main()
