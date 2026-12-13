@@ -300,5 +300,23 @@ class InventoryTest(unittest.TestCase):
             '}, "Deputy", "副手", "Supervisor", "监察人", "Yi Lei", "伊蕾", "A Yuan", "阿鸢", "Lu Jun", "陆钧");',
         ])
 
+    def test_m15_final_roll_call_keeps_only_speaker_tokens_inline(self):
+        # Final roll-call copy lives in tools/localization/strings/m15_final_roll_call.json.
+        # The pager's speaker tokens stay inline because they match names inside the beats.
+        path = inv.ROOT / "Assets/Game/Runtime/Story/Main/M15/M15FinalRollCallView.cs"
+        found = [line.strip() for line in path.read_text(encoding="utf-8").splitlines()
+                 if inv.LITERAL.search(line) and not line.strip().startswith("//")]
+        self.assertEqual(found, [
+            '}, "Aunt Jiang", "姜婶", "Han Qiao", "韩峤", "Xiaoqi", "小七", "Stonemason", "石匠");',
+        ])
+
+    def test_m16_epilogue_keeps_only_speaker_tokens_inline(self):
+        # Epilogue copy lives in tools/localization/strings/m16_epilogue.json.
+        # The pager's speaker tokens stay inline because they match names inside the beats.
+        path = inv.ROOT / "Assets/Game/Runtime/Story/Main/M16/M16EpilogueView.cs"
+        found = [line.strip() for line in path.read_text(encoding="utf-8").splitlines()
+                 if inv.LITERAL.search(line) and not line.strip().startswith("//")]
+        self.assertEqual(found, ['}, "Shen Li", "沈砾");'])
+
 if __name__ == "__main__":
     unittest.main()
