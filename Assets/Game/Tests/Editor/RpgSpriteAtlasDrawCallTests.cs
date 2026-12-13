@@ -41,6 +41,12 @@ namespace Rpg.Tests.Editor
             yield return new EnterPlayMode(expectDomainReload: true);
             yield return null;
 
+            // Batchmode draws nothing to a screen, so the camera renders into
+            // a texture by hand each frame and the profiler is switched on
+            // for the render counters.
+            bool profilerWasEnabled = UnityEngine.Profiling.Profiler.enabled;
+            UnityEngine.Profiling.Profiler.enabled = true;
+            var target = new RenderTexture(640, 360, 24);
             var drawCalls = ProfilerRecorder.StartNew(ProfilerCategory.Render, "Draw Calls Count");
             var batches = ProfilerRecorder.StartNew(ProfilerCategory.Render, "Batches Count");
             var setPasses = ProfilerRecorder.StartNew(ProfilerCategory.Render, "SetPass Calls Count");
@@ -55,6 +61,7 @@ namespace Rpg.Tests.Editor
                 camera.transform.position = new Vector3(0f, 0f, -10f);
                 camera.clearFlags = CameraClearFlags.SolidColor;
                 camera.backgroundColor = Color.black;
+                camera.targetTexture = target;
 
                 foreach (string atlasPath in MergingAtlases)
                 {
@@ -98,24 +105,33 @@ namespace Rpg.Tests.Editor
                     pagedRow.SetActive(false);
                     rawRow.SetActive(false);
 
-                    (long draws, long batch, long setPass) empty = default, atlasFrame, sourceFrame;
-                    yield return Settle();
-                    empty = Read(drawCalls, batches, setPasses);
+                    var frame = new long[6];
+                    yield return Settle(camera, frame);
+                    (long draws, long batch, long setPass) empty = Read(drawCalls, batches, setPasses);
+                    long[] emptyStats = (long[])frame.Clone();
                     pagedRow.SetActive(true);
-                    yield return Settle();
-                    atlasFrame = Read(drawCalls, batches, setPasses);
+                    yield return Settle(camera, frame);
+                    (long draws, long batch, long setPass) atlasFrame = Read(drawCalls, batches, setPasses);
+                    long[] atlasStats = (long[])frame.Clone();
                     pagedRow.SetActive(false);
                     rawRow.SetActive(true);
-                    yield return Settle();
-                    sourceFrame = Read(drawCalls, batches, setPasses);
+                    yield return Settle(camera, frame);
+                    (long draws, long batch, long setPass) sourceFrame = Read(drawCalls, batches, setPasses);
+                    long[] sourceStats = (long[])frame.Clone();
                     rawRow.SetActive(false);
 
                     bool measured = drawCalls.Valid && sourceFrame.draws > empty.draws;
+                    bool statsMeasured = sourceStats[0] > emptyStats[0];
                     Debug.Log($"RPG_SPRITE_ATLAS_DRAWCALLS atlas={atlasPath} sprites={paged.Count} " +
                         $"measured={measured} empty={empty.draws}/{empty.batch}/{empty.setPass} " +
                         $"atlas={atlasFrame.draws}/{atlasFrame.batch}/{atlasFrame.setPass} " +
                         $"sources={sourceFrame.draws}/{sourceFrame.batch}/{sourceFrame.setPass} " +
-                        "(draw calls/batches/SetPass calls per frame)");
+                        "(profiler draw calls/batches/SetPass calls per frame) " +
+                        $"editorStats={statsMeasured} empty={Format(emptyStats)} atlas={Format(atlasStats)} " +
+                        $"sources={Format(sourceStats)} (UnityStats draw calls/batches/SetPass calls after Camera.Render)");
+                    if (statsMeasured)
+                        Assert.That(atlasStats[0], Is.LessThan(sourceStats[0]),
+                            atlasPath + ": one atlas page must draw the interleaved row in fewer draw calls.");
                     if (measured)
                         Assert.That(atlasFrame.draws, Is.LessThan(sourceFrame.draws),
                             atlasPath + ": one atlas page must draw the interleaved row in fewer draw calls.");
@@ -123,6 +139,8 @@ namespace Rpg.Tests.Editor
             }
             finally
             {
+                UnityEngine.Profiling.Profiler.enabled = profilerWasEnabled;
+                Object.Destroy(target);
                 drawCalls.Dispose();
                 batches.Dispose();
                 setPasses.Dispose();
@@ -167,11 +185,21 @@ namespace Rpg.Tests.Editor
             return row;
         }
 
-        private static IEnumerator Settle()
+        // Renders the camera by hand for a few frames; frame holds the
+        // editor's own stats right after the last render.
+        private static IEnumerator Settle(Camera camera, long[] frame)
         {
             for (int i = 0; i < 4; i++)
+            {
+                camera.Render();
+                frame[0] = UnityStats.drawCalls;
+                frame[1] = UnityStats.batches;
+                frame[2] = UnityStats.setPassCalls;
                 yield return null;
+            }
         }
+
+        private static string Format(long[] frame) => $"{frame[0]}/{frame[1]}/{frame[2]}";
 
         private static (long, long, long) Read(ProfilerRecorder draws, ProfilerRecorder batches,
             ProfilerRecorder setPasses) =>
