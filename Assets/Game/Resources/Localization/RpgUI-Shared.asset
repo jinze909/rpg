@@ -2259,6 +2259,178 @@ MonoBehaviour:
     m_Key: m02.harbor_visit.clue.war_report_draft
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955267895
+    m_Key: m03.lu_jun.choice.opening.0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267896
+    m_Key: m03.lu_jun.choice.opening.1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267897
+    m_Key: m03.lu_jun.choice.opening.2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267898
+    m_Key: m03.lu_jun.choice.confession.0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267899
+    m_Key: m03.lu_jun.choice.confession.1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267900
+    m_Key: m03.lu_jun.choice.confession.2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267901
+    m_Key: m03.lu_jun.choice.secrecy.0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267902
+    m_Key: m03.lu_jun.choice.secrecy.1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267903
+    m_Key: m03.lu_jun.choice.secrecy.2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267904
+    m_Key: m03.lu_jun.choice.voyage.0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267905
+    m_Key: m03.lu_jun.choice.voyage.1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267906
+    m_Key: m03.lu_jun.choice.voyage.2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267907
+    m_Key: m03.lu_jun.choice.voyage.3
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267908
+    m_Key: m03.lu_jun.choice.voyage.4
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267909
+    m_Key: m03.lu_jun.mine_informant
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267910
+    m_Key: m03.lu_jun.roll_call.0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267911
+    m_Key: m03.lu_jun.roll_call.1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267912
+    m_Key: m03.lu_jun.roll_call.2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267913
+    m_Key: m03.lu_jun.roll_call.3
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267914
+    m_Key: m03.lu_jun.opening
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267915
+    m_Key: m03.lu_jun.confession
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267916
+    m_Key: m03.lu_jun.reaction.should_have_told
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267917
+    m_Key: m03.lu_jun.reaction.chose_for_them
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267918
+    m_Key: m03.lu_jun.reaction.silent
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267919
+    m_Key: m03.lu_jun.secrecy_request
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267920
+    m_Key: m03.lu_jun.farewell.promise
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267921
+    m_Key: m03.lu_jun.farewell.undecided
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267922
+    m_Key: m03.lu_jun.farewell.refuse
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267923
+    m_Key: m03.lu_jun.preface.find_my_name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267924
+    m_Key: m03.lu_jun.preface.need_a_ship
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267925
+    m_Key: m03.lu_jun.preface.no_past
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267926
+    m_Key: m03.lu_jun.flag_offer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267927
+    m_Key: m03.lu_jun.parting.escort
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267928
+    m_Key: m03.lu_jun.parting.qi_que
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267929
+    m_Key: m03.lu_jun.parting.other
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267930
+    m_Key: m03.lu_jun.walk_back
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267931
+    m_Key: m03.lu_jun.title.informant
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267932
+    m_Key: m03.lu_jun.title.camp
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267933
+    m_Key: m03.lu_jun.action.return_to_roll
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267934
+    m_Key: m03.lu_jun.action.next_name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267935
+    m_Key: m03.lu_jun.action.approach_lu_jun
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267936
+    m_Key: m03.lu_jun.action.ask_informant
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267937
+    m_Key: m03.lu_jun.action.walk_to_informant
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:
