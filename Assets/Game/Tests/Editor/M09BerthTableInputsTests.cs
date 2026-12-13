@@ -136,6 +136,35 @@ namespace Rpg.Tests.Editor
                 .GetComponentsInChildren<Button>(true)
                 .Single(b => b.name == name);
 
+        [Test]
+        public void SecondWorldNoticeAloneKeepsBerthTableAsTheNextRequiredStage()
+        {
+            Dictionary<string, int> values = SeedAfterNotice();
+            Func<string, int> read = Reader(values);
+            Action<string, int> write = Writer(values);
+            Assert.That(M09SecondWorldNoticeFacts.TryRecord(read, write), Is.True);
+
+            var flow = new ReturnMidgameFlowHost(root.transform,
+                new ReturnMidgameFlowContext(), read, write);
+            try
+            {
+                Assert.That(M09BerthTableFacts.HasAnyPersistedFacts(read), Is.True,
+                    "The notice remains a persisted M09 fact.");
+                Assert.That(M09BerthTableFacts.HasAnyBerthTableFacts(read), Is.False,
+                    "The notice is not a berth-table negotiation payload.");
+                Assert.That(flow.EvaluateNextRequiredStage(),
+                    Is.EqualTo(ReturnMidgameStage.M09BerthTable));
+
+                values[M09BerthTableFacts.PendingSignatureKey] = 1;
+                Assert.That(flow.EvaluateNextRequiredStage(), Is.EqualTo(ReturnMidgameStage.None),
+                    "A torn berth-table payload still fails closed.");
+            }
+            finally
+            {
+                flow.Dispose();
+            }
+        }
+
         // ------------------------------------------------- Shen Li's division
 
         [Test]

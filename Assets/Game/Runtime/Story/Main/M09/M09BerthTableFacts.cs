@@ -155,7 +155,12 @@ namespace Rpg.Runtime
             return actual == 0 || actual == expected;
         }
 
-        public static bool HasAnyPersistedFacts(Func<string, int> getInt)
+        /// <summary>
+        /// True when any berth-negotiation payload exists, including a torn
+        /// commit marker. The independent second-world notice is deliberately
+        /// excluded: reading it does not consume or orphan the berth-table stage.
+        /// </summary>
+        public static bool HasAnyBerthTableFacts(Func<string, int> getInt)
         {
             return getInt == null ||
                 getInt(ConfirmedKey) != 0 ||
@@ -166,7 +171,12 @@ namespace Rpg.Runtime
                 getInt(RuiyaOutcomeKey) != 0 ||
                 getInt(QiDebtDisclosedKey) != 0 ||
                 getInt(ShenReconciledKey) != 0 ||
-                getInt(ShipwrightFeePaidKey) != 0 ||
+                getInt(ShipwrightFeePaidKey) != 0;
+        }
+
+        public static bool HasAnyPersistedFacts(Func<string, int> getInt)
+        {
+            return HasAnyBerthTableFacts(getInt) ||
                 M09SecondWorldNoticeFacts.HasAnyPersistedFacts(getInt);
         }
 
