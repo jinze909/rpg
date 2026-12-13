@@ -70,5 +70,36 @@ namespace Rpg.Tests.Editor
                 read, out bool effective), Is.True);
             Assert.That(effective, Is.True);
         }
+
+        [Test]
+        public void TryReadEffectiveRequiresExactOneForBothOfficialPaperSources()
+        {
+            var values = new Dictionary<string, int>();
+            Func<string, int> read = Reader(values);
+
+            void AssertEffective(int livingStamp, int missingReturnApproval, bool expected)
+            {
+                values[M02OfficialDockFacts.LivingRegistrationStampedKey] = livingStamp;
+                values[M02MissingReturnFacts.ApprovalKey] = missingReturnApproval;
+                Assert.That(M02OfficialDockFacts.TryReadEffective(
+                    read, out bool effective), Is.True);
+                Assert.That(effective, Is.EqualTo(expected),
+                    $"living stamp={livingStamp}, missing-return approval={missingReturnApproval}");
+            }
+
+            AssertEffective(0, 0, false);
+            AssertEffective(2, 0, false);
+            AssertEffective(-1, 0, false);
+            AssertEffective(0, 2, false);
+            AssertEffective(0, -1, false);
+
+            // Either exact, committed approval is sufficient; malformed data
+            // in the other source must not turn a valid paper into a denial.
+            AssertEffective(1, 0, true);
+            AssertEffective(0, 1, true);
+            AssertEffective(2, 1, true);
+            AssertEffective(1, 2, true);
+        }
+
     }
 }
