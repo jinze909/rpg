@@ -190,6 +190,60 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void WorldEscortLabelCounterScalesForPhonePortraitAndRestoresLandscape()
+        {
+            var root = new GameObject("S00 world label portrait scale test");
+            var canvas = new GameObject("S00 world label source canvas",
+                typeof(RectTransform), typeof(Canvas)).GetComponent<Canvas>();
+            canvas.transform.SetParent(root.transform, false);
+            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            WhitewaterCrossingWorld world = null;
+            try
+            {
+                var art = RpgPixelArtManifest.LoadDefault();
+                Assert.That(art, Is.Not.Null);
+                Image evacuee = NewImage(canvas.transform, "S00 last evacuee",
+                    art.FerryGuideIdle, new Vector2(-72f, 12f));
+                var sourceObject = new GameObject("S00 evacuee escort status",
+                    typeof(RectTransform), typeof(CanvasRenderer), typeof(Text));
+                sourceObject.transform.SetParent(evacuee.transform, false);
+                Text source = sourceObject.GetComponent<Text>();
+                source.font = RpgUiLocalization.PresentationFont(source.font);
+                source.text = "跟随队伍";
+                source.alignment = TextAnchor.MiddleCenter;
+                source.raycastTarget = false;
+
+                world = WhitewaterCrossingWorld.Attach(root.transform, canvas);
+                Assert.That(world, Is.Not.Null);
+                world.Sync();
+                Transform labels = world.WorldRoot.Find("S00 Whitewater world labels");
+                Assert.That(labels, Is.Not.Null);
+                Text escort = labels.GetComponentInChildren<Text>(true);
+                Assert.That(escort, Is.Not.Null);
+                Assert.That(escort.gameObject.name, Is.EqualTo("S00 world escort status"));
+
+                var applyScale = typeof(WhitewaterCrossingWorld).GetMethod("ApplyLabelCanvasScale",
+                    System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+                Assert.That(applyScale, Is.Not.Null);
+                Assert.That(applyScale.Invoke(world, new object[] { 320, 800 }),
+                    Is.EqualTo(3f).Within(0.001f));
+                Assert.That(labels.localScale.x, Is.EqualTo(3f / 40f).Within(0.0001f));
+                Assert.That(labels.localScale.y, Is.EqualTo(3f / 40f).Within(0.0001f));
+                Assert.That(escort.fontSize, Is.EqualTo(14));
+
+                Assert.That(applyScale.Invoke(world, new object[] { 960, 540 }),
+                    Is.EqualTo(1f).Within(0.001f));
+                Assert.That(labels.localScale.x, Is.EqualTo(1f / 40f).Within(0.0001f));
+                Assert.That(labels.localScale.y, Is.EqualTo(1f / 40f).Within(0.0001f));
+            }
+            finally
+            {
+                world?.Dispose();
+                Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
         public void WorldMirrorsStageActorsAndHidesTheFlatStage()
         {
             var root = new GameObject("World mirror probe");
