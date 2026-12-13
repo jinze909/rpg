@@ -43,7 +43,15 @@ namespace Rpg.Tests.Editor
             Assert.That(scroll.content.childCount, Is.EqualTo(tracker.TotalQuestCount));
 
             var firstRow = scroll.content.GetChild(0).GetComponent<RectTransform>();
-            Assert.That(firstRow.GetComponent<LayoutElement>().preferredHeight, Is.GreaterThanOrEqualTo(40f));
+            Assert.That(firstRow.GetComponent<LayoutElement>().preferredHeight, Is.EqualTo(80f));
+            var questTitle = firstRow.Find("Label").GetComponent<Text>();
+            var questDetail = firstRow.Find("DetailText").GetComponent<Text>();
+            Assert.That(questTitle.text, Does.Contain("("), "Progress belongs in the title line.");
+            Assert.That(questDetail.text, Is.Not.Empty, "Chinese objective copy gets its own detail line.");
+            Assert.That(questTitle.resizeTextForBestFit, Is.True);
+            Assert.That(questDetail.resizeTextForBestFit, Is.True);
+            Assert.That(questTitle.raycastTarget, Is.False);
+            Assert.That(questDetail.raycastTarget, Is.False);
             var actionRect = firstRow.Find("ActionButton").GetComponent<RectTransform>();
             Assert.That(actionRect.offsetMax.x - actionRect.offsetMin.x, Is.GreaterThanOrEqualTo(64f));
             Assert.That(actionRect.anchorMax.y - actionRect.anchorMin.y, Is.GreaterThan(0.5f));
@@ -58,6 +66,9 @@ namespace Rpg.Tests.Editor
             Assert.That(panel.CurrentTab, Is.EqualTo(RpgQuestJournalTab.FastTravelBeacons));
             Assert.That(panel.DisplayedRowCount, Is.EqualTo(5));
             Assert.That(scroll.content.childCount, Is.EqualTo(5));
+            var beaconRow = scroll.content.GetChild(0);
+            Assert.That(beaconRow.Find("Label").GetComponent<Text>().text, Is.Not.Empty);
+            StringAssert.StartsWith("格位 ", beaconRow.Find("DetailText").GetComponent<Text>().text);
 
             var completedTab = panel.RootObject.transform.Find("JournalPanel/TabBar/Tab_CompletedQuests");
             completedTab.GetComponent<Button>().onClick.Invoke();
@@ -84,6 +95,14 @@ namespace Rpg.Tests.Editor
             var tabs = (RectTransform)panelRect.Find("TabBar");
             var scroll = panelRect.Find("Rows").GetComponent<ScrollRect>();
             Transform firstRow = scroll.content.GetChild(0);
+            var rowTitle = firstRow.Find("Label").GetComponent<Text>();
+            var rowDetail = firstRow.Find("DetailText").GetComponent<Text>();
+            Assert.That(rowTitle.fontSize, Is.EqualTo(18));
+            Assert.That(rowDetail.fontSize, Is.EqualTo(16));
+            Assert.That(rowTitle.resizeTextForBestFit, Is.True);
+            Assert.That(rowDetail.resizeTextForBestFit, Is.True);
+            Assert.That(rowTitle.font, Is.SameAs(header.font));
+            Assert.That(rowDetail.font, Is.SameAs(header.font));
             RpgMapPlayModeControllerTests.AssertSkinDecoration(panelRect, RpgLiveUiArtSkinOverhaul.PanelFrameName);
             RpgMapPlayModeControllerTests.AssertSkinDecoration(firstRow.Find("ActionButton"),
                 RpgLiveUiArtSkinOverhaul.ButtonRimName);
