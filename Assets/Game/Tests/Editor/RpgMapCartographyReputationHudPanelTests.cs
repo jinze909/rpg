@@ -220,7 +220,7 @@ namespace Rpg.Tests.Editor
                     Assert.IsTrue(panel.Show());
                     action.Invoke();
                     Assert.AreEqual(RpgWorldMapId.RedSaltHarbor, panel.SelectedMapId);
-                    Assert.IsTrue(panel.HeaderText.Contains("赤盐港渔户与货帮"));
+                    Assert.IsTrue(panel.ReputationText.Contains("赤盐港渔户与货帮"));
                     Assert.IsTrue(panel.TrySelectRegion(RpgWorldMapId.MineCamp));
                     Assert.AreEqual(RpgWorldMapId.MineCamp, panel.SelectedMapId);
 
@@ -268,6 +268,8 @@ namespace Rpg.Tests.Editor
                     Assert.IsTrue(panel.IsVisible);
                     Assert.AreEqual(RpgWorldMapId.EchoWell, panel.SelectedMapId);
                     Assert.IsTrue(panel.HeaderText.Contains("当前所在"));
+                    Assert.IsTrue(panel.ReputationText.Contains("营地折扣"));
+                    Assert.IsFalse(panel.HeaderText.Contains("营地折扣"));
                     Assert.IsTrue(panel.SummaryText.Contains("综合堪舆度"));
                     Assert.IsTrue(panel.SummaryText.Contains("【堪舆里程碑】"));
                     Assert.IsTrue(panel.SummaryText.Contains("【四境声望总览】"));
@@ -287,7 +289,7 @@ namespace Rpg.Tests.Editor
                     // Switch tab to WhitewaterCrossing (3 districts + 3 milestones = 6 rows).
                     Assert.IsTrue(panel.TrySelectRegion(RpgWorldMapId.WhitewaterCrossing));
                     Assert.AreEqual(RpgWorldMapId.WhitewaterCrossing, panel.SelectedMapId);
-                    Assert.IsTrue(panel.HeaderText.Contains("白水渡工兵防线"));
+                    Assert.IsTrue(panel.ReputationText.Contains("白水渡工兵防线"));
                     Assert.IsFalse(panel.HasCurrentMapCartographyPreview);
                     Assert.AreEqual(string.Empty, panel.CartographyPreviewSummaryZh);
                     Assert.AreEqual(0f, panel.ActiveDistrictCoverageRatio, 0.0001f);
@@ -295,12 +297,12 @@ namespace Rpg.Tests.Editor
 
                     // Switch tab to RedSaltHarbor (4 districts + 3 milestones = 7 rows).
                     Assert.IsTrue(panel.TrySelectRegion(RpgWorldMapId.RedSaltHarbor));
-                    Assert.IsTrue(panel.HeaderText.Contains("赤盐港渔户与货帮"));
+                    Assert.IsTrue(panel.ReputationText.Contains("赤盐港渔户与货帮"));
                     Assert.AreEqual(7, panel.DisplayedRowCount);
 
                     // Switch tab to MineCamp (4 districts + 3 milestones = 7 rows).
                     Assert.IsTrue(panel.TrySelectRegion(RpgWorldMapId.MineCamp));
-                    Assert.IsTrue(panel.HeaderText.Contains("赤盐矿营互助会"));
+                    Assert.IsTrue(panel.ReputationText.Contains("赤盐矿营互助会"));
                     Assert.AreEqual(7, panel.DisplayedRowCount);
 
                     // Jump directly to highest-standing region (defaults to EchoWell when tied at 0).
@@ -341,9 +343,14 @@ namespace Rpg.Tests.Editor
                     var canvas = root.transform.Find("MapCartographyReputationHudPanel").GetComponent<Canvas>();
                     var modal = canvas.transform.Find("CartographyReputationModalBox").GetComponent<RectTransform>();
                     var header = modal.Find("HeaderLabel").GetComponent<UnityEngine.UI.Text>();
+                    var reputation = modal.Find("ReputationLabel").GetComponent<UnityEngine.UI.Text>();
                     var tabs = modal.Find("RegionTabs").GetComponent<RectTransform>();
                     var summary = modal.Find("SummaryLabel").GetComponent<UnityEngine.UI.Text>();
                     var rows = modal.Find("DistrictAndMilestoneRows").GetComponent<RectTransform>();
+
+                    // Verify the initial desktop arrangement before switching aspect ratios.
+                    panel.LayoutForViewportAspect(16f / 9f);
+                    AssertLandscapeCartographyLayout(canvas, modal, header, reputation, tabs, summary, rows);
 
                     // Current region (7 rows + Sworn title) in narrow portrait (320x800).
                     panel.LayoutForViewportAspect(320f / 800f);
@@ -353,12 +360,12 @@ namespace Rpg.Tests.Editor
                         Assert.DoesNotThrow(() => panel.LayoutForViewportAspect(invalid));
                         Assert.AreEqual(new Vector2(920f, 1520f), modal.sizeDelta);
                     }
-                    AssertPortraitCartographyLayout(canvas, modal, header, tabs, summary, rows);
+                    AssertPortraitCartographyLayout(canvas, modal, header, reputation, tabs, summary, rows);
                     RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "map-cartography-portrait-current", 320, 800);
 
                     // Switch region tab while in portrait mode and verify rows stay in portrait metrics.
                     Assert.IsTrue(panel.TrySelectRegion(RpgWorldMapId.RedSaltHarbor));
-                    AssertPortraitCartographyLayout(canvas, modal, header, tabs, summary, rows);
+                    AssertPortraitCartographyLayout(canvas, modal, header, reputation, tabs, summary, rows);
                     RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "map-cartography-portrait-remote", 320, 800);
 
                     // Restore 16:9 legacy layout and verify exact legacy metrics.
@@ -367,6 +374,7 @@ namespace Rpg.Tests.Editor
                     Assert.AreEqual(new Vector2(900f, 510f), modal.sizeDelta);
                     Assert.AreEqual(18, header.fontSize);
                     Assert.AreEqual(16, summary.fontSize);
+                    AssertLandscapeCartographyLayout(canvas, modal, header, reputation, tabs, summary, rows);
                     foreach (var text in canvas.GetComponentsInChildren<UnityEngine.UI.Text>())
                     {
                         Assert.GreaterOrEqual(text.fontSize, 16, text.name);
@@ -381,17 +389,59 @@ namespace Rpg.Tests.Editor
             }
         }
 
-        private static void AssertPortraitCartographyLayout(
+        private static void AssertLandscapeCartographyLayout(
             Canvas canvas,
             RectTransform modal,
             UnityEngine.UI.Text header,
+            UnityEngine.UI.Text reputation,
             RectTransform tabs,
             UnityEngine.UI.Text summary,
             RectTransform rows)
         {
             Canvas.ForceUpdateCanvases();
             Rect modalRect = modal.rect;
-            var regions = new[] { header.rectTransform, tabs, summary.rectTransform, rows };
+            var regions = new[] { header.rectTransform, reputation.rectTransform, tabs, summary.rectTransform, rows };
+            var bounds = new Bounds[regions.Length];
+            for (int i = 0; i < regions.Length; i++)
+            {
+                bounds[i] = RectTransformUtility.CalculateRelativeRectTransformBounds(modal, regions[i]);
+                Assert.IsTrue(modalRect.Contains(bounds[i].min, true) && modalRect.Contains(bounds[i].max, true),
+                    regions[i].name + " must stay inside landscape modal.");
+                for (int j = 0; j < i; j++)
+                    Assert.IsFalse(bounds[i].Intersects(bounds[j]),
+                        regions[i].name + " overlaps " + regions[j].name);
+            }
+
+            foreach (Transform child in rows)
+            {
+                if (!child.gameObject.activeInHierarchy)
+                    continue;
+                var rect = child.GetComponent<RectTransform>();
+                Assert.GreaterOrEqual(rect.anchoredPosition.y - rect.rect.height,
+                    -rows.rect.height - 0.1f, child.name);
+            }
+
+            foreach (var text in canvas.GetComponentsInChildren<UnityEngine.UI.Text>())
+            {
+                Assert.GreaterOrEqual(text.fontSize, 16, text.name + " landscape font too small.");
+                Assert.IsFalse(text.resizeTextForBestFit, text.name + " must not silently shrink text.");
+                Assert.LessOrEqual(text.preferredHeight, text.rectTransform.rect.height + 1f,
+                    text.name + " clips wrapped text in landscape.");
+            }
+        }
+
+        private static void AssertPortraitCartographyLayout(
+            Canvas canvas,
+            RectTransform modal,
+            UnityEngine.UI.Text header,
+            UnityEngine.UI.Text reputation,
+            RectTransform tabs,
+            UnityEngine.UI.Text summary,
+            RectTransform rows)
+        {
+            Canvas.ForceUpdateCanvases();
+            Rect modalRect = modal.rect;
+            var regions = new[] { header.rectTransform, reputation.rectTransform, tabs, summary.rectTransform, rows };
             var bounds = new Bounds[regions.Length];
             for (int i = 0; i < regions.Length; i++)
             {

@@ -114,7 +114,10 @@ namespace Rpg.Runtime
                     ? ReturnMidgameStage.None
                     : ReturnMidgameStage.M08FirstWorldNotice;
             if (!M09BerthTableFacts.TryRead(getInt, out M09BerthTableRecord? m09) || !m09.HasValue)
-                return M09BerthTableFacts.HasAnyPersistedFacts(getInt) ||
+                // The second-world notice is a separate, valid M09 fact. Only
+                // a partial/invalid berth-table payload or downstream facts
+                // make this stage orphaned and unavailable.
+                return M09BerthTableFacts.HasAnyBerthTableFacts(getInt) ||
                     M09BerthTableFacts.HasOrphanedDownstreamFacts(getInt)
                     ? ReturnMidgameStage.None
                     : ReturnMidgameStage.M09BerthTable;

@@ -115,6 +115,7 @@ namespace Rpg.Tests.Editor
         {
             var values = new Dictionary<string, int>();
             SeedVerifiedM07(values);
+            values[M02OfficialDockFacts.LivingRegistrationStampedKey] = 1;
             Func<string, int> read = Reader(values);
             Action<string, int> write = (k, v) => values[k] = v;
 
@@ -222,6 +223,50 @@ namespace Rpg.Tests.Editor
             Assert.That(unlocked.TryNegotiateExchange(
                 M09BerthExchangeFlags.HanQiaoCivilianVoyage, 3), Is.True);
             Assert.That(unlocked.AddedBerths, Is.EqualTo(3));
+        }
+
+        [Test]
+        public void NewHanQiaoBookingChecksPapersBeforeWritingEvenInACombinedDeal()
+        {
+            var values = new Dictionary<string, int>();
+            SeedVerifiedM07(values);
+            var read = Reader(values);
+            Action<string, int> write = (key, value) => values[key] = value;
+            var han = new M09BerthTableRecord(
+                21, 23, M09BerthExchangeFlags.HanQiaoCivilianVoyage, false, false);
+            var combined = new M09BerthTableRecord(24, 23,
+                M09BerthExchangeFlags.HanQiaoCivilianVoyage | M09BerthExchangeFlags.QiQueCargoVoyage,
+                true, false);
+
+            foreach (var proposal in new[] { han, combined })
+            {
+                Assert.That(M09BerthTableFacts.CanRecord(proposal, read), Is.False);
+                Assert.That(M09BerthTableFacts.TryRecord(proposal, read,
+                    (key, _) => Assert.Fail("Rejected proposal wrote " + key)), Is.False);
+            }
+
+            values[M02MissingReturnFacts.ApprovalKey] = 1;
+            Assert.That(M09BerthTableFacts.TryRecord(combined, read, write), Is.True);
+            Assert.That(M09BerthTableFacts.TryRead(read, out var saved), Is.True);
+            Assert.That(saved.Value.Exchanges, Is.EqualTo(combined.Exchanges));
+        }
+
+        [Test]
+        public void RefusingHanQiaoWithoutPapersKeepsOtherBerthChoicesAndAllowsSettlement()
+        {
+            var values = new Dictionary<string, int>();
+            SeedVerifiedM07(values);
+            var read = Reader(values);
+            var session = new M09BerthTableSession();
+            Assert.That(session.TryNegotiateExchange(M09BerthExchangeFlags.QiQueCargoVoyage, 3), Is.True);
+            Assert.That(session.TryNegotiateExchange(M09BerthExchangeFlags.HanQiaoCivilianVoyage, 3), Is.False);
+            Assert.That(session.TryNegotiateExchange(M09BerthExchangeFlags.ShipwrightExtraBerths, 2), Is.True);
+            Assert.That(session.TrySettleBerthTable(read, (key, value) => values[key] = value), Is.True);
+            Assert.That(M09BerthTableFacts.TryRead(read, out var saved), Is.True);
+            Assert.That(saved.Value.Exchanges, Is.EqualTo(
+                M09BerthExchangeFlags.QiQueCargoVoyage | M09BerthExchangeFlags.ShipwrightExtraBerths));
+            Assert.That(saved.Value.TotalBerths, Is.EqualTo(23));
+            Assert.That(M10AssemblySession.TryCreateFromSavedFacts(read, out _), Is.True);
         }
 
         [Test]
@@ -357,5 +402,26 @@ namespace Rpg.Tests.Editor
                 Assert.That(M09BerthTableFacts.TryResetForNewVoyage(), Is.False);
             }
         }
+        [Test]
+        public void SecondWorldNoticeIsRecordedOnceForTheCurrentArrivalAndResetWithM09()
+        {
+            var values = new Dictionary<string, int>();
+            SeedVerifiedM07(values);
+            Func<string, int> read = Reader(values);
+            Action<string, int> write = (key, value) => values[key] = value;
+            Assert.That(M09SecondWorldNoticeFacts.TryRead(read, out bool seen), Is.True);
+            Assert.That(seen, Is.False);
+            Assert.That(M09SecondWorldNoticeFacts.TryRecord(read, write), Is.True);
+            Assert.That(M09SecondWorldNoticeFacts.TryRecord(read, write), Is.True,
+                "A retry in the same arrival is idempotent.");
+            Assert.That(M09SecondWorldNoticeFacts.TryRead(read, out seen), Is.True);
+            Assert.That(seen, Is.True);
+            Assert.That(M09BerthTableFacts.HasAnyPersistedFacts(read), Is.True);
+            Assert.That(M09BerthTableFacts.TryResetForNewVoyage(write), Is.True);
+            Assert.That(M09SecondWorldNoticeFacts.TryRead(read, out seen), Is.True);
+            Assert.That(seen, Is.False);
+            Assert.That(M09BerthTableFacts.HasAnyPersistedFacts(read), Is.False);
+        }
+
     }
 }

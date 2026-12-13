@@ -1,0 +1,16 @@
+{
+  "world.red_salt.district.outer_harbor": {"en": "Red Salt Harbor", "zh": "赤盐外港"},
+  "world.red_salt.prompt.survey_moorings": {"en": "Explore the harbor and check the moorings (optional)", "zh": "去大港区看看小艇的系缆（可选）"},
+  "world.red_salt.prompt.landing_check": {"en": "Verify Landing & Berth", "zh": "核查靠岸与驳船运力"},
+  "world.red_salt.prompt.seran_letters": {"en": "Speak with Seran Courier", "zh": "与瑟兰老人对话（八封家书）"},
+  "world.red_salt.prompt.repair_stall": {"en": "Listen at Repair Stall", "zh": "靠近修船摊听矿工交谈"},
+  "world.red_salt.prompt.fisher_rumor": {"en": "Ask Breakwater Fisherman", "zh": "询问东南防波堤渔民"},
+  "world.red_salt.prompt.salt_market": {"en": "Approach Salt Market Stall", "zh": "走进赤盐盐市摊位"},
+  "world.red_salt.prompt.inspect": {"en": "Inspect", "zh": "查看"},
+  "world.linchao.district.fishing_village": {"en": "Fishing Village", "zh": "渔村"},
+  "world.linchao.district.east_market": {"en": "East Market", "zh": "东市"},
+  "world.linchao.district.headland": {"en": "Headland", "zh": "海岬"},
+  "world.linchao.district.upper_village": {"en": "Upper Village", "zh": "上村"},
+  "world.linchao.district.terraced_fields": {"en": "Terraced Fields", "zh": "梯田"},
+  "world.linchao.district.shrine_courtyard": {"en": "Shrine Courtyard", "zh": "神社院落"}
+}

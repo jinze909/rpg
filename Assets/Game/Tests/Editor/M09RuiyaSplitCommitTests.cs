@@ -61,6 +61,16 @@ namespace Rpg.Tests.Editor
             Assert.That(M07ExtractionFacts.TryRecordReturnVoyage(read, write), Is.True);
         }
 
+        // Downstream chapter fixtures that book Han Qiao's civilian run
+        // need the earlier M02 stamp, just like a new booking in play.
+        internal static void SeedStampedHanQiaoTable(Func<string, int> read, Action<string, int> write)
+        {
+            write(M02OfficialDockFacts.LivingRegistrationStampedKey, 1);
+            Assert.That(M09BerthTableFacts.TryRecord(new M09BerthTableRecord(
+                20, 23, M09BerthExchangeFlags.HanQiaoCivilianVoyage,
+                qiDebtDisclosedHere: false, shenReconciled: false), read, write), Is.True);
+        }
+
         // The standard path: Qi Que's cargo voyage (debt disclosed here) and
         // the shipwright's extra berths fit all 23 names; Shen Li reconciled.
         internal static M09BerthTableRecord StandardTable =>
@@ -418,6 +428,43 @@ namespace Rpg.Tests.Editor
             Assert.That(M13CompanionPresence.Read(read).RuiyaOutcome, Is.Null);
             Assert.That(M09BerthTableFacts.TryRead(read, out M09BerthTableRecord? corrupt), Is.True);
             Assert.That(corrupt, Is.Null);
+        }
+
+        [Test]
+        public void ConfirmedHanQiaoTablesWithoutM02PapersStillOpenM10WithoutBackfill()
+        {
+            var values = new Dictionary<string, int>();
+            M09SplitCommitTestFacts.SeedLanding(values);
+            M09SplitCommitTestFacts.SeedExtraction(values);
+            SeedM08(values);
+            var read = Reader(values);
+            var legacy = new M09BerthTableRecord(
+                20, 23, M09BerthExchangeFlags.HanQiaoCivilianVoyage, false, false);
+
+            void CheckReadback()
+            {
+                var before = new Dictionary<string, int>(values);
+                Assert.That(read(M02OfficialDockFacts.LivingRegistrationStampedKey), Is.Zero);
+                Assert.That(read(M02MissingReturnFacts.ApprovalKey), Is.Zero);
+                Assert.That(M09BerthTableFacts.TryRead(read, out var saved), Is.True);
+                Assert.That(saved.HasValue, Is.True);
+                Assert.That(saved.Value.Exchanges, Is.EqualTo(legacy.Exchanges));
+                Assert.That(saved.Value.TotalBerths, Is.EqualTo(legacy.TotalBerths));
+                Assert.That(M10AssemblySession.TryCreateFromSavedFacts(read, out _), Is.True);
+                Assert.That(values, Is.EquivalentTo(before));
+            }
+
+            // Current split layout, confirmed before the paper requirement.
+            M09SplitCommitTestFacts.SeedStampedHanQiaoTable(read, (key, value) => values[key] = value);
+            values.Remove(M02OfficialDockFacts.LivingRegistrationStampedKey);
+            CheckReadback();
+
+            // Both historical layouts signed Ruiya into the table or stored
+            // her there before the intent signature existed.
+            WritePreSplitTable(values, legacy, M09RuiyaOutcome.Rescued, signedIntent: true);
+            CheckReadback();
+            WritePreSplitTable(values, legacy, M09RuiyaOutcome.Rescued, signedIntent: false);
+            CheckReadback();
         }
 
         [Test]

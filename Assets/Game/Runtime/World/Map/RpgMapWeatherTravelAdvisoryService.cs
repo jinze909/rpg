@@ -135,7 +135,7 @@ namespace Rpg.Runtime
             RpgWorldMapId safestMapId = specs.Count > 0 ? specs[0].MapId : RpgWorldMapId.EchoWell;
             int lowestRiskRank = int.MaxValue;
             var sb = new StringBuilder(192);
-            sb.Append("【四境气象速报】");
+            sb.Append(CopyZh("map.weather.digest.header"));
 
             for (int i = 0; i < specs.Count; i++)
             {
@@ -164,7 +164,7 @@ namespace Rpg.Runtime
 
                 if (i > 0)
                 {
-                    sb.Append("｜");
+                    sb.Append(CopyZh("map.weather.digest.separator"));
                 }
 
                 sb.Append(spec.DisplayNameZh).Append('(').Append(report.RiskLabelZh).Append(')');
@@ -309,15 +309,19 @@ namespace Rpg.Runtime
         public static bool IsValidAmbientClock(float elapsedSeconds) =>
             !float.IsNaN(elapsedSeconds) && !float.IsInfinity(elapsedSeconds) && elapsedSeconds >= 0f;
 
+        // The report's *Zh fields are Chinese records; the HUD badge picks the
+        // English copy itself. Read the zh-Hans table whatever the language.
+        private static string CopyZh(string key) => RpgUiLocalization.Get(key, RpgUiLocalization.Chinese);
+
         public static string GetRiskLabelZh(RpgMapTravelRiskLevel level)
         {
             switch (level)
             {
-                case RpgMapTravelRiskLevel.Hazardous: return "高危预警";
-                case RpgMapTravelRiskLevel.Caution: return "谨慎行进";
-                case RpgMapTravelRiskLevel.StealthAdvantage: return "潜行良机";
+                case RpgMapTravelRiskLevel.Hazardous: return CopyZh("map.weather.risk.hazardous");
+                case RpgMapTravelRiskLevel.Caution: return CopyZh("map.weather.risk.caution");
+                case RpgMapTravelRiskLevel.StealthAdvantage: return CopyZh("map.weather.risk.stealth");
                 case RpgMapTravelRiskLevel.Safe:
-                default: return "行路平稳";
+                default: return CopyZh("map.weather.risk.safe");
             }
         }
 
@@ -328,26 +332,15 @@ namespace Rpg.Runtime
             string nextPhaseName,
             int minutesToNext)
         {
-            string head = "[" + GetRiskLabelZh(risk) + "] " + snapshot.FormattedClock + " " +
-                          snapshot.PhaseDisplayName + " · " + snapshot.WeatherDisplayName;
-            string tail = "｜距" + nextPhaseName + "约 " + minutesToNext + " 分钟";
-
-            if (recommendRest)
-            {
-                return head + "：行进受阻且遭遇张力升高，建议先在营火休整至次日拂晓" + tail;
-            }
-
-            if (risk == RpgMapTravelRiskLevel.StealthAdvantage)
-            {
-                return head + "：巡逻视野受限，适合潜行穿越危险区外围" + tail;
-            }
-
-            if (risk == RpgMapTravelRiskLevel.Caution)
-            {
-                return head + "：夜色或烟霾偏重，建议备足干粮与风灯再深入" + tail;
-            }
-
-            return head + "：视野明朗、步速平稳，适合长途勘测与清扫支线" + tail;
+            string key = recommendRest
+                ? "map.weather.advisory.rest"
+                : risk == RpgMapTravelRiskLevel.StealthAdvantage
+                    ? "map.weather.advisory.stealth"
+                    : risk == RpgMapTravelRiskLevel.Caution
+                        ? "map.weather.advisory.caution"
+                        : "map.weather.advisory.safe";
+            return string.Format(CopyZh(key), GetRiskLabelZh(risk), snapshot.FormattedClock,
+                snapshot.PhaseDisplayName, snapshot.WeatherDisplayName, nextPhaseName, minutesToNext);
         }
     }
 }

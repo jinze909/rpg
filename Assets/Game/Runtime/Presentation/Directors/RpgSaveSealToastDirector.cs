@@ -268,21 +268,20 @@ namespace Rpg.Runtime
 
         public static void ResolveSealStyle(SaveSealKind kind, out string label, out Color accentColor)
         {
-            bool chinese = RpgUiLocalization.Language == RpgUiLocalization.Chinese;
             switch (kind)
             {
                 case SaveSealKind.Saving:
-                    label = chinese ? "正在存档…" : "SAVING...";
+                    label = RpgUiLocalization.Get("fx.save_seal.saving");
                     accentColor = new Color(0.96f, 0.80f, 0.42f, 1f);
                     break;
 
                 case SaveSealKind.Checkpoint:
-                    label = chinese ? "已记录节点" : "CHECKPOINT";
+                    label = RpgUiLocalization.Get("fx.save_seal.checkpoint");
                     accentColor = new Color(0.56f, 0.88f, 0.96f, 1f);
                     break;
 
                 default:
-                    label = chinese ? "已存档" : "SAVED";
+                    label = RpgUiLocalization.Get("fx.save_seal.saved");
                     accentColor = new Color(0.50f, 0.90f, 0.62f, 1f);
                     break;
             }

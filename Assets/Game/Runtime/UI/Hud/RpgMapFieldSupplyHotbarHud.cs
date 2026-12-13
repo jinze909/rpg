@@ -199,8 +199,9 @@ namespace Rpg.Runtime
             if (snapshotDirty || languageChanged)
                 _activeBuffsText.text = chinese
                     ? _lastInventorySnapshot.ActiveBuffCount > 0
-                        ? "生效增益：" + _lastInventorySnapshot.ActiveBuffSummaryZh
-                        : "生效增益：无"
+                        ? string.Format(RpgUiLocalization.Get("map.field.supply.hotbar.buffs", RpgUiLocalization.Chinese),
+                            _lastInventorySnapshot.ActiveBuffSummaryZh)
+                        : RpgUiLocalization.Get("map.field.supply.hotbar.buffs_none", RpgUiLocalization.Chinese)
                     : EnglishBuffSummary();
         }
 
@@ -422,8 +423,8 @@ namespace Rpg.Runtime
                 {
                     RpgMapFieldSupplyUseService.ResolveEffect(
                         _previewItem, out float duration, out int heal, out _);
-                    _feedbackText.text = EnglishSupplyName(_previewItem) + ": " +
-                        EnglishEffect(_previewItem, duration, heal);
+                    _feedbackText.text = string.Format(RpgUiLocalization.Get("map.field.supply.preview", RpgUiLocalization.English),
+                        EnglishSupplyName(_previewItem), EnglishEffect(_previewItem, duration, heal));
                 }
                 return;
             }
@@ -435,16 +436,16 @@ namespace Rpg.Runtime
                 return;
             }
 
-            _feedbackText.text = chinese ? "野外补给快捷栏：点击已持有补给品立即生效"
-                : "Field supplies: select a stocked slot to use it.";
+            _feedbackText.text = chinese ? RpgUiLocalization.Get("map.field.supply.hotbar.prompt", RpgUiLocalization.Chinese)
+                : RpgUiLocalization.Get("map.field.supply.hotbar.prompt", RpgUiLocalization.English);
         }
 
         private string EnglishBuffSummary()
         {
             if (_lastInventorySnapshot.ActiveBuffCount == 0)
-                return "Active effects: none";
+                return RpgUiLocalization.Get("map.field.supply.hotbar.buffs_none", RpgUiLocalization.English);
 
-            var text = new StringBuilder("Active: ");
+            var text = new StringBuilder();
             bool first = true;
             foreach (var slot in _sampledSlots)
             {
@@ -456,18 +457,18 @@ namespace Rpg.Runtime
                     .Append(Mathf.CeilToInt(slot.RemainingBuffSeconds)).Append('s');
                 first = false;
             }
-            return text.ToString();
+            return string.Format(RpgUiLocalization.Get("map.field.supply.hotbar.buffs", RpgUiLocalization.English), text.ToString());
         }
 
         private static string EnglishSupplyName(string itemId) => itemId switch
         {
-            "gauze" => "Gauze",
-            "rations" => "Rations",
-            "lamp_oil" => "Oil",
-            "damp_cloth" => "Cloth",
-            "flare" => "Flare",
-            "iron_clamps" => "Clamps",
-            _ => "Supply"
+            "gauze" => RpgUiLocalization.Get("map.field.supply.short.gauze", RpgUiLocalization.English),
+            "rations" => RpgUiLocalization.Get("map.field.supply.short.rations", RpgUiLocalization.English),
+            "lamp_oil" => RpgUiLocalization.Get("map.field.supply.short.lamp_oil", RpgUiLocalization.English),
+            "damp_cloth" => RpgUiLocalization.Get("map.field.supply.short.damp_cloth", RpgUiLocalization.English),
+            "flare" => RpgUiLocalization.Get("map.field.supply.short.flare", RpgUiLocalization.English),
+            "iron_clamps" => RpgUiLocalization.Get("map.field.supply.short.iron_clamps", RpgUiLocalization.English),
+            _ => RpgUiLocalization.Get("map.field.supply.short.unknown", RpgUiLocalization.English)
         };
 
         private static string EnglishEffect(string itemId, float duration, int heal)
@@ -475,41 +476,43 @@ namespace Rpg.Runtime
             int seconds = Mathf.CeilToInt(duration);
             return itemId switch
             {
-                "gauze" => $"Stops bleeding and restores {heal}% party health.",
-                "rations" => $"Restores {heal}% party stamina and health.",
-                "lamp_oil" => $"Wider lantern light for {seconds}s.",
-                "damp_cloth" => $"Quieter steps and echoes for {seconds}s.",
-                "flare" => $"Lights blind spots and reduces detection for {seconds}s.",
-                "iron_clamps" => $"Faster shortcut and bridge repairs for {seconds}s.",
-                _ => "Effect applied."
+                "gauze" => string.Format(RpgUiLocalization.Get("map.field.supply.effect.gauze", RpgUiLocalization.English), heal),
+                "rations" => string.Format(RpgUiLocalization.Get("map.field.supply.effect.rations", RpgUiLocalization.English), heal),
+                "lamp_oil" => string.Format(RpgUiLocalization.Get("map.field.supply.effect.lamp_oil", RpgUiLocalization.English), seconds),
+                "damp_cloth" => string.Format(RpgUiLocalization.Get("map.field.supply.effect.damp_cloth", RpgUiLocalization.English), seconds),
+                "flare" => string.Format(RpgUiLocalization.Get("map.field.supply.effect.flare", RpgUiLocalization.English), seconds),
+                "iron_clamps" => string.Format(RpgUiLocalization.Get("map.field.supply.effect.iron_clamps", RpgUiLocalization.English), seconds),
+                _ => RpgUiLocalization.Get("map.field.supply.effect.default", RpgUiLocalization.English)
             };
         }
 
         private static string EnglishUseResult(RpgMapFieldSupplyUseResult result) => result.Status switch
         {
-            RpgFieldSupplyUseStatus.Succeeded => $"Used {EnglishSupplyName(result.ItemId)}. " +
-                EnglishEffect(result.ItemId, result.BuffDurationSeconds, result.PartyHealPercent) +
-                $" {result.RemainingOwnedCount} left.",
-            RpgFieldSupplyUseStatus.UnknownItem => "Unknown supply.",
-            RpgFieldSupplyUseStatus.NotOwned => $"No {EnglishSupplyName(result.ItemId)} in stock.",
-            RpgFieldSupplyUseStatus.InvalidTimestamp => "Timer unavailable. Supply not used.",
-            RpgFieldSupplyUseStatus.InventoryWriteFailed => "Supply did not take effect. Check stock.",
-            RpgFieldSupplyUseStatus.ConsumptionInProgress => "Supply use is still processing. Try again.",
-            RpgFieldSupplyUseStatus.TimedBuffLimitReached => "Effect near its time limit. Supply not used.",
-            RpgFieldSupplyUseStatus.InventoryChanged => "Stock changed. Check it before trying again.",
-            _ => "Supply could not be used."
+            RpgFieldSupplyUseStatus.Succeeded => string.Format(RpgUiLocalization.Get("map.field.supply.use.succeeded", RpgUiLocalization.English),
+                EnglishSupplyName(result.ItemId),
+                EnglishEffect(result.ItemId, result.BuffDurationSeconds, result.PartyHealPercent),
+                result.RemainingOwnedCount),
+            RpgFieldSupplyUseStatus.UnknownItem => RpgUiLocalization.Get("map.field.supply.use.unknown_item", RpgUiLocalization.English),
+            RpgFieldSupplyUseStatus.NotOwned => string.Format(RpgUiLocalization.Get("map.field.supply.use.not_owned", RpgUiLocalization.English),
+                EnglishSupplyName(result.ItemId)),
+            RpgFieldSupplyUseStatus.InvalidTimestamp => RpgUiLocalization.Get("map.field.supply.use.clock_unavailable", RpgUiLocalization.English),
+            RpgFieldSupplyUseStatus.InventoryWriteFailed => RpgUiLocalization.Get("map.field.supply.use.restore_unconfirmed", RpgUiLocalization.English),
+            RpgFieldSupplyUseStatus.ConsumptionInProgress => RpgUiLocalization.Get("map.field.supply.use.in_progress", RpgUiLocalization.English),
+            RpgFieldSupplyUseStatus.TimedBuffLimitReached => RpgUiLocalization.Get("map.field.supply.use.buff_limit", RpgUiLocalization.English),
+            RpgFieldSupplyUseStatus.InventoryChanged => RpgUiLocalization.Get("map.field.supply.use.inventory_changed", RpgUiLocalization.English),
+            _ => RpgUiLocalization.Get("map.field.supply.use.failed", RpgUiLocalization.English)
         };
 
         private static string ResolveShortNameZh(string itemId, string fallback)
         {
             switch (itemId)
             {
-                case "gauze": return "纱布";
-                case "rations": return "干粮";
-                case "lamp_oil": return "灯油";
-                case "damp_cloth": return "湿布";
-                case "flare": return "信号弹";
-                case "iron_clamps": return "铁件";
+                case "gauze": return RpgUiLocalization.Get("map.field.supply.short.gauze", RpgUiLocalization.Chinese);
+                case "rations": return RpgUiLocalization.Get("map.field.supply.short.rations", RpgUiLocalization.Chinese);
+                case "lamp_oil": return RpgUiLocalization.Get("map.field.supply.short.lamp_oil", RpgUiLocalization.Chinese);
+                case "damp_cloth": return RpgUiLocalization.Get("map.field.supply.short.damp_cloth", RpgUiLocalization.Chinese);
+                case "flare": return RpgUiLocalization.Get("map.field.supply.short.flare", RpgUiLocalization.Chinese);
+                case "iron_clamps": return RpgUiLocalization.Get("map.field.supply.short.iron_clamps", RpgUiLocalization.Chinese);
                 default: return fallback;
             }
         }

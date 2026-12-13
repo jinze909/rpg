@@ -285,7 +285,6 @@ namespace Rpg.Runtime
             setInt(CrewArrivedKey, 0);
             setInt(ReadyBerthsKey, 0);
             setInt(ReceiverVesselReadyBerthsKey, 0);
-            setInt(M05LastFerry.PassengerKey, 0);
             setInt(TenderArrivedKey, 0);
             setInt(ReceiverMetKey, 0);
             setInt(M05LastFerry.PassengerKey, 0);

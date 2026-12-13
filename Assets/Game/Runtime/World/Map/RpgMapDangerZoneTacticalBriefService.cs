@@ -181,11 +181,12 @@ namespace Rpg.Runtime
                 RpgMapDangerVictoryReward lbReward =
                     RpgMapDangerVictoryRewardService.ComputeReward(mapId, marker.Id, lockBreakAchieved: true, isFirstClear: !isCleared);
 
-                string statusTag = isCleared ? "[已首破] " : "[未清剿] ";
-                string line = statusTag + profile.EnemyNameZh +
-                              "｜威胁 Lv." + effectiveLevel +
-                              "｜方位：" + dirZh + " " + dist + " 格" +
-                              "｜预计盐银 " + stdReward.SaltSilverReward + "（破锁 " + lbReward.SaltSilverReward + "）";
+                string statusTag = isCleared
+                    ? RpgUiLocalization.Get("map.danger.brief.tag.cleared", RpgUiLocalization.Chinese)
+                    : RpgUiLocalization.Get("map.danger.brief.tag.uncleared", RpgUiLocalization.Chinese);
+                string line = string.Format(RpgUiLocalization.Get("map.danger.brief.entry", RpgUiLocalization.Chinese),
+                    statusTag, profile.EnemyNameZh, effectiveLevel, dirZh, dist,
+                    stdReward.SaltSilverReward, lbReward.SaltSilverReward);
 
                 entries.Add(new RpgMapDangerZoneTacticalEntry(
                     marker.Id,
@@ -233,14 +234,15 @@ namespace Rpg.Runtime
             int remaining = Math.Max(0, total - clearedCount);
 
             var sb = new StringBuilder(256);
-            sb.AppendLine("【危险区战备简报】" + mapNameZh + "（已清剿 " + clearedCount + "/" + total + "｜" + advisory.RiskLabelZh + "）");
+            sb.AppendLine(string.Format(RpgUiLocalization.Get("map.danger.brief.title", RpgUiLocalization.Chinese),
+                mapNameZh, clearedCount, total, advisory.RiskLabelZh));
             if (hasNearest)
             {
-                sb.Append("最近未清剿目标：").Append(nearest.SummaryLineZh);
+                sb.AppendFormat(RpgUiLocalization.Get("map.danger.brief.nearest", RpgUiLocalization.Chinese), nearest.SummaryLineZh);
             }
             else
             {
-                sb.Append("本境所有危险区均已完成首破清剿。");
+                sb.Append(RpgUiLocalization.Get("map.danger.brief.all_cleared", RpgUiLocalization.Chinese));
             }
 
             return new RpgMapRegionThreatBrief(
@@ -313,9 +315,9 @@ namespace Rpg.Runtime
                 ? brief.MapId.ToString()
                 : brief.MapDisplayNameZh;
             string summaryZh = remainingZones == 0
-                ? "【清剿收益预估】" + mapName + "：本境危险区已全部首破，暂无待清剿赏金"
-                : "【清剿收益预估】" + mapName + "：待清剿 " + remainingZones + " 处 · 最高威胁 Lv." + peakThreat +
-                  " · 预计盐银 " + remainingStd + "（破锁 " + remainingLockBreak + "，额外 +" + lockBreakBonus + "）";
+                ? string.Format(RpgUiLocalization.Get("map.danger.payout.all_cleared", RpgUiLocalization.Chinese), mapName)
+                : string.Format(RpgUiLocalization.Get("map.danger.payout.remaining", RpgUiLocalization.Chinese),
+                    mapName, remainingZones, peakThreat, remainingStd, remainingLockBreak, lockBreakBonus);
 
             return new RpgMapDangerClearancePayoutSummary(
                 brief.MapId,

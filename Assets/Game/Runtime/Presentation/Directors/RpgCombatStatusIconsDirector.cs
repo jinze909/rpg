@@ -358,31 +358,30 @@ namespace Rpg.Runtime
 
         public static void ResolveStatusStyle(CombatStatusBadgeKind kind, out string shortLabel, out Color accentColor)
         {
-            bool chinese = RpgUiLocalization.Language == RpgUiLocalization.Chinese;
             switch (kind)
             {
                 case CombatStatusBadgeKind.Broken:
-                    shortLabel = chinese ? "破" : "BRK";
+                    shortLabel = RpgUiLocalization.Get("fx.combat_status.broken");
                     accentColor = new Color(1.00f, 0.78f, 0.30f, 1f);
                     break;
 
                 case CombatStatusBadgeKind.Focus:
-                    shortLabel = chinese ? "凝" : "FOC";
+                    shortLabel = RpgUiLocalization.Get("fx.combat_status.focus");
                     accentColor = new Color(0.56f, 0.88f, 0.98f, 1f);
                     break;
 
                 case CombatStatusBadgeKind.Inspired:
-                    shortLabel = chinese ? "振" : "INS";
+                    shortLabel = RpgUiLocalization.Get("fx.combat_status.inspired");
                     accentColor = new Color(0.52f, 0.92f, 0.64f, 1f);
                     break;
 
                 case CombatStatusBadgeKind.Wounded:
-                    shortLabel = chinese ? "伤" : "WND";
+                    shortLabel = RpgUiLocalization.Get("fx.combat_status.wounded");
                     accentColor = new Color(0.96f, 0.40f, 0.36f, 1f);
                     break;
 
                 default:
-                    shortLabel = chinese ? "护" : "GRD";
+                    shortLabel = RpgUiLocalization.Get("fx.combat_status.guard");
                     accentColor = new Color(0.76f, 0.86f, 0.96f, 1f);
                     break;
             }

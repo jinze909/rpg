@@ -20,6 +20,9 @@ namespace Rpg.Runtime
     /// </summary>
     public sealed class RpgMapFieldRumorAndLoreHudPanel : IDisposable
     {
+        // The panel lists Chinese data records (NPC names, rumor hints, lore
+        // spots, bearings), so its labels stay Chinese too; the copy lives in the Rpg UI tables.
+        private const string ZhLocale = RpgUiLocalization.Chinese;
         private const float NarrowPortraitAspectThreshold = 0.60f;
         private static readonly Vector2 LegacyModalSize = new Vector2(900f, 500f);
         private static readonly Vector2 NarrowPortraitModalSize = new Vector2(900f, 2250f);
@@ -117,7 +120,7 @@ namespace Rpg.Runtime
             _rumorsTabButton = CreateActionButton(
                 modal.transform, "Tab_FieldRumors",
                 new Vector2(0.04f, 0.80f), new Vector2(0.49f, 0.88f),
-                "野外传闻线索", interactable: true,
+                RpgUiLocalization.Get("map.rumor.tab.rumors", ZhLocale), interactable: true,
                 () =>
                 {
                     _activeTab = RpgMapRumorLoreTab.FieldRumors;
@@ -127,7 +130,7 @@ namespace Rpg.Runtime
             _loreTabButton = CreateActionButton(
                 modal.transform, "Tab_StorySpots",
                 new Vector2(0.51f, 0.80f), new Vector2(0.96f, 0.88f),
-                "风物轶事志", interactable: true,
+                RpgUiLocalization.Get("map.rumor.tab.lore", ZhLocale), interactable: true,
                 () =>
                 {
                     _activeTab = RpgMapRumorLoreTab.StorySpots;
@@ -320,9 +323,9 @@ namespace Rpg.Runtime
             _inspectedStorySpotCount = _lastProgressSummary.InspectedStorySpotCount;
             _totalStorySpotCount = _lastProgressSummary.TotalStorySpotCount;
 
-            _headerText.text = mapNameZh + " · 野外见闻与风物志";
-            _progressText.text = "传闻 " + _heardRumorCount + "/" + _totalRumorCount +
-                                 "  ·  风物轶事 " + _inspectedStorySpotCount + "/" + _totalStorySpotCount;
+            _headerText.text = string.Format(RpgUiLocalization.Get("map.rumor.header", ZhLocale), mapNameZh);
+            _progressText.text = string.Format(RpgUiLocalization.Get("map.rumor.progress", ZhLocale),
+                _heardRumorCount, _totalRumorCount, _inspectedStorySpotCount, _totalStorySpotCount);
 
             UpdateTabHighlight();
 
@@ -337,14 +340,14 @@ namespace Rpg.Runtime
                     _nearestUndiscoveredId = nearestNpc.Id;
                     _nearestUndiscoveredDistanceTiles = nearestDist;
                     string nearestDir = RpgMapFieldReconScannerService.ResolveDirection8Zh(playerPos, nearestNpc.Tile);
-                    _nearestUndiscoveredLabelZh = nearestNpc.DisplayNameZh + "（" + nearestDir + " " +
-                                                  Mathf.CeilToInt(nearestDist) + " 格）";
+                    _nearestUndiscoveredLabelZh = string.Format(RpgUiLocalization.Get("map.rumor.nearest.npc", ZhLocale),
+                        nearestNpc.DisplayNameZh, nearestDir, Mathf.CeilToInt(nearestDist));
                 }
                 else
                 {
                     _nearestUndiscoveredId = string.Empty;
                     _nearestUndiscoveredDistanceTiles = 0f;
-                    _nearestUndiscoveredLabelZh = "本境野外传闻已全部打听";
+                    _nearestUndiscoveredLabelZh = RpgUiLocalization.Get("map.rumor.nearest.rumors_done", ZhLocale);
                 }
 
                 for (int i = 0; i < npcs.Count; i++)
@@ -361,16 +364,21 @@ namespace Rpg.Runtime
                     bool foundMarker = hasTarget &&
                         RpgWorldLandmarkCatalog.TryGetMarker(mapId, npc.RumorTargetMarkerId, out targetMarker);
 
-                    string title = (heard ? "已打听  ·  " : "未打听  ·  ") + npc.DisplayNameZh;
+                    string title = string.Format(
+                        RpgUiLocalization.Get(heard ? "map.rumor.row.heard" : "map.rumor.row.unheard", ZhLocale),
+                        npc.DisplayNameZh);
                     string detail;
                     if (heard)
                     {
-                        string targetLabel = foundMarker ? "  ·  可追踪地标：" + targetMarker.TitleZh : string.Empty;
-                        detail = npc.RumorHintZh + targetLabel;
+                        detail = foundMarker
+                            ? string.Format(RpgUiLocalization.Get("map.rumor.row.hint_with_target", ZhLocale),
+                                npc.RumorHintZh, targetMarker.TitleZh)
+                            : npc.RumorHintZh;
                     }
                     else
                     {
-                        detail = "坐标 " + npc.Tile.x + "," + npc.Tile.y + "  ·  前往交谈获取线索";
+                        detail = string.Format(RpgUiLocalization.Get("map.rumor.row.unheard_detail", ZhLocale),
+                            npc.Tile.x, npc.Tile.y);
                     }
 
                     bool canTrack = heard && foundMarker;
@@ -385,7 +393,7 @@ namespace Rpg.Runtime
                         detail,
                         heard ? new Color(0.96f, 0.86f, 0.60f, 1f) : new Color(0.82f, 0.87f, 0.92f, 1f),
                         new Color(0.86f, 0.90f, 0.94f, 1f),
-                        canTrack ? "追踪地标" : "未获取",
+                        RpgUiLocalization.Get(canTrack ? "map.rumor.row.track" : "map.rumor.row.no_lead", ZhLocale),
                         canTrack,
                         () => HandleTrackClicked(capturedMarkerId, capturedMarkerTitle));
 
@@ -403,14 +411,14 @@ namespace Rpg.Runtime
                     _nearestUndiscoveredId = nearestSpot.Id;
                     _nearestUndiscoveredDistanceTiles = nearestDist;
                     string nearestDir = RpgMapFieldReconScannerService.ResolveDirection8Zh(playerPos, nearestSpot.Tile);
-                    _nearestUndiscoveredLabelZh = "未知风物轶事点（" + nearestDir + " " +
-                                                  Mathf.CeilToInt(nearestDist) + " 格）";
+                    _nearestUndiscoveredLabelZh = string.Format(RpgUiLocalization.Get("map.rumor.nearest.spot", ZhLocale),
+                        nearestDir, Mathf.CeilToInt(nearestDist));
                 }
                 else
                 {
                     _nearestUndiscoveredId = string.Empty;
                     _nearestUndiscoveredDistanceTiles = 0f;
-                    _nearestUndiscoveredLabelZh = "本境风物轶事已全部勘察";
+                    _nearestUndiscoveredLabelZh = RpgUiLocalization.Get("map.rumor.nearest.spots_done", ZhLocale);
                 }
 
                 for (int i = 0; i < spots.Count; i++)
@@ -423,11 +431,12 @@ namespace Rpg.Runtime
                     }
 
                     string title = inspected
-                        ? "已勘察  ·  " + spot.TitleZh
-                        : "未勘察  ·  未知风物轶事点";
+                        ? string.Format(RpgUiLocalization.Get("map.rumor.row.inspected", ZhLocale), spot.TitleZh)
+                        : RpgUiLocalization.Get("map.rumor.row.uninspected", ZhLocale);
                     string detail = inspected
                         ? spot.DescriptionZh
-                        : "坐标 " + spot.Tile.x + "," + spot.Tile.y + "  ·  靠近后调查";
+                        : string.Format(RpgUiLocalization.Get("map.rumor.row.uninspected_detail", ZhLocale),
+                            spot.Tile.x, spot.Tile.y);
 
                     SpawnInfoRow(
                         "LoreRow_" + spot.Id,
@@ -467,7 +476,7 @@ namespace Rpg.Runtime
             // A queued click can target a row from a previous map or save.
             // Rebuild from the authoritative state and require a new click.
             Refresh();
-            _statusText.text = "传闻记录已更新，请确认后重新追踪。";
+            _statusText.text = RpgUiLocalization.Get("map.rumor.stale", ZhLocale);
             return false;
         }
 
@@ -483,7 +492,7 @@ namespace Rpg.Runtime
             {
                 facade.Session.SyncHud();
                 _bootstrapper.StatusHud.SyncFromDriver(_bootstrapper.Driver);
-                _statusText.text = "已将传闻目标【" + markerTitleZh + "】设为罗盘追踪";
+                _statusText.text = string.Format(RpgUiLocalization.Get("map.rumor.tracked", ZhLocale), markerTitleZh);
             }
         }
 

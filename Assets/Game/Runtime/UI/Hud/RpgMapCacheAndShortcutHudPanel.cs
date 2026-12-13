@@ -20,6 +20,9 @@ namespace Rpg.Runtime
     /// </summary>
     public sealed class RpgMapCacheAndShortcutHudPanel : IDisposable
     {
+        // The panel lists Chinese data records (cache and shortcut titles,
+        // bearings), so its labels stay Chinese too; the copy lives in the Rpg UI tables.
+        private const string ZhLocale = RpgUiLocalization.Chinese;
         private const float NarrowPortraitAspectThreshold = 0.60f;
         private static readonly Vector2 LegacyModalSize = new Vector2(740f, 490f);
         private static readonly Vector2 NarrowPortraitModalSize = new Vector2(1220f, 2020f);
@@ -109,7 +112,7 @@ namespace Rpg.Runtime
             _cachesTabButton = CreateActionButton(
                 modal.transform, "Tab_HiddenCaches",
                 new Vector2(0.04f, 0.80f), new Vector2(0.34f, 0.88f),
-                "暗藏补给箱", _font,
+                RpgUiLocalization.Get("map.cache.tab.caches", ZhLocale), _font,
                 () =>
                 {
                     if (!CanClick(_cachesTabButton))
@@ -125,7 +128,7 @@ namespace Rpg.Runtime
             _shortcutsTabButton = CreateActionButton(
                 modal.transform, "Tab_Shortcuts",
                 new Vector2(0.35f, 0.80f), new Vector2(0.65f, 0.88f),
-                "可解锁捷径", _font,
+                RpgUiLocalization.Get("map.cache.tab.shortcuts", ZhLocale), _font,
                 () =>
                 {
                     if (!CanClick(_shortcutsTabButton))
@@ -141,7 +144,7 @@ namespace Rpg.Runtime
             _incompleteFilterButton = CreateActionButton(
                 modal.transform, "IncompleteFilter",
                 new Vector2(0.66f, 0.80f), new Vector2(0.96f, 0.88f),
-                "仅未完成", _font,
+                RpgUiLocalization.Get("map.cache.filter.incomplete", ZhLocale), _font,
                 () =>
                 {
                     if (CanClick(_incompleteFilterButton))
@@ -348,14 +351,12 @@ namespace Rpg.Runtime
             _unlockedShortcutCount = _lastProgressSummary.UnlockedShortcutCount;
             _remainingCacheSaltSilver = _lastProgressSummary.RemainingCacheSaltSilver;
 
-            _headerText.text = mapNameZh + " · 秘藏补给与捷径图谱（补给 " +
-                               _lootedCacheCount + "/" + caches.Count +
-                               "｜捷径 " + _unlockedShortcutCount + "/" + shortcuts.Count + "）";
+            _headerText.text = string.Format(RpgUiLocalization.Get("map.cache.header", ZhLocale),
+                mapNameZh, _lootedCacheCount, caches.Count, _unlockedShortcutCount, shortcuts.Count);
 
             int clampsOwned = facade.BountyAndSupply.GetOwnedSupplyCount("iron_clamps");
-            _summaryText.text = "当前坐标：" + Mathf.FloorToInt(playerPos.x) + "," + Mathf.FloorToInt(playerPos.y) +
-                                "｜随身便携修桥铁件：" + clampsOwned +
-                                "｜未领补给盐银：" + _remainingCacheSaltSilver;
+            _summaryText.text = string.Format(RpgUiLocalization.Get("map.cache.status", ZhLocale),
+                Mathf.FloorToInt(playerPos.x), Mathf.FloorToInt(playerPos.y), clampsOwned, _remainingCacheSaltSilver);
 
             UpdateTabHighlight();
 
@@ -382,14 +383,14 @@ namespace Rpg.Runtime
                     _nearestIncompleteId = nearestCache.Id;
                     _nearestIncompleteDistanceTiles = nearestDist;
                     string nearestDir = RpgMapFieldReconScannerService.ResolveDirection8Zh(playerPos, nearestCache.Tile);
-                    _nearestIncompleteLabelZh = nearestCache.TitleZh + "（" + nearestDir + " " +
-                                                Mathf.CeilToInt(nearestDist) + " 格｜盐银 +" + nearestCache.SaltSilverReward + "）";
+                    _nearestIncompleteLabelZh = string.Format(RpgUiLocalization.Get("map.cache.nearest.cache", ZhLocale),
+                        nearestCache.TitleZh, nearestDir, Mathf.CeilToInt(nearestDist), nearestCache.SaltSilverReward);
                 }
                 else
                 {
                     _nearestIncompleteId = string.Empty;
                     _nearestIncompleteDistanceTiles = 0f;
-                    _nearestIncompleteLabelZh = "本境补给箱已全部开启";
+                    _nearestIncompleteLabelZh = RpgUiLocalization.Get("map.cache.nearest.caches_done", ZhLocale);
                 }
 
                 for (int i = 0; i < caches.Count; i++)
@@ -403,9 +404,9 @@ namespace Rpg.Runtime
 
                     string dir = RpgMapFieldReconScannerService.ResolveDirection8Zh(playerPos, c.Tile);
                     int dist = Mathf.CeilToInt(Vector2.Distance(playerPos, new Vector2(c.Tile.x + 0.5f, c.Tile.y + 0.5f)));
-                    string tag = looted ? "[已开启] " : "[未开启] ";
-                    string line = tag + c.TitleZh + "｜盐银 +" + c.SaltSilverReward +
-                                  "｜方位：" + dir + " " + dist + " 格（" + c.Tile.x + "," + c.Tile.y + "）";
+                    string tag = RpgUiLocalization.Get(looted ? "map.cache.tag.looted" : "map.cache.tag.unlooted", ZhLocale);
+                    string line = string.Format(RpgUiLocalization.Get("map.cache.row.cache", ZhLocale),
+                        tag, c.TitleZh, c.SaltSilverReward, dir, dist, c.Tile.x, c.Tile.y);
 
                     SpawnInfoRow(
                         "CacheRow_" + c.Id,
@@ -440,14 +441,14 @@ namespace Rpg.Runtime
                     _nearestIncompleteId = nearestSc.Id;
                     _nearestIncompleteDistanceTiles = nearestDist;
                     string nearestDir = RpgMapFieldReconScannerService.ResolveDirection8Zh(playerPos, nearestSc.TriggerTile);
-                    _nearestIncompleteLabelZh = nearestSc.TitleZh + "（" + nearestDir + " " +
-                                                Mathf.CeilToInt(nearestDist) + " 格）";
+                    _nearestIncompleteLabelZh = string.Format(RpgUiLocalization.Get("map.cache.nearest.shortcut", ZhLocale),
+                        nearestSc.TitleZh, nearestDir, Mathf.CeilToInt(nearestDist));
                 }
                 else
                 {
                     _nearestIncompleteId = string.Empty;
                     _nearestIncompleteDistanceTiles = 0f;
-                    _nearestIncompleteLabelZh = "本境捷径已全部打通";
+                    _nearestIncompleteLabelZh = RpgUiLocalization.Get("map.cache.nearest.shortcuts_done", ZhLocale);
                 }
 
                 for (int i = 0; i < shortcuts.Count; i++)
@@ -461,10 +462,10 @@ namespace Rpg.Runtime
 
                     string dir = RpgMapFieldReconScannerService.ResolveDirection8Zh(playerPos, sc.TriggerTile);
                     int dist = Mathf.CeilToInt(Vector2.Distance(playerPos, new Vector2(sc.TriggerTile.x + 0.5f, sc.TriggerTile.y + 0.5f)));
-                    string tag = unlocked ? "[已打通] " : "[未解锁] ";
-                    string line = tag + sc.TitleZh + "｜方位：" + dir + " " + dist +
-                                  " 格（触发点 " + sc.TriggerTile.x + "," + sc.TriggerTile.y + "）\n" +
-                                  (unlocked ? sc.UnlockedToastZh : "抵达触发点按交互键打通捷径通道");
+                    string tag = RpgUiLocalization.Get(unlocked ? "map.cache.tag.unlocked" : "map.cache.tag.locked", ZhLocale);
+                    string line = string.Format(RpgUiLocalization.Get("map.cache.row.shortcut", ZhLocale),
+                                      tag, sc.TitleZh, dir, dist, sc.TriggerTile.x, sc.TriggerTile.y) + "\n" +
+                                  (unlocked ? sc.UnlockedToastZh : RpgUiLocalization.Get("map.cache.row.shortcut_hint", ZhLocale));
 
                     SpawnInfoRow(
                         "ShortcutRow_" + sc.Id,
@@ -509,7 +510,7 @@ namespace Rpg.Runtime
             SetButtonColor(_cachesTabButton, _activeTab == RpgMapCacheShortcutTab.HiddenCaches);
             SetButtonColor(_shortcutsTabButton, _activeTab == RpgMapCacheShortcutTab.Shortcuts);
             SetButtonColor(_incompleteFilterButton, _incompleteOnly);
-            _incompleteFilterText.text = _incompleteOnly ? "显示全部" : "仅未完成";
+            _incompleteFilterText.text = RpgUiLocalization.Get(_incompleteOnly ? "map.cache.filter.all" : "map.cache.filter.incomplete", ZhLocale);
         }
 
         private static void SetButtonColor(Button btn, bool active)

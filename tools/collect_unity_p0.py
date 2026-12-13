@@ -79,6 +79,14 @@ CAMPAIGN_MAP_FRAMES = tuple(
     ("campaign-rc01-flatbread-zh.png", 960, 540),
     ("campaign-rc01-chen-yan-consent-zh.png", 960, 540),
     ("campaign-rc01-farewell-zh.png", 960, 540),
+    ("campaign-st01-backstage-door-zh.png", 960, 540),
+    ("campaign-st01-backstage-door-en.png", 960, 540),
+    ("campaign-st01-drafts-zh.png", 960, 540),
+    ("campaign-st01-departure-zh.png", 960, 540),
+    ("campaign-st01-departure-en.png", 960, 540),
+    ("campaign-st01-curtain-zh.png", 960, 540),
+    ("campaign-st01-farewell-zh.png", 960, 540),
+    ("campaign-st01-farewell-en.png", 960, 540),
 )
 PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
 
@@ -203,6 +211,8 @@ ADDITIONAL_UNITY_TESTS = {
     "Assets/Game/Tests/Editor/CampaignMapTests.cs": {
         "WhiteReedJourneyWritesOnlyChenYanAndReturnsThroughTheMap":
             "Rpg.Tests.Editor.CampaignMapTests.WhiteReedJourneyWritesOnlyChenYanAndReturnsThroughTheMap",
+        "WhiteReedBackstageWritesOnlyDepartureAndReturnsThroughTheMap":
+            "Rpg.Tests.Editor.CampaignMapTests.WhiteReedBackstageWritesOnlyDepartureAndReturnsThroughTheMap",
         "CampaignJourneyOpensAfterDawnAndReturnsToTheSameLedger":
             "Rpg.Tests.Editor.CampaignMapTests.CampaignJourneyOpensAfterDawnAndReturnsToTheSameLedger",
     },
@@ -261,6 +271,10 @@ ADDITIONAL_UNITY_TESTS = {
             "Rpg.Tests.Editor.M04PreflightCastOffHandoffTests.LivePreflightOffersCastOffOnlyWithSavedPhysicalReadiness",
         "WalkTheWharfToConfirmAFirstDeparture":
             "Rpg.Tests.Editor.M04PreflightCastOffHandoffTests.WalkTheWharfToConfirmAFirstDeparture",
+    },
+    "Assets/Game/Tests/Editor/RpgSpriteAtlasDrawCallTests.cs": {
+        "AtlasPageAddsNoDrawCallsOverSourceSheets":
+            "Rpg.Tests.Editor.RpgSpriteAtlasDrawCallTests.AtlasPageAddsNoDrawCallsOverSourceSheets",
     },
     "Assets/Game/Tests/Editor/M04QiQueCupFactsTests.cs": {
         "CupStateDistinguishesUnplayedDepartureFromCompletedGiftAndNoGift":

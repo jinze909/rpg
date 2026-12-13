@@ -114,7 +114,7 @@ namespace Rpg.Runtime
         {
             if (!plan.Itinerary.IsReachable)
             {
-                return "目的地不可达（无法制定整备方案）";
+                return RpgUiLocalization.Get("map.camp.provision.breakdown.unreachable", RpgUiLocalization.Chinese);
             }
 
             if (plan.Lines == null || plan.Lines.Count == 0)
@@ -123,20 +123,20 @@ namespace Rpg.Runtime
             }
 
             var sb = new StringBuilder(160);
+            string separator = RpgUiLocalization.Get("map.camp.provision.breakdown.separator", RpgUiLocalization.Chinese);
+            string lineFormat = RpgUiLocalization.Get("map.camp.provision.breakdown.line", RpgUiLocalization.Chinese);
             for (int i = 0; i < plan.Lines.Count; i++)
             {
                 if (i > 0)
                 {
-                    sb.Append("、");
+                    sb.Append(separator);
                 }
 
                 RpgMapProvisioningLine line = plan.Lines[i];
-                sb.Append(line.DisplayNameZh)
-                  .Append(" ×").Append(line.Quantity)
-                  .Append("（").Append(line.SubtotalSaltSilver).Append(" 盐银）");
+                sb.AppendFormat(lineFormat, line.DisplayNameZh, line.Quantity, line.SubtotalSaltSilver);
             }
 
-            sb.Append("｜合计 ").Append(plan.TotalRequiredSaltSilver).Append(" 盐银");
+            sb.AppendFormat(RpgUiLocalization.Get("map.camp.provision.breakdown.total", RpgUiLocalization.Chinese), plan.TotalRequiredSaltSilver);
             return sb.ToString();
         }
 
@@ -149,8 +149,8 @@ namespace Rpg.Runtime
         private static string FormatNoPurchasePreparationZh(RpgMapExpeditionReadinessReport readiness)
         {
             return HasAllPreparationCategories(readiness)
-                ? "行囊已齐备（无需补购）"
-                : "当前路线无需补购，仍可选备辅助物资";
+                ? RpgUiLocalization.Get("map.camp.provision.ready", RpgUiLocalization.Chinese)
+                : RpgUiLocalization.Get("map.camp.provision.optional_only", RpgUiLocalization.Chinese);
         }
 
         public static RpgMapProvisioningPlan BuildProvisioningPlan(
@@ -184,7 +184,7 @@ namespace Rpg.Runtime
                 return new RpgMapProvisioningPlan(
                     originMapId, destinationMapId, itinerary, readiness,
                     Array.Empty<RpgMapProvisioningLine>(), 0, shop.SaltSilverBalance,
-                    false, "【营地整备方案】目的地不可达，无法制定整备方案。");
+                    false, RpgUiLocalization.Get("map.camp.provision.plan.unreachable", RpgUiLocalization.Chinese));
             }
 
             IReadOnlyList<RpgMapCampSupplyItemDef> catalog =
@@ -285,19 +285,18 @@ namespace Rpg.Runtime
             bool canAffordFull = available >= clampedTotal;
 
             var sb = new StringBuilder(192);
-            sb.Append("【营地整备方案】");
             if (lines.Count == 0)
             {
-                sb.Append(FormatNoPurchasePreparationZh(readiness))
-                  .Append("（结余盐银 ").Append(available).Append("）。");
+                sb.AppendFormat(RpgUiLocalization.Get("map.camp.provision.plan.no_purchase", RpgUiLocalization.Chinese),
+                    FormatNoPurchasePreparationZh(readiness), available);
             }
             else
             {
-                sb.Append("建议补购 ").Append(lines.Count).Append(" 类物资，总计 ")
-                  .Append(clampedTotal).Append(" 盐银（当前持有 ")
-                  .Append(available).Append("，")
-                  .Append(canAffordFull ? "可全额备齐" : "盐银不足，可按优先级部分补购")
-                  .Append("）。");
+                sb.AppendFormat(RpgUiLocalization.Get("map.camp.provision.plan.suggest", RpgUiLocalization.Chinese),
+                    lines.Count, clampedTotal, available,
+                    canAffordFull
+                        ? RpgUiLocalization.Get("map.camp.provision.plan.affordable", RpgUiLocalization.Chinese)
+                        : RpgUiLocalization.Get("map.camp.provision.plan.partial", RpgUiLocalization.Chinese));
             }
 
             return new RpgMapProvisioningPlan(
@@ -338,7 +337,7 @@ namespace Rpg.Runtime
                     remainingSaltSilver: shop.SaltSilverBalance,
                     purchasedLines: Array.Empty<RpgMapProvisioningLine>(),
                     skippedItemIds: Array.Empty<string>(),
-                    summaryZh: "【一键整备】目的地不可达，已取消采购，未产生花费。");
+                    summaryZh: RpgUiLocalization.Get("map.camp.provision.receipt.unreachable", RpgUiLocalization.Chinese));
             }
 
             if (plan.Lines.Count == 0)
@@ -354,8 +353,8 @@ namespace Rpg.Runtime
                     remainingSaltSilver: shop.SaltSilverBalance,
                     purchasedLines: Array.Empty<RpgMapProvisioningLine>(),
                     skippedItemIds: Array.Empty<string>(),
-                    summaryZh: "【一键整备】" + FormatNoPurchasePreparationZh(plan.ReadinessBefore) +
-                        "，未产生额外花费。");
+                    summaryZh: string.Format(RpgUiLocalization.Get("map.camp.provision.receipt.no_purchase", RpgUiLocalization.Chinese),
+                        FormatNoPurchasePreparationZh(plan.ReadinessBefore)));
             }
 
             int clampedCap = maxBudgetSaltSilver.HasValue ? Math.Max(0, maxBudgetSaltSilver.Value) : shop.SaltSilverBalance;
@@ -370,8 +369,10 @@ namespace Rpg.Runtime
                 }
 
                 string denySummary = maxBudgetSaltSilver.HasValue && shop.SaltSilverBalance >= plan.TotalRequiredSaltSilver
-                    ? "【一键整备】超出预算上限（需 " + plan.TotalRequiredSaltSilver + "，上限 " + clampedCap + "），已取消扣款。"
-                    : "【一键整备】盐银不足以全额采购（需 " + plan.TotalRequiredSaltSilver + "，持有 " + shop.SaltSilverBalance + "），已取消扣款。";
+                    ? string.Format(RpgUiLocalization.Get("map.camp.provision.receipt.over_budget", RpgUiLocalization.Chinese),
+                        plan.TotalRequiredSaltSilver, clampedCap)
+                    : string.Format(RpgUiLocalization.Get("map.camp.provision.receipt.insufficient", RpgUiLocalization.Chinese),
+                        plan.TotalRequiredSaltSilver, shop.SaltSilverBalance);
 
                 return new RpgMapProvisioningReceipt(
                     alreadyPrepared: false,
@@ -453,12 +454,13 @@ namespace Rpg.Runtime
 
             bool fullyProvisioned = skipped.Count == 0;
             int clampedSpent = (int)Math.Min(int.MaxValue, spent);
-            string summary = "【一键整备】" +
-                (fullyProvisioned ? "全额备齐" : rollbackFailed ? "采购未完整确认，退款或库存恢复失败，已停止后续采购" :
-                    purchaseUnconfirmed ? "采购未完整确认" : "按预算部分备齐") +
-                "｜支出 " + clampedSpent + " 盐银，结余 " + shop.SaltSilverBalance +
-                "｜整备评分 " + plan.ReadinessBefore.Score + " → " + readinessAfter.Score +
-                "（" + readinessAfter.GradeLabelZh + "）。";
+            string outcome = fullyProvisioned ? RpgUiLocalization.Get("map.camp.provision.receipt.full", RpgUiLocalization.Chinese)
+                : rollbackFailed ? RpgUiLocalization.Get("map.camp.provision.receipt.rollback_failed", RpgUiLocalization.Chinese)
+                : purchaseUnconfirmed ? RpgUiLocalization.Get("map.camp.provision.receipt.unconfirmed", RpgUiLocalization.Chinese)
+                : RpgUiLocalization.Get("map.camp.provision.receipt.partial", RpgUiLocalization.Chinese);
+            string summary = string.Format(RpgUiLocalization.Get("map.camp.provision.receipt.summary", RpgUiLocalization.Chinese),
+                outcome, clampedSpent, shop.SaltSilverBalance,
+                plan.ReadinessBefore.Score, readinessAfter.Score, readinessAfter.GradeLabelZh);
 
             return new RpgMapProvisioningReceipt(
                 alreadyPrepared: false,

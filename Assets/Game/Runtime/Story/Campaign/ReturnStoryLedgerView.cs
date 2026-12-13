@@ -245,17 +245,15 @@ namespace Rpg.Runtime
             {
                 departureLabel.font = font;
                 departureLabel.text = atNight
-                    ? (zh ? "休息到天亮" : "Rest until dawn")
-                    : (zh ? "出发 · 地图" : "Set out · Map");
+                    ? Copy("campaign.ledger.action.rest", zh)
+                    : Copy("campaign.ledger.action.set_out", zh);
             }
-            closeLabel.text = zh ? "合上名册" : "Close Ledger";
-            tabLabels[0].text = zh ? "主线进度" : "Main Story";
-            tabLabels[1].text = zh
-                ? $"名册五案 ({snapshot.SettledRosterCaseCount}/5)"
-                : $"Roster Cases ({snapshot.SettledRosterCaseCount}/5)";
-            tabLabels[2].text = zh
-                ? $"地方故事 ({snapshot.SettledRegionalStoryCount}/6)"
-                : $"Regional Tales ({snapshot.SettledRegionalStoryCount}/6)";
+            closeLabel.text = Copy("campaign.ledger.action.close", zh);
+            tabLabels[0].text = Copy("campaign.ledger.tab.main", zh);
+            tabLabels[1].text = string.Format(Copy("campaign.ledger.tab.roster", zh),
+                snapshot.SettledRosterCaseCount);
+            tabLabels[2].text = string.Format(Copy("campaign.ledger.tab.regional", zh),
+                snapshot.SettledRegionalStoryCount);
 
             for (int i = 0; i < tabButtons.Length; i++)
                 tabButtons[i].interactable = (int)activeTab != i;
@@ -263,15 +261,15 @@ namespace Rpg.Runtime
             switch (activeTab)
             {
                 case ReturnStoryLedgerTab.MainStory:
-                    heading.text = zh ? "《归来》 · 航程主线名册" : "RETURN · MAIN STORY LEDGER";
+                    heading.text = Copy("campaign.ledger.heading.main", zh);
                     body.text = FormatMainStoryBody(zh);
                     break;
                 case ReturnStoryLedgerTab.RosterCases:
-                    heading.text = zh ? "《归来》 · 名册五案核查" : "RETURN · FIVE ROSTER CASES";
+                    heading.text = Copy("campaign.ledger.heading.roster", zh);
                     body.text = FormatRosterCasesBody(zh);
                     break;
                 case ReturnStoryLedgerTab.RegionalTales:
-                    heading.text = zh ? "《归来》 · 地方故事与回信" : "RETURN · REGIONAL TALES";
+                    heading.text = Copy("campaign.ledger.heading.regional", zh);
                     body.text = FormatRegionalTalesBody(zh);
                     break;
             }
@@ -283,39 +281,42 @@ namespace Rpg.Runtime
         private string FormatMainStoryBody(bool zh)
         {
             string stage = FormatChapterName(snapshot.ActiveChapter, zh);
-            return zh
-                ? $"当前主线阶段：{stage}\n已结名册案件：{snapshot.SettledRosterCaseCount}/5 ｜ 已结地方故事：{snapshot.SettledRegionalStoryCount}/6"
-                : $"Current Main Chapter: {stage}\nSettled Roster Cases: {snapshot.SettledRosterCaseCount}/5 | Settled Regional Tales: {snapshot.SettledRegionalStoryCount}/6";
+            return string.Format(Copy("campaign.ledger.main.stage", zh), stage) + "\n" +
+                string.Format(Copy("campaign.ledger.main.counts", zh),
+                    snapshot.SettledRosterCaseCount, snapshot.SettledRegionalStoryCount);
         }
 
         private string FormatRosterCasesBody(bool zh)
         {
-            return zh
-                ? $"RC-01 砚叔：{FormatCaseState(snapshot.RC01State, true)} ｜ RC-02 郑远：{FormatCaseState(snapshot.RC02State, true)}\n" +
-                  $"RC-03 白矶岛：{FormatCaseState(snapshot.RC03State, true)} ｜ RC-04 丁越礁：{FormatCaseState(snapshot.RC04State, true)} ｜ RC-05 第三班：{FormatCaseState(snapshot.RC05State, true)}"
-                : $"RC-01 Chen Yan: {FormatCaseState(snapshot.RC01State, false)} | RC-02 Zheng Yuan: {FormatCaseState(snapshot.RC02State, false)}\n" +
-                  $"RC-03 Baiji Mine: {FormatCaseState(snapshot.RC03State, false)} | RC-04 Ding Yue Reef: {FormatCaseState(snapshot.RC04State, false)} | RC-05 Third Squad: {FormatCaseState(snapshot.RC05State, false)}";
+            return string.Format(Copy("campaign.ledger.roster.line1", zh),
+                    FormatCaseState(snapshot.RC01State, zh), FormatCaseState(snapshot.RC02State, zh)) + "\n" +
+                string.Format(Copy("campaign.ledger.roster.line2", zh),
+                    FormatCaseState(snapshot.RC03State, zh), FormatCaseState(snapshot.RC04State, zh),
+                    FormatCaseState(snapshot.RC05State, zh));
         }
 
         private string FormatRegionalTalesBody(bool zh)
         {
-            string done = zh ? "已落盘" : "Settled";
-            string open = zh ? "未完成" : "Pending";
+            string done = Copy("campaign.ledger.tale.settled", zh);
+            string open = Copy("campaign.ledger.tale.pending", zh);
             bool st01Done = snapshot.ST01Outcome.HasValue && snapshot.ST01Outcome.Value.Theater.HasValue;
-            return zh
-                ? $"ST-01 镜湾戏院：{(st01Done ? done : open)} ｜ ST-02 两盏河灯：{(snapshot.ST02Record.HasValue ? done : open)} ｜ ST-03 第三声钟澡堂：{(snapshot.ST03Record.HasValue ? done : open)}\n" +
-                  $"ST-04 钟岭回声谷：{(snapshot.ST04Outcome.HasValue ? done : open)} ｜ ST-05 两扇门乔迁宴：{(snapshot.ST05Outcome.HasValue ? done : open)} ｜ ST-06 陶霁返乡：{(snapshot.ST06Record.HasValue ? done : open)}"
-                : $"ST-01 Jingwan Theater: {(st01Done ? done : open)} | ST-02 River Lanterns: {(snapshot.ST02Record.HasValue ? done : open)} | ST-03 Bathhouse: {(snapshot.ST03Record.HasValue ? done : open)}\n" +
-                  $"ST-04 Echo Valley: {(snapshot.ST04Outcome.HasValue ? done : open)} | ST-05 Two Doors: {(snapshot.ST05Outcome.HasValue ? done : open)} | ST-06 Tao Ji: {(snapshot.ST06Record.HasValue ? done : open)}";
+            return string.Format(Copy("campaign.ledger.regional.line1", zh),
+                    st01Done ? done : open,
+                    snapshot.ST02Record.HasValue ? done : open,
+                    snapshot.ST03Record.HasValue ? done : open) + "\n" +
+                string.Format(Copy("campaign.ledger.regional.line2", zh),
+                    snapshot.ST04Outcome.HasValue ? done : open,
+                    snapshot.ST05Outcome.HasValue ? done : open,
+                    snapshot.ST06Record.HasValue ? done : open);
         }
 
         private static string FormatCaseState(ReturnRosterCaseState state, bool zh)
         {
             switch (state)
             {
-                case ReturnRosterCaseState.Settled: return zh ? "已结案" : "Settled";
-                case ReturnRosterCaseState.Available: return zh ? "可调查" : "Available";
-                default: return zh ? "未开启" : "Locked";
+                case ReturnRosterCaseState.Settled: return Copy("campaign.ledger.case.settled", zh);
+                case ReturnRosterCaseState.Available: return Copy("campaign.ledger.case.available", zh);
+                default: return Copy("campaign.ledger.case.locked", zh);
             }
         }
 
@@ -323,19 +324,22 @@ namespace Rpg.Runtime
         {
             switch (chapter)
             {
-                case ReturnMainChapter.BeforeM08: return zh ? "M00–M07 启航与首次营救" : "M00-M07 Outbound & Extraction";
-                case ReturnMainChapter.M08FirstWorldNotice: return zh ? "M08 临潮第一张告示" : "M08 First World Notice";
-                case ReturnMainChapter.M09BerthTable: return zh ? "M09 船位谈判与东岸夜渡" : "M09 Berth Table & Crossing";
-                case ReturnMainChapter.M10Assembly: return zh ? "M10 三方对账与集结" : "M10 Three-Way Assembly";
-                case ReturnMainChapter.M11ReverseRescue: return zh ? "M11 回澜关逆向营救" : "M11 Reverse Rescue";
-                case ReturnMainChapter.M12BridgeTruth: return zh ? "M12 断桥真相与公开抉择" : "M12 Bridge Truth";
-                case ReturnMainChapter.M13DepartureRisk: return zh ? "M13 终航路线与风险告知" : "M13 Departure Risk";
-                case ReturnMainChapter.M14FinalPassage: return zh ? "M14 最后一趟通道" : "M14 Final Passage";
-                case ReturnMainChapter.M15FinalRollCall: return zh ? "M15 终局点名与刻碑" : "M15 Final Roll Call";
-                case ReturnMainChapter.M16Epilogue: return zh ? "M16 一个普通的下午" : "M16 An Ordinary Afternoon";
-                default: return zh ? "全剧已终场落盘" : "Story Completed";
+                case ReturnMainChapter.BeforeM08: return Copy("campaign.ledger.chapter.before_m08", zh);
+                case ReturnMainChapter.M08FirstWorldNotice: return Copy("campaign.ledger.chapter.m08", zh);
+                case ReturnMainChapter.M09BerthTable: return Copy("campaign.ledger.chapter.m09", zh);
+                case ReturnMainChapter.M10Assembly: return Copy("campaign.ledger.chapter.m10", zh);
+                case ReturnMainChapter.M11ReverseRescue: return Copy("campaign.ledger.chapter.m11", zh);
+                case ReturnMainChapter.M12BridgeTruth: return Copy("campaign.ledger.chapter.m12", zh);
+                case ReturnMainChapter.M13DepartureRisk: return Copy("campaign.ledger.chapter.m13", zh);
+                case ReturnMainChapter.M14FinalPassage: return Copy("campaign.ledger.chapter.m14", zh);
+                case ReturnMainChapter.M15FinalRollCall: return Copy("campaign.ledger.chapter.m15", zh);
+                case ReturnMainChapter.M16Epilogue: return Copy("campaign.ledger.chapter.m16", zh);
+                default: return Copy("campaign.ledger.chapter.completed", zh);
             }
         }
+
+        private static string Copy(string key, bool chinese) =>
+            RpgUiLocalization.Get(key, chinese ? RpgUiLocalization.Chinese : RpgUiLocalization.English);
 
         private void HandleCloseClick()
         {

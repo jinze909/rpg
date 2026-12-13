@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using GamingIsLove.ORKFramework;
 using NUnit.Framework;
@@ -12,6 +13,29 @@ namespace Rpg.Tests.Editor
         private GameObject _host;
         private RpgBattleTurnIndicatorDirector _director;
         private string _previousLanguage;
+        private StubTurnSource _turnSource;
+        private GameObject _intentAnchorObject;
+
+        private sealed class StubTurnSource : IRpgBattleTurnSource, IRpgBattleTurnSignals
+        {
+            public bool IsBattleInProgress => true;
+            public bool PresentsResolvedActions => false;
+            public IRpgBattleTurnSignals Signals => this;
+            public event Action<int> ActorChanged;
+
+            public int EnemySlot { get; set; }
+            public int EnemyCount { get; set; } = 3;
+            public RectTransform IntentAnchor { get; set; }
+
+            public RpgBattleTurn ReadTurn(int lastEnemySlot) =>
+                new RpgBattleTurn(EnemySlot, EnemyCount, false, false, true, IntentAnchor);
+
+            public void SetEnemySlot(int slot)
+            {
+                EnemySlot = slot;
+                ActorChanged?.Invoke(slot);
+            }
+        }
 
         [SetUp]
         public void SetUp()
@@ -26,15 +50,14 @@ namespace Rpg.Tests.Editor
         public void TearDown()
         {
             RpgUiLocalization.SetLanguage(_previousLanguage);
+            if (_turnSource != null)
+                RpgBattleActivity.Unregister(_turnSource);
             if (_director != null)
-            {
                 _director.CleanupVisuals();
-            }
-
             if (_host != null)
-            {
                 UnityEngine.Object.DestroyImmediate(_host);
-            }
+            if (_intentAnchorObject != null)
+                UnityEngine.Object.DestroyImmediate(_intentAnchorObject);
         }
 
         [Test]
@@ -126,6 +149,31 @@ namespace Rpg.Tests.Editor
             _director.ApplyObservedPhase(BattleTurnPhase.Hidden, 80f, null);
             Assert.That(_director.IsIndicatorVisible, Is.False);
             Assert.That(_director.CurrentPhase, Is.EqualTo(BattleTurnPhase.Hidden));
+        }
+
+        [Test]
+        public void RefreshLiveBattleState_KeepsEnemySpecificLabelWhenIntentAnchorIsUsed()
+        {
+            _intentAnchorObject = new GameObject("BattleIntentAnchor");
+            _turnSource = new StubTurnSource
+            {
+                EnemySlot = 1,
+                EnemyCount = 3,
+                IntentAnchor = _intentAnchorObject.AddComponent<RectTransform>()
+            };
+            RpgBattleActivity.Register(_turnSource);
+
+            _director.RefreshLiveBattleState();
+            Assert.That(_director.CurrentPhase, Is.EqualTo(BattleTurnPhase.EnemyPhase));
+            Assert.That(_director.CurrentLabel, Is.EqualTo("ENEMY 2/3"));
+
+            // A different enemy can act without leaving the EnemyPhase state.
+            _turnSource.SetEnemySlot(2);
+            Assert.That(_director.CurrentLabel, Is.EqualTo("ENEMY 3/3"));
+
+            RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+            _turnSource.SetEnemySlot(0);
+            Assert.That(_director.CurrentLabel, Is.EqualTo("敌方行动 · 1/3"));
         }
 
         [Test]

@@ -144,6 +144,48 @@ namespace Rpg.Runtime
             return true;
         }
 
+        /// <summary>
+        /// Records one household's independent answer for the exact outcome
+        /// Chen Yan has already agreed to. The view cannot substitute the
+        /// player's choice for either household's consent.
+        /// </summary>
+        public bool TryRecordHouseholdConsent(
+            RC01Household household, RC01ChenYanOutcome outcome, bool agrees,
+            Func<string, int> getInt, Action<string, int> setInt)
+        {
+            if (Stage != RC01InvestigationStage.AwaitingRegistration ||
+                !SelectedOutcome.HasValue || SelectedOutcome.Value != outcome ||
+                getInt == null || setInt == null)
+                return false;
+
+            return RC01ChenYanFacts.TryRecordHouseholdConsent(
+                household, outcome, agrees, getInt, setInt);
+        }
+
+        /// <summary>
+        /// Records a named registrar's approval after both households have
+        /// independently agreed to the same pending identity change.
+        /// </summary>
+        public bool TryRecordAuthorityApproval(
+            RC01ChenYanOutcome outcome, RC01Registrar registrar,
+            Func<string, int> getInt, Action<string, int> setInt)
+        {
+            if (Stage != RC01InvestigationStage.AwaitingRegistration ||
+                !SelectedOutcome.HasValue || SelectedOutcome.Value != outcome ||
+                getInt == null || setInt == null)
+                return false;
+
+            return RC01ChenYanFacts.TryRecordAuthorityApproval(
+                outcome, registrar, getInt, setInt);
+        }
+
+        public bool HasRequiredRegistrationApprovals(Func<string, int> getInt)
+        {
+            return Stage == RC01InvestigationStage.AwaitingRegistration &&
+                SelectedOutcome.HasValue &&
+                RC01ChenYanFacts.HasRequiredApprovals(SelectedOutcome.Value, getInt);
+        }
+
         public bool TrySettleRosterEntry(
             RC01ChenYanOutcome outcome,
             Func<string, int> getInt,
