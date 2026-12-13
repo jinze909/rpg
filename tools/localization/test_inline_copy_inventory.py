@@ -350,5 +350,17 @@ class InventoryTest(unittest.TestCase):
                  if inv.LITERAL.search(line) and not line.strip().startswith("//")]
         self.assertEqual(found, ['}, "Xie Zhi", "谢枝", "Wen Sheng", "闻笙", "Town clerk", "承办人");'])
 
+    def test_rc05_third_squad_keeps_only_speaker_tokens_inline(self):
+        # RC-05 copy lives in tools/localization/strings/rc05_third_squad.json.
+        # The pager's speaker tokens stay inline because they match names inside the beats.
+        path = inv.ROOT / "Assets/Game/Runtime/Story/Regional/RC05/RC05ThirdSquadView.cs"
+        found = [line.strip() for line in path.read_text(encoding="utf-8").splitlines()
+                 if inv.LITERAL.search(line) and not line.strip().startswith("//")]
+        self.assertEqual(found, [
+            '}, "Hao Lie", "郝烈", "Zheng Yuan", "郑沅", "Tax officer", "税吏",',
+            '"Recruiter", "招募人", "Market-goer", "赶集的人", "A voice", "声音",',
+            '"Boatman", "船工");',
+        ])
+
 if __name__ == "__main__":
     unittest.main()

@@ -5383,6 +5383,134 @@ MonoBehaviour:
     m_Key: st02.river_lanterns.title.workshops
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955268676
+    m_Key: rc05.third_squad.answer.scout_verified
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268677
+    m_Key: rc05.third_squad.answer.scout_silent
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268678
+    m_Key: rc05.third_squad.answer.old_woman
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268679
+    m_Key: rc05.third_squad.mill.stay_in_hills
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268680
+    m_Key: rc05.third_squad.mill.scout
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268681
+    m_Key: rc05.third_squad.mill.arrival
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268682
+    m_Key: rc05.third_squad.ending.pardon
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268683
+    m_Key: rc05.third_squad.ending.smuggling
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268684
+    m_Key: rc05.third_squad.ending.enlist
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268685
+    m_Key: rc05.third_squad.title.millstone_end
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268686
+    m_Key: rc05.third_squad.choice.cover
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268687
+    m_Key: rc05.third_squad.choice.cover_cost
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268688
+    m_Key: rc05.third_squad.choice.enlist
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268689
+    m_Key: rc05.third_squad.choice.enlist_cost
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268690
+    m_Key: rc05.third_squad.choice.pardon
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268691
+    m_Key: rc05.third_squad.choice.pardon_cost
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268692
+    m_Key: rc05.third_squad.title.millstone
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268693
+    m_Key: rc05.third_squad.choice.stay_night
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268694
+    m_Key: rc05.third_squad.choice.ask_scout
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268695
+    m_Key: rc05.third_squad.choice.old_woman
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268696
+    m_Key: rc05.third_squad.title.mill
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268697
+    m_Key: rc05.third_squad.choice.carry_salt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268698
+    m_Key: rc05.third_squad.boat.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268699
+    m_Key: rc05.third_squad.boat.refused
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268700
+    m_Key: rc05.third_squad.title.roll_call_boat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268701
+    m_Key: rc05.third_squad.choice.lie_in_wait
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268702
+    m_Key: rc05.third_squad.pass.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268703
+    m_Key: rc05.third_squad.title.roll_call
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268704
+    m_Key: rc05.third_squad.mill.why_not_home
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268705
+    m_Key: rc05.third_squad.decision.after_fight
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268706
+    m_Key: rc05.third_squad.decision.next_morning
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268707
+    m_Key: rc05.third_squad.decision.body
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

@@ -5386,6 +5386,134 @@ MonoBehaviour:
     m_Localized: "LUTING — TWO WORKSHOPS, ONE BATCH OF FRAMES"
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955268676
+    m_Localized: "You ask the scout his name, which squad he served in, which side he went in on in that battle. He answers each in turn.\nHao Lie pulls out the old squad book and runs his finger down the lines, stops on a name, and looks up at you with a nod. A few of the old hands nod too.\nHe is Zheng Yuan.\nZheng Yuan: \"I don't dare go down... I don't know how I'd face my mother once I did.\"\nThe wood in his hands is half carved, into the shape of a bowl.\nYou tell him, \"Go down when you're ready. Not before.\"\nHe closes his left hand around the unfinished bowl. He doesn't say yes, and he doesn't say no."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268677
+    m_Localized: "You ask the left-handed scout his name. He glances at Hao Lie and doesn't answer.\nHao Lie: \"The squad book isn't on hand, and the others need asking too. We'll talk once it's all checked.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268678
+    m_Localized: "You tell him that on the memorial day you saw an old woman wiping his name on the stone.\nHao Lie's fist tightens on the neck of the sack.\nHao Lie: \"My mother. She goes every month.\"\nHe puts the sack down, and it is a while before he goes on.\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268679
+    m_Localized: "Hao Lie: \"How do we come down? Down there we're deserters. If Lu Jun finds us, he puts us back in uniform to fight; if Han Qiao catches us, the smuggling's a crime. My mother thinks I'm a hero who held the bridge to the last. Just to go down and see her, I'd have to wonder whether I'm leading the tax men to her door.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268680
+    m_Localized: "Among the twelve you notice a scout who whittles with his left hand the whole time."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268681
+    m_Localized: "The boatman counts the sacks one by one and takes them.\nThe next day Hao Lie meets you properly at the mill. Twelve men sit inside: one mending sacks, one whetting a blade, one dozing against the wall. When you come in, every eye opens. They are the Third Brigade's First Battalion, Third Squad, who walked out of the camp together the year of the ceasefire.\nHao Lie: \"Eight years, and we've done nothing else: running salt and grain over this road, getting food back to the miners' families.\"\nHao Lie: \"Three months ago, the month you broke out of Red Salt, Rus cut the camp's rations by half. It was the twelve of us who slipped the patrols and hauled three carts of salt and grain down to the coast, and got them shipped into Red Salt. Without those three carts, more than two old miners would have died that month.\"\nYou remember that month. You say nothing.\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268682
+    m_Localized: "The tax officer spreads his papers on the millstone and fills them out one by one. Hao Lie watches him for a long time, then presses his thumbprint on the top sheet. The other eleven follow, one after another, like a count-off.\nHao Lie: \"With the grain line cut, what happens on the other side?\"\nYou say, \"There's a supply contract to be argued at the assembly. I'll argue it.\"\nHao Lie asks nothing more. He takes down the string of count-off tags hanging on the mill wall and tucks it inside his coat."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268683
+    m_Localized: "The tax officer and the recruiter both leave with nothing they came for.\nThat night the low count-off sounds at the pass again, one to twelve. You lead the patrols off down another gully.\nHao Lie still doesn't come down the mountain."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268684
+    m_Localized: "The recruiter spreads the muster book on the millstone. Hao Lie presses his thumbprint, and the other eleven follow; not one man is split off.\nThat afternoon the grain carts come up the mountain. They shoulder their packs and follow the recruiter down to the camp."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268685
+    m_Localized: "THE SPLIT MILLSTONE"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268686
+    m_Localized: "Cover for them"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268687
+    m_Localized: "trade suffers"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268688
+    m_Localized: "Enlist under Lu Jun"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268689
+    m_Localized: "as one squad"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268690
+    m_Localized: "Take the pardon"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268691
+    m_Localized: "stop smuggling"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268692
+    m_Localized: "THE SPLIT MILLSTONE"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268693
+    m_Localized: "Stay the night at the mill"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268694
+    m_Localized: "Ask the left-handed scout"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268695
+    m_Localized: "\"I saw an old woman wipe your name.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268696
+    m_Localized: "THE MILL ON THE MOUNTAIN"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268697
+    m_Localized: "Carry the salt down to the boat"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268698
+    m_Localized: "That night you lie low beside the pass. Dew soaks your sleeves.\nOut of the fog comes a file of people with salt sacks on their backs, treading lightly. They stop before the pass and, one after another, count off under their breath.\nA voice: \"One. Two. Three.\"\nOn and on.\nA voice: \"Eleven. Twelve.\"\nHao Lie: \"All here. Move.\"\nThe file moves on and passes right in front of you. Nobody looks back.\nYou follow their tracks to an abandoned mill halfway up the mountain. The millstone has split in two and leans against the wall.\nThey don't say who they are. They only ask you to carry a load of salt and grain down the mountain to a boat bound for the east shore."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268699
+    m_Localized: "The boatman counts the sacks twice over, and the numbers don't match. He shuts his ledger and won't take them.\nBoatman: \"Not one sack short. This is what keeps people alive.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268700
+    m_Localized: "MOUNTAIN PASS ROLL CALL"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268701
+    m_Localized: "Lie in wait at the pass tonight"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268702
+    m_Localized: "The mountain road where White Reed meets Zhongling. It is narrow, a cliff on one side and pine forest on the other; the wind rolls up from the valley floor, smelling of resin.\nA band of smugglers works this road, running grain and salt to the miners' families across the ceasefire line. Han Qiao's patrol boats and Lu Jun's recruiters are both looking for them.\nIn town, the market-goers lower their voices when they talk about them.\nMarket-goer: \"Odd lot. Before every pass they count off, and they've never lost a man.\"\nYou follow the trail for days: asking around the market by day, and at night hunting for the old Third Brigade trail marks. They are cut on the shady side of the stones, one bar across and two down, just as you learned in the camp."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268703
+    m_Localized: "MOUNTAIN PASS ROLL CALL"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268704
+    m_Localized: "You ask why, having got out, they never went home. Hao Lie shoves a salt sack against the wall.\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268705
+    m_Localized: "After the fight on the trail, a tax officer and a recruiter sit at the millstone.\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268706
+    m_Localized: "Next morning a tax officer and a recruiter sit down across the split millstone.\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268707
+    m_Localized: "Hao Lie: \"No more running for my men, and the miners' families keep their grain.\"\nTax officer: \"Papers and a pardon. Stop smuggling and pay your taxes.\"\nRecruiter: \"Re-enlist as one squad. General Lu gives rations and papers.\"\nA pardon cuts the grain line until a supply contract takes over; smuggling hurts trade."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
