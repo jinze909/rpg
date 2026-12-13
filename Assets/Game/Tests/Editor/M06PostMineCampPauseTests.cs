@@ -205,14 +205,17 @@ namespace Rpg.Tests.Editor
 
                 Button logButton = pauseCanvas.GetComponentsInChildren<Button>(true)
                     .Single(b => b.name == "Story pause dialogue log");
+                RpgDialogueLog.Clear();
                 BackdatePauseFrames(sceneHost);
                 logButton.onClick.Invoke();
 
-                Text logTitle = pauseCanvas.GetComponentsInChildren<Text>(true)
+                Transform logPanel = pauseCanvas.GetComponentsInChildren<Transform>(true)
+                    .Single(t => t.name == "Story pause log");
+                Text logTitle = logPanel.GetComponentsInChildren<Text>(true)
                     .Single(t => t.text == "对话记录");
-                Text logBody = pauseCanvas.GetComponentsInChildren<Text>(true)
+                Text logBody = logPanel.GetComponentsInChildren<Text>(true)
                     .Single(t => t.text == "这一路上还没有对话。");
-                Text logBack = pauseCanvas.GetComponentsInChildren<Text>(true)
+                Text logBack = logPanel.GetComponentsInChildren<Text>(true)
                     .Single(t => t.text == "返回");
 
                 RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
