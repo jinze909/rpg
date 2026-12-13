@@ -209,18 +209,17 @@ namespace Rpg.Runtime
             }
 
             var sb = new StringBuilder(192);
-            sb.Append("【整备评估】").Append(mapNameZh)
-              .Append("｜评分 ").Append(score).Append("/100（").Append(gradeLabel).Append("）")
-              .Append("｜").Append(advisory.RiskLabelZh);
+            sb.Append(string.Format(CopyZh("map.expedition.readiness.summary_head"),
+                mapNameZh, score, gradeLabel, advisory.RiskLabelZh));
 
             if (recommended.Count > 0)
             {
-                sb.Append("｜建议补购：");
+                sb.Append(CopyZh("map.expedition.readiness.summary_buy"));
                 for (int i = 0; i < recommended.Count; i++)
                 {
                     if (i > 0)
                     {
-                        sb.Append("、");
+                        sb.Append(CopyZh("map.expedition.readiness.list_separator"));
                     }
 
                     sb.Append(ResolveSupplyNameZh(recommended[i]));
@@ -233,17 +232,17 @@ namespace Rpg.Runtime
                 bool allPrepCategoriesReady = hasHealing && hasVisibility &&
                     hasStealthOrFlare && hasShortcutTools;
                 sb.Append(allPrepCategoriesReady
-                    ? "｜随身整备齐全"
-                    : "｜当前天时无需补购，仍可选备辅助物资");
+                    ? CopyZh("map.expedition.readiness.summary_all_ready")
+                    : CopyZh("map.expedition.readiness.summary_optional"));
                 if (!advisory.RecommendCampfireRest)
-                    sb.Append("，可直接启程");
+                    sb.Append(CopyZh("map.expedition.readiness.summary_depart"));
             }
 
             // Supply readiness does not override hazardous weather guidance.
             // Even a fully stocked player should see the existing rest advisory.
             if (advisory.RecommendCampfireRest)
             {
-                sb.Append("｜天时高危，建议营火休整后启程");
+                sb.Append(CopyZh("map.expedition.readiness.summary_rest"));
             }
 
             return new RpgMapExpeditionReadinessReport(
@@ -281,14 +280,17 @@ namespace Rpg.Runtime
             return RpgMapReadinessGrade.Critical;
         }
 
+        // The report's *Zh fields are Chinese records; read zh-Hans whatever the language.
+        private static string CopyZh(string key) => RpgUiLocalization.Get(key, RpgUiLocalization.Chinese);
+
         public static string GetGradeLabelZh(RpgMapReadinessGrade grade)
         {
             switch (grade)
             {
-                case RpgMapReadinessGrade.WellPrepared: return "整备周全";
-                case RpgMapReadinessGrade.Ready: return "可启程";
-                case RpgMapReadinessGrade.Underprepared: return "补给不足";
-                default: return "高危缺备";
+                case RpgMapReadinessGrade.WellPrepared: return CopyZh("map.expedition.readiness.grade.well_prepared");
+                case RpgMapReadinessGrade.Ready: return CopyZh("map.expedition.readiness.grade.ready");
+                case RpgMapReadinessGrade.Underprepared: return CopyZh("map.expedition.readiness.grade.underprepared");
+                default: return CopyZh("map.expedition.readiness.grade.critical");
             }
         }
 
