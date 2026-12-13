@@ -198,8 +198,7 @@ namespace Rpg.Runtime
 
             if (!M07ExtractionFacts.TryReadReturnVoyage(
                     getInt, out M07ReturnVoyageOutcome returnVoyage) ||
-                (returnVoyage != M07ReturnVoyageOutcome.PlayedWithTaoJiAtRudder &&
-                 returnVoyage != M07ReturnVoyageOutcome.PlayedWithTaoJiOnReceiverVessel))
+                returnVoyage != M07ReturnVoyageOutcome.PlayedWithTaoJiAtRudder)
                 return false;
 
             return true;

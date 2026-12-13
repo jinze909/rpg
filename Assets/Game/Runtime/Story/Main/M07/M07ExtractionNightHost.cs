@@ -225,21 +225,14 @@ namespace Rpg.Runtime
                 !IsCurrentView(submittingView, submittingSession))
                 return;
 
-            bool taoJiAtGangway = taoJiRescuedInScene();
+            bool taoJiRescued = taoJiRescuedInScene();
             if (!IsCurrentView(submittingView, submittingSession))
                 return;
-
-            M07TaoJiVesselAssignment taoJiVessel = submittingView.SelectedTaoJiVesselAssignment;
-            if (!taoJiAtGangway)
-                taoJiVessel = M07TaoJiVesselAssignment.NotBoarded;
-            bool taoJiRescued = taoJiAtGangway &&
-                (taoJiVessel == M07TaoJiVesselAssignment.PlayerVessel ||
-                 taoJiVessel == M07TaoJiVesselAssignment.ReceiverVessel);
 
             // The view stays open: the voyage home is read before M07 ends.
             SubmitForCurrentView(submittingView, submittingSession,
                 (read, write) => submittingSession.TryCompleteDockRollCall(
-                    liangChoice, yidaChoice, taoJiRescued, read, write, taoJiVessel));
+                    liangChoice, yidaChoice, taoJiRescued, read, write));
         }
 
         private void HandleReturnVoyageFinished()

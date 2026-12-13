@@ -157,5 +157,26 @@ class InventoryTest(unittest.TestCase):
         self.assertEqual(found["M04QiQueCupEncounter.cs"], [])
         self.assertEqual(found["M04QiQueCupView.cs"], ['}, "Qi Que", "祁雀");'])
 
+    def test_m04_dock_keeps_only_station_ids_and_speaker_tokens_inline(self):
+        # The wharf walk HUD and dock preflight copy live in tools/localization/strings/m04_dock.json.
+        found = {}
+        for name in ("M04DockVerification.cs", "M04DockPreflightView.cs"):
+            path = inv.ROOT / "Assets/Game/Runtime/Story/Main/M04" / name
+            found[name] = [line.strip() for line in path.read_text(encoding="utf-8").splitlines()
+                           if inv.LITERAL.search(line) and not line.strip().startswith("//")]
+        # The six manifest labels are stored bilingual evidence that M04DepartureReadinessView splits.
+        self.assertEqual(len(found["M04DockVerification.cs"]), 6)
+        self.assertTrue(all(line.startswith("internal const string ") and "ManifestLabel" in line
+                            for line in found["M04DockVerification.cs"]))
+        self.assertEqual(found["M04DockPreflightView.cs"],
+                         ['}, "Courier", "随从", "Lu Jun\'s contact", "陆钧的联络人", "Qi Que", "祁雀");'])
+
+    def test_m04_roster_keeps_no_copy_inline(self):
+        # The roster reconciliation copy lives in tools/localization/strings/m04_roster.json.
+        path = inv.ROOT / "Assets/Game/Runtime/Story/Main/M04/M04RosterReconciliationView.cs"
+        found = [line.strip() for line in path.read_text(encoding="utf-8").splitlines()
+                 if inv.LITERAL.search(line) and not line.strip().startswith("//")]
+        self.assertEqual(found, [])
+
 if __name__ == "__main__":
     unittest.main()

@@ -287,7 +287,6 @@ namespace Rpg.Runtime
                 getInt(M05LandingFacts.ArrivalSequenceKey) != arrivalSequence ||
                 current.Value.CrewArrived != landing.CrewArrived ||
                 current.Value.ReadyRescueBerths != landing.ReadyRescueBerths ||
-                current.Value.ReceiverVesselReadyBerths != landing.ReceiverVesselReadyBerths ||
                 current.Value.TenderArrived != landing.TenderArrived ||
                 current.Value.ReceiverMet != landing.ReceiverMet)
                 throw new InvalidOperationException(

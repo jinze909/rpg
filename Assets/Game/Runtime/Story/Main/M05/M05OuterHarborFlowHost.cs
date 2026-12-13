@@ -89,7 +89,6 @@ namespace Rpg.Runtime
                  // open landing panel may retry its interrupted write.
                  getInt(M05LandingFacts.CrewArrivedKey) != 0 ||
                  getInt(M05LandingFacts.ReadyBerthsKey) != 0 ||
-                 getInt(M05LandingFacts.ReceiverVesselReadyBerthsKey) != 0 ||
                  getInt(M05LandingFacts.TenderArrivedKey) != 0 ||
                  getInt(M05LandingFacts.ReceiverMetKey) != 0 ||
                  // Letters and harbor visits require an actual saved landing.
@@ -297,7 +296,6 @@ namespace Rpg.Runtime
         {
             return a.CrewArrived == b.CrewArrived &&
                 a.ReadyRescueBerths == b.ReadyRescueBerths &&
-                a.ReceiverVesselReadyBerths == b.ReceiverVesselReadyBerths &&
                 a.TenderArrived == b.TenderArrived &&
                 a.ReceiverMet == b.ReceiverMet;
         }
@@ -324,12 +322,10 @@ namespace Rpg.Runtime
             if (report.CrewArrived <= 0 ||
                 report.CrewArrived > departure.AssignedCrew ||
                 report.ReadyRescueBerths < 0 ||
-                report.ReadyRescueBerths > departure.AvailableBerths ||
-                report.ReceiverVesselReadyBerths < 0 ||
-                report.ReceiverVesselReadyBerths > 300)
+                report.ReadyRescueBerths > departure.AvailableBerths)
                 return false;
 
-            return report.TotalReadyRescueBerths == 0 ||
+            return report.ReadyRescueBerths == 0 ||
                 (report.TenderArrived && report.ReceiverMet);
         }
 

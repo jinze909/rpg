@@ -1462,5 +1462,4 @@ namespace Rpg.Tests.Editor
         }
 
     }
-}    }
 }

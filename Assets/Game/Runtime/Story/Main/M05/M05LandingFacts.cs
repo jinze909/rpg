@@ -12,23 +12,20 @@ namespace Rpg.Runtime
     public readonly struct M05LandingReport
     {
         public M05LandingReport(int crewArrived, int readyRescueBerths,
-            bool tenderArrived, bool receiverMet, int receiverVesselReadyBerths = 0)
+            bool tenderArrived, bool receiverMet)
         {
             CrewArrived = crewArrived;
             ReadyRescueBerths = readyRescueBerths;
-            ReceiverVesselReadyBerths = receiverVesselReadyBerths;
             TenderArrived = tenderArrived;
             ReceiverMet = receiverMet;
         }
 
         public int CrewArrived { get; }
         public int ReadyRescueBerths { get; }
-        public int ReceiverVesselReadyBerths { get; }
-        public int TotalReadyRescueBerths => ReadyRescueBerths + ReceiverVesselReadyBerths;
         public bool TenderArrived { get; }
         public bool ReceiverMet { get; }
         public bool HasUsableLandingCapacity =>
-            TenderArrived && ReceiverMet && TotalReadyRescueBerths > 0;
+            TenderArrived && ReceiverMet && ReadyRescueBerths > 0;
     }
 
     /// <summary>
@@ -49,7 +46,6 @@ namespace Rpg.Runtime
         public const string PendingArrivalSequenceKey = "rpg.story.m05.pending-landing-sequence";
         public const string CrewArrivedKey = "rpg.story.m05.landing-crew-arrived";
         public const string ReadyBerthsKey = "rpg.story.m05.landing-ready-berths";
-        public const string ReceiverVesselReadyBerthsKey = "rpg.story.m05.landing-receiver-vessel-ready-berths";
         public const string TenderArrivedKey = "rpg.story.m05.landing-tender-arrived";
         public const string ReceiverMetKey = "rpg.story.m05.landing-receiver-met";
 
@@ -87,37 +83,11 @@ namespace Rpg.Runtime
                 hash = Mix(hash, nextArrivalSequence);
                 hash = Mix(hash, report.CrewArrived);
                 hash = Mix(hash, report.ReadyRescueBerths);
-                hash = Mix(hash, report.ReceiverVesselReadyBerths);
                 hash = Mix(hash, report.TenderArrived ? 1 : 0);
                 hash = Mix(hash, report.ReceiverMet ? 1 : 0);
                 int result = (int)hash;
                 return result == 0 ? 1 : result;
             }
-        }
-
-        private static int LegacySignature(M05LandingReport report,
-            int sailingSequence, int nextArrivalSequence)
-        {
-            unchecked
-            {
-                uint hash = 2166136261u;
-                hash = Mix(hash, sailingSequence);
-                hash = Mix(hash, nextArrivalSequence);
-                hash = Mix(hash, report.CrewArrived);
-                hash = Mix(hash, report.ReadyRescueBerths);
-                hash = Mix(hash, report.TenderArrived ? 1 : 0);
-                hash = Mix(hash, report.ReceiverMet ? 1 : 0);
-                int result = (int)hash;
-                return result == 0 ? 1 : result;
-            }
-        }
-
-        private static bool SignatureMatches(int signature, M05LandingReport report,
-            int sailingSequence, int nextArrivalSequence)
-        {
-            return signature == Signature(report, sailingSequence, nextArrivalSequence) ||
-                (report.ReceiverVesselReadyBerths == 0 &&
-                 signature == LegacySignature(report, sailingSequence, nextArrivalSequence));
         }
 
         private static bool CompatiblePending(Func<string, int> read,
@@ -175,15 +145,13 @@ namespace Rpg.Runtime
                 return pendingArrival == 0 &&
                     getInt(CrewArrivedKey) == 0 &&
                     getInt(ReadyBerthsKey) == 0 &&
-                    getInt(ReceiverVesselReadyBerthsKey) == 0 &&
                     getInt(TenderArrivedKey) == 0 &&
                     getInt(ReceiverMetKey) == 0;
             }
 
-            return SignatureMatches(signature, report, sailing, target) &&
+            return signature == Signature(report, sailing, target) &&
                 CompatiblePending(getInt, CrewArrivedKey, report.CrewArrived) &&
                 CompatiblePending(getInt, ReadyBerthsKey, report.ReadyRescueBerths) &&
-                CompatiblePending(getInt, ReceiverVesselReadyBerthsKey, report.ReceiverVesselReadyBerths) &&
                 CompatiblePending(getInt, TenderArrivedKey,
                     report.TenderArrived ? 1 : 0) &&
                 CompatiblePending(getInt, ReceiverMetKey,
@@ -209,7 +177,6 @@ namespace Rpg.Runtime
             setInt(PendingArrivalSequenceKey, nextSequence);
             setInt(CrewArrivedKey, report.CrewArrived);
             setInt(ReadyBerthsKey, report.ReadyRescueBerths);
-            setInt(ReceiverVesselReadyBerthsKey, report.ReceiverVesselReadyBerths);
             setInt(TenderArrivedKey, report.TenderArrived ? 1 : 0);
             setInt(ReceiverMetKey, report.ReceiverMet ? 1 : 0);
             setInt(ArrivalSequenceKey, nextSequence);
@@ -249,8 +216,7 @@ namespace Rpg.Runtime
                 return true;
 
             var saved = new M05LandingReport(getInt(CrewArrivedKey),
-                getInt(ReadyBerthsKey), tender == 1, receiver == 1,
-                getInt(ReceiverVesselReadyBerthsKey));
+                getInt(ReadyBerthsKey), tender == 1, receiver == 1);
             if (!IsValidReport(saved, departure))
                 return true;
 
@@ -262,7 +228,7 @@ namespace Rpg.Runtime
                 report = saved;
             else if (signature != 0 &&
                 pendingArrival == getInt(ArrivalSequenceKey) &&
-                SignatureMatches(signature, saved,
+                signature == Signature(saved,
                     getInt(M04DepartureFacts.SailingSequenceKey),
                     pendingArrival))
                 report = saved;
@@ -284,7 +250,6 @@ namespace Rpg.Runtime
             setInt(PendingArrivalSequenceKey, 0);
             setInt(CrewArrivedKey, 0);
             setInt(ReadyBerthsKey, 0);
-            setInt(ReceiverVesselReadyBerthsKey, 0);
             setInt(TenderArrivedKey, 0);
             setInt(ReceiverMetKey, 0);
             setInt(M05LastFerry.PassengerKey, 0);
@@ -332,14 +297,12 @@ namespace Rpg.Runtime
             if (report.CrewArrived <= 0 ||
                 report.CrewArrived > departure.AssignedCrew ||
                 report.ReadyRescueBerths < 0 ||
-                report.ReadyRescueBerths > departure.AvailableBerths ||
-                report.ReceiverVesselReadyBerths < 0 ||
-                report.ReceiverVesselReadyBerths > 300)
+                report.ReadyRescueBerths > departure.AvailableBerths)
                 return false;
 
             // A boat still at sea or an unmet receiver is not transferable
-            // rescue capacity, even if either hull has free berths.
-            return report.TotalReadyRescueBerths == 0 ||
+            // rescue capacity, even if the original hull had free berths.
+            return report.ReadyRescueBerths == 0 ||
                 (report.TenderArrived && report.ReceiverMet);
         }
     }
