@@ -37,6 +37,8 @@ namespace Rpg.Runtime
         private RpgStoryBattleBridge bridge;
         private Group previousGroup;
         private bool previousGroupCaptured;
+        private GameObject previousControlledPlayer;
+        private readonly List<Combatant> previousUnspawned = new List<Combatant>();
         private bool attached;
         private int signature;
         private bool stopped;
@@ -173,6 +175,12 @@ namespace Rpg.Runtime
             if (!previousGroupCaptured)
             {
                 previousGroup = ORK.Game.PlayerHandler.GetGroup(0);
+                previousControlledPlayer = ORK.Control.ControlledPlayer;
+                previousUnspawned.Clear();
+                if (previousGroup != null)
+                    foreach (Combatant member in previousGroup.GetGroup())
+                        if (member != null && member.GameObject == null)
+                            previousUnspawned.Add(member);
                 previousGroupCaptured = true;
             }
             if (!attached)
@@ -216,6 +224,14 @@ namespace Rpg.Runtime
                 return;
             if (ORK.Game.PlayerHandler.GetGroup(0) != previousGroup)
                 ORK.Game.PlayerHandler.SetGroup(0, previousGroup, false);
+            // ORK spawns an unspawned leader where the skirmish lead stands
+            // (off screen). The story party was not on the map before; keep it so.
+            foreach (Combatant member in previousUnspawned)
+                if (member.GameObject != null)
+                    member.Object.DestroyPrefabAccess();
+            GameObject controlled = previousControlledPlayer != null ? previousControlledPlayer : null;
+            if (ORK.Control.ControlledPlayer != controlled)
+                ORK.Control.ControlledPlayer = controlled;
         }
 
         private void RaiseChanged() => Changed?.Invoke();

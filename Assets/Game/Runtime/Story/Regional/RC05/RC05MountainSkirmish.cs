@@ -59,7 +59,15 @@ namespace Rpg.Runtime
             this.finished = finished ?? throw new ArgumentNullException(nameof(finished));
             RpgSkirmishRules rules = CreateRules();
             Runner = RpgSkirmishRunner.Begin(rules);
-            View = new RpgSkirmishView(uiParent, Runner, Copy, HandleFinished);
+            try
+            {
+                View = new RpgSkirmishView(uiParent, Runner, Copy, HandleFinished);
+            }
+            catch
+            {
+                Runner.Stop();
+                throw;
+            }
         }
 
         private void HandleFinished(bool won)
