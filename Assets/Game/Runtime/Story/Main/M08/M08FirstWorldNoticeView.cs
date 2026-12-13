@@ -52,28 +52,30 @@ namespace Rpg.Runtime
             holder.transform.SetParent(canvasObject.transform, false);
             panel = (RectTransform)holder.transform;
             panel.anchorMin = panel.anchorMax = new Vector2(0.5f, 0f);
-            panel.sizeDelta = new Vector2(904f, 270f);
-            panel.anchoredPosition = new Vector2(0f, 146f);
+            panel.sizeDelta = new Vector2(904f, 304f);
+            panel.anchoredPosition = new Vector2(0f, 163f);
             panelBorder = RpgUiTheme.CreatePanel(panel, "M08 notice border",
-                new Vector2(904f, 270f), new Color(0.64f, 0.56f, 0.42f, 1f)).rectTransform;
+                new Vector2(904f, 304f), new Color(0.64f, 0.56f, 0.42f, 1f)).rectTransform;
             panelBacking = RpgUiTheme.CreatePanel(panel, "M08 notice backing",
-                new Vector2(900f, 266f), new Color(0.06f, 0.09f, 0.11f, 0.97f)).rectTransform;
+                new Vector2(900f, 300f), new Color(0.06f, 0.09f, 0.11f, 0.97f)).rectTransform;
             var ink = new Color(0.93f, 0.89f, 0.81f, 1f);
 
             heading = RpgUiTheme.CreateLabel(panel, 19,
-                new Vector2(0f, 109f), new Vector2(838f, 28f), ink);
+                new Vector2(0f, 126f), new Vector2(838f, 28f), ink);
             heading.alignment = TextAnchor.MiddleLeft;
+            // Sized for Shen Li's division line plus the two-paragraph toll notice
+            // at full 16pt without relying on best-fit shrinking.
             notice = RpgUiTheme.CreateLabel(panel, 16,
-                new Vector2(0f, 64f), new Vector2(838f, 58f), ink);
+                new Vector2(0f, 64f), new Vector2(838f, 92f), ink);
             notice.alignment = TextAnchor.UpperLeft;
             notice.horizontalOverflow = HorizontalWrapMode.Wrap;
             // Keep the roster below the notice without reducing either reading area.
             caseList = RpgUiTheme.CreateLabel(panel, 14,
-                new Vector2(0f, -26f), new Vector2(838f, 105f), ink);
+                new Vector2(0f, -43f), new Vector2(838f, 105f), ink);
             caseList.alignment = TextAnchor.UpperLeft;
             caseList.horizontalOverflow = HorizontalWrapMode.Wrap;
             acknowledgeButton = RpgUiTheme.CreateButton(panel,
-                "M08 read toll notice", new Vector2(0f, -110f),
+                "M08 read toll notice", new Vector2(0f, -127f),
                 new Vector2(474f, 38f), 14, out acknowledgeLabel);
             acknowledgeButton.onClick.AddListener(TryAcknowledge);
             LayoutForViewportAspect((float)Mathf.Max(1, Screen.width) /
@@ -93,23 +95,23 @@ namespace Rpg.Runtime
                 return;
             portraitLayout = portrait;
 
-            float height = portrait ? 1100f : 270f;
+            float height = portrait ? 1100f : 304f;
             panel.sizeDelta = panelBorder.sizeDelta = new Vector2(904f, height);
             panelBacking.sizeDelta = new Vector2(900f, height - 4f);
-            panel.anchoredPosition = new Vector2(0f, portrait ? 560f : 146f);
+            panel.anchoredPosition = new Vector2(0f, portrait ? 560f : 163f);
 
-            SetRect(heading.rectTransform, 0f, portrait ? 496f : 109f, 838f, portrait ? 64f : 28f);
+            SetRect(heading.rectTransform, 0f, portrait ? 496f : 126f, 838f, portrait ? 64f : 28f);
             SetType(heading, portrait ? 34 : 19);
 
-            SetRect(notice.rectTransform, 0f, portrait ? 314f : 64f, 838f, portrait ? 276f : 58f);
+            SetRect(notice.rectTransform, 0f, portrait ? 314f : 64f, 838f, portrait ? 276f : 92f);
             notice.resizeTextForBestFit = !portrait;
             SetType(notice, portrait ? 30 : 16);
 
-            SetRect(caseList.rectTransform, 0f, portrait ? -110f : -26f, 838f, portrait ? 544f : 105f);
+            SetRect(caseList.rectTransform, 0f, portrait ? -110f : -43f, 838f, portrait ? 544f : 105f);
             caseList.resizeTextForBestFit = !portrait;
             SetType(caseList, portrait ? 30 : 14);
 
-            SetRect((RectTransform)acknowledgeButton.transform, 0f, portrait ? -468f : -110f,
+            SetRect((RectTransform)acknowledgeButton.transform, 0f, portrait ? -468f : -127f,
                 portrait ? 838f : 474f, portrait ? 72f : 38f);
             SetType(acknowledgeLabel, portrait ? 28 : 14);
         }
