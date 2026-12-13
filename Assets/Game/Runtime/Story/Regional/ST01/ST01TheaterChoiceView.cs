@@ -153,6 +153,9 @@ namespace Rpg.Runtime
             pager.Sync();
         }
 
+        private static string Copy(string key, bool chinese) =>
+            RpgUiLocalization.Get(key, chinese ? RpgUiLocalization.Chinese : RpgUiLocalization.English);
+
         private static void SetRect(RectTransform rect, float x, float y, float width, float height)
         {
             rect.anchoredPosition = new Vector2(x, y);
@@ -174,34 +177,18 @@ namespace Rpg.Runtime
             for (int i = 0; i < labels.Length; i++)
                 labels[i].font = font;
 
-            heading.text = zh ? "镜湾 · 《潮路》首演前夜"
-                : "JINGWAN — THE TIDE ROAD, PREMIERE EVE";
+            heading.text = Copy("st01.theater_choice.title", zh);
             string past = !departure.HasValue
-                ? (zh ? "在这之前，你只在戏单上见过柳翎的名字。这是你们第一次相遇。"
-                    : "Until tonight you knew Liu Ling only from playbills. This is your first meeting.")
+                ? Copy("st01.theater_choice.past.first_meeting", zh)
                 : departure.Value == ST01DepartureChoice.TalkTogether
-                    ? (zh ? "你想起白苇后台那一晚：她当着母亲和阿芍，把船票、订金和替角的事一件一件摆上了桌。"
-                        : "You remember that night backstage at White Reed, when she laid the ticket, the deposit and the understudy out in front of her mother and A Shao.")
-                    : (zh ? "白苇那场假绑架留下的订金和误工，到现在还没抹平。"
-                        : "The staged abduction at White Reed still hasn't been paid for: a forfeited deposit, a crew's lost wages.");
+                    ? Copy("st01.theater_choice.past.talked", zh)
+                    : Copy("st01.theater_choice.past.abduction", zh);
 
-            body.text = zh
-                ? "剧院门口挂着柳翎的大幅画像，颜色鲜得刺眼。台阶下站着几个老船工，怀里抱着从旧屋上拆下来的门牌，漆剥了，号码还看得清。" + past + "\n" +
-                  "老船工：“戏里把我们被赶出南岸船坞，写成家家户户敲锣打鼓欢送新港落成！我们就想问问台上的角儿，敢不敢念一句真词！”\n" +
-                  "你把原稿和删改稿并排对过，也看了彩排。删掉的那几段，写的正是南岸船坞拆屋那天。\n" +
-                  "柳翎：“我知道删掉了什么。可这出戏是商会出钱捧我的第一部主角戏。”\n" +
-                  "柳翎：“改了，商会当场撤资，小剧场和票都得从头找。照演，那些门牌就在台下看着我。”"
-                : "Liu Ling's portrait hangs over the theater doors, its colors loud enough to sting. At the foot of the steps stand a few old boatmen, hugging the doorplates they pried off their old houses; the paint is flaking, the numbers still legible. " + past + "\n" +
-                  "Old boatman: \"Your play has us beating drums and gongs to see the new harbor open, when we were thrown out of the South Bank yards! We want to know if the star up there dares say one true line!\"\n" +
-                  "You have laid the original script beside the cut one and watched the rehearsal. The cut pages tell of the day the South Bank yards came down.\n" +
-                  "Liu Ling: \"I know what was cut. But this is my first lead, and the merchant guild is paying for it.\"\n" +
-                  "Liu Ling: \"If I rewrite it, the guild pulls its money tonight and we start again in some back room. If I don't, those doorplates watch me from the seats.\"";
+            body.text = string.Format(Copy("st01.theater_choice.body", zh), past);
 
-            labels[0].text = zh ? RpgChoiceConsequences.Label("帮她改戏", "商会会撤资", true)
-                : RpgChoiceConsequences.Label("Help her rewrite", "lose the guild", false);
-            labels[1].text = zh ? "保合同，演后请住户上台" : "Keep contract; residents speak";
-            labels[2].text = zh ? RpgChoiceConsequences.Label("公开抵制", "可能就此决裂", true)
-                : RpgChoiceConsequences.Label("Boycott it", "risk the friendship", false);
+            labels[0].text = RpgChoiceConsequences.Label(Copy("st01.theater_choice.choice.rewrite", zh), Copy("st01.theater_choice.choice.rewrite_cost", zh), zh);
+            labels[1].text = Copy("st01.theater_choice.choice.keep_contract", zh);
+            labels[2].text = RpgChoiceConsequences.Label(Copy("st01.theater_choice.choice.boycott", zh), Copy("st01.theater_choice.choice.boycott_cost", zh), zh);
 
             for (int i = 0; i < buttons.Length; i++)
             {

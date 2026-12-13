@@ -162,6 +162,9 @@ namespace Rpg.Runtime
             pager.Sync();
         }
 
+        private static string Copy(string key, bool chinese) =>
+            RpgUiLocalization.Get(key, chinese ? RpgUiLocalization.Chinese : RpgUiLocalization.English);
+
         private static void SetRect(RectTransform rect, float x, float y, float width, float height)
         {
             rect.anchoredPosition = new Vector2(x, y);
@@ -194,27 +197,22 @@ namespace Rpg.Runtime
             slowEchoButton.interactable = false;
             fastEchoButton.interactable = false;
             approachButton.interactable = false;
-            heading.text = zh ? "盐雾里的应声" : "REPLIES IN THE SALT FOG";
+            heading.text = Copy("rc04.reef.listening.title", zh);
 
             if (session.IsResolved)
             {
-                body.text = zh ? "丁岳那一页已经落了笔。雾还压在东南方的海上，那座礁不用再去了。"
-                               : "Ding Yue's page is already written. The fog still sits on the sea to the southeast; there is no need to go back to that reef.";
+                body.text = Copy("rc04.reef.listening.resolved", zh);
                 return;
             }
             if (delivered)
             {
-                body.text = zh ? "船头转向东边，对准那道潮窗。"
-                               : "The bow swings east, lined up on the tide window.";
+                body.text = Copy("rc04.reef.listening.delivered", zh);
                 return;
             }
             if (session.TidalWindowLocated)
             {
-                body.text = zh
-                    ? "喊声落下去很久，东边才有一声咳嗽，慢半拍。\n试了三次，你终于分清了真人和兽声。那声慢半拍的咳嗽，在东边。\n东边的礁石之间有一道短短的潮窗。船、人手和潮转前的退路，都得先定下来才靠得上去。\n礁上那个人，还在雾里。"
-                    : "Long after the calls die away, a cough comes from the east, half a beat late.\nThree tries, and at last you can tell the living from the beast. That slow cough is to the east.\nAmong the eastern rocks there is a short tide window. The boat, the hands and a way out before the tide turns all have to be settled before you can go in.\nWhoever is on that reef is still out in the fog.";
-                approachLabel.text = zh ? "定下船和回程潮窗，靠礁"
-                                        : "Fix the boat and the tide, then go in";
+                body.text = Copy("rc04.reef.listening.located", zh);
+                approachLabel.text = Copy("rc04.reef.listening.choice.approach", zh);
                 approachButton.gameObject.SetActive(true);
                 approachButton.interactable = !requesting;
                 if (!requesting)
@@ -227,30 +225,21 @@ namespace Rpg.Runtime
             switch (round)
             {
                 case 1:
-                    prompt = zh
-                        ? "海上，礁区外围。雾从船头漫上来，湿冷，带着盐味，吸一口嗓子发涩。四周什么也看不见，只有水拍船帮的声音，和远处礁石上隐约的浪响。\n上回在外港，你练过一回听雾。这一次是真的要用它了。\n你冲着雾喊了第一声。\n雾里立刻传回一模一样的呼喊，一个字都不差，连你喊破了的那个尾音都学去了。\n过了很久，礁石那边好像又有一点别的声音，很轻，很慢。"
-                        : "At sea, on the edge of the reef. Fog pours over the bow, cold and wet and salty; one breath of it scrapes your throat. You can see nothing. There is only water slapping the hull and the faint surf on distant rocks.\nYou practiced listening to fog once before, in the outer harbor. This time it counts.\nYou give your first shout into the fog.\nAt once the fog shouts back, word for word, down to the crack in your voice at the end.\nMuch later, from the rocks, there seems to be something else: faint, and slow.";
+                    prompt = Copy("rc04.reef.listening.round1", zh);
                     break;
                 case 2:
-                    prompt = zh
-                        ? "你等了一会儿，喊第二声。\n雾里又是一声抢答，和你的嗓子一模一样。\n这一次，隔了两拍半，礁石深处才传来一阵苍老沙哑的咳嗽，然后是一声含混的回音。"
-                        : "You wait a while, then give a second shout.\nAgain the fog snatches it back in your own voice.\nThis time, two and a half beats later, an old, rasping cough comes from deep in the rocks, then a blurred echo.";
+                    prompt = Copy("rc04.reef.listening.round2", zh);
                     break;
                 default:
-                    prompt = zh
-                        ? "第三次，你们让船上两个人用家里叫惯的小名互相招呼。\n雾里照样喊回刚才那一声，连口气都一样，亲热得叫人后背发凉。\n船尾的渔婆忽然抓紧了船帮。出事的那条船上，她儿子也是听见有人学着家里人的口气叫他，才朝礁石转了舵。\n雾里还有一道声音，落在后头，慢得多。"
-                        : "The third time, two of the crew call each other by the pet names they use at home.\nThe fog calls them straight back, in the very same tone, so fond it makes your skin crawl.\nAt the stern, the fisherwoman grips the gunwale. On the boat that was lost, her son heard someone call him in a voice from home, and turned the helm toward the rocks.\nThere is one more sound in the fog, trailing behind, much slower.";
+                    prompt = Copy("rc04.reef.listening.round3", zh);
                     break;
             }
             string correction = lastPickedMimic
-                ? (zh ? "船头刚往那边偏，就被人一把扳了回来。那声太快了，是兽在抢答。\n"
-                      : "The bow has barely swung that way when someone hauls it back. Too fast: that was the beast, answering before anyone could.\n")
+                ? Copy("rc04.reef.listening.correction", zh)
                 : "";
             body.text = correction + prompt;
-            slowEchoLabel.text = zh ? "听那道慢半拍的声音"
-                                    : "Follow the slower voice";
-            fastEchoLabel.text = zh ? "朝立刻回喊的声音转舵"
-                                    : "Steer for the instant reply";
+            slowEchoLabel.text = Copy("rc04.reef.listening.choice.slow", zh);
+            fastEchoLabel.text = Copy("rc04.reef.listening.choice.fast", zh);
             slowEchoButton.gameObject.SetActive(true);
             fastEchoButton.gameObject.SetActive(true);
             slowEchoButton.interactable = true;
