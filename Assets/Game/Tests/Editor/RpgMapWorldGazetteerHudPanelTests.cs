@@ -2,11 +2,70 @@ using NUnit.Framework;
 using Rpg.Runtime;
 using UnityEngine;
 using UnityEngine.UI;
+using UnityEngine.EventSystems;
 
 namespace Rpg.Tests.Editor
 {
     public sealed class RpgMapWorldGazetteerHudPanelTests
     {
+        [Test]
+        public void GazetteerMovesFocusIntoItsModalAndRestoresOnlyAnAvailableLauncher()
+        {
+            var root = new GameObject("GazetteerFocus");
+            EventSystem previous = EventSystem.current;
+            var events = root.AddComponent<EventSystem>();
+            EventSystem.current = events;
+            var launcher = new GameObject("Map Gazetteer Launcher", typeof(RectTransform), typeof(Button));
+            launcher.transform.SetParent(root.transform, false);
+            var outside = new GameObject("Outside control", typeof(RectTransform), typeof(Button));
+            outside.transform.SetParent(root.transform, false);
+            try
+            {
+                using (var boot = new RpgMapSceneBootstrapper(initialMapId: RpgWorldMapId.EchoWell,
+                    overrideTileSlices: new Sprite[] { null }))
+                using (var panel = new RpgMapWorldGazetteerHudPanel(root.transform, boot))
+                {
+                    var modal = root.transform.Find("MapWorldGazetteerHudPanel/GazetteerModalBox");
+                    var overview = modal.Find("Tab_RegionOverview").gameObject;
+                    var search = modal.Find("Tab_SearchResults").gameObject;
+                    var close = modal.Find("CloseGazetteerButton").gameObject.GetComponent<Button>();
+
+                    events.SetSelectedGameObject(launcher);
+                    Assert.IsTrue(panel.Show());
+                    Assert.AreSame(overview, events.currentSelectedGameObject);
+                    events.SetSelectedGameObject(search);
+                    Assert.IsTrue(panel.Show());
+                    Assert.AreSame(search, events.currentSelectedGameObject,
+                        "A refresh while opened must not steal in-panel focus.");
+                    close.onClick.Invoke();
+                    Assert.AreSame(launcher, events.currentSelectedGameObject);
+
+                    Assert.IsTrue(panel.Show(RpgMapGazetteerHudTab.SearchResults));
+                    Assert.AreSame(search, events.currentSelectedGameObject);
+                    launcher.GetComponent<Button>().interactable = false;
+                    Assert.IsTrue(panel.Hide());
+                    Assert.IsNull(events.currentSelectedGameObject);
+
+                    events.SetSelectedGameObject(outside);
+                    Assert.IsTrue(panel.Show());
+                    events.SetSelectedGameObject(launcher);
+                    Assert.IsTrue(panel.Hide());
+                    Assert.AreSame(launcher, events.currentSelectedGameObject,
+                        "Closing the panel must not overwrite an external selection.");
+                    events.SetSelectedGameObject(outside);
+                    Assert.IsTrue(panel.Show());
+                    panel.Dispose();
+                    Assert.AreSame(outside, events.currentSelectedGameObject);
+                }
+            }
+            finally
+            {
+                Object.DestroyImmediate(root);
+                if (previous != null && previous.isActiveAndEnabled)
+                    EventSystem.current = previous;
+            }
+        }
+
         [Test]
         public void GazetteerSearchUsesReadableCardsAndKeepsEveryPageReachable()
         {
