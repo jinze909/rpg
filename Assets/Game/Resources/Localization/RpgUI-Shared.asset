@@ -3051,6 +3051,42 @@ MonoBehaviour:
     m_Key: m05.harbor_walk.market_accusation
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955268093
+    m_Key: m05.seran_letters.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268094
+    m_Key: m05.seran_letters.action.take
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268095
+    m_Key: m05.seran_letters.action.leave
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268096
+    m_Key: m05.seran_letters.action.read_packet
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268097
+    m_Key: m05.seran_letters.action.confirm
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268098
+    m_Key: m05.seran_letters.offer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268099
+    m_Key: m05.seran_letters.left
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268100
+    m_Key: m05.seran_letters.carrying
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268101
+    m_Key: m05.seran_letters.packet_opened
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

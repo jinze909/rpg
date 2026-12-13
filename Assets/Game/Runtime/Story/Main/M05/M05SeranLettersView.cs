@@ -206,17 +206,14 @@ namespace Rpg.Runtime
             Font font = RpgUiLocalization.ResolveUiTextFont();
             heading.font = dialogue.font = takeLabel.font = leaveLabel.font =
                 readPacketLabel.font = continueLabel.font = font;
-            heading.text = zh ? "赤盐外港 · 八封家书" :
-                "RED SALT OUTER HARBOR · LETTERS FROM HOME";
+            heading.text = RpgUiLocalization.Get("m05.seran_letters.title");
             dialogue.text = M05SeranLettersCopy.Describe(selected, zh, packetOpened);
             if (pager != null)
                 pager.Sync();
-            takeLabel.text = zh ? "给我吧，我按名字找。" :
-                "Give them here. I'll find them by name.";
-            leaveLabel.text = zh ? "这趟我带不了，别让人家白等。" :
-                "I can't take them this run. Don't let them wait on me.";
-            readPacketLabel.text = zh ? "打开信包看看" : "Open the letter packet";
-            continueLabel.text = zh ? "确认本次选择" : "Confirm this choice";
+            takeLabel.text = RpgUiLocalization.Get("m05.seran_letters.action.take");
+            leaveLabel.text = RpgUiLocalization.Get("m05.seran_letters.action.leave");
+            readPacketLabel.text = RpgUiLocalization.Get("m05.seran_letters.action.read_packet");
+            continueLabel.text = RpgUiLocalization.Get("m05.seran_letters.action.confirm");
 
             bool choosing = !selected.HasValue && !delivered;
             takeButton.gameObject.SetActive(choosing);
@@ -339,30 +336,27 @@ namespace Rpg.Runtime
 
     public static class M05SeranLettersCopy
     {
+        // M9: copy lives in tools/localization/strings/m05_seran_letters.json and the saved
+        // "Rpg UI" tables. Callers pass the language so tests can read either one.
+        private static string Copy(string key, bool chinese) =>
+            RpgUiLocalization.Get(key, chinese ? RpgUiLocalization.Chinese : RpgUiLocalization.English);
+
         public static string Describe(M05LetterDecision? choice, bool chinese,
             bool packetOpened = false)
         {
             if (!choice.HasValue)
-                return chinese
-                    ? "码头的石阶上坐着一个瑟兰老头，脚边放着一只褪了色的布包。他专替两岸的家属传信。\n他听说你要进矿营，眯着眼打量了你一会儿，从布包里取出一叠用麻绳捆着的信。\n瑟兰老头：“八封。都是给营里的人的。我进不去，你进得去。”"
-                    : "An old Seran man sits on the quay steps, a faded cloth bag at his feet. He carries letters for families on both shores.\nHearing you're bound for the mining camp, he squints at you a while, then draws out a bundle of letters tied with hemp cord.\nOld Seran man: \"Eight. All for people in the camp. I can't get in. You can.\"";
+                return Copy("m05.seran_letters.offer", chinese);
 
             if (choice.Value == M05LetterDecision.LeaveForNextBoat)
-                return chinese
-                    ? "你说：“这趟我带不了，别让人家白等。”\n老头点点头，把信包收回布包里。\n瑟兰老头：“那我再等下一班船。”"
-                    : "You say: \"I can't take them this run. Don't let them wait on me.\"\nThe old man nods and tucks the bundle back into his bag.\nOld Seran man: \"Then I'll wait for the next boat.\"";
+                return Copy("m05.seran_letters.left", chinese);
 
             if (choice.Value == M05LetterDecision.TakePacket)
             {
-                string carrying = chinese
-                    ? "你伸手接了过来。信包不重，可老头的手在上面多按了一下才松开。\n你把信塞进贴身的口袋。八封信，还没有送达任何人。"
-                    : "You take the bundle. It isn't heavy, but the old man's hand rests on it a moment longer before he lets go.\nYou tuck it into an inside pocket. Eight letters. None has been delivered yet.";
+                string carrying = Copy("m05.seran_letters.carrying", chinese);
                 if (!packetOpened)
                     return carrying;
 
-                return carrying + (chinese
-                    ? "\n你坐在石阶上，把信一封一封翻过去。\n第一封很薄，拆开只有一张纸，只写了一句：“我把门槛修好了。”\n第二封是一整页密密麻麻的家用账目，一笔挨着一笔，字挤得几乎看不清。\n第三封没有字，是一张小孩画的画。线条歪歪扭扭，颜色涂出了边。\n其余五封也各写着家常。你把它们按原样折好，用麻绳重新捆起来。"
-                    : "\nYou sit on the steps and go through them one by one.\nThe first is thin, a single sheet with one line: “I fixed the doorstep.”\nThe second is a full page of household accounts, entry after entry, crammed almost past reading.\nThe third has no words at all. It's a child's drawing, the lines wobbly, the colors run past the edges.\nThe other five are everyday family news. You fold them as they were and tie the hemp cord again.");
+                return carrying + Copy("m05.seran_letters.packet_opened", chinese);
             }
 
             throw new ArgumentOutOfRangeException(nameof(choice));

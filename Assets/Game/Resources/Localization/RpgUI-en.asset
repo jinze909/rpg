@@ -3054,6 +3054,42 @@ MonoBehaviour:
     m_Localized: "The salt market is packing up. Buying dry rations at a stall, you ask the young woman behind it the way to the inner camp.\nShe looks up and sees your face. The steelyard stops; the weight swings twice and knocks against the beam.\nMiner's daughter: \"You're the one who got out? My father ate half a bowl that month.\"\nYou say: \"Which month? What happened in the camp that—\"\nShe has already bowed her head. She pushes the rations across, takes no money, and turns to the customers at the other end of the stall. She never looks at you again."
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955268093
+    m_Localized: "RED SALT OUTER HARBOR · LETTERS FROM HOME"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268094
+    m_Localized: "Give them here. I'll find them by name."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268095
+    m_Localized: "I can't take them this run. Don't let them wait on me."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268096
+    m_Localized: "Open the letter packet"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268097
+    m_Localized: "Confirm this choice"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268098
+    m_Localized: "An old Seran man sits on the quay steps, a faded cloth bag at his feet. He carries letters for families on both shores.\nHearing you're bound for the mining camp, he squints at you a while, then draws out a bundle of letters tied with hemp cord.\nOld Seran man: \"Eight. All for people in the camp. I can't get in. You can.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268099
+    m_Localized: "You say: \"I can't take them this run. Don't let them wait on me.\"\nThe old man nods and tucks the bundle back into his bag.\nOld Seran man: \"Then I'll wait for the next boat.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268100
+    m_Localized: "You take the bundle. It isn't heavy, but the old man's hand rests on it a moment longer before he lets go.\nYou tuck it into an inside pocket. Eight letters. None has been delivered yet."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268101
+    m_Localized: "\nYou sit on the steps and go through them one by one.\nThe first is thin, a single sheet with one line: “I fixed the doorstep.”\nThe second is a full page of household accounts, entry after entry, crammed almost past reading.\nThe third has no words at all. It's a child's drawing, the lines wobbly, the colors run past the edges.\nThe other five are everyday family news. You fold them as they were and tie the hemp cord again."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
