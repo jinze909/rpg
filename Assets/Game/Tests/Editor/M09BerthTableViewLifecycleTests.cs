@@ -234,8 +234,14 @@ namespace Rpg.Tests.Editor
                     shenLiPresent: true, qiDebtPreviouslyKnown: false,
                     officialRegistrationEffective: true);
                 int settleCalls = 0;
-                view = new M09BerthTableView(root.transform, session, _ => settleCalls++);
+                // Exercise the long second-world paragraph seen by the live port capture,
+                // not only the short pre-notice table previously used in this geometry test.
+                view = new M09BerthTableView(root.transform, session, _ => settleCalls++,
+                    showSecondWorldNotice: true);
                 view.LayoutForViewportAspect(320f / 800f);
+                Assert.That(view.Summary.resizeTextForBestFit, Is.False);
+                Assert.That(view.Summary.text, Does.Contain(RpgUiLocalization.Get(
+                    "m09.berth_table.second_world_notice", RpgUiLocalization.Language)));
 
                 Canvas canvas = view.Summary.GetComponentInParent<Canvas>();
                 string suffix = chinese ? "-zh" : "-en";
@@ -396,10 +402,13 @@ namespace Rpg.Tests.Editor
         {
             var actual = label.cachedTextGenerator;
             var settings = label.GetGenerationSettings(label.rectTransform.rect.size);
-            int renderedFontPx = actual.fontSizeUsedForBestFit;
+            int renderedFontPx = label.resizeTextForBestFit
+                ? actual.fontSizeUsedForBestFit
+                : Mathf.RoundToInt(settings.fontSize * settings.scaleFactor);
             Assert.That(renderedFontPx, Is.GreaterThanOrEqualTo(minRenderedPx), context);
+            if (label.resizeTextForBestFit)
+                settings.fontSize = Mathf.RoundToInt(renderedFontPx / settings.scaleFactor);
             settings.resizeTextForBestFit = false;
-            settings.fontSize = Mathf.RoundToInt(renderedFontPx / settings.scaleFactor);
             settings.verticalOverflow = VerticalWrapMode.Overflow;
             using (var unclipped = new TextGenerator())
             {
