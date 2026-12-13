@@ -4315,6 +4315,210 @@ MonoBehaviour:
     m_Key: m14.final_passage.cost.route_b_seized
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955268409
+    m_Key: m15.final_roll_call.done.close
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268410
+    m_Key: m15.final_roll_call.done.kept
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268411
+    m_Key: m15.final_roll_call.done.blank
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268412
+    m_Key: m15.final_roll_call.done.alive_line
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268413
+    m_Key: m15.final_roll_call.done.carved
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268414
+    m_Key: m15.final_roll_call.choice.continue
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268415
+    m_Key: m15.final_roll_call.title.done
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268416
+    m_Key: m15.final_roll_call.choice.blank_line
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268417
+    m_Key: m15.final_roll_call.choice.carve_names
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268418
+    m_Key: m15.final_roll_call.choice.add_alive_line
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268419
+    m_Key: m15.final_roll_call.choice.keep_original
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268420
+    m_Key: m15.final_roll_call.title.stele
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268421
+    m_Key: m15.final_roll_call.choice.close_page
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268422
+    m_Key: m15.final_roll_call.choice.answer_when_named
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268423
+    m_Key: m15.final_roll_call.choice.answer_myself
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268424
+    m_Key: m15.final_roll_call.title.roll_call
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268425
+    m_Key: m15.final_roll_call.choice.jiang_reads
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268426
+    m_Key: m15.final_roll_call.choice.han_reads
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268427
+    m_Key: m15.final_roll_call.choice.read_myself
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268428
+    m_Key: m15.final_roll_call.title.memorial
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268429
+    m_Key: m15.final_roll_call.choice.other_reader
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268430
+    m_Key: m15.final_roll_call.choice.rethink_answer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268431
+    m_Key: m15.final_roll_call.harbor.xiaoqi_named
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268432
+    m_Key: m15.final_roll_call.harbor.xiaoqi_number
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268433
+    m_Key: m15.final_roll_call.harbor.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268434
+    m_Key: m15.final_roll_call.rollcall.self.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268435
+    m_Key: m15.final_roll_call.rollcall.self.xiaoqi_named
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268436
+    m_Key: m15.final_roll_call.rollcall.self.xiaoqi_number
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268437
+    m_Key: m15.final_roll_call.rollcall.han.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268438
+    m_Key: m15.final_roll_call.rollcall.han.xiaoqi_named
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268439
+    m_Key: m15.final_roll_call.rollcall.han.xiaoqi_number
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268440
+    m_Key: m15.final_roll_call.rollcall.jiang.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268441
+    m_Key: m15.final_roll_call.rollcall.jiang.xiaoqi_named
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268442
+    m_Key: m15.final_roll_call.rollcall.jiang.xiaoqi_number
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268443
+    m_Key: m15.final_roll_call.answer.called_han
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268444
+    m_Key: m15.final_roll_call.answer.called_jiang
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268445
+    m_Key: m15.final_roll_call.answer.called_self
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268446
+    m_Key: m15.final_roll_call.answer.voice
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268447
+    m_Key: m15.final_roll_call.answer.after_han
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268448
+    m_Key: m15.final_roll_call.answer.after_jiang
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268449
+    m_Key: m15.final_roll_call.answer.after_self
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268450
+    m_Key: m15.final_roll_call.answer.closed_han
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268451
+    m_Key: m15.final_roll_call.answer.closed_jiang
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268452
+    m_Key: m15.final_roll_call.answer.closed_self
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268453
+    m_Key: m15.final_roll_call.answer.closed_rest
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268454
+    m_Key: m15.final_roll_call.stele.stone_zhongling
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268455
+    m_Key: m15.final_roll_call.stele.stone
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268456
+    m_Key: m15.final_roll_call.stele.old_line
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268457
+    m_Key: m15.final_roll_call.stele.consent_many
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268458
+    m_Key: m15.final_roll_call.stele.consent_one
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268459
+    m_Key: m15.final_roll_call.stele.consent_none
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:
