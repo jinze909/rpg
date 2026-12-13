@@ -406,8 +406,12 @@ namespace Rpg.Tests.Editor
                 position = new Vector2(topRight.x - 3f, bottomLeft.y + 3f)
             };
             var hits = new System.Collections.Generic.List<RaycastResult>();
-            raycaster.Raycast(click, hits);
+            // Use the same global ordering as the pointer input module: active world HUD
+            // raycasters must not intercept the modal even when their controls overlap it.
+            events.RaycastAll(click, hits);
             Assert.IsNotEmpty(hits, "The projected edge must actually receive the ray.");
+            Assert.AreSame(raycaster, hits[0].module,
+                "The composed Atlas must win global pointer ordering over other raycasters.");
             GameObject target = ExecuteEvents.GetEventHandler<IPointerClickHandler>(hits[0].gameObject);
             Assert.AreSame(close.gameObject, target, "The first eligible edge hit must be the Atlas return button.");
             Assert.IsTrue(ExecuteEvents.Execute(target, click, ExecuteEvents.pointerClickHandler));
