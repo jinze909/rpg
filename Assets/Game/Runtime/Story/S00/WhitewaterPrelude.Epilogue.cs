@@ -17,6 +17,9 @@ namespace Rpg.Runtime
         {
             if (skipCompletedReplayLabel != null)
                 skipCompletedReplayLabel.text = Copy("s00.skip_replay");
+            // The corner pair changes language together, never half and half.
+            if (exitLabel != null)
+                exitLabel.text = Copy("s00.button.back_to_entry");
         }
 
         private static bool HasEarnedThirdBell()
@@ -43,7 +46,7 @@ namespace Rpg.Runtime
             bellAudio.Stop();
             bellAudio.clip = thirdBellClip;
             bellAudio.Play();
-            narration.text = Copy("s00.bell3.narration");
+            SetNarrationCopy("s00.bell3.narration");
             instructions.text = Copy("s00.bell3.prompt");
 
             yield return new WaitForSecondsRealtime(0.4f);
@@ -82,7 +85,7 @@ namespace Rpg.Runtime
                 yield break;
             sinkingFarSpan.gameObject.SetActive(false);
 
-            narration.text = Copy("s00.bell3.collapse");
+            SetNarrationCopy("s00.bell3.collapse");
             instructions.text = string.Empty;
             Transform canvasRoot = title.transform.parent;
             var torchPositions = new[]

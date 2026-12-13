@@ -33,7 +33,7 @@ namespace Rpg.Runtime
             firstBellClip = CreateFirstBellCue();
             bellAudio.clip = firstBellClip;
             bellAudio.Play();
-            narration.text = Copy("s00.rope.first_bell");
+            SetNarrationCopy("s00.rope.first_bell");
             instructions.text = Copy("s00.rope.post_prompt");
             RpgInputAdapter.SetGameplayContext();
         }
@@ -64,7 +64,7 @@ namespace Rpg.Runtime
             if (Maki.Initialized && Maki.Game?.Variables != null)
                 Maki.Game.Variables.Set(BridgePostKey, 1);
             RpgInputAdapter.SetUiContext();
-            narration.text = Copy("s00.post.taken");
+            SetNarrationCopy("s00.post.taken");
             instructions.text = Copy("s00.post.hold_prompt");
             farBankLanternLeft.gameObject.SetActive(true);
             farBankLanternRight.gameObject.SetActive(true);
@@ -99,7 +99,7 @@ namespace Rpg.Runtime
             bellAudio.Play();
             if (Maki.Initialized && Maki.Game?.Variables != null)
                 Maki.Game.Variables.Set(SecondBellKey, 1);
-            narration.text = Copy("s00.bell2.narration");
+            SetNarrationCopy("s00.bell2.narration");
             instructions.text = Copy("s00.bell2.prompt");
             if (EventSystem.current != null)
                 EventSystem.current.SetSelectedGameObject(null);
@@ -122,7 +122,7 @@ namespace Rpg.Runtime
             bridgePost.GetComponent<Image>().color =
                 new Color(0.87f, 0.67f, 0.29f);
             RpgInputAdapter.SetGameplayContext();
-            narration.text = Copy("s00.warn.narration");
+            SetNarrationCopy("s00.warn.narration");
             instructions.text = Copy("s00.warn.prompt");
             if (EventSystem.current != null)
                 EventSystem.current.SetSelectedGameObject(null);
@@ -208,7 +208,7 @@ namespace Rpg.Runtime
             // borrow the ORK combat animator or auto-advance the history.
             RpgStoryArtResolver.ApplyPixelSprite(shenLiFigure, art?.ShenLiBraceCable);
             RpgInputAdapter.SetUiContext();
-            narration.text = Copy("s00.cable.held");
+            SetNarrationCopy("s00.cable.held");
             instructions.text = Copy("s00.cable.prompt");
             if (EventSystem.current != null)
                 EventSystem.current.SetSelectedGameObject(exit.gameObject);

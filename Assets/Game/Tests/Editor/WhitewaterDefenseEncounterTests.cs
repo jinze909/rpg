@@ -528,11 +528,45 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
-        public void S00EnemyDamageCueRisesInTheStruckCardWithoutCoveringItsText()
+        public void S00EnemyDamageCueRisesBesideTheHpBarClearOfNameBarAndPortrait()
         {
             foreach (int damage in new[] { 4, 10, 99 })
                 AssertEnemyDamageCueForValue(damage);
         }
+
+        // The rendered ink of a label (glyph quads, card-local), without its
+        // outline. TextGenerator verts sit around the rect's pivot in pixels.
+        private static Rect InkBounds(Text label, TextGenerator rendered, float pixelsPerUnit)
+        {
+            float xMin = float.PositiveInfinity, yMin = float.PositiveInfinity;
+            float xMax = float.NegativeInfinity, yMax = float.NegativeInfinity;
+            IList<UIVertex> verts = rendered.verts;
+            for (int quad = 0; quad + 3 < verts.Count; quad += 4)
+            {
+                float qxMin = float.PositiveInfinity, qxMax = float.NegativeInfinity;
+                float qyMin = float.PositiveInfinity, qyMax = float.NegativeInfinity;
+                for (int v = quad; v < quad + 4; v++)
+                {
+                    Vector3 p = verts[v].position / pixelsPerUnit;
+                    qxMin = Mathf.Min(qxMin, p.x);
+                    qxMax = Mathf.Max(qxMax, p.x);
+                    qyMin = Mathf.Min(qyMin, p.y);
+                    qyMax = Mathf.Max(qyMax, p.y);
+                }
+                if (qxMax - qxMin < 0.01f || qyMax - qyMin < 0.01f)
+                    continue;
+                xMin = Mathf.Min(xMin, qxMin);
+                xMax = Mathf.Max(xMax, qxMax);
+                yMin = Mathf.Min(yMin, qyMin);
+                yMax = Mathf.Max(yMax, qyMax);
+            }
+            Assert.That(xMax, Is.GreaterThan(xMin), $"'{label.text}' must render some ink.");
+            Vector2 at = label.rectTransform.anchoredPosition;
+            return Rect.MinMaxRect(at.x + xMin, at.y + yMin, at.x + xMax, at.y + yMax);
+        }
+
+        private static Rect LocalBox(RectTransform rect) => new Rect(
+            rect.anchoredPosition - Vector2.Scale(rect.rect.size, rect.pivot), rect.rect.size);
 
         private static void AssertEnemyDamageCueForValue(int damage)
         {
@@ -559,45 +593,69 @@ namespace Rpg.Tests.Editor
                 Assert.That(number.raycastTarget, Is.False, "Feedback must never intercept target selection.");
                 Text name = enemy.Find("S00 enemy card 1 name").GetComponent<Text>();
                 Text intent = enemy.Find("S00 enemy card 1 intent").GetComponent<Text>();
+                var track = (RectTransform)enemy.Find("S00 enemy card 1 track");
+                var portrait = (RectTransform)enemy.Find("S00 enemy card 1 portrait");
                 var border = number.GetComponent<Outline>();
+                float outline = Mathf.Max(Mathf.Abs(border.effectDistance.x), Mathf.Abs(border.effectDistance.y));
                 object popup = popupList[0];
                 float born = (float)popup.GetType().GetField("BornAt").GetValue(popup);
-                float Left(Text label) => label.rectTransform.anchoredPosition.x - 0.5f * label.rectTransform.rect.width;
                 foreach (string language in new[] { RpgUiLocalization.English, RpgUiLocalization.Chinese })
                 {
                     RpgUiLocalization.SetLanguage(language);
                     type.GetMethod("RefreshLocalizedPresentation", flags).Invoke(defence, null);
-                    foreach (float aspect in new[] { 16f / 9f, 320f / 800f, 4f / 3f, 32f / 9f, 16f / 9f })
+                    foreach (float aspect in new[] { 16f / 9f, 320f / 800f, 9f / 16f, 4f / 3f, 21f / 9f, 32f / 9f, 16f / 9f })
                     {
                         layout.Invoke(defence, new object[] { aspect });
                         name.text = string.Format(RpgUiLocalization.Get("s00.tutorial.card.enemy"), 2) + "  10/10";
-                        intent.text = RpgUiLocalization.Get("s00.tutorial.intent.off_balance");
+                        intent.text = RpgUiLocalization.Get("s00.tutorial.intent.brace");
                         Assert.That(name.preferredWidth, Is.LessThanOrEqualTo(name.rectTransform.rect.width + 1f));
                         Assert.That(intent.preferredWidth, Is.LessThanOrEqualTo(intent.rectTransform.rect.width + 1f));
                         Assert.That(number.text, Is.EqualTo("-" + damage));
-                        var settings = number.GetGenerationSettings(number.rectTransform.rect.size);
-                        var rendered = new TextGenerator();
-                        Assert.That(rendered.Populate(number.text, settings), Is.True);
-                        Assert.That(rendered.characterCountVisible, Is.EqualTo(number.text.Length),
-                            "The minus and every digit must remain visible at this font, language and aspect.");
-                        Assert.That(rendered.lineCount, Is.EqualTo(1), "Damage must not wrap in its gutter.");
                         var card = (RectTransform)enemy;
+                        Rect cardBox = new Rect(-0.5f * card.rect.size, card.rect.size);
+                        Rect nameBox = LocalBox(name.rectTransform);
+                        Rect intentBox = LocalBox(intent.rectTransform);
+                        Rect barBox = LocalBox(track);
+                        Rect portraitBox = LocalBox(portrait);
                         float k = card.localScale.y;
                         float screenTop = RpgUiTheme.LogicalCanvasSize(aspect).y * 0.5f;
+                        string at = $"-{damage} ({language}, aspect {aspect:0.00})";
                         float lastY = float.NegativeInfinity;
                         foreach (float elapsed in new[] { 0f, 0.2f, 0.45f, 0.89f })
                         {
                             position.Invoke(defence, new[] { popup, (object)(born + elapsed) });
                             RectTransform rect = number.rectTransform;
-                            float outlineRight = rect.anchoredPosition.x + 0.5f * rect.rect.width +
-                                Mathf.Abs(border.effectDistance.x);
-                            float outlineTop = rect.anchoredPosition.y + 0.5f * rect.rect.height +
-                                Mathf.Abs(border.effectDistance.y);
-                            Assert.That(outlineRight, Is.LessThan(Mathf.Min(Left(name), Left(intent))),
-                                $"Damage must not cover either text line ({language}, {aspect}, {elapsed}).");
-                            Assert.That(card.anchoredPosition.y + k * outlineTop, Is.LessThan(screenTop),
-                                "The rising cue must stay inside the viewport.");
-                            Assert.That(rect.anchoredPosition.y, Is.GreaterThan(lastY), "The cue should still rise.");
+                            var settings = number.GetGenerationSettings(rect.rect.size);
+                            var rendered = new TextGenerator();
+                            Assert.That(rendered.Populate(number.text, settings), Is.True);
+                            Assert.That(rendered.characterCountVisible, Is.EqualTo(number.text.Length),
+                                "The minus and every digit must remain visible: " + at);
+                            Assert.That(rendered.lineCount, Is.EqualTo(1), "Damage must not wrap: " + at);
+                            float ppu = settings.scaleFactor > 0f ? settings.scaleFactor : 1f;
+                            Rect ink = InkBounds(number, rendered, ppu);
+                            Rect box = LocalBox(rect);
+                            string when = $"{at} at {elapsed:0.00}s: ink {ink}, rect {box}";
+                            // Beside the bar: right of the intent line, the
+                            // bar and the portrait; inside the card's right edge.
+                            float clearLeft = Mathf.Max(intentBox.xMax, barBox.xMax, portraitBox.xMax);
+                            Assert.That(box.xMin, Is.GreaterThanOrEqualTo(clearLeft),
+                                $"The cue's rect must start right of the intent and the HP bar: {when}");
+                            Assert.That(ink.xMin - outline, Is.GreaterThan(clearLeft),
+                                $"The outlined digits must not touch the intent or the HP bar: {when}");
+                            Assert.That(ink.xMax + outline, Is.LessThan(cardBox.xMax),
+                                $"The outlined digits must stay inside the card: {when}");
+                            // Under the name line, above the card's lower edge.
+                            Assert.That(box.yMax, Is.LessThanOrEqualTo(nameBox.yMin + 0.01f),
+                                $"The cue's rect must stay under the name line: {when}");
+                            Assert.That(ink.yMax + outline, Is.LessThan(nameBox.yMin),
+                                $"The outlined digits must not reach the name line: {when}");
+                            Assert.That(box.yMin, Is.GreaterThanOrEqualTo(cardBox.yMin - 0.01f),
+                                $"The cue's rect must stay inside the card: {when}");
+                            Assert.That(ink.yMin - outline, Is.GreaterThan(cardBox.yMin),
+                                $"The outlined digits must stay above the card's lower edge: {when}");
+                            Assert.That(card.anchoredPosition.y + k * (ink.yMax + outline), Is.LessThan(screenTop),
+                                "The rising cue must stay inside the viewport: " + when);
+                            Assert.That(rect.anchoredPosition.y, Is.GreaterThan(lastY), "The cue should still rise: " + when);
                             lastY = rect.anchoredPosition.y;
                         }
                     }

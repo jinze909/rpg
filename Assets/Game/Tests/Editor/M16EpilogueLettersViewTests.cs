@@ -419,7 +419,7 @@ namespace Rpg.Tests.Editor
                     // letter through a test-only seam so M16EpilogueView.Refresh()
                     // preserves the stress text across PageTurned. Never present this
                     // as the authored letter or as a second delivered letter.
-                    string stressLetter = string.Join("\n", System.Linq.Enumerable.Repeat(officialLetter, 8));
+                    string stressLetter = string.Join("\n", System.Linq.Enumerable.Repeat(officialLetter, 32));
                     var bodyOverrideField = typeof(M16EpilogueView).GetField("deskBodyOverrideForTests",
                         System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
                     Assert.That(bodyOverrideField, Is.Not.Null);
@@ -430,6 +430,7 @@ namespace Rpg.Tests.Editor
                         pager.RevealPage();
                         Assert.That(pager.HasMorePages, Is.True, "The stress case must actually exercise its footer.");
                         var next = (RectTransform)pager.NextButton.transform;
+                        AssertPortraitPageTurnLabel(pager.NextButton.GetComponentInChildren<Text>(true));
                         var printed = pager.PageText.rectTransform;
                         Assert.That(next.anchoredPosition.y + next.rect.height / 2f,
                             Is.LessThan(printed.anchoredPosition.y - printed.rect.height / 2f));
@@ -448,13 +449,44 @@ namespace Rpg.Tests.Editor
                         }
                         AssertNativeDeskEdges(canvas, new[] { pager.NextButton }, heldDeskButtons);
                         RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "m16-desk-narrow-footer-stress-zh", 320, 800);
-                        int page = pager.PageIndex;
-                        pager.NextButton.onClick.Invoke();
-                        Assert.That(pager.PageIndex, Is.EqualTo(page + 1));
-                        Assert.That(pager.FullText, Is.EqualTo(stressLetter));
-                        Assert.That(host.Session.Phase, Is.EqualTo(M16Phase.DeskLettersAndRegister));
-                        Assert.That(host.Session.LettersRead, Is.EqualTo(M16DeliveredLettersFlags.RC01ChenYan));
-                        Assert.That(host.Session.DeskRegisterReviewed, Is.False);
+                        int pageCount = pager.PageCount;
+                        Assert.That(pageCount, Is.InRange(13, 99),
+                            "The stress letter must expose a real two-digit counter through page twelve.");
+                        int captured = 0;
+                        while (pager.HasMorePages)
+                        {
+                            pager.RevealPage();
+                            int page = pager.PageIndex;
+                            if (page >= 9 && page <= 11)
+                            {
+                                int printedPage = page + 1;
+                                Text counter = pager.NextButton.GetComponentInChildren<Text>(true);
+                                Assert.That(counter.text, Is.EqualTo($"▼ {printedPage}/{pageCount}"));
+                                AssertPortraitPageTurnLabel(counter);
+                                AssertNativeDeskEdges(canvas, new[] { pager.NextButton }, heldDeskButtons);
+                                RpgFrameCapture.CaptureOverlayCanvasAt(canvas,
+                                    $"m16-desk-narrow-two-digit-page-{printedPage}-zh", 320, 800);
+                                captured++;
+                            }
+                            pager.NextButton.onClick.Invoke();
+                            Assert.That(pager.PageIndex, Is.EqualTo(page + 1));
+                            Assert.That(pager.PageCount, Is.EqualTo(pageCount));
+                            Assert.That(pager.FullText, Is.EqualTo(stressLetter));
+                            Assert.That(host.Session.Phase, Is.EqualTo(M16Phase.DeskLettersAndRegister));
+                            Assert.That(host.Session.LettersRead, Is.EqualTo(M16DeliveredLettersFlags.RC01ChenYan));
+                            Assert.That(host.Session.DeskRegisterReviewed, Is.False);
+                        }
+                        Assert.That(captured, Is.EqualTo(3));
+                        pager.RevealPage();
+                        Assert.That(pager.NextButton.gameObject.activeInHierarchy, Is.False);
+                        foreach (var held in heldDeskButtons)
+                        {
+                            var group = held.GetComponent<CanvasGroup>();
+                            Assert.That(group.alpha, Is.EqualTo(1f), held.name);
+                            Assert.That(group.blocksRaycasts, Is.True, held.name);
+                        }
+                        AssertNativeDeskEdges(canvas, heldDeskButtons);
+                        RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "m16-desk-narrow-two-digit-finished-zh", 320, 800);
                     }
                     finally
                     {
@@ -488,6 +520,52 @@ namespace Rpg.Tests.Editor
         public void NarrowEveningKeepsAllThreeStandingSpotsReadableInChinese()
         {
             AssertNarrowEveningStandingChoices(true);
+        }
+
+        private static void AssertPortraitPageTurnLabel(Text label)
+        {
+            // The 960 logical canvas is rendered at 320 pixels: 30 units
+            // give a nominal ten-pixel label without shrinking the glyphs.
+            Assert.That(label.fontSize, Is.GreaterThanOrEqualTo(30));
+            Assert.That(label.text, Does.StartWith("▼ "));
+            Assert.That(label.verticalOverflow, Is.EqualTo(VerticalWrapMode.Overflow));
+            var settings = label.GetGenerationSettings(label.rectTransform.rect.size);
+            Assert.That(settings.textAnchor, Is.EqualTo(TextAnchor.MiddleCenter));
+            var rendered = new TextGenerator();
+            Assert.That(rendered.Populate(label.text, settings), Is.True);
+            Assert.That(settings.scaleFactor, Is.GreaterThan(0f));
+            Assert.That(rendered.characterCountVisible, Is.GreaterThan(0));
+            Assert.That(rendered.lineCount, Is.EqualTo(1), "The page counter must stay on one row.");
+            CheckPageTurnInkBounds(rendered, settings.scaleFactor, label.rectTransform.rect.size);
+            var target = (RectTransform)label.transform.parent;
+            Assert.That(target.rect.size, Is.EqualTo(new Vector2(124f, 38f)));
+            Assert.That(label.rectTransform.rect.width, Is.EqualTo(122f).Within(0.01f));
+            foreach (string sample in new[] { "▼ 12/12", "▼ 88/88", "▼ 99/99" })
+            {
+                var twoDigitCounter = new TextGenerator();
+                Assert.That(twoDigitCounter.Populate(sample, settings), Is.True, sample);
+                Assert.That(twoDigitCounter.lineCount, Is.EqualTo(1), sample);
+                CheckPageTurnInkBounds(twoDigitCounter, settings.scaleFactor, label.rectTransform.rect.size);
+            }
+        }
+
+        private static void CheckPageTurnInkBounds(TextGenerator generated, float scale, Vector2 labelBox)
+        {
+            Vector2 minimum = new Vector2(float.PositiveInfinity, float.PositiveInfinity);
+            Vector2 maximum = new Vector2(float.NegativeInfinity, float.NegativeInfinity);
+            // Legacy UGUI appends a terminal degenerate quad, not printed ink.
+            var vertices = generated.verts;
+            Assert.That(vertices.Count, Is.GreaterThan(4));
+            for (int i = 0; i < vertices.Count - 4; i++)
+            {
+                Vector2 vertex = vertices[i].position / scale;
+                minimum = Vector2.Min(minimum, vertex);
+                maximum = Vector2.Max(maximum, vertex);
+            }
+            Vector2 ink = maximum - minimum;
+            Assert.That(ink.x, Is.LessThanOrEqualTo(labelBox.x + 0.5f));
+            Assert.That(ink.y, Is.LessThanOrEqualTo(labelBox.y + 0.5f),
+                "The legible counter must not spill outside the button's label.");
         }
 
         private static void AssertNarrowEveningStandingChoices(bool chinese)
@@ -528,8 +606,8 @@ namespace Rpg.Tests.Editor
                     var pagerRow = (RectTransform)view.Pager.NextButton.transform;
                     var nextText = view.Pager.NextButton.GetComponentInChildren<Text>(true);
                     var printed = view.Pager.PageText.rectTransform;
-                    Assert.That(nextText.fontSize, Is.EqualTo(24));
-                    Assert.That(nextText.resizeTextMaxSize, Is.EqualTo(24));
+                    AssertPortraitPageTurnLabel(nextText);
+                    Assert.That(nextText.resizeTextMaxSize, Is.EqualTo(30));
                     Assert.That(nextText.resizeTextForBestFit, Is.False);
                     Assert.That(pagerRow.anchoredPosition.y + pagerRow.rect.height / 2f,
                         Is.LessThan(printed.anchoredPosition.y - printed.rect.height / 2f));

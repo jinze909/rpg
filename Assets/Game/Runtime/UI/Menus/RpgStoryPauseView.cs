@@ -52,6 +52,7 @@ namespace Rpg.Runtime
         private readonly List<int> logPageEnds = new List<int>();
         private bool portraitLog;
         private readonly Action onResume;
+        private readonly bool resumeWorldMap;
         private readonly Action onExit;
         private readonly int openedFrame;
         private int confirmFrame;
@@ -70,6 +71,7 @@ namespace Rpg.Runtime
 
         internal RpgStoryPauseView(Transform parent, float aspect, Action resume, Action exit)
         {
+            resumeWorldMap = RpgInputAdapter.IsWorldMapContextActive;
             onResume = resume;
             onExit = exit;
             openedFrame = Time.frameCount;
@@ -144,6 +146,7 @@ namespace Rpg.Runtime
             logPanel.SetActive(false);
             LayoutForViewportAspect(aspect);
             Refresh();
+            RpgUiLocalization.Changed += OnLocalizationChanged;
             root.AddComponent<ModalFocusKeeper>().Bind(this);
             RpgLiveUiArtSkinOverhaul.SkinHierarchy(root.transform);
             FocusResume();
@@ -571,6 +574,23 @@ namespace Rpg.Runtime
                 events.SetSelectedGameObject(consequencesButton.gameObject);
         }
 
+        private void OnLocalizationChanged()
+        {
+            if (disposed)
+                return;
+
+            Refresh();
+            if (!IsLogOpen)
+                return;
+
+            // Reflow the bilingual log without losing the page's source anchor.
+            BuildLogPages();
+            int containingPage = logPageEnds.FindIndex(end => end >= logAnchor);
+            logPage = containingPage < 0 ? 0 : logPageEnds.Count - 1 - containingPage;
+            RememberLogAnchor();
+            RefreshLog();
+        }
+
         private void Refresh()
         {
             bool zh = RpgUiLocalization.Language == RpgUiLocalization.Chinese;
@@ -638,6 +658,10 @@ namespace Rpg.Runtime
                 return;
             }
             onResume();
+            // Post-voyage scenes normally restore UI. Return a paused map to
+            // its own bindings only on Continue, never on exit to the title.
+            if (resumeWorldMap && RpgInputAdapter.IsUiContextActive)
+                RpgInputAdapter.SetWorldMapContext();
         }
 
         private void RequestExit()
@@ -659,6 +683,7 @@ namespace Rpg.Runtime
         {
             if (disposed) return;
             disposed = true;
+            RpgUiLocalization.Changed -= OnLocalizationChanged;
             if (ResumeButton != null) ResumeButton.onClick.RemoveAllListeners();
             if (languageButton != null) languageButton.onClick.RemoveAllListeners();
             if (audioButton != null) audioButton.onClick.RemoveAllListeners();

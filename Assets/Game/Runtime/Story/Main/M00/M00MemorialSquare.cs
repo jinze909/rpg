@@ -25,51 +25,36 @@ namespace Rpg.Runtime
         private const float StageX = -45f;
         private const float ChildForgetsAfter = 1.8f;
 
-        private static readonly string[] StatueReactionEnglish =
+        // M9: copy lives in tools/localization/strings/m00_memorial_square.json
+        // and the saved "Rpg UI" tables; these arrays only name the keys.
+        private static readonly string[] StatueReactionKeys =
         {
-            "The nose is too straight.",
-            "Who picked the cloak? I didn’t even have a blanket back then.",
-            "Take it down.",
-            "Who paid for this?"
-        };
-        private static readonly string[] StatueReactionChinese =
-        {
-            "鼻子雕得太直了。",
-            "谁给挑的披风？我那会儿连被子都没有。",
-            "拆了吧。",
-            "这钱是谁捐的？"
+            "m00.memorial.statue.reaction.nose",
+            "m00.memorial.statue.reaction.cloak",
+            "m00.memorial.statue.reaction.take_down",
+            "m00.memorial.statue.reaction.who_paid"
         };
         // What the square does with each reaction (narration after the choice).
-        private static readonly string[] StatueAftermathEnglish =
+        private static readonly string[] StatueAftermathKeys =
         {
-            "You: “The nose is too straight.”\nA sugar-figure seller glances back, doesn’t follow, and goes back to calling his wares.",
-            "You: “Who picked the cloak? I didn’t even have a blanket back then.”\nA child in the queue looks up at the statue, then at you.",
-            "You: “Take it down.”\nThe sea wind carries it off. The children keep queuing to touch the stone.",
-            "You: “Who paid for this?”\nNobody answers. The sugar-figure seller only calls louder."
+            "m00.memorial.statue.aftermath.nose",
+            "m00.memorial.statue.aftermath.cloak",
+            "m00.memorial.statue.aftermath.take_down",
+            "m00.memorial.statue.aftermath.who_paid"
         };
-        private static readonly string[] StatueAftermathChinese =
+        private static readonly string[] XiaodouChoiceKeys =
         {
-            "你：“鼻子雕得太直了。”\n旁边一个卖糖人的听见了，回头看你一眼，没听懂，又转回去吆喝。",
-            "你：“谁给挑的披风？我那会儿连被子都没有。”\n排队的孩子抬头看看雕像，又看看你。",
-            "你：“拆了吧。”\n话被海风吹散了。孩子们还在排队摸碑。",
-            "你：“这钱是谁捐的？”\n没人回答。卖糖人吆喝得更响了。"
-        };
-        private static readonly string[] XiaodouChoiceEnglish =
-        {
-            "Step forward and prompt: “Who has spare rope?”",
-            "Turn away and go look for someone.",
-            "Stay where you are."
-        };
-        private static readonly string[] XiaodouChoiceChinese =
-        {
-            "上前提词：“谁带了多余的绳子。”",
-            "绕开，去找人",
-            "留在原地"
+            "m00.memorial.xiaodou.choice.prompt",
+            "m00.memorial.xiaodou.choice.find_someone",
+            "m00.memorial.xiaodou.choice.stay"
         };
 
         private Canvas canvas;
         private RectTransform authoredView;
         private float lastViewAspect = -1f;
+        // The phone aspect the HUD is laid out for, or 0 for the authored layout.
+        private float phoneAspect;
+        private int shownChoiceRows = 4;
         private Image playerImage;
         private RpgPixelArtManifest artManifest;
         private RpgHeroWalkCycle heroWalk;
@@ -116,6 +101,7 @@ namespace Rpg.Runtime
         private Text subtitleLabel;
         private Image titlePlate;
         private Text controlsLabel;
+        private RectTransform objectivePlate;
         private Image storyBox;
         private Image storyNameplate;
         private Text storyNameLabel;
@@ -136,6 +122,12 @@ namespace Rpg.Runtime
         public static readonly Vector2 ChapterCardSize = new Vector2(540f, 74f);
         public static readonly Vector2 ObjectivePlatePosition = new Vector2(280f, 228f);
         public static readonly Vector2 ObjectivePlateSize = new Vector2(380f, 58f);
+        // The objective plate is HUD, so it keeps to the real top-right corner
+        // of the screen, not of the 960x540 view: on 21:9 and 32:9 it no
+        // longer sits inside the picture and on 4:3 or portrait it does not
+        // hang over the square. At 16:9 this is ObjectivePlatePosition.
+        public const float ObjectivePlateRightMargin = 10f;
+        public const float ObjectivePlateTopMargin = 13f;
         private static readonly Vector2 NarrationPosition = new Vector2(56f, -116f);
         private static readonly Vector2 NarrationSize = new Vector2(740f, 58f);
         private static readonly Vector2 StageLinePanelPosition = new Vector2(56f, -186f);
@@ -258,12 +250,12 @@ namespace Rpg.Runtime
             titlePlate = RpgUiTheme.CreateBorderedPanel(authoredView, "M00 title backing",
                 ChapterCardPosition, ChapterCardSize);
             titleLabel = Label(authoredView,
-                Copy("Your Name Carved in Stone", "你的名字刻在石头上"),
+                RpgUiLocalization.Get("m00.memorial.chapter.title"),
                 27, RpgUiTheme.NameplateTextColor, ChapterCardPosition + new Vector2(0f, 12f),
                 new Vector2(ChapterCardSize.x - 24f, 36f));
             titleLabel.gameObject.name = "M00 chapter title";
             subtitleLabel = Label(authoredView,
-                Copy("Twelve years later · Linchao Harbor Memorial Day", "十二年后 · 临潮港纪念日"),
+                RpgUiLocalization.Get("m00.memorial.chapter.subtitle"),
                 15, RpgUiTheme.DefaultPaperColor, ChapterCardPosition + new Vector2(0f, -19f),
                 new Vector2(ChapterCardSize.x - 24f, 24f));
             subtitleLabel.gameObject.name = "M00 chapter subtitle";
@@ -275,6 +267,7 @@ namespace Rpg.Runtime
             Image plate = RpgUiTheme.CreateBorderedPanel(authoredView, "M00 objective plate",
                 ObjectivePlatePosition, ObjectivePlateSize);
             plate.raycastTarget = false;
+            objectivePlate = plate.rectTransform;
             instructions = Label(authoredView, "", 14, RpgUiTheme.NameplateTextColor,
                 ObjectivePlatePosition + new Vector2(0f, 8f), new Vector2(ObjectivePlateSize.x - 20f, 34f));
             instructions.gameObject.name = "M00 objective";
@@ -306,8 +299,7 @@ namespace Rpg.Runtime
             storyNameLabel.alignment = TextAnchor.MiddleLeft;
 
             narration = Label(authoredView,
-                Copy("Daytime. Linchao Harbor. The sea wind carries a vendor’s call for “hero sugar figures.” Children line up to touch the memorial; one patch of stone has been polished bright.",
-                    "白天。临潮港。海风里有人叫卖“英雄糖人”。孩子们排着队，摸石碑上刻的字，那一块已经摸得发亮。"),
+                RpgUiLocalization.Get("m00.memorial.opening"),
                 16, RpgUiTheme.DefaultPaperColor, NarrationPosition, NarrationSize);
             narration.gameObject.name = "M00 scene narration";
             narration.alignment = TextAnchor.UpperLeft;
@@ -334,7 +326,7 @@ namespace Rpg.Runtime
             crowdLine.gameObject.name = "M00 crowd reaction";
             crowdLine.alignment = TextAnchor.MiddleLeft;
             crowdLine.gameObject.SetActive(false);
-            ShowStory(Copy("Linchao Harbor · Memorial Day", "临潮港 · 纪念日"), artManifest?.M00MemorialStele);
+            ShowStory(RpgUiLocalization.Get("m00.memorial.nameplate.square_day"), artManifest?.M00MemorialStele);
         }
 
         private void BuildChoiceColumn()
@@ -358,7 +350,7 @@ namespace Rpg.Runtime
             rollCallButton = RpgUiTheme.CreateButton(authoredView, "M00 begin roll call",
                 RpgUiTheme.ChoicePosition(0, 1), RpgUiTheme.ChoiceSize, 16, out Text rollCaption);
             rollCaption.font = RpgUiLocalization.PresentationFont(rollCaption.font);
-            rollCaption.text = Copy("Go to the stone for the roll call", "到碑前听点名");
+            rollCaption.text = RpgUiLocalization.Get("m00.memorial.roll_call.caption");
             HighlightSelection(rollCallButton);
             rollCallButton.onClick.AddListener(BeginRollCall);
             rollCallButton.gameObject.AddComponent<RpgActionMenuCancelHandler>().Initialize(OpenPause);
@@ -375,17 +367,21 @@ namespace Rpg.Runtime
         // Size the choice column to the rows it shows (the roll call is one).
         private void FitChoiceColumn(int rows)
         {
+            shownChoiceRows = rows;
             var rect = choicePanel.rectTransform;
-            Vector2 inner = RpgUiTheme.ChoiceColumnSize(rows);
-            rect.anchoredPosition = RpgUiTheme.ChoiceColumnPosition(rows);
+            bool phone = phoneAspect > 0f;
+            Vector2 inner = phone ? NarrowPortraitChoiceColumn(phoneAspect, rows).size : RpgUiTheme.ChoiceColumnSize(rows);
+            rect.anchoredPosition = phone ? NarrowPortraitChoiceColumn(phoneAspect, rows).center
+                : RpgUiTheme.ChoiceColumnPosition(rows);
             rect.sizeDelta = inner + new Vector2(2f * RpgUiTheme.DialogueBorderWidth,
                 2f * RpgUiTheme.DialogueBorderWidth);
             var fill = (RectTransform)rect.Find("M00 choice panel fill");
             if (fill != null)
                 fill.sizeDelta = inner;
             for (int i = 0; i < choices.Length; i++)
-                ((RectTransform)choices[i].transform).anchoredPosition =
-                    RpgUiTheme.ChoicePosition(i, rows);
+                ((RectTransform)choices[i].transform).anchoredPosition = phone
+                    ? NarrowPortraitChoice(phoneAspect, i, rows).center
+                    : RpgUiTheme.ChoicePosition(i, rows);
         }
 
         /// <summary>Show a read beat in the story box: who or where it is, and its picture.</summary>
@@ -548,7 +544,233 @@ namespace Rpg.Runtime
             if (scale < 1f)
                 scale *= 0.95f;
             authoredView.localScale = new Vector3(scale, scale, 1f);
+            ApplyHudLayout(aspect);
+            PlaceObjectivePlate(ObjectivePlateCenter(aspect, scale));
             lastViewAspect = aspect;
+        }
+
+        // Phone or authored places and type for every story panel. The
+        // narrow view is drawn at scale 1, so authored units are canvas units.
+        private void ApplyHudLayout(float aspect)
+        {
+            bool phone = NarrowPortrait(aspect);
+            phoneAspect = phone ? aspect : 0f;
+            PhoneHud hud = phone ? NarrowPortraitHud(aspect) : default;
+            int text = NarrowPortraitTextSize;
+
+            SetBordered(storyBox, phone ? hud.Box.center : RpgUiTheme.DialogueBoxPosition,
+                phone ? hud.Box.size : RpgUiTheme.DialogueBoxSize);
+            SetBordered(storyNameplate, phone ? hud.Nameplate.center : RpgUiTheme.NameplatePosition,
+                phone ? hud.Nameplate.size : RpgUiTheme.NameplateSize);
+            Vector2 portrait = phone ? hud.Portrait.center : RpgUiTheme.DialoguePortraitPosition;
+            SetBordered(storyPortraitFrame, portrait, RpgUiTheme.DialoguePortraitSize + new Vector2(6f, 6f));
+            if (storyPortrait != null)
+                storyPortrait.rectTransform.anchoredPosition = portrait;
+            Place(storyNameLabel, phone ? hud.Nameplate.center : RpgUiTheme.NameplatePosition,
+                (phone ? hud.Nameplate.size : RpgUiTheme.NameplateSize) - new Vector2(16f, 2f),
+                phone ? text : 16, phone);
+            Place(narration, phone ? hud.Narration.center : NarrationPosition,
+                phone ? hud.Narration.size : NarrationSize, phone ? text : 16, phone);
+            Place(inscription, phone ? hud.Narration.center : NarrationPosition,
+                phone ? hud.Narration.size : NarrationSize, phone ? text : 16, phone);
+            if (stageDialoguePanel != null)
+            {
+                Vector2 size = phone ? hud.StageLinePanel.size : StageLinePanelSize;
+                stageDialoguePanel.rectTransform.anchoredPosition =
+                    phone ? hud.StageLinePanel.center : StageLinePanelPosition;
+                stageDialoguePanel.rectTransform.sizeDelta = size;
+                var backing = (RectTransform)stageDialoguePanel.transform.Find("M00 stage dialogue backing");
+                if (backing != null)
+                    backing.sizeDelta = size - new Vector2(2f, 2f);
+            }
+            Place(childLine, phone ? hud.ChildLine.center : StageLinePanelPosition + new Vector2(0f, 11f),
+                phone ? hud.ChildLine.size : new Vector2(StageLinePanelSize.x - 24f, 22f), phone ? text : 16, phone);
+            Place(crowdLine, phone ? hud.CrowdLine.center : StageLinePanelPosition + new Vector2(0f, -13f),
+                phone ? hud.CrowdLine.size : new Vector2(StageLinePanelSize.x - 24f, 18f), phone ? text : 13, phone);
+
+            SetBordered(titlePlate, phone ? hud.ChapterCard.center : ChapterCardPosition,
+                phone ? hud.ChapterCard.size : ChapterCardSize);
+            Place(titleLabel, phone ? hud.Title.center : ChapterCardPosition + new Vector2(0f, 12f),
+                phone ? hud.Title.size : new Vector2(ChapterCardSize.x - 24f, 36f),
+                phone ? NarrowPortraitTitleSize : 27, phone);
+            Place(subtitleLabel, phone ? hud.Subtitle.center : ChapterCardPosition + new Vector2(0f, -19f),
+                phone ? hud.Subtitle.size : new Vector2(ChapterCardSize.x - 24f, 24f), phone ? text : 15, phone);
+
+            // The objective plate: its size here, its corner in PlaceObjectivePlate.
+            Vector2 plate = ObjectivePlateSizeFor(aspect);
+            SetBordered(objectivePlate != null ? objectivePlate.GetComponent<Image>() : null,
+                objectivePlate != null ? objectivePlate.anchoredPosition : Vector2.zero, plate);
+            SetType(instructions, phone ? text : 14, phone);
+            if (instructions != null && !phone)
+                instructions.resizeTextMinSize = 11;
+            if (instructions != null)
+                instructions.rectTransform.sizeDelta = phone ? new Vector2(plate.x - 20f, 68f) : new Vector2(plate.x - 20f, 34f);
+            SetType(controlsLabel, phone ? NarrowPortraitControlsSize : 11, phone);
+            if (controlsLabel != null)
+                controlsLabel.rectTransform.sizeDelta = phone ? new Vector2(plate.x - 20f, 40f) : new Vector2(plate.x - 20f, 16f);
+
+            Vector2 choiceSize = phone ? NarrowPortraitChoice(aspect, 0, 1).size : RpgUiTheme.ChoiceSize;
+            foreach (Button button in choices)
+                SizeButton(button, choiceSize, phone ? text : 15, phone);
+            SizeButton(rollCallButton, choiceSize, phone ? text : 16, phone);
+            if (rollCallButton != null)
+                ((RectTransform)rollCallButton.transform).anchoredPosition =
+                    phone ? NarrowPortraitChoice(aspect, 0, 1).center : RpgUiTheme.ChoicePosition(0, 1);
+            if (choicePanel != null)
+                FitChoiceColumn(shownChoiceRows);
+        }
+
+        private static void SetBordered(Image border, Vector2 center, Vector2 inner)
+        {
+            if (border == null)
+                return;
+            border.rectTransform.anchoredPosition = center;
+            border.rectTransform.sizeDelta = inner + new Vector2(2f * RpgUiTheme.DialogueBorderWidth,
+                2f * RpgUiTheme.DialogueBorderWidth);
+            var fill = (RectTransform)border.transform.Find(border.gameObject.name + " fill");
+            if (fill != null)
+                fill.sizeDelta = inner;
+        }
+
+        private static void Place(Text label, Vector2 center, Vector2 size, int fontSize, bool phone)
+        {
+            if (label == null)
+                return;
+            label.rectTransform.anchoredPosition = center;
+            label.rectTransform.sizeDelta = size;
+            SetType(label, fontSize, phone);
+        }
+
+        // Best fit may shrink a long line only a little on a phone.
+        private static void SetType(Text label, int fontSize, bool phone)
+        {
+            if (label == null)
+                return;
+            label.fontSize = fontSize;
+            label.resizeTextMaxSize = fontSize;
+            label.resizeTextMinSize = phone ? fontSize - 6 : Mathf.Max(10, fontSize - 4);
+        }
+
+        private static void SizeButton(Button button, Vector2 size, int fontSize, bool phone)
+        {
+            if (button == null)
+                return;
+            ((RectTransform)button.transform).sizeDelta = size;
+            Text caption = button.GetComponentInChildren<Text>(true);
+            if (caption == null)
+                return;
+            caption.fontSize = fontSize;
+            caption.resizeTextMaxSize = fontSize;
+            caption.resizeTextMinSize = phone ? fontSize - 6 : 11;
+        }
+
+        /// <summary>
+        /// Centre of the objective plate in the authored view for a screen
+        /// shape: its top-right corner sits at the real screen corner. The
+        /// view is centred, so the screen corner is half the logical canvas
+        /// away, divided by the view's scale.
+        /// </summary>
+        public static Vector2 ObjectivePlateCenter(float aspect, float viewScale)
+        {
+            if (!(viewScale > 0f))
+                viewScale = 1f;
+            Vector2 half = 0.5f * RpgUiTheme.LogicalCanvasSize(aspect);
+            Vector2 size = ObjectivePlateSizeFor(aspect);
+            return new Vector2(
+                half.x / viewScale - ObjectivePlateRightMargin - 0.5f * size.x,
+                half.y / viewScale - ObjectivePlateTopMargin - 0.5f * size.y);
+        }
+
+        // ------------------------------------------------------ phones
+        // At 320x800 the canvas is 960x2400 logical units and the authored
+        // view is drawn at full canvas scale, so its 960x540 type came out
+        // at a third of its size (16pt narration was about 5px). At this
+        // aspect and narrower the story box, its nameplate, the stage line,
+        // the answers and the objective plate use 30pt type, about 10px on
+        // a 320x800 screen, the same as M12 and S00 on a phone. The story box
+        // stands on the bottom edge of the screen over the harbour water,
+        // and the answers stack in a full-width column right above it.
+        public const float NarrowPortraitAspect = 0.60f;
+        public const int NarrowPortraitTextSize = 30;
+        public const int NarrowPortraitTitleSize = 40;
+        public const int NarrowPortraitControlsSize = 24;
+        public static readonly Vector2 NarrowPortraitObjectivePlateSize = new Vector2(640f, 132f);
+
+        public static bool NarrowPortrait(float aspect) =>
+            aspect > 0f && !float.IsInfinity(aspect) && aspect <= NarrowPortraitAspect;
+
+        /// <summary>Inner size of the objective plate for a screen shape.</summary>
+        public static Vector2 ObjectivePlateSizeFor(float aspect) =>
+            NarrowPortrait(aspect) ? NarrowPortraitObjectivePlateSize : ObjectivePlateSize;
+
+        /// <summary>Where each story panel sits on a phone, in authored units from the centre (inner sizes for bordered panels).</summary>
+        public struct PhoneHud
+        {
+            public Rect Box, Nameplate, Portrait, Narration, StageLinePanel, ChildLine, CrowdLine;
+            public Rect ChapterCard, Title, Subtitle;
+        }
+
+        public static PhoneHud NarrowPortraitHud(float aspect)
+        {
+            float boxTop = PhoneBoxTop(aspect);
+            const float boxHeight = 400f;
+            var hud = new PhoneHud
+            {
+                Box = Centered(new Vector2(0f, boxTop - 2f - 0.5f * boxHeight), new Vector2(916f, boxHeight)),
+                Nameplate = Centered(new Vector2(-270f, boxTop + 20f), new Vector2(356f, 48f)),
+                Portrait = Centered(new Vector2(-386f, boxTop - 92f), RpgUiTheme.DialoguePortraitSize),
+                // Five 30pt lines beside the portrait.
+                Narration = Centered(new Vector2(62f, boxTop - 133f), new Vector2(764f, 190f)),
+                StageLinePanel = Centered(new Vector2(0f, boxTop - 298f), new Vector2(880f, 116f)),
+                ChapterCard = Centered(new Vector2(0f, 150f), new Vector2(760f, 124f)),
+            };
+            hud.ChildLine = Centered(hud.StageLinePanel.center + new Vector2(0f, 26f), new Vector2(856f, 46f));
+            hud.CrowdLine = Centered(hud.StageLinePanel.center + new Vector2(0f, -28f), new Vector2(856f, 44f));
+            hud.Title = Centered(hud.ChapterCard.center + new Vector2(0f, 24f), new Vector2(736f, 56f));
+            hud.Subtitle = Centered(hud.ChapterCard.center + new Vector2(0f, -32f), new Vector2(736f, 40f));
+            return hud;
+        }
+
+        /// <summary>An answer on a phone: full width, two 30pt lines, first answer on top.</summary>
+        public static Rect NarrowPortraitChoice(float aspect, int index, int count)
+        {
+            int rows = Mathf.Max(1, count);
+            float bottom = PhoneBoxTop(aspect) + 66f;
+            return Centered(new Vector2(0f, bottom + 38f + (rows - 1 - index) * 88f), new Vector2(880f, 76f));
+        }
+
+        /// <summary>Inner rect of the panel behind the answers on a phone.</summary>
+        public static Rect NarrowPortraitChoiceColumn(float aspect, int count)
+        {
+            int rows = Mathf.Max(1, count);
+            Rect top = NarrowPortraitChoice(aspect, 0, rows);
+            Rect bottom = NarrowPortraitChoice(aspect, rows - 1, rows);
+            return Rect.MinMaxRect(top.xMin - 12f, bottom.yMin - 12f, top.xMax + 12f, top.yMax + 12f);
+        }
+
+        // Top edge of the story box (its border) on a phone: the box keeps
+        // 36 units above the bottom edge of the screen.
+        private static float PhoneBoxTop(float aspect)
+        {
+            if (!NarrowPortrait(aspect))
+                aspect = 9f / 16f;
+            return -0.5f * RpgUiTheme.LogicalCanvasSize(aspect).y + 36f + 404f;
+        }
+
+        private static Rect Centered(Vector2 center, Vector2 size) =>
+            new Rect(center - 0.5f * size, size);
+
+        // Move the plate and the two lines printed on it together.
+        private void PlaceObjectivePlate(Vector2 center)
+        {
+            if (objectivePlate == null)
+                return;
+            objectivePlate.anchoredPosition = center;
+            bool phone = phoneAspect > 0f;
+            if (instructions != null)
+                instructions.rectTransform.anchoredPosition = center + new Vector2(0f, phone ? 24f : 8f);
+            if (controlsLabel != null)
+                controlsLabel.rectTransform.anchoredPosition = center + new Vector2(0f, phone ? -40f : -18f);
         }
 
         private void RefreshViewLayout()
@@ -585,12 +807,8 @@ namespace Rpg.Runtime
                 Time.unscaledTime - stageStartedAt >= ChildForgetsAfter)
             {
                 childForgotLine = true;
-                childLine.text = Copy(
-                    "Xiaodou: “...the bridge...”",
-                    "小豆：“……桥……”");
-                crowdLine.text = Copy(
-                    "Someone in the crowd laughs. The child reddens.",
-                    "台下有人笑，孩子红了脸。");
+                childLine.text = RpgUiLocalization.Get("m00.memorial.stage.forgot_line");
+                crowdLine.text = RpgUiLocalization.Get("m00.memorial.stage.crowd_laughs");
                 crowdLine.gameObject.SetActive(true);
                 childImage.color = new Color(1f, 0.80f, 0.78f);
                 // The box still tells the old woman's beat; Xiaodou's
@@ -674,32 +892,31 @@ namespace Rpg.Runtime
             string keyboard = RpgInputAdapter.GameplayKeyboardInteractionLabel();
             string gamepad = RpgInputAdapter.GameplayGamepadInteractionLabel();
             if (string.IsNullOrEmpty(movement))
-                movement = Copy("move", "移动");
+                movement = RpgUiLocalization.Get("m00.memorial.controls.fallback.move");
             if (string.IsNullOrEmpty(keyboard))
-                keyboard = Copy("Interact", "互动");
+                keyboard = RpgUiLocalization.Get("m00.memorial.controls.fallback.interact");
             if (string.IsNullOrEmpty(gamepad))
-                gamepad = Copy("confirm", "确认");
-            string controls = Copy(
-                "Move " + movement + " / left stick · Interact " + keyboard + " / Pad " + gamepad,
-                "移动 " + movement + "／左摇杆 · 互动 " + keyboard + "／手柄 " + gamepad);
+                gamepad = RpgUiLocalization.Get("m00.memorial.controls.fallback.confirm");
+            string controls = string.Format(RpgUiLocalization.Get("m00.memorial.controls"),
+                movement, keyboard, gamepad);
             if (controlsLabel != null && controlsLabel.text != controls)
                 controlsLabel.text = controls;
 
             string objective;
             if (phase == 0)
                 objective = CanInspectStatue
-                    ? Copy("At the statue: interact to read the inscription.", "已到雕像旁：按互动键阅读碑文。")
-                    : Copy("Approach the statue and read the name carved in stone.", "走近石碑，看看刻在石头上的名字。");
+                    ? RpgUiLocalization.Get("m00.memorial.objective.statue_near")
+                    : RpgUiLocalization.Get("m00.memorial.objective.statue_far");
             else if (phase == 2)
                 objective = CanInspectOldWoman
-                    ? Copy("Observe the old woman wiping the name beside the stone.", "观察石碑旁擦拭名字的老妇人。")
-                    : Copy("Approach the old woman beside the memorial stone.", "走近纪念碑旁擦拭名字的老妇人。");
+                    ? RpgUiLocalization.Get("m00.memorial.objective.old_woman_near")
+                    : RpgUiLocalization.Get("m00.memorial.objective.old_woman_far");
             else if (CanPromptChild)
-                objective = Copy("At the stage: press interact to respond to Xiaodou’s forgotten line.", "已到高台旁：按互动键回应小豆忘掉的台词。");
+                objective = RpgUiLocalization.Get("m00.memorial.objective.stage_near");
             else if (NearStage && !childForgotLine)
-                objective = Copy("Wait a moment. Xiaodou is in the middle of her lines.", "稍等，台上的小豆正背着词。");
+                objective = RpgUiLocalization.Get("m00.memorial.objective.stage_wait");
             else
-                objective = Copy("Approach the stage. Xiaodou is performing for the crowd.", "走近高台，小豆正在为人群表演。");
+                objective = RpgUiLocalization.Get("m00.memorial.objective.stage_far");
 
             string text = "◆ " + objective;
             if (instructions.text != text)
@@ -709,16 +926,12 @@ namespace Rpg.Runtime
         private void InspectStatue()
         {
             phase = 1;
-            inscription.text = Copy(
-                "The stone is warm from the sun. It reads:\n“The enemy burned the pontoon bridge. The Third Brigade held the bridgehead; all perished.”\nName after name below. Yours is there, cut deep, its edges worn round by children’s fingers.",
-                "石头被太阳晒得温热。上面刻着：\n“敌军火攻浮桥，第三旅死守桥头，全员殉国。”\n下面一行行是名字。你的名字也在其中，刻得很深，边上被孩子的手指磨圆了。");
+            inscription.text = RpgUiLocalization.Get("m00.memorial.statue.inscription");
             narration.gameObject.SetActive(false);
-            narration.text = Copy(
-                "Beside the Third Brigade’s stone stands a statue. The you in stone is taller than you, and cleaner: chin up, cloak carved as if into the wind.",
-                "第三旅的石碑旁立着一尊雕像。石头上的你比你高，比你干净，下巴抬着，披风被雕成迎风的样子。");
-            ShowStory(Copy("The memorial · the epitaph", "纪念碑 · 碑文"), artManifest?.M00MemorialStele);
+            narration.text = RpgUiLocalization.Get("m00.memorial.statue.narration");
+            ShowStory(RpgUiLocalization.Get("m00.memorial.nameplate.epitaph"), artManifest?.M00MemorialStele);
             inscription.gameObject.SetActive(true);
-            SetChoices(StatueReactionEnglish, StatueReactionChinese, 4);
+            SetChoices(StatueReactionKeys, 4);
         }
 
         private void InspectOldWoman()
@@ -730,28 +943,22 @@ namespace Rpg.Runtime
             phase = 3;
             childForgotLine = false;
             stageStartedAt = Time.unscaledTime;
-            childLine.text = Copy(
-                "Xiaodou (loudly): “While the bridge stands, so do I!”",
-                "小豆（背得很响）：“桥在我在！”");
+            childLine.text = RpgUiLocalization.Get("m00.memorial.stage.loud_line");
             stageDialoguePanel.gameObject.SetActive(true);
             childLine.gameObject.SetActive(true);
             crowdLine.gameObject.SetActive(false);
             childImage.color = Color.white;
-            narration.text = Copy(
-                "She is wiping “3rd Brigade, 1st Battalion, 3rd Squad · Hao Lie,” stroke by stroke, as if the name could hurt. Someone shoves past; she gives half a step without a word, then goes back to it.",
-                "她擦的名字是“第三旅一营三班·郝烈”，一笔一画地擦，像是怕把字擦疼了。有人挤过来，她不争，只往旁边让了半步，等那人走了又继续擦。");
-            ShowStory(Copy("The old woman at the stone", "碑旁的老妇人"), artManifest?.M00MemorialWoman);
+            narration.text = RpgUiLocalization.Get("m00.memorial.old_woman.narration");
+            ShowStory(RpgUiLocalization.Get("m00.memorial.nameplate.old_woman"), artManifest?.M00MemorialWoman);
             RefreshObjective();
         }
 
         private void ShowXiaodouChoices()
         {
             phase = 4;
-            narration.text = Copy(
-                "Xiaodou stands with her mouth open, the wooden sword held up. Someone laughs; she flushes and looks to the wings for a grown-up. No one gives her the line.",
-                "小豆张着嘴，木刀举在半空。台下有人笑，孩子红了脸，眼睛往台边找大人，台边没有人提她。");
-            ShowStory(Copy("Xiaodou · on the stage", "小豆 · 高台上"), artManifest?.M00Xiaodou);
-            SetChoices(XiaodouChoiceEnglish, XiaodouChoiceChinese, 3);
+            narration.text = RpgUiLocalization.Get("m00.memorial.stage.stuck");
+            ShowStory(RpgUiLocalization.Get("m00.memorial.nameplate.xiaodou"), artManifest?.M00Xiaodou);
+            SetChoices(XiaodouChoiceKeys, 3);
             var child = townWorld?.XiaodouStageActor;
             var reactions = RpgCharacterEmotionEmoteDirector.Instance;
             if (child != null && child.enabled && child.gameObject.activeInHierarchy &&
@@ -770,7 +977,7 @@ namespace Rpg.Runtime
             xiaodouEmoteTarget = null;
         }
 
-        private void SetChoices(string[] english, string[] chinese, int count)
+        private void SetChoices(string[] keys, int count)
         {
             UpdateChapterCard(true);
             FitChoiceColumn(count);
@@ -785,7 +992,7 @@ namespace Rpg.Runtime
                     continue;
                 Text label = choices[i].GetComponentInChildren<Text>(true);
                 label.font = RpgUiLocalization.PresentationFont(label.font);
-                label.text = Copy(english[i], chinese[i]);
+                label.text = RpgUiLocalization.Get(keys[i]);
             }
             if (EventSystem.current != null && count > 0)
                 EventSystem.current.SetSelectedGameObject(choices[0].gameObject);
@@ -795,20 +1002,20 @@ namespace Rpg.Runtime
         {
             if (pauseOverlay != null && pauseOverlay.gameObject.activeSelf)
                 return;
-            if (phase == 1 && index >= 0 && index < StatueReactionEnglish.Length)
+            if (phase == 1 && index >= 0 && index < StatueReactionKeys.Length)
             {
                 statueReaction = index;
                 inscription.gameObject.SetActive(false);
                 phase = 2;
                 HideChoices();
                 RpgInputAdapter.SetGameplayContext();
-                narration.text = Copy(StatueAftermathEnglish[index], StatueAftermathChinese[index]);
-                ShowStory(Copy("You, at the memorial", "你，站在碑前"), artManifest?.M00MemorialStatue);
+                narration.text = RpgUiLocalization.Get(StatueAftermathKeys[index]);
+                ShowStory(RpgUiLocalization.Get("m00.memorial.nameplate.statue_reaction"), artManifest?.M00MemorialStatue);
                 RefreshObjective();
                 return;
             }
 
-            if (phase != 4 || index < 0 || index >= XiaodouChoiceEnglish.Length)
+            if (phase != 4 || index < 0 || index >= XiaodouChoiceKeys.Length)
                 return;
             xiaodouPrompted = index == 0;
             if (xiaodouPrompted)
@@ -827,17 +1034,12 @@ namespace Rpg.Runtime
             FrameForChoice(true);
             RpgInputAdapter.SetUiContext();
             narration.text = index == 0
-                ? Copy("You push two steps closer and say it low, toward the stage: “Who has spare rope?”\nXiaodou blinks at you. She doesn’t repeat it, but the sword comes down and the red fades. She nods, and finds the rest on her own.",
-                    "你往前挤了两步，压低声音朝台上说：“谁带了多余的绳子。”\n小豆愣了一下。她没有照着念，可是刀放下来了，脸也没那么红了。她冲你点点头，自己想起了后半段。")
+                ? RpgUiLocalization.Get("m00.memorial.xiaodou.outcome.prompt")
                 : index == 1
-                    ? Copy("You skirt the stage and push out through the crowd to find someone. Behind you, the laughter hasn’t stopped.",
-                        "你绕开高台，从人群里挤出去，去找人。身后，台下的笑声还没停。")
-                    : Copy("You stay where you are. On the stage, the child still holds the wooden sword up, looking to the wings.",
-                        "你留在原地。台上，孩子还举着木刀，眼睛往台边找。");
-            instructions.text = "◆ " + Copy(
-                "The play breaks up and the crowd drifts to the stone. Han Qiao is reading the last page of names.",
-                "小戏散场，人群往碑前聚拢。韩峤在念最后一页名单。");
-            ShowStory(Copy("The memorial square", "纪念广场"), artManifest?.M00MemorialStele);
+                    ? RpgUiLocalization.Get("m00.memorial.xiaodou.outcome.find_someone")
+                    : RpgUiLocalization.Get("m00.memorial.xiaodou.outcome.stay");
+            instructions.text = "◆ " + RpgUiLocalization.Get("m00.memorial.roll_call.instruction");
+            ShowStory(RpgUiLocalization.Get("m00.memorial.nameplate.square"), artManifest?.M00MemorialStele);
             rollCallButton.gameObject.SetActive(true);
             if (EventSystem.current != null)
                 EventSystem.current.SetSelectedGameObject(rollCallButton.gameObject);
@@ -951,15 +1153,20 @@ namespace Rpg.Runtime
         private void RefreshPauseCopy()
         {
             pauseHeading.text = exitConfirmArmed
-                ? Copy("Return to title?", "返回标题界面？") : Copy("Paused", "已暂停");
+                ? RpgUiLocalization.Get("m00.memorial.pause.heading.confirm")
+                : RpgUiLocalization.Get("m00.memorial.pause.heading");
             pauseMessage.text = exitConfirmArmed
-                ? Copy("Unsaved progress in this scene will be lost.", "本场景尚未保存的进度将丢失。")
-                : Copy("Continue whenever you’re ready.", "准备好后可以继续。");
-            pauseResumeLabel.text = exitConfirmArmed ? Copy("Cancel", "取消") : Copy("Continue", "继续游戏");
+                ? RpgUiLocalization.Get("m00.memorial.pause.message.confirm")
+                : RpgUiLocalization.Get("m00.memorial.pause.message");
+            pauseResumeLabel.text = exitConfirmArmed
+                ? RpgUiLocalization.Get("m00.memorial.pause.cancel")
+                : RpgUiLocalization.Get("m00.memorial.pause.continue");
             pauseExitLabel.text = exitConfirmArmed
-                ? Copy("Confirm return", "确认返回") : Copy("Return to title…", "返回标题界面…");
+                ? RpgUiLocalization.Get("m00.memorial.pause.confirm_return")
+                : RpgUiLocalization.Get("m00.memorial.pause.return");
             pauseAudioLabel.text = RpgAudioBus.IsMuted
-                ? Copy("Sound effects: off", "音效：关闭") : Copy("Sound effects: on", "音效：开启");
+                ? RpgUiLocalization.Get("m00.memorial.pause.sound_off")
+                : RpgUiLocalization.Get("m00.memorial.pause.sound_on");
             pauseTextSpeedLabel.text = RpgTextSpeed.Caption(
                 RpgUiLocalization.Language == RpgUiLocalization.Chinese);
             pauseAudio.gameObject.SetActive(!exitConfirmArmed);
@@ -1041,10 +1248,6 @@ namespace Rpg.Runtime
             if (crowdLine != null)
                 crowdLine.gameObject.SetActive(false);
         }
-
-        private static string Copy(string english, string chinese) =>
-            RpgUiLocalization.Language == RpgUiLocalization.Chinese
-                ? chinese : english;
 
         public void Close()
         {

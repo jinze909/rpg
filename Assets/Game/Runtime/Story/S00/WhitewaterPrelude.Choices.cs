@@ -15,7 +15,7 @@ namespace Rpg.Runtime
     {
         private void ShowRollCall()
         {
-            narration.text = Copy("s00.rollcall.narration");
+            SetNarrationCopy("s00.rollcall.narration");
             instructions.text = Copy("s00.rollcall.prompt");
             // v1.2 P0: each reply is audible. The third reply occurs only
             // after the sergeant calls the player's name a second time.
@@ -43,7 +43,7 @@ namespace Rpg.Runtime
                 // Keep the complete authored Ma Xiaoliu beat audible before
                 // the wrench questions; the scene script includes his belt,
                 // his latrine excuse and the soldiers' laugh.
-                narration.text = CopyFormat("s00.rollcall.ma_xiaoliu", Copy(replyKey));
+                SetNarrationCopy("s00.rollcall.ma_xiaoliu", replyKey);
                 instructions.text = Copy("s00.wrench.prompt");
                 ShowChoiceKeys("s00.wrench.choice.why", "s00.wrench.choice.name");
             }
@@ -56,7 +56,7 @@ namespace Rpg.Runtime
                 wrenchQuestionsOpen = false;
                 HideChoices();
                 RpgInputAdapter.SetGameplayContext();
-                narration.text = Copy("s00.wrench.knock_twice");
+                SetNarrationCopy("s00.wrench.knock_twice");
                 instructions.text = Copy("s00.wrench.walk_prompt");
             }
             else if (phase == 2)
@@ -69,7 +69,7 @@ namespace Rpg.Runtime
                 RpgStoryArtResolver.ApplyPixelSprite(cable, art?.ClampCableTaut);
                 RpgStoryArtResolver.ApplyPixelSprite(shenLiFigure, art?.ShenLiTurnClamp);
                 RpgInputAdapter.SetUiContext();
-                narration.text = Copy(
+                SetNarrationCopy(
                     choice == 2 ? "s00.clamp.result.demo"
                     : choice == 1 ? "s00.clamp.result.wedge"
                     : "s00.clamp.result.plate");
@@ -87,7 +87,7 @@ namespace Rpg.Runtime
                 // The workshop invitation remains a conversation choice,
                 // not a hidden promise that changes rescue or battle outcomes.
                 // These are the three authored reactions in v1.2 P0.
-                narration.text = Copy(
+                SetNarrationCopy(
                     choice == 0 ? "s00.workshop.reply.come"
                     : choice == 1 ? "s00.workshop.reply.later"
                     : "s00.workshop.reply.nut");
@@ -118,7 +118,7 @@ namespace Rpg.Runtime
                 soldierRescueHelper.gameObject.SetActive(choice == 2);
                 if (choice == 2)
                     soldierRescueHelper.GetComponent<Image>().sprite = art?.WhitewaterRescuerReady;
-                narration.text = Copy(
+                SetNarrationCopy(
                     choice == 0 ? "s00.rescue.plan.self"
                     : choice == 1 ? "s00.rescue.plan.shen_li"
                     : "s00.rescue.plan.soldiers");
@@ -147,7 +147,7 @@ namespace Rpg.Runtime
             phase = 4;
             next.gameObject.SetActive(false);
             RpgInputAdapter.SetUiContext();
-            narration.text = Copy("s00.workshop.plan");
+            SetNarrationCopy("s00.workshop.plan");
             instructions.text = Copy("s00.workshop.prompt");
             ShowChoiceKeys("s00.workshop.choice.come", "s00.workshop.choice.later",
                 "s00.workshop.choice.nut");
