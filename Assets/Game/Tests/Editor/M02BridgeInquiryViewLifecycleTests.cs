@@ -157,17 +157,22 @@ namespace Rpg.Tests.Editor
             clueButtons[2].onClick.Invoke();
             Assert.That(view.AuthoredPanel.sizeDelta, Is.EqualTo(new Vector2(960f, 1760f)));
             Assert.That(view.Heading.fontSize, Is.EqualTo(32));
-            Assert.That(view.Narrative.fontSize, Is.EqualTo(26));
+            Assert.That(view.Narrative.fontSize, Is.EqualTo(30));
+            RectTransform bodyRect = view.Narrative.rectTransform;
+            var firstClue = (RectTransform)clueButtons[0].transform;
+            Assert.That(bodyRect.anchoredPosition.y - bodyRect.sizeDelta.y * 0.5f,
+                Is.GreaterThan(firstClue.anchoredPosition.y + firstClue.sizeDelta.y * 0.5f),
+                "Readable portrait copy must leave the first clue target clear.");
             AssertNativePortraitRender(canvas,
                 new[] { clueButtons[0], clueButtons[1], clueButtons[2], view.ContinueButton },
                 new[]
                 {
                     (view.Heading, 8, "Heading"),
-                    (view.Narrative, 8, "Narrative"),
-                    (clueLabels[0], 8, "Clue0"),
-                    (clueLabels[1], 8, "Clue1"),
-                    (clueLabels[2], 8, "Clue2"),
-                    (continueLabel, 8, "ContinueButton")
+                    (view.Narrative, 10, "Narrative"),
+                    (clueLabels[0], 10, "Clue0"),
+                    (clueLabels[1], 10, "Clue1"),
+                    (clueLabels[2], 10, "Clue2"),
+                    (continueLabel, 10, "ContinueButton")
                 });
             RpgFrameCapture.CaptureOverlayCanvasAt(
                 canvas, "m02-bridge-inquiry-portrait-warehouse" + suffix, 320, 800);
@@ -196,9 +201,9 @@ namespace Rpg.Tests.Editor
                 new[]
                 {
                     (view.Heading, 8, "Heading"),
-                    (view.Narrative, 8, "Narrative"),
-                    (clueLabels[0], 8, "ArchiveClue"),
-                    (continueLabel, 8, "ContinueButton")
+                    (view.Narrative, 10, "Narrative"),
+                    (clueLabels[0], 10, "ArchiveClue"),
+                    (continueLabel, 10, "ContinueButton")
                 });
             RpgFrameCapture.CaptureOverlayCanvasAt(
                 canvas, "m02-bridge-inquiry-portrait-archive" + suffix, 320, 800);

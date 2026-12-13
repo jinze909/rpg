@@ -318,21 +318,21 @@ namespace Rpg.Runtime
             SetType(heading, portrait ? 32 : 24, !portrait);
 
             SetRect(narrative.rectTransform,
-                portrait ? 0f : 72f, portrait ? 240f : 58f,
-                portrait ? 840f : 692f, portrait ? 820f : 205f);
+                portrait ? 0f : 72f, portrait ? 234f : 58f,
+                portrait ? 888f : 692f, portrait ? 868f : 205f);
             narrative.alignment = portrait ? TextAnchor.UpperLeft : TextAnchor.MiddleLeft;
-            SetType(narrative, portrait ? 26 : 19, !portrait);
+            SetType(narrative, portrait ? 30 : 19, !portrait);
 
             for (int i = 0; i < clueButtons.Length; i++)
             {
                 SetRect((RectTransform)clueButtons[i].transform,
                     0f, portrait ? -270f - 124f * i : -69f - 53f * i,
                     portrait ? 840f : 820f, portrait ? 104f : 46f);
-                SetType(clueLabels[i], portrait ? 28 : 17, !portrait);
+                SetType(clueLabels[i], portrait ? 32 : 17, !portrait);
             }
 
             LayoutCardContinue(portrait, inquiry.Location);
-            SetType(continueLabel, portrait ? 30 : 17, !portrait);
+            SetType(continueLabel, portrait ? 32 : 17, !portrait);
         }
 
         private void LayoutCardContinue(bool portrait, M02EvidenceLocation location)
