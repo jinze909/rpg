@@ -97,22 +97,22 @@ namespace Rpg.Runtime
             _headerText = CreateText(
                 modal.transform,
                 "HeaderLabel",
-                new Vector2(0.04f, 0.88f), new Vector2(0.96f, 0.98f),
+                new Vector2(0.04f, 0.900f), new Vector2(0.96f, 0.985f),
                 _font, 18, TextAnchor.MiddleLeft,
                 new Color(0.96f, 0.86f, 0.58f, 1f));
 
             _reputationText = CreateText(
                 modal.transform,
                 "ReputationLabel",
-                new Vector2(0.04f, 0.79f), new Vector2(0.96f, 0.87f),
+                new Vector2(0.04f, 0.820f), new Vector2(0.96f, 0.895f),
                 _font, 16, TextAnchor.MiddleLeft,
                 new Color(0.84f, 0.92f, 0.96f, 1f));
 
             var tabsGo = new GameObject("RegionTabs", typeof(RectTransform));
             tabsGo.transform.SetParent(modal.transform, false);
             _tabsRect = tabsGo.GetComponent<RectTransform>();
-            _tabsRect.anchorMin = new Vector2(0.04f, 0.70f);
-            _tabsRect.anchorMax = new Vector2(0.96f, 0.78f);
+            _tabsRect.anchorMin = new Vector2(0.04f, 0.735f);
+            _tabsRect.anchorMax = new Vector2(0.96f, 0.815f);
             _tabsRect.offsetMin = Vector2.zero;
             _tabsRect.offsetMax = Vector2.zero;
             _tabContainer = tabsGo.transform;
@@ -122,15 +122,15 @@ namespace Rpg.Runtime
             _summaryText = CreateText(
                 modal.transform,
                 "SummaryLabel",
-                new Vector2(0.04f, 0.43f), new Vector2(0.96f, 0.69f),
+                new Vector2(0.04f, 0.445f), new Vector2(0.96f, 0.730f),
                 _font, 16, TextAnchor.MiddleLeft,
                 new Color(0.84f, 0.92f, 0.96f, 1f));
 
             var rowsGo = new GameObject("DistrictAndMilestoneRows", typeof(RectTransform));
             rowsGo.transform.SetParent(modal.transform, false);
             _rowsRect = rowsGo.GetComponent<RectTransform>();
-            _rowsRect.anchorMin = new Vector2(0.04f, 0.025f);
-            _rowsRect.anchorMax = new Vector2(0.96f, 0.42f);
+            _rowsRect.anchorMin = new Vector2(0.04f, 0.015f);
+            _rowsRect.anchorMax = new Vector2(0.96f, 0.440f);
             _rowsRect.offsetMin = Vector2.zero;
             _rowsRect.offsetMax = Vector2.zero;
             _rowContainer = rowsGo.transform;
@@ -167,36 +167,36 @@ namespace Rpg.Runtime
             if (portrait)
             {
                 _modalRect.sizeDelta = new Vector2(920f, 1520f);
-                SetAnchors(_headerText.rectTransform, new Vector2(0.04f, 0.915f), new Vector2(0.96f, 0.980f));
+                SetAnchors(_headerText.rectTransform, new Vector2(0.04f, 0.940f), new Vector2(0.96f, 0.985f));
                 _headerText.fontSize = 28;
 
-                SetAnchors(_reputationText.rectTransform, new Vector2(0.04f, 0.845f), new Vector2(0.96f, 0.910f));
+                SetAnchors(_reputationText.rectTransform, new Vector2(0.04f, 0.880f), new Vector2(0.96f, 0.935f));
                 _reputationText.fontSize = 24;
 
-                SetAnchors(_tabsRect, new Vector2(0.04f, 0.735f), new Vector2(0.96f, 0.840f));
+                SetAnchors(_tabsRect, new Vector2(0.04f, 0.770f), new Vector2(0.96f, 0.875f));
                 LayoutTabButtons(true);
 
-                SetAnchors(_summaryText.rectTransform, new Vector2(0.04f, 0.520f), new Vector2(0.96f, 0.730f));
+                SetAnchors(_summaryText.rectTransform, new Vector2(0.04f, 0.515f), new Vector2(0.96f, 0.765f));
                 _summaryText.fontSize = 24;
 
-                SetAnchors(_rowsRect, new Vector2(0.04f, 0.025f), new Vector2(0.96f, 0.505f));
+                SetAnchors(_rowsRect, new Vector2(0.04f, 0.015f), new Vector2(0.96f, 0.510f));
             }
             else
             {
                 _modalRect.sizeDelta = new Vector2(900f, 510f);
-                SetAnchors(_headerText.rectTransform, new Vector2(0.04f, 0.88f), new Vector2(0.96f, 0.98f));
+                SetAnchors(_headerText.rectTransform, new Vector2(0.04f, 0.900f), new Vector2(0.96f, 0.985f));
                 _headerText.fontSize = 18;
 
-                SetAnchors(_reputationText.rectTransform, new Vector2(0.04f, 0.79f), new Vector2(0.96f, 0.87f));
+                SetAnchors(_reputationText.rectTransform, new Vector2(0.04f, 0.820f), new Vector2(0.96f, 0.895f));
                 _reputationText.fontSize = 16;
 
-                SetAnchors(_tabsRect, new Vector2(0.04f, 0.70f), new Vector2(0.96f, 0.78f));
+                SetAnchors(_tabsRect, new Vector2(0.04f, 0.735f), new Vector2(0.96f, 0.815f));
                 LayoutTabButtons(false);
 
-                SetAnchors(_summaryText.rectTransform, new Vector2(0.04f, 0.43f), new Vector2(0.96f, 0.69f));
+                SetAnchors(_summaryText.rectTransform, new Vector2(0.04f, 0.445f), new Vector2(0.96f, 0.730f));
                 _summaryText.fontSize = 16;
 
-                SetAnchors(_rowsRect, new Vector2(0.04f, 0.025f), new Vector2(0.96f, 0.42f));
+                SetAnchors(_rowsRect, new Vector2(0.04f, 0.015f), new Vector2(0.96f, 0.440f));
             }
 
             if (refreshRows && !IsDisposed && !_bootstrapper.IsDisposed)
@@ -389,7 +389,7 @@ namespace Rpg.Runtime
             IReadOnlyList<RpgMapDistrictDef> districts = RpgMapDistrictCatalog.GetDistricts(_selectedMapId);
             string activeDistrictId = isCurrentMap ? facade.DistrictTracker.CurrentDistrictId : string.Empty;
 
-            float rowHeight = _portraitLayout ? 96f : 27f;
+            float rowHeight = _portraitLayout ? 96f : 29f;
             float spacing = _portraitLayout ? 8f : 1.5f;
             int rowFontSize = _portraitLayout ? 24 : 16;
             int rowIndex = 0;
@@ -558,7 +558,7 @@ namespace Rpg.Runtime
             Text text = CreateText(
                 rowGo.transform,
                 "Label",
-                new Vector2(0.02f, 0.05f), new Vector2(0.98f, 0.95f),
+                new Vector2(0.02f, 0.02f), new Vector2(0.98f, 0.98f),
                 _font, fontSize, TextAnchor.MiddleLeft,
                 Color.white);
             text.text = label;
