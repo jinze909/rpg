@@ -238,29 +238,23 @@ namespace Rpg.Runtime
             switch (session.Phase)
             {
                 case M12Phase.BellTowerConfrontation:
-                    heading.text = zh ? "回澜关 · 钟楼下对质" : "HUILAN PASS · BELL TOWER CONFRONTATION";
-                    body.text = zh
-                        ? "回澜关。你递进去的约谈条换来了一次会面：陆侧的守军带你过了岗，收走你的通行签，只答应会面以后原路放你出去。\n钟楼的门开着。陆钧一个人站在台阶上，袖口的蓝布被风吹得贴在胳膊上。台阶底下没有卫兵。\n陆钧：“你一个人来的。”\n" +
+                    heading.text = Copy("m12.bridge_truth.title.tower", zh);
+                    body.text = Copy("m12.bridge_truth.tower.body", zh) +
                           (session.ShenLiParticipating
-                              ? "你说：“沈砾在外面。”\n陆钧：“岗哨说她在外面守船。好，你听我把账念完。”\n"
+                              ? Copy("m12.bridge_truth.tower.body_2", zh)
                               : string.Empty) +
-                          "他看了一眼头顶的铜钟。钟绳垂下来，末端磨得发亮。\n陆钧：“这钟，三下。你听见的时候，是不是也会数？”\n你说：“会。”\n陆钧：“我也会。十二年，我每次听见钟声都数。”\n他从怀里取出三样东西，一样一样摆在台阶上：一册名单，一叠船票，一张借据。名单的边角磨起了毛，船票用麻绳捆着，借据折过很多次。\n陆钧：“这是我救回来的四百一十二个人。这是我借的船，每一条。这是还欠着的钱。”\n你没有去碰他的名单。你从怀里抽出另一页纸，放在旁边：被他的副手收走船票的人，被征用的几条私人渔船。\n陆钧：“那是我下的命令。不是副手失控，是我的命令。”\n陆钧：“停战八年，赤盐还有人，白矶还有人。我没有一条船是干净的，没有一条路是干净的。我选了最快的那一条。”"
-                        : "Huilan Pass. The note you sent in has bought you a meeting: the guards on Lu Jun's side walk you through the post, take your pass, and promise only to let you out the same way afterward.\nThe bell tower door stands open. Lu Jun is alone on the steps, the blue cloth at his cuff pressed flat against his arm by the wind. There are no guards at the foot of the steps.\nLu Jun: \"You came alone.\"\n" +
-                          (session.ShenLiParticipating
-                              ? "You say: \"Shen Li is outside.\"\nLu Jun: \"The sentries told me she's guarding the boat. Good. Then hear me out; I'll read you the whole account.\"\n"
-                              : string.Empty) +
-                          "He glances up at the bronze bell. The rope hangs down, its end worn shiny.\nLu Jun: \"This bell. Three strokes. When you hear it, do you count too?\"\nYou say: \"I do.\"\nLu Jun: \"So do I. Twelve years, and I count every time.\"\nHe takes three things from inside his coat and sets them on the step one by one: a roster, a bundle of tickets, an IOU. The roster's corners are frayed, the tickets tied with twine, the IOU folded many times over.\nLu Jun: \"These are the four hundred and twelve people I brought back. These are the ships I borrowed, every one. This is the money I still owe.\"\nYou don't touch his roster. You take out a page of your own and lay it beside his things: the people whose tickets his deputy confiscated, and the private fishing boats that were requisitioned.\nLu Jun: \"That was my order. Not my deputy running wild. My order.\"\nLu Jun: \"Eight years of ceasefire, and there are still people at Red Salt, still people at Baiji. I don't have one clean ship, or one clean road. I chose the fastest.\"";
-                    ShowChoice(0, zh ? "「有人不想再打。」" : "'Some want no more war.'");
-                    ShowChoice(1, zh ? "「你把别人的路收走了。」" : "'You took their road away.'");
+                          Copy("m12.bridge_truth.tower.body_3", zh);
+                    ShowChoice(0, Copy("m12.bridge_truth.choice.no_more_war", zh));
+                    ShowChoice(1, Copy("m12.bridge_truth.choice.took_road", zh));
                     if (session.M03PriorConfession)
-                        ShowChoice(2, zh ? "「你上次也是这么说的。」" : "'You said that last time.'");
+                        ShowChoice(2, Copy("m12.bridge_truth.choice.said_last_time", zh));
                     FocusFirstInteractable();
                     break;
 
                 case M12Phase.StakeholderStatements:
                     heading.text = lastStatement == M12StatementFlags.None && !lastWasLinSu
-                        ? (zh ? "回澜关 · 钟声之后" : "HUILAN PASS · AFTER THE BELL")
-                        : (zh ? "关外 · 借来的渔棚" : "OUTSIDE THE PASS · A BORROWED SHED");
+                        ? Copy("m12.bridge_truth.title.after_bell", zh)
+                        : Copy("m12.bridge_truth.title.borrowed_shed", zh);
                     // After a question, show only that person's answer (a
                     // changed text would page the whole evening again).
                     body.text = lastWasLinSu
@@ -274,7 +268,7 @@ namespace Rpg.Runtime
                     ShowChoice(1, HanAndYiLeiChoiceLabel(zh),
                         (session.StatementsHeard & M12StatementFlags.HanAndYiLeiHeard) == 0);
                     if (session.ShenLiParticipating)
-                        ShowChoice(2, zh ? "“沈砾，你说。”" : "\"Shen Li, your turn.\"",
+                        ShowChoice(2, Copy("m12.bridge_truth.choice.shen_li_turn", zh),
                             (session.StatementsHeard & M12StatementFlags.ShenLiHeard) == 0);
 
                     ShowLinSuChoice(zh);
@@ -282,7 +276,7 @@ namespace Rpg.Runtime
                     break;
 
                 case M12Phase.TruthDisclosureChoice:
-                    heading.text = zh ? "渡口的真相" : "THE TRUTH OF THE CROSSING";
+                    heading.text = Copy("m12.bridge_truth.title.truth", zh);
                     // Custody copy follows whether Yi Lei is verified present with authority.
                     bool hanExposed = m10HanExposedPublicly();
                     // The last stakeholder's words come first; then the room turns to you.
@@ -291,54 +285,31 @@ namespace Rpg.Runtime
                         : lastStatement != M12StatementFlags.None
                             ? Statement(lastStatement, zh) + "\n"
                             : string.Empty;
-                    body.text = lastWords + (zh
-                        ? "灯芯爆了一下。所有人都看着你。\n" +
+                    body.text = lastWords + (Copy("m12.bridge_truth.truth.body", zh) +
                           (hanExposed
-                              ? "韩峤：“我签的那份战报，在镜湾已经公开了，撤不回来。今晚不管你选什么，都从那里算起。”\n"
+                              ? Copy("m12.bridge_truth.truth.body_2", zh)
                               : string.Empty) +
                           (session.M03SecrecyPromised
-                              ? "你还记得海边的滩涂上，陆钧请你别告诉家属。你答应过他。公开或设愿知者名册，都是改变当初的承诺；封存暂时守住承诺，却不会解决家属的旧账。\n"
+                              ? Copy("m12.bridge_truth.truth.body_3", zh)
                               : string.Empty) +
-                          "若公开，就公布已有的核实证词。家属要重新面对旧碑和抚恤账，陆钧的旧部要重新掂量他的命令。\n" +
+                          Copy("m12.bridge_truth.truth.body_4", zh) +
                           (hanExposed
                               ? string.Empty
-                              : "韩峤没有说话，只把账册往自己那边挪了挪。他知道，一旦公开，这把椅子就不是他的了。\n") +
+                              : Copy("m12.bridge_truth.truth.body_5", zh)) +
                           (session.YiLeiPresentWithAuthority
-                              ? "设名册，不强迫，也不隐瞒。把核实的副本和亲闻的证词交给伊蕾保管；愿意知道的家属可以查阅。多数人不会来；来的人，得自己扛。\n" +
-                                "若封存，由伊蕾只收存未披露的材料，已经开始的抚恤核查照办。"
-                              : "设名册，不强迫，也不隐瞒。先把核实的副本和亲闻的证词交给有权保管的监察方；移交办妥后，愿意知道的家属才能查阅。多数人不会来；来的人，得自己扛。\n" +
-                                "若封存，由有权保管的人只收存未披露的材料，已经开始的抚恤核查照办。")
-                        : "The lamp wick spits. Everyone is looking at you.\n" +
-                          (hanExposed
-                              ? "Han Qiao: \"The report I signed was made public at Jingwan. That cannot be revoked. Whatever you choose tonight starts from there.\"\n"
-                              : string.Empty) +
-                          (session.M03SecrecyPromised
-                              ? "You remember the mudflats by the sea, where Lu Jun asked you not to tell the families. You gave him your word. Publishing or opening a ledger for those who ask would break that promise. Sealing keeps it for now, but leaves the families' old accounts unresolved.\n"
-                              : string.Empty) +
-                          "Publishing would make the verified testimony public. The families face the old memorial and the pension accounts again, and Lu Jun's old soldiers have to weigh his orders all over again.\n" +
-                          (hanExposed
-                              ? string.Empty
-                              : "Han Qiao says nothing, only draws his ledger a little closer. He knows that once it goes public, his post goes with it.\n") +
-                          (session.YiLeiPresentWithAuthority
-                              ? "A ledger means no one forced, nothing hidden. Hand the verified copies and firsthand testimony to Yi Lei for safekeeping; families who ask can consult them. Most won't come. The ones who do will carry it alone.\n" +
-                                "If you seal it, Yi Lei keeps only what has not been disclosed, and existing relief reviews continue."
-                              : "A ledger means no one forced, nothing hidden. First hand the verified copies and firsthand testimony to a custodian with authority. Once the transfer is complete, families who ask can consult the verified copies. Most won't come. The ones who do will carry it alone.\n" +
-                                "If you seal it, an authorized custodian keeps only what has not been disclosed, and existing relief reviews continue."));
-                    ShowChoice(0, zh ? "公开已核实的材料" : "Publish verified evidence", !submitting);
-                    ShowChoice(1, zh
-                        ? RpgChoiceConsequences.Label("设愿知者名册", "交出副本", true)
-                        : RpgChoiceConsequences.Label("Keep a ledger for those who ask", "hand over the copies", false),
+                              ? Copy("m12.bridge_truth.truth.body_6", zh)
+                              : Copy("m12.bridge_truth.truth.body_7", zh)));
+                    ShowChoice(0, Copy("m12.bridge_truth.choice.publish", zh), !submitting);
+                    ShowChoice(1, RpgChoiceConsequences.Label(Copy("m12.bridge_truth.choice.ledger", zh), Copy("m12.bridge_truth.choice.ledger_2", zh), zh),
                         !submitting);
-                    ShowChoice(2, zh ? "封存未公开的材料" : "Seal undisclosed material", !submitting);
+                    ShowChoice(2, Copy("m12.bridge_truth.choice.seal", zh), !submitting);
                     ShowLinSuChoice(zh);
                     if (!submitting) FocusFirstInteractable();
                     break;
 
                 case M12Phase.Completed:
-                    heading.text = zh ? "天亮以前" : "BEFORE DAWN";
-                    body.text = zh
-                        ? "天亮以前，你把核实过的情报和这几天的接应记录收拢，捆成一包。关城里那些被收走船票的人还在等。"
-                        : "Before dawn, you gather the verified intelligence and the past few days' relief records and tie them into one bundle. Inside the pass, the people whose tickets were taken are still waiting.";
+                    heading.text = Copy("m12.bridge_truth.title.before_dawn", zh);
+                    body.text = Copy("m12.bridge_truth.dawn.body", zh);
                     break;
             }
             if (pager != null)
@@ -350,38 +321,23 @@ namespace Rpg.Runtime
         {
             string answer;
             if (!session.M03PriorConfession)
-                answer = zh
-                    ? "陆钧看着你，看了很久。他没有辩解，说起了另一件事，一件十二年来他没有对你说过的事。\n陆钧：“那天晚上我接到命令，第三旅不撤，三更断桥。”\n陆钧：“我没说，是因为我说了，防线天亮前就会散在黑里，一千一百人死在黑里。我没说，天亮以后还有人排队投降。我用他们的不知道，换了他们的命。”\n风从钟楼里穿过去，钟绳晃了一下。你想起那天夜里你在喊什么。你在喊谁带了多余的绳子。\n"
-                    : "Lu Jun looks at you for a long time. He doesn't defend himself. Instead he tells you something else, something he has not told you in twelve years.\nLu Jun: \"That night I received an order: the Third Brigade does not withdraw. The bridge comes down at the third watch.\"\nLu Jun: \"I kept quiet because if I'd told them, the line would have scattered in the dark before dawn, and eleven hundred men would have died in the dark. Because I kept quiet, there were still men lining up to surrender after sunrise. I traded what they didn't know for their lives.\"\nWind moves through the bell tower, and the rope sways. You remember what you were shouting that night. You were shouting: who brought spare rope?\n";
+                answer = Copy("m12.bridge_truth.lu.answer_first", zh);
             else if (session.LuReply == M12LuConfrontationReply.YouSaidThatLastTime)
-                answer = zh
-                    ? "陆钧沉默了一会儿。\n陆钧：“……是。上次也是这么说的。”\n"
-                    : "Lu Jun is silent for a while.\nLu Jun: \"...Yes. That's what I said last time.\"\n";
+                answer = Copy("m12.bridge_truth.lu.answer_last_time", zh);
             else
-                answer = zh
-                    ? "陆钧没有辩解，声音压得很低。\n陆钧：“我知道。这笔账记在我名下。”\n"
-                    : "Lu Jun doesn't defend himself. His voice is low.\nLu Jun: \"I know. That debt is in my name.\"\n";
-            return answer + (zh
-                ? "陆钧：“桥这头一万四千，桥那头一千一百。我现在睡不着，还是会再数一遍。得数还是对的。”\n头顶的钟响了。不是三声，是报时。他抬头看着钟楼，嘴唇跟着在动。你发现自己也在数，跟他一样，一下，两下。\n钟停了。你们谁也没有再说话。守军把通行签还给你，领你原路出去。\n"
-                : "Lu Jun: \"Fourteen thousand on this side of the bridge, eleven hundred on the other. When I can't sleep, I count it again. It still comes out right.\"\nOverhead, the bell starts to ring. Not three strokes: it is telling the hour. He looks up at the tower, his lips moving. You find you are counting too, just like him. One. Two.\nThe bell stops. Neither of you says anything more. A guard hands back your pass and walks you out the way you came.\n");
+                answer = Copy("m12.bridge_truth.lu.answer_debt", zh);
+            return answer + Copy("m12.bridge_truth.lu.answer_close", zh);
         }
 
         // The borrowed shed outside the pass: the three sides' troubles and your cards.
         private string CampEvening(bool zh)
         {
-            return zh
-                ? "关外的据点是一间借来的渔棚，桌上点着一盏灯。三方的难处一样一样摆上了桌面：港务署扩大军械检查，会误伤返乡的普通人，粮路也可能被切断；陆钧动武，能很快清掉押运的威胁，东岸却有了再动员的借口；" +
-                  (session.YiLeiPresentWithAuthority ? "伊蕾能监督移交，却管不住所有的部队。" : "有权的监察方能监督移交，却管不住所有的部队。") +
-                  "\n你把手上的材料一张一张摆成一排。有的地方空着，空着的就是没查到的。陆钧在钟楼下说的话，你也记下了。\n" +
-                  SeenBridgeClues(true) +
-                  (session.LinSuEligible ? "角落里，一个女人一直没有说话。她是林素。\n" : string.Empty) +
-                  "渡口那一夜的真相，说，还是不说？桌边的人等着一个一个说出自己的主张。你先听谁都行。"
-                : "The camp outside the pass is a borrowed fishing shed with a single lamp on the table. One by one, the three sides' troubles go on the table: if the harbor office widens its weapons searches, ordinary people heading home get caught in them, and the grain road may be cut; if Lu Jun uses force, the escort threat is cleared fast, but the east shore gets its excuse to mobilize again; " +
-                  (session.YiLeiPresentWithAuthority ? "Yi Lei can oversee the handover, but cannot control every unit." : "An authorized supervisory body can oversee the handover, but cannot control every unit.") +
-                  "\nYou lay out what you have, paper by paper, in a row. There are gaps in the row: the things you never found. You have written down what Lu Jun said at the bell tower, too.\n" +
-                  SeenBridgeClues(false) +
-                  (session.LinSuEligible ? "In the corner, a woman hasn't said a word. It's Lin Su.\n" : string.Empty) +
-                  "The truth of that night at the crossing: tell it, or not? The people around the table are waiting to say where they stand. Hear them in any order you like.";
+            return Copy("m12.bridge_truth.camp.evening", zh) +
+                  (session.YiLeiPresentWithAuthority ? Copy("m12.bridge_truth.camp.evening_2", zh) : Copy("m12.bridge_truth.camp.evening_3", zh)) +
+                  Copy("m12.bridge_truth.camp.evening_4", zh) +
+                  SeenBridgeClues(zh) +
+                  (session.LinSuEligible ? Copy("m12.bridge_truth.camp.evening_5", zh) : string.Empty) +
+                  Copy("m12.bridge_truth.camp.evening_6", zh);
         }
 
         private string SeenBridgeClues(bool zh)
@@ -389,17 +345,13 @@ namespace Rpg.Runtime
             M02BridgeEvidence evidence = session.PreviouslyObservedEvidence;
             string lines = string.Empty;
             if ((evidence & M02BridgeEvidence.WarReportDraft) != 0)
-                lines += zh ? "战报底稿放在桌上。它写的是官府怎样记下断桥，不是谁下的令。\n"
-                            : "The draft report goes on the table. It shows what the authorities put on paper, not who gave the order.\n";
+                lines += Copy("m12.bridge_truth.clue.war_report", zh);
             if ((evidence & M02BridgeEvidence.CleanCableCut) != 0)
-                lines += zh ? "缆口切得齐整。它能说明桥是怎样断的，不能说明是谁割的。\n"
-                            : "The clean cut in the cable shows how the bridge came down, not who cut it.\n";
+                lines += Copy("m12.bridge_truth.clue.cable", zh);
             if ((evidence & M02BridgeEvidence.FerrymanLog) != 0)
-                lines += zh ? "桥夫的旧记录也在。那是桥边的人当时记下的事。\n"
-                            : "The ferryman's old log is there too: what someone at the bridge wrote down at the time.\n";
+                lines += Copy("m12.bridge_truth.clue.ferryman", zh);
             if ((evidence & M02BridgeEvidence.ThirdBellSignal) != 0)
-                lines += zh ? "你还记得第三声钟。那是那一夜的记号，不是落令人的名字。\n"
-                            : "You remember the third bell: a moment in that night, not the name of the person who gave the order.\n";
+                lines += Copy("m12.bridge_truth.clue.third_bell", zh);
             return lines;
         }
 
@@ -411,25 +363,17 @@ namespace Rpg.Runtime
                     return JiangShenStatement(zh);
                 case M12StatementFlags.HanAndYiLeiHeard:
                     return (m10HanExposedPublicly()
-                            ? (zh ? "韩峤已经没有官职了。今天他坐在这里，是那份战报的签字人。\n"
-                                  : "Han Qiao holds no office anymore. He sits here today as the man who signed that report.\n")
+                            ? Copy("m12.bridge_truth.han.exposed", zh)
                             : string.Empty) +
-                        (zh
-                        ? "韩峤坐在桌子的另一头，面前摊着一本账册，一直没有翻开。\n韩峤：“愿意知道的人来问，我就告诉他们那天签了什么字。我签过一次，这次可以签我自己的证词。”\n" +
+                        (Copy("m12.bridge_truth.han.statement", zh) +
                           (session.YiLeiPresentWithAuthority
-                              ? "伊蕾把一叠空白的册页推到桌子中间。\n伊蕾：“名册要有副本，要有能抽查的人。我可以做。”"
-                              : "伊蕾是否在场、是否仍有保管权限，眼下没有核实。名册要有副本，也要有能抽查的人；须先请仍有权的监察方接收材料。")
-                        : "Han Qiao sits at the other end of the table, a ledger in front of him that he still hasn't opened.\nHan Qiao: \"If people want to know, let them come and ask, and I'll tell them what I signed that day. I signed once. This time I can sign my own testimony.\"\n" +
-                          (session.YiLeiPresentWithAuthority
-                              ? "Yi Lei pushes a stack of blank ledger pages to the center of the table.\nYi Lei: \"The register needs copies and people who can spot-check it. I can do that.\""
-                              : "Yi Lei's presence and authority to hold the records are not established. The register needs copies and people who can spot-check it. An authorized supervisory body must accept the materials first."));
+                              ? Copy("m12.bridge_truth.han.statement_2", zh)
+                              : Copy("m12.bridge_truth.han.statement_3", zh)));
                 case M12StatementFlags.ShenLiHeard:
                     // The recovered cable clue is optional. In its absence,
                     // ground her position in the confession just recorded at the tower.
                     bool sawCable = (session.PreviouslyObservedEvidence & M02BridgeEvidence.CleanCableCut) != 0;
-                    return zh
-                        ? "沈砾从外面守船回来，衣服上还带着海水的潮气。她没有坐下，站在桌边。\n沈砾：“" + (sawCable ? "我看过缆口。" : "你刚才记下了陆钧的话。") + "我不想让一千一百个人替一个谎言站岗。”\n沈砾：“姜婶攒了十二年的单子。你把这件事说出来，人家一定要她再翻一遍。我知道她怕什么。我只是想你选的时候，什么都知道。”"
-                        : "Shen Li comes in from guarding the boat, sea-damp still on her clothes. She doesn't sit; she stands at the edge of the table.\nShen Li: \"" + (sawCable ? "I've seen the cut on that cable." : "You wrote down what Lu Jun said just now.") + " I don't want eleven hundred men standing guard over a lie.\"\nShen Li: \"Aunt Jiang has kept twelve years of receipts. Tell this, and they'll make her go through every one again. I know what she's afraid of. I just want you to know everything when you choose.\"";
+                    return Copy("m12.bridge_truth.shen.statement", zh) + (sawCable ? Copy("m12.bridge_truth.shen.statement_2", zh) : Copy("m12.bridge_truth.shen.statement_3", zh)) + Copy("m12.bridge_truth.shen.statement_4", zh);
                 default:
                     return string.Empty;
             }
@@ -440,56 +384,45 @@ namespace Rpg.Runtime
             switch (session.JiangShenPresence)
             {
                 case M12JiangShenPresence.InPerson:
-                    return zh ? "听姜婶怎么说" : "Hear Aunt Jiang";
+                    return Copy("m12.bridge_truth.choice.jiang_in_person", zh);
                 case M12JiangShenPresence.LetterDelivered:
-                    return zh ? "读姜婶捎来的家书" : "Read Aunt Jiang's letter";
+                    return Copy("m12.bridge_truth.choice.jiang_letter", zh);
                 default:
-                    return zh ? "核对姜婶家的抚恤账" : "Review Aunt Jiang's pension account";
+                    return Copy("m12.bridge_truth.choice.jiang_account", zh);
             }
         }
 
         private string HanAndYiLeiChoiceLabel(bool zh)
         {
             return session.YiLeiPresentWithAuthority
-                ? (zh ? "听韩峤与伊蕾怎么说" : "Hear Han Qiao and Yi Lei")
-                : (zh ? "问韩峤，核对名册" : "Ask Han Qiao about the register");
+                ? Copy("m12.bridge_truth.choice.han_yi_lei", zh)
+                : Copy("m12.bridge_truth.choice.han_register", zh);
         }
 
         private string JiangShenStatement(bool zh)
         {
             string stampedNote = session.MissingReturnRegistrationApproved
-                ? (zh ? "\n失踪归还的登记已经盖过印，核账须沿用那次登记，不能从头再来。"
-                      : "\nThe missing-return registration was stamped. Any review must honor that registration, not start over.")
+                ? Copy("m12.bridge_truth.jiang.stamped_note", zh)
                 : string.Empty;
             switch (session.JiangShenPresence)
             {
                 case M12JiangShenPresence.InPerson:
-                    return (zh
-                        ? "姜婶是坐着船来的。她不常出远门，一路晕船，脸色还没缓过来。小豆没有跟来，她出门前把孩子托给了邻居。她把手放在膝盖上，手指绞着围裙的边。\n姜婶：“我不是怕钱。我是怕小豆长大了问我，她的英雄是谁。我得有一句话能答。”"
-                        : "Aunt Jiang came by boat. She rarely travels far, was seasick the whole way, and the color still hasn't returned to her face. Xiaodou didn't come—she left the child with a neighbor before setting out. Her hands rest on her knees, fingers twisting the hem of her apron.\nAunt Jiang: \"It's not the money I'm afraid of. I'm afraid Xiaodou will grow up and ask me who her hero was. I need an answer to give her.\"") +
+                    return Copy("m12.bridge_truth.jiang.in_person", zh) +
                         stampedNote;
                 case M12JiangShenPresence.LetterDelivered:
-                    return (zh
-                        ? "姜婶留在临潮没有过关，但托人捎来一封家书。纸页折得齐整，字迹细密。\n信里写着：她不是怕钱，只是怕小豆长大了问起她的英雄是谁，她得有一句话能答。"
-                        : "Aunt Jiang stayed behind in Linchao instead of crossing the pass, but she sent a letter by hand. The sheet is folded neatly, the handwriting close and careful.\nIn it she writes that it isn't the money she fears—only that Xiaodou will grow up asking who her hero was, and she needs an answer to give her.") +
+                    return Copy("m12.bridge_truth.jiang.letter", zh) +
                         stampedNote;
                 default:
-                    return (zh
-                        ? "你想起姜婶家的抚恤账。没有她今晚亲口说的话，也没有送到手里的家书，你不能替她作答。\n"
-                        : "You think of Aunt Jiang's pension account. You have neither her words from tonight nor a delivered letter, and cannot answer for her.\n") +
+                    return Copy("m12.bridge_truth.jiang.account", zh) +
                         (session.MissingReturnRegistrationApproved
-                            ? (zh ? "失踪归还的登记已经盖过印，核账须沿用那次登记，不能从头再来。"
-                                  : "The missing-return registration was stamped. Any review must honor that registration, not start over.")
-                            : (zh ? "若公开真相，家属还得面对旧碑与抚恤账。没有办妥的手续不能当作已经批准。"
-                                  : "If the truth is published, families must face the old memorial and pension accounts. An unfinished procedure cannot be treated as approved."));
+                            ? Copy("m12.bridge_truth.jiang.account_stamped", zh)
+                            : Copy("m12.bridge_truth.jiang.account_unstamped", zh));
             }
         }
 
         private static string LinSuEcho(bool zh)
         {
-            return zh
-                ? "角落里，林素看着你把那些纸摆好，才开口。\n林素：“你让他们知道，还是让他们安心，我是过来人。”\n她说完，就又不说话了。"
-                : "In the corner, Lin Su waits until you have laid out the papers before she speaks.\nLin Su: \"Whether you let them know, or let them rest easy... I've been where they are.\"\nThen she falls silent again.";
+            return Copy("m12.bridge_truth.lin_su.echo", zh);
         }
 
         private void ShowLinSuChoice(bool zh)
@@ -497,10 +430,15 @@ namespace Rpg.Runtime
             if (submitting || !session.CanHearLinSuEcho)
                 return;
 
-            linSuEchoLabel.text = zh ? "问角落里的林素" : "Ask Lin Su in the corner";
+            linSuEchoLabel.text = Copy("m12.bridge_truth.choice.lin_su", zh);
             linSuEchoButton.gameObject.SetActive(true);
             linSuEchoButton.interactable = true;
         }
+
+        // M9: copy lives in tools/localization/strings/m12_bridge_truth.json and the saved
+        // "Rpg UI" tables. Callers pass the language so tests can read either one.
+        private static string Copy(string key, bool chinese) =>
+            RpgUiLocalization.Get(key, chinese ? RpgUiLocalization.Chinese : RpgUiLocalization.English);
 
         private void ShowChoice(int index, string text, bool interactable = true)
         {
