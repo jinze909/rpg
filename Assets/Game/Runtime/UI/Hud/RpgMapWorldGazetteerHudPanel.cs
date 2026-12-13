@@ -574,16 +574,16 @@ namespace Rpg.Runtime
                 SetAnchors(_statusText.rectTransform,
                     new Vector2(0.04f, searching ? 0.720f : 0.775f),
                     new Vector2(0.96f, searching ? 0.772f : 0.835f));
-                _statusText.fontSize = searching ? 26 : 28;
+                _statusText.fontSize = searching ? 30 : 32;
 
                 SetAnchors(_rowsRect,
                     new Vector2(0.04f, searching ? 0.215f : 0.165f),
                     new Vector2(0.96f, searching ? 0.715f : 0.765f));
 
                 SetAnchors(_searchPagerRect, new Vector2(0.04f, 0.160f), new Vector2(0.96f, 0.205f));
-                SetFontSize(_previousPageLabel, 28);
-                SetFontSize(_nextPageLabel, 28);
-                SetFontSize(_pageLabel, 28);
+                SetFontSize(_previousPageLabel, 32);
+                SetFontSize(_nextPageLabel, 32);
+                SetFontSize(_pageLabel, 36);
 
                 SetAnchors(_toggleScopeButton.GetComponent<RectTransform>(), new Vector2(0.04f, 0.088f), new Vector2(0.49f, 0.142f));
                 SetAnchors(_toggleRouteButton.GetComponent<RectTransform>(), new Vector2(0.51f, 0.088f), new Vector2(0.96f, 0.142f));
@@ -646,8 +646,8 @@ namespace Rpg.Runtime
                 {
                     rowHeight = 270f;
                     spacing = 24f;
-                    titleFontSize = 32;
-                    detailFontSize = 28;
+                    titleFontSize = 36;
+                    detailFontSize = 32;
                 }
                 else
                 {
@@ -661,10 +661,12 @@ namespace Rpg.Runtime
             {
                 if (_isNarrowPortraitLayout)
                 {
-                    rowHeight = 76f;
-                    spacing = 8f;
-                    titleFontSize = 24;
-                    detailFontSize = 24;
+                    // Keep all twelve search slots. Trade unused row gap for
+                    // more vertical glyph space at the native phone scale.
+                    rowHeight = 80f;
+                    spacing = 4f;
+                    titleFontSize = 32;
+                    detailFontSize = 32;
                 }
                 else
                 {
