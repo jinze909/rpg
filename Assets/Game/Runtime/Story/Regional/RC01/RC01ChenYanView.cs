@@ -300,8 +300,8 @@ namespace Rpg.Runtime
                             : "On Chen Yan's page you write: living. Beneath it is one more line, in Lin Su's own hand.")
                         : chosen == RC01ChenYanOutcome.IssueNewReturneeName
                             ? (zh
-                                ? "陈砚那一页没有改，新名字另起一页，等伊蕾或韩峤落印。旧的那一页底下多了一行字，是林素亲手写的。"
-                                : "Chen Yan's page stays as it was; the new name starts a page of its own, waiting for Yi Lei's or Han Qiao's seal. Beneath the old page is one more line, in Lin Su's own hand.")
+                                ? "陈砚那一页没有改。批文到了，你另起一页，写下他的新名字。旧的那一页底下多了一行字，是林素亲手写的。"
+                                : "Chen Yan's page stays as it was. With the approval in hand, you write his new name on a fresh page. Beneath the old page is one more line, in Lin Su's own hand.")
                             : (zh
                                 ? "名册上陈砚那一页没有改。可是你翻开它的时候，那一页底下多了一行字，是林素亲手写的。"
                                 : "Chen Yan's page on the roster is unchanged. But when you open it, there is one more line at the bottom, in Lin Su's own hand.");

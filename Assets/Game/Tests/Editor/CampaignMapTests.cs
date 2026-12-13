@@ -243,6 +243,7 @@ namespace Rpg.Tests.Editor
                 Assert.That(result.Value.CluesFound, Is.EqualTo(RC01FerryClues.All));
                 Assert.That(result.Value.TalkOrder, Is.EqualTo(RC01TalkOrder.LinSuFirst));
                 view.Pager.FinishAll();
+                Assert.That(view.Body.text, Does.Contain("批文到了").And.Contain("写下他的新名字"));
                 RpgFrameCapture.CaptureOverlayCanvasAt(storyCanvas, "campaign-rc01-farewell-zh", 960, 540);
                 ReadThenChoose(view, view.ReturnToFerryButton);
                 yield return null;
