@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
@@ -38,9 +39,15 @@ namespace Rpg.Runtime
         private readonly RpgMapActorVisualBinder fisherVisual;
         private readonly RpgMapActorVisualBinder saltVendorVisual;
         private readonly GameObject hudCanvas;
+        private readonly RectTransform badgeRect;
+        private readonly RectTransform districtBorder;
+        private readonly RectTransform districtBacking;
         private readonly Text districtLabel;
         private readonly GameObject promptBox;
+        private readonly RectTransform promptRect;
         private readonly Text promptLabel;
+        private readonly ViewportAspectWatcher aspectWatcher;
+        private bool? narrowPortraitHud;
 
         private M05LandingCheckView activeLandingView;
         private M05SeranLettersView activeSeranView;
@@ -74,6 +81,16 @@ namespace Rpg.Runtime
             M05HarborVisitFacts.TryRead(getInt, out int mask) &&
             mask == M05HarborVisitFacts.AllBeatsMask;
         public bool IsDisposed => disposed;
+
+        // Matches M00MemorialSquare and M05HarborWalkView: at 320x800 the
+        // 960x540 Expand canvas is 960x2400 logical units, so 30pt reads at
+        // ~10 physical pixels instead of a third-size 14pt label (DISPLAY-003).
+        public const float NarrowPortraitAspect = 0.60f;
+        public const int LandscapeHudTextSize = 14;
+        public const int NarrowPortraitHudTextSize = 30;
+
+        public static bool IsNarrowPortrait(float aspect) =>
+            aspect > 0f && !float.IsInfinity(aspect) && aspect <= NarrowPortraitAspect;
 
         public RedSaltHarborExplorationHost(Transform parent,
             Func<string, int> getInt,
@@ -147,24 +164,29 @@ namespace Rpg.Runtime
 
             var topLeft = new GameObject("District badge", typeof(RectTransform));
             topLeft.transform.SetParent(hudCanvas.transform, false);
-            var badgeRect = (RectTransform)topLeft.transform;
+            badgeRect = (RectTransform)topLeft.transform;
             badgeRect.anchorMin = badgeRect.anchorMax = new Vector2(0f, 1f);
             badgeRect.anchoredPosition = new Vector2(138f, -34f);
             badgeRect.sizeDelta = new Vector2(240f, 34f);
-            RpgUiTheme.CreatePanel(badgeRect, "District border",
-                new Vector2(240f, 34f), new Color(0.68f, 0.58f, 0.40f, 0.90f));
-            RpgUiTheme.CreatePanel(badgeRect, "District backing",
-                new Vector2(236f, 30f), new Color(0.06f, 0.08f, 0.11f, 0.90f));
-            districtLabel = RpgUiTheme.CreateLabel(badgeRect, 14,
+            districtBorder = RpgUiTheme.CreatePanel(badgeRect, "District border",
+                new Vector2(240f, 34f), new Color(0.68f, 0.58f, 0.40f, 0.90f)).rectTransform;
+            districtBacking = RpgUiTheme.CreatePanel(badgeRect, "District backing",
+                new Vector2(236f, 30f), new Color(0.06f, 0.08f, 0.11f, 0.90f)).rectTransform;
+            districtLabel = RpgUiTheme.CreateLabel(badgeRect, LandscapeHudTextSize,
                 Vector2.zero, new Vector2(224f, 24f), new Color(0.94f, 0.90f, 0.82f, 1f));
             districtLabel.alignment = TextAnchor.MiddleCenter;
 
             // The shortcut chord and the location are separate lines so
             // a long custom binding cannot push the actual destination off.
             promptLabel = RpgUiTheme.CreateHudPlate((RectTransform)hudCanvas.transform, "Interact prompt",
-                new Vector2(0.5f, 0f), new Vector2(0f, 50f), new Vector2(400f, 44f), 14,
+                new Vector2(0.5f, 0f), new Vector2(0f, 50f), new Vector2(400f, 44f), LandscapeHudTextSize,
                 RpgUiTheme.CardAccentColor, out promptBox);
+            promptRect = (RectTransform)promptBox.transform;
             promptLabel.resizeTextMinSize = 12;
+
+            aspectWatcher = hudCanvas.AddComponent<ViewportAspectWatcher>();
+            aspectWatcher.AspectChanged = LayoutForViewportAspect;
+            LayoutForViewportAspect((float)Mathf.Max(1, Screen.width) / Mathf.Max(1, Screen.height));
 
             RpgUiLocalization.Changed += RefreshHud;
             InputSystem.onActionChange += OnPromptBindingsChanged;
@@ -654,6 +676,8 @@ namespace Rpg.Runtime
         {
             if (disposed) return;
             disposed = true;
+            if (aspectWatcher != null)
+                aspectWatcher.AspectChanged = null;
             RpgUiLocalization.Changed -= RefreshHud;
             InputSystem.onActionChange -= OnPromptBindingsChanged;
             activeLandingView?.Dispose();
@@ -674,6 +698,60 @@ namespace Rpg.Runtime
             decorRenderer?.Dispose();
             chunkRenderer?.Dispose();
             RpgUiTheme.SafeDestroyCanvas(hudCanvas);
+        }
+
+        public void LayoutForViewportAspect(float aspect)
+        {
+            if (disposed || hudCanvas == null)
+                return;
+            if (float.IsNaN(aspect) || float.IsInfinity(aspect) || aspect <= 0f)
+                return;
+            bool portrait = IsNarrowPortrait(aspect);
+            if (narrowPortraitHud == portrait)
+                return;
+            narrowPortraitHud = portrait;
+
+            Vector2 badgeSize = portrait ? new Vector2(520f, 72f) : new Vector2(240f, 34f);
+            badgeRect.anchoredPosition = portrait ? new Vector2(278f, -54f) : new Vector2(138f, -34f);
+            badgeRect.sizeDelta = badgeSize;
+            districtBorder.sizeDelta = badgeSize;
+            districtBacking.sizeDelta = badgeSize - new Vector2(4f, 4f);
+            districtLabel.rectTransform.sizeDelta = badgeSize -
+                new Vector2(portrait ? 32f : 16f, portrait ? 16f : 10f);
+            districtLabel.fontSize = portrait ? NarrowPortraitHudTextSize : LandscapeHudTextSize;
+            districtLabel.resizeTextForBestFit = portrait;
+            if (portrait)
+            {
+                districtLabel.resizeTextMaxSize = NarrowPortraitHudTextSize;
+                districtLabel.resizeTextMinSize = NarrowPortraitHudTextSize - 6;
+            }
+
+            Vector2 promptSize = portrait ? new Vector2(880f, 112f) : new Vector2(400f, 44f);
+            promptRect.anchoredPosition = portrait ? new Vector2(0f, 84f) : new Vector2(0f, 50f);
+            promptRect.sizeDelta = promptSize;
+            promptLabel.rectTransform.sizeDelta = promptSize -
+                new Vector2(portrait ? 32f : 16f, portrait ? 16f : 6f);
+            promptLabel.fontSize = portrait ? NarrowPortraitHudTextSize : LandscapeHudTextSize;
+            promptLabel.resizeTextForBestFit = true;
+            promptLabel.resizeTextMaxSize = portrait ? NarrowPortraitHudTextSize : LandscapeHudTextSize;
+            promptLabel.resizeTextMinSize = portrait ? NarrowPortraitHudTextSize - 6 : 12;
+        }
+
+        private sealed class ViewportAspectWatcher : UIBehaviour
+        {
+            public Action<float> AspectChanged;
+
+            protected override void OnRectTransformDimensionsChange()
+            {
+                if (AspectChanged == null)
+                    return;
+                var rectTransform = transform as RectTransform;
+                if (rectTransform == null)
+                    return;
+                Rect rect = rectTransform.rect;
+                if (rect.width > 0f && rect.height > 0f)
+                    AspectChanged(rect.width / rect.height);
+            }
         }
     }
 }
