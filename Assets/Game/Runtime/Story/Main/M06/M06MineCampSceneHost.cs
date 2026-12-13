@@ -470,6 +470,7 @@ namespace Rpg.Runtime
             {
                 // The town went away under us (e.g. its world was destroyed).
                 ReleaseNightTown();
+                CloseTownBoundPanel();
                 AdvanceCampaignEntry();
                 return;
             }
@@ -497,6 +498,22 @@ namespace Rpg.Runtime
             // A lost card gives the walk back; otherwise an interaction is
             // handing off to its scene this frame.
             nightTown.TryRecoverLostCard();
+        }
+
+        // The dock truth and the first notice read Shen Li on the quay and
+        // daybreak from the live town (ShenLiPresentAtDock /
+        // RealDaybreakObserved), so once the town is lost neither can be
+        // confirmed and the player would be stuck behind it. Close it
+        // (closing a host or its view writes nothing) so the entry falls
+        // back to the ledger, whose Departure rests until dawn. The workshop
+        // does not read the town and stays open.
+        private void CloseTownBoundPanel()
+        {
+            if (campaignEntry == null || campaignEntry.IsDisposed)
+                return;
+            ReturnMidgameFlowHost midgame = campaignEntry.MidgameHub;
+            if (midgame.ActiveDockTruthHost != null || midgame.ActiveFirstNoticeHost != null)
+                midgame.CloseActiveHost();
         }
 
         // The panel the town was held behind has closed: walk on while the
