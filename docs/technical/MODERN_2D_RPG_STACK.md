@@ -35,7 +35,7 @@ M1–M11 已有工程贡献，部分阶段仍有范围/验收缺口。逐阶段�
 
 仍在运行时 `Sprite.Create` 的精灵中，值得改的只有：`RpgMapProceduralPropAtlas` 的道具纹理改为 `tools/art` 画出、`unity_sprite_meta.py` 导入并打进区域图集；`LinchaoSquareWorld` 的两种对话气泡在下次重生成 `linchao_day` 时并入（低优先级）。其余（分块合成、光晕、小地图、回退切图）有意保留。
 
-还没有受控的前后 Draw Call / 纹理内存对照，M7 性能收益仍不可宣称。
+M7 已有受控对照（#2646，[Run 49115415324](https://github.com/jinze909/rpg/actions/runs/49115415324)）：同一排 32 个精灵从图集页或两张源图交替绘制，都是 33 次 Draw Call、2 次 SetPass。本项目 URP 2D 开 SRP Batcher、关动态合批，每个精灵本来就单独绘制，所以图集不省 Draw Call，不可宣称这项收益；图集的实际收益是贴图内存（图集页 1,515,520 字节，源图 2,461,184，#2540）。
 
 ## 3. 新增或升级依赖
 
