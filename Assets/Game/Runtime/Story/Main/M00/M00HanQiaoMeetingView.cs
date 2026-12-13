@@ -35,6 +35,8 @@ namespace Rpg.Runtime
         private bool delivered;
         private bool disposed;
         private bool? portraitLayout;
+        // Expand draws the 960-wide reference canvas at one third scale on a 320px phone.
+        private const float PhonePrimaryControlHeight = 136f;
         private RpgDialoguePager pager;
 
         public M00HanQiaoMeetingBeat CurrentBeat { get; private set; }
@@ -238,14 +240,18 @@ namespace Rpg.Runtime
 
             SetRect((RectTransform)continueButton.transform,
                 0f, portrait ? -560f : -213f,
-                portrait ? 840f : 300f, portrait ? 100f : 46f);
+                portrait ? 840f : 300f, portrait ? PhonePrimaryControlHeight : 46f);
             SetType(continueLabel, portrait ? 30 : 17, !portrait);
 
             if (pager != null && pager.NextButton != null)
             {
                 var nextRect = (RectTransform)pager.NextButton.transform;
                 nextRect.pivot = portrait ? new Vector2(1f, 1f) : new Vector2(0.5f, 0.5f);
-                nextRect.sizeDelta = portrait ? new Vector2(200f, 80f) : new Vector2(64f, 26f);
+                nextRect.sizeDelta = portrait
+                    ? new Vector2(200f, PhonePrimaryControlHeight)
+                    : new Vector2(64f, 26f);
+                // The larger control straddles the original text box edge; keep ink out of its target.
+                pager.ReserveNextControlFooter = portrait;
                 if (nextLabel != null)
                     SetType(nextLabel, portrait ? 30 : 14, !portrait);
                 pager.Sync();
