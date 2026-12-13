@@ -2651,6 +2651,102 @@ MonoBehaviour:
     m_Key: m04.dock.preflight.route.mixed_civilian
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955267993
+    m_Key: m04.roster.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267994
+    m_Key: m04.roster.action.previous
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267995
+    m_Key: m04.roster.action.next
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267996
+    m_Key: m04.roster.action.confirm_dock
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267997
+    m_Key: m04.roster.action.resolve_roll
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267998
+    m_Key: m04.roster.action.book
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267999
+    m_Key: m04.roster.action.reconsider
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268000
+    m_Key: m04.roster.action.unbook
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268001
+    m_Key: m04.roster.action.decline
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268002
+    m_Key: m04.roster.action.finish
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268003
+    m_Key: m04.roster.action.back
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268004
+    m_Key: m04.roster.summary.counts
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268005
+    m_Key: m04.roster.summary.pending
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268006
+    m_Key: m04.roster.summary.overbooked.one
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268007
+    m_Key: m04.roster.summary.overbooked.many
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268008
+    m_Key: m04.roster.entry.position
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268009
+    m_Key: m04.roster.entry.status
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268010
+    m_Key: m04.roster.entry.empty
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268011
+    m_Key: m04.roster.entry.discrepancy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268012
+    m_Key: m04.roster.status.listed_dead
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268013
+    m_Key: m04.roster.status.ransomed_unconfirmed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268014
+    m_Key: m04.roster.status.confirmed_at_dock
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268015
+    m_Key: m04.roster.status.declined_voyage
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268016
+    m_Key: m04.roster.status.booked_for_voyage
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

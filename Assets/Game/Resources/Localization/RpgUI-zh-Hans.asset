@@ -2650,6 +2650,102 @@ MonoBehaviour:
     m_Localized: "这趟走的是民船的混合航路。先找到真正扛这一趟的那条民船和她的领航人，再去点护卫、接驳艇和舱位。\n说好的船，得先看见它拴在码头上。"
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955267993
+    m_Localized: "名册对账 · 核对返乡人员"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267994
+    m_Localized: "上一条"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267995
+    m_Localized: "下一条"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267996
+    m_Localized: "确认码头实到"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267997
+    m_Localized: "更正阵亡名册"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267998
+    m_Localized: "登记占铺位"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267999
+    m_Localized: "撤销放弃"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268000
+    m_Localized: "取消占铺位"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268001
+    m_Localized: "登记放弃本趟"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268002
+    m_Localized: "完成本轮对账"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268003
+    m_Localized: "返回准备"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268004
+    m_Localized: "名册总计：{0}；码头已核：{1}；尚未占铺位：{2}；已占铺位：{3}/{4}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268005
+    m_Localized: "放弃本趟：{0}；待更正阵亡差异：{1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268006
+    m_Localized: "铺位不足：请先取消 {0} 个占位，再完成对账。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268007
+    m_Localized: "铺位不足：请先取消 {0} 个占位，再完成对账。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268008
+    m_Localized: "当前条目 ({0}/{1}): {2}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268009
+    m_Localized: "状态：{0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268010
+    m_Localized: "当前名册暂无可核对条目。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268011
+    m_Localized: "差异：这个名字还记在阵亡名册上，人却站在码头。先更正名册，才能预约铺位或合上账本。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268012
+    m_Localized: "原列阵亡名册"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268013
+    m_Localized: "赎回待核实"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268014
+    m_Localized: "码头已核实"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268015
+    m_Localized: "放弃本趟出航"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268016
+    m_Localized: "已登记铺位"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

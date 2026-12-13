@@ -2654,6 +2654,102 @@ MonoBehaviour:
     m_Localized: "This is a mixed route on a civilian hull. First find the one ship actually carrying this voyage and her pilot, then count the escorts, the tender and the berths.\nA ship you were promised has to be seen tied up at the quay first."
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955267993
+    m_Localized: "ROSTER RECONCILIATION · VERIFY RETURNEES"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267994
+    m_Localized: "Previous"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267995
+    m_Localized: "Next"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267996
+    m_Localized: "Confirm at dock"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267997
+    m_Localized: "Resolve dead-roll entry"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267998
+    m_Localized: "Book berth"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267999
+    m_Localized: "Reconsider voyage"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268000
+    m_Localized: "Unbook berth"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268001
+    m_Localized: "Mark declined"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268002
+    m_Localized: "Complete reconciliation"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268003
+    m_Localized: "Return to preparations"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268004
+    m_Localized: "Total entries: {0}; confirmed at dock: {1}; unbooked confirmed: {2}; booked berths: {3}/{4}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268005
+    m_Localized: "Declined: {0}; pending dead-roll discrepancies: {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268006
+    m_Localized: "Overbooked: unbook {0} berth before finishing."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268007
+    m_Localized: "Overbooked: unbook {0} berths before finishing."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268008
+    m_Localized: "Entry ({0}/{1}): {2}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268009
+    m_Localized: "Status: {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268010
+    m_Localized: "No roster entries to reconcile."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268011
+    m_Localized: "Discrepancy: this name is still on the dead roll, yet the person is standing on the dock. Correct the record before booking a berth or closing the ledger."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268012
+    m_Localized: "Listed dead"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268013
+    m_Localized: "Ransomed (unconfirmed)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268014
+    m_Localized: "Confirmed at dock"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268015
+    m_Localized: "Declined voyage"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268016
+    m_Localized: "Booked for voyage"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
