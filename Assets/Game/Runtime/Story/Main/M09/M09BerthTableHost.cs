@@ -101,6 +101,9 @@ namespace Rpg.Runtime
                 !m07.HasValue)
                 return false;
 
+            if (!M09SecondWorldNoticeFacts.TryRead(getInt, out bool secondWorldNoticeSeen))
+                return false;
+
             int available = baseBerths();
             int waiting = pendingNames();
             if (available <= 0 || waiting <= 0)
@@ -124,7 +127,8 @@ namespace Rpg.Runtime
             var created = new M09BerthTableSession(
                 available, waiting, shenPresent, debtKnown, officialRegistrationEffective);
             var createdView = new M09BerthTableView(parent, created, ConfirmTable,
-                shipwrightFeePaidInWorld: shipwrightFeePaidInWorld);
+                shipwrightFeePaidInWorld: shipwrightFeePaidInWorld,
+                showSecondWorldNotice: !secondWorldNoticeSeen);
             bool published = false;
             try
             {
@@ -136,6 +140,14 @@ namespace Rpg.Runtime
                     !atSecondBatchTable() || disposed || parent == null ||
                     getInt(M05LandingFacts.ArrivalSequenceKey) != arrivalSequence ||
                     disposed || parent == null || createdView.IsDisposed)
+                    return false;
+
+                if (!secondWorldNoticeSeen &&
+                    !M09SecondWorldNoticeFacts.TryRecord(getInt, setInt))
+                    return false;
+                if (disposed || parent == null || createdView.IsDisposed ||
+                    !atSecondBatchTable() ||
+                    getInt(M05LandingFacts.ArrivalSequenceKey) != arrivalSequence)
                     return false;
 
                 openedArrivalSequence = arrivalSequence;

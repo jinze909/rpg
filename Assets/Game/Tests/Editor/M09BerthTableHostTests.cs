@@ -821,13 +821,16 @@ namespace Rpg.Tests.Editor
                             interrupt();
                     });
                 Assert.That(host.TryOpen(), Is.True);
+                // Opening the table records the once-per-arrival notice; count settlement writes only.
+                attemptedWrites = 0;
                 var oldSession = host.Session;
                 armed = true;
                 Assert.DoesNotThrow(() => host.ActiveView.SettleButton.onClick.Invoke());
                 Assert.That(interrupted, Is.True);
                 Assert.That(attemptedWrites, Is.EqualTo(interruption == 2 ? 1 : 0));
                 Assert.That(oldSession.IsSettled, Is.False);
-                Assert.That(M09BerthTableFacts.HasAnyPersistedFacts(read), Is.False);
+                Assert.That(M09BerthTableFacts.HasAnyPersistedFacts(read), Is.EqualTo(interruption == 0),
+                    "A retired panel keeps the already-shown notice; a replay reset clears it with the rest of the voyage.");
                 if (interruption != 0)
                 {
                     Assert.That(read(M05LandingFacts.ArrivalSequenceKey), Is.GreaterThan(originalArrival));
@@ -965,6 +968,35 @@ namespace Rpg.Tests.Editor
                 host?.Dispose();
                 if (root != null)
                     UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
+        public void FirstTableOpenShowsAndRecordsSecondWorldNoticeOnlyOncePerArrival()
+        {
+            var root = new GameObject("M09 second world notice host");
+            var values = new Dictionary<string, int>();
+            SeedVerifiedExtraction(values);
+            string previousLanguage = RpgUiLocalization.Language;
+            M09BerthTableHost host = null;
+            try
+            {
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                host = NewHost(root.transform, values);
+                Assert.That(host.TryOpen(), Is.True);
+                const string notice = "A runner brought word that the army had “borrowed” a friend's cargo ship near Huilan Pass.";
+                Assert.That(host.ActiveView.Summary.text, Does.Contain(notice));
+                Assert.That(M09SecondWorldNoticeFacts.TryRead(Reader(values), out bool seen), Is.True);
+                Assert.That(seen, Is.True);
+                host.ActiveView.Dispose();
+                Assert.That(host.TryOpen(), Is.True);
+                Assert.That(host.ActiveView.Summary.text, Does.Not.Contain(notice));
+            }
+            finally
+            {
+                host?.Dispose();
+                RpgUiLocalization.SetLanguage(previousLanguage);
+                UnityEngine.Object.DestroyImmediate(root);
             }
         }
 

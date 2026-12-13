@@ -357,5 +357,26 @@ namespace Rpg.Tests.Editor
                 Assert.That(M09BerthTableFacts.TryResetForNewVoyage(), Is.False);
             }
         }
+        [Test]
+        public void SecondWorldNoticeIsRecordedOnceForTheCurrentArrivalAndResetWithM09()
+        {
+            var values = new Dictionary<string, int>();
+            SeedVerifiedM07(values);
+            Func<string, int> read = Reader(values);
+            Action<string, int> write = (key, value) => values[key] = value;
+            Assert.That(M09SecondWorldNoticeFacts.TryRead(read, out bool seen), Is.True);
+            Assert.That(seen, Is.False);
+            Assert.That(M09SecondWorldNoticeFacts.TryRecord(read, write), Is.True);
+            Assert.That(M09SecondWorldNoticeFacts.TryRecord(read, write), Is.True,
+                "A retry in the same arrival is idempotent.");
+            Assert.That(M09SecondWorldNoticeFacts.TryRead(read, out seen), Is.True);
+            Assert.That(seen, Is.True);
+            Assert.That(M09BerthTableFacts.HasAnyPersistedFacts(read), Is.True);
+            Assert.That(M09BerthTableFacts.TryResetForNewVoyage(write), Is.True);
+            Assert.That(M09SecondWorldNoticeFacts.TryRead(read, out seen), Is.True);
+            Assert.That(seen, Is.False);
+            Assert.That(M09BerthTableFacts.HasAnyPersistedFacts(read), Is.False);
+        }
+
     }
 }
