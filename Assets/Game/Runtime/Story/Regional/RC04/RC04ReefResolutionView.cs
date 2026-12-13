@@ -218,6 +218,11 @@ namespace Rpg.Runtime
                 pager.Sync();
         }
 
+        // M9: copy lives in tools/localization/strings/rc04_reef.json and the saved
+        // "Rpg UI" tables. Callers pass the language so tests can read either one.
+        private static string Copy(string key, bool chinese) =>
+            RpgUiLocalization.Get(key, chinese ? RpgUiLocalization.Chinese : RpgUiLocalization.English);
+
         private void RefreshContent()
         {
             bool zh = RpgUiLocalization.Language == RpgUiLocalization.Chinese;
@@ -225,7 +230,7 @@ namespace Rpg.Runtime
             heading.font = story.font = font;
             foreach (Text label in labels)
                 label.font = font;
-            heading.text = Copy("rc04.reef.resolution.title", zh);
+            heading.text = Copy("rc04.reef_resolution.title", zh);
 
             if (delivered || session.IsResolved)
             {
@@ -240,26 +245,24 @@ namespace Rpg.Runtime
 
             if (!session.TidalWindowLocated)
             {
-                story.text = Copy("rc04.reef.resolution.fog", zh);
+                story.text = Copy("rc04.reef_resolution.no_tide", zh);
             }
             else
             {
                 string preparation = session.AyuanSongPlayed
-                    ? Copy("rc04.reef.resolution.prep.song", zh)
+                    ? Copy("rc04.reef_resolution.prep.song", zh)
                     : session.DecoyAmbushPrepared && session.DecoyBeastDefeatVerified
-                        ? Copy("rc04.reef.resolution.prep.decoy_done", zh)
+                        ? Copy("rc04.reef_resolution.prep.decoy_verified", zh)
                         : session.DecoyAmbushPrepared
-                            ? Copy("rc04.reef.resolution.prep.decoy_set", zh)
+                            ? Copy("rc04.reef_resolution.prep.decoy_ready", zh)
                             : string.Empty;
-                story.text = Copy("rc04.reef.resolution.body", zh) + preparation;
+                story.text = Copy("rc04.reef_resolution.reef.body", zh) + preparation;
             }
 
-            labels[0].text = Copy("rc04.reef.resolution.choice.song", zh);
-            labels[1].text = Copy("rc04.reef.resolution.choice.decoy", zh);
-            labels[2].text = RpgChoiceConsequences.Label(Copy("rc04.reef.resolution.choice.lure", zh),
-                Copy("rc04.reef.resolution.choice.lure_cost", zh), zh);
-            labels[3].text = RpgChoiceConsequences.Label(Copy("rc04.reef.resolution.choice.beacon", zh),
-                Copy("rc04.reef.resolution.choice.beacon_cost", zh), zh);
+            labels[0].text = Copy("rc04.reef_resolution.choice.song", zh);
+            labels[1].text = Copy("rc04.reef_resolution.choice.decoy", zh);
+            labels[2].text = RpgChoiceConsequences.Label(Copy("rc04.reef_resolution.choice.lure", zh), Copy("rc04.reef_resolution.choice.lure_cost", zh), zh);
+            labels[3].text = RpgChoiceConsequences.Label(Copy("rc04.reef_resolution.choice.beacon", zh), Copy("rc04.reef_resolution.choice.beacon_cost", zh), zh);
 
             Button focus = null;
             for (int i = 0; i < buttons.Length; i++)
@@ -273,33 +276,30 @@ namespace Rpg.Runtime
                 KeepFocus(focus);
         }
 
-        private static string Copy(string key, bool chinese) =>
-            RpgUiLocalization.Get(key, chinese ? RpgUiLocalization.Chinese : RpgUiLocalization.English);
-
         private string Ending(bool zh)
         {
             RC04Resolution? settled = session.CompletedRecord.HasValue
                 ? session.CompletedRecord.Value.Resolution
                 : (RC04Resolution?)null;
             if (!settled.HasValue)
-                return Copy("rc04.reef.resolution.moving", zh);
+                return Copy("rc04.reef_resolution.ending.moving", zh);
             string ending;
             switch (settled.Value)
             {
                 case RC04Resolution.KillMimicBeastWithAyuanSong:
-                    ending = Copy("rc04.reef.resolution.ending.song", zh);
+                    ending = Copy("rc04.reef_resolution.ending.song", zh);
                     break;
                 case RC04Resolution.KillMimicBeastWithPreparedDecoy:
-                    ending = Copy("rc04.reef.resolution.ending.decoy", zh);
+                    ending = Copy("rc04.reef_resolution.ending.decoy", zh);
                     break;
                 case RC04Resolution.LeaveWithSignalBeacon:
-                    ending = Copy("rc04.reef.resolution.ending.beacon", zh);
+                    ending = Copy("rc04.reef_resolution.ending.beacon", zh);
                     break;
                 default:
-                    ending = Copy("rc04.reef.resolution.ending.lure", zh);
+                    ending = Copy("rc04.reef_resolution.ending.lure", zh);
                     break;
             }
-            return ending + Copy("rc04.reef.resolution.ending.roster", zh);
+            return ending + Copy("rc04.reef_resolution.ending.roster", zh);
         }
 
         // Read on before choosing: while another page waits, its next
