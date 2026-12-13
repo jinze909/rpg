@@ -4,7 +4,7 @@ namespace Rpg.Runtime
 {
     /// <summary>
     /// Authoritative ST-06 Tao Ji homecoming session: requires Tao Ji rescued
-    /// in M07 and the return voyage recorded with her at the rudder, tracks
+    /// in M07 and the return voyage recorded with her on the player vessel or the receiver vessel, tracks
     /// broken-chair resolution (preserving unremediated cover-up
     /// trust loss unless explicitly compensated), welcome dinner occurrence,
     /// and actual letter/ticket delivery state.
@@ -31,7 +31,8 @@ namespace Rpg.Runtime
                 return false;
             if (!M07ExtractionFacts.TryReadReturnVoyage(
                     getInt, out M07ReturnVoyageOutcome returnVoyage) ||
-                returnVoyage != M07ReturnVoyageOutcome.PlayedWithTaoJiAtRudder)
+                (returnVoyage != M07ReturnVoyageOutcome.PlayedWithTaoJiAtRudder &&
+                 returnVoyage != M07ReturnVoyageOutcome.PlayedWithTaoJiOnReceiverVessel))
                 return false;
 
             session = new ST06TaoJiHomecomingSession();

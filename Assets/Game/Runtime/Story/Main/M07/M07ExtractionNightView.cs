@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -28,6 +29,8 @@ namespace Rpg.Runtime
         private readonly Text[] choiceLabels = new Text[4];
         private readonly Button advanceButton;
         private readonly Text advanceLabel;
+        private readonly Button taoJiVesselButton;
+        private readonly Text taoJiVesselLabel;
         private readonly M07ExtractionNightSession session;
         private readonly int defaultBoardedCount;
         private readonly int fallbackBoardedCount;
@@ -59,6 +62,8 @@ namespace Rpg.Runtime
         /// <summary>Reads the night's narration a page at a time at full size.</summary>
         public RpgDialoguePager Pager => pager;
         public Button AdvanceButton => advanceButton;
+        public Button TaoJiVesselButton => taoJiVesselButton;
+        public M07TaoJiVesselAssignment SelectedTaoJiVesselAssignment { get; private set; }
         public Button ExecutePlanButton => choiceButtons[0];
         public Button PivotFallbackButton => choiceButtons[1];
         public Button ArrestRusButton => choiceButtons[0];
@@ -120,6 +125,7 @@ namespace Rpg.Runtime
             if (!Enum.IsDefined(typeof(M07YidaChoice), defaultYidaChoice))
                 throw new ArgumentOutOfRangeException(nameof(defaultYidaChoice));
             this.selectedYidaChoice = defaultYidaChoice;
+            SelectedTaoJiVesselAssignment = session.DockCapacity.DefaultTaoJiVesselAssignment;
             this.taoJiRescuedInScene = taoJiRescuedInScene;
             this.onReturnVoyageFinished = onReturnVoyageFinished;
 
@@ -172,6 +178,11 @@ namespace Rpg.Runtime
                 choiceButtons[i].onClick.AddListener(() => HandleChoiceClick(index));
             }
 
+            taoJiVesselButton = RpgUiTheme.CreateButton(
+                panel, "M07 Tao Ji vessel assignment", new Vector2(388f, -50f),
+                new Vector2(240f, 24f), 12, out taoJiVesselLabel);
+            taoJiVesselButton.onClick.AddListener(CycleTaoJiVesselAssignment);
+
             advanceButton = RpgUiTheme.CreateButton(
                 panel, "M07 extraction advance", new Vector2(302f, -100f),
                 new Vector2(222f, 36f), 15, out advanceLabel);
@@ -192,6 +203,7 @@ namespace Rpg.Runtime
             // Keep the original reading height; put pagination in a separate footer.
             pager.ReserveNextControlFooter = true;
             pager.HoldChoices(choiceButtons);
+            pager.HoldChoices(taoJiVesselButton);
             pager.HoldChoices(advanceButton);
 
             LayoutForViewportAspect((float)Mathf.Max(1, Screen.width) /
@@ -243,6 +255,11 @@ namespace Rpg.Runtime
                     portrait ? 842f : 414f, portrait ? 72f : 36f);
                 SetType(choiceLabels[i], portrait ? 28 : 14);
             }
+
+            SetRect((RectTransform)taoJiVesselButton.transform,
+                portrait ? 0f : 388f, portrait ? -39f : -50f,
+                portrait ? 842f : 240f, portrait ? 56f : 24f);
+            SetType(taoJiVesselLabel, portrait ? 24 : 12);
 
             SetRect((RectTransform)advanceButton.transform,
                 portrait ? 0f : 302f, portrait ? -340f : -100f,
@@ -390,7 +407,7 @@ namespace Rpg.Runtime
             LayoutNextCaption();
             bool zh = RpgUiLocalization.Language == RpgUiLocalization.Chinese;
             Font font = RpgUiLocalization.ResolveUiTextFont();
-            heading.font = body.font = advanceLabel.font = font;
+            heading.font = body.font = advanceLabel.font = taoJiVesselLabel.font = font;
             for (int i = 0; i < choiceLabels.Length; i++)
                 choiceLabels[i].font = font;
 
@@ -399,6 +416,8 @@ namespace Rpg.Runtime
                 choiceButtons[i].gameObject.SetActive(false);
                 choiceButtons[i].interactable = false;
             }
+            taoJiVesselButton.gameObject.SetActive(false);
+            taoJiVesselButton.interactable = false;
             advanceButton.gameObject.SetActive(false);
             advanceButton.interactable = false;
 
@@ -507,12 +526,25 @@ namespace Rpg.Runtime
                         (zh
                             ? "\n易达站在码头边上，没有人念他的名字。他自己走了过来。\n易达：“我也在名册里。刚才那道闸是我开的。”\n沈砾：“梁伯。”\n梁伯：“在。——我不走。我在营里娶了瑟兰寡妇，有两个孙辈，这儿有人给我留饭。”\n他身后站着一个瑟兰女人，手里牵着两个孩子。"
                             : "\nYida stands at the edge of the pier. No one has called his name. He walks over anyway.\nYida: \"I'm on that roster too. That gate back there, I opened it.\"\nShen Li: \"Uncle Liang.\"\nUncle Liang: \"Here. —I'm not going. I married a Seran widow in the camp, I have two grandchildren, and somebody here keeps a meal for me.\"\nBehind him stands a Seran woman holding two children by the hand.");
+                    M07YidaChoice effectiveYidaChoice = ResolveEffectiveYidaChoice();
+                    bool canBoardLiang = session.CanBoardLiang(effectiveYidaChoice);
                     ShowChoice(0, zh ? "好，留在岛上保重。" : "All right. Stay well here.", !submittingRollCall);
-                    ShowChoice(1, zh ? "船上还有空位，跟我们走一趟？" : "There's a berth. Come with us a while?", !submittingRollCall);
+                    ShowChoice(1, zh ? "船上还有空位，跟我们走一趟？" : "There's a berth. Come with us a while?",
+                        !submittingRollCall && canBoardLiang);
                     ShowChoice(2, RpgChoiceConsequences.Label(
                         zh ? "强行带他上船" : "Force him aboard",
-                        zh ? "沈砾会拦" : "Shen Li objects", zh), !submittingRollCall);
-                    ShowChoice(3, FormatYidaChoiceLabel(zh, ResolveEffectiveYidaChoice()), !submittingRollCall);
+                        zh ? "沈砾会拦" : "Shen Li objects", zh),
+                        !submittingRollCall && canBoardLiang);
+                    ShowChoice(3, FormatYidaChoiceLabel(zh, effectiveYidaChoice),
+                        !submittingRollCall && GetAvailableYidaChoices().Count > 1);
+                    if (taoJiPresent)
+                    {
+                        taoJiVesselButton.gameObject.SetActive(true);
+                        taoJiVesselButton.interactable = !submittingRollCall &&
+                            session.DockCapacity.HasMultipleTaoJiVesselAssignments;
+                        taoJiVesselLabel.text = FormatTaoJiVesselAssignmentLabel(
+                            zh, SelectedTaoJiVesselAssignment);
+                    }
                     if (!submittingRollCall)
                         RpgInputAdapter.KeepDialogFocus(canvasObject.transform, ReadingFocus(choiceButtons[0]));
                     break;
@@ -629,29 +661,81 @@ namespace Rpg.Runtime
                 RpgStoryArtResolver.ApplyPixelSprite(secondaryIcon, secondary);
         }
 
+        private List<M07YidaChoice> GetAvailableYidaChoices()
+        {
+            var options = new List<M07YidaChoice>();
+            if (session.CanTakeYidaAlong)
+                options.Add(M07YidaChoice.TakeAlong);
+            if (CanHandYidaToInspector)
+                options.Add(M07YidaChoice.HandToInspector);
+            options.Add(M07YidaChoice.LeaveBehind);
+            return options;
+        }
+
         private M07YidaChoice ResolveEffectiveYidaChoice()
         {
-            if (selectedYidaChoice == M07YidaChoice.HandToInspector && !CanHandYidaToInspector)
-                return M07YidaChoice.TakeAlong;
-            return selectedYidaChoice;
+            List<M07YidaChoice> options = GetAvailableYidaChoices();
+            return options.Contains(selectedYidaChoice) ? selectedYidaChoice : options[0];
         }
 
         private void CycleYidaChoice()
         {
-            M07YidaChoice current = ResolveEffectiveYidaChoice();
-            if (current == M07YidaChoice.TakeAlong)
+            List<M07YidaChoice> options = GetAvailableYidaChoices();
+            if (options.Count <= 1)
+                return;
+            int current = options.IndexOf(ResolveEffectiveYidaChoice());
+            selectedYidaChoice = options[(current + 1) % options.Count];
+        }
+
+        private List<M07TaoJiVesselAssignment> GetAvailableTaoJiVesselAssignments()
+        {
+            var options = new List<M07TaoJiVesselAssignment>();
+            M07AggregateDockCapacity capacity = session.DockCapacity;
+            if (!capacity.IsKnown)
             {
-                selectedYidaChoice = CanHandYidaToInspector
-                    ? M07YidaChoice.HandToInspector
-                    : M07YidaChoice.LeaveBehind;
+                options.Add(M07TaoJiVesselAssignment.PlayerVessel);
+                return options;
             }
-            else if (current == M07YidaChoice.HandToInspector)
+            if (capacity.CanAssignTaoJiToPlayerVessel)
+                options.Add(M07TaoJiVesselAssignment.PlayerVessel);
+            if (capacity.CanAssignTaoJiToReceiverVessel)
+                options.Add(M07TaoJiVesselAssignment.ReceiverVessel);
+            if (capacity.HasWaitingTaoJiOption)
+                options.Add(M07TaoJiVesselAssignment.WaitingNextRun);
+            if (options.Count == 0)
+                options.Add(M07TaoJiVesselAssignment.NotBoarded);
+            return options;
+        }
+
+        private void CycleTaoJiVesselAssignment()
+        {
+            if (disposed || IsDestroyedExternally() ||
+                session.Stage != M07ExtractionStage.DockRollCall || submittingRollCall)
+                return;
+            List<M07TaoJiVesselAssignment> options = GetAvailableTaoJiVesselAssignments();
+            if (options.Count <= 1)
+                return;
+            int current = options.IndexOf(SelectedTaoJiVesselAssignment);
+            SelectedTaoJiVesselAssignment = options[(current + 1 + options.Count) % options.Count];
+            taoJiVesselLabel.text = FormatTaoJiVesselAssignmentLabel(
+                RpgUiLocalization.Language == RpgUiLocalization.Chinese,
+                SelectedTaoJiVesselAssignment);
+            RpgInputAdapter.KeepDialogFocus(canvasObject.transform, ReadingFocus(taoJiVesselButton));
+        }
+
+        private static string FormatTaoJiVesselAssignmentLabel(
+            bool zh, M07TaoJiVesselAssignment assignment)
+        {
+            switch (assignment)
             {
-                selectedYidaChoice = M07YidaChoice.LeaveBehind;
-            }
-            else
-            {
-                selectedYidaChoice = M07YidaChoice.TakeAlong;
+                case M07TaoJiVesselAssignment.PlayerVessel:
+                    return zh ? "陶霁：本船（点击切换）" : "Tao Ji: Player vessel (switch)";
+                case M07TaoJiVesselAssignment.ReceiverVessel:
+                    return zh ? "陶霁：外港接应船（点击切换）" : "Tao Ji: Receiver vessel (switch)";
+                case M07TaoJiVesselAssignment.WaitingNextRun:
+                    return zh ? "陶霁：愿走，候下一班" : "Tao Ji: Willing; waiting for next run";
+                default:
+                    return zh ? "陶霁：未登船" : "Tao Ji: Not boarded";
             }
         }
 
@@ -736,6 +820,9 @@ namespace Rpg.Runtime
                     CycleYidaChoice();
                     choiceLabels[3].text = FormatYidaChoiceLabel(
                         RpgUiLocalization.Language == RpgUiLocalization.Chinese, ResolveEffectiveYidaChoice());
+                    bool canBoardLiang = session.CanBoardLiang(ResolveEffectiveYidaChoice());
+                    choiceButtons[1].interactable = !submittingRollCall && canBoardLiang;
+                    choiceButtons[2].interactable = !submittingRollCall && canBoardLiang;
                     RpgInputAdapter.KeepDialogFocus(canvasObject.transform, choiceButtons[3]);
                     return;
                 }
@@ -928,11 +1015,8 @@ namespace Rpg.Runtime
                     .Append("\n这一班 ").Append(session.BoardedFirstBatchCount).Append(" 人离岛，记作在途。");
                 if (session.LowerLevelEvacuatedCount > 0)
                     text.Append("撤到上层的五百人另记一页。");
-                text.Append('\n').Append(liang == M07LiangChoice.ForcedToBoard
-                    ? "梁伯名下，沈砾写的那行“本人不愿，被强带”还在；他坐在船尾，一路没同你说话。"
-                    : liang == M07LiangChoice.PersuadedToLeave
-                        ? "梁伯那一行写着：本人点头，上了船。"
-                        : "梁伯那一行写着：本人愿留，岛上有人给他留饭。");
+                foreach (M07NamedRescueManifestEntry entry in session.NamedRescueManifest)
+                    text.Append('\n').Append(FormatNamedManifestEntry(entry, zh));
                 text.Append("\n你把册子合上，抬头看海。下一班船要接谁，这本册子都记着。");
             }
             else
@@ -946,14 +1030,59 @@ namespace Rpg.Runtime
                     .Append(" people off the island, all marked in transit.");
                 if (session.LowerLevelEvacuatedCount > 0)
                     text.Append(" The five hundred moved up to the upper level get a page of their own.");
-                text.Append('\n').Append(liang == M07LiangChoice.ForcedToBoard
-                    ? "Beside Uncle Liang's name, the line Shen Li wrote, \"Unwilling, taken aboard by force,\" is still there. He sits at the stern and has not said a word to you all voyage."
-                    : liang == M07LiangChoice.PersuadedToLeave
-                        ? "Uncle Liang's line reads: Willing, went aboard."
-                        : "Uncle Liang's line reads: Staying by choice; someone on the island keeps a meal for him.");
+                foreach (M07NamedRescueManifestEntry entry in session.NamedRescueManifest)
+                    text.Append('\n').Append(FormatNamedManifestEntry(entry, zh));
                 text.Append("\nYou close the book and look up at the sea. Whoever the next boat must bring, this book remembers.");
             }
             return text.ToString();
+        }
+
+        private static string FormatNamedManifestEntry(
+            M07NamedRescueManifestEntry entry, bool zh)
+        {
+            switch (entry.Person)
+            {
+                case M07ManifestPerson.Liang:
+                    if (entry.WasTakenAgainstWill)
+                        return zh
+                            ? "梁伯名下，沈砾写的那行“本人不愿，被强带”还在；他坐在船尾，一路没同你说话。"
+                            : "Beside Uncle Liang's name, the line Shen Li wrote, \"Unwilling, taken aboard by force,\" is still there. He sits at the stern and has not said a word to you all voyage.";
+                    return entry.Status == M07ManifestStatus.Aboard
+                        ? (zh ? "梁伯那一行写着：本人点头，上了船。"
+                              : "Uncle Liang's line reads: Willing, went aboard.")
+                        : (zh ? "梁伯那一行写着：本人愿留，岛上有人给他留饭。"
+                              : "Uncle Liang's line reads: Staying by choice; someone on the island keeps a meal for him.");
+                case M07ManifestPerson.Oulin:
+                    return zh ? "欧林：随本船回航，已登船。"
+                        : "Oulin: aboard the player's vessel for the return voyage.";
+                case M07ManifestPerson.TaoJi:
+                    switch (entry.Destination)
+                    {
+                        case M07ManifestDestination.PlayerVessel:
+                            return zh ? "陶霁：随本船回航，已登船。"
+                                : "Tao Ji: aboard the player's vessel for the return voyage.";
+                        case M07ManifestDestination.ReceiverVessel:
+                            return zh ? "陶霁：随外港接应船回航，已登船。"
+                                : "Tao Ji: aboard the outer-harbor receiver vessel.";
+                        case M07ManifestDestination.NextRun:
+                            return zh ? "陶霁：本人愿走，候下一班。"
+                                : "Tao Ji: willing to go; waiting for the next run.";
+                        default:
+                            return zh ? "陶霁：未在跳板前找到，保留最后一次核实的线索。"
+                                : "Tao Ji: not found at the gangway; her last verified lead remains on the roster.";
+                    }
+                case M07ManifestPerson.XiaoqiSeventyTwo:
+                    return zh ? "小七（七十二）：随本船回航，已登船。"
+                        : "Xiaoqi (No. 72): aboard the player's vessel for the return voyage.";
+                case M07ManifestPerson.ShenLi:
+                    return zh ? "沈砾：随本船回航。"
+                        : "Shen Li: aboard the player's vessel for the return voyage.";
+                case M07ManifestPerson.AYuan:
+                    return zh ? "阿鸢：随本船回航。"
+                        : "A Yuan: aboard the player's vessel.";
+                default:
+                    throw new ArgumentOutOfRangeException(nameof(entry));
+            }
         }
 
         private bool IsDestroyedExternally()
@@ -969,7 +1098,8 @@ namespace Rpg.Runtime
             if (canvasObject == null || panel == null || panelBorder == null ||
                 panelBacking == null || pager == null || pager.NextButton == null ||
                 nextLabel == null || heading == null || body == null ||
-                advanceButton == null || advanceLabel == null)
+                advanceButton == null || advanceLabel == null ||
+                taoJiVesselButton == null || taoJiVesselLabel == null)
                 return true;
             for (int i = 0; i < choiceButtons.Length; i++)
             {
@@ -989,6 +1119,7 @@ namespace Rpg.Runtime
             showingLiangForceResult = false;
             RpgUiLocalization.Changed -= Refresh;
             if (advanceButton != null) advanceButton.onClick.RemoveAllListeners();
+            if (taoJiVesselButton != null) taoJiVesselButton.onClick.RemoveAllListeners();
             for (int i = 0; i < choiceButtons.Length; i++)
             {
                 if (choiceButtons[i] != null)
