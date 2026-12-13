@@ -13,6 +13,8 @@ namespace Rpg.Runtime
     // Fields, nested state and Unity lifecycle live in WhitewaterPrelude.cs.
     public sealed partial class WhitewaterPrelude
     {
+        private Vector3 preBattlePlayerScale;
+
         private void BeginWhitewaterDefense()
         {
             if (phase != 16 || defenseStarted || defenseWon)
@@ -34,9 +36,18 @@ namespace Rpg.Runtime
             }
 
             SetDefenseOverlayHidden(true);
+            // The last walk to Shen Li can face either way. All the battle
+            // frames face right on the sheet, but the spearmen are on the left.
+            preBattlePlayerScale = marker.localScale;
+            marker.localScale = new Vector3(-1f, 1f, 1f);
             // Keep the cable and both fighters on-screen in a narrow window.
             FitDefenseStage();
             PresentDefenseIdle();
+            if (crossingWorld != null)
+            {
+                crossingWorld.Sync();
+                crossingWorld.HoldBattleFocus = true;
+            }
             SetNarrationCopy("s00.defense.narration");
             instructions.text = Copy("s00.defense.prompt");
         }
@@ -59,6 +70,7 @@ namespace Rpg.Runtime
                 RpgUiTheme.FitReferenceArea(stageScaler);
             if (playerFigure != null)
             {
+                marker.localScale = preBattlePlayerScale;
                 playerFigure.color = Color.white;
                 RpgStoryArtResolver.ApplyPixelSprite(playerFigure, art?.FerryGuideIdle);
             }
@@ -83,6 +95,28 @@ namespace Rpg.Runtime
         public static string DefenseFigureName(int enemyIndex) =>
             "S00 far-bank approaching figure " + DefenseFigureIndex(enemyIndex);
 
+        private static Vector2 SpearmanPost(int enemyIndex)
+        {
+            int figure = DefenseFigureIndex(enemyIndex);
+            int rank = DefenseFigureCount - 1 - figure;
+            return DefenseEnemyFront + new Vector2(-25f * rank, rank == 0 ? 0f : 5f * (figure + 1));
+        }
+
+        // The slash frame holds contact. Only the recovery frame travels
+        // back, even if ORK has already advanced the cursor to the next foe.
+        public static Vector2 HeroDefensePosition(int target, float reach, bool stepAround = false)
+        {
+            Vector2 post = SpearmanPost(target);
+            // Rear ranks are reflected down the deck by WhitewaterCrossingWorld.
+            // Leave 18 stage units for the blade and 6 for the victim's recoil.
+            var contact = new Vector2(post.x + 18f, DefenseHeroPost.y - (post.y - DefenseEnemyFront.y));
+            // A standing neighbour occupies the normal landing spot. Pass
+            // on the near side of the deck so he cannot hide the hero.
+            if (stepAround)
+                contact = new Vector2(post.x + 12f, DefenseEnemyFront.y - 19f);
+            return Vector2.Lerp(DefenseHeroPost, contact, Mathf.SmoothStep(0f, 1f, reach / DefenseContactReach));
+        }
+
         private void PresentDefenseIdle()
         {
             var none = new float[DefenseFigureCount];
@@ -96,15 +130,17 @@ namespace Rpg.Runtime
         // falls on its own.
         internal void PresentDefenseExchange(float heroReach, bool guarding, bool heroHit,
             bool heroDefeated, IReadOnlyList<float> enemyReach, IReadOnlyList<bool> enemyHit,
-            IReadOnlyList<bool> enemyDefeated)
+            IReadOnlyList<bool> enemyDefeated, int strikeTarget = 0)
         {
             if (playerFigure == null)
                 return;
 
             FitDefenseStage();
-            float gap = DefenseHeroPost.x - DefenseEnemyFront.x;
-            float heroX = DefenseHeroPost.x - (gap - 24f) * heroReach + (heroHit ? 6f : 0f);
-            marker.anchoredPosition = new Vector2(Mathf.Round(heroX), DefenseHeroPost.y);
+            bool stepAround = strikeTarget > 0 && enemyDefeated != null &&
+                strikeTarget <= enemyDefeated.Count && !enemyDefeated[strikeTarget - 1];
+            Vector2 position = HeroDefensePosition(strikeTarget, heroReach, stepAround);
+            marker.anchoredPosition = new Vector2(Mathf.Round(position.x) + (heroHit ? 6f : 0f),
+                Mathf.Round(position.y));
             playerFigure.color = heroHit ? DefenseImpactTint : Color.white;
             SetDefensePose(playerFigure, HeroDefensePose(art, heroReach, guarding, heroHit), !heroDefeated);
 
@@ -115,12 +151,10 @@ namespace Rpg.Runtime
                 float reach = enemyReach != null && enemyIndex < enemyReach.Count ? enemyReach[enemyIndex] : 0f;
                 bool hit = enemyHit != null && enemyIndex < enemyHit.Count && enemyHit[enemyIndex];
                 bool down = enemyDefeated != null && enemyIndex < enemyDefeated.Count && enemyDefeated[enemyIndex];
-                bool front = figureIndex == DefenseFigureCount - 1;
-                float restX = DefenseEnemyFront.x - 25f * (DefenseFigureCount - 1 - figureIndex);
+                Vector2 post = SpearmanPost(enemyIndex);
                 float lungeTo = DefenseHeroPost.x - 24f;
-                float x = restX + (lungeTo - restX) * reach - (hit ? 6f : 0f);
-                enemy.rectTransform.anchoredPosition = new Vector2(Mathf.Round(x),
-                    DefenseEnemyFront.y + (front ? 0f : 5f * (figureIndex + 1)));
+                float x = Mathf.Lerp(post.x, lungeTo, reach) - (hit ? 6f : 0f);
+                enemy.rectTransform.anchoredPosition = new Vector2(Mathf.Round(x), post.y);
                 enemy.color = hit ? DefenseImpactTint : Color.white;
                 SetDefensePose(enemy, EnemyDefensePose(art, reach, hit), !down);
             }

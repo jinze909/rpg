@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 namespace Rpg.Runtime
@@ -30,6 +31,8 @@ namespace Rpg.Runtime
     public sealed class WhitewaterDefenseIntentMarkers
     {
         public const string PlateNamePrefix = "S00 intent marker ";
+        public const string PickNamePrefix = "S00 pick spearman ";
+        public const string CursorName = "S00 attack target";
         public const int FontSize = 12;
         public const float PlateHeight = 18f;
         /// <summary>Canvas units between a figure's head and the plate.</summary>
@@ -66,9 +69,11 @@ namespace Rpg.Runtime
         private readonly Vector2[] sizes;
         private readonly bool[] shown;
         private readonly Rect[] figures;
+        private readonly RectTransform[] picks;
+        private readonly RectTransform cursor;
         private int figureCount;
 
-        public WhitewaterDefenseIntentMarkers(Transform hudRoot, int count)
+        public WhitewaterDefenseIntentMarkers(Transform hudRoot, int count, System.Action<int> select = null)
         {
             plates = new Plate[count];
             placed = new Rect[count];
@@ -78,6 +83,37 @@ namespace Rpg.Runtime
             figures = new Rect[count + 1];
             for (int i = 0; i < count; i++)
                 plates[i] = CreatePlate(hudRoot, i);
+            if (select == null)
+                return;
+
+            // Keep the plates passive. Only the projected bodies take clicks,
+            // with no extra Selectables in controller navigation.
+            picks = new RectTransform[count];
+            for (int i = 0; i < count; i++)
+                picks[i] = CreatePick(hudRoot, i, select);
+            var arrow = new GameObject(CursorName, typeof(RectTransform), typeof(Image)).GetComponent<Image>();
+            cursor = arrow.rectTransform;
+            cursor.SetParent(hudRoot, false);
+            arrow.sprite = RpgLiveUiArtSkinOverhaul.FocusArrow;
+            arrow.raycastTarget = false;
+            cursor.localRotation = Quaternion.Euler(0f, 0f, 90f);
+            cursor.gameObject.SetActive(false);
+        }
+
+        private static RectTransform CreatePick(Transform parent, int index, System.Action<int> select)
+        {
+            var go = new GameObject(PickNamePrefix + index, typeof(RectTransform), typeof(Image), typeof(EventTrigger));
+            go.transform.SetParent(parent, false);
+            go.GetComponent<Image>().color = Color.clear;
+            var click = new EventTrigger.Entry { eventID = EventTriggerType.PointerClick };
+            click.callback.AddListener(data =>
+            {
+                if (data is PointerEventData pointer && pointer.button == PointerEventData.InputButton.Left)
+                    select(index);
+            });
+            go.GetComponent<EventTrigger>().triggers.Add(click);
+            go.SetActive(false);
+            return (RectTransform)go.transform;
         }
 
         public int Count => plates.Length;
@@ -111,6 +147,12 @@ namespace Rpg.Runtime
             foreach (Plate plate in plates)
                 if (plate?.Rect != null && plate.Rect.gameObject.activeSelf)
                     plate.Rect.gameObject.SetActive(false);
+            if (cursor != null)
+                cursor.gameObject.SetActive(false);
+            if (picks != null)
+                foreach (RectTransform pick in picks)
+                    if (pick != null)
+                        pick.gameObject.SetActive(false);
         }
 
         public void RefreshFont(Font font)
@@ -133,7 +175,7 @@ namespace Rpg.Runtime
         /// </summary>
         public void Sync(Camera camera, Vector2 canvasSize, S00TutorialFigureAnchor? hero,
             S00TutorialFigureAnchor?[] enemies, string[] texts, S00IntentMarkerStyle[] styles,
-            bool[] acting, float now, float scale = 1f)
+            bool[] acting, float now, float scale = 1f, bool picking = false, int target = -1)
         {
             if (float.IsNaN(scale) || scale < 1f)
                 scale = 1f;
@@ -158,6 +200,20 @@ namespace Rpg.Runtime
                     string.IsNullOrEmpty(texts[i]))
                     continue;
                 shown[i] = true;
+                if (picking && picks != null)
+                {
+                    picks[i].anchoredPosition = figure.center;
+                    picks[i].sizeDelta = figure.size;
+                    if (i == target)
+                    {
+                        // The same seven-pixel cursor as the focused command,
+                        // below the feet so it never covers a face or warning.
+                        float size = 7f * Mathf.Round(3f * scale);
+                        cursor.sizeDelta = new Vector2(size, size);
+                        cursor.anchoredPosition = new Vector2(Mathf.Round(figure.center.x),
+                            Mathf.Round(figure.yMin - size * 0.5f));
+                    }
+                }
                 if (plate.Label.text != texts[i])
                     plate.Label.text = texts[i];
                 bool warning = styles[i] == S00IntentMarkerStyle.Warning;
@@ -169,8 +225,13 @@ namespace Rpg.Runtime
 
             LayOut(figures, figureCount, heads, sizes, shown, placed);
 
+            bool showCursor = picking && target >= 0 && target < shown.Length && shown[target];
+            if (cursor != null && cursor.gameObject.activeSelf != showCursor)
+                cursor.gameObject.SetActive(showCursor);
             for (int i = 0; i < plates.Length; i++)
             {
+                if (picks != null && picks[i].gameObject.activeSelf != (picking && shown[i]))
+                    picks[i].gameObject.SetActive(picking && shown[i]);
                 Plate plate = plates[i];
                 if (plate?.Rect == null)
                     continue;

@@ -272,6 +272,15 @@ namespace Rpg.Runtime
             return image;
         }
 
+        internal static Sprite FocusArrow
+        {
+            get
+            {
+                EnsureSprites();
+                return cursorSprite;
+            }
+        }
+
         internal static void EnsureSprites()
         {
             if (buttonFillSprite != null && buttonRimSprite != null &&
