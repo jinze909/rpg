@@ -348,6 +348,10 @@ namespace Rpg.Tests.Editor
                     var summary = modal.Find("SummaryLabel").GetComponent<UnityEngine.UI.Text>();
                     var rows = modal.Find("DistrictAndMilestoneRows").GetComponent<RectTransform>();
 
+                    // Verify the initial desktop arrangement before switching aspect ratios.
+                    panel.LayoutForViewportAspect(16f / 9f);
+                    AssertLandscapeCartographyLayout(canvas, modal, header, reputation, tabs, summary, rows);
+
                     // Current region (7 rows + Sworn title) in narrow portrait (320x800).
                     panel.LayoutForViewportAspect(320f / 800f);
                     Assert.AreEqual(new Vector2(920f, 1520f), modal.sizeDelta);
@@ -370,6 +374,7 @@ namespace Rpg.Tests.Editor
                     Assert.AreEqual(new Vector2(900f, 510f), modal.sizeDelta);
                     Assert.AreEqual(18, header.fontSize);
                     Assert.AreEqual(16, summary.fontSize);
+                    AssertLandscapeCartographyLayout(canvas, modal, header, reputation, tabs, summary, rows);
                     foreach (var text in canvas.GetComponentsInChildren<UnityEngine.UI.Text>())
                     {
                         Assert.GreaterOrEqual(text.fontSize, 16, text.name);
@@ -381,6 +386,47 @@ namespace Rpg.Tests.Editor
             finally
             {
                 UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        private static void AssertLandscapeCartographyLayout(
+            Canvas canvas,
+            RectTransform modal,
+            UnityEngine.UI.Text header,
+            UnityEngine.UI.Text reputation,
+            RectTransform tabs,
+            UnityEngine.UI.Text summary,
+            RectTransform rows)
+        {
+            Canvas.ForceUpdateCanvases();
+            Rect modalRect = modal.rect;
+            var regions = new[] { header.rectTransform, reputation.rectTransform, tabs, summary.rectTransform, rows };
+            var bounds = new Bounds[regions.Length];
+            for (int i = 0; i < regions.Length; i++)
+            {
+                bounds[i] = RectTransformUtility.CalculateRelativeRectTransformBounds(modal, regions[i]);
+                Assert.IsTrue(modalRect.Contains(bounds[i].min, true) && modalRect.Contains(bounds[i].max, true),
+                    regions[i].name + " must stay inside landscape modal.");
+                for (int j = 0; j < i; j++)
+                    Assert.IsFalse(bounds[i].Intersects(bounds[j]),
+                        regions[i].name + " overlaps " + regions[j].name);
+            }
+
+            foreach (Transform child in rows)
+            {
+                if (!child.gameObject.activeInHierarchy)
+                    continue;
+                var rect = child.GetComponent<RectTransform>();
+                Assert.GreaterOrEqual(rect.anchoredPosition.y - rect.rect.height,
+                    -rows.rect.height - 0.1f, child.name);
+            }
+
+            foreach (var text in canvas.GetComponentsInChildren<UnityEngine.UI.Text>())
+            {
+                Assert.GreaterOrEqual(text.fontSize, 16, text.name + " landscape font too small.");
+                Assert.IsFalse(text.resizeTextForBestFit, text.name + " must not silently shrink text.");
+                Assert.LessOrEqual(text.preferredHeight, text.rectTransform.rect.height + 1f,
+                    text.name + " clips wrapped text in landscape.");
             }
         }
 
