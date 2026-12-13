@@ -42,6 +42,10 @@ namespace Rpg.Runtime
         }
 
         public RpgCampaignMapHud Hud { get; }
+        /// <summary>Interact away from a stop leaves the road (the ledger can
+        /// send the player out again). A road that cannot be walked again
+        /// leaves only through its Return button.</summary>
+        internal bool LeaveOnInteract { get; set; } = true;
         public Vector2 Position => walker.Position;
         public bool AtFerry => AtStop(FerryStop);
         public bool AtWhiteReedTroupe => AtStop(TroupeStop);
@@ -253,7 +257,7 @@ namespace Rpg.Runtime
             if (frame.InteractPressed)
             {
                 if (Hud.InvestigateButton.isActiveAndEnabled) Investigate();
-                else Leave();
+                else if (LeaveOnInteract) Leave();
                 return;
             }
             string wasAt = CurrentTrigger;

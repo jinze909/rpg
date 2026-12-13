@@ -226,6 +226,10 @@ namespace Rpg.Tests.Editor
                 ContinueFromPause(opening);
                 Assert.That(RpgInputAdapter.IsWorldMapContextActive, Is.True);
                 Assert.That(detour.Map, Is.SameAs(map), "Pausing does not leave the road.");
+                map.ProcessInputFrame(new RpgMapInputFrame { InteractPressed = true }, 0.016f);
+                Assert.That(opening.ActiveWhiteReedDetour, Is.SameAs(detour),
+                    "A stray Interact off the stage door does not miss the show; only Return leaves.");
+                Assert.That(detour.Map, Is.SameAs(map));
 
                 // The south bridge, west past the ferry's side, then up into the alcove.
                 WalkUntil(map, new RpgMapInputFrame { Move = Vector2.down }, () => route.Position.y <= 15.6f, 2f);

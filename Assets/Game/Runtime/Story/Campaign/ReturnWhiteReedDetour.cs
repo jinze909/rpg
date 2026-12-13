@@ -80,6 +80,9 @@ namespace Rpg.Runtime
                 Map = root.AddComponent<RpgMapPlayModeController>();
                 // The road starts at the Linchao end: the ferry is not a stop yet.
                 Map.InitializeCampaign(0, GoOn);
+                // Missing the show is final: a stray Interact on the road
+                // must not leave it. Only Return does.
+                Map.CampaignRoute.LeaveOnInteract = false;
                 Map.CampaignRoute.BindStop(RpgCampaignRoute.TroupeStop,
                     "st01.white_reed.map_label", CanEnterBackstage, OpenBackstage);
             }
@@ -121,6 +124,30 @@ namespace Rpg.Runtime
             finished = null;
             Dispose();
             next?.Invoke();
+        }
+
+        /// <summary>The playbill or the road was destroyed from outside:
+        /// go on to M03 rather than leave the opening waiting on nothing.</summary>
+        internal void GoOnIfLost()
+        {
+            if (!disposed && Card == null && Map == null)
+                GoOn();
+        }
+
+        /// <summary>Teardown of the owning opening: its children are being
+        /// destroyed with it, so drop the road and its root without
+        /// deactivating or destroying them here.</summary>
+        internal void Abandon()
+        {
+            if (disposed) return;
+            disposed = true;
+            finished = null;
+            WalkingWest = null;
+            card?.Dispose();
+            card = null;
+            regional.Dispose();
+            Map = null;
+            root = null;
         }
 
         internal void LayoutForViewportAspect(float aspect) => Card?.LayoutForViewportAspect(aspect);

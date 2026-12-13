@@ -1295,6 +1295,7 @@ namespace Rpg.Runtime
             harborVisit?.Tick(aspect);
             if (qiQueNightPending)
                 OpenQiQueNightWhenReady();
+            whiteReed?.GoOnIfLost();
             if (luJunPending)
                 OpenLuJunWhenReady();
             RecoverLostCampWalk();
@@ -1343,7 +1344,7 @@ namespace Rpg.Runtime
             qiQueWalkDebt = null;
             harborVisit?.Dispose();
             qiQueNight?.Dispose();
-            whiteReed?.Dispose();
+            whiteReed?.Abandon();
             whiteReed = null;
             luJun?.Dispose();
             xiaodouFarewell?.Dispose();
