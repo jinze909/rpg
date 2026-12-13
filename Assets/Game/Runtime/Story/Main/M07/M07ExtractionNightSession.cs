@@ -295,11 +295,14 @@ namespace Rpg.Runtime
                 (liangChoice != M07LiangChoice.StayOnIsland && !CanBoardLiang(yidaChoice)))
                 return false;
 
-            // The vessel selector is hidden when Tao Ji is not at the gangway.
-            // Ignore any stale default selection rather than saving her aboard.
+            // A stale vessel selection must not mark Tao Ji as boarded.
+            // Preserve the explicit wait-next-run choice, which is also a
+            // valid non-boarded outcome.
             M07TaoJiVesselAssignment? committedTaoJiAssignment = taoJiRescued
                 ? taoJiVesselAssignment
-                : M07TaoJiVesselAssignment.NotBoarded;
+                : taoJiVesselAssignment == M07TaoJiVesselAssignment.WaitingNextRun
+                    ? M07TaoJiVesselAssignment.WaitingNextRun
+                    : M07TaoJiVesselAssignment.NotBoarded;
             var record = new M07ExtractionRecord(
                 ExecutedRoute.Value,
                 PumpState,

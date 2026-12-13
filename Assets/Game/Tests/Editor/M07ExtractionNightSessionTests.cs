@@ -356,6 +356,36 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void TaoJiWaitingForNextRunSurvivesNonBoardedNormalization()
+        {
+            var values = new Dictionary<string, int>();
+            SeedVerifiedM06(values, M06RescuePlan.CargoCover,
+                readyRescueBerths: 6, receiverVesselReadyBerths: 0);
+            Func<string, int> read = Reader(values);
+            Action<string, int> write = (key, value) => values[key] = value;
+
+            Assert.That(M07ExtractionNightSession.TryCreateFromSavedFacts(read,
+                out M07ExtractionNightSession session), Is.True);
+            Assert.That(session.DockCapacity.HasWaitingTaoJiOption, Is.True);
+            session.ExecuteRoute(blockedInField: false, boardedFirstBatchCount: 220);
+            session.AdvanceTunnelOpening();
+            session.ResolveRusConfrontation(M07RusFate.Fled, M07LedgerState.Preserved);
+            session.AdvanceReturnLettersCheck();
+
+            Assert.That(session.TryCompleteDockRollCall(
+                M07LiangChoice.StayOnIsland,
+                M07YidaChoice.LeaveBehind,
+                taoJiRescued: false,
+                read, write,
+                M07TaoJiVesselAssignment.WaitingNextRun), Is.True);
+            Assert.That(M07ExtractionFacts.TryRead(read, out M07ExtractionRecord? saved), Is.True);
+            Assert.That(saved.HasValue, Is.True);
+            Assert.That(saved.Value.TaoJiRescued, Is.False);
+            Assert.That(saved.Value.TaoJiVesselAssignment,
+                Is.EqualTo(M07TaoJiVesselAssignment.WaitingNextRun));
+        }
+
+        [Test]
         public void BlockedPlanPivotsToFallbackWithStackedCostsAndRetryableSave()
         {
             var values = new Dictionary<string, int>();
