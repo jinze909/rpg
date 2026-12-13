@@ -96,15 +96,6 @@
 - 手机竖屏字号（2026-12-12）。竖屏 320×800 下 S00 与 M00 的逻辑画布是 960×2400，字只有三分之一大小。现在宽高比不超过 0.60 时（与 M12、M01 的手机判断相同），S00 的旁白、提示、三个回答、继续按钮、章节牌、「返回入口」「跳到临潮纪念日」和对话翻页键「▼ 1/5」都用 30 号字（标题 40 号），对话框贴底、回答排在框上方；M00 纪念广场的故事框、名牌、旁白、舞台台词、选项、章节卡和右上角目标牌也用 30 号字（标题 40 号，操作提示 24 号），故事框不压广场人物。横屏与平板竖屏保持原样。同时修了两个顺带发现的问题：S00 章节牌的底色块不跟着边框缩放，横屏和竖屏都多出一道框（现在只有一道）；竖屏 30 号的「▼ 1/5」比按钮内高还高，被 Unity 整行截掉，按钮看起来是空的。测试：`WhitewaterPreludeTests.S00PhoneLayoutGivesEveryControlRoomFor30ptType`、`WhitewaterRescueChoiceInputTests` 的竖屏字号与翻页键文字断言、`M00MemorialSquareTests` 的 `AssertPhoneHud`；截图 `s00-phone-roll-call-answers-{en,zh}`、`s00-replay-corner-controls-{en,zh}-portrait`、`m00-memorial-square-choices-phone`、`m00-objective-screen-corner-{en,zh}-portrait` 都打开看过。M00 #2543 合入 `2b122c98`（候选 `e1385a95`，[Run 49024566894](https://github.com/jinze909/rpg/actions/runs/49024566894)），S00 #2542 合入 `cb98afbd`（候选 `76eaa879`，[Run 49024589648](https://github.com/jinze909/rpg/actions/runs/49024589648)）；两次都是验证期间 dev 又前进，按规则用合并提交落地。
 - 未做。界面缩放与字号设置（这次只记录，没有做），以及 1440p（2.67 倍）等非整数倍下的像素字体笔画均匀性。手机竖屏下 S00 与 M00 的暂停面板、世界里的人名与地名标签仍是原大小（三分之一），这次没改。另：S00 进行中切换语言时，只有「返回入口」和「跳到临潮纪念日」两个按钮立即换字，章节牌和当前这句旁白要到重新进入 S00 才换（截图里中文版因此改为切换语言后重新打开 S00 再拍）。S00 对话框的继续按钮在被选中时，界面皮肤的菱形光标压在按钮文字「▼ 1/5」的三角上，看起来像「▶▼」，属于皮肤光标与按钮文字的间距问题，未改。
 
-## DISPLAY-002 · 舞台场景剧情截图的像素发软，玩家画面不受影响（2026-12-13）
-
-- 类型与状态。截图工具缺陷，不是玩家画面问题（2026-12-13 确认）。
-- 证据。[Run 49062004117](https://github.com/jinze909/rpg/actions/runs/49062004117)（`601e117b`）的 960×540 剧情截图里，按 3×3 像素块统计“块内颜色一致”的比例：M04 码头、M05 赤盐港、M06 矿营约 0.95–0.98（整数倍放大、边缘锐利）；走 `RpgStageWorld` 的临潮与 S00 场景只有 0.11–0.36（如 `m00-linchao-stage-overview`、`m02-linchao-expanded-*`、`s00-world-bridge-overview`），边缘出现 7 个屏幕像素的渐变，更接近双线性插值。两类截图走不同的截取路径：舞台场景用 `RpgFrameCapture.CaptureWorldWithCanvas`（停用 Pixel Perfect、直接按 3 倍正交尺寸渲染到 960×540 RT），M04–M06 用各自的 GameView 截取。贴图、图集和运行时切图都是 Point 过滤，管线 MSAA 关闭、渲染缩放 1。
-- 对照。同一次运行里，开着 Pixel Perfect 截取的舞台场景是锐利的：`RpgFrameCapture.CaptureWorldWithNativePixelCrop` 截的 M02 夜访齐雀 `m02-qi-que-night-native-landscape-640x360`（2 倍）按 2×2 块统计为 0.97，竖屏 `m02-qi-que-night-native-fill-320x800`（1 倍）为 0.98。所以发软多半出在 `CaptureWorldWithCanvas` 停用 Pixel Perfect 后的渲染，而不是舞台本身；临潮白天场景还没有开着 Pixel Perfect 的截图可对照。
-- 影响。如果玩家画面也是这样，临潮（M00–M02、M08）和 S00 的像素画会比 M04–M06 糊，违背 M8 像素风。
-- 确认。[PR #2601](https://github.com/jinze909/rpg/pull/2601)（P0 [Run 49068618888](https://github.com/jinze909/rpg/actions/runs/49068618888) 在 `990e5b19` 通过，合入 `cb45331e`）在同一测试里把白天临潮同一视角再用 `CaptureWorldWithNativePixelCrop` 截一张：`m00-linchao-stage-overview-native` 为 0.99，旧路径的 `m00-linchao-stage-overview` 为 0.17。开着 Pixel Perfect 时舞台像素锐利。
-- 下一步。改 `CaptureWorldWithCanvas`，不再停用 Pixel Perfect，让剧情截图和玩家看到的一样锐利；在此之前，判断舞台画质只看 `*-native` 截图。`RpgStageWorld.cs`、`RpgStageWalk.cs` 当时由其他会话在改，本线程未动。
-
 ## STORY-VOICE-002 · 终章结算画面玩家看不到
 
 - 类型与状态。表现缺口，已修复并验收（M16 #1994 合入 `0f19314397d84ca23c163c033ebf3ef504363936`；M15 #2053 合入 `f4ecd29e58442b639c4f941809230ad02c164545`）。
