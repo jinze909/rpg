@@ -207,6 +207,50 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void DecoyNarrationChangesOnlyAfterConfirmedDefeatAndRefreshesInBothLanguages()
+        {
+            var root = new GameObject("RC04 decoy narration");
+            var session = AfterListening();
+            string language = RpgUiLocalization.Language;
+            RC04ReefResolutionView view = null;
+            try
+            {
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                view = new RC04ReefResolutionView(root.transform, session,
+                    _ => false, _ => throw new InvalidOperationException("No decision was submitted"));
+                const string readyEn = "lie in wait behind the rocks";
+                const string verifiedEn = "the voice in the fog breaks off";
+                const string readyZh = "等那个声音追过来";
+                const string verifiedZh = "雾里那个声音断了";
+
+                Assert.That(view.Story.text, Does.Not.Contain(readyEn).And.Not.Contain(verifiedEn));
+                Assert.That(session.TryPrepareConsentedDecoyAmbush(true, true, true, true), Is.True);
+                view.Refresh();
+                Assert.That(view.Story.text, Does.Contain(readyEn).And.Not.Contain(verifiedEn));
+
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                Assert.That(view.Story.text, Does.Contain(readyZh).And.Not.Contain(verifiedZh));
+                Assert.That(session.TryConfirmDecoyBeastDefeat(false), Is.False);
+                view.Refresh();
+                Assert.That(view.Story.text, Does.Contain(readyZh).And.Not.Contain(verifiedZh));
+
+                Assert.That(session.TryConfirmDecoyBeastDefeat(true), Is.True);
+                view.Refresh();
+                Assert.That(view.Story.text, Does.Contain(verifiedZh).And.Not.Contain(readyZh));
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                Assert.That(view.Story.text, Does.Contain(verifiedEn).And.Not.Contain(readyEn));
+                Assert.That(session.IsResolved, Is.False);
+                Assert.That(view.ResolutionDelivered, Is.False);
+            }
+            finally
+            {
+                view?.Dispose();
+                RpgUiLocalization.SetLanguage(language);
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
         public void LocalizationSafeAreaAndDisposalLeaveTheSessionUntouched()
         {
             var root = new GameObject("RC04 resolution view locale");

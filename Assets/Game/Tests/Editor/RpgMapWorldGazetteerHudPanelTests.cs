@@ -12,19 +12,37 @@ namespace Rpg.Tests.Editor
         public void GazetteerMovesFocusIntoItsModalAndRestoresOnlyAnAvailableLauncher()
         {
             var root = new GameObject("GazetteerFocus");
-            EventSystem previous = EventSystem.current;
-            var events = root.AddComponent<EventSystem>();
-            EventSystem.current = events;
+            var events = EventSystem.current;
+            GameObject eventObject = null;
+            GameObject previousSelection = events != null ? events.currentSelectedGameObject : null;
+            bool manuallyRegistered = false;
             var launcher = new GameObject("Map Gazetteer Launcher", typeof(RectTransform), typeof(Button));
             launcher.transform.SetParent(root.transform, false);
             var outside = new GameObject("Outside control", typeof(RectTransform), typeof(Button));
             outside.transform.SetParent(root.transform, false);
             try
             {
+                if (events == null)
+                {
+                    eventObject = new GameObject("GazetteerFocusEvents", typeof(EventSystem));
+                    events = eventObject.GetComponent<EventSystem>();
+                    // Like the beacon modal regression, register through the
+                    // actual lifecycle if Edit Mode did not dispatch OnEnable.
+                    if (EventSystem.current == null)
+                    {
+                        typeof(EventSystem).GetMethod("OnEnable",
+                            System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)
+                            .Invoke(events, null);
+                        manuallyRegistered = true;
+                    }
+                }
+                Assert.That(EventSystem.current, Is.SameAs(events),
+                    "The test must drive the EventSystem the modal reads, not an unregistered component.");
                 using (var boot = new RpgMapSceneBootstrapper(initialMapId: RpgWorldMapId.EchoWell,
                     overrideTileSlices: new Sprite[] { null }))
                 using (var panel = new RpgMapWorldGazetteerHudPanel(root.transform, boot))
                 {
+                    Assert.That(EventSystem.current, Is.SameAs(events));
                     var modal = root.transform.Find("MapWorldGazetteerHudPanel/GazetteerModalBox");
                     var overview = modal.Find("Tab_RegionOverview").gameObject;
                     var search = modal.Find("Tab_SearchResults").gameObject;
@@ -37,7 +55,9 @@ namespace Rpg.Tests.Editor
                     Assert.IsTrue(panel.Show());
                     Assert.AreSame(search, events.currentSelectedGameObject,
                         "A refresh while opened must not steal in-panel focus.");
-                    close.onClick.Invoke();
+                    events.SetSelectedGameObject(close.gameObject);
+                    ExecuteEvents.Execute(close.gameObject, new BaseEventData(events), ExecuteEvents.submitHandler);
+                    Assert.IsFalse(panel.IsVisible);
                     Assert.AreSame(launcher, events.currentSelectedGameObject);
 
                     Assert.IsTrue(panel.Show(RpgMapGazetteerHudTab.SearchResults));
@@ -60,9 +80,15 @@ namespace Rpg.Tests.Editor
             }
             finally
             {
+                if (events != null && EventSystem.current == events)
+                    events.SetSelectedGameObject(previousSelection);
+                if (manuallyRegistered && events != null)
+                    typeof(EventSystem).GetMethod("OnDisable",
+                        System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)
+                        .Invoke(events, null);
+                if (eventObject != null)
+                    Object.DestroyImmediate(eventObject);
                 Object.DestroyImmediate(root);
-                if (previous != null && previous.isActiveAndEnabled)
-                    EventSystem.current = previous;
             }
         }
 

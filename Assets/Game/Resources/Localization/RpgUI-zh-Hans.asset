@@ -10662,6 +10662,22 @@ MonoBehaviour:
     m_Localized: "完善停泵方案依据"
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955270000
+    m_Localized: "修船匠在告示栏旁。先按报价结清加铺两张窄铺的费用，再去找祁雀。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270001
+    m_Localized: "修船匠报价。按 {0}／手柄 A 查看并结清工钱。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270002
+    m_Localized: "修船匠报价 · 加铺两张窄铺"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270003
+    m_Localized: "修船匠报出了加铺两张窄铺的工钱。沈砾这趟已分头行动，这笔修理费由你按报价结清。按“继续”确认。"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
