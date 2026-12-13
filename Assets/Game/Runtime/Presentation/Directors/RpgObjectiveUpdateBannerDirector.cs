@@ -292,21 +292,20 @@ namespace Rpg.Runtime
 
         public static void ResolveBannerStyle(ObjectiveBannerKind kind, out string tag, out Color accentColor)
         {
-            bool chinese = RpgUiLocalization.Language == RpgUiLocalization.Chinese;
             switch (kind)
             {
                 case ObjectiveBannerKind.ClueDiscovered:
-                    tag = chinese ? "新线索" : "CLUE";
+                    tag = RpgUiLocalization.Get("fx.objective_banner.clue");
                     accentColor = new Color(0.56f, 0.86f, 1.00f, 1f);
                     break;
 
                 case ObjectiveBannerKind.ObjectiveCompleted:
-                    tag = chinese ? "目标达成" : "COMPLETE";
+                    tag = RpgUiLocalization.Get("fx.objective_banner.complete");
                     accentColor = new Color(0.46f, 0.92f, 0.64f, 1f);
                     break;
 
                 default:
-                    tag = chinese ? "目标更新" : "OBJECTIVE";
+                    tag = RpgUiLocalization.Get("fx.objective_banner.objective");
                     accentColor = new Color(0.94f, 0.78f, 0.42f, 1f);
                     break;
             }

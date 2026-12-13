@@ -202,30 +202,29 @@ namespace Rpg.Runtime
             out string fallbackItemLabel,
             out Color accentColor)
         {
-            bool chinese = RpgUiLocalization.Language == RpgUiLocalization.Chinese;
             switch (kind)
             {
                 case ItemPickupToastKind.Document:
-                    categoryLabel = chinese ? "获得文书" : "Document Acquired";
-                    fallbackItemLabel = chinese ? "渡口旧档" : "Harbor Ledger";
+                    categoryLabel = RpgUiLocalization.Get("fx.item_pickup.category.document");
+                    fallbackItemLabel = RpgUiLocalization.Get("fx.item_pickup.item.document");
                     accentColor = new Color(0.88f, 0.78f, 0.50f, 1f);
                     break;
 
                 case ItemPickupToastKind.Supply:
-                    categoryLabel = chinese ? "获得补给" : "Supply Acquired";
-                    fallbackItemLabel = chinese ? "行军伤药" : "Field Tonic";
+                    categoryLabel = RpgUiLocalization.Get("fx.item_pickup.category.supply");
+                    fallbackItemLabel = RpgUiLocalization.Get("fx.item_pickup.item.supply");
                     accentColor = new Color(0.46f, 0.90f, 0.64f, 1f);
                     break;
 
                 case ItemPickupToastKind.Relic:
-                    categoryLabel = chinese ? "获得器物" : "Relic Acquired";
-                    fallbackItemLabel = chinese ? "声井铜铃" : "Echo Well Chime";
+                    categoryLabel = RpgUiLocalization.Get("fx.item_pickup.category.relic");
+                    fallbackItemLabel = RpgUiLocalization.Get("fx.item_pickup.item.relic");
                     accentColor = new Color(0.38f, 0.84f, 0.92f, 1f);
                     break;
 
                 default:
-                    categoryLabel = chinese ? "获得线索" : "Clue Found";
-                    fallbackItemLabel = chinese ? "断桥笔录" : "Bridge Note";
+                    categoryLabel = RpgUiLocalization.Get("fx.item_pickup.category.clue");
+                    fallbackItemLabel = RpgUiLocalization.Get("fx.item_pickup.item.clue");
                     accentColor = new Color(0.96f, 0.74f, 0.36f, 1f);
                     break;
             }

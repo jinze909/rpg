@@ -147,23 +147,26 @@ namespace Rpg.Runtime
             bool zh = RpgUiLocalization.Language == RpgUiLocalization.Chinese;
             district = District;
             place.font = direction.font = controls.font = returnText.font = RpgUiLocalization.ResolveUiTextFont();
-            place.text = district == 0 || district == 4 ? (zh ? "白苇渡口" : "White Reed Ferry") :
-                district == 1 ? (zh ? "白苇平原" : "White Reed Plain") :
-                district == 2 ? (zh ? "水上栈道" : "Boardwalk") :
-                (zh ? "临潮港" : "Linchao Harbor");
-            direction.text = district == 0 ? (zh ? "向东回临潮港" : "East to Linchao") :
-                district == 4 ? (zh ? "蓝棚在栈桥中段" : "Blue awning by the middle pier") :
-                district == 3 ? (zh ? "往西，走南桥或北桥" : "West across either bridge") :
-                (zh ? "向西去白苇渡口" : "West to White Reed Ferry");
+            place.text = district == 0 || district == 4 ? MapCopy("ui.campaign_map.place.white_reed_ferry", zh) :
+                district == 1 ? MapCopy("ui.campaign_map.place.white_reed_plain", zh) :
+                district == 2 ? MapCopy("ui.campaign_map.place.boardwalk", zh) :
+                MapCopy("ui.campaign_map.place.linchao_harbor", zh);
+            direction.text = district == 0 ? MapCopy("ui.campaign_map.direction.east_to_linchao", zh) :
+                district == 4 ? MapCopy("ui.campaign_map.direction.blue_awning", zh) :
+                district == 3 ? MapCopy("ui.campaign_map.direction.west_bridges", zh) :
+                MapCopy("ui.campaign_map.direction.west_to_ferry", zh);
             string move = RpgInputAdapter.GameplayKeyboardMovementLabel();
             string use = RpgInputAdapter.GameplayKeyboardInteractionLabel();
-            controls.text = zh ? $"{move} 移动   Esc / B 暂停" : $"{move} Move   Esc / B Pause";
+            controls.text = string.Format(MapCopy("ui.campaign_map.controls", zh), move);
             investigateText.font = returnText.font;
-            investigateText.text = zh ? $"尝一张葱油饼  {use} / A" : $"Try the flatbread  {use} / A";
+            investigateText.text = string.Format(MapCopy("ui.campaign_map.investigate.flatbread", zh), use);
             returnText.text = InvestigateButton.gameObject.activeSelf
-                ? (zh ? "返回主线" : "Return")
-                : (zh ? $"返回主线  {use} / A" : $"Return  {use} / A");
+                ? MapCopy("ui.campaign_map.return", zh)
+                : string.Format(MapCopy("ui.campaign_map.return.prompt", zh), use);
         }
+
+        private static string MapCopy(string key, bool zh) =>
+            RpgUiLocalization.Get(key, zh ? RpgUiLocalization.Chinese : RpgUiLocalization.English);
 
         internal void OfferInvestigation(bool offer)
         {

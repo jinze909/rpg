@@ -175,8 +175,10 @@ namespace Rpg.Runtime
 
             if (RpgUiLocalization.Language != RpgUiLocalization.Chinese)
             {
-                title = area == "Linchao" ? "LINCHAO SQUARE" : "OLD GUARD CAMP";
-                subtitle = area == "Linchao" ? "Tide Harbor" : "Night Patrol";
+                title = RpgUiLocalization.Get(area == "Linchao" ? "fx.area_arrival.linchao.title" : "fx.area_arrival.camp.title",
+                    RpgUiLocalization.English);
+                subtitle = RpgUiLocalization.Get(area == "Linchao" ? "fx.area_arrival.linchao.subtitle" : "fx.area_arrival.camp.subtitle",
+                    RpgUiLocalization.English);
             }
 
             // The chapter already owns its transition; never dim an active
@@ -204,15 +206,15 @@ namespace Rpg.Runtime
 
             if (lower.Contains("linchao") || lower.Contains("square"))
             {
-                title = "临潮广场";
-                subtitle = "潮汐镇 · 中心石阶";
+                title = RpgUiLocalization.Get("fx.area_arrival.linchao.title", RpgUiLocalization.Chinese);
+                subtitle = RpgUiLocalization.Get("fx.area_arrival.linchao.subtitle", RpgUiLocalization.Chinese);
                 return true;
             }
 
             if (lower.Contains("camp") || lower.Contains("guard"))
             {
-                title = "旧守备营";
-                subtitle = "夜巡营地 · 残垣哨所";
+                title = RpgUiLocalization.Get("fx.area_arrival.camp.title", RpgUiLocalization.Chinese);
+                subtitle = RpgUiLocalization.Get("fx.area_arrival.camp.subtitle", RpgUiLocalization.Chinese);
                 return true;
             }
 
