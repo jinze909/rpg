@@ -291,21 +291,22 @@ namespace Rpg.Runtime
                 return false;
             }
 
-            _selectedMapId = mapId;
-            Refresh();
+            btn.onClick.Invoke();
             return true;
         }
 
         public bool TrySelectHighestStandingRegion()
         {
-            if (!IsVisible || _bootstrapper.IsDisposed)
+            if (!IsVisible || _canvas == null || !_canvas.isActiveAndEnabled || _bootstrapper.IsDisposed)
             {
                 return false;
             }
 
+            // Read authoritative standing at the time of selection. The displayed
+            // overview may predate a reputation grant while the panel is open.
             IReadOnlyDictionary<string, int> store = _bootstrapper.Store;
-            Func<string, int> read = k => (store != null && store.TryGetValue(k, out int v)) ? v : 0;
-            var reputation = new RpgMapRegionalReputationService(read);
+            var reputation = new RpgMapRegionalReputationService(
+                k => store != null && store.TryGetValue(k, out int v) ? v : 0);
             return TrySelectRegion(reputation.BuildWorldOverview().HighestStandingMapId);
         }
 
