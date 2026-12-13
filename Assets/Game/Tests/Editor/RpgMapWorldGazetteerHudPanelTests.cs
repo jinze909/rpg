@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using NUnit.Framework;
 using Rpg.Runtime;
 using UnityEngine;
@@ -8,6 +9,99 @@ namespace Rpg.Tests.Editor
 {
     public sealed class RpgMapWorldGazetteerHudPanelTests
     {
+        [Test]
+        public void GazetteerSearchAndCloseReceivePointerHitsOnItsOwnCanvas()
+        {
+            CheckGazetteerPointer(960, 540);
+            CheckGazetteerPointer(320, 800);
+        }
+
+        private static void CheckGazetteerPointer(int width, int height)
+        {
+            var uiRoot = new GameObject("Map Pointer Root", typeof(RectTransform), typeof(Canvas),
+                typeof(GraphicRaycaster));
+            var cameraRoot = new GameObject("Gazetteer Pointer Camera", typeof(Camera));
+            var target = RenderTexture.GetTemporary(width, height, 24);
+            var camera = cameraRoot.GetComponent<Camera>();
+            camera.enabled = false;
+            camera.orthographic = true;
+            camera.transform.position = new Vector3(0f, 0f, -10f);
+            camera.targetTexture = target;
+            var parentCanvas = uiRoot.GetComponent<Canvas>();
+            parentCanvas.renderMode = RenderMode.ScreenSpaceCamera;
+            parentCanvas.worldCamera = camera;
+            parentCanvas.planeDistance = 1f;
+            var events = EventSystem.current ?? uiRoot.AddComponent<EventSystem>();
+            var before = events.currentSelectedGameObject;
+            try
+            {
+                using (var boot = new RpgMapSceneBootstrapper(initialMapId: RpgWorldMapId.EchoWell,
+                    overrideTileSlices: new Sprite[] { null }))
+                using (var panel = new RpgMapWorldGazetteerHudPanel(uiRoot.transform, boot))
+                {
+                    Assert.IsTrue(panel.Show());
+                    panel.ApplyLayoutForViewportAspect((float)width / height);
+                    var root = uiRoot.transform.Find("MapWorldGazetteerHudPanel");
+                    var canvas = root.GetComponent<Canvas>();
+                    canvas.renderMode = RenderMode.ScreenSpaceCamera;
+                    canvas.worldCamera = camera;
+                    canvas.planeDistance = 1f;
+                    var scaler = root.GetComponent<CanvasScaler>();
+                    scaler.enabled = false;
+                    parentCanvas.scaleFactor = Mathf.Min(width / scaler.referenceResolution.x,
+                        height / scaler.referenceResolution.y);
+                    Canvas.ForceUpdateCanvases();
+                    camera.Render();
+
+                    var modal = root.Find("GazetteerModalBox");
+                    var parent = uiRoot.GetComponent<GraphicRaycaster>();
+                    var own = root.GetComponent<GraphicRaycaster>();
+                    var hits = new List<RaycastResult>();
+                    var click = new PointerEventData(events) { button = PointerEventData.InputButton.Left };
+
+                    void ClickThroughPointer(string name)
+                    {
+                        var control = (RectTransform)modal.Find(name);
+                        click.position = RectTransformUtility.WorldToScreenPoint(camera,
+                            control.TransformPoint(control.rect.center));
+                        Assert.That(click.position.x, Is.InRange(0f, width - 1f));
+                        Assert.That(click.position.y, Is.InRange(0f, height - 1f));
+                        hits.Clear();
+                        parent.Raycast(click, hits);
+                        Assert.IsFalse(hits.Exists(hit => hit.gameObject.transform.IsChildOf(root)),
+                            "A parent raycaster does not pick Graphics registered to the nested canvas.");
+                        Assert.That(own, Is.Not.Null, "Without a modal raycaster the visible control is pointer-dead.");
+                        hits.Clear();
+                        own.Raycast(click, hits);
+                        Assert.That(hits, Is.Not.Empty, name + " must respond at its visible center.");
+                        var handler = ExecuteEvents.GetEventHandler<IPointerClickHandler>(hits[0].gameObject);
+                        Assert.That(handler, Is.SameAs(control.gameObject), name);
+                        Assert.IsTrue(ExecuteEvents.Execute(handler, click, ExecuteEvents.pointerClickHandler));
+                    }
+
+                    ClickThroughPointer("Tab_SearchResults");
+                    Assert.That(panel.ActiveTab, Is.EqualTo(RpgMapGazetteerHudTab.SearchResults));
+                    Canvas.ForceUpdateCanvases();
+                    camera.Render();
+                    ClickThroughPointer("CloseGazetteerButton");
+                    Assert.IsFalse(panel.IsVisible);
+                    Assert.IsFalse(own.isActiveAndEnabled);
+                    hits.Clear();
+                    parent.Raycast(click, hits);
+                    Assert.IsFalse(hits.Exists(hit => hit.gameObject.transform.IsChildOf(root)));
+                }
+            }
+            finally
+            {
+                if (events != null && !events.alreadySelecting)
+                    events.SetSelectedGameObject(before);
+                camera.targetTexture = null;
+                Object.DestroyImmediate(cameraRoot);
+                RenderTexture.ReleaseTemporary(target);
+                Object.DestroyImmediate(uiRoot);
+            }
+        }
+
         [Test]
         public void GazetteerMovesFocusIntoItsModalAndRestoresOnlyAnAvailableLauncher()
         {
