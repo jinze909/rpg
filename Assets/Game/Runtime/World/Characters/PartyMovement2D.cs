@@ -11,7 +11,7 @@ namespace Rpg.Runtime
         // Avoid recreating a ContactFilter2D on every candidate direction.
         private static readonly ContactFilter2D StepSolidFilter =
             new ContactFilter2D { useTriggers = false };
-        // Per-level battle bounds; old EchoWell values remain the default.
+        // Per-level battle bounds, preserving the saved scene defaults.
         [SerializeField] private Vector2 battleArenaHalfExtents = new Vector2(6.7f, 2.85f);
         private Rigidbody2D leaderBody;
         private RpgPartyMovementConfig config;

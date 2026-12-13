@@ -243,7 +243,7 @@ namespace Rpg.Runtime
             // Observe only the explicitly registered trial party: no per-frame
             // scene-wide scan, and no Echo Well VFX on any other ORK battle.
             OrkPartyBridge party = EchoWellBattlePresentationScope.Owner;
-            bool active = party != null && party.BattleInProgress && party.RoleEncounter == null &&
+            bool active = party != null && party.BattleInProgress && !EchoWellOrkParty.HasRoleEncounter(party) &&
                 !WhitewaterDefenseEncounter.OwnsBattlePresentation(party);
             if (!active)
             {
