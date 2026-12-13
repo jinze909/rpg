@@ -270,9 +270,15 @@ namespace Rpg.Tests.Editor
                 Assert.That(RpgUiLocalization.Language, Is.EqualTo(RpgUiLocalization.English),
                     "The opening input must not activate a newly opened modal.");
                 RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
-                pauseType.GetMethod("Refresh", BindingFlags.Instance | BindingFlags.NonPublic)
-                    .Invoke(view, null);
+                // The open pause view must react to the localization event itself;
+                // the test deliberately does not call its private Refresh method.
+                Text heading = (Text)pauseType.GetField("heading", BindingFlags.Instance | BindingFlags.NonPublic)
+                    .GetValue(view);
+                Text detail = (Text)pauseType.GetField("detail", BindingFlags.Instance | BindingFlags.NonPublic)
+                    .GetValue(view);
                 Assert.That(label.text, Is.EqualTo("语言：简体中文"));
+                Assert.That(heading.text, Is.EqualTo("已暂停"));
+                Assert.That(detail.text, Is.EqualTo("准备好后可以继续。"));
                 Assert.That(resumed, Is.Zero);
                 Assert.That(exited, Is.Zero);
             }
