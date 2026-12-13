@@ -278,6 +278,7 @@ namespace Rpg.Tests.Editor
                 Assert.That(table.Session.BaseBerths, Is.EqualTo(M09BerthTableFacts.DefaultBaseBerths));
                 Assert.That(table.Session.PendingNames, Is.EqualTo(M09WaitingList.AuthoredBaseRows));
                 Assert.That(table.Session.ShenLiPresent, Is.True);
+                AssertBerthOffersKeepContrastBeforeTheirFirstTint(table);
                 CaptureFrames(town.World, table.Panel.GetComponentInParent<Canvas>(), "m09-table-at-quay",
                     table.LayoutForViewportAspect);
 
@@ -400,8 +401,44 @@ namespace Rpg.Tests.Editor
             yield return Frames(host, 1);
         }
 
-        // Both languages at 16:9 and phone portrait; the scene lays itself
-        // out for each shape and back for the screen afterwards.
+        private static void AssertBerthOffersKeepContrastBeforeTheirFirstTint(M09BerthTableView table)
+        {
+            foreach (Button choice in new[]
+            {
+                table.HanQiaoButton, table.ShipwrightButton,
+                table.QiQueButton, table.ReconcileButton, table.SettleButton
+            })
+            {
+                Assert.That(choice.gameObject.activeInHierarchy, Is.True, choice.name);
+                var block = choice.colors;
+                float focus = Luminance(choice.image.color * block.selectedColor * block.colorMultiplier);
+                float resting = Luminance(choice.image.color * block.normalColor * block.colorMultiplier);
+                Assert.That(focus, Is.GreaterThan(resting + 0.02f),
+                    choice.name + " must keep its selected state distinguishable from resting.");
+                Color ink = choice.GetComponentInChildren<Text>().color;
+                // Color.white also represents the untinted moment that made
+                // the first real quay frame pale even when normalColor was dark.
+                foreach (Color tint in new[]
+                {
+                    Color.white, block.normalColor, block.highlightedColor, block.selectedColor,
+                    block.pressedColor, block.disabledColor, choice.image.canvasRenderer.GetColor()
+                })
+                {
+                    float contrast = (Luminance(ink) + 0.05f) /
+                        (Luminance(choice.image.color * tint * block.colorMultiplier) + 0.05f);
+                    Assert.That(contrast, Is.GreaterThanOrEqualTo(4.5f),
+                        choice.name + " leaves offer text readable in the live quay.");
+                }
+            }
+        }
+
+        private static float Luminance(Color srgb)
+        {
+            Color rgb = srgb.linear;
+            return 0.2126f * rgb.r + 0.7152f * rgb.g + 0.0722f * rgb.b;
+        }
+
+        // Capture both languages at 16:9 and phone portrait, then restore screen layout.
         private static void CaptureFrames(RpgStageWorld world, Canvas canvas, string stage, Action<float> layout)
         {
             Assert.That(world, Is.Not.Null, stage);

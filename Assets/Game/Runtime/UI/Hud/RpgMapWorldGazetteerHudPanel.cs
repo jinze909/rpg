@@ -22,7 +22,8 @@ namespace Rpg.Runtime
     /// </summary>
     public sealed class RpgMapWorldGazetteerHudPanel : IDisposable
     {
-        private const int MaxDisplayedSearchRows = 12;
+        private const int DesktopSearchPageSize = 12;
+        private const int PhoneSearchPageSize = 8;
         private const float NarrowPortraitAspectThreshold = 0.60f;
         private static readonly Vector2 LegacyOverviewModalSize = new Vector2(760f, 500f);
         private static readonly Vector2 LegacySearchModalSize = new Vector2(760f, 552f);
@@ -70,6 +71,7 @@ namespace Rpg.Runtime
         private bool _preferSafestRoute;
         private int _lastSearchHitCount;
         private int _searchPage;
+        private int _searchAnchorIndex;
         private int _averageCompletionPercent;
         private bool _isNarrowPortraitLayout;
         private bool _visible;
@@ -84,6 +86,7 @@ namespace Rpg.Runtime
         public bool PreferSafestRoute => _preferSafestRoute;
         public int DisplayedRowCount => _spawnedRows.Count;
         public int LastSearchHitCount => _lastSearchHitCount;
+        private int SearchPageSize => _isNarrowPortraitLayout ? PhoneSearchPageSize : DesktopSearchPageSize;
         public int AverageCompletionPercent => _averageCompletionPercent;
         public IReadOnlyList<RpgMapRegionGazetteerCard> LastCards => _lastCards;
         public string HeaderText => _headerText != null ? _headerText.text : string.Empty;
@@ -217,7 +220,7 @@ namespace Rpg.Runtime
                     }
 
                     _filterActiveMapOnly = !_filterActiveMapOnly;
-                    _searchPage = 0;
+                    _searchPage = _searchAnchorIndex = 0;
                     Refresh();
                 });
             _toggleScopeLabel = _toggleScopeButton.GetComponentInChildren<Text>();
@@ -249,7 +252,7 @@ namespace Rpg.Runtime
                     }
 
                     _searchQuery = string.Empty;
-                    _searchPage = 0;
+                    _searchPage = _searchAnchorIndex = 0;
                     _keywordInput.SetTextWithoutNotify(string.Empty);
                     Refresh();
                 });
@@ -283,7 +286,18 @@ namespace Rpg.Runtime
                 return;
             }
 
+            int previousPageSize = SearchPageSize;
             _isNarrowPortraitLayout = viewportAspect <= NarrowPortraitAspectThreshold;
+            if (SearchPageSize != previousPageSize)
+            {
+                // After a rotation, keep the old first visible hit on screen.
+                _searchPage = _searchAnchorIndex / SearchPageSize;
+                if (_activeTab == RpgMapGazetteerHudTab.SearchResults && IsVisible && _spawnedRows.Count > 0)
+                {
+                    Refresh();
+                    return;
+                }
+            }
             ApplyCurrentLayoutGeometry();
             RelayoutSpawnedRows();
         }
@@ -369,7 +383,7 @@ namespace Rpg.Runtime
             }
 
             _searchQuery = keywordZh ?? string.Empty;
-            _searchPage = 0;
+            _searchPage = _searchAnchorIndex = 0;
             _keywordInput.SetTextWithoutNotify(_searchQuery);
             if (filterActiveMapOnly.HasValue)
             {
@@ -504,7 +518,9 @@ namespace Rpg.Runtime
                                        (_filterActiveMapOnly ? "（仅本境）" : "（四境全图）");
                 }
 
-                int pageCount = Math.Max(1, 1 + (hits.Count - 1) / MaxDisplayedSearchRows);
+                int pageSize = SearchPageSize;
+                int pageCount = Math.Max(1, 1 + (hits.Count - 1) / pageSize);
+                _searchAnchorIndex = Mathf.Clamp(_searchAnchorIndex, 0, Math.Max(0, hits.Count - 1));
                 _searchPage = Mathf.Clamp(_searchPage, 0, pageCount - 1);
                 _searchPager.SetActive(pageCount > 1);
                 _pageLabel.text = "第 " + (_searchPage + 1) + " / " + pageCount + " 页";
@@ -512,8 +528,8 @@ namespace Rpg.Runtime
                 _nextPageButton.interactable = _searchPage + 1 < pageCount;
                 SetButtonColor(_previousPageButton, _previousPageButton.interactable);
                 SetButtonColor(_nextPageButton, _nextPageButton.interactable);
-                int first = _searchPage * MaxDisplayedSearchRows;
-                int shown = Math.Min(hits.Count - first, MaxDisplayedSearchRows);
+                int first = _searchPage * pageSize;
+                int shown = Math.Min(hits.Count - first, pageSize);
                 for (int i = 0; i < shown; i++)
                 {
                     RpgMapGazetteerSearchHit h = hits[first + i];
@@ -574,16 +590,16 @@ namespace Rpg.Runtime
                 SetAnchors(_statusText.rectTransform,
                     new Vector2(0.04f, searching ? 0.720f : 0.775f),
                     new Vector2(0.96f, searching ? 0.772f : 0.835f));
-                _statusText.fontSize = searching ? 26 : 28;
+                _statusText.fontSize = searching ? 30 : 32;
 
                 SetAnchors(_rowsRect,
                     new Vector2(0.04f, searching ? 0.215f : 0.165f),
                     new Vector2(0.96f, searching ? 0.715f : 0.765f));
 
                 SetAnchors(_searchPagerRect, new Vector2(0.04f, 0.160f), new Vector2(0.96f, 0.205f));
-                SetFontSize(_previousPageLabel, 28);
-                SetFontSize(_nextPageLabel, 28);
-                SetFontSize(_pageLabel, 28);
+                SetFontSize(_previousPageLabel, 32);
+                SetFontSize(_nextPageLabel, 32);
+                SetFontSize(_pageLabel, 36);
 
                 SetAnchors(_toggleScopeButton.GetComponent<RectTransform>(), new Vector2(0.04f, 0.088f), new Vector2(0.49f, 0.142f));
                 SetAnchors(_toggleRouteButton.GetComponent<RectTransform>(), new Vector2(0.51f, 0.088f), new Vector2(0.96f, 0.142f));
@@ -646,8 +662,8 @@ namespace Rpg.Runtime
                 {
                     rowHeight = 270f;
                     spacing = 24f;
-                    titleFontSize = 32;
-                    detailFontSize = 28;
+                    titleFontSize = 36;
+                    detailFontSize = 32;
                 }
                 else
                 {
@@ -661,10 +677,12 @@ namespace Rpg.Runtime
             {
                 if (_isNarrowPortraitLayout)
                 {
-                    rowHeight = 76f;
-                    spacing = 8f;
-                    titleFontSize = 24;
-                    detailFontSize = 24;
+                    // Eight rows use the same safe band, with room for a
+                    // two-line result and 10px nominal type at 320px wide.
+                    rowHeight = 120f;
+                    spacing = 7f;
+                    titleFontSize = 40;
+                    detailFontSize = 40;
                 }
                 else
                 {
@@ -675,6 +693,10 @@ namespace Rpg.Runtime
                 }
             }
         }
+
+        // Overview rows are often created in desktop mode before the GameView
+        // is resized; both paths must leave room for the same two text lines.
+        private float OverviewDetailBottomAnchor => _isNarrowPortraitLayout ? 0.025f : 0.04f;
 
         private void RelayoutSpawnedRows()
         {
@@ -701,8 +723,13 @@ namespace Rpg.Runtime
 
                 foreach (Text label in row.GetComponentsInChildren<Text>(true))
                 {
-                    label.fontSize = label.gameObject.name == "Detail"
-                        ? detailFontSize : titleFontSize;
+                    bool isDetail = label.gameObject.name == "Detail";
+                    label.fontSize = isDetail ? detailFontSize : titleFontSize;
+                    if (isDetail)
+                    {
+                        var detailRect = label.rectTransform;
+                        detailRect.anchorMin = new Vector2(detailRect.anchorMin.x, OverviewDetailBottomAnchor);
+                    }
                 }
             }
         }
@@ -733,6 +760,7 @@ namespace Rpg.Runtime
             if (_activeTab != RpgMapGazetteerHudTab.SearchResults || !CanClick(button))
                 return;
             _searchPage += delta;
+            _searchAnchorIndex = _searchPage * SearchPageSize;
             Refresh();
         }
 
@@ -829,7 +857,7 @@ namespace Rpg.Runtime
                 Text detailText = CreateText(
                     rowGo.transform,
                     "Detail",
-                    new Vector2(0.02f, 0.04f), new Vector2(0.98f, 0.50f),
+                    new Vector2(0.02f, OverviewDetailBottomAnchor), new Vector2(0.98f, 0.50f),
                     _font, detailFontSize, TextAnchor.MiddleLeft,
                     new Color(0.84f, 0.89f, 0.94f, 1f));
                 detailText.text = detail;

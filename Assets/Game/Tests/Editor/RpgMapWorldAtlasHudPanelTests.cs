@@ -1,7 +1,10 @@
+using System.Collections;
 using NUnit.Framework;
 using Rpg.Runtime;
 using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEditor.SceneManagement;
+using UnityEngine.TestTools;
 using UnityEngine.UI;
 
 namespace Rpg.Tests.Editor
@@ -284,8 +287,19 @@ namespace Rpg.Tests.Editor
             }
         }
 
-        [Test]
-        public void WorldAtlasHudPanel_ComposesPortraitWithLiveWorldAndHudAndRestoresInput()
+        [UnityTest, Timeout(120000)]
+        public IEnumerator WorldAtlasHudPanel_ComposesPortraitWithLiveWorldAndHudAndRestoresInput()
+        {
+            // The projected fixture also exercises the runtime UGUI raycaster registry.
+            // Enter before allocating scene objects so OnEnable can register each canvas.
+            EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            yield return new EnterPlayMode(expectDomainReload: true);
+            Assert.IsTrue(Application.isPlaying);
+            AssertComposedPortraitAndAtlasPointerRouting();
+            yield return new ExitPlayMode();
+        }
+
+        private static void AssertComposedPortraitAndAtlasPointerRouting()
         {
             const int width = 320, height = 800;
             const float aspect = (float)width / height;
@@ -343,7 +357,15 @@ namespace Rpg.Tests.Editor
                 Assert.IsFalse(close.gameObject.activeInHierarchy, "Wide Atlas keeps its original controls.");
                 atlas.LayoutForViewportAspect(aspect);
                 Assert.IsTrue(close.gameObject.activeInHierarchy);
-                Assert.AreEqual(RpgUiLocalization.Get("action.back"), close.GetComponentInChildren<Text>().text);
+                var closeLabel = close.GetComponentInChildren<Text>();
+                Assert.AreEqual("返回\n[Esc / B]", closeLabel.text);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                atlas.Refresh();
+                Assert.AreEqual("BACK\n[Esc / B]", closeLabel.text);
+                CaptureAtlasComposition(controller, camera, "map-atlas-composed-320x800-open-en");
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                atlas.Refresh();
+                Assert.AreEqual("返回\n[Esc / B]", closeLabel.text);
 
                 var opened = CaptureAtlasComposition(controller, camera, "map-atlas-composed-320x800-open",
                     projectedCanvas =>
@@ -406,8 +428,19 @@ namespace Rpg.Tests.Editor
                 position = new Vector2(topRight.x - 3f, bottomLeft.y + 3f)
             };
             var hits = new System.Collections.Generic.List<RaycastResult>();
-            raycaster.Raycast(click, hits);
-            Assert.IsNotEmpty(hits, "The projected edge must actually receive the ray.");
+            // Use the same global ordering as the pointer input module: active world HUD
+            // raycasters must not intercept the modal even when their controls overlap it.
+            var localHits = new System.Collections.Generic.List<RaycastResult>();
+            raycaster.Raycast(click, localHits);
+            Assert.IsNotEmpty(localHits, "The projected edge must hit the Atlas GraphicRaycaster before global dispatch.");
+            events.RaycastAll(click, hits);
+            Assert.IsNotEmpty(hits,
+                $"Runtime EventSystem filtered all hits at {click.position} despite {localHits.Count} local Atlas hits; " +
+                $"Atlas active={raycaster.isActiveAndEnabled}, canvas mode={canvas.renderMode}, " +
+                $"event camera={raycaster.eventCamera?.name}, EventSystem active={events.isActiveAndEnabled}.");
+
+            Assert.AreSame(raycaster, hits[0].module,
+                "The composed Atlas must win global pointer ordering over other raycasters.");
             GameObject target = ExecuteEvents.GetEventHandler<IPointerClickHandler>(hits[0].gameObject);
             Assert.AreSame(close.gameObject, target, "The first eligible edge hit must be the Atlas return button.");
             Assert.IsTrue(ExecuteEvents.Execute(target, click, ExecuteEvents.pointerClickHandler));

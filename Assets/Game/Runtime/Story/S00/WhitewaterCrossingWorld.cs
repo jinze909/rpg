@@ -131,6 +131,16 @@ namespace Rpg.Runtime
             line.sortingOrder = SortingOrderFor(Mathf.Min(from.y, to.y)) + 2;
         }
 
+        private float ApplyLabelCanvasScale(int screenWidth, int screenHeight)
+        {
+            if (labelCanvas == null)
+                return 1f;
+
+            float scale = RpgUiTheme.ReferenceAreaCounterScale(screenWidth, screenHeight);
+            labelCanvas.transform.localScale = new Vector3(scale / 40f, scale / 40f, 1f);
+            return scale;
+        }
+
         private void BuildLabels()
         {
             var go = new GameObject("S00 Whitewater world labels", typeof(RectTransform), typeof(Canvas));
@@ -284,6 +294,7 @@ namespace Rpg.Runtime
         {
             if (labelCanvas == null)
                 return;
+            float labelScale = ApplyLabelCanvasScale(Screen.width, Screen.height);
             if (escortSource == null && evacuee != null && evacuee.Source != null)
             {
                 Transform child = evacuee.Source.transform.Find("S00 evacuee escort status");
@@ -322,7 +333,8 @@ namespace Rpg.Runtime
             escortLabel.text = escortSource.text;
             escortLabel.color = escortSource.color;
             Bounds bounds = evacuee.Renderer.bounds;
-            labelCanvas.transform.position = new Vector3(bounds.center.x, bounds.max.y + 0.35f, 0f);
+            labelCanvas.transform.position = new Vector3(
+                bounds.center.x, bounds.max.y + 0.35f * labelScale, 0f);
             if (!labelCanvas.gameObject.activeSelf)
                 labelCanvas.gameObject.SetActive(true);
         }

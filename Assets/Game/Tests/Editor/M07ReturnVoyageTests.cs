@@ -306,8 +306,15 @@ namespace Rpg.Tests.Editor
                             Assert.That(castOff.Contains("People are still waiting on shore"), Is.EqualTo(hasWaiters));
                         }
 
-                        for (int i = 0; i < 3 && view.Session.VoyagePage != M07ReturnVoyagePage.Roster; i++)
+                        string locale = language == RpgUiLocalization.Chinese ? "zh" : "en";
+                        string state = hasWaiters ? "shortfall" : "all-boarded";
+                        string frame = "m07-next-boat-" + state + "-" + locale;
+                        CaptureNextBoatBeat(view, frame + "-castoff");
+                        for (int step = 0; step < 3 && view.Session.VoyagePage != M07ReturnVoyagePage.Roster; step++)
+                        {
+                            ReadCurrentDialogue(view);
                             view.AdvanceButton.onClick.Invoke();
+                        }
                         Assert.That(view.Session.VoyagePage, Is.EqualTo(M07ReturnVoyagePage.Roster));
                         string roster = PageText(view, language);
                         Assert.That(
@@ -315,6 +322,7 @@ namespace Rpg.Tests.Editor
                                 ? roster.Contains("愿意走、等下一班的")
                                 : roster.Contains("waiting for the next boat"),
                             Is.EqualTo(hasWaiters));
+                        CaptureNextBoatBeat(view, frame + "-roster");
                     }
                     finally
                     {
@@ -343,6 +351,7 @@ namespace Rpg.Tests.Editor
                     SailTo(preview, M07ReturnVoyagePage.CastOff);
                     Assert.That(preview.Body.text, Does.Not.Contain("下一班我来接"));
                     Assert.That(preview.Body.text, Does.Not.Contain("岸上还有人在等"));
+                    CaptureNextBoatBeat(preview, "m07-next-boat-unknown-zh-castoff");
                 }
                 finally
                 {
@@ -354,6 +363,25 @@ namespace Rpg.Tests.Editor
             {
                 RpgUiLocalization.SetLanguage(previousLanguage);
             }
+        }
+
+        private static void CaptureNextBoatBeat(M07ExtractionNightView view, string filename)
+        {
+            var canvas = view.Body.GetComponentInParent<Canvas>();
+            Assert.That(canvas, Is.Not.Null);
+            const int width = 320;
+            const int height = 800;
+            view.LayoutForViewportAspect((float)width / height);
+            Canvas.ForceUpdateCanvases();
+            for (int i = 0; i < 16; i++)
+            {
+                view.Pager.RevealPage();
+                RpgFrameCapture.CaptureOverlayCanvasAt(canvas, filename + "-" + (i + 1), width, height);
+                if (!view.Pager.HasMorePages)
+                    return;
+                view.Pager.NextButton.onClick.Invoke();
+            }
+            Assert.Fail("The native portrait comparison must capture every page of the voyage beat.");
         }
 
         [Test]
@@ -1222,10 +1250,12 @@ namespace Rpg.Tests.Editor
                     view.Pager.RevealPage();
                     Assert.That(view.Pager.PageIndex, Is.Zero,
                         "Capture the same first authored rudder text in both languages.");
-                    Assert.That(view.Pager.PageText.fontSize, Is.EqualTo(32));
+                    Assert.That(view.Pager.PageText.fontSize, Is.EqualTo(36));
+                    Assert.That(view.Pager.PageText.rectTransform.rect.width,
+                        Is.EqualTo(864f).Within(0.1f));
                     Assert.That(view.Pager.PageText.rectTransform.rect.height,
-                        Is.EqualTo(368f).Within(0.1f),
-                        "The 400-unit portrait body keeps its 32-unit pager footer reserved.");
+                        Is.EqualTo(448f).Within(0.1f),
+                        "The 480-unit portrait body keeps its 32-unit pager footer reserved.");
                     StringAssert.Contains(lang == RpgUiLocalization.Chinese
                         ? "然后她小声对自己说了一句" : "Then she says something quietly, to herself:",
                         view.Pager.CurrentPage, "Larger type must not strand the narration lead-in on another page.");

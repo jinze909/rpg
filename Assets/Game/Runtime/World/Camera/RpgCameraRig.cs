@@ -32,6 +32,7 @@ namespace Rpg.Runtime
         private CinemachineBrain createdBrain;
         private bool worldMapFraming;
         private bool fillPortraitWorld;
+        private bool fitPortraitLens;
         private int portraitContentWidth;
         private Vector2 framingBias;
         private bool disposed;
@@ -55,7 +56,8 @@ namespace Rpg.Runtime
         }
 
         public void InitializeForWorldMap(Camera camera, Transform leader,
-            Transform mapFrame, Vector2 halfExtents, bool fillPortrait = false)
+            Transform mapFrame, Vector2 halfExtents, bool fillPortrait = false,
+            bool matchLensToPortraitZoom = false)
         {
             if (halfExtents.x <= 0f || halfExtents.y <= 0f ||
                 float.IsNaN(halfExtents.x) || float.IsNaN(halfExtents.y) ||
@@ -67,6 +69,7 @@ namespace Rpg.Runtime
             maxFollowOffsets = halfExtents;
             worldMapFraming = true;
             fillPortraitWorld = fillPortrait;
+            fitPortraitLens = matchLensToPortraitZoom;
             Initialize(camera, leader, mapFrame);
         }
 
@@ -220,6 +223,10 @@ namespace Rpg.Runtime
                     worldHalfHeight + edgeMargin + 0.5f,
                     (worldHalfWidth + edgeMargin + 0.28f) / aspect);
             float visibleHalfHeight = Mathf.Max(desiredSize, portraitClampSize);
+            // With no crop the Pixel Perfect extension otherwise rounds the landscape
+            // lens to a higher integer zoom, even though pan used the wider portrait view.
+            if (fitPortraitLens && portraitClampSize > 0f)
+                desiredSize = portraitClampSize;
             float availablePanX = worldMapFraming
                 ? Mathf.Max(0f, worldHalfWidth - visibleHalfHeight * aspect - edgeMargin)
                 : Mathf.Max(0f, desiredSize * aspect - worldHalfWidth - edgeMargin);

@@ -292,6 +292,23 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void ReferenceAreaCounterScaleRestoresAuthoredSizeOnCompactScreens()
+        {
+            Assert.That(RpgUiTheme.ReferenceAreaCounterScale(320, 800),
+                Is.EqualTo(3f).Within(0.001f));
+            Assert.That(RpgUiTheme.ReferenceAreaCounterScale(640, 800),
+                Is.EqualTo(1.5f).Within(0.001f));
+            Assert.That(RpgUiTheme.ReferenceAreaCounterScale(640, 360),
+                Is.EqualTo(1.5f).Within(0.001f));
+            Assert.That(RpgUiTheme.ReferenceAreaCounterScale(960, 540),
+                Is.EqualTo(1f).Within(0.001f));
+            Assert.That(RpgUiTheme.ReferenceAreaCounterScale(1920, 1080),
+                Is.EqualTo(1f).Within(0.001f));
+            Assert.That(RpgUiTheme.ReferenceAreaCounterScale(0, 800), Is.EqualTo(1f));
+            Assert.That(RpgUiTheme.ReferenceAreaCounterScale(320, 0), Is.EqualTo(1f));
+        }
+
+        [Test]
         public void StageWalkObjectiveLayoutPreservesReadableSizeOnCompactAndPortraitScreens()
         {
             var scaleMethod = typeof(RpgStageWalk).GetMethod("ObjectiveLayoutScale",
