@@ -148,6 +148,7 @@ namespace Rpg.Tests.Editor
             camera.backgroundColor = Color.black;
             camera.orthographic = true;
             camera.transform.position = new Vector3(0f, 0f, -10f);
+            Canvas.ForceUpdateCanvases();
             var previous = RenderTexture.active;
             var pixels = new Texture2D(target.width, target.height, TextureFormat.RGB24, false);
             try
