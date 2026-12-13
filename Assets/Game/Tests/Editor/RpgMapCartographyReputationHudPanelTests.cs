@@ -220,7 +220,7 @@ namespace Rpg.Tests.Editor
                     Assert.IsTrue(panel.Show());
                     action.Invoke();
                     Assert.AreEqual(RpgWorldMapId.RedSaltHarbor, panel.SelectedMapId);
-                    Assert.IsTrue(panel.HeaderText.Contains("赤盐港渔户与货帮"));
+                    Assert.IsTrue(panel.ReputationText.Contains("赤盐港渔户与货帮"));
                     Assert.IsTrue(panel.TrySelectRegion(RpgWorldMapId.MineCamp));
                     Assert.AreEqual(RpgWorldMapId.MineCamp, panel.SelectedMapId);
 
@@ -289,7 +289,7 @@ namespace Rpg.Tests.Editor
                     // Switch tab to WhitewaterCrossing (3 districts + 3 milestones = 6 rows).
                     Assert.IsTrue(panel.TrySelectRegion(RpgWorldMapId.WhitewaterCrossing));
                     Assert.AreEqual(RpgWorldMapId.WhitewaterCrossing, panel.SelectedMapId);
-                    Assert.IsTrue(panel.HeaderText.Contains("白水渡工兵防线"));
+                    Assert.IsTrue(panel.ReputationText.Contains("白水渡工兵防线"));
                     Assert.IsFalse(panel.HasCurrentMapCartographyPreview);
                     Assert.AreEqual(string.Empty, panel.CartographyPreviewSummaryZh);
                     Assert.AreEqual(0f, panel.ActiveDistrictCoverageRatio, 0.0001f);
@@ -297,12 +297,12 @@ namespace Rpg.Tests.Editor
 
                     // Switch tab to RedSaltHarbor (4 districts + 3 milestones = 7 rows).
                     Assert.IsTrue(panel.TrySelectRegion(RpgWorldMapId.RedSaltHarbor));
-                    Assert.IsTrue(panel.HeaderText.Contains("赤盐港渔户与货帮"));
+                    Assert.IsTrue(panel.ReputationText.Contains("赤盐港渔户与货帮"));
                     Assert.AreEqual(7, panel.DisplayedRowCount);
 
                     // Switch tab to MineCamp (4 districts + 3 milestones = 7 rows).
                     Assert.IsTrue(panel.TrySelectRegion(RpgWorldMapId.MineCamp));
-                    Assert.IsTrue(panel.HeaderText.Contains("赤盐矿营互助会"));
+                    Assert.IsTrue(panel.ReputationText.Contains("赤盐矿营互助会"));
                     Assert.AreEqual(7, panel.DisplayedRowCount);
 
                     // Jump directly to highest-standing region (defaults to EchoWell when tied at 0).
