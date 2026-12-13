@@ -190,6 +190,38 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void WorldEscortLabelCounterScalesForPhonePortraitAndRestoresLandscape()
+        {
+            var root = new GameObject("S00 world label portrait scale test");
+            WhitewaterCrossingWorld world = null;
+            try
+            {
+                world = WhitewaterCrossingWorld.Attach(root.transform, null);
+                Assert.That(world, Is.Not.Null);
+                Transform labels = world.WorldRoot.Find("S00 Whitewater world labels");
+                Assert.That(labels, Is.Not.Null);
+
+                var applyScale = typeof(WhitewaterCrossingWorld).GetMethod("ApplyLabelCanvasScale",
+                    System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+                Assert.That(applyScale, Is.Not.Null);
+                Assert.That(applyScale.Invoke(world, new object[] { 320, 800 }),
+                    Is.EqualTo(3f).Within(0.001f));
+                Assert.That(labels.localScale.x, Is.EqualTo(3f / 40f).Within(0.0001f));
+                Assert.That(labels.localScale.y, Is.EqualTo(3f / 40f).Within(0.0001f));
+
+                Assert.That(applyScale.Invoke(world, new object[] { 960, 540 }),
+                    Is.EqualTo(1f).Within(0.001f));
+                Assert.That(labels.localScale.x, Is.EqualTo(1f / 40f).Within(0.0001f));
+                Assert.That(labels.localScale.y, Is.EqualTo(1f / 40f).Within(0.0001f));
+            }
+            finally
+            {
+                world?.Dispose();
+                Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
         public void WorldMirrorsStageActorsAndHidesTheFlatStage()
         {
             var root = new GameObject("World mirror probe");

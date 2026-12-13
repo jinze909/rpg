@@ -72,6 +72,46 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void DistrictBadgeCounterScalesToReadablePhoneSizeAndReturnsToLandscapeLayout()
+        {
+            var root = new GameObject("Linchao district badge portrait scale test");
+            LinchaoTownWalk walk = null;
+            try
+            {
+                walk = LinchaoTownWalk.Begin(root.transform, "District walk", "player_start",
+                    "harbor_archive_door", "Reach the archive", "前往档案室",
+                    () => Assert.Fail("A district badge cannot finish the walk."));
+                Assert.That(walk, Is.Not.Null);
+                Image badge = walk.GetComponentsInChildren<Image>(true)
+                    .Single(image => image.name == "Linchao district badge");
+                Text label = badge.GetComponentInChildren<Text>(true);
+                Assert.That(label, Is.Not.Null);
+
+                var layout = typeof(LinchaoTownWalk).GetMethod("ApplyDistrictBadgeLayoutIfNeeded",
+                    BindingFlags.Instance | BindingFlags.NonPublic);
+                Assert.That(layout, Is.Not.Null);
+                layout.Invoke(walk, new object[] { 320, 800 });
+
+                Assert.That(badge.rectTransform.sizeDelta, Is.EqualTo(new Vector2(828f, 120f)));
+                Assert.That(badge.rectTransform.anchoredPosition, Is.EqualTo(new Vector2(0f, 225f)));
+                Assert.That(label.rectTransform.sizeDelta, Is.EqualTo(new Vector2(756f, 96f)));
+                Assert.That(label.fontSize, Is.EqualTo(54));
+                Assert.That(label.fontSize / 3f, Is.EqualTo(18f).Within(0.001f));
+
+                layout.Invoke(walk, new object[] { 960, 540 });
+                Assert.That(badge.rectTransform.sizeDelta, Is.EqualTo(new Vector2(276f, 40f)));
+                Assert.That(badge.rectTransform.anchoredPosition, Is.EqualTo(new Vector2(-306f, 225f)));
+                Assert.That(label.rectTransform.sizeDelta, Is.EqualTo(new Vector2(252f, 32f)));
+                Assert.That(label.fontSize, Is.EqualTo(18));
+            }
+            finally
+            {
+                walk?.Release();
+                Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
         public void NewDistrictBadgeUpdatesWithoutChangingTheStoryObjective()
         {
             var root = new GameObject("Linchao district badge test");
