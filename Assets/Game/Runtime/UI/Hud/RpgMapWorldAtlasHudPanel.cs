@@ -26,6 +26,7 @@ namespace Rpg.Runtime
         private readonly Text _headerText;
         private readonly Text _statusBannerText;
         private readonly Button _campRestButton;
+        private readonly Button _closeButton;
         private readonly List<GameObject> _spawnedRows = new List<GameObject>();
         private readonly Dictionary<RpgWorldMapId, Button> _travelButtons = new Dictionary<RpgWorldMapId, Button>();
         private RpgMapWorldAtlasSummary _lastAtlasSummary;
@@ -37,6 +38,7 @@ namespace Rpg.Runtime
         private RpgLiveInnRestRecoveryZzzOverhaul _restEffect;
         private GameObject _focusBeforeOpen;
         private bool _visible;
+        private bool _closeRequested;
         private bool _disposed;
 
         public bool IsVisible => !IsDisposed && _visible;
@@ -99,6 +101,13 @@ namespace Rpg.Runtime
                 true,
                 HandleCampRestClicked);
 
+            // Only portrait needs a dedicated touch target; leave the wide layout unchanged.
+            _closeButton = CreateActionButton(panel.transform, "AtlasCloseButton",
+                new Vector2(0.68f, 0.800f), new Vector2(0.96f, 0.892f),
+                RpgUiLocalization.Get("action.back"), true, () => _closeRequested = true);
+            SetTextFontSize(_closeButton.GetComponentInChildren<Text>(), 36);
+            _closeButton.gameObject.SetActive(false);
+
             _statusBannerText = CreateText(
                 panel.transform,
                 "StatusBannerLabel",
@@ -129,7 +138,10 @@ namespace Rpg.Runtime
 
             var system = EventSystem.current;
             if (!_visible)
+            {
+                _closeRequested = false;
                 _focusBeforeOpen = system != null ? system.currentSelectedGameObject : null;
+            }
             _visible = true;
             _rootObject.SetActive(true);
             if (Application.isPlaying)
@@ -154,6 +166,12 @@ namespace Rpg.Runtime
             if (_portrait == portrait)
                 return;
             _portrait = portrait;
+            var system = EventSystem.current;
+            bool wasCloseFocused = !portrait && system != null &&
+                system.currentSelectedGameObject == _closeButton.gameObject;
+            _closeButton.gameObject.SetActive(portrait);
+            if (!portrait)
+                _closeRequested = false;
 
             _modalRect.sizeDelta = new Vector2(900f, portrait ? 1500f : 510f);
             SetLayout(_headerText.rectTransform, 0.04f, portrait ? 0.895f : 0.86f,
@@ -170,6 +188,8 @@ namespace Rpg.Runtime
                 0.96f, portrait ? 0.695f : 0.72f);
             for (int i = 0; i < _spawnedRows.Count; i++)
                 LayoutRegionRow(_spawnedRows[i], i, portrait);
+            if (wasCloseFocused)
+                FocusAvailableAction(system, null, false);
         }
 
         private void RefreshLiveViewport()
@@ -219,6 +239,14 @@ namespace Rpg.Runtime
             SetTextFontSize(action.GetComponentInChildren<Text>(), portrait ? 36 : 16);
         }
 
+        /// <summary>Consume at the world input boundary, not inside a UI callback.</summary>
+        internal bool TryTakeCloseRequest()
+        {
+            bool requested = _closeRequested;
+            _closeRequested = false;
+            return requested && _portrait && CanInvoke(_closeButton);
+        }
+
         public bool Hide()
         {
             if (IsDisposed)
@@ -226,6 +254,7 @@ namespace Rpg.Runtime
                 return false;
             }
 
+            _closeRequested = false;
             Canvas.preWillRenderCanvases -= RefreshLiveViewport;
             RestoreOutsideFocus();
             _visible = false;
@@ -289,8 +318,9 @@ namespace Rpg.Runtime
             GameObject selection = system != null ? system.currentSelectedGameObject : null;
             bool keepFocus = IsPanelSelection(selection);
             bool hadRestFocus = keepFocus && selection == _campRestButton.gameObject;
+            bool hadCloseFocus = keepFocus && selection == _closeButton.gameObject;
             RpgWorldMapId? selectedRegion = null;
-            if (keepFocus && !hadRestFocus)
+            if (keepFocus && !hadRestFocus && !hadCloseFocus)
             {
                 foreach (var row in _travelButtons)
                     if (row.Value != null && row.Value.gameObject == selection)
@@ -308,6 +338,7 @@ namespace Rpg.Runtime
             bool encounterActive = _bootstrapper.Driver.Facade.Session.Host.Bridge.IsInDangerEncounter;
             _campRestButton.interactable = !encounterActive;
             _campRestButton.GetComponentInChildren<Text>().text = encounterActive ? "战斗中" : "营地休整并存档";
+            _closeButton.GetComponentInChildren<Text>(true).text = RpgUiLocalization.Get("action.back");
             if (encounterActive)
             {
                 _statusBannerText.text = EncounterBlockedStatus;
@@ -360,7 +391,7 @@ namespace Rpg.Runtime
 
                 _travelButtons[entry.MapId] = travelBtn;
             }
-            if (keepFocus)
+            if (keepFocus && (!hadCloseFocus || !CanInvoke(_closeButton)))
                 FocusAvailableAction(system, selectedRegion, hadRestFocus);
         }
 
@@ -388,6 +419,8 @@ namespace Rpg.Runtime
 
             if (next == null && CanInvoke(_campRestButton))
                 next = _campRestButton;
+            if (next == null && CanInvoke(_closeButton))
+                next = _closeButton;
             system.SetSelectedGameObject(next != null ? next.gameObject : null);
         }
 
@@ -597,6 +630,7 @@ namespace Rpg.Runtime
 
             RestoreOutsideFocus();
             _disposed = true;
+            _closeRequested = false;
             Canvas.preWillRenderCanvases -= RefreshLiveViewport;
             _visible = false;
             ClearRows();
