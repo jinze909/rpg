@@ -162,7 +162,12 @@ namespace Rpg.Tests.Editor
                         Assert.That(bodyBottom - buttonTop, Is.GreaterThanOrEqualTo(40f));
                         Assert.That(view.Pager.PageText.fontSize,
                             Is.EqualTo(aspect <= 0.60f ? 36 : 18));
-                        Assert.That(view.DetainLuJunButton.GetComponentInChildren<Text>().fontSize, Is.EqualTo(16));
+                        bool narrow = aspect <= 0.60f;
+                        Text choiceCaption = view.DetainLuJunButton.GetComponentInChildren<Text>();
+                        Assert.That(choiceCaption.fontSize, Is.EqualTo(narrow ? 36 : 16));
+                        Assert.That(choiceCaption.resizeTextMinSize, Is.EqualTo(narrow ? 36 : 14));
+                        Assert.That(choiceCaption.resizeTextMaxSize, Is.EqualTo(narrow ? 36 : 16));
+                        Assert.That(choiceCaption.resizeTextForBestFit, Is.EqualTo(!narrow));
                         Assert.That(view.Panel.anchoredPosition.y - view.Panel.rect.height / 2f, Is.EqualTo(10f));
                     }
                     view.LayoutForViewportAspect(16f / 9f);
