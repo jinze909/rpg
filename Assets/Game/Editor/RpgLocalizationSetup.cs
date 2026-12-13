@@ -505,6 +505,10 @@ namespace Rpg.Editor
             ("m02.qi_que_night.action.look_at_chart", "Look at her chart", "看她摊开海图"),
             ("m02.qi_que_night.action.take_cake", "Take the cake and see the chart", "接下桂花糕，看海图"),
             ("m02.qi_que_night.action.say_goodnight", "Say goodnight; go see Lu Jun", "道声晚安，去海边见陆钧"),
+            ("m02.harbor_visit.clue.clean_cable_cut", "Cut mooring cable", "断缆切口"),
+            ("m02.harbor_visit.clue.ferryman_log", "Old bridge log", "守桥旧记录"),
+            ("m02.harbor_visit.clue.third_bell_signal", "Third-bell signal", "三声钟信号"),
+            ("m02.harbor_visit.clue.war_report_draft", "War report draft", "战报草稿"),
         };
 
         public static void Prepare()

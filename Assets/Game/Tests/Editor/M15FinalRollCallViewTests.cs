@@ -150,6 +150,27 @@ namespace Rpg.Tests.Editor
                     return view.Panel.InverseTransformPoint(corners[index]);
                 }
 
+                var previousButton = System.Array.Find(view.Panel.GetComponentsInChildren<Button>(true),
+                    candidate => candidate.name == "M15 previous choice");
+                Assert.That(previousButton, Is.Not.Null);
+                Assert.That(previousButton.interactable && previousButton.gameObject.activeInHierarchy, Is.True);
+                Text previousLabel = previousButton.GetComponentInChildren<Text>(true);
+                Assert.That(previousLabel.fontSize, Is.EqualTo(30));
+                Assert.That(previousLabel.resizeTextForBestFit, Is.False);
+                Bounds previousBounds = LocalBounds((RectTransform)previousButton.transform);
+                Assert.That(previousBounds.min.x, Is.GreaterThan(LocalBounds(view.Heading.rectTransform).max.x));
+                Assert.That(view.Panel.rect.Contains(previousBounds.min, true), Is.True);
+                Assert.That(view.Panel.rect.Contains(previousBounds.max, true), Is.True);
+                var previousSettings = previousLabel.GetGenerationSettings(previousLabel.rectTransform.rect.size);
+                previousSettings.scaleFactor = 1f;
+                previousSettings.horizontalOverflow = HorizontalWrapMode.Overflow;
+                previousSettings.verticalOverflow = VerticalWrapMode.Overflow;
+                var previousGenerator = new TextGenerator();
+                Assert.That(previousGenerator.GetPreferredWidth(previousLabel.text, previousSettings),
+                    Is.LessThanOrEqualTo(previousLabel.rectTransform.rect.width + 0.5f));
+                Assert.That(previousGenerator.GetPreferredHeight(previousLabel.text, previousSettings),
+                    Is.LessThanOrEqualTo(previousLabel.rectTransform.rect.height + 0.5f));
+
                 var next = (RectTransform)view.Pager.NextButton.transform;
                 Text nextLabel = next.GetComponentInChildren<Text>(true);
                 Assert.That(next.rect.size, Is.EqualTo(new Vector2(144f, 76f)));
@@ -258,6 +279,9 @@ namespace Rpg.Tests.Editor
                 view.LayoutForViewportAspect(16f / 9f);
                 Assert.That(view.Panel.rect.height, Is.EqualTo(256f));
                 Assert.That(view.Heading.fontSize, Is.EqualTo(19));
+                Assert.That(previousLabel.fontSize, Is.EqualTo(14));
+                Assert.That(previousLabel.resizeTextForBestFit, Is.True);
+                Assert.That(((RectTransform)previousButton.transform).rect.size, Is.EqualTo(new Vector2(230f, 30f)));
                 Assert.That(view.Body.fontSize, Is.EqualTo(15));
                 Assert.That(next.rect.size, Is.EqualTo(new Vector2(64f, 26f)));
                 Assert.That(nextLabel.fontSize, Is.EqualTo(14));
