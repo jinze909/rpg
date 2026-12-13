@@ -4,6 +4,15 @@ using UnityEngine.UI;
 
 namespace Rpg.Runtime
 {
+    /// <summary>A story panel opened from a stop on the campaign road. The
+    /// HUD lays the frozen road above its bottom panel.</summary>
+    public interface IRpgCampaignStopView
+    {
+        RectTransform Panel { get; }
+        bool IsDisposed { get; }
+        void LayoutForViewportAspect(float aspect);
+    }
+
     /// <summary>The map is rendered between two fixed rails. Text never
     /// covers the walkable road, including on a portrait display.</summary>
     public sealed class RpgCampaignMapHud : IDisposable
@@ -16,6 +25,7 @@ namespace Rpg.Runtime
         private readonly Text returnText;
         private readonly RawImage viewport;
         private readonly Text investigateText;
+        private string stopLabelKey;
         private RawImage caseBackdrop;
         private float caseAspect;
         private RenderTexture target;
@@ -47,7 +57,7 @@ namespace Rpg.Runtime
             controls = RpgUiTheme.CreateLabel(root, 16, Vector2.zero, Vector2.zero);
             ReturnButton = RpgUiTheme.CreateButton(root, "Back to campaign",
                 Vector2.zero, new Vector2(216, 38), 17, out returnText);
-            InvestigateButton = RpgUiTheme.CreateButton(root, "Ferry flatbread",
+            InvestigateButton = RpgUiTheme.CreateButton(root, "Campaign stop",
                 Vector2.zero, new Vector2(260, 38), 17, out investigateText);
             InvestigateButton.navigation = new Navigation { mode = Navigation.Mode.None };
             InvestigateButton.gameObject.SetActive(false);
@@ -132,7 +142,8 @@ namespace Rpg.Runtime
                 Mathf.Round(position.x * 16f) / 16f, Mathf.Round(position.y * 16f) / 16f, -10f);
         }
 
-        private int District => walker.TryFindNearestTrigger(out _) ? 0 :
+        private int District =>
+            walker.TryFindNearestTrigger(out RpgMapTriggerAnchor stop) && stop.Id == RpgCampaignRoute.FerryStop ? 0 :
             walker.Position.x < 11 ? 4 : walker.Position.x < 25 ? 1 : walker.Position.x < 40 ? 2 : 3;
 
         internal void Follow(float seconds)
@@ -159,30 +170,35 @@ namespace Rpg.Runtime
             string use = RpgInputAdapter.GameplayKeyboardInteractionLabel();
             controls.text = zh ? $"{move} 移动   Esc / B 暂停" : $"{move} Move   Esc / B Pause";
             investigateText.font = returnText.font;
-            investigateText.text = zh ? $"尝一张葱油饼  {use} / A" : $"Try the flatbread  {use} / A";
+            investigateText.text = string.IsNullOrEmpty(stopLabelKey) ? string.Empty
+                : $"{RpgUiLocalization.Get(stopLabelKey)}  {use} / A";
             returnText.text = InvestigateButton.gameObject.activeSelf
                 ? (zh ? "返回主线" : "Return")
                 : (zh ? $"返回主线  {use} / A" : $"Return  {use} / A");
         }
 
-        internal void OfferInvestigation(bool offer)
+        /// <summary>Offers the stop the walker stands at (its label from the
+        /// saved tables), or hides the button for null.</summary>
+        internal void OfferStop(string labelKey)
         {
+            bool offer = !string.IsNullOrEmpty(labelKey);
+            stopLabelKey = offer ? labelKey : null;
             controls.gameObject.SetActive(!offer);
             InvestigateButton.gameObject.SetActive(offer);
             Refresh();
         }
 
-        internal void PresentCase(RC01ChenYanView view)
+        internal void PresentCase(IRpgCampaignStopView view)
         {
             // Reuse the real frozen road in the space above the case text.
             // The case canvas owns this image and destroys it with the panel.
             Canvas.gameObject.SetActive(false);
             Transform root = view.Panel.parent;
-            var ink = RpgUiTheme.CreatePanel(root, "Ferry ink", Vector2.zero,
+            var ink = RpgUiTheme.CreatePanel(root, "Road ink", Vector2.zero,
                 new Color(0.052f, 0.083f, 0.102f, 1f));
             ink.transform.SetAsFirstSibling();
             Stretch(ink.rectTransform, 0, 0);
-            var image = new GameObject("Ferry view", typeof(RectTransform), typeof(RawImage));
+            var image = new GameObject("Road view", typeof(RectTransform), typeof(RawImage));
             image.transform.SetParent(root, false);
             image.transform.SetSiblingIndex(1);
             caseBackdrop = image.GetComponent<RawImage>();
@@ -191,9 +207,9 @@ namespace Rpg.Runtime
             LayoutCase(view);
         }
 
-        internal void LayoutCase(RC01ChenYanView view) => LayoutCaseForViewportAspect(view, ScreenAspect);
+        internal void LayoutCase(IRpgCampaignStopView view) => LayoutCaseForViewportAspect(view, ScreenAspect);
 
-        public void LayoutCaseForViewportAspect(RC01ChenYanView view, float next)
+        public void LayoutCaseForViewportAspect(IRpgCampaignStopView view, float next)
         {
             if (caseBackdrop == null || view == null || view.IsDisposed || !(next > 0f) ||
                 float.IsInfinity(next) || Mathf.Approximately(caseAspect, next)) return;
