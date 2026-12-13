@@ -2431,15 +2431,15 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267938
-    m_Localized: "祁雀在货栈。去她门口继续。"
+    m_Localized: "去码头找祁雀；要看账册或出发，回姜婶家院门。"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267939
-    m_Localized: "祁雀在门口等你。按 {0}／手柄 A 与她交谈。"
+    m_Localized: "祁雀的货栈。按 {0}／手柄 A 进去排床位表。"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267940
-    m_Localized: "江深的办公室。按 {0}／手柄 A 继续。"
+    m_Localized: "姜婶家院门。按 {0}／手柄 A 翻开名册，也可以从那里出发。"
     m_Metadata:
       m_Items: []
   references:
