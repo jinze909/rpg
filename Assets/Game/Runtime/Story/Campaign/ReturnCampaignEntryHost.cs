@@ -131,6 +131,14 @@ namespace Rpg.Runtime
             return midgameHub.TryOpenOptionalDockTruth();
         }
 
+        public bool TryOpenOptionalM09NightCrossing()
+        {
+            if (disposed || uiParent == null || commandHub.HasAnyActivePanel ||
+                journey.Map != null || journey.Notice != null)
+                return false;
+            return midgameHub.TryOpenOptionalNightCrossing();
+        }
+
         public bool TryOpenStoryLedger(Action onClosed = null)
         {
             if (disposed || uiParent == null || midgameHub.HasActiveHost)

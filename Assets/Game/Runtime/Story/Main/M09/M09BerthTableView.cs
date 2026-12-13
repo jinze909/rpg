@@ -306,7 +306,8 @@ namespace Rpg.Runtime
             bool qiUsed = (session.NegotiatedExchanges & M09BerthExchangeFlags.QiQueCargoVoyage) != 0;
 
             hanQiaoButton.gameObject.SetActive(!session.IsSettled);
-            hanQiaoButton.interactable = active && !hanUsed;
+            hanQiaoButton.interactable = active && !hanUsed &&
+                session.OfficialRegistrationEffective;
 
             bool paidDealObserved = !session.ShenLiPresent && ReadShipwrightFeeEvidence();
             if (disposed || CanvasDestroyed())
