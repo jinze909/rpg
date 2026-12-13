@@ -205,11 +205,11 @@ namespace Rpg.Runtime
             SetRect(crewValue.rectTransform, portrait ? -260f : -20f, portrait ? 286f : 91f,
                 portrait ? 320f : 110f, portrait ? 76f : 38f);
             SetType(crewValue, portrait ? 32 : 20, !portrait);
-            SetRect((RectTransform)crewMinus.transform, portrait ? 80f : 100f, portrait ? 286f : 91f,
-                portrait ? 150f : 52f, portrait ? 76f : 40f);
+            SetRect((RectTransform)crewMinus.transform, portrait ? 80f : 100f, portrait ? 279f : 91f,
+                portrait ? 150f : 52f, portrait ? 90f : 40f);
             SetType(crewMinusLabel, portrait ? 32 : 20, !portrait);
-            SetRect((RectTransform)crewPlus.transform, portrait ? 270f : 160f, portrait ? 286f : 91f,
-                portrait ? 150f : 52f, portrait ? 76f : 40f);
+            SetRect((RectTransform)crewPlus.transform, portrait ? 270f : 160f, portrait ? 279f : 91f,
+                portrait ? 150f : 52f, portrait ? 90f : 40f);
             SetType(crewPlusLabel, portrait ? 32 : 20, !portrait);
 
             SetRect(tenderLabel.rectTransform, portrait ? 0f : -285f, portrait ? 194f : 31f,
@@ -232,11 +232,11 @@ namespace Rpg.Runtime
             SetRect(berthValue.rectTransform, portrait ? -260f : -20f, portrait ? -236f : -89f,
                 portrait ? 320f : 110f, portrait ? 76f : 38f);
             SetType(berthValue, portrait ? 32 : 20, !portrait);
-            SetRect((RectTransform)berthMinus.transform, portrait ? 80f : 100f, portrait ? -236f : -89f,
-                portrait ? 150f : 52f, portrait ? 76f : 40f);
+            SetRect((RectTransform)berthMinus.transform, portrait ? 80f : 100f, portrait ? -243f : -89f,
+                portrait ? 150f : 52f, portrait ? 90f : 40f);
             SetType(berthMinusLabel, portrait ? 32 : 20, !portrait);
-            SetRect((RectTransform)berthPlus.transform, portrait ? 270f : 160f, portrait ? -236f : -89f,
-                portrait ? 150f : 52f, portrait ? 76f : 40f);
+            SetRect((RectTransform)berthPlus.transform, portrait ? 270f : 160f, portrait ? -243f : -89f,
+                portrait ? 150f : 52f, portrait ? 90f : 40f);
             SetType(berthPlusLabel, portrait ? 32 : 20, !portrait);
 
             SetRect(status.rectTransform, 0f, portrait ? -400f : -145f, 840f, portrait ? 200f : 34f);

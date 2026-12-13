@@ -346,6 +346,11 @@ namespace Rpg.Tests.Editor
                     view.BerthPlusButton,
                     view.ConfirmButton
                 };
+                var countAdjusters = new[]
+                {
+                    view.CrewMinusButton, view.CrewPlusButton,
+                    view.BerthMinusButton, view.BerthPlusButton
+                };
                 var crewMinusLabel = view.CrewMinusButton.GetComponentInChildren<Text>();
                 var crewPlusLabel = view.CrewPlusButton.GetComponentInChildren<Text>();
                 var tenderButtonLabel = view.TenderButton.GetComponentInChildren<Text>();
@@ -381,7 +386,7 @@ namespace Rpg.Tests.Editor
                 Assert.That(view.Instructions.fontSize, Is.EqualTo(27));
                 Assert.That(((RectTransform)view.ConfirmButton.transform).sizeDelta,
                     Is.EqualTo(new Vector2(840f, 88f)));
-                AssertNativePortraitRender(canvas, buttons, readableLabels);
+                AssertNativePortraitRender(canvas, buttons, countAdjusters, readableLabels);
                 RpgFrameCapture.CaptureOverlayCanvasAt(
                     canvas, "m05-landing-observation-portrait-initial" + suffix, 320, 800);
 
@@ -394,7 +399,9 @@ namespace Rpg.Tests.Editor
                 view.BerthPlusButton.onClick.Invoke();
                 view.BerthPlusButton.onClick.Invoke();
                 Assert.That(view.CanConfirm, Is.True);
-                AssertNativePortraitRender(canvas, buttons, readableLabels);
+                Assert.That(view.Report.CrewArrived, Is.EqualTo(2));
+                Assert.That(view.Report.ReadyRescueBerths, Is.EqualTo(3));
+                AssertNativePortraitRender(canvas, buttons, countAdjusters, readableLabels);
                 RpgFrameCapture.CaptureOverlayCanvasAt(
                     canvas, "m05-landing-observation-portrait-ready" + suffix, 320, 800);
 
@@ -448,6 +455,7 @@ namespace Rpg.Tests.Editor
         private static void AssertNativePortraitRender(
             Canvas canvas,
             Button[] controls,
+            Button[] countAdjusters,
             (Text label, int minRenderedPx, string fieldName)[] labels)
         {
             if (SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.Null)
@@ -491,7 +499,8 @@ namespace Rpg.Tests.Editor
                     Vector2 low = RectTransformUtility.WorldToScreenPoint(camera, corners[0]);
                     Vector2 high = RectTransformUtility.WorldToScreenPoint(camera, corners[2]);
                     Assert.That(low.x >= 0f && high.x <= 320f && low.y >= 0f && high.y <= 800f &&
-                        high.y - low.y >= 23.5f, Is.True, button.name + " must fit the evidence viewport.");
+                        high.y - low.y >= (System.Array.IndexOf(countAdjusters, button) >= 0 ? 29.5f : 23.5f),
+                        Is.True, button.name + " must fit the evidence viewport and its allocated hit height.");
                     foreach (float y in new[] { low.y + 1f, high.y - 1f })
                     {
                         data.position = new Vector2((low.x + high.x) * 0.5f, y);

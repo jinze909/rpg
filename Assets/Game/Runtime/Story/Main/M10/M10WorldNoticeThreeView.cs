@@ -96,8 +96,8 @@ namespace Rpg.Runtime
             SetRect(notice.rectTransform, 0f, portrait ? 32f : 6f, 838f, portrait ? 376f : 118f);
             SetType(notice, portrait ? 29 : 18);
 
-            SetRect((RectTransform)acknowledgeButton.transform, 0f, portrait ? -238f : -82f,
-                portrait ? 838f : 474f, portrait ? 72f : 42f);
+            SetRect((RectTransform)acknowledgeButton.transform, 0f, portrait ? -247f : -82f,
+                portrait ? 838f : 474f, portrait ? 90f : 42f);
             SetType(acknowledgeLabel, portrait ? 28 : 16);
         }
 

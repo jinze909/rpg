@@ -188,14 +188,9 @@ namespace Rpg.Runtime
             panel.anchoredPosition = new Vector2(0f, height * 0.5f + 10f);
 
             float headingY = portrait ? 364f + addedHalf : 102f;
-            heading.rectTransform.anchoredPosition = new Vector2(portrait ? -140f : -127f, headingY);
-            heading.rectTransform.sizeDelta = new Vector2(portrait ? 562f : 588f, portrait ? 56f : 28f);
+            heading.rectTransform.anchoredPosition = new Vector2(heading.rectTransform.anchoredPosition.x, headingY);
             heading.fontSize = heading.resizeTextMaxSize = portrait ? 32 : 19;
-
-            RectTransform previous = (RectTransform)previousButton.transform;
-            previous.anchoredPosition = new Vector2(portrait ? 290f : 306f, headingY);
-            previous.sizeDelta = new Vector2(portrait ? 262f : 230f, portrait ? 56f : 30f);
-            previousLabel.fontSize = previousLabel.resizeTextMaxSize = portrait ? 24 : 14;
+            LayoutPreviousCaption();
 
             body.rectTransform.anchoredPosition = new Vector2(0f, portrait ? 166f + addedHalf : 24f);
             body.rectTransform.sizeDelta = new Vector2(842f, portrait ? 320f : 116f);
@@ -224,6 +219,26 @@ namespace Rpg.Runtime
             }
         }
 
+        private void LayoutPreviousCaption()
+        {
+            bool portrait = portraitLayout;
+            bool backStep = portrait && (step == M15RollCallViewStep.SelectIdentityResponse ||
+                step == M15RollCallViewStep.SelectSteleInscription);
+            float headingY = heading.rectTransform.anchoredPosition.y;
+            heading.rectTransform.anchoredPosition = new Vector2(backStep ? -156f : portrait ? -140f : -127f, headingY);
+            heading.rectTransform.sizeDelta = new Vector2(backStep ? 530f : portrait ? 562f : 588f, portrait ? 56f : 28f);
+
+            RectTransform previous = (RectTransform)previousButton.transform;
+            previous.anchoredPosition = new Vector2(backStep ? 268f : portrait ? 290f : 306f, headingY);
+            previous.sizeDelta = new Vector2(backStep ? 306f : portrait ? 262f : 230f, portrait ? 56f : 30f);
+            previousLabel.fontSize = previousLabel.resizeTextMaxSize = backStep
+                ? (step == M15RollCallViewStep.SelectSteleInscription ? 30 : 28)
+                : portrait ? 24 : 14;
+            previousLabel.resizeTextForBestFit = !backStep;
+            previousLabel.rectTransform.offsetMin = backStep ? new Vector2(6f, 2f) : new Vector2(10f, 2f);
+            previousLabel.rectTransform.offsetMax = backStep ? new Vector2(-6f, -2f) : new Vector2(-10f, -2f);
+        }
+
         public void Refresh()
         {
             if (disposed || IsDestroyedExternally()) return;
@@ -239,6 +254,7 @@ namespace Rpg.Runtime
                 : (zh ? "换一个人来念" : "Let someone else read");
             previousButton.gameObject.SetActive(canGoBack);
             previousButton.interactable = canGoBack;
+            LayoutPreviousCaption();
             for (int i = 0; i < choiceLabels.Length; i++)
                 choiceLabels[i].font = font;
 
