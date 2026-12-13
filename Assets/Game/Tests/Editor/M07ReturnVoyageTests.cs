@@ -704,8 +704,11 @@ namespace Rpg.Tests.Editor
             foreach (var c in cases)
             {
                 var root = new GameObject("M07 voyage roster " + c.Liang);
+                // CargoCover defaults Yida to TakeAlong when no official handover is available.
+                // Reserve two verified spare berths so this roster case can also board Liang.
+                int readyPlayerBerths = c.Liang == M07LiangChoice.ForcedToBoard ? 11 : 10;
                 Dictionary<string, int> values = SeedVerifiedM06(
-                    c.Plan, returneesToBook: 16, readyRescueBerths: 10,
+                    c.Plan, returneesToBook: 16, readyRescueBerths: readyPlayerBerths,
                     receiverVesselReadyBerths: c.Liang == M07LiangChoice.StayOnIsland ? 0 : 7);
                 Func<string, int> read = Reader(values);
                 Action<string, int> write = (k, v) => values[k] = v;
