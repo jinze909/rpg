@@ -606,8 +606,8 @@ namespace Rpg.Runtime
 
         private void OnTutorialTurnStarted()
         {
-            // Keep the visual border's own decay, but never reuse its old
-            // caption when the player quickly commits the next command.
+            // Keep the border visible through the remaining exchange, but
+            // never reuse its old caption once the tutorial starts a new turn.
             latestEnemyAction = null;
             EnsureAttackTarget();
         }
@@ -671,7 +671,13 @@ namespace Rpg.Runtime
 
         private bool TryCommand(S00TutorialAction action, Button source)
         {
-            if (!CanAct(action) || !tutorial.TryCommit(action))
+            if (!CanAct(action))
+                return false;
+            // An immediate next submit must not bring back the old actor's
+            // glow. Clear before TryCommit so a synchronous new action is kept.
+            for (int i = 0; i < EnemyCount; i++)
+                enemyActedAt[i] = float.NegativeInfinity;
+            if (!tutorial.TryCommit(action))
                 return false;
             RememberCommandFocus(source);
             return true;
@@ -1334,8 +1340,16 @@ namespace Rpg.Runtime
             kind == S00TutorialActionKind.Shield ? shieldNewBadge != null && shieldNewBadge.IsShown
             : kind == S00TutorialActionKind.Steady && steadyNewBadge != null && steadyNewBadge.IsShown;
 
-        private bool IsEnemyActing(int enemyIndex, float now) =>
-            now - enemyActedAt[enemyIndex] < ActingSeconds;
+        private bool IsEnemyActing(int enemyIndex, float now)
+        {
+            // The border and the intent plate are the same action cue. Let
+            // the previous action breathe between turns, but not once the
+            // next player commands are ready and the new intents are shown.
+            bool nextCommandsReady = active && commandsShown && party != null &&
+                party.BattleInProgress && tutorial != null && tutorial.IsPrepared &&
+                !tutorial.HasCommitted && now >= commandReadyAt;
+            return !nextCommandsReady && now - enemyActedAt[enemyIndex] < ActingSeconds;
+        }
 
         // Winding up and the heavy thrust that follows warn in amber; any
         // other strike that hurts this turn reads red, the rest brass.
