@@ -140,3 +140,11 @@
 - 下一步。改 `CaptureWorldWithCanvas`，不再停用 Pixel Perfect，让剧情截图和玩家看到的一样锐利；在此之前，判断舞台画质只看 `*-native` 截图。`RpgStageWorld.cs`、`RpgStageWalk.cs` 当时由其他会话在改，本线程未动。
 - 已修。[PR #2607](https://github.com/jinze909/rpg/pull/2607) 让 `CaptureWorldWithCanvas` 保留 Pixel Perfect：按截图尺寸取整数倍放大，临时把参考分辨率设成截图尺寸除以倍数、关掉裁切，截完恢复；另一会话在同一 PR 补了截完恢复 `camera.rect` 与视图矩阵，并加了 M02 回归测试防止截图改动玩家镜头。候选 `9f472a2f` 的 Unity ORK P0 [Run 49083561874](https://github.com/jinze909/rpg/actions/runs/49083561874) 通过，以合并提交 `3291e125` 合入 codex/dev。同一分支在 `4e1033dc` 的剧情截图按 3×3 块重新统计：`m00-linchao-stage-overview` 0.99（与 `-native` 版相同）、`m02-linchao-expanded-0` 0.99、`s00-world-bridge-overview` 0.98、`m02-walk-to-archive` 0.97、竖屏 `m02-qi-que-night-on-location-portrait-en` 0.97。舞台截图现在可直接用来判断画质。
 - 下一行动。无必需项。
+
+## WORLD-002 · M02 对话尚未读完时空选择栏遮住临潮背景（2026-12-12，已修）
+
+- 类型与状态。视图缺陷，已修并合入 [PR #2502](https://github.com/jinze909/rpg/pull/2502)，合入提交 `7b272e592542f4373593789b99752600970c73b9`。最终候选 `bf498a87a5f9c5e9a46f93df860a55d0530709c0` 已通过同 SHA 验收。
+- 问题。原生 GameView 截图显示，M02 对话仍有未读页时，右侧选择栏按钮虽已隐藏，底板仍遮住临潮背景；仅把 `CanvasGroup.alpha` 设为 0 不会停用底板。
+- 修复。`M02BridgeInquiryView.LayoutClueColumn` 与 `M02MissingReturnView.LayoutRequestColumn` 只在存在可用选择且 pager 没有未读页时激活整个底板；其余时候停用底板 GameObject。更新后的 `M02OnLocationTests` 断言未读时底板在层级中停用，读完后重新激活。
+- 证据。缺陷截图来自 [Run 47740743447](https://github.com/jinze909/rpg/actions/runs/47740743447) 的 artifact 16027555200：`m02-bridge-keeper-on-location.png`、`m02-walk-to-ferry-warehouse-on-location.png`、`m02-walk-to-front-hall-on-location.png`。修复候选 Repo rules [Run 48983812218](https://github.com/jinze909/rpg/actions/runs/48983812218) 与 Unity ORK P0 [Run 48983812370](https://github.com/jinze909/rpg/actions/runs/48983812370) 均在同一最终 SHA 上通过。旧截图只作为缺陷证据，不冒充修复后截图；本条没有真人体验证据。
+- 下一步。无必需代码项；如后续复现空底板，再按当前 M02 视图和同 SHA 证据重新检查。
