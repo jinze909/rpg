@@ -3446,6 +3446,150 @@ MonoBehaviour:
     m_Localized: "You pass her the tools beside you and ask nothing. Only when she has the valve cover back on does she speak, low.\nShen Li: \"We set out two fewer bowls that month. Let's get this shift out first. All right?\""
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955268191
+    m_Localized: "Publish it"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268192
+    m_Localized: "he loses his post"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268193
+    m_Localized: "Keep it secret"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268194
+    m_Localized: "owe Aunt Jiang"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268195
+    m_Localized: "NORTH TO JINGWAN"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268196
+    m_Localized: "Morning. The east-shore ferry heads north, its bow splitting the sea. You stand at the rail, the words from the ferry notice still before your eyes: While the bridge stands, so do I. Signed, Lu Jun.\nJingwan's berths come into view, row after row of masts, packed far tighter than Linchao's."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268197
+    m_Localized: "Land at Jingwan for the assembly"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268198
+    m_Localized: "JINGWAN HALL · ONE NAME"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268199
+    m_Localized: "Halfway down, one of the miners taps a character and shakes his head: the transliteration drifted, and you matched the wrong person.\nYi Lei doesn't strike the line. She moves it to the back of the queue.\nYi Lei: \"Bring the evidence and we'll go again. No hurry. The person is still here.\"\nYou spread out the east-shore list, that night's boarding log and the person's own testimony once more."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268200
+    m_Localized: "Day. Three long tables stand in the Jingwan merchants' hall, and the same people go by three names: the mine owner's man hands over a list of bonded debtors, Yi Lei opens her verification book, and Lu Jun's men raise an old army banner and call them the Third Brigade.\nYi Lei turns to the last page of a petition and stops.\nYi Lei: \"This document asks me to prove he is alive. The attachment is his death certificate.\"\nAt the registry desk, someone is turned back: the Yan transliteration and the Seran spelling don't match, and one group of people has become two.\nYi Lei doesn't stamp anything yet. She fetches three miners who can read and pulls up a few stools.\nYi Lei: \"I can't treat what was never written down as if it happened. But I can write it down for you.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268201
+    m_Localized: "Match the names for Yi Lei's seal"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268202
+    m_Localized: "THE BACK CORRIDOR"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268203
+    m_Localized: "Evening. Nobody else is in the back corridor of the assembly hall. Han Qiao stands by a pillar, as if waiting for you, or as if he simply happens to be there.\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268204
+    m_Localized: "Inside your coat is the copy of the battle report you found in the Linchao archive: signed, and altered."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268205
+    m_Localized: "You don't have the report itself. You have the cut cable on the Whitewater pilings, and the words \"enemy fire attack\" carved on the memorial."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268206
+    m_Localized: "Lay the copy in front of him"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268207
+    m_Localized: "Press him with the cut cable"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268208
+    m_Localized: "Back in the hall, the mine owner's men are still making noise about the borrowed name: Yi Lei signed it a temporary pass, so now they say the whole verification can't be trusted. You hold one card fewer.\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268209
+    m_Localized: "You tell him about the cut cable at Whitewater, and the fire attack carved on the memorial. Han Qiao hears you out, sends an aide to the assembly archive, and puts the signed copy into your hands himself.\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268210
+    m_Localized: "You set the copy of the report in front of him. He glances at it and doesn't reach for it.\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268211
+    m_Localized: "Then you ask about something else: on the last page of his ransom ledger, your name has been inked out three times.\nHan Qiao: \"If you want to curse me, I'll sit and listen. If you want me to change the words back, that's a different account, and I need to know who pays it.\"\nHe doesn't deny it. When he signed, he knew there were still men on the far side of the bridge; but back then a prisoner's family got no pension, and only the families of the dead got money to live on. He knows, too, that a correction means clawing back pensions and recarving the memorial.\nIn the eight years since the ceasefire, he has quietly bought back forty-one people on merchant ships.\nHan Qiao: \"The last page holds the names still under negotiation. I struck your line three times. Each time the camp raised the price, and I spent the money on the badly wounded first.\"\nOutside the corridor the sky goes dark. He stands there, waiting for your decision."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268212
+    m_Localized: "Trade it for berths and his word"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268213
+    m_Localized: "THE SUPPLY CONTRACT"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268214
+    m_Localized: "\nThe Third Squad's families in the hills used to live on private grain. Now that the squad is pardoned, their share has to be written into this contract too."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268215
+    m_Localized: "Night. The question Rus asked in his counting house at Red Salt is back on the table: next year, who pays for the grain of the people left behind?\nYou spread out the transfer roster and work it line by line: families already ashore, people on the island still waiting for a ship, residents who chose to stay. The grain has to reach wherever each of them actually lives.\nThe debts from that night at Red Salt are laid out too, one by one.\nWhich house supplies the grain, which sailings carry it, who signs for it at every stop: all of it has to be on paper."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268216
+    m_Localized: "Sign it: grain, ships, receivers"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268217
+    m_Localized: "Sign what's covered; carry the gap"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268218
+    m_Localized: "WORD FROM HUILAN PASS"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268219
+    m_Localized: "The ink on the contract is still wet when a sailor bursts into the hall.\nHe is drenched in sweat, clutching the door frame, gasping for breath before he can get a word out."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268220
+    m_Localized: "\"Slow down. What happened?\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268221
+    m_Localized: "Yi Lei puts the seal back in its box: the arrival records have just changed, and the three lists no longer agree. The assembly is not yet confirmed; your choices are all still here."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268222
+    m_Localized: "Sailor: \"Another convoy of verified Red Salt transfer ships went north up the east shore. While they were taking on supplies and changing ships at Huilan Pass... Lu Jun took the bell tower. Called it an 'escort'!\"\nThe ships, the people aboard, even the families waiting on the dock to meet them: all held. Then more word comes: inside the pass, they are already forming units from the old army rosters.\nNobody in the hall speaks.\nYour own people are registered in Jingwan; their ship is moored here, untouched. The people at Huilan Pass were not so lucky."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268223
+    m_Localized: "Retry assembly confirmation"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268224
+    m_Localized: "Set out for Huilan Pass"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268225
+    m_Localized: "THE JINGWAN ASSEMBLY"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268226
+    m_Localized: "The assembly tables are still standing, and you are already on your way to the docks."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
