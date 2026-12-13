@@ -334,5 +334,13 @@ class InventoryTest(unittest.TestCase):
                  if inv.LITERAL.search(line) and not line.strip().startswith("//")]
         self.assertEqual(found, ['}, "Yu He", "郁禾", "Cheng Wu", "程午");'])
 
+    def test_st03_bathhouse_keeps_only_speaker_tokens_inline(self):
+        # ST-03 copy lives in tools/localization/strings/st03_bathhouse.json.
+        # The pager's speaker tokens stay inline because they match names inside the beats.
+        path = inv.ROOT / "Assets/Game/Runtime/Story/Regional/ST03/ST03BathhouseView.cs"
+        found = [line.strip() for line in path.read_text(encoding="utf-8").splitlines()
+                 if inv.LITERAL.search(line) and not line.strip().startswith("//")]
+        self.assertEqual(found, ['}, "He Di", "贺荻", "Wu Su", "伍肃", "Stoker", "炉工");'])
+
 if __name__ == "__main__":
     unittest.main()

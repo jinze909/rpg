@@ -5131,6 +5131,126 @@ MonoBehaviour:
     m_Key: st05.two_doors.title.stuck_bed
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955268613
+    m_Key: st03.bathhouse.clue.notes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268614
+    m_Key: st03.bathhouse.clue.lockers
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268615
+    m_Key: st03.bathhouse.clue.boiler
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268616
+    m_Key: st03.bathhouse.ending.default
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268617
+    m_Key: st03.bathhouse.ending.subsidized
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268618
+    m_Key: st03.bathhouse.ending.sell
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268619
+    m_Key: st03.bathhouse.ending.elder_backroom
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268620
+    m_Key: st03.bathhouse.title.third_bell
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268621
+    m_Key: st03.bathhouse.choice.sell
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268622
+    m_Key: st03.bathhouse.choice.elder_backroom
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268623
+    m_Key: st03.bathhouse.choice.subsidized
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268624
+    m_Key: st03.bathhouse.accounts.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268625
+    m_Key: st03.bathhouse.title.accounts
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268626
+    m_Key: st03.bathhouse.choice.accounts
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268627
+    m_Key: st03.bathhouse.trial_night.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268628
+    m_Key: st03.bathhouse.title.trial_night
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268629
+    m_Key: st03.bathhouse.choice.trial_night
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268630
+    m_Key: st03.bathhouse.path_down.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268631
+    m_Key: st03.bathhouse.title.path_down
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268632
+    m_Key: st03.bathhouse.choice.walk_down
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268633
+    m_Key: st03.bathhouse.care_home.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268634
+    m_Key: st03.bathhouse.title.care_home
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268635
+    m_Key: st03.bathhouse.choice.walk_uphill
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268636
+    m_Key: st03.bathhouse.ledger.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268637
+    m_Key: st03.bathhouse.title.ledger
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268638
+    m_Key: st03.bathhouse.choice.notes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268639
+    m_Key: st03.bathhouse.choice.lockers
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268640
+    m_Key: st03.bathhouse.choice.boiler
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268641
+    m_Key: st03.bathhouse.closed.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268642
+    m_Key: st03.bathhouse.title.closed
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:
