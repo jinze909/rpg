@@ -31,7 +31,8 @@ namespace Rpg.Runtime
                 return false;
             if (!M07ExtractionFacts.TryReadReturnVoyage(
                     getInt, out M07ReturnVoyageOutcome returnVoyage) ||
-                returnVoyage != M07ReturnVoyageOutcome.PlayedWithTaoJiAtRudder)
+                (returnVoyage != M07ReturnVoyageOutcome.PlayedWithTaoJiAtRudder &&
+                 returnVoyage != M07ReturnVoyageOutcome.PlayedWithTaoJiOnReceiverVessel))
                 return false;
 
             session = new ST06TaoJiHomecomingSession();

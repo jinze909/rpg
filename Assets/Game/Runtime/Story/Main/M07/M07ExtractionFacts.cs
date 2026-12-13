@@ -57,6 +57,14 @@ namespace Rpg.Runtime
         LeaveBehind = 3
     }
 
+    public enum M07TaoJiVesselAssignment
+    {
+        NotBoarded = 0,
+        PlayerVessel = 1,
+        ReceiverVessel = 2,
+        WaitingNextRun = 3
+    }
+
     /// <summary>
     /// SCENE_SCRIPT_M07 section 四: whether the voyage home after the dock
     /// roll call was played to the closed roster, and whether Tao Ji was
@@ -66,7 +74,8 @@ namespace Rpg.Runtime
     {
         NotPlayed = 0,
         PlayedWithoutTaoJi = 1,
-        PlayedWithTaoJiAtRudder = 2
+        PlayedWithTaoJiAtRudder = 2,
+        PlayedWithTaoJiOnReceiverVessel = 3
     }
 
     /// <summary>
@@ -88,7 +97,8 @@ namespace Rpg.Runtime
             M07LedgerState ledgerState,
             M07LiangChoice liangChoice,
             M07YidaChoice yidaChoice,
-            bool taoJiRescued)
+            bool taoJiRescued,
+            M07TaoJiVesselAssignment? taoJiVesselAssignment = null)
         {
             ExecutedRoute = executedRoute;
             PumpState = pumpState;
@@ -100,6 +110,10 @@ namespace Rpg.Runtime
             LiangChoice = liangChoice;
             YidaChoice = yidaChoice;
             TaoJiRescued = taoJiRescued;
+            TaoJiVesselAssignment = taoJiVesselAssignment ??
+                (taoJiRescued
+                    ? M07TaoJiVesselAssignment.PlayerVessel
+                    : M07TaoJiVesselAssignment.NotBoarded);
         }
 
         public M07ExecutedRoute ExecutedRoute { get; }
@@ -112,6 +126,7 @@ namespace Rpg.Runtime
         public M07LiangChoice LiangChoice { get; }
         public M07YidaChoice YidaChoice { get; }
         public bool TaoJiRescued { get; }
+        public M07TaoJiVesselAssignment TaoJiVesselAssignment { get; }
         public bool StrainsShenRelation => LiangChoice == M07LiangChoice.ForcedToBoard;
     }
 
@@ -133,6 +148,7 @@ namespace Rpg.Runtime
         public const string LiangChoiceKey = "rpg.story.m07.survivor-liang";
         public const string YidaChoiceKey = "rpg.story.m07.survivor-yida";
         public const string TaoJiRescuedKey = "rpg.story.m07.survivor-taoji";
+        public const string TaoJiVesselAssignmentKey = "rpg.story.m07.survivor-taoji-vessel";
         /// <summary>
         /// 0 not played, 1 played without Tao Ji, 2 played with Tao Ji at the
         /// rudder. Written when the roster page of the voyage home is closed;
@@ -163,6 +179,7 @@ namespace Rpg.Runtime
                 getInt(LiangChoiceKey) != 0 ||
                 getInt(YidaChoiceKey) != 0 ||
                 getInt(TaoJiRescuedKey) != 0 ||
+                getInt(TaoJiVesselAssignmentKey) != 0 ||
                 getInt(ReturnVoyageKey) != 0;
         }
 
@@ -194,6 +211,20 @@ namespace Rpg.Runtime
             return raw == 0 || raw == expected;
         }
 
+        private static bool HasRequiredAdditionalBerths(
+            M07ExtractionRecord record, Func<string, int> getInt)
+        {
+            int requiredAdditionalBerths =
+                (record.YidaChoice == M07YidaChoice.TakeAlong ? 1 : 0) +
+                (record.LiangChoice == M07LiangChoice.StayOnIsland ? 0 : 1);
+            if (requiredAdditionalBerths == 0)
+                return true;
+
+            return M07AggregateDockCapacity.TryRead(
+                    getInt, out M07AggregateDockCapacity capacity) &&
+                capacity.RemainingAdditionalBerths(0) >= requiredAdditionalBerths;
+        }
+
         public static bool CanRecord(M07ExtractionRecord record, Func<string, int> getInt)
         {
             // A voyage-home marker without a confirmed extraction belongs to
@@ -203,6 +234,7 @@ namespace Rpg.Runtime
                 HasOrphanedM08SuccessorFacts(getInt))
                 return false;
             return IsValidRecord(record, getInt) &&
+                HasRequiredAdditionalBerths(record, getInt) &&
                 CompatiblePending(getInt, ExecutedRouteKey, (int)record.ExecutedRoute) &&
                 CompatiblePending(getInt, PumpStateKey, (int)record.PumpState) &&
                 CompatiblePending(getInt, RouteCostsKey, (int)record.RouteCosts) &&
@@ -212,7 +244,8 @@ namespace Rpg.Runtime
                 CompatiblePending(getInt, LedgerStateKey, (int)record.LedgerState) &&
                 CompatiblePending(getInt, LiangChoiceKey, (int)record.LiangChoice) &&
                 CompatiblePending(getInt, YidaChoiceKey, (int)record.YidaChoice) &&
-                CompatiblePending(getInt, TaoJiRescuedKey, record.TaoJiRescued ? 1 : 0);
+                CompatiblePending(getInt, TaoJiRescuedKey, record.TaoJiRescued ? 1 : 0) &&
+                CompatiblePending(getInt, TaoJiVesselAssignmentKey, (int)record.TaoJiVesselAssignment);
         }
 
         public static bool TryRecord(M07ExtractionRecord record)
@@ -244,6 +277,7 @@ namespace Rpg.Runtime
             setInt(BoardedFirstBatchKey, record.BoardedFirstBatchCount);
             setInt(LowerLevelEvacuatedKey, record.LowerLevelEvacuatedCount);
             setInt(TaoJiRescuedKey, record.TaoJiRescued ? 1 : 0);
+            setInt(TaoJiVesselAssignmentKey, (int)record.TaoJiVesselAssignment);
             setInt(ConfirmedKey, 1);
             return true;
         }
@@ -273,6 +307,7 @@ namespace Rpg.Runtime
             int rawLiang = getInt(LiangChoiceKey);
             int rawYida = getInt(YidaChoiceKey);
             int rawTaoJi = getInt(TaoJiRescuedKey);
+            int rawTaoJiVessel = getInt(TaoJiVesselAssignmentKey);
 
             if (!Enum.IsDefined(typeof(M07ExecutedRoute), rawRoute) ||
                 !Enum.IsDefined(typeof(M07PumpShutdownState), rawPump) ||
@@ -281,8 +316,16 @@ namespace Rpg.Runtime
                 !Enum.IsDefined(typeof(M07LedgerState), rawLedger) ||
                 !Enum.IsDefined(typeof(M07LiangChoice), rawLiang) ||
                 !Enum.IsDefined(typeof(M07YidaChoice), rawYida) ||
-                (rawTaoJi != 0 && rawTaoJi != 1))
+                (rawTaoJi != 0 && rawTaoJi != 1) ||
+                (rawTaoJiVessel != 0 &&
+                 !Enum.IsDefined(typeof(M07TaoJiVesselAssignment), rawTaoJiVessel)))
                 return true;
+
+            M07TaoJiVesselAssignment taoJiVesselAssignment = rawTaoJiVessel == 0
+                ? (rawTaoJi == 1
+                    ? M07TaoJiVesselAssignment.PlayerVessel
+                    : M07TaoJiVesselAssignment.NotBoarded)
+                : (M07TaoJiVesselAssignment)rawTaoJiVessel;
 
             var saved = new M07ExtractionRecord(
                 (M07ExecutedRoute)rawRoute,
@@ -294,9 +337,10 @@ namespace Rpg.Runtime
                 (M07LedgerState)rawLedger,
                 (M07LiangChoice)rawLiang,
                 (M07YidaChoice)rawYida,
-                rawTaoJi == 1);
+                rawTaoJi == 1,
+                taoJiVesselAssignment);
 
-            if (IsValidRecord(saved, getInt))
+            if (IsValidRecord(saved, getInt, allowLegacyTaoJiVessel: rawTaoJiVessel == 0))
                 record = saved;
             return true;
         }
@@ -324,6 +368,7 @@ namespace Rpg.Runtime
             setInt(LiangChoiceKey, 0);
             setInt(YidaChoiceKey, 0);
             setInt(TaoJiRescuedKey, 0);
+            setInt(TaoJiVesselAssignmentKey, 0);
             return true;
         }
 
@@ -332,10 +377,14 @@ namespace Rpg.Runtime
         /// roster is closed: Tao Ji is at the rudder only if the roll call
         /// rescued her.
         /// </summary>
-        public static M07ReturnVoyageOutcome ReturnVoyageOutcomeFor(M07ExtractionRecord record) =>
-            record.TaoJiRescued
-                ? M07ReturnVoyageOutcome.PlayedWithTaoJiAtRudder
-                : M07ReturnVoyageOutcome.PlayedWithoutTaoJi;
+        public static M07ReturnVoyageOutcome ReturnVoyageOutcomeFor(M07ExtractionRecord record)
+        {
+            if (!record.TaoJiRescued)
+                return M07ReturnVoyageOutcome.PlayedWithoutTaoJi;
+            return record.TaoJiVesselAssignment == M07TaoJiVesselAssignment.ReceiverVessel
+                ? M07ReturnVoyageOutcome.PlayedWithTaoJiOnReceiverVessel
+                : M07ReturnVoyageOutcome.PlayedWithTaoJiAtRudder;
+        }
 
         public static bool TryReadReturnVoyage(out M07ReturnVoyageOutcome outcome)
         {
@@ -408,15 +457,49 @@ namespace Rpg.Runtime
             }
         }
 
-        private static bool IsValidRecord(M07ExtractionRecord record, Func<string, int> getInt)
+        private static bool IsValidRecord(
+            M07ExtractionRecord record, Func<string, int> getInt,
+            bool allowLegacyTaoJiVessel = false)
         {
             if (!Enum.IsDefined(typeof(M07ExecutedRoute), record.ExecutedRoute) ||
                 !Enum.IsDefined(typeof(M07PumpShutdownState), record.PumpState) ||
                 !Enum.IsDefined(typeof(M07RusFate), record.RusFate) ||
                 !Enum.IsDefined(typeof(M07LedgerState), record.LedgerState) ||
                 !Enum.IsDefined(typeof(M07LiangChoice), record.LiangChoice) ||
-                !Enum.IsDefined(typeof(M07YidaChoice), record.YidaChoice))
+                !Enum.IsDefined(typeof(M07YidaChoice), record.YidaChoice) ||
+                !Enum.IsDefined(typeof(M07TaoJiVesselAssignment), record.TaoJiVesselAssignment))
                 return false;
+
+            bool taoJiBoarded = record.TaoJiVesselAssignment ==
+                    M07TaoJiVesselAssignment.PlayerVessel ||
+                record.TaoJiVesselAssignment == M07TaoJiVesselAssignment.ReceiverVessel;
+            if (record.TaoJiRescued != taoJiBoarded)
+                return false;
+
+            bool hasDockCapacity = M07AggregateDockCapacity.TryRead(
+                getInt, out M07AggregateDockCapacity dockCapacity);
+            if (hasDockCapacity)
+            {
+                if (record.TaoJiVesselAssignment ==
+                        M07TaoJiVesselAssignment.PlayerVessel &&
+                    !dockCapacity.CanAssignTaoJiToPlayerVessel && !allowLegacyTaoJiVessel)
+                    return false;
+                if (record.TaoJiVesselAssignment ==
+                        M07TaoJiVesselAssignment.ReceiverVessel &&
+                    !dockCapacity.CanAssignTaoJiToReceiverVessel)
+                    return false;
+                if (record.TaoJiVesselAssignment ==
+                        M07TaoJiVesselAssignment.WaitingNextRun &&
+                    !dockCapacity.HasWaitingTaoJiOption)
+                    return false;
+            }
+            else if (record.TaoJiVesselAssignment ==
+                         M07TaoJiVesselAssignment.ReceiverVessel ||
+                     record.TaoJiVesselAssignment ==
+                         M07TaoJiVesselAssignment.WaitingNextRun)
+            {
+                return false;
+            }
 
             int rawCosts = (int)record.RouteCosts;
             if (rawCosts <= 0 || (rawCosts & ~AllCostFlagsMask) != 0)
