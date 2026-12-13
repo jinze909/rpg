@@ -2127,14 +2127,82 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267861
-    m_Localized: "Find Qi Que on the quay, or head back to Jiang Shen's gate for the ledger and the road out."
+    m_Localized: "The ferry warehouse sits right on the water, its timber walls black with damp.\nThe old bridge keeper sits on the step, a worn blanket over his knees, ropes soaking in an iron pail at his feet. That night he crossed the river with the retreat; when the water dropped he fished a length of the Whitewater cable out downstream, and he has kept it here ever since.\nOld keeper: \"It's all in there. Twelve years, and hardly anyone's come to look.\"\nThe hinge creaks. Dust turns slowly in the light. At the very back a thick cable lies coiled on a rack, like a sleeping snake."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267862
-    m_Localized: "Qi Que's warehouse. Press {0} / Pad A to go in to the berth table."
+    m_Localized: "The old archive is a side room behind the office, its window half nailed shut.\nShelves climb to the rafters, files stacked by year. The old clerk hands you the lamp and settles by the door to doze."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267863
+    m_Localized: "The lamp wick has burned low. By the door the old clerk yawns, his ring of keys in hand, waiting for you."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267864
+    m_Localized: "You crouch and pull the cable end into the light. Hemp and wire are twisted together, the break facing you.\nThe cut is straight and unscorched; every strand ends at the same place. A heavy engineer's blade, by the look of it.\nYou remember someone crouched by a bollard, tossing you a cut-off end. Frayed or burned, a rope always breaks ragged. Only a blade leaves it flat.\nYour hand rests on the cable a while."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267865
+    m_Localized: "The old man drags a wooden box from under the rack. Inside is a mildewed logbook, its cover stitched with twine.\nYou leaf back to that winter night twelve years ago. The page holds a single line, the ink darker than the rest:\n'Third watch. Engineers. Carrying the commander's order.'"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267866
+    m_Localized: "You ask him about the three bells that night.\nThe old man doesn't answer at once. He watches the water past the door, where an empty boat knocks softly against its post.\nOld keeper: \"Those bells weren't telling the hour. They were the engineers' signal. When the third bell fell, the blades came down at the bridgehead.\"\nOld keeper: \"That was no enemy fire. Somebody planned to cut that bridge.\"\nYou weren't counting. But your fingers tapped your knee three times."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267867
+    m_Localized: "You work back through the years. The shelf for twelve years ago is the fullest, its pages curled from handling. Under a stack of pension rolls you find a copy of the Whitewater battle report draft.\n'Enemy fire took the pontoon bridge. The Third Brigade held the bridgehead and fell to the last man.' Word for word what is carved on the memorial. But the page has been scraped in places and written over.\nThe lower right corner bears Han Qiao's signature.\nYou fold the copy and tuck it inside your coat."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267868
+    m_Localized: "WHITEWATER · THE BROKEN BRIDGE"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267869
+    m_Localized: "Examine the severed cable"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267870
+    m_Localized: "Read the keeper's old log"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267871
+    m_Localized: "\"What did the bells mean?\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267872
+    m_Localized: " (seen)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267873
+    m_Localized: "Read the draft battle report"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267874
+    m_Localized: "Walk to the harbor archive"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267875
+    m_Localized: "Continue to the harbor archive"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267876
+    m_Localized: "Leave the archive"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267877
+    m_Localized: "Inquiry complete"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267878
+    m_Localized: "Find Qi Que on the quay, or head back to Jiang Shen's gate for the ledger and the road out."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267879
+    m_Localized: "Qi Que's warehouse. Press {0} / Pad A to go in to the berth table."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267880
     m_Localized: "Jiang Shen's gate. Press {0} / Pad A to open the ledger; you can set out from there."
     m_Metadata:
       m_Items: []

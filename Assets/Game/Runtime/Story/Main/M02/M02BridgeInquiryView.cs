@@ -391,7 +391,7 @@ namespace Rpg.Runtime
             bool chinese = RpgUiLocalization.Language == RpgUiLocalization.Chinese;
             Font font = RpgUiLocalization.ResolveUiTextFont();
             heading.font = narrative.font = continueLabel.font = font;
-            heading.text = chinese ? "白水渡 · 断桥旧证" : "WHITEWATER · THE BROKEN BRIDGE";
+            heading.text = RpgUiLocalization.Get("m02.bridge_inquiry.title");
             M02EvidenceLocation location = inquiry.Location;
             string intro = M02BridgeInquiryCopy.Intro(location, chinese);
             // On location the box reads the clue just found on its own, so
@@ -404,8 +404,13 @@ namespace Rpg.Runtime
                     ? "\n\n" + M02BridgeInquiryCopy.ClueText(inquiry.LastExamined.Value, chinese)
                     : string.Empty);
 
-            string[] en = { "Examine the severed cable", "Read the keeper's old log", "\"What did the bells mean?\"" };
-            string[] zh = { "检查那截断缆", "翻看老人的记录册", "“那夜的三声钟是怎么回事？”" };
+            // M9: labels live in tools/localization/strings/m02_bridge_inquiry.json.
+            string[] clueKeys =
+            {
+                "m02.bridge_inquiry.action.examine_cable",
+                "m02.bridge_inquiry.action.read_log",
+                "m02.bridge_inquiry.action.ask_bells",
+            };
             for (int i = 0; i < clueButtons.Length; i++)
             {
                 bool warehouse = location == M02EvidenceLocation.FerryWarehouse;
@@ -413,19 +418,19 @@ namespace Rpg.Runtime
                 clueButtons[i].gameObject.SetActive(!completed && (warehouse || archive));
                 clueLabels[i].font = font;
                 if (warehouse)
-                    clueLabels[i].text = (chinese ? zh[i] : en[i]) +
-                        (inquiry.Has(WarehouseClues[i]) ? (chinese ? "（已查）" : " (seen)") : string.Empty);
+                    clueLabels[i].text = RpgUiLocalization.Get(clueKeys[i]) +
+                        (inquiry.Has(WarehouseClues[i]) ? RpgUiLocalization.Get("m02.bridge_inquiry.action.seen") : string.Empty);
                 else if (archive)
-                    clueLabels[i].text = (chinese ? "调阅战报底稿" : "Read the draft battle report") +
-                        (inquiry.Has(M02BridgeEvidence.WarReportDraft) ? (chinese ? "（已查）" : " (seen)") : string.Empty);
+                    clueLabels[i].text = RpgUiLocalization.Get("m02.bridge_inquiry.action.read_draft") +
+                        (inquiry.Has(M02BridgeEvidence.WarReportDraft) ? RpgUiLocalization.Get("m02.bridge_inquiry.action.seen") : string.Empty);
             }
             continueLabel.text = location == M02EvidenceLocation.FerryWarehouse
                 ? (OnLocation && ArchiveWalk != null
-                    ? (chinese ? "去港务署旧档案室" : "Walk to the harbor archive")
-                    : (chinese ? "继续到港务署旧档案室" : "Continue to the harbor archive"))
+                    ? RpgUiLocalization.Get("m02.bridge_inquiry.continue.walk_to_archive")
+                    : RpgUiLocalization.Get("m02.bridge_inquiry.continue.to_archive"))
                 : location == M02EvidenceLocation.HarborArchive
-                ? (chinese ? "离开档案室" : "Leave the archive")
-                : (chinese ? "调查结束" : "Inquiry complete");
+                ? RpgUiLocalization.Get("m02.bridge_inquiry.continue.leave_archive")
+                : RpgUiLocalization.Get("m02.bridge_inquiry.continue.complete");
             continueButton.gameObject.SetActive(!completed && location != M02EvidenceLocation.Finished);
             if (OnLocation)
             {

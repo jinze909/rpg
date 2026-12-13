@@ -199,6 +199,23 @@ namespace Rpg.Tests.Editor
             "m02.missing_return.request",
             "m02.missing_return.stamp",
             "m02.missing_return.leave",
+            "m02.bridge_inquiry.intro.ferry_warehouse",
+            "m02.bridge_inquiry.intro.harbor_archive",
+            "m02.bridge_inquiry.intro.finished",
+            "m02.bridge_inquiry.clue.clean_cable_cut",
+            "m02.bridge_inquiry.clue.ferryman_log",
+            "m02.bridge_inquiry.clue.third_bell_signal",
+            "m02.bridge_inquiry.clue.war_report_draft",
+            "m02.bridge_inquiry.title",
+            "m02.bridge_inquiry.action.examine_cable",
+            "m02.bridge_inquiry.action.read_log",
+            "m02.bridge_inquiry.action.ask_bells",
+            "m02.bridge_inquiry.action.seen",
+            "m02.bridge_inquiry.action.read_draft",
+            "m02.bridge_inquiry.continue.walk_to_archive",
+            "m02.bridge_inquiry.continue.to_archive",
+            "m02.bridge_inquiry.continue.leave_archive",
+            "m02.bridge_inquiry.continue.complete",
         };
 
         [Test]

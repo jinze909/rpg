@@ -309,6 +309,10 @@ ADDITIONAL_UNITY_TESTS = {
         "LeaderActionAndHitFeedbackExpireDuringPausedOrkClock":
             "Rpg.Tests.Editor.RpgPlayerVisualAnimationTests.LeaderActionAndHitFeedbackExpireDuringPausedOrkClock",
     },
+    "Assets/Game/Tests/Editor/RpgMapWorldAtlasHudPanelTests.cs": {
+        "WorldAtlasHudPanel_ComposesPortraitWithLiveWorldAndHudAndRestoresInput":
+            "Rpg.Tests.Editor.RpgMapWorldAtlasHudPanelTests.WorldAtlasHudPanel_ComposesPortraitWithLiveWorldAndHudAndRestoresInput",
+    },
     "Assets/Game/Tests/Editor/RpgTitleContinueTests.cs": {
         "ContinueResumesTheSavedVoyageAndBeginAsksBeforeStartingOver":
             "Rpg.Tests.Editor.RpgTitleContinueTests.ContinueResumesTheSavedVoyageAndBeginAsksBeforeStartingOver",
