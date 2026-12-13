@@ -1,5 +1,6 @@
 using System;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 namespace Rpg.Runtime
@@ -14,6 +15,17 @@ namespace Rpg.Runtime
     public sealed class M06MineCampExplorationHost : IDisposable
     {
         public const float MoveSpeedTilesPerSecond = 6.5f;
+        // Matches M00MemorialSquare and RedSaltHarborExplorationHost: at 320x800
+        // the 960x540 Expand canvas is 960x2400 logical units, so 30pt reads at
+        // ~10 physical pixels instead of a third-size 14-15pt label (DISPLAY-003).
+        public const float NarrowPortraitAspect = 0.60f;
+        public const int LandscapeDistrictTextSize = 15;
+        public const int LandscapePromptTextSize = 14;
+        public const int NarrowPortraitHudTextSize = 30;
+
+        public static bool IsNarrowPortrait(float aspect) =>
+            aspect > 0f && !float.IsInfinity(aspect) && aspect <= NarrowPortraitAspect;
+
         private const int MaxMovementSubsteps = 4096;
 
         private readonly Transform parent;
@@ -30,7 +42,11 @@ namespace Rpg.Runtime
         private readonly Text districtBanner;
         private readonly Text promptBanner;
         private readonly GameObject districtPlate;
+        private readonly RectTransform districtPlateRect;
         private readonly GameObject promptPlate;
+        private readonly RectTransform promptPlateRect;
+        private readonly ViewportAspectWatcher aspectWatcher;
+        private bool? narrowPortraitHud;
         private M06MineCampReconView activeReconView;
         private M06PumpRoomReunionView activeReunionView;
         private Vector2 playerPosition;
@@ -146,11 +162,17 @@ namespace Rpg.Runtime
             // something to do (plain text over the cave floor was hard to read).
             var hudRoot = (RectTransform)hudCanvasObject.transform;
             districtBanner = RpgUiTheme.CreateHudPlate(hudRoot, "M06 district badge",
-                new Vector2(0f, 1f), new Vector2(200f, -30f), new Vector2(380f, 34f), 15,
-                RpgUiTheme.CardInkColor, out districtPlate);
+                new Vector2(0f, 1f), new Vector2(200f, -30f), new Vector2(380f, 34f),
+                LandscapeDistrictTextSize, RpgUiTheme.CardInkColor, out districtPlate);
+            districtPlateRect = (RectTransform)districtPlate.transform;
             promptBanner = RpgUiTheme.CreateHudPlate(hudRoot, "M06 interact prompt",
-                new Vector2(0.5f, 0f), new Vector2(0f, 40f), new Vector2(440f, 32f), 14,
-                RpgUiTheme.CardAccentColor, out promptPlate);
+                new Vector2(0.5f, 0f), new Vector2(0f, 40f), new Vector2(440f, 32f),
+                LandscapePromptTextSize, RpgUiTheme.CardAccentColor, out promptPlate);
+            promptPlateRect = (RectTransform)promptPlate.transform;
+
+            aspectWatcher = hudCanvasObject.AddComponent<ViewportAspectWatcher>();
+            aspectWatcher.AspectChanged = LayoutForViewportAspect;
+            LayoutForViewportAspect((float)Mathf.Max(1, Screen.width) / Mathf.Max(1, Screen.height));
 
             RefreshHud();
             RpgUiLocalization.Changed += RefreshHud;
@@ -645,10 +667,83 @@ namespace Rpg.Runtime
             return M06MineCampMapLayout.IsWalkable(layout.Tiles[tx, ty]);
         }
 
+        public void LayoutForViewportAspect(float aspect)
+        {
+            if (disposed || hudCanvasObject == null)
+                return;
+            if (float.IsNaN(aspect) || float.IsInfinity(aspect) || aspect <= 0f)
+                return;
+            bool portrait = IsNarrowPortrait(aspect);
+            if (narrowPortraitHud == portrait)
+                return;
+            narrowPortraitHud = portrait;
+
+            if (districtPlateRect != null && districtBanner != null)
+            {
+                Vector2 badgeSize = portrait ? new Vector2(880f, 76f) : new Vector2(380f, 34f);
+                districtPlateRect.anchoredPosition = portrait
+                    ? new Vector2(458f, -54f)
+                    : new Vector2(200f, -30f);
+                districtPlateRect.sizeDelta = badgeSize;
+                districtBanner.rectTransform.sizeDelta = badgeSize -
+                    new Vector2(portrait ? 32f : 16f, portrait ? 16f : 6f);
+                districtBanner.fontSize = portrait
+                    ? NarrowPortraitHudTextSize
+                    : LandscapeDistrictTextSize;
+                districtBanner.resizeTextForBestFit = true;
+                districtBanner.resizeTextMaxSize = portrait
+                    ? NarrowPortraitHudTextSize
+                    : LandscapeDistrictTextSize;
+                districtBanner.resizeTextMinSize = portrait
+                    ? NarrowPortraitHudTextSize - 6
+                    : Mathf.Max(10, LandscapeDistrictTextSize - 4);
+            }
+
+            if (promptPlateRect != null && promptBanner != null)
+            {
+                Vector2 promptSize = portrait ? new Vector2(880f, 104f) : new Vector2(440f, 32f);
+                promptPlateRect.anchoredPosition = portrait
+                    ? new Vector2(0f, 84f)
+                    : new Vector2(0f, 40f);
+                promptPlateRect.sizeDelta = promptSize;
+                promptBanner.rectTransform.sizeDelta = promptSize -
+                    new Vector2(portrait ? 32f : 16f, portrait ? 16f : 6f);
+                promptBanner.fontSize = portrait
+                    ? NarrowPortraitHudTextSize
+                    : LandscapePromptTextSize;
+                promptBanner.resizeTextForBestFit = true;
+                promptBanner.resizeTextMaxSize = portrait
+                    ? NarrowPortraitHudTextSize
+                    : LandscapePromptTextSize;
+                promptBanner.resizeTextMinSize = portrait
+                    ? NarrowPortraitHudTextSize - 6
+                    : Mathf.Max(10, LandscapePromptTextSize - 4);
+            }
+        }
+
+        private sealed class ViewportAspectWatcher : UIBehaviour
+        {
+            public Action<float> AspectChanged;
+
+            protected override void OnRectTransformDimensionsChange()
+            {
+                if (AspectChanged == null)
+                    return;
+                var rectTransform = transform as RectTransform;
+                if (rectTransform == null)
+                    return;
+                Rect rect = rectTransform.rect;
+                if (rect.width > 0f && rect.height > 0f)
+                    AspectChanged(rect.width / rect.height);
+            }
+        }
+
         public void Dispose()
         {
             if (disposed) return;
             disposed = true;
+            if (aspectWatcher != null)
+                aspectWatcher.AspectChanged = null;
             RpgUiLocalization.Changed -= RefreshHud;
             activeReconView?.Dispose();
             activeReconView = null;
