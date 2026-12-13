@@ -373,5 +373,13 @@ class InventoryTest(unittest.TestCase):
             '"The old woman", "老妇人");',
         ])
 
+    def test_rc03_baiji_mine_keeps_only_speaker_tokens_inline(self):
+        # RC-03 copy lives in tools/localization/strings/rc03_baiji_mine.json.
+        # The pager's speaker tokens stay inline because they match names inside the beats.
+        path = inv.ROOT / "Assets/Game/Runtime/Story/Regional/RC03/RC03BaijiMineView.cs"
+        found = [line.strip() for line in path.read_text(encoding="utf-8").splitlines()
+                 if inv.LITERAL.search(line) and not line.strip().startswith("//")]
+        self.assertEqual(found, ['}, "Chairman Luo", "罗会长", "Lan Ruo", "蓝箬", "Old miner", "老矿工");'])
+
 if __name__ == "__main__":
     unittest.main()

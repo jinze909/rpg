@@ -5647,6 +5647,134 @@ MonoBehaviour:
     m_Key: rc02.zheng_yuan.name.condition
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955268742
+    m_Key: rc03.baiji_mine.step.stay_declined
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268743
+    m_Key: rc03.baiji_mine.step.stay_agreed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268744
+    m_Key: rc03.baiji_mine.step.train_failed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268745
+    m_Key: rc03.baiji_mine.step.train_worked
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268746
+    m_Key: rc03.baiji_mine.step.diagram_old
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268747
+    m_Key: rc03.baiji_mine.step.diagram_copy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268748
+    m_Key: rc03.baiji_mine.step.diagram_failed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268749
+    m_Key: rc03.baiji_mine.visit.charter
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268750
+    m_Key: rc03.baiji_mine.visit.pump_room
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268751
+    m_Key: rc03.baiji_mine.visit.canteen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268752
+    m_Key: rc03.baiji_mine.ending.roster
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268753
+    m_Key: rc03.baiji_mine.ending.amend
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268754
+    m_Key: rc03.baiji_mine.ending.stay_year
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268755
+    m_Key: rc03.baiji_mine.ending.slip_out
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268756
+    m_Key: rc03.baiji_mine.title.island_end
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268757
+    m_Key: rc03.baiji_mine.choice.stay_year
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268758
+    m_Key: rc03.baiji_mine.choice.slip_out
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268759
+    m_Key: rc03.baiji_mine.choice.slip_out_cost
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268760
+    m_Key: rc03.baiji_mine.choice.amend
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268761
+    m_Key: rc03.baiji_mine.choice.amend_cost
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268762
+    m_Key: rc03.baiji_mine.choice.ask_stay
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268763
+    m_Key: rc03.baiji_mine.choice.train
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268764
+    m_Key: rc03.baiji_mine.choice.check_diagram
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268765
+    m_Key: rc03.baiji_mine.way_out.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268766
+    m_Key: rc03.baiji_mine.way_out.no_diagram
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268767
+    m_Key: rc03.baiji_mine.way_out.diagram_copy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268768
+    m_Key: rc03.baiji_mine.title.way_out
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268769
+    m_Key: rc03.baiji_mine.choice.charter
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268770
+    m_Key: rc03.baiji_mine.choice.pump_room
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268771
+    m_Key: rc03.baiji_mine.choice.canteen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268772
+    m_Key: rc03.baiji_mine.island.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268773
+    m_Key: rc03.baiji_mine.title.island
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:
