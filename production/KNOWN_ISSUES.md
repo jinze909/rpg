@@ -206,3 +206,11 @@
 - 镜湾。第二次相遇（`ST01JingwanTheater`）仍然不可达：运行时没有任何地方对镜湾调用 `TryOpenRegionalStory`，`AtJingwanTheater` 等上下文仍为默认的 `false`。白苇已记下的脱身方式只有到镜湾接通后才会被读到。
 - 占位美术。路上的柳翎、柳蔓、阿芍借用现有 NPC 精灵（瑟兰送信人、姜婶、矿工家庭卖盐人），戏台用临潮图集的 `stage`、戏服架用 `stall_red_cloth`，均为 `PLACEHOLDER`，`ART_REVIEW_REQUIRED`；缺专门的巡演戏台与三人精灵。三人在路上是固定位置的占位精灵，因此“在场”实际等于玩家站在戏班后门这一站。
 - 下一步。地图能走到 M02 时段时把入口移过去或经剧情裁决保留现窗口；接入镜湾剧院入口；替换占位精灵并复核截图。
+
+## L10N-ZH-ONLY-001 · 地图面板文案进表后仍只显示中文，新英文未审（2026-12-13）
+
+- 类型与状态。本地化迁移遗留，未修。
+- 现状。M9 迁移这一批把地图 HUD 与服务（补给、营地、悬赏、侦察、危险区、天气、远征、地名志、声望、图集、快速旅行、存档槽、快捷菜单、任务簿、小地图）以及世界地标/任务记录的文案搬进 "Rpg UI" 表。这些面板原本只有中文，测试也在英文环境下断言中文，所以代码固定查 `zh-Hans`（`RpgUiLocalization.Get(key, RpgUiLocalization.Chinese)`），屏幕输出与迁移前逐字相同。表里有数百条英文值是这次新写的翻译，没有经过撰稿人复核，目前不会显示。
+- 仍内联。地图目录数据（`DisplayNameZh`、`TitleZh`、`DescriptionZh` 等记录字段，区域、悬赏、补给、威胁档案、宝箱捷径、NPC 定义）按迁移文档的“Not UI copy”留在代码里；`RpgAreaArrivalBannerDirector` 中桥头、井、港口和通用标题只有中文，没有写英文。剩余清单见 `python3 tools/localization/inline_copy_inventory.py`。
+- 未验证。本批 C# 只做了 Roslyn 语法检查，Unity 编译与 EditMode/PlayMode 以同 SHA 的 Unity ORK P0 为准。部分 key 经私有 helper 传入，`lockeys` 静态检查看不到，已全部钉进 `RpgWorldStringsTests.Keys`。
+- 下一步。撰稿人复核英文后，让这些面板跟随当前语言（需同步改测试）；目录数据是否也进表另行决定。
