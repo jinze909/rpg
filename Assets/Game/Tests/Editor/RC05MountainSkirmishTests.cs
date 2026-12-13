@@ -31,6 +31,15 @@ namespace Rpg.Tests.Editor
         private static Func<string, int> Reader(Dictionary<string, int> values) =>
             key => values.TryGetValue(key, out int value) ? value : 0;
 
+        // In Play Mode the case panel types its text and holds its choices
+        // until the page is read; a player reads it before choosing.
+        private static void Press(RC05ThirdSquadView view, UnityEngine.UI.Button button)
+        {
+            view.Pager.FinishAll();
+            view.Pager.Sync();
+            button.onClick.Invoke();
+        }
+
         private static RC05ThirdSquadHost OpenAtStandoff(Transform parent, Dictionary<string, int> values)
         {
             RC05ThirdSquadViewHostTests.SeedM08RosterCasesAvailable(values);
@@ -38,9 +47,9 @@ namespace Rpg.Tests.Editor
                 () => true, () => true, () => false, Reader(values), (k, v) => values[k] = v);
             Assert.That(host.TryOpen(), Is.True);
             var view = host.ActiveView;
-            view.ObserveRollCallButton.onClick.Invoke();
-            view.DeliverSaltGrainButton.onClick.Invoke();
-            view.ProceedTalksButton.onClick.Invoke();
+            Press(view, view.ObserveRollCallButton);
+            Press(view, view.DeliverSaltGrainButton);
+            Press(view, view.ProceedTalksButton);
             Assert.That(host.Session.Stage, Is.EqualTo(RC05Stage.MillMeeting));
             Assert.That(view.AtStandoff, Is.True);
             Assert.That(view.GuardSaltButton.gameObject.activeSelf, Is.True);
@@ -57,11 +66,11 @@ namespace Rpg.Tests.Editor
             try
             {
                 host = OpenAtStandoff(root.transform, values);
-                host.ActiveView.ProceedTalksButton.onClick.Invoke();
+                Press(host.ActiveView, host.ActiveView.ProceedTalksButton);
                 Assert.That(host.ActiveSkirmish, Is.Null);
                 Assert.That(host.Session.Stage, Is.EqualTo(RC05Stage.ThreePartyDecision));
                 Assert.That(host.Session.SkirmishOccurred, Is.False);
-                host.ActiveView.CivilianPardonButton.onClick.Invoke();
+                Press(host.ActiveView, host.ActiveView.CivilianPardonButton);
                 Assert.That(host.IsResolved, Is.True);
                 Assert.That(values[RC05ThirdSquadFacts.SkirmishKey], Is.EqualTo(0));
             }
@@ -84,7 +93,7 @@ namespace Rpg.Tests.Editor
                 host = OpenAtStandoff(root.transform, values);
                 var caseView = host.ActiveView;
                 LogAssert.Expect(UnityEngine.LogType.Warning, new System.Text.RegularExpressions.Regex("Story skirmish unavailable"));
-                caseView.GuardSaltButton.onClick.Invoke();
+                Press(caseView, caseView.GuardSaltButton);
                 RC05MountainSkirmish skirmish = host.ActiveSkirmish;
                 Assert.That(skirmish, Is.Not.Null);
                 Assert.That(caseView.SkirmishActive, Is.True);
@@ -99,7 +108,7 @@ namespace Rpg.Tests.Editor
                 Assert.That(caseView.Panel.gameObject.activeInHierarchy, Is.True);
                 Assert.That(host.Session.Stage, Is.EqualTo(RC05Stage.ThreePartyDecision));
                 Assert.That(host.Session.SkirmishOccurred, Is.False);
-                caseView.ContinueSmugglingButton.onClick.Invoke();
+                Press(caseView, caseView.ContinueSmugglingButton);
                 Assert.That(values[RC05ThirdSquadFacts.SkirmishKey], Is.EqualTo(0));
             }
             finally
@@ -114,6 +123,8 @@ namespace Rpg.Tests.Editor
         private static IEnumerator WaitForFrameworks()
         {
             Assert.That(EditorApplication.isPlaying, Is.True, "Enter Play Mode from the test method itself.");
+            // The domain reload reset the suite's instant typing.
+            RpgDialoguePager.CharactersPerSecond = 0f;
             double deadline = EditorApplication.timeSinceStartup + 30;
             while ((!Maki.Initialized || !ORK.Initialized) && EditorApplication.timeSinceStartup < deadline)
                 yield return null;
@@ -219,7 +230,7 @@ namespace Rpg.Tests.Editor
             {
                 host = OpenAtStandoff(root.transform, values);
                 var caseView = host.ActiveView;
-                caseView.GuardSaltButton.onClick.Invoke();
+                Press(caseView, caseView.GuardSaltButton);
                 RC05MountainSkirmish skirmish = host.ActiveSkirmish;
                 Assert.That(skirmish, Is.Not.Null);
                 RpgSkirmishRunner runner = skirmish.Runner;
@@ -248,7 +259,7 @@ namespace Rpg.Tests.Editor
                 Assert.That(host.Session.SkirmishOccurred, Is.True);
                 RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                 Assert.That(caseView.Body.text, Does.Contain("山路上那一仗打完"));
-                caseView.CivilianPardonButton.onClick.Invoke();
+                Press(caseView, caseView.CivilianPardonButton);
                 Assert.That(host.IsResolved, Is.True);
                 Assert.That(values[RC05ThirdSquadFacts.SkirmishKey], Is.EqualTo(1));
                 Assert.That(values.ContainsKey(RC02ZhengYuanFacts.RealZhengYuanFoundKey) &&
@@ -281,7 +292,7 @@ namespace Rpg.Tests.Editor
             try
             {
                 host = OpenAtStandoff(root.transform, values);
-                host.ActiveView.GuardSaltButton.onClick.Invoke();
+                Press(host.ActiveView, host.ActiveView.GuardSaltButton);
                 RC05MountainSkirmish skirmish = host.ActiveSkirmish;
                 RpgSkirmishRunner runner = skirmish.Runner;
                 yield return WaitFor(() => runner.Phase != RpgSkirmishPhase.Loading, 45, "the ORK party", runner);
