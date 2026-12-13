@@ -306,22 +306,23 @@ namespace Rpg.Runtime
 
         private static Text CreateLabel(Transform parent, string name, Font font, int fontSize, TextAnchor alignment)
         {
-            var go = new GameObject(name);
-            go.transform.SetParent(parent, false);
-            var rect = go.AddComponent<RectTransform>();
+            // Keep status overlay labels on the shared UGUI factory while preserving
+            // the overlay's stretch bounds and best-fit sizing.
+            Text text = RpgUiTheme.CreateLabel(parent, fontSize, Vector2.zero, Vector2.zero,
+                new Color(0.95f, 0.93f, 0.87f, 1f));
+            text.gameObject.name = name;
+            RectTransform rect = text.rectTransform;
             rect.anchorMin = Vector2.zero;
             rect.anchorMax = Vector2.one;
             rect.offsetMin = new Vector2(10f, 4f);
             rect.offsetMax = new Vector2(-10f, -4f);
 
-            var text = go.AddComponent<Text>();
             text.font = font;
             text.fontSize = fontSize;
             text.resizeTextForBestFit = true;
             text.resizeTextMinSize = 12;
             text.resizeTextMaxSize = fontSize;
             text.alignment = alignment;
-            text.color = new Color(0.95f, 0.93f, 0.87f, 1f);
             text.horizontalOverflow = HorizontalWrapMode.Wrap;
             text.verticalOverflow = VerticalWrapMode.Truncate;
             text.raycastTarget = false;
