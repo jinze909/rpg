@@ -380,6 +380,27 @@ namespace Rpg.Tests.Editor
                     Is.LessThan(desk.GetActionButton(0).transform.GetSiblingIndex()));
                 Canvas deskCanvas = root.transform.Find("M02 harbor desk canvas").GetComponent<Canvas>();
                 RpgFrameCapture.CaptureWorldWithCanvas(world, deskCanvas, "m02-harbor-office-on-location");
+                if (SystemInfo.graphicsDeviceType != UnityEngine.Rendering.GraphicsDeviceType.Null)
+                {
+                    // Capture must not pin later CPU-side projections to the
+                    // photographed desk while the story moves to another location.
+                    Camera live = world.WorldCamera;
+                    Vector3 restoredPosition = live.transform.position;
+                    try
+                    {
+                        live.transform.position = restoredPosition + new Vector3(1.25f, -0.75f, 0f);
+                        Vector3 center = live.WorldToViewportPoint(
+                            live.transform.position + live.transform.forward * 5f);
+                        Assert.That(center.x, Is.EqualTo(0.5f).Within(0.002f),
+                            "Story capture must not retain a stale Pixel Perfect view matrix on X.");
+                        Assert.That(center.y, Is.EqualTo(0.5f).Within(0.002f),
+                            "Story capture must not retain a stale Pixel Perfect view matrix on Y.");
+                    }
+                    finally
+                    {
+                        live.transform.position = restoredPosition;
+                    }
+                }
                 // The old body preference is still available on desktop. For the controlled
                 // native A/B, render that preference at 320x800 on the same live UGUI canvas.
                 RpgFrameCapture.CaptureOverlayCanvasAt(deskCanvas,
