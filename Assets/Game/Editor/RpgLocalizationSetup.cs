@@ -737,6 +737,17 @@ namespace Rpg.Editor
             ("m05.last_ferry.outcome.repair_found", "You found the Taxman. The leaking ferry still needs its repairer.", "找到了「税务官」。漏水的船还得等修船匠。"),
             ("m05.last_ferry.outcome.mother_done", "Her son comes ashore, clutching the rope. Both are silent.\nOut in the fog, a voice calls “Mum” again.", "儿子攥着绳上了岸。娘俩谁也没说话。\n雾里又喊了一声，娘。"),
             ("m05.last_ferry.outcome.mother_caught", "Someone catches the line and taps the same rhythm back.\nHe waits for someone who knows the signal.", "有人接住了缆绳。你敲了两短一长，对面也敲了一遍。\n他还在等岸上有人认出这个暗号。"),
+            ("m06.recon.heading", "RED SALT MINE CAMP · {0}", "赤盐矿营侦察 · {0}"),
+            ("m06.recon.title.escort_schedule", "Escort Checkpost", "押运处"),
+            ("m06.recon.title.guard_patrol", "Guards & Patrol Boat", "看守与巡逻艇"),
+            ("m06.recon.title.supply_ledger", "Supply Ledger & Salt Crates", "物资账与盐箱"),
+            ("m06.recon.title.mine_tunnel_pump", "Mine Tunnels & Main Drainage Pump", "矿道与主排水泵"),
+            ("m06.recon.findings.escort_schedule", "The next escort times are nailed to a board at the checkpost. Beside them hangs a notice: inspection landing, release in batches. An old guard minds the checkpost.\nOld guard: \"If Yi Lei's copy gets through, people walk out legally, one batch at a time. Slow, though. Every day the boat sits in harbor, the supply bill grows.\"", "押运处的木板上钉着下一班的押运时刻，旁边一张公文：监察登岛核验，可分批放行。\n押运处的老兵：“伊蕾那份副本要是递得上去，人能一批一批合法地走。就是慢。船在港里多停一天，补给的账就多滚一天。”"),
+            ("m06.recon.findings.guard_patrol", "You crouch behind a salt heap and count. The patrol boat's lamp skims the water, sweeps the breakwater and the pier, then swings back. An old man frying fish beside you keeps his voice low.\nOld man: \"Every 20 minutes, regular as a bell. The guard on the east end likes my fish.\"\nOld man: \"If you mean to take the pier by force, hide the ones who don't fight first. And a wrecked dock needs someone to fix it.\"", "你蹲在盐堆后面数。巡逻艇的灯贴着水面扫过石堤，扫过栈桥，又扫回来。\n煎鱼的老头（压低嗓子）：“二十分钟一趟，准得很。东头那个看守爱吃我的鱼。”\n煎鱼的老头：“真要硬抢栈桥，先把不打仗的人藏好。码头打烂了，可是要人修的。”"),
+            ("m06.recon.findings.supply_ledger", "You leaf through the supply ledger: ration prices, losses, salt-crate shipping slips. Nobody ever checks the night manifests closely.\nSkinny boy: \"I've been inside a salt crate. One person fits, if you keep your knees up.\"\nOld guard: \"Give the cargo space to people and this run's freight money is gone. But the main pump keeps running.\"", "物资账一页一页翻过去：口粮单价，损耗，盐箱的装运单。夜里的货单从来没人细看。\n一个瘦小的少年：“盐箱我钻过，能藏一个人，腿得蜷着。”\n押运处的老兵：“货给人让了位，这一趟的运费就没了。好处是主泵不用停。”"),
+            ("m06.recon.findings.mine_tunnel_pump", "You follow the tunnel down, the water deeper at every step. A skinny boy points at a stretch of rock: it leaks here at night.\nPump hand: \"Stop the main pump unprepared and in three days the water's over the five hundred below. If we stop it, everyone goes up first, someone learns to run it, and the hand pumps get hooked up. Then it can stand still for three hours.\"", "你们沿着矿道往下走，脚下的水越来越深。一个瘦小的少年指着一段石壁说，这儿夜里漏水。\n一个泵工：“主泵要是没准备就停，下层五百人，三天水漫。真要停，得先把人引到上层，教会接手的人，接通手摇备用泵。那样才能停三个小时。”"),
+            ("m06.recon.action.note", "Note it down", "记下这条线索"),
+            ("m06.hud.prompt.begin_extraction", "Begin Night Extraction", "动身执行夜撤"),
         };
 
         public static void Prepare()

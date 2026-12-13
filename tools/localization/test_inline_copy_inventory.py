@@ -230,5 +230,22 @@ class InventoryTest(unittest.TestCase):
                  if inv.LITERAL.search(line) and not line.strip().startswith("//")]
         self.assertEqual(found, [])
 
+    def test_m06_recon_keeps_only_speaker_tokens_inline(self):
+        # Recon copy lives in tools/localization/strings/m06_recon.json. The pager's
+        # speaker tokens stay inline because they match names inside the stored findings.
+        expected = {
+            "M06MineCampReconSession.cs": [],
+            "M06MineCampExplorationHost.cs": [],
+            "M06MineCampReconView.cs": [
+                '}, "Old guard", "押运处的老兵", "Old man", "煎鱼的老头",',
+                '"Skinny boy", "一个瘦小的少年", "Pump hand", "一个泵工");',
+            ],
+        }
+        for name, lines in expected.items():
+            path = inv.ROOT / "Assets/Game/Runtime/Story/Main/M06" / name
+            found = [line.strip() for line in path.read_text(encoding="utf-8").splitlines()
+                     if inv.LITERAL.search(line) and not line.strip().startswith("//")]
+            self.assertEqual(found, lines, name)
+
 if __name__ == "__main__":
     unittest.main()

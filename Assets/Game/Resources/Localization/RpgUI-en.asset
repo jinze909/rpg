@@ -3186,6 +3186,50 @@ MonoBehaviour:
     m_Localized: "Someone catches the line and taps the same rhythm back.\nHe waits for someone who knows the signal."
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955268126
+    m_Localized: "RED SALT MINE CAMP · {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268127
+    m_Localized: "Escort Checkpost"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268128
+    m_Localized: "Guards & Patrol Boat"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268129
+    m_Localized: "Supply Ledger & Salt Crates"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268130
+    m_Localized: "Mine Tunnels & Main Drainage Pump"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268131
+    m_Localized: "The next escort times are nailed to a board at the checkpost. Beside them hangs a notice: inspection landing, release in batches. An old guard minds the checkpost.\nOld guard: \"If Yi Lei's copy gets through, people walk out legally, one batch at a time. Slow, though. Every day the boat sits in harbor, the supply bill grows.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268132
+    m_Localized: "You crouch behind a salt heap and count. The patrol boat's lamp skims the water, sweeps the breakwater and the pier, then swings back. An old man frying fish beside you keeps his voice low.\nOld man: \"Every 20 minutes, regular as a bell. The guard on the east end likes my fish.\"\nOld man: \"If you mean to take the pier by force, hide the ones who don't fight first. And a wrecked dock needs someone to fix it.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268133
+    m_Localized: "You leaf through the supply ledger: ration prices, losses, salt-crate shipping slips. Nobody ever checks the night manifests closely.\nSkinny boy: \"I've been inside a salt crate. One person fits, if you keep your knees up.\"\nOld guard: \"Give the cargo space to people and this run's freight money is gone. But the main pump keeps running.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268134
+    m_Localized: "You follow the tunnel down, the water deeper at every step. A skinny boy points at a stretch of rock: it leaks here at night.\nPump hand: \"Stop the main pump unprepared and in three days the water's over the five hundred below. If we stop it, everyone goes up first, someone learns to run it, and the hand pumps get hooked up. Then it can stand still for three hours.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268135
+    m_Localized: "Note it down"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268136
+    m_Localized: "Begin Night Extraction"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

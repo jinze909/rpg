@@ -462,6 +462,17 @@ namespace Rpg.Tests.Editor
             "m05.last_ferry.outcome.repair_found",
             "m05.last_ferry.outcome.mother_done",
             "m05.last_ferry.outcome.mother_caught",
+            "m06.recon.heading",
+            "m06.recon.title.escort_schedule",
+            "m06.recon.title.guard_patrol",
+            "m06.recon.title.supply_ledger",
+            "m06.recon.title.mine_tunnel_pump",
+            "m06.recon.findings.escort_schedule",
+            "m06.recon.findings.guard_patrol",
+            "m06.recon.findings.supply_ledger",
+            "m06.recon.findings.mine_tunnel_pump",
+            "m06.recon.action.note",
+            "m06.hud.prompt.begin_extraction",
         };
 
         [Test]

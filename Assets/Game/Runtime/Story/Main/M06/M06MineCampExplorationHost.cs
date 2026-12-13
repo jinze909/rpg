@@ -619,19 +619,14 @@ namespace Rpg.Runtime
 
         private static string FormatTriggerPrompt(string triggerId, bool proceedToExtraction)
         {
-            string label = null;
             string textKey = null;
             switch (triggerId)
             {
                 case "m06.pump-reunion":
-                    if (proceedToExtraction)
-                    {
-                        label = RpgUiLocalization.Language == RpgUiLocalization.Chinese
-                            ? "动身执行夜撤"
-                            : "Begin Night Extraction";
-                        break;
-                    }
-                    textKey = "m06.hud.prompt.pump_reunion"; break;
+                    textKey = proceedToExtraction
+                        ? "m06.hud.prompt.begin_extraction"
+                        : "m06.hud.prompt.pump_reunion";
+                    break;
                 case "m06.recon.escort-schedule":
                     textKey = "m06.hud.prompt.escort_schedule"; break;
                 case "m06.recon.guard-patrol":
@@ -650,8 +645,7 @@ namespace Rpg.Runtime
             string pad = RpgInputAdapter.GameplayGamepadInteractionLabel();
             string keys = string.IsNullOrEmpty(keyboard) ? pad
                 : string.IsNullOrEmpty(pad) ? keyboard : keyboard + " / " + pad;
-            if (label == null)
-                label = RpgUiLocalization.Get(textKey);
+            string label = RpgUiLocalization.Get(textKey);
             return string.IsNullOrEmpty(keys) ? label : "[" + keys + "] " + label;
         }
 

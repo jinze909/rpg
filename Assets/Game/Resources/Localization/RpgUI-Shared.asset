@@ -3183,6 +3183,50 @@ MonoBehaviour:
     m_Key: m05.last_ferry.outcome.mother_caught
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955268126
+    m_Key: m06.recon.heading
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268127
+    m_Key: m06.recon.title.escort_schedule
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268128
+    m_Key: m06.recon.title.guard_patrol
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268129
+    m_Key: m06.recon.title.supply_ledger
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268130
+    m_Key: m06.recon.title.mine_tunnel_pump
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268131
+    m_Key: m06.recon.findings.escort_schedule
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268132
+    m_Key: m06.recon.findings.guard_patrol
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268133
+    m_Key: m06.recon.findings.supply_ledger
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268134
+    m_Key: m06.recon.findings.mine_tunnel_pump
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268135
+    m_Key: m06.recon.action.note
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268136
+    m_Key: m06.hud.prompt.begin_extraction
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:
