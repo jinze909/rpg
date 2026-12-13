@@ -155,11 +155,13 @@ namespace Rpg.Runtime
         // Seven rows (continue, sound, text speed, choice outcomes, log,
         // language, return) in a card sized to hold them.
         private static readonly Vector2 LandscapeCardSize = new Vector2(484f, 468f);
-        private static readonly Vector2 PortraitCardSize = new Vector2(820f, 860f);
+        private static readonly Vector2 PortraitCardSize = new Vector2(820f, 1300f);
         private const float LandscapeFirstRow = 64f;
         private const float LandscapeRowStep = 44f;
-        private const float PortraitFirstRow = 150f;
-        private const float PortraitRowStep = 88f;
+        private const float PortraitFirstRow = 325f;
+        private const float PortraitRowStep = 146f;
+        // At 320px wide, the Expand canvas scales 960 units to one third.
+        private const float PortraitTargetHeight = 134f;
         private const int ExitRow = 6;
 
         private static Vector2 LandscapeRow(int row) => new Vector2(0f, LandscapeFirstRow - LandscapeRowStep * row);
@@ -258,10 +260,10 @@ namespace Rpg.Runtime
             Vector2 size = portrait ? PortraitCardSize : LandscapeCardSize;
             card.sizeDelta = size + Vector2.one * (2f * RpgUiTheme.DialogueBorderWidth);
             fill.sizeDelta = size;
-            PlacePauseLabel(heading, portrait ? 348f : 166f,
+            PlacePauseLabel(heading, portrait ? 560f : 166f,
                 portrait ? new Vector2(760f, 70f) : new Vector2(428f, 42f),
                 portrait ? 48 : 28, portrait ? 36 : 10);
-            PlacePauseLabel(detail, portrait ? 252f : 112f,
+            PlacePauseLabel(detail, portrait ? 464f : 112f,
                 portrait ? new Vector2(760f, 100f) : new Vector2(428f, 44f),
                 portrait ? 42 : 18, portrait ? 32 : 10);
 
@@ -272,7 +274,7 @@ namespace Rpg.Runtime
             for (int i = 0; i < buttons.Length; i++)
             {
                 var rect = (RectTransform)buttons[i].transform;
-                rect.sizeDelta = portrait ? new Vector2(700f, 80f) : new Vector2(320f, 38f);
+                rect.sizeDelta = portrait ? new Vector2(700f, PortraitTargetHeight) : new Vector2(320f, 38f);
                 rect.anchoredPosition = new Vector2(0f, portrait
                     ? PortraitFirstRow - PortraitRowStep * i
                     : LandscapeFirstRow - LandscapeRowStep * i);
