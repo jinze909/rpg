@@ -128,7 +128,7 @@ namespace Rpg.Tests.Editor
                         $"sources={sourceFrame.draws}/{sourceFrame.batch}/{sourceFrame.setPass} " +
                         "(profiler draw calls/batches/SetPass calls per frame) " +
                         $"editorStats={statsMeasured} empty={Format(emptyStats)} atlas={Format(atlasStats)} " +
-                        $"sources={Format(sourceStats)} (UnityStats draw calls/batches/SetPass calls after Camera.Render)");
+                        $"sources={Format(sourceStats)} (UnityStats draw calls/triangles/SetPass calls after Camera.Render)");
                     if (statsMeasured)
                         Assert.That(atlasStats[0], Is.LessThan(sourceStats[0]),
                             atlasPath + ": one atlas page must draw the interleaved row in fewer draw calls.");
@@ -193,7 +193,7 @@ namespace Rpg.Tests.Editor
             {
                 camera.Render();
                 frame[0] = UnityStats.drawCalls;
-                frame[1] = UnityStats.batches;
+                frame[1] = UnityStats.triangles;
                 frame[2] = UnityStats.setPassCalls;
                 yield return null;
             }
