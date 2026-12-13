@@ -672,6 +672,9 @@ namespace Rpg.Tests.Editor
                 AssertWharfHasTheOnlyCameraController(dock);
                 CaptureStoryGameView(owner.transform, "m04-live-wharf-gangway.png",
                     dock.PlayerPosition, "M04 wharf HUD", false);
+                // Same live arrival and HUD, no fabricated view or enlarged preview.
+                CaptureStoryGameView(owner.transform, "m04-live-wharf-gangway-320x800.png",
+                    dock.PlayerPosition, "M04 wharf HUD", false, 320, 800);
 
                 yield return WalkAxis(input, keyboard, dock, Key.D, 28.25f);
                 yield return WalkAxis(input, keyboard, dock, Key.S, 9.75f);
@@ -1015,7 +1018,7 @@ namespace Rpg.Tests.Editor
             CaptureStoryGameView(owner, filename, heroPosition, "M06 ", true);
 
         private static void CaptureStoryGameView(Transform owner, string filename, Vector3 heroPosition,
-            string canvasPrefix, bool requireCameraRig)
+            string canvasPrefix, bool requireCameraRig, int width = 960, int height = 540)
         {
             Assert.That(SystemInfo.graphicsDeviceType,
                 Is.Not.EqualTo(UnityEngine.Rendering.GraphicsDeviceType.Null),
@@ -1052,20 +1055,20 @@ namespace Rpg.Tests.Editor
             float previousAspect = camera.aspect;
             RenderTexture previousTarget = camera.targetTexture;
             RenderTexture previousActive = RenderTexture.active;
-            RenderTexture target = RenderTexture.GetTemporary(960, 540, 24, RenderTextureFormat.ARGB32);
+            RenderTexture target = RenderTexture.GetTemporary(width, height, 24, RenderTextureFormat.ARGB32);
             Texture2D frame = null;
 
             try
             {
                 camera.targetTexture = target;
-                camera.aspect = 960f / 540f;
+                camera.aspect = (float)width / height;
                 if (rig?.VirtualCamera != null)
                     camera.orthographicSize = rig.VirtualCamera.Lens.OrthographicSize;
 
                 camera.Render();
                 RenderTexture.active = target;
-                frame = new Texture2D(960, 540, TextureFormat.RGB24, false);
-                frame.ReadPixels(new Rect(0, 0, 960, 540), 0, 0, false);
+                frame = new Texture2D(width, height, TextureFormat.RGB24, false);
+                frame.ReadPixels(new Rect(0, 0, width, height), 0, 0, false);
                 frame.Apply(false, false);
                 Color32[] worldPixels = frame.GetPixels32();
 
@@ -1085,7 +1088,7 @@ namespace Rpg.Tests.Editor
                 Canvas.ForceUpdateCanvases();
                 camera.Render();
                 RenderTexture.active = target;
-                frame.ReadPixels(new Rect(0, 0, 960, 540), 0, 0, false);
+                frame.ReadPixels(new Rect(0, 0, width, height), 0, 0, false);
                 frame.Apply(false, false);
                 Color32[] finalPixels = frame.GetPixels32();
 
