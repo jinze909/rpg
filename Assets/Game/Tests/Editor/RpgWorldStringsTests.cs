@@ -429,6 +429,15 @@ namespace Rpg.Tests.Editor
             "m05.harbor_walk.repair_stall",
             "m05.harbor_walk.fisher_rumor",
             "m05.harbor_walk.market_accusation",
+            "m05.seran_letters.title",
+            "m05.seran_letters.action.take",
+            "m05.seran_letters.action.leave",
+            "m05.seran_letters.action.read_packet",
+            "m05.seran_letters.action.confirm",
+            "m05.seran_letters.offer",
+            "m05.seran_letters.left",
+            "m05.seran_letters.carrying",
+            "m05.seran_letters.packet_opened",
         };
 
         [Test]

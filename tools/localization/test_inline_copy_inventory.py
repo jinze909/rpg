@@ -215,5 +215,13 @@ class InventoryTest(unittest.TestCase):
                      if inv.LITERAL.search(line) and not line.strip().startswith("//")]
             self.assertEqual(found, lines, name)
 
+    def test_m05_seran_letters_keep_only_speaker_tokens_inline(self):
+        # Letter copy lives in tools/localization/strings/m05_seran_letters.json. The pager's
+        # speaker tokens stay inline because they match the name inside the stored beats.
+        path = inv.ROOT / "Assets/Game/Runtime/Story/Main/M05/M05SeranLettersView.cs"
+        found = [line.strip() for line in path.read_text(encoding="utf-8").splitlines()
+                 if inv.LITERAL.search(line) and not line.strip().startswith("//")]
+        self.assertEqual(found, ['}, "Old Seran man", "瑟兰老头");'])
+
 if __name__ == "__main__":
     unittest.main()
