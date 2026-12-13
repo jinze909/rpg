@@ -1,6 +1,8 @@
 using NUnit.Framework;
 using Rpg.Runtime;
 using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.UI;
 
 namespace Rpg.Tests.Editor
 {
@@ -338,16 +340,39 @@ namespace Rpg.Tests.Editor
                         changed++;
                 Assert.Greater(changed, 1000, "The composed frame must include the visible Atlas.");
 
+                var canvas = System.Array.Find(host.GetComponentsInChildren<Canvas>(),
+                    child => child.name == "MapAtlasHudPanel");
+                Assert.IsNotNull(canvas);
+                Assert.IsNotNull(canvas.GetComponent<GraphicRaycaster>());
+                var close = canvas.transform.Find("AtlasModalBox/AtlasCloseButton").GetComponent<Button>();
+                var events = EventSystem.current ?? host.GetComponentInChildren<EventSystem>(true);
+                Assert.IsNotNull(events);
+                atlas.LayoutForViewportAspect(16f / 9f);
+                Assert.IsFalse(close.gameObject.activeInHierarchy, "Wide Atlas keeps its original controls.");
+                atlas.LayoutForViewportAspect(aspect);
+                Assert.IsTrue(close.gameObject.activeInHierarchy);
+                Assert.AreEqual(RpgUiLocalization.Get("action.back"), close.GetComponentInChildren<Text>().text);
+                var click = new PointerEventData(events) { button = PointerEventData.InputButton.Left };
+                ExecuteEvents.Execute(close.gameObject, click, ExecuteEvents.pointerClickHandler);
+                Assert.IsTrue(atlas.IsVisible, "Pointer input is deferred until the routed frame.");
+
                 controller.ProcessInputFrame(new RpgMapInputFrame
                 {
-                    CloseModalPressed = true,
-                    Move = Vector2.right
+                    RequestedModalToggle = RpgMapModalKind.SaveSlots,
+                    Move = Vector2.right,
+                    InteractPressed = true,
+                    ReconPulsePressed = true
                 }, 0.25f);
                 Assert.IsFalse(atlas.IsVisible);
-                Assert.IsFalse(controller.MenuRouter.HasAnyModalOpen);
-                Assert.AreEqual(position, facade.Session.Host.PlayerPosition, "Closing frame must not leak movement.");
+                Assert.IsFalse(controller.MenuRouter.HasAnyModalOpen, "Closing must win over a competing modal toggle.");
+                Assert.AreEqual(position, facade.Session.Host.PlayerPosition, "Pointer closing frame must not leak movement.");
                 controller.LayoutBottomHudForViewportAspect(aspect);
                 CaptureAtlasComposition(controller, camera, "map-atlas-composed-320x800-dismissed");
+                Assert.IsTrue(controller.MenuRouter.OpenModal(RpgMapModalKind.WorldAtlas));
+                controller.ProcessInputFrame(default, 0.25f);
+                Assert.IsTrue(atlas.IsVisible, "A consumed pointer request must not survive a reopen.");
+                controller.ProcessInputFrame(new RpgMapInputFrame { CloseModalPressed = true }, 0.25f);
+                Assert.IsFalse(atlas.IsVisible, "Existing keyboard/gamepad close remains supported.");
                 Assert.AreEqual(RpgWorldMapId.EchoWell, facade.CurrentMapId);
                 Assert.IsFalse(controller.SaveSlotManager.InspectSlot(RpgMapSaveSlotId.AutoSave).IsOccupied);
             }
@@ -474,6 +499,14 @@ namespace Rpg.Tests.Editor
             Assert.GreaterOrEqual(rest.height * camera.targetTexture.height, 44f);
             Assert.Less(rest.yMax, header.yMin);
             Assert.Greater(rest.yMin, status.yMax);
+            var closeButton = (RectTransform)modal.Find("AtlasCloseButton");
+            Assert.IsTrue(closeButton.gameObject.activeInHierarchy);
+            var close = Project(closeButton);
+            Assert.GreaterOrEqual(close.width * camera.targetTexture.width, 44f);
+            Assert.GreaterOrEqual(close.height * camera.targetTexture.height, 44f);
+            Assert.Less(rest.xMax, close.xMin);
+            Assert.Less(close.yMax, header.yMin);
+            Assert.Greater(close.yMin, status.yMax);
 
             var rows = modal.Find("RegionRows");
             float previousBottom = 1f;
