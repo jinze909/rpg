@@ -194,6 +194,12 @@ namespace Rpg.Runtime
                 !IsValidRecord(record, getInt))
                 return false;
 
+            // Papers authorize a new Han Qiao booking. A confirmed manifest
+            // predating this rule must still open M10 without M02 paperwork.
+            if ((record.Exchanges & M09BerthExchangeFlags.HanQiaoCivilianVoyage) != 0 &&
+                (!M02OfficialDockFacts.TryReadEffective(getInt, out bool registered) || !registered))
+                return false;
+
             int pending = getInt(PendingSignatureKey);
             if (pending == 0)
             {

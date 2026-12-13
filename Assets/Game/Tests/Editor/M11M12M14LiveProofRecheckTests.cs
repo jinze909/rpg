@@ -47,9 +47,7 @@ namespace Rpg.Tests.Editor
                 M07LiangChoice.StayOnIsland,
                 M07YidaChoice.HandToInspector,
                 taoJiRescued: false), read, write), Is.True);
-            Assert.That(M09BerthTableFacts.TryRecord(new M09BerthTableRecord(
-                20, 23, M09BerthExchangeFlags.HanQiaoCivilianVoyage,
-                false, false), read, write), Is.True);
+            M09SplitCommitTestFacts.SeedStampedHanQiaoTable(read, write);
             Assert.That(M10AssemblyFacts.TryRecord(new M10AssemblyRecord(
                 true, M10RosterAccuracy.VerifiedFirstPass, M10BattleReportSource.CarriedFromM02,
                 M10HanLedgerUse.PublishDraft, M10SupplyContractStatus.SignedFullCoverage,

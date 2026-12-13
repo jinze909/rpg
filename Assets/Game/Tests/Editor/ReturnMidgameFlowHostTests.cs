@@ -151,9 +151,7 @@ namespace Rpg.Tests.Editor
                     Assert.That(flow.CurrentStage, Is.EqualTo(ReturnMidgameStage.M09BerthTable));
                     Assert.That(flow.ActiveBerthTableHost, Is.Not.Null);
 
-                    Assert.That(M09BerthTableFacts.TryRecord(new M09BerthTableRecord(
-                        20, 23, M09BerthExchangeFlags.HanQiaoCivilianVoyage,
-                        false, false), read, write), Is.True);
+                    M09SplitCommitTestFacts.SeedStampedHanQiaoTable(read, write);
 
                     Assert.That(flow.TryOpenNextRequiredStage(), Is.False);
                     Assert.That(flow.CurrentStage, Is.EqualTo(ReturnMidgameStage.ReadyForActThree));
@@ -277,9 +275,7 @@ namespace Rpg.Tests.Editor
                     Assert.That(winch.TryTestLift(), Is.True);
                     Assert.That(M08WorkshopDepositFacts.TryConfirm(winch, read, write), Is.True);
                     Assert.That(M08FirstWorldNoticeFacts.TryRecord(true, read, write), Is.True);
-                    Assert.That(M09BerthTableFacts.TryRecord(new M09BerthTableRecord(
-                        20, 23, M09BerthExchangeFlags.HanQiaoCivilianVoyage,
-                        false, false), read, write), Is.True);
+                    M09SplitCommitTestFacts.SeedStampedHanQiaoTable(read, write);
 
                     Assert.That(flow.EvaluateNextRequiredStage(),
                         Is.EqualTo(ReturnMidgameStage.ReadyForActThree),
@@ -355,9 +351,7 @@ namespace Rpg.Tests.Editor
                     Assert.That(winch.TryTestLift(), Is.True);
                     Assert.That(M08WorkshopDepositFacts.TryConfirm(winch, read, write), Is.True);
                     Assert.That(M08FirstWorldNoticeFacts.TryRecord(true, read, write), Is.True);
-                    Assert.That(M09BerthTableFacts.TryRecord(new M09BerthTableRecord(
-                        20, 23, M09BerthExchangeFlags.HanQiaoCivilianVoyage,
-                        false, false), read, write), Is.True);
+                    M09SplitCommitTestFacts.SeedStampedHanQiaoTable(read, write);
 
                     Assert.That(flow.EvaluateNextRequiredStage(),
                         Is.EqualTo(ReturnMidgameStage.ReadyForActThree));
