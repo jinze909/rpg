@@ -175,6 +175,7 @@ namespace Rpg.Runtime
             rosterChanging && Time.realtimeSinceStartup < rosterLeaseUntil;
         public BattleSystemAsset TurnBasedAsset => turnBasedBattleSystem;
         public bool BattleStarted => battleStarted;
+        internal bool RegistrationStarted => registrationStarted;
         public bool FixedFormationInBattle => battleStarted && fixedFormationForEncounter;
         public bool BattleInProgress => battleStarted && IsBattleRunning();
         public bool EncounterStartFailed => battleStarted && !battleObservedActive &&

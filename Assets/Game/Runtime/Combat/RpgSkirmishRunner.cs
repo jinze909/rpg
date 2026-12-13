@@ -42,6 +42,9 @@ namespace Rpg.Runtime
         private bool attached;
         private int signature;
         private bool stopped;
+        private int updates;
+        private float loadingSince = -1f;
+        private const float LoadingTimeout = 40f;
 
         public RpgSkirmishPhase Phase { get; private set; } = RpgSkirmishPhase.Loading;
         public RpgSkirmishRules Rules => rules;
@@ -125,14 +128,30 @@ namespace Rpg.Runtime
             RaiseChanged();
         }
 
+        /// <summary>One line on where the skirmish stands, for logs and failed tests.</summary>
+        public string Describe()
+        {
+            string bridgeState = bridge == null ? "none" :
+                $"enabled={bridge.enabled} active={bridge.isActiveAndEnabled} started={bridge.RegistrationStarted} " +
+                $"ready={bridge.IsReady} members={bridge.Members.Count} enemies={bridge.Enemies.Count} " +
+                $"error={bridge.InitializationError ?? "-"}";
+            return $"phase={Phase} stopped={stopped} updates={updates} rootActive={(this != null && gameObject.activeInHierarchy)} " +
+                $"ork={ORK.Initialized} bridge[{bridgeState}]";
+        }
+
         private void Update()
         {
             if (stopped) return;
+            updates++;
             switch (Phase)
             {
                 case RpgSkirmishPhase.Loading:
                     if (bridge == null) break;
-                    if (bridge.InitializationError != null)
+                    if (loadingSince < 0f) loadingSince = Time.realtimeSinceStartup;
+                    if (bridge.InitializationError == null && !bridge.IsReady &&
+                        Time.realtimeSinceStartup - loadingSince > LoadingTimeout)
+                        MarkUnavailable("The ORK party never became ready: " + Describe());
+                    else if (bridge.InitializationError != null)
                         MarkUnavailable(bridge.InitializationError);
                     else if (bridge.IsReady)
                         StartAttempt();

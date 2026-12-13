@@ -121,12 +121,14 @@ namespace Rpg.Tests.Editor
             Assert.That(Maki.Initialized && ORK.Initialized, Is.True);
         }
 
-        private static IEnumerator WaitFor(Func<bool> done, double seconds, string what)
+        private static IEnumerator WaitFor(Func<bool> done, double seconds, string what,
+            RpgSkirmishRunner runner = null)
         {
             double deadline = EditorApplication.timeSinceStartup + seconds;
             while (!done() && EditorApplication.timeSinceStartup < deadline)
                 yield return null;
-            Assert.That(done(), Is.True, "Timed out waiting for " + what);
+            Assert.That(done(), Is.True, "Timed out waiting for " + what +
+                (runner != null ? " (" + runner.Describe() + ")" : ""));
         }
 
         private static RpgSkirmishCommand WinningLine(RpgSkirmishRules rules, RpgSkirmishState state, int ally)
@@ -218,8 +220,8 @@ namespace Rpg.Tests.Editor
                 RC05MountainSkirmish skirmish = host.ActiveSkirmish;
                 Assert.That(skirmish, Is.Not.Null);
                 RpgSkirmishRunner runner = skirmish.Runner;
-                yield return WaitFor(() => runner.Phase != RpgSkirmishPhase.Loading, 45, "the ORK party");
-                Assert.That(runner.Phase, Is.EqualTo(RpgSkirmishPhase.Fighting), runner.Error);
+                yield return WaitFor(() => runner.Phase != RpgSkirmishPhase.Loading, 45, "the ORK party", runner);
+                Assert.That(runner.Phase, Is.EqualTo(RpgSkirmishPhase.Fighting), runner.Error + " / " + runner.Describe());
                 yield return WaitFor(() => runner.Director.ChoosingAlly >= 0, 30, "the first chooser");
                 AssertOrkHolds(runner.Director, runner.Rules.Initial());
                 Assert.That(skirmish.View.EnemyLine(A), Does.Contain("3"));
@@ -275,8 +277,8 @@ namespace Rpg.Tests.Editor
                 host.ActiveView.GuardSaltButton.onClick.Invoke();
                 RC05MountainSkirmish skirmish = host.ActiveSkirmish;
                 RpgSkirmishRunner runner = skirmish.Runner;
-                yield return WaitFor(() => runner.Phase != RpgSkirmishPhase.Loading, 45, "the ORK party");
-                Assert.That(runner.Phase, Is.EqualTo(RpgSkirmishPhase.Fighting), runner.Error);
+                yield return WaitFor(() => runner.Phase != RpgSkirmishPhase.Loading, 45, "the ORK party", runner);
+                Assert.That(runner.Phase, Is.EqualTo(RpgSkirmishPhase.Fighting), runner.Error + " / " + runner.Describe());
 
                 yield return Fight(runner, (rules, state, ally) =>
                     RpgSkirmishRulesTests.PassiveCommands(rules, state)[ally], 30);
