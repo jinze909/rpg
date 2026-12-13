@@ -40,6 +40,7 @@ namespace Rpg.Runtime
         private readonly Dictionary<string, Button> fastTravelButtons = new Dictionary<string, Button>(StringComparer.Ordinal);
         private readonly bool useEnglish;
         private RpgMapBeaconNetworkSummary lastBeaconNetworkSummary;
+        private bool compactSummary;
         private RpgQuestJournalTab currentTab = RpgQuestJournalTab.ActiveQuests;
         private bool visible;
         private bool disposed;
@@ -183,7 +184,7 @@ namespace Rpg.Runtime
                 thumb.offsetMin = Vector2.zero;
                 thumb.offsetMax = Vector2.zero;
                 track.gameObject.SetActive(false);
-                responsive.BindContent(summaryRect, tabBarRect, rowScroll, track, thumb);
+                responsive.BindContent(summaryRect, tabBarRect, rowScroll, track, thumb, UpdateSummaryWidth);
 
                 // This explanatory label is outside the scroll content, so it
                 // never counts as a quest row or intercepts wheel/drag input.
@@ -292,6 +293,28 @@ namespace Rpg.Runtime
             return true;
         }
 
+        private void UpdateSummaryWidth(bool compact)
+        {
+            if (IsDisposed || bodySummaryText == null)
+                return;
+            compactSummary = compact;
+            UpdateSummaryText();
+        }
+
+        private void UpdateSummaryText()
+        {
+            // The three label/count groups must survive wrapping together.
+            // On a narrow view, give Beacons its own line instead of breaking its count away.
+            string beaconsPrefix = compactSummary
+                ? (useEnglish ? "\nBeacons " : "\n快速传送灯标 ")
+                : (useEnglish ? " | Beacons " : " | 快速传送灯标 ");
+            bodySummaryText.text = (useEnglish ? "Sites " : "已发现地标 ") +
+                tracker.DiscoveredMarkerCount + "/" + tracker.TotalMarkerCount +
+                (useEnglish ? " | Quests " : " | 地标任务 ") +
+                tracker.CompletedQuestCount + "/" + tracker.TotalQuestCount + beaconsPrefix +
+                lastBeaconNetworkSummary.DiscoveredBeaconCount + "/" + lastBeaconNetworkSummary.TotalBeaconCount;
+        }
+
         public void Refresh()
         {
             if (IsDisposed)
@@ -302,16 +325,12 @@ namespace Rpg.Runtime
             RefreshTabAppearance();
 
             lastBeaconNetworkSummary = RpgMapFastTravelRoutePlanner.BuildBeaconNetworkSummary(tracker.MapId, tracker);
-            int totalBeacons = lastBeaconNetworkSummary.TotalBeaconCount;
-            int unlockedBeacons = lastBeaconNetworkSummary.DiscoveredBeaconCount;
             IReadOnlyList<RpgMapLandmarkMarker> markers = RpgWorldLandmarkCatalog.GetMarkers(tracker.MapId);
 
             // Keep the region on its own line so the screen title cannot
             // wrap off the portrait panel before the full label is drawn.
             headerText.text = useEnglish ? spec.DisplayNameEn + "\nField journal" : spec.DisplayNameZh + "\n地标日志与传送灯标";
-            bodySummaryText.text = (useEnglish ? "Sites " : "已发现地标 ") + tracker.DiscoveredMarkerCount + "/" + tracker.TotalMarkerCount +
-                (useEnglish ? " | Quests " : " | 地标任务 ") + tracker.CompletedQuestCount + "/" + tracker.TotalQuestCount +
-                (useEnglish ? " | Beacons " : " | 快速传送灯标 ") + unlockedBeacons + "/" + totalBeacons;
+            UpdateSummaryText();
 
             if (currentTab == RpgQuestJournalTab.FastTravelBeacons)
             {
@@ -588,6 +607,8 @@ namespace Rpg.Runtime
         private RectTransform rows;
         private RectTransform scrollTrack;
         private RectTransform scrollThumb;
+        private Action<bool> onCompactSummaryChanged;
+        private bool? previousCompactSummary;
 
         internal void Bind(RectTransform target)
         {
@@ -597,8 +618,10 @@ namespace Rpg.Runtime
         }
 
         internal void BindContent(RectTransform summaryText, RectTransform tabBar, ScrollRect scroll,
-            RectTransform track, RectTransform thumb)
+            RectTransform track, RectTransform thumb, Action<bool> onCompactSummaryChanged)
         {
+            this.onCompactSummaryChanged = onCompactSummaryChanged;
+            previousCompactSummary = null;
             summary = summaryText;
             tabs = tabBar;
             rowScroll = scroll;
@@ -645,6 +668,11 @@ namespace Rpg.Runtime
             {
                 bool narrow = size.x < 480f;
                 SetY(summary, narrow ? 0.71f : 0.76f, 0.85f);
+                if (narrow != previousCompactSummary)
+                {
+                    previousCompactSummary = narrow;
+                    onCompactSummaryChanged?.Invoke(narrow);
+                }
                 SetY(tabs, narrow ? 0.60f : 0.67f, narrow ? 0.70f : 0.75f);
                 SetY(rows, 0.06f, narrow ? 0.58f : 0.65f);
                 RefreshScrollCue();

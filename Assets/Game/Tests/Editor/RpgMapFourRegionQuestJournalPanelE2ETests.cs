@@ -141,6 +141,11 @@ namespace Rpg.Tests.Editor
                         LayoutRebuilder.ForceRebuildLayoutImmediate(content);
                         Canvas.ForceUpdateCanvases();
                         Assert.That(((RectTransform)modal).rect.width, Is.EqualTo(296f).Within(0.1f));
+                        var summary = modal.Find("SummaryText").GetComponent<Text>();
+                        StringAssert.Contains("\nBeacons " + panel.UnlockedBeaconCount + "/" + panel.TotalBeaconCount,
+                            summary.text, "Beacons and its progress belong together.");
+                        Assert.That(AssertCompleteObjectiveInk(summary), Is.EqualTo(2),
+                            "The narrow journal uses two deliberate summary lines.");
                         foreach (Transform row in content)
                             AssertCompleteObjectiveInk(row.Find("DetailText").GetComponent<Text>());
                     }
@@ -163,7 +168,7 @@ namespace Rpg.Tests.Editor
             }
         }
 
-        private static void AssertCompleteObjectiveInk(Text label)
+        private static int AssertCompleteObjectiveInk(Text label)
         {
             var settings = label.GetGenerationSettings(label.rectTransform.rect.size);
             var constrained = new TextGenerator();
@@ -176,7 +181,8 @@ namespace Rpg.Tests.Editor
             Assert.That(unbounded.Populate(label.text, settings), Is.True, label.text);
             Assert.That(unbounded.characterCountVisible, Is.GreaterThan(0), label.text);
             Assert.That(constrained.characterCountVisible, Is.EqualTo(unbounded.characterCountVisible),
-                "The portrait journal cuts off objective text: " + label.text);
+                "The portrait journal cuts off text: " + label.text);
+            return constrained.lineCount;
         }
 
         [Test]
