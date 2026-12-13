@@ -574,16 +574,16 @@ namespace Rpg.Runtime
                 SetAnchors(_statusText.rectTransform,
                     new Vector2(0.04f, searching ? 0.720f : 0.775f),
                     new Vector2(0.96f, searching ? 0.772f : 0.835f));
-                _statusText.fontSize = searching ? 26 : 28;
+                _statusText.fontSize = searching ? 30 : 32;
 
                 SetAnchors(_rowsRect,
                     new Vector2(0.04f, searching ? 0.215f : 0.165f),
                     new Vector2(0.96f, searching ? 0.715f : 0.765f));
 
                 SetAnchors(_searchPagerRect, new Vector2(0.04f, 0.160f), new Vector2(0.96f, 0.205f));
-                SetFontSize(_previousPageLabel, 28);
-                SetFontSize(_nextPageLabel, 28);
-                SetFontSize(_pageLabel, 28);
+                SetFontSize(_previousPageLabel, 32);
+                SetFontSize(_nextPageLabel, 32);
+                SetFontSize(_pageLabel, 36);
 
                 SetAnchors(_toggleScopeButton.GetComponent<RectTransform>(), new Vector2(0.04f, 0.088f), new Vector2(0.49f, 0.142f));
                 SetAnchors(_toggleRouteButton.GetComponent<RectTransform>(), new Vector2(0.51f, 0.088f), new Vector2(0.96f, 0.142f));
@@ -646,8 +646,8 @@ namespace Rpg.Runtime
                 {
                     rowHeight = 270f;
                     spacing = 24f;
-                    titleFontSize = 32;
-                    detailFontSize = 28;
+                    titleFontSize = 36;
+                    detailFontSize = 32;
                 }
                 else
                 {
@@ -661,10 +661,12 @@ namespace Rpg.Runtime
             {
                 if (_isNarrowPortraitLayout)
                 {
-                    rowHeight = 76f;
-                    spacing = 8f;
-                    titleFontSize = 24;
-                    detailFontSize = 24;
+                    // Keep all twelve search slots. Trade unused row gap for
+                    // more vertical glyph space at the native phone scale.
+                    rowHeight = 80f;
+                    spacing = 4f;
+                    titleFontSize = 32;
+                    detailFontSize = 32;
                 }
                 else
                 {
@@ -675,6 +677,10 @@ namespace Rpg.Runtime
                 }
             }
         }
+
+        // Overview rows are often created in desktop mode before the GameView
+        // is resized; both paths must leave room for the same two text lines.
+        private float OverviewDetailBottomAnchor => _isNarrowPortraitLayout ? 0.025f : 0.04f;
 
         private void RelayoutSpawnedRows()
         {
@@ -701,8 +707,13 @@ namespace Rpg.Runtime
 
                 foreach (Text label in row.GetComponentsInChildren<Text>(true))
                 {
-                    label.fontSize = label.gameObject.name == "Detail"
-                        ? detailFontSize : titleFontSize;
+                    bool isDetail = label.gameObject.name == "Detail";
+                    label.fontSize = isDetail ? detailFontSize : titleFontSize;
+                    if (isDetail)
+                    {
+                        var detailRect = label.rectTransform;
+                        detailRect.anchorMin = new Vector2(detailRect.anchorMin.x, OverviewDetailBottomAnchor);
+                    }
                 }
             }
         }
@@ -829,7 +840,7 @@ namespace Rpg.Runtime
                 Text detailText = CreateText(
                     rowGo.transform,
                     "Detail",
-                    new Vector2(0.02f, 0.04f), new Vector2(0.98f, 0.50f),
+                    new Vector2(0.02f, OverviewDetailBottomAnchor), new Vector2(0.98f, 0.50f),
                     _font, detailFontSize, TextAnchor.MiddleLeft,
                     new Color(0.84f, 0.89f, 0.94f, 1f));
                 detailText.text = detail;
