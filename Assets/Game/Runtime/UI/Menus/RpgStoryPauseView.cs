@@ -146,6 +146,7 @@ namespace Rpg.Runtime
             logPanel.SetActive(false);
             LayoutForViewportAspect(aspect);
             Refresh();
+            RpgUiLocalization.Changed += OnLocalizationChanged;
             root.AddComponent<ModalFocusKeeper>().Bind(this);
             RpgLiveUiArtSkinOverhaul.SkinHierarchy(root.transform);
             FocusResume();
@@ -573,6 +574,23 @@ namespace Rpg.Runtime
                 events.SetSelectedGameObject(consequencesButton.gameObject);
         }
 
+        private void OnLocalizationChanged()
+        {
+            if (disposed)
+                return;
+
+            Refresh();
+            if (!IsLogOpen)
+                return;
+
+            // Reflow the bilingual log without losing the page's source anchor.
+            BuildLogPages();
+            int containingPage = logPageEnds.FindIndex(end => end >= logAnchor);
+            logPage = containingPage < 0 ? 0 : logPageEnds.Count - 1 - containingPage;
+            RememberLogAnchor();
+            RefreshLog();
+        }
+
         private void Refresh()
         {
             bool zh = RpgUiLocalization.Language == RpgUiLocalization.Chinese;
@@ -665,6 +683,7 @@ namespace Rpg.Runtime
         {
             if (disposed) return;
             disposed = true;
+            RpgUiLocalization.Changed -= OnLocalizationChanged;
             if (ResumeButton != null) ResumeButton.onClick.RemoveAllListeners();
             if (languageButton != null) languageButton.onClick.RemoveAllListeners();
             if (audioButton != null) audioButton.onClick.RemoveAllListeners();
