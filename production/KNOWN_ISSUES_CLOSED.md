@@ -88,3 +88,32 @@
 - 类型与状态。随 [PR #2261](https://github.com/jinze909/rpg/pull/2261) 修复（由 #2246 移到 `codex/pending/cleanup-keep-claude-session-prs`）。`.github/scripts/pending_cleanup.py` 的规则 2（闲置 72 小时即关闭）原先不区分提交是否带 `Claude-Session:` 尾注，与 AGENTS.md 的 Claude Code 优先级冲突。
 - 修复内容。闲置规则豁免任一提交带整行会话尾注（URL 形式，允许 CRLF 行尾）的 PR。提交列表读取失败、JSON 或结构异常、为空，或达到 250 个提交上限时，一律保留 PR 并记录，不让整次清理崩溃，也不误关；只对已闲置的 PR 拉提交；已交付规则不变。`tools/test_collect_unity_p0.py` 的三个回归在旧脚本上失败、新脚本通过。
 - 证据。Unity ORK P0 以合入 SHA 的结果为准（见 PR #2261）。生产环境中的清理运行尚未覆盖到这条路径。
+
+## ENG-004 · Unity 产物恢复回滚（2026-12-12 关闭）
+
+- 关闭（2026-12-12 核对）。内容已写明修复与证据，没有待办。
+
+- 已修复。旧恢复工具遇到后面的目标路径冲突时，会留下先前写入的部分文件。现在先确认所有路径并暂存完整产物，再原子替换文件。替换失败后回滚已替换的原件。
+- 证据。Python 回归验证目标目录冲突、替换中途失败、旧文件权限与准备模式保留。用真实 Unity 归档恢复出的 8 个文件逐字节匹配生成提交。[原生准备归档](https://github.com/jinze909/rpg/actions/runs/44371817356)
+
+## STORY-VOICE-002 · 终章结算画面玩家看不到（2026-12-12 关闭）
+
+- 关闭（2026-12-12 核对）。条目自身的“下一行动”写明无必需项；可选的就地演出改进不是本条缺陷。
+
+- 类型与状态。表现缺口，已修复并验收（M16 #1994 合入 `0f19314397d84ca23c163c033ebf3ef504363936`；M15 #2053 合入 `f4ecd29e58442b639c4f941809230ad02c164545`）。
+- 原证据。读代码（未运行 Unity）：`M15FinalRollCallHost.cs:234` 与 `M16EpilogueHost.cs:161-163` 在存档写入并读回成功后立刻销毁视图，所以 `M15FinalRollCallView.FormatCompletedBody`（石碑刻字结果）和 M16 Completed 阶段的收尾文字（按站立位置与沈砾去留）在游戏里永远不会显示。
+- 影响（修复前）。最后一次点名之后的刻碑结果、全剧最后一句话都被跳过，玩家点完选项后画面直接关闭。
+- 修复。M16 由 #1994（`0f193143`）完成：Completed 时保留视图，`CloseEndingButton`（「结束尾声」）关闭，`ReturnFinaleFlowHost` 在结尾关闭前不进入 Completed。M15 同样处理：存档仍在选定刻碑那一刻写入并读回；视图停在 Completed，显示刻碑结果与点名收尾，唯一按钮为「继续」/“Continue”（复用第一格选项按钮 `CloseEndingButton`，被 pager 托到最后一页，焦点落在它上面）；点「继续」才由 `M15FinalRollCallHost.HandleEndingDismissed` 清空并销毁视图。`ReturnFinaleFlowHost` 在 M15 结果页仍打开时既不关闭 M15 画布也不打开 M16，点「继续」后的下一次 `TryOpenNextStage` 打开 M16。丢失确认后的重试也会让会话读回已存记录（该路径的写入函数一旦被调用就中止，结构上不会重复写入），从而同样进入结果页。防误触：M15 与 M16 的结果页在运行时（编辑器测试不受影响）若正文仍在打字或还有下一页，按「继续」/「结束尾声」只会翻页或补完正文；结果页出现或翻到最后一页后 0.5 秒内的关闭也会被忽略，所以双击、连按 Submit / 手柄 A 或“即时”文字速度都不会让玩家没读就跳过。`ReturnFinaleFlowHost` 只在 M15 视图确实停在 Completed、M16 视图会话确实处于 Completed 阶段时才挡住推进。测试：M15 主机/视图/流程与全港口端到端测试改为先点「继续」，新增 `M15FinalRollCallHostTests.FinalSteleChoiceKeepsEndingOpenUntilContinue` 与 `ReturnFinaleFlowHostTests.M15EndingStaysOpenUntilContinueThenFlowOpensM16`。
+- 证据。#2053 两个候选 SHA 的 Unity ORK P0 均通过：`a08959a61597ff5fbd75a8cf8abb2c32ebce8d76`（[Run 47685667256](https://github.com/jinze909/rpg/actions/runs/47685667256)）与最终 `8b4245bb01aa1f0a2bb36d1f6ffbd20069ea79d9`（[Run 47688890949](https://github.com/jinze909/rpg/actions/runs/47688890949)，evidence、bootstrap、story-frames 成功）。`refs/story-frames/codex/pending/m15-ending-continue`（`bf89b059`，SOURCE_SHA 为 `8b4245bb`）中的 `m15-ending-returned-alive-en/zh` 与 `m16-ending-pier-en/zh` 已逐张检查：标题与正文不重叠，「继续」/“Continue”与「结束尾声」/“Close the epilogue”在面板内不遮挡正文，中英文字形清晰。
+- 限制。这些截图由 `CaptureStoryCanvas` 只抓画布，上半屏为纯黑；M15/M16 结果页目前本来也没有世界背景（不在临潮石碑或码头就地演），属于后续表现改进，不是本条缺陷。
+- 后续（已完成）。M16 傍晚石碑前写出 M15 实际刻字：`M16EpilogueSession.SteleInscription` 读入 M15 存档的 `M15SteleInscription`，`M16EpilogueView.FormatSteleReadback` 按刻名字 / 加一行“他们活着回来了” / 空出一行分别写出，保留原碑文时不加句。#2062 合入 `80812270d182c0ee3ba1ec6a0227cf381b0f3241`，同 SHA [Run 47699336971](https://github.com/jinze909/rpg/actions/runs/47699336971) 通过；`m16-evening-saved-stele-en/zh` 已检查，第一页即写出新刻的一行，标题、正文与页码不重叠。
+- 下一行动。无必需项。可选表现改进：M15 刻碑结果页与 M16 尾声改到临潮石碑、码头就地演（需要世界背景与新截图）。
+
+## TEST-ORDER-001 · 试验场首帧换肤时序（2026-12-07，2026-12-12 关闭）
+
+- 关闭（2026-12-12 核对）。修复已合入 `codex/dev`（PR #2154），回归与同 SHA 证据齐全，没有待办。
+
+- 状态。已修复并合入 `codex/dev`，代码提交 `98b23be00e0145e80ea7a1c2cf1532a40d809bda`。[PR #2154](https://github.com/jinze909/rpg/pull/2154)
+- 原因。常驻的 `RpgLiveUiArtSkinOverhaul` 在 `sceneLoaded` 后每隔 0.15 秒扫描 UGUI。试验场在 `Start` 创建操作 HUD，晚于场景加载扫描。重载后的烟测在首次就绪时拍摄，因此截图可能先于下一次扫描。金边是换肤器为按钮和提示框附加的常显黄铜边。
+- 历史证据。#2142 的 `bc6f1e76` 和 `f57d529b` 中，`soundwell/14-localized-zh-Hans.png` 有边。#2115 的 `fd6d047f` 中，`trial/14-localized-zh-Hans.png` 无边，但同一运行的 `trial/01-ringing.png` 和 `trial/02-wrapped-searching.png` 均有边，说明同一烟测内的换肤器已在工作。JUnit 日志记录了类名变更后的执行顺序变化。[有边运行 47913625961](https://github.com/jinze909/rpg/actions/runs/47913625961) · [有边运行 47919932443](https://github.com/jinze909/rpg/actions/runs/47919932443) · [重载帧无边运行 47926212254](https://github.com/jinze909/rpg/actions/runs/47926212254)
+- 修复与验收。操作 HUD 构造结束时同步换肤，原轮询继续兜底。同 SHA 的 Unity P0 verify 通过 3113 项，零失败、零跳过。回归在暂停自动扫描时验证首次进入与重载后首帧均有边，显式重扫后装饰仍各一份。修复后第 14 张图恢复了两张旧有边图上采样的全部 4811 个框色像素，第 01、02 张图与对应历史框色签名一致。[验证运行](https://github.com/jinze909/rpg/actions/runs/47941436964) · [原生截图及日志](https://github.com/jinze909/rpg/actions/runs/47941436964/artifacts/16114864865)

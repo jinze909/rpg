@@ -60,11 +60,6 @@
 - 剩余。⑥ world-map 系列面板仍自建 Text 与字体，呈表格式文字墙。⑦ Soundwell 试炼竖屏下地图缩得过小、右侧按钮列压住地图；虽已有多项控件修复，仍缺当前同 SHA 的逐张截图结论。
 - 后续（2026-12-12）。④ 的暂停菜单接入范围与既有回归保持不变。⑦ 需检查竖屏实际 GameView，确认地图、按钮列和文字不互相遮挡；⑥ 需先检查当前玩家流程可达的世界地图界面，再拆成独立修复。
 - 下一行动。实现：⑥、⑦ 分别取当前截图并定位具体视图后独立修复。验证：每项使用同 SHA Unity ORK P0 与截图检查；未检查的分辨率或未接入玩家流程的视图不标为通过。
-## ENG-004 · Unity 产物恢复回滚
-
-- 已修复。旧恢复工具遇到后面的目标路径冲突时，会留下先前写入的部分文件。现在先确认所有路径并暂存完整产物，再原子替换文件。替换失败后回滚已替换的原件。
-- 证据。Python 回归验证目标目录冲突、替换中途失败、旧文件权限与准备模式保留。用真实 Unity 归档恢复出的 8 个文件逐字节匹配生成提交。[原生准备归档](https://github.com/jinze909/rpg/actions/runs/44371817356)
-
 ## WORLD-001
 
 - 类型与状态。M02 临潮就地演出的地标取景断言已合入（#2077，dev `798430410bfcb8b8430bf47f3157f76139db4ca3`；最终候选 `d9bc92dc87d65cd538e2c6061ddcd72a7ebc3573` 的 [Run 47740743447](https://github.com/jinze909/rpg/actions/runs/47740743447) 通过）。截图逐张检查已完成，见下方复核记录。
@@ -93,24 +88,6 @@
 - HUD 贴边（2026-12-12，分支 `codex/pending/hud-edge-anchoring`）。盘点后仍在 960×540 参考区里居中的 HUD 只有三处，都改成跟着真实屏幕边缘走，16:9 位置不变：① S00 白水渡「返回入口」按钮在 21:9、32:9 时贴右上角，4:3 时贴顶边，竖屏也移到右上角（以前悬在地图中间的河面上）；重玩时出现的「跳到临潮纪念日」原来在 16:9 下与它重叠，现在排在它正下方、右边对齐；「返回入口」的文字也跟着切换语言（以前开场时定死）。② S00 章节牌在 4:3、16:10 时贴顶边，不再压在浮桥上。③ M00 纪念广场右上角的目标牌在 21:9 贴右边、4:3 和竖屏贴顶边，目标文字和操作提示随牌移动。世界地图 HUD（状态、小地图、快捷栏、侦察、天气、补给栏）、M04 码头、M05 勘测、M06 矿营、红盐港探索 HUD 和 S00 战斗卡片原本就贴边；各种面板、对话框、选项列和标题卡是居中的弹窗或剧情面板，不算 HUD。临潮步行头栏（`RpgStageWalk`、`LinchaoTownWalk`）由别的会话在改，这次没动。测试：`WhitewaterPreludeTests.S00CornerControlsHugTheScreenCornerOnEveryShape`，`M00MemorialSquareTests` 的贴边断言，截图 `s00-replay-corner-controls-{en,zh}-{16x9,21x9,4x3,portrait}` 与 `m00-objective-screen-corner-{en,zh}-{16x9,21x9,4x3,portrait}`，16 张都打开看过。#2535 合入 `b1a62dcd`，候选 `d208ad7c` 同 SHA 通过 Unity ORK P0（[Run 49014577547](https://github.com/jinze909/rpg/actions/runs/49014577547)）。
 - 手机竖屏字号（2026-12-12）。竖屏 320×800 下 S00 与 M00 的逻辑画布是 960×2400，字只有三分之一大小。现在宽高比不超过 0.60 时（与 M12、M01 的手机判断相同），S00 的旁白、提示、三个回答、继续按钮、章节牌、「返回入口」「跳到临潮纪念日」和对话翻页键「▼ 1/5」都用 30 号字（标题 40 号），对话框贴底、回答排在框上方；M00 纪念广场的故事框、名牌、旁白、舞台台词、选项、章节卡和右上角目标牌也用 30 号字（标题 40 号，操作提示 24 号），故事框不压广场人物。横屏与平板竖屏保持原样。同时修了两个顺带发现的问题：S00 章节牌的底色块不跟着边框缩放，横屏和竖屏都多出一道框（现在只有一道）；竖屏 30 号的「▼ 1/5」比按钮内高还高，被 Unity 整行截掉，按钮看起来是空的。测试：`WhitewaterPreludeTests.S00PhoneLayoutGivesEveryControlRoomFor30ptType`、`WhitewaterRescueChoiceInputTests` 的竖屏字号与翻页键文字断言、`M00MemorialSquareTests` 的 `AssertPhoneHud`；截图 `s00-phone-roll-call-answers-{en,zh}`、`s00-replay-corner-controls-{en,zh}-portrait`、`m00-memorial-square-choices-phone`、`m00-objective-screen-corner-{en,zh}-portrait` 都打开看过。M00 #2543 合入 `2b122c98`（候选 `e1385a95`，[Run 49024566894](https://github.com/jinze909/rpg/actions/runs/49024566894)），S00 #2542 合入 `cb98afbd`（候选 `76eaa879`，[Run 49024589648](https://github.com/jinze909/rpg/actions/runs/49024589648)）；两次都是验证期间 dev 又前进，按规则用合并提交落地。
 - 未做。界面缩放与字号设置（这次只记录，没有做），以及 1440p（2.67 倍）等非整数倍下的像素字体笔画均匀性。手机竖屏下 S00 与 M00 的暂停面板、世界里的人名与地名标签仍是原大小（三分之一），这次没改。另：S00 进行中切换语言时，只有「返回入口」和「跳到临潮纪念日」两个按钮立即换字，章节牌和当前这句旁白要到重新进入 S00 才换（截图里中文版因此改为切换语言后重新打开 S00 再拍）。S00 对话框的继续按钮在被选中时，界面皮肤的菱形光标压在按钮文字「▼ 1/5」的三角上，看起来像「▶▼」，属于皮肤光标与按钮文字的间距问题，未改。
-
-## STORY-VOICE-002 · 终章结算画面玩家看不到
-
-- 类型与状态。表现缺口，已修复并验收（M16 #1994 合入 `0f19314397d84ca23c163c033ebf3ef504363936`；M15 #2053 合入 `f4ecd29e58442b639c4f941809230ad02c164545`）。
-- 原证据。读代码（未运行 Unity）：`M15FinalRollCallHost.cs:234` 与 `M16EpilogueHost.cs:161-163` 在存档写入并读回成功后立刻销毁视图，所以 `M15FinalRollCallView.FormatCompletedBody`（石碑刻字结果）和 M16 Completed 阶段的收尾文字（按站立位置与沈砾去留）在游戏里永远不会显示。
-- 影响（修复前）。最后一次点名之后的刻碑结果、全剧最后一句话都被跳过，玩家点完选项后画面直接关闭。
-- 修复。M16 由 #1994（`0f193143`）完成：Completed 时保留视图，`CloseEndingButton`（「结束尾声」）关闭，`ReturnFinaleFlowHost` 在结尾关闭前不进入 Completed。M15 同样处理：存档仍在选定刻碑那一刻写入并读回；视图停在 Completed，显示刻碑结果与点名收尾，唯一按钮为「继续」/“Continue”（复用第一格选项按钮 `CloseEndingButton`，被 pager 托到最后一页，焦点落在它上面）；点「继续」才由 `M15FinalRollCallHost.HandleEndingDismissed` 清空并销毁视图。`ReturnFinaleFlowHost` 在 M15 结果页仍打开时既不关闭 M15 画布也不打开 M16，点「继续」后的下一次 `TryOpenNextStage` 打开 M16。丢失确认后的重试也会让会话读回已存记录（该路径的写入函数一旦被调用就中止，结构上不会重复写入），从而同样进入结果页。防误触：M15 与 M16 的结果页在运行时（编辑器测试不受影响）若正文仍在打字或还有下一页，按「继续」/「结束尾声」只会翻页或补完正文；结果页出现或翻到最后一页后 0.5 秒内的关闭也会被忽略，所以双击、连按 Submit / 手柄 A 或“即时”文字速度都不会让玩家没读就跳过。`ReturnFinaleFlowHost` 只在 M15 视图确实停在 Completed、M16 视图会话确实处于 Completed 阶段时才挡住推进。测试：M15 主机/视图/流程与全港口端到端测试改为先点「继续」，新增 `M15FinalRollCallHostTests.FinalSteleChoiceKeepsEndingOpenUntilContinue` 与 `ReturnFinaleFlowHostTests.M15EndingStaysOpenUntilContinueThenFlowOpensM16`。
-- 证据。#2053 两个候选 SHA 的 Unity ORK P0 均通过：`a08959a61597ff5fbd75a8cf8abb2c32ebce8d76`（[Run 47685667256](https://github.com/jinze909/rpg/actions/runs/47685667256)）与最终 `8b4245bb01aa1f0a2bb36d1f6ffbd20069ea79d9`（[Run 47688890949](https://github.com/jinze909/rpg/actions/runs/47688890949)，evidence、bootstrap、story-frames 成功）。`refs/story-frames/codex/pending/m15-ending-continue`（`bf89b059`，SOURCE_SHA 为 `8b4245bb`）中的 `m15-ending-returned-alive-en/zh` 与 `m16-ending-pier-en/zh` 已逐张检查：标题与正文不重叠，「继续」/“Continue”与「结束尾声」/“Close the epilogue”在面板内不遮挡正文，中英文字形清晰。
-- 限制。这些截图由 `CaptureStoryCanvas` 只抓画布，上半屏为纯黑；M15/M16 结果页目前本来也没有世界背景（不在临潮石碑或码头就地演），属于后续表现改进，不是本条缺陷。
-- 后续（已完成）。M16 傍晚石碑前写出 M15 实际刻字：`M16EpilogueSession.SteleInscription` 读入 M15 存档的 `M15SteleInscription`，`M16EpilogueView.FormatSteleReadback` 按刻名字 / 加一行“他们活着回来了” / 空出一行分别写出，保留原碑文时不加句。#2062 合入 `80812270d182c0ee3ba1ec6a0227cf381b0f3241`，同 SHA [Run 47699336971](https://github.com/jinze909/rpg/actions/runs/47699336971) 通过；`m16-evening-saved-stele-en/zh` 已检查，第一页即写出新刻的一行，标题、正文与页码不重叠。
-- 下一行动。无必需项。可选表现改进：M15 刻碑结果页与 M16 尾声改到临潮石碑、码头就地演（需要世界背景与新截图）。
-
-## TEST-ORDER-001 · 试验场首帧换肤时序（2026-12-07）
-
-- 状态。已修复并合入 `codex/dev`，代码提交 `98b23be00e0145e80ea7a1c2cf1532a40d809bda`。[PR #2154](https://github.com/jinze909/rpg/pull/2154)
-- 原因。常驻的 `RpgLiveUiArtSkinOverhaul` 在 `sceneLoaded` 后每隔 0.15 秒扫描 UGUI。试验场在 `Start` 创建操作 HUD，晚于场景加载扫描。重载后的烟测在首次就绪时拍摄，因此截图可能先于下一次扫描。金边是换肤器为按钮和提示框附加的常显黄铜边。
-- 历史证据。#2142 的 `bc6f1e76` 和 `f57d529b` 中，`soundwell/14-localized-zh-Hans.png` 有边。#2115 的 `fd6d047f` 中，`trial/14-localized-zh-Hans.png` 无边，但同一运行的 `trial/01-ringing.png` 和 `trial/02-wrapped-searching.png` 均有边，说明同一烟测内的换肤器已在工作。JUnit 日志记录了类名变更后的执行顺序变化。[有边运行 47913625961](https://github.com/jinze909/rpg/actions/runs/47913625961) · [有边运行 47919932443](https://github.com/jinze909/rpg/actions/runs/47919932443) · [重载帧无边运行 47926212254](https://github.com/jinze909/rpg/actions/runs/47926212254)
-- 修复与验收。操作 HUD 构造结束时同步换肤，原轮询继续兜底。同 SHA 的 Unity P0 verify 通过 3113 项，零失败、零跳过。回归在暂停自动扫描时验证首次进入与重载后首帧均有边，显式重扫后装饰仍各一份。修复后第 14 张图恢复了两张旧有边图上采样的全部 4811 个框色像素，第 01、02 张图与对应历史框色签名一致。[验证运行](https://github.com/jinze909/rpg/actions/runs/47941436964) · [原生截图及日志](https://github.com/jinze909/rpg/actions/runs/47941436964/artifacts/16114864865)
 
 ## COMBAT-001 · S00 多敌人战斗的表现层仍有部分只看第一个敌人（2026-12-07，2026-12-08 收窄）
 
