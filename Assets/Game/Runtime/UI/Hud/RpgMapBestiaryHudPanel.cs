@@ -364,7 +364,9 @@ namespace Rpg.Runtime
                 string title = "[" + GetTierLabelZh(d.Profile.Tier) + "] " + d.Profile.EnemyNameZh;
                 string detail = "弱点：" + d.Profile.WeaknessHintZh +
                                 "｜推荐补给：" + supplyName + "（持有 " + ownedSupply + "）" + site;
-                string btnLabel = d.IsStudied ? "已收录" : "研读（+" + d.Profile.CodexStudySilverBonus + "盐银）";
+                string reward = "+" + d.Profile.CodexStudySilverBonus + "盐银";
+                string btnLabel = d.IsStudied ? "已收录" :
+                    _isNarrowPortraitLayout ? "研读\n" + reward : "研读（" + reward + "）";
 
                 string capturedMarkerId = d.MarkerId;
                 Button btn = SpawnRow(
@@ -486,9 +488,9 @@ namespace Rpg.Runtime
                 RpgUiTheme.CardInkColor);
             detailText.text = detail;
 
-            Vector2 btnAnchorMin = _isNarrowPortraitLayout ? new Vector2(0.75f, 0.16f) : new Vector2(0.80f, 0.10f);
-            Vector2 btnAnchorMax = _isNarrowPortraitLayout ? new Vector2(0.975f, 0.84f) : new Vector2(0.98f, 0.90f);
-            int btnFontSize = _isNarrowPortraitLayout ? 22 : 16;
+            Vector2 btnAnchorMin = _isNarrowPortraitLayout ? new Vector2(0.75f, 0.1f) : new Vector2(0.80f, 0.10f);
+            Vector2 btnAnchorMax = _isNarrowPortraitLayout ? new Vector2(0.975f, 0.90f) : new Vector2(0.98f, 0.90f);
+            int btnFontSize = _isNarrowPortraitLayout ? 26 : 16;
 
             Button btn = CreateActionButton(
                 rowGo.transform,

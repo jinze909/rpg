@@ -16,6 +16,37 @@ namespace Rpg.Tests.Editor
     public sealed class WhitewaterDefenseEncounterTests
     {
         [Test]
+        public void EnglishBridgeheadReadoutShowsActualEnemyActionBeforeReturningToPlayerHint() =>
+            AssertBridgeheadActionReadout(RpgUiLocalization.English, "Spear 2: Thrust 2", "Spear 1: Advance",
+                "They can't reach you yet. Strike first.");
+
+        [Test]
+        public void ChineseBridgeheadReadoutShowsActualEnemyActionBeforeReturningToPlayerHint() =>
+            AssertBridgeheadActionReadout(RpgUiLocalization.Chinese, "矛兵2：刺 2", "矛兵1：逼近",
+                "矛还够不着你，先出手。");
+
+        private static void AssertBridgeheadActionReadout(
+            string language, string thrustText, string advanceText, string openingHint)
+        {
+            const string key = "s00.tutorial.hint.t1";
+            var thrust = new S00TutorialEnemyResolution(1, S00TutorialIntent.Thrust, 2, false, false);
+            var advance = new S00TutorialEnemyResolution(0, S00TutorialIntent.Advance, 0, false, false);
+
+            var readout = typeof(WhitewaterDefenseEncounter).GetMethod("TurnReadout",
+                System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static);
+            Assert.That(readout, Is.Not.Null);
+            string Render(S00TutorialEnemyResolution? action) =>
+                (string)readout.Invoke(null, new object[] { key, action, language });
+
+            Assert.That(Render(thrust), Is.EqualTo(thrustText),
+                "An acting spearman shows his identity and resolved damage, not the old player instruction.");
+            Assert.That(Render(advance), Is.EqualTo(advanceText),
+                "Moving into reach must not imply damage or leave the previous actor's label.");
+            Assert.That(Render(null), Is.EqualTo(openingHint),
+                "With no active exchange the authored player coaching is preserved.");
+        }
+
+        [Test]
         public void S00BridgeheadPlayerCopyNeverShowsPrototypeOrEngineNames()
         {
             // A v1.2 character must not suddenly speak about ORK or an S00

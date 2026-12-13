@@ -2123,6 +2123,74 @@ MonoBehaviour:
     m_Key: m02.missing_return.leave
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955267861
+    m_Key: m02.bridge_inquiry.intro.ferry_warehouse
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267862
+    m_Key: m02.bridge_inquiry.intro.harbor_archive
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267863
+    m_Key: m02.bridge_inquiry.intro.finished
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267864
+    m_Key: m02.bridge_inquiry.clue.clean_cable_cut
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267865
+    m_Key: m02.bridge_inquiry.clue.ferryman_log
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267866
+    m_Key: m02.bridge_inquiry.clue.third_bell_signal
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267867
+    m_Key: m02.bridge_inquiry.clue.war_report_draft
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267868
+    m_Key: m02.bridge_inquiry.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267869
+    m_Key: m02.bridge_inquiry.action.examine_cable
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267870
+    m_Key: m02.bridge_inquiry.action.read_log
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267871
+    m_Key: m02.bridge_inquiry.action.ask_bells
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267872
+    m_Key: m02.bridge_inquiry.action.seen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267873
+    m_Key: m02.bridge_inquiry.action.read_draft
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267874
+    m_Key: m02.bridge_inquiry.continue.walk_to_archive
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267875
+    m_Key: m02.bridge_inquiry.continue.to_archive
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267876
+    m_Key: m02.bridge_inquiry.continue.leave_archive
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267877
+    m_Key: m02.bridge_inquiry.continue.complete
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:
