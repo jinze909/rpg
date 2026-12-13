@@ -1000,6 +1000,7 @@ namespace Rpg.Runtime
                 button.targetGraphic = image;
                 button.transition = Selectable.Transition.ColorTint;
                 button.colors = primary ? tint : quiet;
+                RpgUiTheme.ApplyButtonRestingTint(button);
                 Outline border = button.GetComponent<Outline>();
                 if (border == null)
                     border = button.gameObject.AddComponent<Outline>();
@@ -1297,7 +1298,7 @@ namespace Rpg.Runtime
             continueButton.targetGraphic = image;
             continueButton.transition = Selectable.Transition.ColorTint;
             continueButton.colors = MenuTint();
-            image.canvasRenderer.SetColor(continueButton.colors.normalColor * continueButton.colors.colorMultiplier);
+            RpgUiTheme.ApplyButtonRestingTint(continueButton);
             var border = continueObject.AddComponent<Outline>();
             border.effectColor = PanelBorder;
             border.effectDistance = new Vector2(1f, -1f);
@@ -1375,7 +1376,7 @@ namespace Rpg.Runtime
             Button button = RpgUiTheme.CreateButton(startOverCard, name, position,
                 new Vector2(184f, 40f), 17, out label);
             button.colors = MenuTint();
-            button.targetGraphic.canvasRenderer.SetColor(button.colors.normalColor * button.colors.colorMultiplier);
+            RpgUiTheme.ApplyButtonRestingTint(button);
             var border = button.gameObject.AddComponent<Outline>();
             border.effectColor = PanelBorder;
             border.effectDistance = new Vector2(1f, -1f);
