@@ -18,6 +18,8 @@ namespace Rpg.Runtime
     /// </summary>
     public sealed class M13DepartureRiskView : IDisposable
     {
+        private static readonly Color LockedRouteInk = new Color(0.98f, 0.80f, 0.53f, 1f);
+
         private readonly GameObject canvasObject;
         private readonly RectTransform panel;
         private readonly RectTransform panelBorder;
@@ -318,6 +320,8 @@ namespace Rpg.Runtime
                 (routeBButton.interactable ? string.Empty : unavailable);
             routeCLabel.text = (zh ? "旧运渠夜航，绕去镜湾" : "Night run up the old canal") +
                 (routeCButton.interactable ? string.Empty : unavailable);
+            routeBLabel.color = portraitLayout && !routeBButton.interactable ? LockedRouteInk : RpgUiTheme.CardInkColor;
+            routeCLabel.color = portraitLayout && !routeCButton.interactable ? LockedRouteInk : RpgUiTheme.CardInkColor;
         }
 
         // SCENE_SCRIPT_M13.md section 1: only the companions the player's

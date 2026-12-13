@@ -177,6 +177,11 @@ namespace Rpg.Tests.Editor
                         Text canalCaption = view.RouteCButton.GetComponentInChildren<Text>();
                         StringAssert.EndsWith(locked, towerCaption.text);
                         StringAssert.EndsWith(locked, canalCaption.text);
+                        var lockedInk = new Color(0.98f, 0.80f, 0.53f, 1f);
+                        Assert.That(view.RouteAButton.GetComponentInChildren<Text>().color,
+                            Is.EqualTo(RpgUiTheme.CardInkColor));
+                        Assert.That(towerCaption.color, Is.EqualTo(lockedInk));
+                        Assert.That(canalCaption.color, Is.EqualTo(lockedInk));
                         Assert.That(towerCaption.preferredWidth, Is.LessThanOrEqualTo(towerCaption.rectTransform.rect.width));
                         Assert.That(canalCaption.preferredWidth, Is.LessThanOrEqualTo(canalCaption.rectTransform.rect.width));
                         float bottom = next.anchoredPosition.y + next.rect.yMin;
@@ -201,6 +206,8 @@ namespace Rpg.Tests.Editor
                         Assert.That(nextCaption.rectTransform.rect.size, Is.EqualTo(new Vector2(44f, 22f)));
                         StringAssert.DoesNotContain(locked, towerCaption.text);
                         StringAssert.DoesNotContain(locked, canalCaption.text);
+                        Assert.That(towerCaption.color, Is.EqualTo(RpgUiTheme.CardInkColor));
+                        Assert.That(canalCaption.color, Is.EqualTo(RpgUiTheme.CardInkColor));
                         RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "m13-chart-legacy-layout" + suffix, 320, 800);
 
                         view.LayoutForViewportAspect(320f / 800f);
@@ -217,6 +224,8 @@ namespace Rpg.Tests.Editor
                         Assert.That(view.RouteCButton.IsInteractable(), Is.True);
                         StringAssert.EndsWith(locked, towerCaption.text);
                         StringAssert.DoesNotContain(locked, canalCaption.text);
+                        Assert.That(towerCaption.color, Is.EqualTo(lockedInk));
+                        Assert.That(canalCaption.color, Is.EqualTo(RpgUiTheme.CardInkColor));
                         Assert.That(writes, Is.Zero, "Consent is not departure.");
                         RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "m13-chart-portrait-consented" + suffix, 320, 800);
                         TapPortraitButton(canvas, view.RouteCButton, expectedInteractable: true);
