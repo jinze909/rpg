@@ -3443,6 +3443,150 @@ MonoBehaviour:
     m_Key: m06.pump_reunion.shen_reply.let_her_speak
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955268191
+    m_Key: m10.assembly.choice.publish
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268192
+    m_Key: m10.assembly.choice.publish_cost
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268193
+    m_Key: m10.assembly.choice.keep_secret
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268194
+    m_Key: m10.assembly.choice.keep_secret_cost
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268195
+    m_Key: m10.assembly.title.north
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268196
+    m_Key: m10.assembly.north.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268197
+    m_Key: m10.assembly.choice.land
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268198
+    m_Key: m10.assembly.title.one_name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268199
+    m_Key: m10.assembly.one_name.delay
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268200
+    m_Key: m10.assembly.one_name.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268201
+    m_Key: m10.assembly.choice.match_names
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268202
+    m_Key: m10.assembly.title.corridor
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268203
+    m_Key: m10.assembly.corridor.opening
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268204
+    m_Key: m10.assembly.corridor.carries_copy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268205
+    m_Key: m10.assembly.corridor.no_copy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268206
+    m_Key: m10.assembly.choice.lay_copy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268207
+    m_Key: m10.assembly.choice.press_cable
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268208
+    m_Key: m10.assembly.corridor.leverage_weakened
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268209
+    m_Key: m10.assembly.corridor.retrieved_copy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268210
+    m_Key: m10.assembly.corridor.laid_copy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268211
+    m_Key: m10.assembly.corridor.ledger
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268212
+    m_Key: m10.assembly.choice.trade
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268213
+    m_Key: m10.assembly.title.supply_contract
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268214
+    m_Key: m10.assembly.supply.rc05_note
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268215
+    m_Key: m10.assembly.supply.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268216
+    m_Key: m10.assembly.choice.sign_contract
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268217
+    m_Key: m10.assembly.choice.sign_covered
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268218
+    m_Key: m10.assembly.title.bell_tower
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268219
+    m_Key: m10.assembly.bell_tower.sailor_arrives
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268220
+    m_Key: m10.assembly.choice.slow_down
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268221
+    m_Key: m10.assembly.bell_tower.not_confirmed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268222
+    m_Key: m10.assembly.bell_tower.seized
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268223
+    m_Key: m10.assembly.action.retry_confirm
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268224
+    m_Key: m10.assembly.action.set_out
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268225
+    m_Key: m10.assembly.title.assembly
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268226
+    m_Key: m10.assembly.assembly.completed
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:
