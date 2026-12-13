@@ -8,7 +8,7 @@ namespace Rpg.Tests.Editor
     public sealed class RpgMapWorldGazetteerHudPanelTests
     {
         [Test]
-        public void GazetteerSearchLetsPlayersReachResultsBeyondTheFirstTwelve()
+        public void GazetteerSearchUsesReadableCardsAndKeepsEveryPageReachable()
         {
             var root = new GameObject("GazetteerSearchPages");
             try
@@ -19,7 +19,7 @@ namespace Rpg.Tests.Editor
                 {
                     const string keyword = "_c"; // Authored cache-ID prefix in all four maps.
                     var expected = RpgMapWorldGazetteerService.SearchGazetteer(keyword);
-                    Assert.That(expected.Count, Is.GreaterThan(12));
+                    Assert.That(expected.Count, Is.GreaterThan(6));
                     Assert.IsTrue(panel.Show());
                     Assert.IsTrue(panel.TrySearch(keyword, false));
                     var canvas = root.transform.Find("MapWorldGazetteerHudPanel").GetComponent<Canvas>();
@@ -30,13 +30,26 @@ namespace Rpg.Tests.Editor
                     var rows = modal.Find("GazetteerRows");
                     Assert.That(previous.IsInteractable(), Is.False);
                     Assert.That(next.IsInteractable(), Is.True);
-                    Assert.That(panel.DisplayedRowCount, Is.EqualTo(12));
-                    Assert.That(rows.Find("GazetteerHit_0_" + expected[0].Id), Is.Not.Null);
+                    Assert.That(panel.DisplayedRowCount, Is.EqualTo(6));
+                    Transform firstRow = rows.Find("GazetteerHit_0_" + expected[0].Id);
+                    Assert.That(firstRow, Is.Not.Null);
+                    Text firstTitle = firstRow.Find("Label").GetComponent<Text>();
+                    Text firstDetail = firstRow.Find("Detail").GetComponent<Text>();
+                    Assert.AreEqual(14, firstTitle.fontSize);
+                    Assert.AreEqual(12, firstDetail.fontSize);
+                    Assert.AreEqual(FontStyle.Bold, firstTitle.fontStyle);
+                    Assert.AreEqual(RpgUiLocalization.ResolveUiTextFontOrBuiltin(), firstTitle.font);
+                    Assert.IsFalse(firstTitle.resizeTextForBestFit);
+                    Assert.IsFalse(firstDetail.resizeTextForBestFit);
+                    Assert.Greater(firstTitle.rectTransform.anchorMin.y,
+                        firstDetail.rectTransform.anchorMax.y);
+                    Assert.LessOrEqual(firstDetail.preferredHeight,
+                        firstDetail.rectTransform.rect.height + 1f);
                     RpgFrameCapture.CaptureStoryCanvas(canvas, "map-gazetteer-search-page-one");
 
                     next.onClick.Invoke();
                     Assert.That(previous.IsInteractable(), Is.True);
-                    Assert.That(rows.Find("GazetteerHit_0_" + expected[12].Id), Is.Not.Null);
+                    Assert.That(rows.Find("GazetteerHit_0_" + expected[6].Id), Is.Not.Null);
                     Assert.That(panel.LastSearchHitCount, Is.EqualTo(expected.Count));
                     RpgFrameCapture.CaptureStoryCanvas(canvas, "map-gazetteer-search-page-two");
                     previous.onClick.Invoke();
@@ -198,10 +211,10 @@ namespace Rpg.Tests.Editor
 
                     int oldFirstHit = (pageCount - 1) * phonePageSize;
                     panel.ApplyLayoutForViewportAspect(16f / 9f);
-                    int desktopFirstHit = (oldFirstHit / 12) * 12;
+                    int desktopFirstHit = (oldFirstHit / 6) * 6;
                     Assert.IsNotNull(rows.Find("GazetteerHit_" + (oldFirstHit - desktopFirstHit) + "_" +
                         expectedHits[oldFirstHit].Id), "Rotating keeps the previous first hit on screen.");
-                    Assert.AreEqual(Mathf.Min(12, expectedCount - desktopFirstHit), panel.DisplayedRowCount);
+                    Assert.AreEqual(Mathf.Min(6, expectedCount - desktopFirstHit), panel.DisplayedRowCount);
 
                     panel.ApplyLayoutForViewportAspect(320f / 800f);
                     Assert.IsNotNull(rows.Find("GazetteerHit_0_" + expectedHits[oldFirstHit].Id),
