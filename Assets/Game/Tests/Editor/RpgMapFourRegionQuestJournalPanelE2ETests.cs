@@ -48,9 +48,20 @@ namespace Rpg.Tests.Editor
                                 Assert.GreaterOrEqual(label.fontSize, 16, label.name);
                             }
                             foreach (var row in scroll.content.GetComponentsInChildren<LayoutElement>(true))
-                                Assert.GreaterOrEqual(row.preferredHeight, 64f);
+                                Assert.GreaterOrEqual(row.preferredHeight, 80f);
                             if (tab != RpgQuestJournalTab.CompletedQuests)
+                            {
                                 Assert.Greater(panel.DisplayedRowCount, 0);
+                                var firstRow = scroll.content.GetChild(0);
+                                var title = firstRow.Find("Label").GetComponent<Text>();
+                                var detail = firstRow.Find("DetailText").GetComponent<Text>();
+                                Assert.IsTrue(detail.gameObject.activeInHierarchy,
+                                    "Every visible Chinese journal row separates its title from secondary detail.");
+                                Assert.IsTrue(title.resizeTextForBestFit);
+                                Assert.IsTrue(detail.resizeTextForBestFit);
+                                Assert.IsFalse(title.raycastTarget);
+                                Assert.IsFalse(detail.raycastTarget);
+                            }
                             RpgFrameCapture.CaptureStoryCanvas(panel.RootObject.GetComponent<Canvas>(),
                                 "map-quest-journal-" + spec.MapId + "-" + tab + "-zh");
                             if (tab == RpgQuestJournalTab.ActiveQuests)
