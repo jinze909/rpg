@@ -4014,6 +4014,310 @@ MonoBehaviour:
     m_Localized: "HUILAN PASS · BELL TOWER CONFRONTATION"
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955268333
+    m_Localized: "A Yuan: \"Casting off!\"\nHe puts the helm half a notch to port, and the boat turns slowly toward open sea."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268334
+    m_Localized: "Everyone on the relief posts is back aboard. A Yuan returns to the helm, sets his hand on the tiller, and turns to shout back at you.\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268335
+    m_Localized: "A Yuan has stayed at the stern the whole time, a hand on the tiller. He pushes the boat off the dock and turns to shout back at you.\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268336
+    m_Localized: "The fog thins a little. The boats carry the people who chose to leave to Jingwan, batch by batch.\nThis road has its bill too: borrowed money, long labor contracts, families reunited a few at a time, and names the Yan authorities won't recognize for now. But it is a real new life.\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268337
+    m_Localized: "The decision is for Lu Jun to withdraw from the pass. Only those who freely choose to follow him may leave with him."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268338
+    m_Localized: "The decision is to detain Lu Jun under law. The authorized supervisory body must handle the custody transfer."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268339
+    m_Localized: "The decision is to relieve Lu Jun of command. The authorized supervisory body must handle the handover according to the verified responsibility."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268340
+    m_Localized: " In the afternoon he comes down from the tower, nods to those who chose to stay, and withdraws through the other gate only with those who freely choose to follow him."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268341
+    m_Localized: "By the bell-tower railing, Lu Jun stands above the square watching people take back their tickets one by one."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268342
+    m_Localized: "The boats clear the canal. The lamps are lit at Jingwan's shelter, and people come ashore in batches and give their names at the registry table."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268343
+    m_Localized: "The grate rose at the answer, and you covered the people who wanted out as they made for the boats. You don't give chase; you hold the dock. You let everyone who was held say for themselves: leave, stay, or keep serving."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268344
+    m_Localized: "The grate rose at the answer, and you covered the people who wanted out as they made for the boats. The shore warehouses are taken, and the wounded are being carried back to the dock. You let everyone who was held say for themselves: leave, stay, or keep serving."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268345
+    m_Localized: "The people who were held come out from every corner of the pass and form a line. The first to reach the tables is a man in old clothes, no blue cloth on his sleeve. He finds his own ticket and turns it over, and over again, then stands between the two tables, not knowing which way to go.\nYou walk over and stand beside him.\nYou say: \"The ticket's yours. If you want a ship, or want to stay ashore, tell the supervisor here. If you haven't decided, just keep the ticket somewhere safe.\"\nHe looks toward the dock. On the gangplank a woman stands with a child in her arms. He walks over with his ticket, and a sailor at the foot of the gangplank reaches out and helps him up.\nOne man tucks his ticket into his sleeve and says he would rather decide in the morning. The supervisor leaves a line blank in the book for him.\nSupervisor: \"Come back at first light. This line is yours.\"\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268346
+    m_Localized: "The people who were held come out from every corner of the pass and form a line. The first to reach the tables is a man in old clothes, no blue cloth on his sleeve. He finds his own ticket and turns it over, and over again, then stands between the two tables, not knowing which way to go.\nYou walk over and stand beside him.\nYou say: \"The ticket's yours. If you want a ship, or want to stay ashore, tell Yi Lei here. If you haven't decided, just keep the ticket somewhere safe.\"\nHe looks toward the dock. On the gangplank a woman stands with a child in her arms. He walks over with his ticket, and a sailor at the foot of the gangplank reaches out and helps him up.\nOne man tucks his ticket into his sleeve and says he would rather decide in the morning. Yi Lei leaves a line blank in the book for him.\nYi Lei: \"Come back at first light. This line is yours.\"\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268347
+    m_Localized: "Those who choose to stay are recorded according to their own answers.\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268348
+    m_Localized: "Supervisor: \"Come back at first light. This line is yours.\"\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268349
+    m_Localized: "Yi Lei: \"Come back at first light. This line is yours.\"\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268350
+    m_Localized: "Those who choose to leave take their tickets toward the dock.\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268351
+    m_Localized: "The people who were held come to the registration tables and receive their tickets. Each decides whether to leave, stay, or wait.\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268352
+    m_Localized: "The verified supervision copy and port guarantee are laid before the deputy.\nYou say: \"While you stand here, they cannot say what they really want. Step back, far enough that you cannot hear.\"\nThe deputy waves his hand, and his men fall back to the wall. The supervisor has two tables brought out: one to return tickets, the other to record each person's wishes.\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268353
+    m_Localized: "Yi Lei spreads the supervision copy page by page beside the port guarantee before the deputy.\nYou say: \"While you stand here, they cannot say what they really want. Step back, far enough that you cannot hear.\"\nThe deputy waves his hand, and his men fall back to the wall. Yi Lei puts the old military roster away and has two tables brought out.\nYi Lei: \"One to return tickets, the other to ask what each person wants.\"\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268354
+    m_Localized: "The names haven't carried through the fog to the last boat yet.\nWhere nobody has answered \"here,\" nobody dares steer any closer."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268355
+    m_Localized: "The three strokes fade, and no answer comes back from the water. The iron grate hasn't moved.\nUntil the convoy and your people inside answer \"open,\" nobody will move."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268356
+    m_Localized: "The deputy looks over what you are holding, and shakes his head.\nDeputy: \"No verified supervision papers, no verified port guarantee. Nobody goes through.\"\nGet both verified, then come back here."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268357
+    m_Localized: "The deputy looks at the seal on the box, and doesn't reach for it.\nDeputy: \"The port guarantee is not verified. Nobody goes through on that.\"\nYou close the box. Get it verified, then come back here."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268358
+    m_Localized: "The deputy leafs through the supervision copy you hand him, then pushes it back.\nDeputy: \"Your supervision credentials are not verified. Nobody goes through on those.\"\nYou put the copy back inside your coat. Get it verified, then come back here."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268359
+    m_Localized: " Those still undecided keep their tickets until dawn."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268360
+    m_Localized: " Those who chose to stay still have their own tickets."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268361
+    m_Localized: "The boats pull away one by one. Some passengers clutch their tickets as if someone might take them again the moment they let go."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268362
+    m_Localized: "The boats pull away."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268363
+    m_Localized: "PULLING AWAY"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268364
+    m_Localized: "The census no longer matches the settlement already begun. Restore the previously verified counts before retrying; the two censuses cannot be mixed.\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268365
+    m_Localized: "All aboard. Let's go."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268366
+    m_Localized: "CASTING OFF"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268367
+    m_Localized: "Hold the passage"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268368
+    m_Localized: "he's lost"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268369
+    m_Localized: "Drag him back"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268370
+    m_Localized: "badly hurt"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268371
+    m_Localized: "the gate at the canal mouth"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268372
+    m_Localized: "the signal rope on the tower's lower floor, the one that works the gate"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268373
+    m_Localized: "A YUAN'S POST"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268374
+    m_Localized: "Check the book and sign"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268375
+    m_Localized: "Sign for the new count"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268376
+    m_Localized: "The numbers have changed since you last looked. Review these updated numbers before you sign.\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268377
+    m_Localized: "Recheck the census"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268378
+    m_Localized: "The census has been updated. Recheck it before signing.\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268379
+    m_Localized: "The census is not valid yet; it cannot be signed."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268380
+    m_Localized: "No voluntary departures have been verified safe yet; the passage is not established."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268381
+    m_Localized: "WHO GOES, WHO STAYS"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268382
+    m_Localized: "Pass the names along and land"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268383
+    m_Localized: "Close to the first relief boat, you call the other captain's name into the fog.\nAn answer comes back: \"Here. It's in the ledger.\"\nBoat after boat, each one must answer its neighbor: \"Here.\" Name after name, that is your beacon through the fog."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268384
+    m_Localized: "Fog. The shallow boats slip one after another into the old canal. The lead boat's lamp is shaded almost all the way round, showing a sliver of light only toward the side where help is waiting.\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268385
+    m_Localized: "Out on the reef you learned to listen to the fog: a real voice answers slow, the echo beast answers fast. However thick it gets, you can tell which voice is a person.\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268386
+    m_Localized: "OLD CANAL NIGHT RUN"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268387
+    m_Localized: "Pursue and take the warehouses"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268388
+    m_Localized: "Escort them out, then stop"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268389
+    m_Localized: "Night. You lead your people into the bell tower, disarm the men holding it, and fight your way up, floor by floor, to the top.\nThe bronze bell hangs from the beam. You grip the bell rope and count to three in your head.\nOne. Two. Three.\nDong. Dong. Dong.\nThis time, three bells mean \"open the gate.\" You wait for the answer from the water.\nBelow, the garrison is falling back toward the shore warehouses. Chase them and the warehouses are yours; but it will cost blood, repairs, and trade for years to come."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268390
+    m_Localized: "HUILAN BELL TOWER · BY NIGHT"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268391
+    m_Localized: "Let him leave with his volunteers"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268392
+    m_Localized: "Detain Lu Jun"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268393
+    m_Localized: "Relieve Lu Jun of command"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268394
+    m_Localized: "Day. The ship settles against the near-shore dock at Huilan Pass and the gangplank goes down. The fortress has not changed: the bell tower stands highest, and the iron grate is still down across the main channel.\nOn the east side of the square, a line of armed men blocks the way, weapons grounded on the stones. Leading them is the deputy who took the tickets that day.\nDeputy: \"The pass is forming units. No civilians beyond this point.\"\nYou say: \"I am not here to join a unit. I am here to give the tickets back.\"\nHe does not move. You must verify the supervision credentials and port guarantee before the armed men can withdraw and the people who were held can decide for themselves.\nYou must also decide how to deal with Lu Jun."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268395
+    m_Localized: "HUILAN SQUARE · BY DAY"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268396
+    m_Localized: "The book reads: {0} departing, {1} staying, and {2} holding their tickets until dawn."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268397
+    m_Localized: "{0}The planned moment to pull out has passed. A Yuan is still at {1}, and he hasn't left.\nYou remember what Qi Que said at the chart table: at those two places, some of my people won't come back.\n{2}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268398
+    m_Localized: "One choice is left. Go all out to drag him back, or hold the passage."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268399
+    m_Localized: "One choice is left. Go all out to drag him back, and he lives, but badly hurt, and his voyage is over. Hold the passage, and the boats get through; he doesn't come back."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268400
+    m_Localized: "Yi Lei"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268401
+    m_Localized: "the authorized supervisory body"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268402
+    m_Localized: " In the afternoon he comes down from the tower to be relieved of command, with {0} handling the handover according to the verified responsibility."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268403
+    m_Localized: " In the afternoon he comes down from the tower to be detained under law, with {0} handling the custody transfer."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268404
+    m_Localized: "Evening. Those who chose to leave are aboard. "
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268405
+    m_Localized: "Evening. Nobody chose to board; their tickets remain their own. "
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268406
+    m_Localized: "The iron grate rises, and the grinding of the winch carries from deep inside the pass all the way out over the water.\nThe road held, and the bill is written down: you signed to take responsibility in public, accepted the arms limits, still owe Jingwan for its supplies, and must give up a few commercial berths. Among the old soldiers by the wall, some look at you differently now.\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268407
+    m_Localized: "Dawn. The gate is still open, and the last boat is full.\nThe night's bill is written down: the wounded, the broken doors, a fortress woken by three bells."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268408
+    m_Localized: " The seized warehouses need repairs, and trade will pay for them for years.\n"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

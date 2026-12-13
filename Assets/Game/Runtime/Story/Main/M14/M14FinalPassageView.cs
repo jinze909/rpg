@@ -288,39 +288,30 @@ namespace Rpg.Runtime
                 case M14Phase.RouteExecution:
                     if (session.Departure.Route == M13ApproachRoute.RouteASupervisedCivilian)
                     {
-                        heading.text = zh ? "回澜关广场 · 白天" : "HUILAN SQUARE · BY DAY";
-                        body.text = zh
-                            ? "白天。船在回澜关的近岸码头靠稳，跳板放了下来。关城还是那座关城，钟楼立在最高处，铁栅还落在主航道里。\n广场东侧，一排军械班横在路上，枪托杵着地。领头的是那天收船票的副手。\n副手：“关里在编组。闲人不得进。”\n你说：“我不是来编组的。我是来还票的。”\n他没有让开。你得先核清监察凭证和港务担保，才能让军械班退开，让被扣的人自己决定去留。\n你还得决定如何处置陆钧。"
-                            : "Day. The ship settles against the near-shore dock at Huilan Pass and the gangplank goes down. The fortress has not changed: the bell tower stands highest, and the iron grate is still down across the main channel.\nOn the east side of the square, a line of armed men blocks the way, weapons grounded on the stones. Leading them is the deputy who took the tickets that day.\nDeputy: \"The pass is forming units. No civilians beyond this point.\"\nYou say: \"I am not here to join a unit. I am here to give the tickets back.\"\nHe does not move. You must verify the supervision credentials and port guarantee before the armed men can withdraw and the people who were held can decide for themselves.\nYou must also decide how to deal with Lu Jun.";
-                        ShowChoice(0, zh ? "解除陆钧的指挥" : "Relieve Lu Jun of command");
-                        ShowChoice(1, zh ? "依法拘押陆钧" : "Detain Lu Jun");
-                        ShowChoice(2, zh ? "让他带愿留的人出关" : "Let him leave with his volunteers");
+                        heading.text = Copy("m14.final_passage.title.square_day", zh);
+                        body.text = Copy("m14.final_passage.square.body", zh);
+                        ShowChoice(0, Copy("m14.final_passage.choice.relieve_lu", zh));
+                        ShowChoice(1, Copy("m14.final_passage.choice.detain_lu", zh));
+                        ShowChoice(2, Copy("m14.final_passage.choice.lu_leaves", zh));
                     }
                     else if (session.Departure.Route == M13ApproachRoute.RouteBBellTowerAssault)
                     {
-                        heading.text = zh ? "回澜关钟楼 · 夜里" : "HUILAN BELL TOWER · BY NIGHT";
-                        body.text = zh
-                            ? "夜里。你带人突入钟楼，解除了封锁的军械，一层一层冲上顶层。\n铜钟挂在梁上。你一把握住钟绳，在心里数到三。\n一、二、三。\n当——当——当——\n这一次，三声钟的意思是“开门”。你等着水面上的回应。\n底下的守军在往沿岸的仓区退。追下去，仓区就是你们的；可那要流血，要花钱修，往后的生意也要受损。"
-                            : "Night. You lead your people into the bell tower, disarm the men holding it, and fight your way up, floor by floor, to the top.\nThe bronze bell hangs from the beam. You grip the bell rope and count to three in your head.\nOne. Two. Three.\nDong. Dong. Dong.\nThis time, three bells mean \"open the gate.\" You wait for the answer from the water.\nBelow, the garrison is falling back toward the shore warehouses. Chase them and the warehouses are yours; but it will cost blood, repairs, and trade for years to come.";
-                        ShowChoice(0, zh ? "护送上船，到此为止" : "Escort them out, then stop");
-                        ShowChoice(1, zh ? "追下去，夺下沿岸仓区" : "Pursue and take the warehouses");
+                        heading.text = Copy("m14.final_passage.title.tower_night", zh);
+                        body.text = Copy("m14.final_passage.tower.body", zh);
+                        ShowChoice(0, Copy("m14.final_passage.choice.escort_stop", zh));
+                        ShowChoice(1, Copy("m14.final_passage.choice.pursue", zh));
                     }
                     else
                     {
-                        heading.text = zh ? "旧运渠 · 雾里夜航" : "OLD CANAL NIGHT RUN";
+                        heading.text = Copy("m14.final_passage.title.canal", zh);
                         bool bonusAvailable = fogMasteryBonusAvailable();
                         if (disposed || IsDestroyedExternally()) return;
                         string bonusNote = bonusAvailable
-                            ? (zh ? "你在礁区学会了听雾：真人的应声慢，借声兽抢答。雾再浓，你也分得清哪一声是人。\n"
-                                  : "Out on the reef you learned to listen to the fog: a real voice answers slow, the echo beast answers fast. However thick it gets, you can tell which voice is a person.\n")
+                            ? Copy("m14.final_passage.canal.fog_mastery", zh)
                             : string.Empty;
-                        body.text = (zh
-                            ? "大雾。浅底船队一条接一条滑进旧运渠。领航船头的灯遮去了大半，只朝接应的一侧露出一线光。\n"
-                            : "Fog. The shallow boats slip one after another into the old canal. The lead boat's lamp is shaded almost all the way round, showing a sliver of light only toward the side where help is waiting.\n") +
-                            bonusNote + (zh
-                            ? "领航船靠近第一条接应船，你朝雾里叫出对面船长的名字。\n雾里传来应声：“在，账上记着。”\n后面的船一条接一条，都得向近邻应“在”。一个名字接一个名字，这就是你们在雾海里的航标。"
-                            : "Close to the first relief boat, you call the other captain's name into the fog.\nAn answer comes back: \"Here. It's in the ledger.\"\nBoat after boat, each one must answer its neighbor: \"Here.\" Name after name, that is your beacon through the fog.");
-                        ShowChoice(0, zh ? "一船接一船应“在”，靠岸" : "Pass the names along and land");
+                        body.text = Copy("m14.final_passage.canal.body", zh) +
+                            bonusNote + Copy("m14.final_passage.canal.relay", zh);
+                        ShowChoice(0, Copy("m14.final_passage.choice.relay_land", zh));
                     }
                     // After a refused attempt, show only what just happened
                     // (a changed text would page the whole scene again).
@@ -330,15 +321,12 @@ namespace Rpg.Runtime
                     break;
 
                 case M14Phase.CivilianExitVerification:
-                    heading.text = zh ? "谁走，谁留" : "WHO GOES, WHO STAYS";
+                    heading.text = Copy("m14.final_passage.title.census", zh);
                     M14CivilianCounts counts = updatedCounts ?? readCivilianCounts();
                     if (disposed || IsDestroyedExternally()) return;
                     shownCivilianCounts = counts;
-                    string tally = zh
-                        ? "册子上记着：自愿登船 " + counts.Departing + " 人，自愿留下 " + counts.Staying +
-                          " 人，还有 " + counts.Undecided + " 人把票揣在怀里，等天亮再定。"
-                        : "The book reads: " + counts.Departing + " departing, " + counts.Staying +
-                          " staying, and " + counts.Undecided + " holding their tickets until dawn.";
+                    string tally = string.Format(Copy("m14.final_passage.census.tally", zh),
+                        counts.Departing, counts.Staying, counts.Undecided);
                     if (!M14FinalPassageFacts.HasValidCivilianCounts(session.Departure.Route,
                         counts.Departing, counts.Staying, counts.Undecided))
                     {
@@ -348,28 +336,24 @@ namespace Rpg.Runtime
                         string reason = counts.Departing == 0 && counts.Staying >= 0 &&
                             counts.Undecided >= 0 &&
                             session.Departure.Route != M13ApproachRoute.RouteASupervisedCivilian
-                            ? (zh ? "尚未核实有自愿离开的人安全抵达，通路还未成立。"
-                                  : "No voluntary departures have been verified safe yet; the passage is not established.")
-                            : (zh ? "名册人数尚未核实有效，不能签字。"
-                                  : "The census is not valid yet; it cannot be signed.");
+                            ? Copy("m14.final_passage.census.no_departures", zh)
+                            : Copy("m14.final_passage.census.invalid", zh);
                         body.text = reason + "\n" + tally;
-                        ShowChoice(0, zh ? "重新核对名册" : "Recheck the census");
+                        ShowChoice(0, Copy("m14.final_passage.choice.recheck", zh));
                     }
                     else if (invalidCensusRecheckPending)
                     {
-                        body.text = (zh ? "名册人数已更新。先重新核对，再签字。\n"
-                                       : "The census has been updated. Recheck it before signing.\n") + tally;
-                        ShowChoice(0, zh ? "重新核对名册" : "Recheck the census");
+                        body.text = Copy("m14.final_passage.census.updated", zh) + tally;
+                        ShowChoice(0, Copy("m14.final_passage.choice.recheck", zh));
                     }
                     else
                     {
                         body.text = civilianCountsChanged
-                            ? (zh ? "人数在你上次看过之后变了。签字以前，再核一遍新的人数。\n"
-                                  : "The numbers have changed since you last looked. Review these updated numbers before you sign.\n") + tally
+                            ? Copy("m14.final_passage.census.changed", zh) + tally
                             : ExitScene(zh, counts) + "\n" + tally;
                         ShowChoice(0, civilianCountsChanged
-                            ? (zh ? "按新的人数签字" : "Sign for the new count")
-                            : (zh ? "核对名册，签字" : "Check the book and sign"));
+                            ? Copy("m14.final_passage.choice.sign_new", zh)
+                            : Copy("m14.final_passage.choice.sign", zh));
                     }
                     FocusFirstInteractable();
                     break;
@@ -377,57 +361,50 @@ namespace Rpg.Runtime
                 case M14Phase.AyuanPositionResolution:
                     if (session.Departure.CanAyuanSufferHighRiskOutcome)
                     {
-                        heading.text = zh ? "阿鸢的岗位" : "A YUAN'S POST";
+                        heading.text = Copy("m14.final_passage.title.ayuan_post", zh);
                         bool bellTower = session.Departure.Route == M13ApproachRoute.RouteBBellTowerAssault;
                         string post = bellTower
-                            ? (zh ? "钟楼下层那根连着关门机构的信号绳边" : "the signal rope on the tower's lower floor, the one that works the gate")
-                            : (zh ? "运渠口的那道闸边" : "the gate at the canal mouth");
-                        body.text = zh
-                            ? RouteCost(zh) + "原定撤出的时机已经错过了。阿鸢还守在" + post + "，没有走。\n你想起祁雀在海图桌前说的话：这两处，我的人里会有人回不来。\n" +
-                              RpgChoiceConsequences.Pick(
-                                  "你只剩最后一次选择：拼力去拉他，还是守住通路。",
-                                  "你只剩最后一次选择：拼力去拉他，他能活着回来，可要重伤离船；守住通路，船能走，他回不来。")
-                            : RouteCost(zh) + "The planned moment to pull out has passed. A Yuan is still at " + post + ", and he hasn't left.\nYou remember what Qi Que said at the chart table: at those two places, some of my people won't come back.\n" +
-                              RpgChoiceConsequences.Pick(
-                                  "One choice is left. Go all out to drag him back, or hold the passage.",
-                                  "One choice is left. Go all out to drag him back, and he lives, but badly hurt, and his voyage is over. Hold the passage, and the boats get through; he doesn't come back.");
+                            ? Copy("m14.final_passage.ayuan.post_tower", zh)
+                            : Copy("m14.final_passage.ayuan.post_canal", zh);
+                        body.text = string.Format(Copy("m14.final_passage.ayuan.body", zh), RouteCost(zh), post,
+                            RpgChoiceConsequences.Pick(
+                                Copy("m14.final_passage.ayuan.last_choice", zh),
+                                Copy("m14.final_passage.ayuan.last_choice_outcomes", zh)));
                         // The outcomes stay off the buttons and out of the line above
                         // unless the player turned on choice outcomes in the pause menu.
-                        ShowChoice(0, zh
-                            ? RpgChoiceConsequences.Label("拼力拉他回来", "重伤", true)
-                            : RpgChoiceConsequences.Label("Drag him back", "badly hurt", false), !submitting);
-                        ShowChoice(1, zh
-                            ? RpgChoiceConsequences.Label("守住通路", "他回不来", true)
-                            : RpgChoiceConsequences.Label("Hold the passage", "he's lost", false), !submitting);
+                        ShowChoice(0, RpgChoiceConsequences.Label(Copy("m14.final_passage.choice.drag_back", zh), Copy("m14.final_passage.choice.drag_back_cost", zh), zh), !submitting);
+                        ShowChoice(1, RpgChoiceConsequences.Label(Copy("m14.final_passage.choice.hold_passage", zh), Copy("m14.final_passage.choice.hold_passage_cost", zh), zh), !submitting);
                     }
                     else
                     {
-                        heading.text = zh ? "开船" : "CASTING OFF";
+                        heading.text = Copy("m14.final_passage.title.cast_off", zh);
                         body.text = CastOffScene(zh);
-                        ShowChoice(0, zh ? "上船，走" : "All aboard. Let's go.", !submitting);
+                        ShowChoice(0, Copy("m14.final_passage.choice.all_aboard", zh), !submitting);
                     }
                     if (civilianCountRetryBlocked)
-                        body.text = (zh
-                            ? "名册人数与已开始保存的结算不一致。须恢复原核验人数才能重试，不能把两份名册混在一起。\n"
-                            : "The census no longer matches the settlement already begun. Restore the previously verified counts before retrying; the two censuses cannot be mixed.\n") + body.text;
+                        body.text = Copy("m14.final_passage.census.retry_blocked", zh) + body.text;
                     if (!submitting) FocusFirstInteractable();
                     break;
 
                 case M14Phase.Completed:
-                    heading.text = zh ? "离岸" : "PULLING AWAY";
+                    heading.text = Copy("m14.final_passage.title.pulling_away", zh);
                     body.text = session.VerifiedDepartingCount == 0
-                        ? (zh ? "船离了岸。" : "The boats pull away.")
-                        : (zh ? "船一条一条离了岸。有人把船票攥在手里，好像一松手就会被谁收走。"
-                              : "The boats pull away one by one. Some passengers clutch their tickets as if someone might take them again the moment they let go.");
+                        ? Copy("m14.final_passage.away.one_boat", zh)
+                        : Copy("m14.final_passage.away.boats", zh);
                     if (session.VerifiedStayingCount > 0)
-                        body.text += zh ? "自愿留下的人仍握着自己的船票。" : " Those who chose to stay still have their own tickets.";
+                        body.text += Copy("m14.final_passage.away.stayers", zh);
                     if (session.UndecidedHoldingTicketCount > 0)
-                        body.text += zh ? "还没决定的人也保留船票，等天亮再定。" : " Those still undecided keep their tickets until dawn.";
+                        body.text += Copy("m14.final_passage.away.undecided", zh);
                     break;
             }
             if (pager != null)
                 pager.Sync();
         }
+
+        // M9: copy lives in tools/localization/strings/m14_final_passage.json and the saved
+        // "Rpg UI" tables. Callers pass the language so tests can read either one.
+        private static string Copy(string key, bool chinese) =>
+            RpgUiLocalization.Get(key, chinese ? RpgUiLocalization.Chinese : RpgUiLocalization.English);
 
         private void ShowChoice(int index, string text, bool interactable = true)
         {
@@ -483,20 +460,15 @@ namespace Rpg.Runtime
             switch (routeBlock)
             {
                 case RouteBlock.Supervision:
-                    return zh ? "副手翻了翻你递过去的监察副本，又推了回来。\n副手：“监察凭证没核过。没核过的，谁也不放。”\n你把副本收回怀里。核清楚了，再回到这里。"
-                              : "The deputy leafs through the supervision copy you hand him, then pushes it back.\nDeputy: \"Your supervision credentials are not verified. Nobody goes through on those.\"\nYou put the copy back inside your coat. Get it verified, then come back here.";
+                    return Copy("m14.final_passage.block.supervision", zh);
                 case RouteBlock.PortGuarantee:
-                    return zh ? "副手看了一眼木匣上的印，没有伸手。\n副手：“港务担保没核过。没核过的，谁也不放。”\n你把木匣合上。核清楚了，再回到这里。"
-                              : "The deputy looks at the seal on the box, and doesn't reach for it.\nDeputy: \"The port guarantee is not verified. Nobody goes through on that.\"\nYou close the box. Get it verified, then come back here.";
+                    return Copy("m14.final_passage.block.port_guarantee", zh);
                 case RouteBlock.BothAuthorizations:
-                    return zh ? "副手看了看你手里的东西，摇了摇头。\n副手：“监察凭证没核过，港务担保也没核过。谁也不放。”\n两样都核清楚了，再回到这里。"
-                              : "The deputy looks over what you are holding, and shakes his head.\nDeputy: \"No verified supervision papers, no verified port guarantee. Nobody goes through.\"\nGet both verified, then come back here.";
+                    return Copy("m14.final_passage.block.both", zh);
                 case RouteBlock.Bells:
-                    return zh ? "三声钟落下去，水面上没有回应。关门的铁栅一动不动。\n船队和关里的人没有回应“开门”，谁也不会动。"
-                              : "The three strokes fade, and no answer comes back from the water. The iron grate hasn't moved.\nUntil the convoy and your people inside answer \"open,\" nobody will move.";
+                    return Copy("m14.final_passage.block.bells", zh);
                 case RouteBlock.FogRelay:
-                    return zh ? "名字还没有一路传到最后一条船。\n雾里没人应“在”的那一段，谁也不敢往前靠。"
-                              : "The names haven't carried through the fog to the last boat yet.\nWhere nobody has answered \"here,\" nobody dares steer any closer.";
+                    return Copy("m14.final_passage.block.fog_relay", zh);
                 default:
                     return string.Empty;
             }
@@ -512,74 +484,51 @@ namespace Rpg.Runtime
                 bool yiLei = session.YiLeiPresentWithAuthority;
                 bool luJunAtPass = session.LuJunPresentAtPass;
                 string verifiedEntry = yiLei
-                    ? (zh
-                        ? "伊蕾把监察副本一页一页摊开，港务担保也一并摊在副手面前。\n你说：“你们站在这里，他们说不出真话。请往后退，退到听不见的地方去。”\n副手把手一挥，军械班退到广场另一头的墙根底下。伊蕾收起旧军名册，让人搬来两张桌子。\n伊蕾：“一张还船票，另一张问各人的打算。”\n"
-                        : "Yi Lei spreads the supervision copy page by page beside the port guarantee before the deputy.\nYou say: \"While you stand here, they cannot say what they really want. Step back, far enough that you cannot hear.\"\nThe deputy waves his hand, and his men fall back to the wall. Yi Lei puts the old military roster away and has two tables brought out.\nYi Lei: \"One to return tickets, the other to ask what each person wants.\"\n")
-                    : (zh
-                        ? "核验过的监察副本和港务担保摊在副手面前。\n你说：“你们站在这里，他们说不出真话。请往后退，退到听不见的地方去。”\n副手把手一挥，军械班退到广场另一头的墙根底下。监察人让人搬来两张桌子：一张还船票，一张登记各人的打算。\n"
-                        : "The verified supervision copy and port guarantee are laid before the deputy.\nYou say: \"While you stand here, they cannot say what they really want. Step back, far enough that you cannot hear.\"\nThe deputy waves his hand, and his men fall back to the wall. The supervisor has two tables brought out: one to return tickets, the other to record each person's wishes.\n");
+                    ? Copy("m14.final_passage.exit.entry_yi_lei", zh)
+                    : Copy("m14.final_passage.exit.entry_verified", zh);
                 string luJun = FormatRouteALuJun(zh, yiLei, luJunAtPass);
                 // The census may legally contain no departing or undecided civilians.
                 // Do not stage the standard-path boarding/deferral on those paths.
                 if (counts.Departing <= 0 || counts.Undecided <= 0)
                 {
-                    string account = zh
-                        ? "被扣的人来到登记桌前，领回自己的船票。想走、想留，还是等一等，由各人自己决定。\n"
-                        : "The people who were held come to the registration tables and receive their tickets. Each decides whether to leave, stay, or wait.\n";
+                    string account = Copy("m14.final_passage.exit.account", zh);
                     if (counts.Departing > 0)
-                        account += zh ? "愿意离开的人拿着船票走向码头。\n" : "Those who choose to leave take their tickets toward the dock.\n";
+                        account += Copy("m14.final_passage.exit.departing", zh);
                     if (counts.Undecided > 0)
                         account += yiLei
-                            ? (zh ? "伊蕾：“天亮了再来。这一行给你留着。”\n" : "Yi Lei: \"Come back at first light. This line is yours.\"\n")
-                            : (zh ? "监察人：“天亮了再来。这一行给你留着。”\n" : "Supervisor: \"Come back at first light. This line is yours.\"\n");
+                            ? Copy("m14.final_passage.exit.undecided_yi_lei", zh)
+                            : Copy("m14.final_passage.exit.undecided_supervisor", zh);
                     if (counts.Staying > 0)
-                        account += zh ? "愿意留下的人也按自己的回答登记。\n" : "Those who choose to stay are recorded according to their own answers.\n";
+                        account += Copy("m14.final_passage.exit.staying", zh);
                     return verifiedEntry + account + luJun;
                 }
                 return verifiedEntry + (yiLei
-                    ? (zh
-                        ? "被扣的人从关城的各个角落出来，排成一队。第一个走到桌前的，是个穿旧衣的人，袖口上没有蓝布。他认出自己的那张票，翻过来，又翻过去，然后站在两张桌子中间，不知道该往哪边走。\n你走过去，站在他旁边。\n你说：“票是你的。想上船，想留在岸上，跟伊蕾说。没想好，也可以先把票揣好。”\n他往码头那边望了一眼。跳板上站着一个女人，抱着一个孩子。他拿着船票走了过去，船工在跳板底下伸手把他扶了上去。\n也有人把票收进了袖子里，说想等天亮再决定。伊蕾在册子上为他留了一行空。\n伊蕾：“天亮了再来。这一行给你留着。”\n"
-                        : "The people who were held come out from every corner of the pass and form a line. The first to reach the tables is a man in old clothes, no blue cloth on his sleeve. He finds his own ticket and turns it over, and over again, then stands between the two tables, not knowing which way to go.\nYou walk over and stand beside him.\nYou say: \"The ticket's yours. If you want a ship, or want to stay ashore, tell Yi Lei here. If you haven't decided, just keep the ticket somewhere safe.\"\nHe looks toward the dock. On the gangplank a woman stands with a child in her arms. He walks over with his ticket, and a sailor at the foot of the gangplank reaches out and helps him up.\nOne man tucks his ticket into his sleeve and says he would rather decide in the morning. Yi Lei leaves a line blank in the book for him.\nYi Lei: \"Come back at first light. This line is yours.\"\n")
-                    : (zh
-                        ? "被扣的人从关城的各个角落出来，排成一队。第一个走到桌前的，是个穿旧衣的人，袖口上没有蓝布。他认出自己的那张票，翻过来，又翻过去，然后站在两张桌子中间，不知道该往哪边走。\n你走过去，站在他旁边。\n你说：“票是你的。想上船，想留在岸上，跟这位监察人说。没想好，也可以先把票揣好。”\n他往码头那边望了一眼。跳板上站着一个女人，抱着一个孩子。他拿着船票走了过去，船工在跳板底下伸手把他扶了上去。\n也有人把票收进了袖子里，说想等天亮再决定。监察人在册子上为他留了一行空。\n监察人：“天亮了再来。这一行给你留着。”\n"
-                        : "The people who were held come out from every corner of the pass and form a line. The first to reach the tables is a man in old clothes, no blue cloth on his sleeve. He finds his own ticket and turns it over, and over again, then stands between the two tables, not knowing which way to go.\nYou walk over and stand beside him.\nYou say: \"The ticket's yours. If you want a ship, or want to stay ashore, tell the supervisor here. If you haven't decided, just keep the ticket somewhere safe.\"\nHe looks toward the dock. On the gangplank a woman stands with a child in her arms. He walks over with his ticket, and a sailor at the foot of the gangplank reaches out and helps him up.\nOne man tucks his ticket into his sleeve and says he would rather decide in the morning. The supervisor leaves a line blank in the book for him.\nSupervisor: \"Come back at first light. This line is yours.\"\n")) + luJun;
+                    ? Copy("m14.final_passage.exit.line_yi_lei", zh)
+                    : Copy("m14.final_passage.exit.line_supervisor", zh)) + luJun;
             }
             if (session.Departure.Route == M13ApproachRoute.RouteBBellTowerAssault)
             {
                 return session.BorderForceAction == M14BorderForceAction.PursueAndSeizeWarehouses
-                    ? (zh ? "回应传来，铁栅升起，你掩护愿意退出的人上了船。沿岸的仓区夺下来了，伤的人正被抬回码头。你让每个被扣的人自己说：走，留下，还是继续从军。"
-                          : "The grate rose at the answer, and you covered the people who wanted out as they made for the boats. The shore warehouses are taken, and the wounded are being carried back to the dock. You let everyone who was held say for themselves: leave, stay, or keep serving.")
-                    : (zh ? "回应传来，铁栅升起，你掩护愿意退出的人上了船。你们没有追，只守着码头。你让每个被扣的人自己说：走，留下，还是继续从军。"
-                          : "The grate rose at the answer, and you covered the people who wanted out as they made for the boats. You don't give chase; you hold the dock. You let everyone who was held say for themselves: leave, stay, or keep serving.");
+                    ? Copy("m14.final_passage.exit.route_b_seized", zh)
+                    : Copy("m14.final_passage.exit.route_b_held", zh);
             }
-            return zh
-                ? "船队出了运渠。镜湾的接纳点亮着灯，人一批一批下船，在登记桌前报出自己的名字。"
-                : "The boats clear the canal. The lamps are lit at Jingwan's shelter, and people come ashore in batches and give their names at the registry table.";
+            return Copy("m14.final_passage.exit.canal", zh);
         }
 
         private string FormatRouteALuJun(bool zh, bool yiLei, bool luJunAtPass)
         {
             if (luJunAtPass)
             {
-                string balcony = zh
-                    ? "钟楼的栏杆边，陆钧站在高处，看着人们一个一个拿回船票。"
-                    : "By the bell-tower railing, Lu Jun stands above the square watching people take back their tickets one by one.";
-                string custodianZh = yiLei ? "伊蕾" : "有权的监察方";
-                string custodianEn = yiLei ? "Yi Lei" : "the authorized supervisory body";
+                string balcony = Copy("m14.final_passage.lu.balcony", zh);
+                string custodian = Copy(yiLei ? "m14.final_passage.lu.custodian_yi_lei" : "m14.final_passage.lu.custodian_supervisor", zh);
                 switch (session.LuJunDisposition)
                 {
                     case M14LuJunDisposition.RelievedOfCommand:
-                        return balcony + (zh
-                            ? "下午他从钟楼下来，接受解除指挥，由" + custodianZh + "按核实的责任办理交接。"
-                            : " In the afternoon he comes down from the tower to be relieved of command, with " + custodianEn + " handling the handover according to the verified responsibility.");
+                        return balcony + string.Format(Copy("m14.final_passage.lu.relieved_at_pass", zh), custodian);
                     case M14LuJunDisposition.Detained:
-                        return balcony + (zh
-                            ? "下午他从钟楼下来，依法接受拘押，由" + custodianZh + "办理交接。"
-                            : " In the afternoon he comes down from the tower to be detained under law, with " + custodianEn + " handling the custody transfer.");
+                        return balcony + string.Format(Copy("m14.final_passage.lu.detained_at_pass", zh), custodian);
                     case M14LuJunDisposition.WithdrewWithVolunteers:
-                        return balcony + (zh
-                            ? "下午他从钟楼下来，朝自愿留下的人点了点头，只带着本人愿意跟随他的人从另一道门退出关城。"
-                            : " In the afternoon he comes down from the tower, nods to those who chose to stay, and withdraws through the other gate only with those who freely choose to follow him.");
+                        return balcony + Copy("m14.final_passage.lu.withdrew_at_pass", zh);
                     default:
                         return string.Empty;
                 }
@@ -587,14 +536,11 @@ namespace Rpg.Runtime
             switch (session.LuJunDisposition)
             {
                 case M14LuJunDisposition.RelievedOfCommand:
-                    return zh ? "对陆钧的处置是解除指挥，由有权的监察方按核实的责任办理交接。"
-                              : "The decision is to relieve Lu Jun of command. The authorized supervisory body must handle the handover according to the verified responsibility.";
+                    return Copy("m14.final_passage.lu.relieved", zh);
                 case M14LuJunDisposition.Detained:
-                    return zh ? "对陆钧的处置是依法拘押，交接由有权的监察方办理。"
-                              : "The decision is to detain Lu Jun under law. The authorized supervisory body must handle the custody transfer.";
+                    return Copy("m14.final_passage.lu.detained", zh);
                 case M14LuJunDisposition.WithdrewWithVolunteers:
-                    return zh ? "对陆钧的处置是退出关城。只有本人愿意跟随他的人，才可以随他离开。"
-                              : "The decision is for Lu Jun to withdraw from the pass. Only those who freely choose to follow him may leave with him.";
+                    return Copy("m14.final_passage.lu.withdrew", zh);
                 default:
                     return string.Empty;
             }
@@ -604,35 +550,24 @@ namespace Rpg.Runtime
         private string RouteCost(bool zh)
         {
             if (session.Departure.Route == M13ApproachRoute.RouteASupervisedCivilian)
-                return zh
-                    ? (session.VerifiedDepartingCount > 0 ? "傍晚。愿意离开的人已经上船。" : "傍晚。没有人选择登船，船票仍归各人所有。") + "铁栅升了起来，绞盘转动的声音从关城深处一直传到海面上。\n这一路走通了，账也记下了：你签了公开承担责任的文书，答应了军械的限制，镜湾的供给要接着还，有几处商业泊位得让出去。墙根底下的旧兵里，有人看你的眼神不一样了。\n"
-                    : (session.VerifiedDepartingCount > 0 ? "Evening. Those who chose to leave are aboard. " : "Evening. Nobody chose to board; their tickets remain their own. ") + "The iron grate rises, and the grinding of the winch carries from deep inside the pass all the way out over the water.\nThe road held, and the bill is written down: you signed to take responsibility in public, accepted the arms limits, still owe Jingwan for its supplies, and must give up a few commercial berths. Among the old soldiers by the wall, some look at you differently now.\n";
+                return (session.VerifiedDepartingCount > 0
+                        ? Copy("m14.final_passage.cost.route_a_boarded", zh)
+                        : Copy("m14.final_passage.cost.route_a_none_boarded", zh)) +
+                    Copy("m14.final_passage.cost.route_a", zh);
             if (session.Departure.Route == M13ApproachRoute.RouteBBellTowerAssault)
-                return zh
-                    ? "天亮了。关门还开着，最后一条船装满了人。\n这一夜的账都记下了：受伤的人，打坏的门，被三声钟惊醒的关城。" +
-                      (session.BorderForceAction == M14BorderForceAction.PursueAndSeizeWarehouses
-                          ? "夺下来的仓区要修，往后的生意也要为它付钱。\n" : "\n")
-                    : "Dawn. The gate is still open, and the last boat is full.\nThe night's bill is written down: the wounded, the broken doors, a fortress woken by three bells." +
-                      (session.BorderForceAction == M14BorderForceAction.PursueAndSeizeWarehouses
-                          ? " The seized warehouses need repairs, and trade will pay for them for years.\n" : "\n");
-            return zh
-                ? "雾散了一些。船队把愿意离开的人分批送往镜湾。\n这条路也有它的账：借来的钱，长约的工，一家人要分几批才能团聚，晏国的官府暂时不认这些名字。可那是真的新日子。\n"
-                : "The fog thins a little. The boats carry the people who chose to leave to Jingwan, batch by batch.\nThis road has its bill too: borrowed money, long labor contracts, families reunited a few at a time, and names the Yan authorities won't recognize for now. But it is a real new life.\n";
+                return Copy("m14.final_passage.cost.route_b", zh) +
+                    (session.BorderForceAction == M14BorderForceAction.PursueAndSeizeWarehouses
+                        ? Copy("m14.final_passage.cost.route_b_seized", zh) : "\n");
+            return Copy("m14.final_passage.cost.canal", zh);
         }
 
         // What getting through cost, and A Yuan at the helm.
         private string CastOffScene(bool zh)
         {
             string helm = session.Departure.Route == M13ApproachRoute.RouteASupervisedCivilian
-                ? (zh
-                    ? "阿鸢一直坐在船尾，手扶着舵，没有下船。他把船从码头边撑开，回头朝你喊了一声。\n"
-                    : "A Yuan has stayed at the stern the whole time, a hand on the tiller. He pushes the boat off the dock and turns to shout back at you.\n")
-                : (zh
-                    ? "接应的人都撤回了船上。阿鸢回到舵边，把手放在舵把上，回头朝你喊了一声。\n"
-                    : "Everyone on the relief posts is back aboard. A Yuan returns to the helm, sets his hand on the tiller, and turns to shout back at you.\n");
-            return RouteCost(zh) + helm + (zh
-                ? "阿鸢：“开船了！”\n他把舵往左打了半格，船慢慢转向外海。"
-                : "A Yuan: \"Casting off!\"\nHe puts the helm half a notch to port, and the boat turns slowly toward open sea.");
+                ? Copy("m14.final_passage.helm.route_a", zh)
+                : Copy("m14.final_passage.helm.relief", zh);
+            return RouteCost(zh) + helm + Copy("m14.final_passage.helm.cast_off", zh);
         }
 
         private bool CanApplyChoice(int index, M14Phase expectedPhase)
