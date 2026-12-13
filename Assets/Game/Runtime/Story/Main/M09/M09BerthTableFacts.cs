@@ -155,7 +155,12 @@ namespace Rpg.Runtime
             return actual == 0 || actual == expected;
         }
 
-        public static bool HasAnyPersistedFacts(Func<string, int> getInt)
+        /// <summary>
+        /// True when any berth-negotiation payload exists, including a torn
+        /// commit marker. The independent second-world notice is deliberately
+        /// excluded: reading it does not consume or orphan the berth-table stage.
+        /// </summary>
+        public static bool HasAnyBerthTableFacts(Func<string, int> getInt)
         {
             return getInt == null ||
                 getInt(ConfirmedKey) != 0 ||
@@ -167,6 +172,12 @@ namespace Rpg.Runtime
                 getInt(QiDebtDisclosedKey) != 0 ||
                 getInt(ShenReconciledKey) != 0 ||
                 getInt(ShipwrightFeePaidKey) != 0;
+        }
+
+        public static bool HasAnyPersistedFacts(Func<string, int> getInt)
+        {
+            return HasAnyBerthTableFacts(getInt) ||
+                M09SecondWorldNoticeFacts.HasAnyPersistedFacts(getInt);
         }
 
         public static bool HasOrphanedDownstreamFacts(Func<string, int> getInt)
@@ -387,7 +398,7 @@ namespace Rpg.Runtime
             setInt(QiDebtDisclosedKey, 0);
             setInt(ShenReconciledKey, 0);
             setInt(ShipwrightFeePaidKey, 0);
-            return true;
+            return M09SecondWorldNoticeFacts.TryResetForNewVoyage(setInt);
         }
 
         private static bool IsValidRecord(M09BerthTableRecord record, Func<string, int> getInt)
@@ -410,6 +421,84 @@ namespace Rpg.Runtime
                 !m07.HasValue)
                 return false;
 
+            return true;
+        }
+    }
+
+    /// <summary>
+    /// Records the second M09 world notice once per verified M05 arrival.
+    /// The notice is independent of berth negotiation, but belongs to the
+    /// same voyage and must not leak into a replayed arrival.
+    /// </summary>
+    public static class M09SecondWorldNoticeFacts
+    {
+        public const string ConfirmedArrivalKey = "rpg.story.m09.second-world-notice-arrival";
+
+        public static bool TryRead(Func<string, int> getInt, out bool seen)
+        {
+            seen = false;
+            if (getInt == null)
+                return false;
+            int arrival = getInt(M05LandingFacts.ArrivalSequenceKey);
+            int recordedArrival = getInt(ConfirmedArrivalKey);
+            if (arrival < 0 || recordedArrival < 0)
+                return false;
+            if (recordedArrival == 0 || recordedArrival != arrival)
+                return true;
+            if (!M07ExtractionFacts.TryRead(getInt, out M07ExtractionRecord? m07) || !m07.HasValue)
+                return false;
+            seen = true;
+            return true;
+        }
+
+        public static bool TryRecord(Func<string, int> getInt, Action<string, int> setInt)
+        {
+            if (getInt == null || setInt == null)
+                return false;
+            int arrival = getInt(M05LandingFacts.ArrivalSequenceKey);
+            if (arrival <= 0 || !M07ExtractionFacts.TryRead(getInt, out M07ExtractionRecord? m07) || !m07.HasValue)
+                return false;
+            int recordedArrival = getInt(ConfirmedArrivalKey);
+            if (recordedArrival < 0)
+                return false;
+            if (recordedArrival == arrival)
+                return true;
+            if (getInt(M05LandingFacts.ArrivalSequenceKey) != arrival ||
+                !M07ExtractionFacts.TryRead(getInt, out m07) || !m07.HasValue)
+                return false;
+            try
+            {
+                setInt(ConfirmedArrivalKey, arrival);
+            }
+            catch
+            {
+                // A save callback can throw after its write was committed.
+                // Read back before deciding whether the notice remains pending.
+                return getInt(ConfirmedArrivalKey) == arrival &&
+                    getInt(M05LandingFacts.ArrivalSequenceKey) == arrival &&
+                    M07ExtractionFacts.TryRead(getInt, out m07) && m07.HasValue;
+            }
+            return getInt(ConfirmedArrivalKey) == arrival &&
+                getInt(M05LandingFacts.ArrivalSequenceKey) == arrival &&
+                M07ExtractionFacts.TryRead(getInt, out m07) && m07.HasValue;
+        }
+
+        public static bool HasAnyPersistedFacts(Func<string, int> getInt)
+        {
+            if (getInt == null)
+                return true;
+            int arrival = getInt(M05LandingFacts.ArrivalSequenceKey);
+            int recordedArrival = getInt(ConfirmedArrivalKey);
+            if (arrival < 0 || recordedArrival < 0)
+                return true;
+            return arrival > 0 && recordedArrival == arrival;
+        }
+
+        public static bool TryResetForNewVoyage(Action<string, int> setInt)
+        {
+            if (setInt == null)
+                return false;
+            setInt(ConfirmedArrivalKey, 0);
             return true;
         }
     }
