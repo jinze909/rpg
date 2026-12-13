@@ -4834,6 +4834,186 @@ MonoBehaviour:
     m_Localized: "Step outside ({0} unread)"
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955268538
+    m_Localized: "You pry the vent grate loose and squeeze through the gap one by one.\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268539
+    m_Localized: "The guard beast lies still across the mouth of the passage.\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268540
+    m_Localized: "With the bell half muffled you lead it on, letting it chase the sound down the side gallery. It brushes past you and is gone.\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268541
+    m_Localized: "Sang Jing walks ahead, ringing. With every ring something on the valley floor answers, note for note. When the echo beast lunges, it comes straight for the bell.\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268542
+    m_Localized: "You put your hand over Sang Jing's bell. The three of you creep into the valley, hearing nothing but water and your own breath. When the echo beast lunges, it is only a few steps away.\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268543
+    m_Localized: "From the high ground the valley lies open like a palm. Sang Jing gives the bell one light shake. The sound drops, knocks about the valley floor and slips into a crack on the east side. A moment later the crack rings back, the very same note. Meng Hui goes pale.\nYou work your way down along the crack. When the echo beast lunges, you are already in position. You and Sang Jing pin it at the narrows while Meng Hui edges along the rock to find the missing surveyors.\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268544
+    m_Localized: "The moss on the rock face has been shaken loose only on the side facing the bell. The other side is untouched."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268545
+    m_Localized: "Halfway along, the mule's hoofprints swerve and head straight for a crack in the rock face."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268546
+    m_Localized: "By the old bell's rope the mud is scored with claw marks, slipping again and again, as if something leapt for the rope and missed, many times over."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268547
+    m_Localized: "Wind blows out of the valley mouth. The old bell does not ring again."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268548
+    m_Localized: "ECHO VALLEY — THE QUIET BELL"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268549
+    m_Localized: "Save the wall; quarry moves"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268550
+    m_Localized: "Beasts to the ridge; long road"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268551
+    m_Localized: "Close well; half the wall falls"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268552
+    m_Localized: "The danger is past. Sang Jing and Meng Hui stand by the sluice, and nothing in front of them is clean.\nSang Jing: \"Shut the sound well for good and the short road takes carts in three days. A dozen stonecutters' families eat off it.\"\nMeng Hui: \"Drain it and shut the well, and half the old rain wall comes down. Seal the crack on the short road, go around the back of the hill, and it survives.\"\nThey are both looking at you."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268553
+    m_Localized: "ECHO VALLEY — AT THE SLUICE"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268554
+    m_Localized: "Penned them away from the road"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268555
+    m_Localized: "Led them back up the ridge"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268556
+    m_Localized: "Both adults are dead"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268557
+    m_Localized: "The water rushes out; the echoes change, and the passages with them. Somewhere in the dark something turns in circles, chasing a sound that is no longer there.\nBoth adults are still in the valley. Bell, stone, wet cloth: you know now what they chase and what loses them."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268558
+    m_Localized: "ECHO VALLEY — THE ECHO TURNS"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268559
+    m_Localized: "Mark everyone; open the drain"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268560
+    m_Localized: "The chamber is bigger than you expected. Its walls are tier on tier of stone troughs, and the water hums inside them. Meng Hui calls it the belly of the sound.\nIn a corner is a nest, and the rock beside it shows fresh breaks, the stone still pale. The two adults were drawn here from their old grounds by this sound well, and now they hunt the haul road.\nThe drain is under your feet. Open it and the echoes will change, and so will the passages. Before the water goes, everyone's place must be marked on the wall."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268561
+    m_Localized: "ECHO VALLEY — THE BELLY OF THE SOUND"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268562
+    m_Localized: "Pry open the vent grate"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268563
+    m_Localized: "Lure it past with the bell"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268564
+    m_Localized: "Fight past the guard beast"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268565
+    m_Localized: "Ring the bell clear and bright, and at once something lunges outside, straight for where the echo is loudest. Speak low, and nothing stirs. Throw a stone; it thuds off the wall, the thing hesitates, and does not follow.\nWith the wet cloth around the clapper the bell gives only a dull clunk. Outside, the creature circles, loses its mark and wanders off.\nMeng Hui crouches at the cave mouth and studies a stone plate set into the wall by torchlight for a long time.\nMeng Hui: \"It's for listening to rain. The ancients pooled water here to make the mountain rain louder.\"\nThe quarry's new water channels laid the ruin bare. It has nothing to do with the war. And the beast guarding the way in still paces the passage to the inner chamber."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268566
+    m_Localized: "ECHO VALLEY — WHAT THE ECHO WANTS"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268567
+    m_Localized: "Try bell, stones and cloth"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268568
+    m_Localized: "The two surveyors huddle at the back of the cave, still white-faced.\nSurveyor: \"Someone in there kept answering us. We walked in and it was the echo off the rock!\"\nThey took the echo for their companions answering and followed it, one after the other, into the same crack.\nYou pick up a brass bell they dropped and scoop up a few stones. Meng Hui pulls a wet cloth from her bag. Time to try each one."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268569
+    m_Localized: "ECHO VALLEY — THE SIDE CAVE"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268570
+    m_Localized: "Bring both surveyors out"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268571
+    m_Localized: "The side cave is dark, water dripping from its roof. Someone is calling from the back of it, voice shaking. Alive."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268572
+    m_Localized: "ECHO VALLEY — THE SIDE CAVE"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268573
+    m_Localized: "Follow Sang Jing's bell in"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268574
+    m_Localized: "Watch the echo from the ridge"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268575
+    m_Localized: "Stop Sang Jing; go in silently"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268576
+    m_Localized: "Sang Jing unhooks a brass guide bell from his belt, ready to ring his way into the valley. Meng Hui looks at the bell, then at you."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268577
+    m_Localized: "ECHO VALLEY — THE VALLEY MOUTH"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268578
+    m_Localized: "Moss shaken off one side"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268579
+    m_Localized: "Hoofprints veering to the crack"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268580
+    m_Localized: "Claws slipping at the bell rope"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268581
+    m_Localized: "On the Zhongling road, pack trains keep vanishing. At night the old bell deep in the valley rings by itself: once, a long silence, once again. In town they say it is an echo beast, a thing that learns the sound of bells.\nSang Jing, the quarry foreman, wants the haul road open again fast. Meng Hui, who records ruins, hugs a yellowed roll of drawings: her father's old survey.\nSang Jing: \"A dozen stonecutters' families down the hill live off this road.\"\nMeng Hui: \"My father's drawings weren't nonsense. What's come to light down there, I mean to save.\"\nBy the road stands a mule cart, emptied. The shaft is snapped, the load is strewn about, the mule is gone. You crouch and look, one mark at a time."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268582
+    m_Localized: "ECHO VALLEY — THE EMPTIED MULE CART"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

@@ -4830,6 +4830,186 @@ MonoBehaviour:
     m_Localized: "出门（{0} 封未读）"
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955268538
+    m_Localized: "你们拆开通风栅，从石缝里一个接一个挤了进去。\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268539
+    m_Localized: "守路的那只兽倒在通道口，不再动了。\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268540
+    m_Localized: "你用包了一半的铃牵着它，让它追着声音经过侧廊，从你们身边擦过去，走远了。\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268541
+    m_Localized: "桑荆摇着铃走在前头。铃一响，谷底就有东西应了一声，一模一样。借声兽扑出来的时候，正冲着铃声来。\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268542
+    m_Localized: "你按住桑荆的铃。三个人放轻脚步摸进谷里，只听得见水声和自己的呼吸。借声兽扑出来的时候，离你们只有几步。\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268543
+    m_Localized: "站在高处，山谷像一只摊开的手掌。桑荆轻轻摇了一下铃，铃声在谷底撞了几回，钻进东边一道岩缝。过了一会儿，岩缝里传出一声一模一样的铃响。孟茴的脸白了。\n你们顺着岩缝摸下去。借声兽扑出来的时候，你们已经占好了位置。你和桑荆把它缠在狭道口，孟茴贴着岩壁绕到后面去找人。\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268544
+    m_Localized: "岩壁上的苔藓，只有钟响的那一侧被震落了，另一侧还是好好的。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268545
+    m_Localized: "骡蹄印走到一半，突然转了向，直直地冲着岩壁上的一道裂隙去了。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268546
+    m_Localized: "废钟的钟绳边上，泥里有一道一道的爪痕，反复打滑，像是有什么东西扑上去够钟绳，够了好几次。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268547
+    m_Localized: "山风从谷口吹出来。废钟没有再响。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268548
+    m_Localized: "钟岭 · 安静的钟"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268549
+    m_Localized: "保住听雨壁，石匠另找石场"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268550
+    m_Localized: "引兽归岭，出钱走长路"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268551
+    m_Localized: "关井通近路，听雨壁会塌一半"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268552
+    m_Localized: "危机过去了。桑荆和孟茴站在泄水闸旁边，面前没有干净的选项。\n桑荆：“把声井彻底关了，这条近道三天就能通车。十几户石匠指着它吃饭。”\n孟茴：“泄水关井，古听雨壁就会塌掉一半。只要封住近路裂隙，走山背，装置就能保住。”\n两个人都看着你。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268553
+    m_Localized: "钟岭 · 泄水闸边"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268554
+    m_Localized: "把它们隔在了路外"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268555
+    m_Localized: "把它们引回了上岭"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268556
+    m_Localized: "两只成兽都倒下了"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268557
+    m_Localized: "水哗地泄出去，回声变了，通路也变了。暗处有什么东西在变了调的回声里乱转。\n两只成兽还在谷里。铃、石头、湿布，你已经知道它们怕什么、追什么。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268558
+    m_Localized: "钟岭 · 变了调的回声"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268559
+    m_Localized: "标好同伴，打开泄水口"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268560
+    m_Localized: "内室比你想的大。四壁是一层一层的石槽，水声在里面嗡嗡地响。孟茴管这里叫“声音的肚子”。\n角落里有一个巢，旁边的岩壁上有新的断裂面，石茬还很白。两只成兽是被这口声井从原来的栖地引过来的，现在把运输道当成了猎场。\n泄水口就在脚下。水一放，回声会变，通路也会变。放水之前，得先在石壁上标好每个人的位置。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268561
+    m_Localized: "钟岭 · 声音的肚子"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268562
+    m_Localized: "拆开通风栅绕进去"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268563
+    m_Localized: "用铃引它经过侧廊"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268564
+    m_Localized: "打倒守路兽进去"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268565
+    m_Localized: "摇铃，铃声又清又亮，洞外立刻传来扑击的响动，冲着回声最响的地方去了。压低声音说话，外面没有动静。投一块石头，声音闷闷的，那东西犹豫了一下，没有追。\n湿布包住铃舌再摇，只有一声闷响。外面的东西转了几圈，失去了目标，走远了。\n孟茴蹲在洞口，就着火把的光，对照着洞壁上嵌着的一块遗迹石片看了很久。\n孟茴：“是听雨用的。古人蓄了水，用来放大山里的雨声。”\n是近来采石改了水道，才把这座遗迹露了出来，和战争没有关系。守路的那只借声兽，还在通往内室的通道里转。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268566
+    m_Localized: "钟岭 · 声音的规律"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268567
+    m_Localized: "试过铃、石头和湿布"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268568
+    m_Localized: "两个测路人缩在洞底，脸色还白着。\n测路人：“里头有人一直在应我们的话，走进去才发现是石头缝里的回音！”\n他们把回音当成了同伴在回答，一路循着声音，绕进了同一条裂隙。\n你捡起他们遗落的一只铜铃，又从地上抓了几块石头。孟茴从包里抽出一块湿布。得一样一样试。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268569
+    m_Localized: "钟岭 · 山谷侧洞"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268570
+    m_Localized: "把两个测路人带出来"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268571
+    m_Localized: "侧洞里很黑，水从洞顶往下滴。洞底有人在喊，声音发抖，还活着。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268572
+    m_Localized: "钟岭 · 山谷侧洞"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268573
+    m_Localized: "跟着桑荆的铃进谷"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268574
+    m_Localized: "先上高地，看回声往哪走"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268575
+    m_Localized: "拦住桑荆，不摇铃摸进去"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268576
+    m_Localized: "桑荆从腰上解下一只引路铜铃，准备摇着铃进谷。孟茴看看那只铃，又看看你。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268577
+    m_Localized: "钟岭 · 谷口"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268578
+    m_Localized: "只震落了一侧的苔藓"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268579
+    m_Localized: "半路转向岩缝的蹄印"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268580
+    m_Localized: "钟绳边打滑的爪痕"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268581
+    m_Localized: "钟岭的山路上，驮队接连失踪。夜里，山谷深处那口废钟会自己响，一声，停很久，又一声。镇上的人说，是会学铃声的借声兽。\n采石领班桑荆想尽快把运输道恢复起来。遗迹记录员孟茴怀里抱着一卷发黄的图纸，那是她父亲的旧测绘。\n桑荆：“山下十几户石匠，都指着这条路吃饭。”\n孟茴：“我父亲画的不是胡说。谷里新露出来的东西，我得保住。”\n路边停着一辆被拖空的骡车。车辕断了，货撒了一地，骡子不见了。你蹲下来，一处一处看。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268582
+    m_Localized: "钟岭 · 被拖空的骡车"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

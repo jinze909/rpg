@@ -4831,6 +4831,186 @@ MonoBehaviour:
     m_Key: m16.epilogue.choice.step_outside_unread
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955268538
+    m_Key: st04.echo_valley.chamber_entry.vent
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268539
+    m_Key: st04.echo_valley.chamber_entry.guard
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268540
+    m_Key: st04.echo_valley.chamber_entry.lure
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268541
+    m_Key: st04.echo_valley.entry.bell
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268542
+    m_Key: st04.echo_valley.entry.quiet
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268543
+    m_Key: st04.echo_valley.entry.ridge
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268544
+    m_Key: st04.echo_valley.clue.moss
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268545
+    m_Key: st04.echo_valley.clue.hoofprints
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268546
+    m_Key: st04.echo_valley.clue.claw_marks
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268547
+    m_Key: st04.echo_valley.quiet_bell.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268548
+    m_Key: st04.echo_valley.title.quiet_bell
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268549
+    m_Key: st04.echo_valley.choice.keep_wall
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268550
+    m_Key: st04.echo_valley.choice.lead_home
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268551
+    m_Key: st04.echo_valley.choice.close_well
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268552
+    m_Key: st04.echo_valley.sluice.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268553
+    m_Key: st04.echo_valley.title.sluice
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268554
+    m_Key: st04.echo_valley.drained.walled_off
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268555
+    m_Key: st04.echo_valley.drained.led_home
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268556
+    m_Key: st04.echo_valley.drained.defeated
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268557
+    m_Key: st04.echo_valley.changed_echo.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268558
+    m_Key: st04.echo_valley.title.changed_echo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268559
+    m_Key: st04.echo_valley.choice.mark_and_drain
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268560
+    m_Key: st04.echo_valley.chamber.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268561
+    m_Key: st04.echo_valley.title.chamber
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268562
+    m_Key: st04.echo_valley.choice.vent_grate
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268563
+    m_Key: st04.echo_valley.choice.lure_guard
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268564
+    m_Key: st04.echo_valley.choice.fight_guard
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268565
+    m_Key: st04.echo_valley.sound_rule.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268566
+    m_Key: st04.echo_valley.title.sound_rule
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268567
+    m_Key: st04.echo_valley.choice.tested
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268568
+    m_Key: st04.echo_valley.surveyors.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268569
+    m_Key: st04.echo_valley.title.side_cave_surveyors
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268570
+    m_Key: st04.echo_valley.choice.lead_out
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268571
+    m_Key: st04.echo_valley.side_cave.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268572
+    m_Key: st04.echo_valley.title.side_cave
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268573
+    m_Key: st04.echo_valley.choice.follow_bell
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268574
+    m_Key: st04.echo_valley.choice.ridge
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268575
+    m_Key: st04.echo_valley.choice.enter_quietly
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268576
+    m_Key: st04.echo_valley.valley_mouth.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268577
+    m_Key: st04.echo_valley.title.valley_mouth
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268578
+    m_Key: st04.echo_valley.choice.moss
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268579
+    m_Key: st04.echo_valley.choice.hoofprints
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268580
+    m_Key: st04.echo_valley.choice.claw_marks
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268581
+    m_Key: st04.echo_valley.cart.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268582
+    m_Key: st04.echo_valley.title.mule_cart
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:
