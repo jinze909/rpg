@@ -116,9 +116,7 @@ namespace Rpg.Tests.Editor
                     // hub must fail closed without prematurely disposing active RC-01.
                     Assert.That(hub.TryOpenCase(ReturnRosterCaseId.RC01ChenYan), Is.True);
                     var rc01Host = hub.ActiveRC01Host;
-                    Assert.That(RC01ChenYanFacts.TryRecord(new RC01ChenYanRecord(
-                        RC01FerryClues.All, RC01TalkOrder.LinSuFirst,
-                        RC01ChenYanOutcome.KeepMarkedDead, true), read, write), Is.True);
+                    RC01TestFacts.SeedCompleted(read, write, RC01ChenYanOutcome.KeepMarkedDead);
 
                     values[RC03BaijiMineFacts.ResolutionKey] =
                         (int)RC03Resolution.AmendCharterWithSuccessors;

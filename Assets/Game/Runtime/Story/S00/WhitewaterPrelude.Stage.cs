@@ -182,6 +182,9 @@ namespace Rpg.Runtime
                 EnglishCopy("s00.speaker.han_qiao"), ChineseCopy("s00.speaker.han_qiao"),
                 "Ma Xiaoliu", "马小六", "Cook", "炊事兵");
             pager.SpeakerPages = true;
+            // The pager already has a down arrow; a second arrow painted by
+            // the skin collides with it in the compact landscape control.
+            RpgLiveUiArtSkinOverhaul.UseRimOnlyFocus(pager.NextButton);
             // Paging now supplies a focused control even during committed
             // walk beats. Route Cancel through their existing pause guard.
             pager.NextButton.gameObject.AddComponent<RpgActionMenuCancelHandler>()
@@ -207,24 +210,24 @@ namespace Rpg.Runtime
             next.gameObject.SetActive(false);
             pager.HoldChoices(next);
             exit = Button(canvas.transform, "S00 return to Bootstrap",
-                new Vector2(388f, 232f), new Vector2(144f, 32f), RequestStageExit);
+                new Vector2(388f, 232f), ExitButtonSize, RequestStageExit);
             exit.gameObject.AddComponent<RpgActionMenuCancelHandler>()
                 .Initialize(Close);
-            Label(exit.transform, Copy("s00.button.back_to_entry"), 14,
-                Vector2.zero, new Vector2(136f, 28f), Ink);
+            exitLabel = Label(exit.transform, Copy("s00.button.back_to_entry"), 14,
+                Vector2.zero, ExitButtonSize - new Vector2(8f, 4f), Ink);
 
             // A completed S00 can be skipped on replay, but never resumed from
             // an unearned checkpoint. The existing Makinom third-bell fact is
             // the sole gate; this button grants no battle or quest reward.
             skipCompletedReplay = Button(canvas.transform,
                 "S00 skip completed prologue", Vector2.zero,
-                new Vector2(180f, 28f), SkipCompletedPrologue);
+                SkipReplaySize, SkipCompletedPrologue);
             skipCompletedReplay.gameObject.AddComponent<RpgActionMenuCancelHandler>()
                 .Initialize(Close);
             RectTransform skipRect = (RectTransform)skipCompletedReplay.transform;
             skipRect.anchorMin = skipRect.anchorMax = new Vector2(1f, 1f);
-            skipRect.anchoredPosition = new Vector2(-18f, -18f);
-            skipRect.sizeDelta = new Vector2(180f, 28f);
+            skipRect.anchoredPosition = SkipReplayCornerOffset;
+            skipRect.sizeDelta = SkipReplaySize;
             skipCompletedReplayLabel = Label(skipCompletedReplay.transform, "", 13,
                 Vector2.zero, new Vector2(176f, 26f), Ink);
             skipCompletedReplay.gameObject.SetActive(HasEarnedThirdBell());
@@ -259,6 +262,24 @@ namespace Rpg.Runtime
             if (float.IsNaN(aspect) || float.IsInfinity(aspect) || aspect <= 0f)
                 aspect = 16f / 9f;
 
+            // Phones read the story at the foot of the screen in 30pt type;
+            // the slots are the centres of NarrowPortraitLayout.
+            if (NarrowPortrait(aspect))
+            {
+                NarrowPortraitStage stage = NarrowPortraitLayout(aspect);
+                return new[]
+                {
+                    stage.Title.center, stage.Subtitle.center,
+                    stage.Narration.center, stage.Instructions.center,
+                    stage.Choices[0].center, stage.Choices[1].center, stage.Choices[2].center,
+                    stage.Continue.center,
+                    CornerExitSlot(aspect, 14f)
+                };
+            }
+
+            // Portrait keeps the story column in the middle of the screen,
+            // but the way back is a corner control there too: in the top
+            // right above the replay skip, not floating over the river.
             if (aspect <= 0.95f)
                 return new[]
                 {
@@ -266,12 +287,17 @@ namespace Rpg.Runtime
                     new Vector2(0f, -45f), new Vector2(0f, -105f),
                     new Vector2(0f, -150f), new Vector2(0f, -204f),
                     new Vector2(0f, -258f), new Vector2(0f, -300f),
-                    new Vector2(0f, -343f)
+                    CornerExitSlot(aspect, 14f)
                 };
 
+            // The way back is a corner control: it follows the real screen
+            // corner, not the 960x540 reference area, so on 21:9 and 32:9 it
+            // does not sit inside the picture and on 4:3 it does not hang
+            // over the bridge below the top edge.
+            Vector2 half = 0.5f * RpgUiTheme.LogicalCanvasSize(aspect);
             if (aspect >= 2.55f)
             {
-                float halfHeight = 0.5f * RpgUiTheme.LogicalCanvasSize(aspect).y;
+                float halfHeight = half.y;
                 return new[]
                 {
                     new Vector2(0f, halfHeight - 30f),
@@ -282,27 +308,126 @@ namespace Rpg.Runtime
                     new Vector2(0f, halfHeight - 245f),
                     new Vector2(250f, halfHeight - 245f),
                     new Vector2(145f, halfHeight - 296f),
-                    // The way back sits in the top-right corner, off the bridge.
-                    new Vector2(400f, halfHeight - 22f)
+                    CornerExitSlot(aspect, 6f)
                 };
             }
 
             // Landscape uses the on-location layout every other scene uses:
             // the dialogue box along the bottom, the prompt in its lower
             // left, the answers in a column on the right above it, and the
-            // continue control in the box's lower right.
+            // continue control in the box's lower right. The chapter card
+            // keeps to the top edge of the screen (unchanged at 16:9).
             return new[]
             {
-                new Vector2(0f, 238f), new Vector2(0f, 212f),
+                new Vector2(0f, half.y - 32f), new Vector2(0f, half.y - 58f),
                 // Keep the body below the 30px speaker plate and its 2px outline.
                 new Vector2(0f, -140f), new Vector2(-130f, -232f),
                 ChoiceSlot(0, 3), ChoiceSlot(1, 3), ChoiceSlot(2, 3),
                 RpgUiTheme.DialogueAdvancePosition,
                 // The way back sits in the top-right corner, off the bridge
                 // and clear of the chapter card.
-                new Vector2(396f, 240f)
+                CornerExitSlot(aspect, 14f)
             };
         }
+
+        // Size of the way back to the entry, and its distance from the
+        // right edge of the screen. At 16:9 this is the authored (396, 240).
+        public static readonly Vector2 ExitButtonSize = new Vector2(144f, 32f);
+        public const float CornerRightMargin = 12f;
+
+        public static Vector2 CornerExitSlot(float aspect, float topMargin)
+        {
+            Vector2 half = 0.5f * RpgUiTheme.LogicalCanvasSize(aspect);
+            Vector2 size = ExitButtonSizeFor(aspect);
+            return new Vector2(
+                half.x - CornerRightMargin - 0.5f * size.x,
+                half.y - topMargin - 0.5f * size.y);
+        }
+
+        // The replay skip stands right under the way back, right edges
+        // aligned, so the two corner controls never cover each other.
+        public static readonly Vector2 SkipReplaySize = new Vector2(180f, 28f);
+        public static readonly Vector2 SkipReplayCornerOffset = new Vector2(
+            -CornerRightMargin - 0.5f * 180f, -52f - 0.5f * 28f);
+
+        // Phones. At 320x800 the canvas is 960x2400 logical units, so the
+        // 960x540 type is drawn at a third of its size (18pt narration is
+        // 6px). At this aspect and narrower the dialogue, answers, corner
+        // controls and nameplate use 30pt type, about 10px on a 320x800
+        // screen: the same size M12 uses for its portrait layout.
+        public const float NarrowPortraitAspect = 0.60f;
+        public const int NarrowPortraitTextSize = 30;
+        public const int NarrowPortraitTitleSize = 40;
+        public static readonly Vector2 NarrowPortraitExitButtonSize = new Vector2(300f, 56f);
+        public static readonly Vector2 NarrowPortraitSkipReplaySize = new Vector2(420f, 56f);
+        private const float NarrowPortraitCornerTop = 14f;
+        private const float NarrowPortraitCornerGap = 10f;
+
+        public static bool NarrowPortrait(float aspect) =>
+            aspect > 0f && !float.IsInfinity(aspect) && aspect <= NarrowPortraitAspect;
+
+        public static Vector2 ExitButtonSizeFor(float aspect) =>
+            NarrowPortrait(aspect) ? NarrowPortraitExitButtonSize : ExitButtonSize;
+
+        public static Vector2 SkipReplaySizeFor(float aspect) =>
+            NarrowPortrait(aspect) ? NarrowPortraitSkipReplaySize : SkipReplaySize;
+
+        public static Vector2 SkipReplayCornerOffsetFor(float aspect) =>
+            NarrowPortrait(aspect)
+                ? new Vector2(-CornerRightMargin - 0.5f * NarrowPortraitSkipReplaySize.x,
+                    -(NarrowPortraitCornerTop + NarrowPortraitExitButtonSize.y + NarrowPortraitCornerGap) -
+                    0.5f * NarrowPortraitSkipReplaySize.y)
+                : SkipReplayCornerOffset;
+
+        /// <summary>Where each S00 control sits on a phone, in canvas units from the centre.</summary>
+        public struct NarrowPortraitStage
+        {
+            public Rect Box, Plate, Narration, Instructions, Continue;
+            public Rect Title, Subtitle, ChapterCard;
+            /// <summary>The three-answer column, first answer on top.</summary>
+            public Rect[] Choices;
+            /// <summary>The two wrench questions, first on top.</summary>
+            public Rect[] TwoChoices;
+        }
+
+        // The dialogue box stands at the foot of the screen, as it does in
+        // landscape, so it never covers the bridge, the camp or anyone on
+        // them; the answers stack in a full-width column right above it and
+        // the chapter card keeps its place above the bridge.
+        public static NarrowPortraitStage NarrowPortraitLayout(float aspect)
+        {
+            if (!NarrowPortrait(aspect))
+                aspect = 9f / 16f;
+            float halfHeight = 0.5f * RpgUiTheme.LogicalCanvasSize(aspect).y;
+            const float boxHeight = 320f;
+            float boxTop = -halfHeight + 36f + boxHeight;
+            var stage = new NarrowPortraitStage
+            {
+                Box = Centered(new Vector2(0f, boxTop - 0.5f * boxHeight), new Vector2(920f, boxHeight)),
+                // The nameplate overlaps the top edge of the box like the
+                // landscape nameplate does.
+                Plate = Centered(new Vector2(-270f, boxTop + 20f), new Vector2(360f, 52f)),
+                // Four 30pt lines plus the pager's footer for its next control.
+                Narration = Centered(new Vector2(0f, boxTop - 127f), new Vector2(880f, 186f)),
+                // Room for a two-line control hint.
+                Instructions = Centered(new Vector2(0f, boxTop - 268f), new Vector2(880f, 72f)),
+                Continue = Centered(new Vector2(0f, boxTop + 90f), new Vector2(520f, 64f)),
+                Title = Centered(new Vector2(0f, 256f), new Vector2(700f, 56f)),
+                Subtitle = Centered(new Vector2(0f, 200f), new Vector2(700f, 40f)),
+                ChapterCard = Centered(new Vector2(0f, 228f), new Vector2(720f, 132f)),
+                Choices = new Rect[3],
+                TwoChoices = new Rect[2],
+            };
+            var choiceSize = new Vector2(880f, 76f);
+            for (int i = 0; i < 3; i++)
+                stage.Choices[i] = Centered(new Vector2(0f, boxTop + 90f + (2 - i) * 88f), choiceSize);
+            for (int i = 0; i < 2; i++)
+                stage.TwoChoices[i] = Centered(new Vector2(0f, boxTop + 90f + (1 - i) * 88f), choiceSize);
+            return stage;
+        }
+
+        private static Rect Centered(Vector2 center, Vector2 size) =>
+            new Rect(center - 0.5f * size, size);
 
         private static Vector2[] TwoChoiceLayoutSlots(float aspect)
         {
@@ -311,6 +436,11 @@ namespace Rpg.Runtime
 
             // Keep the two authored wrench questions balanced instead of
             // leaving the third, unused choice slot as an empty center gap.
+            if (NarrowPortrait(aspect))
+            {
+                Rect[] two = NarrowPortraitLayout(aspect).TwoChoices;
+                return new[] { two[0].center, two[1].center };
+            }
             if (aspect <= 0.95f)
                 return new[]
                 {
@@ -388,6 +518,8 @@ namespace Rpg.Runtime
             ((RectTransform)exit.transform).anchoredPosition = slots[8];
 
             bool landscape = LandscapeLayout(aspect);
+            bool narrow = NarrowPortrait(aspect);
+            NarrowPortraitStage phone = narrow ? NarrowPortraitLayout(aspect) : default;
             var box = (RectTransform)dialogueBox.transform;
             var plate = (RectTransform)speakerPlate.transform;
             if (landscape)
@@ -397,6 +529,13 @@ namespace Rpg.Runtime
                 plate.anchoredPosition = RpgUiTheme.NameplatePosition;
                 plate.sizeDelta = RpgUiTheme.NameplateSize;
             }
+            else if (narrow)
+            {
+                box.anchoredPosition = phone.Box.center;
+                box.sizeDelta = phone.Box.size;
+                plate.anchoredPosition = phone.Plate.center;
+                plate.sizeDelta = phone.Plate.size;
+            }
             else
             {
                 box.anchoredPosition = slots[2] + new Vector2(0f, -14f);
@@ -405,14 +544,25 @@ namespace Rpg.Runtime
                 plate.sizeDelta = new Vector2(184f, 28f);
             }
             speakerName.rectTransform.sizeDelta = plate.sizeDelta - new Vector2(12f, 4f);
-            Vector2 choiceSize = landscape ? RpgUiTheme.ChoiceSize : new Vector2(232f, 50f);
+            Vector2 choiceSize = landscape ? RpgUiTheme.ChoiceSize :
+                narrow ? phone.Choices[0].size : new Vector2(232f, 50f);
             for (int i = 0; i < choices.Length; i++)
             {
                 ((RectTransform)choices[i].transform).sizeDelta = choiceSize;
                 choiceLabels[i].rectTransform.sizeDelta = choiceSize - new Vector2(16f, 4f);
             }
             if (chapterCard != null)
-                chapterCard.rectTransform.sizeDelta = landscape ? new Vector2(440f, 58f) : new Vector2(600f, 92f);
+            {
+                Vector2 card = landscape ? new Vector2(440f, 58f) :
+                    narrow ? phone.ChapterCard.size : new Vector2(600f, 92f);
+                chapterCard.rectTransform.sizeDelta = card;
+                // The fill keeps inside its border; left at its built size it
+                // stood out past the compact landscape card as a second frame.
+                var fill = (RectTransform)chapterCard.transform.Find("S00 chapter card fill");
+                if (fill != null)
+                    fill.sizeDelta = card - new Vector2(2f * RpgUiTheme.DialogueBorderWidth,
+                        2f * RpgUiTheme.DialogueBorderWidth);
+            }
 
             // In portrait, constrain narrative copy to the actual Canvas
             // width instead of letting labels bleed behind the entry screen.
@@ -420,14 +570,108 @@ namespace Rpg.Runtime
             bool portrait = aspect <= 0.95f;
             float textWidth = Mathf.Max(240f, logicalWidth - 30f);
             title.rectTransform.SetSizeWithCurrentAnchors(
-                RectTransform.Axis.Horizontal, portrait ? Mathf.Min(580f, textWidth) : 580f);
+                RectTransform.Axis.Horizontal, narrow ? phone.Title.width : portrait ? Mathf.Min(580f, textWidth) : 580f);
             stageSubtitle.rectTransform.SetSizeWithCurrentAnchors(
-                RectTransform.Axis.Horizontal, portrait ? Mathf.Min(580f, textWidth) : 580f);
+                RectTransform.Axis.Horizontal, narrow ? phone.Subtitle.width : portrait ? Mathf.Min(580f, textWidth) : 580f);
             narration.rectTransform.SetSizeWithCurrentAnchors(
-                RectTransform.Axis.Horizontal, portrait ? Mathf.Min(840f, textWidth) : 840f);
-            narration.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, landscape ? 96f : 68f);
+                RectTransform.Axis.Horizontal, narrow ? phone.Narration.width : portrait ? Mathf.Min(840f, textWidth) : 840f);
+            narration.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical,
+                landscape ? 96f : narrow ? phone.Narration.height : 68f);
             instructions.rectTransform.SetSizeWithCurrentAnchors(
-                RectTransform.Axis.Horizontal, portrait ? Mathf.Min(790f, textWidth) : landscape ? 560f : 790f);
+                RectTransform.Axis.Horizontal, narrow ? phone.Instructions.width :
+                portrait ? Mathf.Min(790f, textWidth) : landscape ? 560f : 790f);
+            if (narrow)
+            {
+                title.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, phone.Title.height);
+                stageSubtitle.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, phone.Subtitle.height);
+            }
+            instructions.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical,
+                narrow ? phone.Instructions.height : 26f);
+            ApplyStageType(aspect);
+        }
+
+        // Type sizes for the current shape: 30pt on a phone (40pt for the
+        // chapter title), the authored 960x540 sizes everywhere else. The
+        // corner controls and the continue button grow to hold the larger
+        // type and keep to the same corner.
+        private void ApplyStageType(float aspect)
+        {
+            bool narrow = NarrowPortrait(aspect);
+            int text = NarrowPortraitTextSize;
+            SetStageType(title, narrow ? NarrowPortraitTitleSize : 28, narrow);
+            SetStageType(stageSubtitle, narrow ? text : 17, narrow);
+            SetStageType(speakerName, narrow ? text : 15, narrow);
+            SetStageType(narration, narrow ? text : 18, narrow);
+            SetStageType(instructions, narrow ? text : 14, narrow);
+            for (int i = 0; i < choiceLabels.Length; i++)
+                SetStageType(choiceLabels[i], narrow ? text : 17, narrow);
+
+            var nextRect = (RectTransform)next.transform;
+            nextRect.sizeDelta = narrow ? NarrowPortraitLayout(aspect).Continue.size : new Vector2(228f, 29f);
+            Text continueLabel = next.GetComponentInChildren<Text>(true);
+            if (continueLabel != null)
+            {
+                continueLabel.rectTransform.sizeDelta = nextRect.sizeDelta - new Vector2(6f, 2f);
+                SetStageType(continueLabel, narrow ? text : 14, narrow);
+            }
+
+            var exitRect = (RectTransform)exit.transform;
+            exitRect.sizeDelta = ExitButtonSizeFor(aspect);
+            if (exitLabel != null)
+            {
+                exitLabel.rectTransform.sizeDelta = exitRect.sizeDelta - new Vector2(8f, 4f);
+                SetStageType(exitLabel, narrow ? text : 14, narrow);
+            }
+            if (skipCompletedReplay != null)
+            {
+                var skipRect = (RectTransform)skipCompletedReplay.transform;
+                skipRect.sizeDelta = SkipReplaySizeFor(aspect);
+                skipRect.anchoredPosition = SkipReplayCornerOffsetFor(aspect);
+                if (skipCompletedReplayLabel != null)
+                {
+                    skipCompletedReplayLabel.rectTransform.sizeDelta = skipRect.sizeDelta - new Vector2(4f, 2f);
+                    SetStageType(skipCompletedReplayLabel, narrow ? text : 13, narrow);
+                }
+            }
+            ApplyPagerNextControl(narrow);
+        }
+
+        private static void SetStageType(Text label, int size, bool narrow)
+        {
+            if (label == null)
+                return;
+            label.fontSize = size;
+            label.resizeTextMaxSize = size;
+            // Best fit may only shrink a long line a little on a phone, so
+            // a long English answer still reads at about 8px or more.
+            label.resizeTextMinSize = narrow ? size - 6 : Mathf.Max(12, size - 5);
+        }
+
+        // The pager's "▼ 1/5" control: 30pt on a phone, in the footer the
+        // pager keeps clear under the last line, right edge on the text's.
+        private void ApplyPagerNextControl(bool narrow)
+        {
+            if (pager == null || pager.NextButton == null)
+                return;
+            if (pager.ReserveNextControlFooter != narrow)
+                pager.ReserveNextControlFooter = narrow;
+            var nextRect = (RectTransform)pager.NextButton.transform;
+            nextRect.pivot = narrow ? new Vector2(116f / 150f, 0.5f) : new Vector2(0.5f, 0.5f);
+            nextRect.sizeDelta = narrow ? new Vector2(150f, 40f) : new Vector2(64f, 26f);
+            Text nextLabel = pager.NextButton.GetComponentInChildren<Text>(true);
+            if (nextLabel == null)
+                return;
+            int size = narrow ? NarrowPortraitTextSize : 14;
+            nextLabel.resizeTextForBestFit = !narrow;
+            nextLabel.fontSize = size;
+            nextLabel.resizeTextMaxSize = size;
+            // A 30pt pixel line is taller than the 38px inside the button;
+            // truncated, Unity drew no line at all and the control read as
+            // an empty brass bar. Let the glyphs run past the label's rect.
+            nextLabel.verticalOverflow = narrow ? VerticalWrapMode.Overflow : VerticalWrapMode.Truncate;
+            nextLabel.horizontalOverflow = narrow ? HorizontalWrapMode.Overflow : HorizontalWrapMode.Wrap;
+            nextLabel.rectTransform.offsetMin = narrow ? new Vector2(6f, 1f) : new Vector2(10f, 2f);
+            nextLabel.rectTransform.offsetMax = narrow ? new Vector2(-6f, -1f) : new Vector2(-10f, -2f);
         }
 
         private Sprite HarborSprite(HarborTileKind kind)
@@ -498,6 +742,7 @@ namespace Rpg.Runtime
             obj.GetComponent<Image>().color = Color.white;
             var button = obj.GetComponent<Button>();
             button.colors = RpgUiTheme.ButtonTint(RpgUiTheme.CardButtonColor);
+            RpgUiTheme.ApplyButtonRestingTint(button);
             var border = obj.AddComponent<Outline>();
             border.effectColor = RpgUiTheme.CardBorderColor;
             border.effectDistance = new Vector2(1f, -1f);

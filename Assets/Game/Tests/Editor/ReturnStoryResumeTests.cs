@@ -87,7 +87,7 @@ namespace Rpg.Tests.Editor
         }
 
         // A save that committed the dock roll call (voyage marker still 0).
-        private static Dictionary<string, int> SeedRollCall(
+        internal static Dictionary<string, int> SeedRollCall(
             M06RescuePlan plan = M06RescuePlan.OfficialHandover,
             M07LiangChoice liang = M07LiangChoice.StayOnIsland,
             bool taoJiRescued = false, int boarded = 120)
@@ -101,7 +101,7 @@ namespace Rpg.Tests.Editor
             return values;
         }
 
-        private static void PayWorkshopDeposit(Func<string, int> read, Action<string, int> write)
+        internal static void PayWorkshopDeposit(Func<string, int> read, Action<string, int> write)
         {
             var winch = new M08FirstWinchOrderSession();
             Assert.That(winch.TryAcquirePart(M08WinchPart.ScrapGear), Is.True);
@@ -311,8 +311,15 @@ namespace Rpg.Tests.Editor
                 Assert.That(view.Session.VoyagePage, Is.EqualTo(M07ReturnVoyagePage.CastOff));
                 Assert.That(view.VoyageSea, Is.Not.Null, "The voyage is shown on the sea card from its first page.");
 
+                Assert.That(view.Session.DockCapacity.IsKnown, Is.True);
+                Assert.That(view.Session.DockCapacity.BerthShortfall, Is.Zero);
+                Assert.That(view.Session.HasVerifiedNextBoatWaiters, Is.False,
+                    "The saved total of boarded miners is not a verified shortfall.");
                 RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
-                Assert.That(view.Body.text, Does.Contain("下一班我来接"));
+                Assert.That(view.Body.text, Does.Not.Contain("下一班我来接"));
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                Assert.That(view.Body.text, Does.Not.Contain("I'll come back for you on the next run."));
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                 SailToRoster(view);
                 string zh = view.Body.text;
                 Assert.That(zh, Does.Contain("这一班 240 人离岛，记作在途。"));
@@ -572,13 +579,15 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
-        public void ResumedCampaignEntryFallsBackToTheLedgerAndRefusesStalePoints()
+        public void ResumedCampaignEntryWalksTheQuayUntilTheTableThenFallsBackToTheLedgerAndRefusesStalePoints()
         {
             Dictionary<string, int> values = SeedRollCall();
             Func<string, int> read = Reader(values);
             Action<string, int> write = (k, v) => values[k] = v;
             Assert.That(M07ExtractionFacts.TryRecordReturnVoyage(read, write), Is.True);
             PayWorkshopDeposit(read, write);
+            // Past the M08 night town: the dawn notice has been read.
+            Assert.That(M08FirstWorldNoticeFacts.TryRecord(true, read, write), Is.True);
             var root = new GameObject("Resumed campaign entry");
             M06MineCampSceneHost host = null;
             try
@@ -598,13 +607,28 @@ namespace Rpg.Tests.Editor
                 }
                 Assert.That(exits, Is.Zero, "A refused resume never reports an exit.");
 
-                // The next chapter (the dawn notice) needs a daybreak this
-                // resume cannot observe, so the story ledger opens instead of
-                // a blank screen; closing it returns to the title once.
+                // The next chapter (the M09 berth table) is reached on the
+                // day quay at Qi Que's door (M09BerthTableInputsTests), so
+                // the resume lands in the town, not on a blank screen. Once
+                // the table is settled nothing in M08-M09 is left and the
+                // story ledger opens; closing it returns to the title once.
+                // (Before the notice the resume lands in the M08 night town:
+                // M08LinchaoNightTownTests.)
                 Assert.That(M06MineCampSceneHost.TryCreateResume(root.transform,
                     ReturnStoryResumePoint.CampaignEntry, read, write, () => exits++, out host), Is.True);
                 Assert.That(host.Exploration, Is.Null);
                 Assert.That(host.CameraRig, Is.Null);
+                Assert.That(host.ActiveNightTown, Is.Not.Null);
+                Assert.That(host.ActiveNightTown.IsAfterNotice, Is.True);
+                host.Dispose();
+                Assert.That(exits, Is.Zero, "Disposing is not an exit.");
+
+                Assert.That(M09BerthTableFacts.TryRecord(new M09BerthTableRecord(
+                    M09BerthTableFacts.DefaultBaseBerths, M09WaitingList.AuthoredBaseRows,
+                    M09BerthExchangeFlags.None, false, false), read, write), Is.True);
+                Assert.That(M06MineCampSceneHost.TryCreateResume(root.transform,
+                    ReturnStoryResumePoint.CampaignEntry, read, write, () => exits++, out host), Is.True);
+                Assert.That(host.ActiveNightTown, Is.Null);
                 Assert.That(host.ActiveCampaignEntry.ActiveMode, Is.EqualTo(ReturnCampaignEntryMode.StoryLedger));
                 ReturnStoryLedgerView ledger = host.ActiveCampaignEntry.CommandHub.LedgerHost.ActiveView;
                 Assert.That(ledger, Is.Not.Null);

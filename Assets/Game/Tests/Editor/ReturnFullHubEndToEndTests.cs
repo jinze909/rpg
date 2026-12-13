@@ -141,9 +141,7 @@ namespace Rpg.Tests.Editor
                     // Roster cases now open; settle RC-01 and permanent regional tale ST-02.
                     Assert.That(rosterHub.IsCaseAvailable(ReturnRosterCaseId.RC01ChenYan), Is.True);
                     Assert.That(rosterHub.TryOpenCase(ReturnRosterCaseId.RC01ChenYan), Is.True);
-                    Assert.That(RC01ChenYanFacts.TryRecord(new RC01ChenYanRecord(
-                        RC01FerryClues.All, RC01TalkOrder.LinSuFirst,
-                        RC01ChenYanOutcome.KeepMarkedDead, true), read, write), Is.True);
+                    RC01TestFacts.SeedCompleted(read, write, RC01ChenYanOutcome.KeepMarkedDead);
                     rosterHub.CloseActiveCase();
 
                     Assert.That(regionalHub.TryOpenStory(ReturnRegionalStoryId.ST02RiverLanterns), Is.True);
@@ -157,9 +155,7 @@ namespace Rpg.Tests.Editor
                     // Complete M09 -> Midgame reaches ReadyForActThree and Finale unlocks at M10.
                     Assert.That(midgame.TryOpenNextRequiredStage(), Is.True);
                     Assert.That(midgame.CurrentStage, Is.EqualTo(ReturnMidgameStage.M09BerthTable));
-                    Assert.That(M09BerthTableFacts.TryRecord(new M09BerthTableRecord(
-                        20, 23, M09BerthExchangeFlags.HanQiaoCivilianVoyage,
-                        false, false), read, write), Is.True);
+                    M09SplitCommitTestFacts.SeedStampedHanQiaoTable(read, write);
                     Assert.That(midgame.TryOpenNextRequiredStage(), Is.False);
                     Assert.That(midgame.CurrentStage, Is.EqualTo(ReturnMidgameStage.ReadyForActThree));
 

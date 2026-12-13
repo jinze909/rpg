@@ -349,17 +349,17 @@ namespace Rpg.Runtime
         {
             bool portraitVoyage = portraitLayout &&
                 session.Stage == M07ExtractionStage.ReturnVoyage;
-            SetType(body, !portraitLayout ? 15 : portraitVoyage ? 32 : 29);
+            SetType(body, !portraitLayout ? 15 : portraitVoyage ? 36 : 29);
             if (!portraitVoyage)
                 return;
 
-            // Preserve the original top edge while giving 32pt voyage text
-            // enough room before the separate Next footer. The pager still
-            // reserves its own 32-unit footer below this body.
+            // Keep the title and sea view where they are. Use more of the
+            // empty lower card for 12-pixel phone text and keep the pager's
+            // 32-unit footer separate from the hidden story advance button.
             RectTransform rect = body.rectTransform;
             float top = rect.anchoredPosition.y +
                 rect.sizeDelta.y * (1f - rect.pivot.y);
-            rect.sizeDelta = new Vector2(rect.sizeDelta.x, 400f);
+            rect.sizeDelta = new Vector2(864f, 480f);
             rect.anchoredPosition = new Vector2(rect.anchoredPosition.x,
                 top - rect.sizeDelta.y * (1f - rect.pivot.y));
         }
@@ -870,9 +870,19 @@ namespace Rpg.Runtime
             switch (page)
             {
                 case M07ReturnVoyagePage.CastOff:
-                    return zh
-                        ? "沈砾最后一个踏上船板。岸上还有人在等：愿意走、这一班却没有铺位的人，站在码头边上，看着船。\n她扶着船舷，朝他们大喊：\n沈砾：“下一班我来接。”\n然后她把那几个名字一个一个写进册子里，写完了，才把册子合上。\n海上。回航。\n天亮了。船驶过外港的盐滩，盐滩在太阳底下白得刺眼。沈砾靠着船舷，看了很久。\n沈砾：“这里的盐比临潮的苦。”"
-                        : "Shen Li is the last to step aboard. People are still waiting on shore: those who want to go but have no berth on this run, standing at the edge of the pier, watching the boat.\nShe grips the rail and shouts to them:\nShen Li: \"I'll come back for you on the next run.\"\nThen she writes those names into the book, one by one, and only when she has finished does she close it.\nAt sea. Homeward.\nDay breaks. The boat passes the salt flats of the outer harbor, blinding white in the sun. Shen Li leans on the rail and looks at them for a long time.\nShen Li: \"The salt here is more bitter than Linchao's.";
+                {
+                    string boarding = session.HasVerifiedNextBoatWaiters
+                        ? (zh
+                            ? "沈砾最后一个踏上船板。岸上还有人在等：愿意走、这一班却没有铺位的人，站在码头边上，看着船。\n她扶着船舷，朝他们大喊：\n沈砾：“下一班我来接。”\n然后她把那几个名字一个一个写进册子里，写完了，才把册子合上。"
+                            : "Shen Li is the last to step aboard. People are still waiting on shore: those who want to go but have no berth on this run, standing at the edge of the pier, watching the boat.\nShe grips the rail and shouts to them:\nShen Li: \"I'll come back for you on the next run.\"\nThen she writes those names into the book, one by one, and only when she has finished does she close it.")
+                        : (zh
+                            ? "沈砾最后一个踏上船板。她把名册收好。"
+                            : "Shen Li is the last to step aboard. She puts the roster away.");
+                    string sea = zh
+                        ? "\n海上。回航。\n天亮了。船驶过外港的盐滩，盐滩在太阳底下白得刺眼。沈砾靠着船舷，看了很久。\n沈砾：“这里的盐比临潮的苦。”"
+                        : "\nAt sea. Homeward.\nDay breaks. The boat passes the salt flats of the outer harbor, blinding white in the sun. Shen Li leans on the rail and looks at them for a long time.\nShen Li: \"The salt here is more bitter than Linchao's.\"";
+                    return boarding + sea;
+                }
                 case M07ReturnVoyagePage.RudderTenon:
                     if (session.TaoJiAboard)
                     {
@@ -906,12 +916,15 @@ namespace Rpg.Runtime
             M07LiangChoice liang = session.CompletedRecord.HasValue
                 ? session.CompletedRecord.Value.LiangChoice : M07LiangChoice.StayOnIsland;
             bool liangStayed = liang == M07LiangChoice.StayOnIsland;
+            bool hasWaiters = session.HasVerifiedNextBoatWaiters;
             var text = new System.Text.StringBuilder();
             if (zh)
             {
                 text.Append("你翻开名册。\n已经离岛的人，一个一个注上航次；在海上的，记作在途，等靠了岸再补上去了哪里。还在岛上的人分开记：")
-                    .Append(liangStayed ? "梁伯那样自己愿意留下的；" : "自己愿意留下的；")
-                    .Append("愿意走、等下一班的；身在别的营区、这一回没能碰上的。还有几行，你只写得出最后一次有人见到他们的地方。")
+                    .Append(liangStayed ? "梁伯那样自己愿意留下的；" : "自己愿意留下的；");
+                if (hasWaiters)
+                    text.Append("愿意走、等下一班的；");
+                text.Append("身在别的营区、这一回没能碰上的。还有几行，你只写得出最后一次有人见到他们的地方。")
                     .Append("\n这一班 ").Append(session.BoardedFirstBatchCount).Append(" 人离岛，记作在途。");
                 if (session.LowerLevelEvacuatedCount > 0)
                     text.Append("撤到上层的五百人另记一页。");
@@ -925,8 +938,10 @@ namespace Rpg.Runtime
             else
             {
                 text.Append("You open the roster.\nThose who have left the island get their voyage noted beside them, one by one; those still at sea are marked in transit, with where they went to be filled in once they land. Those still on the island are kept apart: the ones who chose to stay")
-                    .Append(liangStayed ? ", like Uncle Liang" : string.Empty)
-                    .Append("; the ones who want to go and are waiting for the next boat; the ones in other camps you could not reach this time. And there are a few lines where all you can write is the last place anyone saw them.")
+                    .Append(liangStayed ? ", like Uncle Liang" : string.Empty);
+                if (hasWaiters)
+                    text.Append("; the ones who want to go and are waiting for the next boat");
+                text.Append("; the ones in other camps you could not reach this time. And there are a few lines where all you can write is the last place anyone saw them.")
                     .Append("\nThis run takes ").Append(session.BoardedFirstBatchCount)
                     .Append(" people off the island, all marked in transit.");
                 if (session.LowerLevelEvacuatedCount > 0)

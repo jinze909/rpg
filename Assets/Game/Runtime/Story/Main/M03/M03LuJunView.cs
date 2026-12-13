@@ -362,8 +362,8 @@ namespace Rpg.Runtime
             Font font = RpgUiLocalization.ResolveUiTextFont();
             heading.font = dialogue.font = advanceLabel.font = informantLabel.font = font;
             heading.text = showingInformant
-                ? (chinese ? "破帐篷 · 矿区线人" : "RAGGED TENT · MINE INFORMANT")
-                : chinese ? "海边旧营 · 陆钧的名册" : "OLD GUARD CAMP · LU JUN'S ROLL";
+                ? RpgUiLocalization.Get("m03.lu_jun.title.informant")
+                : RpgUiLocalization.Get("m03.lu_jun.title.camp");
             dialogue.text = encounter.Stage == M03LuJunStage.VisitingVeterans
                 ? (showingInformant ? M03LuJunCopy.MineInformantReport(chinese)
                     : M03LuJunCopy.RollCallMoment(rollCallBeat, chinese))
@@ -391,10 +391,10 @@ namespace Rpg.Runtime
                 choices[i].interactable = eligible;
             }
             advanceLabel.text = showingInformant
-                ? (chinese ? "回到点名" : "Return to the roll call")
+                ? RpgUiLocalization.Get("m03.lu_jun.action.return_to_roll")
                 : rollCallBeat < 3
-                    ? (chinese ? "继续听点名" : "Listen to the next name")
-                    : (chinese ? "听完点名，向陆钧走去" : "After the roll, approach Lu Jun");
+                    ? RpgUiLocalization.Get("m03.lu_jun.action.next_name")
+                    : RpgUiLocalization.Get("m03.lu_jun.action.approach_lu_jun");
             bool atRollCall = !delivered &&
                 encounter.Stage == M03LuJunStage.VisitingVeterans;
             if (OnLocation)
@@ -426,7 +426,7 @@ namespace Rpg.Runtime
                         new Vector2(0f, atConfession ? -146f - i * 41f : -29f - i * 42f);
                 advance.gameObject.SetActive(atRollCall);
                 informantLabel.font = font;
-                informantLabel.text = chinese ? "询问矿区线人" : "Ask the miner informant";
+                informantLabel.text = RpgUiLocalization.Get("m03.lu_jun.action.ask_informant");
                 informantButton.gameObject.SetActive(atRollCall && !informantVisited);
                 // Share the existing bottom action row; never cover the story text.
                 advance.GetComponent<RectTransform>().anchoredPosition =
@@ -479,7 +479,7 @@ namespace Rpg.Runtime
             SetType(advanceLabel, 30, false);
 
             informantLabel.font = font;
-            informantLabel.text = chinese ? "询问矿区线人" : "Ask the miner informant";
+            informantLabel.text = RpgUiLocalization.Get("m03.lu_jun.action.ask_informant");
             informantButton.gameObject.SetActive(atRollCall && !informantVisited);
             SetRect((RectTransform)informantButton.transform, 0f, -626f, 840f, 104f);
             SetType(informantLabel, 30, false);
@@ -611,8 +611,8 @@ namespace Rpg.Runtime
                 ? RpgUiTheme.DialogueTextPosition : OnLocationTallTextPosition;
             informantLabel.font = font;
             informantLabel.text = InformantWalk != null
-                ? (chinese ? "去东边破帐篷找矿区线人" : "Walk to the informant's tent")
-                : (chinese ? "询问矿区线人" : "Ask the miner informant");
+                ? RpgUiLocalization.Get("m03.lu_jun.action.walk_to_informant")
+                : RpgUiLocalization.Get("m03.lu_jun.action.ask_informant");
             informantButton.gameObject.SetActive(atRollCall && !informantVisited && !walkingToInformant);
         }
 

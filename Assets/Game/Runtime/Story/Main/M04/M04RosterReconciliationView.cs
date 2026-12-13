@@ -260,24 +260,24 @@ namespace Rpg.Runtime
                 selectedIndex = Math.Max(0, Math.Min(selectedIndex, entries.Length - 1));
 
             M04RosterEntry current = entries.Length > 0 ? entries[selectedIndex] : null;
-            heading.text = zh ? "名册对账 · 核对返乡人员" : "ROSTER RECONCILIATION · VERIFY RETURNEES";
+            heading.text = RpgUiLocalization.Get("m04.roster.title");
             summary.text = M04RosterReconciliationCopy.DescribeSummary(ledger, verifiedBerths, zh);
             selectedDetails.text = M04RosterReconciliationCopy.DescribeEntry(
                 current, selectedIndex, entries.Length, zh);
             UpdateRosterIcon(current);
 
-            prevLabel.text = zh ? "上一条" : "Previous";
-            nextLabel.text = zh ? "下一条" : "Next";
-            confirmDockLabel.text = zh ? "确认码头实到" : "Confirm at dock";
-            resolveRollLabel.text = zh ? "更正阵亡名册" : "Resolve dead-roll entry";
-            bookLabel.text = zh ? "登记占铺位" : "Book berth";
+            prevLabel.text = RpgUiLocalization.Get("m04.roster.action.previous");
+            nextLabel.text = RpgUiLocalization.Get("m04.roster.action.next");
+            confirmDockLabel.text = RpgUiLocalization.Get("m04.roster.action.confirm_dock");
+            resolveRollLabel.text = RpgUiLocalization.Get("m04.roster.action.resolve_roll");
+            bookLabel.text = RpgUiLocalization.Get("m04.roster.action.book");
             unbookLabel.text = current != null &&
                 current.Status == M04RosterStatus.DeclinedVoyage
-                ? (zh ? "撤销放弃" : "Reconsider voyage")
-                : (zh ? "取消占铺位" : "Unbook berth");
-            declineLabel.text = zh ? "登记放弃本趟" : "Mark declined";
-            finishLabel.text = zh ? "完成本轮对账" : "Complete reconciliation";
-            backLabel.text = zh ? "返回准备" : "Return to preparations";
+                ? RpgUiLocalization.Get("m04.roster.action.reconsider")
+                : RpgUiLocalization.Get("m04.roster.action.unbook");
+            declineLabel.text = RpgUiLocalization.Get("m04.roster.action.decline");
+            finishLabel.text = RpgUiLocalization.Get("m04.roster.action.finish");
+            backLabel.text = RpgUiLocalization.Get("m04.roster.action.back");
 
             bool active = !delivered && !navigatingBack;
             prevButton.interactable = active && entries.Length > 1;
@@ -533,6 +533,11 @@ namespace Rpg.Runtime
 
     public static class M04RosterReconciliationCopy
     {
+        // M9: copy lives in tools/localization/strings/m04_roster.json and the saved
+        // "Rpg UI" tables. Callers pass the language so tests can read either one.
+        private static string Copy(string key, bool chinese) =>
+            RpgUiLocalization.Get(key, chinese ? RpgUiLocalization.Chinese : RpgUiLocalization.English);
+
         public static string DescribeSummary(
             M04RosterLedger ledger, int verifiedBerths, bool chinese)
         {
@@ -540,30 +545,18 @@ namespace Rpg.Runtime
             var copy = new StringBuilder();
             // Booking or declining changes the next voyage, not the fact
             // that this returnee was confirmed in person at the dock.
-            copy.Append(chinese ? "名册总计：" : "Total entries: ")
-                .Append(ledger.TotalEntries)
-                .Append(chinese ? "；码头已核：" : "; confirmed at dock: ")
-                .Append(ledger.TotalConfirmedAtDockCount)
-                .Append(chinese ? "；尚未占铺位：" : "; unbooked confirmed: ")
-                .Append(ledger.ConfirmedAtDockCount)
-                .Append(chinese ? "；已占铺位：" : "; booked berths: ")
-                .Append(ledger.BookedCount)
-                .Append('/')
-                .Append(verifiedBerths)
-                .AppendLine();
-            copy.Append(chinese ? "放弃本趟：" : "Declined: ")
-                .Append(ledger.DeclinedCount)
-                .Append(chinese ? "；待更正阵亡差异：" : "; pending dead-roll discrepancies: ")
-                .Append(ledger.UnresolvedDiscrepancyCount);
+            copy.AppendLine(string.Format(Copy("m04.roster.summary.counts", chinese),
+                ledger.TotalEntries, ledger.TotalConfirmedAtDockCount, ledger.ConfirmedAtDockCount,
+                ledger.BookedCount, verifiedBerths));
+            copy.Append(string.Format(Copy("m04.roster.summary.pending", chinese),
+                ledger.DeclinedCount, ledger.UnresolvedDiscrepancyCount));
             if (ledger.BookedCount > verifiedBerths)
             {
                 int excess = ledger.BookedCount - verifiedBerths;
                 copy.AppendLine();
-                copy.Append(chinese ? "铺位不足：请先取消 " : "Overbooked: unbook ")
-                    .Append(excess)
-                    .Append(chinese ? " 个占位，再完成对账。" :
-                        excess == 1 ? " berth before finishing." :
-                            " berths before finishing.");
+                copy.Append(string.Format(Copy(excess == 1
+                    ? "m04.roster.summary.overbooked.one"
+                    : "m04.roster.summary.overbooked.many", chinese), excess));
             }
             return copy.ToString();
         }
@@ -572,22 +565,16 @@ namespace Rpg.Runtime
             M04RosterEntry entry, int index, int total, bool chinese)
         {
             if (entry == null || total <= 0)
-                return chinese ? "当前名册暂无可核对条目。" : "No roster entries to reconcile.";
+                return Copy("m04.roster.entry.empty", chinese);
 
             var copy = new StringBuilder();
-            copy.Append(chinese ? "当前条目 (" : "Entry (")
-                .Append(index + 1)
-                .Append('/')
-                .Append(total)
-                .Append("): ")
-                .AppendLine(entry.DisplayName);
-            copy.Append(chinese ? "状态：" : "Status: ")
-                .AppendLine(StatusText(entry.Status, chinese));
+            copy.AppendLine(string.Format(Copy("m04.roster.entry.position", chinese),
+                index + 1, total, entry.DisplayName));
+            copy.AppendLine(string.Format(Copy("m04.roster.entry.status", chinese),
+                StatusText(entry.Status, chinese)));
             if (entry.RequiresRollCorrection)
             {
-                copy.Append(chinese
-                    ? "差异：这个名字还记在阵亡名册上，人却站在码头。先更正名册，才能预约铺位或合上账本。"
-                    : "Discrepancy: this name is still on the dead roll, yet the person is standing on the dock. Correct the record before booking a berth or closing the ledger.");
+                copy.Append(Copy("m04.roster.entry.discrepancy", chinese));
             }
             return copy.ToString();
         }
@@ -597,15 +584,15 @@ namespace Rpg.Runtime
             switch (status)
             {
                 case M04RosterStatus.ListedDead:
-                    return chinese ? "原列阵亡名册" : "Listed dead";
+                    return Copy("m04.roster.status.listed_dead", chinese);
                 case M04RosterStatus.RansomedUnconfirmed:
-                    return chinese ? "赎回待核实" : "Ransomed (unconfirmed)";
+                    return Copy("m04.roster.status.ransomed_unconfirmed", chinese);
                 case M04RosterStatus.ConfirmedAtDock:
-                    return chinese ? "码头已核实" : "Confirmed at dock";
+                    return Copy("m04.roster.status.confirmed_at_dock", chinese);
                 case M04RosterStatus.DeclinedVoyage:
-                    return chinese ? "放弃本趟出航" : "Declined voyage";
+                    return Copy("m04.roster.status.declined_voyage", chinese);
                 case M04RosterStatus.BookedForVoyage:
-                    return chinese ? "已登记铺位" : "Booked for voyage";
+                    return Copy("m04.roster.status.booked_for_voyage", chinese);
                 default:
                     throw new ArgumentOutOfRangeException(nameof(status));
             }

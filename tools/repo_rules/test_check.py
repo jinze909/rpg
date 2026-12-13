@@ -263,6 +263,18 @@ class TextRules(Repo):
         self.write("CHATGPT.md", "x" * (check.ROOT_INSTRUCTION_BUDGET["CHATGPT.md"] + 1))
         self.assertEqual(len(check.check_budget()), 3)
 
+    def test_known_issues_keeps_only_open_entries(self):
+        self.write("production/KNOWN_ISSUES.md", "# t\n\n"
+                   "## OPS-1 · 闲置规则仍会关闭 PR（2026-12-09）\n\nx\n\n"
+                   "## M07-1 · 回航待办（2026-12-11 更新）\n\nx\n\n"
+                   "## FX-1 · 飘字字体（2026-12-09，已修）\n\nx\n\n"
+                   "## TITLE-1 · 标题（2026-12-07，2026-12-12 关闭）\n\nx\n\n"
+                   "## S00-1 · 残留（2026-12-09，2026-12-11 清理完成）\n\nx\n")
+        found = check.check_known_issues()
+        self.assertEqual([f.split("'")[1] for f in found], ["FX-1", "TITLE-1", "S00-1"])
+        self.write("production/KNOWN_ISSUES.md", "# t\n\n## OPS-1 · 闲置规则仍会关闭 PR（2026-12-09）\n")
+        self.assertEqual(check.check_known_issues(), [])
+
     def test_code_cites_only_existing_docs(self):
         self.write("docs/kept.md", "x")
         self.write(".github/scripts/job.py", '"""Rules: docs/kept.md and production/gone.md."""\n')

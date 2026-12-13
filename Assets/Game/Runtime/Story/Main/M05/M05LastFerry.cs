@@ -137,10 +137,10 @@ namespace Rpg.Runtime
             if (step == 0)
             {
                 hint = repair
-                    ? (inspect ? key + L("翻看绳圈里的借条", "Read the slip in the rope coil")
-                        : L("夜班船漏水了。绳圈里露出半张借条。", "The night ferry leaks. A slip of paper sticks out of the coil."))
-                    : (inspect ? key + L("解下渔网里的木牌", "Untie the tag caught in the net")
-                        : L("雾里有人喊娘。岸上的湿网里挂着一块木牌。", "Someone calls for Mum in the fog. A tag hangs in the wet net."));
+                    ? (inspect ? key + L("m05.last_ferry.repair.inspect")
+                        : L("m05.last_ferry.repair.notice"))
+                    : (inspect ? key + L("m05.last_ferry.mother.inspect")
+                        : L("m05.last_ferry.mother.notice"));
                 changed = pressed && inspect && host.TryInteractNearbyLandmarkQuest(1, out _);
                 return true;
             }
@@ -149,18 +149,16 @@ namespace Rpg.Runtime
             // step. No retry cost, no timer and no write to the story beats.
             if (!west && !east)
                 hint = repair
-                    ? L("借条上写着，借走「税务官」拧螺母。\n底下补了一句，「监察员」还漏油，千万别拿错。",
-                        "Borrow the Taxman for the nut.\nMind you, the Inspector still leaks oil.")
-                    : L("木牌上刻着，娘，雾里我绝不喊你。\n听桨敲船帮，两短一长。",
-                        "Mum, I never call out in fog.\nListen for my oar. Two short taps and a long one.");
+                    ? L("m05.last_ferry.repair.clue")
+                    : L("m05.last_ferry.mother.clue");
             else if (repair)
-                hint = west ? key + L("拿木箱里的干扳手", "Take the dry wrench from the crate")
-                    : pressed ? L("油顺着袖口流到了胳肢窝。好个「监察员」。", "Oil all the way up your sleeve. Hello, Inspector.")
-                    : key + L("拿桶边油亮的扳手", "Take the oily wrench by the barrel");
+                hint = west ? key + L("m05.last_ferry.repair.take_dry")
+                    : pressed ? L("m05.last_ferry.repair.oily_pressed")
+                    : key + L("m05.last_ferry.repair.take_oily");
             else
-                hint = east ? key + L("向两短一长的桨声抛缆", "Cast a line toward two short taps and a long one")
-                    : pressed ? L("雾把你的「接住」原样喊了回来。缆绳空空的。", "The fog shouts your own “Catch!” back at you. The line comes up empty.")
-                    : key + L("朝喊「娘」的地方抛缆", "Cast a line toward the voice calling for Mum");
+                hint = east ? key + L("m05.last_ferry.mother.cast_signal")
+                    : pressed ? L("m05.last_ferry.mother.echo_pressed")
+                    : key + L("m05.last_ferry.mother.cast_voice");
             changed = pressed && (repair ? west : east) && host.TryInteractNearbyLandmarkQuest(1, out _);
             return true;
         }
@@ -170,16 +168,15 @@ namespace Rpg.Runtime
             changed = false;
             var passenger = (Passenger)read(PassengerKey);
             if (passenger != Passenger.None && passenger != Passenger.Repairer && passenger != Passenger.Mother)
-                return L("找不到这班船的记录，先走陆路吧。", "The ferry log is unreadable. Take the land route.");
+                return L("m05.last_ferry.log_unreadable");
             if (passenger != Passenger.None)
                 return passenger == Passenger.Repairer
-                    ? L("小艇送了修船匠。渔妇还在等下一班。\n可从日志的灯标页回修船摊。", "The mother waits for the next tide.\nUse Travel in the journal to return to the repair yard.")
-                    : L("小艇送了渔妇。修船匠还在等下一班。\n可从日志的灯标页回防波堤。", "The repairer waits for the next tide.\nUse Travel in the journal to return to the breakwater.");
+                    ? L("m05.last_ferry.sailed.repairer")
+                    : L("m05.last_ferry.sailed.mother");
 
             bool west = Near(RpgMapLayout.WestLamp);
             if (!west && !Near(RpgMapLayout.EastLamp))
-                return L("缆绳稳了。退潮前只够送一趟。\n西灯边的修船匠要救夜班船，东灯边的渔妇在找儿子。",
-                    "Lines secure. One trip before low tide.\nWest lamp · fix the night ferry     East lamp · find her son");
+                return L("m05.last_ferry.offer.choose");
 
             // The crossing itself discovers the destination through the same
             // position update as walking. Never grant a beacon for a preview.
@@ -189,27 +186,27 @@ namespace Rpg.Runtime
                 changed = true;
             }
             return west
-                ? L("「再晚，夜班那帮人又得睡在工棚里。」\n", "“Any later and the night shift sleeps in the shed again.”\n")
-                    + key + L("送他去修船摊，渔妇得等下一潮", "Sail to the yard. The mother must wait.")
-                : L("「雾里有个声音一直叫我娘。」\n", "“Someone in the fog keeps calling me Mum.”\n")
-                    + key + L("送她去防波堤，修船匠得等下一潮", "Sail to the breakwater. The repairer must wait.");
+                ? L("m05.last_ferry.offer.repairer_line")
+                    + key + L("m05.last_ferry.offer.repairer_action")
+                : L("m05.last_ferry.offer.mother_line")
+                    + key + L("m05.last_ferry.offer.mother_action");
         }
 
         private string Outcome(bool repair, bool assisted)
         {
             if (repair)
                 return assisted
-                    ? L("「税务官」拧紧了最后一颗螺母。夜班船开了。\n船尾有人喊，给我留口热饭！",
-                        "One last turn of the Taxman. The night ferry casts off.\n“Keep my supper hot!”")
-                    : L("找到了「税务官」。漏水的船还得等修船匠。", "You found the Taxman. The leaking ferry still needs its repairer.");
+                    ? L("m05.last_ferry.outcome.repair_done")
+                    : L("m05.last_ferry.outcome.repair_found");
             return assisted
-                ? L("儿子攥着绳上了岸。娘俩谁也没说话。\n雾里又喊了一声，娘。",
-                    "Her son comes ashore, clutching the rope. Both are silent.\nOut in the fog, a voice calls “Mum” again.")
-                : L("有人接住了缆绳。你敲了两短一长，对面也敲了一遍。\n他还在等岸上有人认出这个暗号。",
-                    "Someone catches the line and taps the same rhythm back.\nHe waits for someone who knows the signal.");
+                ? L("m05.last_ferry.outcome.mother_done")
+                : L("m05.last_ferry.outcome.mother_caught");
         }
 
-        private string L(string chinese, string en) => english ? en : chinese;
+        // M9: copy lives in tools/localization/strings/m05_last_ferry.json and the saved
+        // "Rpg UI" tables, read in the language this ferry was opened with.
+        private string L(string key) =>
+            RpgUiLocalization.Get(key, english ? RpgUiLocalization.English : RpgUiLocalization.Chinese);
 
         public void Dispose()
         {

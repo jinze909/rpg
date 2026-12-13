@@ -62,7 +62,7 @@ namespace Rpg.Runtime
         {
             OrkPartyBridge bridge = FindFirstObjectByType<OrkPartyBridge>();
             // Role encounters produce effects from resolved actions, not localized HUD text.
-            if (bridge == null || !bridge.BattleInProgress || FindFirstObjectByType<OrkRoleEncounter>() != null)
+            if (bridge == null || !bridge.BattleInProgress || RpgBattleActivity.HasResolvedActionPresenter)
             {
                 lastObservedExchange = null;
                 return;
@@ -142,11 +142,11 @@ namespace Rpg.Runtime
         }
 
         public static bool TryResolveRoleImpactStyle(bool utility, bool interrupted,
-            OrkRoleEncounter.Threat? enemyThreat, bool exposedStrike, out RpgLiveSlashStyle style)
+            RpgEnemyImpact? enemyThreat, bool exposedStrike, out RpgLiveSlashStyle style)
         {
             style = RpgLiveSlashStyle.HeroSteelCrescent;
             if (utility || interrupted ||
-                (enemyThreat.HasValue && enemyThreat.Value != OrkRoleEncounter.Threat.Lunge))
+                (enemyThreat.HasValue && enemyThreat.Value != RpgEnemyImpact.Claw))
                 return false;
 
             style = enemyThreat.HasValue ? RpgLiveSlashStyle.BeastClawRend :

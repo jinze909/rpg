@@ -44,6 +44,8 @@ namespace Rpg.Tests.Editor
                     M07LiangChoice.StayOnIsland,
                     M07YidaChoice.HandToInspector, taoJiRescued: false),
                 read, write), Is.True);
+            // The default fixture follows the earlier M02 stamped-registration route.
+            data[M02OfficialDockFacts.LivingRegistrationStampedKey] = 1;
         }
 
         private static M09BerthTableHost NewHost(
@@ -360,6 +362,78 @@ namespace Rpg.Tests.Editor
                 Assert.That(root.transform.childCount, Is.EqualTo(1));
                 host.ActiveView.SettleButton.onClick.Invoke();
                 Assert.That(host.HasRecordedTable, Is.True);
+            }
+            finally
+            {
+                host?.Dispose();
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
+        public void HanQiaoExchangeRequiresEffectiveOfficialRegistration()
+        {
+            var root = new GameObject("M09 official dock registration gate");
+            var values = new Dictionary<string, int>();
+            SeedVerifiedExtraction(values);
+            M09BerthTableHost host = null;
+            try
+            {
+                host = NewHost(root.transform, values);
+                Assert.That(host.TryOpen(), Is.True);
+                Assert.That(host.ActiveView.HanQiaoButton.interactable, Is.True);
+                host.ActiveView.HanQiaoButton.onClick.Invoke();
+                Assert.That(host.Session.NegotiatedExchanges,
+                    Is.EqualTo(M09BerthExchangeFlags.HanQiaoCivilianVoyage));
+                host.Dispose();
+                host = null;
+
+                values[M02OfficialDockFacts.LivingRegistrationStampedKey] = 0;
+                host = NewHost(root.transform, values);
+                Assert.That(host.TryOpen(), Is.True);
+                Assert.That(host.ActiveView.HanQiaoButton.interactable, Is.False);
+                host.ActiveView.HanQiaoButton.onClick.Invoke();
+                Assert.That(host.Session.AddedBerths, Is.Zero);
+                Assert.That(host.Session.NegotiatedExchanges,
+                    Is.EqualTo(M09BerthExchangeFlags.None));
+                host.Dispose();
+                host = null;
+
+                values[M02MissingReturnFacts.ApprovalKey] = 1;
+                host = NewHost(root.transform, values);
+                Assert.That(host.TryOpen(), Is.True);
+                Assert.That(host.ActiveView.HanQiaoButton.interactable, Is.True);
+                host.ActiveView.HanQiaoButton.onClick.Invoke();
+                Assert.That(host.Session.NegotiatedExchanges,
+                    Is.EqualTo(M09BerthExchangeFlags.HanQiaoCivilianVoyage));
+            }
+            finally
+            {
+                host?.Dispose();
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
+        public void RegistrationChangedWhileTableIsOpenBlocksSettlementUntilRestored()
+        {
+            var root = new GameObject("M09 official registration live guard");
+            var values = new Dictionary<string, int>();
+            SeedVerifiedExtraction(values);
+            M09BerthTableHost host = null;
+            try
+            {
+                host = NewHost(root.transform, values);
+                Assert.That(host.TryOpen(), Is.True);
+                host.ActiveView.HanQiaoButton.onClick.Invoke();
+                values[M02OfficialDockFacts.LivingRegistrationStampedKey] = 0;
+                host.ActiveView.SettleButton.onClick.Invoke();
+                Assert.That(host.HasRecordedTable, Is.False);
+                Assert.That(host.ActiveView, Is.Not.Null);
+                values[M02OfficialDockFacts.LivingRegistrationStampedKey] = 1;
+                host.ActiveView.SettleButton.onClick.Invoke();
+                Assert.That(host.HasRecordedTable, Is.True);
+                Assert.That(host.ActiveView, Is.Null);
             }
             finally
             {
@@ -747,13 +821,16 @@ namespace Rpg.Tests.Editor
                             interrupt();
                     });
                 Assert.That(host.TryOpen(), Is.True);
+                // Opening the table records the once-per-arrival notice; count settlement writes only.
+                attemptedWrites = 0;
                 var oldSession = host.Session;
                 armed = true;
                 Assert.DoesNotThrow(() => host.ActiveView.SettleButton.onClick.Invoke());
                 Assert.That(interrupted, Is.True);
                 Assert.That(attemptedWrites, Is.EqualTo(interruption == 2 ? 1 : 0));
                 Assert.That(oldSession.IsSettled, Is.False);
-                Assert.That(M09BerthTableFacts.HasAnyPersistedFacts(read), Is.False);
+                Assert.That(M09BerthTableFacts.HasAnyPersistedFacts(read), Is.EqualTo(interruption == 0),
+                    "A retired panel keeps the already-shown notice; a replay reset clears it with the rest of the voyage.");
                 if (interruption != 0)
                 {
                     Assert.That(read(M05LandingFacts.ArrivalSequenceKey), Is.GreaterThan(originalArrival));
@@ -891,6 +968,35 @@ namespace Rpg.Tests.Editor
                 host?.Dispose();
                 if (root != null)
                     UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
+        public void FirstTableOpenShowsAndRecordsSecondWorldNoticeOnlyOncePerArrival()
+        {
+            var root = new GameObject("M09 second world notice host");
+            var values = new Dictionary<string, int>();
+            SeedVerifiedExtraction(values);
+            string previousLanguage = RpgUiLocalization.Language;
+            M09BerthTableHost host = null;
+            try
+            {
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                host = NewHost(root.transform, values);
+                Assert.That(host.TryOpen(), Is.True);
+                const string notice = "A runner brought word that the army had “borrowed” a friend's cargo ship near Huilan Pass.";
+                Assert.That(host.ActiveView.Summary.text, Does.Contain(notice));
+                Assert.That(M09SecondWorldNoticeFacts.TryRead(Reader(values), out bool seen), Is.True);
+                Assert.That(seen, Is.True);
+                host.ActiveView.Dispose();
+                Assert.That(host.TryOpen(), Is.True);
+                Assert.That(host.ActiveView.Summary.text, Does.Not.Contain(notice));
+            }
+            finally
+            {
+                host?.Dispose();
+                RpgUiLocalization.SetLanguage(previousLanguage);
+                UnityEngine.Object.DestroyImmediate(root);
             }
         }
 

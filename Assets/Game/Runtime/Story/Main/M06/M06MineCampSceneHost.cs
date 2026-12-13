@@ -17,6 +17,18 @@ namespace Rpg.Runtime
     /// behind M07's sea, and everything is released when M07 ends. The
     /// title's Continue reuses the same post-mine-camp flow without the camp
     /// (TryCreateResume).
+    ///
+    /// From the M08 workshop until the first world notice the campaign
+    /// panels play over Linchao (M08LinchaoNightTown): the workshop opens
+    /// over the town by day, and once it is paid night falls and the player
+    /// walks the town; the optional dock truth and the notice open only from
+    /// the town's own spots. While the player walks or reads a town card the
+    /// campaign entry never advances on its own (no ledger, no exit), and
+    /// Esc / pad B pauses the walk like any other scene. After the notice
+    /// the day goes on in the town until the M09 berth table: Qi Que's door
+    /// opens the table over the quay, and Jiang Shen's gate leaves for the
+    /// story ledger (and the campaign map), whose Close walks back out onto
+    /// the quay.
     /// </summary>
     public sealed class M06MineCampSceneHost : IDisposable
     {
@@ -35,6 +47,8 @@ namespace Rpg.Runtime
         private GameObject cameraFrame;
         private M07ExtractionNightHost extractionNight;
         private ReturnCampaignEntryHost campaignEntry;
+        private ReturnMidgameFlowContext midgameContext;
+        private M08LinchaoNightTown nightTown;
         private bool campaignLedgerShown;
         private bool campHiddenForVoyage;
         private float layoutAspect;
@@ -53,6 +67,8 @@ namespace Rpg.Runtime
         /// <summary>True while M07's voyage home hides the frozen camp world and hero.</summary>
         public bool IsCampHiddenForVoyage => campHiddenForVoyage;
         public ReturnCampaignEntryHost ActiveCampaignEntry => campaignEntry;
+        /// <summary>Linchao on the M08 night and the day after (null outside the workshop-to-M09-table stretch).</summary>
+        public M08LinchaoNightTown ActiveNightTown => nightTown;
         public bool IsDisposed =>
             disposed || parent == null ||
             (extractionNight == null && campaignEntry == null &&
@@ -60,8 +76,10 @@ namespace Rpg.Runtime
 
         public M06MineCampSceneHost(
             Transform parent, Camera camera,
-            Func<string, int> getInt, Action<string, int> setInt, Action onExit)
+            Func<string, int> getInt, Action<string, int> setInt, Action onExit,
+            ReturnMidgameFlowContext midgameContext = null)
         {
+            this.midgameContext = midgameContext;
             this.parent = parent != null ? parent :
                 throw new ArgumentNullException(nameof(parent));
             this.onExit = onExit ?? throw new ArgumentNullException(nameof(onExit));
@@ -94,10 +112,16 @@ namespace Rpg.Runtime
                 cameraFrame.transform.localScale = mapRoot.localScale;
 
                 cameraRig = camera.gameObject.AddComponent<RpgCameraRig>();
+                // A phone held upright sees the mine camp, not a 320x180 strip:
+                // the same 144 art px, 2x portrait fill as the M04 wharf and
+                // M05 harbor before it, so the zoom stays consistent.
+                // Landscape framing is unchanged.
+                cameraRig.SetPortraitContentWidth(144);
                 cameraRig.InitializeForWorldMap(
                     camera, exploration.HeroVisual.ActorObject.transform,
                     cameraFrame.transform,
-                    new Vector2(layout.Width * 0.5f, layout.Height * 0.5f));
+                    new Vector2(layout.Width * 0.5f, layout.Height * 0.5f),
+                    fillPortrait: true, matchLensToPortraitZoom: true);
 
                 RpgInputAdapter.SetGameplayContext();
                 ownsGameplayContext = true;
@@ -114,8 +138,10 @@ namespace Rpg.Runtime
         // entry) under the UI input context. onExit is attached only once
         // something is open, so a refused resume never reports an exit.
         private M06MineCampSceneHost(
-            Transform parent, Func<string, int> getInt, Action<string, int> setInt)
+            Transform parent, Func<string, int> getInt, Action<string, int> setInt,
+            ReturnMidgameFlowContext midgameContext = null)
         {
+            this.midgameContext = midgameContext;
             this.parent = parent;
             this.getInt = getInt;
             this.setInt = setInt;
@@ -134,7 +160,8 @@ namespace Rpg.Runtime
         public static bool TryCreateResume(
             Transform parent, ReturnStoryResumePoint point,
             Func<string, int> getInt, Action<string, int> setInt, Action onExit,
-            out M06MineCampSceneHost host, Camera camera = null)
+            out M06MineCampSceneHost host, Camera camera = null,
+            ReturnMidgameFlowContext midgameContext = null)
         {
             host = null;
             if (parent == null) throw new ArgumentNullException(nameof(parent));
@@ -149,11 +176,12 @@ namespace Rpg.Runtime
                 Camera activeCamera = camera != null ? camera : Camera.main;
                 if (activeCamera == null)
                     return false;
-                host = new M06MineCampSceneHost(parent, activeCamera, getInt, setInt, onExit);
+                host = new M06MineCampSceneHost(
+                    parent, activeCamera, getInt, setInt, onExit, midgameContext);
                 return true;
             }
 
-            var resumed = new M06MineCampSceneHost(parent, getInt, setInt);
+            var resumed = new M06MineCampSceneHost(parent, getInt, setInt, midgameContext);
             try
             {
                 if (point == ReturnStoryResumePoint.M07ExtractionNight)
@@ -171,7 +199,8 @@ namespace Rpg.Runtime
 
             bool opened = !resumed.disposed &&
                 (resumed.extractionNight?.ActiveView != null ||
-                 (resumed.campaignEntry != null && resumed.campaignEntry.HasAnyActivePanel));
+                 (resumed.campaignEntry != null && resumed.campaignEntry.HasAnyActivePanel) ||
+                 (resumed.nightTown != null && !resumed.nightTown.IsDisposed));
             if (!opened)
             {
                 resumed.Dispose();
@@ -296,15 +325,127 @@ namespace Rpg.Runtime
             if (disposed || parent == null || campaignEntry != null)
                 return;
 
-            var midgameContext = new ReturnMidgameFlowContext
-            {
-                QiDebtAlreadyKnown = () =>
-                    M02QiQueDebtFacts.TryRead(getInt, out bool debtKnown) && debtKnown
-            };
+            midgameContext ??= new ReturnMidgameFlowContext();
+            midgameContext.QiDebtAlreadyKnown = () =>
+                M02QiQueDebtFacts.TryRead(getInt, out bool debtKnown) && debtKnown;
+            // Only the live night town supplies these scene events.
+            midgameContext.ShenLiPresentAtDock = () =>
+                nightTown != null && nightTown.ShenLiOnQuay;
+            midgameContext.RealDaybreakObserved = () =>
+                nightTown != null && nightTown.RealDaybreakObserved;
+            // M09 table inputs: the scene event (Qi Que's door in the live
+            // town) and saved facts; each fails closed on its own. Assigned
+            // unconditionally so a caller-supplied context cannot override
+            // them.
+            midgameContext.AtSecondBatchTable = () =>
+                nightTown != null && nightTown.AtSecondBatchTable &&
+                M08FirstWorldNoticeFacts.TryReadShenDivision(getInt, out _);
+            midgameContext.ShenLiPresentAtTable = () =>
+                M08FirstWorldNoticeFacts.TryReadShenDivision(getInt, out M08ShenDivision division) &&
+                division != M08ShenDivision.SplitPaths;
+            midgameContext.BaseBerths = () => M09WaitingList.DeriveBaseBerths(getInt);
+            midgameContext.PendingNames = () => M09WaitingList.Derive(getInt);
             campaignEntry = new ReturnCampaignEntryHost(
                 parent, getInt, setInt, midgameContext: midgameContext);
             campaignLedgerShown = false;
+            BeginNightTownIfDue();
+            if (nightTown != null && nightTown.IsWalking)
+                return;
             AdvanceCampaignEntry();
+        }
+
+        // The workshop plays over the town by day; after it is paid (and on
+        // a Continue after it) the player walks the night town until the
+        // first world notice has been read, then on by day to Qi Que's door
+        // until the M09 berth table is confirmed (a Continue in between
+        // starts there, by day).
+        private void BeginNightTownIfDue()
+        {
+            if (disposed || parent == null || nightTown != null || campaignEntry == null)
+                return;
+            ReturnMidgameStage next = campaignEntry.MidgameHub.EvaluateNextRequiredStage();
+            if (next != ReturnMidgameStage.M08WorkshopOrder && next != ReturnMidgameStage.M08FirstWorldNotice &&
+                next != ReturnMidgameStage.M09BerthTable)
+                return;
+            try
+            {
+                nightTown = M08LinchaoNightTown.Begin(parent, getInt,
+                    () => campaignEntry != null && !campaignEntry.IsDisposed &&
+                        campaignEntry.MidgameHub.CanOpenOptionalDockTruth(),
+                    () => campaignEntry != null && !campaignEntry.IsDisposed &&
+                        campaignEntry.TryOpenOptionalM08DockTruth(),
+                    OpenNoticeFromNightTown,
+                    holdAsBackdrop: next == ReturnMidgameStage.M08WorkshopOrder,
+                    openBerthTable: OpenBerthTableFromNightTown,
+                    noticeAlreadyRead: next == ReturnMidgameStage.M09BerthTable);
+                // ShenLiPresentAtDock reads nightTown, so the spots of a town
+                // that starts walking can only be offered after the
+                // assignment above. A workshop backdrop offers them when the
+                // walk resumes. Begin returns null when the town cannot be
+                // built; the campaign panels then open without it.
+                if (nightTown != null && next != ReturnMidgameStage.M08WorkshopOrder)
+                    nightTown.RefreshSpots();
+            }
+            catch (Exception error)
+            {
+                // The campaign panels still open, as before the town existed.
+                // A town built before the failure is released with its walk,
+                // world and language subscription.
+                Debug.LogWarning("M08 night town unavailable: " + error);
+                ReleaseNightTown();
+            }
+        }
+
+        private bool OpenNoticeFromNightTown() =>
+            campaignEntry != null && !campaignEntry.IsDisposed && !campaignEntry.HasAnyActivePanel &&
+            campaignEntry.MidgameHub.EvaluateNextRequiredStage() == ReturnMidgameStage.M08FirstWorldNotice &&
+            campaignEntry.TryOpenNextMainStoryStage();
+
+        private bool OpenBerthTableFromNightTown()
+        {
+            if (campaignEntry == null || campaignEntry.IsDisposed || campaignEntry.HasAnyActivePanel ||
+                campaignEntry.MidgameHub.EvaluateNextRequiredStage() != ReturnMidgameStage.M09BerthTable)
+                return false;
+            if (!campaignEntry.TryOpenNextMainStoryStage())
+            {
+                // A missing or invalid input keeps the table closed (M09WaitingList,
+                // M08FirstWorldNoticeFacts.TryReadShenDivision); the walk goes on.
+                Debug.LogWarning("[M08] berth table refused at " + M08LinchaoNightTown.QiQueMarker +
+                    ": an M09 input is missing or invalid.");
+                return false;
+            }
+            Debug.Log("[M08] berth table opened at " + M08LinchaoNightTown.QiQueMarker +
+                " arrival=" + getInt(M05LandingFacts.ArrivalSequenceKey));
+            return true;
+        }
+
+        // Jiang Shen's gate by day: the town gives way to the story ledger
+        // (and its departure to the campaign map). Closing the ledger walks
+        // back out onto the quay while the berth table is still to come.
+        private void LeaveNightTownForLedger()
+        {
+            ReleaseNightTown();
+            if (campaignEntry.TryOpenStoryLedger(ReturnToQuayFromLedger))
+                return;
+            AdvanceCampaignEntry();
+        }
+
+        private void ReturnToQuayFromLedger()
+        {
+            if (disposed || campaignEntry == null || campaignEntry.IsDisposed)
+                return;
+            BeginNightTownIfDue();
+            if (nightTown != null && nightTown.IsWalking)
+                return;
+            ReleaseNightTown();
+            Exit();
+        }
+
+        private void ReleaseNightTown()
+        {
+            M08LinchaoNightTown town = nightTown;
+            nightTown = null;
+            town?.Dispose();
         }
 
         private void AdvanceCampaignEntry()
@@ -313,8 +454,15 @@ namespace Rpg.Runtime
                 return;
             if (campaignEntry.HasAnyActivePanel)
                 return;
+            // Walking the night town or reading one of its cards is play, not
+            // an empty screen: never open the ledger or leave from under it.
+            if (nightTown != null && !nightTown.IsDisposed && !nightTown.IsHoldingForPanel)
+                return;
+            if (campaignEntry.TryOpenOptionalM09NightCrossing())
+                return;
             if (campaignEntry.TryOpenNextMainStoryStage())
                 return;
+            ReleaseNightTown();
             if (!campaignLedgerShown)
             {
                 campaignLedgerShown = true;
@@ -364,6 +512,11 @@ namespace Rpg.Runtime
 
             if (campaignEntry != null)
             {
+                if (nightTown != null)
+                {
+                    TickNightTown();
+                    return;
+                }
                 if (!campaignEntry.HasAnyActivePanel)
                 {
                     AdvanceCampaignEntry();
@@ -378,15 +531,96 @@ namespace Rpg.Runtime
             }
         }
 
+        private void TickNightTown()
+        {
+            if (nightTown.IsDisposed)
+            {
+                // The town went away under us (e.g. its world was destroyed).
+                ReleaseNightTown();
+                CloseTownBoundPanel();
+                AdvanceCampaignEntry();
+                return;
+            }
+            if (nightTown.IsWalking)
+            {
+                if (NightTownPauseRequested())
+                    OpenPause();
+                return;
+            }
+            if (nightTown.WantsLedger && !campaignEntry.HasAnyActivePanel)
+            {
+                LeaveNightTownForLedger();
+                return;
+            }
+            if (nightTown.HasCard || (nightTown.IsHoldingForPanel && campaignEntry.HasAnyActivePanel))
+            {
+                if (PostMineCampPauseRequested())
+                {
+                    OpenPause();
+                    return;
+                }
+                SyncPostMineCampAspect();
+                return;
+            }
+            if (nightTown.IsHoldingForPanel)
+            {
+                ContinueNightTownAfterPanel();
+                return;
+            }
+            // A lost card gives the walk back; otherwise an interaction is
+            // handing off to its scene this frame.
+            nightTown.TryRecoverLostCard();
+        }
+
+        // The dock truth, the first notice and the berth table read Shen Li
+        // on the quay, daybreak and Qi Que's door from the live town
+        // (ShenLiPresentAtDock / RealDaybreakObserved / AtSecondBatchTable),
+        // so once the town is lost none can be confirmed and the player
+        // would be stuck behind it. Close it (closing a host or its view
+        // writes nothing) so the entry falls back to the ledger: at night
+        // its Departure rests until dawn, by day it leaves for the map. The
+        // workshop does not read the town and stays open.
+        private void CloseTownBoundPanel()
+        {
+            if (campaignEntry == null || campaignEntry.IsDisposed)
+                return;
+            ReturnMidgameFlowHost midgame = campaignEntry.MidgameHub;
+            if (midgame.ActiveDockTruthHost != null || midgame.ActiveFirstNoticeHost != null ||
+                midgame.ActiveBerthTableHost != null)
+                midgame.CloseActiveHost();
+        }
+
+        // The panel the town was held behind has closed: walk on while the
+        // notice or the berth table is still to come, open the workshop again
+        // if it was not paid, else leave the town for the campaign entry.
+        private void ContinueNightTownAfterPanel()
+        {
+            ReturnMidgameStage next = campaignEntry.MidgameHub.EvaluateNextRequiredStage();
+            if ((next == ReturnMidgameStage.M08FirstWorldNotice || next == ReturnMidgameStage.M09BerthTable) &&
+                nightTown.TryResumeWalking())
+                return;
+            if (next == ReturnMidgameStage.M08WorkshopOrder && nightTown.IsBackdrop &&
+                campaignEntry.TryOpenNextMainStoryStage())
+                return;
+            ReleaseNightTown();
+            AdvanceCampaignEntry();
+        }
+
+        private static bool NightTownPauseRequested() =>
+            RpgInputAdapter.ToggleMenuPressed() ||
+            (RpgInputAdapter.IsGameplayContextActive ? RpgInputAdapter.ReadGameplay().Back : UiCancelPressed());
+
         public bool OpenPause()
         {
             if (disposed || parent == null || pause != null)
                 return false;
             bool inPostMineCamp = extractionNight != null || campaignEntry != null;
+            bool walkingTown = nightTown != null && nightTown.IsWalking;
             if (inPostMineCamp)
             {
                 bool hasPanel = extractionNight?.ActiveView != null ||
-                    (campaignEntry != null && campaignEntry.HasAnyActivePanel);
+                    (campaignEntry != null && campaignEntry.HasAnyActivePanel) ||
+                    walkingTown || (nightTown != null && nightTown.HasCard);
                 if (!hasPanel)
                     return false;
             }
@@ -395,7 +629,9 @@ namespace Rpg.Runtime
                 return false;
             }
 
-            pauseFromGameplay = !inPostMineCamp && RpgInputAdapter.IsGameplayContextActive;
+            // Resuming a walk (the camp or the night town) hands the world
+            // input back; resuming over a panel keeps the UI input.
+            pauseFromGameplay = (!inPostMineCamp || walkingTown) && RpgInputAdapter.IsGameplayContextActive;
             EventSystem events = EventSystem.current;
             pauseSelection = events != null ? events.currentSelectedGameObject : null;
             float aspect = (float)Mathf.Max(1, Screen.width) / Mathf.Max(1, Screen.height);
@@ -438,7 +674,12 @@ namespace Rpg.Runtime
             layoutAspect = aspect;
             extractionNight?.ActiveView?.LayoutForViewportAspect(aspect);
             campaignEntry?.MidgameHub?.ActiveWorkshopHost?.ActiveView?.LayoutForViewportAspect(aspect);
+            campaignEntry?.MidgameHub?.ActiveDockTruthHost?.ActiveView?.LayoutForViewportAspect(aspect);
+            campaignEntry?.MidgameHub?.ActiveFirstNoticeHost?.ActiveView?.LayoutForViewportAspect(aspect);
+            campaignEntry?.MidgameHub?.ActiveBerthTableHost?.ActiveView?.LayoutForViewportAspect(aspect);
+            campaignEntry?.MidgameHub?.ActiveNightCrossingHost?.ActiveView?.LayoutForViewportAspect(aspect);
             campaignEntry?.CommandHub?.LedgerHost?.ActiveView?.LayoutForViewportAspect(aspect);
+            nightTown?.LayoutForViewportAspect(aspect);
         }
 
         private void DisposeMineCampWorld()
@@ -487,6 +728,7 @@ namespace Rpg.Runtime
             disposed = true;
             extractionNight?.Dispose();
             extractionNight = null;
+            ReleaseNightTown();
             campaignEntry?.Dispose();
             campaignEntry = null;
             campaignLedgerShown = false;

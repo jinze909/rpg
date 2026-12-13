@@ -70,11 +70,66 @@ namespace Rpg.Tests.Editor
             Func<string, int> read = Reader(values);
             Action<string, int> write = (k, v) => values[k] = v;
 
-            // Complete RC-01, RC-02 (AllowByException), and ST-02; leave RC-05 unstarted.
-            Assert.That(RC01ChenYanFacts.TryRecord(new RC01ChenYanRecord(
-                RC01FerryClues.All, RC01TalkOrder.LinSuFirst,
-                RC01ChenYanOutcome.KeepMarkedDead, linSuRegisterNoteRecorded: true),
-                read, write), Is.True);
+            RC01TestFacts.SeedCompleted(read, write, RC01ChenYanOutcome.KeepMarkedDead);
+            ContinueThroughEpilogue(read, write, RC01ChenYanOutcome.KeepMarkedDead);
+        }
+
+        [Test]
+        public void LegacyRC01RemainsSettledInLedgerAndUnlocksM12EchoAndM16Letter()
+        {
+            // The two formats shipped before consent: no intent, then a signed
+            // intent (1011 = restored living name, Lin Su first). No new writer.
+            foreach (int intent in new[] { 0, 1011 })
+            {
+                var values = new Dictionary<string, int>();
+                SeedThroughM08Notice(values);
+                values[RC01ChenYanFacts.CluesMaskKey] = (int)RC01FerryClues.All;
+                values[RC01ChenYanFacts.TalkOrderKey] = (int)RC01TalkOrder.LinSuFirst;
+                values[RC01ChenYanFacts.OutcomeKey] = (int)RC01ChenYanOutcome.RestoreLivingName;
+                values[RC01ChenYanFacts.LinSuNoteKey] = 1;
+                values[RC01ChenYanFacts.ConfirmedKey] = 1;
+                if (intent != 0)
+                    values[RC01ChenYanFacts.PendingSignatureKey] = intent;
+
+                var read = Reader(values);
+                Assert.That(ReturnStoryLedger.TryBuildSnapshot(read, out var ledger), Is.True);
+                Assert.That(ledger.RC01State, Is.EqualTo(ReturnRosterCaseState.Settled));
+                ContinueThroughEpilogue(read, (key, value) =>
+                {
+                    Assert.That(key, Does.Not.StartWith("rpg.story.rc01."), "Do not backfill old saves.");
+                    values[key] = value;
+                }, RC01ChenYanOutcome.RestoreLivingName);
+            }
+        }
+
+        [Test]
+        public void ConfirmedHanQiaoVoyageWithoutSurvivingPapersContinuesThroughM16()
+        {
+            var values = new Dictionary<string, int>();
+            SeedThroughM08Notice(values);
+            var read = Reader(values);
+            Action<string, int> write = (key, value) => values[key] = value;
+            RC01TestFacts.SeedCompleted(read, write, RC01ChenYanOutcome.KeepMarkedDead);
+            SeedThroughM09(read, write);
+
+            // Load the same signed table without either M02 authorization key.
+            values.Remove(M02OfficialDockFacts.LivingRegistrationStampedKey);
+            Assert.That(read(M02MissingReturnFacts.ApprovalKey), Is.Zero);
+            ContinueFromM10(read, write, RC01ChenYanOutcome.KeepMarkedDead);
+            Assert.That(read(M02OfficialDockFacts.LivingRegistrationStampedKey), Is.Zero);
+            Assert.That(read(M02MissingReturnFacts.ApprovalKey), Is.Zero);
+        }
+
+        private static void ContinueThroughEpilogue(
+            Func<string, int> read, Action<string, int> write, RC01ChenYanOutcome expectedOutcome)
+        {
+            SeedThroughM09(read, write);
+            ContinueFromM10(read, write, expectedOutcome);
+        }
+
+        private static void SeedThroughM09(Func<string, int> read, Action<string, int> write)
+        {
+            // Complete RC-02 (AllowByException) and ST-02. Leave RC-05 unstarted.
             Assert.That(RC02ZhengYuanFacts.TryRecord(new RC02ZhengYuanRecord(
                 RC02IntakeChecks.All, true, RC02Resolution.AllowByException,
                 motherCalledShiLeng: false, shiLengConsented: false,
@@ -86,10 +141,12 @@ namespace Rpg.Tests.Editor
                 ST02LockRescueMethod.BraceHullStressPoint), read, write), Is.True);
 
             // M09 -> M10 (RC-02 weakens leverage; PublishDraft exposes Han Qiao).
-            Assert.That(M09BerthTableFacts.TryRecord(new M09BerthTableRecord(
-                20, 23, M09BerthExchangeFlags.HanQiaoCivilianVoyage,
-                false, false), read, write), Is.True);
+            M09SplitCommitTestFacts.SeedStampedHanQiaoTable(read, write);
+        }
 
+        private static void ContinueFromM10(
+            Func<string, int> read, Action<string, int> write, RC01ChenYanOutcome expectedOutcome)
+        {
             Assert.That(M10AssemblySession.TryCreateFromSavedFacts(read, out var m10), Is.True);
             Assert.That(m10.TryObserveWorldNoticeThree(), Is.True);
             Assert.That(m10.TryReconcileThreeRecords(true), Is.True);
@@ -157,6 +214,7 @@ namespace Rpg.Tests.Editor
                 M16DeliveredLettersFlags.RC01ChenYan |
                 M16DeliveredLettersFlags.RC02ZhengYuan |
                 M16DeliveredLettersFlags.ST02RiverLanterns));
+            Assert.That(m16.ChenYanLetterOutcome, Is.EqualTo(expectedOutcome));
             Assert.That(m16.TryProceedToDesk(), Is.True);
             Assert.That(m16.TryReadLetter(M16DeliveredLettersFlags.RC05ThirdSquad), Is.False);
             Assert.That(m16.TryReadLetter(M16DeliveredLettersFlags.RC01ChenYan), Is.True);
@@ -178,9 +236,7 @@ namespace Rpg.Tests.Editor
                 trialDeliveryVerified: true, RC05Resolution.EnlistUnderLuJun,
                 skirmishOccurred: false, realZhengYuanVerified: true,
                 oldWomanStoneMentioned: true), read, write), Is.True);
-            Assert.That(M09BerthTableFacts.TryRecord(new M09BerthTableRecord(
-                20, 23, M09BerthExchangeFlags.HanQiaoCivilianVoyage,
-                false, false), read, write), Is.True);
+            M09SplitCommitTestFacts.SeedStampedHanQiaoTable(read, write);
 
             Assert.That(M10AssemblySession.TryCreateFromSavedFacts(read, out var m10), Is.True);
             Assert.That(m10.TryObserveWorldNoticeThree(), Is.True);
@@ -237,9 +293,7 @@ namespace Rpg.Tests.Editor
                 ST05ChengAssignment.StayLocal, read, write), Is.True);
 
             // Seed downstream main story M09 -> M10 -> M11 -> M13 -> M14 -> M15 -> M16.
-            Assert.That(M09BerthTableFacts.TryRecord(new M09BerthTableRecord(
-                20, 23, M09BerthExchangeFlags.HanQiaoCivilianVoyage,
-                false, false), read, write), Is.True);
+            M09SplitCommitTestFacts.SeedStampedHanQiaoTable(read, write);
             Assert.That(M10AssemblyFacts.TryRecord(new M10AssemblyRecord(
                 true, M10RosterAccuracy.VerifiedFirstPass, M10BattleReportSource.CarriedFromM02,
                 M10HanLedgerUse.KeepConfidential, M10SupplyContractStatus.SignedFullCoverage,

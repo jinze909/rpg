@@ -132,8 +132,13 @@ namespace Rpg.Runtime
             try
             {
                 cameraRig = camera.gameObject.AddComponent<RpgCameraRig>();
+                // Use the same pixel-perfect portrait fill as the overworld, not a
+                // landscape strip inside the phone. At 320 px, 144 art px reserves
+                // a 2x integer view: show more quay without changing the landscape.
+                cameraRig.SetPortraitContentWidth(144);
                 cameraRig.InitializeForWorldMap(camera, hero.ActorObject.transform, cameraFrame,
-                    new Vector2(Width * 0.5f, Height * 0.5f));
+                    new Vector2(Width * 0.5f, Height * 0.5f), fillPortrait: true,
+                    matchLensToPortraitZoom: true);
             }
             catch
             {
@@ -413,36 +418,31 @@ namespace Rpg.Runtime
 
         private void RefreshHud()
         {
-            bool zh = RpgUiLocalization.Language == RpgUiLocalization.Chinese;
             heading.font = prompt.font = RpgUiLocalization.ResolveUiTextFont();
             int checkedStations = (hullVerified ? 1 : 0) + (tenderVerified ? 1 : 0);
-            heading.text = zh
-                ? $"临潮码头　　启航准备 {checkedStations}/2"
-                : $"Linchao wharf    Preparations {checkedStations}/2";
+            heading.text = string.Format(RpgUiLocalization.Get("m04.dock.hud.heading"), checkedStations);
             string text;
             shownStation = NearbyStation();
             if (shownStation == lastInspectedStation && shownStation == "gangway")
-                text = zh ? "阿鸢：“舵我来掌，船上还有两个船工。浅驳拴在东边，你去看一眼。”"
-                    : "A Yuan: “I’ll take the helm. Two deckhands are aboard. The tender’s tied up east; go have a look.”";
+                text = RpgUiLocalization.Get("m04.dock.hud.a_yuan_reply");
             else if (shownStation == lastInspectedStation && shownStation == "tender")
-                text = zh ? "浅驳轻轻碰着桩子，吃水浅得能贴着礁过去。舷边夹着一封信：赤盐外港有人接应。"
-                    : "The tender nudges the piles, riding high enough to skim the reefs. A letter tucked in the rail: someone will meet you at Red Salt.";
+                text = RpgUiLocalization.Get("m04.dock.hud.tender_note");
             else if (shownStation != null)
             {
                 string action = shownStation == "gangway"
-                    ? (zh ? "向阿鸢核实船况与船员" : "Ask A Yuan about the hull and crew")
+                    ? RpgUiLocalization.Get("m04.dock.hud.action.gangway")
                     : shownStation == "tender"
-                        ? (zh ? "核实浅水驳船与接应书信" : "Check the shallow tender and landing note")
-                        : (zh ? "与港吏核对许可与铺位" : "Check the permit and rescue berths with the clerk");
+                        ? RpgUiLocalization.Get("m04.dock.hud.action.tender")
+                        : RpgUiLocalization.Get("m04.dock.hud.action.ledger");
                 text = RpgInputAdapter.GameplayKeyboardInteractionLabel() + " / " +
                     RpgInputAdapter.GameplayGamepadInteractionLabel() + "    " + action;
             }
             else if (!hullVerified)
-                text = zh ? "沿码头向东，到西栈桥找阿鸢" : "Meet A Yuan at the first jetty to the east";
+                text = RpgUiLocalization.Get("m04.dock.hud.goal.gangway");
             else if (!tenderVerified)
-                text = zh ? "继续向东，下到浅驳栈桥" : "Follow the quay east to the shallow tender";
+                text = RpgUiLocalization.Get("m04.dock.hud.goal.tender");
             else
-                text = zh ? "到东面灯柱下核对铺位" : "Check the berths with the clerk by the eastern lantern";
+                text = RpgUiLocalization.Get("m04.dock.hud.goal.ledger");
             prompt.text = text;
         }
 

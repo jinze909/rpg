@@ -380,6 +380,27 @@ namespace Rpg.Tests.Editor
                     Is.LessThan(desk.GetActionButton(0).transform.GetSiblingIndex()));
                 Canvas deskCanvas = root.transform.Find("M02 harbor desk canvas").GetComponent<Canvas>();
                 RpgFrameCapture.CaptureWorldWithCanvas(world, deskCanvas, "m02-harbor-office-on-location");
+                if (SystemInfo.graphicsDeviceType != UnityEngine.Rendering.GraphicsDeviceType.Null)
+                {
+                    // Capture must not pin later CPU-side projections to the
+                    // photographed desk while the story moves to another location.
+                    Camera captureCamera = world.WorldCamera;
+                    Vector3 restoredPosition = captureCamera.transform.position;
+                    try
+                    {
+                        captureCamera.transform.position = restoredPosition + new Vector3(1.25f, -0.75f, 0f);
+                        Vector3 center = captureCamera.WorldToViewportPoint(
+                            captureCamera.transform.position + captureCamera.transform.forward * 5f);
+                        Assert.That(center.x, Is.EqualTo(0.5f).Within(0.002f),
+                            "Story capture must not retain a stale Pixel Perfect view matrix on X.");
+                        Assert.That(center.y, Is.EqualTo(0.5f).Within(0.002f),
+                            "Story capture must not retain a stale Pixel Perfect view matrix on Y.");
+                    }
+                    finally
+                    {
+                        captureCamera.transform.position = restoredPosition;
+                    }
+                }
                 // The old body preference is still available on desktop. For the controlled
                 // native A/B, render that preference at 320x800 on the same live UGUI canvas.
                 RpgFrameCapture.CaptureOverlayCanvasAt(deskCanvas,
@@ -1503,6 +1524,12 @@ namespace Rpg.Tests.Editor
         {
             Assert.That(pager.PageText.fontSize, Is.EqualTo(M02HarborDeskView.OnLocationPortraitTextSize));
             Assert.That(pager.PageText.fontSize, Is.GreaterThan(M02HarborDeskView.OnLocationTextSize));
+            CanvasScaler scaler = pager.PageText.canvas.GetComponent<CanvasScaler>();
+            float nativeScale = Mathf.Min(320f / scaler.referenceResolution.x, 800f / scaler.referenceResolution.y);
+            Assert.That(pager.PageText.resizeTextForBestFit, Is.False,
+                "Readability cannot depend on Best Fit silently shrinking a story page.");
+            Assert.That(pager.PageText.fontSize * nativeScale, Is.GreaterThanOrEqualTo(10f - 0.01f),
+                "Both locale paths must reach ten display pixels on the 320x800 reference.");
             Assert.That(pager.PageText.rectTransform.sizeDelta, Is.EqualTo(desktopSize));
             Assert.That(pager.PageText.rectTransform.anchoredPosition, Is.EqualTo(desktopPosition));
         }
@@ -1648,8 +1675,11 @@ namespace Rpg.Tests.Editor
                 Assert.That(pager.PageIndex, Is.EqualTo(i));
                 Assert.That(desk.LeaveButton.gameObject.activeSelf, Is.True,
                     "Leaving remains possible before the full conversation is read.");
-                read.Append(pager.CurrentPage);
                 Text body = pager.PageText;
+                Assert.That(body.gameObject.activeInHierarchy && body.enabled, Is.True);
+                Assert.That(body.text, Is.Not.Empty, "The revealed story page must actually be rendered.");
+                // Speaker pages put the name in the plate instead of the body.
+                read.Append(pager.CurrentPage);
                 Vector2 size = body.rectTransform.rect.size;
                 TextGenerationSettings settings = body.GetGenerationSettings(size);
                 settings.resizeTextForBestFit = false;

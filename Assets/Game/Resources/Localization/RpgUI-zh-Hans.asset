@@ -1602,6 +1602,4062 @@ MonoBehaviour:
     m_Localized: "选项后果：显示"
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955267731
+    m_Localized: "你的名字刻在石头上"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267732
+    m_Localized: "十二年后 · 临潮港纪念日"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267733
+    m_Localized: "白天。临潮港。海风里有人叫卖“英雄糖人”。孩子们排着队，摸石碑上刻的字，那一块已经摸得发亮。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267734
+    m_Localized: "临潮港 · 纪念日"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267735
+    m_Localized: "到碑前听点名"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267736
+    m_Localized: "小豆：“……桥……”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267737
+    m_Localized: "台下有人笑，孩子红了脸。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267738
+    m_Localized: "移动"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267739
+    m_Localized: "互动"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267740
+    m_Localized: "确认"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267741
+    m_Localized: "已到雕像旁：按互动键阅读碑文。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267742
+    m_Localized: "走近石碑，看看刻在石头上的名字。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267743
+    m_Localized: "观察石碑旁擦拭名字的老妇人。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267744
+    m_Localized: "走近纪念碑旁擦拭名字的老妇人。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267745
+    m_Localized: "已到高台旁：按互动键回应小豆忘掉的台词。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267746
+    m_Localized: "稍等，台上的小豆正背着词。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267747
+    m_Localized: "走近高台，小豆正在为人群表演。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267748
+    m_Localized: "石头被太阳晒得温热。上面刻着：\n“敌军火攻浮桥，第三旅死守桥头，全员殉国。”\n下面一行行是名字。你的名字也在其中，刻得很深，边上被孩子的手指磨圆了。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267749
+    m_Localized: "第三旅的石碑旁立着一尊雕像。石头上的你比你高，比你干净，下巴抬着，披风被雕成迎风的样子。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267750
+    m_Localized: "纪念碑 · 碑文"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267751
+    m_Localized: "小豆（背得很响）：“桥在我在！”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267752
+    m_Localized: "她擦的名字是“第三旅一营三班·郝烈”，一笔一画地擦，像是怕把字擦疼了。有人挤过来，她不争，只往旁边让了半步，等那人走了又继续擦。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267753
+    m_Localized: "碑旁的老妇人"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267754
+    m_Localized: "小豆张着嘴，木刀举在半空。台下有人笑，孩子红了脸，眼睛往台边找大人，台边没有人提她。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267755
+    m_Localized: "小豆 · 高台上"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267756
+    m_Localized: "你，站在碑前"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267757
+    m_Localized: "你往前挤了两步，压低声音朝台上说：“谁带了多余的绳子。”\n小豆愣了一下。她没有照着念，可是刀放下来了，脸也没那么红了。她冲你点点头，自己想起了后半段。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267758
+    m_Localized: "你绕开高台，从人群里挤出去，去找人。身后，台下的笑声还没停。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267759
+    m_Localized: "你留在原地。台上，孩子还举着木刀，眼睛往台边找。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267760
+    m_Localized: "小戏散场，人群往碑前聚拢。韩峤在念最后一页名单。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267761
+    m_Localized: "纪念广场"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267762
+    m_Localized: "返回标题界面？"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267763
+    m_Localized: "已暂停"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267764
+    m_Localized: "本场景尚未保存的进度将丢失。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267765
+    m_Localized: "准备好后可以继续。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267766
+    m_Localized: "取消"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267767
+    m_Localized: "继续游戏"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267768
+    m_Localized: "确认返回"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267769
+    m_Localized: "返回标题界面…"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267770
+    m_Localized: "音效：关闭"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267771
+    m_Localized: "音效：开启"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267772
+    m_Localized: "移动 {0}／左摇杆 · 互动 {1}／手柄 {2}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267773
+    m_Localized: "鼻子雕得太直了。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267774
+    m_Localized: "谁给挑的披风？我那会儿连被子都没有。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267775
+    m_Localized: "拆了吧。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267776
+    m_Localized: "这钱是谁捐的？"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267777
+    m_Localized: "你：“鼻子雕得太直了。”\n旁边一个卖糖人的听见了，回头看你一眼，没听懂，又转回去吆喝。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267778
+    m_Localized: "你：“谁给挑的披风？我那会儿连被子都没有。”\n排队的孩子抬头看看雕像，又看看你。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267779
+    m_Localized: "你：“拆了吧。”\n话被海风吹散了。孩子们还在排队摸碑。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267780
+    m_Localized: "你：“这钱是谁捐的？”\n没人回答。卖糖人吆喝得更响了。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267781
+    m_Localized: "上前提词：“谁带了多余的绳子。”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267782
+    m_Localized: "绕开，去找人"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267783
+    m_Localized: "留在原地"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267784
+    m_Localized: "西巷 · 铁盒"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267785
+    m_Localized: "傍晚，西巷。两边的屋檐几乎碰在一起，头顶只剩一条发红的天。\n巷子最里头是姜婶家。院里晒着洗净的粗布衣裳，屋里飘出面汤的味道，有葱，有一点猪油。\n你站在门前。手抬起来，又放下。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267786
+    m_Localized: "上前敲门"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267787
+    m_Localized: "你敲了三下。屋里的擀面声停了。\n门开了。姜婶手里还拿着擀面杖，看着你的脸，愣了很久。\n她慢慢弯下腰，把擀面杖轻轻放在地上，转身进屋，抱出一只铁盒，搁在院里的石桌上。\n小豆从门后探出头，身上还是那件太长的军服，袖子挽了三道。\n小豆（小声）：“{0}”\n姜婶没答她。她用围裙擦了擦铁盒的盖子，往你面前推了推。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267788
+    m_Localized: "打开铁盒"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267789
+    m_Localized: "盒盖有点锈，掀起来吱了一声。里面是十二年的抚恤单据，一年一沓，用麻绳捆着。旁边一个小布包，压着一张字条，字写得歪：“万一人回来要还。”\n你数了数。盒子里的数，远远不够十二年发下来的总数。\n姜婶：“十二年，抚恤一直发到我手里。我用这笔钱养大了小豆，让她上了学堂。每个月留出一点搁在盒子里……只是还差得远。”\n姜婶：“这钱你不来要，官府的账房也得算。你要是公开了活人身份，抚恤当月停发，前十二年的还得按律追缴。小豆下个月的学堂费，就断了。”\n姜婶：“你要是急着出海救人，盒子里这点现钱拿去买船票；要是想留在临潮做个没有名字的活人，婶子给你留碗饭。你定。”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267790
+    m_Localized: "用真名登记，追缴的账我扛"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267791
+    m_Localized: "暂不登记，钱留给小豆交学费"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267792
+    m_Localized: "铁盒先别动，去问“失踪归还”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267793
+    m_Localized: "今晚定不了，改天再来"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267794
+    m_Localized: "去码头货栈"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267795
+    m_Localized: "你：“我用自己的真名去登记。追缴的账我来扛，不能让你们祖孙俩替我担欺瞒官府的罪名。”\n姜婶叹了口气，把铁盒塞进你怀里。\n姜婶：“拿去吧。人活着回来，比刻在石头上强。”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267796
+    m_Localized: "你把铁盒合上，推了回去。\n你：“碑上那个人已经死了。这盒子你收好，留给小豆交学堂费。”\n姜婶愣了愣，眼圈发红。\n姜婶：“那你往后在街上走，把帽檐压低些。官府要是查实，这笔账还得算。你一直不去官署登记，韩大人那边的船也借不成。”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267797
+    m_Localized: "姜婶（往巷口看了一眼）：“今天那么多人回过头，你当心点。”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267798
+    m_Localized: "你把手按在铁盒的盖子上，没有打开，也没有推回去。\n你：“先别动铁盒。明天我去找韩峤谈，看能不能改登记成‘失踪归还’，这笔抚恤当成迟到的补偿，慢慢清算。”\n姜婶：“官面上的字哪那么容易改？你要走这条路，怕是得先拿到能跟韩大人讲条件的把柄。”\n她嘴上这么说，手却把盒盖轻轻合上，又把那张字条往里塞了塞，免得被风吹走。\n姜婶：“面要坨了。吃了再走。”\n你在院里吃了一碗面。小豆坐在门槛上，一直看你吃，看你左手护着碗沿。她没问，你也没解释。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267799
+    m_Localized: "你站起身，没有碰那只铁盒。\n姜婶：“想不好，就先回去睡一觉。盒子在这儿，跑不了。”\n你走出院门的时候，小豆还扒着门框看你。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267800
+    m_Localized: "祁雀：“第一条，借韩峤的船坞。船大，有官凭。船坞只认港务署的印：你恢复了活人户籍，自然能借；想按‘失踪归还’办，也得等那份文书盖了印。”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267801
+    m_Localized: "祁雀：“第二条，去海边滩涂找陆钧的旧部。他有护卫，矿营里还有线人。条件是船上得公开挂第三旅旧军旗，满海峡都看得见。”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267802
+    m_Localized: "祁雀：“第三条，走我的隐蔽商路，最不惹眼。可我的船小，一次只装得下十几个人。船工的薪水、修船的钱，照样得有人出。”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267803
+    m_Localized: "夜里，码头南侧货栈。麻袋和木箱堆到梁下，一股桐油和咸鱼的味道。梁上一盏灯晃着，满屋的影子都在动。\n祁雀坐在木箱上，端着一只歪嘴的粗陶杯喝茶，把手像一只耳朵。她抬头看你一眼，没有站起来。\n祁雀：“你欠我的钱可没跟着阵亡。”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267804
+    m_Localized: "祁雀放下茶杯，没再开玩笑。你把沈砾留在赤盐的事讲完，她一句话也没插，只在你说到“拆散转运”的时候，手指在膝盖上敲了一下。\n她打开点心匣子，拈起一块桂花糕，先递给你。\n祁雀：“先尝块糕，刚买的。——出海的事，我算过了。”\n你认识她太久了：她说到钱，或者要撒谎，总会先递吃的。她越肯定说“我算过了”，越可能根本没算完。\n祁雀：“我愿意出力。不过丑话说前头：船底还欠着船坞一笔修船钱，船工们等着发薪水，我还在攒钱立一块自己的远航商号招牌。友谊归友谊，我的船不能白跑。”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267805
+    m_Localized: "她跳下木箱，在桌上摊开海峡图，用茶杯压住一个角。\n祁雀：“眼下你想去赤盐，有三条路。哪条都还没谈下来，你挨个问。拒绝哪一条都有别的法子，只是代价要落在容量、隐蔽、钱和人情上。”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267806
+    m_Localized: "十二年了，你还留着那笔烂账？"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267807
+    m_Localized: "你这杯子比以前那个还难看。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267808
+    m_Localized: "沈砾还在赤盐矿，我需要一条船。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267809
+    m_Localized: "韩峤的船坞怎么说？"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267810
+    m_Localized: "陆钧的旧部呢？"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267811
+    m_Localized: "你自己的商路呢？"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267812
+    m_Localized: "临潮 · 祁雀的货栈"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267813
+    m_Localized: "接过桂花糕"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267814
+    m_Localized: "道声谢，走出货栈"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267815
+    m_Localized: "奶奶……这就是今天在广场上应声的那个人？"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267816
+    m_Localized: "奶奶……这就是今天在台下帮我提词的那个人？"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267817
+    m_Localized: "奶奶……这人是真的吗？"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267818
+    m_Localized: "石碑后的小屋"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267819
+    m_Localized: "继续"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267820
+    m_Localized: "夜里了。回西巷姜婶家歇下。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267821
+    m_Localized: "姜婶家院门。按 {0}／手柄 A 进去歇下。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267822
+    m_Localized: "沈砾还在码头石阶上坐着。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267823
+    m_Localized: "码头石阶。按 {0}／手柄 A 在沈砾身边坐下。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267824
+    m_Localized: "天亮了。码头告示栏前围了几个船工，在念一张新贴的告示。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267825
+    m_Localized: "告示栏。按 {0}／手柄 A 凑过去看。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267826
+    m_Localized: "姜婶家 · 天亮"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267827
+    m_Localized: "院里的灯熄了。你躺下，听着潮水，一直睡到天亮。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267828
+    m_Localized: "你走到院门口，又停下了。沈砾还一个人坐在码头的石阶上。收工的时候她说过：“陪我去码头坐会儿。”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267829
+    m_Localized: "继续"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267830
+    m_Localized: "长廊上排着办事的人：卖鱼的，领粮的，来问船期的。\n墙上贴着一张潮汐表，被人用指甲划出一道一道的记号。\n韩峤坐在桌后，一手压着粮册，一手拨算盘。见你进来，他没起身，从粮册底下抽出一份镜湾赎人文书，推到桌角，转过来让你看。\n纸角盖着两三个印。文书上说，赤盐矿主鲁斯正把部分战俘转记成“债工”，准备赶在监察船到达之前拆散转运。\n页边一行小字，是镜湾监察官伊蕾的批注：她能提供合法登岛的窗口，命令不了私人押运队。\n韩峤：“一船三十个人，单是备四天的面，就够我算一阵。船坞里有一条能用的船，可船坞只认港务署盖过印的身份文书。”\n韩峤：“我不能替所有人担保。我能替第一条船担保。”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267831
+    m_Localized: "\n韩峤：“名单上的人，有一半我对不上。”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267832
+    m_Localized: "\n你那份恢复户籍的呈文上，印泥还没干透。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267833
+    m_Localized: "\n恢复户籍的呈文还揣在你怀里，名字是用真名写的。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267834
+    m_Localized: "\n你告诉他，你答应过姜婶，暂不登记。\n韩峤把船坞的文书放回原处。\n韩峤：“那我先不给船坞发话。商船和旧部的护卫，你都还可以问。”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267835
+    m_Localized: "\n“要是我现在不想公开战死者的真名呢？”\n韩峤把算盘推到一边，看了你一会儿。\n韩峤：“申请我可以先收。你得给我一个批注的凭据，或者替我核一份移交名册。等我盖了印，船坞也认这份文书。”\n韩峤：“名单上的人，有一半我对不上。你替我核，核得准，申请的事就好说。”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267836
+    m_Localized: "你把呈文放到他桌上：“我决定用真名登记。姜婶那边的抚恤账，我来担。”\n韩峤看了你一眼，提起印，在呈文上按下去。\n韩峤：“好。官船坞的第一条船给你备着。船往哪儿开，你自己定。”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267837
+    m_Localized: "你说祁雀有条船，而且她已经算过了。\n韩峤抬头看了你一眼，手指在算盘边上敲了敲。\n韩峤：“祁雀的船贷，下个月初五到期。船还押在港务署，债权是我管的账。她没跟你说？”\n你没说话。她没告诉你。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267838
+    m_Localized: "你说陆钧的人也在找你，说能出护卫。\n韩峤：“陆钧的旧部？刀是真能使，矿营里也有他们的线人。”\n韩峤：“可他们要明着挂第三旅的旧军旗。旗子一升，看见的就不只是你我了。你自己掂量。”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267839
+    m_Localized: "你把那份赎人文书拿起来，折好，揣进怀里。\n韩峤：“伊蕾能开登岛的窗口，私人押运队可不听她的。名字核对了，人才赎得回来。”\n韩峤：“你替我核，核得准，别的事都好说。”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267840
+    m_Localized: "临潮港务署 · 船坞与旧账"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267841
+    m_Localized: "递上恢复户籍的呈文"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267842
+    m_Localized: "“祁雀说她有条船。”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267843
+    m_Localized: "“陆钧的人说能出护卫。”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267844
+    m_Localized: "答应替他核移交名单"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267845
+    m_Localized: "（已谈）"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267846
+    m_Localized: "离开港务署"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267847
+    m_Localized: "前厅的人散尽了，只有韩峤屋里还亮着灯。\n他从粮册上抬起眼，见是你，又低下头去。\n韩峤：“户籍的事，你自己拿了主意，我这儿不替你改。天黑了，早些回去歇着。”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267848
+    m_Localized: "他在申请上写了一行字，盖了印。印泥是红的，按得很重。\n韩峤：“这笔数先挂在港务署的账上。姜婶这十二年的抚恤，等会盟前后再一并清算。”\n韩峤：“拿给船坞看，他们就给你备船。”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267849
+    m_Localized: "你把申请递过去：“把我登记为失踪归还。姜婶那十二年的抚恤，慢慢清算。”\n韩峤把申请压在镇纸底下，没有提笔。\n韩峤：“申请我收着，等条件成熟再说。没有能批注的凭据，名单你也没答应替我核，我拿什么批？”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267850
+    m_Localized: "你把战报底稿的副本放在桌上，摊开，署名朝着他：“把我登记为失踪归还。姜婶那十二年的抚恤，作为迟到的补偿，慢慢清算。”\n韩峤低头，看见自己的署名。\n他没有去拿那张纸，也没有把它推开。屋里很静，能听见外面的潮水一层一层往石阶上爬。\n他沉默了片刻，片刻比你想的长。\n韩峤：“……可以。”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267851
+    m_Localized: "你把申请递过去：“把我登记为失踪归还。姜婶那十二年的抚恤，慢慢清算。”\n韩峤翻开先前给你看的那份移交名册，按在申请旁边。\n韩峤：“那份名单就托你核了。”\n他看了你一会儿，把笔蘸饱了墨。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267852
+    m_Localized: "天已经暗了。长廊上的人散得差不多，只有韩峤的屋里还亮着灯。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267853
+    m_Localized: "\n战报底稿的副本揣在你怀里，纸角硌着胸口。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267854
+    m_Localized: "\n那份赎人文书还折在你怀里。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267855
+    m_Localized: "\n你两手空空，只带着一句话来。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267856
+    m_Localized: "\n韩峤从粮册上抬起头。\n韩峤：“这么晚了，还有事？”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267857
+    m_Localized: "港务署前厅 · 亮着的灯"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267858
+    m_Localized: "“把我登记为失踪归还。”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267859
+    m_Localized: "看他批注、盖印"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267860
+    m_Localized: "离开港务署"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267861
+    m_Localized: "临潮渡口仓库挨着水，木墙被潮气泡得发黑。\n守桥老人坐在门口石阶上，膝上搭着一条旧毯子，脚边的铁桶里泡着几根缆绳。那一夜他随撤走的人过了河，水退后从下游捞起一截白水渡的断缆，一直留在这间仓库里。\n守桥老人（拿钥匙开门）：“都在里头了。十二年没几个人来翻过。”\n门轴吱呀一声。灰在光柱里慢慢转。最里面，一截粗缆盘在木架上，像一条睡着的蛇。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267862
+    m_Localized: "港务署旧档案室在署后的偏房，窗户钉死了一半。\n架子一直顶到房梁，卷宗按年份码着。管档案的老吏把灯交给你，自己坐到门口打起盹来。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267863
+    m_Localized: "灯芯烧短了一截。门口的老吏打了个哈欠，攥着钥匙串等你出来。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267864
+    m_Localized: "你蹲下身，把缆头拉到光底下。麻和铁丝绞在一起，断口朝着你。\n切面平直，没有焦痕，每一股麻丝都齐齐断在同一个地方。像是重型工兵刀留下的。\n你想起一个人蹲在缆桩边，把切下来的那截扔给你看。磨断的、烧断的，口子都是毛的。只有刀切的口子是平的。\n你的手在缆头上停了一会儿。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267865
+    m_Localized: "老人从架子底下拖出一只木匣，里面是一本发霉的记录册，封皮用麻绳缝过。\n你一页一页往前翻，翻到十二年前冬月的那一夜。那一页上只有一行旧字，墨色比别的页深：\n“三更，工兵队，持总帅令。”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267866
+    m_Localized: "你问他，那天夜里的三声钟是怎么回事。\n老人没有马上回答。他看着门外的水面，一只空船在桩上轻轻地碰。\n守桥老人：“那夜的三声钟不是报时，是工兵队的信号。第三声钟一落，桥头那边刀就下去了。”\n守桥老人：“这不是敌军火攻，是有计划的断桥。”\n你没有数。可你的手指在膝盖上动了三下。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267867
+    m_Localized: "你顺着年份往回找。十二年前那一格最满，纸被翻得起了卷。在一沓抚恤名册底下，你翻到了白水渡战报的底稿副本。\n“敌军火攻浮桥，第三旅死守桥头，全员殉国。”和石碑上一字不差。可这一页有几处刮过纸，又重新写上。\n右下角的署名是：韩峤。\n你把副本叠好，揣进怀里。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267868
+    m_Localized: "白水渡 · 断桥旧证"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267869
+    m_Localized: "检查那截断缆"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267870
+    m_Localized: "翻看老人的记录册"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267871
+    m_Localized: "“那夜的三声钟是怎么回事？”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267872
+    m_Localized: "（已查）"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267873
+    m_Localized: "调阅战报底稿"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267874
+    m_Localized: "去港务署旧档案室"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267875
+    m_Localized: "继续到港务署旧档案室"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267876
+    m_Localized: "离开档案室"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267877
+    m_Localized: "调查结束"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267878
+    m_Localized: "夜里，码头货栈。木箱一直码到房梁，空气里有股桐油味。\n祁雀正从点心匣里拈出一块桂花糕，要再递给你。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267879
+    m_Localized: "你没接。你提起韩峤手里的船贷。\n祁雀（手停在半空）：“……韩峤那个嘴快的。是，船还押在他管的账下。”\n祁雀（叹了口气）：“我没告诉你，是怕你知道我连船契都没赎干净，嫌我拖后腿，去找别人。”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267880
+    m_Localized: "她把那块桂花糕放回匣子里，想了想，又拿出来，自己咬了一口。\n她把海图摊在木箱上，用两只丑杯子压住两角。\n祁雀：“我说过要帮你去赤盐，这话算数。”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267881
+    m_Localized: "祁雀把桂花糕塞进你手里，直接把海图摊在木箱上，用两只丑杯子压住两角。\n祁雀：“我说过要帮你去赤盐，这话算数。”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267882
+    m_Localized: "她的指尖按在海图上赤盐那个点，没抬头。\n祁雀：“你去海边见见陆钧，或者去镇上转转。等你想好走哪条渠道，随时来码头找我。”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267883
+    m_Localized: "你走到门口，回头看她。\n她正对着海图，手指在赤盐那个点上来回地划，嘴里念念有词，像是在算一笔怎么也算不平的账。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267884
+    m_Localized: "码头货栈 · 祁雀的实话"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267885
+    m_Localized: "不接，提起船贷"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267886
+    m_Localized: "走到她身边"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267887
+    m_Localized: "听她说完"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267888
+    m_Localized: "看她摊开海图"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267889
+    m_Localized: "接下桂花糕，看海图"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267890
+    m_Localized: "道声晚安，去海边见陆钧"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267891
+    m_Localized: "断缆切口"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267892
+    m_Localized: "守桥旧记录"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267893
+    m_Localized: "三声钟信号"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267894
+    m_Localized: "战报草稿"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267895
+    m_Localized: "我来问桥。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267896
+    m_Localized: "你念的那些名字，有我的。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267897
+    m_Localized: "我需要一条船。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267898
+    m_Localized: "你该说的。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267899
+    m_Localized: "你替他们决定了。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267900
+    m_Localized: "（沉默）"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267901
+    m_Localized: "我不会告诉他们。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267902
+    m_Localized: "我还没决定。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267903
+    m_Localized: "我不能答应你。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267904
+    m_Localized: "挂旧军旗，接他的护卫"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267905
+    m_Localized: "谢绝旗号，走祁雀的小船"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267906
+    m_Localized: "坐韩峤的官船（须已盖印）"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267907
+    m_Localized: "只拿潮道图，配官船（须已盖印）"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267908
+    m_Localized: "只拿潮道图，另找民船"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267909
+    m_Localized: "营地边上一顶破帐篷里，矿区线人摊开一张手画的潮道图，用炭条标出几处暗礁，和一处退潮才露出的石滩。\n线人：“从这儿上岸，民船也走得通。退潮那一个时辰，石滩上没人守。”\n你把图抄了一份，又把他说的换班时辰记在背面。\n线人：“图归图，船归船。船、铺位、登记，你还得到码头上一样样落实。”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267910
+    m_Localized: "傍晚，滩涂。不到两百个旧兵列着队，穿的是渔夫的短褂、脚夫的坎肩，袖口都缝着同一条洗白的蓝布。\n木桌边，陆钧替缺腿的老兵付医费。他没看欠条，一边数钱，一边念出老兵全家的名字：老伴、两个儿子、刚会走路的孙女。\n一个身上带着刨花味的旧兵把钱袋放在木箱上，低声说：“给弟兄们的。军服……我不穿了。”\n陆钧：“路上慢点。”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267911
+    m_Localized: "天色暗下来。陆钧回到队前，翻开一本书脊缠着布条的旧册子。他没有低头看。他记得。\n陆钧：“第三旅，一营。赵得福。”\n有人：“在。”\n陆钧：“钱满仓。”\n没有人答。他停了一拍。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267912
+    m_Localized: "陆钧：“钱满仓。”\n还是没有人答。远处，海浪翻了一下。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267913
+    m_Localized: "陆钧：“钱满仓。”\n三遍。没有人答。他在册子上轻轻点了一下，没有划，接着念下一个。\n你旁边的老兵压低了声音。\n老兵：“每晚三十个，不论生死。念完一整本要三十七个晚上。他念了好几遍了。”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267914
+    m_Localized: "点名结束，队散了。有人去收网，有人去生火。陆钧把册子合上，用布条重新缠好，朝你走来。\n陆钧：“你来得比我预想的早。”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267915
+    m_Localized: "陆钧：“你问。”\n你：“桥是谁断的？”\n陆钧：“总帅令。三更。工兵队。”\n他没有躲开你的眼睛。\n陆钧：“那天晚上我接到命令，第三旅不撤。三更断桥，不能告诉任何人。我是旅正，我接了。”\n陆钧：“桥这头一万四千，桥那头一千一百。我说了，防线天亮前就会散在黑里，一千一百人死在黑里。我没说，天亮以后，还有人排队投降。”\n陆钧：“我用他们的不知道，换了他们的命。”\n海风把他袖口的蓝布吹了起来。\n陆钧：“这个选择，我十二年没睡好。”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267916
+    m_Localized: "陆钧：“对。我每晚都在想这句话。你让我现在去说，他们会问我，为什么现在才说，我答不上来。”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267917
+    m_Localized: "陆钧：“是。”\n他停了一下。远处有人在喊开饭，他没有回头。\n陆钧：“我到现在还在替他们决定，你看出来了。”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267918
+    m_Localized: "你没有说话。他等了很久，没有开口，也没有催你。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267919
+    m_Localized: "\n火堆在不远处烧起来了，有人在锅里煮鱼。陆钧背对着火光，脸在暗处。\n陆钧：“有件事，我想请你。他们的家人，以为自己的儿子是死守桥头的英雄。你拿走这个，他们什么都不剩。”\n陆钧：“别告诉他们。”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267920
+    m_Localized: "陆钧：“谢谢。”\n他停了一下。\n陆钧：“你什么也不欠我。”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267921
+    m_Localized: "陆钧：“好。决定了告诉我一声。我不拦你。”\n他把册子夹在胳膊底下，像是这件事已经谈完了。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267922
+    m_Localized: "陆钧：“那我也不拦你。”\n他把册子递过来，让你看了一眼。\n陆钧：“如果你决定说，先想想每一个名字后面站着几个人。”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267923
+    m_Localized: "陆钧把册子翻到你的名字。\n陆钧：“我没划。你要我划，也得你自己说。”\n他让册子停在那一页。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267924
+    m_Localized: "陆钧用指尖在潮道图上划了一道。\n陆钧：“这条水道有人认路。要我出护卫，条件先说在前头。旧事等你愿意问，再来找我。”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267925
+    m_Localized: "陆钧没有再提旧事。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267926
+    m_Localized: "\n陆钧把一面叠好的旧军旗放在木桌上，没有打开。旗角露出一截褪了色的边。\n陆钧：“挂上这面旗，我出护卫和线人。不挂，潮道图你照样拿去，配祁雀的船或别的船都行。官船认港务署的印。船的事，你自己挑。”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267927
+    m_Localized: "陆钧点了点头，把旗推到你手边。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267928
+    m_Localized: "陆钧点了点头，把旗收回去，和册子一起夹在胳膊底下。\n陆钧：“雾大的时候，听她的。”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267929
+    m_Localized: "陆钧点了点头，把旗收回去，和册子一起夹在胳膊底下。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267930
+    m_Localized: "\n你往回走。滩涂上的泥很软，潮水开始往回涨，刚才列队的地方漫上了一层薄薄的水，映着火光。\n身后火堆边有人喊谁去添柴，那人答了一声“在”，大家都笑了。\n船、掌舵的人和舱位，还得到码头边上一样样落实。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267931
+    m_Localized: "破帐篷 · 矿区线人"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267932
+    m_Localized: "海边旧营 · 陆钧的名册"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267933
+    m_Localized: "回到点名"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267934
+    m_Localized: "继续听点名"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267935
+    m_Localized: "听完点名，向陆钧走去"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267936
+    m_Localized: "询问矿区线人"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267937
+    m_Localized: "去东边破帐篷找矿区线人"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267938
+    m_Localized: "你蹲下来，和她一样高。\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267939
+    m_Localized: "小豆（低头看看糖人）：“你那天帮我提词，提的那一句原来是你自己喊的？‘谁带了多余的绳子’，那听着不像大将军说的话呀。”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267940
+    m_Localized: "小豆（愣了一下）：“……‘谁带了多余的绳子’？那听着不像大将军说的话呀。”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267941
+    m_Localized: "\n你说：“是不像。那天最后三个掉队的人已经过了桥，主缆还绷着。我们得找根绳子稳住主缆，让桥再撑一会儿。”\n小豆想了很久，把糖人的油纸又包好，包得很仔细。\n小豆（点点头）：“那我记住了。等我长大一点，我就照这句演。”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267942
+    m_Localized: "出发前夜，栈桥边飘着杂鱼汤的味道。阿鸢抱着少了一根弦的旧琴，唱着一首没人知道原词的歌。\n街口有人在喊你。小豆从街口跑来，在栈桥的木板上滑了一下，又站稳了。她双手捧着一个油纸包，举到你面前。\n小豆：“我奶奶让我给你送来。她说坐船的人嘴里苦，吃点甜的。”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267943
+    m_Localized: "你揭开油纸一角。糖人披着披风，举着一把刀，站在一截桥上，和广场上卖的一模一样。\n小豆（仰起脸）：“那句‘桥在我在’，我今天练了二十遍，再也不会忘词了！”\n她挺了挺胸，等你夸她。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267944
+    m_Localized: "你说：“背得好。替我谢谢姜婶，回去早点睡。”\n小豆用力点头，祝你一路顺风，抱着糖人蹦蹦跳跳地跑回了西巷。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267945
+    m_Localized: "她跑到街口，又回头冲你挥了挥手。你把糖人收进怀里。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267946
+    m_Localized: "其实那天我喊的是“谁带了多余的绳子”。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267947
+    m_Localized: "背得好。替我谢谢姜婶。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267948
+    m_Localized: "出航前 · 小豆的糖人"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267949
+    m_Localized: "接过糖人，听小豆说"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267950
+    m_Localized: "向小豆道别"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267951
+    m_Localized: "去码头找祁雀；要看账册或出发，回姜婶家院门。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267952
+    m_Localized: "祁雀的货栈。按 {0}／手柄 A 进去排床位表。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267953
+    m_Localized: "姜婶家院门。按 {0}／手柄 A 翻开名册，也可以从那里出发。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267954
+    m_Localized: "这杯子确实丑得让人睡不着。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267955
+    m_Localized: "回来你得给我换个好看的。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267956
+    m_Localized: "船贷的事回来一起平。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267957
+    m_Localized: "聚餐散了，栈桥上只剩几盏风灯。你和祁雀并排坐在靠岸的甲板边，脚悬在水面上。船身贴着桩子轻轻地磨。\n祁雀搬出一只小木箱，掀开盖子。稻草里躺着她从各个港口收来的杯子：歪嘴的，裂口的，釉色像隔夜粥的。\n她挑来挑去，挑出最丑的一只：缺了个口子的黑泥杯，杯身上还留着指印。她把它推到你面前。\n祁雀：“出海带着。丑到你想活着回来换掉它。”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267958
+    m_Localized: "你把杯子拿起来，在手里转了一圈。缺口正好在你嘴唇要碰的地方。\n祁雀抱着膝盖，等你开口。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267959
+    m_Localized: "你说：“这杯子确实丑得让人睡不着。”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267960
+    m_Localized: "你说：“等我把沈砾带回来，你得给我换个好看的。”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267961
+    m_Localized: "你说：“船贷的事，等这趟回来一起平。”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267962
+    m_Localized: "\n祁雀（晃了晃自己手里的茶杯）：“少替我操心。我的商号招牌名字我都想好了，等跑完这一趟，我去刻个印章。你只要别在半道上把命丢了，就算帮我省钱了。”\n你把杯子装进随船的包里，和抄来的潮道图放在一起。她扣上木箱，拍了拍，像拍一只睡着的猫。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267963
+    m_Localized: "你把杯子轻轻推回去，谢过祁雀。\n祁雀（把杯子塞回稻草里）：“行，我替你留着。雾里认船，就用咱们约好的那盏普通信号灯。”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267964
+    m_Localized: "聚餐散了，祁雀一直没有露面。没有木箱，也没有杯子。\n雾里认船，只能靠事先约好的那盏普通信号灯了。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267965
+    m_Localized: "黑泥杯躺在包里，挨着潮道图。你起身，回去准备启航。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267966
+    m_Localized: "杯子留在祁雀的木箱里。你起身，回去准备启航。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267967
+    m_Localized: "码头的灯一盏一盏暗下去。你起身，回去准备启航。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267968
+    m_Localized: "出航前 · 祁雀的丑杯子"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267969
+    m_Localized: "谢谢你，我还是不收了。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267970
+    m_Localized: "看看那只杯子"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267971
+    m_Localized: "继续出航准备"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267972
+    m_Localized: "临潮码头　　启航准备 {0}/2"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267973
+    m_Localized: "阿鸢：“舵我来掌，船上还有两个船工。浅驳拴在东边，你去看一眼。”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267974
+    m_Localized: "浅驳轻轻碰着桩子，吃水浅得能贴着礁过去。舷边夹着一封信：赤盐外港有人接应。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267975
+    m_Localized: "向阿鸢核实船况与船员"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267976
+    m_Localized: "核实浅水驳船与接应书信"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267977
+    m_Localized: "与港吏核对许可与铺位"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267978
+    m_Localized: "沿码头向东，到西栈桥找阿鸢"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267979
+    m_Localized: "继续向东，下到浅驳栈桥"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267980
+    m_Localized: "到东面灯柱下核对铺位"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267981
+    m_Localized: "读完清单"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267982
+    m_Localized: "继续核对"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267983
+    m_Localized: "临潮港 · 黎明的两份善意"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267984
+    m_Localized: "临潮港 · 核对实际航路"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267985
+    m_Localized: "临潮港 · 拔锚前的核验"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267986
+    m_Localized: "黎明拔锚前。雾从海上漫过来，码头的灯一盏一盏变成模糊的光团。\n韩峤的随从赶着一辆板车来了，车上几只补给箱，盖着真实的民用航次印记，红印很新。\n随从：“大人交代：当年在白水渡，是你把他从水里拖上来的。”\n箱子就是箱子，不是船。\n陆钧的联络人站在岸边，等你走到跳板口才开口。\n陆钧的联络人：“人带回来，总要有归属。”\n他说完就走了，袖口那条蓝布在雾里一闪。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267987
+    m_Localized: "雾里，绞盘吱吱地转。拔锚前，还得沿着码头走一圈，亲眼看过：船体、领航的人、已经上船的船工、吃水、浅水接驳艇、外港约好的接应、能空出来的铺位。\n铺位先给要接的人留着，至少留出一个。\n没点清之前，缆就还拴在桩上。没亲眼见到的，只能记在岸上的单子里。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267988
+    m_Localized: "陆钧答应的护卫和公开旗号，到了码头上，得变成一条看得见的船。\n你沿着栈桥找过去：护航船在不在，领航的是谁，船上到了几个人，旗号是不是真批了下来。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267989
+    m_Localized: "祁雀在跳板上冲你招手。领航船是她的船，船底刚补过；阿鸢蹲在舵边理缆绳，船尾拖着一条浅水接驳艇。\n祁雀：“走我的商路，可不等于我本人也跟着上船。我另算钱。”\n阿鸢头也不抬，只是笑。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267990
+    m_Localized: "韩峤答应过第一条船。官船算不算你的，要看官署的登记盖没盖章，船工到没到。\n那几只补给箱码在栈桥边，红印很新。箱子再多，也拼不成一条船。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267991
+    m_Localized: "这趟走的是含官船的混合航路：哪一条是底船，哪几条是护卫，得一条一条分开记。\n官署的章盖没盖，你要亲眼看。民船是民船，官船是官船，账上不能混成一条。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267992
+    m_Localized: "这趟走的是民船的混合航路。先找到真正扛这一趟的那条民船和她的领航人，再去点护卫、接驳艇和舱位。\n说好的船，得先看见它拴在码头上。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267993
+    m_Localized: "名册对账 · 核对返乡人员"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267994
+    m_Localized: "上一条"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267995
+    m_Localized: "下一条"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267996
+    m_Localized: "确认码头实到"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267997
+    m_Localized: "更正阵亡名册"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267998
+    m_Localized: "登记占铺位"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267999
+    m_Localized: "撤销放弃"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268000
+    m_Localized: "取消占铺位"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268001
+    m_Localized: "登记放弃本趟"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268002
+    m_Localized: "完成本轮对账"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268003
+    m_Localized: "返回准备"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268004
+    m_Localized: "名册总计：{0}；码头已核：{1}；尚未占铺位：{2}；已占铺位：{3}/{4}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268005
+    m_Localized: "放弃本趟：{0}；待更正阵亡差异：{1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268006
+    m_Localized: "铺位不足：请先取消 {0} 个占位，再完成对账。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268007
+    m_Localized: "铺位不足：请先取消 {0} 个占位，再完成对账。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268008
+    m_Localized: "当前条目 ({0}/{1}): {2}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268009
+    m_Localized: "状态：{0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268010
+    m_Localized: "当前名册暂无可核对条目。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268011
+    m_Localized: "差异：这个名字还记在阵亡名册上，人却站在码头。先更正名册，才能预约铺位或合上账本。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268012
+    m_Localized: "原列阵亡名册"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268013
+    m_Localized: "赎回待核实"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268014
+    m_Localized: "码头已核实"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268015
+    m_Localized: "放弃本趟出航"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268016
+    m_Localized: "已登记铺位"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268017
+    m_Localized: "启航前 · 船位与接应核验"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268018
+    m_Localized: "准备已确认"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268019
+    m_Localized: "确认准备齐全"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268020
+    m_Localized: "返回准备"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268021
+    m_Localized: "实际核对的铺位：{0}；计划预留的救援舱位：{1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268022
+    m_Localized: "船只：{0}；领航：{1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268023
+    m_Localized: "船员：{0}；接驳：{1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268024
+    m_Localized: "登岸接应：{0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268025
+    m_Localized: "船只：{0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268026
+    m_Localized: "领航：{0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268027
+    m_Localized: "接驳：{0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268028
+    m_Localized: "船员：{0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268029
+    m_Localized: "本航次启航准备已经确认，账本合上了。缆还拴在桩上，船还没有离岸。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268030
+    m_Localized: "船和登岸的接应一格一格都对上了。可以合上账本，确认这份安排。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268031
+    m_Localized: "吃水：已核查"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268032
+    m_Localized: "官署登记：已盖印"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268033
+    m_Localized: "公开护航旗：已接受"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268034
+    m_Localized: "还不能开船。账上还有这几件没落实："
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268035
+    m_Localized: "已经核实的准备："
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268036
+    m_Localized: "尚无核实的船只"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268037
+    m_Localized: "缺少确认的领航人"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268038
+    m_Localized: "尚未安排船员"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268039
+    m_Localized: "尚未检查船只吃水"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268040
+    m_Localized: "缺少浅滩接驳艇"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268041
+    m_Localized: "尚无指定登岸接应"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268042
+    m_Localized: "先确定本航次要预留的救援舱位"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268043
+    m_Localized: "已核实铺位不足"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268044
+    m_Localized: "官方航路缺少有效的登记批准"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268045
+    m_Localized: "陆钧的公开护航旗尚未确认"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268046
+    m_Localized: "临潮港 · 松缆拔锚"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268047
+    m_Localized: "继续听雾航程"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268048
+    m_Localized: "松缆，正式出航"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268049
+    m_Localized: "本趟航路：{0}。\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268050
+    m_Localized: "船工解开最后一根缆，扔上甲板。缆头在木板上弹了一下，你下意识地低头看了一眼它的断口。是解开的，不是断的。\n船帆升起，船已离岸，驶进茫茫雾海。码头和石碑都看不见了。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268051
+    m_Localized: "领航船都点过了：船员 {0} 人，可用铺位 {1} 个，给要接的人留出 {2} 个。\n船还拴在码头上。船工攥着最后一根缆，等你点头。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268052
+    m_Localized: "船还没点过，船体和接应都没人核实。凭一句答应，缆绳松不得。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268053
+    m_Localized: "陆钧护航"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268054
+    m_Localized: "祁雀商路"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268055
+    m_Localized: "韩峤官船"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268056
+    m_Localized: "官船混合航路"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268057
+    m_Localized: "民船混合航路"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268058
+    m_Localized: "浅水驳船实际到港"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268059
+    m_Localized: "已到港"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268060
+    m_Localized: "尚未到港"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268061
+    m_Localized: "外港接应人实际接头"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268062
+    m_Localized: "已接头"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268063
+    m_Localized: "尚未接上"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268064
+    m_Localized: "确认本次实到记录"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268065
+    m_Localized: "赤盐外港 · {0}实到核对"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268066
+    m_Localized: "实际抵达船员（最多 {0}）"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268067
+    m_Localized: "当前可用救援舱位（最多 {0}）"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268068
+    m_Localized: "已核对实到 {0} 人；当前可用救援舱位 {1}。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268069
+    m_Localized: "雾在天亮前散了，盐滩白得晃眼。站在跳板上一条一条地核：到了的才算数，没到的先记着。驳船和接应没碰头，舱位就还是 0。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268070
+    m_Localized: "先数一数码头上真到了几个船工。出发时的人数不作数。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268071
+    m_Localized: "驳船和接应还没一起到：能用来接人的舱位，眼下是 0。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268072
+    m_Localized: "陆钧护航"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268073
+    m_Localized: "祁雀商路"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268074
+    m_Localized: "韩峤官船"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268075
+    m_Localized: "官船混合航路"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268076
+    m_Localized: "民船混合航路"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268077
+    m_Localized: "地标日志"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268078
+    m_Localized: "返回码头"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268079
+    m_Localized: "系紧船头缆"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268080
+    m_Localized: "船头在往外漂。去西边的缆桩旁。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268081
+    m_Localized: "给退潮留出余绳"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268082
+    m_Localized: "船头稳了。带着船尾缆去东桩。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268083
+    m_Localized: "在地标日志里选一个去处，跟随右上角的指引。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268084
+    m_Localized: "离开盐市"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268085
+    m_Localized: "返回外港"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268086
+    m_Localized: "继续听"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268087
+    m_Localized: "赤盐外港 · 修船摊"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268088
+    m_Localized: "赤盐外港 · 雾的传闻"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268089
+    m_Localized: "赤盐盐市 · 摊位前"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268090
+    m_Localized: "修船摊在堤岸尽头。两个矿工蹲在一条翻过来的小艇边上，正跟一颗螺母较劲。\n矿工甲：“把‘税务官’递我！这螺母锈死了，不敲两下不听话！”\n矿工乙：“你手边那把是‘监察员’，漏油的！”\n你停住了脚步。这两个外号，你在很多个很黑的晚上，听一个人一边修东西一边骂过。\n矿工乙：“沈工今早点过这一班的工具。她让咱们收工把漏油的这把送到泵房去。”\n今早。她还在点工具，还在带修理班，还在嫌一把扳手漏油。她还活着，而且很忙。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268091
+    m_Localized: "你沿着堤岸往东南走。几个渔民蹲在堤边补网，其中一个把你叫住了。\n渔民：“别往那边去。那片雾里有人叫名字，应了就回不来。这三个月里，已经有三条船撞礁。”\n东南的海上贴着一片雾，像一块没有拧干的布。是真是假没人说得清，渔民们只是背对着它补网。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268092
+    m_Localized: "盐市里有人开始收摊。你在一个摊子前买干粮，顺口问摊主往内营的水路怎么走。\n她抬头看清了你的脸。手里的秤杆停住了，秤砣荡了两下，碰在秤杆上。\n矿工家属（声音发颤）：“你就是那个逃出去的？我爹那个月只吃半碗。”\n你说：“哪个月？那个月营里——”\n她已经低下头，把称好的干粮推到你面前，没要你的钱，转身去照看摊子另一头的客人，再也没看你一眼。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268093
+    m_Localized: "赤盐外港 · 八封家书"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268094
+    m_Localized: "给我吧，我按名字找。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268095
+    m_Localized: "这趟我带不了，别让人家白等。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268096
+    m_Localized: "打开信包看看"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268097
+    m_Localized: "确认本次选择"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268098
+    m_Localized: "码头的石阶上坐着一个瑟兰老头，脚边放着一只褪了色的布包。他专替两岸的家属传信。\n他听说你要进矿营，眯着眼打量了你一会儿，从布包里取出一叠用麻绳捆着的信。\n瑟兰老头：“八封。都是给营里的人的。我进不去，你进得去。”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268099
+    m_Localized: "你说：“这趟我带不了，别让人家白等。”\n老头点点头，把信包收回布包里。\n瑟兰老头：“那我再等下一班船。”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268100
+    m_Localized: "你伸手接了过来。信包不重，可老头的手在上面多按了一下才松开。\n你把信塞进贴身的口袋。八封信，还没有送达任何人。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268101
+    m_Localized: "\n你坐在石阶上，把信一封一封翻过去。\n第一封很薄，拆开只有一张纸，只写了一句：“我把门槛修好了。”\n第二封是一整页密密麻麻的家用账目，一笔挨着一笔，字挤得几乎看不清。\n第三封没有字，是一张小孩画的画。线条歪歪扭扭，颜色涂出了边。\n其余五封也各写着家常。你把它们按原样折好，用麻绳重新捆起来。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268102
+    m_Localized: "翻看绳圈里的借条"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268103
+    m_Localized: "夜班船漏水了。绳圈里露出半张借条。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268104
+    m_Localized: "解下渔网里的木牌"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268105
+    m_Localized: "雾里有人喊娘。岸上的湿网里挂着一块木牌。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268106
+    m_Localized: "借条上写着，借走「税务官」拧螺母。\n底下补了一句，「监察员」还漏油，千万别拿错。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268107
+    m_Localized: "木牌上刻着，娘，雾里我绝不喊你。\n听桨敲船帮，两短一长。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268108
+    m_Localized: "拿木箱里的干扳手"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268109
+    m_Localized: "油顺着袖口流到了胳肢窝。好个「监察员」。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268110
+    m_Localized: "拿桶边油亮的扳手"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268111
+    m_Localized: "向两短一长的桨声抛缆"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268112
+    m_Localized: "雾把你的「接住」原样喊了回来。缆绳空空的。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268113
+    m_Localized: "朝喊「娘」的地方抛缆"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268114
+    m_Localized: "找不到这班船的记录，先走陆路吧。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268115
+    m_Localized: "小艇送了修船匠。渔妇还在等下一班。\n可从日志的灯标页回修船摊。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268116
+    m_Localized: "小艇送了渔妇。修船匠还在等下一班。\n可从日志的灯标页回防波堤。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268117
+    m_Localized: "缆绳稳了。退潮前只够送一趟。\n西灯边的修船匠要救夜班船，东灯边的渔妇在找儿子。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268118
+    m_Localized: "「再晚，夜班那帮人又得睡在工棚里。」\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268119
+    m_Localized: "送他去修船摊，渔妇得等下一潮"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268120
+    m_Localized: "「雾里有个声音一直叫我娘。」\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268121
+    m_Localized: "送她去防波堤，修船匠得等下一潮"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268122
+    m_Localized: "「税务官」拧紧了最后一颗螺母。夜班船开了。\n船尾有人喊，给我留口热饭！"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268123
+    m_Localized: "找到了「税务官」。漏水的船还得等修船匠。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268124
+    m_Localized: "儿子攥着绳上了岸。娘俩谁也没说话。\n雾里又喊了一声，娘。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268125
+    m_Localized: "有人接住了缆绳。你敲了两短一长，对面也敲了一遍。\n他还在等岸上有人认出这个暗号。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268126
+    m_Localized: "赤盐矿营侦察 · {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268127
+    m_Localized: "押运处"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268128
+    m_Localized: "看守与巡逻艇"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268129
+    m_Localized: "物资账与盐箱"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268130
+    m_Localized: "矿道与主排水泵"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268131
+    m_Localized: "押运处的木板上钉着下一班的押运时刻，旁边一张公文：监察登岛核验，可分批放行。\n押运处的老兵：“伊蕾那份副本要是递得上去，人能一批一批合法地走。就是慢。船在港里多停一天，补给的账就多滚一天。”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268132
+    m_Localized: "你蹲在盐堆后面数。巡逻艇的灯贴着水面扫过石堤，扫过栈桥，又扫回来。\n煎鱼的老头（压低嗓子）：“二十分钟一趟，准得很。东头那个看守爱吃我的鱼。”\n煎鱼的老头：“真要硬抢栈桥，先把不打仗的人藏好。码头打烂了，可是要人修的。”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268133
+    m_Localized: "物资账一页一页翻过去：口粮单价，损耗，盐箱的装运单。夜里的货单从来没人细看。\n一个瘦小的少年：“盐箱我钻过，能藏一个人，腿得蜷着。”\n押运处的老兵：“货给人让了位，这一趟的运费就没了。好处是主泵不用停。”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268134
+    m_Localized: "你们沿着矿道往下走，脚下的水越来越深。一个瘦小的少年指着一段石壁说，这儿夜里漏水。\n一个泵工：“主泵要是没准备就停，下层五百人，三天水漫。真要停，得先把人引到上层，教会接手的人，接通手摇备用泵。那样才能停三个小时。”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268135
+    m_Localized: "记下这条线索"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268136
+    m_Localized: "动身执行夜撤"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268137
+    m_Localized: "你把船一样一样报给她：{0}船员到了 {1} 人。领航船到了，可用的接应舱位还没落实。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268138
+    m_Localized: "你把船和舱位一样一样报给她：{0}船员到了 {1} 人，接驳艇和接应都会合了，核过的空舱 {2} 个。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268139
+    m_Localized: "船在外港，舱位也核过。今晚能不能先送一批？"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268140
+    m_Localized: "领航船到了。接人还缺一截，我们先把能走的水道核一下。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268141
+    m_Localized: "凭伊蕾的副本走移交"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268142
+    m_Localized: "慢，补给账涨"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268143
+    m_Localized: "人藏盐箱走货船"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268144
+    m_Localized: "让出运费"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268145
+    m_Localized: "先撤五百人，停泵三小时"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268146
+    m_Localized: "检修费"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268147
+    m_Localized: "武装夺栈桥"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268148
+    m_Localized: "码头毁，有人伤"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268149
+    m_Localized: "韩峤的官船停在外港，吃水六尺；"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268150
+    m_Localized: "两条护航船在礁外，浅水艇进港，吃水四尺半；"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268151
+    m_Localized: "祁雀的民船在礁外，吃水是祁雀出港前亲手量的那个数；"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268152
+    m_Localized: "官船打底，配了接驳艇；"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268153
+    m_Localized: "民船打底，护卫和接驳艇跟着；"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268154
+    m_Localized: "船已经进港；"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268155
+    m_Localized: "地下主泵房 · 重逢"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268156
+    m_Localized: "夜。巨大的排水泵在铁壁之间轰鸣，水声大得要提高嗓子才听得清。旁边一个小阀被拆开了，零件按顺序摆在一块布上。\n沈砾蹲在阀前，背对着门。她没有先看你，先看你身后那条水道，像在估那里能走多大的船。\n沈砾：“几个人？吃水线多深？”\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268157
+    m_Localized: "\n沈砾听完，点了点头，像在核一张图纸。\n沈砾：“……行。”\n然后她才转过头来看你。那一眼很短，短得像是怕看久了会出什么事。\n沈砾：“你瘦了。这不公平，被关的是我。”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268158
+    m_Localized: "沈砾，我来接你了。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268159
+    m_Localized: "三个月没见，你给扳手起的名字还是那么难听。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268160
+    m_Localized: "地下主泵房 · 泵房里的人"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268161
+    m_Localized: "沈砾（擦了把汗，没有笑）：“迟到三个月。你知道三个月我能修多少台泵吗？”\n她没给你留出感动的工夫，把一把扳手塞进你手里，朝拆开的阀努了努嘴。\n沈砾：“别站着。扶住那边，我拧这边。”\n你扶住了。铁很凉，全是油。她拧螺母时，你看见她虎口裂了一道口子，结着黑痂，她大概自己都不记得了。\n泵台底下，一个十五岁上下的少年往上递工具，递得比她拧得还快。她叫他小七，他叫她“师傅”。\n沈砾朝他伸手要扳手。小七问：“哪把？”“税务官。”“它为什么叫税务官？”“因为你不敲它，它不理你。”\n小七又去问门边修锁的欧林，手指着最外层通道口那把暗锁。\n小七：“那把几分？”\n欧林（擦锁的手停了一下）：“那把不评。”\n角落里，梁伯蹲在铁炉前偷偷煎盐鱼，火开得很大，油星子噼啪往外跳。沈砾喊了一声“火太大了！”\n梁伯：“这是梁伯的规矩，鱼要大火！”\n管事易达提着灯进来巡查，看了一眼多出来的你，在本子上划了一道，把一包茶放在铁台上。\n易达：“鲁斯先生问沈工好。”\n他转身走了。那包茶沈砾没碰，也没扔。每个人经过铁台，都绕开一点。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268162
+    m_Localized: "把带来的信拿出来"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268163
+    m_Localized: "等换班的钟响"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268164
+    m_Localized: "换班之前 · 家书"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268165
+    m_Localized: "跟着换班的人往外走"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268166
+    m_Localized: "换班廊道 · 欧林"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268167
+    m_Localized: "换班的钟响了。你跟着换班的人往外走。欧林走在你旁边，擦着手里那把锁，不看你，声音压得很低。\n欧林：“沈砾在这儿替鲁斯修了十年的升降机和排水泵。产量翻了一倍，口粮跟产量挂钩。三百人因此吃饱了，鲁斯的账也更漂亮。”\n欧林：“矿工里有人叫她‘救命的’，有人叫她‘鲁斯的工程师’。”\n欧林：“你逃走以后那个月，鲁斯扣了半数口粮报复。有两个老矿工没熬过去，其中一个叫老张。”\n欧林：“她自己没说。她打算自己扛。”\n你回过头。泵房的门半开着，沈砾还蹲在那个阀前，低着头。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268168
+    m_Localized: "回泵房去"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268169
+    m_Localized: "地下主泵房 · 阀前"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268170
+    m_Localized: "你走回泵台。沈砾还在跟阀上最难缠的那颗螺母较劲，没有抬头。水声一直在响。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268171
+    m_Localized: "“老张的事，你怎么不跟我说？”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268172
+    m_Localized: "拿起税务官，帮她稳住螺母"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268173
+    m_Localized: "把工具递过去，等她开口"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268174
+    m_Localized: "地下主泵房 · 下层五百人"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268175
+    m_Localized: "沈砾带你走到泵房尽头，掀开一块铁板。热气和人声一起涌上来：一整层铺位，铺板挨着铺板，有人打鼾，有人咳，有个孩子在梦里喊了一声什么。\n沈砾：“下层，五百人。”\n她把铁板放下，指着那台比一间屋子还大的主泵。\n沈砾：“这台泵要是无准备停转，下层的排水就停，三天水漫。我不是不想走。”\n沈砾：“不管走哪条路，都得先把接手的人教会、把手摇备用泵留下。不能为了出港，淹了后面的人。”\n欧林报出哪道门的锁几分，小七说哪段矿道夜里漏水，梁伯说哪个看守爱吃他的鱼。四条路慢慢在铁台上摆开。\n沈砾：“你挑。我干活。”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268176
+    m_Localized: "地下主泵房 · 定下了"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268177
+    m_Localized: "沈砾点了点头，把税务官插回腰间。\n沈砾：“就这么办。我先去把接手的人教会。”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268178
+    m_Localized: "陶霁 · 她读了两遍"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268179
+    m_Localized: "把「我把门槛修好了」交给女木匠陶霁"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268180
+    m_Localized: "账目家书 · 揣进怀里，没拆"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268181
+    m_Localized: "把整页账目的家书交给矿工"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268182
+    m_Localized: "第三封 · 他说想想怎么回"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268183
+    m_Localized: "把第三封信递给那位矿工"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268184
+    m_Localized: "收到“我把门槛修好了”的，是女木匠陶霁。她当场拆开，读了两遍，折成很小的一块，塞进工具包最里面的夹层，又把工具包的带子勒紧了一格。\n她没有问你外面是什么样子。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268185
+    m_Localized: "收到一整页账目的矿工没有拆。他把信揣进怀里，隔着衣服拍了拍。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268186
+    m_Localized: "还有一个矿工，看了一眼信皮，把信还给你。\n矿工：“我想想怎么回。”\n那封信又回到了你的口袋里。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268187
+    m_Localized: "换班之前，你把带来的信一封一封拿出来。八封信里，有三位收信人今晚就在泵房附近；剩下的五封，还得等你找到人。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268188
+    m_Localized: "你问她老张的事。她手里的扳手停住了。\n沈砾：“我顶得住。——是，顶得住和该顶是两回事，别拿那种眼神看我。”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268189
+    m_Localized: "你拿起税务官，替她稳住阀上最难缠的那颗螺母。她没有说话，把垫片递给你。你们蹲在泵边拧了很久。阀装回去，试通，水流过去的声音变得平顺了。\n她靠在铁壳上，低声跟你说了老张走的那天。她说得很慢，一句和一句之间隔得很长。你没有打断她，泵在你们背后一直转。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268190
+    m_Localized: "你把旁边的工具递过去，一句也没问。她把阀盖扣回去，才低声开口。\n沈砾：“那个月少了两副碗。先把这班人送出去，行吗？”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268191
+    m_Localized: "公开底稿"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268192
+    m_Localized: "他丢官，碑要重刻"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268193
+    m_Localized: "替他保密"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268194
+    m_Localized: "欠姜婶一个说法"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268195
+    m_Localized: "北上镜湾"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268196
+    m_Localized: "清晨。东岸接驳船往北走，船头劈开海面。你站在船舷边，渡口那张告示上的四个字还在眼前：桥在我在。落款，陆钧。\n镜湾的泊位已经看得见了，一排一排的桅杆，比临潮的密得多。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268197
+    m_Localized: "在镜湾靠岸，去会盟"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268198
+    m_Localized: "镜湾商会 · 一个人的名字"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268199
+    m_Localized: "对到一半，一位矿工指着一个字摇了摇头：音译走了样，你们对错了人。\n伊蕾没有划掉那一行，只把它挪回队尾。\n伊蕾：“补上证据，再排一次。不急，人还在这儿。”\n你们把东岸的接应名单、那一夜的登船簿和本人的口供，重新摊开。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268200
+    m_Localized: "白天。镜湾商会大厅摆着三张长桌，同一批人有三种叫法：矿主的人递来债工名单，伊蕾摊开核验簿，\n陆钧的人举着一面旧军旗，说这些人是第三旅的。\n伊蕾翻到一份公文的最后一页，停住了。\n伊蕾：“这份文件要求我证明他活着，附件是他的死亡证明。”\n登记台前，有人被拦了下来：晏文的音译和瑟兰的拼写对不上，同一批人被当成了两批。\n伊蕾没有马上盖印。她找来三位识字的矿工，搬来几张凳子。\n伊蕾：“我不能把没写下来的事当成发生过。但我可以替你把它写下来。”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268201
+    m_Localized: "一个字一个字对，请伊蕾落印"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268202
+    m_Localized: "会盟厅后廊"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268203
+    m_Localized: "傍晚。会盟厅后廊没有别人。韩峤站在柱子旁边，像是在等你，又像只是在那儿站着。\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268204
+    m_Localized: "你怀里揣着在临潮库房里找到的那份战报底稿副本：署名的，涂改过的。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268205
+    m_Localized: "你手里没有那份底稿，只有白水渡桥桩上的断缆，和碑上那句“敌军火攻”。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268206
+    m_Localized: "把底稿摆到他面前"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268207
+    m_Localized: "拿断缆问他，让他取出底稿"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268208
+    m_Localized: "大厅里，矿主的人还在拿那个借来的名字做文章：伊蕾给它签过临时通行，他们就说整套核验都靠不住。你手里的牌少了一张。\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268209
+    m_Localized: "你说起白水渡的断缆，说起碑上的火攻。韩峤听完，叫随从去会盟备档里取来签署副本，亲手交到你手上。\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268210
+    m_Localized: "你把底稿副本摆在他面前。他看了一眼，没有伸手去拿。\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268211
+    m_Localized: "然后你问起另一件事：他那本赎俘账册的最后一页，你的名字被墨涂掉过三次。\n韩峤：“你要骂我，我坐着听。你要我把字改回来，那是另一笔账，我得先知道谁来付。”\n他没有否认。署名的时候，他知道桥那头还有人；可那时的规矩是，被俘的人家里拿不到抚恤，战死的人家里才能拿钱活下去。他也知道，一旦更正，抚恤要追缴，碑要重刻。\n停战以后的八年，他借商船私下赎回了四十一个人。\n韩峤：“账册的最后一页，是还在谈的名字。你那一行，我划过三次。每一回都是矿营把赎价抬高了，我先拿钱去换了重伤的人。”\n廊外的天暗下来了。他站在那里，等你决定。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268212
+    m_Localized: "不公开，换他认活人、划泊位"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268213
+    m_Localized: "商会大厅 · 供给合同"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268214
+    m_Localized: "\n山上第三班的家属，原先靠私粮过日子。第三班赦免了，他们那一份粮也得写进这份合同。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268215
+    m_Localized: "夜。鲁斯在赤盐账房里问过的那个问题，又被摆上了桌：明年谁给留下的人付粮？\n你把转运名册摊开，一行一行分开算：已经到岸的家庭，在岛上等船的人，自己愿意留下的居民。粮要送到他们各自真正住的地方去。\n赤盐那一夜欠下的账，也一笔一笔摆了出来。\n出粮的商行，跑粮的航次，每个接收点由谁签收，都得写在纸上。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268216
+    m_Localized: "签下合同：粮、船、收粮人"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268217
+    m_Localized: "只签够得着的，缺口带回去筹"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268218
+    m_Localized: "回澜关来的消息"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268219
+    m_Localized: "就在合同墨迹未干的时候，一个跑船的人冲进了大厅。\n他满头是汗，扶着门框，话还没出口，先喘了半天。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268220
+    m_Localized: "“慢慢说，出什么事了？”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268221
+    m_Localized: "伊蕾把印章放回盒子里：靠岸记录刚刚变了，三份记录又对不上。会盟暂未确认入册；你方才的选择都还在。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268222
+    m_Localized: "跑船的人：“另一队核过名的赤盐移交船，沿着东岸往北走，在回澜关补给、换船的时候……陆钧借‘护送’的名义，接管了钟楼！”\n船，船上的人，连同在码头上接人的家属，全被扣下了。后面又来了消息：关里已经在照着旧军名册编队。\n大厅里没有人说话。\n你们这一班的人已经在镜湾登了记，船靠在这边，没有被扣。回澜关的那些人，没有这么走运。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268223
+    m_Localized: "重试确认会盟"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268224
+    m_Localized: "动身，去回澜关"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268225
+    m_Localized: "镜湾会盟"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268226
+    m_Localized: "会盟的桌子还没撤，你已经往码头走了。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268227
+    m_Localized: "傍晚。船在回澜关外一处背风的岸边靠了岸，你跳下跳板，靴子陷进湿沙里。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268228
+    m_Localized: "欧林跟在后面，把开锁的工具包往背上紧了紧，一句话也没说。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268229
+    m_Localized: "\n关城压在窄航道两岸，旧炮台黑着。高处的钟楼上，一个人影走到了钟边。\n当——当——当——\n你数到了三，手指在抖。那不是报时。十二年前，白水渡，也是这三声。\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268230
+    m_Localized: "沈砾没有马上回答。她看了一眼"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268231
+    m_Localized: "正在数人头的欧林，又看了一眼"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268232
+    m_Localized: "那几个蹲在船边的矿工。然后她点了点头。\n沈砾：“记住你今天说的话。”\n远处的关城里，钟楼还立着，铁栅还落着。海面上的雾开始散了。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268233
+    m_Localized: "“我不插手。”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268234
+    m_Localized: "他们去收票"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268235
+    m_Localized: "上雇来的船"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268236
+    m_Localized: "多付工钱"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268237
+    m_Localized: "回澜关的三声钟"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268238
+    m_Localized: "欧林：“这钟今天敲得不对。”\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268239
+    m_Localized: "港口的灯一盏一盏灭下去。铁链绞动，水道的铁栅砸进水里。只剩陆侧的岗口还开着，守军举着灯，一个人一个人地查。\n你们在乱石后面把话说定：集合点在哪里，谁在外面等，走散了往哪边退。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268240
+    m_Localized: "\n欧林：“天亮前你不出来，我就去找人。”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268241
+    m_Localized: "“我去岗口谈，就说来认人。”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268242
+    m_Localized: "“跟商队混进去，先看看。”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268243
+    m_Localized: "“领张许可，给被扣的人送东西。”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268244
+    m_Localized: "关内的船票"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268245
+    m_Localized: "你跟着一队还能进关的商队，低着头推一辆盐车过了岗口。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268246
+    m_Localized: "你拿着通行许可，背着一袋药和干粮，给被扣的人送进关去。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268247
+    m_Localized: "守军把灯举到你脸上，照了很久，问你来认谁。你报了几个移交名单上的名字，他挥手让你进去，嘱咐你天亮前出来。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268248
+    m_Localized: "\n关内的码头比外面看着更挤。被扣的移交船一条挨一条泊着，甲板上坐满了人，没有人说话。码头边一张长桌，陆钧的副手坐在桌后，面前一只木箱。排队的人走到桌前，船票就落进箱子里。\n一个年轻人攥着票不放。\n年轻人：“我不回去当兵。我家里还有地，我想回去种。”\n副手抬起眼睛，把陆钧的话原样搬了出来：想留下种田，那是被恐惧腐蚀了。年轻人的手被掰开了。\n码头另一边，一个上了年纪的旧兵坐在缆桩上，借着桅灯的光，把一条蓝布往袖口上缝。缝完了，他抬起胳膊看了看。没有人逼他。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268249
+    m_Localized: "\n长桌后面站着一班人，等着副手发话。领头的是郝烈。副手朝他抬了抬下巴，示意他去帮着收票。郝烈看了你一眼，没有动。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268250
+    m_Localized: "“郝烈，这些票别收。”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268251
+    m_Localized: "\n后半夜，几个被收走船票的返乡居民被守军赶进旧仓区。一个妇人回头找孩子，脚下绊了一下。你冲过去扶住她，挡在她和追过来的灯之间。\n守军：“那边的，站住！”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268252
+    m_Localized: "“跟我走，往旧仓跑！”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268253
+    m_Localized: "雾里叫你的名字三遍"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268254
+    m_Localized: "后半夜。你护着几个被收走船票的返乡居民，一路钻进旧仓区，跑到临水的那座破码头。前面是黑水，后面是越来越近的灯。你们被困住了。\n雾一层一层压下来，连蹲在身边的人也只剩一团影子。有个妇人把孩子搂得很紧，孩子没有哭。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268255
+    m_Localized: "\n突然，浓雾深处传来一个声音。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268256
+    m_Localized: "屏住呼吸，听"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268257
+    m_Localized: "是沈砾。她站在一条船的船头，把你的名字叫进了雾里。\n第一遍。雾把声音送过来，闷闷的，分不清是从哪边来的。\n你张了张嘴，没有出声。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268258
+    m_Localized: "再听"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268259
+    m_Localized: "第二遍。近了一点。\n你听见她声音里那一点哑，是喊了很久的人才会有的。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268260
+    m_Localized: "第三遍。\n三遍没人答，名字是要划掉的。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268261
+    m_Localized: "“在！”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268262
+    m_Localized: "\n雾里传来桨声。是你们先前在关外约好的那条船：雇来的修船匠多要了工钱，摸着旧运渠的暗口靠过来。船小，划得慢，可它来了。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268263
+    m_Localized: "关外的避风湾"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268264
+    m_Localized: "你应了一声：“在。”\n声音撞进雾里，又从水面上弹回去。那条浅底船早就摸到了码头外一里以内，就等这一声。船桨拨开浓雾：先是一盏压得很低的灯，然后是船头，然后是她。她身后坐着几个矿工，船帮上还看得见新补的木板。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268265
+    m_Localized: "欧林蹲在船头另一侧，眯着眼睛认岸边的缺口。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268266
+    m_Localized: "关外接应的船工掌着舵。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268267
+    m_Localized: "\n沈砾：“一个一个来。孩子先上。”\n她抓住你的手腕，一把把你拽上船，力气大得你差点撞到船帮。然后她转身去看船底有没有进水。\n黎明前，关外的避风湾。沈砾坐在礁石上，擦着扳手上的水，擦了很久，才抬头看你。\n沈砾：“我叫了三遍。三遍没人答，是要划名字的。你应得太慢了。”\n你说：“我在想答什么。”\n沈砾：“答‘在’。就一个字。”\n天色一点一点亮起来。你们把下一次进回澜关的事一件一件摆开：外侧的水路谁熟，关里的锁谁开，钟楼底下谁去。说到最后，绕到了一件更难的事上：谁有权替别人答应危险。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268268
+    m_Localized: "“我去找陆钧，水路你愿意接吗？”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268269
+    m_Localized: "“这次你先救我，下回扯平。”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268270
+    m_Localized: "船靠进关外的避风湾。获救的人裹上毯子，那个孩子终于哭出声来，哭得很响。修船匠数着你付的工钱，数了两遍。\n远处的关城里，钟楼还立着，铁栅还落着。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268271
+    m_Localized: "天亮了，动身"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268272
+    m_Localized: "回澜关外"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268273
+    m_Localized: "雾散了。回澜关的钟楼还立着，下一次进关的事，已经摆在了桌上。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268274
+    m_Localized: "问角落里的林素"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268275
+    m_Localized: "角落里，林素看着你把那些纸摆好，才开口。\n林素：“你让他们知道，还是让他们安心，我是过来人。”\n她说完，就又不说话了。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268276
+    m_Localized: "若公开真相，家属还得面对旧碑与抚恤账。没有办妥的手续不能当作已经批准。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268277
+    m_Localized: "失踪归还的登记已经盖过印，核账须沿用那次登记，不能从头再来。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268278
+    m_Localized: "你想起姜婶家的抚恤账。没有她今晚亲口说的话，也没有送到手里的家书，你不能替她作答。\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268279
+    m_Localized: "姜婶留在临潮没有过关，但托人捎来一封家书。纸页折得齐整，字迹细密。\n信里写着：她不是怕钱，只是怕小豆长大了问起她的英雄是谁，她得有一句话能答。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268280
+    m_Localized: "姜婶是坐着船来的。她不常出远门，一路晕船，脸色还没缓过来。小豆没有跟来，她出门前把孩子托给了邻居。她把手放在膝盖上，手指绞着围裙的边。\n姜婶：“我不是怕钱。我是怕小豆长大了问我，她的英雄是谁。我得有一句话能答。”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268281
+    m_Localized: "\n失踪归还的登记已经盖过印，核账须沿用那次登记，不能从头再来。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268282
+    m_Localized: "问韩峤，核对名册"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268283
+    m_Localized: "听韩峤与伊蕾怎么说"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268284
+    m_Localized: "核对姜婶家的抚恤账"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268285
+    m_Localized: "读姜婶捎来的家书"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268286
+    m_Localized: "听姜婶怎么说"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268287
+    m_Localized: "沈砾从外面守船回来，衣服上还带着海水的潮气。她没有坐下，站在桌边。\n沈砾：“"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268288
+    m_Localized: "我看过缆口。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268289
+    m_Localized: "你刚才记下了陆钧的话。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268290
+    m_Localized: "我不想让一千一百个人替一个谎言站岗。”\n沈砾：“姜婶攒了十二年的单子。你把这件事说出来，人家一定要她再翻一遍。我知道她怕什么。我只是想你选的时候，什么都知道。”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268291
+    m_Localized: "韩峤坐在桌子的另一头，面前摊着一本账册，一直没有翻开。\n韩峤：“愿意知道的人来问，我就告诉他们那天签了什么字。我签过一次，这次可以签我自己的证词。”\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268292
+    m_Localized: "伊蕾把一叠空白的册页推到桌子中间。\n伊蕾：“名册要有副本，要有能抽查的人。我可以做。”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268293
+    m_Localized: "伊蕾是否在场、是否仍有保管权限，眼下没有核实。名册要有副本，也要有能抽查的人；须先请仍有权的监察方接收材料。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268294
+    m_Localized: "韩峤已经没有官职了。今天他坐在这里，是那份战报的签字人。\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268295
+    m_Localized: "你还记得第三声钟。那是那一夜的记号，不是落令人的名字。\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268296
+    m_Localized: "桥夫的旧记录也在。那是桥边的人当时记下的事。\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268297
+    m_Localized: "缆口切得齐整。它能说明桥是怎样断的，不能说明是谁割的。\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268298
+    m_Localized: "战报底稿放在桌上。它写的是官府怎样记下断桥，不是谁下的令。\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268299
+    m_Localized: "关外的据点是一间借来的渔棚，桌上点着一盏灯。三方的难处一样一样摆上了桌面：港务署扩大军械检查，会误伤返乡的普通人，粮路也可能被切断；陆钧动武，能很快清掉押运的威胁，东岸却有了再动员的借口；"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268300
+    m_Localized: "伊蕾能监督移交，却管不住所有的部队。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268301
+    m_Localized: "有权的监察方能监督移交，却管不住所有的部队。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268302
+    m_Localized: "\n你把手上的材料一张一张摆成一排。有的地方空着，空着的就是没查到的。陆钧在钟楼下说的话，你也记下了。\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268303
+    m_Localized: "角落里，一个女人一直没有说话。她是林素。\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268304
+    m_Localized: "渡口那一夜的真相，说，还是不说？桌边的人等着一个一个说出自己的主张。你先听谁都行。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268305
+    m_Localized: "陆钧：“桥这头一万四千，桥那头一千一百。我现在睡不着，还是会再数一遍。得数还是对的。”\n头顶的钟响了。不是三声，是报时。他抬头看着钟楼，嘴唇跟着在动。你发现自己也在数，跟他一样，一下，两下。\n钟停了。你们谁也没有再说话。守军把通行签还给你，领你原路出去。\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268306
+    m_Localized: "陆钧没有辩解，声音压得很低。\n陆钧：“我知道。这笔账记在我名下。”\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268307
+    m_Localized: "陆钧沉默了一会儿。\n陆钧：“……是。上次也是这么说的。”\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268308
+    m_Localized: "陆钧看着你，看了很久。他没有辩解，说起了另一件事，一件十二年来他没有对你说过的事。\n陆钧：“那天晚上我接到命令，第三旅不撤，三更断桥。”\n陆钧：“我没说，是因为我说了，防线天亮前就会散在黑里，一千一百人死在黑里。我没说，天亮以后还有人排队投降。我用他们的不知道，换了他们的命。”\n风从钟楼里穿过去，钟绳晃了一下。你想起那天夜里你在喊什么。你在喊谁带了多余的绳子。\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268309
+    m_Localized: "天亮以前，你把核实过的情报和这几天的接应记录收拢，捆成一包。关城里那些被收走船票的人还在等。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268310
+    m_Localized: "天亮以前"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268311
+    m_Localized: "封存未公开的材料"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268312
+    m_Localized: "设愿知者名册"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268313
+    m_Localized: "交出副本"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268314
+    m_Localized: "公开已核实的材料"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268315
+    m_Localized: "灯芯爆了一下。所有人都看着你。\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268316
+    m_Localized: "韩峤：“我签的那份战报，在镜湾已经公开了，撤不回来。今晚不管你选什么，都从那里算起。”\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268317
+    m_Localized: "你还记得海边的滩涂上，陆钧请你别告诉家属。你答应过他。公开或设愿知者名册，都是改变当初的承诺；封存暂时守住承诺，却不会解决家属的旧账。\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268318
+    m_Localized: "若公开，就公布已有的核实证词。家属要重新面对旧碑和抚恤账，陆钧的旧部要重新掂量他的命令。\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268319
+    m_Localized: "韩峤没有说话，只把账册往自己那边挪了挪。他知道，一旦公开，这把椅子就不是他的了。\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268320
+    m_Localized: "设名册，不强迫，也不隐瞒。把核实的副本和亲闻的证词交给伊蕾保管；愿意知道的家属可以查阅。多数人不会来；来的人，得自己扛。\n若封存，由伊蕾只收存未披露的材料，已经开始的抚恤核查照办。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268321
+    m_Localized: "设名册，不强迫，也不隐瞒。先把核实的副本和亲闻的证词交给有权保管的监察方；移交办妥后，愿意知道的家属才能查阅。多数人不会来；来的人，得自己扛。\n若封存，由有权保管的人只收存未披露的材料，已经开始的抚恤核查照办。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268322
+    m_Localized: "渡口的真相"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268323
+    m_Localized: "“沈砾，你说。”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268324
+    m_Localized: "关外 · 借来的渔棚"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268325
+    m_Localized: "回澜关 · 钟声之后"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268326
+    m_Localized: "「你上次也是这么说的。」"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268327
+    m_Localized: "「你把别人的路收走了。」"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268328
+    m_Localized: "「有人不想再打。」"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268329
+    m_Localized: "回澜关。你递进去的约谈条换来了一次会面：陆侧的守军带你过了岗，收走你的通行签，只答应会面以后原路放你出去。\n钟楼的门开着。陆钧一个人站在台阶上，袖口的蓝布被风吹得贴在胳膊上。台阶底下没有卫兵。\n陆钧：“你一个人来的。”\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268330
+    m_Localized: "你说：“沈砾在外面。”\n陆钧：“岗哨说她在外面守船。好，你听我把账念完。”\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268331
+    m_Localized: "他看了一眼头顶的铜钟。钟绳垂下来，末端磨得发亮。\n陆钧：“这钟，三下。你听见的时候，是不是也会数？”\n你说：“会。”\n陆钧：“我也会。十二年，我每次听见钟声都数。”\n他从怀里取出三样东西，一样一样摆在台阶上：一册名单，一叠船票，一张借据。名单的边角磨起了毛，船票用麻绳捆着，借据折过很多次。\n陆钧：“这是我救回来的四百一十二个人。这是我借的船，每一条。这是还欠着的钱。”\n你没有去碰他的名单。你从怀里抽出另一页纸，放在旁边：被他的副手收走船票的人，被征用的几条私人渔船。\n陆钧：“那是我下的命令。不是副手失控，是我的命令。”\n陆钧：“停战八年，赤盐还有人，白矶还有人。我没有一条船是干净的，没有一条路是干净的。我选了最快的那一条。”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268332
+    m_Localized: "回澜关 · 钟楼下对质"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268333
+    m_Localized: "阿鸢：“开船了！”\n他把舵往左打了半格，船慢慢转向外海。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268334
+    m_Localized: "接应的人都撤回了船上。阿鸢回到舵边，把手放在舵把上，回头朝你喊了一声。\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268335
+    m_Localized: "阿鸢一直坐在船尾，手扶着舵，没有下船。他把船从码头边撑开，回头朝你喊了一声。\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268336
+    m_Localized: "雾散了一些。船队把愿意离开的人分批送往镜湾。\n这条路也有它的账：借来的钱，长约的工，一家人要分几批才能团聚，晏国的官府暂时不认这些名字。可那是真的新日子。\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268337
+    m_Localized: "对陆钧的处置是退出关城。只有本人愿意跟随他的人，才可以随他离开。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268338
+    m_Localized: "对陆钧的处置是依法拘押，交接由有权的监察方办理。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268339
+    m_Localized: "对陆钧的处置是解除指挥，由有权的监察方按核实的责任办理交接。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268340
+    m_Localized: "下午他从钟楼下来，朝自愿留下的人点了点头，只带着本人愿意跟随他的人从另一道门退出关城。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268341
+    m_Localized: "钟楼的栏杆边，陆钧站在高处，看着人们一个一个拿回船票。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268342
+    m_Localized: "船队出了运渠。镜湾的接纳点亮着灯，人一批一批下船，在登记桌前报出自己的名字。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268343
+    m_Localized: "回应传来，铁栅升起，你掩护愿意退出的人上了船。你们没有追，只守着码头。你让每个被扣的人自己说：走，留下，还是继续从军。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268344
+    m_Localized: "回应传来，铁栅升起，你掩护愿意退出的人上了船。沿岸的仓区夺下来了，伤的人正被抬回码头。你让每个被扣的人自己说：走，留下，还是继续从军。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268345
+    m_Localized: "被扣的人从关城的各个角落出来，排成一队。第一个走到桌前的，是个穿旧衣的人，袖口上没有蓝布。他认出自己的那张票，翻过来，又翻过去，然后站在两张桌子中间，不知道该往哪边走。\n你走过去，站在他旁边。\n你说：“票是你的。想上船，想留在岸上，跟这位监察人说。没想好，也可以先把票揣好。”\n他往码头那边望了一眼。跳板上站着一个女人，抱着一个孩子。他拿着船票走了过去，船工在跳板底下伸手把他扶了上去。\n也有人把票收进了袖子里，说想等天亮再决定。监察人在册子上为他留了一行空。\n监察人：“天亮了再来。这一行给你留着。”\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268346
+    m_Localized: "被扣的人从关城的各个角落出来，排成一队。第一个走到桌前的，是个穿旧衣的人，袖口上没有蓝布。他认出自己的那张票，翻过来，又翻过去，然后站在两张桌子中间，不知道该往哪边走。\n你走过去，站在他旁边。\n你说：“票是你的。想上船，想留在岸上，跟伊蕾说。没想好，也可以先把票揣好。”\n他往码头那边望了一眼。跳板上站着一个女人，抱着一个孩子。他拿着船票走了过去，船工在跳板底下伸手把他扶了上去。\n也有人把票收进了袖子里，说想等天亮再决定。伊蕾在册子上为他留了一行空。\n伊蕾：“天亮了再来。这一行给你留着。”\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268347
+    m_Localized: "愿意留下的人也按自己的回答登记。\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268348
+    m_Localized: "监察人：“天亮了再来。这一行给你留着。”\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268349
+    m_Localized: "伊蕾：“天亮了再来。这一行给你留着。”\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268350
+    m_Localized: "愿意离开的人拿着船票走向码头。\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268351
+    m_Localized: "被扣的人来到登记桌前，领回自己的船票。想走、想留，还是等一等，由各人自己决定。\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268352
+    m_Localized: "核验过的监察副本和港务担保摊在副手面前。\n你说：“你们站在这里，他们说不出真话。请往后退，退到听不见的地方去。”\n副手把手一挥，军械班退到广场另一头的墙根底下。监察人让人搬来两张桌子：一张还船票，一张登记各人的打算。\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268353
+    m_Localized: "伊蕾把监察副本一页一页摊开，港务担保也一并摊在副手面前。\n你说：“你们站在这里，他们说不出真话。请往后退，退到听不见的地方去。”\n副手把手一挥，军械班退到广场另一头的墙根底下。伊蕾收起旧军名册，让人搬来两张桌子。\n伊蕾：“一张还船票，另一张问各人的打算。”\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268354
+    m_Localized: "名字还没有一路传到最后一条船。\n雾里没人应“在”的那一段，谁也不敢往前靠。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268355
+    m_Localized: "三声钟落下去，水面上没有回应。关门的铁栅一动不动。\n船队和关里的人没有回应“开门”，谁也不会动。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268356
+    m_Localized: "副手看了看你手里的东西，摇了摇头。\n副手：“监察凭证没核过，港务担保也没核过。谁也不放。”\n两样都核清楚了，再回到这里。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268357
+    m_Localized: "副手看了一眼木匣上的印，没有伸手。\n副手：“港务担保没核过。没核过的，谁也不放。”\n你把木匣合上。核清楚了，再回到这里。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268358
+    m_Localized: "副手翻了翻你递过去的监察副本，又推了回来。\n副手：“监察凭证没核过。没核过的，谁也不放。”\n你把副本收回怀里。核清楚了，再回到这里。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268359
+    m_Localized: "还没决定的人也保留船票，等天亮再定。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268360
+    m_Localized: "自愿留下的人仍握着自己的船票。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268361
+    m_Localized: "船一条一条离了岸。有人把船票攥在手里，好像一松手就会被谁收走。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268362
+    m_Localized: "船离了岸。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268363
+    m_Localized: "离岸"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268364
+    m_Localized: "名册人数与已开始保存的结算不一致。须恢复原核验人数才能重试，不能把两份名册混在一起。\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268365
+    m_Localized: "上船，走"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268366
+    m_Localized: "开船"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268367
+    m_Localized: "守住通路"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268368
+    m_Localized: "他回不来"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268369
+    m_Localized: "拼力拉他回来"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268370
+    m_Localized: "重伤"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268371
+    m_Localized: "运渠口的那道闸边"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268372
+    m_Localized: "钟楼下层那根连着关门机构的信号绳边"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268373
+    m_Localized: "阿鸢的岗位"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268374
+    m_Localized: "核对名册，签字"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268375
+    m_Localized: "按新的人数签字"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268376
+    m_Localized: "人数在你上次看过之后变了。签字以前，再核一遍新的人数。\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268377
+    m_Localized: "重新核对名册"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268378
+    m_Localized: "名册人数已更新。先重新核对，再签字。\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268379
+    m_Localized: "名册人数尚未核实有效，不能签字。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268380
+    m_Localized: "尚未核实有自愿离开的人安全抵达，通路还未成立。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268381
+    m_Localized: "谁走，谁留"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268382
+    m_Localized: "一船接一船应“在”，靠岸"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268383
+    m_Localized: "领航船靠近第一条接应船，你朝雾里叫出对面船长的名字。\n雾里传来应声：“在，账上记着。”\n后面的船一条接一条，都得向近邻应“在”。一个名字接一个名字，这就是你们在雾海里的航标。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268384
+    m_Localized: "大雾。浅底船队一条接一条滑进旧运渠。领航船头的灯遮去了大半，只朝接应的一侧露出一线光。\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268385
+    m_Localized: "你在礁区学会了听雾：真人的应声慢，借声兽抢答。雾再浓，你也分得清哪一声是人。\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268386
+    m_Localized: "旧运渠 · 雾里夜航"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268387
+    m_Localized: "追下去，夺下沿岸仓区"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268388
+    m_Localized: "护送上船，到此为止"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268389
+    m_Localized: "夜里。你带人突入钟楼，解除了封锁的军械，一层一层冲上顶层。\n铜钟挂在梁上。你一把握住钟绳，在心里数到三。\n一、二、三。\n当——当——当——\n这一次，三声钟的意思是“开门”。你等着水面上的回应。\n底下的守军在往沿岸的仓区退。追下去，仓区就是你们的；可那要流血，要花钱修，往后的生意也要受损。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268390
+    m_Localized: "回澜关钟楼 · 夜里"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268391
+    m_Localized: "让他带愿留的人出关"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268392
+    m_Localized: "依法拘押陆钧"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268393
+    m_Localized: "解除陆钧的指挥"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268394
+    m_Localized: "白天。船在回澜关的近岸码头靠稳，跳板放了下来。关城还是那座关城，钟楼立在最高处，铁栅还落在主航道里。\n广场东侧，一排军械班横在路上，枪托杵着地。领头的是那天收船票的副手。\n副手：“关里在编组。闲人不得进。”\n你说：“我不是来编组的。我是来还票的。”\n他没有让开。你得先核清监察凭证和港务担保，才能让军械班退开，让被扣的人自己决定去留。\n你还得决定如何处置陆钧。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268395
+    m_Localized: "回澜关广场 · 白天"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268396
+    m_Localized: "册子上记着：自愿登船 {0} 人，自愿留下 {1} 人，还有 {2} 人把票揣在怀里，等天亮再定。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268397
+    m_Localized: "{0}原定撤出的时机已经错过了。阿鸢还守在{1}，没有走。\n你想起祁雀在海图桌前说的话：这两处，我的人里会有人回不来。\n{2}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268398
+    m_Localized: "你只剩最后一次选择：拼力去拉他，还是守住通路。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268399
+    m_Localized: "你只剩最后一次选择：拼力去拉他，他能活着回来，可要重伤离船；守住通路，船能走，他回不来。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268400
+    m_Localized: "伊蕾"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268401
+    m_Localized: "有权的监察方"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268402
+    m_Localized: "下午他从钟楼下来，接受解除指挥，由{0}按核实的责任办理交接。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268403
+    m_Localized: "下午他从钟楼下来，依法接受拘押，由{0}办理交接。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268404
+    m_Localized: "傍晚。愿意离开的人已经上船。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268405
+    m_Localized: "傍晚。没有人选择登船，船票仍归各人所有。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268406
+    m_Localized: "铁栅升了起来，绞盘转动的声音从关城深处一直传到海面上。\n这一路走通了，账也记下了：你签了公开承担责任的文书，答应了军械的限制，镜湾的供给要接着还，有几处商业泊位得让出去。墙根底下的旧兵里，有人看你的眼神不一样了。\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268407
+    m_Localized: "天亮了。关门还开着，最后一条船装满了人。\n这一夜的账都记下了：受伤的人，打坏的门，被三声钟惊醒的关城。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268408
+    m_Localized: "夺下来的仓区要修，往后的生意也要为它付钱。\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268409
+    m_Localized: "点名散了。名字都留在册子上，一个也没有划。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268410
+    m_Localized: "碑还是原来的碑。归来的人每天从那一行字底下走过。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268411
+    m_Localized: "旧字底下空出一行，什么也没刻。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268412
+    m_Localized: "旧字底下，多了一行新刻的字：他们活着回来了。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268413
+    m_Localized: "石匠凿完一个名字，就在旁边多刻一个小小的字：在。不是你要求的，是他们自己商量的。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268414
+    m_Localized: "继续"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268415
+    m_Localized: "石碑前 · 点名礼成"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268416
+    m_Localized: "预留新行，不刻字"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268417
+    m_Localized: "刻上按过手印的名字"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268418
+    m_Localized: "加一行“他们活着回来了”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268419
+    m_Localized: "保留原文，不添一字"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268420
+    m_Localized: "石碑上写什么"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268421
+    m_Localized: "合上这一页，散场后再应声"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268422
+    m_Localized: "念出我的真名，我当众答“在”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268423
+    m_Localized: "念出自己的真名，当众答“在”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268424
+    m_Localized: "石碑前 · 点名"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268425
+    m_Localized: "“姜婶，你愿意念吗？”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268426
+    m_Localized: "“韩峤，你来念。”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268427
+    m_Localized: "“我自己念。”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268428
+    m_Localized: "临潮纪念日 · 最后一次点名"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268429
+    m_Localized: "换一个人来念"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268430
+    m_Localized: "再想想怎么应声"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268431
+    m_Localized: "名册上，小七那一行写的是他自己起的名字：{0}。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268432
+    m_Localized: "名册上，小七那一行写的还是编号：七十二。他说过，想要一个自己的名字。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268433
+    m_Localized: "白天的临潮港。码头上卸船，认亲，抬担架，铺盖卷一卷一卷摆在安置空地上。\n一个妇人站在跳板底下，仰着头，一张一张地看下来的脸。篮子里是一只煮熟的鸡蛋，早已凉透。那个瘦得像竹竿的男人蹲下来，捧着那只凉鸡蛋，没有吃，先哭了。他的袖口上，有一道拆掉蓝布以后留下的针眼。\n登记桌前，核验过的人一个一个报名字，领工钱，领新住处的门牌。也有人摇摇头，说他不回乡，登记的人就在他那一行写上“本人愿留”。\n没有人在码头上宣布谁赢了。你只是在自己做出来的这些事里走，一张脸一张脸地认。\n那天夜里，有人在码头上点了一堆火，煮了一锅很难吃的汤。一人一只碗，没有人评价，所有人都喝完了。有人举碗，也有人背过身，偷偷擦眼睛。你没有看他们。\n又是一年纪念日。石碑前的广场站满了人，比去年的多。糖人摊还在老地方，老汉捏出来的英雄还是那张脸，鼻子很直。\n这一次念的是你的名册。{0}\n谁来念，你想了很久。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268434
+    m_Localized: "你把名册捏在手里。纸很薄，名字很多。\n你先把规矩说在前头：每个名字，念三遍；听见本人答，就停；没有人答的，念满三遍，名字也不划去。\n你开始念。有人答得很轻，有人答得很响，也有人从人群后面一路挤上来，才喊出那一声“在”。\n{0}有几个名字，你念满了三遍，没有人答。你抬起头，对着人群说：“下次。”名字留在册子上，没有划。\n你翻到最后一页。页上只有一个名字：你自己的。\n你知道这一页念出来意味着什么：官署要来核，抚恤要停，这些年的账要一笔一笔重新对。合上它，旧账也还在，谁想查，都查得到。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268435
+    m_Localized: "念到小七那一行，你念出他自己起的那个名字：“{0}。”\n小七：“在！”\n台下有人笑出了声，不是笑他。\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268436
+    m_Localized: "念到小七那一行，你念的是编号：“七十二。”\n小七：“在。”\n小七（小声）：“……我还是想有个自己的名字。”\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268437
+    m_Localized: "韩峤站在碑的另一侧，手里抱着那本账册。他翻开名册，像核一笔账那样，先把规矩念清楚。\n韩峤：“每个名字，至多念三遍。有人答，就停。没人答的，名字也不划去。”\n他清了清嗓子，开始念。有人答得很轻，有人答得很响，也有人从人群后面一路挤上来，才喊出那一声“在”。\n{0}又有几个名字，念满了三遍，没有人答。他抬起头，对着人群说：\n韩峤：“下次。”\n名字留在册子上，没有划。他翻到最后一页，没有马上念。页上只有一个名字。\n韩峤：“这一页念出来，官署就要来核。抚恤停发，这些年的账一笔一笔重新算。”\n韩峤：“不念，我就合上它。可账不会因为合上就没了。”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268438
+    m_Localized: "念到小七那一行，他停了一下，换了一种念法。\n韩峤：“{0}。”\n他只念了一遍，小七的声音已经盖住了他。\n小七：“在！”\n台下有人笑出了声，不是笑他。\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268439
+    m_Localized: "念到小七那一行，他念的是编号。\n韩峤：“七十二。”\n小七：“在。”\n小七（小声）：“……我还是想有个自己的名字。”\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268440
+    m_Localized: "姜婶把纸捏在手里，手背上那些细小的裂口在太阳底下很明显。你去问她的时候，她说她不识字。过了几天，她来找你，说她愿意。是小豆一个字一个字教她认的这些名字，教了一个冬天。\n姜婶：“每个名字，念三遍。听见本人答，就停。没有人答的，念满三遍，名字也不划去。”\n她清了清嗓子，开始念。有人答得很轻，有人答得很响，也有人从人群后面一路挤上来，才喊出那一声“在”。\n{0}又有几个名字，念满了三遍，没有人答。她抬起头，对着人群说：\n姜婶：“下次。”\n名字留在册子上，没有划。她翻到最后一页，没有马上念。页上只有一个名字。\n姜婶：“这一页念出来，官署就要来核。抚恤要停，这些年的账，要重新对。”\n姜婶：“不念，我就合上。可旧账不会因为合上就没了，谁想查，还是查得到。”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268441
+    m_Localized: "念到小七那一行，她停了一下，换了一种念法。\n姜婶：“{0}。”\n她只念了一遍，小七的声音已经盖住了她。\n小七：“在！”\n台下有人笑出了声，不是笑他。\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268442
+    m_Localized: "念到小七那一行，她念的是编号。\n姜婶：“七十二。”\n小七：“在。”\n小七（小声）：“……我还是想有个自己的名字。”\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268443
+    m_Localized: "韩峤念出了你的名字。你没有等，当着所有人的面，答了一声：“在。”\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268444
+    m_Localized: "姜婶念出了你的名字。你没有等，当着所有人的面，答了一声：“在。”\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268445
+    m_Localized: "你念出自己的名字，然后当着所有人的面，自己答了一声：“在。”\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268446
+    m_Localized: "声音比十二年前大。周围的人回过头来，没有人说话。有人在看你的脸，像在和碑上那张鼻子很直的脸比对，看了很久，才发现两张脸一点也不像。\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268447
+    m_Localized: "韩峤翻开手里的账册，翻到最后一页：那个被墨涂了三次的名字。他蘸了蘸墨，在旁边写了一个字：在。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268448
+    m_Localized: "姜婶从围裙兜里摸出那只铁盒，打开。十二年的抚恤单据一张一张叠着，最上面压着一张纸条：万一人回来要还。\n姜婶：“按官署说的，一笔一笔算。”\n你没有接铁盒，只抽出最上面那张纸条，折了一折，放进口袋。你说：“这张我收着。提醒我欠谁的。”\n姜婶看着你，嘴角动了动，像是想骂一句，最后只是把铁盒合上了。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268449
+    m_Localized: "人群后面，官署的书吏低下头，在本子上记了一笔。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268450
+    m_Localized: "韩峤看了你一眼，把最后一页合上了，没有念。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268451
+    m_Localized: "姜婶看了你一眼，把最后一页合上了，没有念。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268452
+    m_Localized: "你合上了最后一页，没有念。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268453
+    m_Localized: "等散场以后，人走空了，你再私下应声：只对一个信得过的人，低低地答一声“在”。\n旧账还在。被查的风险，也还在。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268454
+    m_Localized: "清晨，钟岭采石场运抵临潮的新碑石已立妥，车辙还印在广场的石板上。石匠把凿子架在碑的下端。\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268455
+    m_Localized: "石匠把凿子架在碑的下端。\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268456
+    m_Localized: "碑上那一行旧字还在：“敌军火攻浮桥，第三旅死守桥头，全员殉国。”\n石匠：“旧碑原文保留，这是规矩。底下还有地方。刻什么，你说。”\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268457
+    m_Localized: "单子上，有 {0} 个归来的人按了手印，愿意把名字刻上去。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268458
+    m_Localized: "单子上，有 1 个归来的人按了手印，愿意把名字刻上去。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268459
+    m_Localized: "单子上还没有一个归来的人按手印。没有手印，一个名字也不能刻。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268460
+    m_Localized: "太阳一点一点沉下去。海风吹过港口，远处的渡船归港。街巷里的灯一盏一盏亮起来，从码头那头，一直亮到你身后。\n你还不想回去。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268461
+    m_Localized: "她把扳手往腰间塞了塞。\n沈砾：“我还想在这儿站一会儿。你呢？”\n她等你开口。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268462
+    m_Localized: "身后有脚步声。是沈砾。她不是来陪你看海的，是来作最后的交代。\n她平静地把一件修好的旧物件递还给你。\n沈砾：“这件东西修好了，账也清了。往后各走各的路。海上风大，自己保重。”\n她转身走了。太阳一点一点沉下去，街巷里的灯一盏一盏亮起来。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268463
+    m_Localized: "她拍了拍腰间的扳手，偏头看了你一眼。\n沈砾：“你这人啊，连别人上哪条船都要替人挑。”\n沈砾：“下回替人拿主意之前，先问一句人家自己想不想。……走吧，进屋吃饭。”\n她往回走了两步，停下来，等你。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268464
+    m_Localized: "沈砾：“这一路，你没替他们把日子过完。每个人都自己选了路，挺好。”\n沈砾：“……天黑了，回去吃饭吧。椅子给你留着。”\n她转身往工坊走。走了两步，停下来，等你。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268465
+    m_Localized: "身后有脚步声。是沈砾。她把扳手插在腰间，手上还有油。\n太阳一点一点沉下去。街巷里的灯一盏一盏亮起来，从码头那头，一直亮到你们身后。\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268466
+    m_Localized: "你站在那儿，看了很久。\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268467
+    m_Localized: "傍晚。你走出屋门，太阳已经很低了，海面上一片金。\n你走到石碑前。上面那一行旧字还在：“敌军火攻浮桥，第三旅死守桥头，全员殉国。”\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268468
+    m_Localized: "下面空出一行，什么也没刻。\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268469
+    m_Localized: "下面多了一行：他们活着回来了。\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268470
+    m_Localized: "下面刻着同意留下的名字，每个名字旁边一个“在”。\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268471
+    m_Localized: "两盏河灯来信。\n河埠水闸边的夜灯照旧点着。“得空再来。”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268472
+    m_Localized: "两盏河灯来信，谢枝和闻笙联名。\n有位顾客把联名当成了“修什么都免费”。两个人一起拒绝了，还是照写明的联标条款办。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268473
+    m_Localized: "两盏河灯那边来了两封信，谢枝和闻笙各自署名。\n各写各接到的订单。分包到哪儿，修到哪儿为止，都写得清清楚楚。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268474
+    m_Localized: "第三班捎来消息，后来的去向尚待核实。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268475
+    m_Localized: "第三班从山里捎来消息。\n“当初选的还是山道上的私运。盐粮后来走了多少、各家收到多少，得另算这笔账。”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268476
+    m_Localized: "郝烈来信。\n“第三班当初选了入陆钧麾下。回澜关之后各人的去向，还得按各自的实际选择核清。”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268477
+    m_Localized: "第三班来信。\n“赦免的事说定了。谁下山、谁接受登记，还得逐个核实。矿营家属的粮食缺口，也要接着安排。”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268478
+    m_Localized: "镜湾寄来一封信。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268479
+    m_Localized: "镜湾寄来一个信封，里面夹着一张伊蕾签发的临时通行备查单。\n背面是伊蕾的字：“这张能让他们先住下。可这张单子不算正式户籍，要等另行核验。”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268480
+    m_Localized: "伊蕾来信。\n“石棱已经回矿区抵债。那家人的亲属名额没有被占，还是他们的。老人家常坐在窗边，听海。”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268481
+    m_Localized: "镜湾的棚屋，石棱来信。\n“屋顶的瓦片今年一滴雨也没漏。老人家现在顺口就叫我‘石棱’了。”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268482
+    m_Localized: "白苇渡口的消息尚待核实。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268483
+    m_Localized: "白苇的名册记着当初选择了新名字。\n新登记是否获批、本人是否寄信，还得核实。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268484
+    m_Localized: "白苇渡口捎来一只油纸包。\n里面是两张掺了炒盐的葱油饼，没有署名。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268485
+    m_Localized: "白苇渡口，砚叔来信。\n“当初选了恢复在世。旧婚登记和抚恤追缴，还得按手续核清。陈婉愿不愿见我，由她自己回答。”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268486
+    m_Localized: "信都读完了"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268487
+    m_Localized: "拆读两盏河灯来信"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268488
+    m_Localized: "拆读第三班来信"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268489
+    m_Localized: "拆读镜湾来信"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268490
+    m_Localized: "拆读临时通行回执"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268491
+    m_Localized: "拆读伊蕾来信"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268492
+    m_Localized: "拆读石棱来信"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268493
+    m_Localized: "查看白苇消息"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268494
+    m_Localized: "拆读砚叔来信"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268495
+    m_Localized: "查看白苇油纸包"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268496
+    m_Localized: "回到屋里，桌上放着寄来的信。你坐下来，一封一封地读。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268497
+    m_Localized: "回到屋里，桌上暂时没有来信。名册摊在桌上。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268498
+    m_Localized: "你翻开那本名册。重要的那几页上，多了一行一行不同人的笔迹。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268499
+    m_Localized: "砚叔那一页，是林素的字。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268500
+    m_Localized: "还有些名字旁边写着“下次”，墨迹比别处新。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268501
+    m_Localized: "你把信一封一封叠好，放回桌上。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268502
+    m_Localized: "桌上还有信没拆。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268503
+    m_Localized: "桌上暂时没有来信。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268504
+    m_Localized: "晴朗的下午。纪念日过去之后的某一天。\n没有要去的地方，也没有人等着跟你打。你从住处出来，站在巷口，想了一会儿往哪边走。\n码头上有人在卸货，有人在补网。港务署门口排着领工钱的队，一个一个报自己的名字。轮到其中一个，他报完名字，回头看了一眼身后的人，笑了一下，像是第一次听见自己的名字被这样念出来。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268505
+    m_Localized: "西巷里，竹竿上搭了一排被子，太阳晒得被面发烫。窗台上放着那只铁盒。\n小豆站在石凳上，对着一群更小的孩子，一句一句地教台词。孩子们喊得乱七八糟，小豆跺了一下脚，又教了一遍。\n港务署那边，窗口前还排着队。账簿上每一笔旁边，都留着让人复核的空格。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268506
+    m_Localized: "欧林家在东边的巷子里，门口晒着鱼干。门上换了一把新锁，门框上有人用粉笔写了个“3”，又划掉了。\n饭桌上多摆了一副碗筷。这扇门，不用再从外头反锁了。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268507
+    m_Localized: "货栈的门开着，里面堆着麻袋和木箱。旧桌子上摊着一本账簿，一页一页盖满了商号的印。印泥调错了色，红得发紫。\n祁雀到码头上去了。帮工说，刻章那天，掌柜盯着这个颜色看了半夜，最后决定就用它：全港独一份，谁也仿不出来。\n桌子底下露出半截小木箱，里面装的全是各地最难看的杯子。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268508
+    m_Localized: "工坊在西街的拐角。门口挂着她的招牌，字写得很硬。门里的小绞盘吱呀一声，还在吊货。\n你在街对面站了一会儿。她没有出来，你也没有过去。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268509
+    m_Localized: "工坊在西街的拐角。门口挂着她的招牌，字写得很硬。门里的小绞盘吱呀一声，还在吊货。\n沈砾从工作台后抬头看了你一眼，点点头，又低下头干活。你没有进去。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268510
+    m_Localized: "工坊在西街的拐角。门口挂着她的招牌，字是她自己写的，写得很硬。门里那台小绞盘还在吊货。它叫“债主”，转起来吱呀一声，像在催账。\n墙根底下有人用粉笔写了一个名字，写歪了。是名字的主人自己写上去的。\n沈砾擦着手出来，看见你，没有停下手里的事。你问她，今天工坊接了什么活。\n沈砾：“上午的活儿交了。这会儿就缺个人搬凳子。”\n你去搬了凳子。她看了一眼，没说什么，把一把扳手递给你。你认得它，那是“税务官”。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268511
+    m_Localized: "你跟上去。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268512
+    m_Localized: "你在工坊门口追上她，靠着门框，看她点灯。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268513
+    m_Localized: "你又看了一眼石碑，太阳落下去了。你跟上去。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268514
+    m_Localized: "你在码头边又站了一会儿，等风凉下来，才跟上去。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268515
+    m_Localized: "你们又站了一会儿。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268516
+    m_Localized: "你们在工坊门口又站了一会儿。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268517
+    m_Localized: "你们在石碑前又站了一会儿。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268518
+    m_Localized: "你们在码头边又站了一会儿。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268519
+    m_Localized: "海风吹过港口，远处的渡船归港。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268520
+    m_Localized: "结束尾声"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268521
+    m_Localized: "\n全剧终。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268522
+    m_Localized: "临潮 · 傍晚"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268523
+    m_Localized: "回工坊门口靠一会儿"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268524
+    m_Localized: "就在石碑这儿，看会儿夕阳"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268525
+    m_Localized: "在码头边吹吹海风"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268526
+    m_Localized: "傍晚的港口"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268527
+    m_Localized: "走出屋门"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268528
+    m_Localized: "翻看名册上的笔迹"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268529
+    m_Localized: "还没有信来"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268530
+    m_Localized: "桌上的来信"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268531
+    m_Localized: "回屋看桌上的信"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268532
+    m_Localized: "去西巷和港务署"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268533
+    m_Localized: "去东巷欧林家"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268534
+    m_Localized: "去祁雀的货栈"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268535
+    m_Localized: "去沈砾的工坊"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268536
+    m_Localized: "临潮 · 一个普通的下午"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268537
+    m_Localized: "出门（{0} 封未读）"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268538
+    m_Localized: "你们拆开通风栅，从石缝里一个接一个挤了进去。\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268539
+    m_Localized: "守路的那只兽倒在通道口，不再动了。\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268540
+    m_Localized: "你用包了一半的铃牵着它，让它追着声音经过侧廊，从你们身边擦过去，走远了。\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268541
+    m_Localized: "桑荆摇着铃走在前头。铃一响，谷底就有东西应了一声，一模一样。借声兽扑出来的时候，正冲着铃声来。\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268542
+    m_Localized: "你按住桑荆的铃。三个人放轻脚步摸进谷里，只听得见水声和自己的呼吸。借声兽扑出来的时候，离你们只有几步。\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268543
+    m_Localized: "站在高处，山谷像一只摊开的手掌。桑荆轻轻摇了一下铃，铃声在谷底撞了几回，钻进东边一道岩缝。过了一会儿，岩缝里传出一声一模一样的铃响。孟茴的脸白了。\n你们顺着岩缝摸下去。借声兽扑出来的时候，你们已经占好了位置。你和桑荆把它缠在狭道口，孟茴贴着岩壁绕到后面去找人。\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268544
+    m_Localized: "岩壁上的苔藓，只有钟响的那一侧被震落了，另一侧还是好好的。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268545
+    m_Localized: "骡蹄印走到一半，突然转了向，直直地冲着岩壁上的一道裂隙去了。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268546
+    m_Localized: "废钟的钟绳边上，泥里有一道一道的爪痕，反复打滑，像是有什么东西扑上去够钟绳，够了好几次。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268547
+    m_Localized: "山风从谷口吹出来。废钟没有再响。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268548
+    m_Localized: "钟岭 · 安静的钟"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268549
+    m_Localized: "保住听雨壁，石匠另找石场"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268550
+    m_Localized: "引兽归岭，出钱走长路"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268551
+    m_Localized: "关井通近路，听雨壁会塌一半"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268552
+    m_Localized: "危机过去了。桑荆和孟茴站在泄水闸旁边，面前没有干净的选项。\n桑荆：“把声井彻底关了，这条近道三天就能通车。十几户石匠指着它吃饭。”\n孟茴：“泄水关井，古听雨壁就会塌掉一半。只要封住近路裂隙，走山背，装置就能保住。”\n两个人都看着你。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268553
+    m_Localized: "钟岭 · 泄水闸边"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268554
+    m_Localized: "把它们隔在了路外"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268555
+    m_Localized: "把它们引回了上岭"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268556
+    m_Localized: "两只成兽都倒下了"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268557
+    m_Localized: "水哗地泄出去，回声变了，通路也变了。暗处有什么东西在变了调的回声里乱转。\n两只成兽还在谷里。铃、石头、湿布，你已经知道它们怕什么、追什么。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268558
+    m_Localized: "钟岭 · 变了调的回声"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268559
+    m_Localized: "标好同伴，打开泄水口"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268560
+    m_Localized: "内室比你想的大。四壁是一层一层的石槽，水声在里面嗡嗡地响。孟茴管这里叫“声音的肚子”。\n角落里有一个巢，旁边的岩壁上有新的断裂面，石茬还很白。两只成兽是被这口声井从原来的栖地引过来的，现在把运输道当成了猎场。\n泄水口就在脚下。水一放，回声会变，通路也会变。放水之前，得先在石壁上标好每个人的位置。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268561
+    m_Localized: "钟岭 · 声音的肚子"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268562
+    m_Localized: "拆开通风栅绕进去"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268563
+    m_Localized: "用铃引它经过侧廊"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268564
+    m_Localized: "打倒守路兽进去"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268565
+    m_Localized: "摇铃，铃声又清又亮，洞外立刻传来扑击的响动，冲着回声最响的地方去了。压低声音说话，外面没有动静。投一块石头，声音闷闷的，那东西犹豫了一下，没有追。\n湿布包住铃舌再摇，只有一声闷响。外面的东西转了几圈，失去了目标，走远了。\n孟茴蹲在洞口，就着火把的光，对照着洞壁上嵌着的一块遗迹石片看了很久。\n孟茴：“是听雨用的。古人蓄了水，用来放大山里的雨声。”\n是近来采石改了水道，才把这座遗迹露了出来，和战争没有关系。守路的那只借声兽，还在通往内室的通道里转。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268566
+    m_Localized: "钟岭 · 声音的规律"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268567
+    m_Localized: "试过铃、石头和湿布"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268568
+    m_Localized: "两个测路人缩在洞底，脸色还白着。\n测路人：“里头有人一直在应我们的话，走进去才发现是石头缝里的回音！”\n他们把回音当成了同伴在回答，一路循着声音，绕进了同一条裂隙。\n你捡起他们遗落的一只铜铃，又从地上抓了几块石头。孟茴从包里抽出一块湿布。得一样一样试。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268569
+    m_Localized: "钟岭 · 山谷侧洞"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268570
+    m_Localized: "把两个测路人带出来"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268571
+    m_Localized: "侧洞里很黑，水从洞顶往下滴。洞底有人在喊，声音发抖，还活着。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268572
+    m_Localized: "钟岭 · 山谷侧洞"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268573
+    m_Localized: "跟着桑荆的铃进谷"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268574
+    m_Localized: "先上高地，看回声往哪走"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268575
+    m_Localized: "拦住桑荆，不摇铃摸进去"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268576
+    m_Localized: "桑荆从腰上解下一只引路铜铃，准备摇着铃进谷。孟茴看看那只铃，又看看你。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268577
+    m_Localized: "钟岭 · 谷口"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268578
+    m_Localized: "只震落了一侧的苔藓"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268579
+    m_Localized: "半路转向岩缝的蹄印"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268580
+    m_Localized: "钟绳边打滑的爪痕"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268581
+    m_Localized: "钟岭的山路上，驮队接连失踪。夜里，山谷深处那口废钟会自己响，一声，停很久，又一声。镇上的人说，是会学铃声的借声兽。\n采石领班桑荆想尽快把运输道恢复起来。遗迹记录员孟茴怀里抱着一卷发黄的图纸，那是她父亲的旧测绘。\n桑荆：“山下十几户石匠，都指着这条路吃饭。”\n孟茴：“我父亲画的不是胡说。谷里新露出来的东西，我得保住。”\n路边停着一辆被拖空的骡车。车辕断了，货撒了一地，骡子不见了。你蹲下来，一处一处看。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268582
+    m_Localized: "钟岭 · 被拖空的骡车"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268583
+    m_Localized: "你联系了店家。床被原样抬走，搬运费是你们自己出的。\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268584
+    m_Localized: "门框拆了下来，床总算挪出了楼梯。门框还得找人重新装上。\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268585
+    m_Localized: "你去街口请来了木匠。他绕着床走了两圈，敲了敲床板，点点头。锯子一响，看热闹的人都围了过来。到傍晚，一张床变成了两张长椅，一张放在郁禾门口，一张放在程午窗下。\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268586
+    m_Localized: "程午把信折好，收了起来。他留在镜湾，日子照晚宴上定下的钥匙、访客和工作室的规矩过。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268587
+    m_Localized: "程午把信又看了一遍，抬起头。\n程午：“我去。”\n郁禾把一把钥匙放进他手心里，没说话。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268588
+    m_Localized: "镜湾 · 两扇门"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268589
+    m_Localized: "他接下外地的活"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268590
+    m_Localized: "他留在镜湾"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268591
+    m_Localized: "宴席快散的时候，程午拿出一封信。下一季，外地有一份测绘活来请他。\n他和郁禾把店铺谁照看、钥匙放哪、什么时候回来，一条一条对过。你在旁边帮他们把每一样的代价说清楚。\n最后，得程午自己拿主意。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268592
+    m_Localized: "他们决定保留两扇门，院子里放一张长桌。\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268593
+    m_Localized: "他们说好先试住一间，另一间改成工作室。\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268594
+    m_Localized: "镜湾 · 程午的信"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268595
+    m_Localized: "试住合用，另间做工作室"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268596
+    m_Localized: "保留两扇门，院里放长桌"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268597
+    m_Localized: "郁禾把热心的姨妈拉到一边，自己跟她解释：两间屋，两扇门，不是不好，是各有各的活计。姨妈嘴上还在念叨，脸色却松了。\n程午把那几个朋友叫到院子里，也当面把话说清楚了。朋友们笑了一阵，没再提“退路”两个字。\n你只问了他们俩一句：钥匙怎么分？炉子谁看？\n你把两个人请到长桌边，请他们各写一件自己不能迁就的事。\n郁禾写的是：烤炉前面不过人。程午写的是：晒图架边上不生火。\n两张纸并排放在桌上。两个人看着，谁也没先说话，后来不知道谁先笑了一声。\n钱、钥匙、时间怎么分，他们一样一样定了下来。剩下的，是这两扇门往后怎么开。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268598
+    m_Localized: "镜湾 · 院中长桌"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268599
+    m_Localized: "请两人各写一条底线"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268600
+    m_Localized: "你从炉边捡回一张图页，边角已经烤焦了一点。晾图架搬到了院子另一头，挡在中间的客人也让开了路。\n有人要你评理。你没有接这个话：这是他们俩的家，话得他们自己去说。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268601
+    m_Localized: "镜湾 · 小院晚宴"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268602
+    m_Localized: "追回图页，挪开晒图架"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268603
+    m_Localized: "你一盏一盏地试灯，看光匀不匀，晃不晃眼；又蹲在石料摊前，拿手指一寸一寸摸石板。最贵的那块底下有一道暗裂，摊主自己都没看出来。你跟摊主换了一段街区的消息，他把旁边一块不起眼的石板便宜让给了你。\n挑礼物的时候你发现：郁禾知道程午画图要什么样的光，程午知道面包出炉要晾多久。可程午出差时谁来照看店，来访的客人能不能穿过另一个人的屋子，他们从来没谈过。\n傍晚，小院里摆开了乔迁晚宴。一阵海风刮过来，把程午晒着的地图吹散了，几张图页打着旋，落到了烤炉边上。\n程午：“晒图架不能离烤炉这么近！火星子一飘，半个月的测绘图就废了！”\n郁禾：“那你的访客每次从我烤炉前面穿过去，我的发酵箱就不用看火候了吗？”\n客人们端着碗，面面相觑。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268604
+    m_Localized: "镜湾 · 小院晚宴"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268605
+    m_Localized: "试灯，摸石板的裂纹"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268606
+    m_Localized: "下午，两个人分别找到你，托你去旧货市场给对方挑一份乔迁礼物。\n郁禾：“给他挑一盏夜里画图用的灯。光要匀，不能晃眼。”\n程午：“帮我找一块石板，让她的面包出炉以后好散热。”\n旧货市场里人挤人，摊子一个挨一个。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268607
+    m_Localized: "镜湾 · 旧货市场"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268608
+    m_Localized: "退货，搬运费自己出"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268609
+    m_Localized: "请木匠改成两张长椅"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268610
+    m_Localized: "拆门框，回头再重装"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268611
+    m_Localized: "一张比门还宽的大双人床，死死卡在楼梯上。抬床的人上面推，下面顶，谁也动不了。楼梯底下堵着提礼物的客人，请帖上的门牌只差一个数字：一张写十七号，一张写十八号。\n面包师郁禾和绘图员程午相恋多年，刚在同一个院子里租下两间小屋，各住一间。亲友们把乔迁宴当成了合住的庆宴，擅自送来了这张床。\n郁禾站在烤炉边叹气。\n郁禾：“姨妈非说两个人过日子就得合住一间屋，可我的面粉袋和他的海图纸根本搁不到一块儿。”\n程午：“我朋友还笑我是‘有退路才分房’。我得当面跟他们把话说清楚。”\n床在楼梯上又往下滑了一寸，底下的人一阵惊叫。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268612
+    m_Localized: "镜湾 · 卡在楼梯上的双人床"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268613
+    m_Localized: "你把三封字条并排摊在柜台上。前一封问的是：“柒个人下来，还坐得下吗？”那个“柒”字写得很怪，最后一笔拐了个弯。\n你翻开浴堂的旧账。当年记浴客人数的人，也是这样写“柒”的。账尾签着一个名字：伍肃，疗养院的退休账房。\n贺荻看着那个签名，没有说话。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268614
+    m_Localized: "旧衣柜还在。你拉开一扇柜门，里面放着一套修鞋的工具：锥子、麻线、一块磨得发亮的木楦。那是老熟客当年留下的，一直没人来取。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268615
+    m_Localized: "里面很暗，一股潮气扑上来。炉工跟进来，指着墙角一根往下滴水的锅炉管子叹气。管子底下的地砖已经泡得发黑。\n炉工：“漏了半年了。工钱也欠着。”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268616
+    m_Localized: "第三声钟照样响。来不来，由每个人自己决定。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268617
+    m_Localized: "补贴浴时的排期贴在门口，每周几、几点、几个名额，写得清清楚楚。伍肃坐上了柜台。\n第三声钟照样响。来不来，由每个人自己决定。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268618
+    m_Localized: "旧浴堂卖了。浴具和接送的安排都搬进了疗养院，旧浴堂真的没了。\n第三声钟还会响，只是不再有人为它开那扇门。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268619
+    m_Localized: "老人们租下隔壁洗衣铺的后间，自己管起一间小浴舍，伍肃在那里帮着记账。贺荻收起旧浴堂，打算转做一门更合适自己的生意。\n第三声钟照样响。来不来，由每个人自己决定。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268620
+    m_Localized: "钟岭 · 第三声钟"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268621
+    m_Localized: "卖掉旧浴堂，浴具搬上山"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268622
+    m_Localized: "让老人自管洗衣铺后间"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268623
+    m_Localized: "照常营业，设补贴浴时"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268624
+    m_Localized: "伍肃拨着算盘，拨着拨着，手停住了。他漏算了改点以后接送老人的车马钱。他没说什么，拿起笔，亲自把那一笔改了。\n贺荻（看着账本，轻声）：“伍叔，其实我一直不敢开门，是把跟你们‘收钱’当成了对师傅的背叛。”\n伍肃：“傻丫头，开门做生意不收钱，难道喝西北风去？把账算清楚，比关着门送点心强。”\n贺荻低下头，笑了，眼睛有点红。往后这间浴堂怎么开，得定下来了。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268625
+    m_Localized: "旧浴堂 · 灯下对账"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268626
+    m_Localized: "坐下来一起对账"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268627
+    m_Localized: "试开那一晚，浴堂里乱成一团：排水沟堵了，水漫到门口；毛巾送错了；有个客人拿着一张旧澡票，非说是茶券，要换一壶茶。你挽起袖子掏排水沟，一趟一趟换毛巾，最后给那位客人倒了一壶茶。\n炉工守着锅炉，隔一会儿就去摸一摸那根漏水的管子。下山来的老人泡在池子里，谁也不说话，热气把脸蒸得通红。伍肃泡得最久，出来的时候手指头都起了皱。\n送走最后一拨客人，灯下摊开了账本。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268628
+    m_Localized: "旧浴堂 · 试开一晚"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268629
+    m_Localized: "第三声钟后，试开一晚"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268630
+    m_Localized: "半道上，一副塌下来的木架横在路上，你和炉工一起把它抬开，又在拐弯处找了一块背风的石壁，让走累的人歇脚。\n走到半山，镇上的钟响了。一声，两声，三声。\n你们站住了。工人早就换了班次，还按旧时辰下山，洗完澡就赶不上回山的车。伍肃拄着拐看着山下，叹了一口气。\n老规矩照抄是不行的。你们把回山的车改到了晚一班。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268631
+    m_Localized: "下山路 · 第三声钟"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268632
+    m_Localized: "陪愿意下山的人探路"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268633
+    m_Localized: "疗养院的院子里晒着被子，几个老人坐在廊下晒太阳。伍肃坐在靠窗的桌前，面前一把算盘，桌角堆着一摞包装漂亮的点心盒子，没有拆。\n原来何湛活着的时候，让住客在镇上收工的第三声钟以后下山洗澡，老人们就帮他补衣服、做账。贺荻接手以后怕亏本，又不好意思跟老人们收钱，干脆关了店，改成每月送礼物上山。\n伍肃把算盘搁在桌上，看着贺荻。\n伍肃：“我拿老何的旧纸写字条，不是装死人骗你。”\n伍肃：“我是想出门，想继续替别人算账。我讨厌被安排在床边领礼物。”\n他把那摞点心盒子往旁边推了推。也有老人摇头，说年纪大了，下山太累，宁愿就在院里洗。贺荻站在那里，脸红一阵白一阵。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268634
+    m_Localized: "钟岭半山 · 疗养院"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268635
+    m_Localized: "陪贺荻上山找伍肃"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268636
+    m_Localized: "伍肃住在钟岭半山的疗养院。贺荻合上旧账，看了你一眼。她没说要去，也没说不去。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268637
+    m_Localized: "钟岭 · 旧账上的名字"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268638
+    m_Localized: "把三封字条摊在柜台上"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268639
+    m_Localized: "拉开旧衣柜"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268640
+    m_Localized: "看看漏水的锅炉"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268641
+    m_Localized: "门板上落了一层灰，门环锈得发红。年轻的澡堂老板贺荻站在门口，手里捏着一张发黄的字条，纸边印着一道淡淡的红线。那是已故师傅何湛用的纸。\n字条上写着：第三声钟，再开一次门。这样的字条，她已经收了三封，一封都没回。\n你问她知不知道是谁写的。\n贺荻（低声）：“我看得出是谁写的，只是不想认。”\n她把字条折起来，又打开，又折起来。你陪她推开了旧浴堂的门。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268642
+    m_Localized: "钟岭 · 关了半年的澡堂"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268643
+    m_Localized: "你蹲到闻笙的新舟底下，伸手摸了摸接缝。用的是谢枝的榫法。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268644
+    m_Localized: "旧样舟的船头上画着一只鹭鸟，画歪了，脖子拧得很别扭。那是闻笙当年画的第一只。谢枝这些年修过这条船好几回，那只歪鹭鸟一直留着，漆都没补过。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268645
+    m_Localized: "散开的灯片顺水漂走，岸边的孩子追着灯跑，一边跑一边喊灯上写的名字。靠岸以后，两个人站在观众面前，指着刚才受力的灯架和船底。人群安静下来。\n谢枝：“这部分我修不了，得让他来。”\n闻笙：“船底那道暗榫我也动不了，得让她来。”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268646
+    m_Localized: "你记得试航那天船身受力的地方。你抄起一根长篙，抵住闸壁和船帮之间那一处，用力一撑。船身轻轻一晃，灯架从闸口滑了出来，游船擦着船尾过去了。\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268647
+    m_Localized: "灯架被卸了下来，舟拖上了岸。人都没事，可灯舟伤得重，评奖时要吃亏。\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268648
+    m_Localized: "河灯节之夜 · 两盏头灯"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268649
+    m_Localized: "卸掉灯架拖舟"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268650
+    m_Localized: "伤得重"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268651
+    m_Localized: "照试航时的受力点撑开"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268652
+    m_Localized: "河灯节当夜，两岸挤满了人，河面上漂着一片一片的灯。闸口很窄，闻笙船上最漂亮的那架灯卡在了闸口，进不去，也退不出来。后面一艘游船正在逼近，船夫在喊，可船停不下来。\n根本没等你开口，谢枝先抛出缆绳，一把拉住了闻笙的船。闻笙没去护那层昂贵的漆面，直接爬上灯架，去拆他自己最得意的那个机关。\n两个人谁也没看谁，手上的活一下也没停。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268653
+    m_Localized: "一个独立争冠，一个拿下专项分包，两家各守各的署名。\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268654
+    m_Localized: "谈的时候吵了三回。收益怎么分，坏了谁修，修到什么程度，一条一条写进去。最后两个人在同一张纸上签了名，谢枝在上，闻笙在下，中间隔了一行空白。\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268655
+    m_Localized: "河灯节之夜 · 旧水闸"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268656
+    m_Localized: "联合投标，白纸黑字写清"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268657
+    m_Localized: "一人争冠，一人拿分包"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268658
+    m_Localized: "镇公所的承办人把两个人叫到一起。\n承办人：“主合同只给一份。分包可以列明。”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268659
+    m_Localized: "你把结果分别交还两家。各自的短处，各自收着。\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268660
+    m_Localized: "两张结果并排贴在渡口的木板上。谢枝和闻笙一前一后走过来，各看了对方那一张，谁也没吭声。第二天，谢枝的船帮矮了一截，闻笙的灯架底下多了一根压舱的横木。\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268661
+    m_Localized: "镇公所 · 一份主合同"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268662
+    m_Localized: "各交各家，公开与否由他们"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268663
+    m_Localized: "公开结果，两家对照着改"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268664
+    m_Localized: "掌灯人说要稳，老人说要看得见，装卸工说灯架太沉不好搬。每个人说的都对一半。\n两条舟的长短，你都记在纸上了。这张纸怎么交出去，由你。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268665
+    m_Localized: "芦汀渡口 · 试航之后"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268666
+    m_Localized: "陪他们去渡口问问人"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268667
+    m_Localized: "把两人的原话带给对方"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268668
+    m_Localized: "两边的船上，都有他们没说出口的事。\n傍晚，两条舟在芦汀渡口下水试航。谢枝的舟很稳，水波推过来纹丝不动，可船帮太高，岸边的孩子踮着脚也看不见灯。\n闻笙的舟转弯好看，一摆一摆像鱼尾巴，可载上真灯架就往一边歪，水差点漫过船舷。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268669
+    m_Localized: "你没有替谁评理，只把谢枝那句“第一条灯舟是我们两个人一起做的”带给了闻笙，又把闻笙那句“不被叫作谢枝的帮手”带给了谢枝。\n闻笙听完，竹片在漆碗里搅了好几圈，没有说话。谢枝听完，把刨子放下，坐了一会儿。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268670
+    m_Localized: "芦汀渡口 · 试航"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268671
+    m_Localized: "看看闻笙的新灯舟"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268672
+    m_Localized: "看看谢枝的旧样舟"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268673
+    m_Localized: "河灯节前夜，芦汀镇两岸的竹架还空着，空气里是新竹和桐油的味道。两家作坊同时雇你去买同一批灯骨；卖家一会儿说两家都能供，一会儿又说货只有这一批。\n船坊里，谢枝在刨木头，刨花一卷一卷落在脚边，她头也不抬。\n谢枝：“我今年一定要赢下三年渡灯订单。闻笙当年走的时候，把我们俩一起画的图纸带走了，连声招呼都没打。”\n谢枝：“我要让他亲口承认，第一条灯舟是我们两个人一起做的。”\n漆铺里，闻笙用竹片挑起一团发黑的生漆，对着光看。\n闻笙：“我在外头学艺回来投标，想要一次不被叫作‘谢枝的帮手’的胜利。”\n两个人谁也不肯承认自己想念对方。也许他们的船会说。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268674
+    m_Localized: "还有一条船没看。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268675
+    m_Localized: "芦汀镇 · 两家作坊，一批灯骨"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268676
+    m_Localized: "你问那个斥候的名字，问他从前在哪个班，问他那一仗从哪边进的。他一样一样答了。\n郝烈翻出旧班册，手指顺着一行一行往下找，停在一个名字上，抬头冲你点了点头。几个老弟兄也跟着点头。\n他是郑沅。\n郑沅：“我不敢下山……我不知道下山以后，该怎么面对我娘。”\n他手里的木头削了一半，削成了一只碗的样子。\n你说：“等你自己愿意了，再下山。”\n他把那只没削完的碗攥在左手里，没有说好，也没有说不好。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268677
+    m_Localized: "你问那个左手削木头的斥候叫什么。他看了郝烈一眼，没有答。\n郝烈：“班册不在手边，同袍也得问过。等对清楚了再说。”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268678
+    m_Localized: "你说，纪念日那天，你看见一位老妇人在碑前擦他的名字。\n郝烈攥紧了手里的麻袋口。\n郝烈：“我娘。她每个月都去。”\n他把麻袋放下，过了一会儿才接着说。\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268679
+    m_Localized: "郝烈：“我们怎么下山？下山就是逃兵。陆钧找到了，会让我们重新入伍去打仗；韩峤抓住了，会把走私当罪办。我娘以为我是死守桥头的英雄，我连下山见她一面，都得想想会不会把税吏带到她门口。”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268680
+    m_Localized: "你看见十二个人里，有一个斥候一直用左手削木头。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268681
+    m_Localized: "接货的船工把盐包一袋一袋点清，收下了。\n第二天，郝烈才在磨坊里正式见你。屋里坐着整整十二个人：有人在补麻袋，有人在磨刀，有人靠着墙打盹，听见你进来，全都睁开了眼。他们正是八年前停战时集体逃出营区的第三旅一营三班。\n郝烈：“这八年我们没干别的，就是在山道上跑私盐私粮，把吃食送回矿营家属手里。”\n郝烈：“三个月前你从赤盐逃出来的那个月，鲁斯扣了营里一半口粮。是我们十二个人顶着巡逻，把三车盐粮从山道运到海边，托船送进赤盐的。没有那三车粮，那个月死的不止两位老矿工。”\n你想起那个月。你没有说话。\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268682
+    m_Localized: "税吏把文书摊在磨盘上，一张一张写。郝烈看着他写，看了很久，然后在最上面那张按了手印。十一个人跟着按，一个接一个，像报数一样。\n郝烈：“粮线断了，那边怎么办？”\n你说：“会盟上要谈供给合同。我去谈。”\n郝烈没有再问。他把墙上挂着的那串报数用的木牌摘了下来，揣进怀里。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268683
+    m_Localized: "税吏和招募人都走了，谁也没拿到想要的。\n那天夜里，山道关口又响起了低低的报数，从一到十二。你把巡查的人引去了另一条沟。\n郝烈还是没有下山。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268684
+    m_Localized: "招募人把军籍册摊在磨盘上。郝烈按了手印，十一个人跟着按，原班一个没拆。\n当天下午，粮车就上了山。他们背上包，跟着招募人下山去了营地。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268685
+    m_Localized: "裂开的磨盘"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268686
+    m_Localized: "替他们遮掩"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268687
+    m_Localized: "商路受损"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268688
+    m_Localized: "引荐陆钧"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268689
+    m_Localized: "原班入伍"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268690
+    m_Localized: "赦免登记"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268691
+    m_Localized: "走私要停"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268692
+    m_Localized: "裂开的磨盘"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268693
+    m_Localized: "在磨坊过一夜"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268694
+    m_Localized: "问那个左手削木头的斥候"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268695
+    m_Localized: "“我看见一位老妇人擦你的名字。”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268696
+    m_Localized: "半山废磨坊"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268697
+    m_Localized: "扛盐包下山交船"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268698
+    m_Localized: "夜里，你在山道关口旁伏下身子。露水打湿了袖子。\n雾里走来一队背着盐包的人，脚步很轻，在过关前停下。一个接一个，低声报数。\n声音：“一。二。三。”\n一直报下去。\n声音：“十一。十二。”\n郝烈：“到齐。走。”\n队伍重新动起来，从你面前过去，没有一个人回头。\n你顺着他们的脚印，找到了半山腰的一座废磨坊。磨盘裂成两半，靠在墙边。\n他们没有亮身份，只托你把一批要送往东岸的盐粮扛到山下交船。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268699
+    m_Localized: "船工把盐包一袋一袋点了两遍，数目对不上。他合上账本，不肯收。\n船工：“少一袋都不行。这是给人家救命的。”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268700
+    m_Localized: "过关前的报数"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268701
+    m_Localized: "夜里伏在关口等他们"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268702
+    m_Localized: "白苇与钟岭交界的山路。山路窄，一边是崖，一边是松林，风从谷底卷上来，带着松脂的味道。\n这条路上有伙走私客，专运粮和盐去停战线另一侧的矿营家属。韩峤的巡船和陆钧的招募人都在找他们。\n镇上赶集的人说起这伙人，都压低了声音。\n赶集的人：“规矩怪得很。每次过山关前都要先报数，从不丢人。”\n你在山道上跟了几天。白天赶集打听，夜里沿着山路找第三旅旧军留下的路标。暗号刻在石头背阴的一面，一道横，两道竖，和你在营里学过的一样。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268703
+    m_Localized: "过关前的报数"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268704
+    m_Localized: "你问他们，既然逃出来了，为什么不下山回家。郝烈把盐包推到墙边。\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268705
+    m_Localized: "山路上那一仗打完，税吏和招募人才隔着裂开的磨盘坐下来。\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268706
+    m_Localized: "第二天上午，税吏和招募人前后脚找上磨坊，隔着裂开的磨盘坐下。\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268707
+    m_Localized: "郝烈：“我只想让弟兄们不再当逃犯，也别断了矿营家属那口救命粮。”\n税吏：“民用身份可以给，走私也可以赦。条件是立刻停手，按章纳税。”\n招募人：“三班重新入伍，原班不拆，陆将军立刻给粮，给正式军籍。”\n赦免要停走私，粮线得靠供给合同接上；继续走私能保粮，但损商路，郝烈也下不了山。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268708
+    m_Localized: "溜进戏班后台"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268709
+    m_Localized: "借来的掌声"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268710
+    m_Localized: "离开后台"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268711
+    m_Localized: "白苇平原，巡演后台。\n锣鼓声从前面戏台传过来，一阵紧一阵慢。后台挤得转不开身，戏服挂了满满一排，脂粉味混着汗味。\n一个中间人把你拉到箱笼后面，塞给你一袋钱，请你趁今晚演出，把剧团最红的年轻演员柳翎“绑架”送走。\n他又递给你一封准备留在桌上的勒索信。你展开一看，愣住了：这信写得像舞台谢幕词，开头是“诸位看官”，结尾还鞠了一躬。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268712
+    m_Localized: "翻后台纸篓"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268713
+    m_Localized: "看阿芍的排练本"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268714
+    m_Localized: "看柳蔓的账册"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268715
+    m_Localized: "你在后台的纸篓里翻出另外两份草稿。第二份被人用红笔划掉了，划得很用力，纸都破了。笔迹和桌上那封一样，是她自己写的。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268716
+    m_Localized: "柳翎想去镜湾争一个真正属于自己的角色。她已经让替角阿芍今晚代演，却没告诉阿芍，自己这一走就永远离团了。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268717
+    m_Localized: "她的母亲柳蔓刚替她收了一笔续演订金，已经算进了剧团的账里。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268718
+    m_Localized: "三样东西摆在一起，你看出两件事：柳翎这一走就不回来了，阿芍还不知道；母亲收下的订金，已经把她写进了剧团的账。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268719
+    m_Localized: "问柳蔓续演的事"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268720
+    m_Localized: "问柳翎今晚的打算"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268721
+    m_Localized: "柳蔓朝戏台方向看了一眼。\n柳蔓：“我不是在拦女儿。我是怕她这一走，剧团就散了；而且我想把我自己写的《借伞人》完整排一次。”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268722
+    m_Localized: "柳翎：“我不是在逃。要是我等娘把续演订金全花下去，我就一辈子被绑在这张戏单上了。我想在被迫选择前先选。”\n她把船票攥得很紧，边角都皱了。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268723
+    m_Localized: "摊开谈：船票、订金和替角安排，当着母亲和阿芍说清。\n假绑架：留信，瞒着母亲和阿芍，演完走水路；失约的订金和误工由剧团先担。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268724
+    m_Localized: "劝她摊开谈"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268725
+    m_Localized: "帮她布置假绑架"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268726
+    m_Localized: "她咬着嘴唇想了很久，最后点了头。那一晚，后台的箱笼边，母女俩和阿芍把船票、订金、替角的事一件一件摆到了桌面上。没有人吵，可谁的脸色都不好看。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268727
+    m_Localized: "临行前，前台开演。阿芍在台上唱到一半，突然忘了词。锣鼓停了一拍，台下开始嘈杂，前排有人站起来喊退票。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268728
+    m_Localized: "侧幕递道具"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268729
+    m_Localized: "低声提词"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268730
+    m_Localized: "按住喊退票的人"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268731
+    m_Localized: "你冲到侧幕，把一件道具递上去。阿芍接住了，手稳了一些。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268732
+    m_Localized: "帘后的柳翎朝道具箱一指。你把道具递上台，阿芍接了过去。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268733
+    m_Localized: "你贴着侧幕，小声补了一句唱词提示。阿芍嘴唇动了动，跟上了半句。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268734
+    m_Localized: "你小声补了一句唱词提示。帘后有人跟着哼了半句，比你记得还准。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268735
+    m_Localized: "你转身去前排，按住那个喊得最响的观众：“再听两句。”他嘟囔着坐下了。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268736
+    m_Localized: "你按住那个喊退票的人：“再听两句。”他坐了回去，眼睛还盯着帘子。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268737
+    m_Localized: "柳翎看见阿芍乱了拍子，自己决定伸手救场。\n她换上一件普通的青衣，上台扮了一个没有名字的丫鬟，接住了阿芍忘掉的那段。她唱得不响，退在阿芍身后半步，整场戏的光还是落在阿芍身上。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268738
+    m_Localized: "柳翎躲在帘后把唱腔低低接了一句，让你把道具递上台；观众只看见阿芍唱完了戏，阿芍却听出了柳翎的声音。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268739
+    m_Localized: "谢幕下来，阿芍在侧幕把船票递还给她。\n阿芍：“到了写封信。下回换人的事，先给我个准话。”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268740
+    m_Localized: "散场时阿芍看见那封勒索信，把你拉到一旁。\n阿芍：“她刚还替我接了半句，到底谁把她带走了？”\n柳翎已经从后门去赶船。阿芍可以替她守口，亏掉的订金和被瞒住的事还是要算。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268741
+    m_Localized: "去镜湾的船天亮前开。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268742
+    m_Localized: "回到白苇平原"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268743
+    m_Localized: "这一晚没有记下来。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268744
+    m_Localized: "尝一张葱油饼"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

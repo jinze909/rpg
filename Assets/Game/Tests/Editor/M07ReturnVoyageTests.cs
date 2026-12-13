@@ -38,7 +38,8 @@ namespace Rpg.Tests.Editor
         // letter packet, Tao Ji's letter handed over in M06 when requested,
         // and a settled M06 rescue plan.
         private static Dictionary<string, int> SeedVerifiedM06(
-            M06RescuePlan plan, bool taoJiLetterDelivered = true)
+            M06RescuePlan plan, bool taoJiLetterDelivered = true,
+            int returneesToBook = 8, int readyRescueBerths = 10)
         {
             var values = new Dictionary<string, int>();
             Func<string, int> read = Reader(values);
@@ -47,7 +48,7 @@ namespace Rpg.Tests.Editor
             var manifest = new M04DepartureManifest(
                 M03VoyageChoice.QiQueMerchant,
                 "Confirmed hull", "A Yuan", 4, "Shallow tender",
-                true, 16, 8, "Named receiver", false, false);
+                true, 16, returneesToBook, "Named receiver", false, false);
             Assert.That(manifest.ConfirmDeparture(), Is.True);
             Assert.That(M04DepartureFacts.TryRecord(manifest, write), Is.True);
             Assert.That(M04DepartureFacts.TryMarkSailed(read, write), Is.True);
@@ -58,7 +59,7 @@ namespace Rpg.Tests.Editor
             fog.ApplyHelmAction(FogHelmAction.HoldCourse);
             Assert.That(FogListeningFacts.TryRecord(fog, write), Is.True);
             Assert.That(M05LandingFacts.TryRecord(
-                new M05LandingReport(3, 10, true, true), read, write), Is.True);
+                new M05LandingReport(3, readyRescueBerths, true, true), read, write), Is.True);
             Assert.That(M05LettersFacts.TryRecord(
                 M05LetterDecision.TakePacket, read, write), Is.True);
             var recipients = new List<M06FamilyLetterRecipient>
@@ -217,7 +218,8 @@ namespace Rpg.Tests.Editor
                 Is.EqualTo("你把册子合上，抬头看海。下一班船要接谁，这本册子都记着。"));
 
             var root = new GameObject("M07 voyage verbatim");
-            Dictionary<string, int> values = SeedVerifiedM06(M06RescuePlan.MinerShutdown);
+            Dictionary<string, int> values = SeedVerifiedM06(
+                M06RescuePlan.MinerShutdown, returneesToBook: 16, readyRescueBerths: 10);
             Func<string, int> read = Reader(values);
             Action<string, int> write = (k, v) => values[k] = v;
             string language = RpgUiLocalization.Language;
@@ -264,6 +266,122 @@ namespace Rpg.Tests.Editor
                 RpgUiLocalization.SetLanguage(language);
                 UnityEngine.Object.DestroyImmediate(root);
             }
+        }
+
+        [Test]
+        public void NextBoatPromiseAndWaiterRosterRequireVerifiedBerthShortfall()
+        {
+            string previousLanguage = RpgUiLocalization.Language;
+            try
+            {
+                foreach (string language in new[] { RpgUiLocalization.Chinese, RpgUiLocalization.English })
+                foreach (bool hasWaiters in new[] { false, true })
+                {
+                    var root = new GameObject("M07 next-boat promise " + language + " " + hasWaiters);
+                    Dictionary<string, int> values = SeedVerifiedM06(
+                        M06RescuePlan.OfficialHandover,
+                        returneesToBook: hasWaiters ? 16 : 8,
+                        readyRescueBerths: 10);
+                    Func<string, int> read = Reader(values);
+                    Action<string, int> write = (k, v) => values[k] = v;
+                    M07ExtractionNightHost host = null;
+                    try
+                    {
+                        RpgUiLocalization.SetLanguage(language);
+                        host = new M07ExtractionNightHost(root.transform, () => true, () => true, read, write);
+                        Assert.That(host.TryOpen(), Is.True);
+                        M07ExtractionNightView view = host.ActiveView;
+                        Assert.That(view.Session.HasVerifiedNextBoatWaiters, Is.EqualTo(hasWaiters));
+
+                        SailTo(view, M07ReturnVoyagePage.CastOff);
+                        string castOff = PageText(view, language);
+                        if (language == RpgUiLocalization.Chinese)
+                        {
+                            Assert.That(castOff.Contains("下一班我来接"), Is.EqualTo(hasWaiters));
+                            Assert.That(castOff.Contains("岸上还有人在等"), Is.EqualTo(hasWaiters));
+                        }
+                        else
+                        {
+                            Assert.That(castOff.Contains("I'll come back for you on the next run."), Is.EqualTo(hasWaiters));
+                            Assert.That(castOff.Contains("People are still waiting on shore"), Is.EqualTo(hasWaiters));
+                        }
+
+                        string locale = language == RpgUiLocalization.Chinese ? "zh" : "en";
+                        string state = hasWaiters ? "shortfall" : "all-boarded";
+                        string frame = "m07-next-boat-" + state + "-" + locale;
+                        CaptureNextBoatBeat(view, frame + "-castoff");
+                        for (int step = 0; step < 3 && view.Session.VoyagePage != M07ReturnVoyagePage.Roster; step++)
+                        {
+                            ReadCurrentDialogue(view);
+                            view.AdvanceButton.onClick.Invoke();
+                        }
+                        Assert.That(view.Session.VoyagePage, Is.EqualTo(M07ReturnVoyagePage.Roster));
+                        string roster = PageText(view, language);
+                        Assert.That(
+                            language == RpgUiLocalization.Chinese
+                                ? roster.Contains("愿意走、等下一班的")
+                                : roster.Contains("waiting for the next boat"),
+                            Is.EqualTo(hasWaiters));
+                        CaptureNextBoatBeat(view, frame + "-roster");
+                    }
+                    finally
+                    {
+                        host?.Dispose();
+                        UnityEngine.Object.DestroyImmediate(root);
+                    }
+                }
+
+                // An authored preview has no verified M04/M05 capacity snapshot,
+                // so it must not invent a waiting group from facts it never read.
+                var previewRoot = new GameObject("M07 next-boat unknown preview");
+                Dictionary<string, int> previewValues = SeedVerifiedM06(
+                    M06RescuePlan.OfficialHandover,
+                    returneesToBook: 16, readyRescueBerths: 10);
+                Func<string, int> previewRead = Reader(previewValues);
+                Action<string, int> previewWrite = (k, v) => previewValues[k] = v;
+                M07ExtractionNightView preview = null;
+                try
+                {
+                    RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                    Assert.That(M06RescuePlanFacts.TryRead(previewRead, out M06ReunionRecord? m06), Is.True);
+                    var previewSession = new M07ExtractionNightSession(m06.Value);
+                    Assert.That(previewSession.HasVerifiedNextBoatWaiters, Is.False);
+                    preview = OpenSessionView(
+                        previewRoot.transform, previewSession, previewRead, previewWrite, taoJiRescued: false);
+                    SailTo(preview, M07ReturnVoyagePage.CastOff);
+                    Assert.That(preview.Body.text, Does.Not.Contain("下一班我来接"));
+                    Assert.That(preview.Body.text, Does.Not.Contain("岸上还有人在等"));
+                    CaptureNextBoatBeat(preview, "m07-next-boat-unknown-zh-castoff");
+                }
+                finally
+                {
+                    preview?.Dispose();
+                    UnityEngine.Object.DestroyImmediate(previewRoot);
+                }
+            }
+            finally
+            {
+                RpgUiLocalization.SetLanguage(previousLanguage);
+            }
+        }
+
+        private static void CaptureNextBoatBeat(M07ExtractionNightView view, string filename)
+        {
+            var canvas = view.Body.GetComponentInParent<Canvas>();
+            Assert.That(canvas, Is.Not.Null);
+            const int width = 320;
+            const int height = 800;
+            view.LayoutForViewportAspect((float)width / height);
+            Canvas.ForceUpdateCanvases();
+            for (int i = 0; i < 16; i++)
+            {
+                view.Pager.RevealPage();
+                RpgFrameCapture.CaptureOverlayCanvasAt(canvas, filename + "-" + (i + 1), width, height);
+                if (!view.Pager.HasMorePages)
+                    return;
+                view.Pager.NextButton.onClick.Invoke();
+            }
+            Assert.Fail("The native portrait comparison must capture every page of the voyage beat.");
         }
 
         [Test]
@@ -328,6 +446,58 @@ namespace Rpg.Tests.Editor
                 }
             }
         }
+        [Test]
+        public void CaptureForcedLiangAtThePierInBothLanguagesBeforeAnyRecordIsWritten()
+        {
+            string previousLanguage = RpgUiLocalization.Language;
+            foreach (string language in new[] { RpgUiLocalization.Chinese, RpgUiLocalization.English })
+            {
+                var root = new GameObject("M07 Liang native portrait evidence");
+                Dictionary<string, int> values = SeedVerifiedM06(M06RescuePlan.CargoCover);
+                Func<string, int> read = Reader(values);
+                M07ExtractionNightView view = null;
+                try
+                {
+                    RpgUiLocalization.SetLanguage(language);
+                    Assert.That(M07ExtractionNightSession.TryCreateFromSavedFacts(read, out M07ExtractionNightSession session), Is.True);
+                    view = OpenSessionView(root.transform, session, read, (key, value) => values[key] = value, taoJiRescued: false);
+                    view.LayoutForViewportAspect(320f / 800f);
+                    AdvanceToDockRollCall(view);
+                    ReadCurrentDialogue(view);
+                    string locale = language == RpgUiLocalization.Chinese ? "zh" : "en";
+
+                    view.LiangForceButton.onClick.Invoke();
+                    Assert.That(view.IsLiangForceConfrontationVisible, Is.True);
+                    CaptureNextBoatBeat(view, "m07-liang-objection-portrait-" + locale);
+                    Assert.That(view.LiangForceBackDownButton.IsInteractable(), Is.True);
+                    Assert.That(view.LiangForcePersistButton.IsInteractable(), Is.True);
+                    Assert.That(read(M07ExtractionFacts.ConfirmedKey), Is.Zero);
+
+                    view.LiangForceBackDownButton.onClick.Invoke();
+                    Assert.That(session.Stage, Is.EqualTo(M07ExtractionStage.DockRollCall));
+                    Assert.That(read(M07ExtractionFacts.ConfirmedKey), Is.Zero);
+                    ReadCurrentDialogue(view);
+
+                    view.LiangForceButton.onClick.Invoke();
+                    ReadCurrentDialogue(view);
+                    view.LiangForcePersistButton.onClick.Invoke();
+                    Assert.That(view.IsLiangForceResultVisible, Is.True);
+                    CaptureNextBoatBeat(view, "m07-liang-result-portrait-" + locale);
+                    Assert.That(view.AdvanceButton.IsInteractable(), Is.True);
+                    Assert.That(read(M07ExtractionFacts.ConfirmedKey), Is.Zero);
+                    view.AdvanceButton.onClick.Invoke();
+                    Assert.That(session.Stage, Is.EqualTo(M07ExtractionStage.ReturnVoyage));
+                    Assert.That(read(M07ExtractionFacts.ConfirmedKey), Is.EqualTo(1));
+                }
+                finally
+                {
+                    view?.Dispose();
+                    RpgUiLocalization.SetLanguage(previousLanguage);
+                    UnityEngine.Object.DestroyImmediate(root);
+                }
+            }
+        }
+
         // ---------------------------------------------------------- order
 
         [Test]
@@ -528,7 +698,8 @@ namespace Rpg.Tests.Editor
             foreach (var c in cases)
             {
                 var root = new GameObject("M07 voyage roster " + c.Liang);
-                Dictionary<string, int> values = SeedVerifiedM06(c.Plan);
+                Dictionary<string, int> values = SeedVerifiedM06(
+                    c.Plan, returneesToBook: 16, readyRescueBerths: 10);
                 Func<string, int> read = Reader(values);
                 Action<string, int> write = (k, v) => values[k] = v;
                 string language = RpgUiLocalization.Language;
@@ -1131,10 +1302,12 @@ namespace Rpg.Tests.Editor
                     view.Pager.RevealPage();
                     Assert.That(view.Pager.PageIndex, Is.Zero,
                         "Capture the same first authored rudder text in both languages.");
-                    Assert.That(view.Pager.PageText.fontSize, Is.EqualTo(32));
+                    Assert.That(view.Pager.PageText.fontSize, Is.EqualTo(36));
+                    Assert.That(view.Pager.PageText.rectTransform.rect.width,
+                        Is.EqualTo(864f).Within(0.1f));
                     Assert.That(view.Pager.PageText.rectTransform.rect.height,
-                        Is.EqualTo(368f).Within(0.1f),
-                        "The 400-unit portrait body keeps its 32-unit pager footer reserved.");
+                        Is.EqualTo(448f).Within(0.1f),
+                        "The 480-unit portrait body keeps its 32-unit pager footer reserved.");
                     StringAssert.Contains(lang == RpgUiLocalization.Chinese
                         ? "然后她小声对自己说了一句" : "Then she says something quietly, to herself:",
                         view.Pager.CurrentPage, "Larger type must not strand the narration lead-in on another page.");

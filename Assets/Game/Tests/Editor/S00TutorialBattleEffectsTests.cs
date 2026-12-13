@@ -75,6 +75,25 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void ProceduralCombatEffectsUseTheSharedUnlitSpriteMaterial()
+        {
+            Material material = RpgLiveCombatEffectMaterial.UnlitSpriteMaterial;
+            Assert.IsNotNull(material, "The unlit combat-effect material must be included in Resources.");
+            Assert.IsNotNull(material.shader);
+            Assert.AreEqual("Universal Render Pipeline/2D/Sprite-Unlit-Default", material.shader.name);
+
+            // EditMode AddComponent does not invoke runtime Awake; trigger each
+            // effect once so its pooled SpriteRenderers exist before inspection.
+            starburst.TriggerCriticalImpact(Vector3.zero);
+            shieldParry.TriggerShieldBlock(Vector3.zero);
+            armorBreak.TriggerArmorBreak(Vector3.zero);
+
+            AssertHostUsesMaterial(starburst, material);
+            AssertHostUsesMaterial(shieldParry, material);
+            AssertHostUsesMaterial(armorBreak, material);
+        }
+
+        [Test]
         public void AttackOnOffBalanceSpearman_PlaysOnlyTheBonusStarburstOnIt()
         {
             var effects = new S00TutorialBattleEffects(FakeAnchors, hosts);
@@ -122,6 +141,50 @@ namespace Rpg.Tests.Editor
             Assert.AreEqual(EnemyCenters[0].x, left.position.x + 0.04f, 0.07f,
                 "The broken guard splits around the thruster, not the hero.");
             AssertOnly(Effect.ShieldBlock | Effect.GuardBroken);
+        }
+
+        [Test]
+        public void ThreeShieldedSpearmenInOneEnemyPhase_KeepEveryGuardAndArmorBreakVisible()
+        {
+            var effects = new S00TutorialBattleEffects(FakeAnchors, hosts);
+
+            for (int enemy = 0; enemy < S00TutorialState.EnemyCount; enemy++)
+            {
+                Effect played = effects.PresentEnemyAction(enemy,
+                    new S00TutorialEnemyResolution(enemy, S00TutorialIntent.Thrust, 1, true, false));
+
+                Assert.AreEqual(Effect.ShieldBlock | Effect.GuardBroken, played,
+                    "Each shielded thrust must start feedback for the hero and the spearman.");
+            }
+
+            Assert.AreEqual(S00TutorialState.EnemyCount, shieldParry.ActiveGuardCount,
+                "Later shield blocks must not replace earlier bursts.");
+            Assert.AreEqual(S00TutorialState.EnemyCount, armorBreak.ActiveShatterCount,
+                "All three spearmen must retain their own concurrent guard break.");
+
+            for (int enemy = 0; enemy < S00TutorialState.EnemyCount; enemy++)
+            {
+                string suffix = enemy == 0 ? string.Empty : "_" + enemy;
+                Transform crest = shieldParry.transform.Find("GuardShieldWardCrest" + suffix);
+                Assert.IsNotNull(crest, "Missing shield burst slot " + enemy + ".");
+                Assert.IsTrue(crest.GetComponent<SpriteRenderer>().enabled,
+                    "Every shield burst must remain visible.");
+                AssertOnPixel(Quantize(HeroCenter + new Vector3(0f, 0.15f, 0f)), crest.position);
+
+                Transform left = armorBreak.transform.Find("ArmorBreakLeftHalf" + suffix);
+                Assert.IsNotNull(left, "Missing armor-break slot " + enemy + ".");
+                Assert.IsTrue(left.GetComponent<SpriteRenderer>().enabled,
+                    "Every spearman's armor break must remain visible.");
+                Assert.AreEqual(EnemyCenters[enemy].x, left.position.x + 0.04f, 0.07f,
+                    "Each shatter must remain anchored to its own spearman.");
+            }
+
+            shieldParry.AdvanceGuard(0.12f);
+            armorBreak.AdvanceShatter(0.12f);
+            Assert.AreEqual(S00TutorialState.EnemyCount, shieldParry.ActiveGuardCount,
+                "All shield bursts should survive the first animation interval.");
+            Assert.AreEqual(S00TutorialState.EnemyCount, armorBreak.ActiveShatterCount,
+                "All armor breaks should survive the first animation interval.");
         }
 
         [Test]
@@ -337,6 +400,14 @@ namespace Rpg.Tests.Editor
                 // OnDestroy does not run in edit mode; release tiles and sprites.
                 world?.Dispose();
             }
+        }
+
+        private static void AssertHostUsesMaterial(Component host, Material expected)
+        {
+            SpriteRenderer[] renderers = host.GetComponentsInChildren<SpriteRenderer>(true);
+            Assert.IsNotEmpty(renderers);
+            foreach (SpriteRenderer renderer in renderers)
+                Assert.AreSame(expected, renderer.sharedMaterial, renderer.name);
         }
 
         private T Host<T>(string name) where T : Component

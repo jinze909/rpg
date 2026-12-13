@@ -150,6 +150,27 @@ namespace Rpg.Tests.Editor
                     return view.Panel.InverseTransformPoint(corners[index]);
                 }
 
+                var previousButton = System.Array.Find(view.Panel.GetComponentsInChildren<Button>(true),
+                    candidate => candidate.name == "M15 previous choice");
+                Assert.That(previousButton, Is.Not.Null);
+                Assert.That(previousButton.interactable && previousButton.gameObject.activeInHierarchy, Is.True);
+                Text previousLabel = previousButton.GetComponentInChildren<Text>(true);
+                Assert.That(previousLabel.fontSize, Is.EqualTo(30));
+                Assert.That(previousLabel.resizeTextForBestFit, Is.False);
+                Bounds previousBounds = LocalBounds((RectTransform)previousButton.transform);
+                Assert.That(previousBounds.min.x, Is.GreaterThan(LocalBounds(view.Heading.rectTransform).max.x));
+                Assert.That(view.Panel.rect.Contains(previousBounds.min, true), Is.True);
+                Assert.That(view.Panel.rect.Contains(previousBounds.max, true), Is.True);
+                var previousSettings = previousLabel.GetGenerationSettings(previousLabel.rectTransform.rect.size);
+                previousSettings.scaleFactor = 1f;
+                previousSettings.horizontalOverflow = HorizontalWrapMode.Overflow;
+                previousSettings.verticalOverflow = VerticalWrapMode.Overflow;
+                var previousGenerator = new TextGenerator();
+                Assert.That(previousGenerator.GetPreferredWidth(previousLabel.text, previousSettings),
+                    Is.LessThanOrEqualTo(previousLabel.rectTransform.rect.width + 0.5f));
+                Assert.That(previousGenerator.GetPreferredHeight(previousLabel.text, previousSettings),
+                    Is.LessThanOrEqualTo(previousLabel.rectTransform.rect.height + 0.5f));
+
                 var next = (RectTransform)view.Pager.NextButton.transform;
                 Text nextLabel = next.GetComponentInChildren<Text>(true);
                 Assert.That(next.rect.size, Is.EqualTo(new Vector2(144f, 76f)));
@@ -258,6 +279,9 @@ namespace Rpg.Tests.Editor
                 view.LayoutForViewportAspect(16f / 9f);
                 Assert.That(view.Panel.rect.height, Is.EqualTo(256f));
                 Assert.That(view.Heading.fontSize, Is.EqualTo(19));
+                Assert.That(previousLabel.fontSize, Is.EqualTo(14));
+                Assert.That(previousLabel.resizeTextForBestFit, Is.True);
+                Assert.That(((RectTransform)previousButton.transform).rect.size, Is.EqualTo(new Vector2(230f, 30f)));
                 Assert.That(view.Body.fontSize, Is.EqualTo(15));
                 Assert.That(next.rect.size, Is.EqualTo(new Vector2(64f, 26f)));
                 Assert.That(nextLabel.fontSize, Is.EqualTo(14));
@@ -276,6 +300,34 @@ namespace Rpg.Tests.Editor
                     "Changing viewport after the choice is revealed must not lose the reader's place.");
                 Assert.That(nextLabel.fontSize, Is.EqualTo(30));
                 Assert.That(submits, Is.Zero);
+                // The visible header control must receive the real portrait pointer,
+                // restore the previous step, and keep draft changes out of the save.
+                ClickNarrowSteleControl(canvas, new[] { previousButton }, previousButton, 18.5f);
+                Assert.That(view.Step, Is.EqualTo(M15RollCallViewStep.SelectIdentityResponse));
+                Assert.That(submits, Is.Zero);
+                Assert.That(values, Is.Empty, "Rethinking must not persist the draft identity or inscription.");
+                view.Pager.FinishAll();
+                RpgFrameCapture.CaptureOverlayCanvasAt(canvas,
+                    "m15-stele-320x800-after-rethink-" + captureLanguage, 320, 800);
+                ClickNarrowSteleControl(canvas, new[] { view.PublicTrueNameButton },
+                    view.PublicTrueNameButton, 27.9f);
+                Assert.That(view.Step, Is.EqualTo(M15RollCallViewStep.SelectSteleInscription));
+                Assert.That(submits, Is.Zero);
+                Assert.That(values, Is.Empty);
+                view.Pager.FinishAll();
+                Canvas.ForceUpdateCanvases();
+                Button carveChoice = buttons[2];
+                CanvasGroup carveGroup = carveChoice.GetComponent<CanvasGroup>();
+                Assert.That(carveChoice.gameObject.activeInHierarchy, Is.True,
+                    "The consented-name option remains visible after rethinking.");
+                Assert.That(carveChoice.IsInteractable(), Is.True,
+                    "The consented-name option remains enabled after rethinking.");
+                Assert.That(carveChoice.targetGraphic != null && carveChoice.targetGraphic.raycastTarget, Is.True,
+                    "The consented-name option retains its raycastable target graphic.");
+                Assert.That(carveGroup == null || (carveGroup.alpha > 0f && carveGroup.blocksRaycasts), Is.True,
+                    "The dialogue pager must release held choices after the final page.");
+                RpgFrameCapture.CaptureOverlayCanvasAt(canvas,
+                    "m15-stele-320x800-after-rethink-inscription-" + captureLanguage, 320, 800);
                 ClickNarrowSteleControl(canvas, buttons, buttons[1], 27.9f);
                 Assert.That(submits, Is.EqualTo(1));
                 Assert.That(view.Step, Is.EqualTo(M15RollCallViewStep.Completed));
@@ -373,11 +425,23 @@ namespace Rpg.Tests.Editor
                 var hits = new List<RaycastResult>();
                 var data = new PointerEventData(EventSystem.current)
                     { button = PointerEventData.InputButton.Left };
+                string lastHitSummary = "<not raycast yet>";
                 GameObject Hit(Vector2 point)
                 {
                     hits.Clear();
                     data.position = point;
                     raycaster.Raycast(data, hits);
+                    var descriptions = new List<string>();
+                    foreach (RaycastResult hit in hits)
+                    {
+                        GameObject handler = ExecuteEvents.GetEventHandler<IPointerClickHandler>(hit.gameObject);
+                        descriptions.Add(hit.gameObject.name + " -> " +
+                            (handler != null ? handler.name : "<no click handler>") +
+                            " depth=" + hit.depth);
+                    }
+                    lastHitSummary = hits.Count == 0
+                        ? "<no raycast hits>"
+                        : string.Join(" | ", descriptions.ToArray());
                     return hits.Count == 0 ? null :
                         ExecuteEvents.GetEventHandler<IPointerClickHandler>(hits[0].gameObject);
                 }
@@ -392,12 +456,20 @@ namespace Rpg.Tests.Editor
                     float midX = (low.x + high.x) * 0.5f;
                     Assert.That(high.y - low.y, Is.GreaterThanOrEqualTo(minHeight), choice.name);
                     Assert.That(low.x >= 0f && high.x <= width && low.y >= 0f && high.y <= height, Is.True);
-                    Assert.That(Hit(new Vector2(midX, low.y + 1f)), Is.SameAs(choice.gameObject));
-                    Assert.That(Hit(new Vector2(midX, high.y - 1f)), Is.SameAs(choice.gameObject));
+                    Vector2 lowPoint = new Vector2(midX, low.y + 1f);
+                    GameObject lowHit = Hit(lowPoint);
+                    Assert.That(lowHit, Is.SameAs(choice.gameObject),
+                        choice.name + " bottom-edge raycast at " + lowPoint + ": " + lastHitSummary);
+                    Vector2 highPoint = new Vector2(midX, high.y - 1f);
+                    GameObject highHit = Hit(highPoint);
+                    Assert.That(highHit, Is.SameAs(choice.gameObject),
+                        choice.name + " top-edge raycast at " + highPoint + ": " + lastHitSummary);
                     if (choice == activate)
                         chosen = (low + high) * 0.5f;
                 }
-                Assert.That(Hit(chosen), Is.SameAs(activate.gameObject));
+                GameObject chosenHit = Hit(chosen);
+                Assert.That(chosenHit, Is.SameAs(activate.gameObject),
+                    activate.name + " center raycast at " + chosen + ": " + lastHitSummary);
                 ExecuteEvents.Execute(activate.gameObject, data, ExecuteEvents.pointerClickHandler);
             }
             finally

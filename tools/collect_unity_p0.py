@@ -49,6 +49,45 @@ TITLE_CONTINUE_FRAMES = (
     ("m07-resumed-voyage-castoff-zh.png", 960, 540),
     ("m08-resumed-campaign-entry-zh.png", 960, 540),
 )
+# M08 night town: M08LinchaoNightTownLoopTests, in Chinese and English at
+# 16:9 and at phone portrait (320x800 captured as the 960x2400 logical
+# canvas the shared Expand fit gives it), with sizes.
+M08_NIGHT_TOWN_STAGES = (
+    "m08-workshop-backdrop",
+    "m08-town-night-quay-spawn",
+    "m08-town-rest-refused",
+    "m08-town-pause",
+    "m08-town-dock-truth-on-steps",
+    "m08-town-rest-card",
+    "m08-town-day-notice-crowd",
+    "m08-town-notice-panel",
+    "m08-town-walk-to-qi-que",
+    "m09-table-at-quay",
+)
+M08_NIGHT_TOWN_FRAMES = tuple(
+    (f"{stage}-{language}-{shape}.png", width, height)
+    for stage in M08_NIGHT_TOWN_STAGES
+    for language in ("zh", "en")
+    for shape, width, height in (("16x9", 960, 540), ("portrait", 960, 2400))
+)
+CAMPAIGN_MAP_FRAMES = tuple(
+    (f"campaign-map-{width}x{height}-{lang}.png", width, height)
+    for lang in ("zh", "en")
+    for width, height in ((960, 540), (1260, 540), (720, 540), (320, 800))
+) + (
+    ("campaign-rc01-ferry-zh.png", 960, 540),
+    ("campaign-rc01-flatbread-zh.png", 960, 540),
+    ("campaign-rc01-chen-yan-consent-zh.png", 960, 540),
+    ("campaign-rc01-farewell-zh.png", 960, 540),
+    ("campaign-st01-backstage-door-zh.png", 960, 540),
+    ("campaign-st01-backstage-door-en.png", 960, 540),
+    ("campaign-st01-drafts-zh.png", 960, 540),
+    ("campaign-st01-departure-zh.png", 960, 540),
+    ("campaign-st01-departure-en.png", 960, 540),
+    ("campaign-st01-curtain-zh.png", 960, 540),
+    ("campaign-st01-farewell-zh.png", 960, 540),
+    ("campaign-st01-farewell-en.png", 960, 540),
+)
 PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
 
 
@@ -106,24 +145,53 @@ def validate_m07_portrait_frames(evidence: Path) -> list[str]:
 
 
 def validate_title_continue_frames(evidence: Path) -> list[str]:
+    return validate_sized_story_frames(evidence, TITLE_CONTINUE_FRAMES, "Title Continue")
+
+
+def validate_sized_story_frames(evidence: Path, frames, label: str) -> list[str]:
     errors = []
-    for filename, expected_width, expected_height in TITLE_CONTINUE_FRAMES:
+    context = label[0].lower() + label[1:]
+    for filename, expected_width, expected_height in frames:
         frame = evidence / "story" / filename
         if not frame.is_file():
-            errors.append(f"Missing title Continue GameView frame: {filename}")
+            errors.append(f"Missing {context} GameView frame: {filename}")
             continue
         try:
             data = frame.read_bytes()
         except OSError as error:
-            errors.append(f"Could not read title Continue GameView frame {filename}: {error}")
+            errors.append(f"Could not read {context} GameView frame {filename}: {error}")
             continue
         if len(data) < 1024 or data[:8] != PNG_SIGNATURE:
-            errors.append(f"Invalid title Continue GameView PNG: {filename}")
+            errors.append(f"Invalid {context} GameView PNG: {filename}")
             continue
         width, height = struct.unpack(">II", data[16:24])
         if (width, height) != (expected_width, expected_height):
             errors.append(
-                f"Title Continue GameView frame {filename} must be "
+                f"{label} GameView frame {filename} must be "
+                f"{expected_width}x{expected_height}, got {width}x{height}."
+            )
+    return errors
+
+
+def validate_m08_night_town_frames(evidence: Path) -> list[str]:
+    errors = []
+    for filename, expected_width, expected_height in M08_NIGHT_TOWN_FRAMES:
+        frame = evidence / "story" / filename
+        if not frame.is_file():
+            errors.append(f"Missing M08 night town GameView frame: {filename}")
+            continue
+        try:
+            data = frame.read_bytes()
+        except OSError as error:
+            errors.append(f"Could not read M08 night town GameView frame {filename}: {error}")
+            continue
+        if len(data) < 1024 or data[:8] != PNG_SIGNATURE:
+            errors.append(f"Invalid M08 night town GameView PNG: {filename}")
+            continue
+        width, height = struct.unpack(">II", data[16:24])
+        if (width, height) != (expected_width, expected_height):
+            errors.append(
+                f"M08 night town GameView frame {filename} must be "
                 f"{expected_width}x{expected_height}, got {width}x{height}."
             )
     return errors
@@ -140,6 +208,14 @@ ORK_UI_MARKER = "RPG_ORK_UI_SURFACE_VALIDATED"
 # Require every test actually declared in the clean candidate; never accept
 # partial/skipped results or silently disregard a new UnityTest.
 ADDITIONAL_UNITY_TESTS = {
+    "Assets/Game/Tests/Editor/CampaignMapTests.cs": {
+        "WhiteReedJourneyWritesOnlyChenYanAndReturnsThroughTheMap":
+            "Rpg.Tests.Editor.CampaignMapTests.WhiteReedJourneyWritesOnlyChenYanAndReturnsThroughTheMap",
+        "WhiteReedBackstageWritesOnlyDepartureAndReturnsThroughTheMap":
+            "Rpg.Tests.Editor.CampaignMapTests.WhiteReedBackstageWritesOnlyDepartureAndReturnsThroughTheMap",
+        "CampaignJourneyOpensAfterDawnAndReturnsToTheSameLedger":
+            "Rpg.Tests.Editor.CampaignMapTests.CampaignJourneyOpensAfterDawnAndReturnsToTheSameLedger",
+    },
     "Assets/Game/Tests/Editor/RpgMapSaveSlotHudPanelTests.cs": {
         "SaveBookFocusStartsInThePanelAndDeleteOrOverwriteDefaultsToCancel":
             "Rpg.Tests.Editor.RpgMapSaveSlotHudPanelTests.SaveBookFocusStartsInThePanelAndDeleteOrOverwriteDefaultsToCancel",
@@ -196,6 +272,10 @@ ADDITIONAL_UNITY_TESTS = {
         "WalkTheWharfToConfirmAFirstDeparture":
             "Rpg.Tests.Editor.M04PreflightCastOffHandoffTests.WalkTheWharfToConfirmAFirstDeparture",
     },
+    "Assets/Game/Tests/Editor/RpgSpriteAtlasDrawCallTests.cs": {
+        "AtlasPageAddsNoDrawCallsOverSourceSheets":
+            "Rpg.Tests.Editor.RpgSpriteAtlasDrawCallTests.AtlasPageAddsNoDrawCallsOverSourceSheets",
+    },
     "Assets/Game/Tests/Editor/M04QiQueCupFactsTests.cs": {
         "CupStateDistinguishesUnplayedDepartureFromCompletedGiftAndNoGift":
             "Rpg.Tests.Editor.M04QiQueCupFactsTests.CupStateDistinguishesUnplayedDepartureFromCompletedGiftAndNoGift",
@@ -243,6 +323,10 @@ ADDITIONAL_UNITY_TESTS = {
     "Assets/Game/Tests/Editor/RpgPlayerVisualAnimationTests.cs": {
         "LeaderActionAndHitFeedbackExpireDuringPausedOrkClock":
             "Rpg.Tests.Editor.RpgPlayerVisualAnimationTests.LeaderActionAndHitFeedbackExpireDuringPausedOrkClock",
+    },
+    "Assets/Game/Tests/Editor/RpgMapWorldAtlasHudPanelTests.cs": {
+        "WorldAtlasHudPanel_ComposesPortraitWithLiveWorldAndHudAndRestoresInput":
+            "Rpg.Tests.Editor.RpgMapWorldAtlasHudPanelTests.WorldAtlasHudPanel_ComposesPortraitWithLiveWorldAndHudAndRestoresInput",
     },
     "Assets/Game/Tests/Editor/RpgTitleContinueTests.cs": {
         "ContinueResumesTheSavedVoyageAndBeginAsksBeforeStartingOver":
@@ -322,6 +406,10 @@ ADDITIONAL_UNITY_TESTS = {
         "MineCampBackPausesAndRequiresTwoDistinctReturnPresses":
             "Rpg.Tests.Editor.M06MineCampSceneHostLifecycleTests.MineCampBackPausesAndRequiresTwoDistinctReturnPresses",
     },
+    "Assets/Game/Tests/Editor/M08LinchaoNightTownLoopTests.cs": {
+        "NightTownLoopFromTheWorkshopToTheNoticeCapturesGameView":
+            "Rpg.Tests.Editor.M08LinchaoNightTownLoopTests.NightTownLoopFromTheWorkshopToTheNoticeCapturesGameView",
+    },
     "Assets/Game/Tests/Editor/WhitewaterBridgeDefenseJuiceTests.cs": {
         "TwoPlayEntriesResetBridgeVfxCachesWithoutReloadingTheDomain":
             "Rpg.Tests.Editor.WhitewaterBridgeDefenseJuiceTests.TwoPlayEntriesResetBridgeVfxCachesWithoutReloadingTheDomain",
@@ -333,6 +421,10 @@ ADDITIONAL_UNITY_TESTS = {
     "Assets/Game/Tests/Editor/EchoWellThreatPreviewTests.cs": {
         "SideBellLureDisplaysRealPursuitAndExpiresAfterWrapping":
             "Rpg.Tests.Editor.EchoWellThreatPreviewTests.SideBellLureDisplaysRealPursuitAndExpiresAfterWrapping",
+    },
+    "Assets/Game/Tests/Editor/MainPartyOrkBattleTests.cs": {
+        "TwoAlliesDefeatTwoEnemiesThroughOrkBaseAttacks":
+            "Rpg.Tests.Editor.MainPartyOrkBattleTests.TwoAlliesDefeatTwoEnemiesThroughOrkBaseAttacks",
     },
     "Assets/Game/Tests/Editor/S00MultiEnemyOrkBattleTests.cs": {
         "ThreeOrkEnemiesTakeHitsAndFallIndependently":
@@ -931,6 +1023,9 @@ def collect(mode):
         errors.extend(validate_m07_portrait_frames(evidence))
         # RpgTitleContinueTests and ReturnStoryResumeTests capture these.
         errors.extend(validate_title_continue_frames(evidence))
+        # M08LinchaoNightTownLoopTests captures these.
+        errors.extend(validate_m08_night_town_frames(evidence))
+        errors.extend(validate_sized_story_frames(evidence, CAMPAIGN_MAP_FRAMES, "Campaign map"))
 
     errors.extend(unity_result_errors(evidence / "editmode-results.xml", expected_tests))
 

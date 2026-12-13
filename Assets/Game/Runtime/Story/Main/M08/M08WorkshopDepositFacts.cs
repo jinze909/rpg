@@ -43,13 +43,15 @@ namespace Rpg.Runtime
         // dawn notice) while leaving an older dock reply, dawn notice, or
         // RC-01..RC-05 roster case in the same Makinom store. All occur
         // strictly AFTER a completed M08 winch, so any nonzero downstream
-        // value forbids issuing a fresh deposit.
+        // value forbids issuing a fresh deposit. Shen Li's division is
+        // written with the dawn notice and counts the same way.
         public static bool HasOrphanedDownstreamFacts(Func<string, int> getInt)
         {
             return getInt == null ||
                 getInt(M08DockTruthFacts.ConfirmedKey) != 0 ||
                 getInt(M08DockTruthFacts.ShenRelationResponseKey) != 0 ||
                 getInt(M08FirstWorldNoticeFacts.ConfirmedKey) != 0 ||
+                getInt(M08FirstWorldNoticeFacts.ShenDivisionKey) != 0 ||
                 M08FirstWorldNoticeFacts.HasOrphanedRosterCaseFacts(getInt);
         }
 

@@ -296,6 +296,41 @@ namespace Rpg.Tests.Editor
             Assert.That(M08FirstWorldNoticeFacts.TryRead(null, out readBack), Is.False);
         }
 
+        [Test]
+        public void LandscapeNoticeBoxFitsShenLiDivisionLineAtFullFontSize()
+        {
+            var root = new GameObject("M08 landscape notice height");
+            string language = RpgUiLocalization.Language;
+            M08FirstWorldNoticeView view = null;
+            try
+            {
+                view = new M08FirstWorldNoticeView(root.transform, () => true,
+                    shenContinuesTogether: true);
+                view.LayoutForViewportAspect(16f / 9f);
+                foreach (string lang in new[] { RpgUiLocalization.English, RpgUiLocalization.Chinese })
+                {
+                    RpgUiLocalization.SetLanguage(lang);
+                    AssertNoticeLayout(view, 16f / 9f);
+                    Rect rect = view.Notice.rectTransform.rect;
+                    TextGenerationSettings settings = view.Notice.GetGenerationSettings(rect.size);
+                    settings.resizeTextForBestFit = false;
+                    settings.fontSize = 16;
+                    settings.verticalOverflow = VerticalWrapMode.Overflow;
+                    settings.scaleFactor = 1f;
+                    var generator = new TextGenerator();
+                    float preferredHeight = generator.GetPreferredHeight(view.Notice.text, settings);
+                    Assert.That(preferredHeight, Is.LessThanOrEqualTo(rect.height),
+                        "Landscape notice box should hold Shen Li's division line and the toll notice at 16pt (" + lang + ").");
+                }
+            }
+            finally
+            {
+                view?.Dispose();
+                RpgUiLocalization.SetLanguage(language);
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
         private static void AssertNoticeLayout(M08FirstWorldNoticeView view, float aspect)
         {
             Canvas.ForceUpdateCanvases();
@@ -311,7 +346,7 @@ namespace Rpg.Tests.Editor
             ((RectTransform)view.AcknowledgeButton.transform).GetWorldCorners(button);
             view.Panel.GetWorldCorners(panel);
             Assert.That(view.Notice.rectTransform.rect.height,
-                Is.EqualTo(portrait ? 276f : 58f).Within(0.5f));
+                Is.EqualTo(portrait ? 276f : 92f).Within(0.5f));
             Assert.That(view.CaseList.rectTransform.rect.height,
                 Is.EqualTo(portrait ? 544f : 105f).Within(0.5f));
             Assert.That(heading[0].y, Is.GreaterThan(notice[1].y));

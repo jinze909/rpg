@@ -8,8 +8,10 @@ using Signal = Rpg.Runtime.BellSignal;
 
 namespace Rpg.Runtime
 {
-    public abstract partial class TrialFlowController : MonoBehaviour
+    public abstract partial class TrialFlowController : MonoBehaviour, IRpgBattleArrival
     {
+        bool IRpgBattleArrival.SuppressAreaCrest => DirectCombatStarted && !DirectCombatComplete;
+
         // Preserve the original Bootstrap handoff API without another owner.
         public const string EntryOutcomeKey = EchoWellSignalKeys.EntryOutcomeKey;
         public const string EntryOutcomeRecordedKey = EchoWellSignalKeys.EntryOutcomeRecordedKey;

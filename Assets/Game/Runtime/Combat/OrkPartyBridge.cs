@@ -10,9 +10,8 @@ using UnityEngine;
 namespace Rpg.Runtime
 {
     /// <summary>
-    /// Builds the actual three-member ORK party for the EchoWell scene.
-    /// The leader remains the exploration controller; the two visible
-    /// companions follow in formation and all three belong to one ORK group.
+    /// Registers scene actors and a declared formation with ORK. Only ORK
+    /// determines who can act, takes damage or leaves the battle.
     /// </summary>
     // Explicit ORK readiness drives movement and formation; no update-order hack.
     public class OrkPartyBridge : MonoBehaviour
@@ -70,25 +69,40 @@ namespace Rpg.Runtime
         }
 
         public static float BattleStepDistance => RpgPartyMovementConfig.Load().BattleStepDistance;
-        private readonly int?[] lastStepTurn = new int?[3];
-        private readonly Notify[] guardEventHandlers = new Notify[3];
+        private int?[] lastStepTurn = Array.Empty<int?>();
+        private Notify[] guardEventHandlers = Array.Empty<Notify>();
         private const float FrameworkTimeout = 30f;
         private const float RegistrationTimeout = 8f;
         // A story encounter may borrow a few extra real ORK enemies. Keep
         // the roster small and spaced beside the saved enemy actor.
-        public const int MaxEnemyRoster = 3;
-        private const float ExtraEnemySpacing = 0.75f;
+        public const int MaxEnemyRoster = OrkPartyRoster.MaxEnemySize;
+        private OrkPartyRoster roster;
+        private bool registrationStarted;
+        internal event Action<OrkPartyBridge> EncounterReleasing;
+
+        // Explicit chapter configuration takes precedence over scene defaults.
+        public bool TryConfigure(OrkPartyRoster lineup)
+        {
+            if (lineup == null || registrationStarted || roster != null) return false;
+            roster = lineup;
+            return true;
+        }
+
+        protected virtual bool CustomFormationActive => false;
+        protected virtual string DefaultAllyLabel => null;
+        protected virtual string DefaultEnemyLabel => null;
 
         [SerializeField] private Transform leader;
-        [SerializeField] private Transform beast;
+        [UnityEngine.Serialization.FormerlySerializedAs("beast")]
+        [SerializeField] private Transform primaryEnemyActor;
         [SerializeField] private FactionAsset playerFaction;
         [SerializeField] private FactionAsset enemyFaction;
         [SerializeField] private CombatantAsset defaultCombatant;
         [SerializeField] private BattleSystemAsset turnBasedBattleSystem;
 
-        protected readonly List<GameObject> actors = new List<GameObject>(3);
-        protected readonly List<Combatant> members = new List<Combatant>(3);
-        // Index 0 is always the saved scene enemy (Beast). Extra entries are
+        protected readonly List<GameObject> actors = new List<GameObject>(OrkPartyRoster.MaxPartySize);
+        protected readonly List<Combatant> members = new List<Combatant>(OrkPartyRoster.MaxPartySize);
+        // Index 0 is always the saved scene enemy (PrimaryEnemy). Extra entries are
         // runtime ORK combatants owned by this bridge until released.
         private readonly List<Combatant> enemies = new List<Combatant>(MaxEnemyRoster);
         private readonly List<GameObject> extraEnemyActors = new List<GameObject>(MaxEnemyRoster - 1);
@@ -107,17 +121,17 @@ namespace Rpg.Runtime
         protected bool battleStarted;
         private PartyFormationFollower formation;
         // Persist checkpoint relocation until the next exploration render.
-        // ORK scene actors can update after a beast-contact callback.
+        // ORK scene actors can update after an enemy contact.
         private bool checkpointRegroupQueued;
         private Vector2 checkpointRegroupPosition;
         private PartyMovement2D movementController;
         private RpgPartyMovementConfig config;
         // The party remains ORK-owned for battles, but its exploration input is
-        // exclusively handled by the saved EchoWell 2D Input System adapter.
+        // exclusively handled by the saved 2D Input System adapter.
         private bool playerAssignedToOrk;
         // ORK can spawn or re-enable its 3D controller long after SetPlayer,
         // including during turn changes. Keep suppressing only that movement
-        // component for the lifetime of EchoWell's active 2D player.
+        // component for the lifetime of the active 2D player.
         private bool battleObservedActive;
         private bool fixedFormationForEncounter;
         private bool battleEndRequested;
@@ -126,11 +140,11 @@ namespace Rpg.Runtime
         private const float BattleStartTimeout = 8f;
 
         public bool IsReady { get; private set; }
-        public OrkRoleEncounter RoleEncounter { get; internal set; }
         public string InitializationError { get; private set; }
         public Group PlayerGroup { get; private set; }
         public Group EnemyGroup { get; private set; }
-        public Combatant Beast { get; private set; }
+        public Combatant PrimaryEnemy { get; private set; }
+        public Combatant Beast => PrimaryEnemy; // existing scene and test API
         public Transform Leader => leader;
         public IReadOnlyList<GameObject> Actors => actors;
         public IReadOnlyList<Combatant> Members => members;
@@ -153,15 +167,16 @@ namespace Rpg.Runtime
 
         private void Start()
         {
+            registrationStarted = true;
             StartCoroutine(Initialize());
         }
 
         private IEnumerator Initialize()
         {
-            if (leader == null || beast == null || playerFaction == null ||
+            if (leader == null || primaryEnemyActor == null || playerFaction == null ||
                 enemyFaction == null || defaultCombatant == null || turnBasedBattleSystem == null)
             {
-                Fail("The EchoWell scene is missing a serialized ORK party asset or actor reference.");
+                Fail("The battle scene is missing a serialized ORK party asset or actor reference.");
                 yield break;
             }
 
@@ -171,13 +186,22 @@ namespace Rpg.Runtime
                 Fail("Missing saved RpgPartyMovementConfig ScriptableObject.");
                 yield break;
             }
+            if (roster == null)
+                roster = GetComponent<IOrkPartyRosterProvider>()?.CreateRoster(config);
+            if (roster == null)
+            {
+                Fail("Supply an ORK roster before enabling the party bridge.");
+                yield break;
+            }
+            lastStepTurn = new int?[roster.Allies.Count];
+            guardEventHandlers = new Notify[roster.Allies.Count];
             float frameworkDeadline = Time.realtimeSinceStartup + FrameworkTimeout;
             while (!ORK.Initialized && Time.realtimeSinceStartup < frameworkDeadline)
                 yield return null;
 
             if (!ORK.Initialized)
             {
-                Fail("ORK did not initialize before the EchoWell party timeout.");
+                Fail("ORK did not initialize before the party timeout.");
                 yield break;
             }
 
@@ -200,24 +224,19 @@ namespace Rpg.Runtime
             formation.Configure(leader, transform, config);
 
             EnsureInvisibleActorRenderer(leader.gameObject);
-            EnsureInvisibleActorRenderer(beast.gameObject);
-            ConfigureCombatant(leader.gameObject, playerFaction);
+            EnsureInvisibleActorRenderer(primaryEnemyActor.gameObject);
+            ConfigureCombatant(leader.gameObject, playerFaction, roster.Allies[0]);
             actors.Add(leader.gameObject);
-
-            GameObject second = formation.CreateFollower(1, "EchoWell Rescuer 2",
-                config.SecondFollowerOffset, Color.white);
-            AddCombatant secondOrk = second.AddComponent<AddCombatant>();
-            second.SetActive(true);
-            ConfigureCombatant(secondOrk, playerFaction);
-            GameObject third = formation.CreateFollower(2, "EchoWell Rescuer 3",
-                config.ThirdFollowerOffset, Color.white);
-            AddCombatant thirdOrk = third.AddComponent<AddCombatant>();
-            third.SetActive(true);
-            ConfigureCombatant(thirdOrk, playerFaction);
-            actors.Add(second);
-            actors.Add(third);
-
-            ConfigureCombatant(beast.gameObject, enemyFaction);
+            for (int index = 1; index < roster.Allies.Count; index++)
+            {
+                OrkBattleSeat seat = roster.Allies[index];
+                GameObject actor = formation.CreateFollower(index, seat.Name, seat.Offset, Color.white);
+                AddCombatant follower = actor.AddComponent<AddCombatant>();
+                actor.SetActive(true);
+                ConfigureCombatant(follower, playerFaction, seat);
+                actors.Add(actor);
+            }
+            ConfigureCombatant(primaryEnemyActor.gameObject, enemyFaction, roster.Enemies[0]);
 
             float registrationDeadline = Time.realtimeSinceStartup + RegistrationTimeout;
             while (Time.realtimeSinceStartup < registrationDeadline)
@@ -229,19 +248,19 @@ namespace Rpg.Runtime
                     if (member != null)
                         members.Add(member);
                 }
-                Beast = ORKComponentHelper.GetCombatant(beast.gameObject);
-                if (members.Count == 3 && Beast != null)
+                PrimaryEnemy = ORKComponentHelper.GetCombatant(primaryEnemyActor.gameObject);
+                if (members.Count == roster.Allies.Count && PrimaryEnemy != null)
                     break;
                 yield return null;
             }
 
-            if (members.Count != 3 || Beast == null)
+            if (members.Count != roster.Allies.Count || PrimaryEnemy == null)
             {
-                Fail("ORK Add Combatant did not register all three rescuers and the EchoWell beast.");
+                Fail("ORK Add Combatant did not register the configured party and primary enemy.");
                 yield break;
             }
 
-            // ORK may clear Defending as soon as the next rescuer's turn
+            // ORK may clear Defending as soon as the next member's turn
             // begins. Listen to its *resolved* state transition so the
             // graphical shield remains visible for at least one frame.
             for (int i = 1; i < members.Count; i++)
@@ -261,15 +280,21 @@ namespace Rpg.Runtime
                 if (!PlayerGroup.IsMember(member))
                     PlayerGroup.Join(member, false, false);
             }
-            if (!EnemyGroup.IsMember(Beast))
-                EnemyGroup.Join(Beast, false, false);
+            if (!EnemyGroup.IsMember(PrimaryEnemy))
+                EnemyGroup.Join(PrimaryEnemy, false, false);
             PlayerGroup.SetLeader(members[0], false);
 
-            if (PlayerGroup.GetGroup().Count != 3 || EnemyGroup.GetGroup().Count != 1)
+            if (PlayerGroup.GetGroup().Count != roster.Allies.Count || EnemyGroup.GetGroup().Count != 1)
             {
-                Fail("ORK did not retain the expected three-member player group and one-member enemy group.");
+                Fail("ORK did not retain the configured player group and primary enemy.");
                 yield break;
             }
+
+            // Add Combatant assigns the asset's name during registration.
+            // Keep scene anchors intact and restore the authored names only
+            // on actors spawned by this bridge, after ORK has adopted them.
+            for (int i = 1; i < actors.Count; i++)
+                actors[i].name = roster.Allies[i].Name;
 
             var previousGroup = ORK.Game.PlayerHandler.GetGroup(0);
             var previousMembers = previousGroup?.GetGroup();
@@ -291,7 +316,17 @@ namespace Rpg.Runtime
             }
 
             enemies.Clear();
-            enemies.Add(Beast);
+            enemies.Add(PrimaryEnemy);
+            if (!roster.DeferExtraEnemies && roster.Enemies.Count > 1)
+            {
+                yield return GrowEnemyRoster(roster.Enemies.Count);
+                if (!LastRosterSucceeded || enemies.Count != roster.Enemies.Count)
+                {
+                    ReleaseExtraEnemies();
+                    Fail("ORK could not register the configured enemy group.");
+                    yield break;
+                }
+            }
             IsReady = true;
             movementController.SetFrameworkReady();
             formation.SetFrameworkReady();
@@ -354,8 +389,8 @@ namespace Rpg.Runtime
         }
 
         // Attack availability is not the same as whether ORK currently has
-        // an actionable rescuer: Guard, Gate or a movement allowance can
-        // remain available even when a base attack cannot target the beast.
+        // an actionable member: Guard, Gate or a movement allowance can
+        // remain available even when a base attack cannot target the enemy.
         // Only report the chooser as pending when ORK has no live turn.
         // ORK can keep a combatant reference briefly after its world actor
         // has been deactivated by scene retreat/retry. Unity-null is not
@@ -364,14 +399,14 @@ namespace Rpg.Runtime
             actor != null && actor.activeInHierarchy;
 
         // A live ORK status is not enough to enter a playable encounter:
-        // retreat/teardown can deactivate the actual world beast or party
+        // retreat/teardown can deactivate the actual world enemy or party
         // actor before ORK's managed references are retired. Refuse a battle
-        // that could not display and accept actions from all four actors.
+        // that could not display all of its actors.
         public static bool HasLiveEncounterActors(
-            IReadOnlyList<GameObject> partyActors, GameObject beastActor)
+            IReadOnlyList<GameObject> partyActors, GameObject enemyActor)
         {
-            if (partyActors == null || partyActors.Count != 3 ||
-                !IsActiveBattleSceneActor(beastActor))
+            if (partyActors == null || partyActors.Count < 1 || partyActors.Count > OrkPartyRoster.MaxPartySize ||
+                !IsActiveBattleSceneActor(enemyActor))
                 return false;
             for (int i = 0; i < partyActors.Count; i++)
                 if (!IsActiveBattleSceneActor(partyActors[i]))
@@ -417,12 +452,22 @@ namespace Rpg.Runtime
         /// </summary>
         public static bool HasReadoutRoster(int memberCount) => memberCount > 0;
 
+        private string AllyName(string label, int index)
+        {
+            label ??= DefaultAllyLabel;
+            return label == null ? roster.Allies[index].Name : label + " " + (index + 1);
+        }
+
+        private string EnemyName(string label, int index) =>
+            label == null ? roster.Enemies[index].Name :
+                enemies.Count > 1 ? label + " " + (index + 1) : label;
+
         public string BuildBattleReadout(string heading = null, string allyLabel = null,
             string opponentLabel = null, bool includeMoveBudget = true)
         {
             // Combatant retirement may shrink the ORK roster during a battle.
             // Remaining active members should keep their live HP/action HUD.
-            if (!BattleInProgress || !HasReadoutRoster(members.Count) || Beast == null)
+            if (!BattleInProgress || !HasReadoutRoster(members.Count) || PrimaryEnemy == null)
                 return string.Empty;
 
             var text = new StringBuilder(heading ?? RpgUiLocalization.Get("battle.heading"))
@@ -438,7 +483,7 @@ namespace Rpg.Runtime
                 if (member == null || !IsActiveBattleSceneActor(member.GameObject) ||
                     i >= actors.Count || !IsActiveBattleSceneActor(actors[i]))
                     continue;
-                text.Append(allyLabel ?? RpgUiLocalization.Get("battle.rescuer")).Append(' ').Append(i + 1)
+                text.Append(AllyName(allyLabel, i))
                     .Append("  ").Append(RpgUiLocalization.Get("battle.hp")).Append(' ')
                     .Append(member.Status[HealthStatusIndex].GetValue());
                 if (member.Battle.Defending)
@@ -459,7 +504,7 @@ namespace Rpg.Runtime
                 text.Append('\n');
             }
             // One line per roster enemy; a single enemy keeps its unnumbered label.
-            string enemyLabel = opponentLabel ?? RpgUiLocalization.Get("battle.beast");
+            string enemyLabel = opponentLabel ?? DefaultEnemyLabel;
             for (int i = 0; i < enemies.Count; i++)
             {
                 Combatant enemy = enemies[i];
@@ -467,9 +512,7 @@ namespace Rpg.Runtime
                     continue;
                 if (i > 0)
                     text.Append('\n');
-                text.Append(enemyLabel);
-                if (enemies.Count > 1)
-                    text.Append(' ').Append(i + 1);
+                text.Append(EnemyName(enemyLabel, i));
                 text.Append("  ").Append(RpgUiLocalization.Get("battle.hp")).Append(' ')
                     .Append(enemy.Status[HealthStatusIndex].GetValue());
             }
@@ -518,12 +561,12 @@ namespace Rpg.Runtime
                     continue;
                 int hp = Mathf.Max(0, Mathf.RoundToInt(member.Status[HealthStatusIndex].GetValue()));
                 int maxHp = Mathf.Max(hp, Mathf.Max(1, Mathf.RoundToInt(member.Status[HealthStatusIndex].GetMaxValue())));
-                string name = (allyLabel ?? RpgUiLocalization.Get("battle.rescuer")) + " " + (i + 1);
+                string name = AllyName(allyLabel, i);
                 snapshots.Add(new BattleUnitSnapshot(name, hp, maxHp,
                     member.Battle.Defending, member.Actions.IsChoosing, false));
             }
 
-            string enemyLabel = opponentLabel ?? RpgUiLocalization.Get("battle.beast");
+            string enemyLabel = opponentLabel ?? DefaultEnemyLabel;
             for (int i = 0; i < enemies.Count; i++)
             {
                 Combatant enemy = enemies[i];
@@ -532,7 +575,7 @@ namespace Rpg.Runtime
                 int enemyHp = Mathf.Max(0, Mathf.RoundToInt(enemy.Status[HealthStatusIndex].GetValue()));
                 int enemyMaxHp = Mathf.Max(enemyHp, Mathf.Max(1, Mathf.RoundToInt(enemy.Status[HealthStatusIndex].GetMaxValue())));
                 // A single enemy keeps its historic unnumbered label.
-                string enemyName = enemies.Count > 1 ? enemyLabel + " " + (i + 1) : enemyLabel;
+                string enemyName = EnemyName(enemyLabel, i);
                 snapshots.Add(new BattleUnitSnapshot(enemyName, enemyHp, enemyMaxHp,
                     enemy.Battle.Defending, false, true));
             }
@@ -541,7 +584,8 @@ namespace Rpg.Runtime
 
         // The chooser remains available while ANY enemy stands. Gating on
         // the first enemy alone soft-locks a multi-enemy battle once it falls.
-        public int ChoosingRescuerIndex
+        public int ChoosingRescuerIndex => ChoosingMemberIndex;
+        public int ChoosingMemberIndex
         {
             get
             {
@@ -594,7 +638,7 @@ namespace Rpg.Runtime
         private void ShowGuardPose(int index)
         {
             formation?.ShowGuardPose(index,
-                Beast != null && Beast.GameObject != null ? Beast.GameObject.transform : null,
+                PrimaryEnemy != null && PrimaryEnemy.GameObject != null ? PrimaryEnemy.GameObject.transform : null,
                 battleStarted);
         }
 
@@ -603,7 +647,7 @@ namespace Rpg.Runtime
             destination = default;
             return movementController != null && member != null && member.GameObject != null &&
                 movementController.TryStepDestination(member.GameObject, direction, actors,
-                    Beast != null ? Beast.GameObject : null, BattleStepDistance, out destination);
+                    PrimaryEnemy != null ? PrimaryEnemy.GameObject : null, BattleStepDistance, out destination);
         }
 
         public static bool FitsBattleStepInArena(Vector2 centre, float footprintRadius) =>
@@ -664,7 +708,7 @@ namespace Rpg.Runtime
         public bool TryOperateGate(Func<Combatant, bool> canReach, Action openGate)
         {
             // A missing scene latch callback must never queue a no-op ORK
-            // action that spends a real rescuer turn without opening the gate.
+            // action that spends a real member turn without opening the gate.
             if (openGate == null)
                 return false;
             int index = ChoosingRescuerIndex;
@@ -676,7 +720,7 @@ namespace Rpg.Runtime
         }
 
         // The first enemy in roster order that ORK still reports alive. With
-        // a single enemy this is the saved beast while it stands.
+        // a single enemy this is the saved enemy while it stands.
         public Combatant FirstLiveEnemy
         {
             get
@@ -751,7 +795,9 @@ namespace Rpg.Runtime
         {
             if (!IsReady || battleStarted || !AreAllRosterEnemiesAlive() ||
                 !ORK.Initialized || ORK.Control.InBattle || IsBattleRunning() ||
-                PlayerGroup == null || EnemyGroup == null || members.Count != 3 ||
+                PlayerGroup == null || EnemyGroup == null ||
+                actors.Count != members.Count || members.Count != roster.Allies.Count ||
+                enemies.Count != roster.Enemies.Count ||
                 !HasLiveEncounterRoster(actors, EnemyActors()))
                 return false;
 
@@ -788,7 +834,9 @@ namespace Rpg.Runtime
                 participantActors.Add(enemy.GameObject);
             if (!IsReady || battleStarted || !ORK.Initialized || ORK.Control.InBattle ||
                 IsBattleRunning() || PlayerGroup == null || EnemyGroup == null ||
-                members.Count != 3 || !HasLiveEncounterRoster(actors, participantActors))
+                actors.Count != members.Count || members.Count != roster.Allies.Count ||
+                enemies.Count != roster.Enemies.Count ||
+                !HasLiveEncounterRoster(actors, participantActors))
                 return false;
 
             EnemyGroup.SetBattleGroup(participants, false);
@@ -799,8 +847,20 @@ namespace Rpg.Runtime
             return false;
         }
 
+        internal void ApplyBattleFormation()
+        {
+            var deployed = new List<Combatant>(members.Count);
+            for (int i = 0; i < members.Count; i++)
+                if (!roster.Allies[i].Reserve) deployed.Add(members[i]);
+            var current = PlayerGroup.GetBattle();
+            if (current.Count == deployed.Count && current.TrueForAll(deployed.Contains))
+                return;
+            PlayerGroup.SetBattleGroup(deployed, false);
+        }
+
         private bool StartBattleWith(List<Combatant> participants)
         {
+            ApplyBattleFormation();
             AssignPlayerGroup();
 
             BattleComponent battle = BattleComponent.CreateBattle(participants);
@@ -823,9 +883,7 @@ namespace Rpg.Runtime
 
         public void ResetEncounter()
         {
-            // A reset/retry/retreat/failed encounter ends any Echo Well
-            // presentation opt-in this party held (owner-scoped no-op otherwise).
-            EchoWellBattlePresentationScope.Clear(this);
+            EncounterReleasing?.Invoke(this);
             if (ORK.Initialized && battleStarted)
             {
                 // CombatantHandler.EndBattle() only detaches participants; ORK's
@@ -890,7 +948,7 @@ namespace Rpg.Runtime
 
         /// <summary>
         /// Grows the ORK enemy roster to <paramref name="count"/> real
-        /// combatants. Extra enemies are spawned like the rescuer followers
+        /// combatants. Extra enemies are spawned like the member followers
         /// (Add Combatant, enemy faction, invisible actor renderer) and join
         /// the enemy group only until <see cref="ReleaseExtraEnemies"/>.
         /// The roster cannot change while an encounter is running, and only
@@ -905,7 +963,7 @@ namespace Rpg.Runtime
                 yield break;
             }
             LastRosterSucceeded = false;
-            if (!IsReady || EnemyGroup == null || Beast == null || beast == null)
+            if (!IsReady || EnemyGroup == null || PrimaryEnemy == null || primaryEnemyActor == null)
             {
                 Debug.LogError("The ORK enemy roster requires an initialized party.", this);
                 yield break;
@@ -916,12 +974,17 @@ namespace Rpg.Runtime
                 yield break;
             }
 
+            if (count < 1 || count > roster.Enemies.Count)
+            {
+                Debug.LogError("The requested enemy count is outside the configured roster.", this);
+                yield break;
+            }
             rosterChanging = true;
             rosterLeaseUntil = Time.realtimeSinceStartup +
                 RegistrationTimeout * (MaxEnemyRoster + 1);
             try
             {
-                yield return GrowEnemyRoster(Mathf.Clamp(count, 1, MaxEnemyRoster));
+                yield return GrowEnemyRoster(count);
             }
             finally
             {
@@ -949,16 +1012,16 @@ namespace Rpg.Runtime
             while (enemies.Count < count)
             {
                 int index = enemies.Count;
-                var actor = new GameObject("ORK extra enemy " + index);
+                OrkBattleSeat seat = roster.Enemies[index];
+                var actor = new GameObject(seat.Name);
                 actor.SetActive(false);
-                actor.transform.SetParent(beast.parent, false);
-                actor.transform.position = beast.position +
-                    new Vector3(ExtraEnemySpacing * index, 0f, 0f);
+                actor.transform.SetParent(primaryEnemyActor.parent, false);
+                actor.transform.localPosition = primaryEnemyActor.localPosition + (Vector3)seat.Offset;
                 EnsureInvisibleActorRenderer(actor);
                 AddCombatant enemyOrk = actor.AddComponent<AddCombatant>();
                 extraEnemyActors.Add(actor);
                 actor.SetActive(true);
-                ConfigureCombatant(enemyOrk, enemyFaction);
+                ConfigureCombatant(enemyOrk, enemyFaction, seat);
 
                 // Wait until ORK created the combatant for this actor, like the
                 // saved actors. ORK adds it to ORK.Game.Combatants only while
@@ -1005,6 +1068,7 @@ namespace Rpg.Runtime
                     Debug.LogError("ORK did not accept extra enemy " + index + " into the enemy group.", this);
                     yield break;
                 }
+                actor.name = seat.Name;
                 extraEnemySpawnGroups[enemy] = spawnGroup;
                 enemies.Add(enemy);
             }
@@ -1145,20 +1209,20 @@ namespace Rpg.Runtime
             return !AnyEnemyStanding(enemyDeadScratch);
         }
 
-        private void ConfigureCombatant(GameObject actor, FactionAsset faction)
+        private void ConfigureCombatant(GameObject actor, FactionAsset faction, OrkBattleSeat seat)
         {
             AddCombatant addCombatant = actor.GetComponent<AddCombatant>();
             if (addCombatant == null)
                 addCombatant = actor.AddComponent<AddCombatant>();
-            ConfigureCombatant(addCombatant, faction);
+            ConfigureCombatant(addCombatant, faction, seat);
         }
 
-        private void ConfigureCombatant(AddCombatant addCombatant, FactionAsset faction)
+        private void ConfigureCombatant(AddCombatant addCombatant, FactionAsset faction, OrkBattleSeat seat)
         {
             // Runtime AddComponent does not apply editor Reset defaults. Set
             // the saved asset selections after activation but before Start.
             addCombatant.settings.faction.SetAsset(faction);
-            addCombatant.settings.combatantSetting.combatant.SetAsset(defaultCombatant);
+            addCombatant.settings.combatantSetting.combatant.SetAsset(seat.Prototype != null ? seat.Prototype : defaultCombatant);
             addCombatant.conditionSetting.autoCheckType = ConditionAutoCheckType.Start;
         }
 
@@ -1197,8 +1261,7 @@ namespace Rpg.Runtime
                 inBattle = IsBattleRunning();
             }
 
-            if (!IsReady || formation == null ||
-                (RoleEncounter != null && RoleEncounter.IsConfigured))
+            if (!IsReady || formation == null || CustomFormationActive)
                 return;
             if (checkpointRegroupQueued && !inBattle)
             {
@@ -1211,7 +1274,7 @@ namespace Rpg.Runtime
                 members[2].Battle.Defending;
             // An ORK combatant's status is the only injury source. Companion
             // renderers consume a snapshot for feedback, never write damage.
-            for (int i = 1; i < 3; i++)
+            for (int i = 1; i < members.Count; i++)
                 formation.RefreshCompanionHealth(i,
                     inBattle && i < members.Count && members[i] != null
                         ? members[i].Status[HealthStatusIndex].GetValue() : float.NaN, inBattle);
@@ -1221,12 +1284,12 @@ namespace Rpg.Runtime
         private void Fail(string reason)
         {
             InitializationError = reason;
-            Debug.LogError("EchoWell ORK party initialization failed: " + reason, this);
+            Debug.LogError("ORK party initialization failed: " + reason, this);
         }
 
         private void OnDestroy()
         {
-            EchoWellBattlePresentationScope.Clear(this);
+            EncounterReleasing?.Invoke(this);
             if (registrationWatch != null)
             {
                 StopCoroutine(registrationWatch);

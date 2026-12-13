@@ -62,12 +62,7 @@ namespace Rpg.Tests.Editor
                 Assert.That(M08FirstWorldNoticeFacts.TryRecord(true, read, write), Is.True);
             }
 
-            Assert.That(M09BerthTableFacts.TryRecord(new M09BerthTableRecord(
-                totalBerths: 20,
-                pendingNames: 23,
-                M09BerthExchangeFlags.HanQiaoCivilianVoyage,
-                qiDebtDisclosedHere: false,
-                shenReconciled: false), read, write), Is.True);
+            M09SplitCommitTestFacts.SeedStampedHanQiaoTable(read, write);
         }
 
         [Test]

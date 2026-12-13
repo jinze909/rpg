@@ -18,6 +18,8 @@ namespace Rpg.Runtime
     /// </summary>
     public sealed class M13DepartureRiskView : IDisposable
     {
+        private static readonly Color LockedRouteInk = new Color(0.98f, 0.80f, 0.53f, 1f);
+
         private readonly GameObject canvasObject;
         private readonly RectTransform panel;
         private readonly RectTransform panelBorder;
@@ -43,6 +45,7 @@ namespace Rpg.Runtime
         private readonly RpgDialoguePager pager;
         private readonly Text nextLabel;
         private Action<M13ApproachRoute> onDepartureRequested;
+        private Func<bool> onPreparationVerificationRequested;
         private bool answered;
         private bool submitting;
         private bool disposed;
@@ -67,12 +70,14 @@ namespace Rpg.Runtime
             Transform parent,
             M13DepartureRiskSession session,
             Action<M13ApproachRoute> onDepartureRequested,
-            M13CompanionPresence companions = default)
+            M13CompanionPresence companions = default,
+            Func<bool> onPreparationVerificationRequested = null)
         {
             if (parent == null) throw new ArgumentNullException(nameof(parent));
             this.session = session ?? throw new ArgumentNullException(nameof(session));
             this.onDepartureRequested = onDepartureRequested ??
                 throw new ArgumentNullException(nameof(onDepartureRequested));
+            this.onPreparationVerificationRequested = onPreparationVerificationRequested;
             this.companions = companions;
             openingTableState = TableState();
 
@@ -273,14 +278,15 @@ namespace Rpg.Runtime
             string answer = riskLine + "\n" + bellLine;
             summary.text = answered ? answer : CompanionScene(zh) + "\n" + answer;
 
-            completePrepLabel.text = zh ? "先回港补齐人手和接应" : "Shore up crews and relief boats";
+            completePrepLabel.text = zh ? "核验六项准备" : "Verify all six preparations";
             agreeThreeBellsLabel.text = zh ? "把三声钟约成“开门”暗号" : "Make three bells mean 'open'";
             acceptRiskConsentLabel.text = zh ? "“我明白，让阿鸢去守。”" : "\"I understand. Let A Yuan hold it.\"";
             routeALabel.text = zh ? "白天进广场（监督移交）" : "By day, through the square";
 
             bool open = !session.IsDeparted && !submitting;
             completePrepButton.gameObject.SetActive(!session.IsDeparted);
-            completePrepButton.interactable = open && !session.SafetyPreparationComplete;
+            completePrepButton.interactable = open && !session.SafetyPreparationComplete &&
+                onPreparationVerificationRequested != null;
 
             agreeThreeBellsButton.gameObject.SetActive(!session.IsDeparted);
             agreeThreeBellsButton.interactable = open && !session.ThreeBellReverseSignalAgreed;
@@ -318,6 +324,8 @@ namespace Rpg.Runtime
                 (routeBButton.interactable ? string.Empty : unavailable);
             routeCLabel.text = (zh ? "旧运渠夜航，绕去镜湾" : "Night run up the old canal") +
                 (routeCButton.interactable ? string.Empty : unavailable);
+            routeBLabel.color = portraitLayout && !routeBButton.interactable ? LockedRouteInk : RpgUiTheme.CardInkColor;
+            routeCLabel.color = portraitLayout && !routeCButton.interactable ? LockedRouteInk : RpgUiTheme.CardInkColor;
         }
 
         // SCENE_SCRIPT_M13.md section 1: only the companions the player's
@@ -427,8 +435,10 @@ namespace Rpg.Runtime
         {
             if (disposed || submitting || session.IsDeparted || IsDestroyedExternally()) return;
             if (!completePrepButton.IsActive() || !completePrepButton.IsInteractable()) return;
-            answered = true;
-            session.CompleteSafetyPreparation();
+            if (onPreparationVerificationRequested == null)
+                return;
+            if (onPreparationVerificationRequested())
+                answered = true;
             Refresh();
         }
 
@@ -507,6 +517,7 @@ namespace Rpg.Runtime
             if (disposed) return;
             disposed = true;
             onDepartureRequested = null;
+            onPreparationVerificationRequested = null;
             RpgUiLocalization.Changed -= Refresh;
             if (completePrepButton != null) completePrepButton.onClick.RemoveAllListeners();
             if (agreeThreeBellsButton != null) agreeThreeBellsButton.onClick.RemoveAllListeners();

@@ -164,33 +164,32 @@ namespace Rpg.Runtime
             return M06FamilyLetterDeliveryFacts.TryRead(getInt, out letterDelivery);
         }
 
+        // M9: copy lives in tools/localization/strings/m06_pump_reunion.json and the saved
+        // "Rpg UI" tables. Callers pass the language so tests can read either one.
+        private static string Copy(string key, bool chinese) =>
+            RpgUiLocalization.Get(key, chinese ? RpgUiLocalization.Chinese : RpgUiLocalization.English);
+
         public string FormatVesselBriefing(bool zh)
         {
             string routeDraft = FormatRouteDraft(Departure.Route, zh);
             if (!Landing.HasUsableLandingCapacity)
             {
-                return zh
-                    ? $"你把船一样一样报给她：{routeDraft}船员到了 {Landing.CrewArrived} 人。领航船到了，可用的接应舱位还没落实。"
-                    : $"You give her the boats one by one: {routeDraft} {Landing.CrewArrived} crew made it. The lead boat is in, but no pickup berths are secured yet.";
+                return string.Format(Copy("m06.pump_reunion.briefing.no_capacity", zh),
+                    routeDraft, Landing.CrewArrived);
             }
 
-            return zh
-                ? $"你把船和舱位一样一样报给她：{routeDraft}船员到了 {Landing.CrewArrived} 人，接驳艇和接应都会合了，核过的空舱 {Landing.ReadyRescueBerths} 个。"
-                : $"You give her the boats and berths one by one: {routeDraft} {Landing.CrewArrived} crew made it; the tender and the receiver have met, and {Landing.ReadyRescueBerths} berths are checked and empty.";
+            return string.Format(Copy("m06.pump_reunion.briefing.capacity", zh),
+                routeDraft, Landing.CrewArrived, Landing.ReadyRescueBerths);
         }
 
         public string FormatWithdrawalOrChannelChoice(bool zh)
         {
             if (CanAskTonightFirstBatch)
             {
-                return zh
-                    ? "船在外港，舱位也核过。今晚能不能先送一批？"
-                    : "Berths are checked. Can a first group go tonight?";
+                return Copy("m06.pump_reunion.withdrawal.first_batch", zh);
             }
 
-            return zh
-                ? "领航船到了。接人还缺一截，我们先把能走的水道核一下。"
-                : "Pickup's still short. Let's check which channels are passable first.";
+            return Copy("m06.pump_reunion.withdrawal.check_channels", zh);
         }
 
         public void AnswerVesselBriefing(M06ReunionGreeting greeting)
@@ -335,20 +334,20 @@ namespace Rpg.Runtime
             {
                 case M06RescuePlan.OfficialHandover:
                     return RpgChoiceConsequences.Label(
-                        zh ? "凭伊蕾的副本走移交" : "Legal release via Yi Lei",
-                        zh ? "慢，补给账涨" : "slow, costly", zh);
+                        Copy("m06.pump_reunion.plan.official_handover", zh),
+                        Copy("m06.pump_reunion.plan.official_handover_cost", zh), zh);
                 case M06RescuePlan.CargoCover:
                     return RpgChoiceConsequences.Label(
-                        zh ? "人藏盐箱走货船" : "Hide them in salt crates",
-                        zh ? "让出运费" : "freight lost", zh);
+                        Copy("m06.pump_reunion.plan.cargo_cover", zh),
+                        Copy("m06.pump_reunion.plan.cargo_cover_cost", zh), zh);
                 case M06RescuePlan.MinerShutdown:
                     return RpgChoiceConsequences.Label(
-                        zh ? "先撤五百人，停泵三小时" : "Shut the pump 3 hours",
-                        zh ? "检修费" : "500 move up", zh);
+                        Copy("m06.pump_reunion.plan.miner_shutdown", zh),
+                        Copy("m06.pump_reunion.plan.miner_shutdown_cost", zh), zh);
                 case M06RescuePlan.ForceBreakout:
                     return RpgChoiceConsequences.Label(
-                        zh ? "武装夺栈桥" : "Seize the pier",
-                        zh ? "码头毁，有人伤" : "wreckage, wounded", zh);
+                        Copy("m06.pump_reunion.plan.force_breakout", zh),
+                        Copy("m06.pump_reunion.plan.force_breakout_cost", zh), zh);
                 default:
                     throw new ArgumentOutOfRangeException(nameof(plan));
             }
@@ -360,17 +359,17 @@ namespace Rpg.Runtime
             switch (route)
             {
                 case M03VoyageChoice.HanQiaoOfficial:
-                    return zh ? "韩峤的官船停在外港，吃水六尺；" : "Han Qiao's official ship is in the outer harbor, six-chi draft;";
+                    return Copy("m06.pump_reunion.route.han_qiao", zh);
                 case M03VoyageChoice.LuJunEscort:
-                    return zh ? "两条护航船在礁外，浅水艇进港，吃水四尺半；" : "two escort ships wait off the reef, and a shallow tender came in at four and a half chi;";
+                    return Copy("m06.pump_reunion.route.lu_jun", zh);
                 case M03VoyageChoice.QiQueMerchant:
-                    return zh ? "祁雀的民船在礁外，吃水是祁雀出港前亲手量的那个数；" : "Qi Que's merchant boat is off the reef, drawing exactly what Qi Que measured herself before sailing;";
+                    return Copy("m06.pump_reunion.route.qi_que", zh);
                 case M03VoyageChoice.MixedWithOfficial:
-                    return zh ? "官船打底，配了接驳艇；" : "an official hull with a tender alongside;";
+                    return Copy("m06.pump_reunion.route.mixed_official", zh);
                 case M03VoyageChoice.MixedWithCivilian:
-                    return zh ? "民船打底，护卫和接驳艇跟着；" : "a civilian hull with an escort and a tender;";
+                    return Copy("m06.pump_reunion.route.mixed_civilian", zh);
                 default:
-                    return zh ? "船已经进港；" : "the ship is in;";
+                    return Copy("m06.pump_reunion.route.default", zh);
             }
         }
 

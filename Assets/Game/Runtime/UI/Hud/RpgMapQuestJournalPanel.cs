@@ -38,9 +38,9 @@ namespace Rpg.Runtime
         private readonly List<GameObject> spawnedRows = new List<GameObject>();
         private readonly Dictionary<string, Button> questTrackButtons = new Dictionary<string, Button>(StringComparer.Ordinal);
         private readonly Dictionary<string, Button> fastTravelButtons = new Dictionary<string, Button>(StringComparer.Ordinal);
-        private readonly Font defaultFont;
         private readonly bool useEnglish;
         private RpgMapBeaconNetworkSummary lastBeaconNetworkSummary;
+        private bool compactSummary;
         private RpgQuestJournalTab currentTab = RpgQuestJournalTab.ActiveQuests;
         private bool visible;
         private bool disposed;
@@ -77,7 +77,6 @@ namespace Rpg.Runtime
             spec = RpgExpandedWorldScale.GetSpec(tracker.MapId);
             this.onFastTravelRequested = onFastTravelRequested;
             this.onTrackedQuestChanged = onTrackedQuestChanged;
-            defaultFont = RpgUiLocalization.ResolveUiTextFontOrBuiltin();
 
             rootObject = new GameObject("RpgMapQuestJournal_" + spec.MapId,
                 typeof(RectTransform), typeof(Canvas), typeof(GraphicRaycaster));
@@ -98,30 +97,26 @@ namespace Rpg.Runtime
                 responsive.Bind(panelRect);
                 panelObj.GetComponent<Image>().color = new Color(0.07f, 0.09f, 0.13f, 0.94f);
 
-                var headerObj = new GameObject("HeaderText", typeof(RectTransform), typeof(Text));
-                headerObj.transform.SetParent(panelObj.transform, false);
-                var headerRect = headerObj.GetComponent<RectTransform>();
+                headerText = RpgUiTheme.CreateLabel(panelObj.transform, 20, Vector2.zero, Vector2.zero,
+                    new Color(0.98f, 0.90f, 0.68f, 1f));
+                headerText.gameObject.name = "HeaderText";
+                var headerRect = headerText.rectTransform;
                 headerRect.anchorMin = new Vector2(0.04f, 0.855f);
                 headerRect.anchorMax = new Vector2(0.96f, 0.99f);
                 headerRect.offsetMin = Vector2.zero;
                 headerRect.offsetMax = Vector2.zero;
-                headerText = headerObj.GetComponent<Text>();
-                headerText.font = defaultFont;
-                headerText.fontSize = 20;
+                headerText.alignment = TextAnchor.MiddleLeft;
                 headerText.lineSpacing = 0.9f;
-                headerText.color = new Color(0.98f, 0.90f, 0.68f, 1f);
 
-                var summaryObj = new GameObject("SummaryText", typeof(RectTransform), typeof(Text));
-                summaryObj.transform.SetParent(panelObj.transform, false);
-                var summaryRect = summaryObj.GetComponent<RectTransform>();
+                bodySummaryText = RpgUiTheme.CreateLabel(panelObj.transform, 16, Vector2.zero, Vector2.zero,
+                    new Color(0.84f, 0.88f, 0.92f, 1f));
+                bodySummaryText.gameObject.name = "SummaryText";
+                var summaryRect = bodySummaryText.rectTransform;
                 summaryRect.anchorMin = new Vector2(0.04f, 0.76f);
                 summaryRect.anchorMax = new Vector2(0.96f, 0.85f);
                 summaryRect.offsetMin = Vector2.zero;
                 summaryRect.offsetMax = Vector2.zero;
-                bodySummaryText = summaryObj.GetComponent<Text>();
-                bodySummaryText.font = defaultFont;
-                bodySummaryText.fontSize = 16;
-                bodySummaryText.color = new Color(0.84f, 0.88f, 0.92f, 1f);
+                bodySummaryText.alignment = TextAnchor.MiddleLeft;
 
                 // These are real player-facing tabs, not only a programmatic SetTab API.
                 var tabBar = new GameObject("TabBar", typeof(RectTransform));
@@ -189,23 +184,19 @@ namespace Rpg.Runtime
                 thumb.offsetMin = Vector2.zero;
                 thumb.offsetMax = Vector2.zero;
                 track.gameObject.SetActive(false);
-                responsive.BindContent(summaryRect, tabBarRect, rowScroll, track, thumb);
+                responsive.BindContent(summaryRect, tabBarRect, rowScroll, track, thumb, UpdateSummaryWidth);
 
                 // This explanatory label is outside the scroll content, so it
                 // never counts as a quest row or intercepts wheel/drag input.
-                var emptyObj = new GameObject("EmptyStateText", typeof(RectTransform), typeof(Text));
-                emptyObj.transform.SetParent(panelObj.transform, false);
-                var emptyRect = emptyObj.GetComponent<RectTransform>();
+                emptyStateText = RpgUiTheme.CreateLabel(panelObj.transform, 16, Vector2.zero, Vector2.zero,
+                    new Color(0.84f, 0.88f, 0.92f, 1f));
+                emptyStateText.gameObject.name = "EmptyStateText";
+                var emptyRect = emptyStateText.rectTransform;
                 emptyRect.anchorMin = new Vector2(0.06f, 0.45f);
                 emptyRect.anchorMax = new Vector2(0.94f, 0.62f);
                 emptyRect.offsetMin = Vector2.zero;
                 emptyRect.offsetMax = Vector2.zero;
-                emptyStateText = emptyObj.GetComponent<Text>();
-                emptyStateText.font = defaultFont;
-                emptyStateText.fontSize = 16;
                 emptyStateText.alignment = TextAnchor.MiddleCenter;
-                emptyStateText.color = new Color(0.84f, 0.88f, 0.92f, 1f);
-                emptyStateText.raycastTarget = false;
 
                 RpgLiveUiArtSkinOverhaul.SkinHierarchy(panelObj.transform);
                 visible = false;
@@ -302,6 +293,28 @@ namespace Rpg.Runtime
             return true;
         }
 
+        private void UpdateSummaryWidth(bool compact)
+        {
+            if (IsDisposed || bodySummaryText == null)
+                return;
+            compactSummary = compact;
+            UpdateSummaryText();
+        }
+
+        private void UpdateSummaryText()
+        {
+            // The three label/count groups must survive wrapping together.
+            // On a narrow view, give Beacons its own line instead of breaking its count away.
+            string beaconsPrefix = compactSummary
+                ? (useEnglish ? "\nBeacons " : "\n快速传送灯标 ")
+                : (useEnglish ? " | Beacons " : " | 快速传送灯标 ");
+            bodySummaryText.text = (useEnglish ? "Sites " : "已发现地标 ") +
+                tracker.DiscoveredMarkerCount + "/" + tracker.TotalMarkerCount +
+                (useEnglish ? " | Quests " : " | 地标任务 ") +
+                tracker.CompletedQuestCount + "/" + tracker.TotalQuestCount + beaconsPrefix +
+                lastBeaconNetworkSummary.DiscoveredBeaconCount + "/" + lastBeaconNetworkSummary.TotalBeaconCount;
+        }
+
         public void Refresh()
         {
             if (IsDisposed)
@@ -312,16 +325,12 @@ namespace Rpg.Runtime
             RefreshTabAppearance();
 
             lastBeaconNetworkSummary = RpgMapFastTravelRoutePlanner.BuildBeaconNetworkSummary(tracker.MapId, tracker);
-            int totalBeacons = lastBeaconNetworkSummary.TotalBeaconCount;
-            int unlockedBeacons = lastBeaconNetworkSummary.DiscoveredBeaconCount;
             IReadOnlyList<RpgMapLandmarkMarker> markers = RpgWorldLandmarkCatalog.GetMarkers(tracker.MapId);
 
             // Keep the region on its own line so the screen title cannot
             // wrap off the portrait panel before the full label is drawn.
             headerText.text = useEnglish ? spec.DisplayNameEn + "\nField journal" : spec.DisplayNameZh + "\n地标日志与传送灯标";
-            bodySummaryText.text = (useEnglish ? "Sites " : "已发现地标 ") + tracker.DiscoveredMarkerCount + "/" + tracker.TotalMarkerCount +
-                (useEnglish ? " | Quests " : " | 地标任务 ") + tracker.CompletedQuestCount + "/" + tracker.TotalQuestCount +
-                (useEnglish ? " | Beacons " : " | 快速传送灯标 ") + unlockedBeacons + "/" + totalBeacons;
+            UpdateSummaryText();
 
             if (currentTab == RpgQuestJournalTab.FastTravelBeacons)
             {
@@ -341,10 +350,10 @@ namespace Rpg.Runtime
                     continue;
 
                 int steps = tracker.GetQuestProgress(q.QuestId);
-                string label = (useEnglish ? q.TitleEn : q.TitleZh) + " (" + steps + "/" + q.RequiredSteps + ")";
-                if (!useEnglish) label += " — " + q.ObjectiveSummaryZh;
+                string title = (useEnglish ? q.TitleEn : q.TitleZh) + " (" + steps + "/" + q.RequiredSteps + ")";
+                string detail = useEnglish ? q.ObjectiveSummaryEn : q.ObjectiveSummaryZh;
                 bool tracked = tracker.TrackedQuestId == q.QuestId;
-                Button btn = SpawnRow("QuestRow_" + q.QuestId, label,
+                Button btn = SpawnRow("QuestRow_" + q.QuestId, title, detail,
                     actionLabel: useEnglish ? (isDone ? "Done" : tracked ? "Set" : "Track")
                         : (isDone ? "已完成" : tracked ? "追踪中" : "追踪"),
                     interactable: !isDone,
@@ -405,8 +414,11 @@ namespace Rpg.Runtime
                 if (!m.SupportsFastTravel)
                     continue;
                 bool unlocked = tracker.IsMarkerDiscovered(m.Id);
-                string label = (useEnglish ? m.TitleEn : m.TitleZh) + " (" + m.Tile.x + "," + m.Tile.y + ")";
-                Button btn = SpawnRow("BeaconRow_" + m.Id, label,
+                string title = useEnglish ? m.TitleEn : m.TitleZh;
+                string detail = useEnglish
+                    ? "Grid " + m.Tile.x + ", " + m.Tile.y
+                    : "格位 " + m.Tile.x + "，" + m.Tile.y;
+                Button btn = SpawnRow("BeaconRow_" + m.Id, title, detail,
                     actionLabel: useEnglish ? (unlocked ? "Go" : "Locked") : (unlocked ? "传送" : "未发现"),
                     interactable: unlocked,
                     onClick: () =>
@@ -420,37 +432,24 @@ namespace Rpg.Runtime
 
         private void CreateTab(Transform tabBar, RpgQuestJournalTab tab, string title, float start, float end)
         {
-            var tabObj = new GameObject("Tab_" + tab, typeof(RectTransform), typeof(Image), typeof(Button));
-            tabObj.transform.SetParent(tabBar, false);
-            var rect = tabObj.GetComponent<RectTransform>();
+            Button tabButton = RpgUiTheme.CreateButton(tabBar, "Tab_" + tab,
+                Vector2.zero, Vector2.zero, 16, out Text label,
+                buttonColor: new Color(0.12f, 0.16f, 0.22f, 1f),
+                textColor: new Color(0.98f, 0.94f, 0.84f, 1f));
+            var rect = (RectTransform)tabButton.transform;
             rect.anchorMin = new Vector2(start + 0.006f, 0f);
             rect.anchorMax = new Vector2(end - 0.006f, 1f);
             rect.offsetMin = Vector2.zero;
             rect.offsetMax = Vector2.zero;
-            var background = tabObj.GetComponent<Image>();
-            tabBackgrounds[tab] = background;
-            var tabButton = tabObj.GetComponent<Button>();
-            tabButton.targetGraphic = background;
+            tabBackgrounds[tab] = tabButton.targetGraphic as Image;
+            label.gameObject.name = "Label";
+            label.text = title;
+            label.alignment = TextAnchor.MiddleCenter;
             tabButton.onClick.AddListener(() =>
             {
                 if (CanInvoke(tabButton))
                     SetTab(tab);
             });
-
-            var textObj = new GameObject("Label", typeof(RectTransform), typeof(Text));
-            textObj.transform.SetParent(tabObj.transform, false);
-            var labelRect = textObj.GetComponent<RectTransform>();
-            labelRect.anchorMin = Vector2.zero;
-            labelRect.anchorMax = Vector2.one;
-            labelRect.offsetMin = Vector2.zero;
-            labelRect.offsetMax = Vector2.zero;
-            var label = textObj.GetComponent<Text>();
-            label.font = defaultFont;
-            label.fontSize = 16;
-            label.text = title;
-            label.alignment = TextAnchor.MiddleCenter;
-            label.color = new Color(0.98f, 0.94f, 0.84f, 1f);
-            label.raycastTarget = false;
         }
 
         private void RefreshTabAppearance()
@@ -461,50 +460,66 @@ namespace Rpg.Runtime
                     : new Color(0.12f, 0.16f, 0.22f, 1f);
         }
 
-        private Button SpawnRow(string name, string text, string actionLabel,
+        private Button SpawnRow(string name, string title, string detail, string actionLabel,
             bool interactable, Action onClick)
         {
             var rowObj = new GameObject(name, typeof(RectTransform), typeof(Image), typeof(LayoutElement));
             rowObj.transform.SetParent(rowContainer, false);
             var element = rowObj.GetComponent<LayoutElement>();
-            element.minHeight = 64f;
-            element.preferredHeight = 64f;
+            element.minHeight = 80f;
+            element.preferredHeight = 80f;
             var rowImage = rowObj.GetComponent<Image>();
             rowImage.color = new Color(0.12f, 0.15f, 0.20f, 0.85f);
             rowImage.raycastTarget = false;
 
-            var labelObj = new GameObject("Label", typeof(RectTransform), typeof(Text));
-            labelObj.transform.SetParent(rowObj.transform, false);
-            var labelRect = labelObj.GetComponent<RectTransform>();
-            labelRect.anchorMin = new Vector2(0f, 0.08f);
+            bool hasDetail = !string.IsNullOrWhiteSpace(detail);
+            Text labelText = RpgUiTheme.CreateLabel(rowObj.transform, 18, Vector2.zero, Vector2.zero, Color.white);
+            labelText.gameObject.name = "Label";
+            var labelRect = labelText.rectTransform;
+            labelRect.anchorMin = new Vector2(0f, hasDetail ? 0.52f : 0.08f);
             labelRect.anchorMax = new Vector2(1f, 0.92f);
-            labelRect.offsetMin = new Vector2(6f, 0f);
+            labelRect.offsetMin = new Vector2(8f, 0f);
             labelRect.offsetMax = new Vector2(-78f, 0f);
-            var labelText = labelObj.GetComponent<Text>();
-            labelText.font = defaultFont;
-            labelText.fontSize = 16;
-            labelText.text = text;
+            labelText.text = title;
             labelText.alignment = TextAnchor.MiddleLeft;
+            labelText.horizontalOverflow = HorizontalWrapMode.Wrap;
             labelText.verticalOverflow = VerticalWrapMode.Truncate;
-            labelText.color = Color.white;
-            labelText.raycastTarget = false;
+            labelText.lineSpacing = 0.9f;
 
-            var btnObj = new GameObject("ActionButton", typeof(RectTransform), typeof(Image), typeof(Button));
-            btnObj.transform.SetParent(rowObj.transform, false);
-            var btnRect = btnObj.GetComponent<RectTransform>();
+            Text detailText = RpgUiTheme.CreateLabel(rowObj.transform, 16, Vector2.zero, Vector2.zero,
+                new Color(0.78f, 0.82f, 0.87f, 1f));
+            detailText.gameObject.name = "DetailText";
+            var detailRect = detailText.rectTransform;
+            detailRect.anchorMin = new Vector2(0f, 0.08f);
+            detailRect.anchorMax = new Vector2(1f, 0.50f);
+            detailRect.offsetMin = new Vector2(8f, 0f);
+            detailRect.offsetMax = new Vector2(-78f, 0f);
+            detailText.text = detail ?? string.Empty;
+            detailText.alignment = TextAnchor.MiddleLeft;
+            detailText.horizontalOverflow = HorizontalWrapMode.Wrap;
+            detailText.verticalOverflow = VerticalWrapMode.Truncate;
+            detailText.gameObject.SetActive(hasDetail);
+
+            Button btn = RpgUiTheme.CreateButton(rowObj.transform, "ActionButton",
+                Vector2.zero, Vector2.zero, 16, out Text btnText,
+                buttonColor: interactable
+                    ? new Color(0.24f, 0.30f, 0.38f, 1f)
+                    : new Color(0.15f, 0.17f, 0.20f, 1f),
+                textColor: interactable
+                    ? new Color(0.98f, 0.90f, 0.56f, 1f)
+                    : new Color(0.55f, 0.58f, 0.62f, 1f));
+            var btnRect = (RectTransform)btn.transform;
             btnRect.anchorMin = new Vector2(1f, 0.10f);
             btnRect.anchorMax = new Vector2(1f, 0.90f);
             btnRect.offsetMin = new Vector2(-70f, 0f);
             btnRect.offsetMax = new Vector2(-6f, 0f);
-            var buttonImage = btnObj.GetComponent<Image>();
-            buttonImage.color = interactable
-                ? new Color(0.24f, 0.30f, 0.38f, 1f)
-                : new Color(0.15f, 0.17f, 0.20f, 1f);
-            var btn = btnObj.GetComponent<Button>();
-            btn.targetGraphic = buttonImage;
             btn.interactable = interactable;
+            btnText.gameObject.name = "ButtonText";
+            btnText.text = actionLabel;
+            btnText.alignment = TextAnchor.MiddleCenter;
+
             if (interactable)
-                btnObj.AddComponent<RpgMapJournalRowFocus>().Reveal = () =>
+                btn.gameObject.AddComponent<RpgMapJournalRowFocus>().Reveal = () =>
                 {
                     if (CanInvoke(btn))
                         ScrollFocusedRowIntoView((RectTransform)rowObj.transform);
@@ -517,21 +532,6 @@ namespace Rpg.Runtime
                     if (CanInvoke(btn))
                         onClick();
                 });
-
-            var btnTextObj = new GameObject("ButtonText", typeof(RectTransform), typeof(Text));
-            btnTextObj.transform.SetParent(btnObj.transform, false);
-            var btnLabelRect = btnTextObj.GetComponent<RectTransform>();
-            btnLabelRect.anchorMin = Vector2.zero;
-            btnLabelRect.anchorMax = Vector2.one;
-            btnLabelRect.offsetMin = Vector2.zero;
-            btnLabelRect.offsetMax = Vector2.zero;
-            var btnText = btnTextObj.GetComponent<Text>();
-            btnText.font = defaultFont;
-            btnText.fontSize = 16;
-            btnText.text = actionLabel;
-            btnText.alignment = TextAnchor.MiddleCenter;
-            btnText.color = interactable ? new Color(0.98f, 0.90f, 0.56f, 1f) : new Color(0.55f, 0.58f, 0.62f, 1f);
-            btnText.raycastTarget = false;
 
             RpgLiveUiArtSkinOverhaul.SkinButton(btn);
             spawnedRows.Add(rowObj);
@@ -607,6 +607,8 @@ namespace Rpg.Runtime
         private RectTransform rows;
         private RectTransform scrollTrack;
         private RectTransform scrollThumb;
+        private Action<bool> onCompactSummaryChanged;
+        private bool? previousCompactSummary;
 
         internal void Bind(RectTransform target)
         {
@@ -616,8 +618,10 @@ namespace Rpg.Runtime
         }
 
         internal void BindContent(RectTransform summaryText, RectTransform tabBar, ScrollRect scroll,
-            RectTransform track, RectTransform thumb)
+            RectTransform track, RectTransform thumb, Action<bool> onCompactSummaryChanged)
         {
+            this.onCompactSummaryChanged = onCompactSummaryChanged;
+            previousCompactSummary = null;
             summary = summaryText;
             tabs = tabBar;
             rowScroll = scroll;
@@ -664,6 +668,11 @@ namespace Rpg.Runtime
             {
                 bool narrow = size.x < 480f;
                 SetY(summary, narrow ? 0.71f : 0.76f, 0.85f);
+                if (narrow != previousCompactSummary)
+                {
+                    previousCompactSummary = narrow;
+                    onCompactSummaryChanged?.Invoke(narrow);
+                }
                 SetY(tabs, narrow ? 0.60f : 0.67f, narrow ? 0.70f : 0.75f);
                 SetY(rows, 0.06f, narrow ? 0.58f : 0.65f);
                 RefreshScrollCue();

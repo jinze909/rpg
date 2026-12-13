@@ -81,9 +81,7 @@ namespace Rpg.Tests.Editor
             Assert.That(atM09.ActiveChapter, Is.EqualTo(ReturnMainChapter.M09BerthTable));
             Assert.That(atM09.RC01State, Is.EqualTo(ReturnRosterCaseState.Available));
 
-            Assert.That(M09BerthTableFacts.TryRecord(new M09BerthTableRecord(
-                20, 23, M09BerthExchangeFlags.HanQiaoCivilianVoyage,
-                false, false), read, write), Is.True);
+            M09SplitCommitTestFacts.SeedStampedHanQiaoTable(read, write);
             Assert.That(M10AssemblyFacts.TryRecord(new M10AssemblyRecord(
                 true, M10RosterAccuracy.VerifiedFirstPass, M10BattleReportSource.CarriedFromM02,
                 M10HanLedgerUse.KeepConfidential, M10SupplyContractStatus.SignedFullCoverage,
@@ -132,9 +130,7 @@ namespace Rpg.Tests.Editor
             Func<string, int> read = Reader(values);
             Action<string, int> write = (k, v) => values[k] = v;
 
-            Assert.That(RC01ChenYanFacts.TryRecord(new RC01ChenYanRecord(
-                RC01FerryClues.All, RC01TalkOrder.LinSuFirst,
-                RC01ChenYanOutcome.KeepMarkedDead, true), read, write), Is.True);
+            RC01TestFacts.SeedCompleted(read, write, RC01ChenYanOutcome.KeepMarkedDead);
             Assert.That(RC03BaijiMineFacts.TryRecord(new RC03BaijiMineRecord(
                 RC03IslandVisits.All, RC03Resolution.AmendCharterWithSuccessors,
                 true, true, false, true), read, write), Is.True);
@@ -167,9 +163,7 @@ namespace Rpg.Tests.Editor
             Func<string, int> read = Reader(values);
             Action<string, int> write = (k, v) => values[k] = v;
 
-            Assert.That(RC01ChenYanFacts.TryRecord(new RC01ChenYanRecord(
-                RC01FerryClues.All, RC01TalkOrder.QiuniangFirst,
-                RC01ChenYanOutcome.RestoreLivingName, true), read, write), Is.True);
+            RC01TestFacts.SeedCompleted(read, write, RC01ChenYanOutcome.RestoreLivingName, RC01TalkOrder.QiuniangFirst);
             Assert.That(RC05ThirdSquadFacts.TryRecord(new RC05ThirdSquadRecord(
                 true, RC05Resolution.CivilianPardon, false, true, true), read, write), Is.True);
             Assert.That(ST02RiverLanternsFacts.TryRecord(new ST02RiverLanternsRecord(
@@ -188,9 +182,7 @@ namespace Rpg.Tests.Editor
             Assert.That(ST06TaoJiHomecomingFacts.TryRecord(new ST06HomecomingRecord(
                 ST06ChairResolution.TeachJointTogether, false, true, false,
                 ST06LetterStatus.Delivered, false), read, write), Is.True);
-            Assert.That(M09BerthTableFacts.TryRecord(new M09BerthTableRecord(
-                20, 23, M09BerthExchangeFlags.HanQiaoCivilianVoyage,
-                false, false), read, write), Is.True);
+            M09SplitCommitTestFacts.SeedStampedHanQiaoTable(read, write);
             // RC-05 chose CivilianPardon above, so a fully signed M10
             // supply contract must cover those mountain families.
             Assert.That(M10AssemblyFacts.EvaluateRC05SupplyNeed(read), Is.True);

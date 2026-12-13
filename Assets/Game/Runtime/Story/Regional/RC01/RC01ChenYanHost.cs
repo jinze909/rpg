@@ -83,6 +83,7 @@ namespace Rpg.Runtime
 
                 if (ReadWhileOpening(RC01ChenYanFacts.ConfirmedKey) != 0 ||
                     ReadWhileOpening(RC01ChenYanFacts.PendingSignatureKey) != 0 ||
+                    ReadWhileOpening(RC01ChenYanFacts.ApprovalSignatureKey) != 0 ||
                     ReadWhileOpening(RC01ChenYanFacts.CluesMaskKey) != 0 ||
                     ReadWhileOpening(RC01ChenYanFacts.TalkOrderKey) != 0 ||
                     ReadWhileOpening(RC01ChenYanFacts.OutcomeKey) != 0 ||
@@ -92,7 +93,8 @@ namespace Rpg.Runtime
                     return false;
 
                 RequireOpening();
-                var view = new RC01ChenYanView(parent, created, HandleOutcomeSubmitted);
+                var view = new RC01ChenYanView(parent, created,
+                    HandleOutcomeSubmitted, HandleDeferred);
                 try
                 {
                     RequireOpening();
@@ -167,9 +169,14 @@ namespace Rpg.Runtime
                         ReadWhileCurrent, WriteWhileCurrent) || !IsCurrent())
                     return;
 
-                expectedView.Dispose();
-                activeView = null;
                 openedArrivalSequence = null;
+                // A journey keeps the already-settled last page on screen.
+                // Only its return button is live. Standalone callers close now.
+                if (expectedView.LeaveAfterReading == null)
+                {
+                    expectedView.Dispose();
+                    activeView = null;
+                }
             }
             catch (AbandonedRosterException)
             {
@@ -179,6 +186,27 @@ namespace Rpg.Runtime
             finally
             {
                 settling = false;
+            }
+        }
+
+        private void HandleDeferred()
+        {
+            if (settling || disposed || activeView == null)
+                return;
+
+            RC01ChenYanView expectedView = activeView;
+            if (expectedView.IsDisposed)
+            {
+                activeView = null;
+                openedArrivalSequence = null;
+                return;
+            }
+
+            expectedView.Dispose();
+            if (ReferenceEquals(activeView, expectedView))
+            {
+                activeView = null;
+                openedArrivalSequence = null;
             }
         }
 

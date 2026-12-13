@@ -3,6 +3,7 @@ using System;
 using System.IO;
 using System.Linq;
 using UnityEngine;
+using UnityEngine.Rendering.Universal;
 using UnityEngine.UI;
 
 namespace Rpg.Runtime
@@ -75,16 +76,21 @@ namespace Rpg.Runtime
             var target = RenderTexture.GetTemporary(width, height, 24);
             var previousActive = RenderTexture.active;
             var previousTarget = camera.targetTexture;
+            Rect previousViewport = camera.rect;
             Vector3 previousPosition = camera.transform.position;
             RenderMode previousMode = canvas != null ? canvas.renderMode : RenderMode.ScreenSpaceOverlay;
             Camera previousCamera = canvas != null ? canvas.worldCamera : null;
             float previousPlane = canvas != null ? canvas.planeDistance : 100f;
             var frame = new Texture2D(width, height, TextureFormat.RGB24, false);
-            // Pixel Perfect picks its zoom from the player's screen, not from
-            // this 960x540 target. Frame exactly the 320x180 reference view
-            // the player sees, whatever size the editor's Game view has.
-            var pixelPerfect = camera.GetComponent("PixelPerfectCamera") as Behaviour;
+            // Frame exactly the 320x180 reference view the player sees at the
+            // whole zoom this target gives, through the live Pixel Perfect
+            // camera. Disabling it rendered visibly soft pixels that players
+            // never see (DISPLAY-002), so it stays on, set to this target.
+            var pixelPerfect = camera.GetComponent<PixelPerfectCamera>();
             bool pixelPerfectWasEnabled = pixelPerfect != null && pixelPerfect.enabled;
+            int previousRefX = pixelPerfect != null ? pixelPerfect.refResolutionX : 0;
+            int previousRefY = pixelPerfect != null ? pixelPerfect.refResolutionY : 0;
+            PixelPerfectCamera.CropFrame previousCrop = pixelPerfect != null ? pixelPerfect.cropFrame : default;
             float previousSize = camera.orthographicSize;
             try
             {
@@ -96,16 +102,26 @@ namespace Rpg.Runtime
                 // Clamp the framing for the 16:9 capture, not for whatever
                 // aspect the editor's Game view has: otherwise a target near
                 // the map edge shows background beyond the map.
+                camera.targetTexture = target;
                 camera.aspect = (float)width / height;
                 world.SnapCameraToFocus();
-                if (pixelPerfect != null)
-                    pixelPerfect.enabled = false;
                 // Pixel Perfect shows the 320x180 view at the largest whole
                 // zoom that fits, and the rest of a screen of another shape
                 // as extra world around it.
                 int zoom = Mathf.Max(1, Mathf.Min(width / 320, height / 180));
                 camera.orthographicSize = height / (2f * RpgCameraRig.PixelsPerUnit * zoom);
-                camera.targetTexture = target;
+                if (pixelPerfect != null)
+                {
+                    // A reference of target / zoom makes it pick exactly this
+                    // zoom; no crop keeps the extra world of other shapes.
+                    pixelPerfect.refResolutionX = width / zoom;
+                    pixelPerfect.refResolutionY = height / zoom;
+                    pixelPerfect.cropFrame = PixelPerfectCamera.CropFrame.None;
+                    pixelPerfect.enabled = true;
+                    // Resolve its lens and viewport against this target before
+                    // the canvas is laid out on the camera.
+                    camera.Render();
+                }
                 if (canvas != null)
                 {
                     canvas.renderMode = RenderMode.ScreenSpaceCamera;
@@ -150,11 +166,21 @@ namespace Rpg.Runtime
                     scaler.enabled = true;
                 }
                 camera.targetTexture = previousTarget;
+                camera.rect = previousViewport;
                 camera.transform.position = previousPosition;
                 camera.orthographicSize = previousSize;
                 camera.ResetAspect();
                 if (pixelPerfect != null)
+                {
+                    pixelPerfect.refResolutionX = previousRefX;
+                    pixelPerfect.refResolutionY = previousRefY;
+                    pixelPerfect.cropFrame = previousCrop;
                     pixelPerfect.enabled = pixelPerfectWasEnabled;
+                    // URP Pixel Perfect installs a snapped view matrix on render.
+                    // Restore pose-driven projection between renders, not the
+                    // now-stale matrix for the photographed part of the map.
+                    camera.ResetWorldToCameraMatrix();
+                }
                 RenderTexture.active = previousActive;
                 RenderTexture.ReleaseTemporary(target);
                 if (Application.isPlaying)
@@ -162,6 +188,46 @@ namespace Rpg.Runtime
                 else
                     UnityEngine.Object.DestroyImmediate(frame);
                 Canvas.ForceUpdateCanvases();
+            }
+        }
+
+        /// <summary>
+        /// Render a test-only evidence camera, one no <see cref="RpgCameraRig"/>
+        /// owns, the way the player's camera renders: through a temporary URP
+        /// Pixel Perfect camera at 16 PPU, at the largest whole zoom of the
+        /// 320x180 view that fits its target. A bare orthographic camera at the
+        /// same size renders visibly soft pixels in these captures that players
+        /// never see (DISPLAY-002, M8).
+        /// </summary>
+        public static void RenderPixelPerfect(Camera camera)
+        {
+            Require(camera != null && camera.orthographic && camera.targetTexture != null,
+                "Pixel Perfect evidence needs an orthographic camera with a capture target.");
+            Require(camera.GetComponent<PixelPerfectCamera>() == null,
+                "A live Pixel Perfect camera captures through CaptureWorldWithCanvas.");
+            RenderTexture target = camera.targetTexture;
+            int zoom = Mathf.Max(1, Mathf.Min(target.width / RpgCameraRig.ReferenceWidth,
+                target.height / RpgCameraRig.ReferenceHeight));
+            var pixelPerfect = camera.gameObject.AddComponent<PixelPerfectCamera>();
+            try
+            {
+                pixelPerfect.assetsPPU = RpgCameraRig.PixelsPerUnit;
+                // A reference of target / zoom makes it pick exactly this zoom;
+                // no crop keeps the extra world of other screen shapes.
+                pixelPerfect.refResolutionX = target.width / zoom;
+                pixelPerfect.refResolutionY = target.height / zoom;
+                pixelPerfect.cropFrame = PixelPerfectCamera.CropFrame.None;
+                pixelPerfect.gridSnapping = PixelPerfectCamera.GridSnapping.PixelSnapping;
+                // The first render resolves its lens against this target.
+                camera.Render();
+                camera.Render();
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(pixelPerfect);
+                // It installs a snapped view matrix on render; go back to the
+                // pose-driven one.
+                camera.ResetWorldToCameraMatrix();
             }
         }
 

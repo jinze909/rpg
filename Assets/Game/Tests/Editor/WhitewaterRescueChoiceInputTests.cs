@@ -728,9 +728,43 @@ namespace Rpg.Tests.Editor
                     "Only a saved third-bell completion may expose the replay skip.");
                 Text label = skip.GetComponentInChildren<Text>(true);
                 Assert.That(label.text, Is.EqualTo("Skip to Memorial Day"));
+                CaptureReplayCornerControls(stage, "en");
                 RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                // The pager synchronizes its rendered page in LateUpdate and
+                // the roll-call choices localize in the stage Update.
+                yield return null;
                 Assert.That(label.text, Is.EqualTo("跳到临潮纪念日"),
                     "The skip control must follow the live saved language.");
+                // Same live stage: changing language must not reopen the
+                // prologue or spend any story choice to update the copy.
+                Assert.That(entry.GetComponentInChildren<WhitewaterPrelude>(true), Is.SameAs(stage));
+                Assert.That(stage.Phase, Is.Zero);
+                Assert.That(stage.CurrentNarration,
+                    Is.EqualTo(RpgUiLocalization.Get("s00.rollcall.narration", RpgUiLocalization.Chinese)));
+                Assert.That(stage.GetComponentsInChildren<Text>(true).Any(
+                    text => text.text == RpgUiLocalization.Get("s00.title", RpgUiLocalization.Chinese)), Is.True);
+                Assert.That(stage.GetComponentsInChildren<Text>(true).Any(
+                    text => text.text == RpgUiLocalization.Get("s00.rollcall.prompt", RpgUiLocalization.Chinese)), Is.True);
+                Assert.That(skip.gameObject.activeInHierarchy, Is.True);
+                Assert.That(stage.Pager.PageIndex, Is.Zero);
+                Assert.That(stage.Pager.CurrentPage, Does.StartWith("夜。"));
+                Assert.That(stage.Pager.CurrentSpeaker, Is.Null);
+                Assert.That(stage.Pager.Nameplate.text,
+                    Is.EqualTo(RpgUiLocalization.Get("s00.speaker_plate", RpgUiLocalization.Chinese)),
+                    "The live narration nameplate must not stay in English.");
+                CaptureReplayCornerControls(stage, "zh");
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                yield return null;
+                Assert.That(stage.CurrentNarration,
+                    Is.EqualTo(RpgUiLocalization.Get("s00.rollcall.narration", RpgUiLocalization.English)));
+                stage.Pager.RevealPage();
+                Assert.That(stage.Pager.PageIndex, Is.Zero);
+                Assert.That(stage.Pager.PageText.text, Does.StartWith("Night."));
+                Assert.That(stage.Pager.CurrentSpeaker, Is.Null);
+                Assert.That(stage.Pager.Nameplate.text,
+                    Is.EqualTo(RpgUiLocalization.Get("s00.speaker_plate", RpgUiLocalization.English)),
+                    "Returning to English must update the same live nameplate.");
+                Assert.That(label.text, Is.EqualTo("Skip to Memorial Day"));
                 Assert.That(stage.Phase, Is.Zero,
                     "The replay skip is available before the player starts the roll call.");
 
@@ -838,6 +872,19 @@ namespace Rpg.Tests.Editor
                 stage.Begin(() => exits++);
                 yield return null;
                 FindButton(stage, "S00 choice 0").onClick.Invoke();
+                Assert.That(stage.Phase, Is.EqualTo(1));
+                string wrenchPrompt = stage.CurrentInstructions;
+                Assert.That(wrenchPrompt, Is.EqualTo(RpgUiLocalization.Get("s00.wrench.prompt",
+                    RpgUiLocalization.English)));
+                Vector2 beforeLocaleChange = stage.WalkerPosition;
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                Assert.That(stage.CurrentInstructions, Is.EqualTo(RpgUiLocalization.Get("s00.wrench.prompt",
+                    RpgUiLocalization.Chinese)).And.Not.EqualTo(wrenchPrompt));
+                Assert.That(stage.Phase, Is.EqualTo(1));
+                Assert.That(stage.WalkerPosition, Is.EqualTo(beforeLocaleChange));
+                Assert.That(exits, Is.Zero);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                Assert.That(stage.CurrentInstructions, Is.EqualTo(wrenchPrompt));
                 FindButton(stage, "S00 choice 0").onClick.Invoke();
                 Assert.That(stage.Phase, Is.EqualTo(1));
                 Assert.That(stage.CurrentInstructions, Does.Contain("pause"));
@@ -1991,10 +2038,23 @@ namespace Rpg.Tests.Editor
             yield return SubmitTutorialCommand(input, pad, attack, false);
             System.Func<bool> popupShown = () => hud.GetComponentsInChildren<Text>(true).Any(label =>
                 label.gameObject.name == "S00 damage popup" && label.text.StartsWith("-"));
+            var poses = RpgPixelArtManifest.LoadDefault();
+            bool sawSlash = false, sawSpearReel = false;
             float deadline = Time.realtimeSinceStartup + 1f;
-            while (!popupShown() && Time.realtimeSinceStartup < deadline)
+            while (Time.realtimeSinceStartup < deadline)
+            {
+                sawSlash |= player.sprite == poses.S00PlayerSlash;
+                sawSpearReel |= spears[0].sprite == poses.BridgeGuardHurt;
+                if (popupShown())
+                    break;
                 yield return null;
+            }
             Assert.That(popupShown(), Is.True, "A landed thrust must show the damage it did.");
+            sawSpearReel |= spears[0].sprite == poses.BridgeGuardHurt;
+            Assert.That(sawSlash, Is.True, "An Attack must show the hero's slash frame, not a walk frame.");
+            Assert.That(sawSpearReel, Is.True, "The spearman who takes the blow must reel in his hurt frame.");
+            CaptureEnemyDamageRising(defence, stage, bridge, hud, "s00-tutorial-enemy-damage-rising");
+            yield return CaptureEnemyActingCue(defence, stage, bridge, hud, "s00-tutorial-enemy-acting");
             yield return AssertTutorialTurn(tutorial, record++, 0, S00TutorialAction.Attack(0));
             CollectionAssert.AreEqual(new[] { 4, 5, 5 }, EnemyHp(), "Only the chosen spearman is hit.");
 
@@ -2012,13 +2072,24 @@ namespace Rpg.Tests.Editor
                 "The Shield command wears its NEW tag on the turn it unlocks.");
             Assert.That(defence.IsNewBadgeShown(S00TutorialActionKind.Steady), Is.False);
             AssertIntentPlatesMatchCards(defence, hud);
+            Color previousActionBorder = new Color(1f, 0.96f, 0.84f, 1f);
+            defence.RefreshIntentMarkers();
+            for (int i = 0; i < 3; i++)
+            {
+                Transform card = hud.transform.Find("S00 enemy card " + i);
+                Transform plate = hud.transform.Find(WhitewaterDefenseIntentMarkers.PlateNamePrefix + i);
+                Assert.That(card.GetComponent<Outline>().effectColor, Is.Not.EqualTo(previousActionBorder),
+                    "Once Shield is a real choice, no status card may still mark the previous actor.");
+                Assert.That(plate.GetComponent<Outline>().effectColor, Is.Not.EqualTo(previousActionBorder),
+                    "The overhead intent must also return to next-command prediction.");
+            }
             yield return CaptureBridgeBattleInBothLanguages(stage, bridge, hud, "s00-tutorial-t2-shield-new");
             yield return SubmitTutorialCommand(input, pad, shield, false);
             var art = RpgPixelArtManifest.LoadDefault();
             deadline = Time.realtimeSinceStartup + 4f;
-            while (player.sprite != art.FerryGuideBrace && Time.realtimeSinceStartup < deadline)
+            while (player.sprite != art.S00PlayerHold && Time.realtimeSinceStartup < deadline)
                 yield return null;
-            Assert.That(player.sprite, Is.SameAs(art.FerryGuideBrace),
+            Assert.That(player.sprite, Is.SameAs(art.S00PlayerHold),
                 "A real Shield command should raise the hero's visible defence pose.");
             // The thrust lands on the raised shield: the guard flashes on the
             // hero and the thruster's guard breaks (S00TutorialBattleEffects).
@@ -2480,6 +2551,134 @@ namespace Rpg.Tests.Editor
             Object.FindObjectsByType<T>(FindObjectsInactive.Include, FindObjectsSortMode.None)
                 .Select(value).DefaultIfEmpty(-1f).Max();
 
+        // The struck spearman's number while it rises beside his HP bar, in
+        // both languages, at 16:9 and on an upright 320x800 phone. The live
+        // popup is pinned to 0.3 s of its 0.9 s rise so every frame shows the
+        // same mid-rise moment (no frame passes between the four captures),
+        // and each frame checks it clears the name, the intent and the bar.
+        private static void CaptureEnemyDamageRising(WhitewaterDefenseEncounter defence, WhitewaterPrelude stage,
+            Canvas bridge, Canvas hud, string name)
+        {
+            var flags = BindingFlags.Instance | BindingFlags.NonPublic;
+            var popups = (IEnumerable)typeof(WhitewaterDefenseEncounter).GetField("popups", flags).GetValue(defence);
+            object record = popups.Cast<object>().FirstOrDefault(item =>
+                !(bool)item.GetType().GetField("IsHero").GetValue(item) &&
+                item.GetType().GetField("Label").GetValue(item) is Text label && label != null);
+            Assert.That(record, Is.Not.Null, "The struck spearman's card must show the damage it took.");
+            record.GetType().GetField("BornAt").SetValue(record, Time.unscaledTime - 0.3f);
+            var popup = (Text)record.GetType().GetField("Label").GetValue(record);
+            Transform card = popup.transform.parent;
+            string cardName = card.name;
+            Rect WorldBox(Transform t)
+            {
+                var corners = new Vector3[4];
+                ((RectTransform)t).GetWorldCorners(corners);
+                return Rect.MinMaxRect(corners[0].x, corners[0].y, corners[2].x, corners[2].y);
+            }
+            void AssertClear(string frame)
+            {
+                Rect number = WorldBox(popup.transform);
+                Rect nameBox = WorldBox(card.Find(cardName + " name"));
+                Rect intentBox = WorldBox(card.Find(cardName + " intent"));
+                Rect barBox = WorldBox(card.Find(cardName + " track"));
+                Rect portraitBox = WorldBox(card.Find(cardName + " portrait"));
+                Rect cardBox = WorldBox(card);
+                float tolerance = 0.01f * cardBox.height;
+                Assert.That(popup.gameObject.activeInHierarchy && popup.color.a > 0.99f, Is.True,
+                    $"The damage number is fully shown in {frame}.");
+                Assert.That(number.xMin + tolerance >= Mathf.Max(intentBox.xMax, barBox.xMax, portraitBox.xMax) &&
+                            number.yMax <= nameBox.yMin + tolerance &&
+                            number.xMax <= cardBox.xMax + tolerance && number.yMin >= cardBox.yMin - tolerance,
+                    Is.True, $"In {frame} the number ({number}) rises beside the HP bar ({barBox}), " +
+                             $"under the name ({nameBox}), clear of the intent ({intentBox}), inside the card ({cardBox}).");
+            }
+
+            string language = RpgUiLocalization.Language;
+            try
+            {
+                foreach (string code in new[] { RpgUiLocalization.Chinese, RpgUiLocalization.English })
+                {
+                    RpgUiLocalization.SetLanguage(code);
+                    string suffix = code == RpgUiLocalization.Chinese ? "-zh" : "-en";
+                    CaptureBridgeBattle(stage, bridge, hud, name + suffix,
+                        observeCapture: () => AssertClear(name + suffix));
+                    CaptureBridgeBattle(stage, bridge, hud, name + suffix + "-portrait", 960, 2400,
+                        observeCapture: () => AssertClear(name + suffix + "-portrait"));
+                }
+            }
+            finally
+            {
+                RpgUiLocalization.SetLanguage(language);
+            }
+        }
+
+        // Capture the short-lived active-enemy frame during the real ORK turn,
+        // not only the stable player-command state. The same frame must highlight
+        // that enemy's status card and the matching overhead intent plate.
+        private static IEnumerator CaptureEnemyActingCue(WhitewaterDefenseEncounter defence,
+            WhitewaterPrelude stage, Canvas bridge, Canvas hud, string name)
+        {
+            Color actingBorder = new Color(1f, 0.96f, 0.84f, 1f);
+            float deadline = Time.realtimeSinceStartup + 10f;
+            int actingIndex = -1;
+            while (actingIndex < 0 && Time.realtimeSinceStartup < deadline)
+            {
+                for (int i = 0; i < 3; i++)
+                {
+                    Transform card = hud.transform.Find("S00 enemy card " + i);
+                    Outline border = card != null ? card.GetComponent<Outline>() : null;
+                    if (border != null && border.effectColor == actingBorder)
+                    {
+                        actingIndex = i;
+                        break;
+                    }
+                }
+                if (actingIndex < 0)
+                    yield return null;
+            }
+
+            Assert.That(actingIndex, Is.InRange(0, 2),
+                "An actual ORK enemy action must light its own status card.");
+            string language = RpgUiLocalization.Language;
+            try
+            {
+                foreach (string code in new[] { RpgUiLocalization.English, RpgUiLocalization.Chinese })
+                {
+                    RpgUiLocalization.SetLanguage(code);
+                    string suffix = code == RpgUiLocalization.Chinese ? "-zh" : "-en";
+                    CaptureBridgeBattle(stage, bridge, hud,
+                        name + "-enemy-" + (actingIndex + 1) + suffix,
+                        observeCapture: () => AssertEnemyActingCue(defence, hud, actingIndex, actingBorder));
+                    CaptureBridgeBattle(stage, bridge, hud,
+                        name + "-enemy-" + (actingIndex + 1) + suffix + "-portrait", 960, 2400,
+                        observeCapture: () => AssertEnemyActingCue(defence, hud, actingIndex, actingBorder));
+                }
+            }
+            finally
+            {
+                RpgUiLocalization.SetLanguage(language);
+            }
+        }
+
+        private static void AssertEnemyActingCue(WhitewaterDefenseEncounter defence, Canvas hud,
+            int enemyIndex, Color actingBorder)
+        {
+            Transform card = hud.transform.Find("S00 enemy card " + enemyIndex);
+            Assert.That(card != null && card.gameObject.activeInHierarchy, Is.True,
+                "The acting spearman's status card remains visible.");
+            Outline cardBorder = card.GetComponent<Outline>();
+            Assert.That(cardBorder.effectColor, Is.EqualTo(actingBorder));
+            Assert.That(cardBorder.effectDistance, Is.EqualTo(new Vector2(2f, -2f)));
+
+            defence.RefreshIntentMarkers();
+            Transform plate = hud.transform.Find(WhitewaterDefenseIntentMarkers.PlateNamePrefix + enemyIndex);
+            Assert.That(plate != null && plate.gameObject.activeInHierarchy, Is.True,
+                "The acting spearman keeps his matching overhead intent plate.");
+            Outline plateBorder = plate.GetComponent<Outline>();
+            Assert.That(plateBorder.effectColor, Is.EqualTo(actingBorder));
+            Assert.That(plateBorder.effectDistance, Is.EqualTo(new Vector2(2f, -2f)));
+        }
+
         private static IEnumerator CaptureBridgeBattleInBothLanguages(WhitewaterPrelude stage, Canvas bridge,
             Canvas hud, string name)
         {
@@ -2897,6 +3096,150 @@ namespace Rpg.Tests.Editor
                 "Returning into real station reach must switch to a ready-to-interact cue.");
             Assert.That(stage.CurrentInstructions, Does.Contain("press "),
                 "A ready station must tell the player which input to use before pressing it.");
+        }
+
+        // On a replay the way back and the skip share the real top-right
+        // corner of the screen (landscape) and never cover each other; both
+        // speak the live language. Portrait keeps the way back at the foot
+        // of its column and the skip in the corner.
+        private static void CaptureReplayCornerControls(WhitewaterPrelude stage, string language)
+        {
+            // The live UI skin frames buttons and cards within 0.15 s of a
+            // scene opening; apply it now so the frames show what a player
+            // sees, not the bare panels of the first frame.
+            RpgLiveUiArtSkinOverhaul.SkinActiveSceneUi();
+            Button exit = FindButton(stage, "S00 return to Bootstrap");
+            Button skip = FindButton(stage, "S00 skip completed prologue");
+            Text exitText = exit.GetComponentInChildren<Text>(true);
+            Text skipText = skip.GetComponentInChildren<Text>(true);
+            bool chinese = language == "zh";
+            Assert.That(exitText.text, Is.EqualTo(chinese ? "返回入口" : "Back to entry"),
+                "The way back follows the live language like the skip beside it.");
+            Assert.That(skipText.text, Is.EqualTo(chinese ? "跳到临潮纪念日" : "Skip to Memorial Day"));
+            var canvas = (RectTransform)stage.transform.Find("S00 Whitewater playable canvas");
+            Assert.That(canvas, Is.Not.Null);
+            foreach (var shape in new[]
+            {
+                (Width: 960, Height: 540, Name: "16x9"), (Width: 1280, Height: 540, Name: "21x9"),
+                (Width: 960, Height: 720, Name: "4x3"), (Width: 960, Height: 2400, Name: "portrait"),
+            })
+            {
+                float aspect = (float)shape.Width / shape.Height;
+                stage.LayoutForAspect(aspect);
+                Vector2 half = 0.5f * RpgUiTheme.LogicalCanvasSize(aspect);
+                Rect exitRect = CenteredRect((RectTransform)exit.transform, half);
+                Rect skipRect = CenteredRect((RectTransform)skip.transform, half);
+                Assert.That(exitRect.Overlaps(skipRect), Is.False,
+                    "The replay skip must not cover the way back: " + shape.Name);
+                foreach (Rect r in new[] { exitRect, skipRect })
+                    Assert.That(r.xMin >= -half.x && r.xMax <= half.x &&
+                        r.yMin >= -half.y && r.yMax <= half.y, Is.True,
+                        "Corner controls stay on screen: " + shape.Name);
+                Assert.That(half.x - skipRect.xMax, Is.InRange(6f, 16f), shape.Name);
+                Assert.That(exitRect.yMin - skipRect.yMax, Is.InRange(4f, 16f),
+                    "The skip stands right under the way back: " + shape.Name);
+                // One frame on the chapter card: its fill stays inside its border.
+                var card = (RectTransform)canvas.Find("S00 chapter card");
+                var cardFill = (RectTransform)card.Find("S00 chapter card fill");
+                Assert.That(cardFill.sizeDelta.x < card.sizeDelta.x && cardFill.sizeDelta.y < card.sizeDelta.y,
+                    Is.True, "The chapter card fill keeps inside its border: " + shape.Name);
+                // On a phone every line here reads at 30pt (10px at 320x800).
+                int expected = WhitewaterPrelude.NarrowPortrait(aspect) ? WhitewaterPrelude.NarrowPortraitTextSize : 0;
+                if (expected > 0)
+                {
+                    Assert.That(exitText.fontSize, Is.EqualTo(expected), shape.Name);
+                    Assert.That(skipText.fontSize, Is.EqualTo(expected), shape.Name);
+                    Assert.That(stage.Pager.PageText.fontSize, Is.EqualTo(expected),
+                        "The dialogue body reads at 30pt on a phone.");
+                    Button next = stage.Pager.NextButton;
+                    if (next != null && next.gameObject.activeInHierarchy)
+                    {
+                        // The page-turn control shows its "▼ 1/5", not an
+                        // empty bar: a truncated 30pt line draws nothing.
+                        Text nextText = next.GetComponentInChildren<Text>(true);
+                        Canvas.ForceUpdateCanvases();
+                        Assert.That(nextText.fontSize, Is.EqualTo(expected), shape.Name);
+                        Assert.That(nextText.cachedTextGenerator.characterCountVisible, Is.GreaterThan(0),
+                            "The next control draws its label on a phone: " + shape.Name);
+                    }
+                }
+                else
+                {
+                    Assert.That(exitText.fontSize, Is.EqualTo(14), shape.Name);
+                    Assert.That(stage.Pager.PageText.fontSize, Is.EqualTo(18), shape.Name);
+                }
+                Assert.That(half.x - exitRect.xMax, Is.InRange(6f, 16f),
+                    "The way back keeps to the right edge: " + shape.Name);
+                Assert.That(half.y - exitRect.yMax, Is.InRange(5f, 16f),
+                    "The way back keeps to the top edge: " + shape.Name);
+                // Deliberately capture the same focused state in both languages,
+                // since the old ornament covered the first glyph on the next button.
+                Button pageTurn = stage.Pager.NextButton;
+                Assert.That(pageTurn.gameObject.activeInHierarchy, Is.True, shape.Name);
+                EventSystem current = EventSystem.current;
+                Assert.That(current, Is.Not.Null);
+                current.SetSelectedGameObject(null);
+                current.SetSelectedGameObject(pageTurn.gameObject);
+                Assert.That(current.currentSelectedGameObject, Is.SameAs(pageTurn.gameObject));
+                Image rim = pageTurn.transform.Find(RpgLiveUiArtSkinOverhaul.FocusGlowName).GetComponent<Image>();
+                Image cursor = pageTurn.transform.Find(RpgLiveUiArtSkinOverhaul.FocusCursorName).GetComponent<Image>();
+                Assert.That(rim.enabled && !rim.raycastTarget, Is.True, shape.Name);
+                Assert.That(cursor.enabled, Is.False, "The focus chevron must not cover the next-page arrow.");
+                Text pageLabel = pageTurn.GetComponentInChildren<Text>(true);
+                Assert.That(pageLabel.text, Does.StartWith("▼ "), shape.Name);
+                RpgFrameCapture.CaptureWhitewaterAt(stage,
+                    "s00-replay-corner-controls-" + language + "-" + shape.Name, shape.Width, shape.Height);
+            }
+
+            // Read the roll call through to its answers on a phone: the
+            // body, the nameplate, the hint and the three answers all at
+            // 30pt, the answers in their column above the dialogue box.
+            stage.LayoutForAspect(320f / 800f);
+            for (int i = 0; i < 24 && stage.Pager.IsReading; i++)
+                stage.Pager.Continue();
+            stage.Pager.RevealPage();
+            Canvas.ForceUpdateCanvases();
+            Assert.That(stage.Pager.IsReading, Is.False, "The roll call reads through to its answers.");
+            Button[] rollCallButtons = Enumerable.Range(0, 3)
+                .Select(i => FindButton(stage, "S00 choice " + i)).ToArray();
+            Button[] answers = rollCallButtons
+                .Where(button => button.gameObject.activeInHierarchy).ToArray();
+            Assert.That(answers.Length, Is.GreaterThanOrEqualTo(2), "The roll call offers its answers.");
+            var box = (RectTransform)canvas.Find("S00 dialogue box");
+            Assert.That(box, Is.Not.Null);
+            Vector2 phoneHalf = 0.5f * RpgUiTheme.LogicalCanvasSize(320f / 800f);
+            Rect boxRect = CenteredRect(box, phoneHalf);
+            string[] choiceKeys =
+            {
+                "s00.rollcall.choice.here", "s00.rollcall.choice.nut", "s00.rollcall.choice.second_call"
+            };
+            foreach (Button answer in answers)
+            {
+                int choiceIndex = System.Array.IndexOf(rollCallButtons, answer);
+                Assert.That(choiceIndex, Is.InRange(0, choiceKeys.Length - 1));
+                Text answerText = answer.GetComponentInChildren<Text>(true);
+                Assert.That(answerText.text, Is.EqualTo(RpgUiLocalization.Get(choiceKeys[choiceIndex],
+                    chinese ? RpgUiLocalization.Chinese : RpgUiLocalization.English)));
+                Assert.That(answerText.fontSize, Is.EqualTo(WhitewaterPrelude.NarrowPortraitTextSize));
+                Assert.That(CenteredRect((RectTransform)answer.transform, phoneHalf).Overlaps(boxRect), Is.False,
+                    "An answer never covers the dialogue box on a phone.");
+            }
+            Assert.That(stage.Pager.PageText.fontSize, Is.EqualTo(WhitewaterPrelude.NarrowPortraitTextSize));
+            Assert.That(stage.Pager.PageText.text, Does.Contain(chinese ? "名字" : "name."));
+            RpgFrameCapture.CaptureWhitewaterAt(stage, "s00-phone-roll-call-answers-" + language, 960, 2400);
+            stage.LayoutForAspect(0f);
+        }
+
+        // A control's rect in canvas units, measured from the canvas centre
+        // for a canvas of the given half size, whatever its anchors.
+        private static Rect CenteredRect(RectTransform rect, Vector2 half)
+        {
+            var anchor = new Vector2(
+                Mathf.Lerp(-half.x, half.x, rect.anchorMin.x),
+                Mathf.Lerp(-half.y, half.y, rect.anchorMin.y));
+            Vector2 center = anchor + rect.anchoredPosition +
+                Vector2.Scale(new Vector2(0.5f, 0.5f) - rect.pivot, rect.sizeDelta);
+            return new Rect(center - 0.5f * rect.sizeDelta, rect.sizeDelta);
         }
 
         private static Button FindButton(WhitewaterPrelude stage, string name)

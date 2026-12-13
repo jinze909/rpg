@@ -177,6 +177,11 @@ namespace Rpg.Tests.Editor
                         Text canalCaption = view.RouteCButton.GetComponentInChildren<Text>();
                         StringAssert.EndsWith(locked, towerCaption.text);
                         StringAssert.EndsWith(locked, canalCaption.text);
+                        var lockedInk = new Color(0.98f, 0.80f, 0.53f, 1f);
+                        Assert.That(view.RouteAButton.GetComponentInChildren<Text>().color,
+                            Is.EqualTo(RpgUiTheme.CardInkColor));
+                        Assert.That(towerCaption.color, Is.EqualTo(lockedInk));
+                        Assert.That(canalCaption.color, Is.EqualTo(lockedInk));
                         Assert.That(towerCaption.preferredWidth, Is.LessThanOrEqualTo(towerCaption.rectTransform.rect.width));
                         Assert.That(canalCaption.preferredWidth, Is.LessThanOrEqualTo(canalCaption.rectTransform.rect.width));
                         float bottom = next.anchoredPosition.y + next.rect.yMin;
@@ -201,6 +206,8 @@ namespace Rpg.Tests.Editor
                         Assert.That(nextCaption.rectTransform.rect.size, Is.EqualTo(new Vector2(44f, 22f)));
                         StringAssert.DoesNotContain(locked, towerCaption.text);
                         StringAssert.DoesNotContain(locked, canalCaption.text);
+                        Assert.That(towerCaption.color, Is.EqualTo(RpgUiTheme.CardInkColor));
+                        Assert.That(canalCaption.color, Is.EqualTo(RpgUiTheme.CardInkColor));
                         RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "m13-chart-legacy-layout" + suffix, 320, 800);
 
                         view.LayoutForViewportAspect(320f / 800f);
@@ -217,6 +224,8 @@ namespace Rpg.Tests.Editor
                         Assert.That(view.RouteCButton.IsInteractable(), Is.True);
                         StringAssert.EndsWith(locked, towerCaption.text);
                         StringAssert.DoesNotContain(locked, canalCaption.text);
+                        Assert.That(towerCaption.color, Is.EqualTo(lockedInk));
+                        Assert.That(canalCaption.color, Is.EqualTo(RpgUiTheme.CardInkColor));
                         Assert.That(writes, Is.Zero, "Consent is not departure.");
                         RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "m13-chart-portrait-consented" + suffix, 320, 800);
                         TapPortraitButton(canvas, view.RouteCButton, expectedInteractable: true);
@@ -363,7 +372,8 @@ namespace Rpg.Tests.Editor
             {
                 RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                 var session = new M13DepartureRiskSession();
-                view = new M13DepartureRiskView(root.transform, session, _ => { });
+                view = new M13DepartureRiskView(root.transform, session, _ => { },
+                    onPreparationVerificationRequested: () => session.TryConfirmSafetyPreparation(true));
                 Assert.That(view.AcceptRiskConsentButton.gameObject.activeSelf, Is.False);
 
                 session.DeliverQiQueWarning();
@@ -465,7 +475,7 @@ namespace Rpg.Tests.Editor
                 {
                     saves++;
                     Assert.That(session.TryConfirmDeparture(route, read, write), Is.True);
-                });
+                }, onPreparationVerificationRequested: () => session.TryConfirmSafetyPreparation(true));
 
                 view.CompletePrepButton.onClick.Invoke();
                 Assert.That(view.RouteCButton.interactable, Is.True);
@@ -504,7 +514,7 @@ namespace Rpg.Tests.Editor
                 {
                     saves++;
                     Assert.That(session.TryConfirmDeparture(route, read, write), Is.True);
-                });
+                }, onPreparationVerificationRequested: () => session.TryConfirmSafetyPreparation(true));
                 var group = view.Panel.gameObject.AddComponent<CanvasGroup>();
                 group.interactable = false;
                 Assert.That(view.CompletePrepButton.IsInteractable(), Is.False);
@@ -1047,8 +1057,10 @@ namespace Rpg.Tests.Editor
                 CompanionLines other = lines == Zh ? En : Zh;
 
                 // Any choice: the summary shows only this answer, in either language.
-                var view = new M13DepartureRiskView(root.transform, new M13DepartureRiskSession(),
-                    _ => { }, Everyone(M09RuiyaOutcome.Rescued));
+                var answerSession = new M13DepartureRiskSession();
+                var view = new M13DepartureRiskView(root.transform, answerSession,
+                    _ => { }, Everyone(M09RuiyaOutcome.Rescued),
+                    () => answerSession.TryConfirmSafetyPreparation(true));
                 views.Add(view);
                 foreach (string token in lines.OpeningTokens)
                     StringAssert.Contains(token, view.Summary.text);

@@ -157,17 +157,26 @@ namespace Rpg.Tests.Editor
             clueButtons[2].onClick.Invoke();
             Assert.That(view.AuthoredPanel.sizeDelta, Is.EqualTo(new Vector2(960f, 1760f)));
             Assert.That(view.Heading.fontSize, Is.EqualTo(32));
-            Assert.That(view.Narrative.fontSize, Is.EqualTo(26));
+            Assert.That(view.Narrative.fontSize, Is.EqualTo(30));
+            RectTransform bodyRect = view.Narrative.rectTransform;
+            Assert.That(bodyRect.anchoredPosition.y + bodyRect.sizeDelta.y * 0.5f,
+                Is.EqualTo(668f), "Reserve room for the header without moving this top edge.");
+            Assert.That(bodyRect.sizeDelta.y, Is.EqualTo(932f),
+                "Keep headroom for the complete long English witness response.");
+            var firstClue = (RectTransform)clueButtons[0].transform;
+            Assert.That(bodyRect.anchoredPosition.y - bodyRect.sizeDelta.y * 0.5f,
+                Is.GreaterThan(firstClue.anchoredPosition.y + firstClue.sizeDelta.y * 0.5f),
+                "Readable portrait copy must leave the first clue target clear.");
             AssertNativePortraitRender(canvas,
                 new[] { clueButtons[0], clueButtons[1], clueButtons[2], view.ContinueButton },
                 new[]
                 {
                     (view.Heading, 8, "Heading"),
-                    (view.Narrative, 8, "Narrative"),
-                    (clueLabels[0], 8, "Clue0"),
-                    (clueLabels[1], 8, "Clue1"),
-                    (clueLabels[2], 8, "Clue2"),
-                    (continueLabel, 8, "ContinueButton")
+                    (view.Narrative, 10, "Narrative"),
+                    (clueLabels[0], 10, "Clue0"),
+                    (clueLabels[1], 10, "Clue1"),
+                    (clueLabels[2], 10, "Clue2"),
+                    (continueLabel, 10, "ContinueButton")
                 });
             RpgFrameCapture.CaptureOverlayCanvasAt(
                 canvas, "m02-bridge-inquiry-portrait-warehouse" + suffix, 320, 800);
@@ -175,11 +184,11 @@ namespace Rpg.Tests.Editor
             // Enter the archive at the same aspect: Leave must move without a resize.
             var archiveContinue = (RectTransform)view.ContinueButton.transform;
             Vector2 warehouseContinue = archiveContinue.anchoredPosition;
-            Assert.That(warehouseContinue, Is.EqualTo(new Vector2(0f, -660f)));
+            Assert.That(warehouseContinue, Is.EqualTo(new Vector2(0f, -724f)));
             view.ContinueButton.onClick.Invoke();
             Assert.That(inquiry.Location, Is.EqualTo(M02EvidenceLocation.HarborArchive));
             Assert.That(completedCount, Is.Zero);
-            Assert.That(archiveContinue.anchoredPosition, Is.EqualTo(new Vector2(0f, -394f)));
+            Assert.That(archiveContinue.anchoredPosition, Is.EqualTo(new Vector2(0f, -458f)));
             var archiveClue = (RectTransform)clueButtons[0].transform;
             float separation = archiveClue.anchoredPosition.y - archiveClue.sizeDelta.y * 0.5f -
                 (archiveContinue.anchoredPosition.y + archiveContinue.sizeDelta.y * 0.5f);
@@ -196,9 +205,9 @@ namespace Rpg.Tests.Editor
                 new[]
                 {
                     (view.Heading, 8, "Heading"),
-                    (view.Narrative, 8, "Narrative"),
-                    (clueLabels[0], 8, "ArchiveClue"),
-                    (continueLabel, 8, "ContinueButton")
+                    (view.Narrative, 10, "Narrative"),
+                    (clueLabels[0], 10, "ArchiveClue"),
+                    (continueLabel, 10, "ContinueButton")
                 });
             RpgFrameCapture.CaptureOverlayCanvasAt(
                 canvas, "m02-bridge-inquiry-portrait-archive" + suffix, 320, 800);
@@ -227,7 +236,7 @@ namespace Rpg.Tests.Editor
 
             // Return to portrait and keep the two archive actions adjacent.
             view.LayoutForViewportAspect(320f / 800f);
-            Assert.That(archiveContinue.anchoredPosition, Is.EqualTo(new Vector2(0f, -394f)));
+            Assert.That(archiveContinue.anchoredPosition, Is.EqualTo(new Vector2(0f, -458f)));
             view.ContinueButton.onClick.Invoke();
             Assert.That(completedCount, Is.EqualTo(1));
             Assert.That(completedEvidence, Is.EqualTo(

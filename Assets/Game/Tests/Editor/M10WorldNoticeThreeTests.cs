@@ -50,12 +50,7 @@ namespace Rpg.Tests.Editor
                 M07YidaChoice.HandToInspector,
                 taoJiRescued: false), read, write), Is.True);
             Assert.That(M07ExtractionFacts.TryRecordReturnVoyage(read, write), Is.True);
-            Assert.That(M09BerthTableFacts.TryRecord(new M09BerthTableRecord(
-                totalBerths: 20,
-                pendingNames: 23,
-                M09BerthExchangeFlags.HanQiaoCivilianVoyage,
-                qiDebtDisclosedHere: false,
-                shenReconciled: false), read, write), Is.True);
+            M09SplitCommitTestFacts.SeedStampedHanQiaoTable(read, write);
         }
 
         [Test]
@@ -279,8 +274,10 @@ namespace Rpg.Tests.Editor
                 Assert.That(view.Heading.resizeTextMaxSize, Is.EqualTo(32));
                 Assert.That(view.Notice.fontSize, Is.EqualTo(29));
                 Assert.That(view.Notice.resizeTextMaxSize, Is.EqualTo(29));
-                Assert.That(buttonRect.sizeDelta, Is.EqualTo(new Vector2(838f, 72f)));
-                Assert.That(buttonRect.rect.height / 3f, Is.GreaterThanOrEqualTo(24f));
+                Assert.That(buttonRect.sizeDelta, Is.EqualTo(new Vector2(838f, 90f)));
+                Assert.That(buttonRect.rect.height / 3f, Is.GreaterThanOrEqualTo(30f));
+                Assert.That(buttonRect.anchoredPosition.y - buttonRect.rect.height / 2f,
+                    Is.GreaterThanOrEqualTo(view.Panel.rect.yMin + 16f));
                 Assert.That(buttonLabel.fontSize, Is.EqualTo(28));
                 Assert.That(buttonLabel.resizeTextMaxSize, Is.EqualTo(28));
 
@@ -368,8 +365,8 @@ namespace Rpg.Tests.Editor
                     Vector2 low = RectTransformUtility.WorldToScreenPoint(camera, corners[0]);
                     Vector2 high = RectTransformUtility.WorldToScreenPoint(camera, corners[2]);
                     Assert.That(low.x >= 0f && high.x <= 320f && low.y >= 0f && high.y <= 800f &&
-                        high.y - low.y >= 23.5f, Is.True,
-                        button.name + " must fit the evidence viewport and meet the 24px touch floor.");
+                        high.y - low.y >= 29.5f, Is.True,
+                        button.name + " must fit the evidence viewport and meet the 30px touch floor.");
                     foreach (float y in new[] { low.y + 1f, high.y - 1f })
                     {
                         data.position = new Vector2((low.x + high.x) * 0.5f, y);

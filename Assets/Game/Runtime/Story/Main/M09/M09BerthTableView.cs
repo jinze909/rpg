@@ -33,6 +33,7 @@ namespace Rpg.Runtime
         private readonly Button settleButton;
         private readonly Text settleLabel;
         private readonly M09BerthTableSession session;
+        private readonly bool showSecondWorldNotice;
         private readonly int hanQiaoGain;
         private readonly int shipwrightGain;
         private readonly int qiQueGain;
@@ -63,7 +64,8 @@ namespace Rpg.Runtime
             int hanQiaoGain = 3,
             int shipwrightGain = 2,
             int qiQueGain = 3,
-            Func<bool> shipwrightFeePaidInWorld = null)
+            Func<bool> shipwrightFeePaidInWorld = null,
+            bool showSecondWorldNotice = false)
         {
             if (parent == null) throw new ArgumentNullException(nameof(parent));
             this.session = session ?? throw new ArgumentNullException(nameof(session));
@@ -77,6 +79,7 @@ namespace Rpg.Runtime
             this.shipwrightGain = shipwrightGain;
             this.qiQueGain = qiQueGain;
             this.shipwrightFeePaidInWorld = shipwrightFeePaidInWorld ?? (() => false);
+            this.showSecondWorldNotice = showSecondWorldNotice;
 
             canvasObject = RpgUiTheme.CreateScreenCanvas(parent, "M09 berth table canvas", 138).gameObject;
 
@@ -130,6 +133,15 @@ namespace Rpg.Runtime
                 new Vector2(286f, 34f), 15, out settleLabel);
             settleButton.onClick.AddListener(HandleSettle);
 
+            // The live quay can render the table before Selectable restores its
+            // color tween. The Image itself must remain dark even with a white
+            // CanvasRenderer tint, including all the unfocused offers.
+            KeepInkReadable(hanQiaoButton);
+            KeepInkReadable(shipwrightButton);
+            KeepInkReadable(qiQueButton);
+            KeepInkReadable(reconcileButton);
+            KeepInkReadable(settleButton);
+
             LayoutForViewportAspect((float)Mathf.Max(1, Screen.width) /
                 Mathf.Max(1, Screen.height));
             try
@@ -147,6 +159,18 @@ namespace Rpg.Runtime
                 Dispose();
                 throw;
             }
+        }
+
+        private static void KeepInkReadable(Button button)
+        {
+            button.image.color = new Color(0.30f, 0.29f, 0.27f, 1f);
+            ColorBlock colors = button.colors;
+            colors.normalColor = new Color(0.47f, 0.52f, 0.58f, 1f);
+            colors.highlightedColor = new Color(1f, 0.90f, 0.71f, 1f);
+            colors.selectedColor = colors.highlightedColor;
+            colors.pressedColor = new Color(0.76f, 0.70f, 0.55f, 1f);
+            colors.disabledColor = new Color(0.32f, 0.36f, 0.40f, 1f);
+            button.colors = colors;
         }
 
         public void LayoutForViewportAspect(float aspect)
@@ -257,6 +281,11 @@ namespace Rpg.Runtime
                 : (zh
                     ? "床位表又改了一遍。这一回，没有一个名字被挤出去。"
                     : "The berth table gets redrawn once more. This time, no name is squeezed out.");
+            string secondWorldNotice = showSecondWorldNotice
+                ? (zh
+                    ? "跑船人带来消息：祁雀老友的货船在回澜关附近被军方“借用”了。她只说“知道了”，没多问，也没多说；之后常把海峡地图摊开，手指沿东岸航道挪到回澜关，就停在那里。"
+                    : "A runner brought word that the army had “borrowed” a friend's cargo ship near Huilan Pass. Qi Que only said, “I see,” and asked nothing more; since then, her finger keeps tracing the east-shore route on the strait map until it stops at Huilan Pass.")
+                : string.Empty;
             // Both conversations may occur in either order. Never let
             // reconciliation hide the actual price of Qi Que's cargo deal,
             // or either conversation hide the remaining names.
@@ -274,6 +303,7 @@ namespace Rpg.Runtime
             summary.text = (zh
                 ? $"铺位 {session.TotalBerths}  ｜  等着上船的名字 {session.PendingNames}  ｜  尚缺铺位：{session.CurrentShortfall}{debtNote}{shenNote}\n"
                 : $"Berths: {session.TotalBerths}  |  Names waiting: {session.PendingNames}  |  Short: {session.CurrentShortfall}{debtNote}{shenNote}\n") +
+                secondWorldNotice + (showSecondWorldNotice ? "\n" : string.Empty) +
                 tableLine + debtMoment + shenMoment;
 
             hanQiaoLabel.text = RpgChoiceConsequences.Label(
@@ -306,7 +336,8 @@ namespace Rpg.Runtime
             bool qiUsed = (session.NegotiatedExchanges & M09BerthExchangeFlags.QiQueCargoVoyage) != 0;
 
             hanQiaoButton.gameObject.SetActive(!session.IsSettled);
-            hanQiaoButton.interactable = active && !hanUsed;
+            hanQiaoButton.interactable = active && !hanUsed &&
+                session.OfficialRegistrationEffective;
 
             bool paidDealObserved = !session.ShenLiPresent && ReadShipwrightFeeEvidence();
             if (disposed || CanvasDestroyed())
@@ -327,8 +358,27 @@ namespace Rpg.Runtime
 
             settleButton.gameObject.SetActive(!session.IsSettled);
             settleButton.interactable = active;
+
+            ShowAvailability(hanQiaoButton, hanQiaoLabel);
+            ShowAvailability(shipwrightButton, shipwrightLabel);
+            ShowAvailability(qiQueButton, qiQueLabel);
+            ShowAvailability(reconcileButton, reconcileLabel);
+            ShowAvailability(settleButton, settleLabel);
             if (active)
                 RpgInputAdapter.KeepDialogFocus(canvasObject.transform, settleButton);
+        }
+
+        // The shared disabled tint only halves the dark fill's alpha, which on
+        // this dark backing is almost the resting fill: an unavailable exchange
+        // (Han Qiao without stamped papers, a used exchange) would read as
+        // pressable. Dim its label too, still legible on the dark bar.
+        private static readonly Color AvailableLabelInk = RpgUiTheme.CardInkColor;
+        private static readonly Color UnavailableLabelInk = new Color(
+            RpgUiTheme.CardInkColor.r, RpgUiTheme.CardInkColor.g, RpgUiTheme.CardInkColor.b, 0.55f);
+
+        private static void ShowAvailability(Button button, Text label)
+        {
+            label.color = button.interactable ? AvailableLabelInk : UnavailableLabelInk;
         }
 
         private static bool CanInvoke(Button button)

@@ -47,12 +47,7 @@ namespace Rpg.Tests.Editor
                 M07LiangChoice.StayOnIsland,
                 M07YidaChoice.HandToInspector,
                 taoJiRescued: false), read, write), Is.True);
-            Assert.That(M09BerthTableFacts.TryRecord(new M09BerthTableRecord(
-                totalBerths: 20,
-                pendingNames: 23,
-                M09BerthExchangeFlags.HanQiaoCivilianVoyage,
-                qiDebtDisclosedHere: false,
-                shenReconciled: false), read, write), Is.True);
+            M09SplitCommitTestFacts.SeedStampedHanQiaoTable(read, write);
         }
 
 

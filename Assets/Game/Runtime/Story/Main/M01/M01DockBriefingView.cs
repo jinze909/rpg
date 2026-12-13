@@ -308,7 +308,7 @@ namespace Rpg.Runtime
             Font font = RpgUiLocalization.ResolveUiTextFont();
             M01DockBeat beat = M01DockBriefingDialogue.Describe(briefing, chinese);
             heading.font = dialogue.font = advanceLabel.font = font;
-            heading.text = chinese ? "临潮 · 祁雀的货栈" : "HARBOR · QI QUE'S WAREHOUSE";
+            heading.text = RpgUiLocalization.Get("m01.dock.heading");
             // On location the pager starts over whenever the text changes, so
             // after asking about a route the box reads Qi Que's terms on their
             // own instead of paging back through her spreading the chart.
@@ -334,8 +334,8 @@ namespace Rpg.Runtime
                 choicePanel.gameObject.SetActive(anyChoice && (pager == null || !pager.HasMorePages));
             }
             advanceLabel.text = briefing.Stage == M01DockStage.OfferingCake
-                ? (chinese ? "接过桂花糕" : "Take the osmanthus cake")
-                : (chinese ? "道声谢，走出货栈" : "Thank her and step outside");
+                ? RpgUiLocalization.Get("m01.dock.action.take_cake")
+                : RpgUiLocalization.Get("m01.dock.action.leave");
             advanceButton.gameObject.SetActive(!delivered && beat.CanContinue);
             if (!delivered)
             {

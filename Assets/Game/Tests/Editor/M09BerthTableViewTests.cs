@@ -57,6 +57,105 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void HanQiaoButtonIsDisabledWithoutEffectiveOfficialRegistration()
+        {
+            var root = new GameObject("M09 Han Qiao unavailable without stamped papers");
+            M09BerthTableView view = null;
+            try
+            {
+                var session = new M09BerthTableSession(officialRegistrationEffective: false);
+                view = new M09BerthTableView(root.transform, session, _ => { });
+                Assert.That(view.HanQiaoButton.gameObject.activeSelf, Is.True);
+                Assert.That(view.HanQiaoButton.interactable, Is.False);
+                view.HanQiaoButton.onClick.Invoke();
+                Assert.That(session.AddedBerths, Is.Zero);
+                Assert.That(session.NegotiatedExchanges, Is.EqualTo(M09BerthExchangeFlags.None));
+            }
+            finally
+            {
+                view?.Dispose();
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
+        public void ExchangeButtonsAreDarkAndReadableAndUnavailableOnesAreDimmed()
+        {
+            var root = new GameObject("M09 berth button contrast");
+            M09BerthTableView view = null;
+            try
+            {
+                // As the day quay opens it: Shen Li along, no stamped papers.
+                var session = new M09BerthTableSession(
+                    shenLiPresent: true, officialRegistrationEffective: false);
+                view = new M09BerthTableView(root.transform, session, _ => { });
+                // The live skinner restyles buttons in play mode; it must not
+                // change the tint or the label ink.
+                Color backing = new Color(0.06f, 0.09f, 0.11f, 1f);
+                var buttons = new[]
+                {
+                    view.HanQiaoButton, view.ShipwrightButton, view.QiQueButton,
+                    view.ReconcileButton, view.SettleButton,
+                };
+                foreach (var button in buttons)
+                    RpgLiveUiArtSkinOverhaul.SkinButton(button);
+
+                float availableInk = -1f;
+                foreach (var button in buttons)
+                {
+                    Assert.That(button.gameObject.activeSelf, Is.True, button.name);
+                    Color label = button.GetComponentInChildren<UnityEngine.UI.Text>().color;
+                    // The bar shows the image colour multiplied by the renderer tint.
+                    Color rendered = button.image.color * button.targetGraphic.canvasRenderer.GetColor();
+                    Color fill = Over(rendered, backing);
+                    Color ink = Over(label, fill);
+                    Assert.That(RelativeLuminance(fill), Is.LessThan(0.05f),
+                        button.name + " is a dark bar, not a light one.");
+                    Assert.That((RelativeLuminance(ink) + 0.05f) / (RelativeLuminance(fill) + 0.05f),
+                        Is.GreaterThanOrEqualTo(4.5f), button.name + " keeps its label legible.");
+                    if (button.interactable)
+                    {
+                        Assert.That(button.targetGraphic.canvasRenderer.GetColor(),
+                            Is.EqualTo(button.colors.normalColor * button.colors.colorMultiplier),
+                            button.name + " rests on its normal tint.");
+                        availableInk = RelativeLuminance(ink);
+                    }
+                }
+
+                Assert.That(view.HanQiaoButton.interactable, Is.False);
+                Assert.That(view.QiQueButton.interactable, Is.True);
+                Color hanLabel = view.HanQiaoButton.GetComponentInChildren<UnityEngine.UI.Text>().color;
+                Color hanFill = Over(view.HanQiaoButton.image.color * view.HanQiaoButton.targetGraphic.canvasRenderer.GetColor(), backing);
+                Assert.That(availableInk - RelativeLuminance(Over(hanLabel, hanFill)), Is.GreaterThan(0.2f),
+                    "Han Qiao without stamped papers reads as unavailable.");
+
+                // A used exchange dims; the label stays legible.
+                view.QiQueButton.onClick.Invoke();
+                Assert.That(view.QiQueButton.interactable, Is.False);
+                Color qiLabel = view.QiQueButton.GetComponentInChildren<UnityEngine.UI.Text>().color;
+                Assert.That(qiLabel.a, Is.LessThan(1f));
+            }
+            finally
+            {
+                view?.Dispose();
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        private static Color Over(Color top, Color under)
+        {
+            Color result = Color.Lerp(under, top, top.a);
+            result.a = 1f;
+            return result;
+        }
+
+        private static float RelativeLuminance(Color color)
+        {
+            Color linear = color.linear;
+            return linear.r * 0.2126f + linear.g * 0.7152f + linear.b * 0.0722f;
+        }
+
+        [Test]
         public void NegotiatingExchangesUpdatesShortfallDisclosesQiDebtAndSettlesOnce()
         {
             var root = new GameObject("M09 view negotiate");
@@ -71,7 +170,8 @@ namespace Rpg.Tests.Editor
                 RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                 var session = new M09BerthTableSession(
                     baseBerths: 18, pendingNames: 23,
-                    shenLiPresent: true, qiDebtPreviouslyKnown: false);
+                    shenLiPresent: true, qiDebtPreviouslyKnown: false,
+                    officialRegistrationEffective: true);
                 int saves = 0;
                 view = new M09BerthTableView(root.transform, session, s =>
                 {
@@ -171,6 +271,7 @@ namespace Rpg.Tests.Editor
             var root = new GameObject("M09 berth table input lock");
             var values = new Dictionary<string, int>();
             SeedVerifiedM07(values);
+            values[M02OfficialDockFacts.LivingRegistrationStampedKey] = 1;
             Func<string, int> read = Reader(values);
             Action<string, int> write = (key, value) => values[key] = value;
             M09BerthTableView view = null;
@@ -178,7 +279,8 @@ namespace Rpg.Tests.Editor
             {
                 var session = new M09BerthTableSession(
                     baseBerths: 18, pendingNames: 23,
-                    shenLiPresent: true, qiDebtPreviouslyKnown: false);
+                    shenLiPresent: true, qiDebtPreviouslyKnown: false,
+                    officialRegistrationEffective: true);
                 int saves = 0;
                 view = new M09BerthTableView(root.transform, session, s =>
                 {
@@ -239,6 +341,7 @@ namespace Rpg.Tests.Editor
             var root = new GameObject("M09 view absent shen");
             var values = new Dictionary<string, int>();
             SeedVerifiedM07(values);
+            values[M02OfficialDockFacts.LivingRegistrationStampedKey] = 1;
             Func<string, int> read = Reader(values);
             Action<string, int> write = (k, v) => values[k] = v;
             string previousLanguage = RpgUiLocalization.Language;
@@ -248,7 +351,8 @@ namespace Rpg.Tests.Editor
                 RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                 var session = new M09BerthTableSession(
                     baseBerths: 18, pendingNames: 23,
-                    shenLiPresent: false, qiDebtPreviouslyKnown: true);
+                    shenLiPresent: false, qiDebtPreviouslyKnown: true,
+                    officialRegistrationEffective: true);
                 view = new M09BerthTableView(root.transform, session, s =>
                 {
                     Assert.That(s.TrySettleBerthTable(read, write), Is.True);
@@ -442,5 +546,48 @@ namespace Rpg.Tests.Editor
                 UnityEngine.Object.DestroyImmediate(root);
             }
         }
+        [Test]
+        public void SecondWorldNoticeAppearsInBothLanguagesAndCanBeOmittedAfterFirstRead()
+        {
+            string previousLanguage = RpgUiLocalization.Language;
+            try
+            {
+                foreach (string language in new[] { RpgUiLocalization.Chinese, RpgUiLocalization.English })
+                {
+                    RpgUiLocalization.SetLanguage(language);
+                    bool zh = language == RpgUiLocalization.Chinese;
+                    var root = new GameObject("M09 second world notice");
+                    M09BerthTableView view = null;
+                    try
+                    {
+                        view = new M09BerthTableView(root.transform,
+                            new M09BerthTableSession(), _ => { },
+                            showSecondWorldNotice: true);
+                        string expected = zh
+                            ? "跑船人带来消息：祁雀老友的货船在回澜关附近被军方“借用”了。"
+                            : "A runner brought word that the army had “borrowed” a friend's cargo ship near Huilan Pass.";
+                        Assert.That(view.Summary.text, Does.Contain(expected));
+                        RpgFrameCapture.CaptureStoryCanvas(
+                            view.Panel.GetComponentInParent<Canvas>(),
+                            "m09-second-world-notice-" + (zh ? "zh" : "en"));
+                        view.Dispose();
+                        view = new M09BerthTableView(root.transform,
+                            new M09BerthTableSession(), _ => { },
+                            showSecondWorldNotice: false);
+                        Assert.That(view.Summary.text, Does.Not.Contain(expected));
+                    }
+                    finally
+                    {
+                        view?.Dispose();
+                        UnityEngine.Object.DestroyImmediate(root);
+                    }
+                }
+            }
+            finally
+            {
+                RpgUiLocalization.SetLanguage(previousLanguage);
+            }
+        }
+
     }
 }

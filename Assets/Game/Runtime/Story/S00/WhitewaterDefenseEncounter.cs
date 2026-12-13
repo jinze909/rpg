@@ -15,7 +15,7 @@ namespace Rpg.Runtime
     /// scripted intents come from <see cref="S00BridgeheadTutorial"/>, the
     /// hero's Attack / Shield / Steady commands, and the bridge sprites.
     /// </summary>
-    public sealed class WhitewaterDefenseEncounter : MonoBehaviour, IRpgBattleActivitySource
+    public sealed class WhitewaterDefenseEncounter : MonoBehaviour, IRpgBattleTurnSource, IOrkPartyRosterProvider
     {
         private static readonly Color Ink = new Color(0.87f, 0.90f, 0.88f);
         private static readonly Color Brass = new Color(0.91f, 0.72f, 0.40f);
@@ -53,6 +53,7 @@ namespace Rpg.Runtime
         private Text heading;
         private Text readout;
         private Text shout;
+        private S00TutorialEnemyResolution? latestEnemyAction;
         private string readoutEnglish;
         private string readoutChinese;
         private Button attackButton;
@@ -118,9 +119,19 @@ namespace Rpg.Runtime
         // and the command help use its native size (16 px line height).
         private const int CardTextSize = 12;
         private const float EnemyCardTextLeft = 30f;
+        // A struck spearman's number rises in a gutter at the card's lower
+        // right, beside the HP bar: the intent line and the bar end before
+        // it, so the cue never covers the name, the intent, the bar or the
+        // portrait. The name line keeps the full width above it.
         private const float EnemyPopupWidth = 26f;
-        private const float EnemyPopupHeight = 28f;
-        private const float EnemyPopupInset = 14.5f;
+        private const float EnemyPopupHeight = 20f;
+        private const float EnemyCardRightPad = 4f;
+        private const float EnemyPopupGap = 4f;
+        private const float EnemyPopupGutter = EnemyCardRightPad + EnemyPopupWidth + EnemyPopupGap;
+        // The number's centre rises from just above the card's lower edge
+        // to just under the name line (card-local, 50 px card).
+        private const float EnemyPopupLowY = -11f;
+        private const float EnemyPopupRise = 5f;
         private const int EnemyPopupTextSize = 20;
         private const float PopupSeconds = 0.9f;
         private const float ShakeSeconds = 0.28f;
@@ -170,6 +181,14 @@ namespace Rpg.Runtime
         private readonly bool[] enemyHitNow = new bool[EnemyCount];
         private readonly bool[] enemyDown = new bool[EnemyCount];
         private const float ExchangeSeconds = 0.34f;
+
+        OrkPartyRoster IOrkPartyRosterProvider.CreateRoster(RpgPartyMovementConfig movement) =>
+            S00TutorialRoster.Create(movement);
+
+        bool IRpgBattleTurnSource.PresentsResolvedActions => false;
+        IRpgBattleTurnSignals IRpgBattleTurnSource.Signals => tutorial;
+        RpgBattleTurn IRpgBattleTurnSource.ReadTurn(int lastEnemySlot) =>
+            RpgBattleTurn.FromParty(party, lastEnemySlot);
 
         public bool IsActive => active;
         public string LastStopReason { get; private set; }
@@ -507,7 +526,7 @@ namespace Rpg.Runtime
             if (originalBattleMembers == null)
             {
                 originalBattleMembers = new List<Combatant>(party.PlayerGroup.GetBattle());
-                party.PlayerGroup.SetBattleGroup(new List<Combatant> { hero }, false);
+                party.ApplyBattleFormation();
                 originalHeroHealth = ReadHealth(hero);
                 originalEnemyHealth = ReadHealth(party.Beast);
             }
@@ -534,6 +553,7 @@ namespace Rpg.Runtime
                 enemyHitNow[i] = false;
                 enemyDown[i] = !start.IsEnemyAlive(i);
             }
+            latestEnemyAction = null;
             commandReadyAt = 0f;
             commandFocusAfterExchange = attackButton;
             heroAttackAt = guardStartedAt = float.NegativeInfinity;
@@ -576,6 +596,7 @@ namespace Rpg.Runtime
             // Every resolved action, even an advance or a wind-up, marks
             // whose turn it is on the card and the overhead plate.
             enemyActedAt[enemyIndex] = Time.unscaledTime;
+            latestEnemyAction = resolution;
             // Only a strike lunges; advancing and winding up stay in place.
             if (resolution.Intent == S00TutorialIntent.Thrust ||
                 resolution.Intent == S00TutorialIntent.Heavy ||
@@ -585,6 +606,9 @@ namespace Rpg.Runtime
 
         private void OnTutorialTurnStarted()
         {
+            // Keep the border visible through the remaining exchange, but
+            // never reuse its old caption once the tutorial starts a new turn.
+            latestEnemyAction = null;
             EnsureAttackTarget();
         }
 
@@ -647,7 +671,13 @@ namespace Rpg.Runtime
 
         private bool TryCommand(S00TutorialAction action, Button source)
         {
-            if (!CanAct(action) || !tutorial.TryCommit(action))
+            if (!CanAct(action))
+                return false;
+            // An immediate next submit must not bring back the old actor's
+            // glow. Clear before TryCommit so a synchronous new action is kept.
+            for (int i = 0; i < EnemyCount; i++)
+                enemyActedAt[i] = float.NegativeInfinity;
+            if (!tutorial.TryCommit(action))
                 return false;
             RememberCommandFocus(source);
             return true;
@@ -750,12 +780,15 @@ namespace Rpg.Runtime
         {
             if (tutorial != null && tutorial.IsPrepared)
             {
-                // One line: this turn's hint. Shen Li's shout only with the T4 hint.
-                string key = tutorial.HintKey;
-                SetReadout(RpgUiLocalization.Get(key, RpgUiLocalization.English),
-                    RpgUiLocalization.Get(key, RpgUiLocalization.Chinese));
+                // A resolved ORK action briefly replaces player coaching, but must
+                // never carry over into the next choice or the next attempt.
+                S00TutorialEnemyResolution? acting = tutorial.HasCommitted && latestEnemyAction.HasValue &&
+                    IsEnemyActing(latestEnemyAction.Value.EnemyIndex, Time.unscaledTime)
+                    ? latestEnemyAction : null;
+                SetReadout(TurnReadout(tutorial.HintKey, acting, RpgUiLocalization.English),
+                    TurnReadout(tutorial.HintKey, acting, RpgUiLocalization.Chinese));
                 if (shout != null)
-                    shout.text = tutorial.ShowsShenLiShout
+                    shout.text = !acting.HasValue && tutorial.ShowsShenLiShout
                         ? RpgUiLocalization.Get(tutorial.Rules.ShenLiTurn4ShoutKey) : string.Empty;
             }
 
@@ -1307,8 +1340,16 @@ namespace Rpg.Runtime
             kind == S00TutorialActionKind.Shield ? shieldNewBadge != null && shieldNewBadge.IsShown
             : kind == S00TutorialActionKind.Steady && steadyNewBadge != null && steadyNewBadge.IsShown;
 
-        private bool IsEnemyActing(int enemyIndex, float now) =>
-            now - enemyActedAt[enemyIndex] < ActingSeconds;
+        private bool IsEnemyActing(int enemyIndex, float now)
+        {
+            // The border and the intent plate are the same action cue. Let
+            // the previous action breathe between turns, but not once the
+            // next player commands are ready and the new intents are shown.
+            bool nextCommandsReady = active && commandsShown && party != null &&
+                party.BattleInProgress && tutorial != null && tutorial.IsPrepared &&
+                !tutorial.HasCommitted && now >= commandReadyAt;
+            return !nextCommandsReady && now - enemyActedAt[enemyIndex] < ActingSeconds;
+        }
 
         // Winding up and the heavy thrust that follows warn in amber; any
         // other strike that hurts this turn reads red, the rest brass.
@@ -1874,21 +1915,23 @@ namespace Rpg.Runtime
             card.Width = width;
             rect.anchoredPosition = position;
             rect.sizeDelta = new Vector2(width, height);
-            // The portrait gutter also carries the struck enemy's damage cue.
-            // Reserve it even if the portrait sprite is unavailable.
+            // Reserve the portrait gutter even if the sprite is unavailable.
             float textLeft = EnemyCardTextLeft;
             float textWidth = width - textLeft - 8f;
             float textCenter = -width * 0.5f + textLeft + textWidth * 0.5f;
+            // The intent line and the bar stop short of the damage gutter.
+            float lowerWidth = width - textLeft - EnemyPopupGutter;
+            float lowerCenter = -width * 0.5f + textLeft + lowerWidth * 0.5f;
             card.Portrait.rectTransform.anchoredPosition = new Vector2(-width * 0.5f + 15f, 0f);
             // Two short lines and the bar: "Spear 1  5/5", then the intent
             // ("Thrust 2", "Reeling", "Down"), then HP. 18 px rows hold the
             // 16 px line of the 12 px face.
             card.Label.rectTransform.sizeDelta = new Vector2(textWidth, 18f);
             card.Label.rectTransform.anchoredPosition = new Vector2(textCenter, height * 0.5f - 11f);
-            card.Intent.rectTransform.sizeDelta = new Vector2(textWidth, 18f);
-            card.Intent.rectTransform.anchoredPosition = new Vector2(textCenter, height * 0.5f - 28f);
-            card.Track.sizeDelta = new Vector2(textWidth, 8f);
-            card.Track.anchoredPosition = new Vector2(textCenter, -height * 0.5f + 8f);
+            card.Intent.rectTransform.sizeDelta = new Vector2(lowerWidth, 18f);
+            card.Intent.rectTransform.anchoredPosition = new Vector2(lowerCenter, height * 0.5f - 28f);
+            card.Track.sizeDelta = new Vector2(lowerWidth, 8f);
+            card.Track.anchoredPosition = new Vector2(lowerCenter, -height * 0.5f + 8f);
             ReflowBar(card);
         }
 
@@ -1958,20 +2001,37 @@ namespace Rpg.Runtime
                 return RpgUiLocalization.Get("s00.tutorial.intent.off_balance");
             S00TutorialIntent intent = tutorial.Intents[enemyIndex];
             int damage = tutorial.Rules.IncomingDamage(intent, kind, out _);
+            return LocalizedIntentLabel(intent, damage, RpgUiLocalization.Language);
+        }
+
+        private static string TurnReadout(string hintKey, S00TutorialEnemyResolution? acting, string language)
+        {
+            if (!acting.HasValue)
+                return RpgUiLocalization.Get(hintKey, language);
+
+            S00TutorialEnemyResolution action = acting.Value;
+            string enemy = string.Format(RpgUiLocalization.Get("s00.tutorial.card.enemy", language),
+                action.EnemyIndex + 1);
+            string separator = language == RpgUiLocalization.Chinese ? "：" : ": ";
+            return enemy + separator + LocalizedIntentLabel(action.Intent, action.DamageDealt, language);
+        }
+
+        private static string LocalizedIntentLabel(S00TutorialIntent intent, int damage, string language)
+        {
             switch (intent)
             {
                 case S00TutorialIntent.Advance:
-                    return RpgUiLocalization.Get("s00.tutorial.intent.advance");
+                    return RpgUiLocalization.Get("s00.tutorial.intent.advance", language);
                 case S00TutorialIntent.Brace:
-                    return RpgUiLocalization.Get("s00.tutorial.intent.brace");
+                    return RpgUiLocalization.Get("s00.tutorial.intent.brace", language);
                 case S00TutorialIntent.Thrust:
-                    return string.Format(RpgUiLocalization.Get("s00.tutorial.intent.thrust"), damage);
+                    return string.Format(RpgUiLocalization.Get("s00.tutorial.intent.thrust", language), damage);
                 case S00TutorialIntent.Heavy:
-                    return string.Format(RpgUiLocalization.Get("s00.tutorial.intent.heavy"), damage);
+                    return string.Format(RpgUiLocalization.Get("s00.tutorial.intent.heavy", language), damage);
                 case S00TutorialIntent.Sway:
-                    return string.Format(RpgUiLocalization.Get("s00.tutorial.intent.sway"), damage);
+                    return string.Format(RpgUiLocalization.Get("s00.tutorial.intent.sway", language), damage);
                 default:
-                    return RpgUiLocalization.Get("s00.tutorial.intent.down");
+                    return RpgUiLocalization.Get("s00.tutorial.intent.down", language);
             }
         }
 
@@ -2013,8 +2073,18 @@ namespace Rpg.Runtime
                 FormatDamagePopup(damage, braced), hero ? (braced ? 18 : 22) : EnemyPopupTextSize,
                 hero ? new Color(1f, 0.62f, 0.5f) : new Color(1f, 0.92f, 0.62f),
                 Vector2.zero, hero ? new Vector2(200f, 30f) : new Vector2(EnemyPopupWidth, EnemyPopupHeight));
+            if (!hero)
+            {
+                // The line is taller than the 20 px gutter; let it overflow
+                // the rect vertically instead of being dropped.
+                label.verticalOverflow = VerticalWrapMode.Overflow;
+                label.horizontalOverflow = HorizontalWrapMode.Overflow;
+            }
             if (!hero && damage >= 10)
             {
+                // Best fit shrinks a two-digit number into the gutter rect.
+                label.horizontalOverflow = HorizontalWrapMode.Wrap;
+                label.verticalOverflow = VerticalWrapMode.Truncate;
                 label.resizeTextForBestFit = true;
                 label.resizeTextMinSize = 12;
                 label.resizeTextMaxSize = EnemyPopupTextSize;
@@ -2046,12 +2116,13 @@ namespace Rpg.Runtime
             float rise = 1f - (1f - t) * (1f - t);
             if (!popup.IsHero)
             {
-                // Inherit the struck card's reflow, shake and scale. Keep the
-                // complete outlined cue to the left of both text rows, and
-                // keep even its highest point on-screen in the wide layout.
+                // Inherit the struck card's reflow, shake and scale. The cue
+                // rises in the lower-right gutter, beside the HP bar and under
+                // the name line, inside the card in every layout.
                 popup.Label.rectTransform.localScale = Vector3.one;
-                popup.Label.rectTransform.anchoredPosition =
-                    new Vector2(-card.Width * 0.5f + EnemyPopupInset, 4f + 10f * rise);
+                popup.Label.rectTransform.anchoredPosition = new Vector2(
+                    card.Width * 0.5f - EnemyCardRightPad - EnemyPopupWidth * 0.5f,
+                    EnemyPopupLowY + EnemyPopupRise * rise);
                 return;
             }
             float k = card.Root != null ? card.Root.transform.localScale.x : 1f;
