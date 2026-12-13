@@ -153,6 +153,7 @@ MonoBehaviour:
   rescueStretcher: {fileID: -8210438067338719773, guid: b80bce26a5da46f3a8acfc47e9b2d570, type: 3}
   sinkingFarBridge: {fileID: -4978895997044402410, guid: b80bce26a5da46f3a8acfc47e9b2d570, type: 3}
   bridgeGuardAdvance: {fileID: 6946456081886250538, guid: 38dea4da77be441f8e074069a159e6cf, type: 3}
+  bridgeGuardHurt: {fileID: 1955279956975283145, guid: 66b44d44172e4cfd808b3b6c020f90e6, type: 3}
   rescueRiggerWalk1: {fileID: -1160842817846721077, guid: 38dea4da77be441f8e074069a159e6cf, type: 3}
   ferryGuideSideIdle: {fileID: 6057642653582964509, guid: 4996785b755c47408c67f99df7523894, type: 3}
   ferryGuideSideWalk1: {fileID: -8908639341306148290, guid: 4996785b755c47408c67f99df7523894, type: 3}

@@ -2038,10 +2038,21 @@ namespace Rpg.Tests.Editor
             yield return SubmitTutorialCommand(input, pad, attack, false);
             System.Func<bool> popupShown = () => hud.GetComponentsInChildren<Text>(true).Any(label =>
                 label.gameObject.name == "S00 damage popup" && label.text.StartsWith("-"));
+            var poses = RpgPixelArtManifest.LoadDefault();
+            bool sawSlash = false, sawSpearReel = false;
             float deadline = Time.realtimeSinceStartup + 1f;
-            while (!popupShown() && Time.realtimeSinceStartup < deadline)
+            while (Time.realtimeSinceStartup < deadline)
+            {
+                sawSlash |= player.sprite == poses.S00PlayerSlash;
+                sawSpearReel |= spears[0].sprite == poses.BridgeGuardHurt;
+                if (popupShown())
+                    break;
                 yield return null;
+            }
             Assert.That(popupShown(), Is.True, "A landed thrust must show the damage it did.");
+            sawSpearReel |= spears[0].sprite == poses.BridgeGuardHurt;
+            Assert.That(sawSlash, Is.True, "An Attack must show the hero's slash frame, not a walk frame.");
+            Assert.That(sawSpearReel, Is.True, "The spearman who takes the blow must reel in his hurt frame.");
             CaptureEnemyDamageRising(defence, stage, bridge, hud, "s00-tutorial-enemy-damage-rising");
             yield return CaptureEnemyActingCue(defence, stage, bridge, hud, "s00-tutorial-enemy-acting");
             yield return AssertTutorialTurn(tutorial, record++, 0, S00TutorialAction.Attack(0));
@@ -2076,9 +2087,9 @@ namespace Rpg.Tests.Editor
             yield return SubmitTutorialCommand(input, pad, shield, false);
             var art = RpgPixelArtManifest.LoadDefault();
             deadline = Time.realtimeSinceStartup + 4f;
-            while (player.sprite != art.FerryGuideBrace && Time.realtimeSinceStartup < deadline)
+            while (player.sprite != art.S00PlayerHold && Time.realtimeSinceStartup < deadline)
                 yield return null;
-            Assert.That(player.sprite, Is.SameAs(art.FerryGuideBrace),
+            Assert.That(player.sprite, Is.SameAs(art.S00PlayerHold),
                 "A real Shield command should raise the hero's visible defence pose.");
             // The thrust lands on the raised shield: the guard flashes on the
             // hero and the thruster's guard breaks (S00TutorialBattleEffects).
