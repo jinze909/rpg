@@ -233,18 +233,16 @@ namespace Rpg.Tests.Editor
             RpgPixelArtManifest manifest = RpgPixelArtManifest.LoadDefault();
             Assert.That(manifest, Is.Not.Null);
 
-            // The manifest is the authoritative inventory of shipped pixel-art
-            // sprites. Inspect its serialized Sprite and Sprite[] fields so a
-            // newly added sheet receives the same import guard automatically.
-            var textures = new HashSet<Texture2D>();
+            // Sprite.texture may be the packed SpriteAtlasV2 runtime texture.
+            // The Sprite asset itself still resolves to its source image, which
+            // is the asset whose TextureImporter settings must remain pixel-safe.
+            var sourcePaths = new HashSet<string>();
             foreach (FieldInfo field in typeof(RpgPixelArtManifest).GetFields(
                 BindingFlags.Instance | BindingFlags.NonPublic))
             {
                 if (field.FieldType == typeof(Sprite))
                 {
-                    var sprite = field.GetValue(manifest) as Sprite;
-                    if (sprite != null && sprite.texture != null)
-                        textures.Add(sprite.texture);
+                    AddSourcePath(field.GetValue(manifest) as Sprite);
                 }
                 else if (field.FieldType == typeof(Sprite[]))
                 {
@@ -252,21 +250,17 @@ namespace Rpg.Tests.Editor
                     if (sprites == null)
                         continue;
                     foreach (Sprite sprite in sprites)
-                        if (sprite != null && sprite.texture != null)
-                            textures.Add(sprite.texture);
+                        AddSourcePath(sprite);
                 }
             }
 
-            Assert.That(textures, Is.Not.Empty,
+            Assert.That(sourcePaths, Is.Not.Empty,
                 "The pixel-art manifest must expose at least one source texture.");
-            foreach (Texture2D texture in textures)
+            foreach (string path in sourcePaths)
             {
-                string path = AssetDatabase.GetAssetPath(texture);
-                Assert.That(path, Is.Not.Empty,
-                    texture.name + " must resolve to a source texture asset.");
                 var importer = AssetImporter.GetAtPath(path) as TextureImporter;
                 Assert.That(importer, Is.Not.Null,
-                    path + " must use a TextureImporter.");
+                    path + " must resolve to a source texture with a TextureImporter.");
                 Assert.That(importer.textureType, Is.EqualTo(TextureImporterType.Sprite), path);
                 Assert.That(importer.spritePixelsPerUnit,
                     Is.EqualTo(RpgWorldMapScale.PixelsPerUnit).Within(0.0001f), path);
@@ -275,6 +269,16 @@ namespace Rpg.Tests.Editor
                 Assert.That(importer.textureCompression,
                     Is.EqualTo(TextureImporterCompression.Uncompressed), path);
                 Assert.That(importer.crunchedCompression, Is.False, path);
+            }
+
+            void AddSourcePath(Sprite sprite)
+            {
+                if (sprite == null)
+                    return;
+                string path = AssetDatabase.GetAssetPath(sprite);
+                Assert.That(path, Is.Not.Empty,
+                    sprite.name + " must resolve to a source sprite asset.");
+                sourcePaths.Add(path);
             }
         }
 
