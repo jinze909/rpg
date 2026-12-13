@@ -25,6 +25,7 @@ namespace Rpg.Runtime
         private readonly Transform _tabContainer;
         private readonly Transform _rowContainer;
         private readonly Text _headerText;
+        private readonly Text _reputationText;
         private readonly Text _summaryText;
         private readonly Font _font;
         private readonly Dictionary<RpgWorldMapId, Button> _regionTabButtons =
@@ -58,6 +59,7 @@ namespace Rpg.Runtime
         public int RemainingMilestoneSaltSilver => _remainingMilestoneSaltSilver;
         public int DisplayedRowCount => _spawnedRows.Count;
         public string HeaderText => _headerText != null ? _headerText.text : string.Empty;
+        public string ReputationText => _reputationText != null ? _reputationText.text : string.Empty;
         public string SummaryText => _summaryText != null ? _summaryText.text : string.Empty;
 
         public RpgMapCartographyReputationHudPanel(
@@ -98,6 +100,13 @@ namespace Rpg.Runtime
                 new Vector2(0.04f, 0.88f), new Vector2(0.96f, 0.98f),
                 _font, 18, TextAnchor.MiddleLeft,
                 new Color(0.96f, 0.86f, 0.58f, 1f));
+
+            _reputationText = CreateText(
+                modal.transform,
+                "ReputationLabel",
+                new Vector2(0.04f, 0.79f), new Vector2(0.96f, 0.87f),
+                _font, 16, TextAnchor.MiddleLeft,
+                new Color(0.84f, 0.92f, 0.96f, 1f));
 
             var tabsGo = new GameObject("RegionTabs", typeof(RectTransform));
             tabsGo.transform.SetParent(modal.transform, false);
@@ -161,13 +170,16 @@ namespace Rpg.Runtime
                 SetAnchors(_headerText.rectTransform, new Vector2(0.04f, 0.915f), new Vector2(0.96f, 0.980f));
                 _headerText.fontSize = 28;
 
-                SetAnchors(_tabsRect, new Vector2(0.04f, 0.785f), new Vector2(0.96f, 0.905f));
+                SetAnchors(_reputationText.rectTransform, new Vector2(0.04f, 0.845f), new Vector2(0.96f, 0.910f));
+                _reputationText.fontSize = 24;
+
+                SetAnchors(_tabsRect, new Vector2(0.04f, 0.735f), new Vector2(0.96f, 0.840f));
                 LayoutTabButtons(true);
 
-                SetAnchors(_summaryText.rectTransform, new Vector2(0.04f, 0.545f), new Vector2(0.96f, 0.775f));
+                SetAnchors(_summaryText.rectTransform, new Vector2(0.04f, 0.520f), new Vector2(0.96f, 0.730f));
                 _summaryText.fontSize = 24;
 
-                SetAnchors(_rowsRect, new Vector2(0.04f, 0.025f), new Vector2(0.96f, 0.535f));
+                SetAnchors(_rowsRect, new Vector2(0.04f, 0.025f), new Vector2(0.96f, 0.505f));
             }
             else
             {
@@ -175,13 +187,16 @@ namespace Rpg.Runtime
                 SetAnchors(_headerText.rectTransform, new Vector2(0.04f, 0.88f), new Vector2(0.96f, 0.98f));
                 _headerText.fontSize = 18;
 
-                SetAnchors(_tabsRect, new Vector2(0.04f, 0.79f), new Vector2(0.96f, 0.87f));
+                SetAnchors(_reputationText.rectTransform, new Vector2(0.04f, 0.79f), new Vector2(0.96f, 0.87f));
+                _reputationText.fontSize = 16;
+
+                SetAnchors(_tabsRect, new Vector2(0.04f, 0.70f), new Vector2(0.96f, 0.78f));
                 LayoutTabButtons(false);
 
-                SetAnchors(_summaryText.rectTransform, new Vector2(0.04f, 0.51f), new Vector2(0.96f, 0.78f));
+                SetAnchors(_summaryText.rectTransform, new Vector2(0.04f, 0.43f), new Vector2(0.96f, 0.69f));
                 _summaryText.fontSize = 16;
 
-                SetAnchors(_rowsRect, new Vector2(0.04f, 0.025f), new Vector2(0.96f, 0.495f));
+                SetAnchors(_rowsRect, new Vector2(0.04f, 0.025f), new Vector2(0.96f, 0.42f));
             }
 
             if (refreshRows && !IsDisposed && !_bootstrapper.IsDisposed)
@@ -317,9 +332,9 @@ namespace Rpg.Runtime
                 ? string.Empty
                 : "｜称号【" + rep.HonorTitleZh + "】";
 
-            _headerText.text = mapNameZh + (isCurrentMap ? " [当前所在]" : string.Empty) +
-                               " · " + rep.FactionNameZh + "（" + rep.RankNameZh + " " + rep.Points + " 点" +
-                               "｜营地折扣 -" + rep.CampSupplyDiscountPercent + "%" + honorSegment + "）";
+            _headerText.text = mapNameZh + (isCurrentMap ? " [当前所在]" : string.Empty);
+            _reputationText.text = rep.FactionNameZh + " · " + rep.RankNameZh + " " + rep.Points + " 点" +
+                                   "｜营地折扣 -" + rep.CampSupplyDiscountPercent + "%" + honorSegment;
 
             UpdateTabHighlight();
 
@@ -374,8 +389,8 @@ namespace Rpg.Runtime
             IReadOnlyList<RpgMapDistrictDef> districts = RpgMapDistrictCatalog.GetDistricts(_selectedMapId);
             string activeDistrictId = isCurrentMap ? facade.DistrictTracker.CurrentDistrictId : string.Empty;
 
-            float rowHeight = _portraitLayout ? 96f : 29f;
-            float spacing = _portraitLayout ? 12f : 4f;
+            float rowHeight = _portraitLayout ? 96f : 27f;
+            float spacing = _portraitLayout ? 8f : 1.5f;
             int rowFontSize = _portraitLayout ? 24 : 16;
             int rowIndex = 0;
 
@@ -611,19 +626,22 @@ namespace Rpg.Runtime
             TextAnchor alignment,
             Color color)
         {
-            var go = new GameObject(name, typeof(RectTransform), typeof(Text));
-            go.transform.SetParent(parent, false);
-            var rect = go.GetComponent<RectTransform>();
+            Text text = RpgUiTheme.CreateLabel(parent, fontSize, Vector2.zero, Vector2.zero, color);
+            text.gameObject.name = name;
+            RectTransform rect = text.rectTransform;
             rect.anchorMin = anchorMin;
             rect.anchorMax = anchorMax;
             rect.offsetMin = Vector2.zero;
             rect.offsetMax = Vector2.zero;
-
-            var text = go.GetComponent<Text>();
             text.font = font;
             text.fontSize = fontSize;
             text.alignment = alignment;
             text.color = color;
+            text.resizeTextForBestFit = false;
+            text.resizeTextMinSize = fontSize;
+            text.resizeTextMaxSize = fontSize;
+            text.horizontalOverflow = HorizontalWrapMode.Wrap;
+            text.verticalOverflow = VerticalWrapMode.Truncate;
             text.raycastTarget = false;
             return text;
         }
