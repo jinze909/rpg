@@ -63,6 +63,8 @@ M08_NIGHT_TOWN_STAGES = (
     "m08-town-notice-panel",
     "m08-town-walk-to-qi-que",
     "m09-table-at-quay",
+    "m09-shipwright-fee-card",
+    "m09-table-shipwright-paid",
 )
 M08_NIGHT_TOWN_FRAMES = tuple(
     (f"{stage}-{language}-{shape}.png", width, height)

@@ -141,6 +141,8 @@ namespace Rpg.Runtime
             setInt(M08FirstWorldNoticeFacts.ConfirmedKey, 0);
             setInt(M08WorkshopDepositFacts.CompletedKey, 0);
             setInt(M09BerthTableFacts.ConfirmedKey, 0);
+            setInt(M09BerthTableFacts.ShipwrightFeePaidInWorldKey, 0);
+            setInt(M09BerthTableFacts.ShipwrightFeePaidInWorldArrivalKey, 0);
             setInt(M10AssemblyFacts.ConfirmedKey, 0);
             setInt(M11ReverseRescueFacts.ConfirmedKey, 0);
             setInt(M12BridgeTruthFacts.ConfirmedKey, 0);

@@ -54,6 +54,16 @@ namespace Rpg.Tests.Editor
             yield return new ExitPlayMode();
         }
 
+        [UnityTest]
+        public IEnumerator SplitRouteShipwrightFeeAndPaidBerthsCaptureGameView()
+        {
+            EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            yield return new EnterPlayMode(expectDomainReload: true);
+            yield return null;
+            yield return RunShipwrightFeeLoop();
+            yield return new ExitPlayMode();
+        }
+
         private static IEnumerator RunNightTownLoop()
         {
             // The domain reload reset what DialogueTypingTestSetup set for
@@ -343,6 +353,72 @@ namespace Rpg.Tests.Editor
             finally
             {
                 again?.Dispose();
+                host?.Dispose();
+                RpgUiLocalization.SetLanguage(language);
+                RpgDialoguePager.CharactersPerSecond = typing;
+                input.TearDown();
+                UnityEngine.Object.Destroy(root);
+            }
+        }
+
+        private static IEnumerator RunShipwrightFeeLoop()
+        {
+            float typing = RpgDialoguePager.CharactersPerSecond;
+            RpgDialoguePager.CharactersPerSecond = 0f;
+            var input = new InputTestFixture();
+            var root = new GameObject("M09 shipwright fee loop");
+            string language = RpgUiLocalization.Language;
+            M06MineCampSceneHost host = null;
+            input.Setup();
+            try
+            {
+                Gamepad gamepad = InputSystem.AddDevice<Gamepad>();
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                Dictionary<string, int> values = M08LinchaoNightTownTests.SeedAfterVoyage(payDeposit: true);
+                values[M08FirstWorldNoticeFacts.ConfirmedKey] = 1;
+                values[M08FirstWorldNoticeFacts.ShenDivisionKey] = (int)M08ShenDivision.SplitPaths;
+                Func<string, int> read = M08LinchaoNightTownTests.Reader(values);
+                Action<string, int> write = (key, value) => values[key] = value;
+                int exits = 0;
+
+                Assert.That(ReturnStoryResume.Evaluate(read), Is.EqualTo(ReturnStoryResumePoint.CampaignEntry));
+                Assert.That(M06MineCampSceneHost.TryCreateResume(root.transform,
+                    ReturnStoryResumePoint.CampaignEntry, read, write, () => exits++, out host), Is.True);
+                yield return Frames(host, 2);
+
+                M08LinchaoNightTown town = host.ActiveNightTown;
+                Assert.That(town, Is.Not.Null);
+                Assert.That(town.IsAfterNotice, Is.True);
+                Assert.That(town.GoalKey, Is.EqualTo(M08LinchaoNightTown.ShipwrightGoalKey));
+                Assert.That(town.Walk.PlaceAtSpot(M08LinchaoNightTown.ShipwrightSpot), Is.True);
+                yield return Frames(host, 1);
+                yield return PressAndWait(host, gamepad, GamepadButton.South,
+                    () => host.ActiveShipwrightFeeCard != null);
+
+                M08NightTownCardView feeCard = host.ActiveShipwrightFeeCard;
+                Assert.That(feeCard, Is.Not.Null);
+                CaptureFrames(town.World, feeCard.Canvas, "m09-shipwright-fee-card",
+                    feeCard.LayoutForViewportAspect);
+                feeCard.ContinueButton.onClick.Invoke();
+                yield return Frames(host, 2);
+                Assert.That(town.ShipwrightFeePaidInWorld, Is.True);
+                Assert.That(town.IsWalking, Is.True);
+
+                Assert.That(town.Walk.PlaceAtSpot(M08LinchaoNightTown.QiQueSpot), Is.True);
+                yield return Frames(host, 1);
+                yield return PressAndWait(host, gamepad, GamepadButton.South,
+                    () => host.ActiveCampaignEntry.MidgameHub.ActiveBerthTableHost?.ActiveView != null);
+                M09BerthTableView table = host.ActiveCampaignEntry.MidgameHub.ActiveBerthTableHost.ActiveView;
+                Assert.That(table, Is.Not.Null);
+                Assert.That(table.ShipwrightButton.interactable, Is.True);
+                float settle = Time.realtimeSinceStartup + 0.15f;
+                while (Time.realtimeSinceStartup < settle)
+                    yield return Frames(host, 1);
+                CaptureFrames(town.World, table.Panel.GetComponentInParent<Canvas>(),
+                    "m09-table-shipwright-paid", table.LayoutForViewportAspect);
+            }
+            finally
+            {
                 host?.Dispose();
                 RpgUiLocalization.SetLanguage(language);
                 RpgDialoguePager.CharactersPerSecond = typing;

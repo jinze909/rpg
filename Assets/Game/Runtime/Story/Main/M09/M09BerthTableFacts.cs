@@ -81,6 +81,8 @@ namespace Rpg.Runtime
         public const string QiDebtDisclosedKey = "rpg.story.m09.qi-debt-disclosed";
         public const string ShenReconciledKey = "rpg.story.m09.shen-reconciled";
         public const string ShipwrightFeePaidKey = "rpg.story.m09.shipwright-fee-paid";
+        public const string ShipwrightFeePaidInWorldKey = "rpg.story.m09.shipwright-fee-paid-in-world";
+        public const string ShipwrightFeePaidInWorldArrivalKey = "rpg.story.m09.shipwright-fee-paid-in-world-arrival";
 
         public const int DefaultBaseBerths = 18;
         public const int DefaultPendingNames = 23;
@@ -172,6 +174,7 @@ namespace Rpg.Runtime
         public static bool HasOrphanedDownstreamFacts(Func<string, int> getInt)
         {
             return getInt == null ||
+                HasOrphanedShipwrightFeeFacts(getInt) ||
                 M10AssemblyFacts.HasAnyPersistedFacts(getInt) ||
                 M10AssemblyFacts.HasOrphanedDownstreamFacts(getInt);
         }
@@ -299,6 +302,77 @@ namespace Rpg.Runtime
         /// corrupt); otherwise true, with a null outcome while the east-shore
         /// crossing has not settled it yet.
         /// </summary>
+        /// <summary>
+        /// Reads the live-world proof that the player settled the shipwright's
+        /// quoted fee during this arrival. Zero/zero means no quote has been
+        /// settled; an arrival-only write is a retryable interrupted commit.
+        /// </summary>
+        public static bool TryReadShipwrightFeePaidInWorld(Func<string, int> getInt, out bool paid)
+        {
+            paid = false;
+            if (getInt == null)
+                return false;
+            int rawPaid = getInt(ShipwrightFeePaidInWorldKey);
+            int rawArrival = getInt(ShipwrightFeePaidInWorldArrivalKey);
+            if (rawPaid == 0 && rawArrival == 0)
+                return true;
+
+            int arrival = getInt(M05LandingFacts.ArrivalSequenceKey);
+            if ((rawPaid != 0 && rawPaid != 1) || arrival < 0 || rawArrival != arrival ||
+                (rawPaid == 0 && getInt(ConfirmedKey) != 0) ||
+                !M08WorkshopDepositFacts.TryRead(getInt, out bool depositPaid) || !depositPaid ||
+                !M08FirstWorldNoticeFacts.TryReadShenDivision(getInt, out M08ShenDivision division) ||
+                division != M08ShenDivision.SplitPaths)
+                return false;
+            paid = rawPaid == 1;
+            return true;
+        }
+
+        public static bool CanRecordShipwrightFeePaidInWorld(Func<string, int> getInt)
+        {
+            if (getInt == null || HasAnyPersistedFacts(getInt) ||
+                M10AssemblyFacts.HasAnyPersistedFacts(getInt) ||
+                M10AssemblyFacts.HasOrphanedDownstreamFacts(getInt) ||
+                getInt(M05LandingFacts.ArrivalSequenceKey) < 0 ||
+                !M08WorkshopDepositFacts.TryRead(getInt, out bool depositPaid) || !depositPaid ||
+                !M08FirstWorldNoticeFacts.TryReadShenDivision(getInt, out M08ShenDivision division) ||
+                division != M08ShenDivision.SplitPaths ||
+                !TryReadShipwrightFeePaidInWorld(getInt, out bool alreadyPaid) || alreadyPaid)
+                return false;
+            return true;
+        }
+
+        public static bool TryRecordShipwrightFeePaidInWorld(
+            Func<string, int> getInt, Action<string, int> setInt)
+        {
+            if (getInt == null || setInt == null)
+                return false;
+            if (TryReadShipwrightFeePaidInWorld(getInt, out bool alreadyPaid) && alreadyPaid)
+                return true;
+            if (!CanRecordShipwrightFeePaidInWorld(getInt))
+                return false;
+
+            int arrival = getInt(M05LandingFacts.ArrivalSequenceKey);
+            int savedArrival = getInt(ShipwrightFeePaidInWorldArrivalKey);
+            if (savedArrival == 0)
+                setInt(ShipwrightFeePaidInWorldArrivalKey, arrival);
+            else if (savedArrival != arrival)
+                return false;
+            // The paid flag is the commit marker; a partial arrival write is retryable.
+            setInt(ShipwrightFeePaidInWorldKey, 1);
+            return TryReadShipwrightFeePaidInWorld(getInt, out bool paid) && paid;
+        }
+
+        public static bool HasOrphanedShipwrightFeeFacts(Func<string, int> getInt)
+        {
+            if (getInt == null)
+                return true;
+            if (getInt(ShipwrightFeePaidInWorldKey) == 0 &&
+                getInt(ShipwrightFeePaidInWorldArrivalKey) == 0)
+                return false;
+            return !TryReadShipwrightFeePaidInWorld(getInt, out _);
+        }
+
         public static bool TryReadRuiyaOutcome(Func<string, int> getInt,
             out M09RuiyaOutcome? outcome)
         {
@@ -387,6 +461,8 @@ namespace Rpg.Runtime
             setInt(QiDebtDisclosedKey, 0);
             setInt(ShenReconciledKey, 0);
             setInt(ShipwrightFeePaidKey, 0);
+            setInt(ShipwrightFeePaidInWorldKey, 0);
+            setInt(ShipwrightFeePaidInWorldArrivalKey, 0);
             return true;
         }
 

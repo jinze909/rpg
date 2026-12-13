@@ -2246,6 +2246,22 @@ MonoBehaviour:
     m_Localized: "Say goodnight; go see Lu Jun"
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955267938
+    m_Localized: "The shipwright is by the notice board. Settle the quoted fee for two extra berths before going to Qi Que."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267939
+    m_Localized: "Shipwright's quote. Press {0} / Pad A to review and settle the repair fee."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267940
+    m_Localized: "SHIPWRIGHT'S QUOTE · TWO EXTRA BERTHS"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267941
+    m_Localized: "The shipwright has quoted the fee for two extra narrow berths. Shen Li has gone her own way on this route, so you must settle the repair bill yourself. Press Continue to accept the quoted fee."
+    m_Metadata:
+      m_Items: []
   - m_Id: 94572955267891
     m_Localized: "Cut mooring cable"
     m_Metadata:

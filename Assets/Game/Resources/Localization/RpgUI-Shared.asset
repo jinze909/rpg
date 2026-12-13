@@ -2243,6 +2243,22 @@ MonoBehaviour:
     m_Key: m02.qi_que_night.action.say_goodnight
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955267938
+    m_Key: walk.m09.shipwright_fee.goal
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267939
+    m_Key: walk.m09.shipwright_fee.arrive
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267940
+    m_Key: m09.shipwright_fee.heading
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267941
+    m_Key: m09.shipwright_fee.body
+    m_Metadata:
+      m_Items: []
   - m_Id: 94572955267891
     m_Key: m02.harbor_visit.clue.clean_cable_cut
     m_Metadata:

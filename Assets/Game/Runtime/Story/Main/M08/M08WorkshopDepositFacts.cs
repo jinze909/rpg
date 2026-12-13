@@ -52,7 +52,8 @@ namespace Rpg.Runtime
                 getInt(M08DockTruthFacts.ShenRelationResponseKey) != 0 ||
                 getInt(M08FirstWorldNoticeFacts.ConfirmedKey) != 0 ||
                 getInt(M08FirstWorldNoticeFacts.ShenDivisionKey) != 0 ||
-                M08FirstWorldNoticeFacts.HasOrphanedRosterCaseFacts(getInt);
+                M08FirstWorldNoticeFacts.HasOrphanedRosterCaseFacts(getInt) ||
+                M09BerthTableFacts.HasOrphanedShipwrightFeeFacts(getInt);
         }
 
         public static bool TryConfirm(M08FirstWinchOrderSession session)

@@ -357,5 +357,60 @@ namespace Rpg.Tests.Editor
                 Assert.That(M09BerthTableFacts.TryResetForNewVoyage(), Is.False);
             }
         }
+
+        [Test]
+        public void ShipwrightFeeProofIsSplitRouteArrivalBoundRetryableAndReset()
+        {
+            var values = new Dictionary<string, int>();
+            SeedVerifiedM07(values);
+            Func<string, int> read = Reader(values);
+            Action<string, int> write = (key, value) => values[key] = value;
+            values[M08WorkshopDepositFacts.CompletedKey] = 1;
+            values[M08FirstWorldNoticeFacts.ConfirmedKey] = 1;
+            values[M08FirstWorldNoticeFacts.ShenDivisionKey] = (int)M08ShenDivision.ContinueTogether;
+
+            Assert.That(M09BerthTableFacts.CanRecordShipwrightFeePaidInWorld(read), Is.False,
+                "The normal route uses Shen Li's two-day teaching exchange, not a player-paid quote.");
+            Assert.That(M09BerthTableFacts.TryRecordShipwrightFeePaidInWorld(read, write), Is.False);
+
+            values[M08FirstWorldNoticeFacts.ShenDivisionKey] = (int)M08ShenDivision.SplitPaths;
+            Assert.That(M09BerthTableFacts.TryReadShipwrightFeePaidInWorld(read, out bool paid), Is.True);
+            Assert.That(paid, Is.False);
+            int arrival = read(M05LandingFacts.ArrivalSequenceKey);
+
+            int failOnce = 0;
+            Assert.Throws<InvalidOperationException>(() =>
+                M09BerthTableFacts.TryRecordShipwrightFeePaidInWorld(read, (key, value) =>
+                {
+                    if (key == M09BerthTableFacts.ShipwrightFeePaidInWorldKey && failOnce++ == 0)
+                        throw new InvalidOperationException("Interrupted shipwright fee commit");
+                    write(key, value);
+                }));
+            Assert.That(values[M09BerthTableFacts.ShipwrightFeePaidInWorldArrivalKey], Is.EqualTo(arrival));
+            Assert.That(M09BerthTableFacts.TryReadShipwrightFeePaidInWorld(read, out paid), Is.True);
+            Assert.That(paid, Is.False, "An arrival-only payload is retryable, not paid.");
+            Assert.That(M09BerthTableFacts.HasOrphanedShipwrightFeeFacts(read), Is.False);
+
+            Assert.That(M09BerthTableFacts.TryRecordShipwrightFeePaidInWorld(read, write), Is.True);
+            Assert.That(M09BerthTableFacts.TryReadShipwrightFeePaidInWorld(read, out paid), Is.True);
+            Assert.That(paid, Is.True);
+            Assert.That(M09BerthTableFacts.HasOrphanedShipwrightFeeFacts(read), Is.False);
+            Assert.That(M09BerthTableFacts.HasOrphanedDownstreamFacts(read), Is.False);
+
+            values[M09BerthTableFacts.ShipwrightFeePaidInWorldArrivalKey] = arrival - 1;
+            Assert.That(M09BerthTableFacts.TryReadShipwrightFeePaidInWorld(read, out _), Is.False);
+            Assert.That(M09BerthTableFacts.HasOrphanedShipwrightFeeFacts(read), Is.True);
+            Assert.That(M08WorkshopDepositFacts.HasOrphanedDownstreamFacts(read), Is.True);
+
+            values[M09BerthTableFacts.ShipwrightFeePaidInWorldArrivalKey] = arrival;
+            values[M08FirstWorldNoticeFacts.ShenDivisionKey] = (int)M08ShenDivision.ContinueTogether;
+            Assert.That(M09BerthTableFacts.TryReadShipwrightFeePaidInWorld(read, out _), Is.False);
+            Assert.That(M09BerthTableFacts.HasOrphanedShipwrightFeeFacts(read), Is.True);
+
+            Assert.That(M09BerthTableFacts.TryResetForNewVoyage(write), Is.True);
+            Assert.That(read(M09BerthTableFacts.ShipwrightFeePaidInWorldKey), Is.Zero);
+            Assert.That(read(M09BerthTableFacts.ShipwrightFeePaidInWorldArrivalKey), Is.Zero);
+        }
+
     }
 }
