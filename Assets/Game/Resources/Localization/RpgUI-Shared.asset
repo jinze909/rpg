@@ -2495,6 +2495,258 @@ MonoBehaviour:
     m_Key: walk.m08.ledger.arrive
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955267954
+    m_Key: m04.qi_que_cup.choice.tease_ugly_cup
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267955
+    m_Key: m04.qi_que_cup.choice.ask_for_replacement
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267956
+    m_Key: m04.qi_que_cup.choice.settle_debt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267957
+    m_Key: m04.qi_que_cup.offering_cup
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267958
+    m_Key: m04.qi_que_cup.choosing_reply
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267959
+    m_Key: m04.qi_que_cup.reply.tease_ugly_cup
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267960
+    m_Key: m04.qi_que_cup.reply.ask_for_replacement
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267961
+    m_Key: m04.qi_que_cup.reply.settle_debt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267962
+    m_Key: m04.qi_que_cup.qi_que_answers
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267963
+    m_Key: m04.qi_que_cup.without_cup.refused
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267964
+    m_Key: m04.qi_que_cup.without_cup.no_show
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267965
+    m_Key: m04.qi_que_cup.complete.taken
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267966
+    m_Key: m04.qi_que_cup.complete.refused
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267967
+    m_Key: m04.qi_que_cup.complete.none
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267968
+    m_Key: m04.qi_que_cup.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267969
+    m_Key: m04.qi_que_cup.choice.decline
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267970
+    m_Key: m04.qi_que_cup.action.look_at_cup
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267971
+    m_Key: m04.qi_que_cup.action.continue
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267972
+    m_Key: m04.dock.hud.heading
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267973
+    m_Key: m04.dock.hud.a_yuan_reply
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267974
+    m_Key: m04.dock.hud.tender_note
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267975
+    m_Key: m04.dock.hud.action.gangway
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267976
+    m_Key: m04.dock.hud.action.tender
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267977
+    m_Key: m04.dock.hud.action.ledger
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267978
+    m_Key: m04.dock.hud.goal.gangway
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267979
+    m_Key: m04.dock.hud.goal.tender
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267980
+    m_Key: m04.dock.hud.goal.ledger
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267981
+    m_Key: m04.dock.preflight.action.finish_checklist
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267982
+    m_Key: m04.dock.preflight.action.continue
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267983
+    m_Key: m04.dock.preflight.title.dawn_supply
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267984
+    m_Key: m04.dock.preflight.title.verify_route
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267985
+    m_Key: m04.dock.preflight.title.verify_readiness
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267986
+    m_Key: m04.dock.preflight.dawn_supply
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267987
+    m_Key: m04.dock.preflight.verify_readiness
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267988
+    m_Key: m04.dock.preflight.route.lu_jun_escort
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267989
+    m_Key: m04.dock.preflight.route.qi_que_merchant
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267990
+    m_Key: m04.dock.preflight.route.han_qiao_official
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267991
+    m_Key: m04.dock.preflight.route.mixed_official
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267992
+    m_Key: m04.dock.preflight.route.mixed_civilian
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267993
+    m_Key: m04.roster.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267994
+    m_Key: m04.roster.action.previous
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267995
+    m_Key: m04.roster.action.next
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267996
+    m_Key: m04.roster.action.confirm_dock
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267997
+    m_Key: m04.roster.action.resolve_roll
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267998
+    m_Key: m04.roster.action.book
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267999
+    m_Key: m04.roster.action.reconsider
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268000
+    m_Key: m04.roster.action.unbook
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268001
+    m_Key: m04.roster.action.decline
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268002
+    m_Key: m04.roster.action.finish
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268003
+    m_Key: m04.roster.action.back
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268004
+    m_Key: m04.roster.summary.counts
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268005
+    m_Key: m04.roster.summary.pending
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268006
+    m_Key: m04.roster.summary.overbooked.one
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268007
+    m_Key: m04.roster.summary.overbooked.many
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268008
+    m_Key: m04.roster.entry.position
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268009
+    m_Key: m04.roster.entry.status
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268010
+    m_Key: m04.roster.entry.empty
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268011
+    m_Key: m04.roster.entry.discrepancy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268012
+    m_Key: m04.roster.status.listed_dead
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268013
+    m_Key: m04.roster.status.ransomed_unconfirmed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268014
+    m_Key: m04.roster.status.confirmed_at_dock
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268015
+    m_Key: m04.roster.status.declined_voyage
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268016
+    m_Key: m04.roster.status.booked_for_voyage
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

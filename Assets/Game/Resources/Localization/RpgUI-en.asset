@@ -2498,6 +2498,258 @@ MonoBehaviour:
     m_Localized: "Jiang Shen's gate. Press {0} / Pad A to open the ledger; you can set out from there."
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955267954
+    m_Localized: "That cup will keep me awake."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267955
+    m_Localized: "You owe me a nicer one after this."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267956
+    m_Localized: "We'll settle the loan when I'm back."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267957
+    m_Localized: "The dinner has broken up; only a few storm lanterns are left on the jetty. You and Qi Que sit side by side at the edge of the moored deck, feet over the water. The hull rubs softly against the piles.\nQi Que drags out a small crate and lifts the lid. Nested in straw are the cups she has collected from every port: crooked spouts, cracked rims, glazes the color of day-old porridge.\nShe picks through them and draws out the ugliest: a chipped black-clay cup with the potter's fingerprints still in it. She pushes it across to you.\nQi Que: \"Take it to sea. Ugly enough that you'll want to come back alive and swap it.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267958
+    m_Localized: "You pick the cup up and turn it once in your hand. The chip sits exactly where your lip would touch.\nQi Que hugs her knees and waits for you to say something."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267959
+    m_Localized: "You say: \"This cup really is too ugly to sleep next to.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267960
+    m_Localized: "You say: \"When I bring Shen Li back, you owe me a prettier one.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267961
+    m_Localized: "You say: \"The ship loan. We'll settle it together when this run is done.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267962
+    m_Localized: "\nQi Que swirls the tea in her own cup.\nQi Que: \"Don't fuss over me. I've already picked the name for my trading house. After this run I'm getting a seal carved. You just don't lose your life halfway there, and that's money saved.\"\nYou pack the cup in your sea bag, next to the tide chart you copied. She shuts the crate and pats the lid, like patting a sleeping cat."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267963
+    m_Localized: "You slide the cup gently back and thank Qi Que.\nQi Que tucks it back into the straw.\nQi Que: \"Fine, I'll keep it for you. In the fog we'll know each other by the ordinary signal lamp we agreed on.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267964
+    m_Localized: "The dinner breaks up and Qi Que never shows. No crate, no cup.\nIn the fog, the ships will have to know each other by the ordinary signal lamp you agreed on."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267965
+    m_Localized: "The black-clay cup rides in your bag beside the tide chart. You get up to finish readying the ship."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267966
+    m_Localized: "The cup stays in Qi Que's crate. You get up to finish readying the ship."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267967
+    m_Localized: "One by one the dock lamps go dark. You get up to finish readying the ship."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267968
+    m_Localized: "BEFORE DEPARTURE · QI QUE'S CUP"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267969
+    m_Localized: "Thank you, but I will leave it with you."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267970
+    m_Localized: "Look at the cup"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267971
+    m_Localized: "Continue preparations"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267972
+    m_Localized: "Linchao wharf    Preparations {0}/2"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267973
+    m_Localized: "A Yuan: “I’ll take the helm. Two deckhands are aboard. The tender’s tied up east; go have a look.”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267974
+    m_Localized: "The tender nudges the piles, riding high enough to skim the reefs. A letter tucked in the rail: someone will meet you at Red Salt."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267975
+    m_Localized: "Ask A Yuan about the hull and crew"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267976
+    m_Localized: "Check the shallow tender and landing note"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267977
+    m_Localized: "Check the permit and rescue berths with the clerk"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267978
+    m_Localized: "Meet A Yuan at the first jetty to the east"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267979
+    m_Localized: "Follow the quay east to the shallow tender"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267980
+    m_Localized: "Check the berths with the clerk by the eastern lantern"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267981
+    m_Localized: "Finish reviewing the checklist"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267982
+    m_Localized: "Continue checking"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267983
+    m_Localized: "LINCHAO · TWO OFFERS AT DAWN"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267984
+    m_Localized: "LINCHAO · CHECK THE REAL VOYAGE"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267985
+    m_Localized: "LINCHAO · BEFORE CAST-OFF"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267986
+    m_Localized: "Dawn, before the anchor comes up. Fog rolls in off the sea, and the dock lamps blur one by one into smudges of light.\nHan Qiao's courier delivers supplies on a handcart: a few crates stamped with a genuine civilian-voyage seal, the red still fresh.\nCourier: \"The master says: at Whitewater Crossing, you were the one who dragged him out of the river.\"\nCrates are only crates, not a ship.\nLu Jun's contact waits on the shore until you reach the gangplank.\nLu Jun's contact: \"Bring people back, and they'll need somewhere to belong.\"\nThen he is gone, the blue cloth at his cuff flashing once in the fog."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267987
+    m_Localized: "In the fog the capstan creaks. Before the anchor comes up you still have to walk the quay and see it all for yourself: the hull, the pilot, the crew already aboard, the draft, the shallow tender, the receivers promised at the outer harbor, the berths you can clear.\nReserve at least one berth for the people you are going to fetch.\nA full count is not a cast-off; until it's done, the lines stay on the piles. Whatever you haven't seen with your own eyes stays on the shore list."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267988
+    m_Localized: "Lu Jun promised guards and a public flag. Here on the quay, that promise has to become a ship you can see.\nYou walk the jetty looking: is the escort ship here, who is piloting, how many crew are aboard, and is it an accepted flag or only a promise?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267989
+    m_Localized: "Qi Que waves to you from the gangplank. The lead ship is hers, the hull freshly patched; A Yuan crouches by the helm coiling line, and a shallow tender trails astern.\nQi Que: \"My route, sure. But that does not put me aboard. I cost extra.\"\nA Yuan doesn't look up. He just grins."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267990
+    m_Localized: "Han Qiao promised you the first ship. Whether she is truly yours depends on an effective registration, stamped at the harbor office, and a crew that actually turns up.\nHis supply crates sit stacked by the jetty, the red seals fresh. No number of crates adds up to a ship."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267991
+    m_Localized: "This is a mixed route with an official ship in it: which hull carries the voyage and which ones escort her has to be written down ship by ship.\nYou need to see the harbor-office stamp yourself. A civilian ship is civilian, an official one is official; the ledger cannot fold them into one."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267992
+    m_Localized: "This is a mixed route on a civilian hull. First find the one ship actually carrying this voyage and her pilot, then count the escorts, the tender and the berths.\nA ship you were promised has to be seen tied up at the quay first."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267993
+    m_Localized: "ROSTER RECONCILIATION · VERIFY RETURNEES"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267994
+    m_Localized: "Previous"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267995
+    m_Localized: "Next"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267996
+    m_Localized: "Confirm at dock"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267997
+    m_Localized: "Resolve dead-roll entry"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267998
+    m_Localized: "Book berth"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267999
+    m_Localized: "Reconsider voyage"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268000
+    m_Localized: "Unbook berth"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268001
+    m_Localized: "Mark declined"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268002
+    m_Localized: "Complete reconciliation"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268003
+    m_Localized: "Return to preparations"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268004
+    m_Localized: "Total entries: {0}; confirmed at dock: {1}; unbooked confirmed: {2}; booked berths: {3}/{4}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268005
+    m_Localized: "Declined: {0}; pending dead-roll discrepancies: {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268006
+    m_Localized: "Overbooked: unbook {0} berth before finishing."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268007
+    m_Localized: "Overbooked: unbook {0} berths before finishing."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268008
+    m_Localized: "Entry ({0}/{1}): {2}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268009
+    m_Localized: "Status: {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268010
+    m_Localized: "No roster entries to reconcile."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268011
+    m_Localized: "Discrepancy: this name is still on the dead roll, yet the person is standing on the dock. Correct the record before booking a berth or closing the ledger."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268012
+    m_Localized: "Listed dead"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268013
+    m_Localized: "Ransomed (unconfirmed)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268014
+    m_Localized: "Confirmed at dock"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268015
+    m_Localized: "Declined voyage"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268016
+    m_Localized: "Booked for voyage"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

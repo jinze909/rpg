@@ -2494,6 +2494,258 @@ MonoBehaviour:
     m_Localized: "姜婶家院门。按 {0}／手柄 A 翻开名册，也可以从那里出发。"
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955267954
+    m_Localized: "这杯子确实丑得让人睡不着。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267955
+    m_Localized: "回来你得给我换个好看的。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267956
+    m_Localized: "船贷的事回来一起平。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267957
+    m_Localized: "聚餐散了，栈桥上只剩几盏风灯。你和祁雀并排坐在靠岸的甲板边，脚悬在水面上。船身贴着桩子轻轻地磨。\n祁雀搬出一只小木箱，掀开盖子。稻草里躺着她从各个港口收来的杯子：歪嘴的，裂口的，釉色像隔夜粥的。\n她挑来挑去，挑出最丑的一只：缺了个口子的黑泥杯，杯身上还留着指印。她把它推到你面前。\n祁雀：“出海带着。丑到你想活着回来换掉它。”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267958
+    m_Localized: "你把杯子拿起来，在手里转了一圈。缺口正好在你嘴唇要碰的地方。\n祁雀抱着膝盖，等你开口。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267959
+    m_Localized: "你说：“这杯子确实丑得让人睡不着。”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267960
+    m_Localized: "你说：“等我把沈砾带回来，你得给我换个好看的。”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267961
+    m_Localized: "你说：“船贷的事，等这趟回来一起平。”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267962
+    m_Localized: "\n祁雀（晃了晃自己手里的茶杯）：“少替我操心。我的商号招牌名字我都想好了，等跑完这一趟，我去刻个印章。你只要别在半道上把命丢了，就算帮我省钱了。”\n你把杯子装进随船的包里，和抄来的潮道图放在一起。她扣上木箱，拍了拍，像拍一只睡着的猫。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267963
+    m_Localized: "你把杯子轻轻推回去，谢过祁雀。\n祁雀（把杯子塞回稻草里）：“行，我替你留着。雾里认船，就用咱们约好的那盏普通信号灯。”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267964
+    m_Localized: "聚餐散了，祁雀一直没有露面。没有木箱，也没有杯子。\n雾里认船，只能靠事先约好的那盏普通信号灯了。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267965
+    m_Localized: "黑泥杯躺在包里，挨着潮道图。你起身，回去准备启航。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267966
+    m_Localized: "杯子留在祁雀的木箱里。你起身，回去准备启航。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267967
+    m_Localized: "码头的灯一盏一盏暗下去。你起身，回去准备启航。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267968
+    m_Localized: "出航前 · 祁雀的丑杯子"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267969
+    m_Localized: "谢谢你，我还是不收了。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267970
+    m_Localized: "看看那只杯子"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267971
+    m_Localized: "继续出航准备"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267972
+    m_Localized: "临潮码头　　启航准备 {0}/2"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267973
+    m_Localized: "阿鸢：“舵我来掌，船上还有两个船工。浅驳拴在东边，你去看一眼。”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267974
+    m_Localized: "浅驳轻轻碰着桩子，吃水浅得能贴着礁过去。舷边夹着一封信：赤盐外港有人接应。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267975
+    m_Localized: "向阿鸢核实船况与船员"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267976
+    m_Localized: "核实浅水驳船与接应书信"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267977
+    m_Localized: "与港吏核对许可与铺位"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267978
+    m_Localized: "沿码头向东，到西栈桥找阿鸢"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267979
+    m_Localized: "继续向东，下到浅驳栈桥"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267980
+    m_Localized: "到东面灯柱下核对铺位"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267981
+    m_Localized: "读完清单"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267982
+    m_Localized: "继续核对"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267983
+    m_Localized: "临潮港 · 黎明的两份善意"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267984
+    m_Localized: "临潮港 · 核对实际航路"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267985
+    m_Localized: "临潮港 · 拔锚前的核验"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267986
+    m_Localized: "黎明拔锚前。雾从海上漫过来，码头的灯一盏一盏变成模糊的光团。\n韩峤的随从赶着一辆板车来了，车上几只补给箱，盖着真实的民用航次印记，红印很新。\n随从：“大人交代：当年在白水渡，是你把他从水里拖上来的。”\n箱子就是箱子，不是船。\n陆钧的联络人站在岸边，等你走到跳板口才开口。\n陆钧的联络人：“人带回来，总要有归属。”\n他说完就走了，袖口那条蓝布在雾里一闪。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267987
+    m_Localized: "雾里，绞盘吱吱地转。拔锚前，还得沿着码头走一圈，亲眼看过：船体、领航的人、已经上船的船工、吃水、浅水接驳艇、外港约好的接应、能空出来的铺位。\n铺位先给要接的人留着，至少留出一个。\n没点清之前，缆就还拴在桩上。没亲眼见到的，只能记在岸上的单子里。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267988
+    m_Localized: "陆钧答应的护卫和公开旗号，到了码头上，得变成一条看得见的船。\n你沿着栈桥找过去：护航船在不在，领航的是谁，船上到了几个人，旗号是不是真批了下来。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267989
+    m_Localized: "祁雀在跳板上冲你招手。领航船是她的船，船底刚补过；阿鸢蹲在舵边理缆绳，船尾拖着一条浅水接驳艇。\n祁雀：“走我的商路，可不等于我本人也跟着上船。我另算钱。”\n阿鸢头也不抬，只是笑。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267990
+    m_Localized: "韩峤答应过第一条船。官船算不算你的，要看官署的登记盖没盖章，船工到没到。\n那几只补给箱码在栈桥边，红印很新。箱子再多，也拼不成一条船。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267991
+    m_Localized: "这趟走的是含官船的混合航路：哪一条是底船，哪几条是护卫，得一条一条分开记。\n官署的章盖没盖，你要亲眼看。民船是民船，官船是官船，账上不能混成一条。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267992
+    m_Localized: "这趟走的是民船的混合航路。先找到真正扛这一趟的那条民船和她的领航人，再去点护卫、接驳艇和舱位。\n说好的船，得先看见它拴在码头上。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267993
+    m_Localized: "名册对账 · 核对返乡人员"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267994
+    m_Localized: "上一条"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267995
+    m_Localized: "下一条"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267996
+    m_Localized: "确认码头实到"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267997
+    m_Localized: "更正阵亡名册"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267998
+    m_Localized: "登记占铺位"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267999
+    m_Localized: "撤销放弃"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268000
+    m_Localized: "取消占铺位"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268001
+    m_Localized: "登记放弃本趟"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268002
+    m_Localized: "完成本轮对账"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268003
+    m_Localized: "返回准备"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268004
+    m_Localized: "名册总计：{0}；码头已核：{1}；尚未占铺位：{2}；已占铺位：{3}/{4}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268005
+    m_Localized: "放弃本趟：{0}；待更正阵亡差异：{1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268006
+    m_Localized: "铺位不足：请先取消 {0} 个占位，再完成对账。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268007
+    m_Localized: "铺位不足：请先取消 {0} 个占位，再完成对账。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268008
+    m_Localized: "当前条目 ({0}/{1}): {2}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268009
+    m_Localized: "状态：{0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268010
+    m_Localized: "当前名册暂无可核对条目。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268011
+    m_Localized: "差异：这个名字还记在阵亡名册上，人却站在码头。先更正名册，才能预约铺位或合上账本。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268012
+    m_Localized: "原列阵亡名册"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268013
+    m_Localized: "赎回待核实"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268014
+    m_Localized: "码头已核实"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268015
+    m_Localized: "放弃本趟出航"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268016
+    m_Localized: "已登记铺位"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
