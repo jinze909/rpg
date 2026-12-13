@@ -223,5 +223,12 @@ class InventoryTest(unittest.TestCase):
                  if inv.LITERAL.search(line) and not line.strip().startswith("//")]
         self.assertEqual(found, ['}, "Old Seran man", "瑟兰老头");'])
 
+    def test_m05_last_ferry_keeps_no_copy_inline(self):
+        # The last-ferry prompts live in tools/localization/strings/m05_last_ferry.json.
+        path = inv.ROOT / "Assets/Game/Runtime/Story/Main/M05/M05LastFerry.cs"
+        found = [line.strip() for line in path.read_text(encoding="utf-8").splitlines()
+                 if inv.LITERAL.search(line) and not line.strip().startswith("//")]
+        self.assertEqual(found, [])
+
 if __name__ == "__main__":
     unittest.main()

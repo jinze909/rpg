@@ -3087,6 +3087,102 @@ MonoBehaviour:
     m_Key: m05.seran_letters.packet_opened
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955268102
+    m_Key: m05.last_ferry.repair.inspect
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268103
+    m_Key: m05.last_ferry.repair.notice
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268104
+    m_Key: m05.last_ferry.mother.inspect
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268105
+    m_Key: m05.last_ferry.mother.notice
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268106
+    m_Key: m05.last_ferry.repair.clue
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268107
+    m_Key: m05.last_ferry.mother.clue
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268108
+    m_Key: m05.last_ferry.repair.take_dry
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268109
+    m_Key: m05.last_ferry.repair.oily_pressed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268110
+    m_Key: m05.last_ferry.repair.take_oily
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268111
+    m_Key: m05.last_ferry.mother.cast_signal
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268112
+    m_Key: m05.last_ferry.mother.echo_pressed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268113
+    m_Key: m05.last_ferry.mother.cast_voice
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268114
+    m_Key: m05.last_ferry.log_unreadable
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268115
+    m_Key: m05.last_ferry.sailed.repairer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268116
+    m_Key: m05.last_ferry.sailed.mother
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268117
+    m_Key: m05.last_ferry.offer.choose
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268118
+    m_Key: m05.last_ferry.offer.repairer_line
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268119
+    m_Key: m05.last_ferry.offer.repairer_action
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268120
+    m_Key: m05.last_ferry.offer.mother_line
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268121
+    m_Key: m05.last_ferry.offer.mother_action
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268122
+    m_Key: m05.last_ferry.outcome.repair_done
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268123
+    m_Key: m05.last_ferry.outcome.repair_found
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268124
+    m_Key: m05.last_ferry.outcome.mother_done
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268125
+    m_Key: m05.last_ferry.outcome.mother_caught
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

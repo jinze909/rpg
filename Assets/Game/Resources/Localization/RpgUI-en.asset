@@ -3090,6 +3090,102 @@ MonoBehaviour:
     m_Localized: "\nYou sit on the steps and go through them one by one.\nThe first is thin, a single sheet with one line: “I fixed the doorstep.”\nThe second is a full page of household accounts, entry after entry, crammed almost past reading.\nThe third has no words at all. It's a child's drawing, the lines wobbly, the colors run past the edges.\nThe other five are everyday family news. You fold them as they were and tie the hemp cord again."
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955268102
+    m_Localized: "Read the slip in the rope coil"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268103
+    m_Localized: "The night ferry leaks. A slip of paper sticks out of the coil."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268104
+    m_Localized: "Untie the tag caught in the net"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268105
+    m_Localized: "Someone calls for Mum in the fog. A tag hangs in the wet net."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268106
+    m_Localized: "Borrow the Taxman for the nut.\nMind you, the Inspector still leaks oil."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268107
+    m_Localized: "Mum, I never call out in fog.\nListen for my oar. Two short taps and a long one."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268108
+    m_Localized: "Take the dry wrench from the crate"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268109
+    m_Localized: "Oil all the way up your sleeve. Hello, Inspector."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268110
+    m_Localized: "Take the oily wrench by the barrel"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268111
+    m_Localized: "Cast a line toward two short taps and a long one"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268112
+    m_Localized: "The fog shouts your own “Catch!” back at you. The line comes up empty."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268113
+    m_Localized: "Cast a line toward the voice calling for Mum"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268114
+    m_Localized: "The ferry log is unreadable. Take the land route."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268115
+    m_Localized: "The mother waits for the next tide.\nUse Travel in the journal to return to the repair yard."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268116
+    m_Localized: "The repairer waits for the next tide.\nUse Travel in the journal to return to the breakwater."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268117
+    m_Localized: "Lines secure. One trip before low tide.\nWest lamp · fix the night ferry     East lamp · find her son"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268118
+    m_Localized: "“Any later and the night shift sleeps in the shed again.”\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268119
+    m_Localized: "Sail to the yard. The mother must wait."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268120
+    m_Localized: "“Someone in the fog keeps calling me Mum.”\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268121
+    m_Localized: "Sail to the breakwater. The repairer must wait."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268122
+    m_Localized: "One last turn of the Taxman. The night ferry casts off.\n“Keep my supper hot!”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268123
+    m_Localized: "You found the Taxman. The leaking ferry still needs its repairer."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268124
+    m_Localized: "Her son comes ashore, clutching the rope. Both are silent.\nOut in the fog, a voice calls “Mum” again."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268125
+    m_Localized: "Someone catches the line and taps the same rhythm back.\nHe waits for someone who knows the signal."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
