@@ -278,6 +278,10 @@ namespace Rpg.Tests.Editor
                 yield return new WaitForEndOfFrame();
                 CaptureStoryGameView(owner.transform, "m05-red-salt-harbor-walk.png",
                     harbor.HeroVisual.ActorObject.transform.position, "RedSalt", false);
+                // A phone held upright must see the harbor filled at 2x, like the
+                // M04 wharf just before it, not a 320x180 strip (M3).
+                yield return CaptureNativePortrait(owner.transform, "m05-red-salt-harbor-walk-320x800.png",
+                    harbor.HeroVisual.ActorObject.transform.position, "RedSalt");
                 VisitHarbor(harbor, 84.5f, 30.5f);
                 Assert.That(harbor.ActiveHarborWalkView.Beat, Is.EqualTo(M05HarborBeat.RepairStall));
                 ReadThrough(harbor.ActiveHarborWalkView.Pager);
@@ -1016,7 +1020,11 @@ namespace Rpg.Tests.Editor
         private static void CaptureM06GameView(Transform owner, string filename, Vector3 heroPosition) =>
             CaptureStoryGameView(owner, filename, heroPosition, "M06 ", true);
 
-        private static IEnumerator CaptureNativePortraitWharf(Transform owner, Vector3 heroPosition)
+        private static IEnumerator CaptureNativePortraitWharf(Transform owner, Vector3 heroPosition) =>
+            CaptureNativePortrait(owner, "m04-live-wharf-gangway-320x800.png", heroPosition, "M04 wharf HUD");
+
+        private static IEnumerator CaptureNativePortrait(Transform owner, string filename, Vector3 heroPosition,
+            string canvasPrefix)
         {
             const int width = 320, height = 800;
             Camera camera = Camera.main;
@@ -1042,8 +1050,7 @@ namespace Rpg.Tests.Editor
                     yield return null;
                 Assert.That(renderedFrames, Is.GreaterThanOrEqualTo(2),
                     "Use two real URP frames at phone size so the live Pixel Perfect and Cinemachine caches agree.");
-                CaptureStoryGameView(owner, "m04-live-wharf-gangway-320x800.png",
-                    heroPosition, "M04 wharf HUD", false, width, height);
+                CaptureStoryGameView(owner, filename, heroPosition, canvasPrefix, false, width, height);
             }
             finally
             {
@@ -1107,10 +1114,10 @@ namespace Rpg.Tests.Editor
                 if (portrait)
                 {
                     Assert.That(rig?.FillsPortrait, Is.True,
-                        "The runtime wharf rig must opt into true portrait world framing.");
+                        "The runtime harbor rig must opt into true portrait world framing.");
                     Assert.That(brain, Is.Not.Null);
                     Assert.That(brain.IsLiveChild(rig.VirtualCamera), Is.True,
-                        "The active wharf camera, not another virtual camera, must own the shot.");
+                        "The active harbor camera, not another virtual camera, must own the shot.");
                     rig.RefreshFraming();
                     var pixelCamera = camera.GetComponent<UnityEngine.Rendering.Universal.PixelPerfectCamera>();
                     Assert.That(pixelCamera, Is.Not.Null);
@@ -1118,7 +1125,7 @@ namespace Rpg.Tests.Editor
                         Is.EqualTo(UnityEngine.Rendering.Universal.PixelPerfectCamera.CropFrame.None));
                     Assert.That(pixelCamera.refResolutionX, Is.EqualTo(144));
                     Assert.That(pixelCamera.assetsPPU, Is.EqualTo(RpgCameraRig.PixelsPerUnit));
-                    TestContext.WriteLine($"M04 phone after live frames: assetsPPU={pixelCamera.assetsPPU}; " +
+                    TestContext.WriteLine($"{filename} phone after live frames: assetsPPU={pixelCamera.assetsPPU}; " +
                         $"URP zoom={pixelCamera.pixelRatio}; CM state lens={rig.VirtualCamera.State.Lens.OrthographicSize}; " +
                         $"output lens={camera.orthographicSize}");
                 }
@@ -1140,7 +1147,7 @@ namespace Rpg.Tests.Editor
                         camera.WorldToScreenPoint(heroPosition).y);
                     int integerZoom = Mathf.Max(1, Mathf.Min(width / pixelCamera.refResolutionX,
                         height / pixelCamera.refResolutionY));
-                    TestContext.WriteLine($"M04 native portrait {width}x{height}; host={Screen.width}x{Screen.height}; " +
+                    TestContext.WriteLine($"{filename} native portrait {width}x{height}; host={Screen.width}x{Screen.height}; " +
                         $"URP zoom={pixelCamera.pixelRatio}; vcam lens={rig.VirtualCamera.Lens.OrthographicSize}; " +
                         $"rendered lens={camera.orthographicSize}; viewport={camera.pixelRect}; px/world={pixelsPerWorldUnit}");
                     string evidenceFolder = Path.Combine("artifacts", "p0", "story");
@@ -1149,7 +1156,7 @@ namespace Rpg.Tests.Editor
                     File.WriteAllBytes(Path.Combine(evidenceFolder, Path.GetFileNameWithoutExtension(filename) + "-world.png"),
                         portraitWorldPng);
                     Assert.That(pixelsPerWorldUnit, Is.EqualTo(integerZoom * RpgCameraRig.PixelsPerUnit).Within(0.5f),
-                        "The wharf should show a 2× world view at 320×800, not a filled but over-zoomed 4× view.");
+                        "The harbor should show a 2× world view at 320×800, not a filled but over-zoomed 4× view.");
                     int worldRows = 0;
                     for (int y = 0; y < height; y++)
                     {
