@@ -1,0 +1,21 @@
+{
+  "m05.landing_observation.tender.label": {"en": "Shallow tender actually arrived", "zh": "浅水驳船实际到港"},
+  "m05.landing_observation.tender.arrived": {"en": "Arrived", "zh": "已到港"},
+  "m05.landing_observation.tender.not_arrived": {"en": "Not yet arrived", "zh": "尚未到港"},
+  "m05.landing_observation.receiver.label": {"en": "Harbor receiver actually met", "zh": "外港接应人实际接头"},
+  "m05.landing_observation.receiver.met": {"en": "Met", "zh": "已接头"},
+  "m05.landing_observation.receiver.not_met": {"en": "Not yet met", "zh": "尚未接上"},
+  "m05.landing_observation.action.confirm": {"en": "Confirm observed arrival", "zh": "确认本次实到记录"},
+  "m05.landing_observation.title": {"en": "RED SALT HARBOR · {0} ARRIVAL CHECK", "zh": "赤盐外港 · {0}实到核对"},
+  "m05.landing_observation.crew_label": {"en": "Crew actually arrived (max {0})", "zh": "实际抵达船员（最多 {0}）"},
+  "m05.landing_observation.berth_label": {"en": "Rescue berths usable now (max {0})", "zh": "当前可用救援舱位（最多 {0}）"},
+  "m05.landing_observation.status.observed": {"en": "{0} crew observed; {1} rescue berths currently usable.", "zh": "已核对实到 {0} 人；当前可用救援舱位 {1}。"},
+  "m05.landing_observation.instructions": {"en": "The fog lifted before dawn. Count from the gangplank: what's here counts; what isn't gets written down. No tender and receiver together, no rescue berths.", "zh": "雾在天亮前散了，盐滩白得晃眼。站在跳板上一条一条地核：到了的才算数，没到的先记着。驳船和接应没碰头，舱位就还是 0。"},
+  "m05.landing_observation.status.count_crew": {"en": "Count the crew actually standing on the quay; the departure roll doesn't count here.", "zh": "先数一数码头上真到了几个船工。出发时的人数不作数。"},
+  "m05.landing_observation.status.no_berths": {"en": "The tender and the receiver aren't both here yet, so the berths you can use for the rescue stand at 0.", "zh": "驳船和接应还没一起到：能用来接人的舱位，眼下是 0。"},
+  "m05.landing_observation.route.lu_jun_escort": {"en": "LU JUN ESCORT", "zh": "陆钧护航"},
+  "m05.landing_observation.route.qi_que_merchant": {"en": "QI QUE MERCHANT", "zh": "祁雀商路"},
+  "m05.landing_observation.route.han_qiao_official": {"en": "HAN QIAO OFFICIAL", "zh": "韩峤官船"},
+  "m05.landing_observation.route.mixed_official": {"en": "MIXED OFFICIAL ROUTE", "zh": "官船混合航路"},
+  "m05.landing_observation.route.mixed_civilian": {"en": "MIXED CIVILIAN ROUTE", "zh": "民船混合航路"}
+}

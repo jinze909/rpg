@@ -742,6 +742,7 @@ namespace Rpg.Runtime
             obj.GetComponent<Image>().color = Color.white;
             var button = obj.GetComponent<Button>();
             button.colors = RpgUiTheme.ButtonTint(RpgUiTheme.CardButtonColor);
+            RpgUiTheme.ApplyButtonRestingTint(button);
             var border = obj.AddComponent<Outline>();
             border.effectColor = RpgUiTheme.CardBorderColor;
             border.effectDistance = new Vector2(1f, -1f);

@@ -2651,18 +2651,354 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267993
-    m_Localized: "修船匠在告示栏旁。先按报价结清加铺两张窄铺的费用，再去找祁雀。"
+    m_Localized: "名册对账 · 核对返乡人员"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267994
-    m_Localized: "修船匠报价。按 {0}／手柄 A 查看并结清工钱。"
+    m_Localized: "上一条"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267995
-    m_Localized: "修船匠报价 · 加铺两张窄铺"
+    m_Localized: "下一条"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267996
+    m_Localized: "确认码头实到"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267997
+    m_Localized: "更正阵亡名册"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267998
+    m_Localized: "登记占铺位"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267999
+    m_Localized: "撤销放弃"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268000
+    m_Localized: "取消占铺位"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268001
+    m_Localized: "登记放弃本趟"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268002
+    m_Localized: "完成本轮对账"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268003
+    m_Localized: "返回准备"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268004
+    m_Localized: "名册总计：{0}；码头已核：{1}；尚未占铺位：{2}；已占铺位：{3}/{4}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268005
+    m_Localized: "放弃本趟：{0}；待更正阵亡差异：{1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268006
+    m_Localized: "铺位不足：请先取消 {0} 个占位，再完成对账。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268007
+    m_Localized: "铺位不足：请先取消 {0} 个占位，再完成对账。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268008
+    m_Localized: "当前条目 ({0}/{1}): {2}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268009
+    m_Localized: "状态：{0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268010
+    m_Localized: "当前名册暂无可核对条目。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268011
+    m_Localized: "差异：这个名字还记在阵亡名册上，人却站在码头。先更正名册，才能预约铺位或合上账本。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268012
+    m_Localized: "原列阵亡名册"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268013
+    m_Localized: "赎回待核实"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268014
+    m_Localized: "码头已核实"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268015
+    m_Localized: "放弃本趟出航"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268016
+    m_Localized: "已登记铺位"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268017
+    m_Localized: "启航前 · 船位与接应核验"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268018
+    m_Localized: "准备已确认"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268019
+    m_Localized: "确认准备齐全"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268020
+    m_Localized: "返回准备"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268021
+    m_Localized: "实际核对的铺位：{0}；计划预留的救援舱位：{1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268022
+    m_Localized: "船只：{0}；领航：{1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268023
+    m_Localized: "船员：{0}；接驳：{1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268024
+    m_Localized: "登岸接应：{0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268025
+    m_Localized: "船只：{0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268026
+    m_Localized: "领航：{0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268027
+    m_Localized: "接驳：{0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268028
+    m_Localized: "船员：{0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268029
+    m_Localized: "本航次启航准备已经确认，账本合上了。缆还拴在桩上，船还没有离岸。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268030
+    m_Localized: "船和登岸的接应一格一格都对上了。可以合上账本，确认这份安排。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268031
+    m_Localized: "吃水：已核查"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268032
+    m_Localized: "官署登记：已盖印"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268033
+    m_Localized: "公开护航旗：已接受"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268034
+    m_Localized: "还不能开船。账上还有这几件没落实："
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268035
+    m_Localized: "已经核实的准备："
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268036
+    m_Localized: "尚无核实的船只"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268037
+    m_Localized: "缺少确认的领航人"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268038
+    m_Localized: "尚未安排船员"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268039
+    m_Localized: "尚未检查船只吃水"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268040
+    m_Localized: "缺少浅滩接驳艇"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268041
+    m_Localized: "尚无指定登岸接应"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268042
+    m_Localized: "先确定本航次要预留的救援舱位"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268043
+    m_Localized: "已核实铺位不足"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268044
+    m_Localized: "官方航路缺少有效的登记批准"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268045
+    m_Localized: "陆钧的公开护航旗尚未确认"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268046
+    m_Localized: "临潮港 · 松缆拔锚"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268047
+    m_Localized: "继续听雾航程"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268048
+    m_Localized: "松缆，正式出航"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268049
+    m_Localized: "本趟航路：{0}。\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268050
+    m_Localized: "船工解开最后一根缆，扔上甲板。缆头在木板上弹了一下，你下意识地低头看了一眼它的断口。是解开的，不是断的。\n船帆升起，船已离岸，驶进茫茫雾海。码头和石碑都看不见了。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268051
+    m_Localized: "领航船都点过了：船员 {0} 人，可用铺位 {1} 个，给要接的人留出 {2} 个。\n船还拴在码头上。船工攥着最后一根缆，等你点头。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268052
+    m_Localized: "船还没点过，船体和接应都没人核实。凭一句答应，缆绳松不得。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268053
+    m_Localized: "陆钧护航"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268054
+    m_Localized: "祁雀商路"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268055
+    m_Localized: "韩峤官船"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268056
+    m_Localized: "官船混合航路"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268057
+    m_Localized: "民船混合航路"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268058
+    m_Localized: "浅水驳船实际到港"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268059
+    m_Localized: "已到港"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268060
+    m_Localized: "尚未到港"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268061
+    m_Localized: "外港接应人实际接头"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268062
+    m_Localized: "已接头"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268063
+    m_Localized: "尚未接上"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268064
+    m_Localized: "确认本次实到记录"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268065
+    m_Localized: "赤盐外港 · {0}实到核对"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268066
+    m_Localized: "实际抵达船员（最多 {0}）"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268067
+    m_Localized: "当前可用救援舱位（最多 {0}）"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268068
+    m_Localized: "已核对实到 {0} 人；当前可用救援舱位 {1}。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268069
+    m_Localized: "雾在天亮前散了，盐滩白得晃眼。站在跳板上一条一条地核：到了的才算数，没到的先记着。驳船和接应没碰头，舱位就还是 0。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268070
+    m_Localized: "先数一数码头上真到了几个船工。出发时的人数不作数。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268071
+    m_Localized: "驳船和接应还没一起到：能用来接人的舱位，眼下是 0。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268072
+    m_Localized: "陆钧护航"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268073
+    m_Localized: "祁雀商路"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268074
+    m_Localized: "韩峤官船"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268075
+    m_Localized: "官船混合航路"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268076
+    m_Localized: "民船混合航路"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268100
+    m_Localized: "修船匠在告示栏旁。先按报价结清加铺两张窄铺的费用，再去找祁雀。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268101
+    m_Localized: "修船匠报价。按 {0}／手柄 A 查看并结清工钱。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268102
+    m_Localized: "修船匠报价 · 加铺两张窄铺"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268103
     m_Localized: "修船匠报出了加铺两张窄铺的工钱。沈砾这趟已分头行动，这笔修理费由你按报价结清。按“继续”确认。"
     m_Metadata:
       m_Items: []

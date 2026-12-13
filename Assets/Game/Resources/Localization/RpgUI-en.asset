@@ -2655,18 +2655,354 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267993
-    m_Localized: "The shipwright is by the notice board. Settle the quoted fee for two extra berths before going to Qi Que."
+    m_Localized: "ROSTER RECONCILIATION · VERIFY RETURNEES"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267994
-    m_Localized: "Shipwright's quote. Press {0} / Pad A to review and settle the repair fee."
+    m_Localized: "Previous"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267995
-    m_Localized: "SHIPWRIGHT'S QUOTE · TWO EXTRA BERTHS"
+    m_Localized: "Next"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267996
+    m_Localized: "Confirm at dock"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267997
+    m_Localized: "Resolve dead-roll entry"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267998
+    m_Localized: "Book berth"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267999
+    m_Localized: "Reconsider voyage"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268000
+    m_Localized: "Unbook berth"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268001
+    m_Localized: "Mark declined"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268002
+    m_Localized: "Complete reconciliation"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268003
+    m_Localized: "Return to preparations"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268004
+    m_Localized: "Total entries: {0}; confirmed at dock: {1}; unbooked confirmed: {2}; booked berths: {3}/{4}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268005
+    m_Localized: "Declined: {0}; pending dead-roll discrepancies: {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268006
+    m_Localized: "Overbooked: unbook {0} berth before finishing."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268007
+    m_Localized: "Overbooked: unbook {0} berths before finishing."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268008
+    m_Localized: "Entry ({0}/{1}): {2}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268009
+    m_Localized: "Status: {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268010
+    m_Localized: "No roster entries to reconcile."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268011
+    m_Localized: "Discrepancy: this name is still on the dead roll, yet the person is standing on the dock. Correct the record before booking a berth or closing the ledger."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268012
+    m_Localized: "Listed dead"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268013
+    m_Localized: "Ransomed (unconfirmed)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268014
+    m_Localized: "Confirmed at dock"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268015
+    m_Localized: "Declined voyage"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268016
+    m_Localized: "Booked for voyage"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268017
+    m_Localized: "BEFORE DEPARTURE · VOYAGE CHECK"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268018
+    m_Localized: "Readiness confirmed"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268019
+    m_Localized: "Confirm readiness"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268020
+    m_Localized: "Return to preparations"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268021
+    m_Localized: "Verified berths: {0}; rescue berths to reserve: {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268022
+    m_Localized: "Vessel: {0}; pilot: {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268023
+    m_Localized: "Crew: {0}; tender: {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268024
+    m_Localized: "Landing receiver: {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268025
+    m_Localized: "Vessel: {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268026
+    m_Localized: "Pilot: {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268027
+    m_Localized: "Tender: {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268028
+    m_Localized: "Crew: {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268029
+    m_Localized: "Departure readiness has been confirmed and the ledger is shut. The lines are still on the piles; the ship has not left the dock yet."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268030
+    m_Localized: "The ship and the landing arrangements tally, line by line. You may confirm this plan and close the ledger."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268031
+    m_Localized: "Draft: checked"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268032
+    m_Localized: "Official registration: stamped"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268033
+    m_Localized: "Public escort flag: accepted"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268034
+    m_Localized: "You can't sail yet. These lines in the ledger aren't settled:"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268035
+    m_Localized: "Verified so far:"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268036
+    m_Localized: "No confirmed vessel"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268037
+    m_Localized: "No confirmed pilot"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268038
+    m_Localized: "No assigned crew"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268039
+    m_Localized: "Draft has not been checked"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268040
+    m_Localized: "No shallow-water tender"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268041
+    m_Localized: "No named landing receiver"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268042
+    m_Localized: "Plan how many berths to reserve for the rescue"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268043
+    m_Localized: "Not enough verified berths"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268044
+    m_Localized: "Official passage lacks a valid stamp"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268045
+    m_Localized: "Lu Jun's public escort flag is not accepted"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268046
+    m_Localized: "LINCHAO · CAST OFF"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268047
+    m_Localized: "Continue into the fog"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268048
+    m_Localized: "Cast off now"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268049
+    m_Localized: "This voyage: {0}.\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268050
+    m_Localized: "A deckhand slips the last line and tosses it aboard. The end bounces on the planks, and without thinking you look down at it. Untied, not cut.\nThe sail goes up; the ship has left the dock and slides into the fog. The quay and the monument are gone."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268051
+    m_Localized: "Checked and counted: {0} crew, {1} berths, {2} kept for the people you're going to fetch.\nThe ship is still at the dock. A deckhand holds the last line, waiting for your nod."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268052
+    m_Localized: "There is no verified hull or landing plan yet. Nobody casts off on a promise; the lines stay on the piles."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268053
+    m_Localized: "Lu Jun escort"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268054
+    m_Localized: "Qi Que merchant route"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268055
+    m_Localized: "Han Qiao official ship"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268056
+    m_Localized: "Mixed convoy (official)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268057
+    m_Localized: "Mixed convoy (civilian)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268058
+    m_Localized: "Shallow tender actually arrived"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268059
+    m_Localized: "Arrived"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268060
+    m_Localized: "Not yet arrived"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268061
+    m_Localized: "Harbor receiver actually met"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268062
+    m_Localized: "Met"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268063
+    m_Localized: "Not yet met"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268064
+    m_Localized: "Confirm observed arrival"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268065
+    m_Localized: "RED SALT HARBOR · {0} ARRIVAL CHECK"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268066
+    m_Localized: "Crew actually arrived (max {0})"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268067
+    m_Localized: "Rescue berths usable now (max {0})"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268068
+    m_Localized: "{0} crew observed; {1} rescue berths currently usable."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268069
+    m_Localized: "The fog lifted before dawn. Count from the gangplank: what's here counts; what isn't gets written down. No tender and receiver together, no rescue berths."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268070
+    m_Localized: "Count the crew actually standing on the quay; the departure roll doesn't count here."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268071
+    m_Localized: "The tender and the receiver aren't both here yet, so the berths you can use for the rescue stand at 0."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268072
+    m_Localized: "LU JUN ESCORT"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268073
+    m_Localized: "QI QUE MERCHANT"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268074
+    m_Localized: "HAN QIAO OFFICIAL"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268075
+    m_Localized: "MIXED OFFICIAL ROUTE"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268076
+    m_Localized: "MIXED CIVILIAN ROUTE"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268100
+    m_Localized: "The shipwright is by the notice board. Settle the quoted fee for two extra berths before going to Qi Que."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268101
+    m_Localized: "Shipwright's quote. Press {0} / Pad A to review and settle the repair fee."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268102
+    m_Localized: "SHIPWRIGHT'S QUOTE · TWO EXTRA BERTHS"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268103
     m_Localized: "The shipwright has quoted the fee for two extra narrow berths. Shen Li has gone her own way on this route, so you must settle the repair bill yourself. Press Continue to accept the quoted fee."
     m_Metadata:
       m_Items: []
