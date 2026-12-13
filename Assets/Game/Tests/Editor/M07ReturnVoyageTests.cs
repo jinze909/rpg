@@ -39,7 +39,8 @@ namespace Rpg.Tests.Editor
         // and a settled M06 rescue plan.
         private static Dictionary<string, int> SeedVerifiedM06(
             M06RescuePlan plan, bool taoJiLetterDelivered = true,
-            int returneesToBook = 8, int readyRescueBerths = 10)
+            int returneesToBook = 8, int readyRescueBerths = 10,
+            int receiverVesselReadyBerths = 0)
         {
             var values = new Dictionary<string, int>();
             Func<string, int> read = Reader(values);
@@ -59,7 +60,8 @@ namespace Rpg.Tests.Editor
             fog.ApplyHelmAction(FogHelmAction.HoldCourse);
             Assert.That(FogListeningFacts.TryRecord(fog, write), Is.True);
             Assert.That(M05LandingFacts.TryRecord(
-                new M05LandingReport(3, readyRescueBerths, true, true), read, write), Is.True);
+                new M05LandingReport(3, readyRescueBerths, true, true,
+                    receiverVesselReadyBerths), read, write), Is.True);
             Assert.That(M05LettersFacts.TryRecord(
                 M05LetterDecision.TakePacket, read, write), Is.True);
             var recipients = new List<M06FamilyLetterRecipient>
@@ -130,11 +132,15 @@ namespace Rpg.Tests.Editor
             M07ExtractionNightSession session, Func<string, int> read,
             Action<string, int> write, bool taoJiRescued)
         {
-            return new M07ExtractionNightView(parent, session,
+            M07ExtractionNightView view = null;
+            view = new M07ExtractionNightView(parent, session,
                 (liang, yida) => Assert.That(session.TryCompleteDockRollCall(
-                    liang, yida, taoJiRescued, read, write), Is.True),
+                    liang, yida, taoJiRescued, read, write,
+                    view.SelectedTaoJiVesselAssignment), Is.True),
+                taoJiRescuedInScene: () => taoJiRescued,
                 onReturnVoyageFinished: () =>
                     Assert.That(session.TryCompleteReturnVoyage(read, write), Is.True));
+            return view;
         }
 
         private static string PageText(M07ExtractionNightView view, string language)
@@ -1405,6 +1411,48 @@ namespace Rpg.Tests.Editor
                 camera.targetTexture = null;
                 UnityEngine.Object.DestroyImmediate(cameraObject);
                 RenderTexture.ReleaseTemporary(target);
+            }
+        }
+
+        [Test]
+        public void TaoJiCanBoardTheReceiverVesselWithoutPlayingThePlayersRudderScene()
+        {
+            var root = new GameObject("M07 Tao Ji receiver vessel");
+            Dictionary<string, int> values = SeedVerifiedM06(
+                M06RescuePlan.CargoCover, receiverVesselReadyBerths: 3);
+            Func<string, int> read = Reader(values);
+            Action<string, int> write = (key, value) => values[key] = value;
+            M07ExtractionNightView view = null;
+            try
+            {
+                Assert.That(M07ExtractionNightSession.TryCreateFromSavedFacts(
+                    read, out M07ExtractionNightSession session), Is.True);
+                view = OpenSessionView(root.transform, session, read, write, taoJiRescued: true);
+                AdvanceToDockRollCall(view);
+                ReadCurrentDialogue(view);
+
+                Assert.That(view.TaoJiVesselButton.gameObject.activeInHierarchy, Is.True);
+                Assert.That(view.SelectedTaoJiVesselAssignment,
+                    Is.EqualTo(M07TaoJiVesselAssignment.PlayerVessel));
+                view.TaoJiVesselButton.onClick.Invoke();
+                Assert.That(view.SelectedTaoJiVesselAssignment,
+                    Is.EqualTo(M07TaoJiVesselAssignment.ReceiverVessel));
+
+                ReadCurrentDialogue(view);
+                view.LiangStayButton.onClick.Invoke();
+                Assert.That(session.Stage, Is.EqualTo(M07ExtractionStage.ReturnVoyage));
+                Assert.That(session.TaoJiRescued, Is.True);
+                Assert.That(session.TaoJiAboard, Is.False);
+                Assert.That(session.TaoJiVesselAssignment,
+                    Is.EqualTo(M07TaoJiVesselAssignment.ReceiverVessel));
+                Assert.That(M07ExtractionFacts.ReturnVoyageOutcomeFor(
+                    session.CompletedRecord.Value),
+                    Is.EqualTo(M07ReturnVoyageOutcome.PlayedWithTaoJiOnReceiverVessel));
+            }
+            finally
+            {
+                view?.Dispose();
+                UnityEngine.Object.DestroyImmediate(root);
             }
         }
     }

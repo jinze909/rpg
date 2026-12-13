@@ -16,7 +16,9 @@ namespace Rpg.Tests.Editor
         private static void SeedM07(
             Dictionary<string, int> values,
             bool taoJiRescued,
-            bool recordReturnVoyage = true)
+            bool recordReturnVoyage = true,
+            M07TaoJiVesselAssignment? taoJiVesselAssignment = null,
+            int receiverVesselReadyBerths = 0)
         {
             Action<string, int> write = (key, value) => values[key] = value;
             Func<string, int> read = Reader(values);
@@ -36,7 +38,8 @@ namespace Rpg.Tests.Editor
             Assert.That(FogListeningFacts.TryRecord(fog, write), Is.True);
 
             Assert.That(M05LandingFacts.TryRecord(
-                new M05LandingReport(3, 10, true, true), read, write), Is.True);
+                new M05LandingReport(3, 10, true, true,
+                    receiverVesselReadyBerths), read, write), Is.True);
             Assert.That(M06RescuePlanFacts.TryRecord(
                 new M06ReunionRecord(
                     M06RescuePlan.OfficialHandover,
@@ -55,7 +58,8 @@ namespace Rpg.Tests.Editor
                     M07LedgerState.Preserved,
                     M07LiangChoice.StayOnIsland,
                     M07YidaChoice.HandToInspector,
-                    taoJiRescued: taoJiRescued),
+                    taoJiRescued: taoJiRescued,
+                    taoJiVesselAssignment: taoJiVesselAssignment),
                 read, write), Is.True);
             if (recordReturnVoyage)
                 Assert.That(M07ExtractionFacts.TryRecordReturnVoyage(read, write), Is.True);
@@ -197,6 +201,32 @@ namespace Rpg.Tests.Editor
                     $"TryRead marker={invalidMarker}");
                 Assert.That(invalidRead, Is.Null, $"TryRead marker={invalidMarker}");
             }
+        }
+
+        [Test]
+        public void HomecomingAlsoAcceptsTaoJiReturningOnTheReceiverVessel()
+        {
+            var values = new Dictionary<string, int>();
+            SeedM07(values, taoJiRescued: true, recordReturnVoyage: false,
+                taoJiVesselAssignment: M07TaoJiVesselAssignment.ReceiverVessel,
+                receiverVesselReadyBerths: 3);
+            Func<string, int> read = Reader(values);
+            Action<string, int> write = (key, value) => values[key] = value;
+
+            Assert.That(M07ExtractionFacts.TryRecordReturnVoyage(read, write), Is.True);
+            Assert.That(read(M07ExtractionFacts.ReturnVoyageKey),
+                Is.EqualTo((int)M07ReturnVoyageOutcome.PlayedWithTaoJiOnReceiverVessel));
+            Assert.That(ST06TaoJiHomecomingSession.TryCreateFromSavedFacts(
+                read, out ST06TaoJiHomecomingSession session), Is.True);
+            Assert.That(session, Is.Not.Null);
+
+            var record = new ST06HomecomingRecord(
+                ST06ChairResolution.RefundAndRebuild, false, true, false,
+                ST06LetterStatus.NotSent, false);
+            Assert.That(ST06TaoJiHomecomingFacts.TryRecord(record, read, write), Is.True);
+            Assert.That(ST06TaoJiHomecomingFacts.TryRead(read,
+                out ST06HomecomingRecord? saved), Is.True);
+            Assert.That(saved.HasValue, Is.True);
         }
     }
 }

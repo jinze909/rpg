@@ -60,11 +60,15 @@ namespace Rpg.Runtime
         public M07ExtractionRecord? CompletedRecord { get; private set; }
         /// <summary>Current page of the voyage home (CastOff before it starts).</summary>
         public M07ReturnVoyagePage VoyagePage { get; private set; } = M07ReturnVoyagePage.CastOff;
-        /// <summary>
-        /// Tao Ji is aboard the voyage home exactly when the committed roll
-        /// call rescued her (the saved record, not the live scene callback).
-        /// </summary>
-        public bool TaoJiAboard => CompletedRecord.HasValue && CompletedRecord.Value.TaoJiRescued;
+        /// <summary>True only when Tao Ji is on the player's actual return vessel.</summary>
+        public bool TaoJiAboard => CompletedRecord.HasValue &&
+            CompletedRecord.Value.TaoJiRescued &&
+            CompletedRecord.Value.TaoJiVesselAssignment == M07TaoJiVesselAssignment.PlayerVessel;
+        public bool TaoJiRescued => CompletedRecord.HasValue && CompletedRecord.Value.TaoJiRescued;
+        public M07TaoJiVesselAssignment TaoJiVesselAssignment =>
+            CompletedRecord.HasValue
+                ? CompletedRecord.Value.TaoJiVesselAssignment
+                : M07TaoJiVesselAssignment.NotBoarded;
         /// <summary>
         /// A Yuan sails the boat home: true when this session was loaded from
         /// saves with a readable M05 landing (authored previews leave it false).
@@ -252,7 +256,8 @@ namespace Rpg.Runtime
             M07YidaChoice yidaChoice,
             bool taoJiRescued,
             Func<string, int> getInt,
-            Action<string, int> setInt)
+            Action<string, int> setInt,
+            M07TaoJiVesselAssignment? taoJiVesselAssignment = null)
         {
             EnsureStage(M07ExtractionStage.DockRollCall);
             if (!Enum.IsDefined(typeof(M07LiangChoice), liangChoice))
@@ -270,7 +275,8 @@ namespace Rpg.Runtime
                 LedgerState.Value,
                 liangChoice,
                 yidaChoice,
-                taoJiRescued);
+                taoJiRescued,
+                taoJiVesselAssignment);
 
             if (getInt == null || setInt == null ||
                 !HasSameSavedVoyage(getInt) ||
@@ -378,7 +384,8 @@ namespace Rpg.Runtime
                 expected.LedgerState == persisted.LedgerState &&
                 expected.LiangChoice == persisted.LiangChoice &&
                 expected.YidaChoice == persisted.YidaChoice &&
-                expected.TaoJiRescued == persisted.TaoJiRescued;
+                expected.TaoJiRescued == persisted.TaoJiRescued &&
+                expected.TaoJiVesselAssignment == persisted.TaoJiVesselAssignment;
         }
 
         private void EnsureStage(M07ExtractionStage expected)

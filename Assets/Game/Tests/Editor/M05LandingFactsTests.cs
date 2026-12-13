@@ -437,5 +437,39 @@ namespace Rpg.Tests.Editor
             Assert.That(read, Is.Null);
             Assert.That(M05LandingFacts.TryResetForNewVisit(null), Is.False);
         }
+
+        [Test]
+        public void LandingPersistsSeparatePlayerAndReceiverVesselBerths()
+        {
+            var values = new Dictionary<string, int>();
+            SeedCompletedCrossing(values);
+            Func<string, int> read = Reader(values);
+            Action<string, int> write = (key, value) => values[key] = value;
+
+            var report = new M05LandingReport(3, 8, true, true, receiverVesselReadyBerths: 4);
+            Assert.That(M05LandingFacts.TryRecord(report, read, write), Is.True);
+            Assert.That(M05LandingFacts.TryRead(read, out M05LandingReport? saved), Is.True);
+            Assert.That(saved.HasValue, Is.True);
+            Assert.That(saved.Value.ReadyRescueBerths, Is.EqualTo(8));
+            Assert.That(saved.Value.ReceiverVesselReadyBerths, Is.EqualTo(4));
+            Assert.That(saved.Value.TotalReadyRescueBerths, Is.EqualTo(12));
+            Assert.That(saved.Value.HasUsableLandingCapacity, Is.True);
+        }
+
+        [Test]
+        public void ReceiverVesselCapacityStillRequiresTheTenderAndReceiverToBePresent()
+        {
+            var values = new Dictionary<string, int>();
+            SeedCompletedCrossing(values);
+            Func<string, int> read = Reader(values);
+            Action<string, int> write = (key, value) => values[key] = value;
+
+            Assert.That(M05LandingFacts.TryRecord(
+                new M05LandingReport(3, 0, false, true, receiverVesselReadyBerths: 4),
+                read, write), Is.False);
+            Assert.That(M05LandingFacts.TryRecord(
+                new M05LandingReport(3, 0, true, false, receiverVesselReadyBerths: 4),
+                read, write), Is.False);
+        }
     }
 }
