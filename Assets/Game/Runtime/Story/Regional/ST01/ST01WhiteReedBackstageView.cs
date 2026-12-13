@@ -273,9 +273,11 @@ namespace Rpg.Runtime
                     break;
 
                 case ST01WhiteReedPhase.ReadyToCommit:
-                    // The save was refused (the cast or the place is gone).
-                    // Nothing is claimed; reopening resumes from the start.
-                    body.text = (IsCurtainBeat(last) ? CurtainLine(last) + "\n" : string.Empty) + Rescue();
+                    // Saving now, or the save was refused (the cast or the
+                    // place is gone). Say plainly that nothing was kept;
+                    // reopening resumes from the start.
+                    body.text = (IsCurtainBeat(last) ? CurtainLine(last) + "\n" : string.Empty) + Rescue() +
+                        (submitting ? string.Empty : "\n" + T("not_kept"));
                     if (LeaveAfterReading != null && !submitting)
                         ShowChoice(0, T("back"));
                     break;

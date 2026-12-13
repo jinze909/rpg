@@ -752,8 +752,8 @@ namespace Rpg.Editor
             ("st01.white_reed.summary", "Laid side by side, they tell you two things. Liu Ling isn't coming back, and A Shao doesn't know it. And her mother's deposit has already written her into the troupe's books.", "三样东西摆在一起，你看出两件事：柳翎这一走就不回来了，阿芍还不知道；母亲收下的订金，已经把她写进了剧团的账。"),
             ("st01.white_reed.ask.liu_man", "Ask Liu Man about the extended run", "问柳蔓续演的事"),
             ("st01.white_reed.ask.liu_ling", "Ask Liu Ling about tonight", "问柳翎今晚的打算"),
-            ("st01.white_reed.liu_man", "Liu Man (watching the stage): \"I'm not holding my daughter back. I'm afraid that once she goes, the troupe falls apart. And I want to stage my own Umbrella Borrower, the whole thing, just once.\"", "柳蔓（看着戏台方向）：“我不是在拦女儿。我是怕她这一走，剧团就散了；而且我想把我自己写的《借伞人》完整排一次。”"),
-            ("st01.white_reed.liu_ling", "Liu Ling (gripping the Jingwan ticket): \"I'm not running. If I wait until Mother spends the whole deposit, I'm tied to this playbill for life. I want to choose before I'm made to.\"\nShe grips the ticket so hard its corners crumple.", "柳翎（攥着去镜湾的船票）：“我不是在逃。要是我等娘把续演订金全花下去，我就一辈子被绑在这张戏单上了。我想在被迫选择前先选。”\n她把船票攥得很紧，边角都皱了。"),
+            ("st01.white_reed.liu_man", "Liu Man glances toward the stage.\nLiu Man: \"I'm not holding my daughter back. I'm afraid that once she goes, the troupe falls apart. And I want to stage my own Umbrella Borrower, the whole thing, just once.\"", "柳蔓朝戏台方向看了一眼。\n柳蔓：“我不是在拦女儿。我是怕她这一走，剧团就散了；而且我想把我自己写的《借伞人》完整排一次。”"),
+            ("st01.white_reed.liu_ling", "Liu Ling: \"I'm not running. If I wait until Mother spends the whole deposit, I'm tied to this playbill for life. I want to choose before I'm made to.\"\nShe grips the Jingwan ticket so hard its corners crumple.", "柳翎：“我不是在逃。要是我等娘把续演订金全花下去，我就一辈子被绑在这张戏单上了。我想在被迫选择前先选。”\n她把船票攥得很紧，边角都皱了。"),
             ("st01.white_reed.choice.body", "Talk it out: the ticket, the deposit and the stand-in, laid out before her mother and A Shao.\nStage it: leave the letter, keep her mother and A Shao in the dark, slip away by water after the show. The troupe eats the lost deposit and the missed nights.", "摊开谈：船票、订金和替角安排，当着母亲和阿芍说清。\n假绑架：留信，瞒着母亲和阿芍，演完走水路；失约的订金和误工由剧团先担。"),
             ("st01.white_reed.choice.talk", "Urge her to talk it out", "劝她摊开谈"),
             ("st01.white_reed.choice.staged", "Help stage the kidnapping", "帮她布置假绑架"),
@@ -774,6 +774,7 @@ namespace Rpg.Editor
             ("st01.white_reed.ending.staged", "As the house empties, A Shao finds the ransom note and pulls you aside.\nA Shao: \"She was just picking up half a line for me. So who's taken her?\"\nLiu Ling is already out the back door, running for the boat. A Shao can keep her secret. The lost deposit, and everything kept from them, still has to be paid for.", "散场时阿芍看见那封勒索信，把你拉到一旁。\n阿芍：“她刚还替我接了半句，到底谁把她带走了？”\n柳翎已经从后门去赶船。阿芍可以替她守口，亏掉的订金和被瞒住的事还是要算。"),
             ("st01.white_reed.ending.boat", "The boat for Jingwan leaves before dawn.", "去镜湾的船天亮前开。"),
             ("st01.white_reed.back", "Back to White Reed Plain", "回到白苇平原"),
+            ("st01.white_reed.not_kept", "Nothing from tonight was kept.", "这一晚没有记下来。"),
         };
 
         public static void Prepare()

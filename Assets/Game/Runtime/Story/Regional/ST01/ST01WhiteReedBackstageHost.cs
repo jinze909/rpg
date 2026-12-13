@@ -4,11 +4,13 @@ using UnityEngine;
 namespace Rpg.Runtime
 {
     /// <summary>
-    /// Scene integration for ST-01 White Reed. The level supplies live
+    /// Scene integration for ST-01 White Reed. The level supplies
     /// cast/location presence; <see cref="TryOpen(Transform)"/> attaches the
     /// backstage view, which calls session methods only on real player
-    /// interactions. Revalidates physical presence at save time, not just at
-    /// opening. <see cref="TryOpen()"/> opens a session without any UI.
+    /// interactions. Presence is checked again at save time, not just at
+    /// opening. On the campaign road the cast are static PLACEHOLDER sprites
+    /// standing by the stage, so their presence reduces to the player being
+    /// at the troupe stop. <see cref="TryOpen()"/> opens a session without any UI.
     /// </summary>
     public sealed class ST01WhiteReedBackstageHost : IDisposable
     {

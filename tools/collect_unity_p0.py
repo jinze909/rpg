@@ -80,11 +80,13 @@ CAMPAIGN_MAP_FRAMES = tuple(
     ("campaign-rc01-chen-yan-consent-zh.png", 960, 540),
     ("campaign-rc01-farewell-zh.png", 960, 540),
     ("campaign-st01-backstage-door-zh.png", 960, 540),
+    ("campaign-st01-backstage-door-en.png", 960, 540),
     ("campaign-st01-drafts-zh.png", 960, 540),
     ("campaign-st01-departure-zh.png", 960, 540),
     ("campaign-st01-departure-en.png", 960, 540),
     ("campaign-st01-curtain-zh.png", 960, 540),
     ("campaign-st01-farewell-zh.png", 960, 540),
+    ("campaign-st01-farewell-en.png", 960, 540),
 )
 PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
 

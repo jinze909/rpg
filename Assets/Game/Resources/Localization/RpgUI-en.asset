@@ -3239,11 +3239,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955268139
-    m_Localized: "Liu Man (watching the stage): \"I'm not holding my daughter back. I'm afraid that once she goes, the troupe falls apart. And I want to stage my own Umbrella Borrower, the whole thing, just once.\""
+    m_Localized: "Liu Man glances toward the stage.\nLiu Man: \"I'm not holding my daughter back. I'm afraid that once she goes, the troupe falls apart. And I want to stage my own Umbrella Borrower, the whole thing, just once.\""
     m_Metadata:
       m_Items: []
   - m_Id: 94572955268140
-    m_Localized: "Liu Ling (gripping the Jingwan ticket): \"I'm not running. If I wait until Mother spends the whole deposit, I'm tied to this playbill for life. I want to choose before I'm made to.\"\nShe grips the ticket so hard its corners crumple."
+    m_Localized: "Liu Ling: \"I'm not running. If I wait until Mother spends the whole deposit, I'm tied to this playbill for life. I want to choose before I'm made to.\"\nShe grips the Jingwan ticket so hard its corners crumple."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955268141
@@ -3327,6 +3327,10 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955268161
+    m_Localized: "Nothing from tonight was kept."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268162
     m_Localized: "Try the flatbread"
     m_Metadata:
       m_Items: []

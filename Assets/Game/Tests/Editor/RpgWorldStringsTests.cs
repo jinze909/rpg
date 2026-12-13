@@ -499,6 +499,7 @@ namespace Rpg.Tests.Editor
             "st01.white_reed.ending.staged",
             "st01.white_reed.ending.boat",
             "st01.white_reed.back",
+            "st01.white_reed.not_kept",
         };
 
         [Test]

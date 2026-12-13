@@ -3324,6 +3324,10 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955268161
+    m_Key: st01.white_reed.not_kept
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268162
     m_Key: rc01.white_reed.map_label
     m_Metadata:
       m_Items: []

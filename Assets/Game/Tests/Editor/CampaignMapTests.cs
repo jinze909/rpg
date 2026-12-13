@@ -363,17 +363,14 @@ namespace Rpg.Tests.Editor
                 Assert.That(hud.InvestigateButton.gameObject.activeSelf, Is.False);
                 Assert.That(route.AtWhiteReedTroupe, Is.False);
                 // South bridge, then up the plain to the stage door.
-                map.ProcessInputFrame(new RpgMapInputFrame { Move = Vector2.down }, 0.5f);
+                WalkUntil(map, new RpgMapInputFrame { Move = Vector2.down },
+                    () => route.Position.y <= 15.6f, 2f);
                 var west = new RpgMapInputFrame { Move = Vector2.left };
-                map.ProcessInputFrame(west, 4f);
-                map.ProcessInputFrame(west, 1.5f);
-                Assert.That(route.Position.x, Is.EqualTo(21.5f).Within(0.01f), route.Position.ToString());
-                var up = new RpgMapInputFrame { Move = Vector2.up };
-                map.ProcessInputFrame(up, 1f);
+                WalkUntil(map, west, () => route.Position.x <= 22f, 8f);
                 Assert.That(route.AtWhiteReedTroupe, Is.False, "The road below the door is not backstage.");
                 Assert.That(hud.InvestigateButton.gameObject.activeSelf, Is.False);
-                map.ProcessInputFrame(up, 0.5f);
-                Assert.That(route.AtWhiteReedTroupe, Is.True, route.Position.ToString());
+                WalkUntil(map, new RpgMapInputFrame { Move = Vector2.up }, () => route.AtWhiteReedTroupe, 3f);
+                Assert.That(route.Position.y, Is.GreaterThan(23f), "The prompt appears only inside the alcove.");
                 Assert.That(route.AtFerry, Is.False);
                 Assert.That(hud.InvestigateButton.isActiveAndEnabled, Is.True);
                 Assert.That(stopLabel.text, Does.StartWith("溜进戏班后台"));
@@ -381,6 +378,11 @@ namespace Rpg.Tests.Editor
                 hud.LayoutForViewportAspect(16f / 9f);
                 hud.WorldCamera.Render();
                 RpgFrameCapture.CaptureOverlayCanvasAt(hud.Canvas, "campaign-st01-backstage-door-zh", 960, 540);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                Assert.That(stopLabel.text, Does.StartWith("Slip backstage"));
+                hud.WorldCamera.Render();
+                RpgFrameCapture.CaptureOverlayCanvasAt(hud.Canvas, "campaign-st01-backstage-door-en", 960, 540);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
 
                 map.ProcessInputFrame(new RpgMapInputFrame { InteractPressed = true }, 0.016f);
                 Assert.That(entry.ActiveMode, Is.EqualTo(ReturnCampaignEntryMode.RegionalStory));
@@ -437,6 +439,12 @@ namespace Rpg.Tests.Editor
                 view.Pager.FinishAll();
                 Assert.That(view.Body.text, Does.Contain("先给我个准话").And.Contain("去镜湾的船天亮前开"));
                 RpgFrameCapture.CaptureOverlayCanvasAt(storyCanvas, "campaign-st01-farewell-zh", 960, 540);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                view.Pager.FinishAll();
+                Assert.That(view.Body.text, Does.Contain("tell me straight first")
+                    .And.Contain("The boat for Jingwan leaves before dawn."));
+                RpgFrameCapture.CaptureOverlayCanvasAt(storyCanvas, "campaign-st01-farewell-en", 960, 540);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                 ReadThenChoose(view, view.BackToPlainButton);
                 yield return null;
                 Assert.That(entry.ActiveMode, Is.EqualTo(ReturnCampaignEntryMode.CampaignMap));
@@ -461,6 +469,18 @@ namespace Rpg.Tests.Editor
                 Object.Destroy(root);
                 RpgUiLocalization.SetLanguage(language);
             }
+        }
+
+        // Walk in small steps until the road says we are there, so the test
+        // follows the map's real walkable tiles rather than fixed timings.
+        private static void WalkUntil(RpgMapPlayModeController map, RpgMapInputFrame frame,
+            System.Func<bool> done, float maxSeconds, float dt = 1f / 30f)
+        {
+            int steps = Mathf.CeilToInt(maxSeconds / dt);
+            for (int i = 0; i < steps && !done(); i++)
+                map.ProcessInputFrame(frame, dt);
+            Assert.That(done(), Is.True,
+                $"Walking {frame.Move} for up to {maxSeconds}s stopped at {map.CampaignRoute.Position}.");
         }
 
         private static void ReadThenChoose(ST01WhiteReedBackstageView view, Button choice)

@@ -166,6 +166,29 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void RefusedSaveSaysNothingWasKept()
+        {
+            var facts = new Facts();
+            bool atStop = true;
+            using var host = new ST01WhiteReedBackstageHost(() => atStop, () => true, () => true, () => true,
+                facts.Read, facts.Write);
+            Assert.That(host.TryOpen(root.transform), Is.True);
+            var view = host.ActiveView;
+            int left = 0;
+            view.LeaveAfterReading = () => left++;
+            ReachChoice(view, liuManFirst: true);
+            Choose(view, view.TalkItOutButton);
+            atStop = false;
+            PlayCurtain(view);
+            Assert.That(view.Session.Phase, Is.EqualTo(ST01WhiteReedPhase.ReadyToCommit));
+            Assert.That(facts.Writes, Is.Empty);
+            view.Pager.FinishAll();
+            Assert.That(view.Body.text, Does.Contain("这一晚没有记下来"));
+            Choose(view, view.BackToPlainButton);
+            Assert.That(left, Is.EqualTo(1));
+        }
+
+        [Test]
         public void HalfSavedChoiceLocksTheOtherOption()
         {
             var facts = new Facts();
