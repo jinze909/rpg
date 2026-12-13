@@ -403,9 +403,12 @@ namespace Rpg.Tests.Editor
             Assert.That(M08WorkshopDepositFacts.HasOrphanedDownstreamFacts(read), Is.True);
 
             values[M09BerthTableFacts.ShipwrightFeePaidInWorldArrivalKey] = arrival;
-            values[M08FirstWorldNoticeFacts.ShenDivisionKey] = (int)M08ShenDivision.ContinueTogether;
+            values[M08FirstWorldNoticeFacts.ShenDivisionKey] = 0;
+            values[M08FirstWorldNoticeFacts.ConfirmedKey] = 0;
             Assert.That(M09BerthTableFacts.TryReadShipwrightFeePaidInWorld(read, out _), Is.False);
             Assert.That(M09BerthTableFacts.HasOrphanedShipwrightFeeFacts(read), Is.True);
+            Assert.That(M08WorkshopDepositFacts.HasOrphanedDownstreamFacts(read), Is.True,
+                "A stale fee proof must block a fresh workshop deposit.");
 
             Assert.That(M09BerthTableFacts.TryResetForNewVoyage(write), Is.True);
             Assert.That(read(M09BerthTableFacts.ShipwrightFeePaidInWorldKey), Is.Zero);

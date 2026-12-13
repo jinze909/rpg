@@ -146,11 +146,7 @@ namespace Rpg.Runtime
             !IsDisposed && quayDayArrival.HasValue &&
             getInt(M05LandingFacts.ArrivalSequenceKey) == quayDayArrival.Value;
 
-        /// <summary>
-        /// The player sat down with Qi Que at her warehouse door, by day,
-        /// after the notice, in this arrival, and that scene still holds the
-        /// live town (ReturnMidgameFlowContext.AtSecondBatchTable).
-        /// </summary>
+        /// <summary>True while a split-route arrival still needs the shipwright's quoted fee.</summary>
         private static bool IsShipwrightFeePathPending(Func<string, int> read, Func<bool> openFee)
         {
             return openFee != null &&
@@ -187,6 +183,11 @@ namespace Rpg.Runtime
             }
         }
 
+        /// <summary>
+        /// The player sat down with Qi Que at her warehouse door, by day,
+        /// after the notice, in this arrival, and that scene still holds the
+        /// live town (ReturnMidgameFlowContext.AtSecondBatchTable).
+        /// </summary>
         public bool AtSecondBatchTable
         {
             get
@@ -258,9 +259,10 @@ namespace Rpg.Runtime
         /// Null when the voyage has no arrival or the town assets are
         /// missing; the owner then goes on without the town.
         /// With noticeAlreadyRead (a Continue after the notice, before the
-        /// M09 table) the walk starts at once, by day, with Qi Que at her
-        /// door; openBerthTable opens the table when the player reaches her
-        /// (without it, she offers nothing).
+        /// M09 table) the walk starts by day. On SplitPaths, an unpaid
+        /// shipwright quote is settled at the notice board first; otherwise
+        /// Qi Que is the next stop. openShipwrightFee owns that quote card,
+        /// while openBerthTable opens the table at her door.
         /// </summary>
         public static M08LinchaoNightTown Begin(Transform parent, Func<string, int> getInt,
             Func<bool> dockTruthOpenable, Func<bool> openDockTruth, Func<bool> openNotice, bool holdAsBackdrop,

@@ -587,9 +587,6 @@ namespace Rpg.Runtime
 
         private void TickNightTown()
         {
-            if (nightTown.IsDisposed)
-        private void TickNightTown()
-        {
             if (shipwrightFeeCard != null && shipwrightFeeCard.IsDisposed)
                 shipwrightFeeCard = null;
             if (nightTown.IsDisposed)

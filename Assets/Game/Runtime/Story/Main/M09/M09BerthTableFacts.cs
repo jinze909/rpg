@@ -297,12 +297,6 @@ namespace Rpg.Runtime
         }
 
         /// <summary>
-        /// Reads Ruiya's settled outcome beside a verified, confirmed table.
-        /// Returns false when there is no valid table (or the outcome is
-        /// corrupt); otherwise true, with a null outcome while the east-shore
-        /// crossing has not settled it yet.
-        /// </summary>
-        /// <summary>
         /// Reads the live-world proof that the player settled the shipwright's
         /// quoted fee during this arrival. Zero/zero means no quote has been
         /// settled; an arrival-only write is a retryable interrupted commit.
@@ -373,6 +367,12 @@ namespace Rpg.Runtime
             return !TryReadShipwrightFeePaidInWorld(getInt, out _);
         }
 
+        /// <summary>
+        /// Reads Ruiya's settled outcome beside a verified, confirmed table.
+        /// Returns false when there is no valid table (or the outcome is
+        /// corrupt); otherwise true, with a null outcome while the east-shore
+        /// crossing has not settled it yet.
+        /// </summary>
         public static bool TryReadRuiyaOutcome(Func<string, int> getInt,
             out M09RuiyaOutcome? outcome)
         {
