@@ -243,7 +243,7 @@ namespace Rpg.Runtime
                 return;
             }
 
-            bool active = party.BattleInProgress && party.RoleEncounter == null &&
+            bool active = party.BattleInProgress && !EchoWellOrkParty.HasRoleEncounter(party) &&
                 !WhitewaterDefenseEncounter.OwnsBattlePresentation(party);
             if (active && battleRefused)
                 return;

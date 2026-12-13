@@ -42,7 +42,8 @@ namespace Rpg.Runtime
         public const int OnLocationMinTextSize = 14;
         /// <summary>Body text size on location, in both languages.</summary>
         public const int OnLocationTextSize = 17;
-        public const int OnLocationPortraitTextSize = 24;
+        // At 320px the reference canvas is displayed at one third scale.
+        public const int OnLocationPortraitTextSize = 30;
         private const float NarrowPortraitAspect = 0.60f;
         private const float PortraitChoiceHeight = 96f;
         private const float PortraitChoiceSpacing = 10f;

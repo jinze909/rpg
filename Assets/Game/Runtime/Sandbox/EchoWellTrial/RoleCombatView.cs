@@ -244,7 +244,9 @@ namespace Rpg.Runtime
                 (float)Mathf.Max(1, Screen.width) / Mathf.Max(1, Screen.height));
             float rowScale = Mathf.Lerp(1f, 2f, portrait);
             top.sizeDelta = new Vector2(width, 86f * rowScale);
-            bottom.sizeDelta = new Vector2(width, 140f * rowScale);
+            // Leave one additional wrapped feedback line in the phone HUD.
+            // The three allies, command buttons and landscape geometry stay anchored.
+            bottom.sizeDelta = new Vector2(width, (140f + 26f * portrait) * rowScale);
             top.anchoredPosition = new Vector2(0, -10);
             bottom.anchoredPosition = new Vector2(0, 10);
             foreach (RectTransform child in top)
@@ -276,10 +278,10 @@ namespace Rpg.Runtime
                     buttonRect.sizeDelta = new Vector2(slotWidth, 38f * rowScale);
                 }
             }
-            exchange.rectTransform.anchoredPosition = new Vector2(0, 119f * rowScale);
-            exchange.rectTransform.sizeDelta = new Vector2(width - 18, 33f * rowScale);
+            exchange.rectTransform.anchoredPosition = new Vector2(0, (119f + 13f * portrait) * rowScale);
+            exchange.rectTransform.sizeDelta = new Vector2(width - 18, (33f + 25f * portrait) * rowScale);
             ScaleHudFont(threat, 18, rowScale);
-            ScaleHudFont(exchange, 15, rowScale);
+            ScaleHudFont(exchange, Mathf.RoundToInt(15f + 6f * portrait), rowScale);
             foreach (var card in cards)
                 ScaleHudFont(card, 15, rowScale);
             // Existing caption insets stay attached to their taller buttons.
