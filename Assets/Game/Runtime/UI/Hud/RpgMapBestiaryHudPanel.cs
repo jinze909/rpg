@@ -361,9 +361,9 @@ namespace Rpg.Runtime
                 string site = RpgWorldLandmarkCatalog.TryGetMarker(layout.Spec.MapId, d.MarkerId, out RpgMapLandmarkMarker marker)
                     ? "｜坐标 " + marker.Tile.x + "," + marker.Tile.y
                     : string.Empty;
-                string label = "[" + GetTierLabelZh(d.Profile.Tier) + "] " + d.Profile.EnemyNameZh +
-                               "｜弱点：" + d.Profile.WeaknessHintZh +
-                               "\n推荐补给：" + supplyName + "（持有 " + ownedSupply + "）" + site;
+                string title = "[" + GetTierLabelZh(d.Profile.Tier) + "] " + d.Profile.EnemyNameZh;
+                string detail = "弱点：" + d.Profile.WeaknessHintZh +
+                                "｜推荐补给：" + supplyName + "（持有 " + ownedSupply + "）" + site;
                 string btnLabel = d.IsStudied ? "已收录" : "研读（+" + d.Profile.CodexStudySilverBonus + "盐银）";
 
                 string capturedMarkerId = d.MarkerId;
@@ -372,7 +372,8 @@ namespace Rpg.Runtime
                     i,
                     rowHeight,
                     spacing,
-                    label,
+                    title,
+                    detail,
                     btnLabel,
                     !d.IsStudied,
                     () => HandleStudyClicked(capturedMarkerId));
@@ -443,7 +444,8 @@ namespace Rpg.Runtime
             int index,
             float height,
             float spacing,
-            string label,
+            string title,
+            string detail,
             string buttonLabel,
             bool interactable,
             Action onClick)
@@ -456,19 +458,33 @@ namespace Rpg.Runtime
             rect.pivot = new Vector2(0.5f, 1f);
             rect.anchoredPosition = new Vector2(0f, -(index * (height + spacing)));
             rect.sizeDelta = new Vector2(0f, height);
-            rowGo.GetComponent<Image>().color = new Color(0.13f, 0.14f, 0.18f, 0.88f);
+            var rowImage = rowGo.GetComponent<Image>();
+            rowImage.color = new Color(0.13f, 0.14f, 0.18f, 0.88f);
+            rowImage.raycastTarget = false;
 
-            Vector2 labelAnchorMin = _isNarrowPortraitLayout ? new Vector2(0.025f, 0.06f) : new Vector2(0.02f, 0.02f);
-            Vector2 labelAnchorMax = _isNarrowPortraitLayout ? new Vector2(0.73f, 0.94f) : new Vector2(0.78f, 0.98f);
-            int labelFontSize = _isNarrowPortraitLayout ? 22 : 16;
+            Vector2 titleAnchorMin = _isNarrowPortraitLayout ? new Vector2(0.025f, 0.54f) : new Vector2(0.02f, 0.54f);
+            Vector2 titleAnchorMax = _isNarrowPortraitLayout ? new Vector2(0.73f, 0.96f) : new Vector2(0.78f, 0.96f);
+            Vector2 detailAnchorMin = _isNarrowPortraitLayout ? new Vector2(0.025f, 0.04f) : new Vector2(0.02f, 0.04f);
+            Vector2 detailAnchorMax = _isNarrowPortraitLayout ? new Vector2(0.73f, 0.50f) : new Vector2(0.78f, 0.50f);
+            int titleFontSize = _isNarrowPortraitLayout ? 32 : 18;
+            int detailFontSize = _isNarrowPortraitLayout ? 24 : 16;
 
-            Text text = CreateText(
+            Text titleText = CreateText(
                 rowGo.transform,
-                "Label",
-                labelAnchorMin, labelAnchorMax,
-                _font, labelFontSize, TextAnchor.MiddleLeft,
-                Color.white);
-            text.text = label;
+                "Title",
+                titleAnchorMin, titleAnchorMax,
+                _font, titleFontSize, TextAnchor.MiddleLeft,
+                RpgUiTheme.CardAccentColor);
+            titleText.fontStyle = FontStyle.Bold;
+            titleText.text = title;
+
+            Text detailText = CreateText(
+                rowGo.transform,
+                "Detail",
+                detailAnchorMin, detailAnchorMax,
+                _font, detailFontSize, TextAnchor.MiddleLeft,
+                RpgUiTheme.CardInkColor);
+            detailText.text = detail;
 
             Vector2 btnAnchorMin = _isNarrowPortraitLayout ? new Vector2(0.75f, 0.16f) : new Vector2(0.80f, 0.10f);
             Vector2 btnAnchorMax = _isNarrowPortraitLayout ? new Vector2(0.975f, 0.84f) : new Vector2(0.98f, 0.90f);

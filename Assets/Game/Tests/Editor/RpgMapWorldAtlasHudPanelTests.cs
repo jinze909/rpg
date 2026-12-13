@@ -1,6 +1,8 @@
 using NUnit.Framework;
 using Rpg.Runtime;
 using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.UI;
 
 namespace Rpg.Tests.Editor
 {
@@ -331,23 +333,48 @@ namespace Rpg.Tests.Editor
                 Assert.AreEqual(position, facade.Session.Host.PlayerPosition, "Open Atlas must block movement.");
                 atlas.LayoutForViewportAspect(aspect);
                 controller.LayoutBottomHudForViewportAspect(aspect);
-                var opened = CaptureAtlasComposition(controller, camera, "map-atlas-composed-320x800-open");
+                var canvas = System.Array.Find(host.GetComponentsInChildren<Canvas>(),
+                    child => child.name == "MapAtlasHudPanel");
+                Assert.IsNotNull(canvas);
+                var close = canvas.transform.Find("AtlasModalBox/AtlasCloseButton").GetComponent<Button>();
+                var events = EventSystem.current ?? host.GetComponentInChildren<EventSystem>(true);
+                Assert.IsNotNull(events);
+                atlas.LayoutForViewportAspect(16f / 9f);
+                Assert.IsFalse(close.gameObject.activeInHierarchy, "Wide Atlas keeps its original controls.");
+                atlas.LayoutForViewportAspect(aspect);
+                Assert.IsTrue(close.gameObject.activeInHierarchy);
+                Assert.AreEqual(RpgUiLocalization.Get("action.back"), close.GetComponentInChildren<Text>().text);
+
+                var opened = CaptureAtlasComposition(controller, camera, "map-atlas-composed-320x800-open",
+                    projectedCanvas =>
+                    {
+                        Assert.AreSame(canvas, projectedCanvas);
+                        ClickCloseNearLowerRightEdge(projectedCanvas, camera, close, events);
+                    });
                 int changed = 0;
                 for (int i = 0; i < opened.Length; i++)
                     if (!opened[i].Equals(closed[i]))
                         changed++;
                 Assert.Greater(changed, 1000, "The composed frame must include the visible Atlas.");
+                Assert.IsTrue(atlas.IsVisible, "Pointer input is deferred until the routed frame.");
 
                 controller.ProcessInputFrame(new RpgMapInputFrame
                 {
-                    CloseModalPressed = true,
-                    Move = Vector2.right
+                    RequestedModalToggle = RpgMapModalKind.SaveSlots,
+                    Move = Vector2.right,
+                    InteractPressed = true,
+                    ReconPulsePressed = true
                 }, 0.25f);
                 Assert.IsFalse(atlas.IsVisible);
-                Assert.IsFalse(controller.MenuRouter.HasAnyModalOpen);
-                Assert.AreEqual(position, facade.Session.Host.PlayerPosition, "Closing frame must not leak movement.");
+                Assert.IsFalse(controller.MenuRouter.HasAnyModalOpen, "Closing must win over a competing modal toggle.");
+                Assert.AreEqual(position, facade.Session.Host.PlayerPosition, "Pointer closing frame must not leak movement.");
                 controller.LayoutBottomHudForViewportAspect(aspect);
                 CaptureAtlasComposition(controller, camera, "map-atlas-composed-320x800-dismissed");
+                Assert.IsTrue(controller.MenuRouter.OpenModal(RpgMapModalKind.WorldAtlas));
+                controller.ProcessInputFrame(default, 0.25f);
+                Assert.IsTrue(atlas.IsVisible, "A consumed pointer request must not survive a reopen.");
+                controller.ProcessInputFrame(new RpgMapInputFrame { CloseModalPressed = true }, 0.25f);
+                Assert.IsFalse(atlas.IsVisible, "Existing keyboard/gamepad close remains supported.");
                 Assert.AreEqual(RpgWorldMapId.EchoWell, facade.CurrentMapId);
                 Assert.IsFalse(controller.SaveSlotManager.InspectSlot(RpgMapSaveSlotId.AutoSave).IsOccupied);
             }
@@ -362,7 +389,32 @@ namespace Rpg.Tests.Editor
             }
         }
 
-        private static Color32[] CaptureAtlasComposition(RpgMapPlayModeController controller, Camera camera, string name)
+        private static void ClickCloseNearLowerRightEdge(Canvas canvas, Camera camera, Button close,
+            EventSystem events)
+        {
+            var raycaster = canvas.GetComponent<GraphicRaycaster>();
+            Assert.IsNotNull(raycaster);
+            var bounds = new Vector3[4];
+            ((RectTransform)close.transform).GetWorldCorners(bounds);
+            Vector3 bottomLeft = camera.WorldToScreenPoint(bounds[0]);
+            Vector3 topRight = camera.WorldToScreenPoint(bounds[2]);
+            Assert.GreaterOrEqual(topRight.x - bottomLeft.x, 44f);
+            Assert.GreaterOrEqual(topRight.y - bottomLeft.y, 44f);
+            var click = new PointerEventData(events)
+            {
+                button = PointerEventData.InputButton.Left,
+                position = new Vector2(topRight.x - 3f, bottomLeft.y + 3f)
+            };
+            var hits = new System.Collections.Generic.List<RaycastResult>();
+            raycaster.Raycast(click, hits);
+            Assert.IsNotEmpty(hits, "The projected edge must actually receive the ray.");
+            GameObject target = ExecuteEvents.GetEventHandler<IPointerClickHandler>(hits[0].gameObject);
+            Assert.AreSame(close.gameObject, target, "The first eligible edge hit must be the Atlas return button.");
+            Assert.IsTrue(ExecuteEvents.Execute(target, click, ExecuteEvents.pointerClickHandler));
+        }
+
+        private static Color32[] CaptureAtlasComposition(RpgMapPlayModeController controller, Camera camera,
+            string name, System.Action<Canvas> onProjectedAtlas = null)
         {
             // The headless editor does not provide a native player framebuffer.
             // Render the actual map camera and every active overlay together at
@@ -418,7 +470,13 @@ namespace Rpg.Tests.Editor
                             Assert.Less(canvas.sortingOrder, atlasCanvas.sortingOrder,
                                 "World HUD must not draw above the Atlas: " + canvas.name);
                 }
-                return ReadAtlasComposition(camera.targetTexture, name);
+                Color32[] rendered = ReadAtlasComposition(camera.targetTexture, name);
+                if (onProjectedAtlas != null)
+                {
+                    Assert.IsNotNull(atlasCanvas);
+                    onProjectedAtlas(atlasCanvas);
+                }
+                return rendered;
             }
             finally
             {
@@ -474,6 +532,14 @@ namespace Rpg.Tests.Editor
             Assert.GreaterOrEqual(rest.height * camera.targetTexture.height, 44f);
             Assert.Less(rest.yMax, header.yMin);
             Assert.Greater(rest.yMin, status.yMax);
+            var closeButton = (RectTransform)modal.Find("AtlasCloseButton");
+            Assert.IsTrue(closeButton.gameObject.activeInHierarchy);
+            var close = Project(closeButton);
+            Assert.GreaterOrEqual(close.width * camera.targetTexture.width, 44f);
+            Assert.GreaterOrEqual(close.height * camera.targetTexture.height, 44f);
+            Assert.Less(rest.xMax, close.xMin);
+            Assert.Less(close.yMax, header.yMin);
+            Assert.Greater(close.yMin, status.yMax);
 
             var rows = modal.Find("RegionRows");
             float previousBottom = 1f;

@@ -305,12 +305,11 @@ namespace Rpg.Runtime
             Font font = RpgUiLocalization.ResolveUiTextFont();
             heading.font = narrative.font = requestText.font =
                 stampText.font = leaveText.font = font;
-            heading.text = chinese ? "港务署前厅 · 亮着的灯" :
-                "HARBOR OFFICE · THE LIT WINDOW";
+            heading.text = RpgUiLocalization.Get("m02.missing_return.title");
             narrative.text = M02MissingReturnCopy.Description(review, chinese);
-            requestText.text = chinese ? "“把我登记为失踪归还。”" : "\"Register me as missing-return.\"";
-            stampText.text = chinese ? "看他批注、盖印" : "Watch him sign and stamp";
-            leaveText.text = chinese ? "离开港务署" : "Leave the harbor office";
+            requestText.text = RpgUiLocalization.Get("m02.missing_return.request");
+            stampText.text = RpgUiLocalization.Get("m02.missing_return.stamp");
+            leaveText.text = RpgUiLocalization.Get("m02.missing_return.leave");
             requestButton.gameObject.SetActive(!delivered &&
                 review.CanRequest && !review.Requested);
             stampButton.gameObject.SetActive(!delivered && review.CanStamp);

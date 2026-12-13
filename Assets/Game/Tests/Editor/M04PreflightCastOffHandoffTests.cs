@@ -672,9 +672,8 @@ namespace Rpg.Tests.Editor
                 AssertWharfHasTheOnlyCameraController(dock);
                 CaptureStoryGameView(owner.transform, "m04-live-wharf-gangway.png",
                     dock.PlayerPosition, "M04 wharf HUD", false);
-                // Same live arrival and HUD, no fabricated view or enlarged preview.
-                CaptureStoryGameView(owner.transform, "m04-live-wharf-gangway-320x800.png",
-                    dock.PlayerPosition, "M04 wharf HUD", false, 320, 800);
+                // Let the live URP/Cinemachine loop see the phone target before recording.
+                yield return CaptureNativePortraitWharf(owner.transform, dock.PlayerPosition);
 
                 yield return WalkAxis(input, keyboard, dock, Key.D, 28.25f);
                 yield return WalkAxis(input, keyboard, dock, Key.S, 9.75f);
@@ -1017,6 +1016,45 @@ namespace Rpg.Tests.Editor
         private static void CaptureM06GameView(Transform owner, string filename, Vector3 heroPosition) =>
             CaptureStoryGameView(owner, filename, heroPosition, "M06 ", true);
 
+        private static IEnumerator CaptureNativePortraitWharf(Transform owner, Vector3 heroPosition)
+        {
+            const int width = 320, height = 800;
+            Camera camera = Camera.main;
+            Assert.That(camera, Is.Not.Null);
+            Assert.That(camera.isActiveAndEnabled, Is.True);
+            RenderTexture previousTarget = camera.targetTexture;
+            float previousAspect = camera.aspect;
+            Rect previousRect = camera.rect;
+            RenderTexture target = RenderTexture.GetTemporary(width, height, 24, RenderTextureFormat.ARGB32);
+            int renderedFrames = 0;
+            void CountNativeFrame(UnityEngine.Rendering.ScriptableRenderContext context, Camera rendered)
+            {
+                if (rendered == camera && rendered.targetTexture == target)
+                    renderedFrames++;
+            }
+
+            try
+            {
+                camera.targetTexture = target;
+                camera.aspect = (float)width / height;
+                UnityEngine.Rendering.RenderPipelineManager.endCameraRendering += CountNativeFrame;
+                for (int i = 0; i < 12 && renderedFrames < 2; i++)
+                    yield return null;
+                Assert.That(renderedFrames, Is.GreaterThanOrEqualTo(2),
+                    "Use two real URP frames at phone size so the live Pixel Perfect and Cinemachine caches agree.");
+                CaptureStoryGameView(owner, "m04-live-wharf-gangway-320x800.png",
+                    heroPosition, "M04 wharf HUD", false, width, height);
+            }
+            finally
+            {
+                UnityEngine.Rendering.RenderPipelineManager.endCameraRendering -= CountNativeFrame;
+                camera.targetTexture = previousTarget;
+                camera.aspect = previousAspect;
+                camera.rect = previousRect;
+                RenderTexture.ReleaseTemporary(target);
+            }
+        }
+
         private static void CaptureStoryGameView(Transform owner, string filename, Vector3 heroPosition,
             string canvasPrefix, bool requireCameraRig, int width = 960, int height = 540)
         {
@@ -1058,11 +1096,9 @@ namespace Rpg.Tests.Editor
             RenderTexture previousActive = RenderTexture.active;
             bool portrait = width < height;
             var brain = camera.GetComponent<Unity.Cinemachine.CinemachineBrain>();
-            var previousBrainMode = brain != null ? brain.UpdateMethod : default;
-            bool ownsManualTick = false;
+
             RenderTexture target = RenderTexture.GetTemporary(width, height, 24, RenderTextureFormat.ARGB32);
             Texture2D frame = null;
-            byte[] portraitWorldPng = null;
 
             try
             {
@@ -1073,19 +1109,18 @@ namespace Rpg.Tests.Editor
                     Assert.That(rig?.FillsPortrait, Is.True,
                         "The runtime wharf rig must opt into true portrait world framing.");
                     Assert.That(brain, Is.Not.Null);
-                    // Cinemachine rejects external ticks while its usual frame loop owns the brain.
-                    // Only this synchronous evidence capture may hold manual mode.
-                    brain.UpdateMethod = Unity.Cinemachine.CinemachineBrain.UpdateMethods.ManualUpdate;
-                    ownsManualTick = true;
+                    Assert.That(brain.IsLiveChild(rig.VirtualCamera), Is.True,
+                        "The active wharf camera, not another virtual camera, must own the shot.");
                     rig.RefreshFraming();
-                    // Prime URP's target-size cache before Cinemachine samples the corrected lens.
-                    camera.Render();
-                    brain.ManualUpdate();
                     var pixelCamera = camera.GetComponent<UnityEngine.Rendering.Universal.PixelPerfectCamera>();
                     Assert.That(pixelCamera, Is.Not.Null);
                     Assert.That(pixelCamera.cropFrame,
                         Is.EqualTo(UnityEngine.Rendering.Universal.PixelPerfectCamera.CropFrame.None));
                     Assert.That(pixelCamera.refResolutionX, Is.EqualTo(144));
+                    Assert.That(pixelCamera.assetsPPU, Is.EqualTo(RpgCameraRig.PixelsPerUnit));
+                    TestContext.WriteLine($"M04 phone after live frames: assetsPPU={pixelCamera.assetsPPU}; " +
+                        $"URP zoom={pixelCamera.pixelRatio}; CM state lens={rig.VirtualCamera.State.Lens.OrthographicSize}; " +
+                        $"output lens={camera.orthographicSize}");
                 }
                 else if (rig?.VirtualCamera != null)
                 {
@@ -1108,9 +1143,13 @@ namespace Rpg.Tests.Editor
                     TestContext.WriteLine($"M04 native portrait {width}x{height}; host={Screen.width}x{Screen.height}; " +
                         $"URP zoom={pixelCamera.pixelRatio}; vcam lens={rig.VirtualCamera.Lens.OrthographicSize}; " +
                         $"rendered lens={camera.orthographicSize}; viewport={camera.pixelRect}; px/world={pixelsPerWorldUnit}");
+                    string evidenceFolder = Path.Combine("artifacts", "p0", "story");
+                    Directory.CreateDirectory(evidenceFolder);
+                    byte[] portraitWorldPng = frame.EncodeToPNG();
+                    File.WriteAllBytes(Path.Combine(evidenceFolder, Path.GetFileNameWithoutExtension(filename) + "-world.png"),
+                        portraitWorldPng);
                     Assert.That(pixelsPerWorldUnit, Is.EqualTo(integerZoom * RpgCameraRig.PixelsPerUnit).Within(0.5f),
                         "The wharf should show a 2× world view at 320×800, not a filled but over-zoomed 4× view.");
-                    portraitWorldPng = frame.EncodeToPNG();
                     int worldRows = 0;
                     for (int y = 0; y < height; y++)
                     {
@@ -1178,9 +1217,6 @@ namespace Rpg.Tests.Editor
                 string directory = Path.Combine("artifacts", "p0", "story");
                 Directory.CreateDirectory(directory);
                 string path = Path.Combine(directory, filename);
-                if (portraitWorldPng != null)
-                    File.WriteAllBytes(Path.Combine(directory, Path.GetFileNameWithoutExtension(filename) + "-world.png"),
-                        portraitWorldPng);
                 File.WriteAllBytes(path, frame.EncodeToPNG());
                 Assert.That(new FileInfo(path).Length, Is.GreaterThan(1024));
             }
@@ -1203,14 +1239,11 @@ namespace Rpg.Tests.Editor
                     camera.aspect = previousAspect;
                     camera.targetTexture = previousTarget;
                     camera.rect = previousRect;
-                    if (ownsManualTick && rig != null)
+                    if (portrait)
                         rig.RefreshFraming();
-                    // The brain resumes automatic updates on the next editor frame.
                 }
                 finally
                 {
-                    if (ownsManualTick && brain != null)
-                        brain.UpdateMethod = previousBrainMode;
                     RenderTexture.active = previousActive;
                     RenderTexture.ReleaseTemporary(target);
                     if (frame != null) UnityEngine.Object.Destroy(frame);
