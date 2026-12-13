@@ -4522,6 +4522,318 @@ MonoBehaviour:
     m_Localized: "No returnee has pressed a thumbprint to the list yet. Without one, not a single name can be carved."
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955268460
+    m_Localized: "The sun sinks a little at a time. The sea wind crosses the harbor; out on the water, the ferry is coming home. Lamps come on along the lanes one by one, from the far end of the dock all the way to the street behind you.\nYou're not ready to go in yet."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268461
+    m_Localized: "She pushes the wrench further into her belt.\nShen Li: \"I want to stand here a while longer. You?\"\nShe waits for you to answer."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268462
+    m_Localized: "Footsteps behind you. Shen Li. She hasn't come to watch the sea with you; she's come to settle things.\nShe calmly hands back something old of yours, mended.\nShen Li: \"It's fixed, and the account is clear. We go our own ways from here. The wind's strong at sea. Take care of yourself.\"\nShe turns and goes. The sun sinks a little at a time, and lamps come on along the lanes one by one."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268463
+    m_Localized: "She taps the wrench at her belt and gives you a sideways look.\nShen Li: \"You. You'd even pick which boat other people get on.\"\nShen Li: \"Next time, before you decide for someone, ask them what they want. ...Come on. Let's eat.\"\nShe walks two steps, stops, and waits for you."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268464
+    m_Localized: "Shen Li: \"All this way, you didn't live their lives for them. Everyone picked their own road. That's good.\"\nShen Li: \"...It's getting dark. Come home and eat. I saved you a chair.\"\nShe starts back toward the workshop, stops after two steps, and waits for you."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268465
+    m_Localized: "Footsteps behind you. Shen Li, wrench tucked in her belt, oil still on her hands.\nThe sun sinks a little at a time. Lamps come on along the lanes one by one, from the far end of the dock all the way to the street behind you.\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268466
+    m_Localized: "You stand there a long time.\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268467
+    m_Localized: "Evening. You step outside. The sun is low, and the sea has gone gold.\nYou walk to the stele. The old line is still there: \"The enemy burned the pontoon bridge. The Third Brigade held the bridgehead; all perished.\"\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268468
+    m_Localized: "Below it, a space was left for a line, but nothing was carved.\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268469
+    m_Localized: "Below it is one more line: They came back alive.\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268470
+    m_Localized: "Below it are the names their bearers agreed to leave, each beside a small Here.\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268471
+    m_Localized: "A letter from the River Lanterns.\nThe lock lanterns still burn at dusk. \"Come again when you can.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268472
+    m_Localized: "A letter from the River Lanterns, signed by Xie Zhi and Wen Sheng together.\nA customer took the joint bid to mean free repairs on anything. They refused together and kept to the written terms."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268473
+    m_Localized: "Two letters from the River Lanterns; Xie Zhi and Wen Sheng sign separately.\nEach writes about their own orders, and spells out exactly where subcontracting and repairs stop."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268474
+    m_Localized: "Word from the Third Squad; their later whereabouts remain unverified."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268475
+    m_Localized: "Word from the Third Squad in the mountains.\n\"We chose to keep smuggling along the mountain road. How much salt and grain moved afterward, and what each family received, needs its own reckoning.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268476
+    m_Localized: "A letter from Hao Lie.\n\"The Third Squad chose to enlist under Lu Jun. Where each person went after Huilan Pass still needs checking against their own choices.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268477
+    m_Localized: "A letter from the Third Squad.\n\"The pardon was agreed. Who came down and who accepted registration still need checking, one by one. Supplies for the miners' families still need arranging.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268478
+    m_Localized: "A letter from Jingwan."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268479
+    m_Localized: "An envelope from Jingwan, holding a temporary permit signed by Yi Lei.\nOn the back, in her hand: \"This lets them stay for now. But it is not a permanent household registration; that waits on a separate check.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268480
+    m_Localized: "A letter from Yi Lei.\n\"Shi Leng has returned to the mines to work off his debt. The family's place was never taken; it is still theirs. The old woman often sits by the window, listening to the sea.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268481
+    m_Localized: "From the shacks at Jingwan, a letter from Shi Leng.\n\"Not one drop of rain came through the roof this year. The old woman calls me Shi Leng now without even thinking about it.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268482
+    m_Localized: "Word from White Reed Ferry remains unverified."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268483
+    m_Localized: "The White Reed register records the choice of a new name.\nWhether the registration was approved or a letter was sent still needs checking."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268484
+    m_Localized: "An unsigned parcel from White Reed Ferry.\nInside are two scallion pancakes made with toasted salt."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268485
+    m_Localized: "From White Reed Ferry, a letter from Chen Yan.\n\"I chose to restore my living name. The old marriage registration and pension repayment still need checking. Whether Chen Wan wants to see me is hers to answer.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268486
+    m_Localized: "All the letters are read"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268487
+    m_Localized: "Read the River Lanterns letter"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268488
+    m_Localized: "Read the Third Squad's letter"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268489
+    m_Localized: "Read the letter from Jingwan"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268490
+    m_Localized: "Read the temporary permit"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268491
+    m_Localized: "Read Yi Lei's letter"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268492
+    m_Localized: "Read Shi Leng's letter"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268493
+    m_Localized: "Read White Reed message"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268494
+    m_Localized: "Read Chen Yan's letter"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268495
+    m_Localized: "Open White Reed parcel"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268496
+    m_Localized: "Back inside, the mail waits on the desk. You sit down and read it, one letter at a time."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268497
+    m_Localized: "Back inside. No letters have arrived yet. The register lies on the desk."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268498
+    m_Localized: "You open the register. On the pages that matter, there are new lines in different hands."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268499
+    m_Localized: " On Chen Yan's page, the writing is Lin Su's."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268500
+    m_Localized: " Beside some names it still says \"next time,\" the ink fresher than the rest."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268501
+    m_Localized: "You fold the letters one by one and set them back on the desk."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268502
+    m_Localized: "There are still unopened letters on the desk."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268503
+    m_Localized: "No letters have arrived yet."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268504
+    m_Localized: "A clear afternoon, some day after the memorial.\nNowhere you have to be, and no one waiting to fight you. You step out of your lodging and stand at the mouth of the lane a while, deciding which way to go.\nOn the dock, people unload cargo and mend nets. Outside the harbor office a line waits for wages, each person giving their name in turn. One man says his, glances back at the people behind him, and smiles, as if hearing his name spoken like that for the first time."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268505
+    m_Localized: "In West Lane, a row of quilts hangs over bamboo poles, the covers hot from the sun. The iron box sits on the windowsill.\nStanding on a stone bench, Xiaodou teaches a crowd of smaller children their lines, one at a time. They shout it all wrong. Xiaodou stamps her foot and teaches it again.\nOver at the harbor office there's still a line at the window, and beside every entry in the books is a space left for someone to check it."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268506
+    m_Localized: "Oulin's house is in the east lane, dried fish hanging by the door. There's a new lock on it; someone has chalked a \"3\" on the frame, then crossed it out.\nThe table inside is set with one extra bowl. Nobody has to lock this door from the outside anymore."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268507
+    m_Localized: "The warehouse door stands open on sacks and crates. On an old table lies a ledger, every page stamped with the company seal. The ink was mixed wrong; it comes out a purplish red.\nQi Que is out on the dock; the hired hand says that the day the seal was cut, the boss stared at that color half the night, then decided to keep it: the only one like it in the harbor, and nobody can forge it.\nUnder the table sits a small wooden crate full of the ugliest cups from every port."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268508
+    m_Localized: "The workshop sits on the corner of West Street, her sign over the door in that hard, square hand. Inside, the little winch creaks and keeps hauling.\nYou stand across the street a while. She doesn't come out, and you don't go over."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268509
+    m_Localized: "The workshop sits on the corner of West Street, her sign over the door in that hard, square hand. Inside, the little winch creaks and keeps hauling.\nShen Li looks up from the bench, nods once, and goes back to work. You don't go in."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268510
+    m_Localized: "The workshop sits on the corner of West Street. Her sign hangs over the door, lettered in her own hard, square hand. Inside, the little winch is still hauling cargo. It's called the Creditor, and it creaks on every turn like it's calling in a debt.\nLow on the wall, someone has chalked a name, crooked. Whoever it belongs to wrote it there themselves.\nShen Li comes out wiping her hands, sees you, and doesn't stop working. You ask what came in today.\nShen Li: \"Morning's job is delivered. Right now I'm short someone to carry stools.\"\nYou carry the stools. She looks, says nothing, and hands you a wrench. You know this one. It's the Tax Collector."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268511
+    m_Localized: "You go after her."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268512
+    m_Localized: "You catch up with her at the workshop door and lean there while she lights the lamp."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268513
+    m_Localized: "You look at the stele once more as the sun goes down. Then you go after her."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268514
+    m_Localized: "You stay by the pier until the wind turns cool. Then you go after her."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268515
+    m_Localized: "The two of you stand there a while longer."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268516
+    m_Localized: "The two of you stand at the workshop door a while longer."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268517
+    m_Localized: "The two of you stand by the stele a while longer."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268518
+    m_Localized: "The two of you stand by the pier a while longer."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268519
+    m_Localized: "The sea wind crosses the harbor, and the distant ferry comes home."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268520
+    m_Localized: "Close the epilogue"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268521
+    m_Localized: "\nThe end."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268522
+    m_Localized: "LINCHAO · EVENING"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268523
+    m_Localized: "Lean by the workshop door"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268524
+    m_Localized: "Watch the sunset by the stele"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268525
+    m_Localized: "Stand by the pier a while"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268526
+    m_Localized: "EVENING AT THE HARBOR"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268527
+    m_Localized: "Step outside"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268528
+    m_Localized: "Read the register notes"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268529
+    m_Localized: "No letters yet"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268530
+    m_Localized: "LETTERS ON THE DESK"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268531
+    m_Localized: "Go home to the desk"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268532
+    m_Localized: "Go to West Lane and the office"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268533
+    m_Localized: "Go to Oulin's house"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268534
+    m_Localized: "Go to Qi Que's warehouse"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268535
+    m_Localized: "Go to Shen Li's workshop"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268536
+    m_Localized: "LINCHAO · AN ORDINARY AFTERNOON"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268537
+    m_Localized: "Step outside ({0} unread)"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

@@ -4519,6 +4519,318 @@ MonoBehaviour:
     m_Key: m15.final_roll_call.stele.consent_none
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955268460
+    m_Key: m16.epilogue.closing.alone
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268461
+    m_Key: m16.epilogue.closing.neutral
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268462
+    m_Key: m16.epilogue.closing.parted
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268463
+    m_Key: m16.epilogue.closing.decided
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268464
+    m_Key: m16.epilogue.closing.respected
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268465
+    m_Key: m16.epilogue.closing.arrives
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268466
+    m_Key: m16.epilogue.closing.stood
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268467
+    m_Key: m16.epilogue.closing.opening
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268468
+    m_Key: m16.epilogue.stele.blank
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268469
+    m_Key: m16.epilogue.stele.alive_line
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268470
+    m_Key: m16.epilogue.stele.carved
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268471
+    m_Key: m16.epilogue.letter.two_lamps
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268472
+    m_Key: m16.epilogue.letter.two_lamps_xie_wen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268473
+    m_Key: m16.epilogue.letter.two_lamps_two
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268474
+    m_Key: m16.epilogue.letter.third_squad_later
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268475
+    m_Key: m16.epilogue.letter.third_squad_mountains
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268476
+    m_Key: m16.epilogue.letter.third_squad_hao_lie
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268477
+    m_Key: m16.epilogue.letter.third_squad_pardon
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268478
+    m_Key: m16.epilogue.letter.jingwan
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268479
+    m_Key: m16.epilogue.letter.jingwan_envelope
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268480
+    m_Key: m16.epilogue.letter.yi_lei
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268481
+    m_Key: m16.epilogue.letter.shi_leng
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268482
+    m_Key: m16.epilogue.letter.white_reed_unverified
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268483
+    m_Key: m16.epilogue.letter.white_reed_register
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268484
+    m_Key: m16.epilogue.letter.white_reed_parcel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268485
+    m_Key: m16.epilogue.letter.chen_yan
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268486
+    m_Key: m16.epilogue.letter_button.all_read
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268487
+    m_Key: m16.epilogue.letter_button.two_lamps
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268488
+    m_Key: m16.epilogue.letter_button.third_squad
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268489
+    m_Key: m16.epilogue.letter_button.jingwan
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268490
+    m_Key: m16.epilogue.letter_button.pass_receipt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268491
+    m_Key: m16.epilogue.letter_button.yi_lei
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268492
+    m_Key: m16.epilogue.letter_button.shi_leng
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268493
+    m_Key: m16.epilogue.letter_button.white_reed_news
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268494
+    m_Key: m16.epilogue.letter_button.chen_yan
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268495
+    m_Key: m16.epilogue.letter_button.white_reed_parcel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268496
+    m_Key: m16.epilogue.desk.back_mail
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268497
+    m_Key: m16.epilogue.desk.back_empty
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268498
+    m_Key: m16.epilogue.desk.register
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268499
+    m_Key: m16.epilogue.desk.register_lin_su
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268500
+    m_Key: m16.epilogue.desk.register_next_time
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268501
+    m_Key: m16.epilogue.desk.all_read
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268502
+    m_Key: m16.epilogue.desk.unopened
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268503
+    m_Key: m16.epilogue.desk.no_letters
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268504
+    m_Key: m16.epilogue.afternoon.free
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268505
+    m_Key: m16.epilogue.afternoon.west_lane
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268506
+    m_Key: m16.epilogue.afternoon.east_lane
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268507
+    m_Key: m16.epilogue.afternoon.warehouse
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268508
+    m_Key: m16.epilogue.afternoon.workshop_closed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268509
+    m_Key: m16.epilogue.afternoon.workshop_busy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268510
+    m_Key: m16.epilogue.afternoon.workshop_open
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268511
+    m_Key: m16.epilogue.completed.follow
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268512
+    m_Key: m16.epilogue.completed.alone_workshop
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268513
+    m_Key: m16.epilogue.completed.alone_stele
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268514
+    m_Key: m16.epilogue.completed.alone_dock
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268515
+    m_Key: m16.epilogue.completed.together
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268516
+    m_Key: m16.epilogue.completed.together_workshop
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268517
+    m_Key: m16.epilogue.completed.together_stele
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268518
+    m_Key: m16.epilogue.completed.together_dock
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268519
+    m_Key: m16.epilogue.completed.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268520
+    m_Key: m16.epilogue.choice.close
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268521
+    m_Key: m16.epilogue.the_end
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268522
+    m_Key: m16.epilogue.title.evening
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268523
+    m_Key: m16.epilogue.choice.workshop_door
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268524
+    m_Key: m16.epilogue.choice.stele
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268525
+    m_Key: m16.epilogue.choice.dock
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268526
+    m_Key: m16.epilogue.title.harbor_evening
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268527
+    m_Key: m16.epilogue.choice.step_outside
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268528
+    m_Key: m16.epilogue.choice.register
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268529
+    m_Key: m16.epilogue.choice.no_letters
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268530
+    m_Key: m16.epilogue.title.desk
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268531
+    m_Key: m16.epilogue.choice.desk
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268532
+    m_Key: m16.epilogue.choice.west_lane
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268533
+    m_Key: m16.epilogue.choice.east_lane
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268534
+    m_Key: m16.epilogue.choice.warehouse
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268535
+    m_Key: m16.epilogue.choice.workshop
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268536
+    m_Key: m16.epilogue.title.afternoon
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268537
+    m_Key: m16.epilogue.choice.step_outside_unread
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:
