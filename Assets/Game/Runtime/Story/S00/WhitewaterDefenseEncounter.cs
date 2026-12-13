@@ -53,6 +53,7 @@ namespace Rpg.Runtime
         private Text heading;
         private Text readout;
         private Text shout;
+        private S00TutorialEnemyResolution? latestEnemyAction;
         private string readoutEnglish;
         private string readoutChinese;
         private Button attackButton;
@@ -552,6 +553,7 @@ namespace Rpg.Runtime
                 enemyHitNow[i] = false;
                 enemyDown[i] = !start.IsEnemyAlive(i);
             }
+            latestEnemyAction = null;
             commandReadyAt = 0f;
             commandFocusAfterExchange = attackButton;
             heroAttackAt = guardStartedAt = float.NegativeInfinity;
@@ -594,6 +596,7 @@ namespace Rpg.Runtime
             // Every resolved action, even an advance or a wind-up, marks
             // whose turn it is on the card and the overhead plate.
             enemyActedAt[enemyIndex] = Time.unscaledTime;
+            latestEnemyAction = resolution;
             // Only a strike lunges; advancing and winding up stay in place.
             if (resolution.Intent == S00TutorialIntent.Thrust ||
                 resolution.Intent == S00TutorialIntent.Heavy ||
@@ -603,6 +606,9 @@ namespace Rpg.Runtime
 
         private void OnTutorialTurnStarted()
         {
+            // Keep the visual border's own decay, but never reuse its old
+            // caption when the player quickly commits the next command.
+            latestEnemyAction = null;
             EnsureAttackTarget();
         }
 
@@ -768,12 +774,15 @@ namespace Rpg.Runtime
         {
             if (tutorial != null && tutorial.IsPrepared)
             {
-                // One line: this turn's hint. Shen Li's shout only with the T4 hint.
-                string key = tutorial.HintKey;
-                SetReadout(RpgUiLocalization.Get(key, RpgUiLocalization.English),
-                    RpgUiLocalization.Get(key, RpgUiLocalization.Chinese));
+                // A resolved ORK action briefly replaces player coaching, but must
+                // never carry over into the next choice or the next attempt.
+                S00TutorialEnemyResolution? acting = tutorial.HasCommitted && latestEnemyAction.HasValue &&
+                    IsEnemyActing(latestEnemyAction.Value.EnemyIndex, Time.unscaledTime)
+                    ? latestEnemyAction : null;
+                SetReadout(TurnReadout(tutorial.HintKey, acting, RpgUiLocalization.English),
+                    TurnReadout(tutorial.HintKey, acting, RpgUiLocalization.Chinese));
                 if (shout != null)
-                    shout.text = tutorial.ShowsShenLiShout
+                    shout.text = !acting.HasValue && tutorial.ShowsShenLiShout
                         ? RpgUiLocalization.Get(tutorial.Rules.ShenLiTurn4ShoutKey) : string.Empty;
             }
 
@@ -1978,20 +1987,37 @@ namespace Rpg.Runtime
                 return RpgUiLocalization.Get("s00.tutorial.intent.off_balance");
             S00TutorialIntent intent = tutorial.Intents[enemyIndex];
             int damage = tutorial.Rules.IncomingDamage(intent, kind, out _);
+            return LocalizedIntentLabel(intent, damage, RpgUiLocalization.Language);
+        }
+
+        private static string TurnReadout(string hintKey, S00TutorialEnemyResolution? acting, string language)
+        {
+            if (!acting.HasValue)
+                return RpgUiLocalization.Get(hintKey, language);
+
+            S00TutorialEnemyResolution action = acting.Value;
+            string enemy = string.Format(RpgUiLocalization.Get("s00.tutorial.card.enemy", language),
+                action.EnemyIndex + 1);
+            string separator = language == RpgUiLocalization.Chinese ? "：" : ": ";
+            return enemy + separator + LocalizedIntentLabel(action.Intent, action.DamageDealt, language);
+        }
+
+        private static string LocalizedIntentLabel(S00TutorialIntent intent, int damage, string language)
+        {
             switch (intent)
             {
                 case S00TutorialIntent.Advance:
-                    return RpgUiLocalization.Get("s00.tutorial.intent.advance");
+                    return RpgUiLocalization.Get("s00.tutorial.intent.advance", language);
                 case S00TutorialIntent.Brace:
-                    return RpgUiLocalization.Get("s00.tutorial.intent.brace");
+                    return RpgUiLocalization.Get("s00.tutorial.intent.brace", language);
                 case S00TutorialIntent.Thrust:
-                    return string.Format(RpgUiLocalization.Get("s00.tutorial.intent.thrust"), damage);
+                    return string.Format(RpgUiLocalization.Get("s00.tutorial.intent.thrust", language), damage);
                 case S00TutorialIntent.Heavy:
-                    return string.Format(RpgUiLocalization.Get("s00.tutorial.intent.heavy"), damage);
+                    return string.Format(RpgUiLocalization.Get("s00.tutorial.intent.heavy", language), damage);
                 case S00TutorialIntent.Sway:
-                    return string.Format(RpgUiLocalization.Get("s00.tutorial.intent.sway"), damage);
+                    return string.Format(RpgUiLocalization.Get("s00.tutorial.intent.sway", language), damage);
                 default:
-                    return RpgUiLocalization.Get("s00.tutorial.intent.down");
+                    return RpgUiLocalization.Get("s00.tutorial.intent.down", language);
             }
         }
 
