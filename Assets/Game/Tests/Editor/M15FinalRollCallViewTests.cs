@@ -300,6 +300,21 @@ namespace Rpg.Tests.Editor
                     "Changing viewport after the choice is revealed must not lose the reader's place.");
                 Assert.That(nextLabel.fontSize, Is.EqualTo(30));
                 Assert.That(submits, Is.Zero);
+                // The visible header control must receive the real portrait pointer,
+                // restore the previous step, and keep draft changes out of the save.
+                ClickNarrowSteleControl(canvas, new[] { previousButton }, previousButton, 18.5f);
+                Assert.That(view.Step, Is.EqualTo(M15RollCallViewStep.SelectIdentityResponse));
+                Assert.That(submits, Is.Zero);
+                Assert.That(values, Is.Empty, "Rethinking must not persist the draft identity or inscription.");
+                view.Pager.FinishAll();
+                RpgFrameCapture.CaptureOverlayCanvasAt(canvas,
+                    "m15-stele-320x800-after-rethink-" + captureLanguage, 320, 800);
+                ClickNarrowSteleControl(canvas, new[] { view.PublicTrueNameButton },
+                    view.PublicTrueNameButton, 27.9f);
+                Assert.That(view.Step, Is.EqualTo(M15RollCallViewStep.SelectSteleInscription));
+                Assert.That(submits, Is.Zero);
+                Assert.That(values, Is.Empty);
+                view.Pager.FinishAll();
                 ClickNarrowSteleControl(canvas, buttons, buttons[1], 27.9f);
                 Assert.That(submits, Is.EqualTo(1));
                 Assert.That(view.Step, Is.EqualTo(M15RollCallViewStep.Completed));
