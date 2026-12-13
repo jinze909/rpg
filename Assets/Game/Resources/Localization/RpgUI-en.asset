@@ -2914,6 +2914,82 @@ MonoBehaviour:
     m_Localized: "Mixed convoy (civilian)"
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955268058
+    m_Localized: "Shallow tender actually arrived"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268059
+    m_Localized: "Arrived"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268060
+    m_Localized: "Not yet arrived"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268061
+    m_Localized: "Harbor receiver actually met"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268062
+    m_Localized: "Met"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268063
+    m_Localized: "Not yet met"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268064
+    m_Localized: "Confirm observed arrival"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268065
+    m_Localized: "RED SALT HARBOR · {0} ARRIVAL CHECK"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268066
+    m_Localized: "Crew actually arrived (max {0})"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268067
+    m_Localized: "Rescue berths usable now (max {0})"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268068
+    m_Localized: "{0} crew observed; {1} rescue berths currently usable."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268069
+    m_Localized: "The fog lifted before dawn. Count from the gangplank: what's here counts; what isn't gets written down. No tender and receiver together, no rescue berths."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268070
+    m_Localized: "Count the crew actually standing on the quay; the departure roll doesn't count here."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268071
+    m_Localized: "The tender and the receiver aren't both here yet, so the berths you can use for the rescue stand at 0."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268072
+    m_Localized: "LU JUN ESCORT"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268073
+    m_Localized: "QI QUE MERCHANT"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268074
+    m_Localized: "HAN QIAO OFFICIAL"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268075
+    m_Localized: "MIXED OFFICIAL ROUTE"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268076
+    m_Localized: "MIXED CIVILIAN ROUTE"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

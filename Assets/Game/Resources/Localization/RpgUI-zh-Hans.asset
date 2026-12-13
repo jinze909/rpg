@@ -2910,6 +2910,82 @@ MonoBehaviour:
     m_Localized: "民船混合航路"
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955268058
+    m_Localized: "浅水驳船实际到港"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268059
+    m_Localized: "已到港"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268060
+    m_Localized: "尚未到港"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268061
+    m_Localized: "外港接应人实际接头"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268062
+    m_Localized: "已接头"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268063
+    m_Localized: "尚未接上"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268064
+    m_Localized: "确认本次实到记录"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268065
+    m_Localized: "赤盐外港 · {0}实到核对"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268066
+    m_Localized: "实际抵达船员（最多 {0}）"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268067
+    m_Localized: "当前可用救援舱位（最多 {0}）"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268068
+    m_Localized: "已核对实到 {0} 人；当前可用救援舱位 {1}。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268069
+    m_Localized: "雾在天亮前散了，盐滩白得晃眼。站在跳板上一条一条地核：到了的才算数，没到的先记着。驳船和接应没碰头，舱位就还是 0。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268070
+    m_Localized: "先数一数码头上真到了几个船工。出发时的人数不作数。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268071
+    m_Localized: "驳船和接应还没一起到：能用来接人的舱位，眼下是 0。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268072
+    m_Localized: "陆钧护航"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268073
+    m_Localized: "祁雀商路"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268074
+    m_Localized: "韩峤官船"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268075
+    m_Localized: "官船混合航路"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268076
+    m_Localized: "民船混合航路"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
