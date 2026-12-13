@@ -419,7 +419,7 @@ namespace Rpg.Tests.Editor
                     // letter through a test-only seam so M16EpilogueView.Refresh()
                     // preserves the stress text across PageTurned. Never present this
                     // as the authored letter or as a second delivered letter.
-                    string stressLetter = string.Join("\n", System.Linq.Enumerable.Repeat(officialLetter, 8));
+                    string stressLetter = string.Join("\n", System.Linq.Enumerable.Repeat(officialLetter, 32));
                     var bodyOverrideField = typeof(M16EpilogueView).GetField("deskBodyOverrideForTests",
                         System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
                     Assert.That(bodyOverrideField, Is.Not.Null);
@@ -449,13 +449,44 @@ namespace Rpg.Tests.Editor
                         }
                         AssertNativeDeskEdges(canvas, new[] { pager.NextButton }, heldDeskButtons);
                         RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "m16-desk-narrow-footer-stress-zh", 320, 800);
-                        int page = pager.PageIndex;
-                        pager.NextButton.onClick.Invoke();
-                        Assert.That(pager.PageIndex, Is.EqualTo(page + 1));
-                        Assert.That(pager.FullText, Is.EqualTo(stressLetter));
-                        Assert.That(host.Session.Phase, Is.EqualTo(M16Phase.DeskLettersAndRegister));
-                        Assert.That(host.Session.LettersRead, Is.EqualTo(M16DeliveredLettersFlags.RC01ChenYan));
-                        Assert.That(host.Session.DeskRegisterReviewed, Is.False);
+                        int pageCount = pager.PageCount;
+                        Assert.That(pageCount, Is.InRange(13, 99),
+                            "The stress letter must expose a real two-digit counter through page twelve.");
+                        int captured = 0;
+                        while (pager.HasMorePages)
+                        {
+                            pager.RevealPage();
+                            int page = pager.PageIndex;
+                            if (page >= 9 && page <= 11)
+                            {
+                                int printedPage = page + 1;
+                                Text counter = pager.NextButton.GetComponentInChildren<Text>(true);
+                                Assert.That(counter.text, Is.EqualTo($"▼ {printedPage}/{pageCount}"));
+                                AssertPortraitPageTurnLabel(counter);
+                                AssertNativeDeskEdges(canvas, new[] { pager.NextButton }, heldDeskButtons);
+                                RpgFrameCapture.CaptureOverlayCanvasAt(canvas,
+                                    $"m16-desk-narrow-two-digit-page-{printedPage}-zh", 320, 800);
+                                captured++;
+                            }
+                            pager.NextButton.onClick.Invoke();
+                            Assert.That(pager.PageIndex, Is.EqualTo(page + 1));
+                            Assert.That(pager.PageCount, Is.EqualTo(pageCount));
+                            Assert.That(pager.FullText, Is.EqualTo(stressLetter));
+                            Assert.That(host.Session.Phase, Is.EqualTo(M16Phase.DeskLettersAndRegister));
+                            Assert.That(host.Session.LettersRead, Is.EqualTo(M16DeliveredLettersFlags.RC01ChenYan));
+                            Assert.That(host.Session.DeskRegisterReviewed, Is.False);
+                        }
+                        Assert.That(captured, Is.EqualTo(3));
+                        pager.RevealPage();
+                        Assert.That(pager.NextButton.gameObject.activeInHierarchy, Is.False);
+                        foreach (var held in heldDeskButtons)
+                        {
+                            var group = held.GetComponent<CanvasGroup>();
+                            Assert.That(group.alpha, Is.EqualTo(1f), held.name);
+                            Assert.That(group.blocksRaycasts, Is.True, held.name);
+                        }
+                        AssertNativeDeskEdges(canvas, heldDeskButtons);
+                        RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "m16-desk-narrow-two-digit-finished-zh", 320, 800);
                     }
                     finally
                     {
