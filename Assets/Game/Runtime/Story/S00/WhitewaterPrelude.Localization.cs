@@ -70,8 +70,13 @@ namespace Rpg.Runtime
                 title.text = SceneTitle;
             if (stageSubtitle != null)
                 stageSubtitle.text = Copy("s00.subtitle");
-            if (phase == 0 && instructions != null)
-                instructions.text = Copy("s00.rollcall.prompt");
+            if (instructions != null)
+            {
+                if (phase == 0)
+                    instructions.text = Copy("s00.rollcall.prompt");
+                else if (phase == 1 && wrenchQuestionsOpen)
+                    instructions.text = Copy("s00.wrench.prompt");
+            }
             // Changing the pager source can make its Next control claim
             // focus. Keep it untouched while the pause menu owns controls;
             // ResumeRepair refreshes the same beat once that menu closes.
