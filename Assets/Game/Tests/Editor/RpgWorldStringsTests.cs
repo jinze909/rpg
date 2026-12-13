@@ -413,6 +413,22 @@ namespace Rpg.Tests.Editor
             "m05.landing_observation.route.han_qiao_official",
             "m05.landing_observation.route.mixed_official",
             "m05.landing_observation.route.mixed_civilian",
+            "m05.harbor_survey.action.journal",
+            "m05.harbor_survey.action.back",
+            "m05.harbor_survey.mooring.tie_bow",
+            "m05.harbor_survey.mooring.bow_drifting",
+            "m05.harbor_survey.mooring.leave_slack",
+            "m05.harbor_survey.mooring.bow_secured",
+            "m05.harbor_survey.idle",
+            "m05.harbor_walk.action.leave_market",
+            "m05.harbor_walk.action.return_to_harbor",
+            "m05.harbor_walk.action.keep_listening",
+            "m05.harbor_walk.title.repair_stall",
+            "m05.harbor_walk.title.fisher_rumor",
+            "m05.harbor_walk.title.market_accusation",
+            "m05.harbor_walk.repair_stall",
+            "m05.harbor_walk.fisher_rumor",
+            "m05.harbor_walk.market_accusation",
         };
 
         [Test]
