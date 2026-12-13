@@ -14,6 +14,9 @@ namespace Rpg.Runtime
     /// </summary>
     public sealed class RpgMapBestiaryHudPanel : IDisposable
     {
+        // The codex reads Chinese data records (names, weaknesses, supplies),
+        // so its labels stay Chinese too; the copy lives in the Rpg UI tables.
+        private const string ZhLocale = RpgUiLocalization.Chinese;
         private const float NarrowPortraitAspectThreshold = 0.60f;
         private static readonly Vector2 LegacyModalSize = new Vector2(900f, 530f);
         private static readonly Vector2 NarrowPortraitModalSize = new Vector2(916f, 1520f);
@@ -126,13 +129,14 @@ namespace Rpg.Runtime
 
             _filterButton = CreateActionButton(modal.transform, "ToggleUnstudiedFilterButton",
                 new Vector2(0.04f, 0.025f), new Vector2(0.32f, 0.105f),
-                "显示：全部图鉴", _font, true, () => TrySetUnstudiedOnly(!_unstudiedOnly));
+                RpgUiLocalization.Get("map.bestiary.filter.all", ZhLocale), _font, true, () => TrySetUnstudiedOnly(!_unstudiedOnly));
             _tierButton = CreateActionButton(modal.transform, "CycleDossierTierButton",
                 new Vector2(0.35f, 0.025f), new Vector2(0.64f, 0.105f),
-                "类型：全部", _font, true, () => TrySetTierFilter(NextTier(_tierFilter)));
+                string.Format(RpgUiLocalization.Get("map.bestiary.tier.button", ZhLocale),
+                    RpgUiLocalization.Get("map.bestiary.tier.all", ZhLocale)), _font, true, () => TrySetTierFilter(NextTier(_tierFilter)));
             _closeButton = CreateActionButton(modal.transform, "CloseBestiaryButton",
                 new Vector2(0.67f, 0.025f), new Vector2(0.96f, 0.105f),
-                "关闭图鉴", _font, true, () => Hide());
+                RpgUiLocalization.Get("map.bestiary.close", ZhLocale), _font, true, () => Hide());
 
             _visible = false;
             _rootObject.SetActive(false);
@@ -301,7 +305,8 @@ namespace Rpg.Runtime
                 return false;
             }
 
-            _detailText.text = "已批量研读 " + studiedCount + " 份威胁图鉴，入账盐银 +" + totalSilverAwarded + "！";
+            _detailText.text = string.Format(RpgUiLocalization.Get("map.bestiary.batch_studied", ZhLocale),
+                studiedCount, totalSilverAwarded);
             _bootstrapper.StatusHud.SyncFromDriver(_bootstrapper.Driver);
             Refresh();
             return true;
@@ -330,20 +335,20 @@ namespace Rpg.Runtime
             _totalDossierCount = _lastCodexSummary.TotalDossiers;
             _remainingStudySilver = _lastCodexSummary.RemainingStudySilverBonus;
 
-            _headerText.text = layout.Spec.DisplayNameZh + " · 危险区威胁图鉴（已收录 " +
-                               _studiedCount + "/" + _totalDossierCount +
-                               "｜待研读盐银 +" + _remainingStudySilver + "）";
+            _headerText.text = string.Format(RpgUiLocalization.Get("map.bestiary.header", ZhLocale),
+                layout.Spec.DisplayNameZh, _studiedCount, _totalDossierCount, _remainingStudySilver);
 
             List<RpgMapDangerZoneDossier> visibleDossiers =
                 facade.ThreatCodex.FilterDossiers(layout, unstudiedOnly: _unstudiedOnly, tierFilter: _tierFilter);
 
             _filterButton.GetComponentInChildren<Text>(true).text =
-                _unstudiedOnly ? "显示：未研读" : "显示：全部图鉴";
+                RpgUiLocalization.Get(_unstudiedOnly ? "map.bestiary.filter.unstudied" : "map.bestiary.filter.all", ZhLocale);
             _tierButton.GetComponentInChildren<Text>(true).text =
-                "类型：" + (_tierFilter.HasValue ? GetTierLabelZh(_tierFilter.Value) : "全部");
+                string.Format(RpgUiLocalization.Get("map.bestiary.tier.button", ZhLocale),
+                    _tierFilter.HasValue ? GetTierLabelZh(_tierFilter.Value) : RpgUiLocalization.Get("map.bestiary.tier.all", ZhLocale));
             _emptyText.text = _unstudiedOnly && _studiedCount == _totalDossierCount
-                ? "本境图鉴均已研读，切换全部图鉴可回顾战术。"
-                : "没有符合当前筛选的图鉴，请调整筛选条件。";
+                ? RpgUiLocalization.Get("map.bestiary.empty.all_studied", ZhLocale)
+                : RpgUiLocalization.Get("map.bestiary.empty.no_match", ZhLocale);
             _emptyText.gameObject.SetActive(visibleDossiers.Count == 0);
 
             // Reserve full lines for long Chinese weakness hints in both legacy and narrow-portrait layouts.
@@ -359,14 +364,17 @@ namespace Rpg.Runtime
 
                 // Separate identical threat profiles by their actual map site, without changing study keys or rewards.
                 string site = RpgWorldLandmarkCatalog.TryGetMarker(layout.Spec.MapId, d.MarkerId, out RpgMapLandmarkMarker marker)
-                    ? "｜坐标 " + marker.Tile.x + "," + marker.Tile.y
+                    ? string.Format(RpgUiLocalization.Get("map.bestiary.row.site", ZhLocale), marker.Tile.x, marker.Tile.y)
                     : string.Empty;
                 string title = "[" + GetTierLabelZh(d.Profile.Tier) + "] " + d.Profile.EnemyNameZh;
-                string detail = "弱点：" + d.Profile.WeaknessHintZh +
-                                "｜推荐补给：" + supplyName + "（持有 " + ownedSupply + "）" + site;
-                string reward = "+" + d.Profile.CodexStudySilverBonus + "盐银";
-                string btnLabel = d.IsStudied ? "已收录" :
-                    _isNarrowPortraitLayout ? "研读\n" + reward : "研读（" + reward + "）";
+                string detail = string.Format(RpgUiLocalization.Get("map.bestiary.row.detail", ZhLocale),
+                    d.Profile.WeaknessHintZh, supplyName, ownedSupply, site);
+                string reward = string.Format(RpgUiLocalization.Get("map.bestiary.row.reward", ZhLocale),
+                    d.Profile.CodexStudySilverBonus);
+                string btnLabel = d.IsStudied ? RpgUiLocalization.Get("map.bestiary.row.studied", ZhLocale) :
+                    _isNarrowPortraitLayout
+                        ? RpgUiLocalization.Get("map.bestiary.row.study_verb", ZhLocale) + "\n" + reward
+                        : string.Format(RpgUiLocalization.Get("map.bestiary.row.study", ZhLocale), reward);
 
                 string capturedMarkerId = d.MarkerId;
                 Button btn = SpawnRow(
@@ -391,7 +399,7 @@ namespace Rpg.Runtime
                 return true;
 
             Refresh();
-            _detailText.text = "图鉴状态已更新，请确认后重新研读。";
+            _detailText.text = RpgUiLocalization.Get("map.bestiary.stale", ZhLocale);
             return false;
         }
 
@@ -410,10 +418,11 @@ namespace Rpg.Runtime
                 {
                     RpgMapRoutePlan plan = RpgMapCampHavenService.PlanRouteFromCurrentPosition(
                         _bootstrapper, marker.Tile);
-                    routeSummary = "｜路线：" + plan.SummaryZh;
+                    routeSummary = string.Format(RpgUiLocalization.Get("map.bestiary.route", ZhLocale), plan.SummaryZh);
                 }
 
-                _detailText.text = "战术建议：" + studied.Profile.CounterplayNoteZh + routeSummary;
+                _detailText.text = string.Format(RpgUiLocalization.Get("map.bestiary.tactics", ZhLocale),
+                    studied.Profile.CounterplayNoteZh, routeSummary);
                 _bootstrapper.StatusHud.SyncFromDriver(_bootstrapper.Driver);
                 Refresh();
             }
@@ -434,10 +443,10 @@ namespace Rpg.Runtime
         {
             switch (tier)
             {
-                case RpgMapThreatTier.HazardBoss: return "危险头目";
-                case RpgMapThreatTier.ElitePatrol: return "精英巡逻";
+                case RpgMapThreatTier.HazardBoss: return RpgUiLocalization.Get("map.bestiary.tier.hazard_boss", ZhLocale);
+                case RpgMapThreatTier.ElitePatrol: return RpgUiLocalization.Get("map.bestiary.tier.elite_patrol", ZhLocale);
                 case RpgMapThreatTier.Skirmisher:
-                default: return "游击哨兵";
+                default: return RpgUiLocalization.Get("map.bestiary.tier.skirmisher", ZhLocale);
             }
         }
 

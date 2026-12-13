@@ -116,14 +116,14 @@ namespace Rpg.Runtime
 
             if (!IsFinite(playerTile) || !IsFinite(nowSeconds) || nowSeconds < 0f)
             {
-                summaryBannerZh = "勘测坐标或时钟无效";
+                summaryBannerZh = RpgUiLocalization.Get("map.recon.banner.invalid_input", RpgUiLocalization.Chinese);
                 return false;
             }
 
             // Invalid map requests must not consume a valid session's pulse cooldown.
             if (!TryGetPlayableMapSpec(mapId, out RpgExpandedMapSpec spec))
             {
-                summaryBannerZh = "勘测区域无效";
+                summaryBannerZh = RpgUiLocalization.Get("map.recon.banner.invalid_map", RpgUiLocalization.Chinese);
                 return false;
             }
 
@@ -131,13 +131,13 @@ namespace Rpg.Runtime
             // never start or reset a valid player's pulse cooldown.
             if (!IsInsideMap(playerTile, spec))
             {
-                summaryBannerZh = "勘测坐标超出区域";
+                summaryBannerZh = RpgUiLocalization.Get("map.recon.banner.out_of_bounds", RpgUiLocalization.Chinese);
                 return false;
             }
 
             if (filterKind.HasValue && !Enum.IsDefined(typeof(RpgMapReconPingKind), filterKind.Value))
             {
-                summaryBannerZh = "勘测分类无效";
+                summaryBannerZh = RpgUiLocalization.Get("map.recon.banner.invalid_filter", RpgUiLocalization.Chinese);
                 return false;
             }
 
@@ -145,7 +145,7 @@ namespace Rpg.Runtime
             // Keep the previous successful scan timestamp as the authority.
             if (!IsValidPulseClock(nowSeconds))
             {
-                summaryBannerZh = "勘测时钟无效";
+                summaryBannerZh = RpgUiLocalization.Get("map.recon.banner.invalid_clock", RpgUiLocalization.Chinese);
                 return false;
             }
 
@@ -153,7 +153,7 @@ namespace Rpg.Runtime
             // Any positive remaining time is still an active cooldown.
             if (remaining > 0f)
             {
-                summaryBannerZh = "勘测脉冲冷却中（剩余 " + Mathf.CeilToInt(remaining) + " 秒）";
+                summaryBannerZh = string.Format(RpgUiLocalization.Get("map.recon.banner.cooldown", RpgUiLocalization.Chinese), Mathf.CeilToInt(remaining));
                 return false;
             }
 
@@ -161,7 +161,7 @@ namespace Rpg.Runtime
             // Reserve the pulse without spending cooldown until results exist.
             if (_pulseInProgress)
             {
-                summaryBannerZh = "勘测正在进行，请稍后重试";
+                summaryBannerZh = RpgUiLocalization.Get("map.recon.banner.in_progress", RpgUiLocalization.Chinese);
                 return false;
             }
 
@@ -198,11 +198,11 @@ namespace Rpg.Runtime
 
                 if (pings.Count == 0)
                 {
-                    summaryBannerZh = "半径 " + Mathf.RoundToInt(effectiveRadius) + " 格内暂无未探索目标";
+                    summaryBannerZh = string.Format(RpgUiLocalization.Get("map.recon.banner.none_in_radius", RpgUiLocalization.Chinese), Mathf.RoundToInt(effectiveRadius));
                 }
                 else
                 {
-                    summaryBannerZh = "勘测发现 " + pings.Count + " 处近处目标 · 最近：" + pings[0].FormattedPingZh;
+                    summaryBannerZh = string.Format(RpgUiLocalization.Get("map.recon.banner.found", RpgUiLocalization.Chinese), pings.Count, pings[0].FormattedPingZh);
                 }
 
                 _lastScanTimeSeconds = nowSeconds;
@@ -263,7 +263,7 @@ namespace Rpg.Runtime
             float dy = (toTile.y + 0.5f) - fromTile.y;
             if ((dx * dx) + (dy * dy) < 1f)
             {
-                return "脚下";
+                return RpgUiLocalization.Get("map.recon.direction.here", RpgUiLocalization.Chinese);
             }
 
             float angle = Mathf.Atan2(dy, dx) * Mathf.Rad2Deg;
@@ -275,15 +275,15 @@ namespace Rpg.Runtime
             int sector = Mathf.RoundToInt(angle / 45f) % 8;
             switch (sector)
             {
-                case 0: return "正东";
-                case 1: return "东北";
-                case 2: return "正北";
-                case 3: return "西北";
-                case 4: return "正西";
-                case 5: return "西南";
-                case 6: return "正南";
-                case 7: return "东南";
-                default: return "正东";
+                case 0: return RpgUiLocalization.Get("map.recon.direction.east", RpgUiLocalization.Chinese);
+                case 1: return RpgUiLocalization.Get("map.recon.direction.northeast", RpgUiLocalization.Chinese);
+                case 2: return RpgUiLocalization.Get("map.recon.direction.north", RpgUiLocalization.Chinese);
+                case 3: return RpgUiLocalization.Get("map.recon.direction.northwest", RpgUiLocalization.Chinese);
+                case 4: return RpgUiLocalization.Get("map.recon.direction.west", RpgUiLocalization.Chinese);
+                case 5: return RpgUiLocalization.Get("map.recon.direction.southwest", RpgUiLocalization.Chinese);
+                case 6: return RpgUiLocalization.Get("map.recon.direction.south", RpgUiLocalization.Chinese);
+                case 7: return RpgUiLocalization.Get("map.recon.direction.southeast", RpgUiLocalization.Chinese);
+                default: return RpgUiLocalization.Get("map.recon.direction.east", RpgUiLocalization.Chinese);
             }
         }
 
@@ -335,7 +335,8 @@ namespace Rpg.Runtime
                     continue;
                 }
 
-                TryAppendPing(RpgMapReconPingKind.HiddenCache, "暗藏补给", c.Id, c.TitleZh, c.Tile, playerTile, radius, output);
+                TryAppendPing(RpgMapReconPingKind.HiddenCache, RpgUiLocalization.Get("map.recon.tag.hidden_cache", RpgUiLocalization.Chinese),
+                    c.Id, c.TitleZh, c.Tile, playerTile, radius, output);
             }
         }
 
@@ -354,7 +355,8 @@ namespace Rpg.Runtime
                     continue;
                 }
 
-                TryAppendPing(RpgMapReconPingKind.LockedShortcut, "待开捷径", sc.Id, sc.TitleZh, sc.TriggerTile, playerTile, radius, output);
+                TryAppendPing(RpgMapReconPingKind.LockedShortcut, RpgUiLocalization.Get("map.recon.tag.locked_shortcut", RpgUiLocalization.Chinese),
+                    sc.Id, sc.TitleZh, sc.TriggerTile, playerTile, radius, output);
             }
         }
 
@@ -373,7 +375,8 @@ namespace Rpg.Runtime
                     continue;
                 }
 
-                TryAppendPing(RpgMapReconPingKind.UnheardRumorNpc, "野外见闻", npc.Id, npc.DisplayNameZh,
+                TryAppendPing(RpgMapReconPingKind.UnheardRumorNpc, RpgUiLocalization.Get("map.recon.tag.rumor_npc", RpgUiLocalization.Chinese),
+                    npc.Id, npc.DisplayNameZh,
                     npc.Tile, playerTile, radius, output, titleEn: npc.DisplayNameEn);
             }
         }
@@ -393,7 +396,8 @@ namespace Rpg.Runtime
                     continue;
                 }
 
-                TryAppendPing(RpgMapReconPingKind.UninspectedStorySpot, "风物轶事", spot.Id, spot.TitleZh, spot.Tile, playerTile, radius, output);
+                TryAppendPing(RpgMapReconPingKind.UninspectedStorySpot, RpgUiLocalization.Get("map.recon.tag.story_spot", RpgUiLocalization.Chinese),
+                    spot.Id, spot.TitleZh, spot.Tile, playerTile, radius, output);
             }
         }
 
@@ -407,7 +411,8 @@ namespace Rpg.Runtime
             for (int i = 0; i < zones.Count; i++)
             {
                 RpgAmbientMicroEventZoneDef z = zones[i];
-                TryAppendPing(RpgMapReconPingKind.AmbientEventZone, "环境异象", z.Id, z.CaptionZh, z.CenterTile, playerTile, radius, output);
+                TryAppendPing(RpgMapReconPingKind.AmbientEventZone, RpgUiLocalization.Get("map.recon.tag.ambient_zone", RpgUiLocalization.Chinese),
+                    z.Id, z.CaptionZh, z.CenterTile, playerTile, radius, output);
             }
         }
 
@@ -429,7 +434,8 @@ namespace Rpg.Runtime
             }
 
             string dir = ResolveDirection8Zh(playerTile, tile);
-            string formatted = "[" + kindTagZh + "] " + titleZh + "（" + dir + " " + Mathf.CeilToInt(dist) + " 格）";
+            string formatted = string.Format(RpgUiLocalization.Get("map.recon.ping.line", RpgUiLocalization.Chinese),
+                kindTagZh, titleZh, dir, Mathf.CeilToInt(dist));
             output.Add(new RpgMapReconPing(kind, id, titleZh, tile, dist, dir, formatted, titleEn));
         }
 

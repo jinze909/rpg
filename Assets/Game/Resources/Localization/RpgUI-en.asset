@@ -6042,6 +6042,4630 @@ MonoBehaviour:
     m_Localized: "DING YUE AND THE VOICE MIMIC"
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955268840
+    m_Localized: "Rest until dawn"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268841
+    m_Localized: "Set out · Map"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268842
+    m_Localized: "Close Ledger"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268843
+    m_Localized: "Main Story"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268844
+    m_Localized: "Roster Cases ({0}/5)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268845
+    m_Localized: "Regional Tales ({0}/6)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268846
+    m_Localized: "RETURN · MAIN STORY LEDGER"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268847
+    m_Localized: "RETURN · FIVE ROSTER CASES"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268848
+    m_Localized: "RETURN · REGIONAL TALES"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268849
+    m_Localized: "Current Main Chapter: {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268850
+    m_Localized: "Settled Roster Cases: {0}/5 | Settled Regional Tales: {1}/6"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268851
+    m_Localized: "RC-01 Chen Yan: {0} | RC-02 Zheng Yuan: {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268852
+    m_Localized: "RC-03 Baiji Mine: {0} | RC-04 Ding Yue Reef: {1} | RC-05 Third Squad: {2}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268853
+    m_Localized: "ST-01 Jingwan Theater: {0} | ST-02 River Lanterns: {1} | ST-03 Bathhouse: {2}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268854
+    m_Localized: "ST-04 Echo Valley: {0} | ST-05 Two Doors: {1} | ST-06 Tao Ji: {2}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268855
+    m_Localized: "Settled"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268856
+    m_Localized: "Pending"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268857
+    m_Localized: "Settled"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268858
+    m_Localized: "Available"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268859
+    m_Localized: "Locked"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268860
+    m_Localized: "M00-M07 Outbound & Extraction"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268861
+    m_Localized: "M08 First World Notice"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268862
+    m_Localized: "M09 Berth Table & Crossing"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268863
+    m_Localized: "M10 Three-Way Assembly"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268864
+    m_Localized: "M11 Reverse Rescue"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268865
+    m_Localized: "M12 Bridge Truth"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268866
+    m_Localized: "M13 Departure Risk"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268867
+    m_Localized: "M14 Final Passage"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268868
+    m_Localized: "M15 Final Roll Call"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268869
+    m_Localized: "M16 An Ordinary Afternoon"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268870
+    m_Localized: "Story Completed"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268871
+    m_Localized: "THE NIGHT DOCK · WHAT I NEVER SAID"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268872
+    m_Localized: "Night, on the dock. You sit side by side on the stone steps, still a little warm from the day.\nShe tells you about miner friends you never met: who snored like a bellows, who hid half a bun in his shoe for a month. You tell her about Linchao people she doesn't know: Aunt Jiang's soup, Xiaodou's lines, Qi Que's cupboard of ugly cups.\nThen neither of you talks. The tide slaps the steps, again and again.\nShen Li looks out at the black water and starts to speak, flatly, like reading off a measurement she took long ago.\nShen Li: \"When it got light, there was a length of cut cable hanging off the bridge post on our bank.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268873
+    m_Localized: "Let her go on"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268874
+    m_Localized: "Shen Li: \"I know that cut. That's what a sapper's blade leaves. I thought it was our own side, and I didn't dare tell you. You had one breath left in you.\"\nWhen she says \"I know that cut\" she doesn't pause, and she doesn't look at you. It isn't a guess. After all the years she has spent mending things, she can tell a blade cut from a burn at a glance."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268875
+    m_Localized: "\"So you decided for me.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268876
+    m_Localized: "(Say nothing)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268877
+    m_Localized: "\"Me too. I was scared for you.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268878
+    m_Localized: "You say: \"So you decided for me. What made you think I couldn't take it?\"\nShen Li looks at the water and doesn't dodge it.\nShen Li: \"Yes. Your back was all blood. I was afraid that if I said it, you'd let go of that last breath. I won't keep things from you anymore.\"\nYou sit there, neither of you getting up. After a long while she tosses a pebble into the sea and listens for it to land."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268879
+    m_Localized: "You say nothing.\nShen Li doesn't explain any further. She sits with you in the sea wind for a long time while the tide slaps the steps."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268880
+    m_Localized: "You say: \"Me too. There are things I was afraid would break you if you knew.\"\nShen Li turns her head and looks at you, and lets out a quiet sigh.\nShen Li: \"Then we're even, you and me.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268881
+    m_Localized: "Get up and head back"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268882
+    m_Localized: "The tide slips back a little. Neither of you won tonight."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268883
+    m_Localized: "LINCHAO WORKSHOP · FIRST COMMISSION"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268884
+    m_Localized: "Dig for a gear at the stalls"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268885
+    m_Localized: "Ask the dock for cable"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268886
+    m_Localized: "Gear, axle and a coil of old cable are laid out one by one on the workbench.\nShen Li: \"Put it together. And don't celebrate yet. Old cable only counts once it's been tested.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268887
+    m_Localized: "Put the winch together"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268888
+    m_Localized: "The winch is standing. Shen Li plucks the cable and frowns.\nShen Li: \"The cable is loose. Tighten it first, or just try a lift. If it slips, we take it apart and fix it.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268889
+    m_Localized: "The cable is tight now; it hums when she plucks it.\nShen Li: \"Good. Lift.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268890
+    m_Localized: "Try lifting the load"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268891
+    m_Localized: "Tighten the cable first"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268892
+    m_Localized: "The winch grunts, the cable slips, and the load sways and drops back to the floor.\nShen Li isn't worried. She crouches, takes it apart and shows you where it ran slack and where it bit too hard.\nShen Li: \"Small thing. Tighten it and go again.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268893
+    m_Localized: "Re-seat the cable"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268894
+    m_Localized: "The load rises steady, the cable drawing taut inch by inch without a tremor.\nOulin, leaning in the doorway to watch, reaches over and flicks the shop's door bolt.\nOulin: \"This latch gets a three.\"\nShen Li: \"I give it a five.\"\nOulin: \"You give everything a five.\"\nShen Li: \"Because I fixed it.\"\nShe slaps the iron frame and names the little winch.\nShen Li: \"We'll call it the Creditor. It hauls things in.\"\nThe first job is done, and the pay covers the shop's deposit. In a good mood, she tries to hand Oulin an old lock from the boat shop next door. He packs up his tool bag and takes a step back.\nOulin: \"Not taking that job today.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268895
+    m_Localized: "Take the pay for the deposit"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268896
+    m_Localized: "Shen Li: \"Still need cable. Let's ask at the dock.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268897
+    m_Localized: "Shen Li: \"Still need a gear. The junk stalls will have one.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268898
+    m_Localized: "Daytime in the Linchao lanes. Passing the memorial, Xiaoqi stops and touches one patch of the stone.\nXiaoqi: \"Why is this bit so shiny?\"\nQi Que: \"Somebody touches it every day.\"\nXiaoqi pulls his hand back and glances at you.\nShen Li has rented an old repair shop; the last owner's hooks still hang on the wall. She takes her first civilian order: a small winch, and the pay will cover the shop's deposit.\nShen Li: \"Gear from the junk stalls, cable from the dock. We need both.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268899
+    m_Localized: "You spend the morning turning over the junk stalls and come up with a gear and an axle. The stallholder asks too much. Shen Li holds the gear up to the light.\nShen Li: \"Two teeth chipped.\"\nThe price drops by half."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268900
+    m_Localized: "An old hand at the dock drags a coil of used cable out of a storeroom corner. It will do."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268901
+    m_Localized: "LINCHAO PIER · MORNING"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268902
+    m_Localized: "Next morning the pier board has a new notice: Huilan Pass raises its transit toll.\nQi Que reads it from the back of the crowd, says nothing, and goes to change her price board."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268903
+    m_Localized: "Most names in the Red Salt roster now have an outcome: off-island, at sea, staying, waiting.\nFive lines are still blank:\nChen Yan, cook · Zheng Yuan, scout · the twenty-seven of Baiji Mine\nDing Yue, ferry pilot · Hao Lie and eleven others, Third Squad\nWhich line first, and how many, is up to you."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268904
+    m_Localized: "Go after the five blank lines"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268905
+    m_Localized: "SECOND FERRY · CABIN BERTH TABLE"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268906
+    m_Localized: "  |  Qi Que told you about the ship loan"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268907
+    m_Localized: "  |  You and Shen Li compared lists"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268908
+    m_Localized: "  |  Shen Li isn't with you"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268909
+    m_Localized: "Qi Que's cups pin the corners of the berth table. You're still {0} beds short; names that don't fit stay on the list for the next run."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268910
+    m_Localized: "The berth table gets redrawn once more. This time, no name is squeezed out."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268911
+    m_Localized: "A runner brought word that the army had “borrowed” a friend's cargo ship near Huilan Pass. Qi Que only said, “I see,” and asked nothing more; since then, her finger keeps tracing the east-shore route on the strait map until it stops at Huilan Pass."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268912
+    m_Localized: "Qi Que: \"The ship's mortgaged to the harbor office, and Han Qiao keeps that ledger. Giving up a cargo run means paying late.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268913
+    m_Localized: "Shen Li hands the pencil back: \"When we dock on the east shore, I'll ask Ruiya myself whether she's coming.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268914
+    m_Localized: "Berths: {0}  |  Names waiting: {1}  |  Short: {2}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268915
+    m_Localized: "Ask Han Qiao for a run"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268916
+    m_Localized: "+{0}, stamped papers"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268917
+    m_Localized: "Shipwright's bunks"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268918
+    m_Localized: "+{0}, Shen Li teaches 2 days"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268919
+    m_Localized: "+{0}, fee already paid"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268920
+    m_Localized: "Ask Qi Que for her cargo run"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268921
+    m_Localized: "+{0}, crew's cut"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268922
+    m_Localized: "\"Let's put both our lists on one table.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268923
+    m_Localized: "Go with this berth table"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268924
+    m_Localized: "EAST SHORE · NIGHT FERRY"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268925
+    m_Localized: "Free berths aboard: {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268926
+    m_Localized: "Night, off the east-shore fishing village. Thick fog. The boat runs dark, creeping through it. There are patrol boats out on the water.\nOars sound in the fog, closer and closer. Everyone gets down low."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268927
+    m_Localized: "Close your eyes and listen"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268928
+    m_Localized: "Don't wait; row in blind"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268929
+    m_Localized: "You close your eyes and listen. The oars are to port: one stroke, another, long and dragging.\nThe patrol's lamp sweeps out of the fog and wavers not far off the bow. Nobody makes a sound. Even the oars are lifted clear of the water."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268930
+    m_Localized: "Hold still until it passes"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268931
+    m_Localized: "Row for shore now"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268932
+    m_Localized: "The moment your oars touch the water, the lamp in the fog stops and slowly swings around. Someone on the patrol boat shouts something.\nAll you can do is shrink into the shadow of the reeds and wait for it to move off."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268933
+    m_Localized: "Hide in the reeds; listen again"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268934
+    m_Localized: "The lamp sweeps away. The oars fade little by little.\nOnly when you can't hear them at all is the channel to the village jetty clear."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268935
+    m_Localized: "Bring her in to the jetty"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268936
+    m_Localized: "Shen Li: “Ruiya, are you taking this boat?”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268937
+    m_Localized: "You: “Ruiya, are you taking this boat?”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268938
+    m_Localized: "Ruiya studies the manifest, then prepares to answer."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268939
+    m_Localized: "There are not enough berths tonight. Ruiya can wait for the next ferry or stay."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268940
+    m_Localized: "A crowd waits on the jetty with bundles and children in their arms. You go down the list name by name and find Ruiya's household."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268941
+    m_Localized: "Your list reads: Household: {0}. Free berths: {1}."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268942
+    m_Localized: "She nods: they board tonight"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268943
+    m_Localized: "She agrees to the next ferry"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268944
+    m_Localized: "She shakes her head: staying"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268945
+    m_Localized: "Not tonight; keep them listed"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268946
+    m_Localized: "Leave her answer open"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268947
+    m_Localized: "She nods. But a nod isn't boarding.\nA boatman stands at the gangplank checking names one by one; only when someone's feet are on the deck does he tick them off."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268948
+    m_Localized: "Watch them all step aboard"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268949
+    m_Localized: "They can't board; keep them listed"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268950
+    m_Localized: "By the reed beds near the jetty sits a small boat flying no flag. The men in it keep their voices low, asking the young men who just came aboard, one by one, whether they'd like to \"rejoin the ranks.\"\nThey are Lu Jun's recruiters. The boat doesn't come closer, and it doesn't leave."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268951
+    m_Localized: "An unflagged boat waits by the reed beds. Lu Jun's recruiters keep their voices low; the words \"rejoin the ranks\" carry across the water. The boat neither comes closer nor leaves."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268952
+    m_Localized: "The gangplank comes up with Ruiya's household aboard, {0} in all.\nRuiya had come aboard hugging a stack of ledgers. By the lamp she glances at the voyage fee sheet pinned to the bulkhead and taps one line.\nRuiya: \"This mooring fee is counted twice.\"\nShe turns around and looks at you.\nRuiya: \"I've got nothing against you Yan people, and nothing for you either. I just want to know who's actually paying for this trip.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268953
+    m_Localized: "Ruiya's household wants to come, but there aren't enough berths on this ferry. She sets her bundle back down and steps back onto the jetty to wait for the next one. Her line on the list stays open, unticked."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268954
+    m_Localized: "Not tonight. Ruiya's household stays on the jetty; their line on the list stays open for the next ferry."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268955
+    m_Localized: "Ruiya shakes her head and holds her ledgers tighter. She isn't coming. You write it down as it is."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268956
+    m_Localized: "Raise the gangplank and go"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268957
+    m_Localized: "BEFORE WE SAIL · QI QUE'S CHART TABLE"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268958
+    m_Localized: "All six preparations are checked. Whoever holds the bell-tower rope or the canal gate has crews and relief boats behind them, and A Yuan will come back safe."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268959
+    m_Localized: "On the chart, nobody can yet back up the bell-tower signal rope or the canal gate. The daytime road through the square is open; the other two need crews and relief boats first."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268960
+    m_Localized: "Qi Que: \"At those two places, some of my people won't come back.\"\nA Yuan leans in the doorway.\nA Yuan: \"I'll finish the third verse.\"\nWithout full backup, no one can promise A Yuan makes it back."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268961
+    m_Localized: "Qi Que: \"At those two places, some of my people won't come back.\"\nA Yuan leans in the doorway.\nA Yuan: \"I'll finish the third verse.\"\nWithout full backup, A Yuan may leave the ship badly injured, or never return."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268962
+    m_Localized: "You have told Qi Que you understand: without full backup, no one can promise A Yuan makes it back. She makes a mark in her roster."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268963
+    m_Localized: "You have told Qi Que you understand: without full backup, A Yuan may leave the ship badly injured, or never return. She makes a mark in her roster."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268964
+    m_Localized: "Three bells now mean \"open the gate,\" and the convoy and your people inside the pass know it."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268965
+    m_Localized: "No one in the convoy or the pass knows a three-bell \"open\" signal yet; agree on one before any night move."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268966
+    m_Localized: "Verify all six preparations"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268967
+    m_Localized: "Make three bells mean 'open'"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268968
+    m_Localized: "\"I understand. Let A Yuan hold it.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268969
+    m_Localized: "By day, through the square"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268970
+    m_Localized: " [locked]"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268971
+    m_Localized: "By night, take the bell tower"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268972
+    m_Localized: "Night run up the old canal"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268973
+    m_Localized: "Evening. The boatyard, before we sail."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268974
+    m_Localized: "The tide is half out, baring the barnacle-crusted feet of the pilings. A few boats lie side by side. Crews are furling sails and coiling lines on deck; someone is patching an old sail, the needle going through the canvas one stitch at a time."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268975
+    m_Localized: "Under the shed at the far end of the yard, you gather everyone who has agreed to come. There's no table, so they sit around an upturned crate. There's a pot of tea on it. Nobody pours."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268976
+    m_Localized: "This run goes into Huilan Pass. Before it does, each of them has to say plainly what they'll take on, and where they draw the line."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268977
+    m_Localized: "Shen Li speaks first. As she talks, she empties her tool bag onto her knees piece by piece, then packs it all back in, one piece at a time."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268978
+    m_Localized: "Shen Li: \"The sluices on the old canal and the machinery inside the pass are mine. I'll say this up front: afterward, I'm keeping my plans for the workshop. And I won't follow any order that spends craftsmen or the wounded to clear the way.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268979
+    m_Localized: "When she's done, she shoves the last wrench back into the bag and cinches it shut."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268980
+    m_Localized: "Qi Que has the crew roster open to a dog-eared page."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268981
+    m_Localized: "Qi Que: \"The crews talked it over, and they'll make this run with you. But my ships can only carry so much. Which channels we can enter and which we don't force, we go by my draft.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268982
+    m_Localized: "She closes the roster and tucks it under her knee."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268983
+    m_Localized: "Oulin sits at the outer edge, wiping down his lockpicks one by one and holding each up to the light."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268984
+    m_Localized: "Oulin: \"I'm here for the craftsmen and families who chose to come. I don't speak for the whole east shore.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268985
+    m_Localized: "He pauses, then slides the last pick into its leather case."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268986
+    m_Localized: "Oulin: \"When this is done, I'm going to take Ruiya home for dinner.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268987
+    m_Localized: "He slides the last pick into its leather case."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268988
+    m_Localized: "Oulin: \"The rescue still needs arranging. After this run, I’ll see to it.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268989
+    m_Localized: "A Yuan sits on the gunwale, swinging his legs. He plucks a string once and doesn't sing."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268990
+    m_Localized: "Everyone has had their say. They're all looking at you."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268991
+    m_Localized: "[Cross-region route] Already in this region; no cross-region trek needed"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268992
+    m_Localized: "[Cross-region route] {0} legs | about {1} min ({2})"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268993
+    m_Localized: "Arrived via [{0}] · Day {1} {2} {3}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268994
+    m_Localized: "[Four-region overview] Bounties {0}/{1} | Total reputation {2} | Top standing: {3}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268995
+    m_Localized: "Encounter in progress; travel or rest once it ends"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268996
+    m_Localized: "Rest at camp and save"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268997
+    m_Localized: "In battle"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268998
+    m_Localized: "Four-Region World Atlas · Day {0} {1} {2}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268999
+    m_Localized: "{0} · {1} · Bounties {2}/{3}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269000
+    m_Localized: "You are here"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269001
+    m_Localized: "Set out ({0} min)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269002
+    m_Localized: "No direct route"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269003
+    m_Localized: "Your region or save has changed; confirm the departure again"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269004
+    m_Localized: "Your region or save has changed; confirm the rest again"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269005
+    m_Localized: "{0} | Saved"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269006
+    m_Localized: "Rest complete, but the autosave failed: {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269007
+    m_Localized: "Show: all dossiers"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269008
+    m_Localized: "Show: unstudied"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269009
+    m_Localized: "Type: {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269010
+    m_Localized: "All"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269011
+    m_Localized: "Hazard boss"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269012
+    m_Localized: "Elite patrol"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269013
+    m_Localized: "Skirmisher sentry"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269014
+    m_Localized: "Close codex"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269015
+    m_Localized: "Studied {0} threat dossiers at once: +{1} Salt-Silver banked!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269016
+    m_Localized: "{0} · Danger Zone Threat Codex ({1}/{2} recorded | study Salt-Silver left +{3})"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269017
+    m_Localized: "Every dossier in this region is studied. Switch to all dossiers to review tactics."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269018
+    m_Localized: "No dossiers match the current filter. Adjust the filter."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269019
+    m_Localized: " | Tile {0},{1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269020
+    m_Localized: "Weakness: {0} | Recommended supply: {1} (owned {2}){3}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269021
+    m_Localized: "+{0} Salt-Silver"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269022
+    m_Localized: "Recorded"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269023
+    m_Localized: "Study"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269024
+    m_Localized: "Study ({0})"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269025
+    m_Localized: "The codex has changed. Check it, then study again."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269026
+    m_Localized: " | Route: {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269027
+    m_Localized: "Tactics: {0}{1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269028
+    m_Localized: "[Codex] No danger-zone dossiers yet"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269029
+    m_Localized: "[Codex] Studied {0}/{1} | {2} left to study | Salt-Silver left +{3}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269030
+    m_Localized: "[Codex] Studied {0}/{1} · Every creature dossier in this region is recorded"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269031
+    m_Localized: "[Bounty progress] Claimed {0}/{1} · Every bounty in this region is settled"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269032
+    m_Localized: "[Bounty progress] Claimed {0}/{1} · {2} ready (+{3} Salt-Silver) · {4} Salt-Silver left in rewards"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269033
+    m_Localized: "[Bounty progress] Claimed {0}/{1} · {2} to complete · {3} Salt-Silver left in rewards"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269034
+    m_Localized: "This region (3)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269035
+    m_Localized: "All four regions (12)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269036
+    m_Localized: "After surveying districts, recovering supplies or opening shortcuts, settle your Salt-Silver bounties here in one go."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269037
+    m_Localized: "Claim completed bounties here"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269038
+    m_Localized: "Claim completed bounties here (+{0} Salt-Silver)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269039
+    m_Localized: "Close bounty board"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269040
+    m_Localized: "[Four-region bounty board] {0} (overall {1}/{2} | ready here {3} | rewards left {4} | Salt-Silver {5})"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269041
+    m_Localized: "[Claimed] "
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269042
+    m_Localized: "[Ready] "
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269043
+    m_Localized: "[In progress] "
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269044
+    m_Localized: "{0}{1} | Reward: Salt-Silver +{2} | Progress: {3}/{4}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269045
+    m_Localized: "[Claimed]"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269046
+    m_Localized: "[Ready]"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269047
+    m_Localized: "[Open]"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269048
+    m_Localized: "{0} {1} · {2} (target {3} | Salt-Silver +{4})"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269049
+    m_Localized: "This region's bounties changed. Check them and try again."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269050
+    m_Localized: "Settled {0} bounties, Salt-Silver +{1}!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269051
+    m_Localized: "No bounties in this region are ready to settle yet."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269052
+    m_Localized: "Hidden caches"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269053
+    m_Localized: "Unlockable shortcuts"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269054
+    m_Localized: "Incomplete only"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269055
+    m_Localized: "Show all"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269056
+    m_Localized: "{0} · Hidden Caches & Shortcuts (caches {1}/{2} | shortcuts {3}/{4})"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269057
+    m_Localized: "Position: {0},{1} | Portable bridge clamps: {2} | Unclaimed cache Salt-Silver: {3}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269058
+    m_Localized: "{0} ({1} {2} tiles | Salt-Silver +{3})"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269059
+    m_Localized: "Every cache in this region is open"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269060
+    m_Localized: "{0} ({1} {2} tiles)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269061
+    m_Localized: "Every shortcut in this region is open"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269062
+    m_Localized: "Opened"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269063
+    m_Localized: "Unopened"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269064
+    m_Localized: "Open"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269065
+    m_Localized: "Locked"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269066
+    m_Localized: "[{0}] {1} | Salt-Silver +{2} | Bearing: {3} {4} tiles ({5},{6})"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269067
+    m_Localized: "[{0}] {1} | Bearing: {2} {3} tiles (trigger {4},{5})"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269068
+    m_Localized: "Reach the trigger point and press Interact to open the shortcut"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269069
+    m_Localized: "[Caches & Shortcuts] Caches {0}/{1} (Salt-Silver left +{2}) | Shortcuts {3}/{4}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269070
+    m_Localized: "Destination unreachable (no provisioning plan)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269071
+    m_Localized: ", "
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269072
+    m_Localized: "{0} ×{1} ({2} Salt-Silver)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269073
+    m_Localized: " | Total {0} Salt-Silver"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269074
+    m_Localized: "Pack fully stocked (nothing to buy)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269075
+    m_Localized: "Nothing needed for this route; optional supplies still available"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269076
+    m_Localized: "[Camp provisioning plan] Destination unreachable; no plan can be made."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269077
+    m_Localized: "[Camp provisioning plan] {0} ({1} Salt-Silver on hand)."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269078
+    m_Localized: "[Camp provisioning plan] Buy {0} kinds of supplies, {1} Salt-Silver in all ({2} on hand; {3})."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269079
+    m_Localized: "enough for everything"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269080
+    m_Localized: "not enough Salt-Silver; buy partly by priority"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269081
+    m_Localized: "[Quick provisioning] Destination unreachable. Purchase cancelled; nothing spent."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269082
+    m_Localized: "[Quick provisioning] {0}; nothing extra spent."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269083
+    m_Localized: "[Quick provisioning] Over the budget cap (need {0}, cap {1}). Payment cancelled."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269084
+    m_Localized: "[Quick provisioning] Not enough Salt-Silver to buy everything (need {0}, have {1}). Payment cancelled."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269085
+    m_Localized: "Fully stocked"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269086
+    m_Localized: "Purchase not fully confirmed; refund or stock restore failed, remaining purchases stopped"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269087
+    m_Localized: "Purchase not fully confirmed"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269088
+    m_Localized: "Partly stocked within budget"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269089
+    m_Localized: "[Quick provisioning] {0} | Spent {1} Salt-Silver, {2} left | Readiness {3} → {4} ({5})."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269090
+    m_Localized: "[Expedition campfire log] {0} · {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269091
+    m_Localized: "Time: day {0} {1} {2} · {3} ({4})"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269092
+    m_Localized: "Standing and supplies: {0} \"{1}\" (camp -{2}%) | Salt-Silver {3} | {4} field supplies"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269093
+    m_Localized: "Readiness: {0}/100 ({1})"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269094
+    m_Localized: " | {0} items to restock here (need {1} Salt-Silver; press P/Y to provision)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269095
+    m_Localized: " | Pack fully stocked"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269096
+    m_Localized: " | Nothing needed for current conditions; optional supplies still available"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269097
+    m_Localized: "Cartography: this map {0}% | all four regions {1}% ({2} milestones to claim)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269098
+    m_Localized: "Active effects: {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269099
+    m_Localized: "Next step: {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269100
+    m_Localized: "{0} cross-region expedition milestones are ready. Open the expedition ledger (U) to claim the Salt-Silver."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269101
+    m_Localized: "Conditions are dangerous. Rest at a nearby campfire until dawn before pressing on."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269102
+    m_Localized: "Head for the nearest unexplored target first: {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269103
+    m_Localized: "Nothing unexplored nearby; this region still has a farther target: {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269104
+    m_Localized: "No unexplored field targets left here. Take [{0}] to the neighbouring region {1} and press on."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269105
+    m_Localized: "No unexplored field targets left here. Take [{0}] onward, then travel to {1} and press on."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269106
+    m_Localized: "No unexplored field targets left in the four regions. Push on with the main story, bounties and cartography goals."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269107
+    m_Localized: "[Camp supply quote] Unknown camp region"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269108
+    m_Localized: "[Camp supply quote] Unknown supply"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269109
+    m_Localized: "[Camp supply quote] {0} | Standing discount {1}% ({2} Salt-Silver each, list price {3}) | Can buy up to {4} ({5} left in stock)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269110
+    m_Localized: "The dangerous encounter is not over yet. You cannot rest at camp or save."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269111
+    m_Localized: "Rested at camp · Day {0} {1} {2} | {3} ({4}, {5}% discount) | Salt-Silver {6}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269112
+    m_Localized: "Camp supplies"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269113
+    m_Localized: "Regional bounty contracts"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269114
+    m_Localized: "{0} ({1} · {2}% discount) | Salt-Silver {3}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269115
+    m_Localized: "{0} — {1} ({2} Salt-Silver each · {3} left)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269116
+    m_Localized: "Sold out"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269117
+    m_Localized: "Buy ×1"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269118
+    m_Localized: "Not enough Salt-Silver"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269119
+    m_Localized: "{0} ({1}/{2}) | Reward Salt-Silver +{3} — {4}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269120
+    m_Localized: "Claimed"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269121
+    m_Localized: "Ready"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269122
+    m_Localized: "In progress"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269123
+    m_Localized: "Settle every completed bounty contract in this region at once"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269124
+    m_Localized: "Claim completed bounties"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269125
+    m_Localized: "Nothing to claim"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269126
+    m_Localized: "The camp quote changed. Check it and try again."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269127
+    m_Localized: "Bought [{0}] ×1 ({1} Salt-Silver spent)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269128
+    m_Localized: "Supply purchase is still processing. Try again shortly."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269129
+    m_Localized: "Camp balance or stock changed. Check it and try again."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269130
+    m_Localized: "Purchase failed: rollback incomplete, {0} Salt-Silver actually spent. Check your balance and stock."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269131
+    m_Localized: "Purchase failed: stock not written; payment refunded."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269132
+    m_Localized: "Purchase failed: Salt-Silver payment not completed."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269133
+    m_Localized: "Purchase failed: {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269134
+    m_Localized: "Settled {0} bounties, Salt-Silver +{1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269135
+    m_Localized: "[First clear done] "
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269136
+    m_Localized: "[Not cleared] "
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269137
+    m_Localized: "{0}{1} | Threat Lv.{2} | Bearing: {3} {4} tiles | Est. Salt-Silver {5} (lock-break {6})"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269138
+    m_Localized: "[Danger zone briefing] {0} (cleared {1}/{2} | {3})"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269139
+    m_Localized: "Nearest uncleared target: {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269140
+    m_Localized: "Every danger zone in this region has had its first clear."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269141
+    m_Localized: "[Clearance payout estimate] {0}: every danger zone here has had its first clear; no bounties left"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269142
+    m_Localized: "[Clearance payout estimate] {0}: {1} zones left · Peak threat Lv.{2} · Est. Salt-Silver {3} (lock-break {4}, +{5} extra)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269143
+    m_Localized: "[First-clear bounties left] {0} | First clears {1}/{2} | Salt-Silver left {3} (lock-break {4}) | Standing {5} (lock-break {6})"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269144
+    m_Localized: "[First-clear bounties left] {0} | Every first clear done ({1}/{2})"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269145
+    m_Localized: "First clear"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269146
+    m_Localized: "Cleared"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269147
+    m_Localized: " · Lock-break mastery"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269148
+    m_Localized: " | Looted {0} ×{1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269149
+    m_Localized: "[{0}{1}] Defeated {2}: Salt-Silver +{3} | Standing +{4}{5}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269150
+    m_Localized: " | Supply already at carry limit"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269151
+    m_Localized: " | Supply not confirmed in stock"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269152
+    m_Localized: "[Battle settlement] Rewards are already being settled; nothing paid twice."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269153
+    m_Localized: "[Battle settlement] Invalid danger-zone landmark; no reward paid."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269154
+    m_Localized: "[Battle settlement] First-clear record not confirmed; no reward paid."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269155
+    m_Localized: "Uncleared targets"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269156
+    m_Localized: "All danger zones"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269157
+    m_Localized: "Min threat: {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269158
+    m_Localized: "Type: all"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269159
+    m_Localized: "Type: skirmisher"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269160
+    m_Localized: "Type: elite patrol"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269161
+    m_Localized: "Type: boss"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269162
+    m_Localized: "Refresh briefing"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269163
+    m_Localized: "Close briefing"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269164
+    m_Localized: "[Danger zone briefing] {0} (first clears {1}/{2} | {3} left | bounty left {4}/lock-break {5} | standing left {6}/lock-break {7})"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269165
+    m_Localized: "No uncleared targets under the current filters ({0} still left in this region)."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269166
+    m_Localized: "Nearest uncleared: {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269167
+    m_Localized: "Every danger zone here has had its first clear. Switch to All danger zones to see the record."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269168
+    m_Localized: "No danger zones match the current filters. Adjust the threat level or type."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269169
+    m_Localized: "[Survey milestones] Claimed {0}/{1} · every survey milestone in this region is settled"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269170
+    m_Localized: "[Survey milestones] Claimed {0}/{1} · {2} ready to claim (+{3} salt silver) · {4} salt silver left in rewards"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269171
+    m_Localized: "[Survey milestones] Claimed {0}/{1} · next tier {2}% (now {3}%) · {4} salt silver left in rewards"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269172
+    m_Localized: "[Readiness check] {0} | score {1}/100 ({2}) | {3}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269173
+    m_Localized: " | Suggested purchases: "
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269174
+    m_Localized: ", "
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269175
+    m_Localized: " | Fully kitted out"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269176
+    m_Localized: " | Nothing needed for this weather; optional supplies still available"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269177
+    m_Localized: ", ready to set out"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269178
+    m_Localized: " | Dangerous weather; rest at a campfire before setting out"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269179
+    m_Localized: "Well prepared"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269180
+    m_Localized: "Ready to go"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269181
+    m_Localized: "Short on supplies"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269182
+    m_Localized: "Dangerously unprepared"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269183
+    m_Localized: "Before setting out, check healing, light, tactical signals and bridge-repair readiness."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269184
+    m_Localized: "Buy missing supplies"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269185
+    m_Localized: "Re-check"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269186
+    m_Localized: "Close checklist"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269187
+    m_Localized: "[Expedition preview] {0} | salt silver {1} | {2} shortcuts still closed"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269188
+    m_Localized: "[Departure check] {0} | salt silver {1} | {2} shortcuts still closed"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269189
+    m_Localized: "[Ready] "
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269190
+    m_Localized: "[Missing] "
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269191
+    m_Localized: "Healing and food (gauze / marching rations)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269192
+    m_Localized: "Light for night and thick fog (lamp oil or an active boost)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269193
+    m_Localized: "Stealth and blind-spot signals (damp cloth / emergency flare)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269194
+    m_Localized: "Shortcut and rope-bridge repair tools (portable bridge irons, or every shortcut here open)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269195
+    m_Localized: "Your region has changed. Check the new checklist before buying."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269196
+    m_Localized: "The save has changed. Check the new checklist before buying."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269197
+    m_Localized: "The recommended supplies have changed. Check the new checklist before buying."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269198
+    m_Localized: "Recommended supplies are all stocked; nothing to buy."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269199
+    m_Localized: "Bought {0} recommended supplies; readiness updated."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269200
+    m_Localized: "Bought {0} recommended supplies; {1} could not be bought for lack of salt silver or stock."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269201
+    m_Localized: "Not enough salt silver to buy the recommended supplies."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269202
+    m_Localized: "[Expedition milestones] Claimed {0}/{1} | {2} to claim (+{3} salt silver)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269203
+    m_Localized: "[Expedition milestones] Claimed {0}/{1} | Nearest goal \"{2}\" {3}/{4}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269204
+    m_Localized: "[Expedition milestones] All achieved ({0}/{1})"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269205
+    m_Localized: "Claim all rewards"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269206
+    m_Localized: "Show: all"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269207
+    m_Localized: "Show: unclaimed"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269208
+    m_Localized: "Four-Region Expedition Record (overall {0}% | milestones {1}/{2})"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269209
+    m_Localized: "Supply caches {0}/{1} | Shortcuts {2}/{3} | Field rumors {4}/{5} | Local lore {6}/{7}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269210
+    m_Localized: "Regional bounties {0}/{1} | Survey milestones {2}/{3} | Sworn factions {4}/{5}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269211
+    m_Localized: "[Claimed] "
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269212
+    m_Localized: "[Ready] "
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269213
+    m_Localized: "[In progress] "
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269214
+    m_Localized: "{0} ({1}/{2}) | {3} | Reward: salt silver +{4}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269215
+    m_Localized: "Claimed {0} expedition milestones for salt silver +{1} (balance {2})"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269216
+    m_Localized: "Claim rewards ({0} | +{1} salt silver)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269217
+    m_Localized: "Nothing to claim"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269218
+    m_Localized: "Refresh campfire journal"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269219
+    m_Localized: "Close journal"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269220
+    m_Localized: "[Expedition campfire journal] {0} · {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269221
+    m_Localized: "Day {0} {1} | {2} | {3} \"{4}\" | Salt silver {5} | Supplies carried: {6}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269222
+    m_Localized: " | Map surveyed {0}% | Four-region progress {1}% | Milestones to claim {2} | Hazardous regions {3}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269223
+    m_Localized: "Travel risk: high"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269224
+    m_Localized: "Travel risk: caution"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269225
+    m_Localized: "Travel risk: steady"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269226
+    m_Localized: " | {0} active effects ({1})"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269227
+    m_Localized: " | No active effects"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269228
+    m_Localized: "[Field supplies] {0} items ({1}/{2} kinds){3}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269229
+    m_Localized: "Invalid timestamp."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269230
+    m_Localized: "Unknown supply."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269231
+    m_Localized: "Supply use is still processing. Try again."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269232
+    m_Localized: "No {0} in stock."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269233
+    m_Localized: "Timer unavailable. Supply not used."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269234
+    m_Localized: "Effect near its time limit. Supply not used."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269235
+    m_Localized: "Stock changed. Check it before trying again."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269236
+    m_Localized: "Stock deduction not confirmed. Supply did not take effect."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269237
+    m_Localized: "Supply did not take effect. Check stock."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269238
+    m_Localized: "Used {0}. {1} {2} left."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269239
+    m_Localized: "Supply could not be used."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269240
+    m_Localized: "Lamp light"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269241
+    m_Localized: "Muffled steps"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269242
+    m_Localized: "Flare cover"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269243
+    m_Localized: "Rapid repairs"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269244
+    m_Localized: "{0}: {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269245
+    m_Localized: "Stops bleeding and restores {0}% party health."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269246
+    m_Localized: "Restores {0}% party stamina and health."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269247
+    m_Localized: "Wider lantern light for {0}s."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269248
+    m_Localized: "Quieter steps and echoes for {0}s."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269249
+    m_Localized: "Lights blind spots and reduces detection for {0}s."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269250
+    m_Localized: "Faster shortcut and bridge repairs for {0}s."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269251
+    m_Localized: "Effect applied."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269252
+    m_Localized: "Active: {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269253
+    m_Localized: "Active effects: none"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269254
+    m_Localized: "Field supplies: select a stocked slot to use it."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269255
+    m_Localized: "Gauze"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269256
+    m_Localized: "Rations"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269257
+    m_Localized: "Oil"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269258
+    m_Localized: "Cloth"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269259
+    m_Localized: "Flare"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269260
+    m_Localized: "Clamps"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269261
+    m_Localized: "Supply"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269262
+    m_Localized: " | "
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269263
+    m_Localized: " | "
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269264
+    m_Localized: "[{0}]"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269265
+    m_Localized: "{0} \"{1}\" | Caches {2}/{3} | Shortcuts {4}/{5} | Bounties {6}/{7} | Completion {8}%"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269266
+    m_Localized: " | You are here"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269267
+    m_Localized: " | {0} hops, risky road"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269268
+    m_Localized: " | {0} hops, reachable"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269269
+    m_Localized: " | Restock {0} salt silver (affordable)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269270
+    m_Localized: " | Restock {0} salt silver (not enough salt silver)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269271
+    m_Localized: "Salt silver +{0} | Tile ({1},{2})"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269272
+    m_Localized: "Trigger ({0},{1})"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269273
+    m_Localized: "{0} (salt silver +{1})"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269274
+    m_Localized: "Ambient event zone"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269275
+    m_Localized: "Four-region overview (4)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269276
+    m_Localized: "Local lore search"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269277
+    m_Localized: "Search"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269278
+    m_Localized: "Previous"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269279
+    m_Localized: "Next"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269280
+    m_Localized: "Scope: all four regions"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269281
+    m_Localized: "Scope: this region only"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269282
+    m_Localized: "Route: fastest"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269283
+    m_Localized: "Route: safest first"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269284
+    m_Localized: "Clear keyword"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269285
+    m_Localized: "Close record"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269286
+    m_Localized: "[Four-Region Gazetteer] Average completion {0}% | Caches {1} · Shortcuts {2} · Bounties {3}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269287
+    m_Localized: "Current location: {0} | 4 large world-map regions recorded"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269288
+    m_Localized: " | Ambient events {0} | Connected regions {1} | Camp discount -{2}%"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269289
+    m_Localized: "[Here] "
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269290
+    m_Localized: "Enter a keyword (a cache, shortcut or bounty name) to search {0}."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269291
+    m_Localized: "this region"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269292
+    m_Localized: "all four regions"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269293
+    m_Localized: "Keyword \"{0}\": {1} matches (this region only)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269294
+    m_Localized: "Keyword \"{0}\": {1} matches (all four regions)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269295
+    m_Localized: "Page {0} / {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269296
+    m_Localized: "[Done] "
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269297
+    m_Localized: "Enter a keyword, such as a cache or place name"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269298
+    m_Localized: "Log"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269299
+    m_Localized: "Atlas"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269300
+    m_Localized: "Trade"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269301
+    m_Localized: "Beasts"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269302
+    m_Localized: "Warp"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269303
+    m_Localized: "Renown"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269304
+    m_Localized: "Saves"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269305
+    m_Localized: "Rumor"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269306
+    m_Localized: "Exped"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269307
+    m_Localized: "Cache"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269308
+    m_Localized: "Notes"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269309
+    m_Localized: "Bounty"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269310
+    m_Localized: "Gear"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269311
+    m_Localized: "Brief"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269312
+    m_Localized: "Places"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269313
+    m_Localized: "Route"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269314
+    m_Localized: "Active"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269315
+    m_Localized: "Done"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269316
+    m_Localized: "Travel"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269317
+    m_Localized: "Sites {0}/{1} | Quests {2}/{3}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269318
+    m_Localized: "Beacons {0}/{1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269319
+    m_Localized: "Field journal"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269320
+    m_Localized: "Done"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269321
+    m_Localized: "Set"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269322
+    m_Localized: "Track"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269323
+    m_Localized: "No completed quests yet."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269324
+    m_Localized: "All local quests complete."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269325
+    m_Localized: "Grid {0}, {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269326
+    m_Localized: "Go"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269327
+    m_Localized: "Locked"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269328
+    m_Localized: "{0} | Sites {1}/{2} | Quests {3}/{4}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269329
+    m_Localized: "{0} · {1} {2}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269330
+    m_Localized: "E"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269331
+    m_Localized: "NE"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269332
+    m_Localized: "N"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269333
+    m_Localized: "NW"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269334
+    m_Localized: "W"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269335
+    m_Localized: "SW"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269336
+    m_Localized: "S"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269337
+    m_Localized: "SE"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269338
+    m_Localized: "Here"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269339
+    m_Localized: "No nearby waypoint"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269340
+    m_Localized: "Salt-Silver {0} · Explored {1}%"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269341
+    m_Localized: "Echo Well · 96x60"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269342
+    m_Localized: "Red Salt Harbor · 140x84"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269343
+    m_Localized: "Red Salt Mine Camp · 96x64"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269344
+    m_Localized: "[Rumors & Lore] Rumors {0}/{1} | Lore spots {2}/{3} | Ambient zones: {4}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269345
+    m_Localized: "Scan position or clock is invalid"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269346
+    m_Localized: "Scan region is invalid"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269347
+    m_Localized: "Scan position is outside the region"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269348
+    m_Localized: "Scan category is invalid"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269349
+    m_Localized: "Scan clock is invalid"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269350
+    m_Localized: "Recon pulse cooling down ({0}s left)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269351
+    m_Localized: "A scan is already running. Try again shortly."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269352
+    m_Localized: "No undiscovered targets within {0} tiles"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269353
+    m_Localized: "Scan found {0} nearby targets · Nearest: {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269354
+    m_Localized: "E"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269355
+    m_Localized: "NE"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269356
+    m_Localized: "N"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269357
+    m_Localized: "NW"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269358
+    m_Localized: "W"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269359
+    m_Localized: "SW"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269360
+    m_Localized: "S"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269361
+    m_Localized: "SE"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269362
+    m_Localized: "Here"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269363
+    m_Localized: "unknown direction"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269364
+    m_Localized: "Hidden cache"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269365
+    m_Localized: "Unopened shortcut"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269366
+    m_Localized: "Field rumor"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269367
+    m_Localized: "Local lore"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269368
+    m_Localized: "Strange sighting"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269369
+    m_Localized: "[{0}] {1} ({2} {3} tiles)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269370
+    m_Localized: "Recon ready"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269371
+    m_Localized: "Wait ({0}s)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269372
+    m_Localized: "All"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269373
+    m_Localized: "Cache"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269374
+    m_Localized: "Shortcut"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269375
+    m_Localized: "Rumor"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269376
+    m_Localized: "Landmark"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269377
+    m_Localized: "Event"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269378
+    m_Localized: "Found {0} targets"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269379
+    m_Localized: "Found 1 target"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269380
+    m_Localized: "No undiscovered targets in range"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269381
+    m_Localized: "Scan unavailable"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269382
+    m_Localized: "Scan again for nearby targets"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269383
+    m_Localized: "Scan for supplies, shortcuts and rumors"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269384
+    m_Localized: "Stranger"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269385
+    m_Localized: "Trading partner"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269386
+    m_Localized: "Ally"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269387
+    m_Localized: "Sworn"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269388
+    m_Localized: "Unknown region"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269389
+    m_Localized: "[Four-region reputation] {0} points total | Sworn {1}/{2} regions | Best discount -{3}% ({4})"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269390
+    m_Localized: " | Title [{0}]"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269391
+    m_Localized: " [You are here]"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269392
+    m_Localized: "{0} · {1} {2} pts | Camp discount -{3}%"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269393
+    m_Localized: "{0} pts to the next rank"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269394
+    m_Localized: "Highest rank reached"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269395
+    m_Localized: "Overall survey: {0}% (chunks {1}/{2} | landmarks {3}/{4} | hidden caches {5}/{6} | shortcuts {7}/{8} | lore spots {9}/{10})"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269396
+    m_Localized: "Survey milestones: {0}/{1} (salt silver to claim +{2}) | {3}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269397
+    m_Localized: "Not your current region (travel there to track chunk fog coverage live)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269398
+    m_Localized: "Survey milestones claimed: {0}/{1} (salt silver to claim +{2}) | {3}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269399
+    m_Localized: "[Your district] "
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269400
+    m_Localized: "[District] "
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269401
+    m_Localized: " | Chunk coverage {0}%"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269402
+    m_Localized: "{0} (area {1}×{2} tiles)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269403
+    m_Localized: "[Survey milestone · claimed] {0} | Reward: salt silver +{1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269404
+    m_Localized: "[Survey milestone · not reached] {0} | Reward: salt silver +{1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269405
+    m_Localized: "Top standing"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269406
+    m_Localized: "Field rumors"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269407
+    m_Localized: "Local lore"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269408
+    m_Localized: "{0} · Field Rumors & Local Lore"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269409
+    m_Localized: "Rumors {0}/{1}  ·  Lore {2}/{3}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269410
+    m_Localized: "{0} ({1} {2} tiles)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269411
+    m_Localized: "Every field rumor in this region is heard"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269412
+    m_Localized: "Unknown lore spot ({0} {1} tiles)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269413
+    m_Localized: "Every lore spot in this region is surveyed"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269414
+    m_Localized: "Heard  ·  {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269415
+    m_Localized: "Not heard  ·  {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269416
+    m_Localized: "{0}  ·  Trackable landmark: {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269417
+    m_Localized: "Tile {0},{1}  ·  Go and talk for a lead"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269418
+    m_Localized: "Track landmark"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269419
+    m_Localized: "No lead"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269420
+    m_Localized: "Surveyed  ·  {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269421
+    m_Localized: "Not surveyed  ·  Unknown lore spot"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269422
+    m_Localized: "Tile {0},{1}  ·  Get close to investigate"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269423
+    m_Localized: "The rumor log has changed. Check it, then track again."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269424
+    m_Localized: "Rumor target [{0}] is now on the compass"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269425
+    m_Localized: "{0} | {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269426
+    m_Localized: "Camp rest complete"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269427
+    m_Localized: "Day {0} {1} {2}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269428
+    m_Localized: "Threat codex entry: {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269429
+    m_Localized: "Entered district"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269430
+    m_Localized: "Salt silver +{0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269431
+    m_Localized: "Autosave succeeded: {0} (salt silver {1})"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269432
+    m_Localized: "Autosave failed: {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269433
+    m_Localized: "Quick save complete"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269434
+    m_Localized: "Quick save failed. Try again."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269435
+    m_Localized: "{0}: {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269436
+    m_Localized: "Expedition save 1"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269437
+    m_Localized: "Expedition save 2"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269438
+    m_Localized: "Expedition save 3"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269439
+    m_Localized: "Autosave"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269440
+    m_Localized: "Invalid slot"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269441
+    m_Localized: "Encounter in progress; save when it ends"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269442
+    m_Localized: "Could not read the existing save; nothing was written"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269443
+    m_Localized: "Save write not confirmed; please retry"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269444
+    m_Localized: "Save storage write or read failed"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269445
+    m_Localized: "{0}; restoring the original save is unconfirmed, please check the slot"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269446
+    m_Localized: "Could not read the slot; the original save's state is unconfirmed"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269447
+    m_Localized: "Empty slot"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269448
+    m_Localized: "Save check failed (quarantined): {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269449
+    m_Localized: "Check passed"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269450
+    m_Localized: "Confirm delete"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269451
+    m_Localized: "Cancel"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269452
+    m_Localized: "Confirm overwrite"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269453
+    m_Localized: "Save"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269454
+    m_Localized: "Load"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269455
+    m_Localized: "Delete"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269456
+    m_Localized: "world-map expedition save book ({0}/{1} valid slots)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269457
+    m_Localized: "[{0}] Could not read; the original save's state is unconfirmed (please refresh)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269458
+    m_Localized: "[{0}] Empty slot (you can save your current expedition here any time)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269459
+    m_Localized: "[{0}] [Corrupted, quarantined] {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269460
+    m_Localized: "[{0}] {1} | Day {2} {3} | Salt silver {4}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269461
+    m_Localized: "Saved at: {0} ({1} world flags)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269462
+    m_Localized: "Note: {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269463
+    m_Localized: "Saved to [{0}] · {1} (salt silver {2})"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269464
+    m_Localized: "Record sealed"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269465
+    m_Localized: "Save failed: {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269466
+    m_Localized: "Loaded [{0}] · back to {1} (salt silver {2})"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269467
+    m_Localized: "Load failed: {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269468
+    m_Localized: "Overwrite [{0}]? The existing save will be replaced by your current progress."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269469
+    m_Localized: "Clear [{0}]? Your current expedition will not end."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269470
+    m_Localized: "Cleared [{0}]"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269471
+    m_Localized: "Clearing [{0}] is unconfirmed; please check the slot"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269472
+    m_Localized: "The slot has changed; check it and try again"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269473
+    m_Localized: "Could not read the slot; nothing was done. Refresh and try again"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269474
+    m_Localized: "Here"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269475
+    m_Localized: "East"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269476
+    m_Localized: "Northeast"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269477
+    m_Localized: "North"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269478
+    m_Localized: "Northwest"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269479
+    m_Localized: "West"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269480
+    m_Localized: "Southwest"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269481
+    m_Localized: "South"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269482
+    m_Localized: "Southeast"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269483
+    m_Localized: "Navigation unavailable: invalid target category"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269484
+    m_Localized: "Navigation unavailable: invalid region, position or target"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269485
+    m_Localized: "Arrived · {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269486
+    m_Localized: "Arrived · {0} ({1})"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269487
+    m_Localized: "{0} {1} tiles · {2}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269488
+    m_Localized: "{0} {1} tiles · {2} ({3})"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269489
+    m_Localized: "[Beacons] Unknown region"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269490
+    m_Localized: "[Beacons] Exploration state does not match this region; unavailable"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269491
+    m_Localized: "[Beacons] All {0} beacons in the region are lit"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269492
+    m_Localized: "[Beacons] {0}/{1} lit ({2}%)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269493
+    m_Localized: "Route unavailable: invalid region, position or destination"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269494
+    m_Localized: "Route unavailable: exploration state does not match this region"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269495
+    m_Localized: "Warp to [{0}], then walk {1} tiles (saves {2} tiles, about {3} s)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269496
+    m_Localized: "Encounter in progress, warp unavailable; after it, walk about {0} tiles ({1} s)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269497
+    m_Localized: "Walking is closer ({0} tiles, about {1} s)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269498
+    m_Localized: "{0} · crosses a danger zone"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269499
+    m_Localized: "[Itinerary] No valid route between regions found."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269500
+    m_Localized: "[Itinerary] The destination region cannot be reached right now."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269501
+    m_Localized: "[Itinerary] You are already at the destination ({0}); no cross-region trek needed."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269502
+    m_Localized: "[Cross-border route]{0} → {1} ({2} legs, {3} min | highest risk: {4})"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269503
+    m_Localized: "[Safe detour route]{0} → {1} ({2} legs, {3} min | highest risk: {4})"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269504
+    m_Localized: "{0} | rest at a campfire on the way"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269505
+    m_Localized: "Encounter in progress; warp when it ends"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269506
+    m_Localized: "Close beacons"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269507
+    m_Localized: "{0} · Regional beacon warp ({1}/{2} lit)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269508
+    m_Localized: "[Lit] {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269509
+    m_Localized: "[Unexplored] {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269510
+    m_Localized: "Tile {0},{1} | {2} tiles straight"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269511
+    m_Localized: "Tile {0},{1} | {2} tiles straight · direct path crosses a danger zone"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269512
+    m_Localized: "Locked"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269513
+    m_Localized: "In combat"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269514
+    m_Localized: "Warp now"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269515
+    m_Localized: "Warped to [{0}] (tile {1},{2})"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269516
+    m_Localized: "Beacon unavailable right now; please check again"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269517
+    m_Localized: "Pick a destination region to see the best multi-hop route, travel time and weather risk along the way."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269518
+    m_Localized: "Provision for this route"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269519
+    m_Localized: "Set off on the first leg"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269520
+    m_Localized: "Close itinerary"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269521
+    m_Localized: "[Four-region multi-hop itinerary] Current location: {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269522
+    m_Localized: "Provision ({0} salt silver)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269523
+    m_Localized: "Leg {0}: {1} ({2} min | risk at arrival: {3})"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269524
+    m_Localized: "Your location changed and the provisioning quote was updated. Check it, then provision again."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269525
+    m_Localized: "Supplies or salt silver changed and the provisioning quote was updated. Check it, then provision again."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269526
+    m_Localized: "Your location changed and the route was updated. Check it, then set off again."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269527
+    m_Localized: "Cannot set off right now; make sure you are not in a dangerous encounter."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269528
+    m_Localized: "Dawn"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269529
+    m_Localized: "Day"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269530
+    m_Localized: "Dusk"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269531
+    m_Localized: "Night"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269532
+    m_Localized: "Clear salt-air skies"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269533
+    m_Localized: "Thick harbor fog"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269534
+    m_Localized: "Salt-wind downpour"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269535
+    m_Localized: "Salt-tide gale"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269536
+    m_Localized: "Dockside haze"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269537
+    m_Localized: "Clear over Whitewater"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269538
+    m_Localized: "Rapids fog"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269539
+    m_Localized: "Crossing drizzle"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269540
+    m_Localized: "River gale"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269541
+    m_Localized: "Light crossing smoke"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269542
+    m_Localized: "Dry mine breeze"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269543
+    m_Localized: "Cold mine-valley fog"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269544
+    m_Localized: "Cold rain on the slopes"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269545
+    m_Localized: "Mine sandstorm"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269546
+    m_Localized: "Coal-smoke haze"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269547
+    m_Localized: "Clear skies, light breeze"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269548
+    m_Localized: "Thin mountain fog"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269549
+    m_Localized: "Light mountain drizzle"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269550
+    m_Localized: "Valley gale"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269551
+    m_Localized: "Thin woodsmoke"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269552
+    m_Localized: "High risk"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269553
+    m_Localized: "Caution"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269554
+    m_Localized: "Stealth window"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269555
+    m_Localized: "Safe"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269556
+    m_Localized: "[Four-region weather report]"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269557
+    m_Localized: " | "
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269558
+    m_Localized: "[{0}] {1} {2} · {3}: travel is slowed and encounters run tense; rest at a campfire until dawn | {4} in about {5} min"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269559
+    m_Localized: "[{0}] {1} {2} · {3}: patrol sight is limited, a chance to slip past the edge of danger zones | {4} in about {5} min"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269560
+    m_Localized: "[{0}] {1} {2} · {3}: heavy dark or haze; pack rations and a lantern before going deeper | {4} in about {5} min"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269561
+    m_Localized: "[{0}] {1} {2} · {3}: clear sight and steady going, good for long surveys and side errands | {4} in about {5} min"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269562
+    m_Localized: "Event forecast unavailable"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269563
+    m_Localized: "Active ({0}s left): "
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269564
+    m_Localized: "In {0}s: "
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269565
+    m_Localized: "No recurring events in this region"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269566
+    m_Localized: "Night Patrol"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269567
+    m_Localized: "OLD GUARD CAMP"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269568
+    m_Localized: "Tide Harbor"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269569
+    m_Localized: "LINCHAO SQUARE"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269570
+    m_Localized: "Incoming Assault"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269571
+    m_Localized: "Brace & Guard"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269572
+    m_Localized: "Echo Well Resonance"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269573
+    m_Localized: "Swift Strike"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269574
+    m_Localized: "Field Mend"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269575
+    m_Localized: "Ready your party"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269576
+    m_Localized: "BATTLE ENGAGED"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269577
+    m_Localized: "Press the advantage"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269578
+    m_Localized: "GUARD BROKEN"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269579
+    m_Localized: "The tide falls quiet"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269580
+    m_Localized: "VICTORY"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269581
+    m_Localized: "ENEMY {0}/{1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269582
+    m_Localized: "ENEMY PHASE"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269583
+    m_Localized: "GUARD BREAK"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269584
+    m_Localized: "PLAYER PHASE"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269585
+    m_Localized: "BRK"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269586
+    m_Localized: "FOC"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269587
+    m_Localized: "GRD"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269588
+    m_Localized: "INS"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269589
+    m_Localized: "WND"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269590
+    m_Localized: "ACTIVATE"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269591
+    m_Localized: "ENTER"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269592
+    m_Localized: "INSPECT"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269593
+    m_Localized: "RING BELL"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269594
+    m_Localized: "TALK"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269595
+    m_Localized: "Clue Found"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269596
+    m_Localized: "Document Acquired"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269597
+    m_Localized: "Relic Acquired"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269598
+    m_Localized: "Supply Acquired"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269599
+    m_Localized: "Bridge Note"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269600
+    m_Localized: "Harbor Ledger"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269601
+    m_Localized: "Echo Well Chime"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269602
+    m_Localized: "Field Tonic"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269603
+    m_Localized: "CLUE"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269604
+    m_Localized: "COMPLETE"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269605
+    m_Localized: "OBJECTIVE"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269606
+    m_Localized: "CHECKPOINT"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269607
+    m_Localized: "SAVED"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269608
+    m_Localized: "SAVING..."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269609
+    m_Localized: "WHITE REED FERRY"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269610
+    m_Localized: "White Reed Plain, at the ferry. The river runs slow; the reeds lie flat on the water, then slowly rise again. A flat pan sits on the bank, oil hissing in it.\nThe ferryman everyone calls Uncle Yan is frying scallion flatbread. The salt in the dough was roasted first, and the smell is the Third Brigade cookhouse all over again. He slips one into a paper bag for you.\nUncle Yan: \"Fresh off the pan. Eat it hot. Crossing, or resting?\"\nThe salt crunches between your teeth. You ask whether he ever cooked for the Third Brigade.\nUncle Yan: \"You've got the wrong man, friend. Never been a soldier. All I know is poling a boat and frying bread.\"\nHe slaps the next round of dough into the pan. Qiuniang, counting coins on the end of the gangplank, glances up at you, then back down.\nYou stay on at the ferry, poling and running errands for him. He doesn't send you off, and he doesn't ask why you haven't left."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269611
+    m_Localized: "Split firewood with him at noon"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269612
+    m_Localized: "Help him close up at dusk"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269613
+    m_Localized: "Look in at the little shrine"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269614
+    m_Localized: "THE FERRY BANK"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269615
+    m_Localized: "Night on the ferry bank. The river wind hisses through the reeds. Qiuniang has put A-He to bed; one of the lamps in the house goes out.\nUncle Yan sits by the cold pan. You have three things: a burn scar, half a tune, a tablet with no name.\nAnd one line from the Linchao archive: Chen Yan, Third Brigade cook, whereabouts unknown."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269616
+    m_Localized: "Lay the clues and the archive out"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269617
+    m_Localized: "TWO HOMES"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269618
+    m_Localized: "You lay them out in front of him one by one: the scar, the tune, the tablet, and the line from the archive.\nHe looks at the page a long while. The pan went cold hours ago, but he reaches out and touches its rim, as if to make sure it is still there. At last, he nods.\nChen Yan: \"It's me. My name is Chen Yan.\"\nYou ask why, having escaped eight years ago, he never went home to Linchao.\nChen Yan: \"I got out of the camp the year of the ceasefire and walked for months to reach Linchao. Right outside the city gate, I saw my wife, Lin Su, on another man's arm, leading our daughter Chen Wan home from market.\"\nChen Yan: \"He was carrying the groceries, bending down to wipe Wan's mouth. The office had me down as killed in action. Lin Su remarried lawfully.\"\nChen Yan: \"I didn't knock. I followed the river for three months and stopped at this ferry. That blank tablet in the shrine, I put it up for myself. Chen Yan died at Whitewater twelve years ago.\"\nHe pushes the page back to you, like money for bread he shouldn't have taken.\nThis one line on the roster holds two homes."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269619
+    m_Localized: "Talk to Lin Su in Linchao"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269620
+    m_Localized: "Talk to Qiuniang at the ferry"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269621
+    m_Localized: "ONE LINE ON THE ROSTER"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269622
+    m_Localized: "You go back to the ferry. Chen Yan sits in the bow, waiting for what both homes said.\nHe listens to Qiuniang's words and nods. When you get to Lin Su's \"he walked so steadily,\" he turns his face to the river.\nWhether they want to see him, whether the children keep in touch, is theirs to decide. All you decide is how this line is written.\nChen Yan: \"Tell me what each road costs, and who pays. Write my name, then wait for me to nod.\"\nYou lay out the three roads for him, one by one.\nRestore him as living: Lin Su's remarriage is void, the pension is clawed back, Wan's betrothal suffers; his marriage to Qiuniang is void too, and A-He is left with no household registration.\nKeep him dead: both homes stay whole. He never uses his own name again, and at the roll call he cannot answer.\nA new returnee name: nothing is overturned, but Chen Yan is dead in law for good, and Wan can never list him as her father."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269623
+    m_Localized: "Give him a new returnee name"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269624
+    m_Localized: "WAIT FOR CHEN YAN"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269625
+    m_Localized: "restore him as living"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269626
+    m_Localized: "keep him recorded as dead"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269627
+    m_Localized: "a new returnee name"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269628
+    m_Localized: "Chen Yan agrees"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269629
+    m_Localized: "Not yet. Come back later"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269630
+    m_Localized: "REGISTRATION ON HOLD"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269631
+    m_Localized: "Chen Yan has agreed. This identity change still needs Lin Su's and Qiuniang's separate agreement, then formal approval from Yi Lei or Han Qiao. Until both answers and the official seal are in place, this roster page stays blank."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269632
+    m_Localized: "Check again"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269633
+    m_Localized: "Come back later"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269634
+    m_Localized: "ONE LINE ON THE ROSTER"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269635
+    m_Localized: "On Chen Yan's page you write: living. Beneath it is one more line, in Lin Su's own hand."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269636
+    m_Localized: "Chen Yan's page stays as it was. With the approval in hand, you write his new name on a fresh page. Beneath the old page is one more line, in Lin Su's own hand."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269637
+    m_Localized: "Chen Yan's page on the roster is unchanged. But when you open it, there is one more line at the bottom, in Lin Su's own hand."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269638
+    m_Localized: "He hears you out and says nothing for a long time. Then he lifts the pole from the water, lays it across the bow, and nods.\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269639
+    m_Localized: "Back to the ferry"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269640
+    m_Localized: "Noon, splitting firewood. Uncle Yan rolls up his sleeves; the axe comes down and the log splits clean in two.\nOn the inside of his left wrist is an old crescent-shaped burn, white at the edges.\nYou know that shape. It's what the handle clasp of an army field cauldron leaves."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269641
+    m_Localized: "Dusk, closing the stall. He wipes down the board with his head bowed, the rag going round and round, and half a tune slips out of him.\nIt's the song the Third Brigade cooks sang kneading dough before dawn.\nYou wait for the second half. It doesn't come. He hangs the rag on the rim of the pan."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269642
+    m_Localized: "By the ferry stands a tiny shrine; you have to stoop to get in. In the corner is a wooden tablet with no name on it, blackened by incense smoke.\nThe townsfolk say Uncle Yan walked up from downstream alone eight years ago, married Qiuniang and had A-He. On the first of every month he comes here alone to burn incense, and he has never said for whom.\nThe ash in the burner is fresh."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269643
+    m_Localized: "You take the flatbread to Linchao. Lin Su sits sewing Chen Wan's wedding dress, red cloth spread across her knees, the stitches tight.\nYou set the oilpaper parcel on the corner of the table. Before you can speak, she catches the smell of roasted salt and her needle stops. You don't need to explain; she knows he is safe at the ferry.\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269644
+    m_Localized: "Linchao. Lin Su sits sewing a wedding dress for Chen Wan, red cloth spread across her knees, the stitches tight.\nYou tell her about the ferry. She isn't surprised.\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269645
+    m_Localized: "Lin Su: \"Eight years ago, outside the city gate, I did see him in the crowd.\"\nYou ask why she didn't call out to him.\nLin Su: \"He walked so steadily. I thought, he's made up his mind. So I didn't call.\"\nShe looks down at the cloth. She has kept this to herself for eight years. Outside the window someone passes with a carrying pole that creaks a few times.\nLin Su: \"My husband now is an honest carpenter, and he's very good to Wan and me. Wan is to be betrothed next month.\"\nLin Su: \"If you bring 'Chen Yan' back to life, my marriage is void in law, twelve years of pension get clawed back, and Wan's betrothal goes down with it.\"\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269646
+    m_Localized: "She draws the needle back through the red cloth, and the stitch runs straight. The whole talk is calm, as if she has long been waiting for someone to ask."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269647
+    m_Localized: "She doesn't cry. From the bottom of her sewing basket she takes an old, half-stitched shoe sole and asks you to carry it to the ferry. She has kept it hidden for eight years."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269648
+    m_Localized: "You carry the shoe sole back to the ferry.\nThe moment Qiuniang sees it her face changes, and she pulls A-He tight behind her.\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269649
+    m_Localized: "Qiuniang draws A-He behind her and watches the ferry boat. The mooring rope has worn a deep groove into the post.\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269650
+    m_Localized: "Qiuniang: \"I don't care what he was called on some stone. These eight years, the floods, A-He's fever, he poled us through every one of them.\"\nQiuniang: \"If the office gives him back his old name and his old marriage, what are A-He and I? Is A-He to be a child with no household registration his whole life?\"\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269651
+    m_Localized: "A-He peeks out at you from behind her, and she pushes his head back down. The whole talk stays taut from start to finish."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269652
+    m_Localized: "A-He peeks out at you from behind her, and she pushes his head back down.\nAs you leave she follows you to the door and presses a warm oilpaper parcel into your hands: two flatbreads, fresh off the pan.\nQiuniang: \"For the road.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269653
+    m_Localized: "Restore him"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269654
+    m_Localized: "void her remarriage"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269655
+    m_Localized: "Keep him dead"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269656
+    m_Localized: "both homes whole"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269657
+    m_Localized: "You have explained what {0} would cost. Chen Yan must agree for himself; you cannot decide in his place."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269658
+    m_Localized: "{0}: {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269659
+    m_Localized: "JINGWAN — THE TIDE ROAD, PREMIERE EVE"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269660
+    m_Localized: "Until tonight you knew Liu Ling only from playbills. This is your first meeting."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269661
+    m_Localized: "You remember that night backstage at White Reed, when she laid the ticket, the deposit and the understudy out in front of her mother and A Shao."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269662
+    m_Localized: "The staged abduction at White Reed still hasn't been paid for: a forfeited deposit, a crew's lost wages."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269663
+    m_Localized: "Keep contract; residents speak"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269664
+    m_Localized: "Liu Ling's portrait hangs over the theater doors, its colors loud enough to sting. At the foot of the steps stand a few old boatmen, hugging the doorplates they pried off their old houses; the paint is flaking, the numbers still legible. {0}\nOld boatman: \"Your play has us beating drums and gongs to see the new harbor open, when we were thrown out of the South Bank yards! We want to know if the star up there dares say one true line!\"\nYou have laid the original script beside the cut one and watched the rehearsal. The cut pages tell of the day the South Bank yards came down.\nLiu Ling: \"I know what was cut. But this is my first lead, and the merchant guild is paying for it.\"\nLiu Ling: \"If I rewrite it, the guild pulls its money tonight and we start again in some back room. If I don't, those doorplates watch me from the seats.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269665
+    m_Localized: "Help her rewrite"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269666
+    m_Localized: "lose the guild"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269667
+    m_Localized: "Boycott it"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269668
+    m_Localized: "risk the friendship"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269669
+    m_Localized: "QIAOXI — THE BROKEN CHAIR JOINT"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269670
+    m_Localized: "Closing up the shop, Tao Ji notices a wobbly chair and knocks a dowel into it without a second thought. Xiaoman is seeing customers out; by the time she is back, the chair has gone home with its owner.\nNext day the old customer comes back on his stick to return it.\nOld customer: \"This chair rocks. Sitting in it is like riding a donkey.\"\nTao Ji: \"But I fixed it. Yesterday I...\"\nShe turns the chair over. The joint under the seat is sealed shut with her dowel.\nXiaoman: \"That joint sets the seat height. It's for old people who aren't steady on their feet.\"\nTao Ji: \"...I didn't know.\"\nShe looks at her hands.\nTao Ji: \"Twelve years. Even the chairs have changed.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269671
+    m_Localized: "Refund him, then rebuild it together"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269672
+    m_Localized: "Ask Xiaoman to teach her the new joint"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269673
+    m_Localized: "Let Tao Ji tell him herself"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269674
+    m_Localized: "Cover for her; just swap the chair"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269675
+    m_Localized: "QIAOXI — THE TAO FAMILY SHOP"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269676
+    m_Localized: "You go with Tao Ji and Xiaoman to see each customer in turn. What went wrong, how they will repay, how it will be mended: they explain it all themselves, point by point.\nThe money is returned, and both chairs are mended properly. The old customer grunts and says no more."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269677
+    m_Localized: "Go with them to own up and repay"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269678
+    m_Localized: "Join the Tao family's welcome supper"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269679
+    m_Localized: "Say goodbye and leave the shop"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269680
+    m_Localized: "QIAOXI — BY THE STAGE"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269681
+    m_Localized: "Before you go, the two of you stand at the edge of the stage. There used to be a well here. She says just one thing to you.\nTao Ji: \"They filled in our well. I still walk that way.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269682
+    m_Localized: "You give the old customer his money back first. He thinks it over and leaves the old chair with you to measure the seat height again.\nTao Ji and Xiaoman share the cost of the rework between them; not a coin of it falls on the customer."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269683
+    m_Localized: "Xiaoman turns the chair over and explains, piece by piece, what the joint is for. Tao Ji listens, then pries out her own dowel and puts it right.\nThe old customer watches. He knows now it was mended wrong; whether he brings the Tao shop more work is up to him."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269684
+    m_Localized: "The old customer leaves with a new chair, and nobody mentions what went wrong with the old one.\nThree days later, delivering an order, Xiaoman is asked by another customer why the old chair that was swapped out won't adjust its seat height anymore.\nShe comes back with a face like thunder. Two customers are waiting for an explanation, and for their money."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269685
+    m_Localized: "In the end they went to both customers themselves about the swapped chair, and paid back what was owed."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269686
+    m_Localized: "Tao Ji goes up to the old customer and bows. She doesn't say sorry.\nTao Ji: \"I mended it wrong. Sit in this one while I put it right.\"\nThe old customer snorts and sits down. But he doesn't leave.\nYou, Xiaoman and Tao Ji take the chair apart together. Xiaoman frowns as she works: the new fittings swell and split in wet weather, a headache she has had for a long time. Tao Ji picks up the fitting, holds it to the light, and shows her which face of the grain will swell and which won't.\nXiaoman glances at her, turns the fitting over, and fits it back the other way."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269687
+    m_Localized: "In the evening the Tao family lays a full table. Tao Ji's father comes in from outside the village, where he keeps bees these days, carrying a jar of honey he cut himself. He remembers every dish Tao Ji liked and heaps them into her bowl one by one, then pours her a cup of sweet wine the way she used to take it.\nTao Ji pushes the cup away a little.\nTao Ji: \"I don't drink sweet things anymore.\"\nXiaoman gets up and swaps it for tea. The old man clears his throat, sits up straight, and calls her name as if reading the roll.\nFather: \"Tao Ji.\"\nTao Ji: \"...Here.\"\nThe table goes quiet for a moment. Xiaoman laughs first, then the old man, and the laughing trails off into nothing.\nFather: \"All these years, I've wanted to call your name like that. Just once.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269688
+    m_Localized: "Nothing has been said yet on this journey."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269689
+    m_Localized: "Dialogue log"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269690
+    m_Localized: "◀ Earlier"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269691
+    m_Localized: "Later ▶"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269692
+    m_Localized: "Back"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269693
+    m_Localized: "Paused"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269694
+    m_Localized: "Return to title?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269695
+    m_Localized: "Continue whenever you’re ready."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269696
+    m_Localized: "Unsaved progress in this scene will be lost."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269697
+    m_Localized: "Cancel"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269698
+    m_Localized: "Continue"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269699
+    m_Localized: "Confirm return"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269700
+    m_Localized: "Return to title…"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269701
+    m_Localized: "Language: English"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269702
+    m_Localized: "Sound effects: off"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269703
+    m_Localized: "Sound effects: on"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269704
+    m_Localized: "Dialogue log"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269705
+    m_Localized: "Save unavailable"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269706
+    m_Localized: "Confirm overwrite"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269707
+    m_Localized: "Checkpoint saved"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269708
+    m_Localized: "Save checkpoint"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269709
+    m_Localized: "Loading checkpoint"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269710
+    m_Localized: "Could not read checkpoint"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269711
+    m_Localized: "No saved checkpoint"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269712
+    m_Localized: "Confirm load"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269713
+    m_Localized: "Load checkpoint"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269714
+    m_Localized: "Continue"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269715
+    m_Localized: "Your previous voyage progress is cleared when you enter Lu Jun's camp. Start over?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269716
+    m_Localized: "Start over"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269717
+    m_Localized: "Back"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269718
+    m_Localized: "White Reed Ferry"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269719
+    m_Localized: "White Reed Plain"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269720
+    m_Localized: "Boardwalk"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269721
+    m_Localized: "Linchao Harbor"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269722
+    m_Localized: "East to Linchao"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269723
+    m_Localized: "Blue awning by the middle pier"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269724
+    m_Localized: "West across either bridge"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269725
+    m_Localized: "West to White Reed Ferry"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269726
+    m_Localized: "{0} Move   Esc / B Pause"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269727
+    m_Localized: "Return"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269728
+    m_Localized: "Return  {0} / A"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269729
+    m_Localized: "Entry Shaft"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269730
+    m_Localized: "Old Wellhead Capstan"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269731
+    m_Localized: "West Echo Alcove"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269732
+    m_Localized: "North Echo Gallery"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269733
+    m_Localized: "Moss Cistern"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269734
+    m_Localized: "Sunken Drain Basin"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269735
+    m_Localized: "Central Bell Chamber"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269736
+    m_Localized: "Bronze Resonance Pillar"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269737
+    m_Localized: "Broken Lift Shaft"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269738
+    m_Localized: "Bronze Bell Pedestal"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269739
+    m_Localized: "Wet Cloth Drying Ledge"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269740
+    m_Localized: "Miners' Emergency Shelter"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269741
+    m_Localized: "Iron Gate Lever Post"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269742
+    m_Localized: "Rust Valve Gallery"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269743
+    m_Localized: "Flooded Sluice Room"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269744
+    m_Localized: "Deep Acoustic Cavern"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269745
+    m_Localized: "South Extraction Hatch"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269746
+    m_Localized: "Emergency Rope Hoist"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269747
+    m_Localized: "Outer Shallow Berth"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269748
+    m_Localized: "Landing Tally Post"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269749
+    m_Localized: "Tide Gauge Tower"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269750
+    m_Localized: "Quay Promenade"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269751
+    m_Localized: "Seran's Letter Post"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269752
+    m_Localized: "Customs Tally Desk"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269753
+    m_Localized: "Rope & Tar Warehouse"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269754
+    m_Localized: "Repair Stall Yard"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269755
+    m_Localized: "Drydock Timber Slipway"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269756
+    m_Localized: "Southeast Breakwater"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269757
+    m_Localized: "Foghorn Signal Post"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269758
+    m_Localized: "Fisherfolk Net Wharf"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269759
+    m_Localized: "Red Salt Market Plaza"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269760
+    m_Localized: "Salt Kiln Terrace"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269761
+    m_Localized: "Old Weighhouse"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269762
+    m_Localized: "Harbor Clinic Shelter"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269763
+    m_Localized: "West Cargo Yard"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269764
+    m_Localized: "North Stone Gate"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269765
+    m_Localized: "Mine Road Checkpoint"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269766
+    m_Localized: "Mine Camp Approach Gate"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269767
+    m_Localized: "West Bank Forward Camp"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269768
+    m_Localized: "Supply Wagon Park"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269769
+    m_Localized: "West South Brazier"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269770
+    m_Localized: "West North Brazier"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269771
+    m_Localized: "Pontoon Cable Anchor"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269772
+    m_Localized: "Old Ferryman Pier"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269773
+    m_Localized: "North Sandbar Outpost"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269774
+    m_Localized: "West Bridgehead Line"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269775
+    m_Localized: "Central Sluice Raft"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269776
+    m_Localized: "East Span Barricade"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269777
+    m_Localized: "Shattered Pier Piles"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269778
+    m_Localized: "East South Brazier"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269779
+    m_Localized: "Far Bank Bridgehead"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269780
+    m_Localized: "East River Watchtower"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269781
+    m_Localized: "East Supply Depot"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269782
+    m_Localized: "Retreat Trailhead"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269783
+    m_Localized: "Mine South Gate"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269784
+    m_Localized: "Quarantine Checkpost"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269785
+    m_Localized: "Escort Barracks"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269786
+    m_Localized: "Patrol Watchtower"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269787
+    m_Localized: "Supply Ledger Office"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269788
+    m_Localized: "Salt & Coal Yard"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269789
+    m_Localized: "Tool Forge Shed"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269790
+    m_Localized: "Shift Change Corridor"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269791
+    m_Localized: "Miner Dormitory Row"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269792
+    m_Localized: "Canteen Steam Kitchen"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269793
+    m_Localized: "Ore Cart Turntable"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269794
+    m_Localized: "North Ventilation Shaft"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269795
+    m_Localized: "Upper Evacuation Gallery"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269796
+    m_Localized: "Hoist Control Room"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269797
+    m_Localized: "Underground Main Pump Hall"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269798
+    m_Localized: "Pressure Gauge Alcove"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269799
+    m_Localized: "Drainage Sluice Gate"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269800
+    m_Localized: "Lower Seam Refuge"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269801
+    m_Localized: "You are there. Press {0} / Pad A."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269802
+    m_Localized: "Red Salt Harbor"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269803
+    m_Localized: "Explore the harbor and check the moorings (optional)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269804
+    m_Localized: "Verify Landing & Berth"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269805
+    m_Localized: "Speak with Seran Courier"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269806
+    m_Localized: "Listen at Repair Stall"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269807
+    m_Localized: "Ask Breakwater Fisherman"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269808
+    m_Localized: "Approach Salt Market Stall"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269809
+    m_Localized: "Inspect"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269810
+    m_Localized: "Fishing Village"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269811
+    m_Localized: "East Market"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269812
+    m_Localized: "Headland"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269813
+    m_Localized: "Upper Village"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269814
+    m_Localized: "Terraced Fields"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269815
+    m_Localized: "Shrine Courtyard"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269816
+    m_Localized: "Check Descent Rigging"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269817
+    m_Localized: "Check the three shaft anchors and the descent signal rope."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269818
+    m_Localized: "Unlocks the shaft fast-return marker"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269819
+    m_Localized: "Free Old Capstan"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269820
+    m_Localized: "Remove salt rust from the capstan gears and oil them."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269821
+    m_Localized: "Gain spare pulley parts"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269822
+    m_Localized: "Record Wall Echoes"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269823
+    m_Localized: "Compare how long a whisper and a sharp tap take to echo."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269824
+    m_Localized: "Completes the acoustic notes"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269825
+    m_Localized: "Survey North Gallery"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269826
+    m_Localized: "Place three quiet markers in the north gallery to avoid blind spots."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269827
+    m_Localized: "Unlocks the North Echo Gallery fast travel point"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269828
+    m_Localized: "Gather Cistern Water"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269829
+    m_Localized: "Fill your flask for wet cloths and emergency dressings."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269830
+    m_Localized: "Restocks clean water and wet-cloth durability"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269831
+    m_Localized: "Clear Sunken Drain"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269832
+    m_Localized: "Clear rocks from the grate to quiet the flooded passage."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269833
+    m_Localized: "Quieter wading in the main hall"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269834
+    m_Localized: "Light Central Beacon"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269835
+    m_Localized: "Light all four corners of the hall to confirm the escape route."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269836
+    m_Localized: "Unlocks the Central Bell Chamber fast travel point"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269837
+    m_Localized: "Measure Bronze Pillar"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269838
+    m_Localized: "Record the pillar's warning marks and their pitches."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269839
+    m_Localized: "Gain a clue from the old mine records"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269840
+    m_Localized: "Salvage Lift Pulley"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269841
+    m_Localized: "Retrieve the intact brass pulley from the old lift."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269842
+    m_Localized: "Gain repair supplies"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269843
+    m_Localized: "Inspect Bronze Bell"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269844
+    m_Localized: "Check the bell's cracks, hanger and range."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269845
+    m_Localized: "Advances the Echo Well trial clues"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269846
+    m_Localized: "Soak Damp Cloth"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269847
+    m_Localized: "Take heavy canvas from the drying rack and soak it in the trough."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269848
+    m_Localized: "Wet cloth ready to muffle the bell"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269849
+    m_Localized: "Restock Shelter Lamps"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269850
+    m_Localized: "Light the shelter lamps and count food and bandages."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269851
+    m_Localized: "Unlocks the east chamber rest camp"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269852
+    m_Localized: "Test Gate Counterweight"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269853
+    m_Localized: "Check that the iron gate latch moves without jamming."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269854
+    m_Localized: "Iron gate ready to open"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269855
+    m_Localized: "Release Valve Pressure"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269856
+    m_Localized: "Open the rusted valve slowly to avoid startling the beast."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269857
+    m_Localized: "Lower risk of noise in the dark passage"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269858
+    m_Localized: "Mark Beast Patrol Den"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269859
+    m_Localized: "Leave a warning mark at the entrance to the deep cave."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269860
+    m_Localized: "Minimap marks the high-danger patrol zone"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269861
+    m_Localized: "Secure Shallow Tender"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269862
+    m_Localized: "Check the mooring post and leave enough rope for low tide."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269863
+    m_Localized: "Keeps the return tender safe"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269864
+    m_Localized: "Check Landing Notices"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269865
+    m_Localized: "Copy the latest harbor restrictions and mining permits."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269866
+    m_Localized: "Completes the outer harbor intel"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269867
+    m_Localized: "Log Tide Window"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269868
+    m_Localized: "Read the tide gauge to find a window to leave at night."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269869
+    m_Localized: "Gain a tide timetable"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269870
+    m_Localized: "Verify Dockside Mail"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269871
+    m_Localized: "Help Seran check letters bound for Linchao and the camp."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269872
+    m_Localized: "Unlocks more clues from home letters"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269873
+    m_Localized: "Cross-Check Cargo Tally"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269874
+    m_Localized: "Check three days of salt and worker transfer records."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269875
+    m_Localized: "Gain evidence of mine camp transfers"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269876
+    m_Localized: "Collect Caulk & Hemp"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269877
+    m_Localized: "Pick up waterproof hemp for emergency tender repairs."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269878
+    m_Localized: "Gain boat repair supplies"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269879
+    m_Localized: "Inspect Hull Planks"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269880
+    m_Localized: "Ask the hull repairers about planks and reef damage."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269881
+    m_Localized: "Unlocks the Repair Stall Yard fast travel point"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269882
+    m_Localized: "Check Drydock Winch"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269883
+    m_Localized: "Check what the drydock ramp bears and when boats move."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269884
+    m_Localized: "Records the outer harbor towing route"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269885
+    m_Localized: "Listen on Breakwater"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269886
+    m_Localized: "Ask the southeast breakwater fisher about sounds and boats."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269887
+    m_Localized: "Unlocks the Southeast Breakwater fast travel point"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269888
+    m_Localized: "Inspect Foghorn Reed"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269889
+    m_Localized: "Clear salt from the horn and write down what each call means."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269890
+    m_Localized: "Learn the outer harbor foghorn signals"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269891
+    m_Localized: "Chart Reef Currents"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269892
+    m_Localized: "Ask the pier fishers for a safe route past the southeast reefs."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269893
+    m_Localized: "Updates the safe route on the sea chart"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269894
+    m_Localized: "Survey Salt Market"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269895
+    m_Localized: "Check prices and unpaid wage rumors at three salt shops."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269896
+    m_Localized: "Unlocks the Red Salt Market Plaza fast travel point"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269897
+    m_Localized: "Inspect Brine Kilns"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269898
+    m_Localized: "Check the kiln drains for mud from the lower mines."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269899
+    m_Localized: "Gain proof of mine water seepage"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269900
+    m_Localized: "Audit Old Weighhouse"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269901
+    m_Localized: "Compare old scale weights with the mine delivery totals."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269902
+    m_Localized: "Adds cross-checking ledger evidence"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269903
+    m_Localized: "Supply Harbor Clinic"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269904
+    m_Localized: "Bring clean gauze and water to the injured porters."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269905
+    m_Localized: "Unlocks the clinic rest point"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269906
+    m_Localized: "Time Cargo Patrols"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269907
+    m_Localized: "Watch the west cargo yard to plan a quiet route north."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269908
+    m_Localized: "Marks the safe gap at the north gate"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269909
+    m_Localized: "Rally West Camp"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269910
+    m_Localized: "Check the wounded and engineer groups at the west camp."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269911
+    m_Localized: "Unlocks the West Bank Forward Camp fast travel point"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269912
+    m_Localized: "Check Bridge Planks"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269913
+    m_Localized: "Count spare pine planks and iron nails at the wagons."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269914
+    m_Localized: "Gain bridge repair supplies"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269915
+    m_Localized: "Stoke West Braziers"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269916
+    m_Localized: "Feed both braziers with resin to light the bridge in fog."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269917
+    m_Localized: "Widens the view from the bridgehead"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269918
+    m_Localized: "Brace Cable Anchor"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269919
+    m_Localized: "Tighten the bridge cable wedges against the current."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269920
+    m_Localized: "Steadies the pontoon main cable"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269921
+    m_Localized: "Recover Ferry Log"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269922
+    m_Localized: "Find the old ferry's floodwater log in a pier crate."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269923
+    m_Localized: "Adds to the Whitewater Crossing archive"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269924
+    m_Localized: "Scout North Sandbar"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269925
+    m_Localized: "Check if the enemy can wade around the north sandbar."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269926
+    m_Localized: "Marks the north bank flank watch"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269927
+    m_Localized: "Hold Bridgehead"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269928
+    m_Localized: "Set up wooden shields and mark crossing lines of fire."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269929
+    m_Localized: "Raises bridgehead defense stability"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269930
+    m_Localized: "Clear Driftwood Jam"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269931
+    m_Localized: "Pry the jammed log out from under the midriver raft."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269932
+    m_Localized: "Unlocks the Central Sluice Raft fast travel point"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269933
+    m_Localized: "Clear East Barricade"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269934
+    m_Localized: "Clear wire and wooden barriers from the east span."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269935
+    m_Localized: "Opens the east bank landing"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269936
+    m_Localized: "Mark Collapsed Span"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269937
+    m_Localized: "Mark submerged bridge piles for boats retreating later."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269938
+    m_Localized: "Updates the river obstacle markers"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269939
+    m_Localized: "Light East Beacon"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269940
+    m_Localized: "Signal the west bank that the east bridgehead is secure."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269941
+    m_Localized: "Unlocks the East Bridgehead fast travel point"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269942
+    m_Localized: "Survey Far Bank"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269943
+    m_Localized: "From the watchtower, check the retreat pass and pursuers."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269944
+    m_Localized: "Reveals every marker on the east bank"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269945
+    m_Localized: "Salvage East Supplies"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269946
+    m_Localized: "Take medicine and signal flares from the east supply shed."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269947
+    m_Localized: "Gain river crossing supplies"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269948
+    m_Localized: "Verify South Gate Access"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269949
+    m_Localized: "Check the south gate register and curfew hours."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269950
+    m_Localized: "Unlocks the Mine South Gate fast travel point"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269951
+    m_Localized: "Read Quarantine Notices"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269952
+    m_Localized: "Check the miners' quarantine and sick-leave records."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269953
+    m_Localized: "Adds clues to where the miners went"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269954
+    m_Localized: "Track Escort Patrols"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269955
+    m_Localized: "Record escort shift times without alerting the guards."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269956
+    m_Localized: "Marks the barracks watch window"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269957
+    m_Localized: "Map Tower Sightlines"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269958
+    m_Localized: "Mark blind spots in the searchlights for the night exit."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269959
+    m_Localized: "Updates the stealth escape route"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269960
+    m_Localized: "Audit Camp Ledger"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269961
+    m_Localized: "Compare rations and oil against the number of miners."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269962
+    m_Localized: "Unlocks the Supply Ledger Office fast travel point"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269963
+    m_Localized: "Collect Lamp Oil"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269964
+    m_Localized: "Collect spare lamp oil and flints from the yard shed."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269965
+    m_Localized: "Mine lamps fully supplied"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269966
+    m_Localized: "Acquire Heavy Wrenches"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269967
+    m_Localized: "Find a wrench that fits the main pump relief valve."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269968
+    m_Localized: "Gain tools to shut down the pumps"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269969
+    m_Localized: "Time Shift Bell"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269970
+    m_Localized: "Time how long the shift corridor gates stay open."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269971
+    m_Localized: "Unlocks the Shift Change Corridor fast travel point"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269972
+    m_Localized: "Check Miner Dorms"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269973
+    m_Localized: "Check bunk tags and find a miner who knows the lower runs."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269974
+    m_Localized: "Gain word from the lower mine tunnels"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269975
+    m_Localized: "Check Kitchen Rations"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269976
+    m_Localized: "Find out how much food and water goes below each day."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269977
+    m_Localized: "Unlocks the canteen supply point"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269978
+    m_Localized: "Free Rail Turntable"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269979
+    m_Localized: "Clear stones so the upper evacuation carts can turn."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269980
+    m_Localized: "Opens the fast mine-cart route"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269981
+    m_Localized: "Test Vent Draft"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269982
+    m_Localized: "Check the north shaft draft to vent damp air below."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269983
+    m_Localized: "Confirms the evacuation airflow is safe"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269984
+    m_Localized: "Clear Evac Gallery"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269985
+    m_Localized: "Move crates so a party of three or more can pass."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269986
+    m_Localized: "Unlocks the Upper Evacuation Gallery fast travel point"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269987
+    m_Localized: "Verify Hoist Brake"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269988
+    m_Localized: "Check the hoist brake shoes before a loaded evacuation."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269989
+    m_Localized: "Keeps the evacuation hoist safe"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269990
+    m_Localized: "Inspect Main Pump"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269991
+    m_Localized: "Check the pump shutoff and Shen Li's three-hour drainage window."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269992
+    m_Localized: "Unlocks the Underground Main Pump Hall fast travel point"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269993
+    m_Localized: "Log 3-Hour Flood Curve"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269994
+    m_Localized: "Copy pressure records to find the safe pump-off limit."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955269995
+    m_Localized: "Firms up the pump shutdown plan"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

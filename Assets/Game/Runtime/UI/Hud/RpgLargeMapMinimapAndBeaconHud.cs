@@ -39,8 +39,8 @@ namespace Rpg.Runtime
         private readonly Sprite minimapSprite;
         private readonly int mapWidth;
         private readonly int mapHeight;
-        private readonly string titleZh;
-        private readonly string titleEn;
+        // Rpg UI key of the minimap title (en/zh in the saved tables).
+        private readonly string titleKey;
         private readonly Dictionary<string, BeaconEntry> beacons =
             new Dictionary<string, BeaconEntry>(StringComparer.Ordinal);
         private bool disposed;
@@ -93,7 +93,7 @@ namespace Rpg.Runtime
             };
 
             return new RpgLargeMapMinimapAndBeaconHud(
-                parent, "钟岭声井 · 96×60", "Echo Well · 96x60",
+                parent, "map.minimap.title.echo_well",
                 layout.Width, layout.Height,
                 (x, y) => EchoWellMinimapColor(layout.Tiles[x, y]),
                 new Vector2(layout.PlayerSpawn.x + 0.5f, layout.PlayerSpawn.y + 0.5f),
@@ -118,7 +118,7 @@ namespace Rpg.Runtime
             }
 
             return new RpgLargeMapMinimapAndBeaconHud(
-                parent, "赤盐外港 · 140×84", "Red Salt Harbor · 140x84",
+                parent, "map.minimap.title.red_salt_harbor",
                 layout.Width, layout.Height,
                 (x, y) => HarborMinimapColor(layout.Tiles[x, y]),
                 new Vector2(layout.PlayerSpawn.x + 0.5f, layout.PlayerSpawn.y + 0.5f),
@@ -156,7 +156,7 @@ namespace Rpg.Runtime
             }
 
             return new RpgLargeMapMinimapAndBeaconHud(
-                parent, "赤盐矿营 · 96×64", "Red Salt Mine Camp · 96x64",
+                parent, "map.minimap.title.mine_camp",
                 layout.Width, layout.Height,
                 (x, y) => EchoWellMinimapColor(layout.Tiles[x, y]),
                 new Vector2(layout.PlayerSpawn.x + 0.5f, layout.PlayerSpawn.y + 0.5f),
@@ -164,7 +164,7 @@ namespace Rpg.Runtime
         }
 
         private RpgLargeMapMinimapAndBeaconHud(
-            Transform parent, string titleZh, string titleEn,
+            Transform parent, string titleKey,
             int mapWidth, int mapHeight,
             Func<int, int, Color32> colorAt,
             Vector2 initialPlayerTilePos,
@@ -172,8 +172,7 @@ namespace Rpg.Runtime
         {
             this.mapWidth = Mathf.Max(1, mapWidth);
             this.mapHeight = Mathf.Max(1, mapHeight);
-            this.titleZh = titleZh;
-            this.titleEn = titleEn;
+            this.titleKey = titleKey;
             minimapTexture = BakeMinimapTexture(this.mapWidth, this.mapHeight, colorAt);
             minimapSprite = Sprite.Create(
                 minimapTexture, new Rect(0, 0, this.mapWidth, this.mapHeight),
@@ -378,9 +377,8 @@ namespace Rpg.Runtime
                 return;
             }
 
-            bool zh = RpgUiLocalization.Language == RpgUiLocalization.Chinese;
             titleLabel.font = RpgUiLocalization.ResolveUiTextFont();
-            titleLabel.text = zh ? titleZh : titleEn;
+            titleLabel.text = RpgUiLocalization.Get(titleKey);
         }
 
         private Vector2 TileToMinimapLocal(Vector2 tilePos)

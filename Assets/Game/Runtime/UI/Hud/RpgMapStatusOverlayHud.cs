@@ -183,6 +183,7 @@ namespace Rpg.Runtime
             string caption = _lastEnvironmentCaption ?? string.Empty;
             // The unbroken weather/event segment could get discarded by
             // UGUI wrapping after the clock's middle dot on a narrow canvas.
+            // "｜" is the caption's segment separator (a layout token, not copy).
             if (portrait)
                 caption = caption.Replace("｜", "\n");
             _environmentText.text = string.IsNullOrEmpty(_lastDistrictName)
@@ -226,7 +227,7 @@ namespace Rpg.Runtime
 
             int silver = facade.BountyAndSupply.SaltSilverBalance;
             string wp = string.IsNullOrEmpty(driver.LastNearestWaypointReadoutZh)
-                ? (chinese ? "暂无附近航点" : "No nearby waypoint")
+                ? RpgUiLocalization.Get("map.status.no_waypoint")
                 : driver.LastNearestWaypointReadoutZh;
             int completionPercent = summary.OverallCompletionPercent;
             if (_lastWaypointCaption != wp || _lastSilver != silver || _lastCompletionPercent != completionPercent ||
@@ -236,9 +237,7 @@ namespace Rpg.Runtime
                 _lastSilver = silver;
                 _lastCompletionPercent = completionPercent;
                 _lastEconomyIsChinese = chinese;
-                string economy = chinese
-                    ? "盐银 " + silver + " · 探索度 " + completionPercent + "%"
-                    : "Salt-Silver " + silver + " · Explored " + completionPercent + "%";
+                string economy = string.Format(RpgUiLocalization.Get("map.status.economy"), silver, completionPercent);
                 _waypointAndEconomyText.text = wp + "\n" + economy;
             }
 

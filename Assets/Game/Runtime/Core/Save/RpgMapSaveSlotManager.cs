@@ -158,6 +158,12 @@ namespace Rpg.Runtime
         private const string LegacyTimestampFormat = "yyyy-MM-dd'T'HH:mm:ss'Z'";
         private const string PreciseTimestampFormat = "yyyy-MM-dd'T'HH:mm:ss.fffffff'Z'";
 
+        // Slot names, player-facing errors and diagnostics are display copy
+        // for the Chinese (*Zh) channel; they read the zh-Hans Rpg UI table
+        // whatever the current UI language. Storage keys, the envelope and
+        // the saved autosave label below are serialized data and stay inline.
+        private static string Zh(string key) => RpgUiLocalization.Get(key, RpgUiLocalization.Chinese);
+
         private static readonly RpgMapSaveSlotId[] OrderedSlots =
         {
             RpgMapSaveSlotId.AutoSave,
@@ -208,11 +214,11 @@ namespace Rpg.Runtime
         {
             switch (slotId)
             {
-                case RpgMapSaveSlotId.Slot1: return "远征存档一";
-                case RpgMapSaveSlotId.Slot2: return "远征存档二";
-                case RpgMapSaveSlotId.Slot3: return "远征存档三";
-                case RpgMapSaveSlotId.AutoSave: return "自动存档";
-                default: return "无效档位";
+                case RpgMapSaveSlotId.Slot1: return Zh("map.save_slot.name.slot1");
+                case RpgMapSaveSlotId.Slot2: return Zh("map.save_slot.name.slot2");
+                case RpgMapSaveSlotId.Slot3: return Zh("map.save_slot.name.slot3");
+                case RpgMapSaveSlotId.AutoSave: return Zh("map.save_slot.name.autosave");
+                default: return Zh("map.save_slot.name.invalid");
             }
         }
 
@@ -243,7 +249,7 @@ namespace Rpg.Runtime
             // incomplete encounter state, including via the quick-save key.
             if (bootstrapper.Driver.Facade.Session.Host.Bridge.IsInDangerEncounter)
             {
-                error = "遭遇战进行中，结束后可存档";
+                error = Zh("map.save_slot.error.encounter");
                 return false;
             }
 
@@ -284,6 +290,7 @@ namespace Rpg.Runtime
             out string error,
             string reasonLabelZh = null)
         {
+            // Saved value: the label is written into the slot envelope (customLabelZh).
             string label = string.IsNullOrWhiteSpace(reasonLabelZh) ? "营地自动记录" : reasonLabelZh.Trim();
             return TrySaveSlot(bootstrapper, RpgMapSaveSlotId.AutoSave, out summary, out error, label);
         }
@@ -405,7 +412,7 @@ namespace Rpg.Runtime
             }
             catch (Exception)
             {
-                error = "存档原记录读取失败，未执行写入";
+                error = Zh("map.save_slot.error.previous_unreadable");
                 return false;
             }
 
@@ -418,18 +425,18 @@ namespace Rpg.Runtime
                     return true;
                 }
 
-                error = "存档写入未确认，请重试";
+                error = Zh("map.save_slot.error.write_unconfirmed");
             }
             catch (Exception)
             {
-                error = "存档存储写入或读取失败";
+                error = Zh("map.save_slot.error.storage_failed");
             }
 
             // A void write may have partially replaced or removed the previous
             // slot. Compensate only after observing its current state; the
             // adapter does not provide an atomic transaction.
             if (!TryRestorePreviousSlot(key, hadPrevious, previous))
-                error += "；原档恢复未确认，请检查档位";
+                error = string.Format(Zh("map.save_slot.error.restore_unconfirmed"), error);
             return false;
         }
 
@@ -599,7 +606,7 @@ namespace Rpg.Runtime
             {
                 // Unknown occupancy must not be treated as a confirmed empty slot.
                 occupied = true;
-                error = "档位读取失败，原档状态未确认";
+                error = Zh("map.save_slot.error.slot_unreadable");
                 return false;
             }
 
@@ -645,7 +652,7 @@ namespace Rpg.Runtime
                 GetSlotDisplayNameZh(slotId),
                 isOccupied: false,
                 isCorrupted: false,
-                diagnosticMessageZh: "空档位",
+                diagnosticMessageZh: Zh("map.save_slot.diagnostic.empty"),
                 mapId: RpgWorldMapId.EchoWell,
                 mapDisplayNameZh: string.Empty,
                 saltSilverBalance: 0,
@@ -665,7 +672,7 @@ namespace Rpg.Runtime
                 GetSlotDisplayNameZh(slotId),
                 isOccupied: true,
                 isCorrupted: true,
-                diagnosticMessageZh: "存档校验失败（已隔离保护）：" + (error ?? string.Empty),
+                diagnosticMessageZh: string.Format(Zh("map.save_slot.diagnostic.corrupted"), error ?? string.Empty),
                 mapId: RpgWorldMapId.EchoWell,
                 mapDisplayNameZh: string.Empty,
                 saltSilverBalance: 0,
@@ -716,7 +723,7 @@ namespace Rpg.Runtime
                 GetSlotDisplayNameZh(slotId),
                 isOccupied: true,
                 isCorrupted: false,
-                diagnosticMessageZh: "校验通过",
+                diagnosticMessageZh: Zh("map.save_slot.diagnostic.verified"),
                 mapId: mapId,
                 mapDisplayNameZh: ResolveMapDisplayNameZh(mapId),
                 saltSilverBalance: saltSilver,

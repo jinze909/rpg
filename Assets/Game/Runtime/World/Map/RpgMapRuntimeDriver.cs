@@ -218,7 +218,9 @@ namespace Rpg.Runtime
 
         private void RecordToast(string title, string body)
         {
-            string entry = string.IsNullOrEmpty(body) ? (title ?? string.Empty) : (title + "：" + body);
+            // Toasts are the Chinese channel; the join reads the zh-Hans table.
+            string entry = string.IsNullOrEmpty(body) ? (title ?? string.Empty)
+                : string.Format(RpgUiLocalization.Get("map.runtime.toast.entry", RpgUiLocalization.Chinese), title, body);
             _recentToasts.Add(entry);
             LastToastTime = Time.unscaledTime;
             while (_recentToasts.Count > MaxRecentToasts)

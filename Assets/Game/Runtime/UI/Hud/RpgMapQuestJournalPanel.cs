@@ -40,6 +40,10 @@ namespace Rpg.Runtime
         private readonly Dictionary<string, Button> fastTravelButtons = new Dictionary<string, Button>(StringComparer.Ordinal);
         private readonly bool useEnglish;
         private RpgMapBeaconNetworkSummary lastBeaconNetworkSummary;
+
+        // The journal is built for one language (useEnglish); read that locale.
+        private string Copy(string key) =>
+            RpgUiLocalization.Get(key, useEnglish ? RpgUiLocalization.English : RpgUiLocalization.Chinese);
         private bool compactSummary;
         private RpgQuestJournalTab currentTab = RpgQuestJournalTab.ActiveQuests;
         private bool visible;
@@ -126,9 +130,9 @@ namespace Rpg.Runtime
                 tabBarRect.anchorMax = new Vector2(0.96f, 0.75f);
                 tabBarRect.offsetMin = Vector2.zero;
                 tabBarRect.offsetMax = Vector2.zero;
-                CreateTab(tabBar.transform, RpgQuestJournalTab.ActiveQuests, useEnglish ? "Active" : "进行中", 0f, 1f / 3f);
-                CreateTab(tabBar.transform, RpgQuestJournalTab.CompletedQuests, useEnglish ? "Done" : "已完成", 1f / 3f, 2f / 3f);
-                CreateTab(tabBar.transform, RpgQuestJournalTab.FastTravelBeacons, useEnglish ? "Travel" : "传送灯标", 2f / 3f, 1f);
+                CreateTab(tabBar.transform, RpgQuestJournalTab.ActiveQuests, Copy("map.journal.tab.active"), 0f, 1f / 3f);
+                CreateTab(tabBar.transform, RpgQuestJournalTab.CompletedQuests, Copy("map.journal.tab.done"), 1f / 3f, 2f / 3f);
+                CreateTab(tabBar.transform, RpgQuestJournalTab.FastTravelBeacons, Copy("map.journal.tab.travel"), 2f / 3f, 1f);
 
                 // A masked viewport and height-driven content keep 16+ quests reachable.
                 // Previously all rows had zero-sized RectTransforms at the same origin.
@@ -305,14 +309,12 @@ namespace Rpg.Runtime
         {
             // The three label/count groups must survive wrapping together.
             // On a narrow view, give Beacons its own line instead of breaking its count away.
-            string beaconsPrefix = compactSummary
-                ? (useEnglish ? "\nBeacons " : "\n快速传送灯标 ")
-                : (useEnglish ? " | Beacons " : " | 快速传送灯标 ");
-            bodySummaryText.text = (useEnglish ? "Sites " : "已发现地标 ") +
-                tracker.DiscoveredMarkerCount + "/" + tracker.TotalMarkerCount +
-                (useEnglish ? " | Quests " : " | 地标任务 ") +
-                tracker.CompletedQuestCount + "/" + tracker.TotalQuestCount + beaconsPrefix +
-                lastBeaconNetworkSummary.DiscoveredBeaconCount + "/" + lastBeaconNetworkSummary.TotalBeaconCount;
+            bodySummaryText.text = string.Format(Copy("map.journal.summary.sites_quests"),
+                    tracker.DiscoveredMarkerCount, tracker.TotalMarkerCount,
+                    tracker.CompletedQuestCount, tracker.TotalQuestCount) +
+                (compactSummary ? "\n" : " | ") +
+                string.Format(Copy("map.journal.summary.beacons"),
+                    lastBeaconNetworkSummary.DiscoveredBeaconCount, lastBeaconNetworkSummary.TotalBeaconCount);
         }
 
         public void Refresh()
@@ -329,7 +331,7 @@ namespace Rpg.Runtime
 
             // Keep the region on its own line so the screen title cannot
             // wrap off the portrait panel before the full label is drawn.
-            headerText.text = useEnglish ? spec.DisplayNameEn + "\nField journal" : spec.DisplayNameZh + "\n地标日志与传送灯标";
+            headerText.text = (useEnglish ? spec.DisplayNameEn : spec.DisplayNameZh) + "\n" + Copy("map.journal.header");
             UpdateSummaryText();
 
             if (currentTab == RpgQuestJournalTab.FastTravelBeacons)
@@ -354,8 +356,8 @@ namespace Rpg.Runtime
                 string detail = useEnglish ? q.ObjectiveSummaryEn : q.ObjectiveSummaryZh;
                 bool tracked = tracker.TrackedQuestId == q.QuestId;
                 Button btn = SpawnRow("QuestRow_" + q.QuestId, title, detail,
-                    actionLabel: useEnglish ? (isDone ? "Done" : tracked ? "Set" : "Track")
-                        : (isDone ? "已完成" : tracked ? "追踪中" : "追踪"),
+                    actionLabel: Copy(isDone ? "map.journal.quest.done"
+                        : tracked ? "map.journal.quest.tracking" : "map.journal.quest.track"),
                     interactable: !isDone,
                     onClick: () =>
                     {
@@ -387,9 +389,7 @@ namespace Rpg.Runtime
 
             if (spawnedRows.Count == 0)
             {
-                emptyStateText.text = useEnglish
-                    ? (wantCompleted ? "No completed quests yet." : "All local quests complete.")
-                    : (wantCompleted ? "尚未完成地标任务，探索本地区后再来查看。" : "本地区的地标任务已全部完成。");
+                emptyStateText.text = Copy(wantCompleted ? "map.journal.empty.none_completed" : "map.journal.empty.all_completed");
                 emptyStateText.gameObject.SetActive(true);
             }
             RefreshRowsLayout();
@@ -415,11 +415,9 @@ namespace Rpg.Runtime
                     continue;
                 bool unlocked = tracker.IsMarkerDiscovered(m.Id);
                 string title = useEnglish ? m.TitleEn : m.TitleZh;
-                string detail = useEnglish
-                    ? "Grid " + m.Tile.x + ", " + m.Tile.y
-                    : "格位 " + m.Tile.x + "，" + m.Tile.y;
+                string detail = string.Format(Copy("map.journal.beacon.grid"), m.Tile.x, m.Tile.y);
                 Button btn = SpawnRow("BeaconRow_" + m.Id, title, detail,
-                    actionLabel: useEnglish ? (unlocked ? "Go" : "Locked") : (unlocked ? "传送" : "未发现"),
+                    actionLabel: Copy(unlocked ? "map.journal.beacon.go" : "map.journal.beacon.locked"),
                     interactable: unlocked,
                     onClick: () =>
                     {

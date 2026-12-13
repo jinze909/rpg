@@ -1,0 +1,5 @@
+{
+  "map.district.milestones.summary_done": {"en": "[Survey milestones] Claimed {0}/{1} · every survey milestone in this region is settled", "zh": "【堪舆里程碑】已领 {0}/{1} · 本境堪舆里程碑已全部结清"},
+  "map.district.milestones.summary_claimable": {"en": "[Survey milestones] Claimed {0}/{1} · {2} ready to claim (+{3} salt silver) · {4} salt silver left in rewards", "zh": "【堪舆里程碑】已领 {0}/{1} · 可领 {2} 项（+{3} 盐银）· 剩余总赏 {4} 盐银"},
+  "map.district.milestones.summary_next": {"en": "[Survey milestones] Claimed {0}/{1} · next tier {2}% (now {3}%) · {4} salt silver left in rewards", "zh": "【堪舆里程碑】已领 {0}/{1} · 下一阶 {2}%（当前 {3}%）· 剩余总赏 {4} 盐银"}
+}
