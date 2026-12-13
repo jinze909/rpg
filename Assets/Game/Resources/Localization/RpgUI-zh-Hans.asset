@@ -2242,6 +2242,22 @@ MonoBehaviour:
     m_Localized: "道声晚安，去海边见陆钧"
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955267891
+    m_Localized: "断缆切口"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267892
+    m_Localized: "守桥旧记录"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267893
+    m_Localized: "三声钟信号"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267894
+    m_Localized: "战报草稿"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
