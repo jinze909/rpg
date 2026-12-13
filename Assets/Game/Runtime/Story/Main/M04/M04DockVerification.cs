@@ -132,8 +132,12 @@ namespace Rpg.Runtime
             try
             {
                 cameraRig = camera.gameObject.AddComponent<RpgCameraRig>();
+                // Use the same pixel-perfect portrait fill as the overworld, not a
+                // landscape strip inside the phone. At 320 px, 144 art px reserves
+                // a 2x integer view: show more quay without changing the landscape.
+                cameraRig.SetPortraitContentWidth(144);
                 cameraRig.InitializeForWorldMap(camera, hero.ActorObject.transform, cameraFrame,
-                    new Vector2(Width * 0.5f, Height * 0.5f));
+                    new Vector2(Width * 0.5f, Height * 0.5f), fillPortrait: true);
             }
             catch
             {

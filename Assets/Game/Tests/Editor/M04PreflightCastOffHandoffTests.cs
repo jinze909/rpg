@@ -1053,8 +1053,11 @@ namespace Rpg.Tests.Editor
             int previousCullingMask = camera.cullingMask;
             float previousOrthographicSize = camera.orthographicSize;
             float previousAspect = camera.aspect;
+            Rect previousRect = camera.rect;
             RenderTexture previousTarget = camera.targetTexture;
             RenderTexture previousActive = RenderTexture.active;
+            bool portrait = width < height;
+            var brain = camera.GetComponent<Unity.Cinemachine.CinemachineBrain>();
             RenderTexture target = RenderTexture.GetTemporary(width, height, 24, RenderTextureFormat.ARGB32);
             Texture2D frame = null;
 
@@ -1062,8 +1065,23 @@ namespace Rpg.Tests.Editor
             {
                 camera.targetTexture = target;
                 camera.aspect = (float)width / height;
-                if (rig?.VirtualCamera != null)
+                if (portrait)
+                {
+                    Assert.That(rig?.FillsPortrait, Is.True,
+                        "The runtime wharf rig must opt into true portrait world framing.");
+                    Assert.That(brain, Is.Not.Null);
+                    rig.RefreshFraming();
+                    brain.ManualUpdate();
+                    var pixelCamera = camera.GetComponent<UnityEngine.Rendering.Universal.PixelPerfectCamera>();
+                    Assert.That(pixelCamera, Is.Not.Null);
+                    Assert.That(pixelCamera.cropFrame,
+                        Is.EqualTo(UnityEngine.Rendering.Universal.PixelPerfectCamera.CropFrame.None));
+                    Assert.That(pixelCamera.refResolutionX, Is.EqualTo(144));
+                }
+                else if (rig?.VirtualCamera != null)
+                {
                     camera.orthographicSize = rig.VirtualCamera.Lens.OrthographicSize;
+                }
 
                 camera.Render();
                 RenderTexture.active = target;
@@ -1071,6 +1089,22 @@ namespace Rpg.Tests.Editor
                 frame.ReadPixels(new Rect(0, 0, width, height), 0, 0, false);
                 frame.Apply(false, false);
                 Color32[] worldPixels = frame.GetPixels32();
+                if (portrait)
+                {
+                    int worldRows = 0;
+                    for (int y = 0; y < height; y++)
+                    {
+                        int colored = 0;
+                        for (int x = 0; x < width; x++)
+                        {
+                            Color32 p = worldPixels[y * width + x];
+                            if (p.r + p.g + p.b > 42) colored++;
+                        }
+                        if (colored >= width / 8) worldRows++;
+                    }
+                    Assert.That(worldRows, Is.GreaterThanOrEqualTo(height * 3 / 4),
+                        "Full portrait renders must show the quay, not just the old 180-row landscape strip.");
+                }
 
                 for (int index = 0; index < canvases.Length; index++)
                 {
@@ -1143,6 +1177,12 @@ namespace Rpg.Tests.Editor
                 camera.orthographicSize = previousOrthographicSize;
                 camera.aspect = previousAspect;
                 camera.targetTexture = previousTarget;
+                camera.rect = previousRect;
+                if (portrait && rig != null && brain != null)
+                {
+                    rig.RefreshFraming();
+                    brain.ManualUpdate();
+                }
                 RenderTexture.active = previousActive;
                 Canvas.ForceUpdateCanvases();
                 RenderTexture.ReleaseTemporary(target);
