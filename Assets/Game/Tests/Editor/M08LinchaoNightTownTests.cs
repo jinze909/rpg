@@ -221,6 +221,7 @@ namespace Rpg.Tests.Editor
         public void LosingOnlyTheTownWorldWhileWalkingReleasesTheTown()
         {
             Dictionary<string, int> values = SeedAfterVoyage(payDeposit: true);
+            Func<string, int> read = Reader(values);
             var written = new List<string>();
             int exits = 0;
             M06MineCampSceneHost host = Resume(root, values, written, () => exits++);
@@ -237,8 +238,148 @@ namespace Rpg.Tests.Editor
                 Assert.That(town.IsWalking, Is.False);
 
                 host.Tick(0.016f);
-                Assert.That(host.ActiveNightTown, Is.Not.SameAs(town),
+                Assert.That(host.ActiveNightTown, Is.Null,
                     "The host releases the lost town instead of waiting on it every frame.");
+                Assert.That(exits, Is.Zero);
+
+                // Without the town the ledger opens and its Departure rests
+                // until dawn: the fallback that ends the night without the town.
+                ReturnCampaignEntryHost entry = host.ActiveCampaignEntry;
+                Assert.That(entry.ActiveMode, Is.EqualTo(ReturnCampaignEntryMode.StoryLedger));
+                ReturnStoryLedgerView ledger = entry.CommandHub.LedgerHost.ActiveView;
+                Assert.That(ledger, Is.Not.Null);
+                Assert.That(ledger.DepartureButton, Is.Not.Null, "The ledger offers to rest until dawn.");
+                Assert.That(entry.MidgameHub.EvaluateNextRequiredStage(),
+                    Is.EqualTo(ReturnMidgameStage.M08FirstWorldNotice));
+                Assert.That(entry.DawnNotice, Is.Null);
+                Assert.That(written, Is.Empty);
+
+                ledger.DepartureButton.onClick.Invoke();
+                M08FirstWorldNoticeView dawn = entry.DawnNotice;
+                Assert.That(dawn, Is.Not.Null, "Departure at night rests until dawn and shows the notice.");
+                Assert.That(entry.ActiveMap, Is.Null, "No journey starts before the notice is read.");
+                Assert.That(entry.ActiveMode, Is.EqualTo(ReturnCampaignEntryMode.MidgameFlow));
+                Assert.That(read(M08FirstWorldNoticeFacts.ConfirmedKey), Is.Zero, "Dawn alone writes nothing.");
+                Assert.That(entry.CommandHub.RosterHub.IsCaseAvailable(ReturnRosterCaseId.RC01ChenYan), Is.False);
+                Assert.That(written, Is.Empty);
+
+                dawn.AcknowledgeButton.onClick.Invoke();
+                Assert.That(entry.DawnNotice, Is.Null);
+                Assert.That(dawn.IsDisposed, Is.True);
+                Assert.That(M08FirstWorldNoticeFacts.TryRead(read, out bool noticeRead) && noticeRead, Is.True);
+                Assert.That(written.Distinct(), Is.EquivalentTo(new[] { M08FirstWorldNoticeFacts.ConfirmedKey }),
+                    "Only the existing notice fact is written.");
+                Assert.That(entry.MidgameHub.EvaluateNextRequiredStage(),
+                    Is.EqualTo(ReturnMidgameStage.M09BerthTable));
+                Assert.That(entry.CommandHub.RosterHub.IsCaseAvailable(ReturnRosterCaseId.RC01ChenYan), Is.True);
+                Assert.That(entry.ActiveMode, Is.EqualTo(ReturnCampaignEntryMode.StoryLedger),
+                    "Reading the notice returns to the same ledger.");
+                Assert.That(entry.CommandHub.LedgerHost.ActiveView, Is.SameAs(ledger));
+                Assert.That(ledger.DepartureButton, Is.Not.Null);
+
+                // By day the same Departure button leaves for the campaign map.
+                ledger.DepartureButton.onClick.Invoke();
+                RpgMapPlayModeController map = entry.ActiveMap;
+                Assert.That(map, Is.Not.Null);
+                Assert.That(entry.ActiveMode, Is.EqualTo(ReturnCampaignEntryMode.CampaignMap));
+                Assert.That(exits, Is.Zero);
+
+                host.Dispose();
+                Assert.That(entry.ActiveMap, Is.Null);
+                Assert.That(map == null, Is.True, "Disposing the scene closes the map.");
+            }
+            finally
+            {
+                host.Dispose();
+            }
+        }
+
+        [Test]
+        public void LosingTheTownBehindItsNoticeFallsBackToTheLedger()
+        {
+            Dictionary<string, int> values = SeedAfterVoyage(payDeposit: true);
+            Func<string, int> read = Reader(values);
+            Action<string, int> seed = (k, v) => values[k] = v;
+            // The dock truth was answered earlier; the night can end.
+            Assert.That(M08DockTruthFacts.TryRecord(M08DockTruthResponse.AdmitSharedFear, true, read, seed), Is.True);
+            var written = new List<string>();
+            int exits = 0;
+            M06MineCampSceneHost host = Resume(root, values, written, () => exits++);
+            try
+            {
+                M08LinchaoNightTown town = host.ActiveNightTown;
+                ReturnCampaignEntryHost entry = host.ActiveCampaignEntry;
+                Assert.That(town.Walk.PlaceAtSpot(M08LinchaoNightTown.RestSpot), Is.True);
+                Assert.That(town.Walk.TryArriveAtSpot(), Is.True);
+                town.ActiveCard.ContinueButton.onClick.Invoke();
+                Assert.That(town.RealDaybreakObserved, Is.True);
+                Assert.That(town.Walk.PlaceAtSpot(M08LinchaoNightTown.NoticeBoardSpot), Is.True);
+                Assert.That(town.Walk.TryArriveAtSpot(), Is.True);
+                M08FirstWorldNoticeView notice = entry.MidgameHub.ActiveFirstNoticeHost.ActiveView;
+                Assert.That(notice, Is.Not.Null, "The board opens the notice over the town.");
+
+                // The town goes away behind its own notice: the notice reads
+                // daybreak from that town and could never be confirmed.
+                town.World.Dispose();
+                Assert.That(town.IsDisposed, Is.True);
+                host.Tick(0.016f);
+                Assert.That(host.ActiveNightTown, Is.Null);
+                Assert.That(notice.IsDisposed, Is.True, "The town's notice closes with the town.");
+                Assert.That(entry.MidgameHub.HasActiveHost, Is.False);
+                Assert.That(read(M08FirstWorldNoticeFacts.ConfirmedKey), Is.Zero, "Closing it writes nothing.");
+                Assert.That(written, Is.Empty);
+                Assert.That(exits, Is.Zero);
+
+                // The ledger takes over and its Departure rests until dawn.
+                Assert.That(entry.ActiveMode, Is.EqualTo(ReturnCampaignEntryMode.StoryLedger));
+                ReturnStoryLedgerView ledger = entry.CommandHub.LedgerHost.ActiveView;
+                Assert.That(ledger, Is.Not.Null);
+                Assert.That(ledger.DepartureButton, Is.Not.Null);
+                Assert.That(entry.MidgameHub.EvaluateNextRequiredStage(),
+                    Is.EqualTo(ReturnMidgameStage.M08FirstWorldNotice));
+                ledger.DepartureButton.onClick.Invoke();
+                Assert.That(entry.DawnNotice, Is.Not.Null, "The player is not stuck: the ledger ends the night.");
+                entry.DawnNotice.AcknowledgeButton.onClick.Invoke();
+                Assert.That(M08FirstWorldNoticeFacts.TryRead(read, out bool noticeRead) && noticeRead, Is.True);
+                Assert.That(written.Distinct(), Is.EquivalentTo(new[] { M08FirstWorldNoticeFacts.ConfirmedKey }));
+                Assert.That(entry.ActiveMode, Is.EqualTo(ReturnCampaignEntryMode.StoryLedger));
+                Assert.That(exits, Is.Zero);
+            }
+            finally
+            {
+                host.Dispose();
+            }
+        }
+
+        [Test]
+        public void LosingTheTownBehindItsDockTruthFallsBackToTheLedger()
+        {
+            Dictionary<string, int> values = SeedAfterVoyage(payDeposit: true);
+            Func<string, int> read = Reader(values);
+            var written = new List<string>();
+            int exits = 0;
+            M06MineCampSceneHost host = Resume(root, values, written, () => exits++);
+            try
+            {
+                M08LinchaoNightTown town = host.ActiveNightTown;
+                ReturnCampaignEntryHost entry = host.ActiveCampaignEntry;
+                Assert.That(town.Walk.PlaceAtSpot(M08LinchaoNightTown.QuayStepsSpot), Is.True);
+                Assert.That(town.Walk.TryArriveAtSpot(), Is.True);
+                M08DockTruthView dock = entry.MidgameHub.ActiveDockTruthHost.ActiveView;
+                Assert.That(dock, Is.Not.Null);
+
+                // Shen Li on the quay is a fact of the lost town: the dock
+                // truth could never be answered, so it closes with the town.
+                town.World.Dispose();
+                host.Tick(0.016f);
+                Assert.That(host.ActiveNightTown, Is.Null);
+                Assert.That(dock.IsDisposed, Is.True);
+                Assert.That(entry.MidgameHub.HasActiveHost, Is.False);
+                Assert.That(read(M08DockTruthFacts.ConfirmedKey), Is.Zero);
+                Assert.That(read(M08DockTruthFacts.ShenRelationResponseKey), Is.Zero);
+                Assert.That(written, Is.Empty, "Closing the dock truth writes nothing.");
+                Assert.That(entry.ActiveMode, Is.EqualTo(ReturnCampaignEntryMode.StoryLedger));
+                Assert.That(entry.CommandHub.LedgerHost.ActiveView.DepartureButton, Is.Not.Null);
                 Assert.That(exits, Is.Zero);
             }
             finally

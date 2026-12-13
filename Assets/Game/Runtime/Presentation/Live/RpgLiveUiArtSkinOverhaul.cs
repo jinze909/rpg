@@ -164,6 +164,19 @@ namespace Rpg.Runtime
             return modified;
         }
 
+        // Tiny controls with a directional icon can keep the focus border
+        // without placing a second arrow on top of the label.
+        internal static void UseRimOnlyFocus(Button button)
+        {
+            if (button == null)
+                return;
+
+            SkinButton(button);
+            var ornament = button.GetComponent<RpgLiveButtonFocusOrnament>();
+            if (ornament != null)
+                ornament.UseRimOnly();
+        }
+
         public static bool SkinPanelImage(Image image)
         {
             if (!IsSkinnablePanel(image))
@@ -480,6 +493,7 @@ namespace Rpg.Runtime
         private Image focusCursor;
         private bool hovered;
         private bool selected;
+        private bool showCursor = true;
 
         public bool IsHighlighted => (hovered || selected) && targetButton != null && targetButton.IsInteractable();
 
@@ -515,6 +529,12 @@ namespace Rpg.Runtime
             }
 
             ApplyVisual(0f);
+        }
+
+        internal void UseRimOnly()
+        {
+            showCursor = false;
+            ApplyVisual(Time.unscaledTime);
         }
 
         public void OnPointerEnter(PointerEventData eventData)
@@ -569,9 +589,10 @@ namespace Rpg.Runtime
 
             if (focusCursor != null)
             {
-                if (focusCursor.enabled != active)
-                    focusCursor.enabled = active;
-                if (active)
+                bool cursorActive = active && showCursor;
+                if (focusCursor.enabled != cursorActive)
+                    focusCursor.enabled = cursorActive;
+                if (cursorActive)
                 {
                     float bob = Mathf.Round(2f * Mathf.Sin(unscaledTime * 6.5f));
                     focusCursor.rectTransform.anchoredPosition = new Vector2(11f + bob, 0f);
