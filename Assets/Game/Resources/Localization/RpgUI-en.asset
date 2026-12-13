@@ -5254,6 +5254,138 @@ MonoBehaviour:
     m_Localized: "ZHONGLING — THE CLOSED BATHHOUSE"
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955268643
+    m_Localized: "You crouch under Wen Sheng's new boat and run a hand along the seams. The joints are cut Xie Zhi's way."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268644
+    m_Localized: "A heron is painted on the old boat's prow, crooked, its neck twisted at an awkward angle: the first one Wen Sheng ever painted. Xie Zhi has mended this boat many times, and the crooked heron is still there, its paint never touched up."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268645
+    m_Localized: "Loose lamps drift off downstream, children running along the bank after them, shouting the names written on them. Ashore, the two of them stand before the crowd and point to the frame and the hull that took the strain. The crowd goes quiet.\nXie Zhi: \"This part I can't mend. It has to be him.\"\nWen Sheng: \"And the hidden joint in the keel, I can't touch that. It has to be her.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268646
+    m_Localized: "You remember where the hull took the strain on trial day. You grab a long pole, wedge it between the lock wall and the gunwale at that spot, and shove. The boat rocks once, the frame slides free, and the pleasure boat scrapes past its stern.\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268647
+    m_Localized: "The lamp frame comes off and the boat is towed ashore. Nobody is hurt, but the boat is badly damaged, and the judges will see it.\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268648
+    m_Localized: "LANTERN NIGHT — TWO LEAD LANTERNS"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268649
+    m_Localized: "Strip the frame and tow"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268650
+    m_Localized: "heavy damage"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268651
+    m_Localized: "Brace at the trial's stress point"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268652
+    m_Localized: "On festival night both banks are packed and the river is strewn with floating lamps. The old lock is narrow, and Wen Sheng's finest lamp frame jams in it, unable to go on or back. A pleasure boat bears down behind; its boatman shouts, but it cannot stop.\nBefore you can say a word, Xie Zhi throws a line and hauls Wen Sheng's boat in. Wen Sheng spares no thought for his costly lacquer; he climbs the frame and starts taking apart the mechanism he is proudest of.\nNeither looks at the other. Neither's hands stop for a moment."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268653
+    m_Localized: "One bids for the prize alone, the other takes a named subcontract, and each keeps their own name on their work.\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268654
+    m_Localized: "They argue three times over it: how to split the takings, who mends what breaks, how far the mending goes, writing each one in, line by line. At last both sign the same sheet, Xie Zhi above, Wen Sheng below, one blank line between.\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268655
+    m_Localized: "LANTERN NIGHT — THE OLD LOCK"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268656
+    m_Localized: "Bid together, terms in writing"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268657
+    m_Localized: "One leads, one subcontracts"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268658
+    m_Localized: "The clerk at the town office calls the two of them in together.\nTown clerk: \"There's one main contract. Subcontracts can be named on it.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268659
+    m_Localized: "You hand each workshop its own result. Each keeps its weak points to itself.\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268660
+    m_Localized: "The two results go up side by side on the ferry noticeboard. Xie Zhi and Wen Sheng come by one after the other, each reads the other's sheet, and neither says a word. Next day Xie Zhi's gunwales are a hand lower, and a ballast beam sits under Wen Sheng's lamp frame.\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268661
+    m_Localized: "TOWN OFFICE — ONE MAIN CONTRACT"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268662
+    m_Localized: "Give each their own result"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268663
+    m_Localized: "Post both results side by side"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268664
+    m_Localized: "The lamp keeper wants steady, the old folk want to see the lamps, the porters say the frames are too heavy to haul. Each of them is half right.\nYou have both boats' strengths and flaws on paper. How you hand it over is up to you."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268665
+    m_Localized: "LUTING FERRY — AFTER THE TRIAL"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268666
+    m_Localized: "Ask around the ferry with them"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268667
+    m_Localized: "Pass on what each one said"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268668
+    m_Localized: "Both boats carry something their makers never said out loud.\nAt dusk the two boats take the water at Luting Ferry. Xie Zhi's sits steady, unmoved by the swell, but her gunwales are so high the children on the bank can't see the lamps even on tiptoe.\nWen Sheng's turns beautifully, swaying like a fish's tail, but with a real lamp frame aboard it lists to one side and water nearly slops over the rail."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268669
+    m_Localized: "You don't play judge. You carry Xie Zhi's words to Wen Sheng (\"the first lantern boat was ours, both of ours\") and his to her (\"one win where nobody calls me Xie Zhi's helper\").\nWen Sheng stirs his lacquer bowl round and round with the slip and says nothing. Xie Zhi sets down her plane and sits for a while."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268670
+    m_Localized: "LUTING FERRY — THE TRIAL RUN"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268671
+    m_Localized: "Look over Wen Sheng's new boat"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268672
+    m_Localized: "Look over Xie Zhi's old boat"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268673
+    m_Localized: "On the eve of the lantern festival the bamboo racks along Luting's banks stand empty, and the air smells of fresh bamboo and tung oil. Two workshops have each hired you to buy up the same batch of lantern frames; the seller says both can have it, then that there is only the one lot.\nIn the boatyard Xie Zhi is planing a plank, shavings curling around her feet. She does not look up.\nXie Zhi: \"This year I win the three-year ferry-lantern contract. When Wen Sheng left, he took the plans we drew together. Not a word of goodbye.\"\nXie Zhi: \"I want to hear him say it himself: the first lantern boat was ours, both of ours.\"\nIn the lacquer shop Wen Sheng lifts a dark blob of raw lacquer on a bamboo slip and holds it to the light.\nWen Sheng: \"I learned my trade elsewhere and came back to bid. I want one win where nobody calls me Xie Zhi's helper.\"\nNeither will admit to missing the other. Maybe their boats will."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268674
+    m_Localized: "There is still one boat to look over."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268675
+    m_Localized: "LUTING — TWO WORKSHOPS, ONE BATCH OF FRAMES"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

@@ -5251,6 +5251,138 @@ MonoBehaviour:
     m_Key: st03.bathhouse.title.closed
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955268643
+    m_Key: st02.river_lanterns.boat.new
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268644
+    m_Key: st02.river_lanterns.boat.old
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268645
+    m_Key: st02.river_lanterns.ending.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268646
+    m_Key: st02.river_lanterns.ending.braced
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268647
+    m_Key: st02.river_lanterns.ending.dismantled
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268648
+    m_Key: st02.river_lanterns.title.lead_lanterns
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268649
+    m_Key: st02.river_lanterns.choice.strip_frame
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268650
+    m_Key: st02.river_lanterns.choice.strip_frame_cost
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268651
+    m_Key: st02.river_lanterns.choice.brace
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268652
+    m_Key: st02.river_lanterns.lock.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268653
+    m_Key: st02.river_lanterns.lock.separate
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268654
+    m_Key: st02.river_lanterns.lock.joint_bid
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268655
+    m_Key: st02.river_lanterns.title.old_lock
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268656
+    m_Key: st02.river_lanterns.choice.joint_bid
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268657
+    m_Key: st02.river_lanterns.choice.lead_and_sub
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268658
+    m_Key: st02.river_lanterns.contract.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268659
+    m_Key: st02.river_lanterns.contract.private
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268660
+    m_Key: st02.river_lanterns.contract.published
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268661
+    m_Key: st02.river_lanterns.title.contract
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268662
+    m_Key: st02.river_lanterns.choice.private_results
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268663
+    m_Key: st02.river_lanterns.choice.publish_both
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268664
+    m_Key: st02.river_lanterns.after_trial.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268665
+    m_Key: st02.river_lanterns.title.after_trial
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268666
+    m_Key: st02.river_lanterns.choice.ask_ferry
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268667
+    m_Key: st02.river_lanterns.choice.pass_words
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268668
+    m_Key: st02.river_lanterns.trial.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268669
+    m_Key: st02.river_lanterns.trial.passed_words
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268670
+    m_Key: st02.river_lanterns.title.trial_run
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268671
+    m_Key: st02.river_lanterns.choice.new_boat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268672
+    m_Key: st02.river_lanterns.choice.old_boat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268673
+    m_Key: st02.river_lanterns.workshops.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268674
+    m_Key: st02.river_lanterns.workshops.one_left
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268675
+    m_Key: st02.river_lanterns.title.workshops
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:
