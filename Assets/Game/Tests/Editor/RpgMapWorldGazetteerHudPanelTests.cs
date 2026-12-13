@@ -121,6 +121,29 @@ namespace Rpg.Tests.Editor
                         }
                         Assert.AreEqual(expectedRows, visibleRows);
 
+                        foreach (Transform child in rows)
+                        {
+                            if (!child.gameObject.activeInHierarchy)
+                                continue;
+                            var title = child.Find("Label").GetComponent<Text>();
+                            if (panel.ActiveTab == RpgMapGazetteerHudTab.RegionOverview)
+                            {
+                                var detail = child.Find("Detail").GetComponent<Text>();
+                                Assert.IsNotEmpty(title.text);
+                                Assert.IsNotEmpty(detail.text);
+                                Assert.AreEqual(32, title.fontSize);
+                                Assert.AreEqual(28, detail.fontSize);
+                                Assert.AreEqual(FontStyle.Bold, title.fontStyle);
+                                Assert.Greater(title.rectTransform.anchorMin.y, detail.rectTransform.anchorMax.y);
+                            }
+                            else
+                            {
+                                StringAssert.Contains("<b>", title.text);
+                                StringAssert.Contains("</b>", title.text);
+                                Assert.AreEqual(24, title.fontSize);
+                            }
+                        }
+
                         foreach (Text label in modal.GetComponentsInChildren<Text>(false))
                         {
                             Assert.IsFalse(label.resizeTextForBestFit, label.name);
@@ -227,6 +250,21 @@ namespace Rpg.Tests.Editor
                         StringAssert.Contains("路径：避险优先", panel.StatusText);
                         Assert.AreEqual(4, panel.LastCards.Count);
                         Assert.AreEqual(4, panel.DisplayedRowCount);
+                        var rows = canvas.transform.Find("GazetteerModalBox/GazetteerRows");
+                        foreach (RpgMapRegionGazetteerCard card in panel.LastCards)
+                        {
+                            var row = rows.Find("GazetteerRegion_" + card.MapId);
+                            var title = row.Find("Label").GetComponent<Text>();
+                            var detail = row.Find("Detail").GetComponent<Text>();
+                            StringAssert.Contains(card.MapDisplayNameZh, title.text);
+                            StringAssert.Contains(card.FactionNameZh, detail.text);
+                            StringAssert.Contains(card.ReputationRankZh, detail.text);
+                            StringAssert.Contains("补给箱", detail.text);
+                            StringAssert.Contains("完成度", detail.text);
+                            Assert.AreEqual(18, title.fontSize);
+                            Assert.AreEqual(12, detail.fontSize);
+                            Assert.Greater(title.rectTransform.anchorMin.y, detail.rectTransform.anchorMax.y);
+                        }
                         foreach (char glyph in label.text)
                             Assert.IsTrue(font.HasCharacter(glyph), "Missing route label glyph: " + glyph);
                         Assert.GreaterOrEqual(label.rectTransform.rect.width + 1f, label.preferredWidth);
@@ -475,7 +513,7 @@ namespace Rpg.Tests.Editor
 
                     // Live route-risk & provisioning badges render on MineCamp row and update after auto-provisioning.
                     Text mineRowBefore = root.transform
-                        .Find("MapWorldGazetteerHudPanel/GazetteerModalBox/GazetteerRows/GazetteerRegion_MineCamp/Label")
+                        .Find("MapWorldGazetteerHudPanel/GazetteerModalBox/GazetteerRows/GazetteerRegion_MineCamp/Detail")
                         .GetComponent<Text>();
                     Assert.IsTrue(mineRowBefore.text.Contains("2跳险途"));
                     Assert.IsTrue(mineRowBefore.text.Contains("盐银不足"));
@@ -487,7 +525,7 @@ namespace Rpg.Tests.Editor
                     panel.Refresh();
 
                     Text mineRowAfter = root.transform
-                        .Find("MapWorldGazetteerHudPanel/GazetteerModalBox/GazetteerRows/GazetteerRegion_MineCamp/Label")
+                        .Find("MapWorldGazetteerHudPanel/GazetteerModalBox/GazetteerRows/GazetteerRegion_MineCamp/Detail")
                         .GetComponent<Text>();
                     Assert.IsTrue(mineRowAfter.text.Contains("行囊已齐备"));
 

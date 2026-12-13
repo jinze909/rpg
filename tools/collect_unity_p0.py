@@ -402,6 +402,10 @@ ADDITIONAL_UNITY_TESTS = {
         "SideBellLureDisplaysRealPursuitAndExpiresAfterWrapping":
             "Rpg.Tests.Editor.EchoWellThreatPreviewTests.SideBellLureDisplaysRealPursuitAndExpiresAfterWrapping",
     },
+    "Assets/Game/Tests/Editor/MainPartyOrkBattleTests.cs": {
+        "TwoAlliesDefeatTwoEnemiesThroughOrkBaseAttacks":
+            "Rpg.Tests.Editor.MainPartyOrkBattleTests.TwoAlliesDefeatTwoEnemiesThroughOrkBaseAttacks",
+    },
     "Assets/Game/Tests/Editor/S00MultiEnemyOrkBattleTests.cs": {
         "ThreeOrkEnemiesTakeHitsAndFallIndependently":
             "Rpg.Tests.Editor.S00MultiEnemyOrkBattleTests.ThreeOrkEnemiesTakeHitsAndFallIndependently",

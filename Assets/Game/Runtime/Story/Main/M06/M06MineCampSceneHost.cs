@@ -43,6 +43,7 @@ namespace Rpg.Runtime
         private GameObject cameraFrame;
         private M07ExtractionNightHost extractionNight;
         private ReturnCampaignEntryHost campaignEntry;
+        private ReturnMidgameFlowContext midgameContext;
         private M08LinchaoNightTown nightTown;
         private bool campaignLedgerShown;
         private bool campHiddenForVoyage;
@@ -71,8 +72,10 @@ namespace Rpg.Runtime
 
         public M06MineCampSceneHost(
             Transform parent, Camera camera,
-            Func<string, int> getInt, Action<string, int> setInt, Action onExit)
+            Func<string, int> getInt, Action<string, int> setInt, Action onExit,
+            ReturnMidgameFlowContext midgameContext = null)
         {
+            this.midgameContext = midgameContext;
             this.parent = parent != null ? parent :
                 throw new ArgumentNullException(nameof(parent));
             this.onExit = onExit ?? throw new ArgumentNullException(nameof(onExit));
@@ -125,8 +128,10 @@ namespace Rpg.Runtime
         // entry) under the UI input context. onExit is attached only once
         // something is open, so a refused resume never reports an exit.
         private M06MineCampSceneHost(
-            Transform parent, Func<string, int> getInt, Action<string, int> setInt)
+            Transform parent, Func<string, int> getInt, Action<string, int> setInt,
+            ReturnMidgameFlowContext midgameContext = null)
         {
+            this.midgameContext = midgameContext;
             this.parent = parent;
             this.getInt = getInt;
             this.setInt = setInt;
@@ -145,7 +150,8 @@ namespace Rpg.Runtime
         public static bool TryCreateResume(
             Transform parent, ReturnStoryResumePoint point,
             Func<string, int> getInt, Action<string, int> setInt, Action onExit,
-            out M06MineCampSceneHost host, Camera camera = null)
+            out M06MineCampSceneHost host, Camera camera = null,
+            ReturnMidgameFlowContext midgameContext = null)
         {
             host = null;
             if (parent == null) throw new ArgumentNullException(nameof(parent));
@@ -160,11 +166,12 @@ namespace Rpg.Runtime
                 Camera activeCamera = camera != null ? camera : Camera.main;
                 if (activeCamera == null)
                     return false;
-                host = new M06MineCampSceneHost(parent, activeCamera, getInt, setInt, onExit);
+                host = new M06MineCampSceneHost(
+                    parent, activeCamera, getInt, setInt, onExit, midgameContext);
                 return true;
             }
 
-            var resumed = new M06MineCampSceneHost(parent, getInt, setInt);
+            var resumed = new M06MineCampSceneHost(parent, getInt, setInt, midgameContext);
             try
             {
                 if (point == ReturnStoryResumePoint.M07ExtractionNight)
@@ -308,14 +315,14 @@ namespace Rpg.Runtime
             if (disposed || parent == null || campaignEntry != null)
                 return;
 
-            var midgameContext = new ReturnMidgameFlowContext
-            {
-                QiDebtAlreadyKnown = () =>
-                    M02QiQueDebtFacts.TryRead(getInt, out bool debtKnown) && debtKnown,
-                // Only the live night town supplies these scene events.
-                ShenLiPresentAtDock = () => nightTown != null && nightTown.ShenLiOnQuay,
-                RealDaybreakObserved = () => nightTown != null && nightTown.RealDaybreakObserved
-            };
+            midgameContext ??= new ReturnMidgameFlowContext();
+            midgameContext.QiDebtAlreadyKnown = () =>
+                M02QiQueDebtFacts.TryRead(getInt, out bool debtKnown) && debtKnown;
+            // Only the live night town supplies these scene events.
+            midgameContext.ShenLiPresentAtDock = () =>
+                nightTown != null && nightTown.ShenLiOnQuay;
+            midgameContext.RealDaybreakObserved = () =>
+                nightTown != null && nightTown.RealDaybreakObserved;
             campaignEntry = new ReturnCampaignEntryHost(
                 parent, getInt, setInt, midgameContext: midgameContext);
             campaignLedgerShown = false;
@@ -383,6 +390,8 @@ namespace Rpg.Runtime
             // Walking the night town or reading one of its cards is play, not
             // an empty screen: never open the ledger or leave from under it.
             if (nightTown != null && !nightTown.IsDisposed && !nightTown.IsHoldingForPanel)
+                return;
+            if (campaignEntry.TryOpenOptionalM09NightCrossing())
                 return;
             if (campaignEntry.TryOpenNextMainStoryStage())
                 return;
@@ -461,6 +470,7 @@ namespace Rpg.Runtime
             {
                 // The town went away under us (e.g. its world was destroyed).
                 ReleaseNightTown();
+                CloseTownBoundPanel();
                 AdvanceCampaignEntry();
                 return;
             }
@@ -488,6 +498,22 @@ namespace Rpg.Runtime
             // A lost card gives the walk back; otherwise an interaction is
             // handing off to its scene this frame.
             nightTown.TryRecoverLostCard();
+        }
+
+        // The dock truth and the first notice read Shen Li on the quay and
+        // daybreak from the live town (ShenLiPresentAtDock /
+        // RealDaybreakObserved), so once the town is lost neither can be
+        // confirmed and the player would be stuck behind it. Close it
+        // (closing a host or its view writes nothing) so the entry falls
+        // back to the ledger, whose Departure rests until dawn. The workshop
+        // does not read the town and stays open.
+        private void CloseTownBoundPanel()
+        {
+            if (campaignEntry == null || campaignEntry.IsDisposed)
+                return;
+            ReturnMidgameFlowHost midgame = campaignEntry.MidgameHub;
+            if (midgame.ActiveDockTruthHost != null || midgame.ActiveFirstNoticeHost != null)
+                midgame.CloseActiveHost();
         }
 
         // The panel the town was held behind has closed: walk on while the
@@ -575,6 +601,7 @@ namespace Rpg.Runtime
             campaignEntry?.MidgameHub?.ActiveWorkshopHost?.ActiveView?.LayoutForViewportAspect(aspect);
             campaignEntry?.MidgameHub?.ActiveDockTruthHost?.ActiveView?.LayoutForViewportAspect(aspect);
             campaignEntry?.MidgameHub?.ActiveFirstNoticeHost?.ActiveView?.LayoutForViewportAspect(aspect);
+            campaignEntry?.MidgameHub?.ActiveNightCrossingHost?.ActiveView?.LayoutForViewportAspect(aspect);
             campaignEntry?.CommandHub?.LedgerHost?.ActiveView?.LayoutForViewportAspect(aspect);
             nightTown?.LayoutForViewportAspect(aspect);
         }

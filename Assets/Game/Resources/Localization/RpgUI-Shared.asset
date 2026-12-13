@@ -1999,6 +1999,130 @@ MonoBehaviour:
     m_Key: walk.m08.card.continue
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955267830
+    m_Key: m02.harbor_desk.opening
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267831
+    m_Key: m02.harbor_desk.list_unmatched
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267832
+    m_Key: m02.harbor_desk.intro.stamped
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267833
+    m_Key: m02.harbor_desk.intro.carrying_petition
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267834
+    m_Key: m02.harbor_desk.intro.kept_unregistered
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267835
+    m_Key: m02.harbor_desk.intro.undecided
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267836
+    m_Key: m02.harbor_desk.result.present_registration
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267837
+    m_Key: m02.harbor_desk.result.qi_que_ship
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267838
+    m_Key: m02.harbor_desk.result.lu_jun_escort
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267839
+    m_Key: m02.harbor_desk.result.transfer_list
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267840
+    m_Key: m02.harbor_desk.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267841
+    m_Key: m02.harbor_desk.action.present_petition
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267842
+    m_Key: m02.harbor_desk.action.qi_que_ship
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267843
+    m_Key: m02.harbor_desk.action.lu_jun_escort
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267844
+    m_Key: m02.harbor_desk.action.transfer_list
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267845
+    m_Key: m02.harbor_desk.action.discussed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267846
+    m_Key: m02.harbor_desk.leave
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267847
+    m_Key: m02.missing_return.declined
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267848
+    m_Key: m02.missing_return.approved
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267849
+    m_Key: m02.missing_return.no_grounds
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267850
+    m_Key: m02.missing_return.report_draft
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267851
+    m_Key: m02.missing_return.list_check
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267852
+    m_Key: m02.missing_return.arrival
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267853
+    m_Key: m02.missing_return.carried.report_draft
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267854
+    m_Key: m02.missing_return.carried.warrant
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267855
+    m_Key: m02.missing_return.carried.empty_handed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267856
+    m_Key: m02.missing_return.han_qiao_looks_up
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267857
+    m_Key: m02.missing_return.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267858
+    m_Key: m02.missing_return.request
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267859
+    m_Key: m02.missing_return.stamp
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267860
+    m_Key: m02.missing_return.leave
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

@@ -58,20 +58,6 @@ namespace Rpg.Tests.Editor
             Assert.That(M08FirstWorldNoticeFacts.TryRecord(true, read, write), Is.True);
         }
 
-        private static void ApproveIdentityRegistration(
-            Dictionary<string, int> values, RC01ChenYanOutcome outcome,
-            RC01Registrar registrar = RC01Registrar.HanQiao)
-        {
-            Func<string, int> read = Reader(values);
-            Action<string, int> write = (key, value) => values[key] = value;
-            Assert.That(RC01ChenYanFacts.TryRecordHouseholdConsent(
-                RC01Household.LinSu, outcome, true, read, write), Is.True);
-            Assert.That(RC01ChenYanFacts.TryRecordHouseholdConsent(
-                RC01Household.Qiuniang, outcome, true, read, write), Is.True);
-            Assert.That(RC01ChenYanFacts.TryRecordAuthorityApproval(
-                outcome, registrar, read, write), Is.True);
-        }
-
         private static void RecordChenYanConsentForDirectRecord(
             Dictionary<string, int> values, RC01ChenYanOutcome outcome,
             RC01TalkOrder talkOrder = RC01TalkOrder.LinSuFirst)
@@ -129,7 +115,7 @@ namespace Rpg.Tests.Editor
 
             Assert.That(linFirst.TryTalkToQiuniang(), Is.True);
             Assert.That(linFirst.Stage, Is.EqualTo(RC01InvestigationStage.RosterDecision));
-            ApproveIdentityRegistration(values1, RC01ChenYanOutcome.RestoreLivingName);
+            RC01TestFacts.ApproveIdentityRegistration(read1, write1, RC01ChenYanOutcome.RestoreLivingName);
             Assert.That(linFirst.TrySelectOutcome(RC01ChenYanOutcome.RestoreLivingName), Is.True);
             Assert.That(linFirst.TrySettleRosterEntry(RC01ChenYanOutcome.RestoreLivingName, read1, write1), Is.True);
             Assert.That(RC01ChenYanFacts.TryRead(read1, out RC01ChenYanRecord? saved1), Is.True);
@@ -148,7 +134,7 @@ namespace Rpg.Tests.Editor
             Assert.That(qiuFirst.TryConfrontAtFerry(), Is.True);
             Assert.That(qiuFirst.TryTalkToQiuniang(), Is.True);
             Assert.That(qiuFirst.TryTalkToLinSu(), Is.True);
-            ApproveIdentityRegistration(values2, RC01ChenYanOutcome.IssueNewReturneeName, RC01Registrar.YiLei);
+            RC01TestFacts.ApproveIdentityRegistration(read2, write2, RC01ChenYanOutcome.IssueNewReturneeName, RC01Registrar.YiLei);
             Assert.That(qiuFirst.TrySelectOutcome(RC01ChenYanOutcome.IssueNewReturneeName), Is.True);
             Assert.That(qiuFirst.TrySettleRosterEntry(RC01ChenYanOutcome.IssueNewReturneeName, read2, write2), Is.True);
             Assert.That(RC01ChenYanFacts.TryRead(read2, out RC01ChenYanRecord? saved2), Is.True);
@@ -274,7 +260,7 @@ namespace Rpg.Tests.Editor
             SeedM08RosterCasesAvailable(values);
             Func<string, int> read = Reader(values);
             Action<string, int> write = (key, value) => values[key] = value;
-            ApproveIdentityRegistration(values, RC01ChenYanOutcome.RestoreLivingName);
+            RC01TestFacts.ApproveIdentityRegistration(read, write, RC01ChenYanOutcome.RestoreLivingName);
             RecordChenYanConsentForDirectRecord(values, RC01ChenYanOutcome.RestoreLivingName);
             var original = new RC01ChenYanRecord(
                 RC01FerryClues.All, RC01TalkOrder.LinSuFirst,
@@ -286,6 +272,8 @@ namespace Rpg.Tests.Editor
                 RC01FerryClues.All, RC01TalkOrder.QiuniangFirst,
                 RC01ChenYanOutcome.RestoreLivingName, true);
 
+            Assert.That(RC01ChenYanFacts.TryRecord(changedOrder, read, write), Is.False,
+                "The consent already pins the interview order before the first commit attempt.");
             Assert.Throws<InvalidOperationException>(() =>
                 RC01ChenYanFacts.TryRecord(original, read, (key, value) =>
                 {
@@ -305,17 +293,25 @@ namespace Rpg.Tests.Editor
             Assert.That(saved.Value.Outcome, Is.EqualTo(original.Outcome));
             Assert.That(saved.Value.TalkOrder, Is.EqualTo(original.TalkOrder));
 
+            values[RC01ChenYanFacts.PendingSignatureKey]++;
+            Assert.That(RC01ChenYanFacts.TryRead(read, out var mismatch), Is.True);
+            Assert.That(mismatch, Is.Null);
+
             // New-format saves remain verifiable without the older intent marker.
             values[RC01ChenYanFacts.PendingSignatureKey] = 0;
             Assert.That(RC01ChenYanFacts.TryRead(
                 read, out RC01ChenYanRecord? stillVerified), Is.True);
             Assert.That(stillVerified.HasValue, Is.True);
 
-            // Pre-gate confirmed saves remain readable without approval metadata.
+            values[RC01ChenYanFacts.QiuniangRestoreConsentKey] = 0;
+            Assert.That(RC01ChenYanFacts.TryRead(read, out var missingConsent), Is.True);
+            Assert.That(missingConsent, Is.Null);
+            values[RC01ChenYanFacts.QiuniangRestoreConsentKey] = 1;
+
+            // Dropping the seal from a post-gate record cannot make it legacy.
             values[RC01ChenYanFacts.ApprovalSignatureKey] = 0;
-            Assert.That(RC01ChenYanFacts.TryRead(
-                read, out RC01ChenYanRecord? oldSave), Is.True);
-            Assert.That(oldSave.HasValue, Is.True);
+            Assert.That(RC01ChenYanFacts.TryRead(read, out var missingSeal), Is.True);
+            Assert.That(missingSeal, Is.Null);
 
             Assert.That(RC01ChenYanFacts.TryResetForNewVoyage(write), Is.True);
             Assert.That(read(RC01ChenYanFacts.PendingSignatureKey), Is.Zero);

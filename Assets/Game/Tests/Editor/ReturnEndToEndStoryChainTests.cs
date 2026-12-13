@@ -70,11 +70,42 @@ namespace Rpg.Tests.Editor
             Func<string, int> read = Reader(values);
             Action<string, int> write = (k, v) => values[k] = v;
 
-            // Complete RC-01, RC-02 (AllowByException), and ST-02; leave RC-05 unstarted.
-            Assert.That(RC01ChenYanFacts.TryRecord(new RC01ChenYanRecord(
-                RC01FerryClues.All, RC01TalkOrder.LinSuFirst,
-                RC01ChenYanOutcome.KeepMarkedDead, linSuRegisterNoteRecorded: true),
-                read, write), Is.True);
+            RC01TestFacts.SeedCompleted(read, write, RC01ChenYanOutcome.KeepMarkedDead);
+            ContinueThroughEpilogue(read, write, RC01ChenYanOutcome.KeepMarkedDead);
+        }
+
+        [Test]
+        public void LegacyRC01RemainsSettledInLedgerAndUnlocksM12EchoAndM16Letter()
+        {
+            // The two formats shipped before consent: no intent, then a signed
+            // intent (1011 = restored living name, Lin Su first). No new writer.
+            foreach (int intent in new[] { 0, 1011 })
+            {
+                var values = new Dictionary<string, int>();
+                SeedThroughM08Notice(values);
+                values[RC01ChenYanFacts.CluesMaskKey] = (int)RC01FerryClues.All;
+                values[RC01ChenYanFacts.TalkOrderKey] = (int)RC01TalkOrder.LinSuFirst;
+                values[RC01ChenYanFacts.OutcomeKey] = (int)RC01ChenYanOutcome.RestoreLivingName;
+                values[RC01ChenYanFacts.LinSuNoteKey] = 1;
+                values[RC01ChenYanFacts.ConfirmedKey] = 1;
+                if (intent != 0)
+                    values[RC01ChenYanFacts.PendingSignatureKey] = intent;
+
+                var read = Reader(values);
+                Assert.That(ReturnStoryLedger.TryBuildSnapshot(read, out var ledger), Is.True);
+                Assert.That(ledger.RC01State, Is.EqualTo(ReturnRosterCaseState.Settled));
+                ContinueThroughEpilogue(read, (key, value) =>
+                {
+                    Assert.That(key, Does.Not.StartWith("rpg.story.rc01."), "Do not backfill old saves.");
+                    values[key] = value;
+                }, RC01ChenYanOutcome.RestoreLivingName);
+            }
+        }
+
+        private static void ContinueThroughEpilogue(
+            Func<string, int> read, Action<string, int> write, RC01ChenYanOutcome expectedOutcome)
+        {
+            // Complete RC-02 (AllowByException) and ST-02. Leave RC-05 unstarted.
             Assert.That(RC02ZhengYuanFacts.TryRecord(new RC02ZhengYuanRecord(
                 RC02IntakeChecks.All, true, RC02Resolution.AllowByException,
                 motherCalledShiLeng: false, shiLengConsented: false,
@@ -157,6 +188,7 @@ namespace Rpg.Tests.Editor
                 M16DeliveredLettersFlags.RC01ChenYan |
                 M16DeliveredLettersFlags.RC02ZhengYuan |
                 M16DeliveredLettersFlags.ST02RiverLanterns));
+            Assert.That(m16.ChenYanLetterOutcome, Is.EqualTo(expectedOutcome));
             Assert.That(m16.TryProceedToDesk(), Is.True);
             Assert.That(m16.TryReadLetter(M16DeliveredLettersFlags.RC05ThirdSquad), Is.False);
             Assert.That(m16.TryReadLetter(M16DeliveredLettersFlags.RC01ChenYan), Is.True);

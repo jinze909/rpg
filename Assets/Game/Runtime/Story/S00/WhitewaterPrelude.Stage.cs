@@ -182,6 +182,9 @@ namespace Rpg.Runtime
                 EnglishCopy("s00.speaker.han_qiao"), ChineseCopy("s00.speaker.han_qiao"),
                 "Ma Xiaoliu", "马小六", "Cook", "炊事兵");
             pager.SpeakerPages = true;
+            // The pager already has a down arrow; a second arrow painted by
+            // the skin collides with it in the compact landscape control.
+            RpgLiveUiArtSkinOverhaul.UseRimOnlyFocus(pager.NextButton);
             // Paging now supplies a focused control even during committed
             // walk beats. Route Cancel through their existing pause guard.
             pager.NextButton.gameObject.AddComponent<RpgActionMenuCancelHandler>()

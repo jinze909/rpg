@@ -57,6 +57,28 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void HanQiaoButtonIsDisabledWithoutEffectiveOfficialRegistration()
+        {
+            var root = new GameObject("M09 Han Qiao unavailable without stamped papers");
+            M09BerthTableView view = null;
+            try
+            {
+                var session = new M09BerthTableSession(officialRegistrationEffective: false);
+                view = new M09BerthTableView(root.transform, session, _ => { });
+                Assert.That(view.HanQiaoButton.gameObject.activeSelf, Is.True);
+                Assert.That(view.HanQiaoButton.interactable, Is.False);
+                view.HanQiaoButton.onClick.Invoke();
+                Assert.That(session.AddedBerths, Is.Zero);
+                Assert.That(session.NegotiatedExchanges, Is.EqualTo(M09BerthExchangeFlags.None));
+            }
+            finally
+            {
+                view?.Dispose();
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
         public void NegotiatingExchangesUpdatesShortfallDisclosesQiDebtAndSettlesOnce()
         {
             var root = new GameObject("M09 view negotiate");
@@ -71,7 +93,8 @@ namespace Rpg.Tests.Editor
                 RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                 var session = new M09BerthTableSession(
                     baseBerths: 18, pendingNames: 23,
-                    shenLiPresent: true, qiDebtPreviouslyKnown: false);
+                    shenLiPresent: true, qiDebtPreviouslyKnown: false,
+                    officialRegistrationEffective: true);
                 int saves = 0;
                 view = new M09BerthTableView(root.transform, session, s =>
                 {
@@ -178,7 +201,8 @@ namespace Rpg.Tests.Editor
             {
                 var session = new M09BerthTableSession(
                     baseBerths: 18, pendingNames: 23,
-                    shenLiPresent: true, qiDebtPreviouslyKnown: false);
+                    shenLiPresent: true, qiDebtPreviouslyKnown: false,
+                    officialRegistrationEffective: true);
                 int saves = 0;
                 view = new M09BerthTableView(root.transform, session, s =>
                 {
@@ -248,7 +272,8 @@ namespace Rpg.Tests.Editor
                 RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                 var session = new M09BerthTableSession(
                     baseBerths: 18, pendingNames: 23,
-                    shenLiPresent: false, qiDebtPreviouslyKnown: true);
+                    shenLiPresent: false, qiDebtPreviouslyKnown: true,
+                    officialRegistrationEffective: true);
                 view = new M09BerthTableView(root.transform, session, s =>
                 {
                     Assert.That(s.TrySettleBerthTable(read, write), Is.True);

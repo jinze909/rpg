@@ -102,23 +102,15 @@ namespace Rpg.Runtime
 
         public static bool IsValidRecord(RC01ChenYanRecord record, Func<string, int> getInt)
         {
-            if (record.CluesFound != RC01FerryClues.All ||
-                !Enum.IsDefined(typeof(RC01TalkOrder), record.TalkOrder) ||
-                !Enum.IsDefined(typeof(RC01ChenYanOutcome), record.Outcome) ||
-                !record.LinSuRegisterNoteRecorded)
-                return false;
-
-            if (!M08FirstWorldNoticeFacts.TryCaseAvailable(
-                    RosterCaseNumber, getInt, out bool available) ||
-                !available)
-                return false;
-
-            return HasRequiredApprovals(record.Outcome, getInt);
+            return IsLegacyValidRecord(record, getInt) &&
+                getInt(PendingCluesMaskKey) == (int)record.CluesFound &&
+                getInt(PendingTalkOrderKey) == (int)record.TalkOrder &&
+                HasRequiredApprovals(record.Outcome, getInt);
         }
 
         private static bool IsLegacyValidRecord(RC01ChenYanRecord record, Func<string, int> getInt)
         {
-            if (record.CluesFound != RC01FerryClues.All ||
+            if (getInt == null || record.CluesFound != RC01FerryClues.All ||
                 !Enum.IsDefined(typeof(RC01TalkOrder), record.TalkOrder) ||
                 !Enum.IsDefined(typeof(RC01ChenYanOutcome), record.Outcome) ||
                 !record.LinSuRegisterNoteRecorded)
@@ -491,21 +483,29 @@ namespace Rpg.Runtime
                 (RC01TalkOrder)rawOrder,
                 (RC01ChenYanOutcome)rawOutcome,
                 linSuRegisterNoteRecorded: true);
-            // Fully confirmed pre-upgrade saves have no intent key.
-            // Retain them while rejecting mismatched new confirmations.
-            int intent = getInt(PendingSignatureKey);
+            // The older intent was optional. When present it must agree
+            // with the outcome and interview order, even in a signed save.
+            if (!CompatiblePending(getInt, PendingSignatureKey, Signature(saved)))
+                return true;
+
             int approval = getInt(ApprovalSignatureKey);
             bool valid = approval == 0
-                // Saves written before the consent gate remain readable.
-                ? IsLegacyValidRecord(saved, getInt) &&
-                    (intent == 0 || intent == Signature(saved))
-                : IsValidRecord(saved, getInt) &&
-                    approval == ApprovalSignature(saved) &&
-                    intent == Signature(saved);
+                ? !HasRegistrationMetadata(getInt) && IsLegacyValidRecord(saved, getInt)
+                : approval == ApprovalSignature(saved) && IsValidRecord(saved, getInt);
             if (valid)
                 record = saved;
             return true;
         }
+
+        // A damaged new record must not fall back to the pre-consent format
+        // just because its approval signature is missing.
+        private static bool HasRegistrationMetadata(Func<string, int> read) =>
+            read(PendingOutcomeKey) != 0 || read(PendingCluesMaskKey) != 0 ||
+            read(PendingTalkOrderKey) != 0 || read(ChenYanRestoreConsentKey) != 0 ||
+            read(ChenYanKeepDeadConsentKey) != 0 || read(ChenYanNewNameConsentKey) != 0 ||
+            read(LinSuRestoreConsentKey) != 0 || read(LinSuNewNameConsentKey) != 0 ||
+            read(QiuniangRestoreConsentKey) != 0 || read(QiuniangNewNameConsentKey) != 0 ||
+            read(AuthorityRestoreApprovalKey) != 0 || read(AuthorityNewNameApprovalKey) != 0;
 
         public static bool TryResetForNewVoyage()
         {

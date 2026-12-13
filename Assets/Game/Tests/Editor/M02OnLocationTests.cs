@@ -1503,6 +1503,12 @@ namespace Rpg.Tests.Editor
         {
             Assert.That(pager.PageText.fontSize, Is.EqualTo(M02HarborDeskView.OnLocationPortraitTextSize));
             Assert.That(pager.PageText.fontSize, Is.GreaterThan(M02HarborDeskView.OnLocationTextSize));
+            CanvasScaler scaler = pager.PageText.canvas.GetComponent<CanvasScaler>();
+            float nativeScale = Mathf.Min(320f / scaler.referenceResolution.x, 800f / scaler.referenceResolution.y);
+            Assert.That(pager.PageText.resizeTextForBestFit, Is.False,
+                "Readability cannot depend on Best Fit silently shrinking a story page.");
+            Assert.That(pager.PageText.fontSize * nativeScale, Is.GreaterThanOrEqualTo(10f - 0.01f),
+                "Both locale paths must reach ten display pixels on the 320x800 reference.");
             Assert.That(pager.PageText.rectTransform.sizeDelta, Is.EqualTo(desktopSize));
             Assert.That(pager.PageText.rectTransform.anchoredPosition, Is.EqualTo(desktopPosition));
         }
@@ -1648,8 +1654,11 @@ namespace Rpg.Tests.Editor
                 Assert.That(pager.PageIndex, Is.EqualTo(i));
                 Assert.That(desk.LeaveButton.gameObject.activeSelf, Is.True,
                     "Leaving remains possible before the full conversation is read.");
-                read.Append(pager.CurrentPage);
                 Text body = pager.PageText;
+                Assert.That(body.gameObject.activeInHierarchy && body.enabled, Is.True);
+                Assert.That(body.text, Is.Not.Empty, "The revealed story page must actually be rendered.");
+                // Speaker pages put the name in the plate instead of the body.
+                read.Append(pager.CurrentPage);
                 Vector2 size = body.rectTransform.rect.size;
                 TextGenerationSettings settings = body.GetGenerationSettings(size);
                 settings.resizeTextForBestFit = false;

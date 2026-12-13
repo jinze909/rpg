@@ -63,20 +63,6 @@ namespace Rpg.Tests.Editor
             return session;
         }
 
-        private static void ApproveIdentityRegistration(
-            Dictionary<string, int> values, RC01ChenYanOutcome outcome,
-            RC01Registrar registrar = RC01Registrar.HanQiao)
-        {
-            Func<string, int> read = Reader(values);
-            Action<string, int> write = (key, value) => values[key] = value;
-            Assert.That(RC01ChenYanFacts.TryRecordHouseholdConsent(
-                RC01Household.LinSu, outcome, true, read, write), Is.True);
-            Assert.That(RC01ChenYanFacts.TryRecordHouseholdConsent(
-                RC01Household.Qiuniang, outcome, true, read, write), Is.True);
-            Assert.That(RC01ChenYanFacts.TryRecordAuthorityApproval(
-                outcome, registrar, read, write), Is.True);
-        }
-
         private static void AdvanceToRosterDecision(RC01ChenYanView view)
         {
             view.WristScarButton.onClick.Invoke();
@@ -208,7 +194,7 @@ namespace Rpg.Tests.Editor
             try
             {
                 RC01ChenYanSession session = CreateSession(values);
-                ApproveIdentityRegistration(values, RC01ChenYanOutcome.IssueNewReturneeName, RC01Registrar.YiLei);
+                RC01TestFacts.ApproveIdentityRegistration(read, write, RC01ChenYanOutcome.IssueNewReturneeName, RC01Registrar.YiLei);
                 int submissions = 0;
                 view = new RC01ChenYanView(root.transform, session, outcome =>
                 {
@@ -277,7 +263,7 @@ namespace Rpg.Tests.Editor
             try
             {
                 RC01ChenYanSession session = CreateSession(values);
-                ApproveIdentityRegistration(values, RC01ChenYanOutcome.RestoreLivingName);
+                RC01TestFacts.ApproveIdentityRegistration(read, write, RC01ChenYanOutcome.RestoreLivingName);
                 int invocations = 0;
                 view = new RC01ChenYanView(root.transform, session, outcome =>
                 {

@@ -45,7 +45,9 @@ namespace Rpg.Tests.Editor
                 ReturnStoryResumeTests.PayWorkshopDeposit(Read, Write);
                 // Daybreak and the first notice are walked in the night town
                 // (M08LinchaoNightTownLoopTests); the map leaves from the
-                // ledger that opens once the notice has been read.
+                // ledger that opens once the notice has been read. The
+                // ledger's rest-until-dawn fallback, for a town that is lost,
+                // is covered in M08LinchaoNightTownTests.
                 Assert.That(M08FirstWorldNoticeFacts.TryRecord(true, Read, Write), Is.True);
                 int exits = 0;
                 Assert.That(M06MineCampSceneHost.TryCreateResume(root.transform,
@@ -57,7 +59,6 @@ namespace Rpg.Tests.Editor
                 Assert.That(scene.ActiveNightTown, Is.Null);
                 Assert.That(ledger, Is.Not.Null);
                 Assert.That(ledger.DepartureButton, Is.Not.Null);
-                Assert.That(entry.DawnNotice, Is.Null);
                 Assert.That(entry.MidgameHub.EvaluateNextRequiredStage(),
                     Is.EqualTo(ReturnMidgameStage.M09BerthTable));
                 var before = new Dictionary<string, int>(facts);
@@ -182,12 +183,8 @@ namespace Rpg.Tests.Editor
                 var entry = scene.ActiveCampaignEntry;
                 Assert.That(scene.ActiveNightTown, Is.Null);
                 var ledger = entry.CommandHub.LedgerHost.ActiveView;
-                Assert.That(RC01ChenYanFacts.TryRecordHouseholdConsent(
-                    RC01Household.LinSu, RC01ChenYanOutcome.IssueNewReturneeName, true, Read, Write), Is.True);
-                Assert.That(RC01ChenYanFacts.TryRecordHouseholdConsent(
-                    RC01Household.Qiuniang, RC01ChenYanOutcome.IssueNewReturneeName, true, Read, Write), Is.True);
-                Assert.That(RC01ChenYanFacts.TryRecordAuthorityApproval(
-                    RC01ChenYanOutcome.IssueNewReturneeName, RC01Registrar.YiLei, Read, Write), Is.True);
+                RC01TestFacts.ApproveIdentityRegistration(
+                    Read, Write, RC01ChenYanOutcome.IssueNewReturneeName, RC01Registrar.YiLei);
                 writes.Clear();
                 ledger.DepartureButton.onClick.Invoke();
                 yield return null;

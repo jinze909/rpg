@@ -58,20 +58,6 @@ namespace Rpg.Tests.Editor
             Assert.That(M08FirstWorldNoticeFacts.TryRecord(true, read, write), Is.True);
         }
 
-        private static void ApproveIdentityRegistration(
-            Dictionary<string, int> values, RC01ChenYanOutcome outcome,
-            RC01Registrar registrar = RC01Registrar.HanQiao)
-        {
-            Func<string, int> read = Reader(values);
-            Action<string, int> write = (key, value) => values[key] = value;
-            Assert.That(RC01ChenYanFacts.TryRecordHouseholdConsent(
-                RC01Household.LinSu, outcome, true, read, write), Is.True);
-            Assert.That(RC01ChenYanFacts.TryRecordHouseholdConsent(
-                RC01Household.Qiuniang, outcome, true, read, write), Is.True);
-            Assert.That(RC01ChenYanFacts.TryRecordAuthorityApproval(
-                outcome, registrar, read, write), Is.True);
-        }
-
         private static void ReachTwoHomesTalk(RC01ChenYanView view)
         {
             view.WristScarButton.onClick.Invoke();
@@ -261,7 +247,7 @@ namespace Rpg.Tests.Editor
             string prevLang = RpgUiLocalization.Language;
             RC01ChenYanHost host = null;
             RC01ChenYanHost duplicate = null;
-            ApproveIdentityRegistration(values, RC01ChenYanOutcome.RestoreLivingName);
+            RC01TestFacts.ApproveIdentityRegistration(read, write, RC01ChenYanOutcome.RestoreLivingName);
             try
             {
                 RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
@@ -305,7 +291,7 @@ namespace Rpg.Tests.Editor
             Action<string, int> write = (k, v) => values[k] = v;
             string prevLang = RpgUiLocalization.Language;
             RC01ChenYanHost host = null;
-            ApproveIdentityRegistration(values, RC01ChenYanOutcome.IssueNewReturneeName, RC01Registrar.YiLei);
+            RC01TestFacts.ApproveIdentityRegistration(read, write, RC01ChenYanOutcome.IssueNewReturneeName, RC01Registrar.YiLei);
             try
             {
                 RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
@@ -342,20 +328,26 @@ namespace Rpg.Tests.Editor
             SeedM08RosterCasesAvailable(values);
             Func<string, int> read = Reader(values);
             Action<string, int> write = (key, value) => values[key] = value;
+            string language = RpgUiLocalization.Language;
             RC01ChenYanHost host = null;
             try
             {
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                 host = new RC01ChenYanHost(root.transform, () => true, read, write);
                 Assert.That(host.TryOpen(), Is.True);
                 var first = host.ActiveView;
                 ReachTwoHomesTalk(first);
+                first.TalkLinSuButton.onClick.Invoke();
+                first.TalkQiuniangButton.onClick.Invoke();
+                Assert.That(first.Session.Stage, Is.EqualTo(RC01InvestigationStage.RosterDecision));
                 first.RestoreLivingButton.onClick.Invoke();
+                Assert.That(first.Session.Stage, Is.EqualTo(RC01InvestigationStage.ChenYanConsent));
                 first.ConfirmChenYanButton.onClick.Invoke();
 
                 Assert.That(host.IsResolved, Is.False);
                 Assert.That(first.Session.Stage, Is.EqualTo(RC01InvestigationStage.AwaitingRegistration));
                 Assert.That(read(RC01ChenYanFacts.OutcomeKey), Is.Zero);
-                Assert.That(first.Body.text, Does.Contain("官署").And.Contain("改日再谈"));
+                Assert.That(first.Body.text, Does.Contain("伊蕾或韩峤正式核定").And.Contain("改日再谈"));
 
                 first.DeferButton.onClick.Invoke();
                 Assert.That(host.ActiveView, Is.Null);
@@ -367,7 +359,7 @@ namespace Rpg.Tests.Editor
                     Is.EqualTo(RC01ChenYanOutcome.RestoreLivingName));
                 Assert.That(resumed.Session.TalkOrder, Is.EqualTo(RC01TalkOrder.LinSuFirst));
 
-                ApproveIdentityRegistration(values, RC01ChenYanOutcome.RestoreLivingName);
+                RC01TestFacts.ApproveIdentityRegistration(read, write, RC01ChenYanOutcome.RestoreLivingName);
                 resumed.RecheckRegistrationButton.onClick.Invoke();
                 Assert.That(host.IsResolved, Is.True);
                 Assert.That(host.ActiveView, Is.Null);
@@ -378,6 +370,7 @@ namespace Rpg.Tests.Editor
             finally
             {
                 host?.Dispose();
+                RpgUiLocalization.SetLanguage(language);
                 UnityEngine.Object.DestroyImmediate(root);
             }
         }
