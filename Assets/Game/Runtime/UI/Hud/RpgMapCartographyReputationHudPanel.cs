@@ -14,6 +14,10 @@ namespace Rpg.Runtime
     /// </summary>
     public sealed class RpgMapCartographyReputationHudPanel : IDisposable
     {
+        // This panel is authored in Chinese only for now: read the zh-Hans table
+        // whatever the current language, so the copy matches the service records.
+        private static string Copy(string key) => RpgUiLocalization.Get(key, RpgUiLocalization.Chinese);
+
         private const float NarrowPortraitAspect = 0.60f;
 
         private readonly RpgMapSceneBootstrapper _bootstrapper;
@@ -25,6 +29,7 @@ namespace Rpg.Runtime
         private readonly Transform _tabContainer;
         private readonly Transform _rowContainer;
         private readonly Text _headerText;
+        private readonly Text _reputationText;
         private readonly Text _summaryText;
         private readonly Font _font;
         private readonly Dictionary<RpgWorldMapId, Button> _regionTabButtons =
@@ -58,6 +63,7 @@ namespace Rpg.Runtime
         public int RemainingMilestoneSaltSilver => _remainingMilestoneSaltSilver;
         public int DisplayedRowCount => _spawnedRows.Count;
         public string HeaderText => _headerText != null ? _headerText.text : string.Empty;
+        public string ReputationText => _reputationText != null ? _reputationText.text : string.Empty;
         public string SummaryText => _summaryText != null ? _summaryText.text : string.Empty;
 
         public RpgMapCartographyReputationHudPanel(
@@ -95,15 +101,22 @@ namespace Rpg.Runtime
             _headerText = CreateText(
                 modal.transform,
                 "HeaderLabel",
-                new Vector2(0.04f, 0.88f), new Vector2(0.96f, 0.98f),
+                new Vector2(0.04f, 0.925f), new Vector2(0.96f, 0.985f),
                 _font, 18, TextAnchor.MiddleLeft,
                 new Color(0.96f, 0.86f, 0.58f, 1f));
+
+            _reputationText = CreateText(
+                modal.transform,
+                "ReputationLabel",
+                new Vector2(0.04f, 0.865f), new Vector2(0.96f, 0.920f),
+                _font, 16, TextAnchor.MiddleLeft,
+                new Color(0.84f, 0.92f, 0.96f, 1f));
 
             var tabsGo = new GameObject("RegionTabs", typeof(RectTransform));
             tabsGo.transform.SetParent(modal.transform, false);
             _tabsRect = tabsGo.GetComponent<RectTransform>();
-            _tabsRect.anchorMin = new Vector2(0.04f, 0.79f);
-            _tabsRect.anchorMax = new Vector2(0.96f, 0.87f);
+            _tabsRect.anchorMin = new Vector2(0.04f, 0.795f);
+            _tabsRect.anchorMax = new Vector2(0.96f, 0.860f);
             _tabsRect.offsetMin = Vector2.zero;
             _tabsRect.offsetMax = Vector2.zero;
             _tabContainer = tabsGo.transform;
@@ -113,15 +126,15 @@ namespace Rpg.Runtime
             _summaryText = CreateText(
                 modal.transform,
                 "SummaryLabel",
-                new Vector2(0.04f, 0.51f), new Vector2(0.96f, 0.78f),
+                new Vector2(0.04f, 0.445f), new Vector2(0.96f, 0.790f),
                 _font, 16, TextAnchor.MiddleLeft,
                 new Color(0.84f, 0.92f, 0.96f, 1f));
 
             var rowsGo = new GameObject("DistrictAndMilestoneRows", typeof(RectTransform));
             rowsGo.transform.SetParent(modal.transform, false);
             _rowsRect = rowsGo.GetComponent<RectTransform>();
-            _rowsRect.anchorMin = new Vector2(0.04f, 0.025f);
-            _rowsRect.anchorMax = new Vector2(0.96f, 0.495f);
+            _rowsRect.anchorMin = new Vector2(0.04f, 0.010f);
+            _rowsRect.anchorMax = new Vector2(0.96f, 0.440f);
             _rowsRect.offsetMin = Vector2.zero;
             _rowsRect.offsetMax = Vector2.zero;
             _rowContainer = rowsGo.transform;
@@ -158,30 +171,36 @@ namespace Rpg.Runtime
             if (portrait)
             {
                 _modalRect.sizeDelta = new Vector2(920f, 1520f);
-                SetAnchors(_headerText.rectTransform, new Vector2(0.04f, 0.915f), new Vector2(0.96f, 0.980f));
+                SetAnchors(_headerText.rectTransform, new Vector2(0.04f, 0.940f), new Vector2(0.96f, 0.985f));
                 _headerText.fontSize = 28;
 
-                SetAnchors(_tabsRect, new Vector2(0.04f, 0.785f), new Vector2(0.96f, 0.905f));
+                SetAnchors(_reputationText.rectTransform, new Vector2(0.04f, 0.875f), new Vector2(0.96f, 0.935f));
+                _reputationText.fontSize = 24;
+
+                SetAnchors(_tabsRect, new Vector2(0.04f, 0.765f), new Vector2(0.96f, 0.870f));
                 LayoutTabButtons(true);
 
-                SetAnchors(_summaryText.rectTransform, new Vector2(0.04f, 0.545f), new Vector2(0.96f, 0.775f));
+                SetAnchors(_summaryText.rectTransform, new Vector2(0.04f, 0.505f), new Vector2(0.96f, 0.760f));
                 _summaryText.fontSize = 24;
 
-                SetAnchors(_rowsRect, new Vector2(0.04f, 0.025f), new Vector2(0.96f, 0.535f));
+                SetAnchors(_rowsRect, new Vector2(0.04f, 0.015f), new Vector2(0.96f, 0.500f));
             }
             else
             {
                 _modalRect.sizeDelta = new Vector2(900f, 510f);
-                SetAnchors(_headerText.rectTransform, new Vector2(0.04f, 0.88f), new Vector2(0.96f, 0.98f));
+                SetAnchors(_headerText.rectTransform, new Vector2(0.04f, 0.925f), new Vector2(0.96f, 0.985f));
                 _headerText.fontSize = 18;
 
-                SetAnchors(_tabsRect, new Vector2(0.04f, 0.79f), new Vector2(0.96f, 0.87f));
+                SetAnchors(_reputationText.rectTransform, new Vector2(0.04f, 0.865f), new Vector2(0.96f, 0.920f));
+                _reputationText.fontSize = 16;
+
+                SetAnchors(_tabsRect, new Vector2(0.04f, 0.795f), new Vector2(0.96f, 0.860f));
                 LayoutTabButtons(false);
 
-                SetAnchors(_summaryText.rectTransform, new Vector2(0.04f, 0.51f), new Vector2(0.96f, 0.78f));
+                SetAnchors(_summaryText.rectTransform, new Vector2(0.04f, 0.445f), new Vector2(0.96f, 0.790f));
                 _summaryText.fontSize = 16;
 
-                SetAnchors(_rowsRect, new Vector2(0.04f, 0.025f), new Vector2(0.96f, 0.495f));
+                SetAnchors(_rowsRect, new Vector2(0.04f, 0.010f), new Vector2(0.96f, 0.440f));
             }
 
             if (refreshRows && !IsDisposed && !_bootstrapper.IsDisposed)
@@ -315,11 +334,12 @@ namespace Rpg.Runtime
             string mapNameZh = ResolveMapDisplayNameZh(_selectedMapId);
             string honorSegment = string.IsNullOrEmpty(rep.HonorTitleZh)
                 ? string.Empty
-                : "｜称号【" + rep.HonorTitleZh + "】";
+                : string.Format(Copy("map.reputation.panel.honor_segment"), rep.HonorTitleZh);
 
-            _headerText.text = mapNameZh + (isCurrentMap ? " [当前所在]" : string.Empty) +
-                               " · " + rep.FactionNameZh + "（" + rep.RankNameZh + " " + rep.Points + " 点" +
-                               "｜营地折扣 -" + rep.CampSupplyDiscountPercent + "%" + honorSegment + "）";
+            _headerText.text = mapNameZh + (isCurrentMap ? Copy("map.reputation.panel.current_suffix") : string.Empty);
+            _reputationText.text = string.Format(Copy("map.reputation.panel.standing"),
+                                       rep.FactionNameZh, rep.RankNameZh, rep.Points, rep.CampSupplyDiscountPercent) +
+                                   honorSegment;
 
             UpdateTabHighlight();
 
@@ -340,8 +360,8 @@ namespace Rpg.Runtime
             }
 
             string nextRankText = rep.PointsToNextRank > 0
-                ? "距下一声望阶差 " + rep.PointsToNextRank + " 点"
-                : "已达最高声望阶";
+                ? string.Format(Copy("map.reputation.panel.next_rank"), rep.PointsToNextRank)
+                : Copy("map.reputation.panel.top_rank");
 
             if (isCurrentMap)
             {
@@ -349,14 +369,14 @@ namespace Rpg.Runtime
                 _lastCartographyPreview = facade.DistrictTracker.BuildCartographyPreview(comp.OverallCompletionPercent);
                 _hasCurrentMapCartographyPreview = true;
                 _activeDistrictCoverageRatio = facade.DistrictTracker.ComputeDistrictChunkCoverageRatio(facade.DistrictTracker.CurrentDistrictId);
-                _summaryText.text = "综合堪舆度：" + comp.OverallCompletionPercent + "%（区块 " +
-                                    comp.VisitedChunks + "/" + comp.TotalChunks +
-                                    "｜地标 " + comp.DiscoveredMarkers + "/" + comp.TotalMarkers +
-                                    "｜暗藏补给 " + comp.LootedCaches + "/" + comp.TotalCaches +
-                                    "｜捷径 " + comp.UnlockedShortcuts + "/" + comp.TotalShortcuts +
-                                    "｜轶事点 " + comp.InspectedStorySpots + "/" + comp.TotalStorySpots + "）\n" +
-                                    "堪舆里程碑：" + _claimedMilestoneCount + "/" + milestones.Length +
-                                    "（待领盐银 +" + _remainingMilestoneSaltSilver + "）｜" + nextRankText + "\n" +
+                _summaryText.text = string.Format(Copy("map.reputation.panel.cartography"),
+                                        comp.OverallCompletionPercent, comp.VisitedChunks, comp.TotalChunks,
+                                        comp.DiscoveredMarkers, comp.TotalMarkers, comp.LootedCaches, comp.TotalCaches,
+                                        comp.UnlockedShortcuts, comp.TotalShortcuts,
+                                        comp.InspectedStorySpots, comp.TotalStorySpots) + "\n" +
+                                    string.Format(Copy("map.reputation.panel.milestones"),
+                                        _claimedMilestoneCount, milestones.Length, _remainingMilestoneSaltSilver,
+                                        nextRankText) + "\n" +
                                     _lastCartographyPreview.SummaryZh + "\n" +
                                     _lastWorldReputationOverview.SummaryLineZh;
             }
@@ -365,17 +385,18 @@ namespace Rpg.Runtime
                 _hasCurrentMapCartographyPreview = false;
                 _lastCartographyPreview = default;
                 _activeDistrictCoverageRatio = 0f;
-                _summaryText.text = "非当前所在区域（切换前往后可实时统计区块迷雾覆盖）\n" +
-                                    "已领堪舆里程碑：" + _claimedMilestoneCount + "/" + milestones.Length +
-                                    "（待领盐银 +" + _remainingMilestoneSaltSilver + "）｜" + nextRankText + "\n" +
+                _summaryText.text = Copy("map.reputation.panel.remote_region") + "\n" +
+                                    string.Format(Copy("map.reputation.panel.milestones_claimed"),
+                                        _claimedMilestoneCount, milestones.Length, _remainingMilestoneSaltSilver,
+                                        nextRankText) + "\n" +
                                     _lastWorldReputationOverview.SummaryLineZh;
             }
 
             IReadOnlyList<RpgMapDistrictDef> districts = RpgMapDistrictCatalog.GetDistricts(_selectedMapId);
             string activeDistrictId = isCurrentMap ? facade.DistrictTracker.CurrentDistrictId : string.Empty;
 
-            float rowHeight = _portraitLayout ? 96f : 29f;
-            float spacing = _portraitLayout ? 12f : 4f;
+            float rowHeight = _portraitLayout ? 96f : 29.5f;
+            float spacing = _portraitLayout ? 8f : 1.5f;
             int rowFontSize = _portraitLayout ? 24 : 16;
             int rowIndex = 0;
 
@@ -383,11 +404,13 @@ namespace Rpg.Runtime
             {
                 RpgMapDistrictDef d = districts[i];
                 bool isHere = isCurrentMap && string.Equals(d.Id, activeDistrictId, StringComparison.Ordinal);
-                string tag = isHere ? "[所在片区] " : "[片区] ";
+                string tag = Copy(isHere ? "map.reputation.panel.district_here" : "map.reputation.panel.district");
                 string coverageSegment = isCurrentMap
-                    ? "｜区块覆盖 " + Mathf.RoundToInt(facade.DistrictTracker.ComputeDistrictChunkCoverageRatio(d.Id) * 100f) + "%"
+                    ? string.Format(Copy("map.reputation.panel.district_coverage"),
+                        Mathf.RoundToInt(facade.DistrictTracker.ComputeDistrictChunkCoverageRatio(d.Id) * 100f))
                     : string.Empty;
-                string line = tag + d.DisplayNameZh + "（范围 " + d.BoundsTiles.width + "×" + d.BoundsTiles.height + " 格）" + coverageSegment;
+                string line = tag + string.Format(Copy("map.reputation.panel.district_row"),
+                    d.DisplayNameZh, d.BoundsTiles.width, d.BoundsTiles.height) + coverageSegment;
                 SpawnInfoRow(
                     "DistrictRow_" + d.Id,
                     rowIndex++,
@@ -402,8 +425,10 @@ namespace Rpg.Runtime
             {
                 RpgMapCartographyMilestone m = milestones[i];
                 bool claimed = read(m.MakinomKey) == 1;
-                string status = claimed ? "已领取" : "未达成";
-                string line = "[堪舆里程碑 · " + status + "] " + m.TitleZh + "｜奖励：盐银 +" + m.SaltSilverReward;
+                string line = string.Format(Copy(claimed
+                        ? "map.reputation.panel.milestone_row_claimed"
+                        : "map.reputation.panel.milestone_row_open"),
+                    m.TitleZh, m.SaltSilverReward);
                 SpawnInfoRow(
                     "MilestoneRow_" + m.ThresholdPercent,
                     rowIndex++,
@@ -496,7 +521,7 @@ namespace Rpg.Runtime
             });
             Text highestLabel = CreateText(highestGo.transform, "Label",
                 Vector2.zero, Vector2.one, _font, 16, TextAnchor.MiddleCenter, Color.white);
-            highestLabel.text = "最高声望";
+            highestLabel.text = Copy("map.reputation.panel.highest_tab");
             highestLabel.raycastTarget = false;
             _tabRects.Add(highestRect);
             _tabLabels.Add(highestLabel);
@@ -543,7 +568,7 @@ namespace Rpg.Runtime
             Text text = CreateText(
                 rowGo.transform,
                 "Label",
-                new Vector2(0.02f, 0.05f), new Vector2(0.98f, 0.95f),
+                new Vector2(0.02f, 0.02f), new Vector2(0.98f, 0.98f),
                 _font, fontSize, TextAnchor.MiddleLeft,
                 Color.white);
             text.text = label;
@@ -611,19 +636,22 @@ namespace Rpg.Runtime
             TextAnchor alignment,
             Color color)
         {
-            var go = new GameObject(name, typeof(RectTransform), typeof(Text));
-            go.transform.SetParent(parent, false);
-            var rect = go.GetComponent<RectTransform>();
+            Text text = RpgUiTheme.CreateLabel(parent, fontSize, Vector2.zero, Vector2.zero, color);
+            text.gameObject.name = name;
+            RectTransform rect = text.rectTransform;
             rect.anchorMin = anchorMin;
             rect.anchorMax = anchorMax;
             rect.offsetMin = Vector2.zero;
             rect.offsetMax = Vector2.zero;
-
-            var text = go.GetComponent<Text>();
             text.font = font;
             text.fontSize = fontSize;
             text.alignment = alignment;
             text.color = color;
+            text.resizeTextForBestFit = false;
+            text.resizeTextMinSize = fontSize;
+            text.resizeTextMaxSize = fontSize;
+            text.horizontalOverflow = HorizontalWrapMode.Wrap;
+            text.verticalOverflow = VerticalWrapMode.Truncate;
             text.raycastTarget = false;
             return text;
         }

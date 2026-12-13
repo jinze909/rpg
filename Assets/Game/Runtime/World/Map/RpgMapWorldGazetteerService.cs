@@ -173,12 +173,9 @@ namespace Rpg.Runtime
                     : 0;
 
                 var sb = new StringBuilder(160);
-                sb.Append("【").Append(spec.DisplayNameZh).Append("】")
-                  .Append(rep.FactionNameZh).Append("「").Append(rep.RankNameZh).Append("」")
-                  .Append("｜补给箱 ").Append(looted).Append('/').Append(caches.Count)
-                  .Append("｜捷径 ").Append(unlocked).Append('/').Append(shortcuts.Count)
-                  .Append("｜悬赏 ").Append(claimed).Append('/').Append(bounties.Count)
-                  .Append("｜完成度 ").Append(pct).Append('%');
+                sb.Append(FormatCardTitleZh(spec.DisplayNameZh))
+                  .Append(string.Format(CopyZh("map.gazetteer.card.body"), rep.FactionNameZh, rep.RankNameZh,
+                      looted, caches.Count, unlocked, shortcuts.Count, claimed, bounties.Count, pct));
 
                 cards.Add(new RpgMapRegionGazetteerCard(
                     mapId,
@@ -234,21 +231,24 @@ namespace Rpg.Runtime
                 sb.Append(card.FormattedCardZh);
                 if (card.MapId == originMapId)
                 {
-                    sb.Append("｜本境");
+                    sb.Append(CopyZh("map.gazetteer.card.origin"));
                 }
                 else
                 {
-                    sb.Append("｜").Append(hopCount).Append(hazardous ? "跳险途" : "跳可达");
+                    sb.Append(string.Format(CopyZh(hazardous
+                        ? "map.gazetteer.card.hops_hazardous"
+                        : "map.gazetteer.card.hops_reachable"), hopCount));
                 }
 
                 if (plan.Lines.Count == 0)
                 {
-                    sb.Append("｜").Append(RpgMapCampProvisioningService.FormatPlanBreakdownZh(plan));
+                    sb.Append(CopyZh("map.gazetteer.separator")).Append(RpgMapCampProvisioningService.FormatPlanBreakdownZh(plan));
                 }
                 else
                 {
-                    sb.Append("｜待补 ").Append(restockCost).Append(" 盐银")
-                      .Append(canAfford ? "（可备齐）" : "（盐银不足）");
+                    sb.Append(string.Format(CopyZh(canAfford
+                        ? "map.gazetteer.card.restock_affordable"
+                        : "map.gazetteer.card.restock_short"), restockCost));
                 }
 
                 enriched.Add(new RpgMapRegionGazetteerCard(
@@ -314,7 +314,8 @@ namespace Rpg.Runtime
                             RpgMapGazetteerEntryKind.SupplyCache,
                             item.Id,
                             item.TitleZh,
-                            "盐银 +" + item.SaltSilverReward + "｜坐标(" + item.Tile.x + "," + item.Tile.y + ")",
+                            string.Format(CopyZh("map.gazetteer.hit.cache_detail"),
+                                item.SaltSilverReward, item.Tile.x, item.Tile.y),
                             read(item.MakinomKey) == 1));
                     }
                 }
@@ -333,7 +334,7 @@ namespace Rpg.Runtime
                             RpgMapGazetteerEntryKind.Shortcut,
                             sc.Id,
                             sc.TitleZh,
-                            "触发点(" + sc.TriggerTile.x + "," + sc.TriggerTile.y + ")",
+                            string.Format(CopyZh("map.gazetteer.hit.shortcut_detail"), sc.TriggerTile.x, sc.TriggerTile.y),
                             read(sc.MakinomKey) == 1));
                     }
                 }
@@ -352,7 +353,7 @@ namespace Rpg.Runtime
                             RpgMapGazetteerEntryKind.Bounty,
                             def.Id,
                             def.TitleZh,
-                            def.DescriptionZh + "（盐银 +" + def.SaltSilverReward + "）",
+                            string.Format(CopyZh("map.gazetteer.hit.bounty_detail"), def.DescriptionZh, def.SaltSilverReward),
                             read(def.MakinomKey) == 1));
                     }
                 }
@@ -369,7 +370,7 @@ namespace Rpg.Runtime
                             RpgMapGazetteerEntryKind.AmbientZone,
                             zone.Id,
                             zone.CaptionZh,
-                            "环境微事件区",
+                            CopyZh("map.gazetteer.hit.ambient_detail"),
                             false));
                     }
                 }
@@ -377,6 +378,13 @@ namespace Rpg.Runtime
 
             return hits;
         }
+
+        // Gazetteer cards and hits are Chinese records; read zh-Hans whatever the language.
+        private static string CopyZh(string key) => RpgUiLocalization.Get(key, RpgUiLocalization.Chinese);
+
+        /// <summary>The bracketed region head every FormattedCardZh starts with.</summary>
+        internal static string FormatCardTitleZh(string mapDisplayNameZh) =>
+            string.Format(CopyZh("map.gazetteer.card.title"), mapDisplayNameZh);
 
         private static bool ContainsIgnoreCase(string source, string needle)
         {

@@ -1,3 +1,5 @@
+using System;
+using System.Collections.Generic;
 using NUnit.Framework;
 using Rpg.Runtime;
 using UnityEngine;
@@ -6,12 +8,38 @@ namespace Rpg.Tests.Editor
 {
     public sealed class M07RollCallChoiceAndRosterTests
     {
-        private static M07ExtractionNightSession AtDockRollCall(M06RescuePlan plan)
+        private static Func<string, int> Reader(Dictionary<string, int> values) =>
+            key => values.TryGetValue(key, out int value) ? value : 0;
+
+        private static M07ExtractionNightSession AtDockRollCall(
+            M06RescuePlan plan, int readyRescueBerths = 10,
+            int receiverVesselReadyBerths = 0)
         {
-            var session = new M07ExtractionNightSession(new M06ReunionRecord(
-                plan, reportedUsableCapacity: true,
-                letterDelivery: M06LetterDeliveryOutcome.NotCarried,
-                retaliationHistoryHeard: true));
+            var values = new Dictionary<string, int>();
+            Func<string, int> read = Reader(values);
+            Action<string, int> write = (key, value) => values[key] = value;
+
+            var manifest = new M04DepartureManifest(
+                M03VoyageChoice.QiQueMerchant, "Confirmed hull", "A Yuan", 4,
+                "Shallow tender", true, 16, 8, "Named receiver", false, false);
+            Assert.That(manifest.ConfirmDeparture(), Is.True);
+            Assert.That(M04DepartureFacts.TryRecord(manifest, write), Is.True);
+            Assert.That(M04DepartureFacts.TryMarkSailed(read, write), Is.True);
+
+            var fog = new FogListeningSession(
+                new[] { new FogListeningCue(FogBearing.Ahead, FogCueKind.ClearWater, 80) },
+                maxListenFocus: 1, maxHullIntegrity: 2);
+            fog.ApplyHelmAction(FogHelmAction.HoldCourse);
+            Assert.That(FogListeningFacts.TryRecord(fog, write), Is.True);
+            Assert.That(M05LandingFacts.TryRecord(
+                new M05LandingReport(3, readyRescueBerths, true, true,
+                    receiverVesselReadyBerths), read, write), Is.True);
+            Assert.That(M06RescuePlanFacts.TryRecord(
+                new M06ReunionRecord(plan, true, M06LetterDeliveryOutcome.NotCarried, true),
+                read, write), Is.True);
+
+            Assert.That(M07ExtractionNightSession.TryCreateFromSavedFacts(
+                read, out M07ExtractionNightSession session), Is.True);
             session.ExecuteRoute(blockedInField: false, boardedFirstBatchCount: 4);
             session.AdvanceTunnelOpening();
             session.ResolveRusConfrontation(M07RusFate.Fled, M07LedgerState.Preserved);
@@ -22,10 +50,12 @@ namespace Rpg.Tests.Editor
 
         private static M07ExtractionNightView OpenView(
             Transform parent, M06RescuePlan plan, bool taoJiAtGangway,
-            M07YidaChoice defaultYidaChoice = M07YidaChoice.HandToInspector)
+            M07YidaChoice defaultYidaChoice = M07YidaChoice.HandToInspector,
+            int readyRescueBerths = 10, int receiverVesselReadyBerths = 0)
         {
             return new M07ExtractionNightView(
-                parent, AtDockRollCall(plan), (liang, yida) => { },
+                parent, AtDockRollCall(plan, readyRescueBerths, receiverVesselReadyBerths),
+                (liang, yida) => { },
                 defaultYidaChoice: defaultYidaChoice,
                 taoJiRescuedInScene: () => taoJiAtGangway);
         }
@@ -187,5 +217,105 @@ namespace Rpg.Tests.Editor
                 UnityEngine.Object.DestroyImmediate(root);
             }
         }
+        [Test]
+        public void FullyReservedDockDisablesAdditionalYidaAndLiangBoarding()
+        {
+            var root = new GameObject("M07 full dock capacity gate");
+            M07ExtractionNightView view = null;
+            try
+            {
+                view = OpenView(root.transform, M06RescuePlan.CargoCover,
+                    taoJiAtGangway: false, readyRescueBerths: 8);
+
+                Assert.That(view.SelectedYidaChoice, Is.EqualTo(M07YidaChoice.LeaveBehind));
+                Assert.That(view.YidaChoiceButton.interactable, Is.False);
+                Assert.That(view.LiangStayButton.interactable, Is.True);
+                Assert.That(view.LiangPersuadeButton.interactable, Is.False);
+                Assert.That(view.LiangForceButton.interactable, Is.False);
+            }
+            finally
+            {
+                view?.Dispose();
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
+        public void YidaConsumesTheFirstExtraBerthBeforeLiangCanBoard()
+        {
+            var root = new GameObject("M07 shared extra berth allocation");
+            M07ExtractionNightView view = null;
+            try
+            {
+                view = OpenView(root.transform, M06RescuePlan.CargoCover,
+                    taoJiAtGangway: false,
+                    defaultYidaChoice: M07YidaChoice.TakeAlong,
+                    readyRescueBerths: 9);
+
+                Assert.That(view.SelectedYidaChoice, Is.EqualTo(M07YidaChoice.TakeAlong));
+                Assert.That(view.YidaChoiceButton.interactable, Is.True);
+                Assert.That(view.LiangPersuadeButton.interactable, Is.False);
+                Assert.That(view.LiangForceButton.interactable, Is.False);
+
+                view.YidaChoiceButton.onClick.Invoke();
+                Assert.That(view.SelectedYidaChoice, Is.EqualTo(M07YidaChoice.LeaveBehind));
+                Assert.That(view.LiangPersuadeButton.interactable, Is.True);
+                Assert.That(view.LiangForceButton.interactable, Is.True);
+            }
+            finally
+            {
+                view?.Dispose();
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
+        public void TwoVerifiedExtraBerthsAllowYidaAndLiangToBoardTogether()
+        {
+            var root = new GameObject("M07 two extra berth allocation");
+            M07ExtractionNightView view = null;
+            try
+            {
+                view = OpenView(root.transform, M06RescuePlan.CargoCover,
+                    taoJiAtGangway: false,
+                    defaultYidaChoice: M07YidaChoice.TakeAlong,
+                    readyRescueBerths: 10);
+
+                Assert.That(view.SelectedYidaChoice, Is.EqualTo(M07YidaChoice.TakeAlong));
+                Assert.That(view.LiangPersuadeButton.interactable, Is.True);
+                Assert.That(view.LiangForceButton.interactable, Is.True);
+            }
+            finally
+            {
+                view?.Dispose();
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
+        public void TaoJiVesselSelectorShowsOnlyVerifiedPlayerAndReceiverOptions()
+        {
+            var root = new GameObject("M07 Tao Ji vessel selector capacity");
+            M07ExtractionNightView view = null;
+            try
+            {
+                view = OpenView(root.transform, M06RescuePlan.CargoCover,
+                    taoJiAtGangway: true, readyRescueBerths: 0,
+                    receiverVesselReadyBerths: 3);
+                Assert.That(view.TaoJiVesselButton.gameObject.activeInHierarchy, Is.True);
+                Assert.That(view.SelectedTaoJiVesselAssignment,
+                    Is.EqualTo(M07TaoJiVesselAssignment.ReceiverVessel));
+                Assert.That(view.TaoJiVesselButton.interactable, Is.True);
+                view.TaoJiVesselButton.onClick.Invoke();
+                Assert.That(view.SelectedTaoJiVesselAssignment,
+                    Is.EqualTo(M07TaoJiVesselAssignment.WaitingNextRun));
+            }
+            finally
+            {
+                view?.Dispose();
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
     }
 }

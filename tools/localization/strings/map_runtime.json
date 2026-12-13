@@ -1,0 +1,13 @@
+{
+  "map.runtime.cache.body": {"en": "{0} | {1}", "zh": "{0}｜{1}"},
+  "map.runtime.toast.camp_rest.title": {"en": "Camp rest complete", "zh": "营火休整完成"},
+  "map.runtime.toast.camp_rest.body": {"en": "Day {0} {1} {2}", "zh": "第 {0} 日 {1} {2}"},
+  "map.runtime.toast.codex_entry": {"en": "Threat codex entry: {0}", "zh": "威胁图鉴收录：{0}"},
+  "map.runtime.toast.district_entered": {"en": "Entered district", "zh": "进入片区"},
+  "map.runtime.toast.salt_silver_reward": {"en": "Salt silver +{0}", "zh": "获得盐银 +{0}"},
+  "map.runtime.autosave.succeeded": {"en": "Autosave succeeded: {0} (salt silver {1})", "zh": "自动存档成功：{0}（盐银 {1}）"},
+  "map.runtime.autosave.failed": {"en": "Autosave failed: {0}", "zh": "自动存档失败：{0}"},
+  "map.runtime.quick_save.complete": {"en": "Quick save complete", "zh": "已完成快速存档"},
+  "map.runtime.quick_save.failed": {"en": "Quick save failed. Try again.", "zh": "快速存档未成功，请重试"},
+  "map.runtime.toast.entry": {"en": "{0}: {1}", "zh": "{0}：{1}"}
+}

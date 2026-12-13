@@ -95,7 +95,7 @@ namespace Rpg.Runtime
                 modal.transform,
                 "SuppliesTabButton",
                 new Vector2(0.04f, 0.78f), new Vector2(0.32f, 0.86f),
-                "营地补给兑换",
+                RpgUiLocalization.Get("map.camp.merchant.tab.supplies", RpgUiLocalization.Chinese),
                 _font,
                 true,
                 () => SetTab(RpgCampMerchantTab.Supplies));
@@ -104,7 +104,7 @@ namespace Rpg.Runtime
                 modal.transform,
                 "BountiesTabButton",
                 new Vector2(0.34f, 0.78f), new Vector2(0.62f, 0.86f),
-                "区域悬赏契约",
+                RpgUiLocalization.Get("map.camp.merchant.tab.bounties", RpgUiLocalization.Chinese),
                 _font,
                 true,
                 () => SetTab(RpgCampMerchantTab.Bounties));
@@ -273,8 +273,8 @@ namespace Rpg.Runtime
             RpgRegionalReputationSnapshot rep = _campHaven.Reputation.GetSnapshot(mapId);
             int balance = facade.BountyAndSupply.SaltSilverBalance;
 
-            _headerText.text = rep.FactionNameZh + "（" + rep.RankNameZh + " · 折扣 " +
-                               rep.CampSupplyDiscountPercent + "%）｜盐银余额 " + balance;
+            _headerText.text = string.Format(RpgUiLocalization.Get("map.camp.merchant.header", RpgUiLocalization.Chinese),
+                rep.FactionNameZh, rep.RankNameZh, rep.CampSupplyDiscountPercent, balance);
 
             if (_currentTab == RpgCampMerchantTab.Supplies)
             {
@@ -302,9 +302,10 @@ namespace Rpg.Runtime
                 int remaining = supplyService.GetRemainingStock(item.Id);
                 bool canBuy = remaining > 0 && balance >= discountedCost;
 
-                string label = item.DisplayNameZh + " — " + item.EffectSummaryZh +
-                               "（单价 " + discountedCost + " 盐银 · 余 " + remaining + "）";
-                string btnLabel = remaining <= 0 ? "已售罄" : (canBuy ? "兑换×1" : "盐银不足");
+                string label = string.Format(RpgUiLocalization.Get("map.camp.merchant.supply_row", RpgUiLocalization.Chinese),
+                    item.DisplayNameZh, item.EffectSummaryZh, discountedCost, remaining);
+                string btnLabel = remaining <= 0 ? RpgUiLocalization.Get("map.camp.merchant.sold_out", RpgUiLocalization.Chinese)
+                    : (canBuy ? RpgUiLocalization.Get("map.camp.merchant.buy_one", RpgUiLocalization.Chinese) : RpgUiLocalization.Get("map.camp.merchant.short_of_silver", RpgUiLocalization.Chinese));
 
                 string capturedId = item.Id;
                 string capturedName = item.DisplayNameZh;
@@ -341,9 +342,11 @@ namespace Rpg.Runtime
                     anyReady = true;
                 }
 
-                string label = b.TitleZh + " (" + Math.Min(progress, b.TargetCount) + "/" + b.TargetCount +
-                               ")｜奖励 盐银+" + b.SaltSilverReward + " — " + b.DescriptionZh;
-                string statusText = claimed ? "已领取" : (ready ? "可领取" : "进行中");
+                string label = string.Format(RpgUiLocalization.Get("map.camp.merchant.bounty_row", RpgUiLocalization.Chinese),
+                    b.TitleZh, Math.Min(progress, b.TargetCount), b.TargetCount, b.SaltSilverReward,
+                    b.DescriptionZh);
+                string statusText = claimed ? RpgUiLocalization.Get("map.camp.merchant.bounty.claimed", RpgUiLocalization.Chinese)
+                    : (ready ? RpgUiLocalization.Get("map.camp.merchant.bounty.ready", RpgUiLocalization.Chinese) : RpgUiLocalization.Get("map.camp.merchant.bounty.in_progress", RpgUiLocalization.Chinese));
 
                 SpawnRow(
                     "BountyRow_" + b.Id,
@@ -361,8 +364,8 @@ namespace Rpg.Runtime
                 bounties.Count,
                 rowHeight,
                 spacing,
-                "一次性结算本区域全部已完成悬赏契约",
-                anyReady ? "领取已完成悬赏" : "暂无可领",
+                RpgUiLocalization.Get("map.camp.merchant.claim_row", RpgUiLocalization.Chinese),
+                anyReady ? RpgUiLocalization.Get("map.camp.merchant.claim_button", RpgUiLocalization.Chinese) : RpgUiLocalization.Get("map.camp.merchant.claim_none", RpgUiLocalization.Chinese),
                 anyReady,
                 HandleClaimBountiesClicked);
         }
@@ -382,7 +385,7 @@ namespace Rpg.Runtime
             // silently charge a different regional or reputation-based price.
             if (mapId != quotedMapId || _campHaven.GetDiscountedUnitCost(mapId, itemId) != quotedUnitCost)
             {
-                SetFeedback("营地报价已更新，请确认后重试");
+                SetFeedback(RpgUiLocalization.Get("map.camp.merchant.feedback.quote_changed", RpgUiLocalization.Chinese));
                 Refresh();
                 return;
             }
@@ -391,32 +394,32 @@ namespace Rpg.Runtime
                 _campHaven.TryPurchaseDiscountedSupply(mapId, itemId, 1, out int charged);
             if (status == RpgCampSupplyPurchaseStatus.Succeeded)
             {
-                SetFeedback("已兑换【" + itemNameZh + "】×1（消耗盐银 " + charged + "）");
+                SetFeedback(string.Format(RpgUiLocalization.Get("map.camp.merchant.feedback.bought", RpgUiLocalization.Chinese), itemNameZh, charged));
             }
             else if (status == RpgCampSupplyPurchaseStatus.PurchaseInProgress)
             {
-                SetFeedback("补给兑换结算中，请稍后重试");
+                SetFeedback(RpgUiLocalization.Get("map.camp.merchant.feedback.in_progress", RpgUiLocalization.Chinese));
                 return;
             }
             else if (status == RpgCampSupplyPurchaseStatus.QuoteChanged)
             {
-                SetFeedback("营地余额或库存已更新，请确认后重试");
+                SetFeedback(RpgUiLocalization.Get("map.camp.merchant.feedback.stock_changed", RpgUiLocalization.Chinese));
             }
             else if (status == RpgCampSupplyPurchaseStatus.RollbackFailed)
             {
-                SetFeedback("兑换失败：回退未完成，实际扣除盐银 " + charged + "，请核对余额与库存");
+                SetFeedback(string.Format(RpgUiLocalization.Get("map.camp.merchant.feedback.rollback_failed", RpgUiLocalization.Chinese), charged));
             }
             else if (status == RpgCampSupplyPurchaseStatus.InventoryWriteFailed)
             {
-                SetFeedback("兑换失败：库存写入未完成，已退回扣款");
+                SetFeedback(RpgUiLocalization.Get("map.camp.merchant.feedback.inventory_failed", RpgUiLocalization.Chinese));
             }
             else if (status == RpgCampSupplyPurchaseStatus.WalletWriteFailed)
             {
-                SetFeedback("兑换失败：盐银扣款未完成");
+                SetFeedback(RpgUiLocalization.Get("map.camp.merchant.feedback.wallet_failed", RpgUiLocalization.Chinese));
             }
             else
             {
-                SetFeedback("兑换失败：" + status);
+                SetFeedback(string.Format(RpgUiLocalization.Get("map.camp.merchant.feedback.failed", RpgUiLocalization.Chinese), status));
             }
 
             // A rejected transaction can still change the authoritative balance
@@ -439,7 +442,7 @@ namespace Rpg.Runtime
                     totalSilver += claimed[i].SaltSilverReward;
                 }
 
-                SetFeedback("已结算 " + claimed.Count + " 项悬赏，获得盐银 +" + totalSilver);
+                SetFeedback(string.Format(RpgUiLocalization.Get("map.camp.merchant.feedback.claimed", RpgUiLocalization.Chinese), claimed.Count, totalSilver));
                 _bootstrapper.StatusHud.SyncFromDriver(_bootstrapper.Driver);
                 Refresh();
             }

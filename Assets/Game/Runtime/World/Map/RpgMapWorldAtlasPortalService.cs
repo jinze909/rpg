@@ -171,6 +171,9 @@ namespace Rpg.Runtime
                 "东岸山口密径 · 矿营至白水渡", 180, "沿旧矿工撤离小道穿过山梁直抵白水渡东岸。")
         };
 
+        // Plans, banners and summaries carry Chinese *Zh records; read zh-Hans whatever the language.
+        private static string CopyZh(string key) => RpgUiLocalization.Get(key, RpgUiLocalization.Chinese);
+
         public static List<RpgMapRegionRouteDef> GetConnectedRegions(RpgWorldMapId fromMap)
         {
             var result = new List<RpgMapRegionRouteDef>();
@@ -224,7 +227,7 @@ namespace Rpg.Runtime
                     isDirect: false,
                     totalTravelMinutesInGame: 0,
                     hops: Array.Empty<RpgMapRegionRouteDef>(),
-                    summaryZh: "【跨境路线】已在当前大区，无需跨区跋涉");
+                    summaryZh: CopyZh("map.atlas.route.same_region"));
                 return true;
             }
 
@@ -318,8 +321,8 @@ namespace Rpg.Runtime
                 chain[i] = hopsList[i].RouteNameZh;
             }
 
-            string summaryZh = "【跨境路线】共 " + hopsList.Count + " 段｜预计耗时 " + totalMinutes +
-                               " 分钟（" + string.Join(" -> ", chain) + "）";
+            string summaryZh = string.Format(CopyZh("map.atlas.route.summary"),
+                hopsList.Count, totalMinutes, string.Join(" -> ", chain));
 
             plan = new RpgMapRegionPathPlan(
                 fromMap,
@@ -364,8 +367,8 @@ namespace Rpg.Runtime
             bootstrapper.StatusHud.SyncFromDriver(bootstrapper.Driver);
 
             RpgMapAtmosphereSnapshot arrivalAtmo = bootstrapper.Driver.Facade.Atmosphere.GetSnapshot(targetMap);
-            string banner = "已沿【" + route.RouteNameZh + "】抵达 · 第 " + arrivalAtmo.DayCount + " 日 " +
-                            arrivalAtmo.FormattedClock + " " + arrivalAtmo.WeatherDisplayName;
+            string banner = string.Format(CopyZh("map.atlas.arrival_banner"), route.RouteNameZh,
+                arrivalAtmo.DayCount, arrivalAtmo.FormattedClock, arrivalAtmo.WeatherDisplayName);
 
             result = new RpgMapRegionTravelResult(
                 true,
@@ -436,8 +439,8 @@ namespace Rpg.Runtime
             }
 
             int remaining = Math.Max(0, totalBounties - totalClaimed);
-            string summaryZh = "【四境总览】悬赏 " + totalClaimed + "/" + totalBounties +
-                               "｜总声望 " + totalRep + "｜最高声望：" + highestNameZh;
+            string summaryZh = string.Format(CopyZh("map.atlas.world_summary"),
+                totalClaimed, totalBounties, totalRep, highestNameZh);
 
             return new RpgMapWorldAtlasSummary(
                 entries,

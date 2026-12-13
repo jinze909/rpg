@@ -29,6 +29,57 @@ class InventoryTest(unittest.TestCase):
         migrated = {
             "Assets/Game/Runtime/Story/Main/M00/M00MemorialSquare.cs",
             "Assets/Game/Runtime/Story/Main/M00/M00HanQiaoMeetingView.cs",
+            "Assets/Game/Runtime/Presentation/Directors/RpgBattleActionBannerDirector.cs",
+            "Assets/Game/Runtime/Presentation/Directors/RpgBattleCinematicsOverlayDirector.cs",
+            "Assets/Game/Runtime/Presentation/Directors/RpgBattleTurnIndicatorDirector.cs",
+            "Assets/Game/Runtime/Presentation/Directors/RpgCombatStatusIconsDirector.cs",
+            "Assets/Game/Runtime/Presentation/Directors/RpgInteractPromptBubbleDirector.cs",
+            "Assets/Game/Runtime/Presentation/Directors/RpgItemPickupToastDirector.cs",
+            "Assets/Game/Runtime/Presentation/Directors/RpgObjectiveUpdateBannerDirector.cs",
+            "Assets/Game/Runtime/Presentation/Directors/RpgSaveSealToastDirector.cs",
+            "Assets/Game/Runtime/Story/Campaign/ReturnStoryLedgerView.cs",
+            "Assets/Game/Runtime/Story/Main/M09/M09BerthTableView.cs",
+            "Assets/Game/Runtime/UI/Hud/RpgCampaignMapHud.cs",
+            "Assets/Game/Runtime/UI/Hud/RpgLargeMapMinimapAndBeaconHud.cs",
+            "Assets/Game/Runtime/UI/Hud/RpgMapBestiaryHudPanel.cs",
+            "Assets/Game/Runtime/UI/Hud/RpgMapBountyBoardHudPanel.cs",
+            "Assets/Game/Runtime/UI/Hud/RpgMapCacheAndShortcutHudPanel.cs",
+            "Assets/Game/Runtime/UI/Hud/RpgMapCampMerchantHudPanel.cs",
+            "Assets/Game/Runtime/UI/Hud/RpgMapCartographyReputationHudPanel.cs",
+            "Assets/Game/Runtime/UI/Hud/RpgMapDangerTacticalBriefHudPanel.cs",
+            "Assets/Game/Runtime/UI/Hud/RpgMapExpeditionDigestHudPanel.cs",
+            "Assets/Game/Runtime/UI/Hud/RpgMapExpeditionMilestonesHudPanel.cs",
+            "Assets/Game/Runtime/UI/Hud/RpgMapExpeditionReadinessHudPanel.cs",
+            "Assets/Game/Runtime/UI/Hud/RpgMapFastTravelBeaconHudPanel.cs",
+            "Assets/Game/Runtime/UI/Hud/RpgMapFieldRumorAndLoreHudPanel.cs",
+            "Assets/Game/Runtime/UI/Hud/RpgMapFieldSupplyHotbarHud.cs",
+            "Assets/Game/Runtime/UI/Hud/RpgMapMinimapHud.cs",
+            "Assets/Game/Runtime/UI/Hud/RpgMapQuestJournalPanel.cs",
+            "Assets/Game/Runtime/UI/Hud/RpgMapQuickMenuDockHud.cs",
+            "Assets/Game/Runtime/UI/Hud/RpgMapReconPulseHudBar.cs",
+            "Assets/Game/Runtime/UI/Hud/RpgMapSaveSlotHudPanel.cs",
+            "Assets/Game/Runtime/UI/Hud/RpgMapTravelItineraryHudPanel.cs",
+            "Assets/Game/Runtime/UI/Hud/RpgMapWeatherAdvisoryHudBadge.cs",
+            "Assets/Game/Runtime/UI/Hud/RpgMapWorldAtlasHudPanel.cs",
+            "Assets/Game/Runtime/UI/Hud/RpgMapWorldGazetteerHudPanel.cs",
+            "Assets/Game/Runtime/UI/Menus/RpgStoryPauseView.cs",
+            "Assets/Game/Runtime/World/Locations/RedSaltHarborExplorationHost.cs",
+            "Assets/Game/Runtime/World/Map/RpgMapCampHavenService.cs",
+            "Assets/Game/Runtime/World/Map/RpgMapCampProvisioningService.cs",
+            "Assets/Game/Runtime/World/Map/RpgMapCampfireJournalDigestService.cs",
+            "Assets/Game/Runtime/World/Map/RpgMapDangerVictoryRewardService.cs",
+            "Assets/Game/Runtime/World/Map/RpgMapDangerZoneTacticalBriefService.cs",
+            "Assets/Game/Runtime/World/Map/RpgMapFastTravelItineraryService.cs",
+            "Assets/Game/Runtime/World/Map/RpgMapFastTravelRoutePlanner.cs",
+            "Assets/Game/Runtime/World/Map/RpgMapFieldReconScannerService.cs",
+            "Assets/Game/Runtime/World/Map/RpgMapFieldSupplyUseService.cs",
+            "Assets/Game/Runtime/World/Map/RpgMapGrandRuntimeFacade.cs",
+            "Assets/Game/Runtime/World/Map/RpgMapRuntimeDriver.cs",
+            "Assets/Game/Runtime/World/Map/RpgMapWaypointNavigator.cs",
+            "Assets/Game/Runtime/World/Map/RpgMapWeatherAndTimeOfDay.cs",
+            "Assets/Game/Runtime/World/Map/RpgMapWeatherTravelAdvisoryService.cs",
+            "Assets/Game/Runtime/World/Map/RpgMapWorldGazetteerService.cs",
+            "Assets/Game/Runtime/World/Stage/RpgStageWalk.cs",
         }
         for rel in migrated:
             self.assertTrue((inv.ROOT / rel).is_file(), rel)
@@ -198,6 +249,210 @@ class InventoryTest(unittest.TestCase):
         found = [line.strip() for line in path.read_text(encoding="utf-8").splitlines()
                  if inv.LITERAL.search(line) and not line.strip().startswith("//")]
         self.assertEqual(found, [])
+
+    def test_m05_harbor_walk_and_survey_keep_only_speaker_tokens_inline(self):
+        # Harbor copy lives in tools/localization/strings/m05_harbor.json. The pager's
+        # speaker tokens stay inline because they match names inside the stored beats.
+        expected = {
+            "M05HarborSurvey.cs": [],
+            "M05HarborWalkView.cs": [
+                '}, "Miner A", "矿工甲", "Miner B", "矿工乙", "Fisherman", "渔民",',
+                '"Miner\'s daughter", "矿工家属");',
+            ],
+        }
+        for name, lines in expected.items():
+            path = inv.ROOT / "Assets/Game/Runtime/Story/Main/M05" / name
+            found = [line.strip() for line in path.read_text(encoding="utf-8").splitlines()
+                     if inv.LITERAL.search(line) and not line.strip().startswith("//")]
+            self.assertEqual(found, lines, name)
+
+    def test_m05_seran_letters_keep_only_speaker_tokens_inline(self):
+        # Letter copy lives in tools/localization/strings/m05_seran_letters.json. The pager's
+        # speaker tokens stay inline because they match the name inside the stored beats.
+        path = inv.ROOT / "Assets/Game/Runtime/Story/Main/M05/M05SeranLettersView.cs"
+        found = [line.strip() for line in path.read_text(encoding="utf-8").splitlines()
+                 if inv.LITERAL.search(line) and not line.strip().startswith("//")]
+        self.assertEqual(found, ['}, "Old Seran man", "瑟兰老头");'])
+
+    def test_m05_last_ferry_keeps_no_copy_inline(self):
+        # The last-ferry prompts live in tools/localization/strings/m05_last_ferry.json.
+        path = inv.ROOT / "Assets/Game/Runtime/Story/Main/M05/M05LastFerry.cs"
+        found = [line.strip() for line in path.read_text(encoding="utf-8").splitlines()
+                 if inv.LITERAL.search(line) and not line.strip().startswith("//")]
+        self.assertEqual(found, [])
+
+    def test_st01_white_reed_backstage_keeps_only_speaker_tokens_inline(self):
+        # The backstage copy lives in tools/localization/strings/st01_white_reed_backstage.json;
+        # the one inline Chinese line left is the pager's speaker-name tokens.
+        path = inv.ROOT / "Assets/Game/Runtime/Story/Regional/ST01/ST01WhiteReedBackstageView.cs"
+        found = [line.strip() for line in path.read_text(encoding="utf-8").splitlines()
+                 if inv.LITERAL.search(line) and not line.strip().startswith("//")]
+        self.assertEqual(len(found), 1, found)
+        self.assertIn('"Liu Man", "柳蔓", "Liu Ling", "柳翎", "A Shao", "阿芍"', found[0])
+
+    def test_m06_recon_keeps_only_speaker_tokens_inline(self):
+        # Recon copy lives in tools/localization/strings/m06_recon.json. The pager's
+        # speaker tokens stay inline because they match names inside the stored findings.
+        expected = {
+            "M06MineCampReconSession.cs": [],
+            "M06MineCampExplorationHost.cs": [],
+            "M06MineCampReconView.cs": [
+                '}, "Old guard", "押运处的老兵", "Old man", "煎鱼的老头",',
+                '"Skinny boy", "一个瘦小的少年", "Pump hand", "一个泵工");',
+            ],
+        }
+        for name, lines in expected.items():
+            path = inv.ROOT / "Assets/Game/Runtime/Story/Main/M06" / name
+            found = [line.strip() for line in path.read_text(encoding="utf-8").splitlines()
+                     if inv.LITERAL.search(line) and not line.strip().startswith("//")]
+            self.assertEqual(found, lines, name)
+
+    def test_m06_pump_reunion_keeps_only_speaker_tokens_inline(self):
+        # Pump-room reunion copy lives in tools/localization/strings/m06_pump_reunion.json.
+        # The pager's speaker tokens stay inline because they match names inside the beats.
+        expected = {
+            "M06PumpRoomReunionSession.cs": [],
+            "M06PumpRoomReunionView.cs": [
+                '}, "Shen Li", "沈砾", "Xiaoqi", "小七", "Oulin", "欧林", "Uncle Liang", "梁伯",',
+                '"Yida", "易达", "Miner", "矿工");',
+            ],
+        }
+        for name, lines in expected.items():
+            path = inv.ROOT / "Assets/Game/Runtime/Story/Main/M06" / name
+            found = [line.strip() for line in path.read_text(encoding="utf-8").splitlines()
+                     if inv.LITERAL.search(line) and not line.strip().startswith("//")]
+            self.assertEqual(found, lines, name)
+
+    def test_m10_assembly_keeps_only_speaker_tokens_inline(self):
+        # Jingwan assembly copy lives in tools/localization/strings/m10_assembly.json. The
+        # pager's speaker tokens stay inline because they match names inside the stored beats.
+        path = inv.ROOT / "Assets/Game/Runtime/Story/Main/M10/M10AssemblyView.cs"
+        found = [line.strip() for line in path.read_text(encoding="utf-8").splitlines()
+                 if inv.LITERAL.search(line) and not line.strip().startswith("//")]
+        self.assertEqual(found, ['}, "Yi Lei", "伊蕾", "Han Qiao", "韩峤", "Sailor", "跑船的人");'])
+
+    def test_m11_reverse_rescue_keeps_only_speaker_tokens_inline(self):
+        # Huilan Pass rescue copy lives in tools/localization/strings/m11_reverse_rescue.json.
+        # The pager's speaker tokens stay inline because they match names inside the beats.
+        path = inv.ROOT / "Assets/Game/Runtime/Story/Main/M11/M11ReverseRescueView.cs"
+        found = [line.strip() for line in path.read_text(encoding="utf-8").splitlines()
+                 if inv.LITERAL.search(line) and not line.strip().startswith("//")]
+        self.assertEqual(found, ['}, "Shen Li", "沈砾", "Oulin", "欧林", "Young man", "年轻人", "Guard", "守军");'])
+
+    def test_m12_bridge_truth_keeps_only_speaker_tokens_inline(self):
+        # Bell-tower truth copy lives in tools/localization/strings/m12_bridge_truth.json.
+        # The pager's speaker tokens stay inline because they match names inside the beats.
+        path = inv.ROOT / "Assets/Game/Runtime/Story/Main/M12/M12BridgeTruthView.cs"
+        found = [line.strip() for line in path.read_text(encoding="utf-8").splitlines()
+                 if inv.LITERAL.search(line) and not line.strip().startswith("//")]
+        self.assertEqual(found, [
+            '}, "Lu Jun", "陆钧", "Shen Li", "沈砾", "Aunt Jiang", "姜婶",',
+            '"Han Qiao", "韩峤", "Yi Lei", "伊蕾", "Lin Su", "林素");',
+        ])
+
+    def test_m14_final_passage_keeps_only_speaker_tokens_inline(self):
+        # Final-passage copy lives in tools/localization/strings/m14_final_passage.json.
+        # The pager's speaker tokens stay inline because they match names inside the beats.
+        path = inv.ROOT / "Assets/Game/Runtime/Story/Main/M14/M14FinalPassageView.cs"
+        found = [line.strip() for line in path.read_text(encoding="utf-8").splitlines()
+                 if inv.LITERAL.search(line) and not line.strip().startswith("//")]
+        self.assertEqual(found, [
+            '}, "Deputy", "副手", "Supervisor", "监察人", "Yi Lei", "伊蕾", "A Yuan", "阿鸢", "Lu Jun", "陆钧");',
+        ])
+
+    def test_m15_final_roll_call_keeps_only_speaker_tokens_inline(self):
+        # Final roll-call copy lives in tools/localization/strings/m15_final_roll_call.json.
+        # The pager's speaker tokens stay inline because they match names inside the beats.
+        path = inv.ROOT / "Assets/Game/Runtime/Story/Main/M15/M15FinalRollCallView.cs"
+        found = [line.strip() for line in path.read_text(encoding="utf-8").splitlines()
+                 if inv.LITERAL.search(line) and not line.strip().startswith("//")]
+        self.assertEqual(found, [
+            '}, "Aunt Jiang", "姜婶", "Han Qiao", "韩峤", "Xiaoqi", "小七", "Stonemason", "石匠");',
+        ])
+
+    def test_m16_epilogue_keeps_only_speaker_tokens_inline(self):
+        # Epilogue copy lives in tools/localization/strings/m16_epilogue.json.
+        # The pager's speaker tokens stay inline because they match names inside the beats.
+        path = inv.ROOT / "Assets/Game/Runtime/Story/Main/M16/M16EpilogueView.cs"
+        found = [line.strip() for line in path.read_text(encoding="utf-8").splitlines()
+                 if inv.LITERAL.search(line) and not line.strip().startswith("//")]
+        self.assertEqual(found, ['}, "Shen Li", "沈砾");'])
+
+    def test_st04_echo_valley_keeps_only_speaker_tokens_inline(self):
+        # Echo Valley copy lives in tools/localization/strings/st04_echo_valley.json.
+        # The pager's speaker tokens stay inline because they match names inside the beats.
+        path = inv.ROOT / "Assets/Game/Runtime/Story/Regional/ST04/ST04EchoValleyView.cs"
+        found = [line.strip() for line in path.read_text(encoding="utf-8").splitlines()
+                 if inv.LITERAL.search(line) and not line.strip().startswith("//")]
+        self.assertEqual(found, ['}, "Sang Jing", "桑荆", "Meng Hui", "孟茴", "Surveyor", "测路人");'])
+
+    def test_st05_two_doors_keeps_only_speaker_tokens_inline(self):
+        # ST-05 copy lives in tools/localization/strings/st05_two_doors.json.
+        # The pager's speaker tokens stay inline because they match names inside the beats.
+        path = inv.ROOT / "Assets/Game/Runtime/Story/Regional/ST05/ST05TwoDoorsView.cs"
+        found = [line.strip() for line in path.read_text(encoding="utf-8").splitlines()
+                 if inv.LITERAL.search(line) and not line.strip().startswith("//")]
+        self.assertEqual(found, ['}, "Yu He", "郁禾", "Cheng Wu", "程午");'])
+
+    def test_st03_bathhouse_keeps_only_speaker_tokens_inline(self):
+        # ST-03 copy lives in tools/localization/strings/st03_bathhouse.json.
+        # The pager's speaker tokens stay inline because they match names inside the beats.
+        path = inv.ROOT / "Assets/Game/Runtime/Story/Regional/ST03/ST03BathhouseView.cs"
+        found = [line.strip() for line in path.read_text(encoding="utf-8").splitlines()
+                 if inv.LITERAL.search(line) and not line.strip().startswith("//")]
+        self.assertEqual(found, ['}, "He Di", "贺荻", "Wu Su", "伍肃", "Stoker", "炉工");'])
+
+    def test_st02_river_lanterns_keeps_only_speaker_tokens_inline(self):
+        # ST-02 copy lives in tools/localization/strings/st02_river_lanterns.json.
+        # The pager's speaker tokens stay inline because they match names inside the beats.
+        path = inv.ROOT / "Assets/Game/Runtime/Story/Regional/ST02/ST02RiverLanternsView.cs"
+        found = [line.strip() for line in path.read_text(encoding="utf-8").splitlines()
+                 if inv.LITERAL.search(line) and not line.strip().startswith("//")]
+        self.assertEqual(found, ['}, "Xie Zhi", "谢枝", "Wen Sheng", "闻笙", "Town clerk", "承办人");'])
+
+    def test_rc05_third_squad_keeps_only_speaker_tokens_inline(self):
+        # RC-05 copy lives in tools/localization/strings/rc05_third_squad.json.
+        # The pager's speaker tokens stay inline because they match names inside the beats.
+        path = inv.ROOT / "Assets/Game/Runtime/Story/Regional/RC05/RC05ThirdSquadView.cs"
+        found = [line.strip() for line in path.read_text(encoding="utf-8").splitlines()
+                 if inv.LITERAL.search(line) and not line.strip().startswith("//")]
+        self.assertEqual(found, [
+            '}, "Hao Lie", "郝烈", "Zheng Yuan", "郑沅", "Tax officer", "税吏",',
+            '"Recruiter", "招募人", "Market-goer", "赶集的人", "A voice", "声音",',
+            '"Boatman", "船工");',
+        ])
+
+    def test_rc02_zheng_yuan_keeps_only_speaker_tokens_inline(self):
+        # RC-02 copy lives in tools/localization/strings/rc02_zheng_yuan.json.
+        # The pager's speaker tokens stay inline because they match names inside the beats.
+        path = inv.ROOT / "Assets/Game/Runtime/Story/Regional/RC02/RC02ZhengYuanView.cs"
+        found = [line.strip() for line in path.read_text(encoding="utf-8").splitlines()
+                 if inv.LITERAL.search(line) and not line.strip().startswith("//")]
+        self.assertEqual(found, [
+            '}, "Yi Lei", "伊蕾", "Shi Leng", "石棱", "The man", "男人",',
+            '"The old woman", "老妇人");',
+        ])
+
+    def test_rc03_baiji_mine_keeps_only_speaker_tokens_inline(self):
+        # RC-03 copy lives in tools/localization/strings/rc03_baiji_mine.json.
+        # The pager's speaker tokens stay inline because they match names inside the beats.
+        path = inv.ROOT / "Assets/Game/Runtime/Story/Regional/RC03/RC03BaijiMineView.cs"
+        found = [line.strip() for line in path.read_text(encoding="utf-8").splitlines()
+                 if inv.LITERAL.search(line) and not line.strip().startswith("//")]
+        self.assertEqual(found, ['}, "Chairman Luo", "罗会长", "Lan Ruo", "蓝箬", "Old miner", "老矿工");'])
+
+    def test_rc04_reef_views_keep_only_speaker_tokens_inline(self):
+        # RC-04 copy lives in tools/localization/strings/rc04_reef.json.
+        # The pagers' speaker tokens stay inline because they match names inside the beats.
+        expected = {
+            "RC04ReefListeningView.cs": ['}, "The fisherwoman", "渔婆");'],
+            "RC04ReefResolutionView.cs": ['}, "Ding Yue", "丁岳", "The fisherwoman", "渔婆", "A Yuan", "阿鸢");'],
+        }
+        for name, lines in expected.items():
+            path = inv.ROOT / "Assets/Game/Runtime/Story/Regional/RC04" / name
+            found = [line.strip() for line in path.read_text(encoding="utf-8").splitlines()
+                     if inv.LITERAL.search(line) and not line.strip().startswith("//")]
+            self.assertEqual(found, lines, name)
 
 if __name__ == "__main__":
     unittest.main()

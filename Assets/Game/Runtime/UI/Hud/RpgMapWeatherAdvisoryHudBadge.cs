@@ -199,7 +199,7 @@ namespace Rpg.Runtime
 
             if (!RpgMapWeatherTravelAdvisoryService.IsValidAmbientClock(_digestElapsedSeconds))
             {
-                _ambientForecastText.text = chinese ? "异象预测暂不可用" : "Event forecast unavailable";
+                _ambientForecastText.text = RpgUiLocalization.Get("map.weather.badge.forecast_unavailable");
             }
             else if (report.AmbientWindows.Count > 0)
             {
@@ -216,17 +216,14 @@ namespace Rpg.Runtime
                 }
 
                 int sec = Mathf.CeilToInt(best.SecondsUntilNextChange);
-                string stateText = best.IsCurrentlyActive
-                    ? "异象激活中（剩余 " + sec + "s）："
-                    : "下次异象（" + sec + "s 后）：";
-                _ambientForecastText.text = chinese
-                    ? stateText + best.CaptionZh
-                    : (best.IsCurrentlyActive ? "Active (" + sec + "s left): " : "In " + sec + "s: ") +
-                      EnglishAmbient(best.Kind);
+                string stateText = string.Format(RpgUiLocalization.Get(best.IsCurrentlyActive
+                    ? "map.weather.badge.event_active"
+                    : "map.weather.badge.event_next"), sec);
+                _ambientForecastText.text = stateText + (chinese ? best.CaptionZh : EnglishAmbient(best.Kind));
             }
             else
             {
-                _ambientForecastText.text = chinese ? "当前区域无周期环境异象" : "No recurring events in this region";
+                _ambientForecastText.text = RpgUiLocalization.Get("map.weather.badge.no_events");
             }
         }
 
@@ -242,13 +239,13 @@ namespace Rpg.Runtime
             RpgPresentationMath.DestroySafe(_rootObject);
         }
 
-        private static string EnglishRisk(RpgMapTravelRiskLevel risk) => risk switch
+        private static string EnglishRisk(RpgMapTravelRiskLevel risk) => RpgUiLocalization.Get(risk switch
         {
-            RpgMapTravelRiskLevel.Hazardous => "High risk",
-            RpgMapTravelRiskLevel.Caution => "Caution",
-            RpgMapTravelRiskLevel.StealthAdvantage => "Stealth window",
-            _ => "Safe"
-        };
+            RpgMapTravelRiskLevel.Hazardous => "map.weather.risk.hazardous",
+            RpgMapTravelRiskLevel.Caution => "map.weather.risk.caution",
+            RpgMapTravelRiskLevel.StealthAdvantage => "map.weather.risk.stealth",
+            _ => "map.weather.risk.safe"
+        }, RpgUiLocalization.English);
 
         private static string EnglishAdvisory(RpgMapAtmosphereSnapshot snapshot, RpgMapTravelAdvisoryReport report)
         {

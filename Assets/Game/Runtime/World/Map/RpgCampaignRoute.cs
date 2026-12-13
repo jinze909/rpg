@@ -1,28 +1,50 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace Rpg.Runtime
 {
     /// <summary>The first stretch of the western road. Only the current
-    /// walkable tile crosses the campaign boundary, via the story ledger.</summary>
+    /// walkable tile crosses the campaign boundary, via the story ledger.
+    /// Story stops (the ferry, the touring troupe's stage door) each open
+    /// their own panel; the road owns only where the walker stands.</summary>
     public sealed class RpgCampaignRoute : IDisposable
     {
+        public const string FerryStop = "white-reed.ferry";
+        public const string TroupeStop = "white-reed.troupe";
         private const int Width = 64, Height = 38;
         private static readonly Vector2Int Ferry = new Vector2Int(8, 18);
+        // The touring stage on White Reed Plain, east of the ferry. Its
+        // stage door is a 2x2 alcove cut into the north row of the plain.
+        private static readonly Vector2Int StageDoor = new Vector2Int(21, 24);
+        private static readonly Vector2 StageFront = new Vector2(22f, 25.8f);
+        private static readonly Vector2 LiuLingSpot = new Vector2(22.7f, 24.6f);
+        private static readonly Vector2 LiuManSpot = new Vector2(20.3f, 22.5f);
         private readonly RpgLargeMapExplorerController walker;
         private readonly RpgLargeMapChunkRenderer chunks;
         private readonly RpgMapDecorRenderer decor;
         private readonly RpgMapActorVisualBinder guide;
+        // PLACEHOLDER cast (ART_REVIEW_REQUIRED): existing NPC sprites stand
+        // in for Liu Ling, Liu Man and A Shao until they have their own.
+        private readonly RpgMapActorVisualBinder liuLing, liuMan, aShao;
         private readonly Action leave;
         private readonly int openedFrame;
-        private Func<bool> canInvestigate;
-        private Func<RC01ChenYanView> openCase;
-        private RC01ChenYanView investigation;
+        private readonly List<Stop> stops = new List<Stop>();
+        private IRpgCampaignStopView investigation;
         private readonly GameObject world;
+
+        private sealed class Stop
+        {
+            public string TriggerId;
+            public string LabelKey;
+            public Func<bool> Available;
+            public Func<IRpgCampaignStopView> Open;
+        }
 
         public RpgCampaignMapHud Hud { get; }
         public Vector2 Position => walker.Position;
-        public bool AtFerry => walker.TryFindNearestTrigger(out _);
+        public bool AtFerry => AtStop(FerryStop);
+        public bool AtWhiteReedTroupe => AtStop(TroupeStop);
         internal int Footing => 1 + Mathf.FloorToInt(Position.x) + Width * Mathf.FloorToInt(Position.y);
 
         internal RpgCampaignRoute(Transform parent, int savedTile, Action leave)
@@ -32,7 +54,11 @@ namespace Rpg.Runtime
             walker = new RpgLargeMapExplorerController(Width, Height,
                 new Bounds(new Vector3(Width / 2f, Height / 2f), new Vector3(Width, Height, 1)),
                 new Vector2(54.5f, 18.5f), Walkable, null,
-                new[] { new RpgMapTriggerAnchor("white-reed.ferry", Ferry, 2f) }, 6f);
+                new[]
+                {
+                    new RpgMapTriggerAnchor(FerryStop, Ferry, 2f),
+                    new RpgMapTriggerAnchor(TroupeStop, StageDoor, 1.5f)
+                }, 6f);
             if (savedTile > 0 && savedTile <= Width * Height)
                 walker.TryPlaceAtWalkableTile(new Vector2Int((savedTile - 1) % Width, (savedTile - 1) / Width));
 
@@ -49,6 +75,10 @@ namespace Rpg.Runtime
                 guide = new RpgMapActorVisualBinder(chunks.RootObject.transform, "Wayfarer",
                     art.FerryGuideIdle, art.FerryGuideWalk1, art.FerryGuideWalk2, art.FerryGuideBrace);
                 guide.Sync(Position, walker.Facing, RpgActorVisualState.Idle);
+                liuLing = Cast("Liu Ling", art.SeranLetterCarrier, LiuLingSpot, Vector2Int.left, 6);
+                liuMan = Cast("Liu Man", art.JiangAunt, LiuManSpot, Vector2Int.right, 6);
+                // One above the stage's own order: she stands on its boards.
+                aShao = Cast("A Shao", art.MiningFamilySaltVendor, StageFront, Vector2Int.down, 7);
                 Hud = new RpgCampaignMapHud(parent, world.transform, walker, Leave);
             }
             catch
@@ -71,6 +101,10 @@ namespace Rpg.Runtime
             }
             else if (x >= 5 && x <= 59)
             {
+                // The stage door: a 2x2 alcove off the plain.
+                if ((x == StageDoor.x || x == StageDoor.x + 1) &&
+                    (y == StageDoor.y - 1 || y == StageDoor.y))
+                    return HarborTileKind.PackedEarth;
                 if (y >= 23 && y <= 26) return HarborTileKind.Footprint;
                 if (y >= 14 && y <= 22)
                 {
@@ -87,6 +121,32 @@ namespace Rpg.Runtime
                 y < 11 || y > 28 ? HarborTileKind.WaterDeep : HarborTileKind.WaterCalm;
         }
 
+        private RpgMapActorVisualBinder Cast(string name, Sprite sprite, Vector2 spot,
+            Vector2Int facing, int order)
+        {
+            var actor = new RpgMapActorVisualBinder(chunks.RootObject.transform, name, sprite,
+                baseSortingOrder: order);
+            actor.Sync(spot, facing, RpgActorVisualState.Idle);
+            return actor;
+        }
+
+        private static bool Stands(RpgMapActorVisualBinder actor, Vector2 spot, float radius) =>
+            actor != null && !actor.IsDisposed && actor.ActorObject.activeInHierarchy &&
+            ((Vector2)actor.ActorObject.transform.localPosition - spot).sqrMagnitude <= radius * radius;
+
+        private static Vector2 Centre(Vector2Int tile) => new Vector2(tile.x + 0.5f, tile.y + 0.5f);
+
+        // The cast as the road actually shows them around the stage.
+        internal bool LiuLingBackstage => Stands(liuLing, Centre(StageDoor), 2f);
+        internal bool LiuManByTheStage => Stands(liuMan, Centre(StageDoor), 3f);
+        internal bool AShaoOnStage => Stands(aShao, StageFront, 0.5f);
+
+        private bool AtStop(string id) =>
+            walker.TryFindNearestTrigger(out RpgMapTriggerAnchor trigger) && trigger.Id == id;
+
+        private string CurrentTrigger =>
+            walker.TryFindNearestTrigger(out RpgMapTriggerAnchor trigger) ? trigger.Id : null;
+
         private static bool Walkable(int x, int y) =>
             RedSaltHarborMapLayout.IsWalkable(Tile(x, y));
 
@@ -96,7 +156,9 @@ namespace Rpg.Runtime
         {
             new RpgMapDecor("stall_blue_snacks", 5, 18, 2, 2),
             Prop("boat", 3, 17), Prop("boat", 8, 11), Prop("rope_coil", 10, 14),
-            Prop("net_rack", 9, 23), Prop("house_c", 14, 23), Prop("fish_rack", 19, 23),
+            Prop("net_rack", 9, 23), Prop("house_c", 14, 23),
+            // The touring troupe: a costume rack beside the stage door.
+            Prop("stall_red_cloth", 19, 23), new RpgMapDecor("stage", StageDoor.x, StageDoor.y + 1, 2, 0),
             Prop("barrel", 19, 14), Prop("pot_0", 16, 23), Prop("lantern_pole", 24, 23),
             Prop("boat", 32, 11), Prop("net_pile", 41, 23), Prop("sacks", 42, 14),
             Prop("warehouse", 45, 23), Prop("house_c", 52, 23), Prop("crate_stack", 56, 14),
@@ -104,24 +166,49 @@ namespace Rpg.Runtime
             Prop("boat", 50, 11), Prop("boat", 60, 19)
         };
 
-        internal void BindFerry(Func<bool> available, Func<RC01ChenYanView> open)
+        /// <summary>Binds a story to one trigger on the road. The button
+        /// shows only while the walker stands there and it is available.</summary>
+        internal void BindStop(string triggerId, string labelKey, Func<bool> available,
+            Func<IRpgCampaignStopView> open)
         {
-            canInvestigate = available;
-            openCase = open;
-            Hud.InvestigateButton.onClick.AddListener(Investigate);
-            RefreshFerry();
+            if (string.IsNullOrEmpty(triggerId)) throw new ArgumentNullException(nameof(triggerId));
+            if (string.IsNullOrEmpty(labelKey)) throw new ArgumentNullException(nameof(labelKey));
+            if (stops.Exists(stop => stop.TriggerId == triggerId))
+                throw new InvalidOperationException("Stop already bound: " + triggerId);
+            if (stops.Count == 0)
+                Hud.InvestigateButton.onClick.AddListener(Investigate);
+            stops.Add(new Stop
+            {
+                TriggerId = triggerId,
+                LabelKey = labelKey,
+                Available = available ?? throw new ArgumentNullException(nameof(available)),
+                Open = open ?? throw new ArgumentNullException(nameof(open))
+            });
+            RefreshStop();
         }
 
-        private void RefreshFerry() =>
-            Hud.OfferInvestigation(AtFerry && canInvestigate != null && canInvestigate());
+        private Stop CurrentStop()
+        {
+            string id = CurrentTrigger;
+            return id == null ? null : stops.Find(stop => stop.TriggerId == id);
+        }
+
+        private void RefreshStop()
+        {
+            Stop stop = CurrentStop();
+            Hud.OfferStop(stop != null && stop.Available() ? stop.LabelKey : null);
+        }
 
         private void Investigate()
         {
-            if (investigation != null || !RpgInputAdapter.IsWorldMapContextActive || !AtFerry) return;
-            investigation = openCase?.Invoke();
-            if (investigation == null)
+            if (investigation != null || !RpgInputAdapter.IsWorldMapContextActive) return;
+            Stop stop = CurrentStop();
+            if (stop == null) return;
+            investigation = stop.Available() ? stop.Open() : null;
+            if (investigation == null || investigation.IsDisposed)
             {
-                RefreshFerry();
+                investigation = null;
+                RefreshStop();
                 return;
             }
             Hud.PresentCase(investigation);
@@ -143,7 +230,7 @@ namespace Rpg.Runtime
                 }
                 investigation = null;
                 Hud.ResumeJourney();
-                RefreshFerry();
+                RefreshStop();
                 RpgInputAdapter.SetWorldMapContext();
                 return;
             }
@@ -157,18 +244,21 @@ namespace Rpg.Runtime
                 else Leave();
                 return;
             }
-            bool wasAtFerry = AtFerry;
+            string wasAt = CurrentTrigger;
             bool moved = walker.StepMovement(frame.Move, frame.Sprint ? seconds * 1.5f : seconds);
             if (moved) chunks.UpdateStreamingFocus(Position);
             guide.Sync(Position, walker.Facing, moved ? RpgActorVisualState.Moving : RpgActorVisualState.Idle, seconds);
             Hud.Follow(seconds);
-            if (AtFerry != wasAtFerry) RefreshFerry();
+            if (CurrentTrigger != wasAt) RefreshStop();
         }
 
         public void Dispose()
         {
             Hud?.Dispose();
             guide?.Dispose();
+            liuLing?.Dispose();
+            liuMan?.Dispose();
+            aShao?.Dispose();
             decor?.Dispose();
             chunks?.Dispose();
             RpgUiTheme.SafeDestroyCanvas(world);

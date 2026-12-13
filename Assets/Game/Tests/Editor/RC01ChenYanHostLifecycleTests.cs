@@ -92,6 +92,57 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void RegistrationAnswersRemainBoundToTheOriginalFerryArrival()
+        {
+            var root = new GameObject("RC01 registration arrival guard");
+            var values = new Dictionary<string, int>();
+            SeedM08RosterCasesAvailable(values);
+            Func<string, int> read = Reader(values);
+            Action<string, int> write = (k, v) => values[k] = v;
+            bool atFerry = true;
+            RC01ChenYanHost host = null;
+            try
+            {
+                host = new RC01ChenYanHost(root.transform, () => atFerry, read, write);
+                Assert.That(host.TryOpen(), Is.True);
+                RC01ChenYanSession session = host.Session;
+
+                Assert.That(session.TryObserveClue(RC01FerryClues.WristScar), Is.True);
+                Assert.That(session.TryObserveClue(RC01FerryClues.DoughHumTune), Is.True);
+                Assert.That(session.TryObserveClue(RC01FerryClues.BlankShrineTablet), Is.True);
+                Assert.That(session.TryConfrontAtFerry(), Is.True);
+                Assert.That(session.TryTalkToLinSu(), Is.True);
+                Assert.That(session.TryTalkToQiuniang(), Is.True);
+                Assert.That(session.TrySelectOutcome(RC01ChenYanOutcome.RestoreLivingName), Is.True);
+                Assert.That(session.TrySettleRosterEntry(
+                    RC01ChenYanOutcome.RestoreLivingName, read, write), Is.False);
+                Assert.That(session.Stage, Is.EqualTo(RC01InvestigationStage.AwaitingRegistration));
+
+                Assert.That(host.TryRecordHouseholdConsent(
+                    RC01Household.LinSu, RC01ChenYanOutcome.RestoreLivingName, true), Is.True);
+                Assert.That(values[RC01ChenYanFacts.LinSuRestoreConsentKey], Is.EqualTo(1));
+
+                atFerry = false;
+                Assert.That(host.TryRecordHouseholdConsent(
+                    RC01Household.Qiuniang, RC01ChenYanOutcome.RestoreLivingName, true), Is.False);
+                Assert.That(values.ContainsKey(RC01ChenYanFacts.QiuniangRestoreConsentKey), Is.False);
+
+                atFerry = true;
+                int originalArrival = read(M05LandingFacts.ArrivalSequenceKey);
+                values[M05LandingFacts.ArrivalSequenceKey] = originalArrival + 1;
+                Assert.That(host.TryRecordAuthorityApproval(
+                    RC01ChenYanOutcome.RestoreLivingName, RC01Registrar.YiLei), Is.False);
+                Assert.That(values.ContainsKey(RC01ChenYanFacts.AuthorityRestoreApprovalKey), Is.False);
+                Assert.That(host.HasRequiredRegistrationApprovals(), Is.False);
+            }
+            finally
+            {
+                host?.Dispose();
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
         public void DestroyedCanvasMarksViewDisposedAndAllowsHostReopen()
         {
             var root = new GameObject("RC01 lifecycle destroyed canvas");

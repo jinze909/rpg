@@ -166,10 +166,10 @@ namespace Rpg.Runtime
             RpgBattleTurn turn = observed.ReadTurn(lastEnemySlot);
             lastEnemySlot = turn.EnemySlot;
             BattleTurnPhase phase = ResolveLivePhase(turn.EnemySlot >= 0, turn.PlayerChoosing, turn.Exposed);
+            string label = phase == BattleTurnPhase.EnemyPhase
+                ? ResolveEnemyPhaseLabel(turn.EnemySlot, turn.EnemyCount) : null;
             if (!turn.UseIntentAnchor)
             {
-                string label = phase == BattleTurnPhase.EnemyPhase
-                    ? ResolveEnemyPhaseLabel(turn.EnemySlot, turn.EnemyCount) : null;
                 ApplyObservedPhase(phase, Mathf.Max(TopMarginPx, Screen.height * 0.155f), label);
                 return;
             }
@@ -182,7 +182,7 @@ namespace Rpg.Runtime
 
             turn.IntentAnchor.GetWorldCorners(_intentCorners);
             Vector2 bottom = RectTransformUtility.WorldToScreenPoint(null, _intentCorners[0]);
-            ApplyObservedPhase(phase, Mathf.Max(TopMarginPx, Screen.height - bottom.y + 4f));
+            ApplyObservedPhase(phase, Mathf.Max(TopMarginPx, Screen.height - bottom.y + 4f), label);
         }
 
         public void ApplyObservedPhase(BattleTurnPhase phase, float topOffset, string customLabel = null)
@@ -213,10 +213,7 @@ namespace Rpg.Runtime
             if (enemyIndex < 0 || enemyCount <= 1 || enemyIndex >= enemyCount)
                 return null;
 
-            bool chinese = RpgUiLocalization.Language == RpgUiLocalization.Chinese;
-            return chinese
-                ? $"敌方行动 · {enemyIndex + 1}/{enemyCount}"
-                : $"ENEMY {enemyIndex + 1}/{enemyCount}";
+            return string.Format(RpgUiLocalization.Get("fx.battle_turn.enemy_index"), enemyIndex + 1, enemyCount);
         }
 
         public static BattleTurnPhase ResolveLivePhase(bool enemyChooser, bool alliedChooser, bool exposed)
@@ -388,21 +385,20 @@ namespace Rpg.Runtime
 
         public static void ResolvePhaseStyle(BattleTurnPhase phase, out string label, out Color accentColor)
         {
-            bool chinese = RpgUiLocalization.Language == RpgUiLocalization.Chinese;
             switch (phase)
             {
                 case BattleTurnPhase.EnemyPhase:
-                    label = chinese ? "敌方行动" : "ENEMY PHASE";
+                    label = RpgUiLocalization.Get("fx.battle_turn.enemy_phase");
                     accentColor = new Color(0.95f, 0.42f, 0.36f, 1f);
                     break;
 
                 case BattleTurnPhase.GuardBreakPhase:
-                    label = chinese ? "破绽追击" : "GUARD BREAK";
+                    label = RpgUiLocalization.Get("fx.battle_turn.guard_break");
                     accentColor = new Color(1.00f, 0.80f, 0.34f, 1f);
                     break;
 
                 default:
-                    label = chinese ? "我方行动" : "PLAYER PHASE";
+                    label = RpgUiLocalization.Get("fx.battle_turn.player_phase");
                     accentColor = new Color(0.54f, 0.86f, 0.96f, 1f);
                     break;
             }

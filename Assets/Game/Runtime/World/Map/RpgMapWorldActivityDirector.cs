@@ -81,6 +81,10 @@ namespace Rpg.Runtime
     /// </summary>
     public sealed class RpgMapWorldActivityDirector
     {
+        // Toast titles/bodies are the Chinese (*Zh) channel; they read the
+        // zh-Hans Rpg UI table whatever the current UI language.
+        private static string Zh(string key) => RpgUiLocalization.Get(key, RpgUiLocalization.Chinese);
+
         private readonly RpgWorldMapId _mapId;
         private readonly int _mapWidth;
         private readonly int _mapHeight;
@@ -184,7 +188,7 @@ namespace Rpg.Runtime
                 InteractionCount++;
                 string body = string.IsNullOrEmpty(cache.LoreNoteZh)
                     ? cache.RewardSummaryZh
-                    : cache.RewardSummaryZh + "｜" + cache.LoreNoteZh;
+                    : string.Format(Zh("map.runtime.cache.body"), cache.RewardSummaryZh, cache.LoreNoteZh);
                 result = new RpgMapInteractionResult(
                     RpgMapInteractionKind.CacheLooted,
                     cache.Id,
@@ -289,6 +293,8 @@ namespace Rpg.Runtime
             };
             string weather = chinese ? atmo.WeatherDisplayName : WeatherCaptionEn(atmo.MapId, atmo.Weather);
             string caption = atmo.FormattedClock + " " + phase + " · " + weather;
+            // "｜" separates caption segments; RpgMapStatusOverlayHud splits on
+            // it in portrait, so it is a layout token, not copy.
             if (ambient.IsActive && !string.IsNullOrEmpty(ambient.CaptionZh))
                 caption += "｜" + ambient.CaptionZh;
             return caption;
@@ -333,7 +339,8 @@ namespace Rpg.Runtime
         public RpgMapAtmosphereSnapshot RestAtCampfire()
         {
             RpgMapAtmosphereSnapshot dawn = _atmosphere.RestAtCampfire(_mapId);
-            _onToast?.Invoke("营火休整完成", "第 " + dawn.DayCount + " 日 " + dawn.FormattedClock + " " + dawn.WeatherDisplayName);
+            _onToast?.Invoke(Zh("map.runtime.toast.camp_rest.title"),
+                string.Format(Zh("map.runtime.toast.camp_rest.body"), dawn.DayCount, dawn.FormattedClock, dawn.WeatherDisplayName));
             return dawn;
         }
     }

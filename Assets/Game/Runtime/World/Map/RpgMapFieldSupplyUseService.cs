@@ -228,12 +228,14 @@ namespace Rpg.Runtime
 
             RpgMapActiveSupplyBuffModifiers mods = EvaluateActiveModifiers(nowSeconds);
             string buffSegment = mods.ActiveBuffCount > 0
-                ? "｜生效增益 " + mods.ActiveBuffCount + " 项（" + mods.ActiveBuffSummaryZh + "）"
-                : "｜当前无生效增益";
+                ? string.Format(RpgUiLocalization.Get("map.field.supply.inventory.buffs", RpgUiLocalization.Chinese),
+                    mods.ActiveBuffCount, mods.ActiveBuffSummaryZh)
+                : RpgUiLocalization.Get("map.field.supply.inventory.no_buffs", RpgUiLocalization.Chinese);
             int totalOwned = (int)Math.Min(int.MaxValue, totalOwnedCount);
             string totalOwnedZh = totalOwnedCount > int.MaxValue
                 ? totalOwned + "+" : totalOwned.ToString();
-            string summaryZh = "【随身补给】共 " + totalOwnedZh + " 件（" + distinctOwned + "/" + supplies.Count + " 类）" + buffSegment;
+            string summaryZh = string.Format(RpgUiLocalization.Get("map.field.supply.inventory.summary", RpgUiLocalization.Chinese),
+                totalOwnedZh, distinctOwned, supplies.Count, buffSegment);
 
             return new RpgMapFieldSupplyInventorySummary(
                 totalOwned,
@@ -249,13 +251,15 @@ namespace Rpg.Runtime
             if (!IsFinite(nowSeconds) || nowSeconds < 0f)
             {
                 return new RpgMapFieldSupplyUseResult(
-                    RpgFieldSupplyUseStatus.InvalidTimestamp, itemId, string.Empty, 0, 0f, 0, "无效时间戳");
+                    RpgFieldSupplyUseStatus.InvalidTimestamp, itemId, string.Empty, 0, 0f, 0,
+                    RpgUiLocalization.Get("map.field.supply.use.invalid_timestamp", RpgUiLocalization.Chinese));
             }
 
             if (string.IsNullOrEmpty(itemId) || !_itemsById.TryGetValue(itemId, out RpgMapCampSupplyItemDef item))
             {
                 return new RpgMapFieldSupplyUseResult(
-                    RpgFieldSupplyUseStatus.UnknownItem, itemId, string.Empty, 0, 0f, 0, "未知补给品");
+                    RpgFieldSupplyUseStatus.UnknownItem, itemId, string.Empty, 0, 0f, 0,
+                    RpgUiLocalization.Get("map.field.supply.use.unknown_item", RpgUiLocalization.Chinese));
             }
 
             // A synchronous storage or effect callback must not start another
@@ -264,7 +268,7 @@ namespace Rpg.Runtime
             {
                 return new RpgMapFieldSupplyUseResult(
                     RpgFieldSupplyUseStatus.ConsumptionInProgress, item.Id, item.DisplayNameZh,
-                    0, 0f, 0, "补给结算中，请稍后重试");
+                    0, 0f, 0, RpgUiLocalization.Get("map.field.supply.use.in_progress", RpgUiLocalization.Chinese));
             }
 
             _consumeInProgress = true;
@@ -275,7 +279,7 @@ namespace Rpg.Runtime
                 {
                     return new RpgMapFieldSupplyUseResult(
                         RpgFieldSupplyUseStatus.NotOwned, item.Id, item.DisplayNameZh, 0, 0f, 0,
-                        "未持有【" + item.DisplayNameZh + "】");
+                        string.Format(RpgUiLocalization.Get("map.field.supply.use.not_owned", RpgUiLocalization.Chinese), item.DisplayNameZh));
                 }
 
                 ResolveEffect(item.Id, out float durationSeconds, out int healPercent, out string effectCaptionZh);
@@ -292,14 +296,14 @@ namespace Rpg.Runtime
                     {
                         return new RpgMapFieldSupplyUseResult(
                             RpgFieldSupplyUseStatus.InvalidTimestamp, item.Id, item.DisplayNameZh,
-                            owned, 0f, 0, "当前时钟无法记录补给时长，未消耗");
+                            owned, 0f, 0, RpgUiLocalization.Get("map.field.supply.use.clock_unavailable", RpgUiLocalization.Chinese));
                     }
 
                     if (nextExpiry - nowSeconds > MaxPersistableBuffSeconds)
                     {
                         return new RpgMapFieldSupplyUseResult(
                             RpgFieldSupplyUseStatus.TimedBuffLimitReached, item.Id, item.DisplayNameZh,
-                            owned, 0f, 0, "增益时长接近上限，请稍后使用（未消耗补给）");
+                            owned, 0f, 0, RpgUiLocalization.Get("map.field.supply.use.buff_limit", RpgUiLocalization.Chinese));
                     }
                 }
 
@@ -311,7 +315,7 @@ namespace Rpg.Runtime
                 {
                     return new RpgMapFieldSupplyUseResult(
                         RpgFieldSupplyUseStatus.InventoryChanged, item.Id, item.DisplayNameZh,
-                        Math.Max(0, currentOwned), 0f, 0, "补给库存已更新，请确认后重试（未消耗补给）");
+                        Math.Max(0, currentOwned), 0f, 0, RpgUiLocalization.Get("map.field.supply.use.inventory_changed", RpgUiLocalization.Chinese));
                 }
 
                 int remaining = owned - 1;
@@ -331,8 +335,8 @@ namespace Rpg.Runtime
                     }
 
                     string feedback = confirmedRemaining == owned
-                        ? "补给库存扣减未确认，未生效"
-                        : "补给库存恢复未确认，未生效，请检查库存";
+                        ? RpgUiLocalization.Get("map.field.supply.use.debit_unconfirmed", RpgUiLocalization.Chinese)
+                        : RpgUiLocalization.Get("map.field.supply.use.restore_unconfirmed", RpgUiLocalization.Chinese);
                     return new RpgMapFieldSupplyUseResult(
                         RpgFieldSupplyUseStatus.InventoryWriteFailed, item.Id, item.DisplayNameZh,
                         Math.Max(0, confirmedRemaining), 0f, 0, feedback);
@@ -348,8 +352,8 @@ namespace Rpg.Runtime
                     _buffExpiryByItemId[item.Id] = nextExpiry;
                 }
 
-                string banner = "已使用【" + item.DisplayNameZh + "】：" + effectCaptionZh +
-                                "（剩余 " + remaining + "）";
+                string banner = string.Format(RpgUiLocalization.Get("map.field.supply.use.succeeded", RpgUiLocalization.Chinese),
+                    item.DisplayNameZh, effectCaptionZh, remaining);
 
                 return new RpgMapFieldSupplyUseResult(
                     RpgFieldSupplyUseStatus.Succeeded,
@@ -384,14 +388,14 @@ namespace Rpg.Runtime
             {
                 lantern *= 1.35f;
                 activeCount++;
-                AppendTag(sb, "灯油照明", GetRemainingBuffSeconds("lamp_oil", nowSeconds));
+                AppendTag(sb, RpgUiLocalization.Get("map.field.supply.buff.lamp_oil", RpgUiLocalization.Chinese), GetRemainingBuffSeconds("lamp_oil", nowSeconds));
             }
 
             if (GetRemainingBuffSeconds("damp_cloth", nowSeconds) > 0f)
             {
                 noise *= 0.65f;
                 activeCount++;
-                AppendTag(sb, "湿布消声", GetRemainingBuffSeconds("damp_cloth", nowSeconds));
+                AppendTag(sb, RpgUiLocalization.Get("map.field.supply.buff.damp_cloth", RpgUiLocalization.Chinese), GetRemainingBuffSeconds("damp_cloth", nowSeconds));
             }
 
             if (GetRemainingBuffSeconds("flare", nowSeconds) > 0f)
@@ -399,14 +403,14 @@ namespace Rpg.Runtime
                 detection *= 0.78f;
                 lantern *= 1.15f;
                 activeCount++;
-                AppendTag(sb, "信号弹压制", GetRemainingBuffSeconds("flare", nowSeconds));
+                AppendTag(sb, RpgUiLocalization.Get("map.field.supply.buff.flare", RpgUiLocalization.Chinese), GetRemainingBuffSeconds("flare", nowSeconds));
             }
 
             if (GetRemainingBuffSeconds("iron_clamps", nowSeconds) > 0f)
             {
                 repair *= 1.50f;
                 activeCount++;
-                AppendTag(sb, "铁件抢修", GetRemainingBuffSeconds("iron_clamps", nowSeconds));
+                AppendTag(sb, RpgUiLocalization.Get("map.field.supply.buff.iron_clamps", RpgUiLocalization.Chinese), GetRemainingBuffSeconds("iron_clamps", nowSeconds));
             }
 
             return new RpgMapActiveSupplyBuffModifiers(
@@ -498,7 +502,7 @@ namespace Rpg.Runtime
                 return string.Empty;
 
             ResolveEffect(item.Id, out _, out _, out string caption);
-            return item.DisplayNameZh + "：" + caption;
+            return string.Format(RpgUiLocalization.Get("map.field.supply.preview", RpgUiLocalization.Chinese), item.DisplayNameZh, caption);
         }
 
         internal static void ResolveEffect(
@@ -512,37 +516,37 @@ namespace Rpg.Runtime
                 case "gauze":
                     durationSeconds = 0f;
                     healPercent = 25;
-                    captionZh = "包扎止血，小队回复 25% 生命";
+                    captionZh = string.Format(RpgUiLocalization.Get("map.field.supply.effect.gauze", RpgUiLocalization.Chinese), healPercent);
                     break;
                 case "rations":
                     durationSeconds = 0f;
                     healPercent = 35;
-                    captionZh = "补充干粮，小队回复 35% 体力与生命";
+                    captionZh = string.Format(RpgUiLocalization.Get("map.field.supply.effect.rations", RpgUiLocalization.Chinese), healPercent);
                     break;
                 case "lamp_oil":
                     durationSeconds = 90f;
                     healPercent = 0;
-                    captionZh = "提灯照明范围扩大（90 秒）";
+                    captionZh = string.Format(RpgUiLocalization.Get("map.field.supply.effect.lamp_oil", RpgUiLocalization.Chinese), 90);
                     break;
                 case "damp_cloth":
                     durationSeconds = 60f;
                     healPercent = 0;
-                    captionZh = "脚步与回声噪音降低（60 秒）";
+                    captionZh = string.Format(RpgUiLocalization.Get("map.field.supply.effect.damp_cloth", RpgUiLocalization.Chinese), 60);
                     break;
                 case "flare":
                     durationSeconds = 45f;
                     healPercent = 0;
-                    captionZh = "照亮盲区并压制巡逻侦测（45 秒）";
+                    captionZh = string.Format(RpgUiLocalization.Get("map.field.supply.effect.flare", RpgUiLocalization.Chinese), 45);
                     break;
                 case "iron_clamps":
                     durationSeconds = 120f;
                     healPercent = 0;
-                    captionZh = "捷径与吊桥检修加速（120 秒）";
+                    captionZh = string.Format(RpgUiLocalization.Get("map.field.supply.effect.iron_clamps", RpgUiLocalization.Chinese), 120);
                     break;
                 default:
                     durationSeconds = 0f;
                     healPercent = 0;
-                    captionZh = "生效";
+                    captionZh = RpgUiLocalization.Get("map.field.supply.effect.default", RpgUiLocalization.Chinese);
                     break;
             }
         }
@@ -551,7 +555,7 @@ namespace Rpg.Runtime
         {
             if (sb.Length > 0)
             {
-                sb.Append("｜");
+                sb.Append(RpgUiLocalization.Get("map.field.supply.buff.separator", RpgUiLocalization.Chinese));
             }
 
             sb.Append(label).Append(' ').Append(Mathf.CeilToInt(seconds)).Append('s');

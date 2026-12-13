@@ -120,6 +120,41 @@ namespace Rpg.Runtime
             }
         }
 
+        /// <summary>
+        /// Records one household's answer only while this exact ferry visit
+        /// and its original M05 arrival are still active.
+        /// </summary>
+        public bool TryRecordHouseholdConsent(
+            RC01Household household, RC01ChenYanOutcome outcome, bool agrees)
+        {
+            return TryApplyCurrentRegistration((currentSession, read, write) =>
+                currentSession.TryRecordHouseholdConsent(
+                    household, outcome, agrees, read, write));
+        }
+
+        /// <summary>
+        /// Records the named official's approval through the same encounter
+        /// and arrival guard as the household answers.
+        /// </summary>
+        public bool TryRecordAuthorityApproval(
+            RC01ChenYanOutcome outcome, RC01Registrar registrar)
+        {
+            return TryApplyCurrentRegistration((currentSession, read, write) =>
+                currentSession.TryRecordAuthorityApproval(
+                    outcome, registrar, read, write));
+        }
+
+        public bool HasRequiredRegistrationApprovals()
+        {
+            bool hasApprovals = false;
+            bool applied = TryApplyCurrentRegistration((currentSession, read, write) =>
+            {
+                hasApprovals = currentSession.HasRequiredRegistrationApprovals(read);
+                return true;
+            });
+            return applied && hasApprovals;
+        }
+
         private void HandleOutcomeSubmitted(RC01ChenYanOutcome outcome)
         {
             var expectedView = activeView;
@@ -182,6 +217,70 @@ namespace Rpg.Runtime
             {
                 // Preserve an already-written intent for the existing
                 // exact-choice recovery path; never invent confirmation.
+            }
+            finally
+            {
+                settling = false;
+            }
+        }
+
+        private bool TryApplyCurrentRegistration(
+            Func<RC01ChenYanSession, Func<string, int>, Action<string, int>, bool> apply)
+        {
+            if (apply == null || settling || disposed || parent == null ||
+                activeView == null || session == null || !openedArrivalSequence.HasValue)
+                return false;
+
+            RC01ChenYanView expectedView = activeView;
+            RC01ChenYanSession expectedSession = session;
+            int expectedArrival = openedArrivalSequence.Value;
+
+            bool IsCurrent() =>
+                !disposed && parent != null && expectedView != null &&
+                !expectedView.IsDisposed && ReferenceEquals(activeView, expectedView) &&
+                expectedSession != null && ReferenceEquals(session, expectedSession) &&
+                openedArrivalSequence == expectedArrival;
+
+            if (!IsCurrent() ||
+                expectedSession.Stage != RC01InvestigationStage.AwaitingRegistration)
+                return false;
+
+            settling = true;
+            try
+            {
+                // Consent callbacks are save boundaries too: a callback may
+                // move the player, replace the voyage, or dispose this view.
+                void RequireCurrent()
+                {
+                    if (!IsCurrent() || !atWhiteReedFerry() || !IsCurrent() ||
+                        getInt(M05LandingFacts.ArrivalSequenceKey) != expectedArrival ||
+                        !IsCurrent() || !atWhiteReedFerry() || !IsCurrent())
+                        throw new AbandonedRosterException();
+                }
+
+                int ReadWhileCurrent(string key)
+                {
+                    RequireCurrent();
+                    int value = getInt(key);
+                    RequireCurrent();
+                    return value;
+                }
+
+                void WriteWhileCurrent(string key, int value)
+                {
+                    RequireCurrent();
+                    setInt(key, value);
+                    RequireCurrent();
+                }
+
+                RequireCurrent();
+                bool result = apply(expectedSession, ReadWhileCurrent, WriteWhileCurrent);
+                RequireCurrent();
+                return result;
+            }
+            catch (AbandonedRosterException)
+            {
+                return false;
             }
             finally
             {

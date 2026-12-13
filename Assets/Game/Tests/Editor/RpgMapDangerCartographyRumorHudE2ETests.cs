@@ -88,7 +88,7 @@ namespace Rpg.Tests.Editor
 
                     Assert.IsTrue(cartoPanel.TrySelectHighestStandingRegion(), "TrySelectHighestStandingRegion failed.");
                     Assert.AreEqual(RpgWorldMapId.RedSaltHarbor, cartoPanel.SelectedMapId);
-                    StringAssert.Contains("赤盐港渔户与货帮", cartoPanel.HeaderText);
+                    StringAssert.Contains("赤盐港渔户与货帮", cartoPanel.ReputationText);
                     Assert.IsTrue(cartoPanel.Hide());
                 }
 

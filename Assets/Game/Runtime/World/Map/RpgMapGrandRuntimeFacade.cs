@@ -15,6 +15,10 @@ namespace Rpg.Runtime
     /// </summary>
     public sealed class RpgMapGrandRuntimeFacade : IDisposable
     {
+        // Toast titles/bodies are the Chinese (*Zh) channel; they read the
+        // zh-Hans Rpg UI table whatever the current UI language.
+        private static string Zh(string key) => RpgUiLocalization.Get(key, RpgUiLocalization.Chinese);
+
         private readonly Transform _parent;
         private readonly Func<string, int> _getInt;
         private readonly Action<string, int> _setInt;
@@ -67,7 +71,8 @@ namespace Rpg.Runtime
                 dossier =>
                 {
                     _bountyAndSupply.AddSaltSilver(dossier.Profile.CodexStudySilverBonus);
-                    _onToast?.Invoke("威胁图鉴收录：" + dossier.Profile.EnemyNameZh, dossier.Profile.WeaknessHintZh);
+                    _onToast?.Invoke(string.Format(Zh("map.runtime.toast.codex_entry"), dossier.Profile.EnemyNameZh),
+                        dossier.Profile.WeaknessHintZh);
                 });
 
             _session = new RpgMapPlayableSession(
@@ -104,7 +109,7 @@ namespace Rpg.Runtime
             _propSpawner.UpdateFocus(playerPos, _streamingRadiusChunks);
             if (_districtTracker.RecordPlayerTile(playerPos, _streamingRadiusChunks, out RpgMapDistrictDef entered))
             {
-                _onToast?.Invoke("进入片区", entered.DisplayNameZh);
+                _onToast?.Invoke(Zh("map.runtime.toast.district_entered"), entered.DisplayNameZh);
             }
 
             RpgMapEffectiveExplorationModifiers mods =
@@ -280,7 +285,8 @@ namespace Rpg.Runtime
                 milestone =>
                 {
                     _bountyAndSupply.AddSaltSilver(milestone.SaltSilverReward);
-                    _onToast?.Invoke(milestone.TitleZh, "获得盐银 +" + milestone.SaltSilverReward);
+                    _onToast?.Invoke(milestone.TitleZh,
+                        string.Format(Zh("map.runtime.toast.salt_silver_reward"), milestone.SaltSilverReward));
                 });
 
             Vector2 playerPos = _session.Host.PlayerPosition;

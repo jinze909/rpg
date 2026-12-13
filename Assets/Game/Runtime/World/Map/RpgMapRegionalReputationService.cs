@@ -136,15 +136,18 @@ namespace Rpg.Runtime
             return RpgRegionalReputationRank.Stranger;
         }
 
+        // Snapshot and overview *Zh fields are Chinese records; read zh-Hans whatever the language.
+        private static string CopyZh(string key) => RpgUiLocalization.Get(key, RpgUiLocalization.Chinese);
+
         public static string GetRankNameZh(RpgRegionalReputationRank rank)
         {
             switch (rank)
             {
-                case RpgRegionalReputationRank.Trusted: return "互通有无";
-                case RpgRegionalReputationRank.Ally: return "同舟共济";
-                case RpgRegionalReputationRank.Sworn: return "生死托付";
+                case RpgRegionalReputationRank.Trusted: return CopyZh("map.reputation.rank.trusted");
+                case RpgRegionalReputationRank.Ally: return CopyZh("map.reputation.rank.ally");
+                case RpgRegionalReputationRank.Sworn: return CopyZh("map.reputation.rank.sworn");
                 case RpgRegionalReputationRank.Stranger:
-                default: return "初来乍到";
+                default: return CopyZh("map.reputation.rank.stranger");
             }
         }
 
@@ -229,7 +232,7 @@ namespace Rpg.Runtime
         public RpgRegionalReputationSnapshot GetSnapshot(RpgWorldMapId mapId)
         {
             if (!Enum.IsDefined(typeof(RpgWorldMapId), mapId))
-                return new RpgRegionalReputationSnapshot(mapId, "未知区域", 0,
+                return new RpgRegionalReputationSnapshot(mapId, CopyZh("map.reputation.unknown_region"), 0,
                     RpgRegionalReputationRank.Stranger, GetRankNameZh(RpgRegionalReputationRank.Stranger),
                     string.Empty, 0, 0);
 
@@ -290,8 +293,8 @@ namespace Rpg.Runtime
                 }
             }
 
-            string summary = "【四境声望总览】累计 " + totalPoints + " 点｜生死托付 " + swornCount + "/" + specs.Count +
-                             " 境｜最高折扣 -" + bestDiscount + "%（" + highestMapNameZh + "）";
+            string summary = string.Format(CopyZh("map.reputation.overview_summary"),
+                totalPoints, swornCount, specs.Count, bestDiscount, highestMapNameZh);
 
             return new RpgMapWorldReputationOverview(
                 snapshots,

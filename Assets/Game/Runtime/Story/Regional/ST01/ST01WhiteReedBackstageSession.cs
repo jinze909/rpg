@@ -38,6 +38,8 @@ namespace Rpg.Runtime
         public ST01WhiteReedPhase Phase { get; private set; } =
             ST01WhiteReedPhase.InspectBackstage;
         public ST01DepartureChoice? Departure => chosen;
+        /// <summary>A half-saved earlier choice: only it may be chosen again.</summary>
+        public ST01DepartureChoice? LockedDeparture => interruptedChoice;
         public ST01PerformanceRescue? PerformanceRescue => rescue;
         public bool DebtAndUnderstudyConsequencesRemain =>
             chosen == ST01DepartureChoice.StagedAbduction;
@@ -64,26 +66,29 @@ namespace Rpg.Runtime
         }
 
         public bool TryInspectBackstage(bool ransomDraftsAndRedPencilSeen,
-            bool aShaoRehearsalBookRead, bool liuManAdvanceLedgerRead,
-            bool jingwanPassageTicketSeen)
+            bool aShaoRehearsalBookRead, bool liuManAdvanceLedgerRead)
         {
             if (Phase != ST01WhiteReedPhase.InspectBackstage ||
                 !ransomDraftsAndRedPencilSeen || !aShaoRehearsalBookRead ||
-                !liuManAdvanceLedgerRead || !jingwanPassageTicketSeen)
+                !liuManAdvanceLedgerRead)
                 return false;
 
             Phase = ST01WhiteReedPhase.HearLiuLingAndLiuMan;
             return true;
         }
 
+        // The Jingwan ticket is first seen in Liu Ling's own hand when she
+        // explains herself; Liu Man has not seen it when she is asked.
         public bool TryHearBothVoices(bool liuLingExpressedHerOwnChoice,
             bool liuManExplainedAdvanceAndBorrowedUmbrella,
-            bool aShaoWasInformedOfPerformanceDuties)
+            bool aShaoWasInformedOfPerformanceDuties,
+            bool jingwanPassageTicketSeen)
         {
             if (Phase != ST01WhiteReedPhase.HearLiuLingAndLiuMan ||
                 !liuLingExpressedHerOwnChoice ||
                 !liuManExplainedAdvanceAndBorrowedUmbrella ||
-                !aShaoWasInformedOfPerformanceDuties)
+                !aShaoWasInformedOfPerformanceDuties ||
+                !jingwanPassageTicketSeen)
                 return false;
 
             Phase = ST01WhiteReedPhase.DecideDeparture;

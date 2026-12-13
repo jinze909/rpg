@@ -60,18 +60,46 @@ namespace Rpg.Runtime
         public M07ExtractionRecord? CompletedRecord { get; private set; }
         /// <summary>Current page of the voyage home (CastOff before it starts).</summary>
         public M07ReturnVoyagePage VoyagePage { get; private set; } = M07ReturnVoyagePage.CastOff;
-        /// <summary>
-        /// Tao Ji is aboard the voyage home exactly when the committed roll
-        /// call rescued her (the saved record, not the live scene callback).
-        /// </summary>
-        public bool TaoJiAboard => CompletedRecord.HasValue && CompletedRecord.Value.TaoJiRescued;
+        /// <summary>True only when Tao Ji is on the player's actual return vessel.</summary>
+        public bool TaoJiAboard => CompletedRecord.HasValue &&
+            CompletedRecord.Value.TaoJiRescued &&
+            CompletedRecord.Value.TaoJiVesselAssignment == M07TaoJiVesselAssignment.PlayerVessel;
+        public bool TaoJiRescued => CompletedRecord.HasValue && CompletedRecord.Value.TaoJiRescued;
+        public M07TaoJiVesselAssignment TaoJiVesselAssignment =>
+            CompletedRecord.HasValue
+                ? CompletedRecord.Value.TaoJiVesselAssignment
+                : M07TaoJiVesselAssignment.NotBoarded;
         /// <summary>
         /// A Yuan sails the boat home: true when this session was loaded from
         /// saves with a readable M05 landing (authored previews leave it false).
         /// </summary>
         public bool AYuanAboard { get; }
+        /// <summary>
+        /// Named roll-call outcomes represented on the return-voyage page,
+        /// derived from committed choices and the verified M05 arrival.
+        /// </summary>
+        public M07NamedRescueManifestEntry[] NamedRescueManifest =>
+            CompletedRecord.HasValue
+                ? M07NamedRescueManifest.Build(CompletedRecord.Value, AYuanAboard)
+                : Array.Empty<M07NamedRescueManifestEntry>();
+
         /// <summary>Aggregate spare berths verified by the M04 manifest and M05 landing; default means unknown.</summary>
         public M07AggregateDockCapacity DockCapacity { get; private set; }
+        /// <summary>Yida can board only when one verified additional berth is available.</summary>
+        public bool CanTakeYidaAlong => DockCapacity.CanAssignAdditionalBerth(0);
+
+        /// <summary>
+        /// Liang's boarding choice consumes one additional berth after Yida's
+        /// selected choice has been accounted for.
+        /// </summary>
+        public bool CanBoardLiang(M07YidaChoice yidaChoice)
+        {
+            if (!Enum.IsDefined(typeof(M07YidaChoice), yidaChoice))
+                return false;
+            int alreadyAssigned = yidaChoice == M07YidaChoice.TakeAlong ? 1 : 0;
+            return DockCapacity.CanAssignAdditionalBerth(alreadyAssigned);
+        }
+
         /// <summary>
         /// A next-run promise is justified only by a verified M04/M05 berth
         /// shortfall. Unknown legacy records and previews never invent waiters.
@@ -252,7 +280,8 @@ namespace Rpg.Runtime
             M07YidaChoice yidaChoice,
             bool taoJiRescued,
             Func<string, int> getInt,
-            Action<string, int> setInt)
+            Action<string, int> setInt,
+            M07TaoJiVesselAssignment? taoJiVesselAssignment = null)
         {
             EnsureStage(M07ExtractionStage.DockRollCall);
             if (!Enum.IsDefined(typeof(M07LiangChoice), liangChoice))
@@ -260,6 +289,20 @@ namespace Rpg.Runtime
             if (!Enum.IsDefined(typeof(M07YidaChoice), yidaChoice))
                 throw new ArgumentOutOfRangeException(nameof(yidaChoice));
 
+            // Yida and Liang are not part of the reserved first batch. Their
+            // boarding choices must fit in separately verified spare berths.
+            if ((yidaChoice == M07YidaChoice.TakeAlong && !CanTakeYidaAlong) ||
+                (liangChoice != M07LiangChoice.StayOnIsland && !CanBoardLiang(yidaChoice)))
+                return false;
+
+            // A stale vessel selection must not mark Tao Ji as boarded.
+            // Preserve the explicit wait-next-run choice, which is also a
+            // valid non-boarded outcome.
+            M07TaoJiVesselAssignment? committedTaoJiAssignment = taoJiRescued
+                ? taoJiVesselAssignment
+                : taoJiVesselAssignment == M07TaoJiVesselAssignment.WaitingNextRun
+                    ? M07TaoJiVesselAssignment.WaitingNextRun
+                    : M07TaoJiVesselAssignment.NotBoarded;
             var record = new M07ExtractionRecord(
                 ExecutedRoute.Value,
                 PumpState,
@@ -270,7 +313,8 @@ namespace Rpg.Runtime
                 LedgerState.Value,
                 liangChoice,
                 yidaChoice,
-                taoJiRescued);
+                taoJiRescued,
+                committedTaoJiAssignment);
 
             if (getInt == null || setInt == null ||
                 !HasSameSavedVoyage(getInt) ||
@@ -378,7 +422,8 @@ namespace Rpg.Runtime
                 expected.LedgerState == persisted.LedgerState &&
                 expected.LiangChoice == persisted.LiangChoice &&
                 expected.YidaChoice == persisted.YidaChoice &&
-                expected.TaoJiRescued == persisted.TaoJiRescued;
+                expected.TaoJiRescued == persisted.TaoJiRescued &&
+                expected.TaoJiVesselAssignment == persisted.TaoJiVesselAssignment;
         }
 
         private void EnsureStage(M07ExtractionStage expected)

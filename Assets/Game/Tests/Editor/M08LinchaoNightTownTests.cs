@@ -585,8 +585,9 @@ namespace Rpg.Tests.Editor
                 Assert.That(written.Distinct(), Is.EquivalentTo(new[]
                 {
                     M08DockTruthFacts.ConfirmedKey, M08DockTruthFacts.ShenRelationResponseKey,
-                    M08FirstWorldNoticeFacts.ShenDivisionKey, M08FirstWorldNoticeFacts.ConfirmedKey
-                }), "Only the dock-truth facts and the notice with Shen Li's division are written.");
+                    M08FirstWorldNoticeFacts.ShenDivisionKey, M08FirstWorldNoticeFacts.ConfirmedKey,
+                    M09SecondWorldNoticeFacts.ConfirmedArrivalKey
+                }), "Only the dock-truth facts, Shen Li's division, and the first-visit M09 notice are written.");
             }
             finally
             {

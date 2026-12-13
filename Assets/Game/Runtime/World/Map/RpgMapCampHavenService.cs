@@ -169,7 +169,7 @@ namespace Rpg.Runtime
             {
                 return new RpgMapCampSupplyQuote(
                     false, itemId, 0, 0, 0, 0, 0, 0, 0,
-                    requestedQuantity, 0, 0, false, "【营地补给报价】未知营地区域");
+                    requestedQuantity, 0, 0, false, RpgUiLocalization.Get("map.camp.quote.unknown_region", RpgUiLocalization.Chinese));
             }
 
             RpgRegionalReputationSnapshot rep = _reputation.GetSnapshot(mapId);
@@ -189,7 +189,7 @@ namespace Rpg.Runtime
                     maxAffordableQuantity: 0,
                     totalDiscountedCost: 0,
                     canFulfillRequested: false,
-                    summaryZh: "【营地补给报价】未知补给项");
+                    summaryZh: RpgUiLocalization.Get("map.camp.quote.unknown_item", RpgUiLocalization.Chinese));
             }
 
             int owned = Math.Max(0, _getInt(item.OwnedCountKey));
@@ -209,11 +209,9 @@ namespace Rpg.Runtime
             int totalDiscountedCost = totalCostLong > int.MaxValue ? int.MaxValue : (int)totalCostLong;
             bool canFulfill = requestedQuantity > 0 && requestedQuantity <= maxAffordable;
 
-            string summaryZh = "【营地补给报价】" + item.DisplayNameZh +
-                               "｜声望折扣 " + rep.CampSupplyDiscountPercent + "%" +
-                               "（单价 " + discountedUnitCost + " 盐银，原价 " + baseUnitCost + "）" +
-                               "｜可购上限 " + maxAffordable +
-                               "（库存余量 " + remainingCapacity + "）";
+            string summaryZh = string.Format(RpgUiLocalization.Get("map.camp.quote.summary", RpgUiLocalization.Chinese),
+                item.DisplayNameZh, rep.CampSupplyDiscountPercent, discountedUnitCost, baseUnitCost,
+                maxAffordable, remainingCapacity);
 
             return new RpgMapCampSupplyQuote(
                 isValidItem: true,
@@ -326,7 +324,7 @@ namespace Rpg.Runtime
                     facade.BountyAndSupply.SaltSilverBalance,
                     0,
                     string.Empty,
-                    "危险遭遇尚未结束，暂不可营地休整或存档。");
+                    RpgUiLocalization.Get("map.camp.rest.blocked_by_danger", RpgUiLocalization.Chinese));
             }
 
             RpgMapAtmosphereSnapshot dawn = facade.ActivityDirector.RestAtCampfire();
@@ -368,9 +366,9 @@ namespace Rpg.Runtime
             string saveJson = bootstrapper.ExportSaveJson();
             int balance = facade.BountyAndSupply.SaltSilverBalance;
 
-            string summaryZh = "营地休整完成 · 第 " + dawn.DayCount + " 日 " + dawn.FormattedClock +
-                               " " + dawn.WeatherDisplayName + "｜" + rep.FactionNameZh + "（" +
-                               rep.RankNameZh + "，折扣 " + rep.CampSupplyDiscountPercent + "%）｜盐银 " + balance;
+            string summaryZh = string.Format(RpgUiLocalization.Get("map.camp.rest.summary", RpgUiLocalization.Chinese),
+                dawn.DayCount, dawn.FormattedClock, dawn.WeatherDisplayName, rep.FactionNameZh,
+                rep.RankNameZh, rep.CampSupplyDiscountPercent, balance);
 
             return new RpgMapCampHavenSummary(
                 mapId,

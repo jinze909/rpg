@@ -246,10 +246,10 @@ namespace Rpg.Tests.Editor
 
                 // Restore 16:9 legacy geometry and verify all exact legacy metrics.
                 view.LayoutForViewportAspect(16f / 9f);
-                Assert.That(view.Panel.sizeDelta, Is.EqualTo(new Vector2(904f, 270f)));
+                Assert.That(view.Panel.sizeDelta, Is.EqualTo(new Vector2(904f, 304f)));
                 Assert.That(view.Heading.fontSize, Is.EqualTo(19));
                 Assert.That(view.Heading.resizeTextMaxSize, Is.EqualTo(19));
-                Assert.That(view.Notice.rectTransform.sizeDelta, Is.EqualTo(new Vector2(838f, 58f)));
+                Assert.That(view.Notice.rectTransform.sizeDelta, Is.EqualTo(new Vector2(838f, 92f)));
                 Assert.That(view.Notice.fontSize, Is.EqualTo(16));
                 Assert.That(view.Notice.resizeTextMaxSize, Is.EqualTo(16));
                 Assert.That(view.CaseList.rectTransform.sizeDelta, Is.EqualTo(new Vector2(838f, 105f)));

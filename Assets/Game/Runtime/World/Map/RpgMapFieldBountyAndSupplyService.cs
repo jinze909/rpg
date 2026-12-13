@@ -310,16 +310,19 @@ namespace Rpg.Runtime
             string summaryZh;
             if (claimedCount >= bounties.Count)
             {
-                summaryZh = $"【悬赏进度】已领 {claimedCount}/{bounties.Count} · 本境悬赏已全部结清";
+                summaryZh = string.Format(RpgUiLocalization.Get("map.bounty.summary.all_claimed", RpgUiLocalization.Chinese),
+                    claimedCount, bounties.Count);
             }
             else if (claimableCount > 0)
             {
-                summaryZh = $"【悬赏进度】已领 {claimedCount}/{bounties.Count} · 可领 {claimableCount} 项（+{claimableSaltSilver} 盐银）· 剩余总赏 {remainingSaltSilver} 盐银";
+                summaryZh = string.Format(RpgUiLocalization.Get("map.bounty.summary.claimable", RpgUiLocalization.Chinese),
+                    claimedCount, bounties.Count, claimableCount, claimableSaltSilver, remainingSaltSilver);
             }
             else
             {
                 int pendingCount = bounties.Count - claimedCount;
-                summaryZh = $"【悬赏进度】已领 {claimedCount}/{bounties.Count} · 待完成 {pendingCount} 项 · 剩余总赏 {remainingSaltSilver} 盐银";
+                summaryZh = string.Format(RpgUiLocalization.Get("map.bounty.summary.pending", RpgUiLocalization.Chinese),
+                    claimedCount, bounties.Count, pendingCount, remainingSaltSilver);
             }
 
             return new RpgMapBountyBoardSummary(

@@ -213,34 +213,33 @@ namespace Rpg.Runtime
             out Color accentColor,
             out Color borderColor)
         {
-            bool chinese = RpgUiLocalization.Language == RpgUiLocalization.Chinese;
             borderColor = FrameBorderColor;
 
             switch (kind)
             {
                 case BattleActionBannerKind.Guard:
-                    defaultLabel = chinese ? "举盾戒备" : "Brace & Guard";
+                    defaultLabel = RpgUiLocalization.Get("fx.battle_action.guard");
                     accentColor = new Color(0.68f, 0.84f, 0.96f, 1f);
                     break;
 
                 case BattleActionBannerKind.Resonance:
-                    defaultLabel = chinese ? "声井共鸣" : "Echo Well Resonance";
+                    defaultLabel = RpgUiLocalization.Get("fx.battle_action.resonance");
                     accentColor = new Color(0.36f, 0.82f, 0.90f, 1f);
                     break;
 
                 case BattleActionBannerKind.Support:
-                    defaultLabel = chinese ? "渡口照应" : "Field Mend";
+                    defaultLabel = RpgUiLocalization.Get("fx.battle_action.support");
                     accentColor = new Color(0.48f, 0.92f, 0.64f, 1f);
                     break;
 
                 case BattleActionBannerKind.EnemyTelegraph:
-                    defaultLabel = chinese ? "敌势逼近" : "Incoming Assault";
+                    defaultLabel = RpgUiLocalization.Get("fx.battle_action.enemy_telegraph");
                     accentColor = new Color(0.98f, 0.42f, 0.36f, 1f);
                     borderColor = EnemyBorderColor;
                     break;
 
                 default:
-                    defaultLabel = chinese ? "疾步斩击" : "Swift Strike";
+                    defaultLabel = RpgUiLocalization.Get("fx.battle_action.strike");
                     accentColor = new Color(0.98f, 0.78f, 0.34f, 1f);
                     break;
             }

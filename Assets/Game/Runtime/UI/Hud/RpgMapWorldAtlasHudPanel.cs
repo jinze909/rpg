@@ -14,7 +14,10 @@ namespace Rpg.Runtime
     /// </summary>
     public sealed class RpgMapWorldAtlasHudPanel : IDisposable
     {
-        private const string EncounterBlockedStatus = "遭遇战进行中，结束后可旅行或休整";
+        // This panel is authored in Chinese only for now: read the zh-Hans table
+        // whatever the current language, so the copy matches the service records.
+        private static string Copy(string key) => RpgUiLocalization.Get(key, RpgUiLocalization.Chinese);
+        private static string EncounterBlockedStatus => Copy("map.atlas.panel.encounter_blocked");
         private readonly RpgMapSceneBootstrapper _bootstrapper;
         private readonly RpgMapCampHavenService _campHaven;
         private readonly RpgMapSaveSlotManager _saveSlotManager;
@@ -97,7 +100,7 @@ namespace Rpg.Runtime
                 panel.transform,
                 "CampRestButton",
                 new Vector2(0.70f, 0.86f), new Vector2(0.96f, 0.96f),
-                "营地休整并存档",
+                Copy("map.atlas.panel.camp_rest_button"),
                 true,
                 HandleCampRestClicked);
 
@@ -345,7 +348,9 @@ namespace Rpg.Runtime
 
             bool encounterActive = _bootstrapper.Driver.Facade.Session.Host.Bridge.IsInDangerEncounter;
             _campRestButton.interactable = !encounterActive;
-            _campRestButton.GetComponentInChildren<Text>().text = encounterActive ? "战斗中" : "营地休整并存档";
+            _campRestButton.GetComponentInChildren<Text>().text = Copy(encounterActive
+                ? "map.atlas.panel.in_battle"
+                : "map.atlas.panel.camp_rest_button");
             _closeButton.GetComponentInChildren<Text>(true).text = PortraitBackLabel();
             if (encounterActive)
             {
@@ -361,7 +366,8 @@ namespace Rpg.Runtime
             _displayedRestoreRevision = _bootstrapper.SaveRestoreRevision;
             ulong quotedRestoreRevision = _displayedRestoreRevision;
             RpgMapAtmosphereSnapshot atmo = _bootstrapper.Driver.Facade.Atmosphere.GetSnapshot(currentMap);
-            _headerText.text = "四境世界图册 · 第 " + atmo.DayCount + " 日 " + atmo.FormattedClock + " " + atmo.WeatherDisplayName;
+            _headerText.text = string.Format(Copy("map.atlas.panel.header"),
+                atmo.DayCount, atmo.FormattedClock, atmo.WeatherDisplayName);
 
             _lastAtlasSummary = RpgMapWorldAtlasPortalService.BuildWorldAtlasSummary(_bootstrapper.Store);
             IReadOnlyList<RpgMapRegionAtlasEntry> entries = _lastAtlasSummary.Entries;
@@ -376,13 +382,17 @@ namespace Rpg.Runtime
                 bool hasDirectRoute = !isCurrent && RpgMapWorldAtlasPortalService.TryFindDirectRoute(
                     currentMap, entry.MapId, out route);
 
-                string rowDetail = entry.Reputation.FactionNameZh + " · " +
-                                   entry.Reputation.RankNameZh + " · 悬赏 " +
-                                   entry.ClaimedBounties + "/" + entry.TotalBounties;
+                string rowDetail = string.Format(Copy("map.atlas.panel.row_detail"),
+                    entry.Reputation.FactionNameZh, entry.Reputation.RankNameZh,
+                    entry.ClaimedBounties, entry.TotalBounties);
 
                 string btnLabel = isCurrent
-                    ? "当前所在"
-                    : (hasDirectRoute ? (encounterActive ? "战斗中" : "启程（" + route.TravelMinutesInGame + "分）") : "未直连");
+                    ? Copy("map.atlas.panel.here_button")
+                    : (hasDirectRoute
+                        ? (encounterActive
+                            ? Copy("map.atlas.panel.in_battle")
+                            : string.Format(Copy("map.atlas.panel.travel_button"), route.TravelMinutesInGame))
+                        : Copy("map.atlas.panel.no_direct_route"));
 
                 RpgWorldMapId capturedTarget = entry.MapId;
                 Button travelBtn = SpawnRegionRow(
@@ -464,7 +474,7 @@ namespace Rpg.Runtime
                 return false;
             }
 
-            _statusBannerText.text = "所在区域或存档已变化，请重新确认启程";
+            _statusBannerText.text = Copy("map.atlas.panel.stale_travel");
             Refresh();
             return true;
         }
@@ -493,7 +503,7 @@ namespace Rpg.Runtime
                 return false;
             }
 
-            _statusBannerText.text = "所在区域或存档已变化，请重新确认休整";
+            _statusBannerText.text = Copy("map.atlas.panel.stale_rest");
             Refresh();
             return true;
         }
@@ -519,9 +529,9 @@ namespace Rpg.Runtime
             // Commit the rested world through the same slot manager as the save menu.
             // An exported JSON snapshot alone is not a loadable checkpoint.
             if (_saveSlotManager.TryAutoSave(_bootstrapper, out _, out string error))
-                _statusBannerText.text = summary.SummaryZh + "｜已存档";
+                _statusBannerText.text = string.Format(Copy("map.atlas.panel.rest_saved"), summary.SummaryZh);
             else
-                _statusBannerText.text = "休整完成，自动存档失败：" + error;
+                _statusBannerText.text = string.Format(Copy("map.atlas.panel.rest_save_failed"), error);
             Refresh();
         }
 

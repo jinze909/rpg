@@ -123,16 +123,17 @@
 - 当时数据。`python3 tools/refactor/reachability.py --stats`（ac8000bcc，7d9f2ab5c 同样通过）：Sandbox 以外 484 个运行时文件中 268 个不可达，共 103,480 行（Live 85 个 / 35,076 行，Directors 32 / 14,057，Story/Main 40 / 11,902，Story/Regional 39 / 10,285，Story/Campaign 9 / 2,519，World/Map 37 / 14,737，UI/Hud 22 / 12,510，World/Stage 2 / 1,362，Core/Save 2 / 1,032）；另有 4 个可达文件中的孤立类型。根为 55 个类型：`Bootstrap.unity` 的四个脚本（`RpgTitleEntrance`、`WhitewaterDefenseEncounter`、`OrkPartyBridge`、`PartyMovement2D`）、`Assets/Game/Resources` 的四个 ScriptableObject 脚本，以及 47 个带实际工作的 `RuntimeInitializeOnLoadMethod`（只复位静态字段的 `SubsystemRegistration` 钩子不算）。`EchoWellTrial.unity` 虽在构建设置里启用，但只能从编辑器或 `-rpg-dev-trial` 进入，不算根；ORK/Makinom 数据（解码 `byteData`）与资源文本里没有提到任何运行时类型名。
 - ② 地图往返。[PR #2534](https://github.com/jinze909/rpg/pull/2534) 合入 `28237e66`，候选 `27ebc54a` 的 [Unity ORK P0](https://github.com/jinze909/rpg/actions/runs/49018398844) 通过。M07 返航、M08 工坊交订金并确认清晨告示后，可从名册出发，过桥、暂停，返回原名册。核对了中英文 × 四种宽高比的八张行走帧。静态名单移除 55 项。战役只将落脚点交给 Makinom，存档沿用 ORK。旧地图菜单和单独存档槽没有随之启用。
 - ② 白苇渡口。[PR #2541](https://github.com/jinze909/rpg/pull/2541) 合入 [`dba6fc29`](https://github.com/jinze909/rpg/commit/dba6fc295eb7c553bbd3e73fedd67973b530ac66)，候选 `a322d35d` 的 [Unity ORK P0](https://github.com/jinze909/rpg/actions/runs/49022388078) 通过。玩家到蓝棚前可尝葱油饼，调查、决定名册、读完告别后回原地，再回主线。PlayMode 核对案件只写 RC-01 六键各一次，离图单独写落脚点，重返不重复接案。对话背景按实际视口等比裁切，核对渡口、初遇和告别三帧。
+- ② 白苇戏班后台（ST-01 第一次相遇）。候选分支 `codex/pending/st01-white-reed-backstage`（基线 dev `641f0321`）：白苇平原、渡口以东，戏台旁开了 2×2 的后门凹口，站进去才出现“溜进戏班后台”。按场景稿一节走完翻纸篓、排练本、账册，问柳蔓和柳翎，选择摊开谈或假绑架，再在侧幕救场；柳翎救场之后才经 Makinom 写入 ST-01 脱身方式两键（选择键在前、确认标记最后），选择之前可随时离开且不写任何事实。告别页只留“回到白苇平原”，回到原地。`CampaignMapTests.WhiteReedBackstageWritesOnlyDepartureAndReturnsThroughTheMap` 与 `ST01WhiteReedBackstageViewTests` 覆盖；静态名单移除 `ST01WhiteReedBackstageHost`、`ST01WhiteReedBackstageSession` 两项。Unity ORK P0 尚未运行，以候选 PR 的同 SHA 结果为准。镜湾第二次相遇仍不可达，见 [ST01-WINDOW-001](#st01-window-001--st-01-第一次相遇的时段与镜湾入口2026-12-13)。
 - 防回归。`tools/refactor/reachability.py --check tools/refactor/unreachable_allowlist.txt` 与 `tools/refactor/test_reachability.py`（`Repo rules` 工作流的工具测试会运行）把最初的 272 项列为只减不增的名单：新增不可达的运行时文件或类型会失败，接线后仍留在名单上的条目也会失败。分析按名字匹配（注释不算，字符串字面量算），宁可漏报，不误报；通过反射按拼接字符串找类型的情况检测不到，目前运行时代码没有这种用法。
 - 待验证。该入口只覆盖第一则告示之后、M09 登桌之前。其他区域、角色线、后续主线和特效仍需逐条检查实际入口。静态可达性与自动往返无法证明地图好玩，也无法判断这段路是否打断主线节奏。
 
-## M07-VOYAGE-001 · M07 回航一节已实现，续玩与 M08 入口已接上，几处剧本出入待办（2026-12-11 更新）
+## M07-VOYAGE-001 · M07 回航一节已实现，续玩与 M08 入口已接上，几处剧本出入待办（2026-12-13 更新）
 
 - 类型与状态。剧情实现，部分修复。[PR #2361](https://github.com/jinze909/rpg/pull/2361) 实现了 `docs/narrative/SCENE_SCRIPT_M07.md` 第四节“回航：船舵榫与三类名册”，合入 `8bf334e6b56f9ea8e97294823a75d68ce94501d9`；候选 `7bde5c86e58940cb28d4b0e57f89e63c5e9966e8` 的 Unity ORK P0 [Run 48708312797](https://github.com/jinze909/rpg/actions/runs/48708312797) 同 SHA 通过。下列遗留项未做。
-- 已做。码头点名确认后 M07 记录照旧立即写入，面板不再关闭，转入新阶段 `M07ExtractionStage.ReturnVoyage`：四页只能前进的回航（起航、舵榫、午后的雾、名册），中英文齐全；剧本第三节幕末与第四节的台词逐字保留（说话行加引号以便名牌显示）。舵榫一页按已存的 `TaoJiRescued` 分支：她被接出时播放修舵榫、三遍“家里缺个会修东西的人”与和沈砾的四句，否则由船工敲回舵榫、不出现她的台词；阿鸢的弦声只在 M05 靠岸记录可读时出现；名册一页按实际记录写离岛人数、停机线另记的五百人与梁伯三种结果（留下 / 本人点头上船 / 沈砾写的“本人不愿，被强带”），不提易达。名册合上时写入新键 `rpg.story.m07.return-voyage`（`M07ExtractionFacts.ReturnVoyageKey`：0 未回航，1 回航时陶霁不在，2 陶霁在舵边；2 只在点名接出她时有效），重试幂等、换了航次不写；两处新航次重置（`ReturnStoryLedger.TryResetAllDownstreamVoyageFacts`、`ReturnOpeningContinuation.TryResetPreviousOutboundFacts`）经 `M07ExtractionFacts.TryResetForNewVoyage` 清除它，孤立的该键算作 M07 残留。回航期间 M06 矿营地图与主角隐藏（不销毁），面板上方的空白区显示 FogSea 海面卡（`FogSeaStage.ShowAmbient`，无听雾会话；第一、二、四页无雾，第三页雾 0.5），名册合上后才释放矿营并进入 M08；暂停照常可用。`survivor_taoji` 仍在点名确认时写入，剧本该行改为“点名确认、跳板收起时记”。 ST06 开线现由 `ST06TaoJiHomecomingHost.TryOpen` 经 `ST06TaoJiHomecomingSession.TryCreateFromSavedFacts` 强制要求 `M07ExtractionFacts.ReturnVoyageKey == 2`（陶霁在舵边）；键 `0`（未回航）与键 `1`（回航时陶霁不在）均拒绝开线，`ST06TaoJiHomecomingFacts.IsValidRecord` 在结算时再次校验。EditMode `M07AndST06TornCommitLockTests` 新增键 `0/1/2` 与 Host.TryOpen 回归覆盖。
-- 遗留。① 已由候选 `codex/pending/title-continue-after-m07` 处理（见下条 TITLE-CONTINUE-001）：回航中途退出后，标题“继续”从回航第一页（起航）重开；旧存档（有 M07 记录、没有回航键，哪怕已过 M08）也先补播一次回航；`ReturnMidgameFlowHost.EvaluateNextRequiredStage` 在回航键为 0 或不可读时返回 None，M08 等回航名册合上才开。② 剧本“回航时还要看她上的是哪条船”的分船舱位没有建模（全员视为同一班船）；无人候船台词现按 M04/M05 已验证的泊位缺口控制：仅当 M04 计划首批人数大于 M05 实际可用救援泊位时，起航页才显示岸边候船与“下一班我来接”，名册页也只在此条件下列出候船者；无缺口或容量未知的预览不作承诺（本候选待 Unity ORK P0 验收）。③ 旧版 M06 营救计划存档（没有逐封送信记录）里陶霁不会到场，也就没有她修舵榫的一页，与现有点名一致。④ 剧本出入（creative-director 标出，未改）：鲁斯的四种结局与剧本的优先行动不完全对应。强带梁伯分支已在 `M07ExtractionNightView` 中实现：沈砾当面拦阻；玩家再次坚持后，船工架梁伯上船，沈砾写下“本人不愿，被强带”，梁伯此后不再同主角说话。中英文 EditMode 回归 `M07RollCallChoiceAndRosterTests.ForcedLiangChoiceShowsShenLiObjectionAndResultInBothLanguages` 覆盖退让不提交、坚持后的结果展示，以及结果展示完成后才提交。
+- 已做。码头点名确认后 M07 记录照旧立即写入，面板不再关闭，转入新阶段 `M07ExtractionStage.ReturnVoyage`：四页只能前进的回航（起航、舵榫、午后的雾、名册），中英文齐全；剧本第三节幕末与第四节的台词逐字保留（说话行加引号以便名牌显示）。舵榫一页按已存的 `TaoJiVesselAssignment` 分支：陶霁在玩家船上时播放修舵榫、三遍“家里缺个会修东西的人”与和沈砾的四句；她乘外港接应船或未登上玩家船时，由玩家船上的船工敲回舵榫，不播放陶霁修舵台词；阿鸢的弦声只在 M05 靠岸记录可读时出现；名册一页保留首批离岛总数与停机线另记的五百人，并由已提交的 M07 事实派生回航页已有具名角色的去向：梁伯（自愿留下 / 点头上船 / 被强带）、欧林、小七（七十二）、陶霁（本船 / 外港接应船 / 候下一班 / 未找到）、沈砾，以及 M05 靠岸记录可读时的阿鸢；易达仍只保留在独立的点名事实中，不加入回航页。未具名首批人员与上层五百人仍为总数，完整逐人名册待有权威人员名单与去向数据后再补。名册合上时写入新键 `rpg.story.m07.return-voyage`（`M07ExtractionFacts.ReturnVoyageKey`：0 未回航，1 回航时陶霁不在，2 陶霁在玩家船舵边，3 陶霁乘外港接应船返航；2/3 只在点名接出她且船只分配与记录一致时有效），重试幂等、换了航次不写；两处新航次重置（`ReturnStoryLedger.TryResetAllDownstreamVoyageFacts`、`ReturnOpeningContinuation.TryResetPreviousOutboundFacts`）经 `M07ExtractionFacts.TryResetForNewVoyage` 清除它，孤立的该键算作 M07 残留。回航期间 M06 矿营地图与主角隐藏（不销毁），面板上方的空白区显示 FogSea 海面卡（`FogSeaStage.ShowAmbient`，无听雾会话；第一、二、四页无雾，第三页雾 0.5），名册合上后才释放矿营并进入 M08；暂停照常可用。`survivor_taoji` 仍在点名确认时写入，剧本该行改为“点名确认、跳板收起时记”。 ST06 开线现由 `ST06TaoJiHomecomingHost.TryOpen` 经 `ST06TaoJiHomecomingSession.TryCreateFromSavedFacts` 要求 M07 回航记录为 `PlayedWithTaoJiAtRudder`（玩家船）或 `PlayedWithTaoJiOnReceiverVessel`（外港接应船）；键 `0`（未回航）、键 `1`（回航时陶霁不在）及不一致/非法记录均拒绝开线，`ST06TaoJiHomecomingFacts.IsValidRecord` 在结算时再次校验。EditMode `M07AndST06TornCommitLockTests` 新增键 `0/1/2/3` 与 Host.TryOpen 回归覆盖。
+- 遗留。① 已由候选 `codex/pending/title-continue-after-m07` 处理（见下条 TITLE-CONTINUE-001）：回航中途退出后，标题“继续”从回航第一页（起航）重开；旧存档（有 M07 记录、没有回航键，哪怕已过 M08）也先补播一次回航；`ReturnMidgameFlowHost.EvaluateNextRequiredStage` 在回航键为 0 或不可读时返回 None，M08 等回航名册合上才开。② 分船舱位与码头额外登船（PR #2648）已建模：M05 分别记录玩家船与外港接应船的可用舱位；M07 按已核验的额外舱位限制易达与梁伯登船，并记录陶霁实际回航船只。回航页现按已提交的个体选择派生具名角色去向，不增加第二存档权威；未具名首批乘客与上层撤险者仍按人数记录，完整人员清单尚无权威姓名/编号及去向资料。尚未取得实际玩家走查证据，自动化 CI 不替代体验验收；无人候船台词仍按 M04/M05 已验证的泊位缺口控制：仅当 M04 计划首批人数大于 M05 实际可用救援泊位时，起航页才显示岸边候船与“下一班我来接”，名册页也只在此条件下列出候船者；无缺口或容量未知的预览不作承诺（Unity ORK P0 以最终候选 SHA 为准；实际玩家走查仍缺）。③ 旧版 M06 营救计划存档（没有逐封送信记录）里陶霁不会到场，也就没有她修舵榫的一页，与现有点名一致。④ 剧本出入（creative-director 标出，未改）：鲁斯的四种结局与剧本的优先行动不完全对应。强带梁伯分支已在 `M07ExtractionNightView` 中实现：沈砾当面拦阻；玩家再次坚持后，船工架梁伯上船，沈砾写下“本人不愿，被强带”，梁伯此后不再同主角说话。中英文 EditMode 回归 `M07RollCallChoiceAndRosterTests.ForcedLiangChoiceShowsShenLiObjectionAndResultInBothLanguages` 覆盖退让不提交、坚持后的结果展示，以及结果展示完成后才提交。
 - 证据。EditMode `M07ReturnVoyageTests`（阶段顺序与记录先于回航写入、逐字台词对照剧本、舵榫与阿鸢分支、名册三种梁伯与停机线、无人候船与泊位短缺的中英条件分支及未知预览不作承诺、回航键幂等/换航次/失败重试、重置与孤立键、矿营隐藏与海面雾度、每页暂停、中途退出、海面卡在 960×540 与 320×800 等比例下不压底部面板）及相关 M06/M07 测试已更新；码头走查 `[UnityTest]` `M04PreflightCastOffHandoffTests`（CI 只跑 EditMode 平台） 新增 `m07-return-voyage-rudder.png`（已列入 `tools/collect_unity_p0.py` 的必需帧），EditMode 另出 `m07-return-voyage-p2-taoji-{zh,en}`、`m07-return-voyage-p2-taoji-portrait-{zh,en}`、`m07-return-voyage-p4-zh`。Unity ORK P0 在 f1236299 上通过；横屏中英 P2、P4 与竖屏 320×800 P2 截图已人工查看：雾海卡片与底部面板不重叠，无重复标题；竖屏正文字号偏小、卡片上方留白较多，待竖屏可读性统一调整时处理。收集脚本只把 `m07-return-voyage-rudder.png` 列为必需帧，其余五张 EditMode 截图会发布但不强制检查（与 `m07-rus-portrait-*` 等现有做法一致）。
-- 下一步。ST06 键 0/1/2 开线门槛的 EditMode 回归已随上述同 SHA P0 通过。M07 回航截图的人工复核记录停在 `f1236299`，最终合入 SHA 的截图未重新逐张查看。同 SHA P0 通过后，补最终候选截图复核；随后处理仍未建模的分船舱位。
+- 下一步。ST06 键 0/1/2 开线门槛的 EditMode 回归已随上述同 SHA P0 通过。M07 回航截图的人工复核记录停在 `f1236299`，最终合入 SHA 的截图未重新逐张查看。同 SHA P0 通过后，补最终候选截图复核；随后补齐具名角色以外的人员清单与逐人去向；这需要先有权威 roster 数据，不能虚构姓名或目的地。
 
 ## TITLE-CONTINUE-001 · 标题“继续”只覆盖 M07 之后，几处边界待办（2026-12-11）
 
@@ -165,12 +166,10 @@
 
 ## M09-HANQIAO-001 · 韩峤民用航次未校验有效盖印身份登记（2026-12-12）
 
-- 类型与状态。M09 第二批床位表的条件门槛缺失；修复候选 `codex/pending/m09-hanqiao-registration-gate`，待同 SHA Repo rules、工具单测与 Unity ORK P0。
-- 剧本条件。[SCENE_SCRIPT_M09.md](../docs/narrative/SCENE_SCRIPT_M09.md) 第二节明确规定：只有 `harbor_registration` 已生效（M02 实际盖印，或 M02 失踪归还审批）才可走韩峤民用航次；M01 的登记意愿本身不够。
-- 缺陷。修复前 `M09BerthTableView` 总是启用韩峤按钮，`M09BerthTableSession.TryNegotiateExchange` 也不检查登记事实；没有盖印或审批的存档仍可增加民用航次床位。
-- 修复候选。宿主通过 `M02OfficialDockFacts.TryReadEffective` 读取实际有效登记，把快照传入会话；会话拒绝未获授权的韩峤交换，视图保留选项说明但禁用按钮；开场发布与最终结算都复核登记状态。测试覆盖 M02 盖印、失踪归还审批、无有效登记，以及面板打开后登记事实变化。
-- 验证。等待修复候选的同 SHA 证据；未把静态审查或测试源码当成 Unity 通过。
-- 存档层。另一候选 #2554 曾在 `M09BerthTableFacts.IsValidRecord` 里加同样的检查；该函数也用于读取，会让已存的、含韩峤航次但没有盖印的旧存档整体读不出，第三幕全部锁死（Unity 162 项失败）。已关闭，不在读取侧校验；准入只在会话/视图层判断，旧存档照常有效。
+- [#2552](https://github.com/jinze909/rpg/pull/2552) 已合入 `28111b73`。候选 `9cde07ff` 的 [Unity ORK P0](https://github.com/jinze909/rpg/actions/runs/49044200043) 通过。重复的 [#2554](https://github.com/jinze909/rpg/pull/2554) 已关闭，原方案将文书校验放在读写共用的 `IsValidRecord`，导致 [162 项测试失败](https://github.com/jinze909/rpg/actions/runs/49033532085/job/150822945190)。
+- 新办航次按 [M09 剧本第二节](../docs/narrative/SCENE_SCRIPT_M09.md) 执行。选择韩峤民船需要 M02 在世登记已盖印或失踪归还已获批。M01 表态不足以取得资格。会话只拒绝韩峤这一项，祁雀和船匠的交易保留。写入前 `CanRecord` 对含韩峤的方案复核文书，缺失时不写任何字段，避免留下虚增的铺位或半份存档。
+- 旧存档规则。已确认的铺位表按原有航次、签名和内容校验，包括瑞娅随表保存的两种早期格式和夜渡分开结算的格式。读档不追查或补写 M02 文书，保留已确认的韩峤航次、铺位总数与瑞娅结果。未确认的表不能当作旧档放行。
+- 回归覆盖直接写入、组合方案、无文书改走其他航次、三种旧档进入 M10，以及无文书的已确认民船记录从 M10 继续到 M16。
 - 边界。剧本另要求只有愿意用真名登记的乘客走民用航次；当前 M09 名单接口只提供人数，未提供逐人同意记录。本修复只落实官方航次准入，不把人数推断成乘客同意，也不声称完成逐人分流。
 
 ## STORY-CHOICE-OUTCOME-001 · 剧情选项后果默认隐藏，章节覆盖已完成（2026-12-12）
@@ -194,8 +193,24 @@
 
 ## RC01-REGISTRATION-CONSENT-001 · 身份变更必须由本人、两家与官署分别确认（2026-12-12）
 
-- 类型与状态。流程门槛修复已实现，[PR #2545](https://github.com/jinze909/rpg/pull/2545) 记录合入状态与最终 SHA 的验证结果。两家与官署的实际交互仍待接入。
+- 类型与状态。流程门槛修复已实现，[PR #2545](https://github.com/jinze909/rpg/pull/2545) 记录合入状态与最终 SHA 的验证结果。Session/Host 已补充受渡口与航次约束的两家答复、官署核定入口；真实剧情视图仍待接入。
 - 实现。陈砚必须对具体处理亲自点头；“恢复在世”和“归还者新名字”分别要求林素、秋娘对同一方案独立同意，再由伊蕾或韩峤核定。玩家选择不能代替任何人的答复。未齐全时只保存待办选择，不写 `rc01_chen_yan`，可离开并在同一航次回来继续；“保持战死”只需陈砚本人同意。新格式提交带独立审批签名；既有已确认存档仍按旧格式读取。
 - 证据。[运行 49039707609](https://github.com/jinze909/rpg/actions/runs/49039707609/job/150848345659) 有 32 项失败，涉及直接写入结案的准备数据、遗漏的对话与确认步骤、新旧签名兼容。回归覆盖两种既有结案存档从账册到 M12 林素回声、M16 陈砚来信的连续流程，并检查延期重开和审批不全时禁止结案。
-- 遗留。当前仓库尚无林素/秋娘对具体登记方案作出独立答复的实际场景，也尚无伊蕾/韩峤为 RC-01 出具核定的实际交互。事实 API 已提供，未获得这些真实答复前，两种身份变更会安全停在待办状态；不得由玩家或默认值代填。
-- 下一步。接入两家独立答复与官署核定的实际剧情交互，验证玩家可以带着待办离开、取得答复并返回渡口核验。
+- 遗留。Facts/Session/Host 现在提供受待办方案与渡口/航次约束的独立答复和核定 API；当前视图尚无林素/秋娘/伊蕾/韩峤的实际对话选择，因此身份变更仍安全停在待办状态；不得由玩家或默认值代填。
+- 下一步。将上述 Host API 接入独立对话视图，验证玩家可以带着待办离开、取得答复并返回渡口核验。
+
+## ST01-WINDOW-001 · ST-01 第一次相遇的时段与镜湾入口（2026-12-13）
+
+- 类型与状态。剧情时段出入，已知；镜湾入口未接。
+- 时段。场景稿把 ST-01 白苇后台放在 M02 时段；M02 还没有可走的战役地图，实现改用现有地图的同一窗口：M08 清晨告示之后、M09 登桌之前（与 RC-01 渡口相同，`stage == M09BerthTable` 且航次到港序号不变）。这条线会因此晚于场景稿的时段出现，柳翎离团的时间点与主线的相对顺序未经剧情复核。
+- 镜湾。第二次相遇（`ST01JingwanTheater`）仍然不可达：运行时没有任何地方对镜湾调用 `TryOpenRegionalStory`，`AtJingwanTheater` 等上下文仍为默认的 `false`。白苇已记下的脱身方式只有到镜湾接通后才会被读到。
+- 占位美术。路上的柳翎、柳蔓、阿芍借用现有 NPC 精灵（瑟兰送信人、姜婶、矿工家庭卖盐人），戏台用临潮图集的 `stage`、戏服架用 `stall_red_cloth`，均为 `PLACEHOLDER`，`ART_REVIEW_REQUIRED`；缺专门的巡演戏台与三人精灵。三人在路上是固定位置的占位精灵，因此“在场”实际等于玩家站在戏班后门这一站。
+- 下一步。地图能走到 M02 时段时把入口移过去或经剧情裁决保留现窗口；接入镜湾剧院入口；替换占位精灵并复核截图。
+
+## L10N-ZH-ONLY-001 · 地图面板文案进表后仍只显示中文，新英文未审（2026-12-13）
+
+- 类型与状态。本地化迁移遗留，未修。
+- 现状。M9 迁移这一批把地图 HUD 与服务（补给、营地、悬赏、侦察、危险区、天气、远征、地名志、声望、图集、快速旅行、存档槽、快捷菜单、任务簿、小地图）以及世界地标/任务记录的文案搬进 "Rpg UI" 表。这些面板原本只有中文，测试也在英文环境下断言中文，所以代码固定查 `zh-Hans`（`RpgUiLocalization.Get(key, RpgUiLocalization.Chinese)`），屏幕输出与迁移前逐字相同。表里有数百条英文值是这次新写的翻译，没有经过撰稿人复核，目前不会显示。
+- 仍内联。地图目录数据（`DisplayNameZh`、`TitleZh`、`DescriptionZh` 等记录字段，区域、悬赏、补给、威胁档案、宝箱捷径、NPC 定义）按迁移文档的“Not UI copy”留在代码里；`RpgAreaArrivalBannerDirector` 中桥头、井、港口和通用标题只有中文，没有写英文。剩余清单见 `python3 tools/localization/inline_copy_inventory.py`。
+- 未验证。本批 C# 只做了 Roslyn 语法检查，Unity 编译与 EditMode/PlayMode 以同 SHA 的 Unity ORK P0 为准。部分 key 经私有 helper 传入，`lockeys` 静态检查看不到，已全部钉进 `RpgWorldStringsTests.Keys`。
+- 下一步。撰稿人复核英文后，让这些面板跟随当前语言（需同步改测试）；目录数据是否也进表另行决定。

@@ -1,0 +1,12 @@
+{
+  "st01.theater_choice.title": {"en": "JINGWAN — THE TIDE ROAD, PREMIERE EVE", "zh": "镜湾 · 《潮路》首演前夜"},
+  "st01.theater_choice.past.first_meeting": {"en": "Until tonight you knew Liu Ling only from playbills. This is your first meeting.", "zh": "在这之前，你只在戏单上见过柳翎的名字。这是你们第一次相遇。"},
+  "st01.theater_choice.past.talked": {"en": "You remember that night backstage at White Reed, when she laid the ticket, the deposit and the understudy out in front of her mother and A Shao.", "zh": "你想起白苇后台那一晚：她当着母亲和阿芍，把船票、订金和替角的事一件一件摆上了桌。"},
+  "st01.theater_choice.past.abduction": {"en": "The staged abduction at White Reed still hasn't been paid for: a forfeited deposit, a crew's lost wages.", "zh": "白苇那场假绑架留下的订金和误工，到现在还没抹平。"},
+  "st01.theater_choice.choice.keep_contract": {"en": "Keep contract; residents speak", "zh": "保合同，演后请住户上台"},
+  "st01.theater_choice.body": {"en": "Liu Ling's portrait hangs over the theater doors, its colors loud enough to sting. At the foot of the steps stand a few old boatmen, hugging the doorplates they pried off their old houses; the paint is flaking, the numbers still legible. {0}\nOld boatman: \"Your play has us beating drums and gongs to see the new harbor open, when we were thrown out of the South Bank yards! We want to know if the star up there dares say one true line!\"\nYou have laid the original script beside the cut one and watched the rehearsal. The cut pages tell of the day the South Bank yards came down.\nLiu Ling: \"I know what was cut. But this is my first lead, and the merchant guild is paying for it.\"\nLiu Ling: \"If I rewrite it, the guild pulls its money tonight and we start again in some back room. If I don't, those doorplates watch me from the seats.\"", "zh": "剧院门口挂着柳翎的大幅画像，颜色鲜得刺眼。台阶下站着几个老船工，怀里抱着从旧屋上拆下来的门牌，漆剥了，号码还看得清。{0}\n老船工：“戏里把我们被赶出南岸船坞，写成家家户户敲锣打鼓欢送新港落成！我们就想问问台上的角儿，敢不敢念一句真词！”\n你把原稿和删改稿并排对过，也看了彩排。删掉的那几段，写的正是南岸船坞拆屋那天。\n柳翎：“我知道删掉了什么。可这出戏是商会出钱捧我的第一部主角戏。”\n柳翎：“改了，商会当场撤资，小剧场和票都得从头找。照演，那些门牌就在台下看着我。”"},
+  "st01.theater_choice.choice.rewrite": {"en": "Help her rewrite", "zh": "帮她改戏"},
+  "st01.theater_choice.choice.rewrite_cost": {"en": "lose the guild", "zh": "商会会撤资"},
+  "st01.theater_choice.choice.boycott": {"en": "Boycott it", "zh": "公开抵制"},
+  "st01.theater_choice.choice.boycott_cost": {"en": "risk the friendship", "zh": "可能就此决裂"}
+}
