@@ -223,10 +223,10 @@ namespace Rpg.Runtime
             if (pager != null)
                 pager.Sync();
             advanceLabel.text = beat == M05HarborBeat.MarketAccusation
-                ? (zh ? "离开盐市" : "Leave the market")
+                ? RpgUiLocalization.Get("m05.harbor_walk.action.leave_market")
                 : singleBeat
-                    ? (zh ? "返回外港" : "Return to harbor")
-                    : (zh ? "继续听" : "Keep listening");
+                    ? RpgUiLocalization.Get("m05.harbor_walk.action.return_to_harbor")
+                    : RpgUiLocalization.Get("m05.harbor_walk.action.keep_listening");
             advance.gameObject.SetActive(beat != M05HarborBeat.Finished);
             advance.interactable = !delivering && beat != M05HarborBeat.Finished;
             if (advance.interactable)
@@ -321,16 +321,21 @@ namespace Rpg.Runtime
 
     public static class M05HarborWalkCopy
     {
+        // M9: copy lives in tools/localization/strings/m05_harbor.json and the saved
+        // "Rpg UI" tables. Callers pass the language so tests can read either one.
+        private static string Copy(string key, bool chinese) =>
+            RpgUiLocalization.Get(key, chinese ? RpgUiLocalization.Chinese : RpgUiLocalization.English);
+
         public static string Title(M05HarborBeat beat, bool zh)
         {
             switch (beat)
             {
                 case M05HarborBeat.RepairStall:
-                    return zh ? "赤盐外港 · 修船摊" : "RED SALT · REPAIR STALL";
+                    return Copy("m05.harbor_walk.title.repair_stall", zh);
                 case M05HarborBeat.FisherRumor:
-                    return zh ? "赤盐外港 · 雾的传闻" : "RED SALT · FOG RUMOR";
+                    return Copy("m05.harbor_walk.title.fisher_rumor", zh);
                 case M05HarborBeat.MarketAccusation:
-                    return zh ? "赤盐盐市 · 摊位前" : "RED SALT · MARKET STALL";
+                    return Copy("m05.harbor_walk.title.market_accusation", zh);
                 case M05HarborBeat.Finished:
                     return string.Empty;
                 default:
@@ -343,17 +348,11 @@ namespace Rpg.Runtime
             switch (beat)
             {
                 case M05HarborBeat.RepairStall:
-                    return zh
-                        ? "修船摊在堤岸尽头。两个矿工蹲在一条翻过来的小艇边上，正跟一颗螺母较劲。\n矿工甲：“把‘税务官’递我！这螺母锈死了，不敲两下不听话！”\n矿工乙：“你手边那把是‘监察员’，漏油的！”\n你停住了脚步。这两个外号，你在很多个很黑的晚上，听一个人一边修东西一边骂过。\n矿工乙：“沈工今早点过这一班的工具。她让咱们收工把漏油的这把送到泵房去。”\n今早。她还在点工具，还在带修理班，还在嫌一把扳手漏油。她还活着，而且很忙。"
-                        : "The repair stall is at the far end of the breakwater. Two miners crouch by an upturned skiff, fighting a nut.\nMiner A: \"Pass me the Tax Collector! This nut's rusted solid. Won't listen till you whack it twice!\"\nMiner B: \"The one by your hand is the Inspector. It leaks oil!\"\nYou stop walking. You heard those two names on a great many dark nights, from someone swearing at whatever she was fixing.\nMiner B: \"Shen Li checked our tools this morning. She wants the leaky one taken to the pump room after shift.\"\nThis morning. She is still counting tools, still running the repair crew, still griping about a leaky wrench. She is alive, and busy.";
+                    return Copy("m05.harbor_walk.repair_stall", zh);
                 case M05HarborBeat.FisherRumor:
-                    return zh
-                        ? "你沿着堤岸往东南走。几个渔民蹲在堤边补网，其中一个把你叫住了。\n渔民：“别往那边去。那片雾里有人叫名字，应了就回不来。这三个月里，已经有三条船撞礁。”\n东南的海上贴着一片雾，像一块没有拧干的布。是真是假没人说得清，渔民们只是背对着它补网。"
-                        : "You walk the breakwater southeast. A few fishermen crouch mending nets; one of them calls you back.\nFisherman: \"Don't go that way. Something in that fog calls your name, and if you answer you don't come back. Three boats have hit the reef in three months.\"\nA fog clings to the sea there like a cloth nobody wrung out. Truth or rumor, no one can say; the fishermen just mend their nets with their backs to it.";
+                    return Copy("m05.harbor_walk.fisher_rumor", zh);
                 case M05HarborBeat.MarketAccusation:
-                    return zh
-                        ? "盐市里有人开始收摊。你在一个摊子前买干粮，顺口问摊主往内营的水路怎么走。\n她抬头看清了你的脸。手里的秤杆停住了，秤砣荡了两下，碰在秤杆上。\n矿工家属（声音发颤）：“你就是那个逃出去的？我爹那个月只吃半碗。”\n你说：“哪个月？那个月营里——”\n她已经低下头，把称好的干粮推到你面前，没要你的钱，转身去照看摊子另一头的客人，再也没看你一眼。"
-                        : "The salt market is packing up. Buying dry rations at a stall, you ask the young woman behind it the way to the inner camp.\nShe looks up and sees your face. The steelyard stops; the weight swings twice and knocks against the beam.\nMiner's daughter: \"You're the one who got out? My father ate half a bowl that month.\"\nYou say: \"Which month? What happened in the camp that—\"\nShe has already bowed her head. She pushes the rations across, takes no money, and turns to the customers at the other end of the stall. She never looks at you again.";
+                    return Copy("m05.harbor_walk.market_accusation", zh);
                 case M05HarborBeat.Finished:
                     return string.Empty;
                 default:

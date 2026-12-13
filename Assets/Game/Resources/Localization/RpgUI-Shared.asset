@@ -2987,6 +2987,70 @@ MonoBehaviour:
     m_Key: m05.landing_observation.route.mixed_civilian
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955268077
+    m_Key: m05.harbor_survey.action.journal
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268078
+    m_Key: m05.harbor_survey.action.back
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268079
+    m_Key: m05.harbor_survey.mooring.tie_bow
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268080
+    m_Key: m05.harbor_survey.mooring.bow_drifting
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268081
+    m_Key: m05.harbor_survey.mooring.leave_slack
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268082
+    m_Key: m05.harbor_survey.mooring.bow_secured
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268083
+    m_Key: m05.harbor_survey.idle
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268084
+    m_Key: m05.harbor_walk.action.leave_market
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268085
+    m_Key: m05.harbor_walk.action.return_to_harbor
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268086
+    m_Key: m05.harbor_walk.action.keep_listening
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268087
+    m_Key: m05.harbor_walk.title.repair_stall
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268088
+    m_Key: m05.harbor_walk.title.fisher_rumor
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268089
+    m_Key: m05.harbor_walk.title.market_accusation
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268090
+    m_Key: m05.harbor_walk.repair_stall
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268091
+    m_Key: m05.harbor_walk.fisher_rumor
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268092
+    m_Key: m05.harbor_walk.market_accusation
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

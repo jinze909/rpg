@@ -199,5 +199,21 @@ class InventoryTest(unittest.TestCase):
                  if inv.LITERAL.search(line) and not line.strip().startswith("//")]
         self.assertEqual(found, [])
 
+    def test_m05_harbor_walk_and_survey_keep_only_speaker_tokens_inline(self):
+        # Harbor copy lives in tools/localization/strings/m05_harbor.json. The pager's
+        # speaker tokens stay inline because they match names inside the stored beats.
+        expected = {
+            "M05HarborSurvey.cs": [],
+            "M05HarborWalkView.cs": [
+                '}, "Miner A", "矿工甲", "Miner B", "矿工乙", "Fisherman", "渔民",',
+                '"Miner\'s daughter", "矿工家属");',
+            ],
+        }
+        for name, lines in expected.items():
+            path = inv.ROOT / "Assets/Game/Runtime/Story/Main/M05" / name
+            found = [line.strip() for line in path.read_text(encoding="utf-8").splitlines()
+                     if inv.LITERAL.search(line) and not line.strip().startswith("//")]
+            self.assertEqual(found, lines, name)
+
 if __name__ == "__main__":
     unittest.main()

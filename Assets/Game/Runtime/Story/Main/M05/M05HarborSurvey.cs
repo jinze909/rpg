@@ -49,10 +49,10 @@ namespace Rpg.Runtime
                 var rect = (RectTransform)hud.transform;
                 var journal = Control(rect, "M05 survey journal", 0f,
                     Hint(RpgInputAdapter.WorldModalKeyboardShortcutLabel(RpgMapModalKind.QuestJournal)) +
-                    (english ? "Journal" : "地标日志"));
+                    Copy("m05.harbor_survey.action.journal"));
                 journal.onClick.AddListener(() => journalRequested = true);
                 var back = Control(rect, "M05 return to quay", 50f,
-                    Hint(RpgInputAdapter.GameplayKeyboardBackLabel()) + (english ? "Return to quay" : "返回码头"));
+                    Hint(RpgInputAdapter.GameplayKeyboardBackLabel()) + Copy("m05.harbor_survey.action.back"));
                 back.onClick.AddListener(() => returnRequested = true);
                 interact = Hint(RpgInputAdapter.GameplayKeyboardInteractionLabel());
                 prompt = RpgUiTheme.CreateHudPlate(rect, "M05 survey hint", new Vector2(0.5f, 0f),
@@ -67,6 +67,11 @@ namespace Rpg.Runtime
                 throw;
             }
         }
+
+        // M9: copy lives in tools/localization/strings/m05_harbor.json and the saved
+        // "Rpg UI" tables, read in the language this survey was opened with.
+        private string Copy(string key) =>
+            RpgUiLocalization.Get(key, english ? RpgUiLocalization.English : RpgUiLocalization.Chinese);
 
         private static string Hint(string key) => string.IsNullOrEmpty(key) ? "" : "[" + key + "] ";
 
@@ -175,11 +180,11 @@ namespace Rpg.Runtime
                     if (pressed && nearby && Advance())
                         return;
                     if (bow)
-                        prompt.text = nearby ? interact + (english ? "Tie the bow line" : "系紧船头缆")
-                            : (english ? "The bow is drifting. Find the west post." : "船头在往外漂。去西边的缆桩旁。");
+                        prompt.text = nearby ? interact + Copy("m05.harbor_survey.mooring.tie_bow")
+                            : Copy("m05.harbor_survey.mooring.bow_drifting");
                     else
-                        prompt.text = nearby ? interact + (english ? "Leave slack for low tide" : "给退潮留出余绳")
-                            : (english ? "Bow secured. Take the stern line to the east post." : "船头稳了。带着船尾缆去东桩。");
+                        prompt.text = nearby ? interact + Copy("m05.harbor_survey.mooring.leave_slack")
+                            : Copy("m05.harbor_survey.mooring.bow_secured");
                     return;
                 }
 
@@ -201,7 +206,7 @@ namespace Rpg.Runtime
                     return;
                 }
             }
-            prompt.text = english ? "Follow a landmark in the journal." : "在地标日志里选一个去处，跟随右上角的指引。";
+            prompt.text = Copy("m05.harbor_survey.idle");
         }
 
         private bool Advance()
