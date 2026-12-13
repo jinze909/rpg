@@ -428,6 +428,38 @@ namespace Rpg.Runtime
                 "The real portrait readout must not remain capped at its landscape font size.");
         }
 
+        private void AssertRenderedPortraitExchange(string frame)
+        {
+            Text label = encounter.View.ExchangeLabel;
+            Require(label != null && !string.IsNullOrWhiteSpace(label.text),
+                $"Missing the live combat feedback at {frame}.");
+            if (label == null) return;
+            var actual = label.cachedTextGenerator;
+            int size = actual.fontSizeUsedForBestFit;
+            int visible = actual.characterCountVisible;
+            Require(size >= 12 && visible > 0,
+                $"Combat feedback at {frame} rendered at {size}px with {visible} visible characters, expected 12px or more.");
+            Require(actual.lineCount >= 1 && actual.lineCount <= 2,
+                $"Combat feedback at {frame} used {actual.lineCount} lines, expected at most two.");
+            var settings = label.GetGenerationSettings(label.rectTransform.rect.size);
+            Require(settings.scaleFactor > 0f && size > 0, $"Invalid text scale for combat feedback at {frame}.");
+            if (settings.scaleFactor <= 0f || size <= 0) return;
+            settings.resizeTextForBestFit = false;
+            settings.fontSize = Mathf.RoundToInt(size / settings.scaleFactor);
+            settings.verticalOverflow = VerticalWrapMode.Overflow;
+            using (var full = new TextGenerator())
+            {
+                Require(full.Populate(label.text, settings) && full.characterCountVisible == visible,
+                    $"Combat feedback at {frame} was clipped: {visible}/{full.characterCountVisible} characters.");
+            }
+            Require(FitScreen(label.rectTransform, out Rect labelBounds), $"Combat feedback left the viewport at {frame}.");
+            var bottom = (RectTransform)label.transform.parent;
+            Require(FitScreen(bottom, out Rect panelBounds) && labelBounds.yMax <= panelBounds.yMax + 1f &&
+                    panelBounds.yMax <= Camera.main.pixelRect.yMin + 1f,
+                $"Combat feedback or its panel crossed the real arena boundary at {frame}.");
+            Debug.Log($"RPG_ROLE_PORTRAIT_EXCHANGE_RENDERED {frame} size={size} lines={actual.lineCount} chars={visible}");
+        }
+
         private void AssertCalloutBelowCombatHud(RpgBattleActionBannerDirector callout,
             RpgBattleTurnIndicatorDirector indicator)
         {
@@ -569,6 +601,11 @@ namespace Rpg.Runtime
             {
                 Destroy(image);
             }
+            // Check the rendered glyphs (not just the configured Best Fit cap)
+            // in the actual 320x800 Player, across real combat transitions.
+            if (width == 320 && height == 800 &&
+                (name == "threat" || name == "wounded" || name == "interrupted"))
+                AssertRenderedPortraitExchange(name);
             // Check framing after rendering. Pixel Perfect can modify the
             // camera viewport when it prepares the actual rendered frame.
             if (validateThreat >= 0)
