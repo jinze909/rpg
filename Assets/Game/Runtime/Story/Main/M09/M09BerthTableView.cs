@@ -104,6 +104,9 @@ namespace Rpg.Runtime
                 new Vector2(0f, 44f), new Vector2(842f, 150f), ink);
             summary.alignment = TextAnchor.UpperLeft;
             summary.horizontalOverflow = HorizontalWrapMode.Wrap;
+            // Best fit squeezes unbroken Chinese notice text onto one line.
+            // Let the long body wrap at the authored size, like the dock card.
+            summary.resizeTextForBestFit = false;
 
             hanQiaoButton = RpgUiTheme.CreateButton(
                 panel, "M09 han qiao exchange", new Vector2(-216f, -60f),
