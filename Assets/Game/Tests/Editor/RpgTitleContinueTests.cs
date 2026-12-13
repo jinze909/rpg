@@ -34,6 +34,9 @@ namespace Rpg.Tests.Editor
             yield return new EnterPlayMode(expectDomainReload: true);
             // Read after the domain reload: locals captured before it are lost.
             string previousLanguage = RpgUiLocalization.Language;
+            // A fresh title must not see another run's or test's save file.
+            RpgStorySaveIsolation.Begin();
+            RpgStorySaveIsolation.ClearTestSaves();
             try
             {
                 EditorSceneManager.LoadSceneInPlayMode(
@@ -269,9 +272,11 @@ namespace Rpg.Tests.Editor
                 // Leaving returns to the title, which now offers the campaign entry.
                 resumed.Exit();
                 Assert.That(entrance.CurrentResume, Is.Null);
-                Assert.That(Maki.SaveGame.FileExists(0), Is.True,
-                    "Returning from Continue writes an automatic checkpoint.");
-                DataObject automaticCheckpoint = Maki.SaveGame.LoadFile(0);
+                Assert.That(Maki.SaveGame.FileExists(ReturnStoryAutosave.Slot), Is.True,
+                    "Returning from Continue writes the Makinom AUTO slot.");
+                Assert.That(Maki.SaveGame.FileExists(ReturnStoryAutosave.CheckpointSlot), Is.False,
+                    "The autosave never writes the player's manual checkpoint slot.");
+                DataObject automaticCheckpoint = Maki.SaveGame.LoadFile(ReturnStoryAutosave.Slot);
                 Assert.That(automaticCheckpoint?.GetFile("game"), Is.Not.Null);
                 Assert.That(automaticCheckpoint?.GetFile("ORK")?.GetFile("game"), Is.Not.Null,
                     "The automatic checkpoint must pass the same required-root read-back as manual saves.");
@@ -301,6 +306,7 @@ namespace Rpg.Tests.Editor
                 if (previousLanguage == RpgUiLocalization.Chinese ||
                     previousLanguage == RpgUiLocalization.English)
                     RpgUiLocalization.SetLanguage(previousLanguage);
+                RpgStorySaveIsolation.ClearTestSaves();
             }
             yield return new ExitPlayMode();
         }
