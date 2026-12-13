@@ -355,6 +355,10 @@ namespace Rpg.Tests.Editor
                 yield return new WaitForEndOfFrame();
                 CaptureM06GameView(owner.transform, "m06-mine-camp-map.png",
                     mineCamp.HeroVisual.ActorObject.transform.position);
+                // A phone held upright must see the mine camp filled at 2x, like
+                // the M04 wharf and M05 harbor before it, not a 320x180 strip (M3).
+                yield return CaptureNativePortrait(owner.transform, "m06-mine-camp-map-320x800.png",
+                    mineCamp.HeroVisual.ActorObject.transform.position, "M06 ");
                 yield return CaptureNativeWideShapes(owner.transform, "m06-mine-camp-map",
                     mineCamp.HeroVisual.ActorObject.transform.position, "M06 ", requireCameraRig: true);
                 Assert.That(mineCamp.FindNearbyInteractableTriggerId(), Is.EqualTo("m06.pump-reunion"));
