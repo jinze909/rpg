@@ -3086,6 +3086,102 @@ MonoBehaviour:
     m_Localized: "\n你坐在石阶上，把信一封一封翻过去。\n第一封很薄，拆开只有一张纸，只写了一句：“我把门槛修好了。”\n第二封是一整页密密麻麻的家用账目，一笔挨着一笔，字挤得几乎看不清。\n第三封没有字，是一张小孩画的画。线条歪歪扭扭，颜色涂出了边。\n其余五封也各写着家常。你把它们按原样折好，用麻绳重新捆起来。"
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955268102
+    m_Localized: "翻看绳圈里的借条"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268103
+    m_Localized: "夜班船漏水了。绳圈里露出半张借条。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268104
+    m_Localized: "解下渔网里的木牌"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268105
+    m_Localized: "雾里有人喊娘。岸上的湿网里挂着一块木牌。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268106
+    m_Localized: "借条上写着，借走「税务官」拧螺母。\n底下补了一句，「监察员」还漏油，千万别拿错。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268107
+    m_Localized: "木牌上刻着，娘，雾里我绝不喊你。\n听桨敲船帮，两短一长。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268108
+    m_Localized: "拿木箱里的干扳手"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268109
+    m_Localized: "油顺着袖口流到了胳肢窝。好个「监察员」。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268110
+    m_Localized: "拿桶边油亮的扳手"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268111
+    m_Localized: "向两短一长的桨声抛缆"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268112
+    m_Localized: "雾把你的「接住」原样喊了回来。缆绳空空的。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268113
+    m_Localized: "朝喊「娘」的地方抛缆"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268114
+    m_Localized: "找不到这班船的记录，先走陆路吧。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268115
+    m_Localized: "小艇送了修船匠。渔妇还在等下一班。\n可从日志的灯标页回修船摊。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268116
+    m_Localized: "小艇送了渔妇。修船匠还在等下一班。\n可从日志的灯标页回防波堤。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268117
+    m_Localized: "缆绳稳了。退潮前只够送一趟。\n西灯边的修船匠要救夜班船，东灯边的渔妇在找儿子。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268118
+    m_Localized: "「再晚，夜班那帮人又得睡在工棚里。」\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268119
+    m_Localized: "送他去修船摊，渔妇得等下一潮"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268120
+    m_Localized: "「雾里有个声音一直叫我娘。」\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268121
+    m_Localized: "送她去防波堤，修船匠得等下一潮"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268122
+    m_Localized: "「税务官」拧紧了最后一颗螺母。夜班船开了。\n船尾有人喊，给我留口热饭！"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268123
+    m_Localized: "找到了「税务官」。漏水的船还得等修船匠。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268124
+    m_Localized: "儿子攥着绳上了岸。娘俩谁也没说话。\n雾里又喊了一声，娘。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268125
+    m_Localized: "有人接住了缆绳。你敲了两短一长，对面也敲了一遍。\n他还在等岸上有人认出这个暗号。"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
