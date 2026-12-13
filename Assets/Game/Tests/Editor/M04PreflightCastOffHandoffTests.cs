@@ -1062,6 +1062,7 @@ namespace Rpg.Tests.Editor
             bool ownsManualTick = false;
             RenderTexture target = RenderTexture.GetTemporary(width, height, 24, RenderTextureFormat.ARGB32);
             Texture2D frame = null;
+            byte[] portraitWorldPng = null;
 
             try
             {
@@ -1077,6 +1078,8 @@ namespace Rpg.Tests.Editor
                     brain.UpdateMethod = Unity.Cinemachine.CinemachineBrain.UpdateMethods.ManualUpdate;
                     ownsManualTick = true;
                     rig.RefreshFraming();
+                    // Prime URP's target-size cache before Cinemachine samples the corrected lens.
+                    camera.Render();
                     brain.ManualUpdate();
                     var pixelCamera = camera.GetComponent<UnityEngine.Rendering.Universal.PixelPerfectCamera>();
                     Assert.That(pixelCamera, Is.Not.Null);
@@ -1097,6 +1100,17 @@ namespace Rpg.Tests.Editor
                 Color32[] worldPixels = frame.GetPixels32();
                 if (portrait)
                 {
+                    var pixelCamera = camera.GetComponent<UnityEngine.Rendering.Universal.PixelPerfectCamera>();
+                    float pixelsPerWorldUnit = Mathf.Abs(camera.WorldToScreenPoint(heroPosition + Vector3.up).y -
+                        camera.WorldToScreenPoint(heroPosition).y);
+                    int integerZoom = Mathf.Max(1, Mathf.Min(width / pixelCamera.refResolutionX,
+                        height / pixelCamera.refResolutionY));
+                    TestContext.WriteLine($"M04 native portrait {width}x{height}; host={Screen.width}x{Screen.height}; " +
+                        $"URP zoom={pixelCamera.pixelRatio}; vcam lens={rig.VirtualCamera.Lens.OrthographicSize}; " +
+                        $"rendered lens={camera.orthographicSize}; viewport={camera.pixelRect}; px/world={pixelsPerWorldUnit}");
+                    Assert.That(pixelsPerWorldUnit, Is.EqualTo(integerZoom * RpgCameraRig.PixelsPerUnit).Within(0.5f),
+                        "The wharf should show a 2× world view at 320×800, not a filled but over-zoomed 4× view.");
+                    portraitWorldPng = frame.EncodeToPNG();
                     int worldRows = 0;
                     for (int y = 0; y < height; y++)
                     {
@@ -1164,6 +1178,9 @@ namespace Rpg.Tests.Editor
                 string directory = Path.Combine("artifacts", "p0", "story");
                 Directory.CreateDirectory(directory);
                 string path = Path.Combine(directory, filename);
+                if (portraitWorldPng != null)
+                    File.WriteAllBytes(Path.Combine(directory, Path.GetFileNameWithoutExtension(filename) + "-world.png"),
+                        portraitWorldPng);
                 File.WriteAllBytes(path, frame.EncodeToPNG());
                 Assert.That(new FileInfo(path).Length, Is.GreaterThan(1024));
             }

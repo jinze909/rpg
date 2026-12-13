@@ -137,7 +137,8 @@ namespace Rpg.Runtime
                 // a 2x integer view: show more quay without changing the landscape.
                 cameraRig.SetPortraitContentWidth(144);
                 cameraRig.InitializeForWorldMap(camera, hero.ActorObject.transform, cameraFrame,
-                    new Vector2(Width * 0.5f, Height * 0.5f), fillPortrait: true);
+                    new Vector2(Width * 0.5f, Height * 0.5f), fillPortrait: true,
+                    matchLensToPortraitZoom: true);
             }
             catch
             {
