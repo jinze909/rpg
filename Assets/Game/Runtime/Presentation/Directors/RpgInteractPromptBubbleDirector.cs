@@ -304,31 +304,30 @@ namespace Rpg.Runtime
 
         public static void ResolvePromptStyle(InteractPromptKind kind, out string label, out Color accentColor)
         {
-            bool chinese = RpgUiLocalization.Language == RpgUiLocalization.Chinese;
             switch (kind)
             {
                 case InteractPromptKind.Talk:
-                    label = chinese ? "对话" : "TALK";
+                    label = RpgUiLocalization.Get("fx.interact_prompt.talk");
                     accentColor = new Color(0.98f, 0.84f, 0.44f, 1f);
                     break;
 
                 case InteractPromptKind.Enter:
-                    label = chinese ? "进入" : "ENTER";
+                    label = RpgUiLocalization.Get("fx.interact_prompt.enter");
                     accentColor = new Color(0.56f, 0.88f, 0.96f, 1f);
                     break;
 
                 case InteractPromptKind.RingBell:
-                    label = chinese ? "摇铃" : "RING BELL";
+                    label = RpgUiLocalization.Get("fx.interact_prompt.ring_bell");
                     accentColor = new Color(0.98f, 0.84f, 0.44f, 1f);
                     break;
 
                 case InteractPromptKind.Activate:
-                    label = chinese ? "启动" : "ACTIVATE";
+                    label = RpgUiLocalization.Get("fx.interact_prompt.activate");
                     accentColor = new Color(0.54f, 0.92f, 0.66f, 1f);
                     break;
 
                 default:
-                    label = chinese ? "调查" : "INSPECT";
+                    label = RpgUiLocalization.Get("fx.interact_prompt.inspect");
                     accentColor = new Color(0.92f, 0.84f, 0.62f, 1f);
                     break;
             }

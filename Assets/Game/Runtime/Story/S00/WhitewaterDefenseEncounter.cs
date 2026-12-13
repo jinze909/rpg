@@ -2012,8 +2012,8 @@ namespace Rpg.Runtime
             S00TutorialEnemyResolution action = acting.Value;
             string enemy = string.Format(RpgUiLocalization.Get("s00.tutorial.card.enemy", language),
                 action.EnemyIndex + 1);
-            string separator = language == RpgUiLocalization.Chinese ? "：" : ": ";
-            return enemy + separator + LocalizedIntentLabel(action.Intent, action.DamageDealt, language);
+            return string.Format(RpgUiLocalization.Get("battle.s00.extra.turn_readout", language),
+                enemy, LocalizedIntentLabel(action.Intent, action.DamageDealt, language));
         }
 
         private static string LocalizedIntentLabel(S00TutorialIntent intent, int damage, string language)

@@ -309,24 +309,23 @@ namespace Rpg.Runtime
             out string subtitle,
             out Color titleColor)
         {
-            bool chinese = RpgUiLocalization.Language == RpgUiLocalization.Chinese;
             switch (kind)
             {
                 case BattleStingerKind.GuardBreak:
-                    title = chinese ? "破绽击破" : "GUARD BROKEN";
-                    subtitle = chinese ? "趁势追击" : "Press the advantage";
+                    title = RpgUiLocalization.Get("fx.battle_stinger.guard_break.title");
+                    subtitle = RpgUiLocalization.Get("fx.battle_stinger.guard_break.subtitle");
                     titleColor = new Color(1.00f, 0.80f, 0.36f, 1f);
                     break;
 
                 case BattleStingerKind.Victory:
-                    title = chinese ? "战斗胜利" : "VICTORY";
-                    subtitle = chinese ? "潮声暂息" : "The tide falls quiet";
+                    title = RpgUiLocalization.Get("fx.battle_stinger.victory.title");
+                    subtitle = RpgUiLocalization.Get("fx.battle_stinger.victory.subtitle");
                     titleColor = new Color(0.98f, 0.94f, 0.72f, 1f);
                     break;
 
                 default:
-                    title = chinese ? "遭遇战" : "BATTLE ENGAGED";
-                    subtitle = chinese ? "迎敌戒备" : "Ready your party";
+                    title = RpgUiLocalization.Get("fx.battle_stinger.engaged.title");
+                    subtitle = RpgUiLocalization.Get("fx.battle_stinger.engaged.subtitle");
                     titleColor = new Color(0.98f, 0.94f, 0.86f, 1f);
                     break;
             }
