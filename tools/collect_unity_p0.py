@@ -307,6 +307,10 @@ ADDITIONAL_UNITY_TESTS = {
         "LeaderActionAndHitFeedbackExpireDuringPausedOrkClock":
             "Rpg.Tests.Editor.RpgPlayerVisualAnimationTests.LeaderActionAndHitFeedbackExpireDuringPausedOrkClock",
     },
+    "Assets/Game/Tests/Editor/RpgMapWorldAtlasHudPanelTests.cs": {
+        "WorldAtlasHudPanel_ComposesPortraitWithLiveWorldAndHudAndRestoresInput":
+            "Rpg.Tests.Editor.RpgMapWorldAtlasHudPanelTests.WorldAtlasHudPanel_ComposesPortraitWithLiveWorldAndHudAndRestoresInput",
+    },
     "Assets/Game/Tests/Editor/RpgTitleContinueTests.cs": {
         "ContinueResumesTheSavedVoyageAndBeginAsksBeforeStartingOver":
             "Rpg.Tests.Editor.RpgTitleContinueTests.ContinueResumesTheSavedVoyageAndBeginAsksBeforeStartingOver",
@@ -400,6 +404,10 @@ ADDITIONAL_UNITY_TESTS = {
     "Assets/Game/Tests/Editor/EchoWellThreatPreviewTests.cs": {
         "SideBellLureDisplaysRealPursuitAndExpiresAfterWrapping":
             "Rpg.Tests.Editor.EchoWellThreatPreviewTests.SideBellLureDisplaysRealPursuitAndExpiresAfterWrapping",
+    },
+    "Assets/Game/Tests/Editor/MainPartyOrkBattleTests.cs": {
+        "TwoAlliesDefeatTwoEnemiesThroughOrkBaseAttacks":
+            "Rpg.Tests.Editor.MainPartyOrkBattleTests.TwoAlliesDefeatTwoEnemiesThroughOrkBaseAttacks",
     },
     "Assets/Game/Tests/Editor/S00MultiEnemyOrkBattleTests.cs": {
         "ThreeOrkEnemiesTakeHitsAndFallIndependently":

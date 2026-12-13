@@ -35,6 +35,8 @@ namespace Rpg.Runtime
         };
         private Image districtPlate;
         private Text districtLabel;
+        private int districtLayoutScreenWidth = -1;
+        private int districtLayoutScreenHeight = -1;
 
         protected override string PlayerStageName => "M00 player";
 
@@ -73,6 +75,7 @@ namespace Rpg.Runtime
         {
             if (districtPlate == null)
                 return;
+            ApplyDistrictBadgeLayoutIfNeeded(Screen.width, Screen.height);
 
             // The stage can disappear before the HUD is released. Never keep a
             // district label visible over an absent world or recovered flat stage.
@@ -94,6 +97,26 @@ namespace Rpg.Runtime
                 districtLabel.font = RpgUiLocalization.PresentationFont(districtLabel.font);
                 districtLabel.text = name;
             }
+        }
+
+        private void ApplyDistrictBadgeLayoutIfNeeded(int screenWidth, int screenHeight)
+        {
+            if (districtPlate == null || districtLabel == null ||
+                screenWidth <= 0 || screenHeight <= 0 ||
+                (screenWidth == districtLayoutScreenWidth && screenHeight == districtLayoutScreenHeight))
+                return;
+
+            float scale = RpgUiTheme.ReferenceAreaCounterScale(screenWidth, screenHeight);
+            bool compactWidth = screenWidth < RpgUiTheme.ReferenceWidth;
+            // Scale the whole bordered plate so its fill, border and text stay
+            // registered; changing only the outer rect would stretch the frame
+            // while leaving its child fill at the old size.
+            districtPlate.rectTransform.localScale = new Vector3(scale, scale, 1f);
+            districtPlate.rectTransform.anchoredPosition =
+                new Vector2(compactWidth ? 0f : -306f, 225f);
+
+            districtLayoutScreenWidth = screenWidth;
+            districtLayoutScreenHeight = screenHeight;
         }
 
         private static string DistrictAt(Vector2 point)

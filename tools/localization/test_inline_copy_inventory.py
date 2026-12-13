@@ -75,5 +75,39 @@ class InventoryTest(unittest.TestCase):
         self.assertEqual(len(found["M02HarborDeskView.cs"]), 1, found)
         self.assertIn('"Han Qiao", "韩峤"', found["M02HarborDeskView.cs"][0])
 
+    def test_m02_missing_return_keeps_only_saved_value_and_speaker_tokens_inline(self):
+        # The lit-window review copy lives in tools/localization/strings/m02_missing_return.json.
+        # The pension path value is saved story state, not display copy.
+        found = {}
+        for name in ("M02MissingReturnReview.cs", "M02MissingReturnView.cs"):
+            path = inv.ROOT / "Assets/Game/Runtime/Story/Main/M02" / name
+            found[name] = [line.strip() for line in path.read_text(encoding="utf-8").splitlines()
+                           if inv.LITERAL.search(line) and not line.strip().startswith("//")]
+        self.assertEqual(found["M02MissingReturnReview.cs"], ['return "改登记为失踪归还";'])
+        self.assertEqual(len(found["M02MissingReturnView.cs"]), 1, found)
+        self.assertIn('"Han Qiao", "韩峤"', found["M02MissingReturnView.cs"][0])
+
+    def test_m02_bridge_inquiry_keeps_only_speaker_tokens_inline(self):
+        # The broken-bridge inquiry copy lives in tools/localization/strings/m02_bridge_inquiry.json.
+        found = {}
+        for name in ("M02BridgeInquiry.cs", "M02BridgeInquiryView.cs"):
+            path = inv.ROOT / "Assets/Game/Runtime/Story/Main/M02" / name
+            found[name] = [line.strip() for line in path.read_text(encoding="utf-8").splitlines()
+                           if inv.LITERAL.search(line) and not line.strip().startswith("//")]
+        self.assertEqual(found["M02BridgeInquiry.cs"], [])
+        self.assertEqual(len(found["M02BridgeInquiryView.cs"]), 1, found)
+        self.assertIn('"Old keeper", "老守桥人", "守桥老人"', found["M02BridgeInquiryView.cs"][0])
+
+    def test_m02_qi_que_night_keeps_only_speaker_tokens_inline(self):
+        # The dock warehouse night copy lives in tools/localization/strings/m02_qi_que_night.json.
+        found = {}
+        for name in ("M02QiQueNight.cs", "M02QiQueNightView.cs"):
+            path = inv.ROOT / "Assets/Game/Runtime/Story/Main/M02" / name
+            found[name] = [line.strip() for line in path.read_text(encoding="utf-8").splitlines()
+                           if inv.LITERAL.search(line) and not line.strip().startswith("//")]
+        self.assertEqual(found["M02QiQueNight.cs"], [])
+        self.assertEqual(len(found["M02QiQueNightView.cs"]), 1, found)
+        self.assertIn('"Qi Que", "祁雀"', found["M02QiQueNightView.cs"][0])
+
 if __name__ == "__main__":
     unittest.main()

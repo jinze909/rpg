@@ -45,6 +45,16 @@ namespace Rpg.Runtime
         public const float SceneFocusDrop = 2.1f;
         public const string DefaultArriveEnglish = "You are there. Press {0} / Pad A.";
         public const string DefaultArriveChinese = "到了。按 {0}／手柄 A。";
+
+        // Keep the shared walk objective legible when Expand scales a compact
+        // screen below the 960x540 reference size (notably 320x800 phones).
+        private const float ObjectiveBarInsetX = 24f;
+        private const float ObjectiveBarBottomInset = 12f;
+        private const float ObjectiveBarTopInset = 52f;
+        private const float ObjectiveLabelInsetX = 12f;
+        private const float ObjectiveLabelInsetY = 2f;
+        private const int ObjectiveFontSize = 15;
+        private const int ObjectiveMinimumFontSize = 12;
         protected const float LaneY = 12f;
 
         private RpgStageWorld stageWorld;
@@ -61,6 +71,8 @@ namespace Rpg.Runtime
         private float sceneFocusDrop = SceneFocusDrop;
         private int scenePortraitContentWidth;
         private float sceneFocusShift;
+        private int objectiveLayoutScreenWidth = -1;
+        private int objectiveLayoutScreenHeight = -1;
         private string englishGoal;
         private string chineseGoal;
         private string englishArrive;
@@ -269,16 +281,13 @@ namespace Rpg.Runtime
             bar.anchorMin = new Vector2(0f, 0f);
             bar.anchorMax = new Vector2(1f, 0f);
             bar.pivot = new Vector2(0.5f, 0f);
-            bar.offsetMin = new Vector2(24f, 12f);
-            bar.offsetMax = new Vector2(-24f, 52f);
-            objective = RpgUiTheme.CreateLabel(footer.transform, 15, Vector2.zero,
+            objective = RpgUiTheme.CreateLabel(footer.transform, ObjectiveFontSize, Vector2.zero,
                 new Vector2(100f, 34f), RpgUiTheme.DefaultPaperColor);
             RectTransform label = objective.rectTransform;
             label.anchorMin = Vector2.zero;
             label.anchorMax = Vector2.one;
-            label.offsetMin = new Vector2(12f, 2f);
-            label.offsetMax = new Vector2(-12f, -2f);
             objective.alignment = TextAnchor.MiddleCenter;
+            ApplyObjectiveLayout(bar, label, objective, 1f);
 
             stageWorld = AttachStageWorld(authoredView);
             if (stageWorld == null || stageWorld.Map == null || !stageWorld.Map.HasWalkMask ||
@@ -454,10 +463,63 @@ namespace Rpg.Runtime
                 RpgStoryArtResolver.ApplyPixelSprite(player, sprite);
         }
 
+        private void ApplyObjectiveLayoutIfNeeded()
+        {
+            if (objectiveBar == null || objective == null)
+                return;
+
+            int width = Screen.width;
+            int height = Screen.height;
+            if (width <= 0 || height <= 0 ||
+                (width == objectiveLayoutScreenWidth && height == objectiveLayoutScreenHeight))
+                return;
+
+            ApplyObjectiveLayout(objectiveBar.rectTransform, objective.rectTransform,
+                objective, ObjectiveLayoutScale(width, height));
+            objectiveLayoutScreenWidth = width;
+            objectiveLayoutScreenHeight = height;
+        }
+
+        // CanvasScaler Expand uses the smaller reference-to-screen ratio.
+        // Counter-scale only when that ratio is below one, preserving the
+        // authored 40px footer and 15px text on compact portrait displays.
+        private static float ObjectiveLayoutScale(int screenWidth, int screenHeight)
+        {
+            if (screenWidth <= 0 || screenHeight <= 0)
+                return 1f;
+
+            float fitScale = Mathf.Min(
+                screenWidth / RpgUiTheme.ReferenceWidth,
+                screenHeight / RpgUiTheme.ReferenceHeight);
+            return fitScale > 0f && fitScale < 1f ? 1f / fitScale : 1f;
+        }
+
+        private static void ApplyObjectiveLayout(
+            RectTransform bar, RectTransform label, Text text, float scale)
+        {
+            if (bar == null || label == null || text == null)
+                return;
+            if (!(scale > 0f) || float.IsNaN(scale) || float.IsInfinity(scale))
+                scale = 1f;
+
+            bar.offsetMin = new Vector2(ObjectiveBarInsetX * scale, ObjectiveBarBottomInset * scale);
+            bar.offsetMax = new Vector2(-ObjectiveBarInsetX * scale, ObjectiveBarTopInset * scale);
+            label.offsetMin = new Vector2(ObjectiveLabelInsetX * scale, ObjectiveLabelInsetY * scale);
+            label.offsetMax = new Vector2(-ObjectiveLabelInsetX * scale, -ObjectiveLabelInsetY * scale);
+
+            int maximumFontSize = Mathf.Max(1, Mathf.RoundToInt(ObjectiveFontSize * scale));
+            int minimumFontSize = Mathf.Min(maximumFontSize,
+                Mathf.Max(1, Mathf.RoundToInt(ObjectiveMinimumFontSize * scale)));
+            text.fontSize = maximumFontSize;
+            text.resizeTextMinSize = minimumFontSize;
+            text.resizeTextMaxSize = maximumFontSize;
+        }
+
         private void Refresh()
         {
             if (objective == null)
                 return;
+            ApplyObjectiveLayoutIfNeeded();
             objective.font = RpgUiLocalization.PresentationFont(objective.font);
             string keyboard = RpgInputAdapter.GameplayKeyboardInteractionLabel();
             if (string.IsNullOrEmpty(keyboard))

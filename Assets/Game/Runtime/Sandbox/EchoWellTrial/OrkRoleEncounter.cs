@@ -49,7 +49,7 @@ namespace Rpg.Runtime
 
         public enum Threat { Gather, Lunge, Howl }
 
-        private OrkPartyBridge party;
+        private EchoWellOrkParty party;
         private RoleCombatView view;
         private EchoWellLargeMapLayout layout;
         private EchoWellRescueAftermath aftermath;
@@ -134,7 +134,7 @@ namespace Rpg.Runtime
 
         private IEnumerator Start()
         {
-            party = GetComponent<OrkPartyBridge>();
+            party = GetComponent<EchoWellOrkParty>();
             while (party != null && !party.IsReady)
                 yield return null;
             if (party == null) yield break;

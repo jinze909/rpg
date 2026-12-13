@@ -50,6 +50,10 @@ namespace Rpg.Runtime
         private const int OnLocationTextSize = 17;
         private const int OnLocationPortraitTextSize = 24;
         private const float NarrowPortraitAspect = 0.60f;
+        // Keep full fixed-size English copy at 320×800. The added room is below
+        // the narrative's unchanged top edge; move the clue and Leave rows
+        // together so no button covers it or falls outside the paper.
+        private const float PortraitNarrativeExtraHeight = 64f;
         private int onLocationBodySize = OnLocationTextSize;
         private bool disposed;
         private bool completed;
@@ -318,21 +322,21 @@ namespace Rpg.Runtime
             SetType(heading, portrait ? 32 : 24, !portrait);
 
             SetRect(narrative.rectTransform,
-                portrait ? 0f : 72f, portrait ? 240f : 58f,
-                portrait ? 840f : 692f, portrait ? 820f : 205f);
+                portrait ? 0f : 72f, portrait ? 234f - PortraitNarrativeExtraHeight * 0.5f : 58f,
+                portrait ? 888f : 692f, portrait ? 868f + PortraitNarrativeExtraHeight : 205f);
             narrative.alignment = portrait ? TextAnchor.UpperLeft : TextAnchor.MiddleLeft;
-            SetType(narrative, portrait ? 26 : 19, !portrait);
+            SetType(narrative, portrait ? 30 : 19, !portrait);
 
             for (int i = 0; i < clueButtons.Length; i++)
             {
                 SetRect((RectTransform)clueButtons[i].transform,
-                    0f, portrait ? -270f - 124f * i : -69f - 53f * i,
+                    0f, portrait ? -270f - PortraitNarrativeExtraHeight - 124f * i : -69f - 53f * i,
                     portrait ? 840f : 820f, portrait ? 104f : 46f);
-                SetType(clueLabels[i], portrait ? 28 : 17, !portrait);
+                SetType(clueLabels[i], portrait ? 32 : 17, !portrait);
             }
 
             LayoutCardContinue(portrait, inquiry.Location);
-            SetType(continueLabel, portrait ? 30 : 17, !portrait);
+            SetType(continueLabel, portrait ? 32 : 17, !portrait);
         }
 
         private void LayoutCardContinue(bool portrait, M02EvidenceLocation location)
@@ -340,7 +344,7 @@ namespace Rpg.Runtime
             // The archive only offers one clue. Place Leave in its next row
             // instead of leaving two empty warehouse clue rows above it.
             float y = !portrait ? -225f :
-                location == M02EvidenceLocation.HarborArchive ? -394f : -660f;
+                (location == M02EvidenceLocation.HarborArchive ? -394f : -660f) - PortraitNarrativeExtraHeight;
             SetRect((RectTransform)continueButton.transform,
                 0f, y, portrait ? 840f : 450f, portrait ? 104f : 46f);
         }
@@ -391,7 +395,7 @@ namespace Rpg.Runtime
             bool chinese = RpgUiLocalization.Language == RpgUiLocalization.Chinese;
             Font font = RpgUiLocalization.ResolveUiTextFont();
             heading.font = narrative.font = continueLabel.font = font;
-            heading.text = chinese ? "白水渡 · 断桥旧证" : "WHITEWATER · THE BROKEN BRIDGE";
+            heading.text = RpgUiLocalization.Get("m02.bridge_inquiry.title");
             M02EvidenceLocation location = inquiry.Location;
             string intro = M02BridgeInquiryCopy.Intro(location, chinese);
             // On location the box reads the clue just found on its own, so
@@ -404,8 +408,13 @@ namespace Rpg.Runtime
                     ? "\n\n" + M02BridgeInquiryCopy.ClueText(inquiry.LastExamined.Value, chinese)
                     : string.Empty);
 
-            string[] en = { "Examine the severed cable", "Read the keeper's old log", "\"What did the bells mean?\"" };
-            string[] zh = { "检查那截断缆", "翻看老人的记录册", "“那夜的三声钟是怎么回事？”" };
+            // M9: labels live in tools/localization/strings/m02_bridge_inquiry.json.
+            string[] clueKeys =
+            {
+                "m02.bridge_inquiry.action.examine_cable",
+                "m02.bridge_inquiry.action.read_log",
+                "m02.bridge_inquiry.action.ask_bells",
+            };
             for (int i = 0; i < clueButtons.Length; i++)
             {
                 bool warehouse = location == M02EvidenceLocation.FerryWarehouse;
@@ -413,19 +422,19 @@ namespace Rpg.Runtime
                 clueButtons[i].gameObject.SetActive(!completed && (warehouse || archive));
                 clueLabels[i].font = font;
                 if (warehouse)
-                    clueLabels[i].text = (chinese ? zh[i] : en[i]) +
-                        (inquiry.Has(WarehouseClues[i]) ? (chinese ? "（已查）" : " (seen)") : string.Empty);
+                    clueLabels[i].text = RpgUiLocalization.Get(clueKeys[i]) +
+                        (inquiry.Has(WarehouseClues[i]) ? RpgUiLocalization.Get("m02.bridge_inquiry.action.seen") : string.Empty);
                 else if (archive)
-                    clueLabels[i].text = (chinese ? "调阅战报底稿" : "Read the draft battle report") +
-                        (inquiry.Has(M02BridgeEvidence.WarReportDraft) ? (chinese ? "（已查）" : " (seen)") : string.Empty);
+                    clueLabels[i].text = RpgUiLocalization.Get("m02.bridge_inquiry.action.read_draft") +
+                        (inquiry.Has(M02BridgeEvidence.WarReportDraft) ? RpgUiLocalization.Get("m02.bridge_inquiry.action.seen") : string.Empty);
             }
             continueLabel.text = location == M02EvidenceLocation.FerryWarehouse
                 ? (OnLocation && ArchiveWalk != null
-                    ? (chinese ? "去港务署旧档案室" : "Walk to the harbor archive")
-                    : (chinese ? "继续到港务署旧档案室" : "Continue to the harbor archive"))
+                    ? RpgUiLocalization.Get("m02.bridge_inquiry.continue.walk_to_archive")
+                    : RpgUiLocalization.Get("m02.bridge_inquiry.continue.to_archive"))
                 : location == M02EvidenceLocation.HarborArchive
-                ? (chinese ? "离开档案室" : "Leave the archive")
-                : (chinese ? "调查结束" : "Inquiry complete");
+                ? RpgUiLocalization.Get("m02.bridge_inquiry.continue.leave_archive")
+                : RpgUiLocalization.Get("m02.bridge_inquiry.continue.complete");
             continueButton.gameObject.SetActive(!completed && location != M02EvidenceLocation.Finished);
             if (OnLocation)
             {

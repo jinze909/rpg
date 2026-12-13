@@ -551,6 +551,7 @@ namespace Rpg.Tests.Editor
                     }
                     Assert.That(trial != null && trial.IsReady, Is.True, "The saved trial must initialize.");
                     AssertSkinnedTrialHud(trial);
+                    AssertSynchronousBattleCardSkin(trial);
                     RpgLiveUiArtSkinOverhaul.SkinActiveSceneUi();
                     AssertSkinnedTrialHud(trial);
                     if (visit == 0)
@@ -564,6 +565,52 @@ namespace Rpg.Tests.Editor
 
             Debug.Log("RPG_TRIAL_ACTION_HUD_STYLE_VALIDATED: visits=2 " +
                 "firstReadyFrame=skinned fallbackScan=paused explicitRescan=noDuplicateRims");
+        }
+
+        private static void AssertSynchronousBattleCardSkin(EchoWellTrial trial)
+        {
+            // The scanner is paused by our caller. Render two snapshots on
+            // the real view and check before any frame or polling interval.
+            var field = typeof(TrialFlowController).GetField("view",
+                System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+            Assert.That(field, Is.Not.Null);
+            var view = field.GetValue(trial) as EchoWellView;
+            Assert.That(view, Is.Not.Null);
+            view.SetBattleMode(true);
+            try
+            {
+                var snapshots = new[]
+                {
+                    new OrkPartyBridge.BattleUnitSnapshot("Rescuer", 7, 10, false, true, false),
+                    new OrkPartyBridge.BattleUnitSnapshot("Beast", 3, 10, false, false, true),
+                };
+                view.SetBattleSnapshots(snapshots);
+                var canvas = trial.GetComponentsInChildren<Canvas>(true)
+                    .Single(c => c.name == "EchoWell ORK battle HUD");
+                var cards = canvas.GetComponentsInChildren<Outline>(false)
+                    .Where(o => o.name.StartsWith("EchoWell ORK status card ")).ToArray();
+                Assert.That(cards, Has.Length.EqualTo(2));
+                Assert.That(canvas.GetComponent<GraphicRaycaster>(), Is.Null);
+                Assert.That(cards[0].effectDistance, Is.EqualTo(new Vector2(2f, -2f)));
+                Assert.That(cards[1].effectDistance, Is.EqualTo(new Vector2(1f, -1f)));
+                foreach (Outline card in cards)
+                {
+                    AssertSingleSkinOverlay(card.transform, RpgLiveUiArtSkinOverhaul.PanelFrameName);
+                    var rim = card.transform.Find(RpgLiveUiArtSkinOverhaul.PanelFrameName).GetComponent<Image>();
+                    Assert.That(rim.raycastTarget, Is.False);
+                    Assert.That(card.GetComponent<Image>().type, Is.EqualTo(Image.Type.Sliced));
+                }
+
+                RpgLiveUiArtSkinOverhaul.SkinActiveSceneUi();
+                foreach (Outline card in cards)
+                    AssertSingleSkinOverlay(card.transform, RpgLiveUiArtSkinOverhaul.PanelFrameName);
+                Assert.That(cards[0].effectDistance, Is.EqualTo(new Vector2(2f, -2f)),
+                    "Rescanning must not restyle the actor's turn highlight.");
+            }
+            finally
+            {
+                view.SetBattleMode(false);
+            }
         }
 
         private static void AssertSkinnedTrialHud(EchoWellTrial trial)

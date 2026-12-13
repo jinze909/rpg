@@ -672,6 +672,8 @@ namespace Rpg.Tests.Editor
                 AssertWharfHasTheOnlyCameraController(dock);
                 CaptureStoryGameView(owner.transform, "m04-live-wharf-gangway.png",
                     dock.PlayerPosition, "M04 wharf HUD", false);
+                // Let the live URP/Cinemachine loop see the phone target before recording.
+                yield return CaptureNativePortraitWharf(owner.transform, dock.PlayerPosition);
 
                 yield return WalkAxis(input, keyboard, dock, Key.D, 28.25f);
                 yield return WalkAxis(input, keyboard, dock, Key.S, 9.75f);
@@ -1014,8 +1016,47 @@ namespace Rpg.Tests.Editor
         private static void CaptureM06GameView(Transform owner, string filename, Vector3 heroPosition) =>
             CaptureStoryGameView(owner, filename, heroPosition, "M06 ", true);
 
+        private static IEnumerator CaptureNativePortraitWharf(Transform owner, Vector3 heroPosition)
+        {
+            const int width = 320, height = 800;
+            Camera camera = Camera.main;
+            Assert.That(camera, Is.Not.Null);
+            Assert.That(camera.isActiveAndEnabled, Is.True);
+            RenderTexture previousTarget = camera.targetTexture;
+            float previousAspect = camera.aspect;
+            Rect previousRect = camera.rect;
+            RenderTexture target = RenderTexture.GetTemporary(width, height, 24, RenderTextureFormat.ARGB32);
+            int renderedFrames = 0;
+            void CountNativeFrame(UnityEngine.Rendering.ScriptableRenderContext context, Camera rendered)
+            {
+                if (rendered == camera && rendered.targetTexture == target)
+                    renderedFrames++;
+            }
+
+            try
+            {
+                camera.targetTexture = target;
+                camera.aspect = (float)width / height;
+                UnityEngine.Rendering.RenderPipelineManager.endCameraRendering += CountNativeFrame;
+                for (int i = 0; i < 12 && renderedFrames < 2; i++)
+                    yield return null;
+                Assert.That(renderedFrames, Is.GreaterThanOrEqualTo(2),
+                    "Use two real URP frames at phone size so the live Pixel Perfect and Cinemachine caches agree.");
+                CaptureStoryGameView(owner, "m04-live-wharf-gangway-320x800.png",
+                    heroPosition, "M04 wharf HUD", false, width, height);
+            }
+            finally
+            {
+                UnityEngine.Rendering.RenderPipelineManager.endCameraRendering -= CountNativeFrame;
+                camera.targetTexture = previousTarget;
+                camera.aspect = previousAspect;
+                camera.rect = previousRect;
+                RenderTexture.ReleaseTemporary(target);
+            }
+        }
+
         private static void CaptureStoryGameView(Transform owner, string filename, Vector3 heroPosition,
-            string canvasPrefix, bool requireCameraRig)
+            string canvasPrefix, bool requireCameraRig, int width = 960, int height = 540)
         {
             Assert.That(SystemInfo.graphicsDeviceType,
                 Is.Not.EqualTo(UnityEngine.Rendering.GraphicsDeviceType.Null),
@@ -1050,24 +1091,79 @@ namespace Rpg.Tests.Editor
             int previousCullingMask = camera.cullingMask;
             float previousOrthographicSize = camera.orthographicSize;
             float previousAspect = camera.aspect;
+            Rect previousRect = camera.rect;
             RenderTexture previousTarget = camera.targetTexture;
             RenderTexture previousActive = RenderTexture.active;
-            RenderTexture target = RenderTexture.GetTemporary(960, 540, 24, RenderTextureFormat.ARGB32);
+            bool portrait = width < height;
+            var brain = camera.GetComponent<Unity.Cinemachine.CinemachineBrain>();
+
+            RenderTexture target = RenderTexture.GetTemporary(width, height, 24, RenderTextureFormat.ARGB32);
             Texture2D frame = null;
 
             try
             {
                 camera.targetTexture = target;
-                camera.aspect = 960f / 540f;
-                if (rig?.VirtualCamera != null)
+                camera.aspect = (float)width / height;
+                if (portrait)
+                {
+                    Assert.That(rig?.FillsPortrait, Is.True,
+                        "The runtime wharf rig must opt into true portrait world framing.");
+                    Assert.That(brain, Is.Not.Null);
+                    Assert.That(brain.IsLiveChild(rig.VirtualCamera), Is.True,
+                        "The active wharf camera, not another virtual camera, must own the shot.");
+                    rig.RefreshFraming();
+                    var pixelCamera = camera.GetComponent<UnityEngine.Rendering.Universal.PixelPerfectCamera>();
+                    Assert.That(pixelCamera, Is.Not.Null);
+                    Assert.That(pixelCamera.cropFrame,
+                        Is.EqualTo(UnityEngine.Rendering.Universal.PixelPerfectCamera.CropFrame.None));
+                    Assert.That(pixelCamera.refResolutionX, Is.EqualTo(144));
+                    Assert.That(pixelCamera.assetsPPU, Is.EqualTo(RpgCameraRig.PixelsPerUnit));
+                    TestContext.WriteLine($"M04 phone after live frames: assetsPPU={pixelCamera.assetsPPU}; " +
+                        $"URP zoom={pixelCamera.pixelRatio}; CM state lens={rig.VirtualCamera.State.Lens.OrthographicSize}; " +
+                        $"output lens={camera.orthographicSize}");
+                }
+                else if (rig?.VirtualCamera != null)
+                {
                     camera.orthographicSize = rig.VirtualCamera.Lens.OrthographicSize;
+                }
 
                 camera.Render();
                 RenderTexture.active = target;
-                frame = new Texture2D(960, 540, TextureFormat.RGB24, false);
-                frame.ReadPixels(new Rect(0, 0, 960, 540), 0, 0, false);
+                frame = new Texture2D(width, height, TextureFormat.RGB24, false);
+                frame.ReadPixels(new Rect(0, 0, width, height), 0, 0, false);
                 frame.Apply(false, false);
                 Color32[] worldPixels = frame.GetPixels32();
+                if (portrait)
+                {
+                    var pixelCamera = camera.GetComponent<UnityEngine.Rendering.Universal.PixelPerfectCamera>();
+                    float pixelsPerWorldUnit = Mathf.Abs(camera.WorldToScreenPoint(heroPosition + Vector3.up).y -
+                        camera.WorldToScreenPoint(heroPosition).y);
+                    int integerZoom = Mathf.Max(1, Mathf.Min(width / pixelCamera.refResolutionX,
+                        height / pixelCamera.refResolutionY));
+                    TestContext.WriteLine($"M04 native portrait {width}x{height}; host={Screen.width}x{Screen.height}; " +
+                        $"URP zoom={pixelCamera.pixelRatio}; vcam lens={rig.VirtualCamera.Lens.OrthographicSize}; " +
+                        $"rendered lens={camera.orthographicSize}; viewport={camera.pixelRect}; px/world={pixelsPerWorldUnit}");
+                    string evidenceFolder = Path.Combine("artifacts", "p0", "story");
+                    Directory.CreateDirectory(evidenceFolder);
+                    byte[] portraitWorldPng = frame.EncodeToPNG();
+                    File.WriteAllBytes(Path.Combine(evidenceFolder, Path.GetFileNameWithoutExtension(filename) + "-world.png"),
+                        portraitWorldPng);
+                    Assert.That(pixelsPerWorldUnit, Is.EqualTo(integerZoom * RpgCameraRig.PixelsPerUnit).Within(0.5f),
+                        "The wharf should show a 2× world view at 320×800, not a filled but over-zoomed 4× view.");
+                    int worldRows = 0;
+                    for (int y = 0; y < height; y++)
+                    {
+                        int colored = 0;
+                        for (int x = 0; x < width; x++)
+                        {
+                            Color32 p = worldPixels[y * width + x];
+                            if (p.r + p.g + p.b > 42) colored++;
+                        }
+                        if (colored >= width / 8) worldRows++;
+                    }
+                    Assert.That(worldRows, Is.GreaterThanOrEqualTo(height * 3 / 4),
+                        "Full portrait renders must show the quay, not just the old 180-row landscape strip.");
+                }
 
                 for (int index = 0; index < canvases.Length; index++)
                 {
@@ -1085,7 +1181,7 @@ namespace Rpg.Tests.Editor
                 Canvas.ForceUpdateCanvases();
                 camera.Render();
                 RenderTexture.active = target;
-                frame.ReadPixels(new Rect(0, 0, 960, 540), 0, 0, false);
+                frame.ReadPixels(new Rect(0, 0, width, height), 0, 0, false);
                 frame.Apply(false, false);
                 Color32[] finalPixels = frame.GetPixels32();
 
@@ -1126,24 +1222,33 @@ namespace Rpg.Tests.Editor
             }
             finally
             {
-                for (int index = 0; index < canvases.Length; index++)
+                try
                 {
-                    Canvas canvas = canvases[index];
-                    if (canvas == null) continue;
-                    canvas.renderMode = previousModes[index];
-                    canvas.worldCamera = previousWorldCameras[index];
-                    canvas.planeDistance = previousPlaneDistances[index];
-                    canvas.sortingOrder = previousSortingOrders[index];
-                }
+                    for (int index = 0; index < canvases.Length; index++)
+                    {
+                        Canvas canvas = canvases[index];
+                        if (canvas == null) continue;
+                        canvas.renderMode = previousModes[index];
+                        canvas.worldCamera = previousWorldCameras[index];
+                        canvas.planeDistance = previousPlaneDistances[index];
+                        canvas.sortingOrder = previousSortingOrders[index];
+                    }
 
-                camera.cullingMask = previousCullingMask;
-                camera.orthographicSize = previousOrthographicSize;
-                camera.aspect = previousAspect;
-                camera.targetTexture = previousTarget;
-                RenderTexture.active = previousActive;
-                Canvas.ForceUpdateCanvases();
-                RenderTexture.ReleaseTemporary(target);
-                if (frame != null) UnityEngine.Object.Destroy(frame);
+                    camera.cullingMask = previousCullingMask;
+                    camera.orthographicSize = previousOrthographicSize;
+                    camera.aspect = previousAspect;
+                    camera.targetTexture = previousTarget;
+                    camera.rect = previousRect;
+                    if (portrait)
+                        rig.RefreshFraming();
+                }
+                finally
+                {
+                    RenderTexture.active = previousActive;
+                    RenderTexture.ReleaseTemporary(target);
+                    if (frame != null) UnityEngine.Object.Destroy(frame);
+                    Canvas.ForceUpdateCanvases();
+                }
             }
         }
 

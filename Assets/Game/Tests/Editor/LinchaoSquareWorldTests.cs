@@ -72,6 +72,51 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void DistrictBadgeCounterScalesToReadablePhoneSizeAndReturnsToLandscapeLayout()
+        {
+            var root = new GameObject("Linchao district badge portrait scale test");
+            LinchaoTownWalk walk = null;
+            try
+            {
+                walk = LinchaoTownWalk.Begin(root.transform, "District walk", "player_start",
+                    "harbor_archive_door", "Reach the archive", "前往档案室",
+                    () => Assert.Fail("A district badge cannot finish the walk."));
+                Assert.That(walk, Is.Not.Null);
+                Image badge = walk.GetComponentsInChildren<Image>(true)
+                    .Single(image => image.name == "Linchao district badge");
+                Text label = badge.GetComponentInChildren<Text>(true);
+                Image fill = badge.transform.Find("Linchao district badge fill").GetComponent<Image>();
+                Assert.That(label, Is.Not.Null);
+                Assert.That(fill, Is.Not.Null);
+
+                var layout = typeof(LinchaoTownWalk).GetMethod("ApplyDistrictBadgeLayoutIfNeeded",
+                    BindingFlags.Instance | BindingFlags.NonPublic);
+                Assert.That(layout, Is.Not.Null);
+                Vector2 authoredPlateSize = badge.rectTransform.sizeDelta;
+                Vector2 authoredLabelSize = label.rectTransform.sizeDelta;
+                Vector2 authoredFillSize = fill.rectTransform.sizeDelta;
+                int authoredFontSize = label.fontSize;
+
+                layout.Invoke(walk, new object[] { 320, 800 });
+                Assert.That(badge.rectTransform.localScale, Is.EqualTo(new Vector3(3f, 3f, 1f)));
+                Assert.That(badge.rectTransform.sizeDelta, Is.EqualTo(authoredPlateSize));
+                Assert.That(fill.rectTransform.sizeDelta, Is.EqualTo(authoredFillSize));
+                Assert.That(label.rectTransform.sizeDelta, Is.EqualTo(authoredLabelSize));
+                Assert.That(label.fontSize, Is.EqualTo(authoredFontSize));
+                Assert.That(badge.rectTransform.anchoredPosition, Is.EqualTo(new Vector2(0f, 225f)));
+
+                layout.Invoke(walk, new object[] { 960, 540 });
+                Assert.That(badge.rectTransform.localScale, Is.EqualTo(Vector3.one));
+                Assert.That(badge.rectTransform.anchoredPosition, Is.EqualTo(new Vector2(-306f, 225f)));
+            }
+            finally
+            {
+                walk?.Release();
+                Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
         public void NewDistrictBadgeUpdatesWithoutChangingTheStoryObjective()
         {
             var root = new GameObject("Linchao district badge test");
@@ -280,6 +325,9 @@ namespace Rpg.Tests.Editor
                 Vector2 expected = world.Map.StageToWorld(new Vector2(-45f, 12f));
                 Assert.That(sprite.transform.localPosition.x, Is.EqualTo(expected.x).Within(0.6f));
                 RpgFrameCapture.CaptureWorldWithCanvas(world, null, "m00-linchao-stage-overview");
+                // DISPLAY-002: the same daylight view through the live Pixel
+                // Perfect camera, to tell soft capture pixels from soft play.
+                RpgFrameCapture.CaptureWorldWithNativePixelCrop(world, "m00-linchao-stage-overview-native", 960, 540);
 
                 player.rectTransform.anchoredPosition = new Vector2(150f, 12f);
                 world.Sync();

@@ -415,6 +415,13 @@ namespace Rpg.Tests.Editor
                 Assert.That(Party.BattleInProgress, Is.True, "The three-spearman ORK battle must start.");
                 Assert.That(Party.Enemies.Count, Is.EqualTo(3));
                 Enemies = Party.Enemies.ToArray();
+
+                // Exercise the production ORK-to-turn-snapshot path, not only a
+                // fake IRpgBattleTurnSource: all three spawned spearmen must be
+                // represented in the count consumed by the turn banner.
+                RpgBattleTurn liveTurn = RpgBattleTurn.FromParty(Party, -1);
+                Assert.That(liveTurn.EnemyCount, Is.EqualTo(S00TutorialState.EnemyCount),
+                    "The live ORK turn snapshot must count every S00 spearman.");
                 extras = Enemies.Skip(1).ToArray();
                 extraActors = extras.Select(enemy => enemy.GameObject).ToArray();
                 CollectionAssert.AreEquivalent(new[] { Hero }.Concat(Enemies), ORK.Game.Combatants.GetInBattle());

@@ -270,9 +270,15 @@ namespace Rpg.Tests.Editor
                 Assert.That(RpgUiLocalization.Language, Is.EqualTo(RpgUiLocalization.English),
                     "The opening input must not activate a newly opened modal.");
                 RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
-                pauseType.GetMethod("Refresh", BindingFlags.Instance | BindingFlags.NonPublic)
-                    .Invoke(view, null);
+                // The open pause view must react to the localization event itself;
+                // the test deliberately does not call its private Refresh method.
+                Text heading = (Text)pauseType.GetField("heading", BindingFlags.Instance | BindingFlags.NonPublic)
+                    .GetValue(view);
+                Text detail = (Text)pauseType.GetField("detail", BindingFlags.Instance | BindingFlags.NonPublic)
+                    .GetValue(view);
                 Assert.That(label.text, Is.EqualTo("语言：简体中文"));
+                Assert.That(heading.text, Is.EqualTo("已暂停"));
+                Assert.That(detail.text, Is.EqualTo("准备好后可以继续。"));
                 Assert.That(resumed, Is.Zero);
                 Assert.That(exited, Is.Zero);
             }
@@ -330,7 +336,7 @@ namespace Rpg.Tests.Editor
                     "pause-card-" + stage + "-" + suffix, w, h);
                 Capture("320x800-before", 320, 800);
                 layout.Invoke(view, new object[] { 0.4f });
-                Assert.That(fill.sizeDelta, Is.EqualTo(new Vector2(820f, 860f)));
+                Assert.That(fill.sizeDelta, Is.EqualTo(new Vector2(820f, 1300f)));
                 Assert.That(card.sizeDelta, Is.EqualTo(fill.sizeDelta + Vector2.one * 4f));
                 Assert.That(heading.fontSize, Is.GreaterThan(wideHeading));
                 Assert.That(detail.fontSize, Is.GreaterThan(wideDetail));
@@ -339,7 +345,9 @@ namespace Rpg.Tests.Editor
                 {
                     var rect = (RectTransform)button.transform;
                     var label = button.GetComponentInChildren<Text>();
-                    Assert.That(rect.rect.size, Is.EqualTo(new Vector2(700f, 80f)));
+                    Assert.That(rect.rect.width, Is.EqualTo(700f));
+                    Assert.That(rect.rect.height * (320f / 960f), Is.GreaterThanOrEqualTo(44f),
+                        button.name + " must present at least a 44-pixel touch height in the native phone frame.");
                     Assert.That(rect.anchoredPosition.y + rect.rect.height / 2f, Is.LessThan(priorBottom));
                     priorBottom = rect.anchoredPosition.y - rect.rect.height / 2f;
                     Assert.That(priorBottom, Is.GreaterThan(-fill.rect.height / 2f));
@@ -350,6 +358,8 @@ namespace Rpg.Tests.Editor
                 for (int i = 0; i < buttons.Length; i++)
                     Assert.That(buttons[i].FindSelectableOnDown(), Is.SameAs(buttons[(i + 1) % buttons.Length]));
                 Capture("320x800-readable", 320, 800);
+                Assert.That(card.rect.height, Is.LessThan(RpgUiTheme.LogicalCanvasSize(0.60f).y),
+                    "The tall pause card must still fit the shortest portrait layout that uses it.");
 
                 // Invoke the actual return/cancel controls after the opening debounce.
                 pauseType.GetField("openedFrame", instance).SetValue(view, Time.frameCount - 1);
@@ -363,7 +373,10 @@ namespace Rpg.Tests.Editor
                 Capture("320x800-confirm", 320, 800);
                 buttons[0].onClick.Invoke();
                 Assert.That(buttons[1].gameObject.activeSelf, Is.True);
-                Assert.That(((RectTransform)buttons[exitIndex].transform).anchoredPosition.y, Is.EqualTo(-378f));
+                var exitRow = (RectTransform)buttons[exitIndex].transform;
+                var languageRow = (RectTransform)buttons[exitIndex - 1].transform;
+                Assert.That(exitRow.anchoredPosition.y, Is.LessThan(languageRow.anchoredPosition.y - exitRow.rect.height),
+                    "Keep the return row below language with an actual gap after cancelling.");
                 Assert.That(resumed, Is.Zero);
                 layout.Invoke(view, new object[] { 16f / 9f });
                 Assert.That(card.sizeDelta, Is.EqualTo(wideCard));
