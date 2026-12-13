@@ -98,10 +98,11 @@
 
 ## DISPLAY-002 · 临潮等舞台场景的截图像素发软（2026-12-13）
 
-- 类型与状态。证据缺口，原因未查明；尚不能断定玩家屏幕上同样发软。
+- 类型与状态。证据缺口；目前的证据指向截图方法，不像玩家画面的问题。
 - 证据。[Run 49062004117](https://github.com/jinze909/rpg/actions/runs/49062004117)（`601e117b`）的 960×540 剧情截图里，按 3×3 像素块统计“块内颜色一致”的比例：M04 码头、M05 赤盐港、M06 矿营约 0.95–0.98（整数倍放大、边缘锐利）；走 `RpgStageWorld` 的临潮与 S00 场景只有 0.11–0.36（如 `m00-linchao-stage-overview`、`m02-linchao-expanded-*`、`s00-world-bridge-overview`），边缘出现 7 个屏幕像素的渐变，更接近双线性插值。两类截图走不同的截取路径：舞台场景用 `RpgFrameCapture.CaptureWorldWithCanvas`（停用 Pixel Perfect、直接按 3 倍正交尺寸渲染到 960×540 RT），M04–M06 用各自的 GameView 截取。贴图、图集和运行时切图都是 Point 过滤，管线 MSAA 关闭、渲染缩放 1。
+- 对照。同一次运行里，开着 Pixel Perfect 截取的舞台场景是锐利的：`RpgFrameCapture.CaptureWorldWithNativePixelCrop` 截的 M02 夜访齐雀 `m02-qi-que-night-native-landscape-640x360`（2 倍）按 2×2 块统计为 0.97，竖屏 `m02-qi-que-night-native-fill-320x800`（1 倍）为 0.98。所以发软多半出在 `CaptureWorldWithCanvas` 停用 Pixel Perfect 后的渲染，而不是舞台本身；临潮白天场景还没有开着 Pixel Perfect 的截图可对照。
 - 影响。如果玩家画面也是这样，临潮（M00–M02、M08）和 S00 的像素画会比 M04–M06 糊，违背 M8 像素风。
-- 下一步。由负责舞台的会话确认：在 `RpgStageWorld` 开着 Pixel Perfect 的真实 GameView 下截一张临潮图，用同一块统计比较；若只是截取路径造成，改截取方法并记下；若玩家画面也发软，从 2D 灯光贴图缩放和舞台镜头位置查起。`RpgStageWorld.cs`、`RpgStageWalk.cs` 当时由其他会话在改，本线程未动。
+- 下一步。给临潮白天场景补一张 `CaptureWorldWithNativePixelCrop` 截图确认；确认后改 `CaptureWorldWithCanvas`，让剧情截图和玩家看到的一样锐利，以免以后据此误判画质。`RpgStageWorld.cs`、`RpgStageWalk.cs` 当时由其他会话在改，本线程未动。
 
 ## STORY-VOICE-002 · 终章结算画面玩家看不到
 
