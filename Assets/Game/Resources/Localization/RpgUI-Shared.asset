@@ -5775,6 +5775,122 @@ MonoBehaviour:
     m_Key: rc03.baiji_mine.title.island
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955268774
+    m_Key: rc04.reef_listening.choice.fast
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268775
+    m_Key: rc04.reef_listening.choice.slow
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268776
+    m_Key: rc04.reef_listening.correction
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268777
+    m_Key: rc04.reef_listening.round.third
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268778
+    m_Key: rc04.reef_listening.round.second
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268779
+    m_Key: rc04.reef_listening.round.first
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268780
+    m_Key: rc04.reef_listening.choice.approach
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268781
+    m_Key: rc04.reef_listening.tide_found
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268782
+    m_Key: rc04.reef_listening.delivered
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268783
+    m_Key: rc04.reef_listening.resolved
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268784
+    m_Key: rc04.reef_listening.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268785
+    m_Key: rc04.reef_resolution.ending.roster
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268786
+    m_Key: rc04.reef_resolution.ending.lure
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268787
+    m_Key: rc04.reef_resolution.ending.beacon
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268788
+    m_Key: rc04.reef_resolution.ending.decoy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268789
+    m_Key: rc04.reef_resolution.ending.song
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268790
+    m_Key: rc04.reef_resolution.ending.moving
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268791
+    m_Key: rc04.reef_resolution.choice.beacon
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268792
+    m_Key: rc04.reef_resolution.choice.beacon_cost
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268793
+    m_Key: rc04.reef_resolution.choice.lure
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268794
+    m_Key: rc04.reef_resolution.choice.lure_cost
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268795
+    m_Key: rc04.reef_resolution.choice.decoy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268796
+    m_Key: rc04.reef_resolution.choice.song
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268797
+    m_Key: rc04.reef_resolution.reef.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268798
+    m_Key: rc04.reef_resolution.prep.decoy_ready
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268799
+    m_Key: rc04.reef_resolution.prep.decoy_verified
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268800
+    m_Key: rc04.reef_resolution.prep.song
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268801
+    m_Key: rc04.reef_resolution.no_tide
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268802
+    m_Key: rc04.reef_resolution.title
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

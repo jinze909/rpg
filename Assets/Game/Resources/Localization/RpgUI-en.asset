@@ -5778,6 +5778,122 @@ MonoBehaviour:
     m_Localized: "BAIJI ISLAND"
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955268774
+    m_Localized: "Steer for the instant reply"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268775
+    m_Localized: "Follow the slower voice"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268776
+    m_Localized: "The bow has barely swung that way when someone hauls it back. Too fast: that was the beast, answering before anyone could.\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268777
+    m_Localized: "The third time, two of the crew call each other by the pet names they use at home.\nThe fog calls them straight back, in the very same tone, so fond it makes your skin crawl.\nAt the stern, the fisherwoman grips the gunwale. On the boat that was lost, her son heard someone call him in a voice from home, and turned the helm toward the rocks.\nThere is one more sound in the fog, trailing behind, much slower."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268778
+    m_Localized: "You wait a while, then give a second shout.\nAgain the fog snatches it back in your own voice.\nThis time, two and a half beats later, an old, rasping cough comes from deep in the rocks, then a blurred echo."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268779
+    m_Localized: "At sea, on the edge of the reef. Fog pours over the bow, cold and wet and salty; one breath of it scrapes your throat. You can see nothing. There is only water slapping the hull and the faint surf on distant rocks.\nYou practiced listening to fog once before, in the outer harbor. This time it counts.\nYou give your first shout into the fog.\nAt once the fog shouts back, word for word, down to the crack in your voice at the end.\nMuch later, from the rocks, there seems to be something else: faint, and slow."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268780
+    m_Localized: "Fix the boat and the tide, then go in"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268781
+    m_Localized: "Long after the calls die away, a cough comes from the east, half a beat late.\nThree tries, and at last you can tell the living from the beast. That slow cough is to the east.\nAmong the eastern rocks there is a short tide window. The boat, the hands and a way out before the tide turns all have to be settled before you can go in.\nWhoever is on that reef is still out in the fog."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268782
+    m_Localized: "The bow swings east, lined up on the tide window."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268783
+    m_Localized: "Ding Yue's page is already written. The fog still sits on the sea to the southeast; there is no need to go back to that reef."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268784
+    m_Localized: "REPLIES IN THE SALT FOG"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268785
+    m_Localized: "\nYou open the roster. Ding Yue's page has one more line, in the fisherwoman's hand."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268786
+    m_Localized: "You set the decoy on a little raft and push it toward the far side of the reef. The voice in the fog goes after it, farther and farther away.\nDing Yue huddles in the hold, hugging his knees, looking back at the reef the whole way. The boat comes out of the fog; the sun hits him and he squints, as if he hasn't seen light this bright in years.\nThe reckoning with the fisherwoman isn't settled. That debt is still there."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268787
+    m_Localized: "The echo in the fog stays. A beacon goes up on the outer rocks, waiting for someone willing to keep it year after year.\nFrom now on the merchant ships go the long way around. Ding Yue still calls the names every night, and something in the fog still answers."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268788
+    m_Localized: "The decoy calls out into the fog, again and again; the beast goes after it, and the crew strike from behind the rocks. The beast is dead.\nDing Yue has lost the only thing that ever answered him. That night, for the first time, no one calls names from the reef."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268789
+    m_Localized: "A Yuan stands in the bow and sings, every verse different. The beast can't copy it, loses its mark, and the crew strike. The beast is dead.\nDing Yue has lost the only thing that ever answered him.\nA Yuan says nothing on the way back until the shore is close.\nA Yuan: \"I don't think I'll dare sing in fog again.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268790
+    m_Localized: "The tide is rising, and the boat is already moving."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268791
+    m_Localized: "Set a beacon"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268792
+    m_Localized: "the ships go around"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268793
+    m_Localized: "Lure it off; take Ding Yue ashore"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268794
+    m_Localized: "her claim still open"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268795
+    m_Localized: "Decoy and ambush; kill it"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268796
+    m_Localized: "A Yuan's song throws it off; kill it"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268797
+    m_Localized: "The reef. Following that half-beat-late echo, you make the tide window and run up on a lone rock. It is glossy black and crusted with shells, and they grind against the hull.\nIn a cave there is a living man. His name is Ding Yue, a Yan. Ten years ago he was forced to pilot for a Seran merchant ship; since the wreck he has been stranded here, living on rain caught in a cleft, shellfish at low tide and a few stray fish. The shells at the cave mouth are piled higher than a man.\nFor ten years he has called the names of his dead crew into the salt fog, every night. A voice mimic learned his voice, and began to use it to lure boats.\nYou ask whether he knows that thing has used his voice to wreck three boats. He keeps his head down a long time before he speaks, his voice in shreds.\nDing Yue: \"I never meant to lure them. I was only afraid the fog would forget their names.\"\nThe fisherwoman pushes past you and points at him, sobbing.\nThe fisherwoman: \"My son was called out there. He heard someone call his name, and he answered. He was nineteen. The boat broke on the rocks and we never even found all of him!\"\nDing Yue doesn't flinch. He kneels on the pile of shells and says nothing.\nWhoever holds the helm looks out at the fog and does the sums: leave the beast, and every merchant ship crossing the strait swings thirty li out to sea; kill it outright, and someone has to break its trick of copying voices.\nThe tide is rising. Kill the beast, and Ding Yue loses the only thing that ever answered him. Take him ashore, and there is still the fisherwoman's reckoning. Spare it and set a beacon, and someone must keep it every year while the ships go around."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268798
+    m_Localized: "\nThe decoy is in the water, and the crew who agreed to fight lie in wait behind the rocks for the voice to follow it."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268799
+    m_Localized: "\nThe decoy calls out into the fog, again and again, and the beast goes after it. The crew waiting behind the rocks strike, and the voice in the fog breaks off."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268800
+    m_Localized: "\nA Yuan is already standing in the bow, singing, and every verse is different. The voice in the fog can't keep up, and starts to falter."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268801
+    m_Localized: "Salt fog smothers the edge of the reef, and nothing is clear. First you have to tell which voice out there is alive; where Ding Yue is, nobody can say yet."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268802
+    m_Localized: "DING YUE AND THE VOICE MIMIC"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

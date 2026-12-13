@@ -381,5 +381,18 @@ class InventoryTest(unittest.TestCase):
                  if inv.LITERAL.search(line) and not line.strip().startswith("//")]
         self.assertEqual(found, ['}, "Chairman Luo", "罗会长", "Lan Ruo", "蓝箬", "Old miner", "老矿工");'])
 
+    def test_rc04_reef_views_keep_only_speaker_tokens_inline(self):
+        # RC-04 copy lives in tools/localization/strings/rc04_reef.json.
+        # The pagers' speaker tokens stay inline because they match names inside the beats.
+        expected = {
+            "RC04ReefListeningView.cs": ['}, "The fisherwoman", "渔婆");'],
+            "RC04ReefResolutionView.cs": ['}, "Ding Yue", "丁岳", "The fisherwoman", "渔婆", "A Yuan", "阿鸢");'],
+        }
+        for name, lines in expected.items():
+            path = inv.ROOT / "Assets/Game/Runtime/Story/Regional/RC04" / name
+            found = [line.strip() for line in path.read_text(encoding="utf-8").splitlines()
+                     if inv.LITERAL.search(line) and not line.strip().startswith("//")]
+            self.assertEqual(found, lines, name)
+
 if __name__ == "__main__":
     unittest.main()
