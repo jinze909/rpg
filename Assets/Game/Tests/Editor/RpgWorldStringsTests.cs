@@ -229,6 +229,10 @@ namespace Rpg.Tests.Editor
             "m02.qi_que_night.action.look_at_chart",
             "m02.qi_que_night.action.take_cake",
             "m02.qi_que_night.action.say_goodnight",
+            "m02.harbor_visit.clue.clean_cable_cut",
+            "m02.harbor_visit.clue.ferryman_log",
+            "m02.harbor_visit.clue.third_bell_signal",
+            "m02.harbor_visit.clue.war_report_draft",
         };
 
         [Test]

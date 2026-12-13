@@ -2243,14 +2243,30 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267891
-    m_Localized: "去码头找祁雀；要看账册或出发，回姜婶家院门。"
+    m_Localized: "断缆切口"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267892
-    m_Localized: "祁雀的货栈。按 {0}／手柄 A 进去排床位表。"
+    m_Localized: "守桥旧记录"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267893
+    m_Localized: "三声钟信号"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267894
+    m_Localized: "战报草稿"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267895
+    m_Localized: "去码头找祁雀；要看账册或出发，回姜婶家院门。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267896
+    m_Localized: "祁雀的货栈。按 {0}／手柄 A 进去排床位表。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267897
     m_Localized: "姜婶家院门。按 {0}／手柄 A 翻开名册，也可以从那里出发。"
     m_Metadata:
       m_Items: []

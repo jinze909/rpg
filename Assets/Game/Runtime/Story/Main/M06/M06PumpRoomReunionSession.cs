@@ -343,8 +343,8 @@ namespace Rpg.Runtime
                         zh ? "让出运费" : "freight lost", zh);
                 case M06RescuePlan.MinerShutdown:
                     return RpgChoiceConsequences.Label(
-                        zh ? "先撤五百人，停泵三小时" : "Shut the pump 3 hours",
-                        zh ? "检修费" : "500 move up", zh);
+                        zh ? "先撤五百人，停泵三小时" : "Move 500 up; stop pump 3h",
+                        zh ? "检修费" : "repair costs", zh);
                 case M06RescuePlan.ForceBreakout:
                     return RpgChoiceConsequences.Label(
                         zh ? "武装夺栈桥" : "Seize the pier",

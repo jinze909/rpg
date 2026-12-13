@@ -372,7 +372,8 @@ namespace Rpg.Tests.Editor
             {
                 RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                 var session = new M13DepartureRiskSession();
-                view = new M13DepartureRiskView(root.transform, session, _ => { });
+                view = new M13DepartureRiskView(root.transform, session, _ => { },
+                    onPreparationVerificationRequested: () => session.TryConfirmSafetyPreparation(true));
                 Assert.That(view.AcceptRiskConsentButton.gameObject.activeSelf, Is.False);
 
                 session.DeliverQiQueWarning();
@@ -474,7 +475,7 @@ namespace Rpg.Tests.Editor
                 {
                     saves++;
                     Assert.That(session.TryConfirmDeparture(route, read, write), Is.True);
-                });
+                }, onPreparationVerificationRequested: () => session.TryConfirmSafetyPreparation(true));
 
                 view.CompletePrepButton.onClick.Invoke();
                 Assert.That(view.RouteCButton.interactable, Is.True);
@@ -513,7 +514,7 @@ namespace Rpg.Tests.Editor
                 {
                     saves++;
                     Assert.That(session.TryConfirmDeparture(route, read, write), Is.True);
-                });
+                }, onPreparationVerificationRequested: () => session.TryConfirmSafetyPreparation(true));
                 var group = view.Panel.gameObject.AddComponent<CanvasGroup>();
                 group.interactable = false;
                 Assert.That(view.CompletePrepButton.IsInteractable(), Is.False);
@@ -1056,8 +1057,10 @@ namespace Rpg.Tests.Editor
                 CompanionLines other = lines == Zh ? En : Zh;
 
                 // Any choice: the summary shows only this answer, in either language.
-                var view = new M13DepartureRiskView(root.transform, new M13DepartureRiskSession(),
-                    _ => { }, Everyone(M09RuiyaOutcome.Rescued));
+                var answerSession = new M13DepartureRiskSession();
+                var view = new M13DepartureRiskView(root.transform, answerSession,
+                    _ => { }, Everyone(M09RuiyaOutcome.Rescued),
+                    () => answerSession.TryConfirmSafetyPreparation(true));
                 views.Add(view);
                 foreach (string token in lines.OpeningTokens)
                     StringAssert.Contains(token, view.Summary.text);

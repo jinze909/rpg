@@ -2247,14 +2247,30 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267891
-    m_Localized: "Find Qi Que on the quay, or head back to Jiang Shen's gate for the ledger and the road out."
+    m_Localized: "Cut mooring cable"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267892
-    m_Localized: "Qi Que's warehouse. Press {0} / Pad A to go in to the berth table."
+    m_Localized: "Old bridge log"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267893
+    m_Localized: "Third-bell signal"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267894
+    m_Localized: "War report draft"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267895
+    m_Localized: "Find Qi Que on the quay, or head back to Jiang Shen's gate for the ledger and the road out."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267896
+    m_Localized: "Qi Que's warehouse. Press {0} / Pad A to go in to the berth table."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267897
     m_Localized: "Jiang Shen's gate. Press {0} / Pad A to open the ledger; you can set out from there."
     m_Metadata:
       m_Items: []

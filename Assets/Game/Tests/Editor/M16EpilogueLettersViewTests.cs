@@ -64,9 +64,7 @@ namespace Rpg.Tests.Editor
             Assert.That(M08WorkshopDepositFacts.TryConfirm(winch, read, write), Is.True);
             Assert.That(M08FirstWorldNoticeFacts.TryRecord(true, read, write), Is.True);
 
-            Assert.That(RC01ChenYanFacts.TryRecord(new RC01ChenYanRecord(
-                RC01FerryClues.All, RC01TalkOrder.LinSuFirst,
-                chenYanOutcome, true), read, write), Is.True);
+            RC01TestFacts.SeedCompleted(read, write, chenYanOutcome);
             if (borrowedName.HasValue)
             {
                 bool adoption = borrowedName.Value == RC02Resolution.AdoptAsShiLeng;

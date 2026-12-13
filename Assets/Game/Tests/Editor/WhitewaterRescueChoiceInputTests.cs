@@ -872,6 +872,19 @@ namespace Rpg.Tests.Editor
                 stage.Begin(() => exits++);
                 yield return null;
                 FindButton(stage, "S00 choice 0").onClick.Invoke();
+                Assert.That(stage.Phase, Is.EqualTo(1));
+                string wrenchPrompt = stage.CurrentInstructions;
+                Assert.That(wrenchPrompt, Is.EqualTo(RpgUiLocalization.Get("s00.wrench.prompt",
+                    RpgUiLocalization.English)));
+                Vector2 beforeLocaleChange = stage.WalkerPosition;
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                Assert.That(stage.CurrentInstructions, Is.EqualTo(RpgUiLocalization.Get("s00.wrench.prompt",
+                    RpgUiLocalization.Chinese)).And.Not.EqualTo(wrenchPrompt));
+                Assert.That(stage.Phase, Is.EqualTo(1));
+                Assert.That(stage.WalkerPosition, Is.EqualTo(beforeLocaleChange));
+                Assert.That(exits, Is.Zero);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                Assert.That(stage.CurrentInstructions, Is.EqualTo(wrenchPrompt));
                 FindButton(stage, "S00 choice 0").onClick.Invoke();
                 Assert.That(stage.Phase, Is.EqualTo(1));
                 Assert.That(stage.CurrentInstructions, Does.Contain("pause"));

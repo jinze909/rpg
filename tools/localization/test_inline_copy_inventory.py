@@ -109,5 +109,12 @@ class InventoryTest(unittest.TestCase):
         self.assertEqual(len(found["M02QiQueNightView.cs"]), 1, found)
         self.assertIn('"Qi Que", "祁雀"', found["M02QiQueNightView.cs"][0])
 
+    def test_m02_harbor_visit_has_no_inline_copy(self):
+        # The evidence toast labels live in tools/localization/strings/m02_harbor_visit.json.
+        path = inv.ROOT / "Assets/Game/Runtime/Story/Main/M02/M02HarborVisit.cs"
+        found = [line.strip() for line in path.read_text(encoding="utf-8").splitlines()
+                 if inv.LITERAL.search(line) and not line.strip().startswith("//")]
+        self.assertEqual(found, [])
+
 if __name__ == "__main__":
     unittest.main()

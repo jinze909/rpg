@@ -292,6 +292,14 @@ namespace Rpg.Tests.Editor
                 AssertNativePortraitRender(canvas, planButtons, choiceLabels, exactTwoLineButtons: planButtons);
                 RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "m06-reunion-portrait-plans" + suffix, 320, 800);
 
+                // The safe order must be visible with the default, action-only setting.
+                RpgChoiceConsequences.Set(false);
+                Assert.That(planButtons[2].GetComponentInChildren<Text>().text, Is.EqualTo(
+                    chinese ? "先撤五百人，停泵三小时" : "Move 500 up; stop pump 3h"));
+                AssertNativePortraitRender(canvas, planButtons, choiceLabels);
+                RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "m06-reunion-portrait-plans-default" + suffix, 320, 800);
+                RpgChoiceConsequences.Set(true);
+
                 // Restore 16:9 legacy geometry and verify all exact legacy metrics.
                 view.LayoutForViewportAspect(16f / 9f);
                 Assert.That(view.Panel.sizeDelta, Is.EqualTo(new Vector2(904f, 244f)));
@@ -466,14 +474,14 @@ namespace Rpg.Tests.Editor
                     RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                     Assert.That(Label(0).text, Is.EqualTo("Legal release via Yi Lei"));
                     Assert.That(Label(1).text, Is.EqualTo("Hide them in salt crates"));
-                    Assert.That(Label(2).text, Is.EqualTo("Shut the pump 3 hours"));
+                    Assert.That(Label(2).text, Is.EqualTo("Move 500 up; stop pump 3h"));
                     Assert.That(Label(3).text, Is.EqualTo("Seize the pier"));
 
                     // Toggle on in portrait: splits cleanly onto two lines at the consequence parenthetical.
                     RpgChoiceConsequences.Set(true);
                     Assert.That(Label(0).text, Is.EqualTo("Legal release via Yi Lei\n(slow, costly)"));
                     Assert.That(Label(1).text, Is.EqualTo("Hide them in salt crates\n(freight lost)"));
-                    Assert.That(Label(2).text, Is.EqualTo("Shut the pump 3 hours\n(500 move up)"));
+                    Assert.That(Label(2).text, Is.EqualTo("Move 500 up; stop pump 3h\n(repair costs)"));
                     Assert.That(Label(3).text, Is.EqualTo("Seize the pier\n(wreckage, wounded)"));
 
                     RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
