@@ -111,10 +111,9 @@ namespace Rpg.Tests.Editor
 
         // ---- Real ORK -------------------------------------------------------
 
-        private static IEnumerator EnterBootstrap()
+        private static IEnumerator WaitForFrameworks()
         {
-            EditorSceneManager.OpenScene("Assets/Game/Scenes/Bootstrap.unity", OpenSceneMode.Single);
-            yield return new EnterPlayMode(expectDomainReload: true);
+            Assert.That(EditorApplication.isPlaying, Is.True, "Enter Play Mode from the test method itself.");
             double deadline = EditorApplication.timeSinceStartup + 30;
             while ((!Maki.Initialized || !ORK.Initialized) && EditorApplication.timeSinceStartup < deadline)
                 yield return null;
@@ -205,7 +204,11 @@ namespace Rpg.Tests.Editor
         [UnityTest]
         public IEnumerator GuardingTheSaltIsAnOrkFightThatOnlyRecordsTheSkirmish()
         {
-            yield return EnterBootstrap();
+            // Enter Play Mode from the test method itself: a domain reload
+            // does not resume an EnterPlayMode yielded from a nested iterator.
+            EditorSceneManager.OpenScene("Assets/Game/Scenes/Bootstrap.unity", OpenSceneMode.Single);
+            yield return new EnterPlayMode(expectDomainReload: true);
+            yield return WaitForFrameworks();
             var root = new GameObject("RC05 skirmish ORK");
             var values = new Dictionary<string, int>();
             string language = RpgUiLocalization.Language;
@@ -265,7 +268,11 @@ namespace Rpg.Tests.Editor
         [UnityTest]
         public IEnumerator ALostFightRetriesFromItsOpeningAndLeavingRestoresTheParty()
         {
-            yield return EnterBootstrap();
+            // Enter Play Mode from the test method itself: a domain reload
+            // does not resume an EnterPlayMode yielded from a nested iterator.
+            EditorSceneManager.OpenScene("Assets/Game/Scenes/Bootstrap.unity", OpenSceneMode.Single);
+            yield return new EnterPlayMode(expectDomainReload: true);
+            yield return WaitForFrameworks();
             var root = new GameObject("RC05 skirmish ORK retry");
             var values = new Dictionary<string, int>();
             string language = RpgUiLocalization.Language;
