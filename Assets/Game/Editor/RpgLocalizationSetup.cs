@@ -657,6 +657,18 @@ namespace Rpg.Editor
             ("m04.departure.blocker.not_enough_berths", "Not enough verified berths", "已核实铺位不足"),
             ("m04.departure.blocker.no_official_stamp", "Official passage lacks a valid stamp", "官方航路缺少有效的登记批准"),
             ("m04.departure.blocker.no_escort_flag", "Lu Jun's public escort flag is not accepted", "陆钧的公开护航旗尚未确认"),
+            ("m04.cast_off.title", "LINCHAO · CAST OFF", "临潮港 · 松缆拔锚"),
+            ("m04.cast_off.action.continue", "Continue into the fog", "继续听雾航程"),
+            ("m04.cast_off.action.cast_off", "Cast off now", "松缆，正式出航"),
+            ("m04.cast_off.route_line", "This voyage: {0}.\n", "本趟航路：{0}。\n"),
+            ("m04.cast_off.sailed", "A deckhand slips the last line and tosses it aboard. The end bounces on the planks, and without thinking you look down at it. Untied, not cut.\nThe sail goes up; the ship has left the dock and slides into the fog. The quay and the monument are gone.", "船工解开最后一根缆，扔上甲板。缆头在木板上弹了一下，你下意识地低头看了一眼它的断口。是解开的，不是断的。\n船帆升起，船已离岸，驶进茫茫雾海。码头和石碑都看不见了。"),
+            ("m04.cast_off.awaiting", "Checked and counted: {0} crew, {1} berths, {2} kept for the people you're going to fetch.\nThe ship is still at the dock. A deckhand holds the last line, waiting for your nod.", "领航船都点过了：船员 {0} 人，可用铺位 {1} 个，给要接的人留出 {2} 个。\n船还拴在码头上。船工攥着最后一根缆，等你点头。"),
+            ("m04.cast_off.no_manifest", "There is no verified hull or landing plan yet. Nobody casts off on a promise; the lines stay on the piles.", "船还没点过，船体和接应都没人核实。凭一句答应，缆绳松不得。"),
+            ("m04.cast_off.route.lu_jun_escort", "Lu Jun escort", "陆钧护航"),
+            ("m04.cast_off.route.qi_que_merchant", "Qi Que merchant route", "祁雀商路"),
+            ("m04.cast_off.route.han_qiao_official", "Han Qiao official ship", "韩峤官船"),
+            ("m04.cast_off.route.mixed_official", "Mixed convoy (official)", "官船混合航路"),
+            ("m04.cast_off.route.mixed_civilian", "Mixed convoy (civilian)", "民船混合航路"),
         };
 
         public static void Prepare()

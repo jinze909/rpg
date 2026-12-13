@@ -181,7 +181,7 @@ namespace Rpg.Runtime
             bool zh = RpgUiLocalization.Language == RpgUiLocalization.Chinese;
             Font font = RpgUiLocalization.ResolveUiTextFont();
             heading.font = details.font = actionLabel.font = font;
-            heading.text = zh ? "临潮港 · 松缆拔锚" : "LINCHAO · CAST OFF";
+            heading.text = RpgUiLocalization.Get("m04.cast_off.title");
 
             bool ready = TryReadStatus(out M04DepartureRecord? manifest,
                 out bool sailed);
@@ -192,8 +192,8 @@ namespace Rpg.Runtime
             if (pager != null)
                 pager.Sync();
             actionLabel.text = sailed
-                ? (zh ? "继续听雾航程" : "Continue into the fog")
-                : (zh ? "松缆，正式出航" : "Cast off now");
+                ? RpgUiLocalization.Get("m04.cast_off.action.continue")
+                : RpgUiLocalization.Get("m04.cast_off.action.cast_off");
             castOffButton.gameObject.SetActive(!completed);
             castOffButton.interactable = !completed && !transitioning && ready;
             Button focus = ReadingFocus(castOffButton.interactable ? castOffButton : null);
@@ -313,33 +313,25 @@ namespace Rpg.Runtime
 
     public static class M04CastOffCopy
     {
+        // M9: copy lives in tools/localization/strings/m04_cast_off.json and the saved
+        // "Rpg UI" tables. Callers pass the language so tests can read either one.
+        private static string Copy(string key, bool chinese) =>
+            RpgUiLocalization.Get(key, chinese ? RpgUiLocalization.Chinese : RpgUiLocalization.English);
+
         public static string Describe(M04DepartureRecord? manifest,
             bool sailed, bool zh)
         {
             if (!manifest.HasValue)
-                return zh
-                    ? "船还没点过，船体和接应都没人核实。凭一句答应，缆绳松不得。"
-                    : "There is no verified hull or landing plan yet. Nobody casts off on a promise; the lines stay on the piles.";
+                return Copy("m04.cast_off.no_manifest", zh);
 
             M04DepartureRecord m = manifest.Value;
             // Show the already-confirmed route at the irreversible cast-off
             // decision. Never derive this label from an unverified choice.
-            string routeLine = zh
-                ? "本趟航路：" + RouteName(m.Route, true) + "。\n"
-                : "This voyage: " + RouteName(m.Route, false) + ".\n";
+            string routeLine = string.Format(Copy("m04.cast_off.route_line", zh), RouteName(m.Route, zh));
             if (sailed)
-                return zh
-                    ? routeLine + "船工解开最后一根缆，扔上甲板。缆头在木板上弹了一下，你下意识地低头看了一眼它的断口。是解开的，不是断的。\n船帆升起，船已离岸，驶进茫茫雾海。码头和石碑都看不见了。"
-                    : routeLine + "A deckhand slips the last line and tosses it aboard. The end bounces on the planks, and without thinking you look down at it. Untied, not cut.\nThe sail goes up; the ship has left the dock and slides into the fog. The quay and the monument are gone.";
-            if (zh)
-                return routeLine + "领航船都点过了：船员 " + m.AssignedCrew +
-                    " 人，可用铺位 " + m.AvailableBerths +
-                    " 个，给要接的人留出 " + m.ReturneesToBook +
-                    " 个。\n船还拴在码头上。船工攥着最后一根缆，等你点头。";
-            return routeLine + "Checked and counted: " + m.AssignedCrew +
-                " crew, " + m.AvailableBerths +
-                " berths, " + m.ReturneesToBook +
-                " kept for the people you're going to fetch.\nThe ship is still at the dock. A deckhand holds the last line, waiting for your nod.";
+                return routeLine + Copy("m04.cast_off.sailed", zh);
+            return routeLine + string.Format(Copy("m04.cast_off.awaiting", zh),
+                m.AssignedCrew, m.AvailableBerths, m.ReturneesToBook);
         }
 
         private static string RouteName(M03VoyageChoice route, bool zh)
@@ -347,15 +339,15 @@ namespace Rpg.Runtime
             switch (route)
             {
                 case M03VoyageChoice.LuJunEscort:
-                    return zh ? "陆钧护航" : "Lu Jun escort";
+                    return Copy("m04.cast_off.route.lu_jun_escort", zh);
                 case M03VoyageChoice.QiQueMerchant:
-                    return zh ? "祁雀商路" : "Qi Que merchant route";
+                    return Copy("m04.cast_off.route.qi_que_merchant", zh);
                 case M03VoyageChoice.HanQiaoOfficial:
-                    return zh ? "韩峤官船" : "Han Qiao official ship";
+                    return Copy("m04.cast_off.route.han_qiao_official", zh);
                 case M03VoyageChoice.MixedWithOfficial:
-                    return zh ? "官船混合航路" : "Mixed convoy (official)";
+                    return Copy("m04.cast_off.route.mixed_official", zh);
                 case M03VoyageChoice.MixedWithCivilian:
-                    return zh ? "民船混合航路" : "Mixed convoy (civilian)";
+                    return Copy("m04.cast_off.route.mixed_civilian", zh);
                 default:
                     throw new ArgumentOutOfRangeException(nameof(route));
             }
