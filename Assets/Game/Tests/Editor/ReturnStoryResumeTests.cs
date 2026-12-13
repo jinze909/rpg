@@ -311,8 +311,15 @@ namespace Rpg.Tests.Editor
                 Assert.That(view.Session.VoyagePage, Is.EqualTo(M07ReturnVoyagePage.CastOff));
                 Assert.That(view.VoyageSea, Is.Not.Null, "The voyage is shown on the sea card from its first page.");
 
+                Assert.That(view.Session.DockCapacity.IsKnown, Is.True);
+                Assert.That(view.Session.DockCapacity.BerthShortfall, Is.Zero);
+                Assert.That(view.Session.HasVerifiedNextBoatWaiters, Is.False,
+                    "The saved total of boarded miners is not a verified shortfall.");
                 RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
-                Assert.That(view.Body.text, Does.Contain("下一班我来接"));
+                Assert.That(view.Body.text, Does.Not.Contain("下一班我来接"));
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                Assert.That(view.Body.text, Does.Not.Contain("I'll come back for you on the next run."));
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                 SailToRoster(view);
                 string zh = view.Body.text;
                 Assert.That(zh, Does.Contain("这一班 240 人离岛，记作在途。"));

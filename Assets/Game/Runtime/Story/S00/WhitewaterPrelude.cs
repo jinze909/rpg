@@ -237,14 +237,14 @@ namespace Rpg.Runtime
         private void OnEnable()
         {
             InputSystem.onActionChange += OnStationActionChanged;
-            RpgUiLocalization.Changed += RefreshCompletedReplayLabel;
+            RpgUiLocalization.Changed += RefreshStageLanguage;
             stationBindingsDirty = true;
         }
 
         private void OnDisable()
         {
             InputSystem.onActionChange -= OnStationActionChanged;
-            RpgUiLocalization.Changed -= RefreshCompletedReplayLabel;
+            RpgUiLocalization.Changed -= RefreshStageLanguage;
         }
 
         private const float ChoiceColumnX = 300f;
@@ -409,13 +409,13 @@ namespace Rpg.Runtime
                     clampKnocks == 1 ? art?.ShenLiBridgeWrench : art?.ShenLiTurnClamp);
                 if (clampKnocks == 1)
                 {
-                    narration.text = Copy("s00.clamp.first_knock");
+                    SetNarrationCopy("s00.clamp.first_knock");
                     instructions.text = Copy("s00.clamp.second_prompt");
                     return;
                 }
                 phase = 2;
                 RpgInputAdapter.SetUiContext();
-                narration.text = Copy("s00.clamp.loosened");
+                SetNarrationCopy("s00.clamp.loosened");
                 instructions.text = Copy("s00.clamp.choose_prompt");
                 ShowChoiceKeys("s00.clamp.choice.plate", "s00.clamp.choice.wedge",
                     "s00.clamp.choice.demo");
@@ -452,6 +452,7 @@ namespace Rpg.Runtime
             repairPause.Dispose();
             repairPause = null;
             repairPauseClosedFrame = Time.frameCount;
+            ApplyNarrationLanguage();
             RpgInputAdapter.SetGameplayContext();
         }
 

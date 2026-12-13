@@ -72,6 +72,12 @@ namespace Rpg.Runtime
         public bool AYuanAboard { get; }
         /// <summary>Aggregate spare berths verified by the M04 manifest and M05 landing; default means unknown.</summary>
         public M07AggregateDockCapacity DockCapacity { get; private set; }
+        /// <summary>
+        /// A next-run promise is justified only by a verified M04/M05 berth
+        /// shortfall. Unknown legacy records and previews never invent waiters.
+        /// </summary>
+        public bool HasVerifiedNextBoatWaiters =>
+            DockCapacity.IsKnown && DockCapacity.BerthShortfall > 0;
         public M07ReturnVoyageOutcome? ReturnVoyageOutcome { get; private set; }
 
         public M07ExtractionNightSession(M06ReunionRecord m06Record)

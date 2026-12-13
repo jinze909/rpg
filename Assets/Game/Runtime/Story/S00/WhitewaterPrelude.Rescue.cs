@@ -34,7 +34,7 @@ namespace Rpg.Runtime
         private void ShowRescueChoices()
         {
             RpgInputAdapter.SetUiContext();
-            narration.text = Copy("s00.rescue.splash");
+            SetNarrationCopy("s00.rescue.splash");
             instructions.text = Copy("s00.rescue.choose_prompt");
             ShowChoiceKeys("s00.rescue.choice.self", "s00.rescue.choice.shen_li",
                 "s00.rescue.choice.soldiers");
@@ -97,7 +97,7 @@ namespace Rpg.Runtime
             else
                 soldierRescueHelper.gameObject.SetActive(false);
             RpgInputAdapter.SetUiContext();
-            narration.text = Copy(
+            SetNarrationCopy(
                 rescueMethod == 0
                     ? "s00.rescue.done.self"
                     : rescueMethod == 1
@@ -162,7 +162,7 @@ namespace Rpg.Runtime
             evacuee.gameObject.SetActive(true);
             evacueeSafeLine.gameObject.SetActive(true);
             RpgInputAdapter.SetGameplayContext();
-            narration.text = Copy("s00.evac.cook_collapses");
+            SetNarrationCopy("s00.evac.cook_collapses");
             instructions.text = Copy("s00.evac.intro_prompt");
         }
 

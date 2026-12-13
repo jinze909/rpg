@@ -26,7 +26,7 @@ namespace Rpg.Runtime
         private readonly Text _headerText;
         private readonly Text _statusBannerText;
         private readonly Button _campRestButton;
-        private readonly Font _font;
+        private readonly Button _closeButton;
         private readonly List<GameObject> _spawnedRows = new List<GameObject>();
         private readonly Dictionary<RpgWorldMapId, Button> _travelButtons = new Dictionary<RpgWorldMapId, Button>();
         private RpgMapWorldAtlasSummary _lastAtlasSummary;
@@ -38,6 +38,7 @@ namespace Rpg.Runtime
         private RpgLiveInnRestRecoveryZzzOverhaul _restEffect;
         private GameObject _focusBeforeOpen;
         private bool _visible;
+        private bool _closeRequested;
         private bool _disposed;
 
         public bool IsVisible => !IsDisposed && _visible;
@@ -62,7 +63,6 @@ namespace Rpg.Runtime
             _bootstrapper = bootstrapper ?? throw new ArgumentNullException(nameof(bootstrapper));
             _campHaven = campHaven ?? _bootstrapper.CreateCampHavenService();
             _saveSlotManager = saveSlotManager ?? new RpgMapSaveSlotManager();
-            _font = ResolveUiFont();
 
             _rootObject = new GameObject("MapAtlasHudPanel", typeof(RectTransform), typeof(Canvas));
             if (parent != null)
@@ -90,7 +90,7 @@ namespace Rpg.Runtime
                 panel.transform,
                 "HeaderLabel",
                 new Vector2(0.04f, 0.86f), new Vector2(0.68f, 0.96f),
-                _font, 18, TextAnchor.MiddleLeft,
+                18, TextAnchor.MiddleLeft,
                 new Color(0.98f, 0.90f, 0.66f, 1f));
 
             _campRestButton = CreateActionButton(
@@ -98,15 +98,21 @@ namespace Rpg.Runtime
                 "CampRestButton",
                 new Vector2(0.70f, 0.86f), new Vector2(0.96f, 0.96f),
                 "营地休整并存档",
-                _font,
                 true,
                 HandleCampRestClicked);
+
+            // Only portrait needs a dedicated touch target; leave the wide layout unchanged.
+            _closeButton = CreateActionButton(panel.transform, "AtlasCloseButton",
+                new Vector2(0.68f, 0.800f), new Vector2(0.96f, 0.892f),
+                RpgUiLocalization.Get("action.back"), true, () => _closeRequested = true);
+            SetTextFontSize(_closeButton.GetComponentInChildren<Text>(), 36);
+            _closeButton.gameObject.SetActive(false);
 
             _statusBannerText = CreateText(
                 panel.transform,
                 "StatusBannerLabel",
                 new Vector2(0.04f, 0.75f), new Vector2(0.96f, 0.84f),
-                _font, 16, TextAnchor.MiddleLeft,
+                16, TextAnchor.MiddleLeft,
                 new Color(0.84f, 0.90f, 0.94f, 1f));
 
             var rowsGo = new GameObject("RegionRows", typeof(RectTransform));
@@ -132,7 +138,10 @@ namespace Rpg.Runtime
 
             var system = EventSystem.current;
             if (!_visible)
+            {
+                _closeRequested = false;
                 _focusBeforeOpen = system != null ? system.currentSelectedGameObject : null;
+            }
             _visible = true;
             _rootObject.SetActive(true);
             if (Application.isPlaying)
@@ -157,22 +166,30 @@ namespace Rpg.Runtime
             if (_portrait == portrait)
                 return;
             _portrait = portrait;
+            var system = EventSystem.current;
+            bool wasCloseFocused = !portrait && system != null &&
+                system.currentSelectedGameObject == _closeButton.gameObject;
+            _closeButton.gameObject.SetActive(portrait);
+            if (!portrait)
+                _closeRequested = false;
 
             _modalRect.sizeDelta = new Vector2(900f, portrait ? 1500f : 510f);
             SetLayout(_headerText.rectTransform, 0.04f, portrait ? 0.895f : 0.86f,
                 portrait ? 0.96f : 0.68f, 0.96f);
-            _headerText.fontSize = portrait ? 40 : 18;
+            SetTextFontSize(_headerText, portrait ? 40 : 18);
 
             SetLayout((RectTransform)_campRestButton.transform, portrait ? 0.04f : 0.70f,
                 portrait ? 0.800f : 0.86f, portrait ? 0.65f : 0.96f, portrait ? 0.892f : 0.96f);
-            _campRestButton.GetComponentInChildren<Text>().fontSize = portrait ? 36 : 16;
+            SetTextFontSize(_campRestButton.GetComponentInChildren<Text>(), portrait ? 36 : 16);
             SetLayout(_statusBannerText.rectTransform, 0.04f, portrait ? 0.705f : 0.75f,
                 0.96f, portrait ? 0.795f : 0.84f);
-            _statusBannerText.fontSize = portrait ? 36 : 16;
+            SetTextFontSize(_statusBannerText, portrait ? 36 : 16);
             SetLayout((RectTransform)_rowContainer, 0.04f, portrait ? 0.025f : 0.06f,
                 0.96f, portrait ? 0.695f : 0.72f);
             for (int i = 0; i < _spawnedRows.Count; i++)
                 LayoutRegionRow(_spawnedRows[i], i, portrait);
+            if (wasCloseFocused)
+                FocusAvailableAction(system, null, false);
         }
 
         private void RefreshLiveViewport()
@@ -193,6 +210,14 @@ namespace Rpg.Runtime
             rect.offsetMin = rect.offsetMax = Vector2.zero;
         }
 
+        private static void SetTextFontSize(Text label, int fontSize)
+        {
+            if (label == null)
+                return;
+            label.fontSize = fontSize;
+            label.resizeTextMaxSize = fontSize;
+        }
+
         private static void LayoutRegionRow(GameObject row, int index, bool portrait)
         {
             var rect = (RectTransform)row.transform;
@@ -200,12 +225,26 @@ namespace Rpg.Runtime
             float spacing = portrait ? 16f : 8f;
             rect.anchoredPosition = new Vector2(0f, -index * (height + spacing));
             rect.sizeDelta = new Vector2(0f, height);
-            var caption = row.transform.Find("Label").GetComponent<Text>();
-            SetLayout(caption.rectTransform, 0.02f, 0.08f, portrait ? 0.62f : 0.72f, 0.92f);
-            caption.fontSize = portrait ? 36 : 16;
+
+            var title = row.transform.Find("Title").GetComponent<Text>();
+            SetLayout(title.rectTransform, 0.02f, 0.54f, portrait ? 0.62f : 0.72f, 0.96f);
+            SetTextFontSize(title, portrait ? 54 : 18);
+
+            var detail = row.transform.Find("Detail").GetComponent<Text>();
+            SetLayout(detail.rectTransform, 0.02f, 0.05f, portrait ? 0.62f : 0.72f, 0.50f);
+            SetTextFontSize(detail, portrait ? 36 : 16);
+
             var action = (RectTransform)row.transform.Find("TravelButton");
             SetLayout(action, portrait ? 0.65f : 0.74f, 0.14f, 0.98f, 0.86f);
-            action.GetComponentInChildren<Text>().fontSize = portrait ? 36 : 16;
+            SetTextFontSize(action.GetComponentInChildren<Text>(), portrait ? 36 : 16);
+        }
+
+        /// <summary>Consume at the world input boundary, not inside a UI callback.</summary>
+        internal bool TryTakeCloseRequest()
+        {
+            bool requested = _closeRequested;
+            _closeRequested = false;
+            return requested && _portrait && CanInvoke(_closeButton);
         }
 
         public bool Hide()
@@ -215,6 +254,7 @@ namespace Rpg.Runtime
                 return false;
             }
 
+            _closeRequested = false;
             Canvas.preWillRenderCanvases -= RefreshLiveViewport;
             RestoreOutsideFocus();
             _visible = false;
@@ -278,8 +318,9 @@ namespace Rpg.Runtime
             GameObject selection = system != null ? system.currentSelectedGameObject : null;
             bool keepFocus = IsPanelSelection(selection);
             bool hadRestFocus = keepFocus && selection == _campRestButton.gameObject;
+            bool hadCloseFocus = keepFocus && selection == _closeButton.gameObject;
             RpgWorldMapId? selectedRegion = null;
-            if (keepFocus && !hadRestFocus)
+            if (keepFocus && !hadRestFocus && !hadCloseFocus)
             {
                 foreach (var row in _travelButtons)
                     if (row.Value != null && row.Value.gameObject == selection)
@@ -297,6 +338,7 @@ namespace Rpg.Runtime
             bool encounterActive = _bootstrapper.Driver.Facade.Session.Host.Bridge.IsInDangerEncounter;
             _campRestButton.interactable = !encounterActive;
             _campRestButton.GetComponentInChildren<Text>().text = encounterActive ? "战斗中" : "营地休整并存档";
+            _closeButton.GetComponentInChildren<Text>(true).text = RpgUiLocalization.Get("action.back");
             if (encounterActive)
             {
                 _statusBannerText.text = EncounterBlockedStatus;
@@ -326,9 +368,9 @@ namespace Rpg.Runtime
                 bool hasDirectRoute = !isCurrent && RpgMapWorldAtlasPortalService.TryFindDirectRoute(
                     currentMap, entry.MapId, out route);
 
-                string rowLabel = entry.DisplayNameZh + "｜" + entry.Reputation.FactionNameZh +
-                                  "（" + entry.Reputation.RankNameZh + "）｜悬赏 " +
-                                  entry.ClaimedBounties + "/" + entry.TotalBounties;
+                string rowDetail = entry.Reputation.FactionNameZh + " · " +
+                                   entry.Reputation.RankNameZh + " · 悬赏 " +
+                                   entry.ClaimedBounties + "/" + entry.TotalBounties;
 
                 string btnLabel = isCurrent
                     ? "当前所在"
@@ -340,14 +382,16 @@ namespace Rpg.Runtime
                     i,
                     rowHeight,
                     rowSpacing,
-                    rowLabel,
+                    entry.DisplayNameZh,
+                    rowDetail,
+                    isCurrent ? RpgUiTheme.CardAccentColor : RpgUiTheme.CardInkColor,
                     btnLabel,
                     hasDirectRoute && !encounterActive,
                     () => HandleTravelClicked(currentMap, quotedRestoreRevision, capturedTarget));
 
                 _travelButtons[entry.MapId] = travelBtn;
             }
-            if (keepFocus)
+            if (keepFocus && (!hadCloseFocus || !CanInvoke(_closeButton)))
                 FocusAvailableAction(system, selectedRegion, hadRestFocus);
         }
 
@@ -375,6 +419,8 @@ namespace Rpg.Runtime
 
             if (next == null && CanInvoke(_campRestButton))
                 next = _campRestButton;
+            if (next == null && CanInvoke(_closeButton))
+                next = _closeButton;
             system.SetSelectedGameObject(next != null ? next.gameObject : null);
         }
 
@@ -497,7 +543,9 @@ namespace Rpg.Runtime
             int index,
             float height,
             float spacing,
-            string label,
+            string title,
+            string detail,
+            Color titleColor,
             string buttonLabel,
             bool interactable,
             Action onClick)
@@ -510,22 +558,32 @@ namespace Rpg.Runtime
             rect.pivot = new Vector2(0.5f, 1f);
             rect.anchoredPosition = new Vector2(0f, -(index * (height + spacing)));
             rect.sizeDelta = new Vector2(0f, height);
-            rowGo.GetComponent<Image>().color = new Color(0.12f, 0.15f, 0.20f, 0.88f);
+            var rowImage = rowGo.GetComponent<Image>();
+            rowImage.color = new Color(0.12f, 0.15f, 0.20f, 0.88f);
+            rowImage.raycastTarget = false;
 
-            Text text = CreateText(
+            Text titleText = CreateText(
                 rowGo.transform,
-                "Label",
-                new Vector2(0.02f, 0.08f), new Vector2(0.72f, 0.92f),
-                _font, 16, TextAnchor.MiddleLeft,
-                Color.white);
-            text.text = label;
+                "Title",
+                new Vector2(0.02f, 0.54f), new Vector2(0.72f, 0.96f),
+                18, TextAnchor.MiddleLeft,
+                titleColor);
+            titleText.fontStyle = FontStyle.Bold;
+            titleText.text = title;
+
+            Text detailText = CreateText(
+                rowGo.transform,
+                "Detail",
+                new Vector2(0.02f, 0.05f), new Vector2(0.72f, 0.50f),
+                16, TextAnchor.MiddleLeft,
+                new Color(0.84f, 0.89f, 0.94f, 1f));
+            detailText.text = detail;
 
             Button btn = CreateActionButton(
                 rowGo.transform,
                 "TravelButton",
                 new Vector2(0.74f, 0.14f), new Vector2(0.98f, 0.86f),
                 buttonLabel,
-                _font,
                 interactable,
                 onClick);
 
@@ -572,6 +630,7 @@ namespace Rpg.Runtime
 
             RestoreOutsideFocus();
             _disposed = true;
+            _closeRequested = false;
             Canvas.preWillRenderCanvases -= RefreshLiveViewport;
             _visible = false;
             ClearRows();
@@ -608,25 +667,20 @@ namespace Rpg.Runtime
             string name,
             Vector2 anchorMin,
             Vector2 anchorMax,
-            Font font,
             int fontSize,
             TextAnchor alignment,
             Color color)
         {
-            var go = new GameObject(name, typeof(RectTransform), typeof(Text));
-            go.transform.SetParent(parent, false);
-            var rect = go.GetComponent<RectTransform>();
+            Text text = RpgUiTheme.CreateLabel(parent, fontSize, Vector2.zero, Vector2.zero, color);
+            text.gameObject.name = name;
+            RectTransform rect = text.rectTransform;
             rect.anchorMin = anchorMin;
             rect.anchorMax = anchorMax;
             rect.offsetMin = Vector2.zero;
             rect.offsetMax = Vector2.zero;
-
-            var text = go.GetComponent<Text>();
-            text.font = font;
-            text.fontSize = fontSize;
             text.alignment = alignment;
-            text.color = color;
-            text.raycastTarget = false;
+            text.horizontalOverflow = HorizontalWrapMode.Wrap;
+            text.verticalOverflow = VerticalWrapMode.Truncate;
             return text;
         }
 
@@ -636,24 +690,26 @@ namespace Rpg.Runtime
             Vector2 anchorMin,
             Vector2 anchorMax,
             string label,
-            Font font,
             bool interactable,
             Action onClick)
         {
-            var go = new GameObject(name, typeof(RectTransform), typeof(Image), typeof(Button));
-            go.transform.SetParent(parent, false);
-            var rect = go.GetComponent<RectTransform>();
-            rect.anchorMin = anchorMin;
-            rect.anchorMax = anchorMax;
-            rect.offsetMin = Vector2.zero;
-            rect.offsetMax = Vector2.zero;
-            var image = go.GetComponent<Image>();
-            image.color = interactable
+            Color fill = interactable
                 ? new Color(0.22f, 0.30f, 0.38f, 0.95f)
                 : new Color(0.16f, 0.18f, 0.21f, 0.70f);
-
-            var btn = go.GetComponent<Button>();
-            btn.targetGraphic = image;
+            Color ink = interactable
+                ? new Color(0.98f, 0.90f, 0.56f, 1f)
+                : new Color(0.58f, 0.60f, 0.64f, 1f);
+            Button btn = RpgUiTheme.CreateButton(
+                parent, name, Vector2.zero, Vector2.zero, 16, out Text text, fill, ink);
+            RectTransform rect = btn.GetComponent<RectTransform>();
+            rect.anchorMin = anchorMin;
+            rect.anchorMax = anchorMax;
+            rect.anchoredPosition = Vector2.zero;
+            rect.sizeDelta = Vector2.zero;
+            rect.offsetMin = Vector2.zero;
+            rect.offsetMax = Vector2.zero;
+            text.gameObject.name = "Text";
+            text.text = label;
             btn.interactable = interactable;
             if (onClick != null)
             {
@@ -664,29 +720,7 @@ namespace Rpg.Runtime
                 });
             }
 
-            Text txt = CreateText(
-                go.transform,
-                "Text",
-                Vector2.zero, Vector2.one,
-                font, 16, TextAnchor.MiddleCenter,
-                interactable ? new Color(0.98f, 0.90f, 0.56f, 1f) : new Color(0.58f, 0.60f, 0.64f, 1f));
-            txt.text = label;
             return btn;
-        }
-
-        private static Font ResolveUiFont()
-        {
-            // Atlas copy is currently authored in Chinese regardless of the
-            // story locale. Use the existing pinned OFL CJK font, not the
-            // Latin-only built-in font that produced blank labels in CI.
-            Font font = Resources.Load<Font>(RpgUiLocalization.CjkFontPath);
-            if (font == null || !font.HasCharacter('图') || !font.HasCharacter('战') ||
-                !font.HasCharacter('营'))
-            {
-                throw new InvalidOperationException("The pinned atlas Chinese font is missing or lacks required glyphs.");
-            }
-
-            return font;
         }
     }
 }

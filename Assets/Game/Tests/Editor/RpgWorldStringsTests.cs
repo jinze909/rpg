@@ -175,6 +175,30 @@ namespace Rpg.Tests.Editor
             // tools/localization/strings/m01_xiaodou_greeting.json
             "m01.xiaodou_greeting.answered", "m01.xiaodou_greeting.prompted",
             "m01.xiaodou_greeting.unknown",
+            // tools/localization/strings/m02_harbor_desk.json
+            "m02.harbor_desk.opening", "m02.harbor_desk.list_unmatched",
+            "m02.harbor_desk.intro.stamped", "m02.harbor_desk.intro.carrying_petition",
+            "m02.harbor_desk.intro.kept_unregistered", "m02.harbor_desk.intro.undecided",
+            "m02.harbor_desk.result.present_registration", "m02.harbor_desk.result.qi_que_ship",
+            "m02.harbor_desk.result.lu_jun_escort", "m02.harbor_desk.result.transfer_list",
+            "m02.harbor_desk.title", "m02.harbor_desk.action.present_petition",
+            "m02.harbor_desk.action.qi_que_ship", "m02.harbor_desk.action.lu_jun_escort",
+            "m02.harbor_desk.action.transfer_list", "m02.harbor_desk.action.discussed",
+            "m02.harbor_desk.leave",
+            "m02.missing_return.declined",
+            "m02.missing_return.approved",
+            "m02.missing_return.no_grounds",
+            "m02.missing_return.report_draft",
+            "m02.missing_return.list_check",
+            "m02.missing_return.arrival",
+            "m02.missing_return.carried.report_draft",
+            "m02.missing_return.carried.warrant",
+            "m02.missing_return.carried.empty_handed",
+            "m02.missing_return.han_qiao_looks_up",
+            "m02.missing_return.title",
+            "m02.missing_return.request",
+            "m02.missing_return.stamp",
+            "m02.missing_return.leave",
         };
 
         [Test]

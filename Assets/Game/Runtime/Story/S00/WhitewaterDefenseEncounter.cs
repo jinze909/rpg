@@ -15,7 +15,7 @@ namespace Rpg.Runtime
     /// scripted intents come from <see cref="S00BridgeheadTutorial"/>, the
     /// hero's Attack / Shield / Steady commands, and the bridge sprites.
     /// </summary>
-    public sealed class WhitewaterDefenseEncounter : MonoBehaviour, IRpgBattleActivitySource
+    public sealed class WhitewaterDefenseEncounter : MonoBehaviour, IRpgBattleTurnSource, IOrkPartyRosterProvider
     {
         private static readonly Color Ink = new Color(0.87f, 0.90f, 0.88f);
         private static readonly Color Brass = new Color(0.91f, 0.72f, 0.40f);
@@ -180,6 +180,14 @@ namespace Rpg.Runtime
         private readonly bool[] enemyHitNow = new bool[EnemyCount];
         private readonly bool[] enemyDown = new bool[EnemyCount];
         private const float ExchangeSeconds = 0.34f;
+
+        OrkPartyRoster IOrkPartyRosterProvider.CreateRoster(RpgPartyMovementConfig movement) =>
+            S00TutorialRoster.Create(movement);
+
+        bool IRpgBattleTurnSource.PresentsResolvedActions => false;
+        IRpgBattleTurnSignals IRpgBattleTurnSource.Signals => tutorial;
+        RpgBattleTurn IRpgBattleTurnSource.ReadTurn(int lastEnemySlot) =>
+            RpgBattleTurn.FromParty(party, lastEnemySlot);
 
         public bool IsActive => active;
         public string LastStopReason { get; private set; }
@@ -517,7 +525,7 @@ namespace Rpg.Runtime
             if (originalBattleMembers == null)
             {
                 originalBattleMembers = new List<Combatant>(party.PlayerGroup.GetBattle());
-                party.PlayerGroup.SetBattleGroup(new List<Combatant> { hero }, false);
+                party.ApplyBattleFormation();
                 originalHeroHealth = ReadHealth(hero);
                 originalEnemyHealth = ReadHealth(party.Beast);
             }

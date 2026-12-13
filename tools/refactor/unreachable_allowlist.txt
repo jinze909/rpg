@@ -128,9 +128,6 @@ Assets/Game/Runtime/Presentation/Live/RpgLiveTidepoolFoamSparkleOverhaul.cs
 Assets/Game/Runtime/Presentation/Live/RpgLiveWaypointRunePulseOverhaul.cs
 Assets/Game/Runtime/Story/Main/M04/M04RosterReconciliationView.cs
 Assets/Game/Runtime/Story/Main/M04/M04VoyageBatchPlan.cs
-Assets/Game/Runtime/Story/Main/M09/M09EastShoreNightCrossingHost.cs
-Assets/Game/Runtime/Story/Main/M09/M09EastShoreNightCrossingSession.cs
-Assets/Game/Runtime/Story/Main/M09/M09EastShoreNightCrossingView.cs
 Assets/Game/Runtime/Story/Regional/ST01/ST01WhiteReedBackstageHost.cs
 Assets/Game/Runtime/Story/Regional/ST01/ST01WhiteReedBackstageSession.cs
 Assets/Game/Runtime/World/Map/RpgMapDiscoveryBannerAndLedger.cs

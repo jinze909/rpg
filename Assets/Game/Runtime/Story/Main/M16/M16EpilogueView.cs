@@ -235,10 +235,14 @@ namespace Rpg.Runtime
                 var nextLabel = pager.NextButton.GetComponentInChildren<Text>(true);
                 if (nextLabel != null)
                 {
-                    SetType(nextLabel, portrait ? 24 : 14);
+                    SetType(nextLabel, portrait ? 30 : 14);
                     nextLabel.resizeTextForBestFit = !portrait;
-                    nextLabel.rectTransform.offsetMin = portrait ? new Vector2(6f, 1f) : new Vector2(8f, 2f);
-                    nextLabel.rectTransform.offsetMax = portrait ? new Vector2(-6f, -1f) : new Vector2(-8f, -2f);
+                    // The portrait counter font needs 120 logical units for
+                    // two-digit page numbers. Leave 122 for the label inside
+                    // the unchanged 124-unit target; keep normal wrapping.
+                    nextLabel.verticalOverflow = portrait ? VerticalWrapMode.Overflow : VerticalWrapMode.Truncate;
+                    nextLabel.rectTransform.offsetMin = portrait ? new Vector2(1f, 1f) : new Vector2(8f, 2f);
+                    nextLabel.rectTransform.offsetMax = portrait ? new Vector2(-1f, -1f) : new Vector2(-8f, -2f);
                 }
             }
             return true;

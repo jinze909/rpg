@@ -1,12 +1,13 @@
 # 当前问题与证据缺口
 
-由智能体维护，不要求用户试玩、评审、开 Issue 或上传反馈。每条保留类型、证据版本、影响、下一行动与状态；修复后补实际 SHA/Run，不抹去失败证据。仅未知的体验不能写成确认缺陷，也不因无人反馈而停止开发。长期技术卡已有记录时只互链，避免复制多个状态源。
+由智能体维护，不要求用户试玩、评审、开 Issue 或上传反馈。每条保留类型、证据版本、影响、下一行动与状态；修复后补实际 SHA/Run，不抹去失败证据；关闭或已修的条目连同证据原样移到 [KNOWN_ISSUES_CLOSED.md](KNOWN_ISSUES_CLOSED.md)。仅未知的体验不能写成确认缺陷，也不因无人反馈而停止开发。长期技术卡已有记录时只互链，避免复制多个状态源。
 
 ## SW-001
 
 - 类型与状态。最小真实普攻入口已修复。
 - 证据。[`9f130460` 的 Run 43169901831](https://github.com/jinze909/rpg/actions/runs/43169901831) 覆盖 UGUI 攻击、ORK 合法目标、自然胜利、开闸与护送。当前遭遇的攻击目标为唯一借声兽。
 - 后续证据。[Run 43305859565](https://github.com/jinze909/rpg/actions/runs/43305859565) 覆盖三人分别执行 ORK 开闸、保护、攻击后继续护送。战中移动后续已有同 SHA 回归；剩余工作为两种阵位的策略对照，见[故事 003](stories/003-soundwell-turn-rescue.md)。
+- 队伍战回归。[PR #2546](https://github.com/jinze909/rpg/pull/2546) 与 [PR #2562](https://github.com/jinze909/rpg/pull/2562) 合入 `a58593dd`、`6bc04d5a`，最终候选 `aea09ec1` 的 [同 SHA 验证](https://github.com/jinze909/rpg/actions/runs/49045514268) 覆盖两人对两敌的 ORK 普攻结算、声井战、S00 七回合获胜与第四回合失败重试。历次证据见 [ISO-ECHO-001](KNOWN_ISSUES_CLOSED.md)。
 
 ## UX-001
 
@@ -34,6 +35,7 @@
 - 证据：同测路人补丁 `48919fb → 09991e8 → 0017621 → 17ae583` 四次成功候选验收；`17ae583` 的候选 Run 42933994512 与 dev Run 42935131913 对同 SHA 重复执行。
 - 下一行动：已验且可合入候选优先交付，无关治理随后；精确 SHA 和等价条件证据可复用，否则完整验证。按分支并发保留，不以此降低测试门槛。记录实际复用/回退结果。
 - 已验结果：`ebd6f86455b4b15c444246e69ac6c8fd789cef29` 的[候选验证](https://github.com/jinze909/rpg/actions/runs/43113397332)通过后，[dev 验证](https://github.com/jinze909/rpg/actions/runs/43115094442)实际读取相同 SHA 的条件记录、干净报告和15项通过测试，并跳过重复 Unity 执行。复用脚本21项与证据收集器14项 Python 回归通过，包含更新失败否决、证据失效/网络异常回退、重跑完整执行和跨主机下载不转发令牌。未据此宣称未来所有运行均可复用。
+- dev 让位（#2144）已实测：dev [Run 49057637378](https://github.com/jinze909/rpg/actions/runs/49057637378)（`23455cb6`）记录被更新的 dev 推送 `05aabff6`（[Run 49057982343](https://github.com/jinze909/rpg/actions/runs/49057982343)）取代，跳过 Unity，不作为自身 SHA 的证据（2026-12-13 核对）。
 
 ## ENG-001 · 场景切换与任务数据
 
@@ -94,13 +96,13 @@
 - 手机竖屏字号（2026-12-12）。竖屏 320×800 下 S00 与 M00 的逻辑画布是 960×2400，字只有三分之一大小。现在宽高比不超过 0.60 时（与 M12、M01 的手机判断相同），S00 的旁白、提示、三个回答、继续按钮、章节牌、「返回入口」「跳到临潮纪念日」和对话翻页键「▼ 1/5」都用 30 号字（标题 40 号），对话框贴底、回答排在框上方；M00 纪念广场的故事框、名牌、旁白、舞台台词、选项、章节卡和右上角目标牌也用 30 号字（标题 40 号，操作提示 24 号），故事框不压广场人物。横屏与平板竖屏保持原样。同时修了两个顺带发现的问题：S00 章节牌的底色块不跟着边框缩放，横屏和竖屏都多出一道框（现在只有一道）；竖屏 30 号的「▼ 1/5」比按钮内高还高，被 Unity 整行截掉，按钮看起来是空的。测试：`WhitewaterPreludeTests.S00PhoneLayoutGivesEveryControlRoomFor30ptType`、`WhitewaterRescueChoiceInputTests` 的竖屏字号与翻页键文字断言、`M00MemorialSquareTests` 的 `AssertPhoneHud`；截图 `s00-phone-roll-call-answers-{en,zh}`、`s00-replay-corner-controls-{en,zh}-portrait`、`m00-memorial-square-choices-phone`、`m00-objective-screen-corner-{en,zh}-portrait` 都打开看过。M00 #2543 合入 `2b122c98`（候选 `e1385a95`，[Run 49024566894](https://github.com/jinze909/rpg/actions/runs/49024566894)），S00 #2542 合入 `cb98afbd`（候选 `76eaa879`，[Run 49024589648](https://github.com/jinze909/rpg/actions/runs/49024589648)）；两次都是验证期间 dev 又前进，按规则用合并提交落地。
 - 未做。界面缩放与字号设置（这次只记录，没有做），以及 1440p（2.67 倍）等非整数倍下的像素字体笔画均匀性。手机竖屏下 S00 与 M00 的暂停面板、世界里的人名与地名标签仍是原大小（三分之一），这次没改。另：S00 进行中切换语言时，只有「返回入口」和「跳到临潮纪念日」两个按钮立即换字，章节牌和当前这句旁白要到重新进入 S00 才换（截图里中文版因此改为切换语言后重新打开 S00 再拍）。S00 对话框的继续按钮在被选中时，界面皮肤的菱形光标压在按钮文字「▼ 1/5」的三角上，看起来像「▶▼」，属于皮肤光标与按钮文字的间距问题，未改。
 
-## STORY-VOICE-001 · 剧情台词假设“标准路径”在场的人物（2026-12-05，2026-12-12 关闭）
+## DISPLAY-002 · 临潮等舞台场景的截图像素发软（2026-12-13）
 
-- 类型与状态。已关闭。三项事实已补（见下方“已修”）；M14 阿鸢第三个按钮已按剧本删去（见“阿鸢第三个按钮”）。
-- 问题。M12/M14 台词改为人物开口后（#1946 之后的 M12–M14 候选），有几句按剧本标准路径写：M12 渔棚里姜婶“坐船来了”、伊蕾以监察身份说话；M14 路线 A 伊蕾摆出两张桌子、陆钧“站在栏杆边”。现有 Session/Facts 没有字段记录姜婶是否到场、伊蕾是否仍有监察权限、陆钧此时是否仍在关内，台词无法按剧本（SCENE_SCRIPT_M12 三·姜婶/伊蕾，M14 A·监察/陆钧，CHARACTERS“伊蕾失去权限时”）给出替代版本。
-- 阿鸢第三个按钮（2026-12-12 关闭）。原问题：M14 阿鸢高风险时刻剧本只有两种结果（拉回重伤 / 守住失去），代码多一个“喊他撤回船上”按钮，点了记 `crew_ayuan = 安全`。用户把去留交给我们按上下文定，依据文档删去：SCENE_SCRIPT_M14 正文〔分岔·阿鸢〕与实现注记五只写“选项一 / 选项二”两种结果，且前提是“原定安全撤出窗口已经错过”；NARRATIVE_FACTS 的 `crew_ayuan` 写明知情接受风险的节点只在“派人救回但重伤”与“坚持留守而没回来”之间决定；VALIDATION_PLAN N38 只列这两种。保留按钮会让 M13 的独立风险确认在 M14 不付代价就撤销，即 NARRATIVE_GUIDE 第 7 条批评的“安全变成了没有任何东西可以失去”；“总有足够准备的办法让他活着”由 M13 补齐准备与路线 A 保证，不在 M14。改动：`M14FinalPassageView` 高风险时只显示“拼力拉他回来（重伤）”“守住通路（他回不来）”两个按钮（占第一、二格），正文改为“你只剩最后一次选择”；`M14FinalPassageSession.TrySettleAyuanAndCommit` 在 `CanAyuanSufferHighRiskOutcome` 时拒绝 `Safe`；非高风险路径仍只有“上船，走”并记安全。存档读取与 M15/M16 不变（M14 目前玩家走不到，见 RUNTIME-REACH-001，没有既有存档受影响）。测试：`M14FinalPassageTests.NestedSettlementCannotChangeAyuanOutcomeOrReopenTheVerifiedCensus` 断言高风险下 `Safe` 被拒且不写存档，`M14FinalPassageViewHostTests` 与 `M14FinalPassageViewLifecycleTests` 断言第三格隐藏、两项按钮位置与竖屏可点。
-- 已修。M12 姜婶是否到场与伊蕾的监察权限由 #2303 加入事实与视图分支（合入 `1025582c`，候选同 SHA [Run 48529209608](https://github.com/jinze909/rpg/actions/runs/48529209608)）；M14 路线 A 伊蕾的权限与陆钧是否在关内由 #2311 加入（合入 `af5507a2`，候选同 SHA [Run 48554972076](https://github.com/jinze909/rpg/actions/runs/48554972076)），#2314 经 `ReturnFinaleFlowHost` 接通（合入 `0b3e51cf`，候选 `5eff65b0` 同 SHA 通过）。注意 M12/M14 目前玩家还走不到（见 RUNTIME-REACH-001），这些分支只有测试覆盖；本次核对没有逐张查看 `m12-*`/`m14-*` 截图。
-- 下一行动。无必需项。
+- 类型与状态。证据缺口；目前的证据指向截图方法，不像玩家画面的问题。
+- 证据。[Run 49062004117](https://github.com/jinze909/rpg/actions/runs/49062004117)（`601e117b`）的 960×540 剧情截图里，按 3×3 像素块统计“块内颜色一致”的比例：M04 码头、M05 赤盐港、M06 矿营约 0.95–0.98（整数倍放大、边缘锐利）；走 `RpgStageWorld` 的临潮与 S00 场景只有 0.11–0.36（如 `m00-linchao-stage-overview`、`m02-linchao-expanded-*`、`s00-world-bridge-overview`），边缘出现 7 个屏幕像素的渐变，更接近双线性插值。两类截图走不同的截取路径：舞台场景用 `RpgFrameCapture.CaptureWorldWithCanvas`（停用 Pixel Perfect、直接按 3 倍正交尺寸渲染到 960×540 RT），M04–M06 用各自的 GameView 截取。贴图、图集和运行时切图都是 Point 过滤，管线 MSAA 关闭、渲染缩放 1。
+- 对照。同一次运行里，开着 Pixel Perfect 截取的舞台场景是锐利的：`RpgFrameCapture.CaptureWorldWithNativePixelCrop` 截的 M02 夜访齐雀 `m02-qi-que-night-native-landscape-640x360`（2 倍）按 2×2 块统计为 0.97，竖屏 `m02-qi-que-night-native-fill-320x800`（1 倍）为 0.98。所以发软多半出在 `CaptureWorldWithCanvas` 停用 Pixel Perfect 后的渲染，而不是舞台本身；临潮白天场景还没有开着 Pixel Perfect 的截图可对照。
+- 影响。如果玩家画面也是这样，临潮（M00–M02、M08）和 S00 的像素画会比 M04–M06 糊，违背 M8 像素风。
+- 下一步。给临潮白天场景补一张 `CaptureWorldWithNativePixelCrop` 截图确认；确认后改 `CaptureWorldWithCanvas`，让剧情截图和玩家看到的一样锐利，以免以后据此误判画质。`RpgStageWorld.cs`、`RpgStageWalk.cs` 当时由其他会话在改，本线程未动。
 
 ## STORY-VOICE-002 · 终章结算画面玩家看不到
 
@@ -112,14 +114,6 @@
 - 限制。这些截图由 `CaptureStoryCanvas` 只抓画布，上半屏为纯黑；M15/M16 结果页目前本来也没有世界背景（不在临潮石碑或码头就地演），属于后续表现改进，不是本条缺陷。
 - 后续（已完成）。M16 傍晚石碑前写出 M15 实际刻字：`M16EpilogueSession.SteleInscription` 读入 M15 存档的 `M15SteleInscription`，`M16EpilogueView.FormatSteleReadback` 按刻名字 / 加一行“他们活着回来了” / 空出一行分别写出，保留原碑文时不加句。#2062 合入 `80812270d182c0ee3ba1ec6a0227cf381b0f3241`，同 SHA [Run 47699336971](https://github.com/jinze909/rpg/actions/runs/47699336971) 通过；`m16-evening-saved-stele-en/zh` 已检查，第一页即写出新刻的一行，标题、正文与页码不重叠。
 - 下一行动。无必需项。可选表现改进：M15 刻碑结果页与 M16 尾声改到临潮石碑、码头就地演（需要世界背景与新截图）。
-
-## TITLE-001 · 标题画面只留开始故事与设置（2026-12-07，2026-12-12 关闭）
-
-- 类型与状态。已关闭。主修复 #2109 合入 `3b422330`（同 SHA [Run 47762024681](https://github.com/jinze909/rpg/actions/runs/47762024681)），下方“后续”三项也都已合入。
-- 问题。① 玩家标题画面上有试验场按钮、「[F2 / Pad A] 进入试炼」提示和移动 / 固定阵位开关，都是开发对照用的入口。② 标题截图上副标题与菜单被火星、光晕和烟团盖住：`RpgLiveTavernHearthFireflyMoteOverhaul` 常驻宿主在原点留有禁用的 Hearth 渲染器；Bootstrap 里本身有 `PartyMovement2D`，火星扫描误以为是探索场景，又不看渲染器是否启用，就给它们挂了火星池；烟雾扫描再按名字给火星池挂烟。
-- 修复。标题只剩「开始故事」、音效、语言、存档、读档，焦点导航闭合，默认焦点在「开始故事」。试验场只能经 `RpgDevTrialEntry.OpenDevTrial()` / `OpenTrial()`（2026-12-10 从标题移出）进入：编辑器内可用，独立构建只认精确参数 `-rpg-dev-trial`（`RunPlayerRegression` 统一传入）。阵位对照仍可用 `OrkPartyBridge.SetPreferredFixedFormation` 在代码里切换，BASELINE 中阵位对照仍是待验证假设。火星扫描跳过禁用渲染器且标题可见时不扫；烟雾扫描标题可见时隐藏烟团、不扫。
-- 证据计划。新增 `TitleMenuOffersOnlyStoryAndSettingsInEnglish/InChinese`、`BootstrapTitleKeepsFireAndSmokeDormantAndDevEntryStartsRoleEncounter`、`DevTrialEntryRequiresTheExactCommandLineArgument`；截图 `entry-title-16x9`、`entry-title-portrait`、`entry-title-32x9`。
-- 后续（均已完成，2026-12-12 核对）。① 由 #2128 补了超宽屏两列导航；② 由 #2161 删除 `ShouldRefreshBindingPrompt`、#2266 把测试改名为 `RpgTitleGamepadEntryTests.GamepadSubmitOnTitleDoesNotEnterTrialOrChangeFormation` 并更新收集器名单（收集器测试里针对旧名的反向断言已无意义，2026-12-12 删去）；③ 由 #2118、#2127 修复。原记录：① 32:9 下「开始故事」在左列、设置在右列，导航仍按上下环走，空间方向不直观，应为超宽屏补左右导航。② `SoundwellEntrance.ShouldRefreshBindingPrompt`（2026-12-09 核对：该方法已不在任何 .cs 中，此项可关闭）生产中已无调用，只剩反射测试在用；`FormationPreferenceGamepadSubmitTogglesModeWithoutEnteringTrial` 名称与现行为不符，应一并清理改名并更新收集器名单。③ 已有问题：`RpgLiveChimneyAndBrazierSmokePlumesOverhaul` 防递归只排除自己的烟团，探索场景每个火堆的 `CampfireEmber_*` / `HearthWarmGlow` 都会被登记成烟源，烟团重复叠加并占满 `MaxEmitters`。
 
 ## TEST-ORDER-001 · 试验场首帧换肤时序（2026-12-07）
 
@@ -154,56 +148,11 @@
 - 证据缺口。① 已补：该分支为 5 个 `.meta` 补了末尾换行，经 [PR #2260](https://github.com/jinze909/rpg/pull/2260) 合入 `757bef339797702e62c1c655628eabc205499d4f`；最终候选 `fefae6baf19a1671c38936bab5455c327eeb9934` 的 Unity ORK P0 [Run 48276283127](https://github.com/jinze909/rpg/actions/runs/48276283127) 同 SHA 通过。② 消融每格只有 3 次、两个任务，并且只测了 Claude；B 的地图与 UI 指引在这两个任务里没有被考到，删除只说明它不值得常驻上下文，不说明它是错的。
 - 下一行动。地图或 UI 任务里反复出现同类缺陷时，把它做成测试或检查，而不是加回散文。
 
-## STORY-M04-FOG-RESET-001 · 雾海结算跨越新航次重置窗口（2026-12-09，2026-12-12 关闭）
-
-- 类型与状态。已关闭。M04 存档回调生命周期缺陷，修复已合入。
-- 问题。雾海面板仍打开时，外港返回流程可清除 M04 的启航标志与离港记录，但下一次实际启航前不会增加单调航行序号。旧面板回调原先只复核视图与序号，因而可能在这个窗口继续写入旧航次的雾海结果。
-- 影响。上一航次的雾海事实可能污染已经重置、尚未重新启航的新访次，并错误影响 M04→M05 的推进状态。
-- 修复。统一以视图存活、航行序号、M03 当前路线、M04 已确认离港记录和实际启航标志核验当前航程；初次提交、每个结果字段写入前及导航前均复核。新增回归在写入 pending signature 后、下一次启航前重置全部出航事实，断言旧回调不再写入或导航。
-- 证据。基线 SHA 7a8a04412ca37392069be04b3a323dd2734a8362 的 Unity ORK P0 [Run 48286197602](https://github.com/jinze909/rpg/actions/runs/48286197602) 通过，但不包含本修复，不能作为修复验收。候选必须在最终完整 SHA 上通过 Repo rules 与 Unity ORK P0。
-- 验收。[PR #2264](https://github.com/jinze909/rpg/pull/2264) 合入 `fd04a5daf05eea86cb3bba9df12a273c98ad296c`；候选 `b522943840f3882a7c2bc996822b0d9c7c17318f` 的 Repo rules 与 Unity ORK P0 [Run 48297471834](https://github.com/jinze909/rpg/actions/runs/48297471834) 同 SHA 通过。P0 的证据收集要求全部 EditMode 测试逐项通过，新增的重置窗口回归包含在内。
-- 下一行动。无必需项。
-
-## S00-RETIRE-001 · 旧 S00 锁破规则退役后的残留（2026-12-09，2026-12-11 清理完成）
-
-- 类型与状态。PR #2269 删除了 S00 三声钟 / 锁破规则；①②③ 均已修复或核实，不再有必需代码清理。
-- 已修。① 渡口地图代码 `RpgLargeMapLayouts.WhitewaterCrossingMapLayout`、`RpgLargeMapChunkRenderer.BuildForWhitewaterCrossing`、`RpgLargeMapMinimapAndBeaconHud.BuildForWhitewaterCrossing` 由 PR #2322（64a11bd5）删除，相关测试同步移除或改用 `BuildForEchoWell`；同 SHA Unity ORK P0 [Run 48600197408](https://github.com/jinze909/rpg/actions/runs/48600197408) 通过。保留 `WhitewaterCrossingMinWidth`/`WhitewaterCrossingMinHeight`（`RpgWorldLandmarksAndQuests` 仍在用）。`RpgMapLayouts.BuildWhitewaterCrossing` 等四区大地图里的白水渡数据不属于锁破残留，按 RUNTIME-REACH-001 保留。
-- 已修。② 本候选从 `RpgPixelArtManifest` 类与资源资产移除未使用的 `S00PlayerParry` 和 `bladeRepelTrailFrames` 引用；同时从两张共享图集的 sprite 元数据中删除对应的 1 个与 3 个孤立切片。共享纹理及仍在使用的招式、格挡火花、锁破和声波脉冲切片保留。清单测试继续检查剩余 11 个 S00 动作与 3 组通用战斗反馈帧。
-- 已核实。③ 当前 `BattleClashVfxDirector.FormatContextSubtitle` 对 `WhitewaterSolo`、`WhitewaterBridgehead` 与 `Generic` 均返回空字符串，测试也明确断言白水渡模式没有副标题；旧的 "HOLD UNTIL THE THIRD BELL" 文案已不在此方法中，无需再删除代码。
-- 证据缺口。非声井、非白水渡的单人兜底 ORK 战斗不再显示旧三声钟 HUD；这条可见变化没有对应截图，仍记为未运行。
 ## S00-FX-001 · S00 教学战斗特效的已知限制（2026-12-09）
 
 - 类型与状态。PR #2270 把暴击星爆、格挡火花、破甲碎裂、重击预警接到教学战斗；以下为已知限制，未修。
 - 限制。① 破甲与格挡火花是单实例：第 8 回合起三名矛兵同回合都刺击时，举盾会连续触发三次，前两次破甲被打断，只看得清最后一名。最优 7 回合路线不会遇到。② 破甲锚在矛兵静止位置，冲刺回退的约 0.3 秒内碎片与人影错位。③ 特效用默认精灵材质，可能被白水渡的蓝色夜光压暗。
 - 证据。三张 `s00-tutorial-fx-*-en` 截图逐张检查；日志里出现 `RPG_S00_FX_CAPTURE_MISSED` 表示该张因长帧未截到，不算通过。
-
-## FX-FONT-001 · 战斗伤害飘字用系统字体（2026-12-09，已修）
-
-- 类型与状态。美术缺陷，已关闭：`5ae1313ff` 起飘字导演已走 `RpgUiLocalization.PresentationFont`，系统字体只作缺失时的后备。
-- 问题（修复前）。正在使用的 `RpgFloatingCombatPopupsDirector`（声井战斗 `OrkRoleEncounter` 调用）用 `Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf")`（即 Arial）绘制伤害数字，违反像素字体规则。未接线的 `RpgLiveCombatFloatingDamageNumbersOverhaul` 同样如此。
-- 后续。候选 `codex/pending/ui-text-font-helper` 新增 `RpgUiLocalization.ResolveUiTextFont()`，Directors 与三个 Live 类改用它（像素字体在时字体不变；场景过渡帘的标题在场景加载时改用不抛异常的 `ResolveUiTextFontOrBuiltin()`）；`RpgUiTextFontGuardTests` 用只减不增的白名单守住其余 83 个文件。[PR #2313](https://github.com/jinze909/rpg/pull/2313) 合入 `b3823e57659c104339ba2cd0608e9b92efdbe3fd`，同 SHA Unity ORK P0 [Run 48570499489](https://github.com/jinze909/rpg/actions/runs/48570499489) 通过。
-
-## S00-FX-002 · 蓄力预警几乎不可见（2026-12-09，2026-12-11 已修）
-
-- 类型与状态。美术缺陷，随 [PR #2431](https://github.com/jinze909/rpg/pull/2431) 修复。原截图 `s00-tutorial-fx-windup-en`（#2270，62a505bf）里，琥珀色圆环压在人影胸口后面，"!" 没有显示，亮度被夜光压暗。
-- 修复。旧圆环和它的材质已撤掉。蓄力或重刺的持矛兵头顶意图牌变成琥珀底、深色字、带 "!" 并脉动，和敌人卡同一句话。
-- 证据。截图 `s00-tutorial-t5-windup-*` 和 `s00-tutorial-t6-heavy-*`（中英文 × 16:9 与竖屏，f767fe13）里琥珀牌清楚可见；录屏走查断言 T5、T6 的 "!" 已显示。结果以合入 SHA 的 Unity ORK P0 为准。
-- 未知。真实显示器上，夜间场景里琥珀牌是否抢过主角和沈砺的视线，没有验证。
-
-## ISO-ECHO-001 · 主线读取声井救援配置（2026-12-10，已修）
-
-- 类型与状态。技术债，已修。[PR #2304](https://github.com/jinze909/rpg/pull/2304) 合入 `e83197d4de6a02fd61e95b87b01f322bf6626fd1`；候选 `c6d772f2700a3d5b9a9e865998b47109160b89f5` 的 Unity ORK P0 [Run 48523167865](https://github.com/jinze909/rpg/actions/runs/48523167865) 同 SHA 通过。
-- 修复。`RescueQuestGuid`/`RescueExperience`/`RescueSettled`/`SettleRescue` 从 `OrkPartyBridge` 移到试验场子类 `EchoWellOrkParty`（脚本与 GUID 不变）；主线只保留 `ExperienceStatus` 与 `PrototypeCombatantGuid`。旧原型存档的经验转移改由虚属性 `TransferLegacyPrototypeExperience` 决定，基类恒为 false，只有试验场在救援已结算时开启。救援后续 `EchoWellRescueAftermath` 只接受 `EchoWellOrkParty`。`RpgTitleTrialIsolationTests.MainlinePartyBridgeDoesNotOwnTheTrialRescue` 禁止 `OrkPartyBridge.cs` 再提及这些成员和 `EchoWellRescueConfig`。
-- 剩余。S00 `Bootstrap` 的基类队伍不再为「救援已结算 + 旧 0 号战斗者存档」转移经验；玩家无法进入试验场，此路径只影响开发存档。`tools/refactor/rename_manifest.json` 仍记录旧的 `Trial/EchoWellPartyConfig` 目标，只是历史改名记录，不再运行。
-- 下一步。试验场战斗驱动 `OrkRoleEncounter`、`RoleCombatView`、`RoleBattleAtmosphereAndJuiceDirector`、`RpgEchoWellBattleEffects` 已移入 `Runtime/Sandbox/EchoWellTrial/`（GUID 不变）。主线仍按类型名引用 `OrkRoleEncounter`：`OrkPartyBridge`、`RpgBattleTurnIndicatorDirector` 和两个 Live 表现类，要等主线有队伍战斗后再拆。
-
-## FX-LAZY-001 · 退出时不创建特效的检查没有自动化证据（2026-12-10，2026-12-12 关闭）
-
-- 类型与状态。已关闭。[PR #2309](https://github.com/jinze909/rpg/pull/2309) 合入 `47a220a2fe80a9a8d43c1e8ccb9ac3323297d6ac`；候选 `223d6c29c07a57d4677177971296ad1225530a99` 的 Unity ORK P0 [Run 48552364648](https://github.com/jinze909/rpg/actions/runs/48552364648) 同 SHA 通过（第二次尝试；第一次 bootstrap 失败后重跑）。`GlobalHostEntryPointsCreateNothingWhileQuittingInPlayMode` 登记在 `tools/collect_unity_p0.py` 的 `ADDITIONAL_UNITY_TESTS`，证据收集要求它出现且通过，所以 P0 通过即包含它的通过结果。
-- 问题。34 个特效公开创建入口已统一检查 `RpgLazyEffectHost.CanCreate`。EditMode 测试 `GlobalHostEntryPointsCreateNothingOutsidePlayMode` 只能覆盖"非运行状态"那一半；"正在退出"那一半（`s_quitting`）只靠读代码确认，21 个原本已查 `isPlaying` 的入口在旧代码上同样能通过该测试。
-- 补法。Play Mode 测试 `GlobalHostEntryPointsCreateNothingWhileQuittingInPlayMode` 在空场景进入 Play Mode，反射置 `s_quitting = true`（字段改名会直接失败），调用与 EditMode 测试同一批入口（共用扫描方法），确认没有新建根对象，`finally` 复位；随后以 `RpgLiveCombatAmberAnvilSlamOverhaul.EnsureLiveInstance` 做对照，确认未退出时确实会建宿主；同时在退出状态下读取全部懒加载特效的 `Instance`，确认同样不建宿主。
-- 常驻特效。6 个常驻特效（如 `RpgLiveLootPickupCoinSparkleOverhaul`）的 `EnsureRuntimeInstance` 原来只查 `isPlaying`，退出时宿主若已被销毁会重建；本候选在已有实例检查之后加了 `CanCreate` 判断，已有宿主照常返回，退出时不再新建。同一测试的 `AssertEagerHostExitBoundary` 对这 6 个特效逐个销毁已存在的宿主，再在退出状态下调用 `EnsureRuntimeInstance`，断言不重建；门开后能恢复为单个宿主。
-- 下一行动。无必需项。
 
 ## RUNTIME-REACH-001 · 大量运行时代码没有接入玩家流程（2026-12-12 更新）
 
@@ -219,9 +168,9 @@
 
 - 类型与状态。剧情实现，部分修复。[PR #2361](https://github.com/jinze909/rpg/pull/2361) 实现了 `docs/narrative/SCENE_SCRIPT_M07.md` 第四节“回航：船舵榫与三类名册”，合入 `8bf334e6b56f9ea8e97294823a75d68ce94501d9`；候选 `7bde5c86e58940cb28d4b0e57f89e63c5e9966e8` 的 Unity ORK P0 [Run 48708312797](https://github.com/jinze909/rpg/actions/runs/48708312797) 同 SHA 通过。下列遗留项未做。
 - 已做。码头点名确认后 M07 记录照旧立即写入，面板不再关闭，转入新阶段 `M07ExtractionStage.ReturnVoyage`：四页只能前进的回航（起航、舵榫、午后的雾、名册），中英文齐全；剧本第三节幕末与第四节的台词逐字保留（说话行加引号以便名牌显示）。舵榫一页按已存的 `TaoJiRescued` 分支：她被接出时播放修舵榫、三遍“家里缺个会修东西的人”与和沈砾的四句，否则由船工敲回舵榫、不出现她的台词；阿鸢的弦声只在 M05 靠岸记录可读时出现；名册一页按实际记录写离岛人数、停机线另记的五百人与梁伯三种结果（留下 / 本人点头上船 / 沈砾写的“本人不愿，被强带”），不提易达。名册合上时写入新键 `rpg.story.m07.return-voyage`（`M07ExtractionFacts.ReturnVoyageKey`：0 未回航，1 回航时陶霁不在，2 陶霁在舵边；2 只在点名接出她时有效），重试幂等、换了航次不写；两处新航次重置（`ReturnStoryLedger.TryResetAllDownstreamVoyageFacts`、`ReturnOpeningContinuation.TryResetPreviousOutboundFacts`）经 `M07ExtractionFacts.TryResetForNewVoyage` 清除它，孤立的该键算作 M07 残留。回航期间 M06 矿营地图与主角隐藏（不销毁），面板上方的空白区显示 FogSea 海面卡（`FogSeaStage.ShowAmbient`，无听雾会话；第一、二、四页无雾，第三页雾 0.5），名册合上后才释放矿营并进入 M08；暂停照常可用。`survivor_taoji` 仍在点名确认时写入，剧本该行改为“点名确认、跳板收起时记”。 ST06 开线现由 `ST06TaoJiHomecomingHost.TryOpen` 经 `ST06TaoJiHomecomingSession.TryCreateFromSavedFacts` 强制要求 `M07ExtractionFacts.ReturnVoyageKey == 2`（陶霁在舵边）；键 `0`（未回航）与键 `1`（回航时陶霁不在）均拒绝开线，`ST06TaoJiHomecomingFacts.IsValidRecord` 在结算时再次校验。EditMode `M07AndST06TornCommitLockTests` 新增键 `0/1/2` 与 Host.TryOpen 回归覆盖。
-- 遗留。① 已由候选 `codex/pending/title-continue-after-m07` 处理（见下条 TITLE-CONTINUE-001）：回航中途退出后，标题“继续”从回航第一页（起航）重开；旧存档（有 M07 记录、没有回航键，哪怕已过 M08）也先补播一次回航；`ReturnMidgameFlowHost.EvaluateNextRequiredStage` 在回航键为 0 或不可读时返回 None，M08 等回航名册合上才开。② 剧本“回航时还要看她上的是哪条船”的分船舱位没有建模（全员视为同一班船）；“岸边无人候船则不喊‘下一班我来接’”也未区分，固定播放。③ 旧版 M06 营救计划存档（没有逐封送信记录）里陶霁不会到场，也就没有她修舵榫的一页，与现有点名一致。④ 剧本出入（creative-director 标出，未改）：鲁斯的四种结局与剧本的优先行动不完全对应；强带梁伯时，剧本第 132 行沈砾当面阻拦、在名字旁写“本人不愿，被强带”的那一幕没有播出，名册页只留下这行字。当前代码已包含并由 `M07RollCallChoiceAndRosterTests` 覆盖：易达可按路线循环选择带走 / 交监察 / 不带（非监察路线不提供交接）；欧林会被点名；只有回到跳板的陶霁才会被点名。 另有两处剧本出入：剧本第 304 行要求岸上已无人等候时沈砾不喊“下一班我来接”，现在起航页总会喊（是否存在全员登船的路线待确认）；强带梁伯时，剧本第 132 行沈砾当面阻拦、在名字旁写“本人不愿，被强带”的那一幕没有播出，名册页只留下这行字。
-- 证据。EditMode `M07ReturnVoyageTests`（阶段顺序与记录先于回航写入、逐字台词对照剧本、舵榫与阿鸢分支、名册三种梁伯与停机线、回航键幂等/换航次/失败重试、重置与孤立键、矿营隐藏与海面雾度、每页暂停、中途退出、海面卡在 960×540 与 320×800 等比例下不压底部面板）及相关 M06/M07 测试已更新；码头走查 `[UnityTest]` `M04PreflightCastOffHandoffTests`（CI 只跑 EditMode 平台） 新增 `m07-return-voyage-rudder.png`（已列入 `tools/collect_unity_p0.py` 的必需帧），EditMode 另出 `m07-return-voyage-p2-taoji-{zh,en}`、`m07-return-voyage-p2-taoji-portrait-{zh,en}`、`m07-return-voyage-p4-zh`。Unity ORK P0 在 f1236299 上通过；横屏中英 P2、P4 与竖屏 320×800 P2 截图已人工查看：雾海卡片与底部面板不重叠，无重复标题；竖屏正文字号偏小、卡片上方留白较多，待竖屏可读性统一调整时处理。收集脚本只把 `m07-return-voyage-rudder.png` 列为必需帧，其余五张 EditMode 截图会发布但不强制检查（与 `m07-rus-portrait-*` 等现有做法一致）。
-- 下一步。ST06 键 0/1/2 开线门槛的 EditMode 回归已随上述同 SHA P0 通过。M07 回航截图的人工复核记录停在 `f1236299`，最终合入 SHA 的截图未重新逐张查看。随后处理分船舱位与无人候船台词的剧本出入。
+- 遗留。① 已由候选 `codex/pending/title-continue-after-m07` 处理（见下条 TITLE-CONTINUE-001）：回航中途退出后，标题“继续”从回航第一页（起航）重开；旧存档（有 M07 记录、没有回航键，哪怕已过 M08）也先补播一次回航；`ReturnMidgameFlowHost.EvaluateNextRequiredStage` 在回航键为 0 或不可读时返回 None，M08 等回航名册合上才开。② 剧本“回航时还要看她上的是哪条船”的分船舱位没有建模（全员视为同一班船）；无人候船台词现按 M04/M05 已验证的泊位缺口控制：仅当 M04 计划首批人数大于 M05 实际可用救援泊位时，起航页才显示岸边候船与“下一班我来接”，名册页也只在此条件下列出候船者；无缺口或容量未知的预览不作承诺（本候选待 Unity ORK P0 验收）。③ 旧版 M06 营救计划存档（没有逐封送信记录）里陶霁不会到场，也就没有她修舵榫的一页，与现有点名一致。④ 剧本出入（creative-director 标出，未改）：鲁斯的四种结局与剧本的优先行动不完全对应；强带梁伯时，剧本第 132 行沈砾当面阻拦、在名字旁写“本人不愿，被强带”的那一幕没有播出，名册页只留下这行字。当前代码已包含并由 `M07RollCallChoiceAndRosterTests` 覆盖：易达可按路线循环选择带走 / 交监察 / 不带（非监察路线不提供交接）；欧林会被点名；只有回到跳板的陶霁才会被点名。 另有两处剧本出入：剧本第 304 行的无人候船条件已按 M04/M05 验证泊位缺口在候选中实现（待同 SHA Unity ORK P0）；强带梁伯时，剧本第 132 行沈砾当面阻拦、在名字旁写“本人不愿，被强带”的那一幕没有播出，名册页只留下这行字。
+- 证据。EditMode `M07ReturnVoyageTests`（阶段顺序与记录先于回航写入、逐字台词对照剧本、舵榫与阿鸢分支、名册三种梁伯与停机线、无人候船与泊位短缺的中英条件分支及未知预览不作承诺、回航键幂等/换航次/失败重试、重置与孤立键、矿营隐藏与海面雾度、每页暂停、中途退出、海面卡在 960×540 与 320×800 等比例下不压底部面板）及相关 M06/M07 测试已更新；码头走查 `[UnityTest]` `M04PreflightCastOffHandoffTests`（CI 只跑 EditMode 平台） 新增 `m07-return-voyage-rudder.png`（已列入 `tools/collect_unity_p0.py` 的必需帧），EditMode 另出 `m07-return-voyage-p2-taoji-{zh,en}`、`m07-return-voyage-p2-taoji-portrait-{zh,en}`、`m07-return-voyage-p4-zh`。Unity ORK P0 在 f1236299 上通过；横屏中英 P2、P4 与竖屏 320×800 P2 截图已人工查看：雾海卡片与底部面板不重叠，无重复标题；竖屏正文字号偏小、卡片上方留白较多，待竖屏可读性统一调整时处理。收集脚本只把 `m07-return-voyage-rudder.png` 列为必需帧，其余五张 EditMode 截图会发布但不强制检查（与 `m07-rus-portrait-*` 等现有做法一致）。
+- 下一步。ST06 键 0/1/2 开线门槛的 EditMode 回归已随上述同 SHA P0 通过。M07 回航截图的人工复核记录停在 `f1236299`，最终合入 SHA 的截图未重新逐张查看。同 SHA P0 通过后，补最终候选截图复核；随后处理仍未建模的分船舱位。
 
 ## TITLE-CONTINUE-001 · 标题“继续”只覆盖 M07 之后，几处边界待办（2026-12-11）
 
@@ -240,17 +189,17 @@
 - 已修的问题。① lead-programmer 审查：从标题“继续”直接进入夜路时码头石阶的互动不出现（小镇创建期间宿主尚未持有它，`ShenLiPresentAtDock` 读成否）；改为创建后再刷新地点。② `896bb65d` 的 Unity ORK P0（Run 48868680447）3512 项里只有流程测试失败：被 lambda 捕获的局部变量所在的编译器闭包在进入运行模式前创建，域重载后为空，第 52 行报空引用，32 张帧因此缺失；测试主体改到重载后才开始的独立迭代器。③ 另一会话的静态审查：只有世界被销毁、行走组件还在时，`IsDisposed` 仍为否，宿主每帧等它；改为世界销毁也算小镇已失，并加回归 `LosingOnlyTheTownWorldWhileWalkingReleasesTheTown`。`Begin` 返回空时不再刷新地点，创建中途出错时通过 `ReleaseNightTown` 释放已建对象。
 - 截图检查（70509e28，Unity ORK P0 Run 49018040606 通过）。32 张全部打开看过：工坊白天、入夜码头、院门劝回、石阶夜谈、歇下卡、天亮告示栏人群、告示面板、暂停，中英文 × 16:9 / 竖屏。面板都在底部深底细边框，不压主角和沈砾，无重复标题。发现并已修：竖屏中文劝回卡正文被最佳适配缩到约 10 号（一整段无空格中文被当成一个词塞进一行），卡片正文改为固定字号换行。未修（共用组件的原有问题）：① `RpgStageWalk` 底部目标条没有竖屏排版，竖屏下 15 号字在 320×800 真机上只有约 5 像素，M01/M02 行走同样如此；② `RpgStoryPauseView` 打开后不随外部语言切换刷新，所以“zh”暂停截图仍是英文（游戏内只能在暂停菜单里切语言，玩家碰不到）。
 - 证据。EditMode `M08LinchaoNightTownTests`（三种路线开局、拒绝只看事实不看距离、沉默后歇下天亮、天亮归属本小镇与本航次、夜里告示栏不开、撕裂存档、工坊背景、走查不开账册不退出与暂停、标记可走可达且旧标记不变、多点接口不影响单目标走查、告示后回到账册）；已更新 `M06ToCampaignEntryHandoffTests`、`ReturnStoryResumeTests`、`RpgWorldStringsTests`。`[UnityTest]` `M08LinchaoNightTownLoopTests.NightTownLoopFromTheWorkshopToTheNoticeCapturesGameView`（已登记）用手柄 A/B、Esc 与摇杆走完整个循环，拍 8 个画面 × 中英 × 16:9 / 竖屏共 32 张（`m08-workshop-backdrop`、`m08-town-night-quay-spawn`、`m08-town-rest-refused`、`m08-town-pause`、`m08-town-dock-truth-on-steps`、`m08-town-rest-card`、`m08-town-day-notice-crowd`、`m08-town-notice-panel`，后缀 `-{zh,en}-{16x9,portrait}`），已列入 `tools/collect_unity_p0.py` 必需帧并按尺寸检查。尚无 CI 结果，截图未经查看。
-- 与大地图的衔接（#2534 合入后）。#2534 在故事账册上加了“出发”：告示未读时它直接歇到天亮并打开首份告示（`ReturnCampaignJourney.RestUntilDawn`），读过后进入大地图。小镇存在时账册在读完告示前不会打开，所以“歇到天亮”只在小镇建不起来时兜底；正常流程是小镇走到告示栏、读完告示、回到账册、再“出发”进大地图。`CampaignMapTests` 两项改为先记下告示再从账册出发，天亮与告示由 `M08LinchaoNightTownLoopTests` 覆盖。
+- 与大地图的衔接（#2534 合入后）。#2534 在故事账册上加了“出发”：告示未读时它直接歇到天亮并打开首份告示（`ReturnCampaignJourney.RestUntilDawn`），读过后进入大地图。小镇存在时账册在读完告示前不会打开，所以“歇到天亮”只在小镇建不起来时兜底；正常流程是小镇走到告示栏、读完告示、回到账册、再“出发”进大地图。`CampaignMapTests` 两项改为先记下告示再从账册出发，天亮与告示由 `M08LinchaoNightTownLoopTests` 覆盖。 补丁 `codex/pending/m08-night-town-fallback`：`LosingOnlyTheTownWorldWhileWalkingReleasesTheTown` 现走完兜底整条（账册出发 → 歇到天亮 → 告示前 RC01 不出现、未记已读 → 确认 → 出发进大地图）；小镇在它打开的码头夜谈或首份告示面板背后丢失时，先关掉该面板（关面板不写任何事实）再回到账册，不再卡在点不动的确认上（`LosingTheTownBehindItsNoticeFallsBackToTheLedger`、`…DockTruthFallsBackToTheLedger`）。工坊面板不读小镇，保持打开。
 - 下一步。实现：PR2–PR4（M09 拆分提交、泊位桌输入、船匠费用）。验证：同 SHA CI 通过后逐张查看 32 张截图（面板不压人物、标题不重叠、竖屏可读、天亮可辨）。
 
 ## M09-BERTH-INPUTS-001 · M09 床位表的真实输入与码头上的入口（2026-12-12）
 
-- 类型与状态。玩法增量（M08→M09 衔接 PR3）；候选 `codex/pending/m09-berth-table-inputs`（基于 `codex/dev` `f42e00f8`），待同 SHA Unity CI。本地没有 Unity，未编译、未运行。
-- 已做。① 沈砾分工：新键 `rpg.story.m08.shen-division`（0 未定、1 继续同船、2 分头走为保留值，目前没有任何代码写 2），在 M08 首份告示确认时与告示一起写入，先写分工再写告示确认键；告示面板在分工为“继续同船”时先显示剧本原句“沈砾：这一趟，我还跟你走。”（英文 “Shen Li: This run, I'm still going with you.”）。读取：1 为在场，2 为不在，其他非零值读取失败（床位表不开）；没有有效告示时任何分工值都不读，且算作孤立事实（挡住新的 M08 押金与 M07 记录）。写到一半（分工已写、告示未确认）时只接受同一值重试。旧存档规则：告示有效且已确认而分工为 0 时，一律读作“继续同船”（床位表确认前后相同，床位表丢失确认后的重试与以后的章节读到同一结果），只在读取时生效，不回写。剧本的 `shen_relation` 在存档里分成两个键：码头夜谈回答 `rpg.story.m08.shen-relation-response` 与这里的分工。分工值不兼容时，`ReturnMidgameFlowHost` 把告示阶段视为卡住（None），与告示面板拒绝打开一致。两处新航次重置都会清除该键。② 待安排名单 `M09WaitingList`：剧本基础人数 23（`AuthoredBaseRows`，出处 SCENE_SCRIPT_M09.md 第 3、177 行与 STORY_OUTLINE.md 第 243 行），RC-03 在床位表之前结案且兰若排入下一批时加 1；梁伯、陶霁、易达与 M07 路线代价都不改人数（剧本说 23 人已排除首批离岛者与自愿留下者；路线代价扣的是舱容与补给）。M07 记录或回航不可读、RC-03 写到一半或已确认却读不出时为 0，床位表不开。③ 基础铺位为 `M09BerthTableFacts.DefaultBaseBerths`（18），同样在 M07 不可读时为 0。④ `AtSecondBatchTable` 只在当前 `ArrivalSequenceKey` 内、读完告示后的白天小镇里、玩家在祁雀货栈门口（`warehouse_door`，祁雀站在门左一格）坐下且该场景仍占着小镇时为真；换航次、离开门口或小镇释放后为假。打开时记录日志 `[M08] berth table opened at warehouse_door arrival=<n>`。⑤ 小镇生命周期：读完告示后不再释放，白天继续走；告示栏不再可用；目标为“去码头找祁雀；要看账册或出发，回姜婶家院门。”；姜婶家院门（白天）离开小镇打开故事账册（账册上的“出发”进大地图仍可用），合上账册重新建好白天的码头；床位表确认后小镇释放，战役入口照旧往下走。标题“继续”在告示之后、床位表之前直接进入白天码头；小镇建不起来时仍退回故事账册。
-- 遗留（范围外）。① 23 人的逐行名单（年龄、伤、同舱意愿）没有写出，只有总数。② 欧林在场与“你又替谁答应了什么？”沈砾/欧林对话未接（床位表无欧林输入）。③ 剧本“二·上一章代价”要求把 M07 路线代价逐项扣入舱容与补给，床位表没有这些账目行。④ 韩峤民用航次应以 `harbor_registration` 为前提，现在不按户籍开关。⑤ M09 第二则预兆（祁雀老友货船被借用）没有播出。⑥ 船匠费用（`ShipwrightFeePaidInWorld`）留给 PR4，仍为否。⑦ 分头走（2）没有场景能写入；分头时告示面板改换的交代句也没有写。⑧ 告示面板横屏的告示正文框高度未改（58），多出一行时依靠最佳适配缩字，未看截图。⑨ 祁雀的立绘缺失时她不站在门口，也不提供互动点，床位表无法从码头打开（只能看到目标却找不到人）。
-- 证据。EditMode `M09BerthTableInputsTests`（分工先写后确认、在场/不在/非法值、旧存档规则在床位表确认前后都成立且不回写、孤立分工与撕裂重试、两处重置、告示面板只在继续同船时显示原句、标准 23/18、RC-03 兰若 +1 与自愿留下不加、M07 / 回航 / RC-03 不可读时为 0、`AtSecondBatchTable` 到门前为假到门后为真换航次与释放后为假、从祁雀门口打开床位表并以 18/23 落盘、RC-03 时为 24、分头时沈砾不在、旧存档时在场且不写、各输入失败时床位表不开、院门去账册再回码头、走查与床位表上的暂停、床位表中途退出后“继续”同样输入）；已更新 `M08LinchaoNightTownTests`、`ReturnStoryResumeTests`、`CampaignMapTests`、`RpgWorldStringsTests`。`[UnityTest]` `M08LinchaoNightTownLoopTests` 延长到读完告示、走到祁雀门口、打开床位表、从暂停退出，以及之后的“继续”进入白天码头；新增帧 `m08-town-walk-to-qi-que`、`m09-table-at-quay`（中英 × 16:9 / 竖屏，共 8 张）已列入 `tools/collect_unity_p0.py`。尚无 CI 结果，截图未经查看。
+- 类型与状态。玩法增量（M08→M09 衔接 PR3）；候选 `codex/pending/m09-berth-table-inputs`（PR [#2566](https://github.com/jinze909/rpg/pull/2566)，已合并 `codex/dev` `32705895`，含 #2561 小镇丢失回退、#2552 韩峤户籍门槛、#2547 夜渡），待同 SHA Unity CI。本地没有 Unity，未编译、未运行。
+- 已做。① 沈砾分工：新键 `rpg.story.m08.shen-division`（0 未定、1 继续同船、2 分头走为保留值，目前没有任何代码写 2），在 M08 首份告示确认时与告示一起写入，先写分工再写告示确认键；告示面板在分工为“继续同船”时先显示剧本原句“沈砾：这一趟，我还跟你走。”（英文 “Shen Li: This run, I'm still going with you.”）。读取：1 为在场，2 为不在，其他非零值读取失败（床位表不开）；没有有效告示时任何分工值都不读，且算作孤立事实（挡住新的 M08 押金与 M07 记录）。写到一半（分工已写、告示未确认）时只接受同一值重试。旧存档规则：告示有效且已确认而分工为 0 时，一律读作“继续同船”（床位表确认前后相同，床位表丢失确认后的重试与以后的章节读到同一结果），只在读取时生效，不回写。剧本的 `shen_relation` 在存档里分成两个键：码头夜谈回答 `rpg.story.m08.shen-relation-response` 与这里的分工。分工值不兼容时，`ReturnMidgameFlowHost` 把告示阶段视为卡住（None），与告示面板拒绝打开一致。两处新航次重置都会清除该键。② 待安排名单 `M09WaitingList`：剧本基础人数 23（`AuthoredBaseRows`，出处 SCENE_SCRIPT_M09.md 第 3、177 行与 STORY_OUTLINE.md 第 243 行），RC-03 在床位表之前结案且兰若排入下一批时加 1；梁伯、陶霁、易达与 M07 路线代价都不改人数（剧本说 23 人已排除首批离岛者与自愿留下者；路线代价扣的是舱容与补给）。M07 记录或回航不可读、RC-03 写到一半或已确认却读不出时为 0，床位表不开。③ 基础铺位为 `M09BerthTableFacts.DefaultBaseBerths`（18），同样在 M07 不可读时为 0。④ `AtSecondBatchTable` 只在当前 `ArrivalSequenceKey` 内、读完告示后的白天小镇里、玩家在祁雀货栈门口（`warehouse_door`，祁雀站在门左一格）坐下且该场景仍占着小镇时为真；换航次、离开门口或小镇释放后为假。打开时记录日志 `[M08] berth table opened at warehouse_door arrival=<n>`。⑤ 小镇生命周期：读完告示后不再释放，白天继续走；告示栏不再可用；目标为“去码头找祁雀；要看账册或出发，回姜婶家院门。”；姜婶家院门（白天）离开小镇打开故事账册（账册上的“出发”进大地图仍可用），合上账册重新建好白天的码头；床位表确认后小镇释放，战役入口照旧往下走（先给可选的 M09 夜渡机会，再走下一主线阶段）。小镇在床位表背后丢失时（与 #2561 的告示、夜谈相同）床位表随之关闭、不写任何键，战役入口退回故事账册，白天的“出发”进大地图，不重建小镇。床位表经同一 `ReturnMidgameFlowHost` 打开，韩峤户籍门槛（#2552，`M02OfficialDockFacts.TryReadEffective`）照常生效。标题“继续”在告示之后、床位表之前直接进入白天码头；小镇建不起来时仍退回故事账册。
+- 遗留（范围外）。① 23 人的逐行名单（年龄、伤、同舱意愿）没有写出，只有总数。② 欧林在场与“你又替谁答应了什么？”沈砾/欧林对话未接（床位表无欧林输入）。③ 剧本“二·上一章代价”要求把 M07 路线代价逐项扣入舱容与补给，床位表没有这些账目行。④ （已由 #2552 在床位表宿主里接上户籍门槛，本候选未改。）⑤ M09 第二则预兆（祁雀老友货船被借用）没有播出。⑥ 船匠费用（`ShipwrightFeePaidInWorld`）留给 PR4，仍为否。⑦ 分头走（2）没有场景能写入；分头时告示面板改换的交代句也没有写。⑧ 告示面板横屏的告示正文框高度未改（58），多出一行时依靠最佳适配缩字，未看截图。⑨ 祁雀的立绘缺失时她不站在门口，也不提供互动点，床位表无法从码头打开（只能看到目标却找不到人）。
+- 证据。EditMode `M09BerthTableInputsTests`（分工先写后确认、在场/不在/非法值、旧存档规则在床位表确认前后都成立且不回写、孤立分工与撕裂重试、两处重置、告示面板只在继续同船时显示原句、标准 23/18、RC-03 兰若 +1 与自愿留下不加、M07 / 回航 / RC-03 不可读时为 0、`AtSecondBatchTable` 到门前为假到门后为真换航次与释放后为假、从祁雀门口打开床位表并以 18/23 落盘、RC-03 时为 24、分头时沈砾不在、旧存档时在场且不写、各输入失败时床位表不开、院门去账册再回码头、走查与床位表上的暂停、床位表中途退出后“继续”同样输入、小镇在床位表背后丢失时退回账册且不写）；已更新 `M08LinchaoNightTownTests`（含 #2561 两项回退测试：读告示现在同时写分工键）、`ReturnStoryResumeTests`、`CampaignMapTests`、`RpgWorldStringsTests`。`[UnityTest]` `M08LinchaoNightTownLoopTests` 延长到读完告示、走到祁雀门口、打开床位表、从暂停退出，以及之后的“继续”进入白天码头；新增帧 `m08-town-walk-to-qi-que`、`m09-table-at-quay`（中英 × 16:9 / 竖屏，共 8 张）已列入 `tools/collect_unity_p0.py`。尚无 CI 结果，截图未经查看。
 - 未验证的体验假设。玩家读完告示后是否看得出要去码头找祁雀（白天目标同时写明回姜婶家院门可看账册或出发）；从告示栏到货栈门口的距离是否合适；院门通往账册是否好理解。自动化不能证明这些成立。
-- 下一步。实现：PR4 船匠费用；补写 23 人名单、欧林在场、路线代价账目与韩峤户籍门槛。验证：同 SHA CI 通过后逐张查看 8 张新截图（床位表不压祁雀与主角、标题不重叠、竖屏可读）。
+- 下一步。实现：PR4 船匠费用；补写 23 人名单、欧林在场与路线代价账目。验证：同 SHA CI 通过后逐张查看 8 张新截图（床位表不压祁雀与主角、标题不重叠、竖屏可读）。
 
 ## TRIAL-FEEL-001 · 试验场战斗提示会套用到任何未登记的 ORK 战斗（2026-12-10，已修）
 
@@ -266,8 +215,20 @@
 - 问题（修复前）。M09 床位表要先拿到蕊亚结果（`ReturnMidgameFlowContext.RuiyaOutcome`）才能保存，而东岸夜航只在 M09 尚无任何事实时才能打开，场景里没有别的来源能提供蕊亚结果，床位表与夜航互相卡住；M13 也只从床位表记录里读蕊亚。
 - 修复。按 `docs/narrative/SCENE_SCRIPT_M09.md` 第三节（“三·结算”写 `survivor_ruiya`，缺省按“延后”）拆成两次提交：床位表只存舱位与三种交换，不再接收蕊亚（宿主、会话、`ReturnMidgameFlowContext` 与 `HasSceneInputs` 都去掉了这一输入），新签名不含蕊亚并带格式标记；夜航只在床位表已确认、蕊亚未定且没有任何 M10 事实时打开，结束时先经场景回调确认，再由宿主把结果一次写入原有键 `rpg.story.m09.survivor-ruiya`（`M09BerthTableFacts.TryRecordRuiyaOutcome`）。床位表已确认而蕊亚未定时，`M09BerthTableFacts.ReadRuiyaOutcomeOrDeferred` 读作“延后”且不写入；M13 改用它。夜航不是必经阶段：床位表确认后 `EvaluateNextRequiredStage` 仍直接进入第三幕。旧存档：带签名的旧记录按旧签名（含蕊亚）读，没有签名的更早记录须带有效蕊亚值；两者的蕊亚都视为已定，夜航不再打开。孤立的蕊亚值（床位表未确认）仍挡住新的床位表；损坏的蕊亚值使整张床位表不可读。两处新航次重置照旧经 `M09BerthTableFacts.TryResetForNewVoyage` 清除该键。
 - 证据。EditMode `M09RuiyaSplitCommitTests`（床位表不写蕊亚且读作延后、中期流程不需蕊亚输入并在床位表后进入第三幕、夜航开启门槛、夜航写入与场景拒绝时不写、M13 读取与默认、旧签名与无签名旧存档、孤立蕊亚值、三种重置），以及更新后的 M09 / M13 / 夜航相关测试。本地没有 Unity，未编译、未运行。
-- 遗留。东岸夜航宿主仍未接入任何场景或 `ReturnMidgameFlowHost`（修复前也没有）；接线后它的窗口是床位表确认到首个 M10 事实之间。剧本里沈砾不同行时“由你问”蕊亚、蕊亚上船后的整段对白是否随结果播放，未在此增量核对。
+- 遗留。东岸夜航宿主仍未接入任何场景或 `ReturnMidgameFlowHost`（修复前也没有）；接线后它的窗口是床位表确认到首个 M10 事实之间。蕊亚上船后的整段对白仍需在同 SHA 场景验收中核对是否只随“接出”结果播放。
+- 对话条件补充（2026-12-12）。夜航 roll call 按开场时的现场事实选择提问者：沈砾同行时由沈砾问；她不在时由玩家问。提问者在打开时快照，不会在同一场对话中途切换；中英文 speaker-page 测试覆盖两条路径。场景接线方仍须提供真实的沈砾在场回调；未提供时默认由玩家提问。
+- Unity 回归失败与修复（2026-12-12）。原候选 `211a553d924b7ca184e0a79d537230723ea6137d` 的 [Unity ORK P0 #8137](https://github.com/jinze909/rpg/actions/runs/49029060198) 有 3 项 Editor 断言失败（3,557/3,560 通过），不是编译错误：两个提问者测试未显式设语言，实际运行在默认英文却断言中文；铺位不足测试仍断言旧英文/中文文案。修复候选显式覆盖中英文两种语言，并把铺位不足断言改为与当前视图文案一致；等待新 SHA 同一 Unity P0 复验。
 - 下一步。实现：在 M09 场景接线时把夜航放到床位表之后、M10 之前。验证：同 SHA Unity CI 的 EditMode 通过。
+
+## M09-HANQIAO-001 · 韩峤民用航次未校验有效盖印身份登记（2026-12-12）
+
+- 类型与状态。M09 第二批床位表的条件门槛缺失；修复候选 `codex/pending/m09-hanqiao-registration-gate`，待同 SHA Repo rules、工具单测与 Unity ORK P0。
+- 剧本条件。[SCENE_SCRIPT_M09.md](../docs/narrative/SCENE_SCRIPT_M09.md) 第二节明确规定：只有 `harbor_registration` 已生效（M02 实际盖印，或 M02 失踪归还审批）才可走韩峤民用航次；M01 的登记意愿本身不够。
+- 缺陷。修复前 `M09BerthTableView` 总是启用韩峤按钮，`M09BerthTableSession.TryNegotiateExchange` 也不检查登记事实；没有盖印或审批的存档仍可增加民用航次床位。
+- 修复候选。宿主通过 `M02OfficialDockFacts.TryReadEffective` 读取实际有效登记，把快照传入会话；会话拒绝未获授权的韩峤交换，视图保留选项说明但禁用按钮；开场发布与最终结算都复核登记状态。测试覆盖 M02 盖印、失踪归还审批、无有效登记，以及面板打开后登记事实变化。
+- 验证。等待修复候选的同 SHA 证据；未把静态审查或测试源码当成 Unity 通过。
+- 存档层。另一候选 #2554 曾在 `M09BerthTableFacts.IsValidRecord` 里加同样的检查；该函数也用于读取，会让已存的、含韩峤航次但没有盖印的旧存档整体读不出，第三幕全部锁死（Unity 162 项失败）。已关闭，不在读取侧校验；准入只在会话/视图层判断，旧存档照常有效。
+- 边界。剧本另要求只有愿意用真名登记的乘客走民用航次；当前 M09 名单接口只提供人数，未提供逐人同意记录。本修复只落实官方航次准入，不把人数推断成乘客同意，也不声称完成逐人分流。
 
 ## STORY-CHOICE-OUTCOME-001 · 剧情选项后果默认隐藏，章节覆盖已完成（2026-12-12）
 

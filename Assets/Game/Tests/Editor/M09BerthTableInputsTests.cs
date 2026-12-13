@@ -644,6 +644,64 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void LosingTheTownBehindItsBerthTableFallsBackToTheLedger()
+        {
+            Dictionary<string, int> values = SeedAfterNotice();
+            Func<string, int> read = Reader(values);
+            var saved = new Dictionary<string, int>(values);
+            var written = new List<string>();
+            int exits = 0;
+            M06MineCampSceneHost host = Resume(values, written, () => exits++);
+            try
+            {
+                M08LinchaoNightTown town = host.ActiveNightTown;
+                ReturnCampaignEntryHost entry = host.ActiveCampaignEntry;
+                M09BerthTableView table = SitDownWithQiQue(host);
+                Assert.That(table, Is.Not.Null, "Qi Que's door opens the table over the town.");
+                Assert.That(town.AtSecondBatchTable, Is.True);
+
+                // The town goes away behind its own table: the table reads Qi
+                // Que's door from that town and could never be confirmed.
+                town.World.Dispose();
+                Assert.That(town.IsDisposed, Is.True);
+                host.Tick(0.016f);
+                Assert.That(host.ActiveNightTown, Is.Null);
+                Assert.That(table.IsDisposed, Is.True, "The town's table closes with the town.");
+                Assert.That(entry.MidgameHub.ActiveBerthTableHost, Is.Null);
+                Assert.That(entry.MidgameHub.HasActiveHost, Is.False);
+                Assert.That(read(M09BerthTableFacts.ConfirmedKey), Is.Zero, "Closing it writes nothing.");
+                Assert.That(written, Is.Empty);
+                Assert.That(values, Is.EquivalentTo(saved));
+                Assert.That(exits, Is.Zero);
+
+                // The ledger takes over; by day its Departure is the way out.
+                Assert.That(entry.ActiveMode, Is.EqualTo(ReturnCampaignEntryMode.StoryLedger));
+                ReturnStoryLedgerView ledger = entry.CommandHub.LedgerHost.ActiveView;
+                Assert.That(ledger, Is.Not.Null);
+                Assert.That(ledger.DepartureButton, Is.Not.Null);
+                Assert.That(entry.MidgameHub.EvaluateNextRequiredStage(),
+                    Is.EqualTo(ReturnMidgameStage.M09BerthTable));
+
+                // No town is rebuilt behind the ledger on later frames.
+                host.Tick(0.016f);
+                Assert.That(host.ActiveNightTown, Is.Null);
+                Assert.That(entry.CommandHub.LedgerHost.ActiveView, Is.SameAs(ledger));
+                Assert.That(written, Is.Empty);
+
+                ledger.DepartureButton.onClick.Invoke();
+                Assert.That(entry.DawnNotice, Is.Null, "The notice was already read: no second dawn.");
+                Assert.That(entry.ActiveMap, Is.Not.Null, "By day Departure leaves for the campaign map.");
+                Assert.That(entry.ActiveMode, Is.EqualTo(ReturnCampaignEntryMode.CampaignMap));
+                Assert.That(read(M09BerthTableFacts.ConfirmedKey), Is.Zero);
+                Assert.That(exits, Is.Zero);
+            }
+            finally
+            {
+                host.Dispose();
+            }
+        }
+
+        [Test]
         public void PauseWorksOnTheWalkToQiQueAndOverTheTable()
         {
             Dictionary<string, int> values = SeedAfterNotice();

@@ -2003,14 +2003,138 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267830
-    m_Localized: "Find Qi Que on the quay, or head back to Jiang Shen's gate for the ledger and the road out."
+    m_Localized: "Outside, a queue fills the corridor; thumbnail marks score the tide table on the wall.\nHan Qiao is at his abacus. Without getting up, he slides a ransom warrant from Jingwan across the desk.\nRus of the Red Salt mines is relabeling prisoners as bonded laborers, to split them up and ship them off before the inspection ship arrives.\nIn the margin, Yi Lei of Jingwan has noted that she can open a lawful landing window but cannot command private escorts.\nHan Qiao: \"Thirty people, four days of flour. That alone keeps me counting. There's one ship in the dock fit to sail, but the dock only takes papers this office has stamped.\"\nHan Qiao: \"I can't vouch for everyone. I can vouch for the first ship.\""
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267831
-    m_Localized: "Qi Que's warehouse. Press {0} / Pad A to go in to the berth table."
+    m_Localized: "\nHan Qiao: \"Half the names on that list, I can't match.\""
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267832
+    m_Localized: "\nThe seal on your registration petition is still wet."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267833
+    m_Localized: "\nYour petition to restore your registration is still inside your coat, made out in your real name."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267834
+    m_Localized: "\nYou tell him you promised Aunt Jiang to stay off the register for now.\nHan Qiao puts the dock papers back where they were.\nHan Qiao: \"Then I won't send word to the dock yet. You can still ask about a merchant ship, or an escort from the old brigade.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267835
+    m_Localized: "\n\"What if I'd rather not go public with a dead man's name just yet?\"\nHan Qiao pushes the abacus aside and studies you a moment.\nHan Qiao: \"You can file a missing-return petition with me now. To sign it I need grounds: something I can annotate, or you checking a transfer list for me. Once it bears my seal, the dock will take it.\"\nHan Qiao: \"Half the names on that list, I can't match. Check them for me, check them right, and your petition gets easier.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267836
+    m_Localized: "You lay the petition on his desk. \"I'm registering under my real name. Aunt Jiang's pension account is mine to carry.\"\nHan Qiao looks at you a moment, then presses his seal onto the petition.\nHan Qiao: \"Good. The first ship at the official dock is yours to fit out. Where she sails is your call.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267837
+    m_Localized: "You tell him Qi Que has a ship, and she has already run the numbers.\nHan Qiao glances up and drums his fingers on the desk.\nHan Qiao: \"Qi Que's ship loan falls due on the fifth of next month. Her ship is still mortgaged to this office, and I keep that account. She didn't tell you?\"\nYou say nothing. She didn't."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267838
+    m_Localized: "You mention that Lu Jun's people are looking for you too, offering an escort.\nHan Qiao: \"Lu Jun's old soldiers? They can fight, and they have contacts inside the mine camps.\"\nHan Qiao: \"But they'll want the Third Brigade flag flying, in the open. Once that flag goes up, it isn't only you and me who see it. Weigh that.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267839
+    m_Localized: "You pick up the warrant, fold it, and tuck it inside your coat.\nHan Qiao: \"Yi Lei can open a landing window, but the private escorts don't answer to her. Get the names right and we can buy those people back.\"\nHan Qiao: \"Check it right, and the rest gets easier.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267840
+    m_Localized: "HARBOR OFFICE · SHIPS AND DEBTS"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267841
+    m_Localized: "Present your real-name petition"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267842
+    m_Localized: "\"Qi Que says she has a ship.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267843
+    m_Localized: "\"Lu Jun's men offer an escort.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267844
+    m_Localized: "Agree to check the transfer list"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267845
+    m_Localized: " (discussed)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267846
+    m_Localized: "Leave the harbor office"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267847
+    m_Localized: "The front hall has emptied; only Han Qiao's lamp is still lit.\nHe looks up from the grain ledger, sees it is you, and looks back down.\nHan Qiao: \"You've made up your own mind about your papers. I won't change that for you. It's dark. Go and get some rest.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267848
+    m_Localized: "He writes a line on the petition and stamps it. The seal paste is red, and he presses down hard.\nHan Qiao: \"The sum stays on the harbor ledger for now. Aunt Jiang's twelve years of pension, we settle in full around the summit.\"\nHan Qiao: \"Show it at the official dock and they'll fit out a ship for you.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267849
+    m_Localized: "You hand him the petition. \"Register me as missing-return. Aunt Jiang's twelve years of pension can be settled bit by bit.\"\nHan Qiao slides it under his paperweight and leaves the brush where it lies.\nHan Qiao: \"I'll keep it on file until the time is right. No grounds I can annotate, and you haven't agreed to check the list. What would I sign it on?\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267850
+    m_Localized: "You lay the copy of the battle report draft on his desk, open, the signature facing him. \"Register me as missing-return. Aunt Jiang's twelve years of pension can be settled bit by bit, as late compensation.\"\nHan Qiao looks down and sees his own name.\nHe doesn't pick the page up, and he doesn't push it away. The room is so quiet you can hear the tide climbing the stone steps outside, one step at a time.\nHe is silent a moment, longer than you expected.\nHan Qiao: \"...Very well.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267851
+    m_Localized: "You hand him the petition. \"Register me as missing-return. Aunt Jiang's twelve years of pension can be settled bit by bit.\"\nHan Qiao opens the transfer list he showed you earlier and lays it beside the petition.\nHan Qiao: \"Then I'm counting on you to check that list.\"\nHe studies you a moment, then wets his brush."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267852
+    m_Localized: "It is dark now. The corridor has nearly emptied; only Han Qiao's room is still lit."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267853
+    m_Localized: "\nThe copy of the battle report draft is inside your coat; its corner presses against your chest."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267854
+    m_Localized: "\nThe ransom warrant is still folded inside your coat."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267855
+    m_Localized: "\nYou come empty-handed, with only something to say."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267856
+    m_Localized: "\nHan Qiao looks up from the grain ledger.\nHan Qiao: \"This late? What is it?\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267857
+    m_Localized: "HARBOR OFFICE · THE LIT WINDOW"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267858
+    m_Localized: "\"Register me as missing-return.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267859
+    m_Localized: "Watch him sign and stamp"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267860
+    m_Localized: "Leave the harbor office"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267861
+    m_Localized: "Find Qi Que on the quay, or head back to Jiang Shen's gate for the ledger and the road out."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267862
+    m_Localized: "Qi Que's warehouse. Press {0} / Pad A to go in to the berth table."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267863
     m_Localized: "Jiang Shen's gate. Press {0} / Pad A to open the ledger; you can set out from there."
     m_Metadata:
       m_Items: []

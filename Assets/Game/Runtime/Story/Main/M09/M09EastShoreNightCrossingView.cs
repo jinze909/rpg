@@ -23,6 +23,7 @@ namespace Rpg.Runtime
         private readonly Text finishLabel;
         private readonly M09EastShoreNightCrossingSession session;
         private readonly int observedHouseholdSize;
+        private readonly bool shenLiPresentAtJetty;
         private readonly Func<int, bool> confirmActuallyBoarded;
         private Action<M09EastShoreNightCrossingSession> onCompleted;
         private bool portraitLayout;
@@ -47,7 +48,8 @@ namespace Rpg.Runtime
             M09EastShoreNightCrossingSession session,
             int observedHouseholdSize,
             Func<int, bool> confirmActuallyBoarded,
-            Action<M09EastShoreNightCrossingSession> onCompleted)
+            Action<M09EastShoreNightCrossingSession> onCompleted,
+            bool shenLiPresentAtJetty = false)
         {
             if (parent == null) throw new ArgumentNullException(nameof(parent));
             this.session = session ?? throw new ArgumentNullException(nameof(session));
@@ -57,6 +59,7 @@ namespace Rpg.Runtime
                 throw new ArgumentNullException(nameof(confirmActuallyBoarded));
             this.onCompleted = onCompleted ?? throw new ArgumentNullException(nameof(onCompleted));
             this.observedHouseholdSize = observedHouseholdSize;
+            this.shenLiPresentAtJetty = shenLiPresentAtJetty;
 
             canvasObject = RpgUiTheme.CreateScreenCanvas(parent, "M09 east shore night ferry canvas", 139).gameObject;
 
@@ -101,7 +104,7 @@ namespace Rpg.Runtime
             {
                 if (!disposed && !CanvasDestroyed())
                     Refresh();
-            }, "Ruiya", "蕊亚");
+            }, "Ruiya", "蕊亚", "Shen Li", "沈砾", "You", "你");
             nextLabel = pager.NextButton != null
                 ? pager.NextButton.GetComponentInChildren<Text>(true) : null;
             // Each spoken line gets its own page under her nameplate.
@@ -225,17 +228,23 @@ namespace Rpg.Runtime
                     break;
                 case M09NightCrossingStage.JettyRollCall:
                     bool enoughBerths = observedHouseholdSize <= session.AvailableBerths;
+                    string question = shenLiPresentAtJetty
+                        ? (zh ? "沈砾：“蕊亚，这班船，你们走不走？”"
+                              : "Shen Li: “Ruiya, are you taking this boat?”")
+                        : (zh ? "你：“蕊亚，这班船，你们走不走？”"
+                              : "You: “Ruiya, are you taking this boat?”");
+                    string answerPrompt = enoughBerths
+                        ? (zh ? "蕊亚看了一眼名单，准备回答。"
+                              : "Ruiya studies the manifest, then prepares to answer.")
+                        : (zh ? "这班铺位不够。蕊亚可以等下一班，也可以不走。"
+                              : "There are not enough berths tonight. Ruiya can wait for the next ferry or stay.");
                     body.text = (zh
                         ? "码头上站着一群人，提着包袱，抱着孩子。你拿着名单一个一个对名字，找到了蕊亚一家。"
                         : "A crowd waits on the jetty with bundles and children in their arms. You go down the list name by name and find Ruiya's household.") +
                         "\n" + (zh
                             ? $"名单上写着：一家 {observedHouseholdSize} 口人；船上还剩 {session.AvailableBerths} 个空铺。"
                             : $"Your list reads: Household: {observedHouseholdSize}. Free berths: {session.AvailableBerths}.") +
-                        (enoughBerths
-                            ? (zh ? "\n这句话只问她本人：这班船，走不走？"
-                                  : "\nThe question is hers alone to answer: will they come on this boat?")
-                            : (zh ? "\n这班铺位不够。问蕊亚愿不愿等下一班；也可以先不记她的答复。"
-                                  : "\nNot enough berths tonight. Ask whether she'd take the next ferry, or leave her answer open."));
+                        "\n" + question + "\n" + answerPrompt;
                     Show(0, enoughBerths
                         ? (zh ? "她点头：这班就走" : "She nods: they board tonight")
                         : (zh ? "她愿等下一班" : "She agrees to the next ferry"));

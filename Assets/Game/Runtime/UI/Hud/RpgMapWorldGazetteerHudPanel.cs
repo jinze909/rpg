@@ -457,7 +457,7 @@ namespace Rpg.Runtime
             UpdateButtonLabel(_toggleRouteButton, _preferSafestRoute ? "路径：避险优先" : "路径：最短耗时");
             UpdateTabHighlight();
 
-            ResolveRowMetrics(out float rowHeight, out float spacing, out int rowFontSize);
+            ResolveRowMetrics(out float rowHeight, out float spacing, out int rowTitleFontSize, out int rowDetailFontSize);
 
             if (_activeTab == RpgMapGazetteerHudTab.RegionOverview)
             {
@@ -470,15 +470,20 @@ namespace Rpg.Runtime
                 {
                     RpgMapRegionGazetteerCard c = cards[i];
                     bool isCurrent = c.MapId == activeMapId;
-                    string prefix = isCurrent ? "[当前] " : string.Empty;
-                    string line = prefix + c.FormattedCardZh +
-                                  "\n环境微事件 " + c.AmbientZoneCount + " 处｜连通区域 " + c.ConnectedRouteCount +
-                                  " 处｜营地折扣 -" + c.CampDiscountPercent + "%";
+                    string cardPrefix = "【" + c.MapDisplayNameZh + "】";
+                    string detail = c.FormattedCardZh.StartsWith(cardPrefix, StringComparison.Ordinal)
+                        ? c.FormattedCardZh.Substring(cardPrefix.Length).TrimStart('｜')
+                        : c.FormattedCardZh;
+                    detail += "｜环境微事件 " + c.AmbientZoneCount + " 处｜连通区域 " +
+                              c.ConnectedRouteCount + " 处｜营地折扣 -" + c.CampDiscountPercent + "%";
+                    string title = (isCurrent ? "[当前] " : string.Empty) + c.MapDisplayNameZh;
                     Color rowColor = isCurrent
                         ? new Color(0.16f, 0.25f, 0.34f, 0.94f)
                         : new Color(0.12f, 0.14f, 0.20f, 0.90f);
 
-                    SpawnInfoRow("GazetteerRegion_" + c.MapId, i, rowHeight, spacing, rowFontSize, line, rowColor);
+                    SpawnInfoRow("GazetteerRegion_" + c.MapId, i, rowHeight, spacing,
+                        rowTitleFontSize, rowDetailFontSize, title, detail, rowColor,
+                        isCurrent ? new Color(0.98f, 0.88f, 0.58f, 1f) : Color.white);
                 }
             }
             else
@@ -512,13 +517,16 @@ namespace Rpg.Runtime
                 for (int i = 0; i < shown; i++)
                 {
                     RpgMapGazetteerSearchHit h = hits[first + i];
-                    string state = h.IsCompleted ? "[已完成] " : string.Empty;
-                    string line = state + "[" + h.MapDisplayNameZh + "] " + h.TitleZh + "｜" + h.DetailZh;
+                    string title = (h.IsCompleted ? "[已完成] " : string.Empty) + h.TitleZh;
+                    string detail = "[" + h.MapDisplayNameZh + "] " + h.DetailZh;
                     Color rowColor = h.IsCompleted
                         ? new Color(0.15f, 0.22f, 0.16f, 0.90f)
                         : new Color(0.12f, 0.14f, 0.19f, 0.88f);
 
-                    SpawnInfoRow("GazetteerHit_" + i + "_" + h.Id, i, rowHeight, spacing, rowFontSize, line, rowColor);
+                    SpawnInfoRow("GazetteerHit_" + i + "_" + h.Id, i, rowHeight, spacing,
+                        rowTitleFontSize, rowDetailFontSize, title, detail, rowColor,
+                        h.IsCompleted ? new Color(0.80f, 0.94f, 0.80f, 1f) : Color.white,
+                        compact: true);
                 }
             }
         }
@@ -629,7 +637,8 @@ namespace Rpg.Runtime
             }
         }
 
-        private void ResolveRowMetrics(out float rowHeight, out float spacing, out int fontSize)
+        private void ResolveRowMetrics(
+            out float rowHeight, out float spacing, out int titleFontSize, out int detailFontSize)
         {
             if (_activeTab == RpgMapGazetteerHudTab.RegionOverview)
             {
@@ -637,13 +646,15 @@ namespace Rpg.Runtime
                 {
                     rowHeight = 270f;
                     spacing = 24f;
-                    fontSize = 28;
+                    titleFontSize = 32;
+                    detailFontSize = 28;
                 }
                 else
                 {
-                    rowHeight = 56f;
-                    spacing = 8f;
-                    fontSize = 11;
+                    rowHeight = 64f;
+                    spacing = 4f;
+                    titleFontSize = 18;
+                    detailFontSize = 12;
                 }
             }
             else
@@ -652,13 +663,15 @@ namespace Rpg.Runtime
                 {
                     rowHeight = 76f;
                     spacing = 8f;
-                    fontSize = 24;
+                    titleFontSize = 24;
+                    detailFontSize = 24;
                 }
                 else
                 {
                     rowHeight = 20f;
                     spacing = 2f;
-                    fontSize = 11;
+                    titleFontSize = 12;
+                    detailFontSize = 12;
                 }
             }
         }
@@ -670,7 +683,7 @@ namespace Rpg.Runtime
                 return;
             }
 
-            ResolveRowMetrics(out float rowHeight, out float spacing, out int fontSize);
+            ResolveRowMetrics(out float rowHeight, out float spacing, out int titleFontSize, out int detailFontSize);
             for (int i = 0; i < _spawnedRows.Count; i++)
             {
                 GameObject row = _spawnedRows[i];
@@ -686,10 +699,10 @@ namespace Rpg.Runtime
                     rect.sizeDelta = new Vector2(0f, rowHeight);
                 }
 
-                Text label = row.GetComponentInChildren<Text>(true);
-                if (label != null)
+                foreach (Text label in row.GetComponentsInChildren<Text>(true))
                 {
-                    label.fontSize = fontSize;
+                    label.fontSize = label.gameObject.name == "Detail"
+                        ? detailFontSize : titleFontSize;
                 }
             }
         }
@@ -771,9 +784,13 @@ namespace Rpg.Runtime
             int index,
             float height,
             float spacing,
-            int fontSize,
-            string label,
-            Color background)
+            int titleFontSize,
+            int detailFontSize,
+            string title,
+            string detail,
+            Color background,
+            Color titleColor,
+            bool compact = false)
         {
             var rowGo = new GameObject(name, typeof(RectTransform), typeof(Image));
             rowGo.transform.SetParent(_rowContainer, false);
@@ -783,15 +800,40 @@ namespace Rpg.Runtime
             rect.pivot = new Vector2(0.5f, 1f);
             rect.anchoredPosition = new Vector2(0f, -(index * (height + spacing)));
             rect.sizeDelta = new Vector2(0f, height);
-            rowGo.GetComponent<Image>().color = background;
+            var rowImage = rowGo.GetComponent<Image>();
+            rowImage.color = background;
+            rowImage.raycastTarget = false;
 
-            Text text = CreateText(
-                rowGo.transform,
-                "Label",
-                new Vector2(0.02f, 0.04f), new Vector2(0.98f, 0.96f),
-                _font, fontSize, TextAnchor.MiddleLeft,
-                Color.white);
-            text.text = label;
+            if (compact)
+            {
+                Text text = CreateText(
+                    rowGo.transform,
+                    "Label",
+                    new Vector2(0.02f, 0.04f), new Vector2(0.98f, 0.96f),
+                    _font, titleFontSize, TextAnchor.MiddleLeft,
+                    titleColor);
+                text.supportRichText = true;
+                text.text = "<b>" + title + "</b> · " + detail;
+            }
+            else
+            {
+                Text titleText = CreateText(
+                    rowGo.transform,
+                    "Label",
+                    new Vector2(0.02f, 0.54f), new Vector2(0.98f, 0.96f),
+                    _font, titleFontSize, TextAnchor.MiddleLeft,
+                    titleColor);
+                titleText.fontStyle = FontStyle.Bold;
+                titleText.text = title;
+
+                Text detailText = CreateText(
+                    rowGo.transform,
+                    "Detail",
+                    new Vector2(0.02f, 0.04f), new Vector2(0.98f, 0.50f),
+                    _font, detailFontSize, TextAnchor.MiddleLeft,
+                    new Color(0.84f, 0.89f, 0.94f, 1f));
+                detailText.text = detail;
+            }
 
             _spawnedRows.Add(rowGo);
         }

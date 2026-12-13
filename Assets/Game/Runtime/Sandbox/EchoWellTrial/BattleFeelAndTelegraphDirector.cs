@@ -325,7 +325,7 @@ namespace Rpg.Runtime
             // and no trial presentation on any other ORK battle.
             OrkPartyBridge party = EchoWellBattlePresentationScope.Owner;
             bool active = party != null && EchoWellBattlePresentationScope.IsRegisteredFor(party) &&
-                party.BattleInProgress && party.RoleEncounter == null &&
+                party.BattleInProgress && !EchoWellOrkParty.HasRoleEncounter(party) &&
                 !WhitewaterDefenseEncounter.OwnsBattlePresentation(party);
             if (!active)
             {

@@ -18,12 +18,57 @@ namespace Rpg.Tests.Editor
     public sealed class RpgBattleActivityTests
     {
         private const string DirectorsPath = "Assets/Game/Runtime/Presentation/Directors";
-        private const string RolePhaseDirector = "RpgBattleTurnIndicatorDirector.cs";
 
         private sealed class FakeSource : IRpgBattleActivitySource
         {
             public bool Running;
             public bool IsBattleInProgress => Running;
+        }
+
+        private sealed class TurnSource : IRpgBattleTurnSource, IRpgBattleTurnSignals
+        {
+            public bool Running;
+            public bool OwnsImpacts;
+            public bool IsBattleInProgress => Running;
+            public bool PresentsResolvedActions => OwnsImpacts;
+            public IRpgBattleTurnSignals Signals => this;
+            public event System.Action<int> ActorChanged;
+            public void Act(int slot) => ActorChanged?.Invoke(slot);
+            public RpgBattleTurn ReadTurn(int slot) => new RpgBattleTurn(slot, 2, slot < 0);
+        }
+
+        [Test]
+        public void NeutralSourceOwnsArrivalBeforeTheFirstTurnAndReleasesShortTurnCues()
+        {
+            var source = new TurnSource { OwnsImpacts = true };
+            var host = new GameObject("Turn cue observer");
+            var director = host.AddComponent<RpgBattleTurnIndicatorDirector>();
+            try
+            {
+                RpgBattleActivity.Register(source);
+                Assert.That(RpgBattleActivity.HasResolvedActionPresenter, Is.True);
+                Assert.That(RpgBattleActivity.CurrentTurnSource, Is.Null);
+                source.Running = true;
+                Assert.That(RpgBattleActivity.CurrentTurnSource, Is.SameAs(source));
+                director.RefreshLiveBattleState();
+                Assert.That(director.CurrentPhase, Is.EqualTo(BattleTurnPhase.PlayerPhase));
+                source.Act(1);
+                Assert.That(director.CurrentPhase, Is.EqualTo(BattleTurnPhase.EnemyPhase));
+                Assert.That(director.CurrentLabel, Does.Contain("2/2"));
+                source.Act(-1);
+                Assert.That(director.CurrentPhase, Is.EqualTo(BattleTurnPhase.PlayerPhase));
+                RpgBattleActivity.Unregister(source);
+                director.RefreshLiveBattleState();
+                source.Act(0);
+                Assert.That(director.CurrentPhase, Is.EqualTo(BattleTurnPhase.Hidden));
+                Assert.That(RpgBattleActivity.HasResolvedActionPresenter, Is.False);
+            }
+            finally
+            {
+                RpgBattleActivity.Unregister(source);
+                director.CleanupVisuals();
+                Object.DestroyImmediate(host);
+            }
         }
 
         [Test]
@@ -161,12 +206,12 @@ namespace Rpg.Tests.Editor
             string[] files = Directory.GetFiles(DirectorsPath, "*.cs", SearchOption.AllDirectories);
             Assert.That(files.Length, Is.GreaterThan(0));
             var roleEncounter = new Regex(@"\b(OrkRoleEncounter|WhitewaterDefenseEncounter)\b");
+            foreach (var path in new[] {
+                "Assets/Game/Runtime/Presentation/Live/RpgLiveCombatBladeSlashAndHitFlashOverhaul.cs",
+                "Assets/Game/Runtime/Presentation/Live/RpgLiveSceneTransitionCurtainAndAreaCrestOverhaul.cs" })
+                Assert.That(roleEncounter.IsMatch(File.ReadAllText(path)), Is.False, path);
             foreach (string file in files)
             {
-                // The turn indicator reads role phases (enemy chooser, active
-                // enemy action) that the plain activity gate cannot express.
-                if (Path.GetFileName(file) == RolePhaseDirector)
-                    continue;
                 Assert.That(roleEncounter.IsMatch(File.ReadAllText(file)), Is.False,
                     file + " should ask RpgBattleActivity.AnyBattleInProgress() instead of naming OrkRoleEncounter.");
             }

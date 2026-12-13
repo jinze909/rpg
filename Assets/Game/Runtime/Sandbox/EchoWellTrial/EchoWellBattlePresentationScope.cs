@@ -54,7 +54,10 @@ namespace Rpg.Runtime
         {
             if (party == null)
                 throw new ArgumentNullException(nameof(party));
+            if (ReferenceEquals(owner, party)) return;
+            Clear(owner);
             owner = party;
+            owner.EncounterReleasing += Release;
         }
 
         /// <summary>
@@ -65,16 +68,19 @@ namespace Rpg.Runtime
         {
             if (ReferenceEquals(owner, null) || !ReferenceEquals(owner, party))
                 return false;
+            owner.EncounterReleasing -= Release;
             owner = null;
             return true;
         }
+
+        private static void Release(OrkPartyBridge party) => Clear(party);
 
         // Enter Play Mode without a domain reload keeps statics alive; never
         // let a previous session's trial registration leak into a new one.
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetForNewPlaySession()
         {
-            owner = null;
+            Clear(owner);
         }
     }
 }
