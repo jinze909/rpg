@@ -32,9 +32,10 @@ namespace Rpg.Runtime
     /// on; otherwise the player sleeps until daybreak and boatmen gather at
     /// the notice board.
     ///
-    /// Once the notice is read the day goes on in the same town: Qi Que
-    /// stands at her warehouse door (warehouse_door) and walking up to her
-    /// opens the M09 berth table there (AtSecondBatchTable). Jiang Shen's
+    /// Once the notice is read the day goes on in the same town: the
+    /// warehouse-door interaction (warehouse_door) opens the M09 berth table.
+    /// Qi Que's portrait is optional presentation and never gates that stop.
+    /// Jiang Shen's
     /// gate, by day, leaves the town for the story ledger (WantsLedger), from
     /// which the player can set out on the campaign map. A title Continue
     /// after the notice and before the table starts the town here, by day.
@@ -184,9 +185,9 @@ namespace Rpg.Runtime
         }
 
         /// <summary>
-        /// The player sat down with Qi Que at her warehouse door, by day,
-        /// after the notice, in this arrival, and that scene still holds the
-        /// live town (ReturnMidgameFlowContext.AtSecondBatchTable).
+        /// The player reached Qi Que's warehouse door, by day, after the
+        /// notice, in this arrival, and that scene still holds the live town.
+        /// A missing character portrait does not invalidate the location.
         /// </summary>
         public bool AtSecondBatchTable
         {
@@ -196,7 +197,6 @@ namespace Rpg.Runtime
                     return false;
                 LinchaoSquareWorld world = World;
                 return world != null && !world.IsDisposed && world.TimeOfDay == LinchaoTimeOfDay.Day &&
-                    world.HasResidentAt(QiQueKey) &&
                     getInt(M05LandingFacts.ArrivalSequenceKey) == qiQueArrival.Value;
             }
         }
@@ -356,8 +356,8 @@ namespace Rpg.Runtime
                 world.AddResident(QuayStepsMarker, 0, ShenLiKey, sprite, Color.white, false);
         }
 
-        // The notice has been read: the day goes on in this town, with Qi Que
-        // at her warehouse door and the boatmen still round the board.
+        // The notice has been read: the day goes on in this town. Try to place
+        // Qi Que at her warehouse door, but keep the door usable without art.
         private void EnterQuayDay(LinchaoSquareWorld world, int arrival)
         {
             quayDayArrival = arrival;
@@ -404,7 +404,9 @@ namespace Rpg.Runtime
 
             // Qi Que's door is the next stop only after any split-route
             // shipwright quote has been settled.
-            if (afterNotice && !NeedsShipwrightFeePath && openBerthTable != null && World.HasResidentAt(QiQueKey))
+            // The warehouse door is the interaction target; Qi Que's portrait is
+            // optional presentation and must never gate access to the M09 table.
+            if (afterNotice && !NeedsShipwrightFeePath && openBerthTable != null)
                 walk.AddSpot(QiQueSpot, QiQueMarker, Vector2Int.zero,
                     Text(QiQueArriveKey, RpgUiLocalization.English), Text(QiQueArriveKey, RpgUiLocalization.Chinese),
                     OnQiQue);
@@ -553,6 +555,8 @@ namespace Rpg.Runtime
             }
             phase = M08NightTownPhase.Scene;
             qiQueArrival = getInt(M05LandingFacts.ArrivalSequenceKey);
+            // Face the optional resident when present; otherwise the door marker
+            // still supplies a valid interaction scene with no portrait.
             if (!LinchaoDoorCast.FaceSpeaker(walk, QiQueMarker))
                 FaceMarker(QiQueMarker, new Vector2Int(LinchaoDoorCast.SpeakerOffset, 0));
             if (!openBerthTable())
