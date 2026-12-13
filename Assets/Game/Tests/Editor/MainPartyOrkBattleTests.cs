@@ -50,7 +50,7 @@ namespace Rpg.Tests.Editor
 
             // Borrow only the serialized ORK assets and scene anchors. No
             // chapter entry, tutorial commands, trial controller or HUD input.
-            var party = Object.FindFirstObjectByType<OrkPartyBridge>();
+            var party = Object.FindAnyObjectByType<OrkPartyBridge>();
             Assert.That(party != null, Is.True);
             var roster = new OrkPartyRoster(
                 new[] { new OrkBattleSeat("Lead"), new OrkBattleSeat("Partner", Vector2.left) },
@@ -92,13 +92,27 @@ namespace Rpg.Tests.Editor
                 foreach (var target in enemies)
                 {
                     deadline = EditorApplication.timeSinceStartup + 15;
-                    while (party.GetReadyBaseAttackerIndex(target) < 0 && EditorApplication.timeSinceStartup < deadline)
+                    // Turn Based queues the entire party before resolving
+                    // attacks. Give the other member a real, non-damaging
+                    // action so each round tests precisely one target.
+                    while (!party.CanGuard(party.ChoosingMemberIndex) && EditorApplication.timeSinceStartup < deadline)
                         yield return null;
+                    int defender = party.ChoosingMemberIndex;
+                    Assert.That(party.TryGuard(), Is.True, "The first chooser must commit a defence.");
+                    while (party.GetReadyBaseAttackerIndex(target) != 1 - defender &&
+                           EditorApplication.timeSinceStartup < deadline)
+                        yield return null;
+                    int attacker = party.GetReadyBaseAttackerIndex(target);
+                    Assert.That(attacker, Is.EqualTo(1 - defender), "The other member must have the next command.");
                     Assert.That(party.FirstLiveEnemy, Is.SameAs(target));
                     Assert.That(party.TryAttackEnemy(target), Is.True);
+                    Debug.Log($"RPG_PARTY_ORDER defence={defender} attack={attacker} target={target.GameObject.name}");
                     while (!target.Status.IsDead && EditorApplication.timeSinceStartup < deadline)
                         yield return null;
-                    Assert.That(target.Status.IsDead, Is.True, "The ORK base attack must retire this opponent.");
+                    Assert.That(target.Status.IsDead, Is.True, "The ORK base attack must retire this opponent. " +
+                        $"HP={target.Status[OrkPartyBridge.HealthStatusIndex].GetValue()} " +
+                        $"chooser={party.ChoosingMemberIndex} inBattle={party.BattleInProgress}");
+                    Debug.Log($"RPG_PARTY_RESOLVED dead={enemies.Count(e => e.Status.IsDead)}");
                     if (target == enemies[0])
                     {
                         Assert.That(enemies[1].Status.IsDead, Is.False);
