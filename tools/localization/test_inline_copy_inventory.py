@@ -116,5 +116,26 @@ class InventoryTest(unittest.TestCase):
                  if inv.LITERAL.search(line) and not line.strip().startswith("//")]
         self.assertEqual(found, [])
 
+    def test_m03_lu_jun_keeps_only_saved_values_and_speaker_tokens_inline(self):
+        # The Lu Jun camp copy lives in tools/localization/strings/m03_lu_jun.json.
+        # The voyage path values are saved story state, not display copy.
+        found = {}
+        for name in ("M03LuJunEncounter.cs", "M03LuJunView.cs"):
+            path = inv.ROOT / "Assets/Game/Runtime/Story/Main/M03" / name
+            found[name] = [line.strip() for line in path.read_text(encoding="utf-8").splitlines()
+                           if inv.LITERAL.search(line) and not line.strip().startswith("//")]
+        self.assertEqual(found["M03LuJunEncounter.cs"], [
+            'case M03VoyageChoice.LuJunEscort: return "陆钧护航";',
+            'case M03VoyageChoice.QiQueMerchant: return "祁雀商路";',
+            'case M03VoyageChoice.HanQiaoOfficial: return "韩峤船坞";',
+            'case M03VoyageChoice.MixedWithCivilian: return "混合";',
+        ])
+        # The view also keeps two punctuation tables for Chinese line breaking.
+        self.assertEqual(len(found["M03LuJunView.cs"]), 4, found)
+        self.assertIn('"Lu Jun", "陆钧"', found["M03LuJunView.cs"][0])
+        self.assertIn('"Veteran", "老兵"', found["M03LuJunView.cs"][1])
+        self.assertTrue(found["M03LuJunView.cs"][2].startswith("private const string ConfessionNoLineStart = "))
+        self.assertTrue(found["M03LuJunView.cs"][3].startswith("private const string ConfessionNoLineEnd = "))
+
 if __name__ == "__main__":
     unittest.main()

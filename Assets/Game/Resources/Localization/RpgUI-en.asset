@@ -2262,6 +2262,178 @@ MonoBehaviour:
     m_Localized: "War report draft"
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955267895
+    m_Localized: "I came to ask about the bridge."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267896
+    m_Localized: "One of those names is mine."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267897
+    m_Localized: "I need a ship."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267898
+    m_Localized: "You should have told them."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267899
+    m_Localized: "You chose for them."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267900
+    m_Localized: "(Say nothing)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267901
+    m_Localized: "I won't tell them."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267902
+    m_Localized: "I haven't decided."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267903
+    m_Localized: "I can't promise that."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267904
+    m_Localized: "Fly his flag; take his escort"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267905
+    m_Localized: "Decline; take Qi Que's small ship"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267906
+    m_Localized: "Han Qiao's ship (requires stamp)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267907
+    m_Localized: "Charts + official ship (requires stamp)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267908
+    m_Localized: "Charts only; find a civilian boat"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267909
+    m_Localized: "In a ragged tent at the edge of camp, the mine informant spreads a hand-drawn tide chart. Charcoal marks the reefs, and a stony beach that only shows at low tide.\nInformant: \"Land there and even a civilian boat gets through. For that hour of low water, nobody guards the stones.\"\nYou copy the chart and write the guard-change times he gives you on the back.\nInformant: \"A chart's a chart, not a ship. The boat, the berths, the papers, you sort those out at the dock.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267910
+    m_Localized: "Dusk on the tidal flats. Under two hundred old soldiers stand in rank in fishermen's and porters' clothes, a faded strip of blue at every cuff.\nLu Jun pays a one-legged veteran's doctor's bill without reading the IOU, naming the man's family as he counts: wife, two sons, a granddaughter just walking.\nA veteran smelling of wood shavings leaves a purse on a crate. \"For the brothers. I won't wear the uniform again.\"\nLu Jun: \"Mind how you go.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267911
+    m_Localized: "Night comes down. Back at the front of the ranks, Lu Jun opens an old roll, its spine bound in cloth. He doesn't look down. He remembers.\nLu Jun: \"Third Brigade, First Battalion. Zhao Defu.\"\nA voice: \"Here.\"\nLu Jun: \"Qian Mancang.\"\nNo one answers. He waits a beat."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267912
+    m_Localized: "Lu Jun: \"Qian Mancang.\"\nStill no answer. Far out, a wave turns over."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267913
+    m_Localized: "Lu Jun: \"Qian Mancang.\"\nThree times. No answer. He touches the page lightly, doesn't strike the name, and reads the next.\nThe veteran beside you lowers his voice.\nVeteran: \"He reads thirty names a night, living or dead. The whole book takes thirty-seven nights. He's been through it more than once.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267914
+    m_Localized: "The roll call ends and the ranks break up, some to bring in the nets, some to light the fires. Lu Jun closes the book, winds the cloth back around it, and walks over to you.\nLu Jun: \"You came sooner than I expected.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267915
+    m_Localized: "Lu Jun: \"Ask.\"\nYou: \"Who cut the bridge?\"\nLu Jun: \"The marshal's order. Third watch. The engineers.\"\nHe doesn't look away.\nLu Jun: \"That night my orders came. The Third Brigade was to hold its ground. The bridge would go at the third watch, and no one could be told. I commanded the brigade. I obeyed.\"\nLu Jun: \"Fourteen thousand on this side, eleven hundred on the other. If I'd told them, the line would have broken in the dark before dawn, and eleven hundred would have died in it. I kept quiet, and come dawn there were still men alive to line up and surrender.\"\nLu Jun: \"I traded their ignorance for their lives.\"\nThe sea wind lifts the blue cloth at his cuff.\nLu Jun: \"I haven't slept well in twelve years.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267916
+    m_Localized: "Lu Jun: \"Yes. I think it every night. If I tell them now, they'll ask why I waited, and I have no answer.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267917
+    m_Localized: "Lu Jun: \"Yes.\"\nHe stops. Someone in the distance calls that supper's ready; he doesn't turn around.\nLu Jun: \"I'm still deciding for them. You saw that.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267918
+    m_Localized: "You say nothing. He waits a long time without speaking, and without pressing you."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267919
+    m_Localized: "\nA fire catches nearby; someone is boiling fish. Lu Jun stands with his back to the light, his face in shadow.\nLu Jun: \"I have something to ask of you. Their families believe their sons died heroes, holding the bridge. Take that away and they have nothing left.\"\nLu Jun: \"Please don't tell them.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267920
+    m_Localized: "Lu Jun: \"Thank you.\"\nA pause.\nLu Jun: \"You owe me nothing.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267921
+    m_Localized: "Lu Jun: \"All right. Tell me when you decide. I won't stop you.\"\nHe tucks the book under his arm, as if that matter is settled."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267922
+    m_Localized: "Lu Jun: \"Then I won't stop you either.\"\nHe holds the book out so you can see it.\nLu Jun: \"If you decide to tell them, think first how many people stand behind every name.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267923
+    m_Localized: "Lu Jun opens the book to your name.\nLu Jun: \"I never struck it out. If you want it struck, you'll have to say so yourself.\"\nHe leaves the book open at that page."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267924
+    m_Localized: "Lu Jun runs a fingertip along the tideway chart.\nLu Jun: \"I have people who know this channel. If you want my escorts, here are the terms up front. The old business can wait until you want to ask.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267925
+    m_Localized: "Lu Jun says nothing more about the past."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267926
+    m_Localized: "\nLu Jun sets a folded old flag on the table without opening it. A faded edge shows at one corner.\nLu Jun: \"Fly this flag and you have my escorts and contacts. Don't, and the tide charts are still yours, for Qi Que's boat or any other. Official ships go by the harbor seal. The ship is your choice.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267927
+    m_Localized: "Lu Jun nods and pushes the flag across to you."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267928
+    m_Localized: "Lu Jun nods, takes the flag back and tucks it under his arm with the book.\nLu Jun: \"When the fog's thick, listen to her.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267929
+    m_Localized: "Lu Jun nods, takes the flag back and tucks it under his arm with the book."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267930
+    m_Localized: "\nYou walk back. The mud is soft underfoot; the tide is coming in, and a thin sheet of water already covers where the ranks stood, holding the firelight.\nBehind you, someone at the fire calls for a man to fetch more wood. He answers \"Here!\" and everyone laughs.\nThe ship, the helmsman and the berths are still to be settled at the dock."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267931
+    m_Localized: "RAGGED TENT · MINE INFORMANT"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267932
+    m_Localized: "OLD GUARD CAMP · LU JUN'S ROLL"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267933
+    m_Localized: "Return to the roll call"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267934
+    m_Localized: "Listen to the next name"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267935
+    m_Localized: "After the roll, approach Lu Jun"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267936
+    m_Localized: "Ask the miner informant"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267937
+    m_Localized: "Walk to the informant's tent"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
