@@ -2863,6 +2863,54 @@ MonoBehaviour:
     m_Key: m04.departure.blocker.no_escort_flag
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955268046
+    m_Key: m04.cast_off.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268047
+    m_Key: m04.cast_off.action.continue
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268048
+    m_Key: m04.cast_off.action.cast_off
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268049
+    m_Key: m04.cast_off.route_line
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268050
+    m_Key: m04.cast_off.sailed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268051
+    m_Key: m04.cast_off.awaiting
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268052
+    m_Key: m04.cast_off.no_manifest
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268053
+    m_Key: m04.cast_off.route.lu_jun_escort
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268054
+    m_Key: m04.cast_off.route.qi_que_merchant
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268055
+    m_Key: m04.cast_off.route.han_qiao_official
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268056
+    m_Key: m04.cast_off.route.mixed_official
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268057
+    m_Key: m04.cast_off.route.mixed_civilian
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

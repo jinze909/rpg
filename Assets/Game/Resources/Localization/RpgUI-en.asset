@@ -2866,6 +2866,54 @@ MonoBehaviour:
     m_Localized: "Lu Jun's public escort flag is not accepted"
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955268046
+    m_Localized: "LINCHAO · CAST OFF"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268047
+    m_Localized: "Continue into the fog"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268048
+    m_Localized: "Cast off now"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268049
+    m_Localized: "This voyage: {0}.\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268050
+    m_Localized: "A deckhand slips the last line and tosses it aboard. The end bounces on the planks, and without thinking you look down at it. Untied, not cut.\nThe sail goes up; the ship has left the dock and slides into the fog. The quay and the monument are gone."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268051
+    m_Localized: "Checked and counted: {0} crew, {1} berths, {2} kept for the people you're going to fetch.\nThe ship is still at the dock. A deckhand holds the last line, waiting for your nod."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268052
+    m_Localized: "There is no verified hull or landing plan yet. Nobody casts off on a promise; the lines stay on the piles."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268053
+    m_Localized: "Lu Jun escort"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268054
+    m_Localized: "Qi Que merchant route"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268055
+    m_Localized: "Han Qiao official ship"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268056
+    m_Localized: "Mixed convoy (official)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268057
+    m_Localized: "Mixed convoy (civilian)"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

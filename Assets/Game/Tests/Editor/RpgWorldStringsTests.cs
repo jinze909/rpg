@@ -382,6 +382,18 @@ namespace Rpg.Tests.Editor
             "m04.departure.blocker.not_enough_berths",
             "m04.departure.blocker.no_official_stamp",
             "m04.departure.blocker.no_escort_flag",
+            "m04.cast_off.title",
+            "m04.cast_off.action.continue",
+            "m04.cast_off.action.cast_off",
+            "m04.cast_off.route_line",
+            "m04.cast_off.sailed",
+            "m04.cast_off.awaiting",
+            "m04.cast_off.no_manifest",
+            "m04.cast_off.route.lu_jun_escort",
+            "m04.cast_off.route.qi_que_merchant",
+            "m04.cast_off.route.han_qiao_official",
+            "m04.cast_off.route.mixed_official",
+            "m04.cast_off.route.mixed_civilian",
         };
 
         [Test]

@@ -2862,6 +2862,54 @@ MonoBehaviour:
     m_Localized: "陆钧的公开护航旗尚未确认"
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955268046
+    m_Localized: "临潮港 · 松缆拔锚"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268047
+    m_Localized: "继续听雾航程"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268048
+    m_Localized: "松缆，正式出航"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268049
+    m_Localized: "本趟航路：{0}。\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268050
+    m_Localized: "船工解开最后一根缆，扔上甲板。缆头在木板上弹了一下，你下意识地低头看了一眼它的断口。是解开的，不是断的。\n船帆升起，船已离岸，驶进茫茫雾海。码头和石碑都看不见了。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268051
+    m_Localized: "领航船都点过了：船员 {0} 人，可用铺位 {1} 个，给要接的人留出 {2} 个。\n船还拴在码头上。船工攥着最后一根缆，等你点头。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268052
+    m_Localized: "船还没点过，船体和接应都没人核实。凭一句答应，缆绳松不得。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268053
+    m_Localized: "陆钧护航"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268054
+    m_Localized: "祁雀商路"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268055
+    m_Localized: "韩峤官船"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268056
+    m_Localized: "官船混合航路"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268057
+    m_Localized: "民船混合航路"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
