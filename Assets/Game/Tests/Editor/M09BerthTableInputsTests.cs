@@ -440,7 +440,10 @@ namespace Rpg.Tests.Editor
                 Assert.That(town.IsDisposed, Is.True);
                 Assert.That(town.AtSecondBatchTable, Is.False);
                 Assert.That(exits, Is.Zero);
-                Assert.That(written, Is.Empty, "Walking to Qi Que and opening the table write nothing.");
+                Assert.That(written.Distinct(), Is.EquivalentTo(new[]
+                {
+                    M09SecondWorldNoticeFacts.ConfirmedArrivalKey
+                }), "Opening the table records the second notice once; walking itself writes nothing.");
             }
             finally
             {
@@ -538,7 +541,10 @@ namespace Rpg.Tests.Editor
                 M09BerthTableView table = SitDownWithQiQue(host);
                 Assert.That(table, Is.Not.Null);
                 Assert.That(table.Session.ShenLiPresent, Is.True);
-                Assert.That(written, Is.Empty);
+                Assert.That(written.Distinct(), Is.EquivalentTo(new[]
+                {
+                    M09SecondWorldNoticeFacts.ConfirmedArrivalKey
+                }), "The legacy division is read without migration; the first table visit records only the notice.");
             }
             finally
             {
@@ -635,7 +641,10 @@ namespace Rpg.Tests.Editor
                 Assert.That(back.IsAfterNotice, Is.True);
                 Assert.That(back.Walk.HasSpot(M08LinchaoNightTown.QiQueSpot), Is.True);
                 Assert.That(SitDownWithQiQue(host), Is.Not.Null);
-                Assert.That(written, Is.Empty);
+                Assert.That(written.Distinct(), Is.EquivalentTo(new[]
+                {
+                    M09SecondWorldNoticeFacts.ConfirmedArrivalKey
+                }));
             }
             finally
             {
@@ -648,7 +657,6 @@ namespace Rpg.Tests.Editor
         {
             Dictionary<string, int> values = SeedAfterNotice();
             Func<string, int> read = Reader(values);
-            var saved = new Dictionary<string, int>(values);
             var written = new List<string>();
             int exits = 0;
             M06MineCampSceneHost host = Resume(values, written, () => exits++);
@@ -659,6 +667,12 @@ namespace Rpg.Tests.Editor
                 M09BerthTableView table = SitDownWithQiQue(host);
                 Assert.That(table, Is.Not.Null, "Qi Que's door opens the table over the town.");
                 Assert.That(town.AtSecondBatchTable, Is.True);
+                Assert.That(written.Distinct(), Is.EquivalentTo(new[]
+                {
+                    M09SecondWorldNoticeFacts.ConfirmedArrivalKey
+                }), "The first visit is persisted before the town can be lost.");
+                var savedAfterNotice = new Dictionary<string, int>(values);
+                int writesAfterOpen = written.Count;
 
                 // The town goes away behind its own table: the table reads Qi
                 // Que's door from that town and could never be confirmed.
@@ -669,9 +683,9 @@ namespace Rpg.Tests.Editor
                 Assert.That(table.IsDisposed, Is.True, "The town's table closes with the town.");
                 Assert.That(entry.MidgameHub.ActiveBerthTableHost, Is.Null);
                 Assert.That(entry.MidgameHub.HasActiveHost, Is.False);
-                Assert.That(read(M09BerthTableFacts.ConfirmedKey), Is.Zero, "Closing it writes nothing.");
-                Assert.That(written, Is.Empty);
-                Assert.That(values, Is.EquivalentTo(saved));
+                Assert.That(read(M09BerthTableFacts.ConfirmedKey), Is.Zero, "Closing it does not settle the table.");
+                Assert.That(written.Count, Is.EqualTo(writesAfterOpen), "Closing the retired table adds no writes.");
+                Assert.That(values, Is.EquivalentTo(savedAfterNotice));
                 Assert.That(exits, Is.Zero);
 
                 // The ledger takes over; by day its Departure is the way out.
@@ -686,7 +700,9 @@ namespace Rpg.Tests.Editor
                 host.Tick(0.016f);
                 Assert.That(host.ActiveNightTown, Is.Null);
                 Assert.That(entry.CommandHub.LedgerHost.ActiveView, Is.SameAs(ledger));
-                Assert.That(written, Is.Empty);
+                Assert.That(written.Count, Is.EqualTo(writesAfterOpen),
+                    "The ledger fallback does not add writes after the first-visit notice.");
+                Assert.That(values, Is.EquivalentTo(savedAfterNotice));
 
                 ledger.DepartureButton.onClick.Invoke();
                 Assert.That(entry.DawnNotice, Is.Null, "The notice was already read: no second dawn.");
@@ -705,7 +721,6 @@ namespace Rpg.Tests.Editor
         public void PauseWorksOnTheWalkToQiQueAndOverTheTable()
         {
             Dictionary<string, int> values = SeedAfterNotice();
-            var saved = new Dictionary<string, int>(values);
             var written = new List<string>();
             int exits = 0;
             M06MineCampSceneHost host = Resume(values, written, () => exits++);
@@ -721,6 +736,12 @@ namespace Rpg.Tests.Editor
 
                 M09BerthTableView table = SitDownWithQiQue(host);
                 Assert.That(table, Is.Not.Null);
+                Assert.That(written.Distinct(), Is.EquivalentTo(new[]
+                {
+                    M09SecondWorldNoticeFacts.ConfirmedArrivalKey
+                }));
+                var savedAfterNotice = new Dictionary<string, int>(values);
+                int writesAfterOpen = written.Count;
                 Assert.That(host.OpenPause(), Is.True);
                 BackdatePauseFrames(host);
                 PauseButton("Story pause continue").onClick.Invoke();
@@ -738,8 +759,9 @@ namespace Rpg.Tests.Editor
                 Assert.That(exits, Is.EqualTo(1));
                 Assert.That(host.IsDisposed, Is.True);
                 Assert.That(town.IsDisposed, Is.True);
-                Assert.That(written, Is.Empty);
-                Assert.That(values, Is.EquivalentTo(saved));
+                Assert.That(written.Count, Is.EqualTo(writesAfterOpen),
+                    "Leaving from pause adds no writes after the first-visit notice.");
+                Assert.That(values, Is.EquivalentTo(savedAfterNotice));
             }
             finally
             {
@@ -762,8 +784,15 @@ namespace Rpg.Tests.Editor
                 int pending = first.Session.PendingNames;
                 bool shen = first.Session.ShenLiPresent;
                 bool debt = first.Session.QiDebtPreviouslyKnown;
+                Assert.That(written.Distinct(), Is.EquivalentTo(new[]
+                {
+                    M09SecondWorldNoticeFacts.ConfirmedArrivalKey
+                }));
+                var savedAfterFirstOpen = new Dictionary<string, int>(values);
+                int writesAfterFirstOpen = written.Count;
                 host.Dispose();
-                Assert.That(written, Is.Empty);
+                Assert.That(written.Count, Is.EqualTo(writesAfterFirstOpen));
+                Assert.That(values, Is.EquivalentTo(savedAfterFirstOpen));
 
                 again = Resume(values, written, () => { });
                 M08LinchaoNightTown town = again.ActiveNightTown;
@@ -776,7 +805,9 @@ namespace Rpg.Tests.Editor
                 Assert.That(second.Session.PendingNames, Is.EqualTo(pending));
                 Assert.That(second.Session.ShenLiPresent, Is.EqualTo(shen));
                 Assert.That(second.Session.QiDebtPreviouslyKnown, Is.EqualTo(debt));
-                Assert.That(written, Is.Empty);
+                Assert.That(written.Count, Is.EqualTo(writesAfterFirstOpen),
+                    "Reopening in the same arrival does not record the notice twice.");
+                Assert.That(values, Is.EquivalentTo(savedAfterFirstOpen));
             }
             finally
             {

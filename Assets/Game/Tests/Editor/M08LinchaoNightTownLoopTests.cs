@@ -326,6 +326,7 @@ namespace Rpg.Tests.Editor
                     M08WorkshopDepositFacts.CompletedKey,
                     M08DockTruthFacts.ConfirmedKey, M08DockTruthFacts.ShenRelationResponseKey,
                     M08FirstWorldNoticeFacts.ShenDivisionKey, M08FirstWorldNoticeFacts.ConfirmedKey,
+                    M09SecondWorldNoticeFacts.ConfirmedArrivalKey,
                 }), "Only the workshop, dock-truth and notice facts (with Shen Li's division) were written.");
 
                 // The next Continue starts on the day quay, walking to Qi Que.

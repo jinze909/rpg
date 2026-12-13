@@ -282,6 +282,8 @@ namespace Rpg.Tests.Editor
                 // M04 wharf just before it, not a 320x180 strip (M3).
                 yield return CaptureNativePortrait(owner.transform, "m05-red-salt-harbor-walk-320x800.png",
                     harbor.HeroVisual.ActorObject.transform.position, "RedSalt");
+                yield return CaptureNativeWideShapes(owner.transform, "m05-red-salt-harbor-walk",
+                    harbor.HeroVisual.ActorObject.transform.position, "RedSalt");
                 VisitHarbor(harbor, 84.5f, 30.5f);
                 Assert.That(harbor.ActiveHarborWalkView.Beat, Is.EqualTo(M05HarborBeat.RepairStall));
                 ReadThrough(harbor.ActiveHarborWalkView.Pager);
@@ -353,6 +355,8 @@ namespace Rpg.Tests.Editor
                 yield return new WaitForEndOfFrame();
                 CaptureM06GameView(owner.transform, "m06-mine-camp-map.png",
                     mineCamp.HeroVisual.ActorObject.transform.position);
+                yield return CaptureNativeWideShapes(owner.transform, "m06-mine-camp-map",
+                    mineCamp.HeroVisual.ActorObject.transform.position, "M06 ", requireCameraRig: true);
                 Assert.That(mineCamp.FindNearbyInteractableTriggerId(), Is.EqualTo("m06.pump-reunion"));
                 Assert.That(mineCamp.TryInteractAtCurrentPosition(), Is.True);
                 Assert.That(mineCamp.ActiveReunionView, Is.Not.Null);
@@ -678,6 +682,8 @@ namespace Rpg.Tests.Editor
                     dock.PlayerPosition, "M04 wharf HUD", false);
                 // Let the live URP/Cinemachine loop see the phone target before recording.
                 yield return CaptureNativePortraitWharf(owner.transform, dock.PlayerPosition);
+                yield return CaptureNativeWideShapes(owner.transform, "m04-live-wharf-gangway",
+                    dock.PlayerPosition, "M04 wharf HUD");
 
                 yield return WalkAxis(input, keyboard, dock, Key.D, 28.25f);
                 yield return WalkAxis(input, keyboard, dock, Key.S, 9.75f);
@@ -1024,9 +1030,23 @@ namespace Rpg.Tests.Editor
             CaptureNativePortrait(owner, "m04-live-wharf-gangway-320x800.png", heroPosition, "M04 wharf HUD");
 
         private static IEnumerator CaptureNativePortrait(Transform owner, string filename, Vector3 heroPosition,
-            string canvasPrefix)
+            string canvasPrefix) =>
+            CaptureNativeShape(owner, filename, heroPosition, canvasPrefix, 320, 800);
+
+        // Ultrawide and 4:3 desktop screens (M3 multi-shape evidence): the same
+        // live camera, after two real URP frames at that shape.
+        private static IEnumerator CaptureNativeWideShapes(Transform owner, string stem, Vector3 heroPosition,
+            string canvasPrefix, bool requireCameraRig = false)
         {
-            const int width = 320, height = 800;
+            yield return CaptureNativeShape(owner, stem + "-21x9.png", heroPosition, canvasPrefix, 1260, 540,
+                requireCameraRig);
+            yield return CaptureNativeShape(owner, stem + "-4x3.png", heroPosition, canvasPrefix, 960, 720,
+                requireCameraRig);
+        }
+
+        private static IEnumerator CaptureNativeShape(Transform owner, string filename, Vector3 heroPosition,
+            string canvasPrefix, int width, int height, bool requireCameraRig = false)
+        {
             Camera camera = Camera.main;
             Assert.That(camera, Is.Not.Null);
             Assert.That(camera.isActiveAndEnabled, Is.True);
@@ -1049,8 +1069,8 @@ namespace Rpg.Tests.Editor
                 for (int i = 0; i < 12 && renderedFrames < 2; i++)
                     yield return null;
                 Assert.That(renderedFrames, Is.GreaterThanOrEqualTo(2),
-                    "Use two real URP frames at phone size so the live Pixel Perfect and Cinemachine caches agree.");
-                CaptureStoryGameView(owner, filename, heroPosition, canvasPrefix, false, width, height);
+                    "Use two real URP frames at this screen shape so the live Pixel Perfect and Cinemachine caches agree.");
+                CaptureStoryGameView(owner, filename, heroPosition, canvasPrefix, requireCameraRig, width, height);
             }
             finally
             {
