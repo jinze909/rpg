@@ -248,6 +248,7 @@ namespace Rpg.Tests.Editor
             SeedM07(values);
             Func<string, int> read = Reader(values);
             Action<string, int> write = (key, value) => values[key] = value;
+            int presenceReads = 0;
             var context = new ReturnMidgameFlowContext
             {
                 RealDaybreakObserved = () => true,
@@ -260,7 +261,8 @@ namespace Rpg.Tests.Editor
                 NightFerryAvailableBerths = () => 3,
                 ObservedRuiyaHouseholdSize = () => 3,
                 ConfirmRuiyaActuallyBoarded = count => count == 3,
-                CommitRuiyaOutcome = session => session != null && session.IsComplete
+                CommitRuiyaOutcome = session => session != null && session.IsComplete,
+                ShenLiPresentAtJetty = () => { presenceReads++; return true; }
             };
 
             try
@@ -288,6 +290,23 @@ namespace Rpg.Tests.Editor
                         Is.EqualTo(ReturnMidgameStage.M09EastShoreNightCrossing));
                     Assert.That(flow.ActiveNightCrossingHost, Is.Not.Null);
                     Assert.That(flow.ActiveNightCrossingHost.ActiveView, Is.Not.Null);
+                    var crossingView = flow.ActiveNightCrossingHost.ActiveView;
+                    for (int i = 0; i < 3; i++)
+                    {
+                        crossingView.Pager.FinishAll();
+                        crossingView.ListenOrProceedButton.onClick.Invoke();
+                    }
+                    bool chinese = RpgUiLocalization.Language == RpgUiLocalization.Chinese;
+                    StringAssert.Contains(chinese
+                        ? "沈砾：“蕊亚，这班船，你们走不走？”"
+                        : "Shen Li: “Ruiya, are you taking this boat?”",
+                        crossingView.Pager.FullText);
+                    StringAssert.DoesNotContain(chinese
+                        ? "你：“蕊亚，这班船，你们走不走？”"
+                        : "You: “Ruiya, are you taking this boat?”",
+                        crossingView.Pager.FullText);
+                    Assert.That(presenceReads, Is.EqualTo(1),
+                        "The flow forwards one scene snapshot; the view must not reread live party state.");
 
                     flow.Dispose();
                     Assert.That(flow.ActiveNightCrossingHost, Is.Null);
@@ -320,7 +339,8 @@ namespace Rpg.Tests.Editor
                 NightFerryAvailableBerths = () => 3,
                 ObservedRuiyaHouseholdSize = () => 3,
                 ConfirmRuiyaActuallyBoarded = count => count == 3,
-                CommitRuiyaOutcome = _ => true
+                CommitRuiyaOutcome = _ => true,
+                ShenLiPresentAtJetty = () => false
             };
 
             try
@@ -341,6 +361,13 @@ namespace Rpg.Tests.Editor
 
                     Assert.That(flow.EvaluateNextRequiredStage(),
                         Is.EqualTo(ReturnMidgameStage.ReadyForActThree));
+                    var presence = context.ShenLiPresentAtJetty;
+                    context.ShenLiPresentAtJetty = null;
+                    Assert.That(flow.CanOpenOptionalNightCrossing(), Is.False,
+                        "Missing jetty attendance must fail closed without blocking M10.");
+                    Assert.That(flow.EvaluateNextRequiredStage(),
+                        Is.EqualTo(ReturnMidgameStage.ReadyForActThree));
+                    context.ShenLiPresentAtJetty = presence;
                     var confirmBoarding = context.ConfirmRuiyaActuallyBoarded;
                     context.ConfirmRuiyaActuallyBoarded = null;
                     Assert.That(flow.CanOpenOptionalNightCrossing(), Is.False);
@@ -365,6 +392,21 @@ namespace Rpg.Tests.Editor
                         Is.EqualTo(ReturnMidgameStage.M09EastShoreNightCrossing));
                     Assert.That(flow.ActiveNightCrossingHost, Is.Not.Null);
                     Assert.That(flow.ActiveNightCrossingHost.ActiveView, Is.Not.Null);
+                    var crossingView = flow.ActiveNightCrossingHost.ActiveView;
+                    for (int i = 0; i < 3; i++)
+                    {
+                        crossingView.Pager.FinishAll();
+                        crossingView.ListenOrProceedButton.onClick.Invoke();
+                    }
+                    bool chinese = RpgUiLocalization.Language == RpgUiLocalization.Chinese;
+                    StringAssert.Contains(chinese
+                        ? "你：“蕊亚，这班船，你们走不走？”"
+                        : "You: “Ruiya, are you taking this boat?”",
+                        crossingView.Pager.FullText);
+                    StringAssert.DoesNotContain(chinese
+                        ? "沈砾：“蕊亚，这班船，你们走不走？”"
+                        : "Shen Li: “Ruiya, are you taking this boat?”",
+                        crossingView.Pager.FullText);
                 }
             }
             finally

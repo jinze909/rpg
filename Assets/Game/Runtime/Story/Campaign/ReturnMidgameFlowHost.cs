@@ -46,6 +46,9 @@ namespace Rpg.Runtime
         public Func<int> ObservedRuiyaHouseholdSize { get; set; }
         public Func<int, bool> ConfirmRuiyaActuallyBoarded { get; set; }
         public Func<M09EastShoreNightCrossingSession, bool> CommitRuiyaOutcome { get; set; }
+        // Scene-owned party presence is captured once when the jetty roll call opens.
+        // Missing evidence must not silently replace Shen Li with the player.
+        public Func<bool> ShenLiPresentAtJetty { get; set; }
     }
 
     /// <summary>
@@ -167,6 +170,7 @@ namespace Rpg.Runtime
                 context.ObservedRuiyaHouseholdSize == null ||
                 context.ConfirmRuiyaActuallyBoarded == null ||
                 context.CommitRuiyaOutcome == null ||
+                context.ShenLiPresentAtJetty == null ||
                 !M09BerthTableFacts.CanRecordRuiyaOutcome(getInt))
                 return false;
             return context.NightFerryReady();
@@ -192,7 +196,8 @@ namespace Rpg.Runtime
                 context.ObservedRuiyaHouseholdSize,
                 context.ConfirmRuiyaActuallyBoarded,
                 context.CommitRuiyaOutcome,
-                getInt, setInt);
+                getInt, setInt,
+                context.ShenLiPresentAtJetty);
             return Activate(ReturnMidgameStage.M09EastShoreNightCrossing, host, host.TryOpen());
         }
 
