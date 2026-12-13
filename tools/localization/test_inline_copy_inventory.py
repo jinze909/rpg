@@ -247,5 +247,21 @@ class InventoryTest(unittest.TestCase):
                      if inv.LITERAL.search(line) and not line.strip().startswith("//")]
             self.assertEqual(found, lines, name)
 
+    def test_m06_pump_reunion_keeps_only_speaker_tokens_inline(self):
+        # Pump-room reunion copy lives in tools/localization/strings/m06_pump_reunion.json.
+        # The pager's speaker tokens stay inline because they match names inside the beats.
+        expected = {
+            "M06PumpRoomReunionSession.cs": [],
+            "M06PumpRoomReunionView.cs": [
+                '}, "Shen Li", "沈砾", "Xiaoqi", "小七", "Oulin", "欧林", "Uncle Liang", "梁伯",',
+                '"Yida", "易达", "Miner", "矿工");',
+            ],
+        }
+        for name, lines in expected.items():
+            path = inv.ROOT / "Assets/Game/Runtime/Story/Main/M06" / name
+            found = [line.strip() for line in path.read_text(encoding="utf-8").splitlines()
+                     if inv.LITERAL.search(line) and not line.strip().startswith("//")]
+            self.assertEqual(found, lines, name)
+
 if __name__ == "__main__":
     unittest.main()
