@@ -1012,17 +1012,8 @@ namespace Rpg.Runtime
                     .Append("\n这一班 ").Append(session.BoardedFirstBatchCount).Append(" 人离岛，记作在途。");
                 if (session.LowerLevelEvacuatedCount > 0)
                     text.Append("撤到上层的五百人另记一页。");
-                text.Append('\n').Append(liang == M07LiangChoice.ForcedToBoard
-                    ? "梁伯名下，沈砾写的那行“本人不愿，被强带”还在；他坐在船尾，一路没同你说话。"
-                    : liang == M07LiangChoice.PersuadedToLeave
-                        ? "梁伯那一行写着：本人点头，上了船。"
-                        : "梁伯那一行写着：本人愿留，岛上有人给他留饭。");
-                if (session.TaoJiVesselAssignment == M07TaoJiVesselAssignment.PlayerVessel)
-                    text.Append("\n陶霁：随本船回航，已登船。");
-                else if (session.TaoJiVesselAssignment == M07TaoJiVesselAssignment.ReceiverVessel)
-                    text.Append("\n陶霁：随外港接应船回航，已登船。");
-                else if (session.TaoJiVesselAssignment == M07TaoJiVesselAssignment.WaitingNextRun)
-                    text.Append("\n陶霁：本人愿走，候下一班。");
+                foreach (M07NamedRescueManifestEntry entry in session.NamedRescueManifest)
+                    text.Append('\n').Append(FormatNamedManifestEntry(entry, zh));
                 text.Append("\n你把册子合上，抬头看海。下一班船要接谁，这本册子都记着。");
             }
             else
@@ -1036,20 +1027,59 @@ namespace Rpg.Runtime
                     .Append(" people off the island, all marked in transit.");
                 if (session.LowerLevelEvacuatedCount > 0)
                     text.Append(" The five hundred moved up to the upper level get a page of their own.");
-                text.Append('\n').Append(liang == M07LiangChoice.ForcedToBoard
-                    ? "Beside Uncle Liang's name, the line Shen Li wrote, \"Unwilling, taken aboard by force,\" is still there. He sits at the stern and has not said a word to you all voyage."
-                    : liang == M07LiangChoice.PersuadedToLeave
-                        ? "Uncle Liang's line reads: Willing, went aboard."
-                        : "Uncle Liang's line reads: Staying by choice; someone on the island keeps a meal for him.");
-                if (session.TaoJiVesselAssignment == M07TaoJiVesselAssignment.PlayerVessel)
-                    text.Append("\nTao Ji: aboard the player's vessel for the return voyage.");
-                else if (session.TaoJiVesselAssignment == M07TaoJiVesselAssignment.ReceiverVessel)
-                    text.Append("\nTao Ji: aboard the outer-harbor receiver vessel.");
-                else if (session.TaoJiVesselAssignment == M07TaoJiVesselAssignment.WaitingNextRun)
-                    text.Append("\nTao Ji: willing to go; waiting for the next run.");
+                foreach (M07NamedRescueManifestEntry entry in session.NamedRescueManifest)
+                    text.Append('\n').Append(FormatNamedManifestEntry(entry, zh));
                 text.Append("\nYou close the book and look up at the sea. Whoever the next boat must bring, this book remembers.");
             }
             return text.ToString();
+        }
+
+        private static string FormatNamedManifestEntry(
+            M07NamedRescueManifestEntry entry, bool zh)
+        {
+            switch (entry.Person)
+            {
+                case M07ManifestPerson.Liang:
+                    if (entry.WasTakenAgainstWill)
+                        return zh
+                            ? "梁伯名下，沈砾写的那行“本人不愿，被强带”还在；他坐在船尾，一路没同你说话。"
+                            : "Beside Uncle Liang's name, the line Shen Li wrote, \"Unwilling, taken aboard by force,\" is still there. He sits at the stern and has not said a word to you all voyage.";
+                    return entry.Status == M07ManifestStatus.Aboard
+                        ? (zh ? "梁伯那一行写着：本人点头，上了船。"
+                              : "Uncle Liang's line reads: Willing, went aboard.")
+                        : (zh ? "梁伯那一行写着：本人愿留，岛上有人给他留饭。"
+                              : "Uncle Liang's line reads: Staying by choice; someone on the island keeps a meal for him.");
+                case M07ManifestPerson.Oulin:
+                    return zh ? "欧林：随本船回航，已登船。"
+                        : "Oulin: aboard the player's vessel for the return voyage.";
+                case M07ManifestPerson.TaoJi:
+                    switch (entry.Destination)
+                    {
+                        case M07ManifestDestination.PlayerVessel:
+                            return zh ? "陶霁：随本船回航，已登船。"
+                                : "Tao Ji: aboard the player's vessel for the return voyage.";
+                        case M07ManifestDestination.ReceiverVessel:
+                            return zh ? "陶霁：随外港接应船回航，已登船。"
+                                : "Tao Ji: aboard the outer-harbor receiver vessel.";
+                        case M07ManifestDestination.NextRun:
+                            return zh ? "陶霁：本人愿走，候下一班。"
+                                : "Tao Ji: willing to go; waiting for the next run.";
+                        default:
+                            return zh ? "陶霁：未在跳板前找到，保留最后一次核实的线索。"
+                                : "Tao Ji: not found at the gangway; her last verified lead remains on the roster.";
+                    }
+                case M07ManifestPerson.XiaoqiSeventyTwo:
+                    return zh ? "小七（七十二）：随本船回航，已登船。"
+                        : "Xiaoqi (No. 72): aboard the player's vessel for the return voyage.";
+                case M07ManifestPerson.ShenLi:
+                    return zh ? "沈砾：随本船回航。"
+                        : "Shen Li: aboard the player's vessel for the return voyage.";
+                case M07ManifestPerson.AYuan:
+                    return zh ? "阿鸢：随本船回航。"
+                        : "A Yuan: aboard the player's vessel.";
+                default:
+                    throw new ArgumentOutOfRangeException(nameof(entry));
+            }
         }
 
         private bool IsDestroyedExternally()

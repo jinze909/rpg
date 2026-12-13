@@ -74,6 +74,15 @@ namespace Rpg.Runtime
         /// saves with a readable M05 landing (authored previews leave it false).
         /// </summary>
         public bool AYuanAboard { get; }
+        /// <summary>
+        /// Named roll-call outcomes represented on the return-voyage page,
+        /// derived from committed choices and the verified M05 arrival.
+        /// </summary>
+        public M07NamedRescueManifestEntry[] NamedRescueManifest =>
+            CompletedRecord.HasValue
+                ? M07NamedRescueManifest.Build(CompletedRecord.Value, AYuanAboard)
+                : Array.Empty<M07NamedRescueManifestEntry>();
+
         /// <summary>Aggregate spare berths verified by the M04 manifest and M05 landing; default means unknown.</summary>
         public M07AggregateDockCapacity DockCapacity { get; private set; }
         /// <summary>Yida can board only when one verified additional berth is available.</summary>
@@ -286,6 +295,11 @@ namespace Rpg.Runtime
                 (liangChoice != M07LiangChoice.StayOnIsland && !CanBoardLiang(yidaChoice)))
                 return false;
 
+            // The vessel selector is hidden when Tao Ji is not at the gangway.
+            // Ignore any stale default selection rather than saving her aboard.
+            M07TaoJiVesselAssignment? committedTaoJiAssignment = taoJiRescued
+                ? taoJiVesselAssignment
+                : M07TaoJiVesselAssignment.NotBoarded;
             var record = new M07ExtractionRecord(
                 ExecutedRoute.Value,
                 PumpState,
@@ -297,7 +311,7 @@ namespace Rpg.Runtime
                 liangChoice,
                 yidaChoice,
                 taoJiRescued,
-                taoJiVesselAssignment);
+                committedTaoJiAssignment);
 
             if (getInt == null || setInt == null ||
                 !HasSameSavedVoyage(getInt) ||

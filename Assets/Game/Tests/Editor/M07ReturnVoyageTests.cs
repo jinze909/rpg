@@ -705,7 +705,8 @@ namespace Rpg.Tests.Editor
             {
                 var root = new GameObject("M07 voyage roster " + c.Liang);
                 Dictionary<string, int> values = SeedVerifiedM06(
-                    c.Plan, returneesToBook: 16, readyRescueBerths: 10);
+                    c.Plan, returneesToBook: 16, readyRescueBerths: 10,
+                    receiverVesselReadyBerths: c.Liang == M07LiangChoice.StayOnIsland ? 0 : 7);
                 Func<string, int> read = Reader(values);
                 Action<string, int> write = (k, v) => values[k] = v;
                 string language = RpgUiLocalization.Language;
@@ -726,6 +727,15 @@ namespace Rpg.Tests.Editor
                     Assert.That(zh.TrimEnd(), Does.EndWith(closing));
                     Assert.That(zh, Does.Not.Contain("易达"));
                     Assert.That(en, Does.Not.Contain("Yida"));
+                    Assert.That(zh, Does.Contain("欧林：随本船回航，已登船。"));
+                    Assert.That(zh, Does.Contain("小七（七十二）：随本船回航，已登船。"));
+                    Assert.That(zh, Does.Contain("沈砾：随本船回航。"));
+                    Assert.That(zh, Does.Contain("阿鸢：随本船回航。"));
+                    Assert.That(en, Does.Contain("Oulin: aboard the player's vessel"));
+                    Assert.That(en, Does.Contain("Shen Li: aboard the player's vessel"));
+                    Assert.That(en, Does.Contain("A Yuan: aboard the player's vessel."));
+                    Assert.That(zh, Does.Contain("陶霁：未在跳板前找到，保留最后一次核实的线索。"));
+                    Assert.That(en, Does.Contain("Tao Ji: not found at the gangway"));
 
                     bool upperLevel = c.Plan == M06RescuePlan.MinerShutdown;
                     Assert.That(zh.Contains("撤到上层的五百人另记一页。"), Is.EqualTo(upperLevel));
@@ -765,6 +775,87 @@ namespace Rpg.Tests.Editor
                     UnityEngine.Object.DestroyImmediate(root);
                 }
             }
+        }
+
+        [Test]
+        public void NamedRescueManifestKeepsIndividualConsentAndVesselDestinations()
+        {
+            var receiverVessel = new M07ExtractionRecord(
+                M07ExecutedRoute.CargoCover,
+                M07PumpShutdownState.KeptRunning,
+                M07RouteCostFlags.FreightCapacityLoss,
+                boardedFirstBatchCount: 200,
+                lowerLevelEvacuatedCount: 0,
+                M07RusFate.Fled,
+                M07LedgerState.Preserved,
+                M07LiangChoice.ForcedToBoard,
+                M07YidaChoice.HandToInspector,
+                taoJiRescued: true,
+                M07TaoJiVesselAssignment.ReceiverVessel);
+
+            M07NamedRescueManifestEntry[] entries =
+                M07NamedRescueManifest.Build(receiverVessel, aYuanAboard: true);
+            Assert.That(entries.Select(e => e.Person), Is.EqualTo(new[]
+            {
+                M07ManifestPerson.Liang,
+                M07ManifestPerson.Oulin,
+                M07ManifestPerson.TaoJi,
+                M07ManifestPerson.XiaoqiSeventyTwo,
+                M07ManifestPerson.ShenLi,
+                M07ManifestPerson.AYuan
+            }));
+
+            M07NamedRescueManifestEntry liang = entries.Single(
+                e => e.Person == M07ManifestPerson.Liang);
+            Assert.That(liang.Status, Is.EqualTo(M07ManifestStatus.Aboard));
+            Assert.That(liang.Destination, Is.EqualTo(M07ManifestDestination.PlayerVessel));
+            Assert.That(liang.WasTakenAgainstWill, Is.True);
+
+            M07NamedRescueManifestEntry taoJi = entries.Single(
+                e => e.Person == M07ManifestPerson.TaoJi);
+            Assert.That(taoJi.Status, Is.EqualTo(M07ManifestStatus.Aboard));
+            Assert.That(taoJi.Destination, Is.EqualTo(M07ManifestDestination.ReceiverVessel));
+
+            Assert.That(M07NamedRescueManifest.Build(receiverVessel, aYuanAboard: false)
+                .Any(e => e.Person == M07ManifestPerson.AYuan), Is.False);
+
+            var waitingNextRun = new M07ExtractionRecord(
+                M07ExecutedRoute.CargoCover,
+                M07PumpShutdownState.KeptRunning,
+                M07RouteCostFlags.FreightCapacityLoss,
+                boardedFirstBatchCount: 200,
+                lowerLevelEvacuatedCount: 0,
+                M07RusFate.Fled,
+                M07LedgerState.Preserved,
+                M07LiangChoice.PersuadedToLeave,
+                M07YidaChoice.LeaveBehind,
+                taoJiRescued: false,
+                M07TaoJiVesselAssignment.WaitingNextRun);
+            M07NamedRescueManifestEntry[] waiting =
+                M07NamedRescueManifest.Build(waitingNextRun, aYuanAboard: false);
+            Assert.That(waiting.Single(e => e.Person == M07ManifestPerson.Liang).Status,
+                Is.EqualTo(M07ManifestStatus.Aboard));
+            Assert.That(waiting.Single(e => e.Person == M07ManifestPerson.TaoJi).Status,
+                Is.EqualTo(M07ManifestStatus.WaitingNextRun));
+            Assert.That(waiting.Single(e => e.Person == M07ManifestPerson.TaoJi).Destination,
+                Is.EqualTo(M07ManifestDestination.NextRun));
+
+            var notFound = new M07ExtractionRecord(
+                M07ExecutedRoute.CargoCover,
+                M07PumpShutdownState.KeptRunning,
+                M07RouteCostFlags.FreightCapacityLoss,
+                boardedFirstBatchCount: 200,
+                lowerLevelEvacuatedCount: 0,
+                M07RusFate.Fled,
+                M07LedgerState.Preserved,
+                M07LiangChoice.StayOnIsland,
+                M07YidaChoice.LeaveBehind,
+                taoJiRescued: false,
+                M07TaoJiVesselAssignment.NotBoarded);
+            M07NamedRescueManifestEntry taoJiNotFound = M07NamedRescueManifest.Build(
+                notFound, aYuanAboard: false).Single(e => e.Person == M07ManifestPerson.TaoJi);
+            Assert.That(taoJiNotFound.Status, Is.EqualTo(M07ManifestStatus.NotFound));
+            Assert.That(taoJiNotFound.Destination, Is.EqualTo(M07ManifestDestination.Unknown));
         }
 
         // ---------------------------------------------------------- facts
