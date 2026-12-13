@@ -186,47 +186,39 @@ namespace Rpg.Runtime
             }
             finishButton.interactable = false;
             finishButton.gameObject.SetActive(false);
-            heading.text = zh ? "临潮旧维修铺 · 第一张订单" : "LINCHAO WORKSHOP · FIRST COMMISSION";
+            heading.text = Copy("m08.winch_order.heading", zh);
 
             switch (session.Stage)
             {
                 case M08WinchOrderStage.SourceParts:
                     body.text = FormatSourcingScene(zh);
                     if (!session.HasScrapGear)
-                        Show(0, zh ? "去旧货摊翻齿轮" : "Dig for a gear at the stalls");
+                        Show(0, Copy("m08.winch_order.choice.gear", zh));
                     if (!session.HasDockCable)
-                        Show(1, zh ? "去船坞要钢索" : "Ask the dock for cable");
+                        Show(1, Copy("m08.winch_order.choice.cable", zh));
                     break;
                 case M08WinchOrderStage.Assemble:
                     body.text = (lastPart == M08WinchPart.ScrapGear ? GearFound(zh) + "\n"
                             : lastPart == M08WinchPart.DockCable ? CableFound(zh) + "\n"
-                            : string.Empty) + (zh
-                        ? "齿轮、轴、一捆旧钢索，在铺子的工作台上一样一样摆开。\n沈砾：“装起来。装好了先别高兴，旧钢索得试过才算数。”"
-                        : "Gear, axle and a coil of old cable are laid out one by one on the workbench.\nShen Li: \"Put it together. And don't celebrate yet. Old cable only counts once it's been tested.\"");
-                    Show(0, zh ? "动手组装绞盘" : "Put the winch together");
+                            : string.Empty) + Copy("m08.winch_order.assemble.body", zh);
+                    Show(0, Copy("m08.winch_order.choice.assemble", zh));
                     break;
                 case M08WinchOrderStage.TestLift:
                     bool cableLoose = session.CableTension < M08FirstWinchOrderSession.MinimumSafeTension;
                     body.text = cableLoose
-                        ? (zh ? "绞盘立起来了。沈砾拨了拨钢索，皱起眉头。\n沈砾：“钢索现在偏松。你可以先收紧，也可以直接吊吊看。吊不起来也没事，拆开再修。”"
-                              : "The winch is standing. Shen Li plucks the cable and frowns.\nShen Li: \"The cable is loose. Tighten it first, or just try a lift. If it slips, we take it apart and fix it.\"")
-                        : (zh ? "钢索已经收紧，拨一下嗡嗡地响。\n沈砾：“行了。吊吧。”"
-                              : "The cable is tight now; it hums when she plucks it.\nShen Li: \"Good. Lift.\"");
-                    Show(0, zh ? "吊起重物试一试" : "Try lifting the load");
+                        ? Copy("m08.winch_order.test.loose", zh)
+                        : Copy("m08.winch_order.test.tight", zh);
+                    Show(0, Copy("m08.winch_order.choice.lift", zh));
                     if (cableLoose)
-                        Show(1, zh ? "先把钢索收紧" : "Tighten the cable first");
+                        Show(1, Copy("m08.winch_order.choice.tighten", zh));
                     break;
                 case M08WinchOrderStage.RepairLooseCable:
-                    body.text = zh
-                        ? "绞盘吭哧一声，钢索一滑，重物晃了晃，又落回地上。\n沈砾不急。她蹲下去拆开，指给你看哪里松了，哪里咬得太死。\n沈砾：“小毛病。紧一紧，再来。”"
-                        : "The winch grunts, the cable slips, and the load sways and drops back to the floor.\nShen Li isn't worried. She crouches, takes it apart and shows you where it ran slack and where it bit too hard.\nShen Li: \"Small thing. Tighten it and go again.\"";
-                    Show(0, zh ? "把钢索重新固定" : "Re-seat the cable");
+                    body.text = Copy("m08.winch_order.repair.body", zh);
+                    Show(0, Copy("m08.winch_order.choice.reseat", zh));
                     break;
                 case M08WinchOrderStage.Completed:
-                    body.text = zh
-                        ? "重物被稳稳地吊了起来，钢索一寸一寸绷紧，没有一点晃。\n欧林靠在门框上看你们折腾，伸手拨了拨铺子的门闩。\n欧林：“这个闸三分。”\n沈砾：“我给它五分。”\n欧林：“你给什么都五分。”\n沈砾：“因为我修过。”\n她拍了拍铁架，给这台小绞盘起了名字。\n沈砾：“就叫它‘债主’。因为它专门把东西拉过来。”\n第一张订单完工了，工钱正好够付铺子的押金。她心情好，顺手想把隔壁船铺的一把旧锁塞给欧林。欧林把工具袋一收，往后退了一步。\n欧林：“今天不接这单。”"
-                        : "The load rises steady, the cable drawing taut inch by inch without a tremor.\nOulin, leaning in the doorway to watch, reaches over and flicks the shop's door bolt.\nOulin: \"This latch gets a three.\"\nShen Li: \"I give it a five.\"\nOulin: \"You give everything a five.\"\nShen Li: \"Because I fixed it.\"\nShe slaps the iron frame and names the little winch.\nShen Li: \"We'll call it the Creditor. It hauls things in.\"\nThe first job is done, and the pay covers the shop's deposit. In a good mood, she tries to hand Oulin an old lock from the boat shop next door. He packs up his tool bag and takes a step back.\nOulin: \"Not taking that job today.\"";
-                    finishLabel.text = zh ? "收下工钱，交上押金" : "Take the pay for the deposit";
+                    body.text = Copy("m08.winch_order.completed.body", zh);
+                    finishLabel.text = Copy("m08.winch_order.finish", zh);
                     finishButton.gameObject.SetActive(!delivered);
                     finishButton.interactable = !delivered;
                     break;
@@ -260,31 +252,24 @@ namespace Rpg.Runtime
         private string FormatSourcingScene(bool zh)
         {
             if (session.HasScrapGear && !session.HasDockCable)
-                return GearFound(zh) + (zh
-                    ? "\n沈砾：“还差一捆钢索。去船坞问问。”"
-                    : "\nShen Li: \"Still need cable. Let's ask at the dock.\"");
+                return GearFound(zh) + "\n" + Copy("m08.winch_order.sourcing.need_cable", zh);
             if (session.HasDockCable && !session.HasScrapGear)
-                return CableFound(zh) + (zh
-                    ? "\n沈砾：“还差个齿轮。旧货摊上肯定有。”"
-                    : "\nShen Li: \"Still need a gear. The junk stalls will have one.\"");
-            return zh
-                ? "白天，临潮街巷。路过纪念碑的时候，小七在碑前停下，伸手摸了摸碑面上的一块。\n小七：“这一块怎么这么亮？”\n祁雀：“有人天天摸。”\n小七把手缩了回去，看了你一眼。\n沈砾借下了一间旧维修铺，墙上还挂着前一任主人留下的钩子。她接下第一张民间订单：一台小绞盘，工钱正好付铺子的押金。\n沈砾：“齿轮去旧货摊翻，钢索去船坞要。两样都得有。”"
-                : "Daytime in the Linchao lanes. Passing the memorial, Xiaoqi stops and touches one patch of the stone.\nXiaoqi: \"Why is this bit so shiny?\"\nQi Que: \"Somebody touches it every day.\"\nXiaoqi pulls his hand back and glances at you.\nShen Li has rented an old repair shop; the last owner's hooks still hang on the wall. She takes her first civilian order: a small winch, and the pay will cover the shop's deposit.\nShen Li: \"Gear from the junk stalls, cable from the dock. We need both.\"";
+                return CableFound(zh) + "\n" + Copy("m08.winch_order.sourcing.need_gear", zh);
+            return Copy("m08.winch_order.sourcing.body", zh);
         }
 
         private static string GearFound(bool zh)
         {
-            return zh
-                ? "你们在旧货摊上翻了一上午，翻出一个齿轮、一根轴。摊主要价太高，沈砾拿起齿轮对着光看了看。\n沈砾：“这齿崩了两颗。”\n价钱就下来了一半。"
-                : "You spend the morning turning over the junk stalls and come up with a gear and an axle. The stallholder asks too much. Shen Li holds the gear up to the light.\nShen Li: \"Two teeth chipped.\"\nThe price drops by half.";
+            return Copy("m08.winch_order.gear_found", zh);
         }
 
         private static string CableFound(bool zh)
         {
-            return zh
-                ? "船坞的老师傅从库房角落拖出一捆旧钢索，还能用。"
-                : "An old hand at the dock drags a coil of used cable out of a storeroom corner. It will do.";
+            return Copy("m08.winch_order.cable_found", zh);
         }
+
+        private static string Copy(string key, bool chinese) =>
+            RpgUiLocalization.Get(key, chinese ? RpgUiLocalization.Chinese : RpgUiLocalization.English);
 
         private void Show(int index, string label)
         {

@@ -196,93 +196,66 @@ namespace Rpg.Runtime
             finishButton.gameObject.SetActive(false);
             finishButton.interactable = false;
 
-            heading.text = zh ? "东岸渔村 · 夜航" : "EAST SHORE · NIGHT FERRY";
-            string berths = zh ? "船上空铺：" : "Free berths aboard: ";
+            heading.text = Copy("m09.east_shore.heading", zh);
             switch (session.Stage)
             {
                 case M09NightCrossingStage.FogApproach:
-                    body.text = zh
-                        ? "夜。东岸渔村的小码头外，浓雾。船关了灯，在雾里慢慢地走。海面上有巡逻船。\n雾里传来桨声，越来越近。所有人都趴低了。"
-                        : "Night, off the east-shore fishing village. Thick fog. The boat runs dark, creeping through it. There are patrol boats out on the water.\nOars sound in the fog, closer and closer. Everyone gets down low.";
-                    Show(0, zh ? "闭上眼，听桨声" : "Close your eyes and listen");
-                    Show(1, zh ? "不等了，直接划过去" : "Don't wait; row in blind");
+                    body.text = Copy("m09.east_shore.fog.body", zh);
+                    Show(0, Copy("m09.east_shore.fog.listen", zh));
+                    Show(1, Copy("m09.east_shore.fog.row_blind", zh));
                     break;
                 case M09NightCrossingStage.PatrolPassing:
-                    body.text = zh
-                        ? "你闭上眼睛听。桨声在左边，一下，一下，拖得很长。\n巡逻船的灯从雾里扫过来，在离船头不远的地方晃了晃。没有人出声，连桨都提出了水面。"
-                        : "You close your eyes and listen. The oars are to port: one stroke, another, long and dragging.\nThe patrol's lamp sweeps out of the fog and wavers not far off the bow. Nobody makes a sound. Even the oars are lifted clear of the water.";
-                    Show(0, zh ? "屏住气，等它过去" : "Hold still until it passes");
-                    Show(1, zh ? "趁现在划向岸边" : "Row for shore now");
+                    body.text = Copy("m09.east_shore.patrol.body", zh);
+                    Show(0, Copy("m09.east_shore.patrol.hold", zh));
+                    Show(1, Copy("m09.east_shore.patrol.row_now", zh));
                     break;
                 case M09NightCrossingStage.PatrolAlerted:
-                    body.text = zh
-                        ? "桨一下水，雾里那盏灯就停住了，慢慢转了过来。巡逻船上有人喊了一句什么。\n你们只能缩进芦苇的影子里，等它再走远。"
-                        : "The moment your oars touch the water, the lamp in the fog stops and slowly swings around. Someone on the patrol boat shouts something.\nAll you can do is shrink into the shadow of the reeds and wait for it to move off.";
-                    Show(0, zh ? "躲进芦苇，重新听" : "Hide in the reeds; listen again");
+                    body.text = Copy("m09.east_shore.alerted.body", zh);
+                    Show(0, Copy("m09.east_shore.alerted.hide", zh));
                     break;
                 case M09NightCrossingStage.ClearApproach:
-                    body.text = zh
-                        ? "灯扫走了。桨声一点一点远了。\n等它彻底听不见，通向渔村小码头的水道才空出来。"
-                        : "The lamp sweeps away. The oars fade little by little.\nOnly when you can't hear them at all is the channel to the village jetty clear.";
-                    Show(0, zh ? "靠上渔村的小码头" : "Bring her in to the jetty");
+                    body.text = Copy("m09.east_shore.clear.body", zh);
+                    Show(0, Copy("m09.east_shore.clear.jetty", zh));
                     break;
                 case M09NightCrossingStage.JettyRollCall:
                     bool enoughBerths = observedHouseholdSize <= session.AvailableBerths;
                     string question = shenLiPresentAtJetty
-                        ? (zh ? "沈砾：“蕊亚，这班船，你们走不走？”"
-                              : "Shen Li: “Ruiya, are you taking this boat?”")
-                        : (zh ? "你：“蕊亚，这班船，你们走不走？”"
-                              : "You: “Ruiya, are you taking this boat?”");
+                        ? Copy("m09.east_shore.roll_call.question.shen_li", zh)
+                        : Copy("m09.east_shore.roll_call.question.you", zh);
                     string answerPrompt = enoughBerths
-                        ? (zh ? "蕊亚看了一眼名单，准备回答。"
-                              : "Ruiya studies the manifest, then prepares to answer.")
-                        : (zh ? "这班铺位不够。蕊亚可以等下一班，也可以不走。"
-                              : "There are not enough berths tonight. Ruiya can wait for the next ferry or stay.");
-                    body.text = (zh
-                        ? "码头上站着一群人，提着包袱，抱着孩子。你拿着名单一个一个对名字，找到了蕊亚一家。"
-                        : "A crowd waits on the jetty with bundles and children in their arms. You go down the list name by name and find Ruiya's household.") +
-                        "\n" + (zh
-                            ? $"名单上写着：一家 {observedHouseholdSize} 口人；船上还剩 {session.AvailableBerths} 个空铺。"
-                            : $"Your list reads: Household: {observedHouseholdSize}. Free berths: {session.AvailableBerths}.") +
+                        ? Copy("m09.east_shore.roll_call.prompt.enough", zh)
+                        : Copy("m09.east_shore.roll_call.prompt.short", zh);
+                    body.text = Copy("m09.east_shore.roll_call.body", zh) +
+                        "\n" + string.Format(Copy("m09.east_shore.roll_call.list", zh),
+                            observedHouseholdSize, session.AvailableBerths) +
                         "\n" + question + "\n" + answerPrompt;
                     Show(0, enoughBerths
-                        ? (zh ? "她点头：这班就走" : "She nods: they board tonight")
-                        : (zh ? "她愿等下一班" : "She agrees to the next ferry"));
-                    Show(1, zh ? "她摇头：不走" : "She shakes her head: staying");
+                        ? Copy("m09.east_shore.roll_call.board", zh)
+                        : Copy("m09.east_shore.roll_call.next_ferry", zh));
+                    Show(1, Copy("m09.east_shore.roll_call.stay", zh));
                     Show(2, enoughBerths
-                        ? (zh ? "今晚接不了，留在名单上" : "Not tonight; keep them listed")
-                        : (zh ? "先不记答复，保留名单" : "Leave her answer open"));
+                        ? Copy("m09.east_shore.roll_call.keep_listed", zh)
+                        : Copy("m09.east_shore.roll_call.leave_open", zh));
                     break;
                 case M09NightCrossingStage.AwaitingActualBoarding:
-                    body.text = (zh
-                        ? "她点了头。可点了头还不算上船。\n船工守在跳板边，一个一个对着名字，人真踩上了甲板，才在名单上勾掉。"
-                        : "She nods. But a nod isn't boarding.\nA boatman stands at the gangplank checking names one by one; only when someone's feet are on the deck does he tick them off.") +
-                        "\n" + berths + session.AvailableBerths;
-                    Show(0, zh ? "看着全家踩上甲板" : "Watch them all step aboard");
-                    Show(1, zh ? "上不来，留在名单上" : "They can't board; keep them listed");
+                    body.text = Copy("m09.east_shore.boarding.body", zh) +
+                        "\n" + string.Format(Copy("m09.east_shore.free_berths", zh), session.AvailableBerths);
+                    Show(0, Copy("m09.east_shore.boarding.watch", zh));
+                    Show(1, Copy("m09.east_shore.boarding.cannot", zh));
                     break;
                 case M09NightCrossingStage.Completed:
-                    string recruiter = session.Outcome == M09RuiyaOutcome.Rescued
-                        ? (zh
-                            ? "\n码头附近的芦苇荡边，还停着一条没挂旗的小艇。艇上的人压低了声音，一个一个地问刚上船的青壮：愿不愿意“回队”？\n那是陆钧的招募人。它没有靠过来，也没有走。"
-                            : "\nBy the reed beds near the jetty sits a small boat flying no flag. The men in it keep their voices low, asking the young men who just came aboard, one by one, whether they'd like to \"rejoin the ranks.\"\nThey are Lu Jun's recruiters. The boat doesn't come closer, and it doesn't leave.")
-                        : (zh
-                            ? "\n芦苇荡边还停着一条没挂旗的小艇。陆钧的招募人压低嗓音，“回队”两个字顺着水面传了过来。小艇没有靠近，也没有离开。"
-                            : "\nAn unflagged boat waits by the reed beds. Lu Jun's recruiters keep their voices low; the words \"rejoin the ranks\" carry across the water. The boat neither comes closer nor leaves.");
+                    string recruiter = "\n" + (session.Outcome == M09RuiyaOutcome.Rescued
+                        ? Copy("m09.east_shore.recruiter.rescued", zh)
+                        : Copy("m09.east_shore.recruiter.other", zh));
                     body.text = (session.Outcome == M09RuiyaOutcome.Rescued
-                        ? (zh
-                            ? "跳板收了起来。蕊亚一家 " + session.ActuallyBoardedCount + " 口人，都在甲板上。\n蕊亚抱着一摞账本上了船，借着灯看了一眼贴在舱壁上的航次费用表，手指在上面一点。\n蕊亚：“这笔停靠费算重了两次。”\n她转过身来，看着你。\n蕊亚：“我对你们晏国人没成见，也没感情。我只想知道，这趟船费到底谁来付？”"
-                            : "The gangplank comes up with Ruiya's household aboard, " + session.ActuallyBoardedCount + " in all.\nRuiya had come aboard hugging a stack of ledgers. By the lamp she glances at the voyage fee sheet pinned to the bulkhead and taps one line.\nRuiya: \"This mooring fee is counted twice.\"\nShe turns around and looks at you.\nRuiya: \"I've got nothing against you Yan people, and nothing for you either. I just want to know who's actually paying for this trip.\"")
+                        ? string.Format(Copy("m09.east_shore.completed.rescued", zh), session.ActuallyBoardedCount)
                         : session.Outcome == M09RuiyaOutcome.Deferred
                             ? (session.RuiyaConsented && session.ConfirmedHouseholdSize > session.AvailableBerths
-                                ? (zh ? "蕊亚一家愿意走，可这班铺位不足。她把包袱放回脚边，站回码头上等下一班。名单上那一行留着，没有勾。"
-                                      : "Ruiya's household wants to come, but there aren't enough berths on this ferry. She sets her bundle back down and steps back onto the jetty to wait for the next one. Her line on the list stays open, unticked.")
-                                : (zh ? "今晚接不走。蕊亚一家留在码头上，名单上那一行留着，等下一班。"
-                                      : "Not tonight. Ruiya's household stays on the jetty; their line on the list stays open for the next ferry."))
-                            : (zh ? "蕊亚摇了摇头，抱紧了怀里的账本。她不走。你在名单上照实记下。"
-                                  : "Ruiya shakes her head and holds her ledgers tighter. She isn't coming. You write it down as it is.")) +
+                                ? Copy("m09.east_shore.completed.deferred_short", zh)
+                                : Copy("m09.east_shore.completed.deferred", zh))
+                            : Copy("m09.east_shore.completed.declined", zh)) +
                         recruiter;
-                    finishLabel.text = zh ? "收起跳板，离开码头" : "Raise the gangplank and go";
+                    finishLabel.text = Copy("m09.east_shore.finish", zh);
                     finishButton.gameObject.SetActive(!delivered);
                     finishButton.interactable = !delivered;
                     break;
@@ -295,6 +268,9 @@ namespace Rpg.Runtime
                 RpgInputAdapter.KeepDialogFocus(canvasObject.transform, ReadingFocus(preferred));
             }
         }
+
+        private static string Copy(string key, bool chinese) =>
+            RpgUiLocalization.Get(key, chinese ? RpgUiLocalization.Chinese : RpgUiLocalization.English);
 
         // Read on before choosing: while the body has another page, the
         // pager's next control keeps keyboard/pad focus.
