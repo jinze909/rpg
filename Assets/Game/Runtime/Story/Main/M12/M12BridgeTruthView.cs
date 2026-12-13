@@ -25,6 +25,8 @@ namespace Rpg.Runtime
         private readonly Text[] choiceLabels = new Text[3];
         private readonly Button linSuEchoButton;
         private readonly Text linSuEchoLabel;
+        private readonly GameObject linSuRecallMarker;
+        private static readonly Color PortraitRecallFill = new Color(0.09f, 0.27f, 0.29f, 1f);
         private readonly M12BridgeTruthSession session;
         private readonly Func<bool> m10HanExposedPublicly;
         private Action<M12TruthDisclosure> onDisclosureSubmitted;
@@ -89,6 +91,18 @@ namespace Rpg.Runtime
                 panel, "M12 lin su echo button", new Vector2(312f, 102f),
                 new Vector2(218f, 28f), 14, out linSuEchoLabel);
             linSuEchoButton.onClick.AddListener(HandleLinSuEchoClick);
+            linSuRecallMarker = new GameObject("M12 recall marker",
+                typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+            linSuRecallMarker.transform.SetParent(linSuEchoButton.transform, false);
+            var markerRect = (RectTransform)linSuRecallMarker.transform;
+            markerRect.anchorMin = new Vector2(0f, 0.26f);
+            markerRect.anchorMax = new Vector2(0f, 0.74f);
+            markerRect.offsetMin = new Vector2(14f, 0f);
+            markerRect.offsetMax = new Vector2(23f, 0f);
+            var markerInk = linSuRecallMarker.GetComponent<Image>();
+            markerInk.color = new Color(0.49f, 0.78f, 0.73f, 1f);
+            markerInk.raycastTarget = false;
+            linSuRecallMarker.SetActive(false);
 
             // Match the larger story text size and use the space above the
             // choices rather than making the player read a tiny paragraph.
@@ -181,6 +195,13 @@ namespace Rpg.Runtime
                 portrait ? new Vector2(0f, -300f - addedHalf) : new Vector2(312f, 102f),
                 portrait ? new Vector2(842f, 74f) : new Vector2(218f, 28f));
             SetType(linSuEchoLabel, portrait ? 30 : 14);
+            // Hearing Lin Su is an optional return to conversation, not a
+            // disclosure choice. The narrow layout separates it by shape as
+            // well as colour, so this cue is not dependent on hue alone.
+            linSuEchoButton.colors = RpgUiTheme.ButtonTint(
+                portrait ? PortraitRecallFill : RpgUiTheme.DefaultButtonColor);
+            if (linSuRecallMarker != null)
+                linSuRecallMarker.SetActive(portrait);
             return true;
         }
 
