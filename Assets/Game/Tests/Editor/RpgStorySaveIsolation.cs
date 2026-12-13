@@ -21,7 +21,7 @@ namespace Rpg.Tests.Editor
 
         private static string SaveDirectory => Application.persistentDataPath;
         private static string BackupDirectory =>
-            Path.Combine(Path.GetFullPath("Temp"), "RpgStorySaveIsolation");
+            Path.Combine(Path.GetFullPath("Library"), "RpgStorySaveIsolation");
         private static string Marker => Path.Combine(BackupDirectory, "isolating");
 
         public static bool Active => File.Exists(Marker);

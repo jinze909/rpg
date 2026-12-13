@@ -146,6 +146,7 @@
 - 自动存档待 Unity CI 确认的点。① `Maki.SaveGame.Load` 在测试里重载 Bootstrap 后，`GameLoaded` 是否如反编译所示在新场景建好之后触发、新标题能否接着打开回航（`RpgTitleAutosaveTests`）。② Unity Test Framework 是否对程序集级 `ITestAction` 调用 `AfterTest`；若不调用，跨测试残留的 AUTO 存档会让后续经过标题的测试看到“继续”或确认框。③ 写 AUTO 槽时 ORK 扩展数据（组、场景名）与槽 0 相同，按反编译推断无差别。④ 剧情中的自动存档不显示“已保存”印章（避免压住剧情面板），只有回到标题时显示。⑤ `OrkSaveRestartSmoke`（Player 冒烟，未在任何 workflow 中运行）仍按旧行为期待回标题写槽 0 并显示“Checkpoint saved”，与新行为不符，未改。
 - 自动化证明不了（qa-lead 列出）。突然退出（剧情中途、两次自动存档之间）丢失的进度玩家能否接受；玩家是否分得清自动存档与手动检查点（两者现在分槽，标题只有一个“读取检查点”按钮读槽 0）；真机 `persistentDataPath` 与旧版存档（槽 0 里由旧版自动写入的回航存档也会被“继续”读到）的升级表现。
 - 第二个存档拥有者（范围外，qa-lead 建议记录）。大地图有自己的 PlayerPrefs 存档槽 `RpgMapSaveSlotManager`（`tools/repo_rules/check.py` 的 PlayerPrefs 白名单），与 ORK/Makinom 存档并存，违背“每个状态只存在一处”；“继续”与自动存档都不读写它，读 ORK 存档也不会恢复大地图槽。后续应并入 ORK 存档或说明二者的边界。
+- lead-programmer 复审遗留（非阻塞，未修）。① 启动时“继续”选进度最远的存档，不是最新的：确认“从头开始”后玩到 M05，下次启动仍会打开旧的 M08 手动检查点；可改用 Makinom `savetimestamp`。② `GameLoaded` 若不触发，静态的 `fileContinuePending` 会让标题菜单一直隐藏（手动读档已有同样模式），宜加超时回退。③ 内存里有 S00–M04 进度（无续玩点）时按“继续”会不经确认丢弃这段进度。④ `filewrites` 规则未覆盖 `File.Move/Copy/Delete`。⑤ 从剧情返回标题后，“读取检查点”不再有自动写入的槽 0 文件可读。⑥ `PlayerSmoke/OrkSaveRestartSmoke.cs` 仍按旧的槽 0 行为断言，没有工作流运行它，需改写或停用。
 - 下一步。验证：同 SHA Unity ORK P0 跑通上述测试后逐张查看 4 张开机截图（“继续”在“开始故事”之上、不压检查点/语言/音效按钮、无重复标题、320×800 可读）。实现：“从头开始”是否应立即清除另行决定（② 未做）。验证：同 SHA CI 通过后逐张查看上述截图（标题不重叠、按钮不压画面、字形不粘连）。
 
 ## M08-NIGHT-TOWN-001 · M08 工坊之后的夜间临潮（2026-12-11）
