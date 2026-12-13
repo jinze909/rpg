@@ -329,6 +329,8 @@ ADDITIONAL_UNITY_TESTS = {
             "Rpg.Tests.Editor.RpgMapWorldAtlasHudPanelTests.WorldAtlasHudPanel_ComposesPortraitWithLiveWorldAndHudAndRestoresInput",
     },
     "Assets/Game/Tests/Editor/RpgTitleContinueTests.cs": {
+        "ReturningFromANewPreludePreservesAnUnloadedCheckpoint":
+            "Rpg.Tests.Editor.RpgTitleContinueTests.ReturningFromANewPreludePreservesAnUnloadedCheckpoint",
         "ContinueResumesTheSavedVoyageAndBeginAsksBeforeStartingOver":
             "Rpg.Tests.Editor.RpgTitleContinueTests.ContinueResumesTheSavedVoyageAndBeginAsksBeforeStartingOver",
     },

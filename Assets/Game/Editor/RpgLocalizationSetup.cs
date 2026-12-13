@@ -93,6 +93,8 @@ namespace Rpg.Editor
             ("diagnostic.fallback", "English table fallback", null),
             ("entry.sfx_mute", "Sound: on", "音效：开"),
             ("entry.sfx_unmute", "Sound: muted", "音效：已静音"),
+            // tools/localization/strings/entry_checkpoint.json
+            ("entry.checkpoint.save_manually", "Unsaved · Save", "未保存 · 手动保存"),
             ("entry.whitewater_prologue", "Begin the story · Whitewater", "开始故事 · 白水渡"),
             // M04 fog crossing (FogListeningView / FogListeningCopy) and M06 mine-camp HUD.
             // Source of truth: tools/localization/strings/m04_fog_m06_hud.json.

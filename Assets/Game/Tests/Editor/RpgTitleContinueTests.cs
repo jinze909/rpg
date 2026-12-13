@@ -27,6 +27,97 @@ namespace Rpg.Tests.Editor
         private const string ContinueName = "Continue story button";
         private const string StoryName = "S00 Whitewater prologue button";
 
+        // Exercise the real Makinom serializer without touching a developer's
+        // persistent slot or inheriting files from a preceding Play Mode test.
+        private sealed class CheckpointFiles : BaseSaveGameFileHandler
+        {
+            public string Contents;
+            public int Writes;
+
+            public override void SaveFile(int index, string data)
+            {
+                Assert.That(index, Is.Zero);
+                Contents = data;
+                Writes++;
+            }
+
+            public override string LoadFile(int index) => index == 0 ? Contents : null;
+            public override void DeleteFile(int index) { if (index == 0) Contents = null; }
+            public override bool FileExists(int index) => index == 0 && Contents != null;
+        }
+
+        [UnityTest, Timeout(120000)]
+        public IEnumerator ReturningFromANewPreludePreservesAnUnloadedCheckpoint()
+        {
+            EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            yield return new EnterPlayMode(expectDomainReload: true);
+            yield return CheckUnloadedCheckpoint();
+            yield return new ExitPlayMode();
+        }
+
+        private static IEnumerator CheckUnloadedCheckpoint()
+        {
+            EditorSceneManager.LoadSceneInPlayMode("Assets/Game/Scenes/Bootstrap.unity",
+                new LoadSceneParameters(LoadSceneMode.Single));
+            yield return WaitForFrameworkInitialization();
+            yield return null;
+            var saves = Maki.SaveGame;
+            var original = saves.SaveFileHandler;
+            string originalLanguage = RpgUiLocalization.Language;
+            var files = new CheckpointFiles();
+            saves.SetSaveFileHandler(files);
+            try
+            {
+                // Supply an actual serialized checkpoint as if it came from a
+                // previous process. Calling Save here would claim it.
+                string data = saves.GetSaveData().ToXML("savegame");
+                files.Contents = saves.CompressionHandler?.CompressString(data) ?? data;
+                string prior = files.Contents;
+                Assert.That(saves.LoadFile(0)?.GetFile("ORK")?.GetFile("game"), Is.Not.Null);
+                Assert.That(saves.LastIndex, Is.Not.EqualTo(0));
+                var title = UnityEngine.Object.FindFirstObjectByType<RpgTitleEntrance>();
+                Button save = TitleButton(title, "Save ORK checkpoint button");
+                Button load = TitleButton(title, "Load ORK checkpoint button");
+                yield return Until(() => load.IsInteractable(), "the unopened checkpoint appears");
+
+                Submit(EventSystem.current, TitleButton(title, StoryName));
+                var prelude = title.GetComponentInChildren<WhitewaterPrelude>();
+                Assert.That(prelude, Is.Not.Null);
+                prelude.Close();
+                yield return Until(() => title.IsTitleMenuVisible && save.IsInteractable() && load.IsInteractable(),
+                    "both checkpoint controls return");
+                Assert.That(files.Writes, Is.Zero);
+                Assert.That(files.Contents == prior, Is.True, "Leave the previous game's bytes intact.");
+                Assert.That(RpgSaveSealToastDirector.Instance?.IsToastVisible, Is.Not.True,
+                    "Skipping the automatic write must not announce a successful save.");
+                foreach (string locale in new[] { RpgUiLocalization.English, RpgUiLocalization.Chinese })
+                {
+                    RpgUiLocalization.SetLanguage(locale);
+                    Assert.That(save.GetComponentInChildren<Text>().text,
+                        Is.EqualTo(RpgUiLocalization.Get("entry.checkpoint.save_manually", locale)));
+                    RpgFrameCapture.CaptureOverlayCanvasAt(save.GetComponentInParent<Canvas>(),
+                        "entry-title-unloaded-checkpoint-" + locale, 960, 540);
+                }
+
+                Submit(EventSystem.current, save);
+                Assert.That(files.Writes, Is.Zero, "The first manual press only asks for confirmation.");
+                Submit(EventSystem.current, save);
+                Assert.That(files.Writes, Is.EqualTo(1));
+                Assert.That(save.GetComponentInChildren<Text>().text,
+                    Is.Not.EqualTo(RpgUiLocalization.Get("entry.checkpoint.save_manually")));
+                Assert.That(saves.LastIndex, Is.Zero);
+                Assert.That(saves.LoadFile(0)?.GetFile("ORK")?.GetFile("game"), Is.Not.Null);
+                title.OpenPrelude();
+                title.GetComponentInChildren<WhitewaterPrelude>().Close();
+                Assert.That(files.Writes, Is.EqualTo(2), "This session's slot must still autosave.");
+            }
+            finally
+            {
+                saves.SetSaveFileHandler(original);
+                RpgUiLocalization.SetLanguage(originalLanguage);
+            }
+        }
+
         [UnityTest, Timeout(240000)]
         public IEnumerator ContinueResumesTheSavedVoyageAndBeginAsksBeforeStartingOver()
         {
@@ -34,12 +125,15 @@ namespace Rpg.Tests.Editor
             yield return new EnterPlayMode(expectDomainReload: true);
             // Read after the domain reload: locals captured before it are lost.
             string previousLanguage = RpgUiLocalization.Language;
+            BaseSaveGameFileHandler previousFiles = null;
             try
             {
                 EditorSceneManager.LoadSceneInPlayMode(
                     "Assets/Game/Scenes/Bootstrap.unity",
                     new LoadSceneParameters(LoadSceneMode.Single));
                 yield return WaitForFrameworkInitialization();
+                previousFiles = Maki.SaveGame.SaveFileHandler;
+                Maki.SaveGame.SetSaveFileHandler(new CheckpointFiles());
                 yield return null;
                 yield return null;
 
@@ -298,6 +392,8 @@ namespace Rpg.Tests.Editor
             }
             finally
             {
+                if (previousFiles != null)
+                    Maki.SaveGame.SetSaveFileHandler(previousFiles);
                 if (previousLanguage == RpgUiLocalization.Chinese ||
                     previousLanguage == RpgUiLocalization.English)
                     RpgUiLocalization.SetLanguage(previousLanguage);
