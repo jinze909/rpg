@@ -105,7 +105,8 @@ namespace Rpg.Tests.Editor
                 {
                     Assert.That(button.gameObject.activeSelf, Is.True, button.name);
                     Color label = button.GetComponentInChildren<UnityEngine.UI.Text>().color;
-                    Color rendered = button.targetGraphic.canvasRenderer.GetColor();
+                    // The bar shows the image colour multiplied by the renderer tint.
+                    Color rendered = button.image.color * button.targetGraphic.canvasRenderer.GetColor();
                     Color fill = Over(rendered, backing);
                     Color ink = Over(label, fill);
                     Assert.That(RelativeLuminance(fill), Is.LessThan(0.05f),
@@ -114,7 +115,8 @@ namespace Rpg.Tests.Editor
                         Is.GreaterThanOrEqualTo(4.5f), button.name + " keeps its label legible.");
                     if (button.interactable)
                     {
-                        Assert.That(rendered, Is.EqualTo(button.colors.normalColor * button.colors.colorMultiplier),
+                        Assert.That(button.targetGraphic.canvasRenderer.GetColor(),
+                            Is.EqualTo(button.colors.normalColor * button.colors.colorMultiplier),
                             button.name + " rests on its normal tint.");
                         availableInk = RelativeLuminance(ink);
                     }
@@ -123,7 +125,7 @@ namespace Rpg.Tests.Editor
                 Assert.That(view.HanQiaoButton.interactable, Is.False);
                 Assert.That(view.QiQueButton.interactable, Is.True);
                 Color hanLabel = view.HanQiaoButton.GetComponentInChildren<UnityEngine.UI.Text>().color;
-                Color hanFill = Over(view.HanQiaoButton.targetGraphic.canvasRenderer.GetColor(), backing);
+                Color hanFill = Over(view.HanQiaoButton.image.color * view.HanQiaoButton.targetGraphic.canvasRenderer.GetColor(), backing);
                 Assert.That(availableInk - RelativeLuminance(Over(hanLabel, hanFill)), Is.GreaterThan(0.2f),
                     "Han Qiao without stamped papers reads as unavailable.");
 

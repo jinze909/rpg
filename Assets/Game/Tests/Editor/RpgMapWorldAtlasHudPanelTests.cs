@@ -357,7 +357,15 @@ namespace Rpg.Tests.Editor
                 Assert.IsFalse(close.gameObject.activeInHierarchy, "Wide Atlas keeps its original controls.");
                 atlas.LayoutForViewportAspect(aspect);
                 Assert.IsTrue(close.gameObject.activeInHierarchy);
-                Assert.AreEqual(RpgUiLocalization.Get("action.back"), close.GetComponentInChildren<Text>().text);
+                var closeLabel = close.GetComponentInChildren<Text>();
+                Assert.AreEqual("返回\n[Esc / B]", closeLabel.text);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                atlas.Refresh();
+                Assert.AreEqual("BACK\n[Esc / B]", closeLabel.text);
+                CaptureAtlasComposition(controller, camera, "map-atlas-composed-320x800-open-en");
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                atlas.Refresh();
+                Assert.AreEqual("返回\n[Esc / B]", closeLabel.text);
 
                 var opened = CaptureAtlasComposition(controller, camera, "map-atlas-composed-320x800-open",
                     projectedCanvas =>

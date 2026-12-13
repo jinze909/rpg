@@ -144,6 +144,50 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void ThreeShieldedSpearmenInOneEnemyPhase_KeepEveryGuardAndArmorBreakVisible()
+        {
+            var effects = new S00TutorialBattleEffects(FakeAnchors, hosts);
+
+            for (int enemy = 0; enemy < S00TutorialState.EnemyCount; enemy++)
+            {
+                Effect played = effects.PresentEnemyAction(enemy,
+                    new S00TutorialEnemyResolution(enemy, S00TutorialIntent.Thrust, 1, true, false));
+
+                Assert.AreEqual(Effect.ShieldBlock | Effect.GuardBroken, played,
+                    "Each shielded thrust must start feedback for the hero and the spearman.");
+            }
+
+            Assert.AreEqual(S00TutorialState.EnemyCount, shieldParry.ActiveGuardCount,
+                "Later shield blocks must not replace earlier bursts.");
+            Assert.AreEqual(S00TutorialState.EnemyCount, armorBreak.ActiveShatterCount,
+                "All three spearmen must retain their own concurrent guard break.");
+
+            for (int enemy = 0; enemy < S00TutorialState.EnemyCount; enemy++)
+            {
+                string suffix = enemy == 0 ? string.Empty : "_" + enemy;
+                Transform crest = shieldParry.transform.Find("GuardShieldWardCrest" + suffix);
+                Assert.IsNotNull(crest, "Missing shield burst slot " + enemy + ".");
+                Assert.IsTrue(crest.GetComponent<SpriteRenderer>().enabled,
+                    "Every shield burst must remain visible.");
+                AssertOnPixel(Quantize(HeroCenter + new Vector3(0f, 0.15f, 0f)), crest.position);
+
+                Transform left = armorBreak.transform.Find("ArmorBreakLeftHalf" + suffix);
+                Assert.IsNotNull(left, "Missing armor-break slot " + enemy + ".");
+                Assert.IsTrue(left.GetComponent<SpriteRenderer>().enabled,
+                    "Every spearman's armor break must remain visible.");
+                Assert.AreEqual(EnemyCenters[enemy].x, left.position.x + 0.04f, 0.07f,
+                    "Each shatter must remain anchored to its own spearman.");
+            }
+
+            shieldParry.AdvanceGuard(0.12f);
+            armorBreak.AdvanceShatter(0.12f);
+            Assert.AreEqual(S00TutorialState.EnemyCount, shieldParry.ActiveGuardCount,
+                "All shield bursts should survive the first animation interval.");
+            Assert.AreEqual(S00TutorialState.EnemyCount, armorBreak.ActiveShatterCount,
+                "All armor breaks should survive the first animation interval.");
+        }
+
+        [Test]
         public void ShieldedThrust_ArmorBreakFollowsTheSpearmanDuringDashBack()
         {
             var effects = new S00TutorialBattleEffects(FakeAnchors, hosts);

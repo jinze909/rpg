@@ -2206,6 +2206,58 @@ MonoBehaviour:
     m_Localized: "Jiang Shen's gate. Press {0} / Pad A to open the ledger; you can set out from there."
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955267881
+    m_Localized: "Night at the dock warehouse. Crates are stacked to the rafters, and the air smells of tung oil.\nQi Que is about to offer another osmanthus cake; she is already lifting one from the box for you."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267882
+    m_Localized: "You don't take it. You bring up the loan on Han Qiao's books.\nHer hand stops in midair.\nQi Que: \"...Han Qiao and his big mouth. Yes. My ship is still mortgaged, and he keeps the account.\"\nQi Que: \"I didn't tell you because if you knew I hadn't even cleared the deed, you'd think I'd drag you down and go find someone else.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267883
+    m_Localized: "She puts the cake back in the box, thinks about it, takes it out again and bites it herself.\nShe spreads a sea chart over a crate and pins two corners with a pair of ugly cups.\nQi Que: \"I said I'd help you get to Red Salt. I meant it.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267884
+    m_Localized: "Qi Que presses the cake into your hand and spreads a sea chart over a crate, pinning two corners with a pair of ugly cups.\nQi Que: \"I said I'd help you get to Red Salt. I meant it.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267885
+    m_Localized: "Her fingertip rests on Red Salt on the chart; she doesn't look up.\nQi Que: \"Go see Lu Jun on the coast, or take a turn around town. Once you've made up your mind which way we go, come find me at the dock.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267886
+    m_Localized: "At the door you look back.\nShe is bent over the chart, a finger tracing back and forth over Red Salt, muttering, like someone working a sum that will never balance."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267887
+    m_Localized: "DOCK WAREHOUSE · QI QUE'S PROMISE"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267888
+    m_Localized: "Don't take it; ask about the loan"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267889
+    m_Localized: "Go over to her"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267890
+    m_Localized: "Hear her out"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267891
+    m_Localized: "Look at her chart"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267892
+    m_Localized: "Take the cake and see the chart"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267893
+    m_Localized: "Say goodnight; go see Lu Jun"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

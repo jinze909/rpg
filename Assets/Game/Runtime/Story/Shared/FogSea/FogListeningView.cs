@@ -168,6 +168,12 @@ namespace Rpg.Runtime
             if (narrowPortrait != portrait)
             {
                 narrowPortrait = portrait;
+                SetHelmCaptionSize(portLabel, portrait);
+                SetHelmCaptionSize(holdLabel, portrait);
+                SetHelmCaptionSize(starboardLabel, portrait);
+                SetHelmCaptionSize(focusLabel, portrait);
+                SetHelmCaptionSize(slowLabel, portrait);
+                SetHelmCaptionSize(signalLabel, portrait);
                 LayoutCompletionControls();
             }
             int fontSize = portrait ? PortraitStatusFontSize : DesktopStatusFontSize;
@@ -180,6 +186,12 @@ namespace Rpg.Runtime
             statusText.lineSpacing = portrait ? PortraitStatusLineSpacing : 1f;
             statusText.rectTransform.anchoredPosition = portrait ? PortraitStatusPosition : DesktopStatusPosition;
             statusText.rectTransform.sizeDelta = portrait ? PortraitStatusSize : DesktopStatusSize;
+        }
+
+        private static void SetHelmCaptionSize(Text label, bool portrait)
+        {
+            label.fontSize = label.resizeTextMaxSize = portrait ? 26 : 16;
+            label.resizeTextForBestFit = !portrait;
         }
 
         private void LayoutCompletionControls()

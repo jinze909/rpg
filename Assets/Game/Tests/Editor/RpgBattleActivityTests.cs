@@ -34,12 +34,14 @@ namespace Rpg.Tests.Editor
             public IRpgBattleTurnSignals Signals => this;
             public event System.Action<int> ActorChanged;
             public void Act(int slot) => ActorChanged?.Invoke(slot);
-            public RpgBattleTurn ReadTurn(int slot) => new RpgBattleTurn(slot, 2, slot < 0);
+            public RpgBattleTurn ReadTurn(int slot) => new RpgBattleTurn(slot, 3, slot < 0);
         }
 
         [Test]
-        public void NeutralSourceOwnsArrivalBeforeTheFirstTurnAndReleasesShortTurnCues()
+        public void NeutralSourceOwnsArrivalAndTracksAllThreeSpearmenBeforeReleasingTurnCues()
         {
+            string previousLanguage = RpgUiLocalization.Language;
+            RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
             var source = new TurnSource { OwnsImpacts = true };
             var host = new GameObject("Turn cue observer");
             var director = host.AddComponent<RpgBattleTurnIndicatorDirector>();
@@ -52,9 +54,20 @@ namespace Rpg.Tests.Editor
                 Assert.That(RpgBattleActivity.CurrentTurnSource, Is.SameAs(source));
                 director.RefreshLiveBattleState();
                 Assert.That(director.CurrentPhase, Is.EqualTo(BattleTurnPhase.PlayerPhase));
-                source.Act(1);
+
+                source.Act(0);
                 Assert.That(director.CurrentPhase, Is.EqualTo(BattleTurnPhase.EnemyPhase));
-                Assert.That(director.CurrentLabel, Does.Contain("2/2"));
+                Assert.That(director.CurrentLabel, Is.EqualTo("ENEMY 1/3"));
+                source.Act(1);
+                Assert.That(director.CurrentLabel, Is.EqualTo("ENEMY 2/3"));
+                source.Act(2);
+                Assert.That(director.CurrentLabel, Is.EqualTo("ENEMY 3/3"));
+
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                source.Act(2);
+                Assert.That(director.CurrentLabel, Is.EqualTo("敌方行动 · 3/3"),
+                    "The live actor signal must refresh the active language as well as the enemy slot.");
+
                 source.Act(-1);
                 Assert.That(director.CurrentPhase, Is.EqualTo(BattleTurnPhase.PlayerPhase));
                 RpgBattleActivity.Unregister(source);
@@ -65,6 +78,7 @@ namespace Rpg.Tests.Editor
             }
             finally
             {
+                RpgUiLocalization.SetLanguage(previousLanguage);
                 RpgBattleActivity.Unregister(source);
                 director.CleanupVisuals();
                 Object.DestroyImmediate(host);

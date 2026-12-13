@@ -216,6 +216,19 @@ namespace Rpg.Tests.Editor
             "m02.bridge_inquiry.continue.to_archive",
             "m02.bridge_inquiry.continue.leave_archive",
             "m02.bridge_inquiry.continue.complete",
+            "m02.qi_que_night.at_warehouse",
+            "m02.qi_que_night.confronting_debt",
+            "m02.qi_que_night.offering_cake.after_debt",
+            "m02.qi_que_night.offering_cake",
+            "m02.qi_que_night.reviewing_chart",
+            "m02.qi_que_night.finished",
+            "m02.qi_que_night.title",
+            "m02.qi_que_night.action.ask_about_loan",
+            "m02.qi_que_night.action.go_over",
+            "m02.qi_que_night.action.hear_her_out",
+            "m02.qi_que_night.action.look_at_chart",
+            "m02.qi_que_night.action.take_cake",
+            "m02.qi_que_night.action.say_goodnight",
         };
 
         [Test]
