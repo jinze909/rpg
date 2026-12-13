@@ -66,7 +66,8 @@ namespace Rpg.Runtime
             int arrivalSequence = getInt(M05LandingFacts.ArrivalSequenceKey);
             if (arrivalSequence < 0 || !realDaybreakObserved() ||
                 getInt(M08FirstWorldNoticeFacts.ConfirmedKey) != 0 ||
-                M08FirstWorldNoticeFacts.HasOrphanedRosterCaseFacts(getInt))
+                M08FirstWorldNoticeFacts.HasOrphanedRosterCaseFacts(getInt) ||
+                M08FirstWorldNoticeFacts.HasIncompatibleShenDivision(getInt))
                 return false;
             if (!M08WorkshopDepositFacts.TryRead(getInt, out bool paid) ||
                 !paid)
@@ -79,7 +80,10 @@ namespace Rpg.Runtime
                 disposed || parent == null)
                 return false;
             openedArrivalSequence = arrivalSequence;
-            activeView = new M08FirstWorldNoticeView(parent, ConfirmNotice);
+            // Her line is shown only for the division this notice records.
+            activeView = new M08FirstWorldNoticeView(parent, ConfirmNotice,
+                shenContinuesTogether: M08FirstWorldNoticeFacts.DivisionOnNotice ==
+                    M08ShenDivision.ContinueTogether);
             return true;
         }
 

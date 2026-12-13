@@ -25,6 +25,25 @@ namespace Rpg.Tests.Editor
             yield return new ExitPlayMode();
         }
 
+        // After the notice the day quay walk goes on to Qi Que; Jiang Shen's
+        // gate leaves it for the story ledger (and its departure). In play
+        // mode the walk hands off on its next Update.
+        private static IEnumerator WalkFromTheQuayToTheLedger(M06MineCampSceneHost scene)
+        {
+            M08LinchaoNightTown town = scene.ActiveNightTown;
+            Assert.That(town, Is.Not.Null);
+            Assert.That(town.IsAfterNotice, Is.True);
+            Assert.That(town.Walk.PlaceAtSpot(M08LinchaoNightTown.LedgerSpot), Is.True);
+            Assert.That(town.Walk.TryArriveAtSpot(), Is.True);
+            for (int i = 0; i < 10 && scene.ActiveNightTown != null; i++)
+            {
+                yield return null;
+                scene.Tick(0.016f);
+            }
+            Assert.That(scene.ActiveNightTown, Is.Null, "Jiang Shen's gate leaves the town for the ledger.");
+            Assert.That(scene.ActiveCampaignEntry.ActiveMode, Is.EqualTo(ReturnCampaignEntryMode.StoryLedger));
+        }
+
         private static IEnumerator TravelAfterReload()
         {
             var input = new InputTestFixture();
@@ -44,16 +63,17 @@ namespace Rpg.Tests.Editor
                 Assert.That(M07ExtractionFacts.TryRecordReturnVoyage(Read, Write), Is.True);
                 ReturnStoryResumeTests.PayWorkshopDeposit(Read, Write);
                 // Daybreak and the first notice are walked in the night town
-                // (M08LinchaoNightTownLoopTests); the map leaves from the
-                // ledger that opens once the notice has been read. The
-                // ledger's rest-until-dawn fallback, for a town that is lost,
-                // is covered in M08LinchaoNightTownTests.
+                // (M08LinchaoNightTownLoopTests); after the notice the day
+                // quay walk leaves for the ledger at Jiang Shen's gate, and
+                // the map leaves from that ledger. The ledger's
+                // rest-until-dawn fallback, for a town that is lost, is
+                // covered in M08LinchaoNightTownTests.
                 Assert.That(M08FirstWorldNoticeFacts.TryRecord(true, Read, Write), Is.True);
                 int exits = 0;
                 Assert.That(M06MineCampSceneHost.TryCreateResume(root.transform,
                     ReturnStoryResumePoint.CampaignEntry, Read, Write, () => exits++, out scene), Is.True);
                 yield return null;
-                yield return null;
+                yield return WalkFromTheQuayToTheLedger(scene);
                 var entry = scene.ActiveCampaignEntry;
                 var ledger = entry.CommandHub.LedgerHost.ActiveView;
                 Assert.That(scene.ActiveNightTown, Is.Null);
@@ -176,10 +196,11 @@ namespace Rpg.Tests.Editor
                 Assert.That(M07ExtractionFacts.TryRecordReturnVoyage(Read, Write), Is.True);
                 ReturnStoryResumeTests.PayWorkshopDeposit(Read, Write);
                 // The night town walks the player to the first notice; this
-                // journey starts from the ledger after it has been read.
+                // journey starts from the ledger the day quay leaves for.
                 Assert.That(M08FirstWorldNoticeFacts.TryRecord(true, Read, Write), Is.True);
                 Assert.That(M06MineCampSceneHost.TryCreateResume(root.transform,
                     ReturnStoryResumePoint.CampaignEntry, Read, Write, () => { }, out scene), Is.True);
+                yield return WalkFromTheQuayToTheLedger(scene);
                 var entry = scene.ActiveCampaignEntry;
                 Assert.That(scene.ActiveNightTown, Is.Null);
                 var ledger = entry.CommandHub.LedgerHost.ActiveView;

@@ -162,6 +162,8 @@ namespace Rpg.Tests.Editor
             "walk.m08.quay.arrive", "walk.m08.board.goal", "walk.m08.board.arrive",
             "walk.m08.rest.title", "walk.m08.rest.body", "walk.m08.refusal.body",
             "walk.m08.card.continue",
+            "walk.m08.qi_que.goal", "walk.m08.qi_que.arrive",
+            "walk.m08.ledger.arrive",
             // tools/localization/strings/m01_west_lane.json
             "m01.west_lane.heading", "m01.west_lane.at_door",
             "m01.west_lane.action.knock", "m01.west_lane.iron_box",
