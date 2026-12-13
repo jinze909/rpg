@@ -266,7 +266,7 @@ namespace Rpg.Runtime
         /// </summary>
         public static M08LinchaoNightTown Begin(Transform parent, Func<string, int> getInt,
             Func<bool> dockTruthOpenable, Func<bool> openDockTruth, Func<bool> openNotice, bool holdAsBackdrop,
-            Func<bool> openBerthTable = null, Func<bool> openShipwrightFee = null, bool noticeAlreadyRead = false)
+            Func<bool> openBerthTable = null, bool noticeAlreadyRead = false, Func<bool> openShipwrightFee = null)
         {
             if (parent == null) throw new ArgumentNullException(nameof(parent));
             if (getInt == null) throw new ArgumentNullException(nameof(getInt));
@@ -402,9 +402,9 @@ namespace Rpg.Runtime
             else
                 walk.RemoveSpot(ShipwrightSpot);
 
-            // The player stops on the door cell; Qi Que stands one cell west.
-            // Without her sprite nobody stands there: no spot that always refuses.
-            if (afterNotice && openBerthTable != null && World.HasResidentAt(QiQueKey))
+            // Qi Que's door is the next stop only after any split-route
+            // shipwright quote has been settled.
+            if (afterNotice && !NeedsShipwrightFeePath && openBerthTable != null && World.HasResidentAt(QiQueKey))
                 walk.AddSpot(QiQueSpot, QiQueMarker, Vector2Int.zero,
                     Text(QiQueArriveKey, RpgUiLocalization.English), Text(QiQueArriveKey, RpgUiLocalization.Chinese),
                     OnQiQue);
@@ -546,7 +546,7 @@ namespace Rpg.Runtime
         {
             if (IsDisposed)
                 return;
-            if (!IsAfterNotice || openBerthTable == null)
+            if (!IsAfterNotice || NeedsShipwrightFeePath || openBerthTable == null)
             {
                 ResumeWalking();
                 return;

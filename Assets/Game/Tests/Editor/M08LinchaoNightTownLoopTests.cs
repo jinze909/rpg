@@ -390,6 +390,8 @@ namespace Rpg.Tests.Editor
                 Assert.That(town, Is.Not.Null);
                 Assert.That(town.IsAfterNotice, Is.True);
                 Assert.That(town.GoalKey, Is.EqualTo(M08LinchaoNightTown.ShipwrightGoalKey));
+                Assert.That(town.Walk.PlaceAtSpot(M08LinchaoNightTown.QiQueSpot), Is.False,
+                    "The split route must settle the shipwright quote before Qi Que.");
                 Assert.That(town.Walk.PlaceAtSpot(M08LinchaoNightTown.ShipwrightSpot), Is.True);
                 yield return Frames(host, 1);
                 yield return PressAndWait(host, gamepad, GamepadButton.South,
