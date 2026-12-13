@@ -2025,12 +2025,24 @@ namespace Rpg.Tests.Editor
             // A gamepad picks the target with left / right on Attack.
             EventSystem.current.SetSelectedGameObject(attack.gameObject);
             Assert.That(defence.AttackTarget, Is.EqualTo(0));
+            Assert.That(player.rectTransform.localScale.x, Is.LessThan(0f),
+                "The last walk to Shen Li must not leave the hero facing away from the fight.");
+            Vector3 battleFocus = stage.CrossingWorld.CameraFocus.localPosition;
             yield return TapPad(input, pad.dpad.right);
             Assert.That(defence.AttackTarget, Is.EqualTo(1), "D-pad right moves the attack target.");
+            AssertBridgeCursor(defence, hud, 1);
             Assert.That(EventSystem.current.currentSelectedGameObject, Is.SameAs(attack.gameObject),
                 "Picking a target keeps the cursor on Attack.");
+            PickBridgeFigure(defence, stage, hud, 2);
+            Assert.That(tutorial.HasCommitted, Is.False);
+            Assert.That(tutorial.History, Is.Empty);
+            CollectionAssert.AreEqual(new[] { 5, 5, 5 }, EnemyHp());
+            Assert.That(EventSystem.current.currentSelectedGameObject, Is.SameAs(attack.gameObject));
+            yield return CaptureBridgeBattleInBothLanguages(stage, bridge, hud, "s00-tutorial-pick-rear");
+            PickBridgeFigure(defence, stage, hud, 1);
             yield return TapPad(input, pad.dpad.left);
             Assert.That(defence.AttackTarget, Is.EqualTo(0), "D-pad left moves the attack target back.");
+            AssertBridgeCursor(defence, hud, 0);
             yield return CaptureBridgeBattleInBothLanguages(stage, bridge, hud, "s00-tutorial-t1-intents");
 
             int record = 0;
@@ -2043,6 +2055,14 @@ namespace Rpg.Tests.Editor
             float deadline = Time.realtimeSinceStartup + 1f;
             while (Time.realtimeSinceStartup < deadline)
             {
+                if (!sawSlash && player.sprite == poses.S00PlayerSlash)
+                {
+                    stage.CrossingWorld.Sync();
+                    Assert.That(stage.CrossingWorld.CameraFocus.localPosition, Is.EqualTo(battleFocus),
+                        "The camera must not chase the hero across the bridge on each attack.");
+                    Assert.That(player.rectTransform.anchoredPosition.x - spears[0].rectTransform.anchoredPosition.x,
+                        Is.InRange(16f, 25f), "The slash reaches the front spearman even as he recoils.");
+                }
                 sawSlash |= player.sprite == poses.S00PlayerSlash;
                 sawSpearReel |= spears[0].sprite == poses.BridgeGuardHurt;
                 if (popupShown())
@@ -2091,6 +2111,8 @@ namespace Rpg.Tests.Editor
                 yield return null;
             Assert.That(player.sprite, Is.SameAs(art.S00PlayerHold),
                 "A real Shield command should raise the hero's visible defence pose.");
+            Assert.That(player.rectTransform.localScale.x, Is.LessThan(0f));
+            Assert.That(hud.transform.Find(WhitewaterDefenseIntentMarkers.CursorName).gameObject.activeSelf, Is.False);
             // The thrust lands on the raised shield: the guard flashes on the
             // hero and the thruster's guard breaks (S00TutorialBattleEffects).
             Assert.That(stage.CrossingWorld != null && stage.CrossingWorld.Presents(bridge), Is.True,
@@ -2139,6 +2161,8 @@ namespace Rpg.Tests.Editor
                 "The Steady command wears its NEW tag on T4.");
             Assert.That(defence.IntentMarkers.TryGetPlateRect(0, out _), Is.False, "No plate over a fallen spearman.");
             AssertIntentPlatesMatchCards(defence, hud);
+            Assert.That(hud.transform.Find(WhitewaterDefenseIntentMarkers.PickNamePrefix + 0).gameObject.activeSelf,
+                Is.False, "The fallen spearman must not keep an invisible click target.");
             yield return CaptureBridgeBattleInBothLanguages(stage, bridge, hud, "s00-tutorial-one-enemy-down");
 
             // Lose on purpose: attacking through the sway knocks the hero
@@ -2166,6 +2190,7 @@ namespace Rpg.Tests.Editor
             Assert.That(retry.gameObject.activeInHierarchy && retry.IsInteractable(), Is.True,
                 $"A defeat must offer Retry. Failed={party.EncounterFailed}, Won={party.EncounterWon}.");
             Assert.That(party.EncounterFailed, Is.True, "ORK owns the defeat.");
+            AssertNoBridgePicks(defence, hud);
             yield return AssertTutorialTurn(tutorial, record++, 3, S00TutorialAction.Attack(1));
             Assert.That(EventSystem.current.currentSelectedGameObject, Is.SameAs(retry.gameObject));
             Assert.That(attack.gameObject.activeSelf || shield.gameObject.activeSelf || steady.gameObject.activeSelf,
@@ -2229,6 +2254,18 @@ namespace Rpg.Tests.Editor
                 .gameObject.activeInHierarchy, Is.True, "Winding up shows the amber warning plate.");
             yield return CaptureBridgeBattleInBothLanguages(stage, bridge, hud, "s00-tutorial-t5-windup");
             yield return SubmitTutorialCommand(input, pad, attack, false);
+            // The first rank is now empty. Inspect the second hit before
+            // the chooser can advance to the final surviving spearman.
+            deadline = Time.realtimeSinceStartup + 2f;
+            while (player.sprite != poses.S00PlayerSlash && tutorial.History.Count <= record &&
+                   Time.realtimeSinceStartup < deadline)
+                yield return null;
+            if (player.sprite == poses.S00PlayerSlash)
+            {
+                Assert.That(player.rectTransform.anchoredPosition.x - spears[1].rectTransform.anchoredPosition.x,
+                    Is.InRange(16f, 25f), "The blow reaches rank two instead of the empty front post.");
+                CaptureBridgeBattle(stage, bridge, hud, "s00-tutorial-second-strike-en");
+            }
             yield return AssertTutorialTurn(tutorial, record++, 4, S00TutorialAction.Attack(1));
             Assert.That(enemies[1].Status.IsDead, Is.True);
 
@@ -2314,6 +2351,7 @@ namespace Rpg.Tests.Editor
             Assert.That(retreatButton.IsInteractable(), Is.True,
                 "Releasing the held Submit restores the voluntary leave option.");
             yield return CaptureBridgeBattleInBothLanguages(stage, bridge, hud, "s00-tutorial-victory");
+            AssertNoBridgePicks(defence, hud);
             EventSystem.current.SetSelectedGameObject(continueButton.gameObject);
             input.Press(pad.buttonSouth);
             yield return null;
@@ -2336,6 +2374,47 @@ namespace Rpg.Tests.Editor
                 Assert.That(combatant.Variables.GetBoolKeys().Any(key => key != null &&
                     key.StartsWith(S00BridgeheadTutorial.VariablePrefix)), Is.False,
                     "No rpg.combat.s00.* variable survives the encounter.");
+        }
+
+        private static void PickBridgeFigure(WhitewaterDefenseEncounter defence, WhitewaterPrelude stage,
+            Canvas hud, int index)
+        {
+            defence.RefreshIntentMarkers();
+            Canvas.ForceUpdateCanvases();
+            Assert.That(S00TutorialBattleEffects.TryGetFigureAnchor(stage.CrossingWorld, index, out var figure),
+                Is.True);
+            var click = new PointerEventData(EventSystem.current)
+            {
+                position = stage.CrossingWorld.WorldCamera.WorldToScreenPoint(figure.Center),
+                button = PointerEventData.InputButton.Left
+            };
+            var hits = new System.Collections.Generic.List<RaycastResult>();
+            hud.GetComponent<GraphicRaycaster>().Raycast(click, hits);
+            Assert.That(hits, Is.Not.Empty, "The visible spearman must be selectable on the bridge.");
+            Assert.That(hits[0].gameObject.name, Is.EqualTo(WhitewaterDefenseIntentMarkers.PickNamePrefix + index));
+            ExecuteEvents.Execute(hits[0].gameObject, click, ExecuteEvents.pointerClickHandler);
+            Assert.That(defence.AttackTarget, Is.EqualTo(index));
+            AssertBridgeCursor(defence, hud, index);
+        }
+
+        private static void AssertBridgeCursor(WhitewaterDefenseEncounter defence, Canvas hud, int index)
+        {
+            defence.RefreshIntentMarkers();
+            var arrow = (RectTransform)hud.transform.Find(WhitewaterDefenseIntentMarkers.CursorName);
+            var body = (RectTransform)hud.transform.Find(WhitewaterDefenseIntentMarkers.PickNamePrefix + index);
+            Assert.That(arrow.gameObject.activeSelf && body.gameObject.activeSelf, Is.True);
+            Assert.That(arrow.GetComponent<Image>().raycastTarget, Is.False);
+            Assert.That(arrow.anchoredPosition.x, Is.EqualTo(body.anchoredPosition.x).Within(1f));
+            Assert.That(arrow.anchoredPosition.y, Is.LessThan(body.anchoredPosition.y - body.rect.height * 0.5f));
+        }
+
+        private static void AssertNoBridgePicks(WhitewaterDefenseEncounter defence, Canvas hud)
+        {
+            defence.RefreshIntentMarkers();
+            Assert.That(hud.transform.Find(WhitewaterDefenseIntentMarkers.CursorName).gameObject.activeSelf, Is.False);
+            for (int i = 0; i < WhitewaterPrelude.DefenseFigureCount; i++)
+                Assert.That(hud.transform.Find(WhitewaterDefenseIntentMarkers.PickNamePrefix + i).gameObject.activeSelf,
+                    Is.False, "No selection on defeat or victory.");
         }
 
         private static IEnumerator WaitForTutorialCommand(System.Func<bool> ready, string context)

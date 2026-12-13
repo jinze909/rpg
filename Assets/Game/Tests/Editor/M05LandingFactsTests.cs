@@ -8,6 +8,36 @@ namespace Rpg.Tests.Editor
 {
     public sealed class M05LandingFactsTests
     {
+        private static uint MixLegacy(uint hash, int value)
+        {
+            unchecked
+            {
+                for (int shift = 0; shift < 32; shift += 8)
+                {
+                    hash ^= (byte)(value >> shift);
+                    hash *= 16777619u;
+                }
+                return hash;
+            }
+        }
+
+        private static int LegacyLandingSignature(
+            M05LandingReport report, int sailingSequence, int nextArrivalSequence)
+        {
+            unchecked
+            {
+                uint hash = 2166136261u;
+                hash = MixLegacy(hash, sailingSequence);
+                hash = MixLegacy(hash, nextArrivalSequence);
+                hash = MixLegacy(hash, report.CrewArrived);
+                hash = MixLegacy(hash, report.ReadyRescueBerths);
+                hash = MixLegacy(hash, report.TenderArrived ? 1 : 0);
+                hash = MixLegacy(hash, report.ReceiverMet ? 1 : 0);
+                int result = (int)hash;
+                return result == 0 ? 1 : result;
+            }
+        }
+
         private static Func<string, int> Reader(Dictionary<string, int> values)
         {
             return key => values.TryGetValue(key, out int value) ? value : 0;
@@ -421,10 +451,68 @@ namespace Rpg.Tests.Editor
             Assert.That(values[M05LandingFacts.ConfirmedKey], Is.Zero);
             Assert.That(values[M05LandingFacts.CrewArrivedKey], Is.Zero);
             Assert.That(values[M05LandingFacts.ReadyBerthsKey], Is.Zero);
+            Assert.That(values[M05LandingFacts.ReceiverVesselReadyBerthsKey], Is.Zero);
             Assert.That(values[M05LandingFacts.TenderArrivedKey], Is.Zero);
             Assert.That(values[M05LandingFacts.ReceiverMetKey], Is.Zero);
             Assert.That(M05LandingFacts.TryRead(read, out M05LandingReport? reset), Is.True);
             Assert.That(reset, Is.Null);
+        }
+
+        [Test]
+        public void LandingPersistsSeparatePlayerAndReceiverVesselBerths()
+        {
+            var values = new Dictionary<string, int>();
+            SeedCompletedCrossing(values);
+            Func<string, int> read = Reader(values);
+            Action<string, int> write = (key, value) => values[key] = value;
+
+            var report = new M05LandingReport(3, 8, true, true, receiverVesselReadyBerths: 4);
+            Assert.That(M05LandingFacts.TryRecord(report, read, write), Is.True);
+            Assert.That(M05LandingFacts.TryRead(read, out M05LandingReport? saved), Is.True);
+            Assert.That(saved.HasValue, Is.True);
+            Assert.That(saved.Value.ReadyRescueBerths, Is.EqualTo(8));
+            Assert.That(saved.Value.ReceiverVesselReadyBerths, Is.EqualTo(4));
+            Assert.That(saved.Value.TotalReadyRescueBerths, Is.EqualTo(12));
+            Assert.That(saved.Value.HasUsableLandingCapacity, Is.True);
+        }
+
+        [Test]
+        public void ReceiverVesselCapacityStillRequiresTheTenderAndReceiverToBePresent()
+        {
+            var values = new Dictionary<string, int>();
+            SeedCompletedCrossing(values);
+            Func<string, int> read = Reader(values);
+            Action<string, int> write = (key, value) => values[key] = value;
+
+            Assert.That(M05LandingFacts.TryRecord(
+                new M05LandingReport(3, 0, false, true, receiverVesselReadyBerths: 4),
+                read, write), Is.False);
+            Assert.That(M05LandingFacts.TryRecord(
+                new M05LandingReport(3, 0, true, false, receiverVesselReadyBerths: 4),
+                read, write), Is.False);
+        }
+
+        [Test]
+        public void LegacySignedLandingWithoutReceiverBerthsRemainsReadable()
+        {
+            var values = new Dictionary<string, int>();
+            SeedCompletedCrossing(values);
+            var report = new M05LandingReport(3, 8, true, true);
+            Func<string, int> read = Reader(values);
+            values[M05LandingFacts.ConfirmedKey] = 1;
+            values[M05LandingFacts.ArrivalSequenceKey] = 1;
+            values[M05LandingFacts.PendingArrivalSequenceKey] = 1;
+            values[M05LandingFacts.PendingSignatureKey] = LegacyLandingSignature(
+                report, read(M04DepartureFacts.SailingSequenceKey), 1);
+            values[M05LandingFacts.CrewArrivedKey] = report.CrewArrived;
+            values[M05LandingFacts.ReadyBerthsKey] = report.ReadyRescueBerths;
+            values[M05LandingFacts.TenderArrivedKey] = 1;
+            values[M05LandingFacts.ReceiverMetKey] = 1;
+
+            Assert.That(M05LandingFacts.TryRead(read, out M05LandingReport? saved), Is.True);
+            Assert.That(saved.HasValue, Is.True);
+            Assert.That(saved.Value.ReadyRescueBerths, Is.EqualTo(8));
+            Assert.That(saved.Value.ReceiverVesselReadyBerths, Is.Zero);
         }
 
         [Test]

@@ -29,6 +29,32 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void SlashReachesEachRankAndReturnsToTheSamePost()
+        {
+            // Front, middle, rear. Rear ranks stand lower on the actual deck.
+            var feet = new[] { new Vector2(28, 15), new Vector2(3, 5), new Vector2(-22, 10) };
+            for (int target = 0; target < feet.Length; target++)
+            {
+                Vector2 contact = WhitewaterPrelude.HeroDefensePosition(target, 1f);
+                Assert.That(contact.x - feet[target].x, Is.InRange(16f, 20f), "Blade reach, rank " + target);
+                Assert.That(contact.y, Is.EqualTo(feet[target].y).Within(1f));
+                Assert.That(WhitewaterPrelude.HeroDefensePosition(target, WhitewaterPrelude.DefenseContactReach),
+                    Is.EqualTo(contact), "The blade stays on this rank until the recovery pose.");
+                Vector2 rest = WhitewaterPrelude.HeroDefensePosition(target, 0f);
+                Assert.That(rest, Is.EqualTo(new Vector2(130, 14)));
+                Assert.That(WhitewaterPrelude.HeroDefensePosition(target, 0.3f).x,
+                    Is.GreaterThan(contact.x).And.LessThan(rest.x));
+                if (target > 0)
+                {
+                    Vector2 around = WhitewaterPrelude.HeroDefensePosition(target, 1f, true);
+                    Assert.That(around.y, Is.LessThan(feet[target - 1].y), "Pass in front of the blocking rank.");
+                    Assert.That(Vector2.Distance(around, feet[target]), Is.LessThan(20f));
+                    Assert.That(WhitewaterPrelude.HeroDefensePosition(target, 0f, true), Is.EqualTo(rest));
+                }
+            }
+        }
+
+        [Test]
         public void SpearmanPosesFollowTheExchange()
         {
             RpgPixelArtManifest art = RpgPixelArtManifest.LoadDefault();
