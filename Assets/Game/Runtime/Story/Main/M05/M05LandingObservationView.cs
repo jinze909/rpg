@@ -297,20 +297,20 @@ namespace Rpg.Runtime
             crewValue.text = crewArrived + " / " + departure.AssignedCrew;
             crewMinusLabel.text = "−";
             crewPlusLabel.text = "+";
-            tenderLabel.text = zh ? "浅水驳船实际到港" : "Shallow tender actually arrived";
+            tenderLabel.text = RpgUiLocalization.Get("m05.landing_observation.tender.label");
             tenderButtonLabel.text = tenderArrived
-                ? (zh ? "已到港" : "Arrived")
-                : (zh ? "尚未到港" : "Not yet arrived");
-            receiverLabel.text = zh ? "外港接应人实际接头" : "Harbor receiver actually met";
+                ? RpgUiLocalization.Get("m05.landing_observation.tender.arrived")
+                : RpgUiLocalization.Get("m05.landing_observation.tender.not_arrived");
+            receiverLabel.text = RpgUiLocalization.Get("m05.landing_observation.receiver.label");
             receiverButtonLabel.text = receiverMet
-                ? (zh ? "已接头" : "Met")
-                : (zh ? "尚未接上" : "Not yet met");
+                ? RpgUiLocalization.Get("m05.landing_observation.receiver.met")
+                : RpgUiLocalization.Get("m05.landing_observation.receiver.not_met");
             berthLabel.text = M05LandingObservationCopy.BerthLabel(
                 departure.AvailableBerths, zh);
             berthValue.text = readyRescueBerths + " / " + departure.AvailableBerths;
             berthMinusLabel.text = "−";
             berthPlusLabel.text = "+";
-            confirmLabel.text = zh ? "确认本次实到记录" : "Confirm observed arrival";
+            confirmLabel.text = RpgUiLocalization.Get("m05.landing_observation.action.confirm");
 
             bool active = !delivered;
             crewMinus.interactable = active && crewArrived > 0;
@@ -451,47 +451,40 @@ namespace Rpg.Runtime
 
     public static class M05LandingObservationCopy
     {
+        // M9: copy lives in tools/localization/strings/m05_landing_observation.json and the saved
+        // "Rpg UI" tables. Callers pass the language so tests can read either one.
+        private static string Copy(string key, bool chinese) =>
+            RpgUiLocalization.Get(key, chinese ? RpgUiLocalization.Chinese : RpgUiLocalization.English);
+
         public static string Title(M03VoyageChoice route, bool zh)
         {
             string routeName = RouteName(route, zh);
-            return zh
-                ? "赤盐外港 · " + routeName + "实到核对"
-                : "RED SALT HARBOR · " + routeName + " ARRIVAL CHECK";
+            return string.Format(Copy("m05.landing_observation.title", zh), routeName);
         }
 
         public static string Instructions(bool zh)
         {
-            return zh
-                ? "雾在天亮前散了，盐滩白得晃眼。站在跳板上一条一条地核：到了的才算数，没到的先记着。驳船和接应没碰头，舱位就还是 0。"
-                : "The fog lifted before dawn. Count from the gangplank: what's here counts; what isn't gets written down. No tender and receiver together, no rescue berths.";
+            return Copy("m05.landing_observation.instructions", zh);
         }
 
         public static string CrewLabel(int maximum, bool zh)
         {
-            return zh
-                ? "实际抵达船员（最多 " + maximum + "）"
-                : "Crew actually arrived (max " + maximum + ")";
+            return string.Format(Copy("m05.landing_observation.crew_label", zh), maximum);
         }
 
         public static string BerthLabel(int maximum, bool zh)
         {
-            return zh
-                ? "当前可用救援舱位（最多 " + maximum + "）"
-                : "Rescue berths usable now (max " + maximum + ")";
+            return string.Format(Copy("m05.landing_observation.berth_label", zh), maximum);
         }
 
         public static string Status(int crew, int berths, bool tender,
             bool receiver, bool zh)
         {
             if (crew <= 0)
-                return zh ? "先数一数码头上真到了几个船工。出发时的人数不作数。" :
-                    "Count the crew actually standing on the quay; the departure roll doesn't count here.";
+                return Copy("m05.landing_observation.status.count_crew", zh);
             if (!tender || !receiver)
-                return zh ? "驳船和接应还没一起到：能用来接人的舱位，眼下是 0。" :
-                    "The tender and the receiver aren't both here yet, so the berths you can use for the rescue stand at 0.";
-            return zh
-                ? "已核对实到 " + crew + " 人；当前可用救援舱位 " + berths + "。"
-                : crew + " crew observed; " + berths + " rescue berths currently usable.";
+                return Copy("m05.landing_observation.status.no_berths", zh);
+            return string.Format(Copy("m05.landing_observation.status.observed", zh), crew, berths);
         }
 
         private static string RouteName(M03VoyageChoice route, bool zh)
@@ -499,15 +492,15 @@ namespace Rpg.Runtime
             switch (route)
             {
                 case M03VoyageChoice.LuJunEscort:
-                    return zh ? "陆钧护航" : "LU JUN ESCORT";
+                    return Copy("m05.landing_observation.route.lu_jun_escort", zh);
                 case M03VoyageChoice.QiQueMerchant:
-                    return zh ? "祁雀商路" : "QI QUE MERCHANT";
+                    return Copy("m05.landing_observation.route.qi_que_merchant", zh);
                 case M03VoyageChoice.HanQiaoOfficial:
-                    return zh ? "韩峤官船" : "HAN QIAO OFFICIAL";
+                    return Copy("m05.landing_observation.route.han_qiao_official", zh);
                 case M03VoyageChoice.MixedWithOfficial:
-                    return zh ? "官船混合航路" : "MIXED OFFICIAL ROUTE";
+                    return Copy("m05.landing_observation.route.mixed_official", zh);
                 case M03VoyageChoice.MixedWithCivilian:
-                    return zh ? "民船混合航路" : "MIXED CIVILIAN ROUTE";
+                    return Copy("m05.landing_observation.route.mixed_civilian", zh);
                 default:
                     throw new ArgumentOutOfRangeException(nameof(route));
             }

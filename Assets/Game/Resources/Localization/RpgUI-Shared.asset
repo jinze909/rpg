@@ -2911,6 +2911,82 @@ MonoBehaviour:
     m_Key: m04.cast_off.route.mixed_civilian
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955268058
+    m_Key: m05.landing_observation.tender.label
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268059
+    m_Key: m05.landing_observation.tender.arrived
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268060
+    m_Key: m05.landing_observation.tender.not_arrived
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268061
+    m_Key: m05.landing_observation.receiver.label
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268062
+    m_Key: m05.landing_observation.receiver.met
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268063
+    m_Key: m05.landing_observation.receiver.not_met
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268064
+    m_Key: m05.landing_observation.action.confirm
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268065
+    m_Key: m05.landing_observation.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268066
+    m_Key: m05.landing_observation.crew_label
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268067
+    m_Key: m05.landing_observation.berth_label
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268068
+    m_Key: m05.landing_observation.status.observed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268069
+    m_Key: m05.landing_observation.instructions
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268070
+    m_Key: m05.landing_observation.status.count_crew
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268071
+    m_Key: m05.landing_observation.status.no_berths
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268072
+    m_Key: m05.landing_observation.route.lu_jun_escort
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268073
+    m_Key: m05.landing_observation.route.qi_que_merchant
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268074
+    m_Key: m05.landing_observation.route.han_qiao_official
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268075
+    m_Key: m05.landing_observation.route.mixed_official
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268076
+    m_Key: m05.landing_observation.route.mixed_civilian
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:
