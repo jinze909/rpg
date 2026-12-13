@@ -97,6 +97,9 @@ namespace Rpg.Tests.Editor
                     "Continue has the focus at boot.");
                 Canvas titleCanvas = entrance.GetComponentsInChildren<Canvas>(true)
                     .First(c => c.gameObject.name == "EchoWell entry prompt");
+                Button manualLoad = titleCanvas.GetComponentsInChildren<Button>(true)
+                    .Single(b => b.gameObject.name == "Load ORK checkpoint button");
+                Assert.That(manualLoad.interactable, Is.False, "Continue does not unlock an empty manual slot.");
 
                 foreach (float aspect in new[] { 16f / 9f, 320f / 800f })
                 {
@@ -119,6 +122,10 @@ namespace Rpg.Tests.Editor
                     string suffix = language == RpgUiLocalization.Chinese ? "zh" : "en";
                     Assert.That(resume.GetComponentInChildren<Text>(true).text,
                         Is.EqualTo(suffix == "zh" ? "继续" : "Continue"));
+                    Assert.That(manualLoad.GetComponentInChildren<Text>(true).text,
+                        Is.EqualTo(suffix == "zh" ? "读取检查点" : "Load checkpoint"),
+                        "An empty manual slot must not imply that the working AUTO file is missing.");
+                    Assert.That(manualLoad.interactable, Is.False);
                     entrance.LayoutForViewportAspect(16f / 9f);
                     RpgFrameCapture.CaptureOverlayCanvasAt(titleCanvas, "entry-title-continue-boot-" + suffix, 960, 540);
                     entrance.LayoutForViewportAspect(320f / 800f);
