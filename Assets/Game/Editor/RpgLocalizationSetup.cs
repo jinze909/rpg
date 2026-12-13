@@ -492,6 +492,19 @@ namespace Rpg.Editor
             ("m02.bridge_inquiry.continue.to_archive", "Continue to the harbor archive", "继续到港务署旧档案室"),
             ("m02.bridge_inquiry.continue.leave_archive", "Leave the archive", "离开档案室"),
             ("m02.bridge_inquiry.continue.complete", "Inquiry complete", "调查结束"),
+            ("m02.qi_que_night.at_warehouse", "Night at the dock warehouse. Crates are stacked to the rafters, and the air smells of tung oil.\nQi Que is about to offer another osmanthus cake; she is already lifting one from the box for you.", "夜里，码头货栈。木箱一直码到房梁，空气里有股桐油味。\n祁雀正从点心匣里拈出一块桂花糕，要再递给你。"),
+            ("m02.qi_que_night.confronting_debt", "You don't take it. You bring up the loan on Han Qiao's books.\nHer hand stops in midair.\nQi Que: \"...Han Qiao and his big mouth. Yes. My ship is still mortgaged, and he keeps the account.\"\nQi Que: \"I didn't tell you because if you knew I hadn't even cleared the deed, you'd think I'd drag you down and go find someone else.\"", "你没接。你提起韩峤手里的船贷。\n祁雀（手停在半空）：“……韩峤那个嘴快的。是，船还押在他管的账下。”\n祁雀（叹了口气）：“我没告诉你，是怕你知道我连船契都没赎干净，嫌我拖后腿，去找别人。”"),
+            ("m02.qi_que_night.offering_cake.after_debt", "She puts the cake back in the box, thinks about it, takes it out again and bites it herself.\nShe spreads a sea chart over a crate and pins two corners with a pair of ugly cups.\nQi Que: \"I said I'd help you get to Red Salt. I meant it.\"", "她把那块桂花糕放回匣子里，想了想，又拿出来，自己咬了一口。\n她把海图摊在木箱上，用两只丑杯子压住两角。\n祁雀：“我说过要帮你去赤盐，这话算数。”"),
+            ("m02.qi_que_night.offering_cake", "Qi Que presses the cake into your hand and spreads a sea chart over a crate, pinning two corners with a pair of ugly cups.\nQi Que: \"I said I'd help you get to Red Salt. I meant it.\"", "祁雀把桂花糕塞进你手里，直接把海图摊在木箱上，用两只丑杯子压住两角。\n祁雀：“我说过要帮你去赤盐，这话算数。”"),
+            ("m02.qi_que_night.reviewing_chart", "Her fingertip rests on Red Salt on the chart; she doesn't look up.\nQi Que: \"Go see Lu Jun on the coast, or take a turn around town. Once you've made up your mind which way we go, come find me at the dock.\"", "她的指尖按在海图上赤盐那个点，没抬头。\n祁雀：“你去海边见见陆钧，或者去镇上转转。等你想好走哪条渠道，随时来码头找我。”"),
+            ("m02.qi_que_night.finished", "At the door you look back.\nShe is bent over the chart, a finger tracing back and forth over Red Salt, muttering, like someone working a sum that will never balance.", "你走到门口，回头看她。\n她正对着海图，手指在赤盐那个点上来回地划，嘴里念念有词，像是在算一笔怎么也算不平的账。"),
+            ("m02.qi_que_night.title", "DOCK WAREHOUSE · QI QUE'S PROMISE", "码头货栈 · 祁雀的实话"),
+            ("m02.qi_que_night.action.ask_about_loan", "Don't take it; ask about the loan", "不接，提起船贷"),
+            ("m02.qi_que_night.action.go_over", "Go over to her", "走到她身边"),
+            ("m02.qi_que_night.action.hear_her_out", "Hear her out", "听她说完"),
+            ("m02.qi_que_night.action.look_at_chart", "Look at her chart", "看她摊开海图"),
+            ("m02.qi_que_night.action.take_cake", "Take the cake and see the chart", "接下桂花糕，看海图"),
+            ("m02.qi_que_night.action.say_goodnight", "Say goodnight; go see Lu Jun", "道声晚安，去海边见陆钧"),
         };
 
         public static void Prepare()
