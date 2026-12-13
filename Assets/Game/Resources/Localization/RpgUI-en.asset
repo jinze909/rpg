@@ -2246,6 +2246,22 @@ MonoBehaviour:
     m_Localized: "Say goodnight; go see Lu Jun"
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955267891
+    m_Localized: "Cut mooring cable"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267892
+    m_Localized: "Old bridge log"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267893
+    m_Localized: "Third-bell signal"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267894
+    m_Localized: "War report draft"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
