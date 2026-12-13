@@ -95,7 +95,7 @@ namespace Rpg.Runtime
                 bar.transform,
                 "PulseScanButton",
                 new Vector2(0.03f, 0.66f), new Vector2(0.32f, 0.92f),
-                "野外勘测 [就绪]",
+                RpgUiLocalization.Get("map.recon.button.ready", RpgUiLocalization.Chinese),
                 _font,
                 HandleScanButtonClicked,
                 out _scanButtonLabel);
@@ -120,23 +120,23 @@ namespace Rpg.Runtime
         {
             if (!filterKind.HasValue)
             {
-                return "全部分类";
+                return RpgUiLocalization.Get("map.recon.filter.all", RpgUiLocalization.Chinese);
             }
 
             switch (filterKind.Value)
             {
                 case RpgMapReconPingKind.HiddenCache:
-                    return "暗藏补给";
+                    return RpgUiLocalization.Get("map.recon.filter.hidden_cache", RpgUiLocalization.Chinese);
                 case RpgMapReconPingKind.LockedShortcut:
-                    return "未通捷径";
+                    return RpgUiLocalization.Get("map.recon.filter.locked_shortcut", RpgUiLocalization.Chinese);
                 case RpgMapReconPingKind.UnheardRumorNpc:
-                    return "未闻传闻";
+                    return RpgUiLocalization.Get("map.recon.filter.rumor_npc", RpgUiLocalization.Chinese);
                 case RpgMapReconPingKind.UninspectedStorySpot:
-                    return "待查旧迹";
+                    return RpgUiLocalization.Get("map.recon.filter.story_spot", RpgUiLocalization.Chinese);
                 case RpgMapReconPingKind.AmbientEventZone:
-                    return "环境事件";
+                    return RpgUiLocalization.Get("map.recon.filter.ambient_zone", RpgUiLocalization.Chinese);
                 default:
-                    return "全部分类";
+                    return RpgUiLocalization.Get("map.recon.filter.all", RpgUiLocalization.Chinese);
             }
         }
 
@@ -319,9 +319,11 @@ namespace Rpg.Runtime
 
         private void RenderCooldownLabel(bool zh)
         {
+            string language = zh ? RpgUiLocalization.Chinese : RpgUiLocalization.English;
             _scanButtonLabel.text = _renderedCooldownSeconds.HasValue
-                ? (zh ? "冷却中 (" : "Wait (") + _renderedCooldownSeconds.Value + "s)"
-                : (zh ? "野外勘测 [就绪]" : "Recon ready");
+                ? string.Format(RpgUiLocalization.Get("map.recon.button.cooldown", language),
+                    _renderedCooldownSeconds.Value)
+                : RpgUiLocalization.Get("map.recon.button.ready", language);
         }
 
         private void RenderLocalizedCopy(string language)
@@ -335,22 +337,25 @@ namespace Rpg.Runtime
             {
                 case ReconStatus.Results:
                     string result = zh
-                        ? (_lastPings.Count > 0 ? "勘测发现 " + _lastPings.Count + " 处目标" : _scannerBannerZh)
-                        : (_lastPings.Count == 0 ? "No undiscovered targets in range"
-                            : _lastPings.Count == 1 ? "Found 1 target" : "Found " + _lastPings.Count + " targets");
+                        ? (_lastPings.Count > 0
+                            ? string.Format(RpgUiLocalization.Get("map.recon.result.found", RpgUiLocalization.Chinese), _lastPings.Count)
+                            : _scannerBannerZh)
+                        : (_lastPings.Count == 0 ? RpgUiLocalization.Get("map.recon.result.none", RpgUiLocalization.English)
+                            : _lastPings.Count == 1 ? RpgUiLocalization.Get("map.recon.result.found_one", RpgUiLocalization.English)
+                            : string.Format(RpgUiLocalization.Get("map.recon.result.found", RpgUiLocalization.English), _lastPings.Count));
                     _bannerText.text = _activeFilterKind.HasValue ? "[" + filter + "] " + result : result;
                     break;
                 case ReconStatus.Failed:
                     // The scanner's diagnostic remains exact in Chinese. It does not
                     // expose a typed failure reason for an English translation.
-                    _bannerText.text = zh ? _scannerBannerZh : "Scan unavailable";
+                    _bannerText.text = zh ? _scannerBannerZh : RpgUiLocalization.Get("map.recon.result.unavailable", RpgUiLocalization.English);
                     break;
                 case ReconStatus.Rescan:
                     _bannerText.text = "[" + filter + "] " +
-                        (zh ? "请重新勘测附近目标" : "Scan again for nearby targets");
+                        (zh ? RpgUiLocalization.Get("map.recon.result.rescan", RpgUiLocalization.Chinese) : RpgUiLocalization.Get("map.recon.result.rescan", RpgUiLocalization.English));
                     break;
                 default:
-                    _bannerText.text = zh ? "扫描附近补给、捷径与传闻" : "Scan for supplies, shortcuts and rumors";
+                    _bannerText.text = zh ? RpgUiLocalization.Get("map.recon.result.prompt", RpgUiLocalization.Chinese) : RpgUiLocalization.Get("map.recon.result.prompt", RpgUiLocalization.English);
                     break;
             }
 
@@ -364,10 +369,11 @@ namespace Rpg.Runtime
                 if (zh)
                     rows.Append(ping.FormattedPingZh);
                 else
-                    rows.Append('[').Append(ResolveFilterLabelEn(ping.Kind)).Append("] ")
-                        .Append(string.IsNullOrEmpty(ping.TitleEn) ? ping.TitleZh : ping.TitleEn)
-                        .Append(" (").Append(ResolveDirectionEn(ping.DirectionZh))
-                        .Append(' ').Append(Mathf.CeilToInt(ping.DistanceTiles)).Append(" tiles)");
+                    rows.Append(string.Format(RpgUiLocalization.Get("map.recon.ping.line", RpgUiLocalization.English),
+                        ResolveFilterLabelEn(ping.Kind),
+                        string.IsNullOrEmpty(ping.TitleEn) ? ping.TitleZh : ping.TitleEn,
+                        ResolveDirectionEn(ping.DirectionZh),
+                        Mathf.CeilToInt(ping.DistanceTiles)));
             }
 
             _pingsText.text = rows.ToString();
@@ -378,30 +384,40 @@ namespace Rpg.Runtime
         {
             switch (kind)
             {
-                case RpgMapReconPingKind.HiddenCache: return "Cache";
-                case RpgMapReconPingKind.LockedShortcut: return "Shortcut";
-                case RpgMapReconPingKind.UnheardRumorNpc: return "Rumor";
-                case RpgMapReconPingKind.UninspectedStorySpot: return "Landmark";
-                case RpgMapReconPingKind.AmbientEventZone: return "Event";
-                default: return "All";
+                case RpgMapReconPingKind.HiddenCache: return RpgUiLocalization.Get("map.recon.filter.hidden_cache", RpgUiLocalization.English);
+                case RpgMapReconPingKind.LockedShortcut: return RpgUiLocalization.Get("map.recon.filter.locked_shortcut", RpgUiLocalization.English);
+                case RpgMapReconPingKind.UnheardRumorNpc: return RpgUiLocalization.Get("map.recon.filter.rumor_npc", RpgUiLocalization.English);
+                case RpgMapReconPingKind.UninspectedStorySpot: return RpgUiLocalization.Get("map.recon.filter.story_spot", RpgUiLocalization.English);
+                case RpgMapReconPingKind.AmbientEventZone: return RpgUiLocalization.Get("map.recon.filter.ambient_zone", RpgUiLocalization.English);
+                default: return RpgUiLocalization.Get("map.recon.filter.all", RpgUiLocalization.English);
             }
         }
 
         private static string ResolveDirectionEn(string direction)
         {
-            switch (direction)
-            {
-                case "正东": return "E";
-                case "东北": return "NE";
-                case "正北": return "N";
-                case "西北": return "NW";
-                case "正西": return "W";
-                case "西南": return "SW";
-                case "正南": return "S";
-                case "东南": return "SE";
-                case "脚下": return "Here";
-                default: return string.IsNullOrEmpty(direction) ? "unknown direction" : direction;
-            }
+            if (string.IsNullOrEmpty(direction))
+                return RpgUiLocalization.Get("map.recon.direction.unknown", RpgUiLocalization.English);
+            // The scanner reports its compass words from the Chinese table;
+            // match them there and answer with the English entry.
+            if (direction == RpgUiLocalization.Get("map.recon.direction.east", RpgUiLocalization.Chinese))
+                return RpgUiLocalization.Get("map.recon.direction.east", RpgUiLocalization.English);
+            if (direction == RpgUiLocalization.Get("map.recon.direction.northeast", RpgUiLocalization.Chinese))
+                return RpgUiLocalization.Get("map.recon.direction.northeast", RpgUiLocalization.English);
+            if (direction == RpgUiLocalization.Get("map.recon.direction.north", RpgUiLocalization.Chinese))
+                return RpgUiLocalization.Get("map.recon.direction.north", RpgUiLocalization.English);
+            if (direction == RpgUiLocalization.Get("map.recon.direction.northwest", RpgUiLocalization.Chinese))
+                return RpgUiLocalization.Get("map.recon.direction.northwest", RpgUiLocalization.English);
+            if (direction == RpgUiLocalization.Get("map.recon.direction.west", RpgUiLocalization.Chinese))
+                return RpgUiLocalization.Get("map.recon.direction.west", RpgUiLocalization.English);
+            if (direction == RpgUiLocalization.Get("map.recon.direction.southwest", RpgUiLocalization.Chinese))
+                return RpgUiLocalization.Get("map.recon.direction.southwest", RpgUiLocalization.English);
+            if (direction == RpgUiLocalization.Get("map.recon.direction.south", RpgUiLocalization.Chinese))
+                return RpgUiLocalization.Get("map.recon.direction.south", RpgUiLocalization.English);
+            if (direction == RpgUiLocalization.Get("map.recon.direction.southeast", RpgUiLocalization.Chinese))
+                return RpgUiLocalization.Get("map.recon.direction.southeast", RpgUiLocalization.English);
+            if (direction == RpgUiLocalization.Get("map.recon.direction.here", RpgUiLocalization.Chinese))
+                return RpgUiLocalization.Get("map.recon.direction.here", RpgUiLocalization.English);
+            return direction;
         }
 
         internal void LayoutForBottomHud(bool portrait)
