@@ -167,9 +167,9 @@ namespace Rpg.Runtime
             };
             for (int i = 0; i < choiceButtons.Length; i++)
             {
-                Vector2 pos = portrait ? new Vector2(0f, -158f - 86f * i) : legacyPositions[i];
+                Vector2 pos = portrait ? new Vector2(0f, -124f - 104f * i) : legacyPositions[i];
                 SetRect((RectTransform)choiceButtons[i].transform, pos.x, pos.y,
-                    portrait ? 842f : 272f, portrait ? 72f : 38f);
+                    portrait ? 842f : 272f, portrait ? 90f : 38f);
                 SetType(choiceLabels[i], portrait ? 28 : 13);
             }
 

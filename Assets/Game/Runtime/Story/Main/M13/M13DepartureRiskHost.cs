@@ -85,7 +85,6 @@ namespace Rpg.Runtime
         private M13DepartureRiskSession session;
         private M13DepartureRiskView activeView;
         private int? openedArrivalSequence;
-        private bool openedSafetyPrepComplete;
         private bool disposed;
         private bool opening;
 
@@ -159,9 +158,9 @@ namespace Rpg.Runtime
 
             session = new M13DepartureRiskSession(safetyPrep);
             openedArrivalSequence = arrivalSequence;
-            openedSafetyPrepComplete = safetyPrep;
             activeView = new M13DepartureRiskView(
-                parent, session, HandleDepartureRequested, companions);
+                parent, session, HandleDepartureRequested, companions,
+                TryVerifySafetyPreparation);
             return true;
         }
 
@@ -201,17 +200,53 @@ namespace Rpg.Runtime
             return true;
         }
 
+        public bool TryVerifySafetyPreparation()
+        {
+            if (activeView != null && activeView.IsDisposed)
+            {
+                activeView.Dispose();
+                activeView = null;
+                openedArrivalSequence = null;
+            }
+
+            var verifyingView = activeView;
+            var verifyingSession = session;
+            int? arrivalSequence = openedArrivalSequence;
+            if (!IsCurrentOwner(verifyingView, verifyingSession) ||
+                verifyingSession.IsDeparted || !arrivalSequence.HasValue)
+                return false;
+
+            // This delegate reads the actual six-preparation state, not a
+            // player-selected local flag. Recheck ownership after every live read.
+            bool livePreparationComplete = initialSafetyPrepComplete();
+            if (!IsCurrentOwner(verifyingView, verifyingSession) ||
+                verifyingSession.IsDeparted ||
+                getInt(M05LandingFacts.ArrivalSequenceKey) != arrivalSequence.Value ||
+                !IsCurrentOwner(verifyingView, verifyingSession))
+                return false;
+
+            bool confirmed = verifyingSession.TryConfirmSafetyPreparation(livePreparationComplete);
+            if (IsCurrentOwner(verifyingView, verifyingSession))
+                verifyingView.Refresh();
+            return confirmed;
+        }
+
         private void HandleDepartureRequested(M13ApproachRoute route)
         {
             var departingView = activeView;
             var departingSession = session;
             int? arrivalSequence = openedArrivalSequence;
-            bool safetyPrep = openedSafetyPrepComplete;
             if (!IsCurrentOwner(departingView, departingSession) ||
-                !arrivalSequence.HasValue || !fleetBriefingReady() || !canDepartNow() ||
-                initialSafetyPrepComplete() != safetyPrep ||
-                getInt(M05LandingFacts.ArrivalSequenceKey) != arrivalSequence.Value ||
+                !arrivalSequence.HasValue || !fleetBriefingReady() ||
+                !IsCurrentOwner(departingView, departingSession) || !canDepartNow() ||
                 !IsCurrentOwner(departingView, departingSession))
+                return;
+
+            bool liveSafetyPrepComplete = initialSafetyPrepComplete();
+            if (!IsCurrentOwner(departingView, departingSession) ||
+                getInt(M05LandingFacts.ArrivalSequenceKey) != arrivalSequence.Value ||
+                !IsCurrentOwner(departingView, departingSession) ||
+                liveSafetyPrepComplete != departingSession.SafetyPreparationComplete)
                 return;
 
             bool StillOwnsDeparture()

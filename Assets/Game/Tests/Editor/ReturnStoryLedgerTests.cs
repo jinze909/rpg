@@ -132,9 +132,7 @@ namespace Rpg.Tests.Editor
             Func<string, int> read = Reader(values);
             Action<string, int> write = (k, v) => values[k] = v;
 
-            Assert.That(RC01ChenYanFacts.TryRecord(new RC01ChenYanRecord(
-                RC01FerryClues.All, RC01TalkOrder.LinSuFirst,
-                RC01ChenYanOutcome.KeepMarkedDead, true), read, write), Is.True);
+            RC01TestFacts.SeedCompleted(read, write, RC01ChenYanOutcome.KeepMarkedDead);
             Assert.That(RC03BaijiMineFacts.TryRecord(new RC03BaijiMineRecord(
                 RC03IslandVisits.All, RC03Resolution.AmendCharterWithSuccessors,
                 true, true, false, true), read, write), Is.True);
@@ -167,9 +165,7 @@ namespace Rpg.Tests.Editor
             Func<string, int> read = Reader(values);
             Action<string, int> write = (k, v) => values[k] = v;
 
-            Assert.That(RC01ChenYanFacts.TryRecord(new RC01ChenYanRecord(
-                RC01FerryClues.All, RC01TalkOrder.QiuniangFirst,
-                RC01ChenYanOutcome.RestoreLivingName, true), read, write), Is.True);
+            RC01TestFacts.SeedCompleted(read, write, RC01ChenYanOutcome.RestoreLivingName, RC01TalkOrder.QiuniangFirst);
             Assert.That(RC05ThirdSquadFacts.TryRecord(new RC05ThirdSquadRecord(
                 true, RC05Resolution.CivilianPardon, false, true, true), read, write), Is.True);
             Assert.That(ST02RiverLanternsFacts.TryRecord(new ST02RiverLanternsRecord(
