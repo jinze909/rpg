@@ -37,7 +37,7 @@ M07_PORTRAIT_FRAMES = (
     ("m07-rus-portrait-choices-zh.png", 320, 800),
     ("m07-rus-portrait-choices-en.png", 320, 800),
 )
-# Title Continue after M07: RpgTitleContinueTests (Bootstrap title) and
+# Title Continue after M07: RpgTitleContinueTests and RpgTitleAutosaveTests (Bootstrap title) and
 # ReturnStoryResumeTests (resumed voyage / campaign entry), with sizes.
 TITLE_CONTINUE_FRAMES = (
     ("entry-title-continue-zh.png", 960, 540),
@@ -48,6 +48,11 @@ TITLE_CONTINUE_FRAMES = (
     ("entry-title-start-over-en.png", 960, 540),
     ("m07-resumed-voyage-castoff-zh.png", 960, 540),
     ("m08-resumed-campaign-entry-zh.png", 960, 540),
+    # Continue at boot from the save file: RpgTitleAutosaveTests.
+    ("entry-title-continue-boot-zh.png", 960, 540),
+    ("entry-title-continue-boot-en.png", 960, 540),
+    ("entry-title-continue-boot-portrait-zh.png", 320, 800),
+    ("entry-title-continue-boot-portrait-en.png", 320, 800),
 )
 # M08 night town: M08LinchaoNightTownLoopTests, in Chinese and English at
 # 16:9 and at phone portrait (320x800 captured as the 960x2400 logical
@@ -89,6 +94,10 @@ CAMPAIGN_MAP_FRAMES = tuple(
     ("campaign-st01-curtain-zh.png", 960, 540),
     ("campaign-st01-farewell-zh.png", 960, 540),
     ("campaign-st01-farewell-en.png", 960, 540),
+) + tuple(
+    (f"st01-playbill-card-{language}-{shape}.png", width, height)
+    for language in ("zh", "en")
+    for shape, width, height in (("16x9", 960, 540), ("portrait", 960, 2400))
 )
 PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
 
@@ -213,10 +222,12 @@ ADDITIONAL_UNITY_TESTS = {
     "Assets/Game/Tests/Editor/CampaignMapTests.cs": {
         "WhiteReedJourneyWritesOnlyChenYanAndReturnsThroughTheMap":
             "Rpg.Tests.Editor.CampaignMapTests.WhiteReedJourneyWritesOnlyChenYanAndReturnsThroughTheMap",
-        "WhiteReedBackstageWritesOnlyDepartureAndReturnsThroughTheMap":
-            "Rpg.Tests.Editor.CampaignMapTests.WhiteReedBackstageWritesOnlyDepartureAndReturnsThroughTheMap",
         "CampaignJourneyOpensAfterDawnAndReturnsToTheSameLedger":
             "Rpg.Tests.Editor.CampaignMapTests.CampaignJourneyOpensAfterDawnAndReturnsToTheSameLedger",
+    },
+    "Assets/Game/Tests/Editor/ST01PlaybillDetourTests.cs": {
+        "WhiteReedBackstageOpensBetweenM02AndM03AndWritesOnlyTheDeparture":
+            "Rpg.Tests.Editor.ST01PlaybillDetourTests.WhiteReedBackstageOpensBetweenM02AndM03AndWritesOnlyTheDeparture",
     },
     "Assets/Game/Tests/Editor/RpgMapSaveSlotHudPanelTests.cs": {
         "SaveBookFocusStartsInThePanelAndDeleteOrOverwriteDefaultsToCancel":
@@ -335,6 +346,10 @@ ADDITIONAL_UNITY_TESTS = {
             "Rpg.Tests.Editor.RpgTitleContinueTests.LeavingOrCancelingCheckpointConfirmationProtectsTheUnloadedFile",
         "ContinueResumesTheSavedVoyageAndBeginAsksBeforeStartingOver":
             "Rpg.Tests.Editor.RpgTitleContinueTests.ContinueResumesTheSavedVoyageAndBeginAsksBeforeStartingOver",
+    },
+    "Assets/Game/Tests/Editor/RpgTitleAutosaveTests.cs": {
+        "ContinueAppearsAtBootFromTheSavedFile":
+            "Rpg.Tests.Editor.RpgTitleAutosaveTests.ContinueAppearsAtBootFromTheSavedFile",
     },
     "Assets/Game/Tests/Editor/RpgTitleGamepadEntryTests.cs": {
         "GamepadSubmitOnTitleDoesNotEnterTrialOrChangeFormation":
@@ -1027,7 +1042,7 @@ def collect(mode):
         # M04PreflightCastOffHandoffTests captures these; not trial-specific.
         errors.extend(validate_m06_story_frames(evidence))
         errors.extend(validate_m07_portrait_frames(evidence))
-        # RpgTitleContinueTests and ReturnStoryResumeTests capture these.
+        # RpgTitleContinueTests, RpgTitleAutosaveTests and ReturnStoryResumeTests capture these.
         errors.extend(validate_title_continue_frames(evidence))
         # M08LinchaoNightTownLoopTests captures these.
         errors.extend(validate_m08_night_town_frames(evidence))
