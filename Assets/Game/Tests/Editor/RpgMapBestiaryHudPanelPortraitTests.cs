@@ -62,7 +62,24 @@ namespace Rpg.Tests.Editor
                         var studyBtnText = child.Find("StudyButton/Text").GetComponent<Text>();
                         Assert.AreEqual(32, rowTitle.fontSize, child.name);
                         Assert.AreEqual(24, rowDetail.fontSize, child.name);
-                        Assert.AreEqual(22, studyBtnText.fontSize, child.name);
+                        Assert.AreEqual(26, studyBtnText.fontSize, child.name);
+                        var scaler = canvas.GetComponent<CanvasScaler>();
+                        Assert.AreEqual(CanvasScaler.ScreenMatchMode.Expand, scaler.screenMatchMode);
+                        float nativeScale = Mathf.Min(320f / scaler.referenceResolution.x,
+                            800f / scaler.referenceResolution.y);
+                        Assert.GreaterOrEqual(studyButton.rect.height * nativeScale, 44f, child.name);
+                        Assert.GreaterOrEqual(studyButton.rect.width * nativeScale, 44f, child.name);
+                        Assert.LessOrEqual(studyBtnText.preferredHeight,
+                            studyBtnText.rectTransform.rect.height + 1f, studyBtnText.text);
+                        if (studyButton.GetComponent<Button>().interactable)
+                        {
+                            StringAssert.StartsWith("研读\n+", studyBtnText.text);
+                            StringAssert.EndsWith("盐银", studyBtnText.text);
+                            var generator = new TextGenerator();
+                            Assert.IsTrue(generator.Populate(studyBtnText.text,
+                                studyBtnText.GetGenerationSettings(studyBtnText.rectTransform.rect.size)));
+                            Assert.AreEqual(2, generator.lineCount, "Action and reward should each fit one line.");
+                        }
                         Assert.AreEqual(FontStyle.Bold, rowTitle.fontStyle, child.name);
                         StringAssert.Contains("弱点：", rowDetail.text);
                         StringAssert.Contains("推荐补给：", rowDetail.text);
