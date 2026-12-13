@@ -2483,6 +2483,18 @@ MonoBehaviour:
     m_Key: m04.xiaodou_farewell.action.say_goodbye
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955267951
+    m_Key: walk.m08.qi_que.goal
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267952
+    m_Key: walk.m08.qi_que.arrive
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267953
+    m_Key: walk.m08.ledger.arrive
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

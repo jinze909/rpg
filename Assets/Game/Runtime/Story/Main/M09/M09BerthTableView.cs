@@ -130,6 +130,15 @@ namespace Rpg.Runtime
                 new Vector2(286f, 34f), 15, out settleLabel);
             settleButton.onClick.AddListener(HandleSettle);
 
+            // The live quay can render the table before Selectable restores its
+            // color tween. The Image itself must remain dark even with a white
+            // CanvasRenderer tint, including all the unfocused offers.
+            KeepInkReadable(hanQiaoButton);
+            KeepInkReadable(shipwrightButton);
+            KeepInkReadable(qiQueButton);
+            KeepInkReadable(reconcileButton);
+            KeepInkReadable(settleButton);
+
             LayoutForViewportAspect((float)Mathf.Max(1, Screen.width) /
                 Mathf.Max(1, Screen.height));
             try
@@ -147,6 +156,18 @@ namespace Rpg.Runtime
                 Dispose();
                 throw;
             }
+        }
+
+        private static void KeepInkReadable(Button button)
+        {
+            button.image.color = new Color(0.30f, 0.29f, 0.27f, 1f);
+            ColorBlock colors = button.colors;
+            colors.normalColor = new Color(0.47f, 0.52f, 0.58f, 1f);
+            colors.highlightedColor = new Color(1f, 0.90f, 0.71f, 1f);
+            colors.selectedColor = colors.highlightedColor;
+            colors.pressedColor = new Color(0.76f, 0.70f, 0.55f, 1f);
+            colors.disabledColor = new Color(0.32f, 0.36f, 0.40f, 1f);
+            button.colors = colors;
         }
 
         public void LayoutForViewportAspect(float aspect)
@@ -328,8 +349,27 @@ namespace Rpg.Runtime
 
             settleButton.gameObject.SetActive(!session.IsSettled);
             settleButton.interactable = active;
+
+            ShowAvailability(hanQiaoButton, hanQiaoLabel);
+            ShowAvailability(shipwrightButton, shipwrightLabel);
+            ShowAvailability(qiQueButton, qiQueLabel);
+            ShowAvailability(reconcileButton, reconcileLabel);
+            ShowAvailability(settleButton, settleLabel);
             if (active)
                 RpgInputAdapter.KeepDialogFocus(canvasObject.transform, settleButton);
+        }
+
+        // The shared disabled tint only halves the dark fill's alpha, which on
+        // this dark backing is almost the resting fill: an unavailable exchange
+        // (Han Qiao without stamped papers, a used exchange) would read as
+        // pressable. Dim its label too, still legible on the dark bar.
+        private static readonly Color AvailableLabelInk = RpgUiTheme.CardInkColor;
+        private static readonly Color UnavailableLabelInk = new Color(
+            RpgUiTheme.CardInkColor.r, RpgUiTheme.CardInkColor.g, RpgUiTheme.CardInkColor.b, 0.55f);
+
+        private static void ShowAvailability(Button button, Text label)
+        {
+            label.color = button.interactable ? AvailableLabelInk : UnavailableLabelInk;
         }
 
         private static bool CanInvoke(Button button)

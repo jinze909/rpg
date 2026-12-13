@@ -106,9 +106,11 @@ namespace Rpg.Runtime
                     M08WorkshopDepositFacts.HasOrphanedDownstreamFacts(getInt)
                     ? ReturnMidgameStage.None
                     : ReturnMidgameStage.M08WorkshopOrder;
+            // A division the notice never writes blocks it, as in its host.
             if (!M08FirstWorldNoticeFacts.TryRead(getInt, out bool noticeRead) || !noticeRead)
                 return getInt(M08FirstWorldNoticeFacts.ConfirmedKey) != 0 ||
-                    M08FirstWorldNoticeFacts.HasOrphanedRosterCaseFacts(getInt)
+                    M08FirstWorldNoticeFacts.HasOrphanedRosterCaseFacts(getInt) ||
+                    M08FirstWorldNoticeFacts.HasIncompatibleShenDivision(getInt)
                     ? ReturnMidgameStage.None
                     : ReturnMidgameStage.M08FirstWorldNotice;
             if (!M09BerthTableFacts.TryRead(getInt, out M09BerthTableRecord? m09) || !m09.HasValue)

@@ -13,7 +13,7 @@ namespace Rpg.Runtime
         Walking = 2,
         /// <summary>A town card (the gate refusal or the night's rest) is open.</summary>
         Card = 3,
-        /// <summary>Held behind a campaign panel opened at a town spot (dock truth, notice).</summary>
+        /// <summary>Held behind a campaign panel opened at a town spot (dock truth, notice, M09 berth table), or leaving for the ledger.</summary>
         Scene = 4,
         Released = 5
     }
@@ -32,12 +32,19 @@ namespace Rpg.Runtime
     /// on; otherwise the player sleeps until daybreak and boatmen gather at
     /// the notice board.
     ///
+    /// Once the notice is read the day goes on in the same town: Qi Que
+    /// stands at her warehouse door (warehouse_door) and walking up to her
+    /// opens the M09 berth table there (AtSecondBatchTable). Jiang Shen's
+    /// gate, by day, leaves the town for the story ledger (WantsLedger), from
+    /// which the player can set out on the campaign map. A title Continue
+    /// after the notice and before the table starts the town here, by day.
+    ///
     /// Presentation and scene evidence only. The owner (M06MineCampSceneHost)
     /// keeps the campaign entry and the Makinom store; the town writes no
-    /// save key and no story fact. Shen Li's presence on the quay and the
-    /// observed daybreak are in-memory scene events: the daybreak belongs to
-    /// the M05 arrival the night began in, so a new arrival or a new town
-    /// (title Continue) starts at night again.
+    /// save key and no story fact. Shen Li's presence on the quay, the
+    /// observed daybreak and reaching Qi Que's door are in-memory scene
+    /// events: they belong to the M05 arrival the town began in, so a new
+    /// arrival or a new town (title Continue) never inherits them.
     /// </summary>
     public sealed class M08LinchaoNightTown : IDisposable
     {
@@ -49,6 +56,12 @@ namespace Rpg.Runtime
         public const string RestSpot = "m08.rest";
         public const string NoticeBoardSpot = "m08.notice_board";
         public const string ShenLiKey = LinchaoDoorCast.ShenLiKey;
+        /// <summary>Qi Que's warehouse door on the quay, where the M09 berth table opens.</summary>
+        public const string QiQueMarker = LinchaoDoorCast.WarehouseDoorMarker;
+        public const string QiQueKey = LinchaoDoorCast.QiQueKey;
+        public const string QiQueSpot = "m08.qi_que";
+        /// <summary>Jiang Shen's gate by day, after the notice: the story ledger.</summary>
+        public const string LedgerSpot = "m08.ledger";
 
         public const string NightGoalKey = "walk.m08.night.goal";
         public const string QuayGoalKey = "walk.m08.quay.goal";
@@ -59,6 +72,9 @@ namespace Rpg.Runtime
         public const string RestTitleKey = "walk.m08.rest.title";
         public const string RestBodyKey = "walk.m08.rest.body";
         public const string RefusalBodyKey = "walk.m08.refusal.body";
+        public const string QiQueGoalKey = "walk.m08.qi_que.goal";
+        public const string QiQueArriveKey = "walk.m08.qi_que.arrive";
+        public const string LedgerArriveKey = "walk.m08.ledger.arrive";
 
         /// <summary>The player starts on the quay a few steps east of Shen Li, out of her reach.</summary>
         public static readonly Vector2Int SpawnOffset = new Vector2Int(3, 0);
@@ -77,12 +93,19 @@ namespace Rpg.Runtime
         private readonly Func<bool> dockTruthOpenable;
         private readonly Func<bool> openDockTruth;
         private readonly Func<bool> openNotice;
+        private readonly Func<bool> openBerthTable;
         private readonly int nightArrival;
         private LinchaoTownWalk walk;
         private M08NightTownCardView card;
         private bool cardIsRest;
         private M08NightTownPhase phase;
         private int? daybreakArrival;
+        // The arrival in which this town has seen the notice read (by day).
+        private int? quayDayArrival;
+        // The arrival in which the player sat down at Qi Que's door; only
+        // while that scene holds the town.
+        private int? qiQueArrival;
+        private bool leavingForLedger;
         private bool refusalShown;
         private bool sceneAtQuay;
         private bool disposed;
@@ -101,8 +124,40 @@ namespace Rpg.Runtime
         public bool IsHoldingForPanel =>
             !IsDisposed && (phase == M08NightTownPhase.Backdrop || phase == M08NightTownPhase.Scene);
         public bool IsBackdrop => !IsDisposed && phase == M08NightTownPhase.Backdrop;
-        /// <summary>True once the player turned in and woke to daylight in this town.</summary>
-        public bool IsDay => daybreakArrival.HasValue;
+        /// <summary>True once the player turned in and woke to daylight in this town, or it began after the notice.</summary>
+        public bool IsDay => daybreakArrival.HasValue || quayDayArrival.HasValue;
+
+        /// <summary>
+        /// The first world notice has been read and the day goes on in this
+        /// town, in the M05 arrival it began in: Qi Que waits at her door.
+        /// </summary>
+        public bool IsAfterNotice =>
+            !IsDisposed && quayDayArrival.HasValue &&
+            getInt(M05LandingFacts.ArrivalSequenceKey) == quayDayArrival.Value;
+
+        /// <summary>
+        /// The player sat down with Qi Que at her warehouse door, by day,
+        /// after the notice, in this arrival, and that scene still holds the
+        /// live town (ReturnMidgameFlowContext.AtSecondBatchTable).
+        /// </summary>
+        public bool AtSecondBatchTable
+        {
+            get
+            {
+                if (!IsAfterNotice || !qiQueArrival.HasValue || phase != M08NightTownPhase.Scene)
+                    return false;
+                LinchaoSquareWorld world = World;
+                return world != null && !world.IsDisposed && world.TimeOfDay == LinchaoTimeOfDay.Day &&
+                    world.HasResidentAt(QiQueKey) &&
+                    getInt(M05LandingFacts.ArrivalSequenceKey) == qiQueArrival.Value;
+            }
+        }
+
+        /// <summary>
+        /// The player went to Jiang Shen's gate by day to open the story
+        /// ledger. The owner releases the town and opens the ledger.
+        /// </summary>
+        public bool WantsLedger => !IsDisposed && phase == M08NightTownPhase.Scene && leavingForLedger;
         /// <summary>True once the player was stopped at the gate this night.</summary>
         public bool RefusalShown => refusalShown;
 
@@ -133,13 +188,14 @@ namespace Rpg.Runtime
         }
 
         private M08LinchaoNightTown(Transform parent, Func<string, int> getInt, Func<bool> dockTruthOpenable,
-            Func<bool> openDockTruth, Func<bool> openNotice, int nightArrival)
+            Func<bool> openDockTruth, Func<bool> openNotice, Func<bool> openBerthTable, int nightArrival)
         {
             this.parent = parent;
             this.getInt = getInt;
             this.dockTruthOpenable = dockTruthOpenable;
             this.openDockTruth = openDockTruth;
             this.openNotice = openNotice;
+            this.openBerthTable = openBerthTable;
             this.nightArrival = nightArrival;
         }
 
@@ -152,9 +208,14 @@ namespace Rpg.Runtime
         /// and Shen Li placed on the quay, never the player's distance).
         /// Null when the voyage has no arrival or the town assets are
         /// missing; the owner then goes on without the town.
+        /// With noticeAlreadyRead (a Continue after the notice, before the
+        /// M09 table) the walk starts at once, by day, with Qi Que at her
+        /// door; openBerthTable opens the table when the player reaches her
+        /// (without it, she offers nothing).
         /// </summary>
         public static M08LinchaoNightTown Begin(Transform parent, Func<string, int> getInt,
-            Func<bool> dockTruthOpenable, Func<bool> openDockTruth, Func<bool> openNotice, bool holdAsBackdrop)
+            Func<bool> dockTruthOpenable, Func<bool> openDockTruth, Func<bool> openNotice, bool holdAsBackdrop,
+            Func<bool> openBerthTable = null, bool noticeAlreadyRead = false)
         {
             if (parent == null) throw new ArgumentNullException(nameof(parent));
             if (getInt == null) throw new ArgumentNullException(nameof(getInt));
@@ -165,9 +226,13 @@ namespace Rpg.Runtime
             if (arrival < 0)
                 return null;
 
-            var town = new M08LinchaoNightTown(parent, getInt, dockTruthOpenable, openDockTruth, openNotice, arrival);
+            if (noticeAlreadyRead && holdAsBackdrop)
+                throw new ArgumentException("A town after the notice is never a workshop backdrop.");
+            var town = new M08LinchaoNightTown(parent, getInt, dockTruthOpenable, openDockTruth, openNotice,
+                openBerthTable, arrival);
+            string goal = noticeAlreadyRead ? QiQueGoalKey : NightGoalKey;
             LinchaoTownWalk walk = LinchaoTownWalk.BeginAtSpots(parent, WalkName, QuayStepsMarker, SpawnOffset,
-                Text(NightGoalKey, RpgUiLocalization.English), Text(NightGoalKey, RpgUiLocalization.Chinese));
+                Text(goal, RpgUiLocalization.English), Text(goal, RpgUiLocalization.Chinese));
             if (walk == null)
             {
                 town.Dispose();
@@ -184,7 +249,15 @@ namespace Rpg.Runtime
                 }
                 if (world.Map.TryGetMarker(QuayStepsMarker, out Vector2Int steps))
                     walk.FaceToward(steps);
-                if (holdAsBackdrop)
+                if (noticeAlreadyRead)
+                {
+                    // The morning after the notice: no night falls again.
+                    // The caller offers the spots right after Begin returns.
+                    world.SetTimeOfDay(LinchaoTimeOfDay.Day);
+                    town.EnterQuayDay(world, arrival);
+                    town.phase = M08NightTownPhase.Walking;
+                }
+                else if (holdAsBackdrop)
                 {
                     // The workshop is a day in town ("Daytime in the Linchao
                     // lanes"), with Shen Li at the bench: the night falls,
@@ -229,11 +302,25 @@ namespace Rpg.Runtime
                 world.AddResident(QuayStepsMarker, 0, ShenLiKey, sprite, Color.white, false);
         }
 
+        // The notice has been read: the day goes on in this town, with Qi Que
+        // at her warehouse door and the boatmen still round the board.
+        private void EnterQuayDay(LinchaoSquareWorld world, int arrival)
+        {
+            quayDayArrival = arrival;
+            world.RemoveResident(ShenLiKey);
+            LinchaoDoorCast.StandAt(world, QiQueMarker);
+            if (!world.HasResidentAt(BoatmanKeys[0]))
+                PlaceBoatmen(world);
+        }
+
+        private bool NoticeRead() => M08FirstWorldNoticeFacts.TryRead(getInt, out bool read) && read;
+
         public void RefreshSpots()
         {
             if (IsDisposed)
                 return;
             bool day = IsDay;
+            bool afterNotice = IsAfterNotice;
             if (!day && dockTruthOpenable())
                 walk.AddSpot(QuayStepsSpot, QuayStepsMarker, Vector2Int.zero,
                     Text(QuayArriveKey, RpgUiLocalization.English), Text(QuayArriveKey, RpgUiLocalization.Chinese),
@@ -246,17 +333,32 @@ namespace Rpg.Runtime
                     OnRest);
             else
                 walk.RemoveSpot(RestSpot);
-            if (day)
+            if (day && !afterNotice)
                 walk.AddSpot(NoticeBoardSpot, NoticeBoardMarker, Vector2Int.zero,
                     Text(BoardArriveKey, RpgUiLocalization.English), Text(BoardArriveKey, RpgUiLocalization.Chinese),
                     OnNoticeBoard);
             else
                 walk.RemoveSpot(NoticeBoardSpot);
+            // The player stops on the door cell; Qi Que stands one cell west.
+            // Without her sprite nobody stands there: no spot that always refuses.
+            if (afterNotice && openBerthTable != null && World.HasResidentAt(QiQueKey))
+                walk.AddSpot(QiQueSpot, QiQueMarker, Vector2Int.zero,
+                    Text(QiQueArriveKey, RpgUiLocalization.English), Text(QiQueArriveKey, RpgUiLocalization.Chinese),
+                    OnQiQue);
+            else
+                walk.RemoveSpot(QiQueSpot);
+            if (afterNotice)
+                walk.AddSpot(LedgerSpot, RestMarker, Vector2Int.zero,
+                    Text(LedgerArriveKey, RpgUiLocalization.English), Text(LedgerArriveKey, RpgUiLocalization.Chinese),
+                    OnLedger);
+            else
+                walk.RemoveSpot(LedgerSpot);
         }
 
         /// <summary>The objective's key for the current state of the night.</summary>
         public string GoalKey =>
-            IsDay ? BoardGoalKey
+            IsAfterNotice ? QiQueGoalKey
+            : IsDay ? BoardGoalKey
             : refusalShown && dockTruthOpenable() ? QuayGoalKey
             : NightGoalKey;
 
@@ -301,6 +403,13 @@ namespace Rpg.Runtime
                 M08DockTruthFacts.TryRead(getInt, out M08DockTruthResponse? reply) && reply.HasValue)
                 world.RemoveResident(ShenLiKey);
             sceneAtQuay = false;
+            // Walking away from Qi Que's door (or the gate) ends that scene.
+            qiQueArrival = null;
+            leavingForLedger = false;
+            // The notice was read at the board this morning: walk on to Qi Que.
+            if (!quayDayArrival.HasValue && world != null && !world.IsDisposed &&
+                RealDaybreakObserved && NoticeRead())
+                EnterQuayDay(world, daybreakArrival.Value);
             RefreshSpots();
             string key = GoalKey;
             if (!walk.ResumeWalk(Text(key, RpgUiLocalization.English), Text(key, RpgUiLocalization.Chinese)))
@@ -351,6 +460,37 @@ namespace Rpg.Runtime
             FaceMarker(NoticeBoardMarker, Vector2Int.up);
             if (!openNotice())
                 ResumeWalking();
+        }
+
+        private void OnQiQue()
+        {
+            if (IsDisposed)
+                return;
+            if (!IsAfterNotice || openBerthTable == null)
+            {
+                ResumeWalking();
+                return;
+            }
+            phase = M08NightTownPhase.Scene;
+            qiQueArrival = getInt(M05LandingFacts.ArrivalSequenceKey);
+            if (!LinchaoDoorCast.FaceSpeaker(walk, QiQueMarker))
+                FaceMarker(QiQueMarker, new Vector2Int(LinchaoDoorCast.SpeakerOffset, 0));
+            if (!openBerthTable())
+                ResumeWalking();
+        }
+
+        private void OnLedger()
+        {
+            if (IsDisposed)
+                return;
+            if (!IsAfterNotice)
+            {
+                ResumeWalking();
+                return;
+            }
+            phase = M08NightTownPhase.Scene;
+            leavingForLedger = true;
+            FaceMarker(RestMarker, Vector2Int.up);
         }
 
         private void FaceMarker(string marker, Vector2Int offset)
@@ -424,6 +564,8 @@ namespace Rpg.Runtime
                 return;
             disposed = true;
             phase = M08NightTownPhase.Released;
+            qiQueArrival = null;
+            leavingForLedger = false;
             M08NightTownCardView closing = card;
             card = null;
             closing?.Dispose();

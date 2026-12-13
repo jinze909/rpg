@@ -2486,6 +2486,18 @@ MonoBehaviour:
     m_Localized: "Say goodbye to Xiaodou"
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955267951
+    m_Localized: "Find Qi Que on the quay, or head back to Jiang Shen's gate for the ledger and the road out."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267952
+    m_Localized: "Qi Que's warehouse. Press {0} / Pad A to go in to the berth table."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267953
+    m_Localized: "Jiang Shen's gate. Press {0} / Pad A to open the ledger; you can set out from there."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
