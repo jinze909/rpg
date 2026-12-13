@@ -138,6 +138,7 @@ namespace Rpg.Runtime
         [SerializeField] private Sprite rescueStretcher;
         [SerializeField] private Sprite sinkingFarBridge;
         [SerializeField] private Sprite bridgeGuardAdvance;
+        [SerializeField] private Sprite bridgeGuardHurt;
         [SerializeField] private Sprite rescueRiggerWalk1;
         [SerializeField] private Sprite ferryGuideSideIdle;
         [SerializeField] private Sprite ferryGuideSideWalk1;
@@ -298,6 +299,7 @@ namespace Rpg.Runtime
         public Sprite RescueStretcher => rescueStretcher;
         public Sprite SinkingFarBridge => sinkingFarBridge;
         public Sprite BridgeGuardAdvance => bridgeGuardAdvance;
+        public Sprite BridgeGuardHurt => bridgeGuardHurt;
         public Sprite RescueRiggerWalk1 => rescueRiggerWalk1;
         public Sprite FerryGuideSideIdle => ferryGuideSideIdle;
         public Sprite FerryGuideSideWalk1 => ferryGuideSideWalk1;
