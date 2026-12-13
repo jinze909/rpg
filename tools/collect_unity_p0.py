@@ -397,6 +397,8 @@ ADDITIONAL_UNITY_TESTS = {
     "Assets/Game/Tests/Editor/M08LinchaoNightTownLoopTests.cs": {
         "NightTownLoopFromTheWorkshopToTheNoticeCapturesGameView":
             "Rpg.Tests.Editor.M08LinchaoNightTownLoopTests.NightTownLoopFromTheWorkshopToTheNoticeCapturesGameView",
+        "SplitRouteShipwrightFeeAndPaidBerthsCaptureGameView":
+            "Rpg.Tests.Editor.M08LinchaoNightTownLoopTests.SplitRouteShipwrightFeeAndPaidBerthsCaptureGameView",
     },
     "Assets/Game/Tests/Editor/WhitewaterBridgeDefenseJuiceTests.cs": {
         "TwoPlayEntriesResetBridgeVfxCachesWithoutReloadingTheDomain":
