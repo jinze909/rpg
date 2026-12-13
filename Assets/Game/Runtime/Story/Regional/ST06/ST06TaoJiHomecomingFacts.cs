@@ -22,7 +22,8 @@ namespace Rpg.Runtime
     /// Immutable ST-06 ("陶霁返乡") outcome persisted in Makinom.
     /// Enforces SCENE_SCRIPT_ST06.md, SCENE_SCRIPT_M15.md &amp; SCENE_SCRIPT_M16.md:
     /// - Strictly requires Tao Ji rescued in M07 AND the M07 return voyage recorded
-    ///   with Tao Ji at the rudder (M07ReturnVoyageOutcome.PlayedWithTaoJiAtRudder).
+    ///   with her on the player vessel or receiver vessel (PlayedWithTaoJiAtRudder
+    ///   or PlayedWithTaoJiOnReceiverVessel); waiting or absent outcomes are rejected.
     /// - CoverUp retains UnremediatedTrustLoss until explicitly remediated
     ///   (hanging a new shop sign never erases it).
     /// - M16 desk letter appears only when LetterStatus == Delivered.
@@ -198,7 +199,8 @@ namespace Rpg.Runtime
 
             if (!M07ExtractionFacts.TryReadReturnVoyage(
                     getInt, out M07ReturnVoyageOutcome returnVoyage) ||
-                returnVoyage != M07ReturnVoyageOutcome.PlayedWithTaoJiAtRudder)
+                (returnVoyage != M07ReturnVoyageOutcome.PlayedWithTaoJiAtRudder &&
+                 returnVoyage != M07ReturnVoyageOutcome.PlayedWithTaoJiOnReceiverVessel))
                 return false;
 
             return true;
