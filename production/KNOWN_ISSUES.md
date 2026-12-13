@@ -123,6 +123,7 @@
 - 当时数据。`python3 tools/refactor/reachability.py --stats`（ac8000bcc，7d9f2ab5c 同样通过）：Sandbox 以外 484 个运行时文件中 268 个不可达，共 103,480 行（Live 85 个 / 35,076 行，Directors 32 / 14,057，Story/Main 40 / 11,902，Story/Regional 39 / 10,285，Story/Campaign 9 / 2,519，World/Map 37 / 14,737，UI/Hud 22 / 12,510，World/Stage 2 / 1,362，Core/Save 2 / 1,032）；另有 4 个可达文件中的孤立类型。根为 55 个类型：`Bootstrap.unity` 的四个脚本（`RpgTitleEntrance`、`WhitewaterDefenseEncounter`、`OrkPartyBridge`、`PartyMovement2D`）、`Assets/Game/Resources` 的四个 ScriptableObject 脚本，以及 47 个带实际工作的 `RuntimeInitializeOnLoadMethod`（只复位静态字段的 `SubsystemRegistration` 钩子不算）。`EchoWellTrial.unity` 虽在构建设置里启用，但只能从编辑器或 `-rpg-dev-trial` 进入，不算根；ORK/Makinom 数据（解码 `byteData`）与资源文本里没有提到任何运行时类型名。
 - ② 地图往返。[PR #2534](https://github.com/jinze909/rpg/pull/2534) 合入 `28237e66`，候选 `27ebc54a` 的 [Unity ORK P0](https://github.com/jinze909/rpg/actions/runs/49018398844) 通过。M07 返航、M08 工坊交订金并确认清晨告示后，可从名册出发，过桥、暂停，返回原名册。核对了中英文 × 四种宽高比的八张行走帧。静态名单移除 55 项。战役只将落脚点交给 Makinom，存档沿用 ORK。旧地图菜单和单独存档槽没有随之启用。
 - ② 白苇渡口。[PR #2541](https://github.com/jinze909/rpg/pull/2541) 合入 [`dba6fc29`](https://github.com/jinze909/rpg/commit/dba6fc295eb7c553bbd3e73fedd67973b530ac66)，候选 `a322d35d` 的 [Unity ORK P0](https://github.com/jinze909/rpg/actions/runs/49022388078) 通过。玩家到蓝棚前可尝葱油饼，调查、决定名册、读完告别后回原地，再回主线。PlayMode 核对案件只写 RC-01 六键各一次，离图单独写落脚点，重返不重复接案。对话背景按实际视口等比裁切，核对渡口、初遇和告别三帧。
+- ② 白苇戏班后台（ST-01 第一次相遇）。候选分支 `codex/pending/st01-white-reed-backstage`（基线 dev `641f0321`）：白苇平原、渡口以东，戏台旁开了 2×2 的后门凹口，站进去才出现“溜进戏班后台”。按场景稿一节走完翻纸篓、排练本、账册，问柳蔓和柳翎，选择摊开谈或假绑架，再在侧幕救场；柳翎救场之后才经 Makinom 写入 ST-01 脱身方式两键（选择键在前、确认标记最后），选择之前可随时离开且不写任何事实。告别页只留“回到白苇平原”，回到原地。`CampaignMapTests.WhiteReedBackstageWritesOnlyDepartureAndReturnsThroughTheMap` 与 `ST01WhiteReedBackstageViewTests` 覆盖；静态名单移除 `ST01WhiteReedBackstageHost`、`ST01WhiteReedBackstageSession` 两项。Unity ORK P0 尚未运行，以候选 PR 的同 SHA 结果为准。镜湾第二次相遇仍不可达，见 [ST01-WINDOW-001](#st01-window-001--st-01-第一次相遇的时段与镜湾入口2026-12-13)。
 - 防回归。`tools/refactor/reachability.py --check tools/refactor/unreachable_allowlist.txt` 与 `tools/refactor/test_reachability.py`（`Repo rules` 工作流的工具测试会运行）把最初的 272 项列为只减不增的名单：新增不可达的运行时文件或类型会失败，接线后仍留在名单上的条目也会失败。分析按名字匹配（注释不算，字符串字面量算），宁可漏报，不误报；通过反射按拼接字符串找类型的情况检测不到，目前运行时代码没有这种用法。
 - 待验证。该入口只覆盖第一则告示之后、M09 登桌之前。其他区域、角色线、后续主线和特效仍需逐条检查实际入口。静态可达性与自动往返无法证明地图好玩，也无法判断这段路是否打断主线节奏。
 
@@ -199,3 +200,11 @@
 - 证据。[运行 49039707609](https://github.com/jinze909/rpg/actions/runs/49039707609/job/150848345659) 有 32 项失败，涉及直接写入结案的准备数据、遗漏的对话与确认步骤、新旧签名兼容。回归覆盖两种既有结案存档从账册到 M12 林素回声、M16 陈砚来信的连续流程，并检查延期重开和审批不全时禁止结案。
 - 遗留。当前仓库尚无林素/秋娘对具体登记方案作出独立答复的实际场景，也尚无伊蕾/韩峤为 RC-01 出具核定的实际交互。事实 API 已提供，未获得这些真实答复前，两种身份变更会安全停在待办状态；不得由玩家或默认值代填。
 - 下一步。接入两家独立答复与官署核定的实际剧情交互，验证玩家可以带着待办离开、取得答复并返回渡口核验。
+
+## ST01-WINDOW-001 · ST-01 第一次相遇的时段与镜湾入口（2026-12-13）
+
+- 类型与状态。剧情时段出入，已知；镜湾入口未接。
+- 时段。场景稿把 ST-01 白苇后台放在 M02 时段；M02 还没有可走的战役地图，实现改用现有地图的同一窗口：M08 清晨告示之后、M09 登桌之前（与 RC-01 渡口相同，`stage == M09BerthTable` 且航次到港序号不变）。这条线会因此晚于场景稿的时段出现，柳翎离团的时间点与主线的相对顺序未经剧情复核。
+- 镜湾。第二次相遇（`ST01JingwanTheater`）仍然不可达：运行时没有任何地方对镜湾调用 `TryOpenRegionalStory`，`AtJingwanTheater` 等上下文仍为默认的 `false`。白苇已记下的脱身方式只有到镜湾接通后才会被读到。
+- 占位美术。路上的柳翎、柳蔓、阿芍借用现有 NPC 精灵（瑟兰送信人、姜婶、矿工家庭卖盐人），戏台用临潮图集的 `stage`、戏服架用 `stall_red_cloth`，均为 `PLACEHOLDER`，`ART_REVIEW_REQUIRED`；缺专门的巡演戏台与三人精灵。三人在路上是固定位置的占位精灵，因此“在场”实际等于玩家站在戏班后门这一站。
+- 下一步。地图能走到 M02 时段时把入口移过去或经剧情裁决保留现窗口；接入镜湾剧院入口；替换占位精灵并复核截图。
