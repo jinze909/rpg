@@ -23,6 +23,9 @@ namespace Rpg.Runtime
         private readonly RC01ChenYanSession session;
         private Action<RC01ChenYanOutcome> onOutcomeSubmitted;
         private Action onDeferred;
+        private Func<RC01RegistrationPrompt> registrationPrompt;
+        private Func<RC01Household, bool, bool> recordHouseholdConsent;
+        private Func<RC01Registrar, bool> recordAuthorityApproval;
         private bool submitting;
         private bool disposed;
         private RpgDialoguePager pager;
@@ -52,19 +55,32 @@ namespace Rpg.Runtime
         public Button ConfirmChenYanButton => choiceButtons[0];
         public Button RecheckRegistrationButton => choiceButtons[0];
         public Button DeferButton => choiceButtons[1];
+        public Button RegistrationAgreeButton => choiceButtons[0];
+        public Button RegistrationDeclineButton => choiceButtons[1];
+        public Button RegistrationDeferButton => choiceButtons[2];
+        public Button RegistrarYiLeiButton => choiceButtons[0];
+        public Button RegistrarHanQiaoButton => choiceButtons[1];
+        public RC01RegistrationPrompt CurrentRegistrationPrompt =>
+            registrationPrompt != null ? registrationPrompt() : RC01RegistrationPrompt.Unavailable;
         public bool IsDisposed => disposed || CanvasDestroyed();
 
         public RC01ChenYanView(
             Transform parent,
             RC01ChenYanSession session,
             Action<RC01ChenYanOutcome> onOutcomeSubmitted,
-            Action onDeferred = null)
+            Action onDeferred = null,
+            Func<RC01RegistrationPrompt> registrationPrompt = null,
+            Func<RC01Household, bool, bool> recordHouseholdConsent = null,
+            Func<RC01Registrar, bool> recordAuthorityApproval = null)
         {
             if (parent == null) throw new ArgumentNullException(nameof(parent));
             this.session = session ?? throw new ArgumentNullException(nameof(session));
             this.onOutcomeSubmitted = onOutcomeSubmitted ??
                 throw new ArgumentNullException(nameof(onOutcomeSubmitted));
             this.onDeferred = onDeferred;
+            this.registrationPrompt = registrationPrompt;
+            this.recordHouseholdConsent = recordHouseholdConsent;
+            this.recordAuthorityApproval = recordAuthorityApproval;
 
             canvasObject = RpgUiTheme.CreateScreenCanvas(parent, "RC01 chen yan canvas", 145).gameObject;
 
@@ -266,10 +282,7 @@ namespace Rpg.Runtime
                     break;
 
                 case RC01InvestigationStage.AwaitingRegistration:
-                    heading.text = Copy("rc01.chen_yan.title.on_hold", zh);
-                    body.text = Copy("rc01.chen_yan.on_hold.body", zh);
-                    ShowChoice(0, Copy("rc01.chen_yan.choice.check_again", zh), !submitting);
-                    ShowChoice(1, Copy("rc01.chen_yan.choice.come_back_later", zh), !submitting);
+                    RefreshRegistrationPrompt(zh);
                     FocusFirstInteractable();
                     break;
 
@@ -338,6 +351,57 @@ namespace Rpg.Runtime
 
         private static string Copy(string key, bool chinese) =>
             RpgUiLocalization.Get(key, chinese ? RpgUiLocalization.Chinese : RpgUiLocalization.English);
+
+        private void RefreshRegistrationPrompt(bool zh)
+        {
+            heading.text = Copy("rc01.chen_yan.title.on_hold", zh);
+            if (registrationPrompt == null || recordHouseholdConsent == null ||
+                recordAuthorityApproval == null)
+            {
+                body.text = Copy("rc01.chen_yan.on_hold.body", zh);
+                ShowChoice(0, Copy("rc01.chen_yan.choice.check_again", zh), !submitting);
+                ShowChoice(1, Copy("rc01.chen_yan.choice.come_back_later", zh), !submitting);
+                return;
+            }
+
+            string selectedPath = session.SelectedOutcome == RC01ChenYanOutcome.RestoreLivingName
+                ? Copy("rc01.chen_yan.consent.path.restore", zh)
+                : Copy("rc01.chen_yan.consent.path.new_name", zh);
+            switch (registrationPrompt())
+            {
+                case RC01RegistrationPrompt.LinSuConsent:
+                    body.text = string.Format(Copy("rc01.chen_yan.registration.lin_su.body", zh), selectedPath);
+                    ShowChoice(0, Copy("rc01.chen_yan.choice.agrees", zh), !submitting);
+                    ShowChoice(1, Copy("rc01.chen_yan.choice.decline", zh), !submitting);
+                    ShowChoice(2, Copy("rc01.chen_yan.choice.come_back_later", zh), !submitting);
+                    break;
+                case RC01RegistrationPrompt.QiuniangConsent:
+                    body.text = string.Format(Copy("rc01.chen_yan.registration.qiuniang.body", zh), selectedPath);
+                    ShowChoice(0, Copy("rc01.chen_yan.choice.agrees", zh), !submitting);
+                    ShowChoice(1, Copy("rc01.chen_yan.choice.decline", zh), !submitting);
+                    ShowChoice(2, Copy("rc01.chen_yan.choice.come_back_later", zh), !submitting);
+                    break;
+                case RC01RegistrationPrompt.AuthorityApproval:
+                    body.text = string.Format(Copy("rc01.chen_yan.registration.authority.body", zh), selectedPath);
+                    ShowChoice(0, Copy("rc01.chen_yan.choice.authority.yi_lei", zh), !submitting);
+                    ShowChoice(1, Copy("rc01.chen_yan.choice.authority.han_qiao", zh), !submitting);
+                    ShowChoice(2, Copy("rc01.chen_yan.choice.come_back_later", zh), !submitting);
+                    break;
+                case RC01RegistrationPrompt.Refused:
+                    body.text = Copy("rc01.chen_yan.registration.refused.body", zh);
+                    ShowChoice(2, Copy("rc01.chen_yan.choice.come_back_later", zh), !submitting);
+                    break;
+                case RC01RegistrationPrompt.Approved:
+                    body.text = Copy("rc01.chen_yan.registration.approved.body", zh);
+                    ShowChoice(0, Copy("rc01.chen_yan.choice.check_again", zh), !submitting);
+                    ShowChoice(1, Copy("rc01.chen_yan.choice.come_back_later", zh), !submitting);
+                    break;
+                default:
+                    body.text = Copy("rc01.chen_yan.on_hold.body", zh);
+                    ShowChoice(1, Copy("rc01.chen_yan.choice.come_back_later", zh), !submitting);
+                    break;
+            }
+        }
 
         private void ShowChoice(int index, string text, bool interactable = true)
         {
@@ -417,10 +481,48 @@ namespace Rpg.Runtime
                     break;
 
                 case RC01InvestigationStage.AwaitingRegistration:
-                    if (index == 0)
-                        SubmitSelectedOutcome();
-                    else if (index == 1)
-                        onDeferred?.Invoke();
+                    HandleRegistrationChoice(index);
+                    break;
+            }
+        }
+
+        private void HandleRegistrationChoice(int index)
+        {
+            if (registrationPrompt == null || recordHouseholdConsent == null ||
+                recordAuthorityApproval == null)
+            {
+                if (index == 0) SubmitSelectedOutcome();
+                else if (index == 1) onDeferred?.Invoke();
+                return;
+            }
+
+            switch (registrationPrompt())
+            {
+                case RC01RegistrationPrompt.LinSuConsent:
+                    if (index == 0) recordHouseholdConsent(RC01Household.LinSu, true);
+                    else if (index == 1) recordHouseholdConsent(RC01Household.LinSu, false);
+                    else if (index == 2) onDeferred?.Invoke();
+                    if (!disposed) Refresh();
+                    break;
+                case RC01RegistrationPrompt.QiuniangConsent:
+                    if (index == 0) recordHouseholdConsent(RC01Household.Qiuniang, true);
+                    else if (index == 1) recordHouseholdConsent(RC01Household.Qiuniang, false);
+                    else if (index == 2) onDeferred?.Invoke();
+                    if (!disposed) Refresh();
+                    break;
+                case RC01RegistrationPrompt.AuthorityApproval:
+                    if (index == 0) recordAuthorityApproval(RC01Registrar.YiLei);
+                    else if (index == 1) recordAuthorityApproval(RC01Registrar.HanQiao);
+                    else if (index == 2) onDeferred?.Invoke();
+                    if (!disposed) Refresh();
+                    break;
+                case RC01RegistrationPrompt.Approved:
+                    if (index == 0) SubmitSelectedOutcome();
+                    else if (index == 1) onDeferred?.Invoke();
+                    break;
+                case RC01RegistrationPrompt.Refused:
+                case RC01RegistrationPrompt.Unavailable:
+                    if (index == 1 || index == 2) onDeferred?.Invoke();
                     break;
             }
         }
@@ -474,6 +576,9 @@ namespace Rpg.Runtime
             LeaveAfterReading = null;
             onOutcomeSubmitted = null;
             onDeferred = null;
+            registrationPrompt = null;
+            recordHouseholdConsent = null;
+            recordAuthorityApproval = null;
             RpgUiLocalization.Changed -= Refresh;
             for (int i = 0; i < choiceButtons.Length; i++)
             {

@@ -10682,6 +10682,38 @@ MonoBehaviour:
     m_Localized: "The shipwright has quoted the fee for two extra narrow berths. Shen Li has gone her own way on this route, so you must settle the repair bill yourself. Press Continue to accept the quoted fee."
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955270004
+    m_Localized: "Lin Su has heard what {0} would change: her remarriage, the pension, and Chen Wan's betrothal are all at stake. Only she can answer whether she consents."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270005
+    m_Localized: "Qiuniang has heard what {0} would mean for her and A-He. Their marriage and A-He's household registration must not be decided for them. Only she can answer whether she consents."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270006
+    m_Localized: "Both households have independently agreed to {0}. The change is not registered until Yi Lei or Han Qiao issues the formal approval. Choose the registrar handling the case."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270007
+    m_Localized: "One household has not consented to this identity change. No registration is made; the roster entry stays as it is. You may leave and return to the ferry."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270008
+    m_Localized: "Both households and the registrar have agreed. The original roster entry can now be updated. Check again to commit the exact choice."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270009
+    m_Localized: "Does not agree"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270010
+    m_Localized: "Submit to Yi Lei for approval"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270011
+    m_Localized: "Submit to Han Qiao for approval"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

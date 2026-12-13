@@ -10679,6 +10679,38 @@ MonoBehaviour:
     m_Key: m09.shipwright_fee.body
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955270004
+    m_Key: rc01.chen_yan.registration.lin_su.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270005
+    m_Key: rc01.chen_yan.registration.qiuniang.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270006
+    m_Key: rc01.chen_yan.registration.authority.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270007
+    m_Key: rc01.chen_yan.registration.refused.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270008
+    m_Key: rc01.chen_yan.registration.approved.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270009
+    m_Key: rc01.chen_yan.choice.decline
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270010
+    m_Key: rc01.chen_yan.choice.authority.yi_lei
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270011
+    m_Key: rc01.chen_yan.choice.authority.han_qiao
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:
