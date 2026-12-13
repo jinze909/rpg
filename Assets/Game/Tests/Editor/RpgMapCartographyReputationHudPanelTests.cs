@@ -268,6 +268,8 @@ namespace Rpg.Tests.Editor
                     Assert.IsTrue(panel.IsVisible);
                     Assert.AreEqual(RpgWorldMapId.EchoWell, panel.SelectedMapId);
                     Assert.IsTrue(panel.HeaderText.Contains("当前所在"));
+                    Assert.IsTrue(panel.ReputationText.Contains("营地折扣"));
+                    Assert.IsFalse(panel.HeaderText.Contains("营地折扣"));
                     Assert.IsTrue(panel.SummaryText.Contains("综合堪舆度"));
                     Assert.IsTrue(panel.SummaryText.Contains("【堪舆里程碑】"));
                     Assert.IsTrue(panel.SummaryText.Contains("【四境声望总览】"));
@@ -341,6 +343,7 @@ namespace Rpg.Tests.Editor
                     var canvas = root.transform.Find("MapCartographyReputationHudPanel").GetComponent<Canvas>();
                     var modal = canvas.transform.Find("CartographyReputationModalBox").GetComponent<RectTransform>();
                     var header = modal.Find("HeaderLabel").GetComponent<UnityEngine.UI.Text>();
+                    var reputation = modal.Find("ReputationLabel").GetComponent<UnityEngine.UI.Text>();
                     var tabs = modal.Find("RegionTabs").GetComponent<RectTransform>();
                     var summary = modal.Find("SummaryLabel").GetComponent<UnityEngine.UI.Text>();
                     var rows = modal.Find("DistrictAndMilestoneRows").GetComponent<RectTransform>();
@@ -353,12 +356,12 @@ namespace Rpg.Tests.Editor
                         Assert.DoesNotThrow(() => panel.LayoutForViewportAspect(invalid));
                         Assert.AreEqual(new Vector2(920f, 1520f), modal.sizeDelta);
                     }
-                    AssertPortraitCartographyLayout(canvas, modal, header, tabs, summary, rows);
+                    AssertPortraitCartographyLayout(canvas, modal, header, reputation, tabs, summary, rows);
                     RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "map-cartography-portrait-current", 320, 800);
 
                     // Switch region tab while in portrait mode and verify rows stay in portrait metrics.
                     Assert.IsTrue(panel.TrySelectRegion(RpgWorldMapId.RedSaltHarbor));
-                    AssertPortraitCartographyLayout(canvas, modal, header, tabs, summary, rows);
+                    AssertPortraitCartographyLayout(canvas, modal, header, reputation, tabs, summary, rows);
                     RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "map-cartography-portrait-remote", 320, 800);
 
                     // Restore 16:9 legacy layout and verify exact legacy metrics.
@@ -385,13 +388,14 @@ namespace Rpg.Tests.Editor
             Canvas canvas,
             RectTransform modal,
             UnityEngine.UI.Text header,
+            UnityEngine.UI.Text reputation,
             RectTransform tabs,
             UnityEngine.UI.Text summary,
             RectTransform rows)
         {
             Canvas.ForceUpdateCanvases();
             Rect modalRect = modal.rect;
-            var regions = new[] { header.rectTransform, tabs, summary.rectTransform, rows };
+            var regions = new[] { header.rectTransform, reputation.rectTransform, tabs, summary.rectTransform, rows };
             var bounds = new Bounds[regions.Length];
             for (int i = 0; i < regions.Length; i++)
             {
