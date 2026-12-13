@@ -35,6 +35,7 @@ namespace Rpg.Runtime
 
         private string narrationCopyKey;
         private string narrationArgumentKey;
+        private string localizedNarrationPlate;
 
         // Keep the authored beat, not its last translation. Refreshing it
         // must never choose a reply, play a sound or write story progress.
@@ -49,6 +50,14 @@ namespace Rpg.Runtime
         {
             if (narration == null || narrationCopyKey == null)
                 return;
+            // The pager recognizes a changed scene label and keeps the
+            // explicit speaker for the current page. Do this once per locale.
+            string plateCopy = Copy("s00.speaker_plate");
+            if (speakerName != null && localizedNarrationPlate != plateCopy)
+            {
+                localizedNarrationPlate = plateCopy;
+                speakerName.text = plateCopy;
+            }
             narration.text = narrationArgumentKey == null
                 ? Copy(narrationCopyKey)
                 : CopyFormat(narrationCopyKey, Copy(narrationArgumentKey));

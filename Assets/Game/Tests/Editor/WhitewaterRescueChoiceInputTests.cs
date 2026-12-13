@@ -748,6 +748,10 @@ namespace Rpg.Tests.Editor
                 Assert.That(skip.gameObject.activeInHierarchy, Is.True);
                 Assert.That(stage.Pager.PageIndex, Is.Zero);
                 Assert.That(stage.Pager.CurrentPage, Does.StartWith("夜。"));
+                Assert.That(stage.Pager.CurrentSpeaker, Is.Null);
+                Assert.That(stage.Pager.Nameplate.text,
+                    Is.EqualTo(RpgUiLocalization.Get("s00.speaker_plate", RpgUiLocalization.Chinese)),
+                    "The live narration nameplate must not stay in English.");
                 CaptureReplayCornerControls(stage, "zh");
                 RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                 yield return null;
@@ -756,6 +760,10 @@ namespace Rpg.Tests.Editor
                 stage.Pager.RevealPage();
                 Assert.That(stage.Pager.PageIndex, Is.Zero);
                 Assert.That(stage.Pager.PageText.text, Does.StartWith("Night."));
+                Assert.That(stage.Pager.CurrentSpeaker, Is.Null);
+                Assert.That(stage.Pager.Nameplate.text,
+                    Is.EqualTo(RpgUiLocalization.Get("s00.speaker_plate", RpgUiLocalization.English)),
+                    "Returning to English must update the same live nameplate.");
                 Assert.That(label.text, Is.EqualTo("Skip to Memorial Day"));
                 Assert.That(stage.Phase, Is.Zero,
                     "The replay skip is available before the player starts the roll call.");
