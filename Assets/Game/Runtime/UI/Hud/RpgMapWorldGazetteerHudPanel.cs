@@ -22,11 +22,11 @@ namespace Rpg.Runtime
     /// </summary>
     public sealed class RpgMapWorldGazetteerHudPanel : IDisposable
     {
-        private const int DesktopSearchPageSize = 12;
+        private const int DesktopSearchPageSize = 6;
         private const int PhoneSearchPageSize = 8;
         private const float NarrowPortraitAspectThreshold = 0.60f;
         private static readonly Vector2 LegacyOverviewModalSize = new Vector2(760f, 500f);
-        private static readonly Vector2 LegacySearchModalSize = new Vector2(760f, 552f);
+        private static readonly Vector2 LegacySearchModalSize = new Vector2(760f, 584f);
         private static readonly Vector2 NarrowPortraitModalSize = new Vector2(1220f, 2020f);
 
         private readonly RpgMapSceneBootstrapper _bootstrapper;
@@ -542,7 +542,7 @@ namespace Rpg.Runtime
                     SpawnInfoRow("GazetteerHit_" + i + "_" + h.Id, i, rowHeight, spacing,
                         rowTitleFontSize, rowDetailFontSize, title, detail, rowColor,
                         h.IsCompleted ? new Color(0.80f, 0.94f, 0.80f, 1f) : Color.white,
-                        compact: true);
+                        compact: _isNarrowPortraitLayout);
                 }
             }
         }
@@ -634,7 +634,7 @@ namespace Rpg.Runtime
                 _statusText.fontSize = 12;
 
                 SetAnchors(_rowsRect,
-                    new Vector2(0.04f, 0.16f),
+                    new Vector2(0.04f, searching ? 0.185f : 0.16f),
                     new Vector2(0.96f, searching ? 0.66f : 0.71f));
 
                 SetAnchors(_searchPagerRect, new Vector2(0.04f, 0.143f), new Vector2(0.96f, 0.178f));
@@ -686,9 +686,10 @@ namespace Rpg.Runtime
                 }
                 else
                 {
-                    rowHeight = 20f;
+                    // Six two-line cards fit inside the desktop search band.
+                    rowHeight = 44f;
                     spacing = 2f;
-                    titleFontSize = 12;
+                    titleFontSize = 14;
                     detailFontSize = 12;
                 }
             }
@@ -845,10 +846,15 @@ namespace Rpg.Runtime
             }
             else
             {
+                bool isDesktopSearch = _activeTab == RpgMapGazetteerHudTab.SearchResults && !_isNarrowPortraitLayout;
+                float titleBottom = isDesktopSearch ? 0.49f : 0.54f;
+                float titleTop = isDesktopSearch ? 0.99f : 0.96f;
+                float detailTop = isDesktopSearch ? 0.48f : 0.50f;
+
                 Text titleText = CreateText(
                     rowGo.transform,
                     "Label",
-                    new Vector2(0.02f, 0.54f), new Vector2(0.98f, 0.96f),
+                    new Vector2(0.02f, titleBottom), new Vector2(0.98f, titleTop),
                     _font, titleFontSize, TextAnchor.MiddleLeft,
                     titleColor);
                 titleText.fontStyle = FontStyle.Bold;
@@ -857,7 +863,7 @@ namespace Rpg.Runtime
                 Text detailText = CreateText(
                     rowGo.transform,
                     "Detail",
-                    new Vector2(0.02f, OverviewDetailBottomAnchor), new Vector2(0.98f, 0.50f),
+                    new Vector2(0.02f, OverviewDetailBottomAnchor), new Vector2(0.98f, detailTop),
                     _font, detailFontSize, TextAnchor.MiddleLeft,
                     new Color(0.84f, 0.89f, 0.94f, 1f));
                 detailText.text = detail;
@@ -941,20 +947,25 @@ namespace Rpg.Runtime
             TextAnchor alignment,
             Color color)
         {
-            var go = new GameObject(name, typeof(RectTransform), typeof(Text));
-            go.transform.SetParent(parent, false);
-            var rect = go.GetComponent<RectTransform>();
+            // Keep every Gazetteer label on the same shared UGUI factory as
+            // the Atlas and story panels, while preserving its fixed-size type.
+            Text text = RpgUiTheme.CreateLabel(parent, fontSize, Vector2.zero, Vector2.zero, color);
+            text.gameObject.name = name;
+            RectTransform rect = text.rectTransform;
             rect.anchorMin = anchorMin;
             rect.anchorMax = anchorMax;
             rect.offsetMin = Vector2.zero;
             rect.offsetMax = Vector2.zero;
-
-            var text = go.GetComponent<Text>();
             text.font = font;
             text.fontSize = fontSize;
             text.alignment = alignment;
             text.color = color;
             text.resizeTextForBestFit = false;
+            text.resizeTextMinSize = fontSize;
+            text.resizeTextMaxSize = fontSize;
+            text.horizontalOverflow = HorizontalWrapMode.Wrap;
+            text.verticalOverflow = VerticalWrapMode.Truncate;
+            text.raycastTarget = false;
             return text;
         }
 

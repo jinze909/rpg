@@ -55,9 +55,10 @@
 - 类型与状态。基础项审查。①②③④⑤⑧已修；⑥⑦仍待逐项复核。
 - 已修。① 英文界面原用系统 Arial（LegacyRuntime），与像素美术和中文的 Fusion Pixel 不一致；现在 `SoundwellUiLocalization.PresentationFont` / `SoundwellView.AddLabel` 对中英文都用同一像素字体（字体已核对含全部拉丁字形）。② Fusion Pixel（OFL 1.1）原无随附许可文本；已加 [许可](../docs/licenses/fusion-pixel-font-OFL.txt) 与 [第三方声明](../docs/licenses/THIRD_PARTY_NOTICES.md)。③ 窗口现可调整大小。保留 Unity 公司名、产品名与 Windows Store 包标识，避免已有存档和玩家偏好被转到新路径；游戏内继续显示《归来 / RETURN》。④ `RpgStoryPauseView` 提供继续 / 语言 / 音效 / 文字速度 / 对话记录 / 返回标题并确认，已接入 S00、开场连续流程、M04 码头核验、M05 与 M06。⑧ #2100（`f435870b`）让 Linux/Windows 独立构建在 `ThirdPartyNotices/` 随附第三方声明与 Fusion Pixel OFL；ORK/Makinom 再分发许可仍见 ENG-003。
 - 已修（2026-12-12）。⑤ M03/M04 原“米色整屏纸片卡”与就地深色面板不一致的问题，经同 SHA Unity ORK P0 画面复核已关闭。候选 `10535803d5bbaa741441384966ddfe094835e0fc` 的 [Run #8013](https://github.com/jinze909/rpg/actions/runs/48978545745) 通过；已查看 `m03-confession-card-roomy-en.png`、`m04-dock-preflight-legacy-layout-en.png`、`m04-roster-legacy-layout-en.png` 与 `m04-roster-dark-readiness-en.png`，正文面板均为深色，不再是米色整屏卡。M04 roster 另有测试断言底板使用 `RpgUiTheme.DialogueBoxColor`；本次补充 `M04DockPreflightViewTests.DockPreflightUsesDarkDialogueBackingInsteadOfPaperCard`，防止码头核验退回不透明纸片卡。
-- 剩余。⑥ world-map 系列面板仍自建 Text 与字体，呈表格式文字墙。⑦ Soundwell 试炼竖屏下地图缩得过小、右侧按钮列压住地图；虽已有多项控件修复，仍缺当前同 SHA 的逐张截图结论。
+- 剩余。⑥ 部分修复（候选 `codex/pending/gazetteer-search-cards`，2026-12-13）：四境风物总录的检索结果从单行紧凑表格改为桌面双行卡片（6 项/页，标题 14px、详情 12px），面板文字统一经 `RpgUiTheme.CreateLabel`；竖屏 8 项/页的现有紧凑布局保持。其他世界地图面板仍待逐项复核与统一。⑦ Soundwell 试炼竖屏下地图缩得过小、右侧按钮列压住地图；虽已有多项控件修复，仍缺当前同 SHA 的逐张截图结论。
 - 后续（2026-12-12）。④ 的暂停菜单接入范围与既有回归保持不变。⑦ 需检查竖屏实际 GameView，确认地图、按钮列和文字不互相遮挡；⑥ 需先检查当前玩家流程可达的世界地图界面，再拆成独立修复。
-- 下一行动。实现：⑥、⑦ 分别取当前截图并定位具体视图后独立修复。验证：每项使用同 SHA Unity ORK P0 与截图检查；未检查的分辨率或未接入玩家流程的视图不标为通过。
+- 下一行动。⑥ 继续检查玩家流程可达的 Atlas 与其他世界地图面板，逐个拆成独立修复；本候选需同 SHA Unity ORK P0 通过并人工查看桌面搜索首/末页及竖屏截图。⑦ 先取当前 Soundwell 试炼竖屏截图，再决定是否调整；未检查的分辨率或未接入玩家流程的视图不标为通过。
+
 ## WORLD-001
 
 - 类型与状态。M02 临潮就地演出的地标取景断言已合入（#2077，dev `798430410bfcb8b8430bf47f3157f76139db4ca3`；最终候选 `d9bc92dc87d65cd538e2c6061ddcd72a7ebc3573` 的 [Run 47740743447](https://github.com/jinze909/rpg/actions/runs/47740743447) 通过）。截图逐张检查已完成，见下方复核记录。
@@ -66,14 +67,6 @@
 - 已合入。#2077 在 M02 全流程测试中加入门格与实际建筑 SpriteRenderer 的视口、屏幕边界及对话框/名牌/选项栏避让检查；覆盖港务署、渡口仓库、档案室、前厅、祁雀货栈，以及已有的 16:9、4:3、9:20、21:9 取景条件。取景断言以 M02 立面 `house_c`（57, 34）为港务署建筑。⑥ 由此关闭。
 - 截图复核（2026-12-12，Run 47740743447，artifact 16027555200）。18 张 `m02-*-on-location*.png` 已逐张查看；16:9、4:3、9:20、21:9 下会谈门、建筑与主要人物均在画面内，对话文字没有溢出面板。三张未读页截图仍显示空的右侧选择栏底板，单独记为 WORLD-002。
 - 下一行动。WORLD-001 的地标取景复核完成；空选择栏按 WORLD-002 修复与验收。
-
-## WORLD-002 · M02 对话尚未读完时空选择栏遮住临潮背景（2026-12-12）
-
-- 类型与状态。由原生 Unity 截图确认；修复候选 `codex/pending/m02-hide-empty-choice-columns`，同 SHA 验收待完成。
-- 证据。Run 47740743447 的 artifact 16027555200 中，`m02-bridge-keeper-on-location.png`、`m02-walk-to-ferry-warehouse-on-location.png`、`m02-walk-to-front-hall-on-location.png` 在仍有未读页时显示空的右侧选择栏底板；按钮本身隐藏，底板仍遮住场景。旧实现只将 `CanvasGroup.alpha` 设为 0，实际 GameView 截图仍显示底板。
-- 修复候选。`M02BridgeInquiryView.LayoutClueColumn` 与 `M02MissingReturnView.LayoutRequestColumn` 改为仅在存在可用选择且 pager 没有未读页时激活整个底板；其余时候停用底板 GameObject。`M02OnLocationTests` 改为断言底板在未读页时层级停用、读完后重新激活。
-- 验证。候选尚待同 SHA Repo rules 与 Unity ORK P0；旧 Run 47740743447 仅是缺陷截图证据，不是修复验收。
-- 下一行动。完成候选同 SHA 的 Repo rules 与 Unity ORK P0；若 dev 前进，按 AGENTS.md 合并 dev 并重新验证。
 
 ## DISPLAY-001 · 不同屏幕比例的适配与夜间灯光（2026-12-03）
 
@@ -136,7 +129,7 @@
 
 - 类型与状态。剧情实现，部分修复。[PR #2361](https://github.com/jinze909/rpg/pull/2361) 实现了 `docs/narrative/SCENE_SCRIPT_M07.md` 第四节“回航：船舵榫与三类名册”，合入 `8bf334e6b56f9ea8e97294823a75d68ce94501d9`；候选 `7bde5c86e58940cb28d4b0e57f89e63c5e9966e8` 的 Unity ORK P0 [Run 48708312797](https://github.com/jinze909/rpg/actions/runs/48708312797) 同 SHA 通过。下列遗留项未做。
 - 已做。码头点名确认后 M07 记录照旧立即写入，面板不再关闭，转入新阶段 `M07ExtractionStage.ReturnVoyage`：四页只能前进的回航（起航、舵榫、午后的雾、名册），中英文齐全；剧本第三节幕末与第四节的台词逐字保留（说话行加引号以便名牌显示）。舵榫一页按已存的 `TaoJiRescued` 分支：她被接出时播放修舵榫、三遍“家里缺个会修东西的人”与和沈砾的四句，否则由船工敲回舵榫、不出现她的台词；阿鸢的弦声只在 M05 靠岸记录可读时出现；名册一页按实际记录写离岛人数、停机线另记的五百人与梁伯三种结果（留下 / 本人点头上船 / 沈砾写的“本人不愿，被强带”），不提易达。名册合上时写入新键 `rpg.story.m07.return-voyage`（`M07ExtractionFacts.ReturnVoyageKey`：0 未回航，1 回航时陶霁不在，2 陶霁在舵边；2 只在点名接出她时有效），重试幂等、换了航次不写；两处新航次重置（`ReturnStoryLedger.TryResetAllDownstreamVoyageFacts`、`ReturnOpeningContinuation.TryResetPreviousOutboundFacts`）经 `M07ExtractionFacts.TryResetForNewVoyage` 清除它，孤立的该键算作 M07 残留。回航期间 M06 矿营地图与主角隐藏（不销毁），面板上方的空白区显示 FogSea 海面卡（`FogSeaStage.ShowAmbient`，无听雾会话；第一、二、四页无雾，第三页雾 0.5），名册合上后才释放矿营并进入 M08；暂停照常可用。`survivor_taoji` 仍在点名确认时写入，剧本该行改为“点名确认、跳板收起时记”。 ST06 开线现由 `ST06TaoJiHomecomingHost.TryOpen` 经 `ST06TaoJiHomecomingSession.TryCreateFromSavedFacts` 强制要求 `M07ExtractionFacts.ReturnVoyageKey == 2`（陶霁在舵边）；键 `0`（未回航）与键 `1`（回航时陶霁不在）均拒绝开线，`ST06TaoJiHomecomingFacts.IsValidRecord` 在结算时再次校验。EditMode `M07AndST06TornCommitLockTests` 新增键 `0/1/2` 与 Host.TryOpen 回归覆盖。
-- 遗留。① 已由候选 `codex/pending/title-continue-after-m07` 处理（见下条 TITLE-CONTINUE-001）：回航中途退出后，标题“继续”从回航第一页（起航）重开；旧存档（有 M07 记录、没有回航键，哪怕已过 M08）也先补播一次回航；`ReturnMidgameFlowHost.EvaluateNextRequiredStage` 在回航键为 0 或不可读时返回 None，M08 等回航名册合上才开。② 剧本“回航时还要看她上的是哪条船”的分船舱位没有建模（全员视为同一班船）；无人候船台词现按 M04/M05 已验证的泊位缺口控制：仅当 M04 计划首批人数大于 M05 实际可用救援泊位时，起航页才显示岸边候船与“下一班我来接”，名册页也只在此条件下列出候船者；无缺口或容量未知的预览不作承诺（本候选待 Unity ORK P0 验收）。③ 旧版 M06 营救计划存档（没有逐封送信记录）里陶霁不会到场，也就没有她修舵榫的一页，与现有点名一致。④ 剧本出入（creative-director 标出，未改）：鲁斯的四种结局与剧本的优先行动不完全对应；强带梁伯时，剧本第 132 行沈砾当面阻拦、在名字旁写“本人不愿，被强带”的那一幕没有播出，名册页只留下这行字。当前代码已包含并由 `M07RollCallChoiceAndRosterTests` 覆盖：易达可按路线循环选择带走 / 交监察 / 不带（非监察路线不提供交接）；欧林会被点名；只有回到跳板的陶霁才会被点名。 另有两处剧本出入：剧本第 304 行的无人候船条件已按 M04/M05 验证泊位缺口在候选中实现（待同 SHA Unity ORK P0）；强带梁伯时，剧本第 132 行沈砾当面阻拦、在名字旁写“本人不愿，被强带”的那一幕没有播出，名册页只留下这行字。
+- 遗留。① 已由候选 `codex/pending/title-continue-after-m07` 处理（见下条 TITLE-CONTINUE-001）：回航中途退出后，标题“继续”从回航第一页（起航）重开；旧存档（有 M07 记录、没有回航键，哪怕已过 M08）也先补播一次回航；`ReturnMidgameFlowHost.EvaluateNextRequiredStage` 在回航键为 0 或不可读时返回 None，M08 等回航名册合上才开。② 剧本“回航时还要看她上的是哪条船”的分船舱位没有建模（全员视为同一班船）；无人候船台词现按 M04/M05 已验证的泊位缺口控制：仅当 M04 计划首批人数大于 M05 实际可用救援泊位时，起航页才显示岸边候船与“下一班我来接”，名册页也只在此条件下列出候船者；无缺口或容量未知的预览不作承诺（本候选待 Unity ORK P0 验收）。③ 旧版 M06 营救计划存档（没有逐封送信记录）里陶霁不会到场，也就没有她修舵榫的一页，与现有点名一致。④ 剧本出入（creative-director 标出，未改）：鲁斯的四种结局与剧本的优先行动不完全对应。强带梁伯分支已在 `M07ExtractionNightView` 中实现：沈砾当面拦阻；玩家再次坚持后，船工架梁伯上船，沈砾写下“本人不愿，被强带”，梁伯此后不再同主角说话。中英文 EditMode 回归 `M07RollCallChoiceAndRosterTests.ForcedLiangChoiceShowsShenLiObjectionAndResultInBothLanguages` 覆盖退让不提交、坚持后的结果展示，以及结果展示完成后才提交。
 - 证据。EditMode `M07ReturnVoyageTests`（阶段顺序与记录先于回航写入、逐字台词对照剧本、舵榫与阿鸢分支、名册三种梁伯与停机线、无人候船与泊位短缺的中英条件分支及未知预览不作承诺、回航键幂等/换航次/失败重试、重置与孤立键、矿营隐藏与海面雾度、每页暂停、中途退出、海面卡在 960×540 与 320×800 等比例下不压底部面板）及相关 M06/M07 测试已更新；码头走查 `[UnityTest]` `M04PreflightCastOffHandoffTests`（CI 只跑 EditMode 平台） 新增 `m07-return-voyage-rudder.png`（已列入 `tools/collect_unity_p0.py` 的必需帧），EditMode 另出 `m07-return-voyage-p2-taoji-{zh,en}`、`m07-return-voyage-p2-taoji-portrait-{zh,en}`、`m07-return-voyage-p4-zh`。Unity ORK P0 在 f1236299 上通过；横屏中英 P2、P4 与竖屏 320×800 P2 截图已人工查看：雾海卡片与底部面板不重叠，无重复标题；竖屏正文字号偏小、卡片上方留白较多，待竖屏可读性统一调整时处理。收集脚本只把 `m07-return-voyage-rudder.png` 列为必需帧，其余五张 EditMode 截图会发布但不强制检查（与 `m07-rus-portrait-*` 等现有做法一致）。
 - 下一步。ST06 键 0/1/2 开线门槛的 EditMode 回归已随上述同 SHA P0 通过。M07 回航截图的人工复核记录停在 `f1236299`，最终合入 SHA 的截图未重新逐张查看。同 SHA P0 通过后，补最终候选截图复核；随后处理仍未建模的分船舱位。
 

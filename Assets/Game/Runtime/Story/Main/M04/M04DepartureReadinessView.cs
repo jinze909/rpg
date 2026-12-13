@@ -211,14 +211,14 @@ namespace Rpg.Runtime
             bool zh = RpgUiLocalization.Language == RpgUiLocalization.Chinese;
             Font font = RpgUiLocalization.ResolveUiTextFont();
             heading.font = details.font = confirmLabel.font = backLabel.font = font;
-            heading.text = zh ? "启航前 · 船位与接应核验" : "BEFORE DEPARTURE · VOYAGE CHECK";
+            heading.text = RpgUiLocalization.Get("m04.departure.title");
             details.text = M04DepartureReadinessCopy.Describe(manifest, zh);
             if (pager != null)
                 pager.Sync();
             confirmLabel.text = manifest.DepartureConfirmed
-                ? (zh ? "准备已确认" : "Readiness confirmed")
-                : (zh ? "确认准备齐全" : "Confirm readiness");
-            backLabel.text = zh ? "返回准备" : "Return to preparations";
+                ? RpgUiLocalization.Get("m04.departure.action.confirmed")
+                : RpgUiLocalization.Get("m04.departure.action.confirm");
+            backLabel.text = RpgUiLocalization.Get("m04.departure.action.back");
             bool ready = manifest.Check().Length == 0;
             UpdateStatusIcon(ready);
             bool active = !delivered && !navigatingBack;
@@ -341,45 +341,44 @@ namespace Rpg.Runtime
 
     public static class M04DepartureReadinessCopy
     {
+        // M9: copy lives in tools/localization/strings/m04_departure_readiness.json and the saved
+        // "Rpg UI" tables. Callers pass the language so tests can read either one.
+        private static string Copy(string key, bool chinese) =>
+            RpgUiLocalization.Get(key, chinese ? RpgUiLocalization.Chinese : RpgUiLocalization.English);
+
         public static string Describe(M04DepartureManifest manifest, bool chinese)
         {
             if (manifest == null) throw new ArgumentNullException(nameof(manifest));
             var blockers = manifest.Check();
             var copy = new StringBuilder();
-            copy.Append(chinese ? "实际核对的铺位：" : "Verified berths: ");
-            copy.Append(manifest.AvailableBerths);
-            copy.Append(chinese ? "；计划预留的救援舱位：" : "; rescue berths to reserve: ");
-            copy.Append(manifest.ReturneesToBook);
-            copy.AppendLine();
+            copy.AppendLine(string.Format(Copy("m04.departure.berths", chinese),
+                manifest.AvailableBerths, manifest.ReturneesToBook));
             if (blockers.Length == 0)
             {
                 if (manifest.DepartureConfirmed)
-                    copy.AppendLine(chinese
-                        ? "本航次启航准备已经确认，账本合上了。缆还拴在桩上，船还没有离岸。"
-                        : "Departure readiness has been confirmed and the ledger is shut. The lines are still on the piles; the ship has not left the dock yet.");
+                    copy.AppendLine(Copy("m04.departure.ready.confirmed", chinese));
                 else
-                    copy.AppendLine(chinese
-                        ? "船和登岸的接应一格一格都对上了。可以合上账本，确认这份安排。"
-                        : "The ship and the landing arrangements tally, line by line. You may confirm this plan and close the ledger.");
+                    copy.AppendLine(Copy("m04.departure.ready.may_confirm", chinese));
                 // Report only verified supplies from the manifest; never
                 // invent a named ship, pilot or landing contact from a route.
-                copy.Append(chinese ? "船只：" : "Vessel: ").Append(DisplayVerifiedResource(manifest.ActualHull, chinese));
-                copy.Append(chinese ? "；领航：" : "; pilot: ").AppendLine(DisplayVerifiedResource(manifest.ConfirmedPilot, chinese));
-                copy.Append(chinese ? "船员：" : "Crew: ").Append(manifest.AssignedCrew);
-                copy.Append(chinese ? "；接驳：" : "; tender: ").AppendLine(DisplayVerifiedResource(manifest.ShallowTender, chinese));
-                copy.Append(chinese ? "登岸接应：" : "Landing receiver: ").AppendLine(DisplayVerifiedResource(manifest.LandingReceiver, chinese));
-                copy.AppendLine(chinese ? "吃水：已核查" : "Draft: checked");
+                copy.AppendLine(string.Format(Copy("m04.departure.ready.vessel_pilot", chinese),
+                    DisplayVerifiedResource(manifest.ActualHull, chinese),
+                    DisplayVerifiedResource(manifest.ConfirmedPilot, chinese)));
+                copy.AppendLine(string.Format(Copy("m04.departure.ready.crew_tender", chinese),
+                    manifest.AssignedCrew, DisplayVerifiedResource(manifest.ShallowTender, chinese)));
+                copy.AppendLine(string.Format(Copy("m04.departure.label.receiver", chinese),
+                    DisplayVerifiedResource(manifest.LandingReceiver, chinese)));
+                copy.AppendLine(Copy("m04.departure.ready.draft_checked", chinese));
                 // A chosen M03 route does not grant a permit by itself.
                 // Show only authorization actually verified for this vessel.
                 if (manifest.Route == M03VoyageChoice.HanQiaoOfficial ||
                     manifest.Route == M03VoyageChoice.MixedWithOfficial)
-                    copy.AppendLine(chinese ? "官署登记：已盖印" : "Official registration: stamped");
+                    copy.AppendLine(Copy("m04.departure.ready.official_stamped", chinese));
                 if (manifest.Route == M03VoyageChoice.LuJunEscort)
-                    copy.AppendLine(chinese ? "公开护航旗：已接受" : "Public escort flag: accepted");
+                    copy.AppendLine(Copy("m04.departure.ready.escort_flag_accepted", chinese));
                 return copy.ToString();
             }
-            copy.AppendLine(chinese ? "还不能开船。账上还有这几件没落实：" :
-                "You can't sail yet. These lines in the ledger aren't settled:");
+            copy.AppendLine(Copy("m04.departure.blocked.heading", chinese));
             foreach (M04DepartureBlocker issue in blockers)
             {
                 copy.Append("• ");
@@ -397,17 +396,17 @@ namespace Rpg.Runtime
                 !string.IsNullOrWhiteSpace(manifest.LandingReceiver);
             if (hasResources)
             {
-                copy.AppendLine(chinese ? "已经核实的准备：" : "Verified so far:");
+                copy.AppendLine(Copy("m04.departure.so_far.heading", chinese));
                 if (!string.IsNullOrWhiteSpace(manifest.ActualHull))
-                    copy.Append(chinese ? "船只：" : "Vessel: ").AppendLine(DisplayVerifiedResource(manifest.ActualHull, chinese));
+                    copy.AppendLine(string.Format(Copy("m04.departure.label.vessel", chinese), DisplayVerifiedResource(manifest.ActualHull, chinese)));
                 if (!string.IsNullOrWhiteSpace(manifest.ConfirmedPilot))
-                    copy.Append(chinese ? "领航：" : "Pilot: ").AppendLine(DisplayVerifiedResource(manifest.ConfirmedPilot, chinese));
+                    copy.AppendLine(string.Format(Copy("m04.departure.label.pilot", chinese), DisplayVerifiedResource(manifest.ConfirmedPilot, chinese)));
                 if (manifest.AssignedCrew > 0)
-                    copy.Append(chinese ? "船员：" : "Crew: ").AppendLine(manifest.AssignedCrew.ToString());
+                    copy.AppendLine(string.Format(Copy("m04.departure.label.crew", chinese), manifest.AssignedCrew));
                 if (!string.IsNullOrWhiteSpace(manifest.ShallowTender))
-                    copy.Append(chinese ? "接驳：" : "Tender: ").AppendLine(DisplayVerifiedResource(manifest.ShallowTender, chinese));
+                    copy.AppendLine(string.Format(Copy("m04.departure.label.tender", chinese), DisplayVerifiedResource(manifest.ShallowTender, chinese)));
                 if (!string.IsNullOrWhiteSpace(manifest.LandingReceiver))
-                    copy.Append(chinese ? "登岸接应：" : "Landing receiver: ").AppendLine(DisplayVerifiedResource(manifest.LandingReceiver, chinese));
+                    copy.AppendLine(string.Format(Copy("m04.departure.label.receiver", chinese), DisplayVerifiedResource(manifest.LandingReceiver, chinese)));
             }
             return copy.ToString();
         }
@@ -435,25 +434,25 @@ namespace Rpg.Runtime
             switch (issue)
             {
                 case M04DepartureBlocker.NoConfirmedHull:
-                    return chinese ? "尚无核实的船只" : "No confirmed vessel";
+                    return Copy("m04.departure.blocker.no_vessel", chinese);
                 case M04DepartureBlocker.NoConfirmedPilot:
-                    return chinese ? "缺少确认的领航人" : "No confirmed pilot";
+                    return Copy("m04.departure.blocker.no_pilot", chinese);
                 case M04DepartureBlocker.NoCrewAssigned:
-                    return chinese ? "尚未安排船员" : "No assigned crew";
+                    return Copy("m04.departure.blocker.no_crew", chinese);
                 case M04DepartureBlocker.UncheckedDraft:
-                    return chinese ? "尚未检查船只吃水" : "Draft has not been checked";
+                    return Copy("m04.departure.blocker.draft_unchecked", chinese);
                 case M04DepartureBlocker.NoShallowTender:
-                    return chinese ? "缺少浅滩接驳艇" : "No shallow-water tender";
+                    return Copy("m04.departure.blocker.no_tender", chinese);
                 case M04DepartureBlocker.NoLandingReceiver:
-                    return chinese ? "尚无指定登岸接应" : "No named landing receiver";
+                    return Copy("m04.departure.blocker.no_receiver", chinese);
                 case M04DepartureBlocker.NoRescueBerthPlan:
-                    return chinese ? "先确定本航次要预留的救援舱位" : "Plan how many berths to reserve for the rescue";
+                    return Copy("m04.departure.blocker.no_rescue_plan", chinese);
                 case M04DepartureBlocker.InsufficientBerths:
-                    return chinese ? "已核实铺位不足" : "Not enough verified berths";
+                    return Copy("m04.departure.blocker.not_enough_berths", chinese);
                 case M04DepartureBlocker.MissingOfficialStamp:
-                    return chinese ? "官方航路缺少有效的登记批准" : "Official passage lacks a valid stamp";
+                    return Copy("m04.departure.blocker.no_official_stamp", chinese);
                 case M04DepartureBlocker.UnacceptedEscortFlag:
-                    return chinese ? "陆钧的公开护航旗尚未确认" : "Lu Jun's public escort flag is not accepted";
+                    return Copy("m04.departure.blocker.no_escort_flag", chinese);
                 default:
                     throw new ArgumentOutOfRangeException(nameof(issue));
             }

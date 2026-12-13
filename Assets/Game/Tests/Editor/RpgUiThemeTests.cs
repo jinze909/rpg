@@ -368,5 +368,39 @@ namespace Rpg.Tests.Editor
                 UnityEngine.Object.DestroyImmediate(root);
             }
         }
+
+        [Test]
+        public void ApplyButtonRestingTintTargetsTheGraphicAndSeedsEachPaletteImmediately()
+        {
+            var root = new GameObject("UiTheme resting tint test", typeof(RectTransform));
+            try
+            {
+                var buttonObject = new GameObject("Resting tint button",
+                    typeof(RectTransform), typeof(CanvasRenderer), typeof(Image), typeof(Button));
+                buttonObject.transform.SetParent(root.transform, false);
+                Image image = buttonObject.GetComponent<Image>();
+                image.color = Color.white;
+                Button button = buttonObject.GetComponent<Button>();
+
+                ColorBlock first = RpgUiTheme.ButtonTint(new Color(0.12f, 0.16f, 0.20f, 1f));
+                button.colors = first;
+                RpgUiTheme.ApplyButtonRestingTint(button);
+                Assert.That(button.targetGraphic, Is.SameAs(image));
+                Assert.That(image.canvasRenderer.GetColor(),
+                    Is.EqualTo(first.normalColor * first.colorMultiplier));
+                Assert.That(image.color, Is.EqualTo(Color.white),
+                    "The white image base preserves the palette's tint and focus glow.");
+
+                ColorBlock second = RpgUiTheme.ButtonTint(new Color(0.22f, 0.18f, 0.12f, 0.9f));
+                button.colors = second;
+                RpgUiTheme.ApplyButtonRestingTint(button);
+                Assert.That(image.canvasRenderer.GetColor(),
+                    Is.EqualTo(second.normalColor * second.colorMultiplier));
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
     }
 }
