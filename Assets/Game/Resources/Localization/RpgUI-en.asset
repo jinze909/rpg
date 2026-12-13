@@ -5014,6 +5014,126 @@ MonoBehaviour:
     m_Localized: "ECHO VALLEY — THE EMPTIED MULE CART"
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955268583
+    m_Localized: "You send word to the shop. The bed is carried off as it came, and the haulage is on you.\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268584
+    m_Localized: "The doorframe comes off and the bed finally clears the stairs. Someone will have to fit the frame back.\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268585
+    m_Localized: "You fetch a carpenter from the corner. He walks around the bed twice, raps the boards and nods. The saw starts and the onlookers crowd in. By evening the bed is two benches, one at Yu He's door, one under Cheng Wu's window.\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268586
+    m_Localized: "Cheng Wu folds the letter and puts it away. He stays in Jingwan, and they live by the rules they set at supper: keys, visitors, the studio."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268587
+    m_Localized: "Cheng Wu reads the letter once more and looks up.\nCheng Wu: \"I'll go.\"\nYu He presses a key into his palm and says nothing."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268588
+    m_Localized: "JINGWAN — TWO DOORS"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268589
+    m_Localized: "He takes the survey job"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268590
+    m_Localized: "He stays in Jingwan"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268591
+    m_Localized: "As the supper winds down, Cheng Wu takes out a letter. Next season, a survey job out of town is asking for him.\nHe and Yu He go through it point by point: who minds the shop, where the keys live, when he comes back. You help them spell out what each one costs.\nIn the end it is Cheng Wu's to decide."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268592
+    m_Localized: "They decide to keep both doors and put a long table in the yard.\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268593
+    m_Localized: "They agree to try sharing one room and turn the other into a studio.\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268594
+    m_Localized: "JINGWAN — CHENG WU'S LETTER"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268595
+    m_Localized: "Share one; make one a studio"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268596
+    m_Localized: "Two doors and a yard table"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268597
+    m_Localized: "Yu He draws her well-meaning aunt aside and explains it herself: two rooms, two doors, nothing wrong with that; each of them has their own work. Her aunt keeps grumbling, but her face softens.\nCheng Wu calls his friends into the yard and says his piece to their faces. They laugh a while, and nobody mentions a way out again.\nYou ask the two of them only this: how will the keys be shared? Who watches the oven?\nYou bring the two of them to the long table and ask each to write down one thing they cannot give way on.\nYu He writes: nobody walks past the front of the oven. Cheng Wu writes: no fire near the drying rack.\nThe two slips lie side by side on the table. Neither speaks first; then one of them, nobody can say who, laughs.\nMoney, keys, time: they settle each in turn. What remains is how these two doors will open from now on."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268598
+    m_Localized: "JINGWAN — THE LONG TABLE"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268599
+    m_Localized: "Ask each for one hard line"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268600
+    m_Localized: "You rescue a sheet from beside the oven, its corner already singed. The drying rack goes to the far end of the yard, and the guests in the way step aside.\nSomeone asks you to judge between them. You don't take it up: it's their home, and the talking is theirs to do."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268601
+    m_Localized: "JINGWAN — SUPPER IN THE YARD"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268602
+    m_Localized: "Chase the maps; move the rack"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268603
+    m_Localized: "You try the lamps one by one for even light and glare, then crouch at the stone stall and run your fingers over each slab inch by inch. The priciest has a hidden crack underneath that even the stallholder missed. You trade him a bit of neighborhood news, and he lets you have a plain slab beside it for less.\nChoosing the gifts, you notice something: Yu He knows exactly what light Cheng Wu draws by, and he knows how long her loaves must cool. But they have never once discussed who minds the shop when he travels, or whether visitors may walk through the other's room.\nAt dusk the housewarming supper is laid out in the yard. A gust off the sea scatters the maps Cheng Wu has pegged out to dry; sheets spin through the air and land by the oven.\nCheng Wu: \"The drying rack can't sit this close to the oven! One spark and half a month of survey work is ash!\"\nYu He: \"And every time your visitors cut past my oven, am I supposed to stop minding my proofing box?\"\nThe guests hold their bowls and stare at one another."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268604
+    m_Localized: "JINGWAN — SUPPER IN THE YARD"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268605
+    m_Localized: "Try the lamps; feel the slabs"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268606
+    m_Localized: "In the afternoon each of them finds you separately and asks you to pick out a housewarming gift for the other at the flea market.\nYu He: \"Find him a lamp for drawing at night. Even light, nothing that glares.\"\nCheng Wu: \"Find me a stone slab, something her bread can cool on when it comes out.\"\nThe market is packed, the stalls jammed one against the next."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268607
+    m_Localized: "JINGWAN — THE FLEA MARKET"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268608
+    m_Localized: "Send it back; pay the haulage"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268609
+    m_Localized: "Get a carpenter: two benches"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268610
+    m_Localized: "Take the frame off; refit later"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268611
+    m_Localized: "A double bed wider than the door is wedged fast on the stairs. The bearers push from above and heave from below, and nothing moves. Guests with gifts crowd the foot of the stairs; their invitations differ by one number, Door 17 on one, Door 18 on the other.\nYu He the baker and Cheng Wu the draftsman have loved each other for years. They have just rented two small rooms off the same yard, one each. Their relatives and friends took the housewarming for a moving-in-together party and sent this bed unasked.\nYu He sighs beside her oven.\nYu He: \"My aunt insists two people sharing a life must share a room. But my flour sacks and his sea charts will never fit in one.\"\nCheng Wu: \"My friends joke I only want my own room to keep a way out. I need to tell them to their faces.\"\nThe bed slips another inch down the stairs. A shriek goes up from below."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268612
+    m_Localized: "JINGWAN — THE BED STUCK ON THE STAIRS"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

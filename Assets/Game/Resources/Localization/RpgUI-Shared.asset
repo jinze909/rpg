@@ -5011,6 +5011,126 @@ MonoBehaviour:
     m_Key: st04.echo_valley.title.mule_cart
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955268583
+    m_Key: st05.two_doors.bed.returned
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268584
+    m_Key: st05.two_doors.bed.frame_removed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268585
+    m_Key: st05.two_doors.bed.benches
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268586
+    m_Key: st05.two_doors.ending.stays
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268587
+    m_Key: st05.two_doors.ending.leaves
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268588
+    m_Key: st05.two_doors.title.two_doors
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268589
+    m_Key: st05.two_doors.choice.leaves
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268590
+    m_Key: st05.two_doors.choice.stays
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268591
+    m_Key: st05.two_doors.letter.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268592
+    m_Key: st05.two_doors.letter.two_doors
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268593
+    m_Key: st05.two_doors.letter.share_trial
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268594
+    m_Key: st05.two_doors.title.letter
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268595
+    m_Key: st05.two_doors.choice.share_trial
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268596
+    m_Key: st05.two_doors.choice.two_doors
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268597
+    m_Key: st05.two_doors.table.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268598
+    m_Key: st05.two_doors.title.long_table
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268599
+    m_Key: st05.two_doors.choice.hard_lines
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268600
+    m_Key: st05.two_doors.page.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268601
+    m_Key: st05.two_doors.title.supper_page
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268602
+    m_Key: st05.two_doors.choice.recover_page
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268603
+    m_Key: st05.two_doors.lamps.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268604
+    m_Key: st05.two_doors.title.supper
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268605
+    m_Key: st05.two_doors.choice.test_lamps
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268606
+    m_Key: st05.two_doors.market.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268607
+    m_Key: st05.two_doors.title.market
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268608
+    m_Key: st05.two_doors.choice.return_bed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268609
+    m_Key: st05.two_doors.choice.benches
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268610
+    m_Key: st05.two_doors.choice.remove_frame
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268611
+    m_Key: st05.two_doors.bed.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268612
+    m_Key: st05.two_doors.title.stuck_bed
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:
