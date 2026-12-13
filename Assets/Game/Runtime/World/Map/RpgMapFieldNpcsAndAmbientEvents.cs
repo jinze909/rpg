@@ -533,9 +533,8 @@ namespace Rpg.Runtime
 
             int remRumors = Math.Max(0, npcs.Count - heard);
             int remSpots = Math.Max(0, storySpots.Count - inspected);
-            string summaryZh = "【风土与传闻】传闻 " + heard + "/" + npcs.Count +
-                               "｜轶事点 " + inspected + "/" + storySpots.Count +
-                               "｜微事件区 " + ambientZones.Count + " 处";
+            string summaryZh = string.Format(RpgUiLocalization.Get("map.npc.summary", RpgUiLocalization.Chinese),
+                heard, npcs.Count, inspected, storySpots.Count, ambientZones.Count);
 
             return new RpgMapLivingWorldProgressSummary(
                 mapId,
