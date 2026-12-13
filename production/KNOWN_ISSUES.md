@@ -113,11 +113,6 @@
 - 历史证据。#2142 的 `bc6f1e76` 和 `f57d529b` 中，`soundwell/14-localized-zh-Hans.png` 有边。#2115 的 `fd6d047f` 中，`trial/14-localized-zh-Hans.png` 无边，但同一运行的 `trial/01-ringing.png` 和 `trial/02-wrapped-searching.png` 均有边，说明同一烟测内的换肤器已在工作。JUnit 日志记录了类名变更后的执行顺序变化。[有边运行 47913625961](https://github.com/jinze909/rpg/actions/runs/47913625961) · [有边运行 47919932443](https://github.com/jinze909/rpg/actions/runs/47919932443) · [重载帧无边运行 47926212254](https://github.com/jinze909/rpg/actions/runs/47926212254)
 - 修复与验收。操作 HUD 构造结束时同步换肤，原轮询继续兜底。同 SHA 的 Unity P0 verify 通过 3113 项，零失败、零跳过。回归在暂停自动扫描时验证首次进入与重载后首帧均有边，显式重扫后装饰仍各一份。修复后第 14 张图恢复了两张旧有边图上采样的全部 4811 个框色像素，第 01、02 张图与对应历史框色签名一致。[验证运行](https://github.com/jinze909/rpg/actions/runs/47941436964) · [原生截图及日志](https://github.com/jinze909/rpg/actions/runs/47941436964/artifacts/16114864865)
 
-## TEST-ORDER-002 · 声井大门战动态状态卡首次换肤（2026-12-13）
-
-- 状态。表现差异待处理。改造前 [Run 49030560116](https://github.com/jinze909/rpg/actions/runs/49030560116) 的 `trial/17-ork-step-gate-preview.png` 里卡片尚无装饰框，到 `18-ork-step-companion-gate.png` 有框。[Run 49034555234](https://github.com/jinze909/rpg/actions/runs/49034555234) 第 17 帧已经有框。相同画面第一张卡的 (33,16) 分别为 RGB (28,30,30) 和 (204,164,89)。操作 HUD 的第 14 帧修复仍保留。
-- 代码与下一步。EchoWellView 在操作层换肤后才按快照调用 CreateBattleCard，卡片位于单独的 battleCanvas。RpgLiveUiArtSkinOverhaul 扫描间隔 0.15 秒。独立修复应在卡片创建后立即套用现有卡框，验证同帧与重扫各只有一份装饰，保留行动者高亮。未发现此差异改变 ORK 结算。
-
 ## COMBAT-001 · S00 多敌人战斗的表现层仍有部分只看第一个敌人（2026-12-07，2026-12-08 收窄）
 
 - 类型与状态。PR1 让 `OrkPartyBridge` 支持多个真实 ORK 敌人。PR2（`codex/pending/s00-bridgehead-tutorial`）把桥头战改成 3 名真实 ORK 持矛兵的脚本教学战，并修掉原问题 ① 和 ②：`BuildBattleReadout` 逐个列出敌人 HP；`WhitewaterDefenseEncounter` 显示 3 张敌人卡（名字、HP 条、带数字的意图、倒下状态），防误退判断改看 `AllEnemiesDefeated`，桥上 3 个人影各自受击、各自倒下，`Stop` 会释放额外敌人并清掉 `rpg.combat.s00.*` 变量。PR2 尚未通过同 SHA 的 Unity CI，以上为待验证状态。

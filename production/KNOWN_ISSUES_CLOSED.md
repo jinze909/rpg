@@ -66,3 +66,10 @@
 - 补法。Play Mode 测试 `GlobalHostEntryPointsCreateNothingWhileQuittingInPlayMode` 在空场景进入 Play Mode，反射置 `s_quitting = true`（字段改名会直接失败），调用与 EditMode 测试同一批入口（共用扫描方法），确认没有新建根对象，`finally` 复位；随后以 `RpgLiveCombatAmberAnvilSlamOverhaul.EnsureLiveInstance` 做对照，确认未退出时确实会建宿主；同时在退出状态下读取全部懒加载特效的 `Instance`，确认同样不建宿主。
 - 常驻特效。6 个常驻特效（如 `RpgLiveLootPickupCoinSparkleOverhaul`）的 `EnsureRuntimeInstance` 原来只查 `isPlaying`，退出时宿主若已被销毁会重建；本候选在已有实例检查之后加了 `CanCreate` 判断，已有宿主照常返回，退出时不再新建。同一测试的 `AssertEagerHostExitBoundary` 对这 6 个特效逐个销毁已存在的宿主，再在退出状态下调用 `EnsureRuntimeInstance`，断言不重建；门开后能恢复为单个宿主。
 - 下一行动。无必需项。
+
+## TEST-ORDER-002 · 声井大门战动态状态卡首次换肤（2026-12-13）
+
+- 状态。表现差异待处理。改造前 [Run 49030560116](https://github.com/jinze909/rpg/actions/runs/49030560116) 的 `trial/17-ork-step-gate-preview.png` 里卡片尚无装饰框，到 `18-ork-step-companion-gate.png` 有框。[Run 49034555234](https://github.com/jinze909/rpg/actions/runs/49034555234) 第 17 帧已经有框。相同画面第一张卡的 (33,16) 分别为 RGB (28,30,30) 和 (204,164,89)。操作 HUD 的第 14 帧修复仍保留。
+- 代码与下一步。EchoWellView 在操作层换肤后才按快照调用 CreateBattleCard，卡片位于单独的 battleCanvas。RpgLiveUiArtSkinOverhaul 扫描间隔 0.15 秒。独立修复应在卡片创建后立即套用现有卡框，验证同帧与重扫各只有一份装饰，保留行动者高亮。未发现此差异改变 ORK 结算。
+- 验收。 [PR #2575](https://github.com/jinze909/rpg/pull/2575) 已快进合入 `codex/dev`，最终 SHA `52458f3a126f2add422e7df23c0193e65e0b24cb`。同 SHA Unity ORK P0 [Run #8200](https://github.com/jinze909/rpg/actions/runs/49049385105) 通过 3,579/3,579，零失败、零跳过；Repo rules 的 push [Run #1656](https://github.com/jinze909/rpg/actions/runs/49049385096) 与 PR [Run #1657](https://github.com/jinze909/rpg/actions/runs/49049388351) 均通过。截图 ref `refs/story-frames/codex/pending/echo-well-first-frame-card-rims` 的 `SOURCE_SHA` 与最终 SHA 一致；已逐张检查 [第 17 帧](https://github.com/jinze909/rpg/blob/refs/story-frames/codex/pending/echo-well-first-frame-card-rims/trial/17-ork-step-gate-preview.png) 与 [第 18 帧](https://github.com/jinze909/rpg/blob/refs/story-frames/codex/pending/echo-well-first-frame-card-rims/trial/18-ork-step-companion-gate.png)，两帧四张状态卡均有黄铜内框；首次创建与显式重扫回归通过，行动者高亮保持，装饰不重复且不接收输入。未改变 ORK 战斗结算。
+- 下一行动。无必需项。
