@@ -7,6 +7,7 @@
 - 类型与状态。最小真实普攻入口已修复。
 - 证据。[`9f130460` 的 Run 43169901831](https://github.com/jinze909/rpg/actions/runs/43169901831) 覆盖 UGUI 攻击、ORK 合法目标、自然胜利、开闸与护送。当前遭遇的攻击目标为唯一借声兽。
 - 后续证据。[Run 43305859565](https://github.com/jinze909/rpg/actions/runs/43305859565) 覆盖三人分别执行 ORK 开闸、保护、攻击后继续护送。战中移动后续已有同 SHA 回归；剩余工作为两种阵位的策略对照，见[故事 003](stories/003-soundwell-turn-rescue.md)。
+- 队伍战回归。[PR #2546](https://github.com/jinze909/rpg/pull/2546) 与 [PR #2562](https://github.com/jinze909/rpg/pull/2562) 合入 `a58593dd`、`6bc04d5a`，最终候选 `aea09ec1` 的 [同 SHA 验证](https://github.com/jinze909/rpg/actions/runs/49045514268) 覆盖两人对两敌的 ORK 普攻结算、声井战、S00 七回合获胜与第四回合失败重试。历次证据见 [ISO-ECHO-001](KNOWN_ISSUES_CLOSED.md)。
 
 ## UX-001
 

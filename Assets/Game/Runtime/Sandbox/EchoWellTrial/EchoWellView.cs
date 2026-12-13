@@ -1161,6 +1161,9 @@ namespace Rpg.Runtime
             var fillImage = fillObject.GetComponent<Image>();
             fillImage.raycastTarget = false;
             fillImage.color = new Color(0.38f, 0.75f, 0.54f);
+            // Cards are created by the first snapshot, after the action HUD
+            // was skinned. Do not leave the first render to a background scan.
+            RpgLiveUiArtSkinOverhaul.SkinPanelImage(panel);
             rootObject.SetActive(false);
             return new BattleStatusCard
             {

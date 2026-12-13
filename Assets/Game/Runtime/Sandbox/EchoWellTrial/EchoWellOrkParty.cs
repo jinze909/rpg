@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using GamingIsLove.Makinom;
 using GamingIsLove.ORKFramework;
 using GamingIsLove.ORKFramework.Components;
@@ -12,8 +13,23 @@ namespace Rpg.Runtime
     /// Owns the Echo Well trial rescue quest so the mainline party bridge never
     /// reads <see cref="EchoWellRescueConfig"/>.
     /// </summary>
-    public sealed class EchoWellOrkParty : OrkPartyBridge
+    public sealed class EchoWellOrkParty : OrkPartyBridge, IOrkPartyRosterProvider
     {
+        OrkPartyRoster IOrkPartyRosterProvider.CreateRoster(RpgPartyMovementConfig movement) =>
+            EchoWellRoster.Create(movement);
+
+        internal OrkRoleEncounter RoleEncounter { get; set; }
+        internal static bool HasRoleEncounter(OrkPartyBridge bridge) =>
+            bridge is EchoWellOrkParty trial && trial.RoleEncounter != null;
+
+        protected override bool CustomFormationActive => RoleEncounter != null && RoleEncounter.IsConfigured;
+        protected override string DefaultAllyLabel => RpgUiLocalization.Get("battle.rescuer");
+        protected override string DefaultEnemyLabel => RpgUiLocalization.Get("battle.beast");
+
+        public new static bool HasLiveEncounterActors(IReadOnlyList<GameObject> partyActors, GameObject beast) =>
+            partyActors?.Count == EchoWellRoster.Rescuers && OrkPartyBridge.HasLiveEncounterActors(partyActors, beast);
+
+
         public static string RescueQuestGuid => EchoWellRescueConfig.Load().RescueQuestGuid;
         public static int RescueExperience => EchoWellRescueConfig.Load().RescueExperience;
 

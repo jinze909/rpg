@@ -69,11 +69,11 @@ namespace Rpg.Runtime
             shownEvacueeSafeLineLanguage = null;
             shownEvacueeSafeLineBindings = null;
             SetEvacueeEscortCue(false);
-            narration.text = evacueesRescued == 0
-                ? Copy("s00.evac.lift.cook")
+            SetNarrationCopy(evacueesRescued == 0
+                ? "s00.evac.lift.cook"
                 : evacueesRescued == 1
-                    ? Copy("s00.evac.lift.wounded")
-                    : Copy("s00.evac.lift.shield");
+                    ? "s00.evac.lift.wounded"
+                    : "s00.evac.lift.shield");
             instructions.text = Copy("s00.evac.lead_prompt");
         }
 
@@ -178,7 +178,7 @@ namespace Rpg.Runtime
                 Maki.Game.Variables.Set(EvacueeEscortedKey, 1);
             phase = 11;
             RpgInputAdapter.SetUiContext();
-            narration.text = Copy("s00.evac.all_across");
+            SetNarrationCopy("s00.evac.all_across");
             instructions.text = Copy("s00.rope.prompt");
             next.gameObject.name = "S00 call for spare rope";
             Text label = next.GetComponentInChildren<Text>(true);
@@ -209,9 +209,9 @@ namespace Rpg.Runtime
                 ? new Vector2(-72f, 12f) : new Vector2(-15f, 12f);
             evacueeEscortStatus.gameObject.SetActive(false);
             RpgInputAdapter.SetGameplayContext();
-            narration.text = evacueesRescued == 1
-                ? Copy("s00.evac.next.wounded")
-                : Copy("s00.evac.next.shield");
+            SetNarrationCopy(evacueesRescued == 1
+                ? "s00.evac.next.wounded"
+                : "s00.evac.next.shield");
             instructions.text = Copy("s00.evac.next_prompt");
             if (evacueesRescued == 2)
                 StartCoroutine(YoungSoldierSlips());

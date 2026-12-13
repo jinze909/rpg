@@ -290,5 +290,66 @@ namespace Rpg.Tests.Editor
                     Is.EqualTo(scenario.Expected), scenario.Caption);
             }
         }
+
+        [Test]
+        public void StageWalkObjectiveLayoutPreservesReadableSizeOnCompactAndPortraitScreens()
+        {
+            var scaleMethod = typeof(RpgStageWalk).GetMethod("ObjectiveLayoutScale",
+                System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic);
+            var layoutMethod = typeof(RpgStageWalk).GetMethod("ApplyObjectiveLayout",
+                System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic);
+            Assert.That(scaleMethod, Is.Not.Null);
+            Assert.That(layoutMethod, Is.Not.Null);
+
+            Assert.That(scaleMethod.Invoke(null, new object[] { 320, 800 }), Is.EqualTo(3f).Within(0.001f));
+            Assert.That(scaleMethod.Invoke(null, new object[] { 640, 800 }), Is.EqualTo(1.5f).Within(0.001f));
+            Assert.That(scaleMethod.Invoke(null, new object[] { 960, 540 }), Is.EqualTo(1f).Within(0.001f));
+            Assert.That(scaleMethod.Invoke(null, new object[] { 1920, 1080 }), Is.EqualTo(1f).Within(0.001f));
+            Assert.That(scaleMethod.Invoke(null, new object[] { 0, 800 }), Is.EqualTo(1f));
+
+            var root = new GameObject("Stage walk objective layout test", typeof(RectTransform));
+            try
+            {
+                var barObject = new GameObject("Objective bar", typeof(RectTransform));
+                barObject.transform.SetParent(root.transform, false);
+                var labelObject = new GameObject("Objective label",
+                    typeof(RectTransform), typeof(CanvasRenderer), typeof(Text));
+                labelObject.transform.SetParent(barObject.transform, false);
+
+                RectTransform bar = barObject.GetComponent<RectTransform>();
+                RectTransform label = labelObject.GetComponent<RectTransform>();
+                Text text = labelObject.GetComponent<Text>();
+                layoutMethod.Invoke(null, new object[] { bar, label, text, 3f });
+
+                Assert.That(bar.offsetMin, Is.EqualTo(new Vector2(72f, 36f)));
+                Assert.That(bar.offsetMax, Is.EqualTo(new Vector2(-72f, 156f)));
+                Assert.That(label.offsetMin, Is.EqualTo(new Vector2(36f, 6f)));
+                Assert.That(label.offsetMax, Is.EqualTo(new Vector2(-36f, -6f)));
+                Assert.That(text.fontSize, Is.EqualTo(45));
+                Assert.That(text.resizeTextMinSize, Is.EqualTo(36));
+                Assert.That(text.resizeTextMaxSize, Is.EqualTo(45));
+
+                const float portraitCanvasScale = 1f / 3f;
+                Assert.That((bar.offsetMax.y - bar.offsetMin.y) * portraitCanvasScale,
+                    Is.EqualTo(40f).Within(0.001f), "The footer remains 40 physical pixels high at 320x800.");
+                Assert.That(bar.offsetMin.y * portraitCanvasScale,
+                    Is.EqualTo(12f).Within(0.001f), "The footer keeps its 12px bottom inset.");
+                Assert.That(text.fontSize * portraitCanvasScale,
+                    Is.EqualTo(15f).Within(0.001f), "The objective keeps its authored 15px font size.");
+                Assert.That(text.resizeTextMinSize * portraitCanvasScale,
+                    Is.EqualTo(12f).Within(0.001f), "Best-fit text cannot shrink below 12px.");
+
+                layoutMethod.Invoke(null, new object[] { bar, label, text, 1f });
+                Assert.That(bar.offsetMin, Is.EqualTo(new Vector2(24f, 12f)),
+                    "Landscape and full-size screens retain the existing layout.");
+                Assert.That(bar.offsetMax, Is.EqualTo(new Vector2(-24f, 52f)));
+                Assert.That(text.fontSize, Is.EqualTo(15));
+                Assert.That(text.resizeTextMinSize, Is.EqualTo(12));
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
     }
 }

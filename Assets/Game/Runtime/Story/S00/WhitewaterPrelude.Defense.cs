@@ -37,7 +37,7 @@ namespace Rpg.Runtime
             // Keep the cable and both fighters on-screen in a narrow window.
             FitDefenseStage();
             PresentDefenseIdle();
-            narration.text = Copy("s00.defense.narration");
+            SetNarrationCopy("s00.defense.narration");
             instructions.text = Copy("s00.defense.prompt");
         }
 
