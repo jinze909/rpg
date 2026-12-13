@@ -506,10 +506,16 @@ namespace Rpg.Tests.Editor
             Assert.That(rendered.characterCountVisible, Is.GreaterThan(0));
             Assert.That(rendered.lineCount, Is.EqualTo(1), "The page counter must stay on one row.");
             CheckPageTurnInkBounds(rendered, settings.scaleFactor, label.rectTransform.rect.size);
-            var twoDigitCounter = new TextGenerator();
-            Assert.That(twoDigitCounter.Populate("▼ 12/12", settings), Is.True);
-            Assert.That(twoDigitCounter.lineCount, Is.EqualTo(1));
-            CheckPageTurnInkBounds(twoDigitCounter, settings.scaleFactor, label.rectTransform.rect.size);
+            var target = (RectTransform)label.transform.parent;
+            Assert.That(target.rect.size, Is.EqualTo(new Vector2(124f, 38f)));
+            Assert.That(label.rectTransform.rect.width, Is.EqualTo(122f).Within(0.01f));
+            foreach (string sample in new[] { "▼ 12/12", "▼ 88/88", "▼ 99/99" })
+            {
+                var twoDigitCounter = new TextGenerator();
+                Assert.That(twoDigitCounter.Populate(sample, settings), Is.True, sample);
+                Assert.That(twoDigitCounter.lineCount, Is.EqualTo(1), sample);
+                CheckPageTurnInkBounds(twoDigitCounter, settings.scaleFactor, label.rectTransform.rect.size);
+            }
         }
 
         private static void CheckPageTurnInkBounds(TextGenerator generated, float scale, Vector2 labelBox)

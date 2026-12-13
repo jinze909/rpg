@@ -237,12 +237,12 @@ namespace Rpg.Runtime
                 {
                     SetType(nextLabel, portrait ? 30 : 14);
                     nextLabel.resizeTextForBestFit = !portrait;
-                    // Allow the larger line's font metrics to extend past
-                    // its leading box; the painted glyphs must still fit in
-                    // the unchanged button and remain clear of the body.
+                    // The portrait counter font needs 120 logical units for
+                    // two-digit page numbers. Leave 122 for the label inside
+                    // the unchanged 124-unit target; keep normal wrapping.
                     nextLabel.verticalOverflow = portrait ? VerticalWrapMode.Overflow : VerticalWrapMode.Truncate;
-                    nextLabel.rectTransform.offsetMin = portrait ? new Vector2(6f, 1f) : new Vector2(8f, 2f);
-                    nextLabel.rectTransform.offsetMax = portrait ? new Vector2(-6f, -1f) : new Vector2(-8f, -2f);
+                    nextLabel.rectTransform.offsetMin = portrait ? new Vector2(1f, 1f) : new Vector2(8f, 2f);
+                    nextLabel.rectTransform.offsetMax = portrait ? new Vector2(-1f, -1f) : new Vector2(-8f, -2f);
                 }
             }
             return true;
