@@ -3590,6 +3590,1930 @@ MonoBehaviour:
     m_Localized: "The assembly tables are still standing, and you are already on your way to the docks."
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955268227
+    m_Localized: "Evening. The boat noses onto a sheltered beach outside Huilan Pass. You jump down and your boots sink into wet sand."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268228
+    m_Localized: " Oulin follows, tightens the lockpick roll on his back, and says nothing."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268229
+    m_Localized: "\nThe fortress squats on both banks of the narrow channel, its old gun batteries dark. High in the bell tower, a figure steps up to the bell.\nDong. Dong. Dong.\nYou count to three. Your fingers are shaking. That is no hour bell. Twelve years ago at Whitewater, it was the same three strokes.\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268230
+    m_Localized: "Shen Li doesn't answer right away. She glances at "
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268231
+    m_Localized: "Oulin counting heads, then at "
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268232
+    m_Localized: "the miners crouched by the boat. Then she nods.\nShen Li: \"Remember what you said today.\"\nOff in the fortress, the bell tower still stands and the iron gate is still down. The fog on the sea begins to lift."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268233
+    m_Localized: "Stay out of it"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268234
+    m_Localized: "they collect"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268235
+    m_Localized: "Board the hired boat"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268236
+    m_Localized: "pay more"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268237
+    m_Localized: "THREE BELLS AT HUILAN PASS"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268238
+    m_Localized: "Oulin: \"That bell's wrong today.\"\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268239
+    m_Localized: "The harbor lamps go out one by one. Chains grind, and the channel's iron gate crashes into the water. Only the landward checkpoint stays open, guards holding up lamps and checking people one at a time.\nBehind the rocks you settle it: where to meet, who waits outside, which way to fall back if you're separated."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268240
+    m_Localized: "\nOulin: \"If you're not out by dawn, I'm coming with help.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268241
+    m_Localized: "\"I'll talk my way in at the gate.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268242
+    m_Localized: "\"I'll slip in with a caravan.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268243
+    m_Localized: "\"I'll take relief in on a pass.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268244
+    m_Localized: "TICKETS INSIDE THE PASS"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268245
+    m_Localized: "You fall in with a caravan still allowed through and push a salt cart past the checkpoint, head down."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268246
+    m_Localized: "You carry the pass and a sack of medicine and dry rations in for the people being held."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268247
+    m_Localized: "A guard holds his lamp to your face for a long time and asks who you've come to find. You give a few names from the transfer list. He waves you in: be out before dawn."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268248
+    m_Localized: "\nThe docks inside are more crowded than they looked from outside. The held transfer ships are moored side by side, decks full of people, nobody talking. At a long table on the quay sits Lu Jun's deputy, a wooden box in front of him. One by one, people step up, and their tickets drop into the box.\nA young man won't let go of his.\nYoung man: \"I'm not going back to soldiering. My family still has land. I want to go home and farm it.\"\nThe deputy looks up and repeats Lu Jun's words exactly: wanting to stay and farm means fear has rotted you. They pry the young man's fingers open.\nAcross the quay, an old soldier sits on a bollard, stitching a strip of blue cloth back onto his cuff by the mast lamp. When he's done, he holds up his arm and looks at it. Nobody made him."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268249
+    m_Localized: "\nBehind the table stands a squad, waiting for the deputy's word. Hao Lie leads them. The deputy jerks his chin: go help collect. Hao Lie looks at you and doesn't move."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268250
+    m_Localized: "\"Hao Lie, leave those tickets.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268251
+    m_Localized: "\nPast midnight, guards herd a few returnees whose tickets were taken toward the old warehouses. A woman turns to look for her child and stumbles. You catch her and put yourself between her and the lamp coming after you.\nGuard: \"You there! Stop!\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268252
+    m_Localized: "\"With me! Into the warehouses!\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268253
+    m_Localized: "THREE CALLS IN THE FOG"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268254
+    m_Localized: "Past midnight. You've led the returnees through the old warehouses to a broken jetty on the water. Black water ahead, lamps closing in behind. You're trapped.\nFog presses down layer by layer until even the people crouched beside you are only shadows. A woman holds her child tight. The child doesn't cry."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268255
+    m_Localized: "\nThen, from deep in the fog, a voice."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268256
+    m_Localized: "Hold your breath and listen"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268257
+    m_Localized: "It's Shen Li. She's standing in the bow of a boat, calling your name into the fog.\nOnce. The fog carries it to you muffled, from no direction you can tell.\nYou open your mouth. Nothing comes out."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268258
+    m_Localized: "Keep listening"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268259
+    m_Localized: "Twice. A little closer.\nYou hear the rasp in her voice, the kind that only comes from calling for a long time."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268260
+    m_Localized: "Three times.\nThree calls with no answer, and a name gets struck from the roll."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268261
+    m_Localized: "\"Here!\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268262
+    m_Localized: "\nOars in the fog. It's the boat you arranged outside the pass: hired shipwrights who wanted extra pay, feeling their way in through a hidden mouth of the old canal. The boat is small and slow, but it came."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268263
+    m_Localized: "THE SHELTERED COVE"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268264
+    m_Localized: "You answer: \"Here.\"\nThe word hits the fog and bounces back off the water. The shallow boat has been within a li of the jetty all along, waiting for exactly that. Oars part the fog: first a lamp held low, then the bow, then her. Behind her sit a few miners, and the gunwale still shows fresh planks."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268265
+    m_Localized: " Oulin crouches on the other side of the bow, squinting for the gap in the bank."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268266
+    m_Localized: " The boatman from outside the pass has the helm."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268267
+    m_Localized: "\nShen Li: \"One at a time. Children first.\"\nShe grabs your wrist and hauls you aboard so hard you nearly hit the gunwale. Then she turns to check the hull for leaks.\nBefore dawn, in a sheltered cove outside the pass. Shen Li sits on a rock, wiping water off her wrench for a long time before she looks up at you.\nShen Li: \"I called three times. Three calls and no answer, and the name gets struck. You were too slow.\"\nYou say: \"I was thinking about what to answer.\"\nShen Li: \"Say 'here.' One word.\"\nThe sky lightens bit by bit. You lay out the next run at Huilan Pass piece by piece: who knows the outer water, who opens the locks inside, who goes under the bell tower. In the end it comes around to the harder question: who has the right to agree to danger on someone else's behalf."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268268
+    m_Localized: "\"I'll take Lu Jun. Will you take the water?\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268269
+    m_Localized: "\"You saved me first. Next time, we're even.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268270
+    m_Localized: "The boat slides into a sheltered cove outside the pass. The rescued are wrapped in blankets, and the child finally cries, loudly. The shipwrights count the money you paid them, twice.\nOff in the fortress, the bell tower still stands and the iron gate is still down."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268271
+    m_Localized: "Daybreak. Move on."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268272
+    m_Localized: "OUTSIDE HUILAN PASS"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268273
+    m_Localized: "The fog has lifted. Huilan Pass's bell tower still stands, and the next way in is already laid out on the table."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268274
+    m_Localized: "Ask Lin Su in the corner"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268275
+    m_Localized: "In the corner, Lin Su waits until you have laid out the papers before she speaks.\nLin Su: \"Whether you let them know, or let them rest easy... I've been where they are.\"\nThen she falls silent again."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268276
+    m_Localized: "If the truth is published, families must face the old memorial and pension accounts. An unfinished procedure cannot be treated as approved."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268277
+    m_Localized: "The missing-return registration was stamped. Any review must honor that registration, not start over."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268278
+    m_Localized: "You think of Aunt Jiang's pension account. You have neither her words from tonight nor a delivered letter, and cannot answer for her.\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268279
+    m_Localized: "Aunt Jiang stayed behind in Linchao instead of crossing the pass, but she sent a letter by hand. The sheet is folded neatly, the handwriting close and careful.\nIn it she writes that it isn't the money she fears—only that Xiaodou will grow up asking who her hero was, and she needs an answer to give her."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268280
+    m_Localized: "Aunt Jiang came by boat. She rarely travels far, was seasick the whole way, and the color still hasn't returned to her face. Xiaodou didn't come—she left the child with a neighbor before setting out. Her hands rest on her knees, fingers twisting the hem of her apron.\nAunt Jiang: \"It's not the money I'm afraid of. I'm afraid Xiaodou will grow up and ask me who her hero was. I need an answer to give her.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268281
+    m_Localized: "\nThe missing-return registration was stamped. Any review must honor that registration, not start over."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268282
+    m_Localized: "Ask Han Qiao about the register"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268283
+    m_Localized: "Hear Han Qiao and Yi Lei"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268284
+    m_Localized: "Review Aunt Jiang's pension account"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268285
+    m_Localized: "Read Aunt Jiang's letter"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268286
+    m_Localized: "Hear Aunt Jiang"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268287
+    m_Localized: "Shen Li comes in from guarding the boat, sea-damp still on her clothes. She doesn't sit; she stands at the edge of the table.\nShen Li: \""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268288
+    m_Localized: "I've seen the cut on that cable."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268289
+    m_Localized: "You wrote down what Lu Jun said just now."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268290
+    m_Localized: " I don't want eleven hundred men standing guard over a lie.\"\nShen Li: \"Aunt Jiang has kept twelve years of receipts. Tell this, and they'll make her go through every one again. I know what she's afraid of. I just want you to know everything when you choose.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268291
+    m_Localized: "Han Qiao sits at the other end of the table, a ledger in front of him that he still hasn't opened.\nHan Qiao: \"If people want to know, let them come and ask, and I'll tell them what I signed that day. I signed once. This time I can sign my own testimony.\"\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268292
+    m_Localized: "Yi Lei pushes a stack of blank ledger pages to the center of the table.\nYi Lei: \"The register needs copies and people who can spot-check it. I can do that.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268293
+    m_Localized: "Yi Lei's presence and authority to hold the records are not established. The register needs copies and people who can spot-check it. An authorized supervisory body must accept the materials first."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268294
+    m_Localized: "Han Qiao holds no office anymore. He sits here today as the man who signed that report.\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268295
+    m_Localized: "You remember the third bell: a moment in that night, not the name of the person who gave the order.\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268296
+    m_Localized: "The ferryman's old log is there too: what someone at the bridge wrote down at the time.\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268297
+    m_Localized: "The clean cut in the cable shows how the bridge came down, not who cut it.\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268298
+    m_Localized: "The draft report goes on the table. It shows what the authorities put on paper, not who gave the order.\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268299
+    m_Localized: "The camp outside the pass is a borrowed fishing shed with a single lamp on the table. One by one, the three sides' troubles go on the table: if the harbor office widens its weapons searches, ordinary people heading home get caught in them, and the grain road may be cut; if Lu Jun uses force, the escort threat is cleared fast, but the east shore gets its excuse to mobilize again; "
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268300
+    m_Localized: "Yi Lei can oversee the handover, but cannot control every unit."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268301
+    m_Localized: "An authorized supervisory body can oversee the handover, but cannot control every unit."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268302
+    m_Localized: "\nYou lay out what you have, paper by paper, in a row. There are gaps in the row: the things you never found. You have written down what Lu Jun said at the bell tower, too.\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268303
+    m_Localized: "In the corner, a woman hasn't said a word. It's Lin Su.\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268304
+    m_Localized: "The truth of that night at the crossing: tell it, or not? The people around the table are waiting to say where they stand. Hear them in any order you like."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268305
+    m_Localized: "Lu Jun: \"Fourteen thousand on this side of the bridge, eleven hundred on the other. When I can't sleep, I count it again. It still comes out right.\"\nOverhead, the bell starts to ring. Not three strokes: it is telling the hour. He looks up at the tower, his lips moving. You find you are counting too, just like him. One. Two.\nThe bell stops. Neither of you says anything more. A guard hands back your pass and walks you out the way you came.\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268306
+    m_Localized: "Lu Jun doesn't defend himself. His voice is low.\nLu Jun: \"I know. That debt is in my name.\"\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268307
+    m_Localized: "Lu Jun is silent for a while.\nLu Jun: \"...Yes. That's what I said last time.\"\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268308
+    m_Localized: "Lu Jun looks at you for a long time. He doesn't defend himself. Instead he tells you something else, something he has not told you in twelve years.\nLu Jun: \"That night I received an order: the Third Brigade does not withdraw. The bridge comes down at the third watch.\"\nLu Jun: \"I kept quiet because if I'd told them, the line would have scattered in the dark before dawn, and eleven hundred men would have died in the dark. Because I kept quiet, there were still men lining up to surrender after sunrise. I traded what they didn't know for their lives.\"\nWind moves through the bell tower, and the rope sways. You remember what you were shouting that night. You were shouting: who brought spare rope?\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268309
+    m_Localized: "Before dawn, you gather the verified intelligence and the past few days' relief records and tie them into one bundle. Inside the pass, the people whose tickets were taken are still waiting."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268310
+    m_Localized: "BEFORE DAWN"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268311
+    m_Localized: "Seal undisclosed material"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268312
+    m_Localized: "Keep a ledger for those who ask"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268313
+    m_Localized: "hand over the copies"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268314
+    m_Localized: "Publish verified evidence"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268315
+    m_Localized: "The lamp wick spits. Everyone is looking at you.\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268316
+    m_Localized: "Han Qiao: \"The report I signed was made public at Jingwan. That cannot be revoked. Whatever you choose tonight starts from there.\"\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268317
+    m_Localized: "You remember the mudflats by the sea, where Lu Jun asked you not to tell the families. You gave him your word. Publishing or opening a ledger for those who ask would break that promise. Sealing keeps it for now, but leaves the families' old accounts unresolved.\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268318
+    m_Localized: "Publishing would make the verified testimony public. The families face the old memorial and the pension accounts again, and Lu Jun's old soldiers have to weigh his orders all over again.\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268319
+    m_Localized: "Han Qiao says nothing, only draws his ledger a little closer. He knows that once it goes public, his post goes with it.\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268320
+    m_Localized: "A ledger means no one forced, nothing hidden. Hand the verified copies and firsthand testimony to Yi Lei for safekeeping; families who ask can consult them. Most won't come. The ones who do will carry it alone.\nIf you seal it, Yi Lei keeps only what has not been disclosed, and existing relief reviews continue."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268321
+    m_Localized: "A ledger means no one forced, nothing hidden. First hand the verified copies and firsthand testimony to a custodian with authority. Once the transfer is complete, families who ask can consult the verified copies. Most won't come. The ones who do will carry it alone.\nIf you seal it, an authorized custodian keeps only what has not been disclosed, and existing relief reviews continue."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268322
+    m_Localized: "THE TRUTH OF THE CROSSING"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268323
+    m_Localized: "\"Shen Li, your turn.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268324
+    m_Localized: "OUTSIDE THE PASS · A BORROWED SHED"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268325
+    m_Localized: "HUILAN PASS · AFTER THE BELL"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268326
+    m_Localized: "'You said that last time.'"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268327
+    m_Localized: "'You took their road away.'"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268328
+    m_Localized: "'Some want no more war.'"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268329
+    m_Localized: "Huilan Pass. The note you sent in has bought you a meeting: the guards on Lu Jun's side walk you through the post, take your pass, and promise only to let you out the same way afterward.\nThe bell tower door stands open. Lu Jun is alone on the steps, the blue cloth at his cuff pressed flat against his arm by the wind. There are no guards at the foot of the steps.\nLu Jun: \"You came alone.\"\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268330
+    m_Localized: "You say: \"Shen Li is outside.\"\nLu Jun: \"The sentries told me she's guarding the boat. Good. Then hear me out; I'll read you the whole account.\"\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268331
+    m_Localized: "He glances up at the bronze bell. The rope hangs down, its end worn shiny.\nLu Jun: \"This bell. Three strokes. When you hear it, do you count too?\"\nYou say: \"I do.\"\nLu Jun: \"So do I. Twelve years, and I count every time.\"\nHe takes three things from inside his coat and sets them on the step one by one: a roster, a bundle of tickets, an IOU. The roster's corners are frayed, the tickets tied with twine, the IOU folded many times over.\nLu Jun: \"These are the four hundred and twelve people I brought back. These are the ships I borrowed, every one. This is the money I still owe.\"\nYou don't touch his roster. You take out a page of your own and lay it beside his things: the people whose tickets his deputy confiscated, and the private fishing boats that were requisitioned.\nLu Jun: \"That was my order. Not my deputy running wild. My order.\"\nLu Jun: \"Eight years of ceasefire, and there are still people at Red Salt, still people at Baiji. I don't have one clean ship, or one clean road. I chose the fastest.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268332
+    m_Localized: "HUILAN PASS · BELL TOWER CONFRONTATION"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268333
+    m_Localized: "A Yuan: \"Casting off!\"\nHe puts the helm half a notch to port, and the boat turns slowly toward open sea."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268334
+    m_Localized: "Everyone on the relief posts is back aboard. A Yuan returns to the helm, sets his hand on the tiller, and turns to shout back at you.\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268335
+    m_Localized: "A Yuan has stayed at the stern the whole time, a hand on the tiller. He pushes the boat off the dock and turns to shout back at you.\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268336
+    m_Localized: "The fog thins a little. The boats carry the people who chose to leave to Jingwan, batch by batch.\nThis road has its bill too: borrowed money, long labor contracts, families reunited a few at a time, and names the Yan authorities won't recognize for now. But it is a real new life.\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268337
+    m_Localized: "The decision is for Lu Jun to withdraw from the pass. Only those who freely choose to follow him may leave with him."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268338
+    m_Localized: "The decision is to detain Lu Jun under law. The authorized supervisory body must handle the custody transfer."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268339
+    m_Localized: "The decision is to relieve Lu Jun of command. The authorized supervisory body must handle the handover according to the verified responsibility."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268340
+    m_Localized: " In the afternoon he comes down from the tower, nods to those who chose to stay, and withdraws through the other gate only with those who freely choose to follow him."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268341
+    m_Localized: "By the bell-tower railing, Lu Jun stands above the square watching people take back their tickets one by one."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268342
+    m_Localized: "The boats clear the canal. The lamps are lit at Jingwan's shelter, and people come ashore in batches and give their names at the registry table."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268343
+    m_Localized: "The grate rose at the answer, and you covered the people who wanted out as they made for the boats. You don't give chase; you hold the dock. You let everyone who was held say for themselves: leave, stay, or keep serving."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268344
+    m_Localized: "The grate rose at the answer, and you covered the people who wanted out as they made for the boats. The shore warehouses are taken, and the wounded are being carried back to the dock. You let everyone who was held say for themselves: leave, stay, or keep serving."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268345
+    m_Localized: "The people who were held come out from every corner of the pass and form a line. The first to reach the tables is a man in old clothes, no blue cloth on his sleeve. He finds his own ticket and turns it over, and over again, then stands between the two tables, not knowing which way to go.\nYou walk over and stand beside him.\nYou say: \"The ticket's yours. If you want a ship, or want to stay ashore, tell the supervisor here. If you haven't decided, just keep the ticket somewhere safe.\"\nHe looks toward the dock. On the gangplank a woman stands with a child in her arms. He walks over with his ticket, and a sailor at the foot of the gangplank reaches out and helps him up.\nOne man tucks his ticket into his sleeve and says he would rather decide in the morning. The supervisor leaves a line blank in the book for him.\nSupervisor: \"Come back at first light. This line is yours.\"\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268346
+    m_Localized: "The people who were held come out from every corner of the pass and form a line. The first to reach the tables is a man in old clothes, no blue cloth on his sleeve. He finds his own ticket and turns it over, and over again, then stands between the two tables, not knowing which way to go.\nYou walk over and stand beside him.\nYou say: \"The ticket's yours. If you want a ship, or want to stay ashore, tell Yi Lei here. If you haven't decided, just keep the ticket somewhere safe.\"\nHe looks toward the dock. On the gangplank a woman stands with a child in her arms. He walks over with his ticket, and a sailor at the foot of the gangplank reaches out and helps him up.\nOne man tucks his ticket into his sleeve and says he would rather decide in the morning. Yi Lei leaves a line blank in the book for him.\nYi Lei: \"Come back at first light. This line is yours.\"\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268347
+    m_Localized: "Those who choose to stay are recorded according to their own answers.\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268348
+    m_Localized: "Supervisor: \"Come back at first light. This line is yours.\"\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268349
+    m_Localized: "Yi Lei: \"Come back at first light. This line is yours.\"\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268350
+    m_Localized: "Those who choose to leave take their tickets toward the dock.\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268351
+    m_Localized: "The people who were held come to the registration tables and receive their tickets. Each decides whether to leave, stay, or wait.\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268352
+    m_Localized: "The verified supervision copy and port guarantee are laid before the deputy.\nYou say: \"While you stand here, they cannot say what they really want. Step back, far enough that you cannot hear.\"\nThe deputy waves his hand, and his men fall back to the wall. The supervisor has two tables brought out: one to return tickets, the other to record each person's wishes.\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268353
+    m_Localized: "Yi Lei spreads the supervision copy page by page beside the port guarantee before the deputy.\nYou say: \"While you stand here, they cannot say what they really want. Step back, far enough that you cannot hear.\"\nThe deputy waves his hand, and his men fall back to the wall. Yi Lei puts the old military roster away and has two tables brought out.\nYi Lei: \"One to return tickets, the other to ask what each person wants.\"\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268354
+    m_Localized: "The names haven't carried through the fog to the last boat yet.\nWhere nobody has answered \"here,\" nobody dares steer any closer."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268355
+    m_Localized: "The three strokes fade, and no answer comes back from the water. The iron grate hasn't moved.\nUntil the convoy and your people inside answer \"open,\" nobody will move."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268356
+    m_Localized: "The deputy looks over what you are holding, and shakes his head.\nDeputy: \"No verified supervision papers, no verified port guarantee. Nobody goes through.\"\nGet both verified, then come back here."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268357
+    m_Localized: "The deputy looks at the seal on the box, and doesn't reach for it.\nDeputy: \"The port guarantee is not verified. Nobody goes through on that.\"\nYou close the box. Get it verified, then come back here."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268358
+    m_Localized: "The deputy leafs through the supervision copy you hand him, then pushes it back.\nDeputy: \"Your supervision credentials are not verified. Nobody goes through on those.\"\nYou put the copy back inside your coat. Get it verified, then come back here."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268359
+    m_Localized: " Those still undecided keep their tickets until dawn."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268360
+    m_Localized: " Those who chose to stay still have their own tickets."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268361
+    m_Localized: "The boats pull away one by one. Some passengers clutch their tickets as if someone might take them again the moment they let go."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268362
+    m_Localized: "The boats pull away."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268363
+    m_Localized: "PULLING AWAY"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268364
+    m_Localized: "The census no longer matches the settlement already begun. Restore the previously verified counts before retrying; the two censuses cannot be mixed.\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268365
+    m_Localized: "All aboard. Let's go."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268366
+    m_Localized: "CASTING OFF"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268367
+    m_Localized: "Hold the passage"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268368
+    m_Localized: "he's lost"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268369
+    m_Localized: "Drag him back"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268370
+    m_Localized: "badly hurt"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268371
+    m_Localized: "the gate at the canal mouth"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268372
+    m_Localized: "the signal rope on the tower's lower floor, the one that works the gate"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268373
+    m_Localized: "A YUAN'S POST"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268374
+    m_Localized: "Check the book and sign"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268375
+    m_Localized: "Sign for the new count"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268376
+    m_Localized: "The numbers have changed since you last looked. Review these updated numbers before you sign.\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268377
+    m_Localized: "Recheck the census"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268378
+    m_Localized: "The census has been updated. Recheck it before signing.\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268379
+    m_Localized: "The census is not valid yet; it cannot be signed."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268380
+    m_Localized: "No voluntary departures have been verified safe yet; the passage is not established."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268381
+    m_Localized: "WHO GOES, WHO STAYS"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268382
+    m_Localized: "Pass the names along and land"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268383
+    m_Localized: "Close to the first relief boat, you call the other captain's name into the fog.\nAn answer comes back: \"Here. It's in the ledger.\"\nBoat after boat, each one must answer its neighbor: \"Here.\" Name after name, that is your beacon through the fog."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268384
+    m_Localized: "Fog. The shallow boats slip one after another into the old canal. The lead boat's lamp is shaded almost all the way round, showing a sliver of light only toward the side where help is waiting.\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268385
+    m_Localized: "Out on the reef you learned to listen to the fog: a real voice answers slow, the echo beast answers fast. However thick it gets, you can tell which voice is a person.\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268386
+    m_Localized: "OLD CANAL NIGHT RUN"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268387
+    m_Localized: "Pursue and take the warehouses"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268388
+    m_Localized: "Escort them out, then stop"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268389
+    m_Localized: "Night. You lead your people into the bell tower, disarm the men holding it, and fight your way up, floor by floor, to the top.\nThe bronze bell hangs from the beam. You grip the bell rope and count to three in your head.\nOne. Two. Three.\nDong. Dong. Dong.\nThis time, three bells mean \"open the gate.\" You wait for the answer from the water.\nBelow, the garrison is falling back toward the shore warehouses. Chase them and the warehouses are yours; but it will cost blood, repairs, and trade for years to come."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268390
+    m_Localized: "HUILAN BELL TOWER · BY NIGHT"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268391
+    m_Localized: "Let him leave with his volunteers"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268392
+    m_Localized: "Detain Lu Jun"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268393
+    m_Localized: "Relieve Lu Jun of command"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268394
+    m_Localized: "Day. The ship settles against the near-shore dock at Huilan Pass and the gangplank goes down. The fortress has not changed: the bell tower stands highest, and the iron grate is still down across the main channel.\nOn the east side of the square, a line of armed men blocks the way, weapons grounded on the stones. Leading them is the deputy who took the tickets that day.\nDeputy: \"The pass is forming units. No civilians beyond this point.\"\nYou say: \"I am not here to join a unit. I am here to give the tickets back.\"\nHe does not move. You must verify the supervision credentials and port guarantee before the armed men can withdraw and the people who were held can decide for themselves.\nYou must also decide how to deal with Lu Jun."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268395
+    m_Localized: "HUILAN SQUARE · BY DAY"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268396
+    m_Localized: "The book reads: {0} departing, {1} staying, and {2} holding their tickets until dawn."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268397
+    m_Localized: "{0}The planned moment to pull out has passed. A Yuan is still at {1}, and he hasn't left.\nYou remember what Qi Que said at the chart table: at those two places, some of my people won't come back.\n{2}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268398
+    m_Localized: "One choice is left. Go all out to drag him back, or hold the passage."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268399
+    m_Localized: "One choice is left. Go all out to drag him back, and he lives, but badly hurt, and his voyage is over. Hold the passage, and the boats get through; he doesn't come back."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268400
+    m_Localized: "Yi Lei"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268401
+    m_Localized: "the authorized supervisory body"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268402
+    m_Localized: " In the afternoon he comes down from the tower to be relieved of command, with {0} handling the handover according to the verified responsibility."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268403
+    m_Localized: " In the afternoon he comes down from the tower to be detained under law, with {0} handling the custody transfer."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268404
+    m_Localized: "Evening. Those who chose to leave are aboard. "
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268405
+    m_Localized: "Evening. Nobody chose to board; their tickets remain their own. "
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268406
+    m_Localized: "The iron grate rises, and the grinding of the winch carries from deep inside the pass all the way out over the water.\nThe road held, and the bill is written down: you signed to take responsibility in public, accepted the arms limits, still owe Jingwan for its supplies, and must give up a few commercial berths. Among the old soldiers by the wall, some look at you differently now.\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268407
+    m_Localized: "Dawn. The gate is still open, and the last boat is full.\nThe night's bill is written down: the wounded, the broken doors, a fortress woken by three bells."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268408
+    m_Localized: " The seized warehouses need repairs, and trade will pay for them for years.\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268409
+    m_Localized: "The roll call is over. Every name stays on the roster; not one is crossed off."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268410
+    m_Localized: "The stele stays as it was. The ones who came back walk under that line every day."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268411
+    m_Localized: "Beneath the old words, one line is left empty. Nothing is cut there yet."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268412
+    m_Localized: "Beneath the old words, one new line is cut: They came back alive."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268413
+    m_Localized: "Each time the stonemason finishes a name, he cuts one small word beside it: Here. You didn't ask for it. They agreed on it among themselves."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268414
+    m_Localized: "Continue"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268415
+    m_Localized: "AT THE STELE · THE ROLL CALL IS DONE"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268416
+    m_Localized: "Reserve a blank new line"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268417
+    m_Localized: "Carve the names of the willing"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268418
+    m_Localized: "Add \"They came back alive\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268419
+    m_Localized: "Leave the stele as it is"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268420
+    m_Localized: "WHAT GOES ON THE STELE"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268421
+    m_Localized: "Close the page; answer later"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268422
+    m_Localized: "Say my true name; I'll answer"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268423
+    m_Localized: "Read my own name and answer"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268424
+    m_Localized: "AT THE STELE · ROLL CALL"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268425
+    m_Localized: "\"Aunt Jiang, will you read?\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268426
+    m_Localized: "\"Han Qiao, you read it.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268427
+    m_Localized: "\"I'll read it myself.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268428
+    m_Localized: "LINCHAO MEMORIAL · FINAL ROLL CALL"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268429
+    m_Localized: "Let someone else read"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268430
+    m_Localized: "Rethink your answer"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268431
+    m_Localized: "On the roster, Xiaoqi's line carries the name he chose himself: {0}."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268432
+    m_Localized: "On the roster, Xiaoqi's line still gives his number: Seventy-two. He has said he wants a name of his own."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268433
+    m_Localized: "Daytime at Linchao Harbor. Ships unload, families find each other, stretchers go by, and bedrolls are laid out on the open ground.\nA woman stands at the foot of a gangplank, studying each face that comes down. In her basket is one boiled egg, long gone cold. The man who stops in front of her, thin as a bamboo pole, crouches, holds the cold egg in both hands, and starts to cry before he can eat it. His cuff still shows the needle holes where the blue cloth was cut away.\nAt the registration table, the people whose names have been checked come up one by one to give their names and collect their wages and a new house number. One man shakes his head: he isn't going home. The clerk writes \"stays by choice\" on his line.\nNo one on the dock announces who won. You just walk through what you made happen, one face at a time.\nThat night someone lights a fire on the dock and cooks a pot of terrible soup. Everyone gets a bowl; nobody comments, and everyone finishes it. Some raise their bowls. Some turn away to wipe their eyes. You don't look at them.\nAnother year, another memorial day. The square before the stele is fuller than last year. The candy-figure stall is in its old spot; the hero the old man pulls from sugar still has that face, and that very straight nose.\nThis time, it's your roster being read. {0}\nWho should read it? You think about that for a long time."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268434
+    m_Localized: "You hold the roster. The paper is thin; there are a lot of names.\nYou say the rule first: each name, three times. Stop when the person answers. If no one does, read all three, and don't cross the name off.\nYou begin. Some answer softly, some loudly; one pushes all the way from the back of the crowd before shouting \"Here.\"\n{0}A few names you read three times, and no one answers. You look up at the crowd and say, \"Next time.\" The names stay on the roster, uncrossed.\nYou turn to the last page. There is only one name on it: yours.\nYou know what reading it out means. The harbor office will come to check; the pension stops, and twelve years of accounts get opened up again. Close the page, and the old debts are still there for anyone who looks."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268435
+    m_Localized: "At Xiaoqi's line you read the name he chose himself: \"{0}.\"\nXiaoqi: \"Here!\"\nSomeone in the crowd laughs out loud. Not at him.\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268436
+    m_Localized: "At Xiaoqi's line you read his number: \"Seventy-two.\"\nXiaoqi: \"Here.\"\nXiaoqi (quieter): \"...I still want a name of my own.\"\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268437
+    m_Localized: "Han Qiao stands on the far side of the stele, his ledger under his arm. He opens the roster the way he would check an account: the rules first.\nHan Qiao: \"Each name, three times at most. Someone answers, I stop. No answer, the name stays. Nobody gets crossed off.\"\nHe clears his throat and begins. Some answer softly, some loudly; one pushes all the way from the back of the crowd before shouting \"Here.\"\n{0}A few names are read three times, and no one answers. He looks up at the crowd.\nHan Qiao: \"Next time.\"\nThe names stay on the roster, uncrossed. He turns to the last page and doesn't read it right away. There is only one name on it.\nHan Qiao: \"Read this page aloud and the office audits it. The pension stops, and every year of it gets reckoned again.\"\nHan Qiao: \"Or I close it. The account doesn't vanish because the book is shut.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268438
+    m_Localized: "At Xiaoqi's line he pauses and reads it a different way.\nHan Qiao: \"{0}.\"\nHe reads it only once. Xiaoqi's voice is already drowning him out.\nXiaoqi: \"Here!\"\nSomeone in the crowd laughs out loud. Not at him.\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268439
+    m_Localized: "At Xiaoqi's line he reads the number.\nHan Qiao: \"Seventy-two.\"\nXiaoqi: \"Here.\"\nXiaoqi (quieter): \"...I still want a name of my own.\"\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268440
+    m_Localized: "Aunt Jiang holds the page tight; the small cracks on the backs of her hands show in the sun. When you asked her, she said she couldn't read. A few days later she came back and said she would. Xiaodou taught her these names one character at a time, all winter.\nAunt Jiang: \"Each name, three times. If they answer, I stop. If no one answers, I read all three, and the name stays on the list.\"\nShe clears her throat and begins. Some answer softly, some loudly; one pushes all the way from the back of the crowd before shouting \"Here.\"\n{0}A few names are read three times, and no one answers. She looks up at the crowd.\nAunt Jiang: \"Next time.\"\nThe names stay on the roster, uncrossed. She turns to the last page and doesn't read it right away. There is only one name on it.\nAunt Jiang: \"Once I read this out, the harbor office will come to check. The pension stops, and all these years of accounts get opened up again.\"\nAunt Jiang: \"Or I close it. But closing it won't make the old debts go away. Anyone who wants to look can still find them.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268441
+    m_Localized: "At Xiaoqi's line she pauses and reads it a different way.\nAunt Jiang: \"{0}.\"\nShe reads it only once. Xiaoqi's voice is already drowning her out.\nXiaoqi: \"Here!\"\nSomeone in the crowd laughs out loud. Not at him.\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268442
+    m_Localized: "At Xiaoqi's line she reads the number.\nAunt Jiang: \"Seventy-two.\"\nXiaoqi: \"Here.\"\nXiaoqi (quieter): \"...I still want a name of my own.\"\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268443
+    m_Localized: "Han Qiao reads your name. You don't wait. In front of everyone, you answer: \"Here.\"\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268444
+    m_Localized: "Aunt Jiang reads your name. You don't wait. In front of everyone, you answer: \"Here.\"\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268445
+    m_Localized: "You read out your own name, then, in front of everyone, answer it yourself: \"Here.\"\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268446
+    m_Localized: "Your voice is louder than it was twelve years ago. People turn around; no one speaks. Some look at your face as if comparing it with the one on the stele, the one with the very straight nose, and after a long while realize the two look nothing alike.\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268447
+    m_Localized: "Han Qiao opens his ledger to the last page: the name inked out three times. He wets his brush and writes one word beside it: Here."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268448
+    m_Localized: "Aunt Jiang takes the iron box from her apron pocket and opens it. Twelve years of pension slips lie stacked inside; on top is the note: To pay back if the person comes home.\nAunt Jiang: \"We'll do it the way the office says. One payment at a time.\"\nYou don't take the box. You only slip out that top note, fold it once, and put it in your pocket. \"I'll keep this one,\" you say. \"So I remember who I owe.\"\nAunt Jiang looks at you. Her mouth twitches as if she wants to scold you; in the end she just closes the box."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268449
+    m_Localized: "At the back of the crowd, a clerk from the harbor office bends his head and writes something down."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268450
+    m_Localized: "Han Qiao glances at you and closes the last page without reading it."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268451
+    m_Localized: "Aunt Jiang glances at you and closes the last page without reading it."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268452
+    m_Localized: "You close the last page without reading it."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268453
+    m_Localized: "You will answer privately afterward, once the square has emptied: one quiet \"Here,\" to one person you trust.\nThe old debts are still there. So is the chance that someone comes looking."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268454
+    m_Localized: "At dawn the delivered Zhongling quarry stone stands ready beside the old stele, the carts' tracks still pressed into the square. The stonemason sets his chisel at the foot of the stone.\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268455
+    m_Localized: "The stonemason sets his chisel at the foot of the stone.\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268456
+    m_Localized: "The old line is still there: \"The enemy burned the pontoon bridge. The Third Brigade held the bridgehead; all perished.\"\nStonemason: \"The original inscription remains. That's the rule. There's room below it. What goes there is your call.\"\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268457
+    m_Localized: "{0} returnees have pressed their thumbprints to the list, willing to have their names carved."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268458
+    m_Localized: "One returnee has pressed a thumbprint to the list, willing to have a name carved."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268459
+    m_Localized: "No returnee has pressed a thumbprint to the list yet. Without one, not a single name can be carved."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268460
+    m_Localized: "The sun sinks a little at a time. The sea wind crosses the harbor; out on the water, the ferry is coming home. Lamps come on along the lanes one by one, from the far end of the dock all the way to the street behind you.\nYou're not ready to go in yet."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268461
+    m_Localized: "She pushes the wrench further into her belt.\nShen Li: \"I want to stand here a while longer. You?\"\nShe waits for you to answer."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268462
+    m_Localized: "Footsteps behind you. Shen Li. She hasn't come to watch the sea with you; she's come to settle things.\nShe calmly hands back something old of yours, mended.\nShen Li: \"It's fixed, and the account is clear. We go our own ways from here. The wind's strong at sea. Take care of yourself.\"\nShe turns and goes. The sun sinks a little at a time, and lamps come on along the lanes one by one."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268463
+    m_Localized: "She taps the wrench at her belt and gives you a sideways look.\nShen Li: \"You. You'd even pick which boat other people get on.\"\nShen Li: \"Next time, before you decide for someone, ask them what they want. ...Come on. Let's eat.\"\nShe walks two steps, stops, and waits for you."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268464
+    m_Localized: "Shen Li: \"All this way, you didn't live their lives for them. Everyone picked their own road. That's good.\"\nShen Li: \"...It's getting dark. Come home and eat. I saved you a chair.\"\nShe starts back toward the workshop, stops after two steps, and waits for you."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268465
+    m_Localized: "Footsteps behind you. Shen Li, wrench tucked in her belt, oil still on her hands.\nThe sun sinks a little at a time. Lamps come on along the lanes one by one, from the far end of the dock all the way to the street behind you.\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268466
+    m_Localized: "You stand there a long time.\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268467
+    m_Localized: "Evening. You step outside. The sun is low, and the sea has gone gold.\nYou walk to the stele. The old line is still there: \"The enemy burned the pontoon bridge. The Third Brigade held the bridgehead; all perished.\"\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268468
+    m_Localized: "Below it, a space was left for a line, but nothing was carved.\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268469
+    m_Localized: "Below it is one more line: They came back alive.\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268470
+    m_Localized: "Below it are the names their bearers agreed to leave, each beside a small Here.\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268471
+    m_Localized: "A letter from the River Lanterns.\nThe lock lanterns still burn at dusk. \"Come again when you can.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268472
+    m_Localized: "A letter from the River Lanterns, signed by Xie Zhi and Wen Sheng together.\nA customer took the joint bid to mean free repairs on anything. They refused together and kept to the written terms."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268473
+    m_Localized: "Two letters from the River Lanterns; Xie Zhi and Wen Sheng sign separately.\nEach writes about their own orders, and spells out exactly where subcontracting and repairs stop."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268474
+    m_Localized: "Word from the Third Squad; their later whereabouts remain unverified."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268475
+    m_Localized: "Word from the Third Squad in the mountains.\n\"We chose to keep smuggling along the mountain road. How much salt and grain moved afterward, and what each family received, needs its own reckoning.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268476
+    m_Localized: "A letter from Hao Lie.\n\"The Third Squad chose to enlist under Lu Jun. Where each person went after Huilan Pass still needs checking against their own choices.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268477
+    m_Localized: "A letter from the Third Squad.\n\"The pardon was agreed. Who came down and who accepted registration still need checking, one by one. Supplies for the miners' families still need arranging.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268478
+    m_Localized: "A letter from Jingwan."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268479
+    m_Localized: "An envelope from Jingwan, holding a temporary permit signed by Yi Lei.\nOn the back, in her hand: \"This lets them stay for now. But it is not a permanent household registration; that waits on a separate check.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268480
+    m_Localized: "A letter from Yi Lei.\n\"Shi Leng has returned to the mines to work off his debt. The family's place was never taken; it is still theirs. The old woman often sits by the window, listening to the sea.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268481
+    m_Localized: "From the shacks at Jingwan, a letter from Shi Leng.\n\"Not one drop of rain came through the roof this year. The old woman calls me Shi Leng now without even thinking about it.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268482
+    m_Localized: "Word from White Reed Ferry remains unverified."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268483
+    m_Localized: "The White Reed register records the choice of a new name.\nWhether the registration was approved or a letter was sent still needs checking."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268484
+    m_Localized: "An unsigned parcel from White Reed Ferry.\nInside are two scallion pancakes made with toasted salt."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268485
+    m_Localized: "From White Reed Ferry, a letter from Chen Yan.\n\"I chose to restore my living name. The old marriage registration and pension repayment still need checking. Whether Chen Wan wants to see me is hers to answer.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268486
+    m_Localized: "All the letters are read"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268487
+    m_Localized: "Read the River Lanterns letter"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268488
+    m_Localized: "Read the Third Squad's letter"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268489
+    m_Localized: "Read the letter from Jingwan"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268490
+    m_Localized: "Read the temporary permit"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268491
+    m_Localized: "Read Yi Lei's letter"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268492
+    m_Localized: "Read Shi Leng's letter"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268493
+    m_Localized: "Read White Reed message"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268494
+    m_Localized: "Read Chen Yan's letter"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268495
+    m_Localized: "Open White Reed parcel"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268496
+    m_Localized: "Back inside, the mail waits on the desk. You sit down and read it, one letter at a time."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268497
+    m_Localized: "Back inside. No letters have arrived yet. The register lies on the desk."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268498
+    m_Localized: "You open the register. On the pages that matter, there are new lines in different hands."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268499
+    m_Localized: " On Chen Yan's page, the writing is Lin Su's."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268500
+    m_Localized: " Beside some names it still says \"next time,\" the ink fresher than the rest."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268501
+    m_Localized: "You fold the letters one by one and set them back on the desk."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268502
+    m_Localized: "There are still unopened letters on the desk."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268503
+    m_Localized: "No letters have arrived yet."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268504
+    m_Localized: "A clear afternoon, some day after the memorial.\nNowhere you have to be, and no one waiting to fight you. You step out of your lodging and stand at the mouth of the lane a while, deciding which way to go.\nOn the dock, people unload cargo and mend nets. Outside the harbor office a line waits for wages, each person giving their name in turn. One man says his, glances back at the people behind him, and smiles, as if hearing his name spoken like that for the first time."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268505
+    m_Localized: "In West Lane, a row of quilts hangs over bamboo poles, the covers hot from the sun. The iron box sits on the windowsill.\nStanding on a stone bench, Xiaodou teaches a crowd of smaller children their lines, one at a time. They shout it all wrong. Xiaodou stamps her foot and teaches it again.\nOver at the harbor office there's still a line at the window, and beside every entry in the books is a space left for someone to check it."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268506
+    m_Localized: "Oulin's house is in the east lane, dried fish hanging by the door. There's a new lock on it; someone has chalked a \"3\" on the frame, then crossed it out.\nThe table inside is set with one extra bowl. Nobody has to lock this door from the outside anymore."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268507
+    m_Localized: "The warehouse door stands open on sacks and crates. On an old table lies a ledger, every page stamped with the company seal. The ink was mixed wrong; it comes out a purplish red.\nQi Que is out on the dock; the hired hand says that the day the seal was cut, the boss stared at that color half the night, then decided to keep it: the only one like it in the harbor, and nobody can forge it.\nUnder the table sits a small wooden crate full of the ugliest cups from every port."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268508
+    m_Localized: "The workshop sits on the corner of West Street, her sign over the door in that hard, square hand. Inside, the little winch creaks and keeps hauling.\nYou stand across the street a while. She doesn't come out, and you don't go over."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268509
+    m_Localized: "The workshop sits on the corner of West Street, her sign over the door in that hard, square hand. Inside, the little winch creaks and keeps hauling.\nShen Li looks up from the bench, nods once, and goes back to work. You don't go in."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268510
+    m_Localized: "The workshop sits on the corner of West Street. Her sign hangs over the door, lettered in her own hard, square hand. Inside, the little winch is still hauling cargo. It's called the Creditor, and it creaks on every turn like it's calling in a debt.\nLow on the wall, someone has chalked a name, crooked. Whoever it belongs to wrote it there themselves.\nShen Li comes out wiping her hands, sees you, and doesn't stop working. You ask what came in today.\nShen Li: \"Morning's job is delivered. Right now I'm short someone to carry stools.\"\nYou carry the stools. She looks, says nothing, and hands you a wrench. You know this one. It's the Tax Collector."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268511
+    m_Localized: "You go after her."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268512
+    m_Localized: "You catch up with her at the workshop door and lean there while she lights the lamp."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268513
+    m_Localized: "You look at the stele once more as the sun goes down. Then you go after her."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268514
+    m_Localized: "You stay by the pier until the wind turns cool. Then you go after her."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268515
+    m_Localized: "The two of you stand there a while longer."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268516
+    m_Localized: "The two of you stand at the workshop door a while longer."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268517
+    m_Localized: "The two of you stand by the stele a while longer."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268518
+    m_Localized: "The two of you stand by the pier a while longer."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268519
+    m_Localized: "The sea wind crosses the harbor, and the distant ferry comes home."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268520
+    m_Localized: "Close the epilogue"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268521
+    m_Localized: "\nThe end."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268522
+    m_Localized: "LINCHAO · EVENING"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268523
+    m_Localized: "Lean by the workshop door"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268524
+    m_Localized: "Watch the sunset by the stele"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268525
+    m_Localized: "Stand by the pier a while"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268526
+    m_Localized: "EVENING AT THE HARBOR"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268527
+    m_Localized: "Step outside"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268528
+    m_Localized: "Read the register notes"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268529
+    m_Localized: "No letters yet"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268530
+    m_Localized: "LETTERS ON THE DESK"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268531
+    m_Localized: "Go home to the desk"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268532
+    m_Localized: "Go to West Lane and the office"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268533
+    m_Localized: "Go to Oulin's house"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268534
+    m_Localized: "Go to Qi Que's warehouse"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268535
+    m_Localized: "Go to Shen Li's workshop"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268536
+    m_Localized: "LINCHAO · AN ORDINARY AFTERNOON"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268537
+    m_Localized: "Step outside ({0} unread)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268538
+    m_Localized: "You pry the vent grate loose and squeeze through the gap one by one.\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268539
+    m_Localized: "The guard beast lies still across the mouth of the passage.\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268540
+    m_Localized: "With the bell half muffled you lead it on, letting it chase the sound down the side gallery. It brushes past you and is gone.\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268541
+    m_Localized: "Sang Jing walks ahead, ringing. With every ring something on the valley floor answers, note for note. When the echo beast lunges, it comes straight for the bell.\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268542
+    m_Localized: "You put your hand over Sang Jing's bell. The three of you creep into the valley, hearing nothing but water and your own breath. When the echo beast lunges, it is only a few steps away.\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268543
+    m_Localized: "From the high ground the valley lies open like a palm. Sang Jing gives the bell one light shake. The sound drops, knocks about the valley floor and slips into a crack on the east side. A moment later the crack rings back, the very same note. Meng Hui goes pale.\nYou work your way down along the crack. When the echo beast lunges, you are already in position. You and Sang Jing pin it at the narrows while Meng Hui edges along the rock to find the missing surveyors.\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268544
+    m_Localized: "The moss on the rock face has been shaken loose only on the side facing the bell. The other side is untouched."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268545
+    m_Localized: "Halfway along, the mule's hoofprints swerve and head straight for a crack in the rock face."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268546
+    m_Localized: "By the old bell's rope the mud is scored with claw marks, slipping again and again, as if something leapt for the rope and missed, many times over."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268547
+    m_Localized: "Wind blows out of the valley mouth. The old bell does not ring again."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268548
+    m_Localized: "ECHO VALLEY — THE QUIET BELL"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268549
+    m_Localized: "Save the wall; quarry moves"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268550
+    m_Localized: "Beasts to the ridge; long road"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268551
+    m_Localized: "Close well; half the wall falls"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268552
+    m_Localized: "The danger is past. Sang Jing and Meng Hui stand by the sluice, and nothing in front of them is clean.\nSang Jing: \"Shut the sound well for good and the short road takes carts in three days. A dozen stonecutters' families eat off it.\"\nMeng Hui: \"Drain it and shut the well, and half the old rain wall comes down. Seal the crack on the short road, go around the back of the hill, and it survives.\"\nThey are both looking at you."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268553
+    m_Localized: "ECHO VALLEY — AT THE SLUICE"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268554
+    m_Localized: "Penned them away from the road"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268555
+    m_Localized: "Led them back up the ridge"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268556
+    m_Localized: "Both adults are dead"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268557
+    m_Localized: "The water rushes out; the echoes change, and the passages with them. Somewhere in the dark something turns in circles, chasing a sound that is no longer there.\nBoth adults are still in the valley. Bell, stone, wet cloth: you know now what they chase and what loses them."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268558
+    m_Localized: "ECHO VALLEY — THE ECHO TURNS"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268559
+    m_Localized: "Mark everyone; open the drain"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268560
+    m_Localized: "The chamber is bigger than you expected. Its walls are tier on tier of stone troughs, and the water hums inside them. Meng Hui calls it the belly of the sound.\nIn a corner is a nest, and the rock beside it shows fresh breaks, the stone still pale. The two adults were drawn here from their old grounds by this sound well, and now they hunt the haul road.\nThe drain is under your feet. Open it and the echoes will change, and so will the passages. Before the water goes, everyone's place must be marked on the wall."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268561
+    m_Localized: "ECHO VALLEY — THE BELLY OF THE SOUND"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268562
+    m_Localized: "Pry open the vent grate"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268563
+    m_Localized: "Lure it past with the bell"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268564
+    m_Localized: "Fight past the guard beast"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268565
+    m_Localized: "Ring the bell clear and bright, and at once something lunges outside, straight for where the echo is loudest. Speak low, and nothing stirs. Throw a stone; it thuds off the wall, the thing hesitates, and does not follow.\nWith the wet cloth around the clapper the bell gives only a dull clunk. Outside, the creature circles, loses its mark and wanders off.\nMeng Hui crouches at the cave mouth and studies a stone plate set into the wall by torchlight for a long time.\nMeng Hui: \"It's for listening to rain. The ancients pooled water here to make the mountain rain louder.\"\nThe quarry's new water channels laid the ruin bare. It has nothing to do with the war. And the beast guarding the way in still paces the passage to the inner chamber."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268566
+    m_Localized: "ECHO VALLEY — WHAT THE ECHO WANTS"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268567
+    m_Localized: "Try bell, stones and cloth"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268568
+    m_Localized: "The two surveyors huddle at the back of the cave, still white-faced.\nSurveyor: \"Someone in there kept answering us. We walked in and it was the echo off the rock!\"\nThey took the echo for their companions answering and followed it, one after the other, into the same crack.\nYou pick up a brass bell they dropped and scoop up a few stones. Meng Hui pulls a wet cloth from her bag. Time to try each one."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268569
+    m_Localized: "ECHO VALLEY — THE SIDE CAVE"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268570
+    m_Localized: "Bring both surveyors out"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268571
+    m_Localized: "The side cave is dark, water dripping from its roof. Someone is calling from the back of it, voice shaking. Alive."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268572
+    m_Localized: "ECHO VALLEY — THE SIDE CAVE"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268573
+    m_Localized: "Follow Sang Jing's bell in"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268574
+    m_Localized: "Watch the echo from the ridge"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268575
+    m_Localized: "Stop Sang Jing; go in silently"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268576
+    m_Localized: "Sang Jing unhooks a brass guide bell from his belt, ready to ring his way into the valley. Meng Hui looks at the bell, then at you."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268577
+    m_Localized: "ECHO VALLEY — THE VALLEY MOUTH"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268578
+    m_Localized: "Moss shaken off one side"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268579
+    m_Localized: "Hoofprints veering to the crack"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268580
+    m_Localized: "Claws slipping at the bell rope"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268581
+    m_Localized: "On the Zhongling road, pack trains keep vanishing. At night the old bell deep in the valley rings by itself: once, a long silence, once again. In town they say it is an echo beast, a thing that learns the sound of bells.\nSang Jing, the quarry foreman, wants the haul road open again fast. Meng Hui, who records ruins, hugs a yellowed roll of drawings: her father's old survey.\nSang Jing: \"A dozen stonecutters' families down the hill live off this road.\"\nMeng Hui: \"My father's drawings weren't nonsense. What's come to light down there, I mean to save.\"\nBy the road stands a mule cart, emptied. The shaft is snapped, the load is strewn about, the mule is gone. You crouch and look, one mark at a time."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268582
+    m_Localized: "ECHO VALLEY — THE EMPTIED MULE CART"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268583
+    m_Localized: "You send word to the shop. The bed is carried off as it came, and the haulage is on you.\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268584
+    m_Localized: "The doorframe comes off and the bed finally clears the stairs. Someone will have to fit the frame back.\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268585
+    m_Localized: "You fetch a carpenter from the corner. He walks around the bed twice, raps the boards and nods. The saw starts and the onlookers crowd in. By evening the bed is two benches, one at Yu He's door, one under Cheng Wu's window.\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268586
+    m_Localized: "Cheng Wu folds the letter and puts it away. He stays in Jingwan, and they live by the rules they set at supper: keys, visitors, the studio."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268587
+    m_Localized: "Cheng Wu reads the letter once more and looks up.\nCheng Wu: \"I'll go.\"\nYu He presses a key into his palm and says nothing."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268588
+    m_Localized: "JINGWAN — TWO DOORS"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268589
+    m_Localized: "He takes the survey job"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268590
+    m_Localized: "He stays in Jingwan"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268591
+    m_Localized: "As the supper winds down, Cheng Wu takes out a letter. Next season, a survey job out of town is asking for him.\nHe and Yu He go through it point by point: who minds the shop, where the keys live, when he comes back. You help them spell out what each one costs.\nIn the end it is Cheng Wu's to decide."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268592
+    m_Localized: "They decide to keep both doors and put a long table in the yard.\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268593
+    m_Localized: "They agree to try sharing one room and turn the other into a studio.\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268594
+    m_Localized: "JINGWAN — CHENG WU'S LETTER"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268595
+    m_Localized: "Share one; make one a studio"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268596
+    m_Localized: "Two doors and a yard table"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268597
+    m_Localized: "Yu He draws her well-meaning aunt aside and explains it herself: two rooms, two doors, nothing wrong with that; each of them has their own work. Her aunt keeps grumbling, but her face softens.\nCheng Wu calls his friends into the yard and says his piece to their faces. They laugh a while, and nobody mentions a way out again.\nYou ask the two of them only this: how will the keys be shared? Who watches the oven?\nYou bring the two of them to the long table and ask each to write down one thing they cannot give way on.\nYu He writes: nobody walks past the front of the oven. Cheng Wu writes: no fire near the drying rack.\nThe two slips lie side by side on the table. Neither speaks first; then one of them, nobody can say who, laughs.\nMoney, keys, time: they settle each in turn. What remains is how these two doors will open from now on."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268598
+    m_Localized: "JINGWAN — THE LONG TABLE"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268599
+    m_Localized: "Ask each for one hard line"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268600
+    m_Localized: "You rescue a sheet from beside the oven, its corner already singed. The drying rack goes to the far end of the yard, and the guests in the way step aside.\nSomeone asks you to judge between them. You don't take it up: it's their home, and the talking is theirs to do."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268601
+    m_Localized: "JINGWAN — SUPPER IN THE YARD"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268602
+    m_Localized: "Chase the maps; move the rack"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268603
+    m_Localized: "You try the lamps one by one for even light and glare, then crouch at the stone stall and run your fingers over each slab inch by inch. The priciest has a hidden crack underneath that even the stallholder missed. You trade him a bit of neighborhood news, and he lets you have a plain slab beside it for less.\nChoosing the gifts, you notice something: Yu He knows exactly what light Cheng Wu draws by, and he knows how long her loaves must cool. But they have never once discussed who minds the shop when he travels, or whether visitors may walk through the other's room.\nAt dusk the housewarming supper is laid out in the yard. A gust off the sea scatters the maps Cheng Wu has pegged out to dry; sheets spin through the air and land by the oven.\nCheng Wu: \"The drying rack can't sit this close to the oven! One spark and half a month of survey work is ash!\"\nYu He: \"And every time your visitors cut past my oven, am I supposed to stop minding my proofing box?\"\nThe guests hold their bowls and stare at one another."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268604
+    m_Localized: "JINGWAN — SUPPER IN THE YARD"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268605
+    m_Localized: "Try the lamps; feel the slabs"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268606
+    m_Localized: "In the afternoon each of them finds you separately and asks you to pick out a housewarming gift for the other at the flea market.\nYu He: \"Find him a lamp for drawing at night. Even light, nothing that glares.\"\nCheng Wu: \"Find me a stone slab, something her bread can cool on when it comes out.\"\nThe market is packed, the stalls jammed one against the next."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268607
+    m_Localized: "JINGWAN — THE FLEA MARKET"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268608
+    m_Localized: "Send it back; pay the haulage"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268609
+    m_Localized: "Get a carpenter: two benches"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268610
+    m_Localized: "Take the frame off; refit later"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268611
+    m_Localized: "A double bed wider than the door is wedged fast on the stairs. The bearers push from above and heave from below, and nothing moves. Guests with gifts crowd the foot of the stairs; their invitations differ by one number, Door 17 on one, Door 18 on the other.\nYu He the baker and Cheng Wu the draftsman have loved each other for years. They have just rented two small rooms off the same yard, one each. Their relatives and friends took the housewarming for a moving-in-together party and sent this bed unasked.\nYu He sighs beside her oven.\nYu He: \"My aunt insists two people sharing a life must share a room. But my flour sacks and his sea charts will never fit in one.\"\nCheng Wu: \"My friends joke I only want my own room to keep a way out. I need to tell them to their faces.\"\nThe bed slips another inch down the stairs. A shriek goes up from below."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268612
+    m_Localized: "JINGWAN — THE BED STUCK ON THE STAIRS"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268613
+    m_Localized: "You lay the three notes side by side on the counter. The newest only repeats the line about the third bell; the one before it asks: \"If seven of us come down, is there still room?\" The character for seven is written oddly, its last stroke hooked.\nYou open the bathhouse's old ledger. Whoever counted the bathers back then wrote that character the same way. The ledger is signed at the foot: Wu Su, the care home's retired bookkeeper.\nHe Di looks at the signature and says nothing."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268614
+    m_Localized: "The old lockers are still here. Behind one door you find a cobbler's kit: an awl, hemp thread, a wooden last worn to a shine. An old regular left it years ago, and no one has come for it."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268615
+    m_Localized: "Inside it is dark, and damp air rolls over you. The stoker follows you in and sighs at a boiler pipe dripping in the corner. The floor tiles under it have soaked black.\nStoker: \"Been leaking half a year. Wages are owed too.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268616
+    m_Localized: "The third bell still rings. Whether to come is up to each of them."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268617
+    m_Localized: "The subsidized hours go up on the door: which days, what time, how many places, all written plainly. Wu Su takes the seat behind the counter.\nThe third bell still rings. Whether to come is up to each of them."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268618
+    m_Localized: "The bathhouse is sold. The tubs and the cart rounds move up to the care home; the old place is truly gone.\nThe third bell will still ring. No one will open that door for it now."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268619
+    m_Localized: "The old folk rent the back room of the laundry next door and run a small bathhouse of their own, with Wu Su keeping the books. He Di closes the old place and sets out to find a trade that suits her better.\nThe third bell still rings. Whether to come is up to each of them."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268620
+    m_Localized: "ZHONGLING — THE THIRD BELL"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268621
+    m_Localized: "Sell up; move the baths uphill"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268622
+    m_Localized: "Let the elders run a back room"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268623
+    m_Localized: "Reopen, with subsidized hours"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268624
+    m_Localized: "Wu Su works the abacus, and partway through his hand stops. He forgot the cart fare for bringing the old folk down at the new hour. He says nothing, picks up the brush and corrects the entry himself.\nHe Di (quietly): \"Uncle Wu, the truth is I didn't dare open. Taking your money felt like betraying my master.\"\nWu Su: \"Silly girl. A business that won't charge lives on air? Keep the books straight. It beats shutting the doors and sending pastries.\"\nHe Di lowers her head and smiles, eyes a little red. Now the bathhouse needs a way to stay open."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268625
+    m_Localized: "THE BATHHOUSE — ACCOUNTS BY LAMPLIGHT"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268626
+    m_Localized: "Sit down to the accounts"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268627
+    m_Localized: "The trial night is chaos: the drain clogs and water runs out to the door, towels go to the wrong people, and one guest insists his old bath ticket is a tea voucher. You roll up your sleeves, dig out the drain, swap towels trip after trip, and in the end pour that guest a pot of tea.\nThe stoker keeps watch on the boiler, reaching over every so often to feel the leaking pipe. The old folk who came down soak in the pool without a word, faces flushed in the steam. Wu Su soaks longest; his fingertips come out wrinkled.\nWhen the last guests are gone, the account book comes out under the lamp."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268628
+    m_Localized: "THE BATHHOUSE — TRIAL NIGHT"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268629
+    m_Localized: "Open for one trial night"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268630
+    m_Localized: "On the way down, a collapsed wooden rack lies across the path. You and the stoker heave it aside, and at a bend you find a sheltered rock face where tired walkers can rest.\nHalfway down the hill the town bell rings. Once, twice, three times.\nYou all stop. The workers changed shifts long ago; come down at the old hour and the last cart back up leaves before you're out of the bath. Wu Su leans on his stick, looks down at the town and sighs.\nThe old promise can't simply be copied. You get the return cart moved to a later run."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268631
+    m_Localized: "THE PATH DOWN — THE THIRD BELL"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268632
+    m_Localized: "Walk the path down with them"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268633
+    m_Localized: "Quilts are airing in the care-home yard and a few old people sit sunning themselves under the eaves. Wu Su sits at a table by the window with an abacus in front of him and a stack of prettily wrapped pastry boxes at the corner, unopened.\nWhile He Zhan was alive, the residents came down after the town's third bell to bathe, and in return they mended his linen and kept his books. When He Di took over she was afraid of losing money and too embarrassed to charge the old folk, so she closed the doors and started sending gifts up the hill each month instead.\nWu Su sets the abacus down and looks at He Di.\nWu Su: \"I wrote on old He's paper, but I wasn't playing a dead man to fool you.\"\nWu Su: \"I want to get out. I want to keep doing other people's accounts. I hate being parked by a bed to collect presents.\"\nHe pushes the pastry boxes aside. A few others shake their heads: at their age the walk down is too much, and they would rather bathe up here. He Di stands there, flushing red, then pale."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268634
+    m_Localized: "ZHONGLING — THE CARE HOME"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268635
+    m_Localized: "Walk up the hill with He Di"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268636
+    m_Localized: "Wu Su lives at the care home halfway up Zhongling. He Di closes the old ledger and looks at you. She doesn't say she'll go. She doesn't say she won't."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268637
+    m_Localized: "ZHONGLING — A NAME IN THE OLD LEDGER"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268638
+    m_Localized: "Lay the three notes side by side"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268639
+    m_Localized: "Open the old lockers"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268640
+    m_Localized: "Check the leaking boiler"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268641
+    m_Localized: "Dust lies on the door boards and the knocker has rusted red. He Di, the young owner, stands at the door holding a yellowed note. A faint red line runs along its edge: the paper her late master He Zhan always used.\nIt reads: At the third bell, open the door once more. She has had three of these notes now and answered none.\nYou ask whether she knows who wrote it.\nHe Di (quietly): \"I can tell who wrote it. I just don't want to admit it.\"\nShe folds the note, unfolds it, folds it again. You help her push the old bathhouse door open."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268642
+    m_Localized: "ZHONGLING — THE CLOSED BATHHOUSE"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268643
+    m_Localized: "You crouch under Wen Sheng's new boat and run a hand along the seams. The joints are cut Xie Zhi's way."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268644
+    m_Localized: "A heron is painted on the old boat's prow, crooked, its neck twisted at an awkward angle: the first one Wen Sheng ever painted. Xie Zhi has mended this boat many times, and the crooked heron is still there, its paint never touched up."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268645
+    m_Localized: "Loose lamps drift off downstream, children running along the bank after them, shouting the names written on them. Ashore, the two of them stand before the crowd and point to the frame and the hull that took the strain. The crowd goes quiet.\nXie Zhi: \"This part I can't mend. It has to be him.\"\nWen Sheng: \"And the hidden joint in the keel, I can't touch that. It has to be her.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268646
+    m_Localized: "You remember where the hull took the strain on trial day. You grab a long pole, wedge it between the lock wall and the gunwale at that spot, and shove. The boat rocks once, the frame slides free, and the pleasure boat scrapes past its stern.\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268647
+    m_Localized: "The lamp frame comes off and the boat is towed ashore. Nobody is hurt, but the boat is badly damaged, and the judges will see it.\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268648
+    m_Localized: "LANTERN NIGHT — TWO LEAD LANTERNS"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268649
+    m_Localized: "Strip the frame and tow"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268650
+    m_Localized: "heavy damage"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268651
+    m_Localized: "Brace at the trial's stress point"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268652
+    m_Localized: "On festival night both banks are packed and the river is strewn with floating lamps. The old lock is narrow, and Wen Sheng's finest lamp frame jams in it, unable to go on or back. A pleasure boat bears down behind; its boatman shouts, but it cannot stop.\nBefore you can say a word, Xie Zhi throws a line and hauls Wen Sheng's boat in. Wen Sheng spares no thought for his costly lacquer; he climbs the frame and starts taking apart the mechanism he is proudest of.\nNeither looks at the other. Neither's hands stop for a moment."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268653
+    m_Localized: "One bids for the prize alone, the other takes a named subcontract, and each keeps their own name on their work.\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268654
+    m_Localized: "They argue three times over it: how to split the takings, who mends what breaks, how far the mending goes, writing each one in, line by line. At last both sign the same sheet, Xie Zhi above, Wen Sheng below, one blank line between.\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268655
+    m_Localized: "LANTERN NIGHT — THE OLD LOCK"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268656
+    m_Localized: "Bid together, terms in writing"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268657
+    m_Localized: "One leads, one subcontracts"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268658
+    m_Localized: "The clerk at the town office calls the two of them in together.\nTown clerk: \"There's one main contract. Subcontracts can be named on it.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268659
+    m_Localized: "You hand each workshop its own result. Each keeps its weak points to itself.\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268660
+    m_Localized: "The two results go up side by side on the ferry noticeboard. Xie Zhi and Wen Sheng come by one after the other, each reads the other's sheet, and neither says a word. Next day Xie Zhi's gunwales are a hand lower, and a ballast beam sits under Wen Sheng's lamp frame.\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268661
+    m_Localized: "TOWN OFFICE — ONE MAIN CONTRACT"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268662
+    m_Localized: "Give each their own result"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268663
+    m_Localized: "Post both results side by side"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268664
+    m_Localized: "The lamp keeper wants steady, the old folk want to see the lamps, the porters say the frames are too heavy to haul. Each of them is half right.\nYou have both boats' strengths and flaws on paper. How you hand it over is up to you."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268665
+    m_Localized: "LUTING FERRY — AFTER THE TRIAL"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268666
+    m_Localized: "Ask around the ferry with them"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268667
+    m_Localized: "Pass on what each one said"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268668
+    m_Localized: "Both boats carry something their makers never said out loud.\nAt dusk the two boats take the water at Luting Ferry. Xie Zhi's sits steady, unmoved by the swell, but her gunwales are so high the children on the bank can't see the lamps even on tiptoe.\nWen Sheng's turns beautifully, swaying like a fish's tail, but with a real lamp frame aboard it lists to one side and water nearly slops over the rail."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268669
+    m_Localized: "You don't play judge. You carry Xie Zhi's words to Wen Sheng (\"the first lantern boat was ours, both of ours\") and his to her (\"one win where nobody calls me Xie Zhi's helper\").\nWen Sheng stirs his lacquer bowl round and round with the slip and says nothing. Xie Zhi sets down her plane and sits for a while."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268670
+    m_Localized: "LUTING FERRY — THE TRIAL RUN"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268671
+    m_Localized: "Look over Wen Sheng's new boat"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268672
+    m_Localized: "Look over Xie Zhi's old boat"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268673
+    m_Localized: "On the eve of the lantern festival the bamboo racks along Luting's banks stand empty, and the air smells of fresh bamboo and tung oil. Two workshops have each hired you to buy up the same batch of lantern frames; the seller says both can have it, then that there is only the one lot.\nIn the boatyard Xie Zhi is planing a plank, shavings curling around her feet. She does not look up.\nXie Zhi: \"This year I win the three-year ferry-lantern contract. When Wen Sheng left, he took the plans we drew together. Not a word of goodbye.\"\nXie Zhi: \"I want to hear him say it himself: the first lantern boat was ours, both of ours.\"\nIn the lacquer shop Wen Sheng lifts a dark blob of raw lacquer on a bamboo slip and holds it to the light.\nWen Sheng: \"I learned my trade elsewhere and came back to bid. I want one win where nobody calls me Xie Zhi's helper.\"\nNeither will admit to missing the other. Maybe their boats will."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268674
+    m_Localized: "There is still one boat to look over."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268675
+    m_Localized: "LUTING — TWO WORKSHOPS, ONE BATCH OF FRAMES"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268676
+    m_Localized: "You ask the scout his name, which squad he served in, which side he went in on in that battle. He answers each in turn.\nHao Lie pulls out the old squad book and runs his finger down the lines, stops on a name, and looks up at you with a nod. A few of the old hands nod too.\nHe is Zheng Yuan.\nZheng Yuan: \"I don't dare go down... I don't know how I'd face my mother once I did.\"\nThe wood in his hands is half carved, into the shape of a bowl.\nYou tell him, \"Go down when you're ready. Not before.\"\nHe closes his left hand around the unfinished bowl. He doesn't say yes, and he doesn't say no."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268677
+    m_Localized: "You ask the left-handed scout his name. He glances at Hao Lie and doesn't answer.\nHao Lie: \"The squad book isn't on hand, and the others need asking too. We'll talk once it's all checked.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268678
+    m_Localized: "You tell him that on the memorial day you saw an old woman wiping his name on the stone.\nHao Lie's fist tightens on the neck of the sack.\nHao Lie: \"My mother. She goes every month.\"\nHe puts the sack down, and it is a while before he goes on.\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268679
+    m_Localized: "Hao Lie: \"How do we come down? Down there we're deserters. If Lu Jun finds us, he puts us back in uniform to fight; if Han Qiao catches us, the smuggling's a crime. My mother thinks I'm a hero who held the bridge to the last. Just to go down and see her, I'd have to wonder whether I'm leading the tax men to her door.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268680
+    m_Localized: "Among the twelve you notice a scout who whittles with his left hand the whole time."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268681
+    m_Localized: "The boatman counts the sacks one by one and takes them.\nThe next day Hao Lie meets you properly at the mill. Twelve men sit inside: one mending sacks, one whetting a blade, one dozing against the wall. When you come in, every eye opens. They are the Third Brigade's First Battalion, Third Squad, who walked out of the camp together the year of the ceasefire.\nHao Lie: \"Eight years, and we've done nothing else: running salt and grain over this road, getting food back to the miners' families.\"\nHao Lie: \"Three months ago, the month you broke out of Red Salt, Rus cut the camp's rations by half. It was the twelve of us who slipped the patrols and hauled three carts of salt and grain down to the coast, and got them shipped into Red Salt. Without those three carts, more than two old miners would have died that month.\"\nYou remember that month. You say nothing.\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268682
+    m_Localized: "The tax officer spreads his papers on the millstone and fills them out one by one. Hao Lie watches him for a long time, then presses his thumbprint on the top sheet. The other eleven follow, one after another, like a count-off.\nHao Lie: \"With the grain line cut, what happens on the other side?\"\nYou say, \"There's a supply contract to be argued at the assembly. I'll argue it.\"\nHao Lie asks nothing more. He takes down the string of count-off tags hanging on the mill wall and tucks it inside his coat."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268683
+    m_Localized: "The tax officer and the recruiter both leave with nothing they came for.\nThat night the low count-off sounds at the pass again, one to twelve. You lead the patrols off down another gully.\nHao Lie still doesn't come down the mountain."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268684
+    m_Localized: "The recruiter spreads the muster book on the millstone. Hao Lie presses his thumbprint, and the other eleven follow; not one man is split off.\nThat afternoon the grain carts come up the mountain. They shoulder their packs and follow the recruiter down to the camp."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268685
+    m_Localized: "THE SPLIT MILLSTONE"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268686
+    m_Localized: "Cover for them"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268687
+    m_Localized: "trade suffers"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268688
+    m_Localized: "Enlist under Lu Jun"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268689
+    m_Localized: "as one squad"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268690
+    m_Localized: "Take the pardon"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268691
+    m_Localized: "stop smuggling"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268692
+    m_Localized: "THE SPLIT MILLSTONE"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268693
+    m_Localized: "Stay the night at the mill"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268694
+    m_Localized: "Ask the left-handed scout"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268695
+    m_Localized: "\"I saw an old woman wipe your name.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268696
+    m_Localized: "THE MILL ON THE MOUNTAIN"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268697
+    m_Localized: "Carry the salt down to the boat"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268698
+    m_Localized: "That night you lie low beside the pass. Dew soaks your sleeves.\nOut of the fog comes a file of people with salt sacks on their backs, treading lightly. They stop before the pass and, one after another, count off under their breath.\nA voice: \"One. Two. Three.\"\nOn and on.\nA voice: \"Eleven. Twelve.\"\nHao Lie: \"All here. Move.\"\nThe file moves on and passes right in front of you. Nobody looks back.\nYou follow their tracks to an abandoned mill halfway up the mountain. The millstone has split in two and leans against the wall.\nThey don't say who they are. They only ask you to carry a load of salt and grain down the mountain to a boat bound for the east shore."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268699
+    m_Localized: "The boatman counts the sacks twice over, and the numbers don't match. He shuts his ledger and won't take them.\nBoatman: \"Not one sack short. This is what keeps people alive.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268700
+    m_Localized: "MOUNTAIN PASS ROLL CALL"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268701
+    m_Localized: "Lie in wait at the pass tonight"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268702
+    m_Localized: "The mountain road where White Reed meets Zhongling. It is narrow, a cliff on one side and pine forest on the other; the wind rolls up from the valley floor, smelling of resin.\nA band of smugglers works this road, running grain and salt to the miners' families across the ceasefire line. Han Qiao's patrol boats and Lu Jun's recruiters are both looking for them.\nIn town, the market-goers lower their voices when they talk about them.\nMarket-goer: \"Odd lot. Before every pass they count off, and they've never lost a man.\"\nYou follow the trail for days: asking around the market by day, and at night hunting for the old Third Brigade trail marks. They are cut on the shady side of the stones, one bar across and two down, just as you learned in the camp."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268703
+    m_Localized: "MOUNTAIN PASS ROLL CALL"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268704
+    m_Localized: "You ask why, having got out, they never went home. Hao Lie shoves a salt sack against the wall.\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268705
+    m_Localized: "After the fight on the trail, a tax officer and a recruiter sit at the millstone.\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268706
+    m_Localized: "Next morning a tax officer and a recruiter sit down across the split millstone.\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268707
+    m_Localized: "Hao Lie: \"No more running for my men, and the miners' families keep their grain.\"\nTax officer: \"Papers and a pardon. Stop smuggling and pay your taxes.\"\nRecruiter: \"Re-enlist as one squad. General Lu gives rations and papers.\"\nA pardon cuts the grain line until a supply contract takes over; smuggling hurts trade."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
