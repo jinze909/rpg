@@ -5515,266 +5515,414 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955268708
-    m_Localized: "You ask the old woman, \"Which hand did your son eat with?\"\nThe old woman: \"His left.\"\nThe man is holding the registration pen in his right. He seems to notice only now; he looks down at his hand and doesn't switch.\nThe old woman looks at neither of you. She looks out at the sea past the window. There's a ship out there, too far to tell whether it's coming in or going out."
+    m_Localized: "Slip backstage"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955268709
-    m_Localized: "You step up to the window. The man looks at you; his throat moves.\nYou ask him, \"When you scouted that battle, which side did you go in on?\"\nThe man: \"From... the left.\"\nYi Lei opens the record, her finger stops on a line, and she looks up at you. The record says the right."
+    m_Localized: "BORROWED APPLAUSE"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955268710
-    m_Localized: "Yi Lei: \"Open your mouth, please.\"\nThe man: \"My mouth?\"\nYi Lei: \"The roster says his second tooth on the upper left is missing.\"\nThe man opens his mouth. The tooth is there. Yi Lei looks, and says nothing."
+    m_Localized: "Leave backstage"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955268711
-    m_Localized: "Only then does Yi Lei write, registering the two names apart: one in the adoption column, one left where it was.\nThe old woman says nothing, and taps her cane once on the floor."
+    m_Localized: "White Reed Plain, behind the touring stage.\nGongs and drums roll in from the stage out front, now quick, now slow. Backstage there's no room to turn: a whole rail of costumes, greasepaint and sweat.\nA middleman pulls you behind the trunks and presses a purse into your hand. Tonight, during the show, he wants you to 'kidnap' Liu Ling, the troupe's brightest young star, and get her away.\nHe hands you the ransom note meant for her table. You unfold it and stop. It reads like a curtain speech: it opens 'Honoured audience' and ends with a bow."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955268712
-    m_Localized: "Yi Lei: \"I can sign you a temporary pass. The next-of-kin box stays empty, and Zheng Yuan's place stays open.\"\nShe picks up her pen.\nYi Lei: \"This one goes under my own name.\"\nYi Lei: \"Know this: the mine owners will use it to attack the whole system. When you sit down at the negotiating table, you'll hold one card fewer.\""
+    m_Localized: "Dig through the wastebasket"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955268713
-    m_Localized: "Yi Lei: \"The verification held. No real relative gets pushed out of a place by a borrowed name.\"\nShe glances at the old woman and says nothing more.\nShi Leng is taken away to have his debt registered, and he never looks back. The old woman sits outside the window until dark."
+    m_Localized: "Read A Shao's rehearsal book"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955268714
-    m_Localized: "THE JINGWAN INTAKE DESK"
+    m_Localized: "Check Liu Man's ledger"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955268715
-    m_Localized: "Answer for her: \"Take your time.\""
+    m_Localized: "Two more drafts. The second is struck through in red, so hard the paper tore. Same hand as the note: she wrote it herself."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955268716
-    m_Localized: "Wait for her"
+    m_Localized: "Liu Ling wants to go to Jingwan and fight for a part that is truly her own. She has asked A Shao to go on for her tonight, without telling her this leaving is for good."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955268717
-    m_Localized: "Let Yi Lei write it down"
+    m_Localized: "Liu Man has just taken a deposit for an extended run on her daughter's behalf. It's already in the troupe's books."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955268718
-    m_Localized: "You say nothing. You sit down beside her and wait.\nYi Lei waits too, pen above the paper; when the ink is nearly dry she dips it again. Shi Leng stays standing and doesn't shift his feet.\nAfter a long while, the old woman opens her mouth again.\nThe old woman: \"...Shi Leng.\"\nShi Leng turns his face away and nods.\nShi Leng: \"Mother.\""
+    m_Localized: "Laid side by side, they tell you two things. Liu Ling isn't coming back, and A Shao doesn't know it. And her mother's deposit has already written her into the troupe's books."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955268719
-    m_Localized: "SAYING HIS NAME"
+    m_Localized: "Ask Liu Man about the extended run"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955268720
-    m_Localized: "Adopt, if she says \"Shi Leng\""
+    m_Localized: "Ask Liu Ling about tonight"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955268721
-    m_Localized: "Pass by exception"
+    m_Localized: "Liu Man glances toward the stage.\nLiu Man: \"I'm not holding my daughter back. I'm afraid that once she goes, the troupe falls apart. And I want to stage my own Umbrella Borrower, the whole thing, just once.\""
     m_Metadata:
       m_Items: []
   - m_Id: 94572955268722
-    m_Localized: "Yi Lei signs"
+    m_Localized: "Liu Ling: \"I'm not running. If I wait until Mother spends the whole deposit, I'm tied to this playbill for life. I want to choose before I'm made to.\"\nShe grips the Jingwan ticket so hard its corners crumple."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955268723
-    m_Localized: "Expose him"
+    m_Localized: "Talk it out, and the ticket, the deposit and the stand-in are laid out before her mother and A Shao.\nStage it, and she leaves the letter, keeps her mother and A Shao in the dark and slips away by water after the show; the troupe eats the lost deposit and the missed nights."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955268724
-    m_Localized: "he goes back to debt"
+    m_Localized: "Urge her to talk it out"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955268725
-    m_Localized: "You ask him who he is.\nThe man: \"Shi Leng. My name is Shi Leng. Half Seran, half Yan, and owing a debt I'll never finish paying. In the mine camp I heard some names on the roster were still there while the men were gone, so I borrowed Zheng Yuan's to buy a way out. I never thought his mother would still be alive.\"\nHe glances up at the roof.\nShi Leng: \"I've fixed that roof three times. She said he loved climbing on those tiles as a boy. Every time she mentions it, I go up and fix it.\"\nShi Leng: \"She knew I wasn't him the moment she saw me.\"\nYou ask why she never said so.\nShi Leng: \"I asked her too. She said, 'My son was never this gentle.'\"\nThe lamp inside flickers; the old woman turns over in her sleep.\nShi Leng: \"Twelve years, and nobody had called her Mother.\"\nHe just stands there. He doesn't plead, and he doesn't send you off. Halfway down the slope you look back. He is still under the eaves, hands behind his back, as if guarding those thrice-patched tiles.\nThe next day, at the intake desk. Yi Lei sits, the old woman sits, Shi Leng stands. Three blank forms lie in a row in front of Yi Lei.\nYi Lei: \"Let's be clear: I sign this pass. Whether it's a debt-registry check or a temporary pass, the terms are written here. Whether the two of them want to be a family, they say so themselves.\"\nYi Lei: \"An exception needs someone to answer for it.\""
+    m_Localized: "Help stage the kidnapping"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955268726
-    m_Localized: "You say nothing. You sit down beside her and wait. After a long while she opens her mouth again.\nThe old woman: \"...Shi Leng.\"\nShi Leng pushes the paper back across the desk.\nShi Leng: \"Can I have one more night to think?\"\nYi Lei takes back her pen.\nYi Lei: \"Another day, then.\""
+    m_Localized: "She bites her lip a long time, then nods. That night, by the trunks, mother, daughter and A Shao lay the ticket, the deposit and the stand-in on the table one by one. Nobody shouts. Nobody looks well, either."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955268727
-    m_Localized: "You answer for her: \"Take your time.\"\nThe old woman: \"Yuan. That's the only name I know to call him.\"\nYi Lei takes back her pen and slides the third form under the teacup.\nYi Lei: \"You can always come back another day.\""
+    m_Localized: "Then the show begins. Halfway through her aria, A Shao loses her words. The gongs miss a beat; the crowd stirs; someone up front stands and shouts for a refund."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955268728
-    m_Localized: "THE JINGWAN INTAKE DESK"
+    m_Localized: "Pass the prop from the wings"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955268729
-    m_Localized: "\"Who are you?\""
+    m_Localized: "Whisper the missed line"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955268730
-    m_Localized: "Yi Lei closes the record and weighs it down with the cold tea.\nYi Lei: \"Come back tomorrow.\"\nThat night you go to the shack where he lives. It sits on the slope beside a row of bamboo racks hung with drying nets. The roof tiles don't match, dark here, light there, patched more than once. A small lamp burns inside; the old woman is already asleep.\nThe man stands under the eaves and doesn't look at you.\nThe man: \"You've come to expose me, haven't you.\""
+    m_Localized: "Settle the man shouting for a refund"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955268731
-    m_Localized: "THE SHACK ON THE SLOPE"
+    m_Localized: "You dash to the wings and pass a prop up. A Shao catches it, and her hands steady a little."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955268732
-    m_Localized: "Ask her which hand her son used"
+    m_Localized: "Behind the curtain, Liu Ling points at the prop box. You pass the prop up, and A Shao takes it."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955268733
-    m_Localized: "Ask which flank they went in on"
+    m_Localized: "Pressed against the wing, you whisper the cue. A Shao's lips move; she catches half the line."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955268734
-    m_Localized: "Ask him to open his mouth"
+    m_Localized: "You whisper the cue. Behind the curtain someone hums half the line with you, surer of it than you are."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955268735
-    m_Localized: "Jingwan, the intake desk. A wooden window, three long tables, the smell of damp paper. The notices on the wall curl at the corners in the sea wind. At Yi Lei's elbow is a cup of tea she hasn't touched; a thin skin has formed on top.\nOutside the window, a middle-aged man supports an old woman on a cane. His hand stays under her elbow the whole time; whenever she sways a little, he gives a little.\nYi Lei: \"Zheng Yuan. Third Brigade scout. Mother living.\"\nShe doesn't stamp it, and she doesn't refuse. The seal is right at her hand; she nudges it further away, turns aside, and speaks to you quietly.\nYi Lei: \"The accent is off. I can't stamp this, and I don't want to turn them away. Help me ask a few questions.\""
+    m_Localized: "You turn to the front row and settle the loudest of them: \"Give it two more lines.\" He mutters, and sits."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955268736
-    m_Localized: "THE JINGWAN INTAKE DESK"
+    m_Localized: "You settle the man shouting for a refund: \"Give it two more lines.\" He sits back down, eyes on the curtain."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955268737
-    m_Localized: "Another day, at the intake desk. Yi Lei draws out the third form again.\n"
+    m_Localized: "Liu Ling sees A Shao lose the beat and decides to step in. In a plain blue robe she plays a nameless maid and picks up the lost passage. She sings softly, half a step behind A Shao, and the light stays on A Shao."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955268738
-    m_Localized: "Yi Lei nods and draws out the third form.\n"
+    m_Localized: "Behind the curtain Liu Ling sings the next line low and has you pass the prop on stage. The audience sees only A Shao finish. A Shao hears Liu Ling's voice."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955268739
-    m_Localized: "Yi Lei: \"Adoption. Zheng Yuan's real name stays on the roster, kept for the man himself.\"\n"
+    m_Localized: "After the curtain call, A Shao hands the ticket back to her in the wings.\nA Shao: \"Write when you get there. And next time you swap someone in, tell me straight first.\""
     m_Metadata:
       m_Items: []
   - m_Id: 94572955268740
-    m_Localized: "Yi Lei: \"Adoption. Zheng Yuan's real name stays on the roster, waiting for someone to find him.\"\n"
+    m_Localized: "As the house empties, A Shao finds the ransom note and pulls you aside.\nA Shao: \"She was just picking up half a line for me. So who's taken her?\"\nLiu Ling is already out the back door, running for the boat. A Shao can keep her secret. The lost deposit, and everything kept from them, still has to be paid for."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955268741
-    m_Localized: "She looks at the old woman.\nYi Lei: \"The condition is that you call him 'Shi Leng', to his face.\"\nThe old woman looks at Shi Leng and opens her mouth.\nThe old woman: \"Yuan...\"\nShe stops, lips pressed tight. The sea wind stirs the papers at the window, and the teacup holding them down knocks softly on the desk."
+    m_Localized: "The boat for Jingwan leaves before dawn."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955268742
-    m_Localized: "You tell her what staying a year would mean: you send her letters and search for her father; the pump stays hers, and she waits one more year.\nLan Ruo's grip tightens on the wrench.\nLan Ruo: \"I can't wait a year.\""
+    m_Localized: "Back to White Reed Plain"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955268743
-    m_Localized: "You tell her what staying a year would mean: you send her letters and search for her father; the pump stays hers, and she waits one more year.\nLan Ruo looks at the sea for a long time, then nods.\nLan Ruo: \"One year. You promised. Don't forget.\""
+    m_Localized: "Nothing from tonight was kept."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955268744
-    m_Localized: "Two people come to the pump room, watch for a long while, and leave shaking their heads.\nChairman Luo: \"If nobody can take over, the charter can't change.\""
+    m_Localized: "Try the flatbread"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955268745
-    m_Localized: "By the end of the week, three apprentices can each strip and rebuild Pump Two.\nChairman Luo: \"Change the charter and she can join the queue for the next boat; a berth is confirmed separately.\""
+    m_Localized: "You ask the old woman, \"Which hand did your son eat with?\"\nThe old woman: \"His left.\"\nThe man is holding the registration pen in his right. He seems to notice only now; he looks down at his hand and doesn't switch.\nThe old woman looks at neither of you. She looks out at the sea past the window. There's a ship out there, too far to tell whether it's coming in or going out."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955268746
-    m_Localized: "From the very bottom of her toolbox Lan Ruo pulls an old pump diagram, the paper gone yellow.\nYou check it against Pump Two piece by piece: the pipes, the valves, the nut that never quite tightens. Everything matches."
+    m_Localized: "You step up to the window. The man looks at you; his throat moves.\nYou ask him, \"When you scouted that battle, which side did you go in on?\"\nThe man: \"From... the left.\"\nYi Lei opens the record, her finger stops on a line, and she looks up at you. The record says the right."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955268747
-    m_Localized: "In the pump room you spread the diagram copy on the pump stand, Shen Li's pencil marks in the margins.\nYou check it against Pump Two piece by piece: the pipes, the valves, the nut that never quite tightens. Everything matches."
+    m_Localized: "Yi Lei: \"Open your mouth, please.\"\nThe man: \"My mouth?\"\nYi Lei: \"The roster says his second tooth on the upper left is missing.\"\nThe man opens his mouth. The tooth is there. Yi Lei looks, and says nothing."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955268748
-    m_Localized: "You check the diagram against Pump Two piece by piece. By the third valve it stops matching: this drawing is of a different pump.\nLan Ruo: \"This isn't it. We need another.\""
+    m_Localized: "Only then does Yi Lei write, registering the two names apart: one in the adoption column, one left where it was.\nThe old woman says nothing, and taps her cane once on the floor."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955268749
-    m_Localized: "That night you borrow the mutual-aid charter and read it by the light from the night-school window. The last page is covered in red thumbprints.\nThe charter says: whoever wishes to leave must work one more year and teach their trade to a successor. Nobody is forcing her. But she is the only one on the island who can fix Pump Two, and Pump Two feeds half the island.\nLan Ruo comes out of night school, sees you, and sits on the steps. You ask why, if she wants to go find her father, she doesn't just tell Luo.\nLan Ruo: \"If they'd locked me up, I'd have run long ago. But they save me the best food, and everyone raised their hand for that charter together.\"\nShe turns the wrench over in her palm.\nLan Ruo: \"Everyone is right. That's why I can't say a word.\"\nChairman Luo is standing at the foot of the steps; who knows how long he has been there. The shift book is still in his hand.\nChairman Luo: \"I know the girl wants to find her father. But Pump Two has a temper, and nobody else here can handle it. If she boards a ship today, the old folks in the sickroom have no water the day after. How am I supposed to give way on that?\"\nOne sits on the step, one stands below it, and neither looks at the other."
+    m_Localized: "Yi Lei: \"I can sign you a temporary pass. The next-of-kin box stays empty, and Zheng Yuan's place stays open.\"\nShe picks up her pen.\nYi Lei: \"This one goes under my own name.\"\nYi Lei: \"Know this: the mine owners will use it to attack the whole system. When you sit down at the negotiating table, you'll hold one card fewer.\""
     m_Metadata:
       m_Items: []
   - m_Id: 94572955268750
-    m_Localized: "Pump Room Two is stuffy, water gurgling in the iron pipes. A young Yan woman is overhauling a valve with a wrench, sleeves rolled to the elbow, a streak of grease on her cheek. Her name is Lan Ruo.\nOn her toolbox lies a missing-person note, worn soft at the edges. Her father is on your roster: whereabouts unknown.\nTwo old miners come in with bowls of hot soup and set them by her hand, smiling.\nOld miner: \"Drink it while it's hot, Ruo! We've all agreed: first we get the water through this winter!\"\nLan Ruo opens her mouth, then swallows whatever she meant to say.\nLan Ruo: \"Thank you, uncles.\"\nShe tucks the note further under the toolbox and drinks. The soup is scalding, and she drinks it fast."
+    m_Localized: "Yi Lei: \"The verification held. No real relative gets pushed out of a place by a borrowed name.\"\nShe glances at the old woman and says nothing more.\nShi Leng is taken away to have his debt registered, and he never looks back. The old woman sits outside the window until dark."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955268751
-    m_Localized: "The canteen food is thin, but shared out evenly. Night school meets in a drafty shed; the blackboard is a plank brushed with ink, the chalk a lump of lime.\nWhen Chairman Luo finishes the evening's sums, he points to the fresh-water ration chart on the table. It is drawn as rows of buckets, some filled in, some only half.\nChairman Luo: \"Whoever leaves takes their skill with them, and whoever stays is left with the hole. I'm not made of stone. But a hundred-odd people on this island live off Pump Two, and the books have to balance.\""
+    m_Localized: "THE JINGWAN INTAKE DESK"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955268752
-    m_Localized: "On your roster, the Baiji Mine page has one more line, in Chairman Luo's hand."
+    m_Localized: "Answer for her: \"Take your time.\""
     m_Metadata:
       m_Items: []
   - m_Id: 94572955268753
-    m_Localized: "The mutual-aid meeting. Chairman Luo stands at the front and turns the shift book to its last page. More hands go up than you expected.\nThe charter changes: anyone who wants to leave may go, once they have taught someone to take their place.\nLan Ruo presses her thumbprint onto the amended copy. Luo watches her do it, moves her name to another column of the shift book without a word, and goes off to oil Pump Two.\n"
+    m_Localized: "Wait for her"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955268754
-    m_Localized: "Lan Ruo stays. The pump is in good hands, and the search for her father is in yours.\nShe crouches by the pump, working at the nut that never quite tightens, and doesn't look up.\n"
+    m_Localized: "Let Yi Lei write it down"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955268755
-    m_Localized: "That night Lan Ruo takes a short boat off Baiji, only as far as the transfer point at the outer harbor.\nTwo days later Pump Two breaks down. Half the island is without water for two days, the linked tanks run low, and every household is rationed. You go back to help with the repair. Chairman Luo never quite looks at you again.\n"
+    m_Localized: "You say nothing. You sit down beside her and wait.\nYi Lei waits too, pen above the paper; when the ink is nearly dry she dips it again. Shi Leng stays standing and doesn't shift his feet.\nAfter a long while, the old woman opens her mouth again.\nThe old woman: \"...Shi Leng.\"\nShi Leng turns his face away and nods.\nShi Leng: \"Mother.\""
     m_Metadata:
       m_Items: []
   - m_Id: 94572955268756
-    m_Localized: "BAIJI ISLAND"
+    m_Localized: "SAYING HIS NAME"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955268757
-    m_Localized: "Stay a year; you look for her father"
+    m_Localized: "Adopt, if she says \"Shi Leng\""
     m_Metadata:
       m_Items: []
   - m_Id: 94572955268758
-    m_Localized: "Slip her out"
+    m_Localized: "Pass by exception"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955268759
-    m_Localized: "the water stops"
+    m_Localized: "Yi Lei signs"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955268760
-    m_Localized: "Amend the charter"
+    m_Localized: "Expose him"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955268761
-    m_Localized: "join queue"
+    m_Localized: "he goes back to debt"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955268762
-    m_Localized: "Ask Lan Ruo to stay a year"
+    m_Localized: "You ask him who he is.\nThe man: \"Shi Leng. My name is Shi Leng. Half Seran, half Yan, and owing a debt I'll never finish paying. In the mine camp I heard some names on the roster were still there while the men were gone, so I borrowed Zheng Yuan's to buy a way out. I never thought his mother would still be alive.\"\nHe glances up at the roof.\nShi Leng: \"I've fixed that roof three times. She said he loved climbing on those tiles as a boy. Every time she mentions it, I go up and fix it.\"\nShi Leng: \"She knew I wasn't him the moment she saw me.\"\nYou ask why she never said so.\nShi Leng: \"I asked her too. She said, 'My son was never this gentle.'\"\nThe lamp inside flickers; the old woman turns over in her sleep.\nShi Leng: \"Twelve years, and nobody had called her Mother.\"\nHe just stands there. He doesn't plead, and he doesn't send you off. Halfway down the slope you look back. He is still under the eaves, hands behind his back, as if guarding those thrice-patched tiles.\nThe next day, at the intake desk. Yi Lei sits, the old woman sits, Shi Leng stands. Three blank forms lie in a row in front of Yi Lei.\nYi Lei: \"Let's be clear: I sign this pass. Whether it's a debt-registry check or a temporary pass, the terms are written here. Whether the two of them want to be a family, they say so themselves.\"\nYi Lei: \"An exception needs someone to answer for it.\""
     m_Metadata:
       m_Items: []
   - m_Id: 94572955268763
-    m_Localized: "Find people to learn the pump"
+    m_Localized: "You say nothing. You sit down beside her and wait. After a long while she opens her mouth again.\nThe old woman: \"...Shi Leng.\"\nShi Leng pushes the paper back across the desk.\nShi Leng: \"Can I have one more night to think?\"\nYi Lei takes back her pen.\nYi Lei: \"Another day, then.\""
     m_Metadata:
       m_Items: []
   - m_Id: 94572955268764
-    m_Localized: "Check the diagram on Pump Two"
+    m_Localized: "You answer for her: \"Take your time.\"\nThe old woman: \"Yuan. That's the only name I know to call him.\"\nYi Lei takes back her pen and slides the third form under the teacup.\nYi Lei: \"You can always come back another day.\""
     m_Metadata:
       m_Items: []
   - m_Id: 94572955268765
-    m_Localized: "There are three ways this can go.\nChange the charter: prove the island runs without her. That takes a pump diagram, and people willing to learn.\nSlip her out: a short boat off the island tonight. Nobody minds Pump Two, half the island goes dry, and Chairman Luo will never trust you again.\nStay a year: you send her letters and search for her father; she waits one more year.\n"
+    m_Localized: "THE JINGWAN INTAKE DESK"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955268766
-    m_Localized: "You have no pump diagram. Lan Ruo says there may be an old one somewhere in the pump room."
+    m_Localized: "\"Who are you?\""
     m_Metadata:
       m_Items: []
   - m_Id: 94572955268767
-    m_Localized: "In your pack is a copy of the pump diagram from the Red Salt shutdown handover, with Shen Li's pencil marks in the margins."
+    m_Localized: "Yi Lei closes the record and weighs it down with the cold tea.\nYi Lei: \"Come back tomorrow.\"\nThat night you go to the shack where he lives. It sits on the slope beside a row of bamboo racks hung with drying nets. The roof tiles don't match, dark here, light there, patched more than once. A small lamp burns inside; the old woman is already asleep.\nThe man stands under the eaves and doesn't look at you.\nThe man: \"You've come to expose me, haven't you.\""
     m_Metadata:
       m_Items: []
   - m_Id: 94572955268768
-    m_Localized: "LAN RUO'S WAY OUT"
+    m_Localized: "THE SHACK ON THE SLOPE"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955268769
-    m_Localized: "Read the charter by lamplight"
+    m_Localized: "Ask her which hand her son used"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955268770
-    m_Localized: "Go down to Pump Two"
+    m_Localized: "Ask which flank they went in on"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955268771
-    m_Localized: "Go to the canteen and night school"
+    m_Localized: "Ask him to open his mouth"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955268772
-    m_Localized: "The Red Salt Islands, Baiji Mine. Before the boat is even tied up you see a few miners on the dock, arms folded, crowbars at their feet, watching you come ashore like one more crew here to poach their hands.\nThe shift roster is nailed to a board by the dock, square by square, every name neatly written. On your roster this page lists twenty-seven verified Yan workers.\nAn old Seran miner walks over with the shift book. His hair is white through, and the calluses on his hands are thick as shells.\nChairman Luo: \"Checking the register? All twenty-seven are here, and nobody's stopping them. But twenty-three have already put their thumbprints down to stay and make a life on the island.\"\nYou tell him you'd like to stay a few days and talk to them yourself.\nChairman Luo: \"Stay as long as you like. Work the shifts, eat in the canteen, sit in on night school. There are no locks here, and the accounts are out in the open.\"\nHe waves at the men on the dock. They pick up their crowbars and drift off."
+    m_Localized: "Jingwan, the intake desk. A wooden window, three long tables, the smell of damp paper. The notices on the wall curl at the corners in the sea wind. At Yi Lei's elbow is a cup of tea she hasn't touched; a thin skin has formed on top.\nOutside the window, a middle-aged man supports an old woman on a cane. His hand stays under her elbow the whole time; whenever she sways a little, he gives a little.\nYi Lei: \"Zheng Yuan. Third Brigade scout. Mother living.\"\nShe doesn't stamp it, and she doesn't refuse. The seal is right at her hand; she nudges it further away, turns aside, and speaks to you quietly.\nYi Lei: \"The accent is off. I can't stamp this, and I don't want to turn them away. Help me ask a few questions.\""
     m_Metadata:
       m_Items: []
   - m_Id: 94572955268773
+    m_Localized: "THE JINGWAN INTAKE DESK"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268774
+    m_Localized: "Another day, at the intake desk. Yi Lei draws out the third form again.\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268775
+    m_Localized: "Yi Lei nods and draws out the third form.\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268776
+    m_Localized: "Yi Lei: \"Adoption. Zheng Yuan's real name stays on the roster, kept for the man himself.\"\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268777
+    m_Localized: "Yi Lei: \"Adoption. Zheng Yuan's real name stays on the roster, waiting for someone to find him.\"\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268778
+    m_Localized: "She looks at the old woman.\nYi Lei: \"The condition is that you call him 'Shi Leng', to his face.\"\nThe old woman looks at Shi Leng and opens her mouth.\nThe old woman: \"Yuan...\"\nShe stops, lips pressed tight. The sea wind stirs the papers at the window, and the teacup holding them down knocks softly on the desk."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268779
+    m_Localized: "You tell her what staying a year would mean: you send her letters and search for her father; the pump stays hers, and she waits one more year.\nLan Ruo's grip tightens on the wrench.\nLan Ruo: \"I can't wait a year.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268780
+    m_Localized: "You tell her what staying a year would mean: you send her letters and search for her father; the pump stays hers, and she waits one more year.\nLan Ruo looks at the sea for a long time, then nods.\nLan Ruo: \"One year. You promised. Don't forget.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268781
+    m_Localized: "Two people come to the pump room, watch for a long while, and leave shaking their heads.\nChairman Luo: \"If nobody can take over, the charter can't change.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268782
+    m_Localized: "By the end of the week, three apprentices can each strip and rebuild Pump Two.\nChairman Luo: \"Change the charter and she can join the queue for the next boat; a berth is confirmed separately.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268783
+    m_Localized: "From the very bottom of her toolbox Lan Ruo pulls an old pump diagram, the paper gone yellow.\nYou check it against Pump Two piece by piece: the pipes, the valves, the nut that never quite tightens. Everything matches."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268784
+    m_Localized: "In the pump room you spread the diagram copy on the pump stand, Shen Li's pencil marks in the margins.\nYou check it against Pump Two piece by piece: the pipes, the valves, the nut that never quite tightens. Everything matches."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268785
+    m_Localized: "You check the diagram against Pump Two piece by piece. By the third valve it stops matching: this drawing is of a different pump.\nLan Ruo: \"This isn't it. We need another.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268786
+    m_Localized: "That night you borrow the mutual-aid charter and read it by the light from the night-school window. The last page is covered in red thumbprints.\nThe charter says: whoever wishes to leave must work one more year and teach their trade to a successor. Nobody is forcing her. But she is the only one on the island who can fix Pump Two, and Pump Two feeds half the island.\nLan Ruo comes out of night school, sees you, and sits on the steps. You ask why, if she wants to go find her father, she doesn't just tell Luo.\nLan Ruo: \"If they'd locked me up, I'd have run long ago. But they save me the best food, and everyone raised their hand for that charter together.\"\nShe turns the wrench over in her palm.\nLan Ruo: \"Everyone is right. That's why I can't say a word.\"\nChairman Luo is standing at the foot of the steps; who knows how long he has been there. The shift book is still in his hand.\nChairman Luo: \"I know the girl wants to find her father. But Pump Two has a temper, and nobody else here can handle it. If she boards a ship today, the old folks in the sickroom have no water the day after. How am I supposed to give way on that?\"\nOne sits on the step, one stands below it, and neither looks at the other."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268787
+    m_Localized: "Pump Room Two is stuffy, water gurgling in the iron pipes. A young Yan woman is overhauling a valve with a wrench, sleeves rolled to the elbow, a streak of grease on her cheek. Her name is Lan Ruo.\nOn her toolbox lies a missing-person note, worn soft at the edges. Her father is on your roster: whereabouts unknown.\nTwo old miners come in with bowls of hot soup and set them by her hand, smiling.\nOld miner: \"Drink it while it's hot, Ruo! We've all agreed: first we get the water through this winter!\"\nLan Ruo opens her mouth, then swallows whatever she meant to say.\nLan Ruo: \"Thank you, uncles.\"\nShe tucks the note further under the toolbox and drinks. The soup is scalding, and she drinks it fast."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268788
+    m_Localized: "The canteen food is thin, but shared out evenly. Night school meets in a drafty shed; the blackboard is a plank brushed with ink, the chalk a lump of lime.\nWhen Chairman Luo finishes the evening's sums, he points to the fresh-water ration chart on the table. It is drawn as rows of buckets, some filled in, some only half.\nChairman Luo: \"Whoever leaves takes their skill with them, and whoever stays is left with the hole. I'm not made of stone. But a hundred-odd people on this island live off Pump Two, and the books have to balance.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268789
+    m_Localized: "On your roster, the Baiji Mine page has one more line, in Chairman Luo's hand."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268790
+    m_Localized: "The mutual-aid meeting. Chairman Luo stands at the front and turns the shift book to its last page. More hands go up than you expected.\nThe charter changes: anyone who wants to leave may go, once they have taught someone to take their place.\nLan Ruo presses her thumbprint onto the amended copy. Luo watches her do it, moves her name to another column of the shift book without a word, and goes off to oil Pump Two.\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268791
+    m_Localized: "Lan Ruo stays. The pump is in good hands, and the search for her father is in yours.\nShe crouches by the pump, working at the nut that never quite tightens, and doesn't look up.\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268792
+    m_Localized: "That night Lan Ruo takes a short boat off Baiji, only as far as the transfer point at the outer harbor.\nTwo days later Pump Two breaks down. Half the island is without water for two days, the linked tanks run low, and every household is rationed. You go back to help with the repair. Chairman Luo never quite looks at you again.\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268793
+    m_Localized: "BAIJI ISLAND"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268794
+    m_Localized: "Stay a year; you look for her father"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268795
+    m_Localized: "Slip her out"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268796
+    m_Localized: "the water stops"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268797
+    m_Localized: "Amend the charter"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268798
+    m_Localized: "join queue"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268799
+    m_Localized: "Ask Lan Ruo to stay a year"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268800
+    m_Localized: "Find people to learn the pump"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268801
+    m_Localized: "Check the diagram on Pump Two"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268802
+    m_Localized: "There are three ways this can go.\nChange the charter: prove the island runs without her. That takes a pump diagram, and people willing to learn.\nSlip her out: a short boat off the island tonight. Nobody minds Pump Two, half the island goes dry, and Chairman Luo will never trust you again.\nStay a year: you send her letters and search for her father; she waits one more year.\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268803
+    m_Localized: "You have no pump diagram. Lan Ruo says there may be an old one somewhere in the pump room."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268804
+    m_Localized: "In your pack is a copy of the pump diagram from the Red Salt shutdown handover, with Shen Li's pencil marks in the margins."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268805
+    m_Localized: "LAN RUO'S WAY OUT"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268806
+    m_Localized: "Read the charter by lamplight"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268807
+    m_Localized: "Go down to Pump Two"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268808
+    m_Localized: "Go to the canteen and night school"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268809
+    m_Localized: "The Red Salt Islands, Baiji Mine. Before the boat is even tied up you see a few miners on the dock, arms folded, crowbars at their feet, watching you come ashore like one more crew here to poach their hands.\nThe shift roster is nailed to a board by the dock, square by square, every name neatly written. On your roster this page lists twenty-seven verified Yan workers.\nAn old Seran miner walks over with the shift book. His hair is white through, and the calluses on his hands are thick as shells.\nChairman Luo: \"Checking the register? All twenty-seven are here, and nobody's stopping them. But twenty-three have already put their thumbprints down to stay and make a life on the island.\"\nYou tell him you'd like to stay a few days and talk to them yourself.\nChairman Luo: \"Stay as long as you like. Work the shifts, eat in the canteen, sit in on night school. There are no locks here, and the accounts are out in the open.\"\nHe waves at the men on the dock. They pick up their crowbars and drift off."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268810
     m_Localized: "BAIJI ISLAND"
     m_Metadata:
       m_Items: []

@@ -44,8 +44,9 @@ namespace Rpg.Runtime
                 if (disposed)
                     return ReturnCampaignEntryMode.None;
                 if (journey.Map != null)
-                    return commandHub.RosterHub.HasActiveCase
-                        ? ReturnCampaignEntryMode.RosterCase : ReturnCampaignEntryMode.CampaignMap;
+                    return commandHub.RosterHub.HasActiveCase ? ReturnCampaignEntryMode.RosterCase
+                        : commandHub.RegionalHub.HasActiveStory ? ReturnCampaignEntryMode.RegionalStory
+                        : ReturnCampaignEntryMode.CampaignMap;
                 if (journey.Notice != null)
                     return ReturnCampaignEntryMode.MidgameFlow;
                 if (midgameHub.HasActiveHost)
@@ -86,6 +87,15 @@ namespace Rpg.Runtime
             rosterContext ??= new ReturnRosterCasesHubContext
             {
                 AtWhiteReedFerry = () => journey != null && journey.AtWhiteReedFerry
+            };
+            // ST-01's first encounter is read from the live road: the
+            // stage door, and the cast the road shows around the stage.
+            regionalContext ??= new ReturnRegionalStoriesHubContext
+            {
+                AtWhiteReedBackstage = () => journey != null && journey.AtWhiteReedTroupe,
+                LiuLingPresent = () => journey != null && journey.LiuLingBackstage,
+                LiuManPresent = () => journey != null && journey.LiuManByTheStage,
+                AShaoPerforming = () => journey != null && journey.AShaoOnStage
             };
             commandHub = new ReturnHarborCommandHubHost(
                 uiParent, getInt, setInt, rosterContext, regionalContext, finaleContext);

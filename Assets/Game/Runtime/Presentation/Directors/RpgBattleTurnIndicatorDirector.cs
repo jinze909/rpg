@@ -166,10 +166,10 @@ namespace Rpg.Runtime
             RpgBattleTurn turn = observed.ReadTurn(lastEnemySlot);
             lastEnemySlot = turn.EnemySlot;
             BattleTurnPhase phase = ResolveLivePhase(turn.EnemySlot >= 0, turn.PlayerChoosing, turn.Exposed);
+            string label = phase == BattleTurnPhase.EnemyPhase
+                ? ResolveEnemyPhaseLabel(turn.EnemySlot, turn.EnemyCount) : null;
             if (!turn.UseIntentAnchor)
             {
-                string label = phase == BattleTurnPhase.EnemyPhase
-                    ? ResolveEnemyPhaseLabel(turn.EnemySlot, turn.EnemyCount) : null;
                 ApplyObservedPhase(phase, Mathf.Max(TopMarginPx, Screen.height * 0.155f), label);
                 return;
             }
@@ -182,7 +182,7 @@ namespace Rpg.Runtime
 
             turn.IntentAnchor.GetWorldCorners(_intentCorners);
             Vector2 bottom = RectTransformUtility.WorldToScreenPoint(null, _intentCorners[0]);
-            ApplyObservedPhase(phase, Mathf.Max(TopMarginPx, Screen.height - bottom.y + 4f));
+            ApplyObservedPhase(phase, Mathf.Max(TopMarginPx, Screen.height - bottom.y + 4f), label);
         }
 
         public void ApplyObservedPhase(BattleTurnPhase phase, float topOffset, string customLabel = null)

@@ -14,6 +14,7 @@ namespace Rpg.Runtime
         private readonly ReturnMidgameFlowHost flow;
         private readonly ReturnStoryLedgerHost ledger;
         private readonly ReturnRosterCasesHubHost cases;
+        private readonly ReturnRegionalStoriesHubHost regional;
         private M08FirstWorldNoticeHost notice;
         private Canvas morning;
         private int arrival;
@@ -31,6 +32,7 @@ namespace Rpg.Runtime
             this.flow = flow;
             ledger = hub.LedgerHost;
             cases = hub.RosterHub;
+            regional = hub.RegionalHub;
         }
 
         internal void OfferDeparture()
@@ -67,7 +69,10 @@ namespace Rpg.Runtime
                 root.transform.SetParent(parent, false);
                 Map = root.AddComponent<RpgMapPlayModeController>();
                 Map.InitializeCampaign(read(FootingKey), ReturnToLedger);
-                Map.CampaignRoute.BindFerry(CanInvestigate, OpenCase);
+                Map.CampaignRoute.BindStop(RpgCampaignRoute.FerryStop,
+                    "rc01.white_reed.map_label", CanInvestigate, OpenCase);
+                Map.CampaignRoute.BindStop(RpgCampaignRoute.TroupeStop,
+                    "st01.white_reed.map_label", CanEnterBackstage, OpenBackstage);
             }
             catch
             {
@@ -111,12 +116,44 @@ namespace Rpg.Runtime
             AtWhiteReedFerry && flow.EvaluateNextRequiredStage() == ReturnMidgameStage.M09BerthTable &&
             cases.IsCaseAvailable(ReturnRosterCaseId.RC01ChenYan);
 
-        private RC01ChenYanView OpenCase()
+        private IRpgCampaignStopView OpenCase()
         {
             if (!CanInvestigate() || !cases.TryOpenCase(ReturnRosterCaseId.RC01ChenYan))
                 return null;
             var view = cases.ActiveRC01Host.ActiveView;
             view.LeaveAfterReading = cases.CloseActiveCase;
+            RpgLiveUiArtSkinOverhaul.SkinHierarchy(view.Panel);
+            RpgInputAdapter.SetUiContext();
+            return view;
+        }
+
+        // ST-01's first encounter. Same window as the ferry case: the map
+        // only exists between the first notice and the M09 berth table.
+        internal bool AtWhiteReedTroupe => Map != null && Map.CampaignRoute.AtWhiteReedTroupe &&
+            arrival == read(M05LandingFacts.ArrivalSequenceKey);
+
+        internal bool LiuLingBackstage => AtWhiteReedTroupe && Map.CampaignRoute.LiuLingBackstage;
+        internal bool LiuManByTheStage => AtWhiteReedTroupe && Map.CampaignRoute.LiuManByTheStage;
+        internal bool AShaoOnStage => AtWhiteReedTroupe && Map.CampaignRoute.AShaoOnStage;
+
+        private bool CanEnterBackstage() =>
+            AtWhiteReedTroupe && flow.EvaluateNextRequiredStage() == ReturnMidgameStage.M09BerthTable &&
+            regional.IsStoryAvailable(ReturnRegionalStoryId.ST01WhiteReedBackstage);
+
+        private IRpgCampaignStopView OpenBackstage()
+        {
+            if (!CanEnterBackstage() ||
+                !regional.TryOpenStory(ReturnRegionalStoryId.ST01WhiteReedBackstage))
+                return null;
+            var view = regional.ActiveST01WhiteReedHost?.ActiveView;
+            if (view == null)
+            {
+                regional.CloseActiveStory();
+                return null;
+            }
+            // Leaving before the departure choice, or after the farewell,
+            // closes the story; nothing is saved until the curtain.
+            view.LeaveAfterReading = regional.CloseActiveStory;
             RpgLiveUiArtSkinOverhaul.SkinHierarchy(view.Panel);
             RpgInputAdapter.SetUiContext();
             return view;
@@ -143,6 +180,7 @@ namespace Rpg.Runtime
             Map = null;
             if (current == null) return;
             cases.CloseActiveCase();
+            regional.CloseActiveStory();
             int? footing = current.CampaignRoute?.Footing;
             current.Shutdown();
             RpgUiTheme.SafeDestroyCanvas(current.gameObject);
