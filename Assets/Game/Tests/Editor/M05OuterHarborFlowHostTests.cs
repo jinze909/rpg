@@ -770,5 +770,36 @@ namespace Rpg.Tests.Editor
                     UnityEngine.Object.DestroyImmediate(root);
             }
         }
+
+        [Test]
+        public void LandingFlowPersistsSeparateReceiverVesselCapacity()
+        {
+            var root = new GameObject("M05 separate receiver vessel capacity");
+            var values = new Dictionary<string, int>();
+            SeedCompletedCrossing(values);
+            Func<string, int> read = Reader(values);
+            Action<string, int> write = (key, value) => values[key] = value;
+            M05OuterHarborFlowHost host = null;
+            try
+            {
+                var landing = new M05LandingReport(3, 8, true, true,
+                    receiverVesselReadyBerths: 4);
+                Assert.That(M05OuterHarborFlowHost.TryOpen(root.transform, landing,
+                    read, write, _ => { }, out host), Is.True);
+                host.LandingCheckView.ConfirmButton.onClick.Invoke();
+
+                Assert.That(M05LandingFacts.TryRead(read, out M05LandingReport? saved), Is.True);
+                Assert.That(saved.HasValue, Is.True);
+                Assert.That(saved.Value.ReadyRescueBerths, Is.EqualTo(8));
+                Assert.That(saved.Value.ReceiverVesselReadyBerths, Is.EqualTo(4));
+                Assert.That(saved.Value.TotalReadyRescueBerths, Is.EqualTo(12));
+                Assert.That(host.Stage, Is.EqualTo(M05OuterHarborFlowStage.ArrivalSession));
+            }
+            finally
+            {
+                host?.Dispose();
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
     }
 }
