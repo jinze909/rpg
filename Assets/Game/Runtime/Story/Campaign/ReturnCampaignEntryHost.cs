@@ -88,15 +88,8 @@ namespace Rpg.Runtime
             {
                 AtWhiteReedFerry = () => journey != null && journey.AtWhiteReedFerry
             };
-            // ST-01's first encounter is read from the live road: the
-            // stage door, and the cast the road shows around the stage.
-            regionalContext ??= new ReturnRegionalStoriesHubContext
-            {
-                AtWhiteReedBackstage = () => journey != null && journey.AtWhiteReedTroupe,
-                LiuLingPresent = () => journey != null && journey.LiuLingBackstage,
-                LiuManPresent = () => journey != null && journey.LiuManByTheStage,
-                AShaoPerforming = () => journey != null && journey.AShaoOnStage
-            };
+            // ST-01's first encounter has its own window between M02 and
+            // M03 (ReturnWhiteReedDetour); the post-M08 road has no troupe.
             commandHub = new ReturnHarborCommandHubHost(
                 uiParent, getInt, setInt, rosterContext, regionalContext, finaleContext);
             journey = new ReturnCampaignJourney(uiParent, getInt, setInt, midgameHub, commandHub);

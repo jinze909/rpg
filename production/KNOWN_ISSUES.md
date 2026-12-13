@@ -123,8 +123,9 @@
 - 当时数据。`python3 tools/refactor/reachability.py --stats`（ac8000bcc，7d9f2ab5c 同样通过）：Sandbox 以外 484 个运行时文件中 268 个不可达，共 103,480 行（Live 85 个 / 35,076 行，Directors 32 / 14,057，Story/Main 40 / 11,902，Story/Regional 39 / 10,285，Story/Campaign 9 / 2,519，World/Map 37 / 14,737，UI/Hud 22 / 12,510，World/Stage 2 / 1,362，Core/Save 2 / 1,032）；另有 4 个可达文件中的孤立类型。根为 55 个类型：`Bootstrap.unity` 的四个脚本（`RpgTitleEntrance`、`WhitewaterDefenseEncounter`、`OrkPartyBridge`、`PartyMovement2D`）、`Assets/Game/Resources` 的四个 ScriptableObject 脚本，以及 47 个带实际工作的 `RuntimeInitializeOnLoadMethod`（只复位静态字段的 `SubsystemRegistration` 钩子不算）。`EchoWellTrial.unity` 虽在构建设置里启用，但只能从编辑器或 `-rpg-dev-trial` 进入，不算根；ORK/Makinom 数据（解码 `byteData`）与资源文本里没有提到任何运行时类型名。
 - ② 地图往返。[PR #2534](https://github.com/jinze909/rpg/pull/2534) 合入 `28237e66`，候选 `27ebc54a` 的 [Unity ORK P0](https://github.com/jinze909/rpg/actions/runs/49018398844) 通过。M07 返航、M08 工坊交订金并确认清晨告示后，可从名册出发，过桥、暂停，返回原名册。核对了中英文 × 四种宽高比的八张行走帧。静态名单移除 55 项。战役只将落脚点交给 Makinom，存档沿用 ORK。旧地图菜单和单独存档槽没有随之启用。
 - ② 白苇渡口。[PR #2541](https://github.com/jinze909/rpg/pull/2541) 合入 [`dba6fc29`](https://github.com/jinze909/rpg/commit/dba6fc295eb7c553bbd3e73fedd67973b530ac66)，候选 `a322d35d` 的 [Unity ORK P0](https://github.com/jinze909/rpg/actions/runs/49022388078) 通过。玩家到蓝棚前可尝葱油饼，调查、决定名册、读完告别后回原地，再回主线。PlayMode 核对案件只写 RC-01 六键各一次，离图单独写落脚点，重返不重复接案。对话背景按实际视口等比裁切，核对渡口、初遇和告别三帧。
-- ② 白苇戏班后台（ST-01 第一次相遇）。候选分支 `codex/pending/st01-white-reed-backstage`（基线 dev `641f0321`）：白苇平原、渡口以东，戏台旁开了 2×2 的后门凹口，站进去才出现“溜进戏班后台”。按场景稿一节走完翻纸篓、排练本、账册，问柳蔓和柳翎，选择摊开谈或假绑架，再在侧幕救场；柳翎救场之后才经 Makinom 写入 ST-01 脱身方式两键（选择键在前、确认标记最后），选择之前可随时离开且不写任何事实。告别页只留“回到白苇平原”，回到原地。`CampaignMapTests.WhiteReedBackstageWritesOnlyDepartureAndReturnsThroughTheMap` 与 `ST01WhiteReedBackstageViewTests` 覆盖；静态名单移除 `ST01WhiteReedBackstageHost`、`ST01WhiteReedBackstageSession` 两项。Unity ORK P0 尚未运行，以候选 PR 的同 SHA 结果为准。镜湾第二次相遇仍不可达，见 [ST01-WINDOW-001](#st01-window-001--st-01-第一次相遇的时段与镜湾入口2026-12-13)。
+- ② 白苇戏班后台（ST-01 第一次相遇）。已改为 M02 之后经戏单进入，M08 之后的西路不再有后门入口（见 ST01-WINDOW-001）。原 M08 窗口版本（[PR #2671](https://github.com/jinze909/rpg/pull/2671) 合入）：候选分支 `codex/pending/st01-white-reed-backstage`（基线 dev `641f0321`）：白苇平原、渡口以东，戏台旁开了 2×2 的后门凹口，站进去才出现“溜进戏班后台”。按场景稿一节走完翻纸篓、排练本、账册，问柳蔓和柳翎，选择摊开谈或假绑架，再在侧幕救场；柳翎救场之后才经 Makinom 写入 ST-01 脱身方式两键（选择键在前、确认标记最后），选择之前可随时离开且不写任何事实。告别页只留“回到白苇平原”，回到原地。`CampaignMapTests.WhiteReedBackstageWritesOnlyDepartureAndReturnsThroughTheMap` 与 `ST01WhiteReedBackstageViewTests` 覆盖；静态名单移除 `ST01WhiteReedBackstageHost`、`ST01WhiteReedBackstageSession` 两项。Unity ORK P0 尚未运行，以候选 PR 的同 SHA 结果为准。镜湾第二次相遇仍不可达，见 [ST01-WINDOW-001](#st01-window-001--st-01-第一次相遇的时段与镜湾入口2026-12-13-更新)。
 - 防回归。`tools/refactor/reachability.py --check tools/refactor/unreachable_allowlist.txt` 与 `tools/refactor/test_reachability.py`（`Repo rules` 工作流的工具测试会运行）把最初的 272 项列为只减不增的名单：新增不可达的运行时文件或类型会失败，接线后仍留在名单上的条目也会失败。分析按名字匹配（注释不算，字符串字面量算），宁可漏报，不误报；通过反射按拼接字符串找类型的情况检测不到，目前运行时代码没有这种用法。
+- 逐条入口核对（2026-12-13，按运行时调用链核对，不看静态可达）。运行时只有两处打开地区故事或名册案：`ReturnCampaignJourney`（M08 告示后到 M09 登桌前的西路，只绑定 RC-01 渡口）和 `ReturnWhiteReedDetour`（M02→M03 的戏单，只绑定 ST-01 后门）。`ReturnCampaignEntryHost.TryOpenRegionalStory` / `TryOpenRosterCase` 在运行时没有调用方，M10–M16 也因为终章委托缺失而打不开（见 ST01-WINDOW-001）。逐条情况：RC-01 可玩（M08–M09 西路）；ST-01 白苇可玩（M02 之后）；ST-01 镜湾、ST-05（镜湾院落）没有入口，前提是第三幕的镜湾；ST-02（芦汀镇）、ST-03 与 ST-04（钟岭）按大纲属于 M02 窗口，但地图上没有这些地点；ST-06（桥西镇木工铺，M07 回航且陶霁在舵边后开放）没有地点；RC-02（镜湾接纳处）没有入口，前提同样是镜湾；RC-03（赤盐群岛）、RC-04（外海礁区）没有海上出发入口；RC-05（白苇与钟岭交界）可以接在西路西端，战斗部分由“更多真实战斗”线程实现。
 - 待验证。该入口只覆盖第一则告示之后、M09 登桌之前。其他区域、角色线、后续主线和特效仍需逐条检查实际入口。静态可达性与自动往返无法证明地图好玩，也无法判断这段路是否打断主线节奏。
 
 ## M07-VOYAGE-001 · M07 回航一节已实现，续玩与 M08 入口已接上，几处剧本出入待办（2026-12-13 更新）
@@ -205,13 +206,15 @@
 - 遗留。Facts/Session/Host 现在提供受待办方案与渡口/航次约束的独立答复和核定 API；当前视图尚无林素/秋娘/伊蕾/韩峤的实际对话选择，因此身份变更仍安全停在待办状态；不得由玩家或默认值代填。
 - 下一步。将上述 Host API 接入独立对话视图，验证玩家可以带着待办离开、取得答复并返回渡口核验。
 
-## ST01-WINDOW-001 · ST-01 第一次相遇的时段与镜湾入口（2026-12-13）
+## ST01-WINDOW-001 · ST-01 第一次相遇的时段与镜湾入口（2026-12-13 更新）
 
-- 类型与状态。剧情时段出入，已知；镜湾入口未接。
-- 时段。场景稿把 ST-01 白苇后台放在 M02 时段；M02 还没有可走的战役地图，实现改用现有地图的同一窗口：M08 清晨告示之后、M09 登桌之前（与 RC-01 渡口相同，`stage == M09BerthTable` 且航次到港序号不变）。这条线会因此晚于场景稿的时段出现，柳翎离团的时间点与主线的相对顺序未经剧情复核。
-- 镜湾。第二次相遇（`ST01JingwanTheater`）仍然不可达：运行时没有任何地方对镜湾调用 `TryOpenRegionalStory`，`AtJingwanTheater` 等上下文仍为默认的 `false`。白苇已记下的脱身方式只有到镜湾接通后才会被读到。
-- 占位美术。路上的柳翎、柳蔓、阿芍借用现有 NPC 精灵（瑟兰送信人、姜婶、矿工家庭卖盐人），戏台用临潮图集的 `stage`、戏服架用 `stall_red_cloth`，均为 `PLACEHOLDER`，`ART_REVIEW_REQUIRED`；缺专门的巡演戏台与三人精灵。三人在路上是固定位置的占位精灵，因此“在场”实际等于玩家站在戏班后门这一站。
-- 下一步。地图能走到 M02 时段时把入口移过去或经剧情裁决保留现窗口；接入镜湾剧院入口；替换占位精灵并复核截图。
+- 类型与状态。时段已按剧本移到 M02 之后（候选 `codex/pending/st01-m02-playbill`），镜湾入口仍未接。
+- 时段。creative-director 裁决：大纲 M02“独立窗口”与 M02 场景稿“四·地方窗口”把 ST-01 第一阶段放在 M02 结束时。祁雀夜谈结束后，临潮小镇转为第二天傍晚，货栈门外出现一张戏单卡（`ST01PlaybillCardView`）。卡片有两个选项：“往西去白苇平原”会建起原有的西路（`ReturnWhiteReedDetour`，只绑定戏班后门一站，不开 RC-01 渡口案），走到后门后进入原有后台场景；“去海边找陆钧（错过今晚的戏）”直接进入 M03 的营地路。玩家在路上按“返回主线”也会进入 M03。存档事实不变：只有后台谢幕时写 ST-01 脱身两键，跳过、中途离开、暂停都不写。M03 开营前的新航次重置不清除 ST-01。剧本写明戏班“只演这一晚”，所以 M08 之后的西路不再有后门入口，柳家三人也不再出现在路上（`RpgCampaignRoute.ClearTroupe`）。没有新增存档键：截止就是戏单卡上那一次选择，“从头开始”会重新经过这张卡。
+- 测试。EditMode 测试 `ST01PlaybillDetourTests` 覆盖以下情况：跳过时不写任何事实且只继续一次；已定局、镜湾事实存在、终章事实存在时都不出卡；新航次重置保留脱身记录；中英文案。`[UnityTest]` `WhiteReedBackstageOpensBetweenM02AndM03AndWritesOnlyTheDeparture` 走完整条流程：祁雀夜谈 → 戏单（黄昏，卡上暂停）→ 西路（路上暂停后回到路上）→ 后台谈开路线 → 返回主线 → 陆钧桌前。它只检查键值，没有逐次记录写入，并新增 `st01-playbill-card-{zh,en}-{16x9,portrait}` 四帧。原先 `CampaignMapTests` 里 M08 后台那一项已删除，RC-01 一项改为断言路上没有戏班。`M03LiveCoastHandoffTests` 与 `M00MemorialSquareTests` 在夜谈后按“错过今晚的戏”。Unity ORK P0 以候选 PR 同 SHA 的结果为准，截图尚未查看。
+- 未做（creative-director 要求，留待后续）。① 这一时段的西路仍是白天光照，戏台没有点灯（`RpgCampaignRoute` 没有时段参数）。② 路上的离开按钮仍写“返回主线 / Return”，没有加“（错过今晚的戏）”：该文案在 `RpgCampaignMapHud`，本 PR 开出时 #2686 本地化迁移正在改同一文件；#2686 已合入，后续单独改。③ 蓝棚的葱油饼摊仍作为布景出现，摊位上没有人物。④ 镜湾那边可以用环境交代柳翎的去向（剧院门口的画像），这部分没有做。
+- 镜湾。第二次相遇（`ST01JingwanTheater`）仍然走不到。原因是第三幕本身在运行时打不开：`M06MineCampSceneHost` 构造 `ReturnCampaignEntryHost` 时没有传 `ReturnFinaleFlowContext`，`AtJingwanAssembly` 等委托都是默认的 `false`，M10 进不去，也就没有可以走到的镜湾地点。镜湾入口要等 M10 有了可走的镜湾以后再接（大纲 M10“开放段”）。
+- 占位美术。路上的柳翎、柳蔓、阿芍借用现有 NPC 精灵（瑟兰送信人、姜婶、矿工家庭卖盐人）。戏台用临潮图集的 `stage`，戏服架用 `stall_red_cloth`。这些都标记为 `PLACEHOLDER` 和 `ART_REVIEW_REQUIRED`。
+- 未验证的体验假设。在 M02 和 M03 之间插入一段可选的西行，是否会打断第一幕的节奏？玩家看到“错过今晚的戏”，会不会觉得被催促？这两点自动化都证明不了。
 
 ## L10N-ZH-ONLY-001 · 地图面板文案进表后仍只显示中文，新英文未审（2026-12-13）
 
