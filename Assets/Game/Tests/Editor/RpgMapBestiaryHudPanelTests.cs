@@ -46,17 +46,27 @@ namespace Rpg.Tests.Editor
                                 Assert.LessOrEqual(rect.anchoredPosition.y, previousBottom + 0.1f, child.name);
                                 previousBottom = rect.anchoredPosition.y - rect.rect.height;
                                 Assert.GreaterOrEqual(previousBottom, -rows.rect.height - 0.1f, child.name);
-                                var rowLabel = child.Find("Label").GetComponent<Text>();
-                                string[] lines = rowLabel.text.Split('\n');
-                                Assert.AreEqual(2, lines.Length, rowLabel.text);
-                                StringAssert.StartsWith("推荐补给：", lines[1]);
-                                StringAssert.Contains("（持有 ", lines[1]);
-                                StringAssert.Contains("）", lines[1]);
+                                var title = child.Find("Title").GetComponent<Text>();
+                                var detail = child.Find("Detail").GetComponent<Text>();
+                                StringAssert.StartsWith("[", title.text);
+                                StringAssert.Contains("] ", title.text);
+                                StringAssert.Contains("弱点：", detail.text);
+                                StringAssert.Contains("推荐补给：", detail.text);
+                                StringAssert.Contains("（持有 ", detail.text);
+                                StringAssert.Contains("）", detail.text);
+                                Assert.AreEqual(FontStyle.Bold, title.fontStyle);
+                                Assert.AreEqual(18, title.fontSize);
+                                Assert.AreEqual(16, detail.fontSize);
+                                Assert.Greater(title.rectTransform.anchorMin.y, detail.rectTransform.anchorMax.y);
+                                Assert.Less(title.rectTransform.anchorMax.x,
+                                    child.Find("StudyButton").GetComponent<RectTransform>().anchorMin.x);
+                                Assert.Less(detail.rectTransform.anchorMax.x,
+                                    child.Find("StudyButton").GetComponent<RectTransform>().anchorMin.x);
                                 const string prefix = "DossierRow_";
                                 StringAssert.StartsWith(prefix, child.name);
                                 Assert.IsTrue(RpgWorldLandmarkCatalog.TryGetMarker(
                                     spec.MapId, child.name.Substring(prefix.Length), out RpgMapLandmarkMarker marker), child.name);
-                                StringAssert.EndsWith("｜坐标 " + marker.Tile.x + "," + marker.Tile.y, lines[1]);
+                                StringAssert.EndsWith("｜坐标 " + marker.Tile.x + "," + marker.Tile.y, detail.text);
                                 count++;
                             }
                             Assert.AreEqual(panel.DisplayedDossierRowCount, count);
