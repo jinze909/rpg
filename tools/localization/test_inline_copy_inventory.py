@@ -271,5 +271,13 @@ class InventoryTest(unittest.TestCase):
                  if inv.LITERAL.search(line) and not line.strip().startswith("//")]
         self.assertEqual(found, ['}, "Yi Lei", "伊蕾", "Han Qiao", "韩峤", "Sailor", "跑船的人");'])
 
+    def test_m11_reverse_rescue_keeps_only_speaker_tokens_inline(self):
+        # Huilan Pass rescue copy lives in tools/localization/strings/m11_reverse_rescue.json.
+        # The pager's speaker tokens stay inline because they match names inside the beats.
+        path = inv.ROOT / "Assets/Game/Runtime/Story/Main/M11/M11ReverseRescueView.cs"
+        found = [line.strip() for line in path.read_text(encoding="utf-8").splitlines()
+                 if inv.LITERAL.search(line) and not line.strip().startswith("//")]
+        self.assertEqual(found, ['}, "Shen Li", "沈砾", "Oulin", "欧林", "Young man", "年轻人", "Guard", "守军");'])
+
 if __name__ == "__main__":
     unittest.main()
