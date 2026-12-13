@@ -5658,10 +5658,6 @@ MonoBehaviour:
     m_Localized: "尝一张葱油饼"
     m_Metadata:
       m_Items: []
-  - m_Id: 94572955268745
-    m_Localized: "未保存 · 手动保存"
-    m_Metadata:
-      m_Items: []
   references:
     version: 2
     RefIds: []

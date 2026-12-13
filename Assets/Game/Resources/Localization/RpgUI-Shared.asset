@@ -5659,10 +5659,6 @@ MonoBehaviour:
     m_Key: rc01.white_reed.map_label
     m_Metadata:
       m_Items: []
-  - m_Id: 94572955268745
-    m_Key: entry.checkpoint.save_manually
-    m_Metadata:
-      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

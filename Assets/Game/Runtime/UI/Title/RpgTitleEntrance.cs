@@ -72,7 +72,6 @@ namespace Rpg.Runtime
         private bool confirmCheckpointOverwrite, confirmCheckpointLoad;
         private bool checkpointReadFailed;
         private bool checkpointLoading, checkpointSaved;
-        private bool showManualSaveReminder;
         private Canvas entryCanvas;
         private WhitewaterPrelude currentPrelude;
         private M00MemorialSquare currentMemorial;
@@ -568,7 +567,7 @@ namespace Rpg.Runtime
             SceneManager.GetActiveScene().name == BootstrapSceneName &&
             Maki.Initialized && ORK.Initialized && Maki.Game?.Variables != null;
 
-        private static Button NewCheckpointButton(Transform parent, string name,
+        private Button NewCheckpointButton(Transform parent, string name,
             out RectTransform rect, out Text label)
         {
             var go = new GameObject(name, typeof(RectTransform),
@@ -583,7 +582,24 @@ namespace Rpg.Runtime
             label.resizeTextForBestFit = true;
             label.resizeTextMinSize = 11;
             label.resizeTextMaxSize = 15;
+            // Consent belongs to this visit to the button. A cancel or
+            // focus change must take effect even within one input frame.
+            var trigger = go.AddComponent<EventTrigger>();
+            foreach (var id in new[] { EventTriggerType.Deselect, EventTriggerType.Cancel })
+            {
+                var entry = new EventTrigger.Entry { eventID = id };
+                entry.callback.AddListener(CancelCheckpointConfirmation);
+                trigger.triggers.Add(entry);
+            }
             return go.GetComponent<Button>();
+        }
+
+        private void CancelCheckpointConfirmation(BaseEventData unused)
+        {
+            if (!confirmCheckpointOverwrite && !confirmCheckpointLoad)
+                return;
+            confirmCheckpointOverwrite = confirmCheckpointLoad = false;
+            RefreshCheckpointControls();
         }
 
         private void RefreshCheckpointControls()
@@ -608,7 +624,6 @@ namespace Rpg.Runtime
             saveCheckpointText.text = !ready ? (zh ? "存档暂不可用" : "Save unavailable")
                 : confirmCheckpointOverwrite && exists ? (zh ? "确认覆盖存档" : "Confirm overwrite")
                 : checkpointSaved && exists ? (zh ? "已存档" : "Checkpoint saved")
-                : showManualSaveReminder ? RpgUiLocalization.Get("entry.checkpoint.save_manually")
                 : (zh ? "保存检查点" : "Save checkpoint");
             loadCheckpointText.text = checkpointLoading ? (zh ? "正在读档" : "Loading checkpoint")
                 : checkpointReadFailed ? (zh ? "无法读取存档" : "Could not read checkpoint")
@@ -640,7 +655,6 @@ namespace Rpg.Runtime
                 // A file entry alone is not enough to announce a usable
                 // checkpoint. Run the same read-back guard as the Load button.
                 checkpointSaved = saves.FileExists(0) && CanReadCheckpoint(saves.LoadFile(0));
-                showManualSaveReminder = !checkpointSaved;
             }
             catch (System.Exception ex)
             {
@@ -652,13 +666,13 @@ namespace Rpg.Runtime
                 RpgSaveSealToastDirector.Instance?.ShowToast(SaveSealKind.Saved);
         }
 
-        // A fresh process can start S00 without loading the previous game.
-        // LastIndex belongs to this running Makinom session. Merely seeing
-        // a file (or inspecting it with LoadFile) does not claim that slot.
+        // Story exits are safe points: silently replace slot 0, then read the
+        // file back before announcing that the automatic checkpoint exists.
+        // Unlike the player's manual Save button, this path never asks for an
+        // overwrite confirmation and never prevents returning to the title.
         private void SaveCheckpointAfterStoryReturn()
         {
             checkpointSaved = false;
-            showManualSaveReminder = true;
             checkpointReadFailed = false;
             confirmCheckpointOverwrite = confirmCheckpointLoad = false;
             if (checkpointLoading || !Maki.Initialized || !ORK.Initialized ||
@@ -669,14 +683,8 @@ namespace Rpg.Runtime
             var saves = Maki.SaveGame;
             try
             {
-                // Preserve an unopened checkpoint until the player loads it
-                // or explicitly confirms an overwrite on the title screen.
-                if (saves.LastIndex == 0 || !saves.FileExists(0))
-                {
-                    saves.Save(0);
-                    checkpointSaved = saves.FileExists(0) && CanReadCheckpoint(saves.LoadFile(0));
-                    showManualSaveReminder = !checkpointSaved;
-                }
+                saves.Save(0);
+                checkpointSaved = saves.FileExists(0) && CanReadCheckpoint(saves.LoadFile(0));
             }
             catch (System.Exception ex)
             {
@@ -751,7 +759,6 @@ namespace Rpg.Runtime
         private void OnCheckpointLoaded()
         {
             Maki.SaveGame.GameLoaded -= OnCheckpointLoaded;
-            showManualSaveReminder = false;
             checkpointLoading = false;
             checkpointReadFailed = false;
             confirmCheckpointOverwrite = confirmCheckpointLoad = checkpointSaved = false;

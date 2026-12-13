@@ -12,7 +12,6 @@ namespace Rpg.Tests.Editor
     {
         private static readonly string[] Keys =
         {
-            "entry.checkpoint.save_manually",
             "walk.interact",
             "walk.m01.west_lane.goal", "walk.m01.west_lane.arrive",
             "walk.m01.warehouse.goal", "walk.m01.warehouse.arrive",

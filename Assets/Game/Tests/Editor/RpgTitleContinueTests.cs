@@ -47,15 +47,15 @@ namespace Rpg.Tests.Editor
         }
 
         [UnityTest, Timeout(120000)]
-        public IEnumerator ReturningFromANewPreludePreservesAnUnloadedCheckpoint()
+        public IEnumerator LeavingOrCancelingCheckpointConfirmationProtectsTheUnloadedFile()
         {
             EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             yield return new EnterPlayMode(expectDomainReload: true);
-            yield return CheckUnloadedCheckpoint();
+            yield return CheckCheckpointConfirmation();
             yield return new ExitPlayMode();
         }
 
-        private static IEnumerator CheckUnloadedCheckpoint()
+        private static IEnumerator CheckCheckpointConfirmation()
         {
             EditorSceneManager.LoadSceneInPlayMode("Assets/Game/Scenes/Bootstrap.unity",
                 new LoadSceneParameters(LoadSceneMode.Single));
@@ -68,8 +68,7 @@ namespace Rpg.Tests.Editor
             saves.SetSaveFileHandler(files);
             try
             {
-                // Supply an actual serialized checkpoint as if it came from a
-                // previous process. Calling Save here would claim it.
+                // Use a real ORK file without loading it into the current game.
                 string data = saves.GetSaveData().ToXML("savegame");
                 files.Contents = saves.CompressionHandler?.CompressString(data) ?? data;
                 string prior = files.Contents;
@@ -78,38 +77,49 @@ namespace Rpg.Tests.Editor
                 var title = UnityEngine.Object.FindFirstObjectByType<RpgTitleEntrance>();
                 Button save = TitleButton(title, "Save ORK checkpoint button");
                 Button load = TitleButton(title, "Load ORK checkpoint button");
-                yield return Until(() => load.IsInteractable(), "the unopened checkpoint appears");
+                Button language = TitleButton(title, "EchoWell entry Language button");
+                yield return Until(() => save.IsInteractable() && load.IsInteractable(),
+                    "the unopened checkpoint appears");
 
-                Submit(EventSystem.current, TitleButton(title, StoryName));
-                var prelude = title.GetComponentInChildren<WhitewaterPrelude>();
-                Assert.That(prelude, Is.Not.Null);
-                prelude.Close();
-                yield return Until(() => title.IsTitleMenuVisible && save.IsInteractable() && load.IsInteractable(),
-                    "both checkpoint controls return");
-                Assert.That(files.Writes, Is.Zero);
-                Assert.That(files.Contents == prior, Is.True, "Leave the previous game's bytes intact.");
-                Assert.That(RpgSaveSealToastDirector.Instance?.IsToastVisible, Is.Not.True,
-                    "Skipping the automatic write must not announce a successful save.");
-                foreach (string locale in new[] { RpgUiLocalization.English, RpgUiLocalization.Chinese })
+                var events = EventSystem.current;
+                foreach (string locale in new[] { RpgUiLocalization.Chinese, RpgUiLocalization.English })
                 {
                     RpgUiLocalization.SetLanguage(locale);
-                    Assert.That(save.GetComponentInChildren<Text>().text,
-                        Is.EqualTo(RpgUiLocalization.Get("entry.checkpoint.save_manually", locale)));
-                    RpgFrameCapture.CaptureOverlayCanvasAt(save.GetComponentInParent<Canvas>(),
-                        "entry-title-unloaded-checkpoint-" + locale, 960, 540);
+                    foreach (Button button in new[] { save, load })
+                    {
+                        var label = button.GetComponentInChildren<Text>();
+                        string normal = label.text;
+                        Submit(events, button);
+                        string question = label.text;
+                        Assert.That(question, Is.Not.EqualTo(normal));
+                        if (button == save)
+                            RpgFrameCapture.CaptureOverlayCanvasAt(button.GetComponentInParent<Canvas>(),
+                                "entry-title-confirm-overwrite-" + locale, 960, 540);
+
+                        // Even leaving and returning in one frame cancels the question.
+                        events.SetSelectedGameObject(language.gameObject);
+                        Assert.That(label.text, Is.EqualTo(normal));
+                        Submit(events, button);
+                        Assert.That(label.text, Is.EqualTo(question), "Returning must ask again.");
+                        Assert.That(ExecuteEvents.Execute(button.gameObject,
+                            new BaseEventData(events), ExecuteEvents.cancelHandler), Is.True);
+                        Assert.That(events.currentSelectedGameObject, Is.SameAs(button.gameObject));
+                        Assert.That(label.text, Is.EqualTo(normal));
+                        if (button == save)
+                            RpgFrameCapture.CaptureOverlayCanvasAt(button.GetComponentInParent<Canvas>(),
+                                "entry-title-cancel-overwrite-" + locale, 960, 540);
+                        Assert.That(files.Writes, Is.Zero);
+                        Assert.That(files.Contents == prior, Is.True);
+                        Assert.That(saves.LastIndex, Is.Not.EqualTo(0));
+                        Assert.That(saves.IsLoading, Is.False);
+                    }
                 }
 
-                Submit(EventSystem.current, save);
-                Assert.That(files.Writes, Is.Zero, "The first manual press only asks for confirmation.");
-                Submit(EventSystem.current, save);
-                Assert.That(files.Writes, Is.EqualTo(1));
-                Assert.That(save.GetComponentInChildren<Text>().text,
-                    Is.Not.EqualTo(RpgUiLocalization.Get("entry.checkpoint.save_manually")));
-                Assert.That(saves.LastIndex, Is.Zero);
+                Submit(events, save);
+                Assert.That(files.Writes, Is.Zero, "Canceled consent must never carry over.");
+                Submit(events, save);
+                Assert.That(files.Writes, Is.EqualTo(1), "Two deliberate submits still overwrite once.");
                 Assert.That(saves.LoadFile(0)?.GetFile("ORK")?.GetFile("game"), Is.Not.Null);
-                title.OpenPrelude();
-                title.GetComponentInChildren<WhitewaterPrelude>().Close();
-                Assert.That(files.Writes, Is.EqualTo(2), "This session's slot must still autosave.");
             }
             finally
             {
@@ -125,15 +135,12 @@ namespace Rpg.Tests.Editor
             yield return new EnterPlayMode(expectDomainReload: true);
             // Read after the domain reload: locals captured before it are lost.
             string previousLanguage = RpgUiLocalization.Language;
-            BaseSaveGameFileHandler previousFiles = null;
             try
             {
                 EditorSceneManager.LoadSceneInPlayMode(
                     "Assets/Game/Scenes/Bootstrap.unity",
                     new LoadSceneParameters(LoadSceneMode.Single));
                 yield return WaitForFrameworkInitialization();
-                previousFiles = Maki.SaveGame.SaveFileHandler;
-                Maki.SaveGame.SetSaveFileHandler(new CheckpointFiles());
                 yield return null;
                 yield return null;
 
@@ -392,8 +399,6 @@ namespace Rpg.Tests.Editor
             }
             finally
             {
-                if (previousFiles != null)
-                    Maki.SaveGame.SetSaveFileHandler(previousFiles);
                 if (previousLanguage == RpgUiLocalization.Chinese ||
                     previousLanguage == RpgUiLocalization.English)
                     RpgUiLocalization.SetLanguage(previousLanguage);
