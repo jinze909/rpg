@@ -261,26 +261,25 @@ namespace Rpg.Runtime
             bool chinese = RpgUiLocalization.Language == RpgUiLocalization.Chinese;
             Font font = RpgUiLocalization.ResolveUiTextFont();
             heading.font = dialogue.font = progressLabel.font = font;
-            heading.text = chinese ? "码头货栈 · 祁雀的实话" :
-                "DOCK WAREHOUSE · QI QUE'S PROMISE";
+            heading.text = RpgUiLocalization.Get("m02.qi_que_night.title");
             dialogue.text = M02QiQueNightDialogue.Describe(night, chinese);
             switch (night.Stage)
             {
                 case M02QiQueNightStage.AtWarehouse:
                     progressLabel.text = night.DebtAlreadyKnown
-                        ? (chinese ? "不接，提起船贷" : "Don't take it; ask about the loan")
-                        : (chinese ? "走到她身边" : "Go over to her");
+                        ? RpgUiLocalization.Get("m02.qi_que_night.action.ask_about_loan")
+                        : RpgUiLocalization.Get("m02.qi_que_night.action.go_over");
                     break;
                 case M02QiQueNightStage.ConfrontingDebt:
-                    progressLabel.text = chinese ? "听她说完" : "Hear her out";
+                    progressLabel.text = RpgUiLocalization.Get("m02.qi_que_night.action.hear_her_out");
                     break;
                 case M02QiQueNightStage.OfferingCake:
                     progressLabel.text = night.DebtConfronted
-                        ? (chinese ? "看她摊开海图" : "Look at her chart")
-                        : (chinese ? "接下桂花糕，看海图" : "Take the cake and see the chart");
+                        ? RpgUiLocalization.Get("m02.qi_que_night.action.look_at_chart")
+                        : RpgUiLocalization.Get("m02.qi_que_night.action.take_cake");
                     break;
                 case M02QiQueNightStage.ReviewingChart:
-                    progressLabel.text = chinese ? "道声晚安，去海边见陆钧" : "Say goodnight; go see Lu Jun";
+                    progressLabel.text = RpgUiLocalization.Get("m02.qi_que_night.action.say_goodnight");
                     break;
                 default:
                     progressLabel.text = string.Empty;

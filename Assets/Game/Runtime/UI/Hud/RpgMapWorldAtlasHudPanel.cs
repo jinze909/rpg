@@ -104,7 +104,7 @@ namespace Rpg.Runtime
             // Only portrait needs a dedicated touch target; leave the wide layout unchanged.
             _closeButton = CreateActionButton(panel.transform, "AtlasCloseButton",
                 new Vector2(0.68f, 0.800f), new Vector2(0.96f, 0.892f),
-                RpgUiLocalization.Get("action.back"), true, () => _closeRequested = true);
+                PortraitBackLabel(), true, () => _closeRequested = true);
             SetTextFontSize(_closeButton.GetComponentInChildren<Text>(), 36);
             _closeButton.gameObject.SetActive(false);
 
@@ -190,6 +190,14 @@ namespace Rpg.Runtime
                 LayoutRegionRow(_spawnedRows[i], i, portrait);
             if (wasCloseFocused)
                 FocusAvailableAction(system, null, false);
+        }
+
+        private static string PortraitBackLabel()
+        {
+            string label = RpgUiLocalization.Get("action.back");
+            // Keep the action word and the complete device hint on separate lines at phone width.
+            int hint = label.LastIndexOf(" [", StringComparison.Ordinal);
+            return hint < 0 ? label : label.Substring(0, hint).TrimEnd() + "\n" + label.Substring(hint + 1);
         }
 
         private void RefreshLiveViewport()
@@ -338,7 +346,7 @@ namespace Rpg.Runtime
             bool encounterActive = _bootstrapper.Driver.Facade.Session.Host.Bridge.IsInDangerEncounter;
             _campRestButton.interactable = !encounterActive;
             _campRestButton.GetComponentInChildren<Text>().text = encounterActive ? "战斗中" : "营地休整并存档";
-            _closeButton.GetComponentInChildren<Text>(true).text = RpgUiLocalization.Get("action.back");
+            _closeButton.GetComponentInChildren<Text>(true).text = PortraitBackLabel();
             if (encounterActive)
             {
                 _statusBannerText.text = EncounterBlockedStatus;

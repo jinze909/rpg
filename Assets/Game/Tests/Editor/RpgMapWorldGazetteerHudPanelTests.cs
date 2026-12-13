@@ -103,6 +103,7 @@ namespace Rpg.Tests.Editor
                         {
                             Assert.Greater(rows.anchorMin.y, pager.anchorMax.y);
                             Assert.Greater(pager.anchorMin.y, scopeRect.anchorMax.y);
+                            Assert.AreEqual(36, pager.Find("SearchPageLabel").GetComponent<Text>().fontSize);
                         }
 
                         float prevBottom = float.PositiveInfinity;
@@ -131,8 +132,10 @@ namespace Rpg.Tests.Editor
                                 var detail = child.Find("Detail").GetComponent<Text>();
                                 Assert.IsNotEmpty(title.text);
                                 Assert.IsNotEmpty(detail.text);
-                                Assert.AreEqual(32, title.fontSize);
-                                Assert.AreEqual(28, detail.fontSize);
+                                Assert.AreEqual(36, title.fontSize);
+                                Assert.AreEqual(32, detail.fontSize);
+                                Assert.AreEqual(0.025f, detail.rectTransform.anchorMin.y, 0.001f,
+                                    "Existing desktop rows must use the same anchors as rebuilt portrait rows.");
                                 Assert.AreEqual(FontStyle.Bold, title.fontStyle);
                                 Assert.Greater(title.rectTransform.anchorMin.y, detail.rectTransform.anchorMax.y);
                             }
@@ -140,7 +143,7 @@ namespace Rpg.Tests.Editor
                             {
                                 StringAssert.Contains("<b>", title.text);
                                 StringAssert.Contains("</b>", title.text);
-                                Assert.AreEqual(24, title.fontSize);
+                                Assert.AreEqual(40, title.fontSize);
                             }
                         }
 
@@ -162,9 +165,62 @@ namespace Rpg.Tests.Editor
                     AssertPortraitGeometry(4, 28, false);
                     RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "map-gazetteer-portrait-overview-zh", 320, 800);
 
-                    Assert.IsTrue(panel.TrySearch("_c", false));
-                    AssertPortraitGeometry(12, 24, true);
+                    const string phoneKeyword = "_c";
+                    const int phonePageSize = 8;
+                    var expectedHits = RpgMapWorldGazetteerService.SearchGazetteer(phoneKeyword);
+                    Assert.IsTrue(panel.TrySearch(phoneKeyword, false));
+                    AssertPortraitGeometry(phonePageSize, 28, true);
                     RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "map-gazetteer-portrait-search-zh", 320, 800);
+                    var nextPage = pager.Find("NextSearchPage").GetComponent<Button>();
+                    var previousPage = pager.Find("PreviousSearchPage").GetComponent<Button>();
+                    int expectedCount = expectedHits.Count;
+                    int pageCount = Mathf.CeilToInt(expectedCount / (float)phonePageSize);
+                    Assert.Greater(pageCount, 1);
+                    for (int page = 0; page < pageCount; page++)
+                    {
+                        if (page > 0)
+                        {
+                            Assert.IsTrue(nextPage.IsInteractable());
+                            nextPage.onClick.Invoke();
+                        }
+                        int first = phonePageSize * page;
+                        int visible = Mathf.Min(phonePageSize, expectedCount - first);
+                        AssertPortraitGeometry(visible, 28, true);
+                        Assert.AreEqual(expectedCount, panel.LastSearchHitCount);
+                        for (int row = 0; row < visible; row++)
+                            Assert.IsNotNull(rows.Find("GazetteerHit_" + row + "_" + expectedHits[first + row].Id),
+                                "The full ordered result list must remain reachable at the larger size.");
+                    }
+                    Assert.IsFalse(nextPage.IsInteractable());
+                    Assert.IsTrue(previousPage.IsInteractable());
+                    RpgFrameCapture.CaptureOverlayCanvasAt(canvas,
+                        "map-gazetteer-portrait-search-last-zh", 320, 800);
+
+                    int oldFirstHit = (pageCount - 1) * phonePageSize;
+                    panel.ApplyLayoutForViewportAspect(16f / 9f);
+                    int desktopFirstHit = (oldFirstHit / 12) * 12;
+                    Assert.IsNotNull(rows.Find("GazetteerHit_" + (oldFirstHit - desktopFirstHit) + "_" +
+                        expectedHits[oldFirstHit].Id), "Rotating keeps the previous first hit on screen.");
+                    Assert.AreEqual(Mathf.Min(12, expectedCount - desktopFirstHit), panel.DisplayedRowCount);
+
+                    panel.ApplyLayoutForViewportAspect(320f / 800f);
+                    Assert.IsNotNull(rows.Find("GazetteerHit_0_" + expectedHits[oldFirstHit].Id),
+                        "A round trip restores the original portrait result, not the first desktop hit.");
+                    AssertPortraitGeometry(expectedCount - oldFirstHit, 28, true);
+
+                    // Long bounty/site copy must fit the new reading size too,
+                    // not just the short cache labels used for page coverage.
+                    var directory = RpgMapWorldGazetteerService.SearchGazetteer("_");
+                    Assert.Greater(directory.Count, expectedCount);
+                    var longest = directory[0];
+                    foreach (var hit in directory)
+                        if (hit.TitleZh.Length + hit.MapDisplayNameZh.Length + hit.DetailZh.Length >
+                            longest.TitleZh.Length + longest.MapDisplayNameZh.Length + longest.DetailZh.Length)
+                            longest = hit;
+                    Assert.IsTrue(panel.TrySearch(longest.Id, false));
+                    Assert.Greater(panel.LastSearchHitCount, 0);
+                    AssertPortraitGeometry(Mathf.Min(phonePageSize, panel.LastSearchHitCount), 28,
+                        panel.LastSearchHitCount > phonePageSize);
 
                     Assert.IsTrue(panel.TrySelectTab(RpgMapGazetteerHudTab.RegionOverview));
                     AssertPortraitGeometry(4, 28, false);
@@ -176,6 +232,13 @@ namespace Rpg.Tests.Editor
                     Assert.AreEqual(500f, modalRect.rect.height, 0.1f);
                     Assert.AreEqual(scopeRect.anchorMin.y, closeRect.anchorMin.y, 0.001f);
                     Assert.Less(clearRect.anchorMax.x, closeRect.anchorMin.x);
+                    foreach (Transform child in rows)
+                    {
+                        if (!child.gameObject.activeInHierarchy)
+                            continue;
+                        Assert.AreEqual(0.04f, child.Find("Detail").GetComponent<RectTransform>().anchorMin.y,
+                            0.001f, "Resizing back must restore the desktop detail inset.");
+                    }
                     RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "map-gazetteer-legacy-restored-zh", 960, 540);
                 }
             }

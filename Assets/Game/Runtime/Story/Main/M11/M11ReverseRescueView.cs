@@ -163,8 +163,8 @@ namespace Rpg.Runtime
             for (int i = 0; i < choiceButtons.Length; i++)
             {
                 var rect = (RectTransform)choiceButtons[i].transform;
-                rect.anchoredPosition = portrait ? new Vector2(0f, -86f - addedHalf - 86f * i) : new Vector2(-282f + 282f * i, -72f);
-                rect.sizeDelta = portrait ? new Vector2(842f, 72f) : new Vector2(272f, 38f);
+                rect.anchoredPosition = portrait ? new Vector2(0f, -92f - addedHalf - 98f * i) : new Vector2(-282f + 282f * i, -72f);
+                rect.sizeDelta = portrait ? new Vector2(842f, 84f) : new Vector2(272f, 38f);
                 SetType(choiceLabels[i], portrait ? 30 : 13);
             }
 
