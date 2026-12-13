@@ -120,7 +120,8 @@ namespace Rpg.Tests.Editor
 
             var session = new M09BerthTableSession(
                 baseBerths: 18, pendingNames: 23,
-                shenLiPresent: false, qiDebtPreviouslyKnown: true);
+                shenLiPresent: false, qiDebtPreviouslyKnown: true,
+                officialRegistrationEffective: true);
 
             Assert.That(session.TryNegotiateExchange(M09BerthExchangeFlags.ShipwrightExtraBerths, 3), Is.False);
             Assert.That(session.TryPlayShenReconciliation(), Is.False);
@@ -145,7 +146,8 @@ namespace Rpg.Tests.Editor
             Action<string, int> write = (key, value) => values[key] = value;
             var session = new M09BerthTableSession(
                 baseBerths: 18, pendingNames: 23,
-                shenLiPresent: false, qiDebtPreviouslyKnown: true);
+                shenLiPresent: false, qiDebtPreviouslyKnown: true,
+                officialRegistrationEffective: true);
 
             Assert.That(session.TryNegotiateExchange(
                 M09BerthExchangeFlags.ShipwrightExtraBerths, 5), Is.False,
@@ -197,7 +199,8 @@ namespace Rpg.Tests.Editor
             Assert.That(values.ContainsKey(M09BerthTableFacts.ConfirmedKey), Is.False);
 
             var nearMax = new M09BerthTableSession(
-                baseBerths: int.MaxValue - 1, pendingNames: 23);
+                baseBerths: int.MaxValue - 1, pendingNames: 23,
+                officialRegistrationEffective: true);
             Assert.That(nearMax.TryNegotiateExchange(
                 M09BerthExchangeFlags.HanQiaoCivilianVoyage, 2), Is.False);
             Assert.That(nearMax.TotalBerths, Is.EqualTo(int.MaxValue - 1));
@@ -206,6 +209,19 @@ namespace Rpg.Tests.Editor
             Assert.That(nearMax.TryNegotiateExchange(
                 M09BerthExchangeFlags.HanQiaoCivilianVoyage, 1), Is.True);
             Assert.That(nearMax.TotalBerths, Is.EqualTo(int.MaxValue));
+        }
+
+        [Test]
+        public void HanQiaoExchangeCannotBeNegotiatedWithoutEffectiveRegistration()
+        {
+            var locked = new M09BerthTableSession(officialRegistrationEffective: false);
+            Assert.That(locked.TryNegotiateExchange(
+                M09BerthExchangeFlags.HanQiaoCivilianVoyage, 3), Is.False);
+            Assert.That(locked.AddedBerths, Is.Zero);
+            var unlocked = new M09BerthTableSession(officialRegistrationEffective: true);
+            Assert.That(unlocked.TryNegotiateExchange(
+                M09BerthExchangeFlags.HanQiaoCivilianVoyage, 3), Is.True);
+            Assert.That(unlocked.AddedBerths, Is.EqualTo(3));
         }
 
         [Test]

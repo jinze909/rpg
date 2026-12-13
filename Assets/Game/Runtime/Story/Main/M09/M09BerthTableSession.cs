@@ -17,6 +17,7 @@ namespace Rpg.Runtime
         public int PendingNames { get; }
         public bool ShenLiPresent { get; }
         public bool QiDebtPreviouslyKnown { get; }
+        public bool OfficialRegistrationEffective { get; }
         public int AddedBerths { get; private set; }
         public M09BerthExchangeFlags NegotiatedExchanges { get; private set; }
         public bool OfficialLivingRegistrationRequired =>
@@ -37,7 +38,8 @@ namespace Rpg.Runtime
             int baseBerths = M09BerthTableFacts.DefaultBaseBerths,
             int pendingNames = M09BerthTableFacts.DefaultPendingNames,
             bool shenLiPresent = true,
-            bool qiDebtPreviouslyKnown = false)
+            bool qiDebtPreviouslyKnown = false,
+            bool officialRegistrationEffective = false)
         {
             if (baseBerths <= 0)
                 throw new ArgumentOutOfRangeException(nameof(baseBerths));
@@ -48,6 +50,7 @@ namespace Rpg.Runtime
             PendingNames = pendingNames;
             ShenLiPresent = shenLiPresent;
             QiDebtPreviouslyKnown = qiDebtPreviouslyKnown;
+            OfficialRegistrationEffective = officialRegistrationEffective;
         }
 
         public bool TryNegotiateExchange(M09BerthExchangeFlags exchange,
@@ -63,6 +66,9 @@ namespace Rpg.Runtime
                     "Negotiate one authored M09 exchange at a time.");
 
             if ((NegotiatedExchanges & exchange) != 0)
+                return false;
+            if (exchange == M09BerthExchangeFlags.HanQiaoCivilianVoyage &&
+                !OfficialRegistrationEffective)
                 return false;
             // Never accept a payment flag on an unrelated voyage or overflow
             // the combined berth count into a fictitious negative capacity.
