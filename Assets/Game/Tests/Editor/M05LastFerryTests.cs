@@ -154,7 +154,9 @@ namespace Rpg.Tests.Editor
         }
 
         // EditMode composition of the mounted map and active UGUI at 16 PPU.
-        // Leave the actual Cinemachine/Pixel Perfect camera and its lens alone.
+        // Leave the actual Cinemachine/Pixel Perfect camera and its lens alone;
+        // the evidence camera renders through its own Pixel Perfect camera so
+        // the frames are as sharp as the player's view (M8).
         private static void Capture(GameObject root, RpgMapPlayableSession world, string name)
         {
             if (SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.Null) return;
@@ -180,7 +182,7 @@ namespace Rpg.Tests.Editor
                     c.canvas.sortingOrder = c.order + 1000;
                 }
                 Canvas.ForceUpdateCanvases();
-                camera.Render();
+                RpgFrameCapture.RenderPixelPerfect(camera);
                 RenderTexture.active = target;
                 frame.ReadPixels(new Rect(0, 0, 960, 540), 0, 0);
                 frame.Apply();

@@ -515,6 +515,9 @@ namespace Rpg.Tests.Editor
             // A divergent division: she is absent from the table.
             Dictionary<string, int> split = SeedAfterNotice();
             split[M08FirstWorldNoticeFacts.ShenDivisionKey] = (int)M08ShenDivision.SplitPaths;
+            // This test isolates berth-table inputs after the split-route fee gate.
+            Assert.That(M09BerthTableFacts.TryRecordShipwrightFeePaidInWorld(Reader(split), Writer(split)), Is.True,
+                "A split route must settle the shipwright quote before reaching Qi Que's berth table.");
             host = Resume(split, new List<string>(), () => { });
             try
             {

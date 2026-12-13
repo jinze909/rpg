@@ -115,10 +115,16 @@ namespace Rpg.Runtime
                     cameraFrame.transform.localScale = mapRoot.localScale;
 
                     cameraRig = camera.gameObject.AddComponent<RpgCameraRig>();
+                    // A phone held upright sees harbor, not a 320x180 strip:
+                    // the same 144 art px, 2x portrait fill as the M04 wharf
+                    // the player has just left, so the zoom does not jump.
+                    // Landscape framing is unchanged.
+                    cameraRig.SetPortraitContentWidth(144);
                     cameraRig.InitializeForWorldMap(
                         camera, exploration.HeroVisual.ActorObject.transform,
                         cameraFrame.transform,
-                        new Vector2(layout.Width * 0.5f, layout.Height * 0.5f));
+                        new Vector2(layout.Width * 0.5f, layout.Height * 0.5f),
+                        fillPortrait: true, matchLensToPortraitZoom: true);
                 }
                 else if (Application.isPlaying)
                 {

@@ -185,7 +185,7 @@ namespace Rpg.Runtime
             bool zh = RpgUiLocalization.Language == RpgUiLocalization.Chinese;
             Font font = RpgUiLocalization.ResolveUiTextFont();
             heading.font = dialogue.font = advanceLabel.font = font;
-            heading.text = zh ? "出航前 · 小豆的糖人" : "BEFORE DEPARTURE · XIAODOU";
+            heading.text = RpgUiLocalization.Get("m04.xiaodou_farewell.title");
             dialogue.text = M04XiaodouFarewellCopy.Describe(encounter, zh);
             if (pager != null)
                 pager.Sync();
@@ -197,8 +197,8 @@ namespace Rpg.Runtime
                 choices[i].gameObject.SetActive(!delivered && i < options.Length);
             }
             advanceLabel.text = encounter.Stage == M04FarewellStage.Greeting
-                ? (zh ? "接过糖人，听小豆说" : "Take the sweet and listen")
-                : (zh ? "向小豆道别" : "Say goodbye to Xiaodou");
+                ? RpgUiLocalization.Get("m04.xiaodou_farewell.action.take_sweet")
+                : RpgUiLocalization.Get("m04.xiaodou_farewell.action.say_goodbye");
             advance.gameObject.SetActive(!delivered &&
                 (encounter.Stage == M04FarewellStage.Greeting ||
                  encounter.Stage == M04FarewellStage.HearingResponse));
