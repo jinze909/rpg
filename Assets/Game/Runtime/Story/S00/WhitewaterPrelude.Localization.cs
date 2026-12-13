@@ -33,6 +33,43 @@ namespace Rpg.Runtime
             return cachedStationBindings;
         }
 
+        private string narrationCopyKey;
+        private string narrationArgumentKey;
+
+        // Keep the authored beat, not its last translation. Refreshing it
+        // must never choose a reply, play a sound or write story progress.
+        private void SetNarrationCopy(string key, string argumentKey = null)
+        {
+            narrationCopyKey = key;
+            narrationArgumentKey = argumentKey;
+            ApplyNarrationLanguage();
+        }
+
+        private void ApplyNarrationLanguage()
+        {
+            if (narration == null || narrationCopyKey == null)
+                return;
+            narration.text = narrationArgumentKey == null
+                ? Copy(narrationCopyKey)
+                : CopyFormat(narrationCopyKey, Copy(narrationArgumentKey));
+        }
+
+        private void RefreshStageLanguage()
+        {
+            RefreshCompletedReplayLabel();
+            if (title != null)
+                title.text = SceneTitle;
+            if (stageSubtitle != null)
+                stageSubtitle.text = Copy("s00.subtitle");
+            if (phase == 0 && instructions != null)
+                instructions.text = Copy("s00.rollcall.prompt");
+            // Changing the pager source can make its Next control claim
+            // focus. Keep it untouched while the pause menu owns controls;
+            // ResumeRepair refreshes the same beat once that menu closes.
+            if (repairPause == null)
+                ApplyNarrationLanguage();
+        }
+
         private static bool Chinese => RpgUiLocalization.Language == RpgUiLocalization.Chinese;
 
         // M9: S00 copy lives in the saved EchoWell StringTables
