@@ -5511,6 +5511,142 @@ MonoBehaviour:
     m_Key: rc05.third_squad.decision.body
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955268708
+    m_Key: rc02.zheng_yuan.check.hand
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268709
+    m_Key: rc02.zheng_yuan.check.flank
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268710
+    m_Key: rc02.zheng_yuan.check.teeth
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268711
+    m_Key: rc02.zheng_yuan.ending.adopt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268712
+    m_Key: rc02.zheng_yuan.ending.exception
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268713
+    m_Key: rc02.zheng_yuan.ending.expose
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268714
+    m_Key: rc02.zheng_yuan.title.intake_end
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268715
+    m_Key: rc02.zheng_yuan.choice.speak_for_her
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268716
+    m_Key: rc02.zheng_yuan.choice.wait_for_her
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268717
+    m_Key: rc02.zheng_yuan.choice.register
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268718
+    m_Key: rc02.zheng_yuan.name.consented
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268719
+    m_Key: rc02.zheng_yuan.title.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268720
+    m_Key: rc02.zheng_yuan.choice.adopt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268721
+    m_Key: rc02.zheng_yuan.choice.exception
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268722
+    m_Key: rc02.zheng_yuan.choice.exception_cost
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268723
+    m_Key: rc02.zheng_yuan.choice.expose
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268724
+    m_Key: rc02.zheng_yuan.choice.expose_cost
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268725
+    m_Key: rc02.zheng_yuan.desk.who
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268726
+    m_Key: rc02.zheng_yuan.desk.waited
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268727
+    m_Key: rc02.zheng_yuan.desk.spoke_for_her
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268728
+    m_Key: rc02.zheng_yuan.title.desk
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268729
+    m_Key: rc02.zheng_yuan.choice.who
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268730
+    m_Key: rc02.zheng_yuan.shack.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268731
+    m_Key: rc02.zheng_yuan.title.shack
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268732
+    m_Key: rc02.zheng_yuan.choice.hand
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268733
+    m_Key: rc02.zheng_yuan.choice.flank
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268734
+    m_Key: rc02.zheng_yuan.choice.teeth
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268735
+    m_Key: rc02.zheng_yuan.intake.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268736
+    m_Key: rc02.zheng_yuan.title.intake
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268737
+    m_Key: rc02.zheng_yuan.name.retry
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268738
+    m_Key: rc02.zheng_yuan.name.intro
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268739
+    m_Key: rc02.zheng_yuan.name.found
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268740
+    m_Key: rc02.zheng_yuan.name.waiting
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268741
+    m_Key: rc02.zheng_yuan.name.condition
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

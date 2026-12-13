@@ -362,5 +362,16 @@ class InventoryTest(unittest.TestCase):
             '"Boatman", "船工");',
         ])
 
+    def test_rc02_zheng_yuan_keeps_only_speaker_tokens_inline(self):
+        # RC-02 copy lives in tools/localization/strings/rc02_zheng_yuan.json.
+        # The pager's speaker tokens stay inline because they match names inside the beats.
+        path = inv.ROOT / "Assets/Game/Runtime/Story/Regional/RC02/RC02ZhengYuanView.cs"
+        found = [line.strip() for line in path.read_text(encoding="utf-8").splitlines()
+                 if inv.LITERAL.search(line) and not line.strip().startswith("//")]
+        self.assertEqual(found, [
+            '}, "Yi Lei", "伊蕾", "Shi Leng", "石棱", "The man", "男人",',
+            '"The old woman", "老妇人");',
+        ])
+
 if __name__ == "__main__":
     unittest.main()

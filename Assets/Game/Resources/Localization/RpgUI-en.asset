@@ -5514,6 +5514,142 @@ MonoBehaviour:
     m_Localized: "Hao Lie: \"No more running for my men, and the miners' families keep their grain.\"\nTax officer: \"Papers and a pardon. Stop smuggling and pay your taxes.\"\nRecruiter: \"Re-enlist as one squad. General Lu gives rations and papers.\"\nA pardon cuts the grain line until a supply contract takes over; smuggling hurts trade."
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955268708
+    m_Localized: "You ask the old woman, \"Which hand did your son eat with?\"\nThe old woman: \"His left.\"\nThe man is holding the registration pen in his right. He seems to notice only now; he looks down at his hand and doesn't switch.\nThe old woman looks at neither of you. She looks out at the sea past the window. There's a ship out there, too far to tell whether it's coming in or going out."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268709
+    m_Localized: "You step up to the window. The man looks at you; his throat moves.\nYou ask him, \"When you scouted that battle, which side did you go in on?\"\nThe man: \"From... the left.\"\nYi Lei opens the record, her finger stops on a line, and she looks up at you. The record says the right."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268710
+    m_Localized: "Yi Lei: \"Open your mouth, please.\"\nThe man: \"My mouth?\"\nYi Lei: \"The roster says his second tooth on the upper left is missing.\"\nThe man opens his mouth. The tooth is there. Yi Lei looks, and says nothing."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268711
+    m_Localized: "Only then does Yi Lei write, registering the two names apart: one in the adoption column, one left where it was.\nThe old woman says nothing, and taps her cane once on the floor."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268712
+    m_Localized: "Yi Lei: \"I can sign you a temporary pass. The next-of-kin box stays empty, and Zheng Yuan's place stays open.\"\nShe picks up her pen.\nYi Lei: \"This one goes under my own name.\"\nYi Lei: \"Know this: the mine owners will use it to attack the whole system. When you sit down at the negotiating table, you'll hold one card fewer.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268713
+    m_Localized: "Yi Lei: \"The verification held. No real relative gets pushed out of a place by a borrowed name.\"\nShe glances at the old woman and says nothing more.\nShi Leng is taken away to have his debt registered, and he never looks back. The old woman sits outside the window until dark."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268714
+    m_Localized: "THE JINGWAN INTAKE DESK"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268715
+    m_Localized: "Answer for her: \"Take your time.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268716
+    m_Localized: "Wait for her"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268717
+    m_Localized: "Let Yi Lei write it down"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268718
+    m_Localized: "You say nothing. You sit down beside her and wait.\nYi Lei waits too, pen above the paper; when the ink is nearly dry she dips it again. Shi Leng stays standing and doesn't shift his feet.\nAfter a long while, the old woman opens her mouth again.\nThe old woman: \"...Shi Leng.\"\nShi Leng turns his face away and nods.\nShi Leng: \"Mother.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268719
+    m_Localized: "SAYING HIS NAME"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268720
+    m_Localized: "Adopt, if she says \"Shi Leng\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268721
+    m_Localized: "Pass by exception"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268722
+    m_Localized: "Yi Lei signs"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268723
+    m_Localized: "Expose him"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268724
+    m_Localized: "he goes back to debt"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268725
+    m_Localized: "You ask him who he is.\nThe man: \"Shi Leng. My name is Shi Leng. Half Seran, half Yan, and owing a debt I'll never finish paying. In the mine camp I heard some names on the roster were still there while the men were gone, so I borrowed Zheng Yuan's to buy a way out. I never thought his mother would still be alive.\"\nHe glances up at the roof.\nShi Leng: \"I've fixed that roof three times. She said he loved climbing on those tiles as a boy. Every time she mentions it, I go up and fix it.\"\nShi Leng: \"She knew I wasn't him the moment she saw me.\"\nYou ask why she never said so.\nShi Leng: \"I asked her too. She said, 'My son was never this gentle.'\"\nThe lamp inside flickers; the old woman turns over in her sleep.\nShi Leng: \"Twelve years, and nobody had called her Mother.\"\nHe just stands there. He doesn't plead, and he doesn't send you off. Halfway down the slope you look back. He is still under the eaves, hands behind his back, as if guarding those thrice-patched tiles.\nThe next day, at the intake desk. Yi Lei sits, the old woman sits, Shi Leng stands. Three blank forms lie in a row in front of Yi Lei.\nYi Lei: \"Let's be clear: I sign this pass. Whether it's a debt-registry check or a temporary pass, the terms are written here. Whether the two of them want to be a family, they say so themselves.\"\nYi Lei: \"An exception needs someone to answer for it.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268726
+    m_Localized: "You say nothing. You sit down beside her and wait. After a long while she opens her mouth again.\nThe old woman: \"...Shi Leng.\"\nShi Leng pushes the paper back across the desk.\nShi Leng: \"Can I have one more night to think?\"\nYi Lei takes back her pen.\nYi Lei: \"Another day, then.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268727
+    m_Localized: "You answer for her: \"Take your time.\"\nThe old woman: \"Yuan. That's the only name I know to call him.\"\nYi Lei takes back her pen and slides the third form under the teacup.\nYi Lei: \"You can always come back another day.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268728
+    m_Localized: "THE JINGWAN INTAKE DESK"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268729
+    m_Localized: "\"Who are you?\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268730
+    m_Localized: "Yi Lei closes the record and weighs it down with the cold tea.\nYi Lei: \"Come back tomorrow.\"\nThat night you go to the shack where he lives. It sits on the slope beside a row of bamboo racks hung with drying nets. The roof tiles don't match, dark here, light there, patched more than once. A small lamp burns inside; the old woman is already asleep.\nThe man stands under the eaves and doesn't look at you.\nThe man: \"You've come to expose me, haven't you.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268731
+    m_Localized: "THE SHACK ON THE SLOPE"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268732
+    m_Localized: "Ask her which hand her son used"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268733
+    m_Localized: "Ask which flank they went in on"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268734
+    m_Localized: "Ask him to open his mouth"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268735
+    m_Localized: "Jingwan, the intake desk. A wooden window, three long tables, the smell of damp paper. The notices on the wall curl at the corners in the sea wind. At Yi Lei's elbow is a cup of tea she hasn't touched; a thin skin has formed on top.\nOutside the window, a middle-aged man supports an old woman on a cane. His hand stays under her elbow the whole time; whenever she sways a little, he gives a little.\nYi Lei: \"Zheng Yuan. Third Brigade scout. Mother living.\"\nShe doesn't stamp it, and she doesn't refuse. The seal is right at her hand; she nudges it further away, turns aside, and speaks to you quietly.\nYi Lei: \"The accent is off. I can't stamp this, and I don't want to turn them away. Help me ask a few questions.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268736
+    m_Localized: "THE JINGWAN INTAKE DESK"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268737
+    m_Localized: "Another day, at the intake desk. Yi Lei draws out the third form again.\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268738
+    m_Localized: "Yi Lei nods and draws out the third form.\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268739
+    m_Localized: "Yi Lei: \"Adoption. Zheng Yuan's real name stays on the roster, kept for the man himself.\"\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268740
+    m_Localized: "Yi Lei: \"Adoption. Zheng Yuan's real name stays on the roster, waiting for someone to find him.\"\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268741
+    m_Localized: "She looks at the old woman.\nYi Lei: \"The condition is that you call him 'Shi Leng', to his face.\"\nThe old woman looks at Shi Leng and opens her mouth.\nThe old woman: \"Yuan...\"\nShe stops, lips pressed tight. The sea wind stirs the papers at the window, and the teacup holding them down knocks softly on the desk."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
