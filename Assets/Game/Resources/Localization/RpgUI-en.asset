@@ -2434,6 +2434,58 @@ MonoBehaviour:
     m_Localized: "Walk to the informant's tent"
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955267938
+    m_Localized: "You crouch down to her height.\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267939
+    m_Localized: "Xiaodou: \"The line you whispered to me that day was what you really shouted? 'Who has spare rope?' That doesn't sound like a great general at all.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267940
+    m_Localized: "Xiaodou: \"...'Who has spare rope?' That doesn't sound like a great general at all.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267941
+    m_Localized: "\nYou say: \"It doesn't. The last three stragglers were already across. The main cable was still taut. We needed spare rope to steady it and keep the bridge up a little longer.\"\nXiaodou thinks for a long time, then folds the oiled paper back over the sugar figure, very carefully.\nXiaodou: \"Then I'll remember it. When I'm a bit bigger, that's the line I'll do.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267942
+    m_Localized: "The night before departure. Fish stew steams by the jetty, and A Yuan sings to an old lute missing a string, a song nobody knows the words to.\nSomeone calls your name from the end of the street. Xiaodou comes running, skids on the jetty planks and catches herself. She holds up a packet wrapped in oiled paper.\nXiaodou: \"Grandma told me to bring you this. She says people going to sea get a bitter mouth, so eat something sweet.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267943
+    m_Localized: "You peel back a corner of the paper. The sugar figure wears a cape and raises a sword on a stub of bridge, exactly like the ones sold in the square.\nXiaodou: \"'While the bridge stands, so do I!' I practised it twenty times today. I'll never forget it again!\"\nShe puffs out her chest and waits for you to praise her."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267944
+    m_Localized: "You say: \"Well recited. Thank your grandma, Aunt Jiang, for me, and get to bed early.\"\nXiaodou nods hard, wishes you a safe voyage, and skips back toward West Lane with the sugar figure."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267945
+    m_Localized: "At the corner she turns and waves. You tuck the sugar figure inside your coat."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267946
+    m_Localized: "I actually shouted, 'Who has spare rope?'"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267947
+    m_Localized: "Nicely done. Thank your grandma."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267948
+    m_Localized: "BEFORE DEPARTURE · XIAODOU"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267949
+    m_Localized: "Take the sweet and listen"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267950
+    m_Localized: "Say goodbye to Xiaodou"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

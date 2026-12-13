@@ -275,6 +275,19 @@ namespace Rpg.Tests.Editor
             "m03.lu_jun.action.approach_lu_jun",
             "m03.lu_jun.action.ask_informant",
             "m03.lu_jun.action.walk_to_informant",
+            "m04.xiaodou_farewell.real_line.crouch",
+            "m04.xiaodou_farewell.real_line.prompted",
+            "m04.xiaodou_farewell.real_line.unprompted",
+            "m04.xiaodou_farewell.real_line.explain",
+            "m04.xiaodou_farewell.greeting",
+            "m04.xiaodou_farewell.choosing_true_line",
+            "m04.xiaodou_farewell.well_recited",
+            "m04.xiaodou_farewell.complete",
+            "m04.xiaodou_farewell.choice.real_line",
+            "m04.xiaodou_farewell.choice.well_recited",
+            "m04.xiaodou_farewell.title",
+            "m04.xiaodou_farewell.action.take_sweet",
+            "m04.xiaodou_farewell.action.say_goodbye",
         };
 
         [Test]

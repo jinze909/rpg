@@ -137,5 +137,15 @@ class InventoryTest(unittest.TestCase):
         self.assertTrue(found["M03LuJunView.cs"][2].startswith("private const string ConfessionNoLineStart = "))
         self.assertTrue(found["M03LuJunView.cs"][3].startswith("private const string ConfessionNoLineEnd = "))
 
+    def test_m04_xiaodou_farewell_keeps_only_speaker_tokens_inline(self):
+        # The sugar-figure farewell copy lives in tools/localization/strings/m04_xiaodou_farewell.json.
+        found = {}
+        for name in ("M04XiaodouFarewell.cs", "M04XiaodouFarewellView.cs"):
+            path = inv.ROOT / "Assets/Game/Runtime/Story/Main/M04" / name
+            found[name] = [line.strip() for line in path.read_text(encoding="utf-8").splitlines()
+                           if inv.LITERAL.search(line) and not line.strip().startswith("//")]
+        self.assertEqual(found["M04XiaodouFarewell.cs"], [])
+        self.assertEqual(found["M04XiaodouFarewellView.cs"], ['}, "Xiaodou", "小豆");'])
+
 if __name__ == "__main__":
     unittest.main()

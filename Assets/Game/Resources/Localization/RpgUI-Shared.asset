@@ -2431,6 +2431,58 @@ MonoBehaviour:
     m_Key: m03.lu_jun.action.walk_to_informant
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955267938
+    m_Key: m04.xiaodou_farewell.real_line.crouch
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267939
+    m_Key: m04.xiaodou_farewell.real_line.prompted
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267940
+    m_Key: m04.xiaodou_farewell.real_line.unprompted
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267941
+    m_Key: m04.xiaodou_farewell.real_line.explain
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267942
+    m_Key: m04.xiaodou_farewell.greeting
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267943
+    m_Key: m04.xiaodou_farewell.choosing_true_line
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267944
+    m_Key: m04.xiaodou_farewell.well_recited
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267945
+    m_Key: m04.xiaodou_farewell.complete
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267946
+    m_Key: m04.xiaodou_farewell.choice.real_line
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267947
+    m_Key: m04.xiaodou_farewell.choice.well_recited
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267948
+    m_Key: m04.xiaodou_farewell.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267949
+    m_Key: m04.xiaodou_farewell.action.take_sweet
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267950
+    m_Key: m04.xiaodou_farewell.action.say_goodbye
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

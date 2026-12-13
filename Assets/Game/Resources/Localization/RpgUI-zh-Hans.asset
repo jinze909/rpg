@@ -2430,6 +2430,58 @@ MonoBehaviour:
     m_Localized: "去东边破帐篷找矿区线人"
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955267938
+    m_Localized: "你蹲下来，和她一样高。\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267939
+    m_Localized: "小豆（低头看看糖人）：“你那天帮我提词，提的那一句原来是你自己喊的？‘谁带了多余的绳子’，那听着不像大将军说的话呀。”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267940
+    m_Localized: "小豆（愣了一下）：“……‘谁带了多余的绳子’？那听着不像大将军说的话呀。”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267941
+    m_Localized: "\n你说：“是不像。那天最后三个掉队的人已经过了桥，主缆还绷着。我们得找根绳子稳住主缆，让桥再撑一会儿。”\n小豆想了很久，把糖人的油纸又包好，包得很仔细。\n小豆（点点头）：“那我记住了。等我长大一点，我就照这句演。”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267942
+    m_Localized: "出发前夜，栈桥边飘着杂鱼汤的味道。阿鸢抱着少了一根弦的旧琴，唱着一首没人知道原词的歌。\n街口有人在喊你。小豆从街口跑来，在栈桥的木板上滑了一下，又站稳了。她双手捧着一个油纸包，举到你面前。\n小豆：“我奶奶让我给你送来。她说坐船的人嘴里苦，吃点甜的。”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267943
+    m_Localized: "你揭开油纸一角。糖人披着披风，举着一把刀，站在一截桥上，和广场上卖的一模一样。\n小豆（仰起脸）：“那句‘桥在我在’，我今天练了二十遍，再也不会忘词了！”\n她挺了挺胸，等你夸她。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267944
+    m_Localized: "你说：“背得好。替我谢谢姜婶，回去早点睡。”\n小豆用力点头，祝你一路顺风，抱着糖人蹦蹦跳跳地跑回了西巷。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267945
+    m_Localized: "她跑到街口，又回头冲你挥了挥手。你把糖人收进怀里。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267946
+    m_Localized: "其实那天我喊的是“谁带了多余的绳子”。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267947
+    m_Localized: "背得好。替我谢谢姜婶。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267948
+    m_Localized: "出航前 · 小豆的糖人"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267949
+    m_Localized: "接过糖人，听小豆说"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955267950
+    m_Localized: "向小豆道别"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
