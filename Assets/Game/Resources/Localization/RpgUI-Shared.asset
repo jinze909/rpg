@@ -10663,19 +10663,35 @@ MonoBehaviour:
     m_Key: world.quest.mc.read-three-hour-window.reward
     m_Metadata:
       m_Items: []
-  - m_Id: 94572955269996
+  - m_Id: 94572955270000
+    m_Key: walk.m09.shipwright_fee.goal
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270001
+    m_Key: walk.m09.shipwright_fee.arrive
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270002
+    m_Key: m09.shipwright_fee.heading
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270003
+    m_Key: m09.shipwright_fee.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270004
     m_Key: st01.playbill.heading
     m_Metadata:
       m_Items: []
-  - m_Id: 94572955269997
+  - m_Id: 94572955270005
     m_Key: st01.playbill.body
     m_Metadata:
       m_Items: []
-  - m_Id: 94572955269998
+  - m_Id: 94572955270006
     m_Key: st01.playbill.go
     m_Metadata:
       m_Items: []
-  - m_Id: 94572955269999
+  - m_Id: 94572955270007
     m_Key: st01.playbill.skip
     m_Metadata:
       m_Items: []

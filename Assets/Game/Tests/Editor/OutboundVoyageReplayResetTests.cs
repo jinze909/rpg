@@ -27,6 +27,8 @@ namespace Rpg.Tests.Editor
             M08FirstWorldNoticeFacts.ConfirmedKey,
             M08WorkshopDepositFacts.CompletedKey,
             M09BerthTableFacts.ConfirmedKey,
+            M09BerthTableFacts.ShipwrightFeePaidInWorldKey,
+            M09BerthTableFacts.ShipwrightFeePaidInWorldArrivalKey,
             M10AssemblyFacts.ConfirmedKey,
             M11ReverseRescueFacts.ConfirmedKey,
             M12BridgeTruthFacts.ConfirmedKey,

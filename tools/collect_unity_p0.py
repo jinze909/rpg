@@ -63,6 +63,8 @@ M08_NIGHT_TOWN_STAGES = (
     "m08-town-notice-panel",
     "m08-town-walk-to-qi-que",
     "m09-table-at-quay",
+    "m09-shipwright-fee-card",
+    "m09-table-shipwright-paid",
 )
 M08_NIGHT_TOWN_FRAMES = tuple(
     (f"{stage}-{language}-{shape}.png", width, height)
@@ -335,6 +337,8 @@ ADDITIONAL_UNITY_TESTS = {
             "Rpg.Tests.Editor.RpgMapWorldAtlasHudPanelTests.WorldAtlasHudPanel_ComposesPortraitWithLiveWorldAndHudAndRestoresInput",
     },
     "Assets/Game/Tests/Editor/RpgTitleContinueTests.cs": {
+        "LeavingOrCancelingCheckpointConfirmationProtectsTheUnloadedFile":
+            "Rpg.Tests.Editor.RpgTitleContinueTests.LeavingOrCancelingCheckpointConfirmationProtectsTheUnloadedFile",
         "ContinueResumesTheSavedVoyageAndBeginAsksBeforeStartingOver":
             "Rpg.Tests.Editor.RpgTitleContinueTests.ContinueResumesTheSavedVoyageAndBeginAsksBeforeStartingOver",
     },
@@ -415,6 +419,8 @@ ADDITIONAL_UNITY_TESTS = {
     "Assets/Game/Tests/Editor/M08LinchaoNightTownLoopTests.cs": {
         "NightTownLoopFromTheWorkshopToTheNoticeCapturesGameView":
             "Rpg.Tests.Editor.M08LinchaoNightTownLoopTests.NightTownLoopFromTheWorkshopToTheNoticeCapturesGameView",
+        "SplitRouteShipwrightFeeAndPaidBerthsCaptureGameView":
+            "Rpg.Tests.Editor.M08LinchaoNightTownLoopTests.SplitRouteShipwrightFeeAndPaidBerthsCaptureGameView",
     },
     "Assets/Game/Tests/Editor/WhitewaterBridgeDefenseJuiceTests.cs": {
         "TwoPlayEntriesResetBridgeVfxCachesWithoutReloadingTheDomain":

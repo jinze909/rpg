@@ -10662,19 +10662,35 @@ MonoBehaviour:
     m_Localized: "完善停泵方案依据"
     m_Metadata:
       m_Items: []
-  - m_Id: 94572955269996
+  - m_Id: 94572955270000
+    m_Localized: "修船匠在告示栏旁。先按报价结清加铺两张窄铺的费用，再去找祁雀。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270001
+    m_Localized: "修船匠报价。按 {0}／手柄 A 查看并结清工钱。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270002
+    m_Localized: "修船匠报价 · 加铺两张窄铺"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270003
+    m_Localized: "修船匠报出了加铺两张窄铺的工钱。沈砾这趟已分头行动，这笔修理费由你按报价结清。按“继续”确认。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270004
     m_Localized: "第二天傍晚 · 一张戏单"
     m_Metadata:
       m_Items: []
-  - m_Id: 94572955269997
+  - m_Id: 94572955270005
     m_Localized: "货栈门外新贴了一张戏单：巡演戏班今晚在白苇平原开锣，柳翎主演。\n码头上有人在打听，谁手脚利落、嘴又紧，肯在开演前去戏班后门帮个忙。\n戏班只演这一晚，天亮前就走。"
     m_Metadata:
       m_Items: []
-  - m_Id: 94572955269998
+  - m_Id: 94572955270006
     m_Localized: "往西去白苇平原"
     m_Metadata:
       m_Items: []
-  - m_Id: 94572955269999
+  - m_Id: 94572955270007
     m_Localized: "去海边找陆钧（错过今晚的戏）"
     m_Metadata:
       m_Items: []
