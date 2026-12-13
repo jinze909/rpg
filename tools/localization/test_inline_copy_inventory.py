@@ -271,5 +271,34 @@ class InventoryTest(unittest.TestCase):
                  if inv.LITERAL.search(line) and not line.strip().startswith("//")]
         self.assertEqual(found, ['}, "Yi Lei", "伊蕾", "Han Qiao", "韩峤", "Sailor", "跑船的人");'])
 
+    def test_m11_reverse_rescue_keeps_only_speaker_tokens_inline(self):
+        # Huilan Pass rescue copy lives in tools/localization/strings/m11_reverse_rescue.json.
+        # The pager's speaker tokens stay inline because they match names inside the beats.
+        path = inv.ROOT / "Assets/Game/Runtime/Story/Main/M11/M11ReverseRescueView.cs"
+        found = [line.strip() for line in path.read_text(encoding="utf-8").splitlines()
+                 if inv.LITERAL.search(line) and not line.strip().startswith("//")]
+        self.assertEqual(found, ['}, "Shen Li", "沈砾", "Oulin", "欧林", "Young man", "年轻人", "Guard", "守军");'])
+
+    def test_m12_bridge_truth_keeps_only_speaker_tokens_inline(self):
+        # Bell-tower truth copy lives in tools/localization/strings/m12_bridge_truth.json.
+        # The pager's speaker tokens stay inline because they match names inside the beats.
+        path = inv.ROOT / "Assets/Game/Runtime/Story/Main/M12/M12BridgeTruthView.cs"
+        found = [line.strip() for line in path.read_text(encoding="utf-8").splitlines()
+                 if inv.LITERAL.search(line) and not line.strip().startswith("//")]
+        self.assertEqual(found, [
+            '}, "Lu Jun", "陆钧", "Shen Li", "沈砾", "Aunt Jiang", "姜婶",',
+            '"Han Qiao", "韩峤", "Yi Lei", "伊蕾", "Lin Su", "林素");',
+        ])
+
+    def test_m14_final_passage_keeps_only_speaker_tokens_inline(self):
+        # Final-passage copy lives in tools/localization/strings/m14_final_passage.json.
+        # The pager's speaker tokens stay inline because they match names inside the beats.
+        path = inv.ROOT / "Assets/Game/Runtime/Story/Main/M14/M14FinalPassageView.cs"
+        found = [line.strip() for line in path.read_text(encoding="utf-8").splitlines()
+                 if inv.LITERAL.search(line) and not line.strip().startswith("//")]
+        self.assertEqual(found, [
+            '}, "Deputy", "副手", "Supervisor", "监察人", "Yi Lei", "伊蕾", "A Yuan", "阿鸢", "Lu Jun", "陆钧");',
+        ])
+
 if __name__ == "__main__":
     unittest.main()
