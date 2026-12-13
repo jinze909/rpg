@@ -230,5 +230,46 @@ class InventoryTest(unittest.TestCase):
                  if inv.LITERAL.search(line) and not line.strip().startswith("//")]
         self.assertEqual(found, [])
 
+    def test_m06_recon_keeps_only_speaker_tokens_inline(self):
+        # Recon copy lives in tools/localization/strings/m06_recon.json. The pager's
+        # speaker tokens stay inline because they match names inside the stored findings.
+        expected = {
+            "M06MineCampReconSession.cs": [],
+            "M06MineCampExplorationHost.cs": [],
+            "M06MineCampReconView.cs": [
+                '}, "Old guard", "押运处的老兵", "Old man", "煎鱼的老头",',
+                '"Skinny boy", "一个瘦小的少年", "Pump hand", "一个泵工");',
+            ],
+        }
+        for name, lines in expected.items():
+            path = inv.ROOT / "Assets/Game/Runtime/Story/Main/M06" / name
+            found = [line.strip() for line in path.read_text(encoding="utf-8").splitlines()
+                     if inv.LITERAL.search(line) and not line.strip().startswith("//")]
+            self.assertEqual(found, lines, name)
+
+    def test_m06_pump_reunion_keeps_only_speaker_tokens_inline(self):
+        # Pump-room reunion copy lives in tools/localization/strings/m06_pump_reunion.json.
+        # The pager's speaker tokens stay inline because they match names inside the beats.
+        expected = {
+            "M06PumpRoomReunionSession.cs": [],
+            "M06PumpRoomReunionView.cs": [
+                '}, "Shen Li", "沈砾", "Xiaoqi", "小七", "Oulin", "欧林", "Uncle Liang", "梁伯",',
+                '"Yida", "易达", "Miner", "矿工");',
+            ],
+        }
+        for name, lines in expected.items():
+            path = inv.ROOT / "Assets/Game/Runtime/Story/Main/M06" / name
+            found = [line.strip() for line in path.read_text(encoding="utf-8").splitlines()
+                     if inv.LITERAL.search(line) and not line.strip().startswith("//")]
+            self.assertEqual(found, lines, name)
+
+    def test_m10_assembly_keeps_only_speaker_tokens_inline(self):
+        # Jingwan assembly copy lives in tools/localization/strings/m10_assembly.json. The
+        # pager's speaker tokens stay inline because they match names inside the stored beats.
+        path = inv.ROOT / "Assets/Game/Runtime/Story/Main/M10/M10AssemblyView.cs"
+        found = [line.strip() for line in path.read_text(encoding="utf-8").splitlines()
+                 if inv.LITERAL.search(line) and not line.strip().startswith("//")]
+        self.assertEqual(found, ['}, "Yi Lei", "伊蕾", "Han Qiao", "韩峤", "Sailor", "跑船的人");'])
+
 if __name__ == "__main__":
     unittest.main()

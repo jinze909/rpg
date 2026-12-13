@@ -171,12 +171,12 @@ namespace Rpg.Runtime
             bool zh = RpgUiLocalization.Language == RpgUiLocalization.Chinese;
             Font font = RpgUiLocalization.ResolveUiTextFont();
             heading.font = summary.font = confirmLabel.font = font;
-            string prefix = zh ? "赤盐矿营侦察 · " : "RED SALT MINE CAMP · ";
-            heading.text = prefix + M06MineCampReconSession.FormatLeadTitle(lead, zh);
+            heading.text = string.Format(RpgUiLocalization.Get("m06.recon.heading"),
+                M06MineCampReconSession.FormatLeadTitle(lead, zh));
             summary.text = M06MineCampReconSession.FormatLeadFindings(lead, zh);
             if (pager != null)
                 pager.Sync();
-            confirmLabel.text = zh ? "记下这条线索" : "Note it down";
+            confirmLabel.text = RpgUiLocalization.Get("m06.recon.action.note");
 
             confirmButton.gameObject.SetActive(!recorded);
             confirmButton.interactable = !recorded;

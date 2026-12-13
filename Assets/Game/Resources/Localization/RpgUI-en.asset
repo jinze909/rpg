@@ -3186,6 +3186,410 @@ MonoBehaviour:
     m_Localized: "Someone catches the line and taps the same rhythm back.\nHe waits for someone who knows the signal."
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955268126
+    m_Localized: "RED SALT MINE CAMP · {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268127
+    m_Localized: "Escort Checkpost"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268128
+    m_Localized: "Guards & Patrol Boat"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268129
+    m_Localized: "Supply Ledger & Salt Crates"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268130
+    m_Localized: "Mine Tunnels & Main Drainage Pump"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268131
+    m_Localized: "The next escort times are nailed to a board at the checkpost. Beside them hangs a notice: inspection landing, release in batches. An old guard minds the checkpost.\nOld guard: \"If Yi Lei's copy gets through, people walk out legally, one batch at a time. Slow, though. Every day the boat sits in harbor, the supply bill grows.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268132
+    m_Localized: "You crouch behind a salt heap and count. The patrol boat's lamp skims the water, sweeps the breakwater and the pier, then swings back. An old man frying fish beside you keeps his voice low.\nOld man: \"Every 20 minutes, regular as a bell. The guard on the east end likes my fish.\"\nOld man: \"If you mean to take the pier by force, hide the ones who don't fight first. And a wrecked dock needs someone to fix it.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268133
+    m_Localized: "You leaf through the supply ledger: ration prices, losses, salt-crate shipping slips. Nobody ever checks the night manifests closely.\nSkinny boy: \"I've been inside a salt crate. One person fits, if you keep your knees up.\"\nOld guard: \"Give the cargo space to people and this run's freight money is gone. But the main pump keeps running.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268134
+    m_Localized: "You follow the tunnel down, the water deeper at every step. A skinny boy points at a stretch of rock: it leaks here at night.\nPump hand: \"Stop the main pump unprepared and in three days the water's over the five hundred below. If we stop it, everyone goes up first, someone learns to run it, and the hand pumps get hooked up. Then it can stand still for three hours.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268135
+    m_Localized: "Note it down"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268136
+    m_Localized: "Begin Night Extraction"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268137
+    m_Localized: "You give her the boats one by one: {0} {1} crew made it. The lead boat is in, but no pickup berths are secured yet."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268138
+    m_Localized: "You give her the boats and berths one by one: {0} {1} crew made it; the tender and the receiver have met, and {2} berths are checked and empty."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268139
+    m_Localized: "Berths are checked. Can a first group go tonight?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268140
+    m_Localized: "Pickup's still short. Let's check which channels are passable first."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268141
+    m_Localized: "Legal release via Yi Lei"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268142
+    m_Localized: "slow, costly"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268143
+    m_Localized: "Hide them in salt crates"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268144
+    m_Localized: "freight lost"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268145
+    m_Localized: "Move 500 up; stop pump 3h"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268146
+    m_Localized: "repair costs"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268147
+    m_Localized: "Seize the pier"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268148
+    m_Localized: "wreckage, wounded"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268149
+    m_Localized: "Han Qiao's official ship is in the outer harbor, six-chi draft;"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268150
+    m_Localized: "two escort ships wait off the reef, and a shallow tender came in at four and a half chi;"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268151
+    m_Localized: "Qi Que's merchant boat is off the reef, drawing exactly what Qi Que measured herself before sailing;"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268152
+    m_Localized: "an official hull with a tender alongside;"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268153
+    m_Localized: "a civilian hull with an escort and a tender;"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268154
+    m_Localized: "the ship is in;"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268155
+    m_Localized: "UNDERGROUND PUMP HALL · REUNION"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268156
+    m_Localized: "Night. The great drainage pump roars between the iron walls, so loud you have to raise your voice. Beside it a small valve lies stripped, its parts laid out in order on a cloth.\nShen Li crouches at the valve with her back to the door. She does not look at you first. She looks past you, at the channel you came in by, as if judging what size of boat it could take.\nShen Li: \"How many? How deep is the draft?\"\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268157
+    m_Localized: "\nShen Li hears you out and nods, as if checking a blueprint.\nShen Li: \"...Fine.\"\nOnly then does she turn to look at you. The look is short, as if a longer one might break something.\nShen Li: \"You got thin. That's not fair. I'm the one who was locked up.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268158
+    m_Localized: "Shen Li. I came to bring you back."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268159
+    m_Localized: "Three months, and your wrench names are still ugly."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268160
+    m_Localized: "UNDERGROUND PUMP HALL · THE PUMP CREW"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268161
+    m_Localized: "Shen Li wipes the sweat off her face. She does not smile.\nShen Li: \"Three months late. Do you know how many pumps I can fix in three months?\"\nShe gives you no time to be moved. She shoves a wrench into your hand and jerks her chin at the stripped valve.\nShen Li: \"Don't just stand there. Hold that side, I'll turn this one.\"\nYou hold it. The iron is cold and slick with oil. As she turns the nut you see a split across the web of her hand, crusted black. She has probably forgotten it.\nUnder the pump platform a boy of about fifteen passes tools up faster than she can use them. She calls him Xiaoqi; he calls her \"Master.\"\nShen Li holds out her hand for the wrench. \"Which one?\" Xiaoqi asks. \"The Tax Collector.\" \"Why's it called the Tax Collector?\" \"Because it won't listen till you hit it.\"\nXiaoqi turns to Oulin, mending a lock by the door, and points at the hidden lock on the outermost passage.\nXiaoqi: \"What score is that one?\"\nOulin (pausing): \"That one I don't score.\"\nIn the corner Uncle Liang crouches at the stove, frying salt fish on the sly over a roaring flame, fat spitting. \"Your fire's too high!\" Shen Li calls over.\nUncle Liang: \"Uncle Liang's rule: fish wants a big fire!\"\nSteward Yida comes through on his rounds with a lamp. He looks at you, the one extra face in the room, makes a mark in his book and sets a packet of tea on the iron bench.\nYida: \"Mr. Rus sends his regards to Engineer Shen.\"\nHe leaves. Shen Li neither touches the tea nor throws it out. Everyone who passes the bench steps a little wide of it."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268162
+    m_Localized: "Take out the letters"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268163
+    m_Localized: "Wait for the shift bell"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268164
+    m_Localized: "BEFORE THE SHIFT CHANGE · LETTERS"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268165
+    m_Localized: "Walk out with the shift"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268166
+    m_Localized: "SHIFT CORRIDOR · OULIN"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268167
+    m_Localized: "The shift bell rings. You walk out with the changing shift. Oulin falls in beside you, polishing the lock in his hands, not looking at you, his voice very low.\nOulin: \"Ten years she's kept Rus's lifts and drainage pumps running. Output doubled, and rations are tied to output. Three hundred people ate because of her, and Rus's books looked all the better for it.\"\nOulin: \"Some of the miners call her 'the one who saved us.' Some call her 'Rus's engineer'.\"\nOulin: \"The month after you got out, Rus cut half the rations to get even. Two old miners didn't make it. One of them was Old Zhang.\"\nOulin: \"She hasn't told you. She means to carry it alone.\"\nYou look back. The pump-room door stands half open. Shen Li is still crouched at the valve, head down."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268168
+    m_Localized: "Go back to the pump room"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268169
+    m_Localized: "UNDERGROUND PUMP HALL · AT THE VALVE"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268170
+    m_Localized: "You walk back to the pump platform. Shen Li is still fighting the worst nut on the valve and does not look up. The water keeps roaring."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268171
+    m_Localized: "\"Why didn't you tell me about Old Zhang?\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268172
+    m_Localized: "Take the Tax Collector, hold the nut"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268173
+    m_Localized: "Pass her tools, wait for her to talk"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268174
+    m_Localized: "UNDERGROUND PUMP HALL · FIVE HUNDRED BELOW"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268175
+    m_Localized: "Shen Li takes you to the far end of the pump room and lifts an iron plate. Heat and voices rise together: a whole level of bunks, board against board. Someone snores, someone coughs, a child cries out in its sleep.\nShen Li: \"Down there. Five hundred people.\"\nShe drops the plate and points at the main pump, bigger than a house.\nShen Li: \"Stop that pump unprepared and their drainage stops. Three days and the water's over them. It's not that I don't want to leave.\"\nShen Li: \"Whatever way we go, first someone learns to run it and a hand pump stays behind. We don't drown the people behind us just to get out.\"\nOulin scores the locks on each door, Xiaoqi tells you which tunnel leaks at night, Uncle Liang which guard likes his fish. Four ways out take shape on the iron bench.\nShen Li: \"You pick. I'll do the work.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268176
+    m_Localized: "UNDERGROUND PUMP HALL · DECIDED"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268177
+    m_Localized: "Shen Li nods and slides the Tax Collector back into her belt.\nShen Li: \"That's how we do it. I'll go teach whoever takes over.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268178
+    m_Localized: "Tao Ji · she read it twice"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268179
+    m_Localized: "Give \"I fixed the doorstep\" to Tao Ji"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268180
+    m_Localized: "Ledger letter · kept, unopened"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268181
+    m_Localized: "Hand the ledger letter to the miner"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268182
+    m_Localized: "Third letter · he'll think on a reply"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268183
+    m_Localized: "Offer the third letter to the miner"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268184
+    m_Localized: "\"I fixed the doorstep\" goes to Tao Ji, the carpenter. She opens it on the spot and reads it twice, folds it very small, tucks it into the innermost pocket of her tool bag and pulls the strap one notch tighter.\nShe does not ask you what it is like outside."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268185
+    m_Localized: "The miner whose letter is a full page of household accounts does not open it. He tucks it inside his shirt and pats it through the cloth."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268186
+    m_Localized: "Another miner glances at the envelope and hands it back.\nMiner: \"Let me think how to answer.\"\nThe letter goes back into your pocket."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268187
+    m_Localized: "Before the shift changes you take out the letters you brought, one by one. Of the eight, three are for people working near the pump room tonight; the other five will have to wait until you find who they're for."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268188
+    m_Localized: "You ask her about Old Zhang. The wrench stops in her hand.\nShen Li: \"I can take it. —Yes, being able to take it and having to are two different things. Don't look at me like that.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268189
+    m_Localized: "You pick up the Tax Collector and hold the worst nut on the valve steady for her. She says nothing and passes you a washer. You crouch at the pump and work for a long time. The valve goes back on, you test it, and the water runs smooth.\nShe leans against the casing and tells you, quietly, about the day Old Zhang died. She speaks slowly, with long gaps between the sentences. You do not interrupt. Behind you the pump keeps turning."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268190
+    m_Localized: "You pass her the tools beside you and ask nothing. Only when she has the valve cover back on does she speak, low.\nShen Li: \"We set out two fewer bowls that month. Let's get this shift out first. All right?\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268191
+    m_Localized: "Publish it"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268192
+    m_Localized: "he loses his post"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268193
+    m_Localized: "Keep it secret"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268194
+    m_Localized: "owe Aunt Jiang"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268195
+    m_Localized: "NORTH TO JINGWAN"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268196
+    m_Localized: "Morning. The east-shore ferry heads north, its bow splitting the sea. You stand at the rail, the words from the ferry notice still before your eyes: While the bridge stands, so do I. Signed, Lu Jun.\nJingwan's berths come into view, row after row of masts, packed far tighter than Linchao's."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268197
+    m_Localized: "Land at Jingwan for the assembly"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268198
+    m_Localized: "JINGWAN HALL · ONE NAME"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268199
+    m_Localized: "Halfway down, one of the miners taps a character and shakes his head: the transliteration drifted, and you matched the wrong person.\nYi Lei doesn't strike the line. She moves it to the back of the queue.\nYi Lei: \"Bring the evidence and we'll go again. No hurry. The person is still here.\"\nYou spread out the east-shore list, that night's boarding log and the person's own testimony once more."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268200
+    m_Localized: "Day. Three long tables stand in the Jingwan merchants' hall, and the same people go by three names: the mine owner's man hands over a list of bonded debtors, Yi Lei opens her verification book, and Lu Jun's men raise an old army banner and call them the Third Brigade.\nYi Lei turns to the last page of a petition and stops.\nYi Lei: \"This document asks me to prove he is alive. The attachment is his death certificate.\"\nAt the registry desk, someone is turned back: the Yan transliteration and the Seran spelling don't match, and one group of people has become two.\nYi Lei doesn't stamp anything yet. She fetches three miners who can read and pulls up a few stools.\nYi Lei: \"I can't treat what was never written down as if it happened. But I can write it down for you.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268201
+    m_Localized: "Match the names for Yi Lei's seal"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268202
+    m_Localized: "THE BACK CORRIDOR"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268203
+    m_Localized: "Evening. Nobody else is in the back corridor of the assembly hall. Han Qiao stands by a pillar, as if waiting for you, or as if he simply happens to be there.\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268204
+    m_Localized: "Inside your coat is the copy of the battle report you found in the Linchao archive: signed, and altered."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268205
+    m_Localized: "You don't have the report itself. You have the cut cable on the Whitewater pilings, and the words \"enemy fire attack\" carved on the memorial."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268206
+    m_Localized: "Lay the copy in front of him"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268207
+    m_Localized: "Press him with the cut cable"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268208
+    m_Localized: "Back in the hall, the mine owner's men are still making noise about the borrowed name: Yi Lei signed it a temporary pass, so now they say the whole verification can't be trusted. You hold one card fewer.\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268209
+    m_Localized: "You tell him about the cut cable at Whitewater, and the fire attack carved on the memorial. Han Qiao hears you out, sends an aide to the assembly archive, and puts the signed copy into your hands himself.\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268210
+    m_Localized: "You set the copy of the report in front of him. He glances at it and doesn't reach for it.\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268211
+    m_Localized: "Then you ask about something else: on the last page of his ransom ledger, your name has been inked out three times.\nHan Qiao: \"If you want to curse me, I'll sit and listen. If you want me to change the words back, that's a different account, and I need to know who pays it.\"\nHe doesn't deny it. When he signed, he knew there were still men on the far side of the bridge; but back then a prisoner's family got no pension, and only the families of the dead got money to live on. He knows, too, that a correction means clawing back pensions and recarving the memorial.\nIn the eight years since the ceasefire, he has quietly bought back forty-one people on merchant ships.\nHan Qiao: \"The last page holds the names still under negotiation. I struck your line three times. Each time the camp raised the price, and I spent the money on the badly wounded first.\"\nOutside the corridor the sky goes dark. He stands there, waiting for your decision."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268212
+    m_Localized: "Trade it for berths and his word"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268213
+    m_Localized: "THE SUPPLY CONTRACT"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268214
+    m_Localized: "\nThe Third Squad's families in the hills used to live on private grain. Now that the squad is pardoned, their share has to be written into this contract too."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268215
+    m_Localized: "Night. The question Rus asked in his counting house at Red Salt is back on the table: next year, who pays for the grain of the people left behind?\nYou spread out the transfer roster and work it line by line: families already ashore, people on the island still waiting for a ship, residents who chose to stay. The grain has to reach wherever each of them actually lives.\nThe debts from that night at Red Salt are laid out too, one by one.\nWhich house supplies the grain, which sailings carry it, who signs for it at every stop: all of it has to be on paper."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268216
+    m_Localized: "Sign it: grain, ships, receivers"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268217
+    m_Localized: "Sign what's covered; carry the gap"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268218
+    m_Localized: "WORD FROM HUILAN PASS"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268219
+    m_Localized: "The ink on the contract is still wet when a sailor bursts into the hall.\nHe is drenched in sweat, clutching the door frame, gasping for breath before he can get a word out."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268220
+    m_Localized: "\"Slow down. What happened?\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268221
+    m_Localized: "Yi Lei puts the seal back in its box: the arrival records have just changed, and the three lists no longer agree. The assembly is not yet confirmed; your choices are all still here."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268222
+    m_Localized: "Sailor: \"Another convoy of verified Red Salt transfer ships went north up the east shore. While they were taking on supplies and changing ships at Huilan Pass... Lu Jun took the bell tower. Called it an 'escort'!\"\nThe ships, the people aboard, even the families waiting on the dock to meet them: all held. Then more word comes: inside the pass, they are already forming units from the old army rosters.\nNobody in the hall speaks.\nYour own people are registered in Jingwan; their ship is moored here, untouched. The people at Huilan Pass were not so lucky."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268223
+    m_Localized: "Retry assembly confirmation"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268224
+    m_Localized: "Set out for Huilan Pass"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268225
+    m_Localized: "THE JINGWAN ASSEMBLY"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268226
+    m_Localized: "The assembly tables are still standing, and you are already on your way to the docks."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
