@@ -58,8 +58,11 @@ namespace Rpg.Tests.Editor
                     Assert.AreEqual(RpgUiLocalization.ResolveUiTextFontOrBuiltin(), firstTitle.font);
                     Assert.IsFalse(firstTitle.resizeTextForBestFit);
                     Assert.IsFalse(firstDetail.resizeTextForBestFit);
+                    Canvas.ForceUpdateCanvases();
                     Assert.Greater(firstTitle.rectTransform.anchorMin.y,
                         firstDetail.rectTransform.anchorMax.y);
+                    Assert.LessOrEqual(firstTitle.preferredHeight,
+                        firstTitle.rectTransform.rect.height);
                     Assert.LessOrEqual(firstDetail.preferredHeight,
                         firstDetail.rectTransform.rect.height + 1f);
                     AssertDesktopPagerClearsEveryCard();

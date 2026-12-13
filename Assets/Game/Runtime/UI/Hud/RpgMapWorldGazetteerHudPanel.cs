@@ -846,10 +846,15 @@ namespace Rpg.Runtime
             }
             else
             {
+                bool isDesktopSearch = _activeTab == RpgMapGazetteerHudTab.SearchResults && !_isNarrowPortraitLayout;
+                float titleBottom = isDesktopSearch ? 0.49f : 0.54f;
+                float titleTop = isDesktopSearch ? 0.99f : 0.96f;
+                float detailTop = isDesktopSearch ? 0.48f : 0.50f;
+
                 Text titleText = CreateText(
                     rowGo.transform,
                     "Label",
-                    new Vector2(0.02f, 0.54f), new Vector2(0.98f, 0.96f),
+                    new Vector2(0.02f, titleBottom), new Vector2(0.98f, titleTop),
                     _font, titleFontSize, TextAnchor.MiddleLeft,
                     titleColor);
                 titleText.fontStyle = FontStyle.Bold;
@@ -858,7 +863,7 @@ namespace Rpg.Runtime
                 Text detailText = CreateText(
                     rowGo.transform,
                     "Detail",
-                    new Vector2(0.02f, OverviewDetailBottomAnchor), new Vector2(0.98f, 0.50f),
+                    new Vector2(0.02f, OverviewDetailBottomAnchor), new Vector2(0.98f, detailTop),
                     _font, detailFontSize, TextAnchor.MiddleLeft,
                     new Color(0.84f, 0.89f, 0.94f, 1f));
                 detailText.text = detail;
