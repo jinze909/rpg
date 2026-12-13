@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Text;
 
 namespace Rpg.Runtime
 {
@@ -65,6 +64,10 @@ namespace Rpg.Runtime
     {
         private const int RiskWeightPerLevel = 10000;
 
+        // Itinerary summaries are the Chinese (*Zh) channel; they read the
+        // zh-Hans Rpg UI table whatever the current UI language.
+        private static string Zh(string key) => RpgUiLocalization.Get(key, RpgUiLocalization.Chinese);
+
         public static RpgMapTravelItinerary PlanShortestItinerary(
             RpgWorldMapId originMapId,
             RpgWorldMapId destinationMapId,
@@ -104,13 +107,13 @@ namespace Rpg.Runtime
                     originMapId, destinationMapId, false, 0, 0,
                     RpgMapTravelRiskLevel.Safe, false,
                     Array.Empty<RpgMapItineraryLeg>(),
-                    "【行程规划】未找到有效区域路径。");
+                    Zh("map.itinerary.no_path"));
             }
 
             if (originMapId == destinationMapId)
             {
                 RpgMapTravelRiskLevel localRisk = ResolveMapRisk(destinationMapId, atmosphere);
-                string sameSummary = "【行程规划】当前已在目的地（" + ResolveMapNameZh(destinationMapId) + "），无需跨区跋涉。";
+                string sameSummary = string.Format(Zh("map.itinerary.already_there"), ResolveMapNameZh(destinationMapId));
                 return new RpgMapTravelItinerary(
                     originMapId,
                     destinationMapId,
@@ -191,7 +194,7 @@ namespace Rpg.Runtime
                     originMapId, destinationMapId, false, 0, 0,
                     RpgMapTravelRiskLevel.Safe, false,
                     Array.Empty<RpgMapItineraryLeg>(),
-                    "【行程规划】目标区域当前不可达。");
+                    Zh("map.itinerary.unreachable"));
             }
 
             var reversedRoutes = new List<RpgMapRegionRouteDef>();
@@ -225,14 +228,14 @@ namespace Rpg.Runtime
 
             bool recommendRest = highestRisk == RpgMapTravelRiskLevel.Hazardous || totalMinutes >= 240;
 
-            var sb = new StringBuilder(192);
-            sb.Append(prioritizeSafety ? "【安全绕行行程】" : "【跨境行程】")
-              .Append(ResolveMapNameZh(originMapId)).Append(" → ").Append(ResolveMapNameZh(destinationMapId))
-              .Append("（共 ").Append(legs.Count).Append(" 段，耗时 ").Append(totalMinutes).Append(" 分钟｜最高风险：")
-              .Append(RpgMapWeatherTravelAdvisoryService.GetRiskLabelZh(highestRisk)).Append("）");
+            string summaryZh = string.Format(
+                Zh(prioritizeSafety ? "map.itinerary.summary.safest" : "map.itinerary.summary.shortest"),
+                ResolveMapNameZh(originMapId), ResolveMapNameZh(destinationMapId),
+                legs.Count, totalMinutes,
+                RpgMapWeatherTravelAdvisoryService.GetRiskLabelZh(highestRisk));
             if (recommendRest)
             {
-                sb.Append("｜建议途经营火休整");
+                summaryZh = string.Format(Zh("map.itinerary.summary.campfire_rest"), summaryZh);
             }
 
             return new RpgMapTravelItinerary(
@@ -244,7 +247,7 @@ namespace Rpg.Runtime
                 highestRiskLevel: highestRisk,
                 recommendCampfireStop: recommendRest,
                 legs: legs,
-                summaryZh: sb.ToString());
+                summaryZh: summaryZh);
         }
 
         private static RpgMapTravelRiskLevel ResolveMapRisk(

@@ -17,35 +17,34 @@ namespace Rpg.Runtime
         private readonly struct DockEntry
         {
             public readonly RpgMapModalKind Kind;
-            public readonly string ShortLabelZh;
-            public readonly string ShortLabelEn;
+            // Rpg UI key of the short dock label (en/zh in the saved tables).
+            public readonly string ShortLabelKey;
 
-            public DockEntry(RpgMapModalKind kind, string shortLabelZh, string shortLabelEn)
+            public DockEntry(RpgMapModalKind kind, string shortLabelKey)
             {
                 Kind = kind;
-                ShortLabelZh = shortLabelZh;
-                ShortLabelEn = shortLabelEn;
+                ShortLabelKey = shortLabelKey;
             }
         }
 
         private static readonly DockEntry[] Entries =
         {
-            new DockEntry(RpgMapModalKind.QuestJournal, "日志", "Log"),
-            new DockEntry(RpgMapModalKind.WorldAtlas, "图志", "Atlas"),
-            new DockEntry(RpgMapModalKind.CampMerchant, "营商", "Trade"),
-            new DockEntry(RpgMapModalKind.Bestiary, "图鉴", "Beasts"),
-            new DockEntry(RpgMapModalKind.FastTravelBeacons, "信标", "Warp"),
-            new DockEntry(RpgMapModalKind.CartographyReputation, "堪舆", "Renown"),
-            new DockEntry(RpgMapModalKind.SaveSlots, "存档", "Saves"),
-            new DockEntry(RpgMapModalKind.FieldRumorAndLore, "传闻", "Rumor"),
-            new DockEntry(RpgMapModalKind.ExpeditionMilestones, "远征", "Exped"),
-            new DockEntry(RpgMapModalKind.CacheAndShortcut, "秘藏", "Cache"),
-            new DockEntry(RpgMapModalKind.ExpeditionDigest, "手记", "Notes"),
-            new DockEntry(RpgMapModalKind.BountyBoard, "悬赏", "Bounty"),
-            new DockEntry(RpgMapModalKind.ExpeditionReadiness, "整备", "Gear"),
-            new DockEntry(RpgMapModalKind.DangerTacticalBrief, "战备", "Brief"),
-            new DockEntry(RpgMapModalKind.WorldGazetteer, "总录", "Places"),
-            new DockEntry(RpgMapModalKind.TravelItinerary, "行程", "Route")
+            new DockEntry(RpgMapModalKind.QuestJournal, "map.menu.dock.log"),
+            new DockEntry(RpgMapModalKind.WorldAtlas, "map.menu.dock.atlas"),
+            new DockEntry(RpgMapModalKind.CampMerchant, "map.menu.dock.trade"),
+            new DockEntry(RpgMapModalKind.Bestiary, "map.menu.dock.bestiary"),
+            new DockEntry(RpgMapModalKind.FastTravelBeacons, "map.menu.dock.beacons"),
+            new DockEntry(RpgMapModalKind.CartographyReputation, "map.menu.dock.renown"),
+            new DockEntry(RpgMapModalKind.SaveSlots, "map.menu.dock.saves"),
+            new DockEntry(RpgMapModalKind.FieldRumorAndLore, "map.menu.dock.rumor"),
+            new DockEntry(RpgMapModalKind.ExpeditionMilestones, "map.menu.dock.milestones"),
+            new DockEntry(RpgMapModalKind.CacheAndShortcut, "map.menu.dock.cache"),
+            new DockEntry(RpgMapModalKind.ExpeditionDigest, "map.menu.dock.digest"),
+            new DockEntry(RpgMapModalKind.BountyBoard, "map.menu.dock.bounty"),
+            new DockEntry(RpgMapModalKind.ExpeditionReadiness, "map.menu.dock.readiness"),
+            new DockEntry(RpgMapModalKind.DangerTacticalBrief, "map.menu.dock.brief"),
+            new DockEntry(RpgMapModalKind.WorldGazetteer, "map.menu.dock.gazetteer"),
+            new DockEntry(RpgMapModalKind.TravelItinerary, "map.menu.dock.itinerary")
         };
 
         public const int PortraitLabelSize = 46;
@@ -114,8 +113,7 @@ namespace Rpg.Runtime
 
         private static string Caption(DockEntry entry, bool portrait)
         {
-            bool chinese = RpgUiLocalization.Language == RpgUiLocalization.Chinese;
-            string name = chinese ? entry.ShortLabelZh : entry.ShortLabelEn;
+            string name = RpgUiLocalization.Get(entry.ShortLabelKey);
             string shortcut = RpgInputAdapter.WorldModalKeyboardShortcutLabel(entry.Kind);
             return string.IsNullOrEmpty(shortcut) ? name : name + (portrait ? "\n[" : "[") + shortcut + "]";
         }
