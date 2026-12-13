@@ -42,7 +42,9 @@ namespace Rpg.Runtime
             if (parent == null) throw new ArgumentNullException(nameof(parent));
             this.onConfirmed = onConfirmed ?? throw new ArgumentNullException(nameof(onConfirmed));
             if (report.CrewArrived <= 0 || report.ReadyRescueBerths < 0 ||
-                (report.ReadyRescueBerths > 0 && (!report.TenderArrived || !report.ReceiverMet)))
+                report.ReceiverVesselReadyBerths < 0 ||
+                report.ReceiverVesselReadyBerths > 300 ||
+                (report.TotalReadyRescueBerths > 0 && (!report.TenderArrived || !report.ReceiverMet)))
                 throw new ArgumentOutOfRangeException(nameof(report),
                     "Landing check cannot display unverified or inflated rescue capacity.");
 
@@ -226,8 +228,9 @@ namespace Rpg.Runtime
                 string tender = report.TenderArrived ? "已靠岸" : "尚未到达";
                 string receiver = report.ReceiverMet ? "已接头" : "尚未接头";
                 string berths = report.HasUsableLandingCapacity
-                    ? "当前可用接应舱位：" + report.ReadyRescueBerths
-                    : "当前可用接应舱位：0（驳船和接头人都到了才算）";
+                    ? "本船可用舱位：" + report.ReadyRescueBerths +
+                      "  ｜  外港接应船可用舱位：" + report.ReceiverVesselReadyBerths
+                    : "当前可用舱位：0（驳船和接头人都到了才算）";
                 return "实到船员：" + report.CrewArrived +
                     "  ｜  浅水驳船：" + tender +
                     "  ｜  外港接头人：" + receiver +
@@ -237,7 +240,8 @@ namespace Rpg.Runtime
             string tenderEn = report.TenderArrived ? "Arrived" : "Not yet arrived";
             string receiverEn = report.ReceiverMet ? "Met" : "Not yet met";
             string berthsEn = report.HasUsableLandingCapacity
-                ? "Usable rescue berths now: " + report.ReadyRescueBerths
+                ? "Player-vessel berths: " + report.ReadyRescueBerths +
+                  "  |  Outer-harbor receiver berths: " + report.ReceiverVesselReadyBerths
                 : "Usable rescue berths now: 0 (they count once the tender and receiver are both here)";
             return "Crew arrived: " + report.CrewArrived +
                 "  |  Shallow tender: " + tenderEn +
