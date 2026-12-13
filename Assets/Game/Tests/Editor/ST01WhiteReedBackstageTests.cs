@@ -22,8 +22,8 @@ namespace Rpg.Tests.Editor
         {
             Assert.That(ST01WhiteReedBackstageSession.TryCreate(Read(values),
                 out ST01WhiteReedBackstageSession session), Is.True);
-            Assert.That(session.TryInspectBackstage(true, true, true, true), Is.True);
-            Assert.That(session.TryHearBothVoices(true, true, true), Is.True);
+            Assert.That(session.TryInspectBackstage(true, true, true), Is.True);
+            Assert.That(session.TryHearBothVoices(true, true, true, true), Is.True);
             Assert.That(session.TryChooseDeparture(choice), Is.True);
             return session;
         }
@@ -36,11 +36,13 @@ namespace Rpg.Tests.Editor
                 out var session), Is.True);
             Assert.That(session.TryChooseDeparture(ST01DepartureChoice.TalkTogether),
                 Is.False);
-            Assert.That(session.TryInspectBackstage(true, true, false, true), Is.False,
+            Assert.That(session.TryInspectBackstage(true, true, false), Is.False,
                 "The advance already accepted by Liu Man cannot be erased.");
-            Assert.That(session.TryInspectBackstage(true, true, true, true), Is.True);
-            Assert.That(session.TryHearBothVoices(true, false, true), Is.False);
-            Assert.That(session.TryHearBothVoices(true, true, true), Is.True);
+            Assert.That(session.TryInspectBackstage(true, true, true), Is.True);
+            Assert.That(session.TryHearBothVoices(true, false, true, true), Is.False);
+            Assert.That(session.TryHearBothVoices(true, true, true, false), Is.False,
+                "The Jingwan ticket is seen in Liu Ling's hand while she explains herself.");
+            Assert.That(session.TryHearBothVoices(true, true, true, true), Is.True);
             Assert.That(session.TryChooseDeparture(ST01DepartureChoice.TalkTogether), Is.True);
             Assert.That(session.TryCommit(Read(values), Write(values)), Is.False);
             Assert.That(session.TryHelpAShaAtCurtain(
@@ -94,8 +96,8 @@ namespace Rpg.Tests.Editor
             backstage = true;
             Assert.That(host.TryOpen(), Is.True);
             Assert.That(host.TryOpen(), Is.False);
-            Assert.That(host.Session.TryInspectBackstage(true, true, true, true), Is.True);
-            Assert.That(host.Session.TryHearBothVoices(true, true, true), Is.True);
+            Assert.That(host.Session.TryInspectBackstage(true, true, true), Is.True);
+            Assert.That(host.Session.TryHearBothVoices(true, true, true, true), Is.True);
             Assert.That(host.Session.TryChooseDeparture(
                 ST01DepartureChoice.TalkTogether), Is.True);
             Assert.That(host.Session.TryHelpAShaAtCurtain(
@@ -129,8 +131,8 @@ namespace Rpg.Tests.Editor
             Assert.That(ST01RegionalStoryFacts.TryRead(Read(values), out _), Is.False);
             Assert.That(ST01WhiteReedBackstageSession.TryCreate(Read(values),
                 out var recovered), Is.True);
-            Assert.That(recovered.TryInspectBackstage(true, true, true, true), Is.True);
-            Assert.That(recovered.TryHearBothVoices(true, true, true), Is.True);
+            Assert.That(recovered.TryInspectBackstage(true, true, true), Is.True);
+            Assert.That(recovered.TryHearBothVoices(true, true, true, true), Is.True);
             Assert.That(recovered.TryChooseDeparture(ST01DepartureChoice.TalkTogether),
                 Is.False);
             Assert.That(recovered.TryChooseDeparture(ST01DepartureChoice.StagedAbduction),

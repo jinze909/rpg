@@ -230,6 +230,15 @@ class InventoryTest(unittest.TestCase):
                  if inv.LITERAL.search(line) and not line.strip().startswith("//")]
         self.assertEqual(found, [])
 
+    def test_st01_white_reed_backstage_keeps_only_speaker_tokens_inline(self):
+        # The backstage copy lives in tools/localization/strings/st01_white_reed_backstage.json;
+        # the one inline Chinese line left is the pager's speaker-name tokens.
+        path = inv.ROOT / "Assets/Game/Runtime/Story/Regional/ST01/ST01WhiteReedBackstageView.cs"
+        found = [line.strip() for line in path.read_text(encoding="utf-8").splitlines()
+                 if inv.LITERAL.search(line) and not line.strip().startswith("//")]
+        self.assertEqual(len(found), 1, found)
+        self.assertIn('"Liu Man", "柳蔓", "Liu Ling", "柳翎", "A Shao", "阿芍"', found[0])
+
     def test_m06_recon_keeps_only_speaker_tokens_inline(self):
         # Recon copy lives in tools/localization/strings/m06_recon.json. The pager's
         # speaker tokens stay inline because they match names inside the stored findings.

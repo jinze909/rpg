@@ -11,7 +11,8 @@ namespace Rpg.Runtime
         ST03Bathhouse = 3,
         ST04EchoValley = 4,
         ST05TwoDoors = 5,
-        ST06TaoJiHomecoming = 6
+        ST06TaoJiHomecoming = 6,
+        ST01WhiteReedBackstage = 7
     }
 
     /// <summary>
@@ -22,6 +23,8 @@ namespace Rpg.Runtime
     public sealed class ReturnRegionalStoriesHubContext
     {
         public Func<bool> AtJingwanTheater { get; set; } = () => false;
+        /// <summary>Liu Ling is actually in the scene the player stands in
+        /// (Jingwan theater or White Reed backstage, each with its own place check).</summary>
         public Func<bool> LiuLingPresent { get; set; } = () => false;
         public Func<bool> OriginalScriptRead { get; set; } = () => false;
         public Func<bool> RevisedScriptRead { get; set; } = () => false;
@@ -30,6 +33,10 @@ namespace Rpg.Runtime
         public Func<bool> AlternateStageAndFundingPrepared { get; set; } = () => false;
         public Func<bool> PostshowResidentsForumArranged { get; set; } = () => false;
         public Func<bool> PublicBoycottActuallyDeclared { get; set; } = () => false;
+
+        public Func<bool> AtWhiteReedBackstage { get; set; } = () => false;
+        public Func<bool> LiuManPresent { get; set; } = () => false;
+        public Func<bool> AShaoPerforming { get; set; } = () => false;
 
         public Func<bool> AtLutingDock { get; set; } = () => false;
 
@@ -75,6 +82,7 @@ namespace Rpg.Runtime
         public bool IsDisposed => disposed;
 
         public ST01TheaterChoiceHost ActiveST01Host => activeHost as ST01TheaterChoiceHost;
+        public ST01WhiteReedBackstageHost ActiveST01WhiteReedHost => activeHost as ST01WhiteReedBackstageHost;
         public ST02RiverLanternsHost ActiveST02Host => activeHost as ST02RiverLanternsHost;
         public ST03BathhouseHost ActiveST03Host => activeHost as ST03BathhouseHost;
         public ST04EchoValleyHost ActiveST04Host => activeHost as ST04EchoValleyHost;
@@ -96,6 +104,7 @@ namespace Rpg.Runtime
         public static bool IsPermanentRegionalStory(ReturnRegionalStoryId storyId)
         {
             return storyId == ReturnRegionalStoryId.ST01JingwanTheater ||
+                storyId == ReturnRegionalStoryId.ST01WhiteReedBackstage ||
                 storyId == ReturnRegionalStoryId.ST02RiverLanterns ||
                 storyId == ReturnRegionalStoryId.ST03Bathhouse ||
                 storyId == ReturnRegionalStoryId.ST04EchoValley ||
@@ -109,6 +118,9 @@ namespace Rpg.Runtime
                 case ReturnRegionalStoryId.ST01JingwanTheater:
                     return ST01RegionalStoryFacts.TryRead(getInt, out ST01RegionalOutcome r1) &&
                         r1.Theater.HasValue;
+                case ReturnRegionalStoryId.ST01WhiteReedBackstage:
+                    return ST01RegionalStoryFacts.TryRead(getInt, out ST01RegionalOutcome w1) &&
+                        w1.Departure.HasValue;
                 case ReturnRegionalStoryId.ST02RiverLanterns:
                     return ST02RiverLanternsFacts.TryRead(getInt, out ST02RiverLanternsRecord? r2) &&
                         r2.HasValue;
@@ -141,6 +153,13 @@ namespace Rpg.Runtime
                         getInt, out M07ReturnVoyageOutcome returnVoyage) &&
                     returnVoyage == M07ReturnVoyageOutcome.PlayedWithTaoJiAtRudder;
             }
+
+            // White Reed is only ever a first meeting: once the Jingwan
+            // theater or the ticket has a fact, or downstream finale facts
+            // exist, the departure could never be saved.
+            if (storyId == ReturnRegionalStoryId.ST01WhiteReedBackstage)
+                return ST01WhiteReedBackstageSession.TryCreate(getInt, out _) &&
+                    !ST01RegionalStoryFacts.HasOrphanedDownstreamFacts(getInt);
 
             return storyId == ReturnRegionalStoryId.ST01JingwanTheater ||
                 storyId == ReturnRegionalStoryId.ST02RiverLanterns ||
@@ -221,6 +240,8 @@ namespace Rpg.Runtime
                 return false;
             if (activeHost is ST01TheaterChoiceHost st01)
                 return !st01.IsDisposed && st01.ActiveView != null;
+            if (activeHost is ST01WhiteReedBackstageHost whiteReed)
+                return !whiteReed.IsDisposed && whiteReed.ActiveView != null;
             if (activeHost is ST02RiverLanternsHost st02)
                 return !st02.IsDisposed && st02.ActiveView != null;
             if (activeHost is ST03BathhouseHost st03)
@@ -250,6 +271,11 @@ namespace Rpg.Runtime
                         context.AlternateStageAndFundingPrepared != null &&
                         context.PostshowResidentsForumArranged != null &&
                         context.PublicBoycottActuallyDeclared != null;
+                case ReturnRegionalStoryId.ST01WhiteReedBackstage:
+                    return context.AtWhiteReedBackstage != null &&
+                        context.LiuLingPresent != null &&
+                        context.LiuManPresent != null &&
+                        context.AShaoPerforming != null;
                 case ReturnRegionalStoryId.ST02RiverLanterns:
                     return context.AtLutingDock != null;
                 case ReturnRegionalStoryId.ST03Bathhouse:
@@ -331,6 +357,16 @@ namespace Rpg.Runtime
                         context.PublicBoycottActuallyDeclared,
                         getInt, setInt);
                     return Activate(storyId, host, host.TryOpen());
+                }
+                case ReturnRegionalStoryId.ST01WhiteReedBackstage:
+                {
+                    var host = new ST01WhiteReedBackstageHost(
+                        context.AtWhiteReedBackstage,
+                        context.LiuLingPresent,
+                        context.LiuManPresent,
+                        context.AShaoPerforming,
+                        getInt, setInt);
+                    return Activate(storyId, host, host.TryOpen(uiParent));
                 }
                 case ReturnRegionalStoryId.ST02RiverLanterns:
                 {

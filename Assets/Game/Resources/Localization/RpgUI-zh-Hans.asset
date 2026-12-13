@@ -5510,6 +5510,154 @@ MonoBehaviour:
     m_Localized: "郝烈：“我只想让弟兄们不再当逃犯，也别断了矿营家属那口救命粮。”\n税吏：“民用身份可以给，走私也可以赦。条件是立刻停手，按章纳税。”\n招募人：“三班重新入伍，原班不拆，陆将军立刻给粮，给正式军籍。”\n赦免要停走私，粮线得靠供给合同接上；继续走私能保粮，但损商路，郝烈也下不了山。"
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955268708
+    m_Localized: "溜进戏班后台"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268709
+    m_Localized: "借来的掌声"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268710
+    m_Localized: "离开后台"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268711
+    m_Localized: "白苇平原，巡演后台。\n锣鼓声从前面戏台传过来，一阵紧一阵慢。后台挤得转不开身，戏服挂了满满一排，脂粉味混着汗味。\n一个中间人把你拉到箱笼后面，塞给你一袋钱，请你趁今晚演出，把剧团最红的年轻演员柳翎“绑架”送走。\n他又递给你一封准备留在桌上的勒索信。你展开一看，愣住了：这信写得像舞台谢幕词，开头是“诸位看官”，结尾还鞠了一躬。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268712
+    m_Localized: "翻后台纸篓"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268713
+    m_Localized: "看阿芍的排练本"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268714
+    m_Localized: "看柳蔓的账册"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268715
+    m_Localized: "你在后台的纸篓里翻出另外两份草稿。第二份被人用红笔划掉了，划得很用力，纸都破了。笔迹和桌上那封一样，是她自己写的。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268716
+    m_Localized: "柳翎想去镜湾争一个真正属于自己的角色。她已经让替角阿芍今晚代演，却没告诉阿芍，自己这一走就永远离团了。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268717
+    m_Localized: "她的母亲柳蔓刚替她收了一笔续演订金，已经算进了剧团的账里。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268718
+    m_Localized: "三样东西摆在一起，你看出两件事：柳翎这一走就不回来了，阿芍还不知道；母亲收下的订金，已经把她写进了剧团的账。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268719
+    m_Localized: "问柳蔓续演的事"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268720
+    m_Localized: "问柳翎今晚的打算"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268721
+    m_Localized: "柳蔓朝戏台方向看了一眼。\n柳蔓：“我不是在拦女儿。我是怕她这一走，剧团就散了；而且我想把我自己写的《借伞人》完整排一次。”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268722
+    m_Localized: "柳翎：“我不是在逃。要是我等娘把续演订金全花下去，我就一辈子被绑在这张戏单上了。我想在被迫选择前先选。”\n她把船票攥得很紧，边角都皱了。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268723
+    m_Localized: "摊开谈：船票、订金和替角安排，当着母亲和阿芍说清。\n假绑架：留信，瞒着母亲和阿芍，演完走水路；失约的订金和误工由剧团先担。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268724
+    m_Localized: "劝她摊开谈"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268725
+    m_Localized: "帮她布置假绑架"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268726
+    m_Localized: "她咬着嘴唇想了很久，最后点了头。那一晚，后台的箱笼边，母女俩和阿芍把船票、订金、替角的事一件一件摆到了桌面上。没有人吵，可谁的脸色都不好看。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268727
+    m_Localized: "临行前，前台开演。阿芍在台上唱到一半，突然忘了词。锣鼓停了一拍，台下开始嘈杂，前排有人站起来喊退票。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268728
+    m_Localized: "侧幕递道具"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268729
+    m_Localized: "低声提词"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268730
+    m_Localized: "按住喊退票的人"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268731
+    m_Localized: "你冲到侧幕，把一件道具递上去。阿芍接住了，手稳了一些。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268732
+    m_Localized: "帘后的柳翎朝道具箱一指。你把道具递上台，阿芍接了过去。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268733
+    m_Localized: "你贴着侧幕，小声补了一句唱词提示。阿芍嘴唇动了动，跟上了半句。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268734
+    m_Localized: "你小声补了一句唱词提示。帘后有人跟着哼了半句，比你记得还准。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268735
+    m_Localized: "你转身去前排，按住那个喊得最响的观众：“再听两句。”他嘟囔着坐下了。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268736
+    m_Localized: "你按住那个喊退票的人：“再听两句。”他坐了回去，眼睛还盯着帘子。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268737
+    m_Localized: "柳翎看见阿芍乱了拍子，自己决定伸手救场。\n她换上一件普通的青衣，上台扮了一个没有名字的丫鬟，接住了阿芍忘掉的那段。她唱得不响，退在阿芍身后半步，整场戏的光还是落在阿芍身上。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268738
+    m_Localized: "柳翎躲在帘后把唱腔低低接了一句，让你把道具递上台；观众只看见阿芍唱完了戏，阿芍却听出了柳翎的声音。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268739
+    m_Localized: "谢幕下来，阿芍在侧幕把船票递还给她。\n阿芍：“到了写封信。下回换人的事，先给我个准话。”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268740
+    m_Localized: "散场时阿芍看见那封勒索信，把你拉到一旁。\n阿芍：“她刚还替我接了半句，到底谁把她带走了？”\n柳翎已经从后门去赶船。阿芍可以替她守口，亏掉的订金和被瞒住的事还是要算。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268741
+    m_Localized: "去镜湾的船天亮前开。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268742
+    m_Localized: "回到白苇平原"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268743
+    m_Localized: "这一晚没有记下来。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268744
+    m_Localized: "尝一张葱油饼"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

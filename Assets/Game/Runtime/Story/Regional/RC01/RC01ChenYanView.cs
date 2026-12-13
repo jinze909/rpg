@@ -10,7 +10,7 @@ namespace Rpg.Runtime
     /// order-sensitive interviews with Lin Su and Qiuniang, and the three-way
     /// roster decision with retry-safe Makinom persistence and ZH/EN support.
     /// </summary>
-    public sealed class RC01ChenYanView : IDisposable
+    public sealed class RC01ChenYanView : IDisposable, IRpgCampaignStopView
     {
         private readonly GameObject canvasObject;
         private readonly RectTransform panel;

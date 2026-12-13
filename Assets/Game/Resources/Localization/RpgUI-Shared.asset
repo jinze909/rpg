@@ -5511,6 +5511,154 @@ MonoBehaviour:
     m_Key: rc05.third_squad.decision.body
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955268708
+    m_Key: st01.white_reed.map_label
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268709
+    m_Key: st01.white_reed.heading
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268710
+    m_Key: st01.white_reed.leave
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268711
+    m_Key: st01.white_reed.hook
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268712
+    m_Key: st01.white_reed.inspect.wastebasket
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268713
+    m_Key: st01.white_reed.inspect.book
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268714
+    m_Key: st01.white_reed.inspect.ledger
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268715
+    m_Key: st01.white_reed.drafts
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268716
+    m_Key: st01.white_reed.book
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268717
+    m_Key: st01.white_reed.ledger
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268718
+    m_Key: st01.white_reed.summary
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268719
+    m_Key: st01.white_reed.ask.liu_man
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268720
+    m_Key: st01.white_reed.ask.liu_ling
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268721
+    m_Key: st01.white_reed.liu_man
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268722
+    m_Key: st01.white_reed.liu_ling
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268723
+    m_Key: st01.white_reed.choice.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268724
+    m_Key: st01.white_reed.choice.talk
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268725
+    m_Key: st01.white_reed.choice.staged
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268726
+    m_Key: st01.white_reed.talk_night
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268727
+    m_Key: st01.white_reed.curtain.intro
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268728
+    m_Key: st01.white_reed.curtain.prop
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268729
+    m_Key: st01.white_reed.curtain.prompt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268730
+    m_Key: st01.white_reed.curtain.calm
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268731
+    m_Key: st01.white_reed.curtain.prop.talk
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268732
+    m_Key: st01.white_reed.curtain.prop.staged
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268733
+    m_Key: st01.white_reed.curtain.prompt.talk
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268734
+    m_Key: st01.white_reed.curtain.prompt.staged
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268735
+    m_Key: st01.white_reed.curtain.calm.talk
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268736
+    m_Key: st01.white_reed.curtain.calm.staged
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268737
+    m_Key: st01.white_reed.rescue.talk
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268738
+    m_Key: st01.white_reed.rescue.staged
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268739
+    m_Key: st01.white_reed.ending.talk
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268740
+    m_Key: st01.white_reed.ending.staged
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268741
+    m_Key: st01.white_reed.ending.boat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268742
+    m_Key: st01.white_reed.back
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268743
+    m_Key: st01.white_reed.not_kept
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955268744
+    m_Key: rc01.white_reed.map_label
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:
