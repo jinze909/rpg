@@ -195,11 +195,12 @@ namespace Rpg.Tests.Editor
                         {
                             var rect = (RectTransform)button.transform;
                             Assert.That(button.IsInteractable(), Is.True);
-                            Assert.That(rect.rect.height / 3f, Is.EqualTo(24f).Within(0.1f));
+                            Assert.That(rect.rect.height / 3f, Is.EqualTo(28f).Within(0.1f));
                             Assert.That(button.GetComponentInChildren<Text>().fontSize, Is.EqualTo(30));
                             Assert.That(rect.anchoredPosition.y + rect.rect.height / 2f, Is.LessThan(edge));
                             edge = rect.anchoredPosition.y - rect.rect.height / 2f;
                         }
+                        Assert.That(edge, Is.GreaterThanOrEqualTo(view.Panel.rect.yMin + 12f));
                         Assert.That(choices[0].FindSelectableOnDown(), Is.SameAs(choices[1]));
                         Assert.That(choices[1].FindSelectableOnDown(), Is.SameAs(choices[2]));
                         AssertEntryOverlayEdges(canvas, choices, new[] { view.Pager.NextButton });
