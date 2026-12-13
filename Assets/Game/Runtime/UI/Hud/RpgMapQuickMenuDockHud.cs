@@ -303,17 +303,21 @@ namespace Rpg.Runtime
                 btn.onClick.AddListener(() => onClick());
             }
 
-            var textGo = new GameObject("Text", typeof(RectTransform), typeof(Text));
-            textGo.transform.SetParent(go.transform, false);
-            var textRect = textGo.GetComponent<RectTransform>();
+            // Create dock button captions through the shared UGUI factory while
+            // preserving fixed 16px desktop sizing until portrait layout adjusts it.
+            Text txt = RpgUiTheme.CreateLabel(go.transform, 16, Vector2.zero, Vector2.zero, Color.white);
+            txt.gameObject.name = "Text";
+            RectTransform textRect = txt.rectTransform;
             textRect.anchorMin = Vector2.zero;
             textRect.anchorMax = Vector2.one;
             textRect.offsetMin = Vector2.zero;
             textRect.offsetMax = Vector2.zero;
 
-            var txt = textGo.GetComponent<Text>();
             txt.font = font;
             txt.fontSize = 16;
+            txt.resizeTextForBestFit = false;
+            txt.resizeTextMinSize = 16;
+            txt.resizeTextMaxSize = 16;
             txt.raycastTarget = false;
             txt.alignment = TextAnchor.MiddleCenter;
             txt.color = Color.white;
