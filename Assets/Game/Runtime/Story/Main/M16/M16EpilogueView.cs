@@ -235,8 +235,12 @@ namespace Rpg.Runtime
                 var nextLabel = pager.NextButton.GetComponentInChildren<Text>(true);
                 if (nextLabel != null)
                 {
-                    SetType(nextLabel, portrait ? 24 : 14);
+                    SetType(nextLabel, portrait ? 30 : 14);
                     nextLabel.resizeTextForBestFit = !portrait;
+                    // Allow the larger line's font metrics to extend past
+                    // its leading box; the painted glyphs must still fit in
+                    // the unchanged button and remain clear of the body.
+                    nextLabel.verticalOverflow = portrait ? VerticalWrapMode.Overflow : VerticalWrapMode.Truncate;
                     nextLabel.rectTransform.offsetMin = portrait ? new Vector2(6f, 1f) : new Vector2(8f, 2f);
                     nextLabel.rectTransform.offsetMax = portrait ? new Vector2(-6f, -1f) : new Vector2(-8f, -2f);
                 }
