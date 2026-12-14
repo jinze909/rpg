@@ -35,6 +35,8 @@ namespace Rpg.Runtime
         private bool disposed;
         private RpgDialoguePager pager;
         private readonly Text nextLabel;
+        private string lastPagerPassageKey;
+        private bool restoringFinishedPager;
 
         public M05LetterDecision? SelectedDecision => selected;
         /// <summary>Reads the courier scene and the letters a page at a time.</summary>
@@ -97,7 +99,7 @@ namespace Rpg.Runtime
             // names the harbor and turns to the old courier while he speaks.
             pager = RpgDialoguePager.AttachScene(dialogue, heading, null, () =>
             {
-                if (!disposed && !CanvasDestroyed())
+                if (!disposed && !restoringFinishedPager && !CanvasDestroyed())
                     Refresh();
             }, "Old Seran man", "瑟兰老头");
             // Each spoken line gets its own page, so the nameplate follows it.
@@ -126,6 +128,11 @@ namespace Rpg.Runtime
             bool narrow = aspect <= 0.60f;
             if (portraitLayout == narrow)
                 return;
+            bool sameRenderedPassage = lastPagerPassageKey != null &&
+                string.Equals(lastPagerPassageKey, CurrentPassageKey(), StringComparison.Ordinal);
+            bool wasFinishedBeforeLayout = sameRenderedPassage &&
+                pager != null &&
+                !pager.IsReading;
             portraitLayout = narrow;
 
             // Expand the sheet vertically in portrait so the heading, paged
@@ -170,7 +177,22 @@ namespace Rpg.Runtime
                     nextLabel.resizeTextForBestFit = !narrow;
                     nextLabel.fontSize = nextLabel.resizeTextMaxSize = narrow ? 30 : 14;
                 }
-                pager.Sync();
+                if (sameRenderedPassage)
+                {
+                    pager.Sync();
+                    bool preserveFinishedPager = wasFinishedBeforeLayout && !pager.HasMorePages;
+                    SyncPagerPreservingFinishedState(preserveFinishedPager);
+                    if (preserveFinishedPager && !delivered)
+                    {
+                        bool choosing = !selected.HasValue && !delivered;
+                        RpgInputAdapter.KeepDialogFocus(
+                            canvasObject.transform, ReadingFocus(choosing ? takeButton : continueButton));
+                    }
+                }
+                else
+                {
+                    pager.Sync();
+                }
             }
         }
 
@@ -190,9 +212,36 @@ namespace Rpg.Runtime
             label.resizeTextMaxSize = narrow ? 29 : 18;
         }
 
+        private string CurrentPassageKey() =>
+            $"{selected}:{packetOpened}:{delivered}";
+
+        private void SyncPagerPreservingFinishedState(bool preserveFinishedPager)
+        {
+            if (pager == null)
+                return;
+            string passageKey = CurrentPassageKey();
+            bool restoreFinishedPager =
+                string.Equals(lastPagerPassageKey, passageKey, StringComparison.Ordinal) &&
+                (preserveFinishedPager || !pager.IsReading);
+            pager.Sync();
+            if (restoreFinishedPager)
+            {
+                restoringFinishedPager = true;
+                try
+                {
+                    pager.FinishAll();
+                }
+                finally
+                {
+                    restoringFinishedPager = false;
+                }
+            }
+            lastPagerPassageKey = passageKey;
+        }
+
         public void Refresh()
         {
-            if (disposed) return;
+            if (disposed || restoringFinishedPager) return;
             if (CanvasDestroyed())
             {
                 Dispose();
@@ -208,8 +257,7 @@ namespace Rpg.Runtime
                 readPacketLabel.font = continueLabel.font = font;
             heading.text = RpgUiLocalization.Get("m05.seran_letters.title");
             dialogue.text = M05SeranLettersCopy.Describe(selected, zh, packetOpened);
-            if (pager != null)
-                pager.Sync();
+            SyncPagerPreservingFinishedState(preserveFinishedPager: false);
             takeLabel.text = RpgUiLocalization.Get("m05.seran_letters.action.take");
             leaveLabel.text = RpgUiLocalization.Get("m05.seran_letters.action.leave");
             readPacketLabel.text = RpgUiLocalization.Get("m05.seran_letters.action.read_packet");
