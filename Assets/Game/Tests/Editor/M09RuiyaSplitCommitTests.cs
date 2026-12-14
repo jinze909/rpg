@@ -251,6 +251,7 @@ namespace Rpg.Tests.Editor
                     Assert.That(flow.TryOpenNextRequiredStage(), Is.True);
                     var table = flow.ActiveBerthTableHost;
                     Assert.That(table, Is.Not.Null);
+                    M09BerthTableHostTests.AdvanceBerthOpeningForTableChecks(table.ActiveView);
                     table.ActiveView.QiQueButton.onClick.Invoke();
                     table.ActiveView.ShipwrightButton.onClick.Invoke();
                     table.ActiveView.SettleButton.onClick.Invoke();

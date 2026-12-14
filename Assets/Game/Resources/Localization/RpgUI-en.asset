@@ -10859,18 +10859,26 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270048
-    m_Localized: "THE FERRY TO HUILAN PASS"
+    m_Localized: "Olin: What have you promised on someone else's behalf this time?\nShen Li: Nothing.\nOlin: Then why do you have another list in your hand?\nShen Li: ...I just picked it up."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270049
-    m_Localized: "Before the hall clears, the coast ferry is ready. At Huilan Pass, Oulin will wait outside with the rescue crew."
+    m_Localized: "Continue to the berth table"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270050
-    m_Localized: "Before the hall clears, the coast ferry is ready. The shipwrights you arranged will wait outside the pass."
+    m_Localized: "THE FERRY TO HUILAN PASS"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270051
+    m_Localized: "Before the hall clears, the coast ferry is ready. At Huilan Pass, Oulin will wait outside with the rescue crew."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270052
+    m_Localized: "Before the hall clears, the coast ferry is ready. The shipwrights you arranged will wait outside the pass."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270053
     m_Localized: "Take the ferry to Huilan Pass"
     m_Metadata:
       m_Items: []
