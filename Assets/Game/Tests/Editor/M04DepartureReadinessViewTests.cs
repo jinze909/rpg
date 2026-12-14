@@ -38,7 +38,7 @@ namespace Rpg.Tests.Editor
                 Assert.That(view.ConfirmButton.image.color.grayscale, Is.LessThan(0.35f),
                     "Before any focus transition, the button itself must not be white.");
                 Assert.That(view.BackButton.colors.selectedColor, Is.Not.EqualTo(view.BackButton.colors.normalColor));
-                Assert.That(view.ConfirmButton.colors.disabledColor, Is.Not.EqualTo(view.BackButton.colors.normalColor));
+                Assert.That(view.ConfirmButton.colors.disabledColor, Is.Not.EqualTo(view.ConfirmButton.colors.normalColor));
                 Assert.That(view.Details.text, Does.Contain("Not enough verified berths"));
                 Assert.That(view.Details.text, Does.Contain("Official passage lacks a valid stamp"));
                 view.ConfirmButton.onClick.Invoke();
@@ -582,6 +582,66 @@ namespace Rpg.Tests.Editor
                 RpgUiLocalization.SetLanguage(savedLanguage);
                 if (root != null)
                     UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
+        public void FinishedPagerStatePersistsAcrossLanguageAndAspectChanges()
+        {
+            var root = new GameObject("Readiness finished pager persistence");
+            M04DepartureReadinessView view = null;
+            string savedLanguage = RpgUiLocalization.Language;
+            try
+            {
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                view = new M04DepartureReadinessView(root.transform, Plan(false, stamped: false),
+                    _ => { }, () => { });
+                Assert.That(view.Pager, Is.Not.Null);
+
+                view.Pager.FinishAll();
+                Assert.That(view.Pager.IsReading, Is.False);
+                Assert.That(view.Pager.HasMorePages, Is.False);
+                Assert.That(view.BackButton.interactable, Is.True);
+                Assert.That(view.ConfirmButton.interactable, Is.False);
+
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                view.LayoutForViewportAspect(320f / 800f);
+                Assert.That(view.Pager.IsReading, Is.False);
+                Assert.That(view.Pager.HasMorePages, Is.False);
+                Assert.That(view.BackButton.interactable, Is.True);
+                Assert.That(view.ConfirmButton.interactable, Is.False);
+
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                view.LayoutForViewportAspect(16f / 9f);
+                Assert.That(view.Pager.IsReading, Is.False);
+                Assert.That(view.Pager.HasMorePages, Is.False);
+
+                // Updating to a ready manifest changes the passage key and resets paging to page 1.
+                view.SetConfirmedManifest(Plan(true));
+                Assert.That(view.Pager.PageIndex, Is.Zero);
+                Assert.That(view.ConfirmButton.interactable, Is.True);
+                view.Pager.FinishAll();
+                Assert.That(view.Pager.IsReading, Is.False);
+
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                view.LayoutForViewportAspect(320f / 800f);
+                Assert.That(view.Pager.IsReading, Is.False);
+                Assert.That(view.Pager.HasMorePages, Is.False);
+                Assert.That(view.ConfirmButton.interactable, Is.True);
+                Assert.That(view.BackButton.interactable, Is.True);
+
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                view.LayoutForViewportAspect(16f / 9f);
+                Assert.That(view.Pager.IsReading, Is.False);
+                Assert.That(view.Pager.HasMorePages, Is.False);
+                Assert.That(view.ConfirmButton.interactable, Is.True);
+                Assert.That(view.BackButton.interactable, Is.True);
+            }
+            finally
+            {
+                view?.Dispose();
+                RpgUiLocalization.SetLanguage(savedLanguage);
+                UnityEngine.Object.DestroyImmediate(root);
             }
         }
     }
