@@ -43,6 +43,9 @@ namespace Rpg.Runtime
         private readonly M13CompanionPresence companions;
         private readonly int openingTableState;
         private readonly RpgDialoguePager pager;
+        private string lastPagerPassageKey;
+        private string completedPassageKey;
+        private bool restoringFinishedPager;
         private readonly Text nextLabel;
         private Action<M13ApproachRoute> onDepartureRequested;
         private Func<bool> onPreparationVerificationRequested;
@@ -143,8 +146,12 @@ namespace Rpg.Runtime
             // names the chart table and turns to whoever speaks.
             pager = RpgDialoguePager.AttachScene(summary, heading, null, () =>
             {
-                if (!disposed && !CanvasDestroyed())
+                if (!disposed && !restoringFinishedPager && !CanvasDestroyed())
+                {
+                    if (pager != null && !pager.IsReading)
+                        completedPassageKey = CurrentPassageKey();
                     Refresh();
+                }
             }, "Qi Que", "祁雀", "Shen Li", "沈砾", "Oulin", "欧林",
                 "A Yuan", "阿鸢");
             nextLabel = pager.NextButton.GetComponentInChildren<Text>(true);
@@ -169,6 +176,13 @@ namespace Rpg.Runtime
             RpgUiTheme.ApplyViewportAspectScale(panel, aspect);
             bool portrait = aspect <= 0.60f;
             if (portraitLayout == portrait) return;
+            bool sameRenderedPassage = lastPagerPassageKey != null &&
+                string.Equals(lastPagerPassageKey, CurrentPassageKey(), StringComparison.Ordinal);
+            bool wasFinishedBeforeLayout = sameRenderedPassage &&
+                pager != null &&
+                !pager.IsReading &&
+                (string.Equals(completedPassageKey, CurrentPassageKey(), StringComparison.Ordinal) ||
+                 pager.PageIndex > 0);
             portraitLayout = portrait;
 
             float height = portrait ? 940f : 256f;
@@ -198,7 +212,16 @@ namespace Rpg.Runtime
             nextLabel.rectTransform.offsetMin = portrait ? new Vector2(4f, 30f) : new Vector2(10f, 2f);
             nextLabel.rectTransform.offsetMax = portrait ? new Vector2(-4f, 0f) : new Vector2(-10f, -2f);
             RefreshNightRouteLabels(RpgUiLocalization.Language == RpgUiLocalization.Chinese);
-            pager.Sync();
+            if (sameRenderedPassage)
+            {
+                SyncPagerPreservingFinishedState(preserveFinishedPager: wasFinishedBeforeLayout);
+                if (!session.IsDeparted && !submitting)
+                    RpgInputAdapter.KeepDialogFocus(canvasObject.transform, ReadingFocus(routeAButton));
+            }
+            else
+            {
+                pager.Sync();
+            }
         }
 
         private void PlaceAction(Button button, Text text, int column, bool departure)
@@ -224,9 +247,45 @@ namespace Rpg.Runtime
             text.resizeTextMaxSize = size;
         }
 
+        private string CurrentPassageKey() =>
+            $"{answered}:{TableState()}:{submitting}";
+
+        private void SyncPagerPreservingFinishedState(bool preserveFinishedPager)
+        {
+            if (pager == null)
+                return;
+            string passageKey = CurrentPassageKey();
+            bool samePassage = string.Equals(lastPagerPassageKey, passageKey, StringComparison.Ordinal);
+            if (!samePassage)
+                completedPassageKey = null;
+            bool finishedCurrentPassage =
+                samePassage &&
+                (string.Equals(completedPassageKey, passageKey, StringComparison.Ordinal) ||
+                 (!pager.IsReading && pager.PageIndex > 0));
+            if (finishedCurrentPassage)
+                completedPassageKey = passageKey;
+            bool restoreFinishedPager =
+                samePassage &&
+                (preserveFinishedPager || finishedCurrentPassage);
+            pager.Sync();
+            if (restoreFinishedPager)
+            {
+                restoringFinishedPager = true;
+                try
+                {
+                    pager.FinishAll();
+                }
+                finally
+                {
+                    restoringFinishedPager = false;
+                }
+            }
+            lastPagerPassageKey = passageKey;
+        }
+
         public void Refresh()
         {
-            if (disposed || IsDestroyedExternally()) return;
+            if (disposed || restoringFinishedPager || IsDestroyedExternally()) return;
 
             // Once the table has moved on (a choice made, or Qi Que's
             // warning delivered), show only that answer: a changed text
@@ -294,10 +353,9 @@ namespace Rpg.Runtime
                 session.CanConfirmDeparture(M13ApproachRoute.RouteCOldCanalNightRun);
             RefreshNightRouteLabels(zh);
 
+            SyncPagerPreservingFinishedState(preserveFinishedPager: false);
             if (open)
                 RpgInputAdapter.KeepDialogFocus(canvasObject.transform, ReadingFocus(routeAButton));
-            if (pager != null)
-                pager.Sync();
         }
 
         // Colour alone should not stand between the player and the route state.
@@ -375,7 +433,6 @@ namespace Rpg.Runtime
         {
             if (pager == null)
                 return choice;
-            pager.Sync();
             return pager.IsReading && pager.NextButton != null &&
                 pager.NextButton.gameObject.activeInHierarchy ? pager.NextButton : choice;
         }
