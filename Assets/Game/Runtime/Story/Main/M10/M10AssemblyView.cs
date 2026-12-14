@@ -11,7 +11,7 @@ namespace Rpg.Runtime
     /// verification before Han Qiao's ledger choice, supply contract signing,
     /// and the Huilan Pass bell-tower seizure turn with ZH/EN localization.
     /// </summary>
-    public sealed class M10AssemblyView : IDisposable
+    public sealed class M10AssemblyView : IDisposable, IRpgCampaignStopView
     {
         private readonly GameObject canvasObject;
         private readonly RectTransform panel;

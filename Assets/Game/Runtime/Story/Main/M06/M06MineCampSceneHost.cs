@@ -50,6 +50,7 @@ namespace Rpg.Runtime
         private ReturnMidgameFlowContext midgameContext;
         private M08LinchaoNightTown nightTown;
         private M08NightTownCardView shipwrightFeeCard;
+        private M10JingwanArrival jingwan;
         private bool campaignLedgerShown;
         private bool campHiddenForVoyage;
         private float layoutAspect;
@@ -70,6 +71,8 @@ namespace Rpg.Runtime
         public ReturnCampaignEntryHost ActiveCampaignEntry => campaignEntry;
         /// <summary>Linchao on the M08 night and the day after (null outside the workshop-to-M09-table stretch).</summary>
         public M08LinchaoNightTown ActiveNightTown => nightTown;
+        /// <summary>M10 on foot: Linchao's ferry and the Jingwan quay (null outside the stretch from the M09 table to the assembly).</summary>
+        public M10JingwanArrival ActiveJingwanArrival => jingwan;
         public M08NightTownCardView ActiveShipwrightFeeCard =>
             shipwrightFeeCard != null && !shipwrightFeeCard.IsDisposed ? shipwrightFeeCard : null;
         public bool IsDisposed =>
@@ -203,7 +206,8 @@ namespace Rpg.Runtime
             bool opened = !resumed.disposed &&
                 (resumed.extractionNight?.ActiveView != null ||
                  (resumed.campaignEntry != null && resumed.campaignEntry.HasAnyActivePanel) ||
-                 (resumed.nightTown != null && !resumed.nightTown.IsDisposed));
+                 (resumed.nightTown != null && !resumed.nightTown.IsDisposed) ||
+                 (resumed.jingwan != null && !resumed.jingwan.IsDisposed));
             if (!opened)
             {
                 resumed.Dispose();
@@ -350,13 +354,143 @@ namespace Rpg.Runtime
                 nightTown != null && nightTown.ShipwrightFeePaidInWorld;
             midgameContext.BaseBerths = () => M09WaitingList.DeriveBaseBerths(getInt);
             midgameContext.PendingNames = () => M09WaitingList.Derive(getInt);
+            // M10's scene inputs come from the live arrival (the ferry notice
+            // board, the hall door, the name matched at Yi Lei's bench) and
+            // the saved M02 evidence; each fails closed on its own.
+            var finaleContext = new ReturnFinaleFlowContext
+            {
+                AtLinchaoFerry = () => jingwan != null && jingwan.AtLinchaoFerry,
+                AtJingwanAssembly = () => jingwan != null && jingwan.AtJingwanAssembly,
+                ThreeRecordsMatched = () => jingwan != null && jingwan.ThreeRecordsMatched,
+                CarriesM02BattleReport = () =>
+                    M02BridgeEvidenceFacts.TryRead(getInt, out M02BridgeEvidence evidence) &&
+                    (evidence & M02BridgeEvidence.WarReportDraft) != 0
+            };
             campaignEntry = new ReturnCampaignEntryHost(
-                parent, getInt, setInt, midgameContext: midgameContext);
+                parent, getInt, setInt, midgameContext: midgameContext, finaleContext: finaleContext);
             campaignLedgerShown = false;
             BeginNightTownIfDue();
             if (nightTown != null && nightTown.IsWalking)
                 return;
             AdvanceCampaignEntry();
+        }
+
+        private bool JingwanDue =>
+            campaignEntry != null && !campaignEntry.IsDisposed &&
+            campaignEntry.MidgameHub.EvaluateNextRequiredStage() == ReturnMidgameStage.ReadyForActThree &&
+            campaignEntry.CommandHub.FinaleHub.EvaluateNextStage() == ReturnFinaleStage.M10Assembly;
+
+        // After the M09 table the day goes on in Linchao: the ferry notice,
+        // the Jingwan ferry and the quay up to the assembly (M10JingwanArrival).
+        private bool BeginJingwanIfDue()
+        {
+            if (disposed || parent == null || jingwan != null || nightTown != null ||
+                campaignEntry == null || campaignEntry.HasAnyActivePanel || !JingwanDue)
+                return false;
+            try
+            {
+                jingwan = M10JingwanArrival.Begin(parent, getInt, OpenM10FromArrival, OpenAssemblyFromArrival);
+            }
+            catch (Exception error)
+            {
+                Debug.LogWarning("M10 Linchao ferry unavailable: " + error);
+                ReleaseJingwan();
+            }
+            return jingwan != null;
+        }
+
+        private bool OpenM10FromArrival() =>
+            campaignEntry != null && !campaignEntry.IsDisposed && !campaignEntry.HasAnyActivePanel &&
+            JingwanDue && campaignEntry.TryOpenNextMainStoryStage();
+
+        private IRpgCampaignStopView OpenAssemblyFromArrival()
+        {
+            if (!OpenM10FromArrival())
+                return null;
+            M10AssemblyView view = campaignEntry.CommandHub.FinaleHub.ActiveM10Host?.ActiveView;
+            if (view == null)
+            {
+                campaignEntry.CommandHub.CloseActivePanel();
+                return null;
+            }
+            RpgLiveUiArtSkinOverhaul.SkinHierarchy(view.Panel);
+            RpgInputAdapter.SetUiContext();
+            return view;
+        }
+
+        private void ReleaseJingwan()
+        {
+            M10JingwanArrival trip = jingwan;
+            jingwan = null;
+            trip?.Dispose();
+        }
+
+        private void LeaveJingwanForLedger()
+        {
+            jingwan.LeaveForLedger();
+            jingwan = null;
+            if (campaignEntry.TryOpenStoryLedger(ReturnToLinchaoFromLedger))
+                return;
+            AdvanceCampaignEntry();
+        }
+
+        private void ReturnToLinchaoFromLedger()
+        {
+            if (disposed || campaignEntry == null || campaignEntry.IsDisposed)
+                return;
+            if (BeginJingwanIfDue())
+                return;
+            Exit();
+        }
+
+        private void TickJingwan()
+        {
+            if (jingwan.IsDisposed)
+            {
+                // The town or the quay went away under us: whatever it held
+                // open can no longer be confirmed (closing writes nothing).
+                ReleaseJingwan();
+                if (campaignEntry.CommandHub.ActiveMode == ReturnCommandHubMode.FinaleFlow)
+                    campaignEntry.CommandHub.CloseActivePanel();
+                AdvanceCampaignEntry();
+                return;
+            }
+            if (jingwan.WantsLedger)
+            {
+                if (!campaignEntry.HasAnyActivePanel)
+                    LeaveJingwanForLedger();
+                return;
+            }
+            if (jingwan.IsWalkingTown)
+            {
+                if (NightTownPauseRequested())
+                    OpenPause();
+                return;
+            }
+            if (jingwan.IsHeldForNotice && !campaignEntry.HasAnyActivePanel)
+            {
+                // The notice was read (or closed): walk on, or recover a
+                // town that cannot resume.
+                if (!jingwan.ContinueAfterNotice())
+                {
+                    ReleaseJingwan();
+                    AdvanceCampaignEntry();
+                }
+                return;
+            }
+            if (jingwan.IsOnQuay && !campaignEntry.HasAnyActivePanel && !JingwanDue)
+            {
+                // The assembly is saved: Act 3 goes on from the campaign entry.
+                ReleaseJingwan();
+                AdvanceCampaignEntry();
+                return;
+            }
+            if (PostMineCampPauseRequested())
+            {
+                OpenPause();
+                return;
+            }
+            SyncPostMineCampAspect();
         }
 
         // The workshop plays over the town by day; after it is paid (and on
@@ -519,7 +653,11 @@ namespace Rpg.Runtime
             // an empty screen: never open the ledger or leave from under it.
             if (nightTown != null && !nightTown.IsDisposed && !nightTown.IsHoldingForPanel)
                 return;
+            if (jingwan != null)
+                return;
             if (campaignEntry.TryOpenOptionalM09NightCrossing())
+                return;
+            if (BeginJingwanIfDue())
                 return;
             if (campaignEntry.TryOpenNextMainStoryStage())
                 return;
@@ -576,6 +714,11 @@ namespace Rpg.Runtime
                 if (nightTown != null)
                 {
                     TickNightTown();
+                    return;
+                }
+                if (jingwan != null)
+                {
+                    TickJingwan();
                     return;
                 }
                 if (!campaignEntry.HasAnyActivePanel)
@@ -681,12 +824,14 @@ namespace Rpg.Runtime
             if (disposed || parent == null || pause != null)
                 return false;
             bool inPostMineCamp = extractionNight != null || campaignEntry != null;
-            bool walkingTown = nightTown != null && nightTown.IsWalking;
+            bool walkingTown = (nightTown != null && nightTown.IsWalking) ||
+                (jingwan != null && jingwan.IsWalkingTown);
             if (inPostMineCamp)
             {
                 bool hasPanel = extractionNight?.ActiveView != null ||
                     (campaignEntry != null && campaignEntry.HasAnyActivePanel) ||
                     walkingTown || (nightTown != null && nightTown.HasCard) ||
+                    (jingwan != null && !jingwan.IsDisposed) ||
                     ActiveShipwrightFeeCard != null;
                 if (!hasPanel)
                     return false;
@@ -747,6 +892,8 @@ namespace Rpg.Runtime
             campaignEntry?.MidgameHub?.ActiveNightCrossingHost?.ActiveView?.LayoutForViewportAspect(aspect);
             campaignEntry?.CommandHub?.LedgerHost?.ActiveView?.LayoutForViewportAspect(aspect);
             nightTown?.LayoutForViewportAspect(aspect);
+            jingwan?.LayoutForViewportAspect(aspect);
+            campaignEntry?.CommandHub?.FinaleHub?.ActiveM10Host?.ActiveWorldNoticeView?.LayoutForViewportAspect(aspect);
             ActiveShipwrightFeeCard?.LayoutForViewportAspect(aspect);
         }
 
@@ -797,6 +944,7 @@ namespace Rpg.Runtime
             extractionNight?.Dispose();
             extractionNight = null;
             ReleaseNightTown();
+            ReleaseJingwan();
             campaignEntry?.Dispose();
             campaignEntry = null;
             campaignLedgerShown = false;

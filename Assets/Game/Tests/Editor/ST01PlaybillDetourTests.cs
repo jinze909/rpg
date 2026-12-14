@@ -62,14 +62,14 @@ namespace Rpg.Tests.Editor
             int goneOn = 0;
             var detour = ReturnWhiteReedDetour.TryOffer(root.transform, Read(values), writes.Write, () => goneOn++);
             Assert.That(detour, Is.Not.Null, "A fresh save can still meet the troupe.");
-            ST01PlaybillCardView card = detour.Card;
+            RpgStoryChoiceCardView card = detour.Card;
             Assert.That(card, Is.Not.Null);
             Assert.That(detour.IsActive, Is.True);
             Assert.That(detour.Map, Is.Null, "The road is only built when the player walks west.");
-            Assert.That(card.GoButton.isActiveAndEnabled && card.SkipButton.isActiveAndEnabled, Is.True);
+            Assert.That(card.Choice(ReturnWhiteReedDetour.GoChoice).isActiveAndEnabled && card.Choice(ReturnWhiteReedDetour.SkipChoice).isActiveAndEnabled, Is.True);
 
-            card.SkipButton.onClick.Invoke();
-            card.SkipButton.onClick.Invoke();
+            card.Choice(ReturnWhiteReedDetour.SkipChoice).onClick.Invoke();
+            card.Choice(ReturnWhiteReedDetour.SkipChoice).onClick.Invoke();
             Assert.That(goneOn, Is.EqualTo(1), "Missing the show goes on to Lu Jun exactly once.");
             Assert.That(writes.Keys, Is.Empty, "Missing the show is not a saved fact.");
             Assert.That(detour.IsActive, Is.False);
@@ -84,14 +84,14 @@ namespace Rpg.Tests.Editor
             {
                 var values = new Dictionary<string, int>();
                 var detour = ReturnWhiteReedDetour.TryOffer(root.transform, Read(values), (k, v) => values[k] = v, () => { });
-                ST01PlaybillCardView card = detour.Card;
+                RpgStoryChoiceCardView card = detour.Card;
                 RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                 Assert.That(card.Heading.text, Is.EqualTo("第二天傍晚 · 一张戏单"));
                 Assert.That(card.Body.text, Does.Contain("柳翎主演").And.Contain("只演这一晚"));
-                Assert.That(card.SkipButton.GetComponentInChildren<Text>().text, Does.Contain("错过今晚的戏"));
+                Assert.That(card.Choice(ReturnWhiteReedDetour.SkipChoice).GetComponentInChildren<Text>().text, Does.Contain("错过今晚的戏"));
                 RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                 Assert.That(card.Body.text, Does.Contain("this one night"));
-                Assert.That(card.SkipButton.GetComponentInChildren<Text>().text, Does.Contain("Miss Tonight's Show"));
+                Assert.That(card.Choice(ReturnWhiteReedDetour.SkipChoice).GetComponentInChildren<Text>().text, Does.Contain("Miss Tonight's Show"));
                 detour.Dispose();
             }
             finally
@@ -199,7 +199,7 @@ namespace Rpg.Tests.Editor
                 // The next day at dusk, by the warehouse door.
                 ReturnWhiteReedDetour detour = opening.ActiveWhiteReedDetour;
                 Assert.That(detour, Is.Not.Null, "The playbill follows Qi Que's night.");
-                ST01PlaybillCardView card = detour.Card;
+                RpgStoryChoiceCardView card = detour.Card;
                 Assert.That(card, Is.Not.Null);
                 LinchaoTownWalk town = opening.ActiveSceneBackdrop;
                 Assert.That(town, Is.Not.Null, "The town stays behind the playbill.");
@@ -215,7 +215,7 @@ namespace Rpg.Tests.Editor
                 Assert.That(events, Is.Not.Null, "Use the EventSystem in the actual story scene.");
                 AssertPlaybillNavigation(card, events, true);
                 AssertPlaybillNavigation(card, events, false);
-                ExecuteEvents.Execute(card.GoButton.gameObject, new BaseEventData(events),
+                ExecuteEvents.Execute(card.Choice(ReturnWhiteReedDetour.GoChoice).gameObject, new BaseEventData(events),
                     ExecuteEvents.submitHandler);
                 Assert.That(opening.ActiveSceneBackdrop, Is.Null, "The road replaces the town.");
                 RpgMapPlayModeController map = detour.Map;
@@ -325,11 +325,11 @@ namespace Rpg.Tests.Editor
             }
         }
 
-        private static void AssertPlaybillNavigation(ST01PlaybillCardView card, EventSystem events, bool portrait)
+        private static void AssertPlaybillNavigation(RpgStoryChoiceCardView card, EventSystem events, bool portrait)
         {
             card.LayoutForViewportAspect(portrait ? 320f / 800f : 16f / 9f);
-            var go = card.GoButton;
-            var skip = card.SkipButton;
+            var go = card.Choice(ReturnWhiteReedDetour.GoChoice);
+            var skip = card.Choice(ReturnWhiteReedDetour.SkipChoice);
             Assert.That(go.navigation.mode, Is.EqualTo(Navigation.Mode.Explicit));
             Assert.That(skip.navigation.mode, Is.EqualTo(Navigation.Mode.Explicit));
             events.SetSelectedGameObject(go.gameObject);
