@@ -461,10 +461,30 @@ namespace Rpg.Tests.Editor
                 foreach (var locale in new[] { RpgUiLocalization.English, RpgUiLocalization.Chinese })
                 {
                     RpgUiLocalization.SetLanguage(locale);
-                    ferry.LayoutForViewportAspect(320f / 800f);
-                    RpgFrameCapture.CaptureOverlayCanvasAt(ferry.Canvas,
-                        $"m11-huilan-coast-ferry-portrait-{(locale == RpgUiLocalization.Chinese ? "zh" : "en")}", 320, 800);
+                    string lang = locale == RpgUiLocalization.Chinese ? "zh" : "en";
+                    var label = ferry.Choice(0).GetComponentInChildren<Text>();
+                    var button = (RectTransform)ferry.Choice(0).transform;
+                    foreach (int height in new[] { 800, 568 })
+                    {
+                        ferry.LayoutForViewportAspect(320f / height);
+                        Canvas.ForceUpdateCanvases();
+                        Assert.That(ferry.Heading.fontSize, Is.EqualTo(42));
+                        Assert.That(ferry.Body.fontSize, Is.EqualTo(40));
+                        Assert.That(label.fontSize, Is.EqualTo(40));
+                        Assert.That(label.resizeTextForBestFit || ferry.Heading.resizeTextForBestFit, Is.False);
+                        Assert.That(ferry.Body.preferredHeight, Is.LessThanOrEqualTo(ferry.Body.rectTransform.rect.height));
+                        Assert.That(label.preferredWidth, Is.LessThanOrEqualTo(label.rectTransform.rect.width));
+                        Assert.That(button.rect.height * 320f / 960f, Is.GreaterThanOrEqualTo(44f));
+                        string frame = height == 800 ? $"m11-huilan-coast-ferry-portrait-{lang}"
+                            : $"m11-huilan-coast-ferry-short-{lang}";
+                        RpgFrameCapture.CaptureOverlayCanvasAt(ferry.Canvas, frame, 320, height);
+                    }
+                    ferry.LayoutForViewportAspect(16f / 9f);
+                    Assert.That(ferry.Body.fontSize, Is.EqualTo(16));
+                    Assert.That(label.fontSize, Is.EqualTo(15));
+                    Assert.That(label.resizeTextForBestFit, Is.True);
                 }
+                ferry.LayoutForViewportAspect(320f / 800f);
                 ferry.Choice(0).onClick.Invoke();
                 yield return Frames(host, 1);
                 var rescue = entry.CommandHub.FinaleHub.ActiveM11Host?.ActiveView;

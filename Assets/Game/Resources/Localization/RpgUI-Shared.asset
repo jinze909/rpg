@@ -10844,18 +10844,30 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270045
-    m_Key: m11.huilan_ferry.heading
+    m_Key: s00.tutorial.forecast.hp
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270046
-    m_Key: m11.huilan_ferry.together
+    m_Key: s00.tutorial.forecast.safe
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270047
-    m_Key: m11.huilan_ferry.split
+    m_Key: s00.tutorial.forecast.fatal
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270048
+    m_Key: m11.huilan_ferry.heading
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270049
+    m_Key: m11.huilan_ferry.together
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270050
+    m_Key: m11.huilan_ferry.split
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270051
     m_Key: m11.huilan_ferry.land
     m_Metadata:
       m_Items: []

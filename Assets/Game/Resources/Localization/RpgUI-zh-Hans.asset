@@ -1575,19 +1575,19 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267724
-    m_Localized: "攻击：造成 {0} 点伤害。左右键换目标。"
+    m_Localized: "造成 {0} 点伤害。点选矛兵或左右换目标。"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267725
-    m_Localized: "举盾：矛刺少伤 {0}，并让对方失衡。"
+    m_Localized: "每次矛刺少受 {0} 点伤害。让对方失衡。"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267726
-    m_Localized: "稳缆：晃缆无效，并让对方失衡。"
+    m_Localized: "稳住缆索，免受晃缆伤害。让对方失衡。"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267727
-    m_Localized: "本回合你受伤 {0}。"
+    m_Localized: "预计承伤 {0}"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267728
@@ -10843,18 +10843,30 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270045
-    m_Localized: "去回澜关的接驳船"
+    m_Localized: "生命 {0}"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270046
-    m_Localized: "会盟的桌子还没撤，沿岸的接驳船就备好了。到回澜关外，欧林会和接应的人一起等你。"
+    m_Localized: "本回合无伤"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270047
-    m_Localized: "会盟的桌子还没撤，沿岸的接驳船就备好了。先前约好的修船匠会在关外等你。"
+    m_Localized: "致命 · {0}"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270048
+    m_Localized: "去回澜关的接驳船"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270049
+    m_Localized: "会盟的桌子还没撤，沿岸的接驳船就备好了。到回澜关外，欧林会和接应的人一起等你。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270050
+    m_Localized: "会盟的桌子还没撤，沿岸的接驳船就备好了。先前约好的修船匠会在关外等你。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270051
     m_Localized: "乘船去回澜关"
     m_Metadata:
       m_Items: []

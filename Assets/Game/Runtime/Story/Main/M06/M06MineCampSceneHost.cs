@@ -447,7 +447,7 @@ namespace Rpg.Runtime
             try
             {
                 var card = new RpgStoryChoiceCardView(parent, "m11.huilan_ferry.heading",
-                    standard ? "m11.huilan_ferry.together" : "m11.huilan_ferry.split",
+                    standard ? "m11.huilan_ferry.together" : "m11.huilan_ferry.split", true,
                     ("m11.huilan_ferry.land", () => LandAtHuilan(crossing, standard)));
                 huilanFerryCard = card;
                 RpgInputAdapter.SetUiContext();
