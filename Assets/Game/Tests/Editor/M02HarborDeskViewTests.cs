@@ -2,6 +2,7 @@ using System;
 using NUnit.Framework;
 using Rpg.Runtime;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace Rpg.Tests.Editor
 {
@@ -212,6 +213,53 @@ namespace Rpg.Tests.Editor
             }
 
             Assert.That(finished, Is.Zero);
+        }
+
+        [Test]
+        public void OnLocationFinishedHarborDeskChoicesStayVisibleAcrossLanguageAndAspectChanges()
+        {
+            view = new M02HarborDeskView(root.transform,
+                M01PensionChoice.RegisterLivingIdentity, _ => { }, onLocation: true);
+            Assert.That(view.Pager, Is.Not.Null);
+
+            view.Pager.FinishAll();
+            AssertControlVisible(view.GetActionButton(0));
+            AssertControlVisible(view.GetActionButton(1));
+
+            RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+            view.LayoutForViewportAspect(320f / 800f);
+            Assert.That(view.Pager.IsReading, Is.False);
+            AssertControlVisible(view.GetActionButton(0));
+            AssertControlVisible(view.GetActionButton(1));
+
+            RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+            view.LayoutForViewportAspect(16f / 9f);
+            Assert.That(view.Pager.IsReading, Is.False);
+            AssertControlVisible(view.GetActionButton(0));
+
+            // Selecting an action changes the passage and resets paging to page 0.
+            view.GetActionButton(1).onClick.Invoke();
+            Assert.That(view.Pager.PageIndex, Is.Zero);
+            view.Pager.FinishAll();
+            AssertControlVisible(view.GetActionButton(0));
+
+            RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+            view.LayoutForViewportAspect(320f / 800f);
+            Assert.That(view.Pager.IsReading, Is.False);
+            AssertControlVisible(view.GetActionButton(0));
+        }
+
+        private static void AssertControlVisible(Button button)
+        {
+            Assert.That(button.gameObject.activeSelf, Is.True);
+            Assert.That(button.IsInteractable(), Is.True);
+            var group = button.GetComponent<CanvasGroup>();
+            if (group != null)
+            {
+                Assert.That(group.alpha, Is.EqualTo(1f));
+                Assert.That(group.interactable, Is.True);
+                Assert.That(group.blocksRaycasts, Is.True);
+            }
         }
     }
 }
