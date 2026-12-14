@@ -10915,262 +10915,474 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270062
-    m_Localized: "Theater Steps"
+    m_Localized: "{0} · Round {1}"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270063
-    m_Localized: "Stage Door"
+    m_Localized: "{0}/{1}"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270064
-    m_Localized: "Her Portrait"
+    m_Localized: "Swings at {0}: {1}"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270065
-    m_Localized: "Old Warehouse"
+    m_Localized: "Shouts orders: next swing is the heavy one"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270066
-    m_Localized: "Jingwan New Theater"
+    m_Localized: " (screened: your blows count half)"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270067
-    m_Localized: "Theater Steps"
+    m_Localized: "Backed off"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270068
-    m_Localized: "A few old boatmen stand below the steps, holding doorplates pried off the homes they were moved out of.\nOld boatman: \"Your play has us beating drums and gongs to see the new harbor open, when we were thrown out of the South Bank yards! We brought our old doorplates to ask if the star up there dares say one true line!\""
+    m_Localized: "Driven back"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270069
-    m_Localized: "Hear them out"
+    m_Localized: "Waiting on your word"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270070
-    m_Localized: "The paint is flaking off the doorplates; the numbers still read. They are not leaving."
+    m_Localized: "{0}: your call."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270071
-    m_Localized: "The old boatmen still stand on the steps with their doorplates, waiting for you to speak."
+    m_Localized: "Strike"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270072
-    m_Localized: "\"Will you come to a small-stage show?\""
+    m_Localized: "Step in front"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270073
-    m_Localized: "Old boatman: \"If she says the true line, we'll come, and bring the neighbors.\""
+    m_Localized: "Count off"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270074
-    m_Localized: "Speak on stage after the show"
+    m_Localized: "Call the swing"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270075
-    m_Localized: "Old boatman: \"The play stays as is? Then we go up holding our doorplates.\""
+    m_Localized: "{0} (next round)"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270076
-    m_Localized: "Backstage, The Tide Road"
+    m_Localized: "Who does {0} strike?"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270077
-    m_Localized: "The stage door is half shut. Down on the steps, the old boatmen are still waiting for someone to hear them out."
+    m_Localized: "Who does {0} stand in front of?"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270078
-    m_Localized: "The original and the cut script lie side by side on the dressing table."
+    m_Localized: "Whose swing does {0} call?"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270079
-    m_Localized: "Read the original"
+    m_Localized: "{0} ({1})"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270080
-    m_Localized: "Several pages tell of the day the South Bank yards came down."
+    m_Localized: "Back"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270081
-    m_Localized: "Read the cut"
+    m_Localized: "Will strike {0}"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270082
-    m_Localized: "Those pages are gone, replaced by drums and gongs for the new harbor."
+    m_Localized: "Standing in front of {0}"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270083
-    m_Localized: "Watch the rehearsal"
+    m_Localized: "Watching {0}"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270084
-    m_Localized: "Gongs crash on stage; not one line mentions the South Bank yards. Liu Ling comes off holding the cut script."
+    m_Localized: "..."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270085
-    m_Localized: "Liu Ling"
+    m_Localized: "Go on"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270086
-    m_Localized: "Liu Ling: \"I know what was cut. But this is my first lead, and the merchant guild is paying for it.\""
+    m_Localized: "Try again"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270087
-    m_Localized: "\"Didn't you leave White Reed to sing your own plays?\""
+    m_Localized: "This fight can't be played here."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270088
-    m_Localized: "She throws the script on the table and turns away. A long while later, she picks it up.\nLiu Ling: \"We open tomorrow night. Whatever you want from me, bring something real first.\""
+    m_Localized: "  "
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270089
-    m_Localized: "\"The old residents are at your door with their doorplates. You owe them an answer.\""
+    m_Localized: "{0}: shield {1}."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270090
-    m_Localized: "She glances at the door, says nothing, and turns the script back to the cut page.\nLiu Ling: \"We open tomorrow night. Whatever you want from me, bring something real first.\""
+    m_Localized: "{0}: count off, one, two, three."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270091
-    m_Localized: "Liu Ling: \"We open tomorrow night. Whatever you want from me, bring something real first.\""
+    m_Localized: "{0}: call out where {1}'s stick will fall."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270092
-    m_Localized: "Liu Ling waits at the stage door. Show her what you've prepared?"
+    m_Localized: "{0}: hit {1} for {2}."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270093
-    m_Localized: "Show her"
+    m_Localized: "{0}: hit {1} past the others for {2}."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270094
-    m_Localized: "Ask for a quarter hour after the show"
+    m_Localized: "{0}: the blow meets empty air."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270095
-    m_Localized: "The manager frowns but agrees: \"If the guild asks, that's on you.\""
+    m_Localized: "{0} shouts orders."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270096
-    m_Localized: "Old Warehouse"
+    m_Localized: "{0} hits {1}: {2}."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270097
-    m_Localized: "Half empty, room enough for a small stage. Nothing to use it for yet."
+    m_Localized: "{0}'s swing lands on {1} instead: {2}."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270098
-    m_Localized: "Half empty, room enough for a small stage. The owner says rent can wait on ticket sales."
+    m_Localized: "{0}'s swing hits nothing."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270099
-    m_Localized: "Book tomorrow night"
+    m_Localized: "{0} lowers the stick and steps back."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270100
-    m_Localized: "He writes it in the ledger: tomorrow night, a play."
+    m_Localized: "The Mountain Trail"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270101
-    m_Localized: "Liu Ling's Portrait"
+    m_Localized: "Drive back the lead bailiff and the tax officer will call a halt. While another bailiff stands in front of him, blows on him count half. Every card shows what that bailiff does this round."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270102
-    m_Localized: "Her portrait hangs huge by the theater door, its colors almost too bright to look at."
+    m_Localized: "You"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270103
-    m_Localized: "Read the cut pages aloud"
+    m_Localized: "Hao Lie"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270104
-    m_Localized: "Once read, it can't be taken back: the guild and she will know tonight, and there will be no rewrite or post-show forum. Press again to read, or Go On to leave it."
+    m_Localized: "Zheng Yuan"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270105
-    m_Localized: "Under her portrait you read the cut pages to the crowd. The guild and she will hear of it tonight."
+    m_Localized: "Lead bailiff"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270106
-    m_Localized: "The Tide Road has already been settled."
+    m_Localized: "First bailiff"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270107
-    m_Localized: "The stage door is shut today."
+    m_Localized: "Second bailiff"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270108
-    m_Localized: "Intake Window"
+    m_Localized: "The lead bailiff gives a step. The tax officer shouts, \"Enough!\" The bailiffs ground their sticks. The squad slide their sheathed blades back into their belts. The salt sacks are where they were."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270109
-    m_Localized: "Shack by the Net Racks"
+    m_Localized: "All three of you are pushed to the edge of the trail. Nobody is badly hurt, but the bailiffs still stand between you and the sacks."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270110
-    m_Localized: "No one behind the window. The notice reads: Intake, Yi Lei. She's over at the bench just now."
+    m_Localized: "Step back and hear them out"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270111
-    m_Localized: "Yi Lei is sorting forms behind the window. She glances up: \"Come back tomorrow.\""
+    m_Localized: "THE MILL DOOR"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270112
-    m_Localized: "The window isn't taking this case today."
+    m_Localized: "Next morning the tax officer and the recruiter reach the mill one after the other, neither expecting the other. The officer's bailiffs see the salt sacks stacked by the door, take them for goods about to be moved, and go for them with their sticks. The squad get to their feet. Someone's hand goes to a blade.\nZheng Yuan is already watching the bailiffs' shoulders, the way a scout does before anyone moves."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270113
-    m_Localized: "Zheng Yuan's line has been settled."
+    m_Localized: "Guard the salt sacks"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270114
-    m_Localized: "Yi Lei closes the record and weighs it down with the cold tea.\nYi Lei: \"Come back tomorrow.\"\nHe walks the old woman east, toward the net racks."
+    m_Localized: "Stand in the door and ask everyone to talk"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270115
-    m_Localized: "Come back another day"
+    m_Localized: "Theater Steps"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270116
-    m_Localized: "The next day, at the intake desk. Yi Lei sits, the old woman sits, Shi Leng stands.\nIn front of Yi Lei, three blank forms are laid out one by one.\nYi Lei: \"Let's be clear first. This pass is mine to sign. Whether it's a debt-register check or a temporary pass, I've written the terms here. Whether the two of them want to be a family, they have to say so themselves.\""
+    m_Localized: "Stage Door"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270117
-    m_Localized: "The shack door is shut. The tiles under the eaves are patched dark and light."
+    m_Localized: "Her Portrait"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270118
-    m_Localized: "After dark, a small lamp is lit in the shack. The roof tiles don't match, dark here, light there, patched more than once. The old woman is already asleep.\nThe man stands under the eaves and doesn't look at you.\nThe man: \"You've come to take me apart.\""
+    m_Localized: "Old Warehouse"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270119
-    m_Localized: "\"Did you fix the roof?\""
+    m_Localized: "Jingwan New Theater"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270120
-    m_Localized: "\"Does she know?\""
+    m_Localized: "Theater Steps"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270121
-    m_Localized: "Shi Leng: \"Shi Leng. My name is Shi Leng. Half Seran, half Yan, and owing a debt I'll never finish paying. In the mine camp I heard some names on the roster were still there while the men were gone, so I borrowed Zheng Yuan's to buy a way out. I never thought his mother would still be alive.\"\nHe glances up at the roof.\nShi Leng: \"I've fixed that roof three times. She said the tiles were what he loved to climb as a boy. Whenever she says it, I go and fix them.\""
+    m_Localized: "A few old boatmen stand below the steps, holding doorplates pried off the homes they were moved out of.\nOld boatman: \"Your play has us beating drums and gongs to see the new harbor open, when we were thrown out of the South Bank yards! We brought our old doorplates to ask if the star up there dares say one true line!\""
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270122
-    m_Localized: "He is quiet for a while; his voice drops.\nShi Leng: \"She knew at first sight I wasn't him.\""
+    m_Localized: "Hear them out"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270123
-    m_Localized: "\"Why didn't she say so?\""
+    m_Localized: "The paint is flaking off the doorplates; the numbers still read. They are not leaving."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270124
-    m_Localized: "Shi Leng: \"I asked her too. She said, 'My son was never this gentle.'\"\nHe says nothing more. The lamp inside flickers; the old woman turns over in her sleep.\nShi Leng: \"Twelve years, and nobody has called her Mother.\"\nHe just stands there. He doesn't plead with you, and he doesn't send you away."
+    m_Localized: "The old boatmen still stand on the steps with their doorplates, waiting for you to speak."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270125
-    m_Localized: "\"I'll go.\""
+    m_Localized: "\"Will you come to a small-stage show?\""
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270126
+    m_Localized: "Old boatman: \"If she says the true line, we'll come, and bring the neighbors.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270127
+    m_Localized: "Speak on stage after the show"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270128
+    m_Localized: "Old boatman: \"The play stays as is? Then we go up holding our doorplates.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270129
+    m_Localized: "Backstage, The Tide Road"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270130
+    m_Localized: "The stage door is half shut. Down on the steps, the old boatmen are still waiting for someone to hear them out."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270131
+    m_Localized: "The original and the cut script lie side by side on the dressing table."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270132
+    m_Localized: "Read the original"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270133
+    m_Localized: "Several pages tell of the day the South Bank yards came down."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270134
+    m_Localized: "Read the cut"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270135
+    m_Localized: "Those pages are gone, replaced by drums and gongs for the new harbor."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270136
+    m_Localized: "Watch the rehearsal"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270137
+    m_Localized: "Gongs crash on stage; not one line mentions the South Bank yards. Liu Ling comes off holding the cut script."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270138
+    m_Localized: "Liu Ling"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270139
+    m_Localized: "Liu Ling: \"I know what was cut. But this is my first lead, and the merchant guild is paying for it.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270140
+    m_Localized: "\"Didn't you leave White Reed to sing your own plays?\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270141
+    m_Localized: "She throws the script on the table and turns away. A long while later, she picks it up.\nLiu Ling: \"We open tomorrow night. Whatever you want from me, bring something real first.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270142
+    m_Localized: "\"The old residents are at your door with their doorplates. You owe them an answer.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270143
+    m_Localized: "She glances at the door, says nothing, and turns the script back to the cut page.\nLiu Ling: \"We open tomorrow night. Whatever you want from me, bring something real first.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270144
+    m_Localized: "Liu Ling: \"We open tomorrow night. Whatever you want from me, bring something real first.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270145
+    m_Localized: "Liu Ling waits at the stage door. Show her what you've prepared?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270146
+    m_Localized: "Show her"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270147
+    m_Localized: "Ask for a quarter hour after the show"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270148
+    m_Localized: "The manager frowns but agrees: \"If the guild asks, that's on you.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270149
+    m_Localized: "Old Warehouse"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270150
+    m_Localized: "Half empty, room enough for a small stage. Nothing to use it for yet."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270151
+    m_Localized: "Half empty, room enough for a small stage. The owner says rent can wait on ticket sales."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270152
+    m_Localized: "Book tomorrow night"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270153
+    m_Localized: "He writes it in the ledger: tomorrow night, a play."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270154
+    m_Localized: "Liu Ling's Portrait"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270155
+    m_Localized: "Her portrait hangs huge by the theater door, its colors almost too bright to look at."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270156
+    m_Localized: "Read the cut pages aloud"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270157
+    m_Localized: "Once read, it can't be taken back: the guild and she will know tonight, and there will be no rewrite or post-show forum. Press again to read, or Go On to leave it."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270158
+    m_Localized: "Under her portrait you read the cut pages to the crowd. The guild and she will hear of it tonight."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270159
+    m_Localized: "The Tide Road has already been settled."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270160
+    m_Localized: "The stage door is shut today."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270161
+    m_Localized: "Intake Window"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270162
+    m_Localized: "Shack by the Net Racks"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270163
+    m_Localized: "No one behind the window. The notice reads: Intake, Yi Lei. She's over at the bench just now."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270164
+    m_Localized: "Yi Lei is sorting forms behind the window. She glances up: \"Come back tomorrow.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270165
+    m_Localized: "The window isn't taking this case today."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270166
+    m_Localized: "Zheng Yuan's line has been settled."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270167
+    m_Localized: "Yi Lei closes the record and weighs it down with the cold tea.\nYi Lei: \"Come back tomorrow.\"\nHe walks the old woman east, toward the net racks."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270168
+    m_Localized: "Come back another day"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270169
+    m_Localized: "The next day, at the intake desk. Yi Lei sits, the old woman sits, Shi Leng stands.\nIn front of Yi Lei, three blank forms are laid out one by one.\nYi Lei: \"Let's be clear first. This pass is mine to sign. Whether it's a debt-register check or a temporary pass, I've written the terms here. Whether the two of them want to be a family, they have to say so themselves.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270170
+    m_Localized: "The shack door is shut. The tiles under the eaves are patched dark and light."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270171
+    m_Localized: "After dark, a small lamp is lit in the shack. The roof tiles don't match, dark here, light there, patched more than once. The old woman is already asleep.\nThe man stands under the eaves and doesn't look at you.\nThe man: \"You've come to take me apart.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270172
+    m_Localized: "\"Did you fix the roof?\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270173
+    m_Localized: "\"Does she know?\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270174
+    m_Localized: "Shi Leng: \"Shi Leng. My name is Shi Leng. Half Seran, half Yan, and owing a debt I'll never finish paying. In the mine camp I heard some names on the roster were still there while the men were gone, so I borrowed Zheng Yuan's to buy a way out. I never thought his mother would still be alive.\"\nHe glances up at the roof.\nShi Leng: \"I've fixed that roof three times. She said the tiles were what he loved to climb as a boy. Whenever she says it, I go and fix them.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270175
+    m_Localized: "He is quiet for a while; his voice drops.\nShi Leng: \"She knew at first sight I wasn't him.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270176
+    m_Localized: "\"Why didn't she say so?\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270177
+    m_Localized: "Shi Leng: \"I asked her too. She said, 'My son was never this gentle.'\"\nHe says nothing more. The lamp inside flickers; the old woman turns over in her sleep.\nShi Leng: \"Twelve years, and nobody has called her Mother.\"\nHe just stands there. He doesn't plead with you, and he doesn't send you away."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270178
+    m_Localized: "\"I'll go.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270179
     m_Localized: "The lamp inside is out. He's still under the eaves, by the patched tiles."
     m_Metadata:
       m_Items: []

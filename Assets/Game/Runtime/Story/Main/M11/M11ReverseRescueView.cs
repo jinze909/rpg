@@ -158,7 +158,9 @@ namespace Rpg.Runtime
             panelBacking.sizeDelta = new Vector2(900f, height - 4f);
             panel.anchoredPosition = new Vector2(0f, height / 2f + 10f);
             ApplyPrint(heading, portrait ? 296f + addedHalf : 102f, portrait ? 62f : 28f, portrait ? 32 : 19);
-            ApplyPrint(body, portrait ? 125f + addedHalf : 22f, portrait ? 268f : 120f, portrait ? 29 : 15);
+            // Short reading pages are preferable to shrinking the Three Bells
+            // narrative under the adjacent ferry card's readable type size.
+            ApplyPrint(body, portrait ? 125f + addedHalf : 22f, portrait ? 268f : 120f, portrait ? 34 : 15);
 
             for (int i = 0; i < choiceButtons.Length; i++)
             {

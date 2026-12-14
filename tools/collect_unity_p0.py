@@ -522,6 +522,12 @@ ADDITIONAL_UNITY_TESTS = {
         "StopWhileSpearmenSpawnReleasesThemAndAllowsReentry":
             "Rpg.Tests.Editor.S00BridgeheadTutorialOrkTests.StopWhileSpearmenSpawnReleasesThemAndAllowsReentry",
     },
+    "Assets/Game/Tests/Editor/RC05MountainSkirmishTests.cs": {
+        "GuardingTheSaltIsAnOrkFightThatOnlyRecordsTheSkirmish":
+            "Rpg.Tests.Editor.RC05MountainSkirmishTests.GuardingTheSaltIsAnOrkFightThatOnlyRecordsTheSkirmish",
+        "ALostFightRetriesFromItsOpeningAndLeavingRestoresTheParty":
+            "Rpg.Tests.Editor.RC05MountainSkirmishTests.ALostFightRetriesFromItsOpeningAndLeavingRestoresTheParty",
+    },
 }
 # Standalone editor [Test] methods must be included in the exact test
 # manifest too. The UnityTest registry below only recognizes IEnumerator,

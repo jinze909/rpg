@@ -255,3 +255,12 @@
 - 仍内联。地图目录数据（`DisplayNameZh`、`TitleZh`、`DescriptionZh` 等记录字段，区域、悬赏、补给、威胁档案、宝箱捷径、NPC 定义）按迁移文档的“Not UI copy”留在代码里；`RpgAreaArrivalBannerDirector` 中桥头、井、港口和通用标题只有中文，没有写英文。剩余清单见 `python3 tools/localization/inline_copy_inventory.py`。
 - 未验证。本批 C# 只做了 Roslyn 语法检查，Unity 编译与 EditMode/PlayMode 以同 SHA 的 Unity ORK P0 为准。部分 key 经私有 helper 传入，`lockeys` 静态检查看不到，已全部钉进 `RpgWorldStringsTests.Keys`。
 - 下一步。撰稿人复核英文后，让这些面板跟随当前语言（需同步改测试）；目录数据是否也进表另行决定。
+
+## RC05-SKIRMISH-001 · RC-05 山路小规模战斗的未验证项（2026-12-13）
+
+- 类型与状态。新增第二场由 ORK 结算的剧情战（设计见 [剧情战斗清单](../docs/gameplay/STORY_ENCOUNTERS.md)）：RC-05 磨坊门口对峙时选“护住盐包”，你、郝烈、郑沅对税吏带来的三名差役；选“站到门口，请他们都把话说完”不进战斗。存档只记是否交战（`SkirmishKey`），不加经验、不改队伍，打完恢复原 ORK 玩家组。
+- 不可达。RC-05 目前还没有地图入口（见 RUNTIME-REACH-001），这场战斗要等地图线程接上 RC-05 路点后玩家才能走到。
+- 未知。好不好玩、数值松紧（本地模拟：计划打法三回合、硬打四回合、只普攻约十回合判负）、玩家能否想到用郑沅“喊方位”去破领头差役蓄满的一棍、“被逼退”的措辞是否读得懂，都没有真人验证。PlayMode 测试直接调用导演提交指令，不经点击与手柄；没有真机或手柄证据。
+- 表现。战斗是 UGUI 面板（对手卡、我方卡、指令按钮），没有地图上的人影、受击动画与特效；新增细节（三名差役、盐包、喊方位）待叙事复核。
+- 技术限制（lead-programmer 审查）。战斗借用场景里的 `OrkPartyBridge` 资源，目前只有 Bootstrap 场景有，别的场景里会显示“暂时打不了”只能退一步；结束时恢复 ORK 玩家组 0 和受控玩家，如果原先的激活组不是 0 不会恢复；原队伍成员在战前没有实体时，ORK 恢复时临时生成的实体会被销毁；`RpgLiveCombatBladeSlashAndHitFlashOverhaul` 按类型找第一个 bridge，战斗期间可能找到这场的 bridge（只影响特效）。
+- 下一步。地图接入 RC-05 后补一条从路点走到对峙、打完进入会谈的录屏走查；有真人试玩时观察第二回合领头差役蓄满时玩家的选择。
