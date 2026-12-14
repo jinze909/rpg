@@ -408,6 +408,100 @@ namespace Rpg.Tests.Editor
             }
         }
 
+        // M00/M02 keep the full festival; M08 (weeks later) ends it, leaving
+        // stall-keepers and a few passers-by in the same light.
+        [Test]
+        public void FestivalSwitchThinsTheDayCrowdAndDefaultsToTheFestival()
+        {
+            var root = new GameObject("Linchao festival switch test");
+            LinchaoTownWalk walk = null;
+            try
+            {
+                walk = LinchaoTownWalk.Begin(root.transform, "Festival walk", "player_start",
+                    "harbor_archive_door", "Reach the archive", "前往档案室",
+                    () => Assert.Fail("The festival switch cannot finish the walk."));
+                Assert.That(walk, Is.Not.Null);
+                LinchaoSquareWorld world = walk.World;
+                Assert.That(world, Is.Not.Null);
+                int all = world.TownspersonCount;
+                Assert.That(all, Is.GreaterThanOrEqualTo(12), "The festival needs a crowd.");
+
+                // The default is the memorial-day festival, exactly as before.
+                Assert.That(world.FestivalOver, Is.False);
+                Assert.That(world.VisibleTownspersonCount, Is.EqualTo(all));
+                world.SetTimeOfDay(LinchaoTimeOfDay.Dusk);
+                int festivalDusk = world.VisibleTownspersonCount;
+                Assert.That(festivalDusk, Is.EqualTo((all + 1) / 2), "Every other one is still out at dusk.");
+                world.SetTimeOfDay(LinchaoTimeOfDay.Night);
+                Assert.That(world.VisibleTownspersonCount, Is.Zero);
+
+                // An ordinary day: vendors and every fourth festival-goer.
+                world.SetTimeOfDay(LinchaoTimeOfDay.Day);
+                world.SetFestivalOver(true);
+                Assert.That(world.FestivalOver, Is.True);
+                Assert.That(world.TimeOfDay, Is.EqualTo(LinchaoTimeOfDay.Day), "The switch leaves the light alone.");
+                int ordinaryDay = world.VisibleTownspersonCount;
+                Assert.That(ordinaryDay, Is.EqualTo(world.OrdinaryDayTownspersonCount));
+                Assert.That(ordinaryDay, Is.GreaterThan(0), "Thinned, not emptied: the town still works.");
+                Assert.That(ordinaryDay, Is.LessThanOrEqualTo(all / 2), "No festival crowd on an ordinary day.");
+                int vendorsOut = world.WorldRoot.GetComponentsInChildren<SpriteRenderer>(true)
+                    .Count(r => r.enabled && r.name.StartsWith("Linchao townsperson vendor_"));
+                Assert.That(vendorsOut, Is.EqualTo(3), "The stall-keepers are at work.");
+                world.SetTimeOfDay(LinchaoTimeOfDay.Dusk);
+                Assert.That(world.VisibleTownspersonCount, Is.GreaterThan(0).And.LessThan(ordinaryDay));
+                Assert.That(world.FestivalOver, Is.True, "Dusk does not bring the festival back.");
+                world.SetTimeOfDay(LinchaoTimeOfDay.Night);
+                Assert.That(world.VisibleTownspersonCount, Is.Zero);
+
+                // Back to the festival: the full crowd returns.
+                world.SetFestivalOver(false);
+                world.SetTimeOfDay(LinchaoTimeOfDay.Day);
+                Assert.That(world.VisibleTownspersonCount, Is.EqualTo(all));
+                world.SetTimeOfDay(LinchaoTimeOfDay.Dusk);
+                Assert.That(world.VisibleTownspersonCount, Is.EqualTo(festivalDusk));
+            }
+            finally
+            {
+                walk?.Release();
+                Object.DestroyImmediate(root);
+            }
+        }
+
+        // The M08 morning: the three boatmen at the quay notice board are the
+        // only gathering; nobody left out after the festival stands near it.
+        [Test]
+        public void OrdinaryDayLeavesTheNoticeBoardToTheBoatmen()
+        {
+            var root = new GameObject("Linchao ordinary day board test");
+            LinchaoTownWalk walk = null;
+            try
+            {
+                walk = LinchaoTownWalk.Begin(root.transform, "Ordinary day walk", "player_start",
+                    "harbor_archive_door", "Reach the archive", "前往档案室",
+                    () => Assert.Fail("The ordinary day cannot finish the walk."));
+                Assert.That(walk, Is.Not.Null);
+                LinchaoSquareWorld world = walk.World;
+                Assert.That(world, Is.Not.Null);
+                world.SetFestivalOver(true);
+                Vector2Int board = Marker(world.Map, M08LinchaoNightTown.NoticeBoardMarker);
+                const string prefix = "Linchao townsperson ";
+                SpriteRenderer[] outNow = world.WorldRoot.GetComponentsInChildren<SpriteRenderer>(true)
+                    .Where(r => r.enabled && r.name.StartsWith(prefix)).ToArray();
+                Assert.That(outNow.Length, Is.EqualTo(world.VisibleTownspersonCount));
+                foreach (SpriteRenderer person in outNow)
+                {
+                    Vector2Int cell = Marker(world.Map, person.name.Substring(prefix.Length));
+                    Assert.That(Vector2Int.Distance(cell, board), Is.GreaterThanOrEqualTo(8f),
+                        person.name + " would blur into the boatmen at the notice board.");
+                }
+            }
+            finally
+            {
+                walk?.Release();
+                Object.DestroyImmediate(root);
+            }
+        }
+
         [Test]
         public void TheTownspeopleStandOnOpenGroundAndNeverCloseARoute()
         {

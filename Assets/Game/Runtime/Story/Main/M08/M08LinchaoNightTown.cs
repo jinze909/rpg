@@ -303,6 +303,10 @@ namespace Rpg.Runtime
                 }
                 if (world.Map.TryGetMarker(QuayStepsMarker, out Vector2Int steps))
                     walk.FaceToward(steps);
+                // Weeks after the memorial day: an ordinary working town on
+                // every branch (workshop day, night, morning quay), so the
+                // boatmen at the notice board are the only gathering.
+                world.SetFestivalOver(true);
                 if (noticeAlreadyRead)
                 {
                     // The morning after the notice: no night falls again.
@@ -609,7 +613,8 @@ namespace Rpg.Runtime
 
         // The player slept at Jiang Shen's: the lamps go out over a morning
         // town and a few boatmen gather round the dock notice board. Only
-        // for the arrival this night began in.
+        // for the arrival this night began in. The festival stays over (set
+        // once in Begin), so daylight brings back stall-keepers, not a crowd.
         private void BreakDay()
         {
             LinchaoSquareWorld world = World;
