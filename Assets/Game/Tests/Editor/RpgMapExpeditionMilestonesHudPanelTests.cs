@@ -46,12 +46,12 @@ namespace Rpg.Tests.Editor
                     panel.ApplyLayoutForViewportAspect(320f / 800f);
                     Assert.IsTrue(panel.IsNarrowPortraitLayout);
                     Assert.AreEqual(1220f, modal.sizeDelta.x, 0.01f);
-                    Assert.AreEqual(2020f, modal.sizeDelta.y, 0.01f);
-                    Assert.AreEqual(42, header.fontSize);
-                    Assert.AreEqual(30, summary.fontSize);
-                    Assert.AreEqual(28, status.fontSize);
-                    Assert.AreEqual(32, claimLabel.fontSize);
-                    Assert.AreEqual(32, filterLabel.fontSize);
+                    Assert.AreEqual(2800f, modal.sizeDelta.y, 0.01f);
+                    Assert.AreEqual(44, header.fontSize);
+                    Assert.AreEqual(36, summary.fontSize);
+                    Assert.AreEqual(34, status.fontSize);
+                    Assert.AreEqual(40, claimLabel.fontSize);
+                    Assert.AreEqual(40, filterLabel.fontSize);
                     Assert.IsFalse(header.resizeTextForBestFit);
                     Assert.IsFalse(summary.resizeTextForBestFit);
                     Assert.IsFalse(status.resizeTextForBestFit);
@@ -72,8 +72,8 @@ namespace Rpg.Tests.Editor
                     {
                         var rowRect = rowsRect.GetChild(i).GetComponent<RectTransform>();
                         var rowLabel = rowRect.GetComponentInChildren<Text>(true);
-                        Assert.AreEqual(140f, rowRect.sizeDelta.y, 0.01f);
-                        Assert.AreEqual(28, rowLabel.fontSize);
+                        Assert.AreEqual(200f, rowRect.sizeDelta.y, 0.01f);
+                        Assert.AreEqual(34, rowLabel.fontSize);
                         Assert.IsFalse(rowLabel.resizeTextForBestFit);
                         Assert.GreaterOrEqual(rowLabel.rectTransform.rect.height + 1f, rowLabel.preferredHeight);
                         float bottomExtent = -rowRect.anchoredPosition.y + rowRect.sizeDelta.y;
@@ -82,6 +82,29 @@ namespace Rpg.Tests.Editor
 
                     RpgFrameCapture.CaptureOverlayCanvasAt(
                         canvas, "map-milestones-portrait-claimable-zh", 320, 800);
+
+                    panel.ApplyLayoutForViewportAspect(320f / 568f);
+                    Assert.IsTrue(panel.IsNarrowPortraitLayout);
+                    Assert.AreEqual(1220f, modal.sizeDelta.x, 0.01f);
+                    Assert.AreEqual(2044.8f, modal.sizeDelta.y, 0.5f);
+                    Canvas.ForceUpdateCanvases();
+                    Assert.GreaterOrEqual(header.rectTransform.rect.height + 1f, header.preferredHeight);
+                    Assert.GreaterOrEqual(summary.rectTransform.rect.height + 1f, summary.preferredHeight);
+                    float shortRowsHeight = rowsRect.rect.height;
+                    for (int i = 0; i < rowsRect.childCount; i++)
+                    {
+                        var rowRect = rowsRect.GetChild(i).GetComponent<RectTransform>();
+                        var rowLabel = rowRect.GetComponentInChildren<Text>(true);
+                        Assert.AreEqual(34, rowLabel.fontSize);
+                        Assert.GreaterOrEqual(rowLabel.rectTransform.rect.height + 1f, rowLabel.preferredHeight);
+                        float bottomExtent = -rowRect.anchoredPosition.y + rowRect.sizeDelta.y;
+                        Assert.LessOrEqual(bottomExtent, shortRowsHeight + 1f);
+                    }
+
+                    RpgFrameCapture.CaptureOverlayCanvasAt(
+                        canvas, "map-milestones-portrait-short-zh", 320, 568);
+
+                    panel.ApplyLayoutForViewportAspect(320f / 800f);
 
                     Assert.IsTrue(panel.TryClickClaimAllEligible());
                     Assert.IsTrue(panel.IsNarrowPortraitLayout);
