@@ -18,20 +18,6 @@ namespace Rpg.Tests.Editor
 {
     public sealed class M04PreflightCastOffHandoffTests
     {
-        [Test]
-        public void WharfActionHintNeverAdvertisesAnUnboundDevice()
-        {
-            const string inspect = "Check the ledger";
-            Assert.That(M04DockVerification.FormatWharfInteractionHint("E", "A", inspect),
-                Is.EqualTo("E / A    " + inspect));
-            Assert.That(M04DockVerification.FormatWharfInteractionHint("K", string.Empty, inspect),
-                Is.EqualTo("K    " + inspect));
-            Assert.That(M04DockVerification.FormatWharfInteractionHint(string.Empty, "Y", inspect),
-                Is.EqualTo("Y    " + inspect));
-            Assert.That(M04DockVerification.FormatWharfInteractionHint(string.Empty, string.Empty, inspect),
-                Is.EqualTo(inspect));
-        }
-
         private static Func<string, int> Reader(Dictionary<string, int> data)
         {
             return key => data.TryGetValue(key, out int value) ? value : 0;
@@ -687,7 +673,20 @@ namespace Rpg.Tests.Editor
                 var inspectAction = gameplay.FindAction("Ring", true);
                 int keyboardBind = Enumerable.Range(0, inspectAction.bindings.Count).First(i =>
                     inspectAction.bindings[i].path.StartsWith("<Keyboard>/", StringComparison.Ordinal));
+                int gamepadBind = Enumerable.Range(0, inspectAction.bindings.Count).First(i =>
+                    inspectAction.bindings[i].path.StartsWith("<Gamepad>/", StringComparison.Ordinal));
                 var savedBind = inspectAction.bindings[keyboardBind];
+                var savedPadBind = inspectAction.bindings[gamepadBind];
+                string languageBeforeProbe = RpgUiLocalization.Language;
+                string alternateProbeLanguage = languageBeforeProbe == RpgUiLocalization.Chinese
+                    ? RpgUiLocalization.English : RpgUiLocalization.Chinese;
+
+                void RefreshWharfHint()
+                {
+                    RpgUiLocalization.SetLanguage(alternateProbeLanguage);
+                    RpgUiLocalization.SetLanguage(languageBeforeProbe);
+                }
+
                 try
                 {
                     inspectAction.ApplyBindingOverride(keyboardBind, string.Empty);
@@ -701,10 +700,27 @@ namespace Rpg.Tests.Editor
                         RpgUiLocalization.Get("m04.dock.hud.action.ledger")));
                     yield return CaptureNativeShape(owner.transform, "m04-wharf-unbound-keyboard-320x800.png",
                         dock.PlayerPosition, "M04 wharf HUD", 320, 800);
+
+                    string action = RpgUiLocalization.Get("m04.dock.hud.action.ledger");
+                    inspectAction.ApplyBindingOverride(gamepadBind, string.Empty);
+                    RefreshWharfHint();
+                    Assert.That(RpgInputAdapter.GameplayGamepadInteractionLabel(), Is.Empty);
+                    Assert.That(hint.text, Is.EqualTo(action), "No binding leaves only the action.");
+
+                    inspectAction.ApplyBindingOverride(keyboardBind, savedBind);
+                    RefreshWharfHint();
+                    string key = RpgInputAdapter.GameplayKeyboardInteractionLabel();
+                    Assert.That(key, Is.Not.Empty);
+                    Assert.That(hint.text, Is.EqualTo(key + "    " + action), "Keyboard-only has no separator.");
+                    inspectAction.ApplyBindingOverride(gamepadBind, savedPadBind);
+                    RefreshWharfHint();
+                    Assert.That(hint.text, Is.EqualTo(key + " / " + pad + "    " + action));
                 }
                 finally
                 {
                     inspectAction.ApplyBindingOverride(keyboardBind, savedBind);
+                    inspectAction.ApplyBindingOverride(gamepadBind, savedPadBind);
+                    RpgUiLocalization.SetLanguage(languageBeforeProbe);
                 }
                 yield return Interact(input, keyboard);
                 Assert.That(dock.Readiness, Is.Not.Null);

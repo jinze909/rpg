@@ -416,7 +416,7 @@ namespace Rpg.Runtime
         private string NearbyStation() =>
             explorer.TryFindNearestTrigger(out RpgMapTriggerAnchor nearby) ? nearby.Id : null;
 
-        internal static string FormatWharfInteractionHint(string keyboard, string gamepad, string action)
+        private static string FormatWharfInteractionHint(string keyboard, string gamepad, string action)
         {
             string keys = string.IsNullOrEmpty(keyboard) ? gamepad
                 : string.IsNullOrEmpty(gamepad) ? keyboard : keyboard + " / " + gamepad;
