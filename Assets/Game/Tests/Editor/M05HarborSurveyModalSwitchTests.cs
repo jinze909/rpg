@@ -1,8 +1,10 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using NUnit.Framework;
 using Rpg.Runtime;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace Rpg.Tests.Editor
 {
@@ -114,5 +116,131 @@ namespace Rpg.Tests.Editor
                 if (cameraObject != null) UnityEngine.Object.DestroyImmediate(cameraObject);
             }
         }
+
+        [Test]
+        public void SurveyHudScalesForPhonePortraitWithoutOverlappingMinimapAndRestoresLandscape()
+        {
+            string previousLanguage = RpgUiLocalization.Language;
+            try
+            {
+                foreach (string lang in new[] { RpgUiLocalization.Chinese, RpgUiLocalization.English })
+                {
+                    RpgUiLocalization.SetLanguage(lang);
+                    GameObject root = new GameObject("M05 survey phone HUD test " + lang);
+                    var values = new Dictionary<string, int>();
+                    Func<string, int> read = Reader(values);
+                    Action<string, int> write = (key, value) => values[key] = value;
+                    M05HarborSurvey survey = null;
+                    try
+                    {
+                        SeedVerifiedLanding(read, write);
+                        survey = new M05HarborSurvey(root.transform, read, write);
+
+                        RectTransform journal = root.GetComponentsInChildren<RectTransform>(true)
+                            .Single(rect => rect.gameObject.name == "M05 survey journal");
+                        Text journalLabel = journal.GetComponentInChildren<Text>(true);
+                        RectTransform back = root.GetComponentsInChildren<RectTransform>(true)
+                            .Single(rect => rect.gameObject.name == "M05 return to quay");
+                        Text backLabel = back.GetComponentInChildren<Text>(true);
+                        RectTransform promptPlate = root.GetComponentsInChildren<RectTransform>(true)
+                            .Single(rect => rect.gameObject.name == "M05 survey hint");
+                        Text promptLabel = promptPlate.GetComponentInChildren<Text>(true);
+                        RectTransform minimap = survey.Session.MinimapHud.RootObject
+                            .GetComponentsInChildren<RectTransform>(true)
+                            .Single(rect => rect.gameObject.name == "Minimap panel");
+
+                        foreach (float aspect in new[] { 320f / 800f, 9f / 16f })
+                        {
+                            Assert.That(M05HarborSurvey.IsNarrowPortrait(aspect), Is.True);
+                            survey.LayoutForViewportAspect(aspect);
+                            Canvas.ForceUpdateCanvases();
+
+                            Assert.That(journal.sizeDelta, Is.EqualTo(new Vector2(560f, 108f)));
+                            Assert.That(back.sizeDelta, Is.EqualTo(new Vector2(560f, 108f)));
+                            Assert.That(journalLabel.fontSize, Is.EqualTo(M05HarborSurvey.NarrowPortraitButtonFontSize));
+                            Assert.That(backLabel.fontSize, Is.EqualTo(M05HarborSurvey.NarrowPortraitButtonFontSize));
+                            Assert.That(promptPlate.sizeDelta, Is.EqualTo(new Vector2(880f, 168f)));
+                            Assert.That(promptLabel.fontSize, Is.EqualTo(M05HarborSurvey.NarrowPortraitPromptFontSize));
+                            Assert.That(journalLabel.fontSize * 320f / 960f, Is.GreaterThanOrEqualTo(12f));
+                            Assert.That(promptLabel.fontSize * 320f / 960f, Is.GreaterThanOrEqualTo(12f));
+
+                            Vector2 canvasSize = RpgUiTheme.LogicalCanvasSize(aspect);
+                            var screen = new Rect(Vector2.zero, canvasSize);
+                            Rect journalRect = CanvasRect(journal, canvasSize);
+                            Rect backRect = CanvasRect(back, canvasSize);
+                            Rect promptRect = CanvasRect(promptPlate, canvasSize);
+                            Rect minimapRect = CanvasRect(minimap, canvasSize);
+
+                            Assert.That(ContainsRect(screen, journalRect), Is.True);
+                            Assert.That(ContainsRect(screen, backRect), Is.True);
+                            Assert.That(ContainsRect(screen, promptRect), Is.True);
+                            Assert.That(journalRect.Overlaps(backRect), Is.False);
+                            Assert.That(journalRect.Overlaps(minimapRect), Is.False);
+                            Assert.That(backRect.Overlaps(minimapRect), Is.False);
+                            Assert.That(journalRect.Overlaps(promptRect), Is.False);
+                            Assert.That(backRect.Overlaps(promptRect), Is.False);
+
+                            AssertLabelNotClipped(journalLabel, $"journal ({lang}, {aspect:F2})");
+                            AssertLabelNotClipped(backLabel, $"back ({lang}, {aspect:F2})");
+                            AssertLabelNotClipped(promptLabel, $"prompt ({lang}, {aspect:F2})");
+                        }
+
+                        foreach (float aspect in new[] { 16f / 9f, 21f / 9f, 4f / 3f })
+                        {
+                            Assert.That(M05HarborSurvey.IsNarrowPortrait(aspect), Is.False);
+                            survey.LayoutForViewportAspect(aspect);
+
+                            Assert.That(journal.sizeDelta, Is.EqualTo(new Vector2(234f, 44f)));
+                            Assert.That(back.sizeDelta, Is.EqualTo(new Vector2(234f, 44f)));
+                            Assert.That(journalLabel.fontSize, Is.EqualTo(M05HarborSurvey.LandscapeButtonFontSize));
+                            Assert.That(backLabel.fontSize, Is.EqualTo(M05HarborSurvey.LandscapeButtonFontSize));
+                            Assert.That(promptPlate.sizeDelta, Is.EqualTo(new Vector2(744f, 68f)));
+                            Assert.That(promptLabel.fontSize, Is.EqualTo(M05HarborSurvey.LandscapePromptFontSize));
+                        }
+                    }
+                    finally
+                    {
+                        survey?.Dispose();
+                        if (root != null) UnityEngine.Object.DestroyImmediate(root);
+                    }
+                }
+            }
+            finally
+            {
+                RpgUiLocalization.SetLanguage(previousLanguage);
+            }
+        }
+
+        private static void AssertLabelNotClipped(Text label, string context)
+        {
+            Rect labelRect = label.rectTransform.rect;
+            Assert.That(labelRect.width, Is.GreaterThan(0f), context);
+            Assert.That(labelRect.height, Is.GreaterThan(0f), context);
+            TextGenerationSettings settings = label.GetGenerationSettings(labelRect.size);
+            var actual = new TextGenerator();
+            Assert.That(actual.Populate(label.text, settings), Is.True, context);
+            Assert.That(actual.characterCountVisible, Is.GreaterThan(0), context);
+            if (label.resizeTextForBestFit && actual.fontSizeUsedForBestFit > 0)
+            {
+                settings.resizeTextForBestFit = false;
+                settings.fontSize = Mathf.RoundToInt(
+                    actual.fontSizeUsedForBestFit / Mathf.Max(0.0001f, settings.scaleFactor));
+            }
+            settings.verticalOverflow = VerticalWrapMode.Overflow;
+            var unclipped = new TextGenerator();
+            Assert.That(unclipped.Populate(label.text, settings), Is.True, context);
+            Assert.That(actual.characterCountVisible, Is.EqualTo(unclipped.characterCountVisible), context);
+        }
+
+        private static Rect CanvasRect(RectTransform rect, Vector2 canvasSize)
+        {
+            Vector2 anchorPos = Vector2.Scale(rect.anchorMin, canvasSize) + rect.anchoredPosition;
+            Vector2 min = anchorPos - Vector2.Scale(rect.pivot, rect.sizeDelta);
+            return new Rect(min, rect.sizeDelta);
+        }
+
+        private static bool ContainsRect(Rect outer, Rect inner) =>
+            inner.xMin >= outer.xMin - 0.01f && inner.xMax <= outer.xMax + 0.01f &&
+            inner.yMin >= outer.yMin - 0.01f && inner.yMax <= outer.yMax + 0.01f;
     }
 }
