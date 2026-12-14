@@ -357,6 +357,8 @@ namespace Rpg.Tests.Editor
                 Assert.That(Read(RC01ChenYanFacts.LinSuNewNameConsentKey), Is.Zero);
                 view.Pager.FinishAll();
                 Assert.That(view.Body.text, Does.Contain("林素"));
+                RpgFrameCapture.CaptureOverlayCanvasAt(storyCanvas,
+                    "campaign-rc01-registration-lin-su-zh", 960, 540);
                 ReadThenChoose(view, view.RegistrationAgreeButton);
 
                 Assert.That(view.CurrentRegistrationPrompt, Is.EqualTo(RC01RegistrationPrompt.QiuniangConsent));
@@ -365,12 +367,24 @@ namespace Rpg.Tests.Editor
                 Assert.That(Read(RC01ChenYanFacts.ConfirmedKey), Is.Zero);
                 view.Pager.FinishAll();
                 Assert.That(view.Body.text, Does.Contain("秋娘"));
+                RpgFrameCapture.CaptureOverlayCanvasAt(storyCanvas,
+                    "campaign-rc01-registration-qiuniang-zh", 960, 540);
                 ReadThenChoose(view, view.RegistrationAgreeButton);
 
                 Assert.That(view.CurrentRegistrationPrompt, Is.EqualTo(RC01RegistrationPrompt.AuthorityApproval));
                 Assert.That(Read(RC01ChenYanFacts.QiuniangNewNameConsentKey), Is.EqualTo(1));
                 Assert.That(Read(RC01ChenYanFacts.AuthorityNewNameApprovalKey), Is.Zero);
                 Assert.That(Read(RC01ChenYanFacts.ConfirmedKey), Is.Zero);
+                const float portraitAspect = 320f / 800f;
+                hud.LayoutCaseForViewportAspect(view, portraitAspect);
+                hud.WorldCamera.Render();
+                view.Pager.FinishAll();
+                Assert.That(view.Body.text, Does.Contain("伊蕾"));
+                Assert.That(view.RegistrarYiLeiButton.isActiveAndEnabled, Is.True);
+                RpgFrameCapture.CaptureOverlayCanvasAt(storyCanvas,
+                    "campaign-rc01-registration-authority-portrait-zh", 320, 800);
+                hud.LayoutCaseForViewportAspect(view, 16f / 9f);
+                hud.WorldCamera.Render();
                 ReadThenChoose(view, view.RegistrarYiLeiButton);
                 Assert.That(view.CurrentRegistrationPrompt, Is.EqualTo(RC01RegistrationPrompt.Approved));
                 Assert.That(Read(RC01ChenYanFacts.AuthorityNewNameApprovalKey), Is.EqualTo((int)RC01Registrar.YiLei));
