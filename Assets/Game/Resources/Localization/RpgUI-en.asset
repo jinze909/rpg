@@ -10683,34 +10683,198 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270004
-    m_Localized: "Lin Su has heard what {0} would change: her remarriage, the pension, and Chen Wan's betrothal are all at stake. Only she can answer whether she consents."
+    m_Localized: "Next Day, Dusk · A Playbill"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270005
-    m_Localized: "Qiuniang has heard what {0} would mean for her and A-He. Their marriage and A-He's household registration must not be decided for them. Only she can answer whether she consents."
+    m_Localized: "A new playbill hangs by the warehouse door: the touring troupe opens tonight on White Reed Plain, Liu Ling in the lead.\nDown at the dock, a man is asking for someone quick and quiet to lend a hand at the troupe's back door before the show.\nThey play this one night and leave before dawn."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270006
-    m_Localized: "Both households have independently agreed to {0}. The change is not registered until Yi Lei or Han Qiao issues the formal approval. Choose the registrar handling the case."
+    m_Localized: "Walk West to White Reed"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270007
-    m_Localized: "One household has not consented to this identity change. No registration is made; the roster entry stays as it is. You may leave and return to the ferry."
+    m_Localized: "Go to Lu Jun (Miss Tonight's Show)"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270008
-    m_Localized: "Both households and the registrar have agreed. The original roster entry can now be updated. Check again to commit the exact choice."
+    m_Localized: "Return (Miss Tonight's Show)"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270009
-    m_Localized: "Does not agree"
+    m_Localized: "Return (Miss Tonight's Show)  {0} / A"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270010
-    m_Localized: "Submit to Yi Lei for approval"
+    m_Localized: "Check the ferry notice board."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270011
+    m_Localized: "The ferry notice board. Press {0} / Pad A to read the new notice."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270012
+    m_Localized: "Take the ferry to Jingwan."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270013
+    m_Localized: "The Jingwan ferry. Press {0} / Pad A to board."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270014
+    m_Localized: "Jiang Shen's gate. Press {0} / Pad A to open the ledger."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270015
+    m_Localized: "To Jingwan"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270016
+    m_Localized: "Once the assembly opens, unfinished roster cases can't be brought to the table; those lines stay \"whereabouts unknown\"."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270017
+    m_Localized: "Board for Jingwan"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270018
+    m_Localized: "Not yet, I have business here"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270019
+    m_Localized: "North Across the Strait"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270020
+    m_Localized: "The ferry runs north all morning. Fog lifts off the rail, and Jingwan's masts come up row after row."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270021
+    m_Localized: "Go Ashore"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270022
+    m_Localized: "Go to the registry desk."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270023
+    m_Localized: "Help Yi Lei match the name."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270024
+    m_Localized: "Enter the merchants' hall."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270025
+    m_Localized: "Jingwan Berths"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270026
+    m_Localized: "Jingwan Quay"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270027
+    m_Localized: "Merchants' Hall"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270028
+    m_Localized: "Ferry Back to Linchao"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270029
+    m_Localized: "Ferry Back to Linchao  {0} / A"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270030
+    m_Localized: "Registry Desk"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270031
+    m_Localized: "Yi Lei's Bench"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270032
+    m_Localized: "Merchants' Hall"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270033
+    m_Localized: "Pastry Stall"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270034
+    m_Localized: "Registry Desk"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270035
+    m_Localized: "The clerk runs a finger down the berth list and stops at Ruiya: the east-shore spelling and the boarding log don't agree. \"Until it matches, she waits outside. Yi Lei is checking names on the bench by the hall.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270036
+    m_Localized: "Three Records"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270037
+    m_Localized: "The east-shore list and the boarding log spell her name two ways. Ruiya reads out her own name and each of her family's, sound by sound."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270038
+    m_Localized: "Compare her own name"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270039
+    m_Localized: "Compare the whole family's names"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270040
+    m_Localized: "Compare berth numbers"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270041
+    m_Localized: "It matches. Yi Lei picks up her seal."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270042
+    m_Localized: "Yi Lei: \"The name isn't matched yet. You'd walk in empty-handed.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270043
+    m_Localized: "Qi Que: \"Pastries here cost three times what they do at home. I'm buying.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270044
+    m_Localized: "Go On"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270045
+    m_Localized: "Lin Su has heard what {0} would change: her remarriage, the pension, and Chen Wan's betrothal are all at stake. Only she can answer whether she consents."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270046
+    m_Localized: "Qiuniang has heard what {0} would mean for her and A-He. Their marriage and A-He's household registration must not be decided for them. Only she can answer whether she consents."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270047
+    m_Localized: "Both households have independently agreed to {0}. The change is not registered until Yi Lei or Han Qiao issues the formal approval. Choose the registrar handling the case."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270048
+    m_Localized: "One household has not consented to this identity change. No registration is made; the roster entry stays as it is. You may leave and return to the ferry."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270049
+    m_Localized: "Both households and the registrar have agreed. The original roster entry can now be updated. Check again to commit the exact choice."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270050
+    m_Localized: "Does not agree"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270051
+    m_Localized: "Submit to Yi Lei for approval"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270052
     m_Localized: "Submit to Han Qiao for approval"
     m_Metadata:
       m_Items: []

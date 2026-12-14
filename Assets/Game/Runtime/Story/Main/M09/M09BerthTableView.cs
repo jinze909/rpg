@@ -104,6 +104,9 @@ namespace Rpg.Runtime
                 new Vector2(0f, 44f), new Vector2(842f, 150f), ink);
             summary.alignment = TextAnchor.UpperLeft;
             summary.horizontalOverflow = HorizontalWrapMode.Wrap;
+            // Best fit squeezes unbroken Chinese notice text onto one line.
+            // Let the long body wrap at the authored size, like the dock card.
+            summary.resizeTextForBestFit = false;
 
             hanQiaoButton = RpgUiTheme.CreateButton(
                 panel, "M09 han qiao exchange", new Vector2(-216f, -60f),
@@ -355,10 +358,11 @@ namespace Rpg.Runtime
         // The shared disabled tint only halves the dark fill's alpha, which on
         // this dark backing is almost the resting fill: an unavailable exchange
         // (Han Qiao without stamped papers, a used exchange) would read as
-        // pressable. Dim its label too, still legible on the dark bar.
+        // pressable. Dim its label too, but do not hide the option from
+        // players on the narrow layout when they are choosing a route.
         private static readonly Color AvailableLabelInk = RpgUiTheme.CardInkColor;
         private static readonly Color UnavailableLabelInk = new Color(
-            RpgUiTheme.CardInkColor.r, RpgUiTheme.CardInkColor.g, RpgUiTheme.CardInkColor.b, 0.55f);
+            RpgUiTheme.CardInkColor.r, RpgUiTheme.CardInkColor.g, RpgUiTheme.CardInkColor.b, 0.75f);
 
         private static string Copy(string key, bool chinese) =>
             RpgUiLocalization.Get(key, chinese ? RpgUiLocalization.Chinese : RpgUiLocalization.English);

@@ -523,14 +523,16 @@ namespace Rpg.Runtime
                 return;
             ApplyObjectiveLayoutIfNeeded();
             objective.font = RpgUiLocalization.PresentationFont(objective.font);
-            string keyboard = RpgInputAdapter.GameplayKeyboardInteractionLabel();
-            if (string.IsNullOrEmpty(keyboard))
-                keyboard = RpgUiLocalization.Get("walk.interact");
+            string binding = RpgInputAdapter.GameplayKeyboardInteractionLabel();
+            if (string.IsNullOrEmpty(binding))
+                binding = RpgInputAdapter.GameplayGamepadInteractionLabel();
+            if (string.IsNullOrEmpty(binding))
+                binding = RpgUiLocalization.Get("walk.interact");
             WalkSpot spot = spots.Count > 0 ? SpotInReachOrNull() : null;
             string text = CanArrive
-                ? string.Format(Copy(englishArrive, chineseArrive), keyboard)
+                ? string.Format(Copy(englishArrive, chineseArrive), binding)
                 : spot != null
-                    ? string.Format(Copy(spot.EnglishArrive, spot.ChineseArrive), keyboard)
+                    ? string.Format(Copy(spot.EnglishArrive, spot.ChineseArrive), binding)
                     : Copy(englishGoal, chineseGoal);
             if (objective.text != text)
                 objective.text = text;

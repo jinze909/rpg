@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
+using UnityEngine.EventSystems;
 
 namespace Rpg.Runtime
 {
@@ -80,6 +81,8 @@ namespace Rpg.Runtime
         private bool _isNarrowPortraitLayout;
         private bool _visible;
         private bool _disposed;
+        private EventSystem _openingEventSystem;
+        private GameObject _focusBeforeOpen;
 
         public bool IsVisible => !IsDisposed && _visible;
         public bool IsDisposed => _disposed || _rootObject == null;
@@ -103,7 +106,9 @@ namespace Rpg.Runtime
             _bootstrapper = bootstrapper ?? throw new ArgumentNullException(nameof(bootstrapper));
             _font = RpgUiLocalization.ResolveUiTextFontOrBuiltin();
 
-            _rootObject = new GameObject("MapWorldGazetteerHudPanel", typeof(RectTransform), typeof(Canvas));
+            // A parent raycaster only sees Graphics registered to the parent Canvas.
+            _rootObject = new GameObject("MapWorldGazetteerHudPanel",
+                typeof(RectTransform), typeof(Canvas), typeof(GraphicRaycaster));
             if (parent != null)
             {
                 _rootObject.transform.SetParent(parent, false);
@@ -318,10 +323,29 @@ namespace Rpg.Runtime
                 _activeTab = tab.Value;
             }
 
+            var events = EventSystem.current;
+            if (!_visible)
+            {
+                _openingEventSystem = events;
+                GameObject selected = events != null ? events.currentSelectedGameObject : null;
+                _focusBeforeOpen = IsPanelSelection(selected) ? null : selected;
+            }
+
             _visible = true;
             _rootObject.SetActive(true);
             ApplyLayoutForViewportAspect(ResolveCurrentViewportAspect());
             Refresh();
+            if (events != null && !events.alreadySelecting)
+            {
+                GameObject selected = events.currentSelectedGameObject;
+                if (!IsPanelSelection(selected) || !IsUsableSelection(selected))
+                {
+                    Button tabButton = _activeTab == RpgMapGazetteerHudTab.SearchResults
+                        ? _searchTabButton : _overviewTabButton;
+                    if (CanClick(tabButton))
+                        events.SetSelectedGameObject(tabButton.gameObject);
+                }
+            }
             return true;
         }
 
@@ -333,8 +357,34 @@ namespace Rpg.Runtime
             }
 
             _visible = false;
+            RestoreOutsideFocus();
             _rootObject.SetActive(false);
             return true;
+        }
+
+        private bool IsPanelSelection(GameObject selected) =>
+            selected != null && _rootObject != null &&
+            selected.transform.IsChildOf(_rootObject.transform);
+
+        private static bool IsUsableSelection(GameObject selected)
+        {
+            var selectable = selected != null ? selected.GetComponent<Selectable>() : null;
+            return selectable != null && selectable.isActiveAndEnabled && selectable.IsInteractable();
+        }
+
+        private void RestoreOutsideFocus()
+        {
+            var events = EventSystem.current;
+            GameObject previous = _focusBeforeOpen;
+            var openingEvents = _openingEventSystem;
+            _focusBeforeOpen = null;
+            _openingEventSystem = null;
+            if (events == null || events.alreadySelecting || !IsPanelSelection(events.currentSelectedGameObject))
+                return;
+
+            // Never move focus into a different scene or to a now-disabled launcher.
+            events.SetSelectedGameObject(events == openingEvents &&
+                !IsPanelSelection(previous) && IsUsableSelection(previous) ? previous : null);
         }
 
         private static bool IsKnownTab(RpgMapGazetteerHudTab tab)
@@ -565,6 +615,8 @@ namespace Rpg.Runtime
                 return;
             }
 
+            if (IsVisible)
+                Hide();
             _disposed = true;
             _visible = false;
             ClearRows();

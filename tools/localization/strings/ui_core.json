@@ -39,5 +39,7 @@
   "ui.campaign_map.direction.west_to_ferry": {"en": "West to White Reed Ferry", "zh": "向西去白苇渡口"},
   "ui.campaign_map.controls": {"en": "{0} Move   Esc / B Pause", "zh": "{0} 移动   Esc / B 暂停"},
   "ui.campaign_map.return": {"en": "Return", "zh": "返回主线"},
-  "ui.campaign_map.return.prompt": {"en": "Return  {0} / A", "zh": "返回主线  {0} / A"}
+  "ui.campaign_map.return.prompt": {"en": "Return  {0} / A", "zh": "返回主线  {0} / A"},
+  "ui.campaign_map.return.missed_tonight": {"en": "Return (Miss Tonight's Show)", "zh": "返回主线（错过今晚的戏）"},
+  "ui.campaign_map.return.missed_tonight.prompt": {"en": "Return (Miss Tonight's Show)  {0} / A", "zh": "返回主线（错过今晚的戏）  {0} / A"}
 }

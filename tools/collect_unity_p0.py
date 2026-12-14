@@ -94,7 +94,28 @@ CAMPAIGN_MAP_FRAMES = tuple(
     ("campaign-st01-curtain-zh.png", 960, 540),
     ("campaign-st01-farewell-zh.png", 960, 540),
     ("campaign-st01-farewell-en.png", 960, 540),
+) + tuple(
+    (f"st01-playbill-card-{language}-{shape}.png", width, height)
+    for language in ("zh", "en")
+    for shape, width, height in (("16x9", 960, 540), ("portrait", 960, 2400))
 )
+# M10 on foot: M10JingwanArrivalTests (Linchao ferry over the town at 16:9
+# and phone portrait; the Jingwan quay and its stops as overlays).
+M10_JINGWAN_FRAMES = tuple(
+    (f"m10-{stage}-{language}-{shape}.png", width, height)
+    for stage in ("ferry-notice", "ferry-deadline-card", "crossing-card")
+    for language in ("zh", "en")
+    for shape, width, height in (("16x9", 960, 540), ("portrait", 960, 2400))
+) + tuple(
+    (f"m10-{stage}-{language}-{width}x{height}.png", width, height)
+    for stage in ("jingwan-quay", "yilei-bench")
+    for language in ("zh", "en")
+    for width, height in ((960, 540), (320, 800))
+) + (
+    ("m10-hall-locked-zh-960x540.png", 960, 540),
+    ("m10-assembly-at-hall-zh-960x540.png", 960, 540),
+)
+CAMPAIGN_MAP_FRAMES = CAMPAIGN_MAP_FRAMES + M10_JINGWAN_FRAMES
 PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
 
 
@@ -218,10 +239,18 @@ ADDITIONAL_UNITY_TESTS = {
     "Assets/Game/Tests/Editor/CampaignMapTests.cs": {
         "WhiteReedJourneyWritesOnlyChenYanAndReturnsThroughTheMap":
             "Rpg.Tests.Editor.CampaignMapTests.WhiteReedJourneyWritesOnlyChenYanAndReturnsThroughTheMap",
-        "WhiteReedBackstageWritesOnlyDepartureAndReturnsThroughTheMap":
-            "Rpg.Tests.Editor.CampaignMapTests.WhiteReedBackstageWritesOnlyDepartureAndReturnsThroughTheMap",
         "CampaignJourneyOpensAfterDawnAndReturnsToTheSameLedger":
             "Rpg.Tests.Editor.CampaignMapTests.CampaignJourneyOpensAfterDawnAndReturnsToTheSameLedger",
+        "WhiteReedReturnButtonNamesTheMissedShowInBothLanguages":
+            "Rpg.Tests.Editor.CampaignMapTests.WhiteReedReturnButtonNamesTheMissedShowInBothLanguages",
+    },
+    "Assets/Game/Tests/Editor/M10JingwanArrivalTests.cs": {
+        "LinchaoFerryToTheJingwanAssemblyCapturesGameView":
+            "Rpg.Tests.Editor.M10JingwanArrivalTests.LinchaoFerryToTheJingwanAssemblyCapturesGameView",
+    },
+    "Assets/Game/Tests/Editor/ST01PlaybillDetourTests.cs": {
+        "WhiteReedBackstageOpensBetweenM02AndM03AndWritesOnlyTheDeparture":
+            "Rpg.Tests.Editor.ST01PlaybillDetourTests.WhiteReedBackstageOpensBetweenM02AndM03AndWritesOnlyTheDeparture",
     },
     "Assets/Game/Tests/Editor/RpgMapSaveSlotHudPanelTests.cs": {
         "SaveBookFocusStartsInThePanelAndDeleteOrOverwriteDefaultsToCancel":

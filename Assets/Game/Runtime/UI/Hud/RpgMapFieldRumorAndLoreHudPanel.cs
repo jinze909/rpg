@@ -26,6 +26,10 @@ namespace Rpg.Runtime
         private const float NarrowPortraitAspectThreshold = 0.60f;
         private static readonly Vector2 LegacyModalSize = new Vector2(900f, 500f);
         private static readonly Vector2 NarrowPortraitModalSize = new Vector2(900f, 2250f);
+        // Portrait row columns: text, a gap, then the status button wide enough
+        // for "追踪地标" on one line at 42.
+        private const float PortraitRowTextRight = 0.71f;
+        private const float PortraitRowButtonLeft = 0.73f;
 
         private readonly RpgMapSceneBootstrapper _bootstrapper;
         private readonly GameObject _rootObject;
@@ -549,10 +553,13 @@ namespace Rpg.Runtime
 
             int titleFontSize = _isNarrowPortraitLayout ? 54 : 18;
             int detailFontSize = _isNarrowPortraitLayout ? 36 : 14;
+            // The text column ends before the status button starts, so the
+            // button never covers the end of the name or the lead line.
+            float textRight = _isNarrowPortraitLayout ? PortraitRowTextRight : 0.78f;
             Text titleText = CreateText(
                 rowGo.transform,
                 "Title",
-                new Vector2(0.02f, 0.54f), new Vector2(0.78f, 0.96f),
+                new Vector2(0.02f, 0.54f), new Vector2(textRight, 0.96f),
                 titleFontSize, TextAnchor.MiddleLeft,
                 titleColor);
             titleText.fontStyle = FontStyle.Bold;
@@ -561,12 +568,12 @@ namespace Rpg.Runtime
             Text detailText = CreateText(
                 rowGo.transform,
                 "Detail",
-                new Vector2(0.02f, 0.05f), new Vector2(0.78f, 0.52f),
+                new Vector2(0.02f, 0.05f), new Vector2(textRight, 0.52f),
                 detailFontSize, TextAnchor.MiddleLeft,
                 detailColor);
             detailText.text = detail;
 
-            Vector2 btnAnchorMin = _isNarrowPortraitLayout ? new Vector2(0.75f, 0.18f) : new Vector2(0.80f, 0.14f);
+            Vector2 btnAnchorMin = _isNarrowPortraitLayout ? new Vector2(PortraitRowButtonLeft, 0.18f) : new Vector2(0.80f, 0.14f);
             Vector2 btnAnchorMax = _isNarrowPortraitLayout ? new Vector2(0.975f, 0.82f) : new Vector2(0.98f, 0.86f);
             int btnFontSize = _isNarrowPortraitLayout ? 42 : 16;
 

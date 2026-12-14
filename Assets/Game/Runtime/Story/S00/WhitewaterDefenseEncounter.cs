@@ -1142,7 +1142,7 @@ namespace Rpg.Runtime
             ReleaseTutorialEnemies();
             tutorial = null;
             if (stage != null && stage.CrossingWorld != null)
-                stage.CrossingWorld.HoldBattleFocus = false;
+                stage.CrossingWorld.SetBridgeDefenseView(false);
             FrameWorldForBattle(false);
             stage = null;
             intentMarkers = null;
