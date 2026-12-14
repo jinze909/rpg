@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using NUnit.Framework;
 using Rpg.Runtime;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace Rpg.Tests.Editor
 {
@@ -658,6 +659,95 @@ namespace Rpg.Tests.Editor
                 host?.Dispose();
                 RpgUiLocalization.SetLanguage(prevLang);
                 UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
+        public void FinishedChenYanChoiceControlsStayVisibleAcrossLanguageAndAspectChanges()
+        {
+            var root = new GameObject("RC01 choice persistence");
+            var values = new Dictionary<string, int>();
+            SeedM08RosterCasesAvailable(values);
+            Func<string, int> read = Reader(values);
+            Action<string, int> write = (k, v) => values[k] = v;
+            string prevLang = RpgUiLocalization.Language;
+            RC01ChenYanHost host = null;
+            try
+            {
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                host = new RC01ChenYanHost(root.transform, () => true, read, write);
+                Assert.That(host.TryOpen(), Is.True);
+                var view = host.ActiveView;
+                Assert.That(view.Pager, Is.Not.Null);
+
+                // Stage 1: FerryClues (3 clue buttons).
+                view.Pager.FinishAll();
+                AssertControlVisible(view.WristScarButton);
+                AssertControlVisible(view.DoughTuneButton);
+                AssertControlVisible(view.ShrineTabletButton);
+
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                view.LayoutForViewportAspect(320f / 800f);
+                Assert.That(view.Pager.IsReading, Is.False);
+                AssertControlVisible(view.WristScarButton);
+                AssertControlVisible(view.DoughTuneButton);
+                AssertControlVisible(view.ShrineTabletButton);
+
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                view.LayoutForViewportAspect(16f / 9f);
+                Assert.That(view.Pager.IsReading, Is.False);
+                AssertControlVisible(view.WristScarButton);
+
+                // Observing clues and advancing to TwoHomesTalk resets paging per passage.
+                view.WristScarButton.onClick.Invoke();
+                Assert.That(view.Pager.PageIndex, Is.Zero);
+                view.Pager.FinishAll();
+                view.DoughTuneButton.onClick.Invoke();
+                Assert.That(view.Pager.PageIndex, Is.Zero);
+                view.Pager.FinishAll();
+                view.ShrineTabletButton.onClick.Invoke();
+                Assert.That(view.Session.Stage, Is.EqualTo(RC01InvestigationStage.IdentityConfrontation));
+                Assert.That(view.Pager.PageIndex, Is.Zero);
+                view.Pager.FinishAll();
+                view.ConfrontButton.onClick.Invoke();
+                Assert.That(view.Session.Stage, Is.EqualTo(RC01InvestigationStage.TwoHomesTalk));
+                Assert.That(view.Pager.PageIndex, Is.Zero);
+
+                // Stage 3: TwoHomesTalk choices persist across locale & aspect changes.
+                view.Pager.FinishAll();
+                AssertControlVisible(view.TalkLinSuButton);
+                AssertControlVisible(view.TalkQiuniangButton);
+
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                view.LayoutForViewportAspect(320f / 800f);
+                Assert.That(view.Pager.IsReading, Is.False);
+                AssertControlVisible(view.TalkLinSuButton);
+                AssertControlVisible(view.TalkQiuniangButton);
+
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                view.LayoutForViewportAspect(16f / 9f);
+                Assert.That(view.Pager.IsReading, Is.False);
+                AssertControlVisible(view.TalkLinSuButton);
+                AssertControlVisible(view.TalkQiuniangButton);
+            }
+            finally
+            {
+                host?.Dispose();
+                RpgUiLocalization.SetLanguage(prevLang);
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        private static void AssertControlVisible(Button button)
+        {
+            Assert.That(button.gameObject.activeSelf, Is.True);
+            Assert.That(button.IsInteractable(), Is.True);
+            var group = button.GetComponent<CanvasGroup>();
+            if (group != null)
+            {
+                Assert.That(group.alpha, Is.EqualTo(1f));
+                Assert.That(group.interactable, Is.True);
+                Assert.That(group.blocksRaycasts, Is.True);
             }
         }
     }
