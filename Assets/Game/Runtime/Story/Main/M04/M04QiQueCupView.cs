@@ -74,12 +74,12 @@ namespace Rpg.Runtime
             {
                 int index = i;
                 choices[i] = RpgUiTheme.CreateButton(authored, "M04 Qi cup choice " + i,
-                    new Vector2(0f, -93f - i * 45f), new Vector2(810f, 40f), 17,
+                    Vector2.zero, new Vector2(810f, 40f), 17,
                     out choiceLabels[i]);
                 choices[i].onClick.AddListener(() => Choose(index));
             }
             advance = RpgUiTheme.CreateButton(authored, "M04 Qi cup continue",
-                new Vector2(0f, -239f), new Vector2(460f, 38f), 17, out advanceLabel);
+                Vector2.zero, new Vector2(460f, 38f), 17, out advanceLabel);
             advance.onClick.AddListener(Advance);
             // The farewell is read a page at a time at its authored size (no
             // best-fit shrinking); replies and the advance control wait for it.
@@ -138,15 +138,19 @@ namespace Rpg.Runtime
                 portrait ? 840f : 678f, portrait ? 512f : 175f);
             SetType(dialogue, portrait ? 30 : 20);
 
+            float choiceHeight = portrait ? 86f : 40f;
+            float step = choiceHeight + (portrait ? 16f : 5f);
+            float firstChoice = portrait ? -80f :
+                RpgUiTheme.CardFooterY(paper, choiceHeight) + (choices.Length - 1) * step;
             for (int i = 0; i < choices.Length; i++)
             {
-                float y = portrait ? -80f - i * 102f : -93f - i * 45f;
+                float y = firstChoice - step * i;
                 SetRect((RectTransform)choices[i].transform, 0f, y,
-                    portrait ? 840f : 810f, portrait ? 86f : 40f);
+                    portrait ? 840f : 810f, choiceHeight);
                 SetType(choiceLabels[i], portrait ? 28 : 17);
             }
 
-            SetRect((RectTransform)advance.transform, 0f, portrait ? -560f : -239f,
+            SetRect((RectTransform)advance.transform, 0f, portrait ? -560f : RpgUiTheme.CardFooterY(paper, 38f),
                 portrait ? 840f : 460f, portrait ? 88f : 38f);
             SetType(advanceLabel, portrait ? 32 : 17);
 

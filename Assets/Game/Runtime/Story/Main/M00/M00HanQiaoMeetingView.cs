@@ -88,7 +88,7 @@ namespace Rpg.Runtime
                 int clicked = i;
                 choices[i] = RpgUiTheme.CreateButton(authoredView,
                     "M00 Han Qiao choice " + i,
-                    new Vector2(0f, -132f - 53f * i),
+                    Vector2.zero,
                     new Vector2(830f, 46f), 17, out choiceLabels[i],
                     ButtonFill, Ink);
                 choices[i].onClick.AddListener(() => Choose(clicked));
@@ -230,11 +230,15 @@ namespace Rpg.Runtime
             dialogue.alignment = portrait ? TextAnchor.UpperLeft : TextAnchor.MiddleLeft;
             SetType(dialogue, portrait ? 30 : 19, !portrait);
 
+            float choiceHeight = portrait ? 100f : 46f;
+            float step = choiceHeight + (portrait ? 20f : 7f);
+            float firstChoice = portrait ? -190f :
+                RpgUiTheme.CardFooterY(paper, choiceHeight) + (choices.Length - 1) * step;
             for (int i = 0; i < choices.Length; i++)
             {
                 SetRect((RectTransform)choices[i].transform,
-                    0f, portrait ? -190f - 120f * i : -132f - 53f * i,
-                    portrait ? 840f : 830f, portrait ? 100f : 46f);
+                    0f, firstChoice - step * i,
+                    portrait ? 840f : 830f, choiceHeight);
                 SetType(choiceLabels[i], portrait ? 34 : 17, !portrait);
             }
 
