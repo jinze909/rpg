@@ -1434,11 +1434,18 @@ namespace Rpg.Runtime
         // M00 answers it would read back as an M04 resume point mixing both
         // runs. Only the route is cleared here; every other saved fact stays
         // until the new visit to Lu Jun's camp, as the start-over prompt says.
+        // A committed M05 landing never reads back as M04, so that voyage
+        // keeps its route intact (its M05+ facts and checkpoints still name
+        // it) until the camp's own reset.
         private static void ForgetPreviousRoute()
         {
             var variables = Maki.Initialized ? Maki.Game?.Variables : null;
-            if (variables != null)
-                M03LuJunFacts.TryResetForNewVisit((key, value) => variables.Set(key, value));
+            if (variables == null)
+                return;
+            Func<string, int> read = key => variables.GetInt(key);
+            if (M05LandingFacts.TryRead(read, out M05LandingReport? landing) && landing.HasValue)
+                return;
+            M03LuJunFacts.TryResetForNewVisit((key, value) => variables.Set(key, value));
         }
 
         /// <summary>
