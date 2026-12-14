@@ -358,10 +358,11 @@ namespace Rpg.Runtime
         // The shared disabled tint only halves the dark fill's alpha, which on
         // this dark backing is almost the resting fill: an unavailable exchange
         // (Han Qiao without stamped papers, a used exchange) would read as
-        // pressable. Dim its label too, still legible on the dark bar.
+        // pressable. Dim its label too, but do not hide the option from
+        // players on the narrow layout when they are choosing a route.
         private static readonly Color AvailableLabelInk = RpgUiTheme.CardInkColor;
         private static readonly Color UnavailableLabelInk = new Color(
-            RpgUiTheme.CardInkColor.r, RpgUiTheme.CardInkColor.g, RpgUiTheme.CardInkColor.b, 0.55f);
+            RpgUiTheme.CardInkColor.r, RpgUiTheme.CardInkColor.g, RpgUiTheme.CardInkColor.b, 0.75f);
 
         private static string Copy(string key, bool chinese) =>
             RpgUiLocalization.Get(key, chinese ? RpgUiLocalization.Chinese : RpgUiLocalization.English);

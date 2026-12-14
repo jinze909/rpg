@@ -294,9 +294,9 @@ namespace Rpg.Tests.Editor
                 Assert.That(view.Heading.fontSize, Is.EqualTo(32));
                 Assert.That(view.Heading.resizeTextMaxSize, Is.EqualTo(32));
                 Assert.That(view.Story.rectTransform.sizeDelta, Is.EqualTo(new Vector2(842f, 320f)));
-                Assert.That(view.Story.fontSize, Is.EqualTo(29));
-                Assert.That(view.Story.resizeTextMaxSize, Is.EqualTo(29));
-                Assert.That(view.Pager.PageText.fontSize, Is.EqualTo(29));
+                Assert.That(view.Story.fontSize, Is.EqualTo(36));
+                Assert.That(view.Story.resizeTextMaxSize, Is.EqualTo(36));
+                Assert.That(view.Pager.PageText.fontSize, Is.EqualTo(36));
                 Assert.That(nextRect.sizeDelta, Is.EqualTo(new Vector2(180f, 72f)));
                 Assert.That(nextLabel.fontSize, Is.EqualTo(30));
                 Assert.That(nextLabel.resizeTextMaxSize, Is.EqualTo(30));
@@ -305,19 +305,53 @@ namespace Rpg.Tests.Editor
                 Assert.That(nextLabel.rectTransform.offsetMax, Is.EqualTo(new Vector2(-6f, -1f)));
                 Assert.That(view.Pager.IsReading, Is.True);
                 Assert.That(view.Pager.PageIndex, Is.EqualTo(0));
+                view.Pager.RevealPage();
 
                 AssertNativePortraitRender(canvas,
                     new[] { view.Pager.NextButton },
                     new[]
                     {
                         (view.Heading, 8, "Heading"),
+                        (view.Pager.PageText, 12, "Story body"),
                         (nextLabel, 9, "NextLabel")
                     });
                 RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "rc04-reef-resolution-portrait-reading" + suffix, 320, 800);
 
-                view.Pager.NextButton.onClick.Invoke();
-                Assert.That(view.Pager.PageIndex, Is.EqualTo(1));
-                view.Pager.FinishAll();
+                var body = view.Pager.PageText;
+                int portraitPages = view.Pager.PageCount;
+                Assert.That(portraitPages, Is.GreaterThan(1));
+                string immutableCopy = view.Pager.FullText;
+                for (int i = 0; i < portraitPages; i++)
+                {
+                    view.Pager.RevealPage();
+                    Assert.That(view.Pager.PageIndex, Is.EqualTo(i));
+                    var settings = body.GetGenerationSettings(body.rectTransform.rect.size);
+                    settings.scaleFactor = 1f;
+                    settings.resizeTextForBestFit = false;
+                    Assert.That(body.text, Is.Not.Empty, "A page must not lose its body.");
+                    Assert.That(new TextGenerator().GetPreferredHeight(body.text, settings),
+                        Is.LessThanOrEqualTo(body.rectTransform.rect.height + 0.5f),
+                        "Enlarged body must not overflow into the footer on page " + i + suffix);
+                    if (!view.Pager.HasMorePages) break;
+                    // The pager holds its choices with a CanvasGroup, not
+                    // by deactivating their GameObjects. In EditMode the
+                    // group keeps its interactable flag for other direct
+                    // tests; no early choice may be visible or take a pointer.
+                    Assert.That(view.Pager.ChoiceAlpha, Is.Zero,
+                        "Enlarging the story must leave early choices invisible.");
+                    foreach (var choice in buttons)
+                    {
+                        var group = choice.GetComponent<CanvasGroup>();
+                        Assert.That(group, Is.Not.Null, choice.name);
+                        Assert.That(group.alpha, Is.Zero, choice.name);
+                        Assert.That(group.blocksRaycasts, Is.False, choice.name);
+                    }
+                    Assert.That(view.Pager.NextButton.gameObject.activeInHierarchy, Is.True);
+                    view.Pager.NextButton.onClick.Invoke();
+                }
+                Assert.That(view.Pager.PageIndex, Is.EqualTo(portraitPages - 1));
+                Assert.That(view.Pager.ChoiceAlpha, Is.EqualTo(1f));
+                Assert.That(view.Pager.FullText, Is.EqualTo(immutableCopy));
                 Assert.That(view.Pager.IsReading, Is.False);
 
                 float previousBottom = view.Story.rectTransform.anchoredPosition.y -

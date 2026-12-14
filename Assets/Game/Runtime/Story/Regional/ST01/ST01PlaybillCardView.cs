@@ -109,6 +109,22 @@ namespace Rpg.Runtime
                 portrait ? 842f : 410f, portrait ? 72f : 34f);
             SetType(goLabel, portrait ? 28 : 15);
             SetType(skipLabel, portrait ? 28 : 15);
+
+            // The playbill is a modal above live town UI. Automatic
+            // navigation can look outside this card; only its own two
+            // actions may receive a directional move.
+            goButton.navigation = new Navigation
+            {
+                mode = Navigation.Mode.Explicit,
+                selectOnDown = portrait ? skipButton : null,
+                selectOnRight = portrait ? null : skipButton
+            };
+            skipButton.navigation = new Navigation
+            {
+                mode = Navigation.Mode.Explicit,
+                selectOnUp = portrait ? goButton : null,
+                selectOnLeft = portrait ? null : goButton
+            };
         }
 
         private static void SetRect(RectTransform rect, float x, float y, float width, float height)

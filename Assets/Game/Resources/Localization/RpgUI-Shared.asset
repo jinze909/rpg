@@ -10695,6 +10695,14 @@ MonoBehaviour:
     m_Key: st01.playbill.skip
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955270008
+    m_Key: ui.campaign_map.return.missed_tonight
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270009
+    m_Key: ui.campaign_map.return.missed_tonight.prompt
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

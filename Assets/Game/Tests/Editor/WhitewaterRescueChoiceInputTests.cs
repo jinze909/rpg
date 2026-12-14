@@ -2028,6 +2028,7 @@ namespace Rpg.Tests.Editor
             Assert.That(player.rectTransform.localScale.x, Is.LessThan(0f),
                 "The last walk to Shen Li must not leave the hero facing away from the fight.");
             Vector3 battleFocus = stage.CrossingWorld.CameraFocus.localPosition;
+            AssertBridgeLighting(stage.CrossingWorld, inBattle: true);
             yield return TapPad(input, pad.dpad.right);
             Assert.That(defence.AttackTarget, Is.EqualTo(1), "D-pad right moves the attack target.");
             AssertBridgeCursor(defence, hud, 1);
@@ -2360,6 +2361,7 @@ namespace Rpg.Tests.Editor
             while (!stage.ThirdBellStarted && Time.realtimeSinceStartup < deadline)
                 yield return null;
             Assert.That(stage.ThirdBellStarted, Is.True);
+            AssertBridgeLighting(stage.CrossingWorld, inBattle: false);
             Assert.That(party.PlayerGroup.GetBattle().Count, Is.EqualTo(3),
                 "The solo encounter must restore the native party roster when it leaves.");
             Assert.That(hero.Status[OrkPartyBridge.HealthStatusIndex].GetMaxValue(), Is.EqualTo(1),
@@ -2374,6 +2376,31 @@ namespace Rpg.Tests.Editor
                 Assert.That(combatant.Variables.GetBoolKeys().Any(key => key != null &&
                     key.StartsWith(S00BridgeheadTutorial.VariablePrefix)), Is.False,
                     "No rpg.combat.s00.* variable survives the encounter.");
+        }
+
+        private static void AssertBridgeLighting(WhitewaterCrossingWorld world, bool inBattle)
+        {
+            var properties = new MaterialPropertyBlock();
+            Vector4 ReadTint(string name)
+            {
+                var actor = world.WorldRoot.Find("S00 world " + name).GetComponent<SpriteRenderer>();
+                actor.GetPropertyBlock(properties);
+                return properties.GetVector("_Color");
+            }
+
+            Vector4 player = ReadTint("S00 player");
+            Assert.That(player.y, Is.LessThanOrEqualTo(1f), "Leave the player's lantern lighting alone.");
+            for (int i = 0; i < WhitewaterPrelude.DefenseFigureCount; i++)
+            {
+                Vector4 guard = ReadTint(WhitewaterPrelude.DefenseFigureName(i));
+                if (inBattle)
+                {
+                    Assert.That(Mathf.Min(guard.x, guard.y, guard.z), Is.GreaterThan(1f));
+                    Assert.That(guard.w, Is.EqualTo(1f), "Keep the stage's opacity.");
+                }
+                else
+                    Assert.That(guard, Is.EqualTo(player), "Remove the battle fill at the third bell.");
+            }
         }
 
         private static void PickBridgeFigure(WhitewaterDefenseEncounter defence, WhitewaterPrelude stage,

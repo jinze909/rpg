@@ -655,9 +655,15 @@ namespace Rpg.Runtime
                 : confirmCheckpointOverwrite && exists ? TitleCopy("ui.title.checkpoint.confirm_overwrite", zh)
                 : checkpointSaved && exists ? TitleCopy("ui.title.checkpoint.saved", zh)
                 : TitleCopy("ui.title.checkpoint.save", zh);
+            // A valid AUTO file is not the manual checkpoint. Keep the
+            // unavailable manual control disabled, without saying there is no
+            // saved progress just above a working Continue button.
+            string unavailableCheckpointKey = ready && !exists && savedAutosave.CanContinue
+                ? "ui.title.checkpoint.load"
+                : "ui.title.checkpoint.none";
             loadCheckpointText.text = checkpointLoading ? TitleCopy("ui.title.checkpoint.loading", zh)
                 : checkpointReadFailed ? TitleCopy("ui.title.checkpoint.read_failed", zh)
-                : !exists || !ready ? TitleCopy("ui.title.checkpoint.none", zh)
+                : !exists || !ready ? TitleCopy(unavailableCheckpointKey, zh)
                 : confirmCheckpointLoad ? TitleCopy("ui.title.checkpoint.confirm_load", zh)
                 : TitleCopy("ui.title.checkpoint.load", zh);
         }

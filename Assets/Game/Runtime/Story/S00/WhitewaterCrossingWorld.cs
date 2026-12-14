@@ -41,6 +41,7 @@ namespace Rpg.Runtime
         // with it once he is aboard (stage x past the boat's berth).
         private const float BoatBerthStageX = 295f;
         private const float HanQiaoAboardStageX = 290f;
+        private const string SpearmanPrefix = "S00 far-bank approaching figure ";
 
         private SpriteRenderer mainCable;
         private SpriteRenderer rescueLine;
@@ -77,6 +78,27 @@ namespace Rpg.Runtime
                 RpgStageMap.WhitewaterPath, RpgStageAtlas.TexturePath, RpgStageAtlas.DataPath);
 
         // ---------------------------------------------------------------- scene pieces
+
+        internal void SetBridgeDefenseView(bool active)
+        {
+            if (HoldBattleFocus == active)
+                return;
+            HoldBattleFocus = active;
+
+            // The rear ranks stand outside the lantern pools. Lift only the
+            // armour in the lit sprite shader, leaving the deck in shadow.
+            // These world mirrors own their overrides. SpriteRenderer.color
+            // stays available for the stage's hit flashes and fades.
+            MaterialPropertyBlock fill = null;
+            if (active)
+            {
+                fill = new MaterialPropertyBlock();
+                fill.SetVector("_Color", new Vector4(1.85f, 1.85f, 1.6f, 1f));
+            }
+            foreach (StageMirror mirror in Mirrors)
+                if (mirror.Renderer != null && mirror.Name.StartsWith(SpearmanPrefix, StringComparison.Ordinal))
+                    mirror.Renderer.SetPropertyBlock(fill);
+        }
 
         protected override void BuildScene()
         {
@@ -177,7 +199,7 @@ namespace Rpg.Runtime
             // Mirror rear bridge-defense spearmen downward onto the open deck only
             // while the defense battle HUD is active so pre-battle approaching guards
             // keep their authored stage coordinates and battle markers clear the plate.
-            if (mirror.Name.StartsWith("S00 far-bank approaching figure ", StringComparison.Ordinal) &&
+            if (mirror.Name.StartsWith(SpearmanPrefix, StringComparison.Ordinal) &&
                 stage.y > 15f &&
                 IsDefenseBattleHudActive())
                 return Map.StageToWorld(new Vector2(stage.x, 30f - stage.y));

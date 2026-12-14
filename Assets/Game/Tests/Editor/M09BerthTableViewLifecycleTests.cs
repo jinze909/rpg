@@ -184,6 +184,46 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void UnavailablePortraitExchangeStaysLegibleAndCannotWriteABerth()
+        {
+            AssertUnavailablePortraitExchange(chinese: false);
+            AssertUnavailablePortraitExchange(chinese: true);
+        }
+
+        private static void AssertUnavailablePortraitExchange(bool chinese)
+        {
+            var root = new GameObject("M09 unavailable exchange legibility");
+            var language = RpgUiLocalization.Language;
+            M09BerthTableView view = null;
+            try
+            {
+                RpgUiLocalization.SetLanguage(chinese ? RpgUiLocalization.Chinese : RpgUiLocalization.English);
+                var session = new M09BerthTableSession(baseBerths: 18, pendingNames: 23,
+                    shenLiPresent: true, officialRegistrationEffective: false);
+                view = new M09BerthTableView(root.transform, session, _ => { });
+                view.LayoutForViewportAspect(320f / 800f);
+                var unavailable = view.HanQiaoButton;
+                var available = view.QiQueButton;
+                Assert.That(unavailable.gameObject.activeInHierarchy, Is.True);
+                Assert.That(unavailable.IsInteractable(), Is.False);
+                Assert.That(available.IsInteractable(), Is.True);
+                var unavailableLabel = unavailable.GetComponentInChildren<Text>();
+                var availableLabel = available.GetComponentInChildren<Text>();
+                Assert.That(unavailableLabel.color.a, Is.InRange(0.72f, 0.80f),
+                    "Keep disabled text readable at narrow scale without using full active ink.");
+                Assert.That(availableLabel.color.a, Is.EqualTo(1f));
+                unavailable.onClick.Invoke();
+                Assert.That(session.AddedBerths, Is.Zero, "Readable does not mean available.");
+            }
+            finally
+            {
+                view?.Dispose();
+                RpgUiLocalization.SetLanguage(language);
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
         public void PortraitBerthTableStacksAllFiveActionsCleanlyInEnglish()
         {
             AssertPortraitBerthTableLayout(chinese: false);
