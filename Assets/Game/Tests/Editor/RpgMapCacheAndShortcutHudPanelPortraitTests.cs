@@ -32,22 +32,37 @@ namespace Rpg.Tests.Editor
                     Canvas.ForceUpdateCanvases();
 
                     Assert.IsTrue(panel.IsNarrowPortraitLayout);
-                    Assert.AreEqual(new Vector2(1220f, 2020f), modal.sizeDelta);
-                    Assert.AreEqual(34, header.fontSize);
-                    Assert.AreEqual(28, summary.fontSize);
+                    Assert.AreEqual(1220f, modal.sizeDelta.x, 0.1f);
+                    Assert.AreEqual(2800f, modal.sizeDelta.y, 0.5f);
+                    Assert.AreEqual(44, header.fontSize);
+                    Assert.AreEqual(38, summary.fontSize);
                     Assert.Less(cachesTab.anchorMax.x, shortcutsTab.anchorMin.x);
                     Assert.Greater(cachesTab.anchorMin.y, filterBtn.anchorMax.y);
                     Assert.AreEqual(0.04f, filterBtn.anchorMin.x, 0.001f);
                     Assert.AreEqual(0.96f, filterBtn.anchorMax.x, 0.001f);
 
                     Assert.Greater(panel.DisplayedRowCount, 0);
-                    AssertRowsFit(rows, 26);
+                    AssertRowsFit(rows, 36);
                     RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "map-cache-shortcut-portrait-caches-zh", 320, 800);
 
+                    const float shortAspect = 320f / 568f;
+                    panel.ApplyLayoutForViewportAspect(shortAspect);
+                    Canvas.ForceUpdateCanvases();
+                    Assert.AreEqual(Mathf.Min(2800f, (1280f / shortAspect) * 0.90f), modal.sizeDelta.y, 0.5f);
+                    AssertRowsFit(rows, 32);
+                    RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "map-cache-shortcut-portrait-short-caches-zh", 320, 568);
+
+                    const float phoneAspect = 390f / 844f;
+                    panel.ApplyLayoutForViewportAspect(phoneAspect);
+                    Canvas.ForceUpdateCanvases();
+                    Assert.AreEqual(Mathf.Min(2800f, (1280f / phoneAspect) * 0.90f), modal.sizeDelta.y, 0.5f);
+                    AssertRowsFit(rows, 36);
+
+                    panel.ApplyLayoutForViewportAspect(320f / 800f);
                     Assert.IsTrue(panel.TrySelectTab(RpgMapCacheShortcutTab.Shortcuts));
                     Canvas.ForceUpdateCanvases();
                     Assert.Greater(panel.DisplayedRowCount, 0);
-                    AssertRowsFit(rows, 28);
+                    AssertRowsFit(rows, 40);
                     RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "map-cache-shortcut-portrait-shortcuts-zh", 320, 800);
 
                     // Invalid aspect values must not disturb active narrow-portrait state.
