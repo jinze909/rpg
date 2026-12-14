@@ -33,6 +33,8 @@ namespace Rpg.Runtime
         private ST06HomecomingViewStep step;
         private bool settling;
         private bool disposed;
+        private string lastPagerPassageKey;
+        private bool restoringFinishedPager;
         private RpgDialoguePager pager;
         private readonly Text nextLabel;
         private bool? portraitLayout;
@@ -120,7 +122,7 @@ namespace Rpg.Runtime
             // someone speaks it shows who, and each spoken line is its own page.
             pager = RpgDialoguePager.AttachScene(body, heading, null, () =>
             {
-                if (!disposed && !CanvasDestroyed())
+                if (!disposed && !restoringFinishedPager && !CanvasDestroyed())
                     Refresh();
             }, "Tao Ji", "陶霁", "Xiaoman", "小满", "Old customer", "老顾客", "Father", "父亲");
             nextLabel = pager.NextButton != null
@@ -142,6 +144,9 @@ namespace Rpg.Runtime
             bool portrait = aspect <= 0.60f;
             if (portraitLayout == portrait)
                 return;
+            bool wasFinishedBeforeLayout = lastPagerPassageKey != null &&
+                string.Equals(lastPagerPassageKey, CurrentPassageKey(), StringComparison.Ordinal) &&
+                !pager.IsReading;
             portraitLayout = portrait;
 
             float height = portrait ? 860f : 256f;
@@ -179,7 +184,18 @@ namespace Rpg.Runtime
             nextLabel.rectTransform.offsetMin = portrait ? new Vector2(6f, 1f) : new Vector2(8f, 2f);
             nextLabel.rectTransform.offsetMax = portrait ? new Vector2(-6f, -1f) : new Vector2(-8f, -2f);
             pager.ReserveNextControlFooter = portrait;
-            pager.Sync();
+            if (lastPagerPassageKey != null)
+            {
+                SyncPagerPreservingFinishedState(wasFinishedBeforeLayout && !pager.HasMorePages);
+                if (step == ST06HomecomingViewStep.ResolveChair)
+                    KeepFocus(choiceButtons[0]);
+                else if (step == ST06HomecomingViewStep.PostResolution && !settling)
+                    KeepFocus(choiceButtons[2]);
+            }
+            else
+            {
+                pager.Sync();
+            }
         }
 
         private static void SetRect(RectTransform rect, float x, float y, float width, float height)
@@ -194,9 +210,12 @@ namespace Rpg.Runtime
             label.resizeTextMaxSize = size;
         }
 
+        private string CurrentPassageKey() =>
+            $"{step}:{session.ChairResolution}:{session.HasUnremediatedCoverUpTrustLoss}:{session.WelcomeDinnerHeld}:{dinnerJustHeld}:{remedyJustMade}:{settling}";
+
         public void Refresh()
         {
-            if (disposed || IsDestroyedExternally()) return;
+            if (disposed || restoringFinishedPager || IsDestroyedExternally()) return;
 
             bool zh = RpgUiLocalization.Language == RpgUiLocalization.Chinese;
             Font font = RpgUiLocalization.ResolveUiTextFont();
@@ -210,6 +229,7 @@ namespace Rpg.Runtime
                 choiceButtons[i].interactable = false;
             }
 
+            Button focusChoice = null;
             switch (step)
             {
                 case ST06HomecomingViewStep.ResolveChair:
@@ -219,7 +239,7 @@ namespace Rpg.Runtime
                     ShowChoice(1, Copy("st06.taoji_homecoming.choice.teach", zh));
                     ShowChoice(2, Copy("st06.taoji_homecoming.choice.tell_herself", zh));
                     ShowChoice(3, Copy("st06.taoji_homecoming.choice.cover", zh));
-                    KeepFocus(choiceButtons[0]);
+                    focusChoice = choiceButtons[0];
                     break;
 
                 case ST06HomecomingViewStep.PostResolution:
@@ -237,7 +257,7 @@ namespace Rpg.Runtime
                     ShowChoice(1, Copy("st06.taoji_homecoming.choice.supper", zh), active && !session.WelcomeDinnerHeld);
                     ShowChoice(2, Copy("st06.taoji_homecoming.choice.leave", zh), active);
                     if (active)
-                        KeepFocus(choiceButtons[2]);
+                        focusChoice = choiceButtons[2];
                     break;
 
                 case ST06HomecomingViewStep.Completed:
@@ -245,8 +265,33 @@ namespace Rpg.Runtime
                     body.text = Copy("st06.taoji_homecoming.stage.body", zh);
                     break;
             }
-            if (pager != null)
-                pager.Sync();
+            SyncPagerPreservingFinishedState(preserveFinishedPager: false);
+            if (focusChoice != null)
+                KeepFocus(focusChoice);
+        }
+
+        private void SyncPagerPreservingFinishedState(bool preserveFinishedPager)
+        {
+            if (pager == null)
+                return;
+            string passageKey = CurrentPassageKey();
+            bool restoreFinishedPager =
+                string.Equals(lastPagerPassageKey, passageKey, StringComparison.Ordinal) &&
+                (preserveFinishedPager || !pager.IsReading);
+            pager.Sync();
+            if (restoreFinishedPager && pager.IsReading)
+            {
+                restoringFinishedPager = true;
+                try
+                {
+                    pager.FinishAll();
+                }
+                finally
+                {
+                    restoringFinishedPager = false;
+                }
+            }
+            lastPagerPassageKey = passageKey;
         }
 
         // How the chair was settled with the old customer.
@@ -289,7 +334,6 @@ namespace Rpg.Runtime
         {
             if (pager != null)
             {
-                pager.Sync();
                 if (pager.IsReading && pager.NextButton.gameObject.activeInHierarchy)
                     choice = pager.NextButton;
             }
