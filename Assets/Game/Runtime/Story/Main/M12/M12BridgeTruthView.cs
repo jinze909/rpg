@@ -33,6 +33,9 @@ namespace Rpg.Runtime
         private bool submitting;
         private bool disposed;
         private RpgDialoguePager pager;
+        private string lastPagerPassageKey;
+        private string completedPassageKey;
+        private bool restoringFinishedPager;
         // Presentation only: whose words are on screen after a question.
         private M12StatementFlags lastStatement = M12StatementFlags.None;
         private bool lastWasLinSu;
@@ -131,8 +134,12 @@ namespace Rpg.Runtime
             // The heading names the place and turns to whoever speaks.
             pager = RpgDialoguePager.AttachScene(body, heading, null, () =>
             {
-                if (!disposed && !CanvasDestroyed())
+                if (!disposed && !restoringFinishedPager && !CanvasDestroyed())
+                {
+                    if (pager != null && !pager.IsReading)
+                        completedPassageKey = CurrentPassageKey();
                     Refresh();
+                }
             }, "Lu Jun", "陆钧", "Shen Li", "沈砾", "Aunt Jiang", "姜婶",
                 "Han Qiao", "韩峤", "Yi Lei", "伊蕾", "Lin Su", "林素");
             // Each spoken line gets its own page, so the nameplate turns
@@ -154,9 +161,26 @@ namespace Rpg.Runtime
             if (float.IsNaN(aspect) || float.IsInfinity(aspect) || aspect <= 0f)
                 return;
             RpgUiTheme.ApplyViewportAspectScale(panel, aspect);
+            bool sameRenderedPassage = lastPagerPassageKey != null &&
+                string.Equals(lastPagerPassageKey, CurrentPassageKey(), StringComparison.Ordinal);
+            bool wasFinishedBeforeLayout = sameRenderedPassage &&
+                pager != null &&
+                !pager.IsReading &&
+                string.Equals(completedPassageKey, CurrentPassageKey(), StringComparison.Ordinal);
             narrowViewport = aspect <= 0.60f;
             if (ApplyDisclosureLayout())
-                pager.Sync();
+            {
+                if (sameRenderedPassage)
+                {
+                    SyncPagerPreservingFinishedState(preserveFinishedPager: wasFinishedBeforeLayout);
+                    if (session.Phase != M12Phase.Completed && !submitting)
+                        FocusFirstInteractable();
+                }
+                else
+                {
+                    pager.Sync();
+                }
+            }
         }
 
         private bool ApplyDisclosureLayout()
@@ -216,9 +240,40 @@ namespace Rpg.Runtime
             label.fontSize = label.resizeTextMaxSize = size;
         }
 
+        private string CurrentPassageKey() =>
+            $"{session.Phase}:{session.ShenLiParticipating}:{session.LuReply}:{lastStatement}:{lastWasLinSu}:{m10HanExposedPublicly()}:{session.M03SecrecyPromised}:{session.YiLeiPresentWithAuthority}:{submitting}";
+
+        private void SyncPagerPreservingFinishedState(bool preserveFinishedPager)
+        {
+            if (pager == null)
+                return;
+            string passageKey = CurrentPassageKey();
+            bool samePassage = string.Equals(lastPagerPassageKey, passageKey, StringComparison.Ordinal);
+            if (!samePassage)
+                completedPassageKey = null;
+            bool explicitlyCompleted = string.Equals(completedPassageKey, passageKey, StringComparison.Ordinal);
+            bool restoreFinishedPager =
+                samePassage &&
+                (preserveFinishedPager || explicitlyCompleted);
+            pager.Sync();
+            if (restoreFinishedPager)
+            {
+                restoringFinishedPager = true;
+                try
+                {
+                    pager.FinishAll();
+                }
+                finally
+                {
+                    restoringFinishedPager = false;
+                }
+            }
+            lastPagerPassageKey = passageKey;
+        }
+
         public void Refresh()
         {
-            if (disposed || IsDestroyedExternally()) return;
+            if (disposed || restoringFinishedPager || IsDestroyedExternally()) return;
             ApplyDisclosureLayout();
 
             bool zh = RpgUiLocalization.Language == RpgUiLocalization.Chinese;
@@ -248,7 +303,6 @@ namespace Rpg.Runtime
                     ShowChoice(1, Copy("m12.bridge_truth.choice.took_road", zh));
                     if (session.M03PriorConfession)
                         ShowChoice(2, Copy("m12.bridge_truth.choice.said_last_time", zh));
-                    FocusFirstInteractable();
                     break;
 
                 case M12Phase.StakeholderStatements:
@@ -272,7 +326,6 @@ namespace Rpg.Runtime
                             (session.StatementsHeard & M12StatementFlags.ShenLiHeard) == 0);
 
                     ShowLinSuChoice(zh);
-                    FocusFirstInteractable();
                     break;
 
                 case M12Phase.TruthDisclosureChoice:
@@ -304,7 +357,6 @@ namespace Rpg.Runtime
                         !submitting);
                     ShowChoice(2, Copy("m12.bridge_truth.choice.seal", zh), !submitting);
                     ShowLinSuChoice(zh);
-                    if (!submitting) FocusFirstInteractable();
                     break;
 
                 case M12Phase.Completed:
@@ -312,8 +364,9 @@ namespace Rpg.Runtime
                     body.text = Copy("m12.bridge_truth.dawn.body", zh);
                     break;
             }
-            if (pager != null)
-                pager.Sync();
+            SyncPagerPreservingFinishedState(preserveFinishedPager: false);
+            if (session.Phase != M12Phase.Completed && !submitting)
+                FocusFirstInteractable();
         }
 
         // What Lu Jun says to your answer at the foot of the bell tower.
@@ -453,7 +506,6 @@ namespace Rpg.Runtime
         {
             if (pager == null)
                 return choice;
-            pager.Sync();
             return pager.IsReading && pager.NextButton != null &&
                 pager.NextButton.gameObject.activeInHierarchy ? pager.NextButton : choice;
         }
