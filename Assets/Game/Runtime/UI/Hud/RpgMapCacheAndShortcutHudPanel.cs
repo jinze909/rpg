@@ -27,6 +27,8 @@ namespace Rpg.Runtime
         private const float NarrowPortraitReferenceWidth = 1280f;
         private const float NarrowPortraitModalWidth = 1220f;
         private const float NarrowPortraitMaxModalHeight = 2800f;
+        // A stacked caption loses its rendered line box at the shorter end of portrait.
+        private const float MinStackedTabModalHeight = 2400f;
         private const float NarrowPortraitModalHeightFraction = 0.90f;
         private const float NarrowPortraitRowsAnchorMinY = 0.025f;
         private const float NarrowPortraitRowsAnchorMaxY = 0.695f;
@@ -213,8 +215,9 @@ namespace Rpg.Runtime
                 SetAnchors(_cachesTabButton.GetComponent<RectTransform>(), new Vector2(0.04f, 0.840f), new Vector2(0.49f, 0.895f));
                 SetAnchors(_shortcutsTabButton.GetComponent<RectTransform>(), new Vector2(0.51f, 0.840f), new Vector2(0.96f, 0.895f));
                 SetAnchors(_incompleteFilterButton.GetComponent<RectTransform>(), new Vector2(0.04f, 0.775f), new Vector2(0.96f, 0.830f));
-                ApplyTabCaptionLayout(_cachesTabText, _cachesTabCount, true);
-                ApplyTabCaptionLayout(_shortcutsTabText, _shortcutsTabCount, true);
+                bool inlineTabCounts = _modalRect.sizeDelta.y < MinStackedTabModalHeight;
+                ApplyTabCaptionLayout(_cachesTabText, _cachesTabCount, true, inlineTabCounts);
+                ApplyTabCaptionLayout(_shortcutsTabText, _shortcutsTabCount, true, inlineTabCounts);
                 if (_incompleteFilterText != null)
                 {
                     _incompleteFilterText.fontSize = 40;
@@ -688,15 +691,18 @@ namespace Rpg.Runtime
             return count;
         }
 
-        private static void ApplyTabCaptionLayout(Text caption, Text count, bool portrait)
+        private static void ApplyTabCaptionLayout(Text caption, Text count, bool portrait, bool inline = false)
         {
             if (caption != null)
             {
                 caption.fontSize = portrait ? 42 : 16;
                 SetAnchors(caption.rectTransform,
-                    portrait ? new Vector2(0.03f, 0.48f) : Vector2.zero,
-                    portrait ? new Vector2(0.97f, 0.97f) : Vector2.one);
+                    !portrait ? Vector2.zero : inline ? new Vector2(0.03f, 0.05f) : new Vector2(0.03f, 0.48f),
+                    !portrait ? Vector2.one : inline ? new Vector2(0.70f, 0.95f) : new Vector2(0.97f, 0.97f));
             }
+            SetAnchors(count.rectTransform,
+                inline ? new Vector2(0.73f, 0.05f) : new Vector2(0.03f, 0.04f),
+                inline ? new Vector2(0.97f, 0.95f) : new Vector2(0.97f, 0.46f));
             count.gameObject.SetActive(portrait);
         }
 

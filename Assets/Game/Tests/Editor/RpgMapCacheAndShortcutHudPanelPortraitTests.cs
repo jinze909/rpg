@@ -57,15 +57,23 @@ namespace Rpg.Tests.Editor
                     Canvas.ForceUpdateCanvases();
                     Assert.AreEqual(Mathf.Min(2800f, (1280f / shortAspect) * 0.90f), modal.sizeDelta.y, 0.5f);
                     AssertRowsFit(rows, 32);
-                    AssertTabCountFits(cachesTab, cachesCount, "0/12");
-                    AssertTabCountFits(shortcutsTab, shortcutsCount, "0/4");
-                    RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "map-cache-shortcut-portrait-short-caches-zh", 320, 568);
+                    AssertTabCountFits(cachesTab, cachesCount, "0/12", inline: true);
+                    AssertTabCountFits(shortcutsTab, shortcutsCount, "0/4", inline: true);
+                    CaptureAndCheckShortTabs(canvas, "map-cache-shortcut-portrait-short-caches-zh");
+                    Assert.IsTrue(panel.TrySelectTab(RpgMapCacheShortcutTab.Shortcuts));
+                    Canvas.ForceUpdateCanvases();
+                    Assert.Greater(panel.DisplayedRowCount, 0);
+                    CaptureAndCheckShortTabs(canvas, "map-cache-shortcut-portrait-short-shortcuts-zh");
 
                     const float phoneAspect = 390f / 844f;
                     panel.ApplyLayoutForViewportAspect(phoneAspect);
                     Canvas.ForceUpdateCanvases();
                     Assert.AreEqual(Mathf.Min(2800f, (1280f / phoneAspect) * 0.90f), modal.sizeDelta.y, 0.5f);
+                    Assert.IsTrue(panel.TrySelectTab(RpgMapCacheShortcutTab.HiddenCaches));
+                    Canvas.ForceUpdateCanvases();
                     AssertRowsFit(rows, 36);
+                    AssertTabCountFits(cachesTab, cachesCount, "0/12");
+                    AssertTabCountFits(shortcutsTab, shortcutsCount, "0/4");
 
                     panel.ApplyLayoutForViewportAspect(320f / 800f);
                     Assert.IsTrue(panel.TrySelectTab(RpgMapCacheShortcutTab.Shortcuts));
@@ -101,16 +109,63 @@ namespace Rpg.Tests.Editor
             }
         }
 
-        private static void AssertTabCountFits(RectTransform tab, Text count, string expected)
+        private static void AssertTabCountFits(RectTransform tab, Text count, string expected, bool inline = false)
         {
             var caption = tab.Find("Text").GetComponent<Text>();
             Assert.IsTrue(count.gameObject.activeInHierarchy);
             Assert.AreEqual(expected, count.text);
             Assert.IsFalse(count.raycastTarget);
-            Assert.Less(count.rectTransform.anchorMax.y, caption.rectTransform.anchorMin.y);
+            if (inline)
+                Assert.Less(caption.rectTransform.anchorMax.x, count.rectTransform.anchorMin.x);
+            else
+                Assert.Less(count.rectTransform.anchorMax.y, caption.rectTransform.anchorMin.y);
+            Assert.IsNotEmpty(caption.text);
+            Assert.LessOrEqual(caption.preferredWidth, caption.rectTransform.rect.width + 1f);
             Assert.LessOrEqual(count.preferredWidth, count.rectTransform.rect.width + 1f);
             Assert.LessOrEqual(count.preferredHeight, count.rectTransform.rect.height + 1f);
             Assert.LessOrEqual(caption.preferredHeight, caption.rectTransform.rect.height + 1f);
+        }
+
+        private static void CaptureAndCheckShortTabs(Canvas canvas, string stage)
+        {
+            RpgFrameCapture.CaptureOverlayCanvasAt(canvas, stage, 320, 568);
+            if (SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.Null)
+                return;
+            // Preferred height passed even when both visible captions disappeared.
+            // Assert visible pale label ink and separate golden progress ink in the
+            // actual one-to-one render, not in an enlarged canvas or a text model.
+            var texture = new Texture2D(2, 2, TextureFormat.RGB24, false);
+            try
+            {
+                Assert.IsTrue(texture.LoadImage(System.IO.File.ReadAllBytes(
+                    System.IO.Path.Combine("artifacts", "p0", "story", stage + ".png"))));
+                Assert.AreEqual(320, texture.width);
+                Assert.AreEqual(568, texture.height);
+                var pixels = texture.GetPixels32();
+                foreach (int left in new[] { 20, 163 })
+                {
+                    int captionInk = 0;
+                    int countInk = 0;
+                    for (int y = 85; y < 108; y++)
+                    for (int x = left + 4; x < left + 133; x++)
+                    {
+                        var ink = pixels[(567 - y) * 320 + x];
+                        if (x < left + 96 && ink.r >= 108 && ink.g >= 108 &&
+                            ink.b >= 108 && Mathf.Abs(ink.g - ink.b) <= 10 &&
+                            Mathf.Abs(ink.r - ink.g) <= 13)
+                            captionInk++;
+                        if (x >= left + 96 && ink.r >= 100 && ink.g >= 90 &&
+                            ink.r - ink.b >= 15 && ink.g - ink.b >= 8)
+                            countInk++;
+                    }
+                    Assert.GreaterOrEqual(captionInk, 35, "Visible caption in " + stage + " tab at " + left);
+                    Assert.GreaterOrEqual(countInk, 10, "Visible count in " + stage + " tab at " + left);
+                }
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(texture);
+            }
         }
 
         private static void AssertRowsFit(RectTransform rows, int expectedFontSize)

@@ -94,7 +94,10 @@ namespace Rpg.Runtime
 
                 RequireOpening();
                 var view = new RC01ChenYanView(parent, created,
-                    HandleOutcomeSubmitted, HandleDeferred);
+                    HandleOutcomeSubmitted, HandleDeferred,
+                    ReadRegistrationPrompt,
+                    RecordSelectedHouseholdConsent,
+                    RecordSelectedAuthorityApproval);
                 try
                 {
                     RequireOpening();
@@ -108,7 +111,10 @@ namespace Rpg.Runtime
                 session = created;
                 openedArrivalSequence = arrival;
                 activeView = view;
-                return true;
+                // Re-read after publication: resumed approvals use callbacks
+                // guarded by this live view and its original ferry arrival.
+                view.Refresh();
+                return !view.IsDisposed;
             }
             catch (AbandonedRosterException)
             {
@@ -153,6 +159,47 @@ namespace Rpg.Runtime
                 return true;
             });
             return applied && hasApprovals;
+        }
+
+        /// <summary>
+        /// Reads the next approval conversation only for the live ferry visit
+        /// and the same M05 arrival that opened this view.
+        /// </summary>
+        public bool TryGetRegistrationPrompt(out RC01RegistrationPrompt prompt)
+        {
+            prompt = RC01RegistrationPrompt.Unavailable;
+            RC01RegistrationPrompt observed = RC01RegistrationPrompt.Unavailable;
+            bool readPrompt = false;
+            bool applied = TryApplyCurrentRegistration((currentSession, read, write) =>
+            {
+                if (!currentSession.SelectedOutcome.HasValue)
+                    return false;
+                readPrompt = RC01ChenYanFacts.TryReadRegistrationPrompt(
+                    currentSession.SelectedOutcome.Value, read, out observed);
+                return readPrompt;
+            });
+            if (!applied || !readPrompt)
+                return false;
+            prompt = observed;
+            return true;
+        }
+
+        private RC01RegistrationPrompt ReadRegistrationPrompt() =>
+            TryGetRegistrationPrompt(out RC01RegistrationPrompt prompt)
+                ? prompt : RC01RegistrationPrompt.Unavailable;
+
+        private bool RecordSelectedHouseholdConsent(RC01Household household, bool agrees)
+        {
+            RC01ChenYanOutcome? outcome = session?.SelectedOutcome;
+            return outcome.HasValue &&
+                TryRecordHouseholdConsent(household, outcome.Value, agrees);
+        }
+
+        private bool RecordSelectedAuthorityApproval(RC01Registrar registrar)
+        {
+            RC01ChenYanOutcome? outcome = session?.SelectedOutcome;
+            return outcome.HasValue &&
+                TryRecordAuthorityApproval(outcome.Value, registrar);
         }
 
         private void HandleOutcomeSubmitted(RC01ChenYanOutcome outcome)

@@ -298,8 +298,6 @@ namespace Rpg.Tests.Editor
                 var ledger = entry.CommandHub.LedgerHost.ActiveView;
                 var writes = run.Writes;
                 int Read(string key) => run.Read(key);
-                RC01TestFacts.ApproveIdentityRegistration(
-                    Read, run.Write, RC01ChenYanOutcome.IssueNewReturneeName, RC01Registrar.YiLei);
                 writes.Clear();
                 ledger.DepartureButton.onClick.Invoke();
                 yield return null;
@@ -353,6 +351,63 @@ namespace Rpg.Tests.Editor
                 RpgFrameCapture.CaptureOverlayCanvasAt(storyCanvas,
                     "campaign-rc01-chen-yan-consent-zh", 960, 540);
                 ReadThenChoose(view, view.ConfirmChenYanButton);
+                Assert.That(view.Session.Stage, Is.EqualTo(RC01InvestigationStage.AwaitingRegistration));
+                Assert.That(view.CurrentRegistrationPrompt, Is.EqualTo(RC01RegistrationPrompt.LinSuConsent));
+                Assert.That(Read(RC01ChenYanFacts.ConfirmedKey), Is.Zero);
+                Assert.That(Read(RC01ChenYanFacts.LinSuNewNameConsentKey), Is.Zero);
+                view.Pager.FinishAll();
+                Assert.That(view.Body.text, Does.Contain("林素"));
+                RpgFrameCapture.CaptureOverlayCanvasAt(storyCanvas,
+                    "campaign-rc01-registration-lin-su-zh", 960, 540);
+                ReadThenChoose(view, view.RegistrationAgreeButton);
+
+                Assert.That(view.CurrentRegistrationPrompt, Is.EqualTo(RC01RegistrationPrompt.QiuniangConsent));
+                Assert.That(Read(RC01ChenYanFacts.LinSuNewNameConsentKey), Is.EqualTo(1));
+                Assert.That(Read(RC01ChenYanFacts.QiuniangNewNameConsentKey), Is.Zero);
+                Assert.That(Read(RC01ChenYanFacts.ConfirmedKey), Is.Zero);
+                view.Pager.FinishAll();
+                Assert.That(view.Body.text, Does.Contain("秋娘"));
+                RpgFrameCapture.CaptureOverlayCanvasAt(storyCanvas,
+                    "campaign-rc01-registration-qiuniang-zh", 960, 540);
+                ReadThenChoose(view, view.RegistrationAgreeButton);
+
+                Assert.That(view.CurrentRegistrationPrompt, Is.EqualTo(RC01RegistrationPrompt.AuthorityApproval));
+                Assert.That(Read(RC01ChenYanFacts.QiuniangNewNameConsentKey), Is.EqualTo(1));
+                Assert.That(Read(RC01ChenYanFacts.AuthorityNewNameApprovalKey), Is.Zero);
+                Assert.That(Read(RC01ChenYanFacts.ConfirmedKey), Is.Zero);
+                foreach (var locale in new[] { RpgUiLocalization.Chinese, RpgUiLocalization.English })
+                {
+                    RpgUiLocalization.SetLanguage(locale);
+                    string lang = locale == RpgUiLocalization.Chinese ? "zh" : "en";
+                    foreach (int height in new[] { 800, 568 })
+                    {
+                        hud.LayoutCaseForViewportAspect(view, 320f / height);
+                        hud.WorldCamera.Render();
+                        view.Pager.FinishAll();
+                        Assert.That(view.Pager.FullText, Does.Contain(lang == "zh" ? "伊蕾" : "Yi Lei"));
+                        Assert.That(view.Pager.PageText.fontSize, Is.EqualTo(38));
+                        var button = view.RegistrarYiLeiButton;
+                        Assert.That(button.isActiveAndEnabled && button.IsInteractable(), Is.True);
+                        Assert.That(((RectTransform)button.transform).rect.height * 320f / 960f,
+                            Is.GreaterThanOrEqualTo(44f));
+                        var label = button.GetComponentInChildren<Text>(true);
+                        Assert.That(label.resizeTextForBestFit, Is.False);
+                        Assert.That(label.preferredWidth, Is.LessThanOrEqualTo(label.rectTransform.rect.width));
+                        string width = height == 800 ? "portrait" : "short";
+                        RpgFrameCapture.CaptureOverlayCanvasAt(storyCanvas,
+                            $"campaign-rc01-registration-authority-{width}-{lang}", 320, height);
+                    }
+                }
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                hud.LayoutCaseForViewportAspect(view, 16f / 9f);
+                Assert.That(view.Pager.PageText.fontSize, Is.EqualTo(15));
+                hud.WorldCamera.Render();
+                ReadThenChoose(view, view.RegistrarYiLeiButton);
+                Assert.That(view.CurrentRegistrationPrompt, Is.EqualTo(RC01RegistrationPrompt.Approved));
+                Assert.That(Read(RC01ChenYanFacts.AuthorityNewNameApprovalKey), Is.EqualTo((int)RC01Registrar.YiLei));
+                Assert.That(Read(RC01ChenYanFacts.ConfirmedKey), Is.Zero,
+                    "The registrar's approval is not the roster commit.");
+                ReadThenChoose(view, view.RecheckRegistrationButton);
                 Assert.That(view.IsDisposed, Is.False, "The farewell must be readable after commit.");
                 Assert.That(RC01ChenYanFacts.TryRead(Read, out RC01ChenYanRecord? result), Is.True);
                 Assert.That(result.HasValue, Is.True);
@@ -373,6 +428,8 @@ namespace Rpg.Tests.Editor
                 {
                     RC01ChenYanFacts.PendingCluesMaskKey, RC01ChenYanFacts.PendingTalkOrderKey,
                     RC01ChenYanFacts.PendingOutcomeKey, RC01ChenYanFacts.ChenYanNewNameConsentKey,
+                    RC01ChenYanFacts.LinSuNewNameConsentKey, RC01ChenYanFacts.QiuniangNewNameConsentKey,
+                    RC01ChenYanFacts.AuthorityNewNameApprovalKey,
                     RC01ChenYanFacts.ApprovalSignatureKey, RC01ChenYanFacts.PendingSignatureKey,
                     RC01ChenYanFacts.CluesMaskKey, RC01ChenYanFacts.TalkOrderKey,
                     RC01ChenYanFacts.OutcomeKey,
