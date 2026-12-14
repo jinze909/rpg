@@ -194,57 +194,57 @@ namespace Rpg.Runtime
                 paper.sizeDelta = new Vector2(920f, portrait ? 1580f : 515f);
 
             SetRect(heading.rectTransform, 0f, portrait ? 700f : 214f, 840f, portrait ? 120f : 42f);
-            SetType(heading, portrait ? 32 : 24, !portrait);
+            SetType(heading, portrait ? 40 : 24, !portrait);
 
             SetRect(instructions.rectTransform, 0f, portrait ? 524f : 163f, 840f, portrait ? 200f : 52f);
-            SetType(instructions, portrait ? 27 : 16, !portrait);
+            SetType(instructions, portrait ? 35 : 16, !portrait);
 
             SetRect(crewLabel.rectTransform, portrait ? 0f : -285f, portrait ? 368f : 91f,
                 portrait ? 840f : 310f, portrait ? 68f : 38f);
-            SetType(crewLabel, portrait ? 28 : 18, !portrait);
+            SetType(crewLabel, portrait ? 34 : 18, !portrait);
             SetRect(crewValue.rectTransform, portrait ? -260f : -20f, portrait ? 286f : 91f,
                 portrait ? 320f : 110f, portrait ? 76f : 38f);
-            SetType(crewValue, portrait ? 32 : 20, !portrait);
+            SetType(crewValue, portrait ? 36 : 20, !portrait);
             SetRect((RectTransform)crewMinus.transform, portrait ? 80f : 100f, portrait ? 279f : 91f,
                 portrait ? 150f : 52f, portrait ? 90f : 40f);
-            SetType(crewMinusLabel, portrait ? 32 : 20, !portrait);
+            SetType(crewMinusLabel, portrait ? 36 : 20, !portrait);
             SetRect((RectTransform)crewPlus.transform, portrait ? 270f : 160f, portrait ? 279f : 91f,
                 portrait ? 150f : 52f, portrait ? 90f : 40f);
-            SetType(crewPlusLabel, portrait ? 32 : 20, !portrait);
+            SetType(crewPlusLabel, portrait ? 36 : 20, !portrait);
 
             SetRect(tenderLabel.rectTransform, portrait ? 0f : -285f, portrait ? 194f : 31f,
                 portrait ? 840f : 310f, portrait ? 68f : 38f);
-            SetType(tenderLabel, portrait ? 28 : 18, !portrait);
+            SetType(tenderLabel, portrait ? 34 : 18, !portrait);
             SetRect((RectTransform)tenderButton.transform, portrait ? 0f : 145f, portrait ? 112f : 31f,
                 portrait ? 840f : 220f, portrait ? 76f : 40f);
-            SetType(tenderButtonLabel, portrait ? 28 : 16, !portrait);
+            SetType(tenderButtonLabel, portrait ? 34 : 16, !portrait);
 
             SetRect(receiverLabel.rectTransform, portrait ? 0f : -285f, portrait ? 20f : -29f,
                 portrait ? 840f : 310f, portrait ? 68f : 38f);
-            SetType(receiverLabel, portrait ? 28 : 18, !portrait);
+            SetType(receiverLabel, portrait ? 34 : 18, !portrait);
             SetRect((RectTransform)receiverButton.transform, portrait ? 0f : 145f, portrait ? -62f : -29f,
                 portrait ? 840f : 220f, portrait ? 76f : 40f);
-            SetType(receiverButtonLabel, portrait ? 28 : 16, !portrait);
+            SetType(receiverButtonLabel, portrait ? 34 : 16, !portrait);
 
             SetRect(berthLabel.rectTransform, portrait ? 0f : -285f, portrait ? -154f : -89f,
                 portrait ? 840f : 310f, portrait ? 68f : 38f);
-            SetType(berthLabel, portrait ? 28 : 18, !portrait);
+            SetType(berthLabel, portrait ? 34 : 18, !portrait);
             SetRect(berthValue.rectTransform, portrait ? -260f : -20f, portrait ? -236f : -89f,
                 portrait ? 320f : 110f, portrait ? 76f : 38f);
-            SetType(berthValue, portrait ? 32 : 20, !portrait);
+            SetType(berthValue, portrait ? 36 : 20, !portrait);
             SetRect((RectTransform)berthMinus.transform, portrait ? 80f : 100f, portrait ? -243f : -89f,
                 portrait ? 150f : 52f, portrait ? 90f : 40f);
-            SetType(berthMinusLabel, portrait ? 32 : 20, !portrait);
+            SetType(berthMinusLabel, portrait ? 36 : 20, !portrait);
             SetRect((RectTransform)berthPlus.transform, portrait ? 270f : 160f, portrait ? -243f : -89f,
                 portrait ? 150f : 52f, portrait ? 90f : 40f);
-            SetType(berthPlusLabel, portrait ? 32 : 20, !portrait);
+            SetType(berthPlusLabel, portrait ? 36 : 20, !portrait);
 
             SetRect(status.rectTransform, 0f, portrait ? -400f : -145f, 840f, portrait ? 200f : 34f);
-            SetType(status, portrait ? 27 : 15, !portrait);
+            SetType(status, portrait ? 33 : 15, !portrait);
 
             SetRect((RectTransform)confirmButton.transform, 0f, portrait ? -600f : -207f,
                 portrait ? 840f : 300f, portrait ? 88f : 44f);
-            SetType(confirmLabel, portrait ? 30 : 18, !portrait);
+            SetType(confirmLabel, portrait ? 36 : 18, !portrait);
         }
 
         private static void SetRect(RectTransform rect, float x, float y, float width, float height)
