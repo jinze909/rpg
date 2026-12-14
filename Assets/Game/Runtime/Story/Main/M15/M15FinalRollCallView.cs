@@ -225,12 +225,14 @@ namespace Rpg.Runtime
             bool backStep = portrait && (step == M15RollCallViewStep.SelectIdentityResponse ||
                 step == M15RollCallViewStep.SelectSteleInscription);
             float headingY = heading.rectTransform.anchoredPosition.y;
-            heading.rectTransform.anchoredPosition = new Vector2(backStep ? -156f : portrait ? -140f : -127f, headingY);
-            heading.rectTransform.sizeDelta = new Vector2(backStep ? 530f : portrait ? 562f : 588f, portrait ? 56f : 28f);
+            // Give the 30 pt back action 318 units of text width while
+            // preserving both outer edges and the gap to the heading.
+            heading.rectTransform.anchoredPosition = new Vector2(backStep ? -168f : portrait ? -140f : -127f, headingY);
+            heading.rectTransform.sizeDelta = new Vector2(backStep ? 506f : portrait ? 562f : 588f, portrait ? 56f : 28f);
 
             RectTransform previous = (RectTransform)previousButton.transform;
-            previous.anchoredPosition = new Vector2(backStep ? 268f : portrait ? 290f : 306f, headingY);
-            previous.sizeDelta = new Vector2(backStep ? 306f : portrait ? 262f : 230f, portrait ? 56f : 30f);
+            previous.anchoredPosition = new Vector2(backStep ? 256f : portrait ? 290f : 306f, headingY);
+            previous.sizeDelta = new Vector2(backStep ? 330f : portrait ? 262f : 230f, portrait ? 56f : 30f);
             previousLabel.fontSize = previousLabel.resizeTextMaxSize = backStep
                 ? (step == M15RollCallViewStep.SelectSteleInscription ? 30 : 28)
                 : portrait ? 24 : 14;

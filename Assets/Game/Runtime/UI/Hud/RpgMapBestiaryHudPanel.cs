@@ -352,7 +352,7 @@ namespace Rpg.Runtime
             _emptyText.gameObject.SetActive(visibleDossiers.Count == 0);
 
             // Reserve full lines for long Chinese weakness hints in both legacy and narrow-portrait layouts.
-            float rowHeight = _isNarrowPortraitLayout ? 172f : 64f;
+            float rowHeight = _isNarrowPortraitLayout ? 172f : 82f;
             float spacing = _isNarrowPortraitLayout ? 14f : 4f;
             for (int i = 0; i < visibleDossiers.Count; i++)
             {
@@ -473,10 +473,10 @@ namespace Rpg.Runtime
             rowImage.color = new Color(0.13f, 0.14f, 0.18f, 0.88f);
             rowImage.raycastTarget = false;
 
-            Vector2 titleAnchorMin = _isNarrowPortraitLayout ? new Vector2(0.025f, 0.54f) : new Vector2(0.02f, 0.54f);
+            Vector2 titleAnchorMin = _isNarrowPortraitLayout ? new Vector2(0.025f, 0.54f) : new Vector2(0.02f, 0.63f);
             Vector2 titleAnchorMax = _isNarrowPortraitLayout ? new Vector2(0.73f, 0.96f) : new Vector2(0.78f, 0.96f);
             Vector2 detailAnchorMin = _isNarrowPortraitLayout ? new Vector2(0.025f, 0.04f) : new Vector2(0.02f, 0.04f);
-            Vector2 detailAnchorMax = _isNarrowPortraitLayout ? new Vector2(0.73f, 0.50f) : new Vector2(0.78f, 0.50f);
+            Vector2 detailAnchorMax = _isNarrowPortraitLayout ? new Vector2(0.73f, 0.50f) : new Vector2(0.78f, 0.60f);
             int titleFontSize = _isNarrowPortraitLayout ? 32 : 18;
             int detailFontSize = _isNarrowPortraitLayout ? 24 : 16;
 
@@ -495,7 +495,12 @@ namespace Rpg.Runtime
                 detailAnchorMin, detailAnchorMax,
                 _font, detailFontSize, TextAnchor.MiddleLeft,
                 RpgUiTheme.CardInkColor);
-            detailText.text = detail;
+            // Keep the supply count and map coordinates on one line below
+            // the weakness. Portrait already wraps into its taller row.
+            int divider = detail.IndexOf('｜');
+            detailText.text = !_isNarrowPortraitLayout && divider > 0
+                ? detail.Substring(0, divider) + "\n" + detail.Substring(divider + 1)
+                : detail;
 
             Vector2 btnAnchorMin = _isNarrowPortraitLayout ? new Vector2(0.75f, 0.1f) : new Vector2(0.80f, 0.10f);
             Vector2 btnAnchorMax = _isNarrowPortraitLayout ? new Vector2(0.975f, 0.90f) : new Vector2(0.98f, 0.90f);
