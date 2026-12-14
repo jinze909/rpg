@@ -142,6 +142,14 @@ M10_JINGWAN_FRAMES = tuple(
     ("m10-rc02-desk-zh-960x540.png", 960, 540),
 )
 CAMPAIGN_MAP_FRAMES = CAMPAIGN_MAP_FRAMES + M10_JINGWAN_FRAMES
+# M00 pause: M00MemorialSquareTests. The custom pause card on a phone held
+# upright (320x800 captured as its 960x2400 logical canvas) in Chinese and
+# English, and the unchanged 16:9 card.
+M00_PAUSE_FRAMES = (
+    ("m00-pause-phone-zh.png", 960, 2400),
+    ("m00-pause-phone-en.png", 960, 2400),
+    ("m00-memorial-square-pause.png", 960, 540),
+)
 PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
 
 
@@ -1114,6 +1122,8 @@ def collect(mode):
         # M08LinchaoNightTownLoopTests captures these.
         errors.extend(validate_m08_night_town_frames(evidence))
         errors.extend(validate_sized_story_frames(evidence, CAMPAIGN_MAP_FRAMES, "Campaign map"))
+        # M00MemorialSquareTests captures these.
+        errors.extend(validate_sized_story_frames(evidence, M00_PAUSE_FRAMES, "M00 pause"))
 
     errors.extend(unity_result_errors(evidence / "editmode-results.xml", expected_tests))
 

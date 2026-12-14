@@ -71,6 +71,7 @@ namespace Rpg.Runtime
         private Image choicePanel;
         private Action onExit;
         private Image pauseOverlay;
+        private RectTransform pauseCard;
         private Text pauseHeading;
         private Text pauseMessage;
         private Button pauseResume;
@@ -618,6 +619,9 @@ namespace Rpg.Runtime
                     phone ? NarrowPortraitChoice(aspect, 0, 1).center : RpgUiTheme.ChoicePosition(0, 1);
             if (choicePanel != null)
                 FitChoiceColumn(shownChoiceRows);
+            // The pause card is on the canvas, not the scaled view: it is
+            // laid out in canvas units here and keeps the confirm state.
+            ApplyPauseLayout();
         }
 
         private static void SetBordered(Image border, Vector2 center, Vector2 inner)
@@ -746,6 +750,71 @@ namespace Rpg.Runtime
             Rect top = NarrowPortraitChoice(aspect, 0, rows);
             Rect bottom = NarrowPortraitChoice(aspect, rows - 1, rows);
             return Rect.MinMaxRect(top.xMin - 12f, bottom.yMin - 12f, top.xMax + 12f, top.yMax + 12f);
+        }
+
+        /// <summary>
+        /// The pause card on one screen shape, in canvas units from the
+        /// screen centre (the card is centred, so also from its own centre).
+        /// Rows lists the visible rows top to bottom: Continue, Sound, Text
+        /// speed and Return, or Cancel and Confirm return while confirming.
+        /// </summary>
+        public struct PauseLayout
+        {
+            public bool Phone;
+            public Rect Card, Heading, Message;
+            public Rect[] Rows;
+            public int HeadingSize, MessageSize, RowTextSize;
+        }
+
+        // At 320x800 the canvas is 960x2400, so 132 units are 44 real
+        // pixels: each row is a full thumb-height touch target.
+        public static readonly Vector2 PhonePauseRowSize = new Vector2(700f, 134f);
+        public const float PhonePauseRowGap = 18f;
+        public const float PhonePauseCardWidth = 820f;
+
+        /// <summary>
+        /// The pause card for a screen shape. A phone held upright
+        /// (NarrowPortrait) gets M00's phone type and full-height rows; any
+        /// other shape gets the 480x388 card used on 16:9.
+        /// </summary>
+        public static PauseLayout NarrowPortraitPause(float aspect, bool confirming = false)
+        {
+            int count = confirming ? 2 : 4;
+            var layout = new PauseLayout { Rows = new Rect[count] };
+            if (!NarrowPortrait(aspect))
+            {
+                layout.Card = Centered(Vector2.zero, new Vector2(480f, 388f));
+                layout.Heading = Centered(new Vector2(0f, 124f), new Vector2(426f, 42f));
+                layout.Message = Centered(new Vector2(0f, 70f), new Vector2(426f, 46f));
+                float[] ys = confirming ? new[] { 3f, -57f } : new[] { 3f, -52f, -107f, -162f };
+                for (int i = 0; i < count; i++)
+                    layout.Rows[i] = Centered(new Vector2(0f, ys[i]), new Vector2(326f, 46f));
+                layout.HeadingSize = 29;
+                layout.MessageSize = 19;
+                layout.RowTextSize = 21;
+                return layout;
+            }
+
+            const float pad = 44f, headingHeight = 64f, headingGap = 12f;
+            const float messageHeight = 100f, messageGap = 36f;
+            float rows = count * PhonePauseRowSize.y + (count - 1) * PhonePauseRowGap;
+            float height = 2f * pad + headingHeight + headingGap + messageHeight + messageGap + rows;
+            float top = 0.5f * height;
+            float textWidth = PhonePauseCardWidth - 60f;
+            layout.Phone = true;
+            layout.Card = Centered(Vector2.zero, new Vector2(PhonePauseCardWidth, height));
+            layout.Heading = Centered(new Vector2(0f, top - pad - 0.5f * headingHeight),
+                new Vector2(textWidth, headingHeight));
+            layout.Message = Centered(new Vector2(0f, top - pad - headingHeight - headingGap - 0.5f * messageHeight),
+                new Vector2(textWidth, messageHeight));
+            float firstRowTop = top - pad - headingHeight - headingGap - messageHeight - messageGap;
+            for (int i = 0; i < count; i++)
+                layout.Rows[i] = Centered(new Vector2(0f, firstRowTop - 0.5f * PhonePauseRowSize.y -
+                    i * (PhonePauseRowSize.y + PhonePauseRowGap)), PhonePauseRowSize);
+            layout.HeadingSize = NarrowPortraitTitleSize;
+            layout.MessageSize = NarrowPortraitTextSize;
+            layout.RowTextSize = NarrowPortraitTextSize;
+            return layout;
         }
 
         // Top edge of the story box (its border) on a phone: the box keeps
@@ -1091,8 +1160,9 @@ namespace Rpg.Runtime
             pauseOverlay.rectTransform.offsetMin = Vector2.zero;
             pauseOverlay.rectTransform.offsetMax = Vector2.zero;
             pauseOverlay.raycastTarget = true;
-            Transform panel = Panel(pauseOverlay.transform, "M00 pause card", Vector2.zero,
-                new Vector2(480f, 388f), RpgUiTheme.DialogueBoxColor).transform;
+            pauseCard = Panel(pauseOverlay.transform, "M00 pause card", Vector2.zero,
+                new Vector2(480f, 388f), RpgUiTheme.DialogueBoxColor).rectTransform;
+            Transform panel = pauseCard;
 
             pauseHeading = Label(panel, "", 29, RpgUiTheme.NameplateTextColor,
                 new Vector2(0f, 124f), new Vector2(426f, 42f));
@@ -1115,6 +1185,48 @@ namespace Rpg.Runtime
             BindPauseButton(pauseTextSpeed, CyclePauseTextSpeed);
             BindPauseButton(pauseExit, ReturnFromPause);
             RpgLiveUiArtSkinOverhaul.SkinHierarchy(panel);
+            // Built on first open: a phone held upright gets its layout now,
+            // not at the next rotation.
+            ApplyPauseLayout();
+        }
+
+        // The card and its rows for the current screen shape and state.
+        // Sound and Text speed keep their places while hidden for the
+        // exit confirmation.
+        private void ApplyPauseLayout()
+        {
+            if (pauseCard == null)
+                return;
+            bool phone = phoneAspect > 0f;
+            float aspect = phone ? phoneAspect : 16f / 9f;
+            PauseLayout layout = NarrowPortraitPause(aspect, exitConfirmArmed);
+            PauseLayout full = exitConfirmArmed ? NarrowPortraitPause(aspect, false) : layout;
+            pauseCard.anchoredPosition = layout.Card.center;
+            pauseCard.sizeDelta = layout.Card.size;
+            Place(pauseHeading, layout.Heading.center - layout.Card.center, layout.Heading.size,
+                layout.HeadingSize, phone);
+            Place(pauseMessage, layout.Message.center - layout.Card.center, layout.Message.size,
+                layout.MessageSize, phone);
+            PlacePauseRow(pauseResume, layout.Rows[0], layout, phone);
+            PlacePauseRow(pauseAudio, full.Rows[1], layout, phone);
+            PlacePauseRow(pauseTextSpeed, full.Rows[2], layout, phone);
+            PlacePauseRow(pauseExit, layout.Rows[layout.Rows.Length - 1], layout, phone);
+        }
+
+        private static void PlacePauseRow(Button button, Rect row, PauseLayout layout, bool phone)
+        {
+            if (button == null)
+                return;
+            var rect = (RectTransform)button.transform;
+            rect.anchoredPosition = row.center - layout.Card.center;
+            rect.sizeDelta = row.size;
+            Text caption = button.GetComponentInChildren<Text>(true);
+            if (caption == null)
+                return;
+            caption.fontSize = layout.RowTextSize;
+            caption.resizeTextMaxSize = layout.RowTextSize;
+            // RpgUiTheme.CreateLabel's landscape minimum is 10.
+            caption.resizeTextMinSize = phone ? layout.RowTextSize - 6 : 10;
         }
 
         private void BindPauseButton(Button button, UnityEngine.Events.UnityAction action)
@@ -1171,8 +1283,7 @@ namespace Rpg.Runtime
                 RpgUiLocalization.Language == RpgUiLocalization.Chinese);
             pauseAudio.gameObject.SetActive(!exitConfirmArmed);
             pauseTextSpeed.gameObject.SetActive(!exitConfirmArmed);
-            ((RectTransform)pauseExit.transform).anchoredPosition =
-                new Vector2(0f, exitConfirmArmed ? -57f : -162f);
+            ApplyPauseLayout();
             LinkPauseButtons(pauseResume, pauseExit, exitConfirmArmed ? pauseExit : pauseAudio);
             LinkPauseButtons(pauseAudio, pauseResume, pauseTextSpeed);
             LinkPauseButtons(pauseTextSpeed, pauseAudio, pauseExit);

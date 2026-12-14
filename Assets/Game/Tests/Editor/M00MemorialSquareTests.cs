@@ -141,6 +141,9 @@ namespace Rpg.Tests.Editor
                 Assert.That(memorial.Phase, Is.Zero, "Changing sound cannot advance the story.");
                 RpgFrameCapture.CaptureStoryCanvas(squareCanvas, "m00-memorial-square-pause");
                 RpgFrameCapture.CaptureStoryCanvasAt(squareCanvas, "m00-memorial-square-pause-21x9", 1260, 540);
+                // Turning the phone while paused re-lays the card and keeps
+                // the selected row.
+                AssertPauseSurvivesTurns(memorial, audio.gameObject, false);
 
                 returnToTitle.onClick.Invoke();
                 Assert.That(entry.MemorialSquareOpen, Is.True, "The first Return only asks for confirmation.");
@@ -155,6 +158,7 @@ namespace Rpg.Tests.Editor
                 Assert.That(entry.MemorialSquareOpen, Is.True, "Same-frame Submit must not also confirm.");
                 Assert.That(resume.GetComponentInChildren<Text>().text, Is.EqualTo("Cancel"));
                 RpgFrameCapture.CaptureStoryCanvas(squareCanvas, "m00-memorial-square-pause-exit-cancel");
+                AssertPauseSurvivesTurns(memorial, resume.gameObject, true);
                 resume.onClick.Invoke();
                 Assert.That(resume.gameObject.activeInHierarchy, Is.True, "Cancel must retain the pause overlay.");
                 Assert.That(audio.gameObject.activeInHierarchy, Is.True);
@@ -986,6 +990,303 @@ namespace Rpg.Tests.Editor
                 "Five 30pt lines of narration fit at " + aspect);
         }
 
+        // ------------------------------------------------ pause on a phone
+        private const float PhoneAspect = 320f / 800f;
+
+        // At 320x800 (canvas 960x2400) 132 units are 44 real pixels.
+        [Test]
+        public void PhonePauseRowsAreThumbHeightAndApart()
+        {
+            Assert.That(132f * 320f / RpgUiTheme.LogicalCanvasSize(PhoneAspect).x, Is.GreaterThanOrEqualTo(44f));
+            foreach (float aspect in new[] { PhoneAspect, 9f / 16f })
+            foreach (bool confirming in new[] { false, true })
+            {
+                string at = aspect + (confirming ? " confirming" : "");
+                M00MemorialSquare.PauseLayout layout = M00MemorialSquare.NarrowPortraitPause(aspect, confirming);
+                Assert.That(layout.Phone, Is.True, at);
+                Assert.That(layout.Rows, Has.Length.EqualTo(confirming ? 2 : 4), at);
+                Vector2 half = 0.5f * RpgUiTheme.LogicalCanvasSize(aspect);
+                Rect card = layout.Card;
+                Assert.That(Mathf.Min(card.xMin + half.x, half.x - card.xMax, card.yMin + half.y, half.y - card.yMax),
+                    Is.GreaterThanOrEqualTo(24f), "The card keeps 24 units from every screen edge at " + at);
+                for (int i = 0; i < layout.Rows.Length; i++)
+                {
+                    Assert.That(layout.Rows[i].height, Is.GreaterThanOrEqualTo(132f), "Row " + i + " at " + at);
+                    if (i > 0)
+                        Assert.That(layout.Rows[i - 1].yMin - layout.Rows[i].yMax, Is.GreaterThanOrEqualTo(12f),
+                            "Rows " + (i - 1) + " and " + i + " keep apart at " + at);
+                }
+                Rect[] parts = new[] { layout.Heading, layout.Message }.Concat(layout.Rows).ToArray();
+                for (int i = 0; i < parts.Length; i++)
+                {
+                    Assert.That(Inside(card, parts[i]), Is.True, "Part " + i + " inside the card at " + at);
+                    for (int j = i + 1; j < parts.Length; j++)
+                        Assert.That(parts[i].Overlaps(parts[j]), Is.False, "Parts " + i + "/" + j + " at " + at);
+                }
+                Assert.That(layout.Heading.yMin, Is.GreaterThanOrEqualTo(layout.Message.yMax));
+                Assert.That(layout.Message.yMin, Is.GreaterThanOrEqualTo(layout.Rows[0].yMax));
+                Assert.That(layout.HeadingSize, Is.EqualTo(M00MemorialSquare.NarrowPortraitTitleSize));
+                Assert.That(Mathf.Min(layout.MessageSize, layout.RowTextSize),
+                    Is.GreaterThanOrEqualTo(M00MemorialSquare.NarrowPortraitTextSize));
+            }
+            // 16:9 (and every shape wider than a phone) keeps today's card.
+            M00MemorialSquare.PauseLayout landscape = M00MemorialSquare.NarrowPortraitPause(16f / 9f);
+            Assert.That(landscape.Phone, Is.False);
+            Assert.That(landscape.Card.size, Is.EqualTo(new Vector2(480f, 388f)));
+        }
+
+        private static RectTransform PauseShield(M00MemorialSquare memorial)
+        {
+            var canvas = memorial.GetComponentsInChildren<Canvas>(true)
+                .Single(candidate => candidate.gameObject.name == "M00 memorial square canvas");
+            var shield = canvas.transform.Find("M00 pause menu") as RectTransform;
+            Assert.That(shield, Is.Not.Null, "The pause is open.");
+            Assert.That(shield.gameObject.activeInHierarchy, Is.True);
+            return shield;
+        }
+
+        private static Button PauseRow(RectTransform card, string name) =>
+            card.GetComponentsInChildren<Button>(true).Single(button => button.gameObject.name == name);
+
+        // The pause card at 16:9 is exactly the card shipped before phones
+        // got their own: 480x388, 326x46 rows, 29/19/21pt.
+        private static void AssertLandscapePauseUnchanged(M00MemorialSquare memorial)
+        {
+            memorial.LayoutForViewportAspect(16f / 9f);
+            var card = (RectTransform)PauseShield(memorial).Find("M00 pause card");
+            Assert.That(card.sizeDelta, Is.EqualTo(new Vector2(480f, 388f)));
+            Assert.That(card.anchoredPosition, Is.EqualTo(Vector2.zero));
+            Text[] copy = card.Cast<Transform>().Select(child => child.GetComponent<Text>())
+                .Where(text => text != null).ToArray();
+            Assert.That(copy, Has.Length.EqualTo(2), "A heading and a message.");
+            Assert.That(copy[0].fontSize, Is.EqualTo(29));
+            Assert.That(copy[0].rectTransform.anchoredPosition, Is.EqualTo(new Vector2(0f, 124f)));
+            Assert.That(copy[0].rectTransform.sizeDelta, Is.EqualTo(new Vector2(426f, 42f)));
+            Assert.That(copy[1].fontSize, Is.EqualTo(19));
+            Assert.That(copy[1].rectTransform.anchoredPosition, Is.EqualTo(new Vector2(0f, 70f)));
+            Assert.That(copy[1].rectTransform.sizeDelta, Is.EqualTo(new Vector2(426f, 46f)));
+            Button exit = PauseRow(card, "M00 pause return");
+            bool confirming = !PauseRow(card, "M00 pause audio").gameObject.activeSelf;
+            var rows = new[]
+            {
+                (Name: "M00 pause resume", Y: 3f), (Name: "M00 pause audio", Y: -52f),
+                (Name: "M00 pause text speed", Y: -107f), (Name: "M00 pause return", Y: confirming ? -57f : -162f),
+            };
+            foreach (var row in rows)
+            {
+                Button button = PauseRow(card, row.Name);
+                var rect = (RectTransform)button.transform;
+                Assert.That(rect.sizeDelta, Is.EqualTo(new Vector2(326f, 46f)), row.Name);
+                Assert.That(rect.anchoredPosition, Is.EqualTo(new Vector2(0f, row.Y)), row.Name);
+                Assert.That(button.GetComponentInChildren<Text>(true).fontSize, Is.EqualTo(21), row.Name);
+            }
+            Assert.That(exit.gameObject.activeSelf, Is.True);
+        }
+
+        // The open pause card on a phone held upright, as laid out now
+        // (the caller lays it out; the first open must not need a turn).
+        private static void AssertPhonePause(M00MemorialSquare memorial, float aspect)
+        {
+            Assert.That(M00MemorialSquare.NarrowPortrait(aspect), Is.True, aspect.ToString());
+            RectTransform shield = PauseShield(memorial);
+            Assert.That(shield.childCount, Is.EqualTo(1), "Only the card stands on the shield.");
+            var card = (RectTransform)shield.Find("M00 pause card");
+            bool confirming = !PauseRow(card, "M00 pause audio").gameObject.activeSelf;
+            Assert.That(PauseRow(card, "M00 pause text speed").gameObject.activeSelf, Is.EqualTo(!confirming));
+            M00MemorialSquare.PauseLayout layout = M00MemorialSquare.NarrowPortraitPause(aspect, confirming);
+            Assert.That(card.sizeDelta, Is.EqualTo(layout.Card.size), "The card has its phone size.");
+            Assert.That(card.anchoredPosition, Is.EqualTo(layout.Card.center));
+            Rect cardRect = new Rect(-0.5f * card.sizeDelta, card.sizeDelta);
+
+            // Rows: thumb height, apart, in order, inside the card.
+            string[] names = confirming
+                ? new[] { "M00 pause resume", "M00 pause return" }
+                : new[] { "M00 pause resume", "M00 pause audio", "M00 pause text speed", "M00 pause return" };
+            Rect[] rows = names.Select(name => OwnRect((RectTransform)PauseRow(card, name).transform)).ToArray();
+            for (int i = 0; i < rows.Length; i++)
+            {
+                Assert.That(rows[i].height, Is.GreaterThanOrEqualTo(132f), names[i]);
+                if (i > 0)
+                    Assert.That(rows[i - 1].yMin - rows[i].yMax, Is.GreaterThanOrEqualTo(12f), names[i]);
+            }
+
+            Text[] copy = card.Cast<Transform>().Select(child => child.GetComponent<Text>())
+                .Where(text => text != null).ToArray();
+            Assert.That(copy, Has.Length.EqualTo(2), "A heading and a message.");
+            Text heading = copy[0], message = copy[1];
+            Rect[] parts = new[] { OwnRect(heading.rectTransform), OwnRect(message.rectTransform) }
+                .Concat(rows).ToArray();
+            for (int i = 0; i < parts.Length; i++)
+            for (int j = i + 1; j < parts.Length; j++)
+                Assert.That(parts[i].Overlaps(parts[j]), Is.False, "Pause parts " + i + "/" + j + " overlap.");
+
+            // Nothing but the shield reaches outside the card.
+            foreach (RectTransform child in card.GetComponentsInChildren<RectTransform>())
+            {
+                if (child == card)
+                    continue;
+                Bounds b = RectTransformUtility.CalculateRelativeRectTransformBounds(card, child);
+                Assert.That(Inside(cardRect, Rect.MinMaxRect(b.min.x, b.min.y, b.max.x, b.max.y)), Is.True,
+                    child.name + " stays inside the pause card.");
+            }
+            Vector2 half = 0.5f * RpgUiTheme.LogicalCanvasSize(aspect);
+            Rect onScreen = new Rect(cardRect.position + card.anchoredPosition, cardRect.size);
+            Assert.That(Mathf.Min(onScreen.xMin + half.x, half.x - onScreen.xMax,
+                onScreen.yMin + half.y, half.y - onScreen.yMax), Is.GreaterThanOrEqualTo(24f));
+
+            // M00's phone type, fully shown.
+            Canvas.ForceUpdateCanvases();
+            Text[] texts = card.GetComponentsInChildren<Text>().ToArray();
+            Assert.That(heading.fontSize, Is.EqualTo(M00MemorialSquare.NarrowPortraitTitleSize));
+            Assert.That(texts.Count(text => text.fontSize == M00MemorialSquare.NarrowPortraitTitleSize),
+                Is.EqualTo(1), "One heading.");
+            Assert.That(heading.text, Is.Not.Empty);
+            Assert.That(heading.text, Is.Not.EqualTo(message.text), "The heading does not repeat the message.");
+            foreach (Text text in texts)
+            {
+                Assert.That(text.text, Is.Not.Empty, text.transform.parent.name);
+                Assert.That(text.text, Does.Not.Contain("m00.memorial."), "Raw key: " + text.text);
+                if (text != heading)
+                    Assert.That(text.fontSize, Is.GreaterThanOrEqualTo(M00MemorialSquare.NarrowPortraitTextSize),
+                        text.text);
+                Assert.That(text.resizeTextForBestFit ? text.resizeTextMinSize : text.fontSize,
+                    Is.GreaterThanOrEqualTo(24), "Best fit keeps phone type: " + text.text);
+                TextGenerator actual = text.cachedTextGenerator;
+                TextGenerationSettings settings = text.GetGenerationSettings(text.rectTransform.rect.size);
+                float scale = settings.scaleFactor > 0f ? settings.scaleFactor : 1f;
+                int used = text.resizeTextForBestFit ? actual.fontSizeUsedForBestFit : Mathf.RoundToInt(text.fontSize * scale);
+                Assert.That(used / scale, Is.GreaterThanOrEqualTo(text.resizeTextMinSize - 1f),
+                    "Drawn at phone size: " + text.text);
+                settings.resizeTextForBestFit = false;
+                settings.fontSize = text.resizeTextForBestFit ? Mathf.RoundToInt(used / scale) : text.fontSize;
+                settings.verticalOverflow = VerticalWrapMode.Overflow;
+                var unclipped = new TextGenerator();
+                Assert.That(unclipped.Populate(text.text, settings), Is.True, text.text);
+                Assert.That(actual.characterCountVisible, Is.GreaterThan(0), text.text);
+                Assert.That(actual.characterCountVisible, Is.EqualTo(unclipped.characterCountVisible),
+                    "Every character shows: " + text.text);
+            }
+        }
+
+        // 16:9 -> phone -> 16:9 -> phone while paused: the card follows each
+        // turn, the selected row stays selected and confirming keeps Sound
+        // and Text speed hidden.
+        private static void AssertPauseSurvivesTurns(M00MemorialSquare memorial, GameObject selected, bool confirming)
+        {
+            Assert.That(EventSystem.current.currentSelectedGameObject, Is.SameAs(selected));
+            AssertLandscapePauseUnchanged(memorial);
+            foreach (float aspect in new[] { 16f / 9f, PhoneAspect, 16f / 9f, PhoneAspect })
+            {
+                memorial.LayoutForViewportAspect(aspect);
+                if (M00MemorialSquare.NarrowPortrait(aspect))
+                    AssertPhonePause(memorial, aspect);
+                else
+                    AssertLandscapePauseUnchanged(memorial);
+                var card = (RectTransform)PauseShield(memorial).Find("M00 pause card");
+                Assert.That(PauseRow(card, "M00 pause audio").gameObject.activeSelf, Is.EqualTo(!confirming));
+                Assert.That(PauseRow(card, "M00 pause text speed").gameObject.activeSelf, Is.EqualTo(!confirming));
+                Assert.That(EventSystem.current.currentSelectedGameObject, Is.SameAs(selected),
+                    "A turn keeps the selected row at " + aspect);
+            }
+            memorial.LayoutForViewportAspect(9f / 16f);
+            AssertPhonePause(memorial, 9f / 16f);
+            AssertLandscapePauseUnchanged(memorial);
+            memorial.LayoutForViewportAspect((float)Mathf.Max(1, Screen.width) / Mathf.Max(1, Screen.height));
+        }
+
+        // The first pause in a freshly opened M00 on a phone held upright:
+        // the lazily built card is laid out at once, Continue (Esc, B, a tap)
+        // resumes and gives focus back, navigation is unchanged, and Return
+        // only confirms on a later frame. The editor screen keeps its own
+        // shape, so the phone layout is applied again before each check.
+        private static IEnumerator ExercisePhonePause(M00MemorialSquare memorial, RpgTitleEntrance entrance,
+            InputTestFixture input, Keyboard keys, Gamepad gamepad, string language, bool leaveByReturn)
+        {
+            var canvas = memorial.GetComponentsInChildren<Canvas>(true)
+                .Single(candidate => candidate.gameObject.name == "M00 memorial square canvas");
+            Assert.That(canvas.transform.Find("M00 pause menu"), Is.Null, "The pause card is built on first open.");
+            GameObject focus = EventSystem.current != null ? EventSystem.current.currentSelectedGameObject : null;
+            MethodInfo openPause = typeof(M00MemorialSquare).GetMethod("OpenPause",
+                BindingFlags.Instance | BindingFlags.NonPublic);
+            Assert.That(openPause, Is.Not.Null);
+            memorial.LayoutForViewportAspect(PhoneAspect);
+            openPause.Invoke(memorial, null);
+            AssertPhonePause(memorial, PhoneAspect);
+            RectTransform card = (RectTransform)PauseShield(memorial).Find("M00 pause card");
+            Button resume = PauseRow(card, "M00 pause resume");
+            Button audio = PauseRow(card, "M00 pause audio");
+            Button textSpeed = PauseRow(card, "M00 pause text speed");
+            Button exit = PauseRow(card, "M00 pause return");
+            Assert.That(EventSystem.current.currentSelectedGameObject, Is.SameAs(resume.gameObject));
+            Text heading = card.Cast<Transform>().Select(child => child.GetComponent<Text>()).First(text => text != null);
+            if (language == "zh")
+                Assert.That(heading.text, Does.Match("[\\u4e00-\\u9fff]"), "The Chinese capture shows Chinese.");
+            RpgFrameCapture.CaptureStoryCanvasAt(canvas, "m00-pause-phone-" + language, 960, 2400);
+            AssertLandscapePauseUnchanged(memorial);
+            memorial.LayoutForViewportAspect(PhoneAspect);
+            AssertPhonePause(memorial, PhoneAspect);
+
+            Assert.That(resume.navigation.selectOnDown, Is.SameAs(audio));
+            Assert.That(audio.navigation.selectOnDown, Is.SameAs(textSpeed));
+            Assert.That(textSpeed.navigation.selectOnDown, Is.SameAs(exit));
+            Assert.That(exit.navigation.selectOnDown, Is.SameAs(resume));
+            Assert.That(resume.navigation.selectOnUp, Is.SameAs(exit));
+
+            // Continue by Esc, by B and by a tap: each resumes and gives
+            // focus back to what had it before the pause.
+            GameObject expectedFocus = focus != null && focus.activeInHierarchy ? focus : null;
+            for (int way = 0; way < 3; way++)
+            {
+                yield return null;
+                memorial.LayoutForViewportAspect(PhoneAspect);
+                AssertPhonePause(memorial, PhoneAspect);
+                if (way == 0)
+                {
+                    input.Press(keys.escapeKey);
+                    yield return null;
+                    input.Release(keys.escapeKey);
+                }
+                else if (way == 1)
+                {
+                    input.Press(gamepad.buttonEast);
+                    yield return null;
+                    input.Release(gamepad.buttonEast);
+                }
+                else
+                {
+                    resume.onClick.Invoke();
+                }
+                yield return null;
+                Assert.That(resume.gameObject.activeInHierarchy, Is.False, "Continue resumes (" + way + ").");
+                Assert.That(RpgInputAdapter.IsGameplayContextActive, Is.True);
+                Assert.That(EventSystem.current.currentSelectedGameObject, Is.SameAs(expectedFocus),
+                    "Continue gives focus back (" + way + ").");
+                input.Press(keys.escapeKey);
+                yield return null;
+                input.Release(keys.escapeKey);
+                yield return null;
+                Assert.That(resume.gameObject.activeInHierarchy, Is.True, "Esc pauses again (" + way + ").");
+            }
+            memorial.LayoutForViewportAspect(PhoneAspect);
+            AssertPhonePause(memorial, PhoneAspect);
+            if (!leaveByReturn)
+                yield break;
+
+            exit.onClick.Invoke();
+            Assert.That(entrance.MemorialSquareOpen, Is.True, "The first Return only asks for confirmation.");
+            Assert.That(audio.gameObject.activeInHierarchy || textSpeed.gameObject.activeInHierarchy, Is.False);
+            Assert.That(EventSystem.current.currentSelectedGameObject, Is.SameAs(resume.gameObject));
+            Assert.That(resume.navigation.selectOnDown, Is.SameAs(exit));
+            AssertPhonePause(memorial, PhoneAspect);
+            exit.onClick.Invoke();
+            Assert.That(entrance.MemorialSquareOpen, Is.True, "Same-frame Submit must not also confirm.");
+            yield return null;
+            memorial.LayoutForViewportAspect(PhoneAspect);
+            AssertPhonePause(memorial, PhoneAspect);
+            exit.onClick.Invoke();
+            Assert.That(entrance.MemorialSquareOpen, Is.False, "Return confirms on a later frame.");
+        }
+
         // Between M00 and M01, and between M01 and the dock, the player walks
         // through the real town. Knocking works only at the target door.
         private static IEnumerator WalkThroughLinchaoAndKnock(M00MemorialSquare memorial,
@@ -1449,7 +1750,8 @@ namespace Rpg.Tests.Editor
                 input = new InputTestFixture();
                 input.Setup();
                 inputReady = true;
-                InputSystem.AddDevice<Keyboard>();
+                Keyboard keys = InputSystem.AddDevice<Keyboard>();
+                Gamepad gamepad = InputSystem.AddDevice<Gamepad>();
                 EditorSceneManager.LoadSceneInPlayMode(
                     "Assets/Game/Scenes/Bootstrap.unity",
                     new LoadSceneParameters(LoadSceneMode.Single));
@@ -1509,9 +1811,14 @@ namespace Rpg.Tests.Editor
                     yield return null;
                     CaptureObjectivePlateAtScreenCorner(memorial,
                         languages[i] == RpgUiLocalization.Chinese ? "zh" : "en");
+                    // The first pause on a phone held upright, in this
+                    // language; the English pass leaves M00 by its Return.
+                    bool leaveByReturn = i < languages.Length - 1;
+                    yield return ExercisePhonePause(memorial, entrance, input, keys, gamepad,
+                        languages[i] == RpgUiLocalization.Chinese ? "zh" : "en", leaveByReturn);
                     if (i == languages.Length - 1)
                         break;
-                    memorial.Close();
+                    Assert.That(entrance.MemorialSquareOpen, Is.False, "Confirmed Return leaves M00.");
                     yield return null;
                     yield return null;
                     Assert.That(entrance.MemorialSquareOpen, Is.False);
