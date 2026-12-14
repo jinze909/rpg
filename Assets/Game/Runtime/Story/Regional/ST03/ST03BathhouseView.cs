@@ -147,7 +147,7 @@ namespace Rpg.Runtime
             bool portrait = aspect <= 0.60f;
             if (portraitLayout == portrait)
                 return;
-            bool preserveFinishedPager = lastPagerPassageKey != null &&
+            bool wasFinishedBeforeLayout = lastPagerPassageKey != null &&
                 pager != null &&
                 string.Equals(lastPagerPassageKey, CurrentPassageKey(), StringComparison.Ordinal) &&
                 !pager.IsReading;
@@ -186,12 +186,20 @@ namespace Rpg.Runtime
             nextLabel.rectTransform.offsetMin = portrait ? new Vector2(6f, 1f) : new Vector2(8f, 2f);
             nextLabel.rectTransform.offsetMax = portrait ? new Vector2(-6f, -1f) : new Vector2(-8f, -2f);
             pager.ReserveNextControlFooter = portrait;
-            SyncPagerPreservingFinishedState(preserveFinishedPager);
-            if (preserveFinishedPager &&
-                session.Phase != ST03BathhousePhase.Completed &&
-                !(session.Phase == ST03BathhousePhase.CompareOperatingPlans && submitting))
+            if (lastPagerPassageKey != null)
             {
-                FocusFirstInteractable();
+                bool preserveFinishedPager = wasFinishedBeforeLayout && !pager.HasMorePages;
+                SyncPagerPreservingFinishedState(preserveFinishedPager);
+                if (preserveFinishedPager &&
+                    session.Phase != ST03BathhousePhase.Completed &&
+                    !(session.Phase == ST03BathhousePhase.CompareOperatingPlans && submitting))
+                {
+                    FocusFirstInteractable();
+                }
+            }
+            else
+            {
+                pager.Sync();
             }
         }
 
