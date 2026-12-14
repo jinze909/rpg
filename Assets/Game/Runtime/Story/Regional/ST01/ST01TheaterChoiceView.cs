@@ -154,7 +154,10 @@ namespace Rpg.Runtime
             nextLabel.rectTransform.offsetMax = portrait ? new Vector2(-6f, -1f) : new Vector2(-8f, -2f);
             pager.Sync();
             if (keepFinished)
+            {
                 pager.FinishAll();
+                pager.RevealPage();
+            }
         }
 
         private static string Copy(string key, bool chinese) =>
@@ -207,7 +210,10 @@ namespace Rpg.Runtime
             {
                 pager.Sync();
                 if (keepFinished)
+                {
                     pager.FinishAll();
+                    pager.RevealPage();
+                }
             }
             initialized = true;
             for (int i = 0; i < buttons.Length; i++)

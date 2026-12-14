@@ -118,6 +118,7 @@ namespace Rpg.Tests.Editor
                 {
                     Assert.That(view.Pager.IsReading, Is.True, "Choice view opens on page 1 before reading finishes.");
                     view.Pager.FinishAll();
+                    view.Pager.RevealPage();
 
                     var sizes = new[] { new Vector2Int(960, 540), new Vector2Int(320, 800) };
                     foreach (string lang in new[] { RpgUiLocalization.Chinese, RpgUiLocalization.English })
@@ -131,6 +132,8 @@ namespace Rpg.Tests.Editor
 
                             Assert.That(view.Pager.IsReading, Is.False,
                                 context + " must stay on the final choice page after language/aspect changes.");
+                            Assert.That(view.Pager.ChoiceAlpha, Is.EqualTo(1f).Within(0.001f),
+                                context + " choices must stay at full opacity after language/aspect changes.");
                             Assert.That(view.Pager.NextButton.gameObject.activeInHierarchy, Is.False,
                                 context + " next button must remain hidden on the final choice page.");
 
@@ -157,23 +160,28 @@ namespace Rpg.Tests.Editor
                                     Is.GreaterThan(0f).And.LessThanOrEqualTo(buttonRect.height + 0.5f),
                                     context + " label " + i + " height must fit its button.");
 
-                                TextGenerator actual = label.cachedTextGenerator;
+                                TextGenerationSettings actualSettings = label.GetGenerationSettings(labelRect.size);
+                                var actual = new TextGenerator();
+                                Assert.That(actual.Populate(label.text, actualSettings), Is.True,
+                                    context + " label " + i + " failed to populate.");
                                 Assert.That(actual.characterCountVisible, Is.GreaterThan(0),
                                     context + " label " + i + " must render visible characters.");
-                                TextGenerationSettings settings = label.GetGenerationSettings(labelRect.size);
+
+                                TextGenerationSettings settings = actualSettings;
                                 if (label.resizeTextForBestFit && actual.fontSizeUsedForBestFit > 0)
                                 {
                                     settings.resizeTextForBestFit = false;
-                                    settings.fontSize = actual.fontSizeUsedForBestFit;
+                                    settings.fontSize = Mathf.RoundToInt(
+                                        actual.fontSizeUsedForBestFit / Mathf.Max(0.0001f, settings.scaleFactor));
                                 }
                                 settings.verticalOverflow = VerticalWrapMode.Overflow;
                                 var unclipped = new TextGenerator();
                                 Assert.That(unclipped.Populate(label.text, settings), Is.True,
-                                    context + " label " + i + " failed to populate.");
+                                    context + " label " + i + " failed to populate unclipped.");
                                 Assert.That(actual.characterCountVisible, Is.EqualTo(unclipped.characterCountVisible),
                                     context + " label " + i + " is clipped.");
                                 float renderedHeight = unclipped.GetPreferredHeight(label.text, settings) /
-                                    Mathf.Max(label.pixelsPerUnit, 1f);
+                                    Mathf.Max(0.0001f, settings.scaleFactor);
                                 Assert.That(renderedHeight, Is.LessThanOrEqualTo(labelRect.height + 1f),
                                     context + " label " + i + " height overflows its bounds.");
                             }
