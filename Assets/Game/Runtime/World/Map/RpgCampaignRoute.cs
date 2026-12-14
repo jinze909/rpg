@@ -28,6 +28,7 @@ namespace Rpg.Runtime
         // in for Liu Ling, Liu Man and A Shao until they have their own.
         private RpgMapActorVisualBinder liuLing, liuMan, aShao;
         private readonly RpgCampaignPlace place;
+        private readonly RpgMapTriggerAnchor[] routeAnchors;
         private readonly List<RpgMapActorVisualBinder> figures = new List<RpgMapActorVisualBinder>();
         private readonly List<(RpgMapActorVisualBinder Actor, Func<bool> Shown)> comings =
             new List<(RpgMapActorVisualBinder, Func<bool>)>();
@@ -64,11 +65,12 @@ namespace Rpg.Runtime
         {
             this.leave = leave;
             this.place = place ?? RpgCampaignPlace.WhiteReed;
+            routeAnchors = this.place.Stops ?? Array.Empty<RpgMapTriggerAnchor>();
             openedFrame = Time.frameCount;
             int width = this.place.Width, height = this.place.Height;
             walker = new RpgLargeMapExplorerController(width, height,
                 new Bounds(new Vector3(width / 2f, height / 2f), new Vector3(width, height, 1)),
-                this.place.Start, Walkable, null, this.place.Stops, 6f);
+                this.place.Start, Walkable, null, routeAnchors, 6f);
             if (savedTile > 0 && savedTile <= width * height)
                 walker.TryPlaceAtWalkableTile(new Vector2Int((savedTile - 1) % width, (savedTile - 1) / width));
 
@@ -157,16 +159,21 @@ namespace Rpg.Runtime
         {
             if (string.IsNullOrEmpty(triggerId)) throw new ArgumentNullException(nameof(triggerId));
             if (string.IsNullOrEmpty(labelKey)) throw new ArgumentNullException(nameof(labelKey));
+            if (!Array.Exists(routeAnchors, anchor =>
+                    string.Equals(anchor.Id, triggerId, StringComparison.Ordinal)))
+                throw new ArgumentException($"Stop '{triggerId}' has no anchor in '{place.WorldName}'.", nameof(triggerId));
             if (stops.Exists(stop => stop.TriggerId == triggerId))
                 throw new InvalidOperationException("Stop already bound: " + triggerId);
+            if (available == null) throw new ArgumentNullException(nameof(available));
+            if (open == null) throw new ArgumentNullException(nameof(open));
             if (stops.Count == 0)
                 Hud.InvestigateButton.onClick.AddListener(Investigate);
             stops.Add(new Stop
             {
                 TriggerId = triggerId,
                 LabelKey = labelKey,
-                Available = available ?? throw new ArgumentNullException(nameof(available)),
-                Open = open ?? throw new ArgumentNullException(nameof(open))
+                Available = available,
+                Open = open
             });
             RefreshStop();
         }
