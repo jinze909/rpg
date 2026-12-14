@@ -90,6 +90,10 @@ namespace Rpg.Runtime
         public const float DefaultFastTravelOverheadTiles = 16f;
         public const float DefaultDangerProximityTiles = 48f;
 
+        // Route and beacon summaries are the Chinese (*Zh) channel; they read
+        // the zh-Hans Rpg UI table whatever the current UI language.
+        private static string Zh(string key) => RpgUiLocalization.Get(key, RpgUiLocalization.Chinese);
+
         public static RpgMapBeaconNetworkSummary BuildBeaconNetworkSummary(
             RpgWorldMapId mapId,
             RpgMapExplorationTracker tracker)
@@ -97,14 +101,14 @@ namespace Rpg.Runtime
             if (!Enum.IsDefined(typeof(RpgWorldMapId), mapId))
             {
                 return new RpgMapBeaconNetworkSummary(
-                    mapId, 0, 0, 0, 0f, "【传送烽火】未知大区");
+                    mapId, 0, 0, 0, 0f, Zh("map.fast_travel.beacons.unknown_region"));
             }
 
             // A tracker from another region cannot establish this region's
             // discovery state. Do not advertise all beacons as undiscovered.
             if (tracker != null && tracker.MapId != mapId)
                 return new RpgMapBeaconNetworkSummary(
-                    mapId, 0, 0, 0, 0f, "【传送烽火】区域探索状态不匹配，暂不可用");
+                    mapId, 0, 0, 0, 0f, Zh("map.fast_travel.beacons.tracker_mismatch"));
 
             IReadOnlyList<RpgMapLandmarkMarker> markers = RpgWorldLandmarkCatalog.GetMarkers(mapId);
             int total = 0;
@@ -127,9 +131,9 @@ namespace Rpg.Runtime
             int undiscovered = Math.Max(0, total - discovered);
             float ratio = total > 0 ? (float)discovered / total : 0f;
             string summaryZh = (total > 0 && discovered >= total)
-                ? "【传送烽火】全境 " + total + " 处烽火已全部点亮"
-                : "【传送烽火】已点亮 " + discovered + "/" + total + " 处（" +
-                  Mathf.RoundToInt(ratio * 100f) + "%）";
+                ? string.Format(Zh("map.fast_travel.beacons.all_lit"), total)
+                : string.Format(Zh("map.fast_travel.beacons.lit"), discovered, total,
+                  Mathf.RoundToInt(ratio * 100f));
 
             return new RpgMapBeaconNetworkSummary(
                 mapId, discovered, total, undiscovered, ratio, summaryZh);
@@ -173,13 +177,13 @@ namespace Rpg.Runtime
             {
                 return new RpgMapRoutePlan(
                     mapId, destinationTile, 0f, false, string.Empty, string.Empty,
-                    default, 0f, 0f, 0f, 0f, false, "路线暂不可用：区域、当前位置或目的地无效");
+                    default, 0f, 0f, 0f, 0f, false, Zh("map.fast_travel.route.unavailable_position"));
             }
 
             if (tracker != null && tracker.MapId != mapId)
                 return new RpgMapRoutePlan(
                     mapId, destinationTile, 0f, false, string.Empty, string.Empty,
-                    default, 0f, 0f, 0f, 0f, false, "路线暂不可用：区域探索状态不匹配");
+                    default, 0f, 0f, 0f, 0f, false, Zh("map.fast_travel.route.unavailable_tracker"));
 
             Vector2 safePlayer = playerTile;
             Vector2 destCenter = new Vector2(destinationTile.x + 0.5f, destinationTile.y + 0.5f);
@@ -250,21 +254,21 @@ namespace Rpg.Runtime
             string summary;
             if (recommendFastTravel)
             {
-                summary = "建议传送至【" + bestBeaconTitle + "】再步行 " + walkTilesCeil +
-                          " 格（节省 " + savedTilesRound + " 格，约 " + walkSecCeil + " 秒）";
+                summary = string.Format(Zh("map.fast_travel.route.recommend_beacon"),
+                    bestBeaconTitle, walkTilesCeil, savedTilesRound, walkSecCeil);
             }
             else if (fastTravelLockedByEncounter)
             {
-                summary = "遭遇战进行中，传送暂不可用；脱战后步行约 " + walkTilesCeil + " 格（" + walkSecCeil + " 秒）";
+                summary = string.Format(Zh("map.fast_travel.route.encounter_locked"), walkTilesCeil, walkSecCeil);
             }
             else
             {
-                summary = "直行更近（" + walkTilesCeil + " 格，约 " + walkSecCeil + " 秒）";
+                summary = string.Format(Zh("map.fast_travel.route.walk_closer"), walkTilesCeil, walkSecCeil);
             }
 
             if (crossesDanger)
             {
-                summary += " · 途经危险区";
+                summary = string.Format(Zh("map.fast_travel.route.crosses_danger"), summary);
             }
 
             return new RpgMapRoutePlan(

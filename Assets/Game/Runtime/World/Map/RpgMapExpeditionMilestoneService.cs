@@ -205,6 +205,9 @@ namespace Rpg.Runtime
                 RpgMapMilestoneMetric.SwornFactions, 4, 300)
         };
 
+        // The summary is the service's Chinese record; read zh-Hans whatever the language.
+        private static string CopyZh(string key) => RpgUiLocalization.Get(key, RpgUiLocalization.Chinese);
+
         private readonly Func<string, int> _getInt;
         private readonly Action<string, int> _setInt;
         private readonly Action<RpgMapExpeditionMilestoneDef> _onMilestoneUnlocked;
@@ -452,18 +455,18 @@ namespace Rpg.Runtime
             string summary;
             if (claimableCount > 0)
             {
-                summary = "【远征里程碑】已领 " + claimedCount + "/" + statuses.Count +
-                          "｜待领 " + claimableCount + " 项（+" + unclaimedSilver + " 盐银）";
+                summary = string.Format(CopyZh("map.expedition.milestones.summary_claimable"),
+                    claimedCount, statuses.Count, claimableCount, unclaimedSilver);
             }
             else if (hasNext)
             {
-                summary = "【远征里程碑】已领 " + claimedCount + "/" + statuses.Count +
-                          "｜最近目标「" + bestNext.Definition.TitleZh + "」" +
-                          bestNext.CurrentCount + "/" + bestNext.Definition.TargetCount;
+                summary = string.Format(CopyZh("map.expedition.milestones.summary_next"),
+                    claimedCount, statuses.Count, bestNext.Definition.TitleZh,
+                    bestNext.CurrentCount, bestNext.Definition.TargetCount);
             }
             else
             {
-                summary = "【远征里程碑】已全数达成（" + claimedCount + "/" + statuses.Count + "）";
+                summary = string.Format(CopyZh("map.expedition.milestones.summary_done"), claimedCount, statuses.Count);
             }
 
             return new RpgMapMilestoneSummary(

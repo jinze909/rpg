@@ -96,7 +96,8 @@ namespace Rpg.Tests.Editor
                 });
 
                 Assert.That(view.Summary.text, Does.Contain("Crew arrived: 3"));
-                Assert.That(view.Summary.text, Does.Contain("Usable rescue berths now: 10"));
+                Assert.That(view.Summary.text, Does.Contain("Player-vessel berths: 10"));
+                Assert.That(view.Summary.text, Does.Contain("Outer-harbor receiver berths: 0"));
                 Assert.That(M05LandingFacts.TryRead(read, out M05LandingReport? before), Is.True);
                 Assert.That(before, Is.Null);
 
@@ -138,7 +139,7 @@ namespace Rpg.Tests.Editor
                 view = new M05LandingCheckView(root.transform,
                     new M05LandingReport(2, 0, false, false), _ => { });
                 Assert.That(view.Summary.text, Does.Contain("实到船员：2"));
-                Assert.That(view.Summary.text, Does.Contain("当前可用接应舱位：0"));
+                Assert.That(view.Summary.text, Does.Contain("当前可用舱位：0"));
                 Assert.That(view.Summary.text, Does.Contain("尚未到达"));
             }
             finally
@@ -168,7 +169,8 @@ namespace Rpg.Tests.Editor
                 Assert.That(view.ConfirmButton.name, Is.EqualTo("M05 landing confirm"));
 
                 RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
-                Assert.That(view.Summary.text, Does.Contain("当前可用接应舱位：8"));
+                Assert.That(view.Summary.text, Does.Contain("本船可用舱位：8"));
+                Assert.That(view.Summary.text, Does.Contain("外港接应船可用舱位：0"));
                 foreach (float aspect in new[] { 9f / 16f, 16f / 9f, 32f / 9f })
                     Assert.DoesNotThrow(() => view.LayoutForViewportAspect(aspect));
                 Assert.That(view.ConfirmButton.interactable, Is.True);

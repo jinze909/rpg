@@ -241,6 +241,9 @@ namespace Rpg.Runtime
     /// </summary>
     public sealed class RpgMapDistrictProgressTracker
     {
+        // SummaryZh is the preview's Chinese record; read zh-Hans whatever the language.
+        private static string CopyZh(string key) => RpgUiLocalization.Get(key, RpgUiLocalization.Chinese);
+
         private readonly RpgWorldMapId _mapId;
         private readonly int _chunksWide;
         private readonly int _chunksHigh;
@@ -515,17 +518,17 @@ namespace Rpg.Runtime
             string summaryZh;
             if (claimedCount >= _milestones.Length)
             {
-                summaryZh = "【堪舆里程碑】已领 " + claimedCount + "/" + _milestones.Length + " · 本境堪舆里程碑已全部结清";
+                summaryZh = string.Format(CopyZh("map.district.milestones.summary_done"), claimedCount, _milestones.Length);
             }
             else if (claimableCount > 0)
             {
-                summaryZh = "【堪舆里程碑】已领 " + claimedCount + "/" + _milestones.Length +
-                            " · 可领 " + claimableCount + " 项（+" + claimableSilver + " 盐银）· 剩余总赏 " + remainingSilver + " 盐银";
+                summaryZh = string.Format(CopyZh("map.district.milestones.summary_claimable"), claimedCount,
+                    _milestones.Length, claimableCount, claimableSilver, remainingSilver);
             }
             else
             {
-                summaryZh = "【堪舆里程碑】已领 " + claimedCount + "/" + _milestones.Length +
-                            " · 下一阶 " + nextThreshold + "%（当前 " + clamped + "%）· 剩余总赏 " + remainingSilver + " 盐银";
+                summaryZh = string.Format(CopyZh("map.district.milestones.summary_next"), claimedCount,
+                    _milestones.Length, nextThreshold, clamped, remainingSilver);
             }
 
             return new RpgMapCartographyProgressPreview(

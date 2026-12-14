@@ -158,6 +158,12 @@ namespace Rpg.Tests.Editor
             Assert.That(session.TryTalkToLinSu(), Is.True);
             Assert.That(session.TryTalkToQiuniang(), Is.True);
             Assert.That(session.TrySelectOutcome(RC01ChenYanOutcome.RestoreLivingName), Is.True);
+            Assert.That(session.TryRecordHouseholdConsent(
+                RC01Household.LinSu, RC01ChenYanOutcome.RestoreLivingName, true, read, write), Is.False,
+                "Household answers cannot precede Chen Yan's own consent.");
+            Assert.That(session.TryRecordHouseholdConsent(
+                RC01Household.LinSu, RC01ChenYanOutcome.IssueNewReturneeName, true, read, write), Is.False,
+                "A household cannot answer for a different pending outcome.");
 
             Assert.That(session.TrySettleRosterEntry(
                 RC01ChenYanOutcome.RestoreLivingName, read, write), Is.False);
@@ -168,15 +174,18 @@ namespace Rpg.Tests.Editor
             Assert.That(read(RC01ChenYanFacts.OutcomeKey), Is.Zero);
             Assert.That(read(RC01ChenYanFacts.ConfirmedKey), Is.Zero);
 
-            Assert.That(RC01ChenYanFacts.TryRecordHouseholdConsent(
+            Assert.That(session.HasRequiredRegistrationApprovals(read), Is.False);
+            Assert.That(session.TryRecordHouseholdConsent(
                 RC01Household.LinSu, RC01ChenYanOutcome.RestoreLivingName, true, read, write), Is.True);
-            Assert.That(RC01ChenYanFacts.TryRecordAuthorityApproval(
+            Assert.That(session.HasRequiredRegistrationApprovals(read), Is.False);
+            Assert.That(session.TryRecordAuthorityApproval(
                 RC01ChenYanOutcome.RestoreLivingName, RC01Registrar.HanQiao, read, write), Is.False,
                 "The registrar cannot approve before Qiuniang has independently agreed.");
-            Assert.That(RC01ChenYanFacts.TryRecordHouseholdConsent(
+            Assert.That(session.TryRecordHouseholdConsent(
                 RC01Household.Qiuniang, RC01ChenYanOutcome.RestoreLivingName, true, read, write), Is.True);
-            Assert.That(RC01ChenYanFacts.TryRecordAuthorityApproval(
+            Assert.That(session.TryRecordAuthorityApproval(
                 RC01ChenYanOutcome.RestoreLivingName, RC01Registrar.HanQiao, read, write), Is.True);
+            Assert.That(session.HasRequiredRegistrationApprovals(read), Is.True);
 
             Assert.That(RC01ChenYanSession.TryCreateFromSavedFacts(read, out var resumed), Is.True);
             Assert.That(resumed.Stage, Is.EqualTo(RC01InvestigationStage.AwaitingRegistration));

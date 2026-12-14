@@ -1,8 +1,8 @@
 # M9 localization migration: single-sourcing Rpg UI copy
 
 The game's UGUI copy is **partly** single-sourced in the saved Unity Localization tables. What is
-left is listed by `python3 tools/localization/inline_copy_inventory.py` (3,034 candidate lines in
-160 files on 2026-12-09; the hand-kept per-file inventory this page used to carry had drifted and
+left is listed by `python3 tools/localization/inline_copy_inventory.py` (741 candidate lines in
+98 files on 2026-12-13, most of them catalog data and speaker tokens; 3,034 in 160 on 2026-12-09; the hand-kept per-file inventory this page used to carry had drifted and
 was removed). This page is the recipe. It is a technical reference, not a priority queue; pick the
 next file by player value.
 

@@ -1,4 +1,6 @@
 """tools/localization/inline_copy_inventory.py counts inline Chinese UI literals in game code only."""
+import json
+import re
 import sys
 import tempfile
 import unittest
@@ -29,6 +31,57 @@ class InventoryTest(unittest.TestCase):
         migrated = {
             "Assets/Game/Runtime/Story/Main/M00/M00MemorialSquare.cs",
             "Assets/Game/Runtime/Story/Main/M00/M00HanQiaoMeetingView.cs",
+            "Assets/Game/Runtime/Presentation/Directors/RpgBattleActionBannerDirector.cs",
+            "Assets/Game/Runtime/Presentation/Directors/RpgBattleCinematicsOverlayDirector.cs",
+            "Assets/Game/Runtime/Presentation/Directors/RpgBattleTurnIndicatorDirector.cs",
+            "Assets/Game/Runtime/Presentation/Directors/RpgCombatStatusIconsDirector.cs",
+            "Assets/Game/Runtime/Presentation/Directors/RpgInteractPromptBubbleDirector.cs",
+            "Assets/Game/Runtime/Presentation/Directors/RpgItemPickupToastDirector.cs",
+            "Assets/Game/Runtime/Presentation/Directors/RpgObjectiveUpdateBannerDirector.cs",
+            "Assets/Game/Runtime/Presentation/Directors/RpgSaveSealToastDirector.cs",
+            "Assets/Game/Runtime/Story/Campaign/ReturnStoryLedgerView.cs",
+            "Assets/Game/Runtime/Story/Main/M09/M09BerthTableView.cs",
+            "Assets/Game/Runtime/UI/Hud/RpgCampaignMapHud.cs",
+            "Assets/Game/Runtime/UI/Hud/RpgLargeMapMinimapAndBeaconHud.cs",
+            "Assets/Game/Runtime/UI/Hud/RpgMapBestiaryHudPanel.cs",
+            "Assets/Game/Runtime/UI/Hud/RpgMapBountyBoardHudPanel.cs",
+            "Assets/Game/Runtime/UI/Hud/RpgMapCacheAndShortcutHudPanel.cs",
+            "Assets/Game/Runtime/UI/Hud/RpgMapCampMerchantHudPanel.cs",
+            "Assets/Game/Runtime/UI/Hud/RpgMapCartographyReputationHudPanel.cs",
+            "Assets/Game/Runtime/UI/Hud/RpgMapDangerTacticalBriefHudPanel.cs",
+            "Assets/Game/Runtime/UI/Hud/RpgMapExpeditionDigestHudPanel.cs",
+            "Assets/Game/Runtime/UI/Hud/RpgMapExpeditionMilestonesHudPanel.cs",
+            "Assets/Game/Runtime/UI/Hud/RpgMapExpeditionReadinessHudPanel.cs",
+            "Assets/Game/Runtime/UI/Hud/RpgMapFastTravelBeaconHudPanel.cs",
+            "Assets/Game/Runtime/UI/Hud/RpgMapFieldRumorAndLoreHudPanel.cs",
+            "Assets/Game/Runtime/UI/Hud/RpgMapFieldSupplyHotbarHud.cs",
+            "Assets/Game/Runtime/UI/Hud/RpgMapMinimapHud.cs",
+            "Assets/Game/Runtime/UI/Hud/RpgMapQuestJournalPanel.cs",
+            "Assets/Game/Runtime/UI/Hud/RpgMapQuickMenuDockHud.cs",
+            "Assets/Game/Runtime/UI/Hud/RpgMapReconPulseHudBar.cs",
+            "Assets/Game/Runtime/UI/Hud/RpgMapSaveSlotHudPanel.cs",
+            "Assets/Game/Runtime/UI/Hud/RpgMapTravelItineraryHudPanel.cs",
+            "Assets/Game/Runtime/UI/Hud/RpgMapWeatherAdvisoryHudBadge.cs",
+            "Assets/Game/Runtime/UI/Hud/RpgMapWorldAtlasHudPanel.cs",
+            "Assets/Game/Runtime/UI/Hud/RpgMapWorldGazetteerHudPanel.cs",
+            "Assets/Game/Runtime/UI/Menus/RpgStoryPauseView.cs",
+            "Assets/Game/Runtime/World/Locations/RedSaltHarborExplorationHost.cs",
+            "Assets/Game/Runtime/World/Map/RpgMapCampHavenService.cs",
+            "Assets/Game/Runtime/World/Map/RpgMapCampProvisioningService.cs",
+            "Assets/Game/Runtime/World/Map/RpgMapCampfireJournalDigestService.cs",
+            "Assets/Game/Runtime/World/Map/RpgMapDangerVictoryRewardService.cs",
+            "Assets/Game/Runtime/World/Map/RpgMapDangerZoneTacticalBriefService.cs",
+            "Assets/Game/Runtime/World/Map/RpgMapFastTravelItineraryService.cs",
+            "Assets/Game/Runtime/World/Map/RpgMapFastTravelRoutePlanner.cs",
+            "Assets/Game/Runtime/World/Map/RpgMapFieldReconScannerService.cs",
+            "Assets/Game/Runtime/World/Map/RpgMapFieldSupplyUseService.cs",
+            "Assets/Game/Runtime/World/Map/RpgMapGrandRuntimeFacade.cs",
+            "Assets/Game/Runtime/World/Map/RpgMapRuntimeDriver.cs",
+            "Assets/Game/Runtime/World/Map/RpgMapWaypointNavigator.cs",
+            "Assets/Game/Runtime/World/Map/RpgMapWeatherAndTimeOfDay.cs",
+            "Assets/Game/Runtime/World/Map/RpgMapWeatherTravelAdvisoryService.cs",
+            "Assets/Game/Runtime/World/Map/RpgMapWorldGazetteerService.cs",
+            "Assets/Game/Runtime/World/Stage/RpgStageWalk.cs",
         }
         for rel in migrated:
             self.assertTrue((inv.ROOT / rel).is_file(), rel)
@@ -370,6 +423,56 @@ class InventoryTest(unittest.TestCase):
             '"Recruiter", "招募人", "Market-goer", "赶集的人", "A voice", "声音",',
             '"Boatman", "船工");',
         ])
+
+    def test_rc02_zheng_yuan_keeps_only_speaker_tokens_inline(self):
+        # RC-02 copy lives in tools/localization/strings/rc02_zheng_yuan.json.
+        # The pager's speaker tokens stay inline because they match names inside the beats.
+        path = inv.ROOT / "Assets/Game/Runtime/Story/Regional/RC02/RC02ZhengYuanView.cs"
+        found = [line.strip() for line in path.read_text(encoding="utf-8").splitlines()
+                 if inv.LITERAL.search(line) and not line.strip().startswith("//")]
+        self.assertEqual(found, [
+            '}, "Yi Lei", "伊蕾", "Shi Leng", "石棱", "The man", "男人",',
+            '"The old woman", "老妇人");',
+        ])
+
+    def test_rc03_baiji_mine_keeps_only_speaker_tokens_inline(self):
+        # RC-03 copy lives in tools/localization/strings/rc03_baiji_mine.json.
+        # The pager's speaker tokens stay inline because they match names inside the beats.
+        path = inv.ROOT / "Assets/Game/Runtime/Story/Regional/RC03/RC03BaijiMineView.cs"
+        found = [line.strip() for line in path.read_text(encoding="utf-8").splitlines()
+                 if inv.LITERAL.search(line) and not line.strip().startswith("//")]
+        self.assertEqual(found, ['}, "Chairman Luo", "罗会长", "Lan Ruo", "蓝箬", "Old miner", "老矿工");'])
+
+    def test_rc04_reef_views_keep_only_speaker_tokens_inline(self):
+        # RC-04 copy lives in tools/localization/strings/rc04_reef.json.
+        # The pagers' speaker tokens stay inline because they match names inside the beats.
+        expected = {
+            "RC04ReefListeningView.cs": ['}, "The fisherwoman", "渔婆");'],
+            "RC04ReefResolutionView.cs": ['}, "Ding Yue", "丁岳", "The fisherwoman", "渔婆", "A Yuan", "阿鸢");'],
+        }
+        for name, lines in expected.items():
+            path = inv.ROOT / "Assets/Game/Runtime/Story/Regional/RC04" / name
+            found = [line.strip() for line in path.read_text(encoding="utf-8").splitlines()
+                     if inv.LITERAL.search(line) and not line.strip().startswith("//")]
+            self.assertEqual(found, lines, name)
+
+    def test_rc04_copy_wrappers_use_exact_saved_keys(self):
+        # The general inventory checks inline CJK, and repo_rules checks direct
+        # RpgUiLocalization calls. The two RC04 views forward through Copy().
+        expected = set(json.loads(
+            (inv.ROOT / "tools/localization/strings/rc04_reef.json").read_text(encoding="utf-8")))
+        calls = re.compile(
+            r'//[^\n]*|/\*[\s\S]*?\*/|'
+            r'\b(Copy|RpgUiLocalization\.Get)\s*\(\s*"([^"]+)"')
+        # The views may still use a shared direct label outside the chapter.
+        chapter_prefix = ("rc04.reef_listening.", "rc04.reef_resolution.")
+        view_root = inv.ROOT / "Assets/Game/Runtime/Story/Regional/RC04"
+        used = set()
+        for name in ("RC04ReefListeningView.cs", "RC04ReefResolutionView.cs"):
+            source = (view_root / name).read_text(encoding="utf-8")
+            used.update(key for function, key in calls.findall(source)
+                        if function == "Copy" or (key and key.startswith(chapter_prefix)))
+        self.assertSetEqual(used, expected)
 
 if __name__ == "__main__":
     unittest.main()

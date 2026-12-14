@@ -118,6 +118,18 @@ class Architecture(Repo):
         self.asset("Assets/Game/Runtime/Core/Audio/RpgAudioBus.cs", "PlayerPrefs.Save();")
         self.assertEqual(check.check_playerprefs(), [])
 
+    def test_runtime_file_writes_rejected(self):
+        self.asset("Assets/Game/Runtime/Story/Save.cs", 'System.IO.File.WriteAllText(path, data);')
+        self.asset("Assets/Game/Runtime/Story/Stream.cs", "using var s = new FileStream(p, FileMode.Create);",
+                   guid=GUID_B)
+        self.assertEqual(len(check.check_file_writes()), 2)
+
+    def test_runtime_file_reads_and_comments_allowed(self):
+        self.asset("Assets/Game/Runtime/Story/Read.cs",
+                   "// File.WriteAllText is ORK's job\nvar t = File.ReadAllText(p); bool e = File.Exists(p);")
+        self.asset("Assets/Game/Tests/Editor/Backup.cs", "File.WriteAllText(p, x);", guid=GUID_B)
+        self.assertEqual(check.check_file_writes(), [])
+
     def test_save_key_namespace(self):
         self.asset("Assets/Game/Runtime/A.cs", 'const string K = "rpg.misc.thing.v1"; const string J = "rpg.story";')
         self.assertEqual(len(check.check_save_keys()), 2)

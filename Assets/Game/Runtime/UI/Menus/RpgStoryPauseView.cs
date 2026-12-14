@@ -510,17 +510,20 @@ namespace Rpg.Runtime
             return result;
         }
 
+        private static string PauseCopy(string key, bool zh) =>
+            RpgUiLocalization.Get(key, zh ? RpgUiLocalization.Chinese : RpgUiLocalization.English);
+
         private void RefreshLog()
         {
             bool zh = RpgUiLocalization.Language == RpgUiLocalization.Chinese;
             logBody.text = logPages.Count > 0 ? logPages[logPages.Count - 1 - logPage]
-                : (zh ? "这一路上还没有对话。" : "Nothing has been said yet on this journey.");
+                : PauseCopy("ui.pause.log.empty", zh);
             int pages = LogPageCount;
-            logTitle.text = (zh ? "对话记录" : "Dialogue log") +
+            logTitle.text = PauseCopy("ui.pause.log.title", zh) +
                 (pages > 1 ? "  " + (pages - logPage) + "/" + pages : string.Empty);
-            logOlderLabel.text = zh ? "◀ 更早" : "◀ Earlier";
-            logNewerLabel.text = zh ? "更近 ▶" : "Later ▶";
-            logCloseLabel.text = zh ? "返回" : "Back";
+            logOlderLabel.text = PauseCopy("ui.pause.log.older", zh);
+            logNewerLabel.text = PauseCopy("ui.pause.log.newer", zh);
+            logCloseLabel.text = PauseCopy("ui.pause.log.back", zh);
             bool canGoOlder = logPage < pages - 1;
             bool canGoNewer = logPage > 0;
             // UGUI immediately clears selection when the focused button loses
@@ -599,22 +602,22 @@ namespace Rpg.Runtime
             Font font = RpgUiLocalization.ResolveUiTextFont();
             heading.font = detail.font = resumeLabel.font = languageLabel.font = audioLabel.font =
                 textSpeedLabel.font = consequencesLabel.font = exitLabel.font = font;
-            heading.text = confirming ? (zh ? "返回标题界面？" : "Return to title?") : (zh ? "已暂停" : "Paused");
+            heading.text = confirming ? PauseCopy("ui.pause.heading.confirm", zh) : PauseCopy("ui.pause.heading", zh);
             detail.text = confirming
-                ? (zh ? "本场景尚未保存的进度将丢失。" : "Unsaved progress in this scene will be lost.")
-                : (zh ? "准备好后可以继续。" : "Continue whenever you’re ready.");
-            resumeLabel.text = confirming ? (zh ? "取消" : "Cancel")
-                : (zh ? "继续游戏" : "Continue");
-            exitLabel.text = confirming ? (zh ? "确认返回" : "Confirm return")
-                : (zh ? "返回标题界面…" : "Return to title…");
-            languageLabel.text = zh ? "语言：简体中文" : "Language: English";
+                ? PauseCopy("ui.pause.detail.confirm", zh)
+                : PauseCopy("ui.pause.detail", zh);
+            resumeLabel.text = confirming ? PauseCopy("ui.pause.cancel", zh)
+                : PauseCopy("ui.pause.continue", zh);
+            exitLabel.text = confirming ? PauseCopy("ui.pause.exit.confirm", zh)
+                : PauseCopy("ui.pause.exit", zh);
+            languageLabel.text = PauseCopy("ui.pause.language", zh);
             audioLabel.text = RpgAudioBus.IsMuted
-                ? (zh ? "音效：关闭" : "Sound effects: off")
-                : (zh ? "音效：开启" : "Sound effects: on");
+                ? PauseCopy("ui.pause.sound_off", zh)
+                : PauseCopy("ui.pause.sound_on", zh);
             textSpeedLabel.text = RpgTextSpeed.Caption(zh);
             consequencesLabel.text = RpgChoiceConsequences.Caption(zh);
             logLabel.font = font;
-            logLabel.text = zh ? "对话记录" : "Dialogue log";
+            logLabel.text = PauseCopy("ui.pause.log.button", zh);
             languageButton.gameObject.SetActive(!confirming);
             audioButton.gameObject.SetActive(!confirming);
             textSpeedButton.gameObject.SetActive(!confirming);

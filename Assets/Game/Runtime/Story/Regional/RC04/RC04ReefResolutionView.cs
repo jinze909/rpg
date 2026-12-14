@@ -144,7 +144,10 @@ namespace Rpg.Runtime
             SetType(heading, portrait ? 32 : 19);
 
             SetRect(story.rectTransform, 0f, portrait ? 176f : 53f, 842f, portrait ? 320f : 89f);
-            SetType(story, portrait ? 29 : 15);
+            // At the narrow 320px reference, 36 canvas units render at 12px.
+            // Keep the body readable and let the existing pager wrap the copy;
+            // the landscape body and the reserved choices/footer stay unchanged.
+            SetType(story, portrait ? 36 : 15);
 
             var legacyPositions = new[]
             {
@@ -218,6 +221,11 @@ namespace Rpg.Runtime
                 pager.Sync();
         }
 
+        // M9: copy lives in tools/localization/strings/rc04_reef.json and the saved
+        // "Rpg UI" tables. Callers pass the language so tests can read either one.
+        private static string Copy(string key, bool chinese) =>
+            RpgUiLocalization.Get(key, chinese ? RpgUiLocalization.Chinese : RpgUiLocalization.English);
+
         private void RefreshContent()
         {
             bool zh = RpgUiLocalization.Language == RpgUiLocalization.Chinese;
@@ -225,7 +233,7 @@ namespace Rpg.Runtime
             heading.font = story.font = font;
             foreach (Text label in labels)
                 label.font = font;
-            heading.text = zh ? "丁岳与借声兽" : "DING YUE AND THE VOICE MIMIC";
+            heading.text = Copy("rc04.reef_resolution.title", zh);
 
             if (delivered || session.IsResolved)
             {
@@ -240,36 +248,24 @@ namespace Rpg.Runtime
 
             if (!session.TidalWindowLocated)
             {
-                story.text = zh
-                    ? "盐雾压在礁区外围，什么也听不清。得先分清雾里哪一声是活人，丁岳在哪儿都还说不准。"
-                    : "Salt fog smothers the edge of the reef, and nothing is clear. First you have to tell which voice out there is alive; where Ding Yue is, nobody can say yet.";
+                story.text = Copy("rc04.reef_resolution.no_tide", zh);
             }
             else
             {
                 string preparation = session.AyuanSongPlayed
-                    ? (zh ? "\n阿鸢已经站上了船头，唱起歌来，每一遍都不一样。雾里那个声音学不会，开始乱了。"
-                          : "\nA Yuan is already standing in the bow, singing, and every verse is different. The voice in the fog can't keep up, and starts to falter.")
+                    ? Copy("rc04.reef_resolution.prep.song", zh)
                     : session.DecoyAmbushPrepared && session.DecoyBeastDefeatVerified
-                        ? (zh ? "\n假声源在雾里一声一声地响，兽追了过去。伏在礁后的船工动了手，雾里那个声音断了。"
-                              : "\nThe decoy calls out into the fog, again and again, and the beast goes after it. The crew waiting behind the rocks strike, and the voice in the fog breaks off.")
+                        ? Copy("rc04.reef_resolution.prep.decoy_verified", zh)
                         : session.DecoyAmbushPrepared
-                            ? (zh ? "\n假声源已经放下了水，愿意动手的船工伏在礁后，等那个声音追过来。"
-                                  : "\nThe decoy is in the water, and the crew who agreed to fight lie in wait behind the rocks for the voice to follow it.")
+                            ? Copy("rc04.reef_resolution.prep.decoy_ready", zh)
                             : string.Empty;
-                story.text = (zh
-                    ? "礁岛。你们顺着那道慢半拍的回声，赶在潮窗里靠上了一座孤礁。礁石黑得发亮，长满了贝壳，船底擦过去咯吱作响。\n石洞里有一个活人。他叫丁岳，晏国人。十年前被迫给瑟兰商船当渡引，沉船后一直困在这座礁上，靠石缝里的雨水、低潮时的贝和偶尔捞到的鱼活下来。洞口的贝壳堆得比人还高。\n这十年里，他每夜对着盐雾叫当年死难旧部的名字。一只借声兽学会了他的声音，开始用它在雾里诱船。\n你问他，知不知道那东西用他的声音害撞了三条船。他低着头，很久才开口，嗓子哑得厉害。\n丁岳：“我不是要诱他们。我只是怕雾忘了他们的名字。”\n渔婆从你身后冲了上去，指着他哭喊。\n渔婆：“我儿子是被叫去的，他听见有人叫他，就答应了。他才十九岁，船撞在礁上连尸首都没找全！”\n丁岳没有躲。他跪在贝壳堆上，一句话也没有回。\n掌舵的人看着那片雾算账：这只兽留着，商船每次过海峡都得绕三十里外海；要硬杀，得有人能破掉它学舌的本事。\n潮水在往上涨。杀了兽，丁岳就没了唯一的应答者；带他上岸，还得跟渔婆谈赔偿；不杀而设航标，每年得有人来守，商船从此绕远。"
-                    : "The reef. Following that half-beat-late echo, you make the tide window and run up on a lone rock. It is glossy black and crusted with shells, and they grind against the hull.\nIn a cave there is a living man. His name is Ding Yue, a Yan. Ten years ago he was forced to pilot for a Seran merchant ship; since the wreck he has been stranded here, living on rain caught in a cleft, shellfish at low tide and a few stray fish. The shells at the cave mouth are piled higher than a man.\nFor ten years he has called the names of his dead crew into the salt fog, every night. A voice mimic learned his voice, and began to use it to lure boats.\nYou ask whether he knows that thing has used his voice to wreck three boats. He keeps his head down a long time before he speaks, his voice in shreds.\nDing Yue: \"I never meant to lure them. I was only afraid the fog would forget their names.\"\nThe fisherwoman pushes past you and points at him, sobbing.\nThe fisherwoman: \"My son was called out there. He heard someone call his name, and he answered. He was nineteen. The boat broke on the rocks and we never even found all of him!\"\nDing Yue doesn't flinch. He kneels on the pile of shells and says nothing.\nWhoever holds the helm looks out at the fog and does the sums: leave the beast, and every merchant ship crossing the strait swings thirty li out to sea; kill it outright, and someone has to break its trick of copying voices.\nThe tide is rising. Kill the beast, and Ding Yue loses the only thing that ever answered him. Take him ashore, and there is still the fisherwoman's reckoning. Spare it and set a beacon, and someone must keep it every year while the ships go around.") + preparation;
+                story.text = Copy("rc04.reef_resolution.reef.body", zh) + preparation;
             }
 
-            labels[0].text = zh ? "阿鸢唱歌乱它，杀兽"
-                                : "A Yuan's song throws it off; kill it";
-            labels[1].text = zh ? "假声源引兽，船工伏击杀兽"
-                                : "Decoy and ambush; kill it";
-            labels[2].text = zh ? RpgChoiceConsequences.Label("引开兽，带丁岳上岸", "赔偿未了", true)
-                                : RpgChoiceConsequences.Label("Lure it off; take Ding Yue ashore",
-                                    "her claim still open", false);
-            labels[3].text = zh ? RpgChoiceConsequences.Label("留兽设航标", "船队绕远", true)
-                                : RpgChoiceConsequences.Label("Set a beacon", "the ships go around", false);
+            labels[0].text = Copy("rc04.reef_resolution.choice.song", zh);
+            labels[1].text = Copy("rc04.reef_resolution.choice.decoy", zh);
+            labels[2].text = RpgChoiceConsequences.Label(Copy("rc04.reef_resolution.choice.lure", zh), Copy("rc04.reef_resolution.choice.lure_cost", zh), zh);
+            labels[3].text = RpgChoiceConsequences.Label(Copy("rc04.reef_resolution.choice.beacon", zh), Copy("rc04.reef_resolution.choice.beacon_cost", zh), zh);
 
             Button focus = null;
             for (int i = 0; i < buttons.Length; i++)
@@ -289,34 +285,24 @@ namespace Rpg.Runtime
                 ? session.CompletedRecord.Value.Resolution
                 : (RC04Resolution?)null;
             if (!settled.HasValue)
-                return zh ? "潮水正涨，船已经动了。" : "The tide is rising, and the boat is already moving.";
+                return Copy("rc04.reef_resolution.ending.moving", zh);
             string ending;
             switch (settled.Value)
             {
                 case RC04Resolution.KillMimicBeastWithAyuanSong:
-                    ending = zh
-                        ? "阿鸢站上船头唱歌，每一遍都不一样。兽学不会，丢了目标，船工趁机伏击。兽死了。\n丁岳失去了他唯一的应答者。\n回程的船上，阿鸢一直没出声，快到岸时才开口。\n阿鸢：“我以后不敢在雾里唱歌了。”"
-                        : "A Yuan stands in the bow and sings, every verse different. The beast can't copy it, loses its mark, and the crew strike. The beast is dead.\nDing Yue has lost the only thing that ever answered him.\nA Yuan says nothing on the way back until the shore is close.\nA Yuan: \"I don't think I'll dare sing in fog again.\"";
+                    ending = Copy("rc04.reef_resolution.ending.song", zh);
                     break;
                 case RC04Resolution.KillMimicBeastWithPreparedDecoy:
-                    ending = zh
-                        ? "假声源在雾里一声一声地响，兽追了过去，船工伏在礁后动了手。兽死了。\n丁岳失去了他唯一的应答者。那一夜，礁上第一次没有人叫名字。"
-                        : "The decoy calls out into the fog, again and again; the beast goes after it, and the crew strike from behind the rocks. The beast is dead.\nDing Yue has lost the only thing that ever answered him. That night, for the first time, no one calls names from the reef.";
+                    ending = Copy("rc04.reef_resolution.ending.decoy", zh);
                     break;
                 case RC04Resolution.LeaveWithSignalBeacon:
-                    ending = zh
-                        ? "雾里的回声留着。外围立起了航标，等着愿意年年来守的人。\n商船从此要绕远。丁岳还是每夜叫那些名字，雾里也还有声音答他。"
-                        : "The echo in the fog stays. A beacon goes up on the outer rocks, waiting for someone willing to keep it year after year.\nFrom now on the merchant ships go the long way around. Ding Yue still calls the names every night, and something in the fog still answers.";
+                    ending = Copy("rc04.reef_resolution.ending.beacon", zh);
                     break;
                 default:
-                    ending = zh
-                        ? "你们把假声源放进一只小筏，推向礁石的另一边。雾里那个声音追了过去，越来越远。\n丁岳缩在船舱里，抱着膝盖，一直回头看那座礁。船出了雾，太阳照下来，他眯起眼睛，像是很多年没见过这么亮的光。\n赔偿还没谈完。这笔债，还在。"
-                        : "You set the decoy on a little raft and push it toward the far side of the reef. The voice in the fog goes after it, farther and farther away.\nDing Yue huddles in the hold, hugging his knees, looking back at the reef the whole way. The boat comes out of the fog; the sun hits him and he squints, as if he hasn't seen light this bright in years.\nThe reckoning with the fisherwoman isn't settled. That debt is still there.";
+                    ending = Copy("rc04.reef_resolution.ending.lure", zh);
                     break;
             }
-            return ending + (zh
-                ? "\n你翻开名册，丁岳那一页多了一行字，是渔婆的笔迹。"
-                : "\nYou open the roster. Ding Yue's page has one more line, in the fisherwoman's hand.");
+            return ending + Copy("rc04.reef_resolution.ending.roster", zh);
         }
 
         // Read on before choosing: while another page waits, its next

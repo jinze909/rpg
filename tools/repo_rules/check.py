@@ -243,6 +243,20 @@ def check_playerprefs() -> list[str]:
     return out
 
 
+# ORK/Makinom write every save file (Maki.SaveGame.Save). Game runtime code never
+# writes files itself, so no second save owner can appear beside them.
+FILE_WRITE = re.compile(r"\bFile\.(Write\w*|AppendAll\w*|Create\w*|Open\w*)\s*\(|\bFileStream\b|\bStreamWriter\b")
+
+
+def check_file_writes() -> list[str]:
+    out = []
+    for f in _cs(RUNTIME):
+        m = FILE_WRITE.search(strip_cs_comments(read(f)))
+        if m:
+            out.append(f"save: {f} writes files ({m.group(0).strip()}); ORK/Makinom own save files (Maki.SaveGame.Save)")
+    return out
+
+
 SAVE_LITERAL = re.compile(r'"rpg\.([A-Za-z0-9_-]+)(\.[^"]*)?"')
 
 
@@ -590,6 +604,7 @@ CHECKS = {
     "schedules": check_no_schedules,
     "input": check_input_owner,
     "playerprefs": check_playerprefs,
+    "filewrites": check_file_writes,
     "savekeys": check_save_keys,
     "fonts": check_fonts,
     "docrefs": check_doc_refs,

@@ -104,6 +104,9 @@ namespace Rpg.Runtime
                 new Vector2(0f, 44f), new Vector2(842f, 150f), ink);
             summary.alignment = TextAnchor.UpperLeft;
             summary.horizontalOverflow = HorizontalWrapMode.Wrap;
+            // Best fit squeezes unbroken Chinese notice text onto one line.
+            // Let the long body wrap at the authored size, like the dock card.
+            summary.resizeTextForBestFit = false;
 
             hanQiaoButton = RpgUiTheme.CreateButton(
                 panel, "M09 han qiao exchange", new Vector2(-216f, -60f),
@@ -262,73 +265,57 @@ namespace Rpg.Runtime
             heading.font = summary.font = hanQiaoLabel.font = shipwrightLabel.font =
                 qiQueLabel.font = reconcileLabel.font = settleLabel.font = font;
 
-            heading.text = zh
-                ? "第二班接驳 · 船舱床位表"
-                : "SECOND FERRY · CABIN BERTH TABLE";
+            heading.text = Copy("m09.berth_table.heading", zh);
 
             string debtNote = session.QiDebtDisclosedHere
-                ? (zh ? "  ｜  祁雀已摊开船贷" : "  |  Qi Que told you about the ship loan")
+                ? Copy("m09.berth_table.note.debt", zh)
                 : string.Empty;
             string shenNote = session.ShenReconciled
-                ? (zh ? "  ｜  已与沈砾谈妥各自打算" : "  |  You and Shen Li compared lists")
+                ? Copy("m09.berth_table.note.shen_reconciled", zh)
                 : (!session.ShenLiPresent
-                    ? (zh ? "  ｜  沈砾未同行" : "  |  Shen Li isn't with you")
+                    ? Copy("m09.berth_table.note.shen_absent", zh)
                     : string.Empty);
             string tableLine = session.CurrentShortfall > 0
-                ? (zh
-                    ? $"床位表四个角压着祁雀的杯子。排到最后还差 {session.CurrentShortfall} 张床；排不上的名字不划掉，留给下一班。"
-                    : $"Qi Que's cups pin the corners of the berth table. You're still {session.CurrentShortfall} beds short; names that don't fit stay on the list for the next run.")
-                : (zh
-                    ? "床位表又改了一遍。这一回，没有一个名字被挤出去。"
-                    : "The berth table gets redrawn once more. This time, no name is squeezed out.");
+                ? string.Format(Copy("m09.berth_table.table.short", zh), session.CurrentShortfall)
+                : Copy("m09.berth_table.table.full", zh);
             string secondWorldNotice = showSecondWorldNotice
-                ? (zh
-                    ? "跑船人带来消息：祁雀老友的货船在回澜关附近被军方“借用”了。她只说“知道了”，没多问，也没多说；之后常把海峡地图摊开，手指沿东岸航道挪到回澜关，就停在那里。"
-                    : "A runner brought word that the army had “borrowed” a friend's cargo ship near Huilan Pass. Qi Que only said, “I see,” and asked nothing more; since then, her finger keeps tracing the east-shore route on the strait map until it stops at Huilan Pass.")
+                ? Copy("m09.berth_table.second_world_notice", zh)
                 : string.Empty;
             // Both conversations may occur in either order. Never let
             // reconciliation hide the actual price of Qi Que's cargo deal,
             // or either conversation hide the remaining names.
             string debtMoment = session.QiDebtDisclosedHere
-                ? (zh
-                    ? "\n祁雀：“船还押在临潮港务署，债主是韩峤管的账。让一个载货航次，就是晚还一期。”"
-                    : "\nQi Que: \"The ship's mortgaged to the harbor office, and Han Qiao keeps that ledger. Giving up a cargo run means paying late.\"")
+                ? "\n" + Copy("m09.berth_table.debt_moment", zh)
                 : string.Empty;
             string shenMoment = session.ShenReconciled
-                ? (zh
-                    ? "\n沈砾把铅笔还给你：“靠上东岸码头，我再亲口问蕊亚走不走。”"
-                    : "\nShen Li hands the pencil back: \"When we dock on the east shore, I'll ask Ruiya myself whether she's coming.\"")
+                ? "\n" + Copy("m09.berth_table.shen_moment", zh)
                 : string.Empty;
 
-            summary.text = (zh
-                ? $"铺位 {session.TotalBerths}  ｜  等着上船的名字 {session.PendingNames}  ｜  尚缺铺位：{session.CurrentShortfall}{debtNote}{shenNote}\n"
-                : $"Berths: {session.TotalBerths}  |  Names waiting: {session.PendingNames}  |  Short: {session.CurrentShortfall}{debtNote}{shenNote}\n") +
+            summary.text = string.Format(Copy("m09.berth_table.summary", zh),
+                    session.TotalBerths, session.PendingNames, session.CurrentShortfall) +
+                debtNote + shenNote + "\n" +
                 secondWorldNotice + (showSecondWorldNotice ? "\n" : string.Empty) +
                 tableLine + debtMoment + shenMoment;
 
             hanQiaoLabel.text = RpgChoiceConsequences.Label(
-                zh ? "找韩峤批民用航次" : "Ask Han Qiao for a run",
-                zh ? $"+{hanQiaoGain}，需盖印户籍" : $"+{hanQiaoGain}, stamped papers",
+                Copy("m09.berth_table.choice.han_qiao", zh),
+                string.Format(Copy("m09.berth_table.choice.han_qiao_cost", zh), hanQiaoGain),
                 zh);
             shipwrightLabel.text = session.ShenLiPresent
                 ? RpgChoiceConsequences.Label(
-                    zh ? "找修船匠加铺" : "Shipwright's bunks",
-                    zh ? $"+{shipwrightGain}，沈砾教徒弟两天" : $"+{shipwrightGain}, Shen Li teaches 2 days",
+                    Copy("m09.berth_table.choice.shipwright", zh),
+                    string.Format(Copy("m09.berth_table.choice.shipwright_cost.shen_li", zh), shipwrightGain),
                     zh)
                 : RpgChoiceConsequences.Label(
-                    zh ? "找修船匠加铺" : "Shipwright's bunks",
-                    zh ? $"+{shipwrightGain}，已付修船费" : $"+{shipwrightGain}, fee already paid",
+                    Copy("m09.berth_table.choice.shipwright", zh),
+                    string.Format(Copy("m09.berth_table.choice.shipwright_cost.paid", zh), shipwrightGain),
                     zh);
             qiQueLabel.text = RpgChoiceConsequences.Label(
-                zh ? "请祁雀让出载货航次" : "Ask Qi Que for her cargo run",
-                zh ? $"+{qiQueGain}，谈船工分成" : $"+{qiQueGain}, crew's cut",
+                Copy("m09.berth_table.choice.qi_que", zh),
+                string.Format(Copy("m09.berth_table.choice.qi_que_cost", zh), qiQueGain),
                 zh);
-            reconcileLabel.text = zh
-                ? "“把我们的名单摆到一张桌上。”"
-                : "\"Let's put both our lists on one table.\"";
-            settleLabel.text = zh
-                ? "就按这张床位表走"
-                : "Go with this berth table";
+            reconcileLabel.text = Copy("m09.berth_table.choice.reconcile", zh);
+            settleLabel.text = Copy("m09.berth_table.choice.settle", zh);
 
             bool active = !session.IsSettled && !settling;
             bool hanUsed = (session.NegotiatedExchanges & M09BerthExchangeFlags.HanQiaoCivilianVoyage) != 0;
@@ -371,10 +358,14 @@ namespace Rpg.Runtime
         // The shared disabled tint only halves the dark fill's alpha, which on
         // this dark backing is almost the resting fill: an unavailable exchange
         // (Han Qiao without stamped papers, a used exchange) would read as
-        // pressable. Dim its label too, still legible on the dark bar.
+        // pressable. Dim its label too, but do not hide the option from
+        // players on the narrow layout when they are choosing a route.
         private static readonly Color AvailableLabelInk = RpgUiTheme.CardInkColor;
         private static readonly Color UnavailableLabelInk = new Color(
-            RpgUiTheme.CardInkColor.r, RpgUiTheme.CardInkColor.g, RpgUiTheme.CardInkColor.b, 0.55f);
+            RpgUiTheme.CardInkColor.r, RpgUiTheme.CardInkColor.g, RpgUiTheme.CardInkColor.b, 0.75f);
+
+        private static string Copy(string key, bool chinese) =>
+            RpgUiLocalization.Get(key, chinese ? RpgUiLocalization.Chinese : RpgUiLocalization.English);
 
         private static void ShowAvailability(Button button, Text label)
         {

@@ -1505,6 +1505,9 @@ class TitleContinueFrameEvidenceTests(unittest.TestCase):
             for scene in ("backstage-door-zh", "backstage-door-en", "drafts-zh", "departure-zh",
                           "departure-en", "curtain-zh", "farewell-zh", "farewell-en"):
                 (story / f"campaign-st01-{scene}.png").write_bytes(self.png(960, 540))
+            for language in ("zh", "en"):
+                (story / f"st01-playbill-card-{language}-16x9.png").write_bytes(self.png(960, 540))
+                (story / f"st01-playbill-card-{language}-portrait.png").write_bytes(self.png(960, 2400))
             def errors():
                 return validate_sized_story_frames(evidence, CAMPAIGN_MAP_FRAMES, "Campaign map")
             self.assertEqual(errors(), [])
@@ -1544,20 +1547,21 @@ class M08NightTownFrameEvidenceTests(unittest.TestCase):
     png = staticmethod(TitleContinueFrameEvidenceTests.png)
 
     def test_requires_every_stage_in_both_languages_and_both_shapes(self):
-        self.assertEqual(len(M08_NIGHT_TOWN_FRAMES), 40)
+        self.assertEqual(len(M08_NIGHT_TOWN_FRAMES), 48)
         names = [name for name, _, _ in M08_NIGHT_TOWN_FRAMES]
-        self.assertEqual(len(set(names)), 40)
+        self.assertEqual(len(set(names)), 48)
         for stage in ("m08-town-night-quay-spawn", "m08-town-dock-truth-on-steps",
                       "m08-town-rest-refused", "m08-town-rest-card",
                       "m08-town-day-notice-crowd", "m08-town-notice-panel",
                       "m08-town-pause", "m08-workshop-backdrop",
-                      "m08-town-walk-to-qi-que", "m09-table-at-quay"):
+                      "m08-town-walk-to-qi-que", "m09-table-at-quay",
+                      "m09-shipwright-fee-card", "m09-table-shipwright-paid"):
             for language in ("zh", "en"):
                 self.assertIn(f"{stage}-{language}-16x9.png", names)
                 self.assertIn(f"{stage}-{language}-portrait.png", names)
         with tempfile.TemporaryDirectory() as directory:
             evidence = Path(directory)
-            self.assertEqual(len(validate_m08_night_town_frames(evidence)), 40)
+            self.assertEqual(len(validate_m08_night_town_frames(evidence)), 48)
             story = evidence / "story"
             story.mkdir()
             for name, width, height in M08_NIGHT_TOWN_FRAMES:

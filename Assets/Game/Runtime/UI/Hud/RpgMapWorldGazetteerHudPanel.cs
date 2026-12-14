@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
+using UnityEngine.EventSystems;
 
 namespace Rpg.Runtime
 {
@@ -22,6 +23,10 @@ namespace Rpg.Runtime
     /// </summary>
     public sealed class RpgMapWorldGazetteerHudPanel : IDisposable
     {
+        // This panel is authored in Chinese only for now: read the zh-Hans table
+        // whatever the current language, so the copy matches the service records.
+        private static string Copy(string key) => RpgUiLocalization.Get(key, RpgUiLocalization.Chinese);
+
         private const int DesktopSearchPageSize = 6;
         private const int PhoneSearchPageSize = 8;
         private const float NarrowPortraitAspectThreshold = 0.60f;
@@ -76,6 +81,8 @@ namespace Rpg.Runtime
         private bool _isNarrowPortraitLayout;
         private bool _visible;
         private bool _disposed;
+        private EventSystem _openingEventSystem;
+        private GameObject _focusBeforeOpen;
 
         public bool IsVisible => !IsDisposed && _visible;
         public bool IsDisposed => _disposed || _rootObject == null;
@@ -99,7 +106,9 @@ namespace Rpg.Runtime
             _bootstrapper = bootstrapper ?? throw new ArgumentNullException(nameof(bootstrapper));
             _font = RpgUiLocalization.ResolveUiTextFontOrBuiltin();
 
-            _rootObject = new GameObject("MapWorldGazetteerHudPanel", typeof(RectTransform), typeof(Canvas));
+            // A parent raycaster only sees Graphics registered to the parent Canvas.
+            _rootObject = new GameObject("MapWorldGazetteerHudPanel",
+                typeof(RectTransform), typeof(Canvas), typeof(GraphicRaycaster));
             if (parent != null)
             {
                 _rootObject.transform.SetParent(parent, false);
@@ -130,7 +139,7 @@ namespace Rpg.Runtime
             _overviewTabButton = CreateActionButton(
                 modal.transform, "Tab_RegionOverview",
                 new Vector2(0.04f, 0.80f), new Vector2(0.49f, 0.88f),
-                "四境总览（4）", _font,
+                Copy("map.gazetteer.overview_tab"), _font,
                 () =>
                 {
                     if (!CanClick(_overviewTabButton))
@@ -146,7 +155,7 @@ namespace Rpg.Runtime
             _searchTabButton = CreateActionButton(
                 modal.transform, "Tab_SearchResults",
                 new Vector2(0.51f, 0.80f), new Vector2(0.96f, 0.88f),
-                "风物关键词检索", _font,
+                Copy("map.gazetteer.search_tab"), _font,
                 () =>
                 {
                     if (!CanClick(_searchTabButton))
@@ -164,7 +173,7 @@ namespace Rpg.Runtime
             _submitSearchButton = CreateActionButton(
                 modal.transform, "SubmitGazetteerSearchButton",
                 new Vector2(0.77f, 0.73f), new Vector2(0.96f, 0.79f),
-                "检索", _font, () =>
+                Copy("map.gazetteer.submit_button"), _font, () =>
                 {
                     if (CanClick(_submitSearchButton) && _keywordInput.IsInteractable())
                         TrySearch(_keywordInput.text);
@@ -197,11 +206,11 @@ namespace Rpg.Runtime
             _searchPager = pager;
             _searchPagerRect = pagerRect;
             _previousPageButton = CreateActionButton(pager.transform, "PreviousSearchPage",
-                new Vector2(0.16f, 0f), new Vector2(0.39f, 1f), "上一页", _font,
+                new Vector2(0.16f, 0f), new Vector2(0.39f, 1f), Copy("map.gazetteer.page_previous"), _font,
                 () => TurnSearchPage(-1, _previousPageButton));
             _previousPageLabel = _previousPageButton.GetComponentInChildren<Text>();
             _nextPageButton = CreateActionButton(pager.transform, "NextSearchPage",
-                new Vector2(0.61f, 0f), new Vector2(0.84f, 1f), "下一页", _font,
+                new Vector2(0.61f, 0f), new Vector2(0.84f, 1f), Copy("map.gazetteer.page_next"), _font,
                 () => TurnSearchPage(1, _nextPageButton));
             _nextPageLabel = _nextPageButton.GetComponentInChildren<Text>();
             _pageLabel = CreateText(pager.transform, "SearchPageLabel",
@@ -211,7 +220,7 @@ namespace Rpg.Runtime
             _toggleScopeButton = CreateActionButton(
                 modal.transform, "ToggleSearchScopeButton",
                 new Vector2(0.04f, 0.05f), new Vector2(0.29f, 0.13f),
-                "检索范围：四境全图", _font,
+                Copy("map.gazetteer.scope_button.all"), _font,
                 () =>
                 {
                     if (!CanClick(_toggleScopeButton))
@@ -228,7 +237,7 @@ namespace Rpg.Runtime
             _toggleRouteButton = CreateActionButton(
                 modal.transform, "ToggleRoutePreferenceButton",
                 new Vector2(0.31f, 0.05f), new Vector2(0.55f, 0.13f),
-                "路径：最短耗时", _font,
+                Copy("map.gazetteer.route_button.fastest"), _font,
                 () =>
                 {
                     if (!CanClick(_toggleRouteButton))
@@ -243,7 +252,7 @@ namespace Rpg.Runtime
             _clearSearchButton = CreateActionButton(
                 modal.transform, "ClearSearchButton",
                 new Vector2(0.57f, 0.05f), new Vector2(0.75f, 0.13f),
-                "清空关键词", _font,
+                Copy("map.gazetteer.clear_button"), _font,
                 () =>
                 {
                     if (!CanClick(_clearSearchButton))
@@ -261,7 +270,7 @@ namespace Rpg.Runtime
             _closeButton = CreateActionButton(
                 modal.transform, "CloseGazetteerButton",
                 new Vector2(0.77f, 0.05f), new Vector2(0.96f, 0.13f),
-                "关闭总录", _font,
+                Copy("map.gazetteer.close_button"), _font,
                 () =>
                 {
                     if (!CanClick(_closeButton))
@@ -314,10 +323,29 @@ namespace Rpg.Runtime
                 _activeTab = tab.Value;
             }
 
+            var events = EventSystem.current;
+            if (!_visible)
+            {
+                _openingEventSystem = events;
+                GameObject selected = events != null ? events.currentSelectedGameObject : null;
+                _focusBeforeOpen = IsPanelSelection(selected) ? null : selected;
+            }
+
             _visible = true;
             _rootObject.SetActive(true);
             ApplyLayoutForViewportAspect(ResolveCurrentViewportAspect());
             Refresh();
+            if (events != null && !events.alreadySelecting)
+            {
+                GameObject selected = events.currentSelectedGameObject;
+                if (!IsPanelSelection(selected) || !IsUsableSelection(selected))
+                {
+                    Button tabButton = _activeTab == RpgMapGazetteerHudTab.SearchResults
+                        ? _searchTabButton : _overviewTabButton;
+                    if (CanClick(tabButton))
+                        events.SetSelectedGameObject(tabButton.gameObject);
+                }
+            }
             return true;
         }
 
@@ -329,8 +357,34 @@ namespace Rpg.Runtime
             }
 
             _visible = false;
+            RestoreOutsideFocus();
             _rootObject.SetActive(false);
             return true;
+        }
+
+        private bool IsPanelSelection(GameObject selected) =>
+            selected != null && _rootObject != null &&
+            selected.transform.IsChildOf(_rootObject.transform);
+
+        private static bool IsUsableSelection(GameObject selected)
+        {
+            var selectable = selected != null ? selected.GetComponent<Selectable>() : null;
+            return selectable != null && selectable.isActiveAndEnabled && selectable.IsInteractable();
+        }
+
+        private void RestoreOutsideFocus()
+        {
+            var events = EventSystem.current;
+            GameObject previous = _focusBeforeOpen;
+            var openingEvents = _openingEventSystem;
+            _focusBeforeOpen = null;
+            _openingEventSystem = null;
+            if (events == null || events.alreadySelecting || !IsPanelSelection(events.currentSelectedGameObject))
+                return;
+
+            // Never move focus into a different scene or to a now-disabled launcher.
+            events.SetSelectedGameObject(events == openingEvents &&
+                !IsPanelSelection(previous) && IsUsableSelection(previous) ? previous : null);
         }
 
         private static bool IsKnownTab(RpgMapGazetteerHudTab tab)
@@ -464,11 +518,16 @@ namespace Rpg.Runtime
             }
 
             _averageCompletionPercent = cards.Count > 0 ? Mathf.RoundToInt((float)sumPct / cards.Count) : 0;
-            _headerText.text = "【四境风物总录】四境均完成度 " + _averageCompletionPercent +
-                               "%｜补给箱 " + totalCaches + " · 捷径 " + totalShortcuts + " · 悬赏 " + totalBounties;
+            _headerText.text = string.Format(Copy("map.gazetteer.header"),
+                _averageCompletionPercent, totalCaches, totalShortcuts, totalBounties);
 
-            UpdateButtonLabel(_toggleScopeButton, _filterActiveMapOnly ? "检索范围：仅本境" : "检索范围：四境全图");
-            UpdateButtonLabel(_toggleRouteButton, _preferSafestRoute ? "路径：避险优先" : "路径：最短耗时");
+            string routeLabel = Copy(_preferSafestRoute
+                ? "map.gazetteer.route_button.safest"
+                : "map.gazetteer.route_button.fastest");
+            UpdateButtonLabel(_toggleScopeButton, Copy(_filterActiveMapOnly
+                ? "map.gazetteer.scope_button.active"
+                : "map.gazetteer.scope_button.all"));
+            UpdateButtonLabel(_toggleRouteButton, routeLabel);
             UpdateTabHighlight();
 
             ResolveRowMetrics(out float rowHeight, out float spacing, out int rowTitleFontSize, out int rowDetailFontSize);
@@ -476,21 +535,21 @@ namespace Rpg.Runtime
             if (_activeTab == RpgMapGazetteerHudTab.RegionOverview)
             {
                 _searchPager.SetActive(false);
-                _statusText.text = "当前所在：" + facade.Session.Host.Layout.Spec.DisplayNameZh +
-                                   "｜共收录 4 处 world-map 巨幅区域" +
-                                   (_preferSafestRoute ? "｜路径：避险优先" : "｜路径：最短耗时");
+                _statusText.text = string.Format(Copy("map.gazetteer.overview_status"),
+                                       facade.Session.Host.Layout.Spec.DisplayNameZh) +
+                                   Copy("map.gazetteer.separator") + routeLabel;
 
                 for (int i = 0; i < cards.Count; i++)
                 {
                     RpgMapRegionGazetteerCard c = cards[i];
                     bool isCurrent = c.MapId == activeMapId;
-                    string cardPrefix = "【" + c.MapDisplayNameZh + "】";
+                    string cardPrefix = RpgMapWorldGazetteerService.FormatCardTitleZh(c.MapDisplayNameZh);
                     string detail = c.FormattedCardZh.StartsWith(cardPrefix, StringComparison.Ordinal)
                         ? c.FormattedCardZh.Substring(cardPrefix.Length).TrimStart('｜')
                         : c.FormattedCardZh;
-                    detail += "｜环境微事件 " + c.AmbientZoneCount + " 处｜连通区域 " +
-                              c.ConnectedRouteCount + " 处｜营地折扣 -" + c.CampDiscountPercent + "%";
-                    string title = (isCurrent ? "[当前] " : string.Empty) + c.MapDisplayNameZh;
+                    detail += string.Format(Copy("map.gazetteer.card_extras"),
+                        c.AmbientZoneCount, c.ConnectedRouteCount, c.CampDiscountPercent);
+                    string title = (isCurrent ? Copy("map.gazetteer.current_tag") : string.Empty) + c.MapDisplayNameZh;
                     Color rowColor = isCurrent
                         ? new Color(0.16f, 0.25f, 0.34f, 0.94f)
                         : new Color(0.12f, 0.14f, 0.20f, 0.90f);
@@ -509,13 +568,15 @@ namespace Rpg.Runtime
 
                 if (string.IsNullOrWhiteSpace(_searchQuery))
                 {
-                    _statusText.text = "输入关键词（如补给箱、捷径、悬赏名）即可在" +
-                                       (_filterActiveMapOnly ? "本境" : "四境全图") + "内检索。";
+                    _statusText.text = string.Format(Copy("map.gazetteer.search_prompt"),
+                        Copy(_filterActiveMapOnly ? "map.gazetteer.scope.active" : "map.gazetteer.scope.all"));
                 }
                 else
                 {
-                    _statusText.text = "关键词「" + _searchQuery.Trim() + "」命中 " + hits.Count + " 项" +
-                                       (_filterActiveMapOnly ? "（仅本境）" : "（四境全图）");
+                    _statusText.text = string.Format(Copy(_filterActiveMapOnly
+                            ? "map.gazetteer.search_hits.active"
+                            : "map.gazetteer.search_hits.all"),
+                        _searchQuery.Trim(), hits.Count);
                 }
 
                 int pageSize = SearchPageSize;
@@ -523,7 +584,7 @@ namespace Rpg.Runtime
                 _searchAnchorIndex = Mathf.Clamp(_searchAnchorIndex, 0, Math.Max(0, hits.Count - 1));
                 _searchPage = Mathf.Clamp(_searchPage, 0, pageCount - 1);
                 _searchPager.SetActive(pageCount > 1);
-                _pageLabel.text = "第 " + (_searchPage + 1) + " / " + pageCount + " 页";
+                _pageLabel.text = string.Format(Copy("map.gazetteer.page_label"), _searchPage + 1, pageCount);
                 _previousPageButton.interactable = _searchPage > 0;
                 _nextPageButton.interactable = _searchPage + 1 < pageCount;
                 SetButtonColor(_previousPageButton, _previousPageButton.interactable);
@@ -533,7 +594,7 @@ namespace Rpg.Runtime
                 for (int i = 0; i < shown; i++)
                 {
                     RpgMapGazetteerSearchHit h = hits[first + i];
-                    string title = (h.IsCompleted ? "[已完成] " : string.Empty) + h.TitleZh;
+                    string title = (h.IsCompleted ? Copy("map.gazetteer.completed_tag") : string.Empty) + h.TitleZh;
                     string detail = "[" + h.MapDisplayNameZh + "] " + h.DetailZh;
                     Color rowColor = h.IsCompleted
                         ? new Color(0.15f, 0.22f, 0.16f, 0.90f)
@@ -554,6 +615,8 @@ namespace Rpg.Runtime
                 return;
             }
 
+            if (IsVisible)
+                Hide();
             _disposed = true;
             _visible = false;
             ClearRows();
@@ -924,7 +987,7 @@ namespace Rpg.Runtime
             placeholder = CreateText(box.transform, "KeywordPlaceholder",
                 new Vector2(0.025f, 0f), new Vector2(0.975f, 1f),
                 font, 14, TextAnchor.MiddleLeft, new Color(0.72f, 0.79f, 0.86f));
-            placeholder.text = "输入关键词，如补给箱或地名";
+            placeholder.text = Copy("map.gazetteer.search_placeholder");
             placeholder.raycastTarget = false;
             value = CreateText(box.transform, "KeywordText",
                 new Vector2(0.025f, 0f), new Vector2(0.975f, 1f),

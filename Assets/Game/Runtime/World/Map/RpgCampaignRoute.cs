@@ -26,7 +26,7 @@ namespace Rpg.Runtime
         private readonly RpgMapActorVisualBinder guide;
         // PLACEHOLDER cast (ART_REVIEW_REQUIRED): existing NPC sprites stand
         // in for Liu Ling, Liu Man and A Shao until they have their own.
-        private readonly RpgMapActorVisualBinder liuLing, liuMan, aShao;
+        private RpgMapActorVisualBinder liuLing, liuMan, aShao;
         private readonly Action leave;
         private readonly int openedFrame;
         private readonly List<Stop> stops = new List<Stop>();
@@ -42,12 +42,17 @@ namespace Rpg.Runtime
         }
 
         public RpgCampaignMapHud Hud { get; }
+        /// <summary>Interact away from a stop leaves the road (the ledger can
+        /// send the player out again). A road that cannot be walked again
+        /// leaves only through its Return button.</summary>
+        internal bool LeaveOnInteract { get; set; } = true;
         public Vector2 Position => walker.Position;
         public bool AtFerry => AtStop(FerryStop);
         public bool AtWhiteReedTroupe => AtStop(TroupeStop);
         internal int Footing => 1 + Mathf.FloorToInt(Position.x) + Width * Mathf.FloorToInt(Position.y);
 
-        internal RpgCampaignRoute(Transform parent, int savedTile, Action leave)
+        internal RpgCampaignRoute(Transform parent, int savedTile, Action leave,
+            string returnCopyPrefix = "ui.campaign_map.return")
         {
             this.leave = leave;
             openedFrame = Time.frameCount;
@@ -79,7 +84,7 @@ namespace Rpg.Runtime
                 liuMan = Cast("Liu Man", art.JiangAunt, LiuManSpot, Vector2Int.right, 6);
                 // One above the stage's own order: she stands on its boards.
                 aShao = Cast("A Shao", art.MiningFamilySaltVendor, StageFront, Vector2Int.down, 7);
-                Hud = new RpgCampaignMapHud(parent, world.transform, walker, Leave);
+                Hud = new RpgCampaignMapHud(parent, world.transform, walker, Leave, returnCopyPrefix);
             }
             catch
             {
@@ -128,6 +133,18 @@ namespace Rpg.Runtime
                 baseSortingOrder: order);
             actor.Sync(spot, facing, RpgActorVisualState.Idle);
             return actor;
+        }
+
+        /// <summary>The touring troupe has left (after its one night between
+        /// M02 and M03): the stage stays, the cast goes.</summary>
+        public bool HasTroupe => liuLing != null || liuMan != null || aShao != null;
+
+        internal void ClearTroupe()
+        {
+            liuLing?.Dispose();
+            liuMan?.Dispose();
+            aShao?.Dispose();
+            liuLing = liuMan = aShao = null;
         }
 
         private static bool Stands(RpgMapActorVisualBinder actor, Vector2 spot, float radius) =>
@@ -241,7 +258,7 @@ namespace Rpg.Runtime
             if (frame.InteractPressed)
             {
                 if (Hud.InvestigateButton.isActiveAndEnabled) Investigate();
-                else Leave();
+                else if (LeaveOnInteract) Leave();
                 return;
             }
             string wasAt = CurrentTrigger;

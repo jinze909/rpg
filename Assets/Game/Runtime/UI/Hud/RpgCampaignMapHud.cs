@@ -19,6 +19,7 @@ namespace Rpg.Runtime
     {
         private static readonly Vector2 Reference = new Vector2(320f, 540f);
         private readonly RpgLargeMapExplorerController walker;
+        private readonly string returnCopyPrefix;
         private readonly Text place;
         private readonly Text direction;
         private readonly Text controls;
@@ -38,9 +39,12 @@ namespace Rpg.Runtime
         public Button InvestigateButton { get; }
 
         internal RpgCampaignMapHud(Transform parent, Transform world,
-            RpgLargeMapExplorerController walker, Action leave)
+            RpgLargeMapExplorerController walker, Action leave,
+            string returnCopyPrefix = "ui.campaign_map.return")
         {
             this.walker = walker;
+            this.returnCopyPrefix = string.IsNullOrEmpty(returnCopyPrefix)
+                ? "ui.campaign_map.return" : returnCopyPrefix;
             Canvas = RpgUiTheme.CreateScreenCanvas(parent, "Campaign map", 171);
             RpgUiTheme.FitReferenceArea(Canvas.GetComponent<CanvasScaler>(), Reference);
             Transform root = Canvas.transform;
@@ -158,24 +162,27 @@ namespace Rpg.Runtime
             bool zh = RpgUiLocalization.Language == RpgUiLocalization.Chinese;
             district = District;
             place.font = direction.font = controls.font = returnText.font = RpgUiLocalization.ResolveUiTextFont();
-            place.text = district == 0 || district == 4 ? (zh ? "白苇渡口" : "White Reed Ferry") :
-                district == 1 ? (zh ? "白苇平原" : "White Reed Plain") :
-                district == 2 ? (zh ? "水上栈道" : "Boardwalk") :
-                (zh ? "临潮港" : "Linchao Harbor");
-            direction.text = district == 0 ? (zh ? "向东回临潮港" : "East to Linchao") :
-                district == 4 ? (zh ? "蓝棚在栈桥中段" : "Blue awning by the middle pier") :
-                district == 3 ? (zh ? "往西，走南桥或北桥" : "West across either bridge") :
-                (zh ? "向西去白苇渡口" : "West to White Reed Ferry");
+            place.text = district == 0 || district == 4 ? MapCopy("ui.campaign_map.place.white_reed_ferry", zh) :
+                district == 1 ? MapCopy("ui.campaign_map.place.white_reed_plain", zh) :
+                district == 2 ? MapCopy("ui.campaign_map.place.boardwalk", zh) :
+                MapCopy("ui.campaign_map.place.linchao_harbor", zh);
+            direction.text = district == 0 ? MapCopy("ui.campaign_map.direction.east_to_linchao", zh) :
+                district == 4 ? MapCopy("ui.campaign_map.direction.blue_awning", zh) :
+                district == 3 ? MapCopy("ui.campaign_map.direction.west_bridges", zh) :
+                MapCopy("ui.campaign_map.direction.west_to_ferry", zh);
             string move = RpgInputAdapter.GameplayKeyboardMovementLabel();
             string use = RpgInputAdapter.GameplayKeyboardInteractionLabel();
-            controls.text = zh ? $"{move} 移动   Esc / B 暂停" : $"{move} Move   Esc / B Pause";
+            controls.text = string.Format(MapCopy("ui.campaign_map.controls", zh), move);
             investigateText.font = returnText.font;
             investigateText.text = string.IsNullOrEmpty(stopLabelKey) ? string.Empty
                 : $"{RpgUiLocalization.Get(stopLabelKey)}  {use} / A";
             returnText.text = InvestigateButton.gameObject.activeSelf
-                ? (zh ? "返回主线" : "Return")
-                : (zh ? $"返回主线  {use} / A" : $"Return  {use} / A");
+                ? MapCopy(returnCopyPrefix, zh)
+                : string.Format(MapCopy(returnCopyPrefix + ".prompt", zh), use);
         }
+
+        private static string MapCopy(string key, bool zh) =>
+            RpgUiLocalization.Get(key, zh ? RpgUiLocalization.Chinese : RpgUiLocalization.English);
 
         /// <summary>Offers the stop the walker stands at (its label from the
         /// saved tables), or hides the button for null.</summary>

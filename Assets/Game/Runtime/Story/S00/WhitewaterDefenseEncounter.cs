@@ -155,6 +155,7 @@ namespace Rpg.Runtime
         private float commandReadyAt;
         private float guardStartedAt = float.NegativeInfinity;
         private float heroAttackAt = float.NegativeInfinity;
+        private int heroStrikeTarget;
         private readonly float[] enemyAttackAt = new float[EnemyCount];
         // When each spearman last acted (any intent), for the "who is acting" frame.
         private readonly float[] enemyActedAt = new float[EnemyCount];
@@ -584,7 +585,10 @@ namespace Rpg.Runtime
         private void OnTutorialHeroActed(S00TutorialAction action)
         {
             if (action.Kind == S00TutorialActionKind.Attack)
+            {
+                heroStrikeTarget = action.Target;
                 heroAttackAt = Time.unscaledTime;
+            }
             else
                 guardStartedAt = Time.unscaledTime;
         }
@@ -651,7 +655,7 @@ namespace Rpg.Runtime
             previousHeroHp = heroHp;
             stage?.PresentDefenseExchange(ActionReach(now - heroAttackAt), braced,
                 now - heroHitAt < 0.12f, hero.Status.IsDead && now - heroHitAt >= 0.12f,
-                enemyReach, enemyHitNow, enemyDown);
+                enemyReach, enemyHitNow, enemyDown, heroStrikeTarget);
             UpdateHeroCard(now - heroHitAt < 0.12f);
             UpdateEnemyCards(now);
         }
@@ -716,7 +720,7 @@ namespace Rpg.Runtime
 
         private void SelectTarget(int enemyIndex)
         {
-            if (!IsTargetable(enemyIndex))
+            if (!CanAttackTarget(enemyIndex) || !IsTargetable(enemyIndex))
                 return;
             attackTarget = enemyIndex;
             // A pointer pick keeps the gamepad cursor on Attack.
@@ -1137,6 +1141,8 @@ namespace Rpg.Runtime
             }
             ReleaseTutorialEnemies();
             tutorial = null;
+            if (stage != null && stage.CrossingWorld != null)
+                stage.CrossingWorld.SetBridgeDefenseView(false);
             FrameWorldForBattle(false);
             stage = null;
             intentMarkers = null;
@@ -1194,7 +1200,7 @@ namespace Rpg.Runtime
             RpgUiTheme.FitReferenceArea(scaler);
             hud.gameObject.AddComponent<GraphicRaycaster>();
             // First children: the overhead plates draw under every panel.
-            intentMarkers = new WhitewaterDefenseIntentMarkers(hud.transform, EnemyCount);
+            intentMarkers = new WhitewaterDefenseIntentMarkers(hud.transform, EnemyCount, SelectTarget);
 
             art = RpgPixelArtManifest.LoadDefault();
             Color panel = new Color(0.05f, 0.07f, 0.09f, 0.9f);
@@ -1328,8 +1334,10 @@ namespace Rpg.Runtime
                 markerStyles[i] = shown ? MarkerStyle(i, kind) : S00IntentMarkerStyle.Hidden;
                 markerActing[i] = shown && IsEnemyActing(i, now);
             }
+            bool picking = commandsShown && IsLive(attackButton) && !tutorial.HasCommitted;
+            bool aiming = picking && EventSystem.current?.currentSelectedGameObject == attackButton.gameObject;
             intentMarkers.Sync(camera, canvas, hero, markerAnchors, markerTexts,
-                markerStyles, markerActing, now, uiScale);
+                markerStyles, markerActing, now, uiScale, picking, aiming ? attackTarget : -1);
         }
 
         /// <summary>The overhead plates, for tests and captures (null without a HUD).</summary>
@@ -2012,8 +2020,8 @@ namespace Rpg.Runtime
             S00TutorialEnemyResolution action = acting.Value;
             string enemy = string.Format(RpgUiLocalization.Get("s00.tutorial.card.enemy", language),
                 action.EnemyIndex + 1);
-            string separator = language == RpgUiLocalization.Chinese ? "：" : ": ";
-            return enemy + separator + LocalizedIntentLabel(action.Intent, action.DamageDealt, language);
+            return string.Format(RpgUiLocalization.Get("battle.s00.extra.turn_readout", language),
+                enemy, LocalizedIntentLabel(action.Intent, action.DamageDealt, language));
         }
 
         private static string LocalizedIntentLabel(S00TutorialIntent intent, int damage, string language)

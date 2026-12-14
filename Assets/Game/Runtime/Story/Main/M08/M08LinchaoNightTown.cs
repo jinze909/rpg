@@ -32,9 +32,10 @@ namespace Rpg.Runtime
     /// on; otherwise the player sleeps until daybreak and boatmen gather at
     /// the notice board.
     ///
-    /// Once the notice is read the day goes on in the same town: Qi Que
-    /// stands at her warehouse door (warehouse_door) and walking up to her
-    /// opens the M09 berth table there (AtSecondBatchTable). Jiang Shen's
+    /// Once the notice is read the day goes on in the same town: the
+    /// warehouse-door interaction (warehouse_door) opens the M09 berth table.
+    /// Qi Que's portrait is optional presentation and never gates that stop.
+    /// Jiang Shen's
     /// gate, by day, leaves the town for the story ledger (WantsLedger), from
     /// which the player can set out on the campaign map. A title Continue
     /// after the notice and before the table starts the town here, by day.
@@ -60,6 +61,10 @@ namespace Rpg.Runtime
         public const string QiQueMarker = LinchaoDoorCast.WarehouseDoorMarker;
         public const string QiQueKey = LinchaoDoorCast.QiQueKey;
         public const string QiQueSpot = "m08.qi_que";
+        /// <summary>The HarborRepairer boatman beside the notice board is the shipwright.</summary>
+        public const string ShipwrightKey = "m08_boatman_2";
+        public const string ShipwrightSpot = "m08.shipwright";
+        private static readonly Vector2Int ShipwrightApproachOffset = new Vector2Int(2, -1);
         /// <summary>Jiang Shen's gate by day, after the notice: the story ledger.</summary>
         public const string LedgerSpot = "m08.ledger";
 
@@ -75,6 +80,10 @@ namespace Rpg.Runtime
         public const string QiQueGoalKey = "walk.m08.qi_que.goal";
         public const string QiQueArriveKey = "walk.m08.qi_que.arrive";
         public const string LedgerArriveKey = "walk.m08.ledger.arrive";
+        public const string ShipwrightGoalKey = "walk.m09.shipwright_fee.goal";
+        public const string ShipwrightArriveKey = "walk.m09.shipwright_fee.arrive";
+        public const string ShipwrightFeeHeadingKey = "m09.shipwright_fee.heading";
+        public const string ShipwrightFeeBodyKey = "m09.shipwright_fee.body";
 
         /// <summary>The player starts on the quay a few steps east of Shen Li, out of her reach.</summary>
         public static readonly Vector2Int SpawnOffset = new Vector2Int(3, 0);
@@ -94,6 +103,7 @@ namespace Rpg.Runtime
         private readonly Func<bool> openDockTruth;
         private readonly Func<bool> openNotice;
         private readonly Func<bool> openBerthTable;
+        private readonly Func<bool> openShipwrightFee;
         private readonly int nightArrival;
         private LinchaoTownWalk walk;
         private M08NightTownCardView card;
@@ -105,6 +115,8 @@ namespace Rpg.Runtime
         // The arrival in which the player sat down at Qi Que's door; only
         // while that scene holds the town.
         private int? qiQueArrival;
+        // The arrival in which the player approached the shipwright on the split route.
+        private int? shipwrightArrival;
         private bool leavingForLedger;
         private bool refusalShown;
         private bool sceneAtQuay;
@@ -135,10 +147,47 @@ namespace Rpg.Runtime
             !IsDisposed && quayDayArrival.HasValue &&
             getInt(M05LandingFacts.ArrivalSequenceKey) == quayDayArrival.Value;
 
+        /// <summary>True while a split-route arrival still needs the shipwright's quoted fee.</summary>
+        private static bool IsShipwrightFeePathPending(Func<string, int> read, Func<bool> openFee)
+        {
+            return openFee != null &&
+                M08FirstWorldNoticeFacts.TryReadShenDivision(read, out M08ShenDivision division) &&
+                division == M08ShenDivision.SplitPaths &&
+                M09BerthTableFacts.TryReadShipwrightFeePaidInWorld(read, out bool paid) && !paid;
+        }
+
+        private bool NeedsShipwrightFeePath => IsShipwrightFeePathPending(getInt, openShipwrightFee);
+
+        /// <summary>The player has approached the HarborRepairer beside the notice board on this arrival.</summary>
+        public bool AtShipwright
+        {
+            get
+            {
+                if (!IsAfterNotice || !shipwrightArrival.HasValue ||
+                    phase != M08NightTownPhase.Scene || !NeedsShipwrightFeePath)
+                    return false;
+                LinchaoSquareWorld world = World;
+                return world != null && !world.IsDisposed && world.TimeOfDay == LinchaoTimeOfDay.Day &&
+                    world.HasResidentAt(ShipwrightKey) &&
+                    getInt(M05LandingFacts.ArrivalSequenceKey) == shipwrightArrival.Value;
+            }
+        }
+
+        public bool ShipwrightFeePaidInWorld
+        {
+            get
+            {
+                if (!IsAfterNotice ||
+                    !M09BerthTableFacts.TryReadShipwrightFeePaidInWorld(getInt, out bool paid))
+                    return false;
+                return paid && getInt(M05LandingFacts.ArrivalSequenceKey) == nightArrival;
+            }
+        }
+
         /// <summary>
-        /// The player sat down with Qi Que at her warehouse door, by day,
-        /// after the notice, in this arrival, and that scene still holds the
-        /// live town (ReturnMidgameFlowContext.AtSecondBatchTable).
+        /// The player reached Qi Que's warehouse door, by day, after the
+        /// notice, in this arrival, and that scene still holds the live town.
+        /// A missing character portrait does not invalidate the location.
         /// </summary>
         public bool AtSecondBatchTable
         {
@@ -148,7 +197,6 @@ namespace Rpg.Runtime
                     return false;
                 LinchaoSquareWorld world = World;
                 return world != null && !world.IsDisposed && world.TimeOfDay == LinchaoTimeOfDay.Day &&
-                    world.HasResidentAt(QiQueKey) &&
                     getInt(M05LandingFacts.ArrivalSequenceKey) == qiQueArrival.Value;
             }
         }
@@ -188,7 +236,8 @@ namespace Rpg.Runtime
         }
 
         private M08LinchaoNightTown(Transform parent, Func<string, int> getInt, Func<bool> dockTruthOpenable,
-            Func<bool> openDockTruth, Func<bool> openNotice, Func<bool> openBerthTable, int nightArrival)
+            Func<bool> openDockTruth, Func<bool> openNotice, Func<bool> openBerthTable,
+            Func<bool> openShipwrightFee, int nightArrival)
         {
             this.parent = parent;
             this.getInt = getInt;
@@ -196,6 +245,7 @@ namespace Rpg.Runtime
             this.openDockTruth = openDockTruth;
             this.openNotice = openNotice;
             this.openBerthTable = openBerthTable;
+            this.openShipwrightFee = openShipwrightFee;
             this.nightArrival = nightArrival;
         }
 
@@ -209,13 +259,14 @@ namespace Rpg.Runtime
         /// Null when the voyage has no arrival or the town assets are
         /// missing; the owner then goes on without the town.
         /// With noticeAlreadyRead (a Continue after the notice, before the
-        /// M09 table) the walk starts at once, by day, with Qi Que at her
-        /// door; openBerthTable opens the table when the player reaches her
-        /// (without it, she offers nothing).
+        /// M09 table) the walk starts by day. On SplitPaths, an unpaid
+        /// shipwright quote is settled at the notice board first; otherwise
+        /// Qi Que is the next stop. openShipwrightFee owns that quote card,
+        /// while openBerthTable opens the table at her door.
         /// </summary>
         public static M08LinchaoNightTown Begin(Transform parent, Func<string, int> getInt,
             Func<bool> dockTruthOpenable, Func<bool> openDockTruth, Func<bool> openNotice, bool holdAsBackdrop,
-            Func<bool> openBerthTable = null, bool noticeAlreadyRead = false)
+            Func<bool> openBerthTable = null, bool noticeAlreadyRead = false, Func<bool> openShipwrightFee = null)
         {
             if (parent == null) throw new ArgumentNullException(nameof(parent));
             if (getInt == null) throw new ArgumentNullException(nameof(getInt));
@@ -229,8 +280,11 @@ namespace Rpg.Runtime
             if (noticeAlreadyRead && holdAsBackdrop)
                 throw new ArgumentException("A town after the notice is never a workshop backdrop.");
             var town = new M08LinchaoNightTown(parent, getInt, dockTruthOpenable, openDockTruth, openNotice,
-                openBerthTable, arrival);
-            string goal = noticeAlreadyRead ? QiQueGoalKey : NightGoalKey;
+                openBerthTable, openShipwrightFee, arrival);
+            bool needsShipwrightFee = noticeAlreadyRead && IsShipwrightFeePathPending(getInt, openShipwrightFee);
+            string goal = noticeAlreadyRead
+                ? (needsShipwrightFee ? ShipwrightGoalKey : QiQueGoalKey)
+                : NightGoalKey;
             LinchaoTownWalk walk = LinchaoTownWalk.BeginAtSpots(parent, WalkName, QuayStepsMarker, SpawnOffset,
                 Text(goal, RpgUiLocalization.English), Text(goal, RpgUiLocalization.Chinese));
             if (walk == null)
@@ -302,8 +356,8 @@ namespace Rpg.Runtime
                 world.AddResident(QuayStepsMarker, 0, ShenLiKey, sprite, Color.white, false);
         }
 
-        // The notice has been read: the day goes on in this town, with Qi Que
-        // at her warehouse door and the boatmen still round the board.
+        // The notice has been read: the day goes on in this town. Try to place
+        // Qi Que at her warehouse door, but keep the door usable without art.
         private void EnterQuayDay(LinchaoSquareWorld world, int arrival)
         {
             quayDayArrival = arrival;
@@ -339,9 +393,20 @@ namespace Rpg.Runtime
                     OnNoticeBoard);
             else
                 walk.RemoveSpot(NoticeBoardSpot);
-            // The player stops on the door cell; Qi Que stands one cell west.
-            // Without her sprite nobody stands there: no spot that always refuses.
-            if (afterNotice && openBerthTable != null && World.HasResidentAt(QiQueKey))
+            // Only when Shen Li has gone her own way does the player settle
+            // the shipwright's quoted fee personally before the M09 table.
+            if (afterNotice && NeedsShipwrightFeePath && World.HasResidentAt(ShipwrightKey))
+                walk.AddSpot(ShipwrightSpot, NoticeBoardMarker, ShipwrightApproachOffset,
+                    Text(ShipwrightArriveKey, RpgUiLocalization.English),
+                    Text(ShipwrightArriveKey, RpgUiLocalization.Chinese), OnShipwright);
+            else
+                walk.RemoveSpot(ShipwrightSpot);
+
+            // Qi Que's door is the next stop only after any split-route
+            // shipwright quote has been settled.
+            // The warehouse door is the interaction target; Qi Que's portrait is
+            // optional presentation and must never gate access to the M09 table.
+            if (afterNotice && !NeedsShipwrightFeePath && openBerthTable != null)
                 walk.AddSpot(QiQueSpot, QiQueMarker, Vector2Int.zero,
                     Text(QiQueArriveKey, RpgUiLocalization.English), Text(QiQueArriveKey, RpgUiLocalization.Chinese),
                     OnQiQue);
@@ -357,7 +422,7 @@ namespace Rpg.Runtime
 
         /// <summary>The objective's key for the current state of the night.</summary>
         public string GoalKey =>
-            IsAfterNotice ? QiQueGoalKey
+            IsAfterNotice ? (NeedsShipwrightFeePath ? ShipwrightGoalKey : QiQueGoalKey)
             : IsDay ? BoardGoalKey
             : refusalShown && dockTruthOpenable() ? QuayGoalKey
             : NightGoalKey;
@@ -405,6 +470,7 @@ namespace Rpg.Runtime
             sceneAtQuay = false;
             // Walking away from Qi Que's door (or the gate) ends that scene.
             qiQueArrival = null;
+            shipwrightArrival = null;
             leavingForLedger = false;
             // The notice was read at the board this morning: walk on to Qi Que.
             if (!quayDayArrival.HasValue && world != null && !world.IsDisposed &&
@@ -462,17 +528,35 @@ namespace Rpg.Runtime
                 ResumeWalking();
         }
 
+        private void OnShipwright()
+        {
+            if (IsDisposed || !IsAfterNotice || !NeedsShipwrightFeePath ||
+                openShipwrightFee == null || !World.HasResidentAt(ShipwrightKey))
+            {
+                ResumeWalking();
+                return;
+            }
+
+            phase = M08NightTownPhase.Scene;
+            shipwrightArrival = getInt(M05LandingFacts.ArrivalSequenceKey);
+            FaceMarker(NoticeBoardMarker, BoatmanOffsets[1]);
+            if (!AtShipwright || !openShipwrightFee())
+                ResumeWalking();
+        }
+
         private void OnQiQue()
         {
             if (IsDisposed)
                 return;
-            if (!IsAfterNotice || openBerthTable == null)
+            if (!IsAfterNotice || NeedsShipwrightFeePath || openBerthTable == null)
             {
                 ResumeWalking();
                 return;
             }
             phase = M08NightTownPhase.Scene;
             qiQueArrival = getInt(M05LandingFacts.ArrivalSequenceKey);
+            // Face the optional resident when present; otherwise the door marker
+            // still supplies a valid interaction scene with no portrait.
             if (!LinchaoDoorCast.FaceSpeaker(walk, QiQueMarker))
                 FaceMarker(QiQueMarker, new Vector2Int(LinchaoDoorCast.SpeakerOffset, 0));
             if (!openBerthTable())
@@ -565,6 +649,7 @@ namespace Rpg.Runtime
             disposed = true;
             phase = M08NightTownPhase.Released;
             qiQueArrival = null;
+            shipwrightArrival = null;
             leavingForLedger = false;
             M08NightTownCardView closing = card;
             card = null;

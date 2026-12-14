@@ -49,11 +49,41 @@ namespace Rpg.Runtime
         private static void ResetStaticState()
         {
             liveEntrances.Clear();
+            startOverGranted = false;
+            fileContinuePending = fileContinueLoaded = false;
         }
+
+        // ---------------------------------------------------- autosave
+        // TITLE-CONTINUE-001: Makinom/ORK write their own AUTO slot when the
+        // story's resume point advances and when a story returns to the
+        // title (ReturnStoryAutosave decides). Static where a save load
+        // reloads Bootstrap and with it this title.
+
+        // The player confirmed "Start over": a later autosave may replace a
+        // further-along file. Cleared whenever a file is loaded.
+        private static bool startOverGranted;
+        // Continue at boot loads a file through Maki.SaveGame.Load; once
+        // Makinom raises GameLoaded the (possibly rebuilt) title resumes it.
+        private static bool fileContinuePending, fileContinueLoaded;
+        private const float AutosaveCheckInterval = 0.20f;
+        private float nextAutosaveCheckAt;
+        private bool autosaveDeferred;
+        private ReturnStoryProgress lastAutosaved = ReturnStoryProgress.None;
+        private bool savedFilesRead;
+        private ReturnStorySavedFile savedAutosave = ReturnStorySavedFile.Missing(ReturnStoryAutosave.Slot);
+        private ReturnStorySavedFile savedCheckpoint = ReturnStorySavedFile.Missing(ReturnStoryAutosave.CheckpointSlot);
+
+        /// <summary>The save file Continue would load while nothing is in memory.</summary>
+        public ReturnStorySavedFile ContinueFile =>
+            ReturnStoryAutosave.ChooseContinueFile(savedAutosave, savedCheckpoint);
+        /// <summary>The last autosave decision, for tests and logs.</summary>
+        public ReturnStoryAutosaveDecision LastAutosaveDecision { get; private set; } =
+            ReturnStoryAutosaveDecision.NoResumePoint;
 
         public bool IsTitleMenuVisible =>
             entryCanvas != null && entryCanvas.isActiveAndEnabled && currentPrelude == null &&
-            currentMemorial == null && currentResume == null && sceneLoad == null && !checkpointLoading;
+            currentMemorial == null && currentResume == null && sceneLoad == null && !checkpointLoading &&
+            !fileContinuePending;
 
         public bool SceneLoadRequested => sceneLoad != null;
         internal AsyncOperation PendingSceneLoad => sceneLoad;
@@ -563,11 +593,11 @@ namespace Rpg.Runtime
         private bool CheckpointReady =>
             entryCanvas != null && entryCanvas.isActiveAndEnabled && sceneLoad == null &&
             currentPrelude == null && currentMemorial == null && currentResume == null &&
-            lastOpeningExitFrame != Time.frameCount &&
+            lastOpeningExitFrame != Time.frameCount && !fileContinuePending && !SaveGameLoading &&
             SceneManager.GetActiveScene().name == BootstrapSceneName &&
             Maki.Initialized && ORK.Initialized && Maki.Game?.Variables != null;
 
-        private static Button NewCheckpointButton(Transform parent, string name,
+        private Button NewCheckpointButton(Transform parent, string name,
             out RectTransform rect, out Text label)
         {
             var go = new GameObject(name, typeof(RectTransform),
@@ -582,7 +612,24 @@ namespace Rpg.Runtime
             label.resizeTextForBestFit = true;
             label.resizeTextMinSize = 11;
             label.resizeTextMaxSize = 15;
+            // Consent belongs to this visit to the button. A cancel or
+            // focus change must take effect even within one input frame.
+            var trigger = go.AddComponent<EventTrigger>();
+            foreach (var id in new[] { EventTriggerType.Deselect, EventTriggerType.Cancel })
+            {
+                var entry = new EventTrigger.Entry { eventID = id };
+                entry.callback.AddListener(CancelCheckpointConfirmation);
+                trigger.triggers.Add(entry);
+            }
             return go.GetComponent<Button>();
+        }
+
+        private void CancelCheckpointConfirmation(BaseEventData unused)
+        {
+            if (!confirmCheckpointOverwrite && !confirmCheckpointLoad)
+                return;
+            confirmCheckpointOverwrite = confirmCheckpointLoad = false;
+            RefreshCheckpointControls();
         }
 
         private void RefreshCheckpointControls()
@@ -604,15 +651,21 @@ namespace Rpg.Runtime
             bool zh = RpgUiLocalization.Language == RpgUiLocalization.Chinese;
             var font = RpgUiLocalization.PresentationFont(englishFont);
             saveCheckpointText.font = loadCheckpointText.font = font;
-            saveCheckpointText.text = !ready ? (zh ? "存档暂不可用" : "Save unavailable")
-                : confirmCheckpointOverwrite && exists ? (zh ? "确认覆盖存档" : "Confirm overwrite")
-                : checkpointSaved && exists ? (zh ? "已存档" : "Checkpoint saved")
-                : (zh ? "保存检查点" : "Save checkpoint");
-            loadCheckpointText.text = checkpointLoading ? (zh ? "正在读档" : "Loading checkpoint")
-                : checkpointReadFailed ? (zh ? "无法读取存档" : "Could not read checkpoint")
-                : !exists || !ready ? (zh ? "暂无存档" : "No saved checkpoint")
-                : confirmCheckpointLoad ? (zh ? "确认读取存档" : "Confirm load")
-                : (zh ? "读取检查点" : "Load checkpoint");
+            saveCheckpointText.text = !ready ? TitleCopy("ui.title.checkpoint.save_unavailable", zh)
+                : confirmCheckpointOverwrite && exists ? TitleCopy("ui.title.checkpoint.confirm_overwrite", zh)
+                : checkpointSaved && exists ? TitleCopy("ui.title.checkpoint.saved", zh)
+                : TitleCopy("ui.title.checkpoint.save", zh);
+            // A valid AUTO file is not the manual checkpoint. Keep the
+            // unavailable manual control disabled, without saying there is no
+            // saved progress just above a working Continue button.
+            string unavailableCheckpointKey = ready && !exists && savedAutosave.CanContinue
+                ? "ui.title.checkpoint.load"
+                : "ui.title.checkpoint.none";
+            loadCheckpointText.text = checkpointLoading ? TitleCopy("ui.title.checkpoint.loading", zh)
+                : checkpointReadFailed ? TitleCopy("ui.title.checkpoint.read_failed", zh)
+                : !exists || !ready ? TitleCopy(unavailableCheckpointKey, zh)
+                : confirmCheckpointLoad ? TitleCopy("ui.title.checkpoint.confirm_load", zh)
+                : TitleCopy("ui.title.checkpoint.load", zh);
         }
 
         private void SaveCheckpoint()
@@ -638,6 +691,7 @@ namespace Rpg.Runtime
                 // A file entry alone is not enough to announce a usable
                 // checkpoint. Run the same read-back guard as the Load button.
                 checkpointSaved = saves.FileExists(0) && CanReadCheckpoint(saves.LoadFile(0));
+                savedCheckpoint = ReadSavedFile(ReturnStoryAutosave.CheckpointSlot);
             }
             catch (System.Exception ex)
             {
@@ -649,34 +703,135 @@ namespace Rpg.Runtime
                 RpgSaveSealToastDirector.Instance?.ShowToast(SaveSealKind.Saved);
         }
 
-        // Story exits are safe points: silently replace slot 0, then read the
-        // file back before announcing that the automatic checkpoint exists.
-        // Unlike the player's manual Save button, this path never asks for an
-        // overwrite confirmation and never prevents returning to the title.
+        // Story exits are safe points: write Makinom's AUTO slot (never the
+        // player's manual slot 0), then read it back before announcing it.
+        // Never asks and never prevents returning to the title; the same
+        // rules as the in-story autosave keep older progress off a newer file.
         private void SaveCheckpointAfterStoryReturn()
         {
             checkpointSaved = false;
             checkpointReadFailed = false;
             confirmCheckpointOverwrite = confirmCheckpointLoad = false;
-            if (checkpointLoading || !Maki.Initialized || !ORK.Initialized ||
-                Maki.Game?.Variables == null)
-                return;
+            bool saved = TryAutosave(storyReturned: true);
+            RefreshCheckpointControls();
+            if (saved)
+                RpgSaveSealToastDirector.Instance?.ShowToast(SaveSealKind.Saved);
+        }
 
-            HideCheckpointSeal();
-            var saves = Maki.SaveGame;
+        private static bool SaveGameLoading
+        {
+            get
+            {
+                try { return Maki.Initialized && Maki.SaveGame != null && Maki.SaveGame.IsLoading; }
+                catch (Exception) { return false; }
+            }
+        }
+
+        private static bool FrameworksReady =>
+            Maki.Initialized && ORK.Initialized && Maki.Game?.Variables != null;
+
+        private static Func<string, int> LiveFacts()
+        {
+            var variables = Maki.Initialized ? Maki.Game?.Variables : null;
+            return variables == null ? (Func<string, int>)null : key => variables.GetInt(key);
+        }
+
+        private static ReturnStoryProgress LiveProgress() => ReturnStoryProgress.Read(LiveFacts());
+
+        // Reads both save files' facts without applying them (cached; the
+        // files only change through this title or a load).
+        private void RefreshSavedFiles()
+        {
+            if (!FrameworksReady)
+                return;
+            savedFilesRead = true;
+            savedAutosave = ReadSavedFile(ReturnStoryAutosave.Slot);
+            savedCheckpoint = ReadSavedFile(ReturnStoryAutosave.CheckpointSlot);
+        }
+
+        private void EnsureSavedFilesRead()
+        {
+            if (!savedFilesRead)
+                RefreshSavedFiles();
+        }
+
+        private static ReturnStorySavedFile ReadSavedFile(int slot)
+        {
             try
             {
-                saves.Save(0);
-                checkpointSaved = saves.FileExists(0) && CanReadCheckpoint(saves.LoadFile(0));
+                var saves = Maki.SaveGame;
+                if (slot < 0 && Maki.SaveGameSettings.autoSaveSlots <= 0)
+                    return ReturnStorySavedFile.Missing(slot);
+                if (!saves.FileExists(slot))
+                    return ReturnStorySavedFile.Missing(slot);
+                DataObject data = saves.LoadFile(slot);
+                return ReturnStorySavedFile.Describe(slot, data, CanReadCheckpoint(data));
             }
-            catch (System.Exception ex)
+            catch (Exception ex)
             {
-                Debug.LogWarning("Automatic ORK checkpoint save failed: " + ex.Message);
+                Debug.LogWarning("Saved story file " + slot + " could not be read: " + ex.Message);
+                return ReturnStorySavedFile.Unreadable(slot);
             }
+        }
 
-            RefreshCheckpointControls();
-            if (checkpointSaved)
-                RpgSaveSealToastDirector.Instance?.ShowToast(SaveSealKind.Saved);
+        private bool StoryRunning => currentPrelude != null || currentMemorial != null || currentResume != null;
+
+        // One autosave per advance of the resume point, while a story runs
+        // (or while an earlier advance waits for a battle or load to end).
+        private void PollStoryAutosave()
+        {
+            if ((!StoryRunning && !autosaveDeferred) || Time.unscaledTime < nextAutosaveCheckAt)
+                return;
+            nextAutosaveCheckAt = Time.unscaledTime + AutosaveCheckInterval;
+            TryAutosave(storyReturned: false);
+        }
+
+        private bool TryAutosave(bool storyReturned)
+        {
+            if (!FrameworksReady)
+                return false;
+            ReturnStoryAutosaveDecision decision;
+            ReturnStoryProgress current;
+            try
+            {
+                current = LiveProgress();
+                EnsureSavedFilesRead();
+                decision = ReturnStoryAutosave.Decide(current, lastAutosaved, savedAutosave,
+                    startOverGranted, storyReturned,
+                    inBattle: ORK.Control != null && ORK.Control.InBattle,
+                    loading: checkpointLoading || fileContinuePending || SaveGameLoading,
+                    sceneLoading: sceneLoad != null ||
+                        SceneManager.GetActiveScene().name != BootstrapSceneName);
+            }
+            catch (Exception ex)
+            {
+                Debug.LogWarning("Story autosave skipped: " + ex.Message);
+                return false;
+            }
+            LastAutosaveDecision = decision;
+            autosaveDeferred = decision == ReturnStoryAutosaveDecision.Defer;
+            if (decision == ReturnStoryAutosaveDecision.NoResumePoint)
+                lastAutosaved = ReturnStoryProgress.None;
+            if (decision != ReturnStoryAutosaveDecision.Save)
+                return false;
+
+            HideCheckpointSeal();
+            bool saved = false;
+            try
+            {
+                var saves = Maki.SaveGame;
+                saves.Save(ReturnStoryAutosave.Slot);
+                savedAutosave = ReadSavedFile(ReturnStoryAutosave.Slot);
+                saved = savedAutosave.Readable;
+                if (saved)
+                    lastAutosaved = current;
+                Debug.Log("[Save] story autosave " + (saved ? "written" : "unreadable") + " at " + current);
+            }
+            catch (Exception ex)
+            {
+                Debug.LogWarning("Automatic ORK save failed: " + ex.Message);
+            }
+            return saved;
         }
 
         private static void HideCheckpointSeal()
@@ -745,11 +900,88 @@ namespace Rpg.Runtime
             checkpointLoading = false;
             checkpointReadFailed = false;
             confirmCheckpointOverwrite = confirmCheckpointLoad = checkpointSaved = false;
+            // The manual checkpoint is now the live story: it does not grant
+            // replacing a further-along autosave, and is not itself an advance.
+            startOverGranted = false;
+            lastAutosaved = LiveProgress();
+            RefreshSavedFiles();
             RefreshReturnOutcome(true);
             RefreshPreludeProgress(true);
             RefreshCheckpointControls();
             // The loaded checkpoint may name a different resume point.
             RefreshContinueOffer();
+        }
+
+        // Makinom finished loading the file Continue chose. Bootstrap (and
+        // this title) may have been rebuilt by the load, so only flag it; the
+        // live title resumes on its next Update.
+        private static void OnContinueFileLoaded()
+        {
+            if (Maki.Initialized)
+                Maki.SaveGame.GameLoaded -= OnContinueFileLoaded;
+            if (fileContinuePending)
+                fileContinueLoaded = true;
+        }
+
+        private void ResumeLoadedFile()
+        {
+            fileContinuePending = fileContinueLoaded = false;
+            checkpointLoading = false;
+            startOverGranted = false;
+            lastAutosaved = LiveProgress();
+            RefreshSavedFiles();
+            RefreshReturnOutcome(true);
+            RefreshPreludeProgress(true);
+            RefreshCheckpointControls();
+            RefreshContinueOffer();
+            if (ReturnStoryResume.Evaluate() == ReturnStoryResumePoint.None)
+            {
+                // The file read back without a resume point: stay on the title.
+                checkpointReadFailed = true;
+                RefreshCheckpointControls();
+                return;
+            }
+            ContinueStory();
+        }
+
+        // Continue with nothing in memory: load the chosen file with
+        // Makinom/ORK's own Load, which clears the live session first.
+        private bool TryContinueFromSavedFile()
+        {
+            if (!FrameworksReady || !CheckpointReady)
+                return false;
+            RefreshSavedFiles();
+            ReturnStorySavedFile file = ContinueFile;
+            if (!file.CanContinue)
+                return false;
+            var saves = Maki.SaveGame;
+            HideCheckpointSeal();
+            confirmCheckpointOverwrite = confirmCheckpointLoad = checkpointSaved = checkpointReadFailed = false;
+            try
+            {
+                if (!CanReadCheckpoint(saves.LoadFile(file.Slot)))
+                    throw new System.IO.InvalidDataException("The saved story is incomplete or its scene is unavailable.");
+                checkpointLoading = true;
+                fileContinuePending = true;
+                fileContinueLoaded = false;
+                saves.GameLoaded += OnContinueFileLoaded;
+                Debug.Log("[Save] Continue loads save slot " + file.Slot + " at " + file.Progress);
+                saves.Load(file.Slot);
+                if (fileContinuePending && !fileContinueLoaded && !saves.IsLoading)
+                    throw new System.IO.IOException("The saved story disappeared before loading began.");
+            }
+            catch (Exception ex)
+            {
+                saves.GameLoaded -= OnContinueFileLoaded;
+                fileContinuePending = fileContinueLoaded = false;
+                checkpointLoading = false;
+                checkpointReadFailed = true;
+                Debug.LogWarning("The saved story could not be loaded. " + ex.Message);
+                RefreshSavedFiles();
+            }
+            RefreshCheckpointControls();
+            RefreshContinueOffer();
+            return true;
         }
 
         private void OnDestroy()
@@ -784,6 +1016,8 @@ namespace Rpg.Runtime
             // without inventing a parallel focus/navigation implementation.
             // Continue, when a saved story can be picked up, else "Begin the
             // story", is the title's default focus.
+            lastAutosaved = LiveProgress();
+            RefreshSavedFiles();
             RefreshContinueOffer();
             if (EventSystem.current != null)
                 EventSystem.current.SetSelectedGameObject(DefaultStoryButton.gameObject);
@@ -1073,9 +1307,15 @@ namespace Rpg.Runtime
         private void Update()
         {
             RefreshTitleAtmosphere();
+            PollStoryAutosave();
             // Keep ownership of the story objects without polling the hidden Entry UI.
             if (currentPrelude != null || currentMemorial != null || currentResume != null)
                 return;
+            if (fileContinueLoaded && !SaveGameLoading)
+            {
+                ResumeLoadedFile();
+                return;
+            }
 
             // ORK can create or reactivate its own EventSystem after this
             // component's Awake. While Entry is visible, restore the single
@@ -1093,6 +1333,8 @@ namespace Rpg.Runtime
             // Poll its authoritative state at a bounded UI cadence.
             if (Time.unscaledTime >= nextOutcomeRefreshAt)
             {
+                // Makinom finishes initializing after Start in a fresh boot.
+                EnsureSavedFilesRead();
                 RefreshReturnOutcome();
                 RefreshPreludeProgress();
                 RefreshCheckpointControls();
@@ -1159,7 +1401,7 @@ namespace Rpg.Runtime
         }
 
         private bool CanOpenStory =>
-            !checkpointLoading && currentPrelude == null && currentMemorial == null &&
+            !checkpointLoading && !fileContinuePending && !SaveGameLoading && currentPrelude == null && currentMemorial == null &&
             currentResume == null && sceneLoad == null && lastOpeningExitFrame != Time.frameCount;
 
         private Button DefaultStoryButton => continueButton != null ? continueButton : prologueButton;
@@ -1173,7 +1415,10 @@ namespace Rpg.Runtime
             if (!CanOpenStory)
                 return;
             var variables = Maki.Initialized ? Maki.Game?.Variables : null;
-            if (variables != null && ReturnOpeningContinuation.HasPreviousOutboundFacts(key => variables.GetInt(key)))
+            // A voyage in memory, or one saved on disk at boot, asks first.
+            EnsureSavedFilesRead();
+            if ((variables != null && ReturnOpeningContinuation.HasPreviousOutboundFacts(key => variables.GetInt(key))) ||
+                savedAutosave.HasOutboundFacts || savedCheckpoint.HasOutboundFacts)
             {
                 OpenStartOverConfirmation();
                 return;
@@ -1192,7 +1437,9 @@ namespace Rpg.Runtime
             ReturnStoryResumePoint point = ReturnStoryResume.Evaluate();
             if (point == ReturnStoryResumePoint.None)
             {
-                RefreshContinueOffer();
+                // Nothing in memory: pick the saved story up from its file.
+                if (!TryContinueFromSavedFile())
+                    RefreshContinueOffer();
                 return;
             }
 
@@ -1249,6 +1496,9 @@ namespace Rpg.Runtime
             if (entryCanvas == null || prologueButton == null)
                 return;
             ReturnStoryResumePoint point = ReturnStoryResume.Evaluate();
+            // Nothing in memory (a fresh launch): offer the saved file's point.
+            if (point == ReturnStoryResumePoint.None && savedFilesRead)
+                point = ContinueFile.Progress.Point;
             offeredResume = point;
             bool offer = point != ReturnStoryResumePoint.None;
             EventSystem events = EventSystem.current;
@@ -1279,7 +1529,7 @@ namespace Rpg.Runtime
                     events.SetSelectedGameObject(prologueButton.gameObject);
             }
             if (continueButton != null)
-                continueButton.interactable = !checkpointLoading && sceneLoad == null;
+                continueButton.interactable = !checkpointLoading && !fileContinuePending && sceneLoad == null;
         }
 
         private void CreateContinueButton()
@@ -1317,7 +1567,7 @@ namespace Rpg.Runtime
                 return;
             bool zh = RpgUiLocalization.Language == RpgUiLocalization.Chinese;
             continueText.font = RpgUiLocalization.PresentationFont(englishFont);
-            continueText.text = zh ? "继续" : "Continue";
+            continueText.text = TitleCopy("ui.title.continue", zh);
         }
 
         // A modal over the title menu: a dim full-screen backing that takes
@@ -1391,18 +1641,22 @@ namespace Rpg.Runtime
             bool zh = RpgUiLocalization.Language == RpgUiLocalization.Chinese;
             Font font = RpgUiLocalization.PresentationFont(englishFont);
             startOverMessage.font = startOverConfirmText.font = startOverBackText.font = font;
-            startOverMessage.text = zh
-                ? "旧航次进度会在进入陆钧营地时清除。仍要从头开始吗？"
-                : "Your previous voyage progress is cleared when you enter Lu Jun's camp. Start over?";
-            startOverConfirmText.text = zh ? "从头开始" : "Start over";
-            startOverBackText.text = zh ? "返回" : "Back";
+            startOverMessage.text = TitleCopy("ui.title.start_over.message", zh);
+            startOverConfirmText.text = TitleCopy("ui.title.start_over.confirm", zh);
+            startOverBackText.text = TitleCopy("ui.title.start_over.back", zh);
         }
+
+        private static string TitleCopy(string key, bool zh) =>
+            RpgUiLocalization.Get(key, zh ? RpgUiLocalization.Chinese : RpgUiLocalization.English);
 
         private void ConfirmStartOver()
         {
             if (startOverDialog == null)
                 return;
             CloseStartOverConfirmation(false);
+            // The player chose to replace the saved voyage: a later autosave
+            // may overwrite a further-along file (never before a resume point).
+            startOverGranted = true;
             OpenPrelude();
         }
 

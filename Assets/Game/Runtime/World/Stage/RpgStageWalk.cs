@@ -43,8 +43,10 @@ namespace Rpg.Runtime
         /// screen, so the player is framed in the free band above it.
         /// </summary>
         public const float SceneFocusDrop = 2.1f;
-        public const string DefaultArriveEnglish = "You are there. Press {0} / Pad A.";
-        public const string DefaultArriveChinese = "到了。按 {0}／手柄 A。";
+        public static string DefaultArriveEnglish =>
+            RpgUiLocalization.Get("world.stage.arrive.default", RpgUiLocalization.English);
+        public static string DefaultArriveChinese =>
+            RpgUiLocalization.Get("world.stage.arrive.default", RpgUiLocalization.Chinese);
 
         // Keep the shared walk objective legible when Expand scales a compact
         // screen below the 960x540 reference size (notably 320x800 phones).

@@ -174,11 +174,12 @@ namespace Rpg.Runtime
 
         // Campaign facts, inventory and saves already belong to Makinom/ORK.
         // Do not bootstrap standalone map slots, quests, or their menus here.
-        internal void InitializeCampaign(int savedTile, Action leave)
+        internal void InitializeCampaign(int savedTile, Action leave,
+            string returnCopyPrefix = "ui.campaign_map.return")
         {
             autoInitializeOnStart = false;
             Shutdown();
-            CampaignRoute = new RpgCampaignRoute(transform, savedTile, leave);
+            CampaignRoute = new RpgCampaignRoute(transform, savedTile, leave, returnCopyPrefix);
             RpgInputAdapter.SetWorldMapContext();
             _ownsWorldInputContext = true;
             _initialized = true;
@@ -339,9 +340,13 @@ namespace Rpg.Runtime
 
             if (frame.QuickAutoSavePressed)
             {
+                // Saved value: the reason label is written into the slot envelope.
                 if (_saveSlotManager.TryAutoSave(_bootstrapper, out RpgMapSaveSlotSummary sum, out string err, "快速自动存档"))
                 {
-                    _lastAutoSaveStatusZh = "自动存档成功：" + sum.MapDisplayNameZh + "（盐银 " + sum.SaltSilverBalance + "）";
+                    // The *Zh status reads the zh-Hans table whatever the UI language.
+                    _lastAutoSaveStatusZh = string.Format(
+                        RpgUiLocalization.Get("map.runtime.autosave.succeeded", RpgUiLocalization.Chinese),
+                        sum.MapDisplayNameZh, sum.SaltSilverBalance);
                     ShowAutoSaveNotice(true);
 
                     // F5 is available while the save book is open. Refresh its
@@ -354,7 +359,8 @@ namespace Rpg.Runtime
                 }
                 else
                 {
-                    _lastAutoSaveStatusZh = "自动存档失败：" + err;
+                    _lastAutoSaveStatusZh = string.Format(
+                        RpgUiLocalization.Get("map.runtime.autosave.failed", RpgUiLocalization.Chinese), err);
                     ShowAutoSaveNotice(false);
                 }
             }
@@ -517,10 +523,9 @@ namespace Rpg.Runtime
             if (_autoSaveNoticeRoot.activeSelf != visible)
                 _autoSaveNoticeRoot.SetActive(visible);
             if (!visible) return;
-            bool zh = RpgUiLocalization.Language == RpgUiLocalization.Chinese;
-            string message = _autoSaveNoticeSucceeded
-                ? (zh ? "已完成快速存档" : "Quick save complete")
-                : (zh ? "快速存档未成功，请重试" : "Quick save failed. Try again.");
+            string message = RpgUiLocalization.Get(_autoSaveNoticeSucceeded
+                ? "map.runtime.quick_save.complete"
+                : "map.runtime.quick_save.failed");
             if (_autoSaveNoticeLabel.text != message)
                 _autoSaveNoticeLabel.text = message;
         }

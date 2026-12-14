@@ -1,0 +1,20 @@
+{
+  "map.cache.tab.caches": {"en": "Hidden caches", "zh": "暗藏补给箱"},
+  "map.cache.tab.shortcuts": {"en": "Unlockable shortcuts", "zh": "可解锁捷径"},
+  "map.cache.filter.incomplete": {"en": "Incomplete only", "zh": "仅未完成"},
+  "map.cache.filter.all": {"en": "Show all", "zh": "显示全部"},
+  "map.cache.header": {"en": "{0} · Hidden Caches & Shortcuts (caches {1}/{2} | shortcuts {3}/{4})", "zh": "{0} · 秘藏补给与捷径图谱（补给 {1}/{2}｜捷径 {3}/{4}）"},
+  "map.cache.status": {"en": "Position: {0},{1} | Portable bridge clamps: {2} | Unclaimed cache Salt-Silver: {3}", "zh": "当前坐标：{0},{1}｜随身便携修桥铁件：{2}｜未领补给盐银：{3}"},
+  "map.cache.nearest.cache": {"en": "{0} ({1} {2} tiles | Salt-Silver +{3})", "zh": "{0}（{1} {2} 格｜盐银 +{3}）"},
+  "map.cache.nearest.caches_done": {"en": "Every cache in this region is open", "zh": "本境补给箱已全部开启"},
+  "map.cache.nearest.shortcut": {"en": "{0} ({1} {2} tiles)", "zh": "{0}（{1} {2} 格）"},
+  "map.cache.nearest.shortcuts_done": {"en": "Every shortcut in this region is open", "zh": "本境捷径已全部打通"},
+  "map.cache.tag.looted": {"en": "Opened", "zh": "已开启"},
+  "map.cache.tag.unlooted": {"en": "Unopened", "zh": "未开启"},
+  "map.cache.tag.unlocked": {"en": "Open", "zh": "已打通"},
+  "map.cache.tag.locked": {"en": "Locked", "zh": "未解锁"},
+  "map.cache.row.cache": {"en": "[{0}] {1} | Salt-Silver +{2} | Bearing: {3} {4} tiles ({5},{6})", "zh": "[{0}] {1}｜盐银 +{2}｜方位：{3} {4} 格（{5},{6}）"},
+  "map.cache.row.shortcut": {"en": "[{0}] {1} | Bearing: {2} {3} tiles (trigger {4},{5})", "zh": "[{0}] {1}｜方位：{2} {3} 格（触发点 {4},{5}）"},
+  "map.cache.row.shortcut_hint": {"en": "Reach the trigger point and press Interact to open the shortcut", "zh": "抵达触发点按交互键打通捷径通道"},
+  "map.cache.summary": {"en": "[Caches & Shortcuts] Caches {0}/{1} (Salt-Silver left +{2}) | Shortcuts {3}/{4}", "zh": "【秘藏与捷径】补给箱 {0}/{1}（余盐银 +{2}）｜捷径 {3}/{4}"}
+}

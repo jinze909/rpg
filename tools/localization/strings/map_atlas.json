@@ -1,0 +1,18 @@
+{
+  "map.atlas.route.same_region": {"en": "[Cross-region route] Already in this region; no cross-region trek needed", "zh": "【跨境路线】已在当前大区，无需跨区跋涉"},
+  "map.atlas.route.summary": {"en": "[Cross-region route] {0} legs | about {1} min ({2})", "zh": "【跨境路线】共 {0} 段｜预计耗时 {1} 分钟（{2}）"},
+  "map.atlas.arrival_banner": {"en": "Arrived via [{0}] · Day {1} {2} {3}", "zh": "已沿【{0}】抵达 · 第 {1} 日 {2} {3}"},
+  "map.atlas.world_summary": {"en": "[Four-region overview] Bounties {0}/{1} | Total reputation {2} | Top standing: {3}", "zh": "【四境总览】悬赏 {0}/{1}｜总声望 {2}｜最高声望：{3}"},
+  "map.atlas.panel.encounter_blocked": {"en": "Encounter in progress; travel or rest once it ends", "zh": "遭遇战进行中，结束后可旅行或休整"},
+  "map.atlas.panel.camp_rest_button": {"en": "Rest at camp and save", "zh": "营地休整并存档"},
+  "map.atlas.panel.in_battle": {"en": "In battle", "zh": "战斗中"},
+  "map.atlas.panel.header": {"en": "Four-Region World Atlas · Day {0} {1} {2}", "zh": "四境世界图册 · 第 {0} 日 {1} {2}"},
+  "map.atlas.panel.row_detail": {"en": "{0} · {1} · Bounties {2}/{3}", "zh": "{0} · {1} · 悬赏 {2}/{3}"},
+  "map.atlas.panel.here_button": {"en": "You are here", "zh": "当前所在"},
+  "map.atlas.panel.travel_button": {"en": "Set out ({0} min)", "zh": "启程（{0}分）"},
+  "map.atlas.panel.no_direct_route": {"en": "No direct route", "zh": "未直连"},
+  "map.atlas.panel.stale_travel": {"en": "Your region or save has changed; confirm the departure again", "zh": "所在区域或存档已变化，请重新确认启程"},
+  "map.atlas.panel.stale_rest": {"en": "Your region or save has changed; confirm the rest again", "zh": "所在区域或存档已变化，请重新确认休整"},
+  "map.atlas.panel.rest_saved": {"en": "{0} | Saved", "zh": "{0}｜已存档"},
+  "map.atlas.panel.rest_save_failed": {"en": "Rest complete, but the autosave failed: {0}", "zh": "休整完成，自动存档失败：{0}"}
+}

@@ -272,9 +272,9 @@ namespace Rpg.Runtime
 
             string district = string.IsNullOrEmpty(currentDistrictZh)
                 ? (useEnglish ? spec.DisplayNameEn : spec.DisplayNameZh) : currentDistrictZh;
-            string header = district + (useEnglish ? " | Sites " : " | 地标 ") +
-                tracker.DiscoveredMarkerCount + "/" + tracker.TotalMarkerCount +
-                (useEnglish ? " | Quests " : " | 任务 ") + tracker.CompletedQuestCount + "/" + tracker.TotalQuestCount;
+            string header = string.Format(Copy("map.minimap.header"), district,
+                tracker.DiscoveredMarkerCount, tracker.TotalMarkerCount,
+                tracker.CompletedQuestCount, tracker.TotalQuestCount);
             if (tracker.TryGetWayfindingReading(playerTile, out RpgWayfindingReading reading))
             {
                 int distTiles = Mathf.RoundToInt(reading.DistanceTiles);
@@ -283,12 +283,12 @@ namespace Rpg.Runtime
                     string title = RpgWorldLandmarkCatalog.TryGetQuest(spec.MapId, reading.TargetId, out var quest)
                         ? quest.TitleEn : RpgWorldLandmarkCatalog.TryGetMarker(spec.MapId, reading.TargetId, out var marker)
                             ? marker.TitleEn : reading.TitleZh;
-                    compassText.text = header + "\n" + title + " · " +
-                        EnglishBearing(reading.CompassDirectionZh) + " " + distTiles;
+                    compassText.text = header + "\n" + string.Format(Copy("map.minimap.tracking"), title,
+                        EnglishBearing(reading.CompassDirectionZh), distTiles);
                 }
                 else
-                    compassText.text = header + "\n追踪：" + reading.TitleZh + " · " +
-                        reading.CompassDirectionZh + " " + distTiles + "格";
+                    compassText.text = header + "\n" + string.Format(Copy("map.minimap.tracking"), reading.TitleZh,
+                        reading.CompassDirectionZh, distTiles);
             }
             else
             {
@@ -296,11 +296,34 @@ namespace Rpg.Runtime
             }
         }
 
-        private static string EnglishBearing(string bearing) => bearing switch
+        // The minimap is built for one language (useEnglish); read that locale.
+        private string Copy(string key) =>
+            RpgUiLocalization.Get(key, useEnglish ? RpgUiLocalization.English : RpgUiLocalization.Chinese);
+
+        // Pairs a Chinese compass word (zh of map.waypoint.compass.*) with its
+        // short English bearing (en of map.minimap.bearing.*).
+        private static readonly (string compassKey, string bearingKey)[] Bearings =
         {
-            "正东" => "E", "东北" => "NE", "正北" => "N", "西北" => "NW",
-            "正西" => "W", "西南" => "SW", "正南" => "S", "东南" => "SE", _ => "Here"
+            ("map.waypoint.compass.east", "map.minimap.bearing.east"),
+            ("map.waypoint.compass.northeast", "map.minimap.bearing.northeast"),
+            ("map.waypoint.compass.north", "map.minimap.bearing.north"),
+            ("map.waypoint.compass.northwest", "map.minimap.bearing.northwest"),
+            ("map.waypoint.compass.west", "map.minimap.bearing.west"),
+            ("map.waypoint.compass.southwest", "map.minimap.bearing.southwest"),
+            ("map.waypoint.compass.south", "map.minimap.bearing.south"),
+            ("map.waypoint.compass.southeast", "map.minimap.bearing.southeast")
         };
+
+        // Anything that is not one of the eight compass words reads as "here".
+        private static string EnglishBearing(string bearing)
+        {
+            foreach (var (compassKey, bearingKey) in Bearings)
+            {
+                if (bearing == RpgUiLocalization.Get(compassKey, RpgUiLocalization.Chinese))
+                    return RpgUiLocalization.Get(bearingKey, RpgUiLocalization.English);
+            }
+            return RpgUiLocalization.Get("map.minimap.bearing.here", RpgUiLocalization.English);
+        }
 
         public bool UpdateThreatMarker(Vector2 threatTile, bool visible)
         {

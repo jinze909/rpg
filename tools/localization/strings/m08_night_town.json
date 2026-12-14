@@ -11,5 +11,9 @@
   "walk.m08.card.continue": {"en": "Continue", "zh": "继续"},
   "walk.m08.qi_que.goal": {"en": "Find Qi Que on the quay, or head back to Jiang Shen's gate for the ledger and the road out.", "zh": "去码头找祁雀；要看账册或出发，回姜婶家院门。"},
   "walk.m08.qi_que.arrive": {"en": "Qi Que's warehouse. Press {0} / Pad A to go in to the berth table.", "zh": "祁雀的货栈。按 {0}／手柄 A 进去排床位表。"},
-  "walk.m08.ledger.arrive": {"en": "Jiang Shen's gate. Press {0} / Pad A to open the ledger; you can set out from there.", "zh": "姜婶家院门。按 {0}／手柄 A 翻开名册，也可以从那里出发。"}
+  "walk.m08.ledger.arrive": {"en": "Jiang Shen's gate. Press {0} / Pad A to open the ledger; you can set out from there.", "zh": "姜婶家院门。按 {0}／手柄 A 翻开名册，也可以从那里出发。"},
+  "walk.m09.shipwright_fee.goal": {"en":"The shipwright is by the notice board. Settle the quoted fee for two extra berths before going to Qi Que.","zh":"修船匠在告示栏旁。先按报价结清加铺两张窄铺的费用，再去找祁雀。"},
+  "walk.m09.shipwright_fee.arrive": {"en":"Shipwright's quote. Press {0} / Pad A to review and settle the repair fee.","zh":"修船匠报价。按 {0}／手柄 A 查看并结清工钱。"},
+  "m09.shipwright_fee.heading": {"en":"SHIPWRIGHT'S QUOTE · TWO EXTRA BERTHS","zh":"修船匠报价 · 加铺两张窄铺"},
+  "m09.shipwright_fee.body": {"en":"The shipwright has quoted the fee for two extra narrow berths. Shen Li has gone her own way on this route, so you must settle the repair bill yourself. Press Continue to accept the quoted fee.","zh":"修船匠报出了加铺两张窄铺的工钱。沈砾这趟已分头行动，这笔修理费由你按报价结清。按“继续”确认。"}
 }

@@ -125,8 +125,11 @@ namespace Rpg.Runtime
                     Fail("The overwrite prompt must not show a successful save before confirmation.");
                     yield break;
                 }
-                // These voyage facts must reach the next process through the
-                // automatic return checkpoint, not the earlier manual save.
+                // The voyage facts below name a resume point (M06). Returning
+                // to entry autosaves them into Makinom's AUTO slot and must
+                // leave the manual slot-0 checkpoint untouched
+                // (TITLE-CONTINUE-001).
+                byte[] manualCheckpointBytes = File.ReadAllBytes(path);
                 if (!RecordVoyageFacts())
                     yield break;
                 FindFirstObjectByType<RpgTitleEntrance>().OpenPrelude();
@@ -137,26 +140,38 @@ namespace Rpg.Runtime
                     yield break;
                 }
                 prelude.Close();
-                // Returning to entry now silently writes a fresh, readable checkpoint.
-                yield return WaitFor(() => saveButton.IsInteractable() && saveLabel.text == "Checkpoint saved");
-                if (saveLabel.text != "Checkpoint saved")
+                yield return WaitFor(() => saveButton.IsInteractable() &&
+                    saves.FileExists(ReturnStoryAutosave.Slot));
+                DataObject automaticSave = saves.FileExists(ReturnStoryAutosave.Slot)
+                    ? saves.LoadFile(ReturnStoryAutosave.Slot) : null;
+                if (automaticSave?.GetFile("game") == null ||
+                    automaticSave.GetFile("ORK")?.GetFile("game") == null ||
+                    !ReturnStorySavedFile.Describe(ReturnStoryAutosave.Slot, automaticSave, true).CanContinue)
                 {
-                    Fail("Returning to entry did not finish the automatic checkpoint save.");
+                    Fail("Returning to entry did not write a readable, resumable story autosave.");
                     yield break;
                 }
-                DataObject automaticCheckpoint = saves.LoadFile(Slot);
-                if (automaticCheckpoint?.GetFile("game") == null ||
-                    automaticCheckpoint.GetFile("ORK")?.GetFile("game") == null)
+                if (!System.Linq.Enumerable.SequenceEqual(manualCheckpointBytes, File.ReadAllBytes(path)))
                 {
-                    Fail("The automatic checkpoint did not pass the required-root read-back.");
+                    Fail("The story autosave overwrote the manual checkpoint.");
                     yield break;
                 }
-                byte[] automaticCheckpointBytes = File.ReadAllBytes(path);
+                // The voyage facts reach the next process through the manual
+                // checkpoint only after the player confirms the overwrite.
                 saveButton.onClick.Invoke();
                 if (saveLabel.text != "Confirm overwrite" ||
-                    !System.Linq.Enumerable.SequenceEqual(automaticCheckpointBytes, File.ReadAllBytes(path)))
+                    !System.Linq.Enumerable.SequenceEqual(manualCheckpointBytes, File.ReadAllBytes(path)))
                 {
                     Fail("The manual overwrite confirmation wrote before the player confirmed it.");
+                    yield break;
+                }
+                saveButton.onClick.Invoke();
+                DataObject confirmedCheckpoint = saves.LoadFile(Slot);
+                if (saveLabel.text != "Checkpoint saved" || confirmedCheckpoint?.GetFile("game") == null ||
+                    confirmedCheckpoint.GetFile("ORK")?.GetFile("game") == null ||
+                    System.Linq.Enumerable.SequenceEqual(manualCheckpointBytes, File.ReadAllBytes(path)))
+                {
+                    Fail("The confirmed manual overwrite did not write a readable checkpoint.");
                     yield break;
                 }
                 Debug.Log("RPG_ORK_SAVE_RESTART_WRITE");
@@ -168,6 +183,13 @@ namespace Rpg.Runtime
                     !HasFreshVoyageFacts())
                 {
                     Fail("The read process must start with fresh gameplay and voyage state.");
+                    yield break;
+                }
+                if (!saves.FileExists(ReturnStoryAutosave.Slot) ||
+                    !ReturnStorySavedFile.Describe(ReturnStoryAutosave.Slot,
+                        saves.LoadFile(ReturnStoryAutosave.Slot), true).CanContinue)
+                {
+                    Fail("The story autosave did not survive the player restart.");
                     yield break;
                 }
                 yield return WaitFor(() => CheckpointButton("Load")?.IsInteractable() == true);
