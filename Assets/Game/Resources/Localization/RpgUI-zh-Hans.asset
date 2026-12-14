@@ -10854,6 +10854,14 @@ MonoBehaviour:
     m_Localized: "致命 · {0}"
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955270048
+    m_Localized: "欧林：你又替谁答应了什么？\n沈砾：没有。\n欧林：那你手里怎么多了一张单子。\n沈砾：……顺手接的。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270049
+    m_Localized: "查看床位表"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
