@@ -55,7 +55,10 @@ namespace Rpg.Runtime
         /// <summary>The trigger id of the stop the walker stands at, or null.</summary>
         public string StopHere => CurrentTrigger;
 
-        internal RpgCampaignRoute(Transform parent, int savedTile, Action leave, RpgCampaignPlace place = null)
+        /// <param name="returnCopyPrefix">String key of the Return label (its
+        /// ".prompt" variant names the interact key); null uses the place's.</param>
+        internal RpgCampaignRoute(Transform parent, int savedTile, Action leave,
+            string returnCopyPrefix = null, RpgCampaignPlace place = null)
         {
             this.leave = leave;
             this.place = place ?? RpgCampaignPlace.WhiteReed;
@@ -90,7 +93,7 @@ namespace Rpg.Runtime
                 foreach (RpgCampaignPlace.Figure figure in this.place.Cast(art))
                     if (figure.Sprite != null)
                         figures.Add(Cast(figure.Name, figure.Sprite, figure.Spot, figure.Facing, figure.Order));
-                Hud = new RpgCampaignMapHud(parent, world.transform, walker, Leave, this.place);
+                Hud = new RpgCampaignMapHud(parent, world.transform, walker, Leave, this.place, returnCopyPrefix);
             }
             catch
             {

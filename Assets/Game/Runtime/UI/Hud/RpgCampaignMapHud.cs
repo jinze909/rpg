@@ -31,6 +31,8 @@ namespace Rpg.Runtime
         private RenderTexture target;
         private float aspect;
         private readonly RpgCampaignPlace where;
+        private readonly string returnKey;
+        private readonly string returnPromptKey;
         private (string Place, string Direction) shownCopy;
 
         public Canvas Canvas { get; }
@@ -39,10 +41,14 @@ namespace Rpg.Runtime
         public Button InvestigateButton { get; }
 
         internal RpgCampaignMapHud(Transform parent, Transform world,
-            RpgLargeMapExplorerController walker, Action leave, RpgCampaignPlace where = null)
+            RpgLargeMapExplorerController walker, Action leave, RpgCampaignPlace where = null,
+            string returnCopyPrefix = null)
         {
             this.walker = walker;
             this.where = where ?? RpgCampaignPlace.WhiteReed;
+            returnKey = string.IsNullOrEmpty(returnCopyPrefix) ? this.where.ReturnKey : returnCopyPrefix;
+            returnPromptKey = string.IsNullOrEmpty(returnCopyPrefix)
+                ? this.where.ReturnPromptKey : returnCopyPrefix + ".prompt";
             Canvas = RpgUiTheme.CreateScreenCanvas(parent, "Campaign map", 171);
             RpgUiTheme.FitReferenceArea(Canvas.GetComponent<CanvasScaler>(), Reference);
             Transform root = Canvas.transform;
@@ -165,8 +171,8 @@ namespace Rpg.Runtime
             investigateText.text = string.IsNullOrEmpty(stopLabelKey) ? string.Empty
                 : $"{RpgUiLocalization.Get(stopLabelKey)}  {use} / A";
             returnText.text = InvestigateButton.gameObject.activeSelf
-                ? MapCopy(where.ReturnKey, zh)
-                : string.Format(MapCopy(where.ReturnPromptKey, zh), use);
+                ? MapCopy(returnKey, zh)
+                : string.Format(MapCopy(returnPromptKey, zh), use);
         }
 
         private static string MapCopy(string key, bool zh) =>

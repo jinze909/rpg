@@ -89,7 +89,7 @@ namespace Rpg.Runtime
                 root.transform.SetParent(parent, false);
                 Map = root.AddComponent<RpgMapPlayModeController>();
                 // The road starts at the Linchao end: the ferry is not a stop yet.
-                Map.InitializeCampaign(0, GoOn);
+                Map.InitializeCampaign(0, GoOn, "ui.campaign_map.return.missed_tonight");
                 // Missing the show is final: a stray Interact on the road
                 // must not leave it. Only Return does.
                 Map.CampaignRoute.LeaveOnInteract = false;

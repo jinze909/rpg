@@ -106,7 +106,9 @@ namespace Rpg.Runtime
             _bootstrapper = bootstrapper ?? throw new ArgumentNullException(nameof(bootstrapper));
             _font = RpgUiLocalization.ResolveUiTextFontOrBuiltin();
 
-            _rootObject = new GameObject("MapWorldGazetteerHudPanel", typeof(RectTransform), typeof(Canvas));
+            // A parent raycaster only sees Graphics registered to the parent Canvas.
+            _rootObject = new GameObject("MapWorldGazetteerHudPanel",
+                typeof(RectTransform), typeof(Canvas), typeof(GraphicRaycaster));
             if (parent != null)
             {
                 _rootObject.transform.SetParent(parent, false);

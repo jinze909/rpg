@@ -25,6 +25,79 @@ namespace Rpg.Tests.Editor
             yield return new ExitPlayMode();
         }
 
+        [UnityTest]
+        public IEnumerator WhiteReedReturnButtonNamesTheMissedShowInBothLanguages()
+        {
+            EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            yield return new EnterPlayMode(expectDomainReload: true);
+            yield return null;
+            yield return CheckWhiteReedReturnLabel();
+            yield return new ExitPlayMode();
+        }
+
+        private static IEnumerator CheckWhiteReedReturnLabel()
+        {
+            var input = new InputTestFixture();
+            input.Setup();
+            string language = RpgUiLocalization.Language;
+            var root = new GameObject("White Reed missed-show return label");
+            ReturnWhiteReedDetour detour = null;
+            try
+            {
+                InputSystem.AddDevice<Keyboard>();
+                RpgInputAdapter.EnsureEventSystem(root.transform);
+                RpgInputAdapter.SetUiContext();
+                var values = new Dictionary<string, int>();
+                int Read(string key) => values.TryGetValue(key, out int value) ? value : 0;
+                void Write(string key, int value) => values[key] = value;
+
+                detour = ReturnWhiteReedDetour.TryOffer(root.transform, Read, Write, () => { });
+                Assert.That(detour, Is.Not.Null);
+                Assert.That(detour.Card, Is.Not.Null);
+                detour.Card.GoButton.onClick.Invoke();
+                yield return null;
+                Assert.That(detour.Map, Is.Not.Null);
+
+                var map = detour.Map;
+                var route = map.CampaignRoute;
+                var hud = route.Hud;
+                Text returnLabel = hud.ReturnButton.GetComponentInChildren<Text>(true);
+
+                // Follow the actual walkable bridge before approaching the
+                // troupe's stage door; do not call the HUD's internal stop API.
+                WalkUntil(map, new RpgMapInputFrame { Move = Vector2.up },
+                    () => route.Position.y >= 20.5f, 0.75f);
+                WalkUntil(map, new RpgMapInputFrame { Move = Vector2.left },
+                    () => route.Position.x <= 22.5f, 8f);
+                WalkUntil(map, new RpgMapInputFrame { Move = Vector2.up },
+                    () => route.AtWhiteReedTroupe, 2.5f);
+                Assert.That(hud.InvestigateButton.gameObject.activeSelf, Is.True,
+                    "The real stage-door trigger offers the backstage stop.");
+
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                Assert.That(returnLabel.text, Is.EqualTo("返回主线（错过今晚的戏）"),
+                    "The stop-state button keeps the one-night deadline visible.");
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                Assert.That(returnLabel.text, Is.EqualTo("Return (Miss Tonight's Show)"));
+
+                WalkUntil(map, new RpgMapInputFrame { Move = Vector2.down },
+                    () => !hud.InvestigateButton.gameObject.activeSelf, 2.5f);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                Assert.That(returnLabel.text, Does.Contain("返回主线（错过今晚的戏）"),
+                    "The idle prompt keeps the one-night deadline visible.");
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                Assert.That(returnLabel.text, Does.Contain("Return (Miss Tonight's Show)"));
+            }
+            finally
+            {
+                detour?.Dispose();
+                RpgUiLocalization.SetLanguage(language);
+                Object.Destroy(root);
+                input.TearDown();
+            }
+            yield return null;
+        }
+
         // After the notice the day quay walk goes on to Qi Que; Jiang Shen's
         // gate leaves it for the story ledger (and its departure). In play
         // mode the walk hands off on its next Update.

@@ -37,7 +37,12 @@ namespace Rpg.Tests.Editor
                     Assert.That(districtLabel.fontSize,
                         Is.EqualTo(M06MineCampExplorationHost.NarrowPortraitHudTextSize));
                     Assert.That(promptLabel.fontSize,
-                        Is.EqualTo(M06MineCampExplorationHost.NarrowPortraitHudTextSize));
+                        Is.EqualTo(M06MineCampExplorationHost.NarrowPortraitPromptTextSize));
+                    Assert.That(promptLabel.resizeTextMinSize, Is.GreaterThan(30),
+                        "The action remains larger than the old phone maximum even on a long binding label.");
+                    Assert.That(promptLabel.rectTransform.rect.height,
+                        Is.GreaterThan(2 * promptLabel.fontSize),
+                        "Leave room for the action to wrap without clipping.");
 
                     Vector2 canvasSize = RpgUiTheme.LogicalCanvasSize(aspect);
                     var screen = new Rect(Vector2.zero, canvasSize);
@@ -47,6 +52,8 @@ namespace Rpg.Tests.Editor
 
                     Assert.That(ContainsRect(screen, badgeRect), Is.True,
                         "District badge must stay inside the portrait canvas at " + aspect);
+                    Assert.That(promptRect.yMin, Is.EqualTo(32f).Within(0.01f),
+                        "Extending the action plate cannot move its lower edge or overlap the frame.");
                     Assert.That(ContainsRect(screen, promptRect), Is.True,
                         "Interact prompt must stay inside the portrait canvas at " + aspect);
                     Assert.That(badgeRect.Overlaps(minimapRect), Is.False,

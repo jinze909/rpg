@@ -359,7 +359,7 @@ namespace Rpg.Runtime
                 quayRoot = new GameObject("M10 Jingwan quay");
                 quayRoot.transform.SetParent(parent, false);
                 Map = quayRoot.AddComponent<RpgMapPlayModeController>();
-                Map.InitializeCampaign(0, FerryBack, new RpgJingwanQuayPlace(() => QuayGoalKey));
+                Map.InitializeCampaign(0, FerryBack, place: new RpgJingwanQuayPlace(() => QuayGoalKey));
                 // Interact away from a stop is the keyboard and pad way to
                 // the Return ferry (its button has no navigation); taking it
                 // by mistake only costs a crossing, nothing is lost.
