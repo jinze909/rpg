@@ -67,6 +67,7 @@ namespace Rpg.Tests.Editor
             Assert.That(chinese.SharedData, Is.SameAs(english.SharedData),
                 "Both locales must use the one saved EchoWell key registry.");
 
+            var glyphs = new System.Collections.Generic.HashSet<char>();
             int verified = 0;
             foreach (var shared in english.SharedData.Entries)
             {
@@ -81,6 +82,9 @@ namespace Rpg.Tests.Editor
                 Assert.That(en, Is.Not.Null.And.Not.Empty, "Missing English copy: " + key);
                 Assert.That(zh, Is.Not.Null.And.Not.Empty, "Missing Chinese copy: " + key);
 
+                glyphs.UnionWith(en);
+                glyphs.UnionWith(zh);
+
                 // Dynamic rescue stats and encounter counts use string.Format.
                 // Dropping {0} in one language silently loses a player's earned
                 // progress, even though the interface otherwise appears valid.
@@ -94,6 +98,10 @@ namespace Rpg.Tests.Editor
                     "Localized dynamic placeholders differ: " + key);
                 verified++;
             }
+            var font = RpgUiLocalization.UiFont;
+            Assert.That(font, Is.Not.Null);
+            var missing = glyphs.Where(c => !char.IsWhiteSpace(c) && !font.HasCharacter(c)).ToArray();
+            Assert.That(missing, Is.Empty, "Missing localized UI glyphs: " + new string(missing));
             Assert.That(verified, Is.GreaterThan(100),
                 "The full shipped Rpg UI, not a tiny hand-picked subset, must be checked.");
         }

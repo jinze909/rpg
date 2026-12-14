@@ -66,9 +66,8 @@ namespace Rpg.Runtime
         }
 
         /// <summary>
-        /// The game's one UI typeface: the pinned Fusion Pixel 12px (OFL,
-        /// see Fonts/OFL.txt), which carries Latin and CJK glyphs, so English
-        /// and Chinese text share one crisp pixel face that matches the art.
+        /// One bundled static Noto Sans SC derivative for labels, numbers
+        /// and dialogue in both languages. See docs/licenses/THIRD_PARTY_NOTICES.md.
         /// Null only if the asset is missing or lacks Latin glyphs.
         /// </summary>
         public static Font UiFont
@@ -108,7 +107,7 @@ namespace Rpg.Runtime
         }
 
         // Unity's built-in LegacyRuntime face: the last-resort fallback when
-        // the pinned pixel font is unavailable. Cached once; Unity-null
+        // the bundled UI font is unavailable. Cached once; Unity-null
         // reloads it, and a failed lookup yields null as before.
         private static Font BuiltinFallback
         {
@@ -138,7 +137,7 @@ namespace Rpg.Runtime
 
         /// <summary>
         /// Non-throwing variant for hierarchies built before any text shows
-        /// (for example at scene load): the pixel font when present,
+        /// (for example at scene load): the bundled UI font when present,
         /// otherwise the built-in face, in either language.
         /// </summary>
         public static Font ResolveUiTextFontOrBuiltin() => UiFontOr(BuiltinFallback);

@@ -35,13 +35,13 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
-        public void SpawnNumberUsesTheBundledPixelFontAcrossEnglishAndChinese()
+        public void SpawnNumberUsesTheBundledUiFontAcrossEnglishAndChinese()
         {
             Font bundled = Resources.Load<Font>("Fonts/RpgCjk");
             Assert.That(bundled, Is.Not.Null);
 
             string previousLanguage = RpgUiLocalization.Language;
-            var host = new GameObject("CombatNumbersPixelFontTest");
+            var host = new GameObject("CombatNumbersUiFontTest");
             try
             {
                 var overhaul = host.AddComponent<RpgLiveCombatFloatingDamageNumbersOverhaul>();
@@ -57,7 +57,7 @@ namespace Rpg.Tests.Editor
                 Assert.That(labels.Length, Is.EqualTo(RpgLiveCombatFloatingDamageNumbersOverhaul.MaxPooledNumbers));
                 foreach (Text label in labels)
                 {
-                    Assert.That(label.font, Is.SameAs(bundled), $"Label {label.name} must use the bundled pixel font.");
+                    Assert.That(label.font, Is.SameAs(bundled), $"Label {label.name} must use the bundled UI font.");
                     Assert.That(label.raycastTarget, Is.False);
                 }
             }

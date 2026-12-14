@@ -6,7 +6,7 @@ namespace Rpg.Runtime
     /// <summary>
     /// Shared UGUI label factory for title, HUD, story and trial views.
     /// Creates a centred, non-raycasting legacy <see cref="Text"/> in the
-    /// game's pixel UI font. Owns no state and no save authority.
+    /// game's bundled UI font. Owns no state and no save authority.
     /// </summary>
     public static class RpgUiLabels
     {

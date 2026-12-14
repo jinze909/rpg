@@ -33,7 +33,7 @@ namespace Rpg.Runtime
 
             pose = Ink(rect, "S00 forecast pose", new Vector2(-57f, 6f), new Vector2(48f, 48f), Color.white);
             pose.preserveAspect = true;
-            outcome = Label(rect, "S00 forecast damage", 16, 24f, 18f, 116f);
+            outcome = Label(rect, "S00 forecast damage", 15, 22f, 18f, 120f);
             current = Label(rect, "S00 forecast current", 15, 1f, -5f, 66f);
             var arrow = Ink(rect, "S00 forecast arrow", new Vector2(42f, -5f),
                 new Vector2(14f, 14f), Color.white);

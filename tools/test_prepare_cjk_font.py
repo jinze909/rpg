@@ -1,63 +1,47 @@
 import hashlib
-import io
 from pathlib import Path
 import sys
 import tempfile
 import unittest
 from unittest import mock
-import zipfile
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import prepare_cjk_font as font_mod
 
 
-def _make_font_zip(member_name, payload):
-    buf = io.BytesIO()
-    with zipfile.ZipFile(buf, "w", compression=zipfile.ZIP_DEFLATED) as archive:
-        archive.writestr(member_name, payload)
-    return buf.getvalue()
+class PrepareCjkFontTests(unittest.TestCase):
+    def test_committed_ui_font_has_the_pinned_hash_and_ttf_header(self):
+        root = Path(__file__).resolve().parents[1]
+        font_mod.verify_font((root / font_mod.FONT_PATH).read_bytes())
 
-
-class PrepareEchoWellCjkFontTests(unittest.TestCase):
-    def test_git_blob_sha1_matches_git_object_hash(self):
-        # Known Git blob SHA-1 for b"hello\n"
-        self.assertEqual(
-            font_mod.git_blob_sha1(b"hello\n"),
-            "ce013625030ba8dba906f756967f9e9ca394464a",
-        )
-
-    def test_extract_font_from_pinned_archive_verifies_sha256_and_ttf_header(self):
-        payload = b"\x00\x01\x00\x00fusion-pixel-ttf"
-        archive_bytes = _make_font_zip(font_mod.ARCHIVE_MEMBER, payload)
-        digest = hashlib.sha256(archive_bytes).hexdigest()
-        with mock.patch.object(font_mod, "EXPECTED_ARCHIVE_SIZE", len(archive_bytes)), \
-             mock.patch.object(font_mod, "EXPECTED_ARCHIVE_SHA256", digest):
-            self.assertEqual(font_mod.extract_font_from_archive(archive_bytes), payload)
-
-        with mock.patch.object(font_mod, "EXPECTED_ARCHIVE_SIZE", len(archive_bytes)), \
-             mock.patch.object(font_mod, "EXPECTED_ARCHIVE_SHA256", "0" * 64):
+    def test_wrong_header_and_same_size_tampering_are_rejected(self):
+        data = b"OTTOwrong-header"
+        with mock.patch.object(font_mod, "EXPECTED_SIZE", len(data)), \
+             mock.patch.object(font_mod, "EXPECTED_SHA256", hashlib.sha256(data).hexdigest()):
+            with self.assertRaisesRegex(ValueError, "TrueType"):
+                font_mod.verify_font(data)
             with self.assertRaisesRegex(ValueError, "SHA-256 mismatch"):
-                font_mod.extract_font_from_archive(archive_bytes)
+                font_mod.verify_font(data[::-1])
 
     def test_existing_pinned_font_reuses_without_network(self):
         payload = b"\x00\x01\x00\x00pinned-font-bytes"
-        digest = font_mod.git_blob_sha1(payload)
+        digest = hashlib.sha256(payload).hexdigest()
         with tempfile.TemporaryDirectory() as tmp:
             font_path = Path(tmp) / "Fonts/RpgCjk.ttf"
             font_path.parent.mkdir(parents=True, exist_ok=True)
             font_path.write_bytes(payload)
             with mock.patch.object(font_mod, "EXPECTED_SIZE", len(payload)), \
-                 mock.patch.object(font_mod, "EXPECTED_GIT_BLOB_SHA1", digest), \
-                 mock.patch.object(font_mod, "checked_download") as download_mock:
+                 mock.patch.object(font_mod, "EXPECTED_SHA256", digest), \
+                 mock.patch.object(font_mod, "read_committed_font") as read_mock:
                 font_mod.main(font_path)
-                download_mock.assert_not_called()
+                read_mock.assert_not_called()
 
     def test_existing_mismatched_font_is_rejected(self):
         with tempfile.TemporaryDirectory() as tmp:
             font_path = Path(tmp) / "Fonts/RpgCjk.ttf"
             font_path.parent.mkdir(parents=True, exist_ok=True)
             font_path.write_bytes(b"corrupt")
-            with mock.patch.object(font_mod, "checked_download", return_value=b"\x00\x01\x00\x00valid"):
+            with mock.patch.object(font_mod, "read_committed_font", return_value=b"\x00\x01\x00\x00valid"):
                 with self.assertRaisesRegex(ValueError, "not the pinned OFL blob"):
                     font_mod.main(font_path)
 
@@ -72,13 +56,23 @@ class PrepareEchoWellCjkFontTests(unittest.TestCase):
             with self.assertRaisesRegex(RuntimeError, "must not be a symlink"):
                 font_mod.main(font_path)
 
-    def test_stages_downloaded_font_atomically_when_missing(self):
+    def test_corrupt_restore_never_reaches_the_asset_directory(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            font_path = Path(tmp) / "Fonts/RpgCjk.ttf"
+            with mock.patch.object(font_mod, "read_committed_font", return_value=b"corrupt"):
+                with self.assertRaisesRegex(ValueError, "not the pinned OFL blob"):
+                    font_mod.main(font_path)
+            self.assertFalse(font_path.exists())
+
+    def test_stages_committed_font_atomically_when_missing(self):
         payload = b"\x00\x01\x00\x00fresh-pinned-font"
         with tempfile.TemporaryDirectory() as tmp:
             resource_root = Path(tmp) / "EchoWell"
             resource_root.mkdir(parents=True, exist_ok=True)
             font_path = resource_root / "Fonts/EchoWellChinese.ttf"
-            with mock.patch.object(font_mod, "checked_download", return_value=payload):
+            with mock.patch.object(font_mod, "EXPECTED_SIZE", len(payload)), \
+                 mock.patch.object(font_mod, "EXPECTED_SHA256", hashlib.sha256(payload).hexdigest()), \
+                 mock.patch.object(font_mod, "read_committed_font", return_value=payload):
                 font_mod.main(font_path)
             self.assertEqual(font_path.read_bytes(), payload)
             # No leftover staging temp files remain in Fonts/

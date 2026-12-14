@@ -56,20 +56,24 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
-        public void ResolveUiTextFontReturnsThePinnedPixelFontInEnglishAndChinese()
+        public void ResolveUiTextFontReturnsThePinnedUiFontInEnglishAndChinese()
         {
             Font pinned = Resources.Load<Font>("Fonts/RpgCjk");
-            Assert.That(pinned, Is.Not.Null, "The pinned pixel font Fonts/RpgCjk must exist.");
+            Assert.That(pinned, Is.Not.Null, "The pinned UI font Fonts/RpgCjk must exist.");
+            var importer = (UnityEditor.TrueTypeFontImporter)UnityEditor.AssetImporter.GetAtPath(
+                UnityEditor.AssetDatabase.GetAssetPath(pinned));
+            Assert.That(importer.fontRenderingMode, Is.EqualTo(UnityEditor.FontRenderingMode.HintedSmooth));
+            Assert.That(pinned.dynamic, Is.True, "UGUI needs the outline font at the actual screen size.");
             string previousLanguage = RpgUiLocalization.Language;
             try
             {
                 RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                 Assert.That(RpgUiLocalization.ResolveUiTextFont(), Is.SameAs(pinned),
-                    "English UI text uses the pinned pixel font.");
+                    "English UI text uses the pinned UI font.");
 
                 RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                 Assert.That(RpgUiLocalization.ResolveUiTextFont(), Is.SameAs(pinned),
-                    "Chinese UI text uses the pinned pixel font.");
+                    "Chinese UI text uses the pinned UI font.");
             }
             finally
             {
