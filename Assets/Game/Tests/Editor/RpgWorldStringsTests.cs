@@ -1228,6 +1228,8 @@ namespace Rpg.Tests.Editor
             "m08.world_notice.acknowledge",
             // tools/localization/strings/m09_berth_table.json
             "m09.berth_table.heading",
+            "m09.berth_table.opening_exchange",
+            "m09.berth_table.opening_continue",
             "m09.berth_table.note.debt",
             "m09.berth_table.note.shen_reconciled",
             "m09.berth_table.note.shen_absent",
