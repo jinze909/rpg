@@ -116,6 +116,42 @@ namespace Rpg.Tests.Editor
 
 
         [Test]
+        public void OlinOpeningExchangeIsReadOncePerArrivalWithoutSettlingTheTable()
+        {
+            var root = new GameObject("M09 Olin opening exchange arrival lifetime");
+            var values = new Dictionary<string, int>();
+            SeedVerifiedExtraction(values);
+            M09BerthTableHost host = null;
+            string previousLanguage = RpgUiLocalization.Language;
+            try
+            {
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                host = NewHost(root.transform, values);
+                Assert.That(host.TryOpen(), Is.True);
+                Assert.That(host.ActiveView.OpeningExchangePending, Is.True);
+                Assert.That(host.ActiveView.Summary.text, Does.Contain("Olin:"));
+
+                host.ActiveView.OpeningContinueButton.onClick.Invoke();
+                Assert.That(host.ActiveView.OpeningExchangePending, Is.False);
+                Assert.That(Reader(values)(M09BerthTableFacts.ConfirmedKey), Is.Zero,
+                    "Reading the exchange is presentation only; the berth table is not settled.");
+
+                host.ActiveView.Dispose();
+                Assert.That(host.TryOpen(), Is.True);
+                Assert.That(host.ActiveView.OpeningExchangePending, Is.False);
+                Assert.That(host.ActiveView.OpeningContinueButton.gameObject.activeSelf, Is.False);
+                Assert.That(host.ActiveView.Summary.text, Does.Not.Contain("Olin:"));
+                Assert.That(Reader(values)(M09BerthTableFacts.ConfirmedKey), Is.Zero);
+            }
+            finally
+            {
+                host?.Dispose();
+                RpgUiLocalization.SetLanguage(previousLanguage);
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
         public void ReentrantSceneOpenPreservesOriginalBerthTableAndSettlement()
         {
             ReentrantOpenPreservesOriginalBerthTableAndSettlement(false);

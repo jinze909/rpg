@@ -209,6 +209,98 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void OlinAndShenLiOpeningExchangePrecedesTheBerthTableInBothLanguages()
+        {
+            string previousLanguage = RpgUiLocalization.Language;
+            try
+            {
+                foreach (string language in new[] { RpgUiLocalization.English, RpgUiLocalization.Chinese })
+                {
+                    RpgUiLocalization.SetLanguage(language);
+                    bool zh = language == RpgUiLocalization.Chinese;
+                    var root = new GameObject("M09 Olin opening exchange");
+                    M09BerthTableView view = null;
+                    int readCount = 0;
+                    try
+                    {
+                        view = new M09BerthTableView(root.transform,
+                            new M09BerthTableSession(shenLiPresent: true), _ => { },
+                            showOpeningExchange: true,
+                            onOpeningExchangeRead: () => readCount++);
+
+                        Assert.That(view.OpeningExchangePending, Is.True);
+                        Assert.That(view.OpeningContinueButton.gameObject.activeSelf, Is.True);
+                        Assert.That(view.OpeningContinueButton.interactable, Is.True);
+                        Assert.That(view.HanQiaoButton.gameObject.activeSelf, Is.False);
+                        Assert.That(view.ShipwrightButton.gameObject.activeSelf, Is.False);
+                        Assert.That(view.QiQueButton.gameObject.activeSelf, Is.False);
+                        Assert.That(view.ReconcileButton.gameObject.activeSelf, Is.False);
+                        Assert.That(view.SettleButton.gameObject.activeSelf, Is.False);
+                        Assert.That(view.Summary.text, Does.Contain(zh
+                            ? "欧林：你又替谁答应了什么？"
+                            : "Olin: What have you promised on someone else's behalf this time?"));
+                        Assert.That(view.Summary.text, Does.Contain(zh
+                            ? "沈砾：……顺手接的。"
+                            : "Shen Li: ...I just picked it up."));
+
+                        Canvas canvas = view.Panel.GetComponentInParent<Canvas>();
+                        RpgFrameCapture.CaptureStoryCanvas(canvas,
+                            "m09-berth-opening-exchange-" + (zh ? "zh" : "en"));
+                        view.LayoutForViewportAspect(320f / 800f);
+                        RpgFrameCapture.CaptureOverlayCanvasAt(canvas,
+                            "m09-berth-opening-exchange-320x800-" + (zh ? "zh" : "en"),
+                            320, 800);
+                        view.LayoutForViewportAspect(16f / 9f);
+
+                        view.OpeningContinueButton.onClick.Invoke();
+                        Assert.That(view.OpeningExchangePending, Is.False);
+                        Assert.That(readCount, Is.EqualTo(1));
+                        Assert.That(view.OpeningContinueButton.gameObject.activeSelf, Is.False);
+                        Assert.That(view.HanQiaoButton.gameObject.activeSelf, Is.True);
+                        Assert.That(view.Summary.text, Does.Contain(zh ? "等着上船的名字" : "Names waiting"));
+
+                        view.OpeningContinueButton.onClick.Invoke();
+                        Assert.That(readCount, Is.EqualTo(1));
+                    }
+                    finally
+                    {
+                        view?.Dispose();
+                        UnityEngine.Object.DestroyImmediate(root);
+                    }
+                }
+            }
+            finally
+            {
+                RpgUiLocalization.SetLanguage(previousLanguage);
+            }
+        }
+
+        [Test]
+        public void OpeningExchangeIsSkippedWhenShenLiIsAbsent()
+        {
+            var root = new GameObject("M09 opening exchange without Shen Li");
+            M09BerthTableView view = null;
+            string previousLanguage = RpgUiLocalization.Language;
+            try
+            {
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                view = new M09BerthTableView(root.transform,
+                    new M09BerthTableSession(shenLiPresent: false), _ => { },
+                    showOpeningExchange: true);
+                Assert.That(view.OpeningExchangePending, Is.False);
+                Assert.That(view.OpeningContinueButton.gameObject.activeSelf, Is.False);
+                Assert.That(view.Summary.text, Does.Contain("Shen Li isn't with you"));
+                Assert.That(view.Summary.text, Does.Not.Contain("Olin:"));
+            }
+            finally
+            {
+                view?.Dispose();
+                RpgUiLocalization.SetLanguage(previousLanguage);
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
         public void BerthConsequencesAndBothConversationsStayVisibleInEitherOrder()
         {
             string previousLanguage = RpgUiLocalization.Language;
