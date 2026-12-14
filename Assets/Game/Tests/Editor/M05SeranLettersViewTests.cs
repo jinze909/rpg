@@ -616,5 +616,67 @@ namespace Rpg.Tests.Editor
                 UnityEngine.Object.DestroyImmediate(root);
             }
         }
+
+        [Test]
+        public void FinishedSeranLettersControlsStayVisibleAcrossLanguageAndAspectChanges()
+        {
+            var root = new GameObject("M05 Seran letters choice persistence");
+            M05SeranLettersView view = null;
+            string prevLang = RpgUiLocalization.Language;
+            try
+            {
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                view = new M05SeranLettersView(root.transform, _ => { });
+                Assert.That(view.Pager, Is.Not.Null);
+
+                view.Pager.FinishAll();
+                AssertControlVisible(view.TakeButton);
+                AssertControlVisible(view.LeaveButton);
+
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                view.LayoutForViewportAspect(320f / 800f);
+                Assert.That(view.Pager.IsReading, Is.False);
+                AssertControlVisible(view.TakeButton);
+                AssertControlVisible(view.LeaveButton);
+
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                view.LayoutForViewportAspect(16f / 9f);
+                Assert.That(view.Pager.IsReading, Is.False);
+                AssertControlVisible(view.TakeButton);
+                AssertControlVisible(view.LeaveButton);
+
+                // Choosing TakePacket resets paging to page 0 and unlocks ReadPacket + Continue.
+                view.TakeButton.onClick.Invoke();
+                Assert.That(view.Pager.PageIndex, Is.Zero);
+                view.Pager.FinishAll();
+                AssertControlVisible(view.ReadPacketButton);
+                AssertControlVisible(view.ContinueButton);
+
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                view.LayoutForViewportAspect(320f / 800f);
+                Assert.That(view.Pager.IsReading, Is.False);
+                AssertControlVisible(view.ReadPacketButton);
+                AssertControlVisible(view.ContinueButton);
+            }
+            finally
+            {
+                view?.Dispose();
+                RpgUiLocalization.SetLanguage(prevLang);
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        private static void AssertControlVisible(Button button)
+        {
+            Assert.That(button.gameObject.activeSelf, Is.True);
+            Assert.That(button.IsInteractable(), Is.True);
+            var group = button.GetComponent<CanvasGroup>();
+            if (group != null)
+            {
+                Assert.That(group.alpha, Is.EqualTo(1f));
+                Assert.That(group.interactable, Is.True);
+                Assert.That(group.blocksRaycasts, Is.True);
+            }
+        }
     }
 }
