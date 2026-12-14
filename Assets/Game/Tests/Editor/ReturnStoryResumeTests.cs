@@ -610,8 +610,8 @@ namespace Rpg.Tests.Editor
                 // The next chapter (the M09 berth table) is reached on the
                 // day quay at Qi Que's door (M09BerthTableInputsTests), so
                 // the resume lands in the town, not on a blank screen. Once
-                // the table is settled nothing in M08-M09 is left and the
-                // story ledger opens; closing it returns to the title once.
+                // the table is settled Act 3 starts on foot at the Linchao
+                // ferry (M10JingwanArrivalTests).
                 // (Before the notice the resume lands in the M08 night town:
                 // M08LinchaoNightTownTests.)
                 Assert.That(M06MineCampSceneHost.TryCreateResume(root.transform,
@@ -629,14 +629,15 @@ namespace Rpg.Tests.Editor
                 Assert.That(M06MineCampSceneHost.TryCreateResume(root.transform,
                     ReturnStoryResumePoint.CampaignEntry, read, write, () => exits++, out host), Is.True);
                 Assert.That(host.ActiveNightTown, Is.Null);
-                Assert.That(host.ActiveCampaignEntry.ActiveMode, Is.EqualTo(ReturnCampaignEntryMode.StoryLedger));
-                ReturnStoryLedgerView ledger = host.ActiveCampaignEntry.CommandHub.LedgerHost.ActiveView;
-                Assert.That(ledger, Is.Not.Null);
+                M10JingwanArrival trip = host.ActiveJingwanArrival;
+                Assert.That(trip, Is.Not.Null, "The resume lands on the Linchao quay, the ferry notice ahead.");
+                Assert.That(trip.IsWalkingTown, Is.True);
+                Assert.That(host.ActiveCampaignEntry.ActiveMode, Is.EqualTo(ReturnCampaignEntryMode.None));
                 host.Tick(0.016f);
                 Assert.That(exits, Is.Zero);
-                ledger.CloseButton.onClick.Invoke();
-                Assert.That(exits, Is.EqualTo(1));
-                Assert.That(host.IsDisposed, Is.True);
+                host.Dispose();
+                Assert.That(exits, Is.Zero, "Disposing is not an exit.");
+                Assert.That(trip.IsDisposed, Is.True);
             }
             finally
             {

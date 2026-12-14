@@ -19,12 +19,21 @@ namespace Rpg.Runtime
         private readonly Transform parent;
         private readonly ReturnRegionalStoriesHubHost regional;
         private Action finished;
-        private ST01PlaybillCardView card;
+        public const string HeadingKey = "st01.playbill.heading";
+        public const string BodyKey = "st01.playbill.body";
+        public const string GoKey = "st01.playbill.go";
+        public const string SkipKey = "st01.playbill.skip";
+        /// <summary>Card choice that walks west to the troupe.</summary>
+        public const int GoChoice = 0;
+        /// <summary>Card choice that misses the show and goes on to Lu Jun.</summary>
+        public const int SkipChoice = 1;
+
+        private RpgStoryChoiceCardView card;
         private GameObject root;
         private bool disposed;
 
         public RpgMapPlayModeController Map { get; private set; }
-        public ST01PlaybillCardView Card => card != null && !card.IsDisposed ? card : null;
+        public RpgStoryChoiceCardView Card => card != null && !card.IsDisposed ? card : null;
         public ReturnRegionalStoriesHubHost Regional => regional;
         public bool IsActive => !disposed && (Card != null || Map != null);
         /// <summary>Runs as the player sets off, before the road is built.</summary>
@@ -60,7 +69,8 @@ namespace Rpg.Runtime
                 detour.regional.Dispose();
                 return null;
             }
-            detour.card = new ST01PlaybillCardView(parent, detour.WalkWest, detour.GoOn);
+            detour.card = new RpgStoryChoiceCardView(parent, HeadingKey, BodyKey,
+                (GoKey, detour.WalkWest), (SkipKey, detour.GoOn));
             return detour;
         }
 
