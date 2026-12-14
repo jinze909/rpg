@@ -169,7 +169,7 @@ namespace Rpg.Tests.Editor
                         var printed = view.Pager.PageText.rectTransform;
                         var next = (RectTransform)view.Pager.NextButton.transform;
                         var nextLabel = view.Pager.NextButton.GetComponentInChildren<Text>(true);
-                        Assert.That(view.Pager.PageText.fontSize, Is.EqualTo(29));
+                        Assert.That(view.Pager.PageText.fontSize, Is.EqualTo(34));
                         Assert.That(next.sizeDelta, Is.EqualTo(new Vector2(144f, 76f)));
                         Assert.That(nextLabel.fontSize, Is.EqualTo(30));
                         Assert.That(nextLabel.resizeTextMaxSize, Is.EqualTo(30));
@@ -184,6 +184,40 @@ namespace Rpg.Tests.Editor
                         }
                         AssertEntryOverlayEdges(canvas, new[] { view.Pager.NextButton }, choices);
                         RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "m11-entry-portrait-reading" + suffix, 320, 800);
+                        // Walk through the actual pager at the shortest supported phone
+                        // aspect; all preceding pages must hold the choices closed.
+                        view.LayoutForViewportAspect(320f / 568f);
+                        Assert.That(view.Pager.FullText, Is.EqualTo(fullText));
+                        Assert.That(view.Pager.PageIndex, Is.Zero, "Every locale must begin on the actual first page.");
+                        var readPages = new System.Text.StringBuilder();
+                        Assert.That(view.Pager.PageText.fontSize, Is.EqualTo(34));
+                        view.Pager.RevealPage();
+                        AssertEntryOverlayEdges(canvas, new[] { view.Pager.NextButton }, choices, 568);
+                        RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "m11-entry-short-first-page" + suffix, 320, 568);
+                        while (view.Pager.HasMorePages)
+                        {
+                            view.Pager.RevealPage();
+                            Canvas.ForceUpdateCanvases();
+                            Assert.That(view.Pager.PageText.preferredHeight,
+                                Is.LessThanOrEqualTo(view.Pager.PageText.rectTransform.rect.height + 1f));
+                            foreach (Button button in choices)
+                                Assert.That(button.GetComponent<CanvasGroup>().blocksRaycasts, Is.False);
+                            int pageBefore = view.Pager.PageIndex;
+                            readPages.Append(view.Pager.CurrentPage);
+                            Assert.That(view.Pager.NextButton.IsInteractable(), Is.True);
+                            view.Pager.NextButton.onClick.Invoke();
+                            Assert.That(view.Pager.PageIndex, Is.EqualTo(pageBefore + 1));
+                        }
+                        view.Pager.RevealPage();
+                        Canvas.ForceUpdateCanvases();
+                        Assert.That(view.Pager.PageText.preferredHeight,
+                            Is.LessThanOrEqualTo(view.Pager.PageText.rectTransform.rect.height + 1f));
+                        readPages.Append(view.Pager.CurrentPage);
+                        Assert.That(WithoutLayoutWhitespace(readPages.ToString()), Is.EqualTo(WithoutLayoutWhitespace(fullText)),
+                            "Walking through the real Next controls may not omit or repeat story glyphs.");
+                        AssertEntryOverlayEdges(canvas, choices, new[] { view.Pager.NextButton }, 568);
+                        RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "m11-entry-short-final-choices" + suffix, 320, 568);
+                        view.LayoutForViewportAspect(320f / 800f);
                         view.Pager.FinishAll();
                         float edge = next.anchoredPosition.y + next.rect.yMin;
                         foreach (Button button in choices)
@@ -209,7 +243,7 @@ namespace Rpg.Tests.Editor
                         Assert.That(nextLabel.resizeTextForBestFit, Is.True);
                         Assert.That(((RectTransform)choices[0].transform).sizeDelta,
                             Is.EqualTo(new Vector2(272f, 38f)));
-                        RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "m11-entry-legacy-layout" + suffix, 320, 800);
+                        RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "m11-entry-legacy-layout" + suffix, 960, 540);
                     }
                     view.LayoutForViewportAspect(320f / 800f);
                     view.Pager.FinishAll();
@@ -227,7 +261,10 @@ namespace Rpg.Tests.Editor
             }
         }
 
-        private static void AssertEntryOverlayEdges(Canvas canvas, Button[] hits, Button[] hidden)
+        private static string WithoutLayoutWhitespace(string text)
+            => new string(Array.FindAll(text.ToCharArray(), c => !char.IsWhiteSpace(c)));
+
+        private static void AssertEntryOverlayEdges(Canvas canvas, Button[] hits, Button[] hidden, int height = 800)
         {
             if (SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.Null) return;
             var scaler = canvas.GetComponent<CanvasScaler>();
@@ -243,7 +280,7 @@ namespace Rpg.Tests.Editor
             RenderTexture target = null;
             try
             {
-                target = RenderTexture.GetTemporary(320, 800, 24);
+                target = RenderTexture.GetTemporary(320, height, 24);
                 camera.enabled = false;
                 camera.orthographic = true;
                 camera.transform.position = new Vector3(0f, 0f, -10f);
@@ -253,7 +290,7 @@ namespace Rpg.Tests.Editor
                 canvas.worldCamera = camera;
                 canvas.planeDistance = 1f;
                 scaler.enabled = false;
-                canvas.scaleFactor = Mathf.Min(320f / scaler.referenceResolution.x, 800f / scaler.referenceResolution.y);
+                canvas.scaleFactor = Mathf.Min(320f / scaler.referenceResolution.x, height / scaler.referenceResolution.y);
                 Canvas.ForceUpdateCanvases();
                 camera.Render();
 
@@ -272,7 +309,7 @@ namespace Rpg.Tests.Editor
                     ((RectTransform)button.transform).GetWorldCorners(points);
                     Vector2 lt = RectTransformUtility.WorldToScreenPoint(camera, points[1]);
                     Vector2 rb = RectTransformUtility.WorldToScreenPoint(camera, points[3]);
-                    Assert.That(lt.x >= 0f && rb.x <= 320f && rb.y >= 0f && lt.y <= 800f, Is.True, button.name);
+                    Assert.That(lt.x >= 0f && rb.x <= 320f && rb.y >= 0f && lt.y <= height, Is.True, button.name);
                     float mid = (lt.x + rb.x) / 2f;
                     Assert.That(Receiver(new Vector2(mid, lt.y - 1f)), Is.SameAs(button.gameObject));
                     Assert.That(Receiver(new Vector2(mid, rb.y + 1f)), Is.SameAs(button.gameObject));
