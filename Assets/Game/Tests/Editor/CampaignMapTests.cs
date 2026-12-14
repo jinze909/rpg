@@ -319,11 +319,25 @@ namespace Rpg.Tests.Editor
                 Assert.That(route.AtFerry, Is.True);
                 Vector2 ferry = route.Position;
                 Assert.That(hud.InvestigateButton.isActiveAndEnabled, Is.True);
+                int invalidAvailabilityChecks = 0, invalidOpenAttempts = 0;
+                foreach (string missing in new[] { "white-reed.Ferry", RpgJingwanQuayPlace.IntakeWindowStop })
+                {
+                    var error = Assert.Throws<System.ArgumentException>(() => route.BindStop(
+                        missing, "campaign.test.missing-stop",
+                        () => { invalidAvailabilityChecks++; return true; },
+                        () => { invalidOpenAttempts++; return null; }));
+                    Assert.That(error.ParamName, Is.EqualTo("triggerId"));
+                    Assert.That(error.Message, Does.Contain(missing));
+                }
+                Assert.That(hud.InvestigateButton.isActiveAndEnabled, Is.True,
+                    "Bad bindings must not hide the real ferry interaction.");
+                Assert.That(invalidAvailabilityChecks, Is.Zero);
                 hud.LayoutForViewportAspect(16f / 9f);
                 hud.WorldCamera.Render();
                 RpgFrameCapture.CaptureOverlayCanvasAt(hud.Canvas, "campaign-rc01-ferry-zh", 960, 540);
                 map.ProcessInputFrame(new RpgMapInputFrame { InteractPressed = true }, 0.016f);
                 Assert.That(entry.ActiveMode, Is.EqualTo(ReturnCampaignEntryMode.RosterCase));
+                Assert.That(invalidOpenAttempts, Is.Zero);
                 Assert.That(RpgInputAdapter.IsUiContextActive, Is.True);
                 Assert.That(hud.Canvas.gameObject.activeInHierarchy, Is.False);
                 var view = entry.CommandHub.RosterHub.ActiveRC01Host.ActiveView;
