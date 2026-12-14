@@ -98,6 +98,9 @@ namespace Rpg.Runtime
             heading = Label(20, Accent, TextAnchor.MiddleLeft);
             objective = Label(14, Ink, TextAnchor.UpperLeft);
             log = Label(14, Ink, TextAnchor.UpperLeft);
+            // Wrap at the set size: best fit shrinks unbroken Chinese to one line.
+            objective.resizeTextForBestFit = false;
+            log.resizeTextForBestFit = false;
             prompt = Label(15, Accent, TextAnchor.MiddleLeft);
 
             enemyCards = new Card[runner.Rules.Enemies.Count];
@@ -172,15 +175,15 @@ namespace Rpg.Runtime
             float y = top - 50f * k - objectiveH - (portrait ? 18f : 8f);
             if (portrait)
             {
-                float cardH = 112f;
+                float cardH = 130f;
                 for (int i = 0; i < enemyCards.Length; i++)
                     PlaceCard(enemyCards[i], 0f, y - cardH / 2f - i * (cardH + 10f), inner, cardH, k);
                 y -= enemyCards.Length * (cardH + 10f) + 24f;
                 for (int i = 0; i < allyCards.Length; i++)
                     PlaceCard(allyCards[i], 0f, y - cardH / 2f - i * (cardH + 10f), inner, cardH, k);
                 y -= allyCards.Length * (cardH + 10f) + 12f;
-                Place(log, 0f, y - 135f, inner, 270f, Size(14, k));
-                y -= 286f;
+                Place(log, 0f, y - 100f, inner, 200f, Size(14, k));
+                y -= 216f;
                 Place(prompt, 0f, y - 30f, inner, 56f, Size(15, k));
                 y -= 72f;
                 for (int i = 0; i < CommandCount; i++)
@@ -224,9 +227,13 @@ namespace Rpg.Runtime
             card.Root.anchoredPosition = new Vector2(x, y);
             card.Root.sizeDelta = new Vector2(w, h);
             float pad = 12f;
-            Place(card.Name, -w / 4f + pad / 2f, h / 2f - 18f * k, w / 2f - pad, 26f * k, Size(15, k));
-            Place(card.Hp, w / 4f - pad / 2f, h / 2f - 18f * k, w / 2f - pad, 26f * k, Size(14, k));
-            Place(card.Line, 0f, -h / 2f + 26f * k, w - pad * 2f, 46f * k, Size(14, k));
+            // Name row on top, the intent line in the rest of the card: never overlapping.
+            float nameH = 26f * k;
+            float nameY = h / 2f - 6f - nameH / 2f;
+            Place(card.Name, -w / 4f + pad / 2f, nameY, w / 2f - pad, nameH, Size(15, k));
+            Place(card.Hp, w / 4f - pad / 2f, nameY, w / 2f - pad, nameH, Size(14, k));
+            float lineTop = h / 2f - 6f - nameH - 2f, lineBottom = -h / 2f + 6f;
+            Place(card.Line, 0f, (lineTop + lineBottom) / 2f, w - pad * 2f, lineTop - lineBottom, Size(14, k));
         }
 
         private void PlaceButton(int index, float x, float y, float w, float h, int size)
