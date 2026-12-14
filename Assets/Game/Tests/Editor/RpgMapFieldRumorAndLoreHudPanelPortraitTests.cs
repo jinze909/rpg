@@ -306,8 +306,10 @@ namespace Rpg.Tests.Editor
         {
             Assert.IsTrue(TryGlyphBounds(space, text, out Rect glyphs), context + " " + text.name + " drew no glyphs.");
             Rect own = RectIn(space, text.rectTransform);
-            float x = PixelTolerance / scale;
-            // Glyph quads can carry a pixel of bearing above the line box.
+            // Fusion Pixel glyph quads can carry up to one screen pixel of
+            // bearing past the line box on either axis (CI saw 0.83 px on the
+            // left of 未 at 320x800); real overflow is many pixels wide.
+            float x = 1f / scale;
             float y = 1f / scale;
             Assert.That(glyphs.xMin >= own.xMin - x && glyphs.xMax <= own.xMax + x &&
                 glyphs.yMin >= own.yMin - y && glyphs.yMax <= own.yMax + y, Is.True,
