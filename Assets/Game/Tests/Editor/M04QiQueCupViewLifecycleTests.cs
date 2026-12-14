@@ -208,16 +208,23 @@ namespace Rpg.Tests.Editor
                 for (int i = 0; i < choices.Length; i++)
                 {
                     Assert.That(((RectTransform)choices[i].transform).anchoredPosition,
-                        Is.EqualTo(new Vector2(0f, -93f - i * 45f)));
+                        Is.EqualTo(new Vector2(0f, -86f - i * 45f)));
                     Assert.That(((RectTransform)choices[i].transform).sizeDelta,
                         Is.EqualTo(new Vector2(810f, 40f)));
                     Assert.That(choiceLabels[i].fontSize, Is.EqualTo(17));
                 }
                 Assert.That(((RectTransform)view.AdvanceButton.transform).anchoredPosition,
-                    Is.EqualTo(new Vector2(0f, -239f)));
+                    Is.EqualTo(new Vector2(0f, -222f)));
                 Assert.That(((RectTransform)view.AdvanceButton.transform).sizeDelta,
                     Is.EqualTo(new Vector2(460f, 38f)));
                 Assert.That(advanceLabel.fontSize, Is.EqualTo(17));
+                var paper = (RectTransform)view.AuthoredPanel.Find("M04 Qi Que cup canvas paper");
+                foreach (Button last in new[] { choices[3], view.AdvanceButton })
+                {
+                    var button = (RectTransform)last.transform;
+                    Assert.That(button.anchoredPosition.y + button.rect.yMin,
+                        Is.GreaterThanOrEqualTo(paper.anchoredPosition.y + paper.rect.yMin + 16f));
+                }
                 Assert.That(nextRect.sizeDelta, Is.EqualTo(new Vector2(64f, 26f)));
                 Assert.That(nextLabel.fontSize, Is.EqualTo(14));
                 Assert.That(nextLabel.resizeTextForBestFit, Is.True);

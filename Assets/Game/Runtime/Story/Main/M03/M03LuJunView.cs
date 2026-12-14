@@ -182,11 +182,11 @@ namespace Rpg.Runtime
                     choices[i].onClick.AddListener(() => Choose(index));
                 }
                 advance = RpgUiTheme.CreateButton(authoredView,
-                    "M03 Lu Jun advance", new Vector2(0f, -238f),
+                    "M03 Lu Jun advance", Vector2.zero,
                     new Vector2(405f, 38f), 17, out advanceLabel);
                 advance.onClick.AddListener(Advance);
                 informantButton = RpgUiTheme.CreateButton(authoredView,
-                    "M03 miner informant", new Vector2(-210f, -238f),
+                    "M03 miner informant", Vector2.zero,
                     new Vector2(400f, 38f), 17, out informantLabel);
                 informantButton.onClick.AddListener(PressInformant);
             }
@@ -328,7 +328,7 @@ namespace Rpg.Runtime
                 }
                 ((RectTransform)advance.transform).sizeDelta = new Vector2(405f, 38f);
                 SetType(advanceLabel, 17, true);
-                SetRect((RectTransform)informantButton.transform, -210f, -238f, 400f, 38f);
+                ((RectTransform)informantButton.transform).sizeDelta = new Vector2(400f, 38f);
                 SetType(informantLabel, 17, true);
             }
             if (heading.font != null)
@@ -429,9 +429,10 @@ namespace Rpg.Runtime
                 informantLabel.text = RpgUiLocalization.Get("m03.lu_jun.action.ask_informant");
                 informantButton.gameObject.SetActive(atRollCall && !informantVisited);
                 // Share the existing bottom action row; never cover the story text.
-                advance.GetComponent<RectTransform>().anchoredPosition =
-                    informantButton.gameObject.activeSelf
-                        ? new Vector2(210f, -238f) : new Vector2(0f, -238f);
+                float footer = RpgUiTheme.CardFooterY(paper, 38f);
+                ((RectTransform)informantButton.transform).anchoredPosition = new Vector2(-210f, footer);
+                ((RectTransform)advance.transform).anchoredPosition = new Vector2(
+                    informantButton.gameObject.activeSelf ? 210f : 0f, footer);
             }
             if (pager != null)
             {

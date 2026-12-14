@@ -207,9 +207,21 @@ namespace Rpg.Tests.Editor
             Assert.That(view.DialogueText.rectTransform.sizeDelta, Is.EqualTo(new Vector2(688f, 275f)));
             Assert.That(view.DialogueText.alignment, Is.EqualTo(TextAnchor.MiddleLeft));
             Assert.That(view.DialogueText.fontSize, Is.EqualTo(19));
-            Assert.That(((RectTransform)choiceButtons[0].transform).anchoredPosition, Is.EqualTo(new Vector2(0f, -132f)));
-            Assert.That(((RectTransform)choiceButtons[0].transform).sizeDelta, Is.EqualTo(new Vector2(830f, 46f)));
-            Assert.That(choiceLabels[0].fontSize, Is.EqualTo(17));
+            view.Pager.FinishAll();
+            var paper = (RectTransform)view.AuthoredPanel.Find("M00 Han Qiao meeting canvas paper");
+            float upperEdge = view.DialogueText.rectTransform.anchoredPosition.y + view.DialogueText.rectTransform.rect.yMin;
+            for (int i = 0; i < choiceButtons.Length; i++)
+            {
+                var button = (RectTransform)choiceButtons[i].transform;
+                Assert.That(button.gameObject.activeInHierarchy, Is.True);
+                Assert.That(button.anchoredPosition, Is.EqualTo(new Vector2(0f, -112f - 53f * i)));
+                Assert.That(button.sizeDelta, Is.EqualTo(new Vector2(830f, 46f)));
+                Assert.That(choiceLabels[i].fontSize, Is.EqualTo(17));
+                Assert.That(button.anchoredPosition.y + button.rect.yMax, Is.LessThan(upperEdge));
+                upperEdge = button.anchoredPosition.y + button.rect.yMin;
+                Assert.That(upperEdge, Is.GreaterThanOrEqualTo(paper.anchoredPosition.y + paper.rect.yMin + 16f),
+                    "Keep the whole hit target inside the gold border, including the last answer.");
+            }
             Assert.That(((RectTransform)view.ContinueButton.transform).anchoredPosition, Is.EqualTo(new Vector2(0f, -213f)));
             Assert.That(((RectTransform)view.ContinueButton.transform).sizeDelta, Is.EqualTo(new Vector2(300f, 46f)));
             Assert.That(continueLabel.fontSize, Is.EqualTo(17));
