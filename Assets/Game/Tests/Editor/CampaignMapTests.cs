@@ -54,7 +54,7 @@ namespace Rpg.Tests.Editor
                 detour = ReturnWhiteReedDetour.TryOffer(root.transform, Read, Write, () => { });
                 Assert.That(detour, Is.Not.Null);
                 Assert.That(detour.Card, Is.Not.Null);
-                detour.Card.GoButton.onClick.Invoke();
+                detour.Card.Choice(ReturnWhiteReedDetour.GoChoice).onClick.Invoke();
                 yield return null;
                 Assert.That(detour.Map, Is.Not.Null);
 

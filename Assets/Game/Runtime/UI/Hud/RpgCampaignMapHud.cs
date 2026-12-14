@@ -19,7 +19,6 @@ namespace Rpg.Runtime
     {
         private static readonly Vector2 Reference = new Vector2(320f, 540f);
         private readonly RpgLargeMapExplorerController walker;
-        private readonly string returnCopyPrefix;
         private readonly Text place;
         private readonly Text direction;
         private readonly Text controls;
@@ -31,7 +30,10 @@ namespace Rpg.Runtime
         private float caseAspect;
         private RenderTexture target;
         private float aspect;
-        private int district = -1;
+        private readonly RpgCampaignPlace where;
+        private readonly string returnKey;
+        private readonly string returnPromptKey;
+        private (string Place, string Direction) shownCopy;
 
         public Canvas Canvas { get; }
         public Camera WorldCamera { get; }
@@ -39,12 +41,14 @@ namespace Rpg.Runtime
         public Button InvestigateButton { get; }
 
         internal RpgCampaignMapHud(Transform parent, Transform world,
-            RpgLargeMapExplorerController walker, Action leave,
-            string returnCopyPrefix = "ui.campaign_map.return")
+            RpgLargeMapExplorerController walker, Action leave, RpgCampaignPlace where = null,
+            string returnCopyPrefix = null)
         {
             this.walker = walker;
-            this.returnCopyPrefix = string.IsNullOrEmpty(returnCopyPrefix)
-                ? "ui.campaign_map.return" : returnCopyPrefix;
+            this.where = where ?? RpgCampaignPlace.WhiteReed;
+            returnKey = string.IsNullOrEmpty(returnCopyPrefix) ? this.where.ReturnKey : returnCopyPrefix;
+            returnPromptKey = string.IsNullOrEmpty(returnCopyPrefix)
+                ? this.where.ReturnPromptKey : returnCopyPrefix + ".prompt";
             Canvas = RpgUiTheme.CreateScreenCanvas(parent, "Campaign map", 171);
             RpgUiTheme.FitReferenceArea(Canvas.GetComponent<CanvasScaler>(), Reference);
             Transform root = Canvas.transform;
@@ -146,30 +150,20 @@ namespace Rpg.Runtime
                 Mathf.Round(position.x * 16f) / 16f, Mathf.Round(position.y * 16f) / 16f, -10f);
         }
 
-        private int District =>
-            walker.TryFindNearestTrigger(out RpgMapTriggerAnchor stop) && stop.Id == RpgCampaignRoute.FerryStop ? 0 :
-            walker.Position.x < 11 ? 4 : walker.Position.x < 25 ? 1 : walker.Position.x < 40 ? 2 : 3;
-
         internal void Follow(float seconds)
         {
             LayoutForViewportAspect(ScreenAspect);
             Focus(seconds);
-            if (district != District) Refresh();
+            if (shownCopy != where.Copy(walker)) Refresh();
         }
 
         private void Refresh()
         {
             bool zh = RpgUiLocalization.Language == RpgUiLocalization.Chinese;
-            district = District;
+            shownCopy = where.Copy(walker);
             place.font = direction.font = controls.font = returnText.font = RpgUiLocalization.ResolveUiTextFont();
-            place.text = district == 0 || district == 4 ? MapCopy("ui.campaign_map.place.white_reed_ferry", zh) :
-                district == 1 ? MapCopy("ui.campaign_map.place.white_reed_plain", zh) :
-                district == 2 ? MapCopy("ui.campaign_map.place.boardwalk", zh) :
-                MapCopy("ui.campaign_map.place.linchao_harbor", zh);
-            direction.text = district == 0 ? MapCopy("ui.campaign_map.direction.east_to_linchao", zh) :
-                district == 4 ? MapCopy("ui.campaign_map.direction.blue_awning", zh) :
-                district == 3 ? MapCopy("ui.campaign_map.direction.west_bridges", zh) :
-                MapCopy("ui.campaign_map.direction.west_to_ferry", zh);
+            place.text = MapCopy(shownCopy.Place, zh);
+            direction.text = MapCopy(shownCopy.Direction, zh);
             string move = RpgInputAdapter.GameplayKeyboardMovementLabel();
             string use = RpgInputAdapter.GameplayKeyboardInteractionLabel();
             controls.text = string.Format(MapCopy("ui.campaign_map.controls", zh), move);
@@ -177,12 +171,17 @@ namespace Rpg.Runtime
             investigateText.text = string.IsNullOrEmpty(stopLabelKey) ? string.Empty
                 : $"{RpgUiLocalization.Get(stopLabelKey)}  {use} / A";
             returnText.text = InvestigateButton.gameObject.activeSelf
-                ? MapCopy(returnCopyPrefix, zh)
-                : string.Format(MapCopy(returnCopyPrefix + ".prompt", zh), use);
+                ? MapCopy(returnKey, zh)
+                : string.Format(MapCopy(returnPromptKey, zh), use);
         }
 
         private static string MapCopy(string key, bool zh) =>
             RpgUiLocalization.Get(key, zh ? RpgUiLocalization.Chinese : RpgUiLocalization.English);
+
+        /// <summary>Lines shown at the top: the place name and its direction hint.</summary>
+        public string PlaceText => place.text;
+        public string DirectionText => direction.text;
+        public string ReturnText => returnText.text;
 
         /// <summary>Offers the stop the walker stands at (its label from the
         /// saved tables), or hides the button for null.</summary>
@@ -233,6 +232,13 @@ namespace Rpg.Runtime
             // Only trim pixels hidden behind the dialogue, without scaling
             // the character to the shorter space above it.
             caseBackdrop.uvRect = new Rect((1 - x) / 2, 1 - y, x, y);
+        }
+
+        /// <summary>Lays the open case out again after its panel changed height.</summary>
+        public void RefreshCaseLayout(IRpgCampaignStopView view)
+        {
+            caseAspect = 0f;
+            LayoutCase(view);
         }
 
         internal void ResumeJourney()

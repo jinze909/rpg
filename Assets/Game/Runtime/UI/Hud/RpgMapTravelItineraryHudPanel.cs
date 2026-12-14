@@ -22,7 +22,10 @@ namespace Rpg.Runtime
         // This panel is Chinese-only: its copy reads the zh-Hans Rpg UI table
         // whatever the current UI language, exactly as the inline copy did.
         private static string Zh(string key) => RpgUiLocalization.Get(key, RpgUiLocalization.Chinese);
-        private static readonly Vector2 NarrowPortraitModalSize = new Vector2(1220f, 2020f);
+        private const float NarrowPortraitReferenceWidth = 1280f;
+        private const float NarrowPortraitModalWidth = 1220f;
+        private const float NarrowPortraitMaxModalHeight = 2800f;
+        private const float NarrowPortraitModalHeightFraction = 0.90f;
 
         private readonly RpgMapSceneBootstrapper _bootstrapper;
         private readonly RpgMapFieldSupplyUseService _supplyUseService;
@@ -231,14 +234,15 @@ namespace Rpg.Runtime
 
             bool narrowPortrait = viewportAspect <= NarrowPortraitAspectThreshold;
             bool changed = narrowPortrait != _isNarrowPortraitLayout;
+            Vector2 previousModalSize = _modalRect.sizeDelta;
             _isNarrowPortraitLayout = narrowPortrait;
 
             IReadOnlyList<RpgExpandedMapSpec> specs = RpgExpandedWorldScale.AllSpecs;
             if (narrowPortrait)
             {
-                _modalRect.sizeDelta = NarrowPortraitModalSize;
+                _modalRect.sizeDelta = ResolveNarrowPortraitModalSize(viewportAspect);
                 SetRectAnchors(_headerText.rectTransform, new Vector2(0.04f, 0.935f), new Vector2(0.96f, 0.980f));
-                _headerText.fontSize = 34;
+                _headerText.fontSize = 52;
 
                 for (int i = 0; i < specs.Count; i++)
                 {
@@ -253,20 +257,20 @@ namespace Rpg.Runtime
                     float xMax = col == 0 ? 0.49f : 0.96f;
                     float yMax = row == 0 ? 0.925f : 0.858f;
                     float yMin = row == 0 ? 0.865f : 0.798f;
-                    SetButtonLayout(btn, new Vector2(xMin, yMin), new Vector2(xMax, yMax), 30);
+                    SetButtonLayout(btn, new Vector2(xMin, yMin), new Vector2(xMax, yMax), 44);
                 }
 
                 SetRectAnchors(_summaryBannerRect, new Vector2(0.04f, 0.690f), new Vector2(0.96f, 0.788f));
-                _summaryBannerText.fontSize = 28;
+                _summaryBannerText.fontSize = 42;
 
                 SetRectAnchors(_feedbackText.rectTransform, new Vector2(0.04f, 0.625f), new Vector2(0.96f, 0.682f));
-                _feedbackText.fontSize = 26;
+                _feedbackText.fontSize = 40;
 
                 SetRectAnchors(_rowsRect, new Vector2(0.04f, 0.190f), new Vector2(0.96f, 0.615f));
 
-                SetButtonLayout(_autoProvisionButton, new Vector2(0.04f, 0.105f), new Vector2(0.96f, 0.175f), 30);
-                SetButtonLayout(_departFirstLegButton, new Vector2(0.04f, 0.025f), new Vector2(0.49f, 0.095f), 30);
-                SetButtonLayout(_closeButton, new Vector2(0.51f, 0.025f), new Vector2(0.96f, 0.095f), 30);
+                SetButtonLayout(_autoProvisionButton, new Vector2(0.04f, 0.105f), new Vector2(0.96f, 0.175f), 44);
+                SetButtonLayout(_departFirstLegButton, new Vector2(0.04f, 0.025f), new Vector2(0.49f, 0.095f), 44);
+                SetButtonLayout(_closeButton, new Vector2(0.51f, 0.025f), new Vector2(0.96f, 0.095f), 44);
             }
             else
             {
@@ -300,20 +304,35 @@ namespace Rpg.Runtime
                 SetButtonLayout(_closeButton, new Vector2(0.74f, 0.05f), new Vector2(0.96f, 0.13f), 16);
             }
 
-            if (refreshRows && changed && !_bootstrapper.IsDisposed)
+            bool modalSizeChanged = _modalRect.sizeDelta != previousModalSize;
+            if (refreshRows && (changed || modalSizeChanged) && !_bootstrapper.IsDisposed)
             {
                 Refresh(_lastElapsedSeconds);
             }
         }
 
-        private static float FitPortraitRowHeight(float preferredHeight, float spacing, int rowCount)
+        private static Vector2 ResolveNarrowPortraitModalSize(float viewportAspect)
+        {
+            // This canvas uses a 1280x720 Expand reference. In portrait, width
+            // determines the scale factor, so the logical viewport height is
+            // 1280 / aspect. Keep the modal inside 90% of that height, capped
+            // for very tall phones so the route remains a compact planning view.
+            float logicalViewportHeight = NarrowPortraitReferenceWidth / viewportAspect;
+            float modalHeight = Mathf.Min(
+                NarrowPortraitMaxModalHeight,
+                logicalViewportHeight * NarrowPortraitModalHeightFraction);
+            return new Vector2(NarrowPortraitModalWidth, modalHeight);
+        }
+
+        private static float FitPortraitRowHeight(
+            float preferredHeight, float spacing, int rowCount, float modalHeight)
         {
             if (rowCount <= 0)
             {
                 return preferredHeight;
             }
 
-            float maxHeight = (0.615f - 0.190f) * NarrowPortraitModalSize.y;
+            float maxHeight = (0.615f - 0.190f) * modalHeight;
             float totalHeight = (rowCount * preferredHeight) + ((rowCount - 1) * spacing);
             if (totalHeight <= maxHeight)
             {
@@ -445,9 +464,9 @@ namespace Rpg.Runtime
             _departFirstLegButton.interactable = canDepart;
             SetButtonColor(_departFirstLegButton, canDepart);
 
-            float spacing = _isNarrowPortraitLayout ? 18f : 8f;
+            float spacing = _isNarrowPortraitLayout ? 24f : 8f;
             float rowHeight = _isNarrowPortraitLayout
-                ? FitPortraitRowHeight(240f, spacing, _lastItinerary.Legs.Count)
+                ? FitPortraitRowHeight(320f, spacing, _lastItinerary.Legs.Count, _modalRect.sizeDelta.y)
                 : 70f;
             for (int i = 0; i < _lastItinerary.Legs.Count; i++)
             {
@@ -763,7 +782,7 @@ namespace Rpg.Runtime
                 rowGo.transform,
                 "Label",
                 new Vector2(0.02f, 0.04f), new Vector2(0.98f, 0.96f),
-                _font, _isNarrowPortraitLayout ? 28 : 16, TextAnchor.MiddleLeft,
+                _font, _isNarrowPortraitLayout ? 42 : 16, TextAnchor.MiddleLeft,
                 Color.white);
             text.text = label;
 
