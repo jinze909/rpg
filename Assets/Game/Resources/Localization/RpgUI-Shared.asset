@@ -10703,6 +10703,18 @@ MonoBehaviour:
     m_Key: ui.campaign_map.return.missed_tonight.prompt
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955270010
+    m_Key: s00.tutorial.forecast.hp
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270011
+    m_Key: s00.tutorial.forecast.safe
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270012
+    m_Key: s00.tutorial.forecast.fatal
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:
