@@ -36,6 +36,8 @@ namespace Rpg.Runtime
         private bool disposed;
         private RpgDialoguePager pager;
         private readonly Text nextLabel;
+        private string lastPagerPassageKey;
+        private bool restoringFinishedPager;
 
         public ST03BathhouseSession Session => session;
         public RectTransform Panel => panel;
@@ -122,7 +124,7 @@ namespace Rpg.Runtime
             // someone speaks it shows who, and each spoken line is its own page.
             pager = RpgDialoguePager.AttachScene(body, heading, null, () =>
             {
-                if (!disposed && !CanvasDestroyed())
+                if (!disposed && !restoringFinishedPager && !CanvasDestroyed())
                     Refresh();
             }, "He Di", "贺荻", "Wu Su", "伍肃", "Stoker", "炉工");
             pager.SpeakerPages = true;
@@ -145,6 +147,10 @@ namespace Rpg.Runtime
             bool portrait = aspect <= 0.60f;
             if (portraitLayout == portrait)
                 return;
+            bool wasFinishedBeforeLayout = lastPagerPassageKey != null &&
+                pager != null &&
+                string.Equals(lastPagerPassageKey, CurrentPassageKey(), StringComparison.Ordinal) &&
+                !pager.IsReading;
             portraitLayout = portrait;
 
             float height = portrait ? 780f : 256f;
@@ -180,7 +186,21 @@ namespace Rpg.Runtime
             nextLabel.rectTransform.offsetMin = portrait ? new Vector2(6f, 1f) : new Vector2(8f, 2f);
             nextLabel.rectTransform.offsetMax = portrait ? new Vector2(-6f, -1f) : new Vector2(-8f, -2f);
             pager.ReserveNextControlFooter = portrait;
-            pager.Sync();
+            if (lastPagerPassageKey != null)
+            {
+                bool preserveFinishedPager = wasFinishedBeforeLayout && !pager.HasMorePages;
+                SyncPagerPreservingFinishedState(preserveFinishedPager);
+                if (preserveFinishedPager &&
+                    session.Phase != ST03BathhousePhase.Completed &&
+                    !(session.Phase == ST03BathhousePhase.CompareOperatingPlans && submitting))
+                {
+                    FocusFirstInteractable();
+                }
+            }
+            else
+            {
+                pager.Sync();
+            }
         }
 
         private static void SetRect(RectTransform rect, float x, float y, float width, float height)
@@ -195,9 +215,40 @@ namespace Rpg.Runtime
             label.resizeTextMaxSize = size;
         }
 
+        private string CurrentPassageKey()
+        {
+            ST03BathhouseChoice? settled = session.CompletedRecord.HasValue
+                ? session.CompletedRecord.Value.Choice : pendingChoice;
+            return $"{session.Phase}:{lastClue}:{session.TrialCompleted}:{settled}:{submitting}";
+        }
+
+        private void SyncPagerPreservingFinishedState(bool preserveFinishedPager)
+        {
+            if (pager == null)
+                return;
+            string passageKey = CurrentPassageKey();
+            bool restoreFinishedPager =
+                string.Equals(lastPagerPassageKey, passageKey, StringComparison.Ordinal) &&
+                (preserveFinishedPager || !pager.IsReading);
+            pager.Sync();
+            if (restoreFinishedPager && pager.IsReading)
+            {
+                restoringFinishedPager = true;
+                try
+                {
+                    pager.FinishAll();
+                }
+                finally
+                {
+                    restoringFinishedPager = false;
+                }
+            }
+            lastPagerPassageKey = passageKey;
+        }
+
         public void Refresh()
         {
-            if (disposed || IsDestroyedExternally()) return;
+            if (disposed || restoringFinishedPager || IsDestroyedExternally()) return;
 
             bool zh = RpgUiLocalization.Language == RpgUiLocalization.Chinese;
             Font font = RpgUiLocalization.ResolveUiTextFont();
@@ -211,6 +262,7 @@ namespace Rpg.Runtime
                 choiceButtons[i].interactable = false;
             }
 
+            bool focusControl = false;
             switch (session.Phase)
             {
                 case ST03BathhousePhase.InspectClosedBathhouse:
@@ -224,21 +276,21 @@ namespace Rpg.Runtime
                         (clickedClueMask & 2) == 0);
                     ShowChoice(2, Copy("st03.bathhouse.choice.notes", zh),
                         (clickedClueMask & 4) == 0);
-                    FocusFirstInteractable();
+                    focusControl = true;
                     break;
 
                 case ST03BathhousePhase.MeetResidentsAtCareHome:
                     heading.text = Copy("st03.bathhouse.title.ledger", zh);
                     body.text = (lastClue.HasValue ? ClueFinding(lastClue.Value, zh) + "\n" : string.Empty) + Copy("st03.bathhouse.ledger.body", zh);
                     ShowChoice(0, Copy("st03.bathhouse.choice.walk_uphill", zh));
-                    FocusFirstInteractable();
+                    focusControl = true;
                     break;
 
                 case ST03BathhousePhase.RepairRouteAndTransport:
                     heading.text = Copy("st03.bathhouse.title.care_home", zh);
                     body.text = Copy("st03.bathhouse.care_home.body", zh);
                     ShowChoice(0, Copy("st03.bathhouse.choice.walk_down", zh));
-                    FocusFirstInteractable();
+                    focusControl = true;
                     break;
 
                 case ST03BathhousePhase.TrialReopening:
@@ -254,7 +306,7 @@ namespace Rpg.Runtime
                         body.text = Copy("st03.bathhouse.trial_night.body", zh);
                         ShowChoice(0, Copy("st03.bathhouse.choice.accounts", zh));
                     }
-                    FocusFirstInteractable();
+                    focusControl = true;
                     break;
 
                 case ST03BathhousePhase.CompareOperatingPlans:
@@ -269,7 +321,7 @@ namespace Rpg.Runtime
                     ShowChoice(2, Copy("st03.bathhouse.choice.sell", zh),
                         !submitting && (!pendingChoice.HasValue ||
                             pendingChoice.Value == ST03BathhouseChoice.SellAndRelocateToCareHome));
-                    if (!submitting) FocusFirstInteractable();
+                    focusControl = !submitting;
                     break;
 
                 case ST03BathhousePhase.Completed:
@@ -293,8 +345,9 @@ namespace Rpg.Runtime
                     }
                     break;
             }
-            if (pager != null)
-                pager.Sync();
+            SyncPagerPreservingFinishedState(preserveFinishedPager: false);
+            if (focusControl)
+                FocusFirstInteractable();
         }
 
         // What the player finds at the clue they have just looked at.
@@ -326,14 +379,10 @@ namespace Rpg.Runtime
         private void FocusFirstInteractable()
         {
             // Read on before choosing: the next page comes first.
-            if (pager != null)
+            if (pager != null && pager.IsReading && pager.NextButton.gameObject.activeInHierarchy)
             {
-                pager.Sync();
-                if (pager.IsReading && pager.NextButton.gameObject.activeInHierarchy)
-                {
-                    RpgInputAdapter.KeepDialogFocus(canvasObject.transform, pager.NextButton);
-                    return;
-                }
+                RpgInputAdapter.KeepDialogFocus(canvasObject.transform, pager.NextButton);
+                return;
             }
             for (int i = 0; i < choiceButtons.Length; i++)
             {
