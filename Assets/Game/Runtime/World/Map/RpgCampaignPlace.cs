@@ -13,13 +13,15 @@ namespace Rpg.Runtime
         /// <summary>A placeholder figure standing on the place.</summary>
         internal readonly struct Figure
         {
-            public Figure(string name, Sprite sprite, Vector2 spot, Vector2Int facing, int order = 6)
+            public Figure(string name, Sprite sprite, Vector2 spot, Vector2Int facing, int order = 6,
+                System.Func<bool> shown = null)
             {
                 Name = name;
                 Sprite = sprite;
                 Spot = spot;
                 Facing = facing;
                 Order = order;
+                Shown = shown;
             }
 
             public string Name { get; }
@@ -27,6 +29,8 @@ namespace Rpg.Runtime
             public Vector2 Spot { get; }
             public Vector2Int Facing { get; }
             public int Order { get; }
+            /// <summary>Whether the figure stands there now; null always.</summary>
+            public System.Func<bool> Shown { get; }
         }
 
         public abstract string WorldName { get; }

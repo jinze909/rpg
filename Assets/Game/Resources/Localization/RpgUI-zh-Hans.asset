@@ -10862,6 +10862,186 @@ MonoBehaviour:
     m_Localized: "查看床位表"
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955270050
+    m_Localized: "剧院台阶"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270051
+    m_Localized: "后台门"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270052
+    m_Localized: "她的画像"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270053
+    m_Localized: "旧货仓"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270054
+    m_Localized: "镜湾新剧院"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270055
+    m_Localized: "剧院台阶"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270056
+    m_Localized: "台阶下面站着几个老船工，怀里抱着从旧屋上拆下来的门牌。\n老船工：“戏里把我们被赶出南岸船坞，写成家家户户敲锣打鼓欢送新港落成！我们带着旧门牌来，就是想问问台上的角儿，敢不敢念一句真词！”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270057
+    m_Localized: "听他们说完"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270058
+    m_Localized: "门牌的漆剥了，号码还看得清。他们没有走的意思。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270059
+    m_Localized: "老船工们还抱着门牌站在台阶下，等你开口。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270060
+    m_Localized: "“小剧场的票，你们肯来吗？”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270061
+    m_Localized: "老船工：“念真词，我们就来，还叫上街坊。”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270062
+    m_Localized: "演完，请你们上台说话"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270063
+    m_Localized: "老船工：“戏照原样演？那我们拿着门牌上去。”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270064
+    m_Localized: "《潮路》后台"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270065
+    m_Localized: "后台门半掩着。台阶下的老船工还在等人听他们说完。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270066
+    m_Localized: "原稿和删改稿并排摊在化妆台上。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270067
+    m_Localized: "读原稿"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270068
+    m_Localized: "原稿里有几段，写的是南岸船坞拆屋那天。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270069
+    m_Localized: "读删改稿"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270070
+    m_Localized: "那几段整页删了，换成敲锣打鼓欢送新港落成。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270071
+    m_Localized: "看彩排"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270072
+    m_Localized: "台上锣鼓喧天，没有一句提到南岸船坞。柳翎下了台，手里拿着删改稿。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270073
+    m_Localized: "柳翎"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270074
+    m_Localized: "柳翎：“我知道删掉了什么。可这出戏是商会出钱捧我的第一部主角戏。”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270075
+    m_Localized: "“你当初离开白苇，不就是为了唱自己的戏吗？”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270076
+    m_Localized: "她把剧本摔在桌上，转过身去。过了很久，她把它捡了起来。\n柳翎：“首演在明晚。你要我怎么做，先拿出东西来。”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270077
+    m_Localized: "“旧住户抱着门牌站在门外，你总得给个回答。”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270078
+    m_Localized: "她看了一眼门口，没接话，把删改稿翻回被删的那一页。\n柳翎：“首演在明晚。你要我怎么做，先拿出东西来。”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270079
+    m_Localized: "柳翎：“首演在明晚。你要我怎么做，先拿出东西来。”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270080
+    m_Localized: "柳翎在后台门口等着。你准备的东西，拿出来给她看吗？"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270081
+    m_Localized: "拿给她看"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270082
+    m_Localized: "要散戏后的一刻钟"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270083
+    m_Localized: "管事皱眉，还是答应了：“商会问起来，算你们的。”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270084
+    m_Localized: "旧货仓"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270085
+    m_Localized: "货仓空了一半，地面够搭一个小台子。眼下还用不着。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270086
+    m_Localized: "货仓空了一半，地面够搭一个小台子。仓主说租钱等票卖出来再算。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270087
+    m_Localized: "订下明晚"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270088
+    m_Localized: "仓主在账上记了一笔：明晚，戏。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270089
+    m_Localized: "柳翎的画像"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270090
+    m_Localized: "剧院门口挂着她的大幅画像，颜色鲜得刺眼。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270091
+    m_Localized: "当众念出被删的段落"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270092
+    m_Localized: "念出来就收不回了：商会和她今晚都会知道，改戏和演后发言也就谈不成了。再按一次就念；不念就按“继续”。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270093
+    m_Localized: "你站在她的画像下，把删掉的那几段念给台阶上的人听。消息今晚就会传到商会和她耳朵里。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270094
+    m_Localized: "《潮路》的事已经有了结果。"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

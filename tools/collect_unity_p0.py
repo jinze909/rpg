@@ -114,6 +114,16 @@ M10_JINGWAN_FRAMES = tuple(
 ) + (
     ("m10-hall-locked-zh-960x540.png", 960, 540),
     ("m10-assembly-at-hall-zh-960x540.png", 960, 540),
+) + tuple(
+    (f"m10-st01-theater-steps-{language}-960x540.png", 960, 540)
+    for language in ("zh", "en")
+) + tuple(
+    (f"m10-st01-{stage}-{language}-{width}x{height}.png", width, height)
+    for stage in ("backstage-argument", "theater-choice")
+    for language in ("zh", "en")
+    for width, height in ((960, 540), (320, 800))
+) + (
+    ("m10-st01-portrait-confirm-zh-960x540.png", 960, 540),
 )
 CAMPAIGN_MAP_FRAMES = CAMPAIGN_MAP_FRAMES + M10_JINGWAN_FRAMES
 PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
@@ -247,6 +257,8 @@ ADDITIONAL_UNITY_TESTS = {
     "Assets/Game/Tests/Editor/M10JingwanArrivalTests.cs": {
         "LinchaoFerryToTheJingwanAssemblyCapturesGameView":
             "Rpg.Tests.Editor.M10JingwanArrivalTests.LinchaoFerryToTheJingwanAssemblyCapturesGameView",
+        "JingwanTheaterStepsToTheST01ChoiceCapturesGameView":
+            "Rpg.Tests.Editor.M10JingwanArrivalTests.JingwanTheaterStepsToTheST01ChoiceCapturesGameView",
     },
     "Assets/Game/Tests/Editor/ST01PlaybillDetourTests.cs": {
         "WhiteReedBackstageOpensBetweenM02AndM03AndWritesOnlyTheDeparture":

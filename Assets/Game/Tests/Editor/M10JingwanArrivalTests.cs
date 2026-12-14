@@ -445,6 +445,214 @@ namespace Rpg.Tests.Editor
             }
         }
 
+        [UnityTest]
+        public IEnumerator JingwanTheaterStepsToTheST01ChoiceCapturesGameView()
+        {
+            EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            yield return new EnterPlayMode(expectDomainReload: true);
+            yield return null;
+            yield return RunTheaterToChoice();
+            yield return new ExitPlayMode();
+        }
+
+        // Land on the quay, then play ST-01's second encounter on foot:
+        // the steps, the stage door three times, the argument, the old
+        // warehouse and the neighbours, a look at the boycott, and the
+        // choice at the stage door. Only the choice is written.
+        private static IEnumerator RunTheaterToChoice()
+        {
+            float typing = RpgDialoguePager.CharactersPerSecond;
+            RpgDialoguePager.CharactersPerSecond = 0f;
+            var input = new InputTestFixture();
+            var owner = new GameObject("M10 Jingwan theater loop");
+            string language = RpgUiLocalization.Language;
+            M06MineCampSceneHost host = null;
+            input.Setup();
+            try
+            {
+                InputSystem.AddDevice<Gamepad>();
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                Dictionary<string, int> values = SeedThroughBerthTable();
+                Func<string, int> read = M08LinchaoNightTownTests.Reader(values);
+                var written = new List<string>();
+                host = Resume(owner.transform, values, written, () => { });
+                yield return Frames(host, 2);
+                M10JingwanArrival trip = host.ActiveJingwanArrival;
+                ReturnCampaignEntryHost entry = host.ActiveCampaignEntry;
+                Assert.That(trip.Walk.PlaceAtSpot(M10JingwanArrival.NoticeSpot), Is.True);
+                yield return Frames(host, 1);
+                Assert.That(trip.Walk.TryArriveAtSpot(), Is.True);
+                yield return Frames(host, 2);
+                entry.CommandHub.FinaleHub.ActiveM10Host.ActiveWorldNoticeView.AcknowledgeButton.onClick.Invoke();
+                yield return Frames(host, 2);
+                Assert.That(trip.Walk.PlaceAtSpot(M10JingwanArrival.FerrySpot), Is.True);
+                yield return Frames(host, 1);
+                Assert.That(trip.Walk.TryArriveAtSpot(), Is.True);
+                yield return Frames(host, 2);
+                trip.ActiveCard.Choice(M10JingwanArrival.BoardChoice).onClick.Invoke();
+                yield return Frames(host, 1);
+                trip.ActiveCard.Choice(0).onClick.Invoke();
+                yield return Frames(host, 2);
+
+                RpgMapPlayModeController map = trip.Map;
+                RpgCampaignRoute quay = trip.Quay;
+                RpgCampaignMapHud hud = quay.Hud;
+                ST01JingwanTheaterVisit theater = trip.Theater;
+                Assert.That(theater, Is.Not.Null);
+
+                // The boatmen on the steps, right off the ferry.
+                yield return WalkTo(host, map, () => quay.StopHere == ST01JingwanTheaterVisit.StepsStop,
+                    new Vector2(10.5f, 16.5f));
+                Assert.That(hud.PlaceText, Is.EqualTo(En("m10.jingwan.place.theater")));
+                hud.InvestigateButton.onClick.Invoke();
+                yield return Frames(host, 1);
+                RpgStoryChoiceCardView steps = theater.ActiveCard;
+                Assert.That(steps, Is.Not.Null);
+                Assert.That(steps.BodyKey, Is.EqualTo(ST01JingwanTheaterVisit.StepsBodyKey));
+                CaptureCase(hud, steps, steps.Canvas, "m10-st01-theater-steps", false);
+                yield return Choose(host, theater, ST01JingwanTheaterVisit.HearKey);
+                Assert.That(theater.DisplacedResidentsHeard, Is.True);
+
+                // The stage door: both scripts, then the rehearsal.
+                yield return WalkTo(host, map, () => quay.StopHere == ST01JingwanTheaterVisit.BackstageStop,
+                    new Vector2(7.5f, 18.6f));
+                foreach (string step in new[]
+                {
+                    ST01JingwanTheaterVisit.OriginalKey, ST01JingwanTheaterVisit.CutKey,
+                    ST01JingwanTheaterVisit.RehearsalKey
+                })
+                {
+                    hud.InvestigateButton.onClick.Invoke();
+                    yield return Frames(host, 1);
+                    yield return Choose(host, theater, step);
+                }
+                Assert.That(theater.RehearsalObserved && theater.LiuLingPresent, Is.True);
+
+                // Liu Ling at the stage door with the cut script.
+                hud.InvestigateButton.onClick.Invoke();
+                yield return Frames(host, 1);
+                RpgStoryChoiceCardView argue = theater.ActiveCard;
+                Assert.That(argue.BodyKey, Is.EqualTo(ST01JingwanTheaterVisit.ArgueBodyKey));
+                CaptureCase(hud, argue, argue.Canvas, "m10-st01-backstage-argument", true);
+                yield return Choose(host, theater, ST01JingwanTheaterVisit.DoorplatesLineKey);
+                Assert.That(theater.Argued, Is.True);
+
+                // The old warehouse at the far end, then the neighbours on the steps.
+                yield return WalkTo(host, map, () => quay.StopHere == ST01JingwanTheaterVisit.WarehouseStop,
+                    new Vector2(43.5f, 18.5f));
+                hud.InvestigateButton.onClick.Invoke();
+                yield return Frames(host, 1);
+                yield return Choose(host, theater, ST01JingwanTheaterVisit.BookKey);
+                yield return WalkTo(host, map, () => quay.StopHere == ST01JingwanTheaterVisit.StepsStop,
+                    new Vector2(10.5f, 16.5f));
+                hud.InvestigateButton.onClick.Invoke();
+                yield return Frames(host, 1);
+                yield return Choose(host, theater, ST01JingwanTheaterVisit.TicketsKey);
+                Assert.That(theater.AlternateStageAndFundingPrepared, Is.True);
+
+                // Under her portrait the boycott is offered, and only warned of.
+                yield return WalkTo(host, map, () => quay.StopHere == ST01JingwanTheaterVisit.PortraitStop,
+                    new Vector2(4.5f, 17.5f));
+                hud.InvestigateButton.onClick.Invoke();
+                yield return Frames(host, 1);
+                RpgStoryChoiceCardView portrait = theater.ActiveCard;
+                Press(portrait, ST01JingwanTheaterVisit.ReadAloudKey);
+                Assert.That(portrait.BodyKey, Is.EqualTo(ST01JingwanTheaterVisit.ReadAloudConfirmKey));
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                hud.LayoutCaseForViewportAspect(portrait, 16f / 9f);
+                hud.WorldCamera.Render();
+                RpgFrameCapture.CaptureOverlayCanvasAt(portrait.Canvas, "m10-st01-portrait-confirm-zh-960x540", 960, 540);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                yield return Choose(host, theater, ST01JingwanTheaterVisit.CloseKey);
+                Assert.That(theater.PublicBoycottActuallyDeclared, Is.False);
+
+                // Back at the stage door: show her, and choose the rewrite.
+                yield return WalkTo(host, map, () => quay.StopHere == ST01JingwanTheaterVisit.BackstageStop,
+                    new Vector2(7.5f, 18.6f));
+                hud.InvestigateButton.onClick.Invoke();
+                yield return Frames(host, 1);
+                Press(theater.ActiveCard, ST01JingwanTheaterVisit.DecideKey);
+                yield return Frames(host, 1);
+                ST01TheaterChoiceView choice = theater.ActiveChoiceView;
+                Assert.That(choice, Is.Not.Null, "The stage door opens the ST-01 choice.");
+                choice.Pager.FinishAll();
+                Assert.That(choice.RewriteButton.interactable, Is.True);
+                Assert.That(choice.ContractButton.interactable || choice.BoycottButton.interactable, Is.False);
+                CaptureCase(hud, choice, choice.Panel.GetComponentInParent<Canvas>(), "m10-st01-theater-choice", true);
+                Assert.That(written.Distinct(), Is.EquivalentTo(NoticeKeys), "Nothing of the theater is saved yet.");
+                choice.Pager.FinishAll();
+                choice.RewriteButton.onClick.Invoke();
+                yield return Frames(host, 2);
+                Assert.That(ST01RegionalStoryFacts.TryRead(read, out ST01RegionalOutcome outcome), Is.True);
+                Assert.That(outcome.Theater, Is.EqualTo(ST01TheaterChoice.RewritePlayWithFundingRisk));
+                Assert.That(written.Distinct(), Is.EquivalentTo(NoticeKeys.Concat(new[]
+                {
+                    ST01RegionalStoryFacts.TheaterChoiceKey, ST01RegionalStoryFacts.TheaterConfirmedKey
+                })), "The choice writes only its own two facts.");
+                Assert.That(trip.IsOnQuay, Is.True, "The quay goes on after the choice.");
+                Assert.That(read(M10AssemblyFacts.ConfirmedKey), Is.Zero);
+            }
+            finally
+            {
+                host?.Dispose();
+                UnityEngine.Object.Destroy(owner);
+                RpgUiLocalization.SetLanguage(language);
+                RpgDialoguePager.CharactersPerSecond = typing;
+                input.TearDown();
+            }
+        }
+
+        private static void Press(RpgStoryChoiceCardView card, string key)
+        {
+            Assert.That(card, Is.Not.Null, key);
+            for (int i = 0; i < card.ChoiceCount; i++)
+                if (card.Choice(i).GetComponentInChildren<Text>().text == En(key))
+                {
+                    card.Choice(i).onClick.Invoke();
+                    return;
+                }
+            Assert.Fail("No choice " + key + " on the card.");
+        }
+
+        // Press a choice on the open theater card, then Go On back to the quay.
+        private static IEnumerator Choose(M06MineCampSceneHost host, ST01JingwanTheaterVisit theater, string key)
+        {
+            Press(theater.ActiveCard, key);
+            yield return Frames(host, 1);
+            if (theater.ActiveCard != null)
+                Press(theater.ActiveCard, ST01JingwanTheaterVisit.CloseKey);
+            yield return Frames(host, 2);
+            Assert.That(theater.ActiveCard, Is.Null);
+        }
+
+        private static void CaptureCase(RpgCampaignMapHud hud, IRpgCampaignStopView view, Canvas canvas,
+            string stage, bool portraitToo)
+        {
+            string previous = RpgUiLocalization.Language;
+            try
+            {
+                foreach (string lang in new[] { RpgUiLocalization.Chinese, RpgUiLocalization.English })
+                {
+                    RpgUiLocalization.SetLanguage(lang);
+                    string suffix = lang == RpgUiLocalization.Chinese ? "zh" : "en";
+                    var sizes = portraitToo
+                        ? new[] { new Vector2Int(960, 540), new Vector2Int(320, 800) }
+                        : new[] { new Vector2Int(960, 540) };
+                    foreach (Vector2Int size in sizes)
+                    {
+                        hud.LayoutCaseForViewportAspect(view, (float)size.x / size.y);
+                        hud.WorldCamera.Render();
+                        RpgFrameCapture.CaptureOverlayCanvasAt(canvas,
+                            $"{stage}-{suffix}-{size.x}x{size.y}", size.x, size.y);
+                    }
+                }
+            }
+            finally
+            {
+                RpgUiLocalization.SetLanguage(previous);
+            }
+        }
+
         // Drive the scene host as ReturnOpeningContinuation.Update does.
         private static IEnumerator Frames(M06MineCampSceneHost host, int count)
         {

@@ -10866,6 +10866,186 @@ MonoBehaviour:
     m_Localized: "Continue to the berth table"
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955270050
+    m_Localized: "Theater Steps"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270051
+    m_Localized: "Stage Door"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270052
+    m_Localized: "Her Portrait"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270053
+    m_Localized: "Old Warehouse"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270054
+    m_Localized: "Jingwan New Theater"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270055
+    m_Localized: "Theater Steps"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270056
+    m_Localized: "A few old boatmen stand below the steps, holding doorplates pried off the homes they were moved out of.\nOld boatman: \"Your play has us beating drums and gongs to see the new harbor open, when we were thrown out of the South Bank yards! We brought our old doorplates to ask if the star up there dares say one true line!\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270057
+    m_Localized: "Hear them out"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270058
+    m_Localized: "The paint is flaking off the doorplates; the numbers still read. They are not leaving."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270059
+    m_Localized: "The old boatmen still stand on the steps with their doorplates, waiting for you to speak."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270060
+    m_Localized: "\"Will you come to a small-stage show?\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270061
+    m_Localized: "Old boatman: \"If she says the true line, we'll come, and bring the neighbors.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270062
+    m_Localized: "Speak on stage after the show"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270063
+    m_Localized: "Old boatman: \"The play stays as is? Then we go up holding our doorplates.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270064
+    m_Localized: "Backstage, The Tide Road"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270065
+    m_Localized: "The stage door is half shut. Down on the steps, the old boatmen are still waiting for someone to hear them out."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270066
+    m_Localized: "The original and the cut script lie side by side on the dressing table."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270067
+    m_Localized: "Read the original"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270068
+    m_Localized: "Several pages tell of the day the South Bank yards came down."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270069
+    m_Localized: "Read the cut"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270070
+    m_Localized: "Those pages are gone, replaced by drums and gongs for the new harbor."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270071
+    m_Localized: "Watch the rehearsal"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270072
+    m_Localized: "Gongs crash on stage; not one line mentions the South Bank yards. Liu Ling comes off holding the cut script."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270073
+    m_Localized: "Liu Ling"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270074
+    m_Localized: "Liu Ling: \"I know what was cut. But this is my first lead, and the merchant guild is paying for it.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270075
+    m_Localized: "\"Didn't you leave White Reed to sing your own plays?\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270076
+    m_Localized: "She throws the script on the table and turns away. A long while later, she picks it up.\nLiu Ling: \"We open tomorrow night. Whatever you want from me, bring something real first.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270077
+    m_Localized: "\"The old residents are at your door with their doorplates. You owe them an answer.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270078
+    m_Localized: "She glances at the door, says nothing, and turns the script back to the cut page.\nLiu Ling: \"We open tomorrow night. Whatever you want from me, bring something real first.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270079
+    m_Localized: "Liu Ling: \"We open tomorrow night. Whatever you want from me, bring something real first.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270080
+    m_Localized: "Liu Ling waits at the stage door. Show her what you've prepared?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270081
+    m_Localized: "Show her"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270082
+    m_Localized: "Ask for a quarter hour after the show"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270083
+    m_Localized: "The manager frowns but agrees: \"If the guild asks, that's on you.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270084
+    m_Localized: "Old Warehouse"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270085
+    m_Localized: "Half empty, room enough for a small stage. Nothing to use it for yet."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270086
+    m_Localized: "Half empty, room enough for a small stage. The owner says rent can wait on ticket sales."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270087
+    m_Localized: "Book tomorrow night"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270088
+    m_Localized: "He writes it in the ledger: tomorrow night, a play."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270089
+    m_Localized: "Liu Ling's Portrait"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270090
+    m_Localized: "Her portrait hangs huge by the theater door, its colors almost too bright to look at."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270091
+    m_Localized: "Read the cut pages aloud"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270092
+    m_Localized: "Once read, it can't be taken back: the guild and she will know tonight, and there will be no rewrite or post-show forum. Press again to read, or Go On to leave it."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270093
+    m_Localized: "Under her portrait you read the cut pages to the crowd. The guild and she will hear of it tonight."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270094
+    m_Localized: "The Tide Road has already been settled."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
