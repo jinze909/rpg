@@ -33,6 +33,9 @@ namespace Rpg.Runtime
         private GameObject storyPauseSelection;
         private int storyPauseResumedFrame = -1;
         public M04ToM05SeaCrossingHost ActiveSeaCrossing => seaCrossing;
+        public M04XiaodouFarewellView ActiveXiaodouFarewell => xiaodouFarewell;
+        public M04QiQueCupView ActiveQiQueCup => qiQueCup;
+        public M04DockPreflightView ActiveDockPreflight => dockPreflight;
         public M04DockVerification ActiveDockVerification => dockVerification;
         public M06MineCampSceneHost ActiveMineCamp => mineCamp;
         public M05RedSaltHarborSceneHost ActiveRedSaltHarbor => redSaltHarbor;
@@ -198,8 +201,9 @@ namespace Rpg.Runtime
         }
 
         /// <summary>
-        /// Title Continue: pick the saved story up at the voyage home or the
-        /// post-M07 campaign entry instead of starting at M00. Driven by this
+        /// Title Continue: pick the saved story up at Xiaodou's M04 farewell,
+        /// the M05 harbor, the M06 camp, the voyage home or the post-M07
+        /// campaign entry instead of starting at M00. Driven by this
         /// component's Update like the live mine camp, and finished through
         /// the same CloseOpening (pause, return to title, or the end of the
         /// flow). False, without calling finished, when the saved facts no
@@ -217,6 +221,8 @@ namespace Rpg.Runtime
 
             Func<string, int> read = key => variables.GetInt(key);
             Action<string, int> write = (key, value) => variables.Set(key, value);
+            if (point == ReturnStoryResumePoint.M04XiaodouFarewell)
+                return BeginM04Resume(read, finished);
             if (point == ReturnStoryResumePoint.M05RedSaltHarbor)
             {
                 if (!M05RedSaltHarborSceneHost.TryCreateResume(
@@ -233,6 +239,25 @@ namespace Rpg.Runtime
             onFinished = finished;
             mineCamp = resumed;
             return true;
+        }
+
+        // M04 picks up at Xiaodou's dockside farewell with the saved M03
+        // route kept: no bridge battle, no Lu Jun camp and no M03 reset. The
+        // farewell and cup replay (their own resets clear only their own
+        // answers); the preflight then reaches the wharf, the cast-off, or a
+        // sailed leg's crossing, exactly as the continuous opening does.
+        private bool BeginM04Resume(Func<string, int> read, Action finished)
+        {
+            if (ReturnStoryResume.Evaluate(read) != ReturnStoryResumePoint.M04XiaodouFarewell)
+                return false;
+            onFinished = finished;
+            QueueXiaodouFarewell();
+            if (xiaodouFarewell != null)
+                return true;
+            // The farewell could not open: leave nothing half started.
+            xiaodouPending = false;
+            onFinished = null;
+            return false;
         }
 
         private void OpenMeeting()
@@ -1004,7 +1029,12 @@ namespace Rpg.Runtime
 
             Func<string, int> read = key => variables.GetInt(key);
             Action<string, int> write = (key, value) => variables.Set(key, value);
-            if (TryReadCurrentCastOff(read, out _))
+            // A confirmed, unsailed departure offers the cast-off; a resumed
+            // save that already sailed this route (landing still pending)
+            // goes back on board for the fog leg or the landing, never to
+            // the title.
+            if (TryReadCurrentCastOff(read, out _) ||
+                TryReadCurrentDeparture(read, sailed: true, out _))
             {
                 OpenConfirmedCrossing(read, write);
                 return;
