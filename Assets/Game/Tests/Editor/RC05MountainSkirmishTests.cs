@@ -8,6 +8,8 @@ using Rpg.Runtime;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.UI;
 using UnityEngine.TestTools;
 
 namespace Rpg.Tests.Editor
@@ -15,9 +17,9 @@ namespace Rpg.Tests.Editor
     /// <summary>
     /// RC-05's mountain-trail skirmish (docs/gameplay/STORY_ENCOUNTERS.md):
     /// the morning standoff, the avoidable ORK fight, and the one fact it
-    /// may write. The PlayMode tests drive commands through the director,
-    /// not through clicks: they prove the ORK result, not that a player
-    /// finds it.
+    /// may write. The winning path submits UGUI controls and picks targets.
+    /// The loss fixture still drives its deliberately passive line directly.
+    /// These fixtures do not establish a map entrance or hardware navigation.
     /// </summary>
     public sealed class RC05MountainSkirmishTests
     {
@@ -153,9 +155,47 @@ namespace Rpg.Tests.Editor
             return plan[ally];
         }
 
+        private static void SubmitBattleButton(Button button)
+        {
+            Assert.That(EventSystem.current, Is.Not.Null, "The Bootstrap scene must own the UI event system.");
+            Assert.That(button.IsActive() && button.IsInteractable(), Is.True, button.name);
+            Canvas.ForceUpdateCanvases();
+            Assert.That(ExecuteEvents.Execute(button.gameObject,
+                new BaseEventData(EventSystem.current), ExecuteEvents.submitHandler), Is.True, button.name);
+        }
+
+        private static void SubmitBattleCommand(RpgSkirmishView view, RpgSkirmishOrkDirector director,
+            int ally, RpgSkirmishCommand command)
+        {
+            var state = director.State;
+            var rules = director.Rules;
+            bool strike = command.Kind == RpgSkirmishCommandKind.Strike;
+            var special = rules.Allies[ally].Special;
+            Assert.That(director.CommittedCommand(ally), Is.Null);
+            SubmitBattleButton(view.Commands[strike ? 0 : 1]);
+            if (strike || special != RpgSkirmishSpecial.CountOff)
+            {
+                // Downed targets are omitted, and Cover excludes the current ally.
+                bool otherAlly = !strike && special == RpgSkirmishSpecial.Cover;
+                int targetIndex = 0;
+                for (int i = 0; i < command.Target; i++)
+                    if (otherAlly ? i != ally && state.IsAllyUp(i) : state.IsEnemyUp(i))
+                        targetIndex++;
+                if (otherAlly)
+                    Assert.That(command.Target != ally && state.IsAllyUp(command.Target), Is.True);
+                else
+                    Assert.That(state.IsEnemyUp(command.Target), Is.True);
+                SubmitBattleButton(view.Commands[targetIndex]);
+            }
+            Assert.That(director.State.Round != state.Round ||
+                director.CommittedCommand(ally).Equals(command), Is.True,
+                $"The UI submitted a different command than {command} for ally {ally}.");
+        }
+
         /// <summary>Commits each standing ally's command as ORK asks for it, until ORK ends the fight.</summary>
         private static IEnumerator Fight(RpgSkirmishRunner runner,
-            Func<RpgSkirmishRules, RpgSkirmishState, int, RpgSkirmishCommand> line, int maxRounds)
+            Func<RpgSkirmishRules, RpgSkirmishState, int, RpgSkirmishCommand> line,
+            int maxRounds, RpgSkirmishView viaUi = null)
         {
             RpgSkirmishOrkDirector director = runner.Director;
             int startRound = director.State.Round;
@@ -169,7 +209,10 @@ namespace Rpg.Tests.Editor
                 int ally = director.ChoosingAlly;
                 Assert.That(ally, Is.GreaterThanOrEqualTo(0), "ORK never asked the party for a command in " + director.State);
                 RpgSkirmishCommand command = line(director.Rules, director.State, ally);
-                Assert.That(director.TryCommit(ally, command), Is.True, $"ORK refused {command} for ally {ally}");
+                if (viaUi == null)
+                    Assert.That(director.TryCommit(ally, command), Is.True, $"ORK refused {command} for ally {ally}");
+                else
+                    SubmitBattleCommand(viaUi, director, ally, command);
                 yield return null;
             }
             Assert.That(director.DesyncCount, Is.Zero, "ORK HP must equal the rules after every round.");
@@ -187,20 +230,36 @@ namespace Rpg.Tests.Editor
         private static void Capture(RpgSkirmishView view, string stage)
         {
             Canvas canvas = view.Panel.GetComponentInParent<Canvas>();
-            foreach (string language in new[] { RpgUiLocalization.Chinese, RpgUiLocalization.English })
+            string originalLanguage = RpgUiLocalization.Language;
+            float originalAspect = (float)Mathf.Max(1, Screen.width) / Mathf.Max(1, Screen.height);
+            try
             {
-                RpgUiLocalization.SetLanguage(language);
-                string suffix = language == RpgUiLocalization.Chinese ? "zh" : "en";
-                view.LayoutForViewportAspect(16f / 9f);
-                view.Refresh();
-                Canvas.ForceUpdateCanvases();
-                RpgFrameCapture.CaptureOverlayCanvasAt(canvas, $"rc05-skirmish-{stage}-{suffix}-16x9", 960, 540);
-                view.LayoutForViewportAspect(450f / 1000f);
-                view.Refresh();
-                Canvas.ForceUpdateCanvases();
-                RpgFrameCapture.CaptureOverlayCanvasAt(canvas, $"rc05-skirmish-{stage}-{suffix}-portrait", 450, 1000);
+                foreach (string language in new[] { RpgUiLocalization.Chinese, RpgUiLocalization.English })
+                {
+                    RpgUiLocalization.SetLanguage(language);
+                    string suffix = language == RpgUiLocalization.Chinese ? "zh" : "en";
+                    view.LayoutForViewportAspect(16f / 9f);
+                    view.Refresh();
+                    Canvas.ForceUpdateCanvases();
+                    RpgFrameCapture.CaptureOverlayCanvasAt(canvas, $"rc05-skirmish-{stage}-{suffix}-16x9", 960, 540);
+                    view.LayoutForViewportAspect(450f / 1000f);
+                    view.Refresh();
+                    Canvas.ForceUpdateCanvases();
+                    RpgFrameCapture.CaptureOverlayCanvasAt(canvas, $"rc05-skirmish-{stage}-{suffix}-portrait", 450, 1000);
+                    // Same live ORK stage and locale, without ticking or simulating
+                    // input; the shorter artifact exposes bottom-control clipping.
+                    view.LayoutForViewportAspect(320f / 568f);
+                    view.Refresh();
+                    Canvas.ForceUpdateCanvases();
+                    RpgFrameCapture.CaptureOverlayCanvasAt(canvas, $"rc05-skirmish-{stage}-{suffix}-short", 320, 568);
+                }
             }
-            view.LayoutForViewportAspect(16f / 9f);
+            finally
+            {
+                RpgUiLocalization.SetLanguage(originalLanguage);
+                view.LayoutForViewportAspect(originalAspect);
+                view.Refresh();
+            }
         }
 
         private static List<int> PartyExperience(Group group)
@@ -242,9 +301,21 @@ namespace Rpg.Tests.Editor
                 yield return WaitFor(() => skirmish.View.Commands[0].gameObject.activeSelf, 5,
                     "the first commands", runner);
                 Assert.That(skirmish.View.EnemyLine(A), Does.Contain("3"));
+                // Check new-battle focus before the capture helper refreshes the view.
+                // A forced refresh in the fixture must not be able to seed the focus.
+                yield return WaitFor(() => EventSystem.current != null &&
+                    EventSystem.current.currentSelectedGameObject == skirmish.View.Commands[0].gameObject,
+                    5, "Strike receives focus from the new skirmish", runner);
+                var focusedStrike = EventSystem.current.currentSelectedGameObject.GetComponent<Button>();
+                int chooser = runner.Director.ChoosingAlly;
                 Capture(skirmish.View, "opening");
-
-                yield return Fight(runner, WinningLine, 6);
+                Assert.That(EventSystem.current?.currentSelectedGameObject, Is.SameAs(focusedStrike.gameObject),
+                    "Evidence capture must not hand focus to another control.");
+                SubmitBattleButton(focusedStrike); // choose Strike
+                SubmitBattleButton(skirmish.View.Commands[3]); // cancel choosing a target
+                Assert.That(runner.Director.ChoosingAlly, Is.EqualTo(chooser));
+                Assert.That(runner.Director.CommittedCommand(chooser), Is.Null);
+                yield return Fight(runner, WinningLine, 6, skirmish.View);
                 yield return WaitFor(() => runner.Phase != RpgSkirmishPhase.Fighting, 20, "ORK to end the fight");
                 Assert.That(runner.Phase, Is.EqualTo(RpgSkirmishPhase.Won));
                 Assert.That(runner.Director.History.Count, Is.EqualTo(3));
@@ -255,7 +326,7 @@ namespace Rpg.Tests.Editor
                 CollectionAssert.AreEqual(experience, PartyExperience(previous), "The skirmish grants no experience.");
                 Capture(skirmish.View, "won");
 
-                skirmish.View.Commands[0].onClick.Invoke(); // go on
+                SubmitBattleButton(skirmish.View.Commands[0]); // go on
                 Assert.That(skirmish.IsDisposed, Is.True);
                 Assert.That(host.Session.Stage, Is.EqualTo(RC05Stage.ThreePartyDecision));
                 Assert.That(host.Session.SkirmishOccurred, Is.True);
@@ -309,7 +380,7 @@ namespace Rpg.Tests.Editor
                 Assert.That(skirmish.View.Commands[1].gameObject.activeSelf, Is.True, "Step back");
                 Capture(skirmish.View, "lost");
 
-                skirmish.View.Commands[0].onClick.Invoke(); // try again
+                SubmitBattleButton(skirmish.View.Commands[0]); // try again
                 yield return WaitFor(() => runner.Phase == RpgSkirmishPhase.Fighting, 30, "the retry");
                 Assert.That(runner.Attempts, Is.EqualTo(2));
                 Assert.That(runner.Director.State, Is.EqualTo(runner.Rules.Initial()));
