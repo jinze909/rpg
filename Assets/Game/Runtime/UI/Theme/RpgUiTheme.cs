@@ -89,6 +89,11 @@ namespace Rpg.Runtime
             return canvasObject;
         }
 
+        // Paper and controls are centred siblings on the authored story card.
+        // Round inward when the paper has an odd height (515 at 960x540).
+        internal static float CardFooterY(RectTransform paper, float buttonHeight) =>
+            Mathf.Ceil(paper.anchoredPosition.y + paper.rect.yMin + 16f + buttonHeight * 0.5f);
+
         public static Image CreatePanel(Transform parent, string name, Vector2 size, Color color)
         {
             if (parent == null) throw new ArgumentNullException(nameof(parent));

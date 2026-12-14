@@ -121,8 +121,35 @@ M10_JINGWAN_FRAMES = tuple(
 ) + (
     ("m10-hall-locked-zh-960x540.png", 960, 540),
     ("m10-assembly-at-hall-zh-960x540.png", 960, 540),
+) + tuple(
+    (f"m10-st01-theater-steps-{language}-960x540.png", 960, 540)
+    for language in ("zh", "en")
+) + tuple(
+    (f"m10-st01-{stage}-{language}-{width}x{height}.png", width, height)
+    for stage in ("backstage-argument", "theater-choice")
+    for language in ("zh", "en")
+    for width, height in ((960, 540), (320, 800))
+) + (
+    ("m10-st01-portrait-confirm-zh-960x540.png", 960, 540),
+) + tuple(
+    (f"m10-rc02-intake-window-{language}-{width}x{height}.png", width, height)
+    for language in ("zh", "en")
+    for width, height in ((960, 540), (320, 800))
+) + tuple(
+    (f"m10-rc02-shack-night-{language}-960x540.png", 960, 540)
+    for language in ("zh", "en")
+) + (
+    ("m10-rc02-desk-zh-960x540.png", 960, 540),
 )
 CAMPAIGN_MAP_FRAMES = CAMPAIGN_MAP_FRAMES + M10_JINGWAN_FRAMES
+# M00 pause: M00MemorialSquareTests. The custom pause card on a phone held
+# upright (320x800 captured as its 960x2400 logical canvas) in Chinese and
+# English, and the unchanged 16:9 card.
+M00_PAUSE_FRAMES = (
+    ("m00-pause-phone-zh.png", 960, 2400),
+    ("m00-pause-phone-en.png", 960, 2400),
+    ("m00-memorial-square-pause.png", 960, 540),
+)
 PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
 
 
@@ -254,6 +281,10 @@ ADDITIONAL_UNITY_TESTS = {
     "Assets/Game/Tests/Editor/M10JingwanArrivalTests.cs": {
         "LinchaoFerryToTheJingwanAssemblyCapturesGameView":
             "Rpg.Tests.Editor.M10JingwanArrivalTests.LinchaoFerryToTheJingwanAssemblyCapturesGameView",
+        "JingwanTheaterStepsToTheST01ChoiceCapturesGameView":
+            "Rpg.Tests.Editor.M10JingwanArrivalTests.JingwanTheaterStepsToTheST01ChoiceCapturesGameView",
+        "JingwanIntakeWindowShackAndAdoptionCapturesGameView":
+            "Rpg.Tests.Editor.M10JingwanArrivalTests.JingwanIntakeWindowShackAndAdoptionCapturesGameView",
     },
     "Assets/Game/Tests/Editor/ST01PlaybillDetourTests.cs": {
         "WhiteReedBackstageOpensBetweenM02AndM03AndWritesOnlyTheDeparture":
@@ -1091,6 +1122,8 @@ def collect(mode):
         # M08LinchaoNightTownLoopTests captures these.
         errors.extend(validate_m08_night_town_frames(evidence))
         errors.extend(validate_sized_story_frames(evidence, CAMPAIGN_MAP_FRAMES, "Campaign map"))
+        # M00MemorialSquareTests captures these.
+        errors.extend(validate_sized_story_frames(evidence, M00_PAUSE_FRAMES, "M00 pause"))
 
     errors.extend(unity_result_errors(evidence / "editmode-results.xml", expected_tests))
 

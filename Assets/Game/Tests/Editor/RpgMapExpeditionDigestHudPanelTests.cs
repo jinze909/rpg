@@ -420,24 +420,33 @@ namespace Rpg.Tests.Editor
                     var refreshBtn = modal.Find("RefreshDigestButton").GetComponent<Button>();
                     var closeBtn = modal.Find("CloseDigestButton").GetComponent<Button>();
 
-                    // Safe state in narrow portrait (320x800).
+                    // Safe state in tall narrow portrait (320x800 -> 960x2400 logical, 90% = 2160).
                     panel.LayoutForViewportAspect(320f / 800f);
-                    Assert.AreEqual(new Vector2(920f, 1520f), modal.sizeDelta);
+                    Assert.AreEqual(920f, modal.sizeDelta.x, 0.5f);
+                    Assert.AreEqual(2160f, modal.sizeDelta.y, 0.5f);
+                    Assert.AreEqual(40, header.fontSize);
+                    Assert.AreEqual(32, ribbon.fontSize);
+                    Assert.AreEqual(32, riskLabel.fontSize);
+                    Assert.AreEqual(32, bodyLabel.fontSize);
+                    Assert.AreEqual(38, refreshBtn.GetComponentInChildren<Text>().fontSize);
+                    Assert.AreEqual(38, closeBtn.GetComponentInChildren<Text>().fontSize);
                     foreach (float invalid in new[] { 0f, -1f, float.NaN, float.PositiveInfinity, float.NegativeInfinity })
                     {
                         Assert.DoesNotThrow(() => panel.LayoutForViewportAspect(invalid));
-                        Assert.AreEqual(new Vector2(920f, 1520f), modal.sizeDelta);
+                        Assert.AreEqual(920f, modal.sizeDelta.x, 0.5f);
+                        Assert.AreEqual(2160f, modal.sizeDelta.y, 0.5f);
                     }
                     AssertPortraitModalLayout(modal,
                         new[] { header.rectTransform, ribbon.rectTransform, riskBox, bodyBox,
                             (RectTransform)refreshBtn.transform, (RectTransform)closeBtn.transform },
                         new[] { header, ribbon, riskLabel, bodyLabel,
-                            refreshBtn.GetComponentInChildren<Text>(), closeBtn.GetComponentInChildren<Text>() });
+                            refreshBtn.GetComponentInChildren<Text>(), closeBtn.GetComponentInChildren<Text>() },
+                        32);
                     Assert.AreSame(closeBtn, refreshBtn.navigation.selectOnDown);
                     Assert.AreSame(refreshBtn, closeBtn.navigation.selectOnUp);
                     RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "map-expedition-digest-portrait-safe", 320, 800);
 
-                    // Hazardous weather + active buff state (longest digest copy).
+                    // Hazardous weather + active buff state (longest digest copy) on 320x800.
                     Assert.IsTrue(supplyUse.TryConsumeSupply("lamp_oil", 5f).Succeeded);
                     atmosphere.SetWeather(RpgWorldMapId.EchoWell, RpgMapWeatherKind.GaleStorm);
                     atmosphere.SetWeather(RpgWorldMapId.RedSaltHarbor, RpgMapWeatherKind.GaleStorm);
@@ -446,8 +455,27 @@ namespace Rpg.Tests.Editor
                         new[] { header.rectTransform, ribbon.rectTransform, riskBox, bodyBox,
                             (RectTransform)refreshBtn.transform, (RectTransform)closeBtn.transform },
                         new[] { header, ribbon, riskLabel, bodyLabel,
-                            refreshBtn.GetComponentInChildren<Text>(), closeBtn.GetComponentInChildren<Text>() });
+                            refreshBtn.GetComponentInChildren<Text>(), closeBtn.GetComponentInChildren<Text>() },
+                        32);
                     RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "map-expedition-digest-portrait-hazardous", 320, 800);
+
+                    // Short narrow portrait (320x568 -> 960x1704 logical, 90% = 1533.6) with longest digest copy.
+                    panel.LayoutForViewportAspect(320f / 568f);
+                    Assert.AreEqual(920f, modal.sizeDelta.x, 0.5f);
+                    Assert.AreEqual(1533.6f, modal.sizeDelta.y, 1f);
+                    Assert.AreEqual(34, header.fontSize);
+                    Assert.AreEqual(28, ribbon.fontSize);
+                    Assert.AreEqual(28, riskLabel.fontSize);
+                    Assert.AreEqual(26, bodyLabel.fontSize);
+                    Assert.AreEqual(32, refreshBtn.GetComponentInChildren<Text>().fontSize);
+                    Assert.AreEqual(32, closeBtn.GetComponentInChildren<Text>().fontSize);
+                    AssertPortraitModalLayout(modal,
+                        new[] { header.rectTransform, ribbon.rectTransform, riskBox, bodyBox,
+                            (RectTransform)refreshBtn.transform, (RectTransform)closeBtn.transform },
+                        new[] { header, ribbon, riskLabel, bodyLabel,
+                            refreshBtn.GetComponentInChildren<Text>(), closeBtn.GetComponentInChildren<Text>() },
+                        26);
+                    RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "map-expedition-digest-portrait-short", 320, 568);
 
                     // Restore 16:9 legacy layout and verify exact legacy metrics.
                     panel.LayoutForViewportAspect(16f / 9f);
@@ -473,7 +501,8 @@ namespace Rpg.Tests.Editor
         private static void AssertPortraitModalLayout(
             RectTransform modal,
             RectTransform[] regions,
-            Text[] labels)
+            Text[] labels,
+            int minFontSize)
         {
             Canvas.ForceUpdateCanvases();
             Rect modalRect = modal.rect;
@@ -489,7 +518,7 @@ namespace Rpg.Tests.Editor
             }
             foreach (Text label in labels)
             {
-                Assert.GreaterOrEqual(label.fontSize, 24, label.name + " portrait font too small.");
+                Assert.GreaterOrEqual(label.fontSize, minFontSize, label.name + " portrait font too small.");
                 Assert.IsFalse(label.resizeTextForBestFit, label.name + " must not silently shrink text.");
                 Assert.LessOrEqual(label.preferredHeight, label.rectTransform.rect.height + 1f,
                     label.name + " clips wrapped text in portrait.");

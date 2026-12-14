@@ -1,0 +1,78 @@
+{
+  "rc02.jingwan.stop.window": {
+    "en": "Intake Window",
+    "zh": "接纳处窗口"
+  },
+  "rc02.jingwan.stop.shack": {
+    "en": "Shack by the Net Racks",
+    "zh": "晾网架边的棚屋"
+  },
+  "rc02.jingwan.window.empty": {
+    "en": "No one behind the window. The notice reads: Intake, Yi Lei. She's over at the bench just now.",
+    "zh": "窗口后面没人。告示上写着：接纳处，伊蕾。她这会儿在长凳那边。"
+  },
+  "rc02.jingwan.window.tomorrow": {
+    "en": "Yi Lei is sorting forms behind the window. She glances up: \"Come back tomorrow.\"",
+    "zh": "伊蕾在窗口里整理表格，抬头看了你一眼：“明天再来。”"
+  },
+  "rc02.jingwan.window.closed": {
+    "en": "The window isn't taking this case today.",
+    "zh": "窗口今天不办这一件。"
+  },
+  "rc02.jingwan.settled": {
+    "en": "Zheng Yuan's line has been settled.",
+    "zh": "郑沅那一行已经办过了。"
+  },
+  "rc02.zheng_yuan.intake.tomorrow": {
+    "en": "Yi Lei closes the record and weighs it down with the cold tea.\nYi Lei: \"Come back tomorrow.\"\nHe walks the old woman east, toward the net racks.",
+    "zh": "伊蕾把记录合上，压在那杯冷茶底下。\n伊蕾：“明天再来。”\n他扶着老妇人往东走，往晾网架那边去了。"
+  },
+  "rc02.zheng_yuan.choice.another_day": {
+    "en": "Come back another day",
+    "zh": "改日再来"
+  },
+  "rc02.zheng_yuan.desk.intro": {
+    "en": "The next day, at the intake desk. Yi Lei sits, the old woman sits, Shi Leng stands.\nIn front of Yi Lei, three blank forms are laid out one by one.\nYi Lei: \"Let's be clear first. This pass is mine to sign. Whether it's a debt-register check or a temporary pass, I've written the terms here. Whether the two of them want to be a family, they have to say so themselves.\"",
+    "zh": "第二天，接纳处。伊蕾坐着，老妇人坐着，石棱站着。\n伊蕾面前摆着三张空白的表，一张一张排开。\n伊蕾：“先说清楚，这张通行文书得我签。是查债籍，还是给临时通行，条件我都写在这里。两个人愿不愿作一家，也得他们自己开口。”"
+  },
+  "rc02.jingwan.shack.shut": {
+    "en": "The shack door is shut. The tiles under the eaves are patched dark and light.",
+    "zh": "棚屋的门关着。屋檐下的瓦深一块浅一块。"
+  },
+  "rc02.jingwan.shack.night": {
+    "en": "After dark, a small lamp is lit in the shack. The roof tiles don't match, dark here, light there, patched more than once. The old woman is already asleep.\nThe man stands under the eaves and doesn't look at you.\nThe man: \"You've come to take me apart.\"",
+    "zh": "天黑以后，棚屋里亮着一盏小灯。屋顶的瓦深一块浅一块，补了不止一次。老妇人已经睡下了。\n男人站在屋檐下，没有看你。\n男人：“您是来拆我的吧。”"
+  },
+  "rc02.jingwan.shack.ask_roof": {
+    "en": "\"Did you fix the roof?\"",
+    "zh": "“屋顶是你修的？”"
+  },
+  "rc02.jingwan.shack.ask_knows": {
+    "en": "\"Does she know?\"",
+    "zh": "“她知道吗？”"
+  },
+  "rc02.jingwan.shack.confession": {
+    "en": "Shi Leng: \"Shi Leng. My name is Shi Leng. Half Seran, half Yan, and owing a debt I'll never finish paying. In the mine camp I heard some names on the roster were still there while the men were gone, so I borrowed Zheng Yuan's to buy a way out. I never thought his mother would still be alive.\"\nHe glances up at the roof.\nShi Leng: \"I've fixed that roof three times. She said the tiles were what he loved to climb as a boy. Whenever she says it, I go and fix them.\"",
+    "zh": "石棱：“石棱。我叫石棱。瑟兰人和晏国人生的，欠着一笔永远还不完的债。我在矿营听说名册上有人名字还在、人却不在，就借了郑沅的名字，想换一条出路。我没想到老妇人还在。”\n他抬头看了一眼屋顶。\n石棱：“屋顶我修了三次。她说瓦是他小时候最爱爬的。她一说，我就去修。”"
+  },
+  "rc02.jingwan.shack.after": {
+    "en": "He is quiet for a while; his voice drops.\nShi Leng: \"She knew at first sight I wasn't him.\"",
+    "zh": "他停了一会儿，声音低下去。\n石棱：“她第一眼就知道我不是。”"
+  },
+  "rc02.jingwan.shack.ask_why": {
+    "en": "\"Why didn't she say so?\"",
+    "zh": "“她为什么不说？”"
+  },
+  "rc02.jingwan.shack.why": {
+    "en": "Shi Leng: \"I asked her too. She said, 'My son was never this gentle.'\"\nHe says nothing more. The lamp inside flickers; the old woman turns over in her sleep.\nShi Leng: \"Twelve years, and nobody has called her Mother.\"\nHe just stands there. He doesn't plead with you, and he doesn't send you away.",
+    "zh": "石棱：“我也问过她。她说，‘我儿子没有这么温柔。’”\n他没有再往下说。屋里的灯晃了一下，老妇人在里头翻了个身。\n石棱：“十二年没有人叫过她一声娘。”\n他就那么站着，不求你，也不赶你走。"
+  },
+  "rc02.jingwan.shack.go": {
+    "en": "\"I'll go.\"",
+    "zh": "“先走了。”"
+  },
+  "rc02.jingwan.shack.quiet": {
+    "en": "The lamp inside is out. He's still under the eaves, by the patched tiles.",
+    "zh": "屋里的灯已经灭了。屋檐下那片瓦深一块浅一块，他还守在那儿。"
+  }
+}

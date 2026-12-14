@@ -398,7 +398,7 @@ namespace Rpg.Runtime
                 return false;
             try
             {
-                jingwan = M10JingwanArrival.Begin(parent, getInt, OpenM10FromArrival, OpenAssemblyFromArrival);
+                jingwan = M10JingwanArrival.Begin(parent, getInt, setInt, OpenM10FromArrival, OpenAssemblyFromArrival);
             }
             catch (Exception error)
             {

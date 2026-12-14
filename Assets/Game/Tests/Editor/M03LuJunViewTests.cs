@@ -34,6 +34,14 @@ namespace Rpg.Tests.Editor
                 false, _ => Assert.Fail("The contact must not book a voyage."));
             Assert.That(view.InformantButton.gameObject.activeSelf, Is.True);
             Assert.That(view.InformantVisited, Is.False);
+            view.LayoutForViewportAspect(16f / 9f);
+            var paper = (RectTransform)view.AuthoredPanel.Find("M03 Lu Jun camp canvas paper");
+            foreach (var control in new[] { view.InformantButton, view.AdvanceButton })
+            {
+                var button = (RectTransform)control.transform;
+                Assert.That(button.anchoredPosition.y + button.rect.yMin,
+                    Is.GreaterThanOrEqualTo(paper.anchoredPosition.y + paper.rect.yMin + 16f));
+            }
             view.InformantButton.onClick.Invoke();
             Assert.That(view.InformantVisited, Is.True);
             Assert.That(view.InformantButton.gameObject.activeSelf, Is.False);

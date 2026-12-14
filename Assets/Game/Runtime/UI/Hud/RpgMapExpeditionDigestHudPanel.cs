@@ -16,6 +16,12 @@ namespace Rpg.Runtime
     public sealed class RpgMapExpeditionDigestHudPanel : IDisposable
     {
         private const float NarrowPortraitAspect = 0.60f;
+        private const float ReferenceWidth = 960f;
+        private const float NarrowPortraitModalWidth = 920f;
+        private const float NarrowPortraitMinModalHeight = 1440f;
+        private const float NarrowPortraitMaxModalHeight = 2240f;
+        private const float NarrowPortraitViewportHeightShare = 0.90f;
+        private const float ShortPortraitHeightThreshold = 1850f;
 
         // This panel presents Chinese text regardless of the story UI language
         // (see ResolveUiFont): read the zh-Hans table whatever the language.
@@ -43,6 +49,7 @@ namespace Rpg.Runtime
         private int _refreshCount;
         private GameObject _focusBeforeOpen;
         private bool _portraitLayout;
+        private float _lastModalHeight;
         private bool _visible;
         private bool _disposed;
 
@@ -195,37 +202,50 @@ namespace Rpg.Runtime
                 return;
             }
 
-            ApplyLayout(aspect <= NarrowPortraitAspect);
+            bool portrait = aspect <= NarrowPortraitAspect;
+            float modalHeight = portrait ? ResolveNarrowPortraitModalHeight(aspect) : 510f;
+            ApplyLayout(portrait, modalHeight);
         }
 
-        private void ApplyLayout(bool portrait)
+        private static float ResolveNarrowPortraitModalHeight(float aspect)
         {
-            if (portrait == _portraitLayout)
+            float logicalViewportHeight = ReferenceWidth / aspect;
+            return Mathf.Clamp(
+                logicalViewportHeight * NarrowPortraitViewportHeightShare,
+                NarrowPortraitMinModalHeight,
+                NarrowPortraitMaxModalHeight);
+        }
+
+        private void ApplyLayout(bool portrait, float modalHeight)
+        {
+            if (portrait == _portraitLayout && Mathf.Abs(modalHeight - _lastModalHeight) <= 0.5f)
             {
                 return;
             }
             _portraitLayout = portrait;
+            _lastModalHeight = modalHeight;
 
             if (portrait)
             {
-                _modalRect.sizeDelta = new Vector2(920f, 1520f);
+                bool shortPortrait = modalHeight < ShortPortraitHeightThreshold;
+                _modalRect.sizeDelta = new Vector2(NarrowPortraitModalWidth, modalHeight);
                 SetAnchors(_headerText.rectTransform, new Vector2(0.04f, 0.935f), new Vector2(0.96f, 0.980f));
-                _headerText.fontSize = 32;
+                _headerText.fontSize = shortPortrait ? 34 : 40;
 
-                SetAnchors(_statusRibbonText.rectTransform, new Vector2(0.04f, 0.855f), new Vector2(0.96f, 0.930f));
-                _statusRibbonText.fontSize = 26;
+                SetAnchors(_statusRibbonText.rectTransform, new Vector2(0.04f, 0.848f), new Vector2(0.96f, 0.930f));
+                _statusRibbonText.fontSize = shortPortrait ? 28 : 32;
 
-                SetAnchors(_riskRect, new Vector2(0.04f, 0.760f), new Vector2(0.96f, 0.848f));
-                _riskBannerText.fontSize = 26;
+                SetAnchors(_riskRect, new Vector2(0.04f, 0.752f), new Vector2(0.96f, 0.840f));
+                _riskBannerText.fontSize = shortPortrait ? 28 : 32;
 
-                SetAnchors(_bodyRect, new Vector2(0.04f, 0.175f), new Vector2(0.96f, 0.748f));
-                _digestBodyText.fontSize = 24;
+                SetAnchors(_bodyRect, new Vector2(0.04f, 0.168f), new Vector2(0.96f, 0.742f));
+                _digestBodyText.fontSize = shortPortrait ? 26 : 32;
 
-                SetAnchors((RectTransform)_refreshButton.transform, new Vector2(0.04f, 0.095f), new Vector2(0.96f, 0.163f));
-                _refreshLabel.fontSize = 28;
+                SetAnchors((RectTransform)_refreshButton.transform, new Vector2(0.04f, 0.092f), new Vector2(0.96f, 0.158f));
+                _refreshLabel.fontSize = shortPortrait ? 32 : 38;
 
-                SetAnchors((RectTransform)_closeButton.transform, new Vector2(0.04f, 0.018f), new Vector2(0.96f, 0.086f));
-                _closeLabel.fontSize = 28;
+                SetAnchors((RectTransform)_closeButton.transform, new Vector2(0.04f, 0.018f), new Vector2(0.96f, 0.084f));
+                _closeLabel.fontSize = shortPortrait ? 32 : 38;
 
                 ConfigureActionNavigation(true);
                 return;
