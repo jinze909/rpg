@@ -815,10 +815,37 @@ namespace Rpg.Tests.Editor
                     RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                     Assert.That(night.Pager.PageText.fontSize, Is.EqualTo(30),
                         "Changing language in portrait keeps the enlarged page text.");
-                    CaptureWarehouseDebtComposition(world, warehouseCanvas, authored, box,
-                        qiQueWarehouse, player, qiQue, "en");
-                    ReadWarehousePages(night, warehouseCanvas, authored, box,
-                        "m02-qi-que-debt-320x800-overlay-en", "cleared the deed");
+                    Assert.That(night.Pager.IsReading, Is.False,
+                        "Switching language after finishing the debt passage keeps the story action usable.");
+                    Assert.That(night.Pager.HasMorePages, Is.False);
+                    CanvasGroup progressAfterSwitch = night.ProgressButton.GetComponent<CanvasGroup>();
+                    Assert.That(night.ProgressButton.gameObject.activeInHierarchy &&
+                        night.ProgressButton.interactable && progressAfterSwitch != null &&
+                        progressAfterSwitch.alpha > 0.99f && progressAfterSwitch.blocksRaycasts, Is.True);
+
+                    // Verify a fresh English debt passage from page one through full portrait pagination and captures.
+                    warehouseCanvas.gameObject.SetActive(false);
+                    var englishNight = new M02QiQueNightView(root.transform, true, () => { }, onLocation: true);
+                    try
+                    {
+                        englishNight.LayoutForViewportAspect(320f / 800f);
+                        englishNight.Pager.FinishAll();
+                        englishNight.ProgressButton.onClick.Invoke();
+                        Assert.That(englishNight.Night.Stage, Is.EqualTo(M02QiQueNightStage.ConfrontingDebt));
+                        Assert.That(englishNight.Pager.PageText.fontSize, Is.EqualTo(30));
+                        Canvas englishCanvas = englishNight.Dialogue.GetComponentInParent<Canvas>();
+                        var englishAuthored = (RectTransform)englishCanvas.transform.Find("M02 Qi Que warehouse canvas panel");
+                        Rect englishBox = AssertDarkPanel(englishAuthored, "M02 Qi Que dialogue box");
+                        CaptureWarehouseDebtComposition(world, englishCanvas, englishAuthored, englishBox,
+                            qiQueWarehouse, player, qiQue, "en");
+                        ReadWarehousePages(englishNight, englishCanvas, englishAuthored, englishBox,
+                            "m02-qi-que-debt-320x800-overlay-en", "cleared the deed");
+                    }
+                    finally
+                    {
+                        englishNight.Dispose();
+                        warehouseCanvas.gameObject.SetActive(true);
+                    }
                     Assert.That(night.Night.Stage, Is.EqualTo(M02QiQueNightStage.ConfrontingDebt),
                         "Turning a page must not advance the story stage.");
                     Assert.That(night.Night.DebtConfronted, Is.False);
