@@ -1357,6 +1357,7 @@ namespace Rpg.Runtime
             if (!CanOpenStory)
                 return;
             CloseStartOverConfirmation(false);
+            ForgetPreviousRoute();
             // Confirmation applies to this visit to the entry screen.
             HideCheckpointSeal();
             confirmCheckpointOverwrite = confirmCheckpointLoad = checkpointSaved = checkpointReadFailed = false;
@@ -1408,7 +1409,8 @@ namespace Rpg.Runtime
 
         /// <summary>
         /// "Begin the story": straight into S00 unless the new voyage would
-        /// overwrite existing outbound progress, even when it cannot resume.
+        /// overwrite existing outbound progress (even when it cannot resume)
+        /// or a resume point (M04's chosen route included) in memory or on disk.
         /// </summary>
         public void BeginStoryFromTitle()
         {
@@ -1418,12 +1420,25 @@ namespace Rpg.Runtime
             // A voyage in memory, or one saved on disk at boot, asks first.
             EnsureSavedFilesRead();
             if ((variables != null && ReturnOpeningContinuation.HasPreviousOutboundFacts(key => variables.GetInt(key))) ||
-                savedAutosave.HasOutboundFacts || savedCheckpoint.HasOutboundFacts)
+                ReturnStoryResume.Evaluate() != ReturnStoryResumePoint.None ||
+                savedAutosave.HasOutboundFacts || savedCheckpoint.HasOutboundFacts ||
+                savedAutosave.CanContinue || savedCheckpoint.CanContinue)
             {
                 OpenStartOverConfirmation();
                 return;
             }
             OpenPrelude();
+        }
+
+        // A new run must not carry the previous run's M03 route: with the new
+        // M00 answers it would read back as an M04 resume point mixing both
+        // runs. Only the route is cleared here; every other saved fact stays
+        // until the new visit to Lu Jun's camp, as the start-over prompt says.
+        private static void ForgetPreviousRoute()
+        {
+            var variables = Maki.Initialized ? Maki.Game?.Variables : null;
+            if (variables != null)
+                M03LuJunFacts.TryResetForNewVisit((key, value) => variables.Set(key, value));
         }
 
         /// <summary>
