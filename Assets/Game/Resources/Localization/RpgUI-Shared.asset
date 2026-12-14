@@ -10696,10 +10696,18 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270008
-    m_Key: m09.berth_table.opening_exchange
+    m_Key: ui.campaign_map.return.missed_tonight
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270009
+    m_Key: ui.campaign_map.return.missed_tonight.prompt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270010
+    m_Key: m09.berth_table.opening_exchange
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270011
     m_Key: m09.berth_table.opening_continue
     m_Metadata:
       m_Items: []

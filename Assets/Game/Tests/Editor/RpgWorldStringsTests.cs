@@ -1228,8 +1228,6 @@ namespace Rpg.Tests.Editor
             "m08.world_notice.acknowledge",
             // tools/localization/strings/m09_berth_table.json
             "m09.berth_table.heading",
-            "m09.berth_table.opening_exchange",
-            "m09.berth_table.opening_continue",
             "m09.berth_table.note.debt",
             "m09.berth_table.note.shen_reconciled",
             "m09.berth_table.note.shen_absent",
@@ -1248,6 +1246,8 @@ namespace Rpg.Tests.Editor
             "m09.berth_table.choice.qi_que_cost",
             "m09.berth_table.choice.reconcile",
             "m09.berth_table.choice.settle",
+            "m09.berth_table.opening_exchange",
+            "m09.berth_table.opening_continue",
             // tools/localization/strings/m09_east_shore.json
             "m09.east_shore.heading",
             "m09.east_shore.free_berths",
@@ -2080,6 +2080,8 @@ namespace Rpg.Tests.Editor
             "ui.campaign_map.controls",
             "ui.campaign_map.return",
             "ui.campaign_map.return.prompt",
+            "ui.campaign_map.return.missed_tonight",
+            "ui.campaign_map.return.missed_tonight.prompt",
             // tools/localization/strings/world_landmarks.json
             "world.landmark.sw.entry-shaft.title",
             "world.landmark.sw.old-wellhead.title",

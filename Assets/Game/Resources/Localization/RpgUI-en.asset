@@ -10699,10 +10699,18 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270008
-    m_Localized: "Olin: What have you promised on someone else's behalf this time?\nShen Li: Nothing.\nOlin: Then why do you have another list in your hand?\nShen Li: ...I just picked it up."
+    m_Localized: "Return (Miss Tonight's Show)"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270009
+    m_Localized: "Return (Miss Tonight's Show)  {0} / A"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270010
+    m_Localized: "Olin: What have you promised on someone else's behalf this time?\nShen Li: Nothing.\nOlin: Then why do you have another list in your hand?\nShen Li: ...I just picked it up."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270011
     m_Localized: "Continue to the berth table"
     m_Metadata:
       m_Items: []

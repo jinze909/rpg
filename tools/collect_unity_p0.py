@@ -224,6 +224,8 @@ ADDITIONAL_UNITY_TESTS = {
             "Rpg.Tests.Editor.CampaignMapTests.WhiteReedJourneyWritesOnlyChenYanAndReturnsThroughTheMap",
         "CampaignJourneyOpensAfterDawnAndReturnsToTheSameLedger":
             "Rpg.Tests.Editor.CampaignMapTests.CampaignJourneyOpensAfterDawnAndReturnsToTheSameLedger",
+        "WhiteReedReturnButtonNamesTheMissedShowInBothLanguages":
+            "Rpg.Tests.Editor.CampaignMapTests.WhiteReedReturnButtonNamesTheMissedShowInBothLanguages",
     },
     "Assets/Game/Tests/Editor/ST01PlaybillDetourTests.cs": {
         "WhiteReedBackstageOpensBetweenM02AndM03AndWritesOnlyTheDeparture":

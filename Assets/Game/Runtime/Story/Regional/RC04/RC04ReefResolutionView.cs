@@ -144,7 +144,10 @@ namespace Rpg.Runtime
             SetType(heading, portrait ? 32 : 19);
 
             SetRect(story.rectTransform, 0f, portrait ? 176f : 53f, 842f, portrait ? 320f : 89f);
-            SetType(story, portrait ? 29 : 15);
+            // At the narrow 320px reference, 36 canvas units render at 12px.
+            // Keep the body readable and let the existing pager wrap the copy;
+            // the landscape body and the reserved choices/footer stay unchanged.
+            SetType(story, portrait ? 36 : 15);
 
             var legacyPositions = new[]
             {
