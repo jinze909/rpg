@@ -506,6 +506,36 @@ namespace Rpg.Runtime
 
         public bool IsHighlighted => (hovered || selected) && targetButton != null && targetButton.IsInteractable();
 
+        /// <summary>
+        /// Computes cursor size, resting x-offset, and horizontal bob amplitude
+        /// for a button's current rect. Standard desktop buttons (~36-48pt tall)
+        /// keep the original 12pt cursor, while tall portrait phone buttons
+        /// (72-134pt tall on 960x2400) scale proportionally without crowding narrow labels.
+        /// </summary>
+        public static void ComputeCursorMetrics(
+            Rect buttonRect,
+            out float size,
+            out float baseX,
+            out float bobAmplitude)
+        {
+            float height = buttonRect.height;
+            float width = buttonRect.width;
+            float targetSize = height > 0f
+                ? Mathf.Clamp(Mathf.Round(height * 0.27f), 12f, 34f)
+                : 12f;
+            if (width > 0f)
+            {
+                float maxForWidth = Mathf.Max(12f, Mathf.Floor(width * 0.14f));
+                if (targetSize > maxForWidth)
+                    targetSize = maxForWidth;
+            }
+
+            size = targetSize;
+            float scale = size / 12f;
+            baseX = Mathf.Round(11f * scale);
+            bobAmplitude = Mathf.Round(2f * scale);
+        }
+
         internal void Configure(Button button, Sprite focusRimSprite, Sprite cursorSprite)
         {
             targetButton = button;
@@ -528,8 +558,12 @@ namespace Rpg.Runtime
                 rect.anchorMin = new Vector2(0f, 0.5f);
                 rect.anchorMax = new Vector2(0f, 0.5f);
                 rect.pivot = new Vector2(0.5f, 0.5f);
-                rect.sizeDelta = new Vector2(12f, 12f);
-                rect.anchoredPosition = new Vector2(11f, 0f);
+
+                var buttonRect = targetButton != null ? targetButton.transform as RectTransform : null;
+                ComputeCursorMetrics(buttonRect != null ? buttonRect.rect : default,
+                    out float cursorSize, out float baseX, out _);
+                rect.sizeDelta = new Vector2(cursorSize, cursorSize);
+                rect.anchoredPosition = new Vector2(baseX, 0f);
 
                 focusCursor = cursorGo.GetComponent<Image>();
                 focusCursor.sprite = cursorSprite;
@@ -603,8 +637,15 @@ namespace Rpg.Runtime
                     focusCursor.enabled = cursorActive;
                 if (cursorActive)
                 {
-                    float bob = Mathf.Round(2f * Mathf.Sin(unscaledTime * 6.5f));
-                    focusCursor.rectTransform.anchoredPosition = new Vector2(11f + bob, 0f);
+                    var buttonRect = targetButton != null ? targetButton.transform as RectTransform : null;
+                    ComputeCursorMetrics(buttonRect != null ? buttonRect.rect : default,
+                        out float cursorSize, out float baseX, out float bobAmplitude);
+                    RectTransform cursorRect = focusCursor.rectTransform;
+                    Vector2 desiredSize = new Vector2(cursorSize, cursorSize);
+                    if (cursorRect.sizeDelta != desiredSize)
+                        cursorRect.sizeDelta = desiredSize;
+                    float bob = Mathf.Round(bobAmplitude * Mathf.Sin(unscaledTime * 6.5f));
+                    cursorRect.anchoredPosition = new Vector2(baseX + bob, 0f);
                 }
             }
         }
