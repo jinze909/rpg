@@ -31,6 +31,9 @@ namespace Rpg.Runtime
         private bool disposed;
         private RpgDialoguePager pager;
         private Text nextLabel;
+        private string lastPagerPassageKey;
+        private string completedPassageKey;
+        private bool restoringFinishedPager;
 
         public M08DockTruthSession Session => session;
         public Text Heading => heading;
@@ -105,8 +108,12 @@ namespace Rpg.Runtime
             // Her lines get their own page with her name on the heading.
             pager = RpgDialoguePager.AttachScene(body, heading, null, () =>
             {
-                if (!disposed && !CanvasDestroyed())
+                if (!disposed && !restoringFinishedPager && !CanvasDestroyed())
+                {
+                    if (pager != null && !pager.IsReading)
+                        completedPassageKey = CurrentPassageKey();
                     Refresh();
+                }
             }, "Shen Li", "沈砾");
             nextLabel = pager.NextButton != null
                 ? pager.NextButton.GetComponentInChildren<Text>(true) : null;
@@ -131,6 +138,12 @@ namespace Rpg.Runtime
             bool portrait = aspect <= 0.60f;
             if (portraitLayout == portrait)
                 return;
+            bool sameRenderedPassage = lastPagerPassageKey != null &&
+                string.Equals(lastPagerPassageKey, CurrentPassageKey(), StringComparison.Ordinal);
+            bool wasFinishedBeforeLayout = sameRenderedPassage &&
+                pager != null &&
+                !pager.IsReading &&
+                string.Equals(completedPassageKey, CurrentPassageKey(), StringComparison.Ordinal);
             portraitLayout = portrait;
 
             float height = portrait ? 760f : 248f;
@@ -169,7 +182,17 @@ namespace Rpg.Runtime
             nextLabel.resizeTextForBestFit = !portrait;
             nextLabel.rectTransform.offsetMin = portrait ? new Vector2(6f, 1f) : new Vector2(10f, 2f);
             nextLabel.rectTransform.offsetMax = portrait ? new Vector2(-6f, -1f) : new Vector2(-10f, -2f);
-            pager.Sync();
+            if (sameRenderedPassage)
+            {
+                SyncPagerPreservingFinishedState(preserveFinishedPager: wasFinishedBeforeLayout);
+                Button focus = CurrentFocusTarget();
+                if (focus != null)
+                    RpgInputAdapter.KeepDialogFocus(canvasObject.transform, ReadingFocus(focus));
+            }
+            else
+            {
+                pager.Sync();
+            }
         }
 
         private static void SetRect(RectTransform rect, float x, float y, float width, float height)
@@ -184,9 +207,55 @@ namespace Rpg.Runtime
             label.resizeTextMaxSize = size;
         }
 
+        private string CurrentPassageKey() =>
+            $"{session.Stage}:{session.SelectedResponse}:{acknowledging}";
+
+        private void SyncPagerPreservingFinishedState(bool preserveFinishedPager)
+        {
+            if (pager == null)
+                return;
+            string passageKey = CurrentPassageKey();
+            bool samePassage = string.Equals(lastPagerPassageKey, passageKey, StringComparison.Ordinal);
+            if (!samePassage)
+                completedPassageKey = null;
+            bool explicitlyCompleted = string.Equals(completedPassageKey, passageKey, StringComparison.Ordinal);
+            bool restoreFinishedPager =
+                samePassage &&
+                (preserveFinishedPager || explicitlyCompleted);
+            pager.Sync();
+            if (restoreFinishedPager)
+            {
+                restoringFinishedPager = true;
+                try
+                {
+                    pager.FinishAll();
+                }
+                finally
+                {
+                    restoringFinishedPager = false;
+                }
+            }
+            lastPagerPassageKey = passageKey;
+        }
+
+        private Button CurrentFocusTarget()
+        {
+            switch (session.Stage)
+            {
+                case M08DockTruthStage.AwaitingTruth:
+                    return hearButton;
+                case M08DockTruthStage.AwaitingResponse:
+                    return responseButtons[0];
+                case M08DockTruthStage.AwaitingHost:
+                    return acknowledging ? null : finishButton;
+                default:
+                    return null;
+            }
+        }
+
         public void Refresh()
         {
-            if (disposed || IsDestroyedExternally()) return;
+            if (disposed || restoringFinishedPager || IsDestroyedExternally()) return;
             bool zh = RpgUiLocalization.Language == RpgUiLocalization.Chinese;
             Font font = RpgUiLocalization.ResolveUiTextFont();
             heading.font = body.font = hearLabel.font = finishLabel.font = font;
@@ -246,8 +315,7 @@ namespace Rpg.Runtime
                     break;
             }
 
-            if (pager != null)
-                pager.Sync();
+            SyncPagerPreservingFinishedState(preserveFinishedPager: false);
             if (focus != null)
                 RpgInputAdapter.KeepDialogFocus(canvasObject.transform, ReadingFocus(focus));
         }
@@ -258,7 +326,6 @@ namespace Rpg.Runtime
         {
             if (pager == null)
                 return choice;
-            pager.Sync();
             return pager.IsReading && pager.NextButton != null &&
                 pager.NextButton.gameObject.activeInHierarchy ? pager.NextButton : choice;
         }
