@@ -33,6 +33,8 @@ namespace Rpg.Runtime
         private bool navigatingBack;
         private bool? portraitLayout;
         private RpgDialoguePager pager;
+        private string lastPagerPassageKey;
+        private bool restoringFinishedPager;
 
         public M04DepartureManifest Manifest => manifest;
         /// <summary>Reads a long voyage check a page at a time.</summary>
@@ -92,7 +94,7 @@ namespace Rpg.Runtime
                 : null;
             pager.PageTurned += () =>
             {
-                if (!disposed && !CanvasDestroyed())
+                if (!disposed && !restoringFinishedPager && !CanvasDestroyed())
                     Refresh();
             };
             LayoutForViewportAspect((float)Mathf.Max(1, Screen.width) /
@@ -135,6 +137,9 @@ namespace Rpg.Runtime
             bool portrait = aspect <= 0.60f;
             if (portraitLayout == portrait)
                 return;
+            bool preserveFinishedPager = lastPagerPassageKey != null &&
+                pager != null && !pager.IsReading &&
+                string.Equals(lastPagerPassageKey, CurrentPassageKey(), StringComparison.Ordinal);
             portraitLayout = portrait;
 
             if (backdrop != null)
@@ -190,6 +195,14 @@ namespace Rpg.Runtime
                 }
                 pager.ReserveNextControlFooter = portrait;
                 pager.Sync();
+                if (preserveFinishedPager)
+                {
+                    RestoreFinishedPager();
+                    bool active = !delivered && !navigatingBack;
+                    if (active)
+                        RpgInputAdapter.KeepDialogFocus(canvasObject.transform,
+                            ReadingFocus(confirm.interactable ? confirm : back));
+                }
             }
         }
 
@@ -207,14 +220,22 @@ namespace Rpg.Runtime
 
         public void Refresh()
         {
-            if (!HasLiveUi()) return;
+            if (!HasLiveUi() || restoringFinishedPager) return;
+            string passageKey = CurrentPassageKey();
+            bool preserveFinishedPager = pager != null && !pager.IsReading &&
+                string.Equals(lastPagerPassageKey, passageKey, StringComparison.Ordinal);
             bool zh = RpgUiLocalization.Language == RpgUiLocalization.Chinese;
             Font font = RpgUiLocalization.ResolveUiTextFont();
             heading.font = details.font = confirmLabel.font = backLabel.font = font;
             heading.text = RpgUiLocalization.Get("m04.departure.title");
             details.text = M04DepartureReadinessCopy.Describe(manifest, zh);
             if (pager != null)
+            {
                 pager.Sync();
+                if (preserveFinishedPager)
+                    RestoreFinishedPager();
+                lastPagerPassageKey = passageKey;
+            }
             confirmLabel.text = manifest.DepartureConfirmed
                 ? RpgUiLocalization.Get("m04.departure.action.confirmed")
                 : RpgUiLocalization.Get("m04.departure.action.confirm");
@@ -227,6 +248,27 @@ namespace Rpg.Runtime
             if (active)
                 RpgInputAdapter.KeepDialogFocus(canvasObject.transform,
                     ReadingFocus(confirm.interactable ? confirm : back));
+        }
+
+        private string CurrentPassageKey()
+        {
+            string blockers = string.Join(",", manifest.Check());
+            return $"{manifest.Route}:{manifest.AvailableBerths}:{manifest.ReturneesToBook}:{manifest.DepartureConfirmed}:{manifest.ActualHull}:{manifest.ConfirmedPilot}:{manifest.AssignedCrew}:{manifest.ShallowTender}:{manifest.LandingReceiver}:{blockers}:{delivered}:{navigatingBack}";
+        }
+
+        private void RestoreFinishedPager()
+        {
+            if (pager == null || !pager.IsReading)
+                return;
+            restoringFinishedPager = true;
+            try
+            {
+                pager.FinishAll();
+            }
+            finally
+            {
+                restoringFinishedPager = false;
+            }
         }
 
         // While more of the check waits, Submit / Pad A turns the page.
