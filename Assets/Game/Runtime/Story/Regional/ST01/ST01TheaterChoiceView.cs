@@ -30,6 +30,7 @@ namespace Rpg.Runtime
         private bool? portraitLayout;
         private bool submitting;
         private bool initialized;
+        private bool restoringFinishedPager;
 
         public RectTransform Panel => panel;
         public Text Heading => heading;
@@ -98,7 +99,7 @@ namespace Rpg.Runtime
             // someone speaks it shows who, and each spoken line is its own page.
             pager = RpgDialoguePager.AttachScene(body, heading, null, () =>
             {
-                if (!disposed && !CanvasDestroyed())
+                if (!disposed && !restoringFinishedPager && !CanvasDestroyed())
                     Refresh();
             }, "Liu Ling", "柳翎", "Old boatman", "老船工");
             nextLabel = pager.NextButton != null
@@ -154,10 +155,7 @@ namespace Rpg.Runtime
             nextLabel.rectTransform.offsetMax = portrait ? new Vector2(-6f, -1f) : new Vector2(-8f, -2f);
             pager.Sync();
             if (keepFinished)
-            {
-                pager.FinishAll();
-                pager.RevealPage();
-            }
+                RestoreFinishedPager();
         }
 
         private static string Copy(string key, bool chinese) =>
@@ -210,10 +208,7 @@ namespace Rpg.Runtime
             {
                 pager.Sync();
                 if (keepFinished)
-                {
-                    pager.FinishAll();
-                    pager.RevealPage();
-                }
+                    RestoreFinishedPager();
             }
             initialized = true;
             for (int i = 0; i < buttons.Length; i++)
@@ -223,6 +218,23 @@ namespace Rpg.Runtime
                     KeepFocus(buttons[i]);
                     break;
                 }
+            }
+        }
+
+        // FinishAll raises PageTurned synchronously. A layout/localization
+        // restore must not re-enter Refresh through our own page callback.
+        private void RestoreFinishedPager()
+        {
+            restoringFinishedPager = true;
+            try
+            {
+                if (pager.IsReading)
+                    pager.FinishAll();
+                pager.RevealPage();
+            }
+            finally
+            {
+                restoringFinishedPager = false;
             }
         }
 
