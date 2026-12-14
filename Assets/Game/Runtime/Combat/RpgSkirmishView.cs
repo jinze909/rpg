@@ -65,6 +65,12 @@ namespace Rpg.Runtime
         private bool? portraitLayout;
         private bool disposed;
         private bool reported;
+        private readonly TextGenerator terminalLogProbe = new TextGenerator();
+        private string terminalLogRaw;
+        private string terminalLogWrapped;
+        private Font terminalLogFont;
+        private int terminalLogSize;
+        private Vector2 terminalLogBounds;
 
         public RectTransform Panel => panel;
         public Text Heading => heading;
@@ -290,12 +296,12 @@ namespace Rpg.Runtime
                     ShowCommands(choosing, state);
                     break;
                 case RpgSkirmishPhase.Won:
-                    log.text = RoundLog(director) + "\n" + T(copy.WonKey);
+                    log.text = KeepTerminalPunctuationWithText(RoundLog(director) + "\n" + T(copy.WonKey));
                     prompt.text = string.Empty;
                     Offer(0, T("battle.skirmish.continue"), () => Report(true));
                     break;
                 case RpgSkirmishPhase.Lost:
-                    log.text = RoundLog(director) + "\n" + T(copy.LostKey);
+                    log.text = KeepTerminalPunctuationWithText(RoundLog(director) + "\n" + T(copy.LostKey));
                     prompt.text = string.Empty;
                     Offer(0, T("battle.skirmish.retry"), () => runner.TryRetry());
                     Offer(1, T(copy.BackOffKey), () => Report(false));
@@ -307,6 +313,61 @@ namespace Rpg.Runtime
             }
             FocusFirstCommand();
         }
+
+        private string KeepTerminalPunctuationWithText(string raw)
+        {
+            // Deliberately scoped to the measured RC05 portrait regression.
+            // Leave other matches, opening frames, localization and fonts alone.
+            if (portraitLayout != true || copy.TitleKey != "rc05.skirmish.title" ||
+                raw.IndexOf('。') < 0 || log.font == null)
+                return raw;
+            Vector2 bounds = log.rectTransform.rect.size;
+            if (raw == terminalLogRaw && terminalLogFont == log.font &&
+                terminalLogSize == log.fontSize && terminalLogBounds == bounds)
+                return terminalLogWrapped;
+
+            var settings = log.GetGenerationSettings(bounds);
+            settings.verticalOverflow = VerticalWrapMode.Overflow;
+            string shown = raw;
+            // One terminal outcome plus one last-round text paragraph. Add
+            // at most one break per paragraph, never alter any visible glyph.
+            for (int attempt = 0; attempt < 2; attempt++)
+            {
+                if (!terminalLogProbe.Populate(shown, settings)) break;
+                int split = -1;
+                var lines = terminalLogProbe.lines;
+                for (int i = 1; i < lines.Count; i++)
+                {
+                    int start = lines[i].startCharIdx;
+                    if (start <= 0 || start >= shown.Length || shown[start] != '。') continue;
+                    int previous = start - 1;
+                    if (char.IsWhiteSpace(shown[previous])) continue;
+                    if (char.IsLowSurrogate(shown[previous])) previous--;
+                    // A partial Latin word or number must not be glued to a
+                    // Chinese stop in a way that breaks the word/number.
+                    while (previous > 0 && IsAsciiWordCharacter(shown[previous]) &&
+                        IsAsciiWordCharacter(shown[previous - 1]))
+                        previous--;
+                    if (previous > lines[i - 1].startCharIdx)
+                    {
+                        split = previous;
+                        break;
+                    }
+                }
+                if (split < 0) break;
+                shown = shown.Insert(split, "\n");
+            }
+
+            terminalLogRaw = raw;
+            terminalLogFont = log.font;
+            terminalLogSize = log.fontSize;
+            terminalLogBounds = bounds;
+            terminalLogWrapped = shown;
+            return shown;
+        }
+
+        private static bool IsAsciiWordCharacter(char character) =>
+            character <= '\u007F' && char.IsLetterOrDigit(character);
 
         private void RefreshEnemy(int i, RpgSkirmishState state)
         {
