@@ -40,39 +40,18 @@ namespace Rpg.Tests.Editor
                         Canvas.ForceUpdateCanvases();
 
                         Assert.IsTrue(panel.IsNarrowPortraitLayout);
-                        Assert.AreEqual(new Vector2(916f, 1520f), modal.sizeDelta);
-                        Assert.AreEqual(26, header.fontSize);
-                        Assert.AreEqual(22, status.fontSize);
+                        Assert.AreEqual(new Vector2(916f, 2160f), modal.sizeDelta);
+                        Assert.AreEqual(34, header.fontSize);
+                        Assert.AreEqual(28, status.fontSize);
+                        Assert.AreEqual(30, confirmOverwrite.Find("Text").GetComponent<Text>().fontSize);
+                        Assert.AreEqual(30, cancelOverwrite.Find("Text").GetComponent<Text>().fontSize);
                         Assert.AreEqual(4, panel.DisplayedSlotRowCount);
                         Assert.Less(confirmOverwrite.anchorMax.y, status.rectTransform.anchorMin.y);
                         Assert.Greater(confirmOverwrite.anchorMin.y, rows.anchorMax.y);
                         Assert.Less(confirmOverwrite.anchorMax.x, cancelOverwrite.anchorMin.x);
                         Assert.Less(confirmDelete.anchorMax.x, cancelDelete.anchorMin.x);
 
-                        float previousBottom = 0f;
-                        foreach (Transform child in rows)
-                        {
-                            if (!child.gameObject.activeInHierarchy)
-                                continue;
-                            var rect = child.GetComponent<RectTransform>();
-                            Assert.LessOrEqual(rect.anchoredPosition.y, previousBottom + 0.1f, child.name);
-                            previousBottom = rect.anchoredPosition.y - rect.rect.height;
-                            Assert.GreaterOrEqual(previousBottom, -rows.rect.height - 0.1f, child.name);
-
-                            var rowLabel = child.Find("Label").GetComponent<Text>();
-                            var saveBtn = child.Find("SaveButton").GetComponent<RectTransform>();
-                            var loadBtn = child.Find("LoadButton").GetComponent<RectTransform>();
-                            var deleteBtn = child.Find("DeleteButton").GetComponent<RectTransform>();
-                            Assert.AreEqual(22, rowLabel.fontSize, child.name);
-                            Assert.AreEqual(22, saveBtn.Find("Text").GetComponent<Text>().fontSize, child.name);
-                            Assert.AreEqual(22, loadBtn.Find("Text").GetComponent<Text>().fontSize, child.name);
-                            Assert.AreEqual(22, deleteBtn.Find("Text").GetComponent<Text>().fontSize, child.name);
-                            Assert.Less(saveBtn.anchorMax.y, rowLabel.rectTransform.anchorMin.y, child.name);
-                            Assert.Less(saveBtn.anchorMax.x, loadBtn.anchorMin.x, child.name);
-                            Assert.Less(loadBtn.anchorMax.x, deleteBtn.anchorMin.x, child.name);
-                            Assert.LessOrEqual(rowLabel.preferredHeight, rowLabel.rectTransform.rect.height + 1f, rowLabel.text);
-                        }
-
+                        AssertRowsFit(rows, 28);
                         RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "map-save-slot-portrait-list-zh", 320, 800);
 
                         Assert.IsTrue(panel.TryClickSave(RpgMapSaveSlotId.Slot1));
@@ -83,6 +62,20 @@ namespace Rpg.Tests.Editor
                         StringAssert.Contains("确定覆盖", panel.StatusText);
                         Assert.LessOrEqual(status.preferredHeight, status.rectTransform.rect.height + 1f, status.text);
                         RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "map-save-slot-portrait-confirm-zh", 320, 800);
+
+                        // Short phone portrait (320x568) adapts height to 90% of viewport without clipping rows.
+                        panel.ApplyLayoutForViewportAspect(320f / 568f);
+                        Canvas.ForceUpdateCanvases();
+                        Assert.IsTrue(panel.IsNarrowPortraitLayout);
+                        Assert.AreEqual(new Vector2(916f, 1534f), modal.sizeDelta);
+                        AssertRowsFit(rows, 28);
+                        RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "map-save-slot-portrait-short-list-zh", 320, 568);
+
+                        Assert.IsTrue(panel.TryClickSave(RpgMapSaveSlotId.Slot1));
+                        Canvas.ForceUpdateCanvases();
+                        Assert.IsTrue(confirmOverwrite.gameObject.activeSelf);
+                        Assert.LessOrEqual(status.preferredHeight, status.rectTransform.rect.height + 1f, status.text);
+                        RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "map-save-slot-portrait-short-confirm-zh", 320, 568);
 
                         // Invalid aspect values must not disturb active narrow-portrait state.
                         panel.ApplyLayoutForViewportAspect(float.NaN);
@@ -106,6 +99,33 @@ namespace Rpg.Tests.Editor
             finally
             {
                 UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        private static void AssertRowsFit(RectTransform rows, int expectedFontSize)
+        {
+            float previousBottom = 0f;
+            foreach (Transform child in rows)
+            {
+                if (!child.gameObject.activeInHierarchy)
+                    continue;
+                var rect = child.GetComponent<RectTransform>();
+                Assert.LessOrEqual(rect.anchoredPosition.y, previousBottom + 0.1f, child.name);
+                previousBottom = rect.anchoredPosition.y - rect.rect.height;
+                Assert.GreaterOrEqual(previousBottom, -rows.rect.height - 0.1f, child.name);
+
+                var rowLabel = child.Find("Label").GetComponent<Text>();
+                var saveBtn = child.Find("SaveButton").GetComponent<RectTransform>();
+                var loadBtn = child.Find("LoadButton").GetComponent<RectTransform>();
+                var deleteBtn = child.Find("DeleteButton").GetComponent<RectTransform>();
+                Assert.AreEqual(expectedFontSize, rowLabel.fontSize, child.name);
+                Assert.AreEqual(expectedFontSize, saveBtn.Find("Text").GetComponent<Text>().fontSize, child.name);
+                Assert.AreEqual(expectedFontSize, loadBtn.Find("Text").GetComponent<Text>().fontSize, child.name);
+                Assert.AreEqual(expectedFontSize, deleteBtn.Find("Text").GetComponent<Text>().fontSize, child.name);
+                Assert.Less(saveBtn.anchorMax.y, rowLabel.rectTransform.anchorMin.y, child.name);
+                Assert.Less(saveBtn.anchorMax.x, loadBtn.anchorMin.x, child.name);
+                Assert.Less(loadBtn.anchorMax.x, deleteBtn.anchorMin.x, child.name);
+                Assert.LessOrEqual(rowLabel.preferredHeight, rowLabel.rectTransform.rect.height + 1f, rowLabel.text);
             }
         }
     }
