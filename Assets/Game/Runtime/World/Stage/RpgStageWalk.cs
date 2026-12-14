@@ -57,6 +57,8 @@ namespace Rpg.Runtime
         private const float ObjectiveLabelInsetY = 2f;
         private const int ObjectiveFontSize = 15;
         private const int ObjectiveMinimumFontSize = 12;
+        private const float NarrowPortraitAspect = 0.60f;
+        private const float NarrowPortraitObjectiveScale = 40f / ObjectiveFontSize;
         protected const float LaneY = 12f;
 
         private RpgStageWorld stageWorld;
@@ -483,8 +485,9 @@ namespace Rpg.Runtime
         }
 
         // CanvasScaler Expand uses the smaller reference-to-screen ratio.
-        // Counter-scale only when that ratio is below one, preserving the
-        // authored 40px footer and 15px text on compact portrait displays.
+        // Counter-scale when that ratio is below one, or when a narrow portrait
+        // screen (even at high DPI such as 960x2400 or 1080x2400) expands the
+        // logical canvas vertically so 15px text would otherwise shrink to ~5px.
         private static float ObjectiveLayoutScale(int screenWidth, int screenHeight)
         {
             if (screenWidth <= 0 || screenHeight <= 0)
@@ -493,7 +496,11 @@ namespace Rpg.Runtime
             float fitScale = Mathf.Min(
                 screenWidth / RpgUiTheme.ReferenceWidth,
                 screenHeight / RpgUiTheme.ReferenceHeight);
-            return fitScale > 0f && fitScale < 1f ? 1f / fitScale : 1f;
+            float scale = fitScale > 0f && fitScale < 1f ? 1f / fitScale : 1f;
+            float aspect = (float)screenWidth / screenHeight;
+            if (aspect <= NarrowPortraitAspect)
+                scale = Mathf.Max(scale, NarrowPortraitObjectiveScale);
+            return scale;
         }
 
         private static void ApplyObjectiveLayout(
@@ -779,8 +786,8 @@ namespace Rpg.Runtime
 
         /// <summary>
         /// Walk on from a held stop of a spot walk with a new objective: the
-        /// objective returns, the world drops its scene framing and the
-        /// player walks again among the open spots. False unless this spot
+        /// objective returns, the world drops its scene framing and the player
+        /// walks again among the open spots. False unless this spot
         /// walk is holding.
         /// </summary>
         public bool ResumeWalk(string english, string chinese)

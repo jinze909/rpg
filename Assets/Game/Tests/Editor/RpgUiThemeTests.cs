@@ -319,6 +319,8 @@ namespace Rpg.Tests.Editor
             Assert.That(layoutMethod, Is.Not.Null);
 
             Assert.That(scaleMethod.Invoke(null, new object[] { 320, 800 }), Is.EqualTo(3f).Within(0.001f));
+            Assert.That(scaleMethod.Invoke(null, new object[] { 960, 2400 }), Is.EqualTo(40f / 15f).Within(0.001f));
+            Assert.That(scaleMethod.Invoke(null, new object[] { 1080, 2400 }), Is.EqualTo(40f / 15f).Within(0.001f));
             Assert.That(scaleMethod.Invoke(null, new object[] { 640, 800 }), Is.EqualTo(1.5f).Within(0.001f));
             Assert.That(scaleMethod.Invoke(null, new object[] { 960, 540 }), Is.EqualTo(1f).Within(0.001f));
             Assert.That(scaleMethod.Invoke(null, new object[] { 1920, 1080 }), Is.EqualTo(1f).Within(0.001f));
@@ -355,6 +357,12 @@ namespace Rpg.Tests.Editor
                     Is.EqualTo(15f).Within(0.001f), "The objective keeps its authored 15px font size.");
                 Assert.That(text.resizeTextMinSize * portraitCanvasScale,
                     Is.EqualTo(12f).Within(0.001f), "Best-fit text cannot shrink below 12px.");
+
+                float hiDpiPortraitScale = (float)scaleMethod.Invoke(null, new object[] { 960, 2400 });
+                layoutMethod.Invoke(null, new object[] { bar, label, text, hiDpiPortraitScale });
+                Assert.That(text.fontSize, Is.EqualTo(40));
+                Assert.That(text.resizeTextMinSize, Is.EqualTo(32));
+                Assert.That(bar.offsetMax.y - bar.offsetMin.y, Is.GreaterThan(100f));
 
                 layoutMethod.Invoke(null, new object[] { bar, label, text, 1f });
                 Assert.That(bar.offsetMin, Is.EqualTo(new Vector2(24f, 12f)),
