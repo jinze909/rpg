@@ -22,6 +22,7 @@ namespace Rpg.Runtime
         public const int LandscapeDistrictTextSize = 15;
         public const int LandscapePromptTextSize = 14;
         public const int NarrowPortraitHudTextSize = 30;
+        public const int NarrowPortraitPromptTextSize = 40;
 
         public static bool IsNarrowPortrait(float aspect) =>
             aspect > 0f && !float.IsInfinity(aspect) && aspect <= NarrowPortraitAspect;
@@ -695,22 +696,22 @@ namespace Rpg.Runtime
 
             if (promptPlateRect != null && promptBanner != null)
             {
-                Vector2 promptSize = portrait ? new Vector2(880f, 104f) : new Vector2(440f, 32f);
+                Vector2 promptSize = portrait ? new Vector2(880f, 136f) : new Vector2(440f, 32f);
                 promptPlateRect.anchoredPosition = portrait
-                    ? new Vector2(0f, 84f)
+                    ? new Vector2(0f, 100f)
                     : new Vector2(0f, 40f);
                 promptPlateRect.sizeDelta = promptSize;
                 promptBanner.rectTransform.sizeDelta = promptSize -
                     new Vector2(portrait ? 32f : 16f, portrait ? 16f : 6f);
                 promptBanner.fontSize = portrait
-                    ? NarrowPortraitHudTextSize
+                    ? NarrowPortraitPromptTextSize
                     : LandscapePromptTextSize;
                 promptBanner.resizeTextForBestFit = true;
                 promptBanner.resizeTextMaxSize = portrait
-                    ? NarrowPortraitHudTextSize
+                    ? NarrowPortraitPromptTextSize
                     : LandscapePromptTextSize;
                 promptBanner.resizeTextMinSize = portrait
-                    ? NarrowPortraitHudTextSize - 6
+                    ? NarrowPortraitPromptTextSize - 8
                     : Mathf.Max(10, LandscapePromptTextSize - 4);
             }
         }
