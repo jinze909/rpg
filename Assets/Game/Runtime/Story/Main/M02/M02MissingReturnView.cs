@@ -48,6 +48,8 @@ namespace Rpg.Runtime
 
         /// <summary>True when the review plays in the front hall instead of a paper card.</summary>
         private RpgDialoguePager pager;
+        private string lastPagerPassageKey;
+        private bool restoringFinishedPager;
 
         /// <summary>On location: reads the scene a page at a time (null on the card).</summary>
         public RpgDialoguePager Pager => pager;
@@ -165,7 +167,11 @@ namespace Rpg.Runtime
             // the nameplate following whoever speaks (RpgDialoguePager).
             if (OnLocation)
             {
-                pager = RpgDialoguePager.AttachScene(narrative, heading, null, Refresh, "Han Qiao", "韩峤");
+                pager = RpgDialoguePager.AttachScene(narrative, heading, null, () =>
+                {
+                    if (!disposed && !restoringFinishedPager && !CanvasDestroyed())
+                        Refresh();
+                }, "Han Qiao", "韩峤");
                 // Each spoken line gets its own page, so the nameplate turns
                 // to Han Qiao while he speaks.
                 pager.SpeakerPages = true;
@@ -201,18 +207,30 @@ namespace Rpg.Runtime
                 int bodySize = portrait ? OnLocationPortraitTextSize : OnLocationTextSize;
                 if (bodySize == onLocationBodySize)
                     return;
+                bool sameRenderedPassage = lastPagerPassageKey != null &&
+                    string.Equals(lastPagerPassageKey, CurrentPassageKey(), StringComparison.Ordinal);
+                bool wasFinishedBeforeLayout = sameRenderedPassage &&
+                    pager != null &&
+                    !pager.IsReading;
 
                 onLocationBodySize = bodySize;
                 narrative.fontSize = narrative.resizeTextMaxSize = bodySize;
                 ApplyOnLocationNextControlLayout(portrait);
                 if (pager != null)
                 {
-                    pager.Sync();
+                    if (sameRenderedPassage)
+                    {
+                        pager.Sync();
+                        bool preserveFinishedPager = wasFinishedBeforeLayout && !pager.HasMorePages;
+                        SyncPagerPreservingFinishedState(preserveFinishedPager);
+                    }
+                    else
+                    {
+                        pager.Sync();
+                    }
                     LayoutRequestColumn();
                     if (!delivered)
-                        RpgInputAdapter.KeepDialogFocus(canvasObject.transform,
-                            requestButton.gameObject.activeInHierarchy ? requestButton :
-                            stampButton.gameObject.activeInHierarchy ? stampButton : leaveButton);
+                        KeepFocus();
                 }
                 return;
             }
@@ -288,9 +306,48 @@ namespace Rpg.Runtime
             label.resizeTextMaxSize = size;
         }
 
+        private string CurrentPassageKey() =>
+            $"{delivered}:{review.Stage}:{review.CanRequest}:{review.Requested}:{review.CanStamp}:{review.Approved}";
+
+        private void SyncPagerPreservingFinishedState(bool preserveFinishedPager)
+        {
+            if (pager == null)
+                return;
+            string passageKey = CurrentPassageKey();
+            bool restoreFinishedPager =
+                string.Equals(lastPagerPassageKey, passageKey, StringComparison.Ordinal) &&
+                (preserveFinishedPager || !pager.IsReading);
+            pager.Sync();
+            if (restoreFinishedPager)
+            {
+                restoringFinishedPager = true;
+                try
+                {
+                    pager.FinishAll();
+                }
+                finally
+                {
+                    restoringFinishedPager = false;
+                }
+            }
+            lastPagerPassageKey = passageKey;
+        }
+
+        private void KeepFocus()
+        {
+            if (pager != null && pager.IsReading && pager.NextButton.gameObject.activeInHierarchy)
+            {
+                RpgInputAdapter.KeepDialogFocus(canvasObject.transform, pager.NextButton);
+                return;
+            }
+            RpgInputAdapter.KeepDialogFocus(canvasObject.transform,
+                requestButton.gameObject.activeInHierarchy ? requestButton :
+                stampButton.gameObject.activeInHierarchy ? stampButton : leaveButton);
+        }
+
         public void Refresh()
         {
-            if (disposed)
+            if (disposed || restoringFinishedPager)
                 return;
             if (CanvasDestroyed())
             {
@@ -316,13 +373,11 @@ namespace Rpg.Runtime
             leaveButton.gameObject.SetActive(!delivered);
             if (OnLocation)
             {
-                pager?.Sync();
+                SyncPagerPreservingFinishedState(preserveFinishedPager: false);
                 LayoutRequestColumn();
             }
             if (!delivered)
-                RpgInputAdapter.KeepDialogFocus(canvasObject.transform,
-                    requestButton.gameObject.activeInHierarchy ? requestButton :
-                    stampButton.gameObject.activeInHierarchy ? stampButton : leaveButton);
+                KeepFocus();
         }
 
         // The column fits the steps on offer (request, then stamp) above the box.
