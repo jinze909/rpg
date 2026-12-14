@@ -354,16 +354,24 @@ namespace Rpg.Tests.Editor
 
                     // Current region (7 rows + Sworn title) in narrow portrait (320x800).
                     panel.LayoutForViewportAspect(320f / 800f);
-                    Assert.AreEqual(new Vector2(920f, 1520f), modal.sizeDelta);
+                    Assert.AreEqual(new Vector2(920f, 2160f), modal.sizeDelta);
                     foreach (float invalid in new[] { 0f, -1f, float.NaN, float.PositiveInfinity, float.NegativeInfinity })
                     {
                         Assert.DoesNotThrow(() => panel.LayoutForViewportAspect(invalid));
-                        Assert.AreEqual(new Vector2(920f, 1520f), modal.sizeDelta);
+                        Assert.AreEqual(new Vector2(920f, 2160f), modal.sizeDelta);
                     }
                     AssertPortraitCartographyLayout(canvas, modal, header, reputation, tabs, summary, rows);
                     RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "map-cartography-portrait-current", 320, 800);
 
-                    // Switch region tab while in portrait mode and verify rows stay in portrait metrics.
+                    // Short portrait phone (320x568) adapts modal height and keeps all 7 rows inside bounds.
+                    panel.LayoutForViewportAspect(320f / 568f);
+                    Assert.AreEqual(new Vector2(920f, 1534f), modal.sizeDelta);
+                    AssertPortraitCartographyLayout(canvas, modal, header, reputation, tabs, summary, rows);
+                    RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "map-cartography-portrait-short", 320, 568);
+
+                    // Switch back to 320x800 and switch region tab to verify rows stay in portrait metrics.
+                    panel.LayoutForViewportAspect(320f / 800f);
+                    Assert.AreEqual(new Vector2(920f, 2160f), modal.sizeDelta);
                     Assert.IsTrue(panel.TrySelectRegion(RpgWorldMapId.RedSaltHarbor));
                     AssertPortraitCartographyLayout(canvas, modal, header, reputation, tabs, summary, rows);
                     RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "map-cartography-portrait-remote", 320, 800);
@@ -482,7 +490,7 @@ namespace Rpg.Tests.Editor
 
             foreach (var text in canvas.GetComponentsInChildren<UnityEngine.UI.Text>())
             {
-                Assert.GreaterOrEqual(text.fontSize, 24, text.name + " portrait font too small.");
+                Assert.GreaterOrEqual(text.fontSize, 30, text.name + " portrait font too small.");
                 Assert.IsFalse(text.resizeTextForBestFit, text.name + " must not silently shrink text.");
                 Assert.LessOrEqual(text.preferredHeight, text.rectTransform.rect.height + 1f,
                     text.name + " clips wrapped text in portrait.");

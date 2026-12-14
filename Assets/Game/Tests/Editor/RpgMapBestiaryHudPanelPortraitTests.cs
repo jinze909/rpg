@@ -37,10 +37,10 @@ namespace Rpg.Tests.Editor
                     Canvas.ForceUpdateCanvases();
 
                     Assert.IsTrue(panel.IsNarrowPortraitLayout);
-                    Assert.AreEqual(new Vector2(916f, 1520f), modal.sizeDelta);
-                    Assert.AreEqual(26, header.fontSize);
-                    Assert.AreEqual(22, detail.fontSize);
-                    Assert.AreEqual(24, empty.fontSize);
+                    Assert.AreEqual(new Vector2(916f, 2160f), modal.sizeDelta);
+                    Assert.AreEqual(34, header.fontSize);
+                    Assert.AreEqual(30, detail.fontSize);
+                    Assert.AreEqual(32, empty.fontSize);
                     Assert.Greater(filterBtn.anchorMin.y, closeBtn.anchorMax.y);
                     Assert.Greater(tierBtn.anchorMin.y, closeBtn.anchorMax.y);
                     Assert.Less(filterBtn.anchorMax.x, tierBtn.anchorMin.x);
@@ -60,9 +60,9 @@ namespace Rpg.Tests.Editor
                         var rowDetail = child.Find("Detail").GetComponent<Text>();
                         var studyButton = child.Find("StudyButton").GetComponent<RectTransform>();
                         var studyBtnText = child.Find("StudyButton/Text").GetComponent<Text>();
-                        Assert.AreEqual(32, rowTitle.fontSize, child.name);
-                        Assert.AreEqual(24, rowDetail.fontSize, child.name);
-                        Assert.AreEqual(26, studyBtnText.fontSize, child.name);
+                        Assert.AreEqual(36, rowTitle.fontSize, child.name);
+                        Assert.AreEqual(28, rowDetail.fontSize, child.name);
+                        Assert.AreEqual(30, studyBtnText.fontSize, child.name);
                         var scaler = canvas.GetComponent<CanvasScaler>();
                         Assert.AreEqual(CanvasScaler.ScreenMatchMode.Expand, scaler.screenMatchMode);
                         float nativeScale = Mathf.Min(320f / scaler.referenceResolution.x,
@@ -91,6 +91,30 @@ namespace Rpg.Tests.Editor
                     }
 
                     RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "map-bestiary-portrait-list-zh", 320, 800);
+
+                    // Short portrait phone (320x568) adapts modal height while keeping all rows inside bounds.
+                    panel.ApplyLayoutForViewportAspect(320f / 568f);
+                    Canvas.ForceUpdateCanvases();
+                    Assert.AreEqual(new Vector2(916f, 1534f), modal.sizeDelta);
+                    float shortPrevBottom = 0f;
+                    foreach (Transform child in rows)
+                    {
+                        if (!child.gameObject.activeInHierarchy)
+                            continue;
+                        var rect = child.GetComponent<RectTransform>();
+                        Assert.LessOrEqual(rect.anchoredPosition.y, shortPrevBottom + 0.1f, child.name);
+                        shortPrevBottom = rect.anchoredPosition.y - rect.rect.height;
+                        Assert.GreaterOrEqual(shortPrevBottom, -rows.rect.height - 0.1f, child.name);
+                        var rowTitle = child.Find("Title").GetComponent<Text>();
+                        var rowDetail = child.Find("Detail").GetComponent<Text>();
+                        Assert.LessOrEqual(rowTitle.preferredHeight, rowTitle.rectTransform.rect.height + 1f, rowTitle.text);
+                        Assert.LessOrEqual(rowDetail.preferredHeight, rowDetail.rectTransform.rect.height + 1f, rowDetail.text);
+                    }
+                    RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "map-bestiary-portrait-short-zh", 320, 568);
+
+                    panel.ApplyLayoutForViewportAspect(320f / 800f);
+                    Canvas.ForceUpdateCanvases();
+                    Assert.AreEqual(new Vector2(916f, 2160f), modal.sizeDelta);
 
                     Assert.IsTrue(panel.TryClickStudyDossier(dossiers[0].MarkerId));
                     Canvas.ForceUpdateCanvases();

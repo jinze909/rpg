@@ -19,6 +19,14 @@ namespace Rpg.Runtime
         private static string Copy(string key) => RpgUiLocalization.Get(key, RpgUiLocalization.Chinese);
 
         private const float NarrowPortraitAspect = 0.60f;
+        private const float NarrowPortraitReferenceWidth = 960f;
+        private const float NarrowPortraitModalWidth = 920f;
+        private const float NarrowPortraitMinModalHeight = 1440f;
+        private const float NarrowPortraitMaxModalHeight = 2240f;
+        private const float NarrowPortraitModalHeightFraction = 0.90f;
+        private const float NarrowPortraitRowsAnchorMinY = 0.015f;
+        private const float NarrowPortraitRowsAnchorMaxY = 0.508f;
+        private static readonly Vector2 LegacyModalSize = new Vector2(900f, 510f);
 
         private readonly RpgMapSceneBootstrapper _bootstrapper;
         private readonly GameObject _rootObject;
@@ -46,6 +54,7 @@ namespace Rpg.Runtime
         private int _totalMilestoneCount;
         private int _remainingMilestoneSaltSilver;
         private bool _portraitLayout;
+        private float _lastModalHeight = LegacyModalSize.y;
         private bool _visible;
         private bool _disposed;
 
@@ -140,7 +149,7 @@ namespace Rpg.Runtime
             _rowContainer = rowsGo.transform;
 
             float initialAspect = (float)Mathf.Max(1, Screen.width) / Mathf.Max(1, Screen.height);
-            ApplyLayout(initialAspect <= NarrowPortraitAspect, refreshRows: false);
+            ApplyLayout(initialAspect <= NarrowPortraitAspect, initialAspect, refreshRows: false);
             _visible = false;
             _rootObject.SetActive(false);
             Refresh();
@@ -157,37 +166,51 @@ namespace Rpg.Runtime
                 return;
             }
 
-            ApplyLayout(aspect <= NarrowPortraitAspect, refreshRows: true);
+            ApplyLayout(aspect <= NarrowPortraitAspect, aspect, refreshRows: true);
         }
 
-        private void ApplyLayout(bool portrait, bool refreshRows)
+        private static float ResolveNarrowPortraitModalHeight(float aspect)
         {
-            if (portrait == _portraitLayout)
+            float clampedAspect = Mathf.Max(0.25f, aspect);
+            float canvasHeight = NarrowPortraitReferenceWidth / clampedAspect;
+            return Mathf.Clamp(
+                Mathf.Round(canvasHeight * NarrowPortraitModalHeightFraction),
+                NarrowPortraitMinModalHeight,
+                NarrowPortraitMaxModalHeight);
+        }
+
+        private void ApplyLayout(bool portrait, float aspect, bool refreshRows)
+        {
+            float nextModalHeight = portrait
+                ? ResolveNarrowPortraitModalHeight(aspect)
+                : LegacyModalSize.y;
+            if (portrait == _portraitLayout && Mathf.Approximately(nextModalHeight, _lastModalHeight))
             {
                 return;
             }
             _portraitLayout = portrait;
+            _lastModalHeight = nextModalHeight;
 
             if (portrait)
             {
-                _modalRect.sizeDelta = new Vector2(920f, 1520f);
-                SetAnchors(_headerText.rectTransform, new Vector2(0.04f, 0.940f), new Vector2(0.96f, 0.985f));
-                _headerText.fontSize = 28;
+                _modalRect.sizeDelta = new Vector2(NarrowPortraitModalWidth, nextModalHeight);
+                SetAnchors(_headerText.rectTransform, new Vector2(0.04f, 0.945f), new Vector2(0.96f, 0.988f));
+                _headerText.fontSize = 36;
 
-                SetAnchors(_reputationText.rectTransform, new Vector2(0.04f, 0.875f), new Vector2(0.96f, 0.935f));
-                _reputationText.fontSize = 24;
+                SetAnchors(_reputationText.rectTransform, new Vector2(0.04f, 0.878f), new Vector2(0.96f, 0.940f));
+                _reputationText.fontSize = 30;
 
-                SetAnchors(_tabsRect, new Vector2(0.04f, 0.765f), new Vector2(0.96f, 0.870f));
+                SetAnchors(_tabsRect, new Vector2(0.04f, 0.768f), new Vector2(0.96f, 0.872f));
                 LayoutTabButtons(true);
 
-                SetAnchors(_summaryText.rectTransform, new Vector2(0.04f, 0.505f), new Vector2(0.96f, 0.760f));
-                _summaryText.fontSize = 24;
+                SetAnchors(_summaryText.rectTransform, new Vector2(0.04f, 0.515f), new Vector2(0.96f, 0.762f));
+                _summaryText.fontSize = 30;
 
-                SetAnchors(_rowsRect, new Vector2(0.04f, 0.015f), new Vector2(0.96f, 0.500f));
+                SetAnchors(_rowsRect, new Vector2(0.04f, NarrowPortraitRowsAnchorMinY), new Vector2(0.96f, NarrowPortraitRowsAnchorMaxY));
             }
             else
             {
-                _modalRect.sizeDelta = new Vector2(900f, 510f);
+                _modalRect.sizeDelta = LegacyModalSize;
                 SetAnchors(_headerText.rectTransform, new Vector2(0.04f, 0.925f), new Vector2(0.96f, 0.985f));
                 _headerText.fontSize = 18;
 
@@ -249,7 +272,7 @@ namespace Rpg.Runtime
                         new Vector2(col * w + 0.006f, 0.02f),
                         new Vector2((col + 1) * w - 0.006f, 0.47f));
                 }
-                _tabLabels[i].fontSize = 26;
+                _tabLabels[i].fontSize = 30;
             }
         }
 
@@ -395,9 +418,12 @@ namespace Rpg.Runtime
             IReadOnlyList<RpgMapDistrictDef> districts = RpgMapDistrictCatalog.GetDistricts(_selectedMapId);
             string activeDistrictId = isCurrentMap ? facade.DistrictTracker.CurrentDistrictId : string.Empty;
 
-            float rowHeight = _portraitLayout ? 96f : 29.5f;
+            int totalRows = Math.Max(1, districts.Count + milestones.Length);
             float spacing = _portraitLayout ? 8f : 1.5f;
-            int rowFontSize = _portraitLayout ? 24 : 16;
+            float rowHeight = _portraitLayout
+                ? Mathf.Floor((_lastModalHeight * (NarrowPortraitRowsAnchorMaxY - NarrowPortraitRowsAnchorMinY) - spacing * (totalRows - 1)) / totalRows)
+                : 29.5f;
+            int rowFontSize = _portraitLayout ? 30 : 16;
             int rowIndex = 0;
 
             for (int i = 0; i < districts.Count; i++)
