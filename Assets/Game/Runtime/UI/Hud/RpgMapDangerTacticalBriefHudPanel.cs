@@ -23,8 +23,13 @@ namespace Rpg.Runtime
     {
         public const float NarrowPortraitAspectThreshold = 0.60f;
 
+        private const float NarrowPortraitReferenceWidth = 1280f;
+        private const float NarrowPortraitModalWidth = 1220f;
+        private const float NarrowPortraitMaxModalHeight = 2800f;
+        private const float NarrowPortraitModalHeightFraction = 0.90f;
+        private const float NarrowPortraitRowsAnchorMinY = 0.155f;
+        private const float NarrowPortraitRowsAnchorMaxY = 0.730f;
         private static readonly Vector2 LegacyModalSize = new Vector2(760f, 500f);
-        private static readonly Vector2 NarrowPortraitModalSize = new Vector2(1220f, 2020f);
 
         private readonly RpgMapSceneBootstrapper _bootstrapper;
         private readonly Func<string, int> _overrideGetInt;
@@ -256,30 +261,30 @@ namespace Rpg.Runtime
 
             if (narrow)
             {
-                _modalRect.sizeDelta = NarrowPortraitModalSize;
+                _modalRect.sizeDelta = ResolveNarrowPortraitModalSize(viewportAspect);
                 SetAnchors(_headerText.rectTransform, new Vector2(0.04f, 0.895f), new Vector2(0.96f, 0.975f));
-                _headerText.fontSize = 34;
+                _headerText.fontSize = 42;
 
                 SetAnchors((RectTransform)_unclearedTabButton.transform, new Vector2(0.04f, 0.835f), new Vector2(0.49f, 0.885f));
                 SetAnchors((RectTransform)_allZonesTabButton.transform, new Vector2(0.51f, 0.835f), new Vector2(0.96f, 0.885f));
-                if (_unclearedTabText != null) _unclearedTabText.fontSize = 32;
-                if (_allZonesTabText != null) _allZonesTabText.fontSize = 32;
+                if (_unclearedTabText != null) _unclearedTabText.fontSize = 42;
+                if (_allZonesTabText != null) _allZonesTabText.fontSize = 42;
 
                 SetAnchors(_ribbonRect, new Vector2(0.04f, 0.740f), new Vector2(0.96f, 0.825f));
-                _summaryRibbonText.fontSize = 28;
+                _summaryRibbonText.fontSize = 38;
 
-                SetAnchors(_rowsRect, new Vector2(0.04f, 0.155f), new Vector2(0.96f, 0.730f));
+                SetAnchors(_rowsRect, new Vector2(0.04f, NarrowPortraitRowsAnchorMinY), new Vector2(0.96f, NarrowPortraitRowsAnchorMaxY));
                 SetAnchors(_emptyText.rectTransform, new Vector2(0.04f, 0.420f), new Vector2(0.96f, 0.580f));
-                _emptyText.fontSize = 32;
+                _emptyText.fontSize = 40;
 
                 SetAnchors((RectTransform)_threatLevelButton.transform, new Vector2(0.04f, 0.092f), new Vector2(0.49f, 0.140f));
                 SetAnchors((RectTransform)_tierButton.transform, new Vector2(0.51f, 0.092f), new Vector2(0.96f, 0.140f));
                 SetAnchors((RectTransform)_refreshButton.transform, new Vector2(0.04f, 0.032f), new Vector2(0.49f, 0.080f));
                 SetAnchors((RectTransform)_closeButton.transform, new Vector2(0.51f, 0.032f), new Vector2(0.96f, 0.080f));
-                if (_threatLevelButtonText != null) _threatLevelButtonText.fontSize = 32;
-                if (_tierButtonText != null) _tierButtonText.fontSize = 32;
-                if (_refreshButtonText != null) _refreshButtonText.fontSize = 32;
-                if (_closeButtonText != null) _closeButtonText.fontSize = 32;
+                if (_threatLevelButtonText != null) _threatLevelButtonText.fontSize = 42;
+                if (_tierButtonText != null) _tierButtonText.fontSize = 42;
+                if (_refreshButtonText != null) _refreshButtonText.fontSize = 42;
+                if (_closeButtonText != null) _closeButtonText.fontSize = 42;
             }
             else
             {
@@ -495,8 +500,10 @@ namespace Rpg.Runtime
                 : RpgUiLocalization.Get("map.danger.panel.empty.filtered", RpgUiLocalization.Chinese);
             _emptyText.gameObject.SetActive(filtered.Count == 0);
 
-            float rowHeight = _isNarrowPortraitLayout ? 152f : 36f;
-            float spacing = _isNarrowPortraitLayout ? 14f : 6f;
+            float spacing = _isNarrowPortraitLayout ? 16f : 6f;
+            float rowHeight = _isNarrowPortraitLayout
+                ? FitPortraitRowHeight(210f, spacing, filtered.Count, _modalRect.sizeDelta.y)
+                : 36f;
 
             for (int i = 0; i < filtered.Count; i++)
             {
@@ -588,7 +595,7 @@ namespace Rpg.Runtime
 
             Vector2 labelMin = _isNarrowPortraitLayout ? new Vector2(0.025f, 0.04f) : new Vector2(0.02f, 0.04f);
             Vector2 labelMax = _isNarrowPortraitLayout ? new Vector2(0.975f, 0.96f) : new Vector2(0.98f, 0.96f);
-            int rowFontSize = _isNarrowPortraitLayout ? 28 : 11;
+            int rowFontSize = _isNarrowPortraitLayout ? 38 : 11;
 
             Text text = CreateText(
                 rowGo.transform,
@@ -601,13 +608,42 @@ namespace Rpg.Runtime
             _spawnedRows.Add(rowGo);
         }
 
+        private static Vector2 ResolveNarrowPortraitModalSize(float viewportAspect)
+        {
+            float logicalViewportHeight = NarrowPortraitReferenceWidth / viewportAspect;
+            float modalHeight = Mathf.Min(
+                NarrowPortraitMaxModalHeight,
+                logicalViewportHeight * NarrowPortraitModalHeightFraction);
+            return new Vector2(NarrowPortraitModalWidth, modalHeight);
+        }
+
+        private static float FitPortraitRowHeight(
+            float preferredHeight, float spacing, int rowCount, float modalHeight)
+        {
+            if (rowCount <= 0)
+            {
+                return preferredHeight;
+            }
+
+            float maxHeight = (NarrowPortraitRowsAnchorMaxY - NarrowPortraitRowsAnchorMinY) * modalHeight;
+            float totalHeight = (rowCount * preferredHeight) + ((rowCount - 1) * spacing);
+            if (totalHeight <= maxHeight)
+            {
+                return preferredHeight;
+            }
+
+            return Mathf.Floor((maxHeight - ((rowCount - 1) * spacing)) / rowCount);
+        }
+
         private void RelayoutSpawnedRows()
         {
-            float rowHeight = _isNarrowPortraitLayout ? 152f : 36f;
-            float spacing = _isNarrowPortraitLayout ? 14f : 6f;
+            float spacing = _isNarrowPortraitLayout ? 16f : 6f;
+            float rowHeight = _isNarrowPortraitLayout
+                ? FitPortraitRowHeight(210f, spacing, _spawnedRows.Count, _modalRect.sizeDelta.y)
+                : 36f;
             Vector2 labelMin = _isNarrowPortraitLayout ? new Vector2(0.025f, 0.04f) : new Vector2(0.02f, 0.04f);
             Vector2 labelMax = _isNarrowPortraitLayout ? new Vector2(0.975f, 0.96f) : new Vector2(0.98f, 0.96f);
-            int rowFontSize = _isNarrowPortraitLayout ? 28 : 11;
+            int rowFontSize = _isNarrowPortraitLayout ? 38 : 11;
 
             for (int i = 0; i < _spawnedRows.Count; i++)
             {
