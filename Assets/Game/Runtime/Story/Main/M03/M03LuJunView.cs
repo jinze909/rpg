@@ -45,6 +45,8 @@ namespace Rpg.Runtime
         private bool walkingToInformant;
         private int onLocationBodySize = OnLocationBodySize;
         private bool portraitLayout;
+        private string lastPagerPassageKey;
+        private bool restoringFinishedPager;
 
         public M03LuJunEncounter Encounter => encounter;
         public RectTransform AuthoredPanel => authoredView;
@@ -267,6 +269,9 @@ namespace Rpg.Runtime
             if (bodySize == onLocationBodySize)
                 return;
 
+            bool preserveFinishedPager = pager != null &&
+                string.Equals(lastPagerPassageKey, CurrentPassageKey(), StringComparison.Ordinal) &&
+                !pager.IsReading;
             onLocationBodySize = bodySize;
             dialogue.fontSize = dialogue.resizeTextMaxSize = bodySize;
             // The active pager reflows from its reading anchor; the choices stay gated.
@@ -277,7 +282,7 @@ namespace Rpg.Runtime
                 bool portrait = bodySize == OnLocationPortraitBodySize;
                 pager.ReserveNextControlFooter = portrait;
                 ApplyOnLocationNextControlLayout(portrait);
-                Refresh();
+                Refresh(preserveFinishedPager);
             }
         }
 
@@ -348,9 +353,14 @@ namespace Rpg.Runtime
             label.resizeTextMaxSize = size;
         }
 
-        public void Refresh()
+        private string CurrentPassageKey() =>
+            $"{encounter.Stage}:{showingInformant}:{rollCallBeat}:{delivered}";
+
+        public void Refresh() => Refresh(preserveFinishedPager: false);
+
+        private void Refresh(bool preserveFinishedPager)
         {
-            if (disposed) return;
+            if (disposed || restoringFinishedPager) return;
             if (CanvasDestroyed())
             {
                 Dispose();
@@ -436,7 +446,24 @@ namespace Rpg.Runtime
             }
             if (pager != null)
             {
+                string passageKey = CurrentPassageKey();
+                bool restoreFinishedPager =
+                    string.Equals(lastPagerPassageKey, passageKey, StringComparison.Ordinal) &&
+                    (preserveFinishedPager || !pager.IsReading);
                 pager.Sync();
+                if (restoreFinishedPager && pager.IsReading)
+                {
+                    restoringFinishedPager = true;
+                    try
+                    {
+                        pager.FinishAll();
+                    }
+                    finally
+                    {
+                        restoringFinishedPager = false;
+                    }
+                }
+                lastPagerPassageKey = passageKey;
                 // The answer buttons are held by the pager until the final
                 // page. Do not leave an empty backing over the live camp.
                 choicePanel.gameObject.SetActive(!pager.HasMorePages && options.Length > 0 && !delivered);
