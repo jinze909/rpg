@@ -1043,6 +1043,77 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void EnglishSecondWorldNoticeIsVisibleBeforeOpeningContinueAndDoesNotRepeat()
+            => AssertSecondWorldNoticeIsVisibleBeforeOpeningContinueAndDoesNotRepeat(false);
+
+        [Test]
+        public void ChineseSecondWorldNoticeIsVisibleBeforeOpeningContinueAndDoesNotRepeat()
+            => AssertSecondWorldNoticeIsVisibleBeforeOpeningContinueAndDoesNotRepeat(true);
+
+        private static void AssertSecondWorldNoticeIsVisibleBeforeOpeningContinueAndDoesNotRepeat(bool zh)
+        {
+            var root = new GameObject("M09 visible notice before opening continue");
+            var values = new Dictionary<string, int>();
+            SeedVerifiedExtraction(values);
+            string previousLanguage = RpgUiLocalization.Language;
+            M09BerthTableHost host = null;
+            try
+            {
+                var language = zh ? RpgUiLocalization.Chinese : RpgUiLocalization.English;
+                RpgUiLocalization.SetLanguage(language);
+                var notice = RpgUiLocalization.Get("m09.berth_table.second_world_notice", language);
+                var exchange = RpgUiLocalization.Get("m09.berth_table.opening_exchange", language);
+                Assert.That(notice, Is.Not.Empty);
+                host = NewHost(root.transform, values);
+                Assert.That(host.TryOpen(), Is.True);
+
+                var view = host.ActiveView;
+                Assert.That(view.OpeningExchangePending, Is.True);
+                Assert.That(view.Summary.text, Does.Contain(exchange).And.Contain(notice));
+                Assert.That(view.SettleButton.gameObject.activeSelf, Is.False);
+                var canvas = view.Panel.GetComponentInParent<Canvas>();
+                foreach (var size in new[] { new Vector2Int(960, 540),
+                    new Vector2Int(320, 800), new Vector2Int(320, 568) })
+                {
+                    float aspect = (float)size.x / size.y;
+                    view.LayoutForViewportAspect(aspect);
+                    Canvas.ForceUpdateCanvases();
+                    var summary = view.Summary;
+                    var bounds = summary.rectTransform.rect;
+                    var settings = summary.GetGenerationSettings(bounds.size);
+                    var needed = summary.cachedTextGeneratorForLayout.GetPreferredHeight(summary.text, settings)
+                        / summary.pixelsPerUnit;
+                    Assert.That(needed, Is.GreaterThan(0f).And.LessThanOrEqualTo(bounds.height + 1f),
+                        "The original notice and exchange must both fit at " + aspect);
+                    var body = summary.rectTransform;
+                    var next = (RectTransform)view.OpeningContinueButton.transform;
+                    Assert.That(body.anchoredPosition.y + body.rect.yMin,
+                        Is.GreaterThan(next.anchoredPosition.y + next.rect.yMax),
+                        "The expanded body cannot obscure Continue.");
+                    RpgFrameCapture.CaptureOverlayCanvasAt(canvas,
+                        $"m09-berth-opening-notice-{size.x}x{size.y}-{(zh ? "zh" : "en")}", size.x, size.y);
+                }
+
+                view.Dispose(); // No click: the first notice was visible nevertheless.
+                Assert.That(host.TryOpen(), Is.True);
+                view = host.ActiveView;
+                Assert.That(view.OpeningExchangePending, Is.True);
+                Assert.That(view.Summary.text, Does.Contain(exchange).And.Not.Contain(notice));
+                view.OpeningContinueButton.onClick.Invoke();
+                Assert.That(view.OpeningExchangePending, Is.False);
+                Assert.That(view.SettleButton.gameObject.activeSelf, Is.True);
+                Assert.That(view.Summary.text, Does.Not.Contain(notice));
+                Assert.That(Reader(values)(M09BerthTableFacts.ConfirmedKey), Is.Zero);
+            }
+            finally
+            {
+                host?.Dispose();
+                RpgUiLocalization.SetLanguage(previousLanguage);
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
         public void FirstTableOpenShowsAndRecordsSecondWorldNoticeOnlyOncePerArrival()
         {
             var root = new GameObject("M09 second world notice host");

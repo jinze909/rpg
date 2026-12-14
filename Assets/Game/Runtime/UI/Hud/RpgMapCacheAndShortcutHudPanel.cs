@@ -27,6 +27,8 @@ namespace Rpg.Runtime
         private const float NarrowPortraitReferenceWidth = 1280f;
         private const float NarrowPortraitModalWidth = 1220f;
         private const float NarrowPortraitMaxModalHeight = 2800f;
+        // A stacked caption loses its rendered line box at the shorter end of portrait.
+        private const float MinStackedTabModalHeight = 2400f;
         private const float NarrowPortraitModalHeightFraction = 0.90f;
         private const float NarrowPortraitRowsAnchorMinY = 0.025f;
         private const float NarrowPortraitRowsAnchorMaxY = 0.695f;
@@ -45,6 +47,8 @@ namespace Rpg.Runtime
         private readonly Text _cachesTabText;
         private readonly Button _shortcutsTabButton;
         private readonly Text _shortcutsTabText;
+        private readonly Text _cachesTabCount;
+        private readonly Text _shortcutsTabCount;
         private readonly Button _incompleteFilterButton;
         private readonly Text _incompleteFilterText;
         private readonly Font _font;
@@ -58,6 +62,7 @@ namespace Rpg.Runtime
         private string _nearestIncompleteId = string.Empty;
         private float _nearestIncompleteDistanceTiles;
         private string _nearestIncompleteLabelZh = string.Empty;
+        private string _fullHeaderText = string.Empty;
         private bool _isNarrowPortraitLayout;
         private bool _visible;
         private bool _disposed;
@@ -76,7 +81,7 @@ namespace Rpg.Runtime
         public string NearestIncompleteId => _nearestIncompleteId;
         public float NearestIncompleteDistanceTiles => _nearestIncompleteDistanceTiles;
         public string NearestIncompleteLabelZh => _nearestIncompleteLabelZh;
-        public string HeaderText => _headerText != null ? _headerText.text : string.Empty;
+        public string HeaderText => _fullHeaderText;
         public string SummaryText => _summaryText != null ? _summaryText.text : string.Empty;
 
         public RpgMapCacheAndShortcutHudPanel(
@@ -145,6 +150,8 @@ namespace Rpg.Runtime
                     Refresh();
                 });
             _shortcutsTabText = _shortcutsTabButton.GetComponentInChildren<Text>();
+            _cachesTabCount = CreateTabCount(_cachesTabButton.transform, _font);
+            _shortcutsTabCount = CreateTabCount(_shortcutsTabButton.transform, _font);
 
             _incompleteFilterButton = CreateActionButton(
                 modal.transform, "IncompleteFilter",
@@ -208,14 +215,9 @@ namespace Rpg.Runtime
                 SetAnchors(_cachesTabButton.GetComponent<RectTransform>(), new Vector2(0.04f, 0.840f), new Vector2(0.49f, 0.895f));
                 SetAnchors(_shortcutsTabButton.GetComponent<RectTransform>(), new Vector2(0.51f, 0.840f), new Vector2(0.96f, 0.895f));
                 SetAnchors(_incompleteFilterButton.GetComponent<RectTransform>(), new Vector2(0.04f, 0.775f), new Vector2(0.96f, 0.830f));
-                if (_cachesTabText != null)
-                {
-                    _cachesTabText.fontSize = 42;
-                }
-                if (_shortcutsTabText != null)
-                {
-                    _shortcutsTabText.fontSize = 42;
-                }
+                bool inlineTabCounts = _modalRect.sizeDelta.y < MinStackedTabModalHeight;
+                ApplyTabCaptionLayout(_cachesTabText, _cachesTabCount, true, inlineTabCounts);
+                ApplyTabCaptionLayout(_shortcutsTabText, _shortcutsTabCount, true, inlineTabCounts);
                 if (_incompleteFilterText != null)
                 {
                     _incompleteFilterText.fontSize = 40;
@@ -238,14 +240,8 @@ namespace Rpg.Runtime
                 SetAnchors(_cachesTabButton.GetComponent<RectTransform>(), new Vector2(0.04f, 0.80f), new Vector2(0.34f, 0.88f));
                 SetAnchors(_shortcutsTabButton.GetComponent<RectTransform>(), new Vector2(0.35f, 0.80f), new Vector2(0.65f, 0.88f));
                 SetAnchors(_incompleteFilterButton.GetComponent<RectTransform>(), new Vector2(0.66f, 0.80f), new Vector2(0.96f, 0.88f));
-                if (_cachesTabText != null)
-                {
-                    _cachesTabText.fontSize = 16;
-                }
-                if (_shortcutsTabText != null)
-                {
-                    _shortcutsTabText.fontSize = 16;
-                }
+                ApplyTabCaptionLayout(_cachesTabText, _cachesTabCount, false);
+                ApplyTabCaptionLayout(_shortcutsTabText, _shortcutsTabCount, false);
                 if (_incompleteFilterText != null)
                 {
                     _incompleteFilterText.fontSize = 16;
@@ -358,8 +354,13 @@ namespace Rpg.Runtime
             _unlockedShortcutCount = _lastProgressSummary.UnlockedShortcutCount;
             _remainingCacheSaltSilver = _lastProgressSummary.RemainingCacheSaltSilver;
 
-            _headerText.text = string.Format(RpgUiLocalization.Get("map.cache.header", ZhLocale),
+            _fullHeaderText = string.Format(RpgUiLocalization.Get("map.cache.header", ZhLocale),
                 mapNameZh, _lootedCacheCount, caches.Count, _unlockedShortcutCount, shortcuts.Count);
+            // On a phone, put each progress count on the tab it describes. This
+            // avoids an orphan ratio after the already long localized heading.
+            _headerText.text = _isNarrowPortraitLayout ? mapNameZh : _fullHeaderText;
+            _cachesTabCount.text = FormattableString.Invariant($"{_lootedCacheCount}/{caches.Count}");
+            _shortcutsTabCount.text = FormattableString.Invariant($"{_unlockedShortcutCount}/{shortcuts.Count}");
 
             int clampsOwned = facade.BountyAndSupply.GetOwnedSupplyCount("iron_clamps");
             _summaryText.text = string.Format(RpgUiLocalization.Get("map.cache.status", ZhLocale),
@@ -677,6 +678,32 @@ namespace Rpg.Runtime
             text.alignment = alignment;
             text.color = color;
             return text;
+        }
+
+        private static Text CreateTabCount(Transform tab, Font font)
+        {
+            Text count = CreateText(tab, "CountLabel",
+                new Vector2(0.03f, 0.04f), new Vector2(0.97f, 0.46f),
+                font, 34, TextAnchor.MiddleCenter, new Color(0.96f, 0.88f, 0.60f, 1f));
+            count.raycastTarget = false;
+            count.horizontalOverflow = HorizontalWrapMode.Overflow;
+            count.gameObject.SetActive(false);
+            return count;
+        }
+
+        private static void ApplyTabCaptionLayout(Text caption, Text count, bool portrait, bool inline = false)
+        {
+            if (caption != null)
+            {
+                caption.fontSize = portrait ? 42 : 16;
+                SetAnchors(caption.rectTransform,
+                    !portrait ? Vector2.zero : inline ? new Vector2(0.03f, 0.05f) : new Vector2(0.03f, 0.48f),
+                    !portrait ? Vector2.one : inline ? new Vector2(0.70f, 0.95f) : new Vector2(0.97f, 0.97f));
+            }
+            SetAnchors(count.rectTransform,
+                inline ? new Vector2(0.73f, 0.05f) : new Vector2(0.03f, 0.04f),
+                inline ? new Vector2(0.97f, 0.95f) : new Vector2(0.97f, 0.46f));
+            count.gameObject.SetActive(portrait);
         }
 
         private static Button CreateActionButton(

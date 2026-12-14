@@ -220,8 +220,9 @@ namespace Rpg.Runtime
                 heading.rectTransform.sizeDelta = new Vector2(842f, 56f);
                 SetType(heading, openingExchangePending ? 39 : 32);
 
-                summary.rectTransform.anchoredPosition = new Vector2(0f, 198f);
-                summary.rectTransform.sizeDelta = new Vector2(842f, 412f);
+                bool openingWithNotice = openingExchangePending && showSecondWorldNotice;
+                summary.rectTransform.anchoredPosition = new Vector2(0f, openingWithNotice ? 16f : 198f);
+                summary.rectTransform.sizeDelta = new Vector2(842f, openingWithNotice ? 770f : 412f);
                 SetType(summary, openingExchangePending ? 36 : 26);
 
                 ApplyButtonGeometry(hanQiaoButton, hanQiaoLabel, new Vector2(0f, -58f), new Vector2(842f, 72f), 27);
@@ -243,8 +244,9 @@ namespace Rpg.Runtime
             heading.rectTransform.sizeDelta = new Vector2(842f, 28f);
             SetType(heading, 19);
 
-            summary.rectTransform.anchoredPosition = new Vector2(0f, 44f);
-            summary.rectTransform.sizeDelta = new Vector2(842f, 150f);
+            bool openingNoticeOnDesktop = openingExchangePending && showSecondWorldNotice;
+            summary.rectTransform.anchoredPosition = new Vector2(0f, openingNoticeOnDesktop ? 0f : 44f);
+            summary.rectTransform.sizeDelta = new Vector2(842f, openingNoticeOnDesktop ? 244f : 150f);
             SetType(summary, 15);
 
             ApplyButtonGeometry(hanQiaoButton, hanQiaoLabel, new Vector2(-216f, -60f), new Vector2(414f, 34f), 14);
@@ -286,9 +288,15 @@ namespace Rpg.Runtime
                 qiQueLabel.font = reconcileLabel.font = settleLabel.font = openingContinueLabel.font = font;
 
             heading.text = Copy("m09.berth_table.heading", zh);
+            string secondWorldNotice = showSecondWorldNotice
+                ? Copy("m09.berth_table.second_world_notice", zh)
+                : string.Empty;
             if (openingExchangePending)
             {
-                summary.text = Copy("m09.berth_table.opening_exchange", zh);
+                // The host records this notice on successful open. Show it
+                // even if the player closes the panel without pressing Continue.
+                summary.text = Copy("m09.berth_table.opening_exchange", zh) +
+                    (showSecondWorldNotice ? "\n\n" + secondWorldNotice : string.Empty);
                 openingContinueLabel.text = Copy("m09.berth_table.opening_continue", zh);
                 openingContinueButton.gameObject.SetActive(true);
                 openingContinueButton.interactable = !settling && !session.IsSettled;
@@ -313,9 +321,6 @@ namespace Rpg.Runtime
             string tableLine = session.CurrentShortfall > 0
                 ? string.Format(Copy("m09.berth_table.table.short", zh), session.CurrentShortfall)
                 : Copy("m09.berth_table.table.full", zh);
-            string secondWorldNotice = showSecondWorldNotice
-                ? Copy("m09.berth_table.second_world_notice", zh)
-                : string.Empty;
             // Both conversations may occur in either order. Never let
             // reconciliation hide the actual price of Qi Que's cargo deal,
             // or either conversation hide the remaining names.
@@ -434,13 +439,8 @@ namespace Rpg.Runtime
                 return;
 
             openingExchangePending = false;
-            if (portraitLayout)
-            {
-                // Use the original table typography once its choices appear,
-                // even if the device never changed shape during the exchange.
-                SetType(heading, 32);
-                SetType(summary, 26);
-            }
+            // Restore the original typography and geometry once choices appear.
+            ApplyLayoutGeometry();
             Action read = onOpeningExchangeRead;
             onOpeningExchangeRead = null;
             read?.Invoke();

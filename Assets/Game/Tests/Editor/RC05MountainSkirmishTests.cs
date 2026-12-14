@@ -202,13 +202,36 @@ namespace Rpg.Tests.Editor
             while (runner.Phase == RpgSkirmishPhase.Fighting && director.State.Round - startRound < maxRounds)
             {
                 double deadline = EditorApplication.timeSinceStartup + 30;
-                while (runner.Phase == RpgSkirmishPhase.Fighting && director.ChoosingAlly < 0 &&
-                       EditorApplication.timeSinceStartup < deadline)
+                bool TryReadReadyCommand(out int nextAlly, out RpgSkirmishCommand nextCommand, out string details)
+                {
+                    nextAlly = director.ChoosingAlly;
+                    nextCommand = default;
+                    if (nextAlly < 0)
+                    {
+                        details = "ORK has not asked an ally for a command";
+                        return false;
+                    }
+
+                    nextCommand = line(director.Rules, director.State, nextAlly);
+                    details = $"ally {nextAlly}, expected {nextCommand}";
+                    if (viaUi == null)
+                        return true;
+
+                    int slot = nextCommand.Kind == RpgSkirmishCommandKind.Strike ? 0 : 1;
+                    Button button = viaUi.Commands[slot];
+                    bool active = button.IsActive();
+                    bool interactable = button.IsInteractable();
+                    details += $", {button.name}: active={active}, interactable={interactable}";
+                    return active && interactable;
+                }
+
+                while (runner.Phase == RpgSkirmishPhase.Fighting &&
+                       EditorApplication.timeSinceStartup < deadline &&
+                       !TryReadReadyCommand(out _, out _, out _))
                     yield return null;
                 if (runner.Phase != RpgSkirmishPhase.Fighting) break;
-                int ally = director.ChoosingAlly;
-                Assert.That(ally, Is.GreaterThanOrEqualTo(0), "ORK never asked the party for a command in " + director.State);
-                RpgSkirmishCommand command = line(director.Rules, director.State, ally);
+                Assert.That(TryReadReadyCommand(out int ally, out RpgSkirmishCommand command, out string context),
+                    Is.True, $"Timed out waiting for the live command ({context}) in {director.State}.");
                 if (viaUi == null)
                     Assert.That(director.TryCommit(ally, command), Is.True, $"ORK refused {command} for ally {ally}");
                 else
