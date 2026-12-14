@@ -11078,6 +11078,82 @@ MonoBehaviour:
     m_Localized: "后台门今天关着。"
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955270104
+    m_Localized: "接纳处窗口"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270105
+    m_Localized: "晾网架边的棚屋"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270106
+    m_Localized: "窗口后面没人。告示上写着：接纳处，伊蕾。她这会儿在长凳那边。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270107
+    m_Localized: "伊蕾在窗口里整理表格，抬头看了你一眼：“明天再来。”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270108
+    m_Localized: "窗口今天不办这一件。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270109
+    m_Localized: "郑沅那一行已经办过了。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270110
+    m_Localized: "伊蕾把记录合上，压在那杯冷茶底下。\n伊蕾：“明天再来。”\n他扶着老妇人往东走，往晾网架那边去了。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270111
+    m_Localized: "改日再来"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270112
+    m_Localized: "第二天，接纳处。伊蕾坐着，老妇人坐着，石棱站着。\n伊蕾面前摆着三张空白的表，一张一张排开。\n伊蕾：“先说清楚，这张通行文书得我签。是查债籍，还是给临时通行，条件我都写在这里。两个人愿不愿作一家，也得他们自己开口。”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270113
+    m_Localized: "棚屋的门关着。屋檐下的瓦深一块浅一块。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270114
+    m_Localized: "天黑以后，棚屋里亮着一盏小灯。屋顶的瓦深一块浅一块，补了不止一次。老妇人已经睡下了。\n男人站在屋檐下，没有看你。\n男人：“您是来拆我的吧。”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270115
+    m_Localized: "“屋顶是你修的？”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270116
+    m_Localized: "“她知道吗？”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270117
+    m_Localized: "石棱：“石棱。我叫石棱。瑟兰人和晏国人生的，欠着一笔永远还不完的债。我在矿营听说名册上有人名字还在、人却不在，就借了郑沅的名字，想换一条出路。我没想到老妇人还在。”\n他抬头看了一眼屋顶。\n石棱：“屋顶我修了三次。她说瓦是他小时候最爱爬的。她一说，我就去修。”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270118
+    m_Localized: "他停了一会儿，声音低下去。\n石棱：“她第一眼就知道我不是。”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270119
+    m_Localized: "“她为什么不说？”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270120
+    m_Localized: "石棱：“我也问过她。她说，‘我儿子没有这么温柔。’”\n他没有再往下说。屋里的灯晃了一下，老妇人在里头翻了个身。\n石棱：“十二年没有人叫过她一声娘。”\n他就那么站着，不求你，也不赶你走。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270121
+    m_Localized: "“先走了。”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270122
+    m_Localized: "屋里的灯已经灭了。屋檐下那片瓦深一块浅一块，他还守在那儿。"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

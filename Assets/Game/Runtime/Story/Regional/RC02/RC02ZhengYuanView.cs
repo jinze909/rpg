@@ -10,7 +10,7 @@ namespace Rpg.Runtime
     /// three-way intake decision, and the companionship-driven adoption naming
     /// moment with retry-safe Makinom persistence and ZH/EN localization.
     /// </summary>
-    public sealed class RC02ZhengYuanView : IDisposable
+    public sealed class RC02ZhengYuanView : IDisposable, IRpgCampaignStopView
     {
         private readonly GameObject canvasObject;
         private readonly RectTransform panel;
@@ -33,6 +33,11 @@ namespace Rpg.Runtime
         private RC02IntakeChecks lastCheck = RC02IntakeChecks.None;
         private RC02AdoptionCompanionship? lastAttempt;
         private bool adoptionRetry;
+        // On a walkable place the night at the shack is played in the world:
+        // the window sends the pair home ("come back tomorrow") and a failed
+        // naming ends the sitting for another day (no fact is written).
+        private readonly Action leaveForNow;
+        private readonly bool openedAtDesk;
 
         public RC02ZhengYuanSession Session => session;
         public RectTransform Panel => panel;
@@ -51,19 +56,36 @@ namespace Rpg.Runtime
         public Button SpeakForHerButton => choiceButtons[1];
         public Button ConfirmAdoptionButton => choiceButtons[0];
         public bool IsDisposed => disposed || CanvasDestroyed();
+        /// <summary>Goes on after the window sends them home, or comes back another day.</summary>
+        public Button LeaveForNowButton => choiceButtons[session.Stage == RC02Stage.RoofConfession ? 0 : 2];
 
         public RC02ZhengYuanView(
             Transform parent,
             RC02ZhengYuanSession session,
             Func<bool> shiLengWillingForAdoption,
             Action<RC02Resolution> onResolutionSubmitted)
+            : this(parent, session, shiLengWillingForAdoption, onResolutionSubmitted, null)
         {
+        }
+
+        /// <param name="leaveForNow">Non-null on a walkable place: the roof is
+        /// visited in the world, so the sitting ends at "come back tomorrow" and
+        /// after a naming that did not happen; nothing is written.</param>
+        public RC02ZhengYuanView(
+            Transform parent,
+            RC02ZhengYuanSession session,
+            Func<bool> shiLengWillingForAdoption,
+            Action<RC02Resolution> onResolutionSubmitted,
+            Action leaveForNow)
+        {
+            this.leaveForNow = leaveForNow;
             if (parent == null) throw new ArgumentNullException(nameof(parent));
             this.session = session ?? throw new ArgumentNullException(nameof(session));
             this.shiLengWillingForAdoption = shiLengWillingForAdoption ??
                 throw new ArgumentNullException(nameof(shiLengWillingForAdoption));
             this.onResolutionSubmitted = onResolutionSubmitted ??
                 throw new ArgumentNullException(nameof(onResolutionSubmitted));
+            openedAtDesk = session.Stage == RC02Stage.DeskDecision;
 
             canvasObject = RpgUiTheme.CreateScreenCanvas(parent, "RC02 zheng yuan canvas", 146).gameObject;
 
@@ -218,8 +240,17 @@ namespace Rpg.Runtime
                     break;
 
                 case RC02Stage.RoofConfession:
+                    string lastScene = lastCheck != RC02IntakeChecks.None ? CheckScene(lastCheck, zh) + "\n" : string.Empty;
+                    if (leaveForNow != null)
+                    {
+                        heading.text = Copy("rc02.zheng_yuan.title.intake", zh);
+                        body.text = lastScene + Copy("rc02.zheng_yuan.intake.tomorrow", zh);
+                        ShowChoice(0, Copy("m10.jingwan.close", zh));
+                        FocusFirstInteractable();
+                        break;
+                    }
                     heading.text = Copy("rc02.zheng_yuan.title.shack", zh);
-                    body.text = (lastCheck != RC02IntakeChecks.None ? CheckScene(lastCheck, zh) + "\n" : string.Empty) + Copy("rc02.zheng_yuan.shack.body", zh);
+                    body.text = lastScene + Copy("rc02.zheng_yuan.shack.body", zh);
                     ShowChoice(0, Copy("rc02.zheng_yuan.choice.who", zh));
                     FocusFirstInteractable();
                     break;
@@ -236,11 +267,13 @@ namespace Rpg.Runtime
                     }
                     else
                     {
-                        body.text = Copy("rc02.zheng_yuan.desk.who", zh);
+                        body.text = Copy(openedAtDesk ? "rc02.zheng_yuan.desk.intro" : "rc02.zheng_yuan.desk.who", zh);
                     }
                     ShowChoice(0, RpgChoiceConsequences.Label(Copy("rc02.zheng_yuan.choice.expose", zh), Copy("rc02.zheng_yuan.choice.expose_cost", zh), zh), !submitting);
                     ShowChoice(1, RpgChoiceConsequences.Label(Copy("rc02.zheng_yuan.choice.exception", zh), Copy("rc02.zheng_yuan.choice.exception_cost", zh), zh), !submitting);
-                    ShowChoice(2, Copy("rc02.zheng_yuan.choice.adopt", zh), !submitting);
+                    ShowChoice(2, AnotherDay
+                        ? Copy("rc02.zheng_yuan.choice.another_day", zh)
+                        : Copy("rc02.zheng_yuan.choice.adopt", zh), !submitting);
                     if (!submitting) FocusFirstInteractable();
                     break;
 
@@ -288,6 +321,9 @@ namespace Rpg.Runtime
             if (pager != null)
                 pager.Sync();
         }
+
+        // After a naming that did not happen, the adoption is for another day.
+        private bool AnotherDay => leaveForNow != null && lastAttempt.HasValue;
 
         private static string CheckScene(RC02IntakeChecks check, bool zh)
         {
@@ -359,11 +395,21 @@ namespace Rpg.Runtime
                     break;
 
                 case RC02Stage.RoofConfession:
+                    if (index == 0 && leaveForNow != null)
+                    {
+                        leaveForNow();
+                        return;
+                    }
                     if (index == 0 && session.TryHearRoofConfession()) Refresh();
                     break;
 
                 case RC02Stage.DeskDecision:
                     if (submitting) return;
+                    if (index == 2 && AnotherDay)
+                    {
+                        leaveForNow();
+                        return;
+                    }
                     if (index == 2)
                     {
                         if (session.TryBeginAdoptionNegotiation())

@@ -11079,6 +11079,82 @@ MonoBehaviour:
     m_Key: st01.jingwan.closed
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955270104
+    m_Key: rc02.jingwan.stop.window
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270105
+    m_Key: rc02.jingwan.stop.shack
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270106
+    m_Key: rc02.jingwan.window.empty
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270107
+    m_Key: rc02.jingwan.window.tomorrow
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270108
+    m_Key: rc02.jingwan.window.closed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270109
+    m_Key: rc02.jingwan.settled
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270110
+    m_Key: rc02.zheng_yuan.intake.tomorrow
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270111
+    m_Key: rc02.zheng_yuan.choice.another_day
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270112
+    m_Key: rc02.zheng_yuan.desk.intro
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270113
+    m_Key: rc02.jingwan.shack.shut
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270114
+    m_Key: rc02.jingwan.shack.night
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270115
+    m_Key: rc02.jingwan.shack.ask_roof
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270116
+    m_Key: rc02.jingwan.shack.ask_knows
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270117
+    m_Key: rc02.jingwan.shack.confession
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270118
+    m_Key: rc02.jingwan.shack.after
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270119
+    m_Key: rc02.jingwan.shack.ask_why
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270120
+    m_Key: rc02.jingwan.shack.why
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270121
+    m_Key: rc02.jingwan.shack.go
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270122
+    m_Key: rc02.jingwan.shack.quiet
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

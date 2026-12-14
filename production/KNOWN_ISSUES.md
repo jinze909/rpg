@@ -132,9 +132,9 @@
 - ② 白苇渡口。[PR #2541](https://github.com/jinze909/rpg/pull/2541) 合入 [`dba6fc29`](https://github.com/jinze909/rpg/commit/dba6fc295eb7c553bbd3e73fedd67973b530ac66)，候选 `a322d35d` 的 [Unity ORK P0](https://github.com/jinze909/rpg/actions/runs/49022388078) 通过。玩家到蓝棚前可尝葱油饼，调查、决定名册、读完告别后回原地，再回主线。PlayMode 核对案件只写 RC-01 六键各一次，离图单独写落脚点，重返不重复接案。对话背景按实际视口等比裁切，核对渡口、初遇和告别三帧。
 - ② 白苇戏班后台（ST-01 第一次相遇）。已改为 M02 之后经戏单进入，M08 之后的西路不再有后门入口（见 ST01-WINDOW-001）。原 M08 窗口版本（[PR #2671](https://github.com/jinze909/rpg/pull/2671) 合入）：候选分支 `codex/pending/st01-white-reed-backstage`（基线 dev `641f0321`）：白苇平原、渡口以东，戏台旁开了 2×2 的后门凹口，站进去才出现“溜进戏班后台”。按场景稿一节走完翻纸篓、排练本、账册，问柳蔓和柳翎，选择摊开谈或假绑架，再在侧幕救场；柳翎救场之后才经 Makinom 写入 ST-01 脱身方式两键（选择键在前、确认标记最后），选择之前可随时离开且不写任何事实。告别页只留“回到白苇平原”，回到原地。`CampaignMapTests.WhiteReedBackstageWritesOnlyDepartureAndReturnsThroughTheMap` 与 `ST01WhiteReedBackstageViewTests` 覆盖；静态名单移除 `ST01WhiteReedBackstageHost`、`ST01WhiteReedBackstageSession` 两项。Unity ORK P0 尚未运行，以候选 PR 的同 SHA 结果为准。镜湾第二次相遇仍不可达，见 [ST01-WINDOW-001](#st01-window-001--st-01-第一次相遇的时段与镜湾入口2026-12-13-更新)。
 - 防回归。`tools/refactor/reachability.py --check tools/refactor/unreachable_allowlist.txt` 与 `tools/refactor/test_reachability.py`（`Repo rules` 工作流的工具测试会运行）把最初的 272 项列为只减不增的名单：新增不可达的运行时文件或类型会失败，接线后仍留在名单上的条目也会失败。分析按名字匹配（注释不算，字符串字面量算），宁可漏报，不误报；通过反射按拼接字符串找类型的情况检测不到，目前运行时代码没有这种用法。
-- 逐条入口核对（2026-12-13，按运行时调用链核对，不看静态可达）。运行时只有两处打开地区故事或名册案：`ReturnCampaignJourney`（M08 告示后到 M09 登桌前的西路，只绑定 RC-01 渡口）和 `ReturnWhiteReedDetour`（M02→M03 的戏单，只绑定 ST-01 后门）。`ReturnCampaignEntryHost.TryOpenRegionalStory` / `TryOpenRosterCase` 在运行时没有调用方，M10–M16 也因为终章委托缺失而打不开（见 ST01-WINDOW-001）。逐条情况：RC-01 可玩（M08–M09 西路）；ST-01 白苇可玩（M02 之后）；ST-01 镜湾、ST-05（镜湾院落）没有入口，前提是第三幕的镜湾；ST-02（芦汀镇）、ST-03 与 ST-04（钟岭）按大纲属于 M02 窗口，但地图上没有这些地点；ST-06（桥西镇木工铺，M07 回航且陶霁在舵边后开放）没有地点；RC-02（镜湾接纳处）没有入口，前提同样是镜湾；RC-03（赤盐群岛）、RC-04（外海礁区）没有海上出发入口；RC-05（白苇与钟岭交界）可以接在西路西端，战斗部分由“更多真实战斗”线程实现。
+- 逐条入口核对（2026-12-13，按运行时调用链核对，不看静态可达）。运行时只有两处打开地区故事或名册案：`ReturnCampaignJourney`（M08 告示后到 M09 登桌前的西路，只绑定 RC-01 渡口）和 `ReturnWhiteReedDetour`（M02→M03 的戏单，只绑定 ST-01 后门）。`ReturnCampaignEntryHost.TryOpenRegionalStory` / `TryOpenRosterCase` 在运行时没有调用方，M10–M16 也因为终章委托缺失而打不开（见 ST01-WINDOW-001）。逐条情况：RC-01 可玩（M08–M09 西路）；ST-01 白苇可玩（M02 之后）；ST-01 镜湾、ST-05（镜湾院落）没有入口，前提是第三幕的镜湾；ST-02（芦汀镇）、ST-03 与 ST-04（钟岭）按大纲属于 M02 窗口，但地图上没有这些地点；ST-06（桥西镇木工铺，M07 回航且陶霁在舵边后开放）没有地点；RC-02（镜湾接纳处）2026-12-14 接到 M10 码头（见 RC02-JINGWAN-001）；RC-03（赤盐群岛）、RC-04（外海礁区）没有海上出发入口；RC-05（白苇与钟岭交界）可以接在西路西端，战斗部分由“更多真实战斗”线程实现。
 - ① 第三幕 M10 镜湾（2026-12-13）。候选分支 `codex/pending/m10-jingwan-arrival`：M09 登桌之后不再直接落到名册和退出，而是白天走临潮码头（`M10JingwanArrival`，由 `M06MineCampSceneHost` 构造，并给 `ReturnCampaignEntryHost` 传入真实的 `ReturnFinaleFlowContext`）。渡口告示栏打开原有 M10 第三则告示（`AtLinchaoFerry` 只在停在告示栏时为真）；读完后码头台阶出现去镜湾的渡船和截止卡（“上船，去镜湾”／“还有事要办”，没有计时）；姜婶院门照旧通往名册和西路。上船后过海卡片，再进占位的镜湾码头（`RpgJingwanQuayPlace`，沿用临潮图集）：登记台拦下蕊亚，伊蕾的长凳三选一对名字（错了重来、不扣东西，对上只在内存里为真），商会大厅门口打开原有 `M10AssemblyView`（`AtJingwanAssembly`）；可选的点心铺有祁雀一句话；“坐渡船回临潮”（或离开站点时按交互键）回到码头台阶。整段只写 M10 告示两键；会盟本身照旧由 M10 会话提交。`M10JingwanArrivalTests` 覆盖（四个 EditMode 和一个带截图的 PlayMode），Unity ORK P0 以同 SHA 结果为准。
-- 第三幕仍未接通的部分。M11（回澜关）到 M16 的场景委托仍是默认值，M10 会盟提交后回到名册，第三幕停在这里。镜湾码头还没有接纳处（RC-02）和院落（ST-05）的站点；戏院（ST-01 第二次相遇）已接上，见 ST01-WINDOW-001。
+- 第三幕仍未接通的部分。M11（回澜关）到 M16 的场景委托仍是默认值，M10 会盟提交后回到名册，第三幕停在这里。镜湾码头还没有院落（ST-05）的站点；戏院（ST-01 第二次相遇）见 ST01-WINDOW-001，接纳处（RC-02）见 RC02-JINGWAN-001。
 - 待验证。西路入口只覆盖第一则告示之后、M09 登桌之前。其他区域、角色线、后续主线和特效仍需逐条检查实际入口。静态可达性与自动往返无法证明地图好玩，也无法判断这段路是否打断主线节奏。
 
 ## M07-VOYAGE-001 · M07 回航一节已实现，续玩与 M08 入口已接上，几处剧本出入待办（2026-12-13 更新）
@@ -235,7 +235,15 @@
 - 与场景裁决的出入。① 过海卡没有复用 `m10.assembly.north.body`，改用一段短文案（`m10.crossing.body`）：会盟面板第一页本来就是那段北上文字，复用会让玩家连读两遍。② 会盟面板读到“三份记录”时，仍有它自己的“对账”按钮；长凳已经对过一次，面板这一步现在和长凳内容重复。③ 过海卡停在临潮码头画面上，没有海上画面。④ 名册门在 M09 之后只能翻看名册，不再有“出发”（`ReturnCampaignJourney` 只在 M08–M09 提供）；提示文案已按此写。
 - 占位美术（`PLACEHOLDER`、`ART_REVIEW_REQUIRED`）。码头格子、建筑和船都借临潮图集；书记员、蕊亚、伊蕾、祁雀借用现有 NPC 精灵（修船匠、瑟兰送信人、纪念日老妇、祁雀）。
 - 未验证的体验假设。没有计时的截止卡能不能让人感到“会盟一开就来不及”？长凳三选一，玩家能不能从“一个音一个音念了一遍”和“全家人”推出答案，还是只会挨个试？只列站点的占位码头有没有镜湾的地方感？点心铺会不会有人去？这几点自动化都证明不了。
-- 后续。接纳处（RC-02）、院落（ST-05）接到码头上；M11 起的场景委托。戏院已接（见 ST01-WINDOW-001）。
+- 后续。院落（ST-05）接到码头上；M11 起的场景委托。戏院已接（见 ST01-WINDOW-001），接纳处已接（见 RC02-JINGWAN-001）。
+
+## RC02-JINGWAN-001 · RC-02 接纳处接到镜湾码头，几处偏离与未验证（2026-12-14）
+
+- 状态。候选分支 `codex/pending/rc02-jingwan-intake`（基于戏院分支）：`RC02JingwanIntakeVisit` 由 `M10JingwanArrival` 构造。按 creative-director 裁决：伊蕾在长凳对上名字后回到接纳处窗口 (20,19)（之前窗口没人）；石棱托着老妇人站在窗口外。窗口打开原有 `RC02ZhengYuanView`，三项核验后“明天再来”，两人往东走到晾网架边的棚屋 (42,14)；在棚屋问三个问题之一都会引出“我叫石棱”，再问“她为什么不说？”才让石棱愿意（`shiLengWillingForAdoption`），“先走了”则不愿意。回窗口后从桌前三选一开始；收养时“等她”且他愿意才叫出“石棱”并可登记；没叫成就“改日再来”关掉窗口，不写任何事实。只有结案时写 RC-02 自己的键。`RC02JingwanIntakeVisitTests`（三个 EditMode）与 `M10JingwanArrivalTests.JingwanIntakeWindowShackAndAdoptionCapturesGameView`（PlayMode，新增 `m10-rc02-*` 七帧）覆盖；Unity ORK P0 以同 SHA 结果为准。
+- 偏离裁决。① 棚屋“第二次来访”的〔新〕台词没有用：问完身份后再来，棚屋直接给“她为什么不说？／先走了”，问了就愿意，两次来访合成一次也行。② `RC02ZhengYuanView` 新增“改日再来”与“明天再来”两个出口和桌前开场（剧本 四 的开头），只在码头上传入出口时生效；名册入口的旧流程不变。③ 真郑沅（第五、六节）不在码头上演；`realZhengYuanFound` 读 RC-05 已核验的事实，只换叫名一幕里的一句话。
+- 暂定（未入 BASELINE）。先在大厅提交会盟，码头释放，本次 RC-02 错过、不写、不补全；大厅门卡没有提醒。
+- 占位美术。没有坡、没有夜景，棚屋用晾网架和陶罐代替；石棱借用老兵立绘、老妇人借用姜婶立绘，伊蕾窗口与长凳两处是同一张图（不同时出现）。
+- 自动化证明不了。从窗口走到棚屋读起来是“那天晚上，在他的屋檐下”还是跑腿（光照不变）；玩家会不会在提交会盟前找到接纳处（方向提示只写 M10 目标）；“先走了”之后被推回纸的玩家能不能明白原因，还是觉得撞上了隐藏门槛。
 
 ## L10N-ZH-ONLY-001 · 地图面板文案进表后仍只显示中文，新英文未审（2026-12-13）
 
