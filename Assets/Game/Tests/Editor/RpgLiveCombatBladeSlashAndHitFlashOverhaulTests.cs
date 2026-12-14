@@ -226,5 +226,32 @@ namespace Rpg.Tests.Editor
                 }
             }
         }
+
+        [Test]
+        public void SelectWorldBattleBridge_SkipsStorySkirmishBridgesAndReturnsSceneBridge()
+        {
+            var storyHost = new GameObject("StorySkirmishBridgeHost");
+            var worldHost = new GameObject("WorldBattleBridgeHost");
+            try
+            {
+                storyHost.SetActive(false);
+                worldHost.SetActive(false);
+                var storyBridge = storyHost.AddComponent<RpgStoryBattleBridge>();
+                var worldBridge = worldHost.AddComponent<OrkPartyBridge>();
+
+                Assert.That(RpgLiveCombatBladeSlashAndHitFlashOverhaul.SelectWorldBattleBridge(null), Is.Null);
+                Assert.That(RpgLiveCombatBladeSlashAndHitFlashOverhaul.SelectWorldBattleBridge(
+                    new OrkPartyBridge[] { storyBridge }), Is.Null);
+                Assert.That(RpgLiveCombatBladeSlashAndHitFlashOverhaul.SelectWorldBattleBridge(
+                    new OrkPartyBridge[] { storyBridge, worldBridge }), Is.SameAs(worldBridge));
+                Assert.That(RpgLiveCombatBladeSlashAndHitFlashOverhaul.SelectWorldBattleBridge(
+                    new OrkPartyBridge[] { null, storyBridge, worldBridge }), Is.SameAs(worldBridge));
+            }
+            finally
+            {
+                Object.DestroyImmediate(storyHost);
+                Object.DestroyImmediate(worldHost);
+            }
+        }
     }
 }

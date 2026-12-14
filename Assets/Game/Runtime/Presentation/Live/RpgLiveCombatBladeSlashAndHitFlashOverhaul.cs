@@ -58,9 +58,33 @@ namespace Rpg.Runtime
             instance = host.AddComponent<RpgLiveCombatBladeSlashAndHitFlashOverhaul>();
         }
 
+        /// <summary>
+        /// Picks a scene world <see cref="OrkPartyBridge"/> while skipping
+        /// panel-only <see cref="RpgStoryBattleBridge"/> instances spawned for
+        /// story skirmishes.
+        /// </summary>
+        public static OrkPartyBridge SelectWorldBattleBridge(OrkPartyBridge[] candidates)
+        {
+            if (candidates == null)
+                return null;
+            for (int i = 0; i < candidates.Length; i++)
+            {
+                OrkPartyBridge candidate = candidates[i];
+                if (candidate != null && !(candidate is RpgStoryBattleBridge))
+                    return candidate;
+            }
+            return null;
+        }
+
+        public static OrkPartyBridge FindWorldBattleBridge()
+        {
+            return SelectWorldBattleBridge(
+                FindObjectsByType<OrkPartyBridge>(FindObjectsInactive.Exclude, FindObjectsSortMode.None));
+        }
+
         private void Update()
         {
-            OrkPartyBridge bridge = FindFirstObjectByType<OrkPartyBridge>();
+            OrkPartyBridge bridge = FindWorldBattleBridge();
             // Role encounters produce effects from resolved actions, not localized HUD text.
             if (bridge == null || !bridge.BattleInProgress || RpgBattleActivity.HasResolvedActionPresenter)
             {
