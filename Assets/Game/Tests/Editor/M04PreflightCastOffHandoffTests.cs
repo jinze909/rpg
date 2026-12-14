@@ -18,6 +18,20 @@ namespace Rpg.Tests.Editor
 {
     public sealed class M04PreflightCastOffHandoffTests
     {
+        [Test]
+        public void WharfActionHintNeverAdvertisesAnUnboundDevice()
+        {
+            const string inspect = "Check the ledger";
+            Assert.That(M04DockVerification.FormatWharfInteractionHint("E", "A", inspect),
+                Is.EqualTo("E / A    " + inspect));
+            Assert.That(M04DockVerification.FormatWharfInteractionHint("K", string.Empty, inspect),
+                Is.EqualTo("K    " + inspect));
+            Assert.That(M04DockVerification.FormatWharfInteractionHint(string.Empty, "Y", inspect),
+                Is.EqualTo("Y    " + inspect));
+            Assert.That(M04DockVerification.FormatWharfInteractionHint(string.Empty, string.Empty, inspect),
+                Is.EqualTo(inspect));
+        }
+
         private static Func<string, int> Reader(Dictionary<string, int> data)
         {
             return key => data.TryGetValue(key, out int value) ? value : 0;
@@ -668,7 +682,30 @@ namespace Rpg.Tests.Editor
 
                 // Visit the clerk first. A real ledger is available, but out-of-order
                 // observation must not manufacture a ship, pilot, tender or berths.
-                yield return WalkAxis(input, keyboard, dock, Key.D, 35.25f);
+                RpgInputAdapter.GameplayKeyboardInteractionLabel();
+                var gameplay = Resources.Load<InputActionAsset>("Input/RpgControls").FindActionMap("Gameplay", true);
+                var inspectAction = gameplay.FindAction("Ring", true);
+                int keyboardBind = Enumerable.Range(0, inspectAction.bindings.Count).First(i =>
+                    inspectAction.bindings[i].path.StartsWith("<Keyboard>/", StringComparison.Ordinal));
+                var savedBind = inspectAction.bindings[keyboardBind];
+                try
+                {
+                    inspectAction.ApplyBindingOverride(keyboardBind, string.Empty);
+                    yield return WalkAxis(input, keyboard, dock, Key.D, 35.25f);
+                    var hint = owner.GetComponentsInChildren<Text>(true)
+                        .Single(label => label.transform.parent.name == "Dock interaction");
+                    string pad = RpgInputAdapter.GameplayGamepadInteractionLabel();
+                    Assert.That(pad, Is.Not.Empty);
+                    Assert.That(RpgInputAdapter.GameplayKeyboardInteractionLabel(), Is.Empty);
+                    Assert.That(hint.text, Is.EqualTo(pad + "    " +
+                        RpgUiLocalization.Get("m04.dock.hud.action.ledger")));
+                    yield return CaptureNativeShape(owner.transform, "m04-wharf-unbound-keyboard-320x800.png",
+                        dock.PlayerPosition, "M04 wharf HUD", 320, 800);
+                }
+                finally
+                {
+                    inspectAction.ApplyBindingOverride(keyboardBind, savedBind);
+                }
                 yield return Interact(input, keyboard);
                 Assert.That(dock.Readiness, Is.Not.Null);
                 Assert.That(dock.Readiness.ConfirmButton.interactable, Is.False);

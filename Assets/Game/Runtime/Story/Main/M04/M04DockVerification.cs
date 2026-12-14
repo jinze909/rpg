@@ -416,6 +416,13 @@ namespace Rpg.Runtime
         private string NearbyStation() =>
             explorer.TryFindNearestTrigger(out RpgMapTriggerAnchor nearby) ? nearby.Id : null;
 
+        internal static string FormatWharfInteractionHint(string keyboard, string gamepad, string action)
+        {
+            string keys = string.IsNullOrEmpty(keyboard) ? gamepad
+                : string.IsNullOrEmpty(gamepad) ? keyboard : keyboard + " / " + gamepad;
+            return string.IsNullOrEmpty(keys) ? action : keys + "    " + action;
+        }
+
         private void RefreshHud()
         {
             heading.font = prompt.font = RpgUiLocalization.ResolveUiTextFont();
@@ -434,8 +441,8 @@ namespace Rpg.Runtime
                     : shownStation == "tender"
                         ? RpgUiLocalization.Get("m04.dock.hud.action.tender")
                         : RpgUiLocalization.Get("m04.dock.hud.action.ledger");
-                text = RpgInputAdapter.GameplayKeyboardInteractionLabel() + " / " +
-                    RpgInputAdapter.GameplayGamepadInteractionLabel() + "    " + action;
+                text = FormatWharfInteractionHint(RpgInputAdapter.GameplayKeyboardInteractionLabel(),
+                    RpgInputAdapter.GameplayGamepadInteractionLabel(), action);
             }
             else if (!hullVerified)
                 text = RpgUiLocalization.Get("m04.dock.hud.goal.gangway");
