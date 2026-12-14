@@ -321,19 +321,19 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
-        public void DeferredIdentityChangeReopensWithTheSamePendingOutcomeAndCanBeApprovedLater()
+        public void DeferredIdentityChangeReopensAndCompletesThroughTheHouseholdAndRegistrarChoices()
         {
             var root = new GameObject("RC01 deferred registration");
             var values = new Dictionary<string, int>();
             SeedM08RosterCasesAvailable(values);
             Func<string, int> read = Reader(values);
-            Action<string, int> write = (key, value) => values[key] = value;
             string language = RpgUiLocalization.Language;
             RC01ChenYanHost host = null;
             try
             {
                 RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
-                host = new RC01ChenYanHost(root.transform, () => true, read, write);
+                host = new RC01ChenYanHost(root.transform, () => true, read,
+                    (key, value) => values[key] = value);
                 Assert.That(host.TryOpen(), Is.True);
                 var first = host.ActiveView;
                 ReachTwoHomesTalk(first);
@@ -347,9 +347,10 @@ namespace Rpg.Tests.Editor
                 Assert.That(host.IsResolved, Is.False);
                 Assert.That(first.Session.Stage, Is.EqualTo(RC01InvestigationStage.AwaitingRegistration));
                 Assert.That(read(RC01ChenYanFacts.OutcomeKey), Is.Zero);
-                Assert.That(first.Body.text, Does.Contain("伊蕾或韩峤正式核定").And.Contain("改日再谈"));
+                Assert.That(first.CurrentRegistrationPrompt, Is.EqualTo(RC01RegistrationPrompt.LinSuConsent));
+                Assert.That(first.Body.text, Does.Contain("林素"));
 
-                first.DeferButton.onClick.Invoke();
+                first.RegistrationDeferButton.onClick.Invoke();
                 Assert.That(host.ActiveView, Is.Null);
                 Assert.That(host.TryOpen(), Is.True);
 
@@ -358,14 +359,72 @@ namespace Rpg.Tests.Editor
                 Assert.That(resumed.Session.SelectedOutcome,
                     Is.EqualTo(RC01ChenYanOutcome.RestoreLivingName));
                 Assert.That(resumed.Session.TalkOrder, Is.EqualTo(RC01TalkOrder.LinSuFirst));
+                Assert.That(resumed.CurrentRegistrationPrompt, Is.EqualTo(RC01RegistrationPrompt.LinSuConsent));
 
-                RC01TestFacts.ApproveIdentityRegistration(read, write, RC01ChenYanOutcome.RestoreLivingName);
+                resumed.RegistrationAgreeButton.onClick.Invoke();
+                Assert.That(resumed.CurrentRegistrationPrompt, Is.EqualTo(RC01RegistrationPrompt.QiuniangConsent));
+                Assert.That(read(RC01ChenYanFacts.LinSuRestoreConsentKey), Is.EqualTo(1));
+                resumed.RegistrationAgreeButton.onClick.Invoke();
+                Assert.That(resumed.CurrentRegistrationPrompt, Is.EqualTo(RC01RegistrationPrompt.AuthorityApproval));
+                Assert.That(read(RC01ChenYanFacts.QiuniangRestoreConsentKey), Is.EqualTo(1));
+                resumed.RegistrarYiLeiButton.onClick.Invoke();
+                Assert.That(resumed.CurrentRegistrationPrompt, Is.EqualTo(RC01RegistrationPrompt.Approved));
+                Assert.That(read(RC01ChenYanFacts.AuthorityRestoreApprovalKey), Is.EqualTo((int)RC01Registrar.YiLei));
+
                 resumed.RecheckRegistrationButton.onClick.Invoke();
                 Assert.That(host.IsResolved, Is.True);
                 Assert.That(host.ActiveView, Is.Null);
                 Assert.That(RC01ChenYanFacts.TryRead(read, out RC01ChenYanRecord? saved), Is.True);
                 Assert.That(saved.HasValue, Is.True);
                 Assert.That(saved.Value.Outcome, Is.EqualTo(RC01ChenYanOutcome.RestoreLivingName));
+            }
+            finally
+            {
+                host?.Dispose();
+                RpgUiLocalization.SetLanguage(language);
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
+        public void HouseholdRefusalRemainsFinalAndKeepsTheRosterEntryUnchanged()
+        {
+            var root = new GameObject("RC01 household refusal");
+            var values = new Dictionary<string, int>();
+            SeedM08RosterCasesAvailable(values);
+            Func<string, int> read = Reader(values);
+            string language = RpgUiLocalization.Language;
+            RC01ChenYanHost host = null;
+            try
+            {
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                host = new RC01ChenYanHost(root.transform, () => true, read,
+                    (key, value) => values[key] = value);
+                Assert.That(host.TryOpen(), Is.True);
+                var view = host.ActiveView;
+                ReachTwoHomesTalk(view);
+                view.TalkLinSuButton.onClick.Invoke();
+                view.TalkQiuniangButton.onClick.Invoke();
+                view.NewReturneeNameButton.onClick.Invoke();
+                view.ConfirmChenYanButton.onClick.Invoke();
+
+                Assert.That(view.CurrentRegistrationPrompt, Is.EqualTo(RC01RegistrationPrompt.LinSuConsent));
+                view.RegistrationDeclineButton.onClick.Invoke();
+                Assert.That(view.CurrentRegistrationPrompt, Is.EqualTo(RC01RegistrationPrompt.Refused));
+                Assert.That(view.Body.text, Does.Contain("没有同意"));
+                Assert.That(read(RC01ChenYanFacts.LinSuNewNameConsentKey), Is.EqualTo(2));
+                Assert.That(read(RC01ChenYanFacts.AuthorityNewNameApprovalKey), Is.Zero);
+                Assert.That(read(RC01ChenYanFacts.OutcomeKey), Is.Zero);
+                Assert.That(read(RC01ChenYanFacts.ConfirmedKey), Is.Zero);
+
+                view.RegistrationDeferButton.onClick.Invoke();
+                Assert.That(host.ActiveView, Is.Null);
+                Assert.That(host.TryOpen(), Is.True);
+                var resumed = host.ActiveView;
+                Assert.That(resumed.CurrentRegistrationPrompt, Is.EqualTo(RC01RegistrationPrompt.Refused));
+                Assert.That(resumed.RegistrationAgreeButton.gameObject.activeSelf, Is.False);
+                Assert.That(resumed.RegistrationDeclineButton.gameObject.activeSelf, Is.False);
+                Assert.That(resumed.RegistrationDeferButton.gameObject.activeSelf, Is.True);
             }
             finally
             {

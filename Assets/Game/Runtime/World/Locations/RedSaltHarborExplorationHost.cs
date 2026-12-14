@@ -83,11 +83,11 @@ namespace Rpg.Runtime
         public bool IsDisposed => disposed;
 
         // Matches M00MemorialSquare and M05HarborWalkView: at 320x800 the
-        // 960x540 Expand canvas is 960x2400 logical units, so 30pt reads at
-        // ~10 physical pixels instead of a third-size 14pt label (DISPLAY-003).
+        // 960x540 Expand canvas is 960x2400 logical units. Give the district
+        // its own readable phone type without altering the interact prompt.
         public const float NarrowPortraitAspect = 0.60f;
         public const int LandscapeHudTextSize = 14;
-        public const int NarrowPortraitHudTextSize = 30;
+        public const int NarrowPortraitHudTextSize = 40;
         public const int NarrowPortraitPromptTextSize = 40;
 
         public static bool IsNarrowPortrait(float aspect) =>
@@ -715,20 +715,18 @@ namespace Rpg.Runtime
                 return;
             narrowPortraitHud = portrait;
 
-            Vector2 badgeSize = portrait ? new Vector2(520f, 72f) : new Vector2(240f, 34f);
-            badgeRect.anchoredPosition = portrait ? new Vector2(278f, -54f) : new Vector2(138f, -34f);
+            Vector2 badgeSize = portrait ? new Vector2(612f, 96f) : new Vector2(240f, 34f);
+            badgeRect.anchoredPosition = portrait ? new Vector2(324f, -66f) : new Vector2(138f, -34f);
             badgeRect.sizeDelta = badgeSize;
             districtBorder.sizeDelta = badgeSize;
             districtBacking.sizeDelta = badgeSize - new Vector2(4f, 4f);
             districtLabel.rectTransform.sizeDelta = badgeSize -
                 new Vector2(portrait ? 32f : 16f, portrait ? 16f : 10f);
             districtLabel.fontSize = portrait ? NarrowPortraitHudTextSize : LandscapeHudTextSize;
-            districtLabel.resizeTextForBestFit = portrait;
-            if (portrait)
-            {
-                districtLabel.resizeTextMaxSize = NarrowPortraitHudTextSize;
-                districtLabel.resizeTextMinSize = NarrowPortraitHudTextSize - 6;
-            }
+            // Every existing bilingual district name fits the phone badge
+            // at this size; don't silently shrink the label below it.
+            districtLabel.resizeTextForBestFit = false;
+            districtLabel.resizeTextMaxSize = districtLabel.fontSize;
 
             Vector2 promptSize = portrait ? new Vector2(880f, 144f) : new Vector2(400f, 44f);
             promptRect.anchoredPosition = portrait ? new Vector2(0f, 100f) : new Vector2(0f, 50f);
