@@ -34,7 +34,7 @@ namespace Rpg.Tests.Editor
                     Canvas.ForceUpdateCanvases();
 
                     Assert.IsTrue(panel.IsNarrowPortraitLayout);
-                    Assert.AreEqual(new Vector2(900f, 2250f), modal.sizeDelta);
+                    Assert.AreEqual(new Vector2(900f, 2160f), modal.sizeDelta);
                     Assert.AreEqual(66, header.fontSize);
                     Assert.AreEqual(48, progress.fontSize);
                     Assert.AreEqual(42, status.fontSize);
@@ -48,6 +48,22 @@ namespace Rpg.Tests.Editor
                     Assert.Greater(panel.DisplayedRowCount, 0);
                     AssertRowsFit(rows, expectedTitleFontSize: 54, expectedDetailFontSize: 36, expectedButtonFontSize: 42, expectTrackButton: false);
                     RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "map-rumor-lore-portrait-spots-zh", 320, 800);
+
+                    // Short-phone portrait (320x568) adapts modal and row heights so all rows stay inside the viewport.
+                    panel.ApplyLayoutForViewportAspect(320f / 568f);
+                    Assert.IsTrue(panel.TrySelectTab(RpgMapRumorLoreTab.FieldRumors));
+                    Canvas.ForceUpdateCanvases();
+                    Assert.IsTrue(panel.IsNarrowPortraitLayout);
+                    Assert.AreEqual(new Vector2(900f, 1534f), modal.sizeDelta);
+                    Assert.Greater(panel.DisplayedRowCount, 0);
+                    AssertRowsFit(rows, expectedTitleFontSize: 54, expectedDetailFontSize: 36, expectedButtonFontSize: 42, expectTrackButton: true);
+                    RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "map-rumor-lore-short-portrait-rumors-zh", 320, 568);
+
+                    Assert.IsTrue(panel.TrySelectTab(RpgMapRumorLoreTab.StorySpots));
+                    Canvas.ForceUpdateCanvases();
+                    Assert.Greater(panel.DisplayedRowCount, 0);
+                    AssertRowsFit(rows, expectedTitleFontSize: 54, expectedDetailFontSize: 36, expectedButtonFontSize: 42, expectTrackButton: false);
+                    RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "map-rumor-lore-short-portrait-spots-zh", 320, 568);
 
                     // Invalid aspect values must not disturb active narrow-portrait state.
                     panel.ApplyLayoutForViewportAspect(float.NaN);
@@ -75,7 +91,7 @@ namespace Rpg.Tests.Editor
         }
 
         // Phone portrait and 16:9, as the evidence frames use them.
-        private static readonly (int Width, int Height)[] RowViewports = { (320, 800), (960, 540) };
+        private static readonly (int Width, int Height)[] RowViewports = { (320, 800), (320, 568), (960, 540) };
         private static readonly RpgMapRumorLoreTab[] RowTabs =
             { RpgMapRumorLoreTab.FieldRumors, RpgMapRumorLoreTab.StorySpots };
         private const float PixelTolerance = 0.5f;

@@ -95,7 +95,7 @@ namespace Rpg.Tests.Editor
 
                     panel.ApplyLayoutForViewportAspect(320f / 800f);
                     Canvas.ForceUpdateCanvases();
-                    Assert.AreEqual(new Vector2(900f, 2250f), modal.sizeDelta);
+                    Assert.AreEqual(new Vector2(900f, 2160f), modal.sizeDelta);
                     var portraitRow = (RectTransform)rows.Find("RumorRow_" + firstNpc.Id);
                     var portraitTitle = portraitRow.Find("Title").GetComponent<Text>();
                     var portraitDetail = portraitRow.Find("Detail").GetComponent<Text>();
