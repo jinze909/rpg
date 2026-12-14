@@ -130,6 +130,108 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void HuilanWithShenAndOulinRequiresLandingAndExpiresWithTheVoyage() =>
+            CheckHuilanLanding(M08ShenDivision.ContinueTogether, true, true);
+
+        [Test]
+        public void HuilanDoesNotInventOulinWhenHeIsNotArranged() =>
+            CheckHuilanLanding(M08ShenDivision.ContinueTogether, false, false);
+
+        [Test]
+        public void HuilanPhysicalArrivalKeepsTheSplitRouteWithoutEitherCompanion() =>
+            CheckHuilanLanding(M08ShenDivision.SplitPaths, true, false);
+
+        private static void CheckHuilanLanding(
+            M08ShenDivision division, bool oulinArranged, bool expectedOulin)
+        {
+            var facts = new Dictionary<string, int>();
+            SeedThroughM09(facts);
+            Func<string, int> read = Reader(facts);
+            Action<string, int> write = (key, value) => facts[key] = value;
+            Assert.That(M11HuilanArrival.TryBegin(read, out _), Is.False,
+                "A berth table is not a completed assembly.");
+            Assert.That(M10AssemblyFacts.TryRecord(new M10AssemblyRecord(
+                true, M10RosterAccuracy.VerifiedFirstPass, M10BattleReportSource.CarriedFromM02,
+                M10HanLedgerUse.KeepConfidential, M10SupplyContractStatus.SignedFullCoverage,
+                false, false, true), read, write), Is.True);
+            write(M08FirstWorldNoticeFacts.ShenDivisionKey, (int)division);
+            var before = new Dictionary<string, int>(facts);
+            Assert.That(M11HuilanArrival.TryBegin(read, out var crossing), Is.True);
+            using (crossing)
+            {
+                Assert.That(crossing.AtHuilanPass, Is.False);
+                Assert.That(crossing.ShenLiAccompanying, Is.False);
+                Assert.That(crossing.OulinParticipating, Is.False);
+                Assert.That(crossing.TryLand(oulinArranged), Is.True);
+                Assert.That(crossing.AtHuilanPass, Is.True);
+                Assert.That(crossing.ShenLiAccompanying, Is.EqualTo(division == M08ShenDivision.ContinueTogether));
+                Assert.That(crossing.OulinParticipating, Is.EqualTo(expectedOulin));
+                Assert.That(crossing.TryLand(!oulinArranged), Is.False, "A late callback cannot rewrite this visit.");
+                Assert.That(facts, Is.EquivalentTo(before), "Crossing and landfall never commit or repair a save.");
+                write(M05LandingFacts.ArrivalSequenceKey, read(M05LandingFacts.ArrivalSequenceKey) + 1);
+                Assert.That(crossing.AtHuilanPass, Is.False);
+                Assert.That(crossing.OulinParticipating, Is.False);
+            }
+        }
+
+        [Test]
+        public void ContinueAfterTheAssemblyOffersACompanionsFerryBeforeTheM11Bells() =>
+            CheckContinueToHuilanFerry(M08ShenDivision.ContinueTogether, true);
+
+        [Test]
+        public void ContinueAfterTheAssemblyOffersAnArtisansFerryOnTheSplitRoute() =>
+            CheckContinueToHuilanFerry(M08ShenDivision.SplitPaths, false);
+
+        private static void CheckContinueToHuilanFerry(
+            M08ShenDivision division, bool companionsOnTheShore)
+        {
+            var root = new GameObject("M11 Huilan landing");
+            var facts = new Dictionary<string, int>();
+            SeedThroughM09(facts);
+            Func<string, int> read = Reader(facts);
+            Action<string, int> write = (key, value) => facts[key] = value;
+            Assert.That(M10AssemblyFacts.TryRecord(new M10AssemblyRecord(
+                true, M10RosterAccuracy.VerifiedFirstPass, M10BattleReportSource.CarriedFromM02,
+                M10HanLedgerUse.KeepConfidential, M10SupplyContractStatus.SignedFullCoverage,
+                false, false, true), read, write), Is.True);
+            write(M08FirstWorldNoticeFacts.ShenDivisionKey, (int)division);
+            var before = new Dictionary<string, int>(facts);
+            string previousLanguage = RpgUiLocalization.Language;
+            M06MineCampSceneHost resumed = null;
+            try
+            {
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                Assert.That(M06MineCampSceneHost.TryCreateResume(root.transform,
+                    ReturnStoryResumePoint.CampaignEntry, read, write, () => { }, out resumed), Is.True);
+                var ferry = resumed.ActiveHuilanFerryCard;
+                Assert.That(ferry, Is.Not.Null, "The player can travel instead of being sent straight to the ledger.");
+                Assert.That(ferry.Heading.text, Does.Contain("回澜关"));
+                Assert.That(ferry.Body.text, Does.Contain(companionsOnTheShore ? "欧林" : "修船匠"));
+                ferry.LayoutForViewportAspect(320f / 800f);
+                Assert.That(ferry.Choice(0).IsInteractable(), Is.True);
+                Assert.That(resumed.ActiveCampaignEntry.TryOpenNextMainStoryStage(), Is.False,
+                    "A saved assembly is not yet a visit to Huilan Pass.");
+                Assert.That(resumed.ActiveCampaignEntry.CommandHub.FinaleHub.ActiveM11Host, Is.Null);
+                ferry.Choice(0).onClick.Invoke();
+                Assert.That(resumed.ActiveHuilanFerryCard, Is.Null);
+                var rescue = resumed.ActiveCampaignEntry.CommandHub.FinaleHub.ActiveM11Host;
+                Assert.That(rescue?.ActiveView, Is.Not.Null);
+                Assert.That(rescue.Session.Phase, Is.EqualTo(M11Phase.ThreeBellsAndEntry));
+                Assert.That(rescue.Session.ShenLiAccompanying, Is.EqualTo(companionsOnTheShore));
+                Assert.That(rescue.Session.OulinParticipating, Is.EqualTo(companionsOnTheShore));
+                Assert.That(facts, Is.EquivalentTo(before), "Arrival plays no bells and records no M11 outcome.");
+                ferry.Choice(0).onClick.Invoke();
+                Assert.That(resumed.ActiveCampaignEntry.CommandHub.FinaleHub.ActiveM11Host, Is.SameAs(rescue));
+            }
+            finally
+            {
+                resumed?.Dispose();
+                RpgUiLocalization.SetLanguage(previousLanguage);
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
         public void UnprovenOrMissingSceneContextCannotOpenAnyFinaleStage()
         {
             var root = new GameObject("UnprovenFinaleContextRoot");

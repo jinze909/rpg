@@ -53,6 +53,13 @@ TITLE_CONTINUE_FRAMES = (
     ("entry-title-continue-boot-en.png", 960, 540),
     ("entry-title-continue-boot-portrait-zh.png", 320, 800),
     ("entry-title-continue-boot-portrait-en.png", 320, 800),
+    # Continue at boot into M04 (Xiaodou's farewell): RpgTitleContinueM04Tests
+    # and ReturnStoryResumeM04Tests.
+    ("entry-title-continue-m04-zh.png", 960, 540),
+    ("entry-title-continue-m04-en.png", 960, 540),
+    ("entry-title-continue-m04-portrait-zh.png", 320, 800),
+    ("entry-title-continue-m04-portrait-en.png", 320, 800),
+    ("m04-resumed-xiaodou-farewell-zh.png", 960, 540),
 )
 # M08 night town: M08LinchaoNightTownLoopTests, in Chinese and English at
 # 16:9 and at phone portrait (320x800 captured as the 960x2400 logical
@@ -374,6 +381,14 @@ ADDITIONAL_UNITY_TESTS = {
         "ContinueAppearsAtBootFromTheSavedFile":
             "Rpg.Tests.Editor.RpgTitleAutosaveTests.ContinueAppearsAtBootFromTheSavedFile",
     },
+    "Assets/Game/Tests/Editor/RpgTitleContinueM04Tests.cs": {
+        "ContinueAtBootResumesM04AndBeginAsks":
+            "Rpg.Tests.Editor.RpgTitleContinueM04Tests.ContinueAtBootResumesM04AndBeginAsks",
+    },
+    "Assets/Game/Tests/Editor/ReturnStoryResumeM04Tests.cs": {
+        "ResumedM04KeepsRouteAndReachesTheCrossing":
+            "Rpg.Tests.Editor.ReturnStoryResumeM04Tests.ResumedM04KeepsRouteAndReachesTheCrossing",
+    },
     "Assets/Game/Tests/Editor/RpgTitleGamepadEntryTests.cs": {
         "GamepadSubmitOnTitleDoesNotEnterTrialOrChangeFormation":
             "Rpg.Tests.Editor.RpgTitleGamepadEntryTests.GamepadSubmitOnTitleDoesNotEnterTrialOrChangeFormation",
@@ -483,6 +498,12 @@ ADDITIONAL_UNITY_TESTS = {
             "Rpg.Tests.Editor.S00BridgeheadTutorialOrkTests.StopMidBattleLeavesNoTutorialStateInOrk",
         "StopWhileSpearmenSpawnReleasesThemAndAllowsReentry":
             "Rpg.Tests.Editor.S00BridgeheadTutorialOrkTests.StopWhileSpearmenSpawnReleasesThemAndAllowsReentry",
+    },
+    "Assets/Game/Tests/Editor/RC05MountainSkirmishTests.cs": {
+        "GuardingTheSaltIsAnOrkFightThatOnlyRecordsTheSkirmish":
+            "Rpg.Tests.Editor.RC05MountainSkirmishTests.GuardingTheSaltIsAnOrkFightThatOnlyRecordsTheSkirmish",
+        "ALostFightRetriesFromItsOpeningAndLeavingRestoresTheParty":
+            "Rpg.Tests.Editor.RC05MountainSkirmishTests.ALostFightRetriesFromItsOpeningAndLeavingRestoresTheParty",
     },
 }
 # Standalone editor [Test] methods must be included in the exact test

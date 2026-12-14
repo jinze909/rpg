@@ -33,11 +33,12 @@ namespace Rpg.Runtime
         {
             switch (point)
             {
-                case ReturnStoryResumePoint.M05RedSaltHarbor: return 1;
-                case ReturnStoryResumePoint.M06MineCamp: return 2;
-                case ReturnStoryResumePoint.M07ExtractionNight: return 3;
-                case ReturnStoryResumePoint.ReturnVoyage: return 4;
-                case ReturnStoryResumePoint.CampaignEntry: return 5;
+                case ReturnStoryResumePoint.M04XiaodouFarewell: return 1;
+                case ReturnStoryResumePoint.M05RedSaltHarbor: return 2;
+                case ReturnStoryResumePoint.M06MineCamp: return 3;
+                case ReturnStoryResumePoint.M07ExtractionNight: return 4;
+                case ReturnStoryResumePoint.ReturnVoyage: return 5;
+                case ReturnStoryResumePoint.CampaignEntry: return 6;
                 default: return 0;
             }
         }
@@ -78,14 +79,22 @@ namespace Rpg.Runtime
     public readonly struct ReturnStorySavedFile
     {
         public ReturnStorySavedFile(int slot, bool exists, bool readable,
-            ReturnStoryProgress progress, bool hasOutboundFacts)
+            ReturnStoryProgress progress, bool hasOutboundFacts, int saveTimestamp = 0)
         {
             Slot = slot;
             Exists = exists;
             Readable = exists && readable;
             Progress = Readable ? progress : ReturnStoryProgress.None;
             HasOutboundFacts = Readable && hasOutboundFacts;
+            SaveTimestamp = Readable ? Math.Max(0, saveTimestamp) : 0;
         }
+
+        /// <summary>
+        /// Makinom's own save time: the root "savetimestamp" that
+        /// SaveGameHandler.GetSaveData writes (seconds since 1970, local
+        /// clock). 0 when the file carries none.
+        /// </summary>
+        public const string SaveTimestampKey = "savetimestamp";
 
         public int Slot { get; }
         public bool Exists { get; }
@@ -93,6 +102,8 @@ namespace Rpg.Runtime
         public ReturnStoryProgress Progress { get; }
         /// <summary>True when Begin the story would start over this file's voyage.</summary>
         public bool HasOutboundFacts { get; }
+        /// <summary>When Makinom wrote the file (see <see cref="SaveTimestampKey"/>); 0 if unknown.</summary>
+        public int SaveTimestamp { get; }
         public bool CanContinue => Readable && Progress.HasResumePoint;
 
         public static ReturnStorySavedFile Missing(int slot) =>
@@ -107,8 +118,10 @@ namespace Rpg.Runtime
             Func<string, int> facts = readable ? ReturnStoryAutosave.ReadSavedInts(data) : null;
             if (facts == null)
                 return Unreadable(slot);
+            int saveTimestamp = 0;
+            data.Get(SaveTimestampKey, ref saveTimestamp);
             return new ReturnStorySavedFile(slot, true, true, ReturnStoryProgress.Read(facts),
-                ReturnOpeningContinuation.HasPreviousOutboundFacts(facts));
+                ReturnOpeningContinuation.HasPreviousOutboundFacts(facts), saveTimestamp);
         }
     }
 
@@ -116,7 +129,7 @@ namespace Rpg.Runtime
     {
         /// <summary>Write the autosave now.</summary>
         Save = 0,
-        /// <summary>The facts name no resume point: never write (S00, M00-M04, torn saves).</summary>
+        /// <summary>The facts name no resume point: never write (S00, M00-M03, torn saves).</summary>
         NoResumePoint = 1,
         /// <summary>The resume point has not moved since the last autosave.</summary>
         Unchanged = 2,
@@ -160,13 +173,22 @@ namespace Rpg.Runtime
             return ReturnStoryAutosaveDecision.Save;
         }
 
-        /// <summary>The file Continue loads when nothing is in memory: the furthest one, AUTO on ties.</summary>
+        /// <summary>
+        /// The file Continue loads when nothing is in memory: the most
+        /// recently written one that can continue, by Makinom's own save time.
+        /// When the times are equal or either is missing, the furthest one,
+        /// AUTO on ties. (A new run after Start over may be behind an older
+        /// manual checkpoint; it must still be the one Continue offers.)
+        /// </summary>
         public static ReturnStorySavedFile ChooseContinueFile(ReturnStorySavedFile autosave, ReturnStorySavedFile checkpoint)
         {
             if (!checkpoint.CanContinue)
                 return autosave;
             if (!autosave.CanContinue)
                 return checkpoint;
+            if (autosave.SaveTimestamp > 0 && checkpoint.SaveTimestamp > 0 &&
+                autosave.SaveTimestamp != checkpoint.SaveTimestamp)
+                return checkpoint.SaveTimestamp > autosave.SaveTimestamp ? checkpoint : autosave;
             return checkpoint.Progress.CompareTo(autosave.Progress) > 0 ? checkpoint : autosave;
         }
 

@@ -91,7 +91,7 @@
 
 ## MAP-RUMOR-PORTRAIT-001 · 地图「风闻与轶事」面板竖屏行内按钮压字（2026-12-13）
 
-- 类型与状态。已修，待同 SHA Unity ORK P0。竖屏 320×800 下，风闻行的标题和说明延伸到行宽 0.78，状态按钮从 0.75 开始，「未获取」盖住「前往交谈获取线索」的末尾和人名尾字（`map-rumor-lore-portrait-rumors-zh`）。
+- 类型与状态。已修并合入：[PR #2703](https://github.com/jinze909/rpg/pull/2703) 以 `a42f8818` 合入 `codex/dev`，不再等待 Unity ORK P0。原问题：竖屏 320×800 下，风闻行的标题和说明延伸到行宽 0.78，状态按钮从 0.75 开始，「未获取」盖住「前往交谈获取线索」的末尾和人名尾字（`map-rumor-lore-portrait-rumors-zh`）。
 - 修法。只改竖屏：`RpgMapFieldRumorAndLoreHudPanel.SpawnActionRow` 的文字栏收到 0.71，按钮从 0.73 开始（宽到「追踪地标」在 42 号字下一行放得下）。字号 54/36/42 与 18/14/16、`resizeTextMinSize`、面板 900×2250 / 900×500 和横屏锚点都没动；文字栏变窄，长名字和长说明会由 best fit 缩小或换行。
 - 测试。`RpgMapFieldRumorAndLoreHudPanelPortraitTests` 新增 `RowStatusLabel_NeverOverlapsRowText`、`RowText_LongNamesAndEnglish_StayInsideRect`、`RowStatusLabel_FitsButtonOnOneLineAtFinalFontSize`（两个标签页 × 320×800 与 960×540，按矩形和实际字形范围检查）。英文只是把英文表的字串塞进行里，证明排版放得下，不证明面板上线英文（面板目前固定中文）。英文「Track landmark」在竖屏按钮里会折成两行，测试只要求它完整可见。
 - 自动化证明不了。真机上 36 号说明字缩小后是否还看得清；灰色「未获取」能否被读成“还没打听到”而不是坏掉的按钮；英文在真实面板里的效果。
@@ -156,7 +156,10 @@
 - 自动存档待 Unity CI 确认的点。① `Maki.SaveGame.Load` 在测试里重载 Bootstrap 后，`GameLoaded` 是否如反编译所示在新场景建好之后触发、新标题能否接着打开回航（`RpgTitleAutosaveTests`）。② Unity Test Framework 是否对程序集级 `ITestAction` 调用 `AfterTest`；若不调用，跨测试残留的 AUTO 存档会让后续经过标题的测试看到“继续”或确认框。③ 写 AUTO 槽时 ORK 扩展数据（组、场景名）与槽 0 相同，按反编译推断无差别。④ 剧情中的自动存档不显示“已保存”印章（避免压住剧情面板），只有回到标题时显示。
 - 自动化证明不了（qa-lead 列出）。突然退出（剧情中途、两次自动存档之间）丢失的进度玩家能否接受；玩家是否分得清自动存档与手动检查点（两者现在分槽，标题只有一个“读取检查点”按钮读槽 0）；真机 `persistentDataPath` 与旧版存档（槽 0 里由旧版自动写入的回航存档也会被“继续”读到）的升级表现。
 - 第二个存档拥有者（范围外，qa-lead 建议记录）。大地图有自己的 PlayerPrefs 存档槽 `RpgMapSaveSlotManager`（`tools/repo_rules/check.py` 的 PlayerPrefs 白名单），与 ORK/Makinom 存档并存，违背“每个状态只存在一处”；“继续”与自动存档都不读写它，读 ORK 存档也不会恢复大地图槽。后续应并入 ORK 存档或说明二者的边界。
-- lead-programmer 复审遗留（非阻塞，未修）。① 启动时“继续”选进度最远的存档，不是最新的：确认“从头开始”后玩到 M05，下次启动仍会打开旧的 M08 手动检查点；可改用 Makinom `savetimestamp`。② `GameLoaded` 若不触发，静态的 `fileContinuePending` 会让标题菜单一直隐藏（手动读档已有同样模式），宜加超时回退。③ 内存里有 S00–M04 进度（无续玩点）时按“继续”会不经确认丢弃这段进度。④ `filewrites` 规则未覆盖 `File.Move/Copy/Delete`。⑤ 从剧情返回标题后，“读取检查点”不再有自动写入的槽 0 文件可读。⑥ 已修：`PlayerSmoke/OrkSaveRestartSmoke.cs` 由 `P0BootstrapTests.SavedConfigurationAndWiringAreValid` 的玩家重启回归实际运行，候选 `f6663ba6` 上因仍按旧槽 0 行为断言而失败；现改为断言返回标题写入可续玩的 AUTO 存档、不动手动槽 0，玩家确认覆盖后槽 0 才带上航次事实，重启后 AUTO 存档仍可读。
+- lead-programmer 复审遗留（非阻塞）。① 已处理（见下条“M04 续玩与最新存档”）：原记录“启动时‘继续’选进度最远的存档，不是最新的：确认‘从头开始’后玩到 M05，下次启动仍会打开旧的 M08 手动检查点；可改用 Makinom `savetimestamp`”。② `GameLoaded` 若不触发，静态的 `fileContinuePending` 会让标题菜单一直隐藏（手动读档已有同样模式），宜加超时回退。③ 内存里有 S00–M04 进度（无续玩点）时按“继续”会不经确认丢弃这段进度。④ `filewrites` 规则未覆盖 `File.Move/Copy/Delete`。⑤ 从剧情返回标题后，“读取检查点”不再有自动写入的槽 0 文件可读。⑥ 已修：`PlayerSmoke/OrkSaveRestartSmoke.cs` 由 `P0BootstrapTests.SavedConfigurationAndWiringAreValid` 的玩家重启回归实际运行，候选 `f6663ba6` 上因仍按旧槽 0 行为断言而失败；现改为断言返回标题写入可续玩的 AUTO 存档、不动手动槽 0，玩家确认覆盖后槽 0 才带上航次事实，重启后 AUTO 存档仍可读。
+- M04 续玩与最新存档（候选 `work/title-continue-m04`，基于 `a42f8818`；本地无 Unity，未编译、未运行）。玩家在陆钧营地选定 M03 航路后、M05 靠岸之前退出，下次启动标题给出“继续”，打开小豆的码头送别（M04），所选航路保留，不再重打断桥战、不再进陆钧营地。做法：新续玩点 `ReturnStoryResumePoint.M04XiaodouFarewell`，排序最低（`RankOf` = 1，M05 起各点顺延加 1）。`ReturnStoryResume.Evaluate` 在 M05 靠岸未提交时（且无 M07 字段、无孤立 M08+）走 M04 分支：M03 航路可读、M00 小豆提示为 0/1、小豆/杯子/名册值可读、出发记录（若有）与航路一致、已起航必须有已确认出发且雾航未失败或干净未开始，且 M05 起任何事实（靠岸载荷、信件、到访、位置、末班渡、M06 勘察/信件/营救计划）都不存在；否则为 None，避免小豆与杯子步骤在撕裂事实上静默卡住。`BeginResume(M04)` 在 M06 兜底之前分支，直接排队小豆送别，从不调用 `M03LuJunFacts.TryResetForNewVisit`；预检之后若存档已起航（靠岸待定）则回到船上（雾航或靠岸观察），不再关回标题。“开始故事”在内存或可读文件给出任何续玩点（含 M04）时也先弹确认（原先只看出航事实，只有航路的 M04 存档不会触发）。`OpenPrelude` 开新局时，若 M05 靠岸尚未提交，只清 M03 航路三键（已靠岸的旧航次从不读作 M04，航路保留到进营地时清除，`OrkSaveRestartSmoke` 依赖这一点）（其余事实仍按确认框文案留到进营地时清除），所以“从头开始”后在 S00–M02 退出不会用旧航路加新局 M00 答案拼出 M04 续玩点。`ChooseContinueFile` 取可续玩文件中 Makinom 自己写入的存档时间较新者（文件根 `savetimestamp`，`SaveGameHandler.GetSaveData` 写入、`CreateFileInfo` 读回求最新槽；已用 Makinom2.dll 元数据与反编译核对，不新增键），时间相同或缺失时退回进度较远者（相同取 AUTO）。
+- M04 续玩的证据（未在 Unity 中跑过）。EditMode `ReturnStoryResumeM04Tests`：`M03RouteWithoutLandingResumesAtM04`、`TornM04OrSuccessorFactsHaveNoResumePoint`、`EarlierProgressStillNoneAndM05OnwardUnchanged`、`M04RanksBelowM05AndAutosavesOnce`、`ContinueOffersTheLatestFileNotTheFurthest`，以及 `[UnityTest]` `ResumedM04KeepsRouteAndReachesTheCrossing`（仅航路 → 码头核验；已确认出发 → 起航面板；已起航 → 雾航；全程不关开场、航路三键不变；截图 `m04-resumed-xiaodou-farewell-zh`）。Bootstrap `[UnityTest]` `RpgTitleContinueM04Tests.ContinueAtBootResumesM04AndBeginAsks`（AUTO 槽 M04 → 重建标题 → “继续”带焦点在“开始故事”之上 → “开始故事”先问 → Makinom 读档后小豆页出现、航路保留 → 暂停退出再写 AUTO → 从头开始后 S00 退出不写、不拼出续玩点；截图 `entry-title-continue-m04-{zh,en}`（960×540）与 `entry-title-continue-m04-portrait-{zh,en}`（320×800））。两个 `[UnityTest]` 已登记，5 张截图已列入 `TITLE_CONTINUE_FRAMES`，尚未有人查看。`ReturnStoryAutosaveTests.ResumePointsHaveAnExplicitStoryOrder` 的顺序加入 M04；其余旧断言（无存档时间时取最远）不变。
+- M04 续玩自动化证明不了（qa-lead 列出）。从送别开始是否让玩家觉得自然地“回来了”（送别与杯子会重演，答案重置）；玩家是否看得懂第一幕的“从头开始”确认（文案仍说进营地时才清除）；真机存档与旧存档升级（旧版存档无 `savetimestamp` 时退回取最远；两份存档在同一秒写入时也取最远）。另：存档时间是本机本地时钟秒数，改系统时间会影响取舍。
 - 下一步。验证：同 SHA Unity ORK P0 跑通上述测试后逐张查看 4 张开机截图（“继续”在“开始故事”之上、不压检查点/语言/音效按钮、无重复标题、320×800 可读）。实现：“从头开始”是否应立即清除另行决定（② 未做）。验证：同 SHA CI 通过后逐张查看上述截图（标题不重叠、按钮不压画面、字形不粘连）。
 
 ## M08-NIGHT-TOWN-001 · M08 工坊之后的夜间临潮（2026-12-11）
@@ -240,3 +243,12 @@
 - 仍内联。地图目录数据（`DisplayNameZh`、`TitleZh`、`DescriptionZh` 等记录字段，区域、悬赏、补给、威胁档案、宝箱捷径、NPC 定义）按迁移文档的“Not UI copy”留在代码里；`RpgAreaArrivalBannerDirector` 中桥头、井、港口和通用标题只有中文，没有写英文。剩余清单见 `python3 tools/localization/inline_copy_inventory.py`。
 - 未验证。本批 C# 只做了 Roslyn 语法检查，Unity 编译与 EditMode/PlayMode 以同 SHA 的 Unity ORK P0 为准。部分 key 经私有 helper 传入，`lockeys` 静态检查看不到，已全部钉进 `RpgWorldStringsTests.Keys`。
 - 下一步。撰稿人复核英文后，让这些面板跟随当前语言（需同步改测试）；目录数据是否也进表另行决定。
+
+## RC05-SKIRMISH-001 · RC-05 山路小规模战斗的未验证项（2026-12-13）
+
+- 类型与状态。新增第二场由 ORK 结算的剧情战（设计见 [剧情战斗清单](../docs/gameplay/STORY_ENCOUNTERS.md)）：RC-05 磨坊门口对峙时选“护住盐包”，你、郝烈、郑沅对税吏带来的三名差役；选“站到门口，请他们都把话说完”不进战斗。存档只记是否交战（`SkirmishKey`），不加经验、不改队伍，打完恢复原 ORK 玩家组。
+- 不可达。RC-05 目前还没有地图入口（见 RUNTIME-REACH-001），这场战斗要等地图线程接上 RC-05 路点后玩家才能走到。
+- 未知。好不好玩、数值松紧（本地模拟：计划打法三回合、硬打四回合、只普攻约十回合判负）、玩家能否想到用郑沅“喊方位”去破领头差役蓄满的一棍、“被逼退”的措辞是否读得懂，都没有真人验证。PlayMode 测试直接调用导演提交指令，不经点击与手柄；没有真机或手柄证据。
+- 表现。战斗是 UGUI 面板（对手卡、我方卡、指令按钮），没有地图上的人影、受击动画与特效；新增细节（三名差役、盐包、喊方位）待叙事复核。
+- 技术限制（lead-programmer 审查）。战斗借用场景里的 `OrkPartyBridge` 资源，目前只有 Bootstrap 场景有，别的场景里会显示“暂时打不了”只能退一步；结束时恢复 ORK 玩家组 0 和受控玩家，如果原先的激活组不是 0 不会恢复；原队伍成员在战前没有实体时，ORK 恢复时临时生成的实体会被销毁；`RpgLiveCombatBladeSlashAndHitFlashOverhaul` 按类型找第一个 bridge，战斗期间可能找到这场的 bridge（只影响特效）。
+- 下一步。地图接入 RC-05 后补一条从路点走到对峙、打完进入会谈的录屏走查；有真人试玩时观察第二回合领头差役蓄满时玩家的选择。

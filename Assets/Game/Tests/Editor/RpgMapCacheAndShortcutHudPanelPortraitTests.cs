@@ -146,16 +146,19 @@ namespace Rpg.Tests.Editor
                 {
                     int captionInk = 0;
                     int countInk = 0;
+                    // Sample inset backing: selected blue and inactive charcoal
+                    // blend the same glyphs to different absolute RGB values.
+                    var backing = pixels[(567 - 90) * 320 + left + 8];
                     for (int y = 85; y < 108; y++)
                     for (int x = left + 4; x < left + 133; x++)
                     {
                         var ink = pixels[(567 - y) * 320 + x];
-                        if (x < left + 96 && ink.r >= 108 && ink.g >= 108 &&
-                            ink.b >= 108 && Mathf.Abs(ink.g - ink.b) <= 10 &&
-                            Mathf.Abs(ink.r - ink.g) <= 13)
+                        int red = ink.r - backing.r;
+                        int green = ink.g - backing.g;
+                        int blue = ink.b - backing.b;
+                        if (x < left + 96 && red >= 50 && green >= 50 && blue >= 50)
                             captionInk++;
-                        if (x >= left + 96 && ink.r >= 100 && ink.g >= 90 &&
-                            ink.r - ink.b >= 15 && ink.g - ink.b >= 8)
+                        if (x >= left + 96 && red >= 30 && red - blue >= 30 && green - blue >= 16)
                             countInk++;
                     }
                     Assert.GreaterOrEqual(captionInk, 35, "Visible caption in " + stage + " tab at " + left);

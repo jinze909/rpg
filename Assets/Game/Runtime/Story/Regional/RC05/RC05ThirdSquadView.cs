@@ -25,6 +25,12 @@ namespace Rpg.Runtime
         private readonly Func<bool> squadRosterChecked;
         private readonly Func<bool> zhengYuanTestimonyConfirmed;
         private readonly Func<bool> skirmishTriggered;
+        // Starts the mountain-trail skirmish; reports true once it was won,
+        // false when the player backed off. Null offers no fight.
+        private readonly Func<Action<bool>, IDisposable> startSkirmish;
+        private IDisposable activeSkirmish;
+        // The morning both parties reach the mill and hands go to blades.
+        private bool standoff;
         private Action<RC05Resolution> onResolutionSubmitted;
         private bool submitting;
         private bool? portraitLayout;
@@ -47,7 +53,12 @@ namespace Rpg.Runtime
         public Button DeliverSaltGrainButton => choiceButtons[0];
         public Button MentionStoneButton => choiceButtons[0];
         public Button VerifyZhengYuanButton => choiceButtons[1];
+        /// <summary>"Stay the night"; at the morning standoff, "hear them out" (no fight).</summary>
         public Button ProceedTalksButton => choiceButtons[2];
+        /// <summary>At the morning standoff: guard the salt sacks (the skirmish).</summary>
+        public Button GuardSaltButton => choiceButtons[1];
+        public bool AtStandoff => standoff && session.Stage == RC05Stage.MillMeeting;
+        public bool SkirmishActive => activeSkirmish != null;
         public Button CivilianPardonButton => choiceButtons[0];
         public Button EnlistLuJunButton => choiceButtons[1];
         public Button ContinueSmugglingButton => choiceButtons[2];
@@ -61,7 +72,22 @@ namespace Rpg.Runtime
             Func<bool> zhengYuanTestimonyConfirmed,
             Func<bool> skirmishTriggered,
             Action<RC05Resolution> onResolutionSubmitted)
+            : this(parent, session, boatmanCountMatched, squadRosterChecked,
+                zhengYuanTestimonyConfirmed, skirmishTriggered, onResolutionSubmitted, null)
         {
+        }
+
+        public RC05ThirdSquadView(
+            Transform parent,
+            RC05ThirdSquadSession session,
+            Func<bool> boatmanCountMatched,
+            Func<bool> squadRosterChecked,
+            Func<bool> zhengYuanTestimonyConfirmed,
+            Func<bool> skirmishTriggered,
+            Action<RC05Resolution> onResolutionSubmitted,
+            Func<Action<bool>, IDisposable> startSkirmish)
+        {
+            this.startSkirmish = startSkirmish;
             if (parent == null) throw new ArgumentNullException(nameof(parent));
             this.session = session ?? throw new ArgumentNullException(nameof(session));
             this.boatmanCountMatched = boatmanCountMatched ??
@@ -230,6 +256,14 @@ namespace Rpg.Runtime
                     FocusFirstInteractable();
                     break;
 
+                case RC05Stage.MillMeeting when standoff:
+                    heading.text = Copy("rc05.third_squad.title.standoff", zh);
+                    body.text = Copy("rc05.third_squad.standoff.body", zh);
+                    ShowChoice(1, Copy("rc05.third_squad.choice.guard_salt", zh));
+                    ShowChoice(2, Copy("rc05.third_squad.choice.hear_them_out", zh));
+                    FocusFirstInteractable();
+                    break;
+
                 case RC05Stage.MillMeeting:
                     heading.text = Copy("rc05.third_squad.title.mill", zh);
                     body.text = lastMillQuestion.HasValue
@@ -356,6 +390,20 @@ namespace Rpg.Runtime
                     }
                     break;
 
+                case RC05Stage.MillMeeting when standoff:
+                    if (index == 2)
+                    {
+                        // Hear them out: the standard path, no fight.
+                        standoff = false;
+                        session.TryProceedToThreePartyTalks(skirmishTriggered());
+                        Refresh();
+                    }
+                    else if (index == 1 && activeSkirmish == null)
+                    {
+                        BeginSkirmish();
+                    }
+                    break;
+
                 case RC05Stage.MillMeeting:
                     if (index == 0 && session.TryMentionOldWomanAtStele())
                     {
@@ -368,6 +416,12 @@ namespace Rpg.Runtime
                         lastMillQuestion = 1;
                         lastMillAnswered = session.TryVerifyRealZhengYuan(
                             squadRosterChecked(), zhengYuanTestimonyConfirmed());
+                        Refresh();
+                    }
+                    else if (index == 2 && startSkirmish != null)
+                    {
+                        standoff = true;
+                        lastMillQuestion = null;
                         Refresh();
                     }
                     else if (index == 2 && session.TryProceedToThreePartyTalks(skirmishTriggered())) Refresh();
@@ -391,6 +445,37 @@ namespace Rpg.Runtime
                     }
                     break;
             }
+        }
+
+        private void BeginSkirmish()
+        {
+            canvasObject.SetActive(false);
+            IDisposable started = null;
+            try
+            {
+                started = startSkirmish(HandleSkirmishFinished);
+            }
+            finally
+            {
+                if (started == null && canvasObject != null)
+                    canvasObject.SetActive(true);
+            }
+            activeSkirmish = started;
+        }
+
+        // Won: the talks open after the fight. Backed off: the player
+        // stepped to the door after all, as on the standard path.
+        private void HandleSkirmishFinished(bool won)
+        {
+            activeSkirmish = null;
+            if (disposed || CanvasDestroyed()) return;
+            canvasObject.SetActive(true);
+            if (session.Stage == RC05Stage.MillMeeting)
+            {
+                standoff = false;
+                session.TryProceedToThreePartyTalks(skirmishTriggered());
+            }
+            Refresh();
         }
 
         private bool IsDestroyedExternally()
@@ -420,6 +505,9 @@ namespace Rpg.Runtime
             if (disposed) return;
             disposed = true;
             onResolutionSubmitted = null;
+            IDisposable skirmish = activeSkirmish;
+            activeSkirmish = null;
+            skirmish?.Dispose();
             RpgUiLocalization.Changed -= Refresh;
             for (int i = 0; i < choiceButtons.Length; i++)
             {
