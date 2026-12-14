@@ -38,7 +38,11 @@ namespace Rpg.Tests.Editor
                     Assert.That(districtLabel.fontSize,
                         Is.EqualTo(RedSaltHarborExplorationHost.NarrowPortraitHudTextSize));
                     Assert.That(promptLabel.fontSize,
-                        Is.EqualTo(RedSaltHarborExplorationHost.NarrowPortraitHudTextSize));
+                        Is.EqualTo(RedSaltHarborExplorationHost.NarrowPortraitPromptTextSize));
+                    Assert.That(promptLabel.resizeTextMinSize,
+                        Is.GreaterThan(RedSaltHarborExplorationHost.NarrowPortraitHudTextSize));
+                    Assert.That(promptLabel.rectTransform.rect.height, Is.GreaterThanOrEqualTo(128f),
+                        "The binding line and localized action need usable space without shrinking to the badge size.");
 
                     Vector2 canvasSize = RpgUiTheme.LogicalCanvasSize(aspect);
                     var screen = new Rect(Vector2.zero, canvasSize);
@@ -48,6 +52,8 @@ namespace Rpg.Tests.Editor
 
                     Assert.That(ContainsRect(screen, badgeRect), Is.True,
                         "District badge must stay inside the portrait canvas at " + aspect);
+                    Assert.That(promptRect.yMin, Is.EqualTo(28f).Within(0.01f),
+                        "Portrait prompt keeps the same bottom edge as the original.");
                     Assert.That(ContainsRect(screen, promptRect), Is.True,
                         "Interact prompt must stay inside the portrait canvas at " + aspect);
                     Assert.That(badgeRect.Overlaps(minimapRect), Is.False,
@@ -66,6 +72,7 @@ namespace Rpg.Tests.Editor
                         Is.EqualTo(RedSaltHarborExplorationHost.LandscapeHudTextSize));
                     Assert.That(badge.sizeDelta, Is.EqualTo(new Vector2(240f, 34f)));
                     Assert.That(prompt.sizeDelta, Is.EqualTo(new Vector2(400f, 44f)));
+                    Assert.That(promptLabel.resizeTextMinSize, Is.EqualTo(12));
                 }
             }
             finally
