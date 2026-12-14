@@ -150,18 +150,18 @@ namespace Rpg.Tests.Editor
             int writes = 0;
             try
             {
-                using (var host = new M11ReverseRescueHost(
-                    root.transform, () => true, () => true, () => false, Reader(values),
-                    (key, value) => { values[key] = value; writes++; }))
+                foreach (var language in new[] { RpgUiLocalization.English, RpgUiLocalization.Chinese })
                 {
-                    Assert.That(host.TryOpen(), Is.True);
-                    var view = host.ActiveView;
-                    var canvas = view.Panel.GetComponentInParent<Canvas>();
-                    var choices = new[] { view.LandGateButton, view.MerchantCaravanButton, view.ReliefPassButton };
-                    foreach (var language in new[] { RpgUiLocalization.English, RpgUiLocalization.Chinese })
+                    RpgUiLocalization.SetLanguage(language);
+                    string suffix = language == RpgUiLocalization.Chinese ? "-zh" : "-en";
+                    using (var host = new M11ReverseRescueHost(
+                        root.transform, () => true, () => true, () => false, Reader(values),
+                        (key, value) => { values[key] = value; writes++; }))
                     {
-                        RpgUiLocalization.SetLanguage(language);
-                        string suffix = language == RpgUiLocalization.Chinese ? "-zh" : "-en";
+                        Assert.That(host.TryOpen(), Is.True);
+                        var view = host.ActiveView;
+                        var canvas = view.Panel.GetComponentInParent<Canvas>();
+                        var choices = new[] { view.LandGateButton, view.MerchantCaravanButton, view.ReliefPassButton };
                         view.LayoutForViewportAspect(320f / 800f);
                         view.Pager.RevealPage();
                         Assert.That(view.Pager.HasMorePages, Is.True);
@@ -244,14 +244,14 @@ namespace Rpg.Tests.Editor
                         Assert.That(((RectTransform)choices[0].transform).sizeDelta,
                             Is.EqualTo(new Vector2(272f, 38f)));
                         RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "m11-entry-legacy-layout" + suffix, 960, 540);
+                        view.LayoutForViewportAspect(320f / 800f);
+                        view.Pager.FinishAll();
+                        int before = writes;
+                        view.LandGateButton.onClick.Invoke();
+                        Assert.That(host.Session.Phase, Is.EqualTo(M11Phase.ConscriptionAndTrap));
+                        Assert.That(view.Pager.PageText.fontSize, Is.EqualTo(15), "Later phases retain their layout.");
+                        Assert.That(writes, Is.EqualTo(before), "Entering the gate is not the final settlement.");
                     }
-                    view.LayoutForViewportAspect(320f / 800f);
-                    view.Pager.FinishAll();
-                    int before = writes;
-                    view.LandGateButton.onClick.Invoke();
-                    Assert.That(host.Session.Phase, Is.EqualTo(M11Phase.ConscriptionAndTrap));
-                    Assert.That(view.Pager.PageText.fontSize, Is.EqualTo(15), "Later phases retain their layout.");
-                    Assert.That(writes, Is.EqualTo(before), "Entering the gate is not the final settlement.");
                 }
             }
             finally
@@ -545,6 +545,70 @@ namespace Rpg.Tests.Editor
                 host?.Dispose();
                 RpgUiLocalization.SetLanguage(prevLang);
                 UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
+        public void FinishedReverseRescueChoicesStayVisibleAcrossLanguageAndAspectChanges()
+        {
+            var root = new GameObject("M11 choice persistence");
+            var values = new Dictionary<string, int>();
+            SeedThroughM10(values);
+            Func<string, int> read = Reader(values);
+            Action<string, int> write = (k, v) => values[k] = v;
+            string prevLang = RpgUiLocalization.Language;
+            M11ReverseRescueHost host = null;
+            try
+            {
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                host = new M11ReverseRescueHost(
+                    root.transform, () => true, () => false, () => false, read, write);
+                Assert.That(host.TryOpen(), Is.True);
+                var view = host.ActiveView;
+                Assert.That(view.Pager, Is.Not.Null);
+
+                view.Pager.FinishAll();
+                AssertControlVisible(view.LandGateButton);
+                AssertControlVisible(view.MerchantCaravanButton);
+                AssertControlVisible(view.ReliefPassButton);
+
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                view.LayoutForViewportAspect(320f / 800f);
+                Assert.That(view.Pager.IsReading, Is.False);
+                AssertControlVisible(view.LandGateButton);
+                AssertControlVisible(view.MerchantCaravanButton);
+                AssertControlVisible(view.ReliefPassButton);
+
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                view.LayoutForViewportAspect(16f / 9f);
+                Assert.That(view.Pager.IsReading, Is.False);
+                AssertControlVisible(view.LandGateButton);
+                AssertControlVisible(view.MerchantCaravanButton);
+                AssertControlVisible(view.ReliefPassButton);
+
+                // Advancing to the next phase resets the pager cleanly to page 0.
+                view.MerchantCaravanButton.onClick.Invoke();
+                Assert.That(view.Session.Phase, Is.EqualTo(M11Phase.ConscriptionAndTrap));
+                Assert.That(view.Pager.PageIndex, Is.Zero);
+            }
+            finally
+            {
+                host?.Dispose();
+                RpgUiLocalization.SetLanguage(prevLang);
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        private static void AssertControlVisible(Button button)
+        {
+            Assert.That(button.gameObject.activeSelf, Is.True);
+            Assert.That(button.IsInteractable(), Is.True);
+            var group = button.GetComponent<CanvasGroup>();
+            if (group != null)
+            {
+                Assert.That(group.alpha, Is.EqualTo(1f));
+                Assert.That(group.interactable, Is.True);
+                Assert.That(group.blocksRaycasts, Is.True);
             }
         }
     }
