@@ -51,6 +51,9 @@ namespace Rpg.Runtime
         private M08LinchaoNightTown nightTown;
         private M08NightTownCardView shipwrightFeeCard;
         private M10JingwanArrival jingwan;
+        private M11HuilanArrival huilanArrival;
+        private RpgStoryChoiceCardView huilanFerryCard;
+        private int? huilanOfferArrival;
         private bool campaignLedgerShown;
         private bool campHiddenForVoyage;
         private float layoutAspect;
@@ -73,6 +76,8 @@ namespace Rpg.Runtime
         public M08LinchaoNightTown ActiveNightTown => nightTown;
         /// <summary>M10 on foot: Linchao's ferry and the Jingwan quay (null outside the stretch from the M09 table to the assembly).</summary>
         public M10JingwanArrival ActiveJingwanArrival => jingwan;
+        public RpgStoryChoiceCardView ActiveHuilanFerryCard =>
+            huilanFerryCard != null && !huilanFerryCard.IsDisposed ? huilanFerryCard : null;
         public M08NightTownCardView ActiveShipwrightFeeCard =>
             shipwrightFeeCard != null && !shipwrightFeeCard.IsDisposed ? shipwrightFeeCard : null;
         public bool IsDisposed =>
@@ -207,7 +212,8 @@ namespace Rpg.Runtime
                 (resumed.extractionNight?.ActiveView != null ||
                  (resumed.campaignEntry != null && resumed.campaignEntry.HasAnyActivePanel) ||
                  (resumed.nightTown != null && !resumed.nightTown.IsDisposed) ||
-                 (resumed.jingwan != null && !resumed.jingwan.IsDisposed));
+                 (resumed.jingwan != null && !resumed.jingwan.IsDisposed) ||
+                 resumed.ActiveHuilanFerryCard != null);
             if (!opened)
             {
                 resumed.Dispose();
@@ -362,6 +368,9 @@ namespace Rpg.Runtime
                 AtLinchaoFerry = () => jingwan != null && jingwan.AtLinchaoFerry,
                 AtJingwanAssembly = () => jingwan != null && jingwan.AtJingwanAssembly,
                 ThreeRecordsMatched = () => jingwan != null && jingwan.ThreeRecordsMatched,
+                AtHuilanPass = () => huilanArrival?.AtHuilanPass == true,
+                ShenLiAccompanying = () => huilanArrival?.ShenLiAccompanying == true,
+                OulinParticipating = () => huilanArrival?.OulinParticipating == true,
                 CarriesM02BattleReport = () =>
                     M02BridgeEvidenceFacts.TryRead(getInt, out M02BridgeEvidence evidence) &&
                     (evidence & M02BridgeEvidence.WarReportDraft) != 0
@@ -416,6 +425,73 @@ namespace Rpg.Runtime
             RpgLiveUiArtSkinOverhaul.SkinHierarchy(view.Panel);
             RpgInputAdapter.SetUiContext();
             return view;
+        }
+
+        private bool BeginHuilanFerryIfDue()
+        {
+            if (disposed || parent == null || nightTown != null || jingwan != null ||
+                huilanArrival != null || campaignEntry == null || campaignEntry.HasAnyActivePanel ||
+                campaignEntry.MidgameHub.EvaluateNextRequiredStage() != ReturnMidgameStage.ReadyForActThree ||
+                campaignEntry.CommandHub.FinaleHub.EvaluateNextStage() != ReturnFinaleStage.M11ReverseRescue)
+                return false;
+
+            int arrival = getInt(M05LandingFacts.ArrivalSequenceKey);
+            if (huilanOfferArrival == arrival || !M11HuilanArrival.TryBegin(getInt, out var crossing))
+                return false;
+
+            // Only the authored together route shows Oulin's arrival. The
+            // split route still explicitly prepares the existing paid boat.
+            bool standard = crossing.AuthoredCompanionsAvailable;
+            huilanArrival = crossing;
+            huilanOfferArrival = arrival;
+            try
+            {
+                var card = new RpgStoryChoiceCardView(parent, "m11.huilan_ferry.heading",
+                    standard ? "m11.huilan_ferry.together" : "m11.huilan_ferry.split",
+                    ("m11.huilan_ferry.land", () => LandAtHuilan(crossing, standard)));
+                huilanFerryCard = card;
+                RpgInputAdapter.SetUiContext();
+                return true;
+            }
+            catch (Exception error)
+            {
+                ReleaseHuilanFerry();
+                Debug.LogWarning("M11 ferry unavailable: " + error);
+                return false;
+            }
+        }
+
+        private void LandAtHuilan(M11HuilanArrival crossing, bool oulinArranged)
+        {
+            if (disposed || campaignEntry == null || campaignEntry.HasAnyActivePanel ||
+                ActiveHuilanFerryCard == null || !ReferenceEquals(huilanArrival, crossing))
+                return;
+
+            if (!crossing.TryLand(oulinArranged))
+            {
+                ReleaseHuilanFerry();
+                AdvanceCampaignEntry();
+                return;
+            }
+
+            huilanFerryCard.Dispose();
+            huilanFerryCard = null;
+            if (campaignEntry.TryOpenNextMainStoryStage() &&
+                campaignEntry.CommandHub.FinaleHub.ActiveM11Host?.ActiveView != null)
+            {
+                RpgInputAdapter.SetUiContext();
+                return;
+            }
+            ReleaseHuilanFerry();
+            AdvanceCampaignEntry();
+        }
+
+        private void ReleaseHuilanFerry()
+        {
+            huilanFerryCard?.Dispose();
+            huilanFerryCard = null;
+            huilanArrival?.Dispose();
+            huilanArrival = null;
         }
 
         private void ReleaseJingwan()
@@ -657,7 +733,7 @@ namespace Rpg.Runtime
                 return;
             if (campaignEntry.TryOpenOptionalM09NightCrossing())
                 return;
-            if (BeginJingwanIfDue())
+            if (BeginJingwanIfDue() || BeginHuilanFerryIfDue())
                 return;
             if (campaignEntry.TryOpenNextMainStoryStage())
                 return;
@@ -721,8 +797,23 @@ namespace Rpg.Runtime
                     TickJingwan();
                     return;
                 }
+                if (ActiveHuilanFerryCard != null && huilanArrival?.IsCurrent == true)
+                {
+                    if (PostMineCampPauseRequested())
+                        OpenPause();
+                    else
+                        SyncPostMineCampAspect();
+                    return;
+                }
+                if (huilanArrival != null && !huilanArrival.IsCurrent)
+                {
+                    ReleaseHuilanFerry();
+                    if (campaignEntry.CommandHub.FinaleHub.ActiveM11Host?.ActiveView != null)
+                        campaignEntry.CommandHub.CloseActivePanel();
+                }
                 if (!campaignEntry.HasAnyActivePanel)
                 {
+                    ReleaseHuilanFerry();
                     AdvanceCampaignEntry();
                     return;
                 }
@@ -832,7 +923,7 @@ namespace Rpg.Runtime
                     (campaignEntry != null && campaignEntry.HasAnyActivePanel) ||
                     walkingTown || (nightTown != null && nightTown.HasCard) ||
                     (jingwan != null && !jingwan.IsDisposed) ||
-                    ActiveShipwrightFeeCard != null;
+                    ActiveShipwrightFeeCard != null || ActiveHuilanFerryCard != null;
                 if (!hasPanel)
                     return false;
             }
@@ -895,6 +986,8 @@ namespace Rpg.Runtime
             jingwan?.LayoutForViewportAspect(aspect);
             campaignEntry?.CommandHub?.FinaleHub?.ActiveM10Host?.ActiveWorldNoticeView?.LayoutForViewportAspect(aspect);
             ActiveShipwrightFeeCard?.LayoutForViewportAspect(aspect);
+            ActiveHuilanFerryCard?.LayoutForViewportAspect(aspect);
+            campaignEntry?.CommandHub?.FinaleHub?.ActiveM11Host?.ActiveView?.LayoutForViewportAspect(aspect);
         }
 
         private void DisposeMineCampWorld()
@@ -945,6 +1038,7 @@ namespace Rpg.Runtime
             extractionNight = null;
             ReleaseNightTown();
             ReleaseJingwan();
+            ReleaseHuilanFerry();
             campaignEntry?.Dispose();
             campaignEntry = null;
             campaignLedgerShown = false;

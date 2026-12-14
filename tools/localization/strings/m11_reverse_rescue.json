@@ -45,5 +45,9 @@
   "m11.reverse_rescue.cove.hired_arrival": {"en": "The boat slides into a sheltered cove outside the pass. The rescued are wrapped in blankets, and the child finally cries, loudly. The shipwrights count the money you paid them, twice.\nOff in the fortress, the bell tower still stands and the iron gate is still down.", "zh": "船靠进关外的避风湾。获救的人裹上毯子，那个孩子终于哭出声来，哭得很响。修船匠数着你付的工钱，数了两遍。\n远处的关城里，钟楼还立着，铁栅还落着。"},
   "m11.reverse_rescue.action.daybreak": {"en": "Daybreak. Move on.", "zh": "天亮了，动身"},
   "m11.reverse_rescue.title.outside_pass": {"en": "OUTSIDE HUILAN PASS", "zh": "回澜关外"},
-  "m11.reverse_rescue.outside.body": {"en": "The fog has lifted. Huilan Pass's bell tower still stands, and the next way in is already laid out on the table.", "zh": "雾散了。回澜关的钟楼还立着，下一次进关的事，已经摆在了桌上。"}
+  "m11.reverse_rescue.outside.body": {"en": "The fog has lifted. Huilan Pass's bell tower still stands, and the next way in is already laid out on the table.", "zh": "雾散了。回澜关的钟楼还立着，下一次进关的事，已经摆在了桌上。"},
+  "m11.huilan_ferry.heading": {"en": "THE FERRY TO HUILAN PASS", "zh": "去回澜关的接驳船"},
+  "m11.huilan_ferry.together": {"en": "Before the hall clears, the coast ferry is ready. At Huilan Pass, Oulin will wait outside with the rescue crew.", "zh": "会盟的桌子还没撤，沿岸的接驳船就备好了。到回澜关外，欧林会和接应的人一起等你。"},
+  "m11.huilan_ferry.split": {"en": "Before the hall clears, the coast ferry is ready. The shipwrights you arranged will wait outside the pass.", "zh": "会盟的桌子还没撤，沿岸的接驳船就备好了。先前约好的修船匠会在关外等你。"},
+  "m11.huilan_ferry.land": {"en": "Take the ferry to Huilan Pass", "zh": "乘船去回澜关"}
 }

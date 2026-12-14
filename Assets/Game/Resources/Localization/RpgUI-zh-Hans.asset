@@ -10842,6 +10842,22 @@ MonoBehaviour:
     m_Localized: "继续"
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955270045
+    m_Localized: "去回澜关的接驳船"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270046
+    m_Localized: "会盟的桌子还没撤，沿岸的接驳船就备好了。到回澜关外，欧林会和接应的人一起等你。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270047
+    m_Localized: "会盟的桌子还没撤，沿岸的接驳船就备好了。先前约好的修船匠会在关外等你。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270048
+    m_Localized: "乘船去回澜关"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

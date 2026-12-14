@@ -10843,6 +10843,22 @@ MonoBehaviour:
     m_Key: m10.jingwan.close
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955270045
+    m_Key: m11.huilan_ferry.heading
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270046
+    m_Key: m11.huilan_ferry.together
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270047
+    m_Key: m11.huilan_ferry.split
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270048
+    m_Key: m11.huilan_ferry.land
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

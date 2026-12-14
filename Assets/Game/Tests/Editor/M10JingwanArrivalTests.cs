@@ -434,6 +434,46 @@ namespace Rpg.Tests.Editor
                 Assert.That(written.Distinct(), Is.EquivalentTo(NoticeKeys),
                     "Up to the assembly only the notice is written.");
                 Assert.That(read(M10AssemblyFacts.ConfirmedKey), Is.Zero);
+
+                void ChooseAssembly(Button choice)
+                {
+                    assembly.Pager.FinishAll();
+                    Assert.That(choice.IsActive() && choice.IsInteractable(), Is.True, choice.name);
+                    choice.onClick.Invoke();
+                }
+                ChooseAssembly(assembly.ReconcileRecordsButton);
+                assembly.Pager.FinishAll();
+                ChooseAssembly(assembly.PresentM02CopyButton.IsActive()
+                    ? assembly.PresentM02CopyButton : assembly.RetrieveArchiveCopyButton);
+                ChooseAssembly(assembly.KeepConfidentialButton);
+                ChooseAssembly(assembly.SignFullCoverageButton);
+                ChooseAssembly(assembly.HearBellTowerReportButton);
+                ChooseAssembly(assembly.ConfirmAssemblyButton);
+                yield return Frames(host, 2);
+                Assert.That(M10AssemblyFacts.TryRead(read, out M10AssemblyRecord? savedAssembly), Is.True);
+                Assert.That(savedAssembly.HasValue, Is.True);
+                Assert.That(host.ActiveJingwanArrival, Is.Null);
+                var ferry = host.ActiveHuilanFerryCard;
+                Assert.That(ferry, Is.Not.Null, "Leaving the hall after confirming opens the coast ferry, not the ledger.");
+                Assert.That(entry.CommandHub.FinaleHub.ActiveM11Host?.ActiveView, Is.Null);
+                var beforeFerry = new Dictionary<string, int>(values);
+
+                foreach (var locale in new[] { RpgUiLocalization.English, RpgUiLocalization.Chinese })
+                {
+                    RpgUiLocalization.SetLanguage(locale);
+                    ferry.LayoutForViewportAspect(320f / 800f);
+                    RpgFrameCapture.CaptureOverlayCanvasAt(ferry.Canvas,
+                        $"m11-huilan-coast-ferry-portrait-{(locale == RpgUiLocalization.Chinese ? "zh" : "en")}", 320, 800);
+                }
+                ferry.Choice(0).onClick.Invoke();
+                yield return Frames(host, 1);
+                var rescue = entry.CommandHub.FinaleHub.ActiveM11Host?.ActiveView;
+                Assert.That(rescue, Is.Not.Null, "The ferry lands outside Huilan Pass.");
+                Assert.That(rescue.Session.Phase, Is.EqualTo(M11Phase.ThreeBellsAndEntry));
+                Assert.That(values, Is.EquivalentTo(beforeFerry), "Moving to the shore cannot write an outcome.");
+                rescue.LayoutForViewportAspect(320f / 800f);
+                RpgFrameCapture.CaptureOverlayCanvasAt(rescue.Panel.GetComponentInParent<Canvas>(),
+                    "m11-huilan-coast-arrival-portrait-zh", 320, 800);
             }
             finally
             {
