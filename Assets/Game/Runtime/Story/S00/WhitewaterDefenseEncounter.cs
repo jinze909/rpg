@@ -17,10 +17,10 @@ namespace Rpg.Runtime
     /// </summary>
     public sealed class WhitewaterDefenseEncounter : MonoBehaviour, IRpgBattleTurnSource, IOrkPartyRosterProvider
     {
-        private static readonly Color Ink = new Color(0.87f, 0.90f, 0.88f);
-        private static readonly Color Brass = new Color(0.91f, 0.72f, 0.40f);
-        private static readonly Color Muted = new Color(0.55f, 0.58f, 0.57f);
-        private static readonly Color Threat = new Color(1f, 0.55f, 0.42f);
+        private static readonly Color Ink = new Color(0.96f, 0.97f, 0.94f);
+        private static readonly Color Brass = new Color(1f, 0.83f, 0.53f);
+        private static readonly Color Muted = new Color(0.66f, 0.69f, 0.68f);
+        private static readonly Color Threat = new Color(1f, 0.63f, 0.48f);
         private static readonly Color CardBorder = new Color(0.66f, 0.55f, 0.36f, 0.98f);
         private static readonly Color TargetBorder = new Color(1f, 0.86f, 0.45f, 1f);
         // The spearman acting right now: a bright frame on his card and plate.
@@ -115,8 +115,7 @@ namespace Rpg.Runtime
             public float BornAt;
         }
 
-        // The compact spearman cards use Fusion Pixel's native 12 px size.
-        private const int CardTextSize = 12;
+        private const int CardTextSize = 14;
         private const float EnemyCardTextLeft = 30f;
         // A struck spearman's number rises in a gutter at the card's lower
         // right, beside the HP bar: the intent line and the bar end before
@@ -1197,6 +1196,7 @@ namespace Rpg.Runtime
             hud.transform.SetParent(transform, false);
             hud.renderMode = RenderMode.ScreenSpaceOverlay;
             hud.sortingOrder = 100;
+            hud.pixelPerfect = true;
             var scaler = hud.gameObject.AddComponent<CanvasScaler>();
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
             scaler.referenceResolution = new Vector2(960f, 540f);
@@ -1215,24 +1215,24 @@ namespace Rpg.Runtime
             objectivePanel = (RectTransform)CreatePanel("S00 bridgehead objective", Vector2.zero,
                 Vector2.zero, panel, CardBorder).transform;
             heading = RpgUiLabels.AddLabel(hud.transform,
-                Copy(PlayerCopyTitleEnglish, PlayerCopyTitleChinese), 14,
+                Copy(PlayerCopyTitleEnglish, PlayerCopyTitleChinese), 15,
                 Brass, Vector2.zero, new Vector2(420f, 20f));
             heading.alignment = TextAnchor.MiddleLeft;
             readout = RpgUiLabels.AddLabel(hud.transform,
                 Copy(PlayerCopyPreparingEnglish, PlayerCopyPreparingChinese),
-                15, Ink, Vector2.zero, new Vector2(420f, 20f));
+                16, Ink, Vector2.zero, new Vector2(420f, 22f));
             readout.gameObject.name = "S00 bridge defence readout";
             readout.alignment = TextAnchor.MiddleLeft;
             readout.resizeTextForBestFit = true;
             readout.resizeTextMinSize = 12;
-            readout.resizeTextMaxSize = 15;
-            shout = RpgUiLabels.AddLabel(hud.transform, string.Empty, 13,
+            readout.resizeTextMaxSize = 16;
+            shout = RpgUiLabels.AddLabel(hud.transform, string.Empty, 14,
                 Brass, Vector2.zero, new Vector2(420f, 18f));
             shout.gameObject.name = "S00 tutorial shout";
             shout.alignment = TextAnchor.MiddleLeft;
             shout.resizeTextForBestFit = true;
             shout.resizeTextMinSize = 11;
-            shout.resizeTextMaxSize = 13;
+            shout.resizeTextMaxSize = 14;
             heroCard = CreateStatusCard("S00 hero health", new Color(0.38f, 0.75f, 0.54f),
                 art != null ? art.FerryGuideIdle : null, false);
             for (int i = 0; i < EnemyCount; i++)
@@ -1494,12 +1494,12 @@ namespace Rpg.Runtime
             if (readout != null)
             {
                 readout.rectTransform.anchoredPosition = plate;
-                readout.rectTransform.sizeDelta = new Vector2(plateWidth - 20f, 20f);
+                readout.rectTransform.sizeDelta = new Vector2(plateWidth - 20f, 22f);
             }
             if (shout != null)
             {
                 shout.rectTransform.anchoredPosition = plate + new Vector2(0f, -20f);
-                shout.rectTransform.sizeDelta = new Vector2(plateWidth - 20f, 18f);
+                shout.rectTransform.sizeDelta = new Vector2(plateWidth - 20f, 20f);
             }
 
             // One command panel below the deck: bottom right on landscape
@@ -1656,7 +1656,7 @@ namespace Rpg.Runtime
             // stay free for the attack target.
             button.navigation = new Navigation { mode = Navigation.Mode.Vertical };
             button.onClick.AddListener(() => action());
-            Text label = RpgUiLabels.AddLabel(rect, caption, 17,
+            Text label = RpgUiLabels.AddLabel(rect, caption, 18,
                 Color.white, Vector2.zero, new Vector2(140f, 36f));
             label.alignment = TextAnchor.MiddleCenter;
             label.font = RpgUiLocalization.PresentationFont(label.font);
@@ -1937,12 +1937,13 @@ namespace Rpg.Runtime
             float lowerWidth = width - textLeft - EnemyPopupGutter;
             float lowerCenter = -width * 0.5f + textLeft + lowerWidth * 0.5f;
             card.Portrait.rectTransform.anchoredPosition = new Vector2(-width * 0.5f + 15f, 0f);
-            // Two short lines and the bar: "Spear 1  5/5", then the intent
-            // ("Thrust 2", "Reeling", "Down"), then HP. 18 px rows hold the
-            // 16 px line of the 12 px face.
-            card.Label.rectTransform.sizeDelta = new Vector2(textWidth, 18f);
-            card.Label.rectTransform.anchoredPosition = new Vector2(textCenter, height * 0.5f - 11f);
-            card.Intent.rectTransform.sizeDelta = new Vector2(lowerWidth, 18f);
+            // On the narrowest (already enlarged) portrait cards, leave
+            // room for "Spear 2  10/10" and "Winding up" beside the popup.
+            card.Label.fontSize = textWidth < 100f ? 13 : CardTextSize;
+            card.Intent.fontSize = lowerWidth < 82f ? 12 : CardTextSize;
+            card.Label.rectTransform.sizeDelta = new Vector2(textWidth, 20f);
+            card.Label.rectTransform.anchoredPosition = new Vector2(textCenter, height * 0.5f - 10f);
+            card.Intent.rectTransform.sizeDelta = new Vector2(lowerWidth, 20f);
             card.Intent.rectTransform.anchoredPosition = new Vector2(lowerCenter, height * 0.5f - 28f);
             card.Track.sizeDelta = new Vector2(lowerWidth, 8f);
             card.Track.anchoredPosition = new Vector2(lowerCenter, -height * 0.5f + 8f);

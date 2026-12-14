@@ -42,7 +42,7 @@ namespace Rpg.Runtime
             outline.effectDistance = new Vector2(1f, -1f);
             label = RpgUiLabels.AddLabel(rect, Caption(), FontSize, TextColor, Vector2.zero, Size);
             label.gameObject.name = objectName + " label";
-            // A 12 px pixel-font line is taller than 16 units; Truncate would
+            // At fractional scale a line can round up in height. Truncate would
             // draw an empty tag, so the caption may never be clipped.
             label.horizontalOverflow = HorizontalWrapMode.Overflow;
             label.verticalOverflow = VerticalWrapMode.Overflow;

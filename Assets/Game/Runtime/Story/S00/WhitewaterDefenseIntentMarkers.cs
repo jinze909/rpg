@@ -33,8 +33,8 @@ namespace Rpg.Runtime
         public const string PlateNamePrefix = "S00 intent marker ";
         public const string PickNamePrefix = "S00 pick spearman ";
         public const string CursorName = "S00 attack target";
-        public const int FontSize = 12;
-        public const float PlateHeight = 18f;
+        public const int FontSize = 14;
+        public const float PlateHeight = 20f;
         /// <summary>Canvas units between a figure's head and the plate.</summary>
         public const float HeadClearance = 4f;
         /// <summary>Canvas units between two stacked plates.</summary>
@@ -264,7 +264,7 @@ namespace Rpg.Runtime
         /// Places each shown plate centred over its spearman's head, above
         /// every figure its width spans, then steps it up past any plate
         /// already placed that it would touch. Whole canvas units, so the
-        /// pixel font stays sharp at the 960x540 reference.
+        /// text stays sharp at the 960x540 reference.
         /// </summary>
         public static void LayOut(Rect[] figureRects, int figureTotal, Vector2[] headTops, Vector2[] plateSizes,
             bool[] visible, Rect[] result)
