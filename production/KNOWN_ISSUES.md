@@ -89,6 +89,13 @@
 - 开放 ③。21:9 与 4:3 下 M04 码头、M05 赤盐港、M06 矿营用 Windowbox：320×180 窗口按 3 倍放大居中，两侧（21:9）或上下（4:3）是黑边；临潮和 S00 在同样比例下显示更多世界、没有黑边。像素整数倍正确、主角和 HUD 都在画面里，所以不算坏，但两类场景的观感不一致。证据：[PR #2643](https://github.com/jinze909/rpg/pull/2643) 新增 `m04-live-wharf-gangway-{21x9,4x3}`、`m05-red-salt-harbor-walk-{21x9,4x3}`、`m06-mine-camp-map-{21x9,4x3}`（候选 `5cf5484d` 的 Unity ORK P0 [Run 49100331477](https://github.com/jinze909/rpg/actions/runs/49100331477) 通过），6 张都打开看过。是否改成显示更多世界是取景设计取舍，未改。
 - 下一步。① 等 M06 文件空出后照 #2639 修。② 交给负责 HUD 的线。③ 需要时统一 `RpgCameraRig` 横屏非 16:9 的处理。
 
+## MAP-RUMOR-PORTRAIT-001 · 地图「风闻与轶事」面板竖屏行内按钮压字（2026-12-13）
+
+- 类型与状态。已修，待同 SHA Unity ORK P0。竖屏 320×800 下，风闻行的标题和说明延伸到行宽 0.78，状态按钮从 0.75 开始，「未获取」盖住「前往交谈获取线索」的末尾和人名尾字（`map-rumor-lore-portrait-rumors-zh`）。
+- 修法。只改竖屏：`RpgMapFieldRumorAndLoreHudPanel.SpawnActionRow` 的文字栏收到 0.71，按钮从 0.73 开始（宽到「追踪地标」在 42 号字下一行放得下）。字号 54/36/42 与 18/14/16、`resizeTextMinSize`、面板 900×2250 / 900×500 和横屏锚点都没动；文字栏变窄，长名字和长说明会由 best fit 缩小或换行。
+- 测试。`RpgMapFieldRumorAndLoreHudPanelPortraitTests` 新增 `RowStatusLabel_NeverOverlapsRowText`、`RowText_LongNamesAndEnglish_StayInsideRect`、`RowStatusLabel_FitsButtonOnOneLineAtFinalFontSize`（两个标签页 × 320×800 与 960×540，按矩形和实际字形范围检查）。英文只是把英文表的字串塞进行里，证明排版放得下，不证明面板上线英文（面板目前固定中文）。英文「Track landmark」在竖屏按钮里会折成两行，测试只要求它完整可见。
+- 自动化证明不了。真机上 36 号说明字缩小后是否还看得清；灰色「未获取」能否被读成“还没打听到”而不是坏掉的按钮；英文在真实面板里的效果。
+
 ## COMBAT-001 · S00 多敌人战斗的表现层仍有部分只看第一个敌人（2026-12-07，2026-12-08 收窄）
 
 - 类型与状态。PR1 让 `OrkPartyBridge` 支持多个真实 ORK 敌人。PR2（`codex/pending/s00-bridgehead-tutorial`）把桥头战改成 3 名真实 ORK 持矛兵的脚本教学战，并修掉原问题 ① 和 ②：`BuildBattleReadout` 逐个列出敌人 HP；`WhitewaterDefenseEncounter` 显示 3 张敌人卡（名字、HP 条、带数字的意图、倒下状态），防误退判断改看 `AllEnemiesDefeated`，桥上 3 个人影各自受击、各自倒下，`Stop` 会释放额外敌人并清掉 `rpg.combat.s00.*` 变量。PR2 尚未通过同 SHA 的 Unity CI，以上为待验证状态。
