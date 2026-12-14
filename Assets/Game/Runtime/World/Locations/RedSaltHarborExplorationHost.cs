@@ -88,6 +88,7 @@ namespace Rpg.Runtime
         public const float NarrowPortraitAspect = 0.60f;
         public const int LandscapeHudTextSize = 14;
         public const int NarrowPortraitHudTextSize = 30;
+        public const int NarrowPortraitPromptTextSize = 40;
 
         public static bool IsNarrowPortrait(float aspect) =>
             aspect > 0f && !float.IsInfinity(aspect) && aspect <= NarrowPortraitAspect;
@@ -729,15 +730,15 @@ namespace Rpg.Runtime
                 districtLabel.resizeTextMinSize = NarrowPortraitHudTextSize - 6;
             }
 
-            Vector2 promptSize = portrait ? new Vector2(880f, 112f) : new Vector2(400f, 44f);
-            promptRect.anchoredPosition = portrait ? new Vector2(0f, 84f) : new Vector2(0f, 50f);
+            Vector2 promptSize = portrait ? new Vector2(880f, 144f) : new Vector2(400f, 44f);
+            promptRect.anchoredPosition = portrait ? new Vector2(0f, 100f) : new Vector2(0f, 50f);
             promptRect.sizeDelta = promptSize;
             promptLabel.rectTransform.sizeDelta = promptSize -
                 new Vector2(portrait ? 32f : 16f, portrait ? 16f : 6f);
-            promptLabel.fontSize = portrait ? NarrowPortraitHudTextSize : LandscapeHudTextSize;
+            promptLabel.fontSize = portrait ? NarrowPortraitPromptTextSize : LandscapeHudTextSize;
             promptLabel.resizeTextForBestFit = true;
-            promptLabel.resizeTextMaxSize = portrait ? NarrowPortraitHudTextSize : LandscapeHudTextSize;
-            promptLabel.resizeTextMinSize = portrait ? NarrowPortraitHudTextSize - 6 : 12;
+            promptLabel.resizeTextMaxSize = portrait ? NarrowPortraitPromptTextSize : LandscapeHudTextSize;
+            promptLabel.resizeTextMinSize = portrait ? NarrowPortraitPromptTextSize - 8 : 12;
         }
 
         private sealed class ViewportAspectWatcher : UIBehaviour
