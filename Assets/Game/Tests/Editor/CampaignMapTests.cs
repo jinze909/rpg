@@ -320,7 +320,7 @@ namespace Rpg.Tests.Editor
                 Vector2 ferry = route.Position;
                 Assert.That(hud.InvestigateButton.isActiveAndEnabled, Is.True);
                 int invalidAvailabilityChecks = 0, invalidOpenAttempts = 0;
-                foreach (string missing in new[] { "white-reed.Ferry", RpgJingwanQuayPlace.IntakeWindowStop })
+                foreach (string missing in new[] { "white-reed.Ferry", RC02JingwanIntakeVisit.WindowStop })
                 {
                     var error = Assert.Throws<System.ArgumentException>(() => route.BindStop(
                         missing, "campaign.test.missing-stop",
