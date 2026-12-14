@@ -165,9 +165,11 @@ namespace Rpg.Runtime
             float inner = width - 48f;
 
             Place(heading, 0f, top - 26f * k, inner, 30f * k, Size(20, k));
-            Place(objective, 0f, top - 66f * k, inner, 44f * k, Size(14, k));
+            // Portrait: the objective wraps to three lines at the larger type.
+            float objectiveH = portrait ? 150f : 44f;
+            Place(objective, 0f, top - 50f * k - objectiveH / 2f, inner, objectiveH, Size(14, k));
 
-            float y = top - 96f * k;
+            float y = top - 50f * k - objectiveH - (portrait ? 18f : 8f);
             if (portrait)
             {
                 float cardH = 112f;
@@ -177,8 +179,8 @@ namespace Rpg.Runtime
                 for (int i = 0; i < allyCards.Length; i++)
                     PlaceCard(allyCards[i], 0f, y - cardH / 2f - i * (cardH + 10f), inner, cardH, k);
                 y -= allyCards.Length * (cardH + 10f) + 12f;
-                Place(log, 0f, y - 110f, inner, 220f, Size(14, k));
-                y -= 236f;
+                Place(log, 0f, y - 135f, inner, 270f, Size(14, k));
+                y -= 286f;
                 Place(prompt, 0f, y - 30f, inner, 56f, Size(15, k));
                 y -= 72f;
                 for (int i = 0; i < CommandCount; i++)
@@ -224,7 +226,7 @@ namespace Rpg.Runtime
             float pad = 12f;
             Place(card.Name, -w / 4f + pad / 2f, h / 2f - 18f * k, w / 2f - pad, 26f * k, Size(15, k));
             Place(card.Hp, w / 4f - pad / 2f, h / 2f - 18f * k, w / 2f - pad, 26f * k, Size(14, k));
-            Place(card.Line, 0f, -h / 2f + 24f * k, w - pad * 2f, 40f * k, Size(14, k));
+            Place(card.Line, 0f, -h / 2f + 26f * k, w - pad * 2f, 46f * k, Size(14, k));
         }
 
         private void PlaceButton(int index, float x, float y, float w, float h, int size)
@@ -251,7 +253,10 @@ namespace Rpg.Runtime
 
             RpgSkirmishOrkDirector director = runner.Director;
             RpgSkirmishState state = director?.State;
-            int round = state != null ? state.Round + 1 : 1;
+            // While fighting: the round being chosen. Once ORK ended it: the last round fought.
+            int round = state == null ? 1 :
+                runner.Phase == RpgSkirmishPhase.Won || runner.Phase == RpgSkirmishPhase.Lost
+                    ? Math.Max(1, state.Round) : state.Round + 1;
             heading.text = F("battle.skirmish.heading", T(copy.TitleKey), round);
             objective.text = T(copy.ObjectiveKey);
 

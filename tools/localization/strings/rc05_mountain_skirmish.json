@@ -1,214 +1,214 @@
 {
   "battle.skirmish.heading": {
-  "en": "{0} · Round {1}",
-  "zh": "{0} · 第{1}回合"
-},
+    "en": "{0} · Round {1}",
+    "zh": "{0} · 第{1}回合"
+  },
   "battle.skirmish.hp": {
-  "en": "{0}/{1}",
-  "zh": "{0}/{1}"
-},
+    "en": "{0}/{1}",
+    "zh": "{0}/{1}"
+  },
   "battle.skirmish.intent.hit": {
-  "en": "Swings at {0}: {1}",
-  "zh": "要打{0}：{1}"
-},
+    "en": "Swings at {0}: {1}",
+    "zh": "要打{0}：{1}"
+  },
   "battle.skirmish.intent.rally": {
-  "en": "Shouts orders: next swing is the heavy one",
-  "zh": "喝令：下一拍蓄满"
-},
+    "en": "Shouts orders: next swing is the heavy one",
+    "zh": "喝令：下一拍蓄满"
+  },
   "battle.skirmish.intent.screened": {
-  "en": " (screened: your blows count half)",
-  "zh": "（有人顶在前面：打他只算一半）"
-},
+    "en": " (screened: your blows count half)",
+    "zh": "（有人顶在前面：打他只算一半）"
+  },
   "battle.skirmish.down.enemy": {
-  "en": "Backed off",
-  "zh": "退开了"
-},
+    "en": "Backed off",
+    "zh": "退开了"
+  },
   "battle.skirmish.down.ally": {
-  "en": "Driven back",
-  "zh": "被逼退了"
-},
+    "en": "Driven back",
+    "zh": "被逼退了"
+  },
   "battle.skirmish.your_turn": {
-  "en": "Waiting on your word",
-  "zh": "等你下令"
-},
+    "en": "Waiting on your word",
+    "zh": "等你下令"
+  },
   "battle.skirmish.prompt": {
-  "en": "What does {0} do?",
-  "zh": "{0}怎么做？"
-},
+    "en": "What does {0} do?",
+    "zh": "{0}怎么做？"
+  },
   "battle.skirmish.strike": {
-  "en": "Strike",
-  "zh": "出手"
-},
+    "en": "Strike",
+    "zh": "出手"
+  },
   "battle.skirmish.special.cover": {
-  "en": "Step in front",
-  "zh": "挡在前面"
-},
+    "en": "Step in front",
+    "zh": "挡在前面"
+  },
   "battle.skirmish.special.count_off": {
-  "en": "Count off",
-  "zh": "报数"
-},
+    "en": "Count off",
+    "zh": "报数"
+  },
   "battle.skirmish.special.call_out": {
-  "en": "Call the swing",
-  "zh": "喊方位"
-},
+    "en": "Call the swing",
+    "zh": "喊方位"
+  },
   "battle.skirmish.special.resting": {
-  "en": "{0} (next round)",
-  "zh": "{0}（下回合才能再用）"
-},
+    "en": "{0} (next round)",
+    "zh": "{0}（下回合才能再用）"
+  },
   "battle.skirmish.pick.strike": {
-  "en": "Who does {0} strike?",
-  "zh": "{0}打谁？"
-},
+    "en": "Who does {0} strike?",
+    "zh": "{0}打谁？"
+  },
   "battle.skirmish.pick.cover": {
-  "en": "Who does {0} stand in front of?",
-  "zh": "{0}替谁挡？"
-},
+    "en": "Who does {0} stand in front of?",
+    "zh": "{0}替谁挡？"
+  },
   "battle.skirmish.pick.call_out": {
-  "en": "Whose swing does {0} call?",
-  "zh": "{0}盯住谁？"
-},
+    "en": "Whose swing does {0} call?",
+    "zh": "{0}盯住谁？"
+  },
   "battle.skirmish.target.strike": {
-  "en": "{0} ({1})",
-  "zh": "{0}（{1}）"
-},
+    "en": "{0} ({1})",
+    "zh": "{0}（{1}）"
+  },
   "battle.skirmish.back": {
-  "en": "Back",
-  "zh": "返回"
-},
+    "en": "Back",
+    "zh": "返回"
+  },
   "battle.skirmish.committed.strike": {
-  "en": "Will strike {0}",
-  "zh": "要打{0}"
-},
+    "en": "Will strike {0}",
+    "zh": "要打{0}"
+  },
   "battle.skirmish.committed.cover": {
-  "en": "Standing in front of {0}",
-  "zh": "挡在{0}前面"
-},
+    "en": "Standing in front of {0}",
+    "zh": "挡在{0}前面"
+  },
   "battle.skirmish.committed.call_out": {
-  "en": "Watching {0}",
-  "zh": "盯住{0}"
-},
+    "en": "Watching {0}",
+    "zh": "盯住{0}"
+  },
   "battle.skirmish.waiting": {
-  "en": "...",
-  "zh": "……"
-},
+    "en": "...",
+    "zh": "……"
+  },
   "battle.skirmish.continue": {
-  "en": "Go on",
-  "zh": "继续"
-},
+    "en": "Go on",
+    "zh": "继续"
+  },
   "battle.skirmish.retry": {
-  "en": "Try again",
-  "zh": "再来一次"
-},
+    "en": "Try again",
+    "zh": "再来一次"
+  },
   "battle.skirmish.unavailable": {
-  "en": "This fight can't be played here.",
-  "zh": "这一仗在这里打不了。"
-},
+    "en": "This fight can't be played here.",
+    "zh": "这一仗在这里打不了。"
+  },
   "battle.skirmish.log.separator": {
-  "en": "  ",
-  "zh": "　"
-},
+    "en": "  ",
+    "zh": "　"
+  },
   "battle.skirmish.log.cover": {
-  "en": "{0} steps in front of {1}.",
-  "zh": "{0}挡到{1}前面。"
-},
+    "en": "{0}: shield {1}.",
+    "zh": "{0}挡到{1}前面。"
+  },
   "battle.skirmish.log.count_off": {
-  "en": "{0} counts off: one, two, three.",
-  "zh": "{0}报数：一、二、三。"
-},
+    "en": "{0}: count off, one, two, three.",
+    "zh": "{0}报数：一、二、三。"
+  },
   "battle.skirmish.log.call_out": {
-  "en": "{0} calls out where {1}'s stick will fall.",
-  "zh": "{0}抢先喊出{1}棍子落下的方向。"
-},
+    "en": "{0}: call out where {1}'s stick will fall.",
+    "zh": "{0}抢先喊出{1}棍子落下的方向。"
+  },
   "battle.skirmish.log.strike": {
-  "en": "{0} hits {1}: {2}.",
-  "zh": "{0}打中{1}：{2}。"
-},
+    "en": "{0}: hit {1} for {2}.",
+    "zh": "{0}打中{1}：{2}。"
+  },
   "battle.skirmish.log.strike_screened": {
-  "en": "{0} hits {1} past the others: {2}.",
-  "zh": "{0}隔着人打中{1}：{2}。"
-},
+    "en": "{0}: hit {1} past the others for {2}.",
+    "zh": "{0}隔着人打中{1}：{2}。"
+  },
   "battle.skirmish.log.wasted": {
-  "en": "{0}'s blow meets empty air.",
-  "zh": "{0}扑了个空。"
-},
+    "en": "{0}: the blow meets empty air.",
+    "zh": "{0}扑了个空。"
+  },
   "battle.skirmish.log.rally": {
-  "en": "{0} shouts orders.",
-  "zh": "{0}喝令。"
-},
+    "en": "{0} shouts orders.",
+    "zh": "{0}喝令。"
+  },
   "battle.skirmish.log.hit": {
-  "en": "{0} hits {1}: {2}.",
-  "zh": "{0}打中{1}：{2}。"
-},
+    "en": "{0} hits {1}: {2}.",
+    "zh": "{0}打中{1}：{2}。"
+  },
   "battle.skirmish.log.hit_covered": {
-  "en": "{0}'s swing lands on {1} instead: {2}.",
-  "zh": "{0}那一下落在{1}身上：{2}。"
-},
+    "en": "{0}'s swing lands on {1} instead: {2}.",
+    "zh": "{0}那一下落在{1}身上：{2}。"
+  },
   "battle.skirmish.log.missed": {
-  "en": "{0}'s swing hits nothing.",
-  "zh": "{0}那一下落空。"
-},
+    "en": "{0}'s swing hits nothing.",
+    "zh": "{0}那一下落空。"
+  },
   "battle.skirmish.log.stand_down": {
-  "en": "{0} lowers the stick and steps back.",
-  "zh": "{0}收棍退开。"
-},
+    "en": "{0} lowers the stick and steps back.",
+    "zh": "{0}收棍退开。"
+  },
   "rc05.skirmish.title": {
-  "en": "The Mountain Trail",
-  "zh": "山路上"
-},
+    "en": "The Mountain Trail",
+    "zh": "山路上"
+  },
   "rc05.skirmish.objective": {
-  "en": "Drive back the lead bailiff and the tax officer will call a halt. While another bailiff stands in front of him, blows on him count half. Every card shows what that bailiff does this round.",
-  "zh": "把领头的差役逼退，税吏就会喊停。前面还有差役顶着时，打他只算一半。每张牌写着这一回合他要做什么。"
-},
+    "en": "Drive back the lead bailiff and the tax officer will call a halt. While another bailiff stands in front of him, blows on him count half. Every card shows what that bailiff does this round.",
+    "zh": "把领头的差役逼退，税吏就会喊停。前面还有差役顶着时，打他只算一半。每张牌写着这一回合他要做什么。"
+  },
   "rc05.skirmish.unit.you": {
-  "en": "You",
-  "zh": "你"
-},
+    "en": "You",
+    "zh": "你"
+  },
   "rc05.skirmish.unit.hao_lie": {
-  "en": "Hao Lie",
-  "zh": "郝烈"
-},
+    "en": "Hao Lie",
+    "zh": "郝烈"
+  },
   "rc05.skirmish.unit.zheng_yuan": {
-  "en": "Zheng Yuan",
-  "zh": "郑沅"
-},
+    "en": "Zheng Yuan",
+    "zh": "郑沅"
+  },
   "rc05.skirmish.unit.lead_bailiff": {
-  "en": "Lead bailiff",
-  "zh": "领头差役"
-},
+    "en": "Lead bailiff",
+    "zh": "领头差役"
+  },
   "rc05.skirmish.unit.bailiff_a": {
-  "en": "First bailiff",
-  "zh": "差役甲"
-},
+    "en": "First bailiff",
+    "zh": "差役甲"
+  },
   "rc05.skirmish.unit.bailiff_b": {
-  "en": "Second bailiff",
-  "zh": "差役乙"
-},
+    "en": "Second bailiff",
+    "zh": "差役乙"
+  },
   "rc05.skirmish.won": {
-  "en": "The lead bailiff gives a step. The tax officer shouts, \"Enough!\" The bailiffs ground their sticks. The squad slide their sheathed blades back into their belts. The salt sacks are where they were.",
-  "zh": "领头的差役退了一步。税吏喊了一声：“住手！”差役们收了棍子。三班的人把带鞘的刀插回腰里。盐包还在原地。"
-},
+    "en": "The lead bailiff gives a step. The tax officer shouts, \"Enough!\" The bailiffs ground their sticks. The squad slide their sheathed blades back into their belts. The salt sacks are where they were.",
+    "zh": "领头的差役退了一步。税吏喊了一声：“住手！”差役们收了棍子。三班的人把带鞘的刀插回腰里。盐包还在原地。"
+  },
   "rc05.skirmish.lost": {
-  "en": "All three of you are pushed to the edge of the trail. Nobody is badly hurt, but the bailiffs still stand between you and the sacks.",
-  "zh": "你们三个都被逼到了路边。没有人伤得重，差役还横在你们和盐包之间。"
-},
+    "en": "All three of you are pushed to the edge of the trail. Nobody is badly hurt, but the bailiffs still stand between you and the sacks.",
+    "zh": "你们三个都被逼到了路边。没有人伤得重，差役还横在你们和盐包之间。"
+  },
   "rc05.skirmish.back_off": {
-  "en": "Step back and hear them out",
-  "zh": "退一步，请他们把话说完"
-},
+    "en": "Step back and hear them out",
+    "zh": "退一步，请他们把话说完"
+  },
   "rc05.third_squad.title.standoff": {
-  "en": "THE MILL DOOR",
-  "zh": "磨坊门口"
-},
+    "en": "THE MILL DOOR",
+    "zh": "磨坊门口"
+  },
   "rc05.third_squad.standoff.body": {
-  "en": "Next morning the tax officer and the recruiter reach the mill one after the other, neither expecting the other. The officer's bailiffs see the salt sacks stacked by the door, take them for goods about to be moved, and go for them with their sticks. The squad get to their feet. Someone's hand goes to a blade.\nZheng Yuan is already watching the bailiffs' shoulders, the way a scout does before anyone moves.",
-  "zh": "第二天上午，韩峤的税吏和陆钧的招募人前后脚找上磨坊，谁也没料到对方也在。税吏带来的差役看见门外码好的盐包，当成要转走的私货，抄起水火棍就要去扣。三班的人站了起来，有人的手按到了刀上。\n郑沅已经盯着差役的肩膀，斥候在谁都还没动的时候就是这样看人的。"
-},
+    "en": "Next morning the tax officer and the recruiter reach the mill one after the other, neither expecting the other. The officer's bailiffs see the salt sacks stacked by the door, take them for goods about to be moved, and go for them with their sticks. The squad get to their feet. Someone's hand goes to a blade.\nZheng Yuan is already watching the bailiffs' shoulders, the way a scout does before anyone moves.",
+    "zh": "第二天上午，韩峤的税吏和陆钧的招募人前后脚找上磨坊，谁也没料到对方也在。税吏带来的差役看见门外码好的盐包，当成要转走的私货，抄起水火棍就要去扣。三班的人站了起来，有人的手按到了刀上。\n郑沅已经盯着差役的肩膀，斥候在谁都还没动的时候就是这样看人的。"
+  },
   "rc05.third_squad.choice.guard_salt": {
-  "en": "Guard the salt sacks",
-  "zh": "护住盐包"
-},
+    "en": "Guard the salt sacks",
+    "zh": "护住盐包"
+  },
   "rc05.third_squad.choice.hear_them_out": {
-  "en": "Stand in the door and ask everyone to talk",
-  "zh": "站到门口，请他们都把话说完"
-}
+    "en": "Stand in the door and ask everyone to talk",
+    "zh": "站到门口，请他们都把话说完"
+  }
 }

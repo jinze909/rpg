@@ -10815,27 +10815,27 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270037
-    m_Localized: "{0} steps in front of {1}."
+    m_Localized: "{0}: shield {1}."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270038
-    m_Localized: "{0} counts off: one, two, three."
+    m_Localized: "{0}: count off, one, two, three."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270039
-    m_Localized: "{0} calls out where {1}'s stick will fall."
+    m_Localized: "{0}: call out where {1}'s stick will fall."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270040
-    m_Localized: "{0} hits {1}: {2}."
+    m_Localized: "{0}: hit {1} for {2}."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270041
-    m_Localized: "{0} hits {1} past the others: {2}."
+    m_Localized: "{0}: hit {1} past the others for {2}."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270042
-    m_Localized: "{0}'s blow meets empty air."
+    m_Localized: "{0}: the blow meets empty air."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270043
