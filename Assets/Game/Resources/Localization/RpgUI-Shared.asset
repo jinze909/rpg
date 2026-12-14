@@ -10895,6 +10895,22 @@ MonoBehaviour:
     m_Key: rc01.chen_yan.choice.authority.han_qiao
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955270058
+    m_Key: m11.huilan_ferry.heading
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270059
+    m_Key: m11.huilan_ferry.together
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270060
+    m_Key: m11.huilan_ferry.split
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270061
+    m_Key: m11.huilan_ferry.land
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

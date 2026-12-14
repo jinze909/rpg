@@ -10898,6 +10898,22 @@ MonoBehaviour:
     m_Localized: "Submit to Han Qiao for approval"
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955270058
+    m_Localized: "THE FERRY TO HUILAN PASS"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270059
+    m_Localized: "Before the hall clears, the coast ferry is ready. At Huilan Pass, Oulin will wait outside with the rescue crew."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270060
+    m_Localized: "Before the hall clears, the coast ferry is ready. The shipwrights you arranged will wait outside the pass."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270061
+    m_Localized: "Take the ferry to Huilan Pass"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
