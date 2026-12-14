@@ -39,8 +39,26 @@ namespace Rpg.Tests.Editor
                         Is.EqualTo(RedSaltHarborExplorationHost.NarrowPortraitHudTextSize));
                     Assert.That(promptLabel.fontSize,
                         Is.EqualTo(RedSaltHarborExplorationHost.NarrowPortraitPromptTextSize));
-                    Assert.That(promptLabel.resizeTextMinSize,
-                        Is.GreaterThan(RedSaltHarborExplorationHost.NarrowPortraitHudTextSize));
+                    Assert.That(promptLabel.resizeTextMinSize, Is.EqualTo(32),
+                        "The previously accepted interaction prompt is unchanged.");
+                    Assert.That(districtLabel.resizeTextForBestFit, Is.False);
+                    Assert.That(districtLabel.fontSize * 320f / 960f, Is.GreaterThanOrEqualTo(13f));
+                    string actualDistrict = districtLabel.text;
+                    try
+                    {
+                        foreach (var zone in host.Layout.Districts)
+                        {
+                            foreach (string name in new[] { zone.DisplayNameEn, zone.DisplayNameZh })
+                            {
+                                districtLabel.text = name;
+                                Assert.That(districtLabel.preferredWidth,
+                                    Is.LessThanOrEqualTo(districtLabel.rectTransform.rect.width), name);
+                                Assert.That(districtLabel.preferredHeight,
+                                    Is.LessThanOrEqualTo(districtLabel.rectTransform.rect.height), name);
+                            }
+                        }
+                    }
+                    finally { districtLabel.text = actualDistrict; }
                     Assert.That(promptLabel.rectTransform.rect.height, Is.GreaterThanOrEqualTo(128f),
                         "The binding line and localized action need usable space without shrinking to the badge size.");
 

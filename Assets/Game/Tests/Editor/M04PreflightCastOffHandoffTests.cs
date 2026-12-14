@@ -282,6 +282,14 @@ namespace Rpg.Tests.Editor
                 // M04 wharf just before it, not a 320x180 strip (M3).
                 yield return CaptureNativePortrait(owner.transform, "m05-red-salt-harbor-walk-320x800.png",
                     harbor.HeroVisual.ActorObject.transform.position, "RedSalt");
+                string harborLanguage = RpgUiLocalization.Language;
+                try
+                {
+                    RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                    yield return CaptureNativePortrait(owner.transform, "m05-red-salt-harbor-district-320x800-zh.png",
+                        harbor.HeroVisual.ActorObject.transform.position, "RedSalt");
+                }
+                finally { RpgUiLocalization.SetLanguage(harborLanguage); }
                 yield return CaptureNativeWideShapes(owner.transform, "m05-red-salt-harbor-walk",
                     harbor.HeroVisual.ActorObject.transform.position, "RedSalt");
                 VisitHarbor(harbor, 84.5f, 30.5f);
