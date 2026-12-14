@@ -19,8 +19,13 @@ namespace Rpg.Runtime
     public sealed class RpgMapExpeditionReadinessHudPanel : IDisposable
     {
         private const float NarrowPortraitAspectThreshold = 0.60f;
+        private const float NarrowPortraitReferenceWidth = 1280f;
+        private const float NarrowPortraitModalWidth = 1220f;
+        private const float NarrowPortraitMaxModalHeight = 2800f;
+        private const float NarrowPortraitModalHeightFraction = 0.90f;
+        private const float NarrowPortraitRowsAnchorMinY = 0.165f;
+        private const float NarrowPortraitRowsAnchorMaxY = 0.630f;
         private static readonly Vector2 LegacyModalSize = new Vector2(760f, 500f);
-        private static readonly Vector2 NarrowPortraitModalSize = new Vector2(1220f, 2020f);
 
         private readonly RpgMapSceneBootstrapper _bootstrapper;
         private readonly RpgMapFieldSupplyUseService _supplyUseService;
@@ -190,29 +195,32 @@ namespace Rpg.Runtime
             }
 
             bool nextNarrow = viewportAspect <= NarrowPortraitAspectThreshold;
-            bool changed = nextNarrow != _isNarrowPortraitLayout;
+            Vector2 nextModalSize = nextNarrow
+                ? ResolveNarrowPortraitModalSize(viewportAspect)
+                : LegacyModalSize;
+            bool changed = nextNarrow != _isNarrowPortraitLayout || _modalRect.sizeDelta != nextModalSize;
             _isNarrowPortraitLayout = nextNarrow;
 
             if (_isNarrowPortraitLayout)
             {
-                _modalRect.sizeDelta = NarrowPortraitModalSize;
+                _modalRect.sizeDelta = nextModalSize;
                 SetAnchors(_headerText.rectTransform, new Vector2(0.04f, 0.905f), new Vector2(0.96f, 0.975f));
-                _headerText.fontSize = 34;
+                _headerText.fontSize = 42;
 
                 SetAnchors(_gradeBannerRect, new Vector2(0.04f, 0.720f), new Vector2(0.96f, 0.895f));
-                _gradeBannerText.fontSize = 30;
+                _gradeBannerText.fontSize = 38;
 
                 SetAnchors(_feedbackText.rectTransform, new Vector2(0.04f, 0.640f), new Vector2(0.96f, 0.710f));
-                _feedbackText.fontSize = 28;
+                _feedbackText.fontSize = 36;
 
-                SetAnchors(_rowContainerRect, new Vector2(0.04f, 0.165f), new Vector2(0.96f, 0.630f));
+                SetAnchors(_rowContainerRect, new Vector2(0.04f, NarrowPortraitRowsAnchorMinY), new Vector2(0.96f, NarrowPortraitRowsAnchorMaxY));
 
                 SetAnchors(_buyRecommendedButton.GetComponent<RectTransform>(), new Vector2(0.04f, 0.092f), new Vector2(0.96f, 0.150f));
                 SetAnchors(_refreshButton.GetComponent<RectTransform>(), new Vector2(0.04f, 0.022f), new Vector2(0.49f, 0.080f));
                 SetAnchors(_closeButton.GetComponent<RectTransform>(), new Vector2(0.51f, 0.022f), new Vector2(0.96f, 0.080f));
-                SetButtonFontSize(_buyRecommendedButton, 32);
-                SetButtonFontSize(_refreshButton, 30);
-                SetButtonFontSize(_closeButton, 30);
+                SetButtonFontSize(_buyRecommendedButton, 40);
+                SetButtonFontSize(_refreshButton, 40);
+                SetButtonFontSize(_closeButton, 40);
             }
             else
             {
@@ -325,8 +333,10 @@ namespace Rpg.Runtime
             _buyRecommendedButton.interactable = hasRecommendations;
             SetButtonColor(_buyRecommendedButton, hasRecommendations);
 
-            float rowHeight = _isNarrowPortraitLayout ? 200f : 42f;
             float spacing = _isNarrowPortraitLayout ? 24f : 8f;
+            float rowHeight = _isNarrowPortraitLayout
+                ? FitPortraitRowHeight(280f, spacing, 4, _modalRect.sizeDelta.y)
+                : 42f;
             SpawnCheckRow("Check_Healing", 0, rowHeight, spacing,
                 CheckLabel(_lastReport.HasHealingStock, "map.expedition.readiness.check.healing"),
                 _lastReport.HasHealingStock);
@@ -549,7 +559,7 @@ namespace Rpg.Runtime
                 ? new Color(0.15f, 0.25f, 0.18f, 0.92f)
                 : new Color(0.26f, 0.16f, 0.16f, 0.90f);
 
-            int rowFontSize = _isNarrowPortraitLayout ? 30 : 12;
+            int rowFontSize = _isNarrowPortraitLayout ? 38 : 12;
             Text text = CreateText(
                 rowGo.transform,
                 "Label",
@@ -574,6 +584,33 @@ namespace Rpg.Runtime
             }
 
             _spawnedRows.Clear();
+        }
+
+        private static Vector2 ResolveNarrowPortraitModalSize(float viewportAspect)
+        {
+            float logicalViewportHeight = NarrowPortraitReferenceWidth / viewportAspect;
+            float modalHeight = Mathf.Min(
+                NarrowPortraitMaxModalHeight,
+                logicalViewportHeight * NarrowPortraitModalHeightFraction);
+            return new Vector2(NarrowPortraitModalWidth, modalHeight);
+        }
+
+        private static float FitPortraitRowHeight(
+            float preferredHeight, float spacing, int rowCount, float modalHeight)
+        {
+            if (rowCount <= 0)
+            {
+                return preferredHeight;
+            }
+
+            float maxHeight = (NarrowPortraitRowsAnchorMaxY - NarrowPortraitRowsAnchorMinY) * modalHeight;
+            float totalHeight = (rowCount * preferredHeight) + ((rowCount - 1) * spacing);
+            if (totalHeight <= maxHeight)
+            {
+                return preferredHeight;
+            }
+
+            return Mathf.Floor((maxHeight - ((rowCount - 1) * spacing)) / rowCount);
         }
 
         private static float ResolveCurrentViewportAspect()

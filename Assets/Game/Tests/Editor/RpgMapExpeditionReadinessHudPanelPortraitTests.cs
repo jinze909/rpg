@@ -33,24 +33,43 @@ namespace Rpg.Tests.Editor
                     Canvas.ForceUpdateCanvases();
 
                     Assert.IsTrue(panel.IsNarrowPortraitLayout);
-                    Assert.AreEqual(new Vector2(1220f, 2020f), modal.sizeDelta);
-                    Assert.AreEqual(34, header.fontSize);
-                    Assert.AreEqual(30, gradeBanner.fontSize);
-                    Assert.AreEqual(28, feedback.fontSize);
+                    Assert.AreEqual(1220f, modal.sizeDelta.x, 0.01f);
+                    Assert.AreEqual(2800f, modal.sizeDelta.y, 0.5f);
+                    Assert.AreEqual(42, header.fontSize);
+                    Assert.AreEqual(38, gradeBanner.fontSize);
+                    Assert.AreEqual(36, feedback.fontSize);
+                    Assert.AreEqual(40, buyBtn.GetComponentInChildren<Text>(true).fontSize);
+                    Assert.AreEqual(40, refreshBtn.GetComponentInChildren<Text>(true).fontSize);
+                    Assert.AreEqual(40, closeBtn.GetComponentInChildren<Text>(true).fontSize);
                     Assert.Greater(buyBtn.anchorMin.y, refreshBtn.anchorMax.y);
                     Assert.Greater(buyBtn.anchorMin.y, closeBtn.anchorMax.y);
                     Assert.Less(refreshBtn.anchorMax.x, closeBtn.anchorMin.x);
                     Assert.AreEqual(0.04f, buyBtn.anchorMin.x, 0.001f);
                     Assert.AreEqual(0.96f, buyBtn.anchorMax.x, 0.001f);
                     Assert.AreEqual(4, panel.DisplayedRowCount);
-                    AssertRowsFit(rows, 30);
+                    AssertRowsFit(rows, 38);
+                    Assert.LessOrEqual(header.preferredHeight, header.rectTransform.rect.height + 1f, header.text);
                     Assert.LessOrEqual(gradeBanner.preferredHeight, gradeBanner.rectTransform.rect.height + 1f, gradeBanner.text);
+                    Assert.LessOrEqual(feedback.preferredHeight, feedback.rectTransform.rect.height + 1f, feedback.text);
                     RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "map-readiness-portrait-current-zh", 320, 800);
 
+                    const float shortAspect = 320f / 568f;
+                    panel.ApplyLayoutForViewportAspect(shortAspect);
+                    Canvas.ForceUpdateCanvases();
+                    Assert.IsTrue(panel.IsNarrowPortraitLayout);
+                    Assert.AreEqual(1220f, modal.sizeDelta.x, 0.01f);
+                    Assert.AreEqual(Mathf.Min(2800f, (1280f / shortAspect) * 0.90f), modal.sizeDelta.y, 0.5f);
+                    AssertRowsFit(rows, 38);
+                    Assert.LessOrEqual(header.preferredHeight, header.rectTransform.rect.height + 1f, header.text);
+                    Assert.LessOrEqual(gradeBanner.preferredHeight, gradeBanner.rectTransform.rect.height + 1f, gradeBanner.text);
+                    Assert.LessOrEqual(feedback.preferredHeight, feedback.rectTransform.rect.height + 1f, feedback.text);
+                    RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "map-readiness-portrait-short-zh", 320, 568);
+
+                    panel.ApplyLayoutForViewportAspect(320f / 800f);
                     Assert.IsTrue(panel.TryPreviewTargetMap(RpgWorldMapId.RedSaltHarbor));
                     Canvas.ForceUpdateCanvases();
                     Assert.IsTrue(panel.IsPreviewingRemoteMap);
-                    AssertRowsFit(rows, 30);
+                    AssertRowsFit(rows, 38);
                     RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "map-readiness-portrait-preview-zh", 320, 800);
 
                     // Invalid aspect values must not disturb active narrow-portrait state.
