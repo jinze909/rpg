@@ -54,7 +54,8 @@ namespace Rpg.Tests.Editor
             // Story order, not enum value order (ReturnVoyage = 1 < M05 = 5).
             var order = new[]
             {
-                ReturnStoryResumePoint.None, ReturnStoryResumePoint.M05RedSaltHarbor,
+                ReturnStoryResumePoint.None, ReturnStoryResumePoint.M04XiaodouFarewell,
+                ReturnStoryResumePoint.M05RedSaltHarbor,
                 ReturnStoryResumePoint.M06MineCamp, ReturnStoryResumePoint.M07ExtractionNight,
                 ReturnStoryResumePoint.ReturnVoyage, ReturnStoryResumePoint.CampaignEntry,
             };

@@ -214,10 +214,18 @@ namespace Rpg.Runtime
             var variables = Maki.Initialized ? Maki.Game?.Variables : null;
             if (variables == null)
                 return false;
+            return TryResetForNewVisit((key, value) => variables.Set(key, value));
+        }
 
-            variables.Set(ConfessionKey, 0);
-            variables.Set(SecrecyKey, 0);
-            variables.Set(VoyageKey, 0);
+        // The route goes first, so an interrupted reset can never leave a
+        // readable route with a cleared confession/secrecy pair or the reverse.
+        public static bool TryResetForNewVisit(Action<string, int> setInt)
+        {
+            if (setInt == null)
+                return false;
+            setInt(VoyageKey, 0);
+            setInt(ConfessionKey, 0);
+            setInt(SecrecyKey, 0);
             return true;
         }
 
