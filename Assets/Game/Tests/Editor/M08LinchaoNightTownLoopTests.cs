@@ -134,7 +134,46 @@ namespace Rpg.Tests.Editor
                 Assert.That(town.Walk.PlaceAtSpot(M08LinchaoNightTown.RestSpot), Is.True);
                 yield return Frames(host, 1);
                 Assert.That(town.Walk.SpotInReach, Is.EqualTo(M08LinchaoNightTown.RestSpot));
-                yield return PressAndWait(host, gamepad, GamepadButton.South, () => town.HasCard);
+                var interact = Resources.Load<InputActionAsset>("Input/RpgControls")
+                    .FindActionMap("Gameplay", true).FindAction("Ring", true);
+                int keyboardBinding = Enumerable.Range(0, interact.bindings.Count).First(i =>
+                    interact.bindings[i].path.StartsWith("<Keyboard>/", StringComparison.Ordinal));
+                int padBinding = Enumerable.Range(0, interact.bindings.Count).First(i =>
+                    interact.bindings[i].path.StartsWith("<Gamepad>/", StringComparison.Ordinal));
+                var savedKey = interact.bindings[keyboardBinding];
+                var savedPad = interact.bindings[padBinding];
+                try
+                {
+                    string arrival = RpgUiLocalization.Get(M08LinchaoNightTown.RestArriveKey);
+                    string key = RpgInputAdapter.GameplayKeyboardInteractionLabel();
+                    string pad = RpgInputAdapter.GameplayGamepadInteractionLabel();
+                    Assert.That(key, Is.Not.Empty);
+                    Assert.That(pad, Is.Not.Empty);
+                    Assert.That(town.Walk.ObjectiveText, Is.EqualTo(string.Format(arrival, key)));
+                    interact.ApplyBindingOverride(keyboardBinding, string.Empty);
+                    yield return Frames(host, 1);
+                    Assert.That(RpgInputAdapter.GameplayKeyboardInteractionLabel(), Is.Empty);
+                    Assert.That(town.Walk.ObjectiveText, Is.EqualTo(string.Format(arrival, pad)),
+                        "The real objective names the available gamepad button.");
+                    CaptureFrames(town.World, walkCanvas, "m08-town-rest-gamepad-only", null);
+                    interact.ApplyBindingOverride(padBinding, string.Empty);
+                    yield return Frames(host, 1);
+                    Assert.That(town.Walk.ObjectiveText, Is.EqualTo(string.Format(arrival,
+                        RpgUiLocalization.Get("walk.interact"))));
+                    interact.ApplyBindingOverride(keyboardBinding, savedKey);
+                    yield return Frames(host, 1);
+                    Assert.That(RpgInputAdapter.GameplayGamepadInteractionLabel(), Is.Empty);
+                    Assert.That(town.Walk.ObjectiveText, Is.EqualTo(string.Format(arrival, key)));
+                    interact.ApplyBindingOverride(padBinding, savedPad);
+                    interact.ApplyBindingOverride(keyboardBinding, string.Empty);
+                    yield return Frames(host, 1);
+                    yield return PressAndWait(host, gamepad, GamepadButton.South, () => town.HasCard);
+                }
+                finally
+                {
+                    interact.ApplyBindingOverride(keyboardBinding, savedKey);
+                    interact.ApplyBindingOverride(padBinding, savedPad);
+                }
                 Assert.That(town.HasCard, Is.True, "Pad A at the gate interacts.");
                 M08NightTownCardView refusal = town.ActiveCard;
                 Assert.That(refusal.BodyKey, Is.EqualTo(M08LinchaoNightTown.RefusalBodyKey));
@@ -288,6 +327,10 @@ namespace Rpg.Tests.Editor
                 Assert.That(table.Session.BaseBerths, Is.EqualTo(M09BerthTableFacts.DefaultBaseBerths));
                 Assert.That(table.Session.PendingNames, Is.EqualTo(M09WaitingList.AuthoredBaseRows));
                 Assert.That(table.Session.ShenLiPresent, Is.True);
+                Assert.That(table.OpeningExchangePending, Is.True);
+                yield return PressAndWait(host, gamepad, GamepadButton.South,
+                    () => !table.OpeningExchangePending);
+                Assert.That(table.OpeningExchangePending, Is.False);
                 AssertBerthOffersKeepContrastBeforeTheirFirstTint(table);
                 // Deterministic guard for the shared factory: a button built
                 // on a live canvas in play mode rests on its fill from the

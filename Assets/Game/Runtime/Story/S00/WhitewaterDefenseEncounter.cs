@@ -115,8 +115,7 @@ namespace Rpg.Runtime
             public float BornAt;
         }
 
-        // The pinned Fusion Pixel face is drawn at 12 px: the spearman cards
-        // and the command help use its native size (16 px line height).
+        // The compact spearman cards use Fusion Pixel's native 12 px size.
         private const int CardTextSize = 12;
         private const float EnemyCardTextLeft = 30f;
         // A struck spearman's number rises in a gutter at the card's lower
@@ -137,6 +136,7 @@ namespace Rpg.Runtime
         private const float ShakeSeconds = 0.28f;
         private readonly List<DamagePopup> popups = new List<DamagePopup>();
         private Text commandHint;
+        private S00CommandForecast forecast;
         private RpgPixelArtManifest art;
 
         private StatusCard heroCard;
@@ -683,6 +683,7 @@ namespace Rpg.Runtime
                 enemyActedAt[i] = float.NegativeInfinity;
             if (!tutorial.TryCommit(action))
                 return false;
+            forecast?.Hide();
             RememberCommandFocus(source);
             return true;
         }
@@ -925,6 +926,7 @@ namespace Rpg.Runtime
         private void HideCommands()
         {
             commandsShown = false;
+            forecast?.Hide();
             foreach (Button command in new[] { attackButton, guardButton, steadyButton })
             {
                 if (command == null)
@@ -1146,6 +1148,7 @@ namespace Rpg.Runtime
             FrameWorldForBattle(false);
             stage = null;
             intentMarkers = null;
+            forecast = null;
             shieldNewBadge = steadyNewBadge = null;
             if (hud != null)
             {
@@ -1236,10 +1239,10 @@ namespace Rpg.Runtime
                 enemyCards[i] = CreateEnemyCard(i, art != null ? art.BridgeGuardIdle : null);
             commandPanel = (RectTransform)CreatePanel("S00 battle command bar", Vector2.zero,
                 Vector2.zero, panel, CardBorder).transform;
-            // The focused command's help: wrapped small text in its own
-            // column inside the command panel, never floating over the deck.
-            commandHint = RpgUiLabels.AddLabel(hud.transform, string.Empty, CardTextSize,
-                new Color(0.78f, 0.80f, 0.76f), Vector2.zero, new Vector2(168f, 148f));
+            forecast = new S00CommandForecast(commandPanel, CommandHelpWidth, CommandPanelPad);
+            // The forecast and the instruction share the left column.
+            commandHint = RpgUiLabels.AddLabel(hud.transform, string.Empty, 14,
+                Ink, Vector2.zero, new Vector2(CommandHelpWidth, 80f));
             commandHint.gameObject.name = "S00 battle command hint";
             commandHint.alignment = TextAnchor.UpperLeft;
             commandHint.horizontalOverflow = HorizontalWrapMode.Wrap;
@@ -1528,9 +1531,11 @@ namespace Rpg.Runtime
             if (commandHint != null)
             {
                 float hintWidth = Mathf.Max(0f, panelWidth - CommandButtonWidth - 3f * CommandPanelPad);
-                commandHint.rectTransform.sizeDelta = new Vector2(hintWidth, panelHeight - 2f * CommandPanelPad);
+                float reserved = S00CommandForecast.Height + CommandRowGap;
+                commandHint.rectTransform.sizeDelta = new Vector2(hintWidth,
+                    panelHeight - 2f * CommandPanelPad - reserved);
                 commandHint.rectTransform.anchoredPosition = new Vector2(
-                    panelRight - panelWidth + CommandPanelPad + hintWidth * 0.5f, list.y);
+                    panelRight - panelWidth + CommandPanelPad + hintWidth * 0.5f, list.y + reserved * 0.5f);
             }
 
             float cardWidth = Mathf.Min(250f, portrait ? 2f * halfWidth - 2f * margin : halfWidth - margin * 1.5f);
@@ -1639,8 +1644,8 @@ namespace Rpg.Runtime
             // Dark rows; the focused command lights up in brass so the
             // gamepad cursor is obvious against the night bridge.
             colors.normalColor = new Color(0.14f, 0.19f, 0.22f);
-            colors.highlightedColor = new Color(0.55f, 0.45f, 0.26f);
-            colors.selectedColor = new Color(0.62f, 0.49f, 0.25f);
+            colors.highlightedColor = new Color(0.28f, 0.35f, 0.37f);
+            colors.selectedColor = new Color(0.47f, 0.33f, 0.14f);
             colors.pressedColor = new Color(0.78f, 0.62f, 0.32f);
             colors.disabledColor = new Color(0.10f, 0.12f, 0.14f, 0.85f);
             button.colors = colors;
@@ -1677,6 +1682,7 @@ namespace Rpg.Runtime
                 shout.font = font;
             if (commandHint != null)
                 commandHint.font = font;
+            forecast?.SetFont(font);
             if (heroCard != null)
                 heroCard.Label.font = font;
             foreach (StatusCard card in enemyCards)
@@ -2198,19 +2204,23 @@ namespace Rpg.Runtime
                 ? EventSystem.current.currentSelectedGameObject : null;
             string hint = string.Empty;
             if (selected == null)
-                hint = string.Empty;
+                forecast?.Hide();
             else if (selected == attackButton?.gameObject)
                 hint = CommandHint(S00TutorialAction.Attack(attackTarget));
             else if (selected == guardButton?.gameObject)
                 hint = CommandHint(S00TutorialAction.Shield);
             else if (selected == steadyButton?.gameObject)
                 hint = CommandHint(S00TutorialAction.Steady);
-            else if (selected == retreatButton?.gameObject)
-                hint = RpgUiLocalization.Get("battle.s00.hint.leave");
-            else if (selected == retryButton?.gameObject)
-                hint = RpgUiLocalization.Get("s00.tutorial.help.retry");
-            else if (selected == continueButton?.gameObject)
-                hint = RpgUiLocalization.Get("battle.s00.hint.continue");
+            else
+            {
+                forecast?.Hide();
+                if (selected == retreatButton?.gameObject)
+                    hint = RpgUiLocalization.Get("battle.s00.hint.leave");
+                else if (selected == retryButton?.gameObject)
+                    hint = RpgUiLocalization.Get("s00.tutorial.help.retry");
+                else if (selected == continueButton?.gameObject)
+                    hint = RpgUiLocalization.Get("battle.s00.hint.continue");
+            }
             hint = BreakAfterCjkClauses(hint);
             if (commandHint.text != hint)
                 commandHint.text = hint;
@@ -2246,28 +2256,36 @@ namespace Rpg.Runtime
         private string CommandHint(S00TutorialAction action)
         {
             if (tutorial == null || !tutorial.IsPrepared || tuning == null)
+            {
+                forecast?.Hide();
                 return string.Empty;
+            }
             S00BridgeheadTutorialRules rules = tutorial.Rules;
             S00TutorialState state = tutorial.State;
             string help;
+            Sprite pose;
             switch (action.Kind)
             {
                 case S00TutorialActionKind.Shield:
+                    pose = art?.S00PlayerHold;
                     help = string.Format(RpgUiLocalization.Get("s00.tutorial.help.shield"), tuning.ShieldReduction);
                     break;
                 case S00TutorialActionKind.Steady:
+                    pose = art?.SpareRescueRope;
                     help = RpgUiLocalization.Get("s00.tutorial.help.steady");
                     break;
                 default:
+                    pose = art?.S00PlayerSlash;
                     int dealt = tuning.HeroAttack +
                         (action.Target >= 0 && state.IsOffBalance(action.Target) ? tuning.OffBalanceBonus : 0);
                     help = string.Format(RpgUiLocalization.Get("s00.tutorial.help.attack"), dealt);
                     break;
             }
-            if (tutorial.HasCommitted || !rules.IsLegal(state, action))
-                return help;
-            return help + "\n" + string.Format(RpgUiLocalization.Get("s00.tutorial.help.preview"),
-                rules.PreviewDamage(state, action));
+            if (CanAct(action))
+                forecast?.Show(pose, state.HeroHp, rules.HeroMaxHp, rules.PreviewDamage(state, action));
+            else
+                forecast?.Hide();
+            return help;
         }
     }
 }

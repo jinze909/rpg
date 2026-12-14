@@ -32,6 +32,8 @@ namespace Rpg.Runtime
         private readonly Text reconcileLabel;
         private readonly Button settleButton;
         private readonly Text settleLabel;
+        private readonly Button openingContinueButton;
+        private readonly Text openingContinueLabel;
         private readonly M09BerthTableSession session;
         private readonly bool showSecondWorldNotice;
         private readonly int hanQiaoGain;
@@ -41,6 +43,8 @@ namespace Rpg.Runtime
         // is created, charged, or inferred by the UI.
         private readonly Func<bool> shipwrightFeePaidInWorld;
         private Action<M09BerthTableSession> onSettleRequested;
+        private Action onOpeningExchangeRead;
+        private bool openingExchangePending;
         private bool portraitLayout;
         private bool settling;
         private bool checkingFeeEvidence;
@@ -55,6 +59,8 @@ namespace Rpg.Runtime
         public Button QiQueButton => qiQueButton;
         public Button ReconcileButton => reconcileButton;
         public Button SettleButton => settleButton;
+        public Button OpeningContinueButton => openingContinueButton;
+        public bool OpeningExchangePending => openingExchangePending;
         public bool IsDisposed => disposed || CanvasDestroyed();
 
         public M09BerthTableView(
@@ -65,7 +71,9 @@ namespace Rpg.Runtime
             int shipwrightGain = 2,
             int qiQueGain = 3,
             Func<bool> shipwrightFeePaidInWorld = null,
-            bool showSecondWorldNotice = false)
+            bool showSecondWorldNotice = false,
+            bool showOpeningExchange = false,
+            Action onOpeningExchangeRead = null)
         {
             if (parent == null) throw new ArgumentNullException(nameof(parent));
             this.session = session ?? throw new ArgumentNullException(nameof(session));
@@ -80,6 +88,8 @@ namespace Rpg.Runtime
             this.qiQueGain = qiQueGain;
             this.shipwrightFeePaidInWorld = shipwrightFeePaidInWorld ?? (() => false);
             this.showSecondWorldNotice = showSecondWorldNotice;
+            this.onOpeningExchangeRead = onOpeningExchangeRead;
+            openingExchangePending = showOpeningExchange && session.ShenLiPresent;
 
             canvasObject = RpgUiTheme.CreateScreenCanvas(parent, "M09 berth table canvas", 138).gameObject;
 
@@ -136,6 +146,11 @@ namespace Rpg.Runtime
                 new Vector2(286f, 34f), 15, out settleLabel);
             settleButton.onClick.AddListener(HandleSettle);
 
+            openingContinueButton = RpgUiTheme.CreateButton(
+                panel, "M09 berth opening continue", new Vector2(280f, -142f),
+                new Vector2(286f, 34f), 15, out openingContinueLabel);
+            openingContinueButton.onClick.AddListener(HandleOpeningContinue);
+
             // The live quay can render the table before Selectable restores its
             // color tween. The Image itself must remain dark even with a white
             // CanvasRenderer tint, including all the unfocused offers.
@@ -144,6 +159,7 @@ namespace Rpg.Runtime
             KeepInkReadable(qiQueButton);
             KeepInkReadable(reconcileButton);
             KeepInkReadable(settleButton);
+            KeepInkReadable(openingContinueButton);
 
             LayoutForViewportAspect((float)Mathf.Max(1, Screen.width) /
                 Mathf.Max(1, Screen.height));
@@ -202,17 +218,19 @@ namespace Rpg.Runtime
 
                 heading.rectTransform.anchoredPosition = new Vector2(0f, 444f);
                 heading.rectTransform.sizeDelta = new Vector2(842f, 56f);
-                SetType(heading, 32);
+                SetType(heading, openingExchangePending ? 39 : 32);
 
                 summary.rectTransform.anchoredPosition = new Vector2(0f, 198f);
                 summary.rectTransform.sizeDelta = new Vector2(842f, 412f);
-                SetType(summary, 26);
+                SetType(summary, openingExchangePending ? 36 : 26);
 
                 ApplyButtonGeometry(hanQiaoButton, hanQiaoLabel, new Vector2(0f, -58f), new Vector2(842f, 72f), 27);
                 ApplyButtonGeometry(shipwrightButton, shipwrightLabel, new Vector2(0f, -144f), new Vector2(842f, 72f), 27);
                 ApplyButtonGeometry(qiQueButton, qiQueLabel, new Vector2(0f, -230f), new Vector2(842f, 72f), 27);
                 ApplyButtonGeometry(reconcileButton, reconcileLabel, new Vector2(0f, -316f), new Vector2(842f, 72f), 27);
                 ApplyButtonGeometry(settleButton, settleLabel, new Vector2(0f, -412f), new Vector2(842f, 72f), 27);
+                ApplyButtonGeometry(openingContinueButton, openingContinueLabel,
+                    new Vector2(0f, -412f), new Vector2(842f, 72f), 36);
                 return;
             }
 
@@ -234,6 +252,8 @@ namespace Rpg.Runtime
             ApplyButtonGeometry(qiQueButton, qiQueLabel, new Vector2(-216f, -102f), new Vector2(414f, 34f), 14);
             ApplyButtonGeometry(reconcileButton, reconcileLabel, new Vector2(216f, -102f), new Vector2(414f, 34f), 14);
             ApplyButtonGeometry(settleButton, settleLabel, new Vector2(280f, -142f), new Vector2(286f, 34f), 15);
+            ApplyButtonGeometry(openingContinueButton, openingContinueLabel,
+                new Vector2(280f, -142f), new Vector2(286f, 34f), 15);
         }
 
         private static void ApplyButtonGeometry(
@@ -263,9 +283,24 @@ namespace Rpg.Runtime
             bool zh = RpgUiLocalization.Language == RpgUiLocalization.Chinese;
             Font font = RpgUiLocalization.ResolveUiTextFont();
             heading.font = summary.font = hanQiaoLabel.font = shipwrightLabel.font =
-                qiQueLabel.font = reconcileLabel.font = settleLabel.font = font;
+                qiQueLabel.font = reconcileLabel.font = settleLabel.font = openingContinueLabel.font = font;
 
             heading.text = Copy("m09.berth_table.heading", zh);
+            if (openingExchangePending)
+            {
+                summary.text = Copy("m09.berth_table.opening_exchange", zh);
+                openingContinueLabel.text = Copy("m09.berth_table.opening_continue", zh);
+                openingContinueButton.gameObject.SetActive(true);
+                openingContinueButton.interactable = !settling && !session.IsSettled;
+                hanQiaoButton.gameObject.SetActive(false);
+                shipwrightButton.gameObject.SetActive(false);
+                qiQueButton.gameObject.SetActive(false);
+                reconcileButton.gameObject.SetActive(false);
+                settleButton.gameObject.SetActive(false);
+                RpgInputAdapter.KeepDialogFocus(canvasObject.transform, openingContinueButton);
+                return;
+            }
+            openingContinueButton.gameObject.SetActive(false);
 
             string debtNote = session.QiDebtDisclosedHere
                 ? Copy("m09.berth_table.note.debt", zh)
@@ -386,6 +421,37 @@ namespace Rpg.Runtime
             finally { checkingFeeEvidence = false; }
         }
 
+        private void HandleOpeningContinue()
+        {
+            if (disposed || settling || checkingFeeEvidence || !openingExchangePending)
+                return;
+            if (CanvasDestroyed())
+            {
+                Dispose();
+                return;
+            }
+            if (!CanInvoke(openingContinueButton))
+                return;
+
+            openingExchangePending = false;
+            if (portraitLayout)
+            {
+                // Use the original table typography once its choices appear,
+                // even if the device never changed shape during the exchange.
+                SetType(heading, 32);
+                SetType(summary, 26);
+            }
+            Action read = onOpeningExchangeRead;
+            onOpeningExchangeRead = null;
+            read?.Invoke();
+            if (disposed || CanvasDestroyed())
+            {
+                Dispose();
+                return;
+            }
+            Refresh();
+        }
+
         private void HandleExchange(Button button, M09BerthExchangeFlags exchange, int gain)
         {
             if (disposed || settling || checkingFeeEvidence || session.IsSettled)
@@ -466,7 +532,8 @@ namespace Rpg.Runtime
                 shipwrightButton == null || shipwrightLabel == null ||
                 qiQueButton == null || qiQueLabel == null ||
                 reconcileButton == null || reconcileLabel == null ||
-                settleButton == null || settleLabel == null;
+                settleButton == null || settleLabel == null ||
+                openingContinueButton == null || openingContinueLabel == null;
         }
 
         public void Dispose()
@@ -480,6 +547,8 @@ namespace Rpg.Runtime
             if (qiQueButton != null) qiQueButton.onClick.RemoveAllListeners();
             if (reconcileButton != null) reconcileButton.onClick.RemoveAllListeners();
             if (settleButton != null) settleButton.onClick.RemoveAllListeners();
+            if (openingContinueButton != null) openingContinueButton.onClick.RemoveAllListeners();
+            onOpeningExchangeRead = null;
             RpgUiTheme.SafeDestroyCanvas(canvasObject);
         }
     }

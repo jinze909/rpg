@@ -109,12 +109,13 @@ namespace Rpg.Tests.Editor
                     var claimRect = modal.Find("ClaimEligibleBountiesButton").GetComponent<RectTransform>();
                     var closeRect = modal.Find("CloseBountyBoardButton").GetComponent<RectTransform>();
 
-                    void AssertPortraitGeometry(int expectedRows, int minRowFontSize)
+                    void AssertPortraitGeometry(int expectedRows, int minRowFontSize, float viewportAspect)
                     {
                         Canvas.ForceUpdateCanvases();
                         Assert.IsTrue(panel.IsNarrowPortraitLayout);
+                        float expectedModalHeight = Mathf.Min(2800f, (1280f / viewportAspect) * 0.90f);
                         Assert.AreEqual(1220f, modalRect.rect.width, 0.1f);
-                        Assert.AreEqual(2020f, modalRect.rect.height, 0.1f);
+                        Assert.AreEqual(expectedModalHeight, modalRect.rect.height, 0.5f);
                         Assert.AreEqual(expectedRows, panel.DisplayedRowCount);
 
                         // Stacked full-width action buttons with no overlap.
@@ -149,20 +150,31 @@ namespace Rpg.Tests.Editor
                         }
                     }
 
-                    AssertPortraitGeometry(3, 28);
+                    const float tallAspect = 320f / 800f;
+                    AssertPortraitGeometry(3, 38, tallAspect);
                     RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "map-bounty-portrait-active-zh", 320, 800);
 
                     Assert.IsTrue(panel.TrySelectScope(RpgMapBountyBoardScope.AllRegions));
-                    AssertPortraitGeometry(12, 26);
+                    AssertPortraitGeometry(12, 36, tallAspect);
                     RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "map-bounty-portrait-all-zh", 320, 800);
 
+                    const float shortAspect = 320f / 568f;
+                    panel.ApplyLayoutForViewportAspect(shortAspect);
+                    AssertPortraitGeometry(12, 32, shortAspect);
+                    RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "map-bounty-portrait-short-all-zh", 320, 568);
+
+                    const float phoneAspect = 390f / 844f;
+                    panel.ApplyLayoutForViewportAspect(phoneAspect);
+                    AssertPortraitGeometry(12, 36, phoneAspect);
+
+                    panel.ApplyLayoutForViewportAspect(tallAspect);
                     Assert.IsTrue(panel.TrySelectScope(RpgMapBountyBoardScope.ActiveMap));
-                    AssertPortraitGeometry(3, 28);
+                    AssertPortraitGeometry(3, 38, tallAspect);
 
                     int before = boot.Driver.Facade.BountyAndSupply.SaltSilverBalance;
                     Assert.IsTrue(panel.TryClickClaimEligible());
                     Assert.Greater(boot.Driver.Facade.BountyAndSupply.SaltSilverBalance, before);
-                    AssertPortraitGeometry(3, 28);
+                    AssertPortraitGeometry(3, 38, tallAspect);
 
                     panel.ApplyLayoutForViewportAspect(16f / 9f);
                     Canvas.ForceUpdateCanvases();

@@ -35,10 +35,16 @@ namespace Rpg.Tests.Editor
                     panel.ApplyLayoutForViewportAspect(320f / 800f);
                     Assert.IsTrue(panel.IsNarrowPortraitLayout);
                     Assert.AreEqual(1220f, modal.sizeDelta.x, 0.01f);
-                    Assert.AreEqual(2020f, modal.sizeDelta.y, 0.01f);
-                    Assert.AreEqual(40, header.fontSize);
-                    Assert.AreEqual(30, status.fontSize);
-                    Assert.AreEqual(34, closeLabel.fontSize);
+                    Assert.AreEqual(2800f, modal.sizeDelta.y, 0.01f);
+                    Assert.AreEqual(50, header.fontSize);
+                    Assert.AreEqual(38, status.fontSize);
+                    Assert.AreEqual(44, closeLabel.fontSize);
+                    var scaler = canvas.GetComponent<CanvasScaler>();
+                    Assert.AreEqual(new Vector2(1280f, 720f), scaler.referenceResolution);
+                    float phoneScale = Mathf.Min(320f / scaler.referenceResolution.x, 800f / scaler.referenceResolution.y);
+                    Assert.GreaterOrEqual(header.fontSize * phoneScale, 12.5f);
+                    Assert.GreaterOrEqual(status.fontSize * phoneScale, 9.5f);
+                    Assert.GreaterOrEqual(closeLabel.fontSize * phoneScale, 11f);
                     Assert.IsFalse(header.resizeTextForBestFit);
                     Assert.IsFalse(status.resizeTextForBestFit);
                     Assert.IsFalse(closeLabel.resizeTextForBestFit);
@@ -58,10 +64,10 @@ namespace Rpg.Tests.Editor
                         var detailsText = rowRect.Find("RouteDetails").GetComponent<Text>();
                         var warpRect = (RectTransform)rowRect.Find("WarpButton");
                         var warpLabel = warpRect.GetComponentInChildren<Text>(true);
-                        Assert.AreEqual(190f, rowRect.sizeDelta.y, 0.01f);
-                        Assert.AreEqual(34, nameText.fontSize);
-                        Assert.AreEqual(26, detailsText.fontSize);
-                        Assert.AreEqual(32, warpLabel.fontSize);
+                        Assert.AreEqual(290f, rowRect.sizeDelta.y, 0.01f);
+                        Assert.AreEqual(42, nameText.fontSize);
+                        Assert.AreEqual(36, detailsText.fontSize);
+                        Assert.AreEqual(40, warpLabel.fontSize);
                         Assert.IsFalse(nameText.resizeTextForBestFit);
                         Assert.IsFalse(detailsText.resizeTextForBestFit);
                         Assert.IsFalse(warpLabel.resizeTextForBestFit);
@@ -85,6 +91,35 @@ namespace Rpg.Tests.Editor
 
                     RpgFrameCapture.CaptureOverlayCanvasAt(
                         canvas, "map-beacon-portrait-warped-zh", 320, 800);
+
+                    // Short portrait (320x568) and tall portrait (390x844) recompute modal height and reflow rows.
+                    panel.ApplyLayoutForViewportAspect(320f / 568f);
+                    Canvas.ForceUpdateCanvases();
+                    float shortHeight = (1280f / (320f / 568f)) * 0.90f;
+                    Assert.AreEqual(shortHeight, modal.sizeDelta.y, 0.1f);
+                    float shortScale = Mathf.Min(320f / scaler.referenceResolution.x, 568f / scaler.referenceResolution.y);
+                    Assert.LessOrEqual(modal.sizeDelta.y * shortScale, 568f * 0.91f);
+                    float shortRowsHeight = rowsRect.rect.height;
+                    for (int i = 0; i < rowsRect.childCount; i++)
+                    {
+                        var rowRect = rowsRect.GetChild(i).GetComponent<RectTransform>();
+                        Assert.LessOrEqual(-rowRect.anchoredPosition.y + rowRect.sizeDelta.y, shortRowsHeight + 1f);
+                    }
+                    RpgFrameCapture.CaptureOverlayCanvasAt(
+                        canvas, "map-beacon-portrait-short-zh", 320, 568);
+
+                    panel.ApplyLayoutForViewportAspect(390f / 844f);
+                    Canvas.ForceUpdateCanvases();
+                    float tallHeight = Mathf.Min(2800f, (1280f / (390f / 844f)) * 0.90f);
+                    Assert.AreEqual(tallHeight, modal.sizeDelta.y, 0.1f);
+                    float tallScale = Mathf.Min(390f / scaler.referenceResolution.x, 844f / scaler.referenceResolution.y);
+                    Assert.LessOrEqual(modal.sizeDelta.y * tallScale, 844f * 0.91f);
+                    float tallRowsHeight = rowsRect.rect.height;
+                    for (int i = 0; i < rowsRect.childCount; i++)
+                    {
+                        var rowRect = rowsRect.GetChild(i).GetComponent<RectTransform>();
+                        Assert.LessOrEqual(-rowRect.anchoredPosition.y + rowRect.sizeDelta.y, tallRowsHeight + 1f);
+                    }
 
                     panel.ApplyLayoutForViewportAspect(16f / 9f);
                     Assert.IsFalse(panel.IsNarrowPortraitLayout);

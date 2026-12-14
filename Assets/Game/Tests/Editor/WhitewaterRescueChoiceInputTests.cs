@@ -2164,7 +2164,9 @@ namespace Rpg.Tests.Editor
             AssertIntentPlatesMatchCards(defence, hud);
             Assert.That(hud.transform.Find(WhitewaterDefenseIntentMarkers.PickNamePrefix + 0).gameObject.activeSelf,
                 Is.False, "The fallen spearman must not keep an invisible click target.");
+            EventSystem.current.SetSelectedGameObject(attack.gameObject);
             yield return CaptureBridgeBattleInBothLanguages(stage, bridge, hud, "s00-tutorial-one-enemy-down");
+            AssertBridgeForecast(hud, 10, 10, "s00.tutorial.forecast.fatal");
 
             // Lose on purpose: attacking through the sway knocks the hero
             // off the bridge. Retry restores the start of this turn in ORK.
@@ -2216,6 +2218,7 @@ namespace Rpg.Tests.Editor
             Assert.That(help.text, Is.EqualTo(RpgUiLocalization.Get("s00.tutorial.help.retry",
                 RpgUiLocalization.English)));
             yield return CaptureBridgeBattleInBothLanguages(stage, bridge, hud, "s00-tutorial-defeat-retry");
+            Assert.That(hud.transform.Find(ForecastPath).gameObject.activeSelf, Is.False);
             yield return SubmitTutorialCommand(input, pad, retry, false);
             yield return WaitForTutorialCommand(() => defence.CanSteady, "T4 after retry");
             Assert.That(tutorial.State, Is.EqualTo(turnStart), "Retry returns to the start of the lost turn.");
@@ -2233,6 +2236,7 @@ namespace Rpg.Tests.Editor
             Assert.That(defence.IsNewBadgeShown(S00TutorialActionKind.Steady), Is.True);
             AssertIntentPlatesMatchCards(defence, hud);
             yield return CaptureBridgeBattleInBothLanguages(stage, bridge, hud, "s00-tutorial-t4-steady-sway");
+            AssertBridgeForecast(hud, 10, 0, "s00.tutorial.forecast.safe");
             yield return SubmitTutorialCommand(input, pad, steady, false);
             yield return AssertTutorialTurn(tutorial, record++, 3, S00TutorialAction.Steady);
 
@@ -2273,6 +2277,9 @@ namespace Rpg.Tests.Editor
             // T6: the wound-up heavy thrust.
             yield return WaitForTutorialCommand(() => defence.CanShield, "T6 shield");
             Assert.That(readout.text, Is.EqualTo(RpgUiLocalization.Get("s00.tutorial.hint.t6")));
+            EventSystem.current.SetSelectedGameObject(attack.gameObject);
+            yield return CaptureBridgeBattleInBothLanguages(stage, bridge, hud, "s00-tutorial-t6-attack");
+            AssertBridgeForecast(hud, 10, 6, "s00.tutorial.help.preview");
             EventSystem.current.SetSelectedGameObject(shield.gameObject);
             yield return null;
             yield return null;
@@ -2284,6 +2291,8 @@ namespace Rpg.Tests.Editor
                 .Find(WhitewaterDefenseIntentMarkers.PlateNamePrefix + "2 warning")
                 .gameObject.activeInHierarchy, Is.True);
             yield return CaptureBridgeBattleInBothLanguages(stage, bridge, hud, "s00-tutorial-t6-heavy");
+            AssertBridgeForecast(hud, 10, 4, "s00.tutorial.help.preview");
+            Assert.That(HpOf(hero), Is.EqualTo(10), "Inspecting two choices must not apply either hit.");
             Text[] beforeBrace = hud.GetComponentsInChildren<Text>(false);
             yield return SubmitTutorialCommand(input, pad, shield, false);
             string englishBrace = RpgUiLocalization.Get("battle.s00.braced", RpgUiLocalization.English) + " -4";
@@ -2352,6 +2361,7 @@ namespace Rpg.Tests.Editor
             Assert.That(retreatButton.IsInteractable(), Is.True,
                 "Releasing the held Submit restores the voluntary leave option.");
             yield return CaptureBridgeBattleInBothLanguages(stage, bridge, hud, "s00-tutorial-victory");
+            Assert.That(hud.transform.Find(ForecastPath).gameObject.activeSelf, Is.False);
             AssertNoBridgePicks(defence, hud);
             EventSystem.current.SetSelectedGameObject(continueButton.gameObject);
             input.Press(pad.buttonSouth);
@@ -2376,6 +2386,44 @@ namespace Rpg.Tests.Editor
                 Assert.That(combatant.Variables.GetBoolKeys().Any(key => key != null &&
                     key.StartsWith(S00BridgeheadTutorial.VariablePrefix)), Is.False,
                     "No rpg.combat.s00.* variable survives the encounter.");
+        }
+
+        private const string ForecastPath = "S00 battle command bar/S00 command forecast";
+
+        private static void AssertBridgeForecast(Canvas hud, int before, int damage, string key)
+        {
+            Transform preview = hud.transform.Find(ForecastPath);
+            Assert.That(preview.gameObject.activeInHierarchy, Is.True);
+            Assert.That(preview.GetComponentsInChildren<Graphic>().Any(g => g.raycastTarget), Is.False);
+            Assert.That(preview.Find("S00 forecast pose").GetComponent<Image>().sprite, Is.Not.Null);
+            int after = Mathf.Max(0, before - damage);
+            var loss = (RectTransform)preview.Find("S00 forecast meter/S00 forecast loss");
+            var kept = (RectTransform)preview.Find("S00 forecast meter/S00 forecast health");
+            Assert.That(kept.anchorMax.x, Is.EqualTo(after / 10f).Within(0.001f));
+            Assert.That(loss.anchorMin.x, Is.EqualTo(kept.anchorMax.x));
+            Assert.That(loss.anchorMax.x, Is.EqualTo(before / 10f).Within(0.001f));
+            string language = RpgUiLocalization.Language;
+            string Line(string name) => preview.Find("S00 forecast " + name).GetComponent<Text>().text;
+            try
+            {
+                foreach (string locale in new[] { RpgUiLocalization.Chinese, RpgUiLocalization.English })
+                {
+                    RpgUiLocalization.SetLanguage(locale);
+                    Assert.That(Line("current"), Is.EqualTo(
+                        string.Format(RpgUiLocalization.Get("s00.tutorial.forecast.hp"), before)));
+                    Assert.That(Line("remaining"), Is.EqualTo(after.ToString()));
+                    Assert.That(Line("damage"), Is.EqualTo(string.Format(RpgUiLocalization.Get(key), damage)));
+                    foreach (Text text in preview.GetComponentsInChildren<Text>())
+                    {
+                        Assert.That(text.preferredWidth, Is.LessThanOrEqualTo(text.rectTransform.rect.width + 1), text.text);
+                        Assert.That(text.preferredHeight, Is.LessThanOrEqualTo(text.rectTransform.rect.height + 1), text.text);
+                    }
+                }
+            }
+            finally
+            {
+                RpgUiLocalization.SetLanguage(language);
+            }
         }
 
         private static void AssertBridgeLighting(WhitewaterCrossingWorld world, bool inBattle)

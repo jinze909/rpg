@@ -22,8 +22,13 @@ namespace Rpg.Runtime
     public sealed class RpgMapBountyBoardHudPanel : IDisposable
     {
         private const float NarrowPortraitAspectThreshold = 0.60f;
+        private const float NarrowPortraitReferenceWidth = 1280f;
+        private const float NarrowPortraitModalWidth = 1220f;
+        private const float NarrowPortraitMaxModalHeight = 2800f;
+        private const float NarrowPortraitModalHeightFraction = 0.90f;
+        private const float NarrowPortraitRowsAnchorMinY = 0.145f;
+        private const float NarrowPortraitRowsAnchorMaxY = 0.765f;
         private static readonly Vector2 LegacyModalSize = new Vector2(1120f, 680f);
-        private static readonly Vector2 NarrowPortraitModalSize = new Vector2(1220f, 2020f);
 
         private readonly RpgMapSceneBootstrapper _bootstrapper;
         private readonly GameObject _rootObject;
@@ -193,36 +198,36 @@ namespace Rpg.Runtime
 
             if (_isNarrowPortraitLayout)
             {
-                _modalRect.sizeDelta = NarrowPortraitModalSize;
+                _modalRect.sizeDelta = ResolveNarrowPortraitModalSize(viewportAspect);
                 SetAnchors(_headerText.rectTransform, new Vector2(0.04f, 0.905f), new Vector2(0.96f, 0.975f));
-                _headerText.fontSize = 34;
+                _headerText.fontSize = 44;
 
                 SetAnchors(_activeMapTabButton.GetComponent<RectTransform>(), new Vector2(0.04f, 0.845f), new Vector2(0.49f, 0.895f));
                 SetAnchors(_allRegionsTabButton.GetComponent<RectTransform>(), new Vector2(0.51f, 0.845f), new Vector2(0.96f, 0.895f));
                 if (_activeMapTabLabel != null)
                 {
-                    _activeMapTabLabel.fontSize = 32;
+                    _activeMapTabLabel.fontSize = 42;
                 }
                 if (_allRegionsTabLabel != null)
                 {
-                    _allRegionsTabLabel.fontSize = 32;
+                    _allRegionsTabLabel.fontSize = 42;
                 }
 
                 SetAnchors(_feedbackText.rectTransform, new Vector2(0.04f, 0.775f), new Vector2(0.96f, 0.835f));
-                _feedbackText.fontSize = 28;
+                _feedbackText.fontSize = 38;
 
-                SetAnchors(_rowContainerRect, new Vector2(0.04f, 0.145f), new Vector2(0.96f, 0.765f));
+                SetAnchors(_rowContainerRect, new Vector2(0.04f, NarrowPortraitRowsAnchorMinY), new Vector2(0.96f, NarrowPortraitRowsAnchorMaxY));
 
                 SetAnchors(_claimButton.GetComponent<RectTransform>(), new Vector2(0.04f, 0.082f), new Vector2(0.96f, 0.132f));
                 if (_claimButtonLabel != null)
                 {
-                    _claimButtonLabel.fontSize = 32;
+                    _claimButtonLabel.fontSize = 42;
                 }
 
                 SetAnchors(_closeButton.GetComponent<RectTransform>(), new Vector2(0.04f, 0.022f), new Vector2(0.96f, 0.072f));
                 if (_closeButtonLabel != null)
                 {
-                    _closeButtonLabel.fontSize = 32;
+                    _closeButtonLabel.fontSize = 42;
                 }
             }
             else
@@ -400,7 +405,10 @@ namespace Rpg.Runtime
                     : RpgUiLocalization.Get("map.bounty.board.claim", RpgUiLocalization.Chinese);
             }
 
-            ResolveRowMetrics(out float rowHeight, out float spacing, out int rowFontSize);
+            int expectedRowCount = _activeScope == RpgMapBountyBoardScope.ActiveMap
+                ? RpgMapBountyAndSupplyCatalog.GetBounties(activeMapId).Count
+                : _totalBountyCount;
+            ResolveRowMetrics(expectedRowCount, out float rowHeight, out float spacing, out int rowFontSize);
 
             if (_activeScope == RpgMapBountyBoardScope.ActiveMap)
             {
@@ -492,15 +500,42 @@ namespace Rpg.Runtime
             return Screen.height > 0 ? (float)Screen.width / Screen.height : 16f / 9f;
         }
 
-        private void ResolveRowMetrics(out float rowHeight, out float spacing, out int fontSize)
+        private static Vector2 ResolveNarrowPortraitModalSize(float viewportAspect)
+        {
+            float logicalViewportHeight = NarrowPortraitReferenceWidth / viewportAspect;
+            float modalHeight = Mathf.Min(
+                NarrowPortraitMaxModalHeight,
+                logicalViewportHeight * NarrowPortraitModalHeightFraction);
+            return new Vector2(NarrowPortraitModalWidth, modalHeight);
+        }
+
+        private static float FitPortraitRowHeight(
+            float preferredHeight, float spacing, int rowCount, float modalHeight)
+        {
+            if (rowCount <= 0)
+            {
+                return preferredHeight;
+            }
+
+            float maxHeight = (NarrowPortraitRowsAnchorMaxY - NarrowPortraitRowsAnchorMinY) * modalHeight;
+            float totalHeight = (rowCount * preferredHeight) + ((rowCount - 1) * spacing);
+            if (totalHeight <= maxHeight)
+            {
+                return preferredHeight;
+            }
+
+            return Mathf.Max(24f, (maxHeight - ((rowCount - 1) * spacing)) / rowCount);
+        }
+
+        private void ResolveRowMetrics(int rowCount, out float rowHeight, out float spacing, out int fontSize)
         {
             if (_activeScope == RpgMapBountyBoardScope.ActiveMap)
             {
                 if (_isNarrowPortraitLayout)
                 {
-                    rowHeight = 240f;
                     spacing = 24f;
-                    fontSize = 30;
+                    rowHeight = FitPortraitRowHeight(360f, spacing, rowCount, _modalRect.sizeDelta.y);
+                    fontSize = 42;
                 }
                 else
                 {
@@ -513,9 +548,9 @@ namespace Rpg.Runtime
             {
                 if (_isNarrowPortraitLayout)
                 {
-                    rowHeight = 92f;
-                    spacing = 10f;
-                    fontSize = 26;
+                    spacing = 8f;
+                    rowHeight = FitPortraitRowHeight(136f, spacing, rowCount, _modalRect.sizeDelta.y);
+                    fontSize = rowHeight >= 110f ? 36 : 32;
                 }
                 else
                 {
@@ -533,7 +568,7 @@ namespace Rpg.Runtime
                 return;
             }
 
-            ResolveRowMetrics(out float rowHeight, out float spacing, out int fontSize);
+            ResolveRowMetrics(_spawnedRows.Count, out float rowHeight, out float spacing, out int fontSize);
             for (int i = 0; i < _spawnedRows.Count; i++)
             {
                 GameObject row = _spawnedRows[i];
