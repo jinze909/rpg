@@ -24,8 +24,13 @@ namespace Rpg.Runtime
         // bearings), so its labels stay Chinese too; the copy lives in the Rpg UI tables.
         private const string ZhLocale = RpgUiLocalization.Chinese;
         private const float NarrowPortraitAspectThreshold = 0.60f;
+        private const float NarrowPortraitReferenceWidth = 1280f;
+        private const float NarrowPortraitModalWidth = 1220f;
+        private const float NarrowPortraitMaxModalHeight = 2800f;
+        private const float NarrowPortraitModalHeightFraction = 0.90f;
+        private const float NarrowPortraitRowsAnchorMinY = 0.025f;
+        private const float NarrowPortraitRowsAnchorMaxY = 0.695f;
         private static readonly Vector2 LegacyModalSize = new Vector2(740f, 490f);
-        private static readonly Vector2 NarrowPortraitModalSize = new Vector2(1220f, 2020f);
 
         private readonly RpgMapSceneBootstrapper _bootstrapper;
         private readonly GameObject _rootObject;
@@ -191,37 +196,38 @@ namespace Rpg.Runtime
 
             bool nextNarrow = viewportAspect <= NarrowPortraitAspectThreshold;
             bool changed = nextNarrow != _isNarrowPortraitLayout;
+            Vector2 previousModalSize = _modalRect.sizeDelta;
             _isNarrowPortraitLayout = nextNarrow;
 
             if (_isNarrowPortraitLayout)
             {
-                _modalRect.sizeDelta = NarrowPortraitModalSize;
+                _modalRect.sizeDelta = ResolveNarrowPortraitModalSize(viewportAspect);
                 SetAnchors(_headerText.rectTransform, new Vector2(0.04f, 0.905f), new Vector2(0.96f, 0.975f));
-                _headerText.fontSize = 34;
+                _headerText.fontSize = 44;
 
                 SetAnchors(_cachesTabButton.GetComponent<RectTransform>(), new Vector2(0.04f, 0.840f), new Vector2(0.49f, 0.895f));
                 SetAnchors(_shortcutsTabButton.GetComponent<RectTransform>(), new Vector2(0.51f, 0.840f), new Vector2(0.96f, 0.895f));
                 SetAnchors(_incompleteFilterButton.GetComponent<RectTransform>(), new Vector2(0.04f, 0.775f), new Vector2(0.96f, 0.830f));
                 if (_cachesTabText != null)
                 {
-                    _cachesTabText.fontSize = 32;
+                    _cachesTabText.fontSize = 42;
                 }
                 if (_shortcutsTabText != null)
                 {
-                    _shortcutsTabText.fontSize = 32;
+                    _shortcutsTabText.fontSize = 42;
                 }
                 if (_incompleteFilterText != null)
                 {
-                    _incompleteFilterText.fontSize = 30;
+                    _incompleteFilterText.fontSize = 40;
                 }
 
                 SetAnchors(_summaryText.rectTransform, new Vector2(0.04f, 0.705f), new Vector2(0.96f, 0.768f));
-                _summaryText.fontSize = 28;
+                _summaryText.fontSize = 38;
 
-                SetAnchors(_rowContainerRect, new Vector2(0.04f, 0.025f), new Vector2(0.96f, 0.695f));
+                SetAnchors(_rowContainerRect, new Vector2(0.04f, NarrowPortraitRowsAnchorMinY), new Vector2(0.96f, NarrowPortraitRowsAnchorMaxY));
 
                 SetAnchors(_emptyStateText.rectTransform, new Vector2(0.06f, 0.30f), new Vector2(0.94f, 0.46f));
-                _emptyStateText.fontSize = 32;
+                _emptyStateText.fontSize = 40;
             }
             else
             {
@@ -254,7 +260,8 @@ namespace Rpg.Runtime
                 _emptyStateText.fontSize = 16;
             }
 
-            if (changed && !_bootstrapper.IsDisposed)
+            bool modalSizeChanged = _modalRect.sizeDelta != previousModalSize;
+            if ((changed || modalSizeChanged) && !_bootstrapper.IsDisposed)
             {
                 Refresh();
             }
@@ -371,11 +378,11 @@ namespace Rpg.Runtime
                     }
                 }
 
-                float spacing = _isNarrowPortraitLayout ? 10f : 3f;
+                float spacing = _isNarrowPortraitLayout ? 8f : 3f;
                 float rowHeight = _isNarrowPortraitLayout
-                    ? FitPortraitRowHeight(100f, spacing, visibleCount)
+                    ? FitPortraitRowHeight(148f, spacing, visibleCount, _modalRect.sizeDelta.y)
                     : 24f;
-                int rowFontSize = _isNarrowPortraitLayout ? 26 : 11;
+                int rowFontSize = _isNarrowPortraitLayout ? (rowHeight >= 115f ? 36 : 32) : 11;
                 int rowIndex = 0;
 
                 if (cacheCtrl.TryFindNearestUnlootedCache(playerPos, out RpgSupplyCacheDef nearestCache, out float nearestDist))
@@ -429,11 +436,11 @@ namespace Rpg.Runtime
                     }
                 }
 
-                float spacing = _isNarrowPortraitLayout ? 18f : 8f;
+                float spacing = _isNarrowPortraitLayout ? 24f : 8f;
                 float rowHeight = _isNarrowPortraitLayout
-                    ? FitPortraitRowHeight(220f, spacing, visibleCount)
+                    ? FitPortraitRowHeight(320f, spacing, visibleCount, _modalRect.sizeDelta.y)
                     : 52f;
-                int rowFontSize = _isNarrowPortraitLayout ? 28 : 11;
+                int rowFontSize = _isNarrowPortraitLayout ? 40 : 11;
                 int rowIndex = 0;
 
                 if (cacheCtrl.TryFindNearestLockedShortcut(playerPos, out RpgWorldShortcutDef nearestSc, out float nearestDist))
@@ -574,14 +581,24 @@ namespace Rpg.Runtime
             _spawnedRows.Clear();
         }
 
-        private static float FitPortraitRowHeight(float preferredHeight, float spacing, int rowCount)
+        private static Vector2 ResolveNarrowPortraitModalSize(float viewportAspect)
+        {
+            float logicalViewportHeight = NarrowPortraitReferenceWidth / viewportAspect;
+            float modalHeight = Mathf.Min(
+                NarrowPortraitMaxModalHeight,
+                logicalViewportHeight * NarrowPortraitModalHeightFraction);
+            return new Vector2(NarrowPortraitModalWidth, modalHeight);
+        }
+
+        private static float FitPortraitRowHeight(
+            float preferredHeight, float spacing, int rowCount, float modalHeight)
         {
             if (rowCount <= 0)
             {
                 return preferredHeight;
             }
 
-            float maxHeight = (0.695f - 0.025f) * NarrowPortraitModalSize.y;
+            float maxHeight = (NarrowPortraitRowsAnchorMaxY - NarrowPortraitRowsAnchorMinY) * modalHeight;
             float totalHeight = (rowCount * preferredHeight) + ((rowCount - 1) * spacing);
             if (totalHeight <= maxHeight)
             {
