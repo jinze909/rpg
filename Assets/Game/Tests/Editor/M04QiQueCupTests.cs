@@ -391,5 +391,86 @@ namespace Rpg.Tests.Editor
                     UnityEngine.Object.DestroyImmediate(root);
             }
         }
+
+        [Test]
+        public void FinishedChoiceAndAdvanceControlsStayVisibleAcrossLanguageAndAspectChanges()
+        {
+            var root = new GameObject("M04 Qi Que cup finished persistence");
+            M04QiQueCupView view = null;
+            string previousLanguage = RpgUiLocalization.Language;
+            try
+            {
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                view = new M04QiQueCupView(root.transform, true, true, _ => { });
+                view.LayoutForViewportAspect(16f / 9f);
+
+                // Stage 1: OfferingCup advance button stays visible after reading finishes.
+                view.Pager.FinishAll();
+                AssertFinishedControlsVisible(view, view.AdvanceButton);
+                ExerciseLanguageAndAspectChanges(view, view.AdvanceButton);
+
+                // Stage 2: ChoosingReply (3 replies + decline) stay visible after reading finishes.
+                view.AdvanceButton.onClick.Invoke();
+                Assert.That(view.Encounter.Stage, Is.EqualTo(M04QiQueCupStage.ChoosingReply));
+                view.Pager.FinishAll();
+                Button[] replyChoices =
+                {
+                    view.GetChoiceButton(0),
+                    view.GetChoiceButton(1),
+                    view.GetChoiceButton(2),
+                    view.GetChoiceButton(3)
+                };
+                AssertFinishedControlsVisible(view, replyChoices);
+                ExerciseLanguageAndAspectChanges(view, replyChoices);
+
+                // Stage 3: Responding advance button stays visible after reading finishes.
+                view.GetChoiceButton(0).onClick.Invoke();
+                Assert.That(view.Encounter.Stage, Is.EqualTo(M04QiQueCupStage.Responding));
+                view.Pager.FinishAll();
+                AssertFinishedControlsVisible(view, view.AdvanceButton);
+                ExerciseLanguageAndAspectChanges(view, view.AdvanceButton);
+            }
+            finally
+            {
+                view?.Dispose();
+                RpgUiLocalization.SetLanguage(previousLanguage);
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        private static void ExerciseLanguageAndAspectChanges(M04QiQueCupView view,
+            params Button[] expectedControls)
+        {
+            RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+            AssertFinishedControlsVisible(view, expectedControls);
+
+            view.LayoutForViewportAspect(320f / 800f);
+            AssertFinishedControlsVisible(view, expectedControls);
+
+            RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+            AssertFinishedControlsVisible(view, expectedControls);
+
+            view.LayoutForViewportAspect(16f / 9f);
+            AssertFinishedControlsVisible(view, expectedControls);
+        }
+
+        private static void AssertFinishedControlsVisible(M04QiQueCupView view,
+            params Button[] expectedControls)
+        {
+            Assert.That(view.Pager.IsReading, Is.False);
+            Assert.That(view.Pager.NextButton.gameObject.activeInHierarchy, Is.False);
+            foreach (Button button in expectedControls)
+            {
+                Assert.That(button.gameObject.activeInHierarchy, Is.True, button.name);
+                Assert.That(button.interactable, Is.True, button.name);
+                CanvasGroup group = button.GetComponent<CanvasGroup>();
+                if (group != null)
+                {
+                    Assert.That(group.alpha, Is.EqualTo(1f), button.name);
+                    Assert.That(group.interactable, Is.True, button.name);
+                    Assert.That(group.blocksRaycasts, Is.True, button.name);
+                }
+            }
+        }
     }
 }
