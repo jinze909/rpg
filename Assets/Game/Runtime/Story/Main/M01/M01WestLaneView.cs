@@ -390,7 +390,7 @@ namespace Rpg.Runtime
                     string.Equals(lastPagerPassageKey, passageKey, StringComparison.Ordinal) &&
                     (preserveFinishedPager || !pager.IsReading);
                 pager.Sync();
-                if (restoreFinishedPager && pager.IsReading)
+                if (restoreFinishedPager)
                 {
                     restoringFinishedPager = true;
                     try
@@ -412,8 +412,13 @@ namespace Rpg.Runtime
                     (pager == null || !pager.HasMorePages));
             }
             if (!delivered)
-                RpgInputAdapter.KeepDialogFocus(canvasObject.transform,
-                    Stage == M01WestLaneStage.ChoosingPension ? choices[0] : progressButton);
+            {
+                Button target = Stage == M01WestLaneStage.ChoosingPension ? choices[0] : progressButton;
+                if (pager != null && pager.IsReading && pager.NextButton != null &&
+                    pager.NextButton.gameObject.activeInHierarchy)
+                    target = pager.NextButton;
+                RpgInputAdapter.KeepDialogFocus(canvasObject.transform, target);
+            }
         }
 
         private Sprite ResolveStageSprite()
