@@ -73,7 +73,7 @@ namespace Rpg.Tests.Editor
                         var rowRect = rowsRect.GetChild(i).GetComponent<RectTransform>();
                         var rowLabel = rowRect.GetComponentInChildren<Text>(true);
                         Assert.AreEqual(200f, rowRect.sizeDelta.y, 0.01f);
-                        Assert.AreEqual(34, rowLabel.fontSize);
+                        Assert.AreEqual(32, rowLabel.fontSize);
                         Assert.IsFalse(rowLabel.resizeTextForBestFit);
                         Assert.GreaterOrEqual(rowLabel.rectTransform.rect.height + 1f, rowLabel.preferredHeight);
                         float bottomExtent = -rowRect.anchoredPosition.y + rowRect.sizeDelta.y;
@@ -95,7 +95,7 @@ namespace Rpg.Tests.Editor
                     {
                         var rowRect = rowsRect.GetChild(i).GetComponent<RectTransform>();
                         var rowLabel = rowRect.GetComponentInChildren<Text>(true);
-                        Assert.AreEqual(34, rowLabel.fontSize);
+                        Assert.AreEqual(32, rowLabel.fontSize);
                         Assert.GreaterOrEqual(rowLabel.rectTransform.rect.height + 1f, rowLabel.preferredHeight);
                         float bottomExtent = -rowRect.anchoredPosition.y + rowRect.sizeDelta.y;
                         Assert.LessOrEqual(bottomExtent, shortRowsHeight + 1f);
