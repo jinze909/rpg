@@ -34,6 +34,8 @@ namespace Rpg.Runtime
         private bool submitting;
         private bool? portraitLayout;
         private bool disposed;
+        private string lastPagerPassageKey;
+        private bool restoringFinishedPager;
         private RpgDialoguePager pager;
         private readonly Text nextLabel;
         // Presentation only: how the bed came off the stairs, shown next.
@@ -133,7 +135,7 @@ namespace Rpg.Runtime
             // someone speaks it shows who, and each spoken line is its own page.
             pager = RpgDialoguePager.AttachScene(body, heading, null, () =>
             {
-                if (!disposed && !CanvasDestroyed())
+                if (!disposed && !restoringFinishedPager && !CanvasDestroyed())
                     Refresh();
             }, "Yu He", "郁禾", "Cheng Wu", "程午");
             pager.SpeakerPages = true;
@@ -156,6 +158,9 @@ namespace Rpg.Runtime
             bool portrait = aspect <= 0.60f;
             if (portraitLayout == portrait)
                 return;
+            bool wasFinishedBeforeLayout = lastPagerPassageKey != null &&
+                string.Equals(lastPagerPassageKey, CurrentPassageKey(), StringComparison.Ordinal) &&
+                !pager.IsReading;
             portraitLayout = portrait;
 
             float height = portrait ? 780f : 256f;
@@ -191,7 +196,16 @@ namespace Rpg.Runtime
             nextLabel.rectTransform.offsetMin = portrait ? new Vector2(6f, 1f) : new Vector2(8f, 2f);
             nextLabel.rectTransform.offsetMax = portrait ? new Vector2(-6f, -1f) : new Vector2(-8f, -2f);
             pager.ReserveNextControlFooter = portrait;
-            pager.Sync();
+            if (lastPagerPassageKey != null)
+            {
+                SyncPagerPreservingFinishedState(wasFinishedBeforeLayout && !pager.HasMorePages);
+                if (!submitting && session.Phase != ST05TwoDoorsPhase.Completed)
+                    FocusFirstInteractable();
+            }
+            else
+            {
+                pager.Sync();
+            }
         }
 
         private static void SetRect(RectTransform rect, float x, float y, float width, float height)
@@ -206,9 +220,17 @@ namespace Rpg.Runtime
             label.resizeTextMaxSize = size;
         }
 
+        private string CurrentPassageKey()
+        {
+            ST05HomeArrangement? home = session.CompletedHome.HasValue
+                ? session.CompletedHome.Value.Arrangement : pendingArrangement;
+            ST05ChengAssignment? job = session.CompletedAssignment ?? pendingAssignment;
+            return $"{session.Phase}:{lastBed}:{home}:{job}:{submitting}";
+        }
+
         public void Refresh()
         {
-            if (disposed || IsDestroyedExternally()) return;
+            if (disposed || restoringFinishedPager || IsDestroyedExternally()) return;
 
             bool zh = RpgUiLocalization.Language == RpgUiLocalization.Chinese;
             Font font = RpgUiLocalization.ResolveUiTextFont();
@@ -222,6 +244,7 @@ namespace Rpg.Runtime
                 choiceButtons[i].interactable = false;
             }
 
+            bool shouldFocus = false;
             switch (session.Phase)
             {
                 case ST05TwoDoorsPhase.UnblockStaircase:
@@ -230,28 +253,28 @@ namespace Rpg.Runtime
                     ShowChoice(0, Copy("st05.two_doors.choice.remove_frame", zh));
                     ShowChoice(1, Copy("st05.two_doors.choice.benches", zh));
                     ShowChoice(2, Copy("st05.two_doors.choice.return_bed", zh));
-                    FocusFirstInteractable();
+                    shouldFocus = true;
                     break;
 
                 case ST05TwoDoorsPhase.TestMarketGifts:
                     heading.text = Copy("st05.two_doors.title.market", zh);
                     body.text = BedOutcome(zh) + Copy("st05.two_doors.market.body", zh);
                     ShowChoice(0, Copy("st05.two_doors.choice.test_lamps", zh));
-                    FocusFirstInteractable();
+                    shouldFocus = true;
                     break;
 
                 case ST05TwoDoorsPhase.ClearCourtyardConflict:
                     heading.text = Copy("st05.two_doors.title.supper", zh);
                     body.text = Copy("st05.two_doors.lamps.body", zh);
                     ShowChoice(0, Copy("st05.two_doors.choice.recover_page", zh));
-                    FocusFirstInteractable();
+                    shouldFocus = true;
                     break;
 
                 case ST05TwoDoorsPhase.HearBothPartners:
                     heading.text = Copy("st05.two_doors.title.supper_page", zh);
                     body.text = Copy("st05.two_doors.page.body", zh);
                     ShowChoice(0, Copy("st05.two_doors.choice.hard_lines", zh));
-                    FocusFirstInteractable();
+                    shouldFocus = true;
                     break;
 
                 case ST05TwoDoorsPhase.AgreeHomeAndKeys:
@@ -263,7 +286,7 @@ namespace Rpg.Runtime
                     ShowChoice(1, Copy("st05.two_doors.choice.share_trial", zh),
                         !submitting && mutualTrialConsent() && (!pendingArrangement.HasValue ||
                             pendingArrangement.Value == ST05HomeArrangement.MutuallyAgreedTrialSharedHomeAndStudio));
-                    if (!submitting) FocusFirstInteractable();
+                    shouldFocus = !submitting;
                     break;
 
                 case ST05TwoDoorsPhase.AwaitChengOwnJobDecision:
@@ -279,7 +302,7 @@ namespace Rpg.Runtime
                     ShowChoice(1, Copy("st05.two_doors.choice.leaves", zh),
                         !submitting && (!pendingAssignment.HasValue ||
                             pendingAssignment.Value == ST05ChengAssignment.AcceptOutsideSurvey));
-                    if (!submitting) FocusFirstInteractable();
+                    shouldFocus = !submitting;
                     break;
 
                 case ST05TwoDoorsPhase.Completed:
@@ -290,8 +313,33 @@ namespace Rpg.Runtime
                         : Copy("st05.two_doors.ending.stays", zh);
                     break;
             }
-            if (pager != null)
-                pager.Sync();
+            SyncPagerPreservingFinishedState(preserveFinishedPager: false);
+            if (shouldFocus)
+                FocusFirstInteractable();
+        }
+
+        private void SyncPagerPreservingFinishedState(bool preserveFinishedPager)
+        {
+            if (pager == null)
+                return;
+            string passageKey = CurrentPassageKey();
+            bool restoreFinishedPager =
+                string.Equals(lastPagerPassageKey, passageKey, StringComparison.Ordinal) &&
+                (preserveFinishedPager || !pager.IsReading);
+            pager.Sync();
+            if (restoreFinishedPager && pager.IsReading)
+            {
+                restoringFinishedPager = true;
+                try
+                {
+                    pager.FinishAll();
+                }
+                finally
+                {
+                    restoringFinishedPager = false;
+                }
+            }
+            lastPagerPassageKey = passageKey;
         }
 
         // How the bed came off the stairs, if the player settled it here.
@@ -327,7 +375,6 @@ namespace Rpg.Runtime
             // Read on before choosing: the next page comes first.
             if (pager != null)
             {
-                pager.Sync();
                 if (pager.IsReading && pager.NextButton.gameObject.activeInHierarchy)
                 {
                     RpgInputAdapter.KeepDialogFocus(canvasObject.transform, pager.NextButton);
