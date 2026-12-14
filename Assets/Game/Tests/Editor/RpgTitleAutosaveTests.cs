@@ -145,7 +145,13 @@ namespace Rpg.Tests.Editor
                 Assert.That(Maki.SaveGame.FileExists(ReturnStoryAutosave.Slot), Is.True);
                 Assert.That(ReturnStoryResume.Evaluate(), Is.EqualTo(ReturnStoryResumePoint.None));
 
-                // Continue: Makinom/ORK load the file, then the voyage home opens.
+                // Reproduce the missing callback boundary on this same boot
+                // title and real AUTO file. No loader is active: mimic the
+                // state after it stopped without notifying the title.
+                yield return VerifyInterruptedContinueCanBeRetried(entrance, resume, titleCanvas);
+
+                // Continue: the player retries and the real Makinom/ORK
+                // loader opens the voyage home from the same file.
                 Submit(events, resume);
                 yield return Until(() =>
                 {
@@ -177,6 +183,52 @@ namespace Rpg.Tests.Editor
                 RpgStorySaveIsolation.ClearTestSaves();
             }
             yield return new ExitPlayMode();
+        }
+
+        private static IEnumerator VerifyInterruptedContinueCanBeRetried(
+            RpgTitleEntrance entrance, Button resume, Canvas titleCanvas)
+        {
+            const System.Reflection.BindingFlags staticFields = System.Reflection.BindingFlags.NonPublic |
+                System.Reflection.BindingFlags.Static;
+            const System.Reflection.BindingFlags instanceFields = System.Reflection.BindingFlags.NonPublic |
+                System.Reflection.BindingFlags.Instance;
+            var pending = typeof(RpgTitleEntrance).GetField("fileContinuePending", staticFields);
+            var loaded = typeof(RpgTitleEntrance).GetField("fileContinueLoaded", staticFields);
+            var busy = typeof(RpgTitleEntrance).GetField("checkpointLoading", instanceFields);
+            Assert.That(pending, Is.Not.Null);
+            Assert.That(loaded, Is.Not.Null);
+            Assert.That(busy, Is.Not.Null);
+            Assert.That(Maki.SaveGame.IsLoading, Is.False);
+            var slot = entrance.ContinueFile.Slot;
+            Assert.That(slot, Is.EqualTo(ReturnStoryAutosave.Slot));
+            string before = Maki.SaveGame.LoadFile(slot).ToXML("savegame");
+            try
+            {
+                loaded.SetValue(null, false);
+                pending.SetValue(null, true);
+                busy.SetValue(entrance, true);
+                Assert.That(entrance.IsTitleMenuVisible, Is.False);
+                yield return null;
+                Assert.That(entrance.IsTitleMenuVisible, Is.False, "Do not recover while still inside the idle grace.");
+                yield return Until(() => entrance.IsTitleMenuVisible && resume.IsInteractable(),
+                    "Continue is available again after the missing completion event");
+                Assert.That(entrance.CurrentResume, Is.Null);
+                Assert.That(entrance.SceneLoadRequested, Is.False);
+                Assert.That(ReturnStoryResume.Evaluate(), Is.EqualTo(ReturnStoryResumePoint.None),
+                    "Recovery must not apply the failed request's facts.");
+                Assert.That(Maki.SaveGame.LoadFile(slot).ToXML("savegame")==before, Is.True,
+                    "Recovery cannot rewrite the AUTO slot.");
+                Assert.That(Maki.SaveGame.FileExists(ReturnStoryAutosave.CheckpointSlot), Is.False);
+                EventSystem.current.SetSelectedGameObject(resume.gameObject);
+                RpgFrameCapture.CaptureOverlayCanvasAt(titleCanvas,
+                    "title-continue-missing-event-recovered", 960, 540);
+            }
+            finally
+            {
+                pending.SetValue(null, false);
+                loaded.SetValue(null, false);
+                busy.SetValue(entrance, false);
+            }
         }
 
         private static Rect WorldRect(Transform transform)
