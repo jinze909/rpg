@@ -31,6 +31,8 @@ namespace Rpg.Runtime
         private bool commitNotConfirmed;
         private bool portraitLayout;
         private bool disposed;
+        private string lastRenderedPassageKey;
+        private bool restoringFinishedPager;
         private RpgDialoguePager pager;
         private Text nextLabel;
 
@@ -119,7 +121,7 @@ namespace Rpg.Runtime
             // The heading names the place and turns to whoever speaks.
             pager = RpgDialoguePager.AttachScene(body, heading, null, () =>
             {
-                if (!disposed && !CanvasDestroyed())
+                if (!disposed && !restoringFinishedPager && !CanvasDestroyed())
                     Refresh();
             }, "Yi Lei", "伊蕾", "Han Qiao", "韩峤", "Sailor", "跑船的人");
             nextLabel = pager.NextButton != null
@@ -147,6 +149,7 @@ namespace Rpg.Runtime
             bool portrait = aspect <= 0.60f;
             if (portraitLayout == portrait)
                 return;
+            bool keepFinished = lastRenderedPassageKey != null && pager != null && !pager.IsReading;
             portraitLayout = portrait;
 
             float height = portrait ? 760f : 256f;
@@ -178,6 +181,8 @@ namespace Rpg.Runtime
             nextLabel.rectTransform.offsetMin = portrait ? new Vector2(6f, 1f) : new Vector2(8f, 2f);
             nextLabel.rectTransform.offsetMax = portrait ? new Vector2(-6f, -1f) : new Vector2(-8f, -2f);
             pager.Sync();
+            if (keepFinished)
+                RestoreFinishedPager();
         }
 
         private static void SetRect(RectTransform rect, float x, float y, float width, float height)
@@ -195,6 +200,9 @@ namespace Rpg.Runtime
         public void Refresh()
         {
             if (disposed || IsDestroyedExternally()) return;
+            string passageKey = CurrentPassageKey();
+            bool keepFinished = lastRenderedPassageKey == passageKey && pager != null && !pager.IsReading;
+            bool shouldFocus = false;
 
             bool zh = RpgUiLocalization.Language == RpgUiLocalization.Chinese;
             Font font = RpgUiLocalization.ResolveUiTextFont();
@@ -214,7 +222,7 @@ namespace Rpg.Runtime
                     heading.text = Copy("m10.assembly.title.north", zh);
                     body.text = Copy("m10.assembly.north.body", zh);
                     ShowChoice(0, Copy("m10.assembly.choice.land", zh));
-                    FocusFirstInteractable();
+                    shouldFocus = true;
                     break;
 
                 case M10AssemblyPhase.ThreeRecordReconciliation:
@@ -223,7 +231,7 @@ namespace Rpg.Runtime
                         ? Copy("m10.assembly.one_name.delay", zh)
                         : Copy("m10.assembly.one_name.body", zh);
                     ShowChoice(0, Copy("m10.assembly.choice.match_names", zh));
-                    FocusFirstInteractable();
+                    shouldFocus = true;
                     break;
 
                 case M10AssemblyPhase.HanQiaoConfrontation:
@@ -254,7 +262,7 @@ namespace Rpg.Runtime
                         ShowChoice(2, RpgChoiceConsequences.Label(Copy("m10.assembly.choice.keep_secret", zh),
                                 Copy("m10.assembly.choice.keep_secret_cost", zh), zh));
                     }
-                    FocusFirstInteractable();
+                    shouldFocus = true;
                     break;
 
                 case M10AssemblyPhase.SupplyContractTable:
@@ -265,7 +273,7 @@ namespace Rpg.Runtime
                     body.text = Copy("m10.assembly.supply.body", zh) + rc05Note;
                     ShowChoice(0, Copy("m10.assembly.choice.sign_contract", zh));
                     ShowChoice(1, Copy("m10.assembly.choice.sign_covered", zh));
-                    FocusFirstInteractable();
+                    shouldFocus = true;
                     break;
 
                 case M10AssemblyPhase.BellTowerTurn:
@@ -274,7 +282,7 @@ namespace Rpg.Runtime
                     {
                         body.text = Copy("m10.assembly.bell_tower.sailor_arrives", zh);
                         ShowChoice(0, Copy("m10.assembly.choice.slow_down", zh));
-                        FocusFirstInteractable();
+                        shouldFocus = true;
                     }
                     else
                     {
@@ -285,7 +293,7 @@ namespace Rpg.Runtime
                             ? Copy("m10.assembly.action.retry_confirm", zh)
                             : Copy("m10.assembly.action.set_out", zh);
                         ShowChoice(0, confirmLabel, !submitting);
-                        if (!submitting) FocusFirstInteractable();
+                        shouldFocus = !submitting;
                     }
                     break;
 
@@ -294,9 +302,39 @@ namespace Rpg.Runtime
                     body.text = Copy("m10.assembly.assembly.completed", zh);
                     break;
             }
+            lastRenderedPassageKey = passageKey;
             if (pager != null)
+            {
                 pager.Sync();
+                if (keepFinished)
+                    RestoreFinishedPager();
+            }
+            if (shouldFocus)
+                FocusFirstInteractable();
         }
+
+        // FinishAll raises PageTurned synchronously. A layout/localization
+        // restore must not re-enter Refresh through our own page callback.
+        private void RestoreFinishedPager()
+        {
+            restoringFinishedPager = true;
+            try
+            {
+                if (pager.IsReading)
+                    pager.FinishAll();
+                pager.RevealPage();
+            }
+            finally
+            {
+                restoringFinishedPager = false;
+            }
+        }
+
+        private string CurrentPassageKey() =>
+            $"{(int)session.Phase}:{(session.HadReconciliationDelay ? 1 : 0)}:" +
+            $"{(session.BattleReportSource.HasValue ? (int)session.BattleReportSource.Value : -1)}:" +
+            $"{(carriesM02BattleReport() ? 1 : 0)}:{(rc02LeverageWeakened() ? 1 : 0)}:{(rc05NeedsSupplyContract() ? 1 : 0)}:" +
+            $"{(session.BellTowerSeizureHeard ? 1 : 0)}:{(commitNotConfirmed ? 1 : 0)}";
 
         // M9: copy lives in tools/localization/strings/m10_assembly.json and the saved
         // "Rpg UI" tables. Callers pass the language so tests can read either one.
@@ -316,7 +354,6 @@ namespace Rpg.Runtime
         {
             if (pager == null)
                 return choice;
-            pager.Sync();
             return pager.IsReading && pager.NextButton != null &&
                 pager.NextButton.gameObject.activeInHierarchy ? pager.NextButton : choice;
         }
