@@ -10698,6 +10698,14 @@ MonoBehaviour:
     m_Localized: "Go to Lu Jun (Miss Tonight's Show)"
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955270008
+    m_Localized: "Return (Miss Tonight's Show)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270009
+    m_Localized: "Return (Miss Tonight's Show)  {0} / A"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

@@ -51,7 +51,8 @@ namespace Rpg.Runtime
         public bool AtWhiteReedTroupe => AtStop(TroupeStop);
         internal int Footing => 1 + Mathf.FloorToInt(Position.x) + Width * Mathf.FloorToInt(Position.y);
 
-        internal RpgCampaignRoute(Transform parent, int savedTile, Action leave)
+        internal RpgCampaignRoute(Transform parent, int savedTile, Action leave,
+            string returnCopyPrefix = "ui.campaign_map.return")
         {
             this.leave = leave;
             openedFrame = Time.frameCount;
@@ -83,7 +84,7 @@ namespace Rpg.Runtime
                 liuMan = Cast("Liu Man", art.JiangAunt, LiuManSpot, Vector2Int.right, 6);
                 // One above the stage's own order: she stands on its boards.
                 aShao = Cast("A Shao", art.MiningFamilySaltVendor, StageFront, Vector2Int.down, 7);
-                Hud = new RpgCampaignMapHud(parent, world.transform, walker, Leave);
+                Hud = new RpgCampaignMapHud(parent, world.transform, walker, Leave, returnCopyPrefix);
             }
             catch
             {
