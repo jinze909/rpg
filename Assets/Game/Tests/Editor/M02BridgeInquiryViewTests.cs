@@ -415,5 +415,73 @@ namespace Rpg.Tests.Editor
                 RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese));
             Assert.DoesNotThrow(() => view.Dispose());
         }
+
+        [Test]
+        public void OnLocationFinishedChoiceControlsStayVisibleAcrossLanguageAndAspectChanges()
+        {
+            var inquiry = new M02BridgeInquiry();
+            inquiry.Begin();
+            view = new M02BridgeInquiryView(root.transform, inquiry, _ => { }, onLocation: true);
+            var panel = System.Array.Find(root.GetComponentsInChildren<Image>(true),
+                image => image.gameObject.name == "M02 bridge inquiry choice panel");
+            Assert.That(panel, Is.Not.Null);
+            Assert.That(view.Pager, Is.Not.Null);
+
+            view.Pager.FinishAll();
+            AssertWarehouseControlsVisible(panel);
+
+            RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+            view.LayoutForViewportAspect(320f / 800f);
+            AssertWarehouseControlsVisible(panel);
+
+            RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+            view.LayoutForViewportAspect(16f / 9f);
+            AssertWarehouseControlsVisible(panel);
+
+            // Examining a clue changes LastExamined and resets paging to page 1.
+            view.GetEvidenceButton(0).onClick.Invoke();
+            Assert.That(inquiry.LastExamined, Is.EqualTo(M02BridgeEvidence.CleanCableCut));
+            Assert.That(view.Pager.PageIndex, Is.Zero);
+            view.Pager.FinishAll();
+
+            RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+            view.LayoutForViewportAspect(320f / 800f);
+            AssertWarehouseControlsVisible(panel);
+
+            // Entering HarborArchive changes Location and resets paging to page 1.
+            view.ContinueButton.onClick.Invoke();
+            Assert.That(inquiry.Location, Is.EqualTo(M02EvidenceLocation.HarborArchive));
+            Assert.That(view.Pager.PageIndex, Is.Zero);
+            view.Pager.FinishAll();
+
+            RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+            view.LayoutForViewportAspect(16f / 9f);
+            Assert.That(view.Pager.IsReading, Is.False);
+            Assert.That(panel.gameObject.activeSelf, Is.True);
+            AssertControlVisible(view.GetEvidenceButton(0));
+            AssertControlVisible(view.ContinueButton);
+        }
+
+        private void AssertWarehouseControlsVisible(Image panel)
+        {
+            Assert.That(view.Pager.IsReading, Is.False);
+            Assert.That(panel.gameObject.activeSelf, Is.True);
+            for (int i = 0; i < 3; i++)
+                AssertControlVisible(view.GetEvidenceButton(i));
+            AssertControlVisible(view.ContinueButton);
+        }
+
+        private static void AssertControlVisible(Button button)
+        {
+            Assert.That(button.gameObject.activeSelf, Is.True);
+            Assert.That(button.IsInteractable(), Is.True);
+            var group = button.GetComponent<CanvasGroup>();
+            if (group != null)
+            {
+                Assert.That(group.alpha, Is.EqualTo(1f));
+                Assert.That(group.interactable, Is.True);
+                Assert.That(group.blocksRaycasts, Is.True);
+            }
+        }
     }
 }
