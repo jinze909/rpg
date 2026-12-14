@@ -274,7 +274,13 @@ namespace Rpg.Tests.Editor
                     view.LayoutForViewportAspect(320f / 568f);
                     view.Refresh();
                     Canvas.ForceUpdateCanvases();
-                    RpgFrameCapture.CaptureOverlayCanvasAt(canvas, $"rc05-skirmish-{stage}-{suffix}-short", 320, 568);
+                    string shortFrame = $"rc05-skirmish-{stage}-{suffix}-short";
+                    RpgFrameCapture.CaptureOverlayCanvasAt(canvas, shortFrame, 320, 568);
+                    if (language == RpgUiLocalization.Chinese && (stage == "won" || stage == "lost"))
+                    {
+                        Assert.That(view.Log.text, Does.Contain("。"), "Preserve the actual punctuation.");
+                        AssertShortTerminalLogHasNoIsolatedGlyph(shortFrame);
+                    }
                 }
             }
             finally
@@ -282,6 +288,85 @@ namespace Rpg.Tests.Editor
                 RpgUiLocalization.SetLanguage(originalLanguage);
                 view.LayoutForViewportAspect(originalAspect);
                 view.Refresh();
+            }
+        }
+
+        private static void AssertShortTerminalLogHasNoIsolatedGlyph(string frame)
+        {
+            if (SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.Null)
+                return;
+            var texture = new Texture2D(2, 2, TextureFormat.RGB24, false);
+            try
+            {
+                Assert.That(texture.LoadImage(System.IO.File.ReadAllBytes(
+                    System.IO.Path.Combine("artifacts", "p0", "story", frame + ".png"))), Is.True);
+                Assert.That(texture.width, Is.EqualTo(320));
+                Assert.That(texture.height, Is.EqualTo(568));
+                Color32[] pixels = texture.GetPixels32();
+                const int x0 = 15, x1 = 305, y0 = 388, y1 = 454;
+                int Measure(int x, int y)
+                {
+                    var pixel = pixels[(567 - y) * 320 + x];
+                    return Mathf.Min(pixel.r, Mathf.Min(pixel.g, pixel.b));
+                }
+                var counts = new int[256];
+                for (int y = y0; y < y1; y++)
+                    for (int x = x0; x < x1; x++) counts[Measure(x, y)]++;
+                int Percentile(float quantile)
+                {
+                    int goal = Mathf.FloorToInt((x1 - x0) * (y1 - y0) * quantile), sum = 0;
+                    for (int i = 0; i < counts.Length; i++)
+                    {
+                        sum += counts[i];
+                        if (sum > goal) return i;
+                    }
+                    return 255;
+                }
+                int background = Percentile(.50f), ink = Percentile(.94f);
+                Assert.That(ink - background, Is.GreaterThanOrEqualTo(15), "Log is too faint or the crop is wrong.");
+                int votes = 0;
+                foreach (float fraction in new[] { .34f, .40f, .46f })
+                {
+                    float cutoff = background + (ink - background) * fraction;
+                    var bands = new List<(int left, int top, int right, int bottom, int pixels)>();
+                    int start = -1, left = x1, right = x0, count = 0;
+                    for (int y = y0; y <= y1; y++)
+                    {
+                        int lineCount = 0;
+                        if (y < y1)
+                            for (int x = x0; x < x1; x++)
+                            {
+                                if (Measure(x, y) < cutoff) continue;
+                                lineCount++;
+                                left = Mathf.Min(left, x);
+                                right = Mathf.Max(right, x + 1);
+                            }
+                        if (lineCount > 0)
+                        {
+                            if (start < 0) start = y;
+                            count += lineCount;
+                        }
+                        else if (start >= 0)
+                        {
+                            bands.Add((left, start, right, y, count));
+                            start = -1; left = x1; right = x0; count = 0;
+                        }
+                    }
+                    var significant = bands.FindAll(box => box.right - box.left > 100 && box.pixels > 130);
+                    Assert.That(significant.Count, Is.GreaterThanOrEqualTo(2), "Require the round log and result, not an empty crop.");
+                    var heights = significant.ConvertAll(box => box.bottom - box.top);
+                    heights.Sort();
+                    float height = (heights[(heights.Count - 1) / 2] + heights[heights.Count / 2]) * .5f;
+                    if (bands.Exists(box => box.left <= 24 && box.top > significant[0].top &&
+                        box.right - box.left <= .65f * height && box.bottom - box.top <= .65f * height &&
+                        box.pixels <= .45f * height * height)) votes++;
+                }
+                Assert.That(votes, Is.LessThan(2),
+                    frame + ": a standalone punctuation-sized band remains at the start of a visual line.");
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(texture);
             }
         }
 
