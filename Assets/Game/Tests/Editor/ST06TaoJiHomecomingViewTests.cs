@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using NUnit.Framework;
 using Rpg.Runtime;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace Rpg.Tests.Editor
 {
@@ -253,6 +254,107 @@ namespace Rpg.Tests.Editor
                 view?.Dispose();
                 RpgUiLocalization.SetLanguage(previousLanguage);
                 UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
+        public void FinishedHomecomingChoiceControlsStayVisibleAcrossLanguageAndAspectChanges()
+        {
+            var root = new GameObject("ST06 view choice persistence");
+            var values = new Dictionary<string, int>();
+            SeedM07TaoJiRescued(values);
+            Func<string, int> read = Reader(values);
+            string previousLanguage = RpgUiLocalization.Language;
+            ST06TaoJiHomecomingView view = null;
+            try
+            {
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                Assert.That(ST06TaoJiHomecomingSession.TryCreateFromSavedFacts(read, out var session), Is.True);
+                view = new ST06TaoJiHomecomingView(root.transform, session, _ => { });
+                Assert.That(view.Pager, Is.Not.Null);
+
+                view.Pager.FinishAll();
+                Assert.That(view.Pager.IsReading, Is.False);
+                AssertControlVisible(view.RefundRebuildButton);
+                AssertControlVisible(view.TeachJointButton);
+                AssertControlVisible(view.TaoJiExplainsButton);
+                AssertControlVisible(view.CoverUpButton);
+
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                view.LayoutForViewportAspect(320f / 800f);
+                Assert.That(view.Pager.IsReading, Is.False);
+                AssertControlVisible(view.RefundRebuildButton);
+                AssertControlVisible(view.TeachJointButton);
+                AssertControlVisible(view.TaoJiExplainsButton);
+                AssertControlVisible(view.CoverUpButton);
+
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                view.LayoutForViewportAspect(16f / 9f);
+                Assert.That(view.Pager.IsReading, Is.False);
+                AssertControlVisible(view.RefundRebuildButton);
+                AssertControlVisible(view.TeachJointButton);
+                AssertControlVisible(view.TaoJiExplainsButton);
+                AssertControlVisible(view.CoverUpButton);
+
+                // Choosing CoverUp changes the passage key and resets paging to page 1.
+                view.CoverUpButton.onClick.Invoke();
+                Assert.That(view.Step, Is.EqualTo(ST06HomecomingViewStep.PostResolution));
+                Assert.That(view.Pager.PageIndex, Is.Zero);
+                view.Pager.FinishAll();
+
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                view.LayoutForViewportAspect(320f / 800f);
+                Assert.That(view.Pager.IsReading, Is.False);
+                AssertControlVisible(view.RemediateCoverUpButton);
+                AssertControlVisible(view.HoldWelcomeDinnerButton);
+                AssertControlVisible(view.SettleButton);
+
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                view.LayoutForViewportAspect(16f / 9f);
+                Assert.That(view.Pager.IsReading, Is.False);
+                AssertControlVisible(view.RemediateCoverUpButton);
+                AssertControlVisible(view.HoldWelcomeDinnerButton);
+                AssertControlVisible(view.SettleButton);
+
+                // Remediating changes the passage key and resets paging to page 1.
+                view.RemediateCoverUpButton.onClick.Invoke();
+                Assert.That(view.Pager.PageIndex, Is.Zero);
+                view.Pager.FinishAll();
+
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                view.LayoutForViewportAspect(320f / 800f);
+                Assert.That(view.Pager.IsReading, Is.False);
+                AssertControlVisible(view.HoldWelcomeDinnerButton);
+                AssertControlVisible(view.SettleButton);
+
+                // Holding welcome dinner changes the passage key and resets paging to page 1.
+                view.HoldWelcomeDinnerButton.onClick.Invoke();
+                Assert.That(view.Pager.PageIndex, Is.Zero);
+                view.Pager.FinishAll();
+
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                view.LayoutForViewportAspect(16f / 9f);
+                Assert.That(view.Pager.IsReading, Is.False);
+                AssertControlVisible(view.SettleButton);
+            }
+            finally
+            {
+                view?.Dispose();
+                RpgUiLocalization.SetLanguage(previousLanguage);
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        private static void AssertControlVisible(Button button)
+        {
+            Assert.That(button.gameObject.activeSelf, Is.True);
+            Assert.That(button.IsInteractable(), Is.True);
+            var group = button.GetComponent<CanvasGroup>();
+            if (group != null)
+            {
+                Assert.That(group.alpha, Is.EqualTo(1f));
+                Assert.That(group.interactable, Is.True);
+                Assert.That(group.blocksRaycasts, Is.True);
             }
         }
     }

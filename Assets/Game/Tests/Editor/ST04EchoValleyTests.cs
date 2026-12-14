@@ -2,6 +2,8 @@ using System;
 using System.Collections.Generic;
 using NUnit.Framework;
 using Rpg.Runtime;
+using UnityEngine;
+using UnityEngine.UI;
 
 namespace Rpg.Tests.Editor
 {
@@ -274,6 +276,114 @@ namespace Rpg.Tests.Editor
             Assert.That(ST04EchoValleyFacts.TryRead(read,
                 out ST04EchoValleyOutcome? reset), Is.True);
             Assert.That(reset.HasValue, Is.False);
+        }
+
+        [Test]
+        public void FinishedEchoValleyChoiceControlsStayVisibleAcrossLanguageAndAspectChanges()
+        {
+            var root = new GameObject("ST04 echo valley choice persistence");
+            ST04EchoValleyView view = null;
+            string savedLanguage = RpgUiLocalization.Language;
+            try
+            {
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                var values = new Dictionary<string, int>();
+                Assert.That(ST04EchoValleySession.TryCreate(Read(values),
+                    out ST04EchoValleySession session), Is.True);
+                var world = new AllVerifiedValleyWorld();
+                view = new ST04EchoValleyView(root.transform, session, world,
+                    _ => true, _ => { });
+                Assert.That(view.Pager, Is.Not.Null);
+
+                // Phase 1: InspectEmptyMuleCart (3 clue options).
+                view.Pager.FinishAll();
+                AssertControlVisible(view.FirstOption);
+                AssertControlVisible(view.SecondOption);
+                AssertControlVisible(view.ThirdOption);
+
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                view.LayoutForViewportAspect(320f / 800f);
+                Assert.That(view.Pager.IsReading, Is.False);
+                AssertControlVisible(view.FirstOption);
+                AssertControlVisible(view.SecondOption);
+                AssertControlVisible(view.ThirdOption);
+
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                view.LayoutForViewportAspect(16f / 9f);
+                Assert.That(view.Pager.IsReading, Is.False);
+                AssertControlVisible(view.FirstOption);
+
+                // Inspecting all 3 clues resets paging per clue and advances to ChooseValleyEntry.
+                view.FirstOption.onClick.Invoke();
+                Assert.That(view.Pager.PageIndex, Is.Zero);
+                view.Pager.FinishAll();
+                view.SecondOption.onClick.Invoke();
+                Assert.That(view.Pager.PageIndex, Is.Zero);
+                view.Pager.FinishAll();
+                view.ThirdOption.onClick.Invoke();
+                Assert.That(session.Phase, Is.EqualTo(ST04EchoValleyPhase.ChooseValleyEntry));
+                Assert.That(view.Pager.PageIndex, Is.Zero);
+
+                // Verify ChooseValleyEntry (3 entry options) persists across locale & aspect changes.
+                view.Pager.FinishAll();
+                AssertControlVisible(view.FirstOption);
+                AssertControlVisible(view.SecondOption);
+                AssertControlVisible(view.ThirdOption);
+
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                view.LayoutForViewportAspect(320f / 800f);
+                Assert.That(view.Pager.IsReading, Is.False);
+                AssertControlVisible(view.FirstOption);
+                AssertControlVisible(view.SecondOption);
+                AssertControlVisible(view.ThirdOption);
+
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                view.LayoutForViewportAspect(16f / 9f);
+                Assert.That(view.Pager.IsReading, Is.False);
+                AssertControlVisible(view.FirstOption);
+                AssertControlVisible(view.SecondOption);
+                AssertControlVisible(view.ThirdOption);
+            }
+            finally
+            {
+                view?.Dispose();
+                RpgUiLocalization.SetLanguage(savedLanguage);
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        private static void AssertControlVisible(Button button)
+        {
+            Assert.That(button.gameObject.activeSelf, Is.True);
+            Assert.That(button.IsInteractable(), Is.True);
+            var group = button.GetComponent<CanvasGroup>();
+            if (group != null)
+            {
+                Assert.That(group.alpha, Is.EqualTo(1f));
+                Assert.That(group.interactable, Is.True);
+                Assert.That(group.blocksRaycasts, Is.True);
+            }
+        }
+
+        private sealed class AllVerifiedValleyWorld : IST04EchoValleyWorldEvidence
+        {
+            public bool AtValley => true;
+            public bool SangJingAndMengHuiPresent => true;
+            public bool HasInspected(ST04RoadClue clue) => true;
+            public bool HasEnteredVia(ST04ValleyEntry approach) => true;
+            public int SurveyorsActuallyRescued => 2;
+            public bool ClearContinuousEchoAttractsBeasts => true;
+            public bool LowVoicesDoNotAttractBeasts => true;
+            public bool WetBellLosesBeastTarget => true;
+            public bool AncientRainAmplifierIdentified => true;
+            public bool QuarryWaterDiversionConfirmed => true;
+            public bool HasEnteredChamberVia(ST04ChamberEntry approach) => true;
+            public bool CompanionsMarkedBeforeDrain => true;
+            public bool DrainActuallyOpened => true;
+            public bool HasResolvedBeastsAs(ST04BeastHandling outcome) => true;
+            public bool RoadOutcomeActuallyEstablished(ST04RoadResolution outcome) => true;
+            public bool LongRoadActuallyFunded => true;
+            public bool AlternativeWorksiteActuallyArranged => true;
         }
     }
 }
