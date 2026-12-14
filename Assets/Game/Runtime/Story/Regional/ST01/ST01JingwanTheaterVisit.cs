@@ -66,6 +66,7 @@ namespace Rpg.Runtime
         public const string ReadAloudConfirmKey = "st01.jingwan.portrait.confirm";
         public const string DeclaredKey = "st01.jingwan.portrait.declared";
         public const string SettledKey = "st01.jingwan.settled";
+        public const string ClosedKey = "st01.jingwan.closed";
         public const string CloseKey = M10JingwanArrival.CloseKey;
 
         private readonly Transform parent;
@@ -126,6 +127,25 @@ namespace Rpg.Runtime
         public bool PublicBoycottActuallyDeclared => Live && boycott;
         public bool AnyWayReady =>
             AlternateStageAndFundingPrepared || PostshowResidentsForumArranged || PublicBoycottActuallyDeclared;
+
+        /// <summary>
+        /// A way she can actually be shown now. A choice half-saved by an
+        /// earlier attempt can only be finished, so only its own way counts:
+        /// the choice screen has no way back.
+        /// </summary>
+        public bool ChoosableWayReady
+        {
+            get
+            {
+                switch ((ST01TheaterChoice)getInt(ST01RegionalStoryFacts.TheaterChoiceKey))
+                {
+                    case ST01TheaterChoice.RewritePlayWithFundingRisk: return AlternateStageAndFundingPrepared;
+                    case ST01TheaterChoice.KeepContractAndHearResidents: return PostshowResidentsForumArranged;
+                    case ST01TheaterChoice.PublicBoycott: return PublicBoycottActuallyDeclared;
+                    default: return getInt(ST01RegionalStoryFacts.TheaterChoiceKey) == 0 && AnyWayReady;
+                }
+            }
+        }
         public bool IsSettled => regional.IsStorySettled(ReturnRegionalStoryId.ST01JingwanTheater);
         /// <summary>The ST-01 Jingwan choice can still be played (not settled, facts readable).</summary>
         public bool IsOpen => Live && regional.IsStoryAvailable(ReturnRegionalStoryId.ST01JingwanTheater);
@@ -161,7 +181,7 @@ namespace Rpg.Runtime
         private RpgStoryChoiceCardView BuildCard(string stop)
         {
             if (!IsOpen)
-                return Card(null, SettledKey, (CloseKey, CloseCard));
+                return Card(null, IsSettled ? SettledKey : ClosedKey, (CloseKey, CloseCard));
             switch (stop)
             {
                 case StepsStop: return StepsCard();
@@ -242,7 +262,7 @@ namespace Rpg.Runtime
                         (DoorplatesLineKey, () => Argue(DoorplatesAfterKey)), (CloseKey, CloseCard));
             }
             bool manager = !managerAgreed && !boycott;
-            if (AnyWayReady)
+            if (ChoosableWayReady)
                 return manager
                     ? Card(LiuLingHeadingKey, ReadyKey, (DecideKey, Decide), (ManagerKey, AskManager), (CloseKey, CloseCard))
                     : Card(LiuLingHeadingKey, ReadyKey, (DecideKey, Decide), (CloseKey, CloseCard));
@@ -290,7 +310,7 @@ namespace Rpg.Runtime
         private void Decide()
         {
             StopPanel holder = panel;
-            if (!At(BackstageStop) || !AnyWayReady || holder == null ||
+            if (!At(BackstageStop) || !ChoosableWayReady || holder == null ||
                 !regional.TryOpenStory(ReturnRegionalStoryId.ST01JingwanTheater))
                 return;
             ST01TheaterChoiceView view = ActiveChoiceView;
@@ -344,6 +364,7 @@ namespace Rpg.Runtime
             {
                 boycottArmed = true;
                 ActiveCard?.ShowBody(ReadAloudConfirmKey);
+                if (panel != null) relayout?.Invoke(panel);
                 return;
             }
             boycott = true;

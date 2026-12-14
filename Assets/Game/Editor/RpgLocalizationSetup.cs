@@ -869,6 +869,7 @@ namespace Rpg.Editor
             ("st01.jingwan.portrait.confirm", "Once read, it can't be taken back: the guild and she will know tonight, and there will be no rewrite or post-show forum. Press again to read, or Go On to leave it.", "念出来就收不回了：商会和她今晚都会知道，改戏和演后发言也就谈不成了。再按一次就念；不念就按“继续”。"),
             ("st01.jingwan.portrait.declared", "Under her portrait you read the cut pages to the crowd. The guild and she will hear of it tonight.", "你站在她的画像下，把删掉的那几段念给台阶上的人听。消息今晚就会传到商会和她耳朵里。"),
             ("st01.jingwan.settled", "The Tide Road has already been settled.", "《潮路》的事已经有了结果。"),
+            ("st01.jingwan.closed", "The stage door is shut today.", "后台门今天关着。"),
             ("m06.recon.heading", "RED SALT MINE CAMP · {0}", "赤盐矿营侦察 · {0}"),
             ("m06.recon.title.escort_schedule", "Escort Checkpost", "押运处"),
             ("m06.recon.title.guard_patrol", "Guards & Patrol Boat", "看守与巡逻艇"),

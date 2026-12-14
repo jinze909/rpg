@@ -592,6 +592,7 @@ namespace Rpg.Tests.Editor
             "st01.jingwan.portrait.confirm",
             "st01.jingwan.portrait.declared",
             "st01.jingwan.settled",
+            "st01.jingwan.closed",
             "m06.recon.heading",
             "m06.recon.title.escort_schedule",
             "m06.recon.title.guard_patrol",

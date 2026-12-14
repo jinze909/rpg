@@ -178,5 +178,9 @@
   "st01.jingwan.settled": {
     "en": "The Tide Road has already been settled.",
     "zh": "《潮路》的事已经有了结果。"
+  },
+  "st01.jingwan.closed": {
+    "en": "The stage door is shut today.",
+    "zh": "后台门今天关着。"
   }
 }

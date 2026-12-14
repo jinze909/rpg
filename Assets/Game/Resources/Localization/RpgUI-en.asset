@@ -11046,6 +11046,10 @@ MonoBehaviour:
     m_Localized: "The Tide Road has already been settled."
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955270095
+    m_Localized: "The stage door is shut today."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

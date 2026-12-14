@@ -286,6 +286,27 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void AHalfSavedChoiceOpensOnlyWithItsOwnWayReady()
+        {
+            // An earlier attempt saved the boycott but not its confirmation.
+            values[ST01RegionalStoryFacts.TheaterChoiceKey] = (int)ST01TheaterChoice.PublicBoycott;
+            using (ST01JingwanTheaterVisit visit = Visit())
+            {
+                ThroughTheArgument(visit);
+                Do(visit, ST01JingwanTheaterVisit.StepsStop, ST01JingwanTheaterVisit.ForumKey);
+                Do(visit, ST01JingwanTheaterVisit.BackstageStop, ST01JingwanTheaterVisit.ManagerKey);
+                Assert.That(visit.PostshowResidentsForumArranged, Is.True);
+                Assert.That(visit.ChoosableWayReady, Is.False,
+                    "The choice screen has no way back: it opens only when the saved choice can be finished.");
+                stop = ST01JingwanTheaterVisit.BackstageStop;
+                visit.Open(stop);
+                Assert.That(Offers(visit.ActiveCard, ST01JingwanTheaterVisit.DecideKey), Is.False);
+                Press(visit.ActiveCard, ST01JingwanTheaterVisit.CloseKey);
+                Assert.That(written, Is.Empty);
+            }
+        }
+
+        [Test]
         public void OffThisArrivalsQuayNothingCountsAndNoStopOpens()
         {
             using (ST01JingwanTheaterVisit visit = Visit())
