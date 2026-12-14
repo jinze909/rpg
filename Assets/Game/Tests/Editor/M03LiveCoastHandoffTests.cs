@@ -270,7 +270,7 @@ namespace Rpg.Tests.Editor
             Assert.That(detour.Card, Is.Not.Null);
             Assert.That(opening.ActiveCampWalk, Is.Null, "Lu Jun waits for the player's answer.");
             int departure = Maki.Game.Variables.GetInt(ST01RegionalStoryFacts.DepartureConfirmedKey);
-            detour.Card.SkipButton.onClick.Invoke();
+            detour.Card.Choice(ReturnWhiteReedDetour.SkipChoice).onClick.Invoke();
             Assert.That(opening.ActiveWhiteReedDetour, Is.Null);
             Assert.That(Maki.Game.Variables.GetInt(ST01RegionalStoryFacts.DepartureConfirmedKey),
                 Is.EqualTo(departure), "Missing the show is not a saved fact.");

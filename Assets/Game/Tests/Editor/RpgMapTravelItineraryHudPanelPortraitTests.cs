@@ -28,16 +28,27 @@ namespace Rpg.Tests.Editor
                     var provisionBtn = modal.Find("AutoProvisionItineraryButton").GetComponent<RectTransform>();
                     var departBtn = modal.Find("DepartFirstLegButton").GetComponent<RectTransform>();
                     var closeBtn = modal.Find("CloseItineraryButton").GetComponent<RectTransform>();
+                    var destinationBtn = modal.Find("Dest_MineCamp").GetComponent<Button>();
 
                     Assert.IsTrue(panel.Show(RpgWorldMapId.MineCamp));
                     panel.ApplyLayoutForViewportAspect(320f / 800f);
                     Canvas.ForceUpdateCanvases();
 
                     Assert.IsTrue(panel.IsNarrowPortraitLayout);
-                    Assert.AreEqual(new Vector2(1220f, 2020f), modal.sizeDelta);
-                    Assert.AreEqual(34, header.fontSize);
-                    Assert.AreEqual(28, bannerText.fontSize);
-                    Assert.AreEqual(26, feedback.fontSize);
+                    Assert.AreEqual(new Vector2(1220f, 2800f), modal.sizeDelta);
+                    Assert.AreEqual(52, header.fontSize);
+                    Assert.AreEqual(42, bannerText.fontSize);
+                    Assert.AreEqual(40, feedback.fontSize);
+                    var scaler = canvas.GetComponent<CanvasScaler>();
+                    Assert.AreEqual(new Vector2(1280f, 720f), scaler.referenceResolution);
+                    float phoneScale = Mathf.Min(320f / scaler.referenceResolution.x, 800f / scaler.referenceResolution.y);
+                    Assert.GreaterOrEqual(header.fontSize * phoneScale, 13f);
+                    Assert.GreaterOrEqual(bannerText.fontSize * phoneScale, 10.5f);
+                    Assert.GreaterOrEqual(feedback.fontSize * phoneScale, 10f);
+                    Assert.AreEqual(44, destinationBtn.GetComponentInChildren<Text>().fontSize);
+                    Assert.AreEqual(44, provisionBtn.GetComponentInChildren<Text>().fontSize);
+                    Assert.AreEqual(44, departBtn.GetComponentInChildren<Text>().fontSize);
+                    Assert.AreEqual(44, closeBtn.GetComponentInChildren<Text>().fontSize);
                     Assert.Greater(provisionBtn.anchorMin.y, departBtn.anchorMax.y);
                     Assert.Less(departBtn.anchorMax.x, closeBtn.anchorMin.x);
                     Assert.AreEqual(0.04f, provisionBtn.anchorMin.x, 0.001f);
@@ -46,15 +57,34 @@ namespace Rpg.Tests.Editor
                     Assert.LessOrEqual(feedback.preferredHeight, feedback.rectTransform.rect.height + 1f, feedback.text);
 
                     Assert.Greater(panel.DisplayedLegRowCount, 0);
-                    AssertRowsFit(rows, 28);
+                    AssertRowsFit(rows, 42);
                     RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "map-itinerary-portrait-minecamp-zh", 320, 800);
 
                     // Switch to another destination (multi-hop route) and verify portrait fit.
                     Assert.IsTrue(panel.TrySelectDestination(RpgWorldMapId.RedSaltHarbor));
                     Canvas.ForceUpdateCanvases();
                     Assert.Greater(panel.DisplayedLegRowCount, 0);
-                    AssertRowsFit(rows, 28);
+                    AssertRowsFit(rows, 42);
                     RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "map-itinerary-portrait-redsalt-zh", 320, 800);
+
+                    // Recompute the modal height when the aspect changes but
+                    // remains portrait; the route rows must be reflowed too.
+                    panel.ApplyLayoutForViewportAspect(320f / 568f);
+                    Canvas.ForceUpdateCanvases();
+                    float shortHeight = (1280f / (320f / 568f)) * 0.90f;
+                    Assert.AreEqual(shortHeight, modal.sizeDelta.y, 0.1f);
+                    float shortScale = Mathf.Min(320f / scaler.referenceResolution.x, 568f / scaler.referenceResolution.y);
+                    Assert.LessOrEqual(modal.sizeDelta.y * shortScale, 568f * 0.91f);
+                    AssertRowsFit(rows, 42);
+                    RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "map-itinerary-portrait-short-redsalt-zh", 320, 568);
+
+                    panel.ApplyLayoutForViewportAspect(390f / 844f);
+                    Canvas.ForceUpdateCanvases();
+                    float tallDeviceHeight = Mathf.Min(2800f, (1280f / (390f / 844f)) * 0.90f);
+                    Assert.AreEqual(tallDeviceHeight, modal.sizeDelta.y, 0.1f);
+                    float tallDeviceScale = Mathf.Min(390f / scaler.referenceResolution.x, 844f / scaler.referenceResolution.y);
+                    Assert.LessOrEqual(modal.sizeDelta.y * tallDeviceScale, 844f * 0.91f);
+                    AssertRowsFit(rows, 42);
 
                     // Invalid aspect values must not disturb active narrow-portrait state.
                     panel.ApplyLayoutForViewportAspect(float.NaN);

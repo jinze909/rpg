@@ -361,29 +361,29 @@ namespace Rpg.Tests.Editor
 
                 var readableLabels = new[]
                 {
-                    (view.Heading, 8, "Heading"),
-                    (view.Instructions, 8, "Instructions"),
-                    (view.CrewLabel, 8, "CrewLabel"),
-                    (view.CrewValue, 8, "CrewValue"),
-                    (crewMinusLabel, 8, "CrewMinus"),
-                    (crewPlusLabel, 8, "CrewPlus"),
-                    (view.TenderLabel, 8, "TenderLabel"),
-                    (tenderButtonLabel, 8, "TenderButton"),
-                    (view.ReceiverLabel, 8, "ReceiverLabel"),
-                    (receiverButtonLabel, 8, "ReceiverButton"),
-                    (view.BerthLabel, 8, "BerthLabel"),
-                    (view.BerthValue, 8, "BerthValue"),
-                    (berthMinusLabel, 8, "BerthMinus"),
-                    (berthPlusLabel, 8, "BerthPlus"),
-                    (view.Status, 8, "Status"),
-                    (confirmLabel, 8, "ConfirmButton")
+                    (view.Heading, 12, "Heading"),
+                    (view.Instructions, 11, "Instructions"),
+                    (view.CrewLabel, 11, "CrewLabel"),
+                    (view.CrewValue, 12, "CrewValue"),
+                    (crewMinusLabel, 12, "CrewMinus"),
+                    (crewPlusLabel, 12, "CrewPlus"),
+                    (view.TenderLabel, 11, "TenderLabel"),
+                    (tenderButtonLabel, 11, "TenderButton"),
+                    (view.ReceiverLabel, 11, "ReceiverLabel"),
+                    (receiverButtonLabel, 11, "ReceiverButton"),
+                    (view.BerthLabel, 11, "BerthLabel"),
+                    (view.BerthValue, 12, "BerthValue"),
+                    (berthMinusLabel, 12, "BerthMinus"),
+                    (berthPlusLabel, 12, "BerthPlus"),
+                    (view.Status, 11, "Status"),
+                    (confirmLabel, 12, "ConfirmButton")
                 };
 
                 // Initial portrait state.
                 view.LayoutForViewportAspect(320f / 800f);
                 Assert.That(view.AuthoredPanel.sizeDelta, Is.EqualTo(new Vector2(960f, 1620f)));
-                Assert.That(view.Heading.fontSize, Is.EqualTo(32));
-                Assert.That(view.Instructions.fontSize, Is.EqualTo(27));
+                Assert.That(view.Heading.fontSize, Is.EqualTo(40));
+                Assert.That(view.Instructions.fontSize, Is.EqualTo(35));
                 Assert.That(((RectTransform)view.ConfirmButton.transform).sizeDelta,
                     Is.EqualTo(new Vector2(840f, 88f)));
                 AssertNativePortraitRender(canvas, buttons, countAdjusters, readableLabels);
