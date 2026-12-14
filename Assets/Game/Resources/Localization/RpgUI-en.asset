@@ -10859,214 +10859,222 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270048
-    m_Localized: "{0} · Round {1}"
+    m_Localized: "Olin: What have you promised on someone else's behalf this time?\nShen Li: Nothing.\nOlin: Then why do you have another list in your hand?\nShen Li: ...I just picked it up."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270049
-    m_Localized: "{0}/{1}"
+    m_Localized: "Continue to the berth table"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270050
-    m_Localized: "Swings at {0}: {1}"
+    m_Localized: "{0} · Round {1}"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270051
-    m_Localized: "Shouts orders: next swing is the heavy one"
+    m_Localized: "{0}/{1}"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270052
-    m_Localized: " (screened: your blows count half)"
+    m_Localized: "Swings at {0}: {1}"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270053
-    m_Localized: "Backed off"
+    m_Localized: "Shouts orders: next swing is the heavy one"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270054
-    m_Localized: "Driven back"
+    m_Localized: " (screened: your blows count half)"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270055
-    m_Localized: "Waiting on your word"
+    m_Localized: "Backed off"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270056
-    m_Localized: "{0}: your call."
+    m_Localized: "Driven back"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270057
-    m_Localized: "Strike"
+    m_Localized: "Waiting on your word"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270058
-    m_Localized: "Step in front"
+    m_Localized: "{0}: your call."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270059
-    m_Localized: "Count off"
+    m_Localized: "Strike"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270060
-    m_Localized: "Call the swing"
+    m_Localized: "Step in front"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270061
-    m_Localized: "{0} (next round)"
+    m_Localized: "Count off"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270062
-    m_Localized: "Who does {0} strike?"
+    m_Localized: "Call the swing"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270063
-    m_Localized: "Who does {0} stand in front of?"
+    m_Localized: "{0} (next round)"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270064
-    m_Localized: "Whose swing does {0} call?"
+    m_Localized: "Who does {0} strike?"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270065
-    m_Localized: "{0} ({1})"
+    m_Localized: "Who does {0} stand in front of?"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270066
-    m_Localized: "Back"
+    m_Localized: "Whose swing does {0} call?"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270067
-    m_Localized: "Will strike {0}"
+    m_Localized: "{0} ({1})"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270068
-    m_Localized: "Standing in front of {0}"
+    m_Localized: "Back"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270069
-    m_Localized: "Watching {0}"
+    m_Localized: "Will strike {0}"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270070
-    m_Localized: "..."
+    m_Localized: "Standing in front of {0}"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270071
-    m_Localized: "Go on"
+    m_Localized: "Watching {0}"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270072
-    m_Localized: "Try again"
+    m_Localized: "..."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270073
-    m_Localized: "This fight can't be played here."
+    m_Localized: "Go on"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270074
-    m_Localized: "  "
+    m_Localized: "Try again"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270075
-    m_Localized: "{0}: shield {1}."
+    m_Localized: "This fight can't be played here."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270076
-    m_Localized: "{0}: count off, one, two, three."
+    m_Localized: "  "
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270077
-    m_Localized: "{0}: call out where {1}'s stick will fall."
+    m_Localized: "{0}: shield {1}."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270078
-    m_Localized: "{0}: hit {1} for {2}."
+    m_Localized: "{0}: count off, one, two, three."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270079
-    m_Localized: "{0}: hit {1} past the others for {2}."
+    m_Localized: "{0}: call out where {1}'s stick will fall."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270080
-    m_Localized: "{0}: the blow meets empty air."
+    m_Localized: "{0}: hit {1} for {2}."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270081
-    m_Localized: "{0} shouts orders."
+    m_Localized: "{0}: hit {1} past the others for {2}."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270082
-    m_Localized: "{0} hits {1}: {2}."
+    m_Localized: "{0}: the blow meets empty air."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270083
-    m_Localized: "{0}'s swing lands on {1} instead: {2}."
+    m_Localized: "{0} shouts orders."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270084
-    m_Localized: "{0}'s swing hits nothing."
+    m_Localized: "{0} hits {1}: {2}."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270085
-    m_Localized: "{0} lowers the stick and steps back."
+    m_Localized: "{0}'s swing lands on {1} instead: {2}."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270086
-    m_Localized: "The Mountain Trail"
+    m_Localized: "{0}'s swing hits nothing."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270087
-    m_Localized: "Drive back the lead bailiff and the tax officer will call a halt. While another bailiff stands in front of him, blows on him count half. Every card shows what that bailiff does this round."
+    m_Localized: "{0} lowers the stick and steps back."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270088
-    m_Localized: "You"
+    m_Localized: "The Mountain Trail"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270089
-    m_Localized: "Hao Lie"
+    m_Localized: "Drive back the lead bailiff and the tax officer will call a halt. While another bailiff stands in front of him, blows on him count half. Every card shows what that bailiff does this round."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270090
-    m_Localized: "Zheng Yuan"
+    m_Localized: "You"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270091
-    m_Localized: "Lead bailiff"
+    m_Localized: "Hao Lie"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270092
-    m_Localized: "First bailiff"
+    m_Localized: "Zheng Yuan"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270093
-    m_Localized: "Second bailiff"
+    m_Localized: "Lead bailiff"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270094
-    m_Localized: "The lead bailiff gives a step. The tax officer shouts, \"Enough!\" The bailiffs ground their sticks. The squad slide their sheathed blades back into their belts. The salt sacks are where they were."
+    m_Localized: "First bailiff"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270095
-    m_Localized: "All three of you are pushed to the edge of the trail. Nobody is badly hurt, but the bailiffs still stand between you and the sacks."
+    m_Localized: "Second bailiff"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270096
-    m_Localized: "Step back and hear them out"
+    m_Localized: "The lead bailiff gives a step. The tax officer shouts, \"Enough!\" The bailiffs ground their sticks. The squad slide their sheathed blades back into their belts. The salt sacks are where they were."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270097
-    m_Localized: "THE MILL DOOR"
+    m_Localized: "All three of you are pushed to the edge of the trail. Nobody is badly hurt, but the bailiffs still stand between you and the sacks."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270098
-    m_Localized: "Next morning the tax officer and the recruiter reach the mill one after the other, neither expecting the other. The officer's bailiffs see the salt sacks stacked by the door, take them for goods about to be moved, and go for them with their sticks. The squad get to their feet. Someone's hand goes to a blade.\nZheng Yuan is already watching the bailiffs' shoulders, the way a scout does before anyone moves."
+    m_Localized: "Step back and hear them out"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270099
-    m_Localized: "Guard the salt sacks"
+    m_Localized: "THE MILL DOOR"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270100
+    m_Localized: "Next morning the tax officer and the recruiter reach the mill one after the other, neither expecting the other. The officer's bailiffs see the salt sacks stacked by the door, take them for goods about to be moved, and go for them with their sticks. The squad get to their feet. Someone's hand goes to a blade.\nZheng Yuan is already watching the bailiffs' shoulders, the way a scout does before anyone moves."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270101
+    m_Localized: "Guard the salt sacks"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270102
     m_Localized: "Stand in the door and ask everyone to talk"
     m_Metadata:
       m_Items: []
