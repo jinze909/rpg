@@ -24,8 +24,14 @@ namespace Rpg.Runtime
         // spots, bearings), so its labels stay Chinese too; the copy lives in the Rpg UI tables.
         private const string ZhLocale = RpgUiLocalization.Chinese;
         private const float NarrowPortraitAspectThreshold = 0.60f;
+        private const float NarrowPortraitModalWidth = 900f;
+        private const float NarrowPortraitMinModalHeight = 1440f;
+        private const float NarrowPortraitMaxModalHeight = 2250f;
+        private const float NarrowPortraitModalHeightFraction = 0.90f;
+        private const float NarrowPortraitRowsAnchorMinY = 0.03f;
+        private const float NarrowPortraitRowsAnchorMaxY = 0.70f;
+        private const float NarrowPortraitRowsHeightFraction = NarrowPortraitRowsAnchorMaxY - NarrowPortraitRowsAnchorMinY;
         private static readonly Vector2 LegacyModalSize = new Vector2(900f, 500f);
-        private static readonly Vector2 NarrowPortraitModalSize = new Vector2(900f, 2250f);
         // Portrait row columns: text, a gap, then the status button wide enough
         // for "追踪地标" on one line at 42.
         private const float PortraitRowTextRight = 0.71f;
@@ -58,6 +64,7 @@ namespace Rpg.Runtime
         private float _nearestUndiscoveredDistanceTiles;
         private string _nearestUndiscoveredLabelZh = string.Empty;
         private bool _isNarrowPortraitLayout;
+        private float _appliedNarrowPortraitModalHeight;
         private bool _visible;
         private bool _disposed;
 
@@ -171,12 +178,15 @@ namespace Rpg.Runtime
             }
 
             bool nextNarrow = viewportAspect <= NarrowPortraitAspectThreshold;
-            bool changed = nextNarrow != _isNarrowPortraitLayout;
+            float nextModalHeight = nextNarrow ? ComputeNarrowPortraitModalHeight(viewportAspect) : 0f;
+            bool changed = nextNarrow != _isNarrowPortraitLayout ||
+                (nextNarrow && !Mathf.Approximately(nextModalHeight, _appliedNarrowPortraitModalHeight));
             _isNarrowPortraitLayout = nextNarrow;
+            _appliedNarrowPortraitModalHeight = nextModalHeight;
 
             if (_isNarrowPortraitLayout)
             {
-                _modalRect.sizeDelta = NarrowPortraitModalSize;
+                _modalRect.sizeDelta = new Vector2(NarrowPortraitModalWidth, nextModalHeight);
                 SetAnchors(_headerText.rectTransform, new Vector2(0.04f, 0.92f), new Vector2(0.96f, 0.98f));
                 SetTextFontSize(_headerText, 66);
 
@@ -190,7 +200,7 @@ namespace Rpg.Runtime
                 SetAnchors(_statusText.rectTransform, new Vector2(0.04f, 0.72f), new Vector2(0.96f, 0.76f));
                 SetTextFontSize(_statusText, 42);
 
-                SetAnchors(_rowContainerRect, new Vector2(0.04f, 0.03f), new Vector2(0.96f, 0.70f));
+                SetAnchors(_rowContainerRect, new Vector2(0.04f, NarrowPortraitRowsAnchorMinY), new Vector2(0.96f, NarrowPortraitRowsAnchorMaxY));
             }
             else
             {
@@ -335,8 +345,19 @@ namespace Rpg.Runtime
 
             if (_activeTab == RpgMapRumorLoreTab.FieldRumors)
             {
-                float rowHeight = _isNarrowPortraitLayout ? 180f : 46f;
+                int visibleRumorCount = 0;
+                for (int i = 0; i < npcs.Count; i++)
+                {
+                    if (!_undiscoveredOnly || read(npcs[i].RumorMakinomKey) != 1)
+                    {
+                        visibleRumorCount++;
+                    }
+                }
+
                 float spacing = _isNarrowPortraitLayout ? 18f : 4f;
+                float rowHeight = _isNarrowPortraitLayout
+                    ? ComputeNarrowPortraitRowHeight(visibleRumorCount, spacing, 180f)
+                    : 46f;
                 int rowIndex = 0;
 
                 if (livingWorld.TryFindNearestUnheardRumorNpc(playerPos, out RpgFieldNpcDef nearestNpc, out float nearestDist))
@@ -406,8 +427,19 @@ namespace Rpg.Runtime
             }
             else
             {
-                float rowHeight = _isNarrowPortraitLayout ? 256f : 58f;
+                int visibleSpotCount = 0;
+                for (int i = 0; i < spots.Count; i++)
+                {
+                    if (!_undiscoveredOnly || read(spots[i].MakinomKey) != 1)
+                    {
+                        visibleSpotCount++;
+                    }
+                }
+
                 float spacing = _isNarrowPortraitLayout ? 20f : 8f;
+                float rowHeight = _isNarrowPortraitLayout
+                    ? ComputeNarrowPortraitRowHeight(visibleSpotCount, spacing, 256f)
+                    : 58f;
                 int rowIndex = 0;
 
                 if (livingWorld.TryFindNearestUninspectedStorySpot(playerPos, out RpgStorySpotDef nearestSpot, out float nearestDist))
@@ -654,6 +686,29 @@ namespace Rpg.Runtime
             }
 
             _spawnedRows.Clear();
+        }
+
+        private static float ComputeNarrowPortraitModalHeight(float viewportAspect)
+        {
+            float canvasReferenceHeight = 960f / Mathf.Max(0.25f, viewportAspect);
+            return Mathf.Round(Mathf.Clamp(
+                canvasReferenceHeight * NarrowPortraitModalHeightFraction,
+                NarrowPortraitMinModalHeight,
+                NarrowPortraitMaxModalHeight));
+        }
+
+        private float ComputeNarrowPortraitRowHeight(int rowCount, float spacing, float maxRowHeight)
+        {
+            float containerHeight = _appliedNarrowPortraitModalHeight > 0f
+                ? _appliedNarrowPortraitModalHeight * NarrowPortraitRowsHeightFraction
+                : _rowContainerRect.rect.height;
+            if (rowCount <= 0 || containerHeight <= 0f)
+            {
+                return maxRowHeight;
+            }
+
+            float available = containerHeight - Mathf.Max(0, rowCount - 1) * spacing;
+            return Mathf.Floor(Mathf.Min(maxRowHeight, available / rowCount));
         }
 
         private static float ResolveCurrentViewportAspect()
