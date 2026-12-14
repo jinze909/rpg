@@ -171,5 +171,51 @@ namespace Rpg.Tests.Editor
                 RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese));
             Assert.DoesNotThrow(() => view.Dispose());
         }
+
+        [Test]
+        public void OnLocationFinishedMissingReturnControlsStayVisibleAcrossLanguageAndAspectChanges()
+        {
+            view = new M02MissingReturnView(root.transform,
+                M01PensionChoice.RequestMissingReturnReview,
+                M02BridgeEvidence.WarReportDraft, false, _ => { }, onLocation: true);
+            Assert.That(view.Pager, Is.Not.Null);
+
+            view.Pager.FinishAll();
+            AssertControlVisible(view.RequestButton);
+
+            RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+            view.LayoutForViewportAspect(320f / 800f);
+            Assert.That(view.Pager.IsReading, Is.False);
+            AssertControlVisible(view.RequestButton);
+
+            RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+            view.LayoutForViewportAspect(16f / 9f);
+            Assert.That(view.Pager.IsReading, Is.False);
+            AssertControlVisible(view.RequestButton);
+
+            // Requesting advances the passage and resets paging, unlocking StampButton.
+            view.RequestButton.onClick.Invoke();
+            Assert.That(view.Pager.PageIndex, Is.Zero);
+            view.Pager.FinishAll();
+            AssertControlVisible(view.StampButton);
+
+            RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+            view.LayoutForViewportAspect(320f / 800f);
+            Assert.That(view.Pager.IsReading, Is.False);
+            AssertControlVisible(view.StampButton);
+        }
+
+        private static void AssertControlVisible(Button button)
+        {
+            Assert.That(button.gameObject.activeSelf, Is.True);
+            Assert.That(button.IsInteractable(), Is.True);
+            var group = button.GetComponent<CanvasGroup>();
+            if (group != null)
+            {
+                Assert.That(group.alpha, Is.EqualTo(1f));
+                Assert.That(group.interactable, Is.True);
+                Assert.That(group.blocksRaycasts, Is.True);
+            }
+        }
     }
 }
