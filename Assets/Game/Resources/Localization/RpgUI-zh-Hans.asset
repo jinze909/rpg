@@ -10910,6 +10910,218 @@ MonoBehaviour:
     m_Localized: "乘船去回澜关"
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955270062
+    m_Localized: "{0} · 第{1}回合"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270063
+    m_Localized: "{0}/{1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270064
+    m_Localized: "要打{0}：{1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270065
+    m_Localized: "喝令：下一拍蓄满"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270066
+    m_Localized: "（有人顶在前面：打他只算一半）"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270067
+    m_Localized: "退开了"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270068
+    m_Localized: "被逼退了"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270069
+    m_Localized: "等你下令"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270070
+    m_Localized: "{0}怎么做？"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270071
+    m_Localized: "出手"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270072
+    m_Localized: "挡在前面"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270073
+    m_Localized: "报数"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270074
+    m_Localized: "喊方位"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270075
+    m_Localized: "{0}（下回合才能再用）"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270076
+    m_Localized: "{0}打谁？"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270077
+    m_Localized: "{0}替谁挡？"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270078
+    m_Localized: "{0}盯住谁？"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270079
+    m_Localized: "{0}（{1}）"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270080
+    m_Localized: "返回"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270081
+    m_Localized: "要打{0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270082
+    m_Localized: "挡在{0}前面"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270083
+    m_Localized: "盯住{0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270084
+    m_Localized: "……"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270085
+    m_Localized: "继续"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270086
+    m_Localized: "再来一次"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270087
+    m_Localized: "这一仗在这里打不了。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270088
+    m_Localized: "　"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270089
+    m_Localized: "{0}挡到{1}前面。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270090
+    m_Localized: "{0}报数：一、二、三。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270091
+    m_Localized: "{0}抢先喊出{1}棍子落下的方向。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270092
+    m_Localized: "{0}打中{1}：{2}。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270093
+    m_Localized: "{0}隔着人打中{1}：{2}。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270094
+    m_Localized: "{0}扑了个空。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270095
+    m_Localized: "{0}喝令。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270096
+    m_Localized: "{0}打中{1}：{2}。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270097
+    m_Localized: "{0}那一下落在{1}身上：{2}。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270098
+    m_Localized: "{0}那一下落空。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270099
+    m_Localized: "{0}收棍退开。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270100
+    m_Localized: "山路上"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270101
+    m_Localized: "把领头的差役逼退，税吏就会喊停。前面还有差役顶着时，打他只算一半。每张牌写着这一回合他要做什么。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270102
+    m_Localized: "你"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270103
+    m_Localized: "郝烈"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270104
+    m_Localized: "郑沅"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270105
+    m_Localized: "领头差役"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270106
+    m_Localized: "差役甲"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270107
+    m_Localized: "差役乙"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270108
+    m_Localized: "领头的差役退了一步。税吏喊了一声：“住手！”差役们收了棍子。三班的人把带鞘的刀插回腰里。盐包还在原地。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270109
+    m_Localized: "你们三个都被逼到了路边。没有人伤得重，差役还横在你们和盐包之间。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270110
+    m_Localized: "退一步，请他们把话说完"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270111
+    m_Localized: "磨坊门口"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270112
+    m_Localized: "第二天上午，韩峤的税吏和陆钧的招募人前后脚找上磨坊，谁也没料到对方也在。税吏带来的差役看见门外码好的盐包，当成要转走的私货，抄起水火棍就要去扣。三班的人站了起来，有人的手按到了刀上。\n郑沅已经盯着差役的肩膀，斥候在谁都还没动的时候就是这样看人的。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270113
+    m_Localized: "护住盐包"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270114
+    m_Localized: "站到门口，请他们都把话说完"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

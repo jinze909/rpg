@@ -13,7 +13,7 @@ namespace Rpg.Tests.Editor
             return key => values.TryGetValue(key, out int value) ? value : 0;
         }
 
-        private static void SeedM08RosterCasesAvailable(Dictionary<string, int> values)
+        internal static void SeedM08RosterCasesAvailable(Dictionary<string, int> values)
         {
             Func<string, int> read = Reader(values);
             Action<string, int> write = (k, v) => values[k] = v;
@@ -135,6 +135,8 @@ namespace Rpg.Tests.Editor
                 Assert.That(host.Session.RealZhengYuanVerified, Is.True);
 
                 view.ProceedTalksButton.onClick.Invoke();
+                // The morning standoff: hear them out (no fight).
+                view.ProceedTalksButton.onClick.Invoke();
                 var canvas = view.Body.GetComponentInParent<Canvas>();
                 RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                 Assert.That(view.Body.text, Does.Contain("税吏：").And.Contain("招募人：").And.Contain("供给合同"));
@@ -203,6 +205,8 @@ namespace Rpg.Tests.Editor
                 view.DeliverSaltGrainButton.onClick.Invoke();
                 Assert.That(view.MentionStoneButton.gameObject.activeSelf, Is.False);
                 view.ProceedTalksButton.onClick.Invoke();
+                // The morning standoff: hear them out (no fight).
+                view.ProceedTalksButton.onClick.Invoke();
 
                 Assert.Throws<InvalidOperationException>(() =>
                     view.ContinueSmugglingButton.onClick.Invoke());
@@ -254,6 +258,8 @@ namespace Rpg.Tests.Editor
                 view.DeliverSaltGrainButton.onClick.Invoke();
                 view.MentionStoneButton.onClick.Invoke();
                 view.VerifyZhengYuanButton.onClick.Invoke();
+                view.ProceedTalksButton.onClick.Invoke();
+                // The morning standoff: hear them out (no fight).
                 view.ProceedTalksButton.onClick.Invoke();
                 Assert.That(host.Session.Stage, Is.EqualTo(RC05Stage.ThreePartyDecision));
                 Assert.That(host.Session.OldWomanStoneMentioned, Is.True);
@@ -312,6 +318,8 @@ namespace Rpg.Tests.Editor
 
                 view.ObserveRollCallButton.onClick.Invoke();
                 view.DeliverSaltGrainButton.onClick.Invoke();
+                view.ProceedTalksButton.onClick.Invoke();
+                // The morning standoff: hear them out (no fight).
                 view.ProceedTalksButton.onClick.Invoke();
                 var enlistBtn = view.EnlistLuJunButton;
 

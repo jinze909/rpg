@@ -13,7 +13,7 @@ namespace Rpg.Tests.Editor
             return key => values.TryGetValue(key, out int value) ? value : 0;
         }
 
-        private static void SeedM08RosterCasesAvailable(Dictionary<string, int> values)
+        internal static void SeedM08RosterCasesAvailable(Dictionary<string, int> values)
         {
             Func<string, int> read = Reader(values);
             Action<string, int> write = (k, v) => values[k] = v;
@@ -133,6 +133,8 @@ namespace Rpg.Tests.Editor
             var view = host.ActiveView;
             view.ObserveRollCallButton.onClick.Invoke();
             view.DeliverSaltGrainButton.onClick.Invoke();
+            view.ProceedTalksButton.onClick.Invoke();
+            // The morning standoff: hear them out (no fight).
             view.ProceedTalksButton.onClick.Invoke();
             Assert.That(host.Session.Stage, Is.EqualTo(RC05Stage.ThreePartyDecision));
             Assert.That(view.CivilianPardonButton.interactable, Is.True);
@@ -311,6 +313,8 @@ namespace Rpg.Tests.Editor
                 view.DeliverSaltGrainButton.onClick.Invoke();
                 view.MentionStoneButton.onClick.Invoke();
                 view.VerifyZhengYuanButton.onClick.Invoke();
+                view.ProceedTalksButton.onClick.Invoke();
+                // The morning standoff: hear them out (no fight).
                 view.ProceedTalksButton.onClick.Invoke();
                 Assert.That(host.Session.Stage, Is.EqualTo(RC05Stage.ThreePartyDecision));
                 Assert.That(host.Session.OldWomanStoneMentioned, Is.True);
