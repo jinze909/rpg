@@ -668,7 +668,60 @@ namespace Rpg.Tests.Editor
 
                 // Visit the clerk first. A real ledger is available, but out-of-order
                 // observation must not manufacture a ship, pilot, tender or berths.
-                yield return WalkAxis(input, keyboard, dock, Key.D, 35.25f);
+                RpgInputAdapter.GameplayKeyboardInteractionLabel();
+                var gameplay = Resources.Load<InputActionAsset>("Input/RpgControls").FindActionMap("Gameplay", true);
+                var inspectAction = gameplay.FindAction("Ring", true);
+                int keyboardBind = Enumerable.Range(0, inspectAction.bindings.Count).First(i =>
+                    inspectAction.bindings[i].path.StartsWith("<Keyboard>/", StringComparison.Ordinal));
+                int gamepadBind = Enumerable.Range(0, inspectAction.bindings.Count).First(i =>
+                    inspectAction.bindings[i].path.StartsWith("<Gamepad>/", StringComparison.Ordinal));
+                var savedBind = inspectAction.bindings[keyboardBind];
+                var savedPadBind = inspectAction.bindings[gamepadBind];
+                string languageBeforeProbe = RpgUiLocalization.Language;
+                string alternateProbeLanguage = languageBeforeProbe == RpgUiLocalization.Chinese
+                    ? RpgUiLocalization.English : RpgUiLocalization.Chinese;
+
+                void RefreshWharfHint()
+                {
+                    RpgUiLocalization.SetLanguage(alternateProbeLanguage);
+                    RpgUiLocalization.SetLanguage(languageBeforeProbe);
+                }
+
+                try
+                {
+                    inspectAction.ApplyBindingOverride(keyboardBind, string.Empty);
+                    yield return WalkAxis(input, keyboard, dock, Key.D, 35.25f);
+                    var hint = owner.GetComponentsInChildren<Text>(true)
+                        .Single(label => label.transform.parent.name == "Dock interaction");
+                    string pad = RpgInputAdapter.GameplayGamepadInteractionLabel();
+                    Assert.That(pad, Is.Not.Empty);
+                    Assert.That(RpgInputAdapter.GameplayKeyboardInteractionLabel(), Is.Empty);
+                    Assert.That(hint.text, Is.EqualTo(pad + "    " +
+                        RpgUiLocalization.Get("m04.dock.hud.action.ledger")));
+                    yield return CaptureNativeShape(owner.transform, "m04-wharf-unbound-keyboard-320x800.png",
+                        dock.PlayerPosition, "M04 wharf HUD", 320, 800);
+
+                    string action = RpgUiLocalization.Get("m04.dock.hud.action.ledger");
+                    inspectAction.ApplyBindingOverride(gamepadBind, string.Empty);
+                    RefreshWharfHint();
+                    Assert.That(RpgInputAdapter.GameplayGamepadInteractionLabel(), Is.Empty);
+                    Assert.That(hint.text, Is.EqualTo(action), "No binding leaves only the action.");
+
+                    inspectAction.ApplyBindingOverride(keyboardBind, savedBind);
+                    RefreshWharfHint();
+                    string key = RpgInputAdapter.GameplayKeyboardInteractionLabel();
+                    Assert.That(key, Is.Not.Empty);
+                    Assert.That(hint.text, Is.EqualTo(key + "    " + action), "Keyboard-only has no separator.");
+                    inspectAction.ApplyBindingOverride(gamepadBind, savedPadBind);
+                    RefreshWharfHint();
+                    Assert.That(hint.text, Is.EqualTo(key + " / " + pad + "    " + action));
+                }
+                finally
+                {
+                    inspectAction.ApplyBindingOverride(keyboardBind, savedBind);
+                    inspectAction.ApplyBindingOverride(gamepadBind, savedPadBind);
+                    RpgUiLocalization.SetLanguage(languageBeforeProbe);
+                }
                 yield return Interact(input, keyboard);
                 Assert.That(dock.Readiness, Is.Not.Null);
                 Assert.That(dock.Readiness.ConfirmButton.interactable, Is.False);
