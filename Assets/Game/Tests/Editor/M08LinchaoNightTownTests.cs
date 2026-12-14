@@ -974,5 +974,53 @@ namespace Rpg.Tests.Editor
                 host?.Dispose();
             }
         }
+        [Test]
+        public void MissingQiQuePortraitDoesNotRemoveWarehouseDoorStopOrBlockM09Table()
+        {
+            Dictionary<string, int> values = SeedAfterVoyage(payDeposit: true);
+            Func<string, int> read = Reader(values);
+            Action<string, int> write = (key, value) => values[key] = value;
+            Assert.That(M08FirstWorldNoticeFacts.TryRecord(true, read, write), Is.True);
+
+            int opened = 0;
+            M08LinchaoNightTown town = null;
+            try
+            {
+                town = M08LinchaoNightTown.Begin(
+                    root.transform, read,
+                    dockTruthOpenable: () => false,
+                    openDockTruth: () => false,
+                    openNotice: () => false,
+                    holdAsBackdrop: false,
+                    openBerthTable: () =>
+                    {
+                        Assert.That(town.AtSecondBatchTable, Is.True,
+                            "The live door scene must be valid before the berth-table host opens.");
+                        opened++;
+                        return true;
+                    },
+                    noticeAlreadyRead: true);
+                Assert.That(town, Is.Not.Null);
+                town.RefreshSpots();
+
+                // A failed/missing sprite leaves no resident, but the map's
+                // warehouse door remains a real, reachable interaction point.
+                town.World.RemoveResident(M08LinchaoNightTown.QiQueKey);
+                Assert.That(town.World.HasResidentAt(M08LinchaoNightTown.QiQueKey), Is.False);
+                town.RefreshSpots();
+                Assert.That(town.Walk.HasSpot(M08LinchaoNightTown.QiQueSpot), Is.True);
+                Assert.That(town.AtSecondBatchTable, Is.False);
+
+                Assert.That(town.Walk.PlaceAtSpot(M08LinchaoNightTown.QiQueSpot), Is.True);
+                Assert.That(town.Walk.TryArriveAtSpot(), Is.True);
+                Assert.That(opened, Is.EqualTo(1));
+                Assert.That(town.AtSecondBatchTable, Is.True);
+            }
+            finally
+            {
+                town?.Dispose();
+            }
+        }
+
     }
 }

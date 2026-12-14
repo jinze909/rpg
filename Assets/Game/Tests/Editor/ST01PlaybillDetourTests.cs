@@ -8,6 +8,7 @@ using NUnit.Framework;
 using Rpg.Runtime;
 using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
@@ -210,7 +211,12 @@ namespace Rpg.Tests.Editor
                 ContinueFromPause(opening);
                 Assert.That(opening.IsStoryPaused, Is.False);
 
-                card.Choice(ReturnWhiteReedDetour.GoChoice).onClick.Invoke();
+                var events = EventSystem.current;
+                Assert.That(events, Is.Not.Null, "Use the EventSystem in the actual story scene.");
+                AssertPlaybillNavigation(card, events, true);
+                AssertPlaybillNavigation(card, events, false);
+                ExecuteEvents.Execute(card.Choice(ReturnWhiteReedDetour.GoChoice).gameObject, new BaseEventData(events),
+                    ExecuteEvents.submitHandler);
                 Assert.That(opening.ActiveSceneBackdrop, Is.Null, "The road replaces the town.");
                 RpgMapPlayModeController map = detour.Map;
                 Assert.That(map, Is.Not.Null);
@@ -316,6 +322,28 @@ namespace Rpg.Tests.Editor
                 if (owner != null) Object.Destroy(owner);
                 RpgUiLocalization.SetLanguage(language);
                 input.TearDown();
+            }
+        }
+
+        private static void AssertPlaybillNavigation(RpgStoryChoiceCardView card, EventSystem events, bool portrait)
+        {
+            card.LayoutForViewportAspect(portrait ? 320f / 800f : 16f / 9f);
+            var go = card.Choice(ReturnWhiteReedDetour.GoChoice);
+            var skip = card.Choice(ReturnWhiteReedDetour.SkipChoice);
+            Assert.That(go.navigation.mode, Is.EqualTo(Navigation.Mode.Explicit));
+            Assert.That(skip.navigation.mode, Is.EqualTo(Navigation.Mode.Explicit));
+            events.SetSelectedGameObject(go.gameObject);
+            Move(go, portrait ? MoveDirection.Down : MoveDirection.Right, skip);
+            Move(skip, portrait ? MoveDirection.Down : MoveDirection.Right, skip);
+            Move(skip, portrait ? MoveDirection.Up : MoveDirection.Left, go);
+            Move(go, portrait ? MoveDirection.Right : MoveDirection.Down, go);
+
+            void Move(Button from, MoveDirection direction, Button expected)
+            {
+                ExecuteEvents.Execute(from.gameObject, new AxisEventData(events) { moveDir = direction },
+                    ExecuteEvents.moveHandler);
+                Assert.That(events.currentSelectedGameObject, Is.SameAs(expected.gameObject),
+                    $"The playbill keeps directional focus inside in {(portrait ? "portrait" : "landscape")}.");
             }
         }
 
