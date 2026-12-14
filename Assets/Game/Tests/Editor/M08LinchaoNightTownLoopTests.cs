@@ -327,6 +327,10 @@ namespace Rpg.Tests.Editor
                 Assert.That(table.Session.BaseBerths, Is.EqualTo(M09BerthTableFacts.DefaultBaseBerths));
                 Assert.That(table.Session.PendingNames, Is.EqualTo(M09WaitingList.AuthoredBaseRows));
                 Assert.That(table.Session.ShenLiPresent, Is.True);
+                Assert.That(table.OpeningExchangePending, Is.True);
+                yield return PressAndWait(host, gamepad, GamepadButton.South,
+                    () => !table.OpeningExchangePending);
+                Assert.That(table.OpeningExchangePending, Is.False);
                 AssertBerthOffersKeepContrastBeforeTheirFirstTint(table);
                 // Deterministic guard for the shared factory: a button built
                 // on a live canvas in play mode rests on its fill from the

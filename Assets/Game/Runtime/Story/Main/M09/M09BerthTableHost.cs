@@ -23,6 +23,7 @@ namespace Rpg.Runtime
         // M05's monotonic arrival identity distinguishes otherwise identical
         // replayed voyages; an old berth negotiation must not settle the next one.
         private int? openedArrivalSequence;
+        private int? openingExchangeReadArrivalSequence;
         private M09BerthTableSession session;
         private M09BerthTableView view;
         private bool disposed;
@@ -126,9 +127,20 @@ namespace Rpg.Runtime
             // the final live checks have completed.
             var created = new M09BerthTableSession(
                 available, waiting, shenPresent, debtKnown, officialRegistrationEffective);
-            var createdView = new M09BerthTableView(parent, created, ConfirmTable,
+            bool showOpeningExchange = shenPresent &&
+                openingExchangeReadArrivalSequence != arrivalSequence;
+            M09BerthTableView createdView = null;
+            createdView = new M09BerthTableView(parent, created, ConfirmTable,
                 shipwrightFeePaidInWorld: shipwrightFeePaidInWorld,
-                showSecondWorldNotice: !secondWorldNoticeSeen);
+                showSecondWorldNotice: !secondWorldNoticeSeen,
+                showOpeningExchange: showOpeningExchange,
+                onOpeningExchangeRead: () =>
+                {
+                    if (!disposed && view == createdView && session == created &&
+                        createdView != null && !createdView.IsDisposed &&
+                        openedArrivalSequence == arrivalSequence)
+                        openingExchangeReadArrivalSequence = arrivalSequence;
+                });
             bool published = false;
             try
             {
@@ -307,6 +319,7 @@ namespace Rpg.Runtime
             view?.Dispose();
             view = null;
             openedArrivalSequence = null;
+            openingExchangeReadArrivalSequence = null;
         }
     }
 }

@@ -500,7 +500,8 @@ namespace Rpg.Tests.Editor
                 Assert.That(session.ShenLiPresent, Is.True);
                 Assert.That(session.QiDebtPreviouslyKnown, Is.False);
 
-                // The live inputs still match at the confirmation.
+                // The live inputs still match after reading the actual Olin exchange.
+                M09BerthTableHostTests.AdvanceBerthOpeningForTableChecks(table);
                 table.SettleButton.onClick.Invoke();
                 Assert.That(M09BerthTableFacts.TryRead(read, out M09BerthTableRecord? saved) && saved.HasValue,
                     Is.True);
