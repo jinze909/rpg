@@ -29,6 +29,8 @@ namespace Rpg.Runtime
         private RpgMapActorVisualBinder liuLing, liuMan, aShao;
         private readonly RpgCampaignPlace place;
         private readonly List<RpgMapActorVisualBinder> figures = new List<RpgMapActorVisualBinder>();
+        private readonly List<(RpgMapActorVisualBinder Actor, Func<bool> Shown)> comings =
+            new List<(RpgMapActorVisualBinder, Func<bool>)>();
         private readonly Action leave;
         private readonly int openedFrame;
         private readonly List<Stop> stops = new List<Stop>();
@@ -91,8 +93,13 @@ namespace Rpg.Runtime
                     aShao = Cast("A Shao", art.MiningFamilySaltVendor, StageFront, Vector2Int.down, 7);
                 }
                 foreach (RpgCampaignPlace.Figure figure in this.place.Cast(art))
-                    if (figure.Sprite != null)
-                        figures.Add(Cast(figure.Name, figure.Sprite, figure.Spot, figure.Facing, figure.Order));
+                {
+                    if (figure.Sprite == null) continue;
+                    RpgMapActorVisualBinder actor = Cast(figure.Name, figure.Sprite, figure.Spot, figure.Facing, figure.Order);
+                    figures.Add(actor);
+                    if (figure.Shown != null) comings.Add((actor, figure.Shown));
+                }
+                SyncFigures();
                 Hud = new RpgCampaignMapHud(parent, world.transform, walker, Leave, this.place, returnCopyPrefix);
             }
             catch
@@ -196,8 +203,20 @@ namespace Rpg.Runtime
             if (RpgInputAdapter.IsWorldMapContextActive) leave();
         }
 
+        // Figures that come and go with the story (e.g. Liu Ling at a stage door).
+        private void SyncFigures()
+        {
+            foreach (var (actor, shown) in comings)
+            {
+                if (actor == null || actor.IsDisposed) continue;
+                bool show = shown();
+                if (actor.ActorObject.activeSelf != show) actor.ActorObject.SetActive(show);
+            }
+        }
+
         internal void Step(RpgMapInputFrame frame, float seconds)
         {
+            SyncFigures();
             if (investigation != null)
             {
                 if (!investigation.IsDisposed)
@@ -239,6 +258,7 @@ namespace Rpg.Runtime
             foreach (RpgMapActorVisualBinder figure in figures)
                 figure?.Dispose();
             figures.Clear();
+            comings.Clear();
             decor?.Dispose();
             chunks?.Dispose();
             RpgUiTheme.SafeDestroyCanvas(world);

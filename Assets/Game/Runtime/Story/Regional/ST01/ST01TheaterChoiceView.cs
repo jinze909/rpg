@@ -10,7 +10,7 @@ namespace Rpg.Runtime
     /// scene prerequisites are verified; it never creates backstage visits,
     /// pre-performance rehearsals, displaced workers or invitations.
     /// </summary>
-    public sealed class ST01TheaterChoiceView : IDisposable
+    public sealed class ST01TheaterChoiceView : IDisposable, IRpgCampaignStopView
     {
         private readonly GameObject canvasObject;
         private readonly RectTransform panel;

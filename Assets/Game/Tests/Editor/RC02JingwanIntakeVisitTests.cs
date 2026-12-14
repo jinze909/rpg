@@ -1,0 +1,228 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using NUnit.Framework;
+using Rpg.Runtime;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.UI;
+
+namespace Rpg.Tests.Editor
+{
+    /// <summary>
+    /// RC-02 on the Jingwan quay (RC02JingwanIntakeVisit): the window opens
+    /// once Yi Lei is free, plays the three checks and sends the pair home;
+    /// the night at the shack is walked to; staying to ask why is what makes
+    /// Shi Leng willing; a naming that does not happen ends the sitting for
+    /// another day; only the settled adoption is written.
+    /// </summary>
+    public sealed class RC02JingwanIntakeVisitTests
+    {
+        private GameObject root;
+        private string previousLanguage;
+        private readonly HashSet<EventSystem> previousEventSystems = new HashSet<EventSystem>();
+        private Dictionary<string, int> values;
+        private List<string> written;
+        private bool live, matched;
+        private string stop;
+
+        [SetUp]
+        public void SetUp()
+        {
+            previousLanguage = RpgUiLocalization.Language;
+            RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+            previousEventSystems.Clear();
+            previousEventSystems.UnionWith(
+                UnityEngine.Object.FindObjectsByType<EventSystem>(FindObjectsInactive.Include));
+            root = new GameObject("RC02 Jingwan intake test root");
+            values = M10JingwanArrivalTests.SeedThroughBerthTable();
+            written = new List<string>();
+            live = true;
+            matched = false;
+            stop = null;
+        }
+
+        [TearDown]
+        public void TearDown()
+        {
+            if (root != null)
+                UnityEngine.Object.DestroyImmediate(root);
+            foreach (EventSystem system in UnityEngine.Object.FindObjectsByType<EventSystem>(FindObjectsInactive.Include))
+                if (system != null && !previousEventSystems.Contains(system))
+                    UnityEngine.Object.DestroyImmediate(system.gameObject);
+            previousEventSystems.Clear();
+            RpgUiLocalization.SetLanguage(previousLanguage);
+        }
+
+        private int Read(string key) => values.TryGetValue(key, out int value) ? value : 0;
+
+        private void Write(string key, int value)
+        {
+            written.Add(key);
+            values[key] = value;
+        }
+
+        private RC02JingwanIntakeVisit Visit() =>
+            new RC02JingwanIntakeVisit(root.transform, Read, Write, () => live, () => stop, () => matched);
+
+        private static string En(string key) => RpgUiLocalization.Get(key, RpgUiLocalization.English);
+
+        private static void Press(RpgStoryChoiceCardView card, string key)
+        {
+            Assert.That(card, Is.Not.Null, key);
+            for (int i = 0; i < card.ChoiceCount; i++)
+                if (card.Choice(i).GetComponentInChildren<Text>().text == En(key))
+                {
+                    card.Choice(i).onClick.Invoke();
+                    return;
+                }
+            Assert.Fail("No choice " + key + " on the card.");
+        }
+
+        private static void Click(RC02ZhengYuanView view, Func<RC02ZhengYuanView, Button> button)
+        {
+            view.Pager.FinishAll();
+            Button target = button(view);
+            Assert.That(target.gameObject.activeInHierarchy && target.interactable, Is.True);
+            target.onClick.Invoke();
+        }
+
+        private RC02ZhengYuanView OpenWindow(RC02JingwanIntakeVisit visit)
+        {
+            stop = RC02JingwanIntakeVisit.WindowStop;
+            IRpgCampaignStopView opened = visit.Open(stop);
+            Assert.That(opened, Is.Not.Null);
+            Assert.That(visit.ActiveView, Is.SameAs(opened), "The window opens the RC-02 case itself.");
+            return visit.ActiveView;
+        }
+
+        private void AtShack(RC02JingwanIntakeVisit visit, string body, params string[] keys)
+        {
+            stop = RC02JingwanIntakeVisit.ShackStop;
+            Assert.That(visit.Open(stop), Is.Not.Null);
+            Assert.That(visit.ActiveCard.BodyKey, Is.EqualTo(body));
+            foreach (string key in keys)
+                Press(visit.ActiveCard, key);
+            if (visit.ActiveCard != null)
+                Press(visit.ActiveCard, RC02JingwanIntakeVisit.CloseKey);
+            Assert.That(visit.ActiveCard, Is.Null);
+        }
+
+        [Test]
+        public void TheWindowWaitsForYiLeiThenSendsThePairHomeWithoutWriting()
+        {
+            using (RC02JingwanIntakeVisit visit = Visit())
+            {
+                stop = RC02JingwanIntakeVisit.WindowStop;
+                visit.Open(stop);
+                Assert.That(visit.ActiveCard.BodyKey, Is.EqualTo(RC02JingwanIntakeVisit.WindowEmptyKey));
+                Assert.That(visit.ActiveView, Is.Null);
+                Press(visit.ActiveCard, RC02JingwanIntakeVisit.CloseKey);
+                AtShack(visit, RC02JingwanIntakeVisit.ShackShutKey);
+
+                matched = true;
+                Assert.That(visit.YiLeiAtWindow && visit.AtIntakeDesk, Is.False, "Not at the window yet.");
+                RC02ZhengYuanView view = OpenWindow(visit);
+                Assert.That(visit.AtIntakeDesk, Is.True);
+                Click(view, v => v.ToothCheckButton);
+                Click(view, v => v.FlankQuestionButton);
+                Click(view, v => v.HandQuestionButton);
+                Assert.That(view.Session.Stage, Is.EqualTo(RC02Stage.RoofConfession));
+                view.Pager.FinishAll();
+                Assert.That(view.Body.text, Does.Contain("Come back tomorrow"));
+                Click(view, v => v.LeaveForNowButton);
+                Assert.That(view.IsDisposed, Is.True, "The pair is sent home and the window closes.");
+                Assert.That(visit.SentHome, Is.True);
+                Assert.That(visit.RoofConfessionHeard, Is.False);
+
+                // Tomorrow means after the night: the window only says so.
+                stop = RC02JingwanIntakeVisit.WindowStop;
+                visit.Open(stop);
+                Assert.That(visit.ActiveCard.BodyKey, Is.EqualTo(RC02JingwanIntakeVisit.WindowTomorrowKey));
+                Press(visit.ActiveCard, RC02JingwanIntakeVisit.CloseKey);
+                Assert.That(written, Is.Empty);
+            }
+        }
+
+        [Test]
+        public void TheNightAtTheShackThenAnotherDayThenTheAdoptionIsTheOnlyWrite()
+        {
+            matched = true;
+            using (RC02JingwanIntakeVisit visit = Visit())
+            {
+                RC02ZhengYuanView first = OpenWindow(visit);
+                Click(first, v => v.ToothCheckButton);
+                Click(first, v => v.FlankQuestionButton);
+                Click(first, v => v.HandQuestionButton);
+                Click(first, v => v.LeaveForNowButton);
+
+                // Every question at his door leads to who he is; leaving early keeps him unsure.
+                AtShack(visit, RC02JingwanIntakeVisit.ShackNightKey, RC02JingwanIntakeVisit.RoofKey);
+                Assert.That(visit.RoofConfessionHeard, Is.True);
+                AtShack(visit, RC02JingwanIntakeVisit.AfterKey, RC02JingwanIntakeVisit.GoKey);
+                Assert.That(visit.ShiLengWillingForAdoption, Is.False);
+
+                // The next day the case opens at the desk.
+                RC02ZhengYuanView desk = OpenWindow(visit);
+                Assert.That(desk.Session.Stage, Is.EqualTo(RC02Stage.DeskDecision));
+                desk.Pager.FinishAll();
+                Assert.That(desk.Body.text, Does.Contain("three blank forms"));
+                Click(desk, v => v.BeginAdoptionButton);
+                Click(desk, v => v.WaitQuietlyButton);
+                Assert.That(desk.Session.Stage, Is.EqualTo(RC02Stage.DeskDecision), "He asks for one more night.");
+                desk.Pager.FinishAll();
+                Assert.That(desk.LeaveForNowButton.GetComponentInChildren<Text>().text,
+                    Is.EqualTo(En("rc02.zheng_yuan.choice.another_day")));
+                Click(desk, v => v.LeaveForNowButton);
+                Assert.That(desk.IsDisposed, Is.True);
+                Assert.That(written, Is.Empty, "Another day writes nothing.");
+
+                // Staying to ask why is what makes him willing.
+                AtShack(visit, RC02JingwanIntakeVisit.AfterKey, RC02JingwanIntakeVisit.WhyKey);
+                Assert.That(visit.ShiLengWillingForAdoption, Is.True);
+                AtShack(visit, RC02JingwanIntakeVisit.QuietKey);
+
+                RC02ZhengYuanView again = OpenWindow(visit);
+                Click(again, v => v.BeginAdoptionButton);
+                Click(again, v => v.WaitQuietlyButton);
+                Assert.That(again.Session.MotherCalledShiLeng && again.Session.ShiLengConsented, Is.True);
+                Assert.That(written, Is.Empty);
+                Click(again, v => v.ConfirmAdoptionButton);
+                Assert.That(RC02ZhengYuanFacts.TryRead(Read, out RC02ZhengYuanRecord? saved) && saved.HasValue, Is.True);
+                Assert.That(saved.Value.Resolution, Is.EqualTo(RC02Resolution.AdoptAsShiLeng));
+                Assert.That(saved.Value.RoofConfessionHeard, Is.True);
+                Assert.That(written.All(key => key.StartsWith("rpg.", StringComparison.Ordinal)), Is.True);
+                Assert.That(visit.IsSettled, Is.True);
+
+                stop = RC02JingwanIntakeVisit.WindowStop;
+                visit.Open(stop);
+                Assert.That(visit.ActiveCard.BodyKey, Is.EqualTo(RC02JingwanIntakeVisit.SettledKey));
+            }
+        }
+
+        [Test]
+        public void OffThisArrivalsQuayNothingCounts()
+        {
+            matched = true;
+            using (RC02JingwanIntakeVisit visit = Visit())
+            {
+                RC02ZhengYuanView first = OpenWindow(visit);
+                Click(first, v => v.ToothCheckButton);
+                Click(first, v => v.FlankQuestionButton);
+                Click(first, v => v.HandQuestionButton);
+                Click(first, v => v.LeaveForNowButton);
+                AtShack(visit, RC02JingwanIntakeVisit.ShackNightKey, RC02JingwanIntakeVisit.WhoKey);
+                AtShack(visit, RC02JingwanIntakeVisit.AfterKey, RC02JingwanIntakeVisit.WhyKey);
+                live = false;
+                Assert.That(visit.SentHome || visit.RoofConfessionHeard || visit.ShiLengWillingForAdoption ||
+                    visit.YiLeiAtWindow || visit.AtIntakeDesk, Is.False);
+                Assert.That(visit.Open(RC02JingwanIntakeVisit.WindowStop), Is.Null);
+                live = true;
+                Assert.That(visit.ShiLengWillingForAdoption, Is.True, "A ferry trip in the same arrival keeps the night.");
+            }
+            using (RC02JingwanIntakeVisit fresh = Visit())
+                Assert.That(fresh.SentHome || fresh.RoofConfessionHeard, Is.False, "A new arrival plays it again.");
+            Assert.That(written, Is.Empty);
+        }
+    }
+}

@@ -51,7 +51,17 @@ namespace Rpg.Runtime
             this.setInt = setInt ?? throw new ArgumentNullException(nameof(setInt));
         }
 
-        public bool TryOpen()
+        public bool TryOpen() => TryOpen(null, null);
+
+        /// <summary>
+        /// Opens the case on a walkable place. <paramref name="advance"/> plays
+        /// what the player already did in the world into the fresh session (the
+        /// window's checks, the night at the shack) and may refuse; the view
+        /// then ends the sitting through <paramref name="leftForNow"/> at
+        /// "come back tomorrow" or after a naming that did not happen. Nothing
+        /// is written until a resolution is settled.
+        /// </summary>
+        public bool TryOpen(Func<RC02ZhengYuanSession, bool> advance, Action leftForNow)
         {
             if (opening || settling || disposed || parent == null)
                 return false;
@@ -106,8 +116,24 @@ namespace Rpg.Runtime
                     return false;
 
                 RequireIdentity();
-                var view = new RC02ZhengYuanView(
-                    parent, created, shiLengWillingForAdoption, HandleResolutionSubmitted);
+                if (advance != null && !advance(created))
+                    return false;
+                RequireIdentity();
+                RC02ZhengYuanView view = null;
+                Action leave = null;
+                if (leftForNow != null)
+                    leave = () =>
+                    {
+                        if (settling || disposed || view == null || !ReferenceEquals(activeView, view))
+                            return;
+                        view.Dispose();
+                        activeView = null;
+                        session = null;
+                        openedArrivalSequence = null;
+                        leftForNow();
+                    };
+                view = new RC02ZhengYuanView(
+                    parent, created, shiLengWillingForAdoption, HandleResolutionSubmitted, leave);
                 try
                 {
                     RequireIdentity();

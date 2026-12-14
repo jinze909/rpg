@@ -98,6 +98,10 @@ namespace Rpg.Runtime
         private readonly Func<bool> openNotice;
         private readonly Func<IRpgCampaignStopView> openAssembly;
         private readonly int arrival;
+        // The quay's stories: ST-01's theater at the west end, and RC-02 at
+        // Yi Lei's intake window and Shi Leng's shack once the name is matched.
+        private readonly ST01JingwanTheaterVisit theater;
+        private readonly RC02JingwanIntakeVisit intake;
         private LinchaoTownWalk walk;
         private RpgStoryChoiceCardView card;
         private GameObject quayRoot;
@@ -112,6 +116,10 @@ namespace Rpg.Runtime
         public RpgMapPlayModeController Map { get; private set; }
         public RpgCampaignRoute Quay => Map != null ? Map.CampaignRoute : null;
         public bool RegistryVisited => registryVisited;
+        /// <summary>ST-01's second encounter at the quay's west end (kept across ferry trips).</summary>
+        public ST01JingwanTheaterVisit Theater => theater;
+        /// <summary>RC-02 at the intake window and Shi Leng's shack (kept across ferry trips).</summary>
+        public RC02JingwanIntakeVisit Intake => intake;
 
         private bool SameArrival => getInt(M05LandingFacts.ArrivalSequenceKey) == arrival;
 
@@ -171,14 +179,18 @@ namespace Rpg.Runtime
 
         public string TownGoalKey => NoticeRead() ? FerryGoalKey : BoardGoalKey;
 
-        private M10JingwanArrival(Transform parent, Func<string, int> getInt, Func<bool> openNotice,
-            Func<IRpgCampaignStopView> openAssembly, int arrival)
+        private M10JingwanArrival(Transform parent, Func<string, int> getInt, Action<string, int> setInt,
+            Func<bool> openNotice, Func<IRpgCampaignStopView> openAssembly, int arrival)
         {
             this.parent = parent;
             this.getInt = getInt;
             this.openNotice = openNotice;
             this.openAssembly = openAssembly;
             this.arrival = arrival;
+            theater = new ST01JingwanTheaterVisit(parent, getInt, setInt,
+                () => IsOnQuay && SameArrival, () => Quay?.StopHere);
+            intake = new RC02JingwanIntakeVisit(parent, getInt, setInt,
+                () => IsOnQuay && SameArrival, () => Quay?.StopHere, () => ThreeRecordsMatched);
         }
 
         /// <summary>
@@ -189,16 +201,17 @@ namespace Rpg.Runtime
         /// the town cannot be built; the owner then goes on without it.
         /// </summary>
         public static M10JingwanArrival Begin(Transform parent, Func<string, int> getInt,
-            Func<bool> openNotice, Func<IRpgCampaignStopView> openAssembly)
+            Action<string, int> setInt, Func<bool> openNotice, Func<IRpgCampaignStopView> openAssembly)
         {
             if (parent == null) throw new ArgumentNullException(nameof(parent));
             if (getInt == null) throw new ArgumentNullException(nameof(getInt));
+            if (setInt == null) throw new ArgumentNullException(nameof(setInt));
             if (openNotice == null) throw new ArgumentNullException(nameof(openNotice));
             if (openAssembly == null) throw new ArgumentNullException(nameof(openAssembly));
             int arrival = getInt(M05LandingFacts.ArrivalSequenceKey);
             if (arrival < 0)
                 return null;
-            var trip = new M10JingwanArrival(parent, getInt, openNotice, openAssembly, arrival);
+            var trip = new M10JingwanArrival(parent, getInt, setInt, openNotice, openAssembly, arrival);
             if (!trip.BuildTown())
             {
                 trip.Dispose();
@@ -359,7 +372,8 @@ namespace Rpg.Runtime
                 quayRoot = new GameObject("M10 Jingwan quay");
                 quayRoot.transform.SetParent(parent, false);
                 Map = quayRoot.AddComponent<RpgMapPlayModeController>();
-                Map.InitializeCampaign(0, FerryBack, place: new RpgJingwanQuayPlace(() => QuayGoalKey));
+                Map.InitializeCampaign(0, FerryBack, place: new RpgJingwanQuayPlace(() => QuayGoalKey,
+                    () => theater.LiuLingAtStageDoor, () => intake.YiLeiAtWindow, () => intake.SentHome));
                 // Interact away from a stop is the keyboard and pad way to
                 // the Return ferry (its button has no navigation); taking it
                 // by mistake only costs a crossing, nothing is lost.
@@ -368,6 +382,8 @@ namespace Rpg.Runtime
                     () => IsOnQuay && registryVisited, OpenBench);
                 Map.CampaignRoute.BindStop(PastryStop, "m10.jingwan.stop.pastry", () => IsOnQuay, OpenPastry);
                 Map.CampaignRoute.BindStop(HallStop, "m10.jingwan.stop.hall", () => IsOnQuay, OpenHall);
+                theater.Bind(Map.CampaignRoute);
+                intake.Bind(Map.CampaignRoute);
                 phase = M10JingwanPhase.Quay;
             }
             catch (Exception error)
@@ -465,7 +481,12 @@ namespace Rpg.Runtime
         }
 
         /// <summary>Lay the open card out for the screen shape.</summary>
-        public void LayoutForViewportAspect(float aspect) => ActiveCard?.LayoutForViewportAspect(aspect);
+        public void LayoutForViewportAspect(float aspect)
+        {
+            ActiveCard?.LayoutForViewportAspect(aspect);
+            theater.LayoutForViewportAspect(aspect);
+            intake.LayoutForViewportAspect(aspect);
+        }
 
         private static string Text(string key, string language) => RpgUiLocalization.Get(key, language);
 
@@ -476,6 +497,8 @@ namespace Rpg.Runtime
             disposed = true;
             phase = M10JingwanPhase.Released;
             CloseCard();
+            theater.Dispose();
+            intake.Dispose();
             ReleaseQuay();
             ReleaseTown();
         }
