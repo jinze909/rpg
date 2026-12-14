@@ -637,5 +637,101 @@ namespace Rpg.Tests.Editor
             view.AdvanceButton.onClick.Invoke();
             Assert.That(callbacks, Is.Zero);
         }
+
+        [Test]
+        public void OnLocationFinishedChoiceControlsStayVisibleAcrossLanguageAndAspectChanges()
+        {
+            view = new M03LuJunView(root.transform, M02BridgeEvidence.None,
+                officialRegistrationEffective: true, _ => { }, onLocation: true);
+            var panel = Array.Find(root.GetComponentsInChildren<UnityEngine.UI.Image>(true),
+                image => image.gameObject.name == "M03 Lu Jun choice panel");
+            Assert.That(panel, Is.Not.Null);
+            Assert.That(view.Pager, Is.Not.Null);
+
+            // Roll-call stage: finishing the pager keeps Advance + Informant visible across locale/aspect changes.
+            view.Pager.FinishAll();
+            AssertControlVisible(view.AdvanceButton);
+            AssertControlVisible(view.InformantButton);
+
+            RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+            view.LayoutForViewportAspect(320f / 800f);
+            Assert.That(view.Pager.IsReading, Is.False);
+            AssertControlVisible(view.AdvanceButton);
+            AssertControlVisible(view.InformantButton);
+
+            // Visiting the informant changes the passage key and resets paging to page 1.
+            view.InformantButton.onClick.Invoke();
+            Assert.That(view.Pager.PageIndex, Is.Zero);
+            view.Pager.FinishAll();
+            RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+            view.LayoutForViewportAspect(16f / 9f);
+            Assert.That(view.Pager.IsReading, Is.False);
+            AssertControlVisible(view.AdvanceButton);
+
+            // Return to roll call and advance through beats 0..3 into ChoosingOpening.
+            view.AdvanceButton.onClick.Invoke();
+            Assert.That(view.Pager.PageIndex, Is.Zero);
+            for (int step = 0; step < 4; step++)
+            {
+                view.Pager.FinishAll();
+                view.AdvanceButton.onClick.Invoke();
+            }
+            Assert.That(view.Encounter.Stage, Is.EqualTo(M03LuJunStage.ChoosingOpening));
+            Assert.That(view.Pager.PageIndex, Is.Zero);
+            view.Pager.FinishAll();
+            AssertFinishedChoicesVisible(panel, 3);
+
+            RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+            view.LayoutForViewportAspect(320f / 800f);
+            AssertFinishedChoicesVisible(panel, 3);
+
+            RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+            view.LayoutForViewportAspect(16f / 9f);
+            AssertFinishedChoicesVisible(panel, 3);
+
+            // Advance through confession and secrecy into ChoosingVoyage (5 choices).
+            view.GetChoiceButton(0).onClick.Invoke();
+            Assert.That(view.Encounter.Stage, Is.EqualTo(M03LuJunStage.RespondingToConfession));
+            Assert.That(view.Pager.PageIndex, Is.Zero);
+            view.Pager.FinishAll();
+            view.GetChoiceButton(0).onClick.Invoke();
+            Assert.That(view.Encounter.Stage, Is.EqualTo(M03LuJunStage.ReplyingToSecrecyRequest));
+            Assert.That(view.Pager.PageIndex, Is.Zero);
+            view.Pager.FinishAll();
+            view.GetChoiceButton(0).onClick.Invoke();
+            Assert.That(view.Encounter.Stage, Is.EqualTo(M03LuJunStage.ChoosingVoyage));
+            Assert.That(view.Pager.PageIndex, Is.Zero);
+            view.Pager.FinishAll();
+            AssertFinishedChoicesVisible(panel, 5);
+
+            RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+            view.LayoutForViewportAspect(320f / 800f);
+            AssertFinishedChoicesVisible(panel, 5);
+
+            RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+            view.LayoutForViewportAspect(16f / 9f);
+            AssertFinishedChoicesVisible(panel, 5);
+        }
+
+        private void AssertFinishedChoicesVisible(UnityEngine.UI.Image panel, int count)
+        {
+            Assert.That(view.Pager.IsReading, Is.False);
+            Assert.That(panel.gameObject.activeSelf, Is.True);
+            for (int i = 0; i < count; i++)
+                AssertControlVisible(view.GetChoiceButton(i));
+        }
+
+        private static void AssertControlVisible(UnityEngine.UI.Button button)
+        {
+            Assert.That(button.gameObject.activeSelf, Is.True);
+            Assert.That(button.IsInteractable(), Is.True);
+            var group = button.GetComponent<CanvasGroup>();
+            if (group != null)
+            {
+                Assert.That(group.alpha, Is.EqualTo(1f));
+                Assert.That(group.interactable, Is.True);
+                Assert.That(group.blocksRaycasts, Is.True);
+            }
+        }
     }
 }
