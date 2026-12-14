@@ -1283,6 +1283,8 @@ namespace Rpg.Tests.Editor
             "m09.berth_table.choice.qi_que_cost",
             "m09.berth_table.choice.reconcile",
             "m09.berth_table.choice.settle",
+            "m09.berth_table.opening_exchange",
+            "m09.berth_table.opening_continue",
             // tools/localization/strings/m09_east_shore.json
             "m09.east_shore.heading",
             "m09.east_shore.free_berths",

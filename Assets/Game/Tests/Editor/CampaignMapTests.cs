@@ -375,15 +375,32 @@ namespace Rpg.Tests.Editor
                 Assert.That(Read(RC01ChenYanFacts.QiuniangNewNameConsentKey), Is.EqualTo(1));
                 Assert.That(Read(RC01ChenYanFacts.AuthorityNewNameApprovalKey), Is.Zero);
                 Assert.That(Read(RC01ChenYanFacts.ConfirmedKey), Is.Zero);
-                const float portraitAspect = 320f / 800f;
-                hud.LayoutCaseForViewportAspect(view, portraitAspect);
-                hud.WorldCamera.Render();
-                view.Pager.FinishAll();
-                Assert.That(view.Body.text, Does.Contain("伊蕾"));
-                Assert.That(view.RegistrarYiLeiButton.isActiveAndEnabled, Is.True);
-                RpgFrameCapture.CaptureOverlayCanvasAt(storyCanvas,
-                    "campaign-rc01-registration-authority-portrait-zh", 320, 800);
+                foreach (var locale in new[] { RpgUiLocalization.Chinese, RpgUiLocalization.English })
+                {
+                    RpgUiLocalization.SetLanguage(locale);
+                    string lang = locale == RpgUiLocalization.Chinese ? "zh" : "en";
+                    foreach (int height in new[] { 800, 568 })
+                    {
+                        hud.LayoutCaseForViewportAspect(view, 320f / height);
+                        hud.WorldCamera.Render();
+                        view.Pager.FinishAll();
+                        Assert.That(view.Pager.FullText, Does.Contain(lang == "zh" ? "伊蕾" : "Yi Lei"));
+                        Assert.That(view.Pager.PageText.fontSize, Is.EqualTo(38));
+                        var button = view.RegistrarYiLeiButton;
+                        Assert.That(button.isActiveAndEnabled && button.IsInteractable(), Is.True);
+                        Assert.That(((RectTransform)button.transform).rect.height * 320f / 960f,
+                            Is.GreaterThanOrEqualTo(44f));
+                        var label = button.GetComponentInChildren<Text>(true);
+                        Assert.That(label.resizeTextForBestFit, Is.False);
+                        Assert.That(label.preferredWidth, Is.LessThanOrEqualTo(label.rectTransform.rect.width));
+                        string width = height == 800 ? "portrait" : "short";
+                        RpgFrameCapture.CaptureOverlayCanvasAt(storyCanvas,
+                            $"campaign-rc01-registration-authority-{width}-{lang}", 320, height);
+                    }
+                }
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                 hud.LayoutCaseForViewportAspect(view, 16f / 9f);
+                Assert.That(view.Pager.PageText.fontSize, Is.EqualTo(15));
                 hud.WorldCamera.Render();
                 ReadThenChoose(view, view.RegistrarYiLeiButton);
                 Assert.That(view.CurrentRegistrationPrompt, Is.EqualTo(RC01RegistrationPrompt.Approved));

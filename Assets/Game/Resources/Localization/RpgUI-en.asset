@@ -10859,34 +10859,42 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270048
-    m_Localized: "Lin Su has heard what {0} would change: her remarriage, the pension, and Chen Wan's betrothal are all at stake. Only she can answer whether she consents."
+    m_Localized: "Olin: What have you promised on someone else's behalf this time?\nShen Li: Nothing.\nOlin: Then why do you have another list in your hand?\nShen Li: ...I just picked it up."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270049
-    m_Localized: "Qiuniang has heard what {0} would mean for her and A-He. Their marriage and A-He's household registration must not be decided for them. Only she can answer whether she consents."
+    m_Localized: "Continue to the berth table"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270050
-    m_Localized: "Both households have independently agreed to {0}. The change is not registered until Yi Lei or Han Qiao issues the formal approval. Choose the registrar handling the case."
+    m_Localized: "Lin Su has heard what {0} would change: her remarriage, the pension, and Chen Wan's betrothal are all at stake. Only she can answer whether she consents."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270051
-    m_Localized: "One household has not consented to this identity change. No registration is made; the roster entry stays as it is. You may leave and return to the ferry."
+    m_Localized: "Qiuniang has heard what {0} would mean for her and A-He. Their marriage and A-He's household registration must not be decided for them. Only she can answer whether she consents."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270052
-    m_Localized: "Both households and the registrar have agreed. The original roster entry can now be updated. Check again to commit the exact choice."
+    m_Localized: "Both households have independently agreed to {0}. The change is not registered until Yi Lei or Han Qiao issues the formal approval. Choose the registrar handling the case."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270053
-    m_Localized: "Does not agree"
+    m_Localized: "One household has not consented to this identity change. No registration is made; the roster entry stays as it is. You may leave and return to the ferry."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270054
-    m_Localized: "Submit to Yi Lei for approval"
+    m_Localized: "Both households and the registrar have agreed. The original roster entry can now be updated. Check again to commit the exact choice."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270055
+    m_Localized: "Does not agree"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270056
+    m_Localized: "Submit to Yi Lei for approval"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270057
     m_Localized: "Submit to Han Qiao for approval"
     m_Metadata:
       m_Items: []

@@ -31,6 +31,8 @@ namespace Rpg.Runtime
         private RpgDialoguePager pager;
         private readonly Text nextLabel;
         private bool? portraitLayout;
+        private bool largerRegistrationLayout;
+        private float viewportAspect;
         // The ferry detail the player last came across (presentation only:
         // the session owns which clues are found).
         private RC01FerryClues lastClue = RC01FerryClues.None;
@@ -147,36 +149,43 @@ namespace Rpg.Runtime
             if (disposed || IsDestroyedExternally()) return;
             if (float.IsNaN(aspect) || float.IsInfinity(aspect) || aspect <= 0f) return;
             RpgUiTheme.ApplyViewportAspectScale(panel, aspect);
+            viewportAspect = aspect;
             bool portrait = aspect <= 0.60f;
-            if (portraitLayout == portrait)
+            bool large = portrait && session.Stage == RC01InvestigationStage.AwaitingRegistration;
+            if (portraitLayout == portrait && largerRegistrationLayout == large)
                 return;
             portraitLayout = portrait;
+            largerRegistrationLayout = large;
 
-            float height = portrait ? 780f : 256f;
+            float height = large ? 1120f : portrait ? 780f : 256f;
             panel.sizeDelta = panelBorder.sizeDelta = new Vector2(904f, height);
             panelBacking.sizeDelta = new Vector2(900f, height - 4f);
-            panel.anchoredPosition = new Vector2(0f, portrait ? 400f : 138f);
+            panel.anchoredPosition = new Vector2(0f, portrait ? height * 0.5f + 10f : 138f);
 
-            SetRect(heading.rectTransform, 0f, portrait ? 342f : 102f, 842f, portrait ? 56f : 28f);
-            SetType(heading, portrait ? 32 : 19);
+            SetRect(heading.rectTransform, 0f, large ? 512f : portrait ? 342f : 102f, 842f,
+                large ? 70f : portrait ? 56f : 28f);
+            SetType(heading, large ? 42 : portrait ? 32 : 19);
+            heading.resizeTextForBestFit = !large;
 
-            SetRect(body.rectTransform, 0f, portrait ? 136f : 38f, 842f, portrait ? 320f : 88f);
-            SetType(body, portrait ? 29 : 15);
+            SetRect(body.rectTransform, 0f, large ? 270f : portrait ? 136f : 38f, 842f,
+                large ? 380f : portrait ? 320f : 88f);
+            SetType(body, large ? 38 : portrait ? 29 : 15);
 
             for (int i = 0; i < choiceButtons.Length; i++)
             {
                 float x = portrait ? 0f : (-282f + 282f * i);
-                float y = portrait ? (-138f - 86f * i) : -72f;
+                float y = large ? -128f - 150f * i : portrait ? -138f - 86f * i : -72f;
                 SetRect((RectTransform)choiceButtons[i].transform, x, y,
-                    portrait ? 842f : 272f, portrait ? 72f : 38f);
-                SetType(choiceLabels[i], portrait ? 28 : 13);
+                    portrait ? 842f : 272f, large ? 132f : portrait ? 72f : 38f);
+                SetType(choiceLabels[i], large ? 38 : portrait ? 28 : 13);
+                choiceLabels[i].resizeTextForBestFit = !large;
             }
 
             var nextRect = (RectTransform)pager.NextButton.transform;
             nextRect.pivot = portrait ? new Vector2(1f, 1f) : new Vector2(0.5f, 0.5f);
             nextRect.sizeDelta = portrait
-                ? new Vector2(180f, 72f) : new Vector2(64f, 26f);
-            SetType(nextLabel, portrait ? 30 : 14);
+                ? (large ? new Vector2(196f, 98f) : new Vector2(180f, 72f)) : new Vector2(64f, 26f);
+            SetType(nextLabel, large ? 38 : portrait ? 30 : 14);
             nextLabel.resizeTextForBestFit = !portrait;
             nextLabel.rectTransform.offsetMin = portrait ? new Vector2(6f, 1f) : new Vector2(8f, 2f);
             nextLabel.rectTransform.offsetMax = portrait ? new Vector2(-6f, -1f) : new Vector2(-8f, -2f);
@@ -199,6 +208,10 @@ namespace Rpg.Runtime
         public void Refresh()
         {
             if (disposed || IsDestroyedExternally()) return;
+            // Registration is reached inside the ferry view. Reflow on its
+            // state transition without changing any other portrait scene.
+            if (portraitLayout == true)
+                LayoutForViewportAspect(viewportAspect);
 
             bool zh = RpgUiLocalization.Language == RpgUiLocalization.Chinese;
             Font font = RpgUiLocalization.ResolveUiTextFont();
