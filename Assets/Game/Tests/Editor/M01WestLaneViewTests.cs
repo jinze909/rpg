@@ -296,5 +296,77 @@ namespace Rpg.Tests.Editor
             Assert.That(nextLabel.resizeTextForBestFit, Is.True);
             Assert.That(nextRect.sizeDelta, Is.EqualTo(new Vector2(64f, 26f)));
         }
+
+        [Test]
+        public void OnLocationFinishedChoiceControlsStayVisibleAcrossLanguageAndAspectChanges()
+        {
+            view = new M01WestLaneView(root.transform, M00RollCallOutcome.AnsweredThird,
+                true, _ => { }, onLocation: true);
+            var panel = Array.Find(root.GetComponentsInChildren<Image>(true),
+                image => image.gameObject.name == "M01 West Lane choice panel");
+            Assert.That(panel, Is.Not.Null);
+            Assert.That(view.Pager, Is.Not.Null);
+
+            view.Pager.FinishAll();
+            AssertControlVisible(view.ProgressButton);
+
+            RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+            view.LayoutForViewportAspect(320f / 800f);
+            Assert.That(view.Pager.IsReading, Is.False);
+            AssertControlVisible(view.ProgressButton);
+
+            // Advancing to AtIronBox changes the passage key and resets paging to page 1.
+            view.ProgressButton.onClick.Invoke();
+            Assert.That(view.Stage, Is.EqualTo(M01WestLaneStage.AtIronBox));
+            Assert.That(view.Pager.PageIndex, Is.Zero);
+            view.Pager.FinishAll();
+
+            // Advance to ChoosingPension and verify all 4 pension choices + choice panel persist.
+            view.ProgressButton.onClick.Invoke();
+            Assert.That(view.Stage, Is.EqualTo(M01WestLaneStage.ChoosingPension));
+            Assert.That(view.Pager.PageIndex, Is.Zero);
+            view.Pager.FinishAll();
+            AssertFinishedPensionChoicesVisible(panel);
+
+            RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+            view.LayoutForViewportAspect(16f / 9f);
+            AssertFinishedPensionChoicesVisible(panel);
+
+            RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+            view.LayoutForViewportAspect(320f / 800f);
+            AssertFinishedPensionChoicesVisible(panel);
+
+            // Picking a pension option advances to Concluded and resets paging to page 1.
+            view.GetChoiceButton(0).onClick.Invoke();
+            Assert.That(view.Stage, Is.EqualTo(M01WestLaneStage.Concluded));
+            Assert.That(view.Pager.PageIndex, Is.Zero);
+            view.Pager.FinishAll();
+
+            RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+            view.LayoutForViewportAspect(16f / 9f);
+            Assert.That(view.Pager.IsReading, Is.False);
+            AssertControlVisible(view.ProgressButton);
+        }
+
+        private void AssertFinishedPensionChoicesVisible(Image panel)
+        {
+            Assert.That(view.Pager.IsReading, Is.False);
+            Assert.That(panel.gameObject.activeSelf, Is.True);
+            for (int i = 0; i < 4; i++)
+                AssertControlVisible(view.GetChoiceButton(i));
+        }
+
+        private static void AssertControlVisible(Button button)
+        {
+            Assert.That(button.gameObject.activeSelf, Is.True);
+            Assert.That(button.IsInteractable(), Is.True);
+            var group = button.GetComponent<CanvasGroup>();
+            if (group != null)
+            {
+                Assert.That(group.alpha, Is.EqualTo(1f));
+                Assert.That(group.interactable, Is.True);
+                Assert.That(group.blocksRaycasts, Is.True);
+            }
+        }
     }
 }

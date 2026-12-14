@@ -53,6 +53,8 @@ namespace Rpg.Runtime
         private bool delivered;
         private bool disposed;
         private bool? portraitLayout;
+        private string lastPagerPassageKey;
+        private bool restoringFinishedPager;
 
         public M01WestLaneStage Stage { get; private set; }
         public M01PensionChoice? Decision { get; private set; }
@@ -217,6 +219,9 @@ namespace Rpg.Runtime
                 if (bodySize == onLocationBodySize)
                     return;
 
+                bool wasFinishedBeforeLayout = pager != null &&
+                    string.Equals(lastPagerPassageKey, CurrentPassageKey(), StringComparison.Ordinal) &&
+                    !pager.IsReading;
                 onLocationBodySize = bodySize;
                 dialogue.fontSize = dialogue.resizeTextMaxSize = bodySize;
                 if (pager != null)
@@ -226,7 +231,7 @@ namespace Rpg.Runtime
                     bool onLocationPortrait = bodySize == OnLocationPortraitBodySize;
                     pager.ReserveNextControlFooter = onLocationPortrait;
                     ApplyOnLocationNextControlLayout(onLocationPortrait);
-                    Refresh();
+                    Refresh(wasFinishedBeforeLayout && !pager.HasMorePages);
                 }
                 return;
             }
@@ -318,9 +323,14 @@ namespace Rpg.Runtime
             label.resizeTextMaxSize = size;
         }
 
-        public void Refresh()
+        private string CurrentPassageKey() =>
+            $"{Stage}:{Decision}:{delivered}";
+
+        public void Refresh() => Refresh(preserveFinishedPager: false);
+
+        private void Refresh(bool preserveFinishedPager)
         {
-            if (disposed)
+            if (disposed || restoringFinishedPager)
                 return;
             if (CanvasDestroyed())
             {
@@ -348,9 +358,6 @@ namespace Rpg.Runtime
 
             progressButton.gameObject.SetActive(!delivered &&
                 Stage != M01WestLaneStage.ChoosingPension);
-            if (!delivered)
-                RpgInputAdapter.KeepDialogFocus(canvasObject.transform,
-                    Stage == M01WestLaneStage.ChoosingPension ? choices[0] : progressButton);
             switch (Stage)
             {
                 case M01WestLaneStage.AtDoor:
@@ -376,13 +383,41 @@ namespace Rpg.Runtime
                 default:
                     throw new InvalidOperationException("Unknown West Lane scene stage.");
             }
+            if (pager != null)
+            {
+                string passageKey = CurrentPassageKey();
+                bool restoreFinishedPager =
+                    string.Equals(lastPagerPassageKey, passageKey, StringComparison.Ordinal) &&
+                    (preserveFinishedPager || !pager.IsReading);
+                pager.Sync();
+                if (restoreFinishedPager)
+                {
+                    restoringFinishedPager = true;
+                    try
+                    {
+                        pager.FinishAll();
+                    }
+                    finally
+                    {
+                        restoringFinishedPager = false;
+                    }
+                }
+                lastPagerPassageKey = passageKey;
+            }
             if (choicePanel != null)
             {
                 // Choices are separate siblings. Hiding their controls alone
                 // used to leave a blank opaque plate over West Lane while pages remain.
-                pager?.Sync();
                 choicePanel.gameObject.SetActive(Stage == M01WestLaneStage.ChoosingPension &&
                     (pager == null || !pager.HasMorePages));
+            }
+            if (!delivered)
+            {
+                Button target = Stage == M01WestLaneStage.ChoosingPension ? choices[0] : progressButton;
+                if (pager != null && pager.IsReading && pager.NextButton != null &&
+                    pager.NextButton.gameObject.activeInHierarchy)
+                    target = pager.NextButton;
+                RpgInputAdapter.KeepDialogFocus(canvasObject.transform, target);
             }
         }
 
