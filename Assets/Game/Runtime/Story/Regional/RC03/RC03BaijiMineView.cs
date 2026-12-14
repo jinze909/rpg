@@ -32,6 +32,8 @@ namespace Rpg.Runtime
         private bool disposed;
         private RpgDialoguePager pager;
         private readonly Text nextLabel;
+        private string lastPagerPassageKey;
+        private bool restoringFinishedPager;
         // The place the player last visited and the step they last tried
         // (presentation only: the session owns the case state).
         private RC03IslandVisits lastVisit = RC03IslandVisits.None;
@@ -118,7 +120,7 @@ namespace Rpg.Runtime
             // The heading names the place and turns to whoever speaks.
             pager = RpgDialoguePager.AttachScene(body, heading, null, () =>
             {
-                if (!disposed && !CanvasDestroyed())
+                if (!disposed && !restoringFinishedPager && !CanvasDestroyed())
                     Refresh();
             }, "Chairman Luo", "罗会长", "Lan Ruo", "蓝箬", "Old miner", "老矿工");
             // Each spoken line gets its own page, so the nameplate turns
@@ -144,6 +146,11 @@ namespace Rpg.Runtime
             bool portrait = aspect <= 0.60f;
             if (portraitLayout == portrait)
                 return;
+            bool sameRenderedPassage = lastPagerPassageKey != null &&
+                string.Equals(lastPagerPassageKey, CurrentPassageKey(), StringComparison.Ordinal);
+            bool wasFinishedBeforeLayout = sameRenderedPassage &&
+                pager != null &&
+                !pager.IsReading;
             portraitLayout = portrait;
 
             float height = portrait ? 1020f : 256f;
@@ -179,7 +186,17 @@ namespace Rpg.Runtime
             nextLabel.rectTransform.offsetMin = portrait ? new Vector2(6f, 1f) : new Vector2(8f, 2f);
             nextLabel.rectTransform.offsetMax = portrait ? new Vector2(-6f, -1f) : new Vector2(-8f, -2f);
             pager.ReserveNextControlFooter = portrait;
-            pager.Sync();
+            if (sameRenderedPassage)
+            {
+                bool preserveFinishedPager = wasFinishedBeforeLayout && !pager.HasMorePages;
+                SyncPagerPreservingFinishedState(preserveFinishedPager);
+                if (preserveFinishedPager)
+                    FocusFirstInteractable();
+            }
+            else
+            {
+                pager.Sync();
+            }
         }
 
         private static void SetRect(RectTransform rect, float x, float y, float width, float height)
@@ -194,9 +211,36 @@ namespace Rpg.Runtime
             label.resizeTextMaxSize = size;
         }
 
+        private string CurrentPassageKey() =>
+            $"{session.Stage}:{lastVisit}:{lastStep}:{lastStepWorked}:{session.CarriedM07PumpDiagramCopy}:{session.CompletedRecord?.Resolution}:{submitting}";
+
+        private void SyncPagerPreservingFinishedState(bool preserveFinishedPager)
+        {
+            if (pager == null)
+                return;
+            string passageKey = CurrentPassageKey();
+            bool restoreFinishedPager =
+                string.Equals(lastPagerPassageKey, passageKey, StringComparison.Ordinal) &&
+                (preserveFinishedPager || !pager.IsReading);
+            pager.Sync();
+            if (restoreFinishedPager)
+            {
+                restoringFinishedPager = true;
+                try
+                {
+                    pager.FinishAll();
+                }
+                finally
+                {
+                    restoringFinishedPager = false;
+                }
+            }
+            lastPagerPassageKey = passageKey;
+        }
+
         public void Refresh()
         {
-            if (disposed || IsDestroyedExternally()) return;
+            if (disposed || restoringFinishedPager || IsDestroyedExternally()) return;
 
             bool zh = RpgUiLocalization.Language == RpgUiLocalization.Chinese;
             Font font = RpgUiLocalization.ResolveUiTextFont();
@@ -211,6 +255,7 @@ namespace Rpg.Runtime
                 bottomButtons[i].interactable = false;
             }
 
+            bool shouldFocus = false;
             switch (session.Stage)
             {
                 case RC03Stage.IslandInvestigation:
@@ -224,7 +269,7 @@ namespace Rpg.Runtime
                         (session.VisitsCompleted & RC03IslandVisits.PumpRoomTwoAndLanRuo) == 0);
                     Show(topButtons[2], topLabels[2], Copy("rc03.baiji_mine.choice.charter", zh),
                         (session.VisitsCompleted & RC03IslandVisits.MutualAidCharterAndTalks) == 0);
-                    FocusFirstInteractable();
+                    shouldFocus = true;
                     break;
 
                 case RC03Stage.ResolutionDecision:
@@ -254,7 +299,7 @@ namespace Rpg.Runtime
                         open && session.CanSettle(RC03Resolution.SecretlyEvacuateLanRuo));
                     Show(bottomButtons[2], bottomLabels[2], Copy("rc03.baiji_mine.choice.stay_year", zh),
                         open && session.CanSettle(RC03Resolution.StayOneYearByConsent));
-                    if (open) FocusFirstInteractable();
+                    if (open) shouldFocus = true;
                     break;
 
                 case RC03Stage.Completed:
@@ -270,8 +315,9 @@ namespace Rpg.Runtime
                     body.text = ending + Copy("rc03.baiji_mine.ending.roster", zh);
                     break;
             }
-            if (pager != null)
-                pager.Sync();
+            SyncPagerPreservingFinishedState(preserveFinishedPager: false);
+            if (shouldFocus)
+                FocusFirstInteractable();
         }
 
         // M9: copy lives in tools/localization/strings/rc03_baiji_mine.json and the saved
@@ -323,14 +369,10 @@ namespace Rpg.Runtime
         private void FocusFirstInteractable()
         {
             // Read on before choosing: the next page comes first.
-            if (pager != null)
+            if (pager != null && pager.IsReading && pager.NextButton.gameObject.activeInHierarchy)
             {
-                pager.Sync();
-                if (pager.IsReading && pager.NextButton.gameObject.activeInHierarchy)
-                {
-                    RpgInputAdapter.KeepDialogFocus(canvasObject.transform, pager.NextButton);
-                    return;
-                }
+                RpgInputAdapter.KeepDialogFocus(canvasObject.transform, pager.NextButton);
+                return;
             }
             for (int i = 0; i < 3; i++)
             {
