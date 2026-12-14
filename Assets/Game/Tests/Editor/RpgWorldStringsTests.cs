@@ -2089,6 +2089,14 @@ namespace Rpg.Tests.Editor
             "rc01.chen_yan.choice.keep_dead",
             "rc01.chen_yan.choice.keep_dead_cost",
             "rc01.chen_yan.consent.body",
+            "rc01.chen_yan.registration.lin_su.body",
+            "rc01.chen_yan.registration.qiuniang.body",
+            "rc01.chen_yan.registration.authority.body",
+            "rc01.chen_yan.registration.refused.body",
+            "rc01.chen_yan.registration.approved.body",
+            "rc01.chen_yan.choice.decline",
+            "rc01.chen_yan.choice.authority.yi_lei",
+            "rc01.chen_yan.choice.authority.han_qiao",
             // tools/localization/strings/s00_extra.json
             "battle.s00.extra.turn_readout",
             // tools/localization/strings/st01_theater_choice.json

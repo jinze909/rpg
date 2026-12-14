@@ -200,6 +200,59 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void RegistrationPromptRequiresEachHouseholdAndThenANamedRegistrar()
+        {
+            var values = new Dictionary<string, int>();
+            SeedM08RosterCasesAvailable(values);
+            Func<string, int> read = Reader(values);
+            Action<string, int> write = (key, value) => values[key] = value;
+
+            Assert.That(RC01ChenYanFacts.TryReadRegistrationPrompt(
+                RC01ChenYanOutcome.RestoreLivingName, read, out _), Is.False);
+            Assert.That(RC01ChenYanFacts.TryRecordChenYanConsent(
+                RC01ChenYanOutcome.RestoreLivingName, true,
+                RC01FerryClues.All, RC01TalkOrder.LinSuFirst, read, write), Is.True);
+            Assert.That(RC01ChenYanFacts.TryReadRegistrationPrompt(
+                RC01ChenYanOutcome.RestoreLivingName, read, out RC01RegistrationPrompt prompt), Is.True);
+            Assert.That(prompt, Is.EqualTo(RC01RegistrationPrompt.LinSuConsent));
+
+            Assert.That(RC01ChenYanFacts.TryRecordHouseholdConsent(
+                RC01Household.LinSu, RC01ChenYanOutcome.RestoreLivingName, true, read, write), Is.True);
+            Assert.That(RC01ChenYanFacts.TryReadRegistrationPrompt(
+                RC01ChenYanOutcome.RestoreLivingName, read, out prompt), Is.True);
+            Assert.That(prompt, Is.EqualTo(RC01RegistrationPrompt.QiuniangConsent));
+
+            Assert.That(RC01ChenYanFacts.TryRecordHouseholdConsent(
+                RC01Household.Qiuniang, RC01ChenYanOutcome.RestoreLivingName, true, read, write), Is.True);
+            Assert.That(RC01ChenYanFacts.TryReadRegistrationPrompt(
+                RC01ChenYanOutcome.RestoreLivingName, read, out prompt), Is.True);
+            Assert.That(prompt, Is.EqualTo(RC01RegistrationPrompt.AuthorityApproval));
+
+            Assert.That(RC01ChenYanFacts.TryRecordAuthorityApproval(
+                RC01ChenYanOutcome.RestoreLivingName, RC01Registrar.YiLei, read, write), Is.True);
+            Assert.That(RC01ChenYanFacts.TryReadRegistrationPrompt(
+                RC01ChenYanOutcome.RestoreLivingName, read, out prompt), Is.True);
+            Assert.That(prompt, Is.EqualTo(RC01RegistrationPrompt.Approved));
+
+            var refused = new Dictionary<string, int>();
+            SeedM08RosterCasesAvailable(refused);
+            Func<string, int> readRefused = Reader(refused);
+            Action<string, int> writeRefused = (key, value) => refused[key] = value;
+            Assert.That(RC01ChenYanFacts.TryRecordChenYanConsent(
+                RC01ChenYanOutcome.IssueNewReturneeName, true,
+                RC01FerryClues.All, RC01TalkOrder.QiuniangFirst, readRefused, writeRefused), Is.True);
+            Assert.That(RC01ChenYanFacts.TryRecordHouseholdConsent(
+                RC01Household.LinSu, RC01ChenYanOutcome.IssueNewReturneeName,
+                false, readRefused, writeRefused), Is.True);
+            Assert.That(RC01ChenYanFacts.TryReadRegistrationPrompt(
+                RC01ChenYanOutcome.IssueNewReturneeName, readRefused, out prompt), Is.True);
+            Assert.That(prompt, Is.EqualTo(RC01RegistrationPrompt.Refused));
+            Assert.That(RC01ChenYanFacts.TryRecordAuthorityApproval(
+                RC01ChenYanOutcome.IssueNewReturneeName, RC01Registrar.HanQiao,
+                readRefused, writeRefused), Is.False);
+        }
+
+        [Test]
         public void DeclinedHouseholdConsentCannotBeOverwrittenOrUsedForAnotherOutcome()
         {
             var values = new Dictionary<string, int>();
