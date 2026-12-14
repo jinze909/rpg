@@ -41,6 +41,7 @@ namespace Rpg.Runtime
         /// <summary>True when the conversation plays at the warehouse door instead of a paper card.</summary>
         private RpgDialoguePager pager;
         private string lastPagerPassageKey;
+        private string completedPassageKey;
         private bool restoringFinishedPager;
 
         /// <summary>On location: reads the scene a page at a time (null on the card).</summary>
@@ -136,7 +137,11 @@ namespace Rpg.Runtime
                 pager = RpgDialoguePager.AttachScene(dialogue, heading, stageIcon, () =>
                 {
                     if (!disposed && !restoringFinishedPager && !CanvasDestroyed())
+                    {
+                        if (pager != null && !pager.IsReading)
+                            completedPassageKey = CurrentPassageKey();
                         Refresh();
+                    }
                 }, "Qi Que", "祁雀");
                 // Each spoken line gets its own page, so the nameplate and
                 // portrait turn to Qi Que while she speaks.
@@ -185,15 +190,14 @@ namespace Rpg.Runtime
                 string.Equals(lastPagerPassageKey, CurrentPassageKey(), StringComparison.Ordinal);
             bool wasFinishedBeforeLayout = sameRenderedPassage &&
                 pager != null &&
-                !pager.IsReading;
+                !pager.IsReading &&
+                string.Equals(completedPassageKey, CurrentPassageKey(), StringComparison.Ordinal);
             dialogue.fontSize = bodySize;
             dialogue.resizeTextMaxSize = bodySize;
             if (sameRenderedPassage)
             {
-                pager?.Sync();
-                bool preserveFinishedPager = wasFinishedBeforeLayout && pager != null && !pager.HasMorePages;
-                SyncPagerPreservingFinishedState(preserveFinishedPager);
-                if (preserveFinishedPager && !delivered)
+                SyncPagerPreservingFinishedState(preserveFinishedPager: wasFinishedBeforeLayout);
+                if (!delivered)
                     KeepFocus();
             }
             else
@@ -274,9 +278,13 @@ namespace Rpg.Runtime
             if (pager == null)
                 return;
             string passageKey = CurrentPassageKey();
+            bool samePassage = string.Equals(lastPagerPassageKey, passageKey, StringComparison.Ordinal);
+            if (!samePassage)
+                completedPassageKey = null;
+            bool explicitlyCompleted = string.Equals(completedPassageKey, passageKey, StringComparison.Ordinal);
             bool restoreFinishedPager =
-                string.Equals(lastPagerPassageKey, passageKey, StringComparison.Ordinal) &&
-                (preserveFinishedPager || !pager.IsReading);
+                samePassage &&
+                (preserveFinishedPager || explicitlyCompleted);
             pager.Sync();
             if (restoreFinishedPager)
             {

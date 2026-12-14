@@ -55,6 +55,13 @@ namespace Rpg.Tests.Editor
                 Assert.That(target, Is.Not.Null);
                 Canvas.ForceUpdateCanvases();
                 refresh.Invoke(_director, null);
+                if (scene.Pager.IsReading)
+                {
+                    Assert.That(target.GetValue(_director), Is.Null);
+                    scene.Pager.FinishAll();
+                    Canvas.ForceUpdateCanvases();
+                    refresh.Invoke(_director, null);
+                }
                 Assert.That(target.GetValue(_director), Is.SameAs(scene.ProgressButton.transform));
             }
             finally
