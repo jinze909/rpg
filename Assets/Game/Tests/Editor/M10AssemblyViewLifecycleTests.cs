@@ -574,5 +574,112 @@ namespace Rpg.Tests.Editor
                 UnityEngine.Object.DestroyImmediate(probeObject);
             }
         }
+
+        [Test]
+        public void FinishedChoiceControlsStayVisibleAcrossLanguageAndAspectChanges()
+        {
+            var root = new GameObject("M10 assembly choice persistence");
+            string previousLanguage = RpgUiLocalization.Language;
+            float previousTyping = RpgDialoguePager.CharactersPerSecond;
+            M10AssemblyView view = null;
+            try
+            {
+                RpgDialoguePager.CharactersPerSecond = 0f;
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                var session = CreateVerifiedSession();
+                view = new M10AssemblyView(root.transform, session,
+                    () => true, () => true, () => false, () => false, () => { });
+
+                view.Pager.FinishAll();
+                view.ObserveNoticeButton.onClick.Invoke();
+                view.Pager.FinishAll();
+                view.ReconcileRecordsButton.onClick.Invoke();
+                view.Pager.FinishAll();
+                view.PresentM02CopyButton.onClick.Invoke();
+                Assert.That(session.Phase, Is.EqualTo(M10AssemblyPhase.HanQiaoConfrontation));
+                Assert.That(session.BattleReportSource.HasValue, Is.True);
+                Assert.That(view.Pager.IsReading, Is.True,
+                    "Entering the Han Qiao ledger decision must start on page 1.");
+
+                view.Pager.FinishAll();
+                view.Pager.RevealPage();
+
+                var buttons = new[]
+                {
+                    view.PublishDraftButton,
+                    view.TradeForConcessionsButton,
+                    view.KeepConfidentialButton
+                };
+                var sizes = new[] { new Vector2Int(960, 540), new Vector2Int(320, 800) };
+                foreach (string lang in new[] { RpgUiLocalization.Chinese, RpgUiLocalization.English })
+                {
+                    RpgUiLocalization.SetLanguage(lang);
+                    foreach (Vector2Int size in sizes)
+                    {
+                        view.LayoutForViewportAspect((float)size.x / size.y);
+                        Canvas.ForceUpdateCanvases();
+                        string context = $"M10 HanQiao ledger ({lang}, {size.x}x{size.y})";
+
+                        Assert.That(view.Pager.IsReading, Is.False,
+                            context + " must stay on the final choice page after language/aspect changes.");
+                        Assert.That(view.Pager.ChoiceAlpha, Is.EqualTo(1f).Within(0.001f),
+                            context + " choices must stay at full opacity.");
+                        Assert.That(view.Pager.NextButton.gameObject.activeInHierarchy, Is.False,
+                            context + " next button must stay hidden once choices are shown.");
+
+                        for (int i = 0; i < buttons.Length; i++)
+                        {
+                            Button button = buttons[i];
+                            Assert.That(button.gameObject.activeInHierarchy, Is.True,
+                                context + " button " + i + " must be visible.");
+                            Assert.That(button.interactable, Is.True,
+                                context + " button " + i + " must be interactable.");
+
+                            Text label = button.GetComponentInChildren<Text>();
+                            Assert.That(label, Is.Not.Null, context + " label " + i);
+                            Assert.That(string.IsNullOrEmpty(label.text), Is.False,
+                                context + " label " + i + " must not be empty.");
+                            Rect labelRect = label.rectTransform.rect;
+                            Assert.That(labelRect.width, Is.GreaterThan(0f), context + " label " + i);
+                            Assert.That(labelRect.height, Is.GreaterThan(0f), context + " label " + i);
+
+                            TextGenerationSettings actualSettings = label.GetGenerationSettings(labelRect.size);
+                            var actual = new TextGenerator();
+                            Assert.That(actual.Populate(label.text, actualSettings), Is.True,
+                                context + " label " + i + " failed to populate.");
+                            Assert.That(actual.characterCountVisible, Is.GreaterThan(0),
+                                context + " label " + i + " must render visible characters.");
+
+                            TextGenerationSettings settings = actualSettings;
+                            if (label.resizeTextForBestFit && actual.fontSizeUsedForBestFit > 0)
+                            {
+                                settings.resizeTextForBestFit = false;
+                                settings.fontSize = Mathf.RoundToInt(
+                                    actual.fontSizeUsedForBestFit / Mathf.Max(0.0001f, settings.scaleFactor));
+                            }
+                            settings.verticalOverflow = VerticalWrapMode.Overflow;
+                            var unclipped = new TextGenerator();
+                            Assert.That(unclipped.Populate(label.text, settings), Is.True,
+                                context + " label " + i + " failed to populate unclipped.");
+                            Assert.That(actual.characterCountVisible, Is.EqualTo(unclipped.characterCountVisible),
+                                context + " label " + i + " is clipped.");
+                        }
+                    }
+                }
+
+                // Advancing to SupplyContractTable must reset the pager back to page 1.
+                view.PublishDraftButton.onClick.Invoke();
+                Assert.That(session.Phase, Is.EqualTo(M10AssemblyPhase.SupplyContractTable));
+                Assert.That(view.Pager.IsReading, Is.True,
+                    "Advancing to a new assembly phase must start on page 1.");
+            }
+            finally
+            {
+                view?.Dispose();
+                RpgUiLocalization.SetLanguage(previousLanguage);
+                RpgDialoguePager.CharactersPerSecond = previousTyping;
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
     }
 }
