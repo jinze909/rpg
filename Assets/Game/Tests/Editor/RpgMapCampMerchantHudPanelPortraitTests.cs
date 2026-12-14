@@ -38,22 +38,37 @@ namespace Rpg.Tests.Editor
                         Canvas.ForceUpdateCanvases();
 
                         Assert.IsTrue(panel.IsNarrowPortraitLayout);
-                        Assert.AreEqual(new Vector2(916f, 1520f), modal.sizeDelta);
-                        Assert.AreEqual(26, header.fontSize);
-                        Assert.AreEqual(22, feedback.fontSize);
+                        Assert.AreEqual(new Vector2(916f, 2160f), modal.sizeDelta);
+                        Assert.AreEqual(34, header.fontSize);
+                        Assert.AreEqual(28, feedback.fontSize);
+                        Assert.AreEqual(30, suppliesTab.Find("Text").GetComponent<Text>().fontSize);
+                        Assert.AreEqual(30, bountiesTab.Find("Text").GetComponent<Text>().fontSize);
                         Assert.Less(suppliesTab.anchorMax.x, bountiesTab.anchorMin.x);
                         Assert.AreEqual(0.04f, suppliesTab.anchorMin.x, 0.001f);
                         Assert.AreEqual(0.96f, bountiesTab.anchorMax.x, 0.001f);
 
                         Assert.Greater(panel.DisplayedRowCount, 0);
-                        AssertRowsFit(rows, 22);
+                        AssertRowsFit(rows, 30);
                         RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "map-camp-merchant-portrait-supplies-zh", 320, 800);
 
                         Assert.IsTrue(panel.SetTab(RpgCampMerchantTab.Bounties));
                         Canvas.ForceUpdateCanvases();
                         Assert.AreEqual(4, panel.DisplayedRowCount);
-                        AssertRowsFit(rows, 22);
+                        AssertRowsFit(rows, 30);
                         RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "map-camp-merchant-portrait-bounties-zh", 320, 800);
+
+                        // Short phone portrait (320x568) adapts height to 90% of viewport without clipping rows.
+                        panel.ApplyLayoutForViewportAspect(320f / 568f);
+                        Canvas.ForceUpdateCanvases();
+                        Assert.IsTrue(panel.IsNarrowPortraitLayout);
+                        Assert.AreEqual(new Vector2(916f, 1534f), modal.sizeDelta);
+                        AssertRowsFit(rows, 30);
+                        RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "map-camp-merchant-portrait-short-bounties-zh", 320, 568);
+
+                        Assert.IsTrue(panel.SetTab(RpgCampMerchantTab.Supplies));
+                        Canvas.ForceUpdateCanvases();
+                        AssertRowsFit(rows, 30);
+                        RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "map-camp-merchant-portrait-short-supplies-zh", 320, 568);
 
                         // Invalid aspect values must not disturb active narrow-portrait state.
                         panel.ApplyLayoutForViewportAspect(float.NaN);

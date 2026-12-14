@@ -20,8 +20,14 @@ namespace Rpg.Runtime
     public sealed class RpgMapCampMerchantHudPanel : IDisposable
     {
         private const float NarrowPortraitAspectThreshold = 0.60f;
+        private const float NarrowPortraitModalWidth = 916f;
+        private const float NarrowPortraitMinModalHeight = 1440f;
+        private const float NarrowPortraitMaxModalHeight = 2240f;
+        private const float NarrowPortraitModalHeightFraction = 0.90f;
+        private const float NarrowPortraitRowsAnchorMinY = 0.025f;
+        private const float NarrowPortraitRowsAnchorMaxY = 0.764f;
+        private const float NarrowPortraitRowsHeightFraction = NarrowPortraitRowsAnchorMaxY - NarrowPortraitRowsAnchorMinY;
         private static readonly Vector2 LegacyModalSize = new Vector2(900f, 510f);
-        private static readonly Vector2 NarrowPortraitModalSize = new Vector2(916f, 1520f);
 
         private readonly RpgMapSceneBootstrapper _bootstrapper;
         private readonly RpgMapCampHavenService _campHaven;
@@ -42,6 +48,7 @@ namespace Rpg.Runtime
         private Button _claimBountiesButton;
         private RpgCampMerchantTab _currentTab = RpgCampMerchantTab.Supplies;
         private bool _isNarrowPortraitLayout;
+        private float _appliedNarrowPortraitModalHeight;
         private bool _visible;
         private bool _disposed;
 
@@ -139,24 +146,27 @@ namespace Rpg.Runtime
             }
 
             bool nextNarrow = viewportAspect <= NarrowPortraitAspectThreshold;
-            bool changed = nextNarrow != _isNarrowPortraitLayout;
+            float nextModalHeight = nextNarrow ? ComputeNarrowPortraitModalHeight(viewportAspect) : 0f;
+            bool changed = nextNarrow != _isNarrowPortraitLayout ||
+                (nextNarrow && !Mathf.Approximately(nextModalHeight, _appliedNarrowPortraitModalHeight));
             _isNarrowPortraitLayout = nextNarrow;
+            _appliedNarrowPortraitModalHeight = nextModalHeight;
 
             if (_isNarrowPortraitLayout)
             {
-                _modalRect.sizeDelta = NarrowPortraitModalSize;
+                _modalRect.sizeDelta = new Vector2(NarrowPortraitModalWidth, nextModalHeight);
                 SetAnchors(_headerText.rectTransform, new Vector2(0.04f, 0.910f), new Vector2(0.96f, 0.980f));
-                _headerText.fontSize = 26;
+                _headerText.fontSize = 34;
 
-                SetAnchors(_suppliesTabButton.GetComponent<RectTransform>(), new Vector2(0.04f, 0.840f), new Vector2(0.49f, 0.900f));
-                SetAnchors(_bountiesTabButton.GetComponent<RectTransform>(), new Vector2(0.51f, 0.840f), new Vector2(0.96f, 0.900f));
-                SetButtonFontSize(_suppliesTabButton, 24);
-                SetButtonFontSize(_bountiesTabButton, 24);
+                SetAnchors(_suppliesTabButton.GetComponent<RectTransform>(), new Vector2(0.04f, 0.842f), new Vector2(0.49f, 0.902f));
+                SetAnchors(_bountiesTabButton.GetComponent<RectTransform>(), new Vector2(0.51f, 0.842f), new Vector2(0.96f, 0.902f));
+                SetButtonFontSize(_suppliesTabButton, 30);
+                SetButtonFontSize(_bountiesTabButton, 30);
 
-                SetAnchors(_feedbackText.rectTransform, new Vector2(0.04f, 0.765f), new Vector2(0.96f, 0.832f));
-                _feedbackText.fontSize = 22;
+                SetAnchors(_feedbackText.rectTransform, new Vector2(0.04f, 0.772f), new Vector2(0.96f, 0.834f));
+                _feedbackText.fontSize = 28;
 
-                SetAnchors(_rowContainerRect, new Vector2(0.04f, 0.030f), new Vector2(0.96f, 0.755f));
+                SetAnchors(_rowContainerRect, new Vector2(0.04f, NarrowPortraitRowsAnchorMinY), new Vector2(0.96f, NarrowPortraitRowsAnchorMaxY));
             }
             else
             {
@@ -292,8 +302,10 @@ namespace Rpg.Runtime
             int balance)
         {
             IReadOnlyList<RpgMapCampSupplyItemDef> supplies = RpgMapBountyAndSupplyCatalog.GetCampSupplies();
-            float rowHeight = _isNarrowPortraitLayout ? 166f : 46f;
             float spacing = _isNarrowPortraitLayout ? 14f : 6f;
+            float rowHeight = _isNarrowPortraitLayout
+                ? ComputeNarrowPortraitRowHeight(supplies.Count, spacing, 250f)
+                : 46f;
 
             for (int i = 0; i < supplies.Count; i++)
             {
@@ -327,8 +339,10 @@ namespace Rpg.Runtime
         {
             RpgMapCompletionSummary summary = facade.GetCompletionSummary();
             IReadOnlyList<RpgMapFieldBountyDef> bounties = RpgMapBountyAndSupplyCatalog.GetBounties(mapId);
-            float rowHeight = _isNarrowPortraitLayout ? 220f : 52f;
             float spacing = _isNarrowPortraitLayout ? 18f : 8f;
+            float rowHeight = _isNarrowPortraitLayout
+                ? ComputeNarrowPortraitRowHeight(bounties.Count + 1, spacing, 360f)
+                : 52f;
             bool anyReady = false;
 
             for (int i = 0; i < bounties.Count; i++)
@@ -470,7 +484,7 @@ namespace Rpg.Runtime
 
             Vector2 labelAnchorMin = _isNarrowPortraitLayout ? new Vector2(0.025f, 0.06f) : new Vector2(0.02f, 0.08f);
             Vector2 labelAnchorMax = _isNarrowPortraitLayout ? new Vector2(0.73f, 0.94f) : new Vector2(0.75f, 0.92f);
-            int labelFontSize = _isNarrowPortraitLayout ? 22 : 16;
+            int labelFontSize = _isNarrowPortraitLayout ? 30 : 16;
 
             Text text = CreateText(
                 rowGo.transform,
@@ -480,9 +494,9 @@ namespace Rpg.Runtime
                 Color.white);
             text.text = label;
 
-            Vector2 btnAnchorMin = _isNarrowPortraitLayout ? new Vector2(0.75f, 0.16f) : new Vector2(0.77f, 0.14f);
-            Vector2 btnAnchorMax = _isNarrowPortraitLayout ? new Vector2(0.975f, 0.84f) : new Vector2(0.98f, 0.86f);
-            int btnFontSize = _isNarrowPortraitLayout ? 22 : 16;
+            Vector2 btnAnchorMin = _isNarrowPortraitLayout ? new Vector2(0.75f, 0.14f) : new Vector2(0.77f, 0.14f);
+            Vector2 btnAnchorMax = _isNarrowPortraitLayout ? new Vector2(0.975f, 0.86f) : new Vector2(0.98f, 0.86f);
+            int btnFontSize = _isNarrowPortraitLayout ? 30 : 16;
 
             Button btn = CreateActionButton(
                 rowGo.transform,
@@ -526,6 +540,29 @@ namespace Rpg.Runtime
             _visible = false;
             ClearRows();
             RpgPresentationMath.DestroySafe(_rootObject);
+        }
+
+        private static float ComputeNarrowPortraitModalHeight(float viewportAspect)
+        {
+            float canvasHeight = 960f / Mathf.Max(0.25f, viewportAspect);
+            return Mathf.Round(Mathf.Clamp(
+                canvasHeight * NarrowPortraitModalHeightFraction,
+                NarrowPortraitMinModalHeight,
+                NarrowPortraitMaxModalHeight));
+        }
+
+        private float ComputeNarrowPortraitRowHeight(int rowCount, float spacing, float maxRowHeight)
+        {
+            float containerHeight = _appliedNarrowPortraitModalHeight > 0f
+                ? _appliedNarrowPortraitModalHeight * NarrowPortraitRowsHeightFraction
+                : _rowContainerRect.rect.height;
+            if (rowCount <= 0 || containerHeight <= 0f)
+            {
+                return maxRowHeight;
+            }
+
+            float available = containerHeight - Mathf.Max(0, rowCount - 1) * spacing;
+            return Mathf.Floor(Mathf.Min(maxRowHeight, available / rowCount));
         }
 
         private static float ResolveCurrentViewportAspect()
