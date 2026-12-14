@@ -219,7 +219,7 @@ namespace Rpg.Runtime
                 if (bodySize == onLocationBodySize)
                     return;
 
-                bool preserveFinishedPager = pager != null &&
+                bool wasFinishedBeforeLayout = pager != null &&
                     string.Equals(lastPagerPassageKey, CurrentPassageKey(), StringComparison.Ordinal) &&
                     !pager.IsReading;
                 onLocationBodySize = bodySize;
@@ -231,7 +231,7 @@ namespace Rpg.Runtime
                     bool onLocationPortrait = bodySize == OnLocationPortraitBodySize;
                     pager.ReserveNextControlFooter = onLocationPortrait;
                     ApplyOnLocationNextControlLayout(onLocationPortrait);
-                    Refresh(preserveFinishedPager);
+                    Refresh(wasFinishedBeforeLayout && !pager.HasMorePages);
                 }
                 return;
             }
