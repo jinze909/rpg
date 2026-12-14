@@ -43,6 +43,7 @@ namespace Rpg.Runtime
         private int signature;
         private bool stopped;
         private int updates;
+        private Action restoreDeathRule;
         private float loadingSince = -1f;
         private const float LoadingTimeout = 40f;
 
@@ -202,6 +203,7 @@ namespace Rpg.Runtime
                             previousUnspawned.Add(member);
                 previousGroupCaptured = true;
             }
+            KeepDefeatedOpponentsInScene();
             if (!attached)
             {
                 director.Attach(bridge.Members, bridge.Enemies);
@@ -216,6 +218,39 @@ namespace Rpg.Runtime
             }
             Phase = RpgSkirmishPhase.Fighting;
             RaiseChanged();
+        }
+
+        // ORK may destroy a defeated combatant's prefab root, which here is
+        // the skirmish root (runner, bridge and every fighter). Keep the
+        // objects, not the fighters: HP, defeat and victory remain ORK's.
+        // The death settings are shared, so restore them when the fight ends.
+        private void KeepDefeatedOpponentsInScene()
+        {
+            if (restoreDeathRule != null) return;
+            var settings = new List<CombatantDeathSettings>();
+            foreach (Combatant unit in bridge.Members)
+                if (unit?.Setting?.Death != null && !settings.Contains(unit.Setting.Death)) settings.Add(unit.Setting.Death);
+            foreach (Combatant unit in bridge.Enemies)
+                if (unit?.Setting?.Death != null && !settings.Contains(unit.Setting.Death)) settings.Add(unit.Setting.Death);
+            var changed = new List<CombatantDeathSettings>();
+            foreach (CombatantDeathSettings death in settings)
+                if (!death.deathKeepPrefab)
+                {
+                    death.deathKeepPrefab = true;
+                    changed.Add(death);
+                }
+            restoreDeathRule = () =>
+            {
+                foreach (CombatantDeathSettings death in changed)
+                    death.deathKeepPrefab = false;
+            };
+        }
+
+        private void RestoreDeathRule()
+        {
+            Action restore = restoreDeathRule;
+            restoreDeathRule = null;
+            restore?.Invoke();
         }
 
         private void Finish(RpgSkirmishPhase result)
@@ -274,6 +309,7 @@ namespace Rpg.Runtime
                         ORK.Game.Combatants.Remove(unit);
             }
             director?.Detach();
+            RestoreDeathRule();
             Changed = null;
             if (Application.isPlaying)
                 Destroy(gameObject);
@@ -290,6 +326,7 @@ namespace Rpg.Runtime
                     bridge.ResetEncounter();
                 RestorePlayerGroup();
                 director?.Detach();
+                RestoreDeathRule();
             }
         }
     }
