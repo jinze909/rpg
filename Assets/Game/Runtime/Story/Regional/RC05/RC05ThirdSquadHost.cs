@@ -25,6 +25,13 @@ namespace Rpg.Runtime
         private int? openedArrivalSequence;
         private bool disposed;
         private bool submitting;
+        // The mountain-trail skirmish of this opening, and whether ORK
+        // ended it won. Only that win counts as "交战" evidence.
+        private RC05MountainSkirmish activeSkirmish;
+        private bool skirmishWon;
+
+        public RC05MountainSkirmish ActiveSkirmish =>
+            activeSkirmish != null && !activeSkirmish.IsDisposed ? activeSkirmish : null;
 
         public RC05ThirdSquadSession Session => session;
         public RC05ThirdSquadView ActiveView =>
@@ -79,6 +86,8 @@ namespace Rpg.Runtime
                 return false;
 
             session = created;
+            EndSkirmish();
+            skirmishWon = false;
             openedArrivalSequence = getInt(M05LandingFacts.ArrivalSequenceKey);
             activeView = new RC05ThirdSquadView(
                 parent,
@@ -86,9 +95,34 @@ namespace Rpg.Runtime
                 boatmanCountMatched,
                 squadRosterChecked,
                 zhengYuanTestimonyConfirmed,
-                skirmishTriggered,
-                HandleResolutionSubmitted);
+                SkirmishEvidence,
+                HandleResolutionSubmitted,
+                StartSkirmish);
             return true;
+        }
+
+        private bool SkirmishEvidence() => skirmishWon || skirmishTriggered();
+
+        private IDisposable StartSkirmish(Action<bool> finished)
+        {
+            if (disposed || parent == null || finished == null || ActiveSkirmish != null)
+                return null;
+            RC05ThirdSquadSession owner = session;
+            activeSkirmish = new RC05MountainSkirmish(parent, won =>
+            {
+                activeSkirmish = null;
+                if (disposed || session != owner) return;
+                skirmishWon = won;
+                finished(won);
+            });
+            return activeSkirmish;
+        }
+
+        private void EndSkirmish()
+        {
+            RC05MountainSkirmish skirmish = activeSkirmish;
+            activeSkirmish = null;
+            skirmish?.Dispose();
         }
 
         private bool HasAnyPersistedFacts()
@@ -142,7 +176,7 @@ namespace Rpg.Runtime
                     (decision.OldWomanStoneMentioned && !CheckEvidence(oldWomanStoneTriggered)) ||
                     (decision.RealZhengYuanVerified &&
                         (!CheckEvidence(squadRosterChecked) || !CheckEvidence(zhengYuanTestimonyConfirmed))) ||
-                    decision.SkirmishOccurred != CheckEvidence(skirmishTriggered))
+                    decision.SkirmishOccurred != CheckEvidence(SkirmishEvidence))
                     throw new RetiredDecision();
             }
             int ReadCurrent(string key)
@@ -189,6 +223,7 @@ namespace Rpg.Runtime
         {
             if (disposed) return;
             disposed = true;
+            EndSkirmish();
             activeView?.Dispose();
             activeView = null;
             openedArrivalSequence = null;
