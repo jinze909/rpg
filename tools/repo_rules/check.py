@@ -245,7 +245,7 @@ def check_playerprefs() -> list[str]:
 
 # ORK/Makinom write every save file (Maki.SaveGame.Save). Game runtime code never
 # writes files itself, so no second save owner can appear beside them.
-FILE_WRITE = re.compile(r"\bFile\.(Write\w*|AppendAll\w*|Create\w*|Open\w*)\s*\(|\bFileStream\b|\bStreamWriter\b")
+FILE_WRITE = re.compile(r"\bFile\.(Write\w*|AppendAll\w*|Create\w*|Open\w*|Move|Copy|Delete|Replace)\s*\(|\bFileStream\b|\bStreamWriter\b")
 
 
 def check_file_writes() -> list[str]:

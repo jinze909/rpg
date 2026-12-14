@@ -130,6 +130,15 @@ class Architecture(Repo):
         self.asset("Assets/Game/Tests/Editor/Backup.cs", "File.WriteAllText(p, x);", guid=GUID_B)
         self.assertEqual(check.check_file_writes(), [])
 
+    def test_runtime_file_move_copy_delete_replace_rejected(self):
+        self.asset("Assets/Game/Runtime/Story/Move.cs", "System.IO.File.Move(a, b);")
+        self.asset("Assets/Game/Runtime/Story/Copy.cs", "File.Copy(a, b, true);", guid=GUID_B)
+        self.asset("Assets/Game/Runtime/Story/Delete.cs", "File.Delete(a);",
+                   guid="cccccccccccccccccccccccccccccccc")
+        self.asset("Assets/Game/Runtime/Story/Replace.cs", "File.Replace(a, b, c);",
+                   guid="dddddddddddddddddddddddddddddddd")
+        self.assertEqual(len(check.check_file_writes()), 4)
+
     def test_save_key_namespace(self):
         self.asset("Assets/Game/Runtime/A.cs", 'const string K = "rpg.misc.thing.v1"; const string J = "rpg.story";')
         self.assertEqual(len(check.check_save_keys()), 2)
