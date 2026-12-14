@@ -46,6 +46,33 @@ namespace Rpg.Tests.Editor
             public override bool FileExists(int index) => index == 0 && Contents != null;
         }
 
+        [Test]
+        public void ContinueRecoveryWaitsForIdleAndNeverRacesALateSuccessfulCallback()
+        {
+            // Keep the production decision internal to Rpg.Runtime.
+            var decide = typeof(RpgTitleEntrance).GetMethod("ContinueLoadLostItsCallback",
+                System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static);
+            Assert.That(decide, Is.Not.Null);
+            float idleSince = -1f;
+            bool Recover(float now, bool ready = true, bool busy = false, bool completed = false)
+            {
+                object[] args = { now, true, completed, ready, busy, idleSince };
+                bool recover = (bool)decide.Invoke(null, args);
+                idleSince = (float)args[5];
+                return recover;
+            }
+            Assert.That(Recover(5f, ready: false), Is.False);
+            Assert.That(Recover(15f, busy: true), Is.False, "Don't interrupt a real save load.");
+            Assert.That(Recover(20f), Is.False, "Bootstrap may still deliver the callback.");
+            Assert.That(Recover(20.5f, busy: true), Is.False, "Native activity restarts the idle grace.");
+            Assert.That(Recover(27f), Is.False);
+            Assert.That(Recover(27.9f), Is.False);
+            Assert.That(Recover(28f, completed: true), Is.False, "The actual completion event wins.");
+            Assert.That(Recover(30f), Is.False);
+            Assert.That(Recover(31f), Is.True, "Recover only an idle request that never completed.");
+            Assert.That(Recover(2f), Is.False, "A clock reset starts a new grace period.");
+        }
+
         [UnityTest, Timeout(120000)]
         public IEnumerator LeavingOrCancelingCheckpointConfirmationProtectsTheUnloadedFile()
         {

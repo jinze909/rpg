@@ -51,6 +51,7 @@ namespace Rpg.Runtime
             liveEntrances.Clear();
             startOverGranted = false;
             fileContinuePending = fileContinueLoaded = false;
+            fileContinueIdleSince = -1f;
         }
 
         // ---------------------------------------------------- autosave
@@ -65,6 +66,8 @@ namespace Rpg.Runtime
         // Continue at boot loads a file through Maki.SaveGame.Load; once
         // Makinom raises GameLoaded the (possibly rebuilt) title resumes it.
         private static bool fileContinuePending, fileContinueLoaded;
+        private static float fileContinueIdleSince = -1f;
+        internal const float ContinueIdleGraceSeconds = 1.0f;
         private const float AutosaveCheckInterval = 0.20f;
         private float nextAutosaveCheckAt;
         private bool autosaveDeferred;
@@ -923,9 +926,39 @@ namespace Rpg.Runtime
                 fileContinueLoaded = true;
         }
 
+        // If the native loader is still active, don't unlock its controls
+        // or start a second load. Only a continuously idle initialized
+        // loader without a completion event can be recovered.
+        internal static bool ContinueLoadLostItsCallback(float now, bool pending, bool loaded,
+            bool nativeReady, bool nativeLoading, ref float idleSince)
+        {
+            if (!pending || loaded || !nativeReady || nativeLoading)
+            {
+                idleSince = -1f;
+                return false;
+            }
+
+            if (idleSince < 0f || now < idleSince)
+                idleSince = now;
+            return now - idleSince >= ContinueIdleGraceSeconds;
+        }
+
+        private void RecoverSilentContinueFailure()
+        {
+            Maki.SaveGame.GameLoaded -= OnContinueFileLoaded;
+            fileContinuePending = fileContinueLoaded = false;
+            fileContinueIdleSince = -1f;
+            checkpointLoading = false;
+            checkpointReadFailed = true;
+            RefreshSavedFiles();
+            RefreshCheckpointControls();
+            RefreshContinueOffer();
+        }
+
         private void ResumeLoadedFile()
         {
             fileContinuePending = fileContinueLoaded = false;
+            fileContinueIdleSince = -1f;
             checkpointLoading = false;
             startOverGranted = false;
             lastAutosaved = LiveProgress();
@@ -964,6 +997,7 @@ namespace Rpg.Runtime
                 checkpointLoading = true;
                 fileContinuePending = true;
                 fileContinueLoaded = false;
+                fileContinueIdleSince = -1f;
                 saves.GameLoaded += OnContinueFileLoaded;
                 Debug.Log("[Save] Continue loads save slot " + file.Slot + " at " + file.Progress);
                 saves.Load(file.Slot);
@@ -974,6 +1008,7 @@ namespace Rpg.Runtime
             {
                 saves.GameLoaded -= OnContinueFileLoaded;
                 fileContinuePending = fileContinueLoaded = false;
+                fileContinueIdleSince = -1f;
                 checkpointLoading = false;
                 checkpointReadFailed = true;
                 Debug.LogWarning("The saved story could not be loaded. " + ex.Message);
@@ -1316,6 +1351,9 @@ namespace Rpg.Runtime
                 ResumeLoadedFile();
                 return;
             }
+            if (ContinueLoadLostItsCallback(Time.unscaledTime, fileContinuePending,
+                    fileContinueLoaded, FrameworksReady, SaveGameLoading, ref fileContinueIdleSince))
+                RecoverSilentContinueFailure();
 
             // ORK can create or reactivate its own EventSystem after this
             // component's Awake. While Entry is visible, restore the single
@@ -1357,6 +1395,7 @@ namespace Rpg.Runtime
             if (!CanOpenStory)
                 return;
             CloseStartOverConfirmation(false);
+            ForgetPreviousRoute();
             // Confirmation applies to this visit to the entry screen.
             HideCheckpointSeal();
             confirmCheckpointOverwrite = confirmCheckpointLoad = checkpointSaved = checkpointReadFailed = false;
@@ -1408,7 +1447,8 @@ namespace Rpg.Runtime
 
         /// <summary>
         /// "Begin the story": straight into S00 unless the new voyage would
-        /// overwrite existing outbound progress, even when it cannot resume.
+        /// overwrite existing outbound progress (even when it cannot resume)
+        /// or a resume point (M04's chosen route included) in memory or on disk.
         /// </summary>
         public void BeginStoryFromTitle()
         {
@@ -1418,12 +1458,32 @@ namespace Rpg.Runtime
             // A voyage in memory, or one saved on disk at boot, asks first.
             EnsureSavedFilesRead();
             if ((variables != null && ReturnOpeningContinuation.HasPreviousOutboundFacts(key => variables.GetInt(key))) ||
-                savedAutosave.HasOutboundFacts || savedCheckpoint.HasOutboundFacts)
+                ReturnStoryResume.Evaluate() != ReturnStoryResumePoint.None ||
+                savedAutosave.HasOutboundFacts || savedCheckpoint.HasOutboundFacts ||
+                savedAutosave.CanContinue || savedCheckpoint.CanContinue)
             {
                 OpenStartOverConfirmation();
                 return;
             }
             OpenPrelude();
+        }
+
+        // A new run must not carry the previous run's M03 route: with the new
+        // M00 answers it would read back as an M04 resume point mixing both
+        // runs. Only the route is cleared here; every other saved fact stays
+        // until the new visit to Lu Jun's camp, as the start-over prompt says.
+        // A committed M05 landing never reads back as M04, so that voyage
+        // keeps its route intact (its M05+ facts and checkpoints still name
+        // it) until the camp's own reset.
+        private static void ForgetPreviousRoute()
+        {
+            var variables = Maki.Initialized ? Maki.Game?.Variables : null;
+            if (variables == null)
+                return;
+            Func<string, int> read = key => variables.GetInt(key);
+            if (M05LandingFacts.TryRead(read, out M05LandingReport? landing) && landing.HasValue)
+                return;
+            M03LuJunFacts.TryResetForNewVisit((key, value) => variables.Set(key, value));
         }
 
         /// <summary>

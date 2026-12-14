@@ -31,6 +31,7 @@ namespace Rpg.Runtime
         private readonly string[] labelKeys;
         private readonly Action[] actions;
         private readonly string headingKey;
+        private readonly bool largePortraitCopy;
         private string bodyKey;
         private bool? portraitLayout;
         private float layoutAspect;
@@ -53,12 +54,19 @@ namespace Rpg.Runtime
         /// <param name="choices">One to three (label key, action) pairs, first focused.</param>
         public RpgStoryChoiceCardView(Transform parent, string headingKey, string bodyKey,
             params (string LabelKey, Action Act)[] choices)
+            : this(parent, headingKey, bodyKey, largePortraitCopy: false, choices)
+        {
+        }
+
+        internal RpgStoryChoiceCardView(Transform parent, string headingKey, string bodyKey,
+            bool largePortraitCopy, params (string LabelKey, Action Act)[] choices)
         {
             if (parent == null) throw new ArgumentNullException(nameof(parent));
             if (string.IsNullOrEmpty(bodyKey)) throw new ArgumentException("A card needs a body.", nameof(bodyKey));
             if (choices == null || choices.Length < 1 || choices.Length > MaxChoices)
                 throw new ArgumentException("A card has one to three choices.", nameof(choices));
             this.headingKey = headingKey;
+            this.largePortraitCopy = largePortraitCopy;
             this.bodyKey = bodyKey;
             buttons = new Button[choices.Length];
             labels = new Text[choices.Length];
@@ -113,21 +121,27 @@ namespace Rpg.Runtime
             portraitLayout = portrait;
 
             int count = shown;
+            // A single full-width action can accommodate larger text and a
+            // 44px target at 320px wide without compressing other story cards.
+            bool large = portrait && largePortraitCopy && count == 1;
+            if (largePortraitCopy)
+                heading.resizeTextForBestFit = !large;
             // Portrait stacks the choices under the body, 84 apart.
             float stack = portrait ? 84f * (count - 1) : 0f;
-            float height = portrait ? 556f + stack : 208f;
+            float height = large ? 696f : portrait ? 556f + stack : 208f;
             panel.sizeDelta = panelBorder.sizeDelta = new Vector2(904f, height);
             panelBacking.sizeDelta = new Vector2(900f, height - 4f);
             panel.anchoredPosition = new Vector2(0f, portrait ? height * 0.5f + 40f : 120f);
 
             float top = height * 0.5f;
-            SetRect(heading.rectTransform, 0f, top - (portrait ? 60f : 26f), 842f, portrait ? 56f : 28f);
-            SetType(heading, portrait ? 32 : 19);
-            float bodyTop = top - (portrait ? 96f : 44f);
-            float firstButton = portrait ? -top + 76f + stack : -76f;
-            float bodyBottom = firstButton + (portrait ? 46f : 24f);
+            SetRect(heading.rectTransform, 0f, top - (large ? 64f : portrait ? 60f : 26f), 842f,
+                large ? 70f : portrait ? 56f : 28f);
+            SetType(heading, large ? 42 : portrait ? 32 : 19);
+            float bodyTop = top - (large ? 112f : portrait ? 96f : 44f);
+            float firstButton = large ? -top + 106f : portrait ? -top + 76f + stack : -76f;
+            float bodyBottom = firstButton + (large ? 83f : portrait ? 46f : 24f);
             SetRect(body.rectTransform, 0f, (bodyTop + bodyBottom) * 0.5f, 842f, bodyTop - bodyBottom);
-            SetType(body, portrait ? 29 : 16);
+            SetType(body, large ? 40 : portrait ? 29 : 16);
             float width = count == 1 ? 300f : count == 2 ? 410f : 276f;
             for (int i = 0; i < count; i++)
             {
@@ -136,8 +150,10 @@ namespace Rpg.Runtime
                     : count == 2 ? (i == 0 ? -212f : 212f)
                     : -286f + 286f * i;
                 SetRect((RectTransform)buttons[i].transform, x, portrait ? firstButton - 84f * i : firstButton,
-                    portrait ? 842f : width, portrait ? 72f : 34f);
-                SetType(labels[i], portrait ? 28 : 15);
+                    portrait ? 842f : width, large ? 132f : portrait ? 72f : 34f);
+                SetType(labels[i], large ? 40 : portrait ? 28 : 15);
+                if (largePortraitCopy)
+                    labels[i].resizeTextForBestFit = !large;
             }
 
             // The card is a modal above live scene UI: directional moves
