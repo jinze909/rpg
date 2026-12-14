@@ -53,6 +53,40 @@ namespace Rpg.Tests.Editor
             yield return RunOptimalLine();
         }
 
+        private static IEnumerator RunRearSpearmanHit()
+        {
+            var session = new Session();
+            yield return session.Begin();
+            bool observed = false;
+            try
+            {
+                var rear = S00TutorialAction.Attack(2);
+                yield return session.WaitUntilLegal(rear, "rear target on the opening turn");
+                CollectionAssert.AreEqual(new[] { 5, 5, 5 }, session.EnemyHp());
+                Assert.That(session.Defence.AttackTarget, Is.Zero);
+                session.Defence.CycleAttackTarget(-1);
+                Assert.That(session.Defence.AttackTarget, Is.EqualTo(2));
+                Assert.That(session.Tutorial.HasCommitted, Is.False, "Changing target must not use a turn.");
+                CollectionAssert.AreEqual(new[] { 5, 5, 5 }, session.EnemyHp());
+                var attack = session.Hud.transform.Find("S00 ORK attack").GetComponent<Button>();
+                Assert.That(attack.IsInteractable(), Is.True);
+                attack.onClick.Invoke();
+                yield return session.WaitForRecord(0);
+                AssertRecord(session.Tutorial, 0, 0, rear);
+                CollectionAssert.AreEqual(new[] { 5, 5, 4 }, session.EnemyHp(),
+                    "The real attack button must hit only the selected rear spearman, even with both front ranks alive.");
+                Debug.Log("S00_REAR_HIT_REGRESSION front=5 middle=5 rear=4 turn=0");
+                observed = true;
+            }
+            finally
+            {
+                // Cleanup on assertion failure as well as on the completed probe.
+                if (!observed)
+                    session.Defence.Stop();
+            }
+            yield return session.StopAndAssertCleanup();
+        }
+
         [UnityTest]
         public IEnumerator AttackOnlyLosesAndRetryRestoresTheTurnStart()
         {
@@ -72,6 +106,7 @@ namespace Rpg.Tests.Editor
             EditorSceneManager.OpenScene("Assets/Game/Scenes/Bootstrap.unity", OpenSceneMode.Single);
             yield return new EnterPlayMode(expectDomainReload: true);
             yield return WaitForFrameworkInitialization();
+            yield return RunRearSpearmanHit();
             yield return RunStopMidBattle();
         }
 
