@@ -45,6 +45,21 @@ namespace Rpg.Runtime
     }
 
     /// <summary>
+    /// Next explicit approval conversation for a pending identity registration.
+    /// A refusal is final for this saved outcome; unavailable/corrupt evidence
+    /// never gets presented as consent or official approval.
+    /// </summary>
+    public enum RC01RegistrationPrompt
+    {
+        Unavailable = 0,
+        LinSuConsent = 1,
+        QiuniangConsent = 2,
+        AuthorityApproval = 3,
+        Refused = 4,
+        Approved = 5
+    }
+
+    /// <summary>
     /// Immutable RC-01 ("砚叔的两个家") roster-case outcome persisted in Makinom.
     /// Enforces SCENE_SCRIPT_RC01.md v1.2:
     /// - Strictly requires M08 first world notice and M07 rescue roster (case 1).
@@ -384,6 +399,69 @@ namespace Rpg.Runtime
                 getInt(HouseholdConsentKey(RC01Household.Qiuniang, outcome)) == 1 &&
                 (registrar == (int)RC01Registrar.HanQiao ||
                  registrar == (int)RC01Registrar.YiLei);
+        }
+
+        /// <summary>
+        /// Reads the next real approval still required for this exact pending
+        /// identity change. The view asks each household separately, then
+        /// presents the named registrars only after both say yes.
+        /// </summary>
+        public static bool TryReadRegistrationPrompt(
+            RC01ChenYanOutcome outcome,
+            Func<string, int> getInt,
+            out RC01RegistrationPrompt prompt)
+        {
+            prompt = RC01RegistrationPrompt.Unavailable;
+            if (!IsIdentityRegistrationOutcome(outcome) || getInt == null ||
+                !TryReadPendingOutcome(getInt,
+                    out RC01ChenYanOutcome? pendingOutcome,
+                    out bool chenYanConsentRecorded,
+                    out RC01FerryClues clues,
+                    out RC01TalkOrder? talkOrder) ||
+                !pendingOutcome.HasValue || pendingOutcome.Value != outcome ||
+                !chenYanConsentRecorded || clues != RC01FerryClues.All ||
+                !talkOrder.HasValue)
+                return false;
+
+            int linSu = getInt(HouseholdConsentKey(RC01Household.LinSu, outcome));
+            int qiuniang = getInt(HouseholdConsentKey(RC01Household.Qiuniang, outcome));
+            int authority = getInt(AuthorityApprovalKey(outcome));
+            if (linSu < 0 || linSu > 2 || qiuniang < 0 || qiuniang > 2 ||
+                authority < 0 || authority > 2)
+                return false;
+
+            if (linSu == 2 || qiuniang == 2)
+            {
+                if (authority != 0)
+                    return false;
+                prompt = RC01RegistrationPrompt.Refused;
+                return true;
+            }
+
+            if (authority != 0 && (linSu != 1 || qiuniang != 1))
+                return false;
+            if (linSu == 0)
+            {
+                prompt = RC01RegistrationPrompt.LinSuConsent;
+                return true;
+            }
+            if (qiuniang == 0)
+            {
+                prompt = RC01RegistrationPrompt.QiuniangConsent;
+                return true;
+            }
+            if (authority == 0)
+            {
+                prompt = RC01RegistrationPrompt.AuthorityApproval;
+                return true;
+            }
+            if (authority == (int)RC01Registrar.HanQiao ||
+                authority == (int)RC01Registrar.YiLei)
+            {
+                prompt = RC01RegistrationPrompt.Approved;
+                return true;
+            }
+            return false;
         }
 
         public static bool CanRecord(RC01ChenYanRecord record, Func<string, int> getInt)
