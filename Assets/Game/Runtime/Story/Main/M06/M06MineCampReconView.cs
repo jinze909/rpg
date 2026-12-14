@@ -26,6 +26,8 @@ namespace Rpg.Runtime
         private bool recorded;
         private bool disposed;
         private RpgDialoguePager pager;
+        private string lastPagerPassageKey;
+        private bool restoringFinishedPager;
 
         public M06MineCampLead Lead => lead;
         /// <summary>Reads the inspected lead a page at a time.</summary>
@@ -86,7 +88,7 @@ namespace Rpg.Runtime
             // turns to whoever in the camp is speaking.
             pager = RpgDialoguePager.AttachScene(summary, heading, null, () =>
             {
-                if (!disposed && !CanvasDestroyed())
+                if (!disposed && !restoringFinishedPager && !CanvasDestroyed())
                     Refresh();
             }, "Old guard", "押运处的老兵", "Old man", "煎鱼的老头",
                 "Skinny boy", "一个瘦小的少年", "Pump hand", "一个泵工");
@@ -115,6 +117,11 @@ namespace Rpg.Runtime
             bool portrait = aspect <= 0.60f;
             if (portraitLayout == portrait)
                 return;
+            bool sameRenderedPassage = lastPagerPassageKey != null &&
+                string.Equals(lastPagerPassageKey, CurrentPassageKey(), StringComparison.Ordinal);
+            bool wasFinishedBeforeLayout = sameRenderedPassage &&
+                pager != null &&
+                !pager.IsReading;
             portraitLayout = portrait;
 
             float height = portrait ? 620f : 206f;
@@ -144,7 +151,18 @@ namespace Rpg.Runtime
             nextLabel.rectTransform.offsetMin = portrait ? new Vector2(6f, 1f) : new Vector2(10f, 2f);
             nextLabel.rectTransform.offsetMax = portrait ? new Vector2(-6f, -1f) : new Vector2(-10f, -2f);
             pager.ReserveNextControlFooter = portrait;
-            pager.Sync();
+            if (sameRenderedPassage)
+            {
+                pager.Sync();
+                bool preserveFinishedPager = wasFinishedBeforeLayout && !pager.HasMorePages;
+                SyncPagerPreservingFinishedState(preserveFinishedPager);
+                if (!recorded)
+                    RpgInputAdapter.KeepDialogFocus(canvasObject.transform, ReadingFocus(confirmButton));
+            }
+            else
+            {
+                pager.Sync();
+            }
         }
 
         private static void SetRect(RectTransform rect, float x, float y, float width, float height)
@@ -159,9 +177,35 @@ namespace Rpg.Runtime
             label.resizeTextMaxSize = size;
         }
 
+        private string CurrentPassageKey() => $"{lead}:{recorded}";
+
+        private void SyncPagerPreservingFinishedState(bool preserveFinishedPager)
+        {
+            if (pager == null)
+                return;
+            string passageKey = CurrentPassageKey();
+            bool restoreFinishedPager =
+                string.Equals(lastPagerPassageKey, passageKey, StringComparison.Ordinal) &&
+                (preserveFinishedPager || !pager.IsReading);
+            pager.Sync();
+            if (restoreFinishedPager)
+            {
+                restoringFinishedPager = true;
+                try
+                {
+                    pager.FinishAll();
+                }
+                finally
+                {
+                    restoringFinishedPager = false;
+                }
+            }
+            lastPagerPassageKey = passageKey;
+        }
+
         public void Refresh()
         {
-            if (disposed) return;
+            if (disposed || restoringFinishedPager) return;
             if (CanvasDestroyed())
             {
                 Dispose();
@@ -174,12 +218,11 @@ namespace Rpg.Runtime
             heading.text = string.Format(RpgUiLocalization.Get("m06.recon.heading"),
                 M06MineCampReconSession.FormatLeadTitle(lead, zh));
             summary.text = M06MineCampReconSession.FormatLeadFindings(lead, zh);
-            if (pager != null)
-                pager.Sync();
             confirmLabel.text = RpgUiLocalization.Get("m06.recon.action.note");
 
             confirmButton.gameObject.SetActive(!recorded);
             confirmButton.interactable = !recorded;
+            SyncPagerPreservingFinishedState(preserveFinishedPager: false);
             if (!recorded)
                 RpgInputAdapter.KeepDialogFocus(canvasObject.transform, ReadingFocus(confirmButton));
         }
