@@ -191,7 +191,8 @@ namespace Rpg.Runtime
             bool wasFinishedBeforeLayout = sameRenderedPassage &&
                 pager != null &&
                 !pager.IsReading &&
-                string.Equals(completedPassageKey, CurrentPassageKey(), StringComparison.Ordinal);
+                (string.Equals(completedPassageKey, CurrentPassageKey(), StringComparison.Ordinal) ||
+                 pager.PageIndex > 0);
             dialogue.fontSize = bodySize;
             dialogue.resizeTextMaxSize = bodySize;
             if (sameRenderedPassage)
@@ -281,10 +282,15 @@ namespace Rpg.Runtime
             bool samePassage = string.Equals(lastPagerPassageKey, passageKey, StringComparison.Ordinal);
             if (!samePassage)
                 completedPassageKey = null;
-            bool explicitlyCompleted = string.Equals(completedPassageKey, passageKey, StringComparison.Ordinal);
+            bool finishedCurrentPassage =
+                samePassage &&
+                (string.Equals(completedPassageKey, passageKey, StringComparison.Ordinal) ||
+                 (!pager.IsReading && pager.PageIndex > 0));
+            if (finishedCurrentPassage)
+                completedPassageKey = passageKey;
             bool restoreFinishedPager =
                 samePassage &&
-                (preserveFinishedPager || explicitlyCompleted);
+                (preserveFinishedPager || finishedCurrentPassage);
             pager.Sync();
             if (restoreFinishedPager)
             {
