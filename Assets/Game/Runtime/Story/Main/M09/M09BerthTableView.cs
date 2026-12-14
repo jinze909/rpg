@@ -218,11 +218,11 @@ namespace Rpg.Runtime
 
                 heading.rectTransform.anchoredPosition = new Vector2(0f, 444f);
                 heading.rectTransform.sizeDelta = new Vector2(842f, 56f);
-                SetType(heading, 32);
+                SetType(heading, openingExchangePending ? 39 : 32);
 
                 summary.rectTransform.anchoredPosition = new Vector2(0f, 198f);
                 summary.rectTransform.sizeDelta = new Vector2(842f, 412f);
-                SetType(summary, 26);
+                SetType(summary, openingExchangePending ? 36 : 26);
 
                 ApplyButtonGeometry(hanQiaoButton, hanQiaoLabel, new Vector2(0f, -58f), new Vector2(842f, 72f), 27);
                 ApplyButtonGeometry(shipwrightButton, shipwrightLabel, new Vector2(0f, -144f), new Vector2(842f, 72f), 27);
@@ -230,7 +230,7 @@ namespace Rpg.Runtime
                 ApplyButtonGeometry(reconcileButton, reconcileLabel, new Vector2(0f, -316f), new Vector2(842f, 72f), 27);
                 ApplyButtonGeometry(settleButton, settleLabel, new Vector2(0f, -412f), new Vector2(842f, 72f), 27);
                 ApplyButtonGeometry(openingContinueButton, openingContinueLabel,
-                    new Vector2(0f, -412f), new Vector2(842f, 72f), 27);
+                    new Vector2(0f, -412f), new Vector2(842f, 72f), 36);
                 return;
             }
 
@@ -434,6 +434,13 @@ namespace Rpg.Runtime
                 return;
 
             openingExchangePending = false;
+            if (portraitLayout)
+            {
+                // Use the original table typography once its choices appear,
+                // even if the device never changed shape during the exchange.
+                SetType(heading, 32);
+                SetType(summary, 26);
+            }
             Action read = onOpeningExchangeRead;
             onOpeningExchangeRead = null;
             read?.Invoke();

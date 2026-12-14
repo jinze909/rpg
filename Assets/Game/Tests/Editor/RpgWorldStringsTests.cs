@@ -101,6 +101,7 @@ namespace Rpg.Tests.Editor
             "s00.tutorial.command.shield", "s00.tutorial.command.steady", "s00.tutorial.card.enemy",
             "s00.tutorial.help.attack", "s00.tutorial.help.shield", "s00.tutorial.help.steady",
             "s00.tutorial.help.preview", "s00.tutorial.help.retry",
+            "s00.tutorial.forecast.hp", "s00.tutorial.forecast.safe", "s00.tutorial.forecast.fatal",
             // tools/localization/strings/m00_rollcall_meeting.json
             "m00.rollcall.closing.answered_third", "m00.rollcall.closing.answered",
             "m00.rollcall.closing.left_crowd", "m00.rollcall.closing.silent",

@@ -30,9 +30,12 @@
   "s00.tutorial.command.shield": {"en": "Shield", "zh": "举盾"},
   "s00.tutorial.command.steady": {"en": "Steady", "zh": "稳缆"},
   "s00.tutorial.card.enemy": {"en": "Spear {0}", "zh": "矛兵{0}"},
-  "s00.tutorial.help.attack": {"en": "Attack: deal {0}. Left / right picks the target.", "zh": "攻击：造成 {0} 点伤害。左右键换目标。"},
-  "s00.tutorial.help.shield": {"en": "Shield: thrusts hit for {0} less and leave him reeling.", "zh": "举盾：矛刺少伤 {0}，并让对方失衡。"},
-  "s00.tutorial.help.steady": {"en": "Steady: a sway does nothing and leaves him reeling.", "zh": "稳缆：晃缆无效，并让对方失衡。"},
-  "s00.tutorial.help.preview": {"en": "You take {0} this turn.", "zh": "本回合你受伤 {0}。"},
-  "s00.tutorial.help.retry": {"en": "Retry: start this turn again.", "zh": "重试：从本回合开头再来。"}
+  "s00.tutorial.help.attack": {"en": "Deal {0} damage. Click a foe or use left / right.", "zh": "造成 {0} 点伤害。点选矛兵或左右换目标。"},
+  "s00.tutorial.help.shield": {"en": "Take {0} less per thrust. The attacker reels.", "zh": "每次矛刺少受 {0} 点伤害。让对方失衡。"},
+  "s00.tutorial.help.steady": {"en": "Stop the sway. The attacker reels.", "zh": "稳住缆索，免受晃缆伤害。让对方失衡。"},
+  "s00.tutorial.help.preview": {"en": "{0} damage taken", "zh": "预计承伤 {0}"},
+  "s00.tutorial.help.retry": {"en": "Retry: start this turn again.", "zh": "重试：从本回合开头再来。"},
+  "s00.tutorial.forecast.hp": {"en": "HP {0}", "zh": "生命 {0}"},
+  "s00.tutorial.forecast.safe": {"en": "No damage", "zh": "本回合无伤"},
+  "s00.tutorial.forecast.fatal": {"en": "Lethal · {0}", "zh": "致命 · {0}"}
 }

@@ -1579,19 +1579,19 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267724
-    m_Localized: "Attack: deal {0}. Left / right picks the target."
+    m_Localized: "Deal {0} damage. Click a foe or use left / right."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267725
-    m_Localized: "Shield: thrusts hit for {0} less and leave him reeling."
+    m_Localized: "Take {0} less per thrust. The attacker reels."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267726
-    m_Localized: "Steady: a sway does nothing and leaves him reeling."
+    m_Localized: "Stop the sway. The attacker reels."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267727
-    m_Localized: "You take {0} this turn."
+    m_Localized: "{0} damage taken"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267728
@@ -10847,10 +10847,22 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270045
-    m_Localized: "Olin: What have you promised on someone else's behalf this time?\nShen Li: Nothing.\nOlin: Then why do you have another list in your hand?\nShen Li: ...I just picked it up."
+    m_Localized: "HP {0}"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270046
+    m_Localized: "No damage"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270047
+    m_Localized: "Lethal · {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270048
+    m_Localized: "Olin: What have you promised on someone else's behalf this time?\nShen Li: Nothing.\nOlin: Then why do you have another list in your hand?\nShen Li: ...I just picked it up."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270049
     m_Localized: "Continue to the berth table"
     m_Metadata:
       m_Items: []

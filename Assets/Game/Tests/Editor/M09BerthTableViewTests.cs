@@ -247,12 +247,24 @@ namespace Rpg.Tests.Editor
                         RpgFrameCapture.CaptureStoryCanvas(canvas,
                             "m09-berth-opening-exchange-" + (zh ? "zh" : "en"));
                         view.LayoutForViewportAspect(320f / 800f);
+                        Canvas.ForceUpdateCanvases();
+                        var openingLabel = view.OpeningContinueButton.GetComponentInChildren<UnityEngine.UI.Text>(true);
+                        Assert.That(openingLabel, Is.Not.Null);
+                        Assert.That(view.Summary.fontSize, Is.EqualTo(36));
+                        Assert.That(openingLabel.fontSize, Is.EqualTo(36));
+                        Assert.That(view.Summary.preferredHeight, Is.LessThanOrEqualTo(view.Summary.rectTransform.rect.height));
+                        Assert.That(openingLabel.preferredWidth, Is.LessThanOrEqualTo(openingLabel.rectTransform.rect.width));
                         RpgFrameCapture.CaptureOverlayCanvasAt(canvas,
                             "m09-berth-opening-exchange-320x800-" + (zh ? "zh" : "en"),
                             320, 800);
                         view.LayoutForViewportAspect(16f / 9f);
+                        Assert.That(view.Summary.fontSize, Is.EqualTo(15), "Keep the landscape typography.");
+                        Assert.That(openingLabel.fontSize, Is.EqualTo(15));
+                        view.LayoutForViewportAspect(320f / 800f);
 
                         view.OpeningContinueButton.onClick.Invoke();
+                        Assert.That(view.Summary.fontSize, Is.EqualTo(26),
+                            "Continuing on the same phone restores the table's existing portrait body size.");
                         Assert.That(view.OpeningExchangePending, Is.False);
                         Assert.That(readCount, Is.EqualTo(1));
                         Assert.That(view.OpeningContinueButton.gameObject.activeSelf, Is.False);
