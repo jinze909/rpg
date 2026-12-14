@@ -36,6 +36,7 @@ from collect_unity_p0 import (
     M08_NIGHT_TOWN_FRAMES,
     CAMPAIGN_MAP_FRAMES,
     M10_JINGWAN_FRAMES,
+    M00_PAUSE_FRAMES,
     validate_sized_story_frames,
     validate_m06_story_frames,
     validate_m07_portrait_frames,
@@ -1546,6 +1547,29 @@ class TitleContinueFrameEvidenceTests(unittest.TestCase):
                           validate_title_continue_frames(evidence))
 
 
+class M00PauseFrameEvidenceTests(unittest.TestCase):
+    png = staticmethod(TitleContinueFrameEvidenceTests.png)
+
+    def test_requires_phone_pause_frames_at_the_portrait_canvas_size(self):
+        self.assertEqual(
+            {(name, width, height) for name, width, height in M00_PAUSE_FRAMES},
+            {("m00-pause-phone-zh.png", 960, 2400), ("m00-pause-phone-en.png", 960, 2400),
+             ("m00-memorial-square-pause.png", 960, 540)})
+        with tempfile.TemporaryDirectory() as directory:
+            evidence = Path(directory)
+            story = evidence / "story"
+            story.mkdir()
+            for name, width, height in M00_PAUSE_FRAMES:
+                (story / name).write_bytes(self.png(width, height))
+            self.assertEqual(validate_sized_story_frames(evidence, M00_PAUSE_FRAMES, "M00 pause"), [])
+            (story / "m00-pause-phone-zh.png").write_bytes(self.png(960, 540))
+            (story / "m00-pause-phone-en.png").unlink()
+            self.assertEqual(
+                validate_sized_story_frames(evidence, M00_PAUSE_FRAMES, "M00 pause"),
+                ["M00 pause GameView frame m00-pause-phone-zh.png must be 960x2400, got 960x540.",
+                 "Missing m00 pause GameView frame: m00-pause-phone-en.png"])
+
+
 class M08NightTownFrameEvidenceTests(unittest.TestCase):
     png = staticmethod(TitleContinueFrameEvidenceTests.png)
 
@@ -1681,7 +1705,8 @@ class TrialSceneIndependentFullSuiteTests(unittest.TestCase):
             (evidence / "story" / filename).write_bytes(
                 b"\x89PNG\r\n\x1a\n" + b"\x00" * 8 + struct.pack(">II", width, height) +
                 b"\x00" * 1024)
-        for filename, width, height in (*TITLE_CONTINUE_FRAMES, *CAMPAIGN_MAP_FRAMES, *M08_NIGHT_TOWN_FRAMES):
+        for filename, width, height in (*TITLE_CONTINUE_FRAMES, *CAMPAIGN_MAP_FRAMES, *M08_NIGHT_TOWN_FRAMES,
+                                        *M00_PAUSE_FRAMES):
             (evidence / "story" / filename).write_bytes(
                 b"\x89PNG\r\n\x1a\n" + b"\x00" * 8 + struct.pack(">II", width, height) +
                 b"\x00" * 1024)
