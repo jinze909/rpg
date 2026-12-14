@@ -28,6 +28,8 @@ namespace Rpg.Runtime
         private bool disposed;
         private bool delivered;
         private RpgDialoguePager pager;
+        private string lastPagerPassageKey;
+        private bool restoringFinishedPager;
 
         public M04XiaodouFarewell Encounter => encounter;
         /// <summary>Reads the farewell a page at a time.</summary>
@@ -80,7 +82,7 @@ namespace Rpg.Runtime
             // she speaks; "You say:" lines stay narration under the title.
             pager = RpgDialoguePager.AttachScene(dialogue, heading, null, () =>
             {
-                if (!disposed && !CanvasDestroyed())
+                if (!disposed && !restoringFinishedPager && !CanvasDestroyed())
                     Refresh();
             }, "Xiaodou", "小豆");
             nextLabel = pager.NextButton.GetComponentInChildren<Text>(true);
@@ -109,6 +111,9 @@ namespace Rpg.Runtime
             bool portrait = aspect <= 0.60f;
             if (portraitLayout == portrait)
                 return;
+            bool preserveFinishedPager = lastPagerPassageKey != null &&
+                pager != null && !pager.IsReading &&
+                string.Equals(lastPagerPassageKey, CurrentPassageKey(), StringComparison.Ordinal);
             portraitLayout = portrait;
 
             SetRect(stageIcon.rectTransform, -346f, portrait ? 66f : 53f, 112f, 112f);
@@ -138,6 +143,13 @@ namespace Rpg.Runtime
             ApplyChoiceSurface();
             pager.ReserveNextControlFooter = portrait;
             pager.Sync();
+            if (preserveFinishedPager)
+            {
+                RestoreFinishedPager();
+                if (!delivered)
+                    RpgInputAdapter.KeepDialogFocus(canvasObject.transform,
+                        ReadingFocus(advance.gameObject.activeInHierarchy ? advance : choices[0]));
+            }
         }
 
         private void ApplyChoiceSurface()
@@ -179,6 +191,9 @@ namespace Rpg.Runtime
                 Dispose();
                 return;
             }
+            string passageKey = CurrentPassageKey();
+            bool preserveFinishedPager = pager != null && !pager.IsReading &&
+                string.Equals(lastPagerPassageKey, passageKey, StringComparison.Ordinal);
             ApplyChoiceSurface();
             if (stageIcon != null)
                 RpgStoryArtResolver.ApplyPixelSprite(stageIcon, ResolveStageSprite());
@@ -188,7 +203,12 @@ namespace Rpg.Runtime
             heading.text = RpgUiLocalization.Get("m04.xiaodou_farewell.title");
             dialogue.text = M04XiaodouFarewellCopy.Describe(encounter, zh);
             if (pager != null)
+            {
                 pager.Sync();
+                lastPagerPassageKey = passageKey;
+                if (preserveFinishedPager)
+                    RestoreFinishedPager();
+            }
             string[] options = M04XiaodouFarewellCopy.Choices(encounter, zh);
             for (int i = 0; i < choices.Length; i++)
             {
@@ -205,6 +225,28 @@ namespace Rpg.Runtime
             if (!delivered)
                 RpgInputAdapter.KeepDialogFocus(canvasObject.transform,
                     ReadingFocus(advance.gameObject.activeInHierarchy ? advance : choices[0]));
+        }
+
+        private string CurrentPassageKey()
+        {
+            return ((int)encounter.Stage) + ":" +
+                (encounter.Answer.HasValue ? ((int)encounter.Answer.Value).ToString() : "-") + ":" +
+                (delivered ? "1" : "0");
+        }
+
+        private void RestoreFinishedPager()
+        {
+            if (pager == null || !pager.IsReading)
+                return;
+            restoringFinishedPager = true;
+            try
+            {
+                pager.FinishAll();
+            }
+            finally
+            {
+                restoringFinishedPager = false;
+            }
         }
 
         // While more of the farewell waits, Submit / Pad A turns the page.
