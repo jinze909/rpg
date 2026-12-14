@@ -306,12 +306,15 @@ namespace Rpg.Tests.Editor
         {
             Assert.IsTrue(TryGlyphBounds(space, text, out Rect glyphs), context + " " + text.name + " drew no glyphs.");
             Rect own = RectIn(space, text.rectTransform);
-            // Fusion Pixel glyph quads can carry up to one screen pixel of
-            // bearing past the line box on either axis (CI saw 0.83 px on the
-            // left of 未 at 320x800); real overflow is many pixels wide.
+            // Fusion Pixel glyph quads start slightly left of the pen position
+            // (a negative left bearing that grows with the font: CI saw 2.34
+            // units for 未 at 54 pt and 1.36 units at 18 pt). Allow a tenth of
+            // the font size on the left only; the right edge, which is what
+            // could run under the status button, keeps the one-pixel bound.
+            float left = text.fontSize * 0.1f;
             float x = 1f / scale;
             float y = 1f / scale;
-            Assert.That(glyphs.xMin >= own.xMin - x && glyphs.xMax <= own.xMax + x &&
+            Assert.That(glyphs.xMin >= own.xMin - left && glyphs.xMax <= own.xMax + x &&
                 glyphs.yMin >= own.yMin - y && glyphs.yMax <= own.yMax + y, Is.True,
                 context + " " + text.name + " glyphs " + glyphs + " leave " + own);
         }
