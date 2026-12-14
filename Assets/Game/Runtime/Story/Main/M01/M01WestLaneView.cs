@@ -219,6 +219,9 @@ namespace Rpg.Runtime
                 if (bodySize == onLocationBodySize)
                     return;
 
+                bool preserveFinishedPager = pager != null &&
+                    string.Equals(lastPagerPassageKey, CurrentPassageKey(), StringComparison.Ordinal) &&
+                    !pager.IsReading;
                 onLocationBodySize = bodySize;
                 dialogue.fontSize = dialogue.resizeTextMaxSize = bodySize;
                 if (pager != null)
@@ -228,7 +231,7 @@ namespace Rpg.Runtime
                     bool onLocationPortrait = bodySize == OnLocationPortraitBodySize;
                     pager.ReserveNextControlFooter = onLocationPortrait;
                     ApplyOnLocationNextControlLayout(onLocationPortrait);
-                    Refresh();
+                    Refresh(preserveFinishedPager);
                 }
                 return;
             }
@@ -323,7 +326,9 @@ namespace Rpg.Runtime
         private string CurrentPassageKey() =>
             $"{Stage}:{Decision}:{delivered}";
 
-        public void Refresh()
+        public void Refresh() => Refresh(preserveFinishedPager: false);
+
+        private void Refresh(bool preserveFinishedPager)
         {
             if (disposed || restoringFinishedPager)
                 return;
@@ -383,7 +388,7 @@ namespace Rpg.Runtime
                 string passageKey = CurrentPassageKey();
                 bool restoreFinishedPager =
                     string.Equals(lastPagerPassageKey, passageKey, StringComparison.Ordinal) &&
-                    !pager.IsReading;
+                    (preserveFinishedPager || !pager.IsReading);
                 pager.Sync();
                 if (restoreFinishedPager && pager.IsReading)
                 {
