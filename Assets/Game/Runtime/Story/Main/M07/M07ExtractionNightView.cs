@@ -45,6 +45,8 @@ namespace Rpg.Runtime
         private bool disposed;
         private readonly RpgDialoguePager pager;
         private readonly Text nextLabel;
+        private string lastPagerPassageKey;
+        private bool restoringFinishedPager;
         private float layoutAspect = 16f / 9f;
         private Image voyageBackdrop;
         private FogSeaStage voyageSea;
@@ -194,7 +196,7 @@ namespace Rpg.Runtime
             // line gets its own page; narration shows the place again.
             pager = RpgDialoguePager.AttachScene(body, heading, null, () =>
             {
-                if (!disposed && !CanvasDestroyed())
+                if (!disposed && !restoringFinishedPager && !CanvasDestroyed())
                     Refresh();
             }, "Shen Li", "沈砾", "Rus", "鲁斯", "Yida", "易达", "Uncle Liang", "梁伯",
                 "Tao Ji", "陶霁", "Oulin", "欧林", "Xiaoqi", "小七");
@@ -225,6 +227,11 @@ namespace Rpg.Runtime
                 LayoutVoyageSea();
                 return;
             }
+            bool sameRenderedPassage = lastPagerPassageKey != null &&
+                string.Equals(lastPagerPassageKey, CurrentPassageKey(), StringComparison.Ordinal);
+            bool wasFinishedBeforeLayout = sameRenderedPassage &&
+                pager != null &&
+                !pager.IsReading;
             portraitLayout = portrait;
 
             float height = portrait ? 844f : 264f;
@@ -268,7 +275,19 @@ namespace Rpg.Runtime
 
             LayoutNextCaption();
             LayoutVoyageSea();
-            pager.Sync();
+            if (sameRenderedPassage)
+            {
+                pager.Sync();
+                bool preserveFinishedPager = wasFinishedBeforeLayout && !pager.HasMorePages;
+                SyncPagerPreservingFinishedState(preserveFinishedPager);
+                Button focusTarget = CurrentFocusTarget();
+                if (focusTarget != null)
+                    RpgInputAdapter.KeepDialogFocus(canvasObject.transform, ReadingFocus(focusTarget));
+            }
+            else
+            {
+                pager.Sync();
+            }
         }
 
         /// <summary>
@@ -399,9 +418,57 @@ namespace Rpg.Runtime
                 : portrait ? new Vector2(-6f, -1f) : new Vector2(-10f, -2f);
         }
 
+        private string CurrentPassageKey() =>
+            $"{session.Stage}:{session.ExecutedRoute}:{session.OldZhangFarewellSpoken}:{session.HasReturnLetters}:{showingLiangForceConfrontation}:{showingLiangForceResult}:{submittingRollCall}:{session.VoyagePage}:{submittingVoyage}";
+
+        private void SyncPagerPreservingFinishedState(bool preserveFinishedPager)
+        {
+            if (pager == null)
+                return;
+            string passageKey = CurrentPassageKey();
+            bool restoreFinishedPager =
+                string.Equals(lastPagerPassageKey, passageKey, StringComparison.Ordinal) &&
+                (preserveFinishedPager || !pager.IsReading);
+            pager.Sync();
+            if (restoreFinishedPager)
+            {
+                restoringFinishedPager = true;
+                try
+                {
+                    pager.FinishAll();
+                }
+                finally
+                {
+                    restoringFinishedPager = false;
+                }
+            }
+            lastPagerPassageKey = passageKey;
+        }
+
+        private Button CurrentFocusTarget()
+        {
+            switch (session.Stage)
+            {
+                case M07ExtractionStage.RouteExecution:
+                case M07ExtractionStage.RusLedgerConfrontation:
+                    return choiceButtons[0];
+                case M07ExtractionStage.OulinLockAndYidaGate:
+                case M07ExtractionStage.ReturnLettersCheck:
+                    return advanceButton;
+                case M07ExtractionStage.DockRollCall:
+                    if (showingLiangForceResult)
+                        return submittingRollCall ? null : advanceButton;
+                    return submittingRollCall ? null : choiceButtons[0];
+                case M07ExtractionStage.ReturnVoyage:
+                    return submittingVoyage ? null : advanceButton;
+                default:
+                    return null;
+            }
+        }
+
         public void Refresh()
         {
-            if (disposed || IsDestroyedExternally()) return;
+            if (disposed || restoringFinishedPager || IsDestroyedExternally()) return;
 
             LayoutReadingType();
             LayoutNextCaption();
@@ -432,7 +499,6 @@ namespace Rpg.Runtime
                         : $"Shen Li: \"We prepare for {defaultBoardedCount} in the first group. If the way is shut, we switch to Yi Lei's handover; what's spent stays spent, and we continue with {fallbackBoardedCount} in the first group.\"");
                     ShowChoice(0, zh ? "照计划走，动手。" : "We go as planned. Now.");
                     ShowChoice(1, zh ? "路堵死了，转伊蕾的移交" : "Blocked. Go with Yi Lei's handover");
-                    RpgInputAdapter.KeepDialogFocus(canvasObject.transform, ReadingFocus(choiceButtons[0]));
                     break;
 
                 case M07ExtractionStage.OulinLockAndYidaGate:
@@ -466,7 +532,6 @@ namespace Rpg.Runtime
                         zh ? "账本烧掉一半" : "ledger burns", zh));
                     ShowChoice(2, zh ? "抢出账本，让他丢掉矿务合同" : "Save the ledger; he loses the contract");
                     ShowChoice(3, zh ? "抢出账本，任他躲进庇护所" : "Save the ledger; he runs for shelter");
-                    RpgInputAdapter.KeepDialogFocus(canvasObject.transform, ReadingFocus(choiceButtons[0]));
                     break;
 
                 case M07ExtractionStage.ReturnLettersCheck:
@@ -491,8 +556,6 @@ namespace Rpg.Runtime
                             : "You signal the crew to take Uncle Liang. Shen Li steps across and blocks your way beside him.\nShen Li: \"He answered 'Here.' Whether he goes is his decision.\"";
                         ShowChoice(0, zh ? "退一步，让梁伯留下" : "Back down. Let Uncle Liang stay.", !submittingRollCall);
                         ShowChoice(2, zh ? "坚持强带" : "Persist. Take him aboard.", !submittingRollCall);
-                        if (!submittingRollCall)
-                            RpgInputAdapter.KeepDialogFocus(canvasObject.transform, ReadingFocus(choiceButtons[0]));
                         break;
                     }
 
@@ -545,8 +608,6 @@ namespace Rpg.Runtime
                         taoJiVesselLabel.text = FormatTaoJiVesselAssignmentLabel(
                             zh, SelectedTaoJiVesselAssignment);
                     }
-                    if (!submittingRollCall)
-                        RpgInputAdapter.KeepDialogFocus(canvasObject.transform, ReadingFocus(choiceButtons[0]));
                     break;
                 }
                 case M07ExtractionStage.ReturnVoyage:
@@ -566,8 +627,10 @@ namespace Rpg.Runtime
                     break;
                 }
             }
-            if (pager != null)
-                pager.Sync();
+            SyncPagerPreservingFinishedState(preserveFinishedPager: false);
+            Button focusTarget = CurrentFocusTarget();
+            if (focusTarget != null)
+                RpgInputAdapter.KeepDialogFocus(canvasObject.transform, ReadingFocus(focusTarget));
         }
 
         // Read on before choosing: while the body has another page, the
@@ -576,7 +639,6 @@ namespace Rpg.Runtime
         {
             if (pager == null)
                 return choice;
-            pager.Sync();
             return pager.IsReading && pager.NextButton != null &&
                 pager.NextButton.gameObject.activeInHierarchy ? pager.NextButton : choice;
         }
@@ -764,7 +826,6 @@ namespace Rpg.Runtime
             advanceLabel.text = text;
             advanceButton.gameObject.SetActive(true);
             advanceButton.interactable = true;
-            RpgInputAdapter.KeepDialogFocus(canvasObject.transform, ReadingFocus(advanceButton));
         }
 
         private void HandleChoiceClick(int index)
