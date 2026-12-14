@@ -10858,6 +10858,14 @@ MonoBehaviour:
     m_Localized: "Lethal · {0}"
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955270048
+    m_Localized: "Olin: What have you promised on someone else's behalf this time?\nShen Li: Nothing.\nOlin: Then why do you have another list in your hand?\nShen Li: ...I just picked it up."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270049
+    m_Localized: "Continue to the berth table"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

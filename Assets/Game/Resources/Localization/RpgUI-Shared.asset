@@ -10855,6 +10855,14 @@ MonoBehaviour:
     m_Key: s00.tutorial.forecast.fatal
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955270048
+    m_Key: m09.berth_table.opening_exchange
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270049
+    m_Key: m09.berth_table.opening_continue
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:
