@@ -128,6 +128,7 @@ namespace Rpg.Runtime
                             return;
                         view.Dispose();
                         activeView = null;
+                        session = null;
                         openedArrivalSequence = null;
                         leftForNow();
                     };
