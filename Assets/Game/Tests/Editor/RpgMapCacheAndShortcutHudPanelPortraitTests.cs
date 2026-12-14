@@ -26,6 +26,8 @@ namespace Rpg.Tests.Editor
                     var cachesTab = modal.Find("Tab_HiddenCaches").GetComponent<RectTransform>();
                     var shortcutsTab = modal.Find("Tab_Shortcuts").GetComponent<RectTransform>();
                     var filterBtn = modal.Find("IncompleteFilter").GetComponent<RectTransform>();
+                    var cachesCount = cachesTab.Find("CountLabel").GetComponent<Text>();
+                    var shortcutsCount = shortcutsTab.Find("CountLabel").GetComponent<Text>();
 
                     Assert.IsTrue(panel.Show(RpgMapCacheShortcutTab.HiddenCaches));
                     panel.ApplyLayoutForViewportAspect(320f / 800f);
@@ -35,6 +37,11 @@ namespace Rpg.Tests.Editor
                     Assert.AreEqual(1220f, modal.sizeDelta.x, 0.1f);
                     Assert.AreEqual(2800f, modal.sizeDelta.y, 0.5f);
                     Assert.AreEqual(44, header.fontSize);
+                    Assert.AreEqual(boot.Driver.Facade.Session.Host.Layout.Spec.DisplayNameZh, header.text);
+                    StringAssert.Contains("0/12", panel.HeaderText);
+                    StringAssert.Contains("0/4", panel.HeaderText);
+                    AssertTabCountFits(cachesTab, cachesCount, "0/12");
+                    AssertTabCountFits(shortcutsTab, shortcutsCount, "0/4");
                     Assert.AreEqual(38, summary.fontSize);
                     Assert.Less(cachesTab.anchorMax.x, shortcutsTab.anchorMin.x);
                     Assert.Greater(cachesTab.anchorMin.y, filterBtn.anchorMax.y);
@@ -50,6 +57,8 @@ namespace Rpg.Tests.Editor
                     Canvas.ForceUpdateCanvases();
                     Assert.AreEqual(Mathf.Min(2800f, (1280f / shortAspect) * 0.90f), modal.sizeDelta.y, 0.5f);
                     AssertRowsFit(rows, 32);
+                    AssertTabCountFits(cachesTab, cachesCount, "0/12");
+                    AssertTabCountFits(shortcutsTab, shortcutsCount, "0/4");
                     RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "map-cache-shortcut-portrait-short-caches-zh", 320, 568);
 
                     const float phoneAspect = 390f / 844f;
@@ -78,6 +87,9 @@ namespace Rpg.Tests.Editor
                     Assert.IsFalse(panel.IsNarrowPortraitLayout);
                     Assert.AreEqual(new Vector2(740f, 490f), modal.sizeDelta);
                     Assert.AreEqual(15, header.fontSize);
+                    Assert.AreEqual(panel.HeaderText, header.text);
+                    Assert.IsFalse(cachesCount.gameObject.activeSelf);
+                    Assert.IsFalse(shortcutsCount.gameObject.activeSelf);
                     Assert.AreEqual(12, summary.fontSize);
                     AssertRowsFit(rows, 11);
                     RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "map-cache-shortcut-legacy-restored-zh", 960, 540);
@@ -87,6 +99,18 @@ namespace Rpg.Tests.Editor
             {
                 UnityEngine.Object.DestroyImmediate(root);
             }
+        }
+
+        private static void AssertTabCountFits(RectTransform tab, Text count, string expected)
+        {
+            var caption = tab.Find("Text").GetComponent<Text>();
+            Assert.IsTrue(count.gameObject.activeInHierarchy);
+            Assert.AreEqual(expected, count.text);
+            Assert.IsFalse(count.raycastTarget);
+            Assert.Less(count.rectTransform.anchorMax.y, caption.rectTransform.anchorMin.y);
+            Assert.LessOrEqual(count.preferredWidth, count.rectTransform.rect.width + 1f);
+            Assert.LessOrEqual(count.preferredHeight, count.rectTransform.rect.height + 1f);
+            Assert.LessOrEqual(caption.preferredHeight, caption.rectTransform.rect.height + 1f);
         }
 
         private static void AssertRowsFit(RectTransform rows, int expectedFontSize)
