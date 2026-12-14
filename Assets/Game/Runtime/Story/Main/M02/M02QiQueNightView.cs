@@ -40,6 +40,8 @@ namespace Rpg.Runtime
 
         /// <summary>True when the conversation plays at the warehouse door instead of a paper card.</summary>
         private RpgDialoguePager pager;
+        private string lastPagerPassageKey;
+        private bool restoringFinishedPager;
 
         /// <summary>On location: reads the scene a page at a time (null on the card).</summary>
         public RpgDialoguePager Pager => pager;
@@ -131,7 +133,11 @@ namespace Rpg.Runtime
             // the nameplate following whoever speaks (RpgDialoguePager).
             if (OnLocation)
             {
-                pager = RpgDialoguePager.AttachScene(dialogue, heading, stageIcon, Refresh, "Qi Que", "祁雀");
+                pager = RpgDialoguePager.AttachScene(dialogue, heading, stageIcon, () =>
+                {
+                    if (!disposed && !restoringFinishedPager && !CanvasDestroyed())
+                        Refresh();
+                }, "Qi Que", "祁雀");
                 // Each spoken line gets its own page, so the nameplate and
                 // portrait turn to Qi Que while she speaks.
                 pager.SpeakerPages = true;
@@ -175,9 +181,25 @@ namespace Rpg.Runtime
             int bodySize = portrait ? OnLocationPortraitBodyTextSize : OnLocationBodyTextSize;
             if (dialogue.fontSize == bodySize && dialogue.resizeTextMaxSize == bodySize)
                 return;
+            bool sameRenderedPassage = lastPagerPassageKey != null &&
+                string.Equals(lastPagerPassageKey, CurrentPassageKey(), StringComparison.Ordinal);
+            bool wasFinishedBeforeLayout = sameRenderedPassage &&
+                pager != null &&
+                !pager.IsReading;
             dialogue.fontSize = bodySize;
             dialogue.resizeTextMaxSize = bodySize;
-            pager?.Sync();
+            if (sameRenderedPassage)
+            {
+                pager?.Sync();
+                bool preserveFinishedPager = wasFinishedBeforeLayout && pager != null && !pager.HasMorePages;
+                SyncPagerPreservingFinishedState(preserveFinishedPager);
+                if (preserveFinishedPager && !delivered)
+                    KeepFocus();
+            }
+            else
+            {
+                pager?.Sync();
+            }
         }
 
         private void ApplyWarehouseNext(bool portrait)
@@ -244,9 +266,46 @@ namespace Rpg.Runtime
             label.resizeTextMaxSize = size;
         }
 
+        private string CurrentPassageKey() =>
+            $"{delivered}:{night.Stage}:{night.DebtAlreadyKnown}:{night.DebtConfronted}:{night.ChartStudied}";
+
+        private void SyncPagerPreservingFinishedState(bool preserveFinishedPager)
+        {
+            if (pager == null)
+                return;
+            string passageKey = CurrentPassageKey();
+            bool restoreFinishedPager =
+                string.Equals(lastPagerPassageKey, passageKey, StringComparison.Ordinal) &&
+                (preserveFinishedPager || !pager.IsReading);
+            pager.Sync();
+            if (restoreFinishedPager)
+            {
+                restoringFinishedPager = true;
+                try
+                {
+                    pager.FinishAll();
+                }
+                finally
+                {
+                    restoringFinishedPager = false;
+                }
+            }
+            lastPagerPassageKey = passageKey;
+        }
+
+        private void KeepFocus()
+        {
+            if (pager != null && pager.IsReading && pager.NextButton.gameObject.activeInHierarchy)
+            {
+                RpgInputAdapter.KeepDialogFocus(canvasObject.transform, pager.NextButton);
+                return;
+            }
+            RpgInputAdapter.KeepDialogFocus(canvasObject.transform, progressButton);
+        }
+
         public void Refresh()
         {
-            if (disposed)
+            if (disposed || restoringFinishedPager)
                 return;
             if (CanvasDestroyed())
             {
@@ -287,9 +346,9 @@ namespace Rpg.Runtime
             }
             progressButton.gameObject.SetActive(!delivered &&
                 night.Stage != M02QiQueNightStage.Finished);
+            SyncPagerPreservingFinishedState(preserveFinishedPager: false);
             if (!delivered)
-                RpgInputAdapter.KeepDialogFocus(canvasObject.transform,
-                    progressButton);
+                KeepFocus();
         }
 
         private Sprite ResolveStageSprite()
