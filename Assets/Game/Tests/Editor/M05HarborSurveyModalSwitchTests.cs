@@ -147,12 +147,19 @@ namespace Rpg.Tests.Editor
                         Text promptLabel = promptPlate.GetComponentInChildren<Text>(true);
                         RectTransform minimap = survey.Session.MinimapHud.RootObject
                             .GetComponentsInChildren<RectTransform>(true)
-                            .Single(rect => rect.gameObject.name == "Minimap panel");
+                            .Single(rect => rect.gameObject.name == "MapPanel");
+                        RectTransform compass = survey.Session.MinimapHud.RootObject
+                            .GetComponentsInChildren<RectTransform>(true)
+                            .Single(rect => rect.gameObject.name == "CompassBannerBounds");
+                        CanvasScaler minimapScaler = survey.Session.MinimapHud.RootObject
+                            .GetComponent<CanvasScaler>();
+                        Assert.That(minimapScaler, Is.Not.Null);
 
                         foreach (float aspect in new[] { 320f / 800f, 9f / 16f })
                         {
                             Assert.That(M05HarborSurvey.IsNarrowPortrait(aspect), Is.True);
                             survey.LayoutForViewportAspect(aspect);
+                            survey.Session.MinimapHud.LayoutCompassForViewportAspect(aspect);
                             Canvas.ForceUpdateCanvases();
 
                             Assert.That(journal.sizeDelta, Is.EqualTo(new Vector2(560f, 108f)));
@@ -165,18 +172,30 @@ namespace Rpg.Tests.Editor
                             Assert.That(promptLabel.fontSize * 320f / 960f, Is.GreaterThanOrEqualTo(12f));
 
                             Vector2 canvasSize = RpgUiTheme.LogicalCanvasSize(aspect);
+                            Vector2 minimapCanvasSize = RpgUiTheme.LogicalCanvasSize(
+                                aspect, minimapScaler.referenceResolution);
                             var screen = new Rect(Vector2.zero, canvasSize);
                             Rect journalRect = CanvasRect(journal, canvasSize);
                             Rect backRect = CanvasRect(back, canvasSize);
                             Rect promptRect = CanvasRect(promptPlate, canvasSize);
-                            Rect minimapRect = CanvasRect(minimap, canvasSize);
+                            Rect journalViewport = NormalizeRect(journalRect, canvasSize);
+                            Rect backViewport = NormalizeRect(backRect, canvasSize);
+                            Rect promptViewport = NormalizeRect(promptRect, canvasSize);
+                            Rect minimapViewport = NormalizeRect(
+                                CanvasRect(minimap, minimapCanvasSize), minimapCanvasSize);
+                            Rect compassViewport = NormalizeRect(
+                                CanvasRect(compass, minimapCanvasSize), minimapCanvasSize);
 
                             Assert.That(ContainsRect(screen, journalRect), Is.True);
                             Assert.That(ContainsRect(screen, backRect), Is.True);
                             Assert.That(ContainsRect(screen, promptRect), Is.True);
                             Assert.That(journalRect.Overlaps(backRect), Is.False);
-                            Assert.That(journalRect.Overlaps(minimapRect), Is.False);
-                            Assert.That(backRect.Overlaps(minimapRect), Is.False);
+                            Assert.That(journalViewport.Overlaps(minimapViewport), Is.False);
+                            Assert.That(backViewport.Overlaps(minimapViewport), Is.False);
+                            Assert.That(journalViewport.Overlaps(compassViewport), Is.False);
+                            Assert.That(backViewport.Overlaps(compassViewport), Is.False);
+                            Assert.That(promptViewport.Overlaps(minimapViewport), Is.False);
+                            Assert.That(promptViewport.Overlaps(compassViewport), Is.False);
                             Assert.That(journalRect.Overlaps(promptRect), Is.False);
                             Assert.That(backRect.Overlaps(promptRect), Is.False);
 
@@ -189,6 +208,7 @@ namespace Rpg.Tests.Editor
                         {
                             Assert.That(M05HarborSurvey.IsNarrowPortrait(aspect), Is.False);
                             survey.LayoutForViewportAspect(aspect);
+                            survey.Session.MinimapHud.LayoutCompassForViewportAspect(aspect);
 
                             Assert.That(journal.sizeDelta, Is.EqualTo(new Vector2(234f, 44f)));
                             Assert.That(back.sizeDelta, Is.EqualTo(new Vector2(234f, 44f)));
@@ -238,6 +258,13 @@ namespace Rpg.Tests.Editor
             Vector2 min = anchorPos - Vector2.Scale(rect.pivot, rect.sizeDelta);
             return new Rect(min, rect.sizeDelta);
         }
+
+        private static Rect NormalizeRect(Rect rect, Vector2 canvasSize) =>
+            new Rect(
+                rect.xMin / canvasSize.x,
+                rect.yMin / canvasSize.y,
+                rect.width / canvasSize.x,
+                rect.height / canvasSize.y);
 
         private static bool ContainsRect(Rect outer, Rect inner) =>
             inner.xMin >= outer.xMin - 0.01f && inner.xMax <= outer.xMax + 0.01f &&
