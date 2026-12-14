@@ -29,6 +29,7 @@ namespace Rpg.Runtime
         private readonly Text nextLabel;
         private bool? portraitLayout;
         private bool submitting;
+        private bool initialized;
 
         public RectTransform Panel => panel;
         public Text Heading => heading;
@@ -119,6 +120,7 @@ namespace Rpg.Runtime
             bool portrait = aspect <= 0.60f;
             if (portraitLayout == portrait)
                 return;
+            bool keepFinished = initialized && pager != null && !pager.IsReading;
             portraitLayout = portrait;
 
             float height = portrait ? 760f : 256f;
@@ -151,6 +153,8 @@ namespace Rpg.Runtime
             nextLabel.rectTransform.offsetMin = portrait ? new Vector2(6f, 1f) : new Vector2(8f, 2f);
             nextLabel.rectTransform.offsetMax = portrait ? new Vector2(-6f, -1f) : new Vector2(-8f, -2f);
             pager.Sync();
+            if (keepFinished)
+                pager.FinishAll();
         }
 
         private static string Copy(string key, bool chinese) =>
@@ -171,6 +175,7 @@ namespace Rpg.Runtime
         public void Refresh()
         {
             if (disposed || IsDestroyedExternally()) return;
+            bool keepFinished = initialized && pager != null && !pager.IsReading;
             bool zh = RpgUiLocalization.Language == RpgUiLocalization.Chinese;
             Font font = RpgUiLocalization.ResolveUiTextFont();
             heading.font = body.font = font;
@@ -199,7 +204,12 @@ namespace Rpg.Runtime
                 buttons[i].interactable = allowed;
             }
             if (pager != null)
+            {
                 pager.Sync();
+                if (keepFinished)
+                    pager.FinishAll();
+            }
+            initialized = true;
             for (int i = 0; i < buttons.Length; i++)
             {
                 if (buttons[i].interactable)

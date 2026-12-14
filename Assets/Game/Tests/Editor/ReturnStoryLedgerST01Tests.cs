@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using NUnit.Framework;
 using Rpg.Runtime;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace Rpg.Tests.Editor
 {
@@ -93,6 +94,97 @@ namespace Rpg.Tests.Editor
             finally
             {
                 RpgUiLocalization.SetLanguage(previousLanguage);
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
+        public void TheaterChoiceViewKeepsFinalControlsVisibleAndWithinBoundsAcrossLanguageAndAspectChanges()
+        {
+            var root = new GameObject("ST01TheaterChoiceBoundsRoot");
+            string previousLanguage = RpgUiLocalization.Language;
+            float previousTyping = RpgDialoguePager.CharactersPerSecond;
+            try
+            {
+                RpgDialoguePager.CharactersPerSecond = 0f;
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+
+                using (var view = new ST01TheaterChoiceView(
+                    root.transform,
+                    null,
+                    null,
+                    c => c == ST01TheaterChoice.RewritePlayWithFundingRisk,
+                    _ => { }))
+                {
+                    Assert.That(view.Pager.IsReading, Is.True, "Choice view opens on page 1 before reading finishes.");
+                    view.Pager.FinishAll();
+
+                    var sizes = new[] { new Vector2Int(960, 540), new Vector2Int(320, 800) };
+                    foreach (string lang in new[] { RpgUiLocalization.Chinese, RpgUiLocalization.English })
+                    {
+                        RpgUiLocalization.SetLanguage(lang);
+                        foreach (Vector2Int size in sizes)
+                        {
+                            view.LayoutForViewportAspect((float)size.x / size.y);
+                            Canvas.ForceUpdateCanvases();
+                            string context = $"ST-01 theater choice ({lang}, {size.x}x{size.y})";
+
+                            Assert.That(view.Pager.IsReading, Is.False,
+                                context + " must stay on the final choice page after language/aspect changes.");
+                            Assert.That(view.Pager.NextButton.gameObject.activeInHierarchy, Is.False,
+                                context + " next button must remain hidden on the final choice page.");
+
+                            Button[] buttons = { view.RewriteButton, view.ContractButton, view.BoycottButton };
+                            for (int i = 0; i < buttons.Length; i++)
+                            {
+                                Button button = buttons[i];
+                                Assert.That(button.gameObject.activeInHierarchy, Is.True,
+                                    context + " button " + i + " must be visible.");
+                                Assert.That(button.interactable, Is.EqualTo(i == 0),
+                                    context + " only the prepared rewrite choice should be enabled.");
+
+                                Text label = button.GetComponentInChildren<Text>();
+                                Assert.That(label, Is.Not.Null, context + " label " + i);
+                                Assert.That(string.IsNullOrEmpty(label.text), Is.False,
+                                    context + " label " + i + " must not be empty.");
+
+                                Rect buttonRect = ((RectTransform)button.transform).rect;
+                                Rect labelRect = label.rectTransform.rect;
+                                Assert.That(labelRect.width,
+                                    Is.GreaterThan(0f).And.LessThanOrEqualTo(buttonRect.width + 0.5f),
+                                    context + " label " + i + " width must fit its button.");
+                                Assert.That(labelRect.height,
+                                    Is.GreaterThan(0f).And.LessThanOrEqualTo(buttonRect.height + 0.5f),
+                                    context + " label " + i + " height must fit its button.");
+
+                                TextGenerator actual = label.cachedTextGenerator;
+                                Assert.That(actual.characterCountVisible, Is.GreaterThan(0),
+                                    context + " label " + i + " must render visible characters.");
+                                TextGenerationSettings settings = label.GetGenerationSettings(labelRect.size);
+                                if (label.resizeTextForBestFit && actual.fontSizeUsedForBestFit > 0)
+                                {
+                                    settings.resizeTextForBestFit = false;
+                                    settings.fontSize = actual.fontSizeUsedForBestFit;
+                                }
+                                settings.verticalOverflow = VerticalWrapMode.Overflow;
+                                var unclipped = new TextGenerator();
+                                Assert.That(unclipped.Populate(label.text, settings), Is.True,
+                                    context + " label " + i + " failed to populate.");
+                                Assert.That(actual.characterCountVisible, Is.EqualTo(unclipped.characterCountVisible),
+                                    context + " label " + i + " is clipped.");
+                                float renderedHeight = unclipped.GetPreferredHeight(label.text, settings) /
+                                    Mathf.Max(label.pixelsPerUnit, 1f);
+                                Assert.That(renderedHeight, Is.LessThanOrEqualTo(labelRect.height + 1f),
+                                    context + " label " + i + " height overflows its bounds.");
+                            }
+                        }
+                    }
+                }
+            }
+            finally
+            {
+                RpgUiLocalization.SetLanguage(previousLanguage);
+                RpgDialoguePager.CharactersPerSecond = previousTyping;
                 UnityEngine.Object.DestroyImmediate(root);
             }
         }
