@@ -355,12 +355,19 @@ namespace Rpg.Tests.Editor
                 Transform canvas = root.transform.Find(canvasName);
                 Assert.That(canvas.Find(canvasName + " backdrop").GetComponent<Image>().color.a,
                     Is.GreaterThan(0.9f));
-                Assert.That(canvas.Find(canvasName + " panel").Find(canvasName + " paper")
-                    .GetComponent<Image>().color.a, Is.GreaterThan(0.9f));
+                var paper = (RectTransform)canvas.Find(canvasName + " panel").Find(canvasName + " paper");
+                Assert.That(paper.GetComponent<Image>().color.a, Is.GreaterThan(0.9f));
                 Assert.That(root.GetComponentsInChildren<Transform>(true)
                     .Any(t => t.name.EndsWith(" dialogue box")), Is.False);
-                Assert.That(((RectTransform)view.AdvanceButton.transform).anchoredPosition,
-                    Is.EqualTo(new Vector2(210f, -238f)));
+                var advance = (RectTransform)view.AdvanceButton.transform;
+                var informant = (RectTransform)view.InformantButton.transform;
+                Assert.That(advance.anchoredPosition, Is.EqualTo(new Vector2(210f, -222f)));
+                Assert.That(informant.anchoredPosition, Is.EqualTo(new Vector2(-210f, -222f)));
+                float paperBottomInset = paper.anchoredPosition.y + paper.rect.yMin + 16f;
+                Assert.That(advance.anchoredPosition.y + advance.rect.yMin,
+                    Is.GreaterThanOrEqualTo(paperBottomInset));
+                Assert.That(informant.anchoredPosition.y + informant.rect.yMin,
+                    Is.GreaterThanOrEqualTo(paperBottomInset));
                 Assert.That(view.InformantButton.GetComponentInChildren<Text>().text,
                     Is.EqualTo("Ask the miner informant"));
                 view.InformantWalk = () =>
@@ -370,6 +377,9 @@ namespace Rpg.Tests.Editor
                 };
                 view.InformantButton.onClick.Invoke();
                 Assert.That(view.InformantVisited, Is.True, "On the card the button asks directly.");
+                Assert.That(advance.anchoredPosition, Is.EqualTo(new Vector2(0f, -222f)));
+                Assert.That(advance.anchoredPosition.y + advance.rect.yMin,
+                    Is.GreaterThanOrEqualTo(paperBottomInset));
             }
             finally
             {
