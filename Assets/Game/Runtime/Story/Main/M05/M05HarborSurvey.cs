@@ -1,5 +1,6 @@
 using System;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 namespace Rpg.Runtime
@@ -11,19 +12,35 @@ namespace Rpg.Runtime
     internal sealed class M05HarborSurvey : IDisposable
     {
         internal const string Mooring = "q.rsh.secure-tender-mooring";
+        internal const float NarrowPortraitAspect = 0.60f;
+        internal const int LandscapeButtonFontSize = 19;
+        internal const int NarrowPortraitButtonFontSize = 38;
+        internal const int LandscapePromptFontSize = 20;
+        internal const int NarrowPortraitPromptFontSize = 38;
+
         private readonly GameObject root;
         private readonly Func<string, int> read;
         private readonly int arrival;
         private readonly M05LastFerry ferry;
         private readonly GameObject hud;
+        private readonly Button journalButton;
+        private readonly Text journalLabel;
+        private readonly Button backButton;
+        private readonly Text backLabel;
+        private readonly RectTransform promptPlate;
         private readonly Text prompt;
+        private readonly ViewportAspectWatcher aspectWatcher;
         private readonly string interact;
         private readonly bool english;
+        private bool? narrowPortraitHud;
         private bool journalRequested;
         private bool returnRequested;
         private bool disposed;
 
         internal RpgMapPlayableSession Session { get; }
+
+        internal static bool IsNarrowPortrait(float aspect) =>
+            aspect > 0f && !float.IsInfinity(aspect) && aspect <= NarrowPortraitAspect;
 
         internal M05HarborSurvey(Transform parent, Func<string, int> getInt, Action<string, int> setInt)
         {
@@ -47,18 +64,24 @@ namespace Rpg.Runtime
                 canvas.sortingOrder = 45;
                 RpgUiTheme.FitReferenceArea(hud.GetComponent<CanvasScaler>(), new Vector2(960f, 540f));
                 var rect = (RectTransform)hud.transform;
-                var journal = Control(rect, "M05 survey journal", 0f,
+                journalButton = Control(rect, "M05 survey journal", 0f,
                     Hint(RpgInputAdapter.WorldModalKeyboardShortcutLabel(RpgMapModalKind.QuestJournal)) +
-                    Copy("m05.harbor_survey.action.journal"));
-                journal.onClick.AddListener(() => journalRequested = true);
-                var back = Control(rect, "M05 return to quay", 50f,
-                    Hint(RpgInputAdapter.GameplayKeyboardBackLabel()) + Copy("m05.harbor_survey.action.back"));
-                back.onClick.AddListener(() => returnRequested = true);
+                    Copy("m05.harbor_survey.action.journal"), out journalLabel);
+                journalButton.onClick.AddListener(() => journalRequested = true);
+                backButton = Control(rect, "M05 return to quay", 50f,
+                    Hint(RpgInputAdapter.GameplayKeyboardBackLabel()) + Copy("m05.harbor_survey.action.back"),
+                    out backLabel);
+                backButton.onClick.AddListener(() => returnRequested = true);
                 interact = Hint(RpgInputAdapter.GameplayKeyboardInteractionLabel());
                 prompt = RpgUiTheme.CreateHudPlate(rect, "M05 survey hint", new Vector2(0.5f, 0f),
-                    new Vector2(0f, 47f), new Vector2(744f, 68f), 20, RpgUiTheme.CardAccentColor, out _);
+                    new Vector2(0f, 47f), new Vector2(744f, 68f), LandscapePromptFontSize,
+                    RpgUiTheme.CardAccentColor, out GameObject promptPlateObject);
+                promptPlate = (RectTransform)promptPlateObject.transform;
                 RpgLiveUiArtSkinOverhaul.SkinHierarchy(Session.MinimapHud.RootObject.transform);
                 RpgLiveUiArtSkinOverhaul.SkinHierarchy(hud.transform);
+                aspectWatcher = hud.AddComponent<ViewportAspectWatcher>();
+                aspectWatcher.AspectChanged = LayoutForViewportAspect;
+                LayoutForViewportAspect((float)Mathf.Max(1, Screen.width) / Mathf.Max(1, Screen.height));
                 RefreshHint();
             }
             catch
@@ -68,6 +91,51 @@ namespace Rpg.Runtime
             }
         }
 
+        internal void LayoutForViewportAspect(float aspect)
+        {
+            if (disposed || hud == null || prompt == null || promptPlate == null ||
+                journalButton == null || journalLabel == null || backButton == null || backLabel == null)
+                return;
+            if (float.IsNaN(aspect) || float.IsInfinity(aspect) || aspect <= 0f)
+                return;
+            bool portrait = IsNarrowPortrait(aspect);
+            if (narrowPortraitHud == portrait)
+                return;
+            narrowPortraitHud = portrait;
+
+            Vector2 buttonSize = portrait ? new Vector2(560f, 108f) : new Vector2(234f, 44f);
+            float buttonX = portrait ? 298f : 133f;
+            float firstY = portrait ? -72f : -38f;
+            float stepY = portrait ? 124f : 50f;
+            int buttonFont = portrait ? NarrowPortraitButtonFontSize : LandscapeButtonFontSize;
+            int buttonMinFont = portrait ? 26 : 10;
+            ApplyControlLayout(journalButton, journalLabel, buttonSize,
+                new Vector2(buttonX, firstY), buttonFont, buttonMinFont);
+            ApplyControlLayout(backButton, backLabel, buttonSize,
+                new Vector2(buttonX, firstY - stepY), buttonFont, buttonMinFont);
+
+            Vector2 promptSize = portrait ? new Vector2(880f, 168f) : new Vector2(744f, 68f);
+            promptPlate.anchoredPosition = portrait ? new Vector2(0f, 102f) : new Vector2(0f, 47f);
+            promptPlate.sizeDelta = promptSize;
+            prompt.rectTransform.sizeDelta = promptSize -
+                new Vector2(portrait ? 32f : 16f, portrait ? 20f : 6f);
+            int promptFont = portrait ? NarrowPortraitPromptFontSize : LandscapePromptFontSize;
+            prompt.fontSize = promptFont;
+            prompt.resizeTextMaxSize = promptFont;
+            prompt.resizeTextMinSize = portrait ? 28 : Mathf.Max(10, LandscapePromptFontSize - 4);
+        }
+
+        private static void ApplyControlLayout(Button button, Text label, Vector2 size,
+            Vector2 anchoredPosition, int fontSize, int minFontSize)
+        {
+            var rect = (RectTransform)button.transform;
+            rect.sizeDelta = size;
+            rect.anchoredPosition = anchoredPosition;
+            label.fontSize = fontSize;
+            label.resizeTextMaxSize = fontSize;
+            label.resizeTextMinSize = minFontSize;
+        }
+
         // M9: copy lives in tools/localization/strings/m05_harbor.json and the saved
         // "Rpg UI" tables, read in the language this survey was opened with.
         private string Copy(string key) =>
@@ -75,10 +143,10 @@ namespace Rpg.Runtime
 
         private static string Hint(string key) => string.IsNullOrEmpty(key) ? "" : "[" + key + "] ";
 
-        private static Button Control(RectTransform parent, string name, float offset, string text)
+        private static Button Control(RectTransform parent, string name, float offset, string text, out Text label)
         {
             Button button = RpgUiTheme.CreateButton(parent, name, Vector2.zero,
-                new Vector2(234f, 44f), 19, out Text label);
+                new Vector2(234f, 44f), LandscapeButtonFontSize, out label);
             var rect = (RectTransform)button.transform;
             rect.anchorMin = rect.anchorMax = new Vector2(0f, 1f);
             rect.anchoredPosition = new Vector2(133f, -38f - offset);
@@ -227,10 +295,28 @@ namespace Rpg.Runtime
         {
             if (disposed) return;
             disposed = true;
+            if (aspectWatcher != null) aspectWatcher.AspectChanged = null;
             if (root != null) root.SetActive(false);
             ferry?.Dispose();
             Session?.Dispose();
             RpgPresentationMath.DestroySafe(root);
+        }
+
+        private sealed class ViewportAspectWatcher : UIBehaviour
+        {
+            public Action<float> AspectChanged;
+
+            protected override void OnRectTransformDimensionsChange()
+            {
+                if (AspectChanged == null)
+                    return;
+                var rectTransform = transform as RectTransform;
+                if (rectTransform == null)
+                    return;
+                Rect rect = rectTransform.rect;
+                if (rect.width > 0f && rect.height > 0f)
+                    AspectChanged(rect.width / rect.height);
+            }
         }
     }
 }
