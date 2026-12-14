@@ -503,7 +503,7 @@ namespace Rpg.Editor
         private static readonly string[] NoticeNames =
         {
             "THIRD_PARTY_NOTICES.md",
-            "fusion-pixel-font-OFL.txt",
+            "noto-sans-sc-OFL.txt",
         };
 
         public int callbackOrder => 0;

@@ -21,14 +21,14 @@ namespace Rpg.Tests.Windows
                 string source = Path.Combine(sandbox, "source");
                 Directory.CreateDirectory(source);
                 const string notice = "THIRD_PARTY_NOTICES.md";
-                const string license = "fusion-pixel-font-OFL.txt";
+                const string license = "noto-sans-sc-OFL.txt";
                 File.WriteAllText(Path.Combine(source, notice), "Notice fixture");
                 string executable = Path.Combine(sandbox, "output", "Rpg.exe");
                 string output = Path.Combine(sandbox, "output", "ThirdPartyNotices");
                 Assert.Throws<BuildFailedException>(() => RpgPlayerNotices.CopyNotices(source, executable));
                 Assert.That(Directory.Exists(output), Is.False);
 
-                File.WriteAllText(Path.Combine(source, license), "Licence fixture");
+                File.Copy(Path.Combine(RpgPlayerNotices.SourceDirectory, license), Path.Combine(source, license));
                 RpgPlayerNotices.CopyNotices(source, executable);
                 Assert.That(File.ReadAllBytes(Path.Combine(output, notice)), Is.EqualTo(File.ReadAllBytes(Path.Combine(source, notice))));
                 Assert.That(File.ReadAllBytes(Path.Combine(output, license)), Is.EqualTo(File.ReadAllBytes(Path.Combine(source, license))));
