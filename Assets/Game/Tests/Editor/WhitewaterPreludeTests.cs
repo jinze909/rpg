@@ -1,7 +1,9 @@
+using System.Reflection;
 using NUnit.Framework;
 using Rpg.Runtime;
 using UnityEngine;
 using UnityEngine.Localization.Tables;
+using UnityEngine.UI;
 
 namespace Rpg.Tests.Editor
 {
@@ -269,6 +271,76 @@ namespace Rpg.Tests.Editor
                     "A repeated S00 visit must not promise loading an unavailable checkpoint.");
                 Assert.That(zh.GetEntry(key)?.LocalizedValue, Does.Contain("重玩"),
                     "The same replay warning must remain readable after switching language.");
+            }
+        }
+
+        [Test]
+        public void S00FinishedRollCallChoicesStayOpenAcrossLanguageAndAspectChanges()
+        {
+            string previousLanguage = RpgUiLocalization.Language;
+            float previousTypingSpeed = RpgDialoguePager.TypingSpeed;
+            var root = new GameObject("S00 choice persistence test");
+            try
+            {
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                RpgDialoguePager.TypingSpeed = 0f;
+                var stage = root.AddComponent<WhitewaterPrelude>();
+                stage.Begin(null);
+                stage.LayoutForAspect(16f / 9f);
+                Assert.That(stage.Pager, Is.Not.Null);
+
+                for (int i = 0; i < 24 && stage.Pager.IsReading; i++)
+                    stage.Pager.Continue();
+                stage.Pager.RevealPage();
+                Assert.That(stage.Pager.IsReading, Is.False,
+                    "Finishing the roll call pages must reveal the choices.");
+
+                Button firstChoice = root.GetComponentsInChildren<Button>(true)[0];
+                foreach (Button button in root.GetComponentsInChildren<Button>(true))
+                {
+                    if (button.gameObject.name == "S00 choice 0")
+                    {
+                        firstChoice = button;
+                        break;
+                    }
+                }
+                Assert.That(firstChoice.gameObject.name, Is.EqualTo("S00 choice 0"));
+                Assert.That(firstChoice.gameObject.activeInHierarchy && firstChoice.IsInteractable(), Is.True,
+                    "Roll call choices must be interactive once reading finishes.");
+
+                MethodInfo refreshLanguage = typeof(WhitewaterPrelude).GetMethod(
+                    "RefreshStageLanguage", BindingFlags.Instance | BindingFlags.NonPublic);
+                Assert.That(refreshLanguage, Is.Not.Null);
+
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                refreshLanguage.Invoke(stage, null);
+                Assert.That(stage.Pager.IsReading, Is.False,
+                    "Switching language after finishing the passage must not re-hide choices.");
+                Assert.That(firstChoice.gameObject.activeInHierarchy && firstChoice.IsInteractable(), Is.True,
+                    "Roll call choices must stay interactive after switching to Chinese.");
+                Assert.That(firstChoice.GetComponentInChildren<Text>(true).text,
+                    Is.EqualTo(RpgUiLocalization.Get("s00.rollcall.choice.here", RpgUiLocalization.Chinese)));
+
+                stage.LayoutForAspect(320f / 800f);
+                Assert.That(stage.Pager.IsReading, Is.False,
+                    "Switching to narrow portrait after finishing must not re-hide choices.");
+                Assert.That(firstChoice.gameObject.activeInHierarchy && firstChoice.IsInteractable(), Is.True,
+                    "Roll call choices must remain interactive in narrow portrait.");
+
+                stage.LayoutForAspect(16f / 9f);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                refreshLanguage.Invoke(stage, null);
+                Assert.That(stage.Pager.IsReading, Is.False,
+                    "Returning to landscape English must keep finished choices open.");
+                Assert.That(firstChoice.gameObject.activeInHierarchy && firstChoice.IsInteractable(), Is.True);
+                Assert.That(firstChoice.GetComponentInChildren<Text>(true).text,
+                    Is.EqualTo(RpgUiLocalization.Get("s00.rollcall.choice.here", RpgUiLocalization.English)));
+            }
+            finally
+            {
+                RpgDialoguePager.TypingSpeed = previousTypingSpeed;
+                RpgUiLocalization.SetLanguage(previousLanguage);
+                Object.DestroyImmediate(root);
             }
         }
     }
