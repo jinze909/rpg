@@ -326,8 +326,10 @@ namespace Rpg.Tests.Editor
         public void BountyBoardHudPanel_SameRegionRestoreRequiresFreshClaimConfirmation()
         {
             var root = new GameObject("MapBountyBoardRestoredView");
+            string previousLanguage = RpgUiLocalization.Language;
             try
             {
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                 using (var boot = new RpgMapSceneBootstrapper(
                     initialMapId: RpgWorldMapId.EchoWell,
                     overrideTileSlices: new Sprite[] { null }))
@@ -369,7 +371,7 @@ namespace Rpg.Tests.Editor
             }
             finally
             {
-                UnityEngine.Object.DestroyImmediate(root);
+                RpgUiLocalization.SetLanguage(previousLanguage);                UnityEngine.Object.DestroyImmediate(root);
             }
         }
 
@@ -377,8 +379,10 @@ namespace Rpg.Tests.Editor
         public void BountyBoardHudPanel_RejectsStaleRegionClaimUntilBoardRefreshIsConfirmed()
         {
             var root = new GameObject("MapBountyBoardStaleRegion");
+            string previousLanguage = RpgUiLocalization.Language;
             try
             {
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                 using (var boot = new RpgMapSceneBootstrapper(
                     initialMapId: RpgWorldMapId.EchoWell,
                     overrideTileSlices: new Sprite[] { null }))
@@ -426,7 +430,7 @@ namespace Rpg.Tests.Editor
             }
             finally
             {
-                UnityEngine.Object.DestroyImmediate(root);
+                RpgUiLocalization.SetLanguage(previousLanguage);                UnityEngine.Object.DestroyImmediate(root);
             }
         }
 
@@ -434,8 +438,10 @@ namespace Rpg.Tests.Editor
         public void BountyBoardRequiresTheVisibleQuoteAfterSameRegionLiveProgressChanges()
         {
             var root = new GameObject("MapBountyBoardChangedLiveQuote");
+            string previousLanguage = RpgUiLocalization.Language;
             try
             {
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                 using (var boot = new RpgMapSceneBootstrapper(initialMapId: RpgWorldMapId.EchoWell,
                     overrideTileSlices: new Sprite[] { null }))
                 using (var panel = new RpgMapBountyBoardHudPanel(root.transform, boot))
@@ -483,7 +489,7 @@ namespace Rpg.Tests.Editor
             }
             finally
             {
-                UnityEngine.Object.DestroyImmediate(root);
+                RpgUiLocalization.SetLanguage(previousLanguage);                UnityEngine.Object.DestroyImmediate(root);
             }
         }
 

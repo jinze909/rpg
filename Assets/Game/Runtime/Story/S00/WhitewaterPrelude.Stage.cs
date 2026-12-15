@@ -176,7 +176,11 @@ namespace Rpg.Runtime
             // One speaker per page: the sergeant, Shen Li, Han Qiao and the
             // two bit parts (Ma Xiaoliu at roll call, the stranded cook) each
             // get their own line with the nameplate turning to them.
-            pager = RpgDialoguePager.AttachScene(narration, speakerPlateLabel, null, null,
+            pager = RpgDialoguePager.AttachScene(narration, speakerPlateLabel, null, () =>
+                {
+                    if (!restoringFinishedPager && pager != null && !pager.IsReading)
+                        completedNarrationKey = CurrentNarrationKey();
+                },
                 EnglishCopy("s00.speaker.sergeant"), ChineseCopy("s00.speaker.sergeant"),
                 EnglishCopy("s00.speaker.shen_li"), ChineseCopy("s00.speaker.shen_li"),
                 EnglishCopy("s00.speaker.han_qiao"), ChineseCopy("s00.speaker.han_qiao"),
@@ -498,6 +502,14 @@ namespace Rpg.Runtime
             if (!force && Mathf.Abs(lastStageLayoutAspect - aspect) < 0.01f)
                 return;
             lastStageLayoutAspect = aspect;
+            string passageKey = CurrentNarrationKey();
+            bool sameRenderedPassage = lastPagerNarrationKey != null &&
+                string.Equals(lastPagerNarrationKey, passageKey, StringComparison.Ordinal);
+            bool wasFinishedBeforeLayout = sameRenderedPassage &&
+                pager != null &&
+                !pager.IsReading &&
+                (string.Equals(completedNarrationKey, passageKey, StringComparison.Ordinal) ||
+                 pager.PageIndex > 0);
             repairPause?.LayoutForViewportAspect(aspect);
             Vector2[] slots = StageLayoutSlots(aspect);
             title.rectTransform.anchoredPosition = slots[0];
@@ -588,6 +600,8 @@ namespace Rpg.Runtime
             instructions.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical,
                 narrow ? phone.Instructions.height : 26f);
             ApplyStageType(aspect);
+            if (sameRenderedPassage)
+                SyncPagerPreservingFinishedState(preserveFinishedPager: wasFinishedBeforeLayout);
         }
 
         // Type sizes for the current shape: 30pt on a phone (40pt for the

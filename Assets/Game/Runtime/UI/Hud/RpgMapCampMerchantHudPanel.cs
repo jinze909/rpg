@@ -379,29 +379,32 @@ namespace Rpg.Runtime
                 string label = string.Format(RpgUiLocalization.Get("map.camp.merchant.bounty_row", RpgUiLocalization.Chinese),
                     b.TitleZh, Math.Min(progress, b.TargetCount), b.TargetCount, b.SaltSilverReward,
                     b.DescriptionZh);
-                string statusText = claimed ? RpgUiLocalization.Get("map.camp.merchant.bounty.claimed", RpgUiLocalization.Chinese)
-                    : (ready ? RpgUiLocalization.Get("map.camp.merchant.bounty.ready", RpgUiLocalization.Chinese) : RpgUiLocalization.Get("map.camp.merchant.bounty.in_progress", RpgUiLocalization.Chinese));
+                string statusKey = claimed ? "map.camp.merchant.bounty.claimed"
+                    : (ready ? "map.camp.merchant.bounty.ready" : "map.camp.merchant.bounty.in_progress");
 
-                SpawnRow(
+                Button statusBtn = SpawnRow(
                     "BountyRow_" + b.Id,
                     i,
                     rowHeight,
                     spacing,
                     label,
-                    statusText,
+                    RpgUiLocalization.Get(statusKey),
                     false,
                     null);
+                _supplyActionCaptionKeys.Add(statusBtn.GetComponentInChildren<Text>(true), statusKey);
             }
 
+            string claimCaptionKey = anyReady ? "map.camp.merchant.claim_button" : "map.camp.merchant.claim_none";
             _claimBountiesButton = SpawnRow(
                 "ClaimAllBountiesRow",
                 bounties.Count,
                 rowHeight,
                 spacing,
                 RpgUiLocalization.Get("map.camp.merchant.claim_row", RpgUiLocalization.Chinese),
-                anyReady ? RpgUiLocalization.Get("map.camp.merchant.claim_button", RpgUiLocalization.Chinese) : RpgUiLocalization.Get("map.camp.merchant.claim_none", RpgUiLocalization.Chinese),
+                RpgUiLocalization.Get(claimCaptionKey),
                 anyReady,
                 HandleClaimBountiesClicked);
+            _supplyActionCaptionKeys.Add(_claimBountiesButton.GetComponentInChildren<Text>(true), claimCaptionKey);
         }
 
         private void SetFeedback(string message)

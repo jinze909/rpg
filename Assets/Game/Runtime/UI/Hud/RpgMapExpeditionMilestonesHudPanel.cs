@@ -14,8 +14,7 @@ namespace Rpg.Runtime
     /// </summary>
     public sealed class RpgMapExpeditionMilestonesHudPanel : IDisposable
     {
-        // This panel is authored in Chinese only for now: read the zh-Hans table
-        // whatever the current language, so the copy matches the service records.
+        // The remaining service-derived row and status copy is authored in Chinese.
         private static string Copy(string key) => RpgUiLocalization.Get(key, RpgUiLocalization.Chinese);
 
         public const float NarrowPortraitAspectThreshold = 0.60f;
@@ -53,6 +52,8 @@ namespace Rpg.Runtime
         private bool _unclaimedOnly;
         private int _claimableCount;
         private int _claimedCount;
+        private int _milestoneCount;
+        private int _overallCompletionPercent;
         private bool _visible;
         private bool _disposed;
 
@@ -158,7 +159,7 @@ namespace Rpg.Runtime
                 modal.transform,
                 "ClaimAllButton",
                 new Vector2(0.72f, 0.89f), new Vector2(0.96f, 0.96f),
-                Copy("map.expedition.milestones.claim_all_button"),
+                RpgUiLocalization.Get("map.expedition.milestones.claim_all_button"),
                 _font,
                 interactable: false,
                 HandleClaimAllClicked);
@@ -181,7 +182,7 @@ namespace Rpg.Runtime
             _filterButton = CreateActionButton(
                 modal.transform, "ToggleUnclaimedFilterButton",
                 new Vector2(0.75f, 0.69f), new Vector2(0.96f, 0.76f),
-                Copy("map.expedition.milestones.filter_all"), _font, interactable: true,
+                RpgUiLocalization.Get("map.expedition.milestones.filter_all"), _font, interactable: true,
                 () =>
                 {
                     if (CanReceiveInput() && _filterButton != null &&
@@ -201,6 +202,7 @@ namespace Rpg.Runtime
             _rowsRect.offsetMax = Vector2.zero;
             _rowContainer = rowsGo.transform;
 
+            RpgUiLocalization.Changed += RefreshLocalizedCopy;
             ApplyLayoutForViewportAspect(ResolveCurrentViewportAspect());
 
             _visible = false;
@@ -225,7 +227,6 @@ namespace Rpg.Runtime
             {
                 _modalRect.sizeDelta = ComputeNarrowPortraitModalSize(viewportAspect);
                 SetAnchors(_headerText.rectTransform, new Vector2(0.04f, 0.935f), new Vector2(0.96f, 0.980f));
-                _headerText.fontSize = 44;
 
                 SetAnchors((RectTransform)_claimAllButton.transform, new Vector2(0.04f, 0.875f), new Vector2(0.64f, 0.925f));
                 if (_claimAllButtonText != null)
@@ -251,7 +252,6 @@ namespace Rpg.Runtime
             {
                 _modalRect.sizeDelta = LegacyModalSize;
                 SetAnchors(_headerText.rectTransform, new Vector2(0.04f, 0.89f), new Vector2(0.70f, 0.96f));
-                _headerText.fontSize = 15;
 
                 SetAnchors((RectTransform)_claimAllButton.transform, new Vector2(0.72f, 0.89f), new Vector2(0.96f, 0.96f));
                 if (_claimAllButtonText != null)
@@ -274,6 +274,7 @@ namespace Rpg.Runtime
                 SetAnchors(_rowsRect, new Vector2(0.04f, 0.04f), new Vector2(0.96f, 0.67f));
             }
 
+            UpdateHeaderFit();
             RelayoutSpawnedRows();
         }
 
@@ -353,8 +354,9 @@ namespace Rpg.Runtime
                 }
             }
 
-            _headerText.text = string.Format(Copy("map.expedition.milestones.header"),
-                progress.OverallWorldCompletionPercent, _claimedCount, statuses.Count);
+            _overallCompletionPercent = progress.OverallWorldCompletionPercent;
+            _milestoneCount = statuses.Count;
+            UpdateHeaderCopy();
 
             _summaryText.text = string.Format(Copy("map.expedition.milestones.progress_line1"),
                                     progress.LootedCaches, progress.TotalCaches,
@@ -368,12 +370,7 @@ namespace Rpg.Runtime
                                 _lastMilestoneSummary.SummaryLineZh;
 
             UpdateClaimButtonState();
-            if (_filterButtonText != null)
-            {
-                _filterButtonText.text = Copy(_unclaimedOnly
-                    ? "map.expedition.milestones.filter_unclaimed"
-                    : "map.expedition.milestones.filter_all");
-            }
+            UpdateFilterButtonCopy();
 
             int visibleRowCount = 0;
             for (int i = 0; i < statuses.Count; i++)
@@ -418,6 +415,7 @@ namespace Rpg.Runtime
             }
 
             _disposed = true;
+            RpgUiLocalization.Changed -= RefreshLocalizedCopy;
             _visible = false;
             ClearRows();
             RpgPresentationMath.DestroySafe(_rootObject);
@@ -501,13 +499,59 @@ namespace Rpg.Runtime
                     : new Color(0.16f, 0.17f, 0.20f, 0.70f);
             }
 
-            if (_claimAllButtonText != null)
+            UpdateClaimButtonCopy();
+        }
+
+        private void RefreshLocalizedCopy()
+        {
+            if (IsDisposed)
             {
-                _claimAllButtonText.text = canClaim
-                    ? string.Format(Copy("map.expedition.milestones.claim_button"),
-                        _claimableCount, _lastMilestoneSummary.UnclaimedSaltSilverReward)
-                    : Copy("map.expedition.milestones.claim_none");
+                return;
             }
+
+            UpdateHeaderCopy();
+            UpdateClaimButtonCopy();
+            UpdateFilterButtonCopy();
+        }
+
+        private void UpdateHeaderCopy()
+        {
+            UpdateHeaderFit();
+            _headerText.text = string.Format(RpgUiLocalization.Get("map.expedition.milestones.header"),
+                _overallCompletionPercent, _claimedCount, _milestoneCount);
+        }
+
+        private void UpdateHeaderFit()
+        {
+            // The full English title is wider. Keep its single line inside the portrait header.
+            _headerText.fontSize = !_isNarrowPortraitLayout ? 15
+                : RpgUiLocalization.Language == RpgUiLocalization.English ? 36 : 44;
+        }
+
+        private void UpdateClaimButtonCopy()
+        {
+            if (_claimAllButtonText == null)
+            {
+                return;
+            }
+
+            bool canClaim = _claimableCount > 0;
+            _claimAllButtonText.text = canClaim
+                ? string.Format(RpgUiLocalization.Get("map.expedition.milestones.claim_button"),
+                    _claimableCount, _lastMilestoneSummary.UnclaimedSaltSilverReward)
+                : RpgUiLocalization.Get("map.expedition.milestones.claim_none");
+        }
+
+        private void UpdateFilterButtonCopy()
+        {
+            if (_filterButtonText == null)
+            {
+                return;
+            }
+
+            _filterButtonText.text = RpgUiLocalization.Get(_unclaimedOnly
+                ? "map.expedition.milestones.filter_unclaimed"
+                : "map.expedition.milestones.filter_all");
         }
 
         private void SpawnInfoRow(

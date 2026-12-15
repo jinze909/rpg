@@ -1,3 +1,4 @@
+using System.Linq;
 using System;
 using System.Collections.Generic;
 using NUnit.Framework;
@@ -12,6 +13,7 @@ namespace Rpg.Tests.Editor
         [Test]
         public void ExpeditionMilestonesHudPanel_NarrowPortraitLayout_FitsRowsAndRestoresLegacyLayout()
         {
+            string previousLanguage = RpgUiLocalization.Language;
             var root = new GameObject("MilestonePortraitLayoutRoot");
             var store = new Dictionary<string, int>(StringComparer.Ordinal);
             foreach (var region in RpgExpandedWorldScale.AllSpecs)
@@ -22,6 +24,7 @@ namespace Rpg.Tests.Editor
 
             try
             {
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                 using (var boot = new RpgMapSceneBootstrapper(
                     initialMapId: RpgWorldMapId.EchoWell,
                     overrideTileSlices: new Sprite[] { null }))
@@ -150,6 +153,7 @@ namespace Rpg.Tests.Editor
             }
             finally
             {
+                RpgUiLocalization.SetLanguage(previousLanguage);
                 UnityEngine.Object.DestroyImmediate(root);
             }
         }
@@ -167,8 +171,10 @@ namespace Rpg.Tests.Editor
                     store[RpgMapRegionalReputationService.ReputationKey(region.MapId)] =
                         RpgMapRegionalReputationService.SwornThreshold;
                 int writes = 0;
+                string previousLanguage = RpgUiLocalization.Language;
                 try
                 {
+                    RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                     using (var boot = new RpgMapSceneBootstrapper(
                         initialMapId: spec.MapId, overrideTileSlices: new Sprite[] { null }))
                     using (var panel = new RpgMapExpeditionMilestonesHudPanel(root.transform, boot,
@@ -231,6 +237,7 @@ namespace Rpg.Tests.Editor
                 }
                 finally
                 {
+                    RpgUiLocalization.SetLanguage(previousLanguage);
                     UnityEngine.Object.DestroyImmediate(root);
                 }
             }
@@ -618,6 +625,149 @@ namespace Rpg.Tests.Editor
             {
                 UnityEngine.Object.DestroyImmediate(root);
             }
+        }
+
+        [Test]
+        public void ExpeditionMilestonesLiveLocale_TranslatesActionButtonsWithoutResettingRowsOrClaimState()
+        {
+            string previousLanguage = RpgUiLocalization.Language;
+            var root = new GameObject("MilestoneLiveLocaleRoot");
+            var store = new Dictionary<string, int>(StringComparer.Ordinal);
+            foreach (var region in RpgExpandedWorldScale.AllSpecs)
+            {
+                store[RpgMapRegionalReputationService.ReputationKey(region.MapId)] =
+                    RpgMapRegionalReputationService.SwornThreshold;
+            }
+
+            try
+            {
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                using (var boot = new RpgMapSceneBootstrapper(
+                    initialMapId: RpgWorldMapId.EchoWell,
+                    overrideTileSlices: new Sprite[] { null }))
+                {
+                    using (var panel = new RpgMapExpeditionMilestonesHudPanel(
+                        root.transform,
+                        boot,
+                        k => store.TryGetValue(k, out int value) ? value : 0,
+                        (k, v) => store[k] = v))
+                    {
+                        var canvas = root.transform.Find("MapExpeditionMilestonesHudPanel").GetComponent<Canvas>();
+                        var modal = canvas.transform.Find("MilestonesModalBox").GetComponent<RectTransform>();
+                        var claimBtn = modal.Find("ClaimAllButton").GetComponent<Button>();
+                        var filterBtn = modal.Find("ToggleUnclaimedFilterButton").GetComponent<Button>();
+                        var rowsRect = modal.Find("MilestoneRows").GetComponent<RectTransform>();
+
+                        Assert.IsTrue(panel.Show());
+                        panel.ApplyLayoutForViewportAspect(320f / 568f);
+                        Canvas.ForceUpdateCanvases();
+
+                        int expectedClaimable = panel.ClaimableCount;
+                        int expectedSilver = panel.ClaimableSaltSilver;
+                        Assert.Greater(expectedClaimable, 0);
+                        Assert.Greater(expectedSilver, 0);
+                        Assert.Greater(rowsRect.childCount, 0);
+
+                        var firstRow = rowsRect.GetChild(0);
+                        var claimAction = claimBtn.onClick;
+                        var filterAction = filterBtn.onClick;
+                        int balanceBefore = boot.Driver.Facade.BountyAndSupply.SaltSilverBalance;
+
+                        Text headerLabel = modal.Find("HeaderLabel").GetComponent<Text>();
+                        string originalHeader = panel.HeaderText;
+                        StringAssert.StartsWith("四境远征总录", originalHeader);
+
+                        string expectedClaimZh = $"领取奖励（{expectedClaimable}｜+{expectedSilver}盐银）";
+                        string expectedClaimEn = $"Claim rewards ({expectedClaimable} | +{expectedSilver} salt silver)";
+
+                        AssertButtonCopy(claimBtn, expectedClaimZh, checkWidth: true);
+                        AssertButtonCopy(filterBtn, "显示：全部", checkWidth: true);
+
+                        RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                        Canvas.ForceUpdateCanvases();
+                        AssertButtonCopy(claimBtn, expectedClaimEn, checkWidth: true);
+                        AssertButtonCopy(filterBtn, "Show: all", checkWidth: true);
+                        StringAssert.StartsWith("Four-Region Expedition Record", panel.HeaderText);
+                        var numbers = System.Text.RegularExpressions.Regex.Matches(originalHeader, @"\d+")
+                            .Cast<System.Text.RegularExpressions.Match>().Select(m => m.Value).ToArray();
+                        var localizedNumbers = System.Text.RegularExpressions.Regex.Matches(panel.HeaderText, @"\d+")
+                            .Cast<System.Text.RegularExpressions.Match>().Select(m => m.Value).ToArray();
+                        CollectionAssert.AreEqual(numbers, localizedNumbers, "Switching language must not change progress counts.");
+                        Assert.LessOrEqual(headerLabel.preferredWidth, headerLabel.rectTransform.rect.width + 1f);
+                        RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "map-expedition-milestones-actions-320x568-en", 320, 568);
+
+                        Assert.IsTrue(panel.IsVisible);
+                        Assert.IsFalse(panel.UnclaimedOnly);
+                        Assert.AreEqual(expectedClaimable, panel.ClaimableCount);
+                        Assert.AreEqual(balanceBefore, boot.Driver.Facade.BountyAndSupply.SaltSilverBalance);
+                        Assert.AreSame(firstRow, rowsRect.GetChild(0));
+                        Assert.AreSame(claimAction, claimBtn.onClick);
+                        Assert.AreSame(filterAction, filterBtn.onClick);
+
+                        RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                        Canvas.ForceUpdateCanvases();
+                        AssertButtonCopy(claimBtn, expectedClaimZh, checkWidth: true);
+                        AssertButtonCopy(filterBtn, "显示：全部", checkWidth: true);
+                        Assert.AreEqual(originalHeader, panel.HeaderText);
+                        RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "map-expedition-milestones-actions-320x568-zh", 320, 568);
+                        Assert.AreSame(firstRow, rowsRect.GetChild(0));
+
+                        // Filter toggle under English stays localized across live switches.
+                        RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                        filterBtn.onClick.Invoke();
+                        Canvas.ForceUpdateCanvases();
+                        Assert.IsTrue(panel.UnclaimedOnly);
+                        AssertButtonCopy(filterBtn, "Show: unclaimed", checkWidth: true);
+
+                        RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                        Canvas.ForceUpdateCanvases();
+                        Assert.IsTrue(panel.UnclaimedOnly);
+                        AssertButtonCopy(filterBtn, "显示：未领取", checkWidth: true);
+
+                        // Claiming transitions ClaimAllButton to the empty-claim state in both locales.
+                        Assert.IsTrue(panel.TryClickClaimAllEligible());
+                        Assert.AreEqual(0, panel.ClaimableCount);
+                        AssertButtonCopy(claimBtn, "暂无可领", checkWidth: true);
+
+                        foreach (float aspect in new[] { 320f / 800f, 16f / 9f })
+                        {
+                            panel.ApplyLayoutForViewportAspect(aspect);
+                            Canvas.ForceUpdateCanvases();
+
+                            RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                            Canvas.ForceUpdateCanvases();
+                            AssertButtonCopy(claimBtn, "Nothing to claim", checkWidth: true);
+                            AssertButtonCopy(filterBtn, "Show: unclaimed", checkWidth: true);
+                            Assert.LessOrEqual(headerLabel.preferredWidth, headerLabel.rectTransform.rect.width + 1f);
+
+                            RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                            Canvas.ForceUpdateCanvases();
+                            AssertButtonCopy(claimBtn, "暂无可领", checkWidth: true);
+                            AssertButtonCopy(filterBtn, "显示：未领取", checkWidth: true);
+                        }
+                    }
+
+                    // Disposed panel must stay unsubscribed from live locale changes.
+                    RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                }
+            }
+            finally
+            {
+                RpgUiLocalization.SetLanguage(previousLanguage);
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        private static void AssertButtonCopy(Button button, string expectedText, bool checkWidth)
+        {
+            var label = button.GetComponentInChildren<Text>(true);
+            Assert.IsNotNull(label, button.name);
+            Assert.AreEqual(expectedText, label.text, button.name);
+            if (checkWidth)
+            {
+                Assert.LessOrEqual(label.preferredWidth, label.rectTransform.rect.width + 1f, button.name + ":" + label.text);
+            }
+            Assert.LessOrEqual(label.preferredHeight, label.rectTransform.rect.height + 1f, button.name + ":" + label.text);
         }
     }
 }

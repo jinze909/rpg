@@ -94,6 +94,7 @@ namespace Rpg.Runtime
         public int DisplayedRowCount => _spawnedRows.Count;
         public int LastSearchHitCount => _lastSearchHitCount;
         private int SearchPageSize => _isNarrowPortraitLayout ? PhoneSearchPageSize : DesktopSearchPageSize;
+        private int SearchPageCount => Math.Max(1, 1 + (_lastSearchHitCount - 1) / SearchPageSize);
         public int AverageCompletionPercent => _averageCompletionPercent;
         public IReadOnlyList<RpgMapRegionGazetteerCard> LastCards => _lastCards;
         public string HeaderText => _headerText != null ? _headerText.text : string.Empty;
@@ -296,11 +297,22 @@ namespace Rpg.Runtime
             SetNavigationCaption(_overviewTabLabel, "map.gazetteer.overview_tab");
             SetNavigationCaption(_searchTabLabel, "map.gazetteer.search_tab");
             SetNavigationCaption(_submitSearchLabel, "map.gazetteer.submit_button");
+            SetNavigationCaption(_keywordPlaceholder, "map.gazetteer.search_placeholder");
             SetNavigationCaption(_previousPageLabel, "map.gazetteer.page_previous");
             SetNavigationCaption(_nextPageLabel, "map.gazetteer.page_next");
             SetNavigationCaption(_clearSearchLabel, "map.gazetteer.clear_button");
             SetNavigationCaption(_closeButtonLabel, "map.gazetteer.close_button");
             RefreshScopeAndRouteCaptions();
+            if (_activeTab == RpgMapGazetteerHudTab.SearchResults)
+                RefreshSearchPageCaption();
+        }
+
+        private void RefreshSearchPageCaption()
+        {
+            // Reuse the displayed search state. Language changes must not
+            // resubmit the keyword, rebuild rows or move the current page.
+            _pageLabel.text = string.Format(RpgUiLocalization.Get("map.gazetteer.page_label"),
+                _searchPage + 1, SearchPageCount);
         }
 
         private void RefreshScopeAndRouteCaptions()
@@ -604,11 +616,11 @@ namespace Rpg.Runtime
                 }
 
                 int pageSize = SearchPageSize;
-                int pageCount = Math.Max(1, 1 + (hits.Count - 1) / pageSize);
+                int pageCount = SearchPageCount;
                 _searchAnchorIndex = Mathf.Clamp(_searchAnchorIndex, 0, Math.Max(0, hits.Count - 1));
                 _searchPage = Mathf.Clamp(_searchPage, 0, pageCount - 1);
                 _searchPager.SetActive(pageCount > 1);
-                _pageLabel.text = string.Format(Copy("map.gazetteer.page_label"), _searchPage + 1, pageCount);
+                RefreshSearchPageCaption();
                 _previousPageButton.interactable = _searchPage > 0;
                 _nextPageButton.interactable = _searchPage + 1 < pageCount;
                 SetButtonColor(_previousPageButton, _previousPageButton.interactable);
@@ -1012,7 +1024,7 @@ namespace Rpg.Runtime
             placeholder = CreateText(box.transform, "KeywordPlaceholder",
                 new Vector2(0.025f, 0f), new Vector2(0.975f, 1f),
                 font, 14, TextAnchor.MiddleLeft, new Color(0.72f, 0.79f, 0.86f));
-            placeholder.text = Copy("map.gazetteer.search_placeholder");
+            placeholder.text = RpgUiLocalization.Get("map.gazetteer.search_placeholder");
             placeholder.raycastTarget = false;
             value = CreateText(box.transform, "KeywordText",
                 new Vector2(0.025f, 0f), new Vector2(0.975f, 1f),
