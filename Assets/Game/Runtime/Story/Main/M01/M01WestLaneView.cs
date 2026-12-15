@@ -54,6 +54,7 @@ namespace Rpg.Runtime
         private bool disposed;
         private bool? portraitLayout;
         private string lastPagerPassageKey;
+        private string completedPassageKey;
         private bool restoringFinishedPager;
 
         public M01WestLaneStage Stage { get; private set; }
@@ -171,7 +172,7 @@ namespace Rpg.Runtime
             // the nameplate following whoever speaks (RpgDialoguePager).
             if (OnLocation)
             {
-                pager = RpgDialoguePager.AttachScene(dialogue, heading, stageIcon, Refresh, "Xiaodou", "小豆", "Aunt Jiang", "姜婶", "蒋婶", "You", "你");
+                pager = RpgDialoguePager.AttachScene(dialogue, heading, stageIcon, OnPagerPageTurned, "Xiaodou", "小豆", "Aunt Jiang", "姜婶", "蒋婶", "You", "你");
                 // Each spoken line gets its own page so the nameplate and
                 // portrait follow whoever is talking.
                 pager.SpeakerPages = true;
@@ -183,6 +184,16 @@ namespace Rpg.Runtime
             }
             Refresh();
             RpgUiLocalization.Changed += Refresh;
+        }
+
+        private void OnPagerPageTurned()
+        {
+            if (!disposed && !restoringFinishedPager && !CanvasDestroyed())
+            {
+                if (pager != null && !pager.IsReading)
+                    completedPassageKey = CurrentPassageKey();
+                Refresh();
+            }
         }
 
         public Button GetChoiceButton(int index)
@@ -219,9 +230,11 @@ namespace Rpg.Runtime
                 if (bodySize == onLocationBodySize)
                     return;
 
+                string passageKey = CurrentPassageKey();
                 bool wasFinishedBeforeLayout = pager != null &&
-                    string.Equals(lastPagerPassageKey, CurrentPassageKey(), StringComparison.Ordinal) &&
-                    !pager.IsReading;
+                    string.Equals(lastPagerPassageKey, passageKey, StringComparison.Ordinal) &&
+                    (string.Equals(completedPassageKey, passageKey, StringComparison.Ordinal) ||
+                     (!pager.IsReading && pager.PageIndex > 0));
                 onLocationBodySize = bodySize;
                 dialogue.fontSize = dialogue.resizeTextMaxSize = bodySize;
                 if (pager != null)
@@ -386,11 +399,20 @@ namespace Rpg.Runtime
             if (pager != null)
             {
                 string passageKey = CurrentPassageKey();
+                bool samePassage = string.Equals(lastPagerPassageKey, passageKey, StringComparison.Ordinal);
+                if (!samePassage)
+                    completedPassageKey = null;
+                bool finishedCurrentPassage =
+                    samePassage &&
+                    (string.Equals(completedPassageKey, passageKey, StringComparison.Ordinal) ||
+                     (!pager.IsReading && pager.PageIndex > 0));
+                if (finishedCurrentPassage)
+                    completedPassageKey = passageKey;
                 bool restoreFinishedPager =
-                    string.Equals(lastPagerPassageKey, passageKey, StringComparison.Ordinal) &&
-                    (preserveFinishedPager || !pager.IsReading);
+                    samePassage &&
+                    (preserveFinishedPager || finishedCurrentPassage);
                 pager.Sync();
-                if (restoreFinishedPager)
+                if (restoreFinishedPager && pager.IsReading)
                 {
                     restoringFinishedPager = true;
                     try
