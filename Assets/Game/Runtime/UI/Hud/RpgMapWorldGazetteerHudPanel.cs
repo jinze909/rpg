@@ -23,8 +23,8 @@ namespace Rpg.Runtime
     /// </summary>
     public sealed class RpgMapWorldGazetteerHudPanel : IDisposable
     {
-        // This panel is authored in Chinese only for now: read the zh-Hans table
-        // whatever the current language, so the copy matches the service records.
+        // Authored gazetteer records stay in their original language. Navigation
+        // captions follow the UI locale without refreshing the typed search.
         private static string Copy(string key) => RpgUiLocalization.Get(key, RpgUiLocalization.Chinese);
 
         private const int DesktopSearchPageSize = 6;
@@ -286,6 +286,25 @@ namespace Rpg.Runtime
             _rootObject.SetActive(false);
             ApplyLayoutForViewportAspect(ResolveCurrentViewportAspect());
             Refresh();
+            RefreshNavigationCaptions();
+            RpgUiLocalization.Changed += RefreshNavigationCaptions;
+        }
+
+        private void RefreshNavigationCaptions()
+        {
+            if (IsDisposed || _bootstrapper.IsDisposed) return;
+            SetNavigationCaption(_overviewTabLabel, "map.gazetteer.overview_tab");
+            SetNavigationCaption(_searchTabLabel, "map.gazetteer.search_tab");
+            SetNavigationCaption(_submitSearchLabel, "map.gazetteer.submit_button");
+            SetNavigationCaption(_previousPageLabel, "map.gazetteer.page_previous");
+            SetNavigationCaption(_nextPageLabel, "map.gazetteer.page_next");
+            SetNavigationCaption(_clearSearchLabel, "map.gazetteer.clear_button");
+            SetNavigationCaption(_closeButtonLabel, "map.gazetteer.close_button");
+        }
+
+        private static void SetNavigationCaption(Text label, string key)
+        {
+            if (label != null) label.text = RpgUiLocalization.Get(key);
         }
 
         public void ApplyLayoutForViewportAspect(float viewportAspect)
@@ -615,6 +634,7 @@ namespace Rpg.Runtime
                 return;
             }
 
+            RpgUiLocalization.Changed -= RefreshNavigationCaptions;
             if (IsVisible)
                 Hide();
             _disposed = true;
