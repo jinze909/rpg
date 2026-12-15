@@ -67,6 +67,7 @@ namespace Rpg.Runtime
                 try
                 {
                     pager.FinishAll();
+                    pager.RevealPage();
                 }
                 finally
                 {

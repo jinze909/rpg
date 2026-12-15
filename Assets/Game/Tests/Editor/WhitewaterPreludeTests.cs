@@ -1,7 +1,11 @@
+using System.Collections.Generic;
+using System.Linq;
 using System.Reflection;
 using NUnit.Framework;
 using Rpg.Runtime;
 using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.InputSystem;
 using UnityEngine.Localization.Tables;
 using UnityEngine.UI;
 
@@ -278,15 +282,23 @@ namespace Rpg.Tests.Editor
         public void S00FinishedRollCallChoicesStayOpenAcrossLanguageAndAspectChanges()
         {
             string previousLanguage = RpgUiLocalization.Language;
-            float previousTypingSpeed = RpgDialoguePager.CharactersPerSecond;
+            float previousCharactersPerSecond = RpgDialoguePager.CharactersPerSecond;
+            InputActionAsset echoWellControls = Resources.Load<InputActionAsset>("Input/RpgControls");
+            List<InputAction> previouslyEnabledActions = echoWellControls != null
+                ? echoWellControls.Where(action => action.enabled).ToList()
+                : new List<InputAction>();
+            var previousEventSystems = new HashSet<EventSystem>(
+                Object.FindObjectsByType<EventSystem>(FindObjectsInactive.Include));
             var root = new GameObject("S00 choice persistence test");
+            WhitewaterPrelude stage = null;
             try
             {
                 RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                 RpgDialoguePager.CharactersPerSecond = 0f;
-                var stage = root.AddComponent<WhitewaterPrelude>();
+                stage = root.AddComponent<WhitewaterPrelude>();
                 stage.Begin(null);
                 stage.LayoutForAspect(16f / 9f);
+                Canvas.ForceUpdateCanvases();
                 Assert.That(stage.Pager, Is.Not.Null);
 
                 for (int i = 0; i < 24 && stage.Pager.IsReading; i++)
@@ -322,12 +334,14 @@ namespace Rpg.Tests.Editor
                     Is.EqualTo(RpgUiLocalization.Get("s00.rollcall.choice.here", RpgUiLocalization.Chinese)));
 
                 stage.LayoutForAspect(320f / 800f);
+                Canvas.ForceUpdateCanvases();
                 Assert.That(stage.Pager.IsReading, Is.False,
                     "Switching to narrow portrait after finishing must not re-hide choices.");
                 Assert.That(firstChoice.gameObject.activeInHierarchy && firstChoice.IsInteractable(), Is.True,
                     "Roll call choices must remain interactive in narrow portrait.");
 
                 stage.LayoutForAspect(16f / 9f);
+                Canvas.ForceUpdateCanvases();
                 RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                 refreshLanguage.Invoke(stage, null);
                 Assert.That(stage.Pager.IsReading, Is.False,
@@ -338,9 +352,20 @@ namespace Rpg.Tests.Editor
             }
             finally
             {
-                RpgDialoguePager.CharactersPerSecond = previousTypingSpeed;
+                stage?.CrossingWorld?.Dispose();
+                if (root != null)
+                    Object.DestroyImmediate(root);
+                foreach (EventSystem system in Object.FindObjectsByType<EventSystem>(FindObjectsInactive.Include))
+                    if (system != null && !previousEventSystems.Contains(system))
+                        Object.DestroyImmediate(system.gameObject);
+                if (echoWellControls != null)
+                {
+                    echoWellControls.Disable();
+                    foreach (InputAction action in previouslyEnabledActions)
+                        action.Enable();
+                }
+                RpgDialoguePager.CharactersPerSecond = previousCharactersPerSecond;
                 RpgUiLocalization.SetLanguage(previousLanguage);
-                Object.DestroyImmediate(root);
             }
         }
     }
