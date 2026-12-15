@@ -582,7 +582,8 @@ namespace Rpg.Tests.Editor
                     var cancel = modal.Find("CancelOverwriteButton").GetComponent<UnityEngine.UI.Button>();
                     economy.AddSaltSilver(10);
                     Assert.IsTrue(panel.TryClickSave(slot));
-                    Assert.That(panel.StatusText, Does.Contain("确定覆盖"));
+                    Assert.AreEqual(string.Format(RpgUiLocalization.Get("map.save_slot.status.confirm_overwrite"),
+                        RpgUiLocalization.Get("map.save_slot.name.slot1")), panel.StatusText);
                     Assert.IsTrue(confirm.gameObject.activeSelf);
                     Assert.IsTrue(panel.TryClickSave(slot), "A second press of Save is not confirmation.");
                     Assert.IsTrue(storage.TryRead(key, out string unchanged));
@@ -673,11 +674,18 @@ namespace Rpg.Tests.Editor
                     // First click is only a prompt. An external replacement
                     // between the two buttons still cannot be removed.
                     Assert.IsTrue(panel.TryClickDelete(slot));
-                    Assert.That(panel.StatusText, Does.Contain("确定清空"));
+                    Assert.AreEqual(string.Format(RpgUiLocalization.Get("map.save_slot.status.confirm_delete"),
+                        RpgUiLocalization.Get("map.save_slot.name.slot1")), panel.StatusText);
                     Assert.IsTrue(storage.TryRead(key, out unchanged));
                     Assert.AreEqual(replacement, unchanged);
                     var confirmCanvas = root.transform.Find("MapSaveSlotHudPanel").GetComponent<UnityEngine.Canvas>();
-                    RpgFrameCapture.CaptureStoryCanvas(confirmCanvas, "map-save-delete-confirmation-zh");
+                    string captureLanguage = RpgUiLocalization.Language;
+                    try
+                    {
+                        RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                        RpgFrameCapture.CaptureStoryCanvas(confirmCanvas, "map-save-delete-confirmation-zh");
+                    }
+                    finally { RpgUiLocalization.SetLanguage(captureLanguage); }
                     replacement = ExternalReplace();
                     Assert.IsFalse(panel.TryClickConfirmDelete());
                     Assert.IsTrue(storage.TryRead(key, out unchanged));
