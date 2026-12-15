@@ -890,6 +890,7 @@ namespace Rpg.Tests.Editor
         {
             Assert.That(pager, Is.Not.Null);
             pager.FinishAll();
+            pager.RevealPage();
             Assert.That(pager.IsReading, Is.False);
             Assert.That(pager.HasMorePages, Is.False);
             if (pager.NextButton != null)
