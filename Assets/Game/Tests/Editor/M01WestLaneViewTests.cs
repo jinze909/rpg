@@ -348,6 +348,49 @@ namespace Rpg.Tests.Editor
             AssertControlVisible(view.ProgressButton);
         }
 
+        [Test]
+        public void OnLocationFinishedChoicesViaContinuePersistAcrossPortraitSwitch()
+        {
+            float previousTyping = RpgDialoguePager.CharactersPerSecond;
+            RpgDialoguePager.CharactersPerSecond = 40f;
+            try
+            {
+                view = new M01WestLaneView(root.transform, M00RollCallOutcome.AnsweredThird,
+                    true, _ => { }, onLocation: true);
+                var panel = Array.Find(root.GetComponentsInChildren<Image>(true),
+                    image => image.gameObject.name == "M01 West Lane choice panel");
+                Assert.That(panel, Is.Not.Null);
+                Assert.That(view.Pager, Is.Not.Null);
+
+                view.LayoutForViewportAspect(16f / 9f);
+                view.Pager.FinishAll();
+                view.ProgressButton.onClick.Invoke();
+                view.Pager.FinishAll();
+                view.ProgressButton.onClick.Invoke();
+                Assert.That(view.Stage, Is.EqualTo(M01WestLaneStage.ChoosingPension));
+
+                int guard = 0;
+                while (view.Pager.IsReading && guard++ < 64)
+                    view.Pager.Continue();
+                AssertFinishedPensionChoicesVisible(panel);
+
+                // Switching from landscape to portrait re-paginates the last page into more
+                // pages before Refresh runs; finished choices must still stay visible.
+                view.LayoutForViewportAspect(320f / 800f);
+                AssertFinishedPensionChoicesVisible(panel);
+
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                AssertFinishedPensionChoicesVisible(panel);
+
+                view.LayoutForViewportAspect(16f / 9f);
+                AssertFinishedPensionChoicesVisible(panel);
+            }
+            finally
+            {
+                RpgDialoguePager.CharactersPerSecond = previousTyping;
+            }
+        }
+
         private void AssertFinishedPensionChoicesVisible(Image panel)
         {
             Assert.That(view.Pager.IsReading, Is.False);
