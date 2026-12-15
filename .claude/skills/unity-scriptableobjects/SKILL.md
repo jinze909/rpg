@@ -7,4 +7,4 @@ Read [the full guide](../../../third_party/awesome-gamedev-agent-skills/skills/u
 
 In this repo:
 - Repo rules win over this guide: `AGENTS.md` and `python3 tools/repo_rules/check.py`. The project is Unity 6000.6 (the guide targets 6000.3). Unity compile and tests run only in the Unity ORK P0 workflow, so skip the guide's local Editor and `unity` CLI steps and report what stays unverified.
-- ORK owns combatants, items, equipment, quests and saves: never model those as ScriptableObjects; use them only for game-owned config. The `check_unity_project.py` the guide mentions is not installed; `check.py` covers `.meta` and GUIDs.
+- ORK owns combatants, items, equipment, quests and saves: never model those as ScriptableObjects; use them only for game-owned config. `check.py` already covers `.meta` and GUIDs; the guide's `check_unity_project.py` (in unity-csharp-scripting) is an optional read-only extra.
