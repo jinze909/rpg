@@ -181,6 +181,12 @@ namespace Rpg.Tests.Editor
                         var rows = modal.Find("SaveSlotRows").GetComponent<RectTransform>();
                         var confirmDelete = modal.Find("ConfirmDeleteButton").gameObject;
                         var cancelDelete = modal.Find("CancelDeleteButton").gameObject;
+                        var confirmDeleteBtn = confirmDelete.GetComponent<Button>();
+                        var cancelDeleteBtn = cancelDelete.GetComponent<Button>();
+                        var confirmOverwriteBtn = modal.Find("ConfirmOverwriteButton").GetComponent<Button>();
+                        var cancelOverwriteBtn = modal.Find("CancelOverwriteButton").GetComponent<Button>();
+                        string storageKey = RpgMapSaveSlotManager.GetStorageKey(RpgMapSaveSlotId.Slot1);
+                        Assert.IsTrue(storage.TryRead(storageKey, out string originalPayload));
 
                         Assert.IsTrue(panel.Show());
                         panel.ApplyLayoutForViewportAspect(320f / 568f);
@@ -209,6 +215,11 @@ namespace Rpg.Tests.Editor
                         AssertRowButtonCopy(saveBtn, "Save");
                         AssertRowButtonCopy(loadBtn, "Load");
                         AssertRowButtonCopy(deleteBtn, "Delete");
+                        AssertRowButtonCopy(confirmDeleteBtn, "Confirm delete");
+                        AssertRowButtonCopy(cancelDeleteBtn, "Cancel");
+                        Assert.AreEqual("Clear [Expedition save 1]? Your current expedition will not end.", panel.StatusText);
+                        Assert.IsTrue(storage.TryRead(storageKey, out string stillPending));
+                        Assert.AreEqual(originalPayload, stillPending);
                         RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "map-save-slot-actions-320x568-en", 320, 568);
 
                         Assert.IsTrue(panel.IsVisible);
@@ -224,10 +235,37 @@ namespace Rpg.Tests.Editor
                         AssertRowButtonCopy(saveBtn, "保存");
                         AssertRowButtonCopy(loadBtn, "读取");
                         AssertRowButtonCopy(deleteBtn, "删除");
+                        AssertRowButtonCopy(confirmDeleteBtn, "确认删除");
+                        AssertRowButtonCopy(cancelDeleteBtn, "取消");
+                        StringAssert.Contains("确定清空【远征存档一】", panel.StatusText);
                         RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "map-save-slot-actions-320x568-zh", 320, 568);
                         Assert.AreSame(slotRow, rows.Find("SaveSlotRow_" + RpgMapSaveSlotId.Slot1));
                         Assert.IsTrue(confirmDelete.activeSelf);
                         Assert.IsTrue(cancelDelete.activeSelf);
+
+                        cancelDeleteBtn.onClick.Invoke();
+                        Assert.IsFalse(confirmDelete.activeSelf);
+                        Assert.IsTrue(panel.TryClickSave(RpgMapSaveSlotId.Slot1));
+                        Assert.IsTrue(confirmOverwriteBtn.gameObject.activeSelf);
+                        RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                        Canvas.ForceUpdateCanvases();
+                        AssertRowButtonCopy(confirmOverwriteBtn, "Confirm overwrite");
+                        AssertRowButtonCopy(cancelOverwriteBtn, "Cancel");
+                        Assert.AreEqual("Overwrite [Expedition save 1]? The existing save will be replaced by your current progress.",
+                            panel.StatusText);
+                        Assert.IsTrue(storage.TryRead(storageKey, out stillPending));
+                        Assert.AreEqual(originalPayload, stillPending);
+                        Assert.AreSame(slotRow, rows.Find("SaveSlotRow_" + RpgMapSaveSlotId.Slot1));
+                        RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "map-save-slot-overwrite-320x568-en", 320, 568);
+                        RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                        Canvas.ForceUpdateCanvases();
+                        AssertRowButtonCopy(confirmOverwriteBtn, "确认覆盖");
+                        AssertRowButtonCopy(cancelOverwriteBtn, "取消");
+                        RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "map-save-slot-overwrite-320x568-zh", 320, 568);
+                        cancelOverwriteBtn.onClick.Invoke();
+                        Assert.IsFalse(confirmOverwriteBtn.gameObject.activeSelf);
+                        Assert.IsTrue(storage.TryRead(storageKey, out stillPending));
+                        Assert.AreEqual(originalPayload, stillPending);
 
                         foreach (float aspect in new[] { 320f / 800f, 16f / 9f })
                         {

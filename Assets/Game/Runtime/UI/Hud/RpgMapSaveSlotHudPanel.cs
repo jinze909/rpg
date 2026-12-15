@@ -25,8 +25,7 @@ namespace Rpg.Runtime
         private const float NarrowPortraitRowsAnchorMaxY = 0.772f;
         private const float NarrowPortraitRowsHeightFraction = NarrowPortraitRowsAnchorMaxY - NarrowPortraitRowsAnchorMinY;
         private static readonly Vector2 LegacyModalSize = new Vector2(900f, 510f);
-        // This panel is Chinese-only (the seal toast aside): its copy reads the
-        // zh-Hans Rpg UI table whatever the current UI language, as before.
+        // Historical save summaries and result banners remain in Chinese.
         private static string Zh(string key) => RpgUiLocalization.Get(key, RpgUiLocalization.Chinese);
 
         private readonly RpgMapSceneBootstrapper _bootstrapper;
@@ -117,18 +116,18 @@ namespace Rpg.Runtime
 
             _confirmDeleteButton = CreateActionButton(modal.transform, "ConfirmDeleteButton",
                 new Vector2(0.74f, 0.77f), new Vector2(0.85f, 0.85f),
-                Zh("map.save_slot.button.confirm_delete"), _font, true, ConfirmDelete);
+                RpgUiLocalization.Get("map.save_slot.button.confirm_delete"), _font, true, ConfirmDelete);
             _cancelDeleteButton = CreateActionButton(modal.transform, "CancelDeleteButton",
                 new Vector2(0.86f, 0.77f), new Vector2(0.96f, 0.85f),
-                Zh("map.save_slot.button.cancel"), _font, true, CancelFromButton);
+                RpgUiLocalization.Get("map.save_slot.button.cancel"), _font, true, CancelFromButton);
             _confirmDeleteButton.gameObject.SetActive(false);
             _cancelDeleteButton.gameObject.SetActive(false);
             _confirmOverwriteButton = CreateActionButton(modal.transform, "ConfirmOverwriteButton",
                 new Vector2(0.74f, 0.77f), new Vector2(0.85f, 0.85f),
-                Zh("map.save_slot.button.confirm_overwrite"), _font, true, () => TryClickConfirmOverwrite());
+                RpgUiLocalization.Get("map.save_slot.button.confirm_overwrite"), _font, true, () => TryClickConfirmOverwrite());
             _cancelOverwriteButton = CreateActionButton(modal.transform, "CancelOverwriteButton",
                 new Vector2(0.86f, 0.77f), new Vector2(0.96f, 0.85f),
-                Zh("map.save_slot.button.cancel"), _font, true, CancelFromButton);
+                RpgUiLocalization.Get("map.save_slot.button.cancel"), _font, true, CancelFromButton);
             _confirmOverwriteButton.gameObject.SetActive(false);
             _cancelOverwriteButton.gameObject.SetActive(false);
             LinkConfirmationButtons(_confirmDeleteButton, _cancelDeleteButton);
@@ -144,14 +143,14 @@ namespace Rpg.Runtime
             _rowsRect = rowsRect;
             _rowContainer = rowsGo.transform;
 
-            RpgUiLocalization.Changed += RefreshRowActionCopy;
+            RpgUiLocalization.Changed += RefreshLocalizedCopy;
             ApplyLayoutForViewportAspect(ResolveLiveViewportAspect(), refreshRows: false);
             _visible = false;
             _rootObject.SetActive(false);
             Refresh();
         }
 
-        private void RefreshRowActionCopy()
+        private void RefreshLocalizedCopy()
         {
             if (IsDisposed)
                 return;
@@ -159,6 +158,30 @@ namespace Rpg.Runtime
             SetActionButtonCopy(_saveButtons, "map.save_slot.button.save");
             SetActionButtonCopy(_loadButtons, "map.save_slot.button.load");
             SetActionButtonCopy(_deleteButtons, "map.save_slot.button.delete");
+            SetButtonCopy(_confirmDeleteButton, RpgUiLocalization.Get("map.save_slot.button.confirm_delete"));
+            SetButtonCopy(_confirmOverwriteButton, RpgUiLocalization.Get("map.save_slot.button.confirm_overwrite"));
+            string cancel = RpgUiLocalization.Get("map.save_slot.button.cancel");
+            SetButtonCopy(_cancelDeleteButton, cancel);
+            SetButtonCopy(_cancelOverwriteButton, cancel);
+            RefreshPendingConfirmationCopy();
+        }
+
+        private static void SetButtonCopy(Button button, string copy)
+        {
+            if (button != null && button.GetComponentInChildren<Text>(true) is Text label)
+                label.text = copy;
+        }
+
+        private void RefreshPendingConfirmationCopy()
+        {
+            RpgMapSaveSlotId? slot = _pendingDeleteSlot ?? _pendingOverwriteSlot;
+            if (!slot.HasValue)
+                return;
+
+            string key = _pendingDeleteSlot.HasValue
+                ? "map.save_slot.status.confirm_delete" : "map.save_slot.status.confirm_overwrite";
+            _statusText.text = string.Format(RpgUiLocalization.Get(key),
+                RpgMapSaveSlotManager.GetLocalizedSlotDisplayName(slot.Value));
         }
 
         private static void SetActionButtonCopy(Dictionary<RpgMapSaveSlotId, Button> buttons, string key)
@@ -462,7 +485,7 @@ namespace Rpg.Runtime
             }
 
             _disposed = true;
-            RpgUiLocalization.Changed -= RefreshRowActionCopy;
+            RpgUiLocalization.Changed -= RefreshLocalizedCopy;
             _visible = false;
             RestoreOutsideFocus();
             ClearRows();
@@ -511,8 +534,7 @@ namespace Rpg.Runtime
             _pendingOverwriteSlot = slotId;
             _pendingOverwriteRevision = revision;
             UpdateStatusTextAnchorMax();
-            _statusText.text = string.Format(Zh("map.save_slot.status.confirm_overwrite"),
-                               RpgMapSaveSlotManager.GetSlotDisplayNameZh(slotId));
+            RefreshPendingConfirmationCopy();
             _confirmOverwriteButton.gameObject.SetActive(true);
             _cancelOverwriteButton.gameObject.SetActive(true);
             SelectButton(_cancelOverwriteButton);
@@ -524,8 +546,7 @@ namespace Rpg.Runtime
             _pendingDeleteSlot = slotId;
             _pendingDeleteRevision = revision;
             UpdateStatusTextAnchorMax();
-            _statusText.text = string.Format(Zh("map.save_slot.status.confirm_delete"),
-                               RpgMapSaveSlotManager.GetSlotDisplayNameZh(slotId));
+            RefreshPendingConfirmationCopy();
             _confirmDeleteButton.gameObject.SetActive(true);
             _cancelDeleteButton.gameObject.SetActive(true);
             SelectButton(_cancelDeleteButton);
