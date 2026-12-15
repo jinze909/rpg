@@ -15,7 +15,7 @@ namespace Rpg.Runtime
     public sealed class RpgMapBestiaryHudPanel : IDisposable
     {
         // Authored dossier text and study details still use Chinese.
-        // The filters, close action, and empty results use the active locale.
+        // The filters, close action, empty results, and row study buttons use the active locale.
         private const string ZhLocale = RpgUiLocalization.Chinese;
         private const float NarrowPortraitAspectThreshold = 0.60f;
         private const float NarrowPortraitReferenceWidth = 960f;
@@ -41,8 +41,23 @@ namespace Rpg.Runtime
         private readonly Button _closeButton;
         private readonly Font _font;
         private readonly Dictionary<string, string> _supplyNameById = new Dictionary<string, string>(StringComparer.Ordinal);
+        private readonly struct StudyButtonBinding
+        {
+            public readonly Text Label;
+            public readonly bool IsStudied;
+            public readonly int StudySilverBonus;
+
+            public StudyButtonBinding(Text label, bool isStudied, int studySilverBonus)
+            {
+                Label = label;
+                IsStudied = isStudied;
+                StudySilverBonus = studySilverBonus;
+            }
+        }
+
         private readonly List<GameObject> _spawnedRows = new List<GameObject>();
         private readonly Dictionary<string, Button> _studyButtons = new Dictionary<string, Button>(StringComparer.Ordinal);
+        private readonly List<StudyButtonBinding> _studyButtonBindings = new List<StudyButtonBinding>();
         private bool _unstudiedOnly;
         private RpgMapThreatTier? _tierFilter;
         private RpgMapCodexSummary _lastCodexSummary;
@@ -395,12 +410,7 @@ namespace Rpg.Runtime
                 string title = "[" + GetTierLabelZh(d.Profile.Tier) + "] " + d.Profile.EnemyNameZh;
                 string detail = string.Format(RpgUiLocalization.Get("map.bestiary.row.detail", ZhLocale),
                     d.Profile.WeaknessHintZh, supplyName, ownedSupply, site);
-                string reward = string.Format(RpgUiLocalization.Get("map.bestiary.row.reward", ZhLocale),
-                    d.Profile.CodexStudySilverBonus);
-                string btnLabel = d.IsStudied ? RpgUiLocalization.Get("map.bestiary.row.studied", ZhLocale) :
-                    _isNarrowPortraitLayout
-                        ? RpgUiLocalization.Get("map.bestiary.row.study_verb", ZhLocale) + "\n" + reward
-                        : string.Format(RpgUiLocalization.Get("map.bestiary.row.study", ZhLocale), reward);
+                string btnLabel = FormatStudyButtonLabel(d.IsStudied, d.Profile.CodexStudySilverBonus);
 
                 string capturedMarkerId = d.MarkerId;
                 Button btn = SpawnRow(
@@ -415,6 +425,10 @@ namespace Rpg.Runtime
                     () => HandleStudyClicked(capturedMarkerId));
 
                 _studyButtons[d.MarkerId] = btn;
+                _studyButtonBindings.Add(new StudyButtonBinding(
+                    btn.GetComponentInChildren<Text>(true),
+                    d.IsStudied,
+                    d.Profile.CodexStudySilverBonus));
             }
         }
 
@@ -430,6 +444,27 @@ namespace Rpg.Runtime
             _closeButton.GetComponentInChildren<Text>(true).text = RpgUiLocalization.Get("map.bestiary.close");
             _emptyText.text = RpgUiLocalization.Get(_unstudiedOnly && _studiedCount == _totalDossierCount
                 ? "map.bestiary.empty.all_studied" : "map.bestiary.empty.no_match");
+            for (int i = 0; i < _studyButtonBindings.Count; i++)
+            {
+                StudyButtonBinding binding = _studyButtonBindings[i];
+                if (binding.Label != null)
+                {
+                    binding.Label.text = FormatStudyButtonLabel(binding.IsStudied, binding.StudySilverBonus);
+                }
+            }
+        }
+
+        private string FormatStudyButtonLabel(bool isStudied, int studySilverBonus)
+        {
+            if (isStudied)
+            {
+                return RpgUiLocalization.Get("map.bestiary.row.studied");
+            }
+
+            string reward = string.Format(RpgUiLocalization.Get("map.bestiary.row.reward"), studySilverBonus);
+            return _isNarrowPortraitLayout
+                ? RpgUiLocalization.Get("map.bestiary.row.study_verb") + "\n" + reward
+                : string.Format(RpgUiLocalization.Get("map.bestiary.row.study"), reward);
         }
 
         private bool EnsureCurrentStudyView()
@@ -601,6 +636,7 @@ namespace Rpg.Runtime
         private void ClearRows()
         {
             _studyButtons.Clear();
+            _studyButtonBindings.Clear();
             for (int i = 0; i < _spawnedRows.Count; i++)
             {
                 GameObject row = _spawnedRows[i];
