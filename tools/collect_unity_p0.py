@@ -490,6 +490,10 @@ ADDITIONAL_UNITY_TESTS = {
         "ThirdBellRequiresAnEarnedDefenseCompletionAndEndsAtTwelveYearsLater":
             "Rpg.Tests.Editor.WhitewaterRescueChoiceInputTests.ThirdBellRequiresAnEarnedDefenseCompletionAndEndsAtTwelveYearsLater",
     },
+    "Assets/Game/Tests/Editor/WhitewaterRollCallChoicePersistenceTests.cs": {
+        "FinishedRollCallChoicesViaContinuePersistAcrossPortraitAndLocaleSwitches":
+            "Rpg.Tests.Editor.WhitewaterRollCallChoicePersistenceTests.FinishedRollCallChoicesViaContinuePersistAcrossPortraitAndLocaleSwitches",
+    },
     "Assets/Game/Tests/Editor/M06MineCampSceneHostLifecycleTests.cs": {
         "MineCampBackPausesAndRequiresTwoDistinctReturnPresses":
             "Rpg.Tests.Editor.M06MineCampSceneHostLifecycleTests.MineCampBackPausesAndRequiresTwoDistinctReturnPresses",
