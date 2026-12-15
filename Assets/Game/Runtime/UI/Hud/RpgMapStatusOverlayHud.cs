@@ -31,6 +31,7 @@ namespace Rpg.Runtime
         private bool _lastEconomyIsChinese;
         private int _lastSilver;
         private int _lastCompletionPercent;
+        private RpgMapRuntimeDriver _lastDriver;
         private bool _disposed;
 
         public bool IsDisposed => _disposed || _rootObject == null;
@@ -85,6 +86,7 @@ namespace Rpg.Runtime
             _toastPanel.SetActive(false);
             LayoutForViewportAspect(CurrentAspect());
             RpgLiveUiArtSkinOverhaul.SkinHierarchy(_rootObject.transform);
+            RpgUiLocalization.Changed += HandleLanguageChanged;
         }
 
         private const float ReferenceWidth = 1280f;
@@ -198,6 +200,17 @@ namespace Rpg.Runtime
             }
 
             LayoutForViewportAspect(CurrentAspect());
+            return SyncReadoutsFromDriver(driver);
+        }
+
+        private bool SyncReadoutsFromDriver(RpgMapRuntimeDriver driver)
+        {
+            if (IsDisposed || driver == null || !driver.IsInitialized)
+            {
+                return false;
+            }
+
+            _lastDriver = driver;
             RpgMapGrandRuntimeFacade facade = driver.Facade;
             RpgMapCompletionSummary summary;
             using (ReadCompletionSummaryMarker.Auto())
@@ -262,6 +275,8 @@ namespace Rpg.Runtime
             }
 
             _disposed = true;
+            _lastDriver = null;
+            RpgUiLocalization.Changed -= HandleLanguageChanged;
             if (_rootObject != null)
             {
                 if (Application.isPlaying)
@@ -272,6 +287,21 @@ namespace Rpg.Runtime
                 {
                     UnityEngine.Object.DestroyImmediate(_rootObject);
                 }
+            }
+        }
+
+        private void HandleLanguageChanged()
+        {
+            if (IsDisposed)
+            {
+                _lastDriver = null;
+                RpgUiLocalization.Changed -= HandleLanguageChanged;
+                return;
+            }
+
+            if (_lastDriver != null && _lastDriver.IsInitialized)
+            {
+                SyncReadoutsFromDriver(_lastDriver);
             }
         }
 
