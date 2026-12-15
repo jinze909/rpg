@@ -170,6 +170,11 @@ namespace Rpg.Tests.Editor
                 Text claimActionLabel = claimRow.Find("ActionButton/Text").GetComponent<Text>();
                 Assert.AreEqual("In progress", bountyActionLabel.text);
                 Assert.AreEqual("Nothing to claim", claimActionLabel.text);
+                Canvas.ForceUpdateCanvases();
+                Assert.LessOrEqual(bountyActionLabel.preferredHeight, bountyActionLabel.rectTransform.rect.height + 1f);
+                Assert.LessOrEqual(claimActionLabel.preferredHeight, claimActionLabel.rectTransform.rect.height + 1f);
+                int bountySilver = supply.SaltSilverBalance;
+                RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "map-camp-merchant-bounties-320x568-en", 320, 568);
 
                 RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                 Canvas.ForceUpdateCanvases();
@@ -181,6 +186,10 @@ namespace Rpg.Tests.Editor
                 Assert.AreEqual("暂无可领", claimActionLabel.text);
                 Assert.AreEqual(RpgCampMerchantTab.Bounties, panel.CurrentTab);
                 Assert.AreEqual(silver - price, supply.SaltSilverBalance);
+                Assert.AreEqual(bountySilver, supply.SaltSilverBalance);
+                Assert.LessOrEqual(bountyActionLabel.preferredHeight, bountyActionLabel.rectTransform.rect.height + 1f);
+                Assert.LessOrEqual(claimActionLabel.preferredHeight, claimActionLabel.rectTransform.rect.height + 1f);
+                RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "map-camp-merchant-bounties-320x568-zh", 320, 568);
                 RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "map-camp-merchant-live-tabs-320x568-zh", 320, 568);
 
                 panel.ApplyLayoutForViewportAspect(16f / 9f);
