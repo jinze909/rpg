@@ -51,6 +51,7 @@ namespace Rpg.Runtime
         private readonly List<GameObject> _spawnedRows = new List<GameObject>();
         private readonly Dictionary<string, Button> _trackButtons =
             new Dictionary<string, Button>(StringComparer.Ordinal);
+        private readonly Dictionary<Text, string> _trackCaptionKeys = new Dictionary<Text, string>();
         private RpgMapRumorLoreTab _activeTab = RpgMapRumorLoreTab.FieldRumors;
         private RpgMapLivingWorldProgressSummary _lastProgressSummary;
         private RpgWorldMapId? _displayedMapId;
@@ -410,6 +411,7 @@ namespace Rpg.Runtime
                     }
 
                     bool canTrack = heard && foundMarker;
+                    string captionKey = canTrack ? "map.rumor.row.track" : "map.rumor.row.no_lead";
                     string capturedMarkerId = npc.RumorTargetMarkerId;
                     string capturedMarkerTitle = foundMarker ? targetMarker.TitleZh : string.Empty;
                     Button btn = SpawnActionRow(
@@ -421,11 +423,12 @@ namespace Rpg.Runtime
                         detail,
                         heard ? new Color(0.96f, 0.86f, 0.60f, 1f) : new Color(0.82f, 0.87f, 0.92f, 1f),
                         new Color(0.86f, 0.90f, 0.94f, 1f),
-                        RpgUiLocalization.Get(canTrack ? "map.rumor.row.track" : "map.rumor.row.no_lead", ZhLocale),
+                        RpgUiLocalization.Get(captionKey),
                         canTrack,
                         () => HandleTrackClicked(capturedMarkerId, capturedMarkerTitle));
 
                     _trackButtons[npc.Id] = btn;
+                    _trackCaptionKeys.Add(btn.GetComponentInChildren<Text>(true), captionKey);
                 }
             }
             else
@@ -505,6 +508,9 @@ namespace Rpg.Runtime
                 RpgUiLocalization.Get("map.rumor.tab.rumors");
             _loreTabButton.GetComponentInChildren<Text>(true).text =
                 RpgUiLocalization.Get("map.rumor.tab.lore");
+            foreach (var caption in _trackCaptionKeys)
+                if (caption.Key != null)
+                    caption.Key.text = RpgUiLocalization.Get(caption.Value);
         }
 
         public void Dispose()
@@ -696,6 +702,7 @@ namespace Rpg.Runtime
         private void ClearRows()
         {
             _trackButtons.Clear();
+            _trackCaptionKeys.Clear();
             for (int i = 0; i < _spawnedRows.Count; i++)
             {
                 GameObject row = _spawnedRows[i];

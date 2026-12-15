@@ -30,6 +30,12 @@ namespace Rpg.Tests.Editor
                 Assert.Greater(rows.childCount, 0);
                 var displayedLeg = rows.GetChild(0);
                 var quote = panel.LastProvisioningPlan;
+                var provision = modal.Find("AutoProvisionItineraryButton").GetComponent<Button>();
+                Assert.IsTrue(provision.interactable, "Test with a real cost-bearing provisioning quote.");
+                var provisionText = provision.GetComponentInChildren<Text>();
+                var provisionAction = provision.onClick;
+                int silver = boot.Driver.Facade.BountyAndSupply.SaltSilverBalance;
+                Assert.AreEqual($"一键整备({quote.TotalRequiredSaltSilver}盐银)", provisionText.text);
                 var route = panel.LastItinerary;
                 var originalMap = boot.Driver.Facade.CurrentMapId;
                 bool couldDepart = depart.interactable;
@@ -41,6 +47,11 @@ namespace Rpg.Tests.Editor
                 AssertTravelActionCopy(depart, "Set off on the first leg");
                 AssertTravelActionCopy(close, "Close itinerary");
                 Assert.AreEqual(quote, panel.LastProvisioningPlan);
+                Assert.AreSame(provisionAction, provision.onClick);
+                Assert.IsTrue(provision.interactable);
+                Assert.AreEqual(silver, boot.Driver.Facade.BountyAndSupply.SaltSilverBalance);
+                Assert.AreEqual($"Provision ({quote.TotalRequiredSaltSilver} salt silver)", provisionText.text);
+                Assert.LessOrEqual(provisionText.preferredHeight, provisionText.rectTransform.rect.height + 1f);
                 Assert.AreEqual(route, panel.LastItinerary);
                 Assert.AreSame(displayedLeg, rows.GetChild(0));
                 Assert.AreEqual(RpgWorldMapId.RedSaltHarbor, panel.SelectedDestination);
@@ -50,6 +61,7 @@ namespace Rpg.Tests.Editor
                 RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "map-itinerary-actions-320x568-en", 320, 568);
 
                 RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                Assert.AreEqual($"一键整备({quote.TotalRequiredSaltSilver}盐银)", provisionText.text);
                 AssertTravelActionCopy(depart, "沿首段路线启程");
                 AssertTravelActionCopy(close, "关闭行程规划");
                 Assert.AreSame(displayedLeg, rows.GetChild(0));

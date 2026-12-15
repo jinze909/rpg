@@ -113,5 +113,106 @@ namespace Rpg.Tests.Editor
                 Assert.LessOrEqual(label.preferredHeight, label.rectTransform.rect.height + 1f, label.text);
             }
         }
+
+        [Test]
+        public void ExpeditionReadinessLiveLocale_TranslatesRefreshAndCloseWithoutResettingPreviewOrRows()
+        {
+            string previousLanguage = RpgUiLocalization.Language;
+            var root = new GameObject("ExpeditionReadinessLiveLocale");
+            try
+            {
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                using (var boot = new RpgMapSceneBootstrapper(
+                    initialMapId: RpgWorldMapId.EchoWell,
+                    overrideTileSlices: new Sprite[] { null }))
+                {
+                    using (var panel = new RpgMapExpeditionReadinessHudPanel(root.transform, boot))
+                    {
+                        var canvas = root.transform.Find("MapExpeditionReadinessHudPanel").GetComponent<Canvas>();
+                        var modal = canvas.transform.Find("ReadinessModalBox").GetComponent<RectTransform>();
+                        var rows = modal.Find("ReadinessRows").GetComponent<RectTransform>();
+                        var buyBtn = modal.Find("BuyRecommendedSuppliesButton").GetComponent<Button>();
+                        var refreshBtn = modal.Find("RefreshReadinessButton").GetComponent<Button>();
+                        var closeBtn = modal.Find("CloseReadinessButton").GetComponent<Button>();
+
+                        Assert.IsTrue(panel.Show(0f));
+                        Assert.IsTrue(panel.TryPreviewTargetMap(RpgWorldMapId.RedSaltHarbor));
+                        panel.ApplyLayoutForViewportAspect(320f / 568f);
+                        Canvas.ForceUpdateCanvases();
+                        Assert.Greater(rows.childCount, 0);
+                        var firstRow = rows.GetChild(0);
+                        var originalReport = panel.LastReport;
+                        var refreshAction = refreshBtn.onClick;
+                        var closeAction = closeBtn.onClick;
+                        int wallet = boot.Driver.Facade.BountyAndSupply.SaltSilverBalance;
+                        string buyLabelBefore = buyBtn.GetComponentInChildren<Text>(true).text;
+
+                        AssertActionButtonCopy(refreshBtn, "刷新评估", 40);
+                        AssertActionButtonCopy(closeBtn, "关闭整备单", 40);
+
+                        RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                        Canvas.ForceUpdateCanvases();
+                        AssertActionButtonCopy(refreshBtn, "Re-check", 40);
+                        AssertActionButtonCopy(closeBtn, "Close checklist", 40);
+                        RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "map-readiness-actions-320x568-en", 320, 568);
+
+                        Assert.IsTrue(panel.IsVisible);
+                        Assert.IsTrue(panel.IsPreviewingRemoteMap);
+                        Assert.AreEqual(RpgWorldMapId.RedSaltHarbor, panel.EvaluatedMapId);
+                        Assert.AreEqual(originalReport, panel.LastReport);
+                        Assert.AreSame(firstRow, rows.GetChild(0));
+                        Assert.AreSame(refreshAction, refreshBtn.onClick);
+                        Assert.AreSame(closeAction, closeBtn.onClick);
+                        Assert.AreEqual(wallet, boot.Driver.Facade.BountyAndSupply.SaltSilverBalance);
+                        Assert.AreEqual(buyLabelBefore, buyBtn.GetComponentInChildren<Text>(true).text);
+
+                        RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                        Canvas.ForceUpdateCanvases();
+                        AssertActionButtonCopy(refreshBtn, "刷新评估", 40);
+                        AssertActionButtonCopy(closeBtn, "关闭整备单", 40);
+                        RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "map-readiness-actions-320x568-zh", 320, 568);
+                        Assert.AreSame(firstRow, rows.GetChild(0));
+
+                        foreach (var (aspect, fontSize) in new[] { (320f / 800f, 40), (16f / 9f, 12) })
+                        {
+                            panel.ApplyLayoutForViewportAspect(aspect);
+                            RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                            Canvas.ForceUpdateCanvases();
+                            AssertActionButtonCopy(refreshBtn, "Re-check", fontSize);
+                            AssertActionButtonCopy(closeBtn, "Close checklist", fontSize);
+
+                            RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                            Canvas.ForceUpdateCanvases();
+                            AssertActionButtonCopy(refreshBtn, "刷新评估", fontSize);
+                            AssertActionButtonCopy(closeBtn, "关闭整备单", fontSize);
+                        }
+
+                        closeBtn.onClick.Invoke();
+                        Assert.IsFalse(panel.IsVisible);
+                    }
+
+                    // Disposed panel must stay unsubscribed from live locale changes.
+                    RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                }
+            }
+            finally
+            {
+                RpgUiLocalization.SetLanguage(previousLanguage);
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        private static void AssertActionButtonCopy(
+            Button button,
+            string expectedText,
+            int expectedFontSize)
+        {
+            var label = button.GetComponentInChildren<Text>(true);
+            Assert.IsNotNull(label, button.name);
+            Assert.AreEqual(expectedText, label.text, button.name);
+            Assert.AreEqual(expectedFontSize, label.fontSize, button.name);
+            Assert.LessOrEqual(label.preferredWidth, label.rectTransform.rect.width + 1f, button.name + ":" + label.text);
+            Assert.LessOrEqual(label.preferredHeight, label.rectTransform.rect.height + 1f, button.name + ":" + label.text);
+        }
     }
 }
