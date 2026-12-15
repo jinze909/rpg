@@ -251,8 +251,10 @@ namespace Rpg.Tests.Editor
             string previous = RpgUiLocalization.Language;
             try
             {
-                WithPanel((panel, canvas, modal) =>
+                WithPanel((panel, canvas, rows) =>
                 {
+                    var modal = (RectTransform)rows.parent;
+                    Assert.That(modal.name, Is.EqualTo("RumorLoreModalBox"));
                     foreach (string language in new[] { RpgUiLocalization.English, RpgUiLocalization.Chinese })
                     {
                         RpgUiLocalization.SetLanguage(language);
@@ -262,7 +264,9 @@ namespace Rpg.Tests.Editor
                             string context = language + " " + viewport.x + "×" + viewport.y;
                             foreach (string labelPath in new[] { "HeaderLabel", "ProgressLabel" })
                             {
-                                var label = modal.Find(labelPath).GetComponent<Text>();
+                                var child = modal.Find(labelPath);
+                                Assert.That(child, Is.Not.Null, context + " " + labelPath);
+                                var label = child.GetComponent<Text>();
                                 AssertGlyphsInsideOwnRect(modal, label, scale, context);
                                 TextGenerationSettings unclippedSettings = FinalFontSettings(label);
                                 unclippedSettings.verticalOverflow = VerticalWrapMode.Overflow;
@@ -273,8 +277,16 @@ namespace Rpg.Tests.Editor
                             }
                             foreach (string buttonPath in new[] { "Tab_FieldRumors", "Tab_StorySpots" })
                             {
-                                var label = modal.Find(buttonPath).GetComponentInChildren<Text>();
+                                var child = modal.Find(buttonPath);
+                                Assert.That(child, Is.Not.Null, context + " " + buttonPath);
+                                var label = child.GetComponentInChildren<Text>();
                                 AssertButtonLabelFullyVisible(modal, label, scale, context + " " + buttonPath);
+                            }
+                            if (viewport.x == 320)
+                            {
+                                string locale = language == RpgUiLocalization.Chinese ? "zh" : "en";
+                                RpgFrameCapture.CaptureOverlayCanvasAt(canvas,
+                                    "map-rumor-navigation-320x568-" + locale, viewport.x, viewport.y);
                             }
                         }
                     }
