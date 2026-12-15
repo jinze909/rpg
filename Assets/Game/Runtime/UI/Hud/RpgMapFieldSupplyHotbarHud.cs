@@ -114,7 +114,48 @@ namespace Rpg.Runtime
                 new Color(0.84f, 0.92f, 0.96f, 1f));
 
             BuildSupplySlots(bar.transform);
+            RpgUiLocalization.Changed += RefreshLocalizedCopy;
             Refresh(0f);
+        }
+
+        private void RefreshLocalizedCopy()
+        {
+            if (IsDisposed || _bootstrapper.IsDisposed)
+            {
+                return;
+            }
+
+            bool chinese = RpgUiLocalization.Language == RpgUiLocalization.Chinese;
+            _displayChinese = chinese;
+
+            IReadOnlyList<RpgMapCampSupplyItemDef> supplies =
+                RpgMapBountyAndSupplyCatalog.GetCampSupplies();
+            for (int i = 0; i < supplies.Count; i++)
+            {
+                RpgMapCampSupplyItemDef item = supplies[i];
+                if (_slotLabels.TryGetValue(item.Id, out Text lbl) && lbl != null)
+                {
+                    int owned = _sampledSlots[i].OwnedCount;
+                    string shortcut = RpgInputAdapter.WorldSupplyKeyboardShortcutLabel(i);
+                    string shortName = chinese ? _shortNameById[item.Id] : EnglishSupplyName(item.Id);
+                    lbl.text = string.IsNullOrEmpty(shortcut)
+                        ? shortName + "\n×" + owned
+                        : shortcut + ":" + shortName + "\n×" + owned;
+                    _shownShortcuts[i] = shortcut;
+                }
+            }
+
+            RenderFeedback();
+
+            if (_activeBuffsText != null && _lastInventorySnapshot.Slots != null)
+            {
+                _activeBuffsText.text = chinese
+                    ? _lastInventorySnapshot.ActiveBuffCount > 0
+                        ? string.Format(RpgUiLocalization.Get("map.field.supply.hotbar.buffs", RpgUiLocalization.Chinese),
+                            _lastInventorySnapshot.ActiveBuffSummaryZh)
+                        : RpgUiLocalization.Get("map.field.supply.hotbar.buffs_none", RpgUiLocalization.Chinese)
+                    : EnglishBuffSummary();
+            }
         }
 
         public bool HasUsableSupply(string itemId)
@@ -262,6 +303,7 @@ namespace Rpg.Runtime
             }
 
             _disposed = true;
+            RpgUiLocalization.Changed -= RefreshLocalizedCopy;
             _slotButtons.Clear();
             _slotLabels.Clear();
             RpgPresentationMath.DestroySafe(_rootObject);
