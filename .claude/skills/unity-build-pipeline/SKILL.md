@@ -7,4 +7,4 @@ Read [the full guide](../../../third_party/awesome-gamedev-agent-skills/skills/u
 
 In this repo:
 - Repo rules win over this guide: `AGENTS.md` and `python3 tools/repo_rules/check.py`. The project is Unity 6000.6 (the guide targets 6000.3). Unity compile and tests run only in the Unity ORK P0 workflow, so skip the guide's local Editor and `unity` CLI steps and report what stays unverified.
-- No new build workflows, CI jobs, schedules or Unity license credentials (standing user decision); Unity runs only in the Unity ORK P0 workflow. Addressables are deferred (`packages` check).
+- Its CI build and license-activation guidance applies: reuse the existing `UNITY_*` secrets and the license method the Unity ORK P0 workflow uses (`UNITY_LICENSE_METHOD`), never add new credentials, and keep credentials out of commands and logs. No build workflow exists yet, so adding one is its own change. Addressables are deferred (`packages` check).
