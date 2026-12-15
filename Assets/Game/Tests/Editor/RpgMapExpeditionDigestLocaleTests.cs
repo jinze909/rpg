@@ -33,31 +33,39 @@ namespace Rpg.Tests.Editor
                         int refreshCountBefore = panel.RefreshCount;
                         string bodyBefore = panel.DigestBodyText;
 
-                        RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
-                        Assert.AreEqual("Refresh campfire journal", refreshLabel.text);
-                        Assert.AreEqual("Close journal", closeLabel.text);
-                        Assert.AreEqual(refreshCountBefore, panel.RefreshCount,
-                            "Switching language must update modal action labels without rebuilding the digest.");
-                        Assert.AreEqual(bodyBefore, panel.DigestBodyText);
-
-                        foreach (float aspect in new[] { 320f / 568f, 16f / 9f })
+                        var transitions = new[]
                         {
-                            panel.LayoutForViewportAspect(aspect);
-                            Canvas.ForceUpdateCanvases();
-                            foreach (Text label in new[] { refreshLabel, closeLabel })
+                            (Language: RpgUiLocalization.English, Refresh: "Refresh campfire journal", Close: "Close journal"),
+                            (Language: RpgUiLocalization.Chinese, Refresh: "刷新营火手记", Close: "合上手记"),
+                        };
+
+                        foreach (var transition in transitions)
+                        {
+                            RpgUiLocalization.SetLanguage(transition.Language);
+                            Assert.IsTrue(panel.IsVisible,
+                                "Switching language must keep the expedition digest modal visible.");
+                            Assert.AreEqual(transition.Refresh, refreshLabel.text);
+                            Assert.AreEqual(transition.Close, closeLabel.text);
+                            Assert.AreEqual(refreshCountBefore, panel.RefreshCount,
+                                "Switching language must update modal action labels without rebuilding the digest.");
+                            Assert.AreEqual(bodyBefore, panel.DigestBodyText);
+
+                            foreach (float aspect in new[] { 960f / 540f, 320f / 800f, 320f / 568f })
                             {
-                                Assert.IsFalse(label.resizeTextForBestFit);
-                                Assert.LessOrEqual(label.preferredWidth, label.rectTransform.rect.width + 1f,
-                                    label.name + " overflows button width at aspect " + aspect);
-                                Assert.LessOrEqual(label.preferredHeight, label.rectTransform.rect.height + 1f,
-                                    label.name + " clips vertically at aspect " + aspect);
+                                panel.LayoutForViewportAspect(aspect);
+                                Canvas.ForceUpdateCanvases();
+                                foreach (Text label in new[] { refreshLabel, closeLabel })
+                                {
+                                    Assert.GreaterOrEqual(label.fontSize, 16,
+                                        label.name + " font size floor in " + transition.Language);
+                                    Assert.IsFalse(label.resizeTextForBestFit);
+                                    Assert.LessOrEqual(label.preferredWidth, label.rectTransform.rect.width + 1f,
+                                        label.name + " overflows button width in " + transition.Language + " at aspect " + aspect);
+                                    Assert.LessOrEqual(label.preferredHeight, label.rectTransform.rect.height + 1f,
+                                        label.name + " clips vertically in " + transition.Language + " at aspect " + aspect);
+                                }
                             }
                         }
-
-                        RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
-                        Assert.AreEqual("刷新营火手记", refreshLabel.text);
-                        Assert.AreEqual("合上手记", closeLabel.text);
-                        Assert.AreEqual(refreshCountBefore, panel.RefreshCount);
                     }
                     finally
                     {
@@ -65,7 +73,9 @@ namespace Rpg.Tests.Editor
                     }
 
                     Assert.DoesNotThrow(() => RpgUiLocalization.SetLanguage(RpgUiLocalization.English),
-                        "Disposed panel must unsubscribe from localization updates.");
+                        "Disposed panel must unsubscribe from localization updates (en).");
+                    Assert.DoesNotThrow(() => RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese),
+                        "Disposed panel must unsubscribe from localization updates (zh-Hans).");
                 }
             }
             finally
