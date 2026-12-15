@@ -61,7 +61,14 @@ namespace Rpg.Tests.Editor
                             Assert.GreaterOrEqual(total, 2, $"Expected at least 2 dossiers on {spec.MapId}.");
                             Assert.Greater(initialRemainingSilver, 0, $"Expected positive remaining silver on {spec.MapId}.");
                             Assert.AreEqual(total, panel.LastCodexSummary.TotalDossiers);
-                            StringAssert.Contains("待研读盐银 +" + initialRemainingSilver, panel.HeaderText);
+                            Assert.AreEqual(
+                                string.Format(
+                                    RpgUiLocalization.Get("map.bestiary.header"),
+                                    spec.DisplayNameZh,
+                                    0,
+                                    total,
+                                    initialRemainingSilver),
+                                panel.HeaderText);
                             StringAssert.Contains("【图鉴考据】", panel.CodexSummaryText);
                             Assert.Greater(panel.RecommendedUnstudiedSupplyIds.Count, 0);
 
