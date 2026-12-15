@@ -229,6 +229,79 @@ namespace Rpg.Tests.Editor
             }
         }
 
+        [Test]
+        public void FinishedFarewellStagesKeepControlsRevealedAcrossPortraitReflowAndLanguageSwitch()
+        {
+            var root = new GameObject("M04 Xiaodou finished persistence");
+            string previousLanguage = RpgUiLocalization.Language;
+            try
+            {
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                int finishedCalls = 0;
+                using (var view = new M04XiaodouFarewellView(root.transform, true, _ => finishedCalls++))
+                {
+                    view.LayoutForViewportAspect(320f / 800f);
+                    view.Pager.FinishAll();
+                    view.Pager.RevealPage();
+                    AssertControlRevealed(view.AdvanceButton, "greeting initial");
+
+                    view.LayoutForViewportAspect(16f / 9f);
+                    view.LayoutForViewportAspect(320f / 800f);
+                    Assert.That(view.Pager.IsReading, Is.False);
+                    AssertControlRevealed(view.AdvanceButton, "greeting after aspect reflow");
+
+                    RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                    RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                    Assert.That(view.Pager.IsReading, Is.False);
+                    AssertControlRevealed(view.AdvanceButton, "greeting after language switch");
+
+                    view.AdvanceButton.onClick.Invoke();
+                    Assert.That(view.Encounter.Stage, Is.EqualTo(M04FarewellStage.ChoosingTrueLine));
+                    Assert.That(view.Pager.PageIndex, Is.Zero);
+                    view.Pager.FinishAll();
+                    view.Pager.RevealPage();
+
+                    view.LayoutForViewportAspect(16f / 9f);
+                    RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                    view.LayoutForViewportAspect(320f / 800f);
+                    Assert.That(view.Pager.IsReading, Is.False);
+                    AssertControlRevealed(view.GetChoiceButton(0), "choice 0 after reflow and language switch");
+                    AssertControlRevealed(view.GetChoiceButton(1), "choice 1 after reflow and language switch");
+
+                    view.GetChoiceButton(0).onClick.Invoke();
+                    Assert.That(view.Encounter.Stage, Is.EqualTo(M04FarewellStage.HearingResponse));
+                    Assert.That(view.Pager.PageIndex, Is.Zero);
+                    view.Pager.FinishAll();
+                    view.Pager.RevealPage();
+
+                    RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                    view.LayoutForViewportAspect(16f / 9f);
+                    view.LayoutForViewportAspect(320f / 800f);
+                    Assert.That(view.Pager.IsReading, Is.False);
+                    AssertControlRevealed(view.AdvanceButton, "hearing response after reflow and language switch");
+
+                    view.AdvanceButton.onClick.Invoke();
+                    Assert.That(finishedCalls, Is.EqualTo(1));
+                }
+            }
+            finally
+            {
+                RpgUiLocalization.SetLanguage(previousLanguage);
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        private static void AssertControlRevealed(Button button, string context)
+        {
+            Assert.That(button, Is.Not.Null, context);
+            Assert.That(button.gameObject.activeSelf, Is.True, context);
+            Assert.That(button.IsInteractable(), Is.True, context);
+            var group = button.GetComponent<CanvasGroup>();
+            Assert.That(group, Is.Not.Null, context);
+            Assert.That(group.alpha, Is.EqualTo(1f).Within(0.001f), context);
+            Assert.That(group.blocksRaycasts, Is.True, context);
+        }
+
         private static void AssertPortraitOverlayEdges(Canvas canvas, Button[] hits, Button[] hidden,
             Button click = null)
         {

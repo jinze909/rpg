@@ -33,6 +33,9 @@ namespace Rpg.Runtime
         private bool submitting;
         private bool disposed;
         private RpgDialoguePager pager;
+        private string lastPagerPassageKey;
+        private string completedPassageKey;
+        private bool restoringFinishedPager;
         // Presentation only: whose words are on screen after a question.
         private M12StatementFlags lastStatement = M12StatementFlags.None;
         private bool lastWasLinSu;
@@ -131,8 +134,12 @@ namespace Rpg.Runtime
             // The heading names the place and turns to whoever speaks.
             pager = RpgDialoguePager.AttachScene(body, heading, null, () =>
             {
-                if (!disposed && !CanvasDestroyed())
+                if (!disposed && !restoringFinishedPager && !CanvasDestroyed())
+                {
+                    if (pager != null && !pager.IsReading)
+                        completedPassageKey = CurrentPassageKey();
                     Refresh();
+                }
             }, "Lu Jun", "陆钧", "Shen Li", "沈砾", "Aunt Jiang", "姜婶",
                 "Han Qiao", "韩峤", "Yi Lei", "伊蕾", "Lin Su", "林素");
             // Each spoken line gets its own page, so the nameplate turns
@@ -154,9 +161,28 @@ namespace Rpg.Runtime
             if (float.IsNaN(aspect) || float.IsInfinity(aspect) || aspect <= 0f)
                 return;
             RpgUiTheme.ApplyViewportAspectScale(panel, aspect);
+            string passageKey = CurrentPassageKey();
+            bool sameRenderedPassage = lastPagerPassageKey != null &&
+                string.Equals(lastPagerPassageKey, passageKey, StringComparison.Ordinal);
+            bool wasFinishedBeforeLayout = sameRenderedPassage &&
+                pager != null &&
+                !pager.IsReading &&
+                (string.Equals(completedPassageKey, passageKey, StringComparison.Ordinal) ||
+                    pager.PageIndex > 0);
             narrowViewport = aspect <= 0.60f;
             if (ApplyDisclosureLayout())
-                pager.Sync();
+            {
+                if (sameRenderedPassage)
+                {
+                    SyncPagerPreservingFinishedState(preserveFinishedPager: wasFinishedBeforeLayout);
+                    if (session.Phase != M12Phase.Completed && !submitting)
+                        FocusFirstInteractable();
+                }
+                else
+                {
+                    pager.Sync();
+                }
+            }
         }
 
         private bool ApplyDisclosureLayout()
@@ -189,12 +215,12 @@ namespace Rpg.Runtime
                 Place((RectTransform)choiceButtons[i].transform,
                     portrait ? new Vector2(0f, -24f - addedHalf - 90f * i) : new Vector2((i - 1) * 282f, -72f),
                     portrait ? new Vector2(842f, 80f) : new Vector2(272f, 38f));
-                SetType(choiceLabels[i], portrait ? 30 : 15);
+                SetType(choiceLabels[i], DisclosureActionSize(portrait, wide: 15, emphasized: 36));
             }
             Place((RectTransform)linSuEchoButton.transform,
                 portrait ? new Vector2(0f, -300f - addedHalf) : new Vector2(312f, 102f),
                 portrait ? new Vector2(842f, 74f) : new Vector2(218f, 28f));
-            SetType(linSuEchoLabel, portrait ? 30 : 14);
+            SetType(linSuEchoLabel, DisclosureActionSize(portrait, wide: 14, emphasized: 34));
             // Hearing Lin Su is an optional return to conversation, not a
             // disclosure choice. The narrow layout separates it by shape as
             // well as colour, so this cue is not dependent on hue alone.
@@ -204,6 +230,11 @@ namespace Rpg.Runtime
                 linSuRecallMarker.SetActive(portrait);
             return true;
         }
+
+        // Enlarge the three decisions and the distinct optional recall only on
+        // the final disclosure sheet. Earlier dialogue and wide layouts keep their typography.
+        private int DisclosureActionSize(bool portrait, int wide, int emphasized)
+            => !portrait ? wide : session.Phase == M12Phase.TruthDisclosureChoice ? emphasized : 30;
 
         private static void Place(RectTransform rect, Vector2 position, Vector2 size)
         {
@@ -216,9 +247,43 @@ namespace Rpg.Runtime
             label.fontSize = label.resizeTextMaxSize = size;
         }
 
+        private string CurrentPassageKey() =>
+            $"{session.Phase}:{session.ShenLiParticipating}:{session.LuReply}:{lastStatement}:{lastWasLinSu}:{m10HanExposedPublicly()}:{session.M03SecrecyPromised}:{session.YiLeiPresentWithAuthority}:{submitting}";
+
+        private void SyncPagerPreservingFinishedState(bool preserveFinishedPager)
+        {
+            if (pager == null)
+                return;
+            string passageKey = CurrentPassageKey();
+            bool samePassage = string.Equals(lastPagerPassageKey, passageKey, StringComparison.Ordinal);
+            if (!samePassage)
+                completedPassageKey = null;
+            bool completedByReading = samePassage && !pager.IsReading && pager.PageIndex > 0;
+            if (completedByReading)
+                completedPassageKey = passageKey;
+            bool explicitlyCompleted = string.Equals(completedPassageKey, passageKey, StringComparison.Ordinal);
+            bool restoreFinishedPager =
+                samePassage &&
+                (preserveFinishedPager || explicitlyCompleted);
+            pager.Sync();
+            if (restoreFinishedPager)
+            {
+                restoringFinishedPager = true;
+                try
+                {
+                    pager.FinishAll();
+                }
+                finally
+                {
+                    restoringFinishedPager = false;
+                }
+            }
+            lastPagerPassageKey = passageKey;
+        }
+
         public void Refresh()
         {
-            if (disposed || IsDestroyedExternally()) return;
+            if (disposed || restoringFinishedPager || IsDestroyedExternally()) return;
             ApplyDisclosureLayout();
 
             bool zh = RpgUiLocalization.Language == RpgUiLocalization.Chinese;
@@ -248,7 +313,6 @@ namespace Rpg.Runtime
                     ShowChoice(1, Copy("m12.bridge_truth.choice.took_road", zh));
                     if (session.M03PriorConfession)
                         ShowChoice(2, Copy("m12.bridge_truth.choice.said_last_time", zh));
-                    FocusFirstInteractable();
                     break;
 
                 case M12Phase.StakeholderStatements:
@@ -272,7 +336,6 @@ namespace Rpg.Runtime
                             (session.StatementsHeard & M12StatementFlags.ShenLiHeard) == 0);
 
                     ShowLinSuChoice(zh);
-                    FocusFirstInteractable();
                     break;
 
                 case M12Phase.TruthDisclosureChoice:
@@ -304,7 +367,6 @@ namespace Rpg.Runtime
                         !submitting);
                     ShowChoice(2, Copy("m12.bridge_truth.choice.seal", zh), !submitting);
                     ShowLinSuChoice(zh);
-                    if (!submitting) FocusFirstInteractable();
                     break;
 
                 case M12Phase.Completed:
@@ -312,8 +374,9 @@ namespace Rpg.Runtime
                     body.text = Copy("m12.bridge_truth.dawn.body", zh);
                     break;
             }
-            if (pager != null)
-                pager.Sync();
+            SyncPagerPreservingFinishedState(preserveFinishedPager: false);
+            if (session.Phase != M12Phase.Completed && !submitting)
+                FocusFirstInteractable();
         }
 
         // What Lu Jun says to your answer at the foot of the bell tower.
@@ -430,6 +493,7 @@ namespace Rpg.Runtime
             if (submitting || !session.CanHearLinSuEcho)
                 return;
 
+            SetType(linSuEchoLabel, DisclosureActionSize(narrowViewport, wide: 14, emphasized: 34));
             linSuEchoLabel.text = Copy("m12.bridge_truth.choice.lin_su", zh);
             linSuEchoButton.gameObject.SetActive(true);
             linSuEchoButton.interactable = true;
@@ -442,6 +506,7 @@ namespace Rpg.Runtime
 
         private void ShowChoice(int index, string text, bool interactable = true)
         {
+            SetType(choiceLabels[index], DisclosureActionSize(narrowViewport, wide: 15, emphasized: 36));
             choiceLabels[index].text = text;
             choiceButtons[index].gameObject.SetActive(true);
             choiceButtons[index].interactable = interactable;
@@ -453,7 +518,6 @@ namespace Rpg.Runtime
         {
             if (pager == null)
                 return choice;
-            pager.Sync();
             return pager.IsReading && pager.NextButton != null &&
                 pager.NextButton.gameObject.activeInHierarchy ? pager.NextButton : choice;
         }

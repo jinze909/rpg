@@ -281,6 +281,31 @@ namespace Rpg.Tests.Editor
                         Assert.That(storyRect.Overlaps(WorldRect(label.transform)), Is.False,
                             $"'{label.text}' at aspect {aspect}");
                     }
+                    if (aspect <= 0.60f)
+                    {
+                        // This is the actual localized controls hint, not a synthetic sample.
+                        Text footer = titleCanvas.GetComponentsInChildren<Text>(true).Single(label =>
+                            label.text == RpgUiLocalization.Get("entry.footer"));
+                        Assert.That(footer.resizeTextMinSize, Is.GreaterThanOrEqualTo(18));
+                        Assert.That(footer.resizeTextMaxSize, Is.EqualTo(19));
+                        Assert.That(footer.rectTransform.rect.width, Is.GreaterThanOrEqualTo(500f));
+                        foreach (string language in new[] { RpgUiLocalization.English, RpgUiLocalization.Chinese })
+                        {
+                            RpgUiLocalization.SetLanguage(language);
+                            Assert.That(footer.text, Is.EqualTo(RpgUiLocalization.Get("entry.footer")));
+                            var settings = footer.GetGenerationSettings(footer.rectTransform.rect.size);
+                            settings.fontSize = 19;
+                            settings.resizeTextForBestFit = false;
+                            var measure = new TextGenerator();
+                            Assert.That(measure.Populate(footer.text, settings), Is.True, language);
+                            Assert.That(measure.lines.Count, Is.EqualTo(1),
+                                "Both input actions should fit one readable line: " + language);
+                        }
+                        RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                        Rect hintRect = WorldRect(footer.transform);
+                        Assert.That(hintRect.yMax, Is.LessThan(storyRect.yMin));
+                        Assert.That(hintRect.width, Is.LessThan(WorldRect(titleCanvas.transform).width));
+                    }
                     if (!ultrawide)
                     {
                         Rect panel = WorldRect(titleCanvas.GetComponentsInChildren<Image>(true)

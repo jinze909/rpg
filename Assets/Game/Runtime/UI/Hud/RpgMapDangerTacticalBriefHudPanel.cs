@@ -125,7 +125,7 @@ namespace Rpg.Runtime
             _unclearedTabButton = CreateActionButton(
                 modal.transform, "Tab_UnclearedOnly",
                 new Vector2(0.04f, 0.80f), new Vector2(0.49f, 0.88f),
-                RpgUiLocalization.Get("map.danger.panel.tab.uncleared", RpgUiLocalization.Chinese), _font,
+                RpgUiLocalization.Get("map.danger.panel.tab.uncleared"), _font,
                 () =>
                 {
                     if (!CanClick(_unclearedTabButton))
@@ -141,7 +141,7 @@ namespace Rpg.Runtime
             _allZonesTabButton = CreateActionButton(
                 modal.transform, "Tab_AllZones",
                 new Vector2(0.51f, 0.80f), new Vector2(0.96f, 0.88f),
-                RpgUiLocalization.Get("map.danger.panel.tab.all", RpgUiLocalization.Chinese), _font,
+                RpgUiLocalization.Get("map.danger.panel.tab.all"), _font,
                 () =>
                 {
                     if (!CanClick(_allZonesTabButton))
@@ -190,7 +190,7 @@ namespace Rpg.Runtime
             _threatLevelButton = CreateActionButton(
                 modal.transform, "CycleThreatLevelButton",
                 new Vector2(0.04f, 0.05f), new Vector2(0.26f, 0.13f),
-                string.Format(RpgUiLocalization.Get("map.danger.panel.min_threat", RpgUiLocalization.Chinese), 1), _font,
+                string.Format(RpgUiLocalization.Get("map.danger.panel.min_threat"), 1), _font,
                 () =>
                 {
                     if (CanClick(_threatLevelButton))
@@ -201,7 +201,7 @@ namespace Rpg.Runtime
             _tierButton = CreateActionButton(
                 modal.transform, "CycleThreatTierButton",
                 new Vector2(0.28f, 0.05f), new Vector2(0.50f, 0.13f),
-                RpgUiLocalization.Get("map.danger.panel.tier.all", RpgUiLocalization.Chinese), _font,
+                RpgUiLocalization.Get("map.danger.panel.tier.all"), _font,
                 () =>
                 {
                     if (CanClick(_tierButton))
@@ -212,7 +212,7 @@ namespace Rpg.Runtime
             _refreshButton = CreateActionButton(
                 modal.transform, "RefreshDangerBriefButton",
                 new Vector2(0.52f, 0.05f), new Vector2(0.73f, 0.13f),
-                RpgUiLocalization.Get("map.danger.panel.refresh", RpgUiLocalization.Chinese), _font,
+                RpgUiLocalization.Get("map.danger.panel.refresh"), _font,
                 () =>
                 {
                     if (!CanClick(_refreshButton))
@@ -227,7 +227,7 @@ namespace Rpg.Runtime
             _closeButton = CreateActionButton(
                 modal.transform, "CloseDangerBriefButton",
                 new Vector2(0.75f, 0.05f), new Vector2(0.96f, 0.13f),
-                RpgUiLocalization.Get("map.danger.panel.close", RpgUiLocalization.Chinese), _font,
+                RpgUiLocalization.Get("map.danger.panel.close"), _font,
                 () =>
                 {
                     if (!CanClick(_closeButton))
@@ -244,6 +244,7 @@ namespace Rpg.Runtime
             _visible = false;
             _rootObject.SetActive(false);
             Refresh(0f);
+            RpgUiLocalization.Changed += RefreshLocalizedControls;
         }
 
         public void ApplyLayoutForViewportAspect(float viewportAspect)
@@ -405,10 +406,10 @@ namespace Rpg.Runtime
         {
             switch (tier)
             {
-                case RpgMapThreatTier.Skirmisher: return RpgUiLocalization.Get("map.danger.panel.tier.skirmisher", RpgUiLocalization.Chinese);
-                case RpgMapThreatTier.ElitePatrol: return RpgUiLocalization.Get("map.danger.panel.tier.elite_patrol", RpgUiLocalization.Chinese);
-                case RpgMapThreatTier.HazardBoss: return RpgUiLocalization.Get("map.danger.panel.tier.hazard_boss", RpgUiLocalization.Chinese);
-                default: return RpgUiLocalization.Get("map.danger.panel.tier.all", RpgUiLocalization.Chinese);
+                case RpgMapThreatTier.Skirmisher: return RpgUiLocalization.Get("map.danger.panel.tier.skirmisher");
+                case RpgMapThreatTier.ElitePatrol: return RpgUiLocalization.Get("map.danger.panel.tier.elite_patrol");
+                case RpgMapThreatTier.HazardBoss: return RpgUiLocalization.Get("map.danger.panel.tier.hazard_boss");
+                default: return RpgUiLocalization.Get("map.danger.panel.tier.all");
             }
         }
 
@@ -487,14 +488,7 @@ namespace Rpg.Runtime
                 break;
             }
 
-            if (_threatLevelButtonText != null)
-            {
-                _threatLevelButtonText.text = string.Format(RpgUiLocalization.Get("map.danger.panel.min_threat", RpgUiLocalization.Chinese), _minEffectiveThreatLevel);
-            }
-            if (_tierButtonText != null)
-            {
-                _tierButtonText.text = TierLabel(_tierFilter);
-            }
+            RefreshLocalizedControls();
             _emptyText.text = _activeFilter == RpgMapDangerBriefFilter.UnclearedOnly && _lastBrief.RemainingDangerZones == 0
                 ? RpgUiLocalization.Get("map.danger.panel.empty.all_cleared", RpgUiLocalization.Chinese)
                 : RpgUiLocalization.Get("map.danger.panel.empty.filtered", RpgUiLocalization.Chinese);
@@ -518,6 +512,49 @@ namespace Rpg.Runtime
             }
         }
 
+        private void RefreshLocalizedControls()
+        {
+            if (IsDisposed)
+            {
+                return;
+            }
+
+            // Authored danger-zone entries and tactical summaries remain in Chinese;
+            // keep the scope tabs, filter buttons and modal actions synced to the active UI locale
+            // without rebuilding rows or resetting active filter criteria.
+            if (_unclearedTabText != null)
+            {
+                _unclearedTabText.text = RpgUiLocalization.Get("map.danger.panel.tab.uncleared");
+            }
+
+            if (_allZonesTabText != null)
+            {
+                _allZonesTabText.text = RpgUiLocalization.Get("map.danger.panel.tab.all");
+            }
+
+            if (_threatLevelButtonText != null)
+            {
+                _threatLevelButtonText.text = string.Format(
+                    RpgUiLocalization.Get("map.danger.panel.min_threat"),
+                    _minEffectiveThreatLevel);
+            }
+
+            if (_tierButtonText != null)
+            {
+                _tierButtonText.text = TierLabel(_tierFilter);
+            }
+
+            if (_refreshButtonText != null)
+            {
+                _refreshButtonText.text = RpgUiLocalization.Get("map.danger.panel.refresh");
+            }
+
+            if (_closeButtonText != null)
+            {
+                _closeButtonText.text = RpgUiLocalization.Get("map.danger.panel.close");
+            }
+        }
+
         public void Dispose()
         {
             if (_disposed)
@@ -525,6 +562,7 @@ namespace Rpg.Runtime
                 return;
             }
 
+            RpgUiLocalization.Changed -= RefreshLocalizedControls;
             _disposed = true;
             _visible = false;
             ClearRows();

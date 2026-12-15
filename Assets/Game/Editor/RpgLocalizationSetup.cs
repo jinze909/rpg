@@ -1762,7 +1762,7 @@ namespace Rpg.Editor
             ("map.bounty.board.feedback.none", "No bounties in this region are ready to settle yet.", "当前暂无达到结算条件的本境悬赏。"),
             // Source of truth: tools/localization/strings/map_cache.json.
             ("map.cache.tab.caches", "Hidden caches", "暗藏补给箱"),
-            ("map.cache.tab.shortcuts", "Unlockable shortcuts", "可解锁捷径"),
+            ("map.cache.tab.shortcuts", "Shortcuts", "可解锁捷径"),
             ("map.cache.filter.incomplete", "Incomplete only", "仅未完成"),
             ("map.cache.filter.all", "Show all", "显示全部"),
             ("map.cache.header", "{0} · Hidden Caches & Shortcuts (caches {1}/{2} | shortcuts {3}/{4})", "{0} · 秘藏补给与捷径图谱（补给 {1}/{2}｜捷径 {3}/{4}）"),
@@ -2286,6 +2286,7 @@ namespace Rpg.Editor
             ("map.weather.advisory.stealth", "[{0}] {1} {2} · {3}: patrol sight is limited, a chance to slip past the edge of danger zones | {4} in about {5} min", "[{0}] {1} {2} · {3}：巡逻视野受限，适合潜行穿越危险区外围｜距{4}约 {5} 分钟"),
             ("map.weather.advisory.caution", "[{0}] {1} {2} · {3}: heavy dark or haze; pack rations and a lantern before going deeper | {4} in about {5} min", "[{0}] {1} {2} · {3}：夜色或烟霾偏重，建议备足干粮与风灯再深入｜距{4}约 {5} 分钟"),
             ("map.weather.advisory.safe", "[{0}] {1} {2} · {3}: clear sight and steady going, good for long surveys and side errands | {4} in about {5} min", "[{0}] {1} {2} · {3}：视野明朗、步速平稳，适合长途勘测与清扫支线｜距{4}约 {5} 分钟"),
+            ("map.weather.badge.rest_clock", "{0}: Rest at a campfire until next dawn. Clock: {1} in {2} min.", "{0}：建议在营火旁休整到次日黎明。时钟：{2} 分钟后进入{1}。"),
             ("map.weather.badge.forecast_unavailable", "Event forecast unavailable", "异象预测暂不可用"),
             ("map.weather.badge.event_active", "Active ({0}s left): ", "异象激活中（剩余 {0}s）："),
             ("map.weather.badge.event_next", "In {0}s: ", "下次异象（{0}s 后）："),

@@ -504,8 +504,10 @@ namespace Rpg.Tests.Editor
         public void BountyBoardHudPanel_SwitchesScopesClaimsCompletedBountyIdempotentlyRespectsLockAndZeroLeak()
         {
             var root = new GameObject("MapBountyBoardHudPanelTestRoot");
+            string previousLanguage = RpgUiLocalization.Language;
             try
             {
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                 // Warm up one-time UGUI/font caches before steady-state leak baseline.
                 using (var warmupBoot = new RpgMapSceneBootstrapper(
                     initialMapId: RpgWorldMapId.EchoWell,
@@ -600,6 +602,7 @@ namespace Rpg.Tests.Editor
             }
             finally
             {
+                RpgUiLocalization.SetLanguage(previousLanguage);
                 UnityEngine.Object.DestroyImmediate(root);
             }
         }

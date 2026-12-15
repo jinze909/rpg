@@ -285,15 +285,22 @@ class TextRules(Repo):
         self.assertEqual(len(check.check_budget()), 3)
 
     def test_known_issues_keeps_only_open_entries(self):
-        self.write("production/KNOWN_ISSUES.md", "# t\n\n"
-                   "## OPS-1 · 闲置规则仍会关闭 PR（2026-12-09）\n\nx\n\n"
-                   "## M07-1 · 回航待办（2026-12-11 更新）\n\nx\n\n"
-                   "## FX-1 · 飘字字体（2026-12-09，已修）\n\nx\n\n"
-                   "## TITLE-1 · 标题（2026-12-07，2026-12-12 关闭）\n\nx\n\n"
-                   "## S00-1 · 残留（2026-12-09，2026-12-11 清理完成）\n\nx\n")
+        headings = ["OPS-1 · 闲置规则仍会关闭 PR（2026-12-09）", "M07-1 · 回航待办（2026-12-11 更新）",
+                    "FX-1 · 飘字字体（2026-12-09，已修）", "TITLE-1 · 标题（2026-12-07，2026-12-12 关闭）",
+                    "S00-1 · 残留（2026-12-09，2026-12-11 清理完成）"]
+        self.write("production/KNOWN_ISSUES.md", "# t\n\n" + "".join(f"## {h}\n\n- x\n\n" for h in headings))
+        self.write("production/KNOWN_ISSUES_LOG.md", "# t\n\n" + "".join(f"## {h}\n\n- x\n- y\n\n" for h in headings))
         found = check.check_known_issues()
         self.assertEqual([f.split("'")[1] for f in found], ["FX-1", "TITLE-1", "S00-1"])
-        self.write("production/KNOWN_ISSUES.md", "# t\n\n## OPS-1 · 闲置规则仍会关闭 PR（2026-12-09）\n")
+
+    def test_known_issues_index_is_one_line_per_entry_and_matches_log(self):
+        self.write("production/KNOWN_ISSUES.md", "# t\n\n## A-1 · ok\n\n- one line\n\n"
+                   "## B-1 · long\n\n- " + "长" * 300 + "\n\n## C-1 · two\n\n- a\n- b\n\n## D-1 · no log\n\n- a\n")
+        self.write("production/KNOWN_ISSUES_LOG.md", "## A-1 · ok\n\n- x\n\n## B-1\n\n- x\n\n## C-1\n\n- x\n\n## E-1 · orphan\n\n- x\n")
+        found = check.check_known_issues()
+        self.assertEqual(sorted(f.split("'")[1] for f in found), ["B-1", "C-1", "D-1", "E-1"])
+        self.write("production/KNOWN_ISSUES.md", "## A-1 · ok\n\n- one line\n")
+        self.write("production/KNOWN_ISSUES_LOG.md", "## A-1 · ok\n\n- x\n")
         self.assertEqual(check.check_known_issues(), [])
 
     def test_code_cites_only_existing_docs(self):
@@ -311,6 +318,8 @@ class TextRules(Repo):
         self.assertEqual(check.check_code_citations(),
                          ["coderefs: docs/x.md:1 cites A.cs:40, past the end of the file",
                           "coderefs: docs/x.md:1 cites missing Gone.cs"])
+        self.write("third_party/lib/SKILL.md", "Upstream cites `Gone.cs`.\n")
+        self.assertEqual(len(check.check_code_citations()), 2)
 
     def test_links_and_cjk_anchors(self):
         self.write("docs/a.md", "## 合入 dev 的方式（2026-12-07）\n## Repeat\n## Repeat\n")
@@ -319,6 +328,9 @@ class TextRules(Repo):
         self.assertEqual(check.check_links(), [])
         self.write("B.md", "[gone](docs/missing.md) [bad](docs/a.md#nope)\n")
         self.assertEqual(len(check.check_links()), 2)
+        self.write("third_party/lib/template.md", "[example](features/x/design.md)\n")
+        self.write("C.md", "[vendored](third_party/lib/gone.md)\n")
+        self.assertEqual(len(check.check_links()), 3)
 
 
 class LiveTree(unittest.TestCase):

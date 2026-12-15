@@ -46,6 +46,9 @@ namespace Rpg.Runtime
         private bool submitting;
         private bool disposed;
         private RpgDialoguePager pager;
+        private string lastPagerPassageKey;
+        private string completedPassageKey;
+        private bool restoringFinishedPager;
         // In play, the closing page ignores its close control for a moment
         // after it (or its last page) appears, so mashed Submit / Pad A at
         // Instant text speed cannot skip the final line unread.
@@ -136,8 +139,12 @@ namespace Rpg.Runtime
             // the last page. The heading doubles as Shen Li's nameplate.
             pager = RpgDialoguePager.AttachScene(body, heading, null, () =>
             {
-                if (!disposed && !CanvasDestroyed())
+                if (!disposed && !restoringFinishedPager && !CanvasDestroyed())
+                {
+                    if (pager != null && !pager.IsReading)
+                        completedPassageKey = CurrentPassageKey();
                     Refresh();
+                }
             }, "Shen Li", "沈砾");
             // Each spoken line gets its own page, so the nameplate turns to
             // Shen Li while she speaks.
@@ -162,9 +169,28 @@ namespace Rpg.Runtime
             if (disposed || IsDestroyedExternally()) return;
             if (float.IsNaN(aspect) || float.IsInfinity(aspect) || aspect <= 0f) return;
             RpgUiTheme.ApplyViewportAspectScale(panel, aspect);
+            string passageKey = CurrentPassageKey();
+            bool sameRenderedPassage = lastPagerPassageKey != null &&
+                string.Equals(lastPagerPassageKey, passageKey, StringComparison.Ordinal);
+            bool wasFinishedBeforeLayout = sameRenderedPassage &&
+                pager != null &&
+                !pager.IsReading &&
+                (string.Equals(completedPassageKey, passageKey, StringComparison.Ordinal) ||
+                 pager.PageIndex > 0);
             narrowViewport = aspect <= 0.60f;
             if (ApplyChoiceLayout())
-                pager?.Sync();
+            {
+                if (sameRenderedPassage)
+                {
+                    SyncPagerPreservingFinishedState(preserveFinishedPager: wasFinishedBeforeLayout);
+                    if (!submitting)
+                        FocusFirstInteractable();
+                }
+                else
+                {
+                    pager?.Sync();
+                }
+            }
         }
 
         private bool ApplyChoiceLayout()
@@ -200,7 +226,8 @@ namespace Rpg.Runtime
             float advanceY = afternoon ? -302f : desk ? -238f : completed ? -194f : 102f;
             Place((RectTransform)advanceButton.transform, fullWidthAdvance ? 0f : 312f,
                 advanceY, fullWidthAdvance ? 842f : 218f, fullWidthAdvance ? 80f : 28f);
-            SetType(advanceLabel, fullWidthAdvance ? 30 : 12);
+            // The final screen has a single action; let it stand apart from reading text.
+            SetType(advanceLabel, completed ? 36 : fullWidthAdvance ? 30 : 12);
             for (int i = 0; i < choiceButtons.Length; i++)
             {
                 var rect = (RectTransform)choiceButtons[i].transform;
@@ -296,7 +323,6 @@ namespace Rpg.Runtime
                             : Copy("m16.epilogue.choice.west_lane", zh),
                         !oulinDone || !westDone);
                     ShowAdvance(Copy("m16.epilogue.choice.desk", zh));
-                    FocusFirstInteractable();
                     break;
 
                 case M16Phase.DeskLettersAndRegister:
@@ -316,7 +342,6 @@ namespace Rpg.Runtime
                     ShowAdvance(unreadLetters > 0
                         ? string.Format(Copy("m16.epilogue.choice.step_outside_unread", zh), unreadLetters)
                         : Copy("m16.epilogue.choice.step_outside", zh));
-                    FocusFirstInteractable();
                     break;
 
                 case M16Phase.FinalStandingAndFadeOut:
@@ -325,18 +350,58 @@ namespace Rpg.Runtime
                     ShowChoice(0, Copy("m16.epilogue.choice.dock", zh), !submitting);
                     ShowChoice(1, Copy("m16.epilogue.choice.stele", zh), !submitting);
                     ShowChoice(2, Copy("m16.epilogue.choice.workshop_door", zh), !submitting);
-                    if (!submitting) FocusFirstInteractable();
                     break;
 
                 case M16Phase.Completed:
                     heading.text = Copy("m16.epilogue.title.evening", zh);
                     body.text = FormatCompletedBody(zh) + Copy("m16.epilogue.the_end", zh);
                     ShowAdvance(Copy("m16.epilogue.choice.close", zh));
-                    FocusFirstInteractable();
                     break;
             }
-            if (pager != null)
-                pager.Sync();
+            SyncPagerPreservingFinishedState(preserveFinishedPager: false);
+            if (!submitting)
+                FocusFirstInteractable();
+        }
+
+        private string CurrentPassageKey()
+        {
+            int overrideKey = deskBodyOverrideForTests != null
+                ? System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(deskBodyOverrideForTests)
+                : 0;
+            return $"{session.Phase}:{lastVisitedStop}:{lastReadLetter}:{registerJustReviewed}:{FindNextUnreadLetter()}:{session.StandingSpot}:{overrideKey}";
+        }
+
+        private void SyncPagerPreservingFinishedState(bool preserveFinishedPager)
+        {
+            if (pager == null)
+                return;
+            string passageKey = CurrentPassageKey();
+            bool samePassage = string.Equals(lastPagerPassageKey, passageKey, StringComparison.Ordinal);
+            if (!samePassage)
+                completedPassageKey = null;
+            bool finishedCurrentPassage =
+                samePassage &&
+                (string.Equals(completedPassageKey, passageKey, StringComparison.Ordinal) ||
+                 (!pager.IsReading && pager.PageIndex > 0));
+            if (finishedCurrentPassage)
+                completedPassageKey = passageKey;
+            bool restoreFinishedPager =
+                samePassage &&
+                (preserveFinishedPager || finishedCurrentPassage);
+            pager.Sync();
+            if (restoreFinishedPager)
+            {
+                restoringFinishedPager = true;
+                try
+                {
+                    pager.FinishAll();
+                }
+                finally
+                {
+                    restoringFinishedPager = false;
+                }
+            }
+            lastPagerPassageKey = passageKey;
         }
 
         // The last line follows where the player chose to stand, and whether
@@ -618,7 +683,6 @@ namespace Rpg.Runtime
         {
             if (pager == null)
                 return choice;
-            pager.Sync();
             return pager.IsReading && pager.NextButton != null &&
                 pager.NextButton.gameObject.activeInHierarchy ? pager.NextButton : choice;
         }
@@ -744,7 +808,7 @@ namespace Rpg.Runtime
 
         private void HandlePageTurned()
         {
-            if (!disposed && session.Phase == M16Phase.Completed)
+            if (!disposed && !restoringFinishedPager && session.Phase == M16Phase.Completed)
                 endingShownAt = Time.unscaledTime;
         }
 

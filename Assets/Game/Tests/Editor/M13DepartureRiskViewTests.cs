@@ -177,6 +177,29 @@ namespace Rpg.Tests.Editor
                         Text canalCaption = view.RouteCButton.GetComponentInChildren<Text>();
                         StringAssert.EndsWith(locked, towerCaption.text);
                         StringAssert.EndsWith(locked, canalCaption.text);
+                        foreach (Button action in new[] {
+                            prep[0], prep[1], view.AcceptRiskConsentButton,
+                            view.RouteAButton, view.RouteBButton, view.RouteCButton })
+                        {
+                            Text caption = action.GetComponentInChildren<Text>(true);
+                            var settings = caption.GetGenerationSettings(caption.rectTransform.rect.size);
+                            settings.scaleFactor = 1f;
+                            Assert.That(caption.fontSize, Is.EqualTo(34));
+                            Assert.That(caption.resizeTextMaxSize, Is.EqualTo(34));
+                            Assert.That(caption.preferredWidth,
+                                Is.LessThanOrEqualTo(caption.rectTransform.rect.width),
+                                caption.text);
+                            Assert.That(caption.preferredHeight,
+                                Is.LessThanOrEqualTo(caption.rectTransform.rect.height),
+                                caption.text);
+                            using (var generator = new TextGenerator())
+                            {
+                                Assert.That(generator.Populate(caption.text, settings), Is.True, caption.text);
+                                if (settings.resizeTextForBestFit)
+                                    Assert.That(generator.fontSizeUsedForBestFit, Is.GreaterThan(28),
+                                        caption.text + " still shrinks to the previous portrait ceiling.");
+                            }
+                        }
                         var lockedInk = new Color(0.98f, 0.80f, 0.53f, 1f);
                         Assert.That(view.RouteAButton.GetComponentInChildren<Text>().color,
                             Is.EqualTo(RpgUiTheme.CardInkColor));
@@ -228,7 +251,31 @@ namespace Rpg.Tests.Editor
                         Assert.That(canalCaption.color, Is.EqualTo(RpgUiTheme.CardInkColor));
                         Assert.That(writes, Is.Zero, "Consent is not departure.");
                         RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "m13-chart-portrait-consented" + suffix, 320, 800);
-                        TapPortraitButton(canvas, view.RouteCButton, expectedInteractable: true);
+                        view.LayoutForViewportAspect(320f / 568f);
+                        view.Pager.FinishAll();
+                        Assert.That(session.ExplicitHighRiskConsent, Is.True);
+                        Assert.That(session.IsDeparted, Is.False);
+                        Assert.That(writes, Is.Zero, "Short portrait reflow must not depart or persist consent alone.");
+                        string switched = language == RpgUiLocalization.Chinese
+                            ? RpgUiLocalization.English : RpgUiLocalization.Chinese;
+                        string switchedLocked = RpgUiLocalization.Get("m13.departure_risk.route.locked", switched);
+                        RpgUiLocalization.SetLanguage(switched);
+                        Assert.That(view.Pager.IsReading, Is.False, "The risk warning was already read.");
+                        StringAssert.EndsWith(switchedLocked, towerCaption.text);
+                        StringAssert.DoesNotContain(switchedLocked, canalCaption.text);
+                        Assert.That(canalCaption.text, Is.EqualTo(
+                            RpgUiLocalization.Get("m13.departure_risk.route.c", switched)));
+                        Assert.That(session.ExplicitHighRiskConsent, Is.True);
+                        Assert.That(session.IsDeparted, Is.False);
+                        Assert.That(writes, Is.Zero, "Translating an approved chart must not depart.");
+                        RpgFrameCapture.CaptureOverlayCanvasAt(canvas,
+                            "m13-chart-short-portrait-consented-switch-from" + suffix, 320, 568);
+                        RpgUiLocalization.SetLanguage(language);
+                        Assert.That(view.Pager.IsReading, Is.False);
+                        TapPortraitButton(canvas, view.RouteBButton, expectedInteractable: false, viewportHeight: 568);
+                        Assert.That(writes, Is.Zero, "The adjacent locked row must not leak a route press.");
+                        RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "m13-chart-short-portrait-consented" + suffix, 320, 568);
+                        TapPortraitButton(canvas, view.RouteCButton, expectedInteractable: true, viewportHeight: 568);
                         Assert.That(M13DepartureRiskFacts.TryReadDeparture(read, out M13DepartureRecord? saved), Is.True);
                         Assert.That(saved.HasValue, Is.True);
                         Assert.That(session.ConfirmedRoute, Is.EqualTo(M13ApproachRoute.RouteCOldCanalNightRun));
@@ -271,7 +318,7 @@ namespace Rpg.Tests.Editor
         }
 
         private static void TapPortraitButton(Canvas canvas, Button button, bool expectedInteractable,
-            float expectedHeight = 24f)
+            float expectedHeight = 24f, int viewportHeight = 800)
         {
             var data = new PointerEventData(EventSystem.current) { button = PointerEventData.InputButton.Left };
             // Null renderers can prove click semantics but not screen geometry; the native artifact gate checks that.
@@ -295,7 +342,7 @@ namespace Rpg.Tests.Editor
             RenderTexture target = null;
             try
             {
-                target = RenderTexture.GetTemporary(320, 800, 24);
+                target = RenderTexture.GetTemporary(320, viewportHeight, 24);
                 camera.enabled = false;
                 camera.orthographic = true;
                 camera.transform.position = new Vector3(0f, 0f, -10f);
@@ -305,7 +352,7 @@ namespace Rpg.Tests.Editor
                 canvas.worldCamera = camera;
                 canvas.planeDistance = 1f;
                 scaler.enabled = false;
-                canvas.scaleFactor = Mathf.Min(320f / scaler.referenceResolution.x, 800f / scaler.referenceResolution.y);
+                canvas.scaleFactor = Mathf.Min(320f / scaler.referenceResolution.x, viewportHeight / scaler.referenceResolution.y);
                 Canvas.ForceUpdateCanvases();
                 camera.Render();
 
@@ -326,7 +373,7 @@ namespace Rpg.Tests.Editor
                     rect.GetWorldCorners(corners);
                     Vector2 topLeft = RectTransformUtility.WorldToScreenPoint(camera, corners[1]);
                     Vector2 bottomRight = RectTransformUtility.WorldToScreenPoint(camera, corners[3]);
-                    Assert.That(topLeft.x >= 0f && bottomRight.x <= 320f && bottomRight.y >= 0f && topLeft.y <= 800f,
+                    Assert.That(topLeft.x >= 0f && bottomRight.x <= 320f && bottomRight.y >= 0f && topLeft.y <= viewportHeight,
                         Is.True, button.name);
                     Assert.That(topLeft.y - bottomRight.y, Is.EqualTo(expectedHeight).Within(0.5f), button.name);
                     Assert.That(Receiver(new Vector2(center.x, topLeft.y - 1f)), Is.SameAs(button.gameObject));
@@ -1132,6 +1179,69 @@ namespace Rpg.Tests.Editor
         public void AnswerReplacesCompanionSceneAcrossLanguageSwitchInEnglish()
         {
             AssertAnswerReplacesCompanionScene(En);
+        }
+
+        [Test]
+        public void FinishedDepartureRiskChoicesStayVisibleAcrossLanguageAndAspectChanges()
+        {
+            var root = new GameObject("M13 departure risk choice persistence");
+            string previousLanguage = RpgUiLocalization.Language;
+            M13DepartureRiskView view = null;
+            try
+            {
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                var session = new M13DepartureRiskSession(safetyPreparationComplete: true);
+                view = new M13DepartureRiskView(root.transform, session, _ => { },
+                    Everyone(M09RuiyaOutcome.Rescued));
+                Assert.That(view.Pager, Is.Not.Null);
+
+                view.Pager.FinishAll();
+                AssertControlVisible(view.AgreeThreeBellsButton);
+                AssertControlVisible(view.RouteAButton);
+
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                view.LayoutForViewportAspect(320f / 800f);
+                Assert.That(view.Pager.IsReading, Is.False);
+                AssertControlVisible(view.AgreeThreeBellsButton);
+                AssertControlVisible(view.RouteAButton);
+
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                view.LayoutForViewportAspect(16f / 9f);
+                Assert.That(view.Pager.IsReading, Is.False);
+                AssertControlVisible(view.AgreeThreeBellsButton);
+                AssertControlVisible(view.RouteAButton);
+
+                // Agreeing to three bells advances the table passage and resets paging to page 0.
+                view.AgreeThreeBellsButton.onClick.Invoke();
+                Assert.That(session.ThreeBellReverseSignalAgreed, Is.True);
+                Assert.That(view.Pager.PageIndex, Is.Zero);
+                view.Pager.FinishAll();
+                AssertControlVisible(view.RouteAButton);
+
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                view.LayoutForViewportAspect(320f / 800f);
+                Assert.That(view.Pager.IsReading, Is.False);
+                AssertControlVisible(view.RouteAButton);
+            }
+            finally
+            {
+                view?.Dispose();
+                RpgUiLocalization.SetLanguage(previousLanguage);
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        private static void AssertControlVisible(Button button)
+        {
+            Assert.That(button.gameObject.activeSelf, Is.True);
+            Assert.That(button.IsInteractable(), Is.True);
+            var group = button.GetComponent<CanvasGroup>();
+            if (group != null)
+            {
+                Assert.That(group.alpha, Is.EqualTo(1f));
+                Assert.That(group.interactable, Is.True);
+                Assert.That(group.blocksRaycasts, Is.True);
+            }
         }
     }
 }

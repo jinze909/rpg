@@ -37,6 +37,8 @@ namespace Rpg.Runtime
         private bool disposed;
         private RpgDialoguePager pager;
         private readonly Text nextLabel;
+        private string lastPagerPassageKey;
+        private bool restoringFinishedPager;
         // What the player last tried and whether it worked (presentation
         // only: the session owns the case state).
         private bool boatCountRefused;
@@ -145,7 +147,7 @@ namespace Rpg.Runtime
             // The heading names the place and turns to whoever speaks.
             pager = RpgDialoguePager.AttachScene(body, heading, null, () =>
             {
-                if (!disposed && !CanvasDestroyed())
+                if (!disposed && !restoringFinishedPager && !CanvasDestroyed())
                     Refresh();
             }, "Hao Lie", "郝烈", "Zheng Yuan", "郑沅", "Tax officer", "税吏",
                 "Recruiter", "招募人", "Market-goer", "赶集的人", "A voice", "声音",
@@ -172,6 +174,11 @@ namespace Rpg.Runtime
             bool portrait = aspect <= 0.60f;
             if (portraitLayout == portrait)
                 return;
+            bool sameRenderedPassage = lastPagerPassageKey != null &&
+                string.Equals(lastPagerPassageKey, CurrentPassageKey(), StringComparison.Ordinal);
+            bool wasFinishedBeforeLayout = sameRenderedPassage &&
+                pager != null &&
+                !pager.IsReading;
             portraitLayout = portrait;
 
             float height = portrait ? 780f : 256f;
@@ -207,7 +214,17 @@ namespace Rpg.Runtime
             nextLabel.rectTransform.offsetMin = portrait ? new Vector2(6f, 1f) : new Vector2(8f, 2f);
             nextLabel.rectTransform.offsetMax = portrait ? new Vector2(-6f, -1f) : new Vector2(-8f, -2f);
             pager.ReserveNextControlFooter = portrait;
-            pager.Sync();
+            if (sameRenderedPassage)
+            {
+                bool preserveFinishedPager = wasFinishedBeforeLayout && !pager.HasMorePages;
+                SyncPagerPreservingFinishedState(preserveFinishedPager);
+                if (preserveFinishedPager)
+                    FocusFirstInteractable();
+            }
+            else
+            {
+                pager.Sync();
+            }
         }
 
         private static void SetRect(RectTransform rect, float x, float y, float width, float height)
@@ -222,9 +239,36 @@ namespace Rpg.Runtime
             label.resizeTextMaxSize = size;
         }
 
+        private string CurrentPassageKey() =>
+            $"{session.Stage}:{boatCountRefused}:{standoff}:{lastMillQuestion}:{lastMillAnswered}:{session.OldWomanStoneTriggered}:{session.SkirmishOccurred}:{session.CompletedRecord?.Resolution}:{submitting}";
+
+        private void SyncPagerPreservingFinishedState(bool preserveFinishedPager)
+        {
+            if (pager == null)
+                return;
+            string passageKey = CurrentPassageKey();
+            bool restoreFinishedPager =
+                string.Equals(lastPagerPassageKey, passageKey, StringComparison.Ordinal) &&
+                (preserveFinishedPager || !pager.IsReading);
+            pager.Sync();
+            if (restoreFinishedPager)
+            {
+                restoringFinishedPager = true;
+                try
+                {
+                    pager.FinishAll();
+                }
+                finally
+                {
+                    restoringFinishedPager = false;
+                }
+            }
+            lastPagerPassageKey = passageKey;
+        }
+
         public void Refresh()
         {
-            if (disposed || IsDestroyedExternally()) return;
+            if (disposed || restoringFinishedPager || IsDestroyedExternally()) return;
 
             bool zh = RpgUiLocalization.Language == RpgUiLocalization.Chinese;
             Font font = RpgUiLocalization.ResolveUiTextFont();
@@ -238,13 +282,14 @@ namespace Rpg.Runtime
                 choiceButtons[i].interactable = false;
             }
 
+            bool shouldFocus = false;
             switch (session.Stage)
             {
                 case RC05Stage.MountainPassTracking:
                     heading.text = Copy("rc05.third_squad.title.roll_call", zh);
                     body.text = Copy("rc05.third_squad.pass.body", zh);
                     ShowChoice(0, Copy("rc05.third_squad.choice.lie_in_wait", zh));
-                    FocusFirstInteractable();
+                    shouldFocus = true;
                     break;
 
                 case RC05Stage.SaltGrainBoatTrial:
@@ -253,7 +298,7 @@ namespace Rpg.Runtime
                         ? Copy("rc05.third_squad.boat.refused", zh)
                         : Copy("rc05.third_squad.boat.body", zh);
                     ShowChoice(0, Copy("rc05.third_squad.choice.carry_salt", zh));
-                    FocusFirstInteractable();
+                    shouldFocus = true;
                     break;
 
                 case RC05Stage.MillMeeting when standoff:
@@ -261,7 +306,7 @@ namespace Rpg.Runtime
                     body.text = Copy("rc05.third_squad.standoff.body", zh);
                     ShowChoice(1, Copy("rc05.third_squad.choice.guard_salt", zh));
                     ShowChoice(2, Copy("rc05.third_squad.choice.hear_them_out", zh));
-                    FocusFirstInteractable();
+                    shouldFocus = true;
                     break;
 
                 case RC05Stage.MillMeeting:
@@ -274,7 +319,7 @@ namespace Rpg.Runtime
                         ShowChoice(0, Copy("rc05.third_squad.choice.old_woman", zh), !session.OldWomanStoneMentioned);
                     ShowChoice(1, Copy("rc05.third_squad.choice.ask_scout", zh), !session.RealZhengYuanVerified);
                     ShowChoice(2, Copy("rc05.third_squad.choice.stay_night", zh));
-                    FocusFirstInteractable();
+                    shouldFocus = true;
                     break;
 
                 case RC05Stage.ThreePartyDecision:
@@ -286,7 +331,7 @@ namespace Rpg.Runtime
                     ShowChoice(0, RpgChoiceConsequences.Label(Copy("rc05.third_squad.choice.pardon", zh), Copy("rc05.third_squad.choice.pardon_cost", zh), zh), !submitting);
                     ShowChoice(1, RpgChoiceConsequences.Label(Copy("rc05.third_squad.choice.enlist", zh), Copy("rc05.third_squad.choice.enlist_cost", zh), zh), !submitting);
                     ShowChoice(2, RpgChoiceConsequences.Label(Copy("rc05.third_squad.choice.cover", zh), Copy("rc05.third_squad.choice.cover_cost", zh), zh), !submitting);
-                    if (!submitting) FocusFirstInteractable();
+                    if (!submitting) shouldFocus = true;
                     break;
 
                 case RC05Stage.Completed:
@@ -308,8 +353,9 @@ namespace Rpg.Runtime
                     }
                     break;
             }
-            if (pager != null)
-                pager.Sync();
+            SyncPagerPreservingFinishedState(preserveFinishedPager: false);
+            if (shouldFocus)
+                FocusFirstInteractable();
         }
 
         private string MillMeetingScene(bool zh)
@@ -350,14 +396,10 @@ namespace Rpg.Runtime
         private void FocusFirstInteractable()
         {
             // Read on before choosing: the next page comes first.
-            if (pager != null)
+            if (pager != null && pager.IsReading && pager.NextButton.gameObject.activeInHierarchy)
             {
-                pager.Sync();
-                if (pager.IsReading && pager.NextButton.gameObject.activeInHierarchy)
-                {
-                    RpgInputAdapter.KeepDialogFocus(canvasObject.transform, pager.NextButton);
-                    return;
-                }
+                RpgInputAdapter.KeepDialogFocus(canvasObject.transform, pager.NextButton);
+                return;
             }
             for (int i = 0; i < choiceButtons.Length; i++)
             {

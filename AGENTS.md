@@ -7,6 +7,9 @@ Unity 6 2D party RPG (working title 《归来》/Return) built on ORK Framework 
 - `python3 -m unittest discover -s tools -p 'test_*.py'` and the same with `-s tools/narrative`; narrative changes also run `tools/narrative/lint_scripts.py` with the arguments in `.github/workflows/narrative-validation.yml`.
 - Unity compile and EditMode/PlayMode tests run only in the "Unity ORK P0" workflow. Report a Unity result only if you saw it for the exact final SHA; otherwise say it is unverified.
 
+## Skills
+Before working, read the matching `.claude/skills/<name>/SKILL.md`: unity-csharp-scripting, game-ui-ux, dialogue-systems, game-feel, camera-systems, unity-input-system, audio-design, create-game-assets, game-visuals, game-ai, unity-tilemap-2d, level-design, rpg, game-docs, performance-optimization.
+
 ## Ownership
 ORK owns combatants, combat, inventory, equipment, quests and saves. Makinom owns interactions and story schematics. Unity owns 2D rendering, physics, input and animation. Keep each gameplay state in exactly one place.
 
@@ -17,6 +20,6 @@ Story: `docs/narrative/STORY_OUTLINE.md` and its companion drafts. Gameplay: `do
 One fix = one `codex/pending/<topic>` branch = one PR (a Claude Code session may develop on its given branch, then moves it to `codex/pending/*` so Unity ORK P0 runs). Land on `codex/dev` only by fast-forward to the SHA that passed Unity ORK P0; if dev moved, merge dev in and re-verify; if it moves again meanwhile, land that verified candidate with a merge commit. Never squash, rebase or cherry-pick onto dev.
 
 ## Standing user decisions
-- Keep the repository public. No new paid services, licenses, credentials or CI spend. Do not change schedules.
+- Keep the repository public. No new paid services, licenses or credentials; CI jobs may reuse the existing `UNITY_*` secrets. Do not change schedules.
 - Claude Code sessions (commits with a `Claude-Session:` trailer) take precedence: other agents never revert, close or overwrite their work and record disagreements in `production/KNOWN_ISSUES.md`.
 - The user is not a playtest or review gate. Record defects, unknowns and evidence you could not obtain in `production/KNOWN_ISSUES.md`.

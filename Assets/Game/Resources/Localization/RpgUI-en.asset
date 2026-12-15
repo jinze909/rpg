@@ -6895,7 +6895,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955269053
-    m_Localized: "Unlockable shortcuts"
+    m_Localized: "Shortcuts"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955269054
@@ -11384,6 +11384,10 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 94572955270179
     m_Localized: "The lamp inside is out. He's still under the eaves, by the patched tiles."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270180
+    m_Localized: "{0}: Rest at a campfire until next dawn. Clock: {1} in {2} min."
     m_Metadata:
       m_Items: []
   references:

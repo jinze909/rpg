@@ -31,6 +31,9 @@ namespace Rpg.Runtime
         private M06FamilyLetterRecipient? lastLetter;
         private RpgDialoguePager pager;
         private Text nextLabel;
+        private string lastPagerPassageKey;
+        private string completedPassageKey;
+        private bool restoringFinishedPager;
 
         public M06PumpRoomReunionSession Session => session;
         /// <summary>Reads each reunion beat a page at a time.</summary>
@@ -124,8 +127,12 @@ namespace Rpg.Runtime
             // before every page sync, so narration pages always restore it.
             pager = RpgDialoguePager.AttachScene(body, heading, null, () =>
             {
-                if (!disposed && !CanvasDestroyed())
+                if (!disposed && !restoringFinishedPager && !CanvasDestroyed())
+                {
+                    if (pager != null && !pager.IsReading)
+                        completedPassageKey = CurrentPassageKey();
                     Refresh();
+                }
             }, "Shen Li", "沈砾", "Xiaoqi", "小七", "Oulin", "欧林", "Uncle Liang", "梁伯",
                 "Yida", "易达", "Miner", "矿工");
             // Each spoken line gets its own page, so the nameplate follows it.
@@ -157,6 +164,13 @@ namespace Rpg.Runtime
             bool portrait = aspect <= 0.60f;
             if (portraitLayout == portrait)
                 return;
+            string passageKey = CurrentPassageKey();
+            bool sameRenderedPassage = lastPagerPassageKey != null &&
+                string.Equals(lastPagerPassageKey, passageKey, StringComparison.Ordinal);
+            bool wasFinishedBeforeLayout = sameRenderedPassage &&
+                pager != null &&
+                (string.Equals(completedPassageKey, passageKey, StringComparison.Ordinal) ||
+                 (!pager.IsReading && pager.PageIndex > 0));
             portraitLayout = portrait;
 
             float addedHalf = portrait ? 22f : 0f;
@@ -201,7 +215,17 @@ namespace Rpg.Runtime
             SetType(advanceLabel, portrait ? 28 : 15);
 
             LayoutRescuePlanChoices();
-            pager.Sync();
+            if (sameRenderedPassage)
+            {
+                SyncPagerPreservingFinishedState(preserveFinishedPager: wasFinishedBeforeLayout);
+                Button target = CurrentFocusTarget();
+                if (target != null)
+                    KeepReadingFocus(target);
+            }
+            else
+            {
+                pager.Sync();
+            }
         }
 
         private void LayoutRescuePlanChoices()
@@ -240,9 +264,71 @@ namespace Rpg.Runtime
             label.resizeTextMaxSize = size;
         }
 
+        private string CurrentPassageKey() =>
+            $"{session.Stage}:{lastLetter}:{session.HasCarriedLetters}:{session.LettersHandled}:{session.SelectedShenResponse}:{submittingPlan}:{session.ConfirmedPlan}";
+
+        private void SyncPagerPreservingFinishedState(bool preserveFinishedPager)
+        {
+            if (pager == null)
+                return;
+            string passageKey = CurrentPassageKey();
+            bool samePassage = string.Equals(lastPagerPassageKey, passageKey, StringComparison.Ordinal);
+            if (!samePassage)
+                completedPassageKey = null;
+            bool finishedCurrentPassage =
+                samePassage &&
+                (string.Equals(completedPassageKey, passageKey, StringComparison.Ordinal) ||
+                 (!pager.IsReading && pager.PageIndex > 0));
+            if (finishedCurrentPassage)
+                completedPassageKey = passageKey;
+            bool restoreFinishedPager =
+                samePassage &&
+                (preserveFinishedPager || finishedCurrentPassage);
+            pager.Sync();
+            if (restoreFinishedPager && pager.IsReading)
+            {
+                restoringFinishedPager = true;
+                try
+                {
+                    pager.FinishAll();
+                    pager.RevealPage();
+                }
+                finally
+                {
+                    restoringFinishedPager = false;
+                }
+            }
+            lastPagerPassageKey = passageKey;
+        }
+
+        private Button CurrentFocusTarget()
+        {
+            switch (session.Stage)
+            {
+                case M06ReunionStage.VesselBriefing:
+                case M06ReunionStage.ShenResponse:
+                    return choiceButtons[0];
+                case M06ReunionStage.PumpRoomWitnesses:
+                case M06ReunionStage.OulinRetaliationTruth:
+                    return advanceButton;
+                case M06ReunionStage.LetterHandoff:
+                    if (session.LettersHandled)
+                        return advanceButton;
+                    if (!session.IsLetterHandled(M06FamilyLetterRecipient.TaoJi))
+                        return choiceButtons[0];
+                    if (!session.IsLetterHandled(M06FamilyLetterRecipient.LedgerMiner))
+                        return choiceButtons[1];
+                    return choiceButtons[2];
+                case M06ReunionStage.RescuePlanDecision:
+                    return submittingPlan ? null : choiceButtons[0];
+                default:
+                    return null;
+            }
+        }
+
         public void Refresh()
         {
-            if (disposed) return;
+            if (disposed || restoringFinishedPager) return;
             if (CanvasDestroyed())
             {
                 Dispose();
@@ -273,7 +359,6 @@ namespace Rpg.Runtime
                     ShowChoice(0, Copy("m06.pump_reunion.choice.came_for_you", zh));
                     ShowChoice(1, Copy("m06.pump_reunion.choice.wrench_names", zh));
                     ShowChoice(2, session.FormatWithdrawalOrChannelChoice(zh));
-                    KeepReadingFocus(choiceButtons[0]);
                     break;
 
                 case M06ReunionStage.PumpRoomWitnesses:
@@ -296,12 +381,6 @@ namespace Rpg.Runtime
                         !session.IsLetterHandled(M06FamilyLetterRecipient.PendingMiner));
                     if (session.LettersHandled)
                         ShowAdvance(Copy("m06.pump_reunion.action.walk_out", zh));
-                    else if (!session.IsLetterHandled(M06FamilyLetterRecipient.TaoJi))
-                        KeepReadingFocus(choiceButtons[0]);
-                    else if (!session.IsLetterHandled(M06FamilyLetterRecipient.LedgerMiner))
-                        KeepReadingFocus(choiceButtons[1]);
-                    else
-                        KeepReadingFocus(choiceButtons[2]);
                     break;
 
                 case M06ReunionStage.OulinRetaliationTruth:
@@ -316,7 +395,6 @@ namespace Rpg.Runtime
                     ShowChoice(0, Copy("m06.pump_reunion.choice.ask_old_zhang", zh));
                     ShowChoice(1, Copy("m06.pump_reunion.choice.help_valve", zh));
                     ShowChoice(2, Copy("m06.pump_reunion.choice.let_her_speak", zh));
-                    KeepReadingFocus(choiceButtons[0]);
                     break;
 
                 case M06ReunionStage.RescuePlanDecision:
@@ -326,8 +404,6 @@ namespace Rpg.Runtime
                     ShowChoice(1, M06PumpRoomReunionSession.FormatPlanLabel(M06RescuePlan.CargoCover, zh), !submittingPlan);
                     ShowChoice(2, M06PumpRoomReunionSession.FormatPlanLabel(M06RescuePlan.MinerShutdown, zh), !submittingPlan);
                     ShowChoice(3, M06PumpRoomReunionSession.FormatPlanLabel(M06RescuePlan.ForceBreakout, zh), !submittingPlan);
-                    if (!submittingPlan)
-                        KeepReadingFocus(choiceButtons[0]);
                     break;
 
                 case M06ReunionStage.Completed:
@@ -338,8 +414,10 @@ namespace Rpg.Runtime
                     break;
             }
             LayoutRescuePlanChoices();
-            if (pager != null)
-                pager.Sync();
+            SyncPagerPreservingFinishedState(preserveFinishedPager: false);
+            Button focusTarget = CurrentFocusTarget();
+            if (focusTarget != null)
+                KeepReadingFocus(focusTarget);
         }
 
         // The body was just written: page it, then keep focus on the next
@@ -352,13 +430,9 @@ namespace Rpg.Runtime
 
         private void KeepReadingFocus(Button target)
         {
-            if (pager != null)
-            {
-                pager.Sync();
-                if (pager.IsReading && pager.NextButton != null &&
-                    pager.NextButton.gameObject.activeInHierarchy)
-                    target = pager.NextButton;
-            }
+            if (pager != null && pager.IsReading && pager.NextButton != null &&
+                pager.NextButton.gameObject.activeInHierarchy)
+                target = pager.NextButton;
             RpgInputAdapter.KeepDialogFocus(canvasObject.transform, target);
         }
 
@@ -444,7 +518,6 @@ namespace Rpg.Runtime
             advanceLabel.text = text;
             advanceButton.gameObject.SetActive(true);
             advanceButton.interactable = true;
-            KeepReadingFocus(advanceButton);
         }
 
         private void HandleChoiceClick(int index)

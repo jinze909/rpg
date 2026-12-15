@@ -465,7 +465,27 @@ namespace Rpg.Tests.Editor
                     "m02-harbor-office-on-location-21x9-en", 1260, 540);
                 desk.LayoutForViewportAspect(320f / 800f);
                 AssertHarborPortraitBody(deskPager, desktopPageSize, desktopPagePosition);
-                Assert.That(deskPager.PageIndex, Is.Zero, "The new translated opening starts on its first page.");
+                Assert.That(deskPager.IsReading, Is.False,
+                    "Switching language and aspect after finishing the opening keeps choices available.");
+                Assert.That(deskPager.HasMorePages, Is.False);
+                AssertHarborPortraitChoices(authored, box, rows);
+                AssertM02NativeHitTargets(deskCanvas, rows);
+
+                // Verify a fresh English opening from page one through full portrait pagination and captures.
+                desk.Dispose();
+                desk = new M02HarborDeskView(root.transform, M01PensionChoice.RegisterLivingIdentity,
+                    outcome => deskOutcome = outcome, onLocation: true);
+                desk.LayoutForViewportAspect(16f / 9f);
+                authored = AssertTransparentCanvas("M02 harbor desk canvas");
+                box = AssertDarkPanel(authored, "M02 harbor desk dialogue box");
+                nameplate = Relative(authored, authored.Find("M02 harbor desk nameplate"));
+                topics = Enumerable.Range(0, 4).Select(desk.GetActionButton).ToArray();
+                rows = topics.Concat(new[] { desk.LeaveButton }).ToArray();
+                deskPager = desk.Dialogue.GetComponent<RpgDialoguePager>();
+                deskCanvas = root.transform.Find("M02 harbor desk canvas").GetComponent<Canvas>();
+                desk.LayoutForViewportAspect(320f / 800f);
+                AssertHarborPortraitBody(deskPager, desktopPageSize, desktopPagePosition);
+                Assert.That(deskPager.PageIndex, Is.Zero, "A fresh English opening starts on its first page.");
                 RpgFrameCapture.CaptureWorldWithCanvas(world, deskCanvas,
                     "m02-harbor-office-on-location-portrait-en", 960, 2134);
                 RpgFrameCapture.CaptureOverlayCanvasAt(deskCanvas,
@@ -495,6 +515,7 @@ namespace Rpg.Tests.Editor
                 // Stamping the papers leaves three topics and the way out in a column that fits them.
                 desk.GetActionButton((int)M02HarborDeskAction.PresentLivingRegistration).onClick.Invoke();
                 Assert.That(desk.Desk.LivingRegistryStamped, Is.True);
+                Assert.That(deskPager.PageIndex, Is.Zero, "A new desk answer starts on its first page.");
                 deskPager.FinishAll();
                 Button shipTopic = desk.GetActionButton((int)M02HarborDeskAction.AskAboutQiQueShip);
                 if (SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.Null)

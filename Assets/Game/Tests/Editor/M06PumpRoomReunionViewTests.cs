@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using NUnit.Framework;
 using Rpg.Runtime;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace Rpg.Tests.Editor
 {
@@ -380,6 +381,130 @@ namespace Rpg.Tests.Editor
                 view?.Dispose();
                 RpgUiLocalization.SetLanguage(previousLanguage);
                 UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
+        public void FinishedReunionControlsStayVisibleAcrossLanguageAndAspectChanges()
+        {
+            var root = new GameObject("M06 reunion choice persistence");
+            var values = new Dictionary<string, int>();
+            SeedVerifiedM05Arrival(values, letterDecision: M05LetterDecision.TakePacket);
+            Func<string, int> read = Reader(values);
+            Action<string, int> write = (key, value) => values[key] = value;
+            string previousLanguage = RpgUiLocalization.Language;
+            M06PumpRoomReunionView view = null;
+            try
+            {
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                Assert.That(M06PumpRoomReunionSession.TryCreateFromSavedFacts(
+                    read, write, out var session), Is.True);
+                view = new M06PumpRoomReunionView(root.transform, session, plan =>
+                    session.TryConfirmRescuePlan(plan, read, write));
+                Assert.That(view.Pager, Is.Not.Null);
+
+                // Stage 1: VesselBriefing.
+                view.Pager.FinishAll();
+                AssertControlVisible(view.GreetingBringBackButton);
+                AssertControlVisible(view.GreetingWrenchButton);
+
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                view.LayoutForViewportAspect(320f / 800f);
+                Assert.That(view.Pager.IsReading, Is.False);
+                AssertControlVisible(view.GreetingBringBackButton);
+                AssertControlVisible(view.GreetingWrenchButton);
+
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                view.LayoutForViewportAspect(16f / 9f);
+                Assert.That(view.Pager.IsReading, Is.False);
+                AssertControlVisible(view.GreetingBringBackButton);
+
+                // Advance to PumpRoomWitnesses -> resets paging.
+                view.GreetingWrenchButton.onClick.Invoke();
+                Assert.That(session.Stage, Is.EqualTo(M06ReunionStage.PumpRoomWitnesses));
+                Assert.That(view.Pager.PageIndex, Is.Zero);
+                view.Pager.FinishAll();
+                AssertControlVisible(view.AdvanceButton);
+
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                view.LayoutForViewportAspect(320f / 800f);
+                Assert.That(view.Pager.IsReading, Is.False);
+                AssertControlVisible(view.AdvanceButton);
+            }
+            finally
+            {
+                view?.Dispose();
+                RpgUiLocalization.SetLanguage(previousLanguage);
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
+        public void FinishedReunionControlsViaContinuePersistAcrossPortraitSwitch()
+        {
+            var root = new GameObject("M06 reunion continue portrait persistence");
+            var values = new Dictionary<string, int>();
+            SeedVerifiedM05Arrival(values, letterDecision: M05LetterDecision.TakePacket);
+            Func<string, int> read = Reader(values);
+            Action<string, int> write = (key, value) => values[key] = value;
+            string previousLanguage = RpgUiLocalization.Language;
+            float previousTyping = RpgDialoguePager.CharactersPerSecond;
+            M06PumpRoomReunionView view = null;
+            try
+            {
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                RpgDialoguePager.CharactersPerSecond = 40f;
+                Assert.That(M06PumpRoomReunionSession.TryCreateFromSavedFacts(
+                    read, write, out var session), Is.True);
+                view = new M06PumpRoomReunionView(root.transform, session, plan =>
+                    session.TryConfirmRescuePlan(plan, read, write));
+                Assert.That(view.Pager, Is.Not.Null);
+
+                view.LayoutForViewportAspect(16f / 9f);
+                int guard = 0;
+                while (view.Pager.IsReading && guard++ < 64)
+                    view.Pager.Continue();
+                Assert.That(view.Pager.IsReading, Is.False);
+                view.Pager.RevealPage();
+                AssertControlVisible(view.GreetingBringBackButton);
+                AssertControlVisible(view.GreetingWrenchButton);
+
+                // Switching from landscape to narrow portrait reflows into more pages;
+                // the unlocked greeting choices must stay visible and interactive.
+                view.LayoutForViewportAspect(320f / 800f);
+                Assert.That(view.Pager.IsReading, Is.False);
+                AssertControlVisible(view.GreetingBringBackButton);
+                AssertControlVisible(view.GreetingWrenchButton);
+
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                Assert.That(view.Pager.IsReading, Is.False);
+                AssertControlVisible(view.GreetingBringBackButton);
+                AssertControlVisible(view.GreetingWrenchButton);
+
+                view.LayoutForViewportAspect(16f / 9f);
+                Assert.That(view.Pager.IsReading, Is.False);
+                AssertControlVisible(view.GreetingBringBackButton);
+                AssertControlVisible(view.GreetingWrenchButton);
+            }
+            finally
+            {
+                view?.Dispose();
+                RpgDialoguePager.CharactersPerSecond = previousTyping;
+                RpgUiLocalization.SetLanguage(previousLanguage);
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        private static void AssertControlVisible(Button button)
+        {
+            Assert.That(button.gameObject.activeSelf, Is.True);
+            Assert.That(button.IsInteractable(), Is.True);
+            var group = button.GetComponent<CanvasGroup>();
+            if (group != null)
+            {
+                Assert.That(group.alpha, Is.EqualTo(1f));
+                Assert.That(group.interactable, Is.True);
+                Assert.That(group.blocksRaycasts, Is.True);
             }
         }
     }
