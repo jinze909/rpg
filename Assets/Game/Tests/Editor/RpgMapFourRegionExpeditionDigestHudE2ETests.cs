@@ -59,7 +59,8 @@ namespace Rpg.Tests.Editor
                             float showTime = 10f + i;
                             Assert.IsTrue(panel.Show(showTime), $"ExpeditionDigestHudPanel failed to show on {region}.");
                             Assert.IsTrue(panel.IsVisible);
-                            StringAssert.Contains("远征营火手记", panel.HeaderText);
+                            StringAssert.Contains(RpgUiLocalization.Language == RpgUiLocalization.Chinese
+                                ? "远征营火手记" : "Expedition campfire journal", panel.HeaderText);
                             StringAssert.Contains("盐银 " + balance, panel.StatusRibbonText);
                             StringAssert.Contains("【四境气象速报】", panel.WorldWeatherBulletinText);
                             StringAssert.Contains("【四境声望总览】", panel.WorldReputationSummaryText);
