@@ -158,13 +158,13 @@ namespace Rpg.Runtime
             _departFirstLegButton = CreateActionButton(
                 modal.transform, "DepartFirstLegButton",
                 new Vector2(0.40f, 0.05f), new Vector2(0.72f, 0.13f),
-                Zh("map.itinerary.panel.button.depart"), _font,
+                RpgUiLocalization.Get("map.itinerary.panel.button.depart"), _font,
                 HandleDepartFirstLegClicked);
 
             _closeButton = CreateActionButton(
                 modal.transform, "CloseItineraryButton",
                 new Vector2(0.74f, 0.05f), new Vector2(0.96f, 0.13f),
-                Zh("map.itinerary.panel.button.close"), _font,
+                RpgUiLocalization.Get("map.itinerary.panel.button.close"), _font,
                 () =>
                 {
                     if (!CanClick(_closeButton))
@@ -179,6 +179,19 @@ namespace Rpg.Runtime
             _visible = false;
             _rootObject.SetActive(false);
             Refresh(0f);
+            RpgUiLocalization.Changed += RefreshTravelActionCopy;
+        }
+
+        private void RefreshTravelActionCopy()
+        {
+            if (IsDisposed || _bootstrapper.IsDisposed)
+                return;
+
+            // Keep the route, stale-quote guards, enabled states and controller focus intact.
+            _departFirstLegButton.GetComponentInChildren<Text>(true).text =
+                RpgUiLocalization.Get("map.itinerary.panel.button.depart");
+            _closeButton.GetComponentInChildren<Text>(true).text =
+                RpgUiLocalization.Get("map.itinerary.panel.button.close");
         }
 
         public bool Show(RpgWorldMapId? destination = null, float elapsedSeconds = 0f)
@@ -577,6 +590,7 @@ namespace Rpg.Runtime
 
             RestoreOutsideFocus();
             _disposed = true;
+            RpgUiLocalization.Changed -= RefreshTravelActionCopy;
             _visible = false;
             ClearRows();
             _destinationButtons.Clear();

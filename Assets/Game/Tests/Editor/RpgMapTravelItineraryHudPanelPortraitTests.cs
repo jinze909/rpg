@@ -2,11 +2,86 @@ using NUnit.Framework;
 using Rpg.Runtime;
 using UnityEngine;
 using UnityEngine.UI;
+using UnityEngine.EventSystems;
 
 namespace Rpg.Tests.Editor
 {
     public sealed class RpgMapTravelItineraryHudPanelPortraitTests
     {
+        [Test]
+        public void ItineraryLiveLocaleChangesDepartAndCloseWithoutRequotingOrTravel()
+        {
+            string originalLanguage = RpgUiLocalization.Language;
+            var root = new GameObject("Itinerary live action locale", typeof(EventSystem));
+            var events = root.GetComponent<EventSystem>();
+            try
+            {
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                using var boot = new RpgMapSceneBootstrapper(
+                    initialMapId: RpgWorldMapId.EchoWell, overrideTileSlices: new Sprite[] { null });
+                using var panel = new RpgMapTravelItineraryHudPanel(root.transform, boot);
+                Assert.IsTrue(panel.Show(RpgWorldMapId.RedSaltHarbor));
+                panel.ApplyLayoutForViewportAspect(320f / 568f);
+                var canvas = root.transform.Find("MapTravelItineraryHudPanel").GetComponent<Canvas>();
+                var modal = canvas.transform.Find("ItineraryModalBox");
+                var depart = modal.Find("DepartFirstLegButton").GetComponent<Button>();
+                var close = modal.Find("CloseItineraryButton").GetComponent<Button>();
+                var rows = modal.Find("ItineraryLegRows");
+                Assert.Greater(rows.childCount, 0);
+                var displayedLeg = rows.GetChild(0);
+                var quote = panel.LastProvisioningPlan;
+                var route = panel.LastItinerary;
+                var originalMap = boot.Driver.Facade.CurrentMapId;
+                bool couldDepart = depart.interactable;
+                events.SetSelectedGameObject(close.gameObject);
+                AssertTravelActionCopy(depart, "沿首段路线启程");
+                AssertTravelActionCopy(close, "关闭行程规划");
+
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                AssertTravelActionCopy(depart, "Set off on the first leg");
+                AssertTravelActionCopy(close, "Close itinerary");
+                Assert.AreEqual(quote, panel.LastProvisioningPlan);
+                Assert.AreEqual(route, panel.LastItinerary);
+                Assert.AreSame(displayedLeg, rows.GetChild(0));
+                Assert.AreEqual(RpgWorldMapId.RedSaltHarbor, panel.SelectedDestination);
+                Assert.AreEqual(couldDepart, depart.interactable);
+                Assert.AreSame(close.gameObject, events.currentSelectedGameObject);
+                Assert.AreEqual(originalMap, boot.Driver.Facade.CurrentMapId);
+                RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "map-itinerary-actions-320x568-en", 320, 568);
+
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                AssertTravelActionCopy(depart, "沿首段路线启程");
+                AssertTravelActionCopy(close, "关闭行程规划");
+                Assert.AreSame(displayedLeg, rows.GetChild(0));
+                Assert.AreSame(close.gameObject, events.currentSelectedGameObject);
+                RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "map-itinerary-actions-320x568-zh", 320, 568);
+
+                panel.ApplyLayoutForViewportAspect(16f / 9f);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                AssertTravelActionCopy(depart, "Set off on the first leg");
+                AssertTravelActionCopy(close, "Close itinerary");
+                RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "map-itinerary-actions-960x540-en", 960, 540);
+                Assert.That(ExecuteEvents.Execute(close.gameObject,
+                    new BaseEventData(events), ExecuteEvents.submitHandler), Is.True);
+                Assert.IsFalse(panel.IsVisible);
+                Assert.AreEqual(originalMap, boot.Driver.Facade.CurrentMapId);
+            }
+            finally
+            {
+                RpgUiLocalization.SetLanguage(originalLanguage);
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        private static void AssertTravelActionCopy(Button button, string expected)
+        {
+            Canvas.ForceUpdateCanvases();
+            var label = button.GetComponentInChildren<Text>();
+            Assert.AreEqual(expected, label.text);
+            Assert.LessOrEqual(label.preferredWidth, label.rectTransform.rect.width + 1f, expected);
+            Assert.LessOrEqual(label.preferredHeight, label.rectTransform.rect.height + 1f, expected);
+        }
+
         [Test]
         public void TravelItineraryHudPanel_NarrowPortraitLayout_FitsDestinationsBannerLegsAndRestoresLegacy()
         {
