@@ -20,8 +20,7 @@ namespace Rpg.Runtime
     /// </summary>
     public sealed class RpgMapCacheAndShortcutHudPanel : IDisposable
     {
-        // The panel lists Chinese data records (cache and shortcut titles,
-        // bearings), so its labels stay Chinese too; the copy lives in the Rpg UI tables.
+        // Authored cache and shortcut records stay Chinese. Navigation controls use the current locale.
         private const string ZhLocale = RpgUiLocalization.Chinese;
         private const float NarrowPortraitAspectThreshold = 0.60f;
         private const float NarrowPortraitReferenceWidth = 1280f;
@@ -192,6 +191,7 @@ namespace Rpg.Runtime
             _rootObject.SetActive(false);
             ApplyLayoutForViewportAspect(ResolveCurrentViewportAspect());
             Refresh();
+            RpgUiLocalization.Changed += RefreshLocalizedNavigation;
         }
 
         public void ApplyLayoutForViewportAspect(float viewportAspect)
@@ -500,6 +500,7 @@ namespace Rpg.Runtime
                 return;
             }
 
+            RpgUiLocalization.Changed -= RefreshLocalizedNavigation;
             _disposed = true;
             _visible = false;
             ClearRows();
@@ -518,7 +519,17 @@ namespace Rpg.Runtime
             SetButtonColor(_cachesTabButton, _activeTab == RpgMapCacheShortcutTab.HiddenCaches);
             SetButtonColor(_shortcutsTabButton, _activeTab == RpgMapCacheShortcutTab.Shortcuts);
             SetButtonColor(_incompleteFilterButton, _incompleteOnly);
-            _incompleteFilterText.text = RpgUiLocalization.Get(_incompleteOnly ? "map.cache.filter.all" : "map.cache.filter.incomplete", ZhLocale);
+            RefreshLocalizedNavigation();
+        }
+
+        private void RefreshLocalizedNavigation()
+        {
+            if (IsDisposed || _bootstrapper.IsDisposed) return;
+
+            _cachesTabText.text = RpgUiLocalization.Get("map.cache.tab.caches");
+            _shortcutsTabText.text = RpgUiLocalization.Get("map.cache.tab.shortcuts");
+            _incompleteFilterText.text = RpgUiLocalization.Get(
+                _incompleteOnly ? "map.cache.filter.all" : "map.cache.filter.incomplete");
         }
 
         private static void SetButtonColor(Button btn, bool active)
