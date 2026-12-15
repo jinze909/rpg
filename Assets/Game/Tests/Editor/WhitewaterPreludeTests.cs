@@ -271,5 +271,6 @@ namespace Rpg.Tests.Editor
                     "The same replay warning must remain readable after switching language.");
             }
         }
+
     }
 }
