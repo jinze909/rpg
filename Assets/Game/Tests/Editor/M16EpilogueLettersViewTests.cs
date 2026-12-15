@@ -658,12 +658,30 @@ namespace Rpg.Tests.Editor
                     Assert.That(view.Heading.fontSize, Is.EqualTo(32));
                     Assert.That(view.Pager.PageText.fontSize, Is.EqualTo(29), "Completed epilogue stays readable in portrait.");
                     Assert.That(((RectTransform)view.CloseEndingButton.transform).sizeDelta, Is.EqualTo(new Vector2(842f, 80f)));
-                    Assert.That(view.CloseEndingButton.GetComponentInChildren<Text>().fontSize, Is.EqualTo(30));
+                    var closeText = view.CloseEndingButton.GetComponentInChildren<Text>();
+                    Assert.That(closeText.fontSize, Is.EqualTo(36));
+                    Assert.That(closeText.resizeTextMaxSize, Is.EqualTo(36));
+                    var closeLayout = closeText.GetGenerationSettings(closeText.rectTransform.rect.size);
+                    closeLayout.resizeTextForBestFit = false;
+                    using (var rendered = new TextGenerator())
+                    {
+                        Assert.That(rendered.Populate(closeText.text, closeLayout), Is.True);
+                        Assert.That(rendered.lineCount, Is.EqualTo(1), closeText.text);
+                    }
                     view.Pager.FinishAll();
                     AssertNativeDeskEdges(canvas, new[] { view.CloseEndingButton });
                     RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "m16-completed-narrow" + suffix, 320, 800);
-                    view.CloseEndingButton.onClick.Invoke();
-                    Assert.That(host.ActiveView, Is.Null);
+                    string ending = view.Pager.FullText;
+                    view.LayoutForViewportAspect(320f / 568f);
+                    view.Pager.FinishAll();
+                    Assert.That(view.Pager.FullText, Is.EqualTo(ending));
+                    Assert.That(host.ActiveView, Is.SameAs(view), "Viewport reflow must not dismiss the ending.");
+                    AssertNativeDeskEdges(canvas, new[] { view.CloseEndingButton }, viewportHeight: 568);
+                    RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "m16-completed-short-narrow" + suffix, 320, 568);
+                    Assert.That(confirmations, Is.EqualTo(1), "Resize must not submit the epilogue again.");
+                    AssertNativeDeskEdges(canvas, new[] { view.CloseEndingButton },
+                        viewportHeight: 568, clickAtLowerEdge: view.CloseEndingButton);
+                    Assert.That(host.ActiveView, Is.Null, "The real lower-edge hit must close the ending.");
                     Assert.That(confirmations, Is.EqualTo(1));
                 }
             }
@@ -674,10 +692,17 @@ namespace Rpg.Tests.Editor
             }
         }
 
-        private static void AssertNativeDeskEdges(Canvas canvas, Button[] controls, Button[] hidden = null)
+        private static void AssertNativeDeskEdges(Canvas canvas, Button[] controls, Button[] hidden = null,
+            int viewportHeight = 800, Button clickAtLowerEdge = null)
         {
             if (SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.Null)
-                return; // No native canvas proof in the no-graphics test.
+            {
+                // Only state semantics are covered without a real render device.
+                clickAtLowerEdge?.onClick.Invoke();
+                return;
+            }
+            GameObject verifiedClickTarget = null;
+            PointerEventData verifiedClickData = null;
             var scaler = canvas.GetComponent<CanvasScaler>();
             var raycaster = canvas.GetComponent<GraphicRaycaster>();
             var oldActive = RenderTexture.active;
@@ -686,12 +711,12 @@ namespace Rpg.Tests.Editor
             float oldDistance = canvas.planeDistance;
             float oldScale = canvas.scaleFactor;
             bool oldScaler = scaler.enabled;
-            var probeObject = new GameObject("M16 320x800 canvas raycast", typeof(Camera));
+            var probeObject = new GameObject("M16 320-wide canvas raycast", typeof(Camera));
             var camera = probeObject.GetComponent<Camera>();
             RenderTexture target = null;
             try
             {
-                target = RenderTexture.GetTemporary(320, 800, 24);
+                target = RenderTexture.GetTemporary(320, viewportHeight, 24);
                 camera.enabled = false;
                 camera.clearFlags = CameraClearFlags.SolidColor;
                 camera.cullingMask = 1 << canvas.gameObject.layer;
@@ -703,7 +728,7 @@ namespace Rpg.Tests.Editor
                 canvas.planeDistance = 1f;
                 scaler.enabled = false;
                 canvas.scaleFactor = Mathf.Min(320f / scaler.referenceResolution.x,
-                    800f / scaler.referenceResolution.y);
+                    viewportHeight / scaler.referenceResolution.y);
                 Canvas.ForceUpdateCanvases();
                 // Populate CanvasRenderer absoluteDepth in batchmode EditMode before raycasting.
                 camera.Render();
@@ -717,7 +742,7 @@ namespace Rpg.Tests.Editor
                     ((RectTransform)button.transform).GetWorldCorners(corners);
                     Vector2 low = RectTransformUtility.WorldToScreenPoint(camera, corners[0]);
                     Vector2 high = RectTransformUtility.WorldToScreenPoint(camera, corners[2]);
-                    Assert.That(low.x >= 0f && high.x <= 320f && low.y >= 0f && high.y <= 800f &&
+                    Assert.That(low.x >= 0f && high.x <= 320f && low.y >= 0f && high.y <= viewportHeight &&
                         high.y - low.y > 2f, Is.True, button.name + " must fit the evidence viewport.");
                     foreach (float y in new[] { low.y + 1f, high.y - 1f })
                     {
@@ -727,6 +752,16 @@ namespace Rpg.Tests.Editor
                         Assert.That(hits, Is.Not.Empty, button.name + " at y=" + y);
                         GameObject handler = ExecuteEvents.GetEventHandler<IPointerClickHandler>(hits[0].gameObject);
                         Assert.That(handler, Is.SameAs(button.gameObject), button.name + " at y=" + y);
+                        if (button == clickAtLowerEdge && y == low.y + 1f)
+                        {
+                            verifiedClickTarget = handler;
+                            verifiedClickData = new PointerEventData(EventSystem.current)
+                            {
+                                position = data.position,
+                                button = PointerEventData.InputButton.Left,
+                                pointerCurrentRaycast = hits[0]
+                            };
+                        }
                     }
                 }
                 if (hidden != null)
@@ -756,6 +791,14 @@ namespace Rpg.Tests.Editor
                 if (target != null) RenderTexture.ReleaseTemporary(target);
                 UnityEngine.Object.DestroyImmediate(probeObject);
                 Canvas.ForceUpdateCanvases();
+            }
+            // The pointer can destroy this view. Restore the real camera configuration first.
+            if (clickAtLowerEdge != null)
+            {
+                Assert.That(verifiedClickTarget, Is.SameAs(clickAtLowerEdge.gameObject));
+                Assert.That(verifiedClickData, Is.Not.Null);
+                Assert.That(ExecuteEvents.Execute(verifiedClickTarget, verifiedClickData,
+                    ExecuteEvents.pointerClickHandler), Is.True);
             }
         }
 
