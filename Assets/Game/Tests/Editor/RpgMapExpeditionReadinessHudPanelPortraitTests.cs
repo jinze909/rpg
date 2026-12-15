@@ -10,9 +10,11 @@ namespace Rpg.Tests.Editor
         [Test]
         public void ExpeditionReadinessHudPanel_NarrowPortraitLayout_FitsBannerChecksAndRestoresLegacy()
         {
+            string previousLanguage = RpgUiLocalization.Language;
             var root = new GameObject("ExpeditionReadinessNarrowPortraitLayout");
             try
             {
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                 using (var boot = new RpgMapSceneBootstrapper(
                     initialMapId: RpgWorldMapId.EchoWell,
                     overrideTileSlices: new Sprite[] { null }))
@@ -51,6 +53,7 @@ namespace Rpg.Tests.Editor
                     Assert.LessOrEqual(header.preferredHeight, header.rectTransform.rect.height + 1f, header.text);
                     Assert.LessOrEqual(gradeBanner.preferredHeight, gradeBanner.rectTransform.rect.height + 1f, gradeBanner.text);
                     Assert.LessOrEqual(feedback.preferredHeight, feedback.rectTransform.rect.height + 1f, feedback.text);
+                    AssertChineseActionCopy(refreshBtn, closeBtn);
                     RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "map-readiness-portrait-current-zh", 320, 800);
 
                     const float shortAspect = 320f / 568f;
@@ -63,6 +66,7 @@ namespace Rpg.Tests.Editor
                     Assert.LessOrEqual(header.preferredHeight, header.rectTransform.rect.height + 1f, header.text);
                     Assert.LessOrEqual(gradeBanner.preferredHeight, gradeBanner.rectTransform.rect.height + 1f, gradeBanner.text);
                     Assert.LessOrEqual(feedback.preferredHeight, feedback.rectTransform.rect.height + 1f, feedback.text);
+                    AssertChineseActionCopy(refreshBtn, closeBtn);
                     RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "map-readiness-portrait-short-zh", 320, 568);
 
                     panel.ApplyLayoutForViewportAspect(320f / 800f);
@@ -70,6 +74,7 @@ namespace Rpg.Tests.Editor
                     Canvas.ForceUpdateCanvases();
                     Assert.IsTrue(panel.IsPreviewingRemoteMap);
                     AssertRowsFit(rows, 38);
+                    AssertChineseActionCopy(refreshBtn, closeBtn);
                     RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "map-readiness-portrait-preview-zh", 320, 800);
 
                     // Invalid aspect values must not disturb active narrow-portrait state.
@@ -88,13 +93,21 @@ namespace Rpg.Tests.Editor
                     Assert.AreEqual(13, gradeBanner.fontSize);
                     Assert.AreEqual(12, feedback.fontSize);
                     AssertRowsFit(rows, 12);
+                    AssertChineseActionCopy(refreshBtn, closeBtn);
                     RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "map-readiness-legacy-restored-zh", 960, 540);
                 }
             }
             finally
             {
+                RpgUiLocalization.SetLanguage(previousLanguage);
                 UnityEngine.Object.DestroyImmediate(root);
             }
+        }
+
+        private static void AssertChineseActionCopy(Transform refreshButton, Transform closeButton)
+        {
+            Assert.AreEqual("刷新评估", refreshButton.GetComponentInChildren<Text>(true).text);
+            Assert.AreEqual("关闭整备单", closeButton.GetComponentInChildren<Text>(true).text);
         }
 
         private static void AssertRowsFit(RectTransform rows, int expectedFontSize)
