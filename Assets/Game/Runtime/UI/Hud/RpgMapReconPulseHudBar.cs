@@ -114,6 +114,7 @@ namespace Rpg.Runtime
                 _font, 16, TextAnchor.UpperLeft,
                 new Color(0.84f, 0.90f, 0.96f, 1f));
             RenderLocalizedCopy(RpgUiLocalization.Language);
+            RpgUiLocalization.Changed += HandleLanguageChanged;
         }
 
         public static string ResolveFilterLabelZh(RpgMapReconPingKind? filterKind)
@@ -265,8 +266,26 @@ namespace Rpg.Runtime
             }
 
             _disposed = true;
+            RpgUiLocalization.Changed -= HandleLanguageChanged;
             _lastPings.Clear();
             RpgPresentationMath.DestroySafe(_rootObject);
+        }
+
+        private void HandleLanguageChanged()
+        {
+            if (IsDisposed)
+            {
+                RpgUiLocalization.Changed -= HandleLanguageChanged;
+                return;
+            }
+
+            string language = RpgUiLocalization.Language;
+            if (_renderedLanguage == language)
+            {
+                return;
+            }
+
+            RenderLocalizedCopy(language);
         }
 
         private void HandleScanButtonClicked()
