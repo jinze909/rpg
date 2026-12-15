@@ -245,6 +245,47 @@ namespace Rpg.Tests.Editor
             });
         }
 
+        [Test]
+        public void BilingualNavigationLabelsFitAtShortPortraitAndDesktop()
+        {
+            string previous = RpgUiLocalization.Language;
+            try
+            {
+                WithPanel((panel, canvas, modal) =>
+                {
+                    foreach (string language in new[] { RpgUiLocalization.English, RpgUiLocalization.Chinese })
+                    {
+                        RpgUiLocalization.SetLanguage(language);
+                        foreach (Vector2Int viewport in new[] { new Vector2Int(320, 568), new Vector2Int(960, 540) })
+                        {
+                            float scale = LayOutAt(panel, canvas, RpgMapRumorLoreTab.StorySpots, viewport.x, viewport.y);
+                            string context = language + " " + viewport.x + "×" + viewport.y;
+                            foreach (string labelPath in new[] { "HeaderLabel", "ProgressLabel" })
+                            {
+                                var label = modal.Find(labelPath).GetComponent<Text>();
+                                AssertGlyphsInsideOwnRect(modal, label, scale, context);
+                                TextGenerationSettings unclippedSettings = FinalFontSettings(label);
+                                unclippedSettings.verticalOverflow = VerticalWrapMode.Overflow;
+                                var unclipped = new TextGenerator();
+                                Assert.That(unclipped.Populate(label.text, unclippedSettings), Is.True, context);
+                                Assert.That(label.cachedTextGenerator.characterCountVisible,
+                                    Is.EqualTo(unclipped.characterCountVisible), context + " " + labelPath);
+                            }
+                            foreach (string buttonPath in new[] { "Tab_FieldRumors", "Tab_StorySpots" })
+                            {
+                                var label = modal.Find(buttonPath).GetComponentInChildren<Text>();
+                                AssertButtonLabelFullyVisible(modal, label, scale, context + " " + buttonPath);
+                            }
+                        }
+                    }
+                });
+            }
+            finally
+            {
+                RpgUiLocalization.SetLanguage(previous);
+            }
+        }
+
         private static void WithPanel(Action<RpgMapFieldRumorAndLoreHudPanel, Canvas, RectTransform> body)
         {
             var root = new GameObject("FieldRumorLoreRowColumns");
