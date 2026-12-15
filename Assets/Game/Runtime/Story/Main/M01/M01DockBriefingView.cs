@@ -166,15 +166,7 @@ namespace Rpg.Runtime
             // the nameplate following whoever speaks (RpgDialoguePager).
             if (OnLocation)
             {
-                pager = RpgDialoguePager.AttachScene(dialogue, heading, stageIcon, () =>
-                {
-                    if (!disposed && !restoringFinishedPager && !CanvasDestroyed())
-                    {
-                        if (pager != null && !pager.IsReading)
-                            completedPassageKey = CurrentPassageKey();
-                        Refresh();
-                    }
-                }, "Qi Que", "祁雀");
+                pager = RpgDialoguePager.AttachScene(dialogue, heading, stageIcon, OnPagerPageTurned, "Qi Que", "祁雀");
                 // Each spoken line gets its own page so the nameplate and
                 // portrait follow whoever is talking.
                 pager.SpeakerPages = true;
@@ -186,6 +178,16 @@ namespace Rpg.Runtime
             }
             Refresh();
             RpgUiLocalization.Changed += Refresh;
+        }
+
+        private void OnPagerPageTurned()
+        {
+            if (!disposed && !restoringFinishedPager && !CanvasDestroyed())
+            {
+                if (pager != null && !pager.IsReading)
+                    completedPassageKey = CurrentPassageKey();
+                Refresh();
+            }
         }
 
         public Button GetChoiceButton(int index)
