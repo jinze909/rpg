@@ -372,6 +372,9 @@ namespace Rpg.Tests.Editor
                 int guard = 0;
                 while (view.Pager.IsReading && guard++ < 64)
                     view.Pager.Continue();
+                Assert.That(view.Pager.IsReading, Is.False);
+                // Complete the 0.2s choice fade-in immediately in EditMode before asserting alpha == 1.
+                view.Pager.RevealPage();
                 AssertFinishedPensionChoicesVisible(panel);
 
                 // Switching from landscape to portrait re-paginates the last page into more
