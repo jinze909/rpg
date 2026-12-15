@@ -161,12 +161,14 @@ namespace Rpg.Runtime
             if (float.IsNaN(aspect) || float.IsInfinity(aspect) || aspect <= 0f)
                 return;
             RpgUiTheme.ApplyViewportAspectScale(panel, aspect);
+            string passageKey = CurrentPassageKey();
             bool sameRenderedPassage = lastPagerPassageKey != null &&
-                string.Equals(lastPagerPassageKey, CurrentPassageKey(), StringComparison.Ordinal);
+                string.Equals(lastPagerPassageKey, passageKey, StringComparison.Ordinal);
             bool wasFinishedBeforeLayout = sameRenderedPassage &&
                 pager != null &&
                 !pager.IsReading &&
-                string.Equals(completedPassageKey, CurrentPassageKey(), StringComparison.Ordinal);
+                (string.Equals(completedPassageKey, passageKey, StringComparison.Ordinal) ||
+                    pager.PageIndex > 0);
             narrowViewport = aspect <= 0.60f;
             if (ApplyDisclosureLayout())
             {
@@ -251,6 +253,9 @@ namespace Rpg.Runtime
             bool samePassage = string.Equals(lastPagerPassageKey, passageKey, StringComparison.Ordinal);
             if (!samePassage)
                 completedPassageKey = null;
+            bool completedByReading = samePassage && !pager.IsReading && pager.PageIndex > 0;
+            if (completedByReading)
+                completedPassageKey = passageKey;
             bool explicitlyCompleted = string.Equals(completedPassageKey, passageKey, StringComparison.Ordinal);
             bool restoreFinishedPager =
                 samePassage &&
