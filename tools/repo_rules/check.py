@@ -59,6 +59,10 @@ BANNED_FONT_PATTERNS = (re.compile(r"ZCOOL", re.I),)
 # extra text helps; see docs/technical/AGENT_TEXT_ABLATION.md.
 ROOT_INSTRUCTION_BUDGET = {"AGENTS.md": 2600, "CLAUDE.md": 64, "CHATGPT.md": 600}
 SKILL_BUDGET = 1600
+
+# Vendored third-party text (each folder keeps its LICENSE and pinned upstream commit).
+# It cites its upstream's own files, so `coderefs` does not apply; relative links are still checked.
+THIRD_PARTY = "third_party/"
 AGENT_BUDGET = 1400
 
 
@@ -312,7 +316,7 @@ def check_code_citations() -> list[str]:
             lines_of.setdefault(os.path.basename(f), []).append(read(f).count("\n") + 1)
     out = []
     for f in git_ls("*.md"):
-        if "Gaming Is Love" in f:
+        if "Gaming Is Love" in f or f.startswith(THIRD_PARTY):
             continue
         for n, line in enumerate(read(f).splitlines(), 1):
             for name, at in CODE_CITE.findall(line):
