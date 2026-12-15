@@ -283,12 +283,14 @@ namespace Rpg.Runtime
                 samePassage &&
                 (preserveFinishedPager || explicitlyCompleted);
             pager.Sync();
-            if (restoreFinishedPager)
+            if (restoreFinishedPager && pager.IsReading)
             {
                 restoringFinishedPager = true;
                 try
                 {
                     pager.FinishAll();
+                    // Reflow a passage the player has already read without replaying its choice fade.
+                    pager.RevealPage();
                 }
                 finally
                 {
