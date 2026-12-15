@@ -1762,7 +1762,7 @@ namespace Rpg.Editor
             ("map.bounty.board.feedback.none", "No bounties in this region are ready to settle yet.", "当前暂无达到结算条件的本境悬赏。"),
             // Source of truth: tools/localization/strings/map_cache.json.
             ("map.cache.tab.caches", "Hidden caches", "暗藏补给箱"),
-            ("map.cache.tab.shortcuts", "Unlockable shortcuts", "可解锁捷径"),
+            ("map.cache.tab.shortcuts", "Shortcuts", "可解锁捷径"),
             ("map.cache.filter.incomplete", "Incomplete only", "仅未完成"),
             ("map.cache.filter.all", "Show all", "显示全部"),
             ("map.cache.header", "{0} · Hidden Caches & Shortcuts (caches {1}/{2} | shortcuts {3}/{4})", "{0} · 秘藏补给与捷径图谱（补给 {1}/{2}｜捷径 {3}/{4}）"),

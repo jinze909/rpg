@@ -60,7 +60,7 @@ namespace Rpg.Tests.Editor
 
                 RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                 Assert.That(Caption("Tab_HiddenCaches"), Is.EqualTo("Hidden caches"));
-                Assert.That(Caption("Tab_Shortcuts"), Is.EqualTo("Unlockable shortcuts"));
+                Assert.That(Caption("Tab_Shortcuts"), Is.EqualTo("Shortcuts"));
                 Assert.That(Caption("IncompleteFilter"), Is.EqualTo("Show all"));
                 Assert.That(rows.GetChild(rows.childCount - 1), Is.SameAs(shown));
                 Assert.That(shown.gameObject.activeInHierarchy, Is.True);

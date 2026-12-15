@@ -11,8 +11,10 @@ namespace Rpg.Tests.Editor
         public void CacheAndShortcutHudPanel_NarrowPortraitLayout_FitsCachesShortcutsAndRestoresLegacy()
         {
             var root = new GameObject("CacheShortcutNarrowPortraitLayout");
+            string oldLocale = RpgUiLocalization.Language;
             try
             {
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                 using (var boot = new RpgMapSceneBootstrapper(
                     initialMapId: RpgWorldMapId.EchoWell,
                     overrideTileSlices: new Sprite[] { null }))
@@ -105,6 +107,7 @@ namespace Rpg.Tests.Editor
             }
             finally
             {
+                RpgUiLocalization.SetLanguage(oldLocale);
                 UnityEngine.Object.DestroyImmediate(root);
             }
         }
