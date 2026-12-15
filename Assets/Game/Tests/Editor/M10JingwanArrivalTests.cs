@@ -635,12 +635,16 @@ namespace Rpg.Tests.Editor
                 yield return Frames(host, 1);
                 ST01TheaterChoiceView choice = theater.ActiveChoiceView;
                 Assert.That(choice, Is.Not.Null, "The stage door opens the ST-01 choice.");
-                choice.Pager.FinishAll();
-                Assert.That(choice.RewriteButton.interactable, Is.True);
-                Assert.That(choice.ContractButton.interactable || choice.BoycottButton.interactable, Is.False);
-                CaptureCase(hud, choice, choice.Panel.GetComponentInParent<Canvas>(), "m10-st01-theater-choice", true);
+                CaptureCase(hud, choice, choice.Panel.GetComponentInParent<Canvas>(), "m10-st01-theater-choice", true,
+                    beforeCapture: () =>
+                    {
+                        FinishPagerForChoiceCapture(choice.Pager);
+                        AssertChoiceControlVisibleAndFits(choice.RewriteButton, expectedInteractable: true);
+                        AssertChoiceControlVisibleAndFits(choice.ContractButton, expectedInteractable: false);
+                        AssertChoiceControlVisibleAndFits(choice.BoycottButton, expectedInteractable: false);
+                    });
                 Assert.That(written.Distinct(), Is.EquivalentTo(NoticeKeys), "Nothing of the theater is saved yet.");
-                choice.Pager.FinishAll();
+                FinishPagerForChoiceCapture(choice.Pager);
                 choice.RewriteButton.onClick.Invoke();
                 yield return Frames(host, 2);
                 Assert.That(ST01RegionalStoryFacts.TryRead(read, out ST01RegionalOutcome outcome), Is.True);
@@ -743,8 +747,14 @@ namespace Rpg.Tests.Editor
                 yield return Frames(host, 1);
                 RC02ZhengYuanView window = intake.ActiveView;
                 Assert.That(window, Is.Not.Null, "The window opens the RC-02 case.");
-                window.Pager.FinishAll();
-                CaptureCase(hud, window, window.Panel.GetComponentInParent<Canvas>(), "m10-rc02-intake-window", true);
+                CaptureCase(hud, window, window.Panel.GetComponentInParent<Canvas>(), "m10-rc02-intake-window", true,
+                    beforeCapture: () =>
+                    {
+                        FinishPagerForChoiceCapture(window.Pager);
+                        AssertChoiceControlVisibleAndFits(window.ToothCheckButton, expectedInteractable: true);
+                        AssertChoiceControlVisibleAndFits(window.FlankQuestionButton, expectedInteractable: true);
+                        AssertChoiceControlVisibleAndFits(window.HandQuestionButton, expectedInteractable: true);
+                    });
                 foreach (Func<RC02ZhengYuanView, Button> check in new Func<RC02ZhengYuanView, Button>[]
                     { v => v.ToothCheckButton, v => v.FlankQuestionButton, v => v.HandQuestionButton })
                 {
@@ -777,9 +787,12 @@ namespace Rpg.Tests.Editor
                 yield return Frames(host, 1);
                 RC02ZhengYuanView desk = intake.ActiveView;
                 Assert.That(desk.Session.Stage, Is.EqualTo(RC02Stage.DeskDecision));
-                desk.Pager.FinishAll();
                 RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                 hud.LayoutCaseForViewportAspect(desk, 16f / 9f);
+                FinishPagerForChoiceCapture(desk.Pager);
+                AssertChoiceControlVisibleAndFits(desk.ExposeButton, expectedInteractable: true);
+                AssertChoiceControlVisibleAndFits(desk.ExceptionButton, expectedInteractable: true);
+                AssertChoiceControlVisibleAndFits(desk.BeginAdoptionButton, expectedInteractable: true);
                 hud.WorldCamera.Render();
                 RpgFrameCapture.CaptureOverlayCanvasAt(desk.Panel.GetComponentInParent<Canvas>(),
                     "m10-rc02-desk-zh-960x540", 960, 540);
@@ -845,7 +858,7 @@ namespace Rpg.Tests.Editor
         }
 
         private static void CaptureCase(RpgCampaignMapHud hud, IRpgCampaignStopView view, Canvas canvas,
-            string stage, bool portraitToo)
+            string stage, bool portraitToo, Action beforeCapture = null)
         {
             string previous = RpgUiLocalization.Language;
             try
@@ -860,6 +873,7 @@ namespace Rpg.Tests.Editor
                     foreach (Vector2Int size in sizes)
                     {
                         hud.LayoutCaseForViewportAspect(view, (float)size.x / size.y);
+                        beforeCapture?.Invoke();
                         hud.WorldCamera.Render();
                         RpgFrameCapture.CaptureOverlayCanvasAt(canvas,
                             $"{stage}-{suffix}-{size.x}x{size.y}", size.x, size.y);
@@ -870,6 +884,53 @@ namespace Rpg.Tests.Editor
             {
                 RpgUiLocalization.SetLanguage(previous);
             }
+        }
+
+        private static void FinishPagerForChoiceCapture(RpgDialoguePager pager)
+        {
+            Assert.That(pager, Is.Not.Null);
+            pager.FinishAll();
+            Assert.That(pager.IsReading, Is.False);
+            Assert.That(pager.HasMorePages, Is.False);
+            if (pager.NextButton != null)
+                Assert.That(pager.NextButton.gameObject.activeInHierarchy, Is.False);
+        }
+
+        private static void AssertChoiceControlVisibleAndFits(Button button, bool expectedInteractable)
+        {
+            Assert.That(button, Is.Not.Null);
+            Assert.That(button.gameObject.activeInHierarchy, Is.True, button.name);
+            var group = button.GetComponent<CanvasGroup>();
+            if (group != null)
+            {
+                Assert.That(group.alpha, Is.EqualTo(1f), button.name);
+                Assert.That(group.interactable, Is.True, button.name);
+                Assert.That(group.blocksRaycasts, Is.True, button.name);
+            }
+            Assert.That(button.IsInteractable(), Is.EqualTo(expectedInteractable), button.name);
+
+            Canvas.ForceUpdateCanvases();
+            Text label = button.GetComponentInChildren<Text>(true);
+            Assert.That(label, Is.Not.Null, button.name);
+            Assert.That(label.text, Is.Not.Empty, button.name);
+            Vector2 extent = label.rectTransform.rect.size;
+            Assert.That(extent.x, Is.GreaterThan(0f), button.name);
+            Assert.That(extent.y, Is.GreaterThan(0f), button.name);
+            var actual = new TextGenerator();
+            TextGenerationSettings actualSettings = label.GetGenerationSettings(extent);
+            Assert.That(actual.Populate(label.text, actualSettings), Is.True, button.name);
+            Assert.That(actual.characterCountVisible, Is.GreaterThan(0), button.name);
+            TextGenerationSettings unclippedSettings = label.GetGenerationSettings(extent);
+            unclippedSettings.resizeTextForBestFit = false;
+            unclippedSettings.fontSize = label.resizeTextForBestFit &&
+                actual.fontSizeUsedForBestFit > 0 && unclippedSettings.scaleFactor > 0f
+                ? Mathf.RoundToInt(actual.fontSizeUsedForBestFit / unclippedSettings.scaleFactor)
+                : label.fontSize;
+            unclippedSettings.verticalOverflow = VerticalWrapMode.Overflow;
+            var unclipped = new TextGenerator();
+            Assert.That(unclipped.Populate(label.text, unclippedSettings), Is.True, button.name);
+            Assert.That(actual.characterCountVisible, Is.EqualTo(unclipped.characterCountVisible),
+                button.name + " label must fit its actual bounds.");
         }
 
         // Drive the scene host as ReturnOpeningContinuation.Update does.
