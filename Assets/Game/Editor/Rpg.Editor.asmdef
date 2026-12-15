@@ -1,0 +1,16 @@
+{
+  "name": "Rpg.Editor",
+  "references": [
+    "Rpg.Runtime",
+    "Rpg.Tests.EditorSmoke",
+    "Unity.2D.Tilemap.Extras",
+    "Unity.Localization",
+    "Unity.RenderPipelines.Core.Runtime",
+    "Unity.RenderPipelines.Universal.Runtime",
+    "Unity.RenderPipelines.Universal.2D.Runtime"
+  ],
+  "includePlatforms": ["Editor"],
+  "overrideReferences": true,
+  "precompiledReferences": ["Makinom2.dll", "ORKFramework3.dll"],
+  "autoReferenced": false
+}

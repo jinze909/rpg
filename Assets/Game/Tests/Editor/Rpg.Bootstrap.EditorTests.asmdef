@@ -1,0 +1,14 @@
+{
+  "name": "Rpg.Bootstrap.EditorTests",
+  "references": ["UnityEngine.TestRunner", "UnityEditor.TestRunner", "Rpg.Editor", "Rpg.Runtime", "Rpg.Tests.EditorSmoke", "Unity.InputSystem", "Unity.InputSystem.TestFramework", "UnityEngine.UI", "Unity.Cinemachine", "Unity.2D.Tilemap.Extras", "Unity.Localization", "Unity.RenderPipelines.Universal.Runtime", "Unity.RenderPipelines.Universal.2D.Runtime"],
+  "includePlatforms": ["Editor"],
+  "overrideReferences": true,
+  "precompiledReferences": [
+    "nunit.framework.dll",
+    "Makinom2.dll",
+    "Makinom2Editor.dll",
+    "ORKFramework3.dll"
+  ],
+  "autoReferenced": false,
+  "defineConstraints": ["UNITY_INCLUDE_TESTS"]
+}

@@ -1,0 +1,21 @@
+{
+  "map.rumor.tab.rumors": {"en": "Field rumors", "zh": "野外传闻线索"},
+  "map.rumor.tab.lore": {"en": "Local lore", "zh": "风物轶事志"},
+  "map.rumor.header": {"en": "{0} · Field Rumors & Local Lore", "zh": "{0} · 野外见闻与风物志"},
+  "map.rumor.progress": {"en": "Rumors {0}/{1}  ·  Lore {2}/{3}", "zh": "传闻 {0}/{1}  ·  风物轶事 {2}/{3}"},
+  "map.rumor.nearest.npc": {"en": "{0} ({1} {2} tiles)", "zh": "{0}（{1} {2} 格）"},
+  "map.rumor.nearest.rumors_done": {"en": "Every field rumor in this region is heard", "zh": "本境野外传闻已全部打听"},
+  "map.rumor.nearest.spot": {"en": "Unknown lore spot ({0} {1} tiles)", "zh": "未知风物轶事点（{0} {1} 格）"},
+  "map.rumor.nearest.spots_done": {"en": "Every lore spot in this region is surveyed", "zh": "本境风物轶事已全部勘察"},
+  "map.rumor.row.heard": {"en": "Heard  ·  {0}", "zh": "已打听  ·  {0}"},
+  "map.rumor.row.unheard": {"en": "Not heard  ·  {0}", "zh": "未打听  ·  {0}"},
+  "map.rumor.row.hint_with_target": {"en": "{0}  ·  Trackable landmark: {1}", "zh": "{0}  ·  可追踪地标：{1}"},
+  "map.rumor.row.unheard_detail": {"en": "Tile {0},{1}  ·  Go and talk for a lead", "zh": "坐标 {0},{1}  ·  前往交谈获取线索"},
+  "map.rumor.row.track": {"en": "Track landmark", "zh": "追踪地标"},
+  "map.rumor.row.no_lead": {"en": "No lead", "zh": "未获取"},
+  "map.rumor.row.inspected": {"en": "Surveyed  ·  {0}", "zh": "已勘察  ·  {0}"},
+  "map.rumor.row.uninspected": {"en": "Not surveyed  ·  Unknown lore spot", "zh": "未勘察  ·  未知风物轶事点"},
+  "map.rumor.row.uninspected_detail": {"en": "Tile {0},{1}  ·  Get close to investigate", "zh": "坐标 {0},{1}  ·  靠近后调查"},
+  "map.rumor.stale": {"en": "The rumor log has changed. Check it, then track again.", "zh": "传闻记录已更新，请确认后重新追踪。"},
+  "map.rumor.tracked": {"en": "Rumor target [{0}] is now on the compass", "zh": "已将传闻目标【{0}】设为罗盘追踪"}
+}

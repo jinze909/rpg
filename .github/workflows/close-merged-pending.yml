@@ -1,0 +1,46 @@
+name: Clean up pending candidates
+
+# Rules and logic: .github/scripts/pending_cleanup.py (its docstring lists the rules)
+on:
+  push:
+    branches: [codex/dev]
+  pull_request_target:
+    types: [closed]
+    branches: [codex/dev]
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Only report what would be closed, deleted or archived"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pending-cleanup
+  cancel-in-progress: false
+
+jobs:
+  cleanup:
+    if: github.repository == 'jinze909/rpg' && !(github.event_name == 'push' && github.event.forced)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: write
+      actions: read
+      pull-requests: write
+      issues: write
+    steps:
+      # Always the codex/dev version of the script, never code from a PR branch.
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          ref: codex/dev
+          fetch-depth: 0
+          filter: blob:none
+          lfs: false
+      - name: Close delivered or idle PRs, delete and archive stale branches
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run && 'true' || 'false' }}
+        run: python3 .github/scripts/pending_cleanup.py

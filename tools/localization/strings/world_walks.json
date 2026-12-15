@@ -1,0 +1,11 @@
+{
+  "walk.interact": {"en": "Interact", "zh": "互动"},
+  "walk.m01.west_lane.goal": {"en": "Walk to the West Lane. Jiang Shen's door is at the far end of the alley.", "zh": "去西巷。姜婶家在巷子最里头。"},
+  "walk.m01.west_lane.arrive": {"en": "Jiang Shen's door. Press {0} / Pad A to step up to it.", "zh": "姜婶家门口。按 {0}／手柄 A 走上前。"},
+  "walk.m01.warehouse.goal": {"en": "Walk down to the warehouse docks. Someone is waiting with the crossing plan.", "zh": "下到仓库码头去，有人在等着谈出海的事。"},
+  "walk.m01.warehouse.arrive": {"en": "The warehouse doors. Press {0} / Pad A to go in.", "zh": "仓库门口。按 {0}／手柄 A 进去。"},
+  "walk.m03.camp.goal": {"en": "Walk down onto the flats. Take your place at the end of the front rank, before Lu Jun's table.", "zh": "下到滩涂上去。在前排队尾站好，陆钧的点名桌就在前头。"},
+  "walk.m03.camp.arrive": {"en": "The end of the front rank. Press {0} / Pad A to fall in.", "zh": "前排队尾。按 {0}／手柄 A 入列。"},
+  "walk.m03.informant.goal": {"en": "The mine informant's ragged tent is at the east edge of the camp. Walk there.", "zh": "矿区线人的破帐篷在营地东边。走过去。"},
+  "walk.m03.informant.arrive": {"en": "The informant's tent. Press {0} / Pad A to duck inside.", "zh": "线人的帐篷。按 {0}／手柄 A 掀帘进去。"}
+}

@@ -1,0 +1,135 @@
+# Runtime code with no path from a player entry point (reachability ratchet).
+#
+# Entries:      output of `python3 tools/refactor/reachability.py` (sorted)
+# Checked by:   python3 tools/refactor/reachability.py --check tools/refactor/unreachable_allowlist.txt
+#               (tools/refactor/test_reachability.py runs the same check in the tools test suite)
+#
+# This list may only shrink. A new runtime file or type that nothing in the
+# player flow reaches fails the check; so does an entry that has become
+# reachable or no longer exists (delete its line). Entries are runtime paths,
+# or `path::Type` for an orphan type inside an otherwise reachable file.
+#
+# Remaining map utilities and effect code are kept until a gameplay
+# task wires it into the player flow. See production/KNOWN_ISSUES.md,
+# RUNTIME-REACH-001. Do not add lines to silence the check for new code;
+# wire the new code in, or keep it out of Assets/Game/Runtime.
+Assets/Game/Runtime/Presentation/Directors/RpgAmbientLightShaftsDirector.cs
+Assets/Game/Runtime/Presentation/Directors/RpgBattleCritSlashAndImpactFrameDirector.cs
+Assets/Game/Runtime/Presentation/Directors/RpgBattleResolutionBannerDirector.cs
+Assets/Game/Runtime/Presentation/Directors/RpgBossBreakMeterDirector.cs
+Assets/Game/Runtime/Presentation/Directors/RpgCampfireEmberRiseAndWarmGlowDirector.cs
+Assets/Game/Runtime/Presentation/Directors/RpgCampfireWarmthGlowDirector.cs
+Assets/Game/Runtime/Presentation/Directors/RpgCastSigilAndRunePulseDirector.cs
+Assets/Game/Runtime/Presentation/Directors/RpgChapterTitleCardDirector.cs
+Assets/Game/Runtime/Presentation/Directors/RpgCinematicLetterboxAndBossIntroDirector.cs
+Assets/Game/Runtime/Presentation/Directors/RpgCompassLandmarkPipDirector.cs
+Assets/Game/Runtime/Presentation/Directors/RpgCompassWindVaneRibbonDirector.cs
+Assets/Game/Runtime/Presentation/Directors/RpgDialogueSpeakerPlateDirector.cs
+Assets/Game/Runtime/Presentation/Directors/RpgDistantSeabirdAndCloudDriftDirector.cs
+Assets/Game/Runtime/Presentation/Directors/RpgEnemyTelegraphDangerArrowDirector.cs
+Assets/Game/Runtime/Presentation/Directors/RpgFireflyAndMistWispDirector.cs
+Assets/Game/Runtime/Presentation/Directors/RpgFootprintAndWetSplashTrailDirector.cs
+Assets/Game/Runtime/Presentation/Directors/RpgHealingAuraAndShieldWardDirector.cs
+Assets/Game/Runtime/Presentation/Directors/RpgLanternSweepAndShadowVignetteDirector.cs
+Assets/Game/Runtime/Presentation/Directors/RpgLevelUpCrownAndBannerSparkDirector.cs
+Assets/Game/Runtime/Presentation/Directors/RpgMemoryEchoFlashbackFrameDirector.cs
+Assets/Game/Runtime/Presentation/Directors/RpgPartyResonancePipGaugeDirector.cs
+Assets/Game/Runtime/Presentation/Directors/RpgPartyVitalsRibbonDirector.cs
+Assets/Game/Runtime/Presentation/Directors/RpgQuestObjectiveWaypointBeaconDirector.cs
+Assets/Game/Runtime/Presentation/Directors/RpgRegionBiomeDustMotesDirector.cs
+Assets/Game/Runtime/Presentation/Directors/RpgRiverLanternGlowDriftDirector.cs
+Assets/Game/Runtime/Presentation/Directors/RpgSkillChargeTelegraphRingDirector.cs
+Assets/Game/Runtime/Presentation/Directors/RpgStarlightAndMoonHaloDirector.cs
+Assets/Game/Runtime/Presentation/Directors/RpgStormLightningAndRainStreakDirector.cs
+Assets/Game/Runtime/Presentation/Directors/RpgTimeOfDayDialDirector.cs
+Assets/Game/Runtime/Presentation/Directors/RpgTreasureGleamAndDiscoveryBurstDirector.cs
+Assets/Game/Runtime/Presentation/Directors/RpgWaterRippleAndShoreFoamDirector.cs
+Assets/Game/Runtime/Presentation/Directors/RpgWaterSurfaceCausticsAndShimmerDirector.cs
+Assets/Game/Runtime/Presentation/Live/RpgLiveArchiveCandleDustMoteOverhaul.cs
+Assets/Game/Runtime/Presentation/Live/RpgLiveArchiveSunbeamShimmerOverhaul.cs
+Assets/Game/Runtime/Presentation/Live/RpgLiveAtlasCompassRoseTravelOverhaul.cs
+Assets/Game/Runtime/Presentation/Live/RpgLiveBattleVictorySunburstCrestOverhaul.cs
+Assets/Game/Runtime/Presentation/Live/RpgLiveBellResonanceRippleOverhaul.cs
+Assets/Game/Runtime/Presentation/Live/RpgLiveChapterRibbonFlourishOverhaul.cs
+Assets/Game/Runtime/Presentation/Live/RpgLiveCharacterEmotionBubbleOverhaul.cs
+Assets/Game/Runtime/Presentation/Live/RpgLiveChestRelicBeamBurstOverhaul.cs
+Assets/Game/Runtime/Presentation/Live/RpgLiveCliffsideSeedDriftOverhaul.cs
+Assets/Game/Runtime/Presentation/Live/RpgLiveClocktowerBellChimeWaveOverhaul.cs
+Assets/Game/Runtime/Presentation/Live/RpgLiveCoastalBreezeRibbonPetalOverhaul.cs
+Assets/Game/Runtime/Presentation/Live/RpgLiveCoastalLanternFireflyDriftOverhaul.cs
+Assets/Game/Runtime/Presentation/Live/RpgLiveCombatAzureTidalVortexOverhaul.cs
+Assets/Game/Runtime/Presentation/Live/RpgLiveCombatCelestialResonanceFinaleOverhaul.cs
+Assets/Game/Runtime/Presentation/Live/RpgLiveCombatCrimsonCrescentReapOverhaul.cs
+Assets/Game/Runtime/Presentation/Live/RpgLiveCombatCriticalSlashArcOverhaul.cs
+Assets/Game/Runtime/Presentation/Live/RpgLiveCombatEarthquakeCrackDustOverhaul.cs
+Assets/Game/Runtime/Presentation/Live/RpgLiveCombatEmeraldVenomSporeBurstOverhaul.cs
+Assets/Game/Runtime/Presentation/Live/RpgLiveCombatFloatingDamageNumbersOverhaul.cs
+Assets/Game/Runtime/Presentation/Live/RpgLiveCombatGoldenSuncrestCounterAuraOverhaul.cs
+Assets/Game/Runtime/Presentation/Live/RpgLiveCombatHealLeafHaloOverhaul.cs
+Assets/Game/Runtime/Presentation/Live/RpgLiveCombatImpactMicroShakeOverhaul.cs
+Assets/Game/Runtime/Presentation/Live/RpgLiveCombatItemUseSparkleArcOverhaul.cs
+Assets/Game/Runtime/Presentation/Live/RpgLiveCombatJadeResonanceShieldOverhaul.cs
+Assets/Game/Runtime/Presentation/Live/RpgLiveCombatShieldShatterOverhaul.cs
+Assets/Game/Runtime/Presentation/Live/RpgLiveCombatSilverPhantomStepOverhaul.cs
+Assets/Game/Runtime/Presentation/Live/RpgLiveCombatStatusAilmentAuraOverhaul.cs
+Assets/Game/Runtime/Presentation/Live/RpgLiveCombatStatusChevronAuraOverhaul.cs
+Assets/Game/Runtime/Presentation/Live/RpgLiveCombatTurnAuraAndTargetReticleOverhaul.cs
+Assets/Game/Runtime/Presentation/Live/RpgLiveCombatVenomBubbleMistOverhaul.cs
+Assets/Game/Runtime/Presentation/Live/RpgLiveCombatVioletLightningArcOverhaul.cs
+Assets/Game/Runtime/Presentation/Live/RpgLiveCombatWaterTideSurgeSlashOverhaul.cs
+Assets/Game/Runtime/Presentation/Live/RpgLiveCourtyardFountainRippleMistOverhaul.cs
+Assets/Game/Runtime/Presentation/Live/RpgLiveCourtyardPuddleRippleGlintOverhaul.cs
+Assets/Game/Runtime/Presentation/Live/RpgLiveDockBobberSplashRippleOverhaul.cs
+Assets/Game/Runtime/Presentation/Live/RpgLiveDoorUnlockKeySparkleOverhaul.cs
+Assets/Game/Runtime/Presentation/Live/RpgLiveFerrySteamWhistleOverhaul.cs
+Assets/Game/Runtime/Presentation/Live/RpgLiveFerryWeathercockGlintOverhaul.cs
+Assets/Game/Runtime/Presentation/Live/RpgLiveForageLeafDewBurstOverhaul.cs
+Assets/Game/Runtime/Presentation/Live/RpgLiveHarborBellBuoyWaveBobOverhaul.cs
+Assets/Game/Runtime/Presentation/Live/RpgLiveHarborFerryBellRippleOverhaul.cs
+Assets/Game/Runtime/Presentation/Live/RpgLiveHarborFogLampHaloBeamOverhaul.cs
+Assets/Game/Runtime/Presentation/Live/RpgLiveHarborFountainWaterJetShimmerOverhaul.cs
+Assets/Game/Runtime/Presentation/Live/RpgLiveHarborInnLanternSteamOverhaul.cs
+Assets/Game/Runtime/Presentation/Live/RpgLiveHarborLampPostSeaMothOverhaul.cs
+Assets/Game/Runtime/Presentation/Live/RpgLiveHarborLighthouseGullFeatherDriftOverhaul.cs
+Assets/Game/Runtime/Presentation/Live/RpgLiveHarborRowboatOarRippleOverhaul.cs
+Assets/Game/Runtime/Presentation/Live/RpgLiveHarborSailboatPennantWakeOverhaul.cs
+Assets/Game/Runtime/Presentation/Live/RpgLiveHarborSeagullGlideWingbeatOverhaul.cs
+Assets/Game/Runtime/Presentation/Live/RpgLiveHarborSignalFlagBreezeOverhaul.cs
+Assets/Game/Runtime/Presentation/Live/RpgLiveHarborStarlightWaterGlintOverhaul.cs
+Assets/Game/Runtime/Presentation/Live/RpgLiveHarborTideChartCompassSparkleOverhaul.cs
+Assets/Game/Runtime/Presentation/Live/RpgLiveHarborTideChartLanternMoteOverhaul.cs
+Assets/Game/Runtime/Presentation/Live/RpgLiveHarborTideFoamCrestOverhaul.cs
+Assets/Game/Runtime/Presentation/Live/RpgLiveHarborTidepoolSeaGlassShimmerOverhaul.cs
+Assets/Game/Runtime/Presentation/Live/RpgLiveHarborWharfMooringLanternSwayOverhaul.cs
+Assets/Game/Runtime/Presentation/Live/RpgLiveHarborWindvaneBreezeStreamerOverhaul.cs
+Assets/Game/Runtime/Presentation/Live/RpgLiveInvestigationClueMagnifierGlintOverhaul.cs
+Assets/Game/Runtime/Presentation/Live/RpgLiveLanternMothHaloOverhaul.cs
+Assets/Game/Runtime/Presentation/Live/RpgLiveLighthouseBeaconSweepOverhaul.cs
+Assets/Game/Runtime/Presentation/Live/RpgLiveLighthouseLensBeamMistOverhaul.cs
+Assets/Game/Runtime/Presentation/Live/RpgLiveMailLetterEnvelopeArrivalOverhaul.cs
+Assets/Game/Runtime/Presentation/Live/RpgLiveMarketBannerSunbeamOverhaul.cs
+Assets/Game/Runtime/Presentation/Live/RpgLiveMeadowButterflyFlutterPairOverhaul.cs
+Assets/Game/Runtime/Presentation/Live/RpgLiveNightHarborStarlightShimmerOverhaul.cs
+Assets/Game/Runtime/Presentation/Live/RpgLiveNpcDialogueEmoteBubbleOverhaul.cs
+Assets/Game/Runtime/Presentation/Live/RpgLivePartyLevelUpCrestOverhaul.cs
+Assets/Game/Runtime/Presentation/Live/RpgLivePierRopeLanternSwayOverhaul.cs
+Assets/Game/Runtime/Presentation/Live/RpgLivePotionSipBubbleShimmerOverhaul.cs
+Assets/Game/Runtime/Presentation/Live/RpgLiveQuestScrollSealSparkleOverhaul.cs
+Assets/Game/Runtime/Presentation/Live/RpgLiveRainPuddleSplashOverhaul.cs
+Assets/Game/Runtime/Presentation/Live/RpgLiveRiverLanternWaterFloatGlowOverhaul.cs
+Assets/Game/Runtime/Presentation/Live/RpgLiveSaveBellShrineChimeAuraOverhaul.cs
+Assets/Game/Runtime/Presentation/Live/RpgLiveSaveBookFeatherQuillSealOverhaul.cs
+Assets/Game/Runtime/Presentation/Live/RpgLiveShopCoinPouchGleamOverhaul.cs
+Assets/Game/Runtime/Presentation/Live/RpgLiveShrineIncenseAuraOverhaul.cs
+Assets/Game/Runtime/Presentation/Live/RpgLiveSkillCastChargeSigilOverhaul.cs
+Assets/Game/Runtime/Presentation/Live/RpgLiveSunsetHorizonShimmerOverhaul.cs
+Assets/Game/Runtime/Presentation/Live/RpgLiveTavernTeaSteamCurlOverhaul.cs
+Assets/Game/Runtime/Presentation/Live/RpgLiveTidepoolFoamSparkleOverhaul.cs
+Assets/Game/Runtime/Presentation/Live/RpgLiveWaypointRunePulseOverhaul.cs
+Assets/Game/Runtime/Story/Main/M04/M04RosterReconciliationView.cs
+Assets/Game/Runtime/Story/Main/M04/M04VoyageBatchPlan.cs
+Assets/Game/Runtime/World/Map/RpgMapDiscoveryBannerAndLedger.cs
+Assets/Game/Runtime/World/Map/RpgMapIntegrityValidator.cs
+Assets/Game/Runtime/World/Map/RpgMapMaintenanceReport.cs
+Assets/Game/Runtime/World/Map/RpgMapPatrolAndEncounterDirector.cs
+Assets/Game/Runtime/World/Map/RpgMapPlayabilityMaintenanceGate.cs

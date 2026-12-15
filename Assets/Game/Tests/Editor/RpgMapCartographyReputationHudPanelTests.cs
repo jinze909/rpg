@@ -1,0 +1,500 @@
+using NUnit.Framework;
+using Rpg.Runtime;
+using UnityEngine;
+
+namespace Rpg.Tests.Editor
+{
+    public sealed class RpgMapCartographyReputationHudPanelTests
+    {
+        [Test]
+        public void CartographyReputationHudPanel_AllFourRegions_HighestStandingButtonUsesLiveOverviewAndInputGuards()
+        {
+            foreach (RpgExpandedMapSpec spec in RpgExpandedWorldScale.AllSpecs)
+            {
+                var root = new GameObject("CartographyHighestStandingRoot");
+                try
+                {
+                    using (var boot = new RpgMapSceneBootstrapper(
+                        initialMapId: spec.MapId, overrideTileSlices: new Sprite[] { null }))
+                    using (var panel = new RpgMapCartographyReputationHudPanel(root.transform, boot))
+                    {
+                        var canvas = root.transform.Find("MapCartographyReputationHudPanel").GetComponent<Canvas>();
+                        var button = canvas.transform.Find("CartographyReputationModalBox/RegionTabs/HighestStandingButton")
+                            .GetComponent<UnityEngine.UI.Button>();
+                        var label = button.transform.Find("Label").GetComponent<UnityEngine.UI.Text>();
+                        var action = button.onClick;
+                        action.Invoke();
+                        Assert.AreEqual(spec.MapId, panel.SelectedMapId);
+                        Assert.IsTrue(panel.Show());
+                        var highest = panel.LastWorldReputationOverview.HighestStandingMapId;
+                        var other = highest == RpgWorldMapId.EchoWell ? RpgWorldMapId.RedSaltHarbor : RpgWorldMapId.EchoWell;
+                        Assert.IsTrue(panel.TrySelectRegion(other));
+                        string summary = panel.SummaryText;
+                        canvas.enabled = false;
+                        action.Invoke();
+                        Assert.AreEqual(other, panel.SelectedMapId);
+                        Assert.AreEqual(summary, panel.SummaryText);
+                        canvas.enabled = true;
+                        button.interactable = false;
+                        action.Invoke();
+                        Assert.AreEqual(other, panel.SelectedMapId);
+                        button.interactable = true;
+                        var group = canvas.gameObject.AddComponent<CanvasGroup>();
+                        group.interactable = false;
+                        action.Invoke();
+                        Assert.AreEqual(other, panel.SelectedMapId);
+                        group.interactable = true;
+                        action.Invoke();
+                        Assert.AreEqual(highest, panel.SelectedMapId);
+                        Assert.AreEqual(panel.LastWorldReputationOverview.HighestStandingMapId, panel.SelectedMapId);
+
+                        // Simulate an authoritative reputation grant after the last
+                        // rendered overview, without refreshing the panel.
+                        var target = spec.MapId == highest ? other : spec.MapId;
+                        var store = (System.Collections.Generic.IDictionary<string, int>)boot.Store;
+                        string key = RpgMapRegionalReputationService.ReputationKey(target);
+                        store[key] = RpgMapRegionalReputationService.SwornThreshold;
+                        int wallet = boot.Driver.Facade.BountyAndSupply.SaltSilverBalance;
+                        Assert.AreEqual(highest, panel.LastWorldReputationOverview.HighestStandingMapId);
+                        action.Invoke();
+                        Assert.AreEqual(target, panel.SelectedMapId);
+                        Assert.AreEqual(target, panel.LastWorldReputationOverview.HighestStandingMapId);
+                        Assert.AreEqual(RpgMapRegionalReputationService.SwornThreshold, store[key]);
+                        Assert.AreEqual(wallet, boot.Driver.Facade.BountyAndSupply.SaltSilverBalance);
+                        other = highest;
+
+                        Assert.AreSame(Resources.Load<Font>("Fonts/RpgCjk"), label.font);
+                        Assert.AreEqual("最高声望", label.text);
+                        Assert.IsFalse(label.raycastTarget);
+                        Canvas.ForceUpdateCanvases();
+                        Assert.IsTrue(canvas.pixelPerfect);
+                        Assert.AreEqual(new Vector2(960f, 540f),
+                            canvas.GetComponent<UnityEngine.UI.CanvasScaler>().referenceResolution);
+                        foreach (var text in canvas.GetComponentsInChildren<UnityEngine.UI.Text>())
+                        {
+                            Assert.AreSame(label.font, text.font);
+                            Assert.GreaterOrEqual(text.fontSize, 16, text.name);
+                            Assert.IsFalse(text.raycastTarget);
+                            Assert.LessOrEqual(text.preferredHeight, text.rectTransform.rect.height + 1f, text.text);
+                        }
+                        var rows = canvas.transform.Find("CartographyReputationModalBox/DistrictAndMilestoneRows")
+                            .GetComponent<RectTransform>();
+                        foreach (Transform child in rows)
+                        {
+                            if (!child.gameObject.activeInHierarchy)
+                                continue;
+                            var rect = child.GetComponent<RectTransform>();
+                            Assert.GreaterOrEqual(rect.anchoredPosition.y - rect.rect.height,
+                                -rows.rect.height - 0.1f, child.name);
+                        }
+                        Assert.LessOrEqual(label.preferredWidth, label.rectTransform.rect.width + 1f);
+                        Assert.LessOrEqual(label.preferredHeight, label.rectTransform.rect.height + 1f);
+                        RpgFrameCapture.CaptureStoryCanvas(canvas, "map-cartography-highest-standing-" + spec.MapId);
+                        Assert.IsTrue(panel.TrySelectRegion(other));
+                        panel.Hide();
+                        action.Invoke();
+                        Assert.AreEqual(other, panel.SelectedMapId);
+                        Assert.IsTrue(panel.Show());
+                        Assert.IsTrue(panel.TrySelectRegion(other));
+                        boot.Dispose();
+                        action.Invoke();
+                        Assert.AreEqual(other, panel.SelectedMapId);
+                    }
+                }
+                finally
+                {
+                    UnityEngine.Object.DestroyImmediate(root);
+                }
+            }
+        }
+
+        [Test]
+        public void CartographyReputationHudPanel_DisabledCanvasRejectsRegionSelectionUntilRestored()
+        {
+            var root = new GameObject("CartographyDisabledCanvasRoot");
+            try
+            {
+                using (var boot = new RpgMapSceneBootstrapper(
+                    initialMapId: RpgWorldMapId.EchoWell,
+                    overrideTileSlices: new Sprite[] { null }))
+                using (var panel = new RpgMapCartographyReputationHudPanel(root.transform, boot))
+                {
+                    Assert.IsTrue(panel.Show());
+                    var canvas = root.transform.Find("MapCartographyReputationHudPanel").GetComponent<Canvas>();
+                    var button = canvas.transform.Find("CartographyReputationModalBox/RegionTabs/Tab_RedSaltHarbor")
+                        .GetComponent<UnityEngine.UI.Button>();
+                    var action = button.onClick;
+                    string header = panel.HeaderText;
+                    string summary = panel.SummaryText;
+                    int rows = panel.DisplayedRowCount;
+                    float coverage = panel.ActiveDistrictCoverageRatio;
+                    Assert.IsTrue(panel.HasCurrentMapCartographyPreview);
+
+                    canvas.enabled = false;
+                    Assert.IsTrue(button.IsInteractable());
+                    action.Invoke();
+                    Assert.IsFalse(panel.TrySelectRegion(RpgWorldMapId.WhitewaterCrossing));
+                    Assert.IsFalse(panel.TrySelectHighestStandingRegion());
+                    Assert.AreEqual(RpgWorldMapId.EchoWell, panel.SelectedMapId);
+                    Assert.AreEqual(header, panel.HeaderText);
+                    Assert.AreEqual(summary, panel.SummaryText);
+                    Assert.AreEqual(rows, panel.DisplayedRowCount);
+                    Assert.AreEqual(coverage, panel.ActiveDistrictCoverageRatio);
+                    Assert.IsTrue(panel.HasCurrentMapCartographyPreview);
+                    Assert.AreEqual(RpgWorldMapId.EchoWell, panel.LastCartographyPreview.MapId);
+
+                    canvas.enabled = true;
+                    action.Invoke();
+                    Assert.AreEqual(RpgWorldMapId.RedSaltHarbor, panel.SelectedMapId);
+                    Assert.IsFalse(panel.HasCurrentMapCartographyPreview);
+                    Assert.IsTrue(panel.TrySelectRegion(RpgWorldMapId.WhitewaterCrossing));
+                    Assert.AreEqual(RpgWorldMapId.WhitewaterCrossing, panel.SelectedMapId);
+                    Assert.AreEqual(6, panel.DisplayedRowCount);
+                    Assert.IsTrue(panel.TrySelectHighestStandingRegion());
+                    Assert.AreEqual(panel.LastWorldReputationOverview.HighestStandingMapId, panel.SelectedMapId);
+                }
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
+        public void CartographyReputationHudPanel_RejectsHiddenDisabledAndDisposedRegionActions()
+        {
+            var root = new GameObject("CartographyTabLifetimeRoot");
+            try
+            {
+                using (var boot = new RpgMapSceneBootstrapper(
+                    initialMapId: RpgWorldMapId.EchoWell,
+                    overrideTileSlices: new Sprite[] { null }))
+                using (var panel = new RpgMapCartographyReputationHudPanel(root.transform, boot))
+                {
+                    var button = root.transform
+                        .Find("MapCartographyReputationHudPanel/CartographyReputationModalBox/RegionTabs/Tab_RedSaltHarbor")
+                        .GetComponent<UnityEngine.UI.Button>();
+                    var action = button.onClick;
+                    string header = panel.HeaderText;
+                    string summary = panel.SummaryText;
+                    int rows = panel.DisplayedRowCount;
+                    void AssertUnchanged()
+                    {
+                        Assert.AreEqual(RpgWorldMapId.EchoWell, panel.SelectedMapId);
+                        Assert.AreEqual(header, panel.HeaderText);
+                        Assert.AreEqual(summary, panel.SummaryText);
+                        Assert.AreEqual(rows, panel.DisplayedRowCount);
+                    }
+
+                    action.Invoke();
+                    Assert.IsFalse(panel.TrySelectRegion(RpgWorldMapId.RedSaltHarbor));
+                    AssertUnchanged();
+
+                    Assert.IsTrue(panel.Show());
+                    header = panel.HeaderText;
+                    summary = panel.SummaryText;
+                    rows = panel.DisplayedRowCount;
+                    button.interactable = false;
+                    action.Invoke();
+                    Assert.IsFalse(panel.TrySelectRegion(RpgWorldMapId.RedSaltHarbor));
+                    AssertUnchanged();
+
+                    button.interactable = true;
+                    button.enabled = false;
+                    action.Invoke();
+                    Assert.IsFalse(panel.TrySelectRegion(RpgWorldMapId.RedSaltHarbor));
+                    AssertUnchanged();
+                    button.enabled = true;
+
+                    root.SetActive(false);
+                    action.Invoke();
+                    Assert.IsFalse(panel.TrySelectRegion(RpgWorldMapId.RedSaltHarbor));
+                    AssertUnchanged();
+                    root.SetActive(true);
+
+                    Assert.IsTrue(panel.Hide());
+                    action.Invoke();
+                    Assert.IsFalse(panel.TrySelectRegion(RpgWorldMapId.RedSaltHarbor));
+                    AssertUnchanged();
+
+                    Assert.IsTrue(panel.Show());
+                    action.Invoke();
+                    Assert.AreEqual(RpgWorldMapId.RedSaltHarbor, panel.SelectedMapId);
+                    Assert.IsTrue(panel.ReputationText.Contains("赤盐港渔户与货帮"));
+                    Assert.IsTrue(panel.TrySelectRegion(RpgWorldMapId.MineCamp));
+                    Assert.AreEqual(RpgWorldMapId.MineCamp, panel.SelectedMapId);
+
+                    panel.Dispose();
+                    action.Invoke();
+                    Assert.IsFalse(panel.TrySelectRegion(RpgWorldMapId.RedSaltHarbor));
+                    Assert.AreEqual(RpgWorldMapId.MineCamp, panel.SelectedMapId);
+                    Assert.AreEqual(0, root.transform.childCount);
+                }
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
+        public void CartographyReputationHudPanel_SwitchesAcrossAllFourRegionsAndDisposesWithZeroLeak()
+        {
+            var root = new GameObject("MapCartographyReputationHudPanelTestRoot");
+            try
+            {
+                // Warm up one-time UGUI/font caches before steady-state leak baseline.
+                using (var warmupBoot = new RpgMapSceneBootstrapper(
+                    initialMapId: RpgWorldMapId.EchoWell,
+                    overrideTileSlices: new Sprite[] { null }))
+                using (var warmupPanel = new RpgMapCartographyReputationHudPanel(root.transform, warmupBoot))
+                {
+                    warmupPanel.Show();
+                    warmupPanel.TrySelectRegion(RpgWorldMapId.RedSaltHarbor);
+                    warmupPanel.Hide();
+                }
+
+                int texBefore = Resources.FindObjectsOfTypeAll<Texture2D>().Length;
+                int spriteBefore = Resources.FindObjectsOfTypeAll<Sprite>().Length;
+
+                using (var boot = new RpgMapSceneBootstrapper(
+                    initialMapId: RpgWorldMapId.EchoWell,
+                    overrideTileSlices: new Sprite[] { null }))
+                using (var panel = new RpgMapCartographyReputationHudPanel(root.transform, boot))
+                {
+                    Assert.IsFalse(panel.IsVisible);
+                    Assert.IsFalse(panel.TrySelectHighestStandingRegion());
+                    Assert.IsTrue(panel.Show());
+                    Assert.IsTrue(panel.IsVisible);
+                    Assert.AreEqual(RpgWorldMapId.EchoWell, panel.SelectedMapId);
+                    Assert.IsTrue(panel.HeaderText.Contains("当前所在"));
+                    Assert.IsTrue(panel.ReputationText.Contains("营地折扣"));
+                    Assert.IsFalse(panel.HeaderText.Contains("营地折扣"));
+                    Assert.IsTrue(panel.SummaryText.Contains("综合堪舆度"));
+                    Assert.IsTrue(panel.SummaryText.Contains("【堪舆里程碑】"));
+                    Assert.IsTrue(panel.SummaryText.Contains("【四境声望总览】"));
+                    Assert.IsTrue(panel.WorldReputationSummaryZh.Contains("【四境声望总览】"));
+                    Assert.IsTrue(panel.HasCurrentMapCartographyPreview);
+                    Assert.AreEqual(RpgWorldMapId.EchoWell, panel.LastCartographyPreview.MapId);
+                    Assert.IsTrue(panel.CartographyPreviewSummaryZh.Contains("【堪舆里程碑】"));
+                    Assert.AreEqual(panel.RemainingMilestoneSaltSilver, panel.LastCartographyPreview.RemainingSaltSilver);
+                    Assert.GreaterOrEqual(panel.ActiveDistrictCoverageRatio, 0f);
+                    Assert.LessOrEqual(panel.ActiveDistrictCoverageRatio, 1f);
+                    Assert.AreEqual(0, panel.ClaimedMilestoneCount);
+                    Assert.AreEqual(3, panel.TotalMilestoneCount);
+                    Assert.Greater(panel.RemainingMilestoneSaltSilver, 0);
+                    // EchoWell has 4 districts + 3 cartography milestones = 7 rows.
+                    Assert.AreEqual(7, panel.DisplayedRowCount);
+
+                    // Switch tab to WhitewaterCrossing (3 districts + 3 milestones = 6 rows).
+                    Assert.IsTrue(panel.TrySelectRegion(RpgWorldMapId.WhitewaterCrossing));
+                    Assert.AreEqual(RpgWorldMapId.WhitewaterCrossing, panel.SelectedMapId);
+                    Assert.IsTrue(panel.ReputationText.Contains("白水渡工兵防线"));
+                    Assert.IsFalse(panel.HasCurrentMapCartographyPreview);
+                    Assert.AreEqual(string.Empty, panel.CartographyPreviewSummaryZh);
+                    Assert.AreEqual(0f, panel.ActiveDistrictCoverageRatio, 0.0001f);
+                    Assert.AreEqual(6, panel.DisplayedRowCount);
+
+                    // Switch tab to RedSaltHarbor (4 districts + 3 milestones = 7 rows).
+                    Assert.IsTrue(panel.TrySelectRegion(RpgWorldMapId.RedSaltHarbor));
+                    Assert.IsTrue(panel.ReputationText.Contains("赤盐港渔户与货帮"));
+                    Assert.AreEqual(7, panel.DisplayedRowCount);
+
+                    // Switch tab to MineCamp (4 districts + 3 milestones = 7 rows).
+                    Assert.IsTrue(panel.TrySelectRegion(RpgWorldMapId.MineCamp));
+                    Assert.IsTrue(panel.ReputationText.Contains("赤盐矿营互助会"));
+                    Assert.AreEqual(7, panel.DisplayedRowCount);
+
+                    // Jump directly to highest-standing region (defaults to EchoWell when tied at 0).
+                    Assert.IsTrue(panel.TrySelectHighestStandingRegion());
+                    Assert.AreEqual(panel.LastWorldReputationOverview.HighestStandingMapId, panel.SelectedMapId);
+                    Assert.IsTrue(panel.HasCurrentMapCartographyPreview);
+
+                    Assert.IsTrue(panel.Hide());
+                    Assert.IsFalse(panel.IsVisible);
+                }
+
+                Assert.AreEqual(0, root.transform.childCount);
+                Assert.LessOrEqual(Resources.FindObjectsOfTypeAll<Texture2D>().Length, texBefore);
+                Assert.LessOrEqual(Resources.FindObjectsOfTypeAll<Sprite>().Length, spriteBefore);
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
+        public void CartographyReputationHudPanel_NarrowPortraitReflowsTabsAndRowsAndRestoresLandscape()
+        {
+            var root = new GameObject("MapCartographyPortraitTestRoot");
+            try
+            {
+                using (var boot = new RpgMapSceneBootstrapper(
+                    initialMapId: RpgWorldMapId.EchoWell,
+                    overrideTileSlices: new Sprite[] { null }))
+                using (var panel = new RpgMapCartographyReputationHudPanel(root.transform, boot))
+                {
+                    var store = (System.Collections.Generic.IDictionary<string, int>)boot.Store;
+                    store[RpgMapRegionalReputationService.ReputationKey(RpgWorldMapId.EchoWell)] =
+                        RpgMapRegionalReputationService.SwornThreshold;
+
+                    Assert.IsTrue(panel.Show());
+                    var canvas = root.transform.Find("MapCartographyReputationHudPanel").GetComponent<Canvas>();
+                    var modal = canvas.transform.Find("CartographyReputationModalBox").GetComponent<RectTransform>();
+                    var header = modal.Find("HeaderLabel").GetComponent<UnityEngine.UI.Text>();
+                    var reputation = modal.Find("ReputationLabel").GetComponent<UnityEngine.UI.Text>();
+                    var tabs = modal.Find("RegionTabs").GetComponent<RectTransform>();
+                    var summary = modal.Find("SummaryLabel").GetComponent<UnityEngine.UI.Text>();
+                    var rows = modal.Find("DistrictAndMilestoneRows").GetComponent<RectTransform>();
+
+                    // Verify the initial desktop arrangement before switching aspect ratios.
+                    panel.LayoutForViewportAspect(16f / 9f);
+                    AssertLandscapeCartographyLayout(canvas, modal, header, reputation, tabs, summary, rows);
+
+                    // Current region (7 rows + Sworn title) in narrow portrait (320x800).
+                    panel.LayoutForViewportAspect(320f / 800f);
+                    Assert.AreEqual(new Vector2(920f, 2160f), modal.sizeDelta);
+                    foreach (float invalid in new[] { 0f, -1f, float.NaN, float.PositiveInfinity, float.NegativeInfinity })
+                    {
+                        Assert.DoesNotThrow(() => panel.LayoutForViewportAspect(invalid));
+                        Assert.AreEqual(new Vector2(920f, 2160f), modal.sizeDelta);
+                    }
+                    AssertPortraitCartographyLayout(canvas, modal, header, reputation, tabs, summary, rows);
+                    RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "map-cartography-portrait-current", 320, 800);
+
+                    // Short portrait phone (320x568) adapts modal height and keeps all 7 rows inside bounds.
+                    panel.LayoutForViewportAspect(320f / 568f);
+                    Assert.AreEqual(new Vector2(920f, 1534f), modal.sizeDelta);
+                    AssertPortraitCartographyLayout(canvas, modal, header, reputation, tabs, summary, rows);
+                    RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "map-cartography-portrait-short", 320, 568);
+
+                    // Switch back to 320x800 and switch region tab to verify rows stay in portrait metrics.
+                    panel.LayoutForViewportAspect(320f / 800f);
+                    Assert.AreEqual(new Vector2(920f, 2160f), modal.sizeDelta);
+                    Assert.IsTrue(panel.TrySelectRegion(RpgWorldMapId.RedSaltHarbor));
+                    AssertPortraitCartographyLayout(canvas, modal, header, reputation, tabs, summary, rows);
+                    RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "map-cartography-portrait-remote", 320, 800);
+
+                    // Restore 16:9 legacy layout and verify exact legacy metrics.
+                    panel.LayoutForViewportAspect(16f / 9f);
+                    Canvas.ForceUpdateCanvases();
+                    Assert.AreEqual(new Vector2(900f, 510f), modal.sizeDelta);
+                    Assert.AreEqual(18, header.fontSize);
+                    Assert.AreEqual(16, summary.fontSize);
+                    AssertLandscapeCartographyLayout(canvas, modal, header, reputation, tabs, summary, rows);
+                    foreach (var text in canvas.GetComponentsInChildren<UnityEngine.UI.Text>())
+                    {
+                        Assert.GreaterOrEqual(text.fontSize, 16, text.name);
+                        Assert.LessOrEqual(text.preferredHeight, text.rectTransform.rect.height + 1f, text.text);
+                    }
+                    RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "map-cartography-legacy-layout", 960, 540);
+                }
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        private static void AssertLandscapeCartographyLayout(
+            Canvas canvas,
+            RectTransform modal,
+            UnityEngine.UI.Text header,
+            UnityEngine.UI.Text reputation,
+            RectTransform tabs,
+            UnityEngine.UI.Text summary,
+            RectTransform rows)
+        {
+            Canvas.ForceUpdateCanvases();
+            Rect modalRect = modal.rect;
+            var regions = new[] { header.rectTransform, reputation.rectTransform, tabs, summary.rectTransform, rows };
+            var bounds = new Bounds[regions.Length];
+            for (int i = 0; i < regions.Length; i++)
+            {
+                bounds[i] = RectTransformUtility.CalculateRelativeRectTransformBounds(modal, regions[i]);
+                Assert.IsTrue(modalRect.Contains(bounds[i].min, true) && modalRect.Contains(bounds[i].max, true),
+                    regions[i].name + " must stay inside landscape modal.");
+                for (int j = 0; j < i; j++)
+                    Assert.IsFalse(bounds[i].Intersects(bounds[j]),
+                        regions[i].name + " overlaps " + regions[j].name);
+            }
+
+            foreach (Transform child in rows)
+            {
+                if (!child.gameObject.activeInHierarchy)
+                    continue;
+                var rect = child.GetComponent<RectTransform>();
+                Assert.GreaterOrEqual(rect.anchoredPosition.y - rect.rect.height,
+                    -rows.rect.height - 0.1f, child.name);
+            }
+
+            foreach (var text in canvas.GetComponentsInChildren<UnityEngine.UI.Text>())
+            {
+                Assert.GreaterOrEqual(text.fontSize, 16, text.name + " landscape font too small.");
+                Assert.IsFalse(text.resizeTextForBestFit, text.name + " must not silently shrink text.");
+                Assert.LessOrEqual(text.preferredHeight, text.rectTransform.rect.height + 1f,
+                    text.name + " clips wrapped text in landscape.");
+            }
+        }
+
+        private static void AssertPortraitCartographyLayout(
+            Canvas canvas,
+            RectTransform modal,
+            UnityEngine.UI.Text header,
+            UnityEngine.UI.Text reputation,
+            RectTransform tabs,
+            UnityEngine.UI.Text summary,
+            RectTransform rows)
+        {
+            Canvas.ForceUpdateCanvases();
+            Rect modalRect = modal.rect;
+            var regions = new[] { header.rectTransform, reputation.rectTransform, tabs, summary.rectTransform, rows };
+            var bounds = new Bounds[regions.Length];
+            for (int i = 0; i < regions.Length; i++)
+            {
+                bounds[i] = RectTransformUtility.CalculateRelativeRectTransformBounds(modal, regions[i]);
+                Assert.IsTrue(modalRect.Contains(bounds[i].min, true) && modalRect.Contains(bounds[i].max, true),
+                    regions[i].name + " must stay inside portrait modal.");
+                for (int j = 0; j < i; j++)
+                    Assert.IsFalse(bounds[i].Intersects(bounds[j]),
+                        regions[i].name + " overlaps " + regions[j].name);
+            }
+
+            // All 5 tabs must stay inside RegionTabs without overlapping each other.
+            var tabRects = new System.Collections.Generic.List<RectTransform>();
+            foreach (Transform child in tabs)
+                tabRects.Add(child.GetComponent<RectTransform>());
+            Assert.AreEqual(5, tabRects.Count);
+            var tabBounds = new Bounds[tabRects.Count];
+            Rect tabsRect = tabs.rect;
+            for (int i = 0; i < tabRects.Count; i++)
+            {
+                tabBounds[i] = RectTransformUtility.CalculateRelativeRectTransformBounds(tabs, tabRects[i]);
+                Assert.IsTrue(tabsRect.Contains(tabBounds[i].min, true) && tabsRect.Contains(tabBounds[i].max, true),
+                    tabRects[i].name + " must stay inside RegionTabs.");
+                for (int j = 0; j < i; j++)
+                    Assert.IsFalse(tabBounds[i].Intersects(tabBounds[j]),
+                        tabRects[i].name + " overlaps " + tabRects[j].name);
+            }
+
+            // All active rows must stay inside DistrictAndMilestoneRows.
+            foreach (Transform child in rows)
+            {
+                if (!child.gameObject.activeInHierarchy)
+                    continue;
+                var rect = child.GetComponent<RectTransform>();
+                Assert.GreaterOrEqual(rect.anchoredPosition.y - rect.rect.height,
+                    -rows.rect.height - 0.1f, child.name);
+            }
+
+            foreach (var text in canvas.GetComponentsInChildren<UnityEngine.UI.Text>())
+            {
+                Assert.GreaterOrEqual(text.fontSize, 30, text.name + " portrait font too small.");
+                Assert.IsFalse(text.resizeTextForBestFit, text.name + " must not silently shrink text.");
+                Assert.LessOrEqual(text.preferredHeight, text.rectTransform.rect.height + 1f,
+                    text.name + " clips wrapped text in portrait.");
+            }
+        }
+    }
+}

@@ -1,0 +1,186 @@
+{
+  "st01.jingwan.stop.steps": {
+    "en": "Theater Steps",
+    "zh": "剧院台阶"
+  },
+  "st01.jingwan.stop.backstage": {
+    "en": "Stage Door",
+    "zh": "后台门"
+  },
+  "st01.jingwan.stop.portrait": {
+    "en": "Her Portrait",
+    "zh": "她的画像"
+  },
+  "st01.jingwan.stop.warehouse": {
+    "en": "Old Warehouse",
+    "zh": "旧货仓"
+  },
+  "m10.jingwan.place.theater": {
+    "en": "Jingwan New Theater",
+    "zh": "镜湾新剧院"
+  },
+  "st01.jingwan.steps.heading": {
+    "en": "Theater Steps",
+    "zh": "剧院台阶"
+  },
+  "st01.jingwan.steps.body": {
+    "en": "A few old boatmen stand below the steps, holding doorplates pried off the homes they were moved out of.\nOld boatman: \"Your play has us beating drums and gongs to see the new harbor open, when we were thrown out of the South Bank yards! We brought our old doorplates to ask if the star up there dares say one true line!\"",
+    "zh": "台阶下面站着几个老船工，怀里抱着从旧屋上拆下来的门牌。\n老船工：“戏里把我们被赶出南岸船坞，写成家家户户敲锣打鼓欢送新港落成！我们带着旧门牌来，就是想问问台上的角儿，敢不敢念一句真词！”"
+  },
+  "st01.jingwan.steps.hear": {
+    "en": "Hear them out",
+    "zh": "听他们说完"
+  },
+  "st01.jingwan.steps.heard": {
+    "en": "The paint is flaking off the doorplates; the numbers still read. They are not leaving.",
+    "zh": "门牌的漆剥了，号码还看得清。他们没有走的意思。"
+  },
+  "st01.jingwan.steps.waiting": {
+    "en": "The old boatmen still stand on the steps with their doorplates, waiting for you to speak.",
+    "zh": "老船工们还抱着门牌站在台阶下，等你开口。"
+  },
+  "st01.jingwan.steps.tickets": {
+    "en": "\"Will you come to a small-stage show?\"",
+    "zh": "“小剧场的票，你们肯来吗？”"
+  },
+  "st01.jingwan.steps.tickets.reply": {
+    "en": "Old boatman: \"If she says the true line, we'll come, and bring the neighbors.\"",
+    "zh": "老船工：“念真词，我们就来，还叫上街坊。”"
+  },
+  "st01.jingwan.steps.forum": {
+    "en": "Speak on stage after the show",
+    "zh": "演完，请你们上台说话"
+  },
+  "st01.jingwan.steps.forum.reply": {
+    "en": "Old boatman: \"The play stays as is? Then we go up holding our doorplates.\"",
+    "zh": "老船工：“戏照原样演？那我们拿着门牌上去。”"
+  },
+  "st01.jingwan.backstage.heading": {
+    "en": "Backstage, The Tide Road",
+    "zh": "《潮路》后台"
+  },
+  "st01.jingwan.backstage.closed": {
+    "en": "The stage door is half shut. Down on the steps, the old boatmen are still waiting for someone to hear them out.",
+    "zh": "后台门半掩着。台阶下的老船工还在等人听他们说完。"
+  },
+  "st01.jingwan.backstage.body": {
+    "en": "The original and the cut script lie side by side on the dressing table.",
+    "zh": "原稿和删改稿并排摊在化妆台上。"
+  },
+  "st01.jingwan.backstage.original": {
+    "en": "Read the original",
+    "zh": "读原稿"
+  },
+  "st01.jingwan.backstage.original.read": {
+    "en": "Several pages tell of the day the South Bank yards came down.",
+    "zh": "原稿里有几段，写的是南岸船坞拆屋那天。"
+  },
+  "st01.jingwan.backstage.cut": {
+    "en": "Read the cut",
+    "zh": "读删改稿"
+  },
+  "st01.jingwan.backstage.cut.read": {
+    "en": "Those pages are gone, replaced by drums and gongs for the new harbor.",
+    "zh": "那几段整页删了，换成敲锣打鼓欢送新港落成。"
+  },
+  "st01.jingwan.backstage.rehearsal": {
+    "en": "Watch the rehearsal",
+    "zh": "看彩排"
+  },
+  "st01.jingwan.backstage.rehearsal.seen": {
+    "en": "Gongs crash on stage; not one line mentions the South Bank yards. Liu Ling comes off holding the cut script.",
+    "zh": "台上锣鼓喧天，没有一句提到南岸船坞。柳翎下了台，手里拿着删改稿。"
+  },
+  "st01.jingwan.argue.heading": {
+    "en": "Liu Ling",
+    "zh": "柳翎"
+  },
+  "st01.jingwan.argue.body": {
+    "en": "Liu Ling: \"I know what was cut. But this is my first lead, and the merchant guild is paying for it.\"",
+    "zh": "柳翎：“我知道删掉了什么。可这出戏是商会出钱捧我的第一部主角戏。”"
+  },
+  "st01.jingwan.argue.white_reed": {
+    "en": "\"Didn't you leave White Reed to sing your own plays?\"",
+    "zh": "“你当初离开白苇，不就是为了唱自己的戏吗？”"
+  },
+  "st01.jingwan.argue.white_reed.after": {
+    "en": "She throws the script on the table and turns away. A long while later, she picks it up.\nLiu Ling: \"We open tomorrow night. Whatever you want from me, bring something real first.\"",
+    "zh": "她把剧本摔在桌上，转过身去。过了很久，她把它捡了起来。\n柳翎：“首演在明晚。你要我怎么做，先拿出东西来。”"
+  },
+  "st01.jingwan.argue.doorplates": {
+    "en": "\"The old residents are at your door with their doorplates. You owe them an answer.\"",
+    "zh": "“旧住户抱着门牌站在门外，你总得给个回答。”"
+  },
+  "st01.jingwan.argue.doorplates.after": {
+    "en": "She glances at the door, says nothing, and turns the script back to the cut page.\nLiu Ling: \"We open tomorrow night. Whatever you want from me, bring something real first.\"",
+    "zh": "她看了一眼门口，没接话，把删改稿翻回被删的那一页。\n柳翎：“首演在明晚。你要我怎么做，先拿出东西来。”"
+  },
+  "st01.jingwan.backstage.prepare": {
+    "en": "Liu Ling: \"We open tomorrow night. Whatever you want from me, bring something real first.\"",
+    "zh": "柳翎：“首演在明晚。你要我怎么做，先拿出东西来。”"
+  },
+  "st01.jingwan.backstage.ready": {
+    "en": "Liu Ling waits at the stage door. Show her what you've prepared?",
+    "zh": "柳翎在后台门口等着。你准备的东西，拿出来给她看吗？"
+  },
+  "st01.jingwan.backstage.decide": {
+    "en": "Show her",
+    "zh": "拿给她看"
+  },
+  "st01.jingwan.backstage.manager": {
+    "en": "Ask for a quarter hour after the show",
+    "zh": "要散戏后的一刻钟"
+  },
+  "st01.jingwan.backstage.manager.reply": {
+    "en": "The manager frowns but agrees: \"If the guild asks, that's on you.\"",
+    "zh": "管事皱眉，还是答应了：“商会问起来，算你们的。”"
+  },
+  "st01.jingwan.warehouse.heading": {
+    "en": "Old Warehouse",
+    "zh": "旧货仓"
+  },
+  "st01.jingwan.warehouse.early": {
+    "en": "Half empty, room enough for a small stage. Nothing to use it for yet.",
+    "zh": "货仓空了一半，地面够搭一个小台子。眼下还用不着。"
+  },
+  "st01.jingwan.warehouse.body": {
+    "en": "Half empty, room enough for a small stage. The owner says rent can wait on ticket sales.",
+    "zh": "货仓空了一半，地面够搭一个小台子。仓主说租钱等票卖出来再算。"
+  },
+  "st01.jingwan.warehouse.book": {
+    "en": "Book tomorrow night",
+    "zh": "订下明晚"
+  },
+  "st01.jingwan.warehouse.booked": {
+    "en": "He writes it in the ledger: tomorrow night, a play.",
+    "zh": "仓主在账上记了一笔：明晚，戏。"
+  },
+  "st01.jingwan.portrait.heading": {
+    "en": "Liu Ling's Portrait",
+    "zh": "柳翎的画像"
+  },
+  "st01.jingwan.portrait.body": {
+    "en": "Her portrait hangs huge by the theater door, its colors almost too bright to look at.",
+    "zh": "剧院门口挂着她的大幅画像，颜色鲜得刺眼。"
+  },
+  "st01.jingwan.portrait.read": {
+    "en": "Read the cut pages aloud",
+    "zh": "当众念出被删的段落"
+  },
+  "st01.jingwan.portrait.confirm": {
+    "en": "Once read, it can't be taken back: the guild and she will know tonight, and there will be no rewrite or post-show forum. Press again to read, or Go On to leave it.",
+    "zh": "念出来就收不回了：商会和她今晚都会知道，改戏和演后发言也就谈不成了。再按一次就念；不念就按“继续”。"
+  },
+  "st01.jingwan.portrait.declared": {
+    "en": "Under her portrait you read the cut pages to the crowd. The guild and she will hear of it tonight.",
+    "zh": "你站在她的画像下，把删掉的那几段念给台阶上的人听。消息今晚就会传到商会和她耳朵里。"
+  },
+  "st01.jingwan.settled": {
+    "en": "The Tide Road has already been settled.",
+    "zh": "《潮路》的事已经有了结果。"
+  },
+  "st01.jingwan.closed": {
+    "en": "The stage door is shut today.",
+    "zh": "后台门今天关着。"
+  }
+}

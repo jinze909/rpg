@@ -1,0 +1,481 @@
+using System;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace Rpg.Runtime
+{
+    /// <summary>
+    /// Bottom-anchored safe-region UGUI panel for M10 ("镜湾会盟").
+    /// Steps through the third world notice ("桥在我在"), three-record spelling
+    /// reconciliation (re-queueable without soft-lock), battle-report copy
+    /// verification before Han Qiao's ledger choice, supply contract signing,
+    /// and the Huilan Pass bell-tower seizure turn with ZH/EN localization.
+    /// </summary>
+    public sealed class M10AssemblyView : IDisposable, IRpgCampaignStopView
+    {
+        private readonly GameObject canvasObject;
+        private readonly RectTransform panel;
+        private readonly RectTransform panelBorder;
+        private readonly RectTransform panelBacking;
+        private readonly Text heading;
+        private readonly Text body;
+        private readonly Button[] choiceButtons = new Button[3];
+        private readonly Text[] choiceLabels = new Text[3];
+        private readonly M10AssemblySession session;
+        private readonly Func<bool> threeRecordsMatched;
+        private readonly Func<bool> carriesM02BattleReport;
+        private readonly Func<bool> rc02LeverageWeakened;
+        private readonly Func<bool> rc05NeedsSupplyContract;
+        private Action onCommitRequested;
+        private bool submitting;
+        private bool commitNotConfirmed;
+        private bool portraitLayout;
+        private bool disposed;
+        private string lastRenderedPassageKey;
+        private bool restoringFinishedPager;
+        private RpgDialoguePager pager;
+        private Text nextLabel;
+
+        public M10AssemblySession Session => session;
+        public RectTransform Panel => panel;
+        public Text Heading => heading;
+        public Text Body => body;
+        /// <summary>Reads the assembly's narration a page at a time at full size.</summary>
+        public RpgDialoguePager Pager => pager;
+        public Button ObserveNoticeButton => choiceButtons[0];
+        public Button ReconcileRecordsButton => choiceButtons[0];
+        public Button PresentM02CopyButton => choiceButtons[0];
+        public Button RetrieveArchiveCopyButton => choiceButtons[1];
+        public Button PublishDraftButton => choiceButtons[0];
+        public Button TradeForConcessionsButton => choiceButtons[1];
+        public Button KeepConfidentialButton => choiceButtons[2];
+        public Button SignFullCoverageButton => choiceButtons[0];
+        public Button RecordPartialGapButton => choiceButtons[1];
+        public Button HearBellTowerReportButton => choiceButtons[0];
+        public Button ConfirmAssemblyButton => choiceButtons[0];
+        public bool IsDisposed => disposed || CanvasDestroyed();
+
+        public M10AssemblyView(
+            Transform parent,
+            M10AssemblySession session,
+            Func<bool> threeRecordsMatched,
+            Func<bool> carriesM02BattleReport,
+            Func<bool> rc02LeverageWeakened,
+            Func<bool> rc05NeedsSupplyContract,
+            Action onCommitRequested)
+        {
+            if (parent == null) throw new ArgumentNullException(nameof(parent));
+            this.session = session ?? throw new ArgumentNullException(nameof(session));
+            this.threeRecordsMatched = threeRecordsMatched ??
+                throw new ArgumentNullException(nameof(threeRecordsMatched));
+            this.carriesM02BattleReport = carriesM02BattleReport ??
+                throw new ArgumentNullException(nameof(carriesM02BattleReport));
+            this.rc02LeverageWeakened = rc02LeverageWeakened ??
+                throw new ArgumentNullException(nameof(rc02LeverageWeakened));
+            this.rc05NeedsSupplyContract = rc05NeedsSupplyContract ??
+                throw new ArgumentNullException(nameof(rc05NeedsSupplyContract));
+            this.onCommitRequested = onCommitRequested ??
+                throw new ArgumentNullException(nameof(onCommitRequested));
+
+            canvasObject = RpgUiTheme.CreateScreenCanvas(parent, "M10 assembly canvas", 150).gameObject;
+
+            var holder = new GameObject("M10 assembly bottom panel", typeof(RectTransform));
+            holder.transform.SetParent(canvasObject.transform, false);
+            panel = (RectTransform)holder.transform;
+            panel.anchorMin = panel.anchorMax = new Vector2(0.5f, 0f);
+            panel.sizeDelta = new Vector2(904f, 256f);
+            panel.anchoredPosition = new Vector2(0f, 138f);
+
+            panelBorder = RpgUiTheme.CreatePanel(panel, "M10 assembly border",
+                new Vector2(904f, 256f), new Color(0.66f, 0.58f, 0.43f, 1f)).rectTransform;
+            panelBacking = RpgUiTheme.CreatePanel(panel, "M10 assembly backing",
+                new Vector2(900f, 252f), new Color(0.06f, 0.09f, 0.11f, 0.97f)).rectTransform;
+            Color ink = new Color(0.93f, 0.89f, 0.81f, 1f);
+
+            heading = RpgUiTheme.CreateLabel(panel, 19,
+                new Vector2(0f, 102f), new Vector2(842f, 28f), ink);
+            heading.alignment = TextAnchor.MiddleLeft;
+
+            body = RpgUiTheme.CreateLabel(panel, 15,
+                new Vector2(0f, 22f), new Vector2(842f, 120f), ink);
+            body.alignment = TextAnchor.UpperLeft;
+            body.horizontalOverflow = HorizontalWrapMode.Wrap;
+
+            var positions = new[]
+            {
+                new Vector2(-282f, -72f),
+                new Vector2(0f, -72f),
+                new Vector2(282f, -72f)
+            };
+            for (int i = 0; i < 3; i++)
+            {
+                int index = i;
+                choiceButtons[i] = RpgUiTheme.CreateButton(
+                    panel, "M10 assembly choice " + i, positions[i],
+                    new Vector2(272f, 38f), 13, out choiceLabels[i]);
+                choiceButtons[i].onClick.AddListener(() => HandleChoiceClick(index));
+            }
+
+            // The assembly is read a page at a time at the body's own size
+            // (no best-fit shrinking); the choices wait for the last page.
+            // The heading names the place and turns to whoever speaks.
+            pager = RpgDialoguePager.AttachScene(body, heading, null, () =>
+            {
+                if (!disposed && !restoringFinishedPager && !CanvasDestroyed())
+                    Refresh();
+            }, "Yi Lei", "伊蕾", "Han Qiao", "韩峤", "Sailor", "跑船的人");
+            nextLabel = pager.NextButton != null
+                ? pager.NextButton.GetComponentInChildren<Text>(true) : null;
+            // Each spoken line gets its own page, so the nameplate turns
+            // to the speaker while they talk.
+            pager.SpeakerPages = true;
+            // Keep the original 88px reading area and reserve the extra
+            // 32px below it for the next-page control, above the choices.
+            pager.ReserveNextControlFooter = true;
+            pager.HoldChoices(choiceButtons);
+
+            LayoutForViewportAspect((float)Mathf.Max(1, Screen.width) /
+                Mathf.Max(1, Screen.height));
+            Refresh();
+            RpgUiLocalization.Changed += Refresh;
+        }
+
+        public void LayoutForViewportAspect(float aspect)
+        {
+            if (disposed || IsDestroyedExternally()) return;
+            if (float.IsNaN(aspect) || float.IsInfinity(aspect) || aspect <= 0f)
+                return;
+            RpgUiTheme.ApplyViewportAspectScale(panel, aspect);
+            bool portrait = aspect <= 0.60f;
+            if (portraitLayout == portrait)
+                return;
+            bool keepFinished = lastRenderedPassageKey != null && pager != null && !pager.IsReading;
+            portraitLayout = portrait;
+
+            float height = portrait ? 760f : 256f;
+            panel.sizeDelta = panelBorder.sizeDelta = new Vector2(904f, height);
+            panelBacking.sizeDelta = new Vector2(900f, height - 4f);
+            panel.anchoredPosition = new Vector2(0f, portrait ? 390f : 138f);
+
+            SetRect(heading.rectTransform, 0f, portrait ? 332f : 102f, 842f, portrait ? 56f : 28f);
+            SetType(heading, portrait ? 32 : 19);
+
+            SetRect(body.rectTransform, 0f, portrait ? 144f : 22f, 842f, portrait ? 296f : 120f);
+            SetType(body, portrait ? 29 : 15);
+
+            for (int i = 0; i < choiceButtons.Length; i++)
+            {
+                float x = portrait ? 0f : (-282f + 282f * i);
+                float y = portrait ? (-114f - 86f * i) : -72f;
+                SetRect((RectTransform)choiceButtons[i].transform, x, y,
+                    portrait ? 842f : 272f, portrait ? 72f : 38f);
+                SetType(choiceLabels[i], portrait ? 28 : 13);
+            }
+
+            var nextRect = (RectTransform)pager.NextButton.transform;
+            nextRect.pivot = portrait ? new Vector2(1f, 1f) : new Vector2(0.5f, 0.5f);
+            nextRect.sizeDelta = portrait
+                ? new Vector2(180f, 72f) : new Vector2(64f, 26f);
+            SetType(nextLabel, portrait ? 30 : 14);
+            nextLabel.resizeTextForBestFit = !portrait;
+            nextLabel.rectTransform.offsetMin = portrait ? new Vector2(6f, 1f) : new Vector2(8f, 2f);
+            nextLabel.rectTransform.offsetMax = portrait ? new Vector2(-6f, -1f) : new Vector2(-8f, -2f);
+            pager.Sync();
+            if (keepFinished)
+                RestoreFinishedPager();
+        }
+
+        private static void SetRect(RectTransform rect, float x, float y, float width, float height)
+        {
+            rect.anchoredPosition = new Vector2(x, y);
+            rect.sizeDelta = new Vector2(width, height);
+        }
+
+        private static void SetType(Text label, int size)
+        {
+            label.fontSize = size;
+            label.resizeTextMaxSize = size;
+        }
+
+        public void Refresh()
+        {
+            if (disposed || IsDestroyedExternally()) return;
+            string passageKey = CurrentPassageKey();
+            bool keepFinished = lastRenderedPassageKey == passageKey && pager != null && !pager.IsReading;
+            bool shouldFocus = false;
+
+            bool zh = RpgUiLocalization.Language == RpgUiLocalization.Chinese;
+            Font font = RpgUiLocalization.ResolveUiTextFont();
+            heading.font = body.font = font;
+            for (int i = 0; i < choiceLabels.Length; i++)
+                choiceLabels[i].font = font;
+
+            for (int i = 0; i < choiceButtons.Length; i++)
+            {
+                choiceButtons[i].gameObject.SetActive(false);
+                choiceButtons[i].interactable = false;
+            }
+
+            switch (session.Phase)
+            {
+                case M10AssemblyPhase.NoticeAndArrival:
+                    heading.text = Copy("m10.assembly.title.north", zh);
+                    body.text = Copy("m10.assembly.north.body", zh);
+                    ShowChoice(0, Copy("m10.assembly.choice.land", zh));
+                    shouldFocus = true;
+                    break;
+
+                case M10AssemblyPhase.ThreeRecordReconciliation:
+                    heading.text = Copy("m10.assembly.title.one_name", zh);
+                    body.text = session.HadReconciliationDelay
+                        ? Copy("m10.assembly.one_name.delay", zh)
+                        : Copy("m10.assembly.one_name.body", zh);
+                    ShowChoice(0, Copy("m10.assembly.choice.match_names", zh));
+                    shouldFocus = true;
+                    break;
+
+                case M10AssemblyPhase.HanQiaoConfrontation:
+                    heading.text = Copy("m10.assembly.title.corridor", zh);
+                    if (!session.BattleReportSource.HasValue)
+                    {
+                        bool carriesCopy = carriesM02BattleReport();
+                        body.text = Copy("m10.assembly.corridor.opening", zh) +
+                            (carriesCopy
+                                ? Copy("m10.assembly.corridor.carries_copy", zh)
+                                : Copy("m10.assembly.corridor.no_copy", zh));
+                        if (carriesCopy)
+                            ShowChoice(0, Copy("m10.assembly.choice.lay_copy", zh));
+                        ShowChoice(1, Copy("m10.assembly.choice.press_cable", zh));
+                    }
+                    else
+                    {
+                        string leverageNote = rc02LeverageWeakened()
+                            ? Copy("m10.assembly.corridor.leverage_weakened", zh)
+                            : string.Empty;
+                        string copyLine = session.BattleReportSource == M10BattleReportSource.RetrievedFromHanArchive
+                            ? Copy("m10.assembly.corridor.retrieved_copy", zh)
+                            : Copy("m10.assembly.corridor.laid_copy", zh);
+                        body.text = leverageNote + copyLine + Copy("m10.assembly.corridor.ledger", zh);
+                        ShowChoice(0, RpgChoiceConsequences.Label(Copy("m10.assembly.choice.publish", zh),
+                                Copy("m10.assembly.choice.publish_cost", zh), zh));
+                        ShowChoice(1, Copy("m10.assembly.choice.trade", zh));
+                        ShowChoice(2, RpgChoiceConsequences.Label(Copy("m10.assembly.choice.keep_secret", zh),
+                                Copy("m10.assembly.choice.keep_secret_cost", zh), zh));
+                    }
+                    shouldFocus = true;
+                    break;
+
+                case M10AssemblyPhase.SupplyContractTable:
+                    heading.text = Copy("m10.assembly.title.supply_contract", zh);
+                    string rc05Note = rc05NeedsSupplyContract()
+                        ? Copy("m10.assembly.supply.rc05_note", zh)
+                        : string.Empty;
+                    body.text = Copy("m10.assembly.supply.body", zh) + rc05Note;
+                    ShowChoice(0, Copy("m10.assembly.choice.sign_contract", zh));
+                    ShowChoice(1, Copy("m10.assembly.choice.sign_covered", zh));
+                    shouldFocus = true;
+                    break;
+
+                case M10AssemblyPhase.BellTowerTurn:
+                    heading.text = Copy("m10.assembly.title.bell_tower", zh);
+                    if (!session.BellTowerSeizureHeard)
+                    {
+                        body.text = Copy("m10.assembly.bell_tower.sailor_arrives", zh);
+                        ShowChoice(0, Copy("m10.assembly.choice.slow_down", zh));
+                        shouldFocus = true;
+                    }
+                    else
+                    {
+                        body.text = commitNotConfirmed
+                            ? Copy("m10.assembly.bell_tower.not_confirmed", zh)
+                            : Copy("m10.assembly.bell_tower.seized", zh);
+                        string confirmLabel = commitNotConfirmed
+                            ? Copy("m10.assembly.action.retry_confirm", zh)
+                            : Copy("m10.assembly.action.set_out", zh);
+                        ShowChoice(0, confirmLabel, !submitting);
+                        shouldFocus = !submitting;
+                    }
+                    break;
+
+                case M10AssemblyPhase.Completed:
+                    heading.text = Copy("m10.assembly.title.assembly", zh);
+                    body.text = Copy("m10.assembly.assembly.completed", zh);
+                    break;
+            }
+            lastRenderedPassageKey = passageKey;
+            if (pager != null)
+            {
+                pager.Sync();
+                if (keepFinished)
+                    RestoreFinishedPager();
+            }
+            if (shouldFocus)
+                FocusFirstInteractable();
+        }
+
+        // FinishAll raises PageTurned synchronously. A layout/localization
+        // restore must not re-enter Refresh through our own page callback.
+        private void RestoreFinishedPager()
+        {
+            restoringFinishedPager = true;
+            try
+            {
+                if (pager.IsReading)
+                    pager.FinishAll();
+                pager.RevealPage();
+            }
+            finally
+            {
+                restoringFinishedPager = false;
+            }
+        }
+
+        private string CurrentPassageKey() =>
+            $"{(int)session.Phase}:{(session.HadReconciliationDelay ? 1 : 0)}:" +
+            $"{(session.BattleReportSource.HasValue ? (int)session.BattleReportSource.Value : -1)}:" +
+            $"{(carriesM02BattleReport() ? 1 : 0)}:{(rc02LeverageWeakened() ? 1 : 0)}:{(rc05NeedsSupplyContract() ? 1 : 0)}:" +
+            $"{(session.BellTowerSeizureHeard ? 1 : 0)}:{(commitNotConfirmed ? 1 : 0)}";
+
+        // M9: copy lives in tools/localization/strings/m10_assembly.json and the saved
+        // "Rpg UI" tables. Callers pass the language so tests can read either one.
+        private static string Copy(string key, bool chinese) =>
+            RpgUiLocalization.Get(key, chinese ? RpgUiLocalization.Chinese : RpgUiLocalization.English);
+
+        private void ShowChoice(int index, string text, bool interactable = true)
+        {
+            choiceLabels[index].text = text;
+            choiceButtons[index].gameObject.SetActive(true);
+            choiceButtons[index].interactable = interactable;
+        }
+
+        // Read on before choosing: while the body has another page, the
+        // pager's next control keeps keyboard/pad focus.
+        private Button ReadingFocus(Button choice)
+        {
+            if (pager == null)
+                return choice;
+            return pager.IsReading && pager.NextButton != null &&
+                pager.NextButton.gameObject.activeInHierarchy ? pager.NextButton : choice;
+        }
+
+        private void FocusFirstInteractable()
+        {
+            for (int i = 0; i < choiceButtons.Length; i++)
+            {
+                if (choiceButtons[i].gameObject.activeSelf && choiceButtons[i].interactable)
+                {
+                    RpgInputAdapter.KeepDialogFocus(canvasObject.transform, ReadingFocus(choiceButtons[i]));
+                    return;
+                }
+            }
+        }
+
+        private void HandleChoiceClick(int index)
+        {
+            if (disposed || IsDestroyedExternally() || index < 0 || index >= choiceButtons.Length)
+                return;
+            // Effective UGUI locks include ancestor visibility and CanvasGroup interaction.
+            if (!choiceButtons[index].IsActive() || !choiceButtons[index].IsInteractable())
+                return;
+
+            switch (session.Phase)
+            {
+                case M10AssemblyPhase.NoticeAndArrival:
+                    if (index == 0 && session.TryObserveWorldNoticeThree()) Refresh();
+                    break;
+
+                case M10AssemblyPhase.ThreeRecordReconciliation:
+                    if (index == 0)
+                    {
+                        session.TryReconcileThreeRecords(threeRecordsMatched());
+                        Refresh();
+                    }
+                    break;
+
+                case M10AssemblyPhase.HanQiaoConfrontation:
+                    if (!session.BattleReportSource.HasValue)
+                    {
+                        if (index == 0 && carriesM02BattleReport() &&
+                            session.TrySecureBattleReportCopy(M10BattleReportSource.CarriedFromM02))
+                            Refresh();
+                        else if (index == 1 &&
+                            session.TrySecureBattleReportCopy(M10BattleReportSource.RetrievedFromHanArchive))
+                            Refresh();
+                    }
+                    else
+                    {
+                        var use = (M10HanLedgerUse)(index + 1);
+                        if (session.TryDecideHanLedgerUse(use)) Refresh();
+                    }
+                    break;
+
+                case M10AssemblyPhase.SupplyContractTable:
+                    if (index == 0 && session.TrySignSupplyContract(M10SupplyContractStatus.SignedFullCoverage))
+                        Refresh();
+                    else if (index == 1 && session.TrySignSupplyContract(M10SupplyContractStatus.PartialGapToM13))
+                        Refresh();
+                    break;
+
+                case M10AssemblyPhase.BellTowerTurn:
+                    if (!session.BellTowerSeizureHeard)
+                    {
+                        if (index == 0 && session.TryReceiveBellTowerSeizureReport()) Refresh();
+                    }
+                    else if (index == 0 && !submitting)
+                    {
+                        submitting = true;
+                        Refresh();
+                        try
+                        {
+                            onCommitRequested?.Invoke();
+                            if (session.IsCompleted)
+                                onCommitRequested = null;
+                        }
+                        finally
+                        {
+                            submitting = false;
+                            commitNotConfirmed = !session.IsCompleted;
+                            if (!disposed) Refresh();
+                        }
+                    }
+                    break;
+            }
+        }
+
+        private bool IsDestroyedExternally()
+        {
+            if (!CanvasDestroyed())
+                return false;
+            Dispose();
+            return true;
+        }
+
+        private bool CanvasDestroyed()
+        {
+            if (canvasObject == null || panel == null || panelBorder == null ||
+                panelBacking == null || heading == null || body == null ||
+                pager == null || pager.NextButton == null || nextLabel == null)
+                return true;
+            for (int i = 0; i < choiceButtons.Length; i++)
+            {
+                if (choiceButtons[i] == null || choiceLabels[i] == null)
+                    return true;
+            }
+            return false;
+        }
+
+        public void Dispose()
+        {
+            if (disposed) return;
+            disposed = true;
+            onCommitRequested = null;
+            RpgUiLocalization.Changed -= Refresh;
+            for (int i = 0; i < choiceButtons.Length; i++)
+            {
+                if (choiceButtons[i] != null)
+                    choiceButtons[i].onClick.RemoveAllListeners();
+            }
+            RpgUiTheme.SafeDestroyCanvas(canvasObject);
+        }
+    }
+}

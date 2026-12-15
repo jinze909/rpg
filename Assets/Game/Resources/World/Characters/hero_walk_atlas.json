@@ -1,0 +1,157 @@
+{
+ "pixelsPerUnit": 16,
+ "width": 80,
+ "height": 72,
+ "sprites": [
+  {
+   "name": "hero_down_idle",
+   "group": "hero_down_idle",
+   "x": 0,
+   "y": 48,
+   "w": 16,
+   "h": 24,
+   "pivotX": 0.5,
+   "pivotY": 0.125
+  },
+  {
+   "name": "hero_down_walk_1",
+   "group": "hero_down_walk",
+   "x": 16,
+   "y": 48,
+   "w": 16,
+   "h": 24,
+   "pivotX": 0.5,
+   "pivotY": 0.125
+  },
+  {
+   "name": "hero_down_walk_2",
+   "group": "hero_down_walk",
+   "x": 32,
+   "y": 48,
+   "w": 16,
+   "h": 24,
+   "pivotX": 0.5,
+   "pivotY": 0.125
+  },
+  {
+   "name": "hero_down_walk_3",
+   "group": "hero_down_walk",
+   "x": 48,
+   "y": 48,
+   "w": 16,
+   "h": 24,
+   "pivotX": 0.5,
+   "pivotY": 0.125
+  },
+  {
+   "name": "hero_down_walk_4",
+   "group": "hero_down_walk",
+   "x": 64,
+   "y": 48,
+   "w": 16,
+   "h": 24,
+   "pivotX": 0.5,
+   "pivotY": 0.125
+  },
+  {
+   "name": "hero_up_idle",
+   "group": "hero_up_idle",
+   "x": 0,
+   "y": 24,
+   "w": 16,
+   "h": 24,
+   "pivotX": 0.5,
+   "pivotY": 0.125
+  },
+  {
+   "name": "hero_up_walk_1",
+   "group": "hero_up_walk",
+   "x": 16,
+   "y": 24,
+   "w": 16,
+   "h": 24,
+   "pivotX": 0.5,
+   "pivotY": 0.125
+  },
+  {
+   "name": "hero_up_walk_2",
+   "group": "hero_up_walk",
+   "x": 32,
+   "y": 24,
+   "w": 16,
+   "h": 24,
+   "pivotX": 0.5,
+   "pivotY": 0.125
+  },
+  {
+   "name": "hero_up_walk_3",
+   "group": "hero_up_walk",
+   "x": 48,
+   "y": 24,
+   "w": 16,
+   "h": 24,
+   "pivotX": 0.5,
+   "pivotY": 0.125
+  },
+  {
+   "name": "hero_up_walk_4",
+   "group": "hero_up_walk",
+   "x": 64,
+   "y": 24,
+   "w": 16,
+   "h": 24,
+   "pivotX": 0.5,
+   "pivotY": 0.125
+  },
+  {
+   "name": "hero_side_idle",
+   "group": "hero_side_idle",
+   "x": 0,
+   "y": 0,
+   "w": 16,
+   "h": 24,
+   "pivotX": 0.5,
+   "pivotY": 0.125
+  },
+  {
+   "name": "hero_side_walk_1",
+   "group": "hero_side_walk",
+   "x": 16,
+   "y": 0,
+   "w": 16,
+   "h": 24,
+   "pivotX": 0.5,
+   "pivotY": 0.125
+  },
+  {
+   "name": "hero_side_walk_2",
+   "group": "hero_side_walk",
+   "x": 32,
+   "y": 0,
+   "w": 16,
+   "h": 24,
+   "pivotX": 0.5,
+   "pivotY": 0.125
+  },
+  {
+   "name": "hero_side_walk_3",
+   "group": "hero_side_walk",
+   "x": 48,
+   "y": 0,
+   "w": 16,
+   "h": 24,
+   "pivotX": 0.5,
+   "pivotY": 0.125
+  },
+  {
+   "name": "hero_side_walk_4",
+   "group": "hero_side_walk",
+   "x": 64,
+   "y": 0,
+   "w": 16,
+   "h": 24,
+   "pivotX": 0.5,
+   "pivotY": 0.125
+  }
+ ]
+}

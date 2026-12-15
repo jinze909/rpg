@@ -1,0 +1,790 @@
+using System;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace Rpg.Runtime
+{
+    /// <summary>
+    /// Bottom-anchored safe-region UGUI panel for M16 ("一个普通的下午").
+    /// Drives the pressure-free afternoon harbor walk, desk register &amp; eligible
+    /// delivered letters (never fabricating letters for uncompleted cases), and
+    /// final evening standing spot with respect_agency closing line (or silent
+    /// harbor fade-out if Shen Li declined to meet), supporting ZH/EN.
+    /// </summary>
+    public sealed class M16EpilogueView : IDisposable
+    {
+        private static readonly M16DeliveredLettersFlags[] LetterOrder =
+        {
+            M16DeliveredLettersFlags.RC01ChenYan,
+            M16DeliveredLettersFlags.RC02ZhengYuan,
+            M16DeliveredLettersFlags.RC05ThirdSquad,
+            M16DeliveredLettersFlags.ST02RiverLanterns
+        };
+
+        private readonly GameObject canvasObject;
+        private readonly Canvas canvas;
+        private readonly RectTransform panel;
+        private readonly RectTransform border;
+        private readonly RectTransform backing;
+        private bool narrowViewport;
+        private enum ChoiceLayout { Default, PortraitAfternoon, PortraitDesk, PortraitEvening, PortraitCompleted }
+        private ChoiceLayout choiceLayout;
+        private readonly Text heading;
+        private readonly Text body;
+        private readonly Button[] choiceButtons = new Button[3];
+        private readonly Text[] choiceLabels = new Text[3];
+        private readonly Button advanceButton;
+        private readonly Text advanceLabel;
+        private readonly M16EpilogueSession session;
+        private Action<M16StandingSpot> onStandingSpotSubmitted;
+        private Action<M16EpilogueView> onEndingDismissed;
+        private M16DeliveredLettersFlags lastReadLetter;
+        // Presentation only: the place the player last walked to, and
+        // whether the register is what lies open on the desk now.
+        private M16WalkStops lastVisitedStop;
+        private bool registerJustReviewed;
+        private bool submitting;
+        private bool disposed;
+        private RpgDialoguePager pager;
+        // In play, the closing page ignores its close control for a moment
+        // after it (or its last page) appears, so mashed Submit / Pad A at
+        // Instant text speed cannot skip the final line unread.
+        private const float EndingDismissGraceSeconds = 0.5f;
+        private float endingShownAt = float.NegativeInfinity;
+        // Scoped test-only override for synthetic pagination stress; always null in production.
+        private Func<string> deskBodyOverrideForTests;
+
+        public M16EpilogueSession Session => session;
+        public M16DeliveredLettersFlags LastReadLetter => lastReadLetter;
+        public RectTransform Panel => panel;
+        public Text Heading => heading;
+        public Text Body => body;
+        /// <summary>Reads the epilogue and its letters a page at a time at full size.</summary>
+        public RpgDialoguePager Pager => pager;
+        public Button VisitWorkshopButton => choiceButtons[0];
+        public Button VisitQiQueButton => choiceButtons[1];
+        public Button VisitOulinAndWestLaneButton => choiceButtons[2];
+        public Button ProceedToDeskButton => advanceButton;
+        public Button ReadNextLetterButton => choiceButtons[0];
+        public Button ReviewRegisterButton => choiceButtons[1];
+        public Button StepOutsideButton => advanceButton;
+        public Button PierButton => choiceButtons[0];
+        public Button SteleButton => choiceButtons[1];
+        public Button WorkshopDoorButton => choiceButtons[2];
+        public Button CloseEndingButton => advanceButton;
+        public bool IsDisposed => disposed || CanvasDestroyed();
+
+        public M16EpilogueView(
+            Transform parent,
+            M16EpilogueSession session,
+            Action<M16StandingSpot> onStandingSpotSubmitted,
+            Action<M16EpilogueView> onEndingDismissed = null)
+        {
+            if (parent == null) throw new ArgumentNullException(nameof(parent));
+            this.session = session ?? throw new ArgumentNullException(nameof(session));
+            this.onStandingSpotSubmitted = onStandingSpotSubmitted ??
+                throw new ArgumentNullException(nameof(onStandingSpotSubmitted));
+            this.onEndingDismissed = onEndingDismissed;
+
+            canvas = RpgUiTheme.CreateScreenCanvas(parent, "M16 epilogue canvas", 162);
+            canvasObject = canvas.gameObject;
+
+            var holder = new GameObject("M16 epilogue bottom panel", typeof(RectTransform));
+            holder.transform.SetParent(canvasObject.transform, false);
+            panel = (RectTransform)holder.transform;
+            panel.anchorMin = panel.anchorMax = new Vector2(0.5f, 0f);
+            panel.sizeDelta = new Vector2(904f, 256f);
+            panel.anchoredPosition = new Vector2(0f, 138f);
+
+            border = RpgUiTheme.CreatePanel(panel, "M16 epilogue border",
+                new Vector2(904f, 256f), new Color(0.66f, 0.59f, 0.46f, 1f)).rectTransform;
+            backing = RpgUiTheme.CreatePanel(panel, "M16 epilogue backing",
+                new Vector2(900f, 252f), new Color(0.06f, 0.09f, 0.11f, 0.97f)).rectTransform;
+            Color ink = new Color(0.93f, 0.89f, 0.81f, 1f);
+
+            heading = RpgUiTheme.CreateLabel(panel, 19,
+                new Vector2(-110f, 102f), new Vector2(620f, 28f), ink);
+            heading.alignment = TextAnchor.MiddleLeft;
+
+            advanceButton = RpgUiTheme.CreateButton(
+                panel, "M16 epilogue advance button", new Vector2(312f, 102f),
+                new Vector2(218f, 28f), 12, out advanceLabel);
+            advanceButton.onClick.AddListener(HandleAdvanceClick);
+
+            body = RpgUiTheme.CreateLabel(panel, 15,
+                new Vector2(0f, 22f), new Vector2(842f, 120f), ink);
+            body.alignment = TextAnchor.UpperLeft;
+            body.horizontalOverflow = HorizontalWrapMode.Wrap;
+
+            var positions = new[]
+            {
+                new Vector2(-282f, -72f),
+                new Vector2(0f, -72f),
+                new Vector2(282f, -72f)
+            };
+            for (int i = 0; i < 3; i++)
+            {
+                int index = i;
+                choiceButtons[i] = RpgUiTheme.CreateButton(
+                    panel, "M16 epilogue choice " + i, positions[i],
+                    new Vector2(272f, 38f), 13, out choiceLabels[i]);
+                choiceButtons[i].onClick.AddListener(() => HandleChoiceClick(index));
+            }
+
+            // The afternoon and its letters are read a page at a time at the
+            // body's own size (no best-fit shrinking); the choices wait for
+            // the last page. The heading doubles as Shen Li's nameplate.
+            pager = RpgDialoguePager.AttachScene(body, heading, null, () =>
+            {
+                if (!disposed && !CanvasDestroyed())
+                    Refresh();
+            }, "Shen Li", "沈砾");
+            // Each spoken line gets its own page, so the nameplate turns to
+            // Shen Li while she speaks.
+            pager.SpeakerPages = true;
+            // Keep the original 88px reading area and put the next-page
+            // control in the reserved space below the text.
+            pager.ReserveNextControlFooter = true;
+            pager.HoldChoices(choiceButtons);
+            pager.HoldChoices(advanceButton);
+            pager.PageTurned += HandlePageTurned;
+            if (session.Phase == M16Phase.Completed)
+                endingShownAt = Time.unscaledTime;
+
+            LayoutForViewportAspect((float)Mathf.Max(1, Screen.width) /
+                Mathf.Max(1, Screen.height));
+            Refresh();
+            RpgUiLocalization.Changed += Refresh;
+        }
+
+        public void LayoutForViewportAspect(float aspect)
+        {
+            if (disposed || IsDestroyedExternally()) return;
+            if (float.IsNaN(aspect) || float.IsInfinity(aspect) || aspect <= 0f) return;
+            RpgUiTheme.ApplyViewportAspectScale(panel, aspect);
+            narrowViewport = aspect <= 0.60f;
+            if (ApplyChoiceLayout())
+                pager?.Sync();
+        }
+
+        private bool ApplyChoiceLayout()
+        {
+            var layout = !narrowViewport ? ChoiceLayout.Default :
+                session.Phase == M16Phase.AfternoonWalk ? ChoiceLayout.PortraitAfternoon :
+                session.Phase == M16Phase.DeskLettersAndRegister ? ChoiceLayout.PortraitDesk :
+                session.Phase == M16Phase.FinalStandingAndFadeOut ? ChoiceLayout.PortraitEvening :
+                ChoiceLayout.PortraitCompleted;
+            if (choiceLayout == layout)
+                return false;
+            choiceLayout = layout;
+            bool afternoon = layout == ChoiceLayout.PortraitAfternoon;
+            bool desk = layout == ChoiceLayout.PortraitDesk;
+            bool evening = layout == ChoiceLayout.PortraitEvening;
+            bool completed = layout == ChoiceLayout.PortraitCompleted;
+            bool portrait = layout != ChoiceLayout.Default;
+
+            float panelHeight = afternoon ? 820f : evening ? 704f : desk ? 600f : completed ? 520f : 256f;
+            panel.sizeDelta = border.sizeDelta = new Vector2(904f, panelHeight);
+            backing.sizeDelta = panel.sizeDelta - new Vector2(4f, 4f);
+            panel.anchoredPosition = new Vector2(0f, panelHeight / 2f + 10f);
+            float headingY = afternoon ? 360f : evening ? 305f : desk ? 249f : completed ? 209f : 102f;
+            Place(heading.rectTransform, portrait ? 0f : -110f, headingY,
+                portrait ? 842f : 620f, portrait ? 62f : 28f);
+            float bodyY = afternoon ? 174f : evening ? 130f : desk ? 65f : completed ? 25f : 22f;
+            float bodyH = afternoon ? 292f : evening ? 288f : (desk || completed) ? 276f : 120f;
+            Place(body.rectTransform, 0f, bodyY, 842f, bodyH);
+            SetType(heading, portrait ? 32 : 19);
+            SetType(body, portrait ? 29 : 15);
+
+            bool fullWidthAdvance = afternoon || desk || completed;
+            float advanceY = afternoon ? -302f : desk ? -238f : completed ? -194f : 102f;
+            Place((RectTransform)advanceButton.transform, fullWidthAdvance ? 0f : 312f,
+                advanceY, fullWidthAdvance ? 842f : 218f, fullWidthAdvance ? 80f : 28f);
+            SetType(advanceLabel, fullWidthAdvance ? 30 : 12);
+            for (int i = 0; i < choiceButtons.Length; i++)
+            {
+                var rect = (RectTransform)choiceButtons[i].transform;
+                if (afternoon)
+                {
+                    Place(rect, 0f, -32f - i * 86f, 842f, 72f);
+                    SetType(choiceLabels[i], 30);
+                }
+                else if (evening)
+                {
+                    Place(rect, 0f, -90f - i * 87f, 842f, 72f);
+                    SetType(choiceLabels[i], 30);
+                }
+                else if (desk && i < 2)
+                {
+                    Place(rect, -217f + 434f * i, -144f, 414f, 76f);
+                    SetType(choiceLabels[i], 28);
+                }
+                else
+                {
+                    Place(rect, -282f + 282f * i, -72f, 272f, 38f);
+                    SetType(choiceLabels[i], 13);
+                }
+            }
+
+            // The shared pager reserves 32 units and positions Next at bottom+12.
+            // Its 38-unit rect stops below the printed body and above the choices.
+            if (pager != null)
+            {
+                var next = (RectTransform)pager.NextButton.transform;
+                next.sizeDelta = new Vector2(portrait ? 124f : 64f, portrait ? 38f : 26f);
+                var nextLabel = pager.NextButton.GetComponentInChildren<Text>(true);
+                if (nextLabel != null)
+                {
+                    SetType(nextLabel, portrait ? 30 : 14);
+                    nextLabel.resizeTextForBestFit = !portrait;
+                    // The portrait counter font needs 120 logical units for
+                    // two-digit page numbers. Leave 122 for the label inside
+                    // the unchanged 124-unit target; keep normal wrapping.
+                    nextLabel.verticalOverflow = portrait ? VerticalWrapMode.Overflow : VerticalWrapMode.Truncate;
+                    nextLabel.rectTransform.offsetMin = portrait ? new Vector2(1f, 1f) : new Vector2(8f, 2f);
+                    nextLabel.rectTransform.offsetMax = portrait ? new Vector2(-1f, -1f) : new Vector2(-8f, -2f);
+                }
+            }
+            return true;
+        }
+
+        private static void SetType(Text text, int size)
+        {
+            text.fontSize = size;
+            text.resizeTextMaxSize = size;
+        }
+
+        private static void Place(RectTransform rect, float x, float y, float width, float height)
+        {
+            rect.anchoredPosition = new Vector2(x, y);
+            rect.sizeDelta = new Vector2(width, height);
+        }
+
+        public void Refresh()
+        {
+            if (disposed || IsDestroyedExternally()) return;
+            ApplyChoiceLayout();
+
+            bool zh = RpgUiLocalization.Language == RpgUiLocalization.Chinese;
+            Font font = RpgUiLocalization.ResolveUiTextFont();
+            heading.font = body.font = advanceLabel.font = font;
+            for (int i = 0; i < choiceLabels.Length; i++)
+                choiceLabels[i].font = font;
+
+            for (int i = 0; i < choiceButtons.Length; i++)
+            {
+                choiceButtons[i].gameObject.SetActive(false);
+                choiceButtons[i].interactable = false;
+            }
+            advanceButton.gameObject.SetActive(false);
+            advanceButton.interactable = false;
+
+            switch (session.Phase)
+            {
+                case M16Phase.AfternoonWalk:
+                    heading.text = Copy("m16.epilogue.title.afternoon", zh);
+                    body.text = FormatAfternoonBody(zh);
+                    ShowChoice(0, Copy("m16.epilogue.choice.workshop", zh),
+                        (session.StopsVisited & M16WalkStops.WorkshopStop) == 0);
+                    ShowChoice(1, Copy("m16.epilogue.choice.warehouse", zh),
+                        (session.StopsVisited & M16WalkStops.QiQueWarehouseStop) == 0);
+                    bool oulinDone = (session.StopsVisited & M16WalkStops.OulinDinnerTableStop) != 0;
+                    bool westDone = (session.StopsVisited & M16WalkStops.WestLaneAndHarborOfficeStop) != 0;
+                    ShowChoice(2,
+                        !oulinDone
+                            ? Copy("m16.epilogue.choice.east_lane", zh)
+                            : Copy("m16.epilogue.choice.west_lane", zh),
+                        !oulinDone || !westDone);
+                    ShowAdvance(Copy("m16.epilogue.choice.desk", zh));
+                    FocusFirstInteractable();
+                    break;
+
+                case M16Phase.DeskLettersAndRegister:
+                    heading.text = Copy("m16.epilogue.title.desk", zh);
+                    M16DeliveredLettersFlags nextLetter = FindNextUnreadLetter();
+                    body.text = deskBodyOverrideForTests != null
+                        ? deskBodyOverrideForTests()
+                        : FormatDeskBody(nextLetter, zh);
+                    bool receivedAnyLetters = session.EligibleLetters != M16DeliveredLettersFlags.None;
+                    ShowChoice(0, receivedAnyLetters
+                        ? FormatNextLetterButtonLabel(nextLetter, zh)
+                        : Copy("m16.epilogue.choice.no_letters", zh),
+                        nextLetter != M16DeliveredLettersFlags.None);
+                    ShowChoice(1, Copy("m16.epilogue.choice.register", zh),
+                        !session.DeskRegisterReviewed);
+                    int unreadLetters = CountUnreadDeliveredLetters();
+                    ShowAdvance(unreadLetters > 0
+                        ? string.Format(Copy("m16.epilogue.choice.step_outside_unread", zh), unreadLetters)
+                        : Copy("m16.epilogue.choice.step_outside", zh));
+                    FocusFirstInteractable();
+                    break;
+
+                case M16Phase.FinalStandingAndFadeOut:
+                    heading.text = Copy("m16.epilogue.title.harbor_evening", zh);
+                    body.text = FormatClosingBody(zh);
+                    ShowChoice(0, Copy("m16.epilogue.choice.dock", zh), !submitting);
+                    ShowChoice(1, Copy("m16.epilogue.choice.stele", zh), !submitting);
+                    ShowChoice(2, Copy("m16.epilogue.choice.workshop_door", zh), !submitting);
+                    if (!submitting) FocusFirstInteractable();
+                    break;
+
+                case M16Phase.Completed:
+                    heading.text = Copy("m16.epilogue.title.evening", zh);
+                    body.text = FormatCompletedBody(zh) + Copy("m16.epilogue.the_end", zh);
+                    ShowAdvance(Copy("m16.epilogue.choice.close", zh));
+                    FocusFirstInteractable();
+                    break;
+            }
+            if (pager != null)
+                pager.Sync();
+        }
+
+        // The last line follows where the player chose to stand, and whether
+        // Shen Li is still walking home with them.
+        private string FormatCompletedBody(bool zh)
+        {
+            bool shenLiStayed = session.ShenLiWillingToMeet &&
+                session.ClosingTone != M16RespectAgencyTone.PartedWaysWithClosure &&
+                session.ClosingTone != M16RespectAgencyTone.ShenLiDeclinedMeeting;
+            if (!shenLiStayed)
+                return Copy("m16.epilogue.completed.body", zh);
+            if (session.ClosingTone == M16RespectAgencyTone.NeutralMixedExperience)
+            {
+                switch (session.StandingSpot)
+                {
+                    case M16StandingSpot.PierSeaBreeze:
+                        return Copy("m16.epilogue.completed.together_dock", zh);
+                    case M16StandingSpot.MemorialSteleSunset:
+                        return Copy("m16.epilogue.completed.together_stele", zh);
+                    case M16StandingSpot.WorkshopDoorway:
+                        return Copy("m16.epilogue.completed.together_workshop", zh);
+                    default:
+                        return Copy("m16.epilogue.completed.together", zh);
+                }
+            }
+            switch (session.StandingSpot)
+            {
+                case M16StandingSpot.PierSeaBreeze:
+                    return Copy("m16.epilogue.completed.alone_dock", zh);
+                case M16StandingSpot.MemorialSteleSunset:
+                    return Copy("m16.epilogue.completed.alone_stele", zh);
+                case M16StandingSpot.WorkshopDoorway:
+                    return Copy("m16.epilogue.completed.alone_workshop", zh);
+                default:
+                    return Copy("m16.epilogue.completed.follow", zh);
+            }
+        }
+
+        // The walk itself: the harbor at first, then whichever place the
+        // player last walked to (only that place, so the pager does not
+        // replay the opening after every stop).
+        private string FormatAfternoonBody(bool zh)
+        {
+            switch (lastVisitedStop)
+            {
+                case M16WalkStops.WorkshopStop:
+                    if (session.ShenLiWillingToMeet &&
+                        session.ClosingTone != M16RespectAgencyTone.PartedWaysWithClosure)
+                    {
+                        return Copy("m16.epilogue.afternoon.workshop_open", zh);
+                    }
+                    if (session.ShenLiWillingToMeet)
+                    {
+                        return Copy("m16.epilogue.afternoon.workshop_busy", zh);
+                    }
+                    return Copy("m16.epilogue.afternoon.workshop_closed", zh);
+
+                case M16WalkStops.QiQueWarehouseStop:
+                    return Copy("m16.epilogue.afternoon.warehouse", zh);
+
+                case M16WalkStops.OulinDinnerTableStop:
+                    return Copy("m16.epilogue.afternoon.east_lane", zh);
+
+                case M16WalkStops.WestLaneAndHarborOfficeStop:
+                    return Copy("m16.epilogue.afternoon.west_lane", zh);
+
+                default:
+                    return Copy("m16.epilogue.afternoon.free", zh);
+            }
+        }
+
+        private string FormatDeskBody(M16DeliveredLettersFlags nextLetter, bool zh)
+        {
+            bool anyLetters = session.EligibleLetters != M16DeliveredLettersFlags.None;
+            string tail = !anyLetters
+                ? Copy("m16.epilogue.desk.no_letters", zh)
+                : nextLetter != M16DeliveredLettersFlags.None
+                    ? Copy("m16.epilogue.desk.unopened", zh)
+                    : Copy("m16.epilogue.desk.all_read", zh);
+
+            if (registerJustReviewed)
+            {
+                bool knowsLinSu = (session.EligibleLetters & M16DeliveredLettersFlags.RC01ChenYan) != 0;
+                string register = Copy("m16.epilogue.desk.register", zh) +
+                      (knowsLinSu ? Copy("m16.epilogue.desk.register_lin_su", zh) : string.Empty) +
+                      Copy("m16.epilogue.desk.register_next_time", zh);
+                return register + "\n" + tail;
+            }
+
+            if (!anyLetters)
+                return Copy("m16.epilogue.desk.back_empty", zh);
+
+            if (lastReadLetter != M16DeliveredLettersFlags.None)
+                return FormatDeliveredLetterBody(lastReadLetter, zh) + "\n" + tail;
+
+            return nextLetter != M16DeliveredLettersFlags.None
+                ? Copy("m16.epilogue.desk.back_mail", zh)
+                : tail;
+        }
+
+        private string FormatNextLetterButtonLabel(M16DeliveredLettersFlags nextLetter, bool zh)
+        {
+            switch (nextLetter)
+            {
+                case M16DeliveredLettersFlags.RC01ChenYan:
+                    switch (session.ChenYanLetterOutcome)
+                    {
+                        case RC01ChenYanOutcome.KeepMarkedDead:
+                            return Copy("m16.epilogue.letter_button.white_reed_parcel", zh);
+                        case RC01ChenYanOutcome.RestoreLivingName:
+                            return Copy("m16.epilogue.letter_button.chen_yan", zh);
+                        default:
+                            return Copy("m16.epilogue.letter_button.white_reed_news", zh);
+                    }
+                case M16DeliveredLettersFlags.RC02ZhengYuan:
+                    switch (session.BorrowedNameLetterResolution)
+                    {
+                        case RC02Resolution.AdoptAsShiLeng:
+                            return Copy("m16.epilogue.letter_button.shi_leng", zh);
+                        case RC02Resolution.ExposeImpostor:
+                            return Copy("m16.epilogue.letter_button.yi_lei", zh);
+                        case RC02Resolution.AllowByException:
+                            return Copy("m16.epilogue.letter_button.pass_receipt", zh);
+                        default:
+                            return Copy("m16.epilogue.letter_button.jingwan", zh);
+                    }
+                case M16DeliveredLettersFlags.RC05ThirdSquad:
+                    return Copy("m16.epilogue.letter_button.third_squad", zh);
+                case M16DeliveredLettersFlags.ST02RiverLanterns:
+                    return Copy("m16.epilogue.letter_button.two_lamps", zh);
+                default:
+                    return Copy("m16.epilogue.letter_button.all_read", zh);
+            }
+        }
+
+        private string FormatDeliveredLetterBody(M16DeliveredLettersFlags letter, bool zh)
+        {
+            switch (letter)
+            {
+                case M16DeliveredLettersFlags.RC01ChenYan:
+                    // The saved case records the choice, not new-name approval
+                    // or whether either household agreed to a later meeting.
+                    switch (session.ChenYanLetterOutcome)
+                    {
+                        case RC01ChenYanOutcome.RestoreLivingName:
+                            return Copy("m16.epilogue.letter.chen_yan", zh);
+                        case RC01ChenYanOutcome.KeepMarkedDead:
+                            return Copy("m16.epilogue.letter.white_reed_parcel", zh);
+                        case RC01ChenYanOutcome.IssueNewReturneeName:
+                            return Copy("m16.epilogue.letter.white_reed_register", zh);
+                        default:
+                            return Copy("m16.epilogue.letter.white_reed_unverified", zh);
+                    }
+                case M16DeliveredLettersFlags.RC02ZhengYuan:
+                    switch (session.BorrowedNameLetterResolution)
+                    {
+                        case RC02Resolution.AdoptAsShiLeng:
+                            return Copy("m16.epilogue.letter.shi_leng", zh);
+                        case RC02Resolution.ExposeImpostor:
+                            return Copy("m16.epilogue.letter.yi_lei", zh);
+                        case RC02Resolution.AllowByException:
+                            return Copy("m16.epilogue.letter.jingwan_envelope", zh);
+                        default:
+                            return Copy("m16.epilogue.letter.jingwan", zh);
+                    }
+                case M16DeliveredLettersFlags.RC05ThirdSquad:
+                    // RC05 records the chosen resolution, not a final census,
+                    // post-war location, or actual delivery of the M10 supplies.
+                    switch (session.ThirdSquadLetterResolution)
+                    {
+                        case RC05Resolution.CivilianPardon:
+                            return Copy("m16.epilogue.letter.third_squad_pardon", zh);
+                        case RC05Resolution.EnlistUnderLuJun:
+                            return Copy("m16.epilogue.letter.third_squad_hao_lie", zh);
+                        case RC05Resolution.ContinueSmuggling:
+                            return Copy("m16.epilogue.letter.third_squad_mountains", zh);
+                        default:
+                            return Copy("m16.epilogue.letter.third_squad_later", zh);
+                    }
+                case M16DeliveredLettersFlags.ST02RiverLanterns:
+                    switch (session.LanternLetterBidMode)
+                    {
+                        case ST02BidMode.IndependentWithSubcontract:
+                            return Copy("m16.epilogue.letter.two_lamps_two", zh);
+                        case ST02BidMode.JointBidWithWrittenTerms:
+                            return Copy("m16.epilogue.letter.two_lamps_xie_wen", zh);
+                        default:
+                            return Copy("m16.epilogue.letter.two_lamps", zh);
+                    }
+                default:
+                    return string.Empty;
+            }
+        }
+
+        private string FormatSteleReadback(bool zh)
+        {
+            switch (session.SteleInscription)
+            {
+                case M15SteleInscription.CarveConsentedVerifiedNames:
+                    return Copy("m16.epilogue.stele.carved", zh);
+                case M15SteleInscription.AddReturnedAliveLine:
+                    return Copy("m16.epilogue.stele.alive_line", zh);
+                case M15SteleInscription.LeaveBlank:
+                    return Copy("m16.epilogue.stele.blank", zh);
+                default:
+                    return string.Empty;
+            }
+        }
+
+        // The last evening. Shen Li speaks only if she is willing to meet;
+        // what she says follows how the player treated other people's choices.
+        private string FormatClosingBody(bool zh)
+        {
+            string opening = Copy("m16.epilogue.closing.opening", zh);
+            opening += FormatSteleReadback(zh);
+            opening += Copy("m16.epilogue.closing.stood", zh);
+            string arrives = Copy("m16.epilogue.closing.arrives", zh);
+            switch (session.ClosingTone)
+            {
+                case M16RespectAgencyTone.RespectedOthersChoices:
+                    return opening + arrives + Copy("m16.epilogue.closing.respected", zh);
+                case M16RespectAgencyTone.DecidedForOthersOften:
+                    return opening + arrives + Copy("m16.epilogue.closing.decided", zh);
+                case M16RespectAgencyTone.PartedWaysWithClosure:
+                    return opening + Copy("m16.epilogue.closing.parted", zh);
+                case M16RespectAgencyTone.NeutralMixedExperience:
+                    return opening + arrives + Copy("m16.epilogue.closing.neutral", zh);
+                default:
+                    return opening + Copy("m16.epilogue.closing.alone", zh);
+            }
+        }
+
+        private int CountUnreadDeliveredLetters()
+        {
+            int count = 0;
+            M16DeliveredLettersFlags unread = session.EligibleLetters & ~session.LettersRead;
+            // Count only the actual messages this desk can open, never infer
+            // any from an unfinished story or unknown save capability bit.
+            foreach (M16DeliveredLettersFlags letter in LetterOrder)
+                if ((unread & letter) != 0)
+                    count++;
+            return count;
+        }
+
+        private M16DeliveredLettersFlags FindNextUnreadLetter()
+        {
+            for (int i = 0; i < LetterOrder.Length; i++)
+            {
+                M16DeliveredLettersFlags candidate = LetterOrder[i];
+                if ((session.EligibleLetters & candidate) != 0 &&
+                    (session.LettersRead & candidate) == 0)
+                    return candidate;
+            }
+            return M16DeliveredLettersFlags.None;
+        }
+
+        // M9: copy lives in tools/localization/strings/m16_epilogue.json and the saved
+        // "Rpg UI" tables. Callers pass the language so tests can read either one.
+        private static string Copy(string key, bool chinese) =>
+            RpgUiLocalization.Get(key, chinese ? RpgUiLocalization.Chinese : RpgUiLocalization.English);
+
+        private void ShowChoice(int index, string text, bool interactable = true)
+        {
+            choiceLabels[index].text = text;
+            choiceButtons[index].gameObject.SetActive(true);
+            choiceButtons[index].interactable = interactable;
+        }
+
+        private void ShowAdvance(string text)
+        {
+            advanceLabel.text = text;
+            advanceButton.gameObject.SetActive(true);
+            advanceButton.interactable = true;
+        }
+
+        // Read on before choosing: while the body has another page, the
+        // pager's next control keeps keyboard/pad focus.
+        private Button ReadingFocus(Button choice)
+        {
+            if (pager == null)
+                return choice;
+            pager.Sync();
+            return pager.IsReading && pager.NextButton != null &&
+                pager.NextButton.gameObject.activeInHierarchy ? pager.NextButton : choice;
+        }
+
+        private void FocusFirstInteractable()
+        {
+            for (int i = 0; i < choiceButtons.Length; i++)
+            {
+                if (choiceButtons[i].IsActive() && choiceButtons[i].IsInteractable())
+                {
+                    RpgInputAdapter.KeepDialogFocus(canvasObject.transform, ReadingFocus(choiceButtons[i]));
+                    return;
+                }
+            }
+            if (advanceButton.IsActive() && advanceButton.IsInteractable())
+                RpgInputAdapter.KeepDialogFocus(canvasObject.transform, ReadingFocus(advanceButton));
+        }
+
+        private void HandleAdvanceClick()
+        {
+            if (disposed || IsDestroyedExternally() || !canvas.isActiveAndEnabled || !advanceButton.IsActive() ||
+                !advanceButton.IsInteractable())
+                return;
+
+            if (session.Phase == M16Phase.AfternoonWalk && session.TryProceedToDesk())
+                Refresh();
+            else if (session.Phase == M16Phase.DeskLettersAndRegister && session.TryStepOutsideForEvening())
+                Refresh();
+            else if (session.Phase == M16Phase.Completed)
+            {
+                if (Application.isPlaying)
+                {
+                    if (pager != null && pager.IsReading)
+                    {
+                        pager.Continue();
+                        endingShownAt = Time.unscaledTime;
+                        return;
+                    }
+                    if (Time.unscaledTime - endingShownAt < EndingDismissGraceSeconds)
+                        return;
+                }
+                if (onEndingDismissed != null)
+                    onEndingDismissed(this);
+                else
+                    Dispose();
+            }
+        }
+
+        private void HandleChoiceClick(int index)
+        {
+            if (disposed || IsDestroyedExternally() || !canvas.isActiveAndEnabled ||
+                index < 0 || index >= choiceButtons.Length)
+                return;
+            if (!choiceButtons[index].IsActive() || !choiceButtons[index].IsInteractable())
+                return;
+
+            switch (session.Phase)
+            {
+                case M16Phase.AfternoonWalk:
+                    if (index == 0 && session.TryVisitStop(M16WalkStops.WorkshopStop))
+                    {
+                        lastVisitedStop = M16WalkStops.WorkshopStop;
+                        Refresh();
+                    }
+                    else if (index == 1 && session.TryVisitStop(M16WalkStops.QiQueWarehouseStop))
+                    {
+                        lastVisitedStop = M16WalkStops.QiQueWarehouseStop;
+                        Refresh();
+                    }
+                    else if (index == 2)
+                    {
+                        M16WalkStops stop = (session.StopsVisited & M16WalkStops.OulinDinnerTableStop) == 0
+                            ? M16WalkStops.OulinDinnerTableStop
+                            : M16WalkStops.WestLaneAndHarborOfficeStop;
+                        if (session.TryVisitStop(stop))
+                        {
+                            lastVisitedStop = stop;
+                            Refresh();
+                        }
+                    }
+                    break;
+
+                case M16Phase.DeskLettersAndRegister:
+                    if (index == 0)
+                    {
+                        M16DeliveredLettersFlags next = FindNextUnreadLetter();
+                        if (next != M16DeliveredLettersFlags.None && session.TryReadLetter(next))
+                        {
+                            lastReadLetter = next;
+                            registerJustReviewed = false;
+                            Refresh();
+                        }
+                    }
+                    else if (index == 1 && session.TryReviewRegisterNotes())
+                    {
+                        registerJustReviewed = true;
+                        Refresh();
+                    }
+                    break;
+
+                case M16Phase.FinalStandingAndFadeOut:
+                    if (submitting) return;
+                    var spot = (M16StandingSpot)(index + 1);
+                    submitting = true;
+                    Refresh();
+                    try
+                    {
+                        onStandingSpotSubmitted?.Invoke(spot);
+                        if (session.IsCompleted)
+                        {
+                            onStandingSpotSubmitted = null;
+                            endingShownAt = Time.unscaledTime;
+                        }
+                    }
+                    finally
+                    {
+                        submitting = false;
+                        if (!disposed) Refresh();
+                    }
+                    break;
+            }
+        }
+
+        private void HandlePageTurned()
+        {
+            if (!disposed && session.Phase == M16Phase.Completed)
+                endingShownAt = Time.unscaledTime;
+        }
+
+        private bool IsDestroyedExternally()
+        {
+            if (!CanvasDestroyed()) return false;
+            Dispose();
+            return true;
+        }
+
+        private bool CanvasDestroyed()
+        {
+            if (canvasObject == null || canvas == null || panel == null || heading == null || body == null ||
+                advanceButton == null || advanceLabel == null)
+                return true;
+            for (int i = 0; i < choiceButtons.Length; i++)
+            {
+                if (choiceButtons[i] == null || choiceLabels[i] == null)
+                    return true;
+            }
+            return false;
+        }
+
+        public void Dispose()
+        {
+            if (disposed) return;
+            disposed = true;
+            onStandingSpotSubmitted = null;
+            onEndingDismissed = null;
+            if (pager != null)
+                pager.PageTurned -= HandlePageTurned;
+            RpgUiLocalization.Changed -= Refresh;
+            if (advanceButton != null)
+                advanceButton.onClick.RemoveAllListeners();
+            for (int i = 0; i < choiceButtons.Length; i++)
+            {
+                if (choiceButtons[i] != null)
+                    choiceButtons[i].onClick.RemoveAllListeners();
+            }
+            RpgUiTheme.SafeDestroyCanvas(canvasObject);
+        }
+    }
+}

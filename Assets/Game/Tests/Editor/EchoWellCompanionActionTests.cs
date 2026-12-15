@@ -1,0 +1,606 @@
+using System.Collections;
+using System.Linq;
+using GamingIsLove.Makinom;
+using GamingIsLove.ORKFramework;
+using NUnit.Framework;
+using Rpg.Runtime;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+using UnityEngine.TestTools;
+using UnityEngine.UI;
+
+namespace Rpg.Tests.Editor
+{
+    public sealed class EchoWellCompanionActionTests
+    {
+        [Test]
+        public void BeastHitRecoilUsesOnlyRealOrkDamageAndPreservesSixteenPixelSprite()
+        {
+            var damage = typeof(EchoWellView).GetMethod("HasRealOrkBeastDamage",
+                System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static);
+            Assert.That(damage, Is.Not.Null);
+
+            bool TookDamage(float? prior, float current) =>
+                (bool)damage.Invoke(null, new object[] { prior, current });
+            Assert.That(TookDamage(null, 10f), Is.False,
+                "First ORK HP observation cannot invent an injury.");
+            Assert.That(TookDamage(10f, 10f), Is.False);
+            Assert.That(TookDamage(10f, 12f), Is.False,
+                "Healing is not an attack.");
+            Assert.That(TookDamage(10f, 9.9995f), Is.False,
+                "A tiny HP roundoff cannot trigger a second hit.");
+            Assert.That(TookDamage(10f, 8f), Is.True,
+                "A real ORK HP decrease must show the new hit frame.");
+            Assert.That(TookDamage(10f, float.NaN), Is.False);
+            Assert.That(TookDamage(10f, float.PositiveInfinity), Is.False);
+
+            var art = RpgPixelArtManifest.LoadDefault();
+            Assert.That(art, Is.Not.Null);
+            AssertImportedSprite(art.SoundBorrowingBeastIdle, "sound_borrowing_beast_idle",
+                "return_characters_sheet", 16, 24);
+            AssertImportedSprite(art.EchoWellBeastRecoil, "sound_borrowing_beast_recoil",
+                "echo_well_rescue_action_frames", 16, 24);
+            Assert.That(art.EchoWellBeastRecoil, Is.Not.SameAs(art.SoundBorrowingBeastIdle));
+        }
+
+        [Test]
+        public void EchoWellPlankStatesUseImportedPixelSpritesWithEqualFootprints()
+        {
+            var art = RpgPixelArtManifest.LoadDefault();
+            Assert.That(art, Is.Not.Null);
+            AssertImportedSprite(art.EchoWellUpperPlank, "echo_well_upper_load_bearing_plank",
+                "echo_well_trial_crossings", 26, 6);
+            AssertImportedSprite(art.EchoWellWeakPlank, "echo_well_weak_plank_intact",
+                "echo_well_trial_crossings", 26, 6);
+            AssertImportedSprite(art.EchoWellBrokenPlank, "echo_well_weak_plank_broken",
+                "echo_well_trial_crossings", 26, 6);
+            Assert.That(art.EchoWellBrokenPlank, Is.Not.SameAs(art.EchoWellWeakPlank));
+        }
+
+        private static void AssertImportedSprite(Sprite sprite, string spriteName, string sheet,
+            int width, int height)
+        {
+            Assert.That(sprite, Is.Not.Null);
+            Assert.That(sprite.name, Is.EqualTo(spriteName));
+            Assert.That(sprite.rect.size, Is.EqualTo(new Vector2(width, height)));
+            Assert.That(sprite.pixelsPerUnit, Is.EqualTo(16f));
+            string path = UnityEditor.AssetDatabase.GetAssetPath(sprite);
+            Assert.That(path, Does.StartWith("Assets/Game/Art/").And.EndWith("/" + sheet + ".png"));
+            var importer = UnityEditor.AssetImporter.GetAtPath(path) as UnityEditor.TextureImporter;
+            Assert.That(importer, Is.Not.Null);
+            Assert.That(importer.filterMode, Is.EqualTo(FilterMode.Point));
+            Assert.That(importer.mipmapEnabled, Is.False);
+            Assert.That(importer.alphaIsTransparency, Is.True);
+            Assert.That(importer.textureCompression,
+                Is.EqualTo(UnityEditor.TextureImporterCompression.Uncompressed));
+        }
+
+        [Test]
+        public void OrkBattleReadoutMustNotMislabelAnActiveNonAttackChooserAsPending()
+        {
+            // ORK may offer Guard, Gate or its independent step even when the
+            // base Attack target is not currently usable. That is still a
+            // real active chooser, not a loading/pending battle menu.
+            Assert.That(EchoWellOrkParty.IsBattleChooserPending(0, false, 4f), Is.False);
+            Assert.That(EchoWellOrkParty.IsBattleChooserPending(1, false, 4f), Is.False);
+            Assert.That(EchoWellOrkParty.IsBattleChooserPending(2, false, 1f), Is.False);
+            Assert.That(EchoWellOrkParty.IsBattleChooserPending(-1, false, 4f), Is.True,
+                "Only an unresolved living-beast turn should show the waiting caption.");
+            Assert.That(EchoWellOrkParty.IsBattleChooserPending(-1, true, 0f), Is.False);
+            Assert.That(EchoWellOrkParty.IsBattleChooserPending(-1, false, 0f), Is.False,
+                "An already-depleted beast must not leave a false pending command.");
+            // ORK may disable a combatant's scene actor while its managed
+            // chooser index is still being cleared. The UGUI must never
+            // enable Attack/Guard/Gate/Move for a retired world actor.
+            var actor = new GameObject("retired ORK chooser scene actor");
+            try
+            {
+                var roster = new[] { actor };
+                Assert.That(EchoWellTrial.ResolveBattleActor(roster, 0),
+                    Is.SameAs(actor.transform));
+                actor.SetActive(false);
+                Assert.That(EchoWellTrial.ResolveBattleActor(roster, 0), Is.Null,
+                    "A disabled combatant must not advertise a live battle chooser.");
+                actor.SetActive(true);
+                Assert.That(EchoWellTrial.ResolveBattleActor(roster, 0),
+                    Is.SameAs(actor.transform),
+                    "A re-enabled real actor must be eligible for normal UGUI focus.");
+            }
+            finally
+            {
+                Object.DestroyImmediate(actor);
+            }
+
+            // Disabled ORK scene actors must be rejected BEFORE the battle
+            // owner or any turn is created, including the visual-only beast.
+            // A roster of managed Combatants can remain valid after its
+            // actual scene actors are deactivated.
+            var leader = new GameObject("battle entry leader");
+            var second = new GameObject("battle entry second rescuer");
+            var third = new GameObject("battle entry third rescuer");
+            var beast = new GameObject("battle entry beast");
+            var parent = new GameObject("inactive battle entry parent");
+            try
+            {
+                var livingRoster = new[] { leader, second, third };
+                Assert.That(EchoWellOrkParty.HasLiveEncounterActors(livingRoster, beast),
+                    Is.True);
+                beast.SetActive(false);
+                Assert.That(EchoWellOrkParty.HasLiveEncounterActors(livingRoster, beast),
+                    Is.False, "A retired beast cannot start an invisible battle.");
+                beast.SetActive(true);
+                second.transform.SetParent(parent.transform);
+                parent.SetActive(false);
+                Assert.That(EchoWellOrkParty.HasLiveEncounterActors(livingRoster, beast),
+                    Is.False, "A rescuer under an inactive parent cannot enter a turn.");
+                parent.SetActive(true);
+                Assert.That(EchoWellOrkParty.HasLiveEncounterActors(livingRoster, beast),
+                    Is.True, "Restoring the scene actor should restore eligibility.");
+                Assert.That(EchoWellOrkParty.HasLiveEncounterActors(
+                    new GameObject[] { leader, null, third }, beast), Is.False);
+                Assert.That(EchoWellOrkParty.HasLiveEncounterActors(
+                    new[] { leader, second }, beast), Is.False);
+                Assert.That(EchoWellOrkParty.HasLiveEncounterActors(null, beast), Is.False);
+            }
+            finally
+            {
+                Object.DestroyImmediate(leader);
+                Object.DestroyImmediate(second);
+                Object.DestroyImmediate(third);
+                Object.DestroyImmediate(beast);
+                Object.DestroyImmediate(parent);
+            }
+        }
+
+        [Test]
+        public void MovedSideBellCanBePlacedAtItsVisibleWorldStand()
+        {
+            var root = new GameObject("translated and rotated bell stand");
+            try
+            {
+                root.transform.position = new Vector3(7f, -5f, 0f);
+                root.transform.rotation = Quaternion.Euler(0f, 0f, 90f);
+                var mechanism = root.AddComponent<TrialMechanismInteractable>();
+                Vector2 visibleStand = root.transform.TransformPoint(
+                    EchoWellTrial.SideBellStand);
+                Assert.That(Vector2.Distance(
+                    mechanism.SideBellStandWorldPosition, visibleStand),
+                    Is.LessThan(0.0001f));
+                Assert.That(mechanism.TryFindBellStand(visibleStand, out Vector2 placed),
+                    Is.True, "A player standing at the visible side bell must be able to place it.");
+                Assert.That(Vector2.Distance(placed, visibleStand), Is.LessThan(0.0001f),
+                    "The one physical bell must land on the rendered stand.");
+                Assert.That(mechanism.TryFindBellStand(
+                    visibleStand + Vector2.up * 0.73f, out _), Is.False,
+                    "A distant placement must not snap to the side stand.");
+                Assert.That(mechanism.TryFindBellStand(
+                    EchoWellTrial.SideBellStand, out _), Is.False,
+                    "The former world-origin stand must not accept a phantom placement.");
+            }
+            finally
+            {
+                Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
+        public void LowerPlankExplorationKnockbackMustNotOverrideAnOrkStep()
+        {
+            // The weak plank is a real exploration hazard after the gate opens.
+            // In ORK's turn-based battle, the live combatant's accepted step
+            // belongs to ORK and may not be overwritten by scene LateUpdate.
+            Vector2 board = EchoWellTrial.LowerBoardPosition;
+            Assert.That(EchoWellTrial.ShouldRecoverFromLowerPlank(
+                false, true, board), Is.True,
+                "A rescuer standing on the open-gate weak plank must be pushed back.");
+            Assert.That(EchoWellTrial.ShouldRecoverFromLowerPlank(
+                false, true, board + Vector2.right * 0.47f), Is.True,
+                "The dangerous exploration footprint includes its near edge.");
+            Assert.That(EchoWellTrial.ShouldRecoverFromLowerPlank(
+                false, true, board + Vector2.right * 0.50f), Is.False,
+                "A rescuer outside the weak plank footprint must not be relocated.");
+            Assert.That(EchoWellTrial.ShouldRecoverFromLowerPlank(
+                false, false, board), Is.False,
+                "A closed gate must not trigger an unreachable exploration hazard.");
+            Assert.That(EchoWellTrial.ShouldRecoverFromLowerPlank(
+                true, false, board), Is.False);
+            Assert.That(EchoWellTrial.ShouldRecoverFromLowerPlank(
+                true, true, board), Is.False,
+                "Opening the gate during battle must not undo ORK-owned movement.");
+        }
+
+        [Test]
+        public void OrkStepMustKeepWholeCombatantInsideSavedBattleBounds()
+        {
+            // The previous centre-only check allowed a character's 2D
+            // footprint to hang over a boundary despite a legal centre.
+            // These examples cover leader/companion radii on both axes.
+            Assert.That(EchoWellOrkParty.FitsBattleStepInArena(
+                new Vector2(6.5f, 0f), 0.125f), Is.True);
+            Assert.That(EchoWellOrkParty.FitsBattleStepInArena(
+                new Vector2(6.6f, 0f), 0.125f), Is.False,
+                "A companion near the east edge cannot walk its pixels outside the arena.");
+            Assert.That(EchoWellOrkParty.FitsBattleStepInArena(
+                new Vector2(-6.55f, 0f), 0.30f), Is.False,
+                "The real leader collider must fit inside the west edge.");
+            Assert.That(EchoWellOrkParty.FitsBattleStepInArena(
+                new Vector2(0f, 2.65f), 0.125f), Is.True);
+            Assert.That(EchoWellOrkParty.FitsBattleStepInArena(
+                new Vector2(0f, 2.74f), 0.125f), Is.False,
+                "A northbound step must reject a character whose centre is inside " +
+                "but whose collider crosses the upper edge.");
+            Assert.That(EchoWellOrkParty.FitsBattleStepInArena(
+                new Vector2(0f, -2.70f), 0.30f), Is.False,
+                "Scaled and leader-sized colliders need real southern clearance.");
+            Assert.That(EchoWellOrkParty.FitsBattleStepInArena(
+                Vector2.zero, 0.30f), Is.True);
+
+            // A retired, disabled ORK scene actor has no active collider or
+            // movement authority. It must not invisibly block a current
+            // rescuer's otherwise legal step in the live roster.
+            var motorRoot = new GameObject("EchoWell step occupancy regression");
+            var moving = new GameObject("active rescuer");
+            var retired = new GameObject("retired rescuer");
+            var beast = new GameObject("retired beast");
+            try
+            {
+                var motor = motorRoot.AddComponent<PartyMovement2D>();
+                moving.transform.position = new Vector3(-5f, -2f, 0f);
+                retired.transform.position = new Vector3(-4.5f, -2f, 0f);
+                beast.transform.position = new Vector3(-4.5f, -2f, 0f);
+                var team = new[] { moving, retired };
+
+                // First prove these exact positions DO block when active.
+                Assert.That(motor.TryStepDestination(moving, Vector2.right,
+                    team, null, 0.5f, out _), Is.False);
+                retired.SetActive(false);
+                Assert.That(motor.TryStepDestination(moving, Vector2.right,
+                    team, null, 0.5f, out Vector2 clearStep), Is.True,
+                    "A disabled ORK companion must not retain an invisible block.");
+                Assert.That(clearStep, Is.EqualTo(new Vector2(-4.5f, -2f)));
+
+                Assert.That(motor.TryStepDestination(moving, Vector2.right,
+                    new[] { moving }, beast, 0.5f, out _), Is.False);
+                beast.SetActive(false);
+                Assert.That(motor.TryStepDestination(moving, Vector2.right,
+                    new[] { moving }, beast, 0.5f, out _), Is.True,
+                    "A retired beast must not block a post-encounter step.");
+
+                // A trigger is ignored by the solid-world CircleCast, yet a
+                // live ORK actor still occupies space. Its rendered pivot may
+                // be off the lane while its offset collision footprint is not.
+                retired.SetActive(true);
+                retired.transform.position = new Vector2(-4.5f, -1.2f);
+                var offsetFootprint = retired.AddComponent<CircleCollider2D>();
+                offsetFootprint.isTrigger = true;
+                offsetFootprint.radius = 0.24f;
+                offsetFootprint.offset = new Vector2(0f, -0.5f);
+                Physics2D.SyncTransforms();
+                Assert.That(motor.TryStepDestination(moving, Vector2.right,
+                    team, null, 0.5f, out _), Is.False,
+                    "An offset trigger footprint must block overlapping a live companion.");
+                offsetFootprint.offset = new Vector2(0f, 0.4f);
+                Physics2D.SyncTransforms();
+                Assert.That(motor.TryStepDestination(moving, Vector2.right,
+                    team, null, 0.5f, out _), Is.True,
+                    "Moving the occupied footprint away must reopen the legal step.");
+
+                retired.SetActive(false);
+                beast.SetActive(true);
+                beast.transform.position = new Vector2(-4.5f, -1.2f);
+                var beastFootprint = beast.AddComponent<CircleCollider2D>();
+                beastFootprint.isTrigger = true;
+                beastFootprint.radius = 0.24f;
+                beastFootprint.offset = new Vector2(0f, -0.5f);
+                Physics2D.SyncTransforms();
+                Assert.That(motor.TryStepDestination(moving, Vector2.right,
+                    new[] { moving }, beast, 0.5f, out _), Is.False,
+                    "A living beast's offset trigger body cannot be stepped through.");
+                beast.SetActive(false);
+                moving.SetActive(false);
+                Assert.That(motor.TryStepDestination(moving, Vector2.right,
+                    team, beast, 0.5f, out _), Is.False,
+                    "A disabled rescuer cannot be allowed to move on a stale chooser.");
+
+                // ORK may move a Rigidbody2D first and its sprite Transform
+                // may not be sampled until a subsequent frame. Next-step
+                // eligibility must start at the actual physics position.
+                moving.SetActive(true);
+                var movingBody = moving.AddComponent<Rigidbody2D>();
+                movingBody.gravityScale = 0f;
+                movingBody.bodyType = RigidbodyType2D.Kinematic;
+                movingBody.position = new Vector2(-3f, -2f);
+                Assert.That(motor.TryStepDestination(moving, Vector2.right,
+                    new[] { moving }, null, 0.5f, out Vector2 physicsStep), Is.True,
+                    "A live ORK actor must be allowed to step after a Rigidbody relocation.");
+                Assert.That(physicsStep, Is.EqualTo(new Vector2(-2.5f, -2f)),
+                    "A valid step must originate from Rigidbody2D.position, not stale rendered coordinates.");
+            }
+            finally
+            {
+                Object.DestroyImmediate(beast);
+                Object.DestroyImmediate(retired);
+                Object.DestroyImmediate(moving);
+                Object.DestroyImmediate(motorRoot);
+            }
+        }
+        [UnityTest]
+        public IEnumerator OrkAcceptedCompanionAttackChangesOnlyItsPixelPose()
+        {
+            EditorSceneManager.OpenScene("Assets/Game/Scenes/Bootstrap.unity", OpenSceneMode.Single);
+            yield return new EnterPlayMode(expectDomainReload: true);
+            yield return RunLiveCompanionAttack();
+            yield return new ExitPlayMode();
+        }
+
+        private static IEnumerator RunLiveCompanionAttack()
+        {
+            float deadline = Time.realtimeSinceStartup + 30f;
+            while ((!Maki.Initialized || !ORK.Initialized) &&
+                   Time.realtimeSinceStartup < deadline)
+                yield return null;
+            Assert.That(Maki.Initialized && ORK.Initialized, Is.True);
+            var entry = Object.FindFirstObjectByType<RpgTitleEntrance>();
+            Assert.That(entry, Is.Not.Null);
+            var load = entry.OpenTrial();
+            Assert.That(load, Is.Not.Null);
+            while (!load.isDone)
+                yield return null;
+
+            EchoWellTrial trial = null;
+            EchoWellOrkParty party = null;
+            deadline = Time.realtimeSinceStartup + 20f;
+            while (Time.realtimeSinceStartup < deadline)
+            {
+                trial = Object.FindFirstObjectByType<EchoWellTrial>();
+                party = Object.FindFirstObjectByType<EchoWellOrkParty>();
+                if (trial != null && party != null && trial.IsReady && party.IsReady)
+                    break;
+                yield return null;
+            }
+            Assert.That(trial != null && party != null && trial.IsReady && party.IsReady,
+                Is.True, "Companion attack must use real saved ORK combatants.");
+            // The scene actor list can retire a follower during teardown
+            // while ORK still owns the battle roster. One missing visual
+            // must not make the regular world update throw or stop the trial.
+            var flags = System.Reflection.BindingFlags.Instance |
+                System.Reflection.BindingFlags.NonPublic;
+            var actorField = typeof(EchoWellOrkParty).GetField("actors", flags);
+            Assert.That(actorField, Is.Not.Null);
+            var actorRoster = (IList)actorField.GetValue(party);
+            GameObject savedFollower = (GameObject)actorRoster[1];
+            Assert.That(savedFollower, Is.Not.Null);
+            try
+            {
+                actorRoster[1] = null;
+                yield return null;
+                Assert.That(party.IsReady, Is.True,
+                    "Losing one scene visual must not tear down the ORK party.");
+            }
+            finally
+            {
+                actorRoster[1] = savedFollower;
+            }
+
+            // A chooser can change while a delayed UGUI view refreshes.
+            // Stale actor indices and a missing gate predicate must be
+            // harmless, not tear down the live ORK party with IndexOutOfRange.
+            Assert.That(party.CanGuard(-1), Is.False);
+            Assert.That(party.CanGuard(party.Members.Count), Is.False);
+            Assert.That(party.CanOperateGate(-1, _ => true), Is.False);
+            Assert.That(party.CanOperateGate(party.Members.Count, _ => true), Is.False);
+            Assert.That(party.CanOperateGate(0, null), Is.False);
+            trial.ReadInput = false;
+            var body = party.Leader.GetComponent<Rigidbody2D>();
+            body.linearVelocity = Vector2.zero;
+            body.position = new Vector2(-0.55f, 0f);
+            Physics2D.SyncTransforms();
+            Assert.That(trial.CanEngageBeast, Is.True);
+            var encounterStartedField = typeof(EchoWellTrial).GetField(
+                "combatStartedInThisScene", flags);
+            Assert.That(encounterStartedField, Is.Not.Null);
+            // A defeated ORK encounter cannot simply start again in the
+            // same scene: Retry must reload its saved battle components.
+            encounterStartedField.SetValue(trial, true);
+            Assert.That(trial.CanEngageBeast, Is.False,
+                "A retired ORK battle owner cannot offer a second gate encounter.");
+            // After an encounter fails the gate is intentionally disabled
+            // until a fresh scene. The player must be told where to retry,
+            // not shown the usual bell-search hint at the unusable gate.
+            yield return null;
+            var trialHint = GameObject.Find("EchoWell trial hint")?.GetComponent<Text>();
+            Assert.That(trialHint, Is.Not.Null);
+            Assert.That(trialHint.text, Is.EqualTo(
+                RpgUiLocalization.Get("hint.return_to_reset")),
+                "A spent ORK encounter must direct the player toward the real Retry point.");
+            encounterStartedField.SetValue(trial, false);
+            Assert.That(trial.CanEngageBeast, Is.True,
+                "A fresh scene must still offer its first genuine ORK battle.");
+            trial.ApplyInput(Vector2.zero, false, false, false, false, true);
+            Assert.That(trial.DirectCombatStarted, Is.True,
+                "The saved world gate must enter a real ORK encounter.");
+            Assert.That(trial.ActionMenuOpen, Is.False);
+            trial.SetActionMenuOpen(true);
+            Assert.That(trial.ActionMenuOpen, Is.False,
+                "A late exploration menu callback cannot steal live ORK battle focus.");
+
+            var button = GameObject.Find("EchoWell Attack button")?.GetComponent<Button>();
+            Assert.That(button, Is.Not.Null);
+            deadline = Time.realtimeSinceStartup + 10f;
+            while (party.ReadyBaseAttackerIndex < 0 &&
+                   Time.realtimeSinceStartup < deadline)
+                yield return null;
+            Assert.That(party.ReadyBaseAttackerIndex, Is.GreaterThanOrEqualTo(0),
+                "Live ORK must offer an actual player turn.");
+            int choosing = party.ChoosingRescuerIndex;
+            Assert.That(choosing, Is.InRange(0, 2));
+            // Simulate a delayed view-only ORK callback with a retired
+            // scene actor. The managed ORK roster stays intact. Neither
+            // primary commands nor the optional step may become clickable.
+            var viewField = typeof(TrialFlowController).GetField("view", flags);
+            Assert.That(viewField, Is.Not.Null);
+            var liveView = (EchoWellView)viewField.GetValue(trial);
+            Assert.That(liveView, Is.Not.Null);
+            var retiredCallbackActor = new GameObject("retired scene actor callback");
+            try
+            {
+                retiredCallbackActor.SetActive(false);
+                liveView.SetBattleChoices(choosing, retiredCallbackActor.transform,
+                    true, true, true, false);
+                liveView.SetBattleMoveChoices(choosing, retiredCallbackActor.transform,
+                    true, true, true, true);
+                foreach (string actionName in new[]
+                {
+                    "EchoWell Attack button", "EchoWell Guard button",
+                    "EchoWell Battle Gate button", "EchoWell Move button"
+                })
+                {
+                    var staleCommand = GameObject.Find(actionName)?.GetComponent<Button>();
+                    Assert.That(staleCommand, Is.Not.Null);
+                    Assert.That(staleCommand.interactable, Is.False,
+                        "A disabled scene actor must not expose " + actionName + ".");
+                }
+                var staleChevron = GameObject.Find("EchoWell ORK current rescuer")
+                    ?.GetComponent<SpriteRenderer>();
+                Assert.That(staleChevron, Is.Not.Null);
+                Assert.That(staleChevron.enabled, Is.False,
+                    "A retired actor must not retain the active ORK chevron.");
+            }
+            finally
+            {
+                Object.Destroy(retiredCallbackActor);
+            }
+            yield return null;
+            Assert.That(party.ChoosingRescuerIndex, Is.EqualTo(choosing),
+                "Rejecting a stale view callback cannot spend or change the ORK turn.");
+            Assert.That(button.interactable, Is.True,
+                "The actual living actor must regain its legal ORK attack command.");
+            // A delayed UGUI refresh can still ask about yesterday's ORK
+            // chooser after a different rescuer receives the live turn.
+            // Never offer Guard or Gate to that stale actor index.
+            int offTurnRescuer = (choosing + 1) % party.Members.Count;
+            Assert.That(party.CanGuard(offTurnRescuer), Is.False,
+                "Guard must not be offered to a non-choosing ORK rescuer.");
+            Assert.That(party.CanOperateGate(offTurnRescuer, _ => true), Is.False,
+                "Gate must not be offered to a non-choosing ORK rescuer.");
+            Assert.That(party.TryOperateGate(_ => true, null), Is.False,
+                "A missing gate callback must not enqueue an ORK action or consume the turn.");
+            Assert.That(party.ChoosingRescuerIndex, Is.EqualTo(choosing));
+            Assert.That(party.ReadyBaseAttackerIndex, Is.EqualTo(choosing),
+                "Rejecting the invalid gate must leave the real ORK primary action available.");
+            var memberField = typeof(EchoWellOrkParty).GetField("members", flags);
+            Assert.That(memberField, Is.Not.Null);
+            var memberRoster = (IList)memberField.GetValue(party);
+            object savedMember = memberRoster[choosing];
+            GameObject savedActor = (GameObject)actorRoster[choosing];
+            try
+            {
+                memberRoster[choosing] = null;
+                Assert.That(party.ChoosingRescuerIndex, Is.EqualTo(-1),
+                    "A retired ORK roster entry must never be selected.");
+                string retiredReadout = party.BuildBattleReadout();
+                Assert.That(retiredReadout, Is.Not.Empty,
+                    "Other live combatants and the beast must remain visible.");
+                Assert.That(retiredReadout, Does.Not.Contain(
+                    RpgUiLocalization.Get("battle.rescuer") + " " + (choosing + 1) + "  "),
+                    "A retired ORK member must disappear from the readout without throwing.");
+            }
+            finally
+            {
+                memberRoster[choosing] = savedMember;
+            }
+            try
+            {
+                actorRoster[choosing] = null;
+                Assert.That(party.ChoosingRescuerIndex, Is.EqualTo(-1),
+                    "A vanished Unity scene actor cannot retain an ORK chooser.");
+                Assert.That(party.CanGuard(choosing), Is.False,
+                    "An orphaned ORK chooser must not offer Guard.");
+                Assert.That(party.BuildBattleReadout(), Does.Not.Contain(
+                    RpgUiLocalization.Get("battle.rescuer") + " " + (choosing + 1) + "  "),
+                    "The HUD must not show a combatant whose Unity actor has vanished.");
+            }
+            finally
+            {
+                actorRoster[choosing] = savedActor;
+            }
+            Assert.That(party.ChoosingRescuerIndex, Is.EqualTo(choosing),
+                "Restoring the real actor must restore the current ORK turn.");
+
+            var second = party.Actors[1].GetComponent<SpriteRenderer>();
+            var third = party.Actors[2].GetComponent<SpriteRenderer>();
+            Assert.That(second, Is.Not.Null);
+            Assert.That(third, Is.Not.Null);
+            Sprite baseline = second.sprite;
+            Sprite hoodedBaseline = third.sprite;
+            Assert.That(baseline, Is.Not.Null);
+            Assert.That(hoodedBaseline, Is.Not.Null);
+            Assert.That(hoodedBaseline, Is.Not.SameAs(baseline),
+                "Rescuer 3 must not be a recolored copy of rescuer 2.");
+            var art = RpgPixelArtManifest.LoadDefault();
+            Assert.That(baseline, Is.SameAs(art.RescueRiggerIdle));
+            Assert.That(hoodedBaseline, Is.SameAs(art.FerryGuideSideIdle));
+            Assert.That(hoodedBaseline.rect.size, Is.EqualTo(new Vector2(16f, 24f)));
+            Assert.That(hoodedBaseline.pixelsPerUnit, Is.EqualTo(16f));
+            Assert.That(hoodedBaseline.texture.filterMode, Is.EqualTo(FilterMode.Point));
+
+            // Submit other party members only when ORK really chooses them.
+            // No manual HP damage, synthetic target or fabricated turn.
+            for (int i = 0; i < 3 && party.ReadyBaseAttackerIndex != 1; i++)
+            {
+                Assert.That(party.ReadyBaseAttackerIndex, Is.GreaterThanOrEqualTo(0),
+                    "The second rescuer should receive a live action choice.");
+                Assert.That(party.TryAttackBeast(), Is.True);
+                yield return null;
+            }
+            Assert.That(party.ReadyBaseAttackerIndex, Is.EqualTo(1),
+                "The live turn must reach rescuer 2 before checking its pose.");
+            Assert.That(second.sprite, Is.SameAs(baseline));
+            float beastHorizontalOffset = party.Beast.GameObject.transform.position.x -
+                party.Actors[1].transform.position.x;
+            Assert.That(Mathf.Abs(beastHorizontalOffset), Is.GreaterThan(0.1f),
+                "The test needs a distinct horizontal ORK target to verify facing.");
+            // Recreate the real defect: an exploring follower can face away
+            // from the beast when its ORK attack becomes legal.
+            second.flipX = beastHorizontalOffset > 0f;
+            bool thirdFacingBefore = third.flipX;
+            Assert.That(party.TryAttackBeast(), Is.True,
+                "Only a genuine ORK-accepted action may animate its rescuer.");
+            Assert.That(second.flipX, Is.EqualTo(beastHorizontalOffset < 0f),
+                "The attacking companion must face ORK's real beast target.");
+            Assert.That(third.flipX, Is.EqualTo(thirdFacingBefore),
+                "One accepted attack must not turn an inactive companion.");
+            Assert.That(second.sprite, Is.Not.SameAs(baseline),
+                "Rescuer 2 needs a visible attack silhouette, not a frozen idle frame.");
+            Assert.That(second.sprite.rect.size, Is.EqualTo(new Vector2(16f, 24f)));
+            Assert.That(second.sprite.pixelsPerUnit, Is.EqualTo(16f));
+            Assert.That(second.sprite.texture.filterMode, Is.EqualTo(FilterMode.Point));
+            Assert.That(third.sprite, Is.SameAs(hoodedBaseline),
+                "Rescuer 2 cannot animate an ally who did not attack.");
+
+            // ORK can finish the final action and release the party before this
+            // pose expires. The explorer's follower will then walk toward the
+            // teleported test leader, so its legitimate walking frame is not
+            // necessarily the pre-attack idle sprite. Verify the attack pose
+            // ends, without mistaking ordinary post-battle walking for failure.
+            Sprite acceptedAttackPose = second.sprite;
+            yield return new WaitForSecondsRealtime(0.45f);
+            Assert.That(Time.unscaledTime, Is.GreaterThanOrEqualTo(0.30f));
+            Assert.That(second.sprite, Is.Not.SameAs(acceptedAttackPose),
+                "The action must end without sticking on an attacking pose. " +
+                "Scaled time: " + Time.time + "; unscaled time: " + Time.unscaledTime +
+                "; active: " + party.isActiveAndEnabled + "; battle: " + party.BattleInProgress);
+            if (party.BattleInProgress)
+                Assert.That(second.sprite, Is.SameAs(baseline),
+                    "During battle the action must return to the idle combat pose.");
+        }
+
+        [UnityTearDown]
+        public IEnumerator RestoreEditMode()
+        {
+            if (Application.isPlaying)
+                yield return new ExitPlayMode();
+        }
+    }
+}

@@ -1,0 +1,144 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace Rpg.Runtime
+{
+    /// <summary>
+    /// One walkable place for <see cref="RpgCampaignRoute"/>: its tiles,
+    /// stops, dressing, standing cast and the copy its HUD shows. The route
+    /// owns the walker and the stops' panels; a place is data only.
+    /// </summary>
+    internal abstract class RpgCampaignPlace
+    {
+        /// <summary>A placeholder figure standing on the place.</summary>
+        internal readonly struct Figure
+        {
+            public Figure(string name, Sprite sprite, Vector2 spot, Vector2Int facing, int order = 6,
+                System.Func<bool> shown = null)
+            {
+                Name = name;
+                Sprite = sprite;
+                Spot = spot;
+                Facing = facing;
+                Order = order;
+                Shown = shown;
+            }
+
+            public string Name { get; }
+            public Sprite Sprite { get; }
+            public Vector2 Spot { get; }
+            public Vector2Int Facing { get; }
+            public int Order { get; }
+            /// <summary>Whether the figure stands there now; null always.</summary>
+            public System.Func<bool> Shown { get; }
+        }
+
+        public abstract string WorldName { get; }
+        public abstract string TilesName { get; }
+        public abstract int Width { get; }
+        public abstract int Height { get; }
+        public abstract Vector2 Start { get; }
+        public abstract RpgMapTriggerAnchor[] Stops { get; }
+        public abstract HarborTileKind Tile(int x, int y);
+        public abstract RpgMapDecor[] Dressing();
+        /// <summary>The White Reed troupe (Liu Ling, Liu Man, A Shao) stands here.</summary>
+        public virtual bool HasTroupe => false;
+        public virtual IEnumerable<Figure> Cast(RpgPixelArtManifest art) { yield break; }
+
+        /// <summary>String keys of the place name and the direction hint for where the walker stands.</summary>
+        public abstract (string Place, string Direction) Copy(RpgLargeMapExplorerController walker);
+        public virtual string ReturnKey => "ui.campaign_map.return";
+        public virtual string ReturnPromptKey => "ui.campaign_map.return.prompt";
+
+        public static readonly RpgCampaignPlace WhiteReed = new WhiteReedRoad();
+
+        /// <summary>The western road, Linchao to the White Reed ferry and plain.</summary>
+        private sealed class WhiteReedRoad : RpgCampaignPlace
+        {
+            private static readonly Vector2Int Ferry = new Vector2Int(8, 18);
+
+            public override string WorldName => "White Reed road";
+            public override string TilesName => "West road tiles";
+            public override int Width => 64;
+            public override int Height => 38;
+            public override Vector2 Start => new Vector2(54.5f, 18.5f);
+            public override bool HasTroupe => true;
+
+            public override RpgMapTriggerAnchor[] Stops => new[]
+            {
+                new RpgMapTriggerAnchor(RpgCampaignRoute.FerryStop, Ferry, 2f),
+                new RpgMapTriggerAnchor(RpgCampaignRoute.TroupeStop, RpgCampaignRoute.StageDoor, 1.5f)
+            };
+
+            // Two plank paths around the inlet. The shore can be approached
+            // from either bank, but open water and building footprints block.
+            public override HarborTileKind Tile(int x, int y)
+            {
+                Vector2Int stageDoor = RpgCampaignRoute.StageDoor;
+                if (x >= 25 && x <= 39)
+                {
+                    if (y == 15 || y == 16 || y == 20 || y == 21)
+                        return HarborTileKind.BridgePlank;
+                    if (y == 14 || y == 22)
+                        if ((x - 25) % 7 == 0) return HarborTileKind.MooringPost;
+                }
+                else if (x >= 5 && x <= 59)
+                {
+                    // The stage door: a 2x2 alcove off the plain.
+                    if ((x == stageDoor.x || x == stageDoor.x + 1) &&
+                        (y == stageDoor.y - 1 || y == stageDoor.y))
+                        return HarborTileKind.PackedEarth;
+                    if (y >= 23 && y <= 26) return HarborTileKind.Footprint;
+                    if (y >= 14 && y <= 22)
+                    {
+                        if (x <= 6 && (y == 18 || y == 19)) return HarborTileKind.Footprint;
+                        if (y == 14 && (x == 10 || x == 19 || x == 42 || x == 56))
+                            return HarborTileKind.Footprint;
+                        if (x < 10) return HarborTileKind.BridgePlank;
+                        if (x < 25) return HarborTileKind.PackedEarth;
+                        return y >= 17 && y <= 19 ? HarborTileKind.SaltCobble : HarborTileKind.QuayStone;
+                    }
+                }
+                if (y == 13 || x == 4 || x == 60) return HarborTileKind.WaterShallow;
+                return (x * 13 + y * 7) % 23 == 0 ? HarborTileKind.WaterFoam :
+                    y < 11 || y > 28 ? HarborTileKind.WaterDeep : HarborTileKind.WaterCalm;
+            }
+
+            private static RpgMapDecor Prop(string name, int x, int y) => new RpgMapDecor(name, x, y, 0, 0);
+
+            public override RpgMapDecor[] Dressing()
+            {
+                Vector2Int stageDoor = RpgCampaignRoute.StageDoor;
+                return new[]
+                {
+                    new RpgMapDecor("stall_blue_snacks", 5, 18, 2, 2),
+                    Prop("boat", 3, 17), Prop("boat", 8, 11), Prop("rope_coil", 10, 14),
+                    Prop("net_rack", 9, 23), Prop("house_c", 14, 23),
+                    // The touring troupe: a costume rack beside the stage door.
+                    Prop("stall_red_cloth", 19, 23), new RpgMapDecor("stage", stageDoor.x, stageDoor.y + 1, 2, 0),
+                    Prop("barrel", 19, 14), Prop("pot_0", 16, 23), Prop("lantern_pole", 24, 23),
+                    Prop("boat", 32, 11), Prop("net_pile", 41, 23), Prop("sacks", 42, 14),
+                    Prop("warehouse", 45, 23), Prop("house_c", 52, 23), Prop("crate_stack", 56, 14),
+                    Prop("lantern_pole", 49, 23), Prop("crate", 55, 23), Prop("barrel", 57, 23),
+                    Prop("boat", 50, 11), Prop("boat", 60, 19)
+                };
+            }
+
+            public override (string Place, string Direction) Copy(RpgLargeMapExplorerController walker)
+            {
+                bool atFerry = walker.TryFindNearestTrigger(out RpgMapTriggerAnchor stop) &&
+                    stop.Id == RpgCampaignRoute.FerryStop;
+                float x = walker.Position.x;
+                if (atFerry)
+                    return ("ui.campaign_map.place.white_reed_ferry", "ui.campaign_map.direction.east_to_linchao");
+                if (x < 11)
+                    return ("ui.campaign_map.place.white_reed_ferry", "ui.campaign_map.direction.blue_awning");
+                if (x < 25)
+                    return ("ui.campaign_map.place.white_reed_plain", "ui.campaign_map.direction.west_to_ferry");
+                if (x < 40)
+                    return ("ui.campaign_map.place.boardwalk", "ui.campaign_map.direction.west_to_ferry");
+                return ("ui.campaign_map.place.linchao_harbor", "ui.campaign_map.direction.west_bridges");
+            }
+        }
+    }
+}

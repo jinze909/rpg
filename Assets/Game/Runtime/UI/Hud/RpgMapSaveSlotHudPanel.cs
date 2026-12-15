@@ -1,0 +1,887 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.Text;
+using UnityEngine;
+using UnityEngine.UI;
+using UnityEngine.EventSystems;
+
+namespace Rpg.Runtime
+{
+    /// <summary>
+    /// Interactive UGUI Multi-Slot Save/Load panel bound to RpgMapSceneBootstrapper
+    /// and RpgMapSaveSlotManager. Displays AutoSave + 3 manual expedition slots
+    /// with region, clock, Salt-Silver, timestamp, corruption badges, and guarded
+    /// Save / Load / Delete actions under a zero-leak IDisposable lifecycle.
+    /// </summary>
+    public sealed class RpgMapSaveSlotHudPanel : IDisposable
+    {
+        private const float NarrowPortraitAspectThreshold = 0.60f;
+        private const float NarrowPortraitModalWidth = 916f;
+        private const float NarrowPortraitMinModalHeight = 1440f;
+        private const float NarrowPortraitMaxModalHeight = 2240f;
+        private const float NarrowPortraitModalHeightFraction = 0.90f;
+        private const float NarrowPortraitRowsAnchorMinY = 0.025f;
+        private const float NarrowPortraitRowsAnchorMaxY = 0.772f;
+        private const float NarrowPortraitRowsHeightFraction = NarrowPortraitRowsAnchorMaxY - NarrowPortraitRowsAnchorMinY;
+        private static readonly Vector2 LegacyModalSize = new Vector2(900f, 510f);
+        // This panel is Chinese-only (the seal toast aside): its copy reads the
+        // zh-Hans Rpg UI table whatever the current UI language, as before.
+        private static string Zh(string key) => RpgUiLocalization.Get(key, RpgUiLocalization.Chinese);
+
+        private readonly RpgMapSceneBootstrapper _bootstrapper;
+        private readonly RpgMapSaveSlotManager _slotManager;
+        private readonly GameObject _rootObject;
+        private readonly Canvas _canvas;
+        private readonly RectTransform _modalRect;
+        private readonly RectTransform _rowsRect;
+        private readonly Transform _rowContainer;
+        private readonly Text _headerText;
+        private readonly Text _statusText;
+        private readonly Button _confirmDeleteButton;
+        private readonly Button _cancelDeleteButton;
+        private readonly Button _confirmOverwriteButton;
+        private readonly Button _cancelOverwriteButton;
+        private RpgMapSaveSlotId? _pendingOverwriteSlot;
+        private string _pendingOverwriteRevision;
+        private RpgMapSaveSlotId? _pendingDeleteSlot;
+        private string _pendingDeleteRevision;
+        private readonly Font _font;
+        private readonly List<GameObject> _spawnedRows = new List<GameObject>();
+        private readonly Dictionary<RpgMapSaveSlotId, Button> _saveButtons =
+            new Dictionary<RpgMapSaveSlotId, Button>();
+        private readonly Dictionary<RpgMapSaveSlotId, Button> _loadButtons =
+            new Dictionary<RpgMapSaveSlotId, Button>();
+        private readonly Dictionary<RpgMapSaveSlotId, Button> _deleteButtons =
+            new Dictionary<RpgMapSaveSlotId, Button>();
+        private readonly Dictionary<RpgMapSaveSlotId, string> _slotRevisions =
+            new Dictionary<RpgMapSaveSlotId, string>();
+        private EventSystem _eventSystemBeforeOpen;
+        private GameObject _focusBeforeOpen;
+        private bool _visible;
+        private bool _disposed;
+        private bool _isNarrowPortraitLayout;
+        private float _appliedNarrowPortraitModalHeight;
+
+        public bool IsVisible => !IsDisposed && _visible;
+        public bool IsNarrowPortraitLayout => _isNarrowPortraitLayout;
+        public bool IsDisposed => _disposed || _rootObject == null;
+        public int DisplayedSlotRowCount => _spawnedRows.Count;
+        public string HeaderText => _headerText != null ? _headerText.text : string.Empty;
+        public string StatusText => _statusText != null ? _statusText.text : string.Empty;
+
+        public RpgMapSaveSlotHudPanel(
+            Transform parent,
+            RpgMapSceneBootstrapper bootstrapper,
+            RpgMapSaveSlotManager slotManager = null)
+        {
+            _bootstrapper = bootstrapper ?? throw new ArgumentNullException(nameof(bootstrapper));
+            _slotManager = slotManager ?? new RpgMapSaveSlotManager();
+            _font = RpgUiLocalization.ResolveUiTextFontOrBuiltin();
+
+            _rootObject = new GameObject("MapSaveSlotHudPanel", typeof(RectTransform), typeof(Canvas));
+            if (parent != null)
+            {
+                _rootObject.transform.SetParent(parent, false);
+            }
+
+            _canvas = _rootObject.GetComponent<Canvas>();
+            _canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            _canvas.sortingOrder = 67;
+            _canvas.pixelPerfect = true;
+
+            var scaler = _rootObject.AddComponent<CanvasScaler>();
+            RpgUiTheme.FitReferenceArea(scaler, new Vector2(960f, 540f));
+
+            GameObject modal = CreateBox(
+                _rootObject.transform,
+                "SaveSlotModalBox",
+                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
+                Vector2.zero, LegacyModalSize,
+                new Color(0.08f, 0.09f, 0.12f, 0.95f));
+            _modalRect = modal.GetComponent<RectTransform>();
+
+            _headerText = CreateText(
+                modal.transform,
+                "HeaderLabel",
+                new Vector2(0.04f, 0.88f), new Vector2(0.96f, 0.96f),
+                _font, 18, TextAnchor.MiddleLeft,
+                new Color(0.96f, 0.88f, 0.62f, 1f));
+
+            _statusText = CreateText(
+                modal.transform,
+                "StatusLabel",
+                new Vector2(0.04f, 0.76f), new Vector2(0.96f, 0.87f),
+                _font, 16, TextAnchor.MiddleLeft,
+                new Color(0.84f, 0.92f, 0.96f, 1f));
+
+            _confirmDeleteButton = CreateActionButton(modal.transform, "ConfirmDeleteButton",
+                new Vector2(0.74f, 0.77f), new Vector2(0.85f, 0.85f),
+                Zh("map.save_slot.button.confirm_delete"), _font, true, ConfirmDelete);
+            _cancelDeleteButton = CreateActionButton(modal.transform, "CancelDeleteButton",
+                new Vector2(0.86f, 0.77f), new Vector2(0.96f, 0.85f),
+                Zh("map.save_slot.button.cancel"), _font, true, CancelFromButton);
+            _confirmDeleteButton.gameObject.SetActive(false);
+            _cancelDeleteButton.gameObject.SetActive(false);
+            _confirmOverwriteButton = CreateActionButton(modal.transform, "ConfirmOverwriteButton",
+                new Vector2(0.74f, 0.77f), new Vector2(0.85f, 0.85f),
+                Zh("map.save_slot.button.confirm_overwrite"), _font, true, () => TryClickConfirmOverwrite());
+            _cancelOverwriteButton = CreateActionButton(modal.transform, "CancelOverwriteButton",
+                new Vector2(0.86f, 0.77f), new Vector2(0.96f, 0.85f),
+                Zh("map.save_slot.button.cancel"), _font, true, CancelFromButton);
+            _confirmOverwriteButton.gameObject.SetActive(false);
+            _cancelOverwriteButton.gameObject.SetActive(false);
+            LinkConfirmationButtons(_confirmDeleteButton, _cancelDeleteButton);
+            LinkConfirmationButtons(_confirmOverwriteButton, _cancelOverwriteButton);
+
+            var rowsGo = new GameObject("SaveSlotRows", typeof(RectTransform));
+            rowsGo.transform.SetParent(modal.transform, false);
+            var rowsRect = rowsGo.GetComponent<RectTransform>();
+            rowsRect.anchorMin = new Vector2(0.04f, 0.06f);
+            rowsRect.anchorMax = new Vector2(0.96f, 0.74f);
+            rowsRect.offsetMin = Vector2.zero;
+            rowsRect.offsetMax = Vector2.zero;
+            _rowsRect = rowsRect;
+            _rowContainer = rowsGo.transform;
+
+            ApplyLayoutForViewportAspect(ResolveLiveViewportAspect(), refreshRows: false);
+            _visible = false;
+            _rootObject.SetActive(false);
+            Refresh();
+        }
+
+        public bool Show()
+        {
+            if (IsDisposed || _bootstrapper.IsDisposed)
+            {
+                return false;
+            }
+
+            if (!_visible)
+            {
+                _eventSystemBeforeOpen = EventSystem.current;
+                _focusBeforeOpen = _eventSystemBeforeOpen != null && !OwnsSelection(_eventSystemBeforeOpen)
+                    ? _eventSystemBeforeOpen.currentSelectedGameObject
+                    : null;
+            }
+            _visible = true;
+            _rootObject.SetActive(true);
+            ApplyLayoutForViewportAspect(ResolveLiveViewportAspect(), refreshRows: false);
+            Refresh();
+            if (!OwnsSelection(EventSystem.current))
+                SelectFirstSlotAction();
+            return true;
+        }
+
+        public bool Hide()
+        {
+            if (IsDisposed)
+            {
+                return false;
+            }
+
+            CancelPendingAction();
+            _visible = false;
+            _rootObject.SetActive(false);
+            RestoreOutsideFocus();
+            return true;
+        }
+
+        public void ApplyLayoutForViewportAspect(float viewportAspect)
+        {
+            ApplyLayoutForViewportAspect(viewportAspect, refreshRows: true);
+        }
+
+        private void ApplyLayoutForViewportAspect(float viewportAspect, bool refreshRows)
+        {
+            if (IsDisposed || float.IsNaN(viewportAspect) || float.IsInfinity(viewportAspect) || viewportAspect <= 0f)
+            {
+                return;
+            }
+
+            bool narrowPortrait = viewportAspect <= NarrowPortraitAspectThreshold;
+            float nextModalHeight = narrowPortrait ? ComputeNarrowPortraitModalHeight(viewportAspect) : 0f;
+            bool changed = narrowPortrait != _isNarrowPortraitLayout ||
+                (narrowPortrait && !Mathf.Approximately(nextModalHeight, _appliedNarrowPortraitModalHeight));
+            _isNarrowPortraitLayout = narrowPortrait;
+            _appliedNarrowPortraitModalHeight = nextModalHeight;
+
+            if (narrowPortrait)
+            {
+                _modalRect.sizeDelta = new Vector2(NarrowPortraitModalWidth, nextModalHeight);
+                SetRectAnchors(_headerText.rectTransform, new Vector2(0.04f, 0.920f), new Vector2(0.96f, 0.980f));
+                _headerText.fontSize = 34;
+
+                SetRectAnchors(_statusText.rectTransform, new Vector2(0.04f, 0.845f), new Vector2(0.96f, 0.915f));
+                _statusText.fontSize = 28;
+
+                SetButtonLayout(_confirmDeleteButton, new Vector2(0.04f, 0.782f), new Vector2(0.48f, 0.838f), 30);
+                SetButtonLayout(_cancelDeleteButton, new Vector2(0.52f, 0.782f), new Vector2(0.96f, 0.838f), 30);
+                SetButtonLayout(_confirmOverwriteButton, new Vector2(0.04f, 0.782f), new Vector2(0.48f, 0.838f), 30);
+                SetButtonLayout(_cancelOverwriteButton, new Vector2(0.52f, 0.782f), new Vector2(0.96f, 0.838f), 30);
+
+                SetRectAnchors(_rowsRect, new Vector2(0.04f, NarrowPortraitRowsAnchorMinY), new Vector2(0.96f, NarrowPortraitRowsAnchorMaxY));
+            }
+            else
+            {
+                _modalRect.sizeDelta = LegacyModalSize;
+                SetRectAnchors(_headerText.rectTransform, new Vector2(0.04f, 0.88f), new Vector2(0.96f, 0.96f));
+                _headerText.fontSize = 18;
+
+                SetRectAnchors(_statusText.rectTransform, new Vector2(0.04f, 0.76f), new Vector2(0.96f, 0.87f));
+                _statusText.fontSize = 16;
+
+                SetButtonLayout(_confirmDeleteButton, new Vector2(0.74f, 0.77f), new Vector2(0.85f, 0.85f), 16);
+                SetButtonLayout(_cancelDeleteButton, new Vector2(0.86f, 0.77f), new Vector2(0.96f, 0.85f), 16);
+                SetButtonLayout(_confirmOverwriteButton, new Vector2(0.74f, 0.77f), new Vector2(0.85f, 0.85f), 16);
+                SetButtonLayout(_cancelOverwriteButton, new Vector2(0.86f, 0.77f), new Vector2(0.96f, 0.85f), 16);
+
+                SetRectAnchors(_rowsRect, new Vector2(0.04f, 0.06f), new Vector2(0.96f, 0.74f));
+            }
+
+            UpdateStatusTextAnchorMax();
+
+            if (refreshRows && changed && !_bootstrapper.IsDisposed)
+            {
+                Refresh();
+            }
+        }
+
+        private void UpdateStatusTextAnchorMax()
+        {
+            bool hasPending = _pendingDeleteSlot.HasValue || _pendingOverwriteSlot.HasValue;
+            float maxX = (!_isNarrowPortraitLayout && hasPending) ? 0.72f : 0.96f;
+            float maxY = _isNarrowPortraitLayout ? 0.915f : 0.87f;
+            _statusText.rectTransform.anchorMax = new Vector2(maxX, maxY);
+        }
+
+        private static float ComputeNarrowPortraitModalHeight(float viewportAspect)
+        {
+            float canvasHeight = 960f / Mathf.Max(0.25f, viewportAspect);
+            return Mathf.Round(Mathf.Clamp(
+                canvasHeight * NarrowPortraitModalHeightFraction,
+                NarrowPortraitMinModalHeight,
+                NarrowPortraitMaxModalHeight));
+        }
+
+        private float ComputeNarrowPortraitRowHeight(int rowCount, float spacing, float maxRowHeight)
+        {
+            float containerHeight = _appliedNarrowPortraitModalHeight > 0f
+                ? _appliedNarrowPortraitModalHeight * NarrowPortraitRowsHeightFraction
+                : _rowsRect.rect.height;
+            if (rowCount <= 0 || containerHeight <= 0f)
+            {
+                return maxRowHeight;
+            }
+
+            float available = containerHeight - Mathf.Max(0, rowCount - 1) * spacing;
+            return Mathf.Floor(Mathf.Min(maxRowHeight, available / rowCount));
+        }
+
+        private static float ResolveLiveViewportAspect()
+        {
+            if (Screen.width > 0 && Screen.height > 0)
+            {
+                return (float)Screen.width / Screen.height;
+            }
+
+            return 16f / 9f;
+        }
+
+        private static void SetRectAnchors(RectTransform rect, Vector2 anchorMin, Vector2 anchorMax)
+        {
+            rect.anchorMin = anchorMin;
+            rect.anchorMax = anchorMax;
+            rect.offsetMin = Vector2.zero;
+            rect.offsetMax = Vector2.zero;
+        }
+
+        private static void SetButtonLayout(Button button, Vector2 anchorMin, Vector2 anchorMax, int fontSize)
+        {
+            if (button == null)
+            {
+                return;
+            }
+
+            SetRectAnchors(button.GetComponent<RectTransform>(), anchorMin, anchorMax);
+            Transform textChild = button.transform.Find("Text");
+            if (textChild != null)
+            {
+                Text text = textChild.GetComponent<Text>();
+                if (text != null)
+                {
+                    text.fontSize = fontSize;
+                }
+            }
+        }
+
+        public bool TryClickSave(RpgMapSaveSlotId slotId)
+        {
+            return TryInvokeButton(_saveButtons, slotId);
+        }
+
+        public bool TryClickLoad(RpgMapSaveSlotId slotId)
+        {
+            return TryInvokeButton(_loadButtons, slotId);
+        }
+
+        public bool TryClickDelete(RpgMapSaveSlotId slotId)
+        {
+            return TryInvokeButton(_deleteButtons, slotId);
+        }
+
+        public bool TryClickConfirmDelete()
+        {
+            if (!CanInvoke(_confirmDeleteButton) || !_pendingDeleteSlot.HasValue)
+                return false;
+
+            return ConfirmPendingDeletion();
+        }
+
+        public bool TryClickConfirmOverwrite()
+        {
+            if (!CanInvoke(_confirmOverwriteButton) || !_pendingOverwriteSlot.HasValue)
+                return false;
+
+            var slotId = _pendingOverwriteSlot.Value;
+            string revision = _pendingOverwriteRevision;
+            CancelPendingAction();
+            return ValidateSlotRevision(slotId, revision) && HandleSaveClicked(slotId);
+        }
+
+        public void Refresh()
+        {
+            if (IsDisposed || _bootstrapper.IsDisposed)
+            {
+                return;
+            }
+
+            bool restoreFocus = OwnsSelection(EventSystem.current);
+            if (restoreFocus)
+                ClearOwnedSelection();
+            CancelPendingAction();
+            ClearRows();
+
+            var slots = new List<RpgMapSaveSlotSummary>();
+            int validCount = 0;
+            foreach (var slotId in RpgMapSaveSlotManager.AllSlots)
+            {
+                var summary = _slotManager.InspectSlotWithRevision(slotId, out string revision, out bool readable);
+                slots.Add(summary);
+                if (readable)
+                    _slotRevisions[slotId] = revision;
+                if (readable && summary.IsOccupied && !summary.IsCorrupted)
+                    validCount++;
+            }
+
+            _headerText.text = string.Format(Zh("map.save_slot.header"), validCount, slots.Count);
+
+            float spacing = _isNarrowPortraitLayout ? 18f : 8f;
+            float rowHeight = _isNarrowPortraitLayout
+                ? ComputeNarrowPortraitRowHeight(slots.Count, spacing, 380f)
+                : 80f;
+
+            for (int i = 0; i < slots.Count; i++)
+            {
+                RpgMapSaveSlotSummary s = slots[i];
+                string line;
+                bool readable = _slotRevisions.ContainsKey(s.SlotId);
+                if (!readable)
+                {
+                    line = string.Format(Zh("map.save_slot.row.unreadable"), s.SlotDisplayNameZh);
+                }
+                else if (!s.IsOccupied)
+                {
+                    line = string.Format(Zh("map.save_slot.row.empty"), s.SlotDisplayNameZh);
+                }
+                else if (s.IsCorrupted)
+                {
+                    line = string.Format(Zh("map.save_slot.row.corrupted"), s.SlotDisplayNameZh, s.DiagnosticMessageZh);
+                }
+                else
+                {
+                    string custom = FormatCustomLabelForDisplay(s.CustomLabelZh);
+                    line = string.Format(Zh("map.save_slot.row.valid"), s.SlotDisplayNameZh, s.MapDisplayNameZh,
+                               s.DayCount, s.FormattedClock, s.SaltSilverBalance) +
+                           "\n" + string.Format(Zh("map.save_slot.row.saved_at"),
+                               RpgMapSaveSlotManager.FormatSavedAtUtcForDisplay(s.SavedAtUtcIso), s.WorldFlagCount) +
+                           (string.IsNullOrEmpty(custom) ? string.Empty
+                               : "\n" + string.Format(Zh("map.save_slot.row.note"), custom));
+                }
+
+                RpgMapSaveSlotId capturedId = s.SlotId;
+                SpawnSlotRow(
+                    "SaveSlotRow_" + s.SlotId,
+                    i,
+                    rowHeight,
+                    spacing,
+                    line,
+                    canSave: readable,
+                    canLoad: readable && s.IsOccupied && !s.IsCorrupted,
+                    canDelete: readable && s.IsOccupied,
+                    isCorrupted: s.IsCorrupted,
+                    capturedId);
+            }
+
+            if (restoreFocus)
+                SelectFirstSlotAction();
+        }
+
+        public void Dispose()
+        {
+            if (_disposed)
+            {
+                return;
+            }
+
+            _disposed = true;
+            _visible = false;
+            RestoreOutsideFocus();
+            ClearRows();
+            RpgPresentationMath.DestroySafe(_rootObject);
+        }
+
+        private bool HandleSaveClicked(RpgMapSaveSlotId slotId)
+        {
+            CancelPendingAction();
+            bool written = _slotManager.TrySaveSlot(_bootstrapper, slotId, out RpgMapSaveSlotSummary saved, out string err);
+            if (written)
+            {
+                _statusText.text = string.Format(Zh("map.save_slot.status.saved"), saved.SlotDisplayNameZh,
+                                   saved.MapDisplayNameZh, saved.SaltSilverBalance);
+                RpgLiveSaveSealAndJournalToastOverhaul.ShowSaveSealToast(
+                    RpgUiLocalization.Get("map.save_slot.toast.sealed"));
+            }
+            else
+            {
+                _statusText.text = string.Format(Zh("map.save_slot.status.save_failed"), err);
+            }
+
+            Refresh();
+            return written;
+        }
+
+        private void HandleLoadClicked(RpgMapSaveSlotId slotId)
+        {
+            CancelPendingAction();
+            if (_slotManager.TryLoadSlot(_bootstrapper, slotId, out RpgMapSaveSlotSummary loaded, out string err))
+            {
+                _statusText.text = string.Format(Zh("map.save_slot.status.loaded"), loaded.SlotDisplayNameZh,
+                                   loaded.MapDisplayNameZh, loaded.SaltSilverBalance);
+            }
+            else
+            {
+                _statusText.text = string.Format(Zh("map.save_slot.status.load_failed"), err);
+            }
+
+            Refresh();
+        }
+
+        private void RequestOverwrite(RpgMapSaveSlotId slotId, string revision)
+        {
+            CancelPendingAction();
+            _pendingOverwriteSlot = slotId;
+            _pendingOverwriteRevision = revision;
+            UpdateStatusTextAnchorMax();
+            _statusText.text = string.Format(Zh("map.save_slot.status.confirm_overwrite"),
+                               RpgMapSaveSlotManager.GetSlotDisplayNameZh(slotId));
+            _confirmOverwriteButton.gameObject.SetActive(true);
+            _cancelOverwriteButton.gameObject.SetActive(true);
+            SelectButton(_cancelOverwriteButton);
+        }
+
+        private void RequestDelete(RpgMapSaveSlotId slotId, string revision)
+        {
+            CancelPendingAction();
+            _pendingDeleteSlot = slotId;
+            _pendingDeleteRevision = revision;
+            UpdateStatusTextAnchorMax();
+            _statusText.text = string.Format(Zh("map.save_slot.status.confirm_delete"),
+                               RpgMapSaveSlotManager.GetSlotDisplayNameZh(slotId));
+            _confirmDeleteButton.gameObject.SetActive(true);
+            _cancelDeleteButton.gameObject.SetActive(true);
+            SelectButton(_cancelDeleteButton);
+        }
+
+        private void ConfirmDelete()
+        {
+            TryClickConfirmDelete();
+        }
+
+        private bool ConfirmPendingDeletion()
+        {
+            var slotId = _pendingDeleteSlot.Value;
+            string revision = _pendingDeleteRevision;
+            CancelPendingAction();
+            if (!ValidateSlotRevision(slotId, revision))
+                return false;
+
+            string nameZh = RpgMapSaveSlotManager.GetSlotDisplayNameZh(slotId);
+            bool deleted = _slotManager.DeleteSlot(slotId);
+            _statusText.text = string.Format(Zh(deleted ? "map.save_slot.status.deleted" : "map.save_slot.status.delete_unconfirmed"), nameZh);
+            Refresh();
+            return deleted;
+        }
+
+        private void CancelFromButton()
+        {
+            var id = _pendingOverwriteSlot ?? _pendingDeleteSlot;
+            var actions = _pendingOverwriteSlot.HasValue ? _saveButtons : _deleteButtons;
+            CancelPendingAction();
+            if (id.HasValue && actions.TryGetValue(id.Value, out Button original) && CanInvoke(original))
+                SelectButton(original);
+            else
+                SelectFirstSlotAction();
+        }
+
+        private bool OwnsSelection(EventSystem events)
+        {
+            GameObject selected = events != null ? events.currentSelectedGameObject : null;
+            return selected != null && _rootObject != null && selected.transform.IsChildOf(_rootObject.transform);
+        }
+
+        private void RestoreOutsideFocus()
+        {
+            var system = EventSystem.current;
+            GameObject previous = _focusBeforeOpen;
+            bool sameSystem = system != null && system == _eventSystemBeforeOpen;
+            _focusBeforeOpen = null;
+            _eventSystemBeforeOpen = null;
+            if (system == null || system.alreadySelecting)
+                return;
+
+            // Never override focus already moved by opening a different panel.
+            if (OwnsSelection(system))
+                system.SetSelectedGameObject(null);
+            else if (system.currentSelectedGameObject != null)
+                return;
+
+            if (!sameSystem || previous == null || !previous.activeInHierarchy)
+                return;
+            var selectable = previous.GetComponent<Selectable>();
+            if (selectable == null || (selectable.IsActive() && selectable.IsInteractable()))
+                system.SetSelectedGameObject(previous);
+        }
+
+        private void ClearOwnedSelection()
+        {
+            var events = EventSystem.current;
+            if (OwnsSelection(events))
+                events.SetSelectedGameObject(null);
+        }
+
+        private void SelectFirstSlotAction()
+        {
+            foreach (RpgMapSaveSlotId id in RpgMapSaveSlotManager.AllSlots)
+            {
+                if (_loadButtons.TryGetValue(id, out Button load) && CanInvoke(load))
+                {
+                    SelectButton(load);
+                    return;
+                }
+            }
+            foreach (RpgMapSaveSlotId id in RpgMapSaveSlotManager.AllSlots)
+            {
+                if (_saveButtons.TryGetValue(id, out Button save) && CanInvoke(save))
+                {
+                    SelectButton(save);
+                    return;
+                }
+            }
+        }
+
+        private void SelectButton(Button target)
+        {
+            var events = EventSystem.current;
+            if (events != null && CanInvoke(target))
+                events.SetSelectedGameObject(target.gameObject);
+        }
+
+        private static void LinkConfirmationButtons(Button confirm, Button cancel)
+        {
+            var confirmNav = confirm.navigation;
+            confirmNav.mode = Navigation.Mode.Explicit;
+            confirmNav.selectOnRight = cancel;
+            confirm.navigation = confirmNav;
+            var cancelNav = cancel.navigation;
+            cancelNav.mode = Navigation.Mode.Explicit;
+            cancelNav.selectOnLeft = confirm;
+            cancel.navigation = cancelNav;
+        }
+
+        private void CancelPendingAction()
+        {
+            if (!_pendingDeleteSlot.HasValue && !_pendingOverwriteSlot.HasValue)
+                return;
+
+            _pendingOverwriteSlot = null;
+            _pendingOverwriteRevision = null;
+            _confirmOverwriteButton.gameObject.SetActive(false);
+            _cancelOverwriteButton.gameObject.SetActive(false);
+            _pendingDeleteSlot = null;
+            _pendingDeleteRevision = null;
+            UpdateStatusTextAnchorMax();
+            _statusText.text = string.Empty;
+            _confirmDeleteButton.gameObject.SetActive(false);
+            _cancelDeleteButton.gameObject.SetActive(false);
+        }
+
+        private void SpawnSlotRow(
+            string name,
+            int index,
+            float height,
+            float spacing,
+            string label,
+            bool canSave,
+            bool canLoad,
+            bool canDelete,
+            bool isCorrupted,
+            RpgMapSaveSlotId slotId)
+        {
+            var rowGo = new GameObject(name, typeof(RectTransform), typeof(Image));
+            rowGo.transform.SetParent(_rowContainer, false);
+            var rect = rowGo.GetComponent<RectTransform>();
+            rect.anchorMin = new Vector2(0f, 1f);
+            rect.anchorMax = new Vector2(1f, 1f);
+            rect.pivot = new Vector2(0.5f, 1f);
+            rect.anchoredPosition = new Vector2(0f, -(index * (height + spacing)));
+            rect.sizeDelta = new Vector2(0f, height);
+            rowGo.GetComponent<Image>().color = isCorrupted
+                ? new Color(0.26f, 0.12f, 0.13f, 0.90f)
+                : new Color(0.13f, 0.15f, 0.20f, 0.90f);
+
+            Vector2 labelMin = _isNarrowPortraitLayout ? new Vector2(0.03f, 0.36f) : new Vector2(0.02f, 0.06f);
+            Vector2 labelMax = _isNarrowPortraitLayout ? new Vector2(0.97f, 0.94f) : new Vector2(0.65f, 0.94f);
+            int rowFontSize = _isNarrowPortraitLayout ? 28 : 16;
+
+            Text text = CreateText(
+                rowGo.transform,
+                "Label",
+                labelMin, labelMax,
+                _font, rowFontSize, TextAnchor.MiddleLeft,
+                Color.white);
+            text.text = label;
+
+            Vector2 saveMin = _isNarrowPortraitLayout ? new Vector2(0.03f, 0.08f) : new Vector2(0.67f, 0.16f);
+            Vector2 saveMax = _isNarrowPortraitLayout ? new Vector2(0.33f, 0.31f) : new Vector2(0.77f, 0.84f);
+            Vector2 loadMin = _isNarrowPortraitLayout ? new Vector2(0.35f, 0.08f) : new Vector2(0.78f, 0.16f);
+            Vector2 loadMax = _isNarrowPortraitLayout ? new Vector2(0.65f, 0.31f) : new Vector2(0.88f, 0.84f);
+            Vector2 deleteMin = _isNarrowPortraitLayout ? new Vector2(0.67f, 0.08f) : new Vector2(0.89f, 0.16f);
+            Vector2 deleteMax = _isNarrowPortraitLayout ? new Vector2(0.97f, 0.31f) : new Vector2(0.98f, 0.84f);
+
+            _slotRevisions.TryGetValue(slotId, out string revision);
+            _saveButtons[slotId] = CreateActionButton(
+                rowGo.transform, "SaveButton",
+                saveMin, saveMax,
+                Zh("map.save_slot.button.save"), _font, canSave, () =>
+                {
+                    if (!ValidateSlotRevision(slotId, revision))
+                        return;
+                    // Deletion and overwrite target the same occupied slots, including corrupt entries.
+                    if (canDelete)
+                        RequestOverwrite(slotId, revision);
+                    else
+                        HandleSaveClicked(slotId);
+                }, rowFontSize);
+
+            _loadButtons[slotId] = CreateActionButton(
+                rowGo.transform, "LoadButton",
+                loadMin, loadMax,
+                Zh("map.save_slot.button.load"), _font, canLoad, () =>
+                {
+                    if (ValidateSlotRevision(slotId, revision))
+                        HandleLoadClicked(slotId);
+                }, rowFontSize);
+
+            _deleteButtons[slotId] = CreateActionButton(
+                rowGo.transform, "DeleteButton",
+                deleteMin, deleteMax,
+                Zh("map.save_slot.button.delete"), _font, canDelete, () =>
+                {
+                    if (ValidateSlotRevision(slotId, revision))
+                        RequestDelete(slotId, revision);
+                }, rowFontSize);
+
+            _spawnedRows.Add(rowGo);
+        }
+
+        private bool TryInvokeButton(Dictionary<RpgMapSaveSlotId, Button> map, RpgMapSaveSlotId slotId)
+        {
+            if (!map.TryGetValue(slotId, out Button btn) || !CanInvoke(btn))
+            {
+                return false;
+            }
+
+            if (!_slotRevisions.TryGetValue(slotId, out string revision) ||
+                !ValidateSlotRevision(slotId, revision))
+                return false;
+
+            btn.onClick.Invoke();
+            return true;
+        }
+
+        private bool ValidateSlotRevision(RpgMapSaveSlotId slotId, string expected)
+        {
+            bool readable = _slotManager.TryReadSlotRevision(slotId, out string current);
+            if (readable && expected != null && string.Equals(expected, current, StringComparison.Ordinal))
+                return true;
+
+            CancelPendingAction();
+            _statusText.text = Zh(readable ? "map.save_slot.status.slot_changed" : "map.save_slot.status.slot_unreadable");
+            Refresh();
+            return false;
+        }
+
+        private bool CanInvoke(Button button)
+        {
+            return IsVisible && _canvas != null && _canvas.isActiveAndEnabled &&
+                   !_bootstrapper.IsDisposed && button != null &&
+                   button.isActiveAndEnabled && button.IsInteractable();
+        }
+
+        private void ClearRows()
+        {
+            _saveButtons.Clear();
+            _loadButtons.Clear();
+            _deleteButtons.Clear();
+            _slotRevisions.Clear();
+            for (int i = 0; i < _spawnedRows.Count; i++)
+            {
+                GameObject row = _spawnedRows[i];
+                if (row != null)
+                {
+                    row.SetActive(false);
+                    RpgPresentationMath.DestroySafe(row);
+                }
+            }
+
+            _spawnedRows.Clear();
+        }
+
+        private static GameObject CreateBox(
+            Transform parent,
+            string name,
+            Vector2 anchorMin,
+            Vector2 anchorMax,
+            Vector2 pivot,
+            Vector2 anchoredPos,
+            Vector2 size,
+            Color color)
+        {
+            var go = new GameObject(name, typeof(RectTransform), typeof(Image));
+            go.transform.SetParent(parent, false);
+            var rect = go.GetComponent<RectTransform>();
+            rect.anchorMin = anchorMin;
+            rect.anchorMax = anchorMax;
+            rect.pivot = pivot;
+            rect.anchoredPosition = anchoredPos;
+            rect.sizeDelta = size;
+            go.GetComponent<Image>().color = color;
+            return go;
+        }
+
+        private static Text CreateText(
+            Transform parent,
+            string name,
+            Vector2 anchorMin,
+            Vector2 anchorMax,
+            Font font,
+            int fontSize,
+            TextAnchor alignment,
+            Color color)
+        {
+            var go = new GameObject(name, typeof(RectTransform), typeof(Text));
+            go.transform.SetParent(parent, false);
+            var rect = go.GetComponent<RectTransform>();
+            rect.anchorMin = anchorMin;
+            rect.anchorMax = anchorMax;
+            rect.offsetMin = Vector2.zero;
+            rect.offsetMax = Vector2.zero;
+
+            var text = go.GetComponent<Text>();
+            text.font = font;
+            text.fontSize = fontSize;
+            text.alignment = alignment;
+            text.color = color;
+            text.supportRichText = false;
+            text.raycastTarget = false;
+            return text;
+        }
+
+        private Button CreateActionButton(
+            Transform parent,
+            string name,
+            Vector2 anchorMin,
+            Vector2 anchorMax,
+            string label,
+            Font font,
+            bool interactable,
+            Action onClick,
+            int fontSize = 16)
+        {
+            var go = new GameObject(name, typeof(RectTransform), typeof(Image), typeof(Button));
+            go.transform.SetParent(parent, false);
+            var rect = go.GetComponent<RectTransform>();
+            rect.anchorMin = anchorMin;
+            rect.anchorMax = anchorMax;
+            rect.offsetMin = Vector2.zero;
+            rect.offsetMax = Vector2.zero;
+            var image = go.GetComponent<Image>();
+            image.color = Color.white;
+            var btn = go.GetComponent<Button>();
+            btn.interactable = interactable;
+            btn.targetGraphic = image;
+            ColorBlock tint = RpgUiTheme.ButtonTint(new Color(0.22f, 0.30f, 0.40f, 0.95f));
+            tint.disabledColor = new Color(0.16f, 0.17f, 0.20f, 0.68f);
+            // Modal focus must be visible immediately, even on the first
+            // frame that Cancel becomes the safe default.
+            tint.fadeDuration = 0f;
+            btn.colors = tint;
+            image.canvasRenderer.SetColor(interactable ? tint.normalColor : tint.disabledColor);
+            if (onClick != null)
+            {
+                btn.onClick.AddListener(() =>
+                {
+                    // A queued click from a retired row must never overwrite,
+                    // restore or delete a different revision of a save slot.
+                    if (CanInvoke(btn))
+                        onClick();
+                });
+            }
+
+            Text txt = CreateText(
+                go.transform,
+                "Text",
+                Vector2.zero, Vector2.one,
+                font, fontSize, TextAnchor.MiddleCenter,
+                interactable ? new Color(0.94f, 0.96f, 0.98f, 1f) : new Color(0.54f, 0.56f, 0.60f, 1f));
+            txt.text = label;
+            return btn;
+        }
+
+        private static string FormatCustomLabelForDisplay(string label)
+        {
+            if (string.IsNullOrWhiteSpace(label))
+                return string.Empty;
+
+            // Keep the mandatory checkpoint metadata visible. Limit only the
+            // display copy, preserving the original label in the slot envelope.
+            const int maxElements = 18;
+            var elements = StringInfo.GetTextElementEnumerator(label);
+            var display = new StringBuilder();
+            int count = 0;
+            while (elements.MoveNext())
+            {
+                if (count++ == maxElements)
+                {
+                    display.Append('…');
+                    break;
+                }
+                string element = elements.GetTextElement();
+                foreach (char c in element)
+                    display.Append(char.IsControl(c) || char.IsWhiteSpace(c) ? ' ' : c);
+            }
+            return display.ToString();
+        }
+    }
+}

@@ -1,0 +1,142 @@
+{
+  "walk.m10.board.goal": {
+    "en": "Check the ferry notice board.",
+    "zh": "去渡口看告示。"
+  },
+  "walk.m10.board.arrive": {
+    "en": "The ferry notice board. Press {0} / Pad A to read the new notice.",
+    "zh": "渡口告示栏。按 {0}／手柄 A 看新贴的告示。"
+  },
+  "walk.m10.ferry.goal": {
+    "en": "Take the ferry to Jingwan.",
+    "zh": "上渡船去镜湾。"
+  },
+  "walk.m10.ferry.arrive": {
+    "en": "The Jingwan ferry. Press {0} / Pad A to board.",
+    "zh": "去镜湾的渡船。按 {0}／手柄 A 上船。"
+  },
+  "walk.m10.ledger.arrive": {
+    "en": "Jiang Shen's gate. Press {0} / Pad A to open the ledger.",
+    "zh": "姜婶家院门。按 {0}／手柄 A 翻开名册。"
+  },
+  "m10.ferry.heading": {
+    "en": "To Jingwan",
+    "zh": "去镜湾"
+  },
+  "m10.ferry.body": {
+    "en": "Once the assembly opens, unfinished roster cases can't be brought to the table; those lines stay \"whereabouts unknown\".",
+    "zh": "会盟一开，没办完的名册案就带不上桌了，那几行只记“下落待查”。"
+  },
+  "m10.ferry.board": {
+    "en": "Board for Jingwan",
+    "zh": "上船，去镜湾"
+  },
+  "m10.ferry.not_yet": {
+    "en": "Not yet, I have business here",
+    "zh": "还有事要办"
+  },
+  "m10.crossing.heading": {
+    "en": "North Across the Strait",
+    "zh": "北渡海峡"
+  },
+  "m10.crossing.body": {
+    "en": "The ferry runs north all morning. Fog lifts off the rail, and Jingwan's masts come up row after row.",
+    "zh": "渡船往北走了一上午。雾从船舷边散开，镜湾的桅杆一排一排地冒出来。"
+  },
+  "m10.crossing.land": {
+    "en": "Go Ashore",
+    "zh": "上岸"
+  },
+  "m10.jingwan.goal.registry": {
+    "en": "Go to the registry desk.",
+    "zh": "去登记台。"
+  },
+  "m10.jingwan.goal.bench": {
+    "en": "Help Yi Lei match the name.",
+    "zh": "帮伊蕾对名字。"
+  },
+  "m10.jingwan.goal.hall": {
+    "en": "Enter the merchants' hall.",
+    "zh": "进商会大厅。"
+  },
+  "m10.jingwan.place.berths": {
+    "en": "Jingwan Berths",
+    "zh": "镜湾泊位"
+  },
+  "m10.jingwan.place.quay": {
+    "en": "Jingwan Quay",
+    "zh": "镜湾码头"
+  },
+  "m10.jingwan.place.hall": {
+    "en": "Merchants' Hall",
+    "zh": "商会大厅"
+  },
+  "m10.jingwan.return": {
+    "en": "Ferry Back to Linchao",
+    "zh": "坐渡船回临潮"
+  },
+  "m10.jingwan.return.prompt": {
+    "en": "Ferry Back to Linchao  {0} / A",
+    "zh": "坐渡船回临潮  {0} / A"
+  },
+  "m10.jingwan.stop.registry": {
+    "en": "Registry Desk",
+    "zh": "登记台"
+  },
+  "m10.jingwan.stop.bench": {
+    "en": "Yi Lei's Bench",
+    "zh": "伊蕾的长凳"
+  },
+  "m10.jingwan.stop.hall": {
+    "en": "Merchants' Hall",
+    "zh": "商会大厅"
+  },
+  "m10.jingwan.stop.pastry": {
+    "en": "Pastry Stall",
+    "zh": "点心铺"
+  },
+  "m10.jingwan.registry.heading": {
+    "en": "Registry Desk",
+    "zh": "登记台"
+  },
+  "m10.jingwan.registry.body": {
+    "en": "The clerk runs a finger down the berth list and stops at Ruiya: the east-shore spelling and the boarding log don't agree. \"Until it matches, she waits outside. Yi Lei is checking names on the bench by the hall.\"",
+    "zh": "书记员顺着名单往下划，停在蕊亚那一行：东岸的写法和登船簿对不上。“对上之前，她先在外面等。伊蕾在大厅旁那条长凳上核名字。”"
+  },
+  "m10.jingwan.bench.heading": {
+    "en": "Three Records",
+    "zh": "三份记录"
+  },
+  "m10.jingwan.bench.body": {
+    "en": "The east-shore list and the boarding log spell her name two ways. Ruiya reads out her own name and each of her family's, sound by sound.",
+    "zh": "接应名单和登船簿上，她的名字是两种写法。蕊亚把自己和家里每个人的名字，一个音一个音念了一遍。"
+  },
+  "m10.jingwan.bench.own_name": {
+    "en": "Compare her own name",
+    "zh": "比她本人的名字"
+  },
+  "m10.jingwan.bench.family": {
+    "en": "Compare the whole family's names",
+    "zh": "比全家人的名字"
+  },
+  "m10.jingwan.bench.berth": {
+    "en": "Compare berth numbers",
+    "zh": "比登船铺位号"
+  },
+  "m10.jingwan.bench.matched": {
+    "en": "It matches. Yi Lei picks up her seal.",
+    "zh": "对上了。伊蕾拿起印章。"
+  },
+  "m10.jingwan.hall.locked": {
+    "en": "Yi Lei: \"The name isn't matched yet. You'd walk in empty-handed.\"",
+    "zh": "伊蕾：“名字还没对上，进去也是空手。”"
+  },
+  "m10.jingwan.pastry.body": {
+    "en": "Qi Que: \"Pastries here cost three times what they do at home. I'm buying.\"",
+    "zh": "祁雀：“这里的甜点贵三倍，我买。”"
+  },
+  "m10.jingwan.close": {
+    "en": "Go On",
+    "zh": "继续"
+  }
+}

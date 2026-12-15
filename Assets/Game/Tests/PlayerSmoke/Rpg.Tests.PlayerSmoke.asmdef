@@ -1,0 +1,12 @@
+{
+  "name": "Rpg.Tests.PlayerSmoke",
+  "references": [
+    "Rpg.Runtime",
+    "UnityEngine.UI",
+    "Unity.InputSystem"
+  ],
+  "defineConstraints": [
+    "RPG_TEST_PROFILE",
+    "!UNITY_EDITOR"
+  ]
+}

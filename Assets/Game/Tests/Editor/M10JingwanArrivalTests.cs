@@ -1,0 +1,959 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.Linq;
+using NUnit.Framework;
+using Rpg.Runtime;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.InputSystem;
+using UnityEngine.TestTools;
+using UnityEngine.UI;
+
+namespace Rpg.Tests.Editor
+{
+    /// <summary>
+    /// M10 on foot (M10JingwanArrival): after the M09 berth table the day
+    /// goes on in Linchao; the ferry notice board opens the M10 notice, the
+    /// Jingwan ferry waits behind a deadline card with no timer, Jiang
+    /// Shen's gate still opens the ledger, and boarding crosses to the
+    /// Jingwan quay, where the registry desk, Yi Lei's bench and the
+    /// merchants' hall lead to the M10 assembly. The walk writes only the
+    /// notice; the matched name is never saved.
+    /// </summary>
+    public sealed class M10JingwanArrivalTests
+    {
+        private const int PortraitWidth = 960;
+        private const int PortraitHeight = 2400;
+
+        private GameObject root;
+        private string previousLanguage;
+        private readonly HashSet<EventSystem> previousEventSystems = new HashSet<EventSystem>();
+
+        [SetUp]
+        public void SetUp()
+        {
+            previousLanguage = RpgUiLocalization.Language;
+            RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+            previousEventSystems.Clear();
+            previousEventSystems.UnionWith(
+                UnityEngine.Object.FindObjectsByType<EventSystem>(FindObjectsInactive.Include));
+            root = new GameObject("M10 Jingwan test root");
+        }
+
+        [TearDown]
+        public void TearDown()
+        {
+            if (root != null)
+                UnityEngine.Object.DestroyImmediate(root);
+            foreach (EventSystem system in UnityEngine.Object.FindObjectsByType<EventSystem>(FindObjectsInactive.Include))
+                if (system != null && !previousEventSystems.Contains(system))
+                    UnityEngine.Object.DestroyImmediate(system.gameObject);
+            previousEventSystems.Clear();
+            RpgUiLocalization.SetLanguage(previousLanguage);
+        }
+
+        // ------------------------------------------------------------ seeds
+
+        /// <summary>A save through the confirmed M09 berth table (Act 3 is next).</summary>
+        internal static Dictionary<string, int> SeedThroughBerthTable()
+        {
+            Dictionary<string, int> values = M08LinchaoNightTownTests.SeedAfterVoyage(payDeposit: true);
+            Func<string, int> read = M08LinchaoNightTownTests.Reader(values);
+            Action<string, int> write = (k, v) => values[k] = v;
+            Assert.That(M08FirstWorldNoticeFacts.TryRecord(true, read, write), Is.True);
+            M09SplitCommitTestFacts.SeedStampedHanQiaoTable(read, write);
+            return values;
+        }
+
+        private static M06MineCampSceneHost Resume(Transform parent, Dictionary<string, int> values,
+            List<string> written, Action onExit)
+        {
+            Func<string, int> read = M08LinchaoNightTownTests.Reader(values);
+            Action<string, int> write = (k, v) =>
+            {
+                written.Add(k);
+                values[k] = v;
+            };
+            Assert.That(ReturnStoryResume.Evaluate(read), Is.EqualTo(ReturnStoryResumePoint.CampaignEntry));
+            Assert.That(M06MineCampSceneHost.TryCreateResume(parent,
+                ReturnStoryResumePoint.CampaignEntry, read, write, onExit, out M06MineCampSceneHost host), Is.True);
+            return host;
+        }
+
+        private static string En(string key) => RpgUiLocalization.Get(key, RpgUiLocalization.English);
+
+        private static readonly string[] NoticeKeys =
+        {
+            M10WorldNoticeThreeFacts.ConfirmedKey, M10WorldNoticeThreeFacts.ArrivalIdentityKey
+        };
+
+        // ------------------------------------------------------------ tests
+
+        [Test]
+        public void TheDayAfterTheBerthTableOpensOnTheQuayWithTheFerryNoticeAndTheGate()
+        {
+            Dictionary<string, int> values = SeedThroughBerthTable();
+            var written = new List<string>();
+            int exits = 0;
+            M06MineCampSceneHost host = Resume(root.transform, values, written, () => exits++);
+            try
+            {
+                M10JingwanArrival trip = host.ActiveJingwanArrival;
+                Assert.That(trip, Is.Not.Null, "After the M09 table, Act 3 starts on foot in Linchao.");
+                Assert.That(host.ActiveNightTown, Is.Null);
+                Assert.That(trip.IsWalkingTown, Is.True);
+                Assert.That(trip.Walk.World.TimeOfDay, Is.EqualTo(LinchaoTimeOfDay.Day));
+                Assert.That(trip.Walk.HasSpot(M10JingwanArrival.NoticeSpot), Is.True);
+                Assert.That(trip.Walk.HasSpot(M10JingwanArrival.LedgerSpot), Is.True);
+                Assert.That(trip.Walk.HasSpot(M10JingwanArrival.FerrySpot), Is.False,
+                    "The ferry waits until the notice is read.");
+                Assert.That(trip.Walk.ObjectiveText, Is.EqualTo(En(M10JingwanArrival.BoardGoalKey)));
+                Assert.That(trip.AtLinchaoFerry, Is.False);
+                Assert.That(trip.ThreeRecordsMatched, Is.False);
+                Assert.That(host.ActiveCampaignEntry.ActiveMode, Is.EqualTo(ReturnCampaignEntryMode.None));
+                Assert.That(host.ActiveCampaignEntry.CommandHub.FinaleHub.EvaluateNextStage(),
+                    Is.EqualTo(ReturnFinaleStage.M10Assembly));
+                Assert.That(written, Is.Empty);
+                Assert.That(exits, Is.Zero);
+            }
+            finally
+            {
+                host.Dispose();
+            }
+        }
+
+        [Test]
+        public void BeforeTheBerthTableThereIsNoJingwanFerry()
+        {
+            Dictionary<string, int> values = M08LinchaoNightTownTests.SeedAfterVoyage(payDeposit: true);
+            Assert.That(M08FirstWorldNoticeFacts.TryRecord(true, M08LinchaoNightTownTests.Reader(values),
+                (k, v) => values[k] = v), Is.True);
+            var written = new List<string>();
+            M06MineCampSceneHost host = Resume(root.transform, values, written, () => { });
+            try
+            {
+                Assert.That(host.ActiveJingwanArrival, Is.Null);
+                Assert.That(host.ActiveNightTown, Is.Not.Null, "Qi Que's table still comes first.");
+            }
+            finally
+            {
+                host.Dispose();
+            }
+        }
+
+        [Test]
+        public void TheNoticeThenTheFerryCardWithoutATimerAndBackFromTheQuay()
+        {
+            Dictionary<string, int> values = SeedThroughBerthTable();
+            Func<string, int> read = M08LinchaoNightTownTests.Reader(values);
+            var written = new List<string>();
+            int exits = 0;
+            M06MineCampSceneHost host = Resume(root.transform, values, written, () => exits++);
+            try
+            {
+                M10JingwanArrival trip = host.ActiveJingwanArrival;
+                ReturnCampaignEntryHost entry = host.ActiveCampaignEntry;
+                LinchaoTownWalk walk = trip.Walk;
+
+                // The ferry notice board opens the third notice over the town.
+                Assert.That(walk.PlaceAtSpot(M10JingwanArrival.NoticeSpot), Is.True);
+                Assert.That(walk.TryArriveAtSpot(), Is.True);
+                M10WorldNoticeThreeView notice = entry.CommandHub.FinaleHub.ActiveM10Host?.ActiveWorldNoticeView;
+                Assert.That(notice, Is.Not.Null, "The board opens the M10 notice.");
+                Assert.That(trip.IsHeldForNotice && trip.AtLinchaoFerry, Is.True);
+                Assert.That(notice.IsDelivered, Is.False);
+                notice.AcknowledgeButton.onClick.Invoke();
+                Assert.That(notice.IsDisposed, Is.True);
+                Assert.That(M10WorldNoticeThreeFacts.TryReadForCurrentArrival(read, out bool observed) && observed,
+                    Is.True);
+                host.Tick(0.016f);
+                Assert.That(trip.IsWalkingTown, Is.True, "The walk goes on once the notice is read.");
+                Assert.That(trip.AtLinchaoFerry, Is.False);
+                Assert.That(trip.Walk, Is.SameAs(walk));
+                Assert.That(walk.HasSpot(M10JingwanArrival.NoticeSpot), Is.False);
+                Assert.That(walk.HasSpot(M10JingwanArrival.FerrySpot), Is.True);
+                Assert.That(walk.ObjectiveText, Is.EqualTo(En(M10JingwanArrival.FerryGoalKey)));
+                Assert.That(written.Distinct(), Is.EquivalentTo(NoticeKeys), "Only the notice is written.");
+
+                // The ferry: a deadline card with two choices and no timer.
+                var before = new Dictionary<string, int>(values);
+                Assert.That(walk.PlaceAtSpot(M10JingwanArrival.FerrySpot), Is.True);
+                Assert.That(walk.TryArriveAtSpot(), Is.True);
+                RpgStoryChoiceCardView card = trip.ActiveCard;
+                Assert.That(card, Is.Not.Null);
+                Assert.That(trip.Phase, Is.EqualTo(M10JingwanPhase.FerryCard));
+                Assert.That(card.ChoiceCount, Is.EqualTo(2));
+                Assert.That(card.Choice(M10JingwanArrival.BoardChoice).GetComponentInChildren<Text>().text,
+                    Is.EqualTo("Board for Jingwan"));
+                Assert.That(card.Body.text, Does.Contain("whereabouts unknown"));
+                for (int i = 0; i < 30; i++)
+                    host.Tick(1f);
+                Assert.That(trip.ActiveCard, Is.SameAs(card), "Waiting never closes the card.");
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                Assert.That(card.Choice(M10JingwanArrival.BoardChoice).GetComponentInChildren<Text>().text,
+                    Is.EqualTo("上船，去镜湾"));
+                Assert.That(card.Choice(M10JingwanArrival.NotYetChoice).GetComponentInChildren<Text>().text,
+                    Is.EqualTo("还有事要办"));
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+
+                card.Choice(M10JingwanArrival.NotYetChoice).onClick.Invoke();
+                Assert.That(card.IsDisposed, Is.True);
+                Assert.That(trip.IsWalkingTown, Is.True);
+                Assert.That(trip.Walk, Is.SameAs(walk), "Not yet: the same town, still walking.");
+                Assert.That(values, Is.EquivalentTo(before), "Turning back writes nothing.");
+
+                // Board: the crossing card plays over the town the boat leaves.
+                Assert.That(walk.PlaceAtSpot(M10JingwanArrival.FerrySpot), Is.True);
+                Assert.That(walk.TryArriveAtSpot(), Is.True);
+                trip.ActiveCard.Choice(M10JingwanArrival.BoardChoice).onClick.Invoke();
+                Assert.That(trip.Phase, Is.EqualTo(M10JingwanPhase.Crossing));
+                Assert.That(trip.Quay, Is.Null, "No Jingwan before the crossing.");
+                Assert.That(trip.Walk, Is.Not.Null);
+                trip.ActiveCard.Choice(0).onClick.Invoke();
+
+                // The Jingwan quay: the berths, with the registry desk ahead.
+                Assert.That(trip.Phase, Is.EqualTo(M10JingwanPhase.Quay));
+                Assert.That(trip.Walk, Is.Null, "The town is gone.");
+                RpgCampaignRoute quay = trip.Quay;
+                Assert.That(quay, Is.Not.Null);
+                Assert.That(quay.HasTroupe, Is.False);
+                Assert.That(quay.Hud.PlaceText, Is.EqualTo(En("m10.jingwan.place.berths")));
+                Assert.That(quay.Hud.DirectionText, Is.EqualTo(En(M10JingwanArrival.RegistryGoalKey)));
+                Assert.That(quay.Hud.ReturnText, Does.StartWith(En("m10.jingwan.return")));
+                Assert.That(RpgInputAdapter.IsWorldMapContextActive, Is.True);
+                Assert.That(trip.AtJingwanAssembly, Is.False);
+                Assert.That(entry.ActiveMode, Is.EqualTo(ReturnCampaignEntryMode.None));
+                host.Tick(0.016f);
+                Assert.That(host.ActiveJingwanArrival, Is.SameAs(trip), "Walking the quay is play.");
+
+                // Return ferries back to the Linchao quay steps.
+                quay.Hud.ReturnButton.onClick.Invoke();
+                Assert.That(trip.Quay, Is.Null);
+                Assert.That(trip.IsWalkingTown, Is.True);
+                Assert.That(trip.Walk.SpotInReach, Is.EqualTo(M10JingwanArrival.FerrySpot));
+                Assert.That(UnityEngine.Object.FindObjectsByType<RpgMapPlayModeController>(FindObjectsInactive.Include)
+                    .Count(map => map != null && map.CampaignRoute != null), Is.Zero);
+                Assert.That(written.Distinct(), Is.EquivalentTo(NoticeKeys));
+                Assert.That(exits, Is.Zero);
+            }
+            finally
+            {
+                host.Dispose();
+            }
+        }
+
+        [Test]
+        public void JiangShensGateStillOpensTheLedgerAndClosingItReturnsToTheFerryTown()
+        {
+            Dictionary<string, int> values = SeedThroughBerthTable();
+            var written = new List<string>();
+            int exits = 0;
+            M06MineCampSceneHost host = Resume(root.transform, values, written, () => exits++);
+            try
+            {
+                M10JingwanArrival trip = host.ActiveJingwanArrival;
+                Assert.That(trip.Walk.PlaceAtSpot(M10JingwanArrival.LedgerSpot), Is.True);
+                Assert.That(trip.Walk.TryArriveAtSpot(), Is.True);
+                Assert.That(trip.WantsLedger, Is.True);
+                host.Tick(0.016f);
+                ReturnCampaignEntryHost entry = host.ActiveCampaignEntry;
+                Assert.That(entry.ActiveMode, Is.EqualTo(ReturnCampaignEntryMode.StoryLedger));
+                Assert.That(host.ActiveJingwanArrival, Is.Null);
+                ReturnStoryLedgerView ledger = entry.CommandHub.LedgerHost.ActiveView;
+                Assert.That(ledger, Is.Not.Null);
+                ledger.CloseButton.onClick.Invoke();
+                host.Tick(0.016f);
+                Assert.That(host.ActiveJingwanArrival, Is.Not.Null, "Closing the ledger walks the town again.");
+                Assert.That(host.ActiveJingwanArrival.IsWalkingTown, Is.True);
+                Assert.That(written, Is.Empty);
+                Assert.That(exits, Is.Zero);
+            }
+            finally
+            {
+                host.Dispose();
+            }
+        }
+
+        // ------------------------------------------------------- play mode
+
+        [UnityTest]
+        public IEnumerator LinchaoFerryToTheJingwanAssemblyCapturesGameView()
+        {
+            EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            yield return new EnterPlayMode(expectDomainReload: true);
+            yield return null;
+            // Lambdas' closures created before the reload would be lost:
+            // the walk runs in its own iterator.
+            yield return RunFerryToAssembly();
+            yield return new ExitPlayMode();
+        }
+
+        private static IEnumerator RunFerryToAssembly()
+        {
+            float typing = RpgDialoguePager.CharactersPerSecond;
+            RpgDialoguePager.CharactersPerSecond = 0f;
+            var input = new InputTestFixture();
+            var owner = new GameObject("M10 Jingwan loop");
+            string language = RpgUiLocalization.Language;
+            M06MineCampSceneHost host = null;
+            input.Setup();
+            try
+            {
+                InputSystem.AddDevice<Gamepad>();
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                Dictionary<string, int> values = SeedThroughBerthTable();
+                Func<string, int> read = M08LinchaoNightTownTests.Reader(values);
+                var written = new List<string>();
+                host = Resume(owner.transform, values, written, () => { });
+                yield return Frames(host, 2);
+                M10JingwanArrival trip = host.ActiveJingwanArrival;
+                Assert.That(trip, Is.Not.Null);
+                ReturnCampaignEntryHost entry = host.ActiveCampaignEntry;
+
+                // The notice at the ferry board.
+                Assert.That(trip.Walk.PlaceAtSpot(M10JingwanArrival.NoticeSpot), Is.True);
+                yield return Frames(host, 1);
+                Assert.That(trip.Walk.TryArriveAtSpot(), Is.True);
+                yield return Frames(host, 2);
+                M10WorldNoticeThreeView notice = entry.CommandHub.FinaleHub.ActiveM10Host?.ActiveWorldNoticeView;
+                Assert.That(notice, Is.Not.Null);
+                CaptureFrames(trip.Walk.World, notice.Panel.GetComponentInParent<Canvas>(), "m10-ferry-notice",
+                    notice.LayoutForViewportAspect);
+                notice.AcknowledgeButton.onClick.Invoke();
+                yield return Frames(host, 2);
+                Assert.That(trip.IsWalkingTown, Is.True);
+
+                // The ferry's deadline card, then the crossing over the town.
+                Assert.That(trip.Walk.PlaceAtSpot(M10JingwanArrival.FerrySpot), Is.True);
+                yield return Frames(host, 1);
+                Assert.That(trip.Walk.TryArriveAtSpot(), Is.True);
+                yield return Frames(host, 2);
+                RpgStoryChoiceCardView card = trip.ActiveCard;
+                Assert.That(card, Is.Not.Null);
+                CaptureFrames(trip.Walk.World, card.Canvas, "m10-ferry-deadline-card", card.LayoutForViewportAspect);
+                card.Choice(M10JingwanArrival.BoardChoice).onClick.Invoke();
+                yield return Frames(host, 1);
+                RpgStoryChoiceCardView crossing = trip.ActiveCard;
+                Assert.That(crossing, Is.Not.Null);
+                CaptureFrames(trip.Walk.World, crossing.Canvas, "m10-crossing-card", crossing.LayoutForViewportAspect);
+                crossing.Choice(0).onClick.Invoke();
+                yield return Frames(host, 2);
+
+                RpgMapPlayModeController map = trip.Map;
+                RpgCampaignRoute quay = trip.Quay;
+                Assert.That(quay, Is.Not.Null);
+                RpgCampaignMapHud hud = quay.Hud;
+                CaptureHud(hud, "m10-jingwan-quay");
+
+                // The hall door before the name is matched: Yi Lei's line, no assembly.
+                yield return WalkTo(host, map, () => quay.StopHere == M10JingwanArrival.HallStop,
+                    new Vector2(38.5f, 18.5f));
+                Assert.That(hud.InvestigateButton.isActiveAndEnabled, Is.True);
+                hud.InvestigateButton.onClick.Invoke();
+                yield return Frames(host, 1);
+                RpgStoryChoiceCardView locked = trip.ActiveCard;
+                Assert.That(locked, Is.Not.Null);
+                Assert.That(locked.Body.text, Does.Contain("empty-handed"));
+                Assert.That(entry.CommandHub.FinaleHub.ActiveM10Host?.ActiveView, Is.Null);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                hud.LayoutCaseForViewportAspect(locked, 16f / 9f);
+                hud.WorldCamera.Render();
+                RpgFrameCapture.CaptureOverlayCanvasAt(locked.Canvas, "m10-hall-locked-zh-960x540", 960, 540);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                locked.Choice(0).onClick.Invoke();
+                yield return Frames(host, 2);
+
+                // The bench waits for the registry desk.
+                yield return WalkTo(host, map, () => quay.StopHere == M10JingwanArrival.BenchStop,
+                    new Vector2(26.5f, 16.5f));
+                Assert.That(hud.InvestigateButton.gameObject.activeSelf, Is.False,
+                    "Yi Lei's bench opens after the registry desk.");
+                yield return WalkTo(host, map, () => quay.StopHere == M10JingwanArrival.RegistryStop,
+                    new Vector2(15.5f, 18.5f));
+                hud.InvestigateButton.onClick.Invoke();
+                yield return Frames(host, 1);
+                Assert.That(trip.ActiveCard.Body.text, Does.Contain("Ruiya"));
+                trip.ActiveCard.Choice(0).onClick.Invoke();
+                yield return Frames(host, 2);
+                Assert.That(trip.RegistryVisited, Is.True);
+                Assert.That(hud.DirectionText, Is.EqualTo(En(M10JingwanArrival.BenchGoalKey)));
+
+                // Yi Lei's bench: a wrong comparison retries at no cost.
+                yield return WalkTo(host, map, () => quay.StopHere == M10JingwanArrival.BenchStop,
+                    new Vector2(26.5f, 16.5f));
+                hud.InvestigateButton.onClick.Invoke();
+                yield return Frames(host, 1);
+                RpgStoryChoiceCardView bench = trip.ActiveCard;
+                Assert.That(bench.ChoiceCount, Is.EqualTo(3));
+                foreach (string lang in new[] { RpgUiLocalization.Chinese, RpgUiLocalization.English })
+                {
+                    RpgUiLocalization.SetLanguage(lang);
+                    string suffix = lang == RpgUiLocalization.Chinese ? "zh" : "en";
+                    foreach (var size in new[] { new Vector2Int(960, 540), new Vector2Int(320, 800) })
+                    {
+                        hud.LayoutCaseForViewportAspect(bench, (float)size.x / size.y);
+                        hud.WorldCamera.Render();
+                        RpgFrameCapture.CaptureOverlayCanvasAt(bench.Canvas,
+                            $"m10-yilei-bench-{suffix}-{size.x}x{size.y}", size.x, size.y);
+                    }
+                }
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                var beforeChoice = new Dictionary<string, int>(values);
+                bench.Choice(M10JingwanArrival.BerthChoice).onClick.Invoke();
+                Assert.That(trip.ThreeRecordsMatched, Is.False);
+                Assert.That(bench.ChoiceCount, Is.EqualTo(3), "The same three records, again.");
+                bench.Choice(M10JingwanArrival.OwnNameChoice).onClick.Invoke();
+                Assert.That(trip.ThreeRecordsMatched, Is.False);
+                bench.Choice(M10JingwanArrival.FamilyChoice).onClick.Invoke();
+                Assert.That(trip.ThreeRecordsMatched, Is.True);
+                Assert.That(bench.ChoiceCount, Is.EqualTo(1));
+                Assert.That(bench.Body.text, Does.Contain("seal"));
+                Assert.That(values, Is.EquivalentTo(beforeChoice), "Matching the name is not saved.");
+                bench.Choice(0).onClick.Invoke();
+                yield return Frames(host, 2);
+                Assert.That(hud.DirectionText, Is.EqualTo(En(M10JingwanArrival.HallGoalKey)));
+
+                // The hall door opens the M10 assembly over the quay.
+                yield return WalkTo(host, map, () => quay.StopHere == M10JingwanArrival.HallStop,
+                    new Vector2(38.5f, 18.5f));
+                Assert.That(trip.AtJingwanAssembly, Is.True);
+                hud.InvestigateButton.onClick.Invoke();
+                yield return Frames(host, 2);
+                M10AssemblyView assembly = entry.CommandHub.FinaleHub.ActiveM10Host?.ActiveView;
+                Assert.That(assembly, Is.Not.Null, "The hall door opens the assembly.");
+                Assert.That(assembly.Session.Phase, Is.EqualTo(M10AssemblyPhase.ThreeRecordReconciliation),
+                    "The notice read at the ferry is carried in.");
+                Assert.That(entry.ActiveMode, Is.EqualTo(ReturnCampaignEntryMode.FinaleFlow));
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                hud.LayoutCaseForViewportAspect(assembly, 16f / 9f);
+                hud.WorldCamera.Render();
+                RpgFrameCapture.CaptureOverlayCanvasAt(assembly.Panel.GetComponentInParent<Canvas>(),
+                    "m10-assembly-at-hall-zh-960x540", 960, 540);
+                Assert.That(written.Distinct(), Is.EquivalentTo(NoticeKeys),
+                    "Up to the assembly only the notice is written.");
+                Assert.That(read(M10AssemblyFacts.ConfirmedKey), Is.Zero);
+
+                void ChooseAssembly(Button choice)
+                {
+                    assembly.Pager.FinishAll();
+                    Assert.That(choice.IsActive() && choice.IsInteractable(), Is.True, choice.name);
+                    choice.onClick.Invoke();
+                }
+                ChooseAssembly(assembly.ReconcileRecordsButton);
+                assembly.Pager.FinishAll();
+                ChooseAssembly(assembly.PresentM02CopyButton.IsActive()
+                    ? assembly.PresentM02CopyButton : assembly.RetrieveArchiveCopyButton);
+                ChooseAssembly(assembly.KeepConfidentialButton);
+                ChooseAssembly(assembly.SignFullCoverageButton);
+                ChooseAssembly(assembly.HearBellTowerReportButton);
+                ChooseAssembly(assembly.ConfirmAssemblyButton);
+                yield return Frames(host, 2);
+                Assert.That(M10AssemblyFacts.TryRead(read, out M10AssemblyRecord? savedAssembly), Is.True);
+                Assert.That(savedAssembly.HasValue, Is.True);
+                Assert.That(host.ActiveJingwanArrival, Is.Null);
+                var ferry = host.ActiveHuilanFerryCard;
+                Assert.That(ferry, Is.Not.Null, "Leaving the hall after confirming opens the coast ferry, not the ledger.");
+                Assert.That(entry.CommandHub.FinaleHub.ActiveM11Host?.ActiveView, Is.Null);
+                var beforeFerry = new Dictionary<string, int>(values);
+
+                foreach (var locale in new[] { RpgUiLocalization.English, RpgUiLocalization.Chinese })
+                {
+                    RpgUiLocalization.SetLanguage(locale);
+                    string lang = locale == RpgUiLocalization.Chinese ? "zh" : "en";
+                    var label = ferry.Choice(0).GetComponentInChildren<Text>();
+                    var button = (RectTransform)ferry.Choice(0).transform;
+                    foreach (int height in new[] { 800, 568 })
+                    {
+                        ferry.LayoutForViewportAspect(320f / height);
+                        Canvas.ForceUpdateCanvases();
+                        Assert.That(ferry.Heading.fontSize, Is.EqualTo(42));
+                        Assert.That(ferry.Body.fontSize, Is.EqualTo(40));
+                        Assert.That(label.fontSize, Is.EqualTo(40));
+                        Assert.That(label.resizeTextForBestFit || ferry.Heading.resizeTextForBestFit, Is.False);
+                        Assert.That(ferry.Body.preferredHeight, Is.LessThanOrEqualTo(ferry.Body.rectTransform.rect.height));
+                        Assert.That(label.preferredWidth, Is.LessThanOrEqualTo(label.rectTransform.rect.width));
+                        Assert.That(button.rect.height * 320f / 960f, Is.GreaterThanOrEqualTo(44f));
+                        string frame = height == 800 ? $"m11-huilan-coast-ferry-portrait-{lang}"
+                            : $"m11-huilan-coast-ferry-short-{lang}";
+                        RpgFrameCapture.CaptureOverlayCanvasAt(ferry.Canvas, frame, 320, height);
+                    }
+                    ferry.LayoutForViewportAspect(16f / 9f);
+                    Assert.That(ferry.Body.fontSize, Is.EqualTo(16));
+                    Assert.That(label.fontSize, Is.EqualTo(15));
+                    Assert.That(label.resizeTextForBestFit, Is.True);
+                }
+                ferry.LayoutForViewportAspect(320f / 800f);
+                ferry.Choice(0).onClick.Invoke();
+                yield return Frames(host, 1);
+                var rescue = entry.CommandHub.FinaleHub.ActiveM11Host?.ActiveView;
+                Assert.That(rescue, Is.Not.Null, "The ferry lands outside Huilan Pass.");
+                Assert.That(rescue.Session.Phase, Is.EqualTo(M11Phase.ThreeBellsAndEntry));
+                Assert.That(values, Is.EquivalentTo(beforeFerry), "Moving to the shore cannot write an outcome.");
+                rescue.LayoutForViewportAspect(320f / 800f);
+                RpgFrameCapture.CaptureOverlayCanvasAt(rescue.Panel.GetComponentInParent<Canvas>(),
+                    "m11-huilan-coast-arrival-portrait-zh", 320, 800);
+            }
+            finally
+            {
+                host?.Dispose();
+                UnityEngine.Object.Destroy(owner);
+                RpgUiLocalization.SetLanguage(language);
+                RpgDialoguePager.CharactersPerSecond = typing;
+                input.TearDown();
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator JingwanTheaterStepsToTheST01ChoiceCapturesGameView()
+        {
+            EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            yield return new EnterPlayMode(expectDomainReload: true);
+            yield return null;
+            yield return RunTheaterToChoice();
+            yield return new ExitPlayMode();
+        }
+
+        // Land on the quay, then play ST-01's second encounter on foot:
+        // the steps, the stage door three times, the argument, the old
+        // warehouse and the neighbours, a look at the boycott, and the
+        // choice at the stage door. Only the choice is written.
+        private static IEnumerator RunTheaterToChoice()
+        {
+            float typing = RpgDialoguePager.CharactersPerSecond;
+            RpgDialoguePager.CharactersPerSecond = 0f;
+            var input = new InputTestFixture();
+            var owner = new GameObject("M10 Jingwan theater loop");
+            string language = RpgUiLocalization.Language;
+            M06MineCampSceneHost host = null;
+            input.Setup();
+            try
+            {
+                InputSystem.AddDevice<Gamepad>();
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                Dictionary<string, int> values = SeedThroughBerthTable();
+                Func<string, int> read = M08LinchaoNightTownTests.Reader(values);
+                var written = new List<string>();
+                host = Resume(owner.transform, values, written, () => { });
+                yield return Frames(host, 2);
+                M10JingwanArrival trip = host.ActiveJingwanArrival;
+                ReturnCampaignEntryHost entry = host.ActiveCampaignEntry;
+                Assert.That(trip.Walk.PlaceAtSpot(M10JingwanArrival.NoticeSpot), Is.True);
+                yield return Frames(host, 1);
+                Assert.That(trip.Walk.TryArriveAtSpot(), Is.True);
+                yield return Frames(host, 2);
+                entry.CommandHub.FinaleHub.ActiveM10Host.ActiveWorldNoticeView.AcknowledgeButton.onClick.Invoke();
+                yield return Frames(host, 2);
+                Assert.That(trip.Walk.PlaceAtSpot(M10JingwanArrival.FerrySpot), Is.True);
+                yield return Frames(host, 1);
+                Assert.That(trip.Walk.TryArriveAtSpot(), Is.True);
+                yield return Frames(host, 2);
+                trip.ActiveCard.Choice(M10JingwanArrival.BoardChoice).onClick.Invoke();
+                yield return Frames(host, 1);
+                trip.ActiveCard.Choice(0).onClick.Invoke();
+                yield return Frames(host, 2);
+
+                RpgMapPlayModeController map = trip.Map;
+                RpgCampaignRoute quay = trip.Quay;
+                RpgCampaignMapHud hud = quay.Hud;
+                ST01JingwanTheaterVisit theater = trip.Theater;
+                Assert.That(theater, Is.Not.Null);
+
+                // The boatmen on the steps, right off the ferry.
+                yield return WalkTo(host, map, () => quay.StopHere == ST01JingwanTheaterVisit.StepsStop,
+                    new Vector2(10.5f, 16.5f));
+                Assert.That(hud.PlaceText, Is.EqualTo(En("m10.jingwan.place.theater")));
+                hud.InvestigateButton.onClick.Invoke();
+                yield return Frames(host, 1);
+                RpgStoryChoiceCardView steps = theater.ActiveCard;
+                Assert.That(steps, Is.Not.Null);
+                Assert.That(steps.BodyKey, Is.EqualTo(ST01JingwanTheaterVisit.StepsBodyKey));
+                CaptureCase(hud, steps, steps.Canvas, "m10-st01-theater-steps", false);
+                yield return Choose(host, theater, ST01JingwanTheaterVisit.HearKey);
+                Assert.That(theater.DisplacedResidentsHeard, Is.True);
+
+                // The stage door: both scripts, then the rehearsal.
+                yield return WalkTo(host, map, () => quay.StopHere == ST01JingwanTheaterVisit.BackstageStop,
+                    new Vector2(7.5f, 18.6f));
+                foreach (string step in new[]
+                {
+                    ST01JingwanTheaterVisit.OriginalKey, ST01JingwanTheaterVisit.CutKey,
+                    ST01JingwanTheaterVisit.RehearsalKey
+                })
+                {
+                    hud.InvestigateButton.onClick.Invoke();
+                    yield return Frames(host, 1);
+                    yield return Choose(host, theater, step);
+                }
+                Assert.That(theater.RehearsalObserved && theater.LiuLingPresent, Is.True);
+
+                // Liu Ling at the stage door with the cut script.
+                hud.InvestigateButton.onClick.Invoke();
+                yield return Frames(host, 1);
+                RpgStoryChoiceCardView argue = theater.ActiveCard;
+                Assert.That(argue.BodyKey, Is.EqualTo(ST01JingwanTheaterVisit.ArgueBodyKey));
+                CaptureCase(hud, argue, argue.Canvas, "m10-st01-backstage-argument", true);
+                yield return Choose(host, theater, ST01JingwanTheaterVisit.DoorplatesLineKey);
+                Assert.That(theater.Argued, Is.True);
+
+                // The old warehouse at the far end, then the neighbours on the steps.
+                yield return WalkTo(host, map, () => quay.StopHere == ST01JingwanTheaterVisit.WarehouseStop,
+                    new Vector2(43.5f, 18.5f));
+                hud.InvestigateButton.onClick.Invoke();
+                yield return Frames(host, 1);
+                yield return Choose(host, theater, ST01JingwanTheaterVisit.BookKey);
+                yield return WalkTo(host, map, () => quay.StopHere == ST01JingwanTheaterVisit.StepsStop,
+                    new Vector2(10.5f, 16.5f));
+                hud.InvestigateButton.onClick.Invoke();
+                yield return Frames(host, 1);
+                yield return Choose(host, theater, ST01JingwanTheaterVisit.TicketsKey);
+                Assert.That(theater.AlternateStageAndFundingPrepared, Is.True);
+
+                // Under her portrait the boycott is offered, and only warned of.
+                yield return WalkTo(host, map, () => quay.StopHere == ST01JingwanTheaterVisit.PortraitStop,
+                    new Vector2(4.5f, 17.5f));
+                hud.InvestigateButton.onClick.Invoke();
+                yield return Frames(host, 1);
+                RpgStoryChoiceCardView portrait = theater.ActiveCard;
+                Press(portrait, ST01JingwanTheaterVisit.ReadAloudKey);
+                Assert.That(portrait.BodyKey, Is.EqualTo(ST01JingwanTheaterVisit.ReadAloudConfirmKey));
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                hud.LayoutCaseForViewportAspect(portrait, 16f / 9f);
+                hud.WorldCamera.Render();
+                RpgFrameCapture.CaptureOverlayCanvasAt(portrait.Canvas, "m10-st01-portrait-confirm-zh-960x540", 960, 540);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                yield return Choose(host, theater, ST01JingwanTheaterVisit.CloseKey);
+                Assert.That(theater.PublicBoycottActuallyDeclared, Is.False);
+
+                // Back at the stage door: show her, and choose the rewrite.
+                yield return WalkTo(host, map, () => quay.StopHere == ST01JingwanTheaterVisit.BackstageStop,
+                    new Vector2(7.5f, 18.6f));
+                hud.InvestigateButton.onClick.Invoke();
+                yield return Frames(host, 1);
+                Press(theater.ActiveCard, ST01JingwanTheaterVisit.DecideKey);
+                yield return Frames(host, 1);
+                ST01TheaterChoiceView choice = theater.ActiveChoiceView;
+                Assert.That(choice, Is.Not.Null, "The stage door opens the ST-01 choice.");
+                choice.Pager.FinishAll();
+                Assert.That(choice.RewriteButton.interactable, Is.True);
+                Assert.That(choice.ContractButton.interactable || choice.BoycottButton.interactable, Is.False);
+                CaptureCase(hud, choice, choice.Panel.GetComponentInParent<Canvas>(), "m10-st01-theater-choice", true);
+                Assert.That(written.Distinct(), Is.EquivalentTo(NoticeKeys), "Nothing of the theater is saved yet.");
+                choice.Pager.FinishAll();
+                choice.RewriteButton.onClick.Invoke();
+                yield return Frames(host, 2);
+                Assert.That(ST01RegionalStoryFacts.TryRead(read, out ST01RegionalOutcome outcome), Is.True);
+                Assert.That(outcome.Theater, Is.EqualTo(ST01TheaterChoice.RewritePlayWithFundingRisk));
+                Assert.That(written.Distinct(), Is.EquivalentTo(NoticeKeys.Concat(new[]
+                {
+                    ST01RegionalStoryFacts.TheaterChoiceKey, ST01RegionalStoryFacts.TheaterConfirmedKey
+                })), "The choice writes only its own two facts.");
+                Assert.That(trip.IsOnQuay, Is.True, "The quay goes on after the choice.");
+                Assert.That(read(M10AssemblyFacts.ConfirmedKey), Is.Zero);
+            }
+            finally
+            {
+                host?.Dispose();
+                UnityEngine.Object.Destroy(owner);
+                RpgUiLocalization.SetLanguage(language);
+                RpgDialoguePager.CharactersPerSecond = typing;
+                input.TearDown();
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator JingwanIntakeWindowShackAndAdoptionCapturesGameView()
+        {
+            EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            yield return new EnterPlayMode(expectDomainReload: true);
+            yield return null;
+            yield return RunIntakeToAdoption();
+            yield return new ExitPlayMode();
+        }
+
+        // RC-02 on foot: match the name at the bench, the window's checks,
+        // the night at Shi Leng's shack, and the adoption at the desk.
+        private static IEnumerator RunIntakeToAdoption()
+        {
+            float typing = RpgDialoguePager.CharactersPerSecond;
+            RpgDialoguePager.CharactersPerSecond = 0f;
+            var input = new InputTestFixture();
+            var owner = new GameObject("M10 Jingwan intake loop");
+            string language = RpgUiLocalization.Language;
+            M06MineCampSceneHost host = null;
+            input.Setup();
+            try
+            {
+                InputSystem.AddDevice<Gamepad>();
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                Dictionary<string, int> values = SeedThroughBerthTable();
+                Func<string, int> read = M08LinchaoNightTownTests.Reader(values);
+                var written = new List<string>();
+                host = Resume(owner.transform, values, written, () => { });
+                yield return Frames(host, 2);
+                M10JingwanArrival trip = host.ActiveJingwanArrival;
+                ReturnCampaignEntryHost entry = host.ActiveCampaignEntry;
+                Assert.That(trip.Walk.PlaceAtSpot(M10JingwanArrival.NoticeSpot), Is.True);
+                yield return Frames(host, 1);
+                Assert.That(trip.Walk.TryArriveAtSpot(), Is.True);
+                yield return Frames(host, 2);
+                entry.CommandHub.FinaleHub.ActiveM10Host.ActiveWorldNoticeView.AcknowledgeButton.onClick.Invoke();
+                yield return Frames(host, 2);
+                Assert.That(trip.Walk.PlaceAtSpot(M10JingwanArrival.FerrySpot), Is.True);
+                yield return Frames(host, 1);
+                Assert.That(trip.Walk.TryArriveAtSpot(), Is.True);
+                yield return Frames(host, 2);
+                trip.ActiveCard.Choice(M10JingwanArrival.BoardChoice).onClick.Invoke();
+                yield return Frames(host, 1);
+                trip.ActiveCard.Choice(0).onClick.Invoke();
+                yield return Frames(host, 2);
+
+                RpgMapPlayModeController map = trip.Map;
+                RpgCampaignRoute quay = trip.Quay;
+                RpgCampaignMapHud hud = quay.Hud;
+                RC02JingwanIntakeVisit intake = trip.Intake;
+
+                // Yi Lei is still at the bench: no one behind the window.
+                yield return WalkTo(host, map, () => quay.StopHere == RC02JingwanIntakeVisit.WindowStop,
+                    new Vector2(20.5f, 18.6f));
+                hud.InvestigateButton.onClick.Invoke();
+                yield return Frames(host, 1);
+                Assert.That(intake.ActiveCard.BodyKey, Is.EqualTo(RC02JingwanIntakeVisit.WindowEmptyKey));
+                yield return Choose(host, intake.ActiveCard, M10JingwanArrival.CloseKey);
+
+                // The registry, then the name at the bench.
+                yield return WalkTo(host, map, () => quay.StopHere == M10JingwanArrival.RegistryStop,
+                    new Vector2(15.5f, 18.5f));
+                hud.InvestigateButton.onClick.Invoke();
+                yield return Frames(host, 1);
+                yield return Choose(host, trip.ActiveCard, M10JingwanArrival.CloseKey);
+                yield return WalkTo(host, map, () => quay.StopHere == M10JingwanArrival.BenchStop,
+                    new Vector2(26.5f, 16.5f));
+                hud.InvestigateButton.onClick.Invoke();
+                yield return Frames(host, 1);
+                trip.ActiveCard.Choice(M10JingwanArrival.FamilyChoice).onClick.Invoke();
+                yield return Choose(host, trip.ActiveCard, M10JingwanArrival.CloseKey);
+                Assert.That(intake.YiLeiAtWindow, Is.True);
+
+                // The window: three checks, then "come back tomorrow".
+                yield return WalkTo(host, map, () => quay.StopHere == RC02JingwanIntakeVisit.WindowStop,
+                    new Vector2(20.5f, 18.6f));
+                hud.InvestigateButton.onClick.Invoke();
+                yield return Frames(host, 1);
+                RC02ZhengYuanView window = intake.ActiveView;
+                Assert.That(window, Is.Not.Null, "The window opens the RC-02 case.");
+                window.Pager.FinishAll();
+                CaptureCase(hud, window, window.Panel.GetComponentInParent<Canvas>(), "m10-rc02-intake-window", true);
+                foreach (Func<RC02ZhengYuanView, Button> check in new Func<RC02ZhengYuanView, Button>[]
+                    { v => v.ToothCheckButton, v => v.FlankQuestionButton, v => v.HandQuestionButton })
+                {
+                    window.Pager.FinishAll();
+                    check(window).onClick.Invoke();
+                }
+                window.Pager.FinishAll();
+                window.LeaveForNowButton.onClick.Invoke();
+                yield return Frames(host, 2);
+                Assert.That(intake.SentHome && intake.ActiveView == null, Is.True);
+
+                // The night at the shack by the net racks.
+                yield return WalkTo(host, map, () => quay.StopHere == RC02JingwanIntakeVisit.ShackStop,
+                    new Vector2(42.5f, 14.5f));
+                hud.InvestigateButton.onClick.Invoke();
+                yield return Frames(host, 1);
+                RpgStoryChoiceCardView night = intake.ActiveCard;
+                Assert.That(night.BodyKey, Is.EqualTo(RC02JingwanIntakeVisit.ShackNightKey));
+                CaptureCase(hud, night, night.Canvas, "m10-rc02-shack-night", false);
+                yield return Choose(host, night, RC02JingwanIntakeVisit.WhoKey);
+                hud.InvestigateButton.onClick.Invoke();
+                yield return Frames(host, 1);
+                yield return Choose(host, intake.ActiveCard, RC02JingwanIntakeVisit.WhyKey);
+                Assert.That(intake.ShiLengWillingForAdoption, Is.True);
+
+                // The desk: adopt, and she says his name.
+                yield return WalkTo(host, map, () => quay.StopHere == RC02JingwanIntakeVisit.WindowStop,
+                    new Vector2(20.5f, 18.6f));
+                hud.InvestigateButton.onClick.Invoke();
+                yield return Frames(host, 1);
+                RC02ZhengYuanView desk = intake.ActiveView;
+                Assert.That(desk.Session.Stage, Is.EqualTo(RC02Stage.DeskDecision));
+                desk.Pager.FinishAll();
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                hud.LayoutCaseForViewportAspect(desk, 16f / 9f);
+                hud.WorldCamera.Render();
+                RpgFrameCapture.CaptureOverlayCanvasAt(desk.Panel.GetComponentInParent<Canvas>(),
+                    "m10-rc02-desk-zh-960x540", 960, 540);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                Assert.That(written.Distinct(), Is.EquivalentTo(NoticeKeys), "Nothing of the case is saved yet.");
+                foreach (Func<RC02ZhengYuanView, Button> step in new Func<RC02ZhengYuanView, Button>[]
+                    { v => v.BeginAdoptionButton, v => v.WaitQuietlyButton, v => v.ConfirmAdoptionButton })
+                {
+                    desk.Pager.FinishAll();
+                    step(desk).onClick.Invoke();
+                }
+                yield return Frames(host, 2);
+                Assert.That(RC02ZhengYuanFacts.TryRead(read, out RC02ZhengYuanRecord? saved) && saved.HasValue, Is.True);
+                Assert.That(saved.Value.Resolution, Is.EqualTo(RC02Resolution.AdoptAsShiLeng));
+                Assert.That(written.Except(NoticeKeys).All(key => key.StartsWith("rpg.story.rc02.", StringComparison.Ordinal)),
+                    Is.True, "The adoption writes only RC-02's own facts.");
+                Assert.That(trip.IsOnQuay, Is.True);
+                Assert.That(read(M10AssemblyFacts.ConfirmedKey), Is.Zero);
+            }
+            finally
+            {
+                host?.Dispose();
+                UnityEngine.Object.Destroy(owner);
+                RpgUiLocalization.SetLanguage(language);
+                RpgDialoguePager.CharactersPerSecond = typing;
+                input.TearDown();
+            }
+        }
+
+        // Press a choice on an open card, then Go On back to the quay.
+        private static IEnumerator Choose(M06MineCampSceneHost host, RpgStoryChoiceCardView card, string key)
+        {
+            Press(card, key);
+            yield return Frames(host, 1);
+            if (!card.IsDisposed && card.ChoiceCount == 1 &&
+                card.Choice(0).GetComponentInChildren<Text>().text == En(M10JingwanArrival.CloseKey))
+                card.Choice(0).onClick.Invoke();
+            yield return Frames(host, 2);
+            Assert.That(card.IsDisposed, Is.True, key);
+        }
+
+        private static void Press(RpgStoryChoiceCardView card, string key)
+        {
+            Assert.That(card, Is.Not.Null, key);
+            for (int i = 0; i < card.ChoiceCount; i++)
+                if (card.Choice(i).GetComponentInChildren<Text>().text == En(key))
+                {
+                    card.Choice(i).onClick.Invoke();
+                    return;
+                }
+            Assert.Fail("No choice " + key + " on the card.");
+        }
+
+        // Press a choice on the open theater card, then Go On back to the quay.
+        private static IEnumerator Choose(M06MineCampSceneHost host, ST01JingwanTheaterVisit theater, string key)
+        {
+            Press(theater.ActiveCard, key);
+            yield return Frames(host, 1);
+            if (theater.ActiveCard != null)
+                Press(theater.ActiveCard, ST01JingwanTheaterVisit.CloseKey);
+            yield return Frames(host, 2);
+            Assert.That(theater.ActiveCard, Is.Null);
+        }
+
+        private static void CaptureCase(RpgCampaignMapHud hud, IRpgCampaignStopView view, Canvas canvas,
+            string stage, bool portraitToo)
+        {
+            string previous = RpgUiLocalization.Language;
+            try
+            {
+                foreach (string lang in new[] { RpgUiLocalization.Chinese, RpgUiLocalization.English })
+                {
+                    RpgUiLocalization.SetLanguage(lang);
+                    string suffix = lang == RpgUiLocalization.Chinese ? "zh" : "en";
+                    var sizes = portraitToo
+                        ? new[] { new Vector2Int(960, 540), new Vector2Int(320, 800) }
+                        : new[] { new Vector2Int(960, 540) };
+                    foreach (Vector2Int size in sizes)
+                    {
+                        hud.LayoutCaseForViewportAspect(view, (float)size.x / size.y);
+                        hud.WorldCamera.Render();
+                        RpgFrameCapture.CaptureOverlayCanvasAt(canvas,
+                            $"{stage}-{suffix}-{size.x}x{size.y}", size.x, size.y);
+                    }
+                }
+            }
+            finally
+            {
+                RpgUiLocalization.SetLanguage(previous);
+            }
+        }
+
+        // Drive the scene host as ReturnOpeningContinuation.Update does.
+        private static IEnumerator Frames(M06MineCampSceneHost host, int count)
+        {
+            for (int i = 0; i < count; i++)
+            {
+                yield return null;
+                if (host != null && !host.IsDisposed)
+                    host.Tick(Time.unscaledDeltaTime);
+            }
+        }
+
+        // Walk the quay's real tiles toward a point: along the cobbled lane
+        // (y 14.5) first, then across, until done or the walk stalls.
+        private static IEnumerator WalkTo(M06MineCampSceneHost host, RpgMapPlayModeController map,
+            Func<bool> done, Vector2 target)
+        {
+            const float dt = 1f / 30f;
+            RpgCampaignRoute route = map.CampaignRoute;
+            for (int leg = 0; leg < 3 && !done(); leg++)
+            {
+                for (int i = 0; i < 600 && !done(); i++)
+                {
+                    Vector2 at = route.Position;
+                    Vector2 goal = leg == 0 ? new Vector2(at.x, 14.5f)
+                        : leg == 1 ? new Vector2(target.x, 14.5f) : target;
+                    Vector2 delta = goal - at;
+                    if (delta.magnitude < 0.2f)
+                        break;
+                    map.ProcessInputFrame(new RpgMapInputFrame { Move = delta.normalized }, dt);
+                }
+                yield return Frames(host, 1);
+            }
+            Assert.That(done(), Is.True, $"Walking toward {target} stopped at {route.Position}.");
+        }
+
+        private static void CaptureHud(RpgCampaignMapHud hud, string stage)
+        {
+            string previous = RpgUiLocalization.Language;
+            try
+            {
+                foreach (string language in new[] { RpgUiLocalization.Chinese, RpgUiLocalization.English })
+                {
+                    RpgUiLocalization.SetLanguage(language);
+                    string suffix = language == RpgUiLocalization.Chinese ? "zh" : "en";
+                    foreach (var size in new[] { new Vector2Int(960, 540), new Vector2Int(320, 800) })
+                    {
+                        hud.LayoutForViewportAspect((float)size.x / size.y);
+                        hud.WorldCamera.Render();
+                        RpgFrameCapture.CaptureOverlayCanvasAt(hud.Canvas,
+                            $"{stage}-{suffix}-{size.x}x{size.y}", size.x, size.y);
+                    }
+                }
+            }
+            finally
+            {
+                RpgUiLocalization.SetLanguage(previous);
+            }
+        }
+
+        private static void CaptureFrames(RpgStageWorld world, Canvas canvas, string stage, Action<float> layout)
+        {
+            Assert.That(world, Is.Not.Null, stage);
+            Assert.That(canvas, Is.Not.Null, stage);
+            string previous = RpgUiLocalization.Language;
+            try
+            {
+                foreach (string language in new[] { RpgUiLocalization.Chinese, RpgUiLocalization.English })
+                {
+                    RpgUiLocalization.SetLanguage(language);
+                    string suffix = language == RpgUiLocalization.Chinese ? "zh" : "en";
+                    RpgFrameCapture.CaptureWorldWithCanvas(world, canvas, stage + "-" + suffix + "-16x9", 960, 540,
+                        (width, height) => layout?.Invoke((float)width / height));
+                    RpgFrameCapture.CaptureWorldWithCanvas(world, canvas, stage + "-" + suffix + "-portrait",
+                        PortraitWidth, PortraitHeight, (width, height) => layout?.Invoke((float)width / height));
+                }
+            }
+            finally
+            {
+                RpgUiLocalization.SetLanguage(previous);
+                layout?.Invoke((float)Mathf.Max(1, Screen.width) / Mathf.Max(1, Screen.height));
+                Canvas.ForceUpdateCanvases();
+            }
+        }
+    }
+}

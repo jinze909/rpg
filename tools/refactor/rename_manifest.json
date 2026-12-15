@@ -1,0 +1,936 @@
+{
+ "version": 1,
+ "base": "origin/codex/dev@3547a7c9ed11f3ff3726306e712fb023ebcc60c8",
+ "semantics": {
+  "moves": "Only the .cs/.asmdef files directly under Assets/Game/Soundwell are matched, against regex.cs_rules in order: first match wins and later rules are not tried; no match is an error. A file's .meta moves with it. Before the move, apply identifiers to the file name (SoundwellX.cs -> RpgX.cs / EchoWellX.cs). Name targets with regex capture groups {1},{2}.",
+  "identifiers": "Run after strings. Replace whole words in all text files in scope (code, comments, string literals, YAML, JSON, py, yml). Lookup order: exact -> generic_prefix -> fallback.",
+  "strings": "Run first. Exact replacement inside quotes, or prefix replacement (kind=prefix). Longest match first.",
+  "scope": [
+   "Assets/Game/**",
+   "ProjectSettings/EditorBuildSettings.asset",
+   "tools/**",
+   ".github/workflows/**",
+   "README.md",
+   "AGENTS.md",
+   "docs/technical/**"
+  ],
+  "exclude": [
+   "Assets/Gaming Is Love/**",
+   "production/**",
+   "docs/narrative/**",
+   "**/*.png",
+   "**/*.ttf"
+  ]
+ },
+ "moves": {
+  "cs_rules": [
+   {
+    "regex": "^(AssemblyInfo\\.cs|Rpg\\.Soundwell\\.asmdef)$",
+    "to_dir": "Assets/Game/Runtime"
+   },
+   {
+    "regex": "^RpgLive\\w*\\.cs$",
+    "to_dir": "Assets/Game/Runtime/Presentation/Live"
+   },
+   {
+    "regex": "^M(\\d\\d)[\\w.]*\\.cs$",
+    "to_dir": "Assets/Game/Runtime/Story/Main/M{1}"
+   },
+   {
+    "regex": "^(RC|ST)(\\d\\d)\\w*\\.cs$",
+    "to_dir": "Assets/Game/Runtime/Story/Regional/{1}{2}"
+   },
+   {
+    "regex": "^Whitewater\\w*\\.cs$",
+    "to_dir": "Assets/Game/Runtime/Story/S00"
+   },
+   {
+    "regex": "^Return\\w*\\.cs$",
+    "to_dir": "Assets/Game/Runtime/Story/Campaign"
+   },
+   {
+    "regex": "^Fog(Sea|Listening)\\w*\\.cs$",
+    "to_dir": "Assets/Game/Runtime/Story/Shared/FogSea"
+   },
+   {
+    "regex": "^(Soundwell(Trial|View|OrkParty|PartyConfig|SignalKeys|BeastPatrolTracker|RescueAftermath|LargeMapExplorationHost)|Trial\\w*|BeastPatrolAndChase)[\\w.]*\\.cs$",
+    "to_dir": "Assets/Game/Runtime/Sandbox/EchoWellTrial"
+   },
+   {
+    "regex": "^SoundwellInputAdapter\\.cs$",
+    "to_dir": "Assets/Game/Runtime/Core/Input"
+   },
+   {
+    "regex": "^(SoundwellAudioBus|RpgAmbience)\\.cs$",
+    "to_dir": "Assets/Game/Runtime/Core/Audio"
+   },
+   {
+    "regex": "^SoundwellUiLocalization\\.cs$",
+    "to_dir": "Assets/Game/Runtime/Core/Localization"
+   },
+   {
+    "regex": "^RpgMapSave(SlotManager|SnapshotSerializer)\\w*\\.cs$",
+    "to_dir": "Assets/Game/Runtime/Core/Save"
+   },
+   {
+    "regex": "^SoundwellUiTheme\\.cs$",
+    "to_dir": "Assets/Game/Runtime/UI/Theme"
+   },
+   {
+    "regex": "^Soundwell(DialoguePager|DialogueLog|TextSpeed)\\.cs$",
+    "to_dir": "Assets/Game/Runtime/UI/Dialogue"
+   },
+   {
+    "regex": "^(SoundwellEntrance|SoundwellTitleBackdrop\\w*)\\.cs$",
+    "to_dir": "Assets/Game/Runtime/UI/Title"
+   },
+   {
+    "regex": "^(RpgStoryPauseView|RpgMapMenuRouter)\\.cs$",
+    "to_dir": "Assets/Game/Runtime/UI/Menus"
+   },
+   {
+    "regex": "^Rpg(Map|LargeMap)\\w*(Hud|Panel)\\w*\\.cs$",
+    "to_dir": "Assets/Game/Runtime/UI/Hud"
+   },
+   {
+    "regex": "^Rpg(Map|LargeMap)\\w*\\.cs$",
+    "to_dir": "Assets/Game/Runtime/World/Map"
+   },
+   {
+    "regex": "^Soundwell(CameraRig|PixelViewport)\\.cs$",
+    "to_dir": "Assets/Game/Runtime/World/Camera"
+   },
+   {
+    "regex": "^(Party(Movement2D|FormationFollower)|RpgHero\\w*|SoundwellPlayerVisualAnimation)\\.cs$",
+    "to_dir": "Assets/Game/Runtime/World/Characters"
+   },
+   {
+    "regex": "^(Linchao|OldGuardCamp|RedSaltHarbor)\\w*\\.cs$",
+    "to_dir": "Assets/Game/Runtime/World/Locations"
+   },
+   {
+    "regex": "^(RpgStage\\w*|RpgTileSkin|RpgPixelArtManifest|AdventureArt|RpgStoryArtResolver|RpgWorld(LandmarksAndQuests|OrkExplorationBridge))\\.cs$",
+    "to_dir": "Assets/Game/Runtime/World/Stage"
+   },
+   {
+    "regex": "^(Ork\\w*|CombatLockBreak\\w*|CombatImpactVfxKit|Battle\\w*|Role(CombatView|BattleAtmosphereAndJuiceDirector)|TacticalEncounterLoop)\\.cs$",
+    "to_dir": "Assets/Game/Runtime/Combat"
+   },
+   {
+    "regex": "^Rpg\\w*Director\\.cs$",
+    "to_dir": "Assets/Game/Runtime/Presentation/Directors"
+   }
+  ],
+  "folder_meta": {
+   "Assets/Game/Soundwell.meta": "Assets/Game/Runtime.meta",
+   "new_subfolders": "generate new GUIDs and commit them"
+  },
+  "explicit": [
+   {
+    "from": "Assets/Game/Scenes/SoundwellTrial.unity",
+    "to": "Assets/Game/Scenes/Sandbox/EchoWellTrial.unity"
+   },
+   {
+    "from": "Assets/Game/Resources/Input/SoundwellControls.inputactions",
+    "to": "Assets/Game/Resources/Input/RpgControls.inputactions"
+   },
+   {
+    "from": "Assets/Game/Resources/Soundwell/Fonts/SoundwellChinese.ttf",
+    "to": "Assets/Game/Resources/Fonts/RpgCjk.ttf"
+   },
+   {
+    "from": "Assets/Game/Resources/Soundwell/Localization/SoundwellUI-Shared.asset",
+    "to": "Assets/Game/Resources/Localization/RpgUI-Shared.asset"
+   },
+   {
+    "from": "Assets/Game/Resources/Soundwell/Localization/SoundwellUI-en.asset",
+    "to": "Assets/Game/Resources/Localization/RpgUI-en.asset"
+   },
+   {
+    "from": "Assets/Game/Resources/Soundwell/Localization/SoundwellUI-zh-Hans.asset",
+    "to": "Assets/Game/Resources/Localization/RpgUI-zh-Hans.asset"
+   },
+   {
+    "from": "Assets/Game/Resources/Soundwell/Audio/SoundwellMixer.mixer",
+    "to": "Assets/Game/Resources/Audio/RpgMixer.mixer"
+   },
+   {
+    "from_glob": "Assets/Game/Resources/Soundwell/Clips/*.anim",
+    "to_dir": "Assets/Game/Resources/World/Characters/Placeholder/Clips"
+   },
+   {
+    "from": "Assets/Game/Resources/Soundwell/PlaceholderPlayer.controller",
+    "to": "Assets/Game/Resources/World/Characters/Placeholder/PlaceholderPlayer.controller"
+   },
+   {
+    "from": "Assets/Game/Resources/Soundwell/RpgPixelArtManifest.asset",
+    "to": "Assets/Game/Resources/World/RpgPixelArtManifest.asset"
+   },
+   {
+    "from": "Assets/Game/Resources/Soundwell/Tiles/GratingWall.asset",
+    "to": "Assets/Game/Resources/World/EchoWell/Tiles/GratingWall.asset"
+   },
+   {
+    "from": "Assets/Game/Resources/Soundwell/Tiles/SoundwellWalls.spriteatlasv2",
+    "to": "Assets/Game/Resources/World/EchoWell/Tiles/EchoWellWalls.spriteatlasv2"
+   },
+   {
+    "from": "Assets/Game/Resources/SoundwellPartyConfig.asset",
+    "to": "Assets/Game/Resources/Trial/EchoWellPartyConfig.asset"
+   },
+   {
+    "from_glob": "Assets/Game/Art/Soundwell/soundwell_*.png",
+    "to_dir": "Assets/Game/Art/EchoWell",
+    "rename": "soundwell_ -> echo_well_"
+   },
+   {
+    "from_glob": "Assets/Settings/Build Profiles/Soundwell *.asset",
+    "to_dir": "Assets/Settings/Build Profiles",
+    "rename": "Soundwell -> Rpg"
+   },
+   {
+    "from": "Assets/Gaming Is Love/_Data/Quest/1 - Soundwell Rescue.asset",
+    "to": "Assets/Gaming Is Love/_Data/Quest/1 - Echo Well Rescue.asset",
+    "note": "Rename only the file and the YAML m_Name. Leave byteData untouched and change it in the ORK editor."
+   },
+   {
+    "from_glob": "Assets/Game/Editor/Soundwell*Setup.cs",
+    "to_dir": "Assets/Game/Editor",
+    "rename": "identifiers"
+   },
+   {
+    "from_glob": "Assets/Game/Tests/**/Soundwell*.cs",
+    "to_dir": "(same directory)",
+    "rename": "identifiers"
+   },
+   {
+    "from": "Assets/Game/Tests/EditorSmoke/Rpg.Soundwell.EditorSmoke.asmdef",
+    "to": "Assets/Game/Tests/EditorSmoke/Rpg.Tests.EditorSmoke.asmdef"
+   },
+   {
+    "from": "Assets/Game/Tests/PlayerSmoke/Rpg.Soundwell.PlayerSmoke.asmdef",
+    "to": "Assets/Game/Tests/PlayerSmoke/Rpg.Tests.PlayerSmoke.asmdef"
+   },
+   {
+    "from": "tools/prepare_soundwell_cjk_font.py",
+    "to": "tools/prepare_cjk_font.py"
+   },
+   {
+    "from": "tools/test_prepare_soundwell_cjk_font.py",
+    "to": "tools/test_prepare_cjk_font.py"
+   },
+   {
+    "from": "tools/localization/add_soundwell_strings.py",
+    "to": "tools/localization/add_ui_strings.py"
+   }
+  ],
+  "remove_empty_dirs": [
+   "Assets/Game/Soundwell",
+   "Assets/Game/Resources/Soundwell",
+   "Assets/Game/Art/Soundwell"
+  ]
+ },
+ "strings": [
+  {
+   "from": "rpg.soundwell.ui.language.v1",
+   "to": "rpg.settings.language.v1"
+  },
+  {
+   "from": "rpg.soundwell.audio.sfx-muted.v1",
+   "to": "rpg.settings.sfx-muted.v1"
+  },
+  {
+   "from": "rpg.soundwell.input.binding-overrides.v1",
+   "to": "rpg.settings.input-bindings.v1"
+  },
+  {
+   "from": "rpg.soundwell.fixed-formation.v1",
+   "to": "rpg.settings.fixed-formation.v1"
+  },
+  {
+   "from": "rpg.return.text_speed",
+   "to": "rpg.settings.text-speed.v1"
+  },
+  {
+   "from": "rpg.role.exposed",
+   "to": "rpg.combat.role-exposed"
+  },
+  {
+   "kind": "prefix",
+   "from": "rpg.soundwell.signal-trial.",
+   "to": "rpg.trial.echo-well."
+  },
+  {
+   "kind": "prefix",
+   "from": "rpg.return.world.",
+   "to": "rpg.world."
+  },
+  {
+   "kind": "prefix",
+   "from": "rpg.return.",
+   "to": "rpg.story.",
+   "note": "Covers m00-m16, rc0x, st0x, s00, sailing and concatenated prefixes such as \"rpg.return.m1\"."
+  },
+  {
+   "kind": "prefix",
+   "from": "soundwell.",
+   "to": "echo-well.",
+   "note": "Map region and trigger IDs."
+  },
+  {
+   "kind": "prefix",
+   "from": "soundwell_",
+   "to": "echo_well_",
+   "note": "Sprite slice names (both name entries in the .png.meta; internalID unchanged), probe labels and test frames."
+  },
+  {
+   "from": "Soundwell/Fonts/SoundwellChinese",
+   "to": "Fonts/RpgCjk"
+  },
+  {
+   "from": "Input/SoundwellControls",
+   "to": "Input/RpgControls"
+  },
+  {
+   "kind": "prefix",
+   "from": "Soundwell/Localization/SoundwellUI-",
+   "to": "Localization/RpgUI-"
+  },
+  {
+   "from": "Soundwell/PlaceholderPlayer",
+   "to": "World/Characters/Placeholder/PlaceholderPlayer"
+  },
+  {
+   "from": "SoundwellPartyConfig",
+   "to": "Trial/EchoWellPartyConfig",
+   "only": "Resources.Load argument"
+  },
+  {
+   "from": "Soundwell UI",
+   "to": "Rpg UI",
+   "note": "m_TableCollectionName and the Setup script"
+  },
+  {
+   "kind": "prefix",
+   "from": "SoundwellUI-",
+   "to": "RpgUI-"
+  },
+  {
+   "from": "SoundwellSFXVolume",
+   "to": "SfxVolume"
+  },
+  {
+   "from": "SoundwellMixer",
+   "to": "RpgMixer"
+  },
+  {
+   "from": "SoundwellControls",
+   "to": "RpgControls",
+   "note": "The name field in the inputactions file"
+  },
+  {
+   "from": "SoundwellTrial",
+   "to": "EchoWellTrial",
+   "note": "Scene name constants"
+  },
+  {
+   "kind": "prefix",
+   "from": "Soundwell Debug Linux",
+   "to": "Rpg Debug Linux"
+  },
+  {
+   "kind": "prefix",
+   "from": "Soundwell Test Linux",
+   "to": "Rpg Test Linux"
+  },
+  {
+   "kind": "prefix",
+   "from": "Soundwell Release Linux",
+   "to": "Rpg Release Linux"
+  },
+  {
+   "kind": "prefix",
+   "from": "RPG_SOUNDWELL_",
+   "to": "RPG_",
+   "note": "All 25 markers: the new names have no collisions."
+  },
+  {
+   "kind": "prefix",
+   "from": "p0/soundwell",
+   "to": "p0/trial"
+  },
+  {
+   "kind": "prefix",
+   "from": "frames/soundwell",
+   "to": "frames/trial"
+  },
+  {
+   "kind": "prefix",
+   "from": "soundwell-portrait",
+   "to": "portrait"
+  },
+  {
+   "from": "Rpg.SoundwellDialoguePager.",
+   "to": "Rpg.DialoguePager.",
+   "kind": "prefix",
+   "note": "ProfilerMarker"
+  },
+  {
+   "kind": "player_copy",
+   "from": "Soundwell",
+   "to": "Echo Well",
+   "files": [
+    "Rpg*Director.cs player copy",
+    "BattleClashVfxDirector.cs",
+    "RpgLocalizationSetup.cs",
+    "RpgUI-en.asset m_Localized"
+   ],
+   "note": "Leave Chinese 声井 unchanged."
+  }
+ ],
+ "identifiers": {
+  "exact": [
+   {
+    "from": "Rpg.Soundwell.EditorSmoke",
+    "to": "Rpg.Tests.EditorSmoke"
+   },
+   {
+    "from": "Rpg.Soundwell.PlayerSmoke",
+    "to": "Rpg.Tests.PlayerSmoke"
+   },
+   {
+    "from": "Rpg.Soundwell",
+    "to": "Rpg.Runtime"
+   },
+   {
+    "from": "SoundwellEntrance",
+    "to": "RpgTitleEntrance"
+   },
+   {
+    "from": "has_soundwell_scene",
+    "to": "has_trial_scene"
+   },
+   {
+    "from": "SOUNDWELL_TESTS",
+    "to": "TRIAL_TESTS"
+   },
+   {
+    "from": "ADDITIONAL_SOUNDWELL_TESTS",
+    "to": "ADDITIONAL_UNITY_TESTS"
+   },
+   {
+    "from": "SOUNDWELL_MARKERS",
+    "to": "TRIAL_MARKERS"
+   },
+   {
+    "from": "validate_soundwell_route_starts",
+    "to": "validate_trial_route_starts"
+   },
+   {
+    "from": "Soundwell",
+    "to": "EchoWell",
+    "note": "The bare token, including enum members such as RpgWorldMapId.Soundwell (735 uses)."
+   }
+  ],
+  "generic_prefix": {
+   "rule": "Soundwell<G>... -> Rpg<G>... (G matched longest first)",
+   "G": [
+    "ActionMenuCancelHandler",
+    "PlayerVisualAnimation",
+    "BuildProfilesSetup",
+    "LocalizationSetup",
+    "TitleBackdrop",
+    "UiLocalization",
+    "AudioMixerSetup",
+    "AnimationSetup",
+    "DialoguePager",
+    "PixelViewport",
+    "PortraitSmoke",
+    "ControlFrame",
+    "InputAdapter",
+    "InputSystem",
+    "DialogueLog",
+    "CameraRig",
+    "TextSpeed",
+    "AudioBus",
+    "TileKind",
+    "UiTheme"
+   ]
+  },
+  "fallback": "Within a token: Soundwell->EchoWell, soundwell->echoWell, SOUNDWELL->ECHO_WELL",
+  "types_expanded": {
+   "SoundwellAcousticBreakTracker": "EchoWellAcousticBreakTracker",
+   "SoundwellActionMenuCancelHandler": "RpgActionMenuCancelHandler",
+   "SoundwellAnimationSetup": "RpgAnimationSetup",
+   "SoundwellAudioBus": "RpgAudioBus",
+   "SoundwellAudioMixerSetup": "RpgAudioMixerSetup",
+   "SoundwellBeastAlertState": "EchoWellBeastAlertState",
+   "SoundwellBeastPatrolFiniteInputTests": "EchoWellBeastPatrolFiniteInputTests",
+   "SoundwellBeastPatrolTracker": "EchoWellBeastPatrolTracker",
+   "SoundwellBeastPatrolTrackerTests": "EchoWellBeastPatrolTrackerTests",
+   "SoundwellBuildProfilesSetup": "RpgBuildProfilesSetup",
+   "SoundwellCameraRig": "RpgCameraRig",
+   "SoundwellCompanionActionTests": "EchoWellCompanionActionTests",
+   "SoundwellControlFrame": "RpgControlFrame",
+   "SoundwellDialogueLog": "RpgDialogueLog",
+   "SoundwellDialoguePager": "RpgDialoguePager",
+   "SoundwellDialoguePagerTests": "RpgDialoguePagerTests",
+   "SoundwellEntrance": "RpgTitleEntrance",
+   "SoundwellExplorationHostFiniteInputTests": "EchoWellExplorationHostFiniteInputTests",
+   "SoundwellInputAdapter": "RpgInputAdapter",
+   "SoundwellInputSystemTests": "RpgInputSystemTests",
+   "SoundwellLargeMapExplorationHost": "EchoWellLargeMapExplorationHost",
+   "SoundwellLargeMapExplorationHostLifecycleTests": "EchoWellLargeMapExplorationHostLifecycleTests",
+   "SoundwellLargeMapExplorationHostTests": "EchoWellLargeMapExplorationHostTests",
+   "SoundwellLargeMapLayout": "EchoWellLargeMapLayout",
+   "SoundwellLocalizationSetup": "RpgLocalizationSetup",
+   "SoundwellLocalizedRescueCopyTests": "EchoWellLocalizedRescueCopyTests",
+   "SoundwellMemoryProbe": "EchoWellMemoryProbe",
+   "SoundwellOrkBattleTests": "EchoWellOrkBattleTests",
+   "SoundwellOrkParty": "EchoWellOrkParty",
+   "SoundwellPartyConfig": "EchoWellPartyConfig",
+   "SoundwellPixelViewport": "RpgPixelViewport",
+   "SoundwellPlayerNotices": "EchoWellPlayerNotices",
+   "SoundwellPlayerVisualAnimation": "RpgPlayerVisualAnimation",
+   "SoundwellPortraitSmoke": "RpgPortraitSmoke",
+   "SoundwellRescueAftermath": "EchoWellRescueAftermath",
+   "SoundwellSignalKeys": "EchoWellSignalKeys",
+   "SoundwellSignalKeysTests": "EchoWellSignalKeysTests",
+   "SoundwellSmokeHost": "EchoWellSmokeHost",
+   "SoundwellSpriteAtlasSetup": "EchoWellSpriteAtlasSetup",
+   "SoundwellTextSpeed": "RpgTextSpeed",
+   "SoundwellTextSpeedLevel": "RpgTextSpeedLevel",
+   "SoundwellThreatPreviewTests": "EchoWellThreatPreviewTests",
+   "SoundwellTileKind": "RpgTileKind",
+   "SoundwellTilemapSetup": "EchoWellTilemapSetup",
+   "SoundwellTitleBackdrop": "RpgTitleBackdrop",
+   "SoundwellTitleBackdropMotion": "RpgTitleBackdropMotion",
+   "SoundwellTitleBackdropVisualTests": "RpgTitleBackdropVisualTests",
+   "SoundwellTrial": "EchoWellTrial",
+   "SoundwellTrialTests": "EchoWellTrialTests",
+   "SoundwellUiLocalization": "RpgUiLocalization",
+   "SoundwellUiTheme": "RpgUiTheme",
+   "SoundwellUiThemeTests": "RpgUiThemeTests",
+   "SoundwellView": "EchoWellView",
+   "SoundwellWorldStringsTests": "EchoWellWorldStringsTests"
+  }
+ },
+ "post_script_manual": [
+  "Move RpgControlFrame out of EchoWellTrial.cs into Core/Input/RpgControlFrame.cs (new .meta)",
+  "Move RpgActionMenuCancelHandler out of EchoWellView.cs into UI/RpgActionMenuCancelHandler.cs"
+ ],
+ "allowlist_residue": [
+  "production/**",
+  "docs/narrative/**",
+  "byteData of 1 - Echo Well Rescue.asset",
+  "tools/refactor/**"
+ ],
+ "supplements": {
+  "note": "Added by unity-specialist while implementing the TD manifest on dev 98744ea7. Each entry closes a gap the checks found (Resources path, Editor folder constant, CI path split across string literals, player copy, test contract). Remove an entry only together with the code it fixes.",
+  "extra_scope": [
+   "Assets/Settings/Build Profiles/**",
+   "docs/licenses/**",
+   "docs/gameplay/**",
+   "docs/AI/**",
+   "docs/*.md",
+   "AI2-STATUS.md",
+   "BACKLOG.md",
+   "CHATGPT.md"
+  ],
+  "exclude_scope": [
+   "AGENTS.md",
+   "BACKLOG.md",
+   "docs/AI/UnityProjectContext.md",
+   "docs/technical/MODERNIZATION_VERIFIED_STATUS.md",
+   "docs/technical/MIGRATION_STAGE_BRANCHES.md"
+  ],
+  "exclude_scope_note": "AGENTS.md is governance: its frozen sections must keep the pre-rename paths. BACKLOG.md (historical evidence for SHA 0fb1389c / Run 42740645793), docs/AI/UnityProjectContext.md (review of 790d9486) and the two docs/technical evidence files record facts at historical SHAs. README.md and the rest of docs/technical/** stay in the technical-director scope.",
+  "protect": [
+   {
+    "regex": "(?<![\\w/])(?:\\.\\./)*(?:production|docs/narrative)/[\\w./\\-]*",
+    "note": "Links into folders the rename does not touch (story cards keep their file names)."
+   },
+   {
+    "regex": "(?<![\\w/])(?:codex|archive)/[\\w./\\-]+",
+    "note": "Historical branch / tag names."
+   }
+  ],
+  "identifiers": {
+   "exact": [
+    {
+     "from": "SoundwellPlayerNotices",
+     "to": "RpgPlayerNotices",
+     "note": "Generic build helper, not trial content."
+    },
+    {
+     "from": "SoundwellWorldStringsTests",
+     "to": "RpgWorldStringsTests",
+     "note": "Covers all world strings."
+    }
+   ],
+   "scoped": [
+    {
+     "from": "soundwell",
+     "to": "trial_suite",
+     "paths": [
+      "tools/collect_unity_p0.py"
+     ],
+     "note": "The Python flag for the full trial suite (fallback would give echoWell); code only, so evidence file and scenario strings keep the rule result.",
+     "code_only": true
+    }
+   ]
+  },
+  "disable_strings": [
+   {
+    "from": "Rpg.SoundwellDialoguePager.",
+    "reason": "ProfilerMarkerHotPathTests requires markers named Rpg.<ClassName>.<Op>; the class becomes RpgDialoguePager, so the identifier rule's Rpg.RpgDialoguePager.Sync is the consistent result (same pattern as Rpg.RpgStageWorld.Sync)."
+   }
+  ],
+  "strings": [
+   {
+    "kind": "exact",
+    "from": "Soundwell/RpgPixelArtManifest",
+    "to": "World/RpgPixelArtManifest",
+    "note": "Resources path of the moved RpgPixelArtManifest.asset"
+   },
+   {
+    "kind": "exact",
+    "from": "Soundwell/Audio/SoundwellMixer",
+    "to": "Audio/RpgMixer",
+    "note": "Resources path of the moved mixer"
+   },
+   {
+    "kind": "literal",
+    "from": "EnsureFolder(\"Assets/Game/Resources\", \"Soundwell\");",
+    "to": "EnsureFolder(\"Assets/Game/Resources/World/Characters\", \"Placeholder\");",
+    "paths": [
+     "Assets/Game/Editor/SoundwellAnimationSetup.cs"
+    ],
+    "note": "Editor folder creation for the moved placeholder controller"
+   },
+   {
+    "kind": "exact",
+    "from": "Assets/Game/Resources/Soundwell",
+    "to": "Assets/Game/Resources/World/Characters/Placeholder",
+    "paths": [
+     "Assets/Game/Editor/SoundwellAnimationSetup.cs"
+    ],
+    "note": "controller + Clips folder"
+   },
+   {
+    "kind": "exact",
+    "from": "Assets/Game/Resources/Soundwell",
+    "to": "Assets/Game/Resources",
+    "paths": [
+     "Assets/Game/Editor/SoundwellLocalizationSetup.cs"
+    ],
+    "note": "parent folder of Localization"
+   },
+   {
+    "kind": "exact",
+    "from": "Assets/Game/Resources/Soundwell",
+    "to": "Assets/Game/Resources/World/EchoWell",
+    "paths": [
+     "Assets/Game/Editor/SoundwellTilemapSetup.cs"
+    ],
+    "note": "parent folder of Tiles"
+   },
+   {
+    "kind": "literal",
+    "from": "\"Assets/Game/Resources/Soundwell.meta\",",
+    "to": "\"Assets/Game/Resources/World/EchoWell.meta\",\n        \"Assets/Game/Resources/World/Characters/Placeholder.meta\",\n        \"Assets/Game/Resources/Trial.meta\",\n        \"Assets/Game/Scenes/Sandbox.meta\",",
+    "paths": [
+     "tools/restore_unity_p0.py"
+    ],
+    "note": "the retired folder meta is replaced by the new folder metas a prepare run may publish"
+   },
+   {
+    "kind": "literal",
+    "from": "File.ReadAllText(\"Assets/Game/Runtime/\" + owner.Name + \".cs\")",
+    "to": "File.ReadAllText(Directory.GetFiles(\"Assets/Game/Runtime\", owner.Name + \".cs\", SearchOption.AllDirectories)[0])",
+    "paths": [
+     "Assets/Game/Tests/Editor/ProfilerMarkerHotPathTests.cs"
+    ],
+    "note": "runtime sources now live in sub-folders (string rules see text after the path pass)"
+   },
+   {
+    "kind": "literal",
+    "from": "evidence / \"soundwell\" /",
+    "to": "evidence / \"trial\" /",
+    "paths": [
+     "tools/collect_unity_p0.py"
+    ],
+    "note": "same folder as the p0/soundwell -> p0/trial string rule (C# writes artifacts/p0/soundwell)"
+   },
+   {
+    "kind": "literal",
+    "from": "lower.Contains(\"soundwell\")",
+    "to": "lower.Contains(\"echo well\")",
+    "paths": [
+     "Assets/Game/Soundwell/RpgAreaArrivalBannerDirector.cs"
+    ],
+    "note": "lower-cased display-name test"
+   },
+   {
+    "kind": "exact",
+    "from": "Soundwell.x86_64",
+    "to": "Rpg.x86_64",
+    "note": "player executable is the game, not the well"
+   },
+   {
+    "kind": "exact",
+    "from": "Soundwell_Data",
+    "to": "Rpg_Data",
+    "note": "Unity data folder follows the executable name"
+   },
+   {
+    "kind": "exact",
+    "from": "Soundwell.exe",
+    "to": "Rpg.exe",
+    "note": "Windows player executable"
+   },
+   {
+    "from": "rpg.soundwell.m9-test.saved.",
+    "to": "rpg.trial.echo-well.m9-test.saved.",
+    "note": "Test-only PlayerPrefs prefix in the trial domain."
+   },
+   {
+    "kind": "prefix",
+    "from": "rpg.return.world.cartography.fog.soundwell.",
+    "to": "rpg.world.cartography.fog.echowell.",
+    "note": "Runtime builds this key from RpgWorldMapId.ToString().ToLowerInvariant(); EchoWell gives echowell."
+   },
+   {
+    "from": "Soundwell Trial Art",
+    "to": "Echo Well Trial Art",
+    "note": "Inspector [Header] text."
+   },
+   {
+    "kind": "literal",
+    "from": "the Soundwell UGUI copy is",
+    "to": "the game's UGUI copy is",
+    "paths": [
+     "docs/technical/LOCALIZATION_MIGRATION.md"
+    ],
+    "note": "Prose: the copy is the game's, not one region's."
+   },
+   {
+    "kind": "literal",
+    "from": "**Soundwell UGUI copy only**",
+    "to": "**game UGUI copy only**",
+    "paths": [
+     "docs/technical/LOCALIZATION_MIGRATION.md"
+    ]
+   },
+   {
+    "kind": "literal",
+    "from": "\"Soundwell World\"",
+    "to": "\"Rpg World\"",
+    "paths": [
+     "docs/technical/LOCALIZATION_MIGRATION.md"
+    ],
+    "note": "Proposed collection names follow the existing \"Rpg UI\" collection."
+   },
+   {
+    "kind": "literal",
+    "from": "\"Soundwell Story\"",
+    "to": "\"Rpg Story\"",
+    "paths": [
+     "docs/technical/LOCALIZATION_MIGRATION.md"
+    ]
+   },
+   {
+    "kind": "literal",
+    "from": "36618b699773cd04",
+    "to": "73b14a54ab8d2a1a",
+    "paths": [
+     "Assets/Game/Tests/Editor/RpgMapSaveSlotManagerTests.cs"
+    ],
+    "note": "Frozen save envelope: its world keys follow the rename, so its FNV-1a checksum is recomputed independently (tools: 64-bit FNV-1a over the serializer's payload string). No player saves exist."
+   },
+   {
+    "kind": "literal",
+    "from": "// wire-format drift.\n            const string legacyKey",
+    "to": "// wire-format drift. The 2026-12 runtime rename moved its world keys\n            // to rpg.world.*; its checksum was recomputed with an independent\n            // FNV-1a implementation (no player saves existed).\n            const string legacyKey",
+    "paths": [
+     "Assets/Game/Tests/Editor/RpgMapSaveSlotManagerTests.cs"
+    ],
+    "note": "Record why the frozen fixture changed."
+   }
+  ],
+  "player_copy": [
+   {
+    "kind": "exact",
+    "from": "Bellridge Soundwell",
+    "to": "Bellridge Echo Well"
+   },
+   {
+    "kind": "exact",
+    "from": "Soundwell Party",
+    "to": "Echo Well Party"
+   },
+   {
+    "kind": "exact",
+    "from": "Soundwell Chime",
+    "to": "Echo Well Chime"
+   },
+   {
+    "kind": "exact",
+    "from": "Soundwell · 96x60",
+    "to": "Echo Well · 96x60"
+   },
+   {
+    "kind": "exact",
+    "from": "SOUNDWELL · ACOUSTIC RESCUE FORMATION",
+    "to": "ECHO WELL · ACOUSTIC RESCUE FORMATION"
+   },
+   {
+    "kind": "exact",
+    "from": "SOUNDWELL SIGNAL TRIAL",
+    "to": "ECHO WELL SIGNAL TRIAL"
+   },
+   {
+    "kind": "exact",
+    "from": "SOUNDWELL  /  SIGNAL TRIAL",
+    "to": "ECHO WELL  /  SIGNAL TRIAL"
+   },
+   {
+    "kind": "exact",
+    "from": "Soundwell encounter",
+    "to": "Echo Well encounter"
+   },
+   {
+    "kind": "exact",
+    "from": "inside the soundwell.",
+    "to": "inside the Echo Well."
+   },
+   {
+    "kind": "exact",
+    "from": "Soundwell Keep",
+    "to": "Echo Well Keep"
+   },
+   {
+    "kind": "literal",
+    "from": "\"钟岭声井\" : \"Soundwell\"",
+    "to": "\"钟岭声井\" : \"Echo Well\"",
+    "paths": [
+     "Assets/Game/Soundwell/SoundwellLargeMapExplorationHost.cs"
+    ]
+   },
+   {
+    "kind": "literal",
+    "from": "Does.Contain(\"Soundwell\")",
+    "to": "Does.Contain(\"Echo Well\")",
+    "paths": [
+     "Assets/Game/Tests/Editor/RpgLargeMapMinimapAndBeaconHudTests.cs"
+    ]
+   },
+   {
+    "from": "Soundwell Resonance",
+    "to": "Echo Well Resonance"
+   },
+   {
+    "from": "Soundwell Caverns",
+    "to": "Echo Well Caverns"
+   }
+  ],
+  "folder_paths": [
+   {
+    "from": "Assets/Game/Soundwell",
+    "to": "Assets/Game/Runtime"
+   },
+   {
+    "from": "Assets/Game/Resources/Soundwell/Audio",
+    "to": "Assets/Game/Resources/Audio"
+   },
+   {
+    "from": "Assets/Game/Resources/Soundwell/Localization",
+    "to": "Assets/Game/Resources/Localization"
+   },
+   {
+    "from": "Assets/Game/Resources/Soundwell/Fonts",
+    "to": "Assets/Game/Resources/Fonts"
+   },
+   {
+    "from": "Assets/Game/Resources/Soundwell/Clips",
+    "to": "Assets/Game/Resources/World/Characters/Placeholder/Clips"
+   },
+   {
+    "from": "Assets/Game/Resources/Soundwell/Tiles",
+    "to": "Assets/Game/Resources/World/EchoWell/Tiles"
+   },
+   {
+    "from": "Assets/Game/Art/Soundwell",
+    "to": "Assets/Game/Art/EchoWell"
+   }
+  ],
+  "m_name_only": [
+   "Assets/Gaming Is Love/_Data/Quest/1 - Soundwell Rescue.asset"
+  ],
+  "split_types": [
+   {
+    "type": "RpgControlFrame",
+    "from_file": "Assets/Game/Runtime/Sandbox/EchoWellTrial/EchoWellTrial.cs",
+    "to_file": "Assets/Game/Runtime/Core/Input/RpgControlFrame.cs",
+    "usings": [
+     "UnityEngine"
+    ]
+   },
+   {
+    "type": "RpgActionMenuCancelHandler",
+    "from_file": "Assets/Game/Runtime/Sandbox/EchoWellTrial/EchoWellView.cs",
+    "to_file": "Assets/Game/Runtime/UI/RpgActionMenuCancelHandler.cs",
+    "usings": [
+     "UnityEngine",
+     "UnityEngine.EventSystems"
+    ]
+   }
+  ],
+  "lowercase_fallback": "context",
+  "residue_allow_regex": [],
+  "checks": {
+   "external_assemblies": [
+    "UnityEngine.UI",
+    "UnityEngine.TestRunner",
+    "UnityEditor.TestRunner",
+    "Unity.InputSystem",
+    "Unity.InputSystem.TestFramework",
+    "Unity.Cinemachine",
+    "Unity.Localization",
+    "Unity.2D.Tilemap.Extras",
+    "Unity.RenderPipelines.Core.Runtime",
+    "Unity.RenderPipelines.Universal.Runtime",
+    "Unity.RenderPipelines.Universal.2D.Runtime"
+   ],
+   "class_file_paths": [
+    "Assets/Game/**/*.cs"
+   ],
+   "class_file_exceptions": [
+    "RpgLiveActorFootstepDustEmitter",
+    "RpgLiveBladeSlashFx",
+    "RpgLiveButtonFocusOrnament",
+    "RpgLiveCampfireEmberZoneAnimator",
+    "RpgLiveCharacterIdleBreather",
+    "RpgLiveContactShadowFollower",
+    "RpgLiveDialogueAdvanceCaretBobber",
+    "RpgLiveFootstepDustPuff",
+    "RpgLiveHarborLanternZoneAnimator",
+    "RpgLiveHitFlashFeedback",
+    "RpgLiveInteractCrestBobber",
+    "RpgLiveLanternLightFlicker",
+    "RpgLiveTreasureGleamAnimator",
+    "RpgLiveWaterShimmerZoneAnimator",
+    "RpgLiveWindSwayTarget",
+    "RpgMapJournalRowFocus",
+    "RpgMapJournalViewport"
+   ],
+   "preserve_regex": [
+    "声井",
+    "钟岭"
+   ],
+   "collect_script": "tools/collect_unity_p0.py",
+   "collect_test_root": "Assets/Game/Tests"
+  }
+ },
+ "semantics_supplement": "Execution order per file: (1) moved file/folder paths, longest first; (2) strings + supplements.strings + supplements.player_copy, longest first; (3) identifiers (dotted exact, then token exact -> generic_prefix -> fallback)."
+}

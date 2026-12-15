@@ -1,0 +1,12 @@
+{
+  "walk.m02.harbor_office.goal": {"en": "Walk up to the harbor office on the north side of the plaza. Han Qiao said to talk ships there today.", "zh": "去广场北边的港务署。韩峤说过，船的事今天去那儿谈。"},
+  "walk.m02.harbor_office.arrive": {"en": "The harbor office. Press {0} / Pad A to go in.", "zh": "港务署门口。按 {0}／手柄 A 进去。"},
+  "walk.m02.ferry_warehouse.goal": {"en": "Walk down to the ferry warehouse on the west quay. The old bridge keeper sits on its step; he kept the cable from Whitewater.", "zh": "去西边渡口的仓库。守桥老人坐在门口石阶上，白水渡那截断缆他一直留着。"},
+  "walk.m02.ferry_warehouse.arrive": {"en": "The ferry warehouse. Press {0} / Pad A to sit down by the old keeper.", "zh": "渡口仓库。按 {0}／手柄 A 在老人身边坐下。"},
+  "walk.m02.harbor_archive.goal": {"en": "Dusk. The harbor archive is the side house behind the office, on the back street. The old clerk keeps the lamp.", "zh": "天擦黑了。港务署旧档案室在署后的偏房，临着后街。管档案的老吏守着灯。"},
+  "walk.m02.harbor_archive.arrive": {"en": "The archive door. Press {0} / Pad A to take the lamp from the clerk.", "zh": "档案室门口。按 {0}／手柄 A 从老吏手里接过灯。"},
+  "walk.m02.front_hall.goal": {"en": "Go back round to the harbor office. The hall has emptied; only Han Qiao's window is still lit.", "zh": "绕回港务署前厅。长廊上的人散了，只有韩峤那扇窗还亮着。"},
+  "walk.m02.front_hall.arrive": {"en": "Han Qiao's door. Press {0} / Pad A to go in.", "zh": "韩峤的门口。按 {0}／手柄 A 推门进去。"},
+  "walk.m02.qi_que_warehouse.goal": {"en": "Night. Go back to the dock warehouse and find Qi Que. Her lamp is still burning.", "zh": "夜里了。回码头货栈找祁雀，她那盏灯还亮着。"},
+  "walk.m02.qi_que_warehouse.arrive": {"en": "The warehouse door. Press {0} / Pad A to go in.", "zh": "货栈门口。按 {0}／手柄 A 进去。"}
+}

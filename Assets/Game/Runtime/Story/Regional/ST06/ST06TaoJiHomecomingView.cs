@@ -1,0 +1,433 @@
+using System;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace Rpg.Runtime
+{
+    public enum ST06HomecomingViewStep
+    {
+        ResolveChair = 0,
+        PostResolution = 1,
+        Completed = 2
+    }
+
+    /// <summary>
+    /// Bottom-anchored safe-region UGUI panel for ST-06 Tao Ji homecoming.
+    /// Drives the broken-chair joint choice (RefundAndRebuild / TeachJoint /
+    /// TaoJiExplains / CoverUp), surfaces explicit cover-up remediation only
+    /// when CoverUp was chosen, records welcome dinner occurrence, and
+    /// supports retry-safe Makinom settlement with ZH/EN localization.
+    /// </summary>
+    public sealed class ST06TaoJiHomecomingView : IDisposable
+    {
+        private readonly GameObject canvasObject;
+        private readonly RectTransform panel;
+        private readonly RectTransform panelBorder;
+        private readonly RectTransform panelBacking;
+        private readonly Text heading;
+        private readonly Text body;
+        private readonly Button[] choiceButtons = new Button[4];
+        private readonly Text[] choiceLabels = new Text[4];
+        private readonly ST06TaoJiHomecomingSession session;
+        private Action<ST06TaoJiHomecomingSession> onSettleRequested;
+        private ST06HomecomingViewStep step;
+        private bool settling;
+        private bool disposed;
+        private string lastPagerPassageKey;
+        private bool restoringFinishedPager;
+        private RpgDialoguePager pager;
+        private readonly Text nextLabel;
+        private bool? portraitLayout;
+        // Presentation only: which beat the player just played, so the page
+        // shows that answer rather than the whole visit again.
+        private bool dinnerJustHeld;
+        private bool remedyJustMade;
+
+        public ST06TaoJiHomecomingSession Session => session;
+        public ST06HomecomingViewStep Step => step;
+        public RectTransform Panel => panel;
+        public Text Heading => heading;
+        public Text Body => body;
+        /// <summary>Reads the case text a page at a time (presentation only).</summary>
+        public RpgDialoguePager Pager => pager;
+        public Button RefundRebuildButton => choiceButtons[0];
+        public Button TeachJointButton => choiceButtons[1];
+        public Button TaoJiExplainsButton => choiceButtons[2];
+        public Button CoverUpButton => choiceButtons[3];
+        public Button RemediateCoverUpButton => choiceButtons[0];
+        public Button HoldWelcomeDinnerButton => choiceButtons[1];
+        public Button SettleButton => choiceButtons[2];
+        public bool IsDisposed => disposed || CanvasDestroyed();
+
+        public ST06TaoJiHomecomingView(
+            Transform parent,
+            ST06TaoJiHomecomingSession session,
+            Action<ST06TaoJiHomecomingSession> onSettleRequested)
+        {
+            if (parent == null) throw new ArgumentNullException(nameof(parent));
+            this.session = session ?? throw new ArgumentNullException(nameof(session));
+            this.onSettleRequested = onSettleRequested ??
+                throw new ArgumentNullException(nameof(onSettleRequested));
+
+            if (session.IsSettled)
+                step = ST06HomecomingViewStep.Completed;
+            else if (session.ChairResolution.HasValue)
+                step = ST06HomecomingViewStep.PostResolution;
+            else
+                step = ST06HomecomingViewStep.ResolveChair;
+
+            canvasObject = RpgUiTheme.CreateScreenCanvas(parent, "ST06 taoji homecoming canvas", 144).gameObject;
+
+            var holder = new GameObject("ST06 homecoming bottom panel", typeof(RectTransform));
+            holder.transform.SetParent(canvasObject.transform, false);
+            panel = (RectTransform)holder.transform;
+            panel.anchorMin = panel.anchorMax = new Vector2(0.5f, 0f);
+            panel.sizeDelta = new Vector2(904f, 256f);
+            panel.anchoredPosition = new Vector2(0f, 138f);
+
+            panelBorder = RpgUiTheme.CreatePanel(panel, "ST06 homecoming border",
+                new Vector2(904f, 256f), new Color(0.64f, 0.56f, 0.42f, 1f)).rectTransform;
+            panelBacking = RpgUiTheme.CreatePanel(panel, "ST06 homecoming backing",
+                new Vector2(900f, 252f), new Color(0.06f, 0.09f, 0.11f, 0.97f)).rectTransform;
+            Color ink = new Color(0.93f, 0.89f, 0.81f, 1f);
+
+            heading = RpgUiTheme.CreateLabel(panel, 19,
+                new Vector2(0f, 102f), new Vector2(842f, 28f), ink);
+            heading.alignment = TextAnchor.MiddleLeft;
+
+            body = RpgUiTheme.CreateLabel(panel, 15,
+                new Vector2(0f, 40f), new Vector2(842f, 84f), ink);
+            body.alignment = TextAnchor.UpperLeft;
+            body.horizontalOverflow = HorizontalWrapMode.Wrap;
+
+            var positions = new[]
+            {
+                new Vector2(-216f, -44f),
+                new Vector2(216f, -44f),
+                new Vector2(-216f, -92f),
+                new Vector2(216f, -92f)
+            };
+            for (int i = 0; i < 4; i++)
+            {
+                int index = i;
+                choiceButtons[i] = RpgUiTheme.CreateButton(
+                    panel, "ST06 homecoming choice " + i, positions[i],
+                    new Vector2(414f, 36f), 14, out choiceLabels[i]);
+                choiceButtons[i].onClick.AddListener(() => HandleChoiceClick(index));
+            }
+
+            // The scene is read a page at a time at the panel's own size (no
+            // best-fit shrinking) and the choices wait for its last page. The
+            // heading names the place and doubles as the nameplate: while
+            // someone speaks it shows who, and each spoken line is its own page.
+            pager = RpgDialoguePager.AttachScene(body, heading, null, () =>
+            {
+                if (!disposed && !restoringFinishedPager && !CanvasDestroyed())
+                    Refresh();
+            }, "Tao Ji", "陶霁", "Xiaoman", "小满", "Old customer", "老顾客", "Father", "父亲");
+            nextLabel = pager.NextButton != null
+                ? pager.NextButton.GetComponentInChildren<Text>(true) : null;
+            pager.SpeakerPages = true;
+            pager.HoldChoices(choiceButtons);
+
+            LayoutForViewportAspect((float)Mathf.Max(1, Screen.width) /
+                Mathf.Max(1, Screen.height));
+            Refresh();
+            RpgUiLocalization.Changed += Refresh;
+        }
+
+        public void LayoutForViewportAspect(float aspect)
+        {
+            if (disposed || IsDestroyedExternally()) return;
+            if (float.IsNaN(aspect) || float.IsInfinity(aspect) || aspect <= 0f) return;
+            RpgUiTheme.ApplyViewportAspectScale(panel, aspect);
+            bool portrait = aspect <= 0.60f;
+            if (portraitLayout == portrait)
+                return;
+            bool wasFinishedBeforeLayout = lastPagerPassageKey != null &&
+                string.Equals(lastPagerPassageKey, CurrentPassageKey(), StringComparison.Ordinal) &&
+                !pager.IsReading;
+            portraitLayout = portrait;
+
+            float height = portrait ? 860f : 256f;
+            panel.sizeDelta = panelBorder.sizeDelta = new Vector2(904f, height);
+            panelBacking.sizeDelta = new Vector2(900f, height - 4f);
+            panel.anchoredPosition = new Vector2(0f, portrait ? 440f : 138f);
+
+            SetRect(heading.rectTransform, 0f, portrait ? 382f : 102f, 842f, portrait ? 56f : 28f);
+            SetType(heading, portrait ? 32 : 19);
+
+            SetRect(body.rectTransform, 0f, portrait ? 178f : 40f, 842f, portrait ? 316f : 84f);
+            SetType(body, portrait ? 29 : 15);
+
+            var legacyPositions = new[]
+            {
+                new Vector2(-216f, -44f),
+                new Vector2(216f, -44f),
+                new Vector2(-216f, -92f),
+                new Vector2(216f, -92f)
+            };
+            for (int i = 0; i < choiceButtons.Length; i++)
+            {
+                Vector2 pos = portrait ? new Vector2(0f, -114f - 84f * i) : legacyPositions[i];
+                SetRect((RectTransform)choiceButtons[i].transform, pos.x, pos.y,
+                    portrait ? 842f : 414f, portrait ? 72f : 36f);
+                SetType(choiceLabels[i], portrait ? 28 : 14);
+            }
+
+            var nextRect = (RectTransform)pager.NextButton.transform;
+            nextRect.pivot = portrait ? new Vector2(1f, 1f) : new Vector2(0.5f, 0.5f);
+            nextRect.sizeDelta = portrait
+                ? new Vector2(180f, 72f) : new Vector2(64f, 26f);
+            SetType(nextLabel, portrait ? 30 : 14);
+            nextLabel.resizeTextForBestFit = !portrait;
+            nextLabel.rectTransform.offsetMin = portrait ? new Vector2(6f, 1f) : new Vector2(8f, 2f);
+            nextLabel.rectTransform.offsetMax = portrait ? new Vector2(-6f, -1f) : new Vector2(-8f, -2f);
+            pager.ReserveNextControlFooter = portrait;
+            if (lastPagerPassageKey != null)
+            {
+                SyncPagerPreservingFinishedState(wasFinishedBeforeLayout && !pager.HasMorePages);
+                if (step == ST06HomecomingViewStep.ResolveChair)
+                    KeepFocus(choiceButtons[0]);
+                else if (step == ST06HomecomingViewStep.PostResolution && !settling)
+                    KeepFocus(choiceButtons[2]);
+            }
+            else
+            {
+                pager.Sync();
+            }
+        }
+
+        private static void SetRect(RectTransform rect, float x, float y, float width, float height)
+        {
+            rect.anchoredPosition = new Vector2(x, y);
+            rect.sizeDelta = new Vector2(width, height);
+        }
+
+        private static void SetType(Text label, int size)
+        {
+            label.fontSize = size;
+            label.resizeTextMaxSize = size;
+        }
+
+        private string CurrentPassageKey() =>
+            $"{step}:{session.ChairResolution}:{session.HasUnremediatedCoverUpTrustLoss}:{session.WelcomeDinnerHeld}:{dinnerJustHeld}:{remedyJustMade}:{settling}";
+
+        public void Refresh()
+        {
+            if (disposed || restoringFinishedPager || IsDestroyedExternally()) return;
+
+            bool zh = RpgUiLocalization.Language == RpgUiLocalization.Chinese;
+            Font font = RpgUiLocalization.ResolveUiTextFont();
+            heading.font = body.font = font;
+            for (int i = 0; i < choiceLabels.Length; i++)
+                choiceLabels[i].font = font;
+
+            for (int i = 0; i < choiceButtons.Length; i++)
+            {
+                choiceButtons[i].gameObject.SetActive(false);
+                choiceButtons[i].interactable = false;
+            }
+
+            Button focusChoice = null;
+            switch (step)
+            {
+                case ST06HomecomingViewStep.ResolveChair:
+                    heading.text = Copy("st06.taoji_homecoming.title.chair", zh);
+                    body.text = Copy("st06.taoji_homecoming.chair.body", zh);
+                    ShowChoice(0, Copy("st06.taoji_homecoming.choice.refund", zh));
+                    ShowChoice(1, Copy("st06.taoji_homecoming.choice.teach", zh));
+                    ShowChoice(2, Copy("st06.taoji_homecoming.choice.tell_herself", zh));
+                    ShowChoice(3, Copy("st06.taoji_homecoming.choice.cover", zh));
+                    focusChoice = choiceButtons[0];
+                    break;
+
+                case ST06HomecomingViewStep.PostResolution:
+                    heading.text = Copy("st06.taoji_homecoming.title.shop", zh);
+                    if (dinnerJustHeld)
+                        body.text = WelcomeDinner(zh);
+                    else if (remedyJustMade)
+                        body.text = Copy("st06.taoji_homecoming.shop.owned_up", zh);
+                    else
+                        body.text = ChairOutcome(zh);
+
+                    bool active = !settling;
+                    if (session.HasUnremediatedCoverUpTrustLoss)
+                        ShowChoice(0, Copy("st06.taoji_homecoming.choice.own_up", zh), active);
+                    ShowChoice(1, Copy("st06.taoji_homecoming.choice.supper", zh), active && !session.WelcomeDinnerHeld);
+                    ShowChoice(2, Copy("st06.taoji_homecoming.choice.leave", zh), active);
+                    if (active)
+                        focusChoice = choiceButtons[2];
+                    break;
+
+                case ST06HomecomingViewStep.Completed:
+                    heading.text = Copy("st06.taoji_homecoming.title.stage", zh);
+                    body.text = Copy("st06.taoji_homecoming.stage.body", zh);
+                    break;
+            }
+            SyncPagerPreservingFinishedState(preserveFinishedPager: false);
+            if (focusChoice != null)
+                KeepFocus(focusChoice);
+        }
+
+        private void SyncPagerPreservingFinishedState(bool preserveFinishedPager)
+        {
+            if (pager == null)
+                return;
+            string passageKey = CurrentPassageKey();
+            bool restoreFinishedPager =
+                string.Equals(lastPagerPassageKey, passageKey, StringComparison.Ordinal) &&
+                (preserveFinishedPager || !pager.IsReading);
+            pager.Sync();
+            if (restoreFinishedPager && pager.IsReading)
+            {
+                restoringFinishedPager = true;
+                try
+                {
+                    pager.FinishAll();
+                }
+                finally
+                {
+                    restoringFinishedPager = false;
+                }
+            }
+            lastPagerPassageKey = passageKey;
+        }
+
+        // How the chair was settled with the old customer.
+        private string ChairOutcome(bool zh)
+        {
+            switch (session.ChairResolution)
+            {
+                case ST06ChairResolution.RefundAndRebuild:
+                    return Copy("st06.taoji_homecoming.repair.refund", zh);
+                case ST06ChairResolution.TeachJointTogether:
+                    return Copy("st06.taoji_homecoming.repair.teach", zh);
+                case ST06ChairResolution.CoverUp:
+                    if (session.HasUnremediatedCoverUpTrustLoss)
+                        return Copy("st06.taoji_homecoming.repair.cover", zh);
+                    return Copy("st06.taoji_homecoming.repair.cover_owned_up", zh);
+                default:
+                    return Copy("st06.taoji_homecoming.repair.tell_herself", zh);
+            }
+        }
+
+        // The family's welcome supper, the evening it is held.
+        private static string WelcomeDinner(bool zh)
+        {
+            return Copy("st06.taoji_homecoming.supper.body", zh);
+        }
+
+        private static string Copy(string key, bool chinese) =>
+            RpgUiLocalization.Get(key, chinese ? RpgUiLocalization.Chinese : RpgUiLocalization.English);
+
+        private void ShowChoice(int index, string text, bool interactable = true)
+        {
+            choiceLabels[index].text = text;
+            choiceButtons[index].gameObject.SetActive(true);
+            choiceButtons[index].interactable = interactable;
+        }
+
+        // Read on before choosing: while another page waits, its next
+        // control keeps the focus instead of the scene's own choice.
+        private void KeepFocus(Button choice)
+        {
+            if (pager != null)
+            {
+                if (pager.IsReading && pager.NextButton.gameObject.activeInHierarchy)
+                    choice = pager.NextButton;
+            }
+            RpgInputAdapter.KeepDialogFocus(canvasObject.transform, choice);
+        }
+
+        private void HandleChoiceClick(int index)
+        {
+            if (disposed || IsDestroyedExternally()) return;
+            if (settling || index < 0 || index >= choiceButtons.Length ||
+                !choiceButtons[index].IsActive() || !choiceButtons[index].IsInteractable()) return;
+
+            if (step == ST06HomecomingViewStep.ResolveChair && index >= 0 && index <= 3)
+            {
+                session.ResolveBrokenChair((ST06ChairResolution)(index + 1));
+                step = ST06HomecomingViewStep.PostResolution;
+                dinnerJustHeld = remedyJustMade = false;
+                Refresh();
+                return;
+            }
+
+            if (step == ST06HomecomingViewStep.PostResolution && !settling)
+            {
+                if (index == 0 && session.TryRemediateCoverUp())
+                {
+                    remedyJustMade = true;
+                    dinnerJustHeld = false;
+                    Refresh();
+                    return;
+                }
+                if (index == 1 && !session.WelcomeDinnerHeld)
+                {
+                    session.RecordWelcomeDinner();
+                    dinnerJustHeld = true;
+                    remedyJustMade = false;
+                    Refresh();
+                    return;
+                }
+                if (index == 2)
+                {
+                    settling = true;
+                    Refresh();
+                    try
+                    {
+                        onSettleRequested?.Invoke(session);
+                        if (session.IsSettled)
+                        {
+                            step = ST06HomecomingViewStep.Completed;
+                            onSettleRequested = null;
+                        }
+                    }
+                    finally
+                    {
+                        settling = false;
+                        if (!disposed) Refresh();
+                    }
+                }
+            }
+        }
+
+        private bool IsDestroyedExternally()
+        {
+            if (!CanvasDestroyed()) return false;
+            Dispose();
+            return true;
+        }
+
+        private bool CanvasDestroyed()
+        {
+            if (canvasObject == null || panel == null ||
+                panelBorder == null || panelBacking == null ||
+                heading == null || body == null ||
+                pager == null || pager.NextButton == null || nextLabel == null)
+                return true;
+            for (int i = 0; i < choiceButtons.Length; i++)
+            {
+                if (choiceButtons[i] == null || choiceLabels[i] == null)
+                    return true;
+            }
+            return false;
+        }
+
+        public void Dispose()
+        {
+            if (disposed) return;
+            disposed = true;
+            onSettleRequested = null;
+            RpgUiLocalization.Changed -= Refresh;
+            for (int i = 0; i < choiceButtons.Length; i++)
+            {
+                if (choiceButtons[i] != null)
+                    choiceButtons[i].onClick.RemoveAllListeners();
+            }
+            RpgUiTheme.SafeDestroyCanvas(canvasObject);
+        }
+    }
+}

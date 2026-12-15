@@ -1,0 +1,286 @@
+using System;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace Rpg.Runtime
+{
+    /// <summary>
+    /// A short story card with one to three choices: a dark bottom panel with
+    /// a thin border, an optional heading, the body and the choice buttons,
+    /// so the place and the player stay visible above it (the ST-01 playbill,
+    /// the Jingwan ferry and the stops on its quay). All copy comes from the
+    /// saved string tables by key. Presentation only: each choice's action
+    /// decides what happens; a choice that keeps the card open may show a
+    /// new body with <see cref="ShowBody"/>.
+    /// </summary>
+    public sealed class RpgStoryChoiceCardView : IDisposable, IRpgCampaignStopView
+    {
+        public const string CanvasName = "Story choice card canvas";
+        /// <summary>Above the walk HUD (95), below the pause (182).</summary>
+        public const int CanvasSortingOrder = 139;
+        public const int MaxChoices = 3;
+
+        private readonly GameObject canvasObject;
+        private readonly RectTransform panel;
+        private readonly RectTransform panelBorder;
+        private readonly RectTransform panelBacking;
+        private readonly Text heading;
+        private readonly Text body;
+        private readonly Button[] buttons;
+        private readonly Text[] labels;
+        private readonly string[] labelKeys;
+        private readonly Action[] actions;
+        private readonly string headingKey;
+        private readonly bool largePortraitCopy;
+        private string bodyKey;
+        private bool? portraitLayout;
+        private float layoutAspect;
+        private int shown;
+        private bool pressing;
+        private bool disposed;
+
+        public Canvas Canvas => canvasObject != null ? canvasObject.GetComponent<Canvas>() : null;
+        public RectTransform Panel => panel;
+        public Text Heading => heading;
+        public Text Body => body;
+        public string BodyKey => bodyKey;
+        /// <summary>Choices on show (one after <see cref="ShowOutcome"/>).</summary>
+        public int ChoiceCount => shown;
+        public Button Choice(int index) => buttons[index];
+        public bool IsDisposed => disposed || CanvasDestroyed();
+
+        /// <param name="headingKey">String-table key of the heading; null shows none.</param>
+        /// <param name="bodyKey">String-table key of the body.</param>
+        /// <param name="choices">One to three (label key, action) pairs, first focused.</param>
+        public RpgStoryChoiceCardView(Transform parent, string headingKey, string bodyKey,
+            params (string LabelKey, Action Act)[] choices)
+            : this(parent, headingKey, bodyKey, largePortraitCopy: false, choices)
+        {
+        }
+
+        internal RpgStoryChoiceCardView(Transform parent, string headingKey, string bodyKey,
+            bool largePortraitCopy, params (string LabelKey, Action Act)[] choices)
+        {
+            if (parent == null) throw new ArgumentNullException(nameof(parent));
+            if (string.IsNullOrEmpty(bodyKey)) throw new ArgumentException("A card needs a body.", nameof(bodyKey));
+            if (choices == null || choices.Length < 1 || choices.Length > MaxChoices)
+                throw new ArgumentException("A card has one to three choices.", nameof(choices));
+            this.headingKey = headingKey;
+            this.largePortraitCopy = largePortraitCopy;
+            this.bodyKey = bodyKey;
+            buttons = new Button[choices.Length];
+            labels = new Text[choices.Length];
+            labelKeys = new string[choices.Length];
+            actions = new Action[choices.Length];
+            shown = choices.Length;
+
+            canvasObject = RpgUiTheme.CreateScreenCanvas(parent, CanvasName, CanvasSortingOrder).gameObject;
+            var holder = new GameObject("Story choice card bottom panel", typeof(RectTransform));
+            holder.transform.SetParent(canvasObject.transform, false);
+            panel = (RectTransform)holder.transform;
+            panel.anchorMin = panel.anchorMax = new Vector2(0.5f, 0f);
+            panelBorder = RpgUiTheme.CreatePanel(panel, "Story choice card border",
+                Vector2.zero, new Color(0.64f, 0.56f, 0.42f, 1f)).rectTransform;
+            panelBacking = RpgUiTheme.CreatePanel(panel, "Story choice card backing",
+                Vector2.zero, new Color(0.06f, 0.09f, 0.11f, 0.97f)).rectTransform;
+            var ink = new Color(0.93f, 0.89f, 0.81f, 1f);
+            heading = RpgUiTheme.CreateLabel(panel, 19, Vector2.zero, Vector2.zero, ink);
+            heading.alignment = TextAnchor.MiddleLeft;
+            body = RpgUiTheme.CreateLabel(panel, 16, Vector2.zero, Vector2.zero, ink);
+            body.alignment = TextAnchor.UpperLeft;
+            body.horizontalOverflow = HorizontalWrapMode.Wrap;
+            // Wrap at the set size: best fit shrinks unbroken Chinese.
+            body.resizeTextForBestFit = false;
+            for (int i = 0; i < choices.Length; i++)
+            {
+                if (string.IsNullOrEmpty(choices[i].LabelKey) || choices[i].Act == null)
+                    throw new ArgumentException("Each choice needs a label key and an action.", nameof(choices));
+                int slot = i;
+                labelKeys[i] = choices[i].LabelKey;
+                actions[i] = choices[i].Act;
+                buttons[i] = RpgUiTheme.CreateButton(panel, "Story choice " + i,
+                    Vector2.zero, Vector2.zero, 15, out labels[i]);
+                buttons[i].onClick.AddListener(() => Press(slot));
+            }
+
+            LayoutForViewportAspect((float)Mathf.Max(1, Screen.width) / Mathf.Max(1, Screen.height));
+            RpgUiLocalization.Changed += Refresh;
+            Refresh();
+        }
+
+        public void LayoutForViewportAspect(float aspect)
+        {
+            if (disposed || IsDestroyedExternally()) return;
+            if (float.IsNaN(aspect) || float.IsInfinity(aspect) || aspect <= 0f)
+                return;
+            layoutAspect = aspect;
+            RpgUiTheme.ApplyViewportAspectScale(panel, aspect);
+            bool portrait = aspect <= 0.60f;
+            if (portraitLayout == portrait)
+                return;
+            portraitLayout = portrait;
+
+            int count = shown;
+            // A single full-width action can accommodate larger text and a
+            // 44px target at 320px wide without compressing other story cards.
+            bool large = portrait && largePortraitCopy && count == 1;
+            if (largePortraitCopy)
+                heading.resizeTextForBestFit = !large;
+            // Portrait stacks the choices under the body, 84 apart.
+            float stack = portrait ? 84f * (count - 1) : 0f;
+            float height = large ? 696f : portrait ? 556f + stack : 208f;
+            panel.sizeDelta = panelBorder.sizeDelta = new Vector2(904f, height);
+            panelBacking.sizeDelta = new Vector2(900f, height - 4f);
+            panel.anchoredPosition = new Vector2(0f, portrait ? height * 0.5f + 40f : 120f);
+
+            float top = height * 0.5f;
+            SetRect(heading.rectTransform, 0f, top - (large ? 64f : portrait ? 60f : 26f), 842f,
+                large ? 70f : portrait ? 56f : 28f);
+            SetType(heading, large ? 42 : portrait ? 32 : 19);
+            float bodyTop = top - (large ? 112f : portrait ? 96f : 44f);
+            float firstButton = large ? -top + 106f : portrait ? -top + 76f + stack : -76f;
+            float bodyBottom = firstButton + (large ? 83f : portrait ? 46f : 24f);
+            SetRect(body.rectTransform, 0f, (bodyTop + bodyBottom) * 0.5f, 842f, bodyTop - bodyBottom);
+            SetType(body, large ? 40 : portrait ? 29 : 16);
+            float width = count == 1 ? 300f : count == 2 ? 410f : 276f;
+            for (int i = 0; i < count; i++)
+            {
+                float x = portrait ? 0f
+                    : count == 1 ? 271f
+                    : count == 2 ? (i == 0 ? -212f : 212f)
+                    : -286f + 286f * i;
+                SetRect((RectTransform)buttons[i].transform, x, portrait ? firstButton - 84f * i : firstButton,
+                    portrait ? 842f : width, large ? 132f : portrait ? 72f : 34f);
+                SetType(labels[i], large ? 40 : portrait ? 28 : 15);
+                if (largePortraitCopy)
+                    labels[i].resizeTextForBestFit = !large;
+            }
+
+            // The card is a modal above live scene UI: directional moves
+            // stay among its own choices (down/up in portrait, right/left
+            // in landscape) and never wander to other controls.
+            for (int i = 0; i < count; i++)
+            {
+                Button previous = i > 0 ? buttons[i - 1] : null;
+                Button next = i + 1 < count ? buttons[i + 1] : null;
+                buttons[i].navigation = new Navigation
+                {
+                    mode = Navigation.Mode.Explicit,
+                    selectOnUp = portrait ? previous : null,
+                    selectOnDown = portrait ? next : null,
+                    selectOnLeft = portrait ? null : previous,
+                    selectOnRight = portrait ? null : next
+                };
+            }
+        }
+
+        private static void SetRect(RectTransform rect, float x, float y, float width, float height)
+        {
+            rect.anchoredPosition = new Vector2(x, y);
+            rect.sizeDelta = new Vector2(width, height);
+        }
+
+        private static void SetType(Text label, int size)
+        {
+            label.fontSize = size;
+            label.resizeTextMaxSize = size;
+        }
+
+        /// <summary>
+        /// Settles the card: shows the result body and leaves a single
+        /// choice (e.g. Go On) in the first slot; the others are hidden.
+        /// </summary>
+        public void ShowOutcome(string bodyKey, string labelKey, Action act)
+        {
+            if (disposed || IsDestroyedExternally() || string.IsNullOrEmpty(bodyKey) ||
+                string.IsNullOrEmpty(labelKey) || act == null)
+                return;
+            this.bodyKey = bodyKey;
+            labelKeys[0] = labelKey;
+            actions[0] = act;
+            for (int i = 1; i < buttons.Length; i++)
+            {
+                actions[i] = null;
+                buttons[i].gameObject.SetActive(false);
+            }
+            shown = 1;
+            portraitLayout = null;
+            LayoutForViewportAspect(layoutAspect > 0f ? layoutAspect
+                : (float)Mathf.Max(1, Screen.width) / Mathf.Max(1, Screen.height));
+            Refresh();
+        }
+
+        /// <summary>Shows another body (e.g. a choice's result) and keeps the choices.</summary>
+        public void ShowBody(string key)
+        {
+            if (disposed || string.IsNullOrEmpty(key)) return;
+            bodyKey = key;
+            Refresh();
+        }
+
+        public void Refresh()
+        {
+            if (disposed || IsDestroyedExternally()) return;
+            Font font = RpgUiLocalization.ResolveUiTextFont();
+            heading.font = body.font = font;
+            bool titled = !string.IsNullOrEmpty(headingKey);
+            heading.gameObject.SetActive(titled);
+            heading.text = titled ? RpgUiLocalization.Get(headingKey) : string.Empty;
+            body.text = RpgUiLocalization.Get(bodyKey);
+            for (int i = 0; i < labels.Length; i++)
+            {
+                labels[i].font = font;
+                labels[i].text = RpgUiLocalization.Get(labelKeys[i]);
+            }
+            RpgInputAdapter.KeepDialogFocus(canvasObject.transform, buttons[0]);
+        }
+
+        private void Press(int index)
+        {
+            if (disposed || pressing || IsDestroyedExternally() ||
+                !buttons[index].IsActive() || !buttons[index].IsInteractable())
+                return;
+            pressing = true;
+            try
+            {
+                actions[index]?.Invoke();
+            }
+            finally
+            {
+                pressing = false;
+            }
+        }
+
+        private bool IsDestroyedExternally()
+        {
+            if (!CanvasDestroyed())
+                return false;
+            Dispose();
+            return true;
+        }
+
+        private bool CanvasDestroyed()
+        {
+            if (canvasObject == null || panel == null || panelBorder == null || panelBacking == null ||
+                heading == null || body == null)
+                return true;
+            for (int i = 0; i < buttons.Length; i++)
+                if (buttons[i] == null || labels[i] == null)
+                    return true;
+            return false;
+        }
+
+        public void Dispose()
+        {
+            if (disposed) return;
+            disposed = true;
+            RpgUiLocalization.Changed -= Refresh;
+            for (int i = 0; i < buttons.Length; i++)
+            {
+                actions[i] = null;
+                if (buttons[i] != null) buttons[i].onClick.RemoveAllListeners();
+            }
+            RpgUiTheme.SafeDestroyCanvas(canvasObject);
+        }
+    }
+}

@@ -1,0 +1,564 @@
+using System;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace Rpg.Runtime
+{
+    public enum M15RollCallViewStep
+    {
+        SelectReader = 0,
+        SelectIdentityResponse = 1,
+        SelectSteleInscription = 2,
+        Completed = 3
+    }
+
+    /// <summary>
+    /// Bottom-anchored safe-region UGUI panel for M15 final memorial roll call
+    /// and stele inscription. Steps through reader selection (Protagonist /
+    /// Han Qiao / Aunt Jiang), public vs. private identity response, and stele
+    /// inscription (disabling public name carving when consented verified count
+    /// is zero, and displaying verified ST-04 Zhongling quarry stone when
+    /// delivered), with retry-safe Makinom persistence and ZH/EN localization.
+    /// </summary>
+    public sealed class M15FinalRollCallView : IDisposable
+    {
+        private readonly GameObject canvasObject;
+        private readonly RectTransform panel;
+        private readonly RectTransform panelBorder;
+        private readonly RectTransform panelBacking;
+        private float viewportAspect;
+        private bool portraitLayout;
+        private readonly Text heading;
+        private readonly Text body;
+        private readonly Button previousButton;
+        private readonly Text previousLabel;
+        private readonly Button[] choiceButtons = new Button[4];
+        private readonly Text[] choiceLabels = new Text[4];
+        private readonly M15FinalRollCallSession session;
+        private readonly bool showZhonglingStone;
+        private Action<M15RollCallReader, M15FinalIdentityResponse, M15SteleInscription> onRollCallSubmitted;
+        private Action<M15FinalRollCallView> onEndingDismissed;
+        private M15RollCallViewStep step;
+        private M15RollCallReader selectedReader;
+        private M15FinalIdentityResponse selectedIdentity;
+        private bool submitting;
+        private bool disposed;
+        private RpgDialoguePager pager;
+        private readonly Text nextLabel;
+        // In play, the ending page ignores Continue for a moment after it
+        // (or its last page) appears, so a double click or mashed Submit
+        // cannot close the stele result before it is read.
+        private const float EndingDismissGraceSeconds = 0.5f;
+        private float endingShownAt = float.NegativeInfinity;
+
+        public M15FinalRollCallSession Session => session;
+        public M15RollCallViewStep Step => step;
+        public bool ShowZhonglingStone => showZhonglingStone;
+        public RectTransform Panel => panel;
+        public Text Heading => heading;
+        public Text Body => body;
+        /// <summary>Reads the roll call a page at a time at full size.</summary>
+        public RpgDialoguePager Pager => pager;
+        public Button ProtagonistReaderButton => choiceButtons[0];
+        public Button HanQiaoReaderButton => choiceButtons[1];
+        public Button AuntJiangReaderButton => choiceButtons[2];
+        public Button PublicTrueNameButton => choiceButtons[0];
+        public Button PrivateCustodianButton => choiceButtons[1];
+        public Button KeepOriginalSteleButton => choiceButtons[0];
+        public Button AddReturnedAliveSteleButton => choiceButtons[1];
+        public Button CarveNamesSteleButton => choiceButtons[2];
+        public Button LeaveBlankSteleButton => choiceButtons[3];
+        public Button PreviousStepButton => previousButton;
+        /// <summary>Closes the roll call once its ending has been read.</summary>
+        public Button CloseEndingButton => choiceButtons[0];
+        public bool IsDisposed => disposed || CanvasDestroyed();
+
+        public M15FinalRollCallView(
+            Transform parent,
+            M15FinalRollCallSession session,
+            Action<M15RollCallReader, M15FinalIdentityResponse, M15SteleInscription> onRollCallSubmitted,
+            bool showZhonglingStone = false,
+            Action<M15FinalRollCallView> onEndingDismissed = null)
+        {
+            if (parent == null) throw new ArgumentNullException(nameof(parent));
+            this.session = session ?? throw new ArgumentNullException(nameof(session));
+            this.onRollCallSubmitted = onRollCallSubmitted ??
+                throw new ArgumentNullException(nameof(onRollCallSubmitted));
+            this.showZhonglingStone = showZhonglingStone;
+            this.onEndingDismissed = onEndingDismissed;
+            step = session.IsCompleted
+                ? M15RollCallViewStep.Completed
+                : M15RollCallViewStep.SelectReader;
+
+            canvasObject = RpgUiTheme.CreateScreenCanvas(parent, "M15 final roll call canvas", 142).gameObject;
+
+            var holder = new GameObject("M15 roll call bottom panel", typeof(RectTransform));
+            holder.transform.SetParent(canvasObject.transform, false);
+            panel = (RectTransform)holder.transform;
+            panel.anchorMin = panel.anchorMax = new Vector2(0.5f, 0f);
+            panel.sizeDelta = new Vector2(904f, 256f);
+            panel.anchoredPosition = new Vector2(0f, 138f);
+
+            panelBorder = RpgUiTheme.CreatePanel(panel, "M15 roll call border",
+                new Vector2(904f, 256f), new Color(0.64f, 0.56f, 0.42f, 1f)).rectTransform;
+            panelBacking = RpgUiTheme.CreatePanel(panel, "M15 roll call backing",
+                new Vector2(900f, 252f), new Color(0.06f, 0.09f, 0.11f, 0.97f)).rectTransform;
+            Color ink = new Color(0.93f, 0.89f, 0.81f, 1f);
+
+            heading = RpgUiTheme.CreateLabel(panel, 19,
+                new Vector2(-127f, 102f), new Vector2(588f, 28f), ink);
+            heading.alignment = TextAnchor.MiddleLeft;
+
+            body = RpgUiTheme.CreateLabel(panel, 15,
+                new Vector2(0f, 24f), new Vector2(842f, 116f), ink);
+            body.alignment = TextAnchor.UpperLeft;
+            body.horizontalOverflow = HorizontalWrapMode.Wrap;
+
+            var positions = new[]
+            {
+                new Vector2(-216f, -58f),
+                new Vector2(216f, -58f),
+                new Vector2(-216f, -101f),
+                new Vector2(216f, -101f)
+            };
+            for (int i = 0; i < 4; i++)
+            {
+                int index = i;
+                choiceButtons[i] = RpgUiTheme.CreateButton(
+                    panel, "M15 roll call choice " + i, positions[i],
+                    new Vector2(414f, 36f), 14, out choiceLabels[i]);
+                choiceButtons[i].onClick.AddListener(() => HandleChoiceClick(index));
+            }
+
+            previousButton = RpgUiTheme.CreateButton(panel, "M15 previous choice",
+                new Vector2(306f, 102f), new Vector2(230f, 30f), 14, out previousLabel);
+            previousButton.onClick.AddListener(GoBackOneStep);
+
+            // The roll call is read a page at a time at the body's own size
+            // (no best-fit shrinking); the choices wait for the last page. The
+            // heading doubles as the nameplate while someone on the cast speaks.
+            pager = RpgDialoguePager.AttachScene(body, heading, null, () =>
+            {
+                if (!disposed && !CanvasDestroyed())
+                    Refresh();
+            }, "Aunt Jiang", "姜婶", "Han Qiao", "韩峤", "Xiaoqi", "小七", "Stonemason", "石匠");
+            // Each spoken line gets its own page, so the nameplate turns to
+            // whoever answers the roll.
+            pager.SpeakerPages = true;
+            // Keep the 84px reading area, with a separate footer above the
+            // two rows of memorial choices.
+            pager.ReserveNextControlFooter = true;
+            nextLabel = pager.NextButton.GetComponentInChildren<Text>(true);
+            pager.HoldChoices(choiceButtons);
+            pager.PageTurned += HandlePageTurned;
+            if (step == M15RollCallViewStep.Completed)
+                endingShownAt = Time.unscaledTime;
+
+            LayoutForViewportAspect((float)Mathf.Max(1, Screen.width) /
+                Mathf.Max(1, Screen.height));
+            Refresh();
+            RpgUiLocalization.Changed += Refresh;
+        }
+
+        public void LayoutForViewportAspect(float aspect)
+        {
+            if (disposed || IsDestroyedExternally()) return;
+            if (float.IsNaN(aspect) || float.IsInfinity(aspect) || aspect <= 0f) return;
+            viewportAspect = aspect;
+            RpgUiTheme.ApplyViewportAspectScale(panel, aspect);
+            ApplyPortraitLayout();
+            pager?.Sync();
+        }
+
+        private void ApplyPortraitLayout()
+        {
+            bool portrait = viewportAspect > 0f && viewportAspect <= 0.6f;
+            if (portrait == portraitLayout) return;
+            portraitLayout = portrait;
+
+            // Keep the bottom margin and choice order across all M15 steps;
+            // expand the panel vertically in portrait so heading, paged body,
+            // Next control, and single-column choices stay readable on phone screens.
+            // The reading header and body rise with the added paper, but
+            // the four choice targets stay at their original screen y.
+            float addedHalf = portrait ? 15f : 0f;
+            float height = portrait ? 820f + 2f * addedHalf : 256f;
+            panel.sizeDelta = panelBorder.sizeDelta = new Vector2(904f, height);
+            panelBacking.sizeDelta = new Vector2(900f, height - 4f);
+            panel.anchoredPosition = new Vector2(0f, height * 0.5f + 10f);
+
+            float headingY = portrait ? 364f + addedHalf : 102f;
+            heading.rectTransform.anchoredPosition = new Vector2(heading.rectTransform.anchoredPosition.x, headingY);
+            heading.fontSize = heading.resizeTextMaxSize = portrait ? 32 : 19;
+            LayoutPreviousCaption();
+
+            body.rectTransform.anchoredPosition = new Vector2(0f, portrait ? 166f + addedHalf : 24f);
+            body.rectTransform.sizeDelta = new Vector2(842f, portrait ? 320f : 116f);
+            body.fontSize = body.resizeTextMaxSize = portrait ? 29 : 15;
+
+            if (pager != null && pager.NextButton != null)
+            {
+                var nextRect = (RectTransform)pager.NextButton.transform;
+                // Enlarge into a dedicated portrait footer without covering the body or first choice.
+                nextRect.pivot = portrait ? new Vector2(0.75f, 0.78f) : new Vector2(0.5f, 0.5f);
+                nextRect.sizeDelta = portrait ? new Vector2(144f, 76f) : new Vector2(64f, 26f);
+            }
+            nextLabel.fontSize = nextLabel.resizeTextMaxSize = portrait ? 30 : 14;
+            nextLabel.resizeTextForBestFit = !portrait;
+            nextLabel.rectTransform.offsetMin = portrait ? new Vector2(6f, 1f) : new Vector2(10f, 2f);
+            nextLabel.rectTransform.offsetMax = portrait ? new Vector2(-6f, -1f) : new Vector2(-10f, -2f);
+
+            for (int i = 0; i < choiceButtons.Length; i++)
+            {
+                RectTransform choice = (RectTransform)choiceButtons[i].transform;
+                float x = portrait ? 0f : (i % 2 == 0 ? -216f : 216f);
+                float y = portrait ? (-58f - addedHalf - 96f * i) : (i < 2 ? -58f : -101f);
+                choice.anchoredPosition = new Vector2(x, y);
+                choice.sizeDelta = new Vector2(portrait ? 842f : 414f, portrait ? 84f : 36f);
+                choiceLabels[i].fontSize = choiceLabels[i].resizeTextMaxSize = portrait ? 28 : 14;
+            }
+        }
+
+        private void LayoutPreviousCaption()
+        {
+            bool portrait = portraitLayout;
+            bool backStep = portrait && (step == M15RollCallViewStep.SelectIdentityResponse ||
+                step == M15RollCallViewStep.SelectSteleInscription);
+            float headingY = heading.rectTransform.anchoredPosition.y;
+            // Give the 30 pt back action 318 units of text width while
+            // preserving both outer edges and the gap to the heading.
+            heading.rectTransform.anchoredPosition = new Vector2(backStep ? -168f : portrait ? -140f : -127f, headingY);
+            heading.rectTransform.sizeDelta = new Vector2(backStep ? 506f : portrait ? 562f : 588f, portrait ? 56f : 28f);
+
+            RectTransform previous = (RectTransform)previousButton.transform;
+            previous.anchoredPosition = new Vector2(backStep ? 256f : portrait ? 290f : 306f, headingY);
+            previous.sizeDelta = new Vector2(backStep ? 330f : portrait ? 262f : 230f, portrait ? 56f : 30f);
+            previousLabel.fontSize = previousLabel.resizeTextMaxSize = backStep
+                ? (step == M15RollCallViewStep.SelectSteleInscription ? 30 : 28)
+                : portrait ? 24 : 14;
+            previousLabel.resizeTextForBestFit = !backStep;
+            previousLabel.rectTransform.offsetMin = backStep ? new Vector2(6f, 2f) : new Vector2(10f, 2f);
+            previousLabel.rectTransform.offsetMax = backStep ? new Vector2(-6f, -2f) : new Vector2(-10f, -2f);
+        }
+
+        public void Refresh()
+        {
+            if (disposed || IsDestroyedExternally()) return;
+            ApplyPortraitLayout();
+
+            bool zh = RpgUiLocalization.Language == RpgUiLocalization.Chinese;
+            Font font = RpgUiLocalization.ResolveUiTextFont();
+            heading.font = body.font = previousLabel.font = font;
+            bool canGoBack = !submitting && !session.IsCompleted &&
+                (step == M15RollCallViewStep.SelectIdentityResponse || step == M15RollCallViewStep.SelectSteleInscription);
+            previousLabel.text = step == M15RollCallViewStep.SelectSteleInscription
+                ? Copy("m15.final_roll_call.choice.rethink_answer", zh)
+                : Copy("m15.final_roll_call.choice.other_reader", zh);
+            previousButton.gameObject.SetActive(canGoBack);
+            previousButton.interactable = canGoBack;
+            LayoutPreviousCaption();
+            for (int i = 0; i < choiceLabels.Length; i++)
+                choiceLabels[i].font = font;
+
+            for (int i = 0; i < choiceButtons.Length; i++)
+            {
+                choiceButtons[i].gameObject.SetActive(false);
+                choiceButtons[i].interactable = false;
+            }
+
+            switch (step)
+            {
+                case M15RollCallViewStep.SelectReader:
+                    heading.text = Copy("m15.final_roll_call.title.memorial", zh);
+                    body.text = FormatHarborAndRosterBody(zh);
+                    ShowChoice(0, Copy("m15.final_roll_call.choice.read_myself", zh));
+                    ShowChoice(1, Copy("m15.final_roll_call.choice.han_reads", zh));
+                    ShowChoice(2, Copy("m15.final_roll_call.choice.jiang_reads", zh));
+                    RpgInputAdapter.KeepDialogFocus(canvasObject.transform, ReadingFocus(choiceButtons[0]));
+                    break;
+
+                case M15RollCallViewStep.SelectIdentityResponse:
+                    heading.text = Copy("m15.final_roll_call.title.roll_call", zh);
+                    body.text = FormatRollCallBody(zh);
+                    ShowChoice(0, selectedReader == M15RollCallReader.Protagonist
+                        ? Copy("m15.final_roll_call.choice.answer_myself", zh)
+                        : Copy("m15.final_roll_call.choice.answer_when_named", zh));
+                    ShowChoice(1, Copy("m15.final_roll_call.choice.close_page", zh));
+                    RpgInputAdapter.KeepDialogFocus(canvasObject.transform, ReadingFocus(choiceButtons[0]));
+                    break;
+
+                case M15RollCallViewStep.SelectSteleInscription:
+                    heading.text = Copy("m15.final_roll_call.title.stele", zh);
+                    body.text = FormatIdentityAnswerBody(zh) + "\n" + FormatSteleBody(zh);
+                    bool canCarve = session.CanChooseSteleInscription(M15SteleInscription.CarveConsentedVerifiedNames);
+                    ShowChoice(0, Copy("m15.final_roll_call.choice.keep_original", zh), !submitting);
+                    ShowChoice(1, Copy("m15.final_roll_call.choice.add_alive_line", zh), !submitting);
+                    ShowChoice(2, Copy("m15.final_roll_call.choice.carve_names", zh), !submitting && canCarve);
+                    ShowChoice(3, Copy("m15.final_roll_call.choice.blank_line", zh), !submitting);
+                    if (!submitting)
+                        RpgInputAdapter.KeepDialogFocus(canvasObject.transform, ReadingFocus(choiceButtons[0]));
+                    break;
+
+                case M15RollCallViewStep.Completed:
+                    heading.text = Copy("m15.final_roll_call.title.done", zh);
+                    body.text = FormatCompletedBody(zh);
+                    // The stele result stays up until the player moves on.
+                    ShowChoice(0, Copy("m15.final_roll_call.choice.continue", zh));
+                    RpgInputAdapter.KeepDialogFocus(canvasObject.transform, ReadingFocus(CloseEndingButton));
+                    break;
+            }
+            if (pager != null)
+                pager.Sync();
+        }
+
+        // Part one of the chapter: the harbor in the days after the passage
+        // home, the night that followed, and a year on, the memorial square.
+        private string FormatHarborAndRosterBody(bool zh)
+        {
+            string xiaoqiLine = session.XiaoqiHasCustomName
+                ? string.Format(Copy("m15.final_roll_call.harbor.xiaoqi_named", zh), session.XiaoqiCustomName)
+                : Copy("m15.final_roll_call.harbor.xiaoqi_number", zh);
+            return string.Format(Copy("m15.final_roll_call.harbor.body", zh), xiaoqiLine);
+        }
+
+        // Part two: the roll call itself, read by whoever the player asked,
+        // up to the last page and the one name on it.
+        private string FormatRollCallBody(bool zh)
+        {
+            bool named = session.XiaoqiHasCustomName;
+            string xiaoqi = session.XiaoqiCustomName;
+            if (selectedReader == M15RollCallReader.Protagonist)
+            {
+                string own = named
+                    ? string.Format(Copy("m15.final_roll_call.rollcall.self.xiaoqi_named", zh), xiaoqi)
+                    : Copy("m15.final_roll_call.rollcall.self.xiaoqi_number", zh);
+                return string.Format(Copy("m15.final_roll_call.rollcall.self.body", zh), own);
+            }
+
+            // Han Qiao and Aunt Jiang each keep their own lines, so English
+            // pronouns and the Chinese 他/她 stay with the right reader.
+            bool han = selectedReader == M15RollCallReader.HanQiao;
+            string xiaoqiTurn = named
+                ? string.Format(Copy(han ? "m15.final_roll_call.rollcall.han.xiaoqi_named" : "m15.final_roll_call.rollcall.jiang.xiaoqi_named", zh), xiaoqi)
+                : Copy(han ? "m15.final_roll_call.rollcall.han.xiaoqi_number" : "m15.final_roll_call.rollcall.jiang.xiaoqi_number", zh);
+            return string.Format(Copy(han ? "m15.final_roll_call.rollcall.han.body" : "m15.final_roll_call.rollcall.jiang.body", zh), xiaoqiTurn);
+        }
+
+        // How the last page was answered, as the square saw it. The player
+        // may still go back and answer differently before the stele is cut.
+        private string FormatIdentityAnswerBody(bool zh)
+        {
+            bool han = selectedReader == M15RollCallReader.HanQiao;
+            bool jiang = selectedReader == M15RollCallReader.AuntJiang;
+            if (selectedIdentity == M15FinalIdentityResponse.PublicTrueName)
+            {
+                string called = Copy(han ? "m15.final_roll_call.answer.called_han"
+                    : jiang ? "m15.final_roll_call.answer.called_jiang"
+                    : "m15.final_roll_call.answer.called_self", zh);
+                string after = Copy(han ? "m15.final_roll_call.answer.after_han"
+                    : jiang ? "m15.final_roll_call.answer.after_jiang"
+                    : "m15.final_roll_call.answer.after_self", zh);
+                return called + Copy("m15.final_roll_call.answer.voice", zh) + after;
+            }
+
+            string closed = Copy(han ? "m15.final_roll_call.answer.closed_han"
+                : jiang ? "m15.final_roll_call.answer.closed_jiang"
+                : "m15.final_roll_call.answer.closed_self", zh);
+            return closed + "\n" + Copy("m15.final_roll_call.answer.closed_rest", zh);
+        }
+
+        // Part three: the stone, the old line, and what is cut beneath it.
+        private string FormatSteleBody(bool zh)
+        {
+            int count = session.ConsentedVerifiedNamesCount;
+            string stone = showZhonglingStone
+                ? Copy("m15.final_roll_call.stele.stone_zhongling", zh)
+                : Copy("m15.final_roll_call.stele.stone", zh);
+            string consent = count > 1
+                ? string.Format(Copy("m15.final_roll_call.stele.consent_many", zh), count)
+                : count == 1
+                    ? Copy("m15.final_roll_call.stele.consent_one", zh)
+                    : Copy("m15.final_roll_call.stele.consent_none", zh);
+            return stone + Copy("m15.final_roll_call.stele.old_line", zh) + consent;
+        }
+
+        private string FormatCompletedBody(bool zh)
+        {
+            M15SteleInscription? cut = session.CompletedRecord.HasValue
+                ? session.CompletedRecord.Value.SteleInscription
+                : (M15SteleInscription?)null;
+            string stele;
+            switch (cut)
+            {
+                case M15SteleInscription.CarveConsentedVerifiedNames:
+                    stele = Copy("m15.final_roll_call.done.carved", zh);
+                    break;
+                case M15SteleInscription.AddReturnedAliveLine:
+                    stele = Copy("m15.final_roll_call.done.alive_line", zh);
+                    break;
+                case M15SteleInscription.LeaveBlank:
+                    stele = Copy("m15.final_roll_call.done.blank", zh);
+                    break;
+                case M15SteleInscription.KeepOriginal:
+                    stele = Copy("m15.final_roll_call.done.kept", zh);
+                    break;
+                default:
+                    stele = string.Empty;
+                    break;
+            }
+            string close = Copy("m15.final_roll_call.done.close", zh);
+            return stele.Length > 0 ? stele + "\n" + close : close;
+        }
+
+        // Read on before choosing: while the body has another page, the
+        // pager's next control keeps keyboard/pad focus.
+        private Button ReadingFocus(Button choice)
+        {
+            if (pager == null)
+                return choice;
+            pager.Sync();
+            return pager.IsReading && pager.NextButton != null &&
+                pager.NextButton.gameObject.activeInHierarchy ? pager.NextButton : choice;
+        }
+
+        // M9: copy lives in tools/localization/strings/m15_final_roll_call.json and the saved
+        // "Rpg UI" tables. Callers pass the language so tests can read either one.
+        private static string Copy(string key, bool chinese) =>
+            RpgUiLocalization.Get(key, chinese ? RpgUiLocalization.Chinese : RpgUiLocalization.English);
+
+        private void ShowChoice(int index, string text, bool interactable = true)
+        {
+            choiceLabels[index].text = text;
+            choiceButtons[index].gameObject.SetActive(true);
+            choiceButtons[index].interactable = interactable;
+        }
+
+        private void GoBackOneStep()
+        {
+            if (disposed || submitting || session.IsCompleted || IsDestroyedExternally() ||
+                !previousButton.IsActive() || !previousButton.IsInteractable()) return;
+            if (step == M15RollCallViewStep.SelectSteleInscription)
+                step = M15RollCallViewStep.SelectIdentityResponse;
+            else if (step == M15RollCallViewStep.SelectIdentityResponse)
+                step = M15RollCallViewStep.SelectReader;
+            else
+                return;
+            Refresh();
+        }
+
+        private void HandleChoiceClick(int index)
+        {
+            if (disposed || IsDestroyedExternally()) return;
+            if (submitting || index < 0 || index >= choiceButtons.Length ||
+                !choiceButtons[index].IsActive() || !choiceButtons[index].IsInteractable()) return;
+
+            if (step == M15RollCallViewStep.Completed)
+            {
+                if (index != 0 || !session.IsCompleted)
+                    return;
+                if (Application.isPlaying)
+                {
+                    if (pager != null && pager.IsReading)
+                    {
+                        pager.Continue();
+                        endingShownAt = Time.unscaledTime;
+                        return;
+                    }
+                    if (Time.unscaledTime - endingShownAt < EndingDismissGraceSeconds)
+                        return;
+                }
+                if (onEndingDismissed != null)
+                    onEndingDismissed(this);
+                if (!disposed)
+                    Dispose();
+                return;
+            }
+
+            if (step == M15RollCallViewStep.SelectReader && index >= 0 && index <= 2)
+            {
+                selectedReader = (M15RollCallReader)(index + 1);
+                step = M15RollCallViewStep.SelectIdentityResponse;
+                Refresh();
+                return;
+            }
+
+            if (step == M15RollCallViewStep.SelectIdentityResponse && index >= 0 && index <= 1)
+            {
+                selectedIdentity = (M15FinalIdentityResponse)(index + 1);
+                step = M15RollCallViewStep.SelectSteleInscription;
+                Refresh();
+                return;
+            }
+
+            if (step == M15RollCallViewStep.SelectSteleInscription && !submitting && index >= 0 && index <= 3)
+            {
+                M15SteleInscription inscription = (M15SteleInscription)(index + 1);
+                if (!session.CanChooseSteleInscription(inscription))
+                    return;
+
+                submitting = true;
+                Refresh();
+                try
+                {
+                    onRollCallSubmitted?.Invoke(selectedReader, selectedIdentity, inscription);
+                    if (session.IsCompleted)
+                    {
+                        step = M15RollCallViewStep.Completed;
+                        onRollCallSubmitted = null;
+                        endingShownAt = Time.unscaledTime;
+                    }
+                }
+                finally
+                {
+                    submitting = false;
+                    if (!disposed) Refresh();
+                }
+            }
+        }
+
+        private void HandlePageTurned()
+        {
+            if (!disposed && step == M15RollCallViewStep.Completed)
+                endingShownAt = Time.unscaledTime;
+        }
+
+        private bool IsDestroyedExternally()
+        {
+            if (!CanvasDestroyed()) return false;
+            Dispose();
+            return true;
+        }
+
+        private bool CanvasDestroyed()
+        {
+            if (canvasObject == null || panel == null || panelBorder == null || panelBacking == null ||
+                pager == null || pager.NextButton == null || nextLabel == null ||
+                heading == null || body == null || previousButton == null || previousLabel == null)
+                return true;
+            for (int i = 0; i < choiceButtons.Length; i++)
+            {
+                if (choiceButtons[i] == null || choiceLabels[i] == null)
+                    return true;
+            }
+            return false;
+        }
+
+        public void Dispose()
+        {
+            if (disposed) return;
+            disposed = true;
+            onRollCallSubmitted = null;
+            onEndingDismissed = null;
+            if (pager != null)
+                pager.PageTurned -= HandlePageTurned;
+            RpgUiLocalization.Changed -= Refresh;
+            if (previousButton != null) previousButton.onClick.RemoveAllListeners();
+            for (int i = 0; i < choiceButtons.Length; i++)
+            {
+                if (choiceButtons[i] != null)
+                    choiceButtons[i].onClick.RemoveAllListeners();
+            }
+            RpgUiTheme.SafeDestroyCanvas(canvasObject);
+        }
+    }
+}

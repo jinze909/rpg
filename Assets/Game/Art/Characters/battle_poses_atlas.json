@@ -1,0 +1,17 @@
+{
+ "pixelsPerUnit": 16,
+ "width": 16,
+ "height": 24,
+ "sprites": [
+  {
+   "name": "bridge_guard_hurt",
+   "group": "bridge_guard_hurt",
+   "x": 0,
+   "y": 0,
+   "w": 16,
+   "h": 24,
+   "pivotX": 0.5,
+   "pivotY": 0.125
+  }
+ ]
+}

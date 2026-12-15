@@ -1,0 +1,71 @@
+using System;
+using NUnit.Framework;
+using Rpg.Runtime;
+using UnityEngine;
+
+namespace Rpg.Tests.Editor
+{
+    public sealed class RpgLargeMapChunkRendererTests
+    {
+        [Test]
+        public void EchoWell96x60BuildsSixPointFilteredChunksAndFourLightHalos()
+        {
+            var root = new GameObject("EchoWell chunk renderer test");
+            RpgLargeMapChunkRenderer renderer = null;
+            try
+            {
+                EchoWellLargeMapLayout layout = EchoWellLargeMapLayout.Build();
+                renderer = RpgLargeMapChunkRenderer.BuildForEchoWell(root.transform, layout);
+
+                // 96/32 = 3 columns, ceil(60/32) = 2 rows => 6 chunks.
+                Assert.That(renderer.ChunkCount, Is.EqualTo(6));
+                Assert.That(renderer.LightHaloCount, Is.EqualTo(layout.PointLights.Count));
+
+                SpriteRenderer[] renderers = renderer.RootObject.GetComponentsInChildren<SpriteRenderer>();
+                Assert.That(renderers.Length, Is.EqualTo(6 + layout.PointLights.Count));
+                foreach (SpriteRenderer sr in renderers)
+                {
+                    Assert.That(sr.sprite, Is.Not.Null);
+                    Assert.That(sr.sprite.texture.filterMode, Is.EqualTo(FilterMode.Point));
+                    Assert.That(sr.sprite.pixelsPerUnit, Is.EqualTo(RpgWorldMapScale.PixelsPerUnit));
+                }
+
+                renderer.Dispose();
+                Assert.That(renderer.IsDisposed, Is.True);
+                Assert.That(root.transform.childCount, Is.Zero);
+            }
+            finally
+            {
+                renderer?.Dispose();
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
+        public void RedSaltHarborBuildsExpectedChunkGridAndRejectsNullArguments()
+        {
+            var root = new GameObject("Harbor chunk test");
+            RpgLargeMapChunkRenderer harbor = null;
+            try
+            {
+                // 140x84 => ceil(140/32)=5 x ceil(84/32)=3 => 15 chunks.
+                harbor = RpgLargeMapChunkRenderer.BuildForRedSaltHarbor(
+                    root.transform, RedSaltHarborMapLayout.Build());
+                Assert.That(harbor.ChunkCount, Is.EqualTo(15));
+                // One halo per authored harbor light (the lit route through the town).
+                Assert.That(harbor.LightHaloCount,
+                    Is.EqualTo(RedSaltHarborMapLayout.Build().PointLights.Count));
+
+                Assert.Throws<ArgumentNullException>(() =>
+                    RpgLargeMapChunkRenderer.BuildForEchoWell(null, EchoWellLargeMapLayout.Build()));
+                Assert.Throws<ArgumentNullException>(() =>
+                    RpgLargeMapChunkRenderer.BuildForRedSaltHarbor(root.transform, null));
+            }
+            finally
+            {
+                harbor?.Dispose();
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+    }
+}

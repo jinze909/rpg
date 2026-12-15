@@ -1,0 +1,798 @@
+using System;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace Rpg.Runtime
+{
+    public readonly struct M14CivilianCounts
+    {
+        public M14CivilianCounts(int departing, int staying, int undecided)
+        {
+            Departing = departing;
+            Staying = staying;
+            Undecided = undecided;
+        }
+
+        public int Departing { get; }
+        public int Staying { get; }
+        public int Undecided { get; }
+    }
+
+    /// <summary>
+    /// Bottom-anchored safe-region UGUI panel for M14 ("同一个海峡，不同的进场").
+    /// Drives the M13-confirmed route execution (A/B/C), voluntary civilian exit
+    /// verification, and A Yuan position settlement (exposing high-risk outcomes
+    /// only when M13 recorded incomplete prep + warning + explicit consent) with
+    /// ZH/EN localization.
+    /// </summary>
+    public sealed class M14FinalPassageView : IDisposable
+    {
+        private readonly GameObject canvasObject;
+        private readonly RectTransform panel;
+        private readonly RectTransform panelBorder;
+        private readonly RectTransform panelBacking;
+        private readonly Text heading;
+        private readonly Text body;
+        private readonly Button[] choiceButtons = new Button[3];
+        private readonly Text[] choiceLabels = new Text[3];
+        private readonly M14FinalPassageSession session;
+        private readonly Func<bool> validSupervisionCredentials;
+        private readonly Func<bool> validPortGuarantee;
+        private readonly Func<bool> threeOpenDoorBellsRung;
+        private readonly Func<bool> fogRelayCompleted;
+        private readonly Func<bool> fogMasteryBonusAvailable;
+        private readonly Func<M14CivilianCounts> readCivilianCounts;
+        private Action<M14AyuanOutcome> onAyuanSubmitted;
+        private enum RouteBlock { None, Supervision, PortGuarantee, BothAuthorizations, Bells, FogRelay }
+        private RouteBlock routeBlock;
+        private bool submitting;
+        private bool handlingChoice;
+        private bool refreshing;
+        private bool civilianCountsChanged;
+        private bool invalidCensusRecheckPending;
+        private bool civilianCountRetryBlocked;
+        private M14CivilianCounts? shownCivilianCounts;
+        private bool disposed;
+        private bool narrowChoiceLayout;
+        private RpgDialoguePager pager;
+        private string lastPagerPassageKey;
+        private string completedPassageKey;
+        private bool restoringFinishedPager;
+
+        public M14FinalPassageSession Session => session;
+        public RectTransform Panel => panel;
+        public Text Heading => heading;
+        public Text Body => body;
+        /// <summary>Reads the final passage a page at a time at full size.</summary>
+        public RpgDialoguePager Pager => pager;
+        public Button RelieveLuJunButton => choiceButtons[0];
+        public Button DetainLuJunButton => choiceButtons[1];
+        public Button WithdrawLuJunButton => choiceButtons[2];
+        public Button StopAtEscortButton => choiceButtons[0];
+        public Button PursueWarehousesButton => choiceButtons[1];
+        public Button CompleteFogRelayButton => choiceButtons[0];
+        public Button VerifyCivilianExitButton => choiceButtons[0];
+        /// <summary>Casting off when A Yuan never stood at an unsupported post.</summary>
+        public Button SettleAyuanSafeButton => choiceButtons[0];
+        // The last withdrawal chance has exactly the script's two outcomes
+        // (SCENE_SCRIPT_M14 实现注记五), so they take the first two slots and
+        // share the first one with the cast-off button of the safe path.
+        public Button SettleAyuanInjuredButton => choiceButtons[0];
+        public Button SettleAyuanLostButton => choiceButtons[1];
+        public bool IsDisposed => disposed || CanvasDestroyed();
+
+        public M14FinalPassageView(
+            Transform parent,
+            M14FinalPassageSession session,
+            Func<bool> validSupervisionCredentials,
+            Func<bool> validPortGuarantee,
+            Func<bool> threeOpenDoorBellsRung,
+            Func<bool> fogRelayCompleted,
+            Func<bool> fogMasteryBonusAvailable,
+            Func<M14CivilianCounts> readCivilianCounts,
+            Action<M14AyuanOutcome> onAyuanSubmitted)
+        {
+            if (parent == null) throw new ArgumentNullException(nameof(parent));
+            this.session = session ?? throw new ArgumentNullException(nameof(session));
+            this.validSupervisionCredentials = validSupervisionCredentials ??
+                throw new ArgumentNullException(nameof(validSupervisionCredentials));
+            this.validPortGuarantee = validPortGuarantee ??
+                throw new ArgumentNullException(nameof(validPortGuarantee));
+            this.threeOpenDoorBellsRung = threeOpenDoorBellsRung ??
+                throw new ArgumentNullException(nameof(threeOpenDoorBellsRung));
+            this.fogRelayCompleted = fogRelayCompleted ??
+                throw new ArgumentNullException(nameof(fogRelayCompleted));
+            this.fogMasteryBonusAvailable = fogMasteryBonusAvailable ??
+                throw new ArgumentNullException(nameof(fogMasteryBonusAvailable));
+            this.readCivilianCounts = readCivilianCounts ??
+                throw new ArgumentNullException(nameof(readCivilianCounts));
+            this.onAyuanSubmitted = onAyuanSubmitted ??
+                throw new ArgumentNullException(nameof(onAyuanSubmitted));
+
+            canvasObject = RpgUiTheme.CreateScreenCanvas(parent, "M14 final passage canvas", 156).gameObject;
+
+            var holder = new GameObject("M14 final passage bottom panel", typeof(RectTransform));
+            holder.transform.SetParent(canvasObject.transform, false);
+            panel = (RectTransform)holder.transform;
+            panel.anchorMin = panel.anchorMax = new Vector2(0.5f, 0f);
+            panel.sizeDelta = new Vector2(904f, 268f);
+            panel.anchoredPosition = new Vector2(0f, 144f);
+
+            panelBorder = RpgUiTheme.CreatePanel(panel, "M14 final passage border",
+                new Vector2(904f, 268f), new Color(0.56f, 0.62f, 0.50f, 1f)).rectTransform;
+            panelBacking = RpgUiTheme.CreatePanel(panel, "M14 final passage backing",
+                new Vector2(900f, 264f), new Color(0.06f, 0.09f, 0.11f, 0.97f)).rectTransform;
+            Color ink = new Color(0.93f, 0.89f, 0.81f, 1f);
+
+            heading = RpgUiTheme.CreateLabel(panel, 21,
+                new Vector2(0f, 108f), new Vector2(842f, 30f), ink);
+            heading.alignment = TextAnchor.MiddleLeft;
+
+            // Keep the top at y=90 and the bottom at y=-22, at least 40 units
+            // above the choices. The shorter page wraps instead of shrinking.
+            body = RpgUiTheme.CreateLabel(panel, 18,
+                new Vector2(0f, 34f), new Vector2(842f, 112f), ink);
+            body.alignment = TextAnchor.UpperLeft;
+            body.horizontalOverflow = HorizontalWrapMode.Wrap;
+
+            var positions = new[]
+            {
+                new Vector2(-282f, -86f),
+                new Vector2(0f, -86f),
+                new Vector2(282f, -86f)
+            };
+            for (int i = 0; i < 3; i++)
+            {
+                int index = i;
+                choiceButtons[i] = RpgUiTheme.CreateButton(
+                    panel, "M14 final passage choice " + i, positions[i],
+                    new Vector2(272f, 46f), 16, out choiceLabels[i]);
+                choiceLabels[i].resizeTextMinSize = 14;
+                choiceButtons[i].onClick.AddListener(() => HandleChoiceClick(index));
+            }
+
+            // The passage is read a page at a time at the body's own size
+            // (no best-fit shrinking); the choices wait for the last page.
+            // The heading names the place and turns to whoever speaks.
+            pager = RpgDialoguePager.AttachScene(body, heading, null, () =>
+            {
+                if (!disposed && !restoringFinishedPager && !CanvasDestroyed())
+                {
+                    if (pager != null && !pager.IsReading)
+                        completedPassageKey = CurrentPassageKey();
+                    Refresh();
+                }
+            }, "Deputy", "副手", "Supervisor", "监察人", "Yi Lei", "伊蕾", "A Yuan", "阿鸢", "Lu Jun", "陆钧");
+            // Each spoken line gets its own page, so the nameplate turns
+            // to the speaker while they talk.
+            pager.SpeakerPages = true;
+            pager.ReserveNextControlFooter = true;
+            pager.HoldChoices(choiceButtons);
+
+            LayoutForViewportAspect((float)Mathf.Max(1, Screen.width) /
+                Mathf.Max(1, Screen.height));
+            try
+            {
+                Refresh();
+                if (!IsDisposed)
+                    RpgUiLocalization.Changed += Refresh;
+            }
+            catch
+            {
+                Dispose();
+                throw;
+            }
+        }
+
+        public void LayoutForViewportAspect(float aspect)
+        {
+            if (disposed || IsDestroyedExternally()) return;
+            if (float.IsNaN(aspect) || float.IsInfinity(aspect) || aspect <= 0f)
+                return;
+            RpgUiTheme.ApplyViewportAspectScale(panel, aspect);
+            bool narrow = aspect <= 0.60f;
+            if (narrowChoiceLayout == narrow) return;
+            bool sameRenderedPassage = lastPagerPassageKey != null &&
+                string.Equals(lastPagerPassageKey, CurrentPassageKey(), StringComparison.Ordinal);
+            bool wasFinishedBeforeLayout = sameRenderedPassage &&
+                pager != null &&
+                !pager.IsReading &&
+                (string.Equals(completedPassageKey, CurrentPassageKey(), StringComparison.Ordinal) ||
+                 pager.PageIndex > 0);
+            narrowChoiceLayout = narrow;
+
+            // Grow toward the top in portrait so the nameplate and the
+            // paginated text can be read without moving the decision targets.
+            const float wideHeight = 268f;
+            const float portraitChoicesHeight = 480f;
+            // Give the larger portrait Next its own vertical space without
+            // reducing the body height or moving the three choice targets.
+            float portraitNextSpace = narrow ? 30f : 0f;
+            float height = narrow ? 552f + portraitNextSpace : wideHeight;
+            float addedHalf = (height - wideHeight) * 0.5f;
+            float portraitReadingGrowth = narrow ? height - portraitChoicesHeight : 0f;
+            panel.sizeDelta = panelBorder.sizeDelta = new Vector2(904f, height);
+            panelBacking.sizeDelta = new Vector2(900f, height - 4f);
+            panel.anchoredPosition = new Vector2(0f, 144f + addedHalf);
+            heading.rectTransform.anchoredPosition = new Vector2(0f, 108f + addedHalf);
+            heading.rectTransform.sizeDelta = new Vector2(842f, narrow ? 42f : 30f);
+            heading.fontSize = heading.resizeTextMaxSize = narrow ? 33 : 21;
+            heading.resizeTextMinSize = narrow ? 30 : 10;
+
+            float textHeight = narrow ? 176f : 112f;
+            body.rectTransform.sizeDelta = new Vector2(842f, textHeight);
+            body.rectTransform.anchoredPosition = new Vector2(0f,
+                34f + addedHalf + (textHeight - 112f) * 0.5f - portraitReadingGrowth + portraitNextSpace);
+            body.fontSize = body.resizeTextMaxSize = narrow ? 36 : 18;
+
+            if (pager != null)
+            {
+                // Keep the pager's anchor and reserved text footer. Grow the
+                // portrait control left/down so its ink occupies the footer;
+                // choices are not interactable while Next is visible.
+                var next = (RectTransform)pager.NextButton.transform;
+                next.pivot = narrow ? new Vector2(0.75f, 0.78f) : new Vector2(0.5f, 0.5f);
+                next.sizeDelta = narrow ? new Vector2(144f, 76f) : new Vector2(64f, 26f);
+                var label = pager.NextButton.GetComponentInChildren<Text>(true);
+                label.fontSize = label.resizeTextMaxSize = narrow ? 30 : 14;
+                label.resizeTextForBestFit = !narrow;
+            }
+
+            for (int i = 0; i < choiceButtons.Length; i++)
+            {
+                var rect = (RectTransform)choiceButtons[i].transform;
+                rect.anchoredPosition = narrow
+                    ? new Vector2(0f, 20f - portraitReadingGrowth * 0.5f - 92f * i)
+                    : new Vector2((i - 1) * 282f, -86f);
+                rect.sizeDelta = narrow ? new Vector2(840f, 84f) : new Vector2(272f, 46f);
+                // These short decisions need the same nominal reading size as
+                // the passage on phones. Keep the original wide best-fit behavior.
+                Text caption = choiceLabels[i];
+                caption.fontSize = narrow ? 36 : 16;
+                caption.resizeTextForBestFit = !narrow;
+                caption.resizeTextMinSize = narrow ? 36 : 14;
+                caption.resizeTextMaxSize = narrow ? 36 : 16;
+            }
+            if (sameRenderedPassage)
+            {
+                SyncPagerPreservingFinishedState(preserveFinishedPager: wasFinishedBeforeLayout);
+                if (!submitting && session.Phase != M14Phase.Completed)
+                    FocusFirstInteractable();
+            }
+            else
+            {
+                pager?.Sync();
+            }
+        }
+
+        internal void RequireCivilianCountReview()
+        {
+            civilianCountsChanged = true;
+            civilianCountRetryBlocked = false;
+        }
+
+        internal void NotifyCivilianCountRetryBlocked()
+        {
+            civilianCountRetryBlocked = true;
+        }
+
+        public void Refresh() => Refresh(null);
+
+        private void Refresh(M14CivilianCounts? updatedCounts)
+        {
+            if (disposed || refreshing || restoringFinishedPager || IsDestroyedExternally()) return;
+            refreshing = true;
+            try
+            {
+                RefreshCore(updatedCounts);
+            }
+            finally
+            {
+                refreshing = false;
+            }
+        }
+
+        private void RefreshCore(M14CivilianCounts? updatedCounts)
+        {
+            bool zh = RpgUiLocalization.Language == RpgUiLocalization.Chinese;
+            Font font = RpgUiLocalization.ResolveUiTextFont();
+            heading.font = body.font = font;
+            for (int i = 0; i < choiceLabels.Length; i++)
+                choiceLabels[i].font = font;
+
+            for (int i = 0; i < choiceButtons.Length; i++)
+            {
+                choiceButtons[i].gameObject.SetActive(false);
+                choiceButtons[i].interactable = false;
+            }
+
+            switch (session.Phase)
+            {
+                case M14Phase.RouteExecution:
+                    if (session.Departure.Route == M13ApproachRoute.RouteASupervisedCivilian)
+                    {
+                        heading.text = Copy("m14.final_passage.title.square_day", zh);
+                        body.text = Copy("m14.final_passage.square.body", zh);
+                        ShowChoice(0, Copy("m14.final_passage.choice.relieve_lu", zh));
+                        ShowChoice(1, Copy("m14.final_passage.choice.detain_lu", zh));
+                        ShowChoice(2, Copy("m14.final_passage.choice.lu_leaves", zh));
+                    }
+                    else if (session.Departure.Route == M13ApproachRoute.RouteBBellTowerAssault)
+                    {
+                        heading.text = Copy("m14.final_passage.title.tower_night", zh);
+                        body.text = Copy("m14.final_passage.tower.body", zh);
+                        ShowChoice(0, Copy("m14.final_passage.choice.escort_stop", zh));
+                        ShowChoice(1, Copy("m14.final_passage.choice.pursue", zh));
+                    }
+                    else
+                    {
+                        heading.text = Copy("m14.final_passage.title.canal", zh);
+                        bool bonusAvailable = fogMasteryBonusAvailable();
+                        if (disposed || IsDestroyedExternally()) return;
+                        string bonusNote = bonusAvailable
+                            ? Copy("m14.final_passage.canal.fog_mastery", zh)
+                            : string.Empty;
+                        body.text = Copy("m14.final_passage.canal.body", zh) +
+                            bonusNote + Copy("m14.final_passage.canal.relay", zh);
+                        ShowChoice(0, Copy("m14.final_passage.choice.relay_land", zh));
+                    }
+                    // After a refused attempt, show only what just happened
+                    // (a changed text would page the whole scene again).
+                    if (routeBlock != RouteBlock.None)
+                        body.text = RouteBlockNotice(zh);
+                    break;
+
+                case M14Phase.CivilianExitVerification:
+                    heading.text = Copy("m14.final_passage.title.census", zh);
+                    M14CivilianCounts counts = updatedCounts ?? readCivilianCounts();
+                    if (disposed || IsDestroyedExternally()) return;
+                    shownCivilianCounts = counts;
+                    string tally = string.Format(Copy("m14.final_passage.census.tally", zh),
+                        counts.Departing, counts.Staying, counts.Undecided);
+                    if (!M14FinalPassageFacts.HasValidCivilianCounts(session.Departure.Route,
+                        counts.Departing, counts.Staying, counts.Undecided))
+                    {
+                        invalidCensusRecheckPending = true;
+                        // Do not narrate an established exit or offer a signature for
+                        // a census the authoritative settlement rules will reject.
+                        string reason = counts.Departing == 0 && counts.Staying >= 0 &&
+                            counts.Undecided >= 0 &&
+                            session.Departure.Route != M13ApproachRoute.RouteASupervisedCivilian
+                            ? Copy("m14.final_passage.census.no_departures", zh)
+                            : Copy("m14.final_passage.census.invalid", zh);
+                        body.text = reason + "\n" + tally;
+                        ShowChoice(0, Copy("m14.final_passage.choice.recheck", zh));
+                    }
+                    else if (invalidCensusRecheckPending)
+                    {
+                        body.text = Copy("m14.final_passage.census.updated", zh) + tally;
+                        ShowChoice(0, Copy("m14.final_passage.choice.recheck", zh));
+                    }
+                    else
+                    {
+                        body.text = civilianCountsChanged
+                            ? Copy("m14.final_passage.census.changed", zh) + tally
+                            : ExitScene(zh, counts) + "\n" + tally;
+                        ShowChoice(0, civilianCountsChanged
+                            ? Copy("m14.final_passage.choice.sign_new", zh)
+                            : Copy("m14.final_passage.choice.sign", zh));
+                    }
+                    break;
+
+                case M14Phase.AyuanPositionResolution:
+                    if (session.Departure.CanAyuanSufferHighRiskOutcome)
+                    {
+                        heading.text = Copy("m14.final_passage.title.ayuan_post", zh);
+                        bool bellTower = session.Departure.Route == M13ApproachRoute.RouteBBellTowerAssault;
+                        string post = bellTower
+                            ? Copy("m14.final_passage.ayuan.post_tower", zh)
+                            : Copy("m14.final_passage.ayuan.post_canal", zh);
+                        body.text = string.Format(Copy("m14.final_passage.ayuan.body", zh), RouteCost(zh), post,
+                            RpgChoiceConsequences.Pick(
+                                Copy("m14.final_passage.ayuan.last_choice", zh),
+                                Copy("m14.final_passage.ayuan.last_choice_outcomes", zh)));
+                        // The outcomes stay off the buttons and out of the line above
+                        // unless the player turned on choice outcomes in the pause menu.
+                        ShowChoice(0, RpgChoiceConsequences.Label(Copy("m14.final_passage.choice.drag_back", zh), Copy("m14.final_passage.choice.drag_back_cost", zh), zh), !submitting);
+                        ShowChoice(1, RpgChoiceConsequences.Label(Copy("m14.final_passage.choice.hold_passage", zh), Copy("m14.final_passage.choice.hold_passage_cost", zh), zh), !submitting);
+                    }
+                    else
+                    {
+                        heading.text = Copy("m14.final_passage.title.cast_off", zh);
+                        body.text = CastOffScene(zh);
+                        ShowChoice(0, Copy("m14.final_passage.choice.all_aboard", zh), !submitting);
+                    }
+                    if (civilianCountRetryBlocked)
+                        body.text = Copy("m14.final_passage.census.retry_blocked", zh) + body.text;
+                    break;
+
+                case M14Phase.Completed:
+                    heading.text = Copy("m14.final_passage.title.pulling_away", zh);
+                    body.text = session.VerifiedDepartingCount == 0
+                        ? Copy("m14.final_passage.away.one_boat", zh)
+                        : Copy("m14.final_passage.away.boats", zh);
+                    if (session.VerifiedStayingCount > 0)
+                        body.text += Copy("m14.final_passage.away.stayers", zh);
+                    if (session.UndecidedHoldingTicketCount > 0)
+                        body.text += Copy("m14.final_passage.away.undecided", zh);
+                    break;
+            }
+            SyncPagerPreservingFinishedState(preserveFinishedPager: false);
+            if (!submitting && session.Phase != M14Phase.Completed)
+                FocusFirstInteractable();
+        }
+
+        private string CurrentPassageKey()
+        {
+            string countsKey = shownCivilianCounts.HasValue
+                ? $"{shownCivilianCounts.Value.Departing},{shownCivilianCounts.Value.Staying},{shownCivilianCounts.Value.Undecided}"
+                : "none";
+            return $"{session.Phase}:{session.Departure.Route}:{session.Departure.CanAyuanSufferHighRiskOutcome}:{routeBlock}:{invalidCensusRecheckPending}:{civilianCountsChanged}:{civilianCountRetryBlocked}:{submitting}:{countsKey}:{session.LuJunDisposition}:{session.BorderForceAction}:{session.VerifiedDepartingCount}:{session.VerifiedStayingCount}:{session.UndecidedHoldingTicketCount}";
+        }
+
+        private void SyncPagerPreservingFinishedState(bool preserveFinishedPager)
+        {
+            if (pager == null)
+                return;
+            string passageKey = CurrentPassageKey();
+            bool samePassage = string.Equals(lastPagerPassageKey, passageKey, StringComparison.Ordinal);
+            if (!samePassage)
+                completedPassageKey = null;
+            bool finishedCurrentPassage =
+                samePassage &&
+                (string.Equals(completedPassageKey, passageKey, StringComparison.Ordinal) ||
+                 (!pager.IsReading && pager.PageIndex > 0));
+            if (finishedCurrentPassage)
+                completedPassageKey = passageKey;
+            bool restoreFinishedPager =
+                samePassage &&
+                (preserveFinishedPager || finishedCurrentPassage);
+            pager.Sync();
+            if (restoreFinishedPager)
+            {
+                restoringFinishedPager = true;
+                try
+                {
+                    pager.FinishAll();
+                }
+                finally
+                {
+                    restoringFinishedPager = false;
+                }
+            }
+            lastPagerPassageKey = passageKey;
+        }
+
+        // M9: copy lives in tools/localization/strings/m14_final_passage.json and the saved
+        // "Rpg UI" tables. Callers pass the language so tests can read either one.
+        private static string Copy(string key, bool chinese) =>
+            RpgUiLocalization.Get(key, chinese ? RpgUiLocalization.Chinese : RpgUiLocalization.English);
+
+        private void ShowChoice(int index, string text, bool interactable = true)
+        {
+            choiceLabels[index].text = text;
+            choiceButtons[index].gameObject.SetActive(true);
+            choiceButtons[index].interactable = interactable;
+        }
+
+        // Read on before choosing: while the body has another page, the
+        // pager's next control keeps keyboard/pad focus.
+        private Button ReadingFocus(Button choice)
+        {
+            if (pager == null)
+                return choice;
+            return pager.IsReading && pager.NextButton != null &&
+                pager.NextButton.gameObject.activeInHierarchy ? pager.NextButton : choice;
+        }
+
+        private void FocusFirstInteractable()
+        {
+            for (int i = 0; i < choiceButtons.Length; i++)
+            {
+                if (choiceButtons[i].IsActive() && choiceButtons[i].IsInteractable())
+                {
+                    RpgInputAdapter.KeepDialogFocus(canvasObject.transform, ReadingFocus(choiceButtons[i]));
+                    return;
+                }
+            }
+        }
+
+        private void HandleChoiceClick(int index)
+        {
+            if (disposed || handlingChoice || refreshing || IsDestroyedExternally() ||
+                index < 0 || index >= choiceButtons.Length)
+                return;
+            if (!choiceButtons[index].IsActive() || !choiceButtons[index].IsInteractable())
+                return;
+
+            handlingChoice = true;
+            try
+            {
+                HandleChoiceCore(index);
+            }
+            finally
+            {
+                handlingChoice = false;
+            }
+        }
+
+        private string RouteBlockNotice(bool zh)
+        {
+            switch (routeBlock)
+            {
+                case RouteBlock.Supervision:
+                    return Copy("m14.final_passage.block.supervision", zh);
+                case RouteBlock.PortGuarantee:
+                    return Copy("m14.final_passage.block.port_guarantee", zh);
+                case RouteBlock.BothAuthorizations:
+                    return Copy("m14.final_passage.block.both", zh);
+                case RouteBlock.Bells:
+                    return Copy("m14.final_passage.block.bells", zh);
+                case RouteBlock.FogRelay:
+                    return Copy("m14.final_passage.block.fog_relay", zh);
+                default:
+                    return string.Empty;
+            }
+        }
+
+        // Who comes to the tables, and how each route reaches them.
+        private string ExitScene(bool zh, M14CivilianCounts counts)
+        {
+            if (session.Departure.Route == M13ApproachRoute.RouteASupervisedCivilian)
+            {
+                // Route A reaches this scene only after the live credentials and
+                // port guarantee have passed the route gate. Do not stage it earlier.
+                bool yiLei = session.YiLeiPresentWithAuthority;
+                bool luJunAtPass = session.LuJunPresentAtPass;
+                string verifiedEntry = yiLei
+                    ? Copy("m14.final_passage.exit.entry_yi_lei", zh)
+                    : Copy("m14.final_passage.exit.entry_verified", zh);
+                string luJun = FormatRouteALuJun(zh, yiLei, luJunAtPass);
+                // The census may legally contain no departing or undecided civilians.
+                // Do not stage the standard-path boarding/deferral on those paths.
+                if (counts.Departing <= 0 || counts.Undecided <= 0)
+                {
+                    string account = Copy("m14.final_passage.exit.account", zh);
+                    if (counts.Departing > 0)
+                        account += Copy("m14.final_passage.exit.departing", zh);
+                    if (counts.Undecided > 0)
+                        account += yiLei
+                            ? Copy("m14.final_passage.exit.undecided_yi_lei", zh)
+                            : Copy("m14.final_passage.exit.undecided_supervisor", zh);
+                    if (counts.Staying > 0)
+                        account += Copy("m14.final_passage.exit.staying", zh);
+                    return verifiedEntry + account + luJun;
+                }
+                return verifiedEntry + (yiLei
+                    ? Copy("m14.final_passage.exit.line_yi_lei", zh)
+                    : Copy("m14.final_passage.exit.line_supervisor", zh)) + luJun;
+            }
+            if (session.Departure.Route == M13ApproachRoute.RouteBBellTowerAssault)
+            {
+                return session.BorderForceAction == M14BorderForceAction.PursueAndSeizeWarehouses
+                    ? Copy("m14.final_passage.exit.route_b_seized", zh)
+                    : Copy("m14.final_passage.exit.route_b_held", zh);
+            }
+            return Copy("m14.final_passage.exit.canal", zh);
+        }
+
+        private string FormatRouteALuJun(bool zh, bool yiLei, bool luJunAtPass)
+        {
+            if (luJunAtPass)
+            {
+                string balcony = Copy("m14.final_passage.lu.balcony", zh);
+                string custodian = Copy(yiLei ? "m14.final_passage.lu.custodian_yi_lei" : "m14.final_passage.lu.custodian_supervisor", zh);
+                switch (session.LuJunDisposition)
+                {
+                    case M14LuJunDisposition.RelievedOfCommand:
+                        return balcony + string.Format(Copy("m14.final_passage.lu.relieved_at_pass", zh), custodian);
+                    case M14LuJunDisposition.Detained:
+                        return balcony + string.Format(Copy("m14.final_passage.lu.detained_at_pass", zh), custodian);
+                    case M14LuJunDisposition.WithdrewWithVolunteers:
+                        return balcony + Copy("m14.final_passage.lu.withdrew_at_pass", zh);
+                    default:
+                        return string.Empty;
+                }
+            }
+            switch (session.LuJunDisposition)
+            {
+                case M14LuJunDisposition.RelievedOfCommand:
+                    return Copy("m14.final_passage.lu.relieved", zh);
+                case M14LuJunDisposition.Detained:
+                    return Copy("m14.final_passage.lu.detained", zh);
+                case M14LuJunDisposition.WithdrewWithVolunteers:
+                    return Copy("m14.final_passage.lu.withdrew", zh);
+                default:
+                    return string.Empty;
+            }
+        }
+
+        // What getting through cost on this route.
+        private string RouteCost(bool zh)
+        {
+            if (session.Departure.Route == M13ApproachRoute.RouteASupervisedCivilian)
+                return (session.VerifiedDepartingCount > 0
+                        ? Copy("m14.final_passage.cost.route_a_boarded", zh)
+                        : Copy("m14.final_passage.cost.route_a_none_boarded", zh)) +
+                    Copy("m14.final_passage.cost.route_a", zh);
+            if (session.Departure.Route == M13ApproachRoute.RouteBBellTowerAssault)
+                return Copy("m14.final_passage.cost.route_b", zh) +
+                    (session.BorderForceAction == M14BorderForceAction.PursueAndSeizeWarehouses
+                        ? Copy("m14.final_passage.cost.route_b_seized", zh) : "\n");
+            return Copy("m14.final_passage.cost.canal", zh);
+        }
+
+        // What getting through cost, and A Yuan at the helm.
+        private string CastOffScene(bool zh)
+        {
+            string helm = session.Departure.Route == M13ApproachRoute.RouteASupervisedCivilian
+                ? Copy("m14.final_passage.helm.route_a", zh)
+                : Copy("m14.final_passage.helm.relief", zh);
+            return RouteCost(zh) + helm + Copy("m14.final_passage.helm.cast_off", zh);
+        }
+
+        private bool CanApplyChoice(int index, M14Phase expectedPhase)
+        {
+            return !disposed && !IsDestroyedExternally() &&
+                session.Phase == expectedPhase &&
+                choiceButtons[index].IsActive() && choiceButtons[index].IsInteractable();
+        }
+
+        private void HandleChoiceCore(int index)
+        {
+            switch (session.Phase)
+            {
+                case M14Phase.RouteExecution:
+                    if (session.Departure.Route == M13ApproachRoute.RouteASupervisedCivilian)
+                    {
+                        var disp = (M14LuJunDisposition)(index + 1);
+                        bool credentials = validSupervisionCredentials();
+                        if (!CanApplyChoice(index, M14Phase.RouteExecution)) return;
+                        bool guarantee = validPortGuarantee();
+                        if (!CanApplyChoice(index, M14Phase.RouteExecution)) return;
+                        if (!credentials || !guarantee)
+                        {
+                            routeBlock = !credentials && !guarantee ? RouteBlock.BothAuthorizations
+                                : !credentials ? RouteBlock.Supervision : RouteBlock.PortGuarantee;
+                            Refresh();
+                        }
+                        else if (session.TryResolveRouteASupervisedSquare(credentials, guarantee, disp))
+                            Refresh();
+                    }
+                    else if (session.Departure.Route == M13ApproachRoute.RouteBBellTowerAssault)
+                    {
+                        var action = index == 0
+                            ? M14BorderForceAction.StopAtEscort
+                            : M14BorderForceAction.PursueAndSeizeWarehouses;
+                        bool bells = threeOpenDoorBellsRung();
+                        if (!CanApplyChoice(index, M14Phase.RouteExecution)) return;
+                        if (!bells)
+                        {
+                            routeBlock = RouteBlock.Bells;
+                            Refresh();
+                        }
+                        else if (session.TryResolveRouteBBellTowerAssault(bells, action))
+                            Refresh();
+                    }
+                    else if (index == 0)
+                    {
+                        bool relay = fogRelayCompleted();
+                        if (!CanApplyChoice(index, M14Phase.RouteExecution)) return;
+                        bool bonus = fogMasteryBonusAvailable();
+                        if (!CanApplyChoice(index, M14Phase.RouteExecution)) return;
+                        if (!relay)
+                        {
+                            routeBlock = RouteBlock.FogRelay;
+                            Refresh();
+                        }
+                        else if (session.TryResolveRouteCOldCanalRun(relay, bonus))
+                            Refresh();
+                    }
+                    break;
+
+                case M14Phase.CivilianExitVerification:
+                    if (index == 0)
+                    {
+                        M14CivilianCounts counts = readCivilianCounts();
+                        if (!CanApplyChoice(index, M14Phase.CivilianExitVerification)) return;
+                        // Paging and locale changes can refresh the displayed numbers, but
+                        // they cannot count as a player's recheck after an invalid census.
+                        if (invalidCensusRecheckPending)
+                        {
+                            if (M14FinalPassageFacts.HasValidCivilianCounts(session.Departure.Route,
+                                counts.Departing, counts.Staying, counts.Undecided))
+                            {
+                                invalidCensusRecheckPending = false;
+                                civilianCountsChanged = true;
+                            }
+                            Refresh(counts);
+                            return;
+                        }
+                        // Never settle a census the player has not seen.
+                        if (!shownCivilianCounts.HasValue ||
+                            counts.Departing != shownCivilianCounts.Value.Departing ||
+                            counts.Staying != shownCivilianCounts.Value.Staying ||
+                            counts.Undecided != shownCivilianCounts.Value.Undecided)
+                        {
+                            civilianCountsChanged = true;
+                            Refresh(counts);
+                            return;
+                        }
+                        if (session.TryVerifyCivilianExit(counts.Departing, counts.Staying, counts.Undecided))
+                        {
+                            civilianCountsChanged = false;
+                            civilianCountRetryBlocked = false;
+                            Refresh();
+                        }
+                    }
+                    break;
+
+                case M14Phase.AyuanPositionResolution:
+                    if (submitting) return;
+                    M14AyuanOutcome outcome;
+                    if (session.Departure.CanAyuanSufferHighRiskOutcome)
+                    {
+                        if (index > 1) return;
+                        outcome = index == 0
+                            ? M14AyuanOutcome.SeverelyInjuredRetired
+                            : M14AyuanOutcome.Lost;
+                    }
+                    else
+                    {
+                        if (index != 0) return;
+                        outcome = M14AyuanOutcome.Safe;
+                    }
+                    submitting = true;
+                    try
+                    {
+                        Refresh();
+                        if (disposed || IsDestroyedExternally()) return;
+                        onAyuanSubmitted?.Invoke(outcome);
+                        if (session.IsCompleted)
+                            onAyuanSubmitted = null;
+                    }
+                    finally
+                    {
+                        submitting = false;
+                        if (!disposed) Refresh();
+                    }
+                    break;
+            }
+        }
+
+        private bool IsDestroyedExternally()
+        {
+            if (!CanvasDestroyed())
+                return false;
+            Dispose();
+            return true;
+        }
+
+        private bool CanvasDestroyed()
+        {
+            if (canvasObject == null || panel == null || panelBorder == null || panelBacking == null ||
+                heading == null || body == null)
+                return true;
+            for (int i = 0; i < choiceButtons.Length; i++)
+            {
+                if (choiceButtons[i] == null || choiceLabels[i] == null)
+                    return true;
+            }
+            return false;
+        }
+
+        public void Dispose()
+        {
+            if (disposed) return;
+            disposed = true;
+            onAyuanSubmitted = null;
+            RpgUiLocalization.Changed -= Refresh;
+            for (int i = 0; i < choiceButtons.Length; i++)
+            {
+                if (choiceButtons[i] != null)
+                    choiceButtons[i].onClick.RemoveAllListeners();
+            }
+            RpgUiTheme.SafeDestroyCanvas(canvasObject);
+        }
+    }
+}
