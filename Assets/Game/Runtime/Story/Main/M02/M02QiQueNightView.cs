@@ -186,13 +186,13 @@ namespace Rpg.Runtime
             int bodySize = portrait ? OnLocationPortraitBodyTextSize : OnLocationBodyTextSize;
             if (dialogue.fontSize == bodySize && dialogue.resizeTextMaxSize == bodySize)
                 return;
+            string passageKey = CurrentPassageKey();
             bool sameRenderedPassage = lastPagerPassageKey != null &&
-                string.Equals(lastPagerPassageKey, CurrentPassageKey(), StringComparison.Ordinal);
+                string.Equals(lastPagerPassageKey, passageKey, StringComparison.Ordinal);
             bool wasFinishedBeforeLayout = sameRenderedPassage &&
                 pager != null &&
-                !pager.IsReading &&
-                (string.Equals(completedPassageKey, CurrentPassageKey(), StringComparison.Ordinal) ||
-                 pager.PageIndex > 0);
+                (string.Equals(completedPassageKey, passageKey, StringComparison.Ordinal) ||
+                 (!pager.IsReading && pager.PageIndex > 0));
             dialogue.fontSize = bodySize;
             dialogue.resizeTextMaxSize = bodySize;
             if (sameRenderedPassage)
@@ -292,12 +292,13 @@ namespace Rpg.Runtime
                 samePassage &&
                 (preserveFinishedPager || finishedCurrentPassage);
             pager.Sync();
-            if (restoreFinishedPager)
+            if (restoreFinishedPager && pager.IsReading)
             {
                 restoringFinishedPager = true;
                 try
                 {
                     pager.FinishAll();
+                    pager.RevealPage();
                 }
                 finally
                 {
