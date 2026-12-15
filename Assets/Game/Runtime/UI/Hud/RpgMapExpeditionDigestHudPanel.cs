@@ -231,7 +231,7 @@ namespace Rpg.Runtime
                 bool shortPortrait = modalHeight < ShortPortraitHeightThreshold;
                 _modalRect.sizeDelta = new Vector2(NarrowPortraitModalWidth, modalHeight);
                 SetAnchors(_headerText.rectTransform, new Vector2(0.04f, 0.935f), new Vector2(0.96f, 0.980f));
-                _headerText.fontSize = shortPortrait ? 34 : 40;
+                _headerText.fontSize = shortPortrait ? 28 : 32;
 
                 SetAnchors(_statusRibbonText.rectTransform, new Vector2(0.04f, 0.848f), new Vector2(0.96f, 0.930f));
                 _statusRibbonText.fontSize = shortPortrait ? 28 : 32;

@@ -425,7 +425,7 @@ namespace Rpg.Tests.Editor
                     panel.LayoutForViewportAspect(320f / 800f);
                     Assert.AreEqual(920f, modal.sizeDelta.x, 0.5f);
                     Assert.AreEqual(2160f, modal.sizeDelta.y, 0.5f);
-                    Assert.AreEqual(40, header.fontSize);
+                    Assert.AreEqual(32, header.fontSize);
                     Assert.AreEqual(32, ribbon.fontSize);
                     Assert.AreEqual(32, riskLabel.fontSize);
                     Assert.AreEqual(32, bodyLabel.fontSize);
@@ -464,7 +464,7 @@ namespace Rpg.Tests.Editor
                     panel.LayoutForViewportAspect(320f / 568f);
                     Assert.AreEqual(920f, modal.sizeDelta.x, 0.5f);
                     Assert.AreEqual(1533.6f, modal.sizeDelta.y, 1f);
-                    Assert.AreEqual(34, header.fontSize);
+                    Assert.AreEqual(28, header.fontSize);
                     Assert.AreEqual(28, ribbon.fontSize);
                     Assert.AreEqual(28, riskLabel.fontSize);
                     Assert.AreEqual(26, bodyLabel.fontSize);
