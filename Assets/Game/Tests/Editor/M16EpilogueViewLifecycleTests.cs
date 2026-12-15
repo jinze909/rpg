@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using NUnit.Framework;
 using Rpg.Runtime;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace Rpg.Tests.Editor
 {
@@ -322,6 +323,124 @@ namespace Rpg.Tests.Editor
                 view1?.Dispose();
                 view2?.Dispose();
                 UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
+        public void FinishedEpilogueChoicesStayVisibleAcrossLanguageAndAspectChanges()
+        {
+            var root = new GameObject("M16 epilogue choice persistence");
+            var values = new Dictionary<string, int>();
+            string previousLanguage = RpgUiLocalization.Language;
+            M16EpilogueView view = null;
+            try
+            {
+                M16EpilogueLettersViewTests.SeedM15WithCompletedRC01AndST02(values);
+                Func<string, int> read = Reader(values);
+                Action<string, int> write = (k, v) => values[k] = v;
+                Assert.That(M16EpilogueSession.TryCreateFromSavedFacts(
+                    read, true, M16RespectAgencyTone.RespectedOthersChoices,
+                    out M16EpilogueSession session), Is.True);
+
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                view = new M16EpilogueView(root.transform, session, spot =>
+                {
+                    Assert.That(session.TryChooseStandingSpotAndCommit(spot, read, write), Is.True);
+                });
+                Assert.That(view.Pager, Is.Not.Null);
+
+                // AfternoonWalk: explicit FinishAll persists across locale and aspect switches.
+                view.Pager.FinishAll();
+                AssertControlVisible(view.VisitWorkshopButton);
+                AssertControlVisible(view.ProceedToDeskButton);
+
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                view.LayoutForViewportAspect(320f / 800f);
+                Assert.That(view.Pager.IsReading, Is.False);
+                AssertControlVisible(view.VisitWorkshopButton);
+                AssertControlVisible(view.ProceedToDeskButton);
+
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                view.LayoutForViewportAspect(16f / 9f);
+                Assert.That(view.Pager.IsReading, Is.False);
+                AssertControlVisible(view.VisitWorkshopButton);
+                AssertControlVisible(view.ProceedToDeskButton);
+
+                // Advancing to DeskLettersAndRegister resets paging to page 0.
+                view.ProceedToDeskButton.onClick.Invoke();
+                Assert.That(session.Phase, Is.EqualTo(M16Phase.DeskLettersAndRegister));
+                Assert.That(view.Pager.PageIndex, Is.Zero);
+                view.Pager.FinishAll();
+                AssertControlVisible(view.ReadNextLetterButton);
+                AssertControlVisible(view.StepOutsideButton);
+
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                view.LayoutForViewportAspect(320f / 800f);
+                Assert.That(view.Pager.IsReading, Is.False);
+                AssertControlVisible(view.ReadNextLetterButton);
+                AssertControlVisible(view.StepOutsideButton);
+
+                // Advancing to FinalStandingAndFadeOut resets paging to page 0, and
+                // naturally reading to the last page via Continue() + RevealPage()
+                // also persists across language and aspect changes.
+                view.StepOutsideButton.onClick.Invoke();
+                Assert.That(session.Phase, Is.EqualTo(M16Phase.FinalStandingAndFadeOut));
+                Assert.That(view.Pager.PageIndex, Is.Zero);
+                view.Pager.RevealPage();
+                Assert.That(view.Pager.HasMorePages, Is.True);
+                while (view.Pager.HasMorePages)
+                {
+                    view.Pager.Continue();
+                    view.Pager.RevealPage();
+                }
+                Assert.That(view.Pager.PageIndex, Is.GreaterThan(0));
+                Assert.That(view.Pager.IsReading, Is.False);
+                AssertControlVisible(view.PierButton);
+                AssertControlVisible(view.SteleButton);
+                AssertControlVisible(view.WorkshopDoorButton);
+
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                Assert.That(view.Pager.IsReading, Is.False);
+                AssertControlVisible(view.SteleButton);
+
+                view.LayoutForViewportAspect(16f / 9f);
+                Assert.That(view.Pager.IsReading, Is.False);
+                AssertControlVisible(view.SteleButton);
+
+                view.LayoutForViewportAspect(320f / 800f);
+                Assert.That(view.Pager.IsReading, Is.False);
+                AssertControlVisible(view.SteleButton);
+
+                // Committing standing spot advances to Completed and resets to page 0.
+                view.SteleButton.onClick.Invoke();
+                Assert.That(session.Phase, Is.EqualTo(M16Phase.Completed));
+                Assert.That(view.Pager.PageIndex, Is.Zero);
+                view.Pager.FinishAll();
+                AssertControlVisible(view.CloseEndingButton);
+
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                view.LayoutForViewportAspect(16f / 9f);
+                Assert.That(view.Pager.IsReading, Is.False);
+                AssertControlVisible(view.CloseEndingButton);
+            }
+            finally
+            {
+                view?.Dispose();
+                RpgUiLocalization.SetLanguage(previousLanguage);
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        private static void AssertControlVisible(Button button)
+        {
+            Assert.That(button.gameObject.activeSelf, Is.True);
+            Assert.That(button.IsInteractable(), Is.True);
+            var group = button.GetComponent<CanvasGroup>();
+            if (group != null)
+            {
+                Assert.That(group.alpha, Is.EqualTo(1f));
+                Assert.That(group.interactable, Is.True);
+                Assert.That(group.blocksRaycasts, Is.True);
             }
         }
     }
