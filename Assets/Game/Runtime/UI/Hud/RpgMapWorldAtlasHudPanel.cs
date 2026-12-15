@@ -130,6 +130,7 @@ namespace Rpg.Runtime
             _visible = false;
             _rootObject.SetActive(false);
             Refresh();
+            RpgUiLocalization.Changed += RefreshActionLabels;
         }
 
         public bool Show()
@@ -193,6 +194,17 @@ namespace Rpg.Runtime
                 LayoutRegionRow(_spawnedRows[i], i, portrait);
             if (wasCloseFocused)
                 FocusAvailableAction(system, null, false);
+        }
+
+        private void RefreshActionLabels()
+        {
+            if (IsDisposed || _bootstrapper.IsDisposed)
+                return;
+
+            // A locale change updates the displayed controls, not the quoted travel rows or focus.
+            _campRestButton.GetComponentInChildren<Text>(true).text = RpgUiLocalization.Get(
+                _campRestButton.interactable ? "map.atlas.panel.camp_rest_button" : "map.atlas.panel.in_battle");
+            _closeButton.GetComponentInChildren<Text>(true).text = PortraitBackLabel();
         }
 
         private static string PortraitBackLabel()
@@ -348,10 +360,7 @@ namespace Rpg.Runtime
 
             bool encounterActive = _bootstrapper.Driver.Facade.Session.Host.Bridge.IsInDangerEncounter;
             _campRestButton.interactable = !encounterActive;
-            _campRestButton.GetComponentInChildren<Text>().text = Copy(encounterActive
-                ? "map.atlas.panel.in_battle"
-                : "map.atlas.panel.camp_rest_button");
-            _closeButton.GetComponentInChildren<Text>(true).text = PortraitBackLabel();
+            RefreshActionLabels();
             if (encounterActive)
             {
                 _statusBannerText.text = EncounterBlockedStatus;
@@ -648,6 +657,7 @@ namespace Rpg.Runtime
 
             RestoreOutsideFocus();
             _disposed = true;
+            RpgUiLocalization.Changed -= RefreshActionLabels;
             _closeRequested = false;
             Canvas.preWillRenderCanvases -= RefreshLiveViewport;
             _visible = false;
