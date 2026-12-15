@@ -102,7 +102,7 @@ namespace Rpg.Runtime
                 modal.transform,
                 "SuppliesTabButton",
                 new Vector2(0.04f, 0.78f), new Vector2(0.32f, 0.86f),
-                RpgUiLocalization.Get("map.camp.merchant.tab.supplies", RpgUiLocalization.Chinese),
+                RpgUiLocalization.Get("map.camp.merchant.tab.supplies"),
                 _font,
                 true,
                 () => SetTab(RpgCampMerchantTab.Supplies));
@@ -111,7 +111,7 @@ namespace Rpg.Runtime
                 modal.transform,
                 "BountiesTabButton",
                 new Vector2(0.34f, 0.78f), new Vector2(0.62f, 0.86f),
-                RpgUiLocalization.Get("map.camp.merchant.tab.bounties", RpgUiLocalization.Chinese),
+                RpgUiLocalization.Get("map.camp.merchant.tab.bounties"),
                 _font,
                 true,
                 () => SetTab(RpgCampMerchantTab.Bounties));
@@ -136,6 +136,19 @@ namespace Rpg.Runtime
             _rootObject.SetActive(false);
             ApplyLayoutForViewportAspect(ResolveCurrentViewportAspect());
             Refresh();
+            RpgUiLocalization.Changed += LocalizeTabs;
+        }
+
+        private void LocalizeTabs()
+        {
+            if (IsDisposed || _bootstrapper.IsDisposed)
+                return;
+
+            // Do not rebuild live stock quotes or move the selected tab on a language change.
+            _suppliesTabButton.GetComponentInChildren<Text>(true).text =
+                RpgUiLocalization.Get("map.camp.merchant.tab.supplies");
+            _bountiesTabButton.GetComponentInChildren<Text>(true).text =
+                RpgUiLocalization.Get("map.camp.merchant.tab.bounties");
         }
 
         public void ApplyLayoutForViewportAspect(float viewportAspect)
@@ -537,6 +550,7 @@ namespace Rpg.Runtime
             }
 
             _disposed = true;
+            RpgUiLocalization.Changed -= LocalizeTabs;
             _visible = false;
             ClearRows();
             RpgPresentationMath.DestroySafe(_rootObject);
