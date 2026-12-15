@@ -10,9 +10,11 @@ namespace Rpg.Tests.Editor
         [Test]
         public void SaveSlotHudPanel_NarrowPortraitLayout_FitsRowsConfirmationAndRestoresLegacy()
         {
+            string previousLanguage = RpgUiLocalization.Language;
             var root = new GameObject("SaveSlotNarrowPortraitLayout");
             try
             {
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                 var storage = new RpgMapInMemorySaveSlotStorage();
                 var manager = new RpgMapSaveSlotManager(storage);
                 using (var boot = new RpgMapSceneBootstrapper(
@@ -61,6 +63,7 @@ namespace Rpg.Tests.Editor
                         Assert.Less(confirmDelete.anchorMax.x, cancelDelete.anchorMin.x);
 
                         AssertRowsFit(rows, 28);
+                        AssertChineseRowActions(rows);
                         RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "map-save-slot-portrait-list-zh", 320, 800);
 
                         Assert.IsTrue(panel.TryClickSave(RpgMapSaveSlotId.Slot1));
@@ -70,6 +73,7 @@ namespace Rpg.Tests.Editor
                         Assert.AreEqual(0.96f, status.rectTransform.anchorMax.x, 0.001f);
                         StringAssert.Contains("确定覆盖", panel.StatusText);
                         Assert.LessOrEqual(status.preferredHeight, status.rectTransform.rect.height + 1f, status.text);
+                        AssertChineseRowActions(rows);
                         RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "map-save-slot-portrait-confirm-zh", 320, 800);
 
                         // Short phone portrait (320x568) adapts height to 90% of viewport without clipping rows.
@@ -78,12 +82,14 @@ namespace Rpg.Tests.Editor
                         Assert.IsTrue(panel.IsNarrowPortraitLayout);
                         Assert.AreEqual(new Vector2(916f, 1534f), modal.sizeDelta);
                         AssertRowsFit(rows, 28);
+                        AssertChineseRowActions(rows);
                         RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "map-save-slot-portrait-short-list-zh", 320, 568);
 
                         Assert.IsTrue(panel.TryClickSave(RpgMapSaveSlotId.Slot1));
                         Canvas.ForceUpdateCanvases();
                         Assert.IsTrue(confirmOverwrite.gameObject.activeSelf);
                         Assert.LessOrEqual(status.preferredHeight, status.rectTransform.rect.height + 1f, status.text);
+                        AssertChineseRowActions(rows);
                         RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "map-save-slot-portrait-short-confirm-zh", 320, 568);
 
                         // Invalid aspect values must not disturb active narrow-portrait state.
@@ -101,13 +107,27 @@ namespace Rpg.Tests.Editor
                         Assert.AreEqual(18, header.fontSize);
                         Assert.AreEqual(16, status.fontSize);
                         Assert.AreEqual(4, panel.DisplayedSlotRowCount);
+                        AssertChineseRowActions(rows);
                         RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "map-save-slot-legacy-restored-zh", 960, 540);
                     }
                 }
             }
             finally
             {
+                RpgUiLocalization.SetLanguage(previousLanguage);
                 UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        private static void AssertChineseRowActions(RectTransform rows)
+        {
+            foreach (Transform child in rows)
+            {
+                if (!child.gameObject.activeInHierarchy)
+                    continue;
+                Assert.AreEqual("保存", child.Find("SaveButton/Text").GetComponent<Text>().text, child.name);
+                Assert.AreEqual("读取", child.Find("LoadButton/Text").GetComponent<Text>().text, child.name);
+                Assert.AreEqual("删除", child.Find("DeleteButton/Text").GetComponent<Text>().text, child.name);
             }
         }
 
