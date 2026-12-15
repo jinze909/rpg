@@ -205,6 +205,46 @@ namespace Rpg.Tests.Editor
             AssertControlVisible(view.StampButton);
         }
 
+        [Test]
+        public void OnLocationFinishedChoicesViaContinuePersistAcrossPortraitSwitch()
+        {
+            float previousTyping = RpgDialoguePager.CharactersPerSecond;
+            RpgDialoguePager.CharactersPerSecond = 40f;
+            try
+            {
+                view = new M02MissingReturnView(root.transform,
+                    M01PensionChoice.RequestMissingReturnReview,
+                    M02BridgeEvidence.WarReportDraft, false, _ => { }, onLocation: true);
+                Assert.That(view.Pager, Is.Not.Null);
+
+                view.LayoutForViewportAspect(16f / 9f);
+                int guard = 0;
+                while (view.Pager.IsReading && guard++ < 64)
+                    view.Pager.Continue();
+                Assert.That(view.Pager.IsReading, Is.False);
+                view.Pager.RevealPage();
+                AssertControlVisible(view.RequestButton);
+
+                // Switching from landscape to narrow portrait reflows into more pages;
+                // unlocked action controls must stay visible and interactive.
+                view.LayoutForViewportAspect(320f / 800f);
+                Assert.That(view.Pager.IsReading, Is.False);
+                AssertControlVisible(view.RequestButton);
+
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                Assert.That(view.Pager.IsReading, Is.False);
+                AssertControlVisible(view.RequestButton);
+
+                view.LayoutForViewportAspect(16f / 9f);
+                Assert.That(view.Pager.IsReading, Is.False);
+                AssertControlVisible(view.RequestButton);
+            }
+            finally
+            {
+                RpgDialoguePager.CharactersPerSecond = previousTyping;
+            }
+        }
+
         private static void AssertControlVisible(Button button)
         {
             Assert.That(button.gameObject.activeSelf, Is.True);
