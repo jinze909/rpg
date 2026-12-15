@@ -1,7 +1,10 @@
 using System;
+using System.Collections.Generic;
 using NUnit.Framework;
 using Rpg.Runtime;
 using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.UI;
 
 namespace Rpg.Tests.Editor
 {
@@ -121,6 +124,117 @@ namespace Rpg.Tests.Editor
                 view?.Dispose();
                 RpgUiLocalization.SetLanguage(savedLanguage);
                 UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
+        public void FinishedWinchDeliverySurvivesShortPortraitAndLocaleChangeWithoutDoubleDeposit()
+        {
+            var root = new GameObject("M08 short portrait finished winch delivery");
+            string originalLocale = RpgUiLocalization.Language;
+            float originalSpeed = RpgDialoguePager.CharactersPerSecond;
+            M08FirstWinchOrderView view = null;
+            try
+            {
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                RpgDialoguePager.CharactersPerSecond = 40f;
+                var session = CompletedSession();
+                int deliveries = 0;
+                view = new M08FirstWinchOrderView(root.transform, session, finished =>
+                {
+                    Assert.That(finished, Is.SameAs(session));
+                    Assert.That(finished.WorkshopDepositEarned, Is.True);
+                    deliveries++;
+                });
+                view.LayoutForViewportAspect(16f / 9f);
+                int guard = 0;
+                while (view.Pager.IsReading && guard++ < 64)
+                    view.Pager.Continue();
+                Assert.That(view.Pager.IsReading, Is.False);
+                view.Pager.RevealPage();
+                Assert.That(view.FinishButton.interactable && view.FinishButton.gameObject.activeInHierarchy, Is.True);
+
+                view.LayoutForViewportAspect(320f / 568f);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                Assert.That(view.Pager.IsReading, Is.False, "Reflow must not re-lock delivery after reading.");
+                Assert.That(view.FinishButton.interactable && view.FinishButton.gameObject.activeInHierarchy, Is.True);
+                Assert.That(deliveries, Is.Zero, "Switching language does not record delivery.");
+
+                if (SystemInfo.graphicsDeviceType != UnityEngine.Rendering.GraphicsDeviceType.Null)
+                    ClickShortPortraitDeliveryEdge(root, view.FinishButton);
+                else
+                    view.FinishButton.onClick.Invoke();
+
+                Assert.That(deliveries, Is.EqualTo(1));
+                view.LayoutForViewportAspect(16f / 9f);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                view.FinishButton.onClick.Invoke();
+                Assert.That(deliveries, Is.EqualTo(1), "Reopen/reflow cannot write a second workshop deposit.");
+            }
+            finally
+            {
+                view?.Dispose();
+                RpgDialoguePager.CharactersPerSecond = originalSpeed;
+                RpgUiLocalization.SetLanguage(originalLocale);
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        private static void ClickShortPortraitDeliveryEdge(GameObject root, Button button)
+        {
+            const int width = 320, height = 568;
+            var canvas = button.GetComponentInParent<Canvas>();
+            RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "m08-winch-short-delivery-zh", width, height);
+            var probe = new GameObject("M08 delivery raycast", typeof(Camera));
+            var camera = probe.GetComponent<Camera>();
+            var target = RenderTexture.GetTemporary(width, height, 0);
+            var scaler = canvas.GetComponent<CanvasScaler>();
+            var old = (canvas.renderMode, canvas.worldCamera, canvas.planeDistance, canvas.scaleFactor, scaler.enabled);
+            var click = new PointerEventData(EventSystem.current ?? root.AddComponent<EventSystem>())
+                { button = PointerEventData.InputButton.Left };
+            try
+            {
+                camera.enabled = false;
+                camera.orthographic = true;
+                camera.transform.position = new Vector3(0f, 0f, -10f);
+                camera.targetTexture = target;
+                canvas.renderMode = RenderMode.ScreenSpaceCamera;
+                canvas.worldCamera = camera;
+                canvas.planeDistance = 1f;
+                scaler.enabled = false;
+                canvas.scaleFactor = Mathf.Min(width / scaler.referenceResolution.x, height / scaler.referenceResolution.y);
+                Canvas.ForceUpdateCanvases();
+                camera.Render();
+
+                var corners = new Vector3[4];
+                ((RectTransform)button.transform).GetWorldCorners(corners);
+                Vector2 lower = RectTransformUtility.WorldToScreenPoint(camera, corners[0]);
+                Vector2 upper = RectTransformUtility.WorldToScreenPoint(camera, corners[2]);
+                Assert.That(upper.y - lower.y + 0.001f, Is.GreaterThanOrEqualTo(24f));
+                Assert.That(lower.x >= 0f && upper.x <= width && lower.y >= 0f && upper.y <= height, Is.True);
+                var result = new List<RaycastResult>();
+                var raycaster = canvas.GetComponent<GraphicRaycaster>();
+                GameObject At(Vector2 point)
+                {
+                    click.position = point;
+                    result.Clear();
+                    raycaster.Raycast(click, result);
+                    return result.Count == 0 ? null :
+                        ExecuteEvents.GetEventHandler<IPointerClickHandler>(result[0].gameObject);
+                }
+
+                Assert.That(At(new Vector2((lower.x + upper.x) * 0.5f, lower.y - 1f)), Is.Not.SameAs(button.gameObject));
+                Assert.That(At(new Vector2(lower.x + 2f, lower.y + 1f)), Is.SameAs(button.gameObject));
+                GameObject hit = At(new Vector2(upper.x - 2f, lower.y + 1f));
+                Assert.That(hit, Is.SameAs(button.gameObject));
+                Assert.That(ExecuteEvents.Execute(hit, click, ExecuteEvents.pointerClickHandler), Is.True);
+            }
+            finally
+            {
+                (canvas.renderMode, canvas.worldCamera, canvas.planeDistance, canvas.scaleFactor, scaler.enabled) = old;
+                camera.targetTexture = null;
+                RenderTexture.ReleaseTemporary(target);
+                UnityEngine.Object.DestroyImmediate(probe);
             }
         }
 

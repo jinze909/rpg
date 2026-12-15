@@ -20,8 +20,8 @@ namespace Rpg.Runtime
     /// </summary>
     public sealed class RpgMapFieldRumorAndLoreHudPanel : IDisposable
     {
-        // The panel lists Chinese data records (NPC names, rumor hints, lore
-        // spots, bearings), so its labels stay Chinese too; the copy lives in the Rpg UI tables.
+        // Authored NPC rumors and lore records still use Chinese text.
+        // Only the panel's navigation and progress use the current locale.
         private const string ZhLocale = RpgUiLocalization.Chinese;
         private const float NarrowPortraitAspectThreshold = 0.60f;
         private const float NarrowPortraitModalWidth = 900f;
@@ -51,9 +51,12 @@ namespace Rpg.Runtime
         private readonly List<GameObject> _spawnedRows = new List<GameObject>();
         private readonly Dictionary<string, Button> _trackButtons =
             new Dictionary<string, Button>(StringComparer.Ordinal);
+        private readonly Dictionary<Text, string> _trackCaptionKeys = new Dictionary<Text, string>();
         private RpgMapRumorLoreTab _activeTab = RpgMapRumorLoreTab.FieldRumors;
         private RpgMapLivingWorldProgressSummary _lastProgressSummary;
         private RpgWorldMapId? _displayedMapId;
+        private string _displayedMapNameZh = string.Empty;
+        private string _displayedMapNameEn = string.Empty;
         private ulong _displayedRestoreRevision;
         private bool _undiscoveredOnly;
         private int _heardRumorCount;
@@ -168,6 +171,7 @@ namespace Rpg.Runtime
             _rootObject.SetActive(false);
             ApplyLayoutForViewportAspect(ResolveCurrentViewportAspect());
             Refresh();
+            RpgUiLocalization.Changed += RefreshLocalizedNavigation;
         }
 
         public void ApplyLayoutForViewportAspect(float viewportAspect)
@@ -321,8 +325,10 @@ namespace Rpg.Runtime
                 _statusText.text = string.Empty;
             }
             _displayedMapId = mapId;
+            var displayedSpec = facade.Session.Host.Layout.Spec;
+            _displayedMapNameZh = displayedSpec.DisplayNameZh;
+            _displayedMapNameEn = displayedSpec.DisplayNameEn;
             _displayedRestoreRevision = _bootstrapper.SaveRestoreRevision;
-            string mapNameZh = facade.Session.Host.Layout.Spec.DisplayNameZh;
             Vector2 playerPos = facade.Session.Host.PlayerPosition;
             IReadOnlyDictionary<string, int> store = _bootstrapper.Store;
             Func<string, int> read = k => (store != null && store.TryGetValue(k, out int v)) ? v : 0;
@@ -337,9 +343,7 @@ namespace Rpg.Runtime
             _inspectedStorySpotCount = _lastProgressSummary.InspectedStorySpotCount;
             _totalStorySpotCount = _lastProgressSummary.TotalStorySpotCount;
 
-            _headerText.text = string.Format(RpgUiLocalization.Get("map.rumor.header", ZhLocale), mapNameZh);
-            _progressText.text = string.Format(RpgUiLocalization.Get("map.rumor.progress", ZhLocale),
-                _heardRumorCount, _totalRumorCount, _inspectedStorySpotCount, _totalStorySpotCount);
+            RefreshLocalizedNavigation();
 
             UpdateTabHighlight();
 
@@ -407,6 +411,7 @@ namespace Rpg.Runtime
                     }
 
                     bool canTrack = heard && foundMarker;
+                    string captionKey = canTrack ? "map.rumor.row.track" : "map.rumor.row.no_lead";
                     string capturedMarkerId = npc.RumorTargetMarkerId;
                     string capturedMarkerTitle = foundMarker ? targetMarker.TitleZh : string.Empty;
                     Button btn = SpawnActionRow(
@@ -418,11 +423,12 @@ namespace Rpg.Runtime
                         detail,
                         heard ? new Color(0.96f, 0.86f, 0.60f, 1f) : new Color(0.82f, 0.87f, 0.92f, 1f),
                         new Color(0.86f, 0.90f, 0.94f, 1f),
-                        RpgUiLocalization.Get(canTrack ? "map.rumor.row.track" : "map.rumor.row.no_lead", ZhLocale),
+                        RpgUiLocalization.Get(captionKey),
                         canTrack,
                         () => HandleTrackClicked(capturedMarkerId, capturedMarkerTitle));
 
                     _trackButtons[npc.Id] = btn;
+                    _trackCaptionKeys.Add(btn.GetComponentInChildren<Text>(true), captionKey);
                 }
             }
             else
@@ -487,6 +493,26 @@ namespace Rpg.Runtime
             }
         }
 
+        private void RefreshLocalizedNavigation()
+        {
+            if (IsDisposed || _bootstrapper.IsDisposed)
+                return;
+
+            // Keep navigation and counts scoped to the rows currently on screen.
+            // A map handoff can happen before the host refreshes those rows.
+            string name = RpgUiLocalization.Language == ZhLocale ? _displayedMapNameZh : _displayedMapNameEn;
+            _headerText.text = string.Format(RpgUiLocalization.Get("map.rumor.header"), name);
+            _progressText.text = string.Format(RpgUiLocalization.Get("map.rumor.progress"),
+                _heardRumorCount, _totalRumorCount, _inspectedStorySpotCount, _totalStorySpotCount);
+            _rumorsTabButton.GetComponentInChildren<Text>(true).text =
+                RpgUiLocalization.Get("map.rumor.tab.rumors");
+            _loreTabButton.GetComponentInChildren<Text>(true).text =
+                RpgUiLocalization.Get("map.rumor.tab.lore");
+            foreach (var caption in _trackCaptionKeys)
+                if (caption.Key != null)
+                    caption.Key.text = RpgUiLocalization.Get(caption.Value);
+        }
+
         public void Dispose()
         {
             if (_disposed)
@@ -494,6 +520,7 @@ namespace Rpg.Runtime
                 return;
             }
 
+            RpgUiLocalization.Changed -= RefreshLocalizedNavigation;
             _disposed = true;
             _visible = false;
             ClearRows();
@@ -675,6 +702,7 @@ namespace Rpg.Runtime
         private void ClearRows()
         {
             _trackButtons.Clear();
+            _trackCaptionKeys.Clear();
             for (int i = 0; i < _spawnedRows.Count; i++)
             {
                 GameObject row = _spawnedRows[i];

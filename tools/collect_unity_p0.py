@@ -498,6 +498,10 @@ ADDITIONAL_UNITY_TESTS = {
         "MineCampBackPausesAndRequiresTwoDistinctReturnPresses":
             "Rpg.Tests.Editor.M06MineCampSceneHostLifecycleTests.MineCampBackPausesAndRequiresTwoDistinctReturnPresses",
     },
+    "Assets/Game/Tests/Editor/M15FinalRollCallViewTests.cs": {
+        "ReadSteleChoicesStayImmediatelyAvailableAfterLiveLanguageAndAspectSwitch":
+            "Rpg.Tests.Editor.M15FinalRollCallViewTests.ReadSteleChoicesStayImmediatelyAvailableAfterLiveLanguageAndAspectSwitch",
+    },
     "Assets/Game/Tests/Editor/M08LinchaoNightTownLoopTests.cs": {
         "NightTownLoopFromTheWorkshopToTheNoticeCapturesGameView":
             "Rpg.Tests.Editor.M08LinchaoNightTownLoopTests.NightTownLoopFromTheWorkshopToTheNoticeCapturesGameView",

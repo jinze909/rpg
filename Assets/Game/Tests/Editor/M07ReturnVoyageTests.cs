@@ -371,12 +371,11 @@ namespace Rpg.Tests.Editor
             }
         }
 
-        private static void CaptureNextBoatBeat(M07ExtractionNightView view, string filename)
+        private static void CaptureNextBoatBeat(M07ExtractionNightView view, string filename, int height = 800)
         {
             var canvas = view.Body.GetComponentInParent<Canvas>();
             Assert.That(canvas, Is.Not.Null);
             const int width = 320;
-            const int height = 800;
             view.LayoutForViewportAspect((float)width / height);
             Canvas.ForceUpdateCanvases();
             for (int i = 0; i < 16; i++)
@@ -491,6 +490,12 @@ namespace Rpg.Tests.Editor
                     CaptureNextBoatBeat(view, "m07-liang-result-portrait-" + locale);
                     Assert.That(view.AdvanceButton.IsInteractable(), Is.True);
                     Assert.That(read(M07ExtractionFacts.ConfirmedKey), Is.Zero);
+                    CaptureNextBoatBeat(view, "m07-liang-result-short-portrait-" + locale, height: 568);
+                    Assert.That(view.IsLiangForceResultVisible, Is.True);
+                    Assert.That(view.AdvanceButton.IsInteractable(), Is.True);
+                    Assert.That(read(M07ExtractionFacts.ConfirmedKey), Is.Zero,
+                        "Changing the viewport and reading the consequence must not settle the roll call.");
+                    Assert.That(view.AdvanceButton.GetComponentInChildren<Text>(true).fontSize, Is.EqualTo(36));
                     view.AdvanceButton.onClick.Invoke();
                     Assert.That(session.Stage, Is.EqualTo(M07ExtractionStage.ReturnVoyage));
                     Assert.That(read(M07ExtractionFacts.ConfirmedKey), Is.EqualTo(1));
@@ -1454,10 +1459,21 @@ namespace Rpg.Tests.Editor
                     int beforePage = view.Pager.PageIndex;
                     string fullText = view.Pager.FullText;
                     var beforeFacts = new Dictionary<string, int>(values);
-                    // With a native renderer, exercise the portrait hit surface,
-                    // not just the callback behind it.
-                    if (SystemInfo.graphicsDeviceType != UnityEngine.Rendering.GraphicsDeviceType.Null)
-                        ClickPortraitRudderNextEdge(canvas, root, next, view.AdvanceButton);
+                    // Retain the tall portrait raycast, then switch to the shortest
+                    // supported portrait while the same rudder passage is still open.
+                    bool native = SystemInfo.graphicsDeviceType != UnityEngine.Rendering.GraphicsDeviceType.Null;
+                    if (native)
+                        ProbePortraitRudderNextEdges(canvas, root, next, view.AdvanceButton, 800, click: false);
+                    view.LayoutForViewportAspect(320f / 568f);
+                    Canvas.ForceUpdateCanvases();
+                    Assert.That(view.Pager.PageIndex, Is.EqualTo(beforePage));
+                    Assert.That(view.Pager.FullText, Is.EqualTo(fullText));
+                    Assert.That(values, Is.EquivalentTo(beforeFacts));
+                    Assert.That(advanceGroup.blocksRaycasts, Is.False);
+                    RpgFrameCapture.CaptureOverlayCanvasAt(canvas,
+                        "m07-return-voyage-p2-taoji-short-before-next" + suffix, 320, 568);
+                    if (native)
+                        ProbePortraitRudderNextEdges(canvas, root, next, view.AdvanceButton, 568, click: true);
                     else
                         next.onClick.Invoke();
                     Assert.That(view.Pager.PageIndex, Is.EqualTo(beforePage + 1));
@@ -1468,6 +1484,11 @@ namespace Rpg.Tests.Editor
                     Assert.That(values, Is.EquivalentTo(beforeFacts));
                     view.Pager.RevealPage();
                     Assert.That(view.Pager.PageIndex, Is.EqualTo(beforePage + 1));
+                    RpgFrameCapture.CaptureOverlayCanvasAt(canvas,
+                        "m07-return-voyage-p2-taoji-short-after-next" + suffix, 320, 568);
+                    view.LayoutForViewportAspect(320f / 800f);
+                    Assert.That(view.Pager.PageIndex, Is.EqualTo(beforePage + 1));
+                    Assert.That(values, Is.EquivalentTo(beforeFacts));
                     RpgFrameCapture.CaptureOverlayCanvasAt(canvas,
                         "m07-return-voyage-p2-taoji-after-next-portrait" + suffix, 320, 800);
                     view.LayoutForViewportAspect(960f / 540f);
@@ -1500,10 +1521,10 @@ namespace Rpg.Tests.Editor
                 UnityEngine.Object.DestroyImmediate(root);
             }
         }
-        private static void ClickPortraitRudderNextEdge(Canvas canvas, GameObject root,
-            Button next, Button advance)
+        private static void ProbePortraitRudderNextEdges(Canvas canvas, GameObject root,
+            Button next, Button advance, int height, bool click)
         {
-            const int width = 320, height = 800;
+            const int width = 320;
             var cameraObject = new GameObject("M07 rudder pager raycast", typeof(Camera));
             var camera = cameraObject.GetComponent<Camera>();
             var target = RenderTexture.GetTemporary(width, height, 0);
@@ -1531,21 +1552,49 @@ namespace Rpg.Tests.Editor
                 ((RectTransform)next.transform).GetWorldCorners(corners);
                 Vector2 low = RectTransformUtility.WorldToScreenPoint(camera, corners[0]);
                 Vector2 high = RectTransformUtility.WorldToScreenPoint(camera, corners[2]);
-                Assert.That(high.y - low.y, Is.GreaterThanOrEqualTo(24f));
+                Assert.That(high.y - low.y, Is.GreaterThanOrEqualTo(24f - 0.001f));
+                Assert.That(low.x, Is.GreaterThanOrEqualTo(-0.001f));
+                Assert.That(low.y, Is.GreaterThanOrEqualTo(-0.001f));
+                Assert.That(high.x, Is.LessThanOrEqualTo(width + 0.001f));
+                Assert.That(high.y, Is.LessThanOrEqualTo(height + 0.001f));
                 var pointer = new PointerEventData(events) { button = PointerEventData.InputButton.Left };
                 var hits = new List<RaycastResult>();
-                foreach (float y in new[] { high.y - 1f, low.y + 1f })
+                GameObject Handler(RaycastResult hit) =>
+                    ExecuteEvents.GetEventHandler<IPointerClickHandler>(hit.gameObject);
+                var belowLowerEdge = new Vector2((low.x + high.x) * 0.5f, low.y - 1f);
+                foreach (Vector2 point in new[]
+                {
+                    belowLowerEdge,
+                    new Vector2(low.x - 1f, (low.y + high.y) * 0.5f)
+                })
+                {
+                    Assert.That(new Rect(0, 0, width, height).Contains(point), Is.True,
+                        "Outside-button probes must be inside the viewport.");
+                    hits.Clear();
+                    pointer.position = point;
+                    raycaster.Raycast(pointer, hits);
+                    Assert.That(hits.Any(hit => Handler(hit) == next.gameObject ||
+                        Handler(hit) == advance.gameObject), Is.False,
+                        "Adjacent screen space belongs to neither the pager nor the hidden sailing button.");
+                }
+                GameObject clickTarget = null;
+                foreach (Vector2 point in new[]
+                {
+                    new Vector2((low.x + high.x) * 0.5f, high.y - 1f),
+                    new Vector2(high.x - 1f, low.y + 1f),
+                    new Vector2(low.x + 1f, low.y + 1f)
+                })
                 {
                     hits.Clear();
-                    pointer.position = new Vector2((low.x + high.x) * 0.5f, y);
+                    pointer.position = point;
                     raycaster.Raycast(pointer, hits);
                     Assert.That(hits.Count, Is.GreaterThan(0));
-                    Assert.That(ExecuteEvents.GetEventHandler<IPointerClickHandler>(hits[0].gameObject),
-                        Is.SameAs(next.gameObject));
-                    Assert.That(hits.Any(hit => ExecuteEvents.GetEventHandler<IPointerClickHandler>(hit.gameObject)
-                        == advance.gameObject), Is.False);
+                    clickTarget = Handler(hits[0]);
+                    Assert.That(clickTarget, Is.SameAs(next.gameObject));
+                    Assert.That(hits.Any(hit => Handler(hit) == advance.gameObject), Is.False);
                 }
-                Assert.That(ExecuteEvents.Execute(next.gameObject, pointer, ExecuteEvents.pointerClickHandler), Is.True);
+                if (click)
+                    Assert.That(ExecuteEvents.Execute(clickTarget, pointer, ExecuteEvents.pointerClickHandler), Is.True);
             }
             finally
             {

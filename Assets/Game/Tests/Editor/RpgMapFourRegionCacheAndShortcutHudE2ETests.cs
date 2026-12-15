@@ -15,8 +15,10 @@ namespace Rpg.Tests.Editor
             foreach (var spec in RpgExpandedWorldScale.AllSpecs)
             {
                 var root = new GameObject("CacheShortcutPlayerFilter_" + spec.MapId);
+                string oldLocale = RpgUiLocalization.Language;
                 try
                 {
+                    RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                     using (var boot = new RpgMapSceneBootstrapper(
                         initialMapId: spec.MapId, overrideTileSlices: new Sprite[] { null }))
                     using (var panel = new RpgMapCacheAndShortcutHudPanel(root.transform, boot))
@@ -87,6 +89,7 @@ namespace Rpg.Tests.Editor
                 }
                 finally
                 {
+                    RpgUiLocalization.SetLanguage(oldLocale);
                     Object.DestroyImmediate(root);
                 }
             }

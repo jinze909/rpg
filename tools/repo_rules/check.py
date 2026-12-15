@@ -597,8 +597,11 @@ def anchors(text: str) -> set[str]:
 
 
 def check_links(files: list[str] | None = None) -> list[str]:
-    """Relative markdown links and #anchors resolve (keeps pruned prose from dangling)."""
-    files = [f for f in (git_ls("*.md") if files is None else files) if "Gaming Is Love" not in f]
+    """Relative markdown links and #anchors resolve (keeps pruned prose from dangling).
+    Vendored upstream files are kept byte-for-byte, so their example links are not ours to fix;
+    links into them from our own files are still checked."""
+    files = [f for f in (git_ls("*.md") if files is None else files)
+             if "Gaming Is Love" not in f and not f.startswith(THIRD_PARTY)]
     cache: dict[str, set[str]] = {}
     out = []
     for f in files:

@@ -9,6 +9,121 @@ namespace Rpg.Tests.Editor
     public sealed class RpgMapFieldRumorAndLoreHudPanelTests
     {
         [Test]
+        public void ChangingLanguageUpdatesNavigationWithoutReplacingRowsOrChangingTab()
+        {
+            string previous = RpgUiLocalization.Language;
+            var root = new GameObject("Rumor navigation locale regression");
+            try
+            {
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                using var boot = new RpgMapSceneBootstrapper(initialMapId: RpgWorldMapId.EchoWell,
+                    overrideTileSlices: new Sprite[] { null });
+                using var panel = new RpgMapFieldRumorAndLoreHudPanel(root.transform, boot);
+                panel.ApplyLayoutForViewportAspect(320f / 568f);
+                Assert.That(panel.Show(RpgMapRumorLoreTab.StorySpots), Is.True);
+                var modal = root.transform.Find("MapFieldRumorAndLoreHudPanel/RumorLoreModalBox");
+                Transform rows = modal.Find("RumorLoreRows");
+                Assert.That(rows.childCount, Is.GreaterThan(0));
+                Transform displayedFirst = rows.GetChild(0);
+                Text rumors = modal.Find("Tab_FieldRumors").GetComponentInChildren<Text>(true);
+                Text lore = modal.Find("Tab_StorySpots").GetComponentInChildren<Text>(true);
+                Assert.That(lore.text, Is.EqualTo("风物轶事志"));
+                Assert.That(panel.ProgressText, Does.StartWith("传闻 "));
+                var canvas = modal.GetComponentInParent<Canvas>();
+                RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "map-lore-navigation-short-zh", 320, 568);
+
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                Assert.That(panel.ActiveTab, Is.EqualTo(RpgMapRumorLoreTab.StorySpots));
+                Assert.That(rows.GetChild(0), Is.SameAs(displayedFirst));
+                Assert.That(rumors.text, Is.EqualTo("Field rumors"));
+                Assert.That(lore.text, Is.EqualTo("Local lore"));
+                var spec = boot.Driver.Facade.Session.Host.Layout.Spec;
+                Assert.That(panel.HeaderText, Is.EqualTo(spec.DisplayNameEn + " · Field Rumors & Local Lore"));
+                Assert.That(panel.ProgressText, Does.StartWith("Rumors "));
+                RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "map-lore-navigation-short-en", 320, 568);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                Assert.That(panel.HeaderText, Is.EqualTo(spec.DisplayNameZh + " · 野外见闻与风物志"));
+                Assert.That(rows.GetChild(0), Is.SameAs(displayedFirst));
+
+                Assert.That(boot.SwitchMap(RpgWorldMapId.RedSaltHarbor), Is.True);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                Assert.That(rows.GetChild(0), Is.SameAs(displayedFirst));
+                Assert.That(panel.HeaderText, Is.EqualTo(spec.DisplayNameEn + " · Field Rumors & Local Lore"),
+                    "A language refresh cannot relabel old rows as belonging to the new map.");
+                panel.Refresh();
+                var destination = boot.Driver.Facade.Session.Host.Layout.Spec;
+                Assert.That(panel.HeaderText, Is.EqualTo(destination.DisplayNameEn + " · Field Rumors & Local Lore"));
+                Assert.That(panel.ActiveTab, Is.EqualTo(RpgMapRumorLoreTab.StorySpots));
+            }
+            finally
+            {
+                RpgUiLocalization.SetLanguage(previous);
+                Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
+        public void ChangingLanguageUpdatesTrackAndNoLeadWithoutChangingTheLiveRumorTargets()
+        {
+            string previous = RpgUiLocalization.Language;
+            var root = new GameObject("Rumor row action locale regression");
+            try
+            {
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                using var boot = new RpgMapSceneBootstrapper(initialMapId: RpgWorldMapId.EchoWell,
+                    overrideTileSlices: new Sprite[] { null });
+                using var panel = new RpgMapFieldRumorAndLoreHudPanel(root.transform, boot);
+                var facade = boot.Driver.Facade;
+                var npcs = RpgMapLivingWorldCatalog.GetFieldNpcs(RpgWorldMapId.EchoWell);
+                var heard = npcs[0];
+                var unheard = npcs[1];
+                var tracker = facade.Session.Host.Tracker;
+                Assert.That(facade.ActivityDirector.LivingWorld.TryTalkToNearbyNpc(
+                    new Vector2(heard.Tile.x + 0.5f, heard.Tile.y + 0.5f), 4f,
+                    out _, out _, out _), Is.True);
+                Assert.That(panel.Show(RpgMapRumorLoreTab.FieldRumors), Is.True);
+                panel.ApplyLayoutForViewportAspect(320f / 568f);
+                var canvas = root.transform.Find("MapFieldRumorAndLoreHudPanel").GetComponent<Canvas>();
+                var rows = canvas.transform.Find("RumorLoreModalBox/RumorLoreRows");
+                Button Find(string id) => rows.Find("RumorRow_" + id + "/TrackButton").GetComponent<Button>();
+                var track = Find(heard.Id);
+                var disabled = Find(unheard.Id);
+                var trackCaption = track.GetComponentInChildren<Text>(true);
+                var disabledCaption = disabled.GetComponentInChildren<Text>(true);
+                Assert.That(trackCaption.text, Is.EqualTo("追踪地标"));
+                Assert.That(disabledCaption.text, Is.EqualTo("未获取"));
+                RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "map-rumor-track-actions-320x568-zh", 320, 568);
+
+                string trackedBefore = tracker.TrackedMarkerId;
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                Assert.That(Find(heard.Id), Is.SameAs(track));
+                Assert.That(Find(unheard.Id), Is.SameAs(disabled));
+                Assert.That(panel.ActiveTab, Is.EqualTo(RpgMapRumorLoreTab.FieldRumors));
+                Assert.That(panel.HeardRumorCount, Is.EqualTo(1));
+                Assert.That(trackCaption.text, Is.EqualTo("Track landmark"));
+                Assert.That(disabledCaption.text, Is.EqualTo("No lead"));
+                Assert.That(track.IsInteractable(), Is.True);
+                Assert.That(disabled.IsInteractable(), Is.False);
+                Assert.That(tracker.TrackedMarkerId, Is.EqualTo(trackedBefore));
+                disabled.onClick.Invoke();
+                Assert.That(tracker.TrackedMarkerId, Is.EqualTo(trackedBefore));
+                RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "map-rumor-track-actions-320x568-en", 320, 568);
+
+                track.onClick.Invoke();
+                Assert.That(tracker.TrackedMarkerId, Is.EqualTo(heard.RumorTargetMarkerId));
+                Assert.That(panel.TrySelectTab(RpgMapRumorLoreTab.StorySpots), Is.True);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                Assert.That(panel.ActiveTab, Is.EqualTo(RpgMapRumorLoreTab.StorySpots));
+                Assert.That(tracker.TrackedMarkerId, Is.EqualTo(heard.RumorTargetMarkerId));
+            }
+            finally
+            {
+                RpgUiLocalization.SetLanguage(previous);
+                Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
         public void AllFourRegions_RumorAndLoreUseBundledChineseFontForDiscoveredAndUnknownEntries()
         {
             Font font = Resources.Load<Font>("Fonts/RpgCjk");
@@ -398,7 +513,8 @@ namespace Rpg.Tests.Editor
                     Assert.AreEqual(1, panel.HeardRumorCount);
                     Assert.AreEqual(1, panel.LastProgressSummary.HeardRumorCount);
                     Assert.AreEqual(5, panel.LastProgressSummary.RemainingRumorCount);
-                    Assert.IsTrue(panel.ProgressText.Contains("传闻 1/6"));
+                    Assert.IsTrue(panel.ProgressText.Contains(RpgUiLocalization.Language == RpgUiLocalization.Chinese
+                        ? "传闻 1/6" : "Rumors 1/6"));
                     Assert.IsTrue(panel.TryClickTrackRumorTarget(firstNpc.Id));
                     Assert.AreEqual(firstNpc.RumorTargetMarkerId, boot.Driver.Facade.Session.Host.Tracker.TrackedMarkerId);
                     Assert.IsTrue(panel.StatusText.Contains("罗盘追踪"));

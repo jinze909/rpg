@@ -226,7 +226,8 @@ namespace Rpg.Runtime
             float advanceY = afternoon ? -302f : desk ? -238f : completed ? -194f : 102f;
             Place((RectTransform)advanceButton.transform, fullWidthAdvance ? 0f : 312f,
                 advanceY, fullWidthAdvance ? 842f : 218f, fullWidthAdvance ? 80f : 28f);
-            SetType(advanceLabel, fullWidthAdvance ? 30 : 12);
+            // The final screen has a single action; let it stand apart from reading text.
+            SetType(advanceLabel, completed ? 36 : fullWidthAdvance ? 30 : 12);
             for (int i = 0; i < choiceButtons.Length; i++)
             {
                 var rect = (RectTransform)choiceButtons[i].transform;

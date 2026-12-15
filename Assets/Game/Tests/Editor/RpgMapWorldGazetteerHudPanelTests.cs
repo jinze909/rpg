@@ -10,6 +10,157 @@ namespace Rpg.Tests.Editor
     public sealed class RpgMapWorldGazetteerHudPanelTests
     {
         [Test]
+        public void GazetteerLanguageChangeKeepsTypedSearchRowsAndInputControl()
+        {
+            var root = new GameObject("Bilingual gazetteer in-progress search");
+            string originalLocale = RpgUiLocalization.Language;
+            try
+            {
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                using var boot = new RpgMapSceneBootstrapper(initialMapId: RpgWorldMapId.EchoWell,
+                    overrideTileSlices: new Sprite[] { null });
+                using var panel = new RpgMapWorldGazetteerHudPanel(root.transform, boot);
+                Assert.That(panel.Show(), Is.True);
+                panel.ApplyLayoutForViewportAspect(320f / 568f);
+                var canvas = root.transform.Find("MapWorldGazetteerHudPanel").GetComponent<Canvas>();
+                var modal = canvas.transform.Find("GazetteerModalBox");
+                var input = modal.Find("GazetteerKeywordInput").GetComponent<InputField>();
+                var rows = modal.Find("GazetteerRows");
+                Button FindButton(string name) => modal.Find(name).GetComponent<Button>();
+                Text Caption(Button button) => button.GetComponentInChildren<Text>(true);
+                var search = FindButton("SubmitGazetteerSearchButton");
+                var clear = FindButton("ClearSearchButton");
+                var close = FindButton("CloseGazetteerButton");
+                var searchTab = FindButton("Tab_SearchResults");
+                searchTab.onClick.Invoke();
+                input.text = "港区航标巡查";
+                search.onClick.Invoke();
+                Assert.That(panel.SearchQuery, Is.EqualTo("港区航标巡查"));
+                Assert.That(panel.LastSearchHitCount, Is.GreaterThan(0));
+                int hits = panel.LastSearchHitCount;
+                var retainedRow = rows.GetChild(0);
+                string report = panel.StatusText;
+                input.SetTextWithoutNotify("声井测绘初录");
+                Assert.That(Caption(search).text, Is.EqualTo("检索"));
+                RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "map-gazetteer-live-search-320x568-zh", 320, 568);
+
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                Assert.That(Caption(search).text, Is.EqualTo("Search"));
+                Assert.That(Caption(clear).text, Is.EqualTo("Clear keyword"));
+                Assert.That(Caption(close).text, Is.EqualTo("Close record"));
+                Assert.That(Caption(searchTab).text, Is.EqualTo("Local lore search"));
+                Assert.That(panel.ActiveTab, Is.EqualTo(RpgMapGazetteerHudTab.SearchResults));
+                Assert.That(input.text, Is.EqualTo("声井测绘初录"));
+                Assert.That(panel.SearchQuery, Is.EqualTo("港区航标巡查"), "Language must not auto-submit typing.");
+                Assert.That(panel.LastSearchHitCount, Is.EqualTo(hits));
+                Assert.That(panel.StatusText, Is.EqualTo(report));
+                Assert.That(rows.GetChild(0), Is.SameAs(retainedRow));
+                Canvas.ForceUpdateCanvases();
+                foreach (var button in new[] { search, clear, close, searchTab })
+                {
+                    Text text = Caption(button);
+                    Vector2 size = text.rectTransform.rect.size;
+                    Assert.That(text.preferredWidth, Is.LessThanOrEqualTo(size.x + 1f), text.text);
+                    var generator = new TextGenerator();
+                    var config = text.GetGenerationSettings(size);
+                    config.verticalOverflow = VerticalWrapMode.Overflow;
+                    Assert.That(generator.Populate(text.text, config), Is.True);
+                    Assert.That(text.cachedTextGenerator.characterCountVisible, Is.EqualTo(generator.characterCountVisible));
+                }
+
+                RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "map-gazetteer-live-search-320x568-en", 320, 568);
+                search.onClick.Invoke();
+                Assert.That(panel.SearchQuery, Is.EqualTo("声井测绘初录"));
+                Assert.That(panel.LastSearchHitCount, Is.GreaterThan(0));
+                Assert.That(boot.Driver.Facade.CurrentMapId, Is.EqualTo(RpgWorldMapId.EchoWell));
+                clear.onClick.Invoke();
+                Assert.That(input.text, Is.Empty);
+                Assert.That(panel.SearchQuery, Is.Empty);
+                close.onClick.Invoke();
+                Assert.That(panel.IsVisible, Is.False);
+            }
+            finally
+            {
+                RpgUiLocalization.SetLanguage(originalLocale);
+                Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
+        public void GazetteerScopeAndRouteCaptionsPreserveFiltersThroughLanguageChanges()
+        {
+            string locale = RpgUiLocalization.Language;
+            var root = new GameObject("Gazetteer filter captions");
+            try
+            {
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                using var boot = new RpgMapSceneBootstrapper(initialMapId: RpgWorldMapId.EchoWell,
+                    overrideTileSlices: new Sprite[] { null });
+                using var panel = new RpgMapWorldGazetteerHudPanel(root.transform, boot);
+                Assert.IsTrue(panel.Show(RpgMapGazetteerHudTab.SearchResults));
+                panel.ApplyLayoutForViewportAspect(320f / 568f);
+                Assert.IsTrue(panel.TrySearch("声井测绘初录", filterActiveMapOnly: false));
+                Assert.IsTrue(panel.TrySetPreferSafestRoute(false));
+                var canvas = root.transform.Find("MapWorldGazetteerHudPanel").GetComponent<Canvas>();
+                var modal = canvas.transform.Find("GazetteerModalBox");
+                var scope = modal.Find("ToggleSearchScopeButton").GetComponent<Button>();
+                var route = modal.Find("ToggleRoutePreferenceButton").GetComponent<Button>();
+                var rows = modal.Find("GazetteerRows");
+                var input = modal.Find("GazetteerKeywordInput").GetComponent<InputField>();
+                Assert.Greater(panel.LastSearchHitCount, 0);
+                Transform row = rows.GetChild(0);
+                input.SetTextWithoutNotify("港区航标巡查");
+                AssertCaption(scope, "检索范围：四境全图");
+                AssertCaption(route, "路径：最短耗时");
+
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                AssertCaption(scope, "Scope: all four regions");
+                AssertCaption(route, "Route: fastest");
+                Assert.AreSame(row, rows.GetChild(0));
+                Assert.AreEqual("港区航标巡查", input.text);
+                Assert.AreEqual("声井测绘初录", panel.SearchQuery);
+                Assert.IsFalse(panel.FilterActiveMapOnly);
+                Assert.IsFalse(panel.PreferSafestRoute);
+
+                // Actually switch both filters; a refresh must not revert the new captions to Chinese.
+                Assert.IsTrue(panel.TryClickToggleScope());
+                Assert.IsTrue(panel.TryToggleSafestRoute());
+                AssertCaption(scope, "Scope: this region only");
+                AssertCaption(route, "Route: safest first");
+                Assert.IsTrue(panel.FilterActiveMapOnly);
+                Assert.IsTrue(panel.PreferSafestRoute);
+                Assert.AreEqual("声井测绘初录", panel.SearchQuery);
+                Assert.AreEqual(RpgWorldMapId.EchoWell, boot.Driver.Facade.CurrentMapId);
+                RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "map-gazetteer-live-filters-320x568-en", 320, 568);
+
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                AssertCaption(scope, "检索范围：仅本境");
+                AssertCaption(route, "路径：避险优先");
+                Assert.IsTrue(panel.FilterActiveMapOnly);
+                Assert.IsTrue(panel.PreferSafestRoute);
+                RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "map-gazetteer-live-filters-320x568-zh", 320, 568);
+            }
+            finally
+            {
+                RpgUiLocalization.SetLanguage(locale);
+                Object.DestroyImmediate(root);
+            }
+        }
+
+        private static void AssertCaption(Button button, string expected)
+        {
+            Canvas.ForceUpdateCanvases();
+            Text label = button.GetComponentInChildren<Text>(true);
+            Assert.AreEqual(expected, label.text);
+            Assert.That(label.preferredWidth, Is.LessThanOrEqualTo(label.rectTransform.rect.width + 1f), expected);
+            var generator = new TextGenerator();
+            var config = label.GetGenerationSettings(label.rectTransform.rect.size);
+            config.verticalOverflow = VerticalWrapMode.Overflow;
+            Assert.IsTrue(generator.Populate(label.text, config));
+            Assert.AreEqual(generator.characterCountVisible, label.cachedTextGenerator.characterCountVisible, expected);
+        }
+
+        [Test]
         public void GazetteerSearchAndCloseReceivePointerHitsOnItsOwnCanvas()
         {
             CheckGazetteerPointer(960, 540);
@@ -506,8 +657,11 @@ namespace Rpg.Tests.Editor
             foreach (var spec in RpgExpandedWorldScale.AllSpecs)
             {
                 var root = new GameObject("GazetteerRouteButton_" + spec.MapId);
+                string previousLanguage = RpgUiLocalization.Language;
                 try
                 {
+                    // This test checks Chinese card copy and captures named -zh frames.
+                    RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                     using (var boot = new RpgMapSceneBootstrapper(
                         initialMapId: spec.MapId, overrideTileSlices: new Sprite[] { null }))
                     using (var panel = new RpgMapWorldGazetteerHudPanel(root.transform, boot))
@@ -578,6 +732,7 @@ namespace Rpg.Tests.Editor
                 finally
                 {
                     Object.DestroyImmediate(root);
+                    RpgUiLocalization.SetLanguage(previousLanguage);
                 }
             }
         }

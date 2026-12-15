@@ -8,6 +8,97 @@ namespace Rpg.Tests.Editor
     public sealed class RpgMapCacheAndShortcutHudPanelTests
     {
         [Test]
+        public void CacheNavigationFollowsLocaleWithoutRetiringRowsOrChangingTracking()
+        {
+            var root = new GameObject("CacheNavigationLocale");
+            string oldLanguage = RpgUiLocalization.Language;
+            try
+            {
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                using var boot = new RpgMapSceneBootstrapper(initialMapId: RpgWorldMapId.EchoWell,
+                    overrideTileSlices: new Sprite[] { null });
+                using var panel = new RpgMapCacheAndShortcutHudPanel(root.transform, boot);
+                panel.ApplyLayoutForViewportAspect(320f / 568f);
+                Assert.That(panel.Show(RpgMapCacheShortcutTab.HiddenCaches), Is.True);
+                var canvas = root.transform.Find("MapCacheAndShortcutHudPanel").GetComponent<Canvas>();
+                var modal = canvas.transform.Find("CacheShortcutModalBox");
+                var filterButton = modal.Find("IncompleteFilter").GetComponent<Button>();
+                filterButton.onClick.Invoke();
+                Assert.That(panel.IncompleteOnly, Is.True);
+                var rows = modal.Find("CacheShortcutRows");
+                Assert.That(panel.DisplayedRowCount, Is.GreaterThan(0));
+                Transform shown = rows.GetChild(rows.childCount - 1);
+                string nearest = panel.NearestIncompleteId;
+                int balance = boot.Driver.Facade.BountyAndSupply.SaltSilverBalance;
+                Text ControlLabel(string name)
+                {
+                    Transform caption = modal.Find(name + "/Text");
+                    Assert.That(caption, Is.Not.Null, name + " caption");
+                    var text = caption.GetComponent<Text>();
+                    Assert.That(text, Is.Not.Null, name + " text component");
+                    return text;
+                }
+                string Caption(string name) => ControlLabel(name).text;
+                void AssertLabelsFit()
+                {
+                    Canvas.ForceUpdateCanvases();
+                    foreach (string name in new[] { "Tab_HiddenCaches", "Tab_Shortcuts", "IncompleteFilter" })
+                    {
+                        Text text = ControlLabel(name);
+                        var gen = new TextGenerator();
+                        var bounds = text.rectTransform.rect.size;
+                        Assert.That(bounds.x, Is.Positive, name);
+                        Assert.That(bounds.y, Is.Positive, name);
+                        var settings = text.GetGenerationSettings(bounds);
+                        settings.verticalOverflow = VerticalWrapMode.Overflow;
+                        Assert.That(gen.Populate(text.text, settings), Is.True, name);
+                        Assert.That(text.cachedTextGenerator.characterCountVisible,
+                            Is.EqualTo(gen.characterCountVisible), name + ": all glyphs must be visible");
+                    }
+                }
+                Assert.That(Caption("IncompleteFilter"), Is.EqualTo("显示全部"));
+
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                Assert.That(Caption("Tab_HiddenCaches"), Is.EqualTo("Hidden caches"));
+                Assert.That(Caption("Tab_Shortcuts"), Is.EqualTo("Shortcuts"));
+                Assert.That(Caption("IncompleteFilter"), Is.EqualTo("Show all"));
+                Assert.That(rows.GetChild(rows.childCount - 1), Is.SameAs(shown));
+                Assert.That(shown.gameObject.activeInHierarchy, Is.True);
+                Assert.That(panel.ActiveTab, Is.EqualTo(RpgMapCacheShortcutTab.HiddenCaches));
+                Assert.That(panel.IncompleteOnly, Is.True);
+                Assert.That(panel.NearestIncompleteId, Is.EqualTo(nearest));
+                Assert.That(boot.Driver.Facade.BountyAndSupply.SaltSilverBalance, Is.EqualTo(balance));
+                AssertLabelsFit();
+                RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "map-cache-navigation-320x568-en", 320, 568);
+                panel.ApplyLayoutForViewportAspect(960f / 540f);
+                AssertLabelsFit();
+                panel.ApplyLayoutForViewportAspect(320f / 568f);
+                AssertLabelsFit();
+                int beforeTabChange = boot.Driver.Facade.BountyAndSupply.SaltSilverBalance;
+                modal.Find("Tab_Shortcuts").GetComponent<Button>().onClick.Invoke();
+                Assert.That(panel.ActiveTab, Is.EqualTo(RpgMapCacheShortcutTab.Shortcuts));
+                Assert.That(panel.IncompleteOnly, Is.True);
+                Assert.That(boot.Driver.Facade.BountyAndSupply.SaltSilverBalance, Is.EqualTo(beforeTabChange));
+                Assert.That(rows.childCount, Is.GreaterThan(0));
+                Transform selectedShortcut = rows.GetChild(rows.childCount - 1);
+                string selectedNearest = panel.NearestIncompleteId;
+
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                Assert.That(Caption("Tab_Shortcuts"), Is.EqualTo("可解锁捷径"));
+                Assert.That(rows.GetChild(rows.childCount - 1), Is.SameAs(selectedShortcut));
+                Assert.That(panel.ActiveTab, Is.EqualTo(RpgMapCacheShortcutTab.Shortcuts));
+                Assert.That(panel.NearestIncompleteId, Is.EqualTo(selectedNearest));
+                AssertLabelsFit();
+                RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "map-cache-navigation-320x568-zh", 320, 568);
+            }
+            finally
+            {
+                RpgUiLocalization.SetLanguage(oldLanguage);
+                Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
         public void CacheAndShortcutHudPanel_RejectsUnknownTabWithoutChangingTrackingOrVisibility()
         {
             var root = new GameObject("CacheShortcutUnknownTabRoot");

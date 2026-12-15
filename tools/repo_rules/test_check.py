@@ -328,6 +328,9 @@ class TextRules(Repo):
         self.assertEqual(check.check_links(), [])
         self.write("B.md", "[gone](docs/missing.md) [bad](docs/a.md#nope)\n")
         self.assertEqual(len(check.check_links()), 2)
+        self.write("third_party/lib/template.md", "[example](features/x/design.md)\n")
+        self.write("C.md", "[vendored](third_party/lib/gone.md)\n")
+        self.assertEqual(len(check.check_links()), 3)
 
 
 class LiveTree(unittest.TestCase):

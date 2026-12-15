@@ -137,5 +137,120 @@ namespace Rpg.Tests.Editor
                 Assert.LessOrEqual(rowLabel.preferredHeight, rowLabel.rectTransform.rect.height + 1f, rowLabel.text);
             }
         }
+
+        [Test]
+        public void SaveSlotHudPanelLiveLocale_TranslatesRowActionsWithoutResettingRowsOrPendingDelete()
+        {
+            string previousLanguage = RpgUiLocalization.Language;
+            var root = new GameObject("SaveSlotLiveLocale");
+            try
+            {
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                var storage = new RpgMapInMemorySaveSlotStorage();
+                var manager = new RpgMapSaveSlotManager(storage);
+                using (var boot = new RpgMapSceneBootstrapper(
+                    initialMapId: RpgWorldMapId.EchoWell,
+                    overrideTileSlices: new Sprite[] { null }))
+                {
+                    Assert.IsTrue(manager.TrySaveSlot(boot, RpgMapSaveSlotId.Slot1, out _, out string slot1Err), slot1Err);
+
+                    using (var panel = new RpgMapSaveSlotHudPanel(root.transform, boot, manager))
+                    {
+                        var canvas = root.transform.Find("MapSaveSlotHudPanel").GetComponent<Canvas>();
+                        var modal = canvas.transform.Find("SaveSlotModalBox").GetComponent<RectTransform>();
+                        var rows = modal.Find("SaveSlotRows").GetComponent<RectTransform>();
+                        var confirmDelete = modal.Find("ConfirmDeleteButton").gameObject;
+                        var cancelDelete = modal.Find("CancelDeleteButton").gameObject;
+
+                        Assert.IsTrue(panel.Show());
+                        panel.ApplyLayoutForViewportAspect(320f / 568f);
+                        Canvas.ForceUpdateCanvases();
+
+                        Assert.IsTrue(panel.TryClickDelete(RpgMapSaveSlotId.Slot1));
+                        Canvas.ForceUpdateCanvases();
+                        Assert.IsTrue(confirmDelete.activeSelf);
+                        Assert.IsTrue(cancelDelete.activeSelf);
+
+                        var slotRow = rows.Find("SaveSlotRow_" + RpgMapSaveSlotId.Slot1);
+                        Assert.IsNotNull(slotRow);
+                        var saveBtn = slotRow.Find("SaveButton").GetComponent<Button>();
+                        var loadBtn = slotRow.Find("LoadButton").GetComponent<Button>();
+                        var deleteBtn = slotRow.Find("DeleteButton").GetComponent<Button>();
+                        var saveAction = saveBtn.onClick;
+                        var loadAction = loadBtn.onClick;
+                        var deleteAction = deleteBtn.onClick;
+
+                        AssertRowButtonCopy(saveBtn, "保存");
+                        AssertRowButtonCopy(loadBtn, "读取");
+                        AssertRowButtonCopy(deleteBtn, "删除");
+
+                        RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                        Canvas.ForceUpdateCanvases();
+                        AssertRowButtonCopy(saveBtn, "Save");
+                        AssertRowButtonCopy(loadBtn, "Load");
+                        AssertRowButtonCopy(deleteBtn, "Delete");
+                        RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "map-save-slot-actions-320x568-en", 320, 568);
+
+                        Assert.IsTrue(panel.IsVisible);
+                        Assert.IsTrue(confirmDelete.activeSelf);
+                        Assert.IsTrue(cancelDelete.activeSelf);
+                        Assert.AreSame(slotRow, rows.Find("SaveSlotRow_" + RpgMapSaveSlotId.Slot1));
+                        Assert.AreSame(saveAction, saveBtn.onClick);
+                        Assert.AreSame(loadAction, loadBtn.onClick);
+                        Assert.AreSame(deleteAction, deleteBtn.onClick);
+
+                        RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                        Canvas.ForceUpdateCanvases();
+                        AssertRowButtonCopy(saveBtn, "保存");
+                        AssertRowButtonCopy(loadBtn, "读取");
+                        AssertRowButtonCopy(deleteBtn, "删除");
+                        RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "map-save-slot-actions-320x568-zh", 320, 568);
+                        Assert.AreSame(slotRow, rows.Find("SaveSlotRow_" + RpgMapSaveSlotId.Slot1));
+                        Assert.IsTrue(confirmDelete.activeSelf);
+                        Assert.IsTrue(cancelDelete.activeSelf);
+
+                        foreach (float aspect in new[] { 320f / 800f, 16f / 9f })
+                        {
+                            panel.ApplyLayoutForViewportAspect(aspect);
+                            Canvas.ForceUpdateCanvases();
+                            var row = rows.Find("SaveSlotRow_" + RpgMapSaveSlotId.Slot1);
+                            Assert.IsNotNull(row);
+                            var sBtn = row.Find("SaveButton").GetComponent<Button>();
+                            var lBtn = row.Find("LoadButton").GetComponent<Button>();
+                            var dBtn = row.Find("DeleteButton").GetComponent<Button>();
+
+                            RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                            Canvas.ForceUpdateCanvases();
+                            AssertRowButtonCopy(sBtn, "Save");
+                            AssertRowButtonCopy(lBtn, "Load");
+                            AssertRowButtonCopy(dBtn, "Delete");
+
+                            RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                            Canvas.ForceUpdateCanvases();
+                            AssertRowButtonCopy(sBtn, "保存");
+                            AssertRowButtonCopy(lBtn, "读取");
+                            AssertRowButtonCopy(dBtn, "删除");
+                        }
+                    }
+
+                    // Disposed panel must stay unsubscribed from live locale changes.
+                    RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                }
+            }
+            finally
+            {
+                RpgUiLocalization.SetLanguage(previousLanguage);
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        private static void AssertRowButtonCopy(Button button, string expectedText)
+        {
+            var label = button.GetComponentInChildren<Text>(true);
+            Assert.IsNotNull(label, button.name);
+            Assert.AreEqual(expectedText, label.text, button.name);
+            Assert.LessOrEqual(label.preferredWidth, label.rectTransform.rect.width + 1f, button.name + ":" + label.text);
+            Assert.LessOrEqual(label.preferredHeight, label.rectTransform.rect.height + 1f, button.name + ":" + label.text);
+        }
     }
 }

@@ -169,7 +169,7 @@ namespace Rpg.Runtime
                 float y = portrait ? (-114f - 86f * i) : -72f;
                 SetRect((RectTransform)choiceButtons[i].transform, x, y,
                     portrait ? 842f : 272f, portrait ? 72f : 38f);
-                SetType(choiceLabels[i], portrait ? 28 : 13);
+                SetType(choiceLabels[i], ChoiceFontSize);
             }
 
             var nextRect = (RectTransform)pager.NextButton.transform;
@@ -341,8 +341,13 @@ namespace Rpg.Runtime
         private static string Copy(string key, bool chinese) =>
             RpgUiLocalization.Get(key, chinese ? RpgUiLocalization.Chinese : RpgUiLocalization.English);
 
+        private int ChoiceFontSize => !portraitLayout ? 13 :
+            session.Phase == M10AssemblyPhase.HanQiaoConfrontation &&
+            session.BattleReportSource.HasValue ? 36 : 28;
+
         private void ShowChoice(int index, string text, bool interactable = true)
         {
+            SetType(choiceLabels[index], ChoiceFontSize);
             choiceLabels[index].text = text;
             choiceButtons[index].gameObject.SetActive(true);
             choiceButtons[index].interactable = interactable;

@@ -56,7 +56,10 @@ namespace Rpg.Tests.Editor
 
                             Assert.AreEqual(before, tracker.TrackedMarkerId);
                             StringAssert.Contains("请确认后重新追踪", panel.StatusText);
-                            StringAssert.Contains(boot.Driver.Facade.Session.Host.Layout.Spec.DisplayNameZh, panel.HeaderText);
+                            var spec = boot.Driver.Facade.Session.Host.Layout.Spec;
+                            string expectedMapName = RpgUiLocalization.Language == RpgUiLocalization.Chinese
+                                ? spec.DisplayNameZh : spec.DisplayNameEn;
+                            StringAssert.Contains(expectedMapName, panel.HeaderText);
                             Assert.AreEqual(0, panel.HeardRumorCount);
                             Assert.IsFalse(panel.TryClickTrackRumorTarget(npc.Id));
 

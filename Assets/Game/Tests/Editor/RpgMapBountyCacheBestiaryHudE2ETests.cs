@@ -11,8 +11,10 @@ namespace Rpg.Tests.Editor
         public void BountyCacheAndBestiaryHudUpgrades_SyncSharedWorldStateAndDisposeWithZeroLeak()
         {
             var panelRoot = new GameObject("MapBountyCacheBestiaryPanelRoot");
+            string previousLanguage = RpgUiLocalization.Language;
             try
             {
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                 // Warm up one-time UGUI/font caches across all three panels before steady-state leak baseline.
                 using (var warmupBoot = new RpgMapSceneBootstrapper(
                     initialMapId: RpgWorldMapId.EchoWell,
@@ -124,6 +126,7 @@ namespace Rpg.Tests.Editor
             }
             finally
             {
+                RpgUiLocalization.SetLanguage(previousLanguage);
                 UnityEngine.Object.DestroyImmediate(panelRoot);
             }
         }

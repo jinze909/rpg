@@ -14,8 +14,8 @@ namespace Rpg.Runtime
     /// </summary>
     public sealed class RpgMapCartographyReputationHudPanel : IDisposable
     {
-        // This panel is authored in Chinese only for now: read the zh-Hans table
-        // whatever the current language, so the copy matches the service records.
+        // Authored standings and district records retain their Chinese copy.
+        // Only the region selector follows the active UI language.
         private static string Copy(string key) => RpgUiLocalization.Get(key, RpgUiLocalization.Chinese);
 
         private const float NarrowPortraitAspect = 0.60f;
@@ -153,6 +153,8 @@ namespace Rpg.Runtime
             _visible = false;
             _rootObject.SetActive(false);
             Refresh();
+            RefreshLocalizedRegionTabs();
+            RpgUiLocalization.Changed += RefreshLocalizedRegionTabs;
         }
 
         public void LayoutForViewportAspect(float aspect)
@@ -473,6 +475,7 @@ namespace Rpg.Runtime
                 return;
             }
 
+            RpgUiLocalization.Changed -= RefreshLocalizedRegionTabs;
             _disposed = true;
             _visible = false;
             ClearRows();
@@ -551,6 +554,33 @@ namespace Rpg.Runtime
             highestLabel.raycastTarget = false;
             _tabRects.Add(highestRect);
             _tabLabels.Add(highestLabel);
+        }
+
+        private void RefreshLocalizedRegionTabs()
+        {
+            if (IsDisposed || _bootstrapper.IsDisposed) return;
+            IReadOnlyList<RpgExpandedMapSpec> specs = RpgExpandedWorldScale.AllSpecs;
+            bool chinese = RpgUiLocalization.Language == RpgUiLocalization.Chinese;
+            for (int i = 0; i < specs.Count; i++)
+            {
+                RpgExpandedMapSpec spec = specs[i];
+                _tabLabels[i].text = chinese ? spec.DisplayNameZh : CompactEnglishRegionTab(spec);
+            }
+            _tabLabels[specs.Count].text = RpgUiLocalization.Get("map.reputation.panel.highest_tab");
+        }
+
+        // Use recognizable region names, not the long atlas descriptions that wrap
+        // when the selector is divided into five compact buttons.
+        private static string CompactEnglishRegionTab(RpgExpandedMapSpec spec)
+        {
+            switch (spec.MapId)
+            {
+                case RpgWorldMapId.EchoWell: return "Echo Well";
+                case RpgWorldMapId.RedSaltHarbor: return "Red Salt Harbor";
+                case RpgWorldMapId.WhitewaterCrossing: return "Whitewater";
+                case RpgWorldMapId.MineCamp: return "Mine Camp";
+                default: return spec.DisplayNameEn;
+            }
         }
 
         private void UpdateTabHighlight()
