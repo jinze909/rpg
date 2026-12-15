@@ -441,6 +441,51 @@ namespace Rpg.Tests.Editor
             }
         }
 
+        [Test]
+        public void FinishedAdvanceControlViaContinuePersistsAcrossPortraitSwitch()
+        {
+            var root = new GameObject("M05 harbor walk continue portrait persistence");
+            M05HarborWalkView view = null;
+            string prevLang = RpgUiLocalization.Language;
+            float prevTyping = RpgDialoguePager.CharactersPerSecond;
+            try
+            {
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                RpgDialoguePager.CharactersPerSecond = 40f;
+                view = new M05HarborWalkView(root.transform, () => { });
+                Assert.That(view.Pager, Is.Not.Null);
+
+                view.LayoutForViewportAspect(16f / 9f);
+                int guard = 0;
+                while (view.Pager.IsReading && guard++ < 64)
+                    view.Pager.Continue();
+                Assert.That(view.Pager.IsReading, Is.False);
+                view.Pager.RevealPage();
+                AssertControlVisible(view.AdvanceButton);
+
+                // Switching from landscape to narrow portrait reflows into more pages;
+                // the unlocked advance control must stay visible and interactive.
+                view.LayoutForViewportAspect(320f / 800f);
+                Assert.That(view.Pager.IsReading, Is.False);
+                AssertControlVisible(view.AdvanceButton);
+
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                Assert.That(view.Pager.IsReading, Is.False);
+                AssertControlVisible(view.AdvanceButton);
+
+                view.LayoutForViewportAspect(16f / 9f);
+                Assert.That(view.Pager.IsReading, Is.False);
+                AssertControlVisible(view.AdvanceButton);
+            }
+            finally
+            {
+                view?.Dispose();
+                RpgDialoguePager.CharactersPerSecond = prevTyping;
+                RpgUiLocalization.SetLanguage(prevLang);
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
         private static void AssertControlVisible(Button button)
         {
             Assert.That(button.gameObject.activeSelf, Is.True);
