@@ -358,14 +358,33 @@ namespace Rpg.Tests.Editor
                 atlas.LayoutForViewportAspect(aspect);
                 Assert.IsTrue(close.gameObject.activeInHierarchy);
                 var closeLabel = close.GetComponentInChildren<Text>();
+                var rest = canvas.transform.Find("AtlasModalBox/CampRestButton").GetComponent<Button>();
+                var restLabel = rest.GetComponentInChildren<Text>();
+                Transform displayedRow = canvas.transform.Find("AtlasModalBox/RegionRows").GetChild(0);
+                events.SetSelectedGameObject(close.gameObject);
+                string beforeSave = atlas.LastCampSaveJson;
                 Assert.AreEqual("返回\n[Esc / B]", closeLabel.text);
+                Assert.AreEqual("营地休整并存档", restLabel.text);
+
                 RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
-                atlas.Refresh();
-                Assert.AreEqual("BACK\n[Esc / B]", closeLabel.text);
+                Assert.AreEqual("BACK\n[Esc / B]", closeLabel.text, "An open atlas must relabel without refresh.");
+                Assert.AreEqual("Rest at camp and save", restLabel.text);
+                Assert.AreSame(displayedRow, canvas.transform.Find("AtlasModalBox/RegionRows").GetChild(0));
+                Assert.AreSame(close.gameObject, events.currentSelectedGameObject);
+                Assert.AreEqual(beforeSave, atlas.LastCampSaveJson);
+                Assert.AreEqual(position, facade.Session.Host.PlayerPosition);
                 CaptureAtlasComposition(controller, camera, "map-atlas-composed-320x800-open-en");
+                atlas.LayoutForViewportAspect(320f / 568f);
+                CaptureAtlasFrame(canvas, "map-atlas-live-actions-320x568-en", 320, 568, verifyPortrait: true);
+
                 RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
-                atlas.Refresh();
                 Assert.AreEqual("返回\n[Esc / B]", closeLabel.text);
+                Assert.AreEqual("营地休整并存档", restLabel.text);
+                Assert.AreSame(close.gameObject, events.currentSelectedGameObject);
+                CaptureAtlasFrame(canvas, "map-atlas-live-actions-320x568-zh", 320, 568, verifyPortrait: true);
+                Assert.AreSame(displayedRow, canvas.transform.Find("AtlasModalBox/RegionRows").GetChild(0));
+                Assert.AreSame(close.gameObject, events.currentSelectedGameObject);
+                atlas.LayoutForViewportAspect(aspect);
 
                 var opened = CaptureAtlasComposition(controller, camera, "map-atlas-composed-320x800-open",
                     projectedCanvas =>
@@ -573,6 +592,13 @@ namespace Rpg.Tests.Editor
             Assert.Less(rest.xMax, close.xMin);
             Assert.Less(close.yMax, header.yMin);
             Assert.Greater(close.yMin, status.yMax);
+            foreach (Text label in new[] {
+                modal.Find("CampRestButton/Text").GetComponent<Text>(),
+                closeButton.Find("Text").GetComponent<Text>() })
+            {
+                Assert.LessOrEqual(label.preferredHeight, label.rectTransform.rect.height + 1f, label.text);
+                Assert.LessOrEqual(label.preferredWidth, label.rectTransform.rect.width + 1f, label.text);
+            }
 
             var rows = modal.Find("RegionRows");
             float previousBottom = 1f;
@@ -951,6 +977,20 @@ namespace Rpg.Tests.Editor
                     Assert.IsFalse(panel.TryClickCampRest());
                     Assert.IsFalse(root.transform.Find(travelPath).GetComponent<UnityEngine.UI.Button>().interactable);
                     Assert.IsFalse(rest.interactable);
+                    string language = RpgUiLocalization.Language;
+                    try
+                    {
+                        RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                        Assert.AreEqual("In battle", rest.GetComponentInChildren<Text>().text);
+                        Assert.IsFalse(rest.interactable);
+                        Assert.IsFalse(panel.TryClickCampRest());
+                        RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                        Assert.AreEqual("战斗中", rest.GetComponentInChildren<Text>().text);
+                    }
+                    finally
+                    {
+                        RpgUiLocalization.SetLanguage(language);
+                    }
                     Assert.IsTrue(panel.StatusBannerText.Contains("遭遇战进行中"));
                     Assert.AreEqual(RpgWorldMapId.EchoWell, facade.CurrentMapId);
                     Assert.AreEqual(pos, host.PlayerPosition);
