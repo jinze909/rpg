@@ -657,8 +657,11 @@ namespace Rpg.Tests.Editor
             foreach (var spec in RpgExpandedWorldScale.AllSpecs)
             {
                 var root = new GameObject("GazetteerRouteButton_" + spec.MapId);
+                string previousLanguage = RpgUiLocalization.Language;
                 try
                 {
+                    // This test checks Chinese card copy and captures named -zh frames.
+                    RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                     using (var boot = new RpgMapSceneBootstrapper(
                         initialMapId: spec.MapId, overrideTileSlices: new Sprite[] { null }))
                     using (var panel = new RpgMapWorldGazetteerHudPanel(root.transform, boot))
@@ -729,6 +732,7 @@ namespace Rpg.Tests.Editor
                 finally
                 {
                     Object.DestroyImmediate(root);
+                    RpgUiLocalization.SetLanguage(previousLanguage);
                 }
             }
         }
