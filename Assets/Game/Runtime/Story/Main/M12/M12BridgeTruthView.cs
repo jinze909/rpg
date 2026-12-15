@@ -215,12 +215,12 @@ namespace Rpg.Runtime
                 Place((RectTransform)choiceButtons[i].transform,
                     portrait ? new Vector2(0f, -24f - addedHalf - 90f * i) : new Vector2((i - 1) * 282f, -72f),
                     portrait ? new Vector2(842f, 80f) : new Vector2(272f, 38f));
-                SetType(choiceLabels[i], portrait ? 30 : 15);
+                SetType(choiceLabels[i], DisclosureActionSize(portrait, wide: 15, emphasized: 36));
             }
             Place((RectTransform)linSuEchoButton.transform,
                 portrait ? new Vector2(0f, -300f - addedHalf) : new Vector2(312f, 102f),
                 portrait ? new Vector2(842f, 74f) : new Vector2(218f, 28f));
-            SetType(linSuEchoLabel, portrait ? 30 : 14);
+            SetType(linSuEchoLabel, DisclosureActionSize(portrait, wide: 14, emphasized: 34));
             // Hearing Lin Su is an optional return to conversation, not a
             // disclosure choice. The narrow layout separates it by shape as
             // well as colour, so this cue is not dependent on hue alone.
@@ -230,6 +230,11 @@ namespace Rpg.Runtime
                 linSuRecallMarker.SetActive(portrait);
             return true;
         }
+
+        // Enlarge the three decisions and the distinct optional recall only on
+        // the final disclosure sheet. Earlier dialogue and wide layouts keep their typography.
+        private int DisclosureActionSize(bool portrait, int wide, int emphasized)
+            => !portrait ? wide : session.Phase == M12Phase.TruthDisclosureChoice ? emphasized : 30;
 
         private static void Place(RectTransform rect, Vector2 position, Vector2 size)
         {
@@ -488,6 +493,7 @@ namespace Rpg.Runtime
             if (submitting || !session.CanHearLinSuEcho)
                 return;
 
+            SetType(linSuEchoLabel, DisclosureActionSize(narrowViewport, wide: 14, emphasized: 34));
             linSuEchoLabel.text = Copy("m12.bridge_truth.choice.lin_su", zh);
             linSuEchoButton.gameObject.SetActive(true);
             linSuEchoButton.interactable = true;
@@ -500,6 +506,7 @@ namespace Rpg.Runtime
 
         private void ShowChoice(int index, string text, bool interactable = true)
         {
+            SetType(choiceLabels[index], DisclosureActionSize(narrowViewport, wide: 15, emphasized: 36));
             choiceLabels[index].text = text;
             choiceButtons[index].gameObject.SetActive(true);
             choiceButtons[index].interactable = interactable;
