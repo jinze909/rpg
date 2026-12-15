@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using NUnit.Framework;
 using Rpg.Runtime;
 using UnityEngine;
@@ -68,7 +69,12 @@ namespace Rpg.Tests.Editor
                         Assert.AreSame(firstRowBefore, rowsContainer.GetChild(0).gameObject);
                     }
                     Assert.AreEqual(headerBefore, panel.HeaderText);
-                    Assert.AreEqual(ribbonBefore, panel.SummaryRibbonText);
+                    var matching = RpgMapDangerZoneTacticalBriefService.FilterEntries(panel.LastBrief,
+                        false, 3, RpgMapThreatTier.ElitePatrol);
+                    string expectedRibbon = matching.Count > 0
+                        ? "Nearest uncleared: " + matching[0].SummaryLineZh
+                        : "No uncleared targets under the current filters (" + panel.LastBrief.RemainingDangerZones + " still left in this region).";
+                    Assert.AreEqual(expectedRibbon, panel.SummaryRibbonText);
 
                     AssertControlsReadableAtAspect(
                         panel, 320f / 568f,
@@ -85,6 +91,7 @@ namespace Rpg.Tests.Editor
                     Assert.AreEqual("类型：精英巡逻", tierLabel.text);
                     Assert.AreEqual("刷新战备简报", refreshLabel.text);
                     Assert.AreEqual("关闭简报", closeLabel.text);
+                    Assert.AreEqual(ribbonBefore, panel.SummaryRibbonText);
                     Assert.AreEqual(RpgMapDangerBriefFilter.AllZones, panel.ActiveFilter);
                     Assert.AreEqual(3, panel.MinEffectiveThreatLevel);
                     Assert.AreEqual(RpgMapThreatTier.ElitePatrol, panel.TierFilter);
@@ -98,6 +105,95 @@ namespace Rpg.Tests.Editor
             {
                 RpgUiLocalization.SetLanguage(previousLanguage);
                 UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
+        public void FilteredAndCompletedStatusFollowLanguageWithoutRefreshingDangerProgress()
+        {
+            string previousLanguage = RpgUiLocalization.Language;
+            var root = new GameObject("DangerBriefStatusLocale");
+            try
+            {
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                var clearFlags = new Dictionary<string, int>();
+                using var boot = new RpgMapSceneBootstrapper(initialMapId: RpgWorldMapId.EchoWell,
+                    overrideTileSlices: new Sprite[] { null });
+                using var panel = new RpgMapDangerTacticalBriefHudPanel(root.transform, boot,
+                    key => clearFlags.TryGetValue(key, out int value) ? value : 0);
+                panel.ApplyLayoutForViewportAspect(320f / 568f);
+                Assert.IsTrue(panel.Show());
+                int remaining = panel.LastBrief.RemainingDangerZones;
+                Assert.Greater(remaining, 0);
+                int wallet = boot.Driver.Facade.BountyAndSupply.SaltSilverBalance;
+                int remainingSilver = panel.LastPayoutSummary.RemainingStandardSilver;
+                int remainingReputation = panel.RemainingFirstClearStandardReputation;
+                var canvas = root.transform.Find("MapDangerTacticalBriefHudPanel").GetComponent<Canvas>();
+                var modal = canvas.transform.Find("DangerBriefModalBox");
+                var ribbon = modal.Find("SummaryRibbonBox/SummaryRibbonLabel").GetComponent<Text>();
+                var empty = modal.Find("EmptyFilterLabel").GetComponent<Text>();
+
+                Assert.IsTrue(panel.TrySetThreatCriteria(5, RpgMapThreatTier.Skirmisher));
+                Assert.AreEqual(0, panel.DisplayedRowCount);
+                void AssertEmpty(string expectedRibbon, string expectedEmpty, string frame)
+                {
+                    Assert.AreEqual(RpgMapDangerBriefFilter.UnclearedOnly, panel.ActiveFilter);
+                    Assert.AreEqual(5, panel.MinEffectiveThreatLevel);
+                    Assert.AreEqual(RpgMapThreatTier.Skirmisher, panel.TierFilter);
+                    Assert.AreEqual(0, panel.DisplayedRowCount);
+                    Assert.IsTrue(empty.gameObject.activeInHierarchy);
+                    Assert.AreEqual(expectedRibbon, ribbon.text);
+                    Assert.AreEqual(expectedEmpty, empty.text);
+                    foreach (float aspect in new[] { 16f / 9f, 320f / 568f })
+                    {
+                        panel.ApplyLayoutForViewportAspect(aspect);
+                        Canvas.ForceUpdateCanvases();
+                        Assert.LessOrEqual(ribbon.preferredHeight, ribbon.rectTransform.rect.height + 1f);
+                        Assert.LessOrEqual(empty.preferredHeight, empty.rectTransform.rect.height + 1f);
+                    }
+                    Assert.AreEqual(wallet, boot.Driver.Facade.BountyAndSupply.SaltSilverBalance);
+                    RpgFrameCapture.CaptureOverlayCanvasAt(canvas, frame, 320, 568);
+                }
+
+                AssertEmpty("当前筛选下没有未清剿目标（本境仍有 " + remaining + " 处）。",
+                    "没有符合当前筛选的危险区，请调整威胁等级或类型。",
+                    "map-danger-status-filtered-320x568-zh");
+                foreach (var entry in panel.LastBrief.Entries)
+                    clearFlags[RpgMapDangerVictoryRewardService.FirstClearKey(entry.MarkerId)] = 1;
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                AssertEmpty("No uncleared targets under the current filters (" + remaining + " still left in this region).",
+                    "No danger zones match the current filters. Adjust the threat level or type.",
+                    "map-danger-status-filtered-320x568-en");
+                Assert.AreEqual(remaining, panel.LastBrief.RemainingDangerZones, "Locale is not a live refresh.");
+                Assert.AreEqual(remainingSilver, panel.LastPayoutSummary.RemainingStandardSilver);
+                Assert.AreEqual(remainingReputation, panel.RemainingFirstClearStandardReputation);
+
+                Assert.IsTrue(panel.TryClickRefresh(0f));
+                Assert.AreEqual(0, panel.LastBrief.RemainingDangerZones);
+                Assert.AreEqual(0, panel.LastPayoutSummary.RemainingStandardSilver);
+                Assert.AreEqual(0, panel.RemainingFirstClearStandardReputation);
+                AssertEmpty("Every danger zone in this region has had its first clear.",
+                    "Every danger zone here has had its first clear. Switch to All danger zones to see the record.",
+                    "map-danger-status-cleared-320x568-en");
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                AssertEmpty("本境所有危险区均已完成首破清剿。",
+                    "本境危险区均已首破，切换全境危险区可查看记录。",
+                    "map-danger-status-cleared-320x568-zh");
+
+                Assert.IsTrue(panel.TrySelectFilter(RpgMapDangerBriefFilter.AllZones));
+                Assert.IsTrue(panel.TrySetThreatCriteria(1, null));
+                Assert.AreEqual(remaining, panel.DisplayedRowCount);
+                Assert.IsFalse(empty.gameObject.activeSelf);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                Assert.AreEqual("Every danger zone in this region has had its first clear.", ribbon.text);
+                Assert.AreEqual(remaining, panel.DisplayedRowCount);
+                Assert.IsFalse(empty.gameObject.activeSelf);
+                Assert.AreEqual(wallet, boot.Driver.Facade.BountyAndSupply.SaltSilverBalance);
+            }
+            finally
+            {
+                RpgUiLocalization.SetLanguage(previousLanguage);
+                Object.DestroyImmediate(root);
             }
         }
 

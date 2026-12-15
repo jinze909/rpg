@@ -61,6 +61,7 @@ namespace Rpg.Runtime
         private int _minEffectiveThreatLevel = 1;
         private RpgMapThreatTier? _tierFilter;
         private RpgMapRegionThreatBrief _lastBrief;
+        private string _nearestVisibleUnclearedSummaryZh;
         private RpgMapDangerClearancePayoutSummary _lastPayoutSummary;
         private RpgMapFirstClearSummary _lastFirstClearSummary;
         private float _lastElapsedSeconds;
@@ -477,21 +478,16 @@ namespace Rpg.Runtime
                     tierFilter: _tierFilter);
             // The regional risk color remains regional. The target below it must be
             // one the player can actually see under the current threat filters.
-            _summaryRibbonText.text = _lastBrief.HasNearestUncleared
-                ? string.Format(RpgUiLocalization.Get("map.danger.panel.ribbon.filtered_out", RpgUiLocalization.Chinese), _lastBrief.RemainingDangerZones)
-                : RpgUiLocalization.Get("map.danger.brief.all_cleared", RpgUiLocalization.Chinese);
+            _nearestVisibleUnclearedSummaryZh = null;
             foreach (RpgMapDangerZoneTacticalEntry entry in filtered)
             {
                 if (entry.IsCleared)
                     continue;
-                _summaryRibbonText.text = string.Format(RpgUiLocalization.Get("map.danger.panel.ribbon.nearest", RpgUiLocalization.Chinese), entry.SummaryLineZh);
+                _nearestVisibleUnclearedSummaryZh = entry.SummaryLineZh;
                 break;
             }
 
             RefreshLocalizedControls();
-            _emptyText.text = _activeFilter == RpgMapDangerBriefFilter.UnclearedOnly && _lastBrief.RemainingDangerZones == 0
-                ? RpgUiLocalization.Get("map.danger.panel.empty.all_cleared", RpgUiLocalization.Chinese)
-                : RpgUiLocalization.Get("map.danger.panel.empty.filtered", RpgUiLocalization.Chinese);
             _emptyText.gameObject.SetActive(filtered.Count == 0);
 
             float spacing = _isNarrowPortraitLayout ? 16f : 6f;
@@ -519,9 +515,9 @@ namespace Rpg.Runtime
                 return;
             }
 
-            // Authored danger-zone entries and tactical summaries remain in Chinese;
-            // keep the scope tabs, filter buttons and modal actions synced to the active UI locale
-            // without rebuilding rows or resetting active filter criteria.
+            // Keep authored tactical entries intact. Reformat status from the
+            // displayed brief, never query live progress or rebuild the rows.
+            RefreshLocalizedStatus();
             if (_unclearedTabText != null)
             {
                 _unclearedTabText.text = RpgUiLocalization.Get("map.danger.panel.tab.uncleared");
@@ -553,6 +549,22 @@ namespace Rpg.Runtime
             {
                 _closeButtonText.text = RpgUiLocalization.Get("map.danger.panel.close");
             }
+        }
+
+        private void RefreshLocalizedStatus()
+        {
+            if (_nearestVisibleUnclearedSummaryZh != null)
+                _summaryRibbonText.text = string.Format(RpgUiLocalization.Get(
+                    "map.danger.panel.ribbon.nearest"), _nearestVisibleUnclearedSummaryZh);
+            else if (_lastBrief.HasNearestUncleared)
+                _summaryRibbonText.text = string.Format(RpgUiLocalization.Get(
+                    "map.danger.panel.ribbon.filtered_out"), _lastBrief.RemainingDangerZones);
+            else
+                _summaryRibbonText.text = RpgUiLocalization.Get("map.danger.brief.all_cleared");
+
+            _emptyText.text = _activeFilter == RpgMapDangerBriefFilter.UnclearedOnly && _lastBrief.RemainingDangerZones == 0
+                ? RpgUiLocalization.Get("map.danger.panel.empty.all_cleared")
+                : RpgUiLocalization.Get("map.danger.panel.empty.filtered");
         }
 
         public void Dispose()
