@@ -156,10 +156,56 @@ namespace Rpg.Tests.Editor
                     Assert.That(town.Walk.ObjectiveText, Is.EqualTo(string.Format(arrival, pad)),
                         "The real objective names the available gamepad button.");
                     CaptureFrames(town.World, walkCanvas, "m08-town-rest-gamepad-only", null);
+                    // Compare a native crop with the older logical frame at precisely the
+                    // same spot. Do not override the world lens or Pixel Perfect references.
+                    Vector3 gatePlayer = town.World.PlayerWorldPosition;
+                    RpgFrameCapture.CaptureWorldWithNativePixelCrop(town.World,
+                        "m08-town-rest-gamepad-native-960x2400", PortraitWidth, PortraitHeight,
+                        requirePictureAtVerticalEdges: true,
+                        inspectRenderedCamera: rendered =>
+                        {
+                            Vector3 projected = rendered.WorldToViewportPoint(
+                                town.World.PlayerWorldPosition);
+                            Assert.That(projected.x, Is.InRange(0.02f, 0.98f),
+                                "The player at the gate remains visible at portrait edges.");
+                            Assert.That(projected.y, Is.InRange(0.02f, 0.98f));
+                        },
+                        overlayCanvas: walkCanvas);
+                    Assert.That(town.World.PlayerWorldPosition, Is.EqualTo(gatePlayer));
+                    Assert.That(town.Walk.SpotInReach, Is.EqualTo(M08LinchaoNightTown.RestSpot));
+                    Assert.That(town.Walk.ObjectiveText, Is.EqualTo(string.Format(arrival, pad)));
                     interact.ApplyBindingOverride(padBinding, string.Empty);
                     yield return Frames(host, 1);
-                    Assert.That(town.Walk.ObjectiveText, Is.EqualTo(string.Format(arrival,
-                        RpgUiLocalization.Get("walk.interact"))));
+                    string unboundObjective = string.Format(arrival,
+                        RpgUiLocalization.Get("walk.interact"));
+                    Assert.That(town.Walk.ObjectiveText, Is.EqualTo(unboundObjective));
+                    Assert.That(TryReadVisibleObjective(walkCanvas, unboundObjective), Is.True,
+                        "The walking HUD must show the unbound fallback, not the old controller prompt.");
+                    Assert.That(town.Walk.SpotInReach, Is.EqualTo(M08LinchaoNightTown.RestSpot));
+                    Assert.That(town.IsWalking, Is.True);
+                    Assert.That(town.HasCard, Is.False, "Unbinding cannot open the gate conversation.");
+                    string languageBeforeFallback = RpgUiLocalization.Language;
+                    try
+                    {
+                        RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                        yield return Frames(host, 1);
+                        string chineseFallback = string.Format(
+                            RpgUiLocalization.Get(M08LinchaoNightTown.RestArriveKey),
+                            RpgUiLocalization.Get("walk.interact"));
+                        Assert.That(town.Walk.ObjectiveText, Is.EqualTo(chineseFallback));
+                        Assert.That(TryReadVisibleObjective(walkCanvas, chineseFallback), Is.True);
+                        Assert.That(TryReadVisibleObjective(walkCanvas, unboundObjective), Is.False,
+                            "The previous English objective cannot remain in the visible HUD.");
+                        Assert.That(town.World.PlayerWorldPosition, Is.EqualTo(gatePlayer));
+                        Assert.That(town.Walk.SpotInReach, Is.EqualTo(M08LinchaoNightTown.RestSpot));
+                        Assert.That(town.HasCard, Is.False);
+                        Assert.That(values, Is.EquivalentTo(afterWorkshop),
+                            "Unbinding and locale changes must not write story facts.");
+                    }
+                    finally
+                    {
+                        RpgUiLocalization.SetLanguage(languageBeforeFallback);
+                    }
                     interact.ApplyBindingOverride(keyboardBinding, savedKey);
                     yield return Frames(host, 1);
                     Assert.That(RpgInputAdapter.GameplayGamepadInteractionLabel(), Is.Empty);
@@ -578,6 +624,12 @@ namespace Rpg.Tests.Editor
         {
             Color rgb = srgb.linear;
             return 0.2126f * rgb.r + 0.7152f * rgb.g + 0.0722f * rgb.b;
+        }
+
+        private static bool TryReadVisibleObjective(Canvas canvas, string expected)
+        {
+            return canvas.GetComponentsInChildren<Text>()
+                .Any(label => label.isActiveAndEnabled && label.text == expected);
         }
 
         // Capture both languages at 16:9 and phone portrait, then restore screen layout.
