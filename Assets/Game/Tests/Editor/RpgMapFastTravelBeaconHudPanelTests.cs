@@ -13,7 +13,11 @@ namespace Rpg.Tests.Editor
         {
             var root = new GameObject("Bilingual beacon controls");
             var eventObject = EventSystem.current == null ? new GameObject("Beacon event system", typeof(EventSystem)) : null;
-            EventSystem events = EventSystem.current;
+            EventSystem events = eventObject != null
+                ? eventObject.GetComponent<EventSystem>()
+                : EventSystem.current;
+            // A new EditMode EventSystem does not necessarily enter the global list.
+            // Keep the real fixture component so the focus assertion still exercises selection.
             GameObject previousFocus = events.currentSelectedGameObject;
             string previousLanguage = RpgUiLocalization.Language;
             try
