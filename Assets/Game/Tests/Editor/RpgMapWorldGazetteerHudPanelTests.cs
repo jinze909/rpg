@@ -39,7 +39,7 @@ namespace Rpg.Tests.Editor
                 Assert.That(panel.LastSearchHitCount, Is.GreaterThan(0));
                 int hits = panel.LastSearchHitCount;
                 var retainedRow = rows.GetChild(0);
-                string report = panel.StatusText;
+                Assert.That(panel.StatusText, Is.EqualTo($"关键词「港区航标巡查」命中 {hits} 项（四境全图）"));
                 input.SetTextWithoutNotify("声井测绘初录");
                 Assert.That(Caption(search).text, Is.EqualTo("检索"));
                 RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "map-gazetteer-live-search-320x568-zh", 320, 568);
@@ -53,7 +53,9 @@ namespace Rpg.Tests.Editor
                 Assert.That(input.text, Is.EqualTo("声井测绘初录"));
                 Assert.That(panel.SearchQuery, Is.EqualTo("港区航标巡查"), "Language must not auto-submit typing.");
                 Assert.That(panel.LastSearchHitCount, Is.EqualTo(hits));
-                Assert.That(panel.StatusText, Is.EqualTo(report));
+                Assert.That(panel.StatusText,
+                    Is.EqualTo($"Keyword \"港区航标巡查\": {hits} matches (all four regions)"),
+                    "Localize the report without submitting the draft, changing the scope, or rerunning the search.");
                 Assert.That(rows.GetChild(0), Is.SameAs(retainedRow));
                 Canvas.ForceUpdateCanvases();
                 foreach (var button in new[] { search, clear, close, searchTab })

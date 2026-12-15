@@ -55,6 +55,9 @@ namespace Rpg.Runtime
         private int _claimedCount;
         private int _claimableCount;
         private int _totalBountyCount;
+        private string _feedbackKey = "map.bounty.board.intro";
+        private int _feedbackClaimedCount;
+        private int _feedbackClaimedSilver;
         private bool _isNarrowPortraitLayout;
         private bool _visible;
         private bool _disposed;
@@ -148,7 +151,7 @@ namespace Rpg.Runtime
                 new Vector2(0.04f, 0.72f), new Vector2(0.96f, 0.79f),
                 _font, 18, TextAnchor.MiddleLeft,
                 new Color(0.84f, 0.92f, 0.96f, 1f));
-            _feedbackText.text = RpgUiLocalization.Get("map.bounty.board.intro", RpgUiLocalization.Chinese);
+            RefreshLocalizedFeedback();
 
             var rowsGo = new GameObject("BountyRows", typeof(RectTransform));
             rowsGo.transform.SetParent(modal.transform, false);
@@ -485,9 +488,10 @@ namespace Rpg.Runtime
                 return;
             }
 
-            // Authored bounty titles, descriptions and feedback remain in Chinese;
-            // keep the scope tabs and bottom action buttons synced to the active UI locale
-            // without rebuilding rows or resetting the active scope.
+            // Keep authored bounty titles and descriptions intact. Updating
+            // controls and the last settlement message must not rebuild rows,
+            // refresh the displayed quote or perform another settlement.
+            RefreshLocalizedFeedback();
             if (_activeMapTabLabel != null)
             {
                 _activeMapTabLabel.text = RpgUiLocalization.Get("map.bounty.board.tab.active_map");
@@ -509,6 +513,22 @@ namespace Rpg.Runtime
             {
                 _closeButtonLabel.text = RpgUiLocalization.Get("map.bounty.board.close");
             }
+        }
+
+        private void SetFeedback(string key, int claimedCount = 0, int claimedSilver = 0)
+        {
+            _feedbackKey = key;
+            _feedbackClaimedCount = claimedCount;
+            _feedbackClaimedSilver = claimedSilver;
+            RefreshLocalizedFeedback();
+        }
+
+        private void RefreshLocalizedFeedback()
+        {
+            string template = RpgUiLocalization.Get(_feedbackKey);
+            _feedbackText.text = _feedbackKey == "map.bounty.board.feedback.claimed"
+                ? string.Format(template, _feedbackClaimedCount, _feedbackClaimedSilver)
+                : template;
         }
 
         public void Dispose()
@@ -655,7 +675,7 @@ namespace Rpg.Runtime
             if (facade.CurrentMapId != _activeMapSummary.MapId ||
                 _bootstrapper.SaveRestoreRevision != _displayedRestoreRevision)
             {
-                _feedbackText.text = RpgUiLocalization.Get("map.bounty.board.feedback.changed", RpgUiLocalization.Chinese);
+                SetFeedback("map.bounty.board.feedback.changed");
                 Refresh();
                 return;
             }
@@ -666,7 +686,7 @@ namespace Rpg.Runtime
                 if (IsClaimable(facade.BountyAndSupply, bounty, summary) !=
                     _displayedClaimIds.Contains(bounty.Id))
                 {
-                    _feedbackText.text = RpgUiLocalization.Get("map.bounty.board.feedback.changed", RpgUiLocalization.Chinese);
+                    SetFeedback("map.bounty.board.feedback.changed");
                     Refresh();
                     return;
                 }
@@ -681,12 +701,12 @@ namespace Rpg.Runtime
                     totalSilver += claimed[i].SaltSilverReward;
                 }
 
-                _feedbackText.text = string.Format(RpgUiLocalization.Get("map.bounty.board.feedback.claimed", RpgUiLocalization.Chinese), claimed.Count, totalSilver);
+                SetFeedback("map.bounty.board.feedback.claimed", claimed.Count, totalSilver);
                 _bootstrapper.StatusHud.SyncFromDriver(_bootstrapper.Driver);
             }
             else
             {
-                _feedbackText.text = RpgUiLocalization.Get("map.bounty.board.feedback.none", RpgUiLocalization.Chinese);
+                SetFeedback("map.bounty.board.feedback.none");
             }
 
             Refresh();
