@@ -151,7 +151,7 @@ namespace Rpg.Runtime
             _autoProvisionButton = CreateActionButton(
                 modal.transform, "AutoProvisionItineraryButton",
                 new Vector2(0.04f, 0.05f), new Vector2(0.38f, 0.13f),
-                Zh("map.itinerary.panel.button.provision"), _font,
+                RpgUiLocalization.Get("map.itinerary.panel.button.provision"), _font,
                 HandleAutoProvisionClicked);
             _autoProvisionButtonLabel = _autoProvisionButton.GetComponentInChildren<Text>();
 
@@ -192,7 +192,14 @@ namespace Rpg.Runtime
                 RpgUiLocalization.Get("map.itinerary.panel.button.depart");
             _closeButton.GetComponentInChildren<Text>(true).text =
                 RpgUiLocalization.Get("map.itinerary.panel.button.close");
+            // Use the quote already displayed, not a newly computed price.
+            if (_autoProvisionButtonLabel != null && _autoProvisionButton.interactable)
+                _autoProvisionButtonLabel.text = CurrentProvisioningCostCaption();
         }
+
+        private string CurrentProvisioningCostCaption() =>
+            string.Format(RpgUiLocalization.Get("map.itinerary.panel.button.provision_cost"),
+                _lastProvisioningPlan.TotalRequiredSaltSilver);
 
         public bool Show(RpgWorldMapId? destination = null, float elapsedSeconds = 0f)
         {
@@ -469,7 +476,7 @@ namespace Rpg.Runtime
             if (_autoProvisionButtonLabel != null)
             {
                 _autoProvisionButtonLabel.text = needsProvisioning
-                    ? string.Format(Zh("map.itinerary.panel.button.provision_cost"), _lastProvisioningPlan.TotalRequiredSaltSilver)
+                    ? CurrentProvisioningCostCaption()
                     : RpgMapCampProvisioningService.FormatPlanBreakdownZh(_lastProvisioningPlan);
             }
 
