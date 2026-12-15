@@ -63,6 +63,67 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void ChangingLanguageUpdatesTrackAndNoLeadWithoutChangingTheLiveRumorTargets()
+        {
+            string previous = RpgUiLocalization.Language;
+            var root = new GameObject("Rumor row action locale regression");
+            try
+            {
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                using var boot = new RpgMapSceneBootstrapper(initialMapId: RpgWorldMapId.EchoWell,
+                    overrideTileSlices: new Sprite[] { null });
+                using var panel = new RpgMapFieldRumorAndLoreHudPanel(root.transform, boot);
+                var facade = boot.Driver.Facade;
+                var npcs = RpgMapLivingWorldCatalog.GetFieldNpcs(RpgWorldMapId.EchoWell);
+                var heard = npcs[0];
+                var unheard = npcs[1];
+                var tracker = facade.Session.Host.Tracker;
+                Assert.That(facade.ActivityDirector.LivingWorld.TryTalkToNearbyNpc(
+                    new Vector2(heard.Tile.x + 0.5f, heard.Tile.y + 0.5f), 4f,
+                    out _, out _, out _), Is.True);
+                Assert.That(panel.Show(RpgMapRumorLoreTab.FieldRumors), Is.True);
+                panel.ApplyLayoutForViewportAspect(320f / 568f);
+                var canvas = root.transform.Find("MapFieldRumorAndLoreHudPanel").GetComponent<Canvas>();
+                var rows = canvas.transform.Find("RumorLoreModalBox/RumorLoreRows");
+                Button Find(string id) => rows.Find("RumorRow_" + id + "/TrackButton").GetComponent<Button>();
+                var track = Find(heard.Id);
+                var disabled = Find(unheard.Id);
+                var trackCaption = track.GetComponentInChildren<Text>(true);
+                var disabledCaption = disabled.GetComponentInChildren<Text>(true);
+                Assert.That(trackCaption.text, Is.EqualTo("追踪地标"));
+                Assert.That(disabledCaption.text, Is.EqualTo("未获取"));
+                RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "map-rumor-track-actions-320x568-zh", 320, 568);
+
+                string trackedBefore = tracker.TrackedMarkerId;
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                Assert.That(Find(heard.Id), Is.SameAs(track));
+                Assert.That(Find(unheard.Id), Is.SameAs(disabled));
+                Assert.That(panel.ActiveTab, Is.EqualTo(RpgMapRumorLoreTab.FieldRumors));
+                Assert.That(panel.HeardRumorCount, Is.EqualTo(1));
+                Assert.That(trackCaption.text, Is.EqualTo("Track landmark"));
+                Assert.That(disabledCaption.text, Is.EqualTo("No lead"));
+                Assert.That(track.IsInteractable(), Is.True);
+                Assert.That(disabled.IsInteractable(), Is.False);
+                Assert.That(tracker.TrackedMarkerId, Is.EqualTo(trackedBefore));
+                disabled.onClick.Invoke();
+                Assert.That(tracker.TrackedMarkerId, Is.EqualTo(trackedBefore));
+                RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "map-rumor-track-actions-320x568-en", 320, 568);
+
+                track.onClick.Invoke();
+                Assert.That(tracker.TrackedMarkerId, Is.EqualTo(heard.RumorTargetMarkerId));
+                Assert.That(panel.TrySelectTab(RpgMapRumorLoreTab.StorySpots), Is.True);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                Assert.That(panel.ActiveTab, Is.EqualTo(RpgMapRumorLoreTab.StorySpots));
+                Assert.That(tracker.TrackedMarkerId, Is.EqualTo(heard.RumorTargetMarkerId));
+            }
+            finally
+            {
+                RpgUiLocalization.SetLanguage(previous);
+                Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
         public void AllFourRegions_RumorAndLoreUseBundledChineseFontForDiscoveredAndUnknownEntries()
         {
             Font font = Resources.Load<Font>("Fonts/RpgCjk");

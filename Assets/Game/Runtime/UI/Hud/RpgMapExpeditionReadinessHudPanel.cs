@@ -156,7 +156,7 @@ namespace Rpg.Runtime
             _refreshButton = CreateActionButton(
                 modal.transform, "RefreshReadinessButton",
                 new Vector2(0.49f, 0.05f), new Vector2(0.72f, 0.13f),
-                Copy("map.expedition.readiness.refresh_button"), _font,
+                RpgUiLocalization.Get("map.expedition.readiness.refresh_button"), _font,
                 () =>
                 {
                     if (!CanClick(_refreshButton))
@@ -170,7 +170,7 @@ namespace Rpg.Runtime
             _closeButton = CreateActionButton(
                 modal.transform, "CloseReadinessButton",
                 new Vector2(0.75f, 0.05f), new Vector2(0.96f, 0.13f),
-                Copy("map.expedition.readiness.close_button"), _font,
+                RpgUiLocalization.Get("map.expedition.readiness.close_button"), _font,
                 () =>
                 {
                     if (!CanClick(_closeButton))
@@ -181,10 +181,31 @@ namespace Rpg.Runtime
                     Hide();
                 });
 
+            RpgUiLocalization.Changed += RefreshActionButtonCopy;
             _visible = false;
             _rootObject.SetActive(false);
             ApplyLayoutForViewportAspect(ResolveCurrentViewportAspect());
             Refresh(0f);
+        }
+
+        private void RefreshActionButtonCopy()
+        {
+            if (IsDisposed)
+                return;
+
+            if (_refreshButton != null)
+            {
+                var label = _refreshButton.GetComponentInChildren<Text>(true);
+                if (label != null)
+                    label.text = RpgUiLocalization.Get("map.expedition.readiness.refresh_button");
+            }
+
+            if (_closeButton != null)
+            {
+                var label = _closeButton.GetComponentInChildren<Text>(true);
+                if (label != null)
+                    label.text = RpgUiLocalization.Get("map.expedition.readiness.close_button");
+            }
         }
 
         public void ApplyLayoutForViewportAspect(float viewportAspect)
@@ -438,6 +459,7 @@ namespace Rpg.Runtime
             }
 
             _disposed = true;
+            RpgUiLocalization.Changed -= RefreshActionButtonCopy;
             _visible = false;
             ClearRows();
             RpgPresentationMath.DestroySafe(_rootObject);
