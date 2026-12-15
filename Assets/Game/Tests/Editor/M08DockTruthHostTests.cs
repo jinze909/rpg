@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using NUnit.Framework;
 using Rpg.Runtime;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace Rpg.Tests.Editor
 {
@@ -651,6 +652,74 @@ namespace Rpg.Tests.Editor
             {
                 host?.Dispose();
                 UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
+        public void FinishedDockTruthControlsStayVisibleAcrossLanguageAndAspectChanges()
+        {
+            var root = new GameObject("M08 dock truth choice persistence");
+            var values = new Dictionary<string, int>();
+            SeedConfirmedWorkshop(values);
+            Func<string, int> read = Reader(values);
+            Action<string, int> write = (key, value) => values[key] = value;
+            string previousLanguage = RpgUiLocalization.Language;
+            M08DockTruthHost host = null;
+            try
+            {
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                host = new M08DockTruthHost(root.transform, () => true, read, write);
+                Assert.That(host.TryOpen(), Is.True);
+                var view = host.ActiveView;
+                Assert.That(view.Pager, Is.Not.Null);
+
+                view.Pager.FinishAll();
+                AssertControlVisible(view.HearButton);
+
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                view.LayoutForViewportAspect(320f / 800f);
+                Assert.That(view.Pager.IsReading, Is.False);
+                AssertControlVisible(view.HearButton);
+
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                view.LayoutForViewportAspect(16f / 9f);
+                Assert.That(view.Pager.IsReading, Is.False);
+                AssertControlVisible(view.HearButton);
+
+                // Advancing to AwaitingResponse resets paging to page 0.
+                view.HearButton.onClick.Invoke();
+                Assert.That(view.Session.Stage, Is.EqualTo(M08DockTruthStage.AwaitingResponse));
+                Assert.That(view.Pager.PageIndex, Is.Zero);
+                view.Pager.FinishAll();
+                AssertControlVisible(view.FirstResponseButton);
+                AssertControlVisible(view.SecondResponseButton);
+                AssertControlVisible(view.ThirdResponseButton);
+
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                view.LayoutForViewportAspect(320f / 800f);
+                Assert.That(view.Pager.IsReading, Is.False);
+                AssertControlVisible(view.FirstResponseButton);
+                AssertControlVisible(view.SecondResponseButton);
+                AssertControlVisible(view.ThirdResponseButton);
+            }
+            finally
+            {
+                host?.Dispose();
+                RpgUiLocalization.SetLanguage(previousLanguage);
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        private static void AssertControlVisible(Button button)
+        {
+            Assert.That(button.gameObject.activeSelf, Is.True);
+            Assert.That(button.IsInteractable(), Is.True);
+            var group = button.GetComponent<CanvasGroup>();
+            if (group != null)
+            {
+                Assert.That(group.alpha, Is.EqualTo(1f));
+                Assert.That(group.interactable, Is.True);
+                Assert.That(group.blocksRaycasts, Is.True);
             }
         }
     }
