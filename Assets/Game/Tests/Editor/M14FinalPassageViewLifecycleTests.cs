@@ -240,7 +240,8 @@ namespace Rpg.Tests.Editor
                     AssertPortraitDecisions(view, view.SettleAyuanInjuredButton, view.SettleAyuanLostButton);
                     Assert.That(view.Panel.Find("M14 final passage choice 2").gameObject.activeSelf, Is.False);
                     RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "m14-320x800-ayuan-" + locale, 320, 800);
-                    Assert.That(writes, Is.Zero, "Changing aspect or reading pages must not submit a choice.");
+                    AssertOptionalConsequencesFitShortPortrait(view, canvas, locale, chinese);
+                    Assert.That(writes, Is.Zero, "Changing aspect, a display preference, or reading pages must not submit a choice.");
 
                     view.LayoutForViewportAspect(16f / 9f);
                     var first = (RectTransform)view.SettleAyuanInjuredButton.transform;
@@ -261,6 +262,41 @@ namespace Rpg.Tests.Editor
             {
                 RpgUiLocalization.SetLanguage(language);
                 UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        private static void AssertOptionalConsequencesFitShortPortrait(M14FinalPassageView view,
+            Canvas canvas, string locale, bool chinese)
+        {
+            string key = RpgChoiceConsequences.PreferenceKey;
+            bool hadKey = PlayerPrefs.HasKey(key);
+            int oldValue = PlayerPrefs.GetInt(key, 0);
+            try
+            {
+                // Use the test's live preference without flushing unrelated player settings.
+                PlayerPrefs.SetInt(key, 1);
+                RpgUiLocalization.RefreshDisplayedText();
+                view.LayoutForViewportAspect(320f / 568f);
+                view.Pager.FinishAll();
+                Assert.That(view.SettleAyuanInjuredButton.GetComponentInChildren<Text>().text,
+                    Does.Contain(chinese ? "重伤" : "badly hurt"));
+                Assert.That(view.SettleAyuanLostButton.GetComponentInChildren<Text>().text,
+                    Does.Contain(chinese ? "他回不来" : "he's lost"));
+                AssertPortraitDecisions(view, view.SettleAyuanInjuredButton, view.SettleAyuanLostButton);
+                if (SystemInfo.graphicsDeviceType != UnityEngine.Rendering.GraphicsDeviceType.Null)
+                {
+                    CheckPortraitPassageEdges(canvas, canvas.gameObject, view.SettleAyuanInjuredButton,
+                        height: 568, readingControl: false);
+                    CheckPortraitPassageEdges(canvas, canvas.gameObject, view.SettleAyuanLostButton,
+                        height: 568, readingControl: false);
+                }
+                RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "m14-320x568-ayuan-outcomes-" + locale, 320, 568);
+            }
+            finally
+            {
+                if (hadKey) PlayerPrefs.SetInt(key, oldValue);
+                else PlayerPrefs.DeleteKey(key);
+                RpgUiLocalization.RefreshDisplayedText();
             }
         }
 
@@ -390,8 +426,12 @@ namespace Rpg.Tests.Editor
         }
 
         private static void ClickPortraitPassageNextEdge(Canvas canvas, GameObject root, Button next)
+            => CheckPortraitPassageEdges(canvas, root, next);
+
+        private static void CheckPortraitPassageEdges(Canvas canvas, GameObject root, Button next,
+            int height = 800, bool readingControl = true)
         {
-            const int width = 320, height = 800;
+            const int width = 320;
             var cameraObject = new GameObject("M14 Next raycast probe", typeof(Camera));
             var camera = cameraObject.GetComponent<Camera>();
             var target = RenderTexture.GetTemporary(width, height, 0);
@@ -415,6 +455,8 @@ namespace Rpg.Tests.Editor
                 scaler.enabled = false;
                 canvas.scaleFactor = Mathf.Min(width / scaler.referenceResolution.x, height / scaler.referenceResolution.y);
                 Canvas.ForceUpdateCanvases();
+                if (!readingControl)
+                    camera.Render(); // Populate native canvas renderer depth before checking button edges.
                 var corners = new Vector3[4];
                 ((RectTransform)next.transform).GetWorldCorners(corners);
                 Vector2 low = RectTransformUtility.WorldToScreenPoint(camera, corners[0]);
@@ -424,17 +466,20 @@ namespace Rpg.Tests.Editor
                 Assert.That(caption.fontSize * canvas.scaleFactor, Is.GreaterThanOrEqualTo(9.99f));
                 Assert.That(caption.preferredWidth, Is.LessThanOrEqualTo(caption.rectTransform.rect.width + 0.5f));
                 Assert.That(caption.preferredHeight, Is.LessThanOrEqualTo(caption.rectTransform.rect.height + 0.5f));
-                string actualCaption = caption.text;
-                try
+                if (readingControl)
                 {
-                    caption.text = "▼ 12/12";
-                    Assert.That(caption.preferredWidth, Is.LessThanOrEqualTo(caption.rectTransform.rect.width + 0.5f),
-                        "The full two-digit counter must fit on one line without reducing its type.");
-                    Assert.That(caption.preferredHeight, Is.LessThanOrEqualTo(caption.rectTransform.rect.height + 0.5f));
-                }
-                finally
-                {
-                    caption.text = actualCaption;
+                    string actualCaption = caption.text;
+                    try
+                    {
+                        caption.text = "▼ 12/12";
+                        Assert.That(caption.preferredWidth, Is.LessThanOrEqualTo(caption.rectTransform.rect.width + 0.5f),
+                            "The full two-digit counter must fit on one line without reducing its type.");
+                        Assert.That(caption.preferredHeight, Is.LessThanOrEqualTo(caption.rectTransform.rect.height + 0.5f));
+                    }
+                    finally
+                    {
+                        caption.text = actualCaption;
+                    }
                 }
                 Assert.That(low.x >= 0f && high.x <= width && low.y >= 0f && high.y <= height, Is.True);
                 var probe = new PointerEventData(events) { button = PointerEventData.InputButton.Left };
@@ -448,7 +493,8 @@ namespace Rpg.Tests.Editor
                     Assert.That(ExecuteEvents.GetEventHandler<IPointerClickHandler>(hits[0].gameObject),
                         Is.SameAs(next.gameObject));
                 }
-                Assert.That(ExecuteEvents.Execute(next.gameObject, probe, ExecuteEvents.pointerClickHandler), Is.True);
+                if (readingControl)
+                    Assert.That(ExecuteEvents.Execute(next.gameObject, probe, ExecuteEvents.pointerClickHandler), Is.True);
             }
             finally
             {
