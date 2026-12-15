@@ -36,6 +36,46 @@ namespace Rpg.Runtime
         private string narrationCopyKey;
         private string narrationArgumentKey;
         private string localizedNarrationPlate;
+        private string lastPagerNarrationKey;
+        private string completedNarrationKey;
+        private bool restoringFinishedPager;
+
+        private string CurrentNarrationKey() =>
+            $"{phase}:{narrationCopyKey}:{narrationArgumentKey}";
+
+        private void SyncPagerPreservingFinishedState(bool preserveFinishedPager)
+        {
+            if (pager == null)
+                return;
+            string passageKey = CurrentNarrationKey();
+            bool samePassage = string.Equals(lastPagerNarrationKey, passageKey, StringComparison.Ordinal);
+            if (!samePassage)
+                completedNarrationKey = null;
+            bool finishedCurrentPassage =
+                samePassage &&
+                (string.Equals(completedNarrationKey, passageKey, StringComparison.Ordinal) ||
+                 (!pager.IsReading && pager.PageIndex > 0));
+            if (finishedCurrentPassage)
+                completedNarrationKey = passageKey;
+            bool restoreFinishedPager =
+                samePassage &&
+                (preserveFinishedPager || finishedCurrentPassage);
+            pager.Sync();
+            if (restoreFinishedPager)
+            {
+                restoringFinishedPager = true;
+                try
+                {
+                    pager.FinishAll();
+                    pager.RevealPage();
+                }
+                finally
+                {
+                    restoringFinishedPager = false;
+                }
+            }
+            lastPagerNarrationKey = passageKey;
+        }
 
         // Keep the authored beat, not its last translation. Refreshing it
         // must never choose a reply, play a sound or write story progress.
@@ -43,6 +83,8 @@ namespace Rpg.Runtime
         {
             narrationCopyKey = key;
             narrationArgumentKey = argumentKey;
+            completedNarrationKey = null;
+            lastPagerNarrationKey = null;
             ApplyNarrationLanguage();
         }
 
@@ -50,6 +92,14 @@ namespace Rpg.Runtime
         {
             if (narration == null || narrationCopyKey == null)
                 return;
+            string passageKey = CurrentNarrationKey();
+            bool sameRenderedPassage = lastPagerNarrationKey != null &&
+                string.Equals(lastPagerNarrationKey, passageKey, StringComparison.Ordinal);
+            bool wasFinishedBeforeLanguage = sameRenderedPassage &&
+                pager != null &&
+                !pager.IsReading &&
+                (string.Equals(completedNarrationKey, passageKey, StringComparison.Ordinal) ||
+                 pager.PageIndex > 0);
             // The pager recognizes a changed scene label and keeps the
             // explicit speaker for the current page. Do this once per locale.
             string plateCopy = Copy("s00.speaker_plate");
@@ -61,6 +111,7 @@ namespace Rpg.Runtime
             narration.text = narrationArgumentKey == null
                 ? Copy(narrationCopyKey)
                 : CopyFormat(narrationCopyKey, Copy(narrationArgumentKey));
+            SyncPagerPreservingFinishedState(preserveFinishedPager: wasFinishedBeforeLanguage);
         }
 
         private void RefreshStageLanguage()
@@ -81,7 +132,10 @@ namespace Rpg.Runtime
             // focus. Keep it untouched while the pause menu owns controls;
             // ResumeRepair refreshes the same beat once that menu closes.
             if (repairPause == null)
+            {
+                RefreshOpenChoiceLanguage();
                 ApplyNarrationLanguage();
+            }
         }
 
         private static bool Chinese => RpgUiLocalization.Language == RpgUiLocalization.Chinese;
