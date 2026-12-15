@@ -768,6 +768,16 @@ namespace Rpg.Tests.Editor
                 Assert.That(stage.Phase, Is.Zero,
                     "The replay skip is available before the player starts the roll call.");
 
+                CapturePhoneRollCallAnswers(stage, "en");
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                yield return null;
+                Assert.That(stage.Pager.IsReading, Is.False);
+                CapturePhoneRollCallAnswers(stage, "zh");
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                yield return null;
+                Assert.That(stage.Pager.IsReading, Is.False);
+                Assert.That(stage.Phase, Is.Zero);
+
                 skip.onClick.Invoke();
                 Assert.That(stage.ThirdBellStarted, Is.True);
                 Assert.That(entry.MemorialSquareOpen, Is.True,
@@ -3344,6 +3354,15 @@ namespace Rpg.Tests.Editor
                 RpgFrameCapture.CaptureWhitewaterAt(stage,
                     "s00-replay-corner-controls-" + language + "-" + shape.Name, shape.Width, shape.Height);
             }
+
+            stage.LayoutForAspect(0f);
+        }
+
+        private static void CapturePhoneRollCallAnswers(WhitewaterPrelude stage, string language)
+        {
+            bool chinese = language == "zh";
+            var canvas = (RectTransform)stage.transform.Find("S00 Whitewater playable canvas");
+            Assert.That(canvas, Is.Not.Null);
 
             // Read the roll call through to its answers on a phone: the
             // body, the nameplate, the hint and the three answers all at
