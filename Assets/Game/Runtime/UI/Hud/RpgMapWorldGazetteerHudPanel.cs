@@ -304,7 +304,10 @@ namespace Rpg.Runtime
             SetNavigationCaption(_closeButtonLabel, "map.gazetteer.close_button");
             RefreshScopeAndRouteCaptions();
             if (_activeTab == RpgMapGazetteerHudTab.SearchResults)
+            {
                 RefreshSearchPageCaption();
+                RefreshSearchStatusCaption();
+            }
         }
 
         private void RefreshSearchPageCaption()
@@ -313,6 +316,23 @@ namespace Rpg.Runtime
             // resubmit the keyword, rebuild rows or move the current page.
             _pageLabel.text = string.Format(RpgUiLocalization.Get("map.gazetteer.page_label"),
                 _searchPage + 1, SearchPageCount);
+        }
+
+        private void RefreshSearchStatusCaption()
+        {
+            if (string.IsNullOrWhiteSpace(_searchQuery))
+            {
+                string scopeKey = _filterActiveMapOnly
+                    ? "map.gazetteer.scope.active" : "map.gazetteer.scope.all";
+                _statusText.text = string.Format(RpgUiLocalization.Get("map.gazetteer.search_prompt"),
+                    RpgUiLocalization.Get(scopeKey));
+                return;
+            }
+
+            string hitsKey = _filterActiveMapOnly
+                ? "map.gazetteer.search_hits.active" : "map.gazetteer.search_hits.all";
+            _statusText.text = string.Format(RpgUiLocalization.Get(hitsKey),
+                _searchQuery.Trim(), _lastSearchHitCount);
         }
 
         private void RefreshScopeAndRouteCaptions()
@@ -602,18 +622,7 @@ namespace Rpg.Runtime
                     RpgMapWorldGazetteerService.SearchGazetteer(_searchQuery, read, scopeFilter);
                 _lastSearchHitCount = hits.Count;
 
-                if (string.IsNullOrWhiteSpace(_searchQuery))
-                {
-                    _statusText.text = string.Format(Copy("map.gazetteer.search_prompt"),
-                        Copy(_filterActiveMapOnly ? "map.gazetteer.scope.active" : "map.gazetteer.scope.all"));
-                }
-                else
-                {
-                    _statusText.text = string.Format(Copy(_filterActiveMapOnly
-                            ? "map.gazetteer.search_hits.active"
-                            : "map.gazetteer.search_hits.all"),
-                        _searchQuery.Trim(), hits.Count);
-                }
+                RefreshSearchStatusCaption();
 
                 int pageSize = SearchPageSize;
                 int pageCount = SearchPageCount;
