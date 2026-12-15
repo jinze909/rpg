@@ -113,7 +113,7 @@ namespace Rpg.Runtime
             _activeMapTabButton = CreateActionButton(
                 modal.transform, "Tab_ActiveMap",
                 new Vector2(0.04f, 0.80f), new Vector2(0.49f, 0.88f),
-                RpgUiLocalization.Get("map.bounty.board.tab.active_map", RpgUiLocalization.Chinese), _font,
+                RpgUiLocalization.Get("map.bounty.board.tab.active_map"), _font,
                 () =>
                 {
                     if (!CanClick(_activeMapTabButton))
@@ -129,7 +129,7 @@ namespace Rpg.Runtime
             _allRegionsTabButton = CreateActionButton(
                 modal.transform, "Tab_AllRegions",
                 new Vector2(0.51f, 0.80f), new Vector2(0.96f, 0.88f),
-                RpgUiLocalization.Get("map.bounty.board.tab.all_regions", RpgUiLocalization.Chinese), _font,
+                RpgUiLocalization.Get("map.bounty.board.tab.all_regions"), _font,
                 () =>
                 {
                     if (!CanClick(_allRegionsTabButton))
@@ -162,14 +162,14 @@ namespace Rpg.Runtime
             _claimButton = CreateActionButton(
                 modal.transform, "ClaimEligibleBountiesButton",
                 new Vector2(0.04f, 0.05f), new Vector2(0.58f, 0.13f),
-                RpgUiLocalization.Get("map.bounty.board.claim", RpgUiLocalization.Chinese), _font,
+                RpgUiLocalization.Get("map.bounty.board.claim"), _font,
                 HandleClaimClicked);
             _claimButtonLabel = _claimButton.GetComponentInChildren<Text>();
 
             _closeButton = CreateActionButton(
                 modal.transform, "CloseBountyBoardButton",
                 new Vector2(0.62f, 0.05f), new Vector2(0.96f, 0.13f),
-                RpgUiLocalization.Get("map.bounty.board.close", RpgUiLocalization.Chinese), _font,
+                RpgUiLocalization.Get("map.bounty.board.close"), _font,
                 () =>
                 {
                     if (!CanClick(_closeButton))
@@ -185,6 +185,7 @@ namespace Rpg.Runtime
             _rootObject.SetActive(false);
             ApplyLayoutForViewportAspect(ResolveCurrentViewportAspect());
             Refresh();
+            RpgUiLocalization.Changed += RefreshLocalizedControls;
         }
 
         public void ApplyLayoutForViewportAspect(float viewportAspect)
@@ -398,12 +399,7 @@ namespace Rpg.Runtime
             UpdateTabHighlight();
             _claimButton.interactable = _claimableCount > 0;
             SetButtonColor(_claimButton, _claimableCount > 0);
-            if (_claimButtonLabel != null)
-            {
-                _claimButtonLabel.text = _claimableCount > 0
-                    ? string.Format(RpgUiLocalization.Get("map.bounty.board.claim_amount", RpgUiLocalization.Chinese), _activeMapSummary.ClaimableSaltSilver)
-                    : RpgUiLocalization.Get("map.bounty.board.claim", RpgUiLocalization.Chinese);
-            }
+            RefreshLocalizedControls();
 
             int expectedRowCount = _activeScope == RpgMapBountyBoardScope.ActiveMap
                 ? RpgMapBountyAndSupplyCatalog.GetBounties(activeMapId).Count
@@ -482,6 +478,39 @@ namespace Rpg.Runtime
             }
         }
 
+        private void RefreshLocalizedControls()
+        {
+            if (IsDisposed)
+            {
+                return;
+            }
+
+            // Authored bounty titles, descriptions and feedback remain in Chinese;
+            // keep the scope tabs and bottom action buttons synced to the active UI locale
+            // without rebuilding rows or resetting the active scope.
+            if (_activeMapTabLabel != null)
+            {
+                _activeMapTabLabel.text = RpgUiLocalization.Get("map.bounty.board.tab.active_map");
+            }
+
+            if (_allRegionsTabLabel != null)
+            {
+                _allRegionsTabLabel.text = RpgUiLocalization.Get("map.bounty.board.tab.all_regions");
+            }
+
+            if (_claimButtonLabel != null)
+            {
+                _claimButtonLabel.text = _claimableCount > 0
+                    ? string.Format(RpgUiLocalization.Get("map.bounty.board.claim_amount"), _activeMapSummary.ClaimableSaltSilver)
+                    : RpgUiLocalization.Get("map.bounty.board.claim");
+            }
+
+            if (_closeButtonLabel != null)
+            {
+                _closeButtonLabel.text = RpgUiLocalization.Get("map.bounty.board.close");
+            }
+        }
+
         public void Dispose()
         {
             if (_disposed)
@@ -489,6 +518,7 @@ namespace Rpg.Runtime
                 return;
             }
 
+            RpgUiLocalization.Changed -= RefreshLocalizedControls;
             _disposed = true;
             _visible = false;
             ClearRows();
