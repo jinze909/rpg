@@ -278,12 +278,12 @@ namespace Rpg.Tests.Editor
         public void S00FinishedRollCallChoicesStayOpenAcrossLanguageAndAspectChanges()
         {
             string previousLanguage = RpgUiLocalization.Language;
-            float previousTypingSpeed = RpgDialoguePager.TypingSpeed;
+            float previousTypingSpeed = RpgDialoguePager.CharactersPerSecond;
             var root = new GameObject("S00 choice persistence test");
             try
             {
                 RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
-                RpgDialoguePager.TypingSpeed = 0f;
+                RpgDialoguePager.CharactersPerSecond = 0f;
                 var stage = root.AddComponent<WhitewaterPrelude>();
                 stage.Begin(null);
                 stage.LayoutForAspect(16f / 9f);
@@ -338,7 +338,7 @@ namespace Rpg.Tests.Editor
             }
             finally
             {
-                RpgDialoguePager.TypingSpeed = previousTypingSpeed;
+                RpgDialoguePager.CharactersPerSecond = previousTypingSpeed;
                 RpgUiLocalization.SetLanguage(previousLanguage);
                 Object.DestroyImmediate(root);
             }
