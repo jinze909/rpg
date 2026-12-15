@@ -263,7 +263,7 @@ namespace Rpg.Runtime
         private readonly List<Selectable> heldChoices = new List<Selectable>();
         private const float HeldTypingAlpha = 0.4f;
         private const float ChoiceFadeSeconds = 0.2f;
-        private float choicesReadyAt = -1f;
+        private float choicesReadyAt = float.NaN;
 
         /// <summary>
         /// Keep these choices back until the reader reaches the last page
@@ -291,16 +291,16 @@ namespace Rpg.Runtime
             if (reading && HasMorePages)
             {
                 alpha = 0f;
-                choicesReadyAt = -1f;
+                choicesReadyAt = float.NaN;
             }
             else if (reading && !revealedAll)
             {
                 alpha = HeldTypingAlpha;
-                choicesReadyAt = -1f;
+                choicesReadyAt = float.NaN;
             }
             else
             {
-                if (choicesReadyAt < 0f)
+                if (float.IsNaN(choicesReadyAt))
                     choicesReadyAt = Time.unscaledTime;
                 alpha = Mathf.Lerp(HeldTypingAlpha, 1f,
                     Mathf.Clamp01((Time.unscaledTime - choicesReadyAt) / ChoiceFadeSeconds));
@@ -391,7 +391,7 @@ namespace Rpg.Runtime
             Sync();
             revealedAll = true;
             // Choices waiting on this page come in fully at once.
-            choicesReadyAt = Time.unscaledTime - ChoiceFadeSeconds;
+            choicesReadyAt = Time.unscaledTime - ChoiceFadeSeconds - 1f;
             Render();
         }
 
