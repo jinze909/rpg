@@ -45,6 +45,7 @@ namespace Rpg.Runtime
         private readonly Font _font;
         private readonly List<GameObject> _spawnedRows = new List<GameObject>();
         private readonly Dictionary<string, Button> _buyButtons = new Dictionary<string, Button>(StringComparer.Ordinal);
+        private readonly Dictionary<Text, string> _supplyActionCaptionKeys = new Dictionary<Text, string>();
         private Button _claimBountiesButton;
         private RpgCampMerchantTab _currentTab = RpgCampMerchantTab.Supplies;
         private bool _isNarrowPortraitLayout;
@@ -136,10 +137,10 @@ namespace Rpg.Runtime
             _rootObject.SetActive(false);
             ApplyLayoutForViewportAspect(ResolveCurrentViewportAspect());
             Refresh();
-            RpgUiLocalization.Changed += LocalizeTabs;
+            RpgUiLocalization.Changed += LocalizeActions;
         }
 
-        private void LocalizeTabs()
+        private void LocalizeActions()
         {
             if (IsDisposed || _bootstrapper.IsDisposed)
                 return;
@@ -149,6 +150,11 @@ namespace Rpg.Runtime
                 RpgUiLocalization.Get("map.camp.merchant.tab.supplies");
             _bountiesTabButton.GetComponentInChildren<Text>(true).text =
                 RpgUiLocalization.Get("map.camp.merchant.tab.bounties");
+            foreach (var entry in _supplyActionCaptionKeys)
+            {
+                if (entry.Key != null)
+                    entry.Key.text = RpgUiLocalization.Get(entry.Value);
+            }
         }
 
         public void ApplyLayoutForViewportAspect(float viewportAspect)
@@ -329,8 +335,8 @@ namespace Rpg.Runtime
 
                 string label = string.Format(RpgUiLocalization.Get("map.camp.merchant.supply_row", RpgUiLocalization.Chinese),
                     item.DisplayNameZh, item.EffectSummaryZh, discountedCost, remaining);
-                string btnLabel = remaining <= 0 ? RpgUiLocalization.Get("map.camp.merchant.sold_out", RpgUiLocalization.Chinese)
-                    : (canBuy ? RpgUiLocalization.Get("map.camp.merchant.buy_one", RpgUiLocalization.Chinese) : RpgUiLocalization.Get("map.camp.merchant.short_of_silver", RpgUiLocalization.Chinese));
+                string actionCaptionKey = remaining <= 0 ? "map.camp.merchant.sold_out"
+                    : (canBuy ? "map.camp.merchant.buy_one" : "map.camp.merchant.short_of_silver");
 
                 string capturedId = item.Id;
                 string capturedName = item.DisplayNameZh;
@@ -340,11 +346,12 @@ namespace Rpg.Runtime
                     rowHeight,
                     spacing,
                     label,
-                    btnLabel,
+                    RpgUiLocalization.Get(actionCaptionKey),
                     canBuy,
                     () => HandleBuySupplyClicked(capturedId, capturedName, mapId, discountedCost));
 
                 _buyButtons[item.Id] = btn;
+                _supplyActionCaptionKeys.Add(btn.GetComponentInChildren<Text>(true), actionCaptionKey);
             }
         }
 
@@ -528,6 +535,7 @@ namespace Rpg.Runtime
         private void ClearRows()
         {
             _buyButtons.Clear();
+            _supplyActionCaptionKeys.Clear();
             _claimBountiesButton = null;
             for (int i = 0; i < _spawnedRows.Count; i++)
             {
@@ -550,7 +558,7 @@ namespace Rpg.Runtime
             }
 
             _disposed = true;
-            RpgUiLocalization.Changed -= LocalizeTabs;
+            RpgUiLocalization.Changed -= LocalizeActions;
             _visible = false;
             ClearRows();
             RpgPresentationMath.DestroySafe(_rootObject);
