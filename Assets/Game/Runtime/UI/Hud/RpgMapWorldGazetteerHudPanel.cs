@@ -307,9 +307,11 @@ namespace Rpg.Runtime
         {
             SetNavigationCaption(_toggleScopeLabel, _filterActiveMapOnly
                 ? "map.gazetteer.scope_button.active" : "map.gazetteer.scope_button.all");
-            SetNavigationCaption(_toggleRouteLabel, _preferSafestRoute
-                ? "map.gazetteer.route_button.safest" : "map.gazetteer.route_button.fastest");
+            SetNavigationCaption(_toggleRouteLabel, RoutePreferenceCaptionKey);
         }
+
+        private string RoutePreferenceCaptionKey => _preferSafestRoute
+            ? "map.gazetteer.route_button.safest" : "map.gazetteer.route_button.fastest";
 
         private static void SetNavigationCaption(Text label, string key)
         {
@@ -559,7 +561,7 @@ namespace Rpg.Runtime
                 _searchPager.SetActive(false);
                 _statusText.text = string.Format(Copy("map.gazetteer.overview_status"),
                                        facade.Session.Host.Layout.Spec.DisplayNameZh) +
-                                   Copy("map.gazetteer.separator") + routeLabel;
+                                   Copy("map.gazetteer.separator") + Copy(RoutePreferenceCaptionKey);
 
                 for (int i = 0; i < cards.Count; i++)
                 {
