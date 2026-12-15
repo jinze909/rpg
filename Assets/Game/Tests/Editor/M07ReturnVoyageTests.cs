@@ -371,12 +371,11 @@ namespace Rpg.Tests.Editor
             }
         }
 
-        private static void CaptureNextBoatBeat(M07ExtractionNightView view, string filename)
+        private static void CaptureNextBoatBeat(M07ExtractionNightView view, string filename, int height = 800)
         {
             var canvas = view.Body.GetComponentInParent<Canvas>();
             Assert.That(canvas, Is.Not.Null);
             const int width = 320;
-            const int height = 800;
             view.LayoutForViewportAspect((float)width / height);
             Canvas.ForceUpdateCanvases();
             for (int i = 0; i < 16; i++)
@@ -491,6 +490,12 @@ namespace Rpg.Tests.Editor
                     CaptureNextBoatBeat(view, "m07-liang-result-portrait-" + locale);
                     Assert.That(view.AdvanceButton.IsInteractable(), Is.True);
                     Assert.That(read(M07ExtractionFacts.ConfirmedKey), Is.Zero);
+                    CaptureNextBoatBeat(view, "m07-liang-result-short-portrait-" + locale, height: 568);
+                    Assert.That(view.IsLiangForceResultVisible, Is.True);
+                    Assert.That(view.AdvanceButton.IsInteractable(), Is.True);
+                    Assert.That(read(M07ExtractionFacts.ConfirmedKey), Is.Zero,
+                        "Changing the viewport and reading the consequence must not settle the roll call.");
+                    Assert.That(view.AdvanceButton.GetComponentInChildren<Text>(true).fontSize, Is.EqualTo(36));
                     view.AdvanceButton.onClick.Invoke();
                     Assert.That(session.Stage, Is.EqualTo(M07ExtractionStage.ReturnVoyage));
                     Assert.That(read(M07ExtractionFacts.ConfirmedKey), Is.EqualTo(1));

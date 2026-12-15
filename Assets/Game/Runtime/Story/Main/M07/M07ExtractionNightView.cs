@@ -271,7 +271,7 @@ namespace Rpg.Runtime
             SetRect((RectTransform)advanceButton.transform,
                 portrait ? 0f : 302f, portrait ? -340f : -100f,
                 portrait ? 842f : 222f, portrait ? 72f : 36f);
-            SetType(advanceLabel, portrait ? 28 : 15);
+            LayoutAdvanceType();
 
             LayoutNextCaption();
             LayoutVoyageSea();
@@ -381,6 +381,15 @@ namespace Rpg.Runtime
             label.resizeTextMaxSize = size;
         }
 
+        private void LayoutAdvanceType()
+        {
+            bool liangResult = portraitLayout && showingLiangForceResult &&
+                session.Stage == M07ExtractionStage.DockRollCall;
+            // The one continuation on the consequence screen should be
+            // easy to spot at 320px, without moving its existing hit target.
+            SetType(advanceLabel, !portraitLayout ? 15 : liangResult ? 36 : 28);
+        }
+
         private void LayoutReadingType()
         {
             bool portraitVoyage = portraitLayout &&
@@ -471,6 +480,7 @@ namespace Rpg.Runtime
             if (disposed || restoringFinishedPager || IsDestroyedExternally()) return;
 
             LayoutReadingType();
+            LayoutAdvanceType();
             LayoutNextCaption();
             bool zh = RpgUiLocalization.Language == RpgUiLocalization.Chinese;
             Font font = RpgUiLocalization.ResolveUiTextFont();
