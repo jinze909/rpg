@@ -318,6 +318,8 @@ class TextRules(Repo):
         self.assertEqual(check.check_code_citations(),
                          ["coderefs: docs/x.md:1 cites A.cs:40, past the end of the file",
                           "coderefs: docs/x.md:1 cites missing Gone.cs"])
+        self.write("third_party/lib/SKILL.md", "Upstream cites `Gone.cs`.\n")
+        self.assertEqual(len(check.check_code_citations()), 2)
 
     def test_links_and_cjk_anchors(self):
         self.write("docs/a.md", "## 合入 dev 的方式（2026-12-07）\n## Repeat\n## Repeat\n")

@@ -11383,6 +11383,10 @@ MonoBehaviour:
     m_Key: rc02.jingwan.shack.quiet
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955270180
+    m_Key: map.weather.badge.rest_clock
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

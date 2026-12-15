@@ -49,6 +49,7 @@ namespace Rpg.Runtime
         /// <summary>True when the review plays in the front hall instead of a paper card.</summary>
         private RpgDialoguePager pager;
         private string lastPagerPassageKey;
+        private string completedPassageKey;
         private bool restoringFinishedPager;
 
         /// <summary>On location: reads the scene a page at a time (null on the card).</summary>
@@ -170,7 +171,11 @@ namespace Rpg.Runtime
                 pager = RpgDialoguePager.AttachScene(narrative, heading, null, () =>
                 {
                     if (!disposed && !restoringFinishedPager && !CanvasDestroyed())
+                    {
+                        if (pager != null && !pager.IsReading)
+                            completedPassageKey = CurrentPassageKey();
                         Refresh();
+                    }
                 }, "Han Qiao", "韩峤");
                 // Each spoken line gets its own page, so the nameplate turns
                 // to Han Qiao while he speaks.
@@ -207,11 +212,13 @@ namespace Rpg.Runtime
                 int bodySize = portrait ? OnLocationPortraitTextSize : OnLocationTextSize;
                 if (bodySize == onLocationBodySize)
                     return;
+                string passageKey = CurrentPassageKey();
                 bool sameRenderedPassage = lastPagerPassageKey != null &&
-                    string.Equals(lastPagerPassageKey, CurrentPassageKey(), StringComparison.Ordinal);
+                    string.Equals(lastPagerPassageKey, passageKey, StringComparison.Ordinal);
                 bool wasFinishedBeforeLayout = sameRenderedPassage &&
                     pager != null &&
-                    !pager.IsReading;
+                    (string.Equals(completedPassageKey, passageKey, StringComparison.Ordinal) ||
+                     (!pager.IsReading && pager.PageIndex > 0));
 
                 onLocationBodySize = bodySize;
                 narrative.fontSize = narrative.resizeTextMaxSize = bodySize;
@@ -220,9 +227,7 @@ namespace Rpg.Runtime
                 {
                     if (sameRenderedPassage)
                     {
-                        pager.Sync();
-                        bool preserveFinishedPager = wasFinishedBeforeLayout && !pager.HasMorePages;
-                        SyncPagerPreservingFinishedState(preserveFinishedPager);
+                        SyncPagerPreservingFinishedState(preserveFinishedPager: wasFinishedBeforeLayout);
                     }
                     else
                     {
@@ -314,16 +319,26 @@ namespace Rpg.Runtime
             if (pager == null)
                 return;
             string passageKey = CurrentPassageKey();
+            bool samePassage = string.Equals(lastPagerPassageKey, passageKey, StringComparison.Ordinal);
+            if (!samePassage)
+                completedPassageKey = null;
+            bool finishedCurrentPassage =
+                samePassage &&
+                (string.Equals(completedPassageKey, passageKey, StringComparison.Ordinal) ||
+                 (!pager.IsReading && pager.PageIndex > 0));
+            if (finishedCurrentPassage)
+                completedPassageKey = passageKey;
             bool restoreFinishedPager =
-                string.Equals(lastPagerPassageKey, passageKey, StringComparison.Ordinal) &&
-                (preserveFinishedPager || !pager.IsReading);
+                samePassage &&
+                (preserveFinishedPager || finishedCurrentPassage);
             pager.Sync();
-            if (restoreFinishedPager)
+            if (restoreFinishedPager && pager.IsReading)
             {
                 restoringFinishedPager = true;
                 try
                 {
                     pager.FinishAll();
+                    pager.RevealPage();
                 }
                 finally
                 {

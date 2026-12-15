@@ -32,6 +32,7 @@ namespace Rpg.Runtime
         private RpgDialoguePager pager;
         private Text nextLabel;
         private string lastPagerPassageKey;
+        private string completedPassageKey;
         private bool restoringFinishedPager;
 
         public M06PumpRoomReunionSession Session => session;
@@ -127,7 +128,11 @@ namespace Rpg.Runtime
             pager = RpgDialoguePager.AttachScene(body, heading, null, () =>
             {
                 if (!disposed && !restoringFinishedPager && !CanvasDestroyed())
+                {
+                    if (pager != null && !pager.IsReading)
+                        completedPassageKey = CurrentPassageKey();
                     Refresh();
+                }
             }, "Shen Li", "沈砾", "Xiaoqi", "小七", "Oulin", "欧林", "Uncle Liang", "梁伯",
                 "Yida", "易达", "Miner", "矿工");
             // Each spoken line gets its own page, so the nameplate follows it.
@@ -159,11 +164,13 @@ namespace Rpg.Runtime
             bool portrait = aspect <= 0.60f;
             if (portraitLayout == portrait)
                 return;
+            string passageKey = CurrentPassageKey();
             bool sameRenderedPassage = lastPagerPassageKey != null &&
-                string.Equals(lastPagerPassageKey, CurrentPassageKey(), StringComparison.Ordinal);
+                string.Equals(lastPagerPassageKey, passageKey, StringComparison.Ordinal);
             bool wasFinishedBeforeLayout = sameRenderedPassage &&
                 pager != null &&
-                !pager.IsReading;
+                (string.Equals(completedPassageKey, passageKey, StringComparison.Ordinal) ||
+                 (!pager.IsReading && pager.PageIndex > 0));
             portraitLayout = portrait;
 
             float addedHalf = portrait ? 22f : 0f;
@@ -210,9 +217,7 @@ namespace Rpg.Runtime
             LayoutRescuePlanChoices();
             if (sameRenderedPassage)
             {
-                pager.Sync();
-                bool preserveFinishedPager = wasFinishedBeforeLayout && !pager.HasMorePages;
-                SyncPagerPreservingFinishedState(preserveFinishedPager);
+                SyncPagerPreservingFinishedState(preserveFinishedPager: wasFinishedBeforeLayout);
                 Button target = CurrentFocusTarget();
                 if (target != null)
                     KeepReadingFocus(target);
@@ -267,16 +272,26 @@ namespace Rpg.Runtime
             if (pager == null)
                 return;
             string passageKey = CurrentPassageKey();
+            bool samePassage = string.Equals(lastPagerPassageKey, passageKey, StringComparison.Ordinal);
+            if (!samePassage)
+                completedPassageKey = null;
+            bool finishedCurrentPassage =
+                samePassage &&
+                (string.Equals(completedPassageKey, passageKey, StringComparison.Ordinal) ||
+                 (!pager.IsReading && pager.PageIndex > 0));
+            if (finishedCurrentPassage)
+                completedPassageKey = passageKey;
             bool restoreFinishedPager =
-                string.Equals(lastPagerPassageKey, passageKey, StringComparison.Ordinal) &&
-                (preserveFinishedPager || !pager.IsReading);
+                samePassage &&
+                (preserveFinishedPager || finishedCurrentPassage);
             pager.Sync();
-            if (restoreFinishedPager)
+            if (restoreFinishedPager && pager.IsReading)
             {
                 restoringFinishedPager = true;
                 try
                 {
                     pager.FinishAll();
+                    pager.RevealPage();
                 }
                 finally
                 {

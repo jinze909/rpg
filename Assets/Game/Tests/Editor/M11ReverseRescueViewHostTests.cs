@@ -216,6 +216,8 @@ namespace Rpg.Tests.Editor
                         Assert.That(WithoutLayoutWhitespace(readPages.ToString()), Is.EqualTo(WithoutLayoutWhitespace(fullText)),
                             "Walking through the real Next controls may not omit or repeat story glyphs.");
                         AssertEntryOverlayEdges(canvas, choices, new[] { view.Pager.NextButton }, 568);
+                        foreach (Button button in choices)
+                            AssertEntryChoiceCaptionFits(button);
                         RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "m11-entry-short-final-choices" + suffix, 320, 568);
                         view.LayoutForViewportAspect(320f / 800f);
                         view.Pager.FinishAll();
@@ -225,7 +227,7 @@ namespace Rpg.Tests.Editor
                             var rect = (RectTransform)button.transform;
                             Assert.That(button.IsInteractable(), Is.True);
                             Assert.That(rect.rect.height / 3f, Is.EqualTo(28f).Within(0.1f));
-                            Assert.That(button.GetComponentInChildren<Text>().fontSize, Is.EqualTo(30));
+                            AssertEntryChoiceCaptionFits(button);
                             Assert.That(rect.anchoredPosition.y + rect.rect.height / 2f, Is.LessThan(edge));
                             edge = rect.anchoredPosition.y - rect.rect.height / 2f;
                         }
@@ -263,6 +265,29 @@ namespace Rpg.Tests.Editor
 
         private static string WithoutLayoutWhitespace(string text)
             => new string(Array.FindAll(text.ToCharArray(), c => !char.IsWhiteSpace(c)));
+
+        private static void AssertEntryChoiceCaptionFits(Button button)
+        {
+            Text label = button.GetComponentInChildren<Text>();
+            Assert.That(label.fontSize, Is.EqualTo(36), button.name);
+            Assert.That(label.resizeTextMaxSize, Is.EqualTo(36), button.name);
+            Vector2 bounds = label.rectTransform.rect.size;
+            TextGenerationSettings settings = label.GetGenerationSettings(bounds);
+            settings.scaleFactor = 1f;
+            using (var actual = new TextGenerator())
+            using (var unclipped = new TextGenerator())
+            {
+                Assert.That(actual.Populate(label.text, settings), Is.True, button.name);
+                settings.fontSize = settings.resizeTextForBestFit
+                    ? actual.fontSizeUsedForBestFit : settings.fontSize;
+                Assert.That(settings.fontSize, Is.GreaterThan(30), button.name);
+                settings.resizeTextForBestFit = false;
+                settings.verticalOverflow = VerticalWrapMode.Overflow;
+                Assert.That(unclipped.Populate(label.text, settings), Is.True, button.name);
+                Assert.That(actual.characterCountVisible,
+                    Is.EqualTo(unclipped.characterCountVisible), button.name);
+            }
+        }
 
         private static void AssertEntryOverlayEdges(Canvas canvas, Button[] hits, Button[] hidden, int height = 800)
         {

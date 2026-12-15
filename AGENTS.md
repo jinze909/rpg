@@ -7,6 +7,9 @@ Unity 6 2D party RPG (working title 《归来》/Return) built on ORK Framework 
 - `python3 -m unittest discover -s tools -p 'test_*.py'` and the same with `-s tools/narrative`; narrative changes also run `tools/narrative/lint_scripts.py` with the arguments in `.github/workflows/narrative-validation.yml`.
 - Unity compile and EditMode/PlayMode tests run only in the "Unity ORK P0" workflow. Report a Unity result only if you saw it for the exact final SHA; otherwise say it is unverified.
 
+## Skills
+Before working, read `.claude/skills/<name>/SKILL.md`: code: unity-csharp-scripting; UI: game-ui-ux; dialogue: dialogue-systems; feel: game-feel; camera: camera-systems; input: unity-input-system; audio: audio-design; art: create-game-assets; tiles: unity-tilemap-2d; maps: level-design; balance: rpg; FPS: performance-optimization. Saves: ORK.
+
 ## Ownership
 ORK owns combatants, combat, inventory, equipment, quests and saves. Makinom owns interactions and story schematics. Unity owns 2D rendering, physics, input and animation. Keep each gameplay state in exactly one place.
 

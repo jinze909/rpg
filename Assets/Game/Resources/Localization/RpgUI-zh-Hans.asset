@@ -11382,6 +11382,10 @@ MonoBehaviour:
     m_Localized: "屋里的灯已经灭了。屋檐下那片瓦深一块浅一块，他还守在那儿。"
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955270180
+    m_Localized: "{0}：建议在营火旁休整到次日黎明。时钟：{2} 分钟后进入{1}。"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

@@ -46,6 +46,15 @@ namespace Rpg.Tests.Editor
                         Assert.AreEqual(30, confirmOverwrite.Find("Text").GetComponent<Text>().fontSize);
                         Assert.AreEqual(30, cancelOverwrite.Find("Text").GetComponent<Text>().fontSize);
                         Assert.AreEqual(4, panel.DisplayedSlotRowCount);
+                        var quarantined = rows.Find("SaveSlotRow_" + RpgMapSaveSlotId.Slot2);
+                        Assert.IsNotNull(quarantined);
+                        string rowText = quarantined.Find("Label").GetComponent<Text>().text;
+                        StringAssert.Contains("损坏已隔离", rowText);
+                        StringAssert.DoesNotContain("JSON", rowText);
+                        StringAssert.DoesNotContain("corrupt-save-payload", rowText);
+                        Assert.IsFalse(quarantined.Find("LoadButton").GetComponent<Button>().interactable);
+                        var valid = rows.Find("SaveSlotRow_" + RpgMapSaveSlotId.Slot1);
+                        Assert.IsTrue(valid.Find("LoadButton").GetComponent<Button>().interactable);
                         Assert.Less(confirmOverwrite.anchorMax.y, status.rectTransform.anchorMin.y);
                         Assert.Greater(confirmOverwrite.anchorMin.y, rows.anchorMax.y);
                         Assert.Less(confirmOverwrite.anchorMax.x, cancelOverwrite.anchorMin.x);

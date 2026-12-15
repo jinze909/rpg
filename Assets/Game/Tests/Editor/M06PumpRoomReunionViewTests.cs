@@ -439,6 +439,62 @@ namespace Rpg.Tests.Editor
             }
         }
 
+        [Test]
+        public void FinishedReunionControlsViaContinuePersistAcrossPortraitSwitch()
+        {
+            var root = new GameObject("M06 reunion continue portrait persistence");
+            var values = new Dictionary<string, int>();
+            SeedVerifiedM05Arrival(values, letterDecision: M05LetterDecision.TakePacket);
+            Func<string, int> read = Reader(values);
+            Action<string, int> write = (key, value) => values[key] = value;
+            string previousLanguage = RpgUiLocalization.Language;
+            float previousTyping = RpgDialoguePager.CharactersPerSecond;
+            M06PumpRoomReunionView view = null;
+            try
+            {
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                RpgDialoguePager.CharactersPerSecond = 40f;
+                Assert.That(M06PumpRoomReunionSession.TryCreateFromSavedFacts(
+                    read, write, out var session), Is.True);
+                view = new M06PumpRoomReunionView(root.transform, session, plan =>
+                    session.TryConfirmRescuePlan(plan, read, write));
+                Assert.That(view.Pager, Is.Not.Null);
+
+                view.LayoutForViewportAspect(16f / 9f);
+                int guard = 0;
+                while (view.Pager.IsReading && guard++ < 64)
+                    view.Pager.Continue();
+                Assert.That(view.Pager.IsReading, Is.False);
+                view.Pager.RevealPage();
+                AssertControlVisible(view.GreetingBringBackButton);
+                AssertControlVisible(view.GreetingWrenchButton);
+
+                // Switching from landscape to narrow portrait reflows into more pages;
+                // the unlocked greeting choices must stay visible and interactive.
+                view.LayoutForViewportAspect(320f / 800f);
+                Assert.That(view.Pager.IsReading, Is.False);
+                AssertControlVisible(view.GreetingBringBackButton);
+                AssertControlVisible(view.GreetingWrenchButton);
+
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                Assert.That(view.Pager.IsReading, Is.False);
+                AssertControlVisible(view.GreetingBringBackButton);
+                AssertControlVisible(view.GreetingWrenchButton);
+
+                view.LayoutForViewportAspect(16f / 9f);
+                Assert.That(view.Pager.IsReading, Is.False);
+                AssertControlVisible(view.GreetingBringBackButton);
+                AssertControlVisible(view.GreetingWrenchButton);
+            }
+            finally
+            {
+                view?.Dispose();
+                RpgDialoguePager.CharactersPerSecond = previousTyping;
+                RpgUiLocalization.SetLanguage(previousLanguage);
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
         private static void AssertControlVisible(Button button)
         {
             Assert.That(button.gameObject.activeSelf, Is.True);

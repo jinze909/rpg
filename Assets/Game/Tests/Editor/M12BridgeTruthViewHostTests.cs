@@ -157,9 +157,18 @@ namespace Rpg.Tests.Editor
                         StringAssert.Contains("I don't want eleven hundred men standing guard over a lie", view.Pager.FullText);
                         if (raw != -1)
                         {
-                            AssertAndCaptureShenTestimony(view,
-                                hasClues ? "I've seen the cut" : "You wrote down",
-                                "m12-shen-testimony-" + (hasClues ? "observed" : "missing") + "-en");
+                            using (var enHost = new M12BridgeTruthHost(root.transform, () => true,
+                                () => false, () => false, () => true, () => false, read, write))
+                            {
+                                Assert.That(enHost.TryOpen(), Is.True);
+                                var enView = enHost.ActiveView;
+                                enView.SomeWantNoMoreWarButton.onClick.Invoke();
+                                enView.Pager.FinishAll();
+                                enView.HearShenLiButton.onClick.Invoke();
+                                AssertAndCaptureShenTestimony(enView,
+                                    hasClues ? "I've seen the cut" : "You wrote down",
+                                    "m12-shen-testimony-" + (hasClues ? "observed" : "missing") + "-en");
+                            }
                         }
                         Assert.That(values[key], Is.EqualTo(raw));
                     }
@@ -246,9 +255,20 @@ namespace Rpg.Tests.Editor
                     StringAssert.Contains("不能替她作答", view.Pager.FullText);
                     Assert.That(view.Pager.FullText.Contains("登记已经盖过印"), Is.EqualTo(approved));
                     if (priorChoice == 0 || approved)
-                        AssertAndCaptureShenTestimony(view,
-                            approved ? "登记已经盖过印" : "不能替她作答",
-                            "m12-family-cost-" + (approved ? "approved" : "unknown") + "-zh");
+                    {
+                        using (var zhHost = new M12BridgeTruthHost(root.transform, () => true,
+                            () => false, () => false, () => false, () => false, read, write))
+                        {
+                            Assert.That(zhHost.TryOpen(), Is.True);
+                            var zhView = zhHost.ActiveView;
+                            zhView.SomeWantNoMoreWarButton.onClick.Invoke();
+                            zhView.Pager.FinishAll();
+                            zhView.HearJiangShenButton.onClick.Invoke();
+                            AssertAndCaptureShenTestimony(zhView,
+                                approved ? "登记已经盖过印" : "不能替她作答",
+                                "m12-family-cost-" + (approved ? "approved" : "unknown") + "-zh");
+                        }
+                    }
                     Assert.That(values[M01HomecomingResponse.PensionChoiceKey], Is.EqualTo(priorChoice));
                     Assert.That(values[M02MissingReturnFacts.ApprovalKey], Is.EqualTo(approval));
                     view.Pager.FinishAll();
@@ -356,7 +376,7 @@ namespace Rpg.Tests.Editor
                 var rect = (RectTransform)choice.transform;
                 Assert.That(choice.IsInteractable(), Is.True);
                 Assert.That(rect.rect.height, Is.EqualTo(80f));
-                Assert.That(choice.GetComponentInChildren<UnityEngine.UI.Text>().fontSize, Is.EqualTo(30));
+                AssertReadableActionCaption(choice.GetComponentInChildren<UnityEngine.UI.Text>(), 36);
                 Assert.That(rect.anchoredPosition.y + rect.rect.height / 2f, Is.LessThan(bottom));
                 bottom = rect.anchoredPosition.y - rect.rect.height / 2f;
             }
@@ -368,7 +388,7 @@ namespace Rpg.Tests.Editor
                 var echo = (RectTransform)view.LinSuEchoButton.transform;
                 Assert.That(echo.anchoredPosition.y + echo.rect.height / 2f, Is.LessThan(bottom));
                 Assert.That(view.LinSuEchoButton.IsInteractable(), Is.True);
-                Assert.That(view.LinSuEchoButton.GetComponentInChildren<UnityEngine.UI.Text>().fontSize, Is.EqualTo(30));
+                AssertReadableActionCaption(view.LinSuEchoButton.GetComponentInChildren<UnityEngine.UI.Text>(), 34);
             }
             RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "m12-disclosure-portrait-choices" + caption, 320, 800);
 
@@ -380,8 +400,30 @@ namespace Rpg.Tests.Editor
             Assert.That(view.Pager.FullText, Is.EqualTo(fullText));
             Assert.That(view.Pager.PageText.fontSize, Is.EqualTo(18));
             Assert.That(((RectTransform)buttons[0].transform).sizeDelta, Is.EqualTo(new Vector2(272f, 38f)));
+            Assert.That(buttons[0].GetComponentInChildren<UnityEngine.UI.Text>().fontSize, Is.EqualTo(15));
             if (expectLinSu)
+            {
                 Assert.That(((RectTransform)view.LinSuEchoButton.transform).sizeDelta, Is.EqualTo(new Vector2(218f, 28f)));
+                Assert.That(view.LinSuEchoButton.GetComponentInChildren<UnityEngine.UI.Text>().fontSize, Is.EqualTo(14));
+            }
+        }
+
+        private static void AssertReadableActionCaption(UnityEngine.UI.Text label, int size)
+        {
+            Assert.That(label.fontSize, Is.EqualTo(size));
+            Assert.That(label.resizeTextMaxSize, Is.EqualTo(size));
+            var constrained = label.GetGenerationSettings(label.rectTransform.rect.size);
+            constrained.resizeTextForBestFit = false;
+            var unclipped = constrained;
+            unclipped.verticalOverflow = VerticalWrapMode.Overflow;
+            using (var clipped = new TextGenerator())
+            using (var whole = new TextGenerator())
+            {
+                Assert.That(clipped.Populate(label.text, constrained), Is.True, label.text);
+                Assert.That(whole.Populate(label.text, unclipped), Is.True, label.text);
+                Assert.That(clipped.lineCount, Is.EqualTo(whole.lineCount), label.text);
+                Assert.That(clipped.characterCountVisible, Is.EqualTo(whole.characterCountVisible), label.text);
+            }
         }
 
         [Test]
@@ -418,10 +460,31 @@ namespace Rpg.Tests.Editor
                     Assert.That(host.Session.Phase, Is.EqualTo(M12Phase.TruthDisclosureChoice));
                     Assert.That(host.Session.LinSuEchoHeard, Is.False);
                     int before = writes;
-                    foreach (string language in new[] { RpgUiLocalization.English, RpgUiLocalization.Chinese })
+                    GameObject mainCanvas = view.Panel.GetComponentInParent<Canvas>().gameObject;
+                    mainCanvas.SetActive(false);
+                    try
                     {
-                        RpgUiLocalization.SetLanguage(language);
-                        AssertAndCapturePortraitDisclosure(view, language, expectLinSu: true);
+                        foreach (string language in new[] { RpgUiLocalization.English, RpgUiLocalization.Chinese })
+                        {
+                            RpgUiLocalization.SetLanguage(language);
+                            using (var langHost = new M12BridgeTruthHost(
+                                root.transform, () => true, () => true, () => true,
+                                () => true, () => true, read,
+                                (key, value) => { values[key] = value; writes++; }))
+                            {
+                                Assert.That(langHost.TryOpen(), Is.True);
+                                var langView = langHost.ActiveView;
+                                langView.YouSaidThatLastTimeButton.onClick.Invoke();
+                                langView.HearHanAndYiLeiButton.onClick.Invoke();
+                                langView.HearJiangShenButton.onClick.Invoke();
+                                langView.HearShenLiButton.onClick.Invoke();
+                                AssertAndCapturePortraitDisclosure(langView, language, expectLinSu: true);
+                            }
+                        }
+                    }
+                    finally
+                    {
+                        mainCanvas.SetActive(true);
                     }
                     Assert.That(writes, Is.EqualTo(before));
                     view.LayoutForViewportAspect(320f / 800f);
@@ -476,7 +539,7 @@ namespace Rpg.Tests.Editor
                 {
                     RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                     Assert.That(view.Body.text, Does.Contain("families who ask can consult"));
-                    StringAssert.Contains("Yi Lei\'s presence and authority to hold the records are not established", view.Pager.FullText);
+                    StringAssert.Contains("Yi Lei's presence and authority to hold the records are not established", view.Pager.FullText);
                     StringAssert.Contains("Once the transfer is complete", view.Pager.FullText);
                     StringAssert.DoesNotContain("Yi Lei:", view.Pager.FullText);
                     StringAssert.DoesNotContain("come to me for safekeeping", view.Pager.FullText);
@@ -493,20 +556,39 @@ namespace Rpg.Tests.Editor
                     view.Pager.FinishAll();
                     RpgFrameCapture.CaptureStoryCanvas(view.Panel.GetComponentInParent<Canvas>(), "m12-bridge-disclosure-choice-context-en");
                     RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
-                    Assert.That(view.Body.text, Does.Contain("只收存未披露的材料"));
-                    StringAssert.Contains("伊蕾是否在场、是否仍有保管权限，眼下没有核实", view.Pager.FullText);
-                    StringAssert.Contains("移交办妥后", view.Pager.FullText);
-                    StringAssert.DoesNotContain("伊蕾：“", view.Pager.FullText);
-                    StringAssert.DoesNotContain("交给我保管", view.Pager.FullText);
-                    StringAssert.DoesNotContain("改变当初的承诺", view.Pager.FullText);
-                    Assert.That(view.PublishTruthButton.GetComponentInChildren<UnityEngine.UI.Text>().text,
-                        Is.EqualTo("公开已核实的材料"));
-                    Assert.That(view.SealTruthButton.GetComponentInChildren<UnityEngine.UI.Text>().text,
-                        Is.EqualTo("封存未公开的材料"));
-                    AssertAndCaptureDisclosureFooter(view, "m12-disclosure-footer-zh");
-                    AssertAndCaptureShenTestimony(view, "有权保管的监察方", "m12-custody-pending-zh");
-                    view.Pager.FinishAll();
-                    RpgFrameCapture.CaptureStoryCanvas(view.Panel.GetComponentInParent<Canvas>(), "m12-bridge-disclosure-choice-context");
+                    GameObject mainCanvas = view.Panel.GetComponentInParent<Canvas>().gameObject;
+                    mainCanvas.SetActive(false);
+                    try
+                    {
+                        using (var zhHost = new M12BridgeTruthHost(
+                            root.transform, () => true, () => false, () => false,
+                            () => false, () => false, read, write))
+                        {
+                            Assert.That(zhHost.TryOpen(), Is.True);
+                            var zhView = zhHost.ActiveView;
+                            zhView.SomeWantNoMoreWarButton.onClick.Invoke();
+                            zhView.HearJiangShenButton.onClick.Invoke();
+                            zhView.HearHanAndYiLeiButton.onClick.Invoke();
+                            Assert.That(zhView.Body.text, Does.Contain("只收存未披露的材料"));
+                            StringAssert.Contains("伊蕾是否在场、是否仍有保管权限，眼下没有核实", zhView.Pager.FullText);
+                            StringAssert.Contains("移交办妥后", zhView.Pager.FullText);
+                            StringAssert.DoesNotContain("伊蕾：“", zhView.Pager.FullText);
+                            StringAssert.DoesNotContain("交给我保管", zhView.Pager.FullText);
+                            StringAssert.DoesNotContain("改变当初的承诺", zhView.Pager.FullText);
+                            Assert.That(zhView.PublishTruthButton.GetComponentInChildren<UnityEngine.UI.Text>().text,
+                                Is.EqualTo("公开已核实的材料"));
+                            Assert.That(zhView.SealTruthButton.GetComponentInChildren<UnityEngine.UI.Text>().text,
+                                Is.EqualTo("封存未公开的材料"));
+                            AssertAndCaptureDisclosureFooter(zhView, "m12-disclosure-footer-zh");
+                            AssertAndCaptureShenTestimony(zhView, "有权保管的监察方", "m12-custody-pending-zh");
+                            zhView.Pager.FinishAll();
+                            RpgFrameCapture.CaptureStoryCanvas(zhView.Panel.GetComponentInParent<Canvas>(), "m12-bridge-disclosure-choice-context");
+                        }
+                    }
+                    finally
+                    {
+                        mainCanvas.SetActive(true);
+                    }
                 }
                 finally { RpgUiLocalization.SetLanguage(language); }
 
@@ -871,6 +953,76 @@ namespace Rpg.Tests.Editor
                 host?.Dispose();
                 RpgUiLocalization.SetLanguage(prevLang);
                 UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
+        public void FinishedBridgeTruthChoicesStayVisibleAcrossLanguageAndAspectChanges()
+        {
+            var root = new GameObject("M12 bridge truth choice persistence");
+            var values = new Dictionary<string, int>();
+            SeedThroughM11(values);
+            Func<string, int> read = Reader(values);
+            Action<string, int> write = (k, v) => values[k] = v;
+            string prevLang = RpgUiLocalization.Language;
+            M12BridgeTruthHost host = null;
+            try
+            {
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                host = new M12BridgeTruthHost(
+                    root.transform, () => true, () => false, () => false,
+                    () => false, () => false, read, write);
+                Assert.That(host.TryOpen(), Is.True);
+                var view = host.ActiveView;
+                Assert.That(view.Pager, Is.Not.Null);
+
+                view.Pager.FinishAll();
+                AssertControlVisible(view.SomeWantNoMoreWarButton);
+                AssertControlVisible(view.YouTookTheirRoadButton);
+
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                view.LayoutForViewportAspect(320f / 800f);
+                Assert.That(view.Pager.IsReading, Is.False);
+                AssertControlVisible(view.SomeWantNoMoreWarButton);
+                AssertControlVisible(view.YouTookTheirRoadButton);
+
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                view.LayoutForViewportAspect(16f / 9f);
+                Assert.That(view.Pager.IsReading, Is.False);
+                AssertControlVisible(view.SomeWantNoMoreWarButton);
+
+                // Advancing to StakeholderStatements resets paging to page 0.
+                view.YouTookTheirRoadButton.onClick.Invoke();
+                Assert.That(view.Session.Phase, Is.EqualTo(M12Phase.StakeholderStatements));
+                Assert.That(view.Pager.PageIndex, Is.Zero);
+                view.Pager.FinishAll();
+                AssertControlVisible(view.HearJiangShenButton);
+                AssertControlVisible(view.HearHanAndYiLeiButton);
+
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                view.LayoutForViewportAspect(320f / 800f);
+                Assert.That(view.Pager.IsReading, Is.False);
+                AssertControlVisible(view.HearJiangShenButton);
+                AssertControlVisible(view.HearHanAndYiLeiButton);
+            }
+            finally
+            {
+                host?.Dispose();
+                RpgUiLocalization.SetLanguage(prevLang);
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        private static void AssertControlVisible(UnityEngine.UI.Button button)
+        {
+            Assert.That(button.gameObject.activeSelf, Is.True);
+            Assert.That(button.IsInteractable(), Is.True);
+            var group = button.GetComponent<CanvasGroup>();
+            if (group != null)
+            {
+                Assert.That(group.alpha, Is.EqualTo(1f));
+                Assert.That(group.interactable, Is.True);
+                Assert.That(group.blocksRaycasts, Is.True);
             }
         }
     }

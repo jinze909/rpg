@@ -246,6 +246,51 @@ namespace Rpg.Tests.Editor
             }
         }
 
+        [Test]
+        public void FinishedReconConfirmViaContinuePersistsAcrossPortraitSwitch()
+        {
+            var root = new GameObject("M06 recon continue portrait persistence");
+            string previousLanguage = RpgUiLocalization.Language;
+            float previousTyping = RpgDialoguePager.CharactersPerSecond;
+            M06MineCampReconView view = null;
+            try
+            {
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                RpgDialoguePager.CharactersPerSecond = 40f;
+                view = new M06MineCampReconView(root.transform, M06MineCampLead.GuardPatrol, _ => { });
+                Assert.That(view.Pager, Is.Not.Null);
+
+                view.LayoutForViewportAspect(16f / 9f);
+                int guard = 0;
+                while (view.Pager.IsReading && guard++ < 64)
+                    view.Pager.Continue();
+                Assert.That(view.Pager.IsReading, Is.False);
+                view.Pager.RevealPage();
+                AssertControlVisible(view.ConfirmButton);
+
+                // Switching from landscape to narrow portrait reflows into more pages;
+                // the unlocked confirm button must stay visible and interactive.
+                view.LayoutForViewportAspect(320f / 800f);
+                Assert.That(view.Pager.IsReading, Is.False);
+                AssertControlVisible(view.ConfirmButton);
+
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                Assert.That(view.Pager.IsReading, Is.False);
+                AssertControlVisible(view.ConfirmButton);
+
+                view.LayoutForViewportAspect(16f / 9f);
+                Assert.That(view.Pager.IsReading, Is.False);
+                AssertControlVisible(view.ConfirmButton);
+            }
+            finally
+            {
+                view?.Dispose();
+                RpgDialoguePager.CharactersPerSecond = previousTyping;
+                RpgUiLocalization.SetLanguage(previousLanguage);
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
         private static void AssertControlVisible(Button button)
         {
             Assert.That(button.gameObject.activeSelf, Is.True);
