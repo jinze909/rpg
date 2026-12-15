@@ -18,7 +18,7 @@ namespace Rpg.Runtime
         public const float NarrowPortraitAspectThreshold = 0.60f;
 
         // Authored beacon names, routes and status receipts stay in their original language.
-        // Action labels use the current UI locale without rebuilding the rows.
+        // Heading and action labels use the current UI locale without rebuilding the rows.
         private static string Zh(string key) => RpgUiLocalization.Get(key, RpgUiLocalization.Chinese);
         private const string EncounterBlockedStatusKey = "map.fast_travel.panel.encounter_blocked";
         private static readonly Vector2 LegacyModalSize = new Vector2(940f, 560f);
@@ -49,6 +49,7 @@ namespace Rpg.Runtime
         private readonly Dictionary<Text, string> _actionCaptionKeys = new Dictionary<Text, string>();
         private RpgMapBeaconNetworkSummary _lastNetworkSummary;
         private RpgWorldMapId? _statusMapId;
+        private string _displayedMapNameZh = string.Empty;
         private bool _showsEncounterLock;
         private string _nearestDiscoveredBeaconId = string.Empty;
         private float _nearestDiscoveredBeaconDistanceTiles;
@@ -139,9 +140,22 @@ namespace Rpg.Runtime
             RpgUiLocalization.Changed += RefreshActionCaptions;
         }
 
+        private void RefreshHeadingCaption()
+        {
+            if (_headerText != null && !string.IsNullOrEmpty(_displayedMapNameZh))
+            {
+                _headerText.text = string.Format(
+                    RpgUiLocalization.Get("map.fast_travel.panel.header"),
+                    _displayedMapNameZh,
+                    _unlockedBeaconCount,
+                    _lastNetworkSummary.TotalBeaconCount);
+            }
+        }
+
         private void RefreshActionCaptions()
         {
             if (IsDisposed || _bootstrapper.IsDisposed) return;
+            RefreshHeadingCaption();
             if (_closeButtonText != null)
                 _closeButtonText.text = RpgUiLocalization.Get("map.fast_travel.panel.close");
             if (_showsEncounterLock)
@@ -346,8 +360,8 @@ namespace Rpg.Runtime
                 }
             }
 
-            _headerText.text = string.Format(Zh("map.fast_travel.panel.header"), host.Layout.Spec.DisplayNameZh,
-                               _unlockedBeaconCount, _lastNetworkSummary.TotalBeaconCount);
+            _displayedMapNameZh = host.Layout.Spec.DisplayNameZh;
+            RefreshHeadingCaption();
 
             ResolveRowMetrics(beacons.Count, out float rowHeight, out float spacing);
 
