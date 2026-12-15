@@ -174,6 +174,56 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void GazetteerSearchStatusFollowsLocaleWithoutChangingQueryScopeOrResults()
+        {
+            string locale = RpgUiLocalization.Language;
+            var root = new GameObject("Gazetteer search status locale");
+            try
+            {
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                using var boot = new RpgMapSceneBootstrapper(initialMapId: RpgWorldMapId.EchoWell,
+                    overrideTileSlices: new Sprite[] { null });
+                using var panel = new RpgMapWorldGazetteerHudPanel(root.transform, boot);
+                Assert.IsTrue(panel.Show(RpgMapGazetteerHudTab.SearchResults));
+                panel.ApplyLayoutForViewportAspect(320f / 568f);
+                var canvas = root.transform.Find("MapWorldGazetteerHudPanel").GetComponent<Canvas>();
+                var modal = canvas.transform.Find("GazetteerModalBox");
+                var input = modal.Find("GazetteerKeywordInput").GetComponent<InputField>();
+                var status = modal.Find("StatusLabel").GetComponent<Text>();
+                var rows = modal.Find("GazetteerRows");
+
+                Assert.AreEqual("输入关键词（如补给箱、捷径、悬赏名）即可在四境全图内检索。", status.text);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                Assert.AreEqual("Enter a keyword (a cache, shortcut or bounty name) to search all four regions.", status.text);
+                Canvas.ForceUpdateCanvases();
+                Assert.LessOrEqual(status.preferredHeight, status.rectTransform.rect.height + 1f);
+                RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "map-gazetteer-search-status-empty-320x568-en", 320, 568);
+                const string query = "声井测绘初录";
+                Assert.IsTrue(panel.TrySearch(query, true));
+                int hits = panel.LastSearchHitCount;
+                Assert.Greater(hits, 0);
+                var row = rows.GetChild(0);
+                input.SetTextWithoutNotify("not submitted");
+                Assert.AreEqual($"Keyword \"{query}\": {hits} matches (this region only)", status.text);
+                RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "map-gazetteer-search-status-filtered-320x568-en", 320, 568);
+
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                Assert.AreEqual($"关键词「{query}」命中 {hits} 项（仅本境）", status.text);
+                Assert.AreSame(row, rows.GetChild(0));
+                Assert.AreEqual(query, panel.SearchQuery);
+                Assert.IsTrue(panel.FilterActiveMapOnly);
+                Assert.AreEqual("not submitted", input.text);
+                Assert.AreEqual(hits, panel.LastSearchHitCount);
+                RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "map-gazetteer-search-status-filtered-320x568-zh", 320, 568);
+            }
+            finally
+            {
+                RpgUiLocalization.SetLanguage(locale);
+                Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
         public void GazetteerScopeAndRouteCaptionsPreserveFiltersThroughLanguageChanges()
         {
             string locale = RpgUiLocalization.Language;
