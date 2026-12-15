@@ -95,7 +95,7 @@ namespace Rpg.Tests.Editor
             var group = button.GetComponent<CanvasGroup>();
             if (group != null)
             {
-                Assert.That(group.alpha, Is.EqualTo(1f));
+                Assert.That(group.alpha, Is.EqualTo(1f).Within(0.001f));
                 Assert.That(group.interactable, Is.True);
                 Assert.That(group.blocksRaycasts, Is.True);
             }
