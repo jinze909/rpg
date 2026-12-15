@@ -99,6 +99,92 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void CompletedCacheAndShortcutEmptyStatesFollowLiveLocaleWithoutChangingProgress()
+        {
+            var root = new GameObject("CacheShortcutCompleteLocale");
+            string oldLanguage = RpgUiLocalization.Language;
+            try
+            {
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                using var boot = new RpgMapSceneBootstrapper(initialMapId: RpgWorldMapId.EchoWell,
+                    overrideTileSlices: new Sprite[] { null });
+                var facade = boot.Driver.Facade;
+                var controller = facade.ActivityDirector.CachesAndShortcuts;
+                foreach (var cache in RpgMapContentCatalog.GetCaches(facade.CurrentMapId))
+                {
+                    var tile = new Vector2(cache.Tile.x + 0.5f, cache.Tile.y + 0.5f);
+                    Assert.That(controller.TryLootNearbyCache(tile, 0.5f, out var looted), Is.True, cache.Id);
+                    Assert.That(looted.Id, Is.EqualTo(cache.Id));
+                }
+                foreach (var shortcut in RpgMapContentCatalog.GetShortcuts(facade.CurrentMapId))
+                {
+                    var tile = new Vector2(shortcut.TriggerTile.x + 0.5f, shortcut.TriggerTile.y + 0.5f);
+                    Assert.That(controller.TryUnlockNearbyShortcut(tile, 0.5f, out var unlocked), Is.True, shortcut.Id);
+                    Assert.That(unlocked.Id, Is.EqualTo(shortcut.Id));
+                }
+                Assert.That(controller.LootedCacheCount, Is.Positive);
+                Assert.That(controller.UnlockedShortcutCount, Is.Positive);
+                int balance = facade.BountyAndSupply.SaltSilverBalance;
+                using var panel = new RpgMapCacheAndShortcutHudPanel(root.transform, boot);
+                panel.ApplyLayoutForViewportAspect(320f / 568f);
+                Assert.That(panel.Show(RpgMapCacheShortcutTab.HiddenCaches), Is.True);
+                Assert.That(panel.TrySetIncompleteOnly(true), Is.True);
+                var canvas = root.transform.Find("MapCacheAndShortcutHudPanel").GetComponent<Canvas>();
+                var empty = canvas.transform.Find("CacheShortcutModalBox/EmptyStateLabel").GetComponent<Text>();
+
+                void AssertComplete(RpgMapCacheShortcutTab tab, string expected, string expectedZh)
+                {
+                    Assert.That(panel.ActiveTab, Is.EqualTo(tab));
+                    Assert.That(panel.IncompleteOnly, Is.True);
+                    Assert.That(panel.DisplayedRowCount, Is.Zero);
+                    Assert.That(panel.NearestIncompleteId, Is.Empty);
+                    Assert.That(panel.NearestIncompleteLabelZh, Is.EqualTo(expectedZh));
+                    Assert.That(panel.LootedCacheCount, Is.EqualTo(controller.TotalCacheCount));
+                    Assert.That(panel.UnlockedShortcutCount, Is.EqualTo(controller.TotalShortcutCount));
+                    Assert.That(panel.RemainingCacheSaltSilver, Is.Zero);
+                    Assert.That(facade.BountyAndSupply.SaltSilverBalance, Is.EqualTo(balance));
+                    Assert.That(empty.gameObject.activeInHierarchy, Is.True);
+                    Assert.That(empty.text, Is.EqualTo(expected));
+                    Canvas.ForceUpdateCanvases();
+                    Assert.That(empty.preferredHeight, Is.LessThanOrEqualTo(empty.rectTransform.rect.height + 1f));
+                }
+
+                const string cachesZh = "本境补给箱已全部开启";
+                const string shortcutsZh = "本境捷径已全部打通";
+                const string cachesEn = "Every cache in this region is open";
+                const string shortcutsEn = "Every shortcut in this region is open";
+                AssertComplete(RpgMapCacheShortcutTab.HiddenCaches, cachesZh, cachesZh);
+                RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "map-cache-complete-caches-320x568-zh", 320, 568);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                AssertComplete(RpgMapCacheShortcutTab.HiddenCaches, cachesEn, cachesZh);
+                RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "map-cache-complete-caches-320x568-en", 320, 568);
+
+                Assert.That(panel.TrySelectTab(RpgMapCacheShortcutTab.Shortcuts), Is.True);
+                AssertComplete(RpgMapCacheShortcutTab.Shortcuts, shortcutsEn, shortcutsZh);
+                RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "map-cache-complete-shortcuts-320x568-en", 320, 568);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                AssertComplete(RpgMapCacheShortcutTab.Shortcuts, shortcutsZh, shortcutsZh);
+                RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "map-cache-complete-shortcuts-320x568-zh", 320, 568);
+
+                Assert.That(panel.TrySetIncompleteOnly(false), Is.True);
+                Assert.That(panel.DisplayedRowCount, Is.EqualTo(controller.TotalShortcutCount));
+                Assert.That(empty.gameObject.activeSelf, Is.False);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                Assert.That(panel.DisplayedRowCount, Is.EqualTo(controller.TotalShortcutCount));
+                Assert.That(empty.gameObject.activeSelf, Is.False);
+                Assert.That(panel.TrySetIncompleteOnly(true), Is.True);
+                AssertComplete(RpgMapCacheShortcutTab.Shortcuts, shortcutsEn, shortcutsZh);
+                panel.ApplyLayoutForViewportAspect(16f / 9f);
+                AssertComplete(RpgMapCacheShortcutTab.Shortcuts, shortcutsEn, shortcutsZh);
+            }
+            finally
+            {
+                RpgUiLocalization.SetLanguage(oldLanguage);
+                Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
         public void CacheAndShortcutHudPanel_RejectsUnknownTabWithoutChangingTrackingOrVisibility()
         {
             var root = new GameObject("CacheShortcutUnknownTabRoot");

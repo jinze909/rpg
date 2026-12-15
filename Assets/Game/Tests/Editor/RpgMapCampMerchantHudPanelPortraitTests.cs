@@ -162,13 +162,37 @@ namespace Rpg.Tests.Editor
 
                 ClickMerchantAtPhoneEdge(canvas, events, bounties);
                 Assert.AreEqual(RpgCampMerchantTab.Bounties, panel.CurrentTab);
+                Transform bountyRow = rows.GetChild(rows.childCount - 2);
+                Transform claimRow = rows.Find("ClaimAllBountiesRow");
+                Assert.IsNotNull(bountyRow);
+                Assert.IsNotNull(claimRow);
+                Text bountyActionLabel = bountyRow.Find("ActionButton/Text").GetComponent<Text>();
+                Text claimActionLabel = claimRow.Find("ActionButton/Text").GetComponent<Text>();
+                Assert.AreEqual("In progress", bountyActionLabel.text);
+                Assert.AreEqual("Nothing to claim", claimActionLabel.text);
+
                 RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                 Canvas.ForceUpdateCanvases();
                 AssertTab(supplies, "营地补给兑换");
                 AssertTab(bounties, "区域悬赏契约");
+                Assert.AreSame(bountyRow, rows.GetChild(rows.childCount - 2));
+                Assert.AreSame(claimRow, rows.Find("ClaimAllBountiesRow"));
+                Assert.AreEqual("进行中", bountyActionLabel.text);
+                Assert.AreEqual("暂无可领", claimActionLabel.text);
                 Assert.AreEqual(RpgCampMerchantTab.Bounties, panel.CurrentTab);
                 Assert.AreEqual(silver - price, supply.SaltSilverBalance);
                 RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "map-camp-merchant-live-tabs-320x568-zh", 320, 568);
+
+                panel.ApplyLayoutForViewportAspect(16f / 9f);
+                Transform legacyBountyRow = rows.GetChild(rows.childCount - 2);
+                Transform legacyClaimRow = rows.Find("ClaimAllBountiesRow");
+                Text legacyBountyLabel = legacyBountyRow.Find("ActionButton/Text").GetComponent<Text>();
+                Text legacyClaimLabel = legacyClaimRow.Find("ActionButton/Text").GetComponent<Text>();
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                Assert.AreSame(legacyBountyRow, rows.GetChild(rows.childCount - 2));
+                Assert.AreSame(legacyClaimRow, rows.Find("ClaimAllBountiesRow"));
+                Assert.AreEqual("In progress", legacyBountyLabel.text);
+                Assert.AreEqual("Nothing to claim", legacyClaimLabel.text);
             }
             finally
             {

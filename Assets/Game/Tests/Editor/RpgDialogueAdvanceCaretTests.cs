@@ -53,6 +53,10 @@ namespace Rpg.Tests.Editor
                 var target = type.GetField("_autoTarget", BindingFlags.Instance | BindingFlags.NonPublic);
                 Assert.That(refresh, Is.Not.Null);
                 Assert.That(target, Is.Not.Null);
+                if (scene.Pager.IsReading)
+                {
+                    scene.Pager.FinishAll();
+                }
                 Canvas.ForceUpdateCanvases();
                 refresh.Invoke(_director, null);
                 Assert.That(target.GetValue(_director), Is.SameAs(scene.ProgressButton.transform));

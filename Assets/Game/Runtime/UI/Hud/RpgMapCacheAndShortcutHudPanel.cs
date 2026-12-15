@@ -488,7 +488,7 @@ namespace Rpg.Runtime
 
             if (_incompleteOnly && _spawnedRows.Count == 0)
             {
-                _emptyStateText.text = _nearestIncompleteLabelZh;
+                RefreshLocalizedEmptyState();
                 _emptyStateText.gameObject.SetActive(true);
             }
         }
@@ -530,6 +530,18 @@ namespace Rpg.Runtime
             _shortcutsTabText.text = RpgUiLocalization.Get("map.cache.tab.shortcuts");
             _incompleteFilterText.text = RpgUiLocalization.Get(
                 _incompleteOnly ? "map.cache.filter.all" : "map.cache.filter.incomplete");
+            if (_emptyStateText.gameObject.activeSelf)
+                RefreshLocalizedEmptyState();
+        }
+
+        private void RefreshLocalizedEmptyState()
+        {
+            // The filtered list is empty only when all entries on this tab are complete.
+            // Keep the Chinese tracking model intact; localize only the displayed label.
+            _emptyStateText.text = RpgUiLocalization.Get(
+                _activeTab == RpgMapCacheShortcutTab.HiddenCaches
+                    ? "map.cache.nearest.caches_done"
+                    : "map.cache.nearest.shortcuts_done");
         }
 
         private static void SetButtonColor(Button btn, bool active)

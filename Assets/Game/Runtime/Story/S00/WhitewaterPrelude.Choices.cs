@@ -179,7 +179,10 @@ namespace Rpg.Runtime
             RefreshOpenChoiceLanguage();
             RefreshStageLayout(true);
             if (EventSystem.current != null)
-                EventSystem.current.SetSelectedGameObject(choices[0].gameObject);
+                EventSystem.current.SetSelectedGameObject(
+                    pager != null && pager.HasMorePages && pager.NextButton != null
+                        ? pager.NextButton.gameObject
+                        : choices[0].gameObject);
         }
 
         private void RestoreReadyChoiceFocus()

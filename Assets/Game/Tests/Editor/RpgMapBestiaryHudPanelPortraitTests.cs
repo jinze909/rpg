@@ -11,8 +11,10 @@ namespace Rpg.Tests.Editor
         public void BestiaryHudPanel_NarrowPortraitLayout_FitsRowsDetailEmptyStateAndRestoresLegacy()
         {
             var root = new GameObject("BestiaryNarrowPortraitLayout");
+            string oldLocale = RpgUiLocalization.Language;
             try
             {
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                 using (var boot = new RpgMapSceneBootstrapper(
                     initialMapId: RpgWorldMapId.EchoWell,
                     overrideTileSlices: new Sprite[] { null }))
@@ -152,6 +154,7 @@ namespace Rpg.Tests.Editor
             }
             finally
             {
+                RpgUiLocalization.SetLanguage(oldLocale);
                 UnityEngine.Object.DestroyImmediate(root);
             }
         }
