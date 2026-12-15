@@ -191,7 +191,9 @@ namespace Rpg.Runtime
                 var rect = (RectTransform)choiceButtons[i].transform;
                 rect.anchoredPosition = portrait ? new Vector2(0f, -92f - addedHalf - 98f * i) : new Vector2(-282f + 282f * i, -72f);
                 rect.sizeDelta = portrait ? new Vector2(842f, 84f) : new Vector2(272f, 38f);
-                SetType(choiceLabels[i], portrait ? 30 : 13);
+                // Keep the 28px touch row and its separation. Match the
+                // entry body's readable type scale instead of shrinking choices.
+                SetType(choiceLabels[i], portrait ? 36 : 13);
             }
 
             var next = pager.NextButton;
