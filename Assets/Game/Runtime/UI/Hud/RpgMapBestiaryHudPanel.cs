@@ -14,8 +14,8 @@ namespace Rpg.Runtime
     /// </summary>
     public sealed class RpgMapBestiaryHudPanel : IDisposable
     {
-        // The codex reads Chinese data records (names, weaknesses, supplies),
-        // so its labels stay Chinese too; the copy lives in the Rpg UI tables.
+        // Authored dossier text and study details still use Chinese.
+        // The filters, close action, and empty results use the active locale.
         private const string ZhLocale = RpgUiLocalization.Chinese;
         private const float NarrowPortraitAspectThreshold = 0.60f;
         private const float NarrowPortraitReferenceWidth = 960f;
@@ -149,6 +149,7 @@ namespace Rpg.Runtime
             _rootObject.SetActive(false);
             ApplyLayoutForViewportAspect(ResolveCurrentViewportAspect());
             Refresh();
+            RpgUiLocalization.Changed += RefreshLocalizedControls;
         }
 
         private static float ResolveNarrowPortraitModalHeight(float viewportAspect)
@@ -362,14 +363,7 @@ namespace Rpg.Runtime
             List<RpgMapDangerZoneDossier> visibleDossiers =
                 facade.ThreatCodex.FilterDossiers(layout, unstudiedOnly: _unstudiedOnly, tierFilter: _tierFilter);
 
-            _filterButton.GetComponentInChildren<Text>(true).text =
-                RpgUiLocalization.Get(_unstudiedOnly ? "map.bestiary.filter.unstudied" : "map.bestiary.filter.all", ZhLocale);
-            _tierButton.GetComponentInChildren<Text>(true).text =
-                string.Format(RpgUiLocalization.Get("map.bestiary.tier.button", ZhLocale),
-                    _tierFilter.HasValue ? GetTierLabelZh(_tierFilter.Value) : RpgUiLocalization.Get("map.bestiary.tier.all", ZhLocale));
-            _emptyText.text = _unstudiedOnly && _studiedCount == _totalDossierCount
-                ? RpgUiLocalization.Get("map.bestiary.empty.all_studied", ZhLocale)
-                : RpgUiLocalization.Get("map.bestiary.empty.no_match", ZhLocale);
+            RefreshLocalizedControls();
             _emptyText.gameObject.SetActive(visibleDossiers.Count == 0);
 
             // Reserve full lines for long Chinese weakness hints in both legacy and narrow-portrait layouts.
@@ -424,6 +418,20 @@ namespace Rpg.Runtime
             }
         }
 
+        private void RefreshLocalizedControls()
+        {
+            if (IsDisposed || _bootstrapper.IsDisposed) return;
+
+            _filterButton.GetComponentInChildren<Text>(true).text =
+                RpgUiLocalization.Get(_unstudiedOnly ? "map.bestiary.filter.unstudied" : "map.bestiary.filter.all");
+            _tierButton.GetComponentInChildren<Text>(true).text = string.Format(
+                RpgUiLocalization.Get("map.bestiary.tier.button"),
+                RpgUiLocalization.Get(_tierFilter.HasValue ? GetTierKey(_tierFilter.Value) : "map.bestiary.tier.all"));
+            _closeButton.GetComponentInChildren<Text>(true).text = RpgUiLocalization.Get("map.bestiary.close");
+            _emptyText.text = RpgUiLocalization.Get(_unstudiedOnly && _studiedCount == _totalDossierCount
+                ? "map.bestiary.empty.all_studied" : "map.bestiary.empty.no_match");
+        }
+
         private bool EnsureCurrentStudyView()
         {
             if (_displayedMapId == _bootstrapper.Driver.Facade.CurrentMapId &&
@@ -471,14 +479,17 @@ namespace Rpg.Runtime
             }
         }
 
-        private static string GetTierLabelZh(RpgMapThreatTier tier)
+        private static string GetTierLabelZh(RpgMapThreatTier tier) =>
+            RpgUiLocalization.Get(GetTierKey(tier), ZhLocale);
+
+        private static string GetTierKey(RpgMapThreatTier tier)
         {
             switch (tier)
             {
-                case RpgMapThreatTier.HazardBoss: return RpgUiLocalization.Get("map.bestiary.tier.hazard_boss", ZhLocale);
-                case RpgMapThreatTier.ElitePatrol: return RpgUiLocalization.Get("map.bestiary.tier.elite_patrol", ZhLocale);
+                case RpgMapThreatTier.HazardBoss: return "map.bestiary.tier.hazard_boss";
+                case RpgMapThreatTier.ElitePatrol: return "map.bestiary.tier.elite_patrol";
                 case RpgMapThreatTier.Skirmisher:
-                default: return RpgUiLocalization.Get("map.bestiary.tier.skirmisher", ZhLocale);
+                default: return "map.bestiary.tier.skirmisher";
             }
         }
 
@@ -610,6 +621,7 @@ namespace Rpg.Runtime
                 return;
             }
 
+            RpgUiLocalization.Changed -= RefreshLocalizedControls;
             _disposed = true;
             _visible = false;
             ClearRows();

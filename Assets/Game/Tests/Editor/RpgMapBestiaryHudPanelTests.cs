@@ -9,6 +9,96 @@ namespace Rpg.Tests.Editor
     public sealed class RpgMapBestiaryHudPanelTests
     {
         [Test]
+        public void BestiaryFiltersFollowLocaleWithoutRebuildingDossiersOrStudyingThem()
+        {
+            var root = new GameObject("BestiaryLocaleControls");
+            string oldLocale = RpgUiLocalization.Language;
+            try
+            {
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                using var boot = new RpgMapSceneBootstrapper(
+                    initialMapId: RpgWorldMapId.EchoWell, overrideTileSlices: new Sprite[] { null });
+                using var panel = new RpgMapBestiaryHudPanel(root.transform, boot);
+                panel.ApplyLayoutForViewportAspect(320f / 568f);
+                Assert.That(panel.Show(), Is.True);
+                var canvas = root.transform.Find("MapBestiaryHudPanel").GetComponent<Canvas>();
+                var modal = canvas.transform.Find("BestiaryModalBox");
+                var filter = modal.Find("ToggleUnstudiedFilterButton").GetComponent<Button>();
+                filter.onClick.Invoke();
+                Assert.That(panel.UnstudiedOnly, Is.True);
+                var rows = modal.Find("DossierRows");
+                Assert.That(panel.DisplayedDossierRowCount, Is.GreaterThan(0));
+                Transform originalRow = rows.GetChild(rows.childCount - 1);
+                int initialCount = panel.DisplayedDossierRowCount;
+                int balance = boot.Driver.Facade.BountyAndSupply.SaltSilverBalance;
+                int studied = panel.StudiedCount;
+                string Label(string control) => modal.Find(control + "/Text").GetComponent<Text>().text;
+                Assert.That(Label("ToggleUnstudiedFilterButton"), Is.EqualTo("显示：未研读"));
+                RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "map-bestiary-filters-320x568-zh", 320, 568);
+
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                Assert.That(Label("ToggleUnstudiedFilterButton"), Is.EqualTo("Show: unstudied"));
+                Assert.That(Label("CycleDossierTierButton"), Is.EqualTo("Type: All"));
+                Assert.That(Label("CloseBestiaryButton"), Is.EqualTo("Close codex"));
+                void AssertUnclipped(string name)
+                {
+                    Canvas.ForceUpdateCanvases();
+                    var caption = modal.Find(name + "/Text").GetComponent<Text>();
+                    var generator = new TextGenerator();
+                    var settings = caption.GetGenerationSettings(caption.rectTransform.rect.size);
+                    settings.verticalOverflow = VerticalWrapMode.Overflow;
+                    Assert.That(generator.Populate(caption.text, settings), Is.True, name);
+                    Assert.That(caption.cachedTextGenerator.characterCountVisible,
+                        Is.EqualTo(generator.characterCountVisible), name + " must fit without truncation");
+                }
+                foreach (string name in new[] { "ToggleUnstudiedFilterButton", "CycleDossierTierButton", "CloseBestiaryButton" })
+                    AssertUnclipped(name);
+                Assert.That(modal.Find("EmptyDossierLabel").GetComponent<Text>().text,
+                    Is.EqualTo(RpgUiLocalization.Get("map.bestiary.empty.no_match")));
+                Assert.That(rows.GetChild(rows.childCount - 1), Is.SameAs(originalRow));
+                Assert.That(originalRow.gameObject.activeInHierarchy, Is.True);
+                Assert.That(panel.DisplayedDossierRowCount, Is.EqualTo(initialCount));
+                Assert.That(panel.UnstudiedOnly, Is.True);
+                Assert.That(panel.StudiedCount, Is.EqualTo(studied));
+                Assert.That(boot.Driver.Facade.BountyAndSupply.SaltSilverBalance, Is.EqualTo(balance));
+                RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "map-bestiary-filters-320x568-en", 320, 568);
+
+                var tier = modal.Find("CycleDossierTierButton").GetComponent<Button>();
+                foreach (var expectedTier in new[] { RpgMapThreatTier.Skirmisher, RpgMapThreatTier.ElitePatrol, RpgMapThreatTier.HazardBoss })
+                {
+                    tier.onClick.Invoke();
+                    Assert.That(panel.TierFilter, Is.EqualTo(expectedTier));
+                    AssertUnclipped("CycleDossierTierButton");
+                }
+                tier.onClick.Invoke();
+                Assert.That(panel.TierFilter, Is.Null);
+                var first = boot.Driver.Facade.ThreatCodex.BuildMapDossiers(
+                    boot.Driver.Facade.Session.Host.Layout)[0];
+                Assert.That(panel.TrySetTierFilter(first.Profile.Tier), Is.True);
+                Assert.That(panel.DisplayedDossierRowCount, Is.GreaterThan(0));
+                Transform filteredRow = rows.GetChild(rows.childCount - 1);
+                Assert.That(Label("CycleDossierTierButton"), Does.StartWith("Type: "));
+                Assert.That(Label("CycleDossierTierButton"), Is.Not.EqualTo("Type: All"));
+
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                Assert.That(Label("CloseBestiaryButton"), Is.EqualTo("关闭图鉴"));
+                Assert.That(Label("CycleDossierTierButton"), Does.StartWith("类型："));
+                Assert.That(Label("CycleDossierTierButton"), Is.Not.EqualTo("类型：全部"));
+                Assert.That(rows.GetChild(rows.childCount - 1), Is.SameAs(filteredRow));
+                Assert.That(panel.TierFilter, Is.EqualTo(first.Profile.Tier));
+                Assert.That(panel.StudiedCount, Is.EqualTo(studied));
+                Assert.That(boot.Driver.Facade.BountyAndSupply.SaltSilverBalance, Is.EqualTo(balance));
+                modal.Find("CloseBestiaryButton").GetComponent<Button>().onClick.Invoke();
+                Assert.That(panel.IsVisible, Is.False);
+            }
+            finally
+            {
+                RpgUiLocalization.SetLanguage(oldLocale);
+                Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
         public void BestiaryHudPanel_AllFourRegions_NativeReadableRowsFitWithoutExtraRewards()
         {
             var font = Resources.Load<Font>("Fonts/RpgCjk");
@@ -113,8 +203,10 @@ namespace Rpg.Tests.Editor
             foreach (var spec in RpgExpandedWorldScale.AllSpecs)
             {
                 var root = new GameObject("BestiaryFilterButtons_" + spec.MapId);
+                string oldLocale = RpgUiLocalization.Language;
                 try
                 {
+                    RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                     using (var boot = new RpgMapSceneBootstrapper(
                         initialMapId: spec.MapId, overrideTileSlices: new Sprite[] { null }))
                     using (var panel = new RpgMapBestiaryHudPanel(root.transform, boot))
@@ -194,6 +286,7 @@ namespace Rpg.Tests.Editor
                 }
                 finally
                 {
+                    RpgUiLocalization.SetLanguage(oldLocale);
                     UnityEngine.Object.DestroyImmediate(root);
                 }
             }
