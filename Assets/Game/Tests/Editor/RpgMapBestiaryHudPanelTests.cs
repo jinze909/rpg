@@ -99,6 +99,97 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void BestiaryStudyButtonsFollowLocaleWithoutRebuildingRowsOrStudying()
+        {
+            var root = new GameObject("BestiaryStudyButtonLocale");
+            string oldLocale = RpgUiLocalization.Language;
+            try
+            {
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                using var boot = new RpgMapSceneBootstrapper(
+                    initialMapId: RpgWorldMapId.EchoWell, overrideTileSlices: new Sprite[] { null });
+                using var panel = new RpgMapBestiaryHudPanel(root.transform, boot);
+                panel.ApplyLayoutForViewportAspect(320f / 568f);
+                Assert.That(panel.Show(), Is.True);
+
+                var facade = boot.Driver.Facade;
+                var dossiers = facade.ThreatCodex.BuildMapDossiers(facade.Session.Host.Layout);
+                Assert.That(dossiers.Count, Is.GreaterThanOrEqualTo(2));
+
+                var canvas = root.transform.Find("MapBestiaryHudPanel").GetComponent<Canvas>();
+                var rows = canvas.transform.Find("BestiaryModalBox/DossierRows");
+                string studiedMarkerId = dossiers[0].MarkerId;
+                string unstudiedMarkerId = dossiers[1].MarkerId;
+                int unstudiedBonus = dossiers[1].Profile.CodexStudySilverBonus;
+
+                rows.Find("DossierRow_" + studiedMarkerId + "/StudyButton").GetComponent<Button>().onClick.Invoke();
+                Assert.That(panel.StudiedCount, Is.EqualTo(1));
+                int balanceAfterStudy = facade.BountyAndSupply.SaltSilverBalance;
+
+                Transform studiedRow = rows.Find("DossierRow_" + studiedMarkerId);
+                Transform unstudiedRow = rows.Find("DossierRow_" + unstudiedMarkerId);
+                Button studiedBtn = studiedRow.Find("StudyButton").GetComponent<Button>();
+                Button unstudiedBtn = unstudiedRow.Find("StudyButton").GetComponent<Button>();
+                Text studiedText = studiedRow.Find("StudyButton/Text").GetComponent<Text>();
+                Text unstudiedText = unstudiedRow.Find("StudyButton/Text").GetComponent<Text>();
+
+                Assert.That(studiedBtn.interactable, Is.False);
+                Assert.That(unstudiedBtn.interactable, Is.True);
+                Assert.That(studiedText.text, Is.EqualTo("已收录"));
+                Assert.That(unstudiedText.text, Is.EqualTo("研读\n+" + unstudiedBonus + "盐银"));
+
+                void AssertUnclipped(Text caption, string label)
+                {
+                    Canvas.ForceUpdateCanvases();
+                    var generator = new TextGenerator();
+                    var settings = caption.GetGenerationSettings(caption.rectTransform.rect.size);
+                    settings.verticalOverflow = VerticalWrapMode.Overflow;
+                    Assert.That(generator.Populate(caption.text, settings), Is.True, label);
+                    Assert.That(caption.cachedTextGenerator.characterCountVisible,
+                        Is.EqualTo(generator.characterCountVisible), label + " must fit without truncation");
+                }
+
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                Assert.That(rows.Find("DossierRow_" + studiedMarkerId), Is.SameAs(studiedRow));
+                Assert.That(rows.Find("DossierRow_" + unstudiedMarkerId), Is.SameAs(unstudiedRow));
+                Assert.That(studiedBtn.interactable, Is.False);
+                Assert.That(unstudiedBtn.interactable, Is.True);
+                Assert.That(studiedText.text, Is.EqualTo("Recorded"));
+                Assert.That(unstudiedText.text, Is.EqualTo("Study\n+" + unstudiedBonus + " Salt-Silver"));
+                AssertUnclipped(studiedText, "PortraitStudiedEn");
+                AssertUnclipped(unstudiedText, "PortraitUnstudiedEn");
+                Assert.That(panel.StudiedCount, Is.EqualTo(1));
+                Assert.That(facade.BountyAndSupply.SaltSilverBalance, Is.EqualTo(balanceAfterStudy));
+
+                panel.ApplyLayoutForViewportAspect(16f / 9f);
+                Transform legacyStudiedRow = rows.Find("DossierRow_" + studiedMarkerId);
+                Transform legacyUnstudiedRow = rows.Find("DossierRow_" + unstudiedMarkerId);
+                Text legacyStudiedText = legacyStudiedRow.Find("StudyButton/Text").GetComponent<Text>();
+                Text legacyUnstudiedText = legacyUnstudiedRow.Find("StudyButton/Text").GetComponent<Text>();
+                Assert.That(legacyStudiedText.text, Is.EqualTo("Recorded"));
+                Assert.That(legacyUnstudiedText.text, Is.EqualTo("Study (+" + unstudiedBonus + " Salt-Silver)"));
+                AssertUnclipped(legacyStudiedText, "LegacyStudiedEn");
+                AssertUnclipped(legacyUnstudiedText, "LegacyUnstudiedEn");
+
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                Assert.That(rows.Find("DossierRow_" + studiedMarkerId), Is.SameAs(legacyStudiedRow));
+                Assert.That(rows.Find("DossierRow_" + unstudiedMarkerId), Is.SameAs(legacyUnstudiedRow));
+                Assert.That(legacyStudiedText.text, Is.EqualTo("已收录"));
+                Assert.That(legacyUnstudiedText.text, Is.EqualTo("研读（+" + unstudiedBonus + "盐银）"));
+                Assert.That(panel.StudiedCount, Is.EqualTo(1));
+                Assert.That(facade.BountyAndSupply.SaltSilverBalance, Is.EqualTo(balanceAfterStudy));
+
+                panel.Dispose();
+                Assert.DoesNotThrow(() => RpgUiLocalization.SetLanguage(RpgUiLocalization.English));
+            }
+            finally
+            {
+                RpgUiLocalization.SetLanguage(oldLocale);
+                Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
         public void BestiaryHudPanel_AllFourRegions_NativeReadableRowsFitWithoutExtraRewards()
         {
             var font = Resources.Load<Font>("Fonts/RpgCjk");
