@@ -131,6 +131,8 @@ namespace Rpg.Tests.Editor
                 int silver = supply.SaltSilverBalance;
                 int owned = supply.GetOwnedSupplyCount("flare");
                 int price = haven.GetDiscountedUnitCost(RpgWorldMapId.EchoWell, "flare");
+                var actionCaption = quotedAction.GetComponentInChildren<Text>(true);
+                Assert.AreEqual("兑换×1", actionCaption.text);
 
                 AssertTab(supplies, "营地补给兑换");
                 AssertTab(bounties, "区域悬赏契约");
@@ -140,6 +142,12 @@ namespace Rpg.Tests.Editor
                 AssertTab(bounties, "Regional bounty contracts");
                 Assert.AreSame(stockRow, rows.Find("SupplyRow_flare"));
                 Assert.AreEqual(quotedText, quote.text);
+                Assert.AreSame(quotedAction, stockRow.Find("ActionButton").GetComponent<Button>());
+                Assert.AreSame(originalOffer, quotedAction.onClick);
+                Assert.AreEqual("Buy ×1", actionCaption.text);
+                Assert.LessOrEqual(actionCaption.preferredHeight, actionCaption.rectTransform.rect.height + 1f);
+                Assert.AreEqual(silver, supply.SaltSilverBalance);
+                Assert.AreEqual(owned, supply.GetOwnedSupplyCount("flare"));
                 Assert.AreEqual(RpgCampMerchantTab.Supplies, panel.CurrentTab);
                 RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "map-camp-merchant-live-tabs-320x568-en", 320, 568);
 
