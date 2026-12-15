@@ -749,7 +749,7 @@ namespace Rpg.Tests.Editor
                 yield return CaptureNativePortraitWharf(owner.transform, dock.PlayerPosition);
                 // A short portrait has a different native world crop from 320x800.
                 // Use the same real gangway, then continue the input path below.
-                Vector3 shortPortraitHero = dock.PlayerPosition;
+                Vector2 shortPortraitHero = dock.PlayerPosition;
                 Camera wharfCamera = Camera.main;
                 RenderTexture wharfTarget = wharfCamera.targetTexture;
                 Rect wharfRect = wharfCamera.rect;
