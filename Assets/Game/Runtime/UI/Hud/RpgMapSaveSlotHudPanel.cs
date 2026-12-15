@@ -144,10 +144,34 @@ namespace Rpg.Runtime
             _rowsRect = rowsRect;
             _rowContainer = rowsGo.transform;
 
+            RpgUiLocalization.Changed += RefreshRowActionCopy;
             ApplyLayoutForViewportAspect(ResolveLiveViewportAspect(), refreshRows: false);
             _visible = false;
             _rootObject.SetActive(false);
             Refresh();
+        }
+
+        private void RefreshRowActionCopy()
+        {
+            if (IsDisposed)
+                return;
+
+            SetActionButtonCopy(_saveButtons, "map.save_slot.button.save");
+            SetActionButtonCopy(_loadButtons, "map.save_slot.button.load");
+            SetActionButtonCopy(_deleteButtons, "map.save_slot.button.delete");
+        }
+
+        private static void SetActionButtonCopy(Dictionary<RpgMapSaveSlotId, Button> buttons, string key)
+        {
+            string copy = RpgUiLocalization.Get(key);
+            foreach (Button btn in buttons.Values)
+            {
+                if (btn == null)
+                    continue;
+                var label = btn.GetComponentInChildren<Text>(true);
+                if (label != null)
+                    label.text = copy;
+            }
         }
 
         public bool Show()
@@ -438,6 +462,7 @@ namespace Rpg.Runtime
             }
 
             _disposed = true;
+            RpgUiLocalization.Changed -= RefreshRowActionCopy;
             _visible = false;
             RestoreOutsideFocus();
             ClearRows();
@@ -676,7 +701,7 @@ namespace Rpg.Runtime
             _saveButtons[slotId] = CreateActionButton(
                 rowGo.transform, "SaveButton",
                 saveMin, saveMax,
-                Zh("map.save_slot.button.save"), _font, canSave, () =>
+                RpgUiLocalization.Get("map.save_slot.button.save"), _font, canSave, () =>
                 {
                     if (!ValidateSlotRevision(slotId, revision))
                         return;
@@ -690,7 +715,7 @@ namespace Rpg.Runtime
             _loadButtons[slotId] = CreateActionButton(
                 rowGo.transform, "LoadButton",
                 loadMin, loadMax,
-                Zh("map.save_slot.button.load"), _font, canLoad, () =>
+                RpgUiLocalization.Get("map.save_slot.button.load"), _font, canLoad, () =>
                 {
                     if (ValidateSlotRevision(slotId, revision))
                         HandleLoadClicked(slotId);
@@ -699,7 +724,7 @@ namespace Rpg.Runtime
             _deleteButtons[slotId] = CreateActionButton(
                 rowGo.transform, "DeleteButton",
                 deleteMin, deleteMax,
-                Zh("map.save_slot.button.delete"), _font, canDelete, () =>
+                RpgUiLocalization.Get("map.save_slot.button.delete"), _font, canDelete, () =>
                 {
                     if (ValidateSlotRevision(slotId, revision))
                         RequestDelete(slotId, revision);
