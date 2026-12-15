@@ -743,6 +743,15 @@ namespace Rpg.Tests.Editor
                 yield return Interact(input, keyboard);
                 yield return WaitForWharfCameraOnHero(dock);
                 AssertWharfHasTheOnlyCameraController(dock);
+                string dockReply = RpgUiLocalization.Get("m04.dock.hud.a_yuan_reply");
+                if (RpgUiLocalization.Language == RpgUiLocalization.English)
+                {
+                    Assert.That(dockReply, Does.Contain("I'll take the helm")
+                        .And.Contain("tender's tied up east"));
+                    Assert.That(owner.GetComponentsInChildren<Text>(false)
+                        .Any(label => label.text != null && label.text.Contains(dockReply)), Is.True,
+                        "The actual gangway HUD must display the compact English contractions.");
+                }
                 CaptureStoryGameView(owner.transform, "m04-live-wharf-gangway.png",
                     dock.PlayerPosition, "M04 wharf HUD", false);
                 // Let the live URP/Cinemachine loop see the phone target before recording.

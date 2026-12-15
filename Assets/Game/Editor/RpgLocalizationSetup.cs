@@ -587,7 +587,7 @@ namespace Rpg.Editor
             ("m04.qi_que_cup.action.look_at_cup", "Look at the cup", "看看那只杯子"),
             ("m04.qi_que_cup.action.continue", "Continue preparations", "继续出航准备"),
             ("m04.dock.hud.heading", "Linchao wharf    Preparations {0}/2", "临潮码头　　启航准备 {0}/2"),
-            ("m04.dock.hud.a_yuan_reply", "A Yuan: “I’ll take the helm. Two deckhands are aboard. The tender’s tied up east; go have a look.”", "阿鸢：“舵我来掌，船上还有两个船工。浅驳拴在东边，你去看一眼。”"),
+            ("m04.dock.hud.a_yuan_reply", "A Yuan: “I'll take the helm. Two deckhands are aboard. The tender's tied up east; go have a look.”", "阿鸢：“舵我来掌，船上还有两个船工。浅驳拴在东边，你去看一眼。”"),
             ("m04.dock.hud.tender_note", "The tender nudges the piles, riding high enough to skim the reefs. A letter tucked in the rail: someone will meet you at Red Salt.", "浅驳轻轻碰着桩子，吃水浅得能贴着礁过去。舷边夹着一封信：赤盐外港有人接应。"),
             ("m04.dock.hud.action.gangway", "Ask A Yuan about the hull and crew", "向阿鸢核实船况与船员"),
             ("m04.dock.hud.action.tender", "Check the shallow tender and landing note", "核实浅水驳船与接应书信"),
