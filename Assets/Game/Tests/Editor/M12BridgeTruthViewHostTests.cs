@@ -376,7 +376,7 @@ namespace Rpg.Tests.Editor
                 var rect = (RectTransform)choice.transform;
                 Assert.That(choice.IsInteractable(), Is.True);
                 Assert.That(rect.rect.height, Is.EqualTo(80f));
-                Assert.That(choice.GetComponentInChildren<UnityEngine.UI.Text>().fontSize, Is.EqualTo(30));
+                AssertReadableActionCaption(choice.GetComponentInChildren<UnityEngine.UI.Text>(), 36);
                 Assert.That(rect.anchoredPosition.y + rect.rect.height / 2f, Is.LessThan(bottom));
                 bottom = rect.anchoredPosition.y - rect.rect.height / 2f;
             }
@@ -388,7 +388,7 @@ namespace Rpg.Tests.Editor
                 var echo = (RectTransform)view.LinSuEchoButton.transform;
                 Assert.That(echo.anchoredPosition.y + echo.rect.height / 2f, Is.LessThan(bottom));
                 Assert.That(view.LinSuEchoButton.IsInteractable(), Is.True);
-                Assert.That(view.LinSuEchoButton.GetComponentInChildren<UnityEngine.UI.Text>().fontSize, Is.EqualTo(30));
+                AssertReadableActionCaption(view.LinSuEchoButton.GetComponentInChildren<UnityEngine.UI.Text>(), 34);
             }
             RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "m12-disclosure-portrait-choices" + caption, 320, 800);
 
@@ -400,8 +400,30 @@ namespace Rpg.Tests.Editor
             Assert.That(view.Pager.FullText, Is.EqualTo(fullText));
             Assert.That(view.Pager.PageText.fontSize, Is.EqualTo(18));
             Assert.That(((RectTransform)buttons[0].transform).sizeDelta, Is.EqualTo(new Vector2(272f, 38f)));
+            Assert.That(buttons[0].GetComponentInChildren<UnityEngine.UI.Text>().fontSize, Is.EqualTo(15));
             if (expectLinSu)
+            {
                 Assert.That(((RectTransform)view.LinSuEchoButton.transform).sizeDelta, Is.EqualTo(new Vector2(218f, 28f)));
+                Assert.That(view.LinSuEchoButton.GetComponentInChildren<UnityEngine.UI.Text>().fontSize, Is.EqualTo(14));
+            }
+        }
+
+        private static void AssertReadableActionCaption(UnityEngine.UI.Text label, int size)
+        {
+            Assert.That(label.fontSize, Is.EqualTo(size));
+            Assert.That(label.resizeTextMaxSize, Is.EqualTo(size));
+            var constrained = label.GetGenerationSettings(label.rectTransform.rect.size);
+            constrained.resizeTextForBestFit = false;
+            var unclipped = constrained;
+            unclipped.verticalOverflow = VerticalWrapMode.Overflow;
+            using (var clipped = new TextGenerator())
+            using (var whole = new TextGenerator())
+            {
+                Assert.That(clipped.Populate(label.text, constrained), Is.True, label.text);
+                Assert.That(whole.Populate(label.text, unclipped), Is.True, label.text);
+                Assert.That(clipped.lineCount, Is.EqualTo(whole.lineCount), label.text);
+                Assert.That(clipped.characterCountVisible, Is.EqualTo(whole.characterCountVisible), label.text);
+            }
         }
 
         [Test]
