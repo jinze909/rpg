@@ -1,19 +1,105 @@
 using NUnit.Framework;
 using Rpg.Runtime;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace Rpg.Tests.Editor
 {
     public sealed class RpgMapCartographyReputationHudPanelTests
     {
         [Test]
+        public void CartographyRegionSelectorLocalizesWithoutChangingTheSelectedRegionOrRecord()
+        {
+            var root = new GameObject("Cartography bilingual selector");
+            string originalLocale = RpgUiLocalization.Language;
+            try
+            {
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                using var boot = new RpgMapSceneBootstrapper(
+                    initialMapId: RpgWorldMapId.EchoWell, overrideTileSlices: new Sprite[] { null });
+                using var panel = new RpgMapCartographyReputationHudPanel(root.transform, boot);
+                panel.LayoutForViewportAspect(320f / 568f);
+                Assert.That(panel.Show(), Is.True);
+                var canvas = root.transform.Find("MapCartographyReputationHudPanel").GetComponent<Canvas>();
+                var modal = canvas.transform.Find("CartographyReputationModalBox");
+                var tabs = modal.Find("RegionTabs");
+                var rows = modal.Find("DistrictAndMilestoneRows");
+                Button Region(RpgWorldMapId id) => tabs.Find("Tab_" + id).GetComponent<Button>();
+                var top = tabs.Find("HighestStandingButton").GetComponent<Button>();
+                Text Caption(Button button) => button.transform.Find("Label").GetComponent<Text>();
+                void AssertEveryTabGlyphFits()
+                {
+                    Canvas.ForceUpdateCanvases();
+                    foreach (Transform tab in tabs)
+                    {
+                        if (!tab.TryGetComponent<Button>(out var button)) continue;
+                        Text text = Caption(button);
+                        Vector2 size = text.rectTransform.rect.size;
+                        Assert.That(size.x, Is.Positive, text.text);
+                        Assert.That(size.y, Is.Positive, text.text);
+                        var settings = text.GetGenerationSettings(size);
+                        settings.verticalOverflow = VerticalWrapMode.Overflow;
+                        var reference = new TextGenerator();
+                        Assert.That(reference.Populate(text.text, settings), Is.True, text.text);
+                        Assert.That(text.preferredWidth, Is.LessThanOrEqualTo(size.x + 1f), text.text + ": must fit one line");
+                        Assert.That(text.cachedTextGenerator.characterCountVisible,
+                            Is.EqualTo(reference.characterCountVisible), text.text + ": clipped glyphs");
+                    }
+                }
+                Region(RpgWorldMapId.RedSaltHarbor).onClick.Invoke();
+                Assert.That(panel.SelectedMapId, Is.EqualTo(RpgWorldMapId.RedSaltHarbor));
+                Assert.That(Caption(top).text, Is.EqualTo("最高声望"));
+                Assert.That(rows.childCount, Is.Positive);
+                var row = rows.GetChild(rows.childCount - 1);
+                int count = panel.DisplayedRowCount;
+                int wallet = boot.Driver.Facade.BountyAndSupply.SaltSilverBalance;
+                string summary = panel.SummaryText;
+                AssertEveryTabGlyphFits();
+                RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "map-cartography-region-selector-320x568-zh", 320, 568);
+
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                Assert.That(Caption(top).text, Is.EqualTo("Top standing"));
+                Canvas.ForceUpdateCanvases();
+                Assert.That(Caption(Region(RpgWorldMapId.EchoWell)).text, Is.EqualTo("Echo Well"));
+                Assert.That(Caption(Region(RpgWorldMapId.RedSaltHarbor)).text, Is.EqualTo("Red Salt Harbor"));
+                Assert.That(Caption(Region(RpgWorldMapId.WhitewaterCrossing)).text, Is.EqualTo("Whitewater"));
+                Assert.That(Caption(Region(RpgWorldMapId.MineCamp)).text, Is.EqualTo("Mine Camp"));
+                Assert.That(Caption(top).preferredHeight, Is.LessThanOrEqualTo(Caption(top).rectTransform.rect.height + 1f));
+                Assert.That(panel.SelectedMapId, Is.EqualTo(RpgWorldMapId.RedSaltHarbor));
+                Assert.That(panel.DisplayedRowCount, Is.EqualTo(count));
+                Assert.That(rows.GetChild(rows.childCount - 1), Is.SameAs(row));
+                Assert.That(row.gameObject.activeInHierarchy, Is.True);
+                Assert.That(panel.SummaryText, Is.EqualTo(summary));
+                Assert.That(boot.Driver.Facade.BountyAndSupply.SaltSilverBalance, Is.EqualTo(wallet));
+                AssertEveryTabGlyphFits();
+                RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "map-cartography-region-selector-320x568-en", 320, 568);
+                panel.LayoutForViewportAspect(960f / 540f);
+                AssertEveryTabGlyphFits();
+                panel.LayoutForViewportAspect(320f / 568f);
+                AssertEveryTabGlyphFits();
+                top.onClick.Invoke();
+                Assert.That(panel.SelectedMapId, Is.EqualTo(panel.LastWorldReputationOverview.HighestStandingMapId));
+                Assert.That(boot.Driver.Facade.BountyAndSupply.SaltSilverBalance, Is.EqualTo(wallet));
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                Assert.That(Caption(top).text, Is.EqualTo("最高声望"));
+            }
+            finally
+            {
+                RpgUiLocalization.SetLanguage(originalLocale);
+                Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
         public void CartographyReputationHudPanel_AllFourRegions_HighestStandingButtonUsesLiveOverviewAndInputGuards()
         {
             foreach (RpgExpandedMapSpec spec in RpgExpandedWorldScale.AllSpecs)
             {
                 var root = new GameObject("CartographyHighestStandingRoot");
+                string originalLocale = RpgUiLocalization.Language;
                 try
                 {
+                    RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                     using (var boot = new RpgMapSceneBootstrapper(
                         initialMapId: spec.MapId, overrideTileSlices: new Sprite[] { null }))
                     using (var panel = new RpgMapCartographyReputationHudPanel(root.transform, boot))
@@ -103,6 +189,7 @@ namespace Rpg.Tests.Editor
                 }
                 finally
                 {
+                    RpgUiLocalization.SetLanguage(originalLocale);
                     UnityEngine.Object.DestroyImmediate(root);
                 }
             }
