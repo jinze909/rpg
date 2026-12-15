@@ -438,22 +438,31 @@ namespace Rpg.Tests.Editor
                     Assert.That(host.Session.Phase, Is.EqualTo(M12Phase.TruthDisclosureChoice));
                     Assert.That(host.Session.LinSuEchoHeard, Is.False);
                     int before = writes;
-                    foreach (string language in new[] { RpgUiLocalization.English, RpgUiLocalization.Chinese })
+                    GameObject mainCanvas = view.Panel.GetComponentInParent<Canvas>().gameObject;
+                    mainCanvas.SetActive(false);
+                    try
                     {
-                        RpgUiLocalization.SetLanguage(language);
-                        using (var langHost = new M12BridgeTruthHost(
-                            root.transform, () => true, () => true, () => true,
-                            () => true, () => true, read,
-                            (key, value) => { values[key] = value; writes++; }))
+                        foreach (string language in new[] { RpgUiLocalization.English, RpgUiLocalization.Chinese })
                         {
-                            Assert.That(langHost.TryOpen(), Is.True);
-                            var langView = langHost.ActiveView;
-                            langView.YouSaidThatLastTimeButton.onClick.Invoke();
-                            langView.HearHanAndYiLeiButton.onClick.Invoke();
-                            langView.HearJiangShenButton.onClick.Invoke();
-                            langView.HearShenLiButton.onClick.Invoke();
-                            AssertAndCapturePortraitDisclosure(langView, language, expectLinSu: true);
+                            RpgUiLocalization.SetLanguage(language);
+                            using (var langHost = new M12BridgeTruthHost(
+                                root.transform, () => true, () => true, () => true,
+                                () => true, () => true, read,
+                                (key, value) => { values[key] = value; writes++; }))
+                            {
+                                Assert.That(langHost.TryOpen(), Is.True);
+                                var langView = langHost.ActiveView;
+                                langView.YouSaidThatLastTimeButton.onClick.Invoke();
+                                langView.HearHanAndYiLeiButton.onClick.Invoke();
+                                langView.HearJiangShenButton.onClick.Invoke();
+                                langView.HearShenLiButton.onClick.Invoke();
+                                AssertAndCapturePortraitDisclosure(langView, language, expectLinSu: true);
+                            }
                         }
+                    }
+                    finally
+                    {
+                        mainCanvas.SetActive(true);
                     }
                     Assert.That(writes, Is.EqualTo(before));
                     view.LayoutForViewportAspect(320f / 800f);
@@ -508,7 +517,7 @@ namespace Rpg.Tests.Editor
                 {
                     RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                     Assert.That(view.Body.text, Does.Contain("families who ask can consult"));
-                    StringAssert.Contains("Yi Lei\'s presence and authority to hold the records are not established", view.Pager.FullText);
+                    StringAssert.Contains("Yi Lei's presence and authority to hold the records are not established", view.Pager.FullText);
                     StringAssert.Contains("Once the transfer is complete", view.Pager.FullText);
                     StringAssert.DoesNotContain("Yi Lei:", view.Pager.FullText);
                     StringAssert.DoesNotContain("come to me for safekeeping", view.Pager.FullText);
@@ -525,29 +534,38 @@ namespace Rpg.Tests.Editor
                     view.Pager.FinishAll();
                     RpgFrameCapture.CaptureStoryCanvas(view.Panel.GetComponentInParent<Canvas>(), "m12-bridge-disclosure-choice-context-en");
                     RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
-                    using (var zhHost = new M12BridgeTruthHost(
-                        root.transform, () => true, () => false, () => false,
-                        () => false, () => false, read, write))
+                    GameObject mainCanvas = view.Panel.GetComponentInParent<Canvas>().gameObject;
+                    mainCanvas.SetActive(false);
+                    try
                     {
-                        Assert.That(zhHost.TryOpen(), Is.True);
-                        var zhView = zhHost.ActiveView;
-                        zhView.SomeWantNoMoreWarButton.onClick.Invoke();
-                        zhView.HearJiangShenButton.onClick.Invoke();
-                        zhView.HearHanAndYiLeiButton.onClick.Invoke();
-                        Assert.That(zhView.Body.text, Does.Contain("只收存未披露的材料"));
-                        StringAssert.Contains("伊蕾是否在场、是否仍有保管权限，眼下没有核实", zhView.Pager.FullText);
-                        StringAssert.Contains("移交办妥后", zhView.Pager.FullText);
-                        StringAssert.DoesNotContain("伊蕾：“", zhView.Pager.FullText);
-                        StringAssert.DoesNotContain("交给我保管", zhView.Pager.FullText);
-                        StringAssert.DoesNotContain("改变当初的承诺", zhView.Pager.FullText);
-                        Assert.That(zhView.PublishTruthButton.GetComponentInChildren<UnityEngine.UI.Text>().text,
-                            Is.EqualTo("公开已核实的材料"));
-                        Assert.That(zhView.SealTruthButton.GetComponentInChildren<UnityEngine.UI.Text>().text,
-                            Is.EqualTo("封存未公开的材料"));
-                        AssertAndCaptureDisclosureFooter(zhView, "m12-disclosure-footer-zh");
-                        AssertAndCaptureShenTestimony(zhView, "有权保管的监察方", "m12-custody-pending-zh");
-                        zhView.Pager.FinishAll();
-                        RpgFrameCapture.CaptureStoryCanvas(zhView.Panel.GetComponentInParent<Canvas>(), "m12-bridge-disclosure-choice-context");
+                        using (var zhHost = new M12BridgeTruthHost(
+                            root.transform, () => true, () => false, () => false,
+                            () => false, () => false, read, write))
+                        {
+                            Assert.That(zhHost.TryOpen(), Is.True);
+                            var zhView = zhHost.ActiveView;
+                            zhView.SomeWantNoMoreWarButton.onClick.Invoke();
+                            zhView.HearJiangShenButton.onClick.Invoke();
+                            zhView.HearHanAndYiLeiButton.onClick.Invoke();
+                            Assert.That(zhView.Body.text, Does.Contain("只收存未披露的材料"));
+                            StringAssert.Contains("伊蕾是否在场、是否仍有保管权限，眼下没有核实", zhView.Pager.FullText);
+                            StringAssert.Contains("移交办妥后", zhView.Pager.FullText);
+                            StringAssert.DoesNotContain("伊蕾：“", zhView.Pager.FullText);
+                            StringAssert.DoesNotContain("交给我保管", zhView.Pager.FullText);
+                            StringAssert.DoesNotContain("改变当初的承诺", zhView.Pager.FullText);
+                            Assert.That(zhView.PublishTruthButton.GetComponentInChildren<UnityEngine.UI.Text>().text,
+                                Is.EqualTo("公开已核实的材料"));
+                            Assert.That(zhView.SealTruthButton.GetComponentInChildren<UnityEngine.UI.Text>().text,
+                                Is.EqualTo("封存未公开的材料"));
+                            AssertAndCaptureDisclosureFooter(zhView, "m12-disclosure-footer-zh");
+                            AssertAndCaptureShenTestimony(zhView, "有权保管的监察方", "m12-custody-pending-zh");
+                            zhView.Pager.FinishAll();
+                            RpgFrameCapture.CaptureStoryCanvas(zhView.Panel.GetComponentInParent<Canvas>(), "m12-bridge-disclosure-choice-context");
+                        }
+                    }
+                    finally
+                    {
+                        mainCanvas.SetActive(true);
                     }
                 }
                 finally { RpgUiLocalization.SetLanguage(language); }
