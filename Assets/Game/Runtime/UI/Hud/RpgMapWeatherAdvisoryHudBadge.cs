@@ -257,7 +257,14 @@ namespace Rpg.Runtime
                 RpgMapWeatherKind.AshHaze => "Ash haze",
                 _ => "Clear"
             };
-            string advice = report.RecommendCampfireRest ? "Rest at a campfire until dawn." : report.RiskLevel switch
+            if (report.RecommendCampfireRest)
+            {
+                // The clock counts to the next time phase, not the end of the
+                // recommended rest or a prediction that the gale will clear.
+                return string.Format(RpgUiLocalization.Get("map.weather.badge.rest_clock", RpgUiLocalization.English),
+                    weather, report.NextPhase, report.MinutesUntilNextPhase);
+            }
+            string advice = report.RiskLevel switch
             {
                 RpgMapTravelRiskLevel.StealthAdvantage => "Poor patrol visibility favors stealth.",
                 RpgMapTravelRiskLevel.Caution => "Pack rations and a lantern.",
