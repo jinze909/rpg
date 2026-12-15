@@ -20,7 +20,7 @@ namespace Rpg.Runtime
         // Authored beacon names, routes and status receipts stay in their original language.
         // Action labels use the current UI locale without rebuilding the rows.
         private static string Zh(string key) => RpgUiLocalization.Get(key, RpgUiLocalization.Chinese);
-        private static string EncounterBlockedStatus => Zh("map.fast_travel.panel.encounter_blocked");
+        private const string EncounterBlockedStatusKey = "map.fast_travel.panel.encounter_blocked";
         private static readonly Vector2 LegacyModalSize = new Vector2(940f, 560f);
         private const float NarrowPortraitReferenceWidth = 1280f;
         private const float NarrowPortraitModalWidth = 1220f;
@@ -49,6 +49,7 @@ namespace Rpg.Runtime
         private readonly Dictionary<Text, string> _actionCaptionKeys = new Dictionary<Text, string>();
         private RpgMapBeaconNetworkSummary _lastNetworkSummary;
         private RpgWorldMapId? _statusMapId;
+        private bool _showsEncounterLock;
         private string _nearestDiscoveredBeaconId = string.Empty;
         private float _nearestDiscoveredBeaconDistanceTiles;
         private string _nearestUndiscoveredBeaconId = string.Empty;
@@ -143,6 +144,8 @@ namespace Rpg.Runtime
             if (IsDisposed || _bootstrapper.IsDisposed) return;
             if (_closeButtonText != null)
                 _closeButtonText.text = RpgUiLocalization.Get("map.fast_travel.panel.close");
+            if (_showsEncounterLock)
+                _statusText.text = RpgUiLocalization.Get(EncounterBlockedStatusKey);
             foreach (var caption in _actionCaptionKeys)
             {
                 if (caption.Key != null)
@@ -289,6 +292,7 @@ namespace Rpg.Runtime
             if (_statusMapId != mapId)
             {
                 _statusText.text = string.Empty;
+                _showsEncounterLock = false;
                 _statusMapId = mapId;
             }
             Vector2 playerPos = host.PlayerPosition;
@@ -296,12 +300,14 @@ namespace Rpg.Runtime
             bool encounterActive = host.Bridge.IsInDangerEncounter;
             if (encounterActive)
             {
-                _statusText.text = EncounterBlockedStatus;
+                _statusText.text = RpgUiLocalization.Get(EncounterBlockedStatusKey);
             }
-            else if (_statusText.text == EncounterBlockedStatus)
+            else if (_showsEncounterLock)
             {
                 _statusText.text = string.Empty;
             }
+
+            _showsEncounterLock = encounterActive;
 
             _lastNetworkSummary = RpgMapFastTravelRoutePlanner.BuildBeaconNetworkSummary(mapId, tracker);
             _unlockedBeaconCount = _lastNetworkSummary.DiscoveredBeaconCount;
@@ -450,6 +456,7 @@ namespace Rpg.Runtime
                 }
 
                 _statusMapId = facade.CurrentMapId;
+                _showsEncounterLock = false;
                 _statusText.text = string.Format(Zh("map.fast_travel.panel.status.warped"), markerTitleZh,
                                    host.CurrentTile.x, host.CurrentTile.y);
                 Refresh();
@@ -458,6 +465,7 @@ namespace Rpg.Runtime
 
             // A stale row tap is an error in the currently open region.
             _statusMapId = facade.CurrentMapId;
+            _showsEncounterLock = false;
             _statusText.text = Zh("map.fast_travel.panel.status.unavailable");
             Refresh();
             return false;
