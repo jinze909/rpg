@@ -529,12 +529,16 @@ namespace Rpg.Tests.Editor
                     staleButton.onClick.Invoke();
                     Assert.AreEqual(position, host.PlayerPosition);
                     Assert.IsTrue(host.Bridge.IsInDangerEncounter);
-                    Assert.IsTrue(panel.StatusText.Contains("遭遇战进行中"));
+                    Assert.That(panel.StatusText, Is.EqualTo("遭遇战进行中，结束后可传送"));
                     var blockedButton = root.transform.Find(buttonPath).GetComponent<UnityEngine.UI.Button>();
                     Assert.IsFalse(blockedButton.interactable);
                     var blockedCaption = blockedButton.GetComponentInChildren<Text>();
                     Assert.That(blockedCaption.text, Is.EqualTo("战斗中"));
+                    panel.ApplyLayoutForViewportAspect(320f / 568f);
+                    RpgFrameCapture.CaptureOverlayCanvasAt(blockedButton.GetComponentInParent<Canvas>(),
+                        "map-beacon-actions-in-combat-320x568-zh", 320, 568);
                     RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                    Assert.That(panel.StatusText, Is.EqualTo("Encounter in progress; warp when it ends"));
                     Assert.That(blockedCaption.text, Is.EqualTo("In combat"));
                     Assert.That(root.transform.Find(buttonPath).gameObject, Is.SameAs(blockedButton.gameObject));
                     Assert.That(blockedButton.interactable, Is.False);
@@ -549,13 +553,16 @@ namespace Rpg.Tests.Editor
 
                     Assert.IsTrue(host.Bridge.TryResolveDangerZoneVictory(danger.Id, true, out _));
                     panel.Refresh();
-                    Assert.IsFalse(panel.StatusText.Contains("遭遇战进行中"));
+                    Assert.That(panel.StatusText, Is.Empty, "Victory clears the notice regardless of its displayed language.");
                     var restored = root.transform.Find(buttonPath).GetComponent<Button>();
                     Assert.That(restored.interactable, Is.True);
                     Assert.That(restored.GetComponentInChildren<Text>().text, Is.EqualTo("Warp now"));
                     Assert.IsTrue(panel.TryClickWarp("rsh.salt-market"));
                     Assert.AreEqual(new Vector2Int(1700, 1260), host.CurrentTile);
                     Assert.IsTrue(panel.StatusText.Contains("已传送至"));
+                    string receipt = panel.StatusText;
+                    RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                    Assert.That(panel.StatusText, Is.EqualTo(receipt), "Locale changes must not replace the current region's warp receipt.");
                 }
             }
             finally
