@@ -24,7 +24,7 @@ namespace Rpg.Runtime
         private const float ShortPortraitHeightThreshold = 1850f;
 
         // Authored digest records (district, weather, faction, body) stay Chinese;
-        // the modal's action buttons follow the active UI language.
+        // the heading and action buttons follow the active UI language.
         private static string Copy(string key) => RpgUiLocalization.Get(key, RpgUiLocalization.Chinese);
 
         private readonly RpgMapSceneBootstrapper _bootstrapper;
@@ -189,7 +189,7 @@ namespace Rpg.Runtime
             _visible = false;
             _rootObject.SetActive(false);
             Refresh(0f);
-            RpgUiLocalization.Changed += RefreshLocalizedActions;
+            RpgUiLocalization.Changed += RefreshLocalizedChrome;
         }
 
         public void LayoutForViewportAspect(float aspect)
@@ -345,8 +345,7 @@ namespace Rpg.Runtime
                 _supplyUseService);
             _refreshCount++;
 
-            _headerText.text = string.Format(Copy("map.expedition.digest.header"),
-                _lastDigest.MapDisplayNameZh, _lastDigest.DistrictDisplayNameZh);
+            RefreshLocalizedHeading();
             _statusRibbonText.text = string.Format(Copy("map.expedition.digest.status_ribbon"),
                 _lastDigest.DayCount, _lastDigest.FormattedClock, _lastDigest.WeatherDisplayNameZh,
                 _lastDigest.FactionNameZh, _lastDigest.ReputationRankZh, _lastDigest.SaltSilverBalance,
@@ -384,12 +383,20 @@ namespace Rpg.Runtime
             return true;
         }
 
-        private void RefreshLocalizedActions()
+        private void RefreshLocalizedHeading()
+        {
+            _headerText.text = string.Format(RpgUiLocalization.Get("map.expedition.digest.header"),
+                _lastDigest.MapDisplayNameZh, _lastDigest.DistrictDisplayNameZh);
+        }
+
+        private void RefreshLocalizedChrome()
         {
             if (IsDisposed)
             {
                 return;
             }
+
+            RefreshLocalizedHeading();
 
             if (_refreshLabel != null)
             {
@@ -409,7 +416,7 @@ namespace Rpg.Runtime
                 return;
             }
 
-            RpgUiLocalization.Changed -= RefreshLocalizedActions;
+            RpgUiLocalization.Changed -= RefreshLocalizedChrome;
             RestoreOutsideFocus();
             _disposed = true;
             _visible = false;

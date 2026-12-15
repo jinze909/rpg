@@ -335,7 +335,8 @@ namespace Rpg.Tests.Editor
                     Assert.AreEqual(RpgWorldMapId.EchoWell, panel.LastDigest.MapId);
                     Assert.AreEqual(RpgMapTravelRiskLevel.Safe, panel.LastDigest.TravelRiskLevel);
                     Assert.Greater(panel.LastDigest.ReadinessScore, 0);
-                    Assert.IsTrue(panel.HeaderText.Contains("远征营火手记"));
+                    StringAssert.Contains(RpgUiLocalization.Language == RpgUiLocalization.Chinese
+                        ? "远征营火手记" : "Expedition campfire journal", panel.HeaderText);
                     Assert.IsTrue(panel.StatusRibbonText.Contains("盐银 88"));
                     Assert.IsTrue(panel.RiskBannerText.Contains("平稳"));
                     Assert.IsTrue(panel.RiskBannerText.Contains("高危区域"));
