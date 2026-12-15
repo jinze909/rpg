@@ -47,6 +47,10 @@ namespace Rpg.Runtime
         private readonly Dictionary<string, Button> _buyButtons = new Dictionary<string, Button>(StringComparer.Ordinal);
         private readonly Dictionary<Text, string> _supplyActionCaptionKeys = new Dictionary<Text, string>();
         private Button _claimBountiesButton;
+        private string _displayedFactionNameZh = string.Empty;
+        private string _displayedRankNameZh = string.Empty;
+        private int _displayedDiscountPercent;
+        private int _displayedBalance;
         private RpgCampMerchantTab _currentTab = RpgCampMerchantTab.Supplies;
         private bool _isNarrowPortraitLayout;
         private float _appliedNarrowPortraitModalHeight;
@@ -155,6 +159,20 @@ namespace Rpg.Runtime
                 if (entry.Key != null)
                     entry.Key.text = RpgUiLocalization.Get(entry.Value);
             }
+            RefreshHeadingCaption();
+        }
+
+        private void RefreshHeadingCaption()
+        {
+            if (_headerText == null || string.IsNullOrEmpty(_displayedFactionNameZh))
+                return;
+
+            _headerText.text = string.Format(
+                RpgUiLocalization.Get("map.camp.merchant.header"),
+                _displayedFactionNameZh,
+                _displayedRankNameZh,
+                _displayedDiscountPercent,
+                _displayedBalance);
         }
 
         public void ApplyLayoutForViewportAspect(float viewportAspect)
@@ -302,8 +320,11 @@ namespace Rpg.Runtime
             RpgRegionalReputationSnapshot rep = _campHaven.Reputation.GetSnapshot(mapId);
             int balance = facade.BountyAndSupply.SaltSilverBalance;
 
-            _headerText.text = string.Format(RpgUiLocalization.Get("map.camp.merchant.header", RpgUiLocalization.Chinese),
-                rep.FactionNameZh, rep.RankNameZh, rep.CampSupplyDiscountPercent, balance);
+            _displayedFactionNameZh = rep.FactionNameZh;
+            _displayedRankNameZh = rep.RankNameZh;
+            _displayedDiscountPercent = rep.CampSupplyDiscountPercent;
+            _displayedBalance = balance;
+            RefreshHeadingCaption();
 
             if (_currentTab == RpgCampMerchantTab.Supplies)
             {

@@ -49,7 +49,7 @@ namespace Rpg.Tests.Editor
                 // Purchase discounted supply via CampMerchant modal.
                 Assert.IsTrue(ctrl.MenuRouter.OpenModal(RpgMapModalKind.CampMerchant));
                 Assert.IsTrue(ctrl.MenuRouter.MerchantPanel.IsVisible);
-                StringAssert.Contains("折扣 30%", ctrl.MenuRouter.MerchantPanel.HeaderText);
+                StringAssert.Contains(RpgUiLocalization.Language == RpgUiLocalization.Chinese ? "折扣 30%" : "30% discount", ctrl.MenuRouter.MerchantPanel.HeaderText);
                 Assert.IsTrue(ctrl.MenuRouter.MerchantPanel.TryClickBuySupply("flare"));
                 Assert.AreEqual(79, economy.SaltSilverBalance);
                 Assert.AreEqual(1, economy.GetOwnedSupplyCount("flare"));
