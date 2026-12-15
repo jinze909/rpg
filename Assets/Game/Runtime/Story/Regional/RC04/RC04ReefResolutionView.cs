@@ -168,7 +168,7 @@ namespace Rpg.Runtime
                 Vector2 pos = portrait ? new Vector2(0f, -94f - 86f * i) : legacyPositions[i];
                 SetRect((RectTransform)buttons[i].transform, pos.x, pos.y,
                     portrait ? 842f : 426f, portrait ? 72f : 40f);
-                SetType(labels[i], portrait ? 28 : 14);
+                SetType(labels[i], portrait ? 36 : 14);
             }
 
             var nextRect = (RectTransform)pager.NextButton.transform;

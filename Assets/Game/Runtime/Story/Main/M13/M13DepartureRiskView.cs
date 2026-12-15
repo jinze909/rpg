@@ -232,7 +232,9 @@ namespace Rpg.Runtime
                 : departure ? -99f : -55f;
             SetRect((RectTransform)button.transform, x, y, portraitLayout ? 842f : 272f,
                 portraitLayout ? 72f : departure ? 36f : 34f);
-            SetType(text, portraitLayout ? 28 : 14);
+            // At 320px width the same row is only 24 physical pixels high.
+            // Keep the hit target and vertical gaps; improve caption scale.
+            SetType(text, portraitLayout ? 34 : 14);
         }
 
         private static void SetRect(RectTransform rect, float x, float y, float width, float height)
