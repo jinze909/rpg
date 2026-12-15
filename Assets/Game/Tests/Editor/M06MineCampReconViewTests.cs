@@ -336,7 +336,11 @@ namespace Rpg.Tests.Editor
                 ((RectTransform)button.transform).GetWorldCorners(corners);
                 Vector2 min = RectTransformUtility.WorldToScreenPoint(camera, corners[0]);
                 Vector2 max = RectTransformUtility.WorldToScreenPoint(camera, corners[2]);
-                Assert.That(max.y - min.y, Is.GreaterThanOrEqualTo(24f));
+                // 72 authored units at 1/3 scale are 24 px. Camera projection
+                // returned 23.9999847 for that exact boundary in native CI.
+                const float projectionRoundoffPixels = 0.001f;
+                Assert.That(max.y - min.y + projectionRoundoffPixels,
+                    Is.GreaterThanOrEqualTo(24f), "The short-portrait button must be at least 24 rendered pixels tall.");
                 Assert.That(min.x >= 0f && max.x <= width && min.y >= 0f && max.y <= height, Is.True);
                 var hits = new List<RaycastResult>();
                 var raycaster = canvas.GetComponent<GraphicRaycaster>();
