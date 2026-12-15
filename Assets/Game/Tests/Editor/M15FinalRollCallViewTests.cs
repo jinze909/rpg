@@ -1,9 +1,12 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using NUnit.Framework;
 using Rpg.Runtime;
+using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEngine.TestTools;
 using UnityEngine.UI;
 
 namespace Rpg.Tests.Editor
@@ -89,6 +92,65 @@ namespace Rpg.Tests.Editor
                 view?.Dispose();
                 RpgUiLocalization.SetLanguage(previousLanguage);
                 UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator ReadSteleChoicesStayImmediatelyAvailableAfterLiveLanguageAndAspectSwitch()
+        {
+            EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            yield return new EnterPlayMode(expectDomainReload: true);
+            yield return null;
+            yield return VerifyLiveSteleReflow();
+            yield return new ExitPlayMode();
+        }
+
+        private static IEnumerator VerifyLiveSteleReflow()
+        {
+            var root = new GameObject("M15 live stele reflow");
+            string language = RpgUiLocalization.Language;
+            float speed = RpgDialoguePager.CharactersPerSecond;
+            M15FinalRollCallView view = null;
+            try
+            {
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                RpgDialoguePager.CharactersPerSecond = 40f;
+                var session = new M15FinalRollCallSession(false, consentedVerifiedNamesCount: 4);
+                int submitted = 0;
+                view = new M15FinalRollCallView(root.transform, session, (_, __, ___) => submitted++);
+                var canvas = view.Panel.GetComponentInParent<Canvas>();
+                view.LayoutForViewportAspect(16f / 9f);
+                view.Pager.FinishAll();
+                view.Pager.RevealPage();
+                view.HanQiaoReaderButton.onClick.Invoke();
+                view.Pager.FinishAll();
+                view.Pager.RevealPage();
+                view.PublicTrueNameButton.onClick.Invoke();
+                Assert.That(view.Step, Is.EqualTo(M15RollCallViewStep.SelectSteleInscription));
+                view.Pager.FinishAll();
+                view.Pager.RevealPage();
+                yield return null;
+                Assert.That(view.Pager.ChoiceAlpha, Is.EqualTo(1f));
+                Assert.That(view.Pager.IsReading, Is.False);
+
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                view.LayoutForViewportAspect(320f / 568f);
+                Assert.That(view.Pager.IsReading, Is.False);
+                Assert.That(view.Pager.ChoiceAlpha, Is.EqualTo(1f),
+                    "Already-read options must not briefly lose activation when reflowed.");
+                var group = view.AddReturnedAliveSteleButton.GetComponent<CanvasGroup>();
+                Assert.That(group.blocksRaycasts && group.interactable, Is.True);
+                Assert.That(submitted, Is.Zero);
+                RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "m15-live-stele-reflow-320x568-zh", 320, 568);
+                view.AddReturnedAliveSteleButton.onClick.Invoke();
+                Assert.That(submitted, Is.EqualTo(1));
+            }
+            finally
+            {
+                view?.Dispose();
+                RpgDialoguePager.CharactersPerSecond = speed;
+                RpgUiLocalization.SetLanguage(language);
+                UnityEngine.Object.Destroy(root);
             }
         }
 
