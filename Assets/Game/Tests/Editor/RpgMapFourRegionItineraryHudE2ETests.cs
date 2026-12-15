@@ -14,8 +14,11 @@ namespace Rpg.Tests.Editor
             Font chineseFont = Resources.Load<Font>("Fonts/RpgCjk");
             Assert.IsNotNull(chineseFont);
             var root = new GameObject("MapItineraryOptionalGearRoot");
+            string originalLocale = RpgUiLocalization.Language;
             try
             {
+                // This test pins exact Chinese receipts and captures Chinese evidence.
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                 var specs = RpgExpandedWorldScale.AllSpecs;
                 Assert.AreEqual(4, specs.Count);
                 foreach (var origin in specs)
@@ -97,6 +100,7 @@ namespace Rpg.Tests.Editor
             }
             finally
             {
+                RpgUiLocalization.SetLanguage(originalLocale);
                 UnityEngine.Object.DestroyImmediate(root);
             }
         }

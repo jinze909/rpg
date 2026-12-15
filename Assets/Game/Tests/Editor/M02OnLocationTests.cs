@@ -844,6 +844,14 @@ namespace Rpg.Tests.Editor
                         night.ProgressButton.interactable && progressAfterSwitch != null &&
                         progressAfterSwitch.alpha > 0.99f && progressAfterSwitch.blocksRaycasts, Is.True);
 
+                    Assert.That(night.Night.Stage, Is.EqualTo(M02QiQueNightStage.ConfrontingDebt),
+                        "Turning a page must not advance the story stage.");
+                    Assert.That(night.Night.DebtConfronted, Is.False);
+                    ClickWarehouseControl(warehouseCanvas, night.ProgressButton);
+                    Assert.That(night.Night.Stage, Is.EqualTo(M02QiQueNightStage.OfferingCake));
+                    Assert.That(night.Night.DebtConfronted, Is.True);
+                    Assert.That(finished, Is.Zero);
+
                     // Verify a fresh English debt passage from page one through full portrait pagination and captures.
                     warehouseCanvas.gameObject.SetActive(false);
                     var englishNight = new M02QiQueNightView(root.transform, true, () => { }, onLocation: true);
@@ -867,13 +875,6 @@ namespace Rpg.Tests.Editor
                         englishNight.Dispose();
                         warehouseCanvas.gameObject.SetActive(true);
                     }
-                    Assert.That(night.Night.Stage, Is.EqualTo(M02QiQueNightStage.ConfrontingDebt),
-                        "Turning a page must not advance the story stage.");
-                    Assert.That(night.Night.DebtConfronted, Is.False);
-                    ClickWarehouseControl(warehouseCanvas, night.ProgressButton);
-                    Assert.That(night.Night.Stage, Is.EqualTo(M02QiQueNightStage.OfferingCake));
-                    Assert.That(night.Night.DebtConfronted, Is.True);
-                    Assert.That(finished, Is.Zero);
                 }
                 finally
                 {

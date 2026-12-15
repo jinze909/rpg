@@ -151,20 +151,20 @@ namespace Rpg.Runtime
             _autoProvisionButton = CreateActionButton(
                 modal.transform, "AutoProvisionItineraryButton",
                 new Vector2(0.04f, 0.05f), new Vector2(0.38f, 0.13f),
-                Zh("map.itinerary.panel.button.provision"), _font,
+                RpgUiLocalization.Get("map.itinerary.panel.button.provision"), _font,
                 HandleAutoProvisionClicked);
             _autoProvisionButtonLabel = _autoProvisionButton.GetComponentInChildren<Text>();
 
             _departFirstLegButton = CreateActionButton(
                 modal.transform, "DepartFirstLegButton",
                 new Vector2(0.40f, 0.05f), new Vector2(0.72f, 0.13f),
-                Zh("map.itinerary.panel.button.depart"), _font,
+                RpgUiLocalization.Get("map.itinerary.panel.button.depart"), _font,
                 HandleDepartFirstLegClicked);
 
             _closeButton = CreateActionButton(
                 modal.transform, "CloseItineraryButton",
                 new Vector2(0.74f, 0.05f), new Vector2(0.96f, 0.13f),
-                Zh("map.itinerary.panel.button.close"), _font,
+                RpgUiLocalization.Get("map.itinerary.panel.button.close"), _font,
                 () =>
                 {
                     if (!CanClick(_closeButton))
@@ -179,7 +179,27 @@ namespace Rpg.Runtime
             _visible = false;
             _rootObject.SetActive(false);
             Refresh(0f);
+            RpgUiLocalization.Changed += RefreshTravelActionCopy;
         }
+
+        private void RefreshTravelActionCopy()
+        {
+            if (IsDisposed || _bootstrapper.IsDisposed)
+                return;
+
+            // Keep the route, stale-quote guards, enabled states and controller focus intact.
+            _departFirstLegButton.GetComponentInChildren<Text>(true).text =
+                RpgUiLocalization.Get("map.itinerary.panel.button.depart");
+            _closeButton.GetComponentInChildren<Text>(true).text =
+                RpgUiLocalization.Get("map.itinerary.panel.button.close");
+            // Use the quote already displayed, not a newly computed price.
+            if (_autoProvisionButtonLabel != null && _autoProvisionButton.interactable)
+                _autoProvisionButtonLabel.text = CurrentProvisioningCostCaption();
+        }
+
+        private string CurrentProvisioningCostCaption() =>
+            string.Format(RpgUiLocalization.Get("map.itinerary.panel.button.provision_cost"),
+                _lastProvisioningPlan.TotalRequiredSaltSilver);
 
         public bool Show(RpgWorldMapId? destination = null, float elapsedSeconds = 0f)
         {
@@ -456,7 +476,7 @@ namespace Rpg.Runtime
             if (_autoProvisionButtonLabel != null)
             {
                 _autoProvisionButtonLabel.text = needsProvisioning
-                    ? string.Format(Zh("map.itinerary.panel.button.provision_cost"), _lastProvisioningPlan.TotalRequiredSaltSilver)
+                    ? CurrentProvisioningCostCaption()
                     : RpgMapCampProvisioningService.FormatPlanBreakdownZh(_lastProvisioningPlan);
             }
 
@@ -577,6 +597,7 @@ namespace Rpg.Runtime
 
             RestoreOutsideFocus();
             _disposed = true;
+            RpgUiLocalization.Changed -= RefreshTravelActionCopy;
             _visible = false;
             ClearRows();
             _destinationButtons.Clear();
