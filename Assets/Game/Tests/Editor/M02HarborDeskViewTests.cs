@@ -249,6 +249,47 @@ namespace Rpg.Tests.Editor
             AssertControlVisible(view.GetActionButton(0));
         }
 
+        [Test]
+        public void OnLocationFinishedChoicesViaContinuePersistAcrossPortraitSwitch()
+        {
+            float previousTyping = RpgDialoguePager.CharactersPerSecond;
+            RpgDialoguePager.CharactersPerSecond = 40f;
+            try
+            {
+                view = new M02HarborDeskView(root.transform,
+                    M01PensionChoice.RegisterLivingIdentity, _ => { }, onLocation: true);
+                Assert.That(view.Pager, Is.Not.Null);
+
+                view.LayoutForViewportAspect(16f / 9f);
+                int guard = 0;
+                while (view.Pager.IsReading && guard++ < 64)
+                    view.Pager.Continue();
+                Assert.That(view.Pager.IsReading, Is.False);
+                view.Pager.RevealPage();
+                AssertControlVisible(view.GetActionButton(0));
+                AssertControlVisible(view.GetActionButton(1));
+
+                // Switching from landscape to narrow portrait reflows into more pages;
+                // choices unlocked by finishing the passage must stay visible.
+                view.LayoutForViewportAspect(320f / 800f);
+                Assert.That(view.Pager.IsReading, Is.False);
+                AssertControlVisible(view.GetActionButton(0));
+                AssertControlVisible(view.GetActionButton(1));
+
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                Assert.That(view.Pager.IsReading, Is.False);
+                AssertControlVisible(view.GetActionButton(0));
+
+                view.LayoutForViewportAspect(16f / 9f);
+                Assert.That(view.Pager.IsReading, Is.False);
+                AssertControlVisible(view.GetActionButton(0));
+            }
+            finally
+            {
+                RpgDialoguePager.CharactersPerSecond = previousTyping;
+            }
+        }
+
         private static void AssertControlVisible(Button button)
         {
             Assert.That(button.gameObject.activeSelf, Is.True);

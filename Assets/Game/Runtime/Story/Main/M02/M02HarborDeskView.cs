@@ -33,6 +33,7 @@ namespace Rpg.Runtime
         private Image choicePanelFill;
         private RpgDialoguePager pager;
         private string lastPagerPassageKey;
+        private string completedPassageKey;
         private bool restoringFinishedPager;
 
         /// <summary>On location: reads Han Qiao's lines a page at a time (null on the card).</summary>
@@ -185,20 +186,20 @@ namespace Rpg.Runtime
                 ? OnLocationPortraitTextSize : OnLocationTextSize;
             if (bodySize == onLocationBodySize)
                 return;
+            string passageKey = CurrentPassageKey();
             bool sameRenderedPassage = lastPagerPassageKey != null &&
-                string.Equals(lastPagerPassageKey, CurrentPassageKey(), StringComparison.Ordinal);
+                string.Equals(lastPagerPassageKey, passageKey, StringComparison.Ordinal);
             bool wasFinishedBeforeLayout = sameRenderedPassage &&
                 pager != null &&
-                !pager.IsReading;
+                (string.Equals(completedPassageKey, passageKey, StringComparison.Ordinal) ||
+                 (!pager.IsReading && pager.PageIndex > 0));
 
             onLocationBodySize = bodySize;
             dialogue.fontSize = dialogue.resizeTextMaxSize = bodySize;
             // Keep the same source rect and reading anchor; only the real page reflows.
             if (sameRenderedPassage)
             {
-                pager?.Sync();
-                bool preserveFinishedPager = wasFinishedBeforeLayout && pager != null && !pager.HasMorePages;
-                SyncPagerPreservingFinishedState(preserveFinishedPager);
+                SyncPagerPreservingFinishedState(preserveFinishedPager: wasFinishedBeforeLayout);
             }
             else
             {
@@ -277,16 +278,26 @@ namespace Rpg.Runtime
             if (pager == null)
                 return;
             string passageKey = CurrentPassageKey();
+            bool samePassage = string.Equals(lastPagerPassageKey, passageKey, StringComparison.Ordinal);
+            if (!samePassage)
+                completedPassageKey = null;
+            bool finishedCurrentPassage =
+                samePassage &&
+                (string.Equals(completedPassageKey, passageKey, StringComparison.Ordinal) ||
+                 (!pager.IsReading && pager.PageIndex > 0));
+            if (finishedCurrentPassage)
+                completedPassageKey = passageKey;
             bool restoreFinishedPager =
-                string.Equals(lastPagerPassageKey, passageKey, StringComparison.Ordinal) &&
-                (preserveFinishedPager || !pager.IsReading);
+                samePassage &&
+                (preserveFinishedPager || finishedCurrentPassage);
             pager.Sync();
-            if (restoreFinishedPager)
+            if (restoreFinishedPager && pager.IsReading)
             {
                 restoringFinishedPager = true;
                 try
                 {
                     pager.FinishAll();
+                    pager.RevealPage();
                 }
                 finally
                 {
@@ -403,7 +414,11 @@ namespace Rpg.Runtime
             pager = RpgDialoguePager.AttachScene(dialogue, title, stageIcon, () =>
             {
                 if (!disposed && !restoringFinishedPager && !CanvasDestroyed())
+                {
+                    if (pager != null && !pager.IsReading)
+                        completedPassageKey = CurrentPassageKey();
                     Refresh();
+                }
             }, "Han Qiao", "韩峤");
             // Each spoken line gets its own page, so the nameplate and
             // portrait turn to Han Qiao while he speaks.
