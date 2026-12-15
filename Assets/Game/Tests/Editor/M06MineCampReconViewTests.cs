@@ -4,6 +4,7 @@ using NUnit.Framework;
 using Rpg.Runtime;
 using UnityEngine;
 using UnityEngine.UI;
+using UnityEngine.EventSystems;
 
 namespace Rpg.Tests.Editor
 {
@@ -257,7 +258,13 @@ namespace Rpg.Tests.Editor
             {
                 RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                 RpgDialoguePager.CharactersPerSecond = 40f;
-                view = new M06MineCampReconView(root.transform, M06MineCampLead.GuardPatrol, _ => { });
+                int callbacks = 0;
+                M06MineCampLead recorded = default;
+                view = new M06MineCampReconView(root.transform, M06MineCampLead.GuardPatrol, lead =>
+                {
+                    callbacks++;
+                    recorded = lead;
+                });
                 Assert.That(view.Pager, Is.Not.Null);
 
                 view.LayoutForViewportAspect(16f / 9f);
@@ -278,9 +285,18 @@ namespace Rpg.Tests.Editor
                 Assert.That(view.Pager.IsReading, Is.False);
                 AssertControlVisible(view.ConfirmButton);
 
-                view.LayoutForViewportAspect(16f / 9f);
+                view.LayoutForViewportAspect(320f / 568f);
                 Assert.That(view.Pager.IsReading, Is.False);
                 AssertControlVisible(view.ConfirmButton);
+                Assert.That(callbacks, Is.Zero, "Reflow and switching language cannot record the recon lead.");
+                if (SystemInfo.graphicsDeviceType != UnityEngine.Rendering.GraphicsDeviceType.Null)
+                    ClickLowerConfirmEdge(root, view.ConfirmButton);
+                else
+                    view.ConfirmButton.onClick.Invoke();
+                Assert.That(callbacks, Is.EqualTo(1));
+                Assert.That(recorded, Is.EqualTo(M06MineCampLead.GuardPatrol));
+                view.ConfirmButton.onClick.Invoke();
+                Assert.That(callbacks, Is.EqualTo(1), "A second activation cannot record a second lead.");
             }
             finally
             {
@@ -288,6 +304,64 @@ namespace Rpg.Tests.Editor
                 RpgDialoguePager.CharactersPerSecond = previousTyping;
                 RpgUiLocalization.SetLanguage(previousLanguage);
                 UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        private static void ClickLowerConfirmEdge(GameObject root, Button button)
+        {
+            const int width = 320, height = 568;
+            var canvas = button.GetComponentInParent<Canvas>();
+            RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "m06-recon-short-before-confirm-zh", width, height);
+            var probe = new GameObject("M06 confirm pointer", typeof(Camera));
+            var camera = probe.GetComponent<Camera>();
+            var target = RenderTexture.GetTemporary(width, height, 0);
+            var scaler = canvas.GetComponent<CanvasScaler>();
+            var old = (canvas.renderMode, canvas.worldCamera, canvas.planeDistance, canvas.scaleFactor, scaler.enabled);
+            var click = new PointerEventData(EventSystem.current ?? root.AddComponent<EventSystem>())
+                { button = PointerEventData.InputButton.Left };
+            try
+            {
+                camera.enabled = false;
+                camera.orthographic = true;
+                camera.transform.position = new Vector3(0f, 0f, -10f);
+                camera.targetTexture = target;
+                canvas.renderMode = RenderMode.ScreenSpaceCamera;
+                canvas.worldCamera = camera;
+                canvas.planeDistance = 1f;
+                scaler.enabled = false;
+                canvas.scaleFactor = Mathf.Min(width / scaler.referenceResolution.x, height / scaler.referenceResolution.y);
+                Canvas.ForceUpdateCanvases();
+                camera.Render();
+                var corners = new Vector3[4];
+                ((RectTransform)button.transform).GetWorldCorners(corners);
+                Vector2 min = RectTransformUtility.WorldToScreenPoint(camera, corners[0]);
+                Vector2 max = RectTransformUtility.WorldToScreenPoint(camera, corners[2]);
+                Assert.That(max.y - min.y, Is.GreaterThanOrEqualTo(24f));
+                Assert.That(min.x >= 0f && max.x <= width && min.y >= 0f && max.y <= height, Is.True);
+                var hits = new List<RaycastResult>();
+                var raycaster = canvas.GetComponent<GraphicRaycaster>();
+                GameObject ClickTargetAt(Vector2 point)
+                {
+                    click.position = point;
+                    hits.Clear();
+                    raycaster.Raycast(click, hits);
+                    return hits.Count == 0 ? null :
+                        ExecuteEvents.GetEventHandler<IPointerClickHandler>(hits[0].gameObject);
+                }
+                float centerX = (min.x + max.x) * 0.5f;
+                Assert.That(ClickTargetAt(new Vector2(centerX, min.y - 1f)), Is.Not.SameAs(button.gameObject),
+                    "The area just below the button must not record the lead.");
+                Assert.That(ClickTargetAt(new Vector2(min.x + 2f, min.y + 1f)), Is.SameAs(button.gameObject));
+                var lowerRightTarget = ClickTargetAt(new Vector2(max.x - 2f, min.y + 1f));
+                Assert.That(lowerRightTarget, Is.SameAs(button.gameObject));
+                Assert.That(ExecuteEvents.Execute(lowerRightTarget, click, ExecuteEvents.pointerClickHandler), Is.True);
+            }
+            finally
+            {
+                (canvas.renderMode, canvas.worldCamera, canvas.planeDistance, canvas.scaleFactor, scaler.enabled) = old;
+                camera.targetTexture = null;
+                RenderTexture.ReleaseTemporary(target);
+                UnityEngine.Object.DestroyImmediate(probe);
             }
         }
 
