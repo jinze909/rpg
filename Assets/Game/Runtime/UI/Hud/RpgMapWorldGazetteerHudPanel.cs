@@ -300,7 +300,18 @@ namespace Rpg.Runtime
             SetNavigationCaption(_nextPageLabel, "map.gazetteer.page_next");
             SetNavigationCaption(_clearSearchLabel, "map.gazetteer.clear_button");
             SetNavigationCaption(_closeButtonLabel, "map.gazetteer.close_button");
+            RefreshScopeAndRouteCaptions();
         }
+
+        private void RefreshScopeAndRouteCaptions()
+        {
+            SetNavigationCaption(_toggleScopeLabel, _filterActiveMapOnly
+                ? "map.gazetteer.scope_button.active" : "map.gazetteer.scope_button.all");
+            SetNavigationCaption(_toggleRouteLabel, RoutePreferenceCaptionKey);
+        }
+
+        private string RoutePreferenceCaptionKey => _preferSafestRoute
+            ? "map.gazetteer.route_button.safest" : "map.gazetteer.route_button.fastest";
 
         private static void SetNavigationCaption(Text label, string key)
         {
@@ -540,13 +551,7 @@ namespace Rpg.Runtime
             _headerText.text = string.Format(Copy("map.gazetteer.header"),
                 _averageCompletionPercent, totalCaches, totalShortcuts, totalBounties);
 
-            string routeLabel = Copy(_preferSafestRoute
-                ? "map.gazetteer.route_button.safest"
-                : "map.gazetteer.route_button.fastest");
-            UpdateButtonLabel(_toggleScopeButton, Copy(_filterActiveMapOnly
-                ? "map.gazetteer.scope_button.active"
-                : "map.gazetteer.scope_button.all"));
-            UpdateButtonLabel(_toggleRouteButton, routeLabel);
+            RefreshScopeAndRouteCaptions();
             UpdateTabHighlight();
 
             ResolveRowMetrics(out float rowHeight, out float spacing, out int rowTitleFontSize, out int rowDetailFontSize);
@@ -556,7 +561,7 @@ namespace Rpg.Runtime
                 _searchPager.SetActive(false);
                 _statusText.text = string.Format(Copy("map.gazetteer.overview_status"),
                                        facade.Session.Host.Layout.Spec.DisplayNameZh) +
-                                   Copy("map.gazetteer.separator") + routeLabel;
+                                   Copy("map.gazetteer.separator") + Copy(RoutePreferenceCaptionKey);
 
                 for (int i = 0; i < cards.Count; i++)
                 {
