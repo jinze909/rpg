@@ -65,6 +65,7 @@ namespace Rpg.Runtime
         private int _totalDossierCount;
         private int _remainingStudySilver;
         private RpgWorldMapId? _displayedMapId;
+        private string _displayedMapNameZh = string.Empty;
         private ulong _displayedRestoreRevision;
         private bool _isNarrowPortraitLayout;
         private float _lastModalHeight = LegacyModalSize.y;
@@ -366,14 +367,12 @@ namespace Rpg.Runtime
                 _detailText.text = string.Empty;
             }
             _displayedMapId = facade.CurrentMapId;
+            _displayedMapNameZh = layout.Spec.DisplayNameZh;
             _displayedRestoreRevision = _bootstrapper.SaveRestoreRevision;
             _lastCodexSummary = facade.ThreatCodex.BuildMapCodexSummary(layout);
             _studiedCount = _lastCodexSummary.StudiedCount;
             _totalDossierCount = _lastCodexSummary.TotalDossiers;
             _remainingStudySilver = _lastCodexSummary.RemainingStudySilverBonus;
-
-            _headerText.text = string.Format(RpgUiLocalization.Get("map.bestiary.header", ZhLocale),
-                layout.Spec.DisplayNameZh, _studiedCount, _totalDossierCount, _remainingStudySilver);
 
             List<RpgMapDangerZoneDossier> visibleDossiers =
                 facade.ThreatCodex.FilterDossiers(layout, unstudiedOnly: _unstudiedOnly, tierFilter: _tierFilter);
@@ -435,6 +434,14 @@ namespace Rpg.Runtime
         private void RefreshLocalizedControls()
         {
             if (IsDisposed || _bootstrapper.IsDisposed) return;
+
+            // Reuse the same displayed map and summary as the rows. A language switch never
+            // studies a dossier or refreshes the grid just to reformat these counters.
+            if (_displayedMapId.HasValue)
+            {
+                _headerText.text = string.Format(RpgUiLocalization.Get("map.bestiary.header"),
+                    _displayedMapNameZh, _studiedCount, _totalDossierCount, _remainingStudySilver);
+            }
 
             _filterButton.GetComponentInChildren<Text>(true).text =
                 RpgUiLocalization.Get(_unstudiedOnly ? "map.bestiary.filter.unstudied" : "map.bestiary.filter.all");

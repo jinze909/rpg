@@ -99,6 +99,56 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void BestiaryHeaderFollowsLocaleWithoutReplacingRowsOrChangingCounts()
+        {
+            var root = new GameObject("Bestiary header locale");
+            string locale = RpgUiLocalization.Language;
+            try
+            {
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                using var boot = new RpgMapSceneBootstrapper(
+                    initialMapId: RpgWorldMapId.EchoWell, overrideTileSlices: new Sprite[] { null });
+                using var panel = new RpgMapBestiaryHudPanel(root.transform, boot);
+                panel.ApplyLayoutForViewportAspect(320f / 568f);
+                Assert.IsTrue(panel.Show());
+                var canvas = root.transform.Find("MapBestiaryHudPanel").GetComponent<Canvas>();
+                var modal = canvas.transform.Find("BestiaryModalBox");
+                var rows = modal.Find("DossierRows");
+                var header = modal.Find("HeaderLabel").GetComponent<Text>();
+                Assert.Greater(rows.childCount, 0);
+                var row = rows.GetChild(rows.childCount - 1);
+                int studied = panel.StudiedCount;
+                int total = panel.TotalDossierCount;
+                int reward = panel.RemainingStudySilver;
+                int saltSilver = boot.Driver.Facade.BountyAndSupply.SaltSilverBalance;
+                string map = boot.Driver.Facade.Session.Host.Layout.Spec.DisplayNameZh;
+                string chinese = $"{map} · 危险区威胁图鉴（已收录 {studied}/{total}｜待研读盐银 +{reward}）";
+                Assert.AreEqual(chinese, panel.HeaderText);
+                RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "map-bestiary-header-320x568-zh", 320, 568);
+
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                Assert.AreEqual($"{map} · Danger Zone Threat Codex ({studied}/{total} recorded | study Salt-Silver left +{reward})", panel.HeaderText);
+                Canvas.ForceUpdateCanvases();
+                Assert.LessOrEqual(header.preferredHeight, header.rectTransform.rect.height + 1f);
+                Assert.AreSame(row, rows.GetChild(rows.childCount - 1));
+                Assert.AreEqual(studied, panel.StudiedCount);
+                Assert.AreEqual(total, panel.TotalDossierCount);
+                Assert.AreEqual(reward, panel.RemainingStudySilver);
+                Assert.AreEqual(saltSilver, boot.Driver.Facade.BountyAndSupply.SaltSilverBalance);
+                RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "map-bestiary-header-320x568-en", 320, 568);
+
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                Assert.AreEqual(chinese, panel.HeaderText);
+                Assert.AreSame(row, rows.GetChild(rows.childCount - 1));
+            }
+            finally
+            {
+                RpgUiLocalization.SetLanguage(locale);
+                Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
         public void BestiaryStudyButtonsFollowLocaleWithoutRebuildingRowsOrStudying()
         {
             var root = new GameObject("BestiaryStudyButtonLocale");
@@ -738,7 +788,9 @@ namespace Rpg.Tests.Editor
                     Assert.AreEqual(0, panel.StudiedCount);
                     int initialRemainingSilver = panel.RemainingStudySilver;
                     Assert.Greater(initialRemainingSilver, 0);
-                    StringAssert.Contains("待研读盐银 +" + initialRemainingSilver, panel.HeaderText);
+                    Assert.AreEqual(string.Format(RpgUiLocalization.Get("map.bestiary.header"),
+                        boot.Driver.Facade.Session.Host.Layout.Spec.DisplayNameZh, 0, total, initialRemainingSilver),
+                        panel.HeaderText);
                     Assert.AreEqual(total, panel.LastCodexSummary.TotalDossiers);
                     StringAssert.Contains("【图鉴考据】", panel.CodexSummaryText);
                     Assert.Greater(panel.RecommendedUnstudiedSupplyIds.Count, 0);
