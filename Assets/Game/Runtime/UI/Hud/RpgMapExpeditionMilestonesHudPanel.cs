@@ -158,7 +158,7 @@ namespace Rpg.Runtime
                 modal.transform,
                 "ClaimAllButton",
                 new Vector2(0.72f, 0.89f), new Vector2(0.96f, 0.96f),
-                Copy("map.expedition.milestones.claim_all_button"),
+                RpgUiLocalization.Get("map.expedition.milestones.claim_all_button"),
                 _font,
                 interactable: false,
                 HandleClaimAllClicked);
@@ -181,7 +181,7 @@ namespace Rpg.Runtime
             _filterButton = CreateActionButton(
                 modal.transform, "ToggleUnclaimedFilterButton",
                 new Vector2(0.75f, 0.69f), new Vector2(0.96f, 0.76f),
-                Copy("map.expedition.milestones.filter_all"), _font, interactable: true,
+                RpgUiLocalization.Get("map.expedition.milestones.filter_all"), _font, interactable: true,
                 () =>
                 {
                     if (CanReceiveInput() && _filterButton != null &&
@@ -201,6 +201,7 @@ namespace Rpg.Runtime
             _rowsRect.offsetMax = Vector2.zero;
             _rowContainer = rowsGo.transform;
 
+            RpgUiLocalization.Changed += RefreshActionButtonCopy;
             ApplyLayoutForViewportAspect(ResolveCurrentViewportAspect());
 
             _visible = false;
@@ -368,12 +369,7 @@ namespace Rpg.Runtime
                                 _lastMilestoneSummary.SummaryLineZh;
 
             UpdateClaimButtonState();
-            if (_filterButtonText != null)
-            {
-                _filterButtonText.text = Copy(_unclaimedOnly
-                    ? "map.expedition.milestones.filter_unclaimed"
-                    : "map.expedition.milestones.filter_all");
-            }
+            UpdateFilterButtonCopy();
 
             int visibleRowCount = 0;
             for (int i = 0; i < statuses.Count; i++)
@@ -418,6 +414,7 @@ namespace Rpg.Runtime
             }
 
             _disposed = true;
+            RpgUiLocalization.Changed -= RefreshActionButtonCopy;
             _visible = false;
             ClearRows();
             RpgPresentationMath.DestroySafe(_rootObject);
@@ -501,13 +498,44 @@ namespace Rpg.Runtime
                     : new Color(0.16f, 0.17f, 0.20f, 0.70f);
             }
 
-            if (_claimAllButtonText != null)
+            UpdateClaimButtonCopy();
+        }
+
+        private void RefreshActionButtonCopy()
+        {
+            if (IsDisposed)
             {
-                _claimAllButtonText.text = canClaim
-                    ? string.Format(Copy("map.expedition.milestones.claim_button"),
-                        _claimableCount, _lastMilestoneSummary.UnclaimedSaltSilverReward)
-                    : Copy("map.expedition.milestones.claim_none");
+                return;
             }
+
+            UpdateClaimButtonCopy();
+            UpdateFilterButtonCopy();
+        }
+
+        private void UpdateClaimButtonCopy()
+        {
+            if (_claimAllButtonText == null)
+            {
+                return;
+            }
+
+            bool canClaim = _claimableCount > 0;
+            _claimAllButtonText.text = canClaim
+                ? string.Format(RpgUiLocalization.Get("map.expedition.milestones.claim_button"),
+                    _claimableCount, _lastMilestoneSummary.UnclaimedSaltSilverReward)
+                : RpgUiLocalization.Get("map.expedition.milestones.claim_none");
+        }
+
+        private void UpdateFilterButtonCopy()
+        {
+            if (_filterButtonText == null)
+            {
+                return;
+            }
+
+            _filterButtonText.text = RpgUiLocalization.Get(_unclaimedOnly
+                ? "map.expedition.milestones.filter_unclaimed"
+                : "map.expedition.milestones.filter_all");
         }
 
         private void SpawnInfoRow(

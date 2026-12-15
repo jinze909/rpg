@@ -196,5 +196,50 @@ namespace Rpg.Tests.Editor
             RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
             Assert.That(calls, Is.Zero);
         }
+
+        [Test]
+        public void OnLocationFinishedQiQueNightControlStaysVisibleAcrossLanguageAndAspectChanges()
+        {
+            view = new M02QiQueNightView(root.transform, true, () => { }, onLocation: true);
+            Assert.That(view.Pager, Is.Not.Null);
+
+            view.Pager.FinishAll();
+            AssertControlVisible(view.ProgressButton);
+
+            RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+            view.LayoutForViewportAspect(320f / 800f);
+            Assert.That(view.Pager.IsReading, Is.False);
+            AssertControlVisible(view.ProgressButton);
+
+            RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+            view.LayoutForViewportAspect(16f / 9f);
+            Assert.That(view.Pager.IsReading, Is.False);
+            AssertControlVisible(view.ProgressButton);
+
+            // Advancing to ConfrontingDebt resets paging to page 0 and preserves after FinishAll.
+            view.ProgressButton.onClick.Invoke();
+            Assert.That(view.Night.Stage, Is.EqualTo(M02QiQueNightStage.ConfrontingDebt));
+            Assert.That(view.Pager.PageIndex, Is.Zero);
+            view.Pager.FinishAll();
+            AssertControlVisible(view.ProgressButton);
+
+            RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+            view.LayoutForViewportAspect(320f / 800f);
+            Assert.That(view.Pager.IsReading, Is.False);
+            AssertControlVisible(view.ProgressButton);
+        }
+
+        private static void AssertControlVisible(Button button)
+        {
+            Assert.That(button.gameObject.activeSelf, Is.True);
+            Assert.That(button.IsInteractable(), Is.True);
+            var group = button.GetComponent<CanvasGroup>();
+            if (group != null)
+            {
+                Assert.That(group.alpha, Is.EqualTo(1f));
+                Assert.That(group.interactable, Is.True);
+                Assert.That(group.blocksRaycasts, Is.True);
+            }
+        }
     }
 }
