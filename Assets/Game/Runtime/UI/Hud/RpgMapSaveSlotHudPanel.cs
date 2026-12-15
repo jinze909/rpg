@@ -396,7 +396,10 @@ namespace Rpg.Runtime
                 }
                 else if (s.IsCorrupted)
                 {
-                    line = string.Format(Zh("map.save_slot.row.corrupted"), s.SlotDisplayNameZh, s.DiagnosticMessageZh);
+                    // Keep the localized quarantine badge. Parser diagnostics belong
+                    // to the save summary, not to the player's save-slot row.
+                    line = string.Format(Zh("map.save_slot.row.corrupted"),
+                        s.SlotDisplayNameZh, string.Empty).TrimEnd();
                 }
                 else
                 {
