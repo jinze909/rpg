@@ -23,8 +23,8 @@ namespace Rpg.Runtime
         private const float NarrowPortraitViewportHeightShare = 0.90f;
         private const float ShortPortraitHeightThreshold = 1850f;
 
-        // This panel presents Chinese text regardless of the story UI language
-        // (see ResolveUiFont): read the zh-Hans table whatever the language.
+        // Authored digest records (district, weather, faction, body) stay Chinese;
+        // the modal's action buttons follow the active UI language.
         private static string Copy(string key) => RpgUiLocalization.Get(key, RpgUiLocalization.Chinese);
 
         private readonly RpgMapSceneBootstrapper _bootstrapper;
@@ -153,7 +153,7 @@ namespace Rpg.Runtime
                 modal.transform,
                 "RefreshDigestButton",
                 new Vector2(0.04f, 0.025f), new Vector2(0.48f, 0.125f),
-                Copy("map.expedition.digest.refresh_button"),
+                RpgUiLocalization.Get("map.expedition.digest.refresh_button"),
                 _font,
                 () =>
                 {
@@ -170,7 +170,7 @@ namespace Rpg.Runtime
                 modal.transform,
                 "CloseDigestButton",
                 new Vector2(0.52f, 0.025f), new Vector2(0.96f, 0.125f),
-                Copy("map.expedition.digest.close_button"),
+                RpgUiLocalization.Get("map.expedition.digest.close_button"),
                 _font,
                 () =>
                 {
@@ -189,6 +189,7 @@ namespace Rpg.Runtime
             _visible = false;
             _rootObject.SetActive(false);
             Refresh(0f);
+            RpgUiLocalization.Changed += RefreshLocalizedActions;
         }
 
         public void LayoutForViewportAspect(float aspect)
@@ -383,6 +384,24 @@ namespace Rpg.Runtime
             return true;
         }
 
+        private void RefreshLocalizedActions()
+        {
+            if (IsDisposed)
+            {
+                return;
+            }
+
+            if (_refreshLabel != null)
+            {
+                _refreshLabel.text = RpgUiLocalization.Get("map.expedition.digest.refresh_button");
+            }
+
+            if (_closeLabel != null)
+            {
+                _closeLabel.text = RpgUiLocalization.Get("map.expedition.digest.close_button");
+            }
+        }
+
         public void Dispose()
         {
             if (_disposed)
@@ -390,6 +409,7 @@ namespace Rpg.Runtime
                 return;
             }
 
+            RpgUiLocalization.Changed -= RefreshLocalizedActions;
             RestoreOutsideFocus();
             _disposed = true;
             _visible = false;
