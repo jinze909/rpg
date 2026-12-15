@@ -29,8 +29,10 @@ namespace Rpg.Tests.Editor
                 var host = boot.Driver.Facade.Session.Host;
                 const string marker = "rsh.salt-market";
                 Assert.That(host.Tracker.TryDiscoverMarker(marker), Is.True);
-                panel.ApplyLayoutForViewportAspect(320f / 568f);
                 Assert.That(panel.Show(), Is.True);
+                // Show first restores the actual host screen layout. Use the same explicit
+                // short-portrait layout for both evidence captures after it has opened.
+                panel.ApplyLayoutForViewportAspect(320f / 568f);
                 var canvas = root.transform.Find("MapFastTravelBeaconHudPanel").GetComponent<Canvas>();
                 var modal = canvas.transform.Find("BeaconWarpModalBox");
                 var rows = modal.Find("BeaconRows");
@@ -50,6 +52,7 @@ namespace Rpg.Tests.Editor
                 int unlocked = panel.UnlockedBeaconCount;
                 events.SetSelectedGameObject(warp.gameObject);
                 Assert.That(Caption(warp).text, Is.EqualTo("立即传送"));
+                AssertAllCaptionGlyphsFit(warp, close, locked);
                 RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "map-beacon-actions-320x568-zh", 320, 568);
 
                 RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
