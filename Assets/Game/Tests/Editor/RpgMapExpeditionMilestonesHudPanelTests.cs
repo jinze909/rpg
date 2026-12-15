@@ -1,3 +1,4 @@
+using System.Linq;
 using System;
 using System.Collections.Generic;
 using NUnit.Framework;
@@ -672,6 +673,10 @@ namespace Rpg.Tests.Editor
                         var filterAction = filterBtn.onClick;
                         int balanceBefore = boot.Driver.Facade.BountyAndSupply.SaltSilverBalance;
 
+                        Text headerLabel = modal.Find("HeaderLabel").GetComponent<Text>();
+                        string originalHeader = panel.HeaderText;
+                        StringAssert.StartsWith("四境远征总录", originalHeader);
+
                         string expectedClaimZh = $"领取奖励（{expectedClaimable}｜+{expectedSilver}盐银）";
                         string expectedClaimEn = $"Claim rewards ({expectedClaimable} | +{expectedSilver} salt silver)";
 
@@ -682,6 +687,13 @@ namespace Rpg.Tests.Editor
                         Canvas.ForceUpdateCanvases();
                         AssertButtonCopy(claimBtn, expectedClaimEn, checkWidth: true);
                         AssertButtonCopy(filterBtn, "Show: all", checkWidth: true);
+                        StringAssert.StartsWith("Four-Region Expedition Record", panel.HeaderText);
+                        var numbers = System.Text.RegularExpressions.Regex.Matches(originalHeader, @"\d+")
+                            .Cast<System.Text.RegularExpressions.Match>().Select(m => m.Value).ToArray();
+                        var localizedNumbers = System.Text.RegularExpressions.Regex.Matches(panel.HeaderText, @"\d+")
+                            .Cast<System.Text.RegularExpressions.Match>().Select(m => m.Value).ToArray();
+                        CollectionAssert.AreEqual(numbers, localizedNumbers, "Switching language must not change progress counts.");
+                        Assert.LessOrEqual(headerLabel.preferredWidth, headerLabel.rectTransform.rect.width + 1f);
                         RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "map-expedition-milestones-actions-320x568-en", 320, 568);
 
                         Assert.IsTrue(panel.IsVisible);
@@ -696,6 +708,7 @@ namespace Rpg.Tests.Editor
                         Canvas.ForceUpdateCanvases();
                         AssertButtonCopy(claimBtn, expectedClaimZh, checkWidth: true);
                         AssertButtonCopy(filterBtn, "显示：全部", checkWidth: true);
+                        Assert.AreEqual(originalHeader, panel.HeaderText);
                         RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "map-expedition-milestones-actions-320x568-zh", 320, 568);
                         Assert.AreSame(firstRow, rowsRect.GetChild(0));
 
@@ -725,6 +738,7 @@ namespace Rpg.Tests.Editor
                             Canvas.ForceUpdateCanvases();
                             AssertButtonCopy(claimBtn, "Nothing to claim", checkWidth: true);
                             AssertButtonCopy(filterBtn, "Show: unclaimed", checkWidth: true);
+                            Assert.LessOrEqual(headerLabel.preferredWidth, headerLabel.rectTransform.rect.width + 1f);
 
                             RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                             Canvas.ForceUpdateCanvases();
