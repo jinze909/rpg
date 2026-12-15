@@ -12,6 +12,7 @@ namespace Rpg.Tests.Editor
         [Test]
         public void ExpeditionMilestonesHudPanel_NarrowPortraitLayout_FitsRowsAndRestoresLegacyLayout()
         {
+            string previousLanguage = RpgUiLocalization.Language;
             var root = new GameObject("MilestonePortraitLayoutRoot");
             var store = new Dictionary<string, int>(StringComparer.Ordinal);
             foreach (var region in RpgExpandedWorldScale.AllSpecs)
@@ -22,6 +23,7 @@ namespace Rpg.Tests.Editor
 
             try
             {
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                 using (var boot = new RpgMapSceneBootstrapper(
                     initialMapId: RpgWorldMapId.EchoWell,
                     overrideTileSlices: new Sprite[] { null }))
@@ -150,6 +152,7 @@ namespace Rpg.Tests.Editor
             }
             finally
             {
+                RpgUiLocalization.SetLanguage(previousLanguage);
                 UnityEngine.Object.DestroyImmediate(root);
             }
         }
@@ -167,8 +170,10 @@ namespace Rpg.Tests.Editor
                     store[RpgMapRegionalReputationService.ReputationKey(region.MapId)] =
                         RpgMapRegionalReputationService.SwornThreshold;
                 int writes = 0;
+                string previousLanguage = RpgUiLocalization.Language;
                 try
                 {
+                    RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                     using (var boot = new RpgMapSceneBootstrapper(
                         initialMapId: spec.MapId, overrideTileSlices: new Sprite[] { null }))
                     using (var panel = new RpgMapExpeditionMilestonesHudPanel(root.transform, boot,
@@ -231,6 +236,7 @@ namespace Rpg.Tests.Editor
                 }
                 finally
                 {
+                    RpgUiLocalization.SetLanguage(previousLanguage);
                     UnityEngine.Object.DestroyImmediate(root);
                 }
             }
