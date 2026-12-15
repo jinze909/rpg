@@ -747,6 +747,22 @@ namespace Rpg.Tests.Editor
                     dock.PlayerPosition, "M04 wharf HUD", false);
                 // Let the live URP/Cinemachine loop see the phone target before recording.
                 yield return CaptureNativePortraitWharf(owner.transform, dock.PlayerPosition);
+                // A short portrait has a different native world crop from 320x800.
+                // Use the same real gangway, then continue the input path below.
+                Vector3 shortPortraitHero = dock.PlayerPosition;
+                Camera wharfCamera = Camera.main;
+                RenderTexture wharfTarget = wharfCamera.targetTexture;
+                Rect wharfRect = wharfCamera.rect;
+                float wharfAspect = wharfCamera.aspect;
+                yield return CaptureNativeShape(owner.transform, "m04-live-wharf-gangway-320x568.png",
+                    shortPortraitHero, "M04 wharf HUD", 320, 568);
+                Assert.That(dock.PlayerPosition, Is.EqualTo(shortPortraitHero));
+                Assert.That(Camera.main, Is.SameAs(wharfCamera));
+                Assert.That(wharfCamera.rect, Is.EqualTo(wharfRect));
+                Assert.That(wharfCamera.aspect, Is.EqualTo(wharfAspect).Within(0.001f));
+                Assert.That(wharfCamera.targetTexture, Is.EqualTo(wharfTarget),
+                    "A one-off portrait capture must not leave the live camera on a test render target.");
+                AssertDepartureUnrecorded(read);
                 yield return CaptureNativeWideShapes(owner.transform, "m04-live-wharf-gangway",
                     dock.PlayerPosition, "M04 wharf HUD");
 
@@ -1241,7 +1257,7 @@ namespace Rpg.Tests.Editor
                     File.WriteAllBytes(Path.Combine(evidenceFolder, Path.GetFileNameWithoutExtension(filename) + "-world.png"),
                         portraitWorldPng);
                     Assert.That(pixelsPerWorldUnit, Is.EqualTo(integerZoom * RpgCameraRig.PixelsPerUnit).Within(0.5f),
-                        "The harbor should show a 2× world view at 320×800, not a filled but over-zoomed 4× view.");
+                        $"At {width}x{height}, the harbor must use the expected {integerZoom}x integer world scale.");
                     int worldRows = 0;
                     for (int y = 0; y < height; y++)
                     {
