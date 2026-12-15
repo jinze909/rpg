@@ -364,10 +364,14 @@ namespace Rpg.Tests.Editor
         {
             var root = new GameObject("M10 assembly portrait regression");
             string savedLanguage = RpgUiLocalization.Language;
+            string outcomeKey = RpgChoiceConsequences.PreferenceKey;
+            bool hadOutcomePreference = PlayerPrefs.HasKey(outcomeKey);
+            int oldOutcomePreference = PlayerPrefs.GetInt(outcomeKey, 0);
             M10AssemblyView view = null;
             try
             {
                 RpgUiLocalization.SetLanguage(chinese ? RpgUiLocalization.Chinese : RpgUiLocalization.English);
+                PlayerPrefs.SetInt(outcomeKey, 0);
                 var session = CreateVerifiedSession();
                 view = new M10AssemblyView(
                     root.transform, session, () => true, () => true, () => false, () => false,
@@ -439,12 +443,12 @@ namespace Rpg.Tests.Editor
                     Button button = choices[i];
                     var rect = (RectTransform)button.transform;
                     var label = button.GetComponentInChildren<Text>();
-                    choiceLabels[i + 1] = (label, 8);
+                    choiceLabels[i + 1] = (label, 12);
                     Assert.That(button.IsInteractable(), Is.True, button.name);
                     Assert.That(rect.rect.height / 3f, Is.GreaterThanOrEqualTo(24f), button.name);
                     Assert.That(rect.anchoredPosition.x, Is.Zero, button.name);
-                    Assert.That(label.fontSize, Is.EqualTo(28), button.name);
-                    Assert.That(label.resizeTextMaxSize, Is.EqualTo(28), button.name);
+                    Assert.That(label.fontSize, Is.EqualTo(36), button.name);
+                    Assert.That(label.resizeTextMaxSize, Is.EqualTo(36), button.name);
                     Assert.That(rect.anchoredPosition.y + rect.rect.height / 2f,
                         Is.LessThan(lowerEdge), button.name);
                     lowerEdge = rect.anchoredPosition.y - rect.rect.height / 2f;
@@ -454,6 +458,20 @@ namespace Rpg.Tests.Editor
                 Assert.That(choices[1].FindSelectableOnDown(), Is.SameAs(choices[2]));
                 AssertNativePortraitRender(canvas, choices, choiceLabels);
                 RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "m10-assembly-portrait-choices" + suffix, 320, 800);
+
+                PlayerPrefs.SetInt(outcomeKey, 1);
+                view.Refresh();
+                view.Pager.FinishAll();
+                view.LayoutForViewportAspect(320f / 568f);
+                view.Pager.FinishAll();
+                Assert.That(session.Phase, Is.EqualTo(M10AssemblyPhase.HanQiaoConfrontation));
+                Assert.That(choiceLabels[1].label.text, Does.Contain(chinese ? "丢官" : "loses his post"));
+                Assert.That(choiceLabels[3].label.text, Does.Contain(chinese ? "姜婶" : "Aunt Jiang"));
+                AssertNativePortraitRender(canvas, choices, choiceLabels, height: 568);
+                RpgFrameCapture.CaptureOverlayCanvasAt(canvas,
+                    "m10-assembly-portrait-ledger-outcomes" + suffix, 320, 568);
+                PlayerPrefs.SetInt(outcomeKey, 0);
+                view.Refresh();
 
                 // Restore 16:9 legacy geometry and verify all exact legacy metrics.
                 view.LayoutForViewportAspect(16f / 9f);
@@ -476,6 +494,8 @@ namespace Rpg.Tests.Editor
             finally
             {
                 view?.Dispose();
+                if (hadOutcomePreference) PlayerPrefs.SetInt(outcomeKey, oldOutcomePreference);
+                else PlayerPrefs.DeleteKey(outcomeKey);
                 RpgUiLocalization.SetLanguage(savedLanguage);
                 UnityEngine.Object.DestroyImmediate(root);
             }
@@ -484,7 +504,8 @@ namespace Rpg.Tests.Editor
         private static void AssertNativePortraitRender(
             Canvas canvas,
             Button[] controls,
-            (Text label, int minRenderedPx)[] labels)
+            (Text label, int minRenderedPx)[] labels,
+            int height = 800)
         {
             if (SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.Null)
                 return;
@@ -496,12 +517,12 @@ namespace Rpg.Tests.Editor
             float oldDistance = canvas.planeDistance;
             float oldScale = canvas.scaleFactor;
             bool oldScaler = scaler.enabled;
-            var probeObject = new GameObject("M10 assembly 320x800 canvas raycast", typeof(Camera));
+            var probeObject = new GameObject("M10 assembly portrait canvas raycast", typeof(Camera));
             var camera = probeObject.GetComponent<Camera>();
             RenderTexture target = null;
             try
             {
-                target = RenderTexture.GetTemporary(320, 800, 24);
+                target = RenderTexture.GetTemporary(320, height, 24);
                 camera.enabled = false;
                 camera.clearFlags = CameraClearFlags.SolidColor;
                 camera.cullingMask = 1 << canvas.gameObject.layer;
@@ -513,7 +534,7 @@ namespace Rpg.Tests.Editor
                 canvas.planeDistance = 1f;
                 scaler.enabled = false;
                 canvas.scaleFactor = Mathf.Min(320f / scaler.referenceResolution.x,
-                    800f / scaler.referenceResolution.y);
+                    (float)height / scaler.referenceResolution.y);
                 Canvas.ForceUpdateCanvases();
                 camera.Render();
 
@@ -526,7 +547,7 @@ namespace Rpg.Tests.Editor
                     ((RectTransform)button.transform).GetWorldCorners(corners);
                     Vector2 low = RectTransformUtility.WorldToScreenPoint(camera, corners[0]);
                     Vector2 high = RectTransformUtility.WorldToScreenPoint(camera, corners[2]);
-                    Assert.That(low.x >= 0f && high.x <= 320f && low.y >= 0f && high.y <= 800f &&
+                    Assert.That(low.x >= 0f && high.x <= 320f && low.y >= 0f && high.y <= height &&
                         high.y - low.y >= 23.5f, Is.True,
                         button.name + " must fit the evidence viewport and meet the 24px touch floor.");
                     foreach (float y in new[] { low.y + 1f, high.y - 1f })
