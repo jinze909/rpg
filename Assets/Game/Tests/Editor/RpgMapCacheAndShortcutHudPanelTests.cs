@@ -8,6 +8,78 @@ namespace Rpg.Tests.Editor
     public sealed class RpgMapCacheAndShortcutHudPanelTests
     {
         [Test]
+        public void CacheShortcutStatusBarLocalizesLiveInLandscapeAndPortraitWithoutRebuildingRows()
+        {
+            var root = new GameObject("CacheShortcutStatusLocale");
+            string oldLanguage = RpgUiLocalization.Language;
+            try
+            {
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                using var boot = new RpgMapSceneBootstrapper(initialMapId: RpgWorldMapId.EchoWell,
+                    overrideTileSlices: new Sprite[] { null });
+                var panel = new RpgMapCacheAndShortcutHudPanel(root.transform, boot);
+                try
+                {
+                    panel.ApplyLayoutForViewportAspect(16f / 9f);
+                    Assert.IsTrue(panel.Show(RpgMapCacheShortcutTab.HiddenCaches));
+                    var canvas = root.transform.Find("MapCacheAndShortcutHudPanel").GetComponent<Canvas>();
+                    var modal = canvas.transform.Find("CacheShortcutModalBox");
+                    var summary = modal.Find("SummaryLabel").GetComponent<Text>();
+                    var rows = modal.Find("CacheShortcutRows");
+                    var facade = boot.Driver.Facade;
+                    Vector2 playerPos = facade.Session.Host.PlayerPosition;
+                    int tileX = Mathf.FloorToInt(playerPos.x);
+                    int tileY = Mathf.FloorToInt(playerPos.y);
+                    int clamps = facade.BountyAndSupply.GetOwnedSupplyCount("iron_clamps");
+                    int remaining = panel.RemainingCacheSaltSilver;
+                    int balance = facade.BountyAndSupply.SaltSilverBalance;
+                    string expectedZh = $"当前坐标：{tileX},{tileY}｜随身便携修桥铁件：{clamps}｜未领补给盐银：{remaining}";
+                    string expectedEn = $"Position: {tileX},{tileY} | Portable bridge clamps: {clamps} | Unclaimed cache Salt-Silver: {remaining}";
+
+                    Assert.AreEqual(expectedZh, panel.SummaryText);
+                    Assert.AreEqual(expectedZh, summary.text);
+                    Transform firstRow = rows.GetChild(0);
+
+                    RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                    Assert.AreEqual(expectedEn, panel.SummaryText);
+                    Assert.AreEqual(expectedEn, summary.text);
+                    Assert.AreSame(firstRow, rows.GetChild(0));
+                    Assert.AreEqual(remaining, panel.RemainingCacheSaltSilver);
+                    Assert.AreEqual(balance, facade.BountyAndSupply.SaltSilverBalance);
+                    Canvas.ForceUpdateCanvases();
+                    Assert.LessOrEqual(summary.preferredHeight, summary.rectTransform.rect.height + 1f, summary.text);
+
+                    panel.ApplyLayoutForViewportAspect(320f / 568f);
+                    Canvas.ForceUpdateCanvases();
+                    Assert.AreEqual(expectedEn, panel.SummaryText);
+                    Assert.AreEqual(expectedEn, summary.text);
+                    Assert.LessOrEqual(summary.preferredHeight, summary.rectTransform.rect.height + 1f, summary.text);
+                    RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "map-cache-status-320x568-en", 320, 568);
+
+                    Transform portraitRow = rows.GetChild(0);
+                    RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                    Assert.AreEqual(expectedZh, panel.SummaryText);
+                    Assert.AreEqual(expectedZh, summary.text);
+                    Assert.AreSame(portraitRow, rows.GetChild(0));
+                    Assert.AreEqual(remaining, panel.RemainingCacheSaltSilver);
+                    Assert.AreEqual(balance, facade.BountyAndSupply.SaltSilverBalance);
+                }
+                finally
+                {
+                    panel.Dispose();
+                }
+
+                Assert.DoesNotThrow(() => RpgUiLocalization.SetLanguage(RpgUiLocalization.English));
+                Assert.DoesNotThrow(() => RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese));
+            }
+            finally
+            {
+                RpgUiLocalization.SetLanguage(oldLanguage);
+                Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
         public void CacheShortcutHeadingLocalizesLiveInLandscapeAndPortraitWithoutRebuildingRows()
         {
             var root = new GameObject("CacheShortcutHeadingLocale");
@@ -409,7 +481,7 @@ namespace Rpg.Tests.Editor
                     Assert.IsNotEmpty(panel.NearestIncompleteId);
                     Assert.GreaterOrEqual(panel.NearestIncompleteDistanceTiles, 0f);
                     Assert.IsFalse(string.IsNullOrEmpty(panel.NearestIncompleteLabelZh));
-                    StringAssert.Contains("未领补给盐银", panel.SummaryText);
+                    StringAssert.Contains(RpgUiLocalization.Language == RpgUiLocalization.Chinese ? "未领补给盐银" : "Unclaimed cache Salt-Silver", panel.SummaryText);
 
                     // Parent CanvasGroup lock prevents tab switch, incomplete filter, AND direct stale tab callbacks cleanly.
                     CanvasGroup group = root.AddComponent<CanvasGroup>();
