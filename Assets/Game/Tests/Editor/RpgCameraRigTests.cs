@@ -346,5 +346,46 @@ namespace Rpg.Tests.Editor
                 Object.DestroyImmediate(root);
             }
         }
+
+        [Test]
+        public void EveryWalkableWorldIsLargerThanTheWidestAndTallestLandscapeView()
+        {
+            // DISPLAY-003: wide and tall landscape screens see more world at
+            // the same whole zoom. Every world the rig frames must stay larger
+            // than that view, or the pan clamp would centre the map and show
+            // empty background past both edges. Map triggers and encounters
+            // are all near the player, so the extra view shows scenery only.
+            RpgStageMap whitewater = RpgStageMap.Load(RpgStageMap.WhitewaterPath);
+            RpgStageMap linchao = RpgStageMap.Load(RpgStageMap.LinchaoSquarePath);
+            RpgStageMap oldGuard = RpgStageMap.Load(RpgStageMap.OldGuardCampPath);
+            RedSaltHarborMapLayout redSalt = RedSaltHarborMapLayout.Build();
+            M06MineCampMapLayout mineCamp = M06MineCampMapLayout.Build();
+            var worlds = new (string Name, int Width, int Height)[]
+            {
+                ("S00 Whitewater", whitewater.Width, whitewater.Height),
+                ("Linchao square", linchao.Width, linchao.Height),
+                ("Old guard camp", oldGuard.Width, oldGuard.Height),
+                ("M04 wharf", M04DockVerification.Width, M04DockVerification.Height),
+                ("M05 Red Salt", redSalt.Width, redSalt.Height),
+                ("M06 mine camp", mineCamp.Width, mineCamp.Height),
+            };
+            var screens = new (int Width, int Height)[]
+            {
+                (1920, 1080), (2560, 1080), (3440, 1440), (3840, 1080), (5120, 1440), (2560, 720),
+                (1024, 768), (2048, 1536), (1280, 1024), (1920, 1200), (1366, 768),
+            };
+            foreach (var world in worlds)
+            {
+                foreach (var screen in screens)
+                {
+                    Vector2Int view = RpgCameraRig.LandscapeWorldView(screen.Width, screen.Height);
+                    string label = $"{world.Name} at {screen.Width}x{screen.Height}";
+                    Assert.That(world.Width * RpgCameraRig.PixelsPerUnit, Is.GreaterThanOrEqualTo(view.x),
+                        $"{label}: the view is wider than the map.");
+                    Assert.That(world.Height * RpgCameraRig.PixelsPerUnit, Is.GreaterThanOrEqualTo(view.y),
+                        $"{label}: the view is taller than the map.");
+                }
+            }
+        }
     }
 }
