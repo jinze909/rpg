@@ -2991,8 +2991,7 @@ namespace Rpg.Tests.Editor
                 if (width == 960 && height == 540)
                     Assert.That(plate.yMax, Is.LessThanOrEqualTo(270f - 82f),
                         $"Plate {i} must stay below the far railing ({plate}).");
-                foreach (string part in new[] { "S00 bridgehead objective", "S00 enemy card 0",
-                             "S00 enemy card 1", "S00 enemy card 2", "S00 hero health", "S00 battle command bar" })
+                foreach (string part in HudPanelsOverTheWorld)
                 {
                     var rect = (RectTransform)hud.transform.Find(part);
                     if (!rect.gameObject.activeSelf)
@@ -3003,7 +3002,25 @@ namespace Rpg.Tests.Editor
                         $"Plate {i} runs under {part} in the {width}x{height} frame ({plate}, {panel}).");
                 }
             }
+            // The reserved bands never cover a figure on the bridge.
+            for (int f = 0; f < figureCount; f++)
+                foreach (string band in new[] { "S00 battle top band", "S00 battle bottom band" })
+                {
+                    var rect = (RectTransform)hud.transform.Find(band);
+                    Assert.That(rect, Is.Not.Null, band);
+                    var box = new Rect(rect.anchoredPosition - rect.sizeDelta * 0.5f, rect.sizeDelta);
+                    Assert.That(figures[f].Overlaps(box), Is.False,
+                        $"Figure {f} runs under {band} in the {width}x{height} frame ({figures[f]}, {box}).");
+                }
         }
+
+        // Everything the HUD draws edge to edge or as a card, for the
+        // checks that plates and figures stay in the open world between.
+        private static readonly string[] HudPanelsOverTheWorld =
+        {
+            "S00 bridgehead objective", "S00 enemy card 0", "S00 enemy card 1", "S00 enemy card 2",
+            "S00 hero health", "S00 battle command bar", "S00 battle top band", "S00 battle bottom band",
+        };
 
         /// <summary>
         /// The shared capture frames the 320x180 view; a portrait battle
@@ -3054,8 +3071,7 @@ namespace Rpg.Tests.Editor
                 Assert.That(figure.xMin >= frame.xMin + 8f && figure.xMax <= frame.xMax - 8f &&
                     figure.yMin >= frame.yMin && figure.yMax <= frame.yMax, Is.True,
                     $"Figure {f} leaves the {width}x{height} frame ({figure}).");
-                foreach (string part in new[] { "S00 bridgehead objective", "S00 enemy card 0",
-                             "S00 enemy card 1", "S00 enemy card 2", "S00 hero health", "S00 battle command bar" })
+                foreach (string part in HudPanelsOverTheWorld)
                 {
                     var rect = (RectTransform)hud.transform.Find(part);
                     if (!rect.gameObject.activeSelf)

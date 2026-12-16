@@ -468,6 +468,39 @@ namespace Rpg.Tests.Editor
                     if (aspect < 0.9f)
                         Assert.That(((RectTransform)hud.transform.Find("S00 battle command bar")).localScale.x,
                             Is.GreaterThanOrEqualTo(1.75f), $"Portrait HUD scale at aspect {aspect:0.00}.");
+                    // The reserved bands: edge to edge, opaque, off the whole
+                    // deck, and every card, plate and command sits on one.
+                    Rect topBand = Box("S00 battle top band");
+                    Rect bottomBand = Box("S00 battle bottom band");
+                    foreach ((string Name, Rect Band) band in new[] { ("top", topBand), ("bottom", bottomBand) })
+                    {
+                        Assert.That(band.Band.xMin, Is.LessThanOrEqualTo(viewport.xMin + 0.01f),
+                            $"The {band.Name} band reaches the left edge at aspect {aspect:0.00}.");
+                        Assert.That(band.Band.xMax, Is.GreaterThanOrEqualTo(viewport.xMax - 0.01f),
+                            $"The {band.Name} band reaches the right edge at aspect {aspect:0.00}.");
+                        Assert.That(band.Band.Overlaps(deck), Is.False,
+                            $"The {band.Name} band must not cover the bridge deck at aspect {aspect:0.00} ({band.Band}, deck {deck}).");
+                        Assert.That(band.Band.Overlaps(bridge), Is.False);
+                    }
+                    Assert.That(topBand.yMax, Is.EqualTo(viewport.yMax).Within(0.01f), "The top band starts at the top edge.");
+                    Assert.That(bottomBand.yMin, Is.EqualTo(viewport.yMin).Within(0.01f), "The bottom band starts at the bottom edge.");
+                    foreach (string band in new[] { "S00 battle top band", "S00 battle bottom band" })
+                    {
+                        var image = hud.transform.Find(band).GetComponent<Image>();
+                        Assert.That(image.color.a, Is.EqualTo(1f), $"{band} is opaque: no world shows through it.");
+                        Assert.That(image.raycastTarget, Is.False, $"{band} never takes clicks.");
+                        Assert.That(hud.transform.Find(band).GetSiblingIndex(), Is.LessThan(
+                            hud.transform.Find("S00 bridgehead objective").GetSiblingIndex()), $"{band} draws under the panels.");
+                    }
+                    bool Within(Rect inner, Rect outer) => inner.xMin >= outer.xMin - 0.5f && inner.xMax <= outer.xMax + 0.5f &&
+                        inner.yMin >= outer.yMin - 0.5f && inner.yMax <= outer.yMax + 0.5f;
+                    foreach (string name in parts)
+                    {
+                        Rect box = Box(name);
+                        Assert.That(Within(box, topBand) || Within(box, bottomBand), Is.True,
+                            $"{name} must sit on a reserved band at aspect {aspect:0.00} ({box}; top {topBand}, bottom {bottomBand}).");
+                    }
+
                     // The help column lives inside the backed command panel.
                     Rect panel = Box("S00 battle command bar");
                     Rect help = Box("S00 battle command hint");
