@@ -76,5 +76,8 @@
   "m16.epilogue.choice.warehouse": {"en": "Go to Qi Que's warehouse", "zh": "去祁雀的货栈"},
   "m16.epilogue.choice.workshop": {"en": "Go to Shen Li's workshop", "zh": "去沈砾的工坊"},
   "m16.epilogue.title.afternoon": {"en": "LINCHAO · AN ORDINARY AFTERNOON", "zh": "临潮 · 一个普通的下午"},
-  "m16.epilogue.choice.step_outside_unread": {"en": "Step outside ({0} unread)", "zh": "出门（{0} 封未读）"}
+  "m16.epilogue.choice.step_outside_unread": {"en": "Step outside ({0} unread)", "zh": "出门（{0} 封未读）"},
+  "m16.afternoon.heading": {"en": "AFTER THE MEMORIAL", "zh": "纪念日之后"},
+  "m16.afternoon.body": {"en": "The roll call broke up and people went home from the stele one by one. The days after that, Linchao went on as usual. You stayed.", "zh": "点名散了，石碑前的人一个个回了家。之后的几天，临潮照常过日子。你留了下来。"},
+  "m16.afternoon.go": {"en": "Stay in Linchao and take a walk", "zh": "留在临潮，出门走走"}
 }

@@ -11494,6 +11494,18 @@ MonoBehaviour:
     m_Localized: "在临潮上岸"
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955270209
+    m_Localized: "纪念日之后"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270210
+    m_Localized: "点名散了，石碑前的人一个个回了家。之后的几天，临潮照常过日子。你留了下来。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270211
+    m_Localized: "留在临潮，出门走走"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
