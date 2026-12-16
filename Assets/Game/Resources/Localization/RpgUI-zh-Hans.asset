@@ -11458,6 +11458,18 @@ MonoBehaviour:
     m_Localized: "把大家叫到船坞"
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955270200
+    m_Localized: "拔锚"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270201
+    m_Localized: "锚链收了上来。船队趁夜离开船坞，往回澜关去。天亮以前，要靠上关外的近岸码头。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270202
+    m_Localized: "把船靠上码头"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

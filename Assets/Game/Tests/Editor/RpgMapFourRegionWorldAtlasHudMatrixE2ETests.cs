@@ -48,7 +48,11 @@ namespace Rpg.Tests.Editor
                         Assert.AreEqual(4, panel.LastAtlasSummary.TotalRegions);
                         Assert.AreEqual(12, panel.TotalBounties);
                         StringAssert.Contains("【四境总览】", panel.AtlasSummaryText);
-                        StringAssert.Contains("四境世界图册", panel.HeaderText);
+                        RpgMapAtmosphereSnapshot atmo = boot.Driver.Facade.Atmosphere.GetSnapshot(origin);
+                        Assert.AreEqual(
+                            string.Format(RpgUiLocalization.Get("map.atlas.panel.header"),
+                                atmo.DayCount, atmo.FormattedClock, atmo.WeatherDisplayName),
+                            panel.HeaderText);
 
                         // Invalid destination is rejected cleanly.
                         Assert.IsFalse(panel.TryPreviewShortestRouteTo((RpgWorldMapId)255, out _));

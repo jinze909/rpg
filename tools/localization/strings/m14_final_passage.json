@@ -74,5 +74,8 @@
   "m14.final_passage.cost.route_a_none_boarded": {"en": "Evening. Nobody chose to board; their tickets remain their own. ", "zh": "傍晚。没有人选择登船，船票仍归各人所有。"},
   "m14.final_passage.cost.route_a": {"en": "The iron grate rises, and the grinding of the winch carries from deep inside the pass all the way out over the water.\nThe road held, and the bill is written down: you signed to take responsibility in public, accepted the arms limits, still owe Jingwan for its supplies, and must give up a few commercial berths. Among the old soldiers by the wall, some look at you differently now.\n", "zh": "铁栅升了起来，绞盘转动的声音从关城深处一直传到海面上。\n这一路走通了，账也记下了：你签了公开承担责任的文书，答应了军械的限制，镜湾的供给要接着还，有几处商业泊位得让出去。墙根底下的旧兵里，有人看你的眼神不一样了。\n"},
   "m14.final_passage.cost.route_b": {"en": "Dawn. The gate is still open, and the last boat is full.\nThe night's bill is written down: the wounded, the broken doors, a fortress woken by three bells.", "zh": "天亮了。关门还开着，最后一条船装满了人。\n这一夜的账都记下了：受伤的人，打坏的门，被三声钟惊醒的关城。"},
-  "m14.final_passage.cost.route_b_seized": {"en": " The seized warehouses need repairs, and trade will pay for them for years.\n", "zh": "夺下来的仓区要修，往后的生意也要为它付钱。\n"}
+  "m14.final_passage.cost.route_b_seized": {"en": " The seized warehouses need repairs, and trade will pay for them for years.\n", "zh": "夺下来的仓区要修，往后的生意也要为它付钱。\n"},
+  "m14.landing.heading": {"en": "WEIGHING ANCHOR", "zh": "拔锚"},
+  "m14.landing.body": {"en": "The anchor chain comes up. The fleet leaves the boatyard in the dark and makes for Huilan. By first light it has to be tied up at the near-shore dock outside the pass.", "zh": "锚链收了上来。船队趁夜离开船坞，往回澜关去。天亮以前，要靠上关外的近岸码头。"},
+  "m14.landing.go": {"en": "Bring the boat in to the dock", "zh": "把船靠上码头"}
 }
