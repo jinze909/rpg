@@ -1161,9 +1161,11 @@ namespace Rpg.Runtime
             {
                 // Leave a separate row for the checkpoint pair so even a
                 // disabled slot can be read at the actual Player resolution.
-                Place(languageRect, 0f, 269f, 176f, 40f);
-                Place(saveCheckpointRect, -122f, 219f, 216f, 38f);
-                Place(loadCheckpointRect, 122f, 219f, 216f, 38f);
+                // The pair's bottom edge (212) stays above the brass crest
+                // that sits 9 above the title's top (192): 195 to 207.
+                Place(languageRect, 0f, 281f, 176f, 40f);
+                Place(saveCheckpointRect, -122f, 231f, 216f, 38f);
+                Place(loadCheckpointRect, 122f, 231f, 216f, 38f);
                 Place(footerText.rectTransform, 0f, -70f, 500f, 52f);
                 Place(sfxRect, 0f, -230f, 228f, 42f);
                 languageText.rectTransform.sizeDelta = new Vector2(164f, 34f);
