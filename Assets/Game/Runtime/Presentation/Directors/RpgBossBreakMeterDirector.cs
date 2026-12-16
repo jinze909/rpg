@@ -46,6 +46,8 @@ namespace Rpg.Runtime
         private int _currentShields;
         private int _maxShields;
         private string _appliedLanguage = string.Empty;
+        private bool _localeSubscribed;
+        private float _lastViewportWidth;
         private float _breakFlashTimer;
         private float _pulseClock;
         private float _pollTimer;
@@ -153,8 +155,9 @@ namespace Rpg.Runtime
             _currentShields = safeCurrent;
             _isActive = true;
             _pollTimer = ContextPollInterval;
+            _lastViewportWidth = Screen.width;
 
-            RefreshAppearance(Screen.width);
+            RefreshAppearance(_lastViewportWidth);
             if (!_canvasRoot.activeSelf)
             {
                 _canvasRoot.SetActive(true);
@@ -178,6 +181,7 @@ namespace Rpg.Runtime
                 return;
             }
 
+            _lastViewportWidth = viewportWidth;
             float dt = Mathf.Clamp(RpgPresentationMath.SanitizeFinite(deltaTime, 0f), 0f, 0.25f);
             _pulseClock += dt;
             if (_pulseClock > 1000f)
@@ -215,9 +219,11 @@ namespace Rpg.Runtime
 
         public void CleanupVisuals()
         {
+            UnsubscribeLocalization();
             _isActive = false;
             _breakFlashTimer = 0f;
             _appliedLanguage = string.Empty;
+            _lastViewportWidth = 0f;
             _pipImages.Clear();
 
             if (_canvasRoot != null)
@@ -245,6 +251,7 @@ namespace Rpg.Runtime
 
         private void EnsureVisualsBuilt()
         {
+            SubscribeLocalization();
             if (_canvasRoot != null)
             {
                 return;
@@ -348,6 +355,45 @@ namespace Rpg.Runtime
             }
 
             _canvasRoot.SetActive(false);
+        }
+
+        private void SubscribeLocalization()
+        {
+            if (_localeSubscribed)
+            {
+                return;
+            }
+
+            RpgUiLocalization.Changed += HandleLocaleChanged;
+            _localeSubscribed = true;
+        }
+
+        private void UnsubscribeLocalization()
+        {
+            if (!_localeSubscribed)
+            {
+                return;
+            }
+
+            RpgUiLocalization.Changed -= HandleLocaleChanged;
+            _localeSubscribed = false;
+        }
+
+        private void HandleLocaleChanged()
+        {
+            if (_canvasRoot == null || _statusLabel == null)
+            {
+                return;
+            }
+
+            if (!_isActive)
+            {
+                _appliedLanguage = RpgUiLocalization.Language;
+                _statusLabel.font = RpgUiLocalization.ResolveUiTextFont();
+                return;
+            }
+
+            RefreshAppearance(_lastViewportWidth > 0f ? _lastViewportWidth : Screen.width);
         }
 
         private void RefreshAppearance(float viewportWidth)
