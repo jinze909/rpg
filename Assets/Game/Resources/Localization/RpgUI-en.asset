@@ -11454,6 +11454,14 @@ MonoBehaviour:
     m_Localized: "The intake window is still lit, and Zheng Yuan's line isn't settled. Once the assembly opens, the quay breaks up and that line won't be seen to on this visit. Push the door again to go in, or Go On to see to it first."
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955270198
+    m_Localized: "The Tide Road business at the west-end theater isn't settled. Once the assembly opens, the quay breaks up and that won't be seen to on this visit. Push the door again to go in, or Go On to see to it first."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270199
+    m_Localized: "The intake window is still lit, and the Tide Road business at the west-end theater isn't settled either. Once the assembly opens, the quay breaks up and neither will be seen to on this visit. Push the door again to go in, or Go On to see to them first."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

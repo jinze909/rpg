@@ -135,6 +135,14 @@
     "en": "The intake window is still lit, and Zheng Yuan's line isn't settled. Once the assembly opens, the quay breaks up and that line won't be seen to on this visit. Push the door again to go in, or Go On to see to it first.",
     "zh": "接纳处的窗口还亮着，郑沅那一行还没办完。会盟一开，码头就散了，那一行这一趟就办不成了。再推一次门就进大厅；先去窗口就按“继续”。"
   },
+  "m10.jingwan.hall.theater_open": {
+    "en": "The Tide Road business at the west-end theater isn't settled. Once the assembly opens, the quay breaks up and that won't be seen to on this visit. Push the door again to go in, or Go On to see to it first.",
+    "zh": "西头剧院《潮路》的事还没了结。会盟一开，码头就散了，那边这一趟就顾不上了。再推一次门就进大厅；先去剧院就按“继续”。"
+  },
+  "m10.jingwan.hall.both_open": {
+    "en": "The intake window is still lit, and the Tide Road business at the west-end theater isn't settled either. Once the assembly opens, the quay breaks up and neither will be seen to on this visit. Push the door again to go in, or Go On to see to them first.",
+    "zh": "接纳处的窗口还亮着，西头剧院《潮路》的事也还没了结。会盟一开，码头就散了，这两件这一趟都办不成了。再推一次门就进大厅；先去办就按“继续”。"
+  },
   "m10.jingwan.pastry.body": {
     "en": "Qi Que: \"Pastries here cost three times what they do at home. I'm buying.\"",
     "zh": "祁雀：“这里的甜点贵三倍，我买。”"

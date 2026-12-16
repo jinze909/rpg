@@ -106,7 +106,7 @@
 
 ## RC02-JINGWAN-001 · RC-02 接纳处接到镜湾码头，几处偏离与未验证（2026-12-14）
 
-- 状态。RC-02 接纳处已接到镜湾码头（窗口、棚屋、收养）；大厅门对未落定的 RC-02 先提醒一次（分支 codex/pending/jingwan-hall-intake-reminder，未合）；戏院仍无提醒。偏离与未验证见 LOG。
+- 状态。RC-02 接纳处已接到镜湾码头（窗口、棚屋、收养）；大厅门对未落定的 RC-02 和戏院先提醒一次（分支 codex/pending/jingwan-hall-intake-reminder，未合）。偏离与未验证见 LOG。
 
 ## L10N-ZH-ONLY-001 · 地图面板文案进表后仍只显示中文，新英文未审（2026-12-13）
 

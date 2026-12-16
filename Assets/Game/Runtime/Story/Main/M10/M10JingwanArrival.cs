@@ -78,8 +78,11 @@ namespace Rpg.Runtime
         /// <summary>A wrong comparison: the line goes to the back of the queue, retry at once.</summary>
         public const string MismatchKey = "m10.assembly.one_name.delay";
         public const string HallLockedKey = "m10.jingwan.hall.locked";
-        /// <summary>RC-02 is still open at the intake window: said once at the hall door.</summary>
+        /// <summary>Said once at the hall door while a quay case is still open:
+        /// RC-02 at the intake window, ST-01 at the theater, or both.</summary>
         public const string HallIntakeOpenKey = "m10.jingwan.hall.intake_open";
+        public const string HallTheaterOpenKey = "m10.jingwan.hall.theater_open";
+        public const string HallBothOpenKey = "m10.jingwan.hall.both_open";
         public const string PastryKey = "m10.jingwan.pastry.body";
         public const string CloseKey = "m10.jingwan.close";
         public const int BoardChoice = 0;
@@ -442,16 +445,31 @@ namespace Rpg.Runtime
 
         private IRpgCampaignStopView OpenPastry() => StopCard(null, PastryKey);
 
+        /// <summary>What the hall door says first, or null when no quay case is open.</summary>
+        public string HallReminderKey
+        {
+            get
+            {
+                bool intakeOpen = intake.YiLeiAtWindow && !intake.IsSettled;
+                bool theaterOpen = theater.IsOpen && !theater.IsSettled;
+                return intakeOpen && theaterOpen ? HallBothOpenKey
+                    : intakeOpen ? HallIntakeOpenKey
+                    : theaterOpen ? HallTheaterOpenKey
+                    : null;
+            }
+        }
+
         private IRpgCampaignStopView OpenHall()
         {
             if (!ThreeRecordsMatched)
                 return StopCard(null, HallLockedKey);
-            // Submitting the assembly releases the quay, and an open RC-02
-            // is missed for this visit. Say so once; the next press goes in.
-            if (!hallReminded && intake.YiLeiAtWindow && !intake.IsSettled)
+            // Submitting the assembly releases the quay, and an open RC-02 or
+            // ST-01 is missed for this visit. Say so once; the next press goes in.
+            string reminder = hallReminded ? null : HallReminderKey;
+            if (reminder != null)
             {
                 hallReminded = true;
-                return StopCard(null, HallIntakeOpenKey);
+                return StopCard(null, reminder);
             }
             return openAssembly();
         }

@@ -822,6 +822,8 @@ namespace Rpg.Editor
             ("m10.jingwan.bench.matched", "It matches. Yi Lei picks up her seal.", "对上了。伊蕾拿起印章。"),
             ("m10.jingwan.hall.locked", "Yi Lei: \"The name isn't matched yet. You'd walk in empty-handed.\"", "伊蕾：“名字还没对上，进去也是空手。”"),
             ("m10.jingwan.hall.intake_open", "The intake window is still lit, and Zheng Yuan's line isn't settled. Once the assembly opens, the quay breaks up and that line won't be seen to on this visit. Push the door again to go in, or Go On to see to it first.", "接纳处的窗口还亮着，郑沅那一行还没办完。会盟一开，码头就散了，那一行这一趟就办不成了。再推一次门就进大厅；先去窗口就按“继续”。"),
+            ("m10.jingwan.hall.theater_open", "The Tide Road business at the west-end theater isn't settled. Once the assembly opens, the quay breaks up and that won't be seen to on this visit. Push the door again to go in, or Go On to see to it first.", "西头剧院《潮路》的事还没了结。会盟一开，码头就散了，那边这一趟就顾不上了。再推一次门就进大厅；先去剧院就按“继续”。"),
+            ("m10.jingwan.hall.both_open", "The intake window is still lit, and the Tide Road business at the west-end theater isn't settled either. Once the assembly opens, the quay breaks up and neither will be seen to on this visit. Push the door again to go in, or Go On to see to them first.", "接纳处的窗口还亮着，西头剧院《潮路》的事也还没了结。会盟一开，码头就散了，这两件这一趟都办不成了。再推一次门就进大厅；先去办就按“继续”。"),
             ("m10.jingwan.pastry.body", "Qi Que: \"Pastries here cost three times what they do at home. I'm buying.\"", "祁雀：“这里的甜点贵三倍，我买。”"),
             ("m10.jingwan.close", "Go On", "继续"),
             // tools/localization/strings/st01_jingwan_theater.json
