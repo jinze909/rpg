@@ -87,7 +87,7 @@ namespace Rpg.Tests.Editor
                 RpgStoryChoiceCardView card = detour.Card;
                 RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                 Assert.That(card.Heading.text, Is.EqualTo("第二天傍晚 · 一张戏单"));
-                Assert.That(card.Body.text, Does.Contain("柳翎主演").And.Contain("只演这一晚"));
+                Assert.That(card.Body.text.Replace("\n", ""), Does.Contain("柳翎主演").And.Contain("只演这一晚"));
                 Assert.That(card.Choice(ReturnWhiteReedDetour.SkipChoice).GetComponentInChildren<Text>().text, Does.Contain("错过今晚的戏"));
                 RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                 Assert.That(card.Body.text, Does.Contain("this one night"));

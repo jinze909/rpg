@@ -142,6 +142,7 @@ namespace Rpg.Runtime
             float bodyBottom = firstButton + (large ? 83f : portrait ? 46f : 24f);
             SetRect(body.rectTransform, 0f, (bodyTop + bodyBottom) * 0.5f, 842f, bodyTop - bodyBottom);
             SetType(body, large ? 40 : portrait ? 29 : 16);
+            ApplyBodyText();
             float width = count == 1 ? 300f : count == 2 ? 410f : 276f;
             for (int i = 0; i < count; i++)
             {
@@ -226,13 +227,29 @@ namespace Rpg.Runtime
             bool titled = !string.IsNullOrEmpty(headingKey);
             heading.gameObject.SetActive(titled);
             heading.text = titled ? RpgUiLocalization.Get(headingKey) : string.Empty;
-            body.text = RpgUiLocalization.Get(bodyKey);
+            ApplyBodyText();
             for (int i = 0; i < labels.Length; i++)
             {
                 labels[i].font = font;
                 labels[i].text = RpgUiLocalization.Get(labelKeys[i]);
             }
             RpgInputAdapter.KeepDialogFocus(canvasObject.transform, buttons[0]);
+        }
+
+        // UGUI wraps Chinese anywhere, so a full stop or closing quote can
+        // land at the start of a line; break one character earlier instead,
+        // as the dialogue pager does. Re-run whenever the size or copy changes.
+        private void ApplyBodyText()
+        {
+            string raw = RpgUiLocalization.Get(bodyKey);
+            if (body.font == null)
+            {
+                body.text = raw;
+                return;
+            }
+            Vector2 size = body.rectTransform.rect.size;
+            body.text = RpgDialoguePager.WrapChineseKinsoku(raw, new TextGenerator(),
+                body.GetGenerationSettings(size));
         }
 
         private void Press(int index)
