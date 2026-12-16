@@ -11390,6 +11390,50 @@ MonoBehaviour:
     m_Localized: "{0}: Rest at a campfire until next dawn. Clock: {1} in {2} min."
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955270181
+    m_Localized: "Hill Path to Zhongling"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270182
+    m_Localized: "Salt Boat Landing"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270183
+    m_Localized: "The salt sacks are still on your shoulders. The boat they're bound for is tied up by the planks south of the ferry."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270185
+    m_Localized: "Fog lies on the trail today. You can't make out the trail marks."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270186
+    m_Localized: "THE SALT BOAT"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270187
+    m_Localized: "A small boat is tied up by the planks. The boatman sits in the bow mending a net, his ledger weighed down under a stone."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270188
+    m_Localized: "The small boat is tied up by the planks. The boatman sees the sacks on your shoulders and pulls his ledger out from under the stone."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270189
+    m_Localized: "Hand over the sacks"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270190
+    m_Localized: "The boatman takes the sacks off your shoulders one by one, and for each one he strikes a line in his ledger.\nBoatman: \"The count's right.\"\nHe slips the mooring and poles off toward the east shore."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270191
+    m_Localized: "The planks are empty but for a mooring post. The salt boat has gone to the east shore."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270192
+    m_Localized: "Back down to the road"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

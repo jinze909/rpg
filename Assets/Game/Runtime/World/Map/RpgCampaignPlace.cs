@@ -67,7 +67,9 @@ namespace Rpg.Runtime
             public override RpgMapTriggerAnchor[] Stops => new[]
             {
                 new RpgMapTriggerAnchor(RpgCampaignRoute.FerryStop, Ferry, 2f),
-                new RpgMapTriggerAnchor(RpgCampaignRoute.TroupeStop, RpgCampaignRoute.StageDoor, 1.5f)
+                new RpgMapTriggerAnchor(RpgCampaignRoute.TroupeStop, RpgCampaignRoute.StageDoor, 1.5f),
+                new RpgMapTriggerAnchor(RpgCampaignRoute.HillPathStop, RpgCampaignRoute.HillPath, 1.5f),
+                new RpgMapTriggerAnchor(RpgCampaignRoute.SaltLandingStop, RpgCampaignRoute.SaltLanding, 1.5f)
             };
 
             // Two plank paths around the inlet. The shore can be approached
@@ -75,6 +77,7 @@ namespace Rpg.Runtime
             public override HarborTileKind Tile(int x, int y)
             {
                 Vector2Int stageDoor = RpgCampaignRoute.StageDoor;
+                Vector2Int hillPath = RpgCampaignRoute.HillPath;
                 if (x >= 25 && x <= 39)
                 {
                     if (y == 15 || y == 16 || y == 20 || y == 21)
@@ -87,6 +90,11 @@ namespace Rpg.Runtime
                     // The stage door: a 2x2 alcove off the plain.
                     if ((x == stageDoor.x || x == stageDoor.x + 1) &&
                         (y == stageDoor.y - 1 || y == stageDoor.y))
+                        return HarborTileKind.PackedEarth;
+                    // RC-05: the foot of the hill path toward Zhongling, a
+                    // 2x2 alcove like the stage door.
+                    if ((x == hillPath.x || x == hillPath.x + 1) &&
+                        (y == hillPath.y - 1 || y == hillPath.y))
                         return HarborTileKind.PackedEarth;
                     if (y >= 23 && y <= 26) return HarborTileKind.Footprint;
                     if (y >= 14 && y <= 22)
@@ -120,8 +128,23 @@ namespace Rpg.Runtime
                     Prop("boat", 32, 11), Prop("net_pile", 41, 23), Prop("sacks", 42, 14),
                     Prop("warehouse", 45, 23), Prop("house_c", 52, 23), Prop("crate_stack", 56, 14),
                     Prop("lantern_pole", 49, 23), Prop("crate", 55, 23), Prop("barrel", 57, 23),
-                    Prop("boat", 50, 11), Prop("boat", 60, 19)
+                    Prop("boat", 50, 11), Prop("boat", 60, 19),
+                    // PLACEHOLDER (ART_REVIEW_REQUIRED): RC-05's hill path is
+                    // marked by a lantern pole and the third squad's salt by
+                    // sacks on the landing until they have their own art.
+                    Prop("lantern_pole", RpgCampaignRoute.HillPath.x + 2, RpgCampaignRoute.HillPath.y),
+                    Prop("sacks", RpgCampaignRoute.SaltLanding.x + 1, RpgCampaignRoute.SaltLanding.y + 1)
                 };
+            }
+
+            // PLACEHOLDER (ART_REVIEW_REQUIRED): the salt boat's boatman is an
+            // existing fisher sprite until he has his own.
+            public override IEnumerable<Figure> Cast(RpgPixelArtManifest art)
+            {
+                if (art == null) yield break;
+                yield return new Figure("Salt boatman", art.OuterHarborFisher,
+                    new Vector2(RpgCampaignRoute.SaltLanding.x - 0.6f, RpgCampaignRoute.SaltLanding.y + 0.2f),
+                    Vector2Int.right);
             }
 
             public override (string Place, string Direction) Copy(RpgLargeMapExplorerController walker)

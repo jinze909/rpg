@@ -11387,6 +11387,50 @@ MonoBehaviour:
     m_Key: map.weather.badge.rest_clock
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955270181
+    m_Key: rc05.west_road.stop.hill_path
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270182
+    m_Key: rc05.west_road.stop.salt_landing
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270183
+    m_Key: rc05.west_road.hill.carrying
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270185
+    m_Key: rc05.west_road.hill.closed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270186
+    m_Key: rc05.west_road.landing.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270187
+    m_Key: rc05.west_road.landing.idle
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270188
+    m_Key: rc05.west_road.landing.waiting
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270189
+    m_Key: rc05.west_road.choice.hand_over
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270190
+    m_Key: rc05.west_road.landing.count
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270191
+    m_Key: rc05.west_road.landing.gone
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270192
+    m_Key: rc05.west_road.choice.back_to_road
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

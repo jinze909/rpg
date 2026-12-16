@@ -10,7 +10,7 @@ namespace Rpg.Runtime
     /// trial, abandoned-mill meeting (M00 stele callback &amp; real Zheng Yuan
     /// roster+testimony check), and three-party decision with ZH/EN support.
     /// </summary>
-    public sealed class RC05ThirdSquadView : IDisposable
+    public sealed class RC05ThirdSquadView : IRpgCampaignStopView, IDisposable
     {
         private readonly GameObject canvasObject;
         private readonly RectTransform panel;
@@ -45,6 +45,14 @@ namespace Rpg.Runtime
         private int? lastMillQuestion;
         private bool lastMillAnswered;
 
+        /// <summary>On the west road: the settled last page offers "back to
+        /// the road" and this closes the case (null: the host closes it).</summary>
+        internal Action LeaveAfterReading { get; set; }
+        /// <summary>On the west road: carrying the sacks walks the player
+        /// down to the boat themselves while nobody has counted them yet,
+        /// instead of the count being settled on this panel.</summary>
+        internal Action CarrySaltAway { get; set; }
+
         public RC05ThirdSquadSession Session => session;
         public RectTransform Panel => panel;
         public Text Heading => heading;
@@ -64,6 +72,8 @@ namespace Rpg.Runtime
         public Button CivilianPardonButton => choiceButtons[0];
         public Button EnlistLuJunButton => choiceButtons[1];
         public Button ContinueSmugglingButton => choiceButtons[2];
+        /// <summary>After the settled ending on the road: back to the road.</summary>
+        public Button BackToRoadButton => choiceButtons[0];
         public bool IsDisposed => disposed || CanvasDestroyed();
 
         public RC05ThirdSquadView(
@@ -240,7 +250,7 @@ namespace Rpg.Runtime
         }
 
         private string CurrentPassageKey() =>
-            $"{session.Stage}:{boatCountRefused}:{standoff}:{lastMillQuestion}:{lastMillAnswered}:{session.OldWomanStoneTriggered}:{session.SkirmishOccurred}:{session.CompletedRecord?.Resolution}:{submitting}";
+            $"{session.Stage}:{boatCountRefused}:{standoff}:{lastMillQuestion}:{lastMillAnswered}:{session.OldWomanStoneTriggered}:{session.SkirmishOccurred}:{session.CompletedRecord?.Resolution}:{LeaveAfterReading != null}:{submitting}";
 
         private void SyncPagerPreservingFinishedState(bool preserveFinishedPager)
         {
@@ -351,6 +361,11 @@ namespace Rpg.Runtime
                     {
                         body.text = Copy("rc05.third_squad.ending.pardon", zh);
                     }
+                    if (LeaveAfterReading != null)
+                    {
+                        ShowChoice(0, Copy("rc05.west_road.choice.back_to_road", zh));
+                        shouldFocus = true;
+                    }
                     break;
             }
             SyncPagerPreservingFinishedState(preserveFinishedPager: false);
@@ -425,7 +440,11 @@ namespace Rpg.Runtime
                     break;
 
                 case RC05Stage.SaltGrainBoatTrial:
-                    if (index == 0)
+                    if (index == 0 && CarrySaltAway != null && !boatmanCountMatched())
+                    {
+                        CarrySaltAway();
+                    }
+                    else if (index == 0)
                     {
                         boatCountRefused = !session.TryVerifySaltGrainBoatDelivery(boatmanCountMatched());
                         Refresh();
@@ -467,6 +486,10 @@ namespace Rpg.Runtime
                         Refresh();
                     }
                     else if (index == 2 && session.TryProceedToThreePartyTalks(skirmishTriggered())) Refresh();
+                    break;
+
+                case RC05Stage.Completed:
+                    if (index == 0 && !pager.IsReading) LeaveAfterReading?.Invoke();
                     break;
 
                 case RC05Stage.ThreePartyDecision:
@@ -547,6 +570,8 @@ namespace Rpg.Runtime
             if (disposed) return;
             disposed = true;
             onResolutionSubmitted = null;
+            LeaveAfterReading = null;
+            CarrySaltAway = null;
             IDisposable skirmish = activeSkirmish;
             activeSkirmish = null;
             skirmish?.Dispose();
