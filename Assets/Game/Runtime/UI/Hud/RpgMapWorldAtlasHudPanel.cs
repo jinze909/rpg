@@ -14,10 +14,40 @@ namespace Rpg.Runtime
     /// </summary>
     public sealed class RpgMapWorldAtlasHudPanel : IDisposable
     {
-        // This panel is authored in Chinese only for now: read the zh-Hans table
-        // whatever the current language, so the copy matches the service records.
-        private static string Copy(string key) => RpgUiLocalization.Get(key, RpgUiLocalization.Chinese);
-        private static string EncounterBlockedStatus => Copy("map.atlas.panel.encounter_blocked");
+        private enum StatusBannerKind : byte
+        {
+            None = 0,
+            EncounterBlocked = 1,
+            StaleTravel = 2,
+            StaleRest = 3,
+            RestSaved = 4,
+            RestSaveFailed = 5,
+            Raw = 6
+        }
+
+        private readonly struct RegionRowDetailBinding
+        {
+            public readonly Text DetailText;
+            public readonly string FactionName;
+            public readonly string RankName;
+            public readonly int ClaimedBounties;
+            public readonly int TotalBounties;
+
+            public RegionRowDetailBinding(
+                Text detailText,
+                string factionName,
+                string rankName,
+                int claimedBounties,
+                int totalBounties)
+            {
+                DetailText = detailText;
+                FactionName = factionName;
+                RankName = rankName;
+                ClaimedBounties = claimedBounties;
+                TotalBounties = totalBounties;
+            }
+        }
+
         private readonly RpgMapSceneBootstrapper _bootstrapper;
         private readonly RpgMapCampHavenService _campHaven;
         private readonly RpgMapSaveSlotManager _saveSlotManager;
@@ -45,6 +75,9 @@ namespace Rpg.Runtime
 
         private readonly Dictionary<RpgWorldMapId, Button> _travelButtons = new Dictionary<RpgWorldMapId, Button>();
         private readonly Dictionary<Text, TravelActionCaption> _travelActionCaptions = new Dictionary<Text, TravelActionCaption>();
+        private readonly List<RegionRowDetailBinding> _rowDetailBindings = new List<RegionRowDetailBinding>();
+        private StatusBannerKind _statusBannerKind;
+        private string _statusBannerArg = string.Empty;
         private RpgMapWorldAtlasSummary _lastAtlasSummary;
         private RpgWorldMapId _displayedMapId;
         private ulong _displayedRestoreRevision;
@@ -116,7 +149,7 @@ namespace Rpg.Runtime
                 panel.transform,
                 "CampRestButton",
                 new Vector2(0.70f, 0.86f), new Vector2(0.96f, 0.96f),
-                Copy("map.atlas.panel.camp_rest_button"),
+                RpgUiLocalization.Get("map.atlas.panel.camp_rest_button"),
                 true,
                 HandleCampRestClicked);
 
@@ -217,8 +250,10 @@ namespace Rpg.Runtime
             if (IsDisposed || _bootstrapper.IsDisposed)
                 return;
 
-            // A locale change updates the displayed heading and controls, not the quoted travel rows or focus.
+            // A locale change updates the displayed heading, status banner, row details, and controls without rebuilding rows or moving focus.
             RefreshHeadingCopy();
+            RefreshStatusBanner();
+            RefreshRowDetails();
             _campRestButton.GetComponentInChildren<Text>(true).text = RpgUiLocalization.Get(
                 _campRestButton.interactable ? "map.atlas.panel.camp_rest_button" : "map.atlas.panel.in_battle");
             _closeButton.GetComponentInChildren<Text>(true).text = PortraitBackLabel();
@@ -226,6 +261,76 @@ namespace Rpg.Runtime
             {
                 if (entry.Key != null)
                     entry.Key.text = FormatTravelActionCaption(entry.Value.Key, entry.Value.TravelMinutes);
+            }
+        }
+
+        private void RefreshRowDetails()
+        {
+            for (int i = 0; i < _rowDetailBindings.Count; i++)
+            {
+                RegionRowDetailBinding binding = _rowDetailBindings[i];
+                if (binding.DetailText != null)
+                {
+                    binding.DetailText.text = FormatRowDetail(
+                        binding.FactionName,
+                        binding.RankName,
+                        binding.ClaimedBounties,
+                        binding.TotalBounties);
+                }
+            }
+        }
+
+        private static string FormatRowDetail(
+            string factionName,
+            string rankName,
+            int claimedBounties,
+            int totalBounties)
+        {
+            return string.Format(
+                RpgUiLocalization.Get("map.atlas.panel.row_detail"),
+                factionName,
+                rankName,
+                claimedBounties,
+                totalBounties);
+        }
+
+        private void SetStatusBanner(StatusBannerKind kind, string arg = null)
+        {
+            _statusBannerKind = kind;
+            _statusBannerArg = arg ?? string.Empty;
+            RefreshStatusBanner();
+        }
+
+        private void RefreshStatusBanner()
+        {
+            if (_statusBannerText == null)
+                return;
+
+            switch (_statusBannerKind)
+            {
+                case StatusBannerKind.EncounterBlocked:
+                    _statusBannerText.text = RpgUiLocalization.Get("map.atlas.panel.encounter_blocked");
+                    break;
+                case StatusBannerKind.StaleTravel:
+                    _statusBannerText.text = RpgUiLocalization.Get("map.atlas.panel.stale_travel");
+                    break;
+                case StatusBannerKind.StaleRest:
+                    _statusBannerText.text = RpgUiLocalization.Get("map.atlas.panel.stale_rest");
+                    break;
+                case StatusBannerKind.RestSaved:
+                    _statusBannerText.text = string.Format(
+                        RpgUiLocalization.Get("map.atlas.panel.rest_saved"), _statusBannerArg);
+                    break;
+                case StatusBannerKind.RestSaveFailed:
+                    _statusBannerText.text = string.Format(
+                        RpgUiLocalization.Get("map.atlas.panel.rest_save_failed"), _statusBannerArg);
+                    break;
+                case StatusBannerKind.Raw:
+                    _statusBannerText.text = _statusBannerArg;
+                    break;
+                default:
+                    _statusBannerText.text = string.Empty;
+                    break;
             }
         }
 
@@ -400,11 +505,11 @@ namespace Rpg.Runtime
             RefreshActionLabels();
             if (encounterActive)
             {
-                _statusBannerText.text = EncounterBlockedStatus;
+                SetStatusBanner(StatusBannerKind.EncounterBlocked);
             }
-            else if (_statusBannerText.text == EncounterBlockedStatus)
+            else if (_statusBannerKind == StatusBannerKind.EncounterBlocked)
             {
-                _statusBannerText.text = string.Empty;
+                SetStatusBanner(StatusBannerKind.None);
             }
 
             RpgWorldMapId currentMap = _bootstrapper.Driver.Facade.CurrentMapId;
@@ -430,7 +535,7 @@ namespace Rpg.Runtime
                 bool hasDirectRoute = !isCurrent && RpgMapWorldAtlasPortalService.TryFindDirectRoute(
                     currentMap, entry.MapId, out route);
 
-                string rowDetail = string.Format(Copy("map.atlas.panel.row_detail"),
+                string rowDetail = FormatRowDetail(
                     entry.Reputation.FactionNameZh, entry.Reputation.RankNameZh,
                     entry.ClaimedBounties, entry.TotalBounties);
 
@@ -470,9 +575,16 @@ namespace Rpg.Runtime
                     isCurrent ? RpgUiTheme.CardAccentColor : RpgUiTheme.CardInkColor,
                     btnLabel,
                     hasDirectRoute && !encounterActive,
-                    () => HandleTravelClicked(currentMap, quotedRestoreRevision, capturedTarget));
+                    () => HandleTravelClicked(currentMap, quotedRestoreRevision, capturedTarget),
+                    out Text detailText);
 
                 _travelButtons[entry.MapId] = travelBtn;
+                _rowDetailBindings.Add(new RegionRowDetailBinding(
+                    detailText,
+                    entry.Reputation.FactionNameZh,
+                    entry.Reputation.RankNameZh,
+                    entry.ClaimedBounties,
+                    entry.TotalBounties));
                 Text travelBtnText = travelBtn.GetComponentInChildren<Text>(true);
                 if (travelBtnText != null)
                 {
@@ -544,7 +656,7 @@ namespace Rpg.Runtime
                 return false;
             }
 
-            _statusBannerText.text = Copy("map.atlas.panel.stale_travel");
+            SetStatusBanner(StatusBannerKind.StaleTravel);
             Refresh();
             return true;
         }
@@ -560,7 +672,7 @@ namespace Rpg.Runtime
             if (RpgMapWorldAtlasPortalService.TryTravelToConnectedRegion(
                 _bootstrapper, targetMap, out RpgMapRegionTravelResult travel))
             {
-                _statusBannerText.text = travel.ArrivalBannerZh;
+                SetStatusBanner(StatusBannerKind.Raw, travel.ArrivalBannerZh);
                 Refresh();
             }
         }
@@ -573,7 +685,7 @@ namespace Rpg.Runtime
                 return false;
             }
 
-            _statusBannerText.text = Copy("map.atlas.panel.stale_rest");
+            SetStatusBanner(StatusBannerKind.StaleRest);
             Refresh();
             return true;
         }
@@ -599,9 +711,9 @@ namespace Rpg.Runtime
             // Commit the rested world through the same slot manager as the save menu.
             // An exported JSON snapshot alone is not a loadable checkpoint.
             if (_saveSlotManager.TryAutoSave(_bootstrapper, out _, out string error))
-                _statusBannerText.text = string.Format(Copy("map.atlas.panel.rest_saved"), summary.SummaryZh);
+                SetStatusBanner(StatusBannerKind.RestSaved, summary.SummaryZh);
             else
-                _statusBannerText.text = string.Format(Copy("map.atlas.panel.rest_save_failed"), error);
+                SetStatusBanner(StatusBannerKind.RestSaveFailed, error);
             Refresh();
         }
 
@@ -636,7 +748,8 @@ namespace Rpg.Runtime
             Color titleColor,
             string buttonLabel,
             bool interactable,
-            Action onClick)
+            Action onClick,
+            out Text detailTextOut)
         {
             var rowGo = new GameObject(name, typeof(RectTransform), typeof(Image));
             rowGo.transform.SetParent(_rowContainer, false);
@@ -678,6 +791,7 @@ namespace Rpg.Runtime
             if (_portrait)
                 LayoutRegionRow(rowGo, index, true);
             RpgLiveUiArtSkinOverhaul.SkinButton(btn);
+            detailTextOut = detailText;
             _spawnedRows.Add(rowGo);
             return btn;
         }
@@ -697,6 +811,7 @@ namespace Rpg.Runtime
         {
             _travelButtons.Clear();
             _travelActionCaptions.Clear();
+            _rowDetailBindings.Clear();
             for (int i = 0; i < _spawnedRows.Count; i++)
             {
                 GameObject row = _spawnedRows[i];
