@@ -664,8 +664,7 @@ namespace Rpg.Tests.Editor
             }
         }
 
-        [Test]
-        public void HuilanLandingStaysShutWhenHanQiaoIsAlreadyOutOfOffice()
+        private static Dictionary<string, int> SeedThroughM13WithHanOutOfOffice()
         {
             var facts = new Dictionary<string, int>();
             SeedThroughM09(facts);
@@ -678,13 +677,111 @@ namespace Rpg.Tests.Editor
                 M12StatementFlags.AllWithShenLi, false, true, M12TruthDisclosure.WillingKnowersLedger,
                 M12JiangShenPresence.InPerson, true), read, write), Is.True);
             RecordM13RouteA(read, write);
+            return facts;
+        }
+
+        [Test]
+        public void WithHanQiaoOutOfOfficeTheHarborStaffGuaranteeTheBerthsBeforeTheLanding()
+        {
+            var facts = SeedThroughM13WithHanOutOfOffice();
+            Func<string, int> read = Reader(facts);
+            Action<string, int> write = (key, value) => facts[key] = value;
+            var before = new Dictionary<string, int>(facts);
             Assert.That(M14StraitArrival.TryBegin(read, out var visit), Is.True);
             using (visit)
             {
+                Assert.That(visit.NeedsActingPortGuarantee, Is.True);
+                Assert.That(visit.TryLandAtSquare(), Is.False,
+                    "The fleet does not sail into the square without a berth guarantee.");
+                Assert.That(visit.TrySecureActingPortGuarantee(), Is.True);
+                Assert.That(visit.NeedsActingPortGuarantee, Is.False);
+                Assert.That(visit.TrySecureActingPortGuarantee(), Is.False, "A late callback cannot ask twice.");
+                Assert.That(visit.ValidPortGuarantee, Is.False, "Papers count only once the fleet is in the square.");
                 Assert.That(visit.TryLandAtSquare(), Is.True);
                 Assert.That(visit.ValidSupervisionCredentials, Is.True);
-                Assert.That(visit.ValidPortGuarantee, Is.False,
-                    "No replacement guarantor exists yet, so the square never pretends Han signed.");
+                Assert.That(visit.ValidPortGuarantee, Is.True,
+                    "The harbor staff on duty signed the berth guarantee in Han's place.");
+                Assert.That(facts, Is.EquivalentTo(before), "Asking at the harbor office never writes a save.");
+
+                write(M05LandingFacts.ArrivalSequenceKey, read(M05LandingFacts.ArrivalSequenceKey) + 1);
+                Assert.That(visit.ValidPortGuarantee, Is.False);
+            }
+
+            var standard = new Dictionary<string, int>();
+            SeedThroughM09(standard);
+            Func<string, int> readStandard = Reader(standard);
+            Action<string, int> writeStandard = (key, value) => standard[key] = value;
+            WriteM03Camp(writeStandard, M03LuConfession.NotAsked, M03SecrecyAnswer.NotTriggered);
+            RecordM10AndM11(readStandard, writeStandard, true);
+            RecordM12(readStandard, writeStandard, true);
+            RecordM13RouteA(readStandard, writeStandard);
+            Assert.That(M14StraitArrival.TryBegin(readStandard, out var standardVisit), Is.True);
+            using (standardVisit)
+            {
+                Assert.That(standardVisit.NeedsActingPortGuarantee, Is.False, "Han still holds the port seal.");
+                Assert.That(standardVisit.TrySecureActingPortGuarantee(), Is.False);
+            }
+        }
+
+        [Test]
+        public void ContinueWithHanQiaoOutOfOfficeStopsAtTheHarborOfficeThenClearsTheSquare()
+        {
+            var root = new GameObject("M14 harbor office guarantee");
+            var facts = SeedThroughM13WithHanOutOfOffice();
+            Func<string, int> read = Reader(facts);
+            Action<string, int> write = (key, value) => facts[key] = value;
+            var before = new Dictionary<string, int>(facts);
+            string previousLanguage = RpgUiLocalization.Language;
+            M06MineCampSceneHost resumed = null;
+            try
+            {
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                Assert.That(M06MineCampSceneHost.TryCreateResume(root.transform,
+                    ReturnStoryResumePoint.CampaignEntry, read, write, () => { }, out resumed), Is.True);
+                var office = resumed.ActiveStraitCard;
+                Assert.That(office, Is.Not.Null);
+                Assert.That(office.Heading.text, Does.Contain("港务署"));
+                Assert.That(office.Body.text.Replace("\n", ""), Does.Contain("当值的港务人员"));
+                AssertNoClosingPunctuationStartsALine(office.Body);
+                foreach (var locale in new[] { RpgUiLocalization.English, RpgUiLocalization.Chinese })
+                {
+                    RpgUiLocalization.SetLanguage(locale);
+                    office.LayoutForViewportAspect(320f / 800f);
+                    RpgFrameCapture.CaptureOverlayCanvasAt(office.Canvas,
+                        $"m14-harbor-office-card-portrait-{(locale == RpgUiLocalization.Chinese ? "zh" : "en")}",
+                        320, 800);
+                }
+                office.Choice(0).onClick.Invoke();
+                Assert.That(office.IsDisposed, Is.True);
+                var landing = resumed.ActiveStraitCard;
+                Assert.That(landing, Is.Not.Null, "With the guarantee in hand the anchor comes up.");
+                Assert.That(landing.Heading.text, Does.Contain("拔锚"));
+                Assert.That(resumed.ActiveCampaignEntry.CommandHub.FinaleHub.ActiveM14Host, Is.Null);
+                resumed.Tick(0.016f);
+                Assert.That(resumed.ActiveStraitCard, Is.SameAs(landing), "The landing card stays up.");
+
+                landing.Choice(0).onClick.Invoke();
+                var m14 = resumed.ActiveCampaignEntry.CommandHub.FinaleHub.ActiveM14Host;
+                var view = m14?.ActiveView;
+                Assert.That(view, Is.Not.Null);
+                Assert.That(facts, Is.EquivalentTo(before), "Walking into the square records nothing yet.");
+                view.Pager.FinishAll();
+                view.DetainLuJunButton.onClick.Invoke();
+                Assert.That(m14.Session.Phase, Is.EqualTo(M14Phase.CivilianExitVerification),
+                    "The harbor staff's guarantee clears the square; the save no longer stops here.");
+                view.Pager.FinishAll();
+                view.VerifyCivilianExitButton.onClick.Invoke();
+                view.Pager.FinishAll();
+                view.SettleAyuanSafeButton.onClick.Invoke();
+                Assert.That(M14FinalPassageFacts.TryRead(read, out M14FinalPassageRecord? saved), Is.True);
+                Assert.That(saved.HasValue, Is.True, "Settling A Yuan saves the passage.");
+                Assert.That(saved.Value.ExecutedRoute, Is.EqualTo(M13ApproachRoute.RouteASupervisedCivilian));
+            }
+            finally
+            {
+                resumed?.Dispose();
+                RpgUiLocalization.SetLanguage(previousLanguage);
+                UnityEngine.Object.DestroyImmediate(root);
             }
         }
 

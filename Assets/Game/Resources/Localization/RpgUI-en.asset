@@ -11510,6 +11510,18 @@ MonoBehaviour:
     m_Localized: "Stay in Linchao and take a walk"
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955270212
+    m_Localized: "THE HARBOR OFFICE"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270213
+    m_Localized: "Han Qiao no longer works at the harbor office. The berths the fleet needs have to be guaranteed by whoever is on duty there now. Before the anchor comes up, you take the roster to the harbor office."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270214
+    m_Localized: "Ask the staff on duty for the guarantee"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
