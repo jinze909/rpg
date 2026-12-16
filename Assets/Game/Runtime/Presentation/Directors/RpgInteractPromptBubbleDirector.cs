@@ -49,6 +49,7 @@ namespace Rpg.Runtime
         private InteractPromptKind _currentKind = InteractPromptKind.Inspect;
         private string _currentLabel = string.Empty;
         private bool _usingCustomLabel;
+        private bool _localeSubscribed;
         private string _appliedLanguage = string.Empty;
         private Color _currentAccent = new Color(0.95f, 0.82f, 0.44f, 1f);
         private float _elapsed;
@@ -127,6 +128,7 @@ namespace Rpg.Runtime
 
         public void EnsureVisualsBuilt()
         {
+            SubscribeLocalization();
             if (_canvasRoot != null)
             {
                 return;
@@ -358,6 +360,7 @@ namespace Rpg.Runtime
 
         public void CleanupVisuals()
         {
+            UnsubscribeLocalization();
             _sceneWorldCamera = null;
             _worldTarget = null;
             _uiTarget = null;
@@ -389,6 +392,47 @@ namespace Rpg.Runtime
                 RpgPresentationMath.DestroySafe(_trimTexture);
                 _trimTexture = null;
             }
+        }
+
+        private void SubscribeLocalization()
+        {
+            if (_localeSubscribed)
+            {
+                return;
+            }
+
+            RpgUiLocalization.Changed += HandleLocaleChanged;
+            _localeSubscribed = true;
+        }
+
+        private void UnsubscribeLocalization()
+        {
+            if (!_localeSubscribed)
+            {
+                return;
+            }
+
+            RpgUiLocalization.Changed -= HandleLocaleChanged;
+            _localeSubscribed = false;
+        }
+
+        private void HandleLocaleChanged()
+        {
+            if (_canvasRoot == null || _labelText == null)
+            {
+                return;
+            }
+
+            _appliedLanguage = RpgUiLocalization.Language;
+            _labelText.font = RpgUiLocalization.ResolveUiTextFont();
+            if ((_worldTarget == null && _uiTarget == null) || _usingCustomLabel)
+            {
+                return;
+            }
+
+            ResolvePromptStyle(_currentKind, out string defaultLabel, out _);
+            _currentLabel = defaultLabel;
+            _labelText.text = _currentLabel;
         }
 
         private void ApplyPromptCopy(InteractPromptKind kind, string customLabel)
