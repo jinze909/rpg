@@ -597,10 +597,16 @@ namespace Rpg.Runtime
                 events.SetSelectedGameObject(fallback.gameObject);
         }
 
-        private bool CheckpointReady =>
+        private bool CheckpointReady => CheckpointSettled && lastOpeningExitFrame != Time.frameCount;
+
+        // Everything CheckpointReady asks except the one-frame guard against a
+        // Submit carried over from the story that just closed. That guard only
+        // holds the buttons for a frame; it is no reason to tell the player
+        // that saving is unavailable.
+        private bool CheckpointSettled =>
             entryCanvas != null && entryCanvas.isActiveAndEnabled && sceneLoad == null &&
             currentPrelude == null && currentMemorial == null && currentResume == null &&
-            lastOpeningExitFrame != Time.frameCount && !fileContinuePending && !SaveGameLoading &&
+            !fileContinuePending && !SaveGameLoading &&
             SceneManager.GetActiveScene().name == BootstrapSceneName &&
             Maki.Initialized && ORK.Initialized && Maki.Game?.Variables != null;
 
@@ -643,34 +649,37 @@ namespace Rpg.Runtime
         {
             if (saveCheckpointButton == null)
                 return;
-            bool ready = CheckpointReady && !checkpointLoading;
+            bool settled = CheckpointSettled && !checkpointLoading;
             bool exists = false;
-            if (ready)
+            if (settled)
             {
                 try { exists = Maki.SaveGame.FileExists(0); }
                 catch (System.Exception ex)
                 {
                     Debug.LogWarning("ORK checkpoint unavailable: " + ex.Message);
-                    ready = false;
+                    settled = false;
                 }
             }
+            // In the frame a story closes the buttons wait; the labels already
+            // read as they will a frame later (Update refreshes them then).
+            bool ready = settled && lastOpeningExitFrame != Time.frameCount;
             SetCheckpointAvailability(ready, ready && exists);
             bool zh = RpgUiLocalization.Language == RpgUiLocalization.Chinese;
             var font = RpgUiLocalization.PresentationFont(englishFont);
             saveCheckpointText.font = loadCheckpointText.font = font;
-            saveCheckpointText.text = !ready ? TitleCopy("ui.title.checkpoint.save_unavailable", zh)
+            saveCheckpointText.text = !settled ? TitleCopy("ui.title.checkpoint.save_unavailable", zh)
                 : confirmCheckpointOverwrite && exists ? TitleCopy("ui.title.checkpoint.confirm_overwrite", zh)
                 : checkpointSaved && exists ? TitleCopy("ui.title.checkpoint.saved", zh)
                 : TitleCopy("ui.title.checkpoint.save", zh);
             // A valid AUTO file is not the manual checkpoint. Keep the
             // unavailable manual control disabled, without saying there is no
             // saved progress just above a working Continue button.
-            string unavailableCheckpointKey = ready && !exists && savedAutosave.CanContinue
+            string unavailableCheckpointKey = settled && !exists && savedAutosave.CanContinue
                 ? "ui.title.checkpoint.load"
                 : "ui.title.checkpoint.none";
             loadCheckpointText.text = checkpointLoading ? TitleCopy("ui.title.checkpoint.loading", zh)
                 : checkpointReadFailed ? TitleCopy("ui.title.checkpoint.read_failed", zh)
-                : !exists || !ready ? TitleCopy(unavailableCheckpointKey, zh)
+                : !exists || !settled ? TitleCopy(unavailableCheckpointKey, zh)
                 : confirmCheckpointLoad ? TitleCopy("ui.title.checkpoint.confirm_load", zh)
                 : TitleCopy("ui.title.checkpoint.load", zh);
         }
@@ -1380,8 +1389,10 @@ namespace Rpg.Runtime
             }
 
             // Makinom lacks a public outcome/marker change notification.
-            // Poll its authoritative state at a bounded UI cadence.
-            if (Time.unscaledTime >= nextOutcomeRefreshAt)
+            // Poll its authoritative state at a bounded UI cadence, and once
+            // in the frame after a story closes, when the checkpoint buttons
+            // are free again.
+            if (Time.unscaledTime >= nextOutcomeRefreshAt || lastOpeningExitFrame == Time.frameCount - 1)
             {
                 // Makinom finishes initializing after Start in a fresh boot.
                 EnsureSavedFilesRead();

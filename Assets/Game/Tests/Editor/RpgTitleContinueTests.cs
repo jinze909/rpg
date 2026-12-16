@@ -467,8 +467,17 @@ namespace Rpg.Tests.Editor
                 Assert.That(entrance.ContinueFile.CanContinue, Is.False);
 
                 // Quit during S00: the title offers no Continue, now or after a restart.
+                Button saveCheckpoint = TitleButton(entrance, "Save ORK checkpoint button");
+                Text saveCheckpointLabel = saveCheckpoint.GetComponentInChildren<Text>(true);
                 prelude.Close();
+                // Back on the title the checkpoint buttons hold for one frame so
+                // the closing Submit cannot press them, but the save label never
+                // says saving is unavailable, not even for that frame.
+                Assert.That(saveCheckpointLabel.text, Is.Not.EqualTo("存档暂不可用").And.Not.EqualTo("Save unavailable"));
+                Assert.That(saveCheckpoint.interactable, Is.False, "The closing frame's Submit cannot save.");
                 yield return null;
+                Assert.That(saveCheckpointLabel.text, Is.Not.EqualTo("存档暂不可用").And.Not.EqualTo("Save unavailable"));
+                Assert.That(saveCheckpoint.interactable, Is.True, "Saving is open again the frame after.");
                 yield return null;
                 Assert.That(entrance.IsTitleMenuVisible, Is.True);
                 Assert.That(entrance.OfferedResumePoint, Is.EqualTo(ReturnStoryResumePoint.None));

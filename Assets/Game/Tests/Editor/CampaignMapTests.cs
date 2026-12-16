@@ -74,6 +74,22 @@ namespace Rpg.Tests.Editor
                 Assert.That(hud.InvestigateButton.gameObject.activeSelf, Is.True,
                     "The real stage-door trigger offers the backstage stop.");
 
+                // The playbill's road is the evening road: a dusk wash over
+                // every prop and actor, lamps above it, the stage lit.
+                RpgCampaignEvening evening = route.Evening;
+                Assert.That(evening, Is.Not.Null, "The road after the playbill is at dusk.");
+                Assert.That(evening.Wash.sortingOrder, Is.GreaterThan(RpgMapDecorRenderer.SortingOrderFor(0)),
+                    "The wash covers every y-sorted prop and actor.");
+                Assert.That(evening.Lamps.Count, Is.GreaterThanOrEqualTo(3));
+                Assert.That(evening.Lamps.All(lamp => lamp.sortingOrder > evening.Wash.sortingOrder), Is.True);
+                var stage = new Vector2(RpgCampaignRoute.StageDoor.x + 1f, RpgCampaignRoute.StageDoor.y + 1.6f);
+                Assert.That(evening.Lamps.Any(lamp =>
+                    Vector2.Distance(lamp.transform.localPosition, stage) < 0.5f), Is.True, "The stage is lit.");
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                hud.LayoutForViewportAspect(16f / 9f);
+                hud.WorldCamera.Render();
+                RpgFrameCapture.CaptureOverlayCanvasAt(hud.Canvas, "campaign-white-reed-dusk-stage-zh", 960, 540);
+
                 RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                 Assert.That(returnLabel.text, Is.EqualTo("返回主线（错过今晚的戏）"),
                     "The stop-state button keeps the one-night deadline visible.");
@@ -164,6 +180,7 @@ namespace Rpg.Tests.Editor
                 Assert.That(ledger.Panel.gameObject.activeInHierarchy, Is.False);
                 Assert.That(RpgInputAdapter.IsWorldMapContextActive, Is.True);
                 var route = map.CampaignRoute;
+                Assert.That(route.Evening, Is.Null, "The daytime road has no dusk wash.");
                 CaptureRoute(route.Hud);
                 var left = new RpgMapInputFrame { Move = Vector2.left };
                 Vector2 origin = route.Position;
