@@ -79,5 +79,70 @@ namespace Rpg.Tests.Editor
                 Object.DestroyImmediate(root);
             }
         }
+
+        [Test]
+        public void FastTravelBeaconStatusBannersLocalizeLiveWithoutRebuildingRows()
+        {
+            string previousLanguage = RpgUiLocalization.Language;
+            var root = new GameObject("MapFastTravelBeaconStatusLocaleRoot");
+            try
+            {
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                using (var boot = new RpgMapSceneBootstrapper(
+                    initialMapId: RpgWorldMapId.EchoWell,
+                    overrideTileSlices: new Sprite[] { null }))
+                {
+                    var host = boot.Driver.Facade.Session.Host;
+                    RpgMapLandmarkMarker beacon = default;
+                    bool found = false;
+                    foreach (var marker in RpgWorldLandmarkCatalog.GetMarkers(RpgWorldMapId.EchoWell))
+                    {
+                        if (marker.SupportsFastTravel)
+                        {
+                            beacon = marker;
+                            found = true;
+                            break;
+                        }
+                    }
+                    Assert.IsTrue(found);
+                    if (!host.Tracker.IsMarkerDiscovered(beacon.Id))
+                        Assert.IsTrue(host.Tracker.TryDiscoverMarker(beacon.Id));
+
+                    using (var panel = new RpgMapFastTravelBeaconHudPanel(root.transform, boot))
+                    {
+                        Assert.IsTrue(panel.Show());
+                        var modal = root.transform.Find("MapFastTravelBeaconHudPanel/BeaconWarpModalBox");
+                        var rows = modal.Find("BeaconRows");
+                        var statusLabel = modal.Find("StatusLabel").GetComponent<Text>();
+
+                        Assert.IsTrue(panel.TryClickWarp(beacon.Id));
+                        StringAssert.Contains("已传送至【" + beacon.TitleZh + "】", panel.StatusText);
+
+                        Transform rowBeforeSwitch = rows.GetChild(0);
+                        RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                        StringAssert.Contains("Warped to [" + beacon.TitleZh + "]", panel.StatusText);
+                        Assert.AreSame(rowBeforeSwitch, rows.GetChild(0));
+                        Canvas.ForceUpdateCanvases();
+                        Assert.LessOrEqual(statusLabel.preferredHeight, statusLabel.rectTransform.rect.height + 1f);
+
+                        RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                        StringAssert.Contains("已传送至【" + beacon.TitleZh + "】", panel.StatusText);
+                        Assert.AreSame(rowBeforeSwitch, rows.GetChild(0));
+
+                        // Switch map clears prior region's warp receipt so locale switches keep it empty.
+                        Assert.IsTrue(boot.SwitchMap(RpgWorldMapId.RedSaltHarbor));
+                        panel.Refresh();
+                        Assert.That(panel.StatusText, Is.Empty);
+                        RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                        Assert.That(panel.StatusText, Is.Empty);
+                    }
+                }
+            }
+            finally
+            {
+                RpgUiLocalization.SetLanguage(previousLanguage);
+                Object.DestroyImmediate(root);
+            }
+        }
     }
 }
