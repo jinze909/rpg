@@ -1081,9 +1081,10 @@ namespace Rpg.Tests.Editor
                     Assert.IsFalse(panel.PreferSafestRoute);
                     Assert.IsTrue(panel.StatusText.Contains(
                         RpgUiLocalization.Language == RpgUiLocalization.Chinese ? "路径：最短耗时" : "Route: fastest"));
-                    Assert.IsTrue(panel.HeaderText.Contains("补给箱 42"));
-                    Assert.IsTrue(panel.HeaderText.Contains("捷径 16"));
-                    Assert.IsTrue(panel.HeaderText.Contains("悬赏 12"));
+                    bool isZh = RpgUiLocalization.Language == RpgUiLocalization.Chinese;
+                    Assert.IsTrue(panel.HeaderText.Contains(isZh ? "补给箱 42" : "Caches 42"));
+                    Assert.IsTrue(panel.HeaderText.Contains(isZh ? "捷径 16" : "Shortcuts 16"));
+                    Assert.IsTrue(panel.HeaderText.Contains(isZh ? "悬赏 12" : "Bounties 12"));
 
                     // Toggling safest-route mode updates live status label cleanly.
                     Assert.IsTrue(panel.TryToggleSafestRoute());
