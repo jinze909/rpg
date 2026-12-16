@@ -36,14 +36,22 @@ namespace Rpg.Tests.Editor
                         string expectedSafestZh = $"当前所在：{mapName}｜共收录 4 处 world-map 巨幅区域｜路径：避险优先";
 
                         Assert.AreEqual(expectedFastestZh, panel.StatusText);
+                        StringAssert.StartsWith("【四境风物总录】", panel.HeaderText);
+                        Transform firstRow = rows.GetChild(0);
+                        Text firstRowLabel = firstRow.Find("Label").GetComponent<Text>();
+                        Text firstRowDetail = firstRow.Find("Detail").GetComponent<Text>();
+                        StringAssert.StartsWith("[当前] ", firstRowLabel.text);
+                        StringAssert.Contains("｜环境微事件 ", firstRowDetail.text);
                         panel.ApplyLayoutForViewportAspect(320f / 568f);
                         Canvas.ForceUpdateCanvases();
                         Assert.LessOrEqual(status.preferredHeight, status.rectTransform.rect.height + 1f, status.text);
                         RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "map-gazetteer-overview-status-320x568-zh", 320, 568);
 
-                        Transform firstRow = rows.GetChild(0);
                         RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                         Assert.AreEqual(expectedFastestEn, panel.StatusText);
+                        StringAssert.StartsWith("[Four-Region Gazetteer]", panel.HeaderText);
+                        StringAssert.StartsWith("[Here] ", firstRowLabel.text);
+                        StringAssert.Contains(" | Ambient events ", firstRowDetail.text);
                         Assert.AreSame(firstRow, rows.GetChild(0));
                         Assert.AreEqual(RpgMapGazetteerHudTab.RegionOverview, panel.ActiveTab);
                         foreach (float aspect in new[] { 1280f / 720f, 320f / 800f, 320f / 568f })
@@ -58,12 +66,20 @@ namespace Rpg.Tests.Editor
 
                         Assert.IsTrue(panel.TryToggleSafestRoute());
                         Assert.AreEqual(expectedSafestEn, panel.StatusText);
+                        StringAssert.StartsWith("[Four-Region Gazetteer]", panel.HeaderText);
                         Canvas.ForceUpdateCanvases();
                         Assert.LessOrEqual(status.preferredHeight, status.rectTransform.rect.height + 1f, status.text);
 
                         Transform safestRow = rows.GetChild(0);
+                        Text safestRowLabel = safestRow.Find("Label").GetComponent<Text>();
+                        Text safestRowDetail = safestRow.Find("Detail").GetComponent<Text>();
+                        StringAssert.StartsWith("[Here] ", safestRowLabel.text);
+                        StringAssert.Contains(" | Ambient events ", safestRowDetail.text);
                         RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                         Assert.AreEqual(expectedSafestZh, panel.StatusText);
+                        StringAssert.StartsWith("【四境风物总录】", panel.HeaderText);
+                        StringAssert.StartsWith("[当前] ", safestRowLabel.text);
+                        StringAssert.Contains("｜环境微事件 ", safestRowDetail.text);
                         Assert.AreSame(safestRow, rows.GetChild(0));
                     }
                     finally
