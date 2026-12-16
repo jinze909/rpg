@@ -82,9 +82,11 @@ namespace Rpg.Tests.Editor
         [Test]
         public void BountyBoardHudPanel_NarrowPortraitLayoutKeepsBothScopesAndStackedActionsReadableAndRestoresLegacy()
         {
+            string previousLanguage = RpgUiLocalization.Language;
             var root = new GameObject("MapBountyBoardNarrowPortrait");
             try
             {
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                 using (var boot = new RpgMapSceneBootstrapper(
                     initialMapId: RpgWorldMapId.EchoWell,
                     overrideTileSlices: new Sprite[] { null }))
@@ -188,6 +190,7 @@ namespace Rpg.Tests.Editor
             }
             finally
             {
+                RpgUiLocalization.SetLanguage(previousLanguage);
                 UnityEngine.Object.DestroyImmediate(root);
             }
         }
