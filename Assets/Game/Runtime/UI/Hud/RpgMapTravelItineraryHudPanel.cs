@@ -51,6 +51,7 @@ namespace Rpg.Runtime
         private RpgMapTravelItinerary _lastItinerary;
         private RpgMapProvisioningPlan _lastProvisioningPlan;
         private RpgMapProvisioningReceipt _lastProvisioningReceipt;
+        private string _displayedOriginNameZh = string.Empty;
         private float _lastElapsedSeconds;
         private GameObject _focusBeforeOpen;
         private bool _visible;
@@ -195,6 +196,28 @@ namespace Rpg.Runtime
             // Use the quote already displayed, not a newly computed price.
             if (_autoProvisionButtonLabel != null && _autoProvisionButton.interactable)
                 _autoProvisionButtonLabel.text = CurrentProvisioningCostCaption();
+            RefreshHeaderCopy();
+        }
+
+        private void RefreshHeaderCopy()
+        {
+            if (_headerText == null)
+                return;
+
+            UpdateHeaderFit();
+            if (string.IsNullOrEmpty(_displayedOriginNameZh))
+                return;
+
+            _headerText.text = string.Format(
+                RpgUiLocalization.Get("map.itinerary.panel.header"),
+                _displayedOriginNameZh);
+        }
+
+        private void UpdateHeaderFit()
+        {
+            // The full English title is wider; keep its single line inside the portrait header.
+            _headerText.fontSize = !_isNarrowPortraitLayout ? 20
+                : RpgUiLocalization.Language == RpgUiLocalization.English ? 36 : 52;
         }
 
         private string CurrentProvisioningCostCaption() =>
@@ -262,7 +285,7 @@ namespace Rpg.Runtime
             {
                 _modalRect.sizeDelta = ResolveNarrowPortraitModalSize(viewportAspect);
                 SetRectAnchors(_headerText.rectTransform, new Vector2(0.04f, 0.935f), new Vector2(0.96f, 0.980f));
-                _headerText.fontSize = 52;
+                UpdateHeaderFit();
 
                 for (int i = 0; i < specs.Count; i++)
                 {
@@ -296,7 +319,7 @@ namespace Rpg.Runtime
             {
                 _modalRect.sizeDelta = LegacyModalSize;
                 SetRectAnchors(_headerText.rectTransform, new Vector2(0.04f, 0.89f), new Vector2(0.96f, 0.96f));
-                _headerText.fontSize = 20;
+                UpdateHeaderFit();
 
                 float width = specs.Count > 0 ? 0.92f / specs.Count : 0.92f;
                 for (int i = 0; i < specs.Count; i++)
@@ -464,7 +487,8 @@ namespace Rpg.Runtime
                 _lastElapsedSeconds,
                 _supplyUseService);
 
-            _headerText.text = string.Format(Zh("map.itinerary.panel.header"), facade.Session.Host.Layout.Spec.DisplayNameZh);
+            _displayedOriginNameZh = facade.Session.Host.Layout.Spec.DisplayNameZh;
+            RefreshHeaderCopy();
             _summaryBannerImage.color = ResolveRiskColor(_lastItinerary.HighestRiskLevel);
             _summaryBannerText.text = _lastItinerary.SummaryZh;
 
