@@ -159,8 +159,9 @@ namespace Rpg.Tests.Editor
                                 Assert.AreSame(font, label.font, spec.MapId + ":" + label.name);
                                 Assert.IsFalse(label.raycastTarget, spec.MapId + ":" + label.name);
                                 Assert.IsTrue(label.resizeTextForBestFit, spec.MapId + ":" + label.name);
-                                hasDiscoveredEntry |= label.text.StartsWith("已打听") || label.text.StartsWith("已勘察");
-                                hasUnknownEntry |= label.text.StartsWith("未打听") || label.text.StartsWith("未勘察");
+                                bool zh = RpgUiLocalization.Language == RpgUiLocalization.Chinese;
+                                hasDiscoveredEntry |= label.text.StartsWith(zh ? "已打听" : "Heard") || label.text.StartsWith(zh ? "已勘察" : "Surveyed");
+                                hasUnknownEntry |= label.text.StartsWith(zh ? "未打听" : "Not heard") || label.text.StartsWith(zh ? "未勘察" : "Not surveyed");
                             }
                             Assert.IsTrue(hasDiscoveredEntry && hasUnknownEntry, spec.MapId + ":" + tab);
                             RpgFrameCapture.CaptureStoryCanvas(canvas, "map-rumor-lore-" + spec.MapId + "-" + tab + "-zh");
