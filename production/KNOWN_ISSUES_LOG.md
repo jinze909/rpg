@@ -85,6 +85,7 @@
 - 未做。界面缩放与字号设置（这次只记录，没有做），以及 1440p（2.67 倍）等非整数倍下的像素字体笔画均匀性。手机竖屏下世界里的人名与地名标签仍是原大小（三分之一），这次没改（S00 与 M00 的暂停面板见下条）。另：S00 进行中切换语言时，只有「返回入口」和「跳到临潮纪念日」两个按钮立即换字，章节牌和当前这句旁白要到重新进入 S00 才换（截图里中文版因此改为切换语言后重新打开 S00 再拍）。S00 对话框的继续按钮在被选中时，界面皮肤的菱形光标压在按钮文字「▼ 1/5」的三角上，看起来像「▶▼」，属于皮肤光标与按钮文字的间距问题，未改。
 - 手机竖屏暂停面板（2026-12-14，分支 `work/m00-phone-pause`，待推到 `codex/pending/m00-phone-pause`）。S00 部分在 dev `4a537c89` 上已修：S00 用共享的 `RpgStoryPauseView`，它有竖屏布局（227ebeb7），押送标签也已反向缩放。M00 纪念广场用自己的暂停面板，原来在 320×800 下是 480×388 的卡片、7 像素左右的字、15 像素高的按钮。现在宽高比不超过 0.60 时，卡片改为 820 宽（正常 890 高，确认返回时 586 高），标题 40 号，说明和按钮 30 号（best fit 最小 24），每行按钮 700×134（320×800 下约 45 像素高）、行距 18；暂停中转屏会重新排版，保留确认状态和当前选中项；首次打开就按竖屏排版，不必等转屏。16:9 及更宽的屏幕仍是原来的 480×388 卡片（按钮 326×46、29/19/21 号字）。仍保留 M00 自己的暂停（不换成共享暂停：M00 切换语言时不刷新文字，共享暂停的语言按钮会留下旧文字）。没有新字串。测试：`M00MemorialSquareTests.PhonePauseRowsAreThumbHeightAndApart`（320×800 与 9:16、正常与确认状态），`MemorialOpeningRequiresPhysicalApproachAndRecordsAuthoredActions` 里的 16:9→竖屏→16:9→竖屏 转屏检查（两种状态），`MemorialOpeningIsChainedOnlyAfterTheEarnedThirdBell` 里中英文各一次的竖屏首次打开、Esc/B/点按继续、导航和“隔帧才确认返回”；截图 `m00-pause-phone-{zh,en}`（960×2400）和 `m00-memorial-square-pause`（16:9）已在 `tools/collect_unity_p0.py` 登记为定尺寸画面。状态：代码完成，Unity ORK P0 尚未运行，截图还没有人打开看过。
 - 自动化证明不了（M00 竖屏暂停）。① 真机上 30 号像素字读起来是否舒服。② 刘海与圆角：编辑器里 safeArea 就是整个屏幕，卡片离屏幕边缘至少 24 单位，但没有按安全区避让。③ 手柄焦点光标：皮肤光标固定 12 单位（`RpgLiveUiArtSkinOverhaul.cs` 的 `FocusCursorName`，竖屏约 4 像素），在 134 高的按钮上可能几乎看不见，只有按钮的高亮底色可辨，未改（皮肤文件不在本次范围）。④ 宽高比 0.60–1.0（平板竖屏、方屏）仍用横屏的 480×388 卡片，不在本次范围。⑤ 竖屏下的输入检查是在编辑器原屏幕形状上跑的：每次检查前重新套用竖屏排版，但 Esc/B/点按本身走的是同一套代码，没有在真正的竖屏窗口上点到按钮的命中测试。⑥ M00 进行中切换语言不刷新暂停文字（原有行为，中文截图是重新以中文打开 M00 后拍的）。
+- 核对（2026-12-16，读代码，未跑 Unity）。“未做”里 S00 进行中切换语言只换两个按钮一条已不成立：`WhitewaterPrelude` 订阅 `RpgUiLocalization.Changed`，`RefreshStageLanguage` 重写标题、副标题、提示、当前旁白和打开的选项。其余“未做”项未核对。
 
 ## DISPLAY-003 · M04–M06 在竖屏和非 16:9 屏幕上的取景（2026-12-13）
 
@@ -94,6 +95,7 @@
 - 开放 ②。竖屏 320×800 下 M05 赤盐港的地点牌（如「Repair Stall Yard」）和交互提示（「[E / A] Listen at Repair Stall」）只有三分之一大小，在 `m05-red-salt-harbor-walk-320x800` 里几乎看不清：`RedSaltHarborExplorationHost` 的 HUD 画布按 960×540 参考区 Expand 缩放。DISPLAY-001 已为 S00 与 M00 做了手机字号，M04 码头、M05、M06 的世界 HUD 还没有。HUD 由另一条线负责，本线程只记录。
 - 开放 ③。21:9 与 4:3 下 M04 码头、M05 赤盐港、M06 矿营用 Windowbox：320×180 窗口按 3 倍放大居中，两侧（21:9）或上下（4:3）是黑边；临潮和 S00 在同样比例下显示更多世界、没有黑边。像素整数倍正确、主角和 HUD 都在画面里，所以不算坏，但两类场景的观感不一致。证据：[PR #2643](https://github.com/jinze909/rpg/pull/2643) 新增 `m04-live-wharf-gangway-{21x9,4x3}`、`m05-red-salt-harbor-walk-{21x9,4x3}`、`m06-mine-camp-map-{21x9,4x3}`（候选 `5cf5484d` 的 Unity ORK P0 [Run 49100331477](https://github.com/jinze909/rpg/actions/runs/49100331477) 通过），6 张都打开看过。是否改成显示更多世界是取景设计取舍，未改。
 - 下一步。① 等 M06 文件空出后照 #2639 修。② 交给负责 HUD 的线。③ 需要时统一 `RpgCameraRig` 横屏非 16:9 的处理。
+- 核对（2026-12-16，读代码，未跑 Unity）。① 已修：`M06MineCampSceneHost` 已调 `SetPortraitContentWidth(144)` 并以 `fillPortrait`、`matchLensToPortraitZoom` 初始化镜头（71ed851b）。② 已修：`RedSaltHarborExplorationHost` 宽高比不超过 0.60 时地点牌和交互提示用 40 号字（046be5d2、426445be）。③ 仍开放。
 
 ## MAP-RUMOR-PORTRAIT-001 · 地图「风闻与轶事」面板竖屏行内按钮压字（2026-12-13）
 
@@ -168,6 +170,7 @@
 - M04 续玩的证据（未在 Unity 中跑过）。EditMode `ReturnStoryResumeM04Tests`：`M03RouteWithoutLandingResumesAtM04`、`TornM04OrSuccessorFactsHaveNoResumePoint`、`EarlierProgressStillNoneAndM05OnwardUnchanged`、`M04RanksBelowM05AndAutosavesOnce`、`ContinueOffersTheLatestFileNotTheFurthest`，以及 `[UnityTest]` `ResumedM04KeepsRouteAndReachesTheCrossing`（仅航路 → 码头核验；已确认出发 → 起航面板；已起航 → 雾航；全程不关开场、航路三键不变；截图 `m04-resumed-xiaodou-farewell-zh`）。Bootstrap `[UnityTest]` `RpgTitleContinueM04Tests.ContinueAtBootResumesM04AndBeginAsks`（AUTO 槽 M04 → 重建标题 → “继续”带焦点在“开始故事”之上 → “开始故事”先问 → Makinom 读档后小豆页出现、航路保留 → 暂停退出再写 AUTO → 从头开始后 S00 退出不写、不拼出续玩点；截图 `entry-title-continue-m04-{zh,en}`（960×540）与 `entry-title-continue-m04-portrait-{zh,en}`（320×800））。两个 `[UnityTest]` 已登记，5 张截图已列入 `TITLE_CONTINUE_FRAMES`，尚未有人查看。`ReturnStoryAutosaveTests.ResumePointsHaveAnExplicitStoryOrder` 的顺序加入 M04；其余旧断言（无存档时间时取最远）不变。
 - M04 续玩自动化证明不了（qa-lead 列出）。从送别开始是否让玩家觉得自然地“回来了”（送别与杯子会重演，答案重置）；玩家是否看得懂第一幕的“从头开始”确认（文案仍说进营地时才清除）；真机存档与旧存档升级（旧版存档无 `savetimestamp` 时退回取最远；两份存档在同一秒写入时也取最远）。另：存档时间是本机本地时钟秒数，改系统时间会影响取舍。
 - 下一步。验证：同 SHA Unity ORK P0 跑通上述测试后逐张查看 4 张开机截图（“继续”在“开始故事”之上、不压检查点/语言/音效按钮、无重复标题、320×800 可读）。实现：“从头开始”是否应立即清除另行决定（② 未做）。验证：同 SHA CI 通过后逐张查看上述截图（标题不重叠、按钮不压画面、字形不粘连）。
+- 核对（2026-12-16，读代码，未跑 Unity）。① 自动存档已合入（a48c6450）。④ 已不成立：`ReturnStoryResumePoint` 现有 M04XiaodouFarewell、M05RedSaltHarbor、M06MineCamp、M07ExtractionNight 续玩点。③ 见 M08-NIGHT-TOWN-001。仍待办 ② 与 ⑥。
 
 ## M08-NIGHT-TOWN-001 · M08 工坊之后的夜间临潮（2026-12-11）
 
