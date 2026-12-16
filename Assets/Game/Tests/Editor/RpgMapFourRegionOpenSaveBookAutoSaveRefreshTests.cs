@@ -60,7 +60,11 @@ namespace Rpg.Tests.Editor
                     // The current row can load the new snapshot on its first click.
                     shop.AddSaltSilver(21);
                     ButtonAt("LoadButton").onClick.Invoke();
-                    StringAssert.Contains("已读取", panel.StatusText, context);
+                    Assert.AreEqual(
+                        string.Format(RpgUiLocalization.Get("map.save_slot.status.loaded"),
+                            RpgMapSaveSlotManager.GetLocalizedSlotDisplayName(RpgMapSaveSlotId.AutoSave),
+                            spec.DisplayNameZh, expectedSilver),
+                        panel.StatusText, context);
                     Assert.AreEqual(expectedSilver, boot.Driver.Facade.BountyAndSupply.SaltSilverBalance, context);
                     Assert.AreEqual(spec.MapId, boot.Driver.Facade.CurrentMapId, context);
                     Assert.AreEqual(RpgMapModalKind.SaveSlots, ctrl.MenuRouter.ActiveModal, context);
