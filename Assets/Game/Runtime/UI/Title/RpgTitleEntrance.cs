@@ -154,6 +154,10 @@ namespace Rpg.Runtime
         public Button StartOverConfirmButton => startOverConfirmButton;
         public Button StartOverBackButton => startOverBackButton;
 
+        /// <summary>Logged once per process when the title menu first has focus.</summary>
+        public const string TitleReadyMarker = "RPG_TITLE_READY";
+        private static bool titleReadyLogged;
+
         private void Awake()
         {
             RpgInputAdapter.SetEntryContext();
@@ -1057,6 +1061,13 @@ namespace Rpg.Runtime
             if (EventSystem.current != null)
                 EventSystem.current.SetSelectedGameObject(DefaultStoryButton.gameObject);
             RefreshReturnOutcome();
+            // The M11 Release Player boot check has no test hooks: it reads
+            // this line in the Player log to know the title came up.
+            if (!titleReadyLogged)
+            {
+                titleReadyLogged = true;
+                Debug.Log(TitleReadyMarker);
+            }
         }
 
         // Responsive scene-local UGUI layout; no new scene or parallel input stack.
