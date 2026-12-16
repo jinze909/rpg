@@ -206,8 +206,8 @@ namespace Rpg.Tests.Editor
                 rowCount = panel.DisplayedRowCount;
 
                 RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
-                StringAssert.Contains("点 | 营地折扣 -", panel.ReputationText);
-                StringAssert.Contains(" | 称号【", panel.ReputationText);
+                StringAssert.Contains("点｜营地折扣 -", panel.ReputationText);
+                StringAssert.Contains("｜称号【", panel.ReputationText);
                 Assert.That(panel.DisplayedRowCount, Is.EqualTo(rowCount));
                 Assert.That(rows.GetChild(rows.childCount - 1), Is.SameAs(lastRow));
                 AssertReputationFits();
