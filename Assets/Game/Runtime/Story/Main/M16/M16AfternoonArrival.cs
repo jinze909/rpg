@@ -35,10 +35,34 @@ namespace Rpg.Runtime
             return true;
         }
 
-        // A confirmed roll call and nothing yet written for the epilogue.
+        // A confirmed roll call, the banquet answered if Shen Li was there to
+        // ask, and nothing yet written for the epilogue.
         private static bool Ready(Func<string, int> read) =>
             M15FinalRollCallFacts.TryRead(read, out M15FinalRollCallRecord? rollCall) &&
             rollCall.HasValue &&
+            BanquetSettled(read) &&
+            !M16EpilogueFacts.HasAnyPersistedFacts(read);
+
+        /// <summary>
+        /// True once nothing is left to say at the M15 banquet: Shen Li is not
+        /// around to ask, or your plan is saved.
+        /// </summary>
+        public static bool BanquetSettled(Func<string, int> read) =>
+            read != null &&
+            M15FinalRollCallFacts.TryReadShenFuturePlan(read, out M15ShenFuturePlan? plan) &&
+            (plan.HasValue || !ShenLiStillAround(read));
+
+        /// <summary>
+        /// The banquet question is due: a confirmed roll call, Shen Li still
+        /// around, no plan saved and no epilogue fact.
+        /// </summary>
+        public static bool BanquetDue(Func<string, int> read) =>
+            read != null &&
+            M15FinalRollCallFacts.TryRead(read, out M15FinalRollCallRecord? rollCall) &&
+            rollCall.HasValue &&
+            ShenLiStillAround(read) &&
+            M15FinalRollCallFacts.TryReadShenFuturePlan(read, out M15ShenFuturePlan? plan) &&
+            !plan.HasValue &&
             !M16EpilogueFacts.HasAnyPersistedFacts(read);
 
         // While the visit is current the epilogue's own commit may write its
@@ -65,8 +89,9 @@ namespace Rpg.Runtime
             return true;
         }
 
-        // Only an explicit M08 split means she left the crew. Nothing later
-        // records a break between the two of them yet.
+        // Only an explicit M08 split means she left the crew before the
+        // banquet. Parting at the banquet is read in ResolveClosingTone: she
+        // still comes, to settle things.
         public static bool ShenLiStillAround(Func<string, int> read) =>
             read != null &&
             M08FirstWorldNoticeFacts.TryReadShenDivision(read, out M08ShenDivision division) &&
@@ -77,8 +102,9 @@ namespace Rpg.Runtime
         /// say whether someone was asked first count: Liang Bo's own choice in
         /// M07 (being forced aboard is the one recorded override) and asking
         /// Shen Li first in M11. Roster cases and Xiaoqi's name do not record
-        /// whether you asked, so they count neither way. Every recorded
-        /// choice asked and none overridden reads as respected; overrides
+        /// whether you asked, so they count neither way. A parting you told her
+        /// at the M15 banquet comes first: she only comes to settle things.
+        /// Every recorded choice asked and none overridden reads as respected; overrides
         /// repeated at least twice read as deciding for others; anything else,
         /// including too little to judge, stays neutral.
         /// </summary>
@@ -86,6 +112,9 @@ namespace Rpg.Runtime
         {
             if (!ShenLiStillAround(read))
                 return M16RespectAgencyTone.ShenLiDeclinedMeeting;
+            if (M15FinalRollCallFacts.TryReadShenFuturePlan(read, out M15ShenFuturePlan? plan) &&
+                plan == M15ShenFuturePlan.PartWays)
+                return M16RespectAgencyTone.PartedWaysWithClosure;
 
             int overrides = 0;
             bool liangAsked = false;

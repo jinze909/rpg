@@ -11519,6 +11519,38 @@ MonoBehaviour:
     m_Key: m14.harbor_office.go
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955270215
+    m_Key: m15.banquet.heading
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270216
+    m_Key: m15.banquet.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270217
+    m_Key: m15.banquet.workshop
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270218
+    m_Key: m15.banquet.sail
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270219
+    m_Key: m15.banquet.part
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270220
+    m_Key: m15.banquet.after
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270221
+    m_Key: m15.banquet.after_part
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270222
+    m_Key: m15.banquet.go
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

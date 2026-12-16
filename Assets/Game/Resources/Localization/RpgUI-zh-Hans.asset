@@ -11518,6 +11518,38 @@ MonoBehaviour:
     m_Localized: "请当值的人出具担保"
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955270215
+    m_Localized: "小宴"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270216
+    m_Localized: "晚上，小宴摆在码头边的空地上。长桌拼了十几张，凳子不够，有人干脆坐在木箱上。\n沈砾端着一碗汤，坐到你旁边，说起她接下来的打算。她要把工坊开在这条街上，门口再挂一块牌子，一块她自己起名字的牌子。\n她问你。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270217
+    m_Localized: "“工坊算我一份。”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270218
+    m_Localized: "“我还想出海。回来了就去你那儿坐坐。”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270219
+    m_Localized: "“就到这儿吧，往后各走各的。”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270220
+    m_Localized: "她听完，没有评价，只是把碗里那块姜夹给你。\n长桌尽头，伊蕾翻开登记册，把仍写着“下落待查”的名字一个个读出来：“还有这么多。我每个月翻开一次。”\n远处，石匠的凿子一下一下敲着石头。沈砾抬头听了一会儿：“刻歪了的话，叫我。我来修。”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270221
+    m_Localized: "她听完，没有评价，把碗里那块姜夹给你，端着碗坐到长桌另一头去了。\n长桌尽头，伊蕾翻开登记册，把仍写着“下落待查”的名字一个个读出来：“还有这么多。我每个月翻开一次。”\n远处，石匠的凿子一下一下敲着石头。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270222
+    m_Localized: "离开小宴"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
