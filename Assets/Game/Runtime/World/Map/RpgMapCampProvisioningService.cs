@@ -112,19 +112,29 @@ namespace Rpg.Runtime
     {
         public static string FormatPlanBreakdownZh(RpgMapProvisioningPlan plan)
         {
+            return FormatPlanBreakdown(plan, RpgUiLocalization.Chinese);
+        }
+
+        public static string FormatPlanBreakdownLocalized(RpgMapProvisioningPlan plan)
+        {
+            return FormatPlanBreakdown(plan, RpgUiLocalization.Language);
+        }
+
+        private static string FormatPlanBreakdown(RpgMapProvisioningPlan plan, string languageCode)
+        {
             if (!plan.Itinerary.IsReachable)
             {
-                return RpgUiLocalization.Get("map.camp.provision.breakdown.unreachable", RpgUiLocalization.Chinese);
+                return RpgUiLocalization.Get("map.camp.provision.breakdown.unreachable", languageCode);
             }
 
             if (plan.Lines == null || plan.Lines.Count == 0)
             {
-                return FormatNoPurchasePreparationZh(plan.ReadinessBefore);
+                return FormatNoPurchasePreparation(plan.ReadinessBefore, languageCode);
             }
 
             var sb = new StringBuilder(160);
-            string separator = RpgUiLocalization.Get("map.camp.provision.breakdown.separator", RpgUiLocalization.Chinese);
-            string lineFormat = RpgUiLocalization.Get("map.camp.provision.breakdown.line", RpgUiLocalization.Chinese);
+            string separator = RpgUiLocalization.Get("map.camp.provision.breakdown.separator", languageCode);
+            string lineFormat = RpgUiLocalization.Get("map.camp.provision.breakdown.line", languageCode);
             for (int i = 0; i < plan.Lines.Count; i++)
             {
                 if (i > 0)
@@ -136,7 +146,7 @@ namespace Rpg.Runtime
                 sb.AppendFormat(lineFormat, line.DisplayNameZh, line.Quantity, line.SubtotalSaltSilver);
             }
 
-            sb.AppendFormat(RpgUiLocalization.Get("map.camp.provision.breakdown.total", RpgUiLocalization.Chinese), plan.TotalRequiredSaltSilver);
+            sb.AppendFormat(RpgUiLocalization.Get("map.camp.provision.breakdown.total", languageCode), plan.TotalRequiredSaltSilver);
             return sb.ToString();
         }
 
@@ -148,9 +158,16 @@ namespace Rpg.Runtime
 
         private static string FormatNoPurchasePreparationZh(RpgMapExpeditionReadinessReport readiness)
         {
+            return FormatNoPurchasePreparation(readiness, RpgUiLocalization.Chinese);
+        }
+
+        private static string FormatNoPurchasePreparation(
+            RpgMapExpeditionReadinessReport readiness,
+            string languageCode)
+        {
             return HasAllPreparationCategories(readiness)
-                ? RpgUiLocalization.Get("map.camp.provision.ready", RpgUiLocalization.Chinese)
-                : RpgUiLocalization.Get("map.camp.provision.optional_only", RpgUiLocalization.Chinese);
+                ? RpgUiLocalization.Get("map.camp.provision.ready", languageCode)
+                : RpgUiLocalization.Get("map.camp.provision.optional_only", languageCode);
         }
 
         public static RpgMapProvisioningPlan BuildProvisioningPlan(
