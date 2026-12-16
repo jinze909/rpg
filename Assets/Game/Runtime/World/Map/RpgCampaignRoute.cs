@@ -14,6 +14,13 @@ namespace Rpg.Runtime
     {
         public const string FerryStop = "white-reed.ferry";
         public const string TroupeStop = "white-reed.troupe";
+        // RC-05: the hill path up toward Zhongling (a 2x2 alcove in the
+        // plain's north row, west of the troupe's stage door) and the salt
+        // landing on the planks south of the ferry, where a boat waits.
+        public const string HillPathStop = "white-reed.hill-path";
+        public const string SaltLandingStop = "white-reed.salt-landing";
+        internal static readonly Vector2Int HillPath = new Vector2Int(11, 24);
+        internal static readonly Vector2Int SaltLanding = new Vector2Int(8, 14);
         // The touring stage on White Reed Plain, east of the ferry. Its
         // stage door is a 2x2 alcove cut into the north row of the plain.
         internal static readonly Vector2Int StageDoor = new Vector2Int(21, 24);

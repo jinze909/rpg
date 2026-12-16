@@ -31,7 +31,20 @@ namespace Rpg.Runtime
         private readonly Button _campRestButton;
         private readonly Button _closeButton;
         private readonly List<GameObject> _spawnedRows = new List<GameObject>();
+        private readonly struct TravelActionCaption
+        {
+            public readonly string Key;
+            public readonly int? TravelMinutes;
+
+            public TravelActionCaption(string key, int? travelMinutes = null)
+            {
+                Key = key;
+                TravelMinutes = travelMinutes;
+            }
+        }
+
         private readonly Dictionary<RpgWorldMapId, Button> _travelButtons = new Dictionary<RpgWorldMapId, Button>();
+        private readonly Dictionary<Text, TravelActionCaption> _travelActionCaptions = new Dictionary<Text, TravelActionCaption>();
         private RpgMapWorldAtlasSummary _lastAtlasSummary;
         private RpgWorldMapId _displayedMapId;
         private ulong _displayedRestoreRevision;
@@ -205,6 +218,17 @@ namespace Rpg.Runtime
             _campRestButton.GetComponentInChildren<Text>(true).text = RpgUiLocalization.Get(
                 _campRestButton.interactable ? "map.atlas.panel.camp_rest_button" : "map.atlas.panel.in_battle");
             _closeButton.GetComponentInChildren<Text>(true).text = PortraitBackLabel();
+            foreach (var entry in _travelActionCaptions)
+            {
+                if (entry.Key != null)
+                    entry.Key.text = FormatTravelActionCaption(entry.Value.Key, entry.Value.TravelMinutes);
+            }
+        }
+
+        private static string FormatTravelActionCaption(string key, int? travelMinutes)
+        {
+            string template = RpgUiLocalization.Get(key);
+            return travelMinutes.HasValue ? string.Format(template, travelMinutes.Value) : template;
         }
 
         private static string PortraitBackLabel()
@@ -395,13 +419,30 @@ namespace Rpg.Runtime
                     entry.Reputation.FactionNameZh, entry.Reputation.RankNameZh,
                     entry.ClaimedBounties, entry.TotalBounties);
 
-                string btnLabel = isCurrent
-                    ? Copy("map.atlas.panel.here_button")
-                    : (hasDirectRoute
-                        ? (encounterActive
-                            ? Copy("map.atlas.panel.in_battle")
-                            : string.Format(Copy("map.atlas.panel.travel_button"), route.TravelMinutesInGame))
-                        : Copy("map.atlas.panel.no_direct_route"));
+                string btnKey;
+                int? btnTravelMinutes = null;
+                if (isCurrent)
+                {
+                    btnKey = "map.atlas.panel.here_button";
+                }
+                else if (hasDirectRoute)
+                {
+                    if (encounterActive)
+                    {
+                        btnKey = "map.atlas.panel.in_battle";
+                    }
+                    else
+                    {
+                        btnKey = "map.atlas.panel.travel_button";
+                        btnTravelMinutes = route.TravelMinutesInGame;
+                    }
+                }
+                else
+                {
+                    btnKey = "map.atlas.panel.no_direct_route";
+                }
+
+                string btnLabel = FormatTravelActionCaption(btnKey, btnTravelMinutes);
 
                 RpgWorldMapId capturedTarget = entry.MapId;
                 Button travelBtn = SpawnRegionRow(
@@ -417,6 +458,11 @@ namespace Rpg.Runtime
                     () => HandleTravelClicked(currentMap, quotedRestoreRevision, capturedTarget));
 
                 _travelButtons[entry.MapId] = travelBtn;
+                Text travelBtnText = travelBtn.GetComponentInChildren<Text>(true);
+                if (travelBtnText != null)
+                {
+                    _travelActionCaptions[travelBtnText] = new TravelActionCaption(btnKey, btnTravelMinutes);
+                }
             }
             if (keepFocus && (!hadCloseFocus || !CanInvoke(_closeButton)))
                 FocusAvailableAction(system, selectedRegion, hadRestFocus);
@@ -635,6 +681,7 @@ namespace Rpg.Runtime
         private void ClearRows()
         {
             _travelButtons.Clear();
+            _travelActionCaptions.Clear();
             for (int i = 0; i < _spawnedRows.Count; i++)
             {
                 GameObject row = _spawnedRows[i];

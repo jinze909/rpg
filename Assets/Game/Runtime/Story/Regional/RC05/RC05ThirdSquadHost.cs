@@ -69,7 +69,15 @@ namespace Rpg.Runtime
             this.setInt = setInt ?? throw new ArgumentNullException(nameof(setInt));
         }
 
-        public bool TryOpen()
+        public bool TryOpen() => TryOpen(null);
+
+        /// <summary>
+        /// Opens the case on a walkable place. <paramref name="advance"/> plays
+        /// what the player already did on the road into the fresh session (the
+        /// night at the pass, the count at the boat) and may refuse. Nothing is
+        /// written until a resolution is settled.
+        /// </summary>
+        public bool TryOpen(Func<RC05ThirdSquadSession, bool> advance)
         {
             if (activeView != null && activeView.IsDisposed)
             {
@@ -83,6 +91,8 @@ namespace Rpg.Runtime
 
             if (!RC05ThirdSquadSession.TryCreateFromSavedFacts(
                     getInt, oldWomanStoneTriggered(), out RC05ThirdSquadSession created))
+                return false;
+            if (advance != null && (!advance(created) || disposed || activeView != null))
                 return false;
 
             session = created;
@@ -202,6 +212,13 @@ namespace Rpg.Runtime
                 if (!decision.TrySettleResolution(resolution, ReadCurrent, WriteCurrent))
                     return;
 
+                // A journey keeps the settled last page on screen; only its
+                // return button is live. Standalone callers close now.
+                if (view.LeaveAfterReading != null)
+                {
+                    openedArrivalSequence = null;
+                    return;
+                }
                 view.Dispose();
                 if (activeView == view)
                 {

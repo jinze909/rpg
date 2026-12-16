@@ -11387,18 +11387,62 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270181
-    m_Localized: "钟楼下的约谈"
+    m_Localized: "往钟岭的山路"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270182
-    m_Localized: "雾散了。你们在关外借了一间渔棚落脚，沈砾留下守船。扣下的船票还在陆钧手里。你写好一张约谈条，要当面跟他核对。"
+    m_Localized: "山脚的盐船"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270183
+    m_Localized: "盐包还压在你肩上。他们要交的那条船，就拴在渡口南边的栈板旁。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270185
+    m_Localized: "山道上起了雾，今天看不清路标。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270186
+    m_Localized: "山脚的盐船"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270187
+    m_Localized: "一条小船拴在栈板边。船工坐在船头补网，账本压在一块石头底下。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270188
+    m_Localized: "小船拴在栈板边。船工看见你肩上的盐包，把账本从石头底下抽了出来。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270189
+    m_Localized: "把盐包交给船工"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270190
+    m_Localized: "船工把盐包一袋一袋从你肩上接过去，每接一袋，就在账本上划一道。\n船工：“数对了。”\n他解开缆绳，把船撑往东岸。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270191
+    m_Localized: "栈板边空着，只剩一根缆桩。盐船已经去了东岸。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270192
+    m_Localized: "下山，回到路上"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270193
+    m_Localized: "钟楼下的约谈"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270194
+    m_Localized: "雾散了。你们在关外借了一间渔棚落脚，沈砾留下守船。扣下的船票还在陆钧手里。你写好一张约谈条，要当面跟他核对。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270195
     m_Localized: "雾散了。你在关外借了一间渔棚落脚。扣下的船票还在陆钧手里。你写好一张约谈条，要当面跟他核对。"
     m_Metadata:
       m_Items: []
-  - m_Id: 94572955270184
+  - m_Id: 94572955270196
     m_Localized: "把约谈条递进关"
     m_Metadata:
       m_Items: []
