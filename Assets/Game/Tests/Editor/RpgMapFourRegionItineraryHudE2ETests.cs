@@ -171,7 +171,7 @@ namespace Rpg.Tests.Editor
                             Assert.AreEqual(wallet, shop.SaltSilverBalance);
                             foreach (var item in supplies)
                                 Assert.AreEqual(stock[item.Id], shop.GetOwnedSupplyCount(item.Id), item.Id);
-                            StringAssert.Contains("请确认后重新整备", panel.FeedbackText);
+                            Assert.AreEqual(RpgUiLocalization.Get("map.itinerary.panel.feedback.origin_changed_quote"), panel.FeedbackText);
                             Assert.AreEqual(relocated, panel.LastItinerary.OriginMapId);
                             Assert.AreEqual(destination, panel.SelectedDestination);
                             Assert.IsTrue(button.IsInteractable());
@@ -221,7 +221,7 @@ namespace Rpg.Tests.Editor
                         Assert.AreEqual(before.DayCount, after.DayCount);
                         Assert.AreEqual(before.TimeOfDayMinutes, after.TimeOfDayMinutes);
                         Assert.AreEqual(wallet, boot.Driver.Facade.BountyAndSupply.SaltSilverBalance);
-                        StringAssert.Contains("请确认后重新启程", panel.FeedbackText);
+                        Assert.AreEqual(RpgUiLocalization.Get("map.itinerary.panel.feedback.origin_changed_route"), panel.FeedbackText);
                         Assert.AreEqual(relocated, panel.LastItinerary.OriginMapId);
                         Assert.AreEqual(destination, panel.SelectedDestination);
                         Assert.Greater(panel.LastItinerary.Legs.Count, 0);
