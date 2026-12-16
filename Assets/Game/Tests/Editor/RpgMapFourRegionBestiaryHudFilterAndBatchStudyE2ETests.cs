@@ -109,7 +109,9 @@ namespace Rpg.Tests.Editor
                             Assert.AreEqual(0, panel.DisplayedDossierRowCount);
                             Assert.AreEqual(0, panel.RecommendedUnstudiedSupplyIds.Count);
                             StringAssert.Contains("已全部收录", panel.CodexSummaryText);
-                            StringAssert.Contains("已批量研读", panel.DetailText);
+                            StringAssert.Contains(
+                                RpgUiLocalization.Language == RpgUiLocalization.Chinese ? "已批量研读" : "threat dossiers at once",
+                                panel.DetailText);
                             Assert.AreEqual(initialRemainingSilver, boot.Driver.Facade.BountyAndSupply.SaltSilverBalance);
 
                             // Subsequent batch study is a clean no-op.
