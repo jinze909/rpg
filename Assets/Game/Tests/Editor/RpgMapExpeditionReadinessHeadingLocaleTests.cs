@@ -151,5 +151,77 @@ namespace Rpg.Tests.Editor
                 Object.DestroyImmediate(root);
             }
         }
+
+        [Test]
+        public void ReadinessChecklistRowsFollowLiveLocaleWithoutRebuildingRows()
+        {
+            string previousLanguage = RpgUiLocalization.Language;
+            var root = new GameObject("MapExpeditionReadinessChecklistLocaleRoot");
+            try
+            {
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                using (var boot = new RpgMapSceneBootstrapper(
+                    initialMapId: RpgWorldMapId.EchoWell,
+                    overrideTileSlices: new Sprite[] { null }))
+                using (var panel = new RpgMapExpeditionReadinessHudPanel(root.transform, boot))
+                {
+                    Assert.IsTrue(panel.Show(4f));
+                    panel.ApplyLayoutForViewportAspect(320f / 568f);
+
+                    var rows = root.transform.Find("MapExpeditionReadinessHudPanel/ReadinessModalBox/ReadinessRows");
+                    Assert.AreEqual(4, rows.childCount);
+
+                    Text RowLabel(string name) => rows.Find(name + "/Label").GetComponent<Text>();
+                    Text healing = RowLabel("Check_Healing");
+                    Text visibility = RowLabel("Check_Visibility");
+                    Text stealth = RowLabel("Check_StealthFlare");
+                    Text shortcut = RowLabel("Check_ShortcutTools");
+
+                    void AssertAllRowsFit()
+                    {
+                        Canvas.ForceUpdateCanvases();
+                        foreach (Text label in new[] { healing, visibility, stealth, shortcut })
+                        {
+                            Assert.LessOrEqual(label.preferredHeight, label.rectTransform.rect.height + 1f, label.text);
+                        }
+                    }
+
+                    Transform firstRow = rows.GetChild(0);
+                    StringAssert.Contains("疗伤与干粮补给", healing.text);
+                    StringAssert.Contains("夜间与浓雾照明准备", visibility.text);
+                    StringAssert.Contains("潜行消声与盲区信号准备", stealth.text);
+                    StringAssert.Contains("捷径与吊桥检修工具", shortcut.text);
+                    AssertAllRowsFit();
+
+                    RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                    Assert.AreSame(firstRow, rows.GetChild(0));
+                    StringAssert.Contains("Healing and food", healing.text);
+                    StringAssert.Contains("Light for night and thick fog", visibility.text);
+                    StringAssert.Contains("Stealth and blind-spot signals", stealth.text);
+                    StringAssert.Contains("Shortcut and rope-bridge repair tools", shortcut.text);
+                    AssertAllRowsFit();
+
+                    panel.ApplyLayoutForViewportAspect(16f / 9f);
+                    healing = RowLabel("Check_Healing");
+                    visibility = RowLabel("Check_Visibility");
+                    stealth = RowLabel("Check_StealthFlare");
+                    shortcut = RowLabel("Check_ShortcutTools");
+                    Transform landscapeFirstRow = rows.GetChild(0);
+                    StringAssert.Contains("Shortcut and rope-bridge repair tools", shortcut.text);
+                    AssertAllRowsFit();
+
+                    RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                    Assert.AreSame(landscapeFirstRow, rows.GetChild(0));
+                    StringAssert.Contains("疗伤与干粮补给", healing.text);
+                    StringAssert.Contains("捷径与吊桥检修工具", shortcut.text);
+                    AssertAllRowsFit();
+                }
+            }
+            finally
+            {
+                RpgUiLocalization.SetLanguage(previousLanguage);
+                Object.DestroyImmediate(root);
+            }
+        }
     }
 }
