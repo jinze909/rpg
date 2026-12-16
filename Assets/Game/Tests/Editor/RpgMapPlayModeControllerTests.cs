@@ -270,7 +270,8 @@ namespace Rpg.Tests.Editor
                 Assert.AreEqual(79, supply.SaltSilverBalance);
                 Assert.AreEqual(1, supply.GetOwnedSupplyCount("flare"));
                 Assert.IsTrue(ctrl.MenuRouter.MerchantPanel.FeedbackText.Contains("消耗盐银 21"));
-                Assert.IsTrue(ctrl.MenuRouter.MerchantPanel.HeaderText.Contains("盐银余额 79"));
+                Assert.IsTrue(ctrl.MenuRouter.MerchantPanel.HeaderText.Contains(
+                    RpgUiLocalization.Language == RpgUiLocalization.Chinese ? "盐银余额 79" : "Salt-Silver 79"));
 
                 string after = boot.ExportSaveJson();
                 Assert.IsTrue(boot.TryImportSaveJson(before, out string restoreError), restoreError);

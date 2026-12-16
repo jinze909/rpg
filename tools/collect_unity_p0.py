@@ -21,6 +21,7 @@ EXPECTED_TESTS = {
     "Rpg.Tests.Editor.P0BootstrapTests.Urp2DRendererIsTheOnlyActivePipeline",
 }
 URP2D_MARKER = "RPG_URP2D_VALIDATED"
+RELEASE_PLAYER_MARKER = "RPG_LINUX_RELEASE_PLAYER_BUILT"
 TRIAL_TESTS = {
     "Rpg.Tests.Editor.EchoWellTrialTests.PlayerCanRingWrapRetreatAndRetry",
     "Rpg.Tests.Editor.EchoWellOrkBattleTests.ThreePlayerCombatantsEnterOneOrkTurnBasedBattle",
@@ -930,6 +931,36 @@ def validate_build_profile_player(report):
     return errors
 
 
+def validate_release_player(report, scenes=BUILD_SCENES):
+    """The Release profile build players get: no development switches, no
+    test assemblies, and one launch that reached the title without exceptions."""
+    if not isinstance(report, dict):
+        return ["M11 Release Player report must be a JSON object."]
+    errors = []
+    expected = {
+        "schema_version": 1, "unity_version": "6000.6.8f1",
+        "platform_guid": "cb423bfea44b4d658edb8bc5d91a3024",
+        "target": "StandaloneLinux64",
+        "release_profile": "Assets/Settings/Build Profiles/Rpg Release Linux.asset",
+        "result": "Succeeded", "development_build": False,
+        "total_errors": 0, "data_directory_present": True,
+        "test_hooks_absent": True, "booted_to_title": True, "boot_exceptions": 0,
+    }
+    for k, v in expected.items():
+        if report.get(k) != v or type(report.get(k)) != type(v):
+            errors.append(f"M11 invalid Release Player field: {k}.")
+    if report.get("scenes") != list(scenes):
+        errors.append("M11 Release build used a scene list different from global ORK scenes.")
+    if report.get("scripting_backend") not in ("Mono2x", "IL2CPP"):
+        errors.append("M11 Release build has no verified Standalone scripting backend.")
+    for k in ("executable_bytes", "build_report_bytes"):
+        if type(report.get(k)) is not int or report[k] <= 1024:
+            errors.append("M11 Release requires a nonempty actual player artifact: " + k)
+    if "not a user device" not in str(report.get("environment", "")):
+        errors.append("M11 Release evidence must identify CI and not a user device.")
+    return errors
+
+
 def validate_role_battle_player_frames(builds: Path) -> list[str]:
     errors = []
     for width, height in ROLE_BATTLE_PLAYER_SIZES:
@@ -992,7 +1023,7 @@ def editmode_markers_for(mode, has_trial_scene, expected_tests):
                "RPG_AUDIO_MIXER_VALIDATED",
                "RPG_LOCALIZATION_VALIDATED")
     if full_suite:
-        markers += (ORK_UI_MARKER,)
+        markers += (ORK_UI_MARKER, RELEASE_PLAYER_MARKER)
     if trial_suite:
         markers += TRIAL_MARKERS
     if "Rpg.Tests.Editor.EchoWellTrialTests.BellOnlyRescueWorksWithoutOptionalCluesOrEscortRope" in expected_tests:
@@ -1059,6 +1090,14 @@ def collect(mode):
     performance = None
     memory_phases = None
     test_player = None
+    if full_suite:
+        try:
+            release_path = evidence / "builds" / "rpg-release-linux.json"
+            errors.extend(validate_release_player(
+                json.loads(release_path.read_text()),
+                BUILD_SCENES if has_trial_scene else BUILD_SCENES[:1]))
+        except (OSError, ValueError, TypeError, AttributeError) as error:
+            errors.append(f"Missing or invalid M11 Linux Release Player evidence: {error}")
     if trial_suite:
         try:
             report_path = evidence / "builds" / "echo-well-test-linux.json"

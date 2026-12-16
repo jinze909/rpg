@@ -63,6 +63,8 @@ namespace Rpg.Runtime
         private int _totalRumorCount;
         private int _inspectedStorySpotCount;
         private int _totalStorySpotCount;
+        private string _statusKey;
+        private string _statusTargetZh;
         private string _nearestUndiscoveredId = string.Empty;
         private float _nearestUndiscoveredDistanceTiles;
         private string _nearestUndiscoveredLabelZh = string.Empty;
@@ -202,7 +204,7 @@ namespace Rpg.Runtime
                 SetAnchors(_progressText.rectTransform, new Vector2(0.04f, 0.77f), new Vector2(0.96f, 0.83f));
                 SetTextFontSize(_progressText, 48);
                 SetAnchors(_statusText.rectTransform, new Vector2(0.04f, 0.72f), new Vector2(0.96f, 0.76f));
-                SetTextFontSize(_statusText, 42);
+                SetTextFontSize(_statusText, ResolveNarrowPortraitStatusFontSize());
 
                 SetAnchors(_rowContainerRect, new Vector2(0.04f, NarrowPortraitRowsAnchorMinY), new Vector2(0.96f, NarrowPortraitRowsAnchorMaxY));
             }
@@ -322,6 +324,8 @@ namespace Rpg.Runtime
             if (_displayedMapId != mapId ||
                 _displayedRestoreRevision != _bootstrapper.SaveRestoreRevision)
             {
+                _statusKey = null;
+                _statusTargetZh = null;
                 _statusText.text = string.Empty;
             }
             _displayedMapId = mapId;
@@ -511,6 +515,34 @@ namespace Rpg.Runtime
             foreach (var caption in _trackCaptionKeys)
                 if (caption.Key != null)
                     caption.Key.text = RpgUiLocalization.Get(caption.Value);
+            RefreshStatusText();
+        }
+
+        private static int ResolveNarrowPortraitStatusFontSize()
+        {
+            return RpgUiLocalization.Language == ZhLocale ? 42 : 30;
+        }
+
+        private void RefreshStatusText()
+        {
+            if (_statusText == null)
+                return;
+
+            if (_isNarrowPortraitLayout)
+                SetTextFontSize(_statusText, ResolveNarrowPortraitStatusFontSize());
+
+            if (string.IsNullOrEmpty(_statusKey))
+            {
+                _statusText.text = string.Empty;
+            }
+            else if (_statusKey == "map.rumor.tracked")
+            {
+                _statusText.text = string.Format(RpgUiLocalization.Get(_statusKey), _statusTargetZh ?? string.Empty);
+            }
+            else
+            {
+                _statusText.text = RpgUiLocalization.Get(_statusKey);
+            }
         }
 
         public void Dispose()
@@ -539,7 +571,9 @@ namespace Rpg.Runtime
             // A queued click can target a row from a previous map or save.
             // Rebuild from the authoritative state and require a new click.
             Refresh();
-            _statusText.text = RpgUiLocalization.Get("map.rumor.stale", ZhLocale);
+            _statusKey = "map.rumor.stale";
+            _statusTargetZh = null;
+            RefreshStatusText();
             return false;
         }
 
@@ -555,7 +589,9 @@ namespace Rpg.Runtime
             {
                 facade.Session.SyncHud();
                 _bootstrapper.StatusHud.SyncFromDriver(_bootstrapper.Driver);
-                _statusText.text = string.Format(RpgUiLocalization.Get("map.rumor.tracked", ZhLocale), markerTitleZh);
+                _statusKey = "map.rumor.tracked";
+                _statusTargetZh = markerTitleZh;
+                RefreshStatusText();
             }
         }
 

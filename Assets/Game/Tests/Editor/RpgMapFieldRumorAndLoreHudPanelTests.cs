@@ -345,7 +345,7 @@ namespace Rpg.Tests.Editor
                     canvas.enabled = true;
                     track.onClick.Invoke();
                     Assert.AreEqual(npc.RumorTargetMarkerId, tracker.TrackedMarkerId);
-                    StringAssert.Contains("罗盘追踪", panel.StatusText);
+                    StringAssert.Contains(RpgUiLocalization.Language == RpgUiLocalization.Chinese ? "罗盘追踪" : "on the compass", panel.StatusText);
                     Assert.IsTrue(panel.TrySetUndiscoveredOnly(true));
                     Assert.AreEqual(5, panel.DisplayedRowCount);
                     lore.onClick.Invoke();
@@ -435,7 +435,7 @@ namespace Rpg.Tests.Editor
                     AssertTrackingUnchanged();
                     Assert.IsTrue(panel.TryClickTrackRumorTarget(npc.Id));
                     Assert.AreEqual(npc.RumorTargetMarkerId, tracker.TrackedMarkerId);
-                    Assert.IsTrue(panel.StatusText.Contains("罗盘追踪"));
+                    Assert.IsTrue(panel.StatusText.Contains(RpgUiLocalization.Language == RpgUiLocalization.Chinese ? "罗盘追踪" : "on the compass"));
 
                     var disposedTrack = TrackButton().onClick;
                     panel.Dispose();
@@ -517,7 +517,7 @@ namespace Rpg.Tests.Editor
                         ? "传闻 1/6" : "Rumors 1/6"));
                     Assert.IsTrue(panel.TryClickTrackRumorTarget(firstNpc.Id));
                     Assert.AreEqual(firstNpc.RumorTargetMarkerId, boot.Driver.Facade.Session.Host.Tracker.TrackedMarkerId);
-                    Assert.IsTrue(panel.StatusText.Contains("罗盘追踪"));
+                    Assert.IsTrue(panel.StatusText.Contains(RpgUiLocalization.Language == RpgUiLocalization.Chinese ? "罗盘追踪" : "on the compass"));
 
                     // UndiscoveredOnly hides the heard rumor (6 -> 5 rows) and respects CanvasGroup locks.
                     Assert.IsTrue(panel.TrySetUndiscoveredOnly(true));

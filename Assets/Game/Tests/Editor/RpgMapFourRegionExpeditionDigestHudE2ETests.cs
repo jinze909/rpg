@@ -17,9 +17,11 @@ namespace Rpg.Tests.Editor
         [Test]
         public void FourRegion_ExpeditionDigestHudPanel_TracksSafeToHazardousWeatherAndWalletAcrossAllFourMapsWithZeroSpriteLeak()
         {
+            string previousLanguage = RpgUiLocalization.Language;
             var root = new GameObject("MapFourRegionDigestHudRoot");
             try
             {
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                 // Warm up one-time UGUI/font and per-region caches before steady-state leak baseline.
                 for (int w = 0; w < FourRegions.Length; w++)
                 {
@@ -97,6 +99,7 @@ namespace Rpg.Tests.Editor
             }
             finally
             {
+                RpgUiLocalization.SetLanguage(previousLanguage);
                 UnityEngine.Object.DestroyImmediate(root);
             }
         }

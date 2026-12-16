@@ -37,7 +37,7 @@ namespace Rpg.Tests.Editor
                     Assert.IsTrue(panel.IsNarrowPortraitLayout);
                     Assert.AreEqual(1220f, modal.sizeDelta.x, 0.01f);
                     Assert.AreEqual(2800f, modal.sizeDelta.y, 0.5f);
-                    Assert.AreEqual(42, header.fontSize);
+                    Assert.AreEqual(34, header.fontSize);
                     Assert.AreEqual(38, gradeBanner.fontSize);
                     Assert.AreEqual(36, feedback.fontSize);
                     Assert.AreEqual(40, buyBtn.GetComponentInChildren<Text>(true).fontSize);

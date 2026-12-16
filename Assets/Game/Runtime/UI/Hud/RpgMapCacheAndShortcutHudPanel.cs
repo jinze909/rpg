@@ -20,7 +20,7 @@ namespace Rpg.Runtime
     /// </summary>
     public sealed class RpgMapCacheAndShortcutHudPanel : IDisposable
     {
-        // Authored cache and shortcut records stay Chinese. Heading and navigation controls use the current locale.
+        // Authored cache and shortcut records stay Chinese. Heading, status bar, and navigation controls use the current locale.
         private const string ZhLocale = RpgUiLocalization.Chinese;
         private const float NarrowPortraitAspectThreshold = 0.60f;
         private const float NarrowPortraitReferenceWidth = 1280f;
@@ -64,6 +64,10 @@ namespace Rpg.Runtime
         private string _displayedMapNameZh = string.Empty;
         private int _displayedTotalCacheCount;
         private int _displayedTotalShortcutCount;
+        private int _displayedPlayerTileX;
+        private int _displayedPlayerTileY;
+        private int _displayedClampsOwned;
+        private bool _hasDisplayedStatus;
         private string _fullHeaderText = string.Empty;
         private bool _isNarrowPortraitLayout;
         private bool _visible;
@@ -364,9 +368,11 @@ namespace Rpg.Runtime
             _cachesTabCount.text = FormattableString.Invariant($"{_lootedCacheCount}/{caches.Count}");
             _shortcutsTabCount.text = FormattableString.Invariant($"{_unlockedShortcutCount}/{shortcuts.Count}");
 
-            int clampsOwned = facade.BountyAndSupply.GetOwnedSupplyCount("iron_clamps");
-            _summaryText.text = string.Format(RpgUiLocalization.Get("map.cache.status", ZhLocale),
-                Mathf.FloorToInt(playerPos.x), Mathf.FloorToInt(playerPos.y), clampsOwned, _remainingCacheSaltSilver);
+            _displayedPlayerTileX = Mathf.FloorToInt(playerPos.x);
+            _displayedPlayerTileY = Mathf.FloorToInt(playerPos.y);
+            _displayedClampsOwned = facade.BountyAndSupply.GetOwnedSupplyCount("iron_clamps");
+            _hasDisplayedStatus = true;
+            RefreshSummaryCopy();
 
             UpdateTabHighlight();
 
@@ -538,11 +544,25 @@ namespace Rpg.Runtime
                 _headerText.text = _isNarrowPortraitLayout ? _displayedMapNameZh : _fullHeaderText;
         }
 
+        private void RefreshSummaryCopy()
+        {
+            if (_summaryText == null || !_hasDisplayedStatus)
+                return;
+
+            _summaryText.text = string.Format(
+                RpgUiLocalization.Get("map.cache.status"),
+                _displayedPlayerTileX,
+                _displayedPlayerTileY,
+                _displayedClampsOwned,
+                _remainingCacheSaltSilver);
+        }
+
         private void RefreshLocalizedNavigation()
         {
             if (IsDisposed || _bootstrapper.IsDisposed) return;
 
             RefreshHeadingCopy();
+            RefreshSummaryCopy();
             _cachesTabText.text = RpgUiLocalization.Get("map.cache.tab.caches");
             _shortcutsTabText.text = RpgUiLocalization.Get("map.cache.tab.shortcuts");
             _incompleteFilterText.text = RpgUiLocalization.Get(

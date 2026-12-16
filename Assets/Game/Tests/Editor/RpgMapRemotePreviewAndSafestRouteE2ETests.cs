@@ -48,7 +48,10 @@ namespace Rpg.Tests.Editor
                 Assert.IsTrue(ctrl.MenuRouter.ReadinessPanel.IsPreviewingRemoteMap);
                 Assert.AreEqual(RpgWorldMapId.RedSaltHarbor, ctrl.MenuRouter.ReadinessPanel.EvaluatedMapId);
                 Assert.AreEqual(RpgMapReadinessGrade.Critical, ctrl.MenuRouter.ReadinessPanel.LastReport.Grade);
-                Assert.IsTrue(ctrl.MenuRouter.ReadinessPanel.HeaderText.Contains("【远征预检】"));
+                Assert.IsTrue(ctrl.MenuRouter.ReadinessPanel.HeaderText.Contains(
+                    RpgUiLocalization.Language == RpgUiLocalization.Chinese
+                        ? "【远征预检】"
+                        : "[Expedition preview]"));
                 Assert.AreEqual(RpgWorldMapId.WhitewaterCrossing, facade.CurrentMapId);
 
                 // Reset preview back to local WhitewaterCrossing.

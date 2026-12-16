@@ -150,7 +150,7 @@ namespace Rpg.Tests.Editor
                             Assert.AreEqual(panel.LastProgressSummary.RemainingCacheSaltSilver, panel.RemainingCacheSaltSilver);
                             StringAssert.Contains(spec.DisplayNameZh, panel.HeaderText);
                             StringAssert.Contains("【秘藏与捷径】", panel.ProgressSummaryText);
-                            StringAssert.Contains("未领补给盐银", panel.SummaryText);
+                            StringAssert.Contains(RpgUiLocalization.Language == RpgUiLocalization.Chinese ? "未领补给盐银" : "Unclaimed cache Salt-Silver", panel.SummaryText);
                             Assert.IsNotEmpty(panel.NearestIncompleteId);
                             Assert.GreaterOrEqual(panel.NearestIncompleteDistanceTiles, 0f);
                             Assert.IsFalse(string.IsNullOrEmpty(panel.NearestIncompleteLabelZh));
