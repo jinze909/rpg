@@ -86,7 +86,10 @@ namespace Rpg.Tests.Editor
                         Assert.IsTrue(
                             RpgMapSaveSnapshotSerializer.TryDeserialize(panel.LastCampSaveJson, out _, out _),
                             spec.MapId.ToString());
-                        StringAssert.Contains("已存档", panel.StatusBannerText, spec.MapId.ToString());
+                        StringAssert.Contains(
+                            RpgUiLocalization.Get("map.atlas.panel.rest_saved").Replace("{0}", string.Empty),
+                            panel.StatusBannerText,
+                            spec.MapId.ToString());
                     }
 
                     Assert.AreEqual(0, root.transform.childCount, spec.MapId.ToString());
