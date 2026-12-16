@@ -48,6 +48,9 @@ namespace Rpg.Runtime
         private RpgMapWorldAtlasSummary _lastAtlasSummary;
         private RpgWorldMapId _displayedMapId;
         private ulong _displayedRestoreRevision;
+        private int _displayedDayCount;
+        private string _displayedClock;
+        private string _displayedWeatherName;
         private bool _campRestFeedbackPending;
         private RpgWorldMapId _restedMap;
         private ulong _restedRestoreRevision;
@@ -214,7 +217,8 @@ namespace Rpg.Runtime
             if (IsDisposed || _bootstrapper.IsDisposed)
                 return;
 
-            // A locale change updates the displayed controls, not the quoted travel rows or focus.
+            // A locale change updates the displayed heading and controls, not the quoted travel rows or focus.
+            RefreshHeadingCopy();
             _campRestButton.GetComponentInChildren<Text>(true).text = RpgUiLocalization.Get(
                 _campRestButton.interactable ? "map.atlas.panel.camp_rest_button" : "map.atlas.panel.in_battle");
             _closeButton.GetComponentInChildren<Text>(true).text = PortraitBackLabel();
@@ -223,6 +227,15 @@ namespace Rpg.Runtime
                 if (entry.Key != null)
                     entry.Key.text = FormatTravelActionCaption(entry.Value.Key, entry.Value.TravelMinutes);
             }
+        }
+
+        private void RefreshHeadingCopy()
+        {
+            if (_headerText == null || string.IsNullOrEmpty(_displayedClock))
+                return;
+
+            _headerText.text = string.Format(RpgUiLocalization.Get("map.atlas.panel.header"),
+                _displayedDayCount, _displayedClock, _displayedWeatherName ?? string.Empty);
         }
 
         private static string FormatTravelActionCaption(string key, int? travelMinutes)
@@ -399,8 +412,10 @@ namespace Rpg.Runtime
             _displayedRestoreRevision = _bootstrapper.SaveRestoreRevision;
             ulong quotedRestoreRevision = _displayedRestoreRevision;
             RpgMapAtmosphereSnapshot atmo = _bootstrapper.Driver.Facade.Atmosphere.GetSnapshot(currentMap);
-            _headerText.text = string.Format(Copy("map.atlas.panel.header"),
-                atmo.DayCount, atmo.FormattedClock, atmo.WeatherDisplayName);
+            _displayedDayCount = atmo.DayCount;
+            _displayedClock = atmo.FormattedClock;
+            _displayedWeatherName = atmo.WeatherDisplayName;
+            RefreshHeadingCopy();
 
             _lastAtlasSummary = RpgMapWorldAtlasPortalService.BuildWorldAtlasSummary(_bootstrapper.Store);
             IReadOnlyList<RpgMapRegionAtlasEntry> entries = _lastAtlasSummary.Entries;
