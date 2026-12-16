@@ -6,6 +6,7 @@ using NUnit.Framework;
 using Rpg.Runtime;
 using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
@@ -493,14 +494,27 @@ namespace Rpg.Tests.Editor
             EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             yield return new EnterPlayMode(expectDomainReload: true);
             yield return null;
-            yield return ClimbTheHillPathAfterReload();
+            yield return ClimbTheHillPathAfterReload(guardSalt: false);
+            yield return new ExitPlayMode();
+        }
+
+        // RC05-SKIRMISH-001: the ORK fight at the standoff, fought on the
+        // west road itself, hands the screen from the case to the battle
+        // panel and back, with the road frozen underneath.
+        [UnityTest]
+        public IEnumerator WhiteReedHillPathFightsForTheSaltAndReturnsToTheTalks()
+        {
+            EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            yield return new EnterPlayMode(expectDomainReload: true);
+            yield return null;
+            yield return ClimbTheHillPathAfterReload(guardSalt: true);
             yield return new ExitPlayMode();
         }
 
         // RC-05 on the west road: the night at the pass up the hill path,
         // the sacks walked down to the salt boat, then the mill, the
         // standoff and the decision back up the hill path.
-        private static IEnumerator ClimbTheHillPathAfterReload()
+        private static IEnumerator ClimbTheHillPathAfterReload(bool guardSalt)
         {
             yield return LoadBootstrap();
             string language = RpgUiLocalization.Language;
@@ -540,7 +554,7 @@ namespace Rpg.Tests.Editor
                     "The real hill-path trigger offers the third squad's trail.");
                 hud.LayoutForViewportAspect(16f / 9f);
                 hud.WorldCamera.Render();
-                RpgFrameCapture.CaptureOverlayCanvasAt(hud.Canvas, "campaign-rc05-hill-path-zh", 960, 540);
+                if (!guardSalt) RpgFrameCapture.CaptureOverlayCanvasAt(hud.Canvas, "campaign-rc05-hill-path-zh", 960, 540);
 
                 map.ProcessInputFrame(new RpgMapInputFrame { InteractPressed = true }, 0.016f);
                 Assert.That(entry.ActiveMode, Is.EqualTo(ReturnCampaignEntryMode.RosterCase));
@@ -551,7 +565,7 @@ namespace Rpg.Tests.Editor
                 var storyCanvas = view.Panel.GetComponentInParent<Canvas>();
                 hud.LayoutCaseForViewportAspect(view, 16f / 9f);
                 hud.WorldCamera.Render();
-                RpgFrameCapture.CaptureOverlayCanvasAt(storyCanvas, "campaign-rc05-pass-zh", 960, 540);
+                if (!guardSalt) RpgFrameCapture.CaptureOverlayCanvasAt(storyCanvas, "campaign-rc05-pass-zh", 960, 540);
                 ReadThenChoose(view, view.ObserveRollCallButton);
                 Assert.That(view.Session.Stage, Is.EqualTo(RC05Stage.SaltGrainBoatTrial));
                 ReadThenChoose(view, view.DeliverSaltGrainButton);
@@ -583,13 +597,13 @@ namespace Rpg.Tests.Editor
                 Assert.That(entry.ActiveMode, Is.EqualTo(ReturnCampaignEntryMode.RosterCase));
                 hud.LayoutCaseForViewportAspect(card, 16f / 9f);
                 hud.WorldCamera.Render();
-                RpgFrameCapture.CaptureOverlayCanvasAt(card.Canvas, "campaign-rc05-salt-boat-zh", 960, 540);
+                if (!guardSalt) RpgFrameCapture.CaptureOverlayCanvasAt(card.Canvas, "campaign-rc05-salt-boat-zh", 960, 540);
                 card.Choice(0).onClick.Invoke();
                 Assert.That(visit.SaltDelivered, Is.True);
                 Assert.That(card.BodyKey, Is.EqualTo(RC05MountainRoadVisit.LandingCountKey));
                 Assert.That(card.Body.text, Does.Contain("数对了"));
                 hud.WorldCamera.Render();
-                RpgFrameCapture.CaptureOverlayCanvasAt(card.Canvas, "campaign-rc05-count-zh", 960, 540);
+                if (!guardSalt) RpgFrameCapture.CaptureOverlayCanvasAt(card.Canvas, "campaign-rc05-count-zh", 960, 540);
                 card.Choice(0).onClick.Invoke();
                 Assert.That(card.IsDisposed, Is.True);
                 map.ProcessInputFrame(new RpgMapInputFrame(), 0.016f);
@@ -609,12 +623,12 @@ namespace Rpg.Tests.Editor
                 hud.WorldCamera.Render();
                 view.Pager.FinishAll();
                 Assert.That(view.Pager.FullText, Does.Contain("十二个人"));
-                RpgFrameCapture.CaptureOverlayCanvasAt(storyCanvas, "campaign-rc05-mill-zh", 960, 540);
+                if (!guardSalt) RpgFrameCapture.CaptureOverlayCanvasAt(storyCanvas, "campaign-rc05-mill-zh", 960, 540);
                 RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                 view.Pager.FinishAll();
                 Assert.That(view.Pager.FullText, Does.Contain("Twelve men"));
                 hud.WorldCamera.Render();
-                RpgFrameCapture.CaptureOverlayCanvasAt(storyCanvas, "campaign-rc05-mill-en", 960, 540);
+                if (!guardSalt) RpgFrameCapture.CaptureOverlayCanvasAt(storyCanvas, "campaign-rc05-mill-en", 960, 540);
                 RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
 
                 ReadThenChoose(view, view.MentionStoneButton);
@@ -627,9 +641,17 @@ namespace Rpg.Tests.Editor
                 view.Pager.FinishAll();
                 Assert.That(view.GuardSaltButton.isActiveAndEnabled && view.GuardSaltButton.IsInteractable(),
                     Is.True, "Guarding the salt (the ORK skirmish) is offered on the road.");
-                RpgFrameCapture.CaptureOverlayCanvasAt(storyCanvas, "campaign-rc05-standoff-zh", 960, 540);
-                ReadThenChoose(view, view.ProceedTalksButton); // hear them out
+                if (!guardSalt)
+                {
+                    RpgFrameCapture.CaptureOverlayCanvasAt(storyCanvas, "campaign-rc05-standoff-zh", 960, 540);
+                    ReadThenChoose(view, view.ProceedTalksButton); // hear them out
+                }
+                else
+                {
+                    yield return GuardTheSaltOnTheRoad(entry, map, visit, view, storyCanvas);
+                }
                 Assert.That(view.Session.Stage, Is.EqualTo(RC05Stage.ThreePartyDecision));
+                Assert.That(view.Session.SkirmishOccurred, Is.EqualTo(guardSalt));
                 Assert.That(writes, Is.Empty, "Investigating is not a decision.");
                 ReadThenChoose(view, view.CivilianPardonButton);
                 Assert.That(view.IsDisposed, Is.False, "The ending stays readable after the commit.");
@@ -639,12 +661,13 @@ namespace Rpg.Tests.Editor
                 Assert.That(record.Value.Resolution, Is.EqualTo(RC05Resolution.CivilianPardon));
                 Assert.That(Read(RC05ThirdSquadFacts.RealZhengYuanVerifiedKey), Is.EqualTo(1));
                 Assert.That(Read(RC05ThirdSquadFacts.OldWomanStoneMentionedKey), Is.EqualTo(1));
-                Assert.That(Read(RC05ThirdSquadFacts.SkirmishKey), Is.Zero);
+                Assert.That(Read(RC05ThirdSquadFacts.SkirmishKey), Is.EqualTo(guardSalt ? 1 : 0));
                 Assert.That(writes, Is.Not.Empty);
                 Assert.That(writes.All(key => key.StartsWith("rpg.story.rc05.")), Is.True,
                     "Only RC-05 facts: " + string.Join(", ", writes));
                 view.Pager.FinishAll();
-                RpgFrameCapture.CaptureOverlayCanvasAt(storyCanvas, "campaign-rc05-ending-zh", 960, 540);
+                RpgFrameCapture.CaptureOverlayCanvasAt(storyCanvas,
+                    guardSalt ? "campaign-rc05-ending-fought-zh" : "campaign-rc05-ending-zh", 960, 540);
                 ReadThenChoose(view, view.BackToRoadButton);
                 Assert.That(view.IsDisposed, Is.True);
                 map.ProcessInputFrame(new RpgMapInputFrame(), 0.016f);
@@ -670,6 +693,92 @@ namespace Rpg.Tests.Editor
                 Object.Destroy(root);
                 RpgUiLocalization.SetLanguage(language);
             }
+        }
+
+        // At the standoff on the road: "guard the salt" starts the ORK fight.
+        // The case panel (with the frozen road above it) gives way to the
+        // battle panel, the road takes no steps or presses meanwhile, and
+        // winning brings the same case panel back for the talks.
+        private static IEnumerator GuardTheSaltOnTheRoad(ReturnCampaignEntryHost entry,
+            RpgMapPlayModeController map, RC05MountainRoadVisit visit, RC05ThirdSquadView view, Canvas storyCanvas)
+        {
+            double deadline = UnityEditor.EditorApplication.timeSinceStartup + 30;
+            while (!GamingIsLove.ORKFramework.ORK.Initialized && UnityEditor.EditorApplication.timeSinceStartup < deadline)
+                yield return null;
+            Assert.That(GamingIsLove.ORKFramework.ORK.Initialized, Is.True);
+            var party = GamingIsLove.ORKFramework.ORK.Game.PlayerHandler.GetGroup(0);
+            var route = map.CampaignRoute;
+            var hud = route.Hud;
+            Vector2 standing = route.Position;
+
+            ReadThenChoose(view, view.GuardSaltButton);
+            RC05MountainSkirmish skirmish = visit.Host.ActiveSkirmish;
+            Assert.That(skirmish, Is.Not.Null, "Guarding the salt starts the fight on the road.");
+            RpgSkirmishRunner runner = skirmish.Runner;
+            yield return RC05MountainSkirmishTests.WaitFor(() => runner.Phase != RpgSkirmishPhase.Loading,
+                45, "the ORK party on the road", runner);
+            Assert.That(runner.Phase, Is.EqualTo(RpgSkirmishPhase.Fighting),
+                "The road runs in Bootstrap, so the fight borrows its ORK bridge: " +
+                runner.Error + " / " + runner.Describe());
+            yield return RC05MountainSkirmishTests.WaitFor(() => runner.Director.ChoosingAlly >= 0, 30,
+                "the first chooser", runner);
+            yield return RC05MountainSkirmishTests.WaitFor(() => skirmish.View.Commands[0].gameObject.activeSelf, 5,
+                "the first commands", runner);
+
+            // Only the battle panel is up: no case text, no road HUD, no map input.
+            Canvas battle = skirmish.View.Panel.GetComponentInParent<Canvas>();
+            Assert.That(battle.isActiveAndEnabled, Is.True);
+            Assert.That(view.Panel.gameObject.activeInHierarchy, Is.False, "The fight panel replaces the case panel.");
+            Assert.That(storyCanvas.gameObject.activeInHierarchy, Is.False,
+                "The frozen road above the case text goes with the case panel.");
+            Assert.That(hud.Canvas.gameObject.activeInHierarchy, Is.False, "The road HUD stays down during the fight.");
+            Assert.That(entry.ActiveMode, Is.EqualTo(ReturnCampaignEntryMode.RosterCase));
+            Assert.That(RpgInputAdapter.IsUiContextActive, Is.True);
+            yield return RC05MountainSkirmishTests.WaitFor(() => EventSystem.current != null &&
+                EventSystem.current.currentSelectedGameObject == skirmish.View.Commands[0].gameObject,
+                5, "Strike receives focus on the road", runner);
+            for (int i = 0; i < 15; i++)
+                map.ProcessInputFrame(new RpgMapInputFrame { Move = Vector2.left }, 1f / 30f);
+            map.ProcessInputFrame(new RpgMapInputFrame { InteractPressed = true }, 1f / 30f);
+            Assert.That(route.Position, Is.EqualTo(standing), "The road does not walk under the fight.");
+            Assert.That(visit.ActiveCard, Is.Null);
+            Assert.That(visit.Host.ActiveSkirmish, Is.SameAs(skirmish), "A press on the road does not end the fight.");
+            Assert.That(hud.Canvas.gameObject.activeInHierarchy, Is.False);
+            RpgFrameCapture.CaptureOverlayCanvasAt(battle, "campaign-rc05-skirmish-zh", 960, 540);
+
+            yield return RC05MountainSkirmishTests.Fight(runner, RC05MountainSkirmishTests.WinningLine, 6,
+                skirmish.View);
+            yield return RC05MountainSkirmishTests.WaitFor(() => runner.Phase != RpgSkirmishPhase.Fighting, 20,
+                "ORK to end the fight on the road", runner);
+            Assert.That(runner.Phase, Is.EqualTo(RpgSkirmishPhase.Won));
+            Assert.That(GamingIsLove.ORKFramework.ORK.Game.Combatants.GetInBattle(), Is.Empty);
+            Assert.That(GamingIsLove.ORKFramework.ORK.Game.PlayerHandler.GetGroup(0), Is.SameAs(party),
+                "The road's own ORK party comes back after the fight.");
+            RpgFrameCapture.CaptureOverlayCanvasAt(battle, "campaign-rc05-skirmish-won-zh", 960, 540);
+            Assert.That(route.Position, Is.EqualTo(standing));
+
+            RC05MountainSkirmishTests.SubmitBattleButton(skirmish.View.Commands[0]); // go on
+            Assert.That(skirmish.IsDisposed, Is.True);
+            Assert.That(visit.Host.ActiveSkirmish, Is.Null);
+            Assert.That(view.IsDisposed, Is.False);
+            Assert.That(view.Panel.gameObject.activeInHierarchy, Is.True, "The case panel comes back for the talks.");
+            Assert.That(storyCanvas.gameObject.activeInHierarchy, Is.True);
+            map.ProcessInputFrame(new RpgMapInputFrame(), 1f / 30f);
+            Assert.That(entry.ActiveMode, Is.EqualTo(ReturnCampaignEntryMode.RosterCase),
+                "The talks are still the open case, not the road.");
+            Assert.That(hud.Canvas.gameObject.activeInHierarchy, Is.False);
+            Assert.That(RpgInputAdapter.IsUiContextActive, Is.True);
+            yield return RC05MountainSkirmishTests.WaitFor(() =>
+            {
+                GameObject selected = EventSystem.current != null ? EventSystem.current.currentSelectedGameObject : null;
+                return selected != null && selected.transform.IsChildOf(storyCanvas.transform);
+            }, 5, "focus back on the case panel");
+            view.Pager.FinishAll();
+            Assert.That(view.Pager.FullText, Does.Contain("山路上那一仗打完"));
+            hud.LayoutCaseForViewportAspect(view, 4f / 3f);
+            hud.LayoutCaseForViewportAspect(view, 16f / 9f);
+            hud.WorldCamera.Render();
+            RpgFrameCapture.CaptureOverlayCanvasAt(storyCanvas, "campaign-rc05-after-fight-zh", 960, 540);
         }
 
         // Walk in small steps until the road says we are there, so the test
