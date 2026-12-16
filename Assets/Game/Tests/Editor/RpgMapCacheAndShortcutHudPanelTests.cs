@@ -8,6 +8,69 @@ namespace Rpg.Tests.Editor
     public sealed class RpgMapCacheAndShortcutHudPanelTests
     {
         [Test]
+        public void CacheShortcutHeadingLocalizesLiveInLandscapeAndPortraitWithoutRebuildingRows()
+        {
+            var root = new GameObject("CacheShortcutHeadingLocale");
+            string oldLanguage = RpgUiLocalization.Language;
+            try
+            {
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                using var boot = new RpgMapSceneBootstrapper(initialMapId: RpgWorldMapId.EchoWell,
+                    overrideTileSlices: new Sprite[] { null });
+                var panel = new RpgMapCacheAndShortcutHudPanel(root.transform, boot);
+                try
+                {
+                    panel.ApplyLayoutForViewportAspect(16f / 9f);
+                    Assert.IsTrue(panel.Show(RpgMapCacheShortcutTab.HiddenCaches));
+                    var canvas = root.transform.Find("MapCacheAndShortcutHudPanel").GetComponent<Canvas>();
+                    var modal = canvas.transform.Find("CacheShortcutModalBox");
+                    var header = modal.Find("HeaderLabel").GetComponent<Text>();
+                    var rows = modal.Find("CacheShortcutRows");
+                    string mapName = boot.Driver.Facade.Session.Host.Layout.Spec.DisplayNameZh;
+                    string expectedZh = $"{mapName} · 秘藏补给与捷径图谱（补给 0/12｜捷径 0/4）";
+                    string expectedEn = $"{mapName} · Hidden Caches & Shortcuts (caches 0/12 | shortcuts 0/4)";
+
+                    Assert.AreEqual(expectedZh, panel.HeaderText);
+                    Assert.AreEqual(expectedZh, header.text);
+                    Transform firstRow = rows.GetChild(0);
+
+                    RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                    Assert.AreEqual(expectedEn, panel.HeaderText);
+                    Assert.AreEqual(expectedEn, header.text);
+                    Assert.AreSame(firstRow, rows.GetChild(0));
+                    Canvas.ForceUpdateCanvases();
+                    Assert.IsFalse(header.resizeTextForBestFit);
+                    Assert.LessOrEqual(header.preferredHeight, header.rectTransform.rect.height + 1f, header.text);
+                    RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "map-cache-heading-960x540-en", 960, 540);
+
+                    panel.ApplyLayoutForViewportAspect(320f / 568f);
+                    Canvas.ForceUpdateCanvases();
+                    Assert.AreEqual(expectedEn, panel.HeaderText);
+                    Assert.AreEqual(mapName, header.text);
+                    Assert.LessOrEqual(header.preferredHeight, header.rectTransform.rect.height + 1f, header.text);
+
+                    Transform portraitRow = rows.GetChild(0);
+                    RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                    Assert.AreEqual(expectedZh, panel.HeaderText);
+                    Assert.AreEqual(mapName, header.text);
+                    Assert.AreSame(portraitRow, rows.GetChild(0));
+                }
+                finally
+                {
+                    panel.Dispose();
+                }
+
+                Assert.DoesNotThrow(() => RpgUiLocalization.SetLanguage(RpgUiLocalization.English));
+                Assert.DoesNotThrow(() => RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese));
+            }
+            finally
+            {
+                RpgUiLocalization.SetLanguage(oldLanguage);
+                Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
         public void CacheNavigationFollowsLocaleWithoutRetiringRowsOrChangingTracking()
         {
             var root = new GameObject("CacheNavigationLocale");
@@ -371,7 +434,10 @@ namespace Rpg.Tests.Editor
                     Assert.AreEqual(1, panel.LastProgressSummary.UnlockedShortcutCount);
                     Assert.AreEqual(3, panel.LastProgressSummary.LockedShortcutCount);
                     Assert.AreEqual(4, panel.DisplayedRowCount);
-                    Assert.IsTrue(panel.HeaderText.Contains("捷径 1/4"));
+                    string expectedShortcutProgress = RpgUiLocalization.Language == RpgUiLocalization.Chinese
+                        ? "捷径 1/4"
+                        : "shortcuts 1/4";
+                    Assert.IsTrue(panel.HeaderText.Contains(expectedShortcutProgress), panel.HeaderText);
 
                     Assert.IsTrue(panel.TrySetIncompleteOnly(true));
                     Assert.IsTrue(panel.IncompleteOnly);

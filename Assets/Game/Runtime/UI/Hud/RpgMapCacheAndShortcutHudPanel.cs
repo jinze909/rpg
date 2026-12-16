@@ -20,7 +20,7 @@ namespace Rpg.Runtime
     /// </summary>
     public sealed class RpgMapCacheAndShortcutHudPanel : IDisposable
     {
-        // Authored cache and shortcut records stay Chinese. Navigation controls use the current locale.
+        // Authored cache and shortcut records stay Chinese. Heading and navigation controls use the current locale.
         private const string ZhLocale = RpgUiLocalization.Chinese;
         private const float NarrowPortraitAspectThreshold = 0.60f;
         private const float NarrowPortraitReferenceWidth = 1280f;
@@ -61,6 +61,9 @@ namespace Rpg.Runtime
         private string _nearestIncompleteId = string.Empty;
         private float _nearestIncompleteDistanceTiles;
         private string _nearestIncompleteLabelZh = string.Empty;
+        private string _displayedMapNameZh = string.Empty;
+        private int _displayedTotalCacheCount;
+        private int _displayedTotalShortcutCount;
         private string _fullHeaderText = string.Empty;
         private bool _isNarrowPortraitLayout;
         private bool _visible;
@@ -354,11 +357,10 @@ namespace Rpg.Runtime
             _unlockedShortcutCount = _lastProgressSummary.UnlockedShortcutCount;
             _remainingCacheSaltSilver = _lastProgressSummary.RemainingCacheSaltSilver;
 
-            _fullHeaderText = string.Format(RpgUiLocalization.Get("map.cache.header", ZhLocale),
-                mapNameZh, _lootedCacheCount, caches.Count, _unlockedShortcutCount, shortcuts.Count);
-            // On a phone, put each progress count on the tab it describes. This
-            // avoids an orphan ratio after the already long localized heading.
-            _headerText.text = _isNarrowPortraitLayout ? mapNameZh : _fullHeaderText;
+            _displayedMapNameZh = mapNameZh;
+            _displayedTotalCacheCount = caches.Count;
+            _displayedTotalShortcutCount = shortcuts.Count;
+            RefreshHeadingCopy();
             _cachesTabCount.text = FormattableString.Invariant($"{_lootedCacheCount}/{caches.Count}");
             _shortcutsTabCount.text = FormattableString.Invariant($"{_unlockedShortcutCount}/{shortcuts.Count}");
 
@@ -522,10 +524,25 @@ namespace Rpg.Runtime
             RefreshLocalizedNavigation();
         }
 
+        private void RefreshHeadingCopy()
+        {
+            if (string.IsNullOrEmpty(_displayedMapNameZh))
+                return;
+
+            _fullHeaderText = string.Format(RpgUiLocalization.Get("map.cache.header"),
+                _displayedMapNameZh, _lootedCacheCount, _displayedTotalCacheCount,
+                _unlockedShortcutCount, _displayedTotalShortcutCount);
+            // On a phone, put each progress count on the tab it describes. This
+            // avoids an orphan ratio after the already long localized heading.
+            if (_headerText != null)
+                _headerText.text = _isNarrowPortraitLayout ? _displayedMapNameZh : _fullHeaderText;
+        }
+
         private void RefreshLocalizedNavigation()
         {
             if (IsDisposed || _bootstrapper.IsDisposed) return;
 
+            RefreshHeadingCopy();
             _cachesTabText.text = RpgUiLocalization.Get("map.cache.tab.caches");
             _shortcutsTabText.text = RpgUiLocalization.Get("map.cache.tab.shortcuts");
             _incompleteFilterText.text = RpgUiLocalization.Get(

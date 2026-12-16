@@ -172,7 +172,10 @@ namespace Rpg.Tests.Editor
                             Assert.AreEqual(1, panel.LastProgressSummary.UnlockedShortcutCount);
                             Assert.AreEqual(shortcuts.Count - 1, panel.LastProgressSummary.LockedShortcutCount);
                             Assert.AreEqual(shortcuts.Count, panel.DisplayedRowCount);
-                            StringAssert.Contains("捷径 1/" + shortcuts.Count, panel.HeaderText);
+                            string expectedShortcutProgress = (RpgUiLocalization.Language == RpgUiLocalization.Chinese
+                                ? "捷径 1/"
+                                : "shortcuts 1/") + shortcuts.Count;
+                            StringAssert.Contains(expectedShortcutProgress, panel.HeaderText);
 
                             // IncompleteOnly hides unlocked shortcut (N -> N - 1) and restores cleanly.
                             Assert.IsTrue(panel.TrySetIncompleteOnly(true));
