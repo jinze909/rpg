@@ -54,6 +54,12 @@ namespace Rpg.Runtime
         private int _claimedCount;
         private int _milestoneCount;
         private int _overallCompletionPercent;
+        private RpgMapCrossMapProgressSnapshot _lastProgress;
+        private bool _hasProgress;
+        private bool _hasClaimedStatus;
+        private int _lastClaimedCount;
+        private int _lastClaimedSilver;
+        private int _lastClaimedBalance;
         private bool _visible;
         private bool _disposed;
 
@@ -241,10 +247,8 @@ namespace Rpg.Runtime
                 }
 
                 SetAnchors(_summaryText.rectTransform, new Vector2(0.04f, 0.760f), new Vector2(0.96f, 0.868f));
-                _summaryText.fontSize = 36;
 
                 SetAnchors(_statusText.rectTransform, new Vector2(0.04f, 0.715f), new Vector2(0.96f, 0.755f));
-                _statusText.fontSize = 34;
 
                 SetAnchors(_rowsRect, new Vector2(0.04f, 0.020f), new Vector2(0.96f, 0.710f));
             }
@@ -266,15 +270,14 @@ namespace Rpg.Runtime
                 }
 
                 SetAnchors(_summaryText.rectTransform, new Vector2(0.04f, 0.77f), new Vector2(0.96f, 0.88f));
-                _summaryText.fontSize = 12;
 
                 SetAnchors(_statusText.rectTransform, new Vector2(0.04f, 0.69f), new Vector2(0.73f, 0.76f));
-                _statusText.fontSize = 12;
 
                 SetAnchors(_rowsRect, new Vector2(0.04f, 0.04f), new Vector2(0.96f, 0.67f));
             }
 
             UpdateHeaderFit();
+            UpdateSummaryAndStatusFit();
             RelayoutSpawnedRows();
         }
 
@@ -356,18 +359,10 @@ namespace Rpg.Runtime
 
             _overallCompletionPercent = progress.OverallWorldCompletionPercent;
             _milestoneCount = statuses.Count;
+            _lastProgress = progress;
+            _hasProgress = true;
             UpdateHeaderCopy();
-
-            _summaryText.text = string.Format(Copy("map.expedition.milestones.progress_line1"),
-                                    progress.LootedCaches, progress.TotalCaches,
-                                    progress.UnlockedShortcuts, progress.TotalShortcuts,
-                                    progress.HeardRumors, progress.TotalFieldNpcs,
-                                    progress.InspectedStorySpots, progress.TotalStorySpots) + "\n" +
-                                string.Format(Copy("map.expedition.milestones.progress_line2"),
-                                    progress.ClaimedBounties, progress.TotalBounties,
-                                    progress.ClaimedCartographyMilestones, progress.TotalCartographyMilestones,
-                                    progress.SwornFactions, progress.TotalFactions) + "\n" +
-                                _lastMilestoneSummary.SummaryLineZh;
+            UpdateSummaryCopy();
 
             UpdateClaimButtonState();
             UpdateFilterButtonCopy();
@@ -475,8 +470,11 @@ namespace Rpg.Runtime
                 }
 
                 _bootstrapper.StatusHud.SyncFromDriver(_bootstrapper.Driver);
-                _statusText.text = string.Format(Copy("map.expedition.milestones.claimed_status"),
-                    claimed.Count, totalSilver, _bootstrapper.Driver.Facade.BountyAndSupply.SaltSilverBalance);
+                _hasClaimedStatus = true;
+                _lastClaimedCount = claimed.Count;
+                _lastClaimedSilver = totalSilver;
+                _lastClaimedBalance = _bootstrapper.Driver.Facade.BountyAndSupply.SaltSilverBalance;
+                UpdateStatusCopy();
             }
 
             Refresh();
@@ -510,8 +508,67 @@ namespace Rpg.Runtime
             }
 
             UpdateHeaderCopy();
+            UpdateSummaryCopy();
+            UpdateStatusCopy();
             UpdateClaimButtonCopy();
             UpdateFilterButtonCopy();
+        }
+
+        private void UpdateSummaryAndStatusFit()
+        {
+            if (_summaryText != null)
+            {
+                _summaryText.fontSize = !_isNarrowPortraitLayout ? 12
+                    : RpgUiLocalization.Language == RpgUiLocalization.English ? 26 : 36;
+            }
+
+            if (_statusText != null)
+            {
+                _statusText.fontSize = !_isNarrowPortraitLayout ? 12
+                    : RpgUiLocalization.Language == RpgUiLocalization.English ? 30 : 34;
+            }
+        }
+
+        private void UpdateSummaryCopy()
+        {
+            if (_summaryText == null)
+            {
+                return;
+            }
+
+            UpdateSummaryAndStatusFit();
+            if (!_hasProgress)
+            {
+                return;
+            }
+
+            _summaryText.text = string.Format(RpgUiLocalization.Get("map.expedition.milestones.progress_line1"),
+                                    _lastProgress.LootedCaches, _lastProgress.TotalCaches,
+                                    _lastProgress.UnlockedShortcuts, _lastProgress.TotalShortcuts,
+                                    _lastProgress.HeardRumors, _lastProgress.TotalFieldNpcs,
+                                    _lastProgress.InspectedStorySpots, _lastProgress.TotalStorySpots) + "\n" +
+                                string.Format(RpgUiLocalization.Get("map.expedition.milestones.progress_line2"),
+                                    _lastProgress.ClaimedBounties, _lastProgress.TotalBounties,
+                                    _lastProgress.ClaimedCartographyMilestones, _lastProgress.TotalCartographyMilestones,
+                                    _lastProgress.SwornFactions, _lastProgress.TotalFactions) + "\n" +
+                                _lastMilestoneSummary.SummaryLineZh;
+        }
+
+        private void UpdateStatusCopy()
+        {
+            if (_statusText == null)
+            {
+                return;
+            }
+
+            UpdateSummaryAndStatusFit();
+            if (!_hasClaimedStatus)
+            {
+                return;
+            }
+
+            _statusText.text = string.Format(RpgUiLocalization.Get("map.expedition.milestones.claimed_status"),
+                _lastClaimedCount, _lastClaimedSilver, _lastClaimedBalance);
         }
 
         private void UpdateHeaderCopy()

@@ -99,7 +99,7 @@ namespace Rpg.Tests.Editor
                         Assert.IsTrue(milestonesPanel.Show());
                         Assert.AreEqual(8, milestonesPanel.DisplayedMilestoneRowCount);
                         Assert.AreEqual(0, milestonesPanel.ClaimableCount);
-                        StringAssert.Contains("风物轶事 1/", milestonesPanel.SummaryText);
+                        StringAssert.Contains(RpgUiLocalization.Language == RpgUiLocalization.Chinese ? "风物轶事 1/" : "Local lore 1/", milestonesPanel.SummaryText);
                         StringAssert.Contains("【远征里程碑】", milestonesPanel.MilestoneSummaryLineZh);
 
                         IReadOnlyList<RpgExpandedMapSpec> specs = RpgExpandedWorldScale.AllSpecs;
