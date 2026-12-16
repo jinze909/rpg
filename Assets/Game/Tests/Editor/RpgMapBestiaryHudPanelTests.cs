@@ -279,12 +279,13 @@ namespace Rpg.Tests.Editor
                                 Assert.GreaterOrEqual(previousBottom, -rows.rect.height - 0.1f, child.name);
                                 var title = child.Find("Title").GetComponent<Text>();
                                 var detail = child.Find("Detail").GetComponent<Text>();
+                                bool zh = RpgUiLocalization.Language == RpgUiLocalization.Chinese;
                                 StringAssert.StartsWith("[", title.text);
                                 StringAssert.Contains("] ", title.text);
-                                StringAssert.Contains("弱点：", detail.text);
-                                StringAssert.Contains("推荐补给：", detail.text);
-                                StringAssert.Contains("（持有 ", detail.text);
-                                StringAssert.Contains("）", detail.text);
+                                StringAssert.Contains(zh ? "弱点：" : "Weakness: ", detail.text);
+                                StringAssert.Contains(zh ? "推荐补给：" : "Recommended supply: ", detail.text);
+                                StringAssert.Contains(zh ? "（持有 " : "(owned ", detail.text);
+                                StringAssert.Contains(zh ? "）" : ")", detail.text);
                                 Assert.AreEqual(FontStyle.Bold, title.fontStyle);
                                 Assert.AreEqual(18, title.fontSize);
                                 Assert.AreEqual(16, detail.fontSize);
@@ -297,7 +298,9 @@ namespace Rpg.Tests.Editor
                                 StringAssert.StartsWith(prefix, child.name);
                                 Assert.IsTrue(RpgWorldLandmarkCatalog.TryGetMarker(
                                     spec.MapId, child.name.Substring(prefix.Length), out RpgMapLandmarkMarker marker), child.name);
-                                StringAssert.EndsWith("｜坐标 " + marker.Tile.x + "," + marker.Tile.y, detail.text);
+                                StringAssert.EndsWith(
+                                    string.Format(RpgUiLocalization.Get("map.bestiary.row.site"), marker.Tile.x, marker.Tile.y),
+                                    detail.text);
                                 count++;
                             }
                             Assert.AreEqual(panel.DisplayedDossierRowCount, count);
@@ -319,7 +322,9 @@ namespace Rpg.Tests.Editor
                         Assert.IsTrue(panel.TryClickStudyDossier(first.MarkerId));
                         int expected = wallet + first.Profile.CodexStudySilverBonus;
                         Assert.AreEqual(expected, facade.BountyAndSupply.SaltSilverBalance);
-                        StringAssert.Contains("战术建议", panel.DetailText);
+                        StringAssert.Contains(
+                            RpgUiLocalization.Language == RpgUiLocalization.Chinese ? "战术建议" : "Tactics:",
+                            panel.DetailText);
                         AssertReadable();
                         Assert.IsTrue(panel.TrySetUnstudiedOnly(true));
                         AssertReadable();
@@ -746,7 +751,8 @@ namespace Rpg.Tests.Editor
                     int bonus = dossiers[0].Profile.CodexStudySilverBonus;
 
                     Assert.IsTrue(panel.TryClickStudyDossier(firstId));
-                    Assert.IsTrue(panel.DetailText.Contains("战术建议"));
+                    Assert.IsTrue(panel.DetailText.Contains(
+                        RpgUiLocalization.Language == RpgUiLocalization.Chinese ? "战术建议" : "Tactics:"));
                     Assert.GreaterOrEqual(boot.Driver.Facade.BountyAndSupply.SaltSilverBalance, bonus);
 
                     // Studying same dossier twice is disabled/idempotent.
