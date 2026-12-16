@@ -463,6 +463,14 @@ namespace Rpg.Tests.Editor
                     Assert.That(choice.IsActive() && choice.IsInteractable(), Is.True, choice.name);
                     choice.onClick.Invoke();
                 }
+                // The bench already matched the names; the hall asks for that line.
+                assembly.Pager.FinishAll();
+                string handOver = assembly.ReconcileRecordsButton
+                    .GetComponentInChildren<UnityEngine.UI.Text>().text;
+                Assert.That(handOver, Is.AnyOf(
+                    RpgUiLocalization.Get("m10.assembly.choice.hand_matched", RpgUiLocalization.Chinese),
+                    RpgUiLocalization.Get("m10.assembly.choice.hand_matched", RpgUiLocalization.English)),
+                    "The hall must not ask for a second name match after the bench.");
                 ChooseAssembly(assembly.ReconcileRecordsButton);
                 assembly.Pager.FinishAll();
                 ChooseAssembly(assembly.PresentM02CopyButton.IsActive()

@@ -230,7 +230,11 @@ namespace Rpg.Runtime
                     body.text = session.HadReconciliationDelay
                         ? Copy("m10.assembly.one_name.delay", zh)
                         : Copy("m10.assembly.one_name.body", zh);
-                    ShowChoice(0, Copy("m10.assembly.choice.match_names", zh));
+                    // On the quay the names were already matched at Yi Lei's
+                    // bench, so the hall asks for that line, not a second match.
+                    ShowChoice(0, Copy(!session.HadReconciliationDelay && threeRecordsMatched()
+                        ? "m10.assembly.choice.hand_matched"
+                        : "m10.assembly.choice.match_names", zh));
                     shouldFocus = true;
                     break;
 

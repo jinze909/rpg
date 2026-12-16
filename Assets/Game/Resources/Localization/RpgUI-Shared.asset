@@ -11483,6 +11483,10 @@ MonoBehaviour:
     m_Key: m10.jingwan.hall.both_open
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955270206
+    m_Key: m10.assembly.choice.hand_matched
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:
