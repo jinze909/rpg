@@ -27,6 +27,8 @@ from collect_unity_p0 import (
     ORK_UI_TESTS,
     ORK_UI_MARKER,
     URP2D_MARKER,
+    RELEASE_PLAYER_MARKER,
+    BUILD_SCENES,
     UNITY_COMPILER_ERROR,
     TRIAL_MARKERS,
     TRIAL_TESTS,
@@ -48,6 +50,7 @@ from collect_unity_p0 import (
     validate_memory_phases,
     validate_trial_route_starts,
     validate_build_profile_player,
+    validate_release_player,
     validate_role_battle_player_frames,
     MEMORY_PHASES,
     TRIAL_ONLY_EVIDENCE,
@@ -423,6 +426,37 @@ class BuildProfilePlayerEvidenceTests(unittest.TestCase):
                        "role_battle": "role_battle_passed"}[name]
                 report[key] = changed
                 self.assertTrue(validate_build_profile_player(report))
+
+    def release_sample(self):
+        return {
+            "schema_version": 1, "unity_version": "6000.6.8f1",
+            "platform_guid": "cb423bfea44b4d658edb8bc5d91a3024",
+            "target": "StandaloneLinux64",
+            "release_profile": "Assets/Settings/Build Profiles/Rpg Release Linux.asset",
+            "scripting_backend": "Mono2x",
+            "scenes": ["Assets/Game/Scenes/Bootstrap.unity",
+                       "Assets/Game/Scenes/Sandbox/EchoWellTrial.unity"],
+            "result": "Succeeded", "development_build": False,
+            "total_errors": 0, "executable_bytes": 40000,
+            "build_report_bytes": 90000, "data_directory_present": True,
+            "test_hooks_absent": True, "booted_to_title": True, "boot_exceptions": 0,
+            "environment": "Unity Linux Editor CI; real Release Player; not a user device",
+        }
+
+    def test_release_player_must_be_non_development_hookless_and_boot_to_title(self):
+        self.assertEqual(validate_release_player(self.release_sample()), [])
+        for key, changed in [
+            ("development_build", True), ("test_hooks_absent", False),
+            ("booted_to_title", False), ("boot_exceptions", 2),
+            ("release_profile", "Assets/Settings/Build Profiles/Rpg Test Linux.asset"),
+            ("executable_bytes", 0), ("scenes", []), ("scripting_backend", "Other"),
+            ("environment", "my laptop"), ("development_build", 0),
+        ]:
+            with self.subTest(key=key, changed=changed):
+                report = self.release_sample()
+                report[key] = changed
+                self.assertTrue(validate_release_player(report))
+        self.assertTrue(validate_release_player([]))
 
     def test_requires_each_native_role_battle_frame_at_its_window_size(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -1614,7 +1648,7 @@ class TrialSceneIndependentFullSuiteTests(unittest.TestCase):
     GENERAL_MARKERS = (
         "RPG_BOOTSTRAP_PLAY_VALIDATED:first", "RPG_BOOTSTRAP_PLAY_VALIDATED:second",
         URP2D_MARKER, "RPG_TILEMAP_VALIDATED", "RPG_AUDIO_MIXER_VALIDATED",
-        "RPG_LOCALIZATION_VALIDATED", ORK_UI_MARKER,
+        "RPG_LOCALIZATION_VALIDATED", ORK_UI_MARKER, RELEASE_PLAYER_MARKER,
     )
 
     def test_scope_keeps_full_suite_and_reports_trial_items_skipped(self):
@@ -1710,6 +1744,10 @@ class TrialSceneIndependentFullSuiteTests(unittest.TestCase):
             (evidence / "story" / filename).write_bytes(
                 b"\x89PNG\r\n\x1a\n" + b"\x00" * 8 + struct.pack(">II", width, height) +
                 b"\x00" * 1024)
+        (evidence / "builds").mkdir()
+        release = BuildProfilePlayerEvidenceTests().release_sample()
+        release["scenes"] = list(BUILD_SCENES if with_scene else BUILD_SCENES[:1])
+        (evidence / "builds" / "rpg-release-linux.json").write_text(json.dumps(release))
         for name in ("test-editor-exit-code.txt", "batch-editor-exit-code.txt"):
             (evidence / name).write_text("0\n")
         (evidence / "editmode.log").write_text("\n".join(self.GENERAL_MARKERS) + "\n")
