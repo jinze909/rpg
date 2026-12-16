@@ -47,7 +47,7 @@
 ## ENG-002 · 存档与平台验收
 
 - 存档。Bootstrap 提供保存、覆盖确认与读档。读档先检查 ORK/Makinom 存档结构及场景，再切换当前会话。Linux Test Player 回归由真实入口按钮触发，覆盖不完整存档保留当前进度，以及跨进程恢复任务、三名队员经验、章节事实和重进声井去重。[既有存档重启回归](https://github.com/jinze909/rpg/actions/runs/44404473307)
-- 平台。Windows64 x64 Mono 构建可按需运行并校验 PE、运行库和场景数据。Windows 原生启动仍待验证。[Windows 构建](https://github.com/jinze909/rpg/actions/runs/44371259560)
+- 平台。Windows64 x64 Mono 构建可按需运行并校验 PE、运行库和场景数据。2026-12-16 起 windows 模式还会把构建好的 Player 放到 GitHub 的 Windows Server 2022 机器上，不带开发参数以 960×540 窗口启动 45 秒，要求打出 `RPG_TITLE_READY` 且日志里没有托管异常；首次在 `fcc9512b` 上通过（Unity ORK P0 手动 windows 运行 49764701957）。仍未验：真实玩家电脑（独显、高分屏、手柄）和安装包。[Windows 构建](https://github.com/jinze909/rpg/actions/runs/44371259560)
 - 窄屏。临潮广场布局已通过 Play Mode 控件边界检查。声井操作区与战斗状态栏按 Overlay Canvas 的可用宽度回流。Linux Player 回归以 320×800 的实际窗口检查按钮命中和状态栏边界，并保留玩家视角的截图。[声井 Player 窗口证据](https://github.com/jinze909/rpg/actions/runs/44413256352)
 
 ## ENG-003 · 第三方依赖发布记录
@@ -56,12 +56,13 @@
 
 ## BASE-001 · 基础体验审查（2026-12-02）
 
-- 类型与状态。基础项审查。①②③④⑤⑧已修；⑥⑦仍待逐项复核。
+- 类型与状态。基础项审查。①②③④⑤⑦⑧已处理；⑥仍待逐项复核。
 - 已修。① 英文界面原用系统 Arial（LegacyRuntime），与像素美术和中文的 Fusion Pixel 不一致；现在 `SoundwellUiLocalization.PresentationFont` / `SoundwellView.AddLabel` 对中英文都用同一像素字体（字体已核对含全部拉丁字形）。② Fusion Pixel（OFL 1.1）原无随附许可文本；已加 [许可](../docs/licenses/fusion-pixel-font-OFL.txt) 与 [第三方声明](../docs/licenses/THIRD_PARTY_NOTICES.md)。③ 窗口现可调整大小。保留 Unity 公司名、产品名与 Windows Store 包标识，避免已有存档和玩家偏好被转到新路径；游戏内继续显示《归来 / RETURN》。④ `RpgStoryPauseView` 提供继续 / 语言 / 音效 / 文字速度 / 对话记录 / 返回标题并确认，已接入 S00、开场连续流程、M04 码头核验、M05 与 M06。⑧ #2100（`f435870b`）让 Linux/Windows 独立构建在 `ThirdPartyNotices/` 随附第三方声明与 Fusion Pixel OFL；ORK/Makinom 再分发许可仍见 ENG-003。
 - 已修（2026-12-12）。⑤ M03/M04 原“米色整屏纸片卡”与就地深色面板不一致的问题，经同 SHA Unity ORK P0 画面复核已关闭。候选 `10535803d5bbaa741441384966ddfe094835e0fc` 的 [Run #8013](https://github.com/jinze909/rpg/actions/runs/48978545745) 通过；已查看 `m03-confession-card-roomy-en.png`、`m04-dock-preflight-legacy-layout-en.png`、`m04-roster-legacy-layout-en.png` 与 `m04-roster-dark-readiness-en.png`，正文面板均为深色，不再是米色整屏卡。M04 roster 另有测试断言底板使用 `RpgUiTheme.DialogueBoxColor`；本次补充 `M04DockPreflightViewTests.DockPreflightUsesDarkDialogueBackingInsteadOfPaperCard`，防止码头核验退回不透明纸片卡。
-- 剩余。⑥ 部分修复（候选 `codex/pending/gazetteer-search-cards`，2026-12-13）：四境风物总录的检索结果从单行紧凑表格改为桌面双行卡片（6 项/页，标题 14px、详情 12px），面板文字统一经 `RpgUiTheme.CreateLabel`；竖屏 8 项/页的现有紧凑布局保持。其他世界地图面板仍待逐项复核与统一。⑦ Soundwell 试炼竖屏下地图缩得过小、右侧按钮列压住地图；虽已有多项控件修复，仍缺当前同 SHA 的逐张截图结论。
+- 剩余。⑥ 部分修复（`f3902159`，已在 codex/dev）：四境风物总录的检索结果从单行紧凑表格改为桌面双行卡片（6 项/页，标题 14px、详情 12px），面板文字统一经 `RpgUiTheme.CreateLabel`；竖屏 8 项/页的现有紧凑布局保持。其他世界地图面板仍待逐项复核与统一。
 - 后续（2026-12-12）。④ 的暂停菜单接入范围与既有回归保持不变。⑦ 需检查竖屏实际 GameView，确认地图、按钮列和文字不互相遮挡；⑥ 需先检查当前玩家流程可达的世界地图界面，再拆成独立修复。
-- 下一行动。⑥ 继续检查玩家流程可达的 Atlas 与其他世界地图面板，逐个拆成独立修复；本候选需同 SHA Unity ORK P0 通过并人工查看桌面搜索首/末页及竖屏截图。⑦ 先取当前 Soundwell 试炼竖屏截图，再决定是否调整；未检查的分辨率或未接入玩家流程的视图不标为通过。
+- 下一行动。⑥ 继续检查玩家流程可达的 Atlas 与其他世界地图面板，逐个拆成独立修复；未检查的分辨率或未接入玩家流程的视图不标为通过。
+- ⑦ 已复核（2026-12-16）。原问题：Soundwell（回声井）试炼竖屏下地图缩得过小、右侧按钮列压住地图。看了 `e09370d0` 的 Unity ORK P0 [Run 49764324414](https://github.com/jinze909/rpg/actions/runs/49764324414) 截图 `trial/00-m8-portrait-pixel-perfect{,-hud-only,-world-only}`（480×800）、`trial/00-m8-square-pixel-perfect`（640×640）和 `trial/00-m8-widescreen-pixel-perfect`（960×540）。按钮已改成地图下方两列三行，提示条在按钮上方，二者都不压地图，竖屏和方屏的界面文字清楚。地图在 480×800 下仍只有 320×180（1 倍，宽 480 放不下 2 倍），画面里的地名小到读不出；真实手机竖屏宽度通常在 1080 左右，可放 3 倍。不改，理由：`RpgDevTrialEntry` 写明试炼是开发用的沙盒，标题不显示入口，只有编辑器或带 `-rpg-dev-trial` 启动的程序能进，玩家流程里没有这一屏。组合截图 `00-m8-portrait-pixel-perfect` 经世界相机把界面画进 320×180 的小框，这是截图的合成方式；游戏里按钮和提示所在的覆盖层铺满整屏，更接近 `-hud-only` 那张（见 `EchoWellSmokeHost.CaptureCore` 与 `CaptureM8` 的注释）。没有真机竖屏截图。
 
 ## WORLD-001
 
@@ -97,7 +98,7 @@
 - 下一步。① 等 M06 文件空出后照 #2639 修。② 交给负责 HUD 的线。③ 需要时统一 `RpgCameraRig` 横屏非 16:9 的处理。
 - 核对（2026-12-16，读代码，未跑 Unity）。① 已修：`M06MineCampSceneHost` 已调 `SetPortraitContentWidth(144)` 并以 `fillPortrait`、`matchLensToPortraitZoom` 初始化镜头（71ed851b）。② 已修：`RedSaltHarborExplorationHost` 宽高比不超过 0.60 时地点牌和交互提示用 40 号字（046be5d2、426445be）。③ 仍开放。
 - ③ 已改（2026-12-16，候选 `codex/pending/m04-m06-wide-framing`）。查明原来不只是 M04–M06：所有可走的世界都由 `RpgCameraRig.InitializeForWorldMap` 取景，横屏一律 Windowbox（320×180 按整数倍居中、其余是黑边），临潮和 S00 在 21:9、4:3 下玩家看到的其实也是黑边；它们的 21:9、4:3 截图显示更多世界，是因为截图工具 `RpgFrameCapture.CaptureWorldWithCanvas` 自己把 Pixel Perfect 改成不裁切，和真实画面不同。取舍（不等用户，自定）：选“显示更多世界”，理由是去掉黑边、各世界一致，而且和已逐张看过的临潮/S00 多比例截图一致。做法：横屏时按能放下 320×180 的最大整数倍放大，Pixel Perfect 参考分辨率设为屏幕÷倍数（如 2560×1080 → 426×180、960×720 → 320×240、1366×768 → 341×192），不裁切；镜头半高与平移边界按实际可见范围算，地图边缘外不露背景。16:9 整数倍（960×540、1920×1080）完全不变，仍是 320×180 Windowbox。竖屏不变（M04–M06 铺满，其余保持窗口）。EchoWell 试验场与战斗不走世界取景，不受影响。测试：`RpgCameraRigTests.WorldMapFillsWideAndTallLandscapeScreensWithMoreWorldAtTheSameWholeZoom`（10 种横屏尺寸、地图两角与中间，断言参考分辨率、裁切方式、整数倍不变、镜头半高、画面不出地图，竖屏无铺满仍为窗口）；`M04PreflightCastOffHandoffTests` 里码头和矿营的镜头断言改为按屏幕形状算（Unity 测试运行器屏幕是 640×480，显示 320×240）。截图沿用 #2643 的 `m04-live-wharf-gangway-{21x9,4x3}`、`m05-red-salt-harbor-walk-{21x9,4x3}`、`m06-mine-camp-map-{21x9,4x3}`（真实镜头渲染）。候选 `abb0d827` 的 Unity ORK P0 [Run 49736599945](https://github.com/jinze909/rpg/actions/runs/49736599945) 通过（新测试在内），6 张 21:9、4:3 截图逐张看过：码头、赤盐港、矿营都铺满画面、无黑边、像素清晰，地点牌和交互提示在角上和底部；16:9 `m05-red-salt-harbor-walk` 与改前一致。自动化证明不了：超宽屏上多看到的世界是否泄露谜题或遭遇（各地图按 320×180 设计）。
-
+- 宽视野是否提前露出谜题或遭遇（2026-12-16，读代码并看了 P0 截图）。没有发现问题。所有地图上的触发点、侦察点和小规模战斗都按主角距离触发，不看镜头范围；剧情里藏起来的人和船用显隐控制，不靠站在画面外。21:9、32:9、4:3、5:4 下多看到的只是周围的景物（每边约 3 格横向或 2–3 格纵向，32:9 每边约 10 格）。所有可走的地图（S00 104×64、临潮 192×128、旧营 96×64、M04 48×26、M05 140×84、M06 96×64）都比最宽、最高的横屏视野大，不会露出地图外的空白。EditMode 新增 `EveryWalkableWorldIsLargerThanTheWidestAndTallestLandscapeView` 守住这一点。未查：近乎正方形的桌面窗口（约 1270×1270 起）会比 M04 码头高，属极端窗口形状，暂不处理。
 ## MAP-RUMOR-PORTRAIT-001 · 地图「风闻与轶事」面板竖屏行内按钮压字（2026-12-13）
 
 - 类型与状态。已修并合入：[PR #2703](https://github.com/jinze909/rpg/pull/2703) 以 `a42f8818` 合入 `codex/dev`，不再等待 Unity ORK P0。原问题：竖屏 320×800 下，风闻行的标题和说明延伸到行宽 0.78，状态按钮从 0.75 开始，「未获取」盖住「前往交谈获取线索」的末尾和人名尾字（`map-rumor-lore-portrait-rumors-zh`）。
@@ -118,6 +119,7 @@
 - 未知。教学战是否好玩、新玩家第一次能否看懂头顶意图牌与提示、T4 晃缆 10 点伤害是否显得不公平、真实显示器与真实手机上的可读性，都没有验证。自动测试只能证明预告数字与 ORK 实际结算一致，不能证明好玩。
 - 证据。`S00BridgeheadTutorialOrkTests`、`WhitewaterRescueChoiceInputTests`（手柄打完 7 回合、T4 落败重试，每回合比对头顶牌与卡片、检查“新”标签出现与消失、截图里牌不压人物和面板）、`WhitewaterDefenseOverheadIntentMarkerTests`、`WhitewaterDefenseNewCommandBadgeTests`、`WhitewaterDefenseEncounterTests`（含 HP 条重排）、`WhitewaterDefenseMultiAspectFocusTests`，以及 36 张 `s00-tutorial-*-{zh,en}[-portrait]` 截图。结果以合入 SHA 的 Unity ORK P0 为准（见 PR #2431）。
 - 保留区（2026-12-16，分支 `codex/pending/battle-ui-reserved-bands`，BACKLOG“战斗 UI 现代化”第一步）。界面原先是半透明面板叠在地图上下边缘（上方的灯、下方的水面和桥右下角）。现在上下各有一条不透明的保留带，边缘一道细铜线：上带从屏幕顶到标题框下沿（16:9 下 70 px，在远侧桥栏 72 px 之上），放标题和三张敌人卡；下带从命令面板上沿（16:9 下 362 px，桥面下沿 359 px）到屏幕底，放主角卡和命令面板；竖屏下带从敌人卡行上沿开始。两条带都在所有面板和头顶意图牌之下绘制，不接收点击，名字里没有 panel/card，实时皮肤不给它们加铜框。镜头和面板位置都没动，只把面板后面的地图换成实心底，ORK 结算不变。测试：`S00BridgeheadHudKeepsTheBridgeOpenOnEveryScreenShape` 在 16:9、4:3、21:9、32:9、9:16、320×800 下断言两条带横贯全屏、不透明、不挡桥面、每个面板和按钮都落在某条带内；录屏走查断言人影和头顶牌不在带下。只做了玩家流程里唯一的战斗（S00 桥头）；声井沙盒和未接入的 Live 战斗没改。
+- 底栏空块（2026-12-16，分支 `codex/pending/s00-battle-tall-hero-card`）。横屏时英雄卡只有 58 高，命令面板 164 高，卡片上方留下一块空的底栏。现在横屏英雄卡与命令面板同高并排，头像放大一倍，名字和血条也加大；英雄受伤飘字改在卡片内名字上方，不压到桥面。竖屏和窄屏布局不变。EditMode 布局测试新增“横屏英雄卡与命令面板同高、在其左侧”。
 - 下一行动。有真人试玩时观察新玩家是否先看头顶牌还是右上角卡片，以及右下角飘字是否看得到。
 
 ## AGENT-TEXT-001 · 指令文本精简后的未验证项（2026-12-09）
@@ -181,6 +183,7 @@
 - M04 续玩自动化证明不了（qa-lead 列出）。从送别开始是否让玩家觉得自然地“回来了”（送别与杯子会重演，答案重置）；玩家是否看得懂第一幕的“从头开始”确认（文案仍说进营地时才清除）；真机存档与旧存档升级（旧版存档无 `savetimestamp` 时退回取最远；两份存档在同一秒写入时也取最远）。另：存档时间是本机本地时钟秒数，改系统时间会影响取舍。
 - 下一步。验证：同 SHA Unity ORK P0 跑通上述测试后逐张查看 4 张开机截图（“继续”在“开始故事”之上、不压检查点/语言/音效按钮、无重复标题、320×800 可读）。实现：“从头开始”是否应立即清除另行决定（② 未做）。验证：同 SHA CI 通过后逐张查看上述截图（标题不重叠、按钮不压画面、字形不粘连）。
 - 核对（2026-12-16，读代码，未跑 Unity）。① 自动存档已合入（a48c6450）。④ 已不成立：`ReturnStoryResumePoint` 现有 M04XiaodouFarewell、M05RedSaltHarbor、M06MineCamp、M07ExtractionNight 续玩点。③ 见 M08-NIGHT-TOWN-001。仍待办 ② 与 ⑥。
+- 截图复核（2026-12-16）。看了 `e09370d0` 的 Unity ORK P0 [Run 49764324414](https://github.com/jinze909/rpg/actions/runs/49764324414) 里此前没人看过的 `entry-title-continue-boot-{zh,en}`、`entry-title-continue-boot-portrait-{zh,en}`、`entry-title-continue-m04-{zh,en}`、`entry-title-continue-m04-portrait-{zh,en}`。960×540 下“继续”在“开始故事”之上、带焦点，不压检查点、语言和音效按钮，没有重复标题。320×800 下发现一处：标题上方的铜色小饰纹（`RpgLiveTitleCrestFlourish`，标题顶边上方 3 到 15）钻到两个检查点按钮的下沿底下，约重 5 个单位。已修（分支 `codex/pending/title-portrait-crest-gap`）：竖屏时检查点一行和语言按钮各上移 12，按钮下沿留在饰纹之上；`RpgTitleContinueTests` 在 16:9、320×800、32:9 下断言饰纹不与任何按钮相交。
 
 - ② 已修（2026-12-16，[PR #2898](https://github.com/jinze909/rpg/pull/2898)，候选 `777aa4b1` 的 Unity ORK P0 [Run 49736398982](https://github.com/jinze909/rpg/actions/runs/49736398982) 通过，截图 `entry-title-after-start-over-zh` 看过：退出后标题只有“开始故事”）。确认「从头开始」时就清掉旧航次：内存里执行陆钧营地原有的同一套清除（`ReturnOpeningContinuation.TryResetPreviousOutboundFacts` 加 M03 回答），再由 Makinom 重写 AUTO 槽，所以中途退出不再出现“继续”，重启也不会。原做法把清除留到营地，玩家在 S00–M02 重玩时改过的 M00/M02 事实（后面 M06、M09、M12、RC-05 会读）会和旧航次混在一起被“继续”读到。手动检查点（槽 0）不写，仍可从“读取检查点”读回；`ReturnStoryAutosave.ChooseContinueFile` 在 AUTO 是「从头开始」写下的无航次文件且不早于检查点时不再让“继续”指向检查点。提示文案改为「旧航次进度会立即清除，已存的检查点保留。仍要从头开始吗？」。“开始故事”只在内存有航次、AUTO 有航次或“继续”可用时才问。证据：EditMode `ReturnStoryResumeM04Tests.ContinueOffersTheLatestFileNotTheFurthest`（从头开始文件的取舍）；`RpgTitleContinueTests`、`RpgTitleContinueM04Tests`（确认后事实清零、AUTO 改写、槽 0 不写、退出后无“继续”、再按“开始故事”不再问）；截图 `entry-title-after-start-over-zh`。
 - 返回标题时的“存档暂不可用”（2026-12-16，分支 `codex/pending/title-save-label-after-story`）。从开场、M00 或续玩回到标题的那一帧，检查点按钮为挡住带回来的确认键会停用一帧，原来连标签也改成“存档暂不可用”，要等下一次 0.2 秒轮询才恢复，截图里能看到。现在标签照常显示，按钮只停用这一帧，下一帧立即重新可用。`RpgTitleContinueTests.ContinueResumesTheSavedVoyageAndBeginAsksBeforeStartingOver` 断言这一帧与下一帧的标签和可用性；Unity ORK P0 以本分支同 SHA 结果为准。
@@ -287,6 +290,7 @@
 
 - 类型与状态。新增第二场由 ORK 结算的剧情战（设计见 [剧情战斗清单](../docs/gameplay/STORY_ENCOUNTERS.md)）：RC-05 磨坊门口对峙时选“护住盐包”，你、郝烈、郑沅对税吏带来的三名差役；选“站到门口，请他们都把话说完”不进战斗。存档只记是否交战（`SkirmishKey`），不加经验、不改队伍，打完恢复原 ORK 玩家组。
 - 可达（2026-12-16）。西路“往钟岭的山路”一站可走到磨坊门口的对峙（见 RUNTIME-REACH-001 当日一条）。仍未验证：在西路上打这场小仗时地图 HUD、案子面板与战斗面板的切换，以及正式游戏流程是否在有 `OrkPartyBridge` 的 Bootstrap 场景里，没有自动测试或录屏证据。山路口与盐船的道具、船工人影是占位（ART_REVIEW_REQUIRED），新增的船工点数文案待叙事复核。
+- 地图上打这一仗（2026-12-16，[PR #2915](https://github.com/jinze909/rpg/pull/2915)，候选 `dd6eb2b5` 的 Unity ORK P0 [Run 49767384181](https://github.com/jinze909/rpg/actions/runs/49767384181) 通过，四张截图已看：战斗面板完整、打完回到带路面的案子面板）。新增 `CampaignMapTests.WhiteReedHillPathFightsForTheSaltAndReturnsToTheTalks`：在 Bootstrap 里从账册出发走西路，上山路、扛盐包下船、回磨坊，在对峙处选“护住盐包”，借场景的 `OrkPartyBridge` 打赢这一仗。断言：开打时案子面板连同上方冻结的路面一起收起，地图 HUD 不出现，焦点在“出手”，此时按方向键和互动键路面不动、不开别的卡片；打完恢复原 ORK 玩家组，按“继续”回到同一个案子面板进三方会谈，焦点回到案子面板，路面不恢复行走；结案后只写 RC-05 的键且 `SkirmishKey` 为 1，回到路上后山路不再提供入口。截图 `campaign-rc05-skirmish-zh`、`campaign-rc05-skirmish-won-zh`、`campaign-rc05-after-fight-zh`、`campaign-rc05-ending-fought-zh`。仍未验证：战斗面板后面玩家实际看到的画面（截图只拍战斗画布，背后是主摄像机所见）、手柄与真机。
 - 未知。好不好玩、数值松紧（本地模拟：计划打法三回合、硬打四回合、只普攻约十回合判负）、玩家能否想到用郑沅“喊方位”去破领头差役蓄满的一棍、“被逼退”的措辞是否读得懂，都没有真人验证。PlayMode 测试直接调用导演提交指令，不经点击与手柄；没有真机或手柄证据。
 - 表现。战斗是 UGUI 面板（对手卡、我方卡、指令按钮），没有地图上的人影、受击动画与特效；新增细节（三名差役、盐包、喊方位）待叙事复核。
 - 技术限制（lead-programmer 审查）。战斗借用场景里的 `OrkPartyBridge` 资源，目前只有 Bootstrap 场景有，别的场景里会显示“暂时打不了”只能退一步；结束时恢复 ORK 玩家组 0 和受控玩家，如果原先的激活组不是 0 不会恢复；原队伍成员在战前没有实体时，ORK 恢复时临时生成的实体会被销毁；`RpgLiveCombatBladeSlashAndHitFlashOverhaul` 按类型找第一个 bridge，战斗期间可能找到这场的 bridge（只影响特效）。

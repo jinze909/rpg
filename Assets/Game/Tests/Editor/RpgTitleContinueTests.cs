@@ -281,6 +281,13 @@ namespace Rpg.Tests.Editor
                         Assert.That(storyRect.Overlaps(WorldRect(label.transform)), Is.False,
                             $"'{label.text}' at aspect {aspect}");
                     }
+                    // The brass crest over the title never runs under a button.
+                    Transform crest = titleCanvas.GetComponentsInChildren<Transform>(true).SingleOrDefault(item =>
+                        item.name == RpgLiveTitleEmblemAndAtmosphereVignetteOverhaul.TitleCrestName);
+                    if (crest != null && crest.gameObject.activeInHierarchy)
+                        foreach (Button other in titleCanvas.GetComponentsInChildren<Button>(true))
+                            Assert.That(WorldRect(crest).Overlaps(WorldRect(other.transform)), Is.False,
+                                $"The title crest runs under {other.name} at aspect {aspect}.");
                     if (aspect <= 0.60f)
                     {
                         // This is the actual localized controls hint, not a synthetic sample.
