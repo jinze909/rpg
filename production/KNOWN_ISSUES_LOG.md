@@ -191,6 +191,7 @@
 - 证据。EditMode `M08LinchaoNightTownTests`（三种路线开局、拒绝只看事实不看距离、沉默后歇下天亮、天亮归属本小镇与本航次、夜里告示栏不开、撕裂存档、工坊背景、走查不开账册不退出与暂停、标记可走可达且旧标记不变、多点接口不影响单目标走查、告示后回到账册）；已更新 `M06ToCampaignEntryHandoffTests`、`ReturnStoryResumeTests`、`RpgWorldStringsTests`。`[UnityTest]` `M08LinchaoNightTownLoopTests.NightTownLoopFromTheWorkshopToTheNoticeCapturesGameView`（已登记）用手柄 A/B、Esc 与摇杆走完整个循环，拍 8 个画面 × 中英 × 16:9 / 竖屏共 32 张（`m08-workshop-backdrop`、`m08-town-night-quay-spawn`、`m08-town-rest-refused`、`m08-town-pause`、`m08-town-dock-truth-on-steps`、`m08-town-rest-card`、`m08-town-day-notice-crowd`、`m08-town-notice-panel`，后缀 `-{zh,en}-{16x9,portrait}`），已列入 `tools/collect_unity_p0.py` 必需帧并按尺寸检查。尚无 CI 结果，截图未经查看。
 - 与大地图的衔接（#2534 合入后）。#2534 在故事账册上加了“出发”：告示未读时它直接歇到天亮并打开首份告示（`ReturnCampaignJourney.RestUntilDawn`），读过后进入大地图。小镇存在时账册在读完告示前不会打开，所以“歇到天亮”只在小镇建不起来时兜底；正常流程是小镇走到告示栏、读完告示、回到账册、再“出发”进大地图。`CampaignMapTests` 两项改为先记下告示再从账册出发，天亮与告示由 `M08LinchaoNightTownLoopTests` 覆盖。 补丁 `codex/pending/m08-night-town-fallback`：`LosingOnlyTheTownWorldWhileWalkingReleasesTheTown` 现走完兜底整条（账册出发 → 歇到天亮 → 告示前 RC01 不出现、未记已读 → 确认 → 出发进大地图）；小镇在它打开的码头夜谈或首份告示面板背后丢失时，先关掉该面板（关面板不写任何事实）再回到账册，不再卡在点不动的确认上（`LosingTheTownBehindItsNoticeFallsBackToTheLedger`、`…DockTruthFallsBackToTheLedger`）。工坊面板不读小镇，保持打开。
 - 下一步。实现：PR2–PR4（M09 拆分提交、泊位桌输入、船匠费用）。验证：同 SHA CI 通过后逐张查看 32 张截图（面板不压人物、标题不重叠、竖屏可读、天亮可辨）。
+- 核对（2026-12-16）。PR #2434 已合入。“未修（共用组件的原有问题）”两条已修：① `RpgStageWalk` 目标条在窄竖屏上放大（3c69bf8f，2026-12-14）；② `RpgStoryPauseView` 随外部语言切换刷新（bdf5d491，2026-12-12）。本次只核对提交与代码，没有重看截图。
 
 ## M09-BERTH-INPUTS-001 · M09 床位表的真实输入与码头上的入口（2026-12-12）
 
@@ -200,6 +201,7 @@
 - 证据。EditMode `M09BerthTableInputsTests`（分工先写后确认、在场/不在/非法值、旧存档规则在床位表确认前后都成立且不回写、孤立分工与撕裂重试、两处重置、告示面板只在继续同船时显示原句、标准 23/18、RC-03 兰若 +1 与自愿留下不加、M07 / 回航 / RC-03 不可读时为 0、`AtSecondBatchTable` 到门前为假到门后为真换航次与释放后为假、从祁雀门口打开床位表并以 18/23 落盘、RC-03 时为 24、分头时沈砾不在、旧存档时在场且不写、各输入失败时床位表不开、院门去账册再回码头、走查与床位表上的暂停、床位表中途退出后“继续”同样输入、小镇在床位表背后丢失时退回账册且不写）；已更新 `M08LinchaoNightTownTests`（含 #2561 两项回退测试：读告示现在同时写分工键）、`ReturnStoryResumeTests`、`CampaignMapTests`、`RpgWorldStringsTests`。`[UnityTest]` `M08LinchaoNightTownLoopTests` 延长到读完告示、走到祁雀门口、打开床位表、从暂停退出，以及之后的“继续”进入白天码头；`M08LinchaoNightTownLoopTests.SplitRouteShipwrightFeeAndPaidBerthsCaptureGameView` 新增 `m09-shipwright-fee-card` 与 `m09-table-shipwright-paid` 两阶段（中英 × 16:9 / 竖屏，共 8 张），已列入 `tools/collect_unity_p0.py`；合入最新 dev 后待同 SHA Repo rules、Python 工具单测与 Unity ORK P0，截图待查看。
 - 未验证的体验假设。玩家读完告示后是否看得出要去码头找祁雀（白天目标同时写明回姜婶家院门可看账册或出发）；从告示栏到货栈门口的距离是否合适；院门通往账册是否好理解。自动化不能证明这些成立。
 - 下一步。先完成 PR4 候选同 SHA Repo rules、Python 工具单测与 Unity ORK P0；通过后逐张查看新增 8 张截图，核对修船匠报价、已付费床位表、角色遮挡、标题重叠与竖屏可读性。随后再补写 23 人逐行名单、欧林在场与 M07 路线代价账目。
+- 核对（2026-12-16）。PR #2566 已合入。遗留②欧林在场与“你又替谁答应了什么？”已接（b90a846a，`M09BerthTableHost` 传 `showOpeningExchange`，只在沈砾同行时播）；⑤第二则预兆已接（c2232435、aaf82bec，第一次到床位表时先显示，读过后不再显示）。①③⑦仍待办。本次只核对提交与代码，没有重看截图。
 
 ## M09-HANQIAO-001 · 韩峤民用航次未校验有效盖印身份登记（2026-12-12）
 
