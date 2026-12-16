@@ -55,6 +55,9 @@ namespace Rpg.Runtime
         private int _claimedCount;
         private int _claimableCount;
         private int _totalBountyCount;
+        private string _displayedActiveMapNameZh = string.Empty;
+        private int _displayedRemainingSaltSilver;
+        private int _displayedSaltSilverBalance;
         private string _feedbackKey = "map.bounty.board.intro";
         private int _feedbackClaimedCount;
         private int _feedbackClaimedSilver;
@@ -204,7 +207,7 @@ namespace Rpg.Runtime
             {
                 _modalRect.sizeDelta = ResolveNarrowPortraitModalSize(viewportAspect);
                 SetAnchors(_headerText.rectTransform, new Vector2(0.04f, 0.905f), new Vector2(0.96f, 0.975f));
-                _headerText.fontSize = 44;
+                UpdateHeaderFit();
 
                 SetAnchors(_activeMapTabButton.GetComponent<RectTransform>(), new Vector2(0.04f, 0.845f), new Vector2(0.49f, 0.895f));
                 SetAnchors(_allRegionsTabButton.GetComponent<RectTransform>(), new Vector2(0.51f, 0.845f), new Vector2(0.96f, 0.895f));
@@ -238,7 +241,7 @@ namespace Rpg.Runtime
             {
                 _modalRect.sizeDelta = LegacyModalSize;
                 SetAnchors(_headerText.rectTransform, new Vector2(0.04f, 0.89f), new Vector2(0.96f, 0.96f));
-                _headerText.fontSize = 20;
+                UpdateHeaderFit();
 
                 SetAnchors(_activeMapTabButton.GetComponent<RectTransform>(), new Vector2(0.04f, 0.80f), new Vector2(0.49f, 0.88f));
                 SetAnchors(_allRegionsTabButton.GetComponent<RectTransform>(), new Vector2(0.51f, 0.80f), new Vector2(0.96f, 0.88f));
@@ -395,9 +398,9 @@ namespace Rpg.Runtime
                 }
             }
 
-            _headerText.text = string.Format(RpgUiLocalization.Get("map.bounty.board.header", RpgUiLocalization.Chinese),
-                activeMapNameZh, _claimedCount, _totalBountyCount, _claimableCount,
-                _activeMapSummary.RemainingSaltSilver, bountySvc.SaltSilverBalance);
+            _displayedActiveMapNameZh = activeMapNameZh;
+            _displayedRemainingSaltSilver = _activeMapSummary.RemainingSaltSilver;
+            _displayedSaltSilverBalance = bountySvc.SaltSilverBalance;
 
             UpdateTabHighlight();
             _claimButton.interactable = _claimableCount > 0;
@@ -491,6 +494,7 @@ namespace Rpg.Runtime
             // Keep authored bounty titles and descriptions intact. Updating
             // controls and the last settlement message must not rebuild rows,
             // refresh the displayed quote or perform another settlement.
+            RefreshLocalizedHeader();
             RefreshLocalizedFeedback();
             if (_activeMapTabLabel != null)
             {
@@ -513,6 +517,36 @@ namespace Rpg.Runtime
             {
                 _closeButtonLabel.text = RpgUiLocalization.Get("map.bounty.board.close");
             }
+        }
+
+        private void RefreshLocalizedHeader()
+        {
+            if (_headerText == null)
+            {
+                return;
+            }
+
+            UpdateHeaderFit();
+            if (string.IsNullOrEmpty(_displayedActiveMapNameZh))
+            {
+                return;
+            }
+
+            _headerText.text = string.Format(
+                RpgUiLocalization.Get("map.bounty.board.header"),
+                _displayedActiveMapNameZh,
+                _claimedCount,
+                _totalBountyCount,
+                _claimableCount,
+                _displayedRemainingSaltSilver,
+                _displayedSaltSilverBalance);
+        }
+
+        private void UpdateHeaderFit()
+        {
+            // Keep the wider English heading inside two portrait lines without vertical clipping.
+            _headerText.fontSize = !_isNarrowPortraitLayout ? 20
+                : RpgUiLocalization.Language == RpgUiLocalization.English ? 36 : 44;
         }
 
         private void SetFeedback(string key, int claimedCount = 0, int claimedSilver = 0)
