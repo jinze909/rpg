@@ -36,7 +36,8 @@ namespace Rpg.Tests.Editor
                     boot.Driver.Facade.BountyAndSupply.AddSaltSilver(30);
                     Assert.IsTrue(router.OpenModal(RpgMapModalKind.WorldAtlas));
                     Assert.IsTrue(router.AtlasPanel.TryClickCampRest());
-                    Assert.That(router.AtlasPanel.StatusBannerText, Does.Contain("已存档"));
+                    Assert.That(router.AtlasPanel.StatusBannerText, Does.Contain(
+                        RpgUiLocalization.Get("map.atlas.panel.rest_saved").Replace("{0}", string.Empty)));
                     int restedDay = boot.Driver.Facade.Atmosphere.DayCount;
                     float restedTime = boot.Driver.Facade.Atmosphere.TimeOfDayMinutes;
                     int restedBalance = boot.Driver.Facade.BountyAndSupply.SaltSilverBalance;
