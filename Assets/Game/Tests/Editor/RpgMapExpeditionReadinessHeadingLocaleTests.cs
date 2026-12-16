@@ -86,5 +86,70 @@ namespace Rpg.Tests.Editor
                 Object.DestroyImmediate(root);
             }
         }
+
+        [Test]
+        public void ReadinessFeedbackAndBuyButtonFollowLiveLocaleWithoutRebuildingRows()
+        {
+            string previousLanguage = RpgUiLocalization.Language;
+            var root = new GameObject("MapExpeditionReadinessFeedbackLocaleRoot");
+            try
+            {
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                using (var boot = new RpgMapSceneBootstrapper(
+                    initialMapId: RpgWorldMapId.EchoWell,
+                    overrideTileSlices: new Sprite[] { null }))
+                using (var panel = new RpgMapExpeditionReadinessHudPanel(root.transform, boot))
+                {
+                    var facade = boot.Driver.Facade;
+                    facade.BountyAndSupply.AddSaltSilver(300);
+                    string snapshot = boot.ExportSaveJson();
+                    Assert.IsTrue(panel.Show(5f));
+                    panel.ApplyLayoutForViewportAspect(320f / 568f);
+
+                    var canvas = root.transform.Find("MapExpeditionReadinessHudPanel").GetComponent<Canvas>();
+                    var modal = canvas.transform.Find("ReadinessModalBox");
+                    var feedback = modal.Find("FeedbackLabel").GetComponent<Text>();
+                    var buyLabel = modal.Find("BuyRecommendedSuppliesButton").GetComponentInChildren<Text>(true);
+                    var rows = modal.Find("ReadinessRows");
+
+                    Transform firstRow = rows.GetChild(0);
+                    Assert.AreEqual("出发前核对疗伤、照明、战术信号与修桥整备状态。", panel.FeedbackText);
+                    Assert.AreEqual("一键补购欠缺补给", buyLabel.text);
+
+                    RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                    Canvas.ForceUpdateCanvases();
+                    Assert.AreEqual("Before setting out, check healing, light, tactical signals and bridge-repair readiness.", panel.FeedbackText);
+                    Assert.AreEqual("Buy missing supplies", buyLabel.text);
+                    Assert.AreSame(firstRow, rows.GetChild(0));
+                    Assert.LessOrEqual(feedback.preferredHeight, feedback.rectTransform.rect.height + 1f, feedback.text);
+
+                    // Stale save feedback switches live EN <-> ZH without rebuilding rows.
+                    Assert.IsTrue(boot.TryImportSaveJson(snapshot, out string error), error);
+                    Assert.IsFalse(panel.TryClickBuyRecommended());
+                    Transform staleRow = rows.GetChild(0);
+                    Assert.AreEqual("The save has changed. Check the new checklist before buying.", panel.FeedbackText);
+
+                    RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                    Assert.AreEqual("存档已变化，请核对新的整备单后再补购。", panel.FeedbackText);
+                    Assert.AreSame(staleRow, rows.GetChild(0));
+
+                    // Purchase confirmation feedback switches live ZH <-> EN without rebuilding rows.
+                    int expectedBought = panel.LastReport.RecommendedSupplyIds.Count;
+                    Assert.Greater(expectedBought, 0);
+                    Assert.IsTrue(panel.TryClickBuyRecommended());
+                    Transform boughtRow = rows.GetChild(0);
+                    Assert.AreEqual($"已补购 {expectedBought} 项推荐补给，整备状态已更新。", panel.FeedbackText);
+
+                    RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                    Assert.AreEqual($"Bought {expectedBought} recommended supplies; readiness updated.", panel.FeedbackText);
+                    Assert.AreSame(boughtRow, rows.GetChild(0));
+                }
+            }
+            finally
+            {
+                RpgUiLocalization.SetLanguage(previousLanguage);
+                Object.DestroyImmediate(root);
+            }
+        }
     }
 }
