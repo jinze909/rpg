@@ -396,6 +396,126 @@ namespace Rpg.Tests.Editor
             }
         }
 
+        private static void RecordM12(Func<string, int> read, Action<string, int> write, bool shenCame)
+        {
+            Assert.That(M12BridgeTruthFacts.TryRecord(new M12BridgeTruthRecord(
+                false, false, M12LuConfrontationReply.YouTookTheirRoad, shenCame,
+                shenCame ? M12StatementFlags.AllWithShenLi : M12StatementFlags.RequiredBase,
+                false, false, M12TruthDisclosure.WillingKnowersLedger,
+                M12JiangShenPresence.InPerson, true), read, write), Is.True);
+        }
+
+        [Test]
+        public void BoatyardBriefingNeedsTheBellTowerTalkAndNeverClaimsTheSixPreparations()
+        {
+            var facts = new Dictionary<string, int>();
+            SeedThroughM09(facts);
+            Func<string, int> read = Reader(facts);
+            Action<string, int> write = (key, value) => facts[key] = value;
+            WriteM03Camp(write, M03LuConfession.NotAsked, M03SecrecyAnswer.NotTriggered);
+            RecordM10AndM11(read, write, true);
+            Assert.That(M13DockEveArrival.TryBegin(read, out _), Is.False,
+                "Without the bell-tower talk there is no briefing at the boatyard.");
+            RecordM12(read, write, true);
+            var before = new Dictionary<string, int>(facts);
+            Assert.That(M13DockEveArrival.TryBegin(read, out var visit), Is.True);
+            using (visit)
+            {
+                Assert.That(visit.FleetBriefingReady, Is.False, "Offering the boatyard is not sitting down there.");
+                Assert.That(visit.CanDepartNow, Is.False);
+                Assert.That(visit.TryGatherAtBoatyard(), Is.True);
+                Assert.That(visit.FleetBriefingReady, Is.True);
+                Assert.That(visit.CanDepartNow, Is.True);
+                Assert.That(visit.SafetyPrepComplete, Is.False,
+                    "Nothing in the save proves the six preparations, so the scene never claims them.");
+                Assert.That(visit.TryGatherAtBoatyard(), Is.False, "A late callback cannot reopen this visit.");
+                Assert.That(facts, Is.EquivalentTo(before), "Calling the crew never writes or repairs a save.");
+
+                write(M05LandingFacts.ArrivalSequenceKey, read(M05LandingFacts.ArrivalSequenceKey) + 1);
+                Assert.That(visit.FleetBriefingReady, Is.False);
+                Assert.That(visit.CanDepartNow, Is.False);
+            }
+        }
+
+        [Test]
+        public void ContinueAfterTheBellTowerCallsTheCrewThenDepartsByDayWithShen() =>
+            CheckContinueToBoatyard(true);
+
+        [Test]
+        public void ContinueAfterTheBellTowerCallsTheCrewThenDepartsByDayWithoutShen() =>
+            CheckContinueToBoatyard(false);
+
+        private static void CheckContinueToBoatyard(bool shenCame)
+        {
+            var root = new GameObject("M13 boatyard briefing");
+            var facts = new Dictionary<string, int>();
+            SeedThroughM09(facts);
+            Func<string, int> read = Reader(facts);
+            Action<string, int> write = (key, value) => facts[key] = value;
+            WriteM03Camp(write, M03LuConfession.NotAsked, M03SecrecyAnswer.NotTriggered);
+            RecordM10AndM11(read, write, shenCame);
+            RecordM12(read, write, shenCame);
+            var before = new Dictionary<string, int>(facts);
+            string previousLanguage = RpgUiLocalization.Language;
+            M06MineCampSceneHost resumed = null;
+            try
+            {
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                Assert.That(M06MineCampSceneHost.TryCreateResume(root.transform,
+                    ReturnStoryResumePoint.CampaignEntry, read, write, () => { }, out resumed), Is.True);
+                Assert.That(resumed.ActiveBellTowerCard, Is.Null, "M12 is already saved.");
+                var card = resumed.ActiveDockEveCard;
+                Assert.That(card, Is.Not.Null, "After the bell tower the story goes on to the boatyard, not to the ledger.");
+                Assert.That(card.Heading.text, Does.Contain("出发前夜"));
+                Assert.That(card.Body.text, Does.Contain("船坞"));
+                Assert.That(resumed.ActiveCampaignEntry.TryOpenNextMainStoryStage(), Is.False,
+                    "A saved bell-tower talk is not yet a briefing at the boatyard.");
+                Assert.That(resumed.ActiveCampaignEntry.CommandHub.FinaleHub.ActiveM13Host, Is.Null);
+
+                string suffix = shenCame ? "with-shen" : "alone";
+                foreach (var locale in new[] { RpgUiLocalization.English, RpgUiLocalization.Chinese })
+                {
+                    RpgUiLocalization.SetLanguage(locale);
+                    card.LayoutForViewportAspect(320f / 800f);
+                    RpgFrameCapture.CaptureOverlayCanvasAt(card.Canvas,
+                        $"m13-boatyard-card-{suffix}-portrait-{(locale == RpgUiLocalization.Chinese ? "zh" : "en")}",
+                        320, 800);
+                }
+                Assert.That(card.Choice(0).IsInteractable(), Is.True);
+                card.Choice(0).onClick.Invoke();
+                Assert.That(resumed.ActiveDockEveCard, Is.Null);
+                var m13 = resumed.ActiveCampaignEntry.CommandHub.FinaleHub.ActiveM13Host;
+                var view = m13?.ActiveView;
+                Assert.That(view, Is.Not.Null, "Calling the crew opens the M13 departure table.");
+                Assert.That(view.Companions.ShenLiPresent, Is.EqualTo(shenCame),
+                    "Only a saved bell-tower record with Shen Li puts her at the crate.");
+                Assert.That(view.Pager.FullText.Contains("工具袋"), Is.EqualTo(shenCame));
+                Assert.That(m13.Session.SafetyPreparationComplete, Is.False);
+                Assert.That(facts, Is.EquivalentTo(before), "Sitting down records nothing until the route is chosen.");
+                view.LayoutForViewportAspect(320f / 800f);
+                RpgFrameCapture.CaptureOverlayCanvasAt(view.Panel.GetComponentInParent<Canvas>(),
+                    $"m13-boatyard-table-{suffix}-portrait-zh", 320, 800);
+
+                view.Pager.FinishAll();
+                Assert.That(view.RouteBButton.IsInteractable(), Is.False,
+                    "Without the six preparations or an explicit risk consent the bell-tower night stays locked.");
+                Assert.That(view.RouteCButton.IsInteractable(), Is.False);
+                Assert.That(view.RouteAButton.IsInteractable(), Is.True, "The daytime square is always open.");
+                view.RouteAButton.onClick.Invoke();
+                Assert.That(M13DepartureRiskFacts.TryReadDeparture(read, out M13DepartureRecord? saved), Is.True);
+                Assert.That(saved.HasValue, Is.True, "Choosing the square saves the departure.");
+                Assert.That(saved.Value.Route, Is.EqualTo(M13ApproachRoute.RouteASupervisedCivilian));
+                Assert.That(saved.Value.SafetyPreparationComplete, Is.False);
+                Assert.That(saved.Value.ExplicitHighRiskConsent, Is.False);
+            }
+            finally
+            {
+                resumed?.Dispose();
+                RpgUiLocalization.SetLanguage(previousLanguage);
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
         [Test]
         public void UnprovenOrMissingSceneContextCannotOpenAnyFinaleStage()
         {

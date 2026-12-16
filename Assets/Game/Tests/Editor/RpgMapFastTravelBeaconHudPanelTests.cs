@@ -181,7 +181,7 @@ namespace Rpg.Tests.Editor
                     Assert.IsTrue(panel.TryClickWarp(marker));
                     Assert.IsTrue(panel.IsNarrowPortraitLayout);
                     Assert.AreEqual(new Vector2Int(1700, 1260), host.CurrentTile);
-                    Assert.That(panel.StatusText, Does.Contain("已传送至"));
+                    Assert.That(panel.StatusText, Does.Contain((RpgUiLocalization.Language == RpgUiLocalization.Chinese ? "已传送至" : "Warped to")));
                     Canvas.ForceUpdateCanvases();
                     Assert.GreaterOrEqual(status.rectTransform.rect.height + 1f, status.preferredHeight);
 
@@ -434,7 +434,7 @@ namespace Rpg.Tests.Editor
                     canvas.enabled = true;
                     Assert.IsTrue(panel.TryClickWarp(marker));
                     Assert.AreEqual(new Vector2Int(1700, 1260), host.CurrentTile);
-                    Assert.That(panel.StatusText, Does.Contain("已传送至"));
+                    Assert.That(panel.StatusText, Does.Contain((RpgUiLocalization.Language == RpgUiLocalization.Chinese ? "已传送至" : "Warped to")));
                     ExecuteEvents.Execute(close.gameObject, pointer, ExecuteEvents.pointerClickHandler);
                     Assert.IsFalse(panel.IsVisible, "The active beacon panel must have a clickable close action.");
                 }
@@ -559,10 +559,10 @@ namespace Rpg.Tests.Editor
                     Assert.That(restored.GetComponentInChildren<Text>().text, Is.EqualTo("Warp now"));
                     Assert.IsTrue(panel.TryClickWarp("rsh.salt-market"));
                     Assert.AreEqual(new Vector2Int(1700, 1260), host.CurrentTile);
-                    Assert.IsTrue(panel.StatusText.Contains("已传送至"));
-                    string receipt = panel.StatusText;
+                    Assert.IsTrue(panel.StatusText.Contains((RpgUiLocalization.Language == RpgUiLocalization.Chinese ? "已传送至" : "Warped to")));
                     RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
-                    Assert.That(panel.StatusText, Is.EqualTo(receipt), "Locale changes must not replace the current region's warp receipt.");
+                    Assert.That(panel.StatusText, Does.Contain("已传送至").And.Contain("1700,1260"),
+                        "Locale changes must localize the current region's warp receipt live without clearing it.");
                 }
             }
             finally
@@ -665,7 +665,7 @@ namespace Rpg.Tests.Editor
                     Assert.IsTrue(button.IsInteractable());
                     Assert.IsTrue(panel.TryClickWarp(marker));
                     Assert.AreEqual(new Vector2Int(1700, 1260), host.CurrentTile);
-                    Assert.IsTrue(panel.StatusText.Contains("已传送至"));
+                    Assert.IsTrue(panel.StatusText.Contains((RpgUiLocalization.Language == RpgUiLocalization.Chinese ? "已传送至" : "Warped to")));
                 }
             }
             finally
@@ -701,7 +701,7 @@ namespace Rpg.Tests.Editor
                     Assert.AreEqual(start, facade.Session.Host.PlayerPosition);
                     Assert.AreEqual(minutes, facade.Atmosphere.TimeOfDayMinutes);
                     Assert.AreEqual(day, facade.Atmosphere.DayCount);
-                    Assert.That(panel.StatusText, Does.Contain("当前不可用"));
+                    Assert.That(panel.StatusText, Is.EqualTo(RpgUiLocalization.Get("map.fast_travel.panel.status.unavailable")));
                     Assert.IsFalse(panel.TryClickWarp(marker));
 
                     Assert.IsTrue(boot.SwitchMap(RpgWorldMapId.RedSaltHarbor));
@@ -709,7 +709,7 @@ namespace Rpg.Tests.Editor
                     panel.Refresh();
                     Assert.IsTrue(panel.TryClickWarp(marker));
                     Assert.AreEqual(new Vector2Int(1700, 1260), facade.Session.Host.CurrentTile);
-                    Assert.That(panel.StatusText, Does.Contain("已传送至"));
+                    Assert.That(panel.StatusText, Does.Contain((RpgUiLocalization.Language == RpgUiLocalization.Chinese ? "已传送至" : "Warped to")));
                     string receipt = panel.StatusText;
                     panel.Refresh();
                     Assert.AreEqual(receipt, panel.StatusText, "The receipt remains useful in the same region.");
@@ -765,7 +765,7 @@ namespace Rpg.Tests.Editor
                     Assert.IsTrue(button.IsInteractable());
                     Assert.IsTrue(panel.TryClickWarp(marker));
                     Assert.AreEqual(new Vector2Int(1700, 1260), host.CurrentTile);
-                    Assert.IsTrue(panel.StatusText.Contains("已传送至"));
+                    Assert.IsTrue(panel.StatusText.Contains((RpgUiLocalization.Language == RpgUiLocalization.Chinese ? "已传送至" : "Warped to")));
                 }
             }
             finally
@@ -822,7 +822,7 @@ namespace Rpg.Tests.Editor
 
                     Assert.IsTrue(panel.TryClickWarp("rsh.salt-market"));
                     Assert.AreEqual(new Vector2Int(1700, 1260), boot.Driver.Facade.Session.Host.CurrentTile);
-                    Assert.IsTrue(panel.StatusText.Contains("已传送至"));
+                    Assert.IsTrue(panel.StatusText.Contains((RpgUiLocalization.Language == RpgUiLocalization.Chinese ? "已传送至" : "Warped to")));
 
                     Assert.IsTrue(panel.Hide());
                     Assert.IsFalse(panel.IsVisible);

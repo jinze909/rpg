@@ -71,5 +71,76 @@ namespace Rpg.Tests.Editor
                 Object.DestroyImmediate(root);
             }
         }
+
+        [Test]
+        public void SaveSlotStatusBannersLocalizeLiveWithoutRebuildingRows()
+        {
+            string previousLanguage = RpgUiLocalization.Language;
+            var root = new GameObject("MapSaveSlotStatusLocaleRoot");
+            try
+            {
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                var storage = new RpgMapInMemorySaveSlotStorage();
+                var manager = new RpgMapSaveSlotManager(storage);
+                using (var boot = new RpgMapSceneBootstrapper(
+                    initialMapId: RpgWorldMapId.EchoWell,
+                    overrideTileSlices: new Sprite[] { null }))
+                using (var panel = new RpgMapSaveSlotHudPanel(root.transform, boot, manager))
+                {
+                    Assert.IsTrue(panel.Show());
+                    var rows = root.transform.Find("MapSaveSlotHudPanel/SaveSlotModalBox/SaveSlotRows");
+                    boot.Driver.Facade.BountyAndSupply.AddSaltSilver(35);
+
+                    Assert.IsTrue(panel.TryClickSave(RpgMapSaveSlotId.Slot1));
+                    string mapZh = manager.InspectSlot(RpgMapSaveSlotId.Slot1).MapDisplayNameZh;
+                    Assert.AreEqual(
+                        string.Format(RpgUiLocalization.Get("map.save_slot.status.saved"),
+                            RpgMapSaveSlotManager.GetLocalizedSlotDisplayName(RpgMapSaveSlotId.Slot1), mapZh, 35),
+                        panel.StatusText);
+
+                    Transform rowBeforeSwitch = rows.GetChild(0);
+                    RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                    Assert.AreEqual(
+                        string.Format(RpgUiLocalization.Get("map.save_slot.status.saved"),
+                            RpgMapSaveSlotManager.GetLocalizedSlotDisplayName(RpgMapSaveSlotId.Slot1), mapZh, 35),
+                        panel.StatusText);
+                    Assert.AreSame(rowBeforeSwitch, rows.GetChild(0));
+
+                    Assert.IsTrue(panel.TryClickLoad(RpgMapSaveSlotId.Slot1));
+                    Assert.AreEqual(
+                        string.Format(RpgUiLocalization.Get("map.save_slot.status.loaded"),
+                            RpgMapSaveSlotManager.GetLocalizedSlotDisplayName(RpgMapSaveSlotId.Slot1), mapZh, 35),
+                        panel.StatusText);
+
+                    Transform rowBeforeDelete = rows.GetChild(0);
+                    RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                    Assert.AreEqual(
+                        string.Format(RpgUiLocalization.Get("map.save_slot.status.loaded"),
+                            RpgMapSaveSlotManager.GetLocalizedSlotDisplayName(RpgMapSaveSlotId.Slot1), mapZh, 35),
+                        panel.StatusText);
+                    Assert.AreSame(rowBeforeDelete, rows.GetChild(0));
+
+                    Assert.IsTrue(panel.TryClickDelete(RpgMapSaveSlotId.Slot1));
+                    Assert.IsTrue(panel.TryClickConfirmDelete());
+                    Assert.AreEqual(
+                        string.Format(RpgUiLocalization.Get("map.save_slot.status.deleted"),
+                            RpgMapSaveSlotManager.GetLocalizedSlotDisplayName(RpgMapSaveSlotId.Slot1)),
+                        panel.StatusText);
+
+                    Transform rowAfterDelete = rows.GetChild(0);
+                    RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                    Assert.AreEqual(
+                        string.Format(RpgUiLocalization.Get("map.save_slot.status.deleted"),
+                            RpgMapSaveSlotManager.GetLocalizedSlotDisplayName(RpgMapSaveSlotId.Slot1)),
+                        panel.StatusText);
+                    Assert.AreSame(rowAfterDelete, rows.GetChild(0));
+                }
+            }
+            finally
+            {
+                RpgUiLocalization.SetLanguage(previousLanguage);
+                Object.DestroyImmediate(root);
+            }
+        }
     }
 }

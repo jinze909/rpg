@@ -17,8 +17,8 @@ namespace Rpg.Runtime
     {
         public const float NarrowPortraitAspectThreshold = 0.60f;
 
-        // Authored beacon names, routes and status receipts stay in their original language.
-        // Heading and action labels use the current UI locale without rebuilding the rows.
+        // Authored beacon names and route details stay in their original language.
+        // Heading, status banners and action labels use the current UI locale without rebuilding the rows.
         private static string Zh(string key) => RpgUiLocalization.Get(key, RpgUiLocalization.Chinese);
         private const string EncounterBlockedStatusKey = "map.fast_travel.panel.encounter_blocked";
         private static readonly Vector2 LegacyModalSize = new Vector2(940f, 560f);
@@ -51,6 +51,8 @@ namespace Rpg.Runtime
         private RpgWorldMapId? _statusMapId;
         private string _displayedMapNameZh = string.Empty;
         private bool _showsEncounterLock;
+        private string _statusKey;
+        private object[] _statusArgs;
         private string _nearestDiscoveredBeaconId = string.Empty;
         private float _nearestDiscoveredBeaconDistanceTiles;
         private string _nearestUndiscoveredBeaconId = string.Empty;
@@ -158,8 +160,7 @@ namespace Rpg.Runtime
             RefreshHeadingCaption();
             if (_closeButtonText != null)
                 _closeButtonText.text = RpgUiLocalization.Get("map.fast_travel.panel.close");
-            if (_showsEncounterLock)
-                _statusText.text = RpgUiLocalization.Get(EncounterBlockedStatusKey);
+            RefreshStatusCaption();
             foreach (var caption in _actionCaptionKeys)
             {
                 if (caption.Key != null)
@@ -305,7 +306,7 @@ namespace Rpg.Runtime
             // A previous region's warp receipt is not evidence of a warp here.
             if (_statusMapId != mapId)
             {
-                _statusText.text = string.Empty;
+                ClearStatus();
                 _showsEncounterLock = false;
                 _statusMapId = mapId;
             }
@@ -314,11 +315,11 @@ namespace Rpg.Runtime
             bool encounterActive = host.Bridge.IsInDangerEncounter;
             if (encounterActive)
             {
-                _statusText.text = RpgUiLocalization.Get(EncounterBlockedStatusKey);
+                SetLocalizedStatus(EncounterBlockedStatusKey);
             }
             else if (_showsEncounterLock)
             {
-                _statusText.text = string.Empty;
+                ClearStatus();
             }
 
             _showsEncounterLock = encounterActive;
@@ -471,8 +472,8 @@ namespace Rpg.Runtime
 
                 _statusMapId = facade.CurrentMapId;
                 _showsEncounterLock = false;
-                _statusText.text = string.Format(Zh("map.fast_travel.panel.status.warped"), markerTitleZh,
-                                   host.CurrentTile.x, host.CurrentTile.y);
+                SetLocalizedStatus("map.fast_travel.panel.status.warped", markerTitleZh,
+                    host.CurrentTile.x, host.CurrentTile.y);
                 Refresh();
                 return true;
             }
@@ -480,9 +481,35 @@ namespace Rpg.Runtime
             // A stale row tap is an error in the currently open region.
             _statusMapId = facade.CurrentMapId;
             _showsEncounterLock = false;
-            _statusText.text = Zh("map.fast_travel.panel.status.unavailable");
+            SetLocalizedStatus("map.fast_travel.panel.status.unavailable");
             Refresh();
             return false;
+        }
+
+        private void ClearStatus()
+        {
+            _statusKey = null;
+            _statusArgs = null;
+            if (_statusText != null)
+                _statusText.text = string.Empty;
+        }
+
+        private void SetLocalizedStatus(string key, params object[] args)
+        {
+            _statusKey = key;
+            _statusArgs = args;
+            RefreshStatusCaption();
+        }
+
+        private void RefreshStatusCaption()
+        {
+            if (_statusText == null || string.IsNullOrEmpty(_statusKey))
+                return;
+
+            string template = RpgUiLocalization.Get(_statusKey);
+            _statusText.text = _statusArgs != null && _statusArgs.Length > 0
+                ? string.Format(template, _statusArgs)
+                : template;
         }
 
         private Button SpawnRow(

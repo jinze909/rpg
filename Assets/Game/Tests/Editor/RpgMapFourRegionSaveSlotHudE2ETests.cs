@@ -79,7 +79,11 @@ namespace Rpg.Tests.Editor
 
                     RpgMapSaveSlotId slotId = initialSlots[i].SlotId;
                     Assert.IsTrue(panel.TryClickSave(slotId));
-                    StringAssert.Contains("已保存至", panel.StatusText);
+                    Assert.AreEqual(
+                        string.Format(RpgUiLocalization.Get("map.save_slot.status.saved"),
+                            RpgMapSaveSlotManager.GetLocalizedSlotDisplayName(slotId),
+                            boot.Driver.Facade.Session.Host.Layout.Spec.DisplayNameZh, expectedBalances[i]),
+                        panel.StatusText);
                     StringAssert.Contains((i + 1) + "/4", panel.HeaderText);
                     Assert.IsTrue(storage.TryRead(RpgMapSaveSlotManager.GetStorageKey(slotId), out _));
                 }
@@ -89,7 +93,11 @@ namespace Rpg.Tests.Editor
                 {
                     RpgMapSaveSlotId slotId = initialSlots[i].SlotId;
                     Assert.IsTrue(panel.TryClickLoad(slotId));
-                    StringAssert.Contains("已读取", panel.StatusText);
+                    Assert.AreEqual(
+                        string.Format(RpgUiLocalization.Get("map.save_slot.status.loaded"),
+                            RpgMapSaveSlotManager.GetLocalizedSlotDisplayName(slotId),
+                            boot.Driver.Facade.Session.Host.Layout.Spec.DisplayNameZh, expectedBalances[i]),
+                        panel.StatusText);
                     Assert.AreEqual(FourRegions[i], boot.Driver.Facade.CurrentMapId);
                     Assert.AreEqual(expectedBalances[i], boot.Driver.Facade.BountyAndSupply.SaltSilverBalance);
                 }
@@ -232,7 +240,7 @@ namespace Rpg.Tests.Editor
 
                 // Stale Save must be rejected without clobbering external RedSaltHarbor save.
                 Assert.IsFalse(panel.TryClickSave(slot));
-                StringAssert.Contains("档位已更新", panel.StatusText);
+                Assert.AreEqual(RpgUiLocalization.Get("map.save_slot.status.slot_changed"), panel.StatusText);
                 Assert.IsTrue(storage.TryRead(slotKey, out string afterStaleSave));
                 Assert.AreEqual(harborPayload, afterStaleSave);
 
@@ -249,7 +257,7 @@ namespace Rpg.Tests.Editor
 
                 // Stale Load must be rejected without altering live EchoWell state.
                 Assert.IsFalse(panel.TryClickLoad(slot));
-                StringAssert.Contains("档位已更新", panel.StatusText);
+                Assert.AreEqual(RpgUiLocalization.Get("map.save_slot.status.slot_changed"), panel.StatusText);
                 Assert.AreEqual(RpgWorldMapId.EchoWell, boot.Driver.Facade.CurrentMapId);
                 Assert.AreEqual(liveSilver, boot.Driver.Facade.BountyAndSupply.SaltSilverBalance);
 

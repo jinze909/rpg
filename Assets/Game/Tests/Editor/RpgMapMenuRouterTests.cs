@@ -52,7 +52,10 @@ namespace Rpg.Tests.Editor
                     boot.Driver.Facade.BountyAndSupply.AddSaltSilver(20);
                     Assert.IsTrue(router.OpenModal(RpgMapModalKind.SaveSlots));
                     Assert.IsTrue(router.SaveSlotPanel.TryClickLoad(RpgMapSaveSlotId.AutoSave));
-                    Assert.That(router.SaveSlotPanel.StatusText, Does.Contain("已读取"));
+                    Assert.That(router.SaveSlotPanel.StatusText, Is.EqualTo(
+                        string.Format(RpgUiLocalization.Get("map.save_slot.status.loaded"),
+                            RpgMapSaveSlotManager.GetLocalizedSlotDisplayName(RpgMapSaveSlotId.AutoSave),
+                            boot.Driver.Facade.Session.Host.Layout.Spec.DisplayNameZh, restedBalance)));
                     Assert.AreEqual(restedDay, boot.Driver.Facade.Atmosphere.DayCount);
                     Assert.AreEqual(restedTime, boot.Driver.Facade.Atmosphere.TimeOfDayMinutes);
                     Assert.AreEqual(restedBalance, boot.Driver.Facade.BountyAndSupply.SaltSilverBalance);

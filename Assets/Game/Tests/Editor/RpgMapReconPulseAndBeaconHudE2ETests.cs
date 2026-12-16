@@ -72,7 +72,7 @@ namespace Rpg.Tests.Editor
 
                     Assert.IsTrue(beaconPanel.TryClickWarp(targetBeaconId));
                     Assert.AreEqual(targetBeaconId, beaconPanel.NearestDiscoveredBeaconId);
-                    StringAssert.Contains("已传送至", beaconPanel.StatusText);
+                    StringAssert.Contains((RpgUiLocalization.Language == RpgUiLocalization.Chinese ? "已传送至" : "Warped to"), beaconPanel.StatusText);
                     Assert.IsTrue(beaconPanel.Hide());
 
                     // 3. Cross-map switch invalidates stale recon pings and refreshes beacon network for EchoWell.
