@@ -320,13 +320,13 @@ namespace Rpg.Tests.Editor
                             StringAssert.Contains("盐银 40", label.text);
                             int writes = storage.MutationCount;
                             Assert.IsFalse(panel.TryClickDelete(slot));
-                            StringAssert.Contains("档位已更新", panel.StatusText);
+                            Assert.AreEqual(RpgUiLocalization.Get("map.save_slot.status.slot_changed"), panel.StatusText);
                             Assert.AreEqual(writes, storage.MutationCount);
                             Assert.AreEqual(60, manager.InspectSlot(slot).SaltSilverBalance);
 
                             storage.ThrowOnRead = true;
                             Assert.IsFalse(panel.TryClickLoad(slot));
-                            StringAssert.Contains("读取失败", panel.StatusText);
+                            Assert.AreEqual(RpgUiLocalization.Get("map.save_slot.status.slot_unreadable"), panel.StatusText);
                             Assert.IsFalse(panel.TryClickSave(slot));
                             Assert.IsFalse(panel.TryClickDelete(slot));
                             Assert.AreEqual(4, panel.DisplayedSlotRowCount);
@@ -603,14 +603,14 @@ namespace Rpg.Tests.Editor
                     Assert.IsTrue(storage.TryRead(key, out string newer));
                     economy.AddSaltSilver(10);
                     Assert.IsFalse(panel.TryClickConfirmOverwrite());
-                    Assert.That(panel.StatusText, Does.Contain("档位已更新"));
+                    Assert.AreEqual(RpgUiLocalization.Get("map.save_slot.status.slot_changed"), panel.StatusText);
                     Assert.IsTrue(storage.TryRead(key, out unchanged));
                     Assert.AreEqual(newer, unchanged);
 
                     Assert.IsTrue(panel.TryClickSave(slot));
                     confirm.onClick.Invoke();
                     Assert.AreEqual(50, manager.InspectSlot(slot).SaltSilverBalance);
-                    Assert.That(panel.StatusText, Does.Contain("已保存"));
+                    Assert.AreEqual(string.Format(RpgUiLocalization.Get("map.save_slot.status.saved"), RpgMapSaveSlotManager.GetLocalizedSlotDisplayName(slot), manager.InspectSlot(slot).MapDisplayNameZh, 50), panel.StatusText);
                 }
             }
             finally
@@ -654,7 +654,7 @@ namespace Rpg.Tests.Editor
                     Assert.IsFalse(panel.TryClickSave(slot));
                     Assert.IsTrue(storage.TryRead(key, out string unchanged));
                     Assert.AreEqual(replacement, unchanged);
-                    Assert.That(panel.StatusText, Does.Contain("档位已更新"));
+                    Assert.AreEqual(RpgUiLocalization.Get("map.save_slot.status.slot_changed"), panel.StatusText);
 
                     replacement = ExternalReplace();
                     int liveSilver = economy.SaltSilverBalance;
@@ -669,7 +669,7 @@ namespace Rpg.Tests.Editor
                     staleDelete.Invoke();
                     Assert.IsTrue(storage.TryRead(key, out unchanged));
                     Assert.AreEqual(replacement, unchanged);
-                    Assert.That(panel.StatusText, Does.Contain("档位已更新"));
+                    Assert.AreEqual(RpgUiLocalization.Get("map.save_slot.status.slot_changed"), panel.StatusText);
 
                     // First click is only a prompt. An external replacement
                     // between the two buttons still cannot be removed.
@@ -783,7 +783,7 @@ namespace Rpg.Tests.Editor
                     // Save EchoWell state with 110 Salt-Silver to Slot1.
                     boot.Driver.Facade.BountyAndSupply.AddSaltSilver(110);
                     Assert.IsTrue(panel.TryClickSave(RpgMapSaveSlotId.Slot1));
-                    Assert.IsTrue(panel.StatusText.Contains("已保存至"));
+                    Assert.AreEqual(string.Format(RpgUiLocalization.Get("map.save_slot.status.saved"), RpgMapSaveSlotManager.GetLocalizedSlotDisplayName(RpgMapSaveSlotId.Slot1), manager.InspectSlot(RpgMapSaveSlotId.Slot1).MapDisplayNameZh, 110), panel.StatusText);
 
                     // Mutate state: switch to RedSaltHarbor and add more Salt-Silver.
                     Assert.IsTrue(boot.SwitchMap(RpgWorldMapId.RedSaltHarbor));
@@ -794,7 +794,7 @@ namespace Rpg.Tests.Editor
                     Assert.IsTrue(panel.TryClickLoad(RpgMapSaveSlotId.Slot1));
                     Assert.AreEqual(RpgWorldMapId.EchoWell, boot.Driver.Facade.CurrentMapId);
                     Assert.AreEqual(110, boot.Driver.Facade.BountyAndSupply.SaltSilverBalance);
-                    Assert.IsTrue(panel.StatusText.Contains("已读取"));
+                    Assert.AreEqual(string.Format(RpgUiLocalization.Get("map.save_slot.status.loaded"), RpgMapSaveSlotManager.GetLocalizedSlotDisplayName(RpgMapSaveSlotId.Slot1), manager.InspectSlot(RpgMapSaveSlotId.Slot1).MapDisplayNameZh, 110), panel.StatusText);
 
                     // Delete corrupted Slot3 cleanly via UI.
                     Assert.IsTrue(panel.TryClickDelete(RpgMapSaveSlotId.Slot3));
