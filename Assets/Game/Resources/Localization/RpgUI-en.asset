@@ -11450,6 +11450,18 @@ MonoBehaviour:
     m_Localized: "Send the slip into the pass"
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955270197
+    m_Localized: "THE EVE OF SAILING"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270198
+    m_Localized: "The talk at the bell tower is over. Before the run into Huilan Pass, you call everyone willing to come down to the boatyard, so each of them can say to your face what they'll take on and where they draw the line."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270199
+    m_Localized: "Call everyone to the boatyard"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

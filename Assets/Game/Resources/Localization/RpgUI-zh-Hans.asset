@@ -11446,6 +11446,18 @@ MonoBehaviour:
     m_Localized: "把约谈条递进关"
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955270197
+    m_Localized: "出发前夜"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270198
+    m_Localized: "钟楼那边的话谈完了。进回澜关之前，你把愿意同行的人叫到船坞，让每个人当面说清楚自己负责哪一部分，底线在哪里。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270199
+    m_Localized: "把大家叫到船坞"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
