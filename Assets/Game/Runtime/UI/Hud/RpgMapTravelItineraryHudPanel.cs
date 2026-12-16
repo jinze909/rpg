@@ -19,9 +19,6 @@ namespace Rpg.Runtime
     {
         private const float NarrowPortraitAspectThreshold = 0.60f;
         private static readonly Vector2 LegacyModalSize = new Vector2(940f, 560f);
-        // This panel is Chinese-only: its copy reads the zh-Hans Rpg UI table
-        // whatever the current UI language, exactly as the inline copy did.
-        private static string Zh(string key) => RpgUiLocalization.Get(key, RpgUiLocalization.Chinese);
         private const float NarrowPortraitReferenceWidth = 1280f;
         private const float NarrowPortraitModalWidth = 1220f;
         private const float NarrowPortraitMaxModalHeight = 2800f;
@@ -47,6 +44,21 @@ namespace Rpg.Runtime
         private readonly Button _closeButton;
         private readonly Font _font;
         private readonly List<GameObject> _spawnedRows = new List<GameObject>();
+        private readonly List<LegRowBinding> _legRowBindings = new List<LegRowBinding>();
+
+        private readonly struct LegRowBinding
+        {
+            public readonly Text Label;
+            public readonly int LegNumber;
+            public readonly RpgMapItineraryLeg Leg;
+
+            public LegRowBinding(Text label, int legNumber, RpgMapItineraryLeg leg)
+            {
+                Label = label;
+                LegNumber = legNumber;
+                Leg = leg;
+            }
+        }
         private RpgWorldMapId _selectedDestination;
         private RpgMapTravelItinerary _lastItinerary;
         private RpgMapProvisioningPlan _lastProvisioningPlan;
@@ -199,7 +211,28 @@ namespace Rpg.Runtime
                 _autoProvisionButtonLabel.text = CurrentProvisioningCostCaption();
             RefreshHeaderCopy();
             RefreshFeedbackCopy();
+            RefreshLegRowCopy();
         }
+
+        private void RefreshLegRowCopy()
+        {
+            for (int i = 0; i < _legRowBindings.Count; i++)
+            {
+                LegRowBinding binding = _legRowBindings[i];
+                if (binding.Label != null)
+                {
+                    binding.Label.text = FormatLegRowCopy(binding.LegNumber, binding.Leg);
+                }
+            }
+        }
+
+        private static string FormatLegRowCopy(int legNumber, RpgMapItineraryLeg leg) =>
+            string.Format(RpgUiLocalization.Get("map.itinerary.panel.leg"),
+                legNumber,
+                leg.Route.RouteNameZh,
+                leg.Route.TravelMinutesInGame,
+                leg.DestinationRiskLabelZh) + "\n" +
+            leg.Route.FlavorNoteZh;
 
         private void SetLocalizedFeedback(string key)
         {
@@ -542,14 +575,13 @@ namespace Rpg.Runtime
             for (int i = 0; i < _lastItinerary.Legs.Count; i++)
             {
                 RpgMapItineraryLeg leg = _lastItinerary.Legs[i];
-                string line = string.Format(Zh("map.itinerary.panel.leg"), i + 1, leg.Route.RouteNameZh,
-                                  leg.Route.TravelMinutesInGame, leg.DestinationRiskLabelZh) + "\n" +
-                              leg.Route.FlavorNoteZh;
+                string line = FormatLegRowCopy(i + 1, leg);
                 Color rowColor = leg.DestinationRiskLevel == RpgMapTravelRiskLevel.Hazardous
                     ? new Color(0.32f, 0.14f, 0.16f, 0.92f)
                     : new Color(0.13f, 0.15f, 0.21f, 0.90f);
 
-                SpawnInfoRow("LegRow_" + i + "_" + leg.Route.RouteId, i, rowHeight, spacing, line, rowColor);
+                Text rowLabel = SpawnInfoRow("LegRow_" + i + "_" + leg.Route.RouteId, i, rowHeight, spacing, line, rowColor);
+                _legRowBindings.Add(new LegRowBinding(rowLabel, i + 1, leg));
             }
 
             if (IsVisible)
@@ -832,7 +864,7 @@ namespace Rpg.Runtime
             }
         }
 
-        private void SpawnInfoRow(
+        private Text SpawnInfoRow(
             string name,
             int index,
             float height,
@@ -859,6 +891,7 @@ namespace Rpg.Runtime
             text.text = label;
 
             _spawnedRows.Add(rowGo);
+            return text;
         }
 
         private void ClearRows()
@@ -874,6 +907,7 @@ namespace Rpg.Runtime
             }
 
             _spawnedRows.Clear();
+            _legRowBindings.Clear();
         }
 
         private static GameObject CreateBox(
