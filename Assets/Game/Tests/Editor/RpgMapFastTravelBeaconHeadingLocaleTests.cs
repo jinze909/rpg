@@ -171,7 +171,8 @@ namespace Rpg.Tests.Editor
                         Transform unexploredRow = null;
                         foreach (Transform row in rows)
                         {
-                            if (row != litRow)
+                            Button warpButton = row.Find("WarpButton").GetComponent<Button>();
+                            if (!warpButton.interactable)
                             {
                                 unexploredRow = row;
                                 break;
