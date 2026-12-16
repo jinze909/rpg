@@ -265,7 +265,7 @@ namespace Rpg.Runtime
             {
                 _modalRect.sizeDelta = ResolveNarrowPortraitModalSize(viewportAspect);
                 SetAnchors(_headerText.rectTransform, new Vector2(0.04f, 0.895f), new Vector2(0.96f, 0.975f));
-                _headerText.fontSize = 42;
+                UpdateHeaderFit();
 
                 SetAnchors((RectTransform)_unclearedTabButton.transform, new Vector2(0.04f, 0.835f), new Vector2(0.49f, 0.885f));
                 SetAnchors((RectTransform)_allZonesTabButton.transform, new Vector2(0.51f, 0.835f), new Vector2(0.96f, 0.885f));
@@ -292,7 +292,7 @@ namespace Rpg.Runtime
             {
                 _modalRect.sizeDelta = LegacyModalSize;
                 SetAnchors(_headerText.rectTransform, new Vector2(0.04f, 0.89f), new Vector2(0.96f, 0.96f));
-                _headerText.fontSize = 15;
+                UpdateHeaderFit();
 
                 SetAnchors((RectTransform)_unclearedTabButton.transform, new Vector2(0.04f, 0.80f), new Vector2(0.49f, 0.88f));
                 SetAnchors((RectTransform)_allZonesTabButton.transform, new Vector2(0.51f, 0.80f), new Vector2(0.96f, 0.88f));
@@ -459,13 +459,6 @@ namespace Rpg.Runtime
                 _bootstrapper.Driver.Facade.Session.Host.Layout,
                 read);
 
-            _headerText.text = string.Format(RpgUiLocalization.Get("map.danger.panel.header", RpgUiLocalization.Chinese),
-                _lastBrief.MapDisplayNameZh, _lastBrief.ClearedDangerZones, _lastBrief.TotalDangerZones,
-                _lastBrief.RemainingDangerZones, _lastPayoutSummary.RemainingStandardSilver,
-                _lastPayoutSummary.RemainingLockBreakSilver,
-                _lastFirstClearSummary.RemainingStandardReputation,
-                _lastFirstClearSummary.RemainingLockBreakReputation);
-
             _summaryRibbonImage.color = ResolveRiskColor(_lastBrief.TravelRiskLevel);
 
             UpdateTabHighlight();
@@ -515,8 +508,9 @@ namespace Rpg.Runtime
                 return;
             }
 
-            // Keep authored tactical entries intact. Reformat status from the
+            // Keep authored tactical entries intact. Reformat header and status from the
             // displayed brief, never query live progress or rebuild the rows.
+            RefreshLocalizedHeader();
             RefreshLocalizedStatus();
             if (_unclearedTabText != null)
             {
@@ -549,6 +543,39 @@ namespace Rpg.Runtime
             {
                 _closeButtonText.text = RpgUiLocalization.Get("map.danger.panel.close");
             }
+        }
+
+        private void RefreshLocalizedHeader()
+        {
+            if (_headerText == null || string.IsNullOrEmpty(_lastBrief.MapDisplayNameZh))
+            {
+                return;
+            }
+
+            _headerText.text = string.Format(
+                RpgUiLocalization.Get("map.danger.panel.header"),
+                _lastBrief.MapDisplayNameZh,
+                _lastBrief.ClearedDangerZones,
+                _lastBrief.TotalDangerZones,
+                _lastBrief.RemainingDangerZones,
+                _lastPayoutSummary.RemainingStandardSilver,
+                _lastPayoutSummary.RemainingLockBreakSilver,
+                _lastFirstClearSummary.RemainingStandardReputation,
+                _lastFirstClearSummary.RemainingLockBreakReputation);
+            UpdateHeaderFit();
+        }
+
+        private void UpdateHeaderFit()
+        {
+            if (_headerText == null)
+            {
+                return;
+            }
+
+            bool isEnglish = RpgUiLocalization.Language == RpgUiLocalization.English;
+            _headerText.fontSize = _isNarrowPortraitLayout
+                ? (isEnglish ? 30 : 42)
+                : (isEnglish ? 11 : 15);
         }
 
         private void RefreshLocalizedStatus()

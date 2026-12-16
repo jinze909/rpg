@@ -29,6 +29,8 @@ namespace Rpg.Tests.Editor
 
                     Transform modal = root.transform.Find("MapDangerTacticalBriefHudPanel/DangerBriefModalBox");
                     Assert.IsNotNull(modal);
+                    Text headerLabel = modal.Find("HeaderLabel").GetComponent<Text>();
+                    Assert.IsNotNull(headerLabel);
                     Text unclearedTab = modal.Find("Tab_UnclearedOnly").GetComponentInChildren<Text>(true);
                     Text allZonesTab = modal.Find("Tab_AllZones").GetComponentInChildren<Text>(true);
                     Text levelLabel = modal.Find("CycleThreatLevelButton").GetComponentInChildren<Text>(true);
@@ -68,7 +70,17 @@ namespace Rpg.Tests.Editor
                     {
                         Assert.AreSame(firstRowBefore, rowsContainer.GetChild(0).gameObject);
                     }
-                    Assert.AreEqual(headerBefore, panel.HeaderText);
+                    string expectedHeaderEn = string.Format(
+                        "[Danger zone briefing] {0} (first clears {1}/{2} | {3} left | bounty left {4}/lock-break {5} | standing left {6}/lock-break {7})",
+                        panel.LastBrief.MapDisplayNameZh,
+                        panel.LastBrief.ClearedDangerZones,
+                        panel.LastBrief.TotalDangerZones,
+                        panel.LastBrief.RemainingDangerZones,
+                        panel.LastPayoutSummary.RemainingStandardSilver,
+                        panel.LastPayoutSummary.RemainingLockBreakSilver,
+                        panel.RemainingFirstClearStandardReputation,
+                        panel.RemainingFirstClearLockBreakReputation);
+                    Assert.AreEqual(expectedHeaderEn, panel.HeaderText);
                     var matching = RpgMapDangerZoneTacticalBriefService.FilterEntries(panel.LastBrief,
                         false, 3, RpgMapThreatTier.ElitePatrol);
                     string expectedRibbon = matching.Count > 0
@@ -79,12 +91,21 @@ namespace Rpg.Tests.Editor
                     AssertControlsReadableAtAspect(
                         panel, 320f / 568f,
                         unclearedTab, allZonesTab, levelLabel, tierLabel, refreshLabel, closeLabel);
+                    Assert.IsFalse(headerLabel.resizeTextForBestFit, headerLabel.name);
+                    Assert.AreEqual(30, headerLabel.fontSize);
+                    Assert.LessOrEqual(headerLabel.preferredHeight, headerLabel.rectTransform.rect.height + 1f, headerLabel.text);
+
                     AssertControlsReadableAtAspect(
                         panel, 16f / 9f,
                         unclearedTab, allZonesTab, levelLabel, tierLabel, refreshLabel, closeLabel);
+                    Assert.IsFalse(headerLabel.resizeTextForBestFit, headerLabel.name);
+                    Assert.AreEqual(11, headerLabel.fontSize);
+                    Assert.LessOrEqual(headerLabel.preferredHeight, headerLabel.rectTransform.rect.height + 1f, headerLabel.text);
 
                     RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
 
+                    Assert.AreEqual(headerBefore, panel.HeaderText);
+                    Assert.AreEqual(15, headerLabel.fontSize);
                     Assert.AreEqual("未清剿目标", unclearedTab.text);
                     Assert.AreEqual("全境危险区", allZonesTab.text);
                     Assert.AreEqual("最低威胁：3", levelLabel.text);
@@ -92,6 +113,10 @@ namespace Rpg.Tests.Editor
                     Assert.AreEqual("刷新战备简报", refreshLabel.text);
                     Assert.AreEqual("关闭简报", closeLabel.text);
                     Assert.AreEqual(ribbonBefore, panel.SummaryRibbonText);
+                    panel.ApplyLayoutForViewportAspect(320f / 568f);
+                    Canvas.ForceUpdateCanvases();
+                    Assert.AreEqual(42, headerLabel.fontSize);
+                    Assert.LessOrEqual(headerLabel.preferredHeight, headerLabel.rectTransform.rect.height + 1f, headerLabel.text);
                     Assert.AreEqual(RpgMapDangerBriefFilter.AllZones, panel.ActiveFilter);
                     Assert.AreEqual(3, panel.MinEffectiveThreatLevel);
                     Assert.AreEqual(RpgMapThreatTier.ElitePatrol, panel.TierFilter);
