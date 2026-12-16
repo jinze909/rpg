@@ -207,9 +207,7 @@ namespace Rpg.Runtime
                 RpgUiLocalization.Get("map.itinerary.panel.button.depart");
             _closeButton.GetComponentInChildren<Text>(true).text =
                 RpgUiLocalization.Get("map.itinerary.panel.button.close");
-            // Use the quote already displayed, not a newly computed price.
-            if (_autoProvisionButtonLabel != null && _autoProvisionButton.interactable)
-                _autoProvisionButtonLabel.text = CurrentProvisioningCostCaption();
+            RefreshAutoProvisionButtonCopy();
             RefreshHeaderCopy();
             RefreshSummaryBannerCopy();
             RefreshFeedbackCopy();
@@ -259,6 +257,40 @@ namespace Rpg.Runtime
             }
 
             _feedbackText.text = RpgUiLocalization.Get(_feedbackKey);
+        }
+
+        private void RefreshAutoProvisionButtonCopy()
+        {
+            UpdateAutoProvisionButtonFit();
+            if (_autoProvisionButtonLabel == null)
+            {
+                return;
+            }
+
+            if (_autoProvisionButton.interactable)
+            {
+                // Use the quote already displayed, not a newly computed price.
+                _autoProvisionButtonLabel.text = CurrentProvisioningCostCaption();
+            }
+            else if (_hasDisplayedItinerary)
+            {
+                _autoProvisionButtonLabel.text =
+                    RpgMapCampProvisioningService.FormatPlanBreakdownLocalized(_lastProvisioningPlan);
+            }
+        }
+
+        private void UpdateAutoProvisionButtonFit()
+        {
+            if (_autoProvisionButtonLabel == null)
+            {
+                return;
+            }
+
+            bool englishBreakdown = !_autoProvisionButton.interactable &&
+                RpgUiLocalization.Language == RpgUiLocalization.English;
+            _autoProvisionButtonLabel.fontSize = _isNarrowPortraitLayout
+                ? (englishBreakdown ? 36 : 44)
+                : (englishBreakdown ? 11 : 16);
         }
 
         private void RefreshHeaderCopy()
@@ -474,6 +506,7 @@ namespace Rpg.Runtime
                 SetRectAnchors(_rowsRect, new Vector2(0.04f, 0.190f), new Vector2(0.96f, 0.615f));
 
                 SetButtonLayout(_autoProvisionButton, new Vector2(0.04f, 0.105f), new Vector2(0.96f, 0.175f), 44);
+                UpdateAutoProvisionButtonFit();
                 SetButtonLayout(_departFirstLegButton, new Vector2(0.04f, 0.025f), new Vector2(0.49f, 0.095f), 44);
                 SetButtonLayout(_closeButton, new Vector2(0.51f, 0.025f), new Vector2(0.96f, 0.095f), 44);
             }
@@ -505,6 +538,7 @@ namespace Rpg.Runtime
                 SetRectAnchors(_rowsRect, new Vector2(0.04f, 0.16f), new Vector2(0.96f, 0.60f));
 
                 SetButtonLayout(_autoProvisionButton, new Vector2(0.04f, 0.05f), new Vector2(0.38f, 0.13f), 16);
+                UpdateAutoProvisionButtonFit();
                 SetButtonLayout(_departFirstLegButton, new Vector2(0.40f, 0.05f), new Vector2(0.72f, 0.13f), 16);
                 SetButtonLayout(_closeButton, new Vector2(0.74f, 0.05f), new Vector2(0.96f, 0.13f), 16);
             }
@@ -660,12 +694,7 @@ namespace Rpg.Runtime
             bool needsProvisioning = _lastProvisioningPlan.Lines.Count > 0;
             _autoProvisionButton.interactable = needsProvisioning;
             SetButtonColor(_autoProvisionButton, needsProvisioning);
-            if (_autoProvisionButtonLabel != null)
-            {
-                _autoProvisionButtonLabel.text = needsProvisioning
-                    ? CurrentProvisioningCostCaption()
-                    : RpgMapCampProvisioningService.FormatPlanBreakdownZh(_lastProvisioningPlan);
-            }
+            RefreshAutoProvisionButtonCopy();
 
             bool canDepart = _lastItinerary.IsReachable && _lastItinerary.HopCount > 0;
             _departFirstLegButton.interactable = canDepart;
