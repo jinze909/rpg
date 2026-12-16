@@ -48,6 +48,22 @@ namespace Rpg.Tests.Editor
                         int balanceAfterClaim = boot.Driver.Facade.BountyAndSupply.SaltSilverBalance;
                         int claimedAfterClaim = panel.ClaimedCount;
                         Transform firstRow = rowsRect.GetChild(0);
+                        Transform claimedRow = null;
+                        Transform inProgressRow = null;
+                        foreach (Transform row in rowsRect)
+                        {
+                            string text = row.Find("Label").GetComponent<Text>().text;
+                            if (claimedRow == null && text.StartsWith("[已领取] "))
+                                claimedRow = row;
+                            else if (inProgressRow == null && text.StartsWith("[进行中] "))
+                                inProgressRow = row;
+                        }
+                        Assert.IsNotNull(claimedRow);
+                        Assert.IsNotNull(inProgressRow);
+                        Text claimedRowLabel = claimedRow.Find("Label").GetComponent<Text>();
+                        Text inProgressRowLabel = inProgressRow.Find("Label").GetComponent<Text>();
+                        StringAssert.Contains("｜奖：盐银 +", claimedRowLabel.text);
+                        StringAssert.Contains("｜奖：盐银 +", inProgressRowLabel.text);
 
                         string zhSummary = panel.SummaryText;
                         string zhStatus = panel.StatusText;
@@ -75,6 +91,12 @@ namespace Rpg.Tests.Editor
                         Assert.LessOrEqual(summary.preferredHeight, summary.rectTransform.rect.height + 1f);
                         Assert.LessOrEqual(status.preferredHeight, status.rectTransform.rect.height + 1f);
                         Assert.AreSame(firstRow, rowsRect.GetChild(0));
+                        Assert.AreSame(claimedRow, rowsRect.Find(claimedRow.name));
+                        Assert.AreSame(inProgressRow, rowsRect.Find(inProgressRow.name));
+                        StringAssert.StartsWith("[Claimed] ", claimedRowLabel.text);
+                        StringAssert.Contains(" | Reward: salt silver +", claimedRowLabel.text);
+                        StringAssert.StartsWith("[In progress] ", inProgressRowLabel.text);
+                        StringAssert.Contains(" | Reward: salt silver +", inProgressRowLabel.text);
                         Assert.AreEqual(balanceAfterClaim, boot.Driver.Facade.BountyAndSupply.SaltSilverBalance);
                         Assert.AreEqual(claimedAfterClaim, panel.ClaimedCount);
                         RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "map-milestones-summary-status-320x568-en", 320, 568);
@@ -86,6 +108,10 @@ namespace Rpg.Tests.Editor
                         Assert.AreEqual(36, summary.fontSize);
                         Assert.AreEqual(34, status.fontSize);
                         Assert.AreSame(firstRow, rowsRect.GetChild(0));
+                        Assert.AreSame(claimedRow, rowsRect.Find(claimedRow.name));
+                        Assert.AreSame(inProgressRow, rowsRect.Find(inProgressRow.name));
+                        StringAssert.StartsWith("[已领取] ", claimedRowLabel.text);
+                        StringAssert.StartsWith("[进行中] ", inProgressRowLabel.text);
 
                         panel.ApplyLayoutForViewportAspect(16f / 9f);
                         RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
