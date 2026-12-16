@@ -195,10 +195,14 @@ namespace Rpg.Tests.Editor
                 Assert.That(entrance.IsTitleMenuVisible, Is.True);
                 Assert.That(entrance.LastAutosaveDecision, Is.EqualTo(ReturnStoryAutosaveDecision.NoResumePoint));
                 Assert.That(ReturnStoryResume.Evaluate(), Is.EqualTo(ReturnStoryResumePoint.None));
+                // TITLE-CONTINUE-001 ②: confirming Start over rewrote the AUTO
+                // slot without the old run, so nothing is offered after a restart.
                 ReturnStorySavedFile offered = entrance.ContinueFile;
                 Assert.That(offered.Slot, Is.EqualTo(oldRun.Slot));
-                Assert.That(offered.SaveTimestamp, Is.EqualTo(oldRun.SaveTimestamp),
-                    "Only the intact old file is offered; the quit wrote no mixed save.");
+                Assert.That(offered.StartsOver, Is.True, "The old run's file was replaced by Start over.");
+                Assert.That(offered.CanContinue, Is.False);
+                Assert.That(entrance.OfferedResumePoint, Is.EqualTo(ReturnStoryResumePoint.None));
+                Assert.That(entrance.ContinueButton == null, Is.True);
             }
             finally
             {
