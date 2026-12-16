@@ -63,6 +63,9 @@ namespace Rpg.Runtime
         private M14StraitArrival strait;
         private RpgStoryChoiceCardView straitCard;
         private int? straitOfferArrival;
+        private M15HomecomingArrival homecoming;
+        private RpgStoryChoiceCardView homecomingCard;
+        private int? homecomingOfferArrival;
         private bool campaignLedgerShown;
         private bool campHiddenForVoyage;
         private float layoutAspect;
@@ -97,6 +100,9 @@ namespace Rpg.Runtime
         public RpgStoryChoiceCardView ActiveStraitCard =>
             straitCard != null && !straitCard.IsDisposed ? straitCard : null;
         public M14StraitArrival ActiveStraitArrival => strait;
+        public RpgStoryChoiceCardView ActiveHomecomingCard =>
+            homecomingCard != null && !homecomingCard.IsDisposed ? homecomingCard : null;
+        public M15HomecomingArrival ActiveHomecomingArrival => homecoming;
         public M08NightTownCardView ActiveShipwrightFeeCard =>
             shipwrightFeeCard != null && !shipwrightFeeCard.IsDisposed ? shipwrightFeeCard : null;
         public bool IsDisposed =>
@@ -235,7 +241,8 @@ namespace Rpg.Runtime
                  resumed.ActiveHuilanFerryCard != null ||
                  resumed.ActiveBellTowerCard != null ||
                  resumed.ActiveDockEveCard != null ||
-                 resumed.ActiveStraitCard != null);
+                 resumed.ActiveStraitCard != null ||
+                 resumed.ActiveHomecomingCard != null);
             if (!opened)
             {
                 resumed.Dispose();
@@ -416,6 +423,8 @@ namespace Rpg.Runtime
                 ReadCivilianCounts = () => strait != null ? strait.CivilianCounts : default,
                 M14YiLeiPresentWithAuthority = () => strait?.YiLeiPresentWithAuthority == true,
                 M14LuJunPresentAtPass = () => strait?.LuJunPresentAtPass == true,
+                // M15 opens only once the fleet is home at Linchao.
+                CeremonyReady = () => homecoming?.CeremonyReady == true,
                 CarriesM02BattleReport = () =>
                     M02BridgeEvidenceFacts.TryRead(getInt, out M02BridgeEvidence evidence) &&
                     (evidence & M02BridgeEvidence.WarReportDraft) != 0
@@ -705,6 +714,72 @@ namespace Rpg.Runtime
             AdvanceCampaignEntry();
         }
 
+        // After the M14 passage the fleet comes home to Linchao; only then
+        // does the anniversary at the stele open.
+        private bool BeginHomecomingIfDue()
+        {
+            if (disposed || parent == null || nightTown != null || jingwan != null ||
+                huilanArrival != null || bellTower != null || dockEve != null || strait != null ||
+                homecoming != null || campaignEntry == null || campaignEntry.HasAnyActivePanel ||
+                campaignEntry.MidgameHub.EvaluateNextRequiredStage() != ReturnMidgameStage.ReadyForActThree ||
+                campaignEntry.CommandHub.FinaleHub.EvaluateNextStage() != ReturnFinaleStage.M15FinalRollCall)
+                return false;
+
+            int arrival = getInt(M05LandingFacts.ArrivalSequenceKey);
+            if (homecomingOfferArrival == arrival || !M15HomecomingArrival.TryBegin(getInt, out var visit))
+                return false;
+
+            homecoming = visit;
+            homecomingOfferArrival = arrival;
+            try
+            {
+                homecomingCard = new RpgStoryChoiceCardView(parent, "m15.homecoming.heading",
+                    "m15.homecoming.body", true,
+                    ("m15.homecoming.go", () => ComeAshore(visit)));
+                RpgInputAdapter.SetUiContext();
+                return true;
+            }
+            catch (Exception error)
+            {
+                ReleaseHomecoming();
+                Debug.LogWarning("M15 homecoming unavailable: " + error);
+                return false;
+            }
+        }
+
+        private void ComeAshore(M15HomecomingArrival visit)
+        {
+            if (disposed || campaignEntry == null || campaignEntry.HasAnyActivePanel ||
+                ActiveHomecomingCard == null || !ReferenceEquals(homecoming, visit))
+                return;
+
+            if (!visit.TryComeAshore())
+            {
+                ReleaseHomecoming();
+                AdvanceCampaignEntry();
+                return;
+            }
+
+            homecomingCard.Dispose();
+            homecomingCard = null;
+            if (campaignEntry.TryOpenNextMainStoryStage() &&
+                campaignEntry.CommandHub.FinaleHub.ActiveM15Host?.ActiveView != null)
+            {
+                RpgInputAdapter.SetUiContext();
+                return;
+            }
+            ReleaseHomecoming();
+            AdvanceCampaignEntry();
+        }
+
+        private void ReleaseHomecoming()
+        {
+            homecomingCard?.Dispose();
+            homecomingCard = null;
+            homecoming?.Dispose();
+            homecoming = null;
+        }
+
         private void ReleaseStrait()
         {
             straitCard?.Dispose();
@@ -977,7 +1052,8 @@ namespace Rpg.Runtime
             if (campaignEntry.TryOpenOptionalM09NightCrossing())
                 return;
             if (BeginJingwanIfDue() || BeginHuilanFerryIfDue() || BeginBellTowerIfDue() ||
-                BeginDockEveIfDue() || BeginStraitIfDue())
+                BeginDockEveIfDue() || BeginStraitIfDue() ||
+                BeginHomecomingIfDue())
                 return;
             if (campaignEntry.TryOpenNextMainStoryStage())
                 return;
@@ -1097,12 +1173,30 @@ namespace Rpg.Runtime
                     if (campaignEntry.CommandHub.FinaleHub.ActiveM14Host?.ActiveView != null)
                         campaignEntry.CommandHub.CloseActivePanel();
                 }
+                if (ActiveHomecomingCard != null && homecoming?.IsCurrent == true)
+                {
+                    if (PostMineCampPauseRequested())
+                        OpenPause();
+                    else
+                        SyncPostMineCampAspect();
+                    return;
+                }
+                if (homecoming != null && !homecoming.IsCurrent)
+                {
+                    // A saved roll call still shows its closing page.
+                    var m15 = campaignEntry.CommandHub.FinaleHub.ActiveM15Host;
+                    bool completed = m15?.IsCompleted == true;
+                    ReleaseHomecoming();
+                    if (!completed && m15?.ActiveView != null)
+                        campaignEntry.CommandHub.CloseActivePanel();
+                }
                 if (!campaignEntry.HasAnyActivePanel)
                 {
                     ReleaseHuilanFerry();
                     ReleaseBellTower();
                     ReleaseDockEve();
                     ReleaseStrait();
+                    ReleaseHomecoming();
                     AdvanceCampaignEntry();
                     return;
                 }
@@ -1214,7 +1308,7 @@ namespace Rpg.Runtime
                     (jingwan != null && !jingwan.IsDisposed) ||
                     ActiveShipwrightFeeCard != null || ActiveHuilanFerryCard != null ||
                     ActiveBellTowerCard != null || ActiveDockEveCard != null ||
-                    ActiveStraitCard != null;
+                    ActiveStraitCard != null || ActiveHomecomingCard != null;
                 if (!hasPanel)
                     return false;
             }
@@ -1285,6 +1379,8 @@ namespace Rpg.Runtime
             campaignEntry?.CommandHub?.FinaleHub?.ActiveM13Host?.ActiveView?.LayoutForViewportAspect(aspect);
             ActiveStraitCard?.LayoutForViewportAspect(aspect);
             campaignEntry?.CommandHub?.FinaleHub?.ActiveM14Host?.ActiveView?.LayoutForViewportAspect(aspect);
+            ActiveHomecomingCard?.LayoutForViewportAspect(aspect);
+            campaignEntry?.CommandHub?.FinaleHub?.ActiveM15Host?.ActiveView?.LayoutForViewportAspect(aspect);
         }
 
         private void DisposeMineCampWorld()
@@ -1339,6 +1435,7 @@ namespace Rpg.Runtime
             ReleaseBellTower();
             ReleaseDockEve();
             ReleaseStrait();
+            ReleaseHomecoming();
             campaignEntry?.Dispose();
             campaignEntry = null;
             campaignLedgerShown = false;

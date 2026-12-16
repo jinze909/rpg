@@ -11486,6 +11486,18 @@ MonoBehaviour:
     m_Localized: "The intake window is still lit, and the Tide Road business at the west-end theater isn't settled either. Once the assembly opens, the quay breaks up and neither will be seen to on this visit. Push the door again to go in, or Go On to see to them first."
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955270206
+    m_Localized: "HOME TO LINCHAO"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270207
+    m_Localized: "The fleet clears Huilan and turns back for Linchao. Nobody on deck says much. Everyone watches the coastline come closer."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270208
+    m_Localized: "Go ashore at Linchao"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

@@ -1,0 +1,69 @@
+using System;
+
+namespace Rpg.Runtime
+{
+    // After the M14 passage is saved the fleet still has to come home to
+    // Linchao before the anniversary at the stele can count as the ceremony.
+    // This owns transient scene evidence only: the live save and the M15 host
+    // keep exclusive ownership of campaign and roll-call facts.
+    //
+    // Nothing in the game yet records which returned people consented to
+    // having their names carved, or a name Xiaoqi chose for himself, so the
+    // finale context keeps its defaults (no consented names, Xiaoqi by #72)
+    // instead of inventing either.
+    public sealed class M15HomecomingArrival : IDisposable
+    {
+        private readonly Func<string, int> read;
+        private readonly int arrival;
+        private bool atHarbor;
+        private bool disposed;
+
+        private M15HomecomingArrival(Func<string, int> read, int arrival)
+        {
+            this.read = read;
+            this.arrival = arrival;
+        }
+
+        public static bool TryBegin(Func<string, int> read, out M15HomecomingArrival visit)
+        {
+            visit = null;
+            if (read == null)
+                return false;
+            int arrival = read(M05LandingFacts.ArrivalSequenceKey);
+            if (arrival < 0 || !Ready(read) || read(M05LandingFacts.ArrivalSequenceKey) != arrival)
+                return false;
+            visit = new M15HomecomingArrival(read, arrival);
+            return true;
+        }
+
+        // A confirmed M14 passage (only an established passage reads back)
+        // and a clean slate from M15 on.
+        private static bool Ready(Func<string, int> read) =>
+            M14FinalPassageFacts.TryRead(read, out M14FinalPassageRecord? passage) &&
+            passage.HasValue &&
+            !M15FinalRollCallFacts.HasAnyPersistedFacts(read) &&
+            !M15FinalRollCallFacts.HasOrphanedDownstreamFacts(read);
+
+        private bool SameSetup() =>
+            !disposed && read(M05LandingFacts.ArrivalSequenceKey) == arrival && Ready(read);
+
+        public bool IsCurrent => SameSetup();
+        /// <summary>The fleet is home and the player walked up to the stele.</summary>
+        public bool CeremonyReady => atHarbor && SameSetup();
+
+        // Invoke only from the card's action, after the player came ashore.
+        public bool TryComeAshore()
+        {
+            if (atHarbor || !SameSetup())
+                return false;
+            atHarbor = true;
+            return true;
+        }
+
+        public void Dispose()
+        {
+            atHarbor = false;
+            disposed = true;
+        }
+    }
+}

@@ -11482,6 +11482,18 @@ MonoBehaviour:
     m_Localized: "接纳处的窗口还亮着，西头剧院《潮路》的事也还没了结。会盟一开，码头就散了，这两件这一趟都办不成了。再推一次门就进大厅；先去办就按“继续”。"
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955270206
+    m_Localized: "回临潮"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270207
+    m_Localized: "船队出了回澜关，往临潮开回去。甲板上没什么人说话，大家都看着前面的海岸线一点一点近了。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270208
+    m_Localized: "在临潮上岸"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
