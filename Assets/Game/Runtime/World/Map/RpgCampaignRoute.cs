@@ -54,6 +54,8 @@ namespace Rpg.Runtime
         }
 
         public RpgCampaignMapHud Hud { get; }
+        /// <summary>The dusk wash and lamps, or null on a daytime place.</summary>
+        internal RpgCampaignEvening Evening { get; private set; }
         /// <summary>Interact away from a stop leaves the road (the ledger can
         /// send the player out again). A road that cannot be walked again
         /// leaves only through its Return button.</summary>
@@ -109,6 +111,9 @@ namespace Rpg.Runtime
                     if (figure.Shown != null) comings.Add((actor, figure.Shown));
                 }
                 SyncFigures();
+                if (this.place.Evening.HasValue)
+                    Evening = new RpgCampaignEvening(chunks.RootObject.transform, width, height,
+                        this.place.Evening.Value, this.place.Lamps);
                 Hud = new RpgCampaignMapHud(parent, world.transform, walker, Leave, this.place, returnCopyPrefix);
             }
             catch
@@ -274,6 +279,8 @@ namespace Rpg.Runtime
             figures.Clear();
             comings.Clear();
             decor?.Dispose();
+            Evening?.Dispose();
+            Evening = null;
             chunks?.Dispose();
             RpgUiTheme.SafeDestroyCanvas(world);
         }

@@ -33,6 +33,21 @@ namespace Rpg.Runtime
             public System.Func<bool> Shown { get; }
         }
 
+        /// <summary>A warm glow drawn above the evening wash.</summary>
+        internal readonly struct Lamp
+        {
+            public Lamp(Vector2 position, float radius, Color color)
+            {
+                Position = position;
+                Radius = radius;
+                Color = color;
+            }
+
+            public Vector2 Position { get; }
+            public float Radius { get; }
+            public Color Color { get; }
+        }
+
         public abstract string WorldName { get; }
         public abstract string TilesName { get; }
         public abstract int Width { get; }
@@ -50,12 +65,42 @@ namespace Rpg.Runtime
         public virtual string ReturnKey => "ui.campaign_map.return";
         public virtual string ReturnPromptKey => "ui.campaign_map.return.prompt";
 
-        public static readonly RpgCampaignPlace WhiteReed = new WhiteReedRoad();
+        /// <summary>The dusk wash over the place, or null by day.</summary>
+        public virtual Color? Evening => null;
+        /// <summary>Lamps lit above the wash; only drawn in the evening.</summary>
+        public virtual IReadOnlyList<Lamp> Lamps => System.Array.Empty<Lamp>();
+
+        public static readonly RpgCampaignPlace WhiteReed = new WhiteReedRoad(evening: false);
+        /// <summary>The same road at dusk, the evening after the M02 playbill:
+        /// the troupe's one night, its stage and the road's lanterns lit.</summary>
+        public static readonly RpgCampaignPlace WhiteReedEvening = new WhiteReedRoad(evening: true);
 
         /// <summary>The western road, Linchao to the White Reed ferry and plain.</summary>
         private sealed class WhiteReedRoad : RpgCampaignPlace
         {
             private static readonly Vector2Int Ferry = new Vector2Int(8, 18);
+            // Dusk, close to Linchao's dusk sky (LinchaoSquareWorld.SkyColorAt):
+            // a dim rose-violet wash; lamps in lantern and footlight amber.
+            private static readonly Color DuskWash = new Color(0.30f, 0.16f, 0.24f, 0.42f);
+            private static readonly Color Lantern = new Color(1f, 0.72f, 0.36f, 0.55f);
+            private static readonly Color Footlight = new Color(1f, 0.82f, 0.5f, 0.42f);
+            private readonly bool evening;
+
+            public WhiteReedRoad(bool evening) => this.evening = evening;
+
+            public override Color? Evening => evening ? DuskWash : (Color?)null;
+
+            // The lamps sit at the top of each lantern pole (2.75 tiles tall)
+            // and along the front of the troupe's stage.
+            public override IReadOnlyList<Lamp> Lamps => !evening ? System.Array.Empty<Lamp>() : new[]
+            {
+                new Lamp(new Vector2(24.5f, 25.4f), 1.4f, Lantern),
+                new Lamp(new Vector2(49.5f, 25.4f), 1.4f, Lantern),
+                new Lamp(new Vector2(RpgCampaignRoute.HillPath.x + 2.5f, RpgCampaignRoute.HillPath.y + 2.4f), 1.4f, Lantern),
+                new Lamp(new Vector2(RpgCampaignRoute.StageDoor.x + 1f, RpgCampaignRoute.StageDoor.y + 1.6f), 2.6f, Footlight),
+                new Lamp(new Vector2(RpgCampaignRoute.StageDoor.x - 0.4f, RpgCampaignRoute.StageDoor.y + 2.8f), 0.9f, Lantern),
+                new Lamp(new Vector2(RpgCampaignRoute.StageDoor.x + 2.4f, RpgCampaignRoute.StageDoor.y + 2.8f), 0.9f, Lantern)
+            };
 
             public override string WorldName => "White Reed road";
             public override string TilesName => "West road tiles";
