@@ -187,6 +187,96 @@ namespace Rpg.Tests.Editor
             }
         }
 
+        [Test]
+        public void BountyBoardRowsLocalizeLiveWithoutRebuildingRows()
+        {
+            string previousLanguage = RpgUiLocalization.Language;
+            var root = new GameObject("MapBountyBoardRowsLocale");
+            try
+            {
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                using var boot = new RpgMapSceneBootstrapper(
+                    initialMapId: RpgWorldMapId.EchoWell,
+                    overrideTileSlices: new Sprite[] { null });
+                using var panel = new RpgMapBountyBoardHudPanel(root.transform, boot);
+                UnlockRegionShortcuts(boot, RpgWorldMapId.EchoWell);
+                Assert.IsTrue(panel.Show(RpgMapBountyBoardScope.ActiveMap));
+
+                Transform rows = root.transform.Find("MapBountyBoardHudPanel/BountyBoardModalBox/BountyRows");
+                Assert.AreEqual(3, rows.childCount);
+
+                Transform readyRow = null;
+                Transform inProgressRow = null;
+                foreach (Transform row in rows)
+                {
+                    string text = row.Find("Label").GetComponent<Text>().text;
+                    if (text.StartsWith("[可领取] "))
+                        readyRow = row;
+                    else if (text.StartsWith("[进行中] "))
+                        inProgressRow = row;
+                }
+                Assert.IsNotNull(readyRow);
+                Assert.IsNotNull(inProgressRow);
+
+                Text readyLabel = readyRow.Find("Label").GetComponent<Text>();
+                Text inProgressLabel = inProgressRow.Find("Label").GetComponent<Text>();
+                StringAssert.Contains("赏金：盐银 +", readyLabel.text);
+                StringAssert.Contains("进度：", readyLabel.text);
+
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                Assert.AreSame(readyRow, rows.Find(readyRow.name));
+                Assert.AreSame(inProgressRow, rows.Find(inProgressRow.name));
+                StringAssert.StartsWith("[Ready] ", readyLabel.text);
+                StringAssert.Contains("Reward: Salt-Silver +", readyLabel.text);
+                StringAssert.Contains("Progress:", readyLabel.text);
+                StringAssert.StartsWith("[In progress] ", inProgressLabel.text);
+
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                Assert.AreSame(readyRow, rows.Find(readyRow.name));
+                StringAssert.StartsWith("[可领取] ", readyLabel.text);
+                StringAssert.StartsWith("[进行中] ", inProgressLabel.text);
+
+                Assert.IsTrue(panel.TrySelectScope(RpgMapBountyBoardScope.AllRegions));
+                Assert.AreEqual(12, rows.childCount);
+
+                Transform allReadyRow = null;
+                Transform allOpenRow = null;
+                foreach (Transform row in rows)
+                {
+                    string text = row.Find("Label").GetComponent<Text>().text;
+                    if (text.StartsWith("[可领] "))
+                        allReadyRow = row;
+                    else if (text.StartsWith("[未领] "))
+                        allOpenRow = row;
+                }
+                Assert.IsNotNull(allReadyRow);
+                Assert.IsNotNull(allOpenRow);
+
+                Text allReadyLabel = allReadyRow.Find("Label").GetComponent<Text>();
+                Text allOpenLabel = allOpenRow.Find("Label").GetComponent<Text>();
+                StringAssert.Contains("（目标 ", allReadyLabel.text);
+                StringAssert.Contains("盐银 +", allReadyLabel.text);
+
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                Assert.AreSame(allReadyRow, rows.Find(allReadyRow.name));
+                Assert.AreSame(allOpenRow, rows.Find(allOpenRow.name));
+                StringAssert.StartsWith("[Ready] ", allReadyLabel.text);
+                StringAssert.Contains("(target ", allReadyLabel.text);
+                StringAssert.Contains("Salt-Silver +", allReadyLabel.text);
+                StringAssert.StartsWith("[Open] ", allOpenLabel.text);
+
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                Assert.AreSame(allReadyRow, rows.Find(allReadyRow.name));
+                StringAssert.StartsWith("[可领] ", allReadyLabel.text);
+                StringAssert.StartsWith("[未领] ", allOpenLabel.text);
+            }
+            finally
+            {
+                RpgUiLocalization.SetLanguage(previousLanguage);
+                Object.DestroyImmediate(root);
+            }
+        }
+
         private static void AssertControlsReadableAtAspect(
             RpgMapBountyBoardHudPanel panel,
             float viewportAspect,
