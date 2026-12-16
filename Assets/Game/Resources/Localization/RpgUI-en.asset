@@ -11498,6 +11498,18 @@ MonoBehaviour:
     m_Localized: "Go ashore at Linchao"
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955270209
+    m_Localized: "AFTER THE MEMORIAL"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270210
+    m_Localized: "The roll call broke up and people went home from the stele one by one. The days after that, Linchao went on as usual. You stayed."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270211
+    m_Localized: "Stay in Linchao and take a walk"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
