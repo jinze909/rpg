@@ -134,7 +134,7 @@ namespace Rpg.Tests.Editor
                             var oldOffer = root.transform.Find(path).GetComponent<UnityEngine.UI.Button>().onClick;
                             oldOffer.Invoke();
                             StringAssert.Contains("已退回扣款", panel.FeedbackText);
-                            StringAssert.Contains("盐银余额 40", panel.HeaderText);
+                            StringAssert.Contains(RpgUiLocalization.Language == RpgUiLocalization.Chinese ? "盐银余额 40" : "Salt-Silver 40", panel.HeaderText);
                             Assert.AreEqual(40, boot.Driver.Facade.BountyAndSupply.SaltSilverBalance);
                             Assert.AreEqual(0, boot.Driver.Facade.BountyAndSupply.GetOwnedSupplyCount("flare"));
 
@@ -146,7 +146,7 @@ namespace Rpg.Tests.Editor
                             currentOffer.Invoke();
                             StringAssert.Contains("回退未完成", panel.FeedbackText);
                             StringAssert.Contains("实际扣除盐银 30", panel.FeedbackText);
-                            StringAssert.Contains("盐银余额 10", panel.HeaderText);
+                            StringAssert.Contains(RpgUiLocalization.Language == RpgUiLocalization.Chinese ? "盐银余额 10" : "Salt-Silver 10", panel.HeaderText);
                             Assert.AreEqual(10, boot.Driver.Facade.BountyAndSupply.SaltSilverBalance);
                             Assert.AreEqual(0, boot.Driver.Facade.BountyAndSupply.GetOwnedSupplyCount("flare"));
                             Assert.IsFalse(panel.TryClickBuySupply("flare"));
@@ -273,7 +273,7 @@ namespace Rpg.Tests.Editor
                 Assert.AreEqual(100, boot.Driver.Facade.BountyAndSupply.SaltSilverBalance);
                 Assert.AreEqual(0, boot.Driver.Facade.BountyAndSupply.GetOwnedSupplyCount("flare"));
                 Assert.That(panel.FeedbackText, Does.Contain("报价已更新"));
-                Assert.That(panel.HeaderText, Does.Contain("折扣 30%"));
+                Assert.That(panel.HeaderText, Does.Contain(RpgUiLocalization.Language == RpgUiLocalization.Chinese ? "折扣 30%" : "30% discount"));
                 Assert.IsTrue(panel.TryClickBuySupply("flare"));
                 Assert.AreEqual(79, boot.Driver.Facade.BountyAndSupply.SaltSilverBalance);
                 Assert.AreEqual(1, boot.Driver.Facade.BountyAndSupply.GetOwnedSupplyCount("flare"));
@@ -482,7 +482,7 @@ namespace Rpg.Tests.Editor
                     boot.Driver.Facade.BountyAndSupply.AddSaltSilver(40);
                     Assert.IsTrue(panel.Show(RpgCampMerchantTab.Supplies));
                     Assert.AreEqual(6, panel.DisplayedRowCount);
-                    Assert.IsTrue(panel.HeaderText.Contains("折扣 30%"));
+                    Assert.IsTrue(panel.HeaderText.Contains(RpgUiLocalization.Language == RpgUiLocalization.Chinese ? "折扣 30%" : "30% discount"));
 
                     // Buy flare (base 30 -> discounted 21)
                     Assert.IsTrue(panel.TryClickBuySupply("flare"));
@@ -517,6 +517,70 @@ namespace Rpg.Tests.Editor
             }
             finally
             {
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
+        public void CampMerchantHeadingLocalizesLiveWithoutRebuildingRowsOrQuotes()
+        {
+            var root = new GameObject("CampMerchantHeadingLocaleRoot");
+            string originalLocale = RpgUiLocalization.Language;
+            try
+            {
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                var sharedStore = new System.Collections.Generic.Dictionary<string, int>(System.StringComparer.Ordinal);
+                var haven = new RpgMapCampHavenService(
+                    k => sharedStore.TryGetValue(k, out int v) ? v : 0,
+                    (k, v) => sharedStore[k] = v);
+                haven.Reputation.AddPoints(RpgWorldMapId.EchoWell, 800);
+
+                using (var boot = new RpgMapSceneBootstrapper(
+                    initialMapId: RpgWorldMapId.EchoWell,
+                    overrideTileSlices: new Sprite[] { null }))
+                using (var panel = new RpgMapCampMerchantHudPanel(root.transform, boot, haven))
+                {
+                    boot.Driver.Facade.BountyAndSupply.AddSaltSilver(40);
+                    panel.ApplyLayoutForViewportAspect(320f / 568f);
+                    Assert.IsTrue(panel.Show(RpgCampMerchantTab.Supplies));
+
+                    var modal = root.transform.Find("MapCampMerchantHudPanel/MerchantModalBox");
+                    var header = modal.Find("HeaderLabel").GetComponent<UnityEngine.UI.Text>();
+                    var rows = modal.Find("MerchantRows");
+                    var lastRow = rows.GetChild(rows.childCount - 1);
+                    int rowCount = panel.DisplayedRowCount;
+
+                    void AssertHeaderFits()
+                    {
+                        Canvas.ForceUpdateCanvases();
+                        Assert.LessOrEqual(header.preferredHeight, header.rectTransform.rect.height + 1f, header.text);
+                    }
+
+                    StringAssert.Contains("折扣 30%", panel.HeaderText);
+                    StringAssert.Contains("盐银余额 40", panel.HeaderText);
+                    AssertHeaderFits();
+
+                    RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                    StringAssert.Contains("30% discount", panel.HeaderText);
+                    StringAssert.Contains("Salt-Silver 40", panel.HeaderText);
+                    Assert.AreEqual(rowCount, panel.DisplayedRowCount);
+                    Assert.AreSame(lastRow, rows.GetChild(rows.childCount - 1));
+                    AssertHeaderFits();
+
+                    panel.ApplyLayoutForViewportAspect(960f / 540f);
+                    StringAssert.Contains("30% discount", panel.HeaderText);
+                    StringAssert.Contains("Salt-Silver 40", panel.HeaderText);
+                    AssertHeaderFits();
+
+                    RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                    StringAssert.Contains("折扣 30%", panel.HeaderText);
+                    StringAssert.Contains("盐银余额 40", panel.HeaderText);
+                    AssertHeaderFits();
+                }
+            }
+            finally
+            {
+                RpgUiLocalization.SetLanguage(originalLocale);
                 UnityEngine.Object.DestroyImmediate(root);
             }
         }
