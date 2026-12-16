@@ -52,6 +52,7 @@ namespace Rpg.Runtime
         private RpgMapProvisioningPlan _lastProvisioningPlan;
         private RpgMapProvisioningReceipt _lastProvisioningReceipt;
         private string _displayedOriginNameZh = string.Empty;
+        private string _feedbackKey;
         private float _lastElapsedSeconds;
         private GameObject _focusBeforeOpen;
         private bool _visible;
@@ -137,7 +138,7 @@ namespace Rpg.Runtime
                 new Vector2(0.04f, 0.61f), new Vector2(0.96f, 0.68f),
                 _font, 16, TextAnchor.MiddleLeft,
                 new Color(0.84f, 0.92f, 0.96f, 1f));
-            _feedbackText.text = Zh("map.itinerary.panel.intro");
+            SetLocalizedFeedback("map.itinerary.panel.intro");
 
             var rowsGo = new GameObject("ItineraryLegRows", typeof(RectTransform));
             rowsGo.transform.SetParent(modal.transform, false);
@@ -197,6 +198,32 @@ namespace Rpg.Runtime
             if (_autoProvisionButtonLabel != null && _autoProvisionButton.interactable)
                 _autoProvisionButtonLabel.text = CurrentProvisioningCostCaption();
             RefreshHeaderCopy();
+            RefreshFeedbackCopy();
+        }
+
+        private void SetLocalizedFeedback(string key)
+        {
+            _feedbackKey = key;
+            RefreshFeedbackCopy();
+        }
+
+        private void SetRawFeedback(string text)
+        {
+            _feedbackKey = null;
+            if (_feedbackText != null)
+            {
+                _feedbackText.text = text ?? string.Empty;
+            }
+        }
+
+        private void RefreshFeedbackCopy()
+        {
+            if (_feedbackText == null || string.IsNullOrEmpty(_feedbackKey))
+            {
+                return;
+            }
+
+            _feedbackText.text = RpgUiLocalization.Get(_feedbackKey);
         }
 
         private void RefreshHeaderCopy()
@@ -677,7 +704,7 @@ namespace Rpg.Runtime
             // Replan without purchasing until the player confirms the new origin.
             if (_lastItinerary.OriginMapId != _bootstrapper.Driver.Facade.CurrentMapId)
             {
-                _feedbackText.text = Zh("map.itinerary.panel.feedback.origin_changed_quote");
+                SetLocalizedFeedback("map.itinerary.panel.feedback.origin_changed_quote");
                 Refresh(_lastElapsedSeconds);
                 return;
             }
@@ -686,7 +713,7 @@ namespace Rpg.Runtime
                 _bootstrapper, _selectedDestination, _lastElapsedSeconds, _supplyUseService);
             if (!MatchesProvisioningQuote(_lastProvisioningPlan, livePlan))
             {
-                _feedbackText.text = Zh("map.itinerary.panel.feedback.stock_changed_quote");
+                SetLocalizedFeedback("map.itinerary.panel.feedback.stock_changed_quote");
                 Refresh(_lastElapsedSeconds);
                 return;
             }
@@ -699,7 +726,7 @@ namespace Rpg.Runtime
                 supplyUseService: _supplyUseService,
                 maxBudgetSaltSilver: Math.Min(livePlan.TotalRequiredSaltSilver, livePlan.AvailableSaltSilver));
 
-            _feedbackText.text = _lastProvisioningReceipt.SummaryZh;
+            SetRawFeedback(_lastProvisioningReceipt.SummaryZh);
             if (_lastProvisioningReceipt.TotalSpentSaltSilver > 0)
             {
                 _bootstrapper.StatusHud.SyncFromDriver(_bootstrapper.Driver);
@@ -746,7 +773,7 @@ namespace Rpg.Runtime
             RpgWorldMapId liveOrigin = _bootstrapper.Driver.Facade.CurrentMapId;
             if (_lastItinerary.OriginMapId != liveOrigin || firstLeg.Route.FromMap != liveOrigin)
             {
-                _feedbackText.text = Zh("map.itinerary.panel.feedback.origin_changed_route");
+                SetLocalizedFeedback("map.itinerary.panel.feedback.origin_changed_route");
                 Refresh(_lastElapsedSeconds);
                 return;
             }
@@ -756,11 +783,11 @@ namespace Rpg.Runtime
                 firstLeg.Route.ToMap,
                 out RpgMapRegionTravelResult result))
             {
-                _feedbackText.text = result.ArrivalBannerZh;
+                SetRawFeedback(result.ArrivalBannerZh);
             }
             else
             {
-                _feedbackText.text = Zh("map.itinerary.panel.feedback.cannot_depart");
+                SetLocalizedFeedback("map.itinerary.panel.feedback.cannot_depart");
             }
 
             Refresh(_lastElapsedSeconds);

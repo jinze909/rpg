@@ -14,8 +14,8 @@ namespace Rpg.Runtime
     /// </summary>
     public sealed class RpgMapCartographyReputationHudPanel : IDisposable
     {
-        // Authored standings and district records retain their Chinese copy.
-        // The heading current-region badge and region selector follow the active UI language.
+        // Authored district and milestone records retain their Chinese copy.
+        // The heading current-region badge, standing banner, and region selector follow the active UI language.
         private static string Copy(string key) => RpgUiLocalization.Get(key, RpgUiLocalization.Chinese);
 
         private const float NarrowPortraitAspect = 0.60f;
@@ -48,6 +48,8 @@ namespace Rpg.Runtime
         private RpgWorldMapId _selectedMapId;
         private string _displayedMapNameZh = string.Empty;
         private bool _displayedIsCurrentMap;
+        private bool _hasDisplayedReputation;
+        private RpgRegionalReputationSnapshot _displayedReputation;
         private RpgMapWorldReputationOverview _lastWorldReputationOverview;
         private bool _hasCurrentMapCartographyPreview;
         private RpgMapCartographyProgressPreview _lastCartographyPreview;
@@ -360,14 +362,11 @@ namespace Rpg.Runtime
             bool isCurrentMap = facade.CurrentMapId == _selectedMapId;
             _displayedIsCurrentMap = isCurrentMap;
             _displayedMapNameZh = ResolveMapDisplayNameZh(_selectedMapId);
-            string honorSegment = string.IsNullOrEmpty(rep.HonorTitleZh)
-                ? string.Empty
-                : string.Format(Copy("map.reputation.panel.honor_segment"), rep.HonorTitleZh);
+            _displayedReputation = rep;
+            _hasDisplayedReputation = true;
 
             RefreshHeadingCaption();
-            _reputationText.text = string.Format(Copy("map.reputation.panel.standing"),
-                                       rep.FactionNameZh, rep.RankNameZh, rep.Points, rep.CampSupplyDiscountPercent) +
-                                   honorSegment;
+            RefreshReputationCaption();
 
             UpdateTabHighlight();
 
@@ -571,6 +570,7 @@ namespace Rpg.Runtime
             }
             _tabLabels[specs.Count].text = RpgUiLocalization.Get("map.reputation.panel.highest_tab");
             RefreshHeadingCaption();
+            RefreshReputationCaption();
         }
 
         private void RefreshHeadingCaption()
@@ -582,6 +582,28 @@ namespace Rpg.Runtime
 
             _headerText.text = _displayedMapNameZh +
                 (_displayedIsCurrentMap ? RpgUiLocalization.Get("map.reputation.panel.current_suffix") : string.Empty);
+        }
+
+        private void RefreshReputationCaption()
+        {
+            if (_reputationText == null || !_hasDisplayedReputation)
+            {
+                return;
+            }
+
+            string honorSegment = string.IsNullOrEmpty(_displayedReputation.HonorTitleZh)
+                ? string.Empty
+                : string.Format(
+                    RpgUiLocalization.Get("map.reputation.panel.honor_segment"),
+                    _displayedReputation.HonorTitleZh);
+
+            _reputationText.text = string.Format(
+                    RpgUiLocalization.Get("map.reputation.panel.standing"),
+                    _displayedReputation.FactionNameZh,
+                    _displayedReputation.RankNameZh,
+                    _displayedReputation.Points,
+                    _displayedReputation.CampSupplyDiscountPercent) +
+                honorSegment;
         }
 
         // Use recognizable region names, not the long atlas descriptions that wrap
