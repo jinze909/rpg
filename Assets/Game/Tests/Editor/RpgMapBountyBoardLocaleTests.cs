@@ -27,6 +27,7 @@ namespace Rpg.Tests.Editor
 
                     Transform modal = root.transform.Find("MapBountyBoardHudPanel/BountyBoardModalBox");
                     Assert.IsNotNull(modal);
+                    Text headerLabel = modal.Find("HeaderLabel").GetComponent<Text>();
                     Text activeTabLabel = modal.Find("Tab_ActiveMap").GetComponentInChildren<Text>(true);
                     Text allRegionsTabLabel = modal.Find("Tab_AllRegions").GetComponentInChildren<Text>(true);
                     Text claimLabel = modal.Find("ClaimEligibleBountiesButton").GetComponentInChildren<Text>(true);
@@ -54,20 +55,33 @@ namespace Rpg.Tests.Editor
                     Assert.AreEqual(RpgMapBountyBoardScope.AllRegions, panel.ActiveScope);
                     Assert.AreEqual(12, panel.DisplayedRowCount);
                     Assert.AreSame(firstRowBefore, rowsContainer.GetChild(0).gameObject);
-                    Assert.AreEqual(headerBefore, panel.HeaderText);
+                    string expectedHeaderEn = string.Format(
+                        RpgUiLocalization.Get("map.bounty.board.header", RpgUiLocalization.English),
+                        boot.Driver.Facade.Session.Host.Layout.Spec.DisplayNameZh,
+                        panel.ClaimedCount,
+                        panel.TotalBountyCount,
+                        panel.ClaimableCount,
+                        panel.RemainingSaltSilver,
+                        boot.Driver.Facade.BountyAndSupply.SaltSilverBalance);
+                    Assert.AreEqual(expectedHeaderEn, panel.HeaderText);
                     Assert.AreEqual("After surveying districts, recovering supplies or opening shortcuts, settle your Salt-Silver bounties here in one go.", panel.FeedbackText);
 
-                    AssertControlsReadableAtAspect(panel, 320f / 568f, activeTabLabel, allRegionsTabLabel, claimLabel, closeLabel);
-                    AssertControlsReadableAtAspect(panel, 16f / 9f, activeTabLabel, allRegionsTabLabel, claimLabel, closeLabel);
+                    AssertControlsReadableAtAspect(panel, 320f / 568f, headerLabel, activeTabLabel, allRegionsTabLabel, claimLabel, closeLabel);
+                    Assert.AreEqual(36, headerLabel.fontSize);
+                    AssertControlsReadableAtAspect(panel, 16f / 9f, headerLabel, activeTabLabel, allRegionsTabLabel, claimLabel, closeLabel);
+                    Assert.AreEqual(20, headerLabel.fontSize);
 
                     RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
 
+                    Assert.AreEqual(headerBefore, panel.HeaderText);
                     Assert.AreEqual("本境悬赏（3）", activeTabLabel.text);
                     Assert.AreEqual("四境总榜（12）", allRegionsTabLabel.text);
                     Assert.AreEqual("领取本境已达标悬赏（+" + claimableSilver + " 盐银）", claimLabel.text);
                     Assert.AreEqual("关闭悬赏榜", closeLabel.text);
                     Assert.AreEqual(feedbackBefore, panel.FeedbackText);
                     Assert.AreEqual(RpgMapBountyBoardScope.AllRegions, panel.ActiveScope);
+                    AssertControlsReadableAtAspect(panel, 320f / 568f, headerLabel, activeTabLabel, allRegionsTabLabel, claimLabel, closeLabel);
+                    Assert.AreEqual(44, headerLabel.fontSize);
 
                     panel.Dispose();
                     Assert.DoesNotThrow(() => RpgUiLocalization.SetLanguage(RpgUiLocalization.English));
