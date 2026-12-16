@@ -17,9 +17,8 @@ namespace Rpg.Runtime
     {
         public const float NarrowPortraitAspectThreshold = 0.60f;
 
-        // Authored beacon names and route details stay in their original language.
-        // Heading, status banners and action labels use the current UI locale without rebuilding the rows.
-        private static string Zh(string key) => RpgUiLocalization.Get(key, RpgUiLocalization.Chinese);
+        // Authored beacon names stay in their original language.
+        // Heading, status banners, row labels/details and action labels use the current UI locale without rebuilding the rows.
         private const string EncounterBlockedStatusKey = "map.fast_travel.panel.encounter_blocked";
         private static readonly Vector2 LegacyModalSize = new Vector2(940f, 560f);
         private const float NarrowPortraitReferenceWidth = 1280f;
@@ -47,6 +46,36 @@ namespace Rpg.Runtime
         private readonly Dictionary<string, Button> _warpButtons =
             new Dictionary<string, Button>(StringComparer.Ordinal);
         private readonly Dictionary<Text, string> _actionCaptionKeys = new Dictionary<Text, string>();
+        private readonly List<BeaconRowBinding> _rowBindings = new List<BeaconRowBinding>();
+
+        private readonly struct BeaconRowBinding
+        {
+            public readonly Text Label;
+            public readonly Text Details;
+            public readonly string TitleZh;
+            public readonly bool Unlocked;
+            public readonly Vector2Int Tile;
+            public readonly int DistanceTiles;
+            public readonly bool CrossesDangerZone;
+
+            public BeaconRowBinding(
+                Text label,
+                Text details,
+                string titleZh,
+                bool unlocked,
+                Vector2Int tile,
+                int distanceTiles,
+                bool crossesDangerZone)
+            {
+                Label = label;
+                Details = details;
+                TitleZh = titleZh;
+                Unlocked = unlocked;
+                Tile = tile;
+                DistanceTiles = distanceTiles;
+                CrossesDangerZone = crossesDangerZone;
+            }
+        }
         private RpgMapBeaconNetworkSummary _lastNetworkSummary;
         private RpgWorldMapId? _statusMapId;
         private string _displayedMapNameZh = string.Empty;
@@ -161,12 +190,37 @@ namespace Rpg.Runtime
             if (_closeButtonText != null)
                 _closeButtonText.text = RpgUiLocalization.Get("map.fast_travel.panel.close");
             RefreshStatusCaption();
+            RefreshRowCopy();
             foreach (var caption in _actionCaptionKeys)
             {
                 if (caption.Key != null)
                     caption.Key.text = RpgUiLocalization.Get(caption.Value);
             }
         }
+
+        private void RefreshRowCopy()
+        {
+            for (int i = 0; i < _rowBindings.Count; i++)
+            {
+                BeaconRowBinding binding = _rowBindings[i];
+                if (binding.Label != null)
+                    binding.Label.text = FormatRowLabel(binding.Unlocked, binding.TitleZh);
+                if (binding.Details != null)
+                    binding.Details.text = FormatRowDetails(binding.Tile, binding.DistanceTiles, binding.CrossesDangerZone);
+            }
+        }
+
+        private static string FormatRowLabel(bool unlocked, string titleZh) =>
+            string.Format(
+                RpgUiLocalization.Get(unlocked ? "map.fast_travel.panel.row.lit" : "map.fast_travel.panel.row.unexplored"),
+                titleZh);
+
+        private static string FormatRowDetails(Vector2Int tile, int distanceTiles, bool crossesDangerZone) =>
+            string.Format(
+                RpgUiLocalization.Get(crossesDangerZone
+                    ? "map.fast_travel.panel.row.details_danger"
+                    : "map.fast_travel.panel.row.details"),
+                tile.x, tile.y, distanceTiles);
 
         public void ApplyLayoutForViewportAspect(float viewportAspect)
         {
@@ -377,14 +431,8 @@ namespace Rpg.Runtime
                     tracker: null);
 
                 int distTiles = Mathf.CeilToInt(plan.DirectWalkTiles);
-                string label = string.Format(
-                    Zh(unlocked ? "map.fast_travel.panel.row.lit" : "map.fast_travel.panel.row.unexplored"),
-                    beacon.TitleZh);
-                string details = string.Format(
-                    Zh(plan.CrossesDangerZone
-                        ? "map.fast_travel.panel.row.details_danger"
-                        : "map.fast_travel.panel.row.details"),
-                    beacon.Tile.x, beacon.Tile.y, distTiles);
+                string label = FormatRowLabel(unlocked, beacon.TitleZh);
+                string details = FormatRowDetails(beacon.Tile, distTiles, plan.CrossesDangerZone);
                 string buttonKey = !unlocked ? "map.fast_travel.panel.button.locked"
                     : (encounterActive ? "map.fast_travel.panel.button.in_combat" : "map.fast_travel.panel.button.warp");
 
@@ -398,10 +446,14 @@ namespace Rpg.Runtime
                     details,
                     RpgUiLocalization.Get(buttonKey),
                     unlocked && !encounterActive,
-                    () => HandleWarpClicked(capturedId));
+                    () => HandleWarpClicked(capturedId),
+                    out Text labelText,
+                    out Text detailText);
 
                 _warpButtons[beacon.Id] = btn;
                 _actionCaptionKeys.Add(btn.GetComponentInChildren<Text>(true), buttonKey);
+                _rowBindings.Add(new BeaconRowBinding(
+                    labelText, detailText, beacon.TitleZh, unlocked, beacon.Tile, distTiles, plan.CrossesDangerZone));
             }
             if (selectedBeacon != null && CanReceiveInput())
             {
@@ -521,7 +573,9 @@ namespace Rpg.Runtime
             string details,
             string buttonLabel,
             bool interactable,
-            Action onClick)
+            Action onClick,
+            out Text labelText,
+            out Text detailText)
         {
             var rowGo = new GameObject(name, typeof(RectTransform), typeof(Image));
             rowGo.transform.SetParent(_rowContainer, false);
@@ -539,7 +593,7 @@ namespace Rpg.Runtime
             Vector2 labelMax = _isNarrowPortraitLayout ? new Vector2(0.71f, 0.94f) : new Vector2(0.76f, 0.97f);
             int labelFontSize = _isNarrowPortraitLayout ? 42 : 20;
 
-            Text text = CreateText(
+            labelText = CreateText(
                 rowGo.transform,
                 "Label",
                 labelMin, labelMax,
@@ -547,14 +601,14 @@ namespace Rpg.Runtime
                 Color.white);
             // Unity's CJK line metrics can exceed a half-row even when the glyph ink fits.
             // Keep each line visible; the row anchors still separate their centers.
-            text.verticalOverflow = VerticalWrapMode.Overflow;
-            text.text = label;
+            labelText.verticalOverflow = VerticalWrapMode.Overflow;
+            labelText.text = label;
 
             Vector2 detailMin = _isNarrowPortraitLayout ? new Vector2(0.025f, 0.08f) : new Vector2(0.02f, 0.05f);
             Vector2 detailMax = _isNarrowPortraitLayout ? new Vector2(0.71f, 0.48f) : new Vector2(0.76f, 0.47f);
             int detailFontSize = _isNarrowPortraitLayout ? 36 : 16;
 
-            Text detailText = CreateText(
+            detailText = CreateText(
                 rowGo.transform,
                 "RouteDetails",
                 detailMin, detailMax,
@@ -708,6 +762,7 @@ namespace Rpg.Runtime
         {
             _warpButtons.Clear();
             _actionCaptionKeys.Clear();
+            _rowBindings.Clear();
             for (int i = 0; i < _spawnedRows.Count; i++)
             {
                 GameObject row = _spawnedRows[i];
