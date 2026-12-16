@@ -231,6 +231,171 @@ namespace Rpg.Tests.Editor
             }
         }
 
+        private static void RecordM10AndM11(Func<string, int> read, Action<string, int> write, bool shenCame)
+        {
+            Assert.That(M10AssemblyFacts.TryRecord(new M10AssemblyRecord(
+                true, M10RosterAccuracy.VerifiedFirstPass, M10BattleReportSource.CarriedFromM02,
+                M10HanLedgerUse.KeepConfidential, M10SupplyContractStatus.SignedFullCoverage,
+                false, false, true), read, write), Is.True);
+            write(M08FirstWorldNoticeFacts.ShenDivisionKey,
+                (int)(shenCame ? M08ShenDivision.ContinueTogether : M08ShenDivision.SplitPaths));
+            Assert.That(M11ReverseRescueFacts.TryRecord(shenCame
+                ? new M11ReverseRescueRecord(true, M11PassEntryMethod.LandGateNegotiation, true,
+                    M11ThirdSquadConscriptionStance.NotInPass, M11RescueProvider.ShenLiShallowBoat, 3, true,
+                    M11ShenDivisionPact.MutualConsultAndDivision)
+                : new M11ReverseRescueRecord(true, M11PassEntryMethod.LandGateNegotiation, true,
+                    M11ThirdSquadConscriptionStance.NotInPass, M11RescueProvider.FallbackPaidArtisans, 0, false,
+                    M11ShenDivisionPact.NoneShenAbsent), read, write), Is.True);
+        }
+
+        private static void WriteM03Camp(Action<string, int> write,
+            M03LuConfession confession, M03SecrecyAnswer secrecy)
+        {
+            write(M03LuJunFacts.VoyageKey, 0);
+            write(M03LuJunFacts.ConfessionKey, (int)confession + 1);
+            write(M03LuJunFacts.SecrecyKey, (int)secrecy + 1);
+            write(M03LuJunFacts.VoyageKey, (int)M03VoyageChoice.QiQueMerchant + 1);
+        }
+
+        [Test]
+        public void BellTowerSlipWithShenAndAnM03PromiseReadsOnlySavedPresence() =>
+            CheckBellTowerArrival(true, M03LuConfession.EarlyQuestion, M03SecrecyAnswer.PromiseSecrecy);
+
+        [Test]
+        public void BellTowerSlipWithoutShenNeverInventsHerOrAnM03Confession() =>
+            CheckBellTowerArrival(false, M03LuConfession.NotAsked, M03SecrecyAnswer.NotTriggered);
+
+        private static void CheckBellTowerArrival(bool shenCame,
+            M03LuConfession confession, M03SecrecyAnswer secrecy)
+        {
+            var facts = new Dictionary<string, int>();
+            SeedThroughM09(facts);
+            Func<string, int> read = Reader(facts);
+            Action<string, int> write = (key, value) => facts[key] = value;
+            WriteM03Camp(write, confession, secrecy);
+            Assert.That(M12BellTowerArrival.TryBegin(read, out _), Is.False,
+                "A berth table is not a night at Huilan Pass.");
+            RecordM10AndM11(read, write, shenCame);
+            var before = new Dictionary<string, int>(facts);
+            Assert.That(M12BellTowerArrival.TryBegin(read, out var visit), Is.True);
+            using (visit)
+            {
+                Assert.That(visit.ShenLiGuardingBoat, Is.EqualTo(shenCame),
+                    "Only a saved M11 rescue puts Shen Li on the boat outside the pass.");
+                Assert.That(visit.AtBellTowerCamp, Is.False, "Writing the slip is not meeting Lu Jun.");
+                Assert.That(visit.ShenLiAccompanying, Is.False);
+                Assert.That(visit.JiangShenPresence, Is.EqualTo(M12JiangShenPresence.None));
+                Assert.That(visit.YiLeiPresentWithAuthority, Is.False);
+
+                Assert.That(visit.TryEnterBellTower(), Is.True);
+                Assert.That(visit.AtBellTowerCamp, Is.True);
+                Assert.That(visit.ShenLiAccompanying, Is.EqualTo(shenCame));
+                Assert.That(visit.M03PriorConfession, Is.EqualTo(confession != M03LuConfession.NotAsked));
+                Assert.That(visit.M03SecrecyPromised, Is.EqualTo(secrecy == M03SecrecyAnswer.PromiseSecrecy));
+                Assert.That(visit.LinSuPresent, Is.False, "Lin Su speaks only after RC-01.");
+                Assert.That(visit.JiangShenPresence, Is.EqualTo(M12JiangShenPresence.InPerson));
+                Assert.That(visit.YiLeiPresentWithAuthority, Is.True);
+                Assert.That(visit.TryEnterBellTower(), Is.False, "A late callback cannot reopen this visit.");
+                Assert.That(facts, Is.EquivalentTo(before), "Sending the slip never writes or repairs a save.");
+
+                write(M05LandingFacts.ArrivalSequenceKey, read(M05LandingFacts.ArrivalSequenceKey) + 1);
+                Assert.That(visit.AtBellTowerCamp, Is.False);
+                Assert.That(visit.JiangShenPresence, Is.EqualTo(M12JiangShenPresence.None));
+            }
+        }
+
+        [Test]
+        public void ContinueAfterHuilanOffersTheSlipThenLuJunWithShenOnTheBoat() =>
+            CheckContinueToBellTower(true);
+
+        [Test]
+        public void ContinueAfterHuilanOffersTheSlipThenLuJunWithoutShen() =>
+            CheckContinueToBellTower(false);
+
+        private static void CheckContinueToBellTower(bool shenCame)
+        {
+            var root = new GameObject("M12 bell tower slip");
+            var facts = new Dictionary<string, int>();
+            SeedThroughM09(facts);
+            Func<string, int> read = Reader(facts);
+            Action<string, int> write = (key, value) => facts[key] = value;
+            WriteM03Camp(write, M03LuConfession.NotAsked, M03SecrecyAnswer.NotTriggered);
+            RecordM10AndM11(read, write, shenCame);
+            var before = new Dictionary<string, int>(facts);
+            string previousLanguage = RpgUiLocalization.Language;
+            M06MineCampSceneHost resumed = null;
+            try
+            {
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                Assert.That(M06MineCampSceneHost.TryCreateResume(root.transform,
+                    ReturnStoryResumePoint.CampaignEntry, read, write, () => { }, out resumed), Is.True);
+                Assert.That(resumed.ActiveHuilanFerryCard, Is.Null, "M11 is already saved.");
+                var slip = resumed.ActiveBellTowerCard;
+                Assert.That(slip, Is.Not.Null, "After the M11 cove the story goes on to Lu Jun, not to the ledger.");
+                Assert.That(slip.Heading.text, Does.Contain("钟楼"));
+                Assert.That(slip.Body.text, Does.Contain("约谈条"));
+                Assert.That(slip.Body.text.Contains("沈砾"), Is.EqualTo(shenCame));
+                Assert.That(resumed.ActiveCampaignEntry.TryOpenNextMainStoryStage(), Is.False,
+                    "A saved M11 is not yet a meeting at the bell tower.");
+                Assert.That(resumed.ActiveCampaignEntry.CommandHub.FinaleHub.ActiveM12Host, Is.Null);
+
+                string suffix = shenCame ? "with-shen" : "alone";
+                foreach (var locale in new[] { RpgUiLocalization.English, RpgUiLocalization.Chinese })
+                {
+                    RpgUiLocalization.SetLanguage(locale);
+                    slip.LayoutForViewportAspect(320f / 800f);
+                    RpgFrameCapture.CaptureOverlayCanvasAt(slip.Canvas,
+                        $"m12-bell-tower-slip-{suffix}-portrait-{(locale == RpgUiLocalization.Chinese ? "zh" : "en")}",
+                        320, 800);
+                }
+                Assert.That(slip.Choice(0).IsInteractable(), Is.True);
+                slip.Choice(0).onClick.Invoke();
+                Assert.That(resumed.ActiveBellTowerCard, Is.Null);
+                var m12 = resumed.ActiveCampaignEntry.CommandHub.FinaleHub.ActiveM12Host;
+                var view = m12?.ActiveView;
+                Assert.That(view, Is.Not.Null, "The slip opens the bell-tower confrontation.");
+                Assert.That(m12.Session.Phase, Is.EqualTo(M12Phase.BellTowerConfrontation));
+                Assert.That(m12.Session.ShenLiParticipating, Is.EqualTo(shenCame));
+                Assert.That(m12.Session.M03PriorConfession, Is.False);
+                Assert.That(m12.Session.JiangShenPresence, Is.EqualTo(M12JiangShenPresence.InPerson));
+                Assert.That(m12.Session.YiLeiPresentWithAuthority, Is.True);
+                Assert.That(view.YouSaidThatLastTimeButton.gameObject.activeSelf, Is.False,
+                    "Without an M03 question there is no 'you said that last time'.");
+                Assert.That(view.Pager.FullText.Contains("沈砾在外面"), Is.EqualTo(shenCame));
+                Assert.That(facts, Is.EquivalentTo(before), "Meeting Lu Jun records nothing until the choice.");
+                view.LayoutForViewportAspect(320f / 800f);
+                RpgFrameCapture.CaptureOverlayCanvasAt(view.Panel.GetComponentInParent<Canvas>(),
+                    $"m12-bell-tower-confrontation-{suffix}-portrait-zh", 320, 800);
+
+                view.Pager.FinishAll();
+                view.YouTookTheirRoadButton.onClick.Invoke();
+                view.Pager.FinishAll();
+                view.HearJiangShenButton.onClick.Invoke();
+                StringAssert.Contains("姜婶是坐着船来的", view.Pager.FullText);
+                view.Pager.FinishAll();
+                view.HearHanAndYiLeiButton.onClick.Invoke();
+                StringAssert.Contains("伊蕾把一叠空白的册页推到桌子中间", view.Pager.FullText);
+                if (shenCame)
+                {
+                    view.Pager.FinishAll();
+                    view.HearShenLiButton.onClick.Invoke();
+                }
+                view.Pager.FinishAll();
+                view.WillingKnowersButton.onClick.Invoke();
+                Assert.That(M12BridgeTruthFacts.TryRead(read, out M12BridgeTruthRecord? saved), Is.True);
+                Assert.That(saved.HasValue, Is.True, "The willing-knowers register is saved at the bell tower.");
+                Assert.That(saved.Value.ShenLiParticipating, Is.EqualTo(shenCame));
+                Assert.That(saved.Value.JiangShenPresence, Is.EqualTo(M12JiangShenPresence.InPerson));
+                Assert.That(saved.Value.Disclosure, Is.EqualTo(M12TruthDisclosure.WillingKnowersLedger));
+            }
+            finally
+            {
+                resumed?.Dispose();
+                RpgUiLocalization.SetLanguage(previousLanguage);
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
         [Test]
         public void UnprovenOrMissingSceneContextCannotOpenAnyFinaleStage()
         {

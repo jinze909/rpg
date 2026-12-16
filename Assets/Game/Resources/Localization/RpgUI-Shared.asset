@@ -11387,6 +11387,22 @@ MonoBehaviour:
     m_Key: map.weather.badge.rest_clock
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955270181
+    m_Key: m12.bell_tower_slip.heading
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270182
+    m_Key: m12.bell_tower_slip.with_shen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270183
+    m_Key: m12.bell_tower_slip.alone
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270184
+    m_Key: m12.bell_tower_slip.send
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:
