@@ -206,7 +206,7 @@ namespace Rpg.Tests.Editor
                 var ferry = resumed.ActiveHuilanFerryCard;
                 Assert.That(ferry, Is.Not.Null, "The player can travel instead of being sent straight to the ledger.");
                 Assert.That(ferry.Heading.text, Does.Contain("回澜关"));
-                Assert.That(ferry.Body.text, Does.Contain(companionsOnTheShore ? "欧林" : "修船匠"));
+                Assert.That(ferry.Body.text.Replace("\n", ""), Does.Contain(companionsOnTheShore ? "欧林" : "修船匠"));
                 ferry.LayoutForViewportAspect(320f / 800f);
                 Assert.That(ferry.Choice(0).IsInteractable(), Is.True);
                 Assert.That(resumed.ActiveCampaignEntry.TryOpenNextMainStoryStage(), Is.False,
@@ -334,8 +334,8 @@ namespace Rpg.Tests.Editor
                 var slip = resumed.ActiveBellTowerCard;
                 Assert.That(slip, Is.Not.Null, "After the M11 cove the story goes on to Lu Jun, not to the ledger.");
                 Assert.That(slip.Heading.text, Does.Contain("钟楼"));
-                Assert.That(slip.Body.text, Does.Contain("约谈条"));
-                Assert.That(slip.Body.text.Contains("沈砾"), Is.EqualTo(shenCame));
+                Assert.That(slip.Body.text.Replace("\n", ""), Does.Contain("约谈条"));
+                Assert.That(slip.Body.text.Replace("\n", "").Contains("沈砾"), Is.EqualTo(shenCame));
                 Assert.That(resumed.ActiveCampaignEntry.TryOpenNextMainStoryStage(), Is.False,
                     "A saved M11 is not yet a meeting at the bell tower.");
                 Assert.That(resumed.ActiveCampaignEntry.CommandHub.FinaleHub.ActiveM12Host, Is.Null);
@@ -468,7 +468,7 @@ namespace Rpg.Tests.Editor
                 var card = resumed.ActiveDockEveCard;
                 Assert.That(card, Is.Not.Null, "After the bell tower the story goes on to the boatyard, not to the ledger.");
                 Assert.That(card.Heading.text, Does.Contain("出发前夜"));
-                Assert.That(card.Body.text, Does.Contain("船坞"));
+                Assert.That(card.Body.text.Replace("\n", ""), Does.Contain("船坞"));
                 Assert.That(resumed.ActiveCampaignEntry.TryOpenNextMainStoryStage(), Is.False,
                     "A saved bell-tower talk is not yet a briefing at the boatyard.");
                 Assert.That(resumed.ActiveCampaignEntry.CommandHub.FinaleHub.ActiveM13Host, Is.Null);
@@ -514,6 +514,24 @@ namespace Rpg.Tests.Editor
                 resumed?.Dispose();
                 RpgUiLocalization.SetLanguage(previousLanguage);
                 UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        // At 320 px the landing card's Chinese body used to wrap with "。"
+        // at the start of a line.
+        private static void AssertNoClosingPunctuationStartsALine(UnityEngine.UI.Text text)
+        {
+            const string closing = "，。！？、；：）」』”’…";
+            var generator = new TextGenerator();
+            generator.Populate(text.text, text.GetGenerationSettings(text.rectTransform.rect.size));
+            Assert.That(generator.lineCount, Is.GreaterThan(1), "The body should wrap at this width.");
+            for (int i = 1; i < generator.lineCount; i++)
+            {
+                int start = generator.lines[i].startCharIdx;
+                if (start <= 0 || start >= text.text.Length || text.text[start - 1] == '\n')
+                    continue;
+                Assert.That(closing.IndexOf(text.text[start]), Is.LessThan(0),
+                    $"Line {i} starts with '{text.text[start]}': {text.text}");
             }
         }
 
@@ -586,7 +604,7 @@ namespace Rpg.Tests.Editor
                 var card = resumed.ActiveStraitCard;
                 Assert.That(card, Is.Not.Null, "After the departure the story goes on to Huilan.");
                 Assert.That(card.Heading.text, Does.Contain("拔锚"));
-                Assert.That(card.Body.text, Does.Contain("回澜关"));
+                Assert.That(card.Body.text.Replace("\n", ""), Does.Contain("回澜关"));
                 Assert.That(resumed.ActiveCampaignEntry.TryOpenNextMainStoryStage(), Is.False,
                     "A saved departure is not yet standing in the Huilan square.");
                 Assert.That(resumed.ActiveCampaignEntry.CommandHub.FinaleHub.ActiveM14Host, Is.Null);
@@ -599,6 +617,7 @@ namespace Rpg.Tests.Editor
                         $"m14-landing-card-portrait-{(locale == RpgUiLocalization.Chinese ? "zh" : "en")}",
                         320, 800);
                 }
+                AssertNoClosingPunctuationStartsALine(card.Body);
                 Assert.That(card.Choice(0).IsInteractable(), Is.True);
                 card.Choice(0).onClick.Invoke();
                 Assert.That(resumed.ActiveStraitCard, Is.Null);

@@ -587,7 +587,7 @@ namespace Rpg.Tests.Editor
                 card.Choice(0).onClick.Invoke();
                 Assert.That(visit.SaltDelivered, Is.True);
                 Assert.That(card.BodyKey, Is.EqualTo(RC05MountainRoadVisit.LandingCountKey));
-                Assert.That(card.Body.text, Does.Contain("数对了"));
+                Assert.That(card.Body.text.Replace("\n", ""), Does.Contain("数对了"));
                 hud.WorldCamera.Render();
                 RpgFrameCapture.CaptureOverlayCanvasAt(card.Canvas, "campaign-rc05-count-zh", 960, 540);
                 card.Choice(0).onClick.Invoke();

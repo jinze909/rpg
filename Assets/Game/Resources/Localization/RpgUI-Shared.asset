@@ -11471,6 +11471,18 @@ MonoBehaviour:
     m_Key: m14.landing.go
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955270203
+    m_Key: m10.jingwan.hall.intake_open
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270204
+    m_Key: m10.jingwan.hall.theater_open
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270205
+    m_Key: m10.jingwan.hall.both_open
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:
