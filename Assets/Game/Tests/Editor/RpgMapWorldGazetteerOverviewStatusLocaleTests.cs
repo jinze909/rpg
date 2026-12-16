@@ -37,15 +37,16 @@ namespace Rpg.Tests.Editor
 
                         Assert.AreEqual(expectedFastestZh, panel.StatusText);
                         StringAssert.StartsWith("【四境风物总录】", panel.HeaderText);
+                        panel.ApplyLayoutForViewportAspect(320f / 568f);
+                        Canvas.ForceUpdateCanvases();
+                        Assert.LessOrEqual(status.preferredHeight, status.rectTransform.rect.height + 1f, status.text);
+                        RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "map-gazetteer-overview-status-320x568-zh", 320, 568);
+
                         Transform firstRow = rows.GetChild(0);
                         Text firstRowLabel = firstRow.Find("Label").GetComponent<Text>();
                         Text firstRowDetail = firstRow.Find("Detail").GetComponent<Text>();
                         StringAssert.StartsWith("[当前] ", firstRowLabel.text);
                         StringAssert.Contains("｜环境微事件 ", firstRowDetail.text);
-                        panel.ApplyLayoutForViewportAspect(320f / 568f);
-                        Canvas.ForceUpdateCanvases();
-                        Assert.LessOrEqual(status.preferredHeight, status.rectTransform.rect.height + 1f, status.text);
-                        RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "map-gazetteer-overview-status-320x568-zh", 320, 568);
 
                         RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                         Assert.AreEqual(expectedFastestEn, panel.StatusText);
