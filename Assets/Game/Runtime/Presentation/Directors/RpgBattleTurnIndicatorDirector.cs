@@ -44,6 +44,7 @@ namespace Rpg.Runtime
         private BattleTurnPhase _currentPhase = BattleTurnPhase.Hidden;
         private string _currentLabel = string.Empty;
         private bool _usingCustomLabel;
+        private bool _localeSubscribed;
         private string _appliedLanguage = string.Empty;
         private Color _currentAccent = new Color(0.94f, 0.80f, 0.44f, 1f);
         private float _elapsed;
@@ -252,6 +253,7 @@ namespace Rpg.Runtime
 
         public void EnsureVisualsBuilt()
         {
+            SubscribeLocalization();
             if (_canvasRoot != null)
             {
                 return;
@@ -417,6 +419,7 @@ namespace Rpg.Runtime
 
         public void CleanupVisuals()
         {
+            UnsubscribeLocalization();
             _currentPhase = BattleTurnPhase.Hidden;
             _currentLabel = string.Empty;
             _usingCustomLabel = false;
@@ -446,6 +449,47 @@ namespace Rpg.Runtime
                 RpgPresentationMath.DestroySafe(_trimTexture);
                 _trimTexture = null;
             }
+        }
+
+        private void SubscribeLocalization()
+        {
+            if (_localeSubscribed)
+            {
+                return;
+            }
+
+            RpgUiLocalization.Changed += HandleLocaleChanged;
+            _localeSubscribed = true;
+        }
+
+        private void UnsubscribeLocalization()
+        {
+            if (!_localeSubscribed)
+            {
+                return;
+            }
+
+            RpgUiLocalization.Changed -= HandleLocaleChanged;
+            _localeSubscribed = false;
+        }
+
+        private void HandleLocaleChanged()
+        {
+            if (_canvasRoot == null || _labelText == null)
+            {
+                return;
+            }
+
+            _appliedLanguage = RpgUiLocalization.Language;
+            _labelText.font = RpgUiLocalization.ResolveUiTextFont();
+            if (_currentPhase == BattleTurnPhase.Hidden || _usingCustomLabel)
+            {
+                return;
+            }
+
+            ResolvePhaseStyle(_currentPhase, out string defaultLabel, out _);
+            _currentLabel = defaultLabel;
+            _labelText.text = _currentLabel;
         }
 
         private RawImage CreateTrimStrip(string name, Transform parent, Vector2 anchorMin, Vector2 anchorMax, Vector2 pivot)
