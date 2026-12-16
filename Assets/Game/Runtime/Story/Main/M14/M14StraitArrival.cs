@@ -9,11 +9,13 @@ namespace Rpg.Runtime
     //
     // Presence and papers come from saved facts where the game records them:
     // Yi Lei's supervision copy is valid only if the bell-tower record kept
-    // her authority, and Han Qiao's port guarantee only if the bell-tower
-    // record does not have him already out of office (the script's
-    // replacement guarantors are not implemented, so that path stays
-    // blocked rather than invented). Nothing yet records Lu Jun leaving the
-    // pass, so he stands at the railing as on the script's standard path.
+    // her authority. Han Qiao's port guarantee holds while the bell-tower
+    // record does not have him already out of office; once he is out, the
+    // berth guarantee has to come from the current harbor staff, which the
+    // player asks for at the harbor office before weighing anchor (held as
+    // scene evidence for this arrival, like the landing itself). Nothing yet
+    // records Lu Jun leaving the pass, so he stands at the railing as on the
+    // script's standard path.
     //
     // The census at the two tables is the script's standard path as
     // provisionally authored on 2026-12-16 (SCENE_SCRIPT_M14.md 新增细节):
@@ -28,6 +30,7 @@ namespace Rpg.Runtime
         private readonly Func<string, int> read;
         private readonly int arrival;
         private bool atSquare;
+        private bool actingPortGuarantee;
         private bool disposed;
 
         private M14StraitArrival(Func<string, int> read, int arrival)
@@ -80,7 +83,24 @@ namespace Rpg.Runtime
             atSquare && SameSetup(out M12BridgeTruthRecord m12) && m12.YiLeiPresentWithAuthority;
         public bool YiLeiPresentWithAuthority => ValidSupervisionCredentials;
         public bool ValidPortGuarantee =>
-            atSquare && SameSetup(out M12BridgeTruthRecord m12) && !m12.HanQiaoAlreadyOutOfOffice;
+            atSquare && SameSetup(out M12BridgeTruthRecord m12) &&
+            (!m12.HanQiaoAlreadyOutOfOffice || actingPortGuarantee);
+        /// <summary>
+        /// Han Qiao is out of office and the current harbor staff have not
+        /// yet issued the berth guarantee for this voyage.
+        /// </summary>
+        public bool NeedsActingPortGuarantee =>
+            SameSetup(out M12BridgeTruthRecord m12) && m12.HanQiaoAlreadyOutOfOffice &&
+            !actingPortGuarantee;
+
+        // Invoke only from the harbor-office card's action.
+        public bool TrySecureActingPortGuarantee()
+        {
+            if (atSquare || !NeedsActingPortGuarantee)
+                return false;
+            actingPortGuarantee = true;
+            return true;
+        }
         public bool LuJunPresentAtPass => AtStraitAction && StandardLuJunPresentAtPass;
         public M14CivilianCounts CivilianCounts => AtStraitAction
             ? new M14CivilianCounts(StandardDeparting, StandardStaying, StandardUndecided)
@@ -89,7 +109,7 @@ namespace Rpg.Runtime
         // Invoke only from the card's action, after the player made the landing.
         public bool TryLandAtSquare()
         {
-            if (atSquare || !SameSetup(out _))
+            if (atSquare || !SameSetup(out _) || NeedsActingPortGuarantee)
                 return false;
             atSquare = true;
             return true;
@@ -98,6 +118,7 @@ namespace Rpg.Runtime
         public void Dispose()
         {
             atSquare = false;
+            actingPortGuarantee = false;
             disposed = true;
         }
     }

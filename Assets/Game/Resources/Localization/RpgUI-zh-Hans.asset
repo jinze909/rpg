@@ -11506,6 +11506,18 @@ MonoBehaviour:
     m_Localized: "留在临潮，出门走走"
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955270212
+    m_Localized: "港务署"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270213
+    m_Localized: "韩峤已经不在港务署了。船队要靠的泊位，得由现在当值的港务人员出具担保。拔锚以前，你带着名单去了一趟港务署。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270214
+    m_Localized: "请当值的人出具担保"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

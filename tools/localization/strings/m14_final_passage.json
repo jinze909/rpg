@@ -77,5 +77,8 @@
   "m14.final_passage.cost.route_b_seized": {"en": " The seized warehouses need repairs, and trade will pay for them for years.\n", "zh": "夺下来的仓区要修，往后的生意也要为它付钱。\n"},
   "m14.landing.heading": {"en": "WEIGHING ANCHOR", "zh": "拔锚"},
   "m14.landing.body": {"en": "The anchor chain comes up. The fleet leaves the boatyard in the dark and makes for Huilan. By first light it has to be tied up at the near-shore dock outside the pass.", "zh": "锚链收了上来。船队趁夜离开船坞，往回澜关去。天亮以前，要靠上关外的近岸码头。"},
-  "m14.landing.go": {"en": "Bring the boat in to the dock", "zh": "把船靠上码头"}
+  "m14.landing.go": {"en": "Bring the boat in to the dock", "zh": "把船靠上码头"},
+  "m14.harbor_office.heading": {"en": "THE HARBOR OFFICE", "zh": "港务署"},
+  "m14.harbor_office.body": {"en": "Han Qiao no longer works at the harbor office. The berths the fleet needs have to be guaranteed by whoever is on duty there now. Before the anchor comes up, you take the roster to the harbor office.", "zh": "韩峤已经不在港务署了。船队要靠的泊位，得由现在当值的港务人员出具担保。拔锚以前，你带着名单去了一趟港务署。"},
+  "m14.harbor_office.go": {"en": "Ask the staff on duty for the guarantee", "zh": "请当值的人出具担保"}
 }

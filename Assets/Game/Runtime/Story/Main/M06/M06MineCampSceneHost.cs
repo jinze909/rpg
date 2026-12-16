@@ -687,9 +687,13 @@ namespace Rpg.Runtime
             straitOfferArrival = arrival;
             try
             {
-                straitCard = new RpgStoryChoiceCardView(parent, "m14.landing.heading",
-                    "m14.landing.body", true,
-                    ("m14.landing.go", () => LandAtSquare(visit)));
+                // With Han Qiao out of office, the berth guarantee is asked of
+                // the current harbor staff before the anchor comes up.
+                straitCard = visit.NeedsActingPortGuarantee
+                    ? new RpgStoryChoiceCardView(parent, "m14.harbor_office.heading",
+                        "m14.harbor_office.body", true,
+                        ("m14.harbor_office.go", () => SecureActingPortGuarantee(visit)))
+                    : LandingCard(visit);
                 RpgInputAdapter.SetUiContext();
                 return true;
             }
@@ -698,6 +702,38 @@ namespace Rpg.Runtime
                 ReleaseStrait();
                 Debug.LogWarning("M14 landing unavailable: " + error);
                 return false;
+            }
+        }
+
+        private RpgStoryChoiceCardView LandingCard(M14StraitArrival visit) =>
+            new RpgStoryChoiceCardView(parent, "m14.landing.heading",
+                "m14.landing.body", true,
+                ("m14.landing.go", () => LandAtSquare(visit)));
+
+        private void SecureActingPortGuarantee(M14StraitArrival visit)
+        {
+            if (disposed || campaignEntry == null || campaignEntry.HasAnyActivePanel ||
+                ActiveStraitCard == null || !ReferenceEquals(strait, visit))
+                return;
+
+            straitCard.Dispose();
+            straitCard = null;
+            if (!visit.TrySecureActingPortGuarantee())
+            {
+                ReleaseStrait();
+                AdvanceCampaignEntry();
+                return;
+            }
+            try
+            {
+                straitCard = LandingCard(visit);
+                RpgInputAdapter.SetUiContext();
+            }
+            catch (Exception error)
+            {
+                ReleaseStrait();
+                Debug.LogWarning("M14 landing unavailable: " + error);
+                AdvanceCampaignEntry();
             }
         }
 
