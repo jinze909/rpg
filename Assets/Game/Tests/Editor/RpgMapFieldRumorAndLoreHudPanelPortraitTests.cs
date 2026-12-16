@@ -37,7 +37,7 @@ namespace Rpg.Tests.Editor
                     Assert.AreEqual(new Vector2(900f, 2160f), modal.sizeDelta);
                     Assert.AreEqual(66, header.fontSize);
                     Assert.AreEqual(48, progress.fontSize);
-                    Assert.AreEqual(42, status.fontSize);
+                    Assert.AreEqual(RpgUiLocalization.Language == RpgUiLocalization.Chinese ? 42 : 30, status.fontSize);
                     Assert.Less(rumorsTab.anchorMax.x, loreTab.anchorMin.x);
                     Assert.Greater(panel.DisplayedRowCount, 0);
                     AssertRowsFit(rows, expectedTitleFontSize: 54, expectedDetailFontSize: 36, expectedButtonFontSize: 42, expectTrackButton: true);
