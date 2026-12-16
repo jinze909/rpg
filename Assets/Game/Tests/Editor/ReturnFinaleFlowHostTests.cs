@@ -930,6 +930,73 @@ namespace Rpg.Tests.Editor
             return facts;
         }
 
+        // Through M15 with the banquet answered, so the afternoon is next.
+        private static Dictionary<string, int> SeedThroughBanquet(M15ShenFuturePlan plan)
+        {
+            var facts = SeedThroughM15();
+            Assert.That(M15FinalRollCallFacts.TryRecordShenFuturePlan(
+                plan, Reader(facts), (key, value) => facts[key] = value), Is.True);
+            return facts;
+        }
+
+        [Test]
+        public void ShenLisBanquetQuestionIsSavedOnceAfterTheRollCall()
+        {
+            var facts = new Dictionary<string, int>();
+            SeedThroughM09(facts);
+            Func<string, int> read = Reader(facts);
+            Action<string, int> write = (key, value) => facts[key] = value;
+            WriteM03Camp(write, M03LuConfession.NotAsked, M03SecrecyAnswer.NotTriggered);
+            RecordM10AndM11(read, write, true);
+            RecordM12(read, write, true);
+            RecordM13RouteA(read, write);
+            RecordM14RouteA(read, write);
+            Assert.That(M15FinalRollCallFacts.TryRecordShenFuturePlan(
+                M15ShenFuturePlan.OpenWorkshopTogether, read, write), Is.False,
+                "No banquet before the roll call is saved.");
+            Assert.That(M16AfternoonArrival.BanquetDue(read), Is.False);
+
+            RecordM15KeptStele(read, write);
+            Assert.That(M16AfternoonArrival.BanquetDue(read), Is.True, "She stayed with the crew, so she asks.");
+            Assert.That(M16AfternoonArrival.TryBegin(read, out _), Is.False,
+                "The afternoon waits until you have answered her.");
+            Assert.That(M15FinalRollCallFacts.TryRecordShenFuturePlan((M15ShenFuturePlan)9, read, write), Is.False);
+            Assert.That(M15FinalRollCallFacts.TryRecordShenFuturePlan(
+                M15ShenFuturePlan.KeepSailing, read, write), Is.True);
+            Assert.That(M15FinalRollCallFacts.TryRecordShenFuturePlan(
+                M15ShenFuturePlan.KeepSailing, read, write), Is.True, "Saving the same answer again is a retry.");
+            Assert.That(M15FinalRollCallFacts.TryRecordShenFuturePlan(
+                M15ShenFuturePlan.PartWays, read, write), Is.False, "A saved answer is not rewritten.");
+            Assert.That(M15FinalRollCallFacts.TryReadShenFuturePlan(read, out M15ShenFuturePlan? saved), Is.True);
+            Assert.That(saved, Is.EqualTo(M15ShenFuturePlan.KeepSailing));
+            Assert.That(M16AfternoonArrival.BanquetDue(read), Is.False);
+            Assert.That(M16AfternoonArrival.TryBegin(read, out var visit), Is.True);
+            visit.Dispose();
+            Assert.That(M16AfternoonArrival.ResolveClosingTone(read),
+                Is.EqualTo(M16RespectAgencyTone.RespectedOthersChoices), "Going to sea is not a parting.");
+
+            facts[M15FinalRollCallFacts.ShenFuturePlanKey] = (int)M15ShenFuturePlan.PartWays;
+            Assert.That(M16AfternoonArrival.ResolveClosingTone(read),
+                Is.EqualTo(M16RespectAgencyTone.PartedWaysWithClosure),
+                "Telling her you part ways means she only comes to settle things.");
+
+            facts[M15FinalRollCallFacts.ConfirmedKey] = 0;
+            Assert.That(M15FinalRollCallFacts.TryReadShenFuturePlan(read, out _), Is.False,
+                "An answer without a confirmed roll call is a torn save.");
+            Assert.That(M15FinalRollCallFacts.HasAnyPersistedFacts(read), Is.True);
+            facts[M15FinalRollCallFacts.ConfirmedKey] = 1;
+
+            Assert.That(M15FinalRollCallFacts.TryResetForNewVoyage(write), Is.True);
+            Assert.That(read(M15FinalRollCallFacts.ShenFuturePlanKey), Is.Zero, "A new voyage forgets the answer.");
+
+            var split = new Dictionary<string, int>();
+            SeedThroughM09(split);
+            RecordM10AndM11(Reader(split), (key, value) => split[key] = value, false);
+            Assert.That(M16AfternoonArrival.BanquetDue(Reader(split)), Is.False);
+            Assert.That(M16AfternoonArrival.BanquetSettled(Reader(split)), Is.True,
+                "She left the crew in M08, so nobody asks at the banquet.");
+        }
+
         [Test]
         public void LinchaoAfternoonNeedsTheSavedRollCallAndNeverWritesTheSave()
         {
@@ -945,6 +1012,8 @@ namespace Rpg.Tests.Editor
             Assert.That(M16AfternoonArrival.TryBegin(read, out _), Is.False,
                 "Without a saved roll call the epilogue has not started.");
             RecordM15KeptStele(read, write);
+            Assert.That(M15FinalRollCallFacts.TryRecordShenFuturePlan(
+                M15ShenFuturePlan.OpenWorkshopTogether, read, write), Is.True);
             var before = new Dictionary<string, int>(facts);
             Assert.That(M16AfternoonArrival.TryBegin(read, out var visit), Is.True);
             using (visit)
@@ -1011,7 +1080,7 @@ namespace Rpg.Tests.Editor
         public void ContinueAfterTheRollCallSpendsAnOrdinaryAfternoonInLinchao()
         {
             var root = new GameObject("M16 Linchao afternoon");
-            var facts = SeedThroughM15();
+            var facts = SeedThroughBanquet(M15ShenFuturePlan.OpenWorkshopTogether);
             Func<string, int> read = Reader(facts);
             Action<string, int> write = (key, value) => facts[key] = value;
             var before = new Dictionary<string, int>(facts);
@@ -1023,6 +1092,7 @@ namespace Rpg.Tests.Editor
                 Assert.That(M06MineCampSceneHost.TryCreateResume(root.transform,
                     ReturnStoryResumePoint.CampaignEntry, read, write, () => { }, out resumed), Is.True);
                 Assert.That(resumed.ActiveHomecomingCard, Is.Null, "M15 is already saved.");
+                Assert.That(resumed.ActiveBanquetCard, Is.Null, "The banquet is already answered.");
                 var card = resumed.ActiveAfternoonCard;
                 Assert.That(card, Is.Not.Null, "After the roll call the story stays in Linchao for the epilogue.");
                 Assert.That(card.Heading.text, Does.Contain("纪念日之后"));
@@ -1078,6 +1148,81 @@ namespace Rpg.Tests.Editor
                 Assert.That(saved.Value.ClosingTone, Is.EqualTo(M16RespectAgencyTone.RespectedOthersChoices));
                 Assert.That(resumed.ActiveCampaignEntry.CommandHub.FinaleHub.EvaluateNextStage(),
                     Is.EqualTo(ReturnFinaleStage.Completed));
+            }
+            finally
+            {
+                resumed?.Dispose();
+                RpgUiLocalization.SetLanguage(previousLanguage);
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
+        public void AtTheBanquetTellingShenLiYouPartLeadsToHerSettlingThingsAtTheEnd()
+        {
+            var root = new GameObject("M15 banquet");
+            var facts = SeedThroughM15();
+            Func<string, int> read = Reader(facts);
+            Action<string, int> write = (key, value) => facts[key] = value;
+            var before = new Dictionary<string, int>(facts);
+            string previousLanguage = RpgUiLocalization.Language;
+            M06MineCampSceneHost resumed = null;
+            try
+            {
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                Assert.That(M06MineCampSceneHost.TryCreateResume(root.transform,
+                    ReturnStoryResumePoint.CampaignEntry, read, write, () => { }, out resumed), Is.True);
+                var card = resumed.ActiveBanquetCard;
+                Assert.That(card, Is.Not.Null, "The evening of the roll call, Shen Li asks at the banquet.");
+                Assert.That(resumed.ActiveAfternoonCard, Is.Null);
+                Assert.That(card.Heading.text, Does.Contain("小宴"));
+                Assert.That(card.Body.text.Replace("\n", ""), Does.Contain("她问你"));
+                Assert.That(card.ChoiceCount, Is.EqualTo(3));
+                resumed.Tick(0.016f);
+                Assert.That(resumed.ActiveBanquetCard, Is.SameAs(card), "The question waits for an answer.");
+                Assert.That(facts, Is.EquivalentTo(before), "Asking records nothing.");
+
+                foreach (var locale in new[] { RpgUiLocalization.English, RpgUiLocalization.Chinese })
+                {
+                    RpgUiLocalization.SetLanguage(locale);
+                    card.LayoutForViewportAspect(320f / 800f);
+                    RpgFrameCapture.CaptureOverlayCanvasAt(card.Canvas,
+                        $"m15-banquet-card-portrait-{(locale == RpgUiLocalization.Chinese ? "zh" : "en")}",
+                        320, 800);
+                }
+                AssertNoClosingPunctuationStartsALine(card.Body);
+                card.LayoutForViewportAspect(16f / 9f);
+                RpgFrameCapture.CaptureOverlayCanvasAt(card.Canvas, "m15-banquet-card-landscape-zh", 1280, 720);
+                card.LayoutForViewportAspect(320f / 800f);
+
+                card.Choice(2).onClick.Invoke();
+                Assert.That(M15FinalRollCallFacts.TryReadShenFuturePlan(read, out M15ShenFuturePlan? plan), Is.True);
+                Assert.That(plan, Is.EqualTo(M15ShenFuturePlan.PartWays));
+                Assert.That(resumed.ActiveBanquetCard, Is.SameAs(card), "Her answer shows on the same card.");
+                Assert.That(card.ChoiceCount, Is.EqualTo(1));
+                Assert.That(card.Body.text.Replace("\n", ""), Does.Contain("端着碗坐到长桌另一头"));
+                Assert.That(card.Body.text, Does.Not.Contain("我来修"), "She has left the table.");
+                RpgFrameCapture.CaptureOverlayCanvasAt(card.Canvas, "m15-banquet-part-portrait-zh", 320, 800);
+                resumed.Tick(0.016f);
+                Assert.That(resumed.ActiveBanquetCard, Is.SameAs(card), "The answer stays up until you leave.");
+
+                card.Choice(0).onClick.Invoke();
+                Assert.That(resumed.ActiveBanquetCard, Is.Null);
+                var afternoon = resumed.ActiveAfternoonCard;
+                Assert.That(afternoon, Is.Not.Null, "After the banquet the days in Linchao go on.");
+                afternoon.Choice(0).onClick.Invoke();
+                var m16 = resumed.ActiveCampaignEntry.CommandHub.FinaleHub.ActiveM16Host;
+                var view = m16?.ActiveView;
+                Assert.That(view, Is.Not.Null);
+                Assert.That(m16.Session.ClosingTone, Is.EqualTo(M16RespectAgencyTone.PartedWaysWithClosure));
+                view.Pager.FinishAll();
+                view.ProceedToDeskButton.onClick.Invoke();
+                view.Pager.FinishAll();
+                view.StepOutsideButton.onClick.Invoke();
+                view.Pager.FinishAll();
+                Assert.That(view.Body.text.Replace("\n", ""), Does.Contain("账也清了"),
+                    "She comes only to settle things.");
+                Assert.That(view.Body.text, Does.Not.Contain("椅子给你留着"));
             }
             finally
             {

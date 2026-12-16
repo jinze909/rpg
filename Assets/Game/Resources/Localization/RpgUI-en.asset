@@ -11522,6 +11522,38 @@ MonoBehaviour:
     m_Localized: "Ask the staff on duty for the guarantee"
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955270215
+    m_Localized: "THE SMALL BANQUET"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270216
+    m_Localized: "That evening the small banquet is laid out by the quay: a dozen long tables pushed together, people on crates where the stools run out.\nShen Li sits down beside you with a bowl of soup. She means to open her workshop on this street, with a board over the door bearing a name she picks herself.\nThen she asks you."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270217
+    m_Localized: "\"Count me in on the workshop.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270218
+    m_Localized: "\"I'm going back to sea. I'll drop in when I'm home.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270219
+    m_Localized: "\"This is where we stop. Separate roads from here.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270220
+    m_Localized: "She hears you out and says nothing about it, just moves the piece of ginger from her bowl into yours.\nAt the end of the table Yi Lei reads out the names still marked \"whereabouts unknown\". \"So many still. I open this once a month.\"\nFar off, a chisel strikes stone. Shen Li listens. \"If it comes out crooked, call me. I'll fix it.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270221
+    m_Localized: "She hears you out and says nothing about it. She moves the piece of ginger from her bowl into yours, then takes her soup to the far end of the table.\nAt the end of the table Yi Lei reads out the names still marked \"whereabouts unknown\". \"So many still. I open this once a month.\"\nFar off, a chisel strikes stone."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270222
+    m_Localized: "Leave the banquet"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

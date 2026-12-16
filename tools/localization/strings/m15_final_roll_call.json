@@ -52,5 +52,13 @@
   "m15.final_roll_call.stele.consent_none": {"en": "No returnee has pressed a thumbprint to the list yet. Without one, not a single name can be carved.", "zh": "单子上还没有一个归来的人按手印。没有手印，一个名字也不能刻。"},
   "m15.homecoming.heading": {"en": "HOME TO LINCHAO", "zh": "回临潮"},
   "m15.homecoming.body": {"en": "The fleet clears Huilan and turns back for Linchao. Nobody on deck says much. Everyone watches the coastline come closer.", "zh": "船队出了回澜关，往临潮开回去。甲板上没什么人说话，大家都看着前面的海岸线一点一点近了。"},
-  "m15.homecoming.go": {"en": "Go ashore at Linchao", "zh": "在临潮上岸"}
+  "m15.homecoming.go": {"en": "Go ashore at Linchao", "zh": "在临潮上岸"},
+  "m15.banquet.heading": {"en": "THE SMALL BANQUET", "zh": "小宴"},
+  "m15.banquet.body": {"en": "That evening the small banquet is laid out by the quay: a dozen long tables pushed together, people on crates where the stools run out.\nShen Li sits down beside you with a bowl of soup. She means to open her workshop on this street, with a board over the door bearing a name she picks herself.\nThen she asks you.", "zh": "晚上，小宴摆在码头边的空地上。长桌拼了十几张，凳子不够，有人干脆坐在木箱上。\n沈砾端着一碗汤，坐到你旁边，说起她接下来的打算。她要把工坊开在这条街上，门口再挂一块牌子，一块她自己起名字的牌子。\n她问你。"},
+  "m15.banquet.workshop": {"en": "\"Count me in on the workshop.\"", "zh": "“工坊算我一份。”"},
+  "m15.banquet.sail": {"en": "\"I'm going back to sea. I'll drop in when I'm home.\"", "zh": "“我还想出海。回来了就去你那儿坐坐。”"},
+  "m15.banquet.part": {"en": "\"This is where we stop. Separate roads from here.\"", "zh": "“就到这儿吧，往后各走各的。”"},
+  "m15.banquet.after": {"en": "She hears you out and says nothing about it, just moves the piece of ginger from her bowl into yours.\nAt the end of the table Yi Lei reads out the names still marked \"whereabouts unknown\". \"So many still. I open this once a month.\"\nFar off, a chisel strikes stone. Shen Li listens. \"If it comes out crooked, call me. I'll fix it.\"", "zh": "她听完，没有评价，只是把碗里那块姜夹给你。\n长桌尽头，伊蕾翻开登记册，把仍写着“下落待查”的名字一个个读出来：“还有这么多。我每个月翻开一次。”\n远处，石匠的凿子一下一下敲着石头。沈砾抬头听了一会儿：“刻歪了的话，叫我。我来修。”"},
+  "m15.banquet.after_part": {"en": "She hears you out and says nothing about it. She moves the piece of ginger from her bowl into yours, then takes her soup to the far end of the table.\nAt the end of the table Yi Lei reads out the names still marked \"whereabouts unknown\". \"So many still. I open this once a month.\"\nFar off, a chisel strikes stone.", "zh": "她听完，没有评价，把碗里那块姜夹给你，端着碗坐到长桌另一头去了。\n长桌尽头，伊蕾翻开登记册，把仍写着“下落待查”的名字一个个读出来：“还有这么多。我每个月翻开一次。”\n远处，石匠的凿子一下一下敲着石头。"},
+  "m15.banquet.go": {"en": "Leave the banquet", "zh": "离开小宴"}
 }
