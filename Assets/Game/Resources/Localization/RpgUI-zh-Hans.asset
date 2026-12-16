@@ -11470,6 +11470,18 @@ MonoBehaviour:
     m_Localized: "把船靠上码头"
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955270203
+    m_Localized: "接纳处的窗口还亮着，郑沅那一行还没办完。会盟一开，码头就散了，那一行这一趟就办不成了。再推一次门就进大厅；先去窗口就按“继续”。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270204
+    m_Localized: "西头剧院《潮路》的事还没了结。会盟一开，码头就散了，那边这一趟就顾不上了。再推一次门就进大厅；先去剧院就按“继续”。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270205
+    m_Localized: "接纳处的窗口还亮着，西头剧院《潮路》的事也还没了结。会盟一开，码头就散了，这两件这一趟都办不成了。再推一次门就进大厅；先去办就按“继续”。"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

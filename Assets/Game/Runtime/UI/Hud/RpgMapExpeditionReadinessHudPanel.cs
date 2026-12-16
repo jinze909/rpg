@@ -38,15 +38,29 @@ namespace Rpg.Runtime
         private readonly RectTransform _gradeBannerRect;
         private readonly Image _gradeBannerImage;
         private readonly Text _gradeBannerText;
-        // Authored readiness checklist rows stay Chinese; the heading, feedback
-        // banners, and action button labels follow the active UI language.
-        private static string Copy(string key) => RpgUiLocalization.Get(key, RpgUiLocalization.Chinese);
+        // Heading, feedback banners, checklist rows, and action button labels
+        // follow the active UI language.
         private readonly Text _feedbackText;
         private readonly Button _buyRecommendedButton;
         private readonly Button _refreshButton;
         private readonly Button _closeButton;
         private readonly Font _font;
         private readonly List<GameObject> _spawnedRows = new List<GameObject>();
+        private readonly List<CheckRowBinding> _checkRowBindings = new List<CheckRowBinding>();
+
+        private readonly struct CheckRowBinding
+        {
+            public readonly Text Label;
+            public readonly bool Ready;
+            public readonly string Key;
+
+            public CheckRowBinding(Text label, bool ready, string key)
+            {
+                Label = label;
+                Ready = ready;
+                Key = key;
+            }
+        }
         private RpgMapExpeditionReadinessReport _lastReport;
         private RpgMapProvisioningReceipt _lastProvisioningReceipt;
         private RpgWorldMapId? _previewTargetMapId;
@@ -228,6 +242,18 @@ namespace Rpg.Runtime
             }
         }
 
+        private void RefreshCheckRowCopy()
+        {
+            for (int i = 0; i < _checkRowBindings.Count; i++)
+            {
+                CheckRowBinding binding = _checkRowBindings[i];
+                if (binding.Label != null)
+                {
+                    binding.Label.text = CheckLabel(binding.Ready, binding.Key);
+                }
+            }
+        }
+
         private void RefreshActionButtonCopy()
         {
             if (IsDisposed)
@@ -235,6 +261,7 @@ namespace Rpg.Runtime
 
             RefreshHeadingCopy();
             RefreshFeedbackCopy();
+            RefreshCheckRowCopy();
 
             if (_buyRecommendedButton != null)
             {
@@ -407,21 +434,22 @@ namespace Rpg.Runtime
                 ? FitPortraitRowHeight(280f, spacing, 4, _modalRect.sizeDelta.y)
                 : 42f;
             SpawnCheckRow("Check_Healing", 0, rowHeight, spacing,
-                CheckLabel(_lastReport.HasHealingStock, "map.expedition.readiness.check.healing"),
+                "map.expedition.readiness.check.healing",
                 _lastReport.HasHealingStock);
             SpawnCheckRow("Check_Visibility", 1, rowHeight, spacing,
-                CheckLabel(_lastReport.HasVisibilityPrep, "map.expedition.readiness.check.visibility"),
+                "map.expedition.readiness.check.visibility",
                 _lastReport.HasVisibilityPrep);
             SpawnCheckRow("Check_StealthFlare", 2, rowHeight, spacing,
-                CheckLabel(_lastReport.HasStealthOrFlarePrep, "map.expedition.readiness.check.stealth_flare"),
+                "map.expedition.readiness.check.stealth_flare",
                 _lastReport.HasStealthOrFlarePrep);
             SpawnCheckRow("Check_ShortcutTools", 3, rowHeight, spacing,
-                CheckLabel(_lastReport.HasShortcutTools, "map.expedition.readiness.check.shortcut_tools"),
+                "map.expedition.readiness.check.shortcut_tools",
                 _lastReport.HasShortcutTools);
         }
 
         private static string CheckLabel(bool ready, string key) =>
-            Copy(ready ? "map.expedition.readiness.check_ready" : "map.expedition.readiness.check_missing") + Copy(key);
+            RpgUiLocalization.Get(ready ? "map.expedition.readiness.check_ready" : "map.expedition.readiness.check_missing")
+            + RpgUiLocalization.Get(key);
 
         public bool TryClickBuyRecommended()
         {
@@ -618,7 +646,7 @@ namespace Rpg.Runtime
             int index,
             float height,
             float spacing,
-            string label,
+            string copyKey,
             bool passed)
         {
             var rowGo = new GameObject(name, typeof(RectTransform), typeof(Image));
@@ -640,9 +668,10 @@ namespace Rpg.Runtime
                 new Vector2(0.03f, 0.06f), new Vector2(0.97f, 0.94f),
                 _font, rowFontSize, TextAnchor.MiddleLeft,
                 Color.white);
-            text.text = label;
+            text.text = CheckLabel(passed, copyKey);
 
             _spawnedRows.Add(rowGo);
+            _checkRowBindings.Add(new CheckRowBinding(text, passed, copyKey));
         }
 
         private void ClearRows()
@@ -658,6 +687,7 @@ namespace Rpg.Runtime
             }
 
             _spawnedRows.Clear();
+            _checkRowBindings.Clear();
         }
 
         private static Vector2 ResolveNarrowPortraitModalSize(float viewportAspect)

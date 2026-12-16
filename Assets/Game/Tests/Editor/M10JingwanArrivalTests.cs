@@ -415,9 +415,31 @@ namespace Rpg.Tests.Editor
                 yield return Frames(host, 2);
                 Assert.That(hud.DirectionText, Is.EqualTo(En(M10JingwanArrival.HallGoalKey)));
 
-                // The hall door opens the M10 assembly over the quay.
+                // RC-02 and ST-01 are both open: the first push at the hall door
+                // says the assembly ends both for this visit; nothing is written.
                 yield return WalkTo(host, map, () => quay.StopHere == M10JingwanArrival.HallStop,
                     new Vector2(38.5f, 18.5f));
+                Assert.That(trip.Intake.YiLeiAtWindow && !trip.Intake.IsSettled, Is.True);
+                Assert.That(trip.Theater.IsOpen && !trip.Theater.IsSettled, Is.True);
+                hud.InvestigateButton.onClick.Invoke();
+                yield return Frames(host, 1);
+                RpgStoryChoiceCardView reminder = trip.ActiveCard;
+                Assert.That(reminder, Is.Not.Null);
+                Assert.That(reminder.BodyKey, Is.EqualTo(M10JingwanArrival.HallBothOpenKey));
+                Assert.That(reminder.Body.text, Does.Contain("intake window").And.Contain("theater"));
+                Assert.That(entry.CommandHub.FinaleHub.ActiveM10Host?.ActiveView, Is.Null,
+                    "The reminder does not open the assembly.");
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                hud.LayoutCaseForViewportAspect(reminder, 16f / 9f);
+                hud.WorldCamera.Render();
+                RpgFrameCapture.CaptureOverlayCanvasAt(reminder.Canvas, "m10-hall-intake-open-zh-960x540", 960, 540);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                Assert.That(written.Distinct(), Is.EquivalentTo(NoticeKeys));
+                reminder.Choice(0).onClick.Invoke();
+                yield return Frames(host, 2);
+
+                // The second push opens the M10 assembly over the quay.
+                Assert.That(quay.StopHere, Is.EqualTo(M10JingwanArrival.HallStop));
                 Assert.That(trip.AtJingwanAssembly, Is.True);
                 hud.InvestigateButton.onClick.Invoke();
                 yield return Frames(host, 2);
@@ -655,6 +677,9 @@ namespace Rpg.Tests.Editor
                 })), "The choice writes only its own two facts.");
                 Assert.That(trip.IsOnQuay, Is.True, "The quay goes on after the choice.");
                 Assert.That(read(M10AssemblyFacts.ConfirmedKey), Is.Zero);
+                Assert.That(trip.Theater.IsSettled, Is.True);
+                Assert.That(trip.HallReminderKey, Is.EqualTo(trip.Intake.YiLeiAtWindow
+                    ? M10JingwanArrival.HallIntakeOpenKey : null), "A settled theater drops out of the hall reminder.");
             }
             finally
             {
@@ -811,6 +836,23 @@ namespace Rpg.Tests.Editor
                     Is.True, "The adoption writes only RC-02's own facts.");
                 Assert.That(trip.IsOnQuay, Is.True);
                 Assert.That(read(M10AssemblyFacts.ConfirmedKey), Is.Zero);
+
+                // With RC-02 settled, the hall door names only the theater.
+                Assert.That(intake.IsSettled, Is.True);
+                Assert.That(trip.HallReminderKey, Is.EqualTo(M10JingwanArrival.HallTheaterOpenKey));
+                yield return WalkTo(host, map, () => quay.StopHere == M10JingwanArrival.HallStop,
+                    new Vector2(38.5f, 18.5f));
+                hud.InvestigateButton.onClick.Invoke();
+                yield return Frames(host, 1);
+                Assert.That(trip.ActiveCard?.BodyKey, Is.EqualTo(M10JingwanArrival.HallTheaterOpenKey));
+                Assert.That(trip.ActiveCard.Body.text, Does.Not.Contain("intake window"));
+                trip.ActiveCard.Choice(0).onClick.Invoke();
+                yield return Frames(host, 2);
+                hud.InvestigateButton.onClick.Invoke();
+                yield return Frames(host, 2);
+                Assert.That(trip.ActiveCard, Is.Null, "The door reminds once per arrival.");
+                Assert.That(host.ActiveCampaignEntry.CommandHub.FinaleHub.ActiveM10Host?.ActiveView, Is.Not.Null,
+                    "The second push opens the assembly.");
             }
             finally
             {
