@@ -7,8 +7,8 @@ namespace Rpg.Runtime
     /// <summary>Physical departure preparations for the selected M03 voyage.</summary>
     public sealed class M04DockVerification : IDisposable
     {
-        private const int Width = 48;
-        private const int Height = 26;
+        internal const int Width = 48;
+        internal const int Height = 26;
         private const int Berths = 3;
         private const float SafeBand = 0.12f;
         private static readonly RpgMapTriggerAnchor[] Stations =
