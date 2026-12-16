@@ -1469,10 +1469,11 @@ namespace Rpg.Runtime
             var variables = Maki.Initialized ? Maki.Game?.Variables : null;
             // A voyage in memory, or one saved on disk at boot, asks first.
             EnsureSavedFilesRead();
+            // The manual checkpoint is never replaced by starting over; it only
+            // counts while Continue would offer it.
             if ((variables != null && ReturnOpeningContinuation.HasPreviousOutboundFacts(key => variables.GetInt(key))) ||
                 ReturnStoryResume.Evaluate() != ReturnStoryResumePoint.None ||
-                savedAutosave.HasOutboundFacts || savedCheckpoint.HasOutboundFacts ||
-                savedAutosave.CanContinue || savedCheckpoint.CanContinue)
+                savedAutosave.HasOutboundFacts || ContinueFile.CanContinue)
             {
                 OpenStartOverConfirmation();
                 return;
@@ -1482,11 +1483,11 @@ namespace Rpg.Runtime
 
         // A new run must not carry the previous run's M03 route: with the new
         // M00 answers it would read back as an M04 resume point mixing both
-        // runs. Only the route is cleared here; every other saved fact stays
-        // until the new visit to Lu Jun's camp, as the start-over prompt says.
-        // A committed M05 landing never reads back as M04, so that voyage
-        // keeps its route intact (its M05+ facts and checkpoints still name
-        // it) until the camp's own reset.
+        // runs. A confirmed "Start over" already cleared the whole voyage
+        // (DropPreviousVoyage); this covers the prologue opened directly
+        // (developer tools and tests). A committed M05 landing never reads
+        // back as M04, so that voyage keeps its route intact until the
+        // camp's own reset.
         private static void ForgetPreviousRoute()
         {
             var variables = Maki.Initialized ? Maki.Game?.Variables : null;
@@ -1726,10 +1727,52 @@ namespace Rpg.Runtime
             if (startOverDialog == null)
                 return;
             CloseStartOverConfirmation(false);
+            if (!CanOpenStory)
+                return;
             // The player chose to replace the saved voyage: a later autosave
             // may overwrite a further-along file (never before a resume point).
             startOverGranted = true;
+            DropPreviousVoyage();
             OpenPrelude();
+        }
+
+        // TITLE-CONTINUE-001 ②: the start-over question says the voyage is
+        // replaced, so replace it now rather than at the next M03 camp visit.
+        // The live store loses the old voyage (the camp's own reset plus the
+        // M03 answers), so Continue cannot resume it mixed with the new
+        // opening, and Makinom's AUTO slot is rewritten from that store, so a
+        // restart offers no Continue either. The player's manual checkpoint
+        // (slot 0) is never written here; it stays loadable from its button.
+        private void DropPreviousVoyage()
+        {
+            if (!FrameworksReady)
+                return;
+            var variables = Maki.Game.Variables;
+            Action<string, int> set = (key, value) => variables.Set(key, value);
+            if (!ReturnOpeningContinuation.TryResetPreviousOutboundFacts(set) ||
+                !M03LuJunFacts.TryResetForNewVisit(set))
+            {
+                // The camp retries the same reset before the next route.
+                Debug.LogWarning("Start over could not clear the previous voyage; the M03 camp resets it.");
+                return;
+            }
+            lastAutosaved = ReturnStoryProgress.None;
+            autosaveDeferred = false;
+            HideCheckpointSeal();
+            try
+            {
+                if (Maki.SaveGameSettings.autoSaveSlots > 0)
+                {
+                    Maki.SaveGame.Save(ReturnStoryAutosave.Slot);
+                    Debug.Log("[Save] start over rewrote the story autosave without the previous voyage");
+                }
+            }
+            catch (Exception ex)
+            {
+                Debug.LogWarning("Start over could not rewrite the story autosave: " + ex.Message);
+            }
+            RefreshSavedFiles();
+            RefreshContinueOffer();
         }
 
         // Back keeps every saved fact and returns focus to Begin the story.

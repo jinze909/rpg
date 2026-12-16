@@ -2458,7 +2458,7 @@ namespace Rpg.Editor
             ("ui.title.checkpoint.confirm_load", "Confirm load", "确认读取存档"),
             ("ui.title.checkpoint.load", "Load checkpoint", "读取检查点"),
             ("ui.title.continue", "Continue", "继续"),
-            ("ui.title.start_over.message", "Your previous voyage progress is cleared when you enter Lu Jun's camp. Start over?", "旧航次进度会在进入陆钧营地时清除。仍要从头开始吗？"),
+            ("ui.title.start_over.message", "Your previous voyage progress is cleared now; your saved checkpoint is kept. Start over?", "旧航次进度会立即清除，已存的检查点保留。仍要从头开始吗？"),
             ("ui.title.start_over.confirm", "Start over", "从头开始"),
             ("ui.title.start_over.back", "Back", "返回"),
             ("ui.campaign_map.place.white_reed_ferry", "White Reed Ferry", "白苇渡口"),

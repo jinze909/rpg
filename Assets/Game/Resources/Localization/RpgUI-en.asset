@@ -9543,7 +9543,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955269715
-    m_Localized: "Your previous voyage progress is cleared when you enter Lu Jun's camp. Start over?"
+    m_Localized: "Your previous voyage progress is cleared now; your saved checkpoint is kept. Start over?"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955269716
