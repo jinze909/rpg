@@ -73,7 +73,11 @@ namespace Rpg.Tests.Editor
                     int initialLbRep = dangerPanel.RemainingFirstClearLockBreakReputation;
                     Assert.Greater(initialLbRep, initialStdRep);
                     StringAssert.Contains("【首破悬赏余量】", dangerPanel.FirstClearSummaryText);
-                    StringAssert.Contains("余声望", dangerPanel.HeaderText);
+                    StringAssert.Contains(
+                        RpgUiLocalization.Language == RpgUiLocalization.Chinese
+                            ? "余声望"
+                            : "standing left",
+                        dangerPanel.HeaderText);
 
                     // 3. Granting Lock-Break first-clear victory updates DangerTacticalBriefHudPanel and credits bonus supply/silver.
                     string nearestId = dangerPanel.LastBrief.NearestUnclearedZone.MarkerId;

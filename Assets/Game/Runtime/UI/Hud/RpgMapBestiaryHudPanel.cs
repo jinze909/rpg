@@ -61,9 +61,14 @@ namespace Rpg.Runtime
         private bool _unstudiedOnly;
         private RpgMapThreatTier? _tierFilter;
         private RpgMapCodexSummary _lastCodexSummary;
+        private enum DetailBannerKind : byte { None = 0, BatchStudied = 1, Stale = 2, Tactics = 3 }
+
         private int _studiedCount;
         private int _totalDossierCount;
         private int _remainingStudySilver;
+        private DetailBannerKind _detailBannerKind;
+        private int _lastBatchStudiedCount;
+        private int _lastBatchSilverAwarded;
         private RpgWorldMapId? _displayedMapId;
         private string _displayedMapNameZh = string.Empty;
         private ulong _displayedRestoreRevision;
@@ -343,8 +348,10 @@ namespace Rpg.Runtime
                 return false;
             }
 
-            _detailText.text = string.Format(RpgUiLocalization.Get("map.bestiary.batch_studied", ZhLocale),
-                studiedCount, totalSilverAwarded);
+            _detailBannerKind = DetailBannerKind.BatchStudied;
+            _lastBatchStudiedCount = studiedCount;
+            _lastBatchSilverAwarded = totalSilverAwarded;
+            RefreshDetailBanner();
             _bootstrapper.StatusHud.SyncFromDriver(_bootstrapper.Driver);
             Refresh();
             return true;
@@ -364,6 +371,7 @@ namespace Rpg.Runtime
             if (_displayedMapId != facade.CurrentMapId ||
                 _displayedRestoreRevision != _bootstrapper.SaveRestoreRevision)
             {
+                _detailBannerKind = DetailBannerKind.None;
                 _detailText.text = string.Empty;
             }
             _displayedMapId = facade.CurrentMapId;
@@ -459,6 +467,23 @@ namespace Rpg.Runtime
                     binding.Label.text = FormatStudyButtonLabel(binding.IsStudied, binding.StudySilverBonus);
                 }
             }
+            RefreshDetailBanner();
+        }
+
+        private void RefreshDetailBanner()
+        {
+            if (_detailText == null)
+                return;
+
+            if (_detailBannerKind == DetailBannerKind.BatchStudied)
+            {
+                _detailText.text = string.Format(RpgUiLocalization.Get("map.bestiary.batch_studied"),
+                    _lastBatchStudiedCount, _lastBatchSilverAwarded);
+            }
+            else if (_detailBannerKind == DetailBannerKind.Stale)
+            {
+                _detailText.text = RpgUiLocalization.Get("map.bestiary.stale");
+            }
         }
 
         private string FormatStudyButtonLabel(bool isStudied, int studySilverBonus)
@@ -481,7 +506,8 @@ namespace Rpg.Runtime
                 return true;
 
             Refresh();
-            _detailText.text = RpgUiLocalization.Get("map.bestiary.stale", ZhLocale);
+            _detailBannerKind = DetailBannerKind.Stale;
+            RefreshDetailBanner();
             return false;
         }
 
@@ -503,6 +529,7 @@ namespace Rpg.Runtime
                     routeSummary = string.Format(RpgUiLocalization.Get("map.bestiary.route", ZhLocale), plan.SummaryZh);
                 }
 
+                _detailBannerKind = DetailBannerKind.Tactics;
                 _detailText.text = string.Format(RpgUiLocalization.Get("map.bestiary.tactics", ZhLocale),
                     studied.Profile.CounterplayNoteZh, routeSummary);
                 _bootstrapper.StatusHud.SyncFromDriver(_bootstrapper.Driver);
