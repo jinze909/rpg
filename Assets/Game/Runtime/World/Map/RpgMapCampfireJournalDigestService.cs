@@ -104,6 +104,15 @@ namespace Rpg.Runtime
             float elapsedSeconds = 0f,
             RpgMapFieldSupplyUseService supplyUseService = null)
         {
+            return BuildDigest(bootstrapper, elapsedSeconds, supplyUseService, out _);
+        }
+
+        internal static RpgMapExpeditionDigest BuildDigest(
+            RpgMapSceneBootstrapper bootstrapper,
+            float elapsedSeconds,
+            RpgMapFieldSupplyUseService supplyUseService,
+            out string formattedDigestEn)
+        {
             if (bootstrapper == null || bootstrapper.IsDisposed)
             {
                 throw new ArgumentNullException(nameof(bootstrapper));
@@ -173,48 +182,62 @@ namespace Rpg.Runtime
                 }
             }
 
-            string nextHint = ResolveNextObjectiveHintZh(
+            string nextHint = ResolveNextObjectiveHint(
                 mapId,
                 playerPos,
                 read,
                 advisory,
-                claimableMilestones);
+                claimableMilestones,
+                RpgUiLocalization.Chinese);
+            string nextHintEn = ResolveNextObjectiveHint(
+                mapId,
+                playerPos,
+                read,
+                advisory,
+                claimableMilestones,
+                RpgUiLocalization.English);
 
-            var sb = new StringBuilder(640);
-            sb.AppendLine(string.Format(RpgUiLocalization.Get("map.camp.digest.title", RpgUiLocalization.Chinese), mapNameZh, districtNameZh));
-            sb.AppendLine(string.Format(RpgUiLocalization.Get("map.camp.digest.time", RpgUiLocalization.Chinese),
-                atmo.DayCount, atmo.FormattedClock, atmo.PhaseDisplayName, atmo.WeatherDisplayName,
-                advisory.RiskLabelZh));
-            sb.AppendLine(string.Format(RpgUiLocalization.Get("map.camp.digest.reputation", RpgUiLocalization.Chinese),
-                rep.FactionNameZh, rep.RankNameZh, rep.CampSupplyDiscountPercent, saltSilver, supplyCountZh));
-            sb.AppendFormat(RpgUiLocalization.Get("map.camp.digest.readiness", RpgUiLocalization.Chinese), readiness.Score, readiness.GradeLabelZh);
-            if (localPlan.Lines.Count > 0)
-            {
-                sb.AppendLine(string.Format(RpgUiLocalization.Get("map.camp.digest.local_plan", RpgUiLocalization.Chinese),
-                    localPlan.Lines.Count, localPlan.TotalRequiredSaltSilver));
-            }
-            else
-            {
-                // No purchase is required for the current conditions, but
-                // optional preparation categories may still be missing.
-                bool allPrepCategoriesReady = readiness.HasHealingStock && readiness.HasVisibilityPrep &&
-                    readiness.HasStealthOrFlarePrep && readiness.HasShortcutTools;
-                sb.AppendLine(allPrepCategoriesReady
-                    ? RpgUiLocalization.Get("map.camp.digest.pack_ready", RpgUiLocalization.Chinese)
-                    : RpgUiLocalization.Get("map.camp.digest.optional_only", RpgUiLocalization.Chinese));
-            }
+            string formattedZh = FormatDigestBody(
+                RpgUiLocalization.Chinese,
+                mapNameZh,
+                districtNameZh,
+                atmo,
+                advisory.RiskLabelZh,
+                rep,
+                saltSilver,
+                supplyCountZh,
+                readiness,
+                readiness.GradeLabelZh,
+                localPlan,
+                mapComp.OverallCompletionPercent,
+                globalComp.OverallWorldCompletionPercent,
+                claimableMilestones,
+                worldWeather.WorldBulletinZh,
+                worldRep.SummaryLineZh,
+                milestoneSummary.SummaryLineZh,
+                activeBuffCaption,
+                nextHint);
 
-            sb.AppendLine(string.Format(RpgUiLocalization.Get("map.camp.digest.cartography", RpgUiLocalization.Chinese),
-                mapComp.OverallCompletionPercent, globalComp.OverallWorldCompletionPercent, claimableMilestones));
-            sb.AppendLine(worldWeather.WorldBulletinZh);
-            sb.AppendLine(worldRep.SummaryLineZh);
-            sb.AppendLine(milestoneSummary.SummaryLineZh);
-            if (!string.IsNullOrEmpty(activeBuffCaption))
-            {
-                sb.AppendLine(string.Format(RpgUiLocalization.Get("map.camp.digest.buffs", RpgUiLocalization.Chinese), activeBuffCaption));
-            }
-
-            sb.AppendFormat(RpgUiLocalization.Get("map.camp.digest.next", RpgUiLocalization.Chinese), nextHint);
+            formattedDigestEn = FormatDigestBody(
+                RpgUiLocalization.English,
+                mapNameZh,
+                districtNameZh,
+                atmo,
+                LocalizedRiskLabel(advisory.RiskLevel, RpgUiLocalization.English),
+                rep,
+                saltSilver,
+                supplyCountZh,
+                readiness,
+                LocalizedGradeLabel(readiness.Grade, RpgUiLocalization.English),
+                localPlan,
+                mapComp.OverallCompletionPercent,
+                globalComp.OverallWorldCompletionPercent,
+                claimableMilestones,
+                worldWeather.WorldBulletinZh,
+                worldRep.SummaryLineZh,
+                milestoneSummary.SummaryLineZh,
+                activeBuffCaption,
+                nextHintEn);
 
             return new RpgMapExpeditionDigest(
                 mapId,
@@ -233,7 +256,7 @@ namespace Rpg.Runtime
                 globalComp.OverallWorldCompletionPercent,
                 claimableMilestones,
                 nextHint,
-                sb.ToString(),
+                formattedZh,
                 readiness.Score,
                 readiness.GradeLabelZh,
                 worldWeather.HazardousRegionCount,
@@ -243,21 +266,112 @@ namespace Rpg.Runtime
                 supplyCountOverflowed);
         }
 
-        private static string ResolveNextObjectiveHintZh(
+        private static string FormatDigestBody(
+            string language,
+            string mapNameZh,
+            string districtNameZh,
+            RpgMapAtmosphereSnapshot atmo,
+            string riskLabel,
+            RpgRegionalReputationSnapshot rep,
+            int saltSilver,
+            string supplyCountDisplay,
+            RpgMapExpeditionReadinessReport readiness,
+            string gradeLabel,
+            RpgMapProvisioningPlan localPlan,
+            int activeCompletionPercent,
+            int globalCompletionPercent,
+            int claimableMilestones,
+            string worldBulletinZh,
+            string worldRepSummaryZh,
+            string milestoneSummaryZh,
+            string activeBuffCaption,
+            string nextHint)
+        {
+            var sb = new StringBuilder(640);
+            sb.AppendLine(string.Format(RpgUiLocalization.Get("map.camp.digest.title", language), mapNameZh, districtNameZh));
+            sb.AppendLine(string.Format(RpgUiLocalization.Get("map.camp.digest.time", language),
+                atmo.DayCount, atmo.FormattedClock, atmo.PhaseDisplayName, atmo.WeatherDisplayName,
+                riskLabel));
+            sb.AppendLine(string.Format(RpgUiLocalization.Get("map.camp.digest.reputation", language),
+                rep.FactionNameZh, rep.RankNameZh, rep.CampSupplyDiscountPercent, saltSilver, supplyCountDisplay));
+            sb.AppendFormat(RpgUiLocalization.Get("map.camp.digest.readiness", language), readiness.Score, gradeLabel);
+            if (localPlan.Lines.Count > 0)
+            {
+                sb.AppendLine(string.Format(RpgUiLocalization.Get("map.camp.digest.local_plan", language),
+                    localPlan.Lines.Count, localPlan.TotalRequiredSaltSilver));
+            }
+            else
+            {
+                // No purchase is required for the current conditions, but
+                // optional preparation categories may still be missing.
+                bool allPrepCategoriesReady = readiness.HasHealingStock && readiness.HasVisibilityPrep &&
+                    readiness.HasStealthOrFlarePrep && readiness.HasShortcutTools;
+                sb.AppendLine(allPrepCategoriesReady
+                    ? RpgUiLocalization.Get("map.camp.digest.pack_ready", language)
+                    : RpgUiLocalization.Get("map.camp.digest.optional_only", language));
+            }
+
+            sb.AppendLine(string.Format(RpgUiLocalization.Get("map.camp.digest.cartography", language),
+                activeCompletionPercent, globalCompletionPercent, claimableMilestones));
+            sb.AppendLine(worldBulletinZh);
+            sb.AppendLine(worldRepSummaryZh);
+            sb.AppendLine(milestoneSummaryZh);
+            if (!string.IsNullOrEmpty(activeBuffCaption))
+            {
+                sb.AppendLine(string.Format(RpgUiLocalization.Get("map.camp.digest.buffs", language), activeBuffCaption));
+            }
+
+            sb.AppendFormat(RpgUiLocalization.Get("map.camp.digest.next", language), nextHint);
+            return sb.ToString();
+        }
+
+        private static string LocalizedRiskLabel(RpgMapTravelRiskLevel level, string language)
+        {
+            switch (level)
+            {
+                case RpgMapTravelRiskLevel.Hazardous:
+                    return RpgUiLocalization.Get("map.weather.risk.hazardous", language);
+                case RpgMapTravelRiskLevel.Caution:
+                    return RpgUiLocalization.Get("map.weather.risk.caution", language);
+                case RpgMapTravelRiskLevel.StealthAdvantage:
+                    return RpgUiLocalization.Get("map.weather.risk.stealth", language);
+                case RpgMapTravelRiskLevel.Safe:
+                default:
+                    return RpgUiLocalization.Get("map.weather.risk.safe", language);
+            }
+        }
+
+        private static string LocalizedGradeLabel(RpgMapReadinessGrade grade, string language)
+        {
+            switch (grade)
+            {
+                case RpgMapReadinessGrade.WellPrepared:
+                    return RpgUiLocalization.Get("map.expedition.readiness.grade.well_prepared", language);
+                case RpgMapReadinessGrade.Ready:
+                    return RpgUiLocalization.Get("map.expedition.readiness.grade.ready", language);
+                case RpgMapReadinessGrade.Underprepared:
+                    return RpgUiLocalization.Get("map.expedition.readiness.grade.underprepared", language);
+                default:
+                    return RpgUiLocalization.Get("map.expedition.readiness.grade.critical", language);
+            }
+        }
+
+        private static string ResolveNextObjectiveHint(
             RpgWorldMapId mapId,
             Vector2 playerPos,
             Func<string, int> read,
             RpgMapTravelAdvisoryReport advisory,
-            int claimableMilestones)
+            int claimableMilestones,
+            string language)
         {
             if (claimableMilestones > 0)
             {
-                return string.Format(RpgUiLocalization.Get("map.camp.digest.hint.milestones", RpgUiLocalization.Chinese), claimableMilestones);
+                return string.Format(RpgUiLocalization.Get("map.camp.digest.hint.milestones", language), claimableMilestones);
             }
 
             if (advisory.RecommendCampfireRest)
             {
-                return RpgUiLocalization.Get("map.camp.digest.hint.rest", RpgUiLocalization.Chinese);
+                return RpgUiLocalization.Get("map.camp.digest.hint.rest", language);
             }
 
             var scanner = new RpgMapFieldReconScannerService(read, cooldownSeconds: 0f);
@@ -266,7 +380,7 @@ namespace Rpg.Runtime
             // hide the nearest actionable target or block the adjacent-region hint.
             if (TryFindActionablePing(scanner, mapId, playerPos, 900f, out var nearby))
             {
-                return string.Format(RpgUiLocalization.Get("map.camp.digest.hint.nearby", RpgUiLocalization.Chinese), nearby.FormattedPingZh);
+                return string.Format(RpgUiLocalization.Get("map.camp.digest.hint.nearby", language), nearby.FormattedPingZh);
             }
 
             // Finish the current region's tracked objectives before sending the player away.
@@ -274,7 +388,7 @@ namespace Rpg.Runtime
             if (TryFindActionablePing(scanner, mapId, playerPos,
                 currentSpec.ExpandedWidth + currentSpec.ExpandedHeight, out var distant))
             {
-                return string.Format(RpgUiLocalization.Get("map.camp.digest.hint.distant", RpgUiLocalization.Chinese), distant.FormattedPingZh);
+                return string.Format(RpgUiLocalization.Get("map.camp.digest.hint.distant", language), distant.FormattedPingZh);
             }
 
             // Choose the shortest existing itinerary to a region that actually has
@@ -306,11 +420,11 @@ namespace Rpg.Runtime
             {
                 string routeName = best.Legs[0].Route.RouteNameZh;
                 return best.HopCount == 1
-                    ? string.Format(RpgUiLocalization.Get("map.camp.digest.hint.adjacent", RpgUiLocalization.Chinese), routeName, destinationName)
-                    : string.Format(RpgUiLocalization.Get("map.camp.digest.hint.via", RpgUiLocalization.Chinese), routeName, destinationName);
+                    ? string.Format(RpgUiLocalization.Get("map.camp.digest.hint.adjacent", language), routeName, destinationName)
+                    : string.Format(RpgUiLocalization.Get("map.camp.digest.hint.via", language), routeName, destinationName);
             }
 
-            return RpgUiLocalization.Get("map.camp.digest.hint.world_clear", RpgUiLocalization.Chinese);
+            return RpgUiLocalization.Get("map.camp.digest.hint.world_clear", language);
         }
 
         private static bool TryFindActionablePing(
