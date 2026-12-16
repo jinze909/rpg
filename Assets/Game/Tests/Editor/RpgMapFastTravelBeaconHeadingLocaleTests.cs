@@ -144,5 +144,74 @@ namespace Rpg.Tests.Editor
                 Object.DestroyImmediate(root);
             }
         }
+
+        [Test]
+        public void FastTravelBeaconRowsLocalizeLiveWithoutRebuildingRows()
+        {
+            string previousLanguage = RpgUiLocalization.Language;
+            var root = new GameObject("MapFastTravelBeaconRowsLocaleRoot");
+            try
+            {
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                using (var boot = new RpgMapSceneBootstrapper(
+                    initialMapId: RpgWorldMapId.RedSaltHarbor,
+                    overrideTileSlices: new Sprite[] { null }))
+                {
+                    var host = boot.Driver.Facade.Session.Host;
+                    const string litMarkerId = "rsh.salt-market";
+                    Assert.IsTrue(host.Tracker.TryDiscoverMarker(litMarkerId));
+
+                    using (var panel = new RpgMapFastTravelBeaconHudPanel(root.transform, boot))
+                    {
+                        Assert.IsTrue(panel.Show());
+                        var rows = root.transform.Find("MapFastTravelBeaconHudPanel/BeaconWarpModalBox/BeaconRows");
+                        Transform litRow = rows.Find("BeaconRow_" + litMarkerId);
+                        Assert.IsNotNull(litRow);
+
+                        Transform unexploredRow = null;
+                        foreach (Transform row in rows)
+                        {
+                            Button warpButton = row.Find("WarpButton").GetComponent<Button>();
+                            if (!warpButton.interactable)
+                            {
+                                unexploredRow = row;
+                                break;
+                            }
+                        }
+                        Assert.IsNotNull(unexploredRow);
+
+                        Text litLabel = litRow.Find("Label").GetComponent<Text>();
+                        Text litDetails = litRow.Find("RouteDetails").GetComponent<Text>();
+                        Text unexploredLabel = unexploredRow.Find("Label").GetComponent<Text>();
+                        Text unexploredDetails = unexploredRow.Find("RouteDetails").GetComponent<Text>();
+
+                        StringAssert.StartsWith("[已点亮] ", litLabel.text);
+                        StringAssert.Contains("坐标 ", litDetails.text);
+                        StringAssert.Contains("直线 ", litDetails.text);
+                        StringAssert.StartsWith("[未探索] ", unexploredLabel.text);
+                        StringAssert.Contains("坐标 ", unexploredDetails.text);
+
+                        RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                        Assert.AreSame(litRow, rows.Find("BeaconRow_" + litMarkerId));
+                        StringAssert.StartsWith("[Lit] ", litLabel.text);
+                        StringAssert.Contains("Tile ", litDetails.text);
+                        StringAssert.Contains("tiles straight", litDetails.text);
+                        StringAssert.StartsWith("[Unexplored] ", unexploredLabel.text);
+                        StringAssert.Contains("Tile ", unexploredDetails.text);
+
+                        RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                        Assert.AreSame(litRow, rows.Find("BeaconRow_" + litMarkerId));
+                        StringAssert.StartsWith("[已点亮] ", litLabel.text);
+                        StringAssert.Contains("坐标 ", litDetails.text);
+                        StringAssert.StartsWith("[未探索] ", unexploredLabel.text);
+                    }
+                }
+            }
+            finally
+            {
+                RpgUiLocalization.SetLanguage(previousLanguage);
+                Object.DestroyImmediate(root);
+            }
+        }
     }
 }
