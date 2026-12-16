@@ -81,12 +81,28 @@ namespace Rpg.Tests.Editor
                         panel.RemainingFirstClearStandardReputation,
                         panel.RemainingFirstClearLockBreakReputation);
                     Assert.AreEqual(expectedHeaderEn, panel.HeaderText);
+                    Text ribbonLabel = modal.Find("SummaryRibbonBox/SummaryRibbonLabel").GetComponent<Text>();
+                    Assert.IsNotNull(ribbonLabel);
                     var matching = RpgMapDangerZoneTacticalBriefService.FilterEntries(panel.LastBrief,
                         false, 3, RpgMapThreatTier.ElitePatrol);
+                    string expectedEntryEn = matching.Count > 0
+                        ? RpgMapDangerTacticalBriefHudPanel.FormatEntrySummary(matching[0])
+                        : string.Empty;
                     string expectedRibbon = matching.Count > 0
-                        ? "Nearest uncleared: " + matching[0].SummaryLineZh
+                        ? "Nearest uncleared: " + expectedEntryEn
                         : "No uncleared targets under the current filters (" + panel.LastBrief.RemainingDangerZones + " still left in this region).";
                     Assert.AreEqual(expectedRibbon, panel.SummaryRibbonText);
+                    Text firstRowLabel = firstRowBefore != null
+                        ? firstRowBefore.transform.Find("Label").GetComponent<Text>()
+                        : null;
+                    if (matching.Count > 0)
+                    {
+                        StringAssert.Contains("| Threat Lv.", expectedEntryEn);
+                        StringAssert.Contains("| Bearing:", expectedEntryEn);
+                        StringAssert.Contains("| Est. Salt-Silver", expectedEntryEn);
+                        Assert.IsNotNull(firstRowLabel);
+                        Assert.AreEqual(expectedEntryEn, firstRowLabel.text);
+                    }
 
                     AssertControlsReadableAtAspect(
                         panel, 320f / 568f,
@@ -94,6 +110,11 @@ namespace Rpg.Tests.Editor
                     Assert.IsFalse(headerLabel.resizeTextForBestFit, headerLabel.name);
                     Assert.AreEqual(30, headerLabel.fontSize);
                     Assert.LessOrEqual(headerLabel.preferredHeight, headerLabel.rectTransform.rect.height + 1f, headerLabel.text);
+                    Assert.LessOrEqual(ribbonLabel.preferredHeight, ribbonLabel.rectTransform.rect.height + 1f, ribbonLabel.text);
+                    if (firstRowLabel != null)
+                    {
+                        Assert.LessOrEqual(firstRowLabel.preferredHeight, firstRowLabel.rectTransform.rect.height + 1f, firstRowLabel.text);
+                    }
 
                     AssertControlsReadableAtAspect(
                         panel, 16f / 9f,
@@ -101,6 +122,11 @@ namespace Rpg.Tests.Editor
                     Assert.IsFalse(headerLabel.resizeTextForBestFit, headerLabel.name);
                     Assert.AreEqual(11, headerLabel.fontSize);
                     Assert.LessOrEqual(headerLabel.preferredHeight, headerLabel.rectTransform.rect.height + 1f, headerLabel.text);
+                    Assert.LessOrEqual(ribbonLabel.preferredHeight, ribbonLabel.rectTransform.rect.height + 1f, ribbonLabel.text);
+                    if (firstRowLabel != null)
+                    {
+                        Assert.LessOrEqual(firstRowLabel.preferredHeight, firstRowLabel.rectTransform.rect.height + 1f, firstRowLabel.text);
+                    }
 
                     RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
 
@@ -113,6 +139,10 @@ namespace Rpg.Tests.Editor
                     Assert.AreEqual("刷新战备简报", refreshLabel.text);
                     Assert.AreEqual("关闭简报", closeLabel.text);
                     Assert.AreEqual(ribbonBefore, panel.SummaryRibbonText);
+                    if (firstRowLabel != null && matching.Count > 0)
+                    {
+                        Assert.AreEqual(matching[0].SummaryLineZh, firstRowLabel.text);
+                    }
                     panel.ApplyLayoutForViewportAspect(320f / 568f);
                     Canvas.ForceUpdateCanvases();
                     Assert.AreEqual(42, headerLabel.fontSize);
