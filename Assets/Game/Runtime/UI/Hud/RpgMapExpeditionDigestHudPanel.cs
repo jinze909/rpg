@@ -25,7 +25,6 @@ namespace Rpg.Runtime
 
         // Authored digest records (district, weather, faction, body) stay Chinese;
         // the heading and action buttons follow the active UI language.
-        private static string Copy(string key) => RpgUiLocalization.Get(key, RpgUiLocalization.Chinese);
 
         private readonly RpgMapSceneBootstrapper _bootstrapper;
         private readonly RpgMapFieldSupplyUseService _supplyUseService;
@@ -237,7 +236,7 @@ namespace Rpg.Runtime
                 _statusRibbonText.fontSize = shortPortrait ? 28 : 32;
 
                 SetAnchors(_riskRect, new Vector2(0.04f, 0.752f), new Vector2(0.96f, 0.840f));
-                _riskBannerText.fontSize = shortPortrait ? 28 : 32;
+                UpdateRiskBannerFit();
 
                 SetAnchors(_bodyRect, new Vector2(0.04f, 0.168f), new Vector2(0.96f, 0.742f));
                 _digestBodyText.fontSize = shortPortrait ? 26 : 32;
@@ -260,7 +259,7 @@ namespace Rpg.Runtime
             _statusRibbonText.fontSize = 16;
 
             SetAnchors(_riskRect, new Vector2(0.04f, 0.72f), new Vector2(0.96f, 0.81f));
-            _riskBannerText.fontSize = 16;
+            UpdateRiskBannerFit();
 
             SetAnchors(_bodyRect, new Vector2(0.04f, 0.145f), new Vector2(0.96f, 0.71f));
             _digestBodyText.fontSize = 16;
@@ -346,16 +345,8 @@ namespace Rpg.Runtime
             _refreshCount++;
 
             RefreshLocalizedHeading();
-            _statusRibbonText.text = string.Format(Copy("map.expedition.digest.status_ribbon"),
-                _lastDigest.DayCount, _lastDigest.FormattedClock, _lastDigest.WeatherDisplayNameZh,
-                _lastDigest.FactionNameZh, _lastDigest.ReputationRankZh, _lastDigest.SaltSilverBalance,
-                _lastDigest.TotalOwnedSupplyItemsDisplayZh);
-
             _riskBannerImage.color = ResolveRiskColor(_lastDigest.TravelRiskLevel);
-            _riskBannerText.text = ResolveRiskLabelZh(_lastDigest.TravelRiskLevel) +
-                                   string.Format(Copy("map.expedition.digest.risk_banner"),
-                                       _lastDigest.ActiveMapCompletionPercent, _lastDigest.GlobalWorldCompletionPercent,
-                                       _lastDigest.ClaimableMilestoneCount, _lastDigest.HazardousRegionCount);
+            RefreshLocalizedBanners();
 
             _digestBodyText.text = _lastDigest.FormattedDigestZh;
         }
@@ -389,6 +380,49 @@ namespace Rpg.Runtime
                 _lastDigest.MapDisplayNameZh, _lastDigest.DistrictDisplayNameZh);
         }
 
+        private void RefreshLocalizedBanners()
+        {
+            if (_statusRibbonText != null)
+            {
+                _statusRibbonText.text = string.Format(
+                    RpgUiLocalization.Get("map.expedition.digest.status_ribbon"),
+                    _lastDigest.DayCount, _lastDigest.FormattedClock, _lastDigest.WeatherDisplayNameZh,
+                    _lastDigest.FactionNameZh, _lastDigest.ReputationRankZh, _lastDigest.SaltSilverBalance,
+                    _lastDigest.TotalOwnedSupplyItemsDisplayZh);
+            }
+
+            if (_riskBannerText != null)
+            {
+                _riskBannerText.text = ResolveRiskLabel(_lastDigest.TravelRiskLevel) +
+                    string.Format(
+                        RpgUiLocalization.Get("map.expedition.digest.risk_banner"),
+                        _lastDigest.ActiveMapCompletionPercent, _lastDigest.GlobalWorldCompletionPercent,
+                        _lastDigest.ClaimableMilestoneCount, _lastDigest.HazardousRegionCount);
+                UpdateRiskBannerFit();
+            }
+        }
+
+        private void UpdateRiskBannerFit()
+        {
+            if (_riskBannerText == null)
+            {
+                return;
+            }
+
+            bool isEnglish = RpgUiLocalization.Language == RpgUiLocalization.English;
+            if (_portraitLayout)
+            {
+                bool shortPortrait = _lastModalHeight < ShortPortraitHeightThreshold;
+                _riskBannerText.fontSize = shortPortrait
+                    ? (isEnglish ? 24 : 28)
+                    : (isEnglish ? 28 : 32);
+            }
+            else
+            {
+                _riskBannerText.fontSize = isEnglish ? 13 : 16;
+            }
+        }
+
         private void RefreshLocalizedChrome()
         {
             if (IsDisposed)
@@ -397,6 +431,7 @@ namespace Rpg.Runtime
             }
 
             RefreshLocalizedHeading();
+            RefreshLocalizedBanners();
 
             if (_refreshLabel != null)
             {
@@ -461,16 +496,16 @@ namespace Rpg.Runtime
             }
         }
 
-        private static string ResolveRiskLabelZh(RpgMapTravelRiskLevel level)
+        private static string ResolveRiskLabel(RpgMapTravelRiskLevel level)
         {
             switch (level)
             {
                 case RpgMapTravelRiskLevel.Hazardous:
-                    return Copy("map.expedition.digest.risk.hazardous");
+                    return RpgUiLocalization.Get("map.expedition.digest.risk.hazardous");
                 case RpgMapTravelRiskLevel.Caution:
-                    return Copy("map.expedition.digest.risk.caution");
+                    return RpgUiLocalization.Get("map.expedition.digest.risk.caution");
                 default:
-                    return Copy("map.expedition.digest.risk.safe");
+                    return RpgUiLocalization.Get("map.expedition.digest.risk.safe");
             }
         }
 
