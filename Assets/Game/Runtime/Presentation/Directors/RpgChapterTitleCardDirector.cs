@@ -52,6 +52,8 @@ namespace Rpg.Runtime
         private string _customActText = string.Empty;
         private string _customTitleText = string.Empty;
         private string _appliedLanguage = string.Empty;
+        private bool _localeSubscribed;
+        private float _lastViewportWidth;
         private float _elapsed;
         private float _duration;
         private float _ruleUnfurlRatio;
@@ -143,14 +145,15 @@ namespace Rpg.Runtime
             _duration = Mathf.Clamp(RpgPresentationMath.SanitizeFinite(durationSeconds, DefaultDuration), 0.75f, 6.0f);
             _elapsed = 0f;
             _isShowing = true;
+            _lastViewportWidth = Screen.width;
 
-            RefreshText(Screen.width);
+            RefreshText(_lastViewportWidth);
             if (!_canvasRoot.activeSelf)
             {
                 _canvasRoot.SetActive(true);
             }
 
-            ApplyMotion(0f, Screen.width);
+            ApplyMotion(0f, _lastViewportWidth);
         }
 
         public void DismissCard()
@@ -176,6 +179,7 @@ namespace Rpg.Runtime
                 return;
             }
 
+            _lastViewportWidth = viewportWidth;
             float dt = Mathf.Clamp(RpgPresentationMath.SanitizeFinite(deltaTime, 0f), 0f, 0.25f);
             _elapsed += dt;
 
@@ -239,9 +243,11 @@ namespace Rpg.Runtime
 
         public void CleanupVisuals()
         {
+            UnsubscribeLocalization();
             _isShowing = false;
             _ruleUnfurlRatio = 0f;
             _appliedLanguage = string.Empty;
+            _lastViewportWidth = 0f;
 
             if (_canvasRoot != null)
             {
@@ -266,6 +272,7 @@ namespace Rpg.Runtime
 
         private void EnsureVisualsBuilt()
         {
+            SubscribeLocalization();
             if (_canvasRoot != null)
             {
                 return;
@@ -352,6 +359,47 @@ namespace Rpg.Runtime
             _titleLabel.raycastTarget = false;
 
             _canvasRoot.SetActive(false);
+        }
+
+        private void SubscribeLocalization()
+        {
+            if (_localeSubscribed)
+            {
+                return;
+            }
+
+            RpgUiLocalization.Changed += HandleLocaleChanged;
+            _localeSubscribed = true;
+        }
+
+        private void UnsubscribeLocalization()
+        {
+            if (!_localeSubscribed)
+            {
+                return;
+            }
+
+            RpgUiLocalization.Changed -= HandleLocaleChanged;
+            _localeSubscribed = false;
+        }
+
+        private void HandleLocaleChanged()
+        {
+            if (_canvasRoot == null || _actLabel == null || _titleLabel == null)
+            {
+                return;
+            }
+
+            if (!_isShowing)
+            {
+                _appliedLanguage = RpgUiLocalization.Language;
+                Font font = RpgUiLocalization.ResolveUiTextFont();
+                _actLabel.font = font;
+                _titleLabel.font = font;
+                return;
+            }
+
+            RefreshText(_lastViewportWidth > 0f ? _lastViewportWidth : Screen.width);
         }
 
         private void RefreshText(float viewportWidth)
