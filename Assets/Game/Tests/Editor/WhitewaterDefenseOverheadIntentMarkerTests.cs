@@ -83,11 +83,15 @@ namespace Rpg.Tests.Editor
                 {
                     Transform plate = hud.transform.Find(WhitewaterDefenseIntentMarkers.PlateNamePrefix + i);
                     Assert.That(plate, Is.Not.Null);
-                    Assert.That(plate.GetSiblingIndex(), Is.EqualTo(i), "Plates draw under every HUD panel.");
+                    // The two opaque reserved bands come first; the plates
+                    // draw over them and under every panel and card.
+                    Assert.That(plate.GetSiblingIndex(), Is.EqualTo(2 + i), "Plates draw under every HUD panel.");
                     Assert.That(plate.gameObject.activeSelf, Is.False, "No plate before the first tutorial turn.");
                     Assert.That(plate.GetComponentsInChildren<Graphic>(true).Any(g => g.raycastTarget), Is.False);
                     Assert.That(plate.GetComponent<Outline>(), Is.Not.Null, "A thin border frames the plate.");
                 }
+                Assert.That(hud.transform.GetChild(0).name, Is.EqualTo("S00 battle top band"));
+                Assert.That(hud.transform.GetChild(1).name, Is.EqualTo("S00 battle bottom band"));
                 Assert.That(defence.IntentMarkers.TryGetPlateRect(0, out _), Is.False);
             }
             finally
