@@ -55,6 +55,13 @@ namespace Rpg.Runtime
             RefreshFraming();
         }
 
+        /// <summary>
+        /// Frames a walkable world. On a landscape screen the world keeps the
+        /// largest whole zoom that shows the 320x180 view and fills the rest
+        /// of a wider or taller screen with more world (no black bars); on a
+        /// portrait screen it fills only when fillPortrait is set and
+        /// otherwise keeps the 320x180 windowbox.
+        /// </summary>
         public void InitializeForWorldMap(Camera camera, Transform leader,
             Transform mapFrame, Vector2 halfExtents, bool fillPortrait = false,
             bool matchLensToPortraitZoom = false)
@@ -157,10 +164,29 @@ namespace Rpg.Runtime
             if (!fill && createdPixelCamera != null)
             {
                 createdPixelCamera.refResolutionX = ReferenceWidth;
+                createdPixelCamera.refResolutionY = ReferenceHeight;
                 createdPixelCamera.cropFrame = PixelPerfectCamera.CropFrame.Windowbox;
             }
             RefreshFraming();
         }
+
+        /// <summary>
+        /// The world pixels a landscape screen of width x height shows: the
+        /// largest whole zoom that fits the 320x180 view, and as many more
+        /// whole pixels as the screen has room for at that zoom.
+        /// </summary>
+        public static Vector2Int LandscapeWorldView(int width, int height)
+        {
+            if (width <= 0 || height <= 0)
+                return new Vector2Int(ReferenceWidth, ReferenceHeight);
+            int zoom = Mathf.Max(1, Mathf.Min(width / ReferenceWidth, height / ReferenceHeight));
+            return new Vector2Int(Mathf.Max(ReferenceWidth, width / zoom),
+                Mathf.Max(ReferenceHeight, height / zoom));
+        }
+
+        /// <summary>The orthographic half height that view gives (world units).</summary>
+        public static float LandscapeWorldHalfHeight(int width, int height) =>
+            LandscapeWorldView(width, height).y / (2f * PixelsPerUnit);
 
         public void RefreshFraming()
         {
@@ -175,7 +201,8 @@ namespace Rpg.Runtime
             if (aspect <= 0f)
                 aspect = 16f / 9f;
             float portraitClampSize = 0f;
-            if (fillPortraitWorld && createdPixelCamera != null && createdPixelCamera.enabled)
+            float landscapeClampSize = 0f;
+            if ((fillPortraitWorld || worldMapFraming) && createdPixelCamera != null && createdPixelCamera.enabled)
             {
                 // Camera.pixelWidth can describe the previously cropped viewport.
                 // Use the actual target's dimensions when resizing or rendering offscreen.
@@ -183,23 +210,33 @@ namespace Rpg.Runtime
                 int width = target != null ? target.width : Screen.width;
                 int height = target != null ? target.height : Screen.height;
                 bool portrait = width > 0 && height > width;
-                if (portrait)
-                    aspect = (float)width / height;
-                int nativeWidth = portrait
-                    ? Mathf.Clamp(Mathf.Max(Mathf.FloorToInt(ReferenceHeight * aspect), portraitContentWidth),
-                        1, ReferenceWidth)
-                    : ReferenceWidth;
-                var crop = portrait ? PixelPerfectCamera.CropFrame.None : PixelPerfectCamera.CropFrame.Windowbox;
-                if (createdPixelCamera.refResolutionX != nativeWidth)
-                    createdPixelCamera.refResolutionX = nativeWidth;
-                if (createdPixelCamera.cropFrame != crop)
-                    createdPixelCamera.cropFrame = crop;
-                if (portrait)
+                if (portrait && fillPortraitWorld)
                 {
+                    aspect = (float)width / height;
+                    int nativeWidth = Mathf.Clamp(
+                        Mathf.Max(Mathf.FloorToInt(ReferenceHeight * aspect), portraitContentWidth),
+                        1, ReferenceWidth);
+                    SetPixelView(nativeWidth, ReferenceHeight, PixelPerfectCamera.CropFrame.None);
                     // Budget pan against the larger of the authored lens and the
                     // no-crop integer zoom's actual vertical extent.
                     int zoom = Mathf.Max(1, Mathf.Min(width / nativeWidth, height / ReferenceHeight));
                     portraitClampSize = height / (2f * PixelsPerUnit * zoom);
+                }
+                else if (!portrait && worldMapFraming && width > 0 && height > 0)
+                {
+                    // Ultrawide, 4:3 and 16:10 screens see more world at the
+                    // same whole zoom instead of a 320x180 window in black bars
+                    // (DISPLAY-003). Exact 16:9 multiples are unchanged.
+                    Vector2Int view = LandscapeWorldView(width, height);
+                    bool reference = view.x == ReferenceWidth && view.y == ReferenceHeight;
+                    SetPixelView(view.x, view.y, reference
+                        ? PixelPerfectCamera.CropFrame.Windowbox : PixelPerfectCamera.CropFrame.None);
+                    aspect = (float)view.x / view.y;
+                    landscapeClampSize = view.y / (2f * PixelsPerUnit);
+                }
+                else
+                {
+                    SetPixelView(ReferenceWidth, ReferenceHeight, PixelPerfectCamera.CropFrame.Windowbox);
                 }
             }
             float trialHalfWidth = Mathf.Max(0.01f,
@@ -227,6 +264,10 @@ namespace Rpg.Runtime
             // lens to a higher integer zoom, even though pan used the wider portrait view.
             if (fitPortraitLens && portraitClampSize > 0f)
                 desiredSize = portraitClampSize;
+            // The same holds for a landscape screen that is taller than 16:9:
+            // a 5.625 lens on 960x720 would round to 4x and crop the sides.
+            if (landscapeClampSize > 0f)
+                desiredSize = visibleHalfHeight = landscapeClampSize;
             float availablePanX = worldMapFraming
                 ? Mathf.Max(0f, worldHalfWidth - visibleHalfHeight * aspect - edgeMargin)
                 : Mathf.Max(0f, desiredSize * aspect - worldHalfWidth - edgeMargin);
@@ -265,6 +306,16 @@ namespace Rpg.Runtime
                 return;
             lens.OrthographicSize = desiredSize;
             virtualCamera.Lens = lens;
+        }
+
+        private void SetPixelView(int width, int height, PixelPerfectCamera.CropFrame crop)
+        {
+            if (createdPixelCamera.refResolutionX != width)
+                createdPixelCamera.refResolutionX = width;
+            if (createdPixelCamera.refResolutionY != height)
+                createdPixelCamera.refResolutionY = height;
+            if (createdPixelCamera.cropFrame != crop)
+                createdPixelCamera.cropFrame = crop;
         }
 
         // Choose a whole WORLD pixel inside the actual world-axis pan range.

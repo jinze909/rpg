@@ -326,7 +326,7 @@ namespace Rpg.Tests.Editor
                 Assert.That(activeMineCamp, Is.Not.Null);
                 Assert.That(activeMineCamp.CameraRig, Is.Not.Null);
                 Assert.That(activeMineCamp.CameraRig.VirtualCamera.Lens.OrthographicSize,
-                    Is.EqualTo(5.625f).Within(0.001f));
+                    Is.EqualTo(ExpectedWorldHalfHeight(Camera.main)).Within(0.001f));
 
                 M06MineCampExplorationHost mineCamp = activeMineCamp.Exploration;
                 Vector2 spawn = mineCamp.PlayerPosition;
@@ -837,7 +837,7 @@ namespace Rpg.Tests.Editor
                 "No second brain may compete for the wharf camera.");
             Assert.That(rig.VirtualCamera, Is.Not.Null);
             Assert.That(rig.VirtualCamera.isActiveAndEnabled, Is.True);
-            float halfHeight = RpgCameraRig.ReferenceHeight / (2f * RpgCameraRig.PixelsPerUnit);
+            float halfHeight = ExpectedWorldHalfHeight(camera);
             Assert.That(rig.VirtualCamera.Lens.OrthographicSize, Is.EqualTo(halfHeight).Within(0.001f));
 
             Vector3 target = rig.FramingTarget.position;
@@ -851,6 +851,18 @@ namespace Rpg.Tests.Editor
             Assert.That(Mathf.Abs(target.y * RpgCameraRig.PixelsPerUnit -
                 Mathf.Round(target.y * RpgCameraRig.PixelsPerUnit)), Is.LessThan(0.001f),
                 "The wharf framing must land on whole world pixels.");
+        }
+
+        // A landscape screen shows the 320x180 view at a whole zoom plus the
+        // extra world of its shape (the editor runner's 640x480 shows 320x240).
+        private static float ExpectedWorldHalfHeight(Camera camera)
+        {
+            RenderTexture target = camera != null ? camera.targetTexture : null;
+            int width = target != null ? target.width : Screen.width;
+            int height = target != null ? target.height : Screen.height;
+            return height > width
+                ? RpgCameraRig.ReferenceHeight / (2f * RpgCameraRig.PixelsPerUnit)
+                : RpgCameraRig.LandscapeWorldHalfHeight(width, height);
         }
 
         private static IEnumerator WaitForWharfCameraOnHero(M04DockVerification dock)

@@ -146,6 +146,80 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void CartographyReputationStandingBannerLocalizesLiveWithoutRebuildingRows()
+        {
+            var root = new GameObject("Cartography standing banner locale");
+            string originalLocale = RpgUiLocalization.Language;
+            try
+            {
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                using var boot = new RpgMapSceneBootstrapper(
+                    initialMapId: RpgWorldMapId.EchoWell, overrideTileSlices: new Sprite[] { null });
+                using var panel = new RpgMapCartographyReputationHudPanel(root.transform, boot);
+                panel.LayoutForViewportAspect(320f / 568f);
+                Assert.That(panel.Show(), Is.True);
+
+                var modal = root.transform.Find("MapCartographyReputationHudPanel/CartographyReputationModalBox");
+                var reputation = modal.Find("ReputationLabel").GetComponent<Text>();
+                var rows = modal.Find("DistrictAndMilestoneRows");
+                var lastRow = rows.GetChild(rows.childCount - 1);
+                int rowCount = panel.DisplayedRowCount;
+
+                void AssertReputationFits()
+                {
+                    Canvas.ForceUpdateCanvases();
+                    Assert.That(reputation.preferredHeight,
+                        Is.LessThanOrEqualTo(reputation.rectTransform.rect.height + 1f),
+                        reputation.text);
+                }
+
+                StringAssert.Contains("营地折扣 -0%", panel.ReputationText);
+                Assert.That(panel.ReputationText, Does.Not.Contain("称号【"));
+                AssertReputationFits();
+
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                StringAssert.Contains("pts | Camp discount -0%", panel.ReputationText);
+                Assert.That(panel.ReputationText, Does.Not.Contain("Title ["));
+                Assert.That(panel.DisplayedRowCount, Is.EqualTo(rowCount));
+                Assert.That(rows.GetChild(rows.childCount - 1), Is.SameAs(lastRow));
+                AssertReputationFits();
+
+                panel.LayoutForViewportAspect(16f / 9f);
+                StringAssert.Contains("pts | Camp discount -0%", panel.ReputationText);
+                AssertReputationFits();
+
+                // Grant Sworn reputation to verify honor title segment localizes live as well.
+                var store = (System.Collections.Generic.IDictionary<string, int>)boot.Store;
+                store[RpgMapRegionalReputationService.ReputationKey(RpgWorldMapId.EchoWell)] =
+                    RpgMapRegionalReputationService.SwornThreshold;
+                panel.Refresh();
+                lastRow = rows.GetChild(rows.childCount - 1);
+                rowCount = panel.DisplayedRowCount;
+
+                StringAssert.Contains("pts | Camp discount -", panel.ReputationText);
+                StringAssert.Contains(" | Title [", panel.ReputationText);
+                AssertReputationFits();
+
+                panel.LayoutForViewportAspect(320f / 568f);
+                AssertReputationFits();
+                lastRow = rows.GetChild(rows.childCount - 1);
+                rowCount = panel.DisplayedRowCount;
+
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                StringAssert.Contains("点｜营地折扣 -", panel.ReputationText);
+                StringAssert.Contains("｜称号【", panel.ReputationText);
+                Assert.That(panel.DisplayedRowCount, Is.EqualTo(rowCount));
+                Assert.That(rows.GetChild(rows.childCount - 1), Is.SameAs(lastRow));
+                AssertReputationFits();
+            }
+            finally
+            {
+                RpgUiLocalization.SetLanguage(originalLocale);
+                Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
         public void CartographyReputationHudPanel_AllFourRegions_HighestStandingButtonUsesLiveOverviewAndInputGuards()
         {
             foreach (RpgExpandedMapSpec spec in RpgExpandedWorldScale.AllSpecs)
@@ -410,8 +484,11 @@ namespace Rpg.Tests.Editor
                     Assert.IsTrue(panel.IsVisible);
                     Assert.AreEqual(RpgWorldMapId.EchoWell, panel.SelectedMapId);
                     Assert.IsTrue(panel.HeaderText.Contains(RpgUiLocalization.Get("map.reputation.panel.current_suffix")));
-                    Assert.IsTrue(panel.ReputationText.Contains("营地折扣"));
-                    Assert.IsFalse(panel.HeaderText.Contains("营地折扣"));
+                    string expectedDiscountMarker = RpgUiLocalization.Language == RpgUiLocalization.Chinese
+                        ? "营地折扣"
+                        : "Camp discount";
+                    Assert.IsTrue(panel.ReputationText.Contains(expectedDiscountMarker));
+                    Assert.IsFalse(panel.HeaderText.Contains(expectedDiscountMarker));
                     Assert.IsTrue(panel.SummaryText.Contains("综合堪舆度"));
                     Assert.IsTrue(panel.SummaryText.Contains("【堪舆里程碑】"));
                     Assert.IsTrue(panel.SummaryText.Contains("【四境声望总览】"));

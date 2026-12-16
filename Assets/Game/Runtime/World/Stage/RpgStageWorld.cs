@@ -730,7 +730,9 @@ namespace Rpg.Runtime
         /// with the camera moved focusShift world units from the player so
         /// the fight sits in the screen's open middle. Zero width restores the
         /// world's own framing. Callers set this only while the screen is
-        /// portrait; landscape screens keep the 320x180 windowbox either way.
+        /// portrait; landscape screens keep their own framing either way (the
+        /// 320x180 view at a whole zoom, plus the extra world of a wider or
+        /// taller screen).
         /// </summary>
         public void FramePortraitBattle(int contentWidth, Vector2 focusShift = default)
         {
