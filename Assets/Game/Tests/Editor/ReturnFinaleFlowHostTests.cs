@@ -721,6 +721,12 @@ namespace Rpg.Tests.Editor
                 Assert.That(visit.TryComeAshore(), Is.False, "A late callback cannot come ashore twice.");
                 Assert.That(facts, Is.EquivalentTo(before), "Coming ashore never writes or repairs a save.");
 
+                // The roll call writes its payload before the confirmed
+                // marker and asks again just before it.
+                write(M15FinalRollCallFacts.ReaderKey, (int)M15RollCallReader.Protagonist);
+                Assert.That(visit.CeremonyReady, Is.True, "A commit in progress is still the same ceremony.");
+                facts.Remove(M15FinalRollCallFacts.ReaderKey);
+
                 write(M05LandingFacts.ArrivalSequenceKey, read(M05LandingFacts.ArrivalSequenceKey) + 1);
                 Assert.That(visit.CeremonyReady, Is.False);
             }
