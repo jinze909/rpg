@@ -96,7 +96,7 @@ namespace Rpg.Runtime
             {
                 new Lamp(new Vector2(24.5f, 25.4f), 1.4f, Lantern),
                 new Lamp(new Vector2(49.5f, 25.4f), 1.4f, Lantern),
-                new Lamp(new Vector2(RpgCampaignRoute.HillPath.x + 2.5f, RpgCampaignRoute.HillPath.y + 2.4f), 1.4f, Lantern),
+                new Lamp(new Vector2(RpgCampaignRoute.HillPath.x + 0.5f, RpgCampaignRoute.HillPath.y + 3.4f), 1.4f, Lantern),
                 new Lamp(new Vector2(RpgCampaignRoute.StageDoor.x + 1f, RpgCampaignRoute.StageDoor.y + 1.6f), 2.6f, Footlight),
                 new Lamp(new Vector2(RpgCampaignRoute.StageDoor.x - 0.4f, RpgCampaignRoute.StageDoor.y + 2.8f), 0.9f, Lantern),
                 new Lamp(new Vector2(RpgCampaignRoute.StageDoor.x + 2.4f, RpgCampaignRoute.StageDoor.y + 2.8f), 0.9f, Lantern)
@@ -177,7 +177,10 @@ namespace Rpg.Runtime
                     // PLACEHOLDER (ART_REVIEW_REQUIRED): RC-05's hill path is
                     // marked by a lantern pole and the third squad's salt by
                     // sacks on the landing until they have their own art.
-                    Prop("lantern_pole", RpgCampaignRoute.HillPath.x + 2, RpgCampaignRoute.HillPath.y),
+                    // The pole stands at the head of the alcove, where the
+                    // path climbs: beside it, the house in front hid it and
+                    // the alcove read as a gap in the wall.
+                    Prop("lantern_pole", RpgCampaignRoute.HillPath.x, RpgCampaignRoute.HillPath.y + 1),
                     Prop("sacks", RpgCampaignRoute.SaltLanding.x + 1, RpgCampaignRoute.SaltLanding.y + 1)
                 };
             }
