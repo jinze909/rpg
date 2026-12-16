@@ -92,5 +92,70 @@ namespace Rpg.Tests.Editor
                 UnityEngine.Object.DestroyImmediate(root);
             }
         }
+
+        [Test]
+        public void TravelItineraryFeedbackBannersLocalizeLiveWithoutRebuildingRows()
+        {
+            string originalLocale = RpgUiLocalization.Language;
+            var root = new GameObject("MapTravelItineraryFeedbackLocaleRoot");
+            try
+            {
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                using (var boot = new RpgMapSceneBootstrapper(
+                    initialMapId: RpgWorldMapId.EchoWell,
+                    overrideTileSlices: new Sprite[] { null }))
+                using (var panel = new RpgMapTravelItineraryHudPanel(root.transform, boot))
+                {
+                    var canvas = root.transform.Find("MapTravelItineraryHudPanel").GetComponent<Canvas>();
+                    var modal = canvas.transform.Find("ItineraryModalBox");
+                    var rows = modal.Find("ItineraryLegRows");
+
+                    Assert.IsTrue(panel.Show(RpgWorldMapId.RedSaltHarbor));
+                    Assert.Greater(rows.childCount, 0);
+                    Transform firstRow = rows.GetChild(0);
+                    int rowCount = panel.DisplayedLegRowCount;
+
+                    Assert.AreEqual(
+                        RpgUiLocalization.Get("map.itinerary.panel.intro", RpgUiLocalization.Chinese),
+                        panel.FeedbackText);
+
+                    RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                    Assert.AreEqual(
+                        RpgUiLocalization.Get("map.itinerary.panel.intro", RpgUiLocalization.English),
+                        panel.FeedbackText);
+                    Assert.AreEqual(rowCount, panel.DisplayedLegRowCount);
+                    Assert.AreSame(firstRow, rows.GetChild(0));
+
+                    // Stale origin departure notice localizes live without rebuilding rows.
+                    Assert.IsTrue(boot.SwitchMap(RpgWorldMapId.MineCamp));
+                    Assert.IsTrue(panel.TryClickDepartFirstLeg());
+                    Assert.AreEqual(
+                        RpgUiLocalization.Get("map.itinerary.panel.feedback.origin_changed_route", RpgUiLocalization.English),
+                        panel.FeedbackText);
+                    firstRow = rows.GetChild(0);
+                    rowCount = panel.DisplayedLegRowCount;
+
+                    RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                    Assert.AreEqual(
+                        RpgUiLocalization.Get("map.itinerary.panel.feedback.origin_changed_route", RpgUiLocalization.Chinese),
+                        panel.FeedbackText);
+                    Assert.AreEqual(rowCount, panel.DisplayedLegRowCount);
+                    Assert.AreSame(firstRow, rows.GetChild(0));
+
+                    // Confirmed departure writes a raw arrival receipt that survives locale switches.
+                    Assert.IsTrue(panel.TryClickDepartFirstLeg());
+                    string arrivalReceipt = panel.FeedbackText;
+                    Assert.IsFalse(string.IsNullOrEmpty(arrivalReceipt));
+
+                    RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                    Assert.AreEqual(arrivalReceipt, panel.FeedbackText);
+                }
+            }
+            finally
+            {
+                RpgUiLocalization.SetLanguage(originalLocale);
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
     }
 }
