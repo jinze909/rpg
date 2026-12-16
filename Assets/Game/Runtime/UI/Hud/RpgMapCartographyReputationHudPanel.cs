@@ -15,7 +15,7 @@ namespace Rpg.Runtime
     public sealed class RpgMapCartographyReputationHudPanel : IDisposable
     {
         // Authored standings and district records retain their Chinese copy.
-        // Only the region selector follows the active UI language.
+        // The heading current-region badge and region selector follow the active UI language.
         private static string Copy(string key) => RpgUiLocalization.Get(key, RpgUiLocalization.Chinese);
 
         private const float NarrowPortraitAspect = 0.60f;
@@ -46,6 +46,8 @@ namespace Rpg.Runtime
         private readonly List<Text> _tabLabels = new List<Text>();
         private readonly List<GameObject> _spawnedRows = new List<GameObject>();
         private RpgWorldMapId _selectedMapId;
+        private string _displayedMapNameZh = string.Empty;
+        private bool _displayedIsCurrentMap;
         private RpgMapWorldReputationOverview _lastWorldReputationOverview;
         private bool _hasCurrentMapCartographyPreview;
         private RpgMapCartographyProgressPreview _lastCartographyPreview;
@@ -356,12 +358,13 @@ namespace Rpg.Runtime
 
             RpgMapGrandRuntimeFacade facade = _bootstrapper.Driver.Facade;
             bool isCurrentMap = facade.CurrentMapId == _selectedMapId;
-            string mapNameZh = ResolveMapDisplayNameZh(_selectedMapId);
+            _displayedIsCurrentMap = isCurrentMap;
+            _displayedMapNameZh = ResolveMapDisplayNameZh(_selectedMapId);
             string honorSegment = string.IsNullOrEmpty(rep.HonorTitleZh)
                 ? string.Empty
                 : string.Format(Copy("map.reputation.panel.honor_segment"), rep.HonorTitleZh);
 
-            _headerText.text = mapNameZh + (isCurrentMap ? Copy("map.reputation.panel.current_suffix") : string.Empty);
+            RefreshHeadingCaption();
             _reputationText.text = string.Format(Copy("map.reputation.panel.standing"),
                                        rep.FactionNameZh, rep.RankNameZh, rep.Points, rep.CampSupplyDiscountPercent) +
                                    honorSegment;
@@ -567,6 +570,18 @@ namespace Rpg.Runtime
                 _tabLabels[i].text = chinese ? spec.DisplayNameZh : CompactEnglishRegionTab(spec);
             }
             _tabLabels[specs.Count].text = RpgUiLocalization.Get("map.reputation.panel.highest_tab");
+            RefreshHeadingCaption();
+        }
+
+        private void RefreshHeadingCaption()
+        {
+            if (_headerText == null || string.IsNullOrEmpty(_displayedMapNameZh))
+            {
+                return;
+            }
+
+            _headerText.text = _displayedMapNameZh +
+                (_displayedIsCurrentMap ? RpgUiLocalization.Get("map.reputation.panel.current_suffix") : string.Empty);
         }
 
         // Use recognizable region names, not the long atlas descriptions that wrap

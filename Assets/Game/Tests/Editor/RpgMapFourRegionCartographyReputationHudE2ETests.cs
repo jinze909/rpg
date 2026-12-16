@@ -133,7 +133,7 @@ namespace Rpg.Tests.Editor
                     Assert.AreEqual(currentRegion, panel.SelectedMapId);
                     Assert.IsTrue(panel.HasCurrentMapCartographyPreview);
                     Assert.AreEqual(currentRegion, panel.LastCartographyPreview.MapId);
-                    StringAssert.Contains("当前所在", panel.HeaderText);
+                    StringAssert.Contains(RpgUiLocalization.Get("map.reputation.panel.current_suffix"), panel.HeaderText);
                     StringAssert.Contains("综合堪舆度", panel.SummaryText);
                     StringAssert.Contains("【堪舆里程碑】", panel.CartographyPreviewSummaryZh);
                     StringAssert.Contains("【四境声望总览】", panel.WorldReputationSummaryZh);

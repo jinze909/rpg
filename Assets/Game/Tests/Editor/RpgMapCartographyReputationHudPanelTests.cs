@@ -91,6 +91,61 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void CartographyCurrentRegionHeadingSuffixLocalizesLiveWithoutRebuildingRows()
+        {
+            var root = new GameObject("Cartography heading suffix locale");
+            string originalLocale = RpgUiLocalization.Language;
+            try
+            {
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                using var boot = new RpgMapSceneBootstrapper(
+                    initialMapId: RpgWorldMapId.EchoWell, overrideTileSlices: new Sprite[] { null });
+                using var panel = new RpgMapCartographyReputationHudPanel(root.transform, boot);
+                panel.LayoutForViewportAspect(320f / 568f);
+                Assert.That(panel.Show(), Is.True);
+
+                var modal = root.transform.Find("MapCartographyReputationHudPanel/CartographyReputationModalBox");
+                var header = modal.Find("HeaderLabel").GetComponent<Text>();
+                var rows = modal.Find("DistrictAndMilestoneRows");
+                var lastRow = rows.GetChild(rows.childCount - 1);
+                int rowCount = panel.DisplayedRowCount;
+
+                void AssertHeaderFits()
+                {
+                    Canvas.ForceUpdateCanvases();
+                    Assert.That(header.preferredWidth, Is.LessThanOrEqualTo(header.rectTransform.rect.width + 1f), header.text);
+                    Assert.That(header.preferredHeight, Is.LessThanOrEqualTo(header.rectTransform.rect.height + 1f), header.text);
+                }
+
+                StringAssert.EndsWith(" [当前所在]", panel.HeaderText);
+                AssertHeaderFits();
+
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                StringAssert.EndsWith(" [You are here]", panel.HeaderText);
+                Assert.That(panel.DisplayedRowCount, Is.EqualTo(rowCount));
+                Assert.That(rows.GetChild(rows.childCount - 1), Is.SameAs(lastRow));
+                AssertHeaderFits();
+
+                panel.LayoutForViewportAspect(960f / 540f);
+                StringAssert.EndsWith(" [You are here]", panel.HeaderText);
+                AssertHeaderFits();
+
+                Assert.That(panel.TrySelectRegion(RpgWorldMapId.RedSaltHarbor), Is.True);
+                Assert.That(panel.HeaderText, Does.Not.Contain("[You are here]"));
+                Assert.That(panel.HeaderText, Does.Not.Contain("[当前所在]"));
+
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                Assert.That(panel.HeaderText, Does.Not.Contain("[You are here]"));
+                Assert.That(panel.HeaderText, Does.Not.Contain("[当前所在]"));
+            }
+            finally
+            {
+                RpgUiLocalization.SetLanguage(originalLocale);
+                Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
         public void CartographyReputationHudPanel_AllFourRegions_HighestStandingButtonUsesLiveOverviewAndInputGuards()
         {
             foreach (RpgExpandedMapSpec spec in RpgExpandedWorldScale.AllSpecs)
@@ -354,7 +409,7 @@ namespace Rpg.Tests.Editor
                     Assert.IsTrue(panel.Show());
                     Assert.IsTrue(panel.IsVisible);
                     Assert.AreEqual(RpgWorldMapId.EchoWell, panel.SelectedMapId);
-                    Assert.IsTrue(panel.HeaderText.Contains("当前所在"));
+                    Assert.IsTrue(panel.HeaderText.Contains(RpgUiLocalization.Get("map.reputation.panel.current_suffix")));
                     Assert.IsTrue(panel.ReputationText.Contains("营地折扣"));
                     Assert.IsFalse(panel.HeaderText.Contains("营地折扣"));
                     Assert.IsTrue(panel.SummaryText.Contains("综合堪舆度"));
