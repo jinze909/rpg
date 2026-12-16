@@ -386,17 +386,17 @@ namespace Rpg.Runtime
         private static void LayoutRegionRow(GameObject row, int index, bool portrait)
         {
             var rect = (RectTransform)row.transform;
-            float height = portrait ? 234f : 72f;
-            float spacing = portrait ? 16f : 8f;
+            float height = portrait ? 242f : 72f;
+            float spacing = portrait ? 10f : 8f;
             rect.anchoredPosition = new Vector2(0f, -index * (height + spacing));
             rect.sizeDelta = new Vector2(0f, height);
 
             var title = row.transform.Find("Title").GetComponent<Text>();
-            SetLayout(title.rectTransform, 0.02f, 0.54f, portrait ? 0.62f : 0.72f, 0.96f);
+            SetLayout(title.rectTransform, 0.02f, portrait ? 0.64f : 0.54f, portrait ? 0.62f : 0.72f, portrait ? 0.98f : 0.96f);
             SetTextFontSize(title, portrait ? 54 : 18);
 
             var detail = row.transform.Find("Detail").GetComponent<Text>();
-            SetLayout(detail.rectTransform, 0.02f, 0.05f, portrait ? 0.62f : 0.72f, 0.50f);
+            SetLayout(detail.rectTransform, 0.02f, portrait ? 0.02f : 0.05f, portrait ? 0.62f : 0.72f, portrait ? 0.62f : 0.50f);
             SetTextFontSize(detail, portrait ? 36 : 16);
 
             var action = (RectTransform)row.transform.Find("TravelButton");
