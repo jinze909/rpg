@@ -688,6 +688,128 @@ namespace Rpg.Tests.Editor
             }
         }
 
+        private static void RecordM14RouteA(Func<string, int> read, Action<string, int> write)
+        {
+            Assert.That(M14FinalPassageFacts.TryRecord(new M14FinalPassageRecord(
+                M13ApproachRoute.RouteASupervisedCivilian, M14PassageOutcome.RouteASupervisedCivilianEstablished,
+                true, M14StraitArrival.StandardDeparting, M14StraitArrival.StandardStaying,
+                M14StraitArrival.StandardUndecided, M14BorderForceAction.NotRouteB,
+                M14LuJunDisposition.Detained, M14AyuanOutcome.Safe, false, true, true), read, write), Is.True);
+        }
+
+        [Test]
+        public void LinchaoHomecomingNeedsTheSavedPassageAndNeverWritesTheSave()
+        {
+            var facts = new Dictionary<string, int>();
+            SeedThroughM09(facts);
+            Func<string, int> read = Reader(facts);
+            Action<string, int> write = (key, value) => facts[key] = value;
+            WriteM03Camp(write, M03LuConfession.NotAsked, M03SecrecyAnswer.NotTriggered);
+            RecordM10AndM11(read, write, true);
+            RecordM12(read, write, true);
+            RecordM13RouteA(read, write);
+            Assert.That(M15HomecomingArrival.TryBegin(read, out _), Is.False,
+                "Without a saved passage the fleet has not come home.");
+            RecordM14RouteA(read, write);
+            var before = new Dictionary<string, int>(facts);
+            Assert.That(M15HomecomingArrival.TryBegin(read, out var visit), Is.True);
+            using (visit)
+            {
+                Assert.That(visit.CeremonyReady, Is.False, "Offering the harbor is not standing at the stele.");
+                Assert.That(visit.TryComeAshore(), Is.True);
+                Assert.That(visit.CeremonyReady, Is.True);
+                Assert.That(visit.TryComeAshore(), Is.False, "A late callback cannot come ashore twice.");
+                Assert.That(facts, Is.EquivalentTo(before), "Coming ashore never writes or repairs a save.");
+
+                // The roll call writes its payload before the confirmed
+                // marker and asks again just before it.
+                write(M15FinalRollCallFacts.ReaderKey, (int)M15RollCallReader.Protagonist);
+                Assert.That(visit.CeremonyReady, Is.True, "A commit in progress is still the same ceremony.");
+                facts.Remove(M15FinalRollCallFacts.ReaderKey);
+
+                write(M05LandingFacts.ArrivalSequenceKey, read(M05LandingFacts.ArrivalSequenceKey) + 1);
+                Assert.That(visit.CeremonyReady, Is.False);
+            }
+        }
+
+        [Test]
+        public void ContinueAfterThePassageComesHomeAndHoldsTheRollCall()
+        {
+            var root = new GameObject("M15 Linchao homecoming");
+            var facts = new Dictionary<string, int>();
+            SeedThroughM09(facts);
+            Func<string, int> read = Reader(facts);
+            Action<string, int> write = (key, value) => facts[key] = value;
+            WriteM03Camp(write, M03LuConfession.NotAsked, M03SecrecyAnswer.NotTriggered);
+            RecordM10AndM11(read, write, true);
+            RecordM12(read, write, true);
+            RecordM13RouteA(read, write);
+            RecordM14RouteA(read, write);
+            var before = new Dictionary<string, int>(facts);
+            string previousLanguage = RpgUiLocalization.Language;
+            M06MineCampSceneHost resumed = null;
+            try
+            {
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                Assert.That(M06MineCampSceneHost.TryCreateResume(root.transform,
+                    ReturnStoryResumePoint.CampaignEntry, read, write, () => { }, out resumed), Is.True);
+                Assert.That(resumed.ActiveStraitCard, Is.Null, "M14 is already saved.");
+                var card = resumed.ActiveHomecomingCard;
+                Assert.That(card, Is.Not.Null, "After the passage the story goes home to Linchao.");
+                Assert.That(card.Heading.text, Does.Contain("回临潮"));
+                Assert.That(card.Body.text.Replace("\n", ""), Does.Contain("临潮"));
+                Assert.That(resumed.ActiveCampaignEntry.TryOpenNextMainStoryStage(), Is.False,
+                    "A saved passage is not yet the anniversary at the stele.");
+                Assert.That(resumed.ActiveCampaignEntry.CommandHub.FinaleHub.ActiveM15Host, Is.Null);
+
+                foreach (var locale in new[] { RpgUiLocalization.English, RpgUiLocalization.Chinese })
+                {
+                    RpgUiLocalization.SetLanguage(locale);
+                    card.LayoutForViewportAspect(320f / 800f);
+                    RpgFrameCapture.CaptureOverlayCanvasAt(card.Canvas,
+                        $"m15-homecoming-card-portrait-{(locale == RpgUiLocalization.Chinese ? "zh" : "en")}",
+                        320, 800);
+                }
+                Assert.That(card.Choice(0).IsInteractable(), Is.True);
+                card.Choice(0).onClick.Invoke();
+                Assert.That(resumed.ActiveHomecomingCard, Is.Null);
+                var m15 = resumed.ActiveCampaignEntry.CommandHub.FinaleHub.ActiveM15Host;
+                var view = m15?.ActiveView;
+                Assert.That(view, Is.Not.Null, "Coming ashore opens the anniversary at the stele.");
+                Assert.That(view.Heading.text, Does.Contain("纪念日"));
+                Assert.That(facts, Is.EquivalentTo(before), "Walking up to the stele records nothing yet.");
+                view.LayoutForViewportAspect(320f / 800f);
+                RpgFrameCapture.CaptureOverlayCanvasAt(view.Panel.GetComponentInParent<Canvas>(),
+                    "m15-stele-portrait-zh", 320, 800);
+
+                view.Pager.FinishAll();
+                view.ProtagonistReaderButton.onClick.Invoke();
+                view.Pager.FinishAll();
+                view.PublicTrueNameButton.onClick.Invoke();
+                view.Pager.FinishAll();
+                Assert.That(view.CarveNamesSteleButton.IsInteractable(), Is.False,
+                    "Nothing records a returnee's consent, so no names can be carved.");
+                view.KeepOriginalSteleButton.onClick.Invoke();
+                Assert.That(m15.IsCompleted, Is.True);
+                resumed.Tick(0.016f);
+                Assert.That(m15.ActiveView, Is.SameAs(view), "The closing page stays up after the save.");
+                Assert.That(resumed.ActiveHomecomingCard, Is.Null);
+                view.Pager.FinishAll();
+                view.CloseEndingButton.onClick.Invoke();
+                Assert.That(m15.ActiveView, Is.Null);
+                Assert.That(M15FinalRollCallFacts.TryRead(read, out M15FinalRollCallRecord? saved), Is.True);
+                Assert.That(saved.HasValue, Is.True);
+                Assert.That(saved.Value.Reader, Is.EqualTo(M15RollCallReader.Protagonist));
+                Assert.That(saved.Value.SteleInscription, Is.EqualTo(M15SteleInscription.KeepOriginal));
+            }
+            finally
+            {
+                resumed?.Dispose();
+                RpgUiLocalization.SetLanguage(previousLanguage);
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
         [Test]
         public void UnprovenOrMissingSceneContextCannotOpenAnyFinaleStage()
         {

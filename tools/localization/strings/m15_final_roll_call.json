@@ -49,5 +49,8 @@
   "m15.final_roll_call.stele.old_line": {"en": "The old line is still there: \"The enemy burned the pontoon bridge. The Third Brigade held the bridgehead; all perished.\"\nStonemason: \"The original inscription remains. That's the rule. There's room below it. What goes there is your call.\"\n", "zh": "碑上那一行旧字还在：“敌军火攻浮桥，第三旅死守桥头，全员殉国。”\n石匠：“旧碑原文保留，这是规矩。底下还有地方。刻什么，你说。”\n"},
   "m15.final_roll_call.stele.consent_many": {"en": "{0} returnees have pressed their thumbprints to the list, willing to have their names carved.", "zh": "单子上，有 {0} 个归来的人按了手印，愿意把名字刻上去。"},
   "m15.final_roll_call.stele.consent_one": {"en": "One returnee has pressed a thumbprint to the list, willing to have a name carved.", "zh": "单子上，有 1 个归来的人按了手印，愿意把名字刻上去。"},
-  "m15.final_roll_call.stele.consent_none": {"en": "No returnee has pressed a thumbprint to the list yet. Without one, not a single name can be carved.", "zh": "单子上还没有一个归来的人按手印。没有手印，一个名字也不能刻。"}
+  "m15.final_roll_call.stele.consent_none": {"en": "No returnee has pressed a thumbprint to the list yet. Without one, not a single name can be carved.", "zh": "单子上还没有一个归来的人按手印。没有手印，一个名字也不能刻。"},
+  "m15.homecoming.heading": {"en": "HOME TO LINCHAO", "zh": "回临潮"},
+  "m15.homecoming.body": {"en": "The fleet clears Huilan and turns back for Linchao. Nobody on deck says much. Everyone watches the coastline come closer.", "zh": "船队出了回澜关，往临潮开回去。甲板上没什么人说话，大家都看着前面的海岸线一点一点近了。"},
+  "m15.homecoming.go": {"en": "Go ashore at Linchao", "zh": "在临潮上岸"}
 }
