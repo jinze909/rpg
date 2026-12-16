@@ -244,7 +244,7 @@ namespace Rpg.Runtime
             {
                 _modalRect.sizeDelta = nextModalSize;
                 SetAnchors(_headerText.rectTransform, new Vector2(0.04f, 0.905f), new Vector2(0.96f, 0.975f));
-                _headerText.fontSize = 42;
+                _headerText.fontSize = 34;
 
                 SetAnchors(_gradeBannerRect, new Vector2(0.04f, 0.720f), new Vector2(0.96f, 0.895f));
                 _gradeBannerText.fontSize = 38;
