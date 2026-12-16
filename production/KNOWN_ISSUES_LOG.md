@@ -119,6 +119,7 @@
 - 未知。教学战是否好玩、新玩家第一次能否看懂头顶意图牌与提示、T4 晃缆 10 点伤害是否显得不公平、真实显示器与真实手机上的可读性，都没有验证。自动测试只能证明预告数字与 ORK 实际结算一致，不能证明好玩。
 - 证据。`S00BridgeheadTutorialOrkTests`、`WhitewaterRescueChoiceInputTests`（手柄打完 7 回合、T4 落败重试，每回合比对头顶牌与卡片、检查“新”标签出现与消失、截图里牌不压人物和面板）、`WhitewaterDefenseOverheadIntentMarkerTests`、`WhitewaterDefenseNewCommandBadgeTests`、`WhitewaterDefenseEncounterTests`（含 HP 条重排）、`WhitewaterDefenseMultiAspectFocusTests`，以及 36 张 `s00-tutorial-*-{zh,en}[-portrait]` 截图。结果以合入 SHA 的 Unity ORK P0 为准（见 PR #2431）。
 - 保留区（2026-12-16，分支 `codex/pending/battle-ui-reserved-bands`，BACKLOG“战斗 UI 现代化”第一步）。界面原先是半透明面板叠在地图上下边缘（上方的灯、下方的水面和桥右下角）。现在上下各有一条不透明的保留带，边缘一道细铜线：上带从屏幕顶到标题框下沿（16:9 下 70 px，在远侧桥栏 72 px 之上），放标题和三张敌人卡；下带从命令面板上沿（16:9 下 362 px，桥面下沿 359 px）到屏幕底，放主角卡和命令面板；竖屏下带从敌人卡行上沿开始。两条带都在所有面板和头顶意图牌之下绘制，不接收点击，名字里没有 panel/card，实时皮肤不给它们加铜框。镜头和面板位置都没动，只把面板后面的地图换成实心底，ORK 结算不变。测试：`S00BridgeheadHudKeepsTheBridgeOpenOnEveryScreenShape` 在 16:9、4:3、21:9、32:9、9:16、320×800 下断言两条带横贯全屏、不透明、不挡桥面、每个面板和按钮都落在某条带内；录屏走查断言人影和头顶牌不在带下。只做了玩家流程里唯一的战斗（S00 桥头）；声井沙盒和未接入的 Live 战斗没改。
+- 底栏空块（2026-12-16，分支 `codex/pending/s00-battle-tall-hero-card`）。横屏时英雄卡只有 58 高，命令面板 164 高，卡片上方留下一块空的底栏。现在横屏英雄卡与命令面板同高并排，头像放大一倍，名字和血条也加大；英雄受伤飘字改在卡片内名字上方，不压到桥面。竖屏和窄屏布局不变。EditMode 布局测试新增“横屏英雄卡与命令面板同高、在其左侧”。
 - 下一行动。有真人试玩时观察新玩家是否先看头顶牌还是右上角卡片，以及右下角飘字是否看得到。
 
 ## AGENT-TEXT-001 · 指令文本精简后的未验证项（2026-12-09）
