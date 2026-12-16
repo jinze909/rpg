@@ -818,6 +818,12 @@ namespace Rpg.Tests.Editor
                 Assert.That(visit.TryComeAshore(), Is.False, "A late callback cannot come ashore twice.");
                 Assert.That(facts, Is.EquivalentTo(before), "Coming ashore never writes or repairs a save.");
 
+                // The roll call writes its payload before the confirmed
+                // marker and asks again just before it.
+                write(M15FinalRollCallFacts.ReaderKey, (int)M15RollCallReader.Protagonist);
+                Assert.That(visit.CeremonyReady, Is.True, "A commit in progress is still the same ceremony.");
+                facts.Remove(M15FinalRollCallFacts.ReaderKey);
+
                 write(M05LandingFacts.ArrivalSequenceKey, read(M05LandingFacts.ArrivalSequenceKey) + 1);
                 Assert.That(visit.CeremonyReady, Is.False);
             }
@@ -951,6 +957,10 @@ namespace Rpg.Tests.Editor
                 Assert.That(visit.AtLinchaoAfternoon, Is.True);
                 Assert.That(visit.TryStepOutside(), Is.False, "A late callback cannot step out twice.");
                 Assert.That(facts, Is.EquivalentTo(before), "Stepping out never writes or repairs a save.");
+
+                write(M16EpilogueFacts.StandingSpotKey, (int)M16StandingSpot.MemorialSteleSunset);
+                Assert.That(visit.AtLinchaoAfternoon, Is.True, "An epilogue commit in progress is the same afternoon.");
+                facts.Remove(M16EpilogueFacts.StandingSpotKey);
 
                 write(M05LandingFacts.ArrivalSequenceKey, read(M05LandingFacts.ArrivalSequenceKey) + 1);
                 Assert.That(visit.AtLinchaoAfternoon, Is.False);
