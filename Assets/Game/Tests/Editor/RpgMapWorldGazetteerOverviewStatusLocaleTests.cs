@@ -1,0 +1,85 @@
+using NUnit.Framework;
+using Rpg.Runtime;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace Rpg.Tests.Editor
+{
+    public sealed class RpgMapWorldGazetteerOverviewStatusLocaleTests
+    {
+        [Test]
+        public void GazetteerOverviewStatusFollowsLocaleAndRoutePreferenceWithoutRebuildingRows()
+        {
+            string previousLanguage = RpgUiLocalization.Language;
+            var root = new GameObject("MapWorldGazetteerOverviewStatusLocaleRoot");
+            try
+            {
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                using (var boot = new RpgMapSceneBootstrapper(
+                    initialMapId: RpgWorldMapId.EchoWell,
+                    overrideTileSlices: new Sprite[] { null }))
+                {
+                    var panel = new RpgMapWorldGazetteerHudPanel(root.transform, boot);
+                    try
+                    {
+                        Assert.IsTrue(panel.Show(RpgMapGazetteerHudTab.RegionOverview));
+                        var canvas = root.transform.Find("MapWorldGazetteerHudPanel").GetComponent<Canvas>();
+                        var modal = canvas.transform.Find("GazetteerModalBox");
+                        var status = modal.Find("StatusLabel").GetComponent<Text>();
+                        var rows = modal.Find("GazetteerRows");
+                        Assert.AreEqual(4, rows.childCount);
+
+                        string mapName = boot.Driver.Facade.Session.Host.Layout.Spec.DisplayNameZh;
+                        string expectedFastestZh = $"当前所在：{mapName}｜共收录 4 处 world-map 巨幅区域｜路径：最短耗时";
+                        string expectedFastestEn = $"Current location: {mapName} | 4 large world-map regions recorded | Route: fastest";
+                        string expectedSafestEn = $"Current location: {mapName} | 4 large world-map regions recorded | Route: safest first";
+                        string expectedSafestZh = $"当前所在：{mapName}｜共收录 4 处 world-map 巨幅区域｜路径：避险优先";
+
+                        Assert.AreEqual(expectedFastestZh, panel.StatusText);
+                        panel.ApplyLayoutForViewportAspect(320f / 568f);
+                        Canvas.ForceUpdateCanvases();
+                        Assert.LessOrEqual(status.preferredHeight, status.rectTransform.rect.height + 1f, status.text);
+                        RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "map-gazetteer-overview-status-320x568-zh", 320, 568);
+
+                        Transform firstRow = rows.GetChild(0);
+                        RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                        Assert.AreEqual(expectedFastestEn, panel.StatusText);
+                        Assert.AreSame(firstRow, rows.GetChild(0));
+                        Assert.AreEqual(RpgMapGazetteerHudTab.RegionOverview, panel.ActiveTab);
+                        foreach (float aspect in new[] { 1280f / 720f, 320f / 800f, 320f / 568f })
+                        {
+                            panel.ApplyLayoutForViewportAspect(aspect);
+                            Canvas.ForceUpdateCanvases();
+                            Assert.IsFalse(status.resizeTextForBestFit);
+                            Assert.LessOrEqual(status.preferredHeight, status.rectTransform.rect.height + 1f,
+                                "StatusLabel clips vertically in en at aspect " + aspect);
+                        }
+                        RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "map-gazetteer-overview-status-320x568-en", 320, 568);
+
+                        Assert.IsTrue(panel.TryToggleSafestRoute());
+                        Assert.AreEqual(expectedSafestEn, panel.StatusText);
+                        Canvas.ForceUpdateCanvases();
+                        Assert.LessOrEqual(status.preferredHeight, status.rectTransform.rect.height + 1f, status.text);
+
+                        Transform safestRow = rows.GetChild(0);
+                        RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                        Assert.AreEqual(expectedSafestZh, panel.StatusText);
+                        Assert.AreSame(safestRow, rows.GetChild(0));
+                    }
+                    finally
+                    {
+                        panel.Dispose();
+                    }
+
+                    Assert.DoesNotThrow(() => RpgUiLocalization.SetLanguage(RpgUiLocalization.English));
+                    Assert.DoesNotThrow(() => RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese));
+                }
+            }
+            finally
+            {
+                RpgUiLocalization.SetLanguage(previousLanguage);
+                Object.DestroyImmediate(root);
+            }
+        }
+    }
+}

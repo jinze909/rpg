@@ -64,11 +64,15 @@ namespace Rpg.Tests.Editor
                     Assert.IsTrue(gazetteer.Show());
                     Assert.AreEqual(4, gazetteer.DisplayedRowCount);
                     Assert.IsFalse(gazetteer.PreferSafestRoute);
-                    StringAssert.Contains("路径：最短耗时", gazetteer.StatusText);
+                    StringAssert.Contains(
+                        RpgUiLocalization.Language == RpgUiLocalization.Chinese ? "路径：最短耗时" : "Route: fastest",
+                        gazetteer.StatusText);
 
                     Assert.IsTrue(gazetteer.TryToggleSafestRoute());
                     Assert.IsTrue(gazetteer.PreferSafestRoute);
-                    StringAssert.Contains("路径：避险优先", gazetteer.StatusText);
+                    StringAssert.Contains(
+                        RpgUiLocalization.Language == RpgUiLocalization.Chinese ? "路径：避险优先" : "Route: safest first",
+                        gazetteer.StatusText);
 
                     Assert.IsTrue(gazetteer.TrySearch("声井"));
                     Assert.Greater(gazetteer.LastSearchHitCount, 0);

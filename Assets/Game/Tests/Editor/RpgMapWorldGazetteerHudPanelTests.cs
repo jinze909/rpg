@@ -1013,7 +1013,8 @@ namespace Rpg.Tests.Editor
                     Assert.AreEqual(4, panel.DisplayedRowCount);
                     Assert.IsTrue(panel.TryToggleSafestRoute());
                     Assert.IsTrue(panel.PreferSafestRoute);
-                    Assert.IsTrue(panel.StatusText.Contains("路径：避险优先"));
+                    Assert.IsTrue(panel.StatusText.Contains(
+                        RpgUiLocalization.Language == RpgUiLocalization.Chinese ? "路径：避险优先" : "Route: safest first"));
                     search.onClick.Invoke();
                     clear.onClick.Invoke();
                     Assert.AreEqual(string.Empty, panel.SearchQuery);
@@ -1078,7 +1079,8 @@ namespace Rpg.Tests.Editor
                     Assert.AreEqual(4, panel.DisplayedRowCount);
                     Assert.AreEqual(4, panel.LastCards.Count);
                     Assert.IsFalse(panel.PreferSafestRoute);
-                    Assert.IsTrue(panel.StatusText.Contains("路径：最短耗时"));
+                    Assert.IsTrue(panel.StatusText.Contains(
+                        RpgUiLocalization.Language == RpgUiLocalization.Chinese ? "路径：最短耗时" : "Route: fastest"));
                     Assert.IsTrue(panel.HeaderText.Contains("补给箱 42"));
                     Assert.IsTrue(panel.HeaderText.Contains("捷径 16"));
                     Assert.IsTrue(panel.HeaderText.Contains("悬赏 12"));
@@ -1086,7 +1088,8 @@ namespace Rpg.Tests.Editor
                     // Toggling safest-route mode updates live status label cleanly.
                     Assert.IsTrue(panel.TryToggleSafestRoute());
                     Assert.IsTrue(panel.PreferSafestRoute);
-                    Assert.IsTrue(panel.StatusText.Contains("路径：避险优先"));
+                    Assert.IsTrue(panel.StatusText.Contains(
+                        RpgUiLocalization.Language == RpgUiLocalization.Chinese ? "路径：避险优先" : "Route: safest first"));
 
                     // Live route-risk & provisioning badges render on MineCamp row and update after auto-provisioning.
                     Text mineRowBefore = root.transform

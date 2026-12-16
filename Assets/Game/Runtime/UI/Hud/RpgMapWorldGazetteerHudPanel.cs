@@ -71,6 +71,7 @@ namespace Rpg.Runtime
         private readonly List<GameObject> _spawnedRows = new List<GameObject>();
         private List<RpgMapRegionGazetteerCard> _lastCards = new List<RpgMapRegionGazetteerCard>();
         private RpgMapGazetteerHudTab _activeTab = RpgMapGazetteerHudTab.RegionOverview;
+        private string _displayedMapNameZh = string.Empty;
         private string _searchQuery = string.Empty;
         private bool _filterActiveMapOnly;
         private bool _preferSafestRoute;
@@ -308,6 +309,24 @@ namespace Rpg.Runtime
                 RefreshSearchPageCaption();
                 RefreshSearchStatusCaption();
             }
+            else
+            {
+                RefreshOverviewStatusCaption();
+            }
+        }
+
+        private void RefreshOverviewStatusCaption()
+        {
+            if (_statusText == null || string.IsNullOrEmpty(_displayedMapNameZh))
+            {
+                return;
+            }
+
+            _statusText.text = string.Format(
+                    RpgUiLocalization.Get("map.gazetteer.overview_status"),
+                    _displayedMapNameZh) +
+                RpgUiLocalization.Get("map.gazetteer.separator") +
+                RpgUiLocalization.Get(RoutePreferenceCaptionKey);
         }
 
         private void RefreshSearchPageCaption()
@@ -591,9 +610,8 @@ namespace Rpg.Runtime
             if (_activeTab == RpgMapGazetteerHudTab.RegionOverview)
             {
                 _searchPager.SetActive(false);
-                _statusText.text = string.Format(Copy("map.gazetteer.overview_status"),
-                                       facade.Session.Host.Layout.Spec.DisplayNameZh) +
-                                   Copy("map.gazetteer.separator") + Copy(RoutePreferenceCaptionKey);
+                _displayedMapNameZh = facade.Session.Host.Layout.Spec.DisplayNameZh;
+                RefreshOverviewStatusCaption();
 
                 for (int i = 0; i < cards.Count; i++)
                 {
