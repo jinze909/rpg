@@ -142,6 +142,11 @@ namespace Rpg.Runtime
         private readonly StatusCard[] enemyCards = new StatusCard[EnemyCount];
         private RectTransform objectivePanel;
         private RectTransform commandPanel;
+        // Opaque bands at the top and bottom edges: the title and spearman
+        // cards sit on the top band, the hero card and commands on the bottom
+        // one, and the world camera keeps the whole bridge deck between them.
+        private RectTransform topBand;
+        private RectTransform bottomBand;
         private List<Combatant> originalBattleMembers;
         private (int Current, int Maximum) originalHeroHealth;
         private (int Current, int Maximum) originalEnemyHealth;
@@ -1202,7 +1207,10 @@ namespace Rpg.Runtime
             scaler.referenceResolution = new Vector2(960f, 540f);
             RpgUiTheme.FitReferenceArea(scaler);
             hud.gameObject.AddComponent<GraphicRaycaster>();
-            // First children: the overhead plates draw under every panel.
+            // The reserved bands draw first, under everything else.
+            topBand = CreateReservedBand("S00 battle top band", true);
+            bottomBand = CreateReservedBand("S00 battle bottom band", false);
+            // Then the overhead plates, under every panel.
             intentMarkers = new WhitewaterDefenseIntentMarkers(hud.transform, EnemyCount, SelectTarget);
 
             art = RpgPixelArtManifest.LoadDefault();
@@ -1571,6 +1579,16 @@ namespace Rpg.Runtime
             }
 
             ApplyUiScale();
+            // The bands run edge to edge. The top one ends at the title
+            // plate's lower edge (above the far railing); the bottom one starts
+            // at the highest part below the deck: the command panel or hero
+            // card on landscape, the spearman row on a portrait screen.
+            float topBandEdge = plate.y - PlateHeight * 0.5f;
+            float bottomBandEdge = portrait
+                ? heroY + HeroCardHeight * 0.5f + EnemyCardGap + EnemyCardHeight
+                : Mathf.Max(list.y + panelHeight * 0.5f, heroY + HeroCardHeight * 0.5f);
+            LayoutReservedBand(topBand, topBandEdge * uiScale, halfHeight * uiScale, halfWidth * uiScale);
+            LayoutReservedBand(bottomBand, -halfHeight * uiScale, bottomBandEdge * uiScale, halfWidth * uiScale);
             float now = Time.unscaledTime;
             foreach (DamagePopup popup in popups)
                 PositionDamagePopup(popup, now);
@@ -1608,6 +1626,46 @@ namespace Rpg.Runtime
                 card.Home *= k;
                 Scale((RectTransform)card.Root.transform);
             }
+        }
+
+        private const float BandEdgeThickness = 2f;
+        private static readonly Color BandFill = new Color(0.035f, 0.045f, 0.06f, 1f);
+        private static readonly Color BandEdge = new Color(0.55f, 0.45f, 0.29f, 1f);
+
+        // An opaque strip with a thin brass line on the edge that faces the
+        // world. Not a "panel" by name, so the live skin leaves it plain.
+        private RectTransform CreateReservedBand(string objectName, bool top)
+        {
+            var band = new GameObject(objectName, typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+            band.transform.SetParent(hud.transform, false);
+            var rect = (RectTransform)band.transform;
+            rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(0.5f, 0.5f);
+            var image = band.GetComponent<Image>();
+            image.color = BandFill;
+            image.raycastTarget = false;
+            var edge = new GameObject(objectName + " edge", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+            edge.transform.SetParent(band.transform, false);
+            var edgeRect = (RectTransform)edge.transform;
+            edgeRect.anchorMin = new Vector2(0f, top ? 0f : 1f);
+            edgeRect.anchorMax = new Vector2(1f, top ? 0f : 1f);
+            edgeRect.pivot = new Vector2(0.5f, top ? 0f : 1f);
+            edgeRect.anchoredPosition = Vector2.zero;
+            edgeRect.sizeDelta = new Vector2(0f, BandEdgeThickness);
+            var edgeImage = edge.GetComponent<Image>();
+            edgeImage.color = BandEdge;
+            edgeImage.raycastTarget = false;
+            return rect;
+        }
+
+        // Places a band between two canvas heights, across the whole canvas.
+        private static void LayoutReservedBand(RectTransform band, float bottom, float top, float halfWidth)
+        {
+            if (band == null)
+                return;
+            float height = Mathf.Max(0f, top - bottom);
+            band.anchoredPosition = new Vector2(0f, bottom + height * 0.5f);
+            band.sizeDelta = new Vector2(2f * halfWidth, height);
+            band.localScale = Vector3.one;
         }
 
         private static void PositionButton(Button button, Vector2 position, float width, float height)
