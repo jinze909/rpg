@@ -195,8 +195,8 @@ namespace Rpg.Runtime
 
             _modalRect.sizeDelta = new Vector2(900f, portrait ? 1500f : 510f);
             SetLayout(_headerText.rectTransform, 0.04f, portrait ? 0.895f : 0.86f,
-                portrait ? 0.96f : 0.68f, 0.96f);
-            SetTextFontSize(_headerText, portrait ? 40 : 18);
+                portrait ? 0.96f : 0.68f, portrait ? 0.98f : 0.96f);
+            SetTextFontSize(_headerText, portrait ? 38 : 18);
 
             SetLayout((RectTransform)_campRestButton.transform, portrait ? 0.04f : 0.70f,
                 portrait ? 0.800f : 0.86f, portrait ? 0.65f : 0.96f, portrait ? 0.892f : 0.96f);
