@@ -131,6 +131,7 @@
 
 - 类型与状态。PR #2270 把暴击星爆、格挡火花、破甲碎裂、重击预警接到教学战斗；以下为已知限制，未修。
 - 限制。① 破甲与格挡火花是单实例：第 8 回合起三名矛兵同回合都刺击时，举盾会连续触发三次，前两次破甲被打断，只看得清最后一名。最优 7 回合路线不会遇到。② 破甲锚在矛兵静止位置，冲刺回退的约 0.3 秒内碎片与人影错位。③ 特效用默认精灵材质，可能被白水渡的蓝色夜光压暗。
+- 更正（2026-12-16）。上面三条限制此前已修，索引一直写着“未修”。① 破甲与格挡火花改为各 4 个并发槽位（72d680a4），满了按先后顺序替换最早的一个（908b1faf）；`S00TutorialBattleEffectsTests.ThreeShieldedSpearmenInOneEnemyPhase_KeepEveryGuardAndArmorBreakVisible` 与 `RpgLiveCombatArmorBreakShatterOverhaulTests.TriggerArmorBreak_SupportsThreeConcurrentShattersWithoutInterruptingEarlierBursts` 覆盖。② 破甲跟随矛兵的可见精灵（0844d463），`ShieldedThrust_ArmorBreakFollowsTheSpearmanDuringDashBack` 覆盖。③ 三种特效改用不受 2D 夜光影响的共享材质 `S00CombatEffectsUnlit`（0dcc8285），`ProceduralCombatEffectsUseTheSharedUnlitSpriteMaterial` 覆盖。这些测试在 9f019d1b 的 Unity ORK P0（Run 49741502946）里随 EditMode 一起通过；本次没有重新查看三张特效截图。
 - 证据。三张 `s00-tutorial-fx-*-en` 截图逐张检查；日志里出现 `RPG_S00_FX_CAPTURE_MISSED` 表示该张因长帧未截到，不算通过。
 - 战斗逐帧（2026-12-13，#2655）。主角出刀、收势、举盾、受击用原有 `s00_player_*` 帧；矛兵受击帧 `bridge_guard_hurt` 由 `tools/art/battle_poses.py` 从待机帧平移生成（头和矛尖后仰 2 像素、肩 1 像素），`ART_REVIEW_REQUIRED`：未经美术复核，可能需要手绘。已知出入：现有 `s00_player_*` 帧手里是刀，剧本里沈砾递给主角的是“税务官”扳手，未改。
 
@@ -178,6 +179,7 @@
 - 核对（2026-12-16，读代码，未跑 Unity）。① 自动存档已合入（a48c6450）。④ 已不成立：`ReturnStoryResumePoint` 现有 M04XiaodouFarewell、M05RedSaltHarbor、M06MineCamp、M07ExtractionNight 续玩点。③ 见 M08-NIGHT-TOWN-001。仍待办 ② 与 ⑥。
 
 - ② 已修（2026-12-16，[PR #2898](https://github.com/jinze909/rpg/pull/2898)，候选 `777aa4b1` 的 Unity ORK P0 [Run 49736398982](https://github.com/jinze909/rpg/actions/runs/49736398982) 通过，截图 `entry-title-after-start-over-zh` 看过：退出后标题只有“开始故事”）。确认「从头开始」时就清掉旧航次：内存里执行陆钧营地原有的同一套清除（`ReturnOpeningContinuation.TryResetPreviousOutboundFacts` 加 M03 回答），再由 Makinom 重写 AUTO 槽，所以中途退出不再出现“继续”，重启也不会。原做法把清除留到营地，玩家在 S00–M02 重玩时改过的 M00/M02 事实（后面 M06、M09、M12、RC-05 会读）会和旧航次混在一起被“继续”读到。手动检查点（槽 0）不写，仍可从“读取检查点”读回；`ReturnStoryAutosave.ChooseContinueFile` 在 AUTO 是「从头开始」写下的无航次文件且不早于检查点时不再让“继续”指向检查点。提示文案改为「旧航次进度会立即清除，已存的检查点保留。仍要从头开始吗？」。“开始故事”只在内存有航次、AUTO 有航次或“继续”可用时才问。证据：EditMode `ReturnStoryResumeM04Tests.ContinueOffersTheLatestFileNotTheFurthest`（从头开始文件的取舍）；`RpgTitleContinueTests`、`RpgTitleContinueM04Tests`（确认后事实清零、AUTO 改写、槽 0 不写、退出后无“继续”、再按“开始故事”不再问）；截图 `entry-title-after-start-over-zh`。
+- 返回标题时的“存档暂不可用”（2026-12-16，分支 `codex/pending/title-save-label-after-story`）。从开场、M00 或续玩回到标题的那一帧，检查点按钮为挡住带回来的确认键会停用一帧，原来连标签也改成“存档暂不可用”，要等下一次 0.2 秒轮询才恢复，截图里能看到。现在标签照常显示，按钮只停用这一帧，下一帧立即重新可用。`RpgTitleContinueTests.ContinueResumesTheSavedVoyageAndBeginAsksBeforeStartingOver` 断言这一帧与下一帧的标签和可用性；Unity ORK P0 以本分支同 SHA 结果为准。
 ## M08-NIGHT-TOWN-001 · M08 工坊之后的夜间临潮（2026-12-11）
 
 - 类型与状态。新玩法增量；候选 `codex/pending/m08-linchao-night-town`（PR [#2434](https://github.com/jinze909/rpg/pull/2434)），待同 SHA Unity CI。本地没有 Unity。
