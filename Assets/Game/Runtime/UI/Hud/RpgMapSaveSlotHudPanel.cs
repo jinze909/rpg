@@ -25,7 +25,7 @@ namespace Rpg.Runtime
         private const float NarrowPortraitRowsAnchorMaxY = 0.772f;
         private const float NarrowPortraitRowsHeightFraction = NarrowPortraitRowsAnchorMaxY - NarrowPortraitRowsAnchorMinY;
         private static readonly Vector2 LegacyModalSize = new Vector2(900f, 510f);
-        // Historical save summaries and result banners remain in Chinese.
+        // Historical save summaries and result banners remain in Chinese; the heading and action controls follow the active UI language.
         private static string Zh(string key) => RpgUiLocalization.Get(key, RpgUiLocalization.Chinese);
 
         private readonly RpgMapSceneBootstrapper _bootstrapper;
@@ -57,6 +57,8 @@ namespace Rpg.Runtime
             new Dictionary<RpgMapSaveSlotId, string>();
         private EventSystem _eventSystemBeforeOpen;
         private GameObject _focusBeforeOpen;
+        private int _displayedValidSlotCount;
+        private int _displayedTotalSlotCount;
         private bool _visible;
         private bool _disposed;
         private bool _isNarrowPortraitLayout;
@@ -150,11 +152,23 @@ namespace Rpg.Runtime
             Refresh();
         }
 
+        private void RefreshHeadingCopy()
+        {
+            if (_headerText != null && _displayedTotalSlotCount > 0)
+            {
+                _headerText.text = string.Format(
+                    RpgUiLocalization.Get("map.save_slot.header"),
+                    _displayedValidSlotCount,
+                    _displayedTotalSlotCount);
+            }
+        }
+
         private void RefreshLocalizedCopy()
         {
             if (IsDisposed)
                 return;
 
+            RefreshHeadingCopy();
             SetActionButtonCopy(_saveButtons, "map.save_slot.button.save");
             SetActionButtonCopy(_loadButtons, "map.save_slot.button.load");
             SetActionButtonCopy(_deleteButtons, "map.save_slot.button.delete");
@@ -421,7 +435,9 @@ namespace Rpg.Runtime
                     validCount++;
             }
 
-            _headerText.text = string.Format(Zh("map.save_slot.header"), validCount, slots.Count);
+            _displayedValidSlotCount = validCount;
+            _displayedTotalSlotCount = slots.Count;
+            RefreshHeadingCopy();
 
             float spacing = _isNarrowPortraitLayout ? 18f : 8f;
             float rowHeight = _isNarrowPortraitLayout
