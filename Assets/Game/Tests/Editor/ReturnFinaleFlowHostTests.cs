@@ -742,7 +742,6 @@ namespace Rpg.Tests.Editor
                 Assert.That(office, Is.Not.Null);
                 Assert.That(office.Heading.text, Does.Contain("港务署"));
                 Assert.That(office.Body.text.Replace("\n", ""), Does.Contain("当值的港务人员"));
-                AssertNoClosingPunctuationStartsALine(office.Body);
                 foreach (var locale in new[] { RpgUiLocalization.English, RpgUiLocalization.Chinese })
                 {
                     RpgUiLocalization.SetLanguage(locale);
@@ -751,6 +750,7 @@ namespace Rpg.Tests.Editor
                         $"m14-harbor-office-card-portrait-{(locale == RpgUiLocalization.Chinese ? "zh" : "en")}",
                         320, 800);
                 }
+                AssertNoClosingPunctuationStartsALine(office.Body);
                 office.Choice(0).onClick.Invoke();
                 Assert.That(office.IsDisposed, Is.True);
                 var landing = resumed.ActiveStraitCard;
