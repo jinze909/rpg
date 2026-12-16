@@ -20,7 +20,7 @@ namespace Rpg.Runtime
     /// </summary>
     public sealed class RpgMapCacheAndShortcutHudPanel : IDisposable
     {
-        // Authored cache and shortcut records stay Chinese. Heading, status bar, and navigation controls use the current locale.
+        // Authored cache/shortcut titles and the Chinese nearest-incomplete tracking model stay Chinese. Heading, status bar, navigation controls, and row framing use the current locale.
         private const string ZhLocale = RpgUiLocalization.Chinese;
         private const float NarrowPortraitAspectThreshold = 0.60f;
         private const float NarrowPortraitReferenceWidth = 1280f;
@@ -51,7 +51,46 @@ namespace Rpg.Runtime
         private readonly Button _incompleteFilterButton;
         private readonly Text _incompleteFilterText;
         private readonly Font _font;
+        private readonly struct RowBinding
+        {
+            public readonly Text Label;
+            public readonly bool IsCache;
+            public readonly bool Completed;
+            public readonly string TitleZh;
+            public readonly int SaltSilverReward;
+            public readonly string DirectionZh;
+            public readonly int DistanceTiles;
+            public readonly int TileX;
+            public readonly int TileY;
+            public readonly string UnlockedToastZh;
+
+            public RowBinding(
+                Text label,
+                bool isCache,
+                bool completed,
+                string titleZh,
+                int saltSilverReward,
+                string directionZh,
+                int distanceTiles,
+                int tileX,
+                int tileY,
+                string unlockedToastZh)
+            {
+                Label = label;
+                IsCache = isCache;
+                Completed = completed;
+                TitleZh = titleZh;
+                SaltSilverReward = saltSilverReward;
+                DirectionZh = directionZh;
+                DistanceTiles = distanceTiles;
+                TileX = tileX;
+                TileY = tileY;
+                UnlockedToastZh = unlockedToastZh;
+            }
+        }
+
         private readonly List<GameObject> _spawnedRows = new List<GameObject>();
+        private readonly List<RowBinding> _rowBindings = new List<RowBinding>();
         private RpgMapCacheShortcutTab _activeTab = RpgMapCacheShortcutTab.HiddenCaches;
         private RpgMapCacheShortcutProgressSummary _lastProgressSummary;
         private bool _incompleteOnly;
@@ -128,7 +167,7 @@ namespace Rpg.Runtime
             _cachesTabButton = CreateActionButton(
                 modal.transform, "Tab_HiddenCaches",
                 new Vector2(0.04f, 0.80f), new Vector2(0.34f, 0.88f),
-                RpgUiLocalization.Get("map.cache.tab.caches", ZhLocale), _font,
+                RpgUiLocalization.Get("map.cache.tab.caches"), _font,
                 () =>
                 {
                     if (!CanClick(_cachesTabButton))
@@ -144,7 +183,7 @@ namespace Rpg.Runtime
             _shortcutsTabButton = CreateActionButton(
                 modal.transform, "Tab_Shortcuts",
                 new Vector2(0.35f, 0.80f), new Vector2(0.65f, 0.88f),
-                RpgUiLocalization.Get("map.cache.tab.shortcuts", ZhLocale), _font,
+                RpgUiLocalization.Get("map.cache.tab.shortcuts"), _font,
                 () =>
                 {
                     if (!CanClick(_shortcutsTabButton))
@@ -162,7 +201,7 @@ namespace Rpg.Runtime
             _incompleteFilterButton = CreateActionButton(
                 modal.transform, "IncompleteFilter",
                 new Vector2(0.66f, 0.80f), new Vector2(0.96f, 0.88f),
-                RpgUiLocalization.Get("map.cache.filter.incomplete", ZhLocale), _font,
+                RpgUiLocalization.Get("map.cache.filter.incomplete"), _font,
                 () =>
                 {
                     if (CanClick(_incompleteFilterButton))
@@ -420,11 +459,20 @@ namespace Rpg.Runtime
 
                     string dir = RpgMapFieldReconScannerService.ResolveDirection8Zh(playerPos, c.Tile);
                     int dist = Mathf.CeilToInt(Vector2.Distance(playerPos, new Vector2(c.Tile.x + 0.5f, c.Tile.y + 0.5f)));
-                    string tag = RpgUiLocalization.Get(looted ? "map.cache.tag.looted" : "map.cache.tag.unlooted", ZhLocale);
-                    string line = string.Format(RpgUiLocalization.Get("map.cache.row.cache", ZhLocale),
-                        tag, c.TitleZh, c.SaltSilverReward, dir, dist, c.Tile.x, c.Tile.y);
+                    var binding = new RowBinding(
+                        null,
+                        true,
+                        looted,
+                        c.TitleZh,
+                        c.SaltSilverReward,
+                        dir,
+                        dist,
+                        c.Tile.x,
+                        c.Tile.y,
+                        string.Empty);
+                    string line = FormatRowText(binding);
 
-                    SpawnInfoRow(
+                    Text label = SpawnInfoRow(
                         "CacheRow_" + c.Id,
                         rowIndex++,
                         rowHeight,
@@ -432,6 +480,17 @@ namespace Rpg.Runtime
                         line,
                         looted ? new Color(0.15f, 0.21f, 0.16f, 0.88f) : new Color(0.12f, 0.14f, 0.19f, 0.88f),
                         rowFontSize);
+                    _rowBindings.Add(new RowBinding(
+                        label,
+                        binding.IsCache,
+                        binding.Completed,
+                        binding.TitleZh,
+                        binding.SaltSilverReward,
+                        binding.DirectionZh,
+                        binding.DistanceTiles,
+                        binding.TileX,
+                        binding.TileY,
+                        binding.UnlockedToastZh));
                 }
             }
             else
@@ -478,12 +537,20 @@ namespace Rpg.Runtime
 
                     string dir = RpgMapFieldReconScannerService.ResolveDirection8Zh(playerPos, sc.TriggerTile);
                     int dist = Mathf.CeilToInt(Vector2.Distance(playerPos, new Vector2(sc.TriggerTile.x + 0.5f, sc.TriggerTile.y + 0.5f)));
-                    string tag = RpgUiLocalization.Get(unlocked ? "map.cache.tag.unlocked" : "map.cache.tag.locked", ZhLocale);
-                    string line = string.Format(RpgUiLocalization.Get("map.cache.row.shortcut", ZhLocale),
-                                      tag, sc.TitleZh, dir, dist, sc.TriggerTile.x, sc.TriggerTile.y) + "\n" +
-                                  (unlocked ? sc.UnlockedToastZh : RpgUiLocalization.Get("map.cache.row.shortcut_hint", ZhLocale));
+                    var binding = new RowBinding(
+                        null,
+                        false,
+                        unlocked,
+                        sc.TitleZh,
+                        0,
+                        dir,
+                        dist,
+                        sc.TriggerTile.x,
+                        sc.TriggerTile.y,
+                        sc.UnlockedToastZh);
+                    string line = FormatRowText(binding);
 
-                    SpawnInfoRow(
+                    Text label = SpawnInfoRow(
                         "ShortcutRow_" + sc.Id,
                         rowIndex++,
                         rowHeight,
@@ -491,6 +558,17 @@ namespace Rpg.Runtime
                         line,
                         unlocked ? new Color(0.16f, 0.24f, 0.18f, 0.90f) : new Color(0.13f, 0.15f, 0.21f, 0.88f),
                         rowFontSize);
+                    _rowBindings.Add(new RowBinding(
+                        label,
+                        binding.IsCache,
+                        binding.Completed,
+                        binding.TitleZh,
+                        binding.SaltSilverReward,
+                        binding.DirectionZh,
+                        binding.DistanceTiles,
+                        binding.TileX,
+                        binding.TileY,
+                        binding.UnlockedToastZh));
                 }
             }
 
@@ -563,12 +641,53 @@ namespace Rpg.Runtime
 
             RefreshHeadingCopy();
             RefreshSummaryCopy();
+            RefreshRowCopy();
             _cachesTabText.text = RpgUiLocalization.Get("map.cache.tab.caches");
             _shortcutsTabText.text = RpgUiLocalization.Get("map.cache.tab.shortcuts");
             _incompleteFilterText.text = RpgUiLocalization.Get(
                 _incompleteOnly ? "map.cache.filter.all" : "map.cache.filter.incomplete");
             if (_emptyStateText.gameObject.activeSelf)
                 RefreshLocalizedEmptyState();
+        }
+
+        private void RefreshRowCopy()
+        {
+            for (int i = 0; i < _rowBindings.Count; i++)
+            {
+                RowBinding binding = _rowBindings[i];
+                if (binding.Label != null)
+                {
+                    binding.Label.text = FormatRowText(binding);
+                }
+            }
+        }
+
+        private static string FormatRowText(in RowBinding binding)
+        {
+            if (binding.IsCache)
+            {
+                string tag = RpgUiLocalization.Get(binding.Completed ? "map.cache.tag.looted" : "map.cache.tag.unlooted");
+                return string.Format(
+                    RpgUiLocalization.Get("map.cache.row.cache"),
+                    tag,
+                    binding.TitleZh,
+                    binding.SaltSilverReward,
+                    binding.DirectionZh,
+                    binding.DistanceTiles,
+                    binding.TileX,
+                    binding.TileY);
+            }
+
+            string shortcutTag = RpgUiLocalization.Get(binding.Completed ? "map.cache.tag.unlocked" : "map.cache.tag.locked");
+            return string.Format(
+                       RpgUiLocalization.Get("map.cache.row.shortcut"),
+                       shortcutTag,
+                       binding.TitleZh,
+                       binding.DirectionZh,
+                       binding.DistanceTiles,
+                       binding.TileX,
+                       binding.TileY) + "\n" +
+                   (binding.Completed ? binding.UnlockedToastZh : RpgUiLocalization.Get("map.cache.row.shortcut_hint"));
         }
 
         private void RefreshLocalizedEmptyState()
@@ -597,7 +716,7 @@ namespace Rpg.Runtime
             }
         }
 
-        private void SpawnInfoRow(
+        private Text SpawnInfoRow(
             string name,
             int index,
             float height,
@@ -625,6 +744,7 @@ namespace Rpg.Runtime
             text.text = label;
 
             _spawnedRows.Add(rowGo);
+            return text;
         }
 
         private void ClearRows()
@@ -640,6 +760,7 @@ namespace Rpg.Runtime
             }
 
             _spawnedRows.Clear();
+            _rowBindings.Clear();
         }
 
         private static Vector2 ResolveNarrowPortraitModalSize(float viewportAspect)
