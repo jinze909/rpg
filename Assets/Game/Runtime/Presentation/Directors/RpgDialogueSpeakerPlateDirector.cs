@@ -137,7 +137,10 @@ namespace Rpg.Runtime
             _customSpeakerName = string.IsNullOrWhiteSpace(speakerName) ? string.Empty : speakerName.Trim();
             _customRoleLabel = string.IsNullOrWhiteSpace(roleLabel) ? string.Empty : roleLabel.Trim();
             _isShowing = true;
-            _lastViewportWidth = Screen.width;
+            if (_lastViewportWidth <= 0f)
+            {
+                _lastViewportWidth = Screen.width;
+            }
 
             RefreshAppearance(_lastViewportWidth);
             if (!_canvasRoot.activeSelf)
@@ -158,11 +161,16 @@ namespace Rpg.Runtime
                 return;
             }
 
-            _lastViewportWidth = viewportWidth;
+            float sanitizedWidth = RpgPresentationMath.SanitizeFinite(viewportWidth, 0f);
+            if (sanitizedWidth > 0f)
+            {
+                _lastViewportWidth = sanitizedWidth;
+            }
+
             float dt = Mathf.Clamp(RpgPresentationMath.SanitizeFinite(deltaTime, 0f), 0f, 0.25f);
             if (!string.Equals(_appliedLanguage, RpgUiLocalization.Language, StringComparison.Ordinal))
             {
-                RefreshAppearance(viewportWidth);
+                RefreshAppearance(sanitizedWidth > 0f ? sanitizedWidth : _lastViewportWidth);
             }
 
             float target = _isShowing ? 1f : 0f;

@@ -66,8 +66,21 @@ namespace Rpg.Tests.Editor
                 Assert.That(director.SpeakerLabelText, Is.EqualTo("Lin"));
                 Assert.That(director.RoleLabelText, Is.EqualTo("渡口守望"));
 
+                // Custom role label is preserved while default speaker name updates live.
+                director.ShowSpeaker(SpeakerCrestKind.Ferryfolk, roleLabel: "Custom Berth");
+                Assert.That(director.SpeakerLabelText, Is.EqualTo("老船工"));
+                Assert.That(director.RoleLabelText, Is.EqualTo("Custom Berth"));
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                Assert.That(director.SpeakerLabelText, Is.EqualTo("Ferryman"));
+                Assert.That(director.RoleLabelText, Is.EqualTo("Custom Berth"));
+
+                // Portrait viewport clamping is preserved across live locale switches.
+                director.StepPlate(0.25f, 220f);
+                Assert.That(director.PlateRect.sizeDelta.x, Is.EqualTo(184f).Within(0.01f));
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                Assert.That(director.PlateRect.sizeDelta.x, Is.EqualTo(184f).Within(0.01f));
+
                 // Hidden plate stays hidden after fade-out across locale switches.
-                director.StepPlate(0.25f, 320f);
                 director.HideSpeaker();
                 director.StepPlate(0.25f, 320f);
                 Assert.That(director.IsPlateVisible, Is.False);
