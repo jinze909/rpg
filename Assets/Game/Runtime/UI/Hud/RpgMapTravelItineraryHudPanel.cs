@@ -64,6 +64,7 @@ namespace Rpg.Runtime
         private RpgMapProvisioningPlan _lastProvisioningPlan;
         private RpgMapProvisioningReceipt _lastProvisioningReceipt;
         private string _displayedOriginNameZh = string.Empty;
+        private bool _hasDisplayedItinerary;
         private string _feedbackKey;
         private float _lastElapsedSeconds;
         private GameObject _focusBeforeOpen;
@@ -210,6 +211,7 @@ namespace Rpg.Runtime
             if (_autoProvisionButtonLabel != null && _autoProvisionButton.interactable)
                 _autoProvisionButtonLabel.text = CurrentProvisioningCostCaption();
             RefreshHeaderCopy();
+            RefreshSummaryBannerCopy();
             RefreshFeedbackCopy();
             RefreshLegRowCopy();
         }
@@ -231,7 +233,7 @@ namespace Rpg.Runtime
                 legNumber,
                 leg.Route.RouteNameZh,
                 leg.Route.TravelMinutesInGame,
-                leg.DestinationRiskLabelZh) + "\n" +
+                LocalizedRiskLabel(leg.DestinationRiskLevel)) + "\n" +
             leg.Route.FlavorNoteZh;
 
         private void SetLocalizedFeedback(string key)
@@ -278,6 +280,106 @@ namespace Rpg.Runtime
             // The full English title is wider; keep its single line inside the portrait header.
             _headerText.fontSize = !_isNarrowPortraitLayout ? 20
                 : RpgUiLocalization.Language == RpgUiLocalization.English ? 36 : 52;
+        }
+
+        private void RefreshSummaryBannerCopy()
+        {
+            UpdateSummaryBannerFit();
+            if (_summaryBannerText == null || !_hasDisplayedItinerary)
+            {
+                return;
+            }
+
+            _summaryBannerText.text = FormatSummaryBannerCopy(_lastItinerary);
+        }
+
+        private void UpdateSummaryBannerFit()
+        {
+            if (_summaryBannerText == null)
+            {
+                return;
+            }
+
+            bool english = RpgUiLocalization.Language == RpgUiLocalization.English;
+            _summaryBannerText.fontSize = _isNarrowPortraitLayout
+                ? (english ? 34 : 42)
+                : (english ? 14 : 16);
+        }
+
+        private static string FormatSummaryBannerCopy(RpgMapTravelItinerary itinerary)
+        {
+            if (!itinerary.IsReachable)
+            {
+                return RpgUiLocalization.Get(
+                    TryResolveMapNameZh(itinerary.OriginMapId, out _) &&
+                    TryResolveMapNameZh(itinerary.DestinationMapId, out _)
+                        ? "map.itinerary.unreachable"
+                        : "map.itinerary.no_path");
+            }
+
+            if (itinerary.OriginMapId == itinerary.DestinationMapId)
+            {
+                string destNameZh = TryResolveMapNameZh(itinerary.DestinationMapId, out string name)
+                    ? name
+                    : itinerary.DestinationMapId.ToString();
+                return string.Format(
+                    RpgUiLocalization.Get("map.itinerary.already_there"),
+                    destNameZh);
+            }
+
+            string originNameZh = TryResolveMapNameZh(itinerary.OriginMapId, out string oName)
+                ? oName
+                : itinerary.OriginMapId.ToString();
+            string targetNameZh = TryResolveMapNameZh(itinerary.DestinationMapId, out string dName)
+                ? dName
+                : itinerary.DestinationMapId.ToString();
+            string summary = string.Format(
+                RpgUiLocalization.Get("map.itinerary.summary.shortest"),
+                originNameZh,
+                targetNameZh,
+                itinerary.HopCount,
+                itinerary.TotalTravelMinutesInGame,
+                LocalizedRiskLabel(itinerary.HighestRiskLevel));
+            if (itinerary.RecommendCampfireStop)
+            {
+                summary = string.Format(
+                    RpgUiLocalization.Get("map.itinerary.summary.campfire_rest"),
+                    summary);
+            }
+
+            return summary;
+        }
+
+        private static bool TryResolveMapNameZh(RpgWorldMapId mapId, out string displayNameZh)
+        {
+            IReadOnlyList<RpgExpandedMapSpec> specs = RpgExpandedWorldScale.AllSpecs;
+            for (int i = 0; i < specs.Count; i++)
+            {
+                if (specs[i].MapId == mapId)
+                {
+                    displayNameZh = specs[i].DisplayNameZh;
+                    return true;
+                }
+            }
+
+            displayNameZh = string.Empty;
+            return false;
+        }
+
+        private static string LocalizedRiskLabel(RpgMapTravelRiskLevel level)
+        {
+            switch (level)
+            {
+                case RpgMapTravelRiskLevel.Hazardous:
+                    return RpgUiLocalization.Get("map.weather.risk.hazardous");
+                case RpgMapTravelRiskLevel.Caution:
+                    return RpgUiLocalization.Get("map.weather.risk.caution");
+                case RpgMapTravelRiskLevel.StealthAdvantage:
+                    return RpgUiLocalization.Get("map.weather.risk.stealth");
+                case RpgMapTravelRiskLevel.Safe:
+                default:
+                    return RpgUiLocalization.Get("map.weather.risk.safe");
+            }
         }
 
         private string CurrentProvisioningCostCaption() =>
@@ -364,7 +466,7 @@ namespace Rpg.Runtime
                 }
 
                 SetRectAnchors(_summaryBannerRect, new Vector2(0.04f, 0.690f), new Vector2(0.96f, 0.788f));
-                _summaryBannerText.fontSize = 42;
+                UpdateSummaryBannerFit();
 
                 SetRectAnchors(_feedbackText.rectTransform, new Vector2(0.04f, 0.625f), new Vector2(0.96f, 0.682f));
                 _feedbackText.fontSize = 40;
@@ -395,7 +497,7 @@ namespace Rpg.Runtime
                 }
 
                 SetRectAnchors(_summaryBannerRect, new Vector2(0.04f, 0.69f), new Vector2(0.96f, 0.78f));
-                _summaryBannerText.fontSize = 16;
+                UpdateSummaryBannerFit();
 
                 SetRectAnchors(_feedbackText.rectTransform, new Vector2(0.04f, 0.61f), new Vector2(0.96f, 0.68f));
                 _feedbackText.fontSize = 16;
@@ -548,9 +650,10 @@ namespace Rpg.Runtime
                 _supplyUseService);
 
             _displayedOriginNameZh = facade.Session.Host.Layout.Spec.DisplayNameZh;
+            _hasDisplayedItinerary = true;
             RefreshHeaderCopy();
             _summaryBannerImage.color = ResolveRiskColor(_lastItinerary.HighestRiskLevel);
-            _summaryBannerText.text = _lastItinerary.SummaryZh;
+            RefreshSummaryBannerCopy();
 
             UpdateDestinationHighlights();
 
