@@ -249,5 +249,102 @@ namespace Rpg.Tests.Editor
                 Object.DestroyImmediate(root);
             }
         }
+        // DISPLAY-003: every walkable world shows the 320x180 view at the
+        // largest whole zoom, and a wider or taller landscape screen shows
+        // more of the world at that zoom instead of black bars. 16:9 stays
+        // exactly as it was; a portrait screen without fill keeps the window.
+        [Test]
+        public void WorldMapFillsWideAndTallLandscapeScreensWithMoreWorldAtTheSameWholeZoom()
+        {
+            var root = new GameObject("wide screen world root");
+            var frame = new GameObject("wide screen world frame");
+            var leader = new GameObject("wide screen world leader");
+            var cameraObject = new GameObject("wide screen world camera", typeof(Camera));
+            var targets = new System.Collections.Generic.List<RenderTexture>();
+            try
+            {
+                const float mapWidth = 48f, mapHeight = 26f;
+                frame.transform.SetParent(root.transform, false);
+                frame.transform.localPosition = new Vector3(mapWidth * 0.5f, mapHeight * 0.5f, 0f);
+                leader.transform.SetParent(root.transform, false);
+                var camera = cameraObject.GetComponent<Camera>();
+                camera.orthographic = true;
+                camera.enabled = false;
+                var rig = cameraObject.AddComponent<RpgCameraRig>();
+                rig.InitializeForWorldMap(camera, leader.transform, frame.transform,
+                    new Vector2(mapWidth * 0.5f, mapHeight * 0.5f));
+                var pixel = cameraObject.GetComponent<UnityEngine.Rendering.Universal.PixelPerfectCamera>();
+                Assert.That(pixel, Is.Not.Null);
+
+                var shapes = new (int Width, int Height, int ViewX, int ViewY)[]
+                {
+                    (960, 540, 320, 180), (1920, 1080, 320, 180),
+                    (1260, 540, 420, 180), (2560, 1080, 426, 180), (3440, 1440, 430, 180),
+                    (960, 720, 320, 240), (960, 600, 320, 200), (1920, 1200, 320, 200),
+                    (1366, 768, 341, 192), (640, 480, 320, 240),
+                };
+                foreach (var shape in shapes)
+                {
+                    Assert.That(RpgCameraRig.LandscapeWorldView(shape.Width, shape.Height),
+                        Is.EqualTo(new Vector2Int(shape.ViewX, shape.ViewY)), $"{shape.Width}x{shape.Height}");
+                    var target = RenderTexture.GetTemporary(shape.Width, shape.Height, 0);
+                    targets.Add(target);
+                    camera.targetTexture = target;
+                    foreach (Vector3 spot in new[] { new Vector3(0.5f, 0.5f, 0f),
+                        new Vector3(mapWidth - 0.5f, mapHeight - 0.5f, 0f), new Vector3(24f, 13f, 0f) })
+                    {
+                        leader.transform.position = spot;
+                        rig.RefreshFraming();
+                        string label = $"{shape.Width}x{shape.Height} at {spot}";
+                        bool reference = shape.ViewX == 320 && shape.ViewY == 180;
+                        Assert.That(pixel.refResolutionX, Is.EqualTo(shape.ViewX), label);
+                        Assert.That(pixel.refResolutionY, Is.EqualTo(shape.ViewY), label);
+                        Assert.That(pixel.cropFrame, Is.EqualTo(reference
+                            ? UnityEngine.Rendering.Universal.PixelPerfectCamera.CropFrame.Windowbox
+                            : UnityEngine.Rendering.Universal.PixelPerfectCamera.CropFrame.None), label);
+                        int zoom = Mathf.Min(shape.Width / shape.ViewX, shape.Height / shape.ViewY);
+                        Assert.That(zoom, Is.EqualTo(Mathf.Max(1, Mathf.Min(shape.Width / 320,
+                            shape.Height / 180))), $"{label}: the whole zoom must not change.");
+                        float halfHeight = shape.ViewY / (2f * RpgCameraRig.PixelsPerUnit);
+                        float halfWidth = shape.ViewX / (2f * RpgCameraRig.PixelsPerUnit);
+                        Assert.That(rig.VirtualCamera.Lens.OrthographicSize, Is.EqualTo(halfHeight).Within(0.0001f),
+                            label);
+                        Vector3 centre = rig.FramingTarget.position;
+                        Assert.That(centre.x - halfWidth, Is.GreaterThanOrEqualTo(-0.001f),
+                            $"{label}: the extra width must not show past the map's left edge.");
+                        Assert.That(centre.x + halfWidth, Is.LessThanOrEqualTo(mapWidth + 0.001f), label);
+                        Assert.That(centre.y - halfHeight, Is.GreaterThanOrEqualTo(-0.001f),
+                            $"{label}: the extra height must not show past the map's bottom edge.");
+                        Assert.That(centre.y + halfHeight, Is.LessThanOrEqualTo(mapHeight + 0.001f), label);
+                    }
+                }
+
+                // A portrait screen without the fill keeps the 320x180 window,
+                // and a landscape screen afterwards gets its own view back.
+                var portrait = RenderTexture.GetTemporary(320, 800, 0);
+                targets.Add(portrait);
+                camera.targetTexture = portrait;
+                rig.RefreshFraming();
+                Assert.That(pixel.refResolutionX, Is.EqualTo(RpgCameraRig.ReferenceWidth));
+                Assert.That(pixel.refResolutionY, Is.EqualTo(RpgCameraRig.ReferenceHeight));
+                Assert.That(pixel.cropFrame,
+                    Is.EqualTo(UnityEngine.Rendering.Universal.PixelPerfectCamera.CropFrame.Windowbox));
+                camera.targetTexture = targets[2];
+                rig.RefreshFraming();
+                Assert.That(pixel.refResolutionX, Is.EqualTo(420));
+                Assert.That(rig.VirtualCamera.Lens.OrthographicSize, Is.EqualTo(5.625f).Within(0.0001f));
+            }
+            finally
+            {
+                if (cameraObject != null)
+                    cameraObject.GetComponent<Camera>().targetTexture = null;
+                Object.DestroyImmediate(cameraObject);
+                foreach (RenderTexture target in targets)
+                    RenderTexture.ReleaseTemporary(target);
+                Object.DestroyImmediate(leader);
+                Object.DestroyImmediate(frame);
+                Object.DestroyImmediate(root);
+            }
+        }
     }
 }
