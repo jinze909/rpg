@@ -49,7 +49,7 @@ namespace Rpg.Tests.Editor
                             .GetComponent<UnityEngine.UI.Button>();
                         Assert.IsTrue(button.IsInteractable());
                         button.onClick.Invoke();
-                        StringAssert.Contains("已传送至", panel.StatusText);
+                        StringAssert.Contains((RpgUiLocalization.Language == RpgUiLocalization.Chinese ? "已传送至" : "Warped to"), panel.StatusText);
                         Assert.AreEqual(target, panel.NearestDiscoveredBeaconId);
                         AssertBeaconTextFonts(modal, chineseFont, panel.DisplayedBeaconRowCount);
                         RpgFrameCapture.CaptureStoryCanvas(canvas, "map-beacon-" + spec.MapId + "-after-warp-zh");
@@ -175,7 +175,7 @@ namespace Rpg.Tests.Editor
                                 $"Beacon warp failed after CanvasGroup unlock on {spec.MapId}.");
                             Assert.AreEqual(targetUndiscoveredId, panel.NearestDiscoveredBeaconId);
                             Assert.GreaterOrEqual(panel.NearestDiscoveredBeaconDistanceTiles, 0f);
-                            StringAssert.Contains("已传送至", panel.StatusText);
+                            StringAssert.Contains((RpgUiLocalization.Language == RpgUiLocalization.Chinese ? "已传送至" : "Warped to"), panel.StatusText);
 
                             Assert.IsTrue(panel.Hide());
                             Assert.IsFalse(panel.IsVisible);

@@ -373,9 +373,28 @@ namespace Rpg.Tests.Editor
                 FileAt(m04, Auto), FileAt(m08, Checkpoint, 1_700_000_000)).Slot, Is.EqualTo(Checkpoint));
             Assert.That(ReturnStoryAutosave.ChooseContinueFile(
                 FileAt(m04, Auto, 5), FileAt(m04, Checkpoint, 5)).Slot, Is.EqualTo(Auto));
-            // A newer file that cannot continue never wins.
+            // A newer torn file (voyage facts, no resume point) never wins.
             Assert.That(ReturnStoryAutosave.ChooseContinueFile(
                 FileAt(ReturnStoryProgress.None, Auto, 1_700_000_600), oldCheckpoint).Slot,
+                Is.EqualTo(Checkpoint));
+            // TITLE-CONTINUE-001 ②: "Start over" rewrites AUTO with no voyage
+            // at all. At or after the checkpoint's time it offers nothing.
+            var startedOver = new ReturnStorySavedFile(Auto, true, true, ReturnStoryProgress.None, false, 1_700_000_600);
+            Assert.That(startedOver.StartsOver, Is.True);
+            Assert.That(FileAt(ReturnStoryProgress.None, Auto, 1_700_000_600).StartsOver, Is.False);
+            Assert.That(ReturnStorySavedFile.Missing(Auto).StartsOver, Is.False);
+            Assert.That(ReturnStorySavedFile.Unreadable(Auto).StartsOver, Is.False);
+            Assert.That(ReturnStoryAutosave.ChooseContinueFile(startedOver, oldCheckpoint).CanContinue, Is.False);
+            Assert.That(ReturnStoryAutosave.ChooseContinueFile(startedOver,
+                FileAt(m08, Checkpoint, 1_700_000_600)).CanContinue, Is.False, "Same second: Start over still wins.");
+            Assert.That(ReturnStoryAutosave.ChooseContinueFile(startedOver, FileAt(m08, Checkpoint)).CanContinue,
+                Is.False, "A checkpoint of unknown age does not outrank Start over.");
+            // A manual save made after starting over is offered again.
+            Assert.That(ReturnStoryAutosave.ChooseContinueFile(startedOver,
+                FileAt(m08, Checkpoint, 1_700_000_900)).Slot, Is.EqualTo(Checkpoint));
+            // An old start-over file without a save time falls back as before.
+            Assert.That(ReturnStoryAutosave.ChooseContinueFile(
+                new ReturnStorySavedFile(Auto, true, true, ReturnStoryProgress.None, false), oldCheckpoint).Slot,
                 Is.EqualTo(Checkpoint));
             Assert.That(ReturnStoryAutosave.ChooseContinueFile(
                 ReturnStorySavedFile.Unreadable(Auto), oldCheckpoint).Slot, Is.EqualTo(Checkpoint));

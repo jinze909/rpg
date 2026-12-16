@@ -57,6 +57,9 @@ namespace Rpg.Runtime
         private M12BellTowerArrival bellTower;
         private RpgStoryChoiceCardView bellTowerCard;
         private int? bellTowerOfferArrival;
+        private M13DockEveArrival dockEve;
+        private RpgStoryChoiceCardView dockEveCard;
+        private int? dockEveOfferArrival;
         private bool campaignLedgerShown;
         private bool campHiddenForVoyage;
         private float layoutAspect;
@@ -85,6 +88,9 @@ namespace Rpg.Runtime
         public RpgStoryChoiceCardView ActiveBellTowerCard =>
             bellTowerCard != null && !bellTowerCard.IsDisposed ? bellTowerCard : null;
         public M12BellTowerArrival ActiveBellTowerArrival => bellTower;
+        public RpgStoryChoiceCardView ActiveDockEveCard =>
+            dockEveCard != null && !dockEveCard.IsDisposed ? dockEveCard : null;
+        public M13DockEveArrival ActiveDockEveArrival => dockEve;
         public M08NightTownCardView ActiveShipwrightFeeCard =>
             shipwrightFeeCard != null && !shipwrightFeeCard.IsDisposed ? shipwrightFeeCard : null;
         public bool IsDisposed =>
@@ -221,7 +227,8 @@ namespace Rpg.Runtime
                  (resumed.nightTown != null && !resumed.nightTown.IsDisposed) ||
                  (resumed.jingwan != null && !resumed.jingwan.IsDisposed) ||
                  resumed.ActiveHuilanFerryCard != null ||
-                 resumed.ActiveBellTowerCard != null);
+                 resumed.ActiveBellTowerCard != null ||
+                 resumed.ActiveDockEveCard != null);
             if (!opened)
             {
                 resumed.Dispose();
@@ -389,6 +396,11 @@ namespace Rpg.Runtime
                 LinSuPresent = () => bellTower?.LinSuPresent == true,
                 JiangShenPresence = () => bellTower?.JiangShenPresence ?? M12JiangShenPresence.None,
                 YiLeiPresentWithAuthority = () => bellTower?.YiLeiPresentWithAuthority == true,
+                // M13 counts as a briefing only once the crew is called to
+                // the boatyard; the six preparations are never claimed.
+                FleetBriefingReady = () => dockEve?.FleetBriefingReady == true,
+                SafetyPrepComplete = () => dockEve?.SafetyPrepComplete == true,
+                CanDepartNow = () => dockEve?.CanDepartNow == true,
                 CarriesM02BattleReport = () =>
                     M02BridgeEvidenceFacts.TryRead(getInt, out M02BridgeEvidence evidence) &&
                     (evidence & M02BridgeEvidence.WarReportDraft) != 0
@@ -560,6 +572,72 @@ namespace Rpg.Runtime
             }
             ReleaseBellTower();
             AdvanceCampaignEntry();
+        }
+
+        // After the bell tower the player calls everyone willing to the
+        // boatyard; only then does the M13 departure table open.
+        private bool BeginDockEveIfDue()
+        {
+            if (disposed || parent == null || nightTown != null || jingwan != null ||
+                huilanArrival != null || bellTower != null || dockEve != null || campaignEntry == null ||
+                campaignEntry.HasAnyActivePanel ||
+                campaignEntry.MidgameHub.EvaluateNextRequiredStage() != ReturnMidgameStage.ReadyForActThree ||
+                campaignEntry.CommandHub.FinaleHub.EvaluateNextStage() != ReturnFinaleStage.M13DepartureRisk)
+                return false;
+
+            int arrival = getInt(M05LandingFacts.ArrivalSequenceKey);
+            if (dockEveOfferArrival == arrival || !M13DockEveArrival.TryBegin(getInt, out var visit))
+                return false;
+
+            dockEve = visit;
+            dockEveOfferArrival = arrival;
+            try
+            {
+                dockEveCard = new RpgStoryChoiceCardView(parent, "m13.dock_eve.heading",
+                    "m13.dock_eve.body", true,
+                    ("m13.dock_eve.gather", () => GatherAtBoatyard(visit)));
+                RpgInputAdapter.SetUiContext();
+                return true;
+            }
+            catch (Exception error)
+            {
+                ReleaseDockEve();
+                Debug.LogWarning("M13 boatyard briefing unavailable: " + error);
+                return false;
+            }
+        }
+
+        private void GatherAtBoatyard(M13DockEveArrival visit)
+        {
+            if (disposed || campaignEntry == null || campaignEntry.HasAnyActivePanel ||
+                ActiveDockEveCard == null || !ReferenceEquals(dockEve, visit))
+                return;
+
+            if (!visit.TryGatherAtBoatyard())
+            {
+                ReleaseDockEve();
+                AdvanceCampaignEntry();
+                return;
+            }
+
+            dockEveCard.Dispose();
+            dockEveCard = null;
+            if (campaignEntry.TryOpenNextMainStoryStage() &&
+                campaignEntry.CommandHub.FinaleHub.ActiveM13Host?.ActiveView != null)
+            {
+                RpgInputAdapter.SetUiContext();
+                return;
+            }
+            ReleaseDockEve();
+            AdvanceCampaignEntry();
+        }
+
+        private void ReleaseDockEve()
+        {
+            dockEveCard?.Dispose();
+            dockEveCard = null;
+            dockEve?.Dispose();
+            dockEve = null;
         }
 
         private void ReleaseBellTower()
@@ -817,7 +895,8 @@ namespace Rpg.Runtime
                 return;
             if (campaignEntry.TryOpenOptionalM09NightCrossing())
                 return;
-            if (BeginJingwanIfDue() || BeginHuilanFerryIfDue() || BeginBellTowerIfDue())
+            if (BeginJingwanIfDue() || BeginHuilanFerryIfDue() || BeginBellTowerIfDue() ||
+                BeginDockEveIfDue())
                 return;
             if (campaignEntry.TryOpenNextMainStoryStage())
                 return;
@@ -909,10 +988,25 @@ namespace Rpg.Runtime
                     if (campaignEntry.CommandHub.FinaleHub.ActiveM12Host?.ActiveView != null)
                         campaignEntry.CommandHub.CloseActivePanel();
                 }
+                if (ActiveDockEveCard != null && dockEve?.IsCurrent == true)
+                {
+                    if (PostMineCampPauseRequested())
+                        OpenPause();
+                    else
+                        SyncPostMineCampAspect();
+                    return;
+                }
+                if (dockEve != null && !dockEve.IsCurrent)
+                {
+                    ReleaseDockEve();
+                    if (campaignEntry.CommandHub.FinaleHub.ActiveM13Host?.ActiveView != null)
+                        campaignEntry.CommandHub.CloseActivePanel();
+                }
                 if (!campaignEntry.HasAnyActivePanel)
                 {
                     ReleaseHuilanFerry();
                     ReleaseBellTower();
+                    ReleaseDockEve();
                     AdvanceCampaignEntry();
                     return;
                 }
@@ -1023,7 +1117,7 @@ namespace Rpg.Runtime
                     walkingTown || (nightTown != null && nightTown.HasCard) ||
                     (jingwan != null && !jingwan.IsDisposed) ||
                     ActiveShipwrightFeeCard != null || ActiveHuilanFerryCard != null ||
-                    ActiveBellTowerCard != null;
+                    ActiveBellTowerCard != null || ActiveDockEveCard != null;
                 if (!hasPanel)
                     return false;
             }
@@ -1090,6 +1184,8 @@ namespace Rpg.Runtime
             campaignEntry?.CommandHub?.FinaleHub?.ActiveM11Host?.ActiveView?.LayoutForViewportAspect(aspect);
             ActiveBellTowerCard?.LayoutForViewportAspect(aspect);
             campaignEntry?.CommandHub?.FinaleHub?.ActiveM12Host?.ActiveView?.LayoutForViewportAspect(aspect);
+            ActiveDockEveCard?.LayoutForViewportAspect(aspect);
+            campaignEntry?.CommandHub?.FinaleHub?.ActiveM13Host?.ActiveView?.LayoutForViewportAspect(aspect);
         }
 
         private void DisposeMineCampWorld()
@@ -1142,6 +1238,7 @@ namespace Rpg.Runtime
             ReleaseJingwan();
             ReleaseHuilanFerry();
             ReleaseBellTower();
+            ReleaseDockEve();
             campaignEntry?.Dispose();
             campaignEntry = null;
             campaignLedgerShown = false;

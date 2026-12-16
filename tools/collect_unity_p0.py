@@ -47,6 +47,7 @@ TITLE_CONTINUE_FRAMES = (
     ("entry-title-continue-32x9-zh.png", 1920, 540),
     ("entry-title-start-over-zh.png", 960, 540),
     ("entry-title-start-over-en.png", 960, 540),
+    ("entry-title-after-start-over-zh.png", 960, 540),
     ("m07-resumed-voyage-castoff-zh.png", 960, 540),
     ("m08-resumed-campaign-entry-zh.png", 960, 540),
     # Continue at boot from the save file: RpgTitleAutosaveTests.
