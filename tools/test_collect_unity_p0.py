@@ -1538,6 +1538,9 @@ class TitleContinueFrameEvidenceTests(unittest.TestCase):
                     (story / f"campaign-map-{w}x{h}-{language}.png").write_bytes(self.png(w, h))
             for scene in ("ferry", "flatbread", "chen-yan-consent", "farewell"):
                 (story / f"campaign-rc01-{scene}-zh.png").write_bytes(self.png(960, 540))
+            for scene in ("hill-path-zh", "pass-zh", "salt-boat-zh", "count-zh", "mill-zh",
+                          "mill-en", "standoff-zh", "ending-zh"):
+                (story / f"campaign-rc05-{scene}.png").write_bytes(self.png(960, 540))
             for scene in ("backstage-door-zh", "backstage-door-en", "drafts-zh", "departure-zh",
                           "departure-en", "curtain-zh", "farewell-zh", "farewell-en"):
                 (story / f"campaign-st01-{scene}.png").write_bytes(self.png(960, 540))

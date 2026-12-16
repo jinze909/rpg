@@ -21,6 +21,8 @@ namespace Rpg.Runtime
         private bool transitioning;
 
         internal RpgMapPlayModeController Map { get; private set; }
+        /// <summary>RC-05 on the hill path and the salt landing (this departure).</summary>
+        internal RC05MountainRoadVisit MountainRoad { get; private set; }
         internal M08FirstWorldNoticeView Notice => notice?.ActiveView;
 
         internal ReturnCampaignJourney(Transform parent, Func<string, int> read,
@@ -71,6 +73,13 @@ namespace Rpg.Runtime
                 Map.InitializeCampaign(read(FootingKey), ReturnToLedger);
                 Map.CampaignRoute.BindStop(RpgCampaignRoute.FerryStop,
                     "rc01.white_reed.map_label", CanInvestigate, OpenCase);
+                // RC-05: the hill path toward Zhongling and the salt landing.
+                var route = Map.CampaignRoute;
+                MountainRoad = new RC05MountainRoadVisit(parent, read, write,
+                    () => Map != null && Map.CampaignRoute == route && OnTheRoadThisArrival(),
+                    () => route.StopHere,
+                    () => cases.IsCaseAvailable(ReturnRosterCaseId.RC05ThirdSquad));
+                MountainRoad.Bind(route);
                 // The troupe played its one night between M02 and M03
                 // (ReturnWhiteReedDetour); by now it has moved on.
                 Map.CampaignRoute.ClearTroupe();
@@ -113,6 +122,11 @@ namespace Rpg.Runtime
         internal bool AtWhiteReedFerry => Map != null && Map.CampaignRoute.AtFerry &&
             arrival == read(M05LandingFacts.ArrivalSequenceKey);
 
+        // The road's cases run before the M10 assembly, in this arrival only.
+        private bool OnTheRoadThisArrival() =>
+            arrival == read(M05LandingFacts.ArrivalSequenceKey) &&
+            flow.EvaluateNextRequiredStage() == ReturnMidgameStage.M09BerthTable;
+
         private bool CanInvestigate() =>
             AtWhiteReedFerry && flow.EvaluateNextRequiredStage() == ReturnMidgameStage.M09BerthTable &&
             cases.IsCaseAvailable(ReturnRosterCaseId.RC01ChenYan);
@@ -147,6 +161,8 @@ namespace Rpg.Runtime
             morning = null;
             var current = Map;
             Map = null;
+            MountainRoad?.Dispose();
+            MountainRoad = null;
             if (current == null) return;
             cases.CloseActiveCase();
             regional.CloseActiveStory();

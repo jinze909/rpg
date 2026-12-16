@@ -94,6 +94,14 @@ CAMPAIGN_MAP_FRAMES = tuple(
     ("campaign-rc01-flatbread-zh.png", 960, 540),
     ("campaign-rc01-chen-yan-consent-zh.png", 960, 540),
     ("campaign-rc01-farewell-zh.png", 960, 540),
+    ("campaign-rc05-hill-path-zh.png", 960, 540),
+    ("campaign-rc05-pass-zh.png", 960, 540),
+    ("campaign-rc05-salt-boat-zh.png", 960, 540),
+    ("campaign-rc05-count-zh.png", 960, 540),
+    ("campaign-rc05-mill-zh.png", 960, 540),
+    ("campaign-rc05-mill-en.png", 960, 540),
+    ("campaign-rc05-standoff-zh.png", 960, 540),
+    ("campaign-rc05-ending-zh.png", 960, 540),
     ("campaign-st01-backstage-door-zh.png", 960, 540),
     ("campaign-st01-backstage-door-en.png", 960, 540),
     ("campaign-st01-drafts-zh.png", 960, 540),
@@ -278,6 +286,8 @@ ADDITIONAL_UNITY_TESTS = {
             "Rpg.Tests.Editor.CampaignMapTests.CampaignJourneyOpensAfterDawnAndReturnsToTheSameLedger",
         "WhiteReedReturnButtonNamesTheMissedShowInBothLanguages":
             "Rpg.Tests.Editor.CampaignMapTests.WhiteReedReturnButtonNamesTheMissedShowInBothLanguages",
+        "WhiteReedHillPathPlaysTheThirdSquadAndWritesOnlyItsResolution":
+            "Rpg.Tests.Editor.CampaignMapTests.WhiteReedHillPathPlaysTheThirdSquadAndWritesOnlyItsResolution",
     },
     "Assets/Game/Tests/Editor/M10JingwanArrivalTests.cs": {
         "LinchaoFerryToTheJingwanAssemblyCapturesGameView":
