@@ -11431,6 +11431,22 @@ MonoBehaviour:
     m_Key: rc05.west_road.choice.back_to_road
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955270193
+    m_Key: m12.bell_tower_slip.heading
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270194
+    m_Key: m12.bell_tower_slip.with_shen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270195
+    m_Key: m12.bell_tower_slip.alone
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270196
+    m_Key: m12.bell_tower_slip.send
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

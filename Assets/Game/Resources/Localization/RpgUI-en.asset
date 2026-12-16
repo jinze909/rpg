@@ -11434,6 +11434,22 @@ MonoBehaviour:
     m_Localized: "Back down to the road"
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955270193
+    m_Localized: "AN APPOINTMENT AT THE BELL TOWER"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270194
+    m_Localized: "The fog has lifted. Outside the pass you borrow a fishing shed, and Shen Li stays behind to guard the boat. Lu Jun still holds the seized tickets. You write an appointment slip asking to check them with him face to face."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270195
+    m_Localized: "The fog has lifted. Outside the pass you borrow a fishing shed. Lu Jun still holds the seized tickets. You write an appointment slip asking to check them with him face to face."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270196
+    m_Localized: "Send the slip into the pass"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
