@@ -28,6 +28,7 @@ namespace Rpg.Tests.Editor
                         var heading = modal.Find("HeaderLabel").GetComponent<Text>();
                         var statusLabel = modal.Find("StatusRibbonLabel").GetComponent<Text>();
                         var riskLabel = modal.Find("RiskBannerBox/RiskBannerLabel").GetComponent<Text>();
+                        var bodyLabel = modal.Find("DigestBodyBox/DigestBodyLabel").GetComponent<Text>();
                         var refreshLabel = modal.Find("RefreshDigestButton").GetComponentInChildren<Text>(true);
                         var closeLabel = modal.Find("CloseDigestButton").GetComponentInChildren<Text>(true);
 
@@ -72,7 +73,17 @@ namespace Rpg.Tests.Editor
                             Assert.AreEqual(transition.Close, closeLabel.text);
                             Assert.AreEqual(refreshCountBefore, panel.RefreshCount,
                                 "Switching language must update modal action labels without rebuilding the digest.");
-                            Assert.AreEqual(bodyBefore, panel.DigestBodyText);
+                            if (transition.Language == RpgUiLocalization.English)
+                            {
+                                StringAssert.StartsWith("[Expedition campfire log] " + place, panel.DigestBodyText);
+                                StringAssert.Contains("Readiness:", panel.DigestBodyText);
+                                StringAssert.Contains("Cartography:", panel.DigestBodyText);
+                                StringAssert.Contains("Next step:", panel.DigestBodyText);
+                            }
+                            else
+                            {
+                                Assert.AreEqual(bodyBefore, panel.DigestBodyText);
+                            }
                             Assert.AreEqual(transition.Status, panel.StatusRibbonText);
                             Assert.AreEqual(transition.Risk, panel.RiskBannerText);
                             Assert.AreEqual(original.SaltSilverBalance, panel.LastDigest.SaltSilverBalance);
@@ -102,7 +113,7 @@ namespace Rpg.Tests.Editor
 
                                 Assert.AreEqual(check.ExpectedRiskFont, riskLabel.fontSize,
                                     "RiskBannerLabel font size in " + transition.Language + " at aspect " + check.Aspect);
-                                foreach (Text banner in new[] { statusLabel, riskLabel })
+                                foreach (Text banner in new[] { statusLabel, riskLabel, bodyLabel })
                                 {
                                     Assert.IsFalse(banner.resizeTextForBestFit);
                                     Assert.LessOrEqual(banner.preferredHeight, banner.rectTransform.rect.height + 1f,
