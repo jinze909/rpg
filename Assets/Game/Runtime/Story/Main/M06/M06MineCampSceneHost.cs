@@ -54,6 +54,9 @@ namespace Rpg.Runtime
         private M11HuilanArrival huilanArrival;
         private RpgStoryChoiceCardView huilanFerryCard;
         private int? huilanOfferArrival;
+        private M12BellTowerArrival bellTower;
+        private RpgStoryChoiceCardView bellTowerCard;
+        private int? bellTowerOfferArrival;
         private bool campaignLedgerShown;
         private bool campHiddenForVoyage;
         private float layoutAspect;
@@ -78,6 +81,10 @@ namespace Rpg.Runtime
         public M10JingwanArrival ActiveJingwanArrival => jingwan;
         public RpgStoryChoiceCardView ActiveHuilanFerryCard =>
             huilanFerryCard != null && !huilanFerryCard.IsDisposed ? huilanFerryCard : null;
+        /// <summary>M12: the appointment slip outside Huilan Pass (null outside the stretch from the M11 cove to the bell tower).</summary>
+        public RpgStoryChoiceCardView ActiveBellTowerCard =>
+            bellTowerCard != null && !bellTowerCard.IsDisposed ? bellTowerCard : null;
+        public M12BellTowerArrival ActiveBellTowerArrival => bellTower;
         public M08NightTownCardView ActiveShipwrightFeeCard =>
             shipwrightFeeCard != null && !shipwrightFeeCard.IsDisposed ? shipwrightFeeCard : null;
         public bool IsDisposed =>
@@ -213,7 +220,8 @@ namespace Rpg.Runtime
                  (resumed.campaignEntry != null && resumed.campaignEntry.HasAnyActivePanel) ||
                  (resumed.nightTown != null && !resumed.nightTown.IsDisposed) ||
                  (resumed.jingwan != null && !resumed.jingwan.IsDisposed) ||
-                 resumed.ActiveHuilanFerryCard != null);
+                 resumed.ActiveHuilanFerryCard != null ||
+                 resumed.ActiveBellTowerCard != null);
             if (!opened)
             {
                 resumed.Dispose();
@@ -369,8 +377,18 @@ namespace Rpg.Runtime
                 AtJingwanAssembly = () => jingwan != null && jingwan.AtJingwanAssembly,
                 ThreeRecordsMatched = () => jingwan != null && jingwan.ThreeRecordsMatched,
                 AtHuilanPass = () => huilanArrival?.AtHuilanPass == true,
-                ShenLiAccompanying = () => huilanArrival?.ShenLiAccompanying == true,
+                // M11 asks while landing outside the pass; M12 asks at the
+                // bell tower, where only a saved M11 rescue puts her on the boat.
+                ShenLiAccompanying = () => bellTower != null
+                    ? bellTower.ShenLiAccompanying
+                    : huilanArrival?.ShenLiAccompanying == true,
                 OulinParticipating = () => huilanArrival?.OulinParticipating == true,
+                AtBellTowerCamp = () => bellTower?.AtBellTowerCamp == true,
+                M03PriorConfession = () => bellTower?.M03PriorConfession == true,
+                M03SecrecyPromised = () => bellTower?.M03SecrecyPromised == true,
+                LinSuPresent = () => bellTower?.LinSuPresent == true,
+                JiangShenPresence = () => bellTower?.JiangShenPresence ?? M12JiangShenPresence.None,
+                YiLeiPresentWithAuthority = () => bellTower?.YiLeiPresentWithAuthority == true,
                 CarriesM02BattleReport = () =>
                     M02BridgeEvidenceFacts.TryRead(getInt, out M02BridgeEvidence evidence) &&
                     (evidence & M02BridgeEvidence.WarReportDraft) != 0
@@ -484,6 +502,72 @@ namespace Rpg.Runtime
             }
             ReleaseHuilanFerry();
             AdvanceCampaignEntry();
+        }
+
+        // After the M11 cove the player sends an appointment slip into the
+        // pass; only then can Lu Jun's bell-tower talk open (M12).
+        private bool BeginBellTowerIfDue()
+        {
+            if (disposed || parent == null || nightTown != null || jingwan != null ||
+                huilanArrival != null || bellTower != null || campaignEntry == null ||
+                campaignEntry.HasAnyActivePanel ||
+                campaignEntry.MidgameHub.EvaluateNextRequiredStage() != ReturnMidgameStage.ReadyForActThree ||
+                campaignEntry.CommandHub.FinaleHub.EvaluateNextStage() != ReturnFinaleStage.M12BridgeTruth)
+                return false;
+
+            int arrival = getInt(M05LandingFacts.ArrivalSequenceKey);
+            if (bellTowerOfferArrival == arrival || !M12BellTowerArrival.TryBegin(getInt, out var visit))
+                return false;
+
+            bellTower = visit;
+            bellTowerOfferArrival = arrival;
+            try
+            {
+                bellTowerCard = new RpgStoryChoiceCardView(parent, "m12.bell_tower_slip.heading",
+                    visit.ShenLiGuardingBoat ? "m12.bell_tower_slip.with_shen" : "m12.bell_tower_slip.alone", true,
+                    ("m12.bell_tower_slip.send", () => EnterBellTower(visit)));
+                RpgInputAdapter.SetUiContext();
+                return true;
+            }
+            catch (Exception error)
+            {
+                ReleaseBellTower();
+                Debug.LogWarning("M12 bell tower appointment unavailable: " + error);
+                return false;
+            }
+        }
+
+        private void EnterBellTower(M12BellTowerArrival visit)
+        {
+            if (disposed || campaignEntry == null || campaignEntry.HasAnyActivePanel ||
+                ActiveBellTowerCard == null || !ReferenceEquals(bellTower, visit))
+                return;
+
+            if (!visit.TryEnterBellTower())
+            {
+                ReleaseBellTower();
+                AdvanceCampaignEntry();
+                return;
+            }
+
+            bellTowerCard.Dispose();
+            bellTowerCard = null;
+            if (campaignEntry.TryOpenNextMainStoryStage() &&
+                campaignEntry.CommandHub.FinaleHub.ActiveM12Host?.ActiveView != null)
+            {
+                RpgInputAdapter.SetUiContext();
+                return;
+            }
+            ReleaseBellTower();
+            AdvanceCampaignEntry();
+        }
+
+        private void ReleaseBellTower()
+        {
+            bellTowerCard?.Dispose();
+            bellTowerCard = null;
+            bellTower?.Dispose();
+            bellTower = null;
         }
 
         private void ReleaseHuilanFerry()
@@ -733,7 +817,7 @@ namespace Rpg.Runtime
                 return;
             if (campaignEntry.TryOpenOptionalM09NightCrossing())
                 return;
-            if (BeginJingwanIfDue() || BeginHuilanFerryIfDue())
+            if (BeginJingwanIfDue() || BeginHuilanFerryIfDue() || BeginBellTowerIfDue())
                 return;
             if (campaignEntry.TryOpenNextMainStoryStage())
                 return;
@@ -811,9 +895,24 @@ namespace Rpg.Runtime
                     if (campaignEntry.CommandHub.FinaleHub.ActiveM11Host?.ActiveView != null)
                         campaignEntry.CommandHub.CloseActivePanel();
                 }
+                if (ActiveBellTowerCard != null && bellTower?.IsCurrent == true)
+                {
+                    if (PostMineCampPauseRequested())
+                        OpenPause();
+                    else
+                        SyncPostMineCampAspect();
+                    return;
+                }
+                if (bellTower != null && !bellTower.IsCurrent)
+                {
+                    ReleaseBellTower();
+                    if (campaignEntry.CommandHub.FinaleHub.ActiveM12Host?.ActiveView != null)
+                        campaignEntry.CommandHub.CloseActivePanel();
+                }
                 if (!campaignEntry.HasAnyActivePanel)
                 {
                     ReleaseHuilanFerry();
+                    ReleaseBellTower();
                     AdvanceCampaignEntry();
                     return;
                 }
@@ -923,7 +1022,8 @@ namespace Rpg.Runtime
                     (campaignEntry != null && campaignEntry.HasAnyActivePanel) ||
                     walkingTown || (nightTown != null && nightTown.HasCard) ||
                     (jingwan != null && !jingwan.IsDisposed) ||
-                    ActiveShipwrightFeeCard != null || ActiveHuilanFerryCard != null;
+                    ActiveShipwrightFeeCard != null || ActiveHuilanFerryCard != null ||
+                    ActiveBellTowerCard != null;
                 if (!hasPanel)
                     return false;
             }
@@ -988,6 +1088,8 @@ namespace Rpg.Runtime
             ActiveShipwrightFeeCard?.LayoutForViewportAspect(aspect);
             ActiveHuilanFerryCard?.LayoutForViewportAspect(aspect);
             campaignEntry?.CommandHub?.FinaleHub?.ActiveM11Host?.ActiveView?.LayoutForViewportAspect(aspect);
+            ActiveBellTowerCard?.LayoutForViewportAspect(aspect);
+            campaignEntry?.CommandHub?.FinaleHub?.ActiveM12Host?.ActiveView?.LayoutForViewportAspect(aspect);
         }
 
         private void DisposeMineCampWorld()
@@ -1039,6 +1141,7 @@ namespace Rpg.Runtime
             ReleaseNightTown();
             ReleaseJingwan();
             ReleaseHuilanFerry();
+            ReleaseBellTower();
             campaignEntry?.Dispose();
             campaignEntry = null;
             campaignLedgerShown = false;
