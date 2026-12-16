@@ -11462,6 +11462,18 @@ MonoBehaviour:
     m_Localized: "Call everyone to the boatyard"
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955270200
+    m_Localized: "WEIGHING ANCHOR"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270201
+    m_Localized: "The anchor chain comes up. The fleet leaves the boatyard in the dark and makes for Huilan. By first light it has to be tied up at the near-shore dock outside the pass."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270202
+    m_Localized: "Bring the boat in to the dock"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

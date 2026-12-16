@@ -60,6 +60,9 @@ namespace Rpg.Runtime
         private M13DockEveArrival dockEve;
         private RpgStoryChoiceCardView dockEveCard;
         private int? dockEveOfferArrival;
+        private M14StraitArrival strait;
+        private RpgStoryChoiceCardView straitCard;
+        private int? straitOfferArrival;
         private bool campaignLedgerShown;
         private bool campHiddenForVoyage;
         private float layoutAspect;
@@ -91,6 +94,9 @@ namespace Rpg.Runtime
         public RpgStoryChoiceCardView ActiveDockEveCard =>
             dockEveCard != null && !dockEveCard.IsDisposed ? dockEveCard : null;
         public M13DockEveArrival ActiveDockEveArrival => dockEve;
+        public RpgStoryChoiceCardView ActiveStraitCard =>
+            straitCard != null && !straitCard.IsDisposed ? straitCard : null;
+        public M14StraitArrival ActiveStraitArrival => strait;
         public M08NightTownCardView ActiveShipwrightFeeCard =>
             shipwrightFeeCard != null && !shipwrightFeeCard.IsDisposed ? shipwrightFeeCard : null;
         public bool IsDisposed =>
@@ -228,7 +234,8 @@ namespace Rpg.Runtime
                  (resumed.jingwan != null && !resumed.jingwan.IsDisposed) ||
                  resumed.ActiveHuilanFerryCard != null ||
                  resumed.ActiveBellTowerCard != null ||
-                 resumed.ActiveDockEveCard != null);
+                 resumed.ActiveDockEveCard != null ||
+                 resumed.ActiveStraitCard != null);
             if (!opened)
             {
                 resumed.Dispose();
@@ -401,6 +408,14 @@ namespace Rpg.Runtime
                 FleetBriefingReady = () => dockEve?.FleetBriefingReady == true,
                 SafetyPrepComplete = () => dockEve?.SafetyPrepComplete == true,
                 CanDepartNow = () => dockEve?.CanDepartNow == true,
+                // M14 runs only after the landing at Huilan; papers and
+                // presence come from the saved bell-tower record.
+                AtStraitAction = () => strait?.AtStraitAction == true,
+                ValidSupervisionCredentials = () => strait?.ValidSupervisionCredentials == true,
+                ValidPortGuarantee = () => strait?.ValidPortGuarantee == true,
+                ReadCivilianCounts = () => strait != null ? strait.CivilianCounts : default,
+                M14YiLeiPresentWithAuthority = () => strait?.YiLeiPresentWithAuthority == true,
+                M14LuJunPresentAtPass = () => strait?.LuJunPresentAtPass == true,
                 CarriesM02BattleReport = () =>
                     M02BridgeEvidenceFacts.TryRead(getInt, out M02BridgeEvidence evidence) &&
                     (evidence & M02BridgeEvidence.WarReportDraft) != 0
@@ -630,6 +645,72 @@ namespace Rpg.Runtime
             }
             ReleaseDockEve();
             AdvanceCampaignEntry();
+        }
+
+        // After the M13 departure the fleet makes the landing at Huilan by
+        // day; only then does the M14 square open.
+        private bool BeginStraitIfDue()
+        {
+            if (disposed || parent == null || nightTown != null || jingwan != null ||
+                huilanArrival != null || bellTower != null || dockEve != null || strait != null ||
+                campaignEntry == null || campaignEntry.HasAnyActivePanel ||
+                campaignEntry.MidgameHub.EvaluateNextRequiredStage() != ReturnMidgameStage.ReadyForActThree ||
+                campaignEntry.CommandHub.FinaleHub.EvaluateNextStage() != ReturnFinaleStage.M14FinalPassage)
+                return false;
+
+            int arrival = getInt(M05LandingFacts.ArrivalSequenceKey);
+            if (straitOfferArrival == arrival || !M14StraitArrival.TryBegin(getInt, out var visit))
+                return false;
+
+            strait = visit;
+            straitOfferArrival = arrival;
+            try
+            {
+                straitCard = new RpgStoryChoiceCardView(parent, "m14.landing.heading",
+                    "m14.landing.body", true,
+                    ("m14.landing.go", () => LandAtSquare(visit)));
+                RpgInputAdapter.SetUiContext();
+                return true;
+            }
+            catch (Exception error)
+            {
+                ReleaseStrait();
+                Debug.LogWarning("M14 landing unavailable: " + error);
+                return false;
+            }
+        }
+
+        private void LandAtSquare(M14StraitArrival visit)
+        {
+            if (disposed || campaignEntry == null || campaignEntry.HasAnyActivePanel ||
+                ActiveStraitCard == null || !ReferenceEquals(strait, visit))
+                return;
+
+            if (!visit.TryLandAtSquare())
+            {
+                ReleaseStrait();
+                AdvanceCampaignEntry();
+                return;
+            }
+
+            straitCard.Dispose();
+            straitCard = null;
+            if (campaignEntry.TryOpenNextMainStoryStage() &&
+                campaignEntry.CommandHub.FinaleHub.ActiveM14Host?.ActiveView != null)
+            {
+                RpgInputAdapter.SetUiContext();
+                return;
+            }
+            ReleaseStrait();
+            AdvanceCampaignEntry();
+        }
+
+        private void ReleaseStrait()
+        {
+            straitCard?.Dispose();
+            straitCard = null;
+            strait?.Dispose();
+            strait = null;
         }
 
         private void ReleaseDockEve()
@@ -896,7 +977,7 @@ namespace Rpg.Runtime
             if (campaignEntry.TryOpenOptionalM09NightCrossing())
                 return;
             if (BeginJingwanIfDue() || BeginHuilanFerryIfDue() || BeginBellTowerIfDue() ||
-                BeginDockEveIfDue())
+                BeginDockEveIfDue() || BeginStraitIfDue())
                 return;
             if (campaignEntry.TryOpenNextMainStoryStage())
                 return;
@@ -1002,11 +1083,26 @@ namespace Rpg.Runtime
                     if (campaignEntry.CommandHub.FinaleHub.ActiveM13Host?.ActiveView != null)
                         campaignEntry.CommandHub.CloseActivePanel();
                 }
+                if (ActiveStraitCard != null && strait?.IsCurrent == true)
+                {
+                    if (PostMineCampPauseRequested())
+                        OpenPause();
+                    else
+                        SyncPostMineCampAspect();
+                    return;
+                }
+                if (strait != null && !strait.IsCurrent)
+                {
+                    ReleaseStrait();
+                    if (campaignEntry.CommandHub.FinaleHub.ActiveM14Host?.ActiveView != null)
+                        campaignEntry.CommandHub.CloseActivePanel();
+                }
                 if (!campaignEntry.HasAnyActivePanel)
                 {
                     ReleaseHuilanFerry();
                     ReleaseBellTower();
                     ReleaseDockEve();
+                    ReleaseStrait();
                     AdvanceCampaignEntry();
                     return;
                 }
@@ -1117,7 +1213,8 @@ namespace Rpg.Runtime
                     walkingTown || (nightTown != null && nightTown.HasCard) ||
                     (jingwan != null && !jingwan.IsDisposed) ||
                     ActiveShipwrightFeeCard != null || ActiveHuilanFerryCard != null ||
-                    ActiveBellTowerCard != null || ActiveDockEveCard != null;
+                    ActiveBellTowerCard != null || ActiveDockEveCard != null ||
+                    ActiveStraitCard != null;
                 if (!hasPanel)
                     return false;
             }
@@ -1186,6 +1283,8 @@ namespace Rpg.Runtime
             campaignEntry?.CommandHub?.FinaleHub?.ActiveM12Host?.ActiveView?.LayoutForViewportAspect(aspect);
             ActiveDockEveCard?.LayoutForViewportAspect(aspect);
             campaignEntry?.CommandHub?.FinaleHub?.ActiveM13Host?.ActiveView?.LayoutForViewportAspect(aspect);
+            ActiveStraitCard?.LayoutForViewportAspect(aspect);
+            campaignEntry?.CommandHub?.FinaleHub?.ActiveM14Host?.ActiveView?.LayoutForViewportAspect(aspect);
         }
 
         private void DisposeMineCampWorld()
@@ -1239,6 +1338,7 @@ namespace Rpg.Runtime
             ReleaseHuilanFerry();
             ReleaseBellTower();
             ReleaseDockEve();
+            ReleaseStrait();
             campaignEntry?.Dispose();
             campaignEntry = null;
             campaignLedgerShown = false;
