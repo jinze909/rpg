@@ -38,8 +38,8 @@ namespace Rpg.Runtime
         private readonly RectTransform _gradeBannerRect;
         private readonly Image _gradeBannerImage;
         private readonly Text _gradeBannerText;
-        // This panel is authored in Chinese only for now: read the zh-Hans table
-        // whatever the current language, so the copy matches the service records.
+        // Authored readiness records and feedback stay Chinese; the heading
+        // and refresh/close action labels follow the active UI language.
         private static string Copy(string key) => RpgUiLocalization.Get(key, RpgUiLocalization.Chinese);
         private static string IntroFeedbackZh => Copy("map.expedition.readiness.intro");
         private readonly Text _feedbackText;
@@ -52,6 +52,8 @@ namespace Rpg.Runtime
         private RpgMapProvisioningReceipt _lastProvisioningReceipt;
         private RpgWorldMapId? _previewTargetMapId;
         private RpgWorldMapId _displayedOriginMapId;
+        private int _displayedSaltSilverBalance;
+        private bool _displayedRemotePreview;
         private ulong _displayedRestoreRevision;
         private float _lastElapsedSeconds;
         private bool _isNarrowPortraitLayout;
@@ -188,10 +190,26 @@ namespace Rpg.Runtime
             Refresh(0f);
         }
 
+        private void RefreshHeadingCopy()
+        {
+            if (_headerText != null && !string.IsNullOrEmpty(_lastReport.MapDisplayNameZh))
+            {
+                _headerText.text = string.Format(
+                    RpgUiLocalization.Get(_displayedRemotePreview
+                        ? "map.expedition.readiness.header_preview"
+                        : "map.expedition.readiness.header"),
+                    _lastReport.MapDisplayNameZh,
+                    _displayedSaltSilverBalance,
+                    _lastReport.LockedShortcutCount);
+            }
+        }
+
         private void RefreshActionButtonCopy()
         {
             if (IsDisposed)
                 return;
+
+            RefreshHeadingCopy();
 
             if (_refreshButton != null)
             {
@@ -226,7 +244,7 @@ namespace Rpg.Runtime
             {
                 _modalRect.sizeDelta = nextModalSize;
                 SetAnchors(_headerText.rectTransform, new Vector2(0.04f, 0.905f), new Vector2(0.96f, 0.975f));
-                _headerText.fontSize = 42;
+                _headerText.fontSize = 34;
 
                 SetAnchors(_gradeBannerRect, new Vector2(0.04f, 0.720f), new Vector2(0.96f, 0.895f));
                 _gradeBannerText.fontSize = 38;
@@ -341,11 +359,9 @@ namespace Rpg.Runtime
                     elapsedSeconds,
                     _supplyUseService);
 
-            int balance = _bootstrapper.Driver.Facade.BountyAndSupply.SaltSilverBalance;
-            _headerText.text = string.Format(Copy(IsPreviewingRemoteMap
-                    ? "map.expedition.readiness.header_preview"
-                    : "map.expedition.readiness.header"),
-                _lastReport.MapDisplayNameZh, balance, _lastReport.LockedShortcutCount);
+            _displayedSaltSilverBalance = _bootstrapper.Driver.Facade.BountyAndSupply.SaltSilverBalance;
+            _displayedRemotePreview = IsPreviewingRemoteMap;
+            RefreshHeadingCopy();
 
             _gradeBannerImage.color = ResolveGradeColor(_lastReport.Grade);
             _gradeBannerText.text = _lastReport.ChecklistSummaryZh;
