@@ -44,8 +44,16 @@ namespace Rpg.Runtime
             !M15FinalRollCallFacts.HasAnyPersistedFacts(read) &&
             !M15FinalRollCallFacts.HasOrphanedDownstreamFacts(read);
 
+        // While the visit is current, the roll call's own commit writes its
+        // payload before the confirmed marker and asks again whether the
+        // ceremony is ready just before that marker. Only a confirmed roll
+        // call (or anything later) ends the visit.
         private bool SameSetup() =>
-            !disposed && read(M05LandingFacts.ArrivalSequenceKey) == arrival && Ready(read);
+            !disposed && read(M05LandingFacts.ArrivalSequenceKey) == arrival &&
+            M14FinalPassageFacts.TryRead(read, out M14FinalPassageRecord? passage) &&
+            passage.HasValue &&
+            read(M15FinalRollCallFacts.ConfirmedKey) == 0 &&
+            !M15FinalRollCallFacts.HasOrphanedDownstreamFacts(read);
 
         public bool IsCurrent => SameSetup();
         /// <summary>The fleet is home and the player walked up to the stele.</summary>
