@@ -1062,8 +1062,9 @@ namespace Rpg.Runtime
                 EventSystem.current.SetSelectedGameObject(DefaultStoryButton.gameObject);
             RefreshReturnOutcome();
             // The M11 Release Player boot check has no test hooks: it reads
-            // this line in the Player log to know the title came up.
-            if (!titleReadyLogged)
+            // this line in the Player log to know the title came up. Players
+            // only: Editor tests that assert on their exact log stay quiet.
+            if (!titleReadyLogged && !Application.isEditor)
             {
                 titleReadyLogged = true;
                 Debug.Log(TitleReadyMarker);
