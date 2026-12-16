@@ -157,5 +157,64 @@ namespace Rpg.Tests.Editor
                 UnityEngine.Object.DestroyImmediate(root);
             }
         }
+
+        [Test]
+        public void TravelItineraryLegRowsLocalizeLiveWithoutRebuildingRows()
+        {
+            string originalLocale = RpgUiLocalization.Language;
+            var root = new GameObject("MapTravelItineraryLegsLocaleRoot");
+            try
+            {
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                using (var boot = new RpgMapSceneBootstrapper(
+                    initialMapId: RpgWorldMapId.EchoWell,
+                    overrideTileSlices: new Sprite[] { null }))
+                using (var panel = new RpgMapTravelItineraryHudPanel(root.transform, boot))
+                {
+                    var rows = root.transform.Find("MapTravelItineraryHudPanel/ItineraryModalBox/ItineraryLegRows");
+                    Assert.IsTrue(panel.Show(RpgWorldMapId.RedSaltHarbor));
+                    panel.ApplyLayoutForViewportAspect(320f / 568f);
+                    Assert.Greater(rows.childCount, 0);
+
+                    void AssertAllLegRowsFit()
+                    {
+                        Canvas.ForceUpdateCanvases();
+                        for (int i = 0; i < rows.childCount; i++)
+                        {
+                            Text label = rows.GetChild(i).Find("Label").GetComponent<Text>();
+                            Assert.LessOrEqual(label.preferredHeight, label.rectTransform.rect.height + 1f, label.text);
+                        }
+                    }
+
+                    Transform firstRow = rows.GetChild(0);
+                    Text firstLabel = firstRow.Find("Label").GetComponent<Text>();
+                    StringAssert.StartsWith("第 1 段：", firstLabel.text);
+                    StringAssert.Contains("落点风险：", firstLabel.text);
+                    AssertAllLegRowsFit();
+
+                    RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                    Assert.AreSame(firstRow, rows.GetChild(0));
+                    StringAssert.StartsWith("Leg 1: ", firstLabel.text);
+                    StringAssert.Contains("risk at arrival:", firstLabel.text);
+                    AssertAllLegRowsFit();
+
+                    panel.ApplyLayoutForViewportAspect(16f / 9f);
+                    Transform landscapeFirstRow = rows.GetChild(0);
+                    Text landscapeFirstLabel = landscapeFirstRow.Find("Label").GetComponent<Text>();
+                    StringAssert.StartsWith("Leg 1: ", landscapeFirstLabel.text);
+                    AssertAllLegRowsFit();
+
+                    RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                    Assert.AreSame(landscapeFirstRow, rows.GetChild(0));
+                    StringAssert.StartsWith("第 1 段：", landscapeFirstLabel.text);
+                    AssertAllLegRowsFit();
+                }
+            }
+            finally
+            {
+                RpgUiLocalization.SetLanguage(originalLocale);
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
     }
 }
