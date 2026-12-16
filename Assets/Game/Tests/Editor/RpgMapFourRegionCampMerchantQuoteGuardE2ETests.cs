@@ -66,7 +66,7 @@ namespace Rpg.Tests.Editor
                             Assert.AreEqual(100, boot.Driver.Facade.BountyAndSupply.SaltSilverBalance,
                                 $"Stale reputation quote charged silver on {spec.MapId}.");
                             Assert.IsFalse(boot.Store.ContainsKey(FlareOwnedKey));
-                            StringAssert.Contains("报价已更新", panel.FeedbackText);
+                            Assert.AreEqual(RpgUiLocalization.Get("map.camp.merchant.feedback.quote_changed"), panel.FeedbackText);
                             StringAssert.Contains(RpgUiLocalization.Language == RpgUiLocalization.Chinese ? "折扣 30%" : "30% discount", panel.HeaderText);
 
                             // Renewed purchase succeeds at discounted price.
@@ -87,7 +87,7 @@ namespace Rpg.Tests.Editor
                             Assert.AreEqual(balanceAfterFirst, boot.Driver.Facade.BountyAndSupply.SaltSilverBalance,
                                 $"Stale regional quote charged silver after {spec.MapId}->{nextMap}.");
                             Assert.AreEqual(1, boot.Store[FlareOwnedKey]);
-                            StringAssert.Contains("报价已更新", panel.FeedbackText);
+                            Assert.AreEqual(RpgUiLocalization.Get("map.camp.merchant.feedback.quote_changed"), panel.FeedbackText);
 
                             // Renewed purchase on new region succeeds at full price.
                             Assert.IsTrue(panel.TryClickBuySupply("flare"),
@@ -180,7 +180,7 @@ namespace Rpg.Tests.Editor
                         Assert.AreEqual(100, boot.Driver.Facade.BountyAndSupply.SaltSilverBalance,
                             $"Stale reputation quote charged silver on {spec.MapId}.");
                         Assert.AreEqual(0, boot.Driver.Facade.BountyAndSupply.GetOwnedSupplyCount("flare"));
-                        StringAssert.Contains("报价已更新", panel.FeedbackText);
+                        Assert.AreEqual(RpgUiLocalization.Get("map.camp.merchant.feedback.quote_changed"), panel.FeedbackText);
                         StringAssert.Contains(RpgUiLocalization.Language == RpgUiLocalization.Chinese ? "折扣 30%" : "30% discount", panel.HeaderText);
 
                         // Renewed purchase succeeds at discounted price (21 silver).
@@ -199,7 +199,7 @@ namespace Rpg.Tests.Editor
                         Assert.AreEqual(79, boot.Driver.Facade.BountyAndSupply.SaltSilverBalance,
                             $"Stale regional quote charged silver after {spec.MapId}->{nextMap}.");
                         Assert.AreEqual(1, boot.Driver.Facade.BountyAndSupply.GetOwnedSupplyCount("flare"));
-                        StringAssert.Contains("报价已更新", panel.FeedbackText);
+                        Assert.AreEqual(RpgUiLocalization.Get("map.camp.merchant.feedback.quote_changed"), panel.FeedbackText);
 
                         // Renewed purchase on new region succeeds at full price (30 silver).
                         Assert.IsTrue(panel.TryClickBuySupply("flare"),

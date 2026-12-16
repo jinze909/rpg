@@ -40,6 +40,8 @@ namespace Rpg.Runtime
         private readonly Text _feedbackText;
         private RpgWorldMapId? _feedbackMap;
         private RpgCampMerchantTab _feedbackTab;
+        private string _feedbackKey;
+        private object[] _feedbackArgs;
         private readonly Button _suppliesTabButton;
         private readonly Button _bountiesTabButton;
         private readonly Font _font;
@@ -160,6 +162,7 @@ namespace Rpg.Runtime
                     entry.Key.text = RpgUiLocalization.Get(entry.Value);
             }
             RefreshHeadingCaption();
+            RefreshFeedbackCaption();
         }
 
         private void RefreshHeadingCaption()
@@ -314,8 +317,7 @@ namespace Rpg.Runtime
             RpgWorldMapId mapId = facade.CurrentMapId;
             if (_feedbackMap.HasValue && (_feedbackMap.Value != mapId || _feedbackTab != _currentTab))
             {
-                _feedbackMap = null;
-                _feedbackText.text = string.Empty;
+                ClearFeedback();
             }
             RpgRegionalReputationSnapshot rep = _campHaven.Reputation.GetSnapshot(mapId);
             int balance = facade.BountyAndSupply.SaltSilverBalance;
@@ -428,11 +430,33 @@ namespace Rpg.Runtime
             _supplyActionCaptionKeys.Add(_claimBountiesButton.GetComponentInChildren<Text>(true), claimCaptionKey);
         }
 
-        private void SetFeedback(string message)
+        private void ClearFeedback()
+        {
+            _feedbackMap = null;
+            _feedbackKey = null;
+            _feedbackArgs = null;
+            if (_feedbackText != null)
+                _feedbackText.text = string.Empty;
+        }
+
+        private void SetLocalizedFeedback(string key, params object[] args)
         {
             _feedbackMap = _bootstrapper.Driver.Facade.CurrentMapId;
             _feedbackTab = _currentTab;
-            _feedbackText.text = message;
+            _feedbackKey = key;
+            _feedbackArgs = args;
+            RefreshFeedbackCaption();
+        }
+
+        private void RefreshFeedbackCaption()
+        {
+            if (_feedbackText == null || string.IsNullOrEmpty(_feedbackKey))
+                return;
+
+            string template = RpgUiLocalization.Get(_feedbackKey);
+            _feedbackText.text = _feedbackArgs != null && _feedbackArgs.Length > 0
+                ? string.Format(template, _feedbackArgs)
+                : template;
         }
 
         private void HandleBuySupplyClicked(string itemId, string itemNameZh,
@@ -443,7 +467,7 @@ namespace Rpg.Runtime
             // silently charge a different regional or reputation-based price.
             if (mapId != quotedMapId || _campHaven.GetDiscountedUnitCost(mapId, itemId) != quotedUnitCost)
             {
-                SetFeedback(RpgUiLocalization.Get("map.camp.merchant.feedback.quote_changed", RpgUiLocalization.Chinese));
+                SetLocalizedFeedback("map.camp.merchant.feedback.quote_changed");
                 Refresh();
                 return;
             }
@@ -452,32 +476,32 @@ namespace Rpg.Runtime
                 _campHaven.TryPurchaseDiscountedSupply(mapId, itemId, 1, out int charged);
             if (status == RpgCampSupplyPurchaseStatus.Succeeded)
             {
-                SetFeedback(string.Format(RpgUiLocalization.Get("map.camp.merchant.feedback.bought", RpgUiLocalization.Chinese), itemNameZh, charged));
+                SetLocalizedFeedback("map.camp.merchant.feedback.bought", itemNameZh, charged);
             }
             else if (status == RpgCampSupplyPurchaseStatus.PurchaseInProgress)
             {
-                SetFeedback(RpgUiLocalization.Get("map.camp.merchant.feedback.in_progress", RpgUiLocalization.Chinese));
+                SetLocalizedFeedback("map.camp.merchant.feedback.in_progress");
                 return;
             }
             else if (status == RpgCampSupplyPurchaseStatus.QuoteChanged)
             {
-                SetFeedback(RpgUiLocalization.Get("map.camp.merchant.feedback.stock_changed", RpgUiLocalization.Chinese));
+                SetLocalizedFeedback("map.camp.merchant.feedback.stock_changed");
             }
             else if (status == RpgCampSupplyPurchaseStatus.RollbackFailed)
             {
-                SetFeedback(string.Format(RpgUiLocalization.Get("map.camp.merchant.feedback.rollback_failed", RpgUiLocalization.Chinese), charged));
+                SetLocalizedFeedback("map.camp.merchant.feedback.rollback_failed", charged);
             }
             else if (status == RpgCampSupplyPurchaseStatus.InventoryWriteFailed)
             {
-                SetFeedback(RpgUiLocalization.Get("map.camp.merchant.feedback.inventory_failed", RpgUiLocalization.Chinese));
+                SetLocalizedFeedback("map.camp.merchant.feedback.inventory_failed");
             }
             else if (status == RpgCampSupplyPurchaseStatus.WalletWriteFailed)
             {
-                SetFeedback(RpgUiLocalization.Get("map.camp.merchant.feedback.wallet_failed", RpgUiLocalization.Chinese));
+                SetLocalizedFeedback("map.camp.merchant.feedback.wallet_failed");
             }
             else
             {
-                SetFeedback(string.Format(RpgUiLocalization.Get("map.camp.merchant.feedback.failed", RpgUiLocalization.Chinese), status));
+                SetLocalizedFeedback("map.camp.merchant.feedback.failed", status);
             }
 
             // A rejected transaction can still change the authoritative balance
@@ -500,7 +524,7 @@ namespace Rpg.Runtime
                     totalSilver += claimed[i].SaltSilverReward;
                 }
 
-                SetFeedback(string.Format(RpgUiLocalization.Get("map.camp.merchant.feedback.claimed", RpgUiLocalization.Chinese), claimed.Count, totalSilver));
+                SetLocalizedFeedback("map.camp.merchant.feedback.claimed", claimed.Count, totalSilver);
                 _bootstrapper.StatusHud.SyncFromDriver(_bootstrapper.Driver);
                 Refresh();
             }
