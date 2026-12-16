@@ -41,8 +41,14 @@ namespace Rpg.Runtime
             rollCall.HasValue &&
             !M16EpilogueFacts.HasAnyPersistedFacts(read);
 
+        // While the visit is current the epilogue's own commit may write its
+        // payload before the confirmed marker; only a confirmed epilogue
+        // ends the visit.
         private bool SameSetup() =>
-            !disposed && read(M05LandingFacts.ArrivalSequenceKey) == arrival && Ready(read);
+            !disposed && read(M05LandingFacts.ArrivalSequenceKey) == arrival &&
+            M15FinalRollCallFacts.TryRead(read, out M15FinalRollCallRecord? rollCall) &&
+            rollCall.HasValue &&
+            read(M16EpilogueFacts.ConfirmedKey) == 0;
 
         public bool IsCurrent => SameSetup();
         /// <summary>The player chose to stay in Linchao and stepped outside.</summary>

@@ -861,6 +861,10 @@ namespace Rpg.Tests.Editor
                 Assert.That(visit.TryStepOutside(), Is.False, "A late callback cannot step out twice.");
                 Assert.That(facts, Is.EquivalentTo(before), "Stepping out never writes or repairs a save.");
 
+                write(M16EpilogueFacts.StandingSpotKey, (int)M16StandingSpot.MemorialSteleSunset);
+                Assert.That(visit.AtLinchaoAfternoon, Is.True, "An epilogue commit in progress is the same afternoon.");
+                facts.Remove(M16EpilogueFacts.StandingSpotKey);
+
                 write(M05LandingFacts.ArrivalSequenceKey, read(M05LandingFacts.ArrivalSequenceKey) + 1);
                 Assert.That(visit.AtLinchaoAfternoon, Is.False);
             }
