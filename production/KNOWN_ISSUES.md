@@ -106,7 +106,7 @@
 
 ## RC02-JINGWAN-001 · RC-02 接纳处接到镜湾码头，几处偏离与未验证（2026-12-14）
 
-- 状态。候选分支 codex/pending/rc02-jingwan-intake（基于戏院分支）：RC02JingwanIntakeVisit 由 M10JingwanArrival 构造。按 creative-director 裁决：伊蕾在长凳对上名字后回到接纳处窗口 (20,19)（之前窗口没人）；石棱托着…
+- 状态。RC-02 接纳处已接到镜湾码头（窗口、棚屋、收养）；大厅门对未落定的 RC-02 先提醒一次（分支 codex/pending/jingwan-hall-intake-reminder，未合）；戏院仍无提醒。偏离与未验证见 LOG。
 
 ## L10N-ZH-ONLY-001 · 地图面板文案进表后仍只显示中文，新英文未审（2026-12-13）
 

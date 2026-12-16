@@ -131,6 +131,10 @@
     "en": "Yi Lei: \"The name isn't matched yet. You'd walk in empty-handed.\"",
     "zh": "伊蕾：“名字还没对上，进去也是空手。”"
   },
+  "m10.jingwan.hall.intake_open": {
+    "en": "The intake window is still lit, and Zheng Yuan's line isn't settled. Once the assembly opens, the quay breaks up and that line won't be seen to on this visit. Push the door again to go in, or Go On to see to it first.",
+    "zh": "接纳处的窗口还亮着，郑沅那一行还没办完。会盟一开，码头就散了，那一行这一趟就办不成了。再推一次门就进大厅；先去窗口就按“继续”。"
+  },
   "m10.jingwan.pastry.body": {
     "en": "Qi Que: \"Pastries here cost three times what they do at home. I'm buying.\"",
     "zh": "祁雀：“这里的甜点贵三倍，我买。”"

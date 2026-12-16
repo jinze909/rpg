@@ -11446,6 +11446,10 @@ MonoBehaviour:
     m_Localized: "把约谈条递进关"
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955270197
+    m_Localized: "接纳处的窗口还亮着，郑沅那一行还没办完。会盟一开，码头就散了，那一行这一趟就办不成了。再推一次门就进大厅；先去窗口就按“继续”。"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

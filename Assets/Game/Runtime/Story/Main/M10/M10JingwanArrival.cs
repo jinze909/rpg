@@ -78,6 +78,8 @@ namespace Rpg.Runtime
         /// <summary>A wrong comparison: the line goes to the back of the queue, retry at once.</summary>
         public const string MismatchKey = "m10.assembly.one_name.delay";
         public const string HallLockedKey = "m10.jingwan.hall.locked";
+        /// <summary>RC-02 is still open at the intake window: said once at the hall door.</summary>
+        public const string HallIntakeOpenKey = "m10.jingwan.hall.intake_open";
         public const string PastryKey = "m10.jingwan.pastry.body";
         public const string CloseKey = "m10.jingwan.close";
         public const int BoardChoice = 0;
@@ -107,6 +109,7 @@ namespace Rpg.Runtime
         private GameObject quayRoot;
         private M10JingwanPhase phase;
         private bool registryVisited;
+        private bool hallReminded;
         private bool matched;
         private bool disposed;
 
@@ -443,6 +446,13 @@ namespace Rpg.Runtime
         {
             if (!ThreeRecordsMatched)
                 return StopCard(null, HallLockedKey);
+            // Submitting the assembly releases the quay, and an open RC-02
+            // is missed for this visit. Say so once; the next press goes in.
+            if (!hallReminded && intake.YiLeiAtWindow && !intake.IsSettled)
+            {
+                hallReminded = true;
+                return StopCard(null, HallIntakeOpenKey);
+            }
             return openAssembly();
         }
 

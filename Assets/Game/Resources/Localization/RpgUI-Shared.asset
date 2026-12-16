@@ -11447,6 +11447,10 @@ MonoBehaviour:
     m_Key: m12.bell_tower_slip.send
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955270197
+    m_Key: m10.jingwan.hall.intake_open
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

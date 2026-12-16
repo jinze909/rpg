@@ -544,6 +544,7 @@ namespace Rpg.Tests.Editor
             "m10.jingwan.bench.berth",
             "m10.jingwan.bench.matched",
             "m10.jingwan.hall.locked",
+            "m10.jingwan.hall.intake_open",
             "m10.jingwan.pastry.body",
             "m10.jingwan.close",
             // tools/localization/strings/st01_jingwan_theater.json

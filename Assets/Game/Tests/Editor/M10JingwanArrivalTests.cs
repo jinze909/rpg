@@ -415,9 +415,30 @@ namespace Rpg.Tests.Editor
                 yield return Frames(host, 2);
                 Assert.That(hud.DirectionText, Is.EqualTo(En(M10JingwanArrival.HallGoalKey)));
 
-                // The hall door opens the M10 assembly over the quay.
+                // RC-02 is open at the window: the first push at the hall door
+                // says the assembly ends this visit's case; nothing is written.
                 yield return WalkTo(host, map, () => quay.StopHere == M10JingwanArrival.HallStop,
                     new Vector2(38.5f, 18.5f));
+                Assert.That(trip.Intake.YiLeiAtWindow && !trip.Intake.IsSettled, Is.True);
+                hud.InvestigateButton.onClick.Invoke();
+                yield return Frames(host, 1);
+                RpgStoryChoiceCardView reminder = trip.ActiveCard;
+                Assert.That(reminder, Is.Not.Null);
+                Assert.That(reminder.BodyKey, Is.EqualTo(M10JingwanArrival.HallIntakeOpenKey));
+                Assert.That(reminder.Body.text, Does.Contain("intake window"));
+                Assert.That(entry.CommandHub.FinaleHub.ActiveM10Host?.ActiveView, Is.Null,
+                    "The reminder does not open the assembly.");
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                hud.LayoutCaseForViewportAspect(reminder, 16f / 9f);
+                hud.WorldCamera.Render();
+                RpgFrameCapture.CaptureOverlayCanvasAt(reminder.Canvas, "m10-hall-intake-open-zh-960x540", 960, 540);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                Assert.That(written.Distinct(), Is.EquivalentTo(NoticeKeys));
+                reminder.Choice(0).onClick.Invoke();
+                yield return Frames(host, 2);
+
+                // The second push opens the M10 assembly over the quay.
+                Assert.That(quay.StopHere, Is.EqualTo(M10JingwanArrival.HallStop));
                 Assert.That(trip.AtJingwanAssembly, Is.True);
                 hud.InvestigateButton.onClick.Invoke();
                 yield return Frames(host, 2);
@@ -811,6 +832,16 @@ namespace Rpg.Tests.Editor
                     Is.True, "The adoption writes only RC-02's own facts.");
                 Assert.That(trip.IsOnQuay, Is.True);
                 Assert.That(read(M10AssemblyFacts.ConfirmedKey), Is.Zero);
+
+                // With RC-02 settled, the hall door goes straight in: no reminder.
+                Assert.That(intake.IsSettled, Is.True);
+                yield return WalkTo(host, map, () => quay.StopHere == M10JingwanArrival.HallStop,
+                    new Vector2(38.5f, 18.5f));
+                hud.InvestigateButton.onClick.Invoke();
+                yield return Frames(host, 2);
+                Assert.That(trip.ActiveCard, Is.Null, "No reminder once the case is settled.");
+                Assert.That(host.ActiveCampaignEntry.CommandHub.FinaleHub.ActiveM10Host?.ActiveView, Is.Not.Null,
+                    "The settled case leaves the hall door open on the first push.");
             }
             finally
             {
