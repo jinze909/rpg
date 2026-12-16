@@ -158,13 +158,14 @@ namespace Rpg.Tests.Editor
                         var refreshAction = refreshBtn.onClick;
                         var closeAction = closeBtn.onClick;
                         int wallet = boot.Driver.Facade.BountyAndSupply.SaltSilverBalance;
-                        string buyLabelBefore = buyBtn.GetComponentInChildren<Text>(true).text;
 
+                        AssertActionButtonCopy(buyBtn, "一键补购欠缺补给", 40);
                         AssertActionButtonCopy(refreshBtn, "刷新评估", 40);
                         AssertActionButtonCopy(closeBtn, "关闭整备单", 40);
 
                         RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                         Canvas.ForceUpdateCanvases();
+                        AssertActionButtonCopy(buyBtn, "Buy missing supplies", 40);
                         AssertActionButtonCopy(refreshBtn, "Re-check", 40);
                         AssertActionButtonCopy(closeBtn, "Close checklist", 40);
                         RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "map-readiness-actions-320x568-en", 320, 568);
@@ -177,10 +178,10 @@ namespace Rpg.Tests.Editor
                         Assert.AreSame(refreshAction, refreshBtn.onClick);
                         Assert.AreSame(closeAction, closeBtn.onClick);
                         Assert.AreEqual(wallet, boot.Driver.Facade.BountyAndSupply.SaltSilverBalance);
-                        Assert.AreEqual(buyLabelBefore, buyBtn.GetComponentInChildren<Text>(true).text);
 
                         RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                         Canvas.ForceUpdateCanvases();
+                        AssertActionButtonCopy(buyBtn, "一键补购欠缺补给", 40);
                         AssertActionButtonCopy(refreshBtn, "刷新评估", 40);
                         AssertActionButtonCopy(closeBtn, "关闭整备单", 40);
                         RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "map-readiness-actions-320x568-zh", 320, 568);
@@ -191,11 +192,13 @@ namespace Rpg.Tests.Editor
                             panel.ApplyLayoutForViewportAspect(aspect);
                             RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                             Canvas.ForceUpdateCanvases();
+                            AssertActionButtonCopy(buyBtn, "Buy missing supplies", fontSize);
                             AssertActionButtonCopy(refreshBtn, "Re-check", fontSize);
                             AssertActionButtonCopy(closeBtn, "Close checklist", fontSize);
 
                             RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                             Canvas.ForceUpdateCanvases();
+                            AssertActionButtonCopy(buyBtn, "一键补购欠缺补给", fontSize);
                             AssertActionButtonCopy(refreshBtn, "刷新评估", fontSize);
                             AssertActionButtonCopy(closeBtn, "关闭整备单", fontSize);
                         }

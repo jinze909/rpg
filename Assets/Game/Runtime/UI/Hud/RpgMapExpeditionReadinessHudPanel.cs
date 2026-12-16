@@ -38,10 +38,9 @@ namespace Rpg.Runtime
         private readonly RectTransform _gradeBannerRect;
         private readonly Image _gradeBannerImage;
         private readonly Text _gradeBannerText;
-        // Authored readiness records and feedback stay Chinese; the heading
-        // and refresh/close action labels follow the active UI language.
+        // Authored readiness checklist rows stay Chinese; the heading, feedback
+        // banners, and action button labels follow the active UI language.
         private static string Copy(string key) => RpgUiLocalization.Get(key, RpgUiLocalization.Chinese);
-        private static string IntroFeedbackZh => Copy("map.expedition.readiness.intro");
         private readonly Text _feedbackText;
         private readonly Button _buyRecommendedButton;
         private readonly Button _refreshButton;
@@ -55,6 +54,9 @@ namespace Rpg.Runtime
         private int _displayedSaltSilverBalance;
         private bool _displayedRemotePreview;
         private ulong _displayedRestoreRevision;
+        private string _feedbackKey;
+        private int? _feedbackArg0;
+        private int? _feedbackArg1;
         private float _lastElapsedSeconds;
         private bool _isNarrowPortraitLayout;
         private bool _visible;
@@ -138,7 +140,7 @@ namespace Rpg.Runtime
                 new Vector2(0.04f, 0.61f), new Vector2(0.96f, 0.68f),
                 _font, 12, TextAnchor.MiddleLeft,
                 new Color(0.84f, 0.92f, 0.96f, 1f));
-            _feedbackText.text = IntroFeedbackZh;
+            SetLocalizedFeedback("map.expedition.readiness.intro");
 
             var rowsGo = new GameObject("ReadinessRows", typeof(RectTransform));
             rowsGo.transform.SetParent(modal.transform, false);
@@ -152,7 +154,7 @@ namespace Rpg.Runtime
             _buyRecommendedButton = CreateActionButton(
                 modal.transform, "BuyRecommendedSuppliesButton",
                 new Vector2(0.04f, 0.05f), new Vector2(0.46f, 0.13f),
-                Copy("map.expedition.readiness.buy_button"), _font,
+                RpgUiLocalization.Get("map.expedition.readiness.buy_button"), _font,
                 () => { HandleBuyRecommendedClicked(); });
 
             _refreshButton = CreateActionButton(
@@ -190,6 +192,28 @@ namespace Rpg.Runtime
             Refresh(0f);
         }
 
+        private void SetLocalizedFeedback(string key, int? arg0 = null, int? arg1 = null)
+        {
+            _feedbackKey = key;
+            _feedbackArg0 = arg0;
+            _feedbackArg1 = arg1;
+            RefreshFeedbackCopy();
+        }
+
+        private void RefreshFeedbackCopy()
+        {
+            if (_feedbackText == null || string.IsNullOrEmpty(_feedbackKey))
+                return;
+
+            string template = RpgUiLocalization.Get(_feedbackKey);
+            if (_feedbackArg0.HasValue && _feedbackArg1.HasValue)
+                _feedbackText.text = string.Format(template, _feedbackArg0.Value, _feedbackArg1.Value);
+            else if (_feedbackArg0.HasValue)
+                _feedbackText.text = string.Format(template, _feedbackArg0.Value);
+            else
+                _feedbackText.text = template;
+        }
+
         private void RefreshHeadingCopy()
         {
             if (_headerText != null && !string.IsNullOrEmpty(_lastReport.MapDisplayNameZh))
@@ -210,6 +234,14 @@ namespace Rpg.Runtime
                 return;
 
             RefreshHeadingCopy();
+            RefreshFeedbackCopy();
+
+            if (_buyRecommendedButton != null)
+            {
+                var label = _buyRecommendedButton.GetComponentInChildren<Text>(true);
+                if (label != null)
+                    label.text = RpgUiLocalization.Get("map.expedition.readiness.buy_button");
+            }
 
             if (_refreshButton != null)
             {
@@ -301,7 +333,7 @@ namespace Rpg.Runtime
                 // A remote preview belongs to the closed panel session. Reopening
                 // through the map shortcut should not offer another region's basket.
                 _previewTargetMapId = null;
-                _feedbackText.text = IntroFeedbackZh;
+                SetLocalizedFeedback("map.expedition.readiness.intro");
             }
             _visible = true;
             _rootObject.SetActive(true);
@@ -434,6 +466,9 @@ namespace Rpg.Runtime
                 maxBudgetSaltSilver,
                 preferSafestRoute);
 
+            _feedbackKey = null;
+            _feedbackArg0 = null;
+            _feedbackArg1 = null;
             _feedbackText.text = _lastProvisioningReceipt.SummaryZh;
             if (_lastProvisioningReceipt.TotalSpentSaltSilver > 0)
             {
@@ -498,9 +533,9 @@ namespace Rpg.Runtime
             // A restored wallet or new departure region is a different purchase
             // context even when a remote preview still names the same destination.
             Refresh(_lastElapsedSeconds);
-            _feedbackText.text = originChanged
-                ? Copy("map.expedition.readiness.stale_region")
-                : Copy("map.expedition.readiness.stale_save");
+            SetLocalizedFeedback(originChanged
+                ? "map.expedition.readiness.stale_region"
+                : "map.expedition.readiness.stale_save");
             return true;
         }
 
@@ -520,7 +555,7 @@ namespace Rpg.Runtime
                     _bootstrapper, _lastElapsedSeconds, _supplyUseService);
             if (current.MapId != _lastReport.MapId)
             {
-                _feedbackText.text = Copy("map.expedition.readiness.stale_region");
+                SetLocalizedFeedback("map.expedition.readiness.stale_region");
                 Refresh(_lastElapsedSeconds);
                 return false;
             }
@@ -534,7 +569,7 @@ namespace Rpg.Runtime
                 if (!displayed.Contains(rec[i]))
                 {
                     Refresh(_lastElapsedSeconds);
-                    _feedbackText.text = Copy("map.expedition.readiness.stale_recommendations");
+                    SetLocalizedFeedback("map.expedition.readiness.stale_recommendations");
                     return false;
                 }
             }
@@ -542,7 +577,7 @@ namespace Rpg.Runtime
             RpgMapFieldBountyAndSupplyService shop = _bootstrapper.Driver.Facade.BountyAndSupply;
             if (rec.Count == 0)
             {
-                _feedbackText.text = Copy("map.expedition.readiness.nothing_to_buy");
+                SetLocalizedFeedback("map.expedition.readiness.nothing_to_buy");
                 Refresh(_lastElapsedSeconds);
                 return true;
             }
@@ -563,14 +598,15 @@ namespace Rpg.Runtime
 
             if (bought > 0)
             {
-                _feedbackText.text = skipped == 0
-                    ? string.Format(Copy("map.expedition.readiness.bought"), bought)
-                    : string.Format(Copy("map.expedition.readiness.bought_partial"), bought, skipped);
+                if (skipped == 0)
+                    SetLocalizedFeedback("map.expedition.readiness.bought", bought);
+                else
+                    SetLocalizedFeedback("map.expedition.readiness.bought_partial", bought, skipped);
                 _bootstrapper.StatusHud.SyncFromDriver(_bootstrapper.Driver);
             }
             else
             {
-                _feedbackText.text = Copy("map.expedition.readiness.insufficient_silver");
+                SetLocalizedFeedback("map.expedition.readiness.insufficient_silver");
             }
 
             Refresh(_lastElapsedSeconds);

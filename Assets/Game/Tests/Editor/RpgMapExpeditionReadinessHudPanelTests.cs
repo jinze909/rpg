@@ -7,6 +7,21 @@ namespace Rpg.Tests.Editor
 {
     public sealed class RpgMapExpeditionReadinessHudPanelTests
     {
+        private string _previousLanguage;
+
+        [SetUp]
+        public void PinChineseLocale()
+        {
+            _previousLanguage = RpgUiLocalization.Language;
+            RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+        }
+
+        [TearDown]
+        public void RestoreLocale()
+        {
+            RpgUiLocalization.SetLanguage(_previousLanguage);
+        }
+
         [Test]
         public void ExpeditionReadinessHudPanel_RejectsPurchasesFromStaleRestoreOrRemoteOrigin()
         {
