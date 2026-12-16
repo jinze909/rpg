@@ -97,9 +97,11 @@ namespace Rpg.Tests.Editor
         [Test]
         public void TravelItineraryHudPanel_NarrowPortraitLayout_FitsDestinationsBannerLegsAndRestoresLegacy()
         {
+            string originalLanguage = RpgUiLocalization.Language;
             var root = new GameObject("TravelItineraryNarrowPortraitLayout");
             try
             {
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                 using (var boot = new RpgMapSceneBootstrapper(
                     initialMapId: RpgWorldMapId.EchoWell,
                     overrideTileSlices: new Sprite[] { null }))
@@ -194,6 +196,7 @@ namespace Rpg.Tests.Editor
             }
             finally
             {
+                RpgUiLocalization.SetLanguage(originalLanguage);
                 UnityEngine.Object.DestroyImmediate(root);
             }
         }
