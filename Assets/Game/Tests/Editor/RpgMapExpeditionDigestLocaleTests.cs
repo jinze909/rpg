@@ -26,6 +26,8 @@ namespace Rpg.Tests.Editor
                         var canvas = root.transform.Find("MapExpeditionDigestHudPanel").GetComponent<Canvas>();
                         var modal = canvas.transform.Find("DigestModalBox").GetComponent<RectTransform>();
                         var heading = modal.Find("HeaderLabel").GetComponent<Text>();
+                        var statusLabel = modal.Find("StatusRibbonLabel").GetComponent<Text>();
+                        var riskLabel = modal.Find("RiskBannerBox/RiskBannerLabel").GetComponent<Text>();
                         var refreshLabel = modal.Find("RefreshDigestButton").GetComponentInChildren<Text>(true);
                         var closeLabel = modal.Find("CloseDigestButton").GetComponentInChildren<Text>(true);
 
@@ -39,10 +41,25 @@ namespace Rpg.Tests.Editor
                         int refreshCountBefore = panel.RefreshCount;
                         string bodyBefore = panel.DigestBodyText;
 
+                        string expectedStatusEn = string.Format(
+                            "Day {0} {1} | {2} | {3} \"{4}\" | Salt silver {5} | Supplies carried: {6}",
+                            original.DayCount, original.FormattedClock, original.WeatherDisplayNameZh,
+                            original.FactionNameZh, original.ReputationRankZh, original.SaltSilverBalance,
+                            original.TotalOwnedSupplyItemsDisplayZh);
+                        string riskPrefixEn = original.TravelRiskLevel == RpgMapTravelRiskLevel.Hazardous
+                            ? "Travel risk: high"
+                            : (original.TravelRiskLevel == RpgMapTravelRiskLevel.Caution
+                                ? "Travel risk: caution"
+                                : "Travel risk: steady");
+                        string expectedRiskEn = riskPrefixEn + string.Format(
+                            " | Map surveyed {0}% | Four-region progress {1}% | Milestones to claim {2} | Hazardous regions {3}",
+                            original.ActiveMapCompletionPercent, original.GlobalWorldCompletionPercent,
+                            original.ClaimableMilestoneCount, original.HazardousRegionCount);
+
                         var transitions = new[]
                         {
-                            (Language: RpgUiLocalization.English, Heading: "[Expedition campfire journal] ", Refresh: "Refresh campfire journal", Close: "Close journal", Frame: "en"),
-                            (Language: RpgUiLocalization.Chinese, Heading: "【远征营火手记】", Refresh: "刷新营火手记", Close: "合上手记", Frame: "zh"),
+                            (Language: RpgUiLocalization.English, Heading: "[Expedition campfire journal] ", Status: expectedStatusEn, Risk: expectedRiskEn, Refresh: "Refresh campfire journal", Close: "Close journal", Frame: "en"),
+                            (Language: RpgUiLocalization.Chinese, Heading: "【远征营火手记】", Status: statusBefore, Risk: riskBefore, Refresh: "刷新营火手记", Close: "合上手记", Frame: "zh"),
                         };
 
                         foreach (var transition in transitions)
@@ -56,14 +73,21 @@ namespace Rpg.Tests.Editor
                             Assert.AreEqual(refreshCountBefore, panel.RefreshCount,
                                 "Switching language must update modal action labels without rebuilding the digest.");
                             Assert.AreEqual(bodyBefore, panel.DigestBodyText);
-                            Assert.AreEqual(statusBefore, panel.StatusRibbonText);
-                            Assert.AreEqual(riskBefore, panel.RiskBannerText);
+                            Assert.AreEqual(transition.Status, panel.StatusRibbonText);
+                            Assert.AreEqual(transition.Risk, panel.RiskBannerText);
                             Assert.AreEqual(original.SaltSilverBalance, panel.LastDigest.SaltSilverBalance);
                             Assert.AreEqual(original.TravelRiskLevel, panel.LastDigest.TravelRiskLevel);
 
-                            foreach (float aspect in new[] { 960f / 540f, 320f / 800f, 320f / 568f })
+                            bool isEnglish = transition.Language == RpgUiLocalization.English;
+                            var aspectChecks = new[]
                             {
-                                panel.LayoutForViewportAspect(aspect);
+                                (Aspect: 960f / 540f, ExpectedRiskFont: isEnglish ? 13 : 16),
+                                (Aspect: 320f / 800f, ExpectedRiskFont: isEnglish ? 28 : 32),
+                                (Aspect: 320f / 568f, ExpectedRiskFont: isEnglish ? 24 : 28),
+                            };
+                            foreach (var check in aspectChecks)
+                            {
+                                panel.LayoutForViewportAspect(check.Aspect);
                                 Canvas.ForceUpdateCanvases();
                                 foreach (Text label in new[] { heading, refreshLabel, closeLabel })
                                 {
@@ -71,9 +95,18 @@ namespace Rpg.Tests.Editor
                                         label.name + " font size floor in " + transition.Language);
                                     Assert.IsFalse(label.resizeTextForBestFit);
                                     Assert.LessOrEqual(label.preferredWidth, label.rectTransform.rect.width + 1f,
-                                        label.name + " overflows available width in " + transition.Language + " at aspect " + aspect);
+                                        label.name + " overflows available width in " + transition.Language + " at aspect " + check.Aspect);
                                     Assert.LessOrEqual(label.preferredHeight, label.rectTransform.rect.height + 1f,
-                                        label.name + " clips vertically in " + transition.Language + " at aspect " + aspect);
+                                        label.name + " clips vertically in " + transition.Language + " at aspect " + check.Aspect);
+                                }
+
+                                Assert.AreEqual(check.ExpectedRiskFont, riskLabel.fontSize,
+                                    "RiskBannerLabel font size in " + transition.Language + " at aspect " + check.Aspect);
+                                foreach (Text banner in new[] { statusLabel, riskLabel })
+                                {
+                                    Assert.IsFalse(banner.resizeTextForBestFit);
+                                    Assert.LessOrEqual(banner.preferredHeight, banner.rectTransform.rect.height + 1f,
+                                        banner.name + " clips vertically in " + transition.Language + " at aspect " + check.Aspect);
                                 }
                             }
 
