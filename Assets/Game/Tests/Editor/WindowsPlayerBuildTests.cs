@@ -44,6 +44,20 @@ namespace Rpg.Tests.Windows
             }
         }
 
+        // Uploaded by the Windows mode of the Unity ORK P0 workflow.
+        private const string KeptPlayerDirectory = "artifacts/windows-player";
+
+        private static void CopyDirectory(string source, string destination)
+        {
+            if (Directory.Exists(destination))
+                Directory.Delete(destination, true);
+            Directory.CreateDirectory(destination);
+            foreach (string directory in Directory.GetDirectories(source, "*", SearchOption.AllDirectories))
+                Directory.CreateDirectory(Path.Combine(destination, Path.GetRelativePath(source, directory)));
+            foreach (string file in Directory.GetFiles(source, "*", SearchOption.AllDirectories))
+                File.Copy(file, Path.Combine(destination, Path.GetRelativePath(source, file)), true);
+        }
+
         [Test, Category("WindowsBuild"), Timeout(900000)]
         public void BuildsWindows64PlayerWithBothGameScenes()
         {
@@ -85,6 +99,10 @@ namespace Rpg.Tests.Windows
                 Assert.That(File.Exists(Path.Combine(buildDirectory, "UnityPlayer.dll")), Is.True);
                 Assert.That(Directory.Exists(Path.Combine(buildDirectory, "Rpg_Data")), Is.True);
                 RpgPlayerNotices.ValidateCopiedNotices(RpgPlayerNotices.SourceDirectory, path);
+                // Keep the built Player for the workflow's Windows boot check,
+                // which starts it on a real Windows machine (ENG-002).
+                CopyDirectory(buildDirectory, KeptPlayerDirectory);
+                Assert.That(File.Exists(Path.Combine(KeptPlayerDirectory, "Rpg.exe")), Is.True);
                 Debug.Log("RPG_WINDOWS_PLAYER_BUILT");
             }
             finally

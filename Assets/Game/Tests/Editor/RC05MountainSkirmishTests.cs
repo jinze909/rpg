@@ -133,7 +133,7 @@ namespace Rpg.Tests.Editor
             Assert.That(Maki.Initialized && ORK.Initialized, Is.True);
         }
 
-        private static IEnumerator WaitFor(Func<bool> done, double seconds, string what,
+        internal static IEnumerator WaitFor(Func<bool> done, double seconds, string what,
             RpgSkirmishRunner runner = null)
         {
             double deadline = EditorApplication.timeSinceStartup + seconds;
@@ -143,7 +143,7 @@ namespace Rpg.Tests.Editor
                 (runner != null ? " (" + runner.Describe() + ")" : ""));
         }
 
-        private static RpgSkirmishCommand WinningLine(RpgSkirmishRules rules, RpgSkirmishState state, int ally)
+        internal static RpgSkirmishCommand WinningLine(RpgSkirmishRules rules, RpgSkirmishState state, int ally)
         {
             RpgSkirmishCommand[] plan;
             if (state.Round == 0)
@@ -155,7 +155,7 @@ namespace Rpg.Tests.Editor
             return plan[ally];
         }
 
-        private static void SubmitBattleButton(Button button)
+        internal static void SubmitBattleButton(Button button)
         {
             Assert.That(EventSystem.current, Is.Not.Null, "The Bootstrap scene must own the UI event system.");
             Assert.That(button.IsActive() && button.IsInteractable(), Is.True, button.name);
@@ -193,7 +193,7 @@ namespace Rpg.Tests.Editor
         }
 
         /// <summary>Commits each standing ally's command as ORK asks for it, until ORK ends the fight.</summary>
-        private static IEnumerator Fight(RpgSkirmishRunner runner,
+        internal static IEnumerator Fight(RpgSkirmishRunner runner,
             Func<RpgSkirmishRules, RpgSkirmishState, int, RpgSkirmishCommand> line,
             int maxRounds, RpgSkirmishView viaUi = null)
         {

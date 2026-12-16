@@ -157,6 +157,59 @@ jobs:
           git push -qf "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "HEAD:$ref"
           echo "Story captures: \`git fetch origin $ref\` ($(find . -name '*.png' | wc -l) frames)" >> "$GITHUB_STEP_SUMMARY"
 
+  # ENG-002: start the Windows64 Player the windows mode just built on a
+  # real Windows machine, the way a player would (no developer arguments),
+  # for 45 seconds. The title must log its ready marker and no managed
+  # exception may appear in the log, as in the Linux Release boot check.
+  windows-boot:
+    needs: bootstrap
+    if: ${{ !cancelled() && needs.bootstrap.result == 'success' && needs.bootstrap.outputs.mode == 'windows' }}
+    runs-on: windows-2022
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: rpg-windows-player-${{ github.sha }}-attempt-${{ github.run_attempt }}
+          path: player
+      - name: Start the Player and check that it reaches the title
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          New-Item -ItemType Directory -Force boot | Out-Null
+          $log = Join-Path (Resolve-Path boot) 'windows-boot.log'
+          $exe = Join-Path (Resolve-Path player) 'Rpg.exe'
+          $playerArgs = @('-screen-fullscreen', '0', '-screen-width', '960', '-screen-height', '540', '-logFile', "`"$log`"")
+          $player = Start-Process -FilePath $exe -ArgumentList $playerArgs -PassThru
+          $exited = $player.WaitForExit(45000)
+          if ($exited) {
+            $code = $player.ExitCode
+          } else {
+            Stop-Process -Id $player.Id -Force
+            $player.WaitForExit()
+            $code = $null
+          }
+          if (-not (Test-Path $log)) { throw 'The Windows Player wrote no log.' }
+          $content = Get-Content -Raw $log
+          $exceptions = @(($content -split "`n") | ForEach-Object { $_.TrimEnd("`r") } |
+            Where-Object { $_ -match '^[A-Za-z_][A-Za-z0-9_.`]*Exception(: |$)' })
+          $ready = $content.Contains('RPG_TITLE_READY')
+          "### Windows Player boot" >> $env:GITHUB_STEP_SUMMARY
+          "Reached the title: $ready. Exited by itself: $exited (code $code). Managed exceptions: $($exceptions.Count)." >> $env:GITHUB_STEP_SUMMARY
+          if ($exited -and $code -ne 0) { Get-Content -Tail 60 $log; throw "The Windows Player exited with code $code before the check ended." }
+          if (-not $ready) { Get-Content -Tail 60 $log; throw 'The Windows Player never reached the title.' }
+          if ($exceptions.Count -gt 0) { $exceptions | Select-Object -First 5; throw 'The Windows Player logged managed exceptions while booting.' }
+          'RPG_WINDOWS_PLAYER_BOOTED'
+      - name: Keep the boot log
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: rpg-windows-boot-${{ github.sha }}-attempt-${{ github.run_attempt }}
+          path: boot/
+          if-no-files-found: warn
+          retention-days: 90
+
   publish:
     needs: bootstrap
     # A prepare-only push can defer the generated commit to an explicit rerun.

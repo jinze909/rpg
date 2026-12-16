@@ -289,6 +289,8 @@ ADDITIONAL_UNITY_TESTS = {
             "Rpg.Tests.Editor.CampaignMapTests.WhiteReedReturnButtonNamesTheMissedShowInBothLanguages",
         "WhiteReedHillPathPlaysTheThirdSquadAndWritesOnlyItsResolution":
             "Rpg.Tests.Editor.CampaignMapTests.WhiteReedHillPathPlaysTheThirdSquadAndWritesOnlyItsResolution",
+        "WhiteReedHillPathFightsForTheSaltAndReturnsToTheTalks":
+            "Rpg.Tests.Editor.CampaignMapTests.WhiteReedHillPathFightsForTheSaltAndReturnsToTheTalks",
     },
     "Assets/Game/Tests/Editor/M10JingwanArrivalTests.cs": {
         "LinchaoFerryToTheJingwanAssemblyCapturesGameView":
