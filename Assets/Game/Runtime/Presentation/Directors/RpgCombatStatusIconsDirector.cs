@@ -56,6 +56,7 @@ namespace Rpg.Runtime
             new Dictionary<CombatStatusBadgeKind, Texture2D>(MaxVisibleBadges);
 
         private string _appliedLanguage = string.Empty;
+        private bool _localeSubscribed;
         private float _elapsed;
         private float _pollTimer;
 
@@ -133,6 +134,7 @@ namespace Rpg.Runtime
 
         public void EnsureVisualsBuilt()
         {
+            SubscribeLocalization();
             if (_canvasRoot != null)
             {
                 return;
@@ -408,6 +410,7 @@ namespace Rpg.Runtime
 
         public void CleanupVisuals()
         {
+            UnsubscribeLocalization();
             _activeEntries.Clear();
             _slots.Clear();
             _appliedLanguage = string.Empty;
@@ -429,6 +432,53 @@ namespace Rpg.Runtime
             }
 
             _iconTextures.Clear();
+        }
+
+        private void SubscribeLocalization()
+        {
+            if (_localeSubscribed)
+            {
+                return;
+            }
+
+            RpgUiLocalization.Changed += HandleLocaleChanged;
+            _localeSubscribed = true;
+        }
+
+        private void UnsubscribeLocalization()
+        {
+            if (!_localeSubscribed)
+            {
+                return;
+            }
+
+            RpgUiLocalization.Changed -= HandleLocaleChanged;
+            _localeSubscribed = false;
+        }
+
+        private void HandleLocaleChanged()
+        {
+            if (_canvasRoot == null)
+            {
+                return;
+            }
+
+            if (_activeEntries.Count == 0)
+            {
+                _appliedLanguage = RpgUiLocalization.Language;
+                Font font = RpgUiLocalization.ResolveUiTextFont();
+                for (int i = 0; i < _slots.Count; i++)
+                {
+                    if (_slots[i]?.Label != null)
+                    {
+                        _slots[i].Label.font = font;
+                    }
+                }
+
+                return;
+            }
+
+            RefreshVisuals();
         }
 
         private void RefreshVisuals()
