@@ -510,6 +510,18 @@ namespace Rpg.Tests.Editor
                     foreach (string command in new[] { "S00 ORK attack", "S00 ORK retreat" })
                         Assert.That(Box(command).Overlaps(help), Is.False,
                             $"The command help must not run under {command} at aspect {aspect:0.00}.");
+                    // On landscape the hero card stands beside the command
+                    // panel at its full height: no empty patch above it.
+                    if (aspect >= 1f)
+                    {
+                        Rect hero = Box("S00 hero health");
+                        Assert.That(hero.xMax, Is.LessThanOrEqualTo(panel.xMin),
+                            $"The hero card sits left of the command panel at aspect {aspect:0.00}.");
+                        Assert.That(hero.yMin, Is.EqualTo(panel.yMin).Within(0.01f),
+                            $"The hero card starts level with the command panel at aspect {aspect:0.00} ({hero}, {panel}).");
+                        Assert.That(hero.yMax, Is.EqualTo(panel.yMax).Within(0.01f),
+                            $"The hero card is as tall as the command panel at aspect {aspect:0.00} ({hero}, {panel}).");
+                    }
                     // The three cards form one row, in order, without overlapping.
                     for (int i = 1; i < 3; i++)
                     {
