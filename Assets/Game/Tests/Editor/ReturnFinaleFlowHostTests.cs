@@ -742,7 +742,6 @@ namespace Rpg.Tests.Editor
                 Assert.That(office, Is.Not.Null);
                 Assert.That(office.Heading.text, Does.Contain("港务署"));
                 Assert.That(office.Body.text.Replace("\n", ""), Does.Contain("当值的港务人员"));
-                AssertNoClosingPunctuationStartsALine(office.Body);
                 foreach (var locale in new[] { RpgUiLocalization.English, RpgUiLocalization.Chinese })
                 {
                     RpgUiLocalization.SetLanguage(locale);
@@ -751,6 +750,7 @@ namespace Rpg.Tests.Editor
                         $"m14-harbor-office-card-portrait-{(locale == RpgUiLocalization.Chinese ? "zh" : "en")}",
                         320, 800);
                 }
+                AssertNoClosingPunctuationStartsALine(office.Body);
                 office.Choice(0).onClick.Invoke();
                 Assert.That(office.IsDisposed, Is.True);
                 var landing = resumed.ActiveStraitCard;
@@ -1097,7 +1097,6 @@ namespace Rpg.Tests.Editor
                 Assert.That(card, Is.Not.Null, "After the roll call the story stays in Linchao for the epilogue.");
                 Assert.That(card.Heading.text, Does.Contain("纪念日之后"));
                 Assert.That(card.Body.text.Replace("\n", ""), Does.Contain("临潮"));
-                AssertNoClosingPunctuationStartsALine(card.Body);
                 Assert.That(resumed.ActiveCampaignEntry.TryOpenNextMainStoryStage(), Is.False,
                     "A saved roll call is not yet the afternoon walk.");
                 Assert.That(resumed.ActiveCampaignEntry.CommandHub.FinaleHub.ActiveM16Host, Is.Null);
@@ -1110,6 +1109,7 @@ namespace Rpg.Tests.Editor
                         $"m16-afternoon-card-portrait-{(locale == RpgUiLocalization.Chinese ? "zh" : "en")}",
                         320, 800);
                 }
+                AssertNoClosingPunctuationStartsALine(card.Body);
                 Assert.That(card.Choice(0).IsInteractable(), Is.True);
                 card.Choice(0).onClick.Invoke();
                 Assert.That(resumed.ActiveAfternoonCard, Is.Null);
