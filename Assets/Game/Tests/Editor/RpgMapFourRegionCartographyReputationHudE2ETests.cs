@@ -134,7 +134,9 @@ namespace Rpg.Tests.Editor
                     Assert.IsTrue(panel.HasCurrentMapCartographyPreview);
                     Assert.AreEqual(currentRegion, panel.LastCartographyPreview.MapId);
                     StringAssert.Contains(RpgUiLocalization.Get("map.reputation.panel.current_suffix"), panel.HeaderText);
-                    StringAssert.Contains("综合堪舆度", panel.SummaryText);
+                    StringAssert.Contains(
+                        RpgUiLocalization.Language == RpgUiLocalization.Chinese ? "综合堪舆度" : "Overall survey:",
+                        panel.SummaryText);
                     StringAssert.Contains("【堪舆里程碑】", panel.CartographyPreviewSummaryZh);
                     StringAssert.Contains("【四境声望总览】", panel.WorldReputationSummaryZh);
                     Assert.AreEqual(panel.RemainingMilestoneSaltSilver, panel.LastCartographyPreview.RemainingSaltSilver);
@@ -156,7 +158,9 @@ namespace Rpg.Tests.Editor
                         Assert.IsFalse(panel.HasCurrentMapCartographyPreview);
                         Assert.AreEqual(string.Empty, panel.CartographyPreviewSummaryZh);
                         Assert.AreEqual(0f, panel.ActiveDistrictCoverageRatio, 0.0001f);
-                        StringAssert.Contains("非当前所在区域", panel.SummaryText);
+                        StringAssert.Contains(
+                            RpgUiLocalization.Language == RpgUiLocalization.Chinese ? "非当前所在区域" : "Not your current region",
+                            panel.SummaryText);
                         Assert.Greater(panel.DisplayedRowCount, 3);
                     }
                 }
