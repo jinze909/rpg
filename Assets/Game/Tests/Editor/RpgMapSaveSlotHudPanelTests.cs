@@ -248,9 +248,10 @@ namespace Rpg.Tests.Editor
                             var canvas = root.transform.Find("MapSaveSlotHudPanel").GetComponent<Canvas>();
                             var rows = canvas.transform.Find("SaveSlotModalBox/SaveSlotRows").GetComponent<RectTransform>();
                             var label = rows.Find("SaveSlotRow_Slot1/Label").GetComponent<UnityEngine.UI.Text>();
-                            StringAssert.Contains("盐银 40", label.text);
-                            StringAssert.Contains("\n记录时间：", label.text);
-                            StringAssert.Contains("\n备注：", label.text);
+                            bool isChinese = RpgUiLocalization.Language == RpgUiLocalization.Chinese;
+                            StringAssert.Contains(isChinese ? "盐银 40" : "Salt silver 40", label.text);
+                            StringAssert.Contains(isChinese ? "\n记录时间：" : "\nSaved at: ", label.text);
+                            StringAssert.Contains(isChinese ? "\n备注：" : "\nNote: ", label.text);
                             StringAssert.EndsWith("…", label.text);
                             Assert.AreEqual(3, label.text.Split('\n').Length);
                             Assert.IsFalse(label.supportRichText);
@@ -317,7 +318,8 @@ namespace Rpg.Tests.Editor
                             storage.ReplaceAfterRead = replacement;
                             Assert.IsTrue(panel.Show());
                             var label = root.transform.Find(row + "Label").GetComponent<UnityEngine.UI.Text>();
-                            StringAssert.Contains("盐银 40", label.text);
+                            bool isChinese = RpgUiLocalization.Language == RpgUiLocalization.Chinese;
+                            StringAssert.Contains(isChinese ? "盐银 40" : "Salt silver 40", label.text);
                             int writes = storage.MutationCount;
                             Assert.IsFalse(panel.TryClickDelete(slot));
                             Assert.AreEqual(RpgUiLocalization.Get("map.save_slot.status.slot_changed"), panel.StatusText);
@@ -334,7 +336,7 @@ namespace Rpg.Tests.Editor
                             Assert.IsFalse(manager.TryLoadSlot(boot, slot, out _, out error));
                             Assert.IsFalse(manager.TryCopySlot(slot, other, out error));
                             Assert.AreEqual(60, shop.SaltSilverBalance);
-                            StringAssert.Contains("读取失败",
+                            StringAssert.Contains(isChinese ? "读取失败" : "Could not read",
                                 root.transform.Find(row + "Label").GetComponent<UnityEngine.UI.Text>().text);
 
                             storage.ThrowOnRead = false;
@@ -734,7 +736,10 @@ namespace Rpg.Tests.Editor
                     Assert.AreEqual("2026-11-24T08:00:00.1000000Z", saved.SavedAtUtcIso);
                     const string path = "MapSaveSlotHudPanel/SaveSlotModalBox/SaveSlotRows/SaveSlotRow_Slot1/Label";
                     string label = root.transform.Find(path).GetComponent<UnityEngine.UI.Text>().text;
-                    Assert.That(label, Does.Contain("记录时间：2026-11-24T08:00:00Z（世界标记 "));
+                    bool isChinese = RpgUiLocalization.Language == RpgUiLocalization.Chinese;
+                    Assert.That(label, Does.Contain(isChinese
+                        ? "记录时间：2026-11-24T08:00:00Z（世界标记 "
+                        : "Saved at: 2026-11-24T08:00:00Z ("));
                     Assert.That(label, Does.Not.Contain(".1000000"));
                 }
             }
