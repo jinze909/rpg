@@ -65,7 +65,7 @@ namespace Rpg.Tests.Editor
                             Assert.AreEqual(wallet, facade.BountyAndSupply.SaltSilverBalance);
                             Assert.AreEqual(studiedBefore,
                                 facade.ThreatCodex.BuildMapCodexSummary(facade.Session.Host.Layout).StudiedCount);
-                            StringAssert.Contains("请确认后重新研读", panel.DetailText);
+                            StringAssert.Contains(RpgUiLocalization.Language == RpgUiLocalization.Chinese ? "请确认后重新研读" : "codex has changed", panel.DetailText);
                             StringAssert.Contains(facade.Session.Host.Layout.Spec.DisplayNameZh, panel.HeaderText);
                             Assert.IsTrue(panel.TryStudyAllUnstudied(out int freshCount, out int freshAward));
                             Assert.Greater(freshCount, 0);
@@ -143,7 +143,7 @@ namespace Rpg.Tests.Editor
                         Assert.That(panel.DisplayedDossierRowCount, Is.EqualTo(0));
                         Assert.That(panel.RecommendedUnstudiedSupplyIds.Count, Is.EqualTo(0));
                         StringAssert.Contains("已全部收录", panel.CodexSummaryText);
-                        StringAssert.Contains("已批量研读", panel.DetailText);
+                        StringAssert.Contains(RpgUiLocalization.Language == RpgUiLocalization.Chinese ? "已批量研读" : "threat dossiers at once", panel.DetailText);
                         Assert.That(facade.BountyAndSupply.SaltSilverBalance, Is.EqualTo(initialRemainingSilver));
 
                         Assert.IsFalse(panel.TryStudyAllUnstudied(out _, out _));
