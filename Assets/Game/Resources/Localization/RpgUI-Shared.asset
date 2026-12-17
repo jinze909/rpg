@@ -11612,27 +11612,35 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270238
-    m_Key: st06.white_reed.stop.stage
+    m_Key: rc01.chen_yan.choice.lin_su_agrees
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270239
-    m_Key: st06.white_reed.well.heading
+    m_Key: rc01.chen_yan.choice.qiuniang_agrees
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270240
-    m_Key: st06.white_reed.well.body
+    m_Key: st06.white_reed.stop.stage
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270241
-    m_Key: st06.white_reed.well.go_with_her
+    m_Key: st06.white_reed.well.heading
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270242
-    m_Key: st06.white_reed.well.not_now
+    m_Key: st06.white_reed.well.body
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270243
     m_Key: st06.white_reed.well.body_stranger
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270244
+    m_Key: st06.white_reed.well.go_with_her
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270245
+    m_Key: st06.white_reed.well.not_now
     m_Metadata:
       m_Items: []
   m_Metadata:

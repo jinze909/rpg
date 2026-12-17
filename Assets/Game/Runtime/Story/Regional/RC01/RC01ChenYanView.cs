@@ -430,13 +430,14 @@ namespace Rpg.Runtime
             {
                 case RC01RegistrationPrompt.LinSuConsent:
                     body.text = string.Format(Copy("rc01.chen_yan.registration.lin_su.body", zh), selectedPath);
-                    ShowChoice(0, Copy("rc01.chen_yan.choice.agrees", zh), !submitting);
+                    // The answer is Lin Su's own; Chen Yan already nodded.
+                    ShowChoice(0, Copy("rc01.chen_yan.choice.lin_su_agrees", zh), !submitting);
                     ShowChoice(1, Copy("rc01.chen_yan.choice.decline", zh), !submitting);
                     ShowChoice(2, Copy("rc01.chen_yan.choice.come_back_later", zh), !submitting);
                     break;
                 case RC01RegistrationPrompt.QiuniangConsent:
                     body.text = string.Format(Copy("rc01.chen_yan.registration.qiuniang.body", zh), selectedPath);
-                    ShowChoice(0, Copy("rc01.chen_yan.choice.agrees", zh), !submitting);
+                    ShowChoice(0, Copy("rc01.chen_yan.choice.qiuniang_agrees", zh), !submitting);
                     ShowChoice(1, Copy("rc01.chen_yan.choice.decline", zh), !submitting);
                     ShowChoice(2, Copy("rc01.chen_yan.choice.come_back_later", zh), !submitting);
                     break;
