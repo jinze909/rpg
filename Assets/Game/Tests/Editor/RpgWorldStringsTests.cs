@@ -2083,6 +2083,8 @@ namespace Rpg.Tests.Editor
             "rc01.chen_yan.consent.path.keep_dead",
             "rc01.chen_yan.consent.path.new_name",
             "rc01.chen_yan.choice.agrees",
+            "rc01.chen_yan.choice.lin_su_agrees",
+            "rc01.chen_yan.choice.qiuniang_agrees",
             "rc01.chen_yan.choice.not_yet",
             "rc01.chen_yan.title.on_hold",
             "rc01.chen_yan.on_hold.body",

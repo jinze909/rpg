@@ -11550,6 +11550,14 @@ MonoBehaviour:
     m_Localized: "离开小宴"
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955270223
+    m_Localized: "林素点头"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270224
+    m_Localized: "秋娘点头"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

@@ -350,6 +350,10 @@ namespace Rpg.Tests.Editor
                 Assert.That(read(RC01ChenYanFacts.OutcomeKey), Is.Zero);
                 Assert.That(first.CurrentRegistrationPrompt, Is.EqualTo(RC01RegistrationPrompt.LinSuConsent));
                 Assert.That(first.Body.text, Does.Contain("林素"));
+                // Lin Su answers for herself; Chen Yan's own nod was the
+                // page before, so the button must not name him again.
+                Assert.That(first.RegistrationAgreeButton.GetComponentInChildren<Text>(true).text,
+                    Is.EqualTo("林素点头"));
 
                 first.RegistrationDeferButton.onClick.Invoke();
                 Assert.That(host.ActiveView, Is.Null);
@@ -365,6 +369,8 @@ namespace Rpg.Tests.Editor
                 resumed.RegistrationAgreeButton.onClick.Invoke();
                 Assert.That(resumed.CurrentRegistrationPrompt, Is.EqualTo(RC01RegistrationPrompt.QiuniangConsent));
                 Assert.That(read(RC01ChenYanFacts.LinSuRestoreConsentKey), Is.EqualTo(1));
+                Assert.That(resumed.RegistrationAgreeButton.GetComponentInChildren<Text>(true).text,
+                    Is.EqualTo("秋娘点头"));
                 resumed.RegistrationAgreeButton.onClick.Invoke();
                 Assert.That(resumed.CurrentRegistrationPrompt, Is.EqualTo(RC01RegistrationPrompt.AuthorityApproval));
                 Assert.That(read(RC01ChenYanFacts.QiuniangRestoreConsentKey), Is.EqualTo(1));
