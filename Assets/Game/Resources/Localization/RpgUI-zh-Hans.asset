@@ -11610,6 +11610,30 @@ MonoBehaviour:
     m_Localized: "郁禾在烤炉边忙着。程午已经动身去了外地，院子里的规矩照旧。"
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955270238
+    m_Localized: "戏台前的陶霁"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270239
+    m_Localized: "桥西镇 · 填平的井"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270240
+    m_Localized: "戏班已经走了。空戏台前的地是新夯的，比四周高出一点，土色也浅一些。陶霁站在上面，低头看着脚下。\n你认得她。回航的船上，是她第一个发现舵榫松了，蹲下去把它修好。\n陶霁：家里缺个会修东西的人。\n陶霁：以前这儿有口井。我七岁掉进去过一次。现在这是个戏台。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270241
+    m_Localized: "陪她按旧记忆找回家"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270242
+    m_Localized: "先不打扰她"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270243
+    m_Localized: "戏班已经走了。空戏台前的地是新夯的，比四周高出一点，土色也浅一些。一个女人站在上面，低头看着脚下，嘴里念着一句话。她叫陶霁，是个木匠，刚从赤盐回来。\n陶霁：家里缺个会修东西的人。\n陶霁：以前这儿有口井。我七岁掉进去过一次。现在这是个戏台。"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

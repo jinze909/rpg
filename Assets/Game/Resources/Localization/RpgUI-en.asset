@@ -11614,6 +11614,30 @@ MonoBehaviour:
     m_Localized: "Yu He is busy at her oven. Cheng Wu has already set out for the survey, and the rules of the yard still hold."
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955270238
+    m_Localized: "Tao Ji by the stage"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270239
+    m_Localized: "QIAOXI — THE FILLED-IN WELL"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270240
+    m_Localized: "The troupe has moved on. The ground in front of the empty stage is freshly tamped, a little higher than the rest and paler. Tao Ji stands on it, looking down.\nYou know her. On the voyage home she was the first to find the rudder joint working loose, and crouched down to fix it.\nTao Ji: \"Home needs someone who can mend things.\"\nTao Ji: \"There used to be a well here. I fell in once, when I was seven. Now it's a stage.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270241
+    m_Localized: "Help her find the way home"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270242
+    m_Localized: "Not now"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270243
+    m_Localized: "The troupe has moved on. The ground in front of the empty stage is freshly tamped, a little higher than the rest and paler. A woman stands on it, looking down, saying something under her breath. She is Tao Ji, a carpenter, home from Red Salt.\nTao Ji: \"Home needs someone who can mend things.\"\nTao Ji: \"There used to be a well here. I fell in once, when I was seven. Now it's a stage.\""
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
