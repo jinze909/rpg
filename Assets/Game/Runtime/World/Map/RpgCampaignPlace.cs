@@ -185,11 +185,18 @@ namespace Rpg.Runtime
                 };
             }
 
+            // The blue stall (5..7, 18..20) is staffed: its cook stands behind
+            // the counter, drawn behind the stall with head and shoulders
+            // above the awning.
+            private static readonly Vector2 StallCookSpot = new Vector2(6f, 19.75f);
+
             // PLACEHOLDER (ART_REVIEW_REQUIRED): the salt boat's boatman is an
-            // existing fisher sprite until he has his own.
+            // existing fisher sprite, and the cook at the blue stall the harbor
+            // repairer, until they have their own.
             public override IEnumerable<Figure> Cast(RpgPixelArtManifest art)
             {
                 if (art == null) yield break;
+                yield return new Figure("Flatbread cook", art.HarborRepairer, StallCookSpot, Vector2Int.down);
                 yield return new Figure("Salt boatman", art.OuterHarborFisher,
                     new Vector2(RpgCampaignRoute.SaltLanding.x - 0.6f, RpgCampaignRoute.SaltLanding.y + 0.2f),
                     Vector2Int.right);

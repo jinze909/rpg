@@ -69,6 +69,58 @@ namespace Rpg.Tests.Editor
             }
         }
 
+        // ST-01 and RC-01 both stop at the blue flatbread stall; RC-01's
+        // card has the ferryman frying at it. Someone stands behind the
+        // counter: drawn behind the stall, centred on it, head above the awning.
+        [Test]
+        public void TheBlueStallHasItsCookBehindTheCounter()
+        {
+            RpgMapDecor[] dressing = RpgCampaignPlace.WhiteReed.Dressing();
+            int stallIndex = System.Array.FindIndex(dressing, d => d.Sprite == "stall_blue_snacks");
+            Assert.That(stallIndex, Is.GreaterThanOrEqualTo(0));
+            RpgPixelArtManifest art = RpgPixelArtManifest.LoadDefault();
+            Assert.That(art, Is.Not.Null);
+            RpgCampaignPlace.Figure[] cooks = RpgCampaignPlace.WhiteReed.Cast(art)
+                .Where(f => f.Name == "Flatbread cook").ToArray();
+            Assert.That(cooks.Length, Is.EqualTo(1), "One cook at the blue stall.");
+            RpgCampaignPlace.Figure cook = cooks[0];
+            Assert.That(cook.Sprite, Is.Not.Null);
+            Assert.That(cook.Shown, Is.Null, "The stall is staffed whenever the road is walked.");
+            Assert.That(RpgCampaignPlace.WhiteReedEvening.Cast(art).Any(f => f.Name == cook.Name), Is.True,
+                "At dusk too.");
+
+            var root = new GameObject("White Reed stall test");
+            RpgMapDecorRenderer decor = null;
+            RpgMapActorVisualBinder actor = null;
+            try
+            {
+                decor = RpgMapDecorRenderer.Build(root.transform, dressing,
+                    RpgStageAtlas.LinchaoTexturePath, RpgStageAtlas.LinchaoDataPath);
+                SpriteRenderer stall = decor.Renderers[stallIndex];
+                actor = new RpgMapActorVisualBinder(root.transform, cook.Name, cook.Sprite,
+                    baseSortingOrder: cook.Order);
+                actor.Sync(cook.Spot, cook.Facing, RpgActorVisualState.Idle);
+                SpriteRenderer drawn = root.transform.Find(cook.Name).GetComponent<SpriteRenderer>();
+                Bounds stallBounds = stall.bounds;
+                Bounds cookBounds = drawn.bounds;
+
+                Assert.That(drawn.sortingOrder, Is.LessThan(stall.sortingOrder), "Behind the counter.");
+                Assert.That(Mathf.Abs(cookBounds.center.x - stallBounds.center.x), Is.LessThan(0.5f),
+                    $"Centred on the stall: cook {cookBounds}, stall {stallBounds}.");
+                Assert.That(cookBounds.max.y, Is.GreaterThan(stallBounds.max.y + 0.35f),
+                    $"Head and shoulders above the awning: cook {cookBounds}, stall {stallBounds}.");
+                float hidden = Overlap(cookBounds, stallBounds) / (cookBounds.size.x * cookBounds.size.y);
+                Assert.That(hidden, Is.GreaterThan(0.05f).And.LessThan(0.6f),
+                    $"Standing at the counter, not floating above or swallowed by it: cook {cookBounds}, stall {stallBounds}.");
+            }
+            finally
+            {
+                actor?.Dispose();
+                decor?.Dispose();
+                Object.DestroyImmediate(root);
+            }
+        }
+
         private static float Overlap(Bounds a, Bounds b)
         {
             float width = Mathf.Min(a.max.x, b.max.x) - Mathf.Max(a.min.x, b.min.x);
