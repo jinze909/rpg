@@ -222,11 +222,7 @@ namespace Rpg.Runtime
             _overlayCanvas.sortingOrder = OverlaySortingOrder;
             _overlayCanvas.overrideSorting = true;
 
-            var scaler = _overlayRoot.GetComponent<CanvasScaler>();
-            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            scaler.referenceResolution = new Vector2(1920f, 1080f);
-            scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.MatchWidthOrHeight;
-            scaler.matchWidthOrHeight = 0.5f;
+            RpgUiTheme.FitReferenceArea(_overlayRoot.GetComponent<CanvasScaler>(), new Vector2(1920f, 1080f));
 
             // Perimeter-only edge bands: keep central 76% of the viewport free of any covering Graphic.
             _topSkyStrip = CreateEdgeStrip("AtmosphereTopSkyStrip", _overlayRoot.transform, _topGradientTexture, 0.86f, 1.00f);
