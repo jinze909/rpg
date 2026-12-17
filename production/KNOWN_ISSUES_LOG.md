@@ -247,11 +247,8 @@
 - 证据。[运行 49039707609](https://github.com/jinze909/rpg/actions/runs/49039707609/job/150848345659) 有 32 项失败，涉及直接写入结案的准备数据、遗漏的对话与确认步骤、新旧签名兼容。回归覆盖两种既有结案存档从账册到 M12 林素回声、M16 陈砚来信的连续流程，并检查延期重开和审批不全时禁止结案。
 - 遗留。Facts/Session/Host 现在提供受待办方案与渡口/航次约束的独立答复和核定 API；当前视图尚无林素/秋娘/伊蕾/韩峤的实际对话选择，因此身份变更仍安全停在待办状态；不得由玩家或默认值代填。
 - 下一步。将上述 Host API 接入独立对话视图，验证玩家可以带着待办离开、取得答复并返回渡口核验。
-<<<<<<< HEAD
-- 按钮文案（2026-12-17，分支 `codex/pending/rc01-household-agree-labels`）。林素和秋娘各自答复的那一页，第一个按钮原来沿用陈砚那一页的“陈砚点头 / Chen Yan agrees”（截图 `campaign-rc01-registration-lin-su-zh`），读起来像陈砚替她们点了头，正好和正文“必须由她本人回答”相反。现在两页分别写“林素点头 / Lin Su agrees”“秋娘点头 / Qiuniang agrees”；陈砚那一页不变。`RC01ChenYanViewHostTests` 断言两页的按钮文字。
-=======
 - 更正（2026-12-17）。上面“遗留”与“下一步”已不成立：提交 a5d3be0b（2026-12-13，“Connect RC01 household consent and registrar choices to the dialogue view”）已把林素、秋娘的答复和伊蕾、韩峤的核定做成 `RC01ChenYanView` 里的选项（`TalkLinSuButton`／`TalkQiuniangButton`、`RegistrarYiLeiButton`／`RegistrarHanQiaoButton`），游戏里的名册案入口 `ReturnRosterCasesHubHost` 用的就是这个视图。`RC01ChenYanViewHostTests.DeferredIdentityChangeReopensAndCompletesThroughTheHouseholdAndRegistrarChoices` 覆盖先暂缓离开、回来经两家与伊蕾核定后结案；`HouseholdRefusalRemainsFinalAndKeepsTheRosterEntryUnchanged` 覆盖一家拒绝。本条改为已修复，只改记录，没有改代码。
->>>>>>> origin/codex/dev
+- 按钮文案（2026-12-17，分支 `codex/pending/rc01-household-agree-labels`）。林素和秋娘各自答复的那一页，第一个按钮原来沿用陈砚那一页的“陈砚点头 / Chen Yan agrees”（截图 `campaign-rc01-registration-lin-su-zh`），读起来像陈砚替她们点了头，正好和正文“必须由她本人回答”相反。现在两页分别写“林素点头 / Lin Su agrees”“秋娘点头 / Qiuniang agrees”；陈砚那一页不变。`RC01ChenYanViewHostTests` 断言两页的按钮文字。
 
 ## ST01-WINDOW-001 · ST-01 第一次相遇的时段与镜湾入口（2026-12-13 更新）
 
