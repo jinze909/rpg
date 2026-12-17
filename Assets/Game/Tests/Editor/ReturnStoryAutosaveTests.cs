@@ -45,6 +45,29 @@ namespace Rpg.Tests.Editor
             ReturnStoryAutosave.Decide(current, lastSaved, file, granted, returned, battle, loading, scene);
 
         [Test]
+        public void OnlyAFinishedStoryReadsAsALookBackOnTheTitle()
+        {
+            // A save mid-campaign still says Continue; one past M16 only
+            // reopens the ledger, so the title calls it a look back.
+            Assert.That(Campaign().StoryFinished, Is.False);
+            Assert.That(Voyage().StoryFinished, Is.False);
+            Assert.That(ReturnStoryProgress.None.StoryFinished, Is.False);
+            var finished = new ReturnStoryProgress(ReturnStoryResumePoint.CampaignEntry,
+                (int)ReturnMainChapter.StoryCompleted, 3);
+            Assert.That(finished.StoryFinished, Is.True);
+            Assert.That(new ReturnStoryProgress(ReturnStoryResumePoint.CampaignEntry,
+                (int)ReturnMainChapter.M16Epilogue).StoryFinished, Is.False);
+            // A finished file still offers Continue, and still outranks a mid-campaign one.
+            Assert.That(finished.HasResumePoint, Is.True);
+            Assert.That(finished.CompareTo(Campaign()), Is.GreaterThan(0));
+
+            Assert.That(RpgTitleEntrance.ContinueCopyKey(false), Is.EqualTo("ui.title.continue"));
+            string key = RpgTitleEntrance.ContinueCopyKey(true);
+            Assert.That(RpgUiLocalization.Get(key, RpgUiLocalization.Chinese), Is.EqualTo("回看旅程"));
+            Assert.That(RpgUiLocalization.Get(key, RpgUiLocalization.English), Is.EqualTo("Revisit the voyage"));
+        }
+
+        [Test]
         public void ResumePointsHaveAnExplicitStoryOrder()
         {
             Assert.That(M07Night().Point, Is.EqualTo(ReturnStoryResumePoint.M07ExtractionNight));

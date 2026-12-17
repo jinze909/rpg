@@ -25,6 +25,13 @@ namespace Rpg.Runtime
         public int SettledStories { get; }
         public int Rank => RankOf(Point);
         public bool HasResumePoint => Rank > 0;
+        /// <summary>
+        /// The whole story is recorded (M16 confirmed): Continue can only
+        /// reopen the story ledger, so the title names it as a look back.
+        /// </summary>
+        public bool StoryFinished =>
+            Point == ReturnStoryResumePoint.CampaignEntry &&
+            Chapter == (int)ReturnMainChapter.StoryCompleted;
 
         public static readonly ReturnStoryProgress None = new ReturnStoryProgress(ReturnStoryResumePoint.None);
 
