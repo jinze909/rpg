@@ -11551,6 +11551,10 @@ MonoBehaviour:
     m_Key: m15.banquet.go
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955270223
+    m_Key: m10.assembly.choice.hand_matched
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:
