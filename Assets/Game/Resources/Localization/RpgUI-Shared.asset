@@ -11687,6 +11687,22 @@ MonoBehaviour:
     m_Key: m16.jingwan.ending.close
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955270257
+    m_Key: m15.banquet.body_seated
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270258
+    m_Key: m15.banquet.guests.st05_together
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270259
+    m_Key: m15.banquet.guests.st05_away
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270260
+    m_Key: m15.banquet.guests.sit
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

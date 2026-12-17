@@ -68,6 +68,8 @@ namespace Rpg.Runtime
         private int? homecomingOfferArrival;
         private RpgStoryChoiceCardView banquetCard;
         private int? banquetArrival;
+        private int? banquetGuestsArrival;
+        private bool banquetSeating;
         private M16AfternoonArrival afternoon;
         private RpgStoryChoiceCardView afternoonCard;
         private M16JingwanAfternoon jingwanAfternoon;
@@ -845,6 +847,9 @@ namespace Rpg.Runtime
 
             homecomingCard.Dispose();
             homecomingCard = null;
+            // Guests from the regional stories come for the anniversary now,
+            // before any M15 fact is saved; most saves have none.
+            M15BanquetGuests.TryArrive(getInt, setInt);
             if (campaignEntry.TryOpenNextMainStoryStage() &&
                 campaignEntry.CommandHub.FinaleHub.ActiveM15Host?.ActiveView != null)
             {
@@ -858,7 +863,8 @@ namespace Rpg.Runtime
         // The evening of the roll call: at the small banquet Shen Li asks
         // what you mean to do next. Your answer is the one fact saved here
         // (M15FinalRollCallFacts owns it); a save without her at the table
-        // goes straight on to the epilogue.
+        // goes straight on to the epilogue. Guests from the regional stories
+        // (M15BanquetGuests) take their seats first, with or without her.
         private bool BeginBanquetIfDue()
         {
             if (disposed || parent == null || nightTown != null || jingwan != null ||
@@ -870,13 +876,18 @@ namespace Rpg.Runtime
                 return false;
 
             int arrival = getInt(M05LandingFacts.ArrivalSequenceKey);
+            if (banquetGuestsArrival != arrival && M15BanquetGuests.Due(getInt))
+                return BeginBanquetGuests(arrival);
             if (banquetArrival == arrival || !M16AfternoonArrival.BanquetDue(getInt))
                 return false;
 
             banquetArrival = arrival;
             try
             {
-                banquetCard = new RpgStoryChoiceCardView(parent, "m15.banquet.heading", "m15.banquet.body",
+                // Once the guests have set the scene, the card goes straight to her.
+                string body = M15BanquetGuests.Seated(getInt)
+                    ? M15BanquetGuests.SeatedShenBodyKey : "m15.banquet.body";
+                banquetCard = new RpgStoryChoiceCardView(parent, "m15.banquet.heading", body,
                     ("m15.banquet.workshop", () => AnswerShenLi(M15ShenFuturePlan.OpenWorkshopTogether)),
                     ("m15.banquet.sail", () => AnswerShenLi(M15ShenFuturePlan.KeepSailing)),
                     ("m15.banquet.part", () => AnswerShenLi(M15ShenFuturePlan.PartWays)));
@@ -891,7 +902,42 @@ namespace Rpg.Runtime
             }
         }
 
+        private bool BeginBanquetGuests(int arrival)
+        {
+            banquetGuestsArrival = arrival;
+            try
+            {
+                banquetSeating = true;
+                banquetCard = new RpgStoryChoiceCardView(parent, "m15.banquet.heading",
+                    M15BanquetGuests.BodyKey(getInt), (M15BanquetGuests.SeatLabelKey, () => TakeBanquetSeat()));
+                RpgInputAdapter.SetUiContext();
+                return true;
+            }
+            catch (Exception error)
+            {
+                ReleaseBanquet();
+                Debug.LogWarning("M15 banquet guests unavailable: " + error);
+                return false;
+            }
+        }
+
+        // The guests only set the scene (they arrived when the fleet came
+        // ashore); Shen Li's question, if she is here, follows.
+        private void TakeBanquetSeat()
+        {
+            if (disposed || ActiveBanquetCard == null || !banquetSeating)
+                return;
+            ReleaseBanquet();
+            AdvanceCampaignEntry();
+        }
+
+        private bool BanquetGuestsStillCurrent =>
+            banquetGuestsArrival.HasValue &&
+            getInt(M05LandingFacts.ArrivalSequenceKey) == banquetGuestsArrival.Value &&
+            M15BanquetGuests.Due(getInt);
+
         private bool BanquetStillCurrent =>
+            banquetSeating ? BanquetGuestsStillCurrent :
             banquetArrival.HasValue && getInt(M05LandingFacts.ArrivalSequenceKey) == banquetArrival.Value &&
             M15FinalRollCallFacts.TryRead(getInt, out M15FinalRollCallRecord? rollCall) && rollCall.HasValue &&
             M15FinalRollCallFacts.TryReadShenFuturePlan(getInt, out _) &&
@@ -900,7 +946,7 @@ namespace Rpg.Runtime
         private void AnswerShenLi(M15ShenFuturePlan plan)
         {
             if (disposed || campaignEntry == null || campaignEntry.HasAnyActivePanel ||
-                ActiveBanquetCard == null || !BanquetStillCurrent ||
+                ActiveBanquetCard == null || banquetSeating || !BanquetStillCurrent ||
                 !M16AfternoonArrival.BanquetDue(getInt) ||
                 !M15FinalRollCallFacts.TryRecordShenFuturePlan(plan, getInt, setInt))
             {
@@ -926,6 +972,7 @@ namespace Rpg.Runtime
         {
             banquetCard?.Dispose();
             banquetCard = null;
+            banquetSeating = false;
         }
 
         // After the roll call some days pass; the epilogue's afternoon opens

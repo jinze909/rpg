@@ -11690,6 +11690,22 @@ MonoBehaviour:
     m_Localized: "Close"
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955270257
+    m_Localized: "Shen Li sits down beside you with a bowl of soup. She means to open her workshop on this street, with a board over the door bearing a name she picks herself.\nThen she asks you."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270258
+    m_Localized: "That evening the small banquet is laid out by the quay: a dozen long tables pushed together, people on crates where the stools run out.\nYu He and Cheng Wu have come over from Jingwan together. Yu He sets out a basket of bread, loaf by loaf; Cheng Wu hands you a roll of maps himself. On the seating plan their names share a table."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270259
+    m_Localized: "That evening the small banquet is laid out by the quay: a dozen long tables pushed together, people on crates where the stools run out.\nYu He has come over from Jingwan with a basket of bread and sets it out loaf by loaf. Cheng Wu is still away on his survey; the roll of maps he posted has arrived and lies on the table. On the seating plan his name is not at her table."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270260
+    m_Localized: "Take your seat"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
