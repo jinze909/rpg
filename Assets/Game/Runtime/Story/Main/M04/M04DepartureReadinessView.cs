@@ -117,6 +117,7 @@ namespace Rpg.Runtime
             colors.colorMultiplier = 2f;
             colors.fadeDuration = 0f;
             button.colors = colors;
+            RpgUiTheme.ApplyButtonRestingTint(button);
         }
 
         public void SetConfirmedManifest(M04DepartureManifest updated)
