@@ -601,6 +601,7 @@ namespace Rpg.Runtime
                 text.font = font;
             }
 
+            text.resizeTextForBestFit = false;
             text.alignment = alignment;
             text.horizontalOverflow = HorizontalWrapMode.Wrap;
             text.verticalOverflow = VerticalWrapMode.Truncate;
