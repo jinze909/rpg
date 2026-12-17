@@ -11611,6 +11611,14 @@ MonoBehaviour:
     m_Key: st05.jingwan.settled.left
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955270238
+    m_Key: rc01.chen_yan.choice.lin_su_agrees
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270239
+    m_Key: rc01.chen_yan.choice.qiuniang_agrees
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:
