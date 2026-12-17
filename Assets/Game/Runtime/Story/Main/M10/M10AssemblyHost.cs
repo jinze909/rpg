@@ -141,7 +141,9 @@ namespace Rpg.Runtime
                 carriesM02BattleReport,
                 () => M10AssemblyFacts.EvaluateRC02LeveragePenalty(getInt),
                 () => M10AssemblyFacts.EvaluateRC05SupplyNeed(getInt),
-                HandleCommitRequested);
+                HandleCommitRequested,
+                // The hall opens at the quay only after Yi Lei's bench matched the names.
+                matchedAtBench: threeRecordsMatched);
             return true;
         }
 
