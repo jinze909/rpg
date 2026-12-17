@@ -53,6 +53,8 @@ namespace Rpg.Runtime
         private string _customSpeakerName = string.Empty;
         private string _customRoleLabel = string.Empty;
         private string _appliedLanguage = string.Empty;
+        private bool _localeSubscribed;
+        private float _lastViewportWidth;
         private float _visibilityProgress;
         private bool _isShowing;
 
@@ -135,8 +137,12 @@ namespace Rpg.Runtime
             _customSpeakerName = string.IsNullOrWhiteSpace(speakerName) ? string.Empty : speakerName.Trim();
             _customRoleLabel = string.IsNullOrWhiteSpace(roleLabel) ? string.Empty : roleLabel.Trim();
             _isShowing = true;
+            if (_lastViewportWidth <= 0f)
+            {
+                _lastViewportWidth = Screen.width;
+            }
 
-            RefreshAppearance(Screen.width);
+            RefreshAppearance(_lastViewportWidth);
             if (!_canvasRoot.activeSelf)
             {
                 _canvasRoot.SetActive(true);
@@ -155,10 +161,16 @@ namespace Rpg.Runtime
                 return;
             }
 
+            float sanitizedWidth = RpgPresentationMath.SanitizeFinite(viewportWidth, 0f);
+            if (sanitizedWidth > 0f)
+            {
+                _lastViewportWidth = sanitizedWidth;
+            }
+
             float dt = Mathf.Clamp(RpgPresentationMath.SanitizeFinite(deltaTime, 0f), 0f, 0.25f);
             if (!string.Equals(_appliedLanguage, RpgUiLocalization.Language, StringComparison.Ordinal))
             {
-                RefreshAppearance(viewportWidth);
+                RefreshAppearance(sanitizedWidth > 0f ? sanitizedWidth : _lastViewportWidth);
             }
 
             float target = _isShowing ? 1f : 0f;
@@ -243,9 +255,11 @@ namespace Rpg.Runtime
 
         public void CleanupVisuals()
         {
+            UnsubscribeLocalization();
             _isShowing = false;
             _visibilityProgress = 0f;
             _appliedLanguage = string.Empty;
+            _lastViewportWidth = 0f;
 
             if (_canvasRoot != null)
             {
@@ -273,6 +287,7 @@ namespace Rpg.Runtime
 
         private void EnsureVisualsBuilt()
         {
+            SubscribeLocalization();
             if (_canvasRoot != null)
             {
                 return;
@@ -376,6 +391,47 @@ namespace Rpg.Runtime
             _roleText.raycastTarget = false;
 
             _canvasRoot.SetActive(false);
+        }
+
+        private void SubscribeLocalization()
+        {
+            if (_localeSubscribed)
+            {
+                return;
+            }
+
+            RpgUiLocalization.Changed += HandleLocaleChanged;
+            _localeSubscribed = true;
+        }
+
+        private void UnsubscribeLocalization()
+        {
+            if (!_localeSubscribed)
+            {
+                return;
+            }
+
+            RpgUiLocalization.Changed -= HandleLocaleChanged;
+            _localeSubscribed = false;
+        }
+
+        private void HandleLocaleChanged()
+        {
+            if (_canvasRoot == null || _speakerText == null || _roleText == null)
+            {
+                return;
+            }
+
+            if (!_isShowing && _visibilityProgress <= 0.001f)
+            {
+                _appliedLanguage = RpgUiLocalization.Language;
+                Font font = RpgUiLocalization.ResolveUiTextFont();
+                _speakerText.font = font;
+                _roleText.font = font;
+                return;
+            }
+
+            RefreshAppearance(_lastViewportWidth > 0f ? _lastViewportWidth : Screen.width);
         }
 
         private void RefreshAppearance(float viewportWidth)

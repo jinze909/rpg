@@ -692,6 +692,7 @@ namespace Rpg.Tests.Editor
             "m10.assembly.one_name.delay",
             "m10.assembly.one_name.body",
             "m10.assembly.choice.match_names",
+            "m10.assembly.choice.hand_matched",
             "m10.assembly.title.corridor",
             "m10.assembly.corridor.opening",
             "m10.assembly.corridor.carries_copy",
