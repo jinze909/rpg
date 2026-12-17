@@ -296,6 +296,8 @@ namespace Rpg.Runtime
             if (disposed) return;
             disposed = true;
             if (aspectWatcher != null) aspectWatcher.AspectChanged = null;
+            if (journalButton != null) journalButton.onClick.RemoveAllListeners();
+            if (backButton != null) backButton.onClick.RemoveAllListeners();
             if (root != null) root.SetActive(false);
             ferry?.Dispose();
             Session?.Dispose();
