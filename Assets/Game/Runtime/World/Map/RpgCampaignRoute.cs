@@ -281,6 +281,8 @@ namespace Rpg.Runtime
 
         public void Dispose()
         {
+            if (Hud != null && Hud.InvestigateButton != null)
+                Hud.InvestigateButton.onClick.RemoveListener(Investigate);
             Hud?.Dispose();
             guide?.Dispose();
             liuLing?.Dispose();
