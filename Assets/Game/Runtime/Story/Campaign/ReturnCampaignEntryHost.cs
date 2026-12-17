@@ -33,6 +33,8 @@ namespace Rpg.Runtime
         public RpgMapPlayModeController ActiveMap => journey.Map;
         /// <summary>RC-05 on the west road, while the road is out.</summary>
         public RC05MountainRoadVisit ActiveMountainRoad => journey.MountainRoad;
+        /// <summary>ST-06 at the stage on the west road, while the road is out.</summary>
+        public ST06WhiteReedStageVisit ActiveHomecoming => journey.Homecoming;
         public M08FirstWorldNoticeView DawnNotice => journey.Notice;
 
         public ReturnMidgameFlowHost MidgameHub => midgameHub;
@@ -48,7 +50,8 @@ namespace Rpg.Runtime
                 if (journey.Map != null)
                     return commandHub.RosterHub.HasActiveCase ||
                         journey.MountainRoad?.HasOpenPanel == true ? ReturnCampaignEntryMode.RosterCase
-                        : commandHub.RegionalHub.HasActiveStory ? ReturnCampaignEntryMode.RegionalStory
+                        : commandHub.RegionalHub.HasActiveStory ||
+                            journey.Homecoming?.HasOpenPanel == true ? ReturnCampaignEntryMode.RegionalStory
                         : ReturnCampaignEntryMode.CampaignMap;
                 if (journey.Notice != null)
                     return ReturnCampaignEntryMode.MidgameFlow;

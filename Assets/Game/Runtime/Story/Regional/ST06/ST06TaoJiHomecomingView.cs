@@ -18,7 +18,7 @@ namespace Rpg.Runtime
     /// when CoverUp was chosen, records welcome dinner occurrence, and
     /// supports retry-safe Makinom settlement with ZH/EN localization.
     /// </summary>
-    public sealed class ST06TaoJiHomecomingView : IDisposable
+    public sealed class ST06TaoJiHomecomingView : IDisposable, IRpgCampaignStopView
     {
         private readonly GameObject canvasObject;
         private readonly RectTransform panel;

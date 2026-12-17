@@ -58,6 +58,8 @@ namespace Rpg.Runtime
         public Action ST05Completed { get; set; }
 
         public Func<bool> TaoJiAtWoodshop { get; set; } = () => false;
+        /// <summary>ST-06 saved and its view closed (the scene shows how it ended).</summary>
+        public Action ST06Completed { get; set; }
     }
 
     /// <summary>
@@ -151,9 +153,9 @@ namespace Rpg.Runtime
 
             if (storyId == ReturnRegionalStoryId.ST06TaoJiHomecoming)
             {
-                return M07ExtractionFacts.TryReadReturnVoyage(
-                        getInt, out M07ReturnVoyageOutcome returnVoyage) &&
-                    returnVoyage == M07ReturnVoyageOutcome.PlayedWithTaoJiAtRudder;
+                // Tao Ji came home on either vessel (at the rudder or on the
+                // receiver vessel): the session decides, as its tests do.
+                return ST06TaoJiHomecomingSession.TryCreateFromSavedFacts(getInt, out _);
             }
 
             // White Reed is only ever a first meeting: once the Jingwan
@@ -414,7 +416,8 @@ namespace Rpg.Runtime
                 case ReturnRegionalStoryId.ST06TaoJiHomecoming:
                 {
                     var host = new ST06TaoJiHomecomingHost(
-                        uiParent, context.TaoJiAtWoodshop, getInt, setInt);
+                        uiParent, context.TaoJiAtWoodshop, getInt, setInt,
+                        context.ST06Completed);
                     return Activate(storyId, host, host.TryOpen());
                 }
                 default:
