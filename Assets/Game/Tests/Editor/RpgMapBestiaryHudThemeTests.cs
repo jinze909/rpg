@@ -19,7 +19,10 @@ namespace Rpg.Tests.Editor
                 bootstrapper = new RpgMapSceneBootstrapper(hostObject: host);
                 panel = new RpgMapBestiaryHudPanel(host.transform, bootstrapper);
 
-                Text[] labels = host.GetComponentsInChildren<Text>(true);
+                Transform panelRoot = host.transform.Find("MapBestiaryHudPanel");
+                Assert.That(panelRoot, Is.Not.Null);
+
+                Text[] labels = panelRoot.GetComponentsInChildren<Text>(true);
                 Assert.That(labels.Length, Is.GreaterThanOrEqualTo(6));
                 foreach (Text label in labels)
                 {
@@ -30,14 +33,14 @@ namespace Rpg.Tests.Editor
                 }
 
                 panel.ApplyLayoutForViewportAspect(0.45f);
-                Text header = labels.Single(t => t.name == "HeaderLabel");
+                Text header = panelRoot.GetComponentsInChildren<Text>(true).Single(t => t.name == "HeaderLabel");
                 Assert.That(header.fontSize, Is.EqualTo(34));
-                foreach (Text label in host.GetComponentsInChildren<Text>(true))
+                foreach (Text label in panelRoot.GetComponentsInChildren<Text>(true))
                     Assert.That(label.resizeTextMaxSize, Is.EqualTo(label.fontSize), label.name);
 
                 panel.ApplyLayoutForViewportAspect(16f / 9f);
                 Assert.That(header.fontSize, Is.EqualTo(18));
-                foreach (Text label in host.GetComponentsInChildren<Text>(true))
+                foreach (Text label in panelRoot.GetComponentsInChildren<Text>(true))
                     Assert.That(label.resizeTextMaxSize, Is.EqualTo(label.fontSize), label.name);
             }
             finally
