@@ -1,0 +1,11 @@
+{
+  "st05.jingwan.stop.courtyard": {"en": "Doors 17 and 18", "zh": "十七号院"},
+  "st05.jingwan.gate.heading": {"en": "JINGWAN — DOORS 17 AND 18", "zh": "镜湾 · 十七号与十八号"},
+  "st05.jingwan.gate.body": {"en": "On the residents' lane, guests with gifts pack a courtyard gate, and nobody can get in. A shriek goes up inside the yard.", "zh": "居民街上，一个小院门口挤满了提着礼物的客人，谁也进不去。院子里传来一阵惊叫。"},
+  "st05.jingwan.gate.letter": {"en": "The rules of the yard are settled. Cheng Wu still holds the letter from out of town and has not made up his mind.", "zh": "院子里的规矩已经定下了。程午手里还拿着那封外地来的信，还没拿主意。"},
+  "st05.jingwan.gate.go_in": {"en": "Go into the yard", "zh": "进院子"},
+  "st05.jingwan.gate.not_now": {"en": "Not now", "zh": "先不进去"},
+  "st05.jingwan.gate.closed": {"en": "The courtyard gate is shut.", "zh": "院门关着。"},
+  "st05.jingwan.settled.stayed": {"en": "Yu He is busy at her oven, and Cheng Wu has his charts spread out indoors. The rules of the yard are theirs now.", "zh": "郁禾在烤炉边忙着，程午在屋里摊开了图纸。院子里的规矩，他们已经定下了。"},
+  "st05.jingwan.settled.left": {"en": "Yu He is busy at her oven. Cheng Wu has already set out for the survey, and the rules of the yard still hold.", "zh": "郁禾在烤炉边忙着。程午已经动身去了外地，院子里的规矩照旧。"}
+}

@@ -150,6 +150,16 @@ M10_JINGWAN_FRAMES = tuple(
     for language in ("zh", "en")
 ) + (
     ("m10-rc02-desk-zh-960x540.png", 960, 540),
+) + tuple(
+    (f"m10-st05-{stage}-{language}-960x540.png", 960, 540)
+    for stage in ("courtyard-gate", "ending")
+    for language in ("zh", "en")
+) + tuple(
+    (f"m10-st05-stuck-bed-{language}-{width}x{height}.png", width, height)
+    for language in ("zh", "en")
+    for width, height in ((960, 540), (320, 800))
+) + (
+    ("m10-st05-letter-zh-960x540.png", 960, 540),
 )
 CAMPAIGN_MAP_FRAMES = CAMPAIGN_MAP_FRAMES + M10_JINGWAN_FRAMES
 # M00 pause: M00MemorialSquareTests. The custom pause card on a phone held
@@ -299,6 +309,8 @@ ADDITIONAL_UNITY_TESTS = {
             "Rpg.Tests.Editor.M10JingwanArrivalTests.JingwanTheaterStepsToTheST01ChoiceCapturesGameView",
         "JingwanIntakeWindowShackAndAdoptionCapturesGameView":
             "Rpg.Tests.Editor.M10JingwanArrivalTests.JingwanIntakeWindowShackAndAdoptionCapturesGameView",
+        "JingwanCourtyardHousewarmingCapturesGameView":
+            "Rpg.Tests.Editor.M10JingwanArrivalTests.JingwanCourtyardHousewarmingCapturesGameView",
     },
     "Assets/Game/Tests/Editor/ST01PlaybillDetourTests.cs": {
         "WhiteReedBackstageOpensBetweenM02AndM03AndWritesOnlyTheDeparture":
