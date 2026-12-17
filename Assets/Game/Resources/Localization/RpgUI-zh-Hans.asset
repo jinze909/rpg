@@ -11551,6 +11551,10 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270223
+    m_Localized: "把长凳上对好的那一行交给伊蕾"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270224
     m_Localized: "回看旅程"
     m_Metadata:
       m_Items: []

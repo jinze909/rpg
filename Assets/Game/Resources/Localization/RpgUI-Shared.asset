@@ -11552,6 +11552,10 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270223
+    m_Key: m10.assembly.choice.hand_matched
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270224
     m_Key: ui.title.continue_finished
     m_Metadata:
       m_Items: []
