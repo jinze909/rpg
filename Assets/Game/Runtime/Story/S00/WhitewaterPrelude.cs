@@ -258,6 +258,15 @@ namespace Rpg.Runtime
 
         private void OnDestroy()
         {
+            for (int i = 0; i < choices.Length; i++)
+                if (choices[i] != null)
+                    choices[i].onClick.RemoveAllListeners();
+            if (next != null)
+                next.onClick.RemoveAllListeners();
+            if (exit != null)
+                exit.onClick.RemoveAllListeners();
+            if (skipCompletedReplay != null)
+                skipCompletedReplay.onClick.RemoveAllListeners();
             repairPause?.Dispose();
             repairPause = null;
             defenseEncounter?.Stop();
