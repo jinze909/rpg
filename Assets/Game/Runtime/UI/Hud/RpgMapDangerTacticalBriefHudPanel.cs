@@ -30,6 +30,30 @@ namespace Rpg.Runtime
         private const float NarrowPortraitRowsAnchorMinY = 0.155f;
         private const float NarrowPortraitRowsAnchorMaxY = 0.730f;
         private static readonly Vector2 LegacyModalSize = new Vector2(760f, 500f);
+        private static readonly string[] DirectionKeys =
+        {
+            "map.recon.direction.here",
+            "map.recon.direction.east",
+            "map.recon.direction.northeast",
+            "map.recon.direction.north",
+            "map.recon.direction.northwest",
+            "map.recon.direction.west",
+            "map.recon.direction.southwest",
+            "map.recon.direction.south",
+            "map.recon.direction.southeast"
+        };
+
+        private readonly struct DangerRowBinding
+        {
+            public readonly Text Label;
+            public readonly RpgMapDangerZoneTacticalEntry Entry;
+
+            public DangerRowBinding(Text label, RpgMapDangerZoneTacticalEntry entry)
+            {
+                Label = label;
+                Entry = entry;
+            }
+        }
 
         private readonly RpgMapSceneBootstrapper _bootstrapper;
         private readonly Func<string, int> _overrideGetInt;
@@ -57,11 +81,13 @@ namespace Rpg.Runtime
         private readonly Text _closeButtonText;
         private readonly Font _font;
         private readonly List<GameObject> _spawnedRows = new List<GameObject>();
+        private readonly List<DangerRowBinding> _rowBindings = new List<DangerRowBinding>();
         private RpgMapDangerBriefFilter _activeFilter = RpgMapDangerBriefFilter.UnclearedOnly;
         private int _minEffectiveThreatLevel = 1;
         private RpgMapThreatTier? _tierFilter;
         private RpgMapRegionThreatBrief _lastBrief;
-        private string _nearestVisibleUnclearedSummaryZh;
+        private bool _hasNearestVisibleUncleared;
+        private RpgMapDangerZoneTacticalEntry _nearestVisibleUnclearedEntry;
         private RpgMapDangerClearancePayoutSummary _lastPayoutSummary;
         private RpgMapFirstClearSummary _lastFirstClearSummary;
         private float _lastElapsedSeconds;
@@ -273,7 +299,7 @@ namespace Rpg.Runtime
                 if (_allZonesTabText != null) _allZonesTabText.fontSize = 42;
 
                 SetAnchors(_ribbonRect, new Vector2(0.04f, 0.740f), new Vector2(0.96f, 0.825f));
-                _summaryRibbonText.fontSize = 38;
+                UpdateSummaryRibbonFit();
 
                 SetAnchors(_rowsRect, new Vector2(0.04f, NarrowPortraitRowsAnchorMinY), new Vector2(0.96f, NarrowPortraitRowsAnchorMaxY));
                 SetAnchors(_emptyText.rectTransform, new Vector2(0.04f, 0.420f), new Vector2(0.96f, 0.580f));
@@ -300,7 +326,7 @@ namespace Rpg.Runtime
                 if (_allZonesTabText != null) _allZonesTabText.fontSize = 12;
 
                 SetAnchors(_ribbonRect, new Vector2(0.04f, 0.70f), new Vector2(0.96f, 0.78f));
-                _summaryRibbonText.fontSize = 12;
+                UpdateSummaryRibbonFit();
 
                 SetAnchors(_rowsRect, new Vector2(0.04f, 0.16f), new Vector2(0.96f, 0.68f));
                 SetAnchors(_emptyText.rectTransform, new Vector2(0.04f, 0.48f), new Vector2(0.96f, 0.62f));
@@ -471,12 +497,14 @@ namespace Rpg.Runtime
                     tierFilter: _tierFilter);
             // The regional risk color remains regional. The target below it must be
             // one the player can actually see under the current threat filters.
-            _nearestVisibleUnclearedSummaryZh = null;
+            _hasNearestVisibleUncleared = false;
+            _nearestVisibleUnclearedEntry = default;
             foreach (RpgMapDangerZoneTacticalEntry entry in filtered)
             {
                 if (entry.IsCleared)
                     continue;
-                _nearestVisibleUnclearedSummaryZh = entry.SummaryLineZh;
+                _hasNearestVisibleUncleared = true;
+                _nearestVisibleUnclearedEntry = entry;
                 break;
             }
 
@@ -497,7 +525,15 @@ namespace Rpg.Runtime
                         ? new Color(0.30f, 0.14f, 0.16f, 0.92f)
                         : new Color(0.13f, 0.15f, 0.22f, 0.90f));
 
-                SpawnInfoRow("DangerRow_" + entry.MarkerId, i, rowHeight, spacing, entry.SummaryLineZh, rowColor);
+                SpawnInfoRow(
+                    "DangerRow_" + entry.MarkerId,
+                    i,
+                    rowHeight,
+                    spacing,
+                    FormatEntrySummary(entry),
+                    rowColor,
+                    out Text rowLabel);
+                _rowBindings.Add(new DangerRowBinding(rowLabel, entry));
             }
         }
 
@@ -508,10 +544,11 @@ namespace Rpg.Runtime
                 return;
             }
 
-            // Keep authored tactical entries intact. Reformat header and status from the
-            // displayed brief, never query live progress or rebuild the rows.
+            // Reformat header, status ribbon, and existing rows in place from the
+            // displayed brief without querying live progress or rebuilding rows.
             RefreshLocalizedHeader();
             RefreshLocalizedStatus();
+            RefreshLocalizedRows();
             if (_unclearedTabText != null)
             {
                 _unclearedTabText.text = RpgUiLocalization.Get("map.danger.panel.tab.uncleared");
@@ -578,20 +615,100 @@ namespace Rpg.Runtime
                 : (isEnglish ? 11 : 15);
         }
 
+        private void UpdateSummaryRibbonFit()
+        {
+            if (_summaryRibbonText == null)
+            {
+                return;
+            }
+
+            bool isEnglish = RpgUiLocalization.Language == RpgUiLocalization.English;
+            _summaryRibbonText.fontSize = _isNarrowPortraitLayout
+                ? (isEnglish ? 32 : 38)
+                : (isEnglish ? 11 : 12);
+        }
+
+        private int ResolveRowFontSize()
+        {
+            bool isEnglish = RpgUiLocalization.Language == RpgUiLocalization.English;
+            return _isNarrowPortraitLayout ? (isEnglish ? 34 : 38) : 11;
+        }
+
         private void RefreshLocalizedStatus()
         {
-            if (_nearestVisibleUnclearedSummaryZh != null)
+            if (_hasNearestVisibleUncleared)
                 _summaryRibbonText.text = string.Format(RpgUiLocalization.Get(
-                    "map.danger.panel.ribbon.nearest"), _nearestVisibleUnclearedSummaryZh);
+                    "map.danger.panel.ribbon.nearest"), FormatEntrySummary(_nearestVisibleUnclearedEntry));
             else if (_lastBrief.HasNearestUncleared)
                 _summaryRibbonText.text = string.Format(RpgUiLocalization.Get(
                     "map.danger.panel.ribbon.filtered_out"), _lastBrief.RemainingDangerZones);
             else
                 _summaryRibbonText.text = RpgUiLocalization.Get("map.danger.brief.all_cleared");
+            UpdateSummaryRibbonFit();
 
             _emptyText.text = _activeFilter == RpgMapDangerBriefFilter.UnclearedOnly && _lastBrief.RemainingDangerZones == 0
                 ? RpgUiLocalization.Get("map.danger.panel.empty.all_cleared")
                 : RpgUiLocalization.Get("map.danger.panel.empty.filtered");
+        }
+
+        private void RefreshLocalizedRows()
+        {
+            int fontSize = ResolveRowFontSize();
+            for (int i = 0; i < _rowBindings.Count; i++)
+            {
+                DangerRowBinding binding = _rowBindings[i];
+                if (binding.Label == null)
+                {
+                    continue;
+                }
+
+                binding.Label.text = FormatEntrySummary(binding.Entry);
+                binding.Label.fontSize = fontSize;
+            }
+        }
+
+        public static string FormatEntrySummary(RpgMapDangerZoneTacticalEntry entry)
+        {
+            if (RpgUiLocalization.Language == RpgUiLocalization.Chinese &&
+                !string.IsNullOrEmpty(entry.SummaryLineZh))
+            {
+                return entry.SummaryLineZh;
+            }
+
+            string statusTag = RpgUiLocalization.Get(
+                entry.IsCleared ? "map.danger.brief.tag.cleared" : "map.danger.brief.tag.uncleared");
+            return string.Format(
+                RpgUiLocalization.Get("map.danger.brief.entry"),
+                statusTag,
+                entry.EnemyNameZh,
+                entry.EffectiveThreatLevel,
+                LocalizeDirection8(entry.Direction8Zh),
+                entry.DistanceTiles,
+                entry.EstimatedStandardSilver,
+                entry.EstimatedLockBreakSilver);
+        }
+
+        private static string LocalizeDirection8(string direction8Zh)
+        {
+            if (string.IsNullOrEmpty(direction8Zh) ||
+                RpgUiLocalization.Language == RpgUiLocalization.Chinese)
+            {
+                return direction8Zh ?? string.Empty;
+            }
+
+            for (int i = 0; i < DirectionKeys.Length; i++)
+            {
+                string key = DirectionKeys[i];
+                if (string.Equals(
+                    direction8Zh,
+                    RpgUiLocalization.Get(key, RpgUiLocalization.Chinese),
+                    StringComparison.Ordinal))
+                {
+                    return RpgUiLocalization.Get(key);
+                }
+            }
+
+            return direction8Zh;
         }
 
         public void Dispose()
@@ -658,7 +775,8 @@ namespace Rpg.Runtime
             float height,
             float spacing,
             string label,
-            Color background)
+            Color background,
+            out Text labelText)
         {
             var rowGo = new GameObject(name, typeof(RectTransform), typeof(Image));
             rowGo.transform.SetParent(_rowContainer, false);
@@ -672,7 +790,7 @@ namespace Rpg.Runtime
 
             Vector2 labelMin = _isNarrowPortraitLayout ? new Vector2(0.025f, 0.04f) : new Vector2(0.02f, 0.04f);
             Vector2 labelMax = _isNarrowPortraitLayout ? new Vector2(0.975f, 0.96f) : new Vector2(0.98f, 0.96f);
-            int rowFontSize = _isNarrowPortraitLayout ? 38 : 11;
+            int rowFontSize = ResolveRowFontSize();
 
             Text text = CreateText(
                 rowGo.transform,
@@ -681,6 +799,7 @@ namespace Rpg.Runtime
                 _font, rowFontSize, TextAnchor.MiddleLeft,
                 Color.white);
             text.text = label;
+            labelText = text;
 
             _spawnedRows.Add(rowGo);
         }
@@ -720,7 +839,7 @@ namespace Rpg.Runtime
                 : 36f;
             Vector2 labelMin = _isNarrowPortraitLayout ? new Vector2(0.025f, 0.04f) : new Vector2(0.02f, 0.04f);
             Vector2 labelMax = _isNarrowPortraitLayout ? new Vector2(0.975f, 0.96f) : new Vector2(0.98f, 0.96f);
-            int rowFontSize = _isNarrowPortraitLayout ? 38 : 11;
+            int rowFontSize = ResolveRowFontSize();
 
             for (int i = 0; i < _spawnedRows.Count; i++)
             {
@@ -776,6 +895,7 @@ namespace Rpg.Runtime
                 }
             }
 
+            _rowBindings.Clear();
             _spawnedRows.Clear();
         }
 

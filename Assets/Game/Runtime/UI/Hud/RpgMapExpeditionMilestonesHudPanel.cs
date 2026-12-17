@@ -14,8 +14,8 @@ namespace Rpg.Runtime
     /// </summary>
     public sealed class RpgMapExpeditionMilestonesHudPanel : IDisposable
     {
-        // The remaining service-derived row and status copy is authored in Chinese.
-        private static string Copy(string key) => RpgUiLocalization.Get(key, RpgUiLocalization.Chinese);
+        // Authored milestone titles, descriptions, and SummaryLineZh are authored in Chinese,
+        // while panel chrome and row badges/framing follow the active locale.
 
         public const float NarrowPortraitAspectThreshold = 0.60f;
 
@@ -46,7 +46,40 @@ namespace Rpg.Runtime
         private readonly Button _filterButton;
         private readonly Text _filterButtonText;
         private readonly Font _font;
+        private readonly struct RowBinding
+        {
+            public readonly Text Label;
+            public readonly bool IsClaimed;
+            public readonly bool IsSatisfied;
+            public readonly string TitleZh;
+            public readonly int CurrentCount;
+            public readonly int TargetCount;
+            public readonly string DescriptionZh;
+            public readonly int SaltSilverReward;
+
+            public RowBinding(
+                Text label,
+                bool isClaimed,
+                bool isSatisfied,
+                string titleZh,
+                int currentCount,
+                int targetCount,
+                string descriptionZh,
+                int saltSilverReward)
+            {
+                Label = label;
+                IsClaimed = isClaimed;
+                IsSatisfied = isSatisfied;
+                TitleZh = titleZh;
+                CurrentCount = currentCount;
+                TargetCount = targetCount;
+                DescriptionZh = descriptionZh;
+                SaltSilverReward = saltSilverReward;
+            }
+        }
+
         private readonly List<GameObject> _spawnedRows = new List<GameObject>();
+        private readonly List<RowBinding> _rowBindings = new List<RowBinding>();
         private RpgMapMilestoneSummary _lastMilestoneSummary;
         private bool _isNarrowPortraitLayout;
         private bool _unclaimedOnly;
@@ -388,17 +421,29 @@ namespace Rpg.Runtime
                 }
 
                 RpgMapExpeditionMilestoneDef d = st.Definition;
-                string badge = Copy(st.IsClaimed
-                    ? "map.expedition.milestones.badge_claimed"
-                    : (st.IsSatisfied ? "map.expedition.milestones.badge_claimable" : "map.expedition.milestones.badge_in_progress"));
-                string line = badge + string.Format(Copy("map.expedition.milestones.row"),
-                    d.TitleZh, st.CurrentCount, d.TargetCount, d.DescriptionZh, d.SaltSilverReward);
+                string line = FormatRowText(
+                    st.IsClaimed,
+                    st.IsSatisfied,
+                    d.TitleZh,
+                    st.CurrentCount,
+                    d.TargetCount,
+                    d.DescriptionZh,
+                    d.SaltSilverReward);
 
                 Color bg = st.IsClaimed
                     ? new Color(0.16f, 0.22f, 0.16f, 0.90f)
                     : (st.IsSatisfied ? new Color(0.26f, 0.23f, 0.14f, 0.94f) : new Color(0.12f, 0.14f, 0.19f, 0.86f));
 
-                SpawnInfoRow("MilestoneRow_" + d.Id, rowIndex++, rowHeight, spacing, line, bg);
+                Text label = SpawnInfoRow("MilestoneRow_" + d.Id, rowIndex++, rowHeight, spacing, line, bg);
+                _rowBindings.Add(new RowBinding(
+                    label,
+                    st.IsClaimed,
+                    st.IsSatisfied,
+                    d.TitleZh,
+                    st.CurrentCount,
+                    d.TargetCount,
+                    d.DescriptionZh,
+                    d.SaltSilverReward));
             }
         }
 
@@ -512,6 +557,47 @@ namespace Rpg.Runtime
             UpdateStatusCopy();
             UpdateClaimButtonCopy();
             UpdateFilterButtonCopy();
+            RefreshLocalizedRows();
+        }
+
+        private void RefreshLocalizedRows()
+        {
+            for (int i = 0; i < _rowBindings.Count; i++)
+            {
+                RowBinding binding = _rowBindings[i];
+                if (binding.Label != null)
+                {
+                    binding.Label.text = FormatRowText(
+                        binding.IsClaimed,
+                        binding.IsSatisfied,
+                        binding.TitleZh,
+                        binding.CurrentCount,
+                        binding.TargetCount,
+                        binding.DescriptionZh,
+                        binding.SaltSilverReward);
+                }
+            }
+        }
+
+        private static string FormatRowText(
+            bool isClaimed,
+            bool isSatisfied,
+            string titleZh,
+            int currentCount,
+            int targetCount,
+            string descriptionZh,
+            int saltSilverReward)
+        {
+            string badge = RpgUiLocalization.Get(isClaimed
+                ? "map.expedition.milestones.badge_claimed"
+                : (isSatisfied ? "map.expedition.milestones.badge_claimable" : "map.expedition.milestones.badge_in_progress"));
+            return badge + string.Format(
+                RpgUiLocalization.Get("map.expedition.milestones.row"),
+                titleZh,
+                currentCount,
+                targetCount,
+                descriptionZh,
+                saltSilverReward);
         }
 
         private void UpdateSummaryAndStatusFit()
@@ -611,7 +697,7 @@ namespace Rpg.Runtime
                 : "map.expedition.milestones.filter_all");
         }
 
-        private void SpawnInfoRow(
+        private Text SpawnInfoRow(
             string name,
             int index,
             float height,
@@ -642,6 +728,7 @@ namespace Rpg.Runtime
             text.text = label;
 
             _spawnedRows.Add(rowGo);
+            return text;
         }
 
         private void RelayoutSpawnedRows()
@@ -739,6 +826,7 @@ namespace Rpg.Runtime
             }
 
             _spawnedRows.Clear();
+            _rowBindings.Clear();
         }
 
         private static GameObject CreateBox(

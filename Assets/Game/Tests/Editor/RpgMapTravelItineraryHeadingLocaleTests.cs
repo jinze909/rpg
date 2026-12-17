@@ -216,5 +216,89 @@ namespace Rpg.Tests.Editor
                 UnityEngine.Object.DestroyImmediate(root);
             }
         }
+
+        [Test]
+        public void TravelItinerarySummaryBannerAndLegRisksLocalizeLiveWithoutRebuildingRowsOrClipping()
+        {
+            string originalLocale = RpgUiLocalization.Language;
+            var root = new GameObject("MapTravelItinerarySummaryLocaleRoot");
+            try
+            {
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                using (var boot = new RpgMapSceneBootstrapper(
+                    initialMapId: RpgWorldMapId.EchoWell,
+                    overrideTileSlices: new Sprite[] { null }))
+                using (var panel = new RpgMapTravelItineraryHudPanel(root.transform, boot))
+                {
+                    var modal = root.transform.Find("MapTravelItineraryHudPanel/ItineraryModalBox");
+                    var bannerText = modal.Find("SummaryBannerBox/SummaryBannerLabel").GetComponent<Text>();
+                    var rows = modal.Find("ItineraryLegRows");
+
+                    Assert.IsTrue(panel.Show(RpgWorldMapId.RedSaltHarbor));
+                    panel.ApplyLayoutForViewportAspect(320f / 568f);
+                    Canvas.ForceUpdateCanvases();
+
+                    Assert.Greater(rows.childCount, 0);
+                    Transform firstRow = rows.GetChild(0);
+                    Text firstLabel = firstRow.Find("Label").GetComponent<Text>();
+                    RpgMapProvisioningPlan quoteBefore = panel.LastProvisioningPlan;
+
+                    Assert.AreEqual(panel.LastItinerary.SummaryZh, panel.SummaryBannerText);
+                    StringAssert.StartsWith("【跨境行程】", panel.SummaryBannerText);
+                    Assert.AreEqual(42, bannerText.fontSize);
+                    Assert.LessOrEqual(bannerText.preferredHeight, bannerText.rectTransform.rect.height + 1f, bannerText.text);
+
+                    RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                    Canvas.ForceUpdateCanvases();
+                    Assert.AreSame(firstRow, rows.GetChild(0));
+                    Assert.AreEqual(quoteBefore, panel.LastProvisioningPlan);
+                    StringAssert.StartsWith("[Cross-border route]", panel.SummaryBannerText);
+                    StringAssert.Contains("highest risk: ", panel.SummaryBannerText);
+                    StringAssert.DoesNotContain("行路平稳", panel.SummaryBannerText);
+                    StringAssert.DoesNotContain("谨慎行进", panel.SummaryBannerText);
+                    StringAssert.DoesNotContain("高危预警", panel.SummaryBannerText);
+                    StringAssert.DoesNotContain("潜行良机", panel.SummaryBannerText);
+                    StringAssert.DoesNotContain("行路平稳", firstLabel.text);
+                    StringAssert.DoesNotContain("谨慎行进", firstLabel.text);
+                    StringAssert.DoesNotContain("高危预警", firstLabel.text);
+                    StringAssert.DoesNotContain("潜行良机", firstLabel.text);
+                    Assert.AreEqual(34, bannerText.fontSize);
+                    Assert.LessOrEqual(bannerText.preferredHeight, bannerText.rectTransform.rect.height + 1f, bannerText.text);
+
+                    foreach (float aspect in new[] { 320f / 800f, 16f / 9f })
+                    {
+                        panel.ApplyLayoutForViewportAspect(aspect);
+                        Canvas.ForceUpdateCanvases();
+                        StringAssert.StartsWith("[Cross-border route]", panel.SummaryBannerText);
+                        Assert.LessOrEqual(bannerText.preferredHeight, bannerText.rectTransform.rect.height + 1f,
+                            "SummaryBannerLabel clips vertically in en at aspect " + aspect);
+
+                        RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                        Canvas.ForceUpdateCanvases();
+                        Assert.AreEqual(panel.LastItinerary.SummaryZh, panel.SummaryBannerText);
+                        Assert.LessOrEqual(bannerText.preferredHeight, bannerText.rectTransform.rect.height + 1f,
+                            "SummaryBannerLabel clips vertically in zh at aspect " + aspect);
+
+                        RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                    }
+
+                    // Same-region summary banner also localizes live.
+                    Assert.IsTrue(panel.TrySelectDestination(RpgWorldMapId.EchoWell));
+                    Canvas.ForceUpdateCanvases();
+                    StringAssert.StartsWith("[Itinerary] You are already at the destination", panel.SummaryBannerText);
+                    Assert.LessOrEqual(bannerText.preferredHeight, bannerText.rectTransform.rect.height + 1f, bannerText.text);
+
+                    RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                    Canvas.ForceUpdateCanvases();
+                    Assert.AreEqual(panel.LastItinerary.SummaryZh, panel.SummaryBannerText);
+                    Assert.LessOrEqual(bannerText.preferredHeight, bannerText.rectTransform.rect.height + 1f, bannerText.text);
+                }
+            }
+            finally
+            {
+                RpgUiLocalization.SetLanguage(originalLocale);
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
     }
 }

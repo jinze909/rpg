@@ -35,9 +35,11 @@ namespace Rpg.Runtime
 
         private bool _isPlayingSequence;
         private bool _curtainEnabled;
+        private bool _localeSubscribed;
         private float _sequenceTime;
         private string _lastSceneShown = string.Empty;
         private string _activeStoryArea;
+        private string _activeLocalizedAreaKey;
         private float _worldPollTimer;
 
         public Canvas BannerCanvas => _canvas;
@@ -131,7 +133,16 @@ namespace Rpg.Runtime
             if (string.Equals(sceneName, RpgDevTrialEntry.SceneName, StringComparison.Ordinal))
                 return;
 
+            string localizedAreaKey = ResolveLocalizedAreaKey(sceneName);
+            if (localizedAreaKey != null &&
+                TryResolveLocalizedStoryAreaCopy(localizedAreaKey, out string localizedTitle, out string localizedSubtitle))
+            {
+                title = localizedTitle;
+                subtitle = localizedSubtitle;
+            }
+
             ShowBanner(title, subtitle, includeCurtain: true);
+            _activeLocalizedAreaKey = localizedAreaKey;
         }
 
         private void Update()
@@ -165,25 +176,70 @@ namespace Rpg.Runtime
             _activeStoryArea = area;
             if (area == null)
             {
+                _activeLocalizedAreaKey = null;
                 if (_isPlayingSequence && !_curtainEnabled)
                     StepAnimation(TotalBannerDuration);
                 return;
             }
 
-            if (!TryResolveAreaTitle(area, out string title, out string subtitle))
+            if (!TryResolveLocalizedStoryAreaCopy(area, out string title, out string subtitle))
                 return;
-
-            if (RpgUiLocalization.Language != RpgUiLocalization.Chinese)
-            {
-                title = RpgUiLocalization.Get(area == "Linchao" ? "fx.area_arrival.linchao.title" : "fx.area_arrival.camp.title",
-                    RpgUiLocalization.English);
-                subtitle = RpgUiLocalization.Get(area == "Linchao" ? "fx.area_arrival.linchao.subtitle" : "fx.area_arrival.camp.subtitle",
-                    RpgUiLocalization.English);
-            }
 
             // The chapter already owns its transition; never dim an active
             // story dialogue or interrupt its existing input.
             ShowBanner(title, subtitle, includeCurtain: false);
+            _activeLocalizedAreaKey = area;
+        }
+
+        private static string ResolveLocalizedAreaKey(string sceneName)
+        {
+            if (string.IsNullOrWhiteSpace(sceneName))
+            {
+                return null;
+            }
+
+            string lower = sceneName.Trim().ToLowerInvariant();
+            if (lower.Contains("linchao") || lower.Contains("square"))
+            {
+                return "Linchao";
+            }
+
+            if (lower.Contains("camp") || lower.Contains("guard"))
+            {
+                return "OldGuardCamp";
+            }
+
+            return null;
+        }
+
+        private static bool TryResolveLocalizedStoryAreaCopy(string areaKey, out string title, out string subtitle)
+        {
+            title = string.Empty;
+            subtitle = string.Empty;
+            if (string.IsNullOrEmpty(areaKey))
+            {
+                return false;
+            }
+
+            string language = RpgUiLocalization.Language == RpgUiLocalization.Chinese
+                ? RpgUiLocalization.Chinese
+                : RpgUiLocalization.English;
+
+            if (string.Equals(areaKey, "Linchao", StringComparison.Ordinal))
+            {
+                title = RpgUiLocalization.Get("fx.area_arrival.linchao.title", language);
+                subtitle = RpgUiLocalization.Get("fx.area_arrival.linchao.subtitle", language);
+                return true;
+            }
+
+            if (string.Equals(areaKey, "OldGuardCamp", StringComparison.Ordinal))
+            {
+                title = RpgUiLocalization.Get("fx.area_arrival.camp.title", language);
+                subtitle = RpgUiLocalization.Get("fx.area_arrival.camp.subtitle", language);
+                return true;
+            }
+
+            return false;
         }
 
         public static bool TryResolveAreaTitle(string sceneName, out string title, out string subtitle)
@@ -246,6 +302,7 @@ namespace Rpg.Runtime
 
         public void EnsureVisualsBuilt()
         {
+            SubscribeLocalization();
             if (_canvasRoot != null)
             {
                 return;
@@ -323,6 +380,14 @@ namespace Rpg.Runtime
         public void ShowBanner(string title, string subtitle, bool includeCurtain = true)
         {
             EnsureVisualsBuilt();
+            _activeLocalizedAreaKey = null;
+            Font font = RpgUiLocalization.ResolveUiTextFont();
+            if (font != null)
+            {
+                _titleText.font = font;
+                _subtitleText.font = font;
+            }
+
             _titleText.text = title ?? string.Empty;
             _subtitleText.text = subtitle ?? string.Empty;
             _curtainEnabled = includeCurtain;
@@ -396,13 +461,16 @@ namespace Rpg.Runtime
                 }
 
                 _isPlayingSequence = false;
+                _activeLocalizedAreaKey = null;
                 _canvasRoot.SetActive(false);
             }
         }
 
         public void CleanupVisuals()
         {
+            UnsubscribeLocalization();
             _isPlayingSequence = false;
+            _activeLocalizedAreaKey = null;
             if (_canvasRoot != null)
             {
                 RpgPresentationMath.DestroySafe(_canvasRoot);
@@ -427,6 +495,63 @@ namespace Rpg.Runtime
             {
                 RpgPresentationMath.DestroySafe(_diamondTexture);
                 _diamondTexture = null;
+            }
+        }
+
+        private void SubscribeLocalization()
+        {
+            if (_localeSubscribed)
+            {
+                return;
+            }
+
+            RpgUiLocalization.Changed += HandleLocaleChanged;
+            _localeSubscribed = true;
+        }
+
+        private void UnsubscribeLocalization()
+        {
+            if (!_localeSubscribed)
+            {
+                return;
+            }
+
+            RpgUiLocalization.Changed -= HandleLocaleChanged;
+            _localeSubscribed = false;
+        }
+
+        private void HandleLocaleChanged()
+        {
+            Font font = RpgUiLocalization.ResolveUiTextFont();
+            if (font != null)
+            {
+                if (_titleText != null)
+                {
+                    _titleText.font = font;
+                }
+
+                if (_subtitleText != null)
+                {
+                    _subtitleText.font = font;
+                }
+            }
+
+            if (!_isPlayingSequence || string.IsNullOrEmpty(_activeLocalizedAreaKey))
+            {
+                return;
+            }
+
+            if (TryResolveLocalizedStoryAreaCopy(_activeLocalizedAreaKey, out string title, out string subtitle))
+            {
+                if (_titleText != null)
+                {
+                    _titleText.text = title;
+                }
+
+                if (_subtitleText != null)
+                {
+                    _subtitleText.text = subtitle;
+                }
             }
         }
 

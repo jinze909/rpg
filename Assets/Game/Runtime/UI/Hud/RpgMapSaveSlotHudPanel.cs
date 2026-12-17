@@ -25,8 +25,7 @@ namespace Rpg.Runtime
         private const float NarrowPortraitRowsAnchorMaxY = 0.772f;
         private const float NarrowPortraitRowsHeightFraction = NarrowPortraitRowsAnchorMaxY - NarrowPortraitRowsAnchorMinY;
         private static readonly Vector2 LegacyModalSize = new Vector2(900f, 510f);
-        // Historical save summaries remain in Chinese; the heading, status banners, and action controls follow the active UI language.
-        private static string Zh(string key) => RpgUiLocalization.Get(key, RpgUiLocalization.Chinese);
+        // Authored map names and custom notes stay in their saved text; the heading, status banners, slot summaries, and action controls follow the active UI language.
 
         private readonly RpgMapSceneBootstrapper _bootstrapper;
         private readonly RpgMapSaveSlotManager _slotManager;
@@ -59,6 +58,21 @@ namespace Rpg.Runtime
             new Dictionary<RpgMapSaveSlotId, Button>();
         private readonly Dictionary<RpgMapSaveSlotId, string> _slotRevisions =
             new Dictionary<RpgMapSaveSlotId, string>();
+        private readonly List<SlotRowBinding> _rowBindings = new List<SlotRowBinding>();
+
+        private readonly struct SlotRowBinding
+        {
+            public readonly Text Label;
+            public readonly RpgMapSaveSlotSummary Summary;
+            public readonly bool Readable;
+
+            public SlotRowBinding(Text label, RpgMapSaveSlotSummary summary, bool readable)
+            {
+                Label = label;
+                Summary = summary;
+                Readable = readable;
+            }
+        }
         private EventSystem _eventSystemBeforeOpen;
         private GameObject _focusBeforeOpen;
         private int _displayedValidSlotCount;
@@ -185,6 +199,41 @@ namespace Rpg.Runtime
                 RefreshPendingConfirmationCopy();
             else
                 RefreshStatusCopy();
+            RefreshRowCopy();
+        }
+
+        private void RefreshRowCopy()
+        {
+            for (int i = 0; i < _rowBindings.Count; i++)
+            {
+                SlotRowBinding binding = _rowBindings[i];
+                if (binding.Label != null)
+                    binding.Label.text = FormatRowSummary(binding.Summary, binding.Readable);
+            }
+        }
+
+        private static string FormatRowSummary(RpgMapSaveSlotSummary s, bool readable)
+        {
+            string slotName = RpgMapSaveSlotManager.GetLocalizedSlotDisplayName(s.SlotId);
+            if (!readable)
+                return string.Format(RpgUiLocalization.Get("map.save_slot.row.unreadable"), slotName);
+            if (!s.IsOccupied)
+                return string.Format(RpgUiLocalization.Get("map.save_slot.row.empty"), slotName);
+            if (s.IsCorrupted)
+            {
+                // Keep the localized quarantine badge. Parser diagnostics belong
+                // to the save summary, not to the player's save-slot row.
+                return string.Format(RpgUiLocalization.Get("map.save_slot.row.corrupted"),
+                    slotName, string.Empty).TrimEnd();
+            }
+
+            string custom = FormatCustomLabelForDisplay(s.CustomLabelZh);
+            return string.Format(RpgUiLocalization.Get("map.save_slot.row.valid"), slotName, s.MapDisplayNameZh,
+                       s.DayCount, s.FormattedClock, s.SaltSilverBalance) +
+                   "\n" + string.Format(RpgUiLocalization.Get("map.save_slot.row.saved_at"),
+                       RpgMapSaveSlotManager.FormatSavedAtUtcForDisplay(s.SavedAtUtcIso), s.WorldFlagCount) +
+                   (string.IsNullOrEmpty(custom) ? string.Empty
+                       : "\n" + string.Format(RpgUiLocalization.Get("map.save_slot.row.note"), custom));
         }
 
         private static void SetButtonCopy(Button button, string copy)
@@ -498,36 +547,11 @@ namespace Rpg.Runtime
             for (int i = 0; i < slots.Count; i++)
             {
                 RpgMapSaveSlotSummary s = slots[i];
-                string line;
                 bool readable = _slotRevisions.ContainsKey(s.SlotId);
-                if (!readable)
-                {
-                    line = string.Format(Zh("map.save_slot.row.unreadable"), s.SlotDisplayNameZh);
-                }
-                else if (!s.IsOccupied)
-                {
-                    line = string.Format(Zh("map.save_slot.row.empty"), s.SlotDisplayNameZh);
-                }
-                else if (s.IsCorrupted)
-                {
-                    // Keep the localized quarantine badge. Parser diagnostics belong
-                    // to the save summary, not to the player's save-slot row.
-                    line = string.Format(Zh("map.save_slot.row.corrupted"),
-                        s.SlotDisplayNameZh, string.Empty).TrimEnd();
-                }
-                else
-                {
-                    string custom = FormatCustomLabelForDisplay(s.CustomLabelZh);
-                    line = string.Format(Zh("map.save_slot.row.valid"), s.SlotDisplayNameZh, s.MapDisplayNameZh,
-                               s.DayCount, s.FormattedClock, s.SaltSilverBalance) +
-                           "\n" + string.Format(Zh("map.save_slot.row.saved_at"),
-                               RpgMapSaveSlotManager.FormatSavedAtUtcForDisplay(s.SavedAtUtcIso), s.WorldFlagCount) +
-                           (string.IsNullOrEmpty(custom) ? string.Empty
-                               : "\n" + string.Format(Zh("map.save_slot.row.note"), custom));
-                }
+                string line = FormatRowSummary(s, readable);
 
                 RpgMapSaveSlotId capturedId = s.SlotId;
-                SpawnSlotRow(
+                Text labelText = SpawnSlotRow(
                     "SaveSlotRow_" + s.SlotId,
                     i,
                     rowHeight,
@@ -538,6 +562,7 @@ namespace Rpg.Runtime
                     canDelete: readable && s.IsOccupied,
                     isCorrupted: s.IsCorrupted,
                     capturedId);
+                _rowBindings.Add(new SlotRowBinding(labelText, s, readable));
             }
 
             if (restoreFocus)
@@ -744,7 +769,7 @@ namespace Rpg.Runtime
             _cancelDeleteButton.gameObject.SetActive(false);
         }
 
-        private void SpawnSlotRow(
+        private Text SpawnSlotRow(
             string name,
             int index,
             float height,
@@ -821,6 +846,7 @@ namespace Rpg.Runtime
                 }, rowFontSize);
 
             _spawnedRows.Add(rowGo);
+            return text;
         }
 
         private bool TryInvokeButton(Dictionary<RpgMapSaveSlotId, Button> map, RpgMapSaveSlotId slotId)
@@ -863,6 +889,7 @@ namespace Rpg.Runtime
             _loadButtons.Clear();
             _deleteButtons.Clear();
             _slotRevisions.Clear();
+            _rowBindings.Clear();
             for (int i = 0; i < _spawnedRows.Count; i++)
             {
                 GameObject row = _spawnedRows[i];

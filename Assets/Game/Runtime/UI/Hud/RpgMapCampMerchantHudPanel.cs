@@ -48,6 +48,7 @@ namespace Rpg.Runtime
         private readonly List<GameObject> _spawnedRows = new List<GameObject>();
         private readonly Dictionary<string, Button> _buyButtons = new Dictionary<string, Button>(StringComparer.Ordinal);
         private readonly Dictionary<Text, string> _supplyActionCaptionKeys = new Dictionary<Text, string>();
+        private readonly List<MerchantRowBinding> _rowBindings = new List<MerchantRowBinding>();
         private Button _claimBountiesButton;
         private string _displayedFactionNameZh = string.Empty;
         private string _displayedRankNameZh = string.Empty;
@@ -161,8 +162,71 @@ namespace Rpg.Runtime
                 if (entry.Key != null)
                     entry.Key.text = RpgUiLocalization.Get(entry.Value);
             }
+            RefreshLocalizedRows();
             RefreshHeadingCaption();
             RefreshFeedbackCaption();
+        }
+
+        private void RefreshLocalizedRows()
+        {
+            for (int i = 0; i < _rowBindings.Count; i++)
+            {
+                MerchantRowBinding binding = _rowBindings[i];
+                if (binding.LabelText != null)
+                {
+                    binding.LabelText.text = FormatRowLabel(binding);
+                }
+            }
+        }
+
+        private static string FormatRowLabel(MerchantRowBinding binding)
+        {
+            switch (binding.Kind)
+            {
+                case MerchantRowKind.Supply:
+                    return FormatSupplyRowLabel(binding.Title, binding.Detail, binding.PrimaryValue, binding.SecondaryValue);
+                case MerchantRowKind.Bounty:
+                    return FormatBountyRowLabel(binding.Title, binding.PrimaryValue, binding.SecondaryValue, binding.TertiaryValue, binding.Detail);
+                case MerchantRowKind.ClaimAll:
+                    return FormatClaimAllRowLabel();
+                default:
+                    return string.Empty;
+            }
+        }
+
+        private static string FormatSupplyRowLabel(
+            string displayName,
+            string effectSummary,
+            int discountedCost,
+            int remaining)
+        {
+            return string.Format(
+                RpgUiLocalization.Get("map.camp.merchant.supply_row"),
+                displayName,
+                effectSummary,
+                discountedCost,
+                remaining);
+        }
+
+        private static string FormatBountyRowLabel(
+            string title,
+            int progress,
+            int targetCount,
+            int saltSilverReward,
+            string description)
+        {
+            return string.Format(
+                RpgUiLocalization.Get("map.camp.merchant.bounty_row"),
+                title,
+                progress,
+                targetCount,
+                saltSilverReward,
+                description);
+        }
+
+        private static string FormatClaimAllRowLabel()
+        {
+            return RpgUiLocalization.Get("map.camp.merchant.claim_row");
         }
 
         private void RefreshHeadingCaption()
@@ -356,8 +420,7 @@ namespace Rpg.Runtime
                 int remaining = supplyService.GetRemainingStock(item.Id);
                 bool canBuy = remaining > 0 && balance >= discountedCost;
 
-                string label = string.Format(RpgUiLocalization.Get("map.camp.merchant.supply_row", RpgUiLocalization.Chinese),
-                    item.DisplayNameZh, item.EffectSummaryZh, discountedCost, remaining);
+                string label = FormatSupplyRowLabel(item.DisplayNameZh, item.EffectSummaryZh, discountedCost, remaining);
                 string actionCaptionKey = remaining <= 0 ? "map.camp.merchant.sold_out"
                     : (canBuy ? "map.camp.merchant.buy_one" : "map.camp.merchant.short_of_silver");
 
@@ -371,10 +434,19 @@ namespace Rpg.Runtime
                     label,
                     RpgUiLocalization.Get(actionCaptionKey),
                     canBuy,
-                    () => HandleBuySupplyClicked(capturedId, capturedName, mapId, discountedCost));
+                    () => HandleBuySupplyClicked(capturedId, capturedName, mapId, discountedCost),
+                    out Text rowLabel);
 
                 _buyButtons[item.Id] = btn;
                 _supplyActionCaptionKeys.Add(btn.GetComponentInChildren<Text>(true), actionCaptionKey);
+                _rowBindings.Add(new MerchantRowBinding(
+                    MerchantRowKind.Supply,
+                    rowLabel,
+                    item.DisplayNameZh,
+                    item.EffectSummaryZh,
+                    discountedCost,
+                    remaining,
+                    0));
             }
         }
 
@@ -399,9 +471,9 @@ namespace Rpg.Runtime
                     anyReady = true;
                 }
 
-                string label = string.Format(RpgUiLocalization.Get("map.camp.merchant.bounty_row", RpgUiLocalization.Chinese),
-                    b.TitleZh, Math.Min(progress, b.TargetCount), b.TargetCount, b.SaltSilverReward,
-                    b.DescriptionZh);
+                int clampedProgress = Math.Min(progress, b.TargetCount);
+                string label = FormatBountyRowLabel(
+                    b.TitleZh, clampedProgress, b.TargetCount, b.SaltSilverReward, b.DescriptionZh);
                 string statusKey = claimed ? "map.camp.merchant.bounty.claimed"
                     : (ready ? "map.camp.merchant.bounty.ready" : "map.camp.merchant.bounty.in_progress");
 
@@ -413,8 +485,17 @@ namespace Rpg.Runtime
                     label,
                     RpgUiLocalization.Get(statusKey),
                     false,
-                    null);
+                    null,
+                    out Text rowLabel);
                 _supplyActionCaptionKeys.Add(statusBtn.GetComponentInChildren<Text>(true), statusKey);
+                _rowBindings.Add(new MerchantRowBinding(
+                    MerchantRowKind.Bounty,
+                    rowLabel,
+                    b.TitleZh,
+                    b.DescriptionZh,
+                    clampedProgress,
+                    b.TargetCount,
+                    b.SaltSilverReward));
             }
 
             string claimCaptionKey = anyReady ? "map.camp.merchant.claim_button" : "map.camp.merchant.claim_none";
@@ -423,11 +504,20 @@ namespace Rpg.Runtime
                 bounties.Count,
                 rowHeight,
                 spacing,
-                RpgUiLocalization.Get("map.camp.merchant.claim_row", RpgUiLocalization.Chinese),
+                FormatClaimAllRowLabel(),
                 RpgUiLocalization.Get(claimCaptionKey),
                 anyReady,
-                HandleClaimBountiesClicked);
+                HandleClaimBountiesClicked,
+                out Text claimRowLabel);
             _supplyActionCaptionKeys.Add(_claimBountiesButton.GetComponentInChildren<Text>(true), claimCaptionKey);
+            _rowBindings.Add(new MerchantRowBinding(
+                MerchantRowKind.ClaimAll,
+                claimRowLabel,
+                null,
+                null,
+                0,
+                0,
+                0));
         }
 
         private void ClearFeedback()
@@ -538,7 +628,8 @@ namespace Rpg.Runtime
             string label,
             string buttonLabel,
             bool interactable,
-            Action onClick)
+            Action onClick,
+            out Text rowLabel)
         {
             var rowGo = new GameObject(name, typeof(RectTransform), typeof(Image));
             rowGo.transform.SetParent(_rowContainer, false);
@@ -576,6 +667,7 @@ namespace Rpg.Runtime
                 onClick,
                 btnFontSize);
 
+            rowLabel = text;
             _spawnedRows.Add(rowGo);
             return btn;
         }
@@ -584,6 +676,7 @@ namespace Rpg.Runtime
         {
             _buyButtons.Clear();
             _supplyActionCaptionKeys.Clear();
+            _rowBindings.Clear();
             _claimBountiesButton = null;
             for (int i = 0; i < _spawnedRows.Count; i++)
             {
@@ -766,6 +859,42 @@ namespace Rpg.Runtime
                 interactable ? new Color(0.98f, 0.90f, 0.56f, 1f) : new Color(0.58f, 0.60f, 0.64f, 1f));
             txt.text = label;
             return btn;
+        }
+
+        private enum MerchantRowKind : byte
+        {
+            Supply = 0,
+            Bounty = 1,
+            ClaimAll = 2
+        }
+
+        private readonly struct MerchantRowBinding
+        {
+            public MerchantRowBinding(
+                MerchantRowKind kind,
+                Text labelText,
+                string title,
+                string detail,
+                int primaryValue,
+                int secondaryValue,
+                int tertiaryValue)
+            {
+                Kind = kind;
+                LabelText = labelText;
+                Title = title;
+                Detail = detail;
+                PrimaryValue = primaryValue;
+                SecondaryValue = secondaryValue;
+                TertiaryValue = tertiaryValue;
+            }
+
+            public MerchantRowKind Kind { get; }
+            public Text LabelText { get; }
+            public string Title { get; }
+            public string Detail { get; }
+            public int PrimaryValue { get; }
+            public int SecondaryValue { get; }
+            public int TertiaryValue { get; }
         }
     }
 }

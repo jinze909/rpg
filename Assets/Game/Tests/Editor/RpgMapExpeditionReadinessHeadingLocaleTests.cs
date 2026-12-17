@@ -223,5 +223,80 @@ namespace Rpg.Tests.Editor
                 Object.DestroyImmediate(root);
             }
         }
+
+        [Test]
+        public void ReadinessGradeBannerFollowsLiveLocaleWithoutRebuildingRowsOrClipping()
+        {
+            string previousLanguage = RpgUiLocalization.Language;
+            var root = new GameObject("MapExpeditionReadinessGradeBannerLocaleRoot");
+            try
+            {
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                using (var boot = new RpgMapSceneBootstrapper(
+                    initialMapId: RpgWorldMapId.EchoWell,
+                    overrideTileSlices: new Sprite[] { null }))
+                using (var panel = new RpgMapExpeditionReadinessHudPanel(root.transform, boot))
+                {
+                    boot.Driver.Facade.BountyAndSupply.AddSaltSilver(300);
+                    Assert.IsTrue(panel.Show(4f));
+                    panel.ApplyLayoutForViewportAspect(320f / 568f);
+                    Canvas.ForceUpdateCanvases();
+
+                    var modal = root.transform.Find("MapExpeditionReadinessHudPanel/ReadinessModalBox");
+                    var bannerText = modal.Find("GradeBannerBox/GradeBannerLabel").GetComponent<Text>();
+                    var rows = modal.Find("ReadinessRows");
+                    Transform firstRow = rows.GetChild(0);
+
+                    Assert.AreEqual(panel.LastReport.ChecklistSummaryZh, panel.GradeBannerText);
+                    StringAssert.StartsWith("【整备评估】", panel.GradeBannerText);
+                    Assert.AreEqual(38, bannerText.fontSize);
+                    Assert.LessOrEqual(bannerText.preferredHeight, bannerText.rectTransform.rect.height + 1f, bannerText.text);
+
+                    RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                    Canvas.ForceUpdateCanvases();
+                    Assert.AreSame(firstRow, rows.GetChild(0));
+                    StringAssert.StartsWith("[Readiness check]", panel.GradeBannerText);
+                    StringAssert.Contains("score " + panel.LastReport.Score + "/100", panel.GradeBannerText);
+                    StringAssert.Contains("Suggested purchases:", panel.GradeBannerText);
+                    Assert.AreEqual(32, bannerText.fontSize);
+                    Assert.LessOrEqual(bannerText.preferredHeight, bannerText.rectTransform.rect.height + 1f, bannerText.text);
+
+                    foreach (float aspect in new[] { 320f / 800f, 16f / 9f })
+                    {
+                        panel.ApplyLayoutForViewportAspect(aspect);
+                        Canvas.ForceUpdateCanvases();
+                        StringAssert.StartsWith("[Readiness check]", panel.GradeBannerText);
+                        Assert.LessOrEqual(bannerText.preferredHeight, bannerText.rectTransform.rect.height + 1f,
+                            "GradeBannerLabel clips vertically in en at aspect " + aspect);
+
+                        RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                        Canvas.ForceUpdateCanvases();
+                        Assert.AreEqual(panel.LastReport.ChecklistSummaryZh, panel.GradeBannerText);
+                        Assert.LessOrEqual(bannerText.preferredHeight, bannerText.rectTransform.rect.height + 1f,
+                            "GradeBannerLabel clips vertically in zh at aspect " + aspect);
+
+                        RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                    }
+
+                    // After purchasing recommended supplies, ready/all-stocked banner also localizes live.
+                    Assert.IsTrue(panel.TryClickBuyRecommended());
+                    Canvas.ForceUpdateCanvases();
+                    Transform postBuyRow = rows.GetChild(0);
+                    StringAssert.StartsWith("[Readiness check]", panel.GradeBannerText);
+                    StringAssert.DoesNotContain("Suggested purchases:", panel.GradeBannerText);
+                    Assert.LessOrEqual(bannerText.preferredHeight, bannerText.rectTransform.rect.height + 1f, bannerText.text);
+
+                    RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                    Canvas.ForceUpdateCanvases();
+                    Assert.AreSame(postBuyRow, rows.GetChild(0));
+                    Assert.AreEqual(panel.LastReport.ChecklistSummaryZh, panel.GradeBannerText);
+                }
+            }
+            finally
+            {
+                RpgUiLocalization.SetLanguage(previousLanguage);
+                Object.DestroyImmediate(root);
+            }
+        }
     }
 }

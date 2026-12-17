@@ -46,6 +46,8 @@ namespace Rpg.Runtime
         private float _elapsed;
         private float _holdDuration;
         private bool _isShowing;
+        private bool _hasCustomLabel;
+        private bool _localeSubscribed;
 
         public static RpgSaveSealToastDirector Instance => _instance;
         public Canvas ToastCanvas => _canvas;
@@ -110,6 +112,7 @@ namespace Rpg.Runtime
 
         public void EnsureVisualsBuilt()
         {
+            SubscribeLocalization();
             if (_canvasRoot != null)
             {
                 return;
@@ -181,7 +184,8 @@ namespace Rpg.Runtime
             EnsureVisualsBuilt();
             _currentKind = kind;
             ResolveSealStyle(kind, out string defaultLabel, out Color accentColor);
-            _currentLabel = string.IsNullOrWhiteSpace(customLabel) ? defaultLabel : customLabel.Trim();
+            _hasCustomLabel = !string.IsNullOrWhiteSpace(customLabel);
+            _currentLabel = _hasCustomLabel ? customLabel.Trim() : defaultLabel;
             _currentAccent = accentColor;
             _holdDuration = Mathf.Clamp(RpgPresentationMath.SanitizeFinite(holdSeconds, 1.6f), 0.2f, 6.0f);
             _elapsed = 0f;
@@ -204,6 +208,7 @@ namespace Rpg.Runtime
             _isShowing = false;
             _elapsed = 0f;
             _currentLabel = string.Empty;
+            _hasCustomLabel = false;
             if (_canvasRoot != null && _canvasRoot.activeSelf)
             {
                 _canvasRoot.SetActive(false);
@@ -300,9 +305,11 @@ namespace Rpg.Runtime
 
         public void CleanupVisuals()
         {
+            UnsubscribeLocalization();
             _isShowing = false;
             _elapsed = 0f;
             _currentLabel = string.Empty;
+            _hasCustomLabel = false;
 
             if (_canvasRoot != null)
             {
@@ -327,6 +334,49 @@ namespace Rpg.Runtime
             {
                 RpgPresentationMath.DestroySafe(_trimTexture);
                 _trimTexture = null;
+            }
+        }
+
+        private void SubscribeLocalization()
+        {
+            if (_localeSubscribed)
+            {
+                return;
+            }
+
+            RpgUiLocalization.Changed += HandleLocaleChanged;
+            _localeSubscribed = true;
+        }
+
+        private void UnsubscribeLocalization()
+        {
+            if (!_localeSubscribed)
+            {
+                return;
+            }
+
+            RpgUiLocalization.Changed -= HandleLocaleChanged;
+            _localeSubscribed = false;
+        }
+
+        private void HandleLocaleChanged()
+        {
+            if (_labelText == null)
+            {
+                return;
+            }
+
+            _labelText.font = RpgUiLocalization.ResolveUiTextFont();
+            if (!_isShowing)
+            {
+                return;
+            }
+
+            if (!_hasCustomLabel)
+            {
+                ResolveSealStyle(_currentKind, out string defaultLabel, out _);
+                _currentLabel = defaultLabel;
+                _labelText.text = _currentLabel;
             }
         }
 

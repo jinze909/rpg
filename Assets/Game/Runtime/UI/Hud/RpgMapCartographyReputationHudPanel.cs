@@ -14,9 +14,8 @@ namespace Rpg.Runtime
     /// </summary>
     public sealed class RpgMapCartographyReputationHudPanel : IDisposable
     {
-        // Authored district and milestone records retain their Chinese copy.
-        // The heading current-region badge, standing banner, summary banner, and region selector follow the active UI language.
-        private static string Copy(string key) => RpgUiLocalization.Get(key, RpgUiLocalization.Chinese);
+        // Authored district and milestone titles retain their saved copy.
+        // The heading current-region badge, standing banner, summary banner, region selector, and district/milestone rows follow the active UI language.
 
         private const float NarrowPortraitAspect = 0.60f;
         private const float NarrowPortraitReferenceWidth = 960f;
@@ -45,6 +44,35 @@ namespace Rpg.Runtime
         private readonly List<RectTransform> _tabRects = new List<RectTransform>();
         private readonly List<Text> _tabLabels = new List<Text>();
         private readonly List<GameObject> _spawnedRows = new List<GameObject>();
+        private readonly List<RowBinding> _rowBindings = new List<RowBinding>();
+
+        private readonly struct RowBinding
+        {
+            public readonly Text Label;
+            public readonly bool IsDistrict;
+            public readonly bool Flag;
+            public readonly string TitleZh;
+            public readonly int ValueA;
+            public readonly int ValueB;
+            public readonly int CoveragePercent;
+
+            public static RowBinding ForDistrict(Text label, bool isHere, string displayNameZh, int width, int height, int coveragePercent)
+                => new RowBinding(label, true, isHere, displayNameZh, width, height, coveragePercent);
+
+            public static RowBinding ForMilestone(Text label, bool claimed, string titleZh, int saltSilverReward)
+                => new RowBinding(label, false, claimed, titleZh, saltSilverReward, 0, -1);
+
+            private RowBinding(Text label, bool isDistrict, bool flag, string titleZh, int valueA, int valueB, int coveragePercent)
+            {
+                Label = label;
+                IsDistrict = isDistrict;
+                Flag = flag;
+                TitleZh = titleZh;
+                ValueA = valueA;
+                ValueB = valueB;
+                CoveragePercent = coveragePercent;
+            }
+        }
         private RpgWorldMapId _selectedMapId;
         private string _displayedMapNameZh = string.Empty;
         private bool _displayedIsCurrentMap;
@@ -422,14 +450,12 @@ namespace Rpg.Runtime
             {
                 RpgMapDistrictDef d = districts[i];
                 bool isHere = isCurrentMap && string.Equals(d.Id, activeDistrictId, StringComparison.Ordinal);
-                string tag = Copy(isHere ? "map.reputation.panel.district_here" : "map.reputation.panel.district");
-                string coverageSegment = isCurrentMap
-                    ? string.Format(Copy("map.reputation.panel.district_coverage"),
-                        Mathf.RoundToInt(facade.DistrictTracker.ComputeDistrictChunkCoverageRatio(d.Id) * 100f))
-                    : string.Empty;
-                string line = tag + string.Format(Copy("map.reputation.panel.district_row"),
-                    d.DisplayNameZh, d.BoundsTiles.width, d.BoundsTiles.height) + coverageSegment;
-                SpawnInfoRow(
+                int coveragePercent = isCurrentMap
+                    ? Mathf.RoundToInt(facade.DistrictTracker.ComputeDistrictChunkCoverageRatio(d.Id) * 100f)
+                    : -1;
+                string line = FormatRowText(RowBinding.ForDistrict(
+                    null, isHere, d.DisplayNameZh, d.BoundsTiles.width, d.BoundsTiles.height, coveragePercent));
+                Text labelText = SpawnInfoRow(
                     "DistrictRow_" + d.Id,
                     rowIndex++,
                     rowHeight,
@@ -437,17 +463,17 @@ namespace Rpg.Runtime
                     rowFontSize,
                     line,
                     isHere ? new Color(0.18f, 0.28f, 0.22f, 0.92f) : new Color(0.12f, 0.14f, 0.19f, 0.88f));
+                _rowBindings.Add(RowBinding.ForDistrict(
+                    labelText, isHere, d.DisplayNameZh, d.BoundsTiles.width, d.BoundsTiles.height, coveragePercent));
             }
 
             for (int i = 0; i < milestones.Length; i++)
             {
                 RpgMapCartographyMilestone m = milestones[i];
                 bool claimed = read(m.MakinomKey) == 1;
-                string line = string.Format(Copy(claimed
-                        ? "map.reputation.panel.milestone_row_claimed"
-                        : "map.reputation.panel.milestone_row_open"),
-                    m.TitleZh, m.SaltSilverReward);
-                SpawnInfoRow(
+                string line = FormatRowText(RowBinding.ForMilestone(
+                    null, claimed, m.TitleZh, m.SaltSilverReward));
+                Text labelText = SpawnInfoRow(
                     "MilestoneRow_" + m.ThresholdPercent,
                     rowIndex++,
                     rowHeight,
@@ -455,6 +481,7 @@ namespace Rpg.Runtime
                     rowFontSize,
                     line,
                     claimed ? new Color(0.18f, 0.22f, 0.16f, 0.90f) : new Color(0.14f, 0.13f, 0.18f, 0.86f));
+                _rowBindings.Add(RowBinding.ForMilestone(labelText, claimed, m.TitleZh, m.SaltSilverReward));
             }
         }
 
@@ -540,7 +567,7 @@ namespace Rpg.Runtime
             });
             Text highestLabel = CreateText(highestGo.transform, "Label",
                 Vector2.zero, Vector2.one, _font, 16, TextAnchor.MiddleCenter, Color.white);
-            highestLabel.text = Copy("map.reputation.panel.highest_tab");
+            highestLabel.text = RpgUiLocalization.Get("map.reputation.panel.highest_tab");
             highestLabel.raycastTarget = false;
             _tabRects.Add(highestRect);
             _tabLabels.Add(highestLabel);
@@ -560,6 +587,40 @@ namespace Rpg.Runtime
             RefreshHeadingCaption();
             RefreshReputationCaption();
             RefreshSummaryCaption();
+            RefreshRowCaptions();
+        }
+
+        private void RefreshRowCaptions()
+        {
+            for (int i = 0; i < _rowBindings.Count; i++)
+            {
+                RowBinding binding = _rowBindings[i];
+                if (binding.Label != null)
+                {
+                    binding.Label.text = FormatRowText(binding);
+                }
+            }
+        }
+
+        private static string FormatRowText(RowBinding binding)
+        {
+            if (binding.IsDistrict)
+            {
+                string tag = RpgUiLocalization.Get(binding.Flag
+                    ? "map.reputation.panel.district_here"
+                    : "map.reputation.panel.district");
+                string coverageSegment = binding.CoveragePercent >= 0
+                    ? string.Format(RpgUiLocalization.Get("map.reputation.panel.district_coverage"), binding.CoveragePercent)
+                    : string.Empty;
+                return tag + string.Format(RpgUiLocalization.Get("map.reputation.panel.district_row"),
+                    binding.TitleZh, binding.ValueA, binding.ValueB) + coverageSegment;
+            }
+
+            return string.Format(
+                RpgUiLocalization.Get(binding.Flag
+                    ? "map.reputation.panel.milestone_row_claimed"
+                    : "map.reputation.panel.milestone_row_open"),
+                binding.TitleZh, binding.ValueA);
         }
 
         private void RefreshHeadingCaption()
@@ -664,7 +725,7 @@ namespace Rpg.Runtime
             }
         }
 
-        private void SpawnInfoRow(
+        private Text SpawnInfoRow(
             string name,
             int index,
             float height,
@@ -692,10 +753,12 @@ namespace Rpg.Runtime
             text.text = label;
 
             _spawnedRows.Add(rowGo);
+            return text;
         }
 
         private void ClearRows()
         {
+            _rowBindings.Clear();
             for (int i = 0; i < _spawnedRows.Count; i++)
             {
                 GameObject row = _spawnedRows[i];

@@ -14,9 +14,8 @@ namespace Rpg.Runtime
     /// </summary>
     public sealed class RpgMapBestiaryHudPanel : IDisposable
     {
-        // Authored dossier text and study details still use Chinese.
-        // The filters, close action, empty results, and row study buttons use the active locale.
-        private const string ZhLocale = RpgUiLocalization.Chinese;
+        // Authored enemy names, weakness hints, and counterplay notes are authored in Chinese,
+        // while all panel chrome, row labels, coordinates, and tactics/route banners follow the active locale.
         private const float NarrowPortraitAspectThreshold = 0.60f;
         private const float NarrowPortraitReferenceWidth = 960f;
         private const float NarrowPortraitModalWidth = 916f;
@@ -55,9 +54,48 @@ namespace Rpg.Runtime
             }
         }
 
+        private readonly struct DossierRowBinding
+        {
+            public readonly Text TitleLabel;
+            public readonly Text DetailLabel;
+            public readonly RpgMapThreatTier Tier;
+            public readonly string EnemyNameZh;
+            public readonly string WeaknessHintZh;
+            public readonly string SupplyName;
+            public readonly int OwnedSupply;
+            public readonly bool HasTile;
+            public readonly int TileX;
+            public readonly int TileY;
+
+            public DossierRowBinding(
+                Text titleLabel,
+                Text detailLabel,
+                RpgMapThreatTier tier,
+                string enemyNameZh,
+                string weaknessHintZh,
+                string supplyName,
+                int ownedSupply,
+                bool hasTile,
+                int tileX,
+                int tileY)
+            {
+                TitleLabel = titleLabel;
+                DetailLabel = detailLabel;
+                Tier = tier;
+                EnemyNameZh = enemyNameZh;
+                WeaknessHintZh = weaknessHintZh;
+                SupplyName = supplyName;
+                OwnedSupply = ownedSupply;
+                HasTile = hasTile;
+                TileX = tileX;
+                TileY = tileY;
+            }
+        }
+
         private readonly List<GameObject> _spawnedRows = new List<GameObject>();
         private readonly Dictionary<string, Button> _studyButtons = new Dictionary<string, Button>(StringComparer.Ordinal);
         private readonly List<StudyButtonBinding> _studyButtonBindings = new List<StudyButtonBinding>();
+        private readonly List<DossierRowBinding> _dossierRowBindings = new List<DossierRowBinding>();
         private bool _unstudiedOnly;
         private RpgMapThreatTier? _tierFilter;
         private RpgMapCodexSummary _lastCodexSummary;
@@ -69,6 +107,8 @@ namespace Rpg.Runtime
         private DetailBannerKind _detailBannerKind;
         private int _lastBatchStudiedCount;
         private int _lastBatchSilverAwarded;
+        private string _lastTacticsCounterplayNoteZh = string.Empty;
+        private string _lastTacticsRouteSummaryZh = string.Empty;
         private RpgWorldMapId? _displayedMapId;
         private string _displayedMapNameZh = string.Empty;
         private ulong _displayedRestoreRevision;
@@ -157,14 +197,14 @@ namespace Rpg.Runtime
 
             _filterButton = CreateActionButton(modal.transform, "ToggleUnstudiedFilterButton",
                 new Vector2(0.04f, 0.025f), new Vector2(0.32f, 0.105f),
-                RpgUiLocalization.Get("map.bestiary.filter.all", ZhLocale), _font, true, () => TrySetUnstudiedOnly(!_unstudiedOnly));
+                RpgUiLocalization.Get("map.bestiary.filter.all"), _font, true, () => TrySetUnstudiedOnly(!_unstudiedOnly));
             _tierButton = CreateActionButton(modal.transform, "CycleDossierTierButton",
                 new Vector2(0.35f, 0.025f), new Vector2(0.64f, 0.105f),
-                string.Format(RpgUiLocalization.Get("map.bestiary.tier.button", ZhLocale),
-                    RpgUiLocalization.Get("map.bestiary.tier.all", ZhLocale)), _font, true, () => TrySetTierFilter(NextTier(_tierFilter)));
+                string.Format(RpgUiLocalization.Get("map.bestiary.tier.button"),
+                    RpgUiLocalization.Get("map.bestiary.tier.all")), _font, true, () => TrySetTierFilter(NextTier(_tierFilter)));
             _closeButton = CreateActionButton(modal.transform, "CloseBestiaryButton",
                 new Vector2(0.67f, 0.025f), new Vector2(0.96f, 0.105f),
-                RpgUiLocalization.Get("map.bestiary.close", ZhLocale), _font, true, () => Hide());
+                RpgUiLocalization.Get("map.bestiary.close"), _font, true, () => Hide());
 
             _visible = false;
             _rootObject.SetActive(false);
@@ -411,12 +451,15 @@ namespace Rpg.Runtime
                 int ownedSupply = facade.BountyAndSupply.GetOwnedSupplyCount(d.Profile.RecommendedSupplyId);
 
                 // Separate identical threat profiles by their actual map site, without changing study keys or rewards.
-                string site = RpgWorldLandmarkCatalog.TryGetMarker(layout.Spec.MapId, d.MarkerId, out RpgMapLandmarkMarker marker)
-                    ? string.Format(RpgUiLocalization.Get("map.bestiary.row.site", ZhLocale), marker.Tile.x, marker.Tile.y)
-                    : string.Empty;
-                string title = "[" + GetTierLabelZh(d.Profile.Tier) + "] " + d.Profile.EnemyNameZh;
-                string detail = string.Format(RpgUiLocalization.Get("map.bestiary.row.detail", ZhLocale),
-                    d.Profile.WeaknessHintZh, supplyName, ownedSupply, site);
+                bool hasMarker = RpgWorldLandmarkCatalog.TryGetMarker(layout.Spec.MapId, d.MarkerId, out RpgMapLandmarkMarker marker);
+                string title = FormatRowTitle(d.Profile.Tier, d.Profile.EnemyNameZh);
+                string detail = FormatRowDetail(
+                    d.Profile.WeaknessHintZh,
+                    supplyName,
+                    ownedSupply,
+                    hasMarker,
+                    hasMarker ? marker.Tile.x : 0,
+                    hasMarker ? marker.Tile.y : 0);
                 string btnLabel = FormatStudyButtonLabel(d.IsStudied, d.Profile.CodexStudySilverBonus);
 
                 string capturedMarkerId = d.MarkerId;
@@ -429,13 +472,26 @@ namespace Rpg.Runtime
                     detail,
                     btnLabel,
                     !d.IsStudied,
-                    () => HandleStudyClicked(capturedMarkerId));
+                    () => HandleStudyClicked(capturedMarkerId),
+                    out Text titleText,
+                    out Text detailText);
 
                 _studyButtons[d.MarkerId] = btn;
                 _studyButtonBindings.Add(new StudyButtonBinding(
                     btn.GetComponentInChildren<Text>(true),
                     d.IsStudied,
                     d.Profile.CodexStudySilverBonus));
+                _dossierRowBindings.Add(new DossierRowBinding(
+                    titleText,
+                    detailText,
+                    d.Profile.Tier,
+                    d.Profile.EnemyNameZh,
+                    d.Profile.WeaknessHintZh,
+                    supplyName,
+                    ownedSupply,
+                    hasMarker,
+                    hasMarker ? marker.Tile.x : 0,
+                    hasMarker ? marker.Tile.y : 0));
             }
         }
 
@@ -467,7 +523,76 @@ namespace Rpg.Runtime
                     binding.Label.text = FormatStudyButtonLabel(binding.IsStudied, binding.StudySilverBonus);
                 }
             }
+            RefreshLocalizedRows();
             RefreshDetailBanner();
+        }
+
+        private void RefreshLocalizedRows()
+        {
+            for (int i = 0; i < _dossierRowBindings.Count; i++)
+            {
+                DossierRowBinding binding = _dossierRowBindings[i];
+                if (binding.TitleLabel != null)
+                {
+                    binding.TitleLabel.text = FormatRowTitle(binding.Tier, binding.EnemyNameZh);
+                }
+
+                if (binding.DetailLabel != null)
+                {
+                    binding.DetailLabel.text = FormatRowDetail(
+                        binding.WeaknessHintZh,
+                        binding.SupplyName,
+                        binding.OwnedSupply,
+                        binding.HasTile,
+                        binding.TileX,
+                        binding.TileY);
+                }
+            }
+        }
+
+        private static string FormatRowTitle(RpgMapThreatTier tier, string enemyNameZh)
+        {
+            return "[" + RpgUiLocalization.Get(GetTierKey(tier)) + "] " + enemyNameZh;
+        }
+
+        private string FormatRowDetail(
+            string weaknessHintZh,
+            string supplyName,
+            int ownedSupply,
+            bool hasTile,
+            int tileX,
+            int tileY)
+        {
+            string site = hasTile
+                ? string.Format(RpgUiLocalization.Get("map.bestiary.row.site"), tileX, tileY)
+                : string.Empty;
+            string detail = string.Format(RpgUiLocalization.Get("map.bestiary.row.detail"),
+                weaknessHintZh, supplyName, ownedSupply, site);
+            return FormatRowDetailText(detail, _isNarrowPortraitLayout);
+        }
+
+        private static string FormatRowDetailText(string detail, bool isNarrowPortraitLayout)
+        {
+            if (isNarrowPortraitLayout || string.IsNullOrEmpty(detail))
+            {
+                return detail;
+            }
+
+            // Keep the supply count and map coordinates on one line below
+            // the weakness. Portrait already wraps into its taller row.
+            int fullwidthDivider = detail.IndexOf('｜');
+            if (fullwidthDivider > 0)
+            {
+                return detail.Substring(0, fullwidthDivider) + "\n" + detail.Substring(fullwidthDivider + 1);
+            }
+
+            int asciiDivider = detail.IndexOf(" | ", StringComparison.Ordinal);
+            if (asciiDivider > 0)
+            {
+                return detail.Substring(0, asciiDivider) + "\n" + detail.Substring(asciiDivider + 3);
+            }
+
+            return detail;
         }
 
         private void RefreshDetailBanner()
@@ -483,6 +608,14 @@ namespace Rpg.Runtime
             else if (_detailBannerKind == DetailBannerKind.Stale)
             {
                 _detailText.text = RpgUiLocalization.Get("map.bestiary.stale");
+            }
+            else if (_detailBannerKind == DetailBannerKind.Tactics)
+            {
+                string routeSummary = string.IsNullOrEmpty(_lastTacticsRouteSummaryZh)
+                    ? string.Empty
+                    : string.Format(RpgUiLocalization.Get("map.bestiary.route"), _lastTacticsRouteSummaryZh);
+                _detailText.text = string.Format(RpgUiLocalization.Get("map.bestiary.tactics"),
+                    _lastTacticsCounterplayNoteZh, routeSummary);
             }
         }
 
@@ -521,17 +654,18 @@ namespace Rpg.Runtime
 
             if (facade.ThreatCodex.TryRecordDangerZoneStudied(mapId, markerId, out RpgMapDangerZoneDossier studied))
             {
-                string routeSummary = string.Empty;
+                string routeSummaryZh = string.Empty;
                 if (RpgWorldLandmarkCatalog.TryGetMarker(mapId, markerId, out RpgMapLandmarkMarker marker))
                 {
                     RpgMapRoutePlan plan = RpgMapCampHavenService.PlanRouteFromCurrentPosition(
                         _bootstrapper, marker.Tile);
-                    routeSummary = string.Format(RpgUiLocalization.Get("map.bestiary.route", ZhLocale), plan.SummaryZh);
+                    routeSummaryZh = plan.SummaryZh ?? string.Empty;
                 }
 
                 _detailBannerKind = DetailBannerKind.Tactics;
-                _detailText.text = string.Format(RpgUiLocalization.Get("map.bestiary.tactics", ZhLocale),
-                    studied.Profile.CounterplayNoteZh, routeSummary);
+                _lastTacticsCounterplayNoteZh = studied.Profile.CounterplayNoteZh ?? string.Empty;
+                _lastTacticsRouteSummaryZh = routeSummaryZh;
+                RefreshDetailBanner();
                 _bootstrapper.StatusHud.SyncFromDriver(_bootstrapper.Driver);
                 Refresh();
             }
@@ -547,9 +681,6 @@ namespace Rpg.Runtime
                 default: return null;
             }
         }
-
-        private static string GetTierLabelZh(RpgMapThreatTier tier) =>
-            RpgUiLocalization.Get(GetTierKey(tier), ZhLocale);
 
         private static string GetTierKey(RpgMapThreatTier tier)
         {
@@ -571,7 +702,9 @@ namespace Rpg.Runtime
             string detail,
             string buttonLabel,
             bool interactable,
-            Action onClick)
+            Action onClick,
+            out Text titleText,
+            out Text detailText)
         {
             var rowGo = new GameObject(name, typeof(RectTransform), typeof(Image));
             rowGo.transform.SetParent(_rowContainer, false);
@@ -592,7 +725,7 @@ namespace Rpg.Runtime
             int titleFontSize = _isNarrowPortraitLayout ? 36 : 18;
             int detailFontSize = _isNarrowPortraitLayout ? 28 : 16;
 
-            Text titleText = CreateText(
+            titleText = CreateText(
                 rowGo.transform,
                 "Title",
                 titleAnchorMin, titleAnchorMax,
@@ -601,18 +734,13 @@ namespace Rpg.Runtime
             titleText.fontStyle = FontStyle.Bold;
             titleText.text = title;
 
-            Text detailText = CreateText(
+            detailText = CreateText(
                 rowGo.transform,
                 "Detail",
                 detailAnchorMin, detailAnchorMax,
                 _font, detailFontSize, TextAnchor.MiddleLeft,
                 RpgUiTheme.CardInkColor);
-            // Keep the supply count and map coordinates on one line below
-            // the weakness. Portrait already wraps into its taller row.
-            int divider = detail.IndexOf('｜');
-            detailText.text = !_isNarrowPortraitLayout && divider > 0
-                ? detail.Substring(0, divider) + "\n" + detail.Substring(divider + 1)
-                : detail;
+            detailText.text = detail;
 
             Vector2 btnAnchorMin = _isNarrowPortraitLayout ? new Vector2(0.75f, 0.1f) : new Vector2(0.80f, 0.10f);
             Vector2 btnAnchorMax = _isNarrowPortraitLayout ? new Vector2(0.975f, 0.90f) : new Vector2(0.98f, 0.90f);
@@ -671,6 +799,7 @@ namespace Rpg.Runtime
         {
             _studyButtons.Clear();
             _studyButtonBindings.Clear();
+            _dossierRowBindings.Clear();
             for (int i = 0; i < _spawnedRows.Count; i++)
             {
                 GameObject row = _spawnedRows[i];

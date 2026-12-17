@@ -47,7 +47,11 @@ namespace Rpg.Tests.Editor
                 }
                 Assert.That(locked, Is.Not.Null);
                 Text Caption(Button button) => button.GetComponentInChildren<Text>(true);
-                var authoredName = targetRow.Find("Label").GetComponent<Text>().text;
+                var targetLabel = targetRow.Find("Label").GetComponent<Text>();
+                var targetDetails = targetRow.Find("RouteDetails").GetComponent<Text>();
+                StringAssert.StartsWith("[已点亮] ", targetLabel.text);
+                StringAssert.Contains("坐标 ", targetDetails.text);
+                string authoredTitle = targetLabel.text.Substring("[已点亮] ".Length);
                 var start = host.CurrentTile;
                 int unlocked = panel.UnlockedBeaconCount;
                 events.SetSelectedGameObject(warp.gameObject);
@@ -61,7 +65,9 @@ namespace Rpg.Tests.Editor
                 Assert.That(Caption(locked).text, Is.EqualTo("Locked"));
                 Assert.That(events.currentSelectedGameObject, Is.SameAs(warp.gameObject));
                 Assert.That(rows.Find("BeaconRow_" + marker), Is.SameAs(targetRow));
-                Assert.That(targetRow.Find("Label").GetComponent<Text>().text, Is.EqualTo(authoredName));
+                Assert.That(targetLabel.text, Is.EqualTo("[Lit] " + authoredTitle));
+                StringAssert.Contains("Tile ", targetDetails.text);
+                StringAssert.Contains("tiles straight", targetDetails.text);
                 Assert.That(host.CurrentTile, Is.EqualTo(start));
                 Assert.That(panel.UnlockedBeaconCount, Is.EqualTo(unlocked));
                 AssertAllCaptionGlyphsFit(warp, close, locked);
@@ -805,8 +811,9 @@ namespace Rpg.Tests.Editor
                         "MapFastTravelBeaconHudPanel/BeaconWarpModalBox/BeaconRows/BeaconRow_rsh.salt-market");
                     var name = saltMarketRow.Find("Label").GetComponent<UnityEngine.UI.Text>();
                     var details = saltMarketRow.Find("RouteDetails").GetComponent<UnityEngine.UI.Text>();
-                    Assert.That(name.text, Does.StartWith("[未探索]").And.Not.Contain("坐标"));
-                    Assert.That(details.text, Does.Contain("1700,1260").And.Contain("直线"));
+                    bool isChinese = RpgUiLocalization.Language == RpgUiLocalization.Chinese;
+                    Assert.That(name.text, Does.StartWith(isChinese ? "[未探索]" : "[Unexplored]").And.Not.Contain(isChinese ? "坐标" : "Tile "));
+                    Assert.That(details.text, Does.Contain("1700,1260").And.Contain(isChinese ? "直线" : "tiles straight"));
                     Assert.That(name.fontSize, Is.GreaterThan(details.fontSize));
                     Assert.That(name.rectTransform.anchorMin.y, Is.GreaterThan(details.rectTransform.anchorMax.y));
                     Assert.That(details.rectTransform.anchorMax.x,

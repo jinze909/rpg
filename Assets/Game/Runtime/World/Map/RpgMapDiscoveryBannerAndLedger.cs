@@ -177,16 +177,28 @@ namespace Rpg.Runtime
 
         private readonly struct BannerEntry
         {
-            public BannerEntry(string headline, string subtitle, float durationSeconds)
+            public BannerEntry(
+                string headline,
+                string subtitle,
+                float durationSeconds,
+                Func<string> headlineResolver = null,
+                Func<string> subtitleResolver = null)
             {
                 Headline = headline;
                 Subtitle = subtitle;
                 DurationSeconds = durationSeconds;
+                HeadlineResolver = headlineResolver;
+                SubtitleResolver = subtitleResolver;
             }
 
             public string Headline { get; }
             public string Subtitle { get; }
             public float DurationSeconds { get; }
+            public Func<string> HeadlineResolver { get; }
+            public Func<string> SubtitleResolver { get; }
+
+            public string ResolveHeadline() => HeadlineResolver != null ? HeadlineResolver() : Headline;
+            public string ResolveSubtitle() => SubtitleResolver != null ? SubtitleResolver() : Subtitle;
         }
 
         private readonly GameObject rootObject;
@@ -194,8 +206,11 @@ namespace Rpg.Runtime
         private readonly Text headlineText;
         private readonly Text subtitleText;
         private readonly Queue<BannerEntry> queue = new Queue<BannerEntry>();
+        private BannerEntry currentEntry;
+        private bool hasCurrentEntry;
         private float remainingSeconds;
         private bool showing;
+        private bool localeSubscribed;
         private bool disposed;
 
         public GameObject RootObject => rootObject;
@@ -252,6 +267,9 @@ namespace Rpg.Runtime
                 subtitleText.color = new Color(0.86f, 0.90f, 0.95f, 1f);
 
                 bannerPanel.SetActive(false);
+
+                RpgUiLocalization.Changed += HandleLocaleChanged;
+                localeSubscribed = true;
             }
             catch
             {
@@ -262,26 +280,38 @@ namespace Rpg.Runtime
 
         public bool EnqueueLandmarkDiscovered(RpgMapLandmarkMarker marker)
         {
-            string sub = marker.SupportsFastTravel
-                ? "已解锁快速传送灯标 · 坐标 (" + marker.Tile.x + "," + marker.Tile.y + ")"
-                : "已标记至大地图 · 坐标 (" + marker.Tile.x + "," + marker.Tile.y + ")";
-            return Enqueue("发现新地标 · " + marker.TitleZh, sub, DefaultDisplaySeconds);
+            return EnqueueEntry(new BannerEntry(
+                FormatLandmarkHeadline(marker),
+                FormatLandmarkSubtitle(marker),
+                DefaultDisplaySeconds,
+                () => FormatLandmarkHeadline(marker),
+                () => FormatLandmarkSubtitle(marker)));
         }
 
         public bool EnqueueQuestCompleted(RpgLandmarkQuestRewardResult result)
         {
-            return Enqueue("地标任务完成 · " + result.TitleZh,
-                result.RewardSummaryZh, DefaultDisplaySeconds);
+            string rewardSummary = result.RewardSummaryZh ?? string.Empty;
+            return EnqueueEntry(new BannerEntry(
+                FormatQuestHeadline(result),
+                rewardSummary,
+                DefaultDisplaySeconds,
+                () => FormatQuestHeadline(result),
+                () => rewardSummary));
         }
 
         public bool Enqueue(string headline, string subtitle, float durationSeconds = DefaultDisplaySeconds)
         {
-            if (IsDisposed || string.IsNullOrEmpty(headline) ||
-                float.IsNaN(durationSeconds) || float.IsInfinity(durationSeconds) ||
-                durationSeconds <= 0f)
+            return EnqueueEntry(new BannerEntry(headline, subtitle ?? string.Empty, durationSeconds));
+        }
+
+        private bool EnqueueEntry(BannerEntry entry)
+        {
+            string resolvedHeadline = entry.ResolveHeadline();
+            if (IsDisposed || string.IsNullOrEmpty(resolvedHeadline) ||
+                float.IsNaN(entry.DurationSeconds) || float.IsInfinity(entry.DurationSeconds) ||
+                entry.DurationSeconds <= 0f)
                 return false;
 
-            var entry = new BannerEntry(headline, subtitle ?? string.Empty, durationSeconds);
             if (!showing)
                 Present(entry);
             else
@@ -307,8 +337,58 @@ namespace Rpg.Runtime
             else
             {
                 showing = false;
+                hasCurrentEntry = false;
                 remainingSeconds = 0f;
                 bannerPanel.SetActive(false);
+            }
+        }
+
+        private static string FormatLandmarkHeadline(RpgMapLandmarkMarker marker)
+        {
+            string prefix = RpgUiLocalization.Language == RpgUiLocalization.Chinese
+                ? "发现新地标 · "
+                : "New Landmark · ";
+            return prefix + marker.TitleZh;
+        }
+
+        private static string FormatLandmarkSubtitle(RpgMapLandmarkMarker marker)
+        {
+            if (RpgUiLocalization.Language == RpgUiLocalization.Chinese)
+            {
+                return marker.SupportsFastTravel
+                    ? "已解锁快速传送灯标 · 坐标 (" + marker.Tile.x + "," + marker.Tile.y + ")"
+                    : "已标记至大地图 · 坐标 (" + marker.Tile.x + "," + marker.Tile.y + ")";
+            }
+
+            return marker.SupportsFastTravel
+                ? "Fast-Travel Beacon Unlocked · (" + marker.Tile.x + "," + marker.Tile.y + ")"
+                : "Marked on World Map · (" + marker.Tile.x + "," + marker.Tile.y + ")";
+        }
+
+        private static string FormatQuestHeadline(RpgLandmarkQuestRewardResult result)
+        {
+            string prefix = RpgUiLocalization.Language == RpgUiLocalization.Chinese
+                ? "地标任务完成 · "
+                : "Landmark Quest Complete · ";
+            return prefix + result.TitleZh;
+        }
+
+        private void HandleLocaleChanged()
+        {
+            if (IsDisposed)
+                return;
+
+            Font font = RpgUiLocalization.ResolveUiTextFontOrBuiltin();
+            if (font != null)
+            {
+                if (headlineText != null) headlineText.font = font;
+                if (subtitleText != null) subtitleText.font = font;
+            }
+
+            if (showing && hasCurrentEntry)
+            {
+                if (headlineText != null) headlineText.text = currentEntry.ResolveHeadline();
+                if (subtitleText != null) subtitleText.text = currentEntry.ResolveSubtitle();
             }
         }
 
@@ -324,10 +404,18 @@ namespace Rpg.Runtime
 
         private void Present(BannerEntry entry)
         {
+            currentEntry = entry;
+            hasCurrentEntry = true;
             showing = true;
             remainingSeconds = entry.DurationSeconds;
-            headlineText.text = entry.Headline;
-            subtitleText.text = entry.Subtitle;
+            Font font = RpgUiLocalization.ResolveUiTextFontOrBuiltin();
+            if (font != null)
+            {
+                headlineText.font = font;
+                subtitleText.font = font;
+            }
+            headlineText.text = entry.ResolveHeadline();
+            subtitleText.text = entry.ResolveSubtitle();
             bannerPanel.SetActive(true);
         }
 
@@ -335,7 +423,13 @@ namespace Rpg.Runtime
         {
             if (disposed) return;
             disposed = true;
+            if (localeSubscribed)
+            {
+                RpgUiLocalization.Changed -= HandleLocaleChanged;
+                localeSubscribed = false;
+            }
             showing = false;
+            hasCurrentEntry = false;
             queue.Clear();
             RpgPresentationMath.DestroySafe(rootObject);
         }

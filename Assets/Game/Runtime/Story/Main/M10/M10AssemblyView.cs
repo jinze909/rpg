@@ -23,6 +23,7 @@ namespace Rpg.Runtime
         private readonly Text[] choiceLabels = new Text[3];
         private readonly M10AssemblySession session;
         private readonly Func<bool> threeRecordsMatched;
+        private readonly Func<bool> matchedAtBench;
         private readonly Func<bool> carriesM02BattleReport;
         private readonly Func<bool> rc02LeverageWeakened;
         private readonly Func<bool> rc05NeedsSupplyContract;
@@ -62,7 +63,8 @@ namespace Rpg.Runtime
             Func<bool> carriesM02BattleReport,
             Func<bool> rc02LeverageWeakened,
             Func<bool> rc05NeedsSupplyContract,
-            Action onCommitRequested)
+            Action onCommitRequested,
+            Func<bool> matchedAtBench = null)
         {
             if (parent == null) throw new ArgumentNullException(nameof(parent));
             this.session = session ?? throw new ArgumentNullException(nameof(session));
@@ -76,6 +78,7 @@ namespace Rpg.Runtime
                 throw new ArgumentNullException(nameof(rc05NeedsSupplyContract));
             this.onCommitRequested = onCommitRequested ??
                 throw new ArgumentNullException(nameof(onCommitRequested));
+            this.matchedAtBench = matchedAtBench;
 
             canvasObject = RpgUiTheme.CreateScreenCanvas(parent, "M10 assembly canvas", 150).gameObject;
 
@@ -232,7 +235,8 @@ namespace Rpg.Runtime
                         : Copy("m10.assembly.one_name.body", zh);
                     // On the quay the names were already matched at Yi Lei's
                     // bench, so the hall asks for that line, not a second match.
-                    ShowChoice(0, Copy(!session.HadReconciliationDelay && threeRecordsMatched()
+                    ShowChoice(0, Copy(!session.HadReconciliationDelay &&
+                            matchedAtBench != null && matchedAtBench()
                         ? "m10.assembly.choice.hand_matched"
                         : "m10.assembly.choice.match_names", zh));
                     shouldFocus = true;

@@ -77,5 +77,97 @@ namespace Rpg.Tests.Editor
                 Object.DestroyImmediate(root);
             }
         }
+
+        [Test]
+        public void RumorAndLoreRowsLocalizeLiveWithoutRebuildingRows()
+        {
+            string previous = RpgUiLocalization.Language;
+            var root = new GameObject("FieldRumorRowsLocaleRoot");
+            try
+            {
+                var origin = RpgExpandedWorldScale.AllSpecs[0].MapId;
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+
+                using (var boot = new RpgMapSceneBootstrapper(
+                    initialMapId: origin,
+                    overrideTileSlices: new Sprite[] { null }))
+                using (var panel = new RpgMapFieldRumorAndLoreHudPanel(root.transform, boot))
+                {
+                    var npcs = RpgMapLivingWorldCatalog.GetFieldNpcs(origin);
+                    var spots = RpgMapLivingWorldCatalog.GetStorySpots(origin);
+                    Assert.GreaterOrEqual(npcs.Count, 2);
+                    Assert.GreaterOrEqual(spots.Count, 2);
+
+                    var livingWorld = boot.Driver.Facade.ActivityDirector.LivingWorld;
+                    Assert.IsTrue(livingWorld.TryTalkToNearbyNpc(
+                        new Vector2(npcs[0].Tile.x + 0.5f, npcs[0].Tile.y + 0.5f), 4f, out _, out _, out _));
+                    Assert.IsTrue(livingWorld.TryInspectNearbyStorySpot(
+                        new Vector2(spots[0].Tile.x + 0.5f, spots[0].Tile.y + 0.5f), 4f, out _, out _));
+
+                    Assert.IsTrue(panel.Show(RpgMapRumorLoreTab.FieldRumors));
+                    Transform rows = root.transform.Find("MapFieldRumorAndLoreHudPanel/RumorLoreModalBox/RumorLoreRows");
+                    Assert.IsNotNull(rows);
+
+                    Transform heardRow = rows.Find("RumorRow_" + npcs[0].Id);
+                    Transform unheardRow = rows.Find("RumorRow_" + npcs[1].Id);
+                    Assert.IsNotNull(heardRow);
+                    Assert.IsNotNull(unheardRow);
+                    Text heardTitle = heardRow.Find("Title").GetComponent<Text>();
+                    Text heardDetail = heardRow.Find("Detail").GetComponent<Text>();
+                    Text unheardTitle = unheardRow.Find("Title").GetComponent<Text>();
+                    Text unheardDetail = unheardRow.Find("Detail").GetComponent<Text>();
+
+                    StringAssert.StartsWith("已打听", heardTitle.text);
+                    StringAssert.StartsWith("未打听", unheardTitle.text);
+                    StringAssert.Contains("前往交谈获取线索", unheardDetail.text);
+
+                    RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                    Assert.That(rows.Find("RumorRow_" + npcs[0].Id), Is.SameAs(heardRow));
+                    Assert.That(rows.Find("RumorRow_" + npcs[1].Id), Is.SameAs(unheardRow));
+                    StringAssert.StartsWith("Heard", heardTitle.text);
+                    StringAssert.StartsWith("Not heard", unheardTitle.text);
+                    StringAssert.Contains("Go and talk for a lead", unheardDetail.text);
+                    if (!string.IsNullOrEmpty(npcs[0].RumorTargetMarkerId))
+                    {
+                        StringAssert.Contains("Trackable landmark: ", heardDetail.text);
+                    }
+
+                    RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                    Assert.That(rows.Find("RumorRow_" + npcs[0].Id), Is.SameAs(heardRow));
+                    StringAssert.StartsWith("已打听", heardTitle.text);
+                    StringAssert.StartsWith("未打听", unheardTitle.text);
+
+                    Assert.IsTrue(panel.TrySelectTab(RpgMapRumorLoreTab.StorySpots));
+                    Transform inspectedRow = rows.Find("LoreRow_" + spots[0].Id);
+                    Transform uninspectedRow = rows.Find("LoreRow_" + spots[1].Id);
+                    Assert.IsNotNull(inspectedRow);
+                    Assert.IsNotNull(uninspectedRow);
+                    Text inspectedTitle = inspectedRow.Find("Title").GetComponent<Text>();
+                    Text uninspectedTitle = uninspectedRow.Find("Title").GetComponent<Text>();
+                    Text uninspectedDetail = uninspectedRow.Find("Detail").GetComponent<Text>();
+
+                    StringAssert.StartsWith("已勘察", inspectedTitle.text);
+                    StringAssert.StartsWith("未勘察", uninspectedTitle.text);
+                    StringAssert.Contains("靠近后调查", uninspectedDetail.text);
+
+                    RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                    Assert.That(rows.Find("LoreRow_" + spots[0].Id), Is.SameAs(inspectedRow));
+                    Assert.That(rows.Find("LoreRow_" + spots[1].Id), Is.SameAs(uninspectedRow));
+                    StringAssert.StartsWith("Surveyed", inspectedTitle.text);
+                    StringAssert.StartsWith("Not surveyed", uninspectedTitle.text);
+                    StringAssert.Contains("Get close to investigate", uninspectedDetail.text);
+
+                    RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                    Assert.That(rows.Find("LoreRow_" + spots[0].Id), Is.SameAs(inspectedRow));
+                    StringAssert.StartsWith("已勘察", inspectedTitle.text);
+                    StringAssert.StartsWith("未勘察", uninspectedTitle.text);
+                }
+            }
+            finally
+            {
+                RpgUiLocalization.SetLanguage(previous);
+                Object.DestroyImmediate(root);
+            }
+        }
     }
 }

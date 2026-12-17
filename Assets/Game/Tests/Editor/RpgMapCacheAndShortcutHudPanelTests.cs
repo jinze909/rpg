@@ -534,5 +534,77 @@ namespace Rpg.Tests.Editor
                 UnityEngine.Object.DestroyImmediate(root);
             }
         }
+
+        [Test]
+        public void CacheAndShortcutRowsLocalizeLiveWithoutRebuildingRows()
+        {
+            var root = new GameObject("CacheShortcutRowsLocale");
+            string oldLanguage = RpgUiLocalization.Language;
+            try
+            {
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                using var boot = new RpgMapSceneBootstrapper(initialMapId: RpgWorldMapId.EchoWell,
+                    overrideTileSlices: new Sprite[] { null });
+                var panel = new RpgMapCacheAndShortcutHudPanel(root.transform, boot);
+                try
+                {
+                    panel.ApplyLayoutForViewportAspect(16f / 9f);
+                    Assert.IsTrue(panel.Show(RpgMapCacheShortcutTab.HiddenCaches));
+                    var modal = root.transform.Find("MapCacheAndShortcutHudPanel/CacheShortcutModalBox");
+                    var rows = modal.Find("CacheShortcutRows");
+                    Assert.Greater(rows.childCount, 0);
+
+                    Transform firstCacheRow = rows.GetChild(0);
+                    Text cacheLabel = firstCacheRow.Find("Label").GetComponent<Text>();
+                    string nearestCacheZh = panel.NearestIncompleteLabelZh;
+                    StringAssert.StartsWith("[未开启]", cacheLabel.text);
+                    StringAssert.Contains("盐银 +", cacheLabel.text);
+                    StringAssert.Contains("方位：", cacheLabel.text);
+
+                    RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                    Assert.AreSame(firstCacheRow, rows.GetChild(0));
+                    StringAssert.StartsWith("[Unopened]", cacheLabel.text);
+                    StringAssert.Contains("Salt-Silver +", cacheLabel.text);
+                    StringAssert.Contains("Bearing:", cacheLabel.text);
+                    Assert.AreEqual(nearestCacheZh, panel.NearestIncompleteLabelZh);
+
+                    RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                    Assert.AreSame(firstCacheRow, rows.GetChild(0));
+                    StringAssert.StartsWith("[未开启]", cacheLabel.text);
+                    StringAssert.Contains("盐银 +", cacheLabel.text);
+
+                    Assert.IsTrue(panel.TrySelectTab(RpgMapCacheShortcutTab.Shortcuts));
+                    Assert.Greater(rows.childCount, 0);
+
+                    Transform firstShortcutRow = rows.GetChild(0);
+                    Text shortcutLabel = firstShortcutRow.Find("Label").GetComponent<Text>();
+                    string nearestShortcutZh = panel.NearestIncompleteLabelZh;
+                    StringAssert.StartsWith("[未解锁]", shortcutLabel.text);
+                    StringAssert.Contains("方位：", shortcutLabel.text);
+                    StringAssert.Contains("抵达触发点按交互键打通捷径通道", shortcutLabel.text);
+
+                    RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                    Assert.AreSame(firstShortcutRow, rows.GetChild(0));
+                    StringAssert.StartsWith("[Locked]", shortcutLabel.text);
+                    StringAssert.Contains("Bearing:", shortcutLabel.text);
+                    StringAssert.Contains("Reach the trigger point and press Interact to open the shortcut", shortcutLabel.text);
+                    Assert.AreEqual(nearestShortcutZh, panel.NearestIncompleteLabelZh);
+
+                    RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                    Assert.AreSame(firstShortcutRow, rows.GetChild(0));
+                    StringAssert.StartsWith("[未解锁]", shortcutLabel.text);
+                    StringAssert.Contains("抵达触发点按交互键打通捷径通道", shortcutLabel.text);
+                }
+                finally
+                {
+                    panel.Dispose();
+                }
+            }
+            finally
+            {
+                RpgUiLocalization.SetLanguage(oldLanguage);
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
     }
 }

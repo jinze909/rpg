@@ -46,6 +46,8 @@ namespace Rpg.Runtime
         private Texture2D _starIconTexture;
 
         private readonly Queue<BannerRequest> _queue = new Queue<BannerRequest>();
+        private ObjectiveBannerKind _currentKind;
+        private bool _subscribedToLocale;
         private bool _isShowing;
         private float _elapsed;
 
@@ -195,6 +197,12 @@ namespace Rpg.Runtime
             _bodyText = CreateText("ObjectiveBodyText", _panelRect, new Vector2(44f, -11f), new Vector2(300f, 28f),
                 19, FontStyle.Bold, new Color(0.96f, 0.94f, 0.88f, 1f), font);
 
+            if (!_subscribedToLocale)
+            {
+                RpgUiLocalization.Changed += RefreshActiveBannerTag;
+                _subscribedToLocale = true;
+            }
+
             _canvasRoot.SetActive(false);
         }
 
@@ -267,6 +275,12 @@ namespace Rpg.Runtime
 
         public void CleanupVisuals()
         {
+            if (_subscribedToLocale)
+            {
+                RpgUiLocalization.Changed -= RefreshActiveBannerTag;
+                _subscribedToLocale = false;
+            }
+
             _queue.Clear();
             _isShowing = false;
 
@@ -311,8 +325,20 @@ namespace Rpg.Runtime
             }
         }
 
+        private void RefreshActiveBannerTag()
+        {
+            if (!_isShowing || _tagText == null)
+            {
+                return;
+            }
+
+            ResolveBannerStyle(_currentKind, out string tag, out _);
+            _tagText.text = tag;
+        }
+
         private void BeginRequest(BannerRequest request)
         {
+            _currentKind = request.Kind;
             ResolveBannerStyle(request.Kind, out string tag, out Color accent);
             _tagText.text = tag;
             _tagText.color = accent;

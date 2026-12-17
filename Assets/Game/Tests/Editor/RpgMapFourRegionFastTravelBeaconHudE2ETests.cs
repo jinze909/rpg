@@ -76,8 +76,9 @@ namespace Rpg.Tests.Editor
                 var name = row.Find("Label").GetComponent<UnityEngine.UI.Text>();
                 var details = row.Find("RouteDetails").GetComponent<UnityEngine.UI.Text>();
                 Assert.Greater(name.fontSize, details.fontSize, row.name);
-                StringAssert.Contains("坐标", details.text, row.name);
-                StringAssert.Contains("直线", details.text, row.name);
+                bool isChinese = RpgUiLocalization.Language == RpgUiLocalization.Chinese;
+                StringAssert.Contains(isChinese ? "坐标" : "Tile ", details.text, row.name);
+                StringAssert.Contains(isChinese ? "直线" : "tiles straight", details.text, row.name);
                 Assert.Greater(name.rectTransform.anchorMin.y, details.rectTransform.anchorMax.y, row.name);
                 AssertRendersGlyphs(name);
                 AssertRendersGlyphs(details);

@@ -63,6 +63,14 @@ namespace Rpg.Runtime
         private M14StraitArrival strait;
         private RpgStoryChoiceCardView straitCard;
         private int? straitOfferArrival;
+        private M15HomecomingArrival homecoming;
+        private RpgStoryChoiceCardView homecomingCard;
+        private int? homecomingOfferArrival;
+        private RpgStoryChoiceCardView banquetCard;
+        private int? banquetArrival;
+        private M16AfternoonArrival afternoon;
+        private RpgStoryChoiceCardView afternoonCard;
+        private int? afternoonOfferArrival;
         private bool campaignLedgerShown;
         private bool campHiddenForVoyage;
         private float layoutAspect;
@@ -97,6 +105,14 @@ namespace Rpg.Runtime
         public RpgStoryChoiceCardView ActiveStraitCard =>
             straitCard != null && !straitCard.IsDisposed ? straitCard : null;
         public M14StraitArrival ActiveStraitArrival => strait;
+        public RpgStoryChoiceCardView ActiveHomecomingCard =>
+            homecomingCard != null && !homecomingCard.IsDisposed ? homecomingCard : null;
+        public M15HomecomingArrival ActiveHomecomingArrival => homecoming;
+        public RpgStoryChoiceCardView ActiveBanquetCard =>
+            banquetCard != null && !banquetCard.IsDisposed ? banquetCard : null;
+        public RpgStoryChoiceCardView ActiveAfternoonCard =>
+            afternoonCard != null && !afternoonCard.IsDisposed ? afternoonCard : null;
+        public M16AfternoonArrival ActiveAfternoonArrival => afternoon;
         public M08NightTownCardView ActiveShipwrightFeeCard =>
             shipwrightFeeCard != null && !shipwrightFeeCard.IsDisposed ? shipwrightFeeCard : null;
         public bool IsDisposed =>
@@ -235,7 +251,10 @@ namespace Rpg.Runtime
                  resumed.ActiveHuilanFerryCard != null ||
                  resumed.ActiveBellTowerCard != null ||
                  resumed.ActiveDockEveCard != null ||
-                 resumed.ActiveStraitCard != null);
+                 resumed.ActiveStraitCard != null ||
+                 resumed.ActiveHomecomingCard != null ||
+                 resumed.ActiveBanquetCard != null ||
+                 resumed.ActiveAfternoonCard != null);
             if (!opened)
             {
                 resumed.Dispose();
@@ -416,6 +435,13 @@ namespace Rpg.Runtime
                 ReadCivilianCounts = () => strait != null ? strait.CivilianCounts : default,
                 M14YiLeiPresentWithAuthority = () => strait?.YiLeiPresentWithAuthority == true,
                 M14LuJunPresentAtPass = () => strait?.LuJunPresentAtPass == true,
+                // M15 opens only once the fleet is home at Linchao.
+                CeremonyReady = () => homecoming?.CeremonyReady == true,
+                // M16 opens once the player stays in Linchao and steps out;
+                // Shen Li and the closing line come from saved choices.
+                AtLinchaoAfternoon = () => afternoon?.AtLinchaoAfternoon == true,
+                ShenLiWillingToMeet = () => M16AfternoonArrival.ShenLiStillAround(getInt),
+                ResolveClosingTone = () => M16AfternoonArrival.ResolveClosingTone(getInt),
                 CarriesM02BattleReport = () =>
                     M02BridgeEvidenceFacts.TryRead(getInt, out M02BridgeEvidence evidence) &&
                     (evidence & M02BridgeEvidence.WarReportDraft) != 0
@@ -666,9 +692,13 @@ namespace Rpg.Runtime
             straitOfferArrival = arrival;
             try
             {
-                straitCard = new RpgStoryChoiceCardView(parent, "m14.landing.heading",
-                    "m14.landing.body", true,
-                    ("m14.landing.go", () => LandAtSquare(visit)));
+                // With Han Qiao out of office, the berth guarantee is asked of
+                // the current harbor staff before the anchor comes up.
+                straitCard = visit.NeedsActingPortGuarantee
+                    ? new RpgStoryChoiceCardView(parent, "m14.harbor_office.heading",
+                        "m14.harbor_office.body", true,
+                        ("m14.harbor_office.go", () => SecureActingPortGuarantee(visit)))
+                    : LandingCard(visit);
                 RpgInputAdapter.SetUiContext();
                 return true;
             }
@@ -677,6 +707,38 @@ namespace Rpg.Runtime
                 ReleaseStrait();
                 Debug.LogWarning("M14 landing unavailable: " + error);
                 return false;
+            }
+        }
+
+        private RpgStoryChoiceCardView LandingCard(M14StraitArrival visit) =>
+            new RpgStoryChoiceCardView(parent, "m14.landing.heading",
+                "m14.landing.body", true,
+                ("m14.landing.go", () => LandAtSquare(visit)));
+
+        private void SecureActingPortGuarantee(M14StraitArrival visit)
+        {
+            if (disposed || campaignEntry == null || campaignEntry.HasAnyActivePanel ||
+                ActiveStraitCard == null || !ReferenceEquals(strait, visit))
+                return;
+
+            straitCard.Dispose();
+            straitCard = null;
+            if (!visit.TrySecureActingPortGuarantee())
+            {
+                ReleaseStrait();
+                AdvanceCampaignEntry();
+                return;
+            }
+            try
+            {
+                straitCard = LandingCard(visit);
+                RpgInputAdapter.SetUiContext();
+            }
+            catch (Exception error)
+            {
+                ReleaseStrait();
+                Debug.LogWarning("M14 landing unavailable: " + error);
+                AdvanceCampaignEntry();
             }
         }
 
@@ -703,6 +765,212 @@ namespace Rpg.Runtime
             }
             ReleaseStrait();
             AdvanceCampaignEntry();
+        }
+
+        // After the M14 passage the fleet comes home to Linchao; only then
+        // does the anniversary at the stele open.
+        private bool BeginHomecomingIfDue()
+        {
+            if (disposed || parent == null || nightTown != null || jingwan != null ||
+                huilanArrival != null || bellTower != null || dockEve != null || strait != null ||
+                homecoming != null || campaignEntry == null || campaignEntry.HasAnyActivePanel ||
+                campaignEntry.MidgameHub.EvaluateNextRequiredStage() != ReturnMidgameStage.ReadyForActThree ||
+                campaignEntry.CommandHub.FinaleHub.EvaluateNextStage() != ReturnFinaleStage.M15FinalRollCall)
+                return false;
+
+            int arrival = getInt(M05LandingFacts.ArrivalSequenceKey);
+            if (homecomingOfferArrival == arrival || !M15HomecomingArrival.TryBegin(getInt, out var visit))
+                return false;
+
+            homecoming = visit;
+            homecomingOfferArrival = arrival;
+            try
+            {
+                homecomingCard = new RpgStoryChoiceCardView(parent, "m15.homecoming.heading",
+                    "m15.homecoming.body", true,
+                    ("m15.homecoming.go", () => ComeAshore(visit)));
+                RpgInputAdapter.SetUiContext();
+                return true;
+            }
+            catch (Exception error)
+            {
+                ReleaseHomecoming();
+                Debug.LogWarning("M15 homecoming unavailable: " + error);
+                return false;
+            }
+        }
+
+        private void ComeAshore(M15HomecomingArrival visit)
+        {
+            if (disposed || campaignEntry == null || campaignEntry.HasAnyActivePanel ||
+                ActiveHomecomingCard == null || !ReferenceEquals(homecoming, visit))
+                return;
+
+            if (!visit.TryComeAshore())
+            {
+                ReleaseHomecoming();
+                AdvanceCampaignEntry();
+                return;
+            }
+
+            homecomingCard.Dispose();
+            homecomingCard = null;
+            if (campaignEntry.TryOpenNextMainStoryStage() &&
+                campaignEntry.CommandHub.FinaleHub.ActiveM15Host?.ActiveView != null)
+            {
+                RpgInputAdapter.SetUiContext();
+                return;
+            }
+            ReleaseHomecoming();
+            AdvanceCampaignEntry();
+        }
+
+        // The evening of the roll call: at the small banquet Shen Li asks
+        // what you mean to do next. Your answer is the one fact saved here
+        // (M15FinalRollCallFacts owns it); a save without her at the table
+        // goes straight on to the epilogue.
+        private bool BeginBanquetIfDue()
+        {
+            if (disposed || parent == null || nightTown != null || jingwan != null ||
+                huilanArrival != null || bellTower != null || dockEve != null || strait != null ||
+                homecoming != null || afternoon != null || banquetCard != null ||
+                campaignEntry == null || campaignEntry.HasAnyActivePanel ||
+                campaignEntry.MidgameHub.EvaluateNextRequiredStage() != ReturnMidgameStage.ReadyForActThree ||
+                campaignEntry.CommandHub.FinaleHub.EvaluateNextStage() != ReturnFinaleStage.M16Epilogue)
+                return false;
+
+            int arrival = getInt(M05LandingFacts.ArrivalSequenceKey);
+            if (banquetArrival == arrival || !M16AfternoonArrival.BanquetDue(getInt))
+                return false;
+
+            banquetArrival = arrival;
+            try
+            {
+                banquetCard = new RpgStoryChoiceCardView(parent, "m15.banquet.heading", "m15.banquet.body",
+                    ("m15.banquet.workshop", () => AnswerShenLi(M15ShenFuturePlan.OpenWorkshopTogether)),
+                    ("m15.banquet.sail", () => AnswerShenLi(M15ShenFuturePlan.KeepSailing)),
+                    ("m15.banquet.part", () => AnswerShenLi(M15ShenFuturePlan.PartWays)));
+                RpgInputAdapter.SetUiContext();
+                return true;
+            }
+            catch (Exception error)
+            {
+                ReleaseBanquet();
+                Debug.LogWarning("M15 banquet unavailable: " + error);
+                return false;
+            }
+        }
+
+        private bool BanquetStillCurrent =>
+            banquetArrival.HasValue && getInt(M05LandingFacts.ArrivalSequenceKey) == banquetArrival.Value &&
+            M15FinalRollCallFacts.TryRead(getInt, out M15FinalRollCallRecord? rollCall) && rollCall.HasValue &&
+            M15FinalRollCallFacts.TryReadShenFuturePlan(getInt, out _) &&
+            !M16EpilogueFacts.HasAnyPersistedFacts(getInt);
+
+        private void AnswerShenLi(M15ShenFuturePlan plan)
+        {
+            if (disposed || campaignEntry == null || campaignEntry.HasAnyActivePanel ||
+                ActiveBanquetCard == null || !BanquetStillCurrent ||
+                !M16AfternoonArrival.BanquetDue(getInt) ||
+                !M15FinalRollCallFacts.TryRecordShenFuturePlan(plan, getInt, setInt))
+            {
+                ReleaseBanquet();
+                AdvanceCampaignEntry();
+                return;
+            }
+
+            banquetCard.ShowOutcome(plan == M15ShenFuturePlan.PartWays
+                    ? "m15.banquet.after_part" : "m15.banquet.after",
+                "m15.banquet.go", LeaveBanquet);
+        }
+
+        private void LeaveBanquet()
+        {
+            if (disposed || ActiveBanquetCard == null)
+                return;
+            ReleaseBanquet();
+            AdvanceCampaignEntry();
+        }
+
+        private void ReleaseBanquet()
+        {
+            banquetCard?.Dispose();
+            banquetCard = null;
+        }
+
+        // After the roll call some days pass; the epilogue's afternoon opens
+        // only once the player chooses to stay in Linchao and step outside.
+        private bool BeginAfternoonIfDue()
+        {
+            if (disposed || parent == null || nightTown != null || jingwan != null ||
+                huilanArrival != null || bellTower != null || dockEve != null || strait != null ||
+                homecoming != null || afternoon != null || banquetCard != null ||
+                campaignEntry == null || campaignEntry.HasAnyActivePanel ||
+                campaignEntry.MidgameHub.EvaluateNextRequiredStage() != ReturnMidgameStage.ReadyForActThree ||
+                campaignEntry.CommandHub.FinaleHub.EvaluateNextStage() != ReturnFinaleStage.M16Epilogue)
+                return false;
+
+            int arrival = getInt(M05LandingFacts.ArrivalSequenceKey);
+            if (afternoonOfferArrival == arrival || !M16AfternoonArrival.TryBegin(getInt, out var visit))
+                return false;
+
+            afternoon = visit;
+            afternoonOfferArrival = arrival;
+            try
+            {
+                afternoonCard = new RpgStoryChoiceCardView(parent, "m16.afternoon.heading",
+                    "m16.afternoon.body", true,
+                    ("m16.afternoon.go", () => StepOutside(visit)));
+                RpgInputAdapter.SetUiContext();
+                return true;
+            }
+            catch (Exception error)
+            {
+                ReleaseAfternoon();
+                Debug.LogWarning("M16 afternoon unavailable: " + error);
+                return false;
+            }
+        }
+
+        private void StepOutside(M16AfternoonArrival visit)
+        {
+            if (disposed || campaignEntry == null || campaignEntry.HasAnyActivePanel ||
+                ActiveAfternoonCard == null || !ReferenceEquals(afternoon, visit))
+                return;
+
+            if (!visit.TryStepOutside())
+            {
+                ReleaseAfternoon();
+                AdvanceCampaignEntry();
+                return;
+            }
+
+            afternoonCard.Dispose();
+            afternoonCard = null;
+            if (campaignEntry.TryOpenNextMainStoryStage() &&
+                campaignEntry.CommandHub.FinaleHub.ActiveM16Host?.ActiveView != null)
+            {
+                RpgInputAdapter.SetUiContext();
+                return;
+            }
+            ReleaseAfternoon();
+            AdvanceCampaignEntry();
+        }
+
+        private void ReleaseAfternoon()
+        {
+            afternoonCard?.Dispose();
+            afternoonCard = null;
+            afternoon?.Dispose();
+            afternoon = null;
+        }
+
+        private void ReleaseHomecoming()
+        {
+            homecomingCard?.Dispose();
+            homecomingCard = null;
+            homecoming?.Dispose();
+            homecoming = null;
         }
 
         private void ReleaseStrait()
@@ -977,7 +1245,8 @@ namespace Rpg.Runtime
             if (campaignEntry.TryOpenOptionalM09NightCrossing())
                 return;
             if (BeginJingwanIfDue() || BeginHuilanFerryIfDue() || BeginBellTowerIfDue() ||
-                BeginDockEveIfDue() || BeginStraitIfDue())
+                BeginDockEveIfDue() || BeginStraitIfDue() ||
+                BeginHomecomingIfDue() || BeginBanquetIfDue() || BeginAfternoonIfDue())
                 return;
             if (campaignEntry.TryOpenNextMainStoryStage())
                 return;
@@ -1097,12 +1366,63 @@ namespace Rpg.Runtime
                     if (campaignEntry.CommandHub.FinaleHub.ActiveM14Host?.ActiveView != null)
                         campaignEntry.CommandHub.CloseActivePanel();
                 }
+                if (ActiveHomecomingCard != null && homecoming?.IsCurrent == true)
+                {
+                    if (PostMineCampPauseRequested())
+                        OpenPause();
+                    else
+                        SyncPostMineCampAspect();
+                    return;
+                }
+                if (homecoming != null && !homecoming.IsCurrent)
+                {
+                    // A saved roll call still shows its closing page.
+                    var m15 = campaignEntry.CommandHub.FinaleHub.ActiveM15Host;
+                    bool completed = m15?.IsCompleted == true;
+                    ReleaseHomecoming();
+                    if (!completed && m15?.ActiveView != null)
+                        campaignEntry.CommandHub.CloseActivePanel();
+                }
+                if (ActiveBanquetCard != null)
+                {
+                    if (!BanquetStillCurrent)
+                    {
+                        ReleaseBanquet();
+                        AdvanceCampaignEntry();
+                        return;
+                    }
+                    if (PostMineCampPauseRequested())
+                        OpenPause();
+                    else
+                        SyncPostMineCampAspect();
+                    return;
+                }
+                if (ActiveAfternoonCard != null && afternoon?.IsCurrent == true)
+                {
+                    if (PostMineCampPauseRequested())
+                        OpenPause();
+                    else
+                        SyncPostMineCampAspect();
+                    return;
+                }
+                if (afternoon != null && !afternoon.IsCurrent)
+                {
+                    // A saved epilogue still shows its closing page.
+                    var m16 = campaignEntry.CommandHub.FinaleHub.ActiveM16Host;
+                    bool completed = m16?.IsCompleted == true;
+                    ReleaseAfternoon();
+                    if (!completed && m16?.ActiveView != null)
+                        campaignEntry.CommandHub.CloseActivePanel();
+                }
                 if (!campaignEntry.HasAnyActivePanel)
                 {
                     ReleaseHuilanFerry();
                     ReleaseBellTower();
                     ReleaseDockEve();
                     ReleaseStrait();
+                    ReleaseHomecoming();
+                    ReleaseBanquet();
+                    ReleaseAfternoon();
                     AdvanceCampaignEntry();
                     return;
                 }
@@ -1214,7 +1534,8 @@ namespace Rpg.Runtime
                     (jingwan != null && !jingwan.IsDisposed) ||
                     ActiveShipwrightFeeCard != null || ActiveHuilanFerryCard != null ||
                     ActiveBellTowerCard != null || ActiveDockEveCard != null ||
-                    ActiveStraitCard != null;
+                    ActiveStraitCard != null || ActiveHomecomingCard != null ||
+                    ActiveBanquetCard != null || ActiveAfternoonCard != null;
                 if (!hasPanel)
                     return false;
             }
@@ -1285,6 +1606,11 @@ namespace Rpg.Runtime
             campaignEntry?.CommandHub?.FinaleHub?.ActiveM13Host?.ActiveView?.LayoutForViewportAspect(aspect);
             ActiveStraitCard?.LayoutForViewportAspect(aspect);
             campaignEntry?.CommandHub?.FinaleHub?.ActiveM14Host?.ActiveView?.LayoutForViewportAspect(aspect);
+            ActiveHomecomingCard?.LayoutForViewportAspect(aspect);
+            campaignEntry?.CommandHub?.FinaleHub?.ActiveM15Host?.ActiveView?.LayoutForViewportAspect(aspect);
+            ActiveBanquetCard?.LayoutForViewportAspect(aspect);
+            ActiveAfternoonCard?.LayoutForViewportAspect(aspect);
+            campaignEntry?.CommandHub?.FinaleHub?.ActiveM16Host?.ActiveView?.LayoutForViewportAspect(aspect);
         }
 
         private void DisposeMineCampWorld()
@@ -1339,6 +1665,9 @@ namespace Rpg.Runtime
             ReleaseBellTower();
             ReleaseDockEve();
             ReleaseStrait();
+            ReleaseHomecoming();
+            ReleaseBanquet();
+            ReleaseAfternoon();
             campaignEntry?.Dispose();
             campaignEntry = null;
             campaignLedgerShown = false;

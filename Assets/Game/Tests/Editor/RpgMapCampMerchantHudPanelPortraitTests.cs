@@ -128,6 +128,7 @@ namespace Rpg.Tests.Editor
                 Assert.IsTrue(quotedAction.IsInteractable());
                 var quote = stockRow.Find("Label").GetComponent<Text>();
                 string quotedText = quote.text;
+                Assert.IsTrue(quotedText.Contains("单价") && quotedText.Contains("盐银"), quotedText);
                 int silver = supply.SaltSilverBalance;
                 int owned = supply.GetOwnedSupplyCount("flare");
                 int price = haven.GetDiscountedUnitCost(RpgWorldMapId.EchoWell, "flare");
@@ -141,7 +142,9 @@ namespace Rpg.Tests.Editor
                 AssertTab(supplies, "Camp supplies");
                 AssertTab(bounties, "Regional bounty contracts");
                 Assert.AreSame(stockRow, rows.Find("SupplyRow_flare"));
-                Assert.AreEqual(quotedText, quote.text);
+                Assert.AreNotEqual(quotedText, quote.text);
+                Assert.IsTrue(quote.text.Contains("Salt-Silver each"), quote.text);
+                Assert.LessOrEqual(quote.preferredHeight, quote.rectTransform.rect.height + 1f);
                 Assert.AreSame(quotedAction, stockRow.Find("ActionButton").GetComponent<Button>());
                 Assert.AreSame(originalOffer, quotedAction.onClick);
                 Assert.AreEqual("Buy ×1", actionCaption.text);
@@ -166,8 +169,12 @@ namespace Rpg.Tests.Editor
                 Transform claimRow = rows.Find("ClaimAllBountiesRow");
                 Assert.IsNotNull(bountyRow);
                 Assert.IsNotNull(claimRow);
+                Text bountyRowLabel = bountyRow.Find("Label").GetComponent<Text>();
+                Text claimRowLabel = claimRow.Find("Label").GetComponent<Text>();
                 Text bountyActionLabel = bountyRow.Find("ActionButton/Text").GetComponent<Text>();
                 Text claimActionLabel = claimRow.Find("ActionButton/Text").GetComponent<Text>();
+                Assert.IsTrue(bountyRowLabel.text.Contains("Reward Salt-Silver +"), bountyRowLabel.text);
+                Assert.AreEqual("Settle every completed bounty contract in this region at once", claimRowLabel.text);
                 Assert.AreEqual("In progress", bountyActionLabel.text);
                 Assert.AreEqual("Nothing to claim", claimActionLabel.text);
                 Canvas.ForceUpdateCanvases();
@@ -182,8 +189,12 @@ namespace Rpg.Tests.Editor
                 AssertTab(bounties, "区域悬赏契约");
                 Assert.AreSame(bountyRow, rows.GetChild(rows.childCount - 2));
                 Assert.AreSame(claimRow, rows.Find("ClaimAllBountiesRow"));
+                Assert.IsTrue(bountyRowLabel.text.Contains("奖励 盐银+"), bountyRowLabel.text);
+                Assert.AreEqual("一次性结算本区域全部已完成悬赏契约", claimRowLabel.text);
                 Assert.AreEqual("进行中", bountyActionLabel.text);
                 Assert.AreEqual("暂无可领", claimActionLabel.text);
+                Assert.LessOrEqual(bountyRowLabel.preferredHeight, bountyRowLabel.rectTransform.rect.height + 1f);
+                Assert.LessOrEqual(claimRowLabel.preferredHeight, claimRowLabel.rectTransform.rect.height + 1f);
                 Assert.AreEqual(RpgCampMerchantTab.Bounties, panel.CurrentTab);
                 Assert.AreEqual(silver - price, supply.SaltSilverBalance);
                 Assert.AreEqual(bountySilver, supply.SaltSilverBalance);
@@ -200,6 +211,7 @@ namespace Rpg.Tests.Editor
                 RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                 Assert.AreSame(legacyBountyRow, rows.GetChild(rows.childCount - 2));
                 Assert.AreSame(legacyClaimRow, rows.Find("ClaimAllBountiesRow"));
+                Assert.AreEqual("Settle every completed bounty contract in this region at once", legacyClaimRow.Find("Label").GetComponent<Text>().text);
                 Assert.AreEqual("In progress", legacyBountyLabel.text);
                 Assert.AreEqual("Nothing to claim", legacyClaimLabel.text);
             }

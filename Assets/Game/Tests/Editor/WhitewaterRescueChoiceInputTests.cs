@@ -2936,7 +2936,14 @@ namespace Rpg.Tests.Editor
                 Vector2 movedPopup = popup.rectTransform.anchoredPosition;
                 Assert.That(Vector2.Distance(movedPopup - oldPopup, cardDelta), Is.LessThan(0.1f),
                     "Active damage follows the HP card in the same layout call before the next animation tick.");
-                Assert.That(movedPopup.y - movedHome.y, Is.GreaterThanOrEqualTo(44f));
+                // Landscape: the hero card is as tall as the command panel and
+                // the damage rises inside it, above the name line (whose top is
+                // 27 above the centre) and below the card's top edge.
+                float heroHeight = (float)typeof(WhitewaterDefenseEncounter).GetField("heroCardHeight",
+                    BindingFlags.Instance | BindingFlags.NonPublic).GetValue(defence);
+                Assert.That(heroHeight, Is.GreaterThanOrEqualTo(100f));
+                Assert.That(movedPopup.y - movedHome.y,
+                    Is.GreaterThanOrEqualTo(30f).And.LessThanOrEqualTo(heroHeight * 0.5f));
                 Assert.That(((RectTransform)command.transform).anchoredPosition.y - oldCommand.y,
                     Is.EqualTo(30f).Within(0.1f));
                 Assert.That(popup.text, Is.EqualTo(text));

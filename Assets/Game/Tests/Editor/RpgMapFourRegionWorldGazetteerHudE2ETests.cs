@@ -54,9 +54,10 @@ namespace Rpg.Tests.Editor
                             StringAssert.Contains(
                                 RpgUiLocalization.Language == RpgUiLocalization.Chinese ? "路径：最短耗时" : "Route: fastest",
                                 panel.StatusText);
-                            StringAssert.Contains("补给箱 42", panel.HeaderText);
-                            StringAssert.Contains("捷径 16", panel.HeaderText);
-                            StringAssert.Contains("悬赏 12", panel.HeaderText);
+                            bool isZh = RpgUiLocalization.Language == RpgUiLocalization.Chinese;
+                            StringAssert.Contains(isZh ? "补给箱 42" : "Caches 42", panel.HeaderText);
+                            StringAssert.Contains(isZh ? "捷径 16" : "Shortcuts 16", panel.HeaderText);
+                            StringAssert.Contains(isZh ? "悬赏 12" : "Bounties 12", panel.HeaderText);
 
                             // Toggle shortest-time <-> safest-route mode cleanly.
                             Assert.IsTrue(panel.TryToggleSafestRoute());

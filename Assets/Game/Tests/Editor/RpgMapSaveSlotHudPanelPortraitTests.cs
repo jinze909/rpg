@@ -51,7 +51,9 @@ namespace Rpg.Tests.Editor
                         var quarantined = rows.Find("SaveSlotRow_" + RpgMapSaveSlotId.Slot2);
                         Assert.IsNotNull(quarantined);
                         string rowText = quarantined.Find("Label").GetComponent<Text>().text;
-                        StringAssert.Contains("损坏已隔离", rowText);
+                        StringAssert.Contains(
+                            RpgUiLocalization.Language == RpgUiLocalization.Chinese ? "损坏已隔离" : "Corrupted, quarantined",
+                            rowText);
                         StringAssert.DoesNotContain("JSON", rowText);
                         StringAssert.DoesNotContain("corrupt-save-payload", rowText);
                         Assert.IsFalse(quarantined.Find("LoadButton").GetComponent<Button>().interactable);

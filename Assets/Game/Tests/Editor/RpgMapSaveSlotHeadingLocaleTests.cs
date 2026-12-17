@@ -142,5 +142,70 @@ namespace Rpg.Tests.Editor
                 Object.DestroyImmediate(root);
             }
         }
+
+        [Test]
+        public void SaveSlotRowsLocalizeLiveWithoutRebuildingRows()
+        {
+            string previousLanguage = RpgUiLocalization.Language;
+            var root = new GameObject("MapSaveSlotRowsLocaleRoot");
+            try
+            {
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                var storage = new RpgMapInMemorySaveSlotStorage();
+                var manager = new RpgMapSaveSlotManager(storage);
+                using (var boot = new RpgMapSceneBootstrapper(
+                    initialMapId: RpgWorldMapId.EchoWell,
+                    overrideTileSlices: new Sprite[] { null }))
+                {
+                    Assert.IsTrue(manager.TrySaveSlot(boot, RpgMapSaveSlotId.Slot1, out _, out string err, "补给点"), err);
+                    storage.Write(RpgMapSaveSlotManager.GetStorageKey(RpgMapSaveSlotId.Slot2), "{corrupt-save-payload");
+
+                    using (var panel = new RpgMapSaveSlotHudPanel(root.transform, boot, manager))
+                    {
+                        Assert.IsTrue(panel.Show());
+                        var rows = root.transform.Find("MapSaveSlotHudPanel/SaveSlotModalBox/SaveSlotRows");
+                        Transform validRow = rows.Find("SaveSlotRow_" + RpgMapSaveSlotId.Slot1);
+                        Transform corruptRow = rows.Find("SaveSlotRow_" + RpgMapSaveSlotId.Slot2);
+                        Transform emptyRow = rows.Find("SaveSlotRow_" + RpgMapSaveSlotId.Slot3);
+                        Assert.IsNotNull(validRow);
+                        Assert.IsNotNull(corruptRow);
+                        Assert.IsNotNull(emptyRow);
+
+                        Text validLabel = validRow.Find("Label").GetComponent<Text>();
+                        Text corruptLabel = corruptRow.Find("Label").GetComponent<Text>();
+                        Text emptyLabel = emptyRow.Find("Label").GetComponent<Text>();
+
+                        StringAssert.StartsWith("[远征存档一] ", validLabel.text);
+                        StringAssert.Contains("盐银 ", validLabel.text);
+                        StringAssert.Contains("记录时间：", validLabel.text);
+                        StringAssert.Contains("备注：补给点", validLabel.text);
+                        StringAssert.Contains("[损坏已隔离]", corruptLabel.text);
+                        StringAssert.Contains("空档位", emptyLabel.text);
+
+                        RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                        Assert.AreSame(validRow, rows.Find("SaveSlotRow_" + RpgMapSaveSlotId.Slot1));
+                        Assert.AreSame(corruptRow, rows.Find("SaveSlotRow_" + RpgMapSaveSlotId.Slot2));
+                        Assert.AreSame(emptyRow, rows.Find("SaveSlotRow_" + RpgMapSaveSlotId.Slot3));
+                        StringAssert.StartsWith("[Expedition save 1] ", validLabel.text);
+                        StringAssert.Contains("Salt silver ", validLabel.text);
+                        StringAssert.Contains("Saved at: ", validLabel.text);
+                        StringAssert.Contains("Note: 补给点", validLabel.text);
+                        StringAssert.Contains("[Corrupted, quarantined]", corruptLabel.text);
+                        StringAssert.Contains("Empty slot", emptyLabel.text);
+
+                        RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                        Assert.AreSame(validRow, rows.Find("SaveSlotRow_" + RpgMapSaveSlotId.Slot1));
+                        StringAssert.StartsWith("[远征存档一] ", validLabel.text);
+                        StringAssert.Contains("[损坏已隔离]", corruptLabel.text);
+                        StringAssert.Contains("空档位", emptyLabel.text);
+                    }
+                }
+            }
+            finally
+            {
+                RpgUiLocalization.SetLanguage(previousLanguage);
+                Object.DestroyImmediate(root);
+            }
+        }
     }
 }

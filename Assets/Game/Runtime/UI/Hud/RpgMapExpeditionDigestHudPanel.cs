@@ -44,6 +44,7 @@ namespace Rpg.Runtime
         private readonly Text _closeLabel;
         private readonly Font _font;
         private RpgMapExpeditionDigest _lastDigest;
+        private string _lastDigestBodyEn = string.Empty;
         private float _lastElapsedSeconds;
         private int _refreshCount;
         private GameObject _focusBeforeOpen;
@@ -239,7 +240,7 @@ namespace Rpg.Runtime
                 UpdateRiskBannerFit();
 
                 SetAnchors(_bodyRect, new Vector2(0.04f, 0.168f), new Vector2(0.96f, 0.742f));
-                _digestBodyText.fontSize = shortPortrait ? 26 : 32;
+                UpdateDigestBodyFit();
 
                 SetAnchors((RectTransform)_refreshButton.transform, new Vector2(0.04f, 0.092f), new Vector2(0.96f, 0.158f));
                 _refreshLabel.fontSize = shortPortrait ? 32 : 38;
@@ -262,7 +263,7 @@ namespace Rpg.Runtime
             UpdateRiskBannerFit();
 
             SetAnchors(_bodyRect, new Vector2(0.04f, 0.145f), new Vector2(0.96f, 0.71f));
-            _digestBodyText.fontSize = 16;
+            UpdateDigestBodyFit();
 
             SetAnchors((RectTransform)_refreshButton.transform, new Vector2(0.04f, 0.025f), new Vector2(0.48f, 0.125f));
             _refreshLabel.fontSize = 16;
@@ -341,14 +342,14 @@ namespace Rpg.Runtime
             _lastDigest = RpgMapCampfireJournalDigestService.BuildDigest(
                 _bootstrapper,
                 elapsedSeconds,
-                _supplyUseService);
+                _supplyUseService,
+                out _lastDigestBodyEn);
             _refreshCount++;
 
             RefreshLocalizedHeading();
             _riskBannerImage.color = ResolveRiskColor(_lastDigest.TravelRiskLevel);
             RefreshLocalizedBanners();
-
-            _digestBodyText.text = _lastDigest.FormattedDigestZh;
+            RefreshLocalizedDigestBody();
         }
 
         public bool TryClickRefresh(float elapsedSeconds = 0f)
@@ -423,6 +424,41 @@ namespace Rpg.Runtime
             }
         }
 
+        private void RefreshLocalizedDigestBody()
+        {
+            if (_digestBodyText == null)
+            {
+                return;
+            }
+
+            bool isEnglish = RpgUiLocalization.Language == RpgUiLocalization.English;
+            _digestBodyText.text = isEnglish && !string.IsNullOrEmpty(_lastDigestBodyEn)
+                ? _lastDigestBodyEn
+                : _lastDigest.FormattedDigestZh;
+            UpdateDigestBodyFit();
+        }
+
+        private void UpdateDigestBodyFit()
+        {
+            if (_digestBodyText == null)
+            {
+                return;
+            }
+
+            bool isEnglish = RpgUiLocalization.Language == RpgUiLocalization.English;
+            if (_portraitLayout)
+            {
+                bool shortPortrait = _lastModalHeight < ShortPortraitHeightThreshold;
+                _digestBodyText.fontSize = shortPortrait
+                    ? (isEnglish ? 22 : 26)
+                    : (isEnglish ? 26 : 32);
+            }
+            else
+            {
+                _digestBodyText.fontSize = isEnglish ? 13 : 16;
+            }
+        }
+
         private void RefreshLocalizedChrome()
         {
             if (IsDisposed)
@@ -432,6 +468,7 @@ namespace Rpg.Runtime
 
             RefreshLocalizedHeading();
             RefreshLocalizedBanners();
+            RefreshLocalizedDigestBody();
 
             if (_refreshLabel != null)
             {

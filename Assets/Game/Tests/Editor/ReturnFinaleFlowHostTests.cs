@@ -664,8 +664,7 @@ namespace Rpg.Tests.Editor
             }
         }
 
-        [Test]
-        public void HuilanLandingStaysShutWhenHanQiaoIsAlreadyOutOfOffice()
+        private static Dictionary<string, int> SeedThroughM13WithHanOutOfOffice()
         {
             var facts = new Dictionary<string, int>();
             SeedThroughM09(facts);
@@ -678,13 +677,558 @@ namespace Rpg.Tests.Editor
                 M12StatementFlags.AllWithShenLi, false, true, M12TruthDisclosure.WillingKnowersLedger,
                 M12JiangShenPresence.InPerson, true), read, write), Is.True);
             RecordM13RouteA(read, write);
+            return facts;
+        }
+
+        [Test]
+        public void WithHanQiaoOutOfOfficeTheHarborStaffGuaranteeTheBerthsBeforeTheLanding()
+        {
+            var facts = SeedThroughM13WithHanOutOfOffice();
+            Func<string, int> read = Reader(facts);
+            Action<string, int> write = (key, value) => facts[key] = value;
+            var before = new Dictionary<string, int>(facts);
             Assert.That(M14StraitArrival.TryBegin(read, out var visit), Is.True);
             using (visit)
             {
+                Assert.That(visit.NeedsActingPortGuarantee, Is.True);
+                Assert.That(visit.TryLandAtSquare(), Is.False,
+                    "The fleet does not sail into the square without a berth guarantee.");
+                Assert.That(visit.TrySecureActingPortGuarantee(), Is.True);
+                Assert.That(visit.NeedsActingPortGuarantee, Is.False);
+                Assert.That(visit.TrySecureActingPortGuarantee(), Is.False, "A late callback cannot ask twice.");
+                Assert.That(visit.ValidPortGuarantee, Is.False, "Papers count only once the fleet is in the square.");
                 Assert.That(visit.TryLandAtSquare(), Is.True);
                 Assert.That(visit.ValidSupervisionCredentials, Is.True);
-                Assert.That(visit.ValidPortGuarantee, Is.False,
-                    "No replacement guarantor exists yet, so the square never pretends Han signed.");
+                Assert.That(visit.ValidPortGuarantee, Is.True,
+                    "The harbor staff on duty signed the berth guarantee in Han's place.");
+                Assert.That(facts, Is.EquivalentTo(before), "Asking at the harbor office never writes a save.");
+
+                write(M05LandingFacts.ArrivalSequenceKey, read(M05LandingFacts.ArrivalSequenceKey) + 1);
+                Assert.That(visit.ValidPortGuarantee, Is.False);
+            }
+
+            var standard = new Dictionary<string, int>();
+            SeedThroughM09(standard);
+            Func<string, int> readStandard = Reader(standard);
+            Action<string, int> writeStandard = (key, value) => standard[key] = value;
+            WriteM03Camp(writeStandard, M03LuConfession.NotAsked, M03SecrecyAnswer.NotTriggered);
+            RecordM10AndM11(readStandard, writeStandard, true);
+            RecordM12(readStandard, writeStandard, true);
+            RecordM13RouteA(readStandard, writeStandard);
+            Assert.That(M14StraitArrival.TryBegin(readStandard, out var standardVisit), Is.True);
+            using (standardVisit)
+            {
+                Assert.That(standardVisit.NeedsActingPortGuarantee, Is.False, "Han still holds the port seal.");
+                Assert.That(standardVisit.TrySecureActingPortGuarantee(), Is.False);
+            }
+        }
+
+        [Test]
+        public void ContinueWithHanQiaoOutOfOfficeStopsAtTheHarborOfficeThenClearsTheSquare()
+        {
+            var root = new GameObject("M14 harbor office guarantee");
+            var facts = SeedThroughM13WithHanOutOfOffice();
+            Func<string, int> read = Reader(facts);
+            Action<string, int> write = (key, value) => facts[key] = value;
+            var before = new Dictionary<string, int>(facts);
+            string previousLanguage = RpgUiLocalization.Language;
+            M06MineCampSceneHost resumed = null;
+            try
+            {
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                Assert.That(M06MineCampSceneHost.TryCreateResume(root.transform,
+                    ReturnStoryResumePoint.CampaignEntry, read, write, () => { }, out resumed), Is.True);
+                var office = resumed.ActiveStraitCard;
+                Assert.That(office, Is.Not.Null);
+                Assert.That(office.Heading.text, Does.Contain("港务署"));
+                Assert.That(office.Body.text.Replace("\n", ""), Does.Contain("当值的港务人员"));
+                foreach (var locale in new[] { RpgUiLocalization.English, RpgUiLocalization.Chinese })
+                {
+                    RpgUiLocalization.SetLanguage(locale);
+                    office.LayoutForViewportAspect(320f / 800f);
+                    RpgFrameCapture.CaptureOverlayCanvasAt(office.Canvas,
+                        $"m14-harbor-office-card-portrait-{(locale == RpgUiLocalization.Chinese ? "zh" : "en")}",
+                        320, 800);
+                }
+                AssertNoClosingPunctuationStartsALine(office.Body);
+                office.Choice(0).onClick.Invoke();
+                Assert.That(office.IsDisposed, Is.True);
+                var landing = resumed.ActiveStraitCard;
+                Assert.That(landing, Is.Not.Null, "With the guarantee in hand the anchor comes up.");
+                Assert.That(landing.Heading.text, Does.Contain("拔锚"));
+                Assert.That(resumed.ActiveCampaignEntry.CommandHub.FinaleHub.ActiveM14Host, Is.Null);
+                resumed.Tick(0.016f);
+                Assert.That(resumed.ActiveStraitCard, Is.SameAs(landing), "The landing card stays up.");
+
+                landing.Choice(0).onClick.Invoke();
+                var m14 = resumed.ActiveCampaignEntry.CommandHub.FinaleHub.ActiveM14Host;
+                var view = m14?.ActiveView;
+                Assert.That(view, Is.Not.Null);
+                Assert.That(facts, Is.EquivalentTo(before), "Walking into the square records nothing yet.");
+                view.Pager.FinishAll();
+                view.DetainLuJunButton.onClick.Invoke();
+                Assert.That(m14.Session.Phase, Is.EqualTo(M14Phase.CivilianExitVerification),
+                    "The harbor staff's guarantee clears the square; the save no longer stops here.");
+                view.Pager.FinishAll();
+                view.VerifyCivilianExitButton.onClick.Invoke();
+                view.Pager.FinishAll();
+                view.SettleAyuanSafeButton.onClick.Invoke();
+                Assert.That(M14FinalPassageFacts.TryRead(read, out M14FinalPassageRecord? saved), Is.True);
+                Assert.That(saved.HasValue, Is.True, "Settling A Yuan saves the passage.");
+                Assert.That(saved.Value.ExecutedRoute, Is.EqualTo(M13ApproachRoute.RouteASupervisedCivilian));
+            }
+            finally
+            {
+                resumed?.Dispose();
+                RpgUiLocalization.SetLanguage(previousLanguage);
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        private static void RecordM14RouteA(Func<string, int> read, Action<string, int> write)
+        {
+            Assert.That(M14FinalPassageFacts.TryRecord(new M14FinalPassageRecord(
+                M13ApproachRoute.RouteASupervisedCivilian, M14PassageOutcome.RouteASupervisedCivilianEstablished,
+                true, M14StraitArrival.StandardDeparting, M14StraitArrival.StandardStaying,
+                M14StraitArrival.StandardUndecided, M14BorderForceAction.NotRouteB,
+                M14LuJunDisposition.Detained, M14AyuanOutcome.Safe, false, true, true), read, write), Is.True);
+        }
+
+        [Test]
+        public void LinchaoHomecomingNeedsTheSavedPassageAndNeverWritesTheSave()
+        {
+            var facts = new Dictionary<string, int>();
+            SeedThroughM09(facts);
+            Func<string, int> read = Reader(facts);
+            Action<string, int> write = (key, value) => facts[key] = value;
+            WriteM03Camp(write, M03LuConfession.NotAsked, M03SecrecyAnswer.NotTriggered);
+            RecordM10AndM11(read, write, true);
+            RecordM12(read, write, true);
+            RecordM13RouteA(read, write);
+            Assert.That(M15HomecomingArrival.TryBegin(read, out _), Is.False,
+                "Without a saved passage the fleet has not come home.");
+            RecordM14RouteA(read, write);
+            var before = new Dictionary<string, int>(facts);
+            Assert.That(M15HomecomingArrival.TryBegin(read, out var visit), Is.True);
+            using (visit)
+            {
+                Assert.That(visit.CeremonyReady, Is.False, "Offering the harbor is not standing at the stele.");
+                Assert.That(visit.TryComeAshore(), Is.True);
+                Assert.That(visit.CeremonyReady, Is.True);
+                Assert.That(visit.TryComeAshore(), Is.False, "A late callback cannot come ashore twice.");
+                Assert.That(facts, Is.EquivalentTo(before), "Coming ashore never writes or repairs a save.");
+
+                // The roll call writes its payload before the confirmed
+                // marker and asks again just before it.
+                write(M15FinalRollCallFacts.ReaderKey, (int)M15RollCallReader.Protagonist);
+                Assert.That(visit.CeremonyReady, Is.True, "A commit in progress is still the same ceremony.");
+                facts.Remove(M15FinalRollCallFacts.ReaderKey);
+
+                write(M05LandingFacts.ArrivalSequenceKey, read(M05LandingFacts.ArrivalSequenceKey) + 1);
+                Assert.That(visit.CeremonyReady, Is.False);
+            }
+        }
+
+        [Test]
+        public void ContinueAfterThePassageComesHomeAndHoldsTheRollCall()
+        {
+            var root = new GameObject("M15 Linchao homecoming");
+            var facts = new Dictionary<string, int>();
+            SeedThroughM09(facts);
+            Func<string, int> read = Reader(facts);
+            Action<string, int> write = (key, value) => facts[key] = value;
+            WriteM03Camp(write, M03LuConfession.NotAsked, M03SecrecyAnswer.NotTriggered);
+            RecordM10AndM11(read, write, true);
+            RecordM12(read, write, true);
+            RecordM13RouteA(read, write);
+            RecordM14RouteA(read, write);
+            var before = new Dictionary<string, int>(facts);
+            string previousLanguage = RpgUiLocalization.Language;
+            M06MineCampSceneHost resumed = null;
+            try
+            {
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                Assert.That(M06MineCampSceneHost.TryCreateResume(root.transform,
+                    ReturnStoryResumePoint.CampaignEntry, read, write, () => { }, out resumed), Is.True);
+                Assert.That(resumed.ActiveStraitCard, Is.Null, "M14 is already saved.");
+                var card = resumed.ActiveHomecomingCard;
+                Assert.That(card, Is.Not.Null, "After the passage the story goes home to Linchao.");
+                Assert.That(card.Heading.text, Does.Contain("回临潮"));
+                Assert.That(card.Body.text.Replace("\n", ""), Does.Contain("临潮"));
+                Assert.That(resumed.ActiveCampaignEntry.TryOpenNextMainStoryStage(), Is.False,
+                    "A saved passage is not yet the anniversary at the stele.");
+                Assert.That(resumed.ActiveCampaignEntry.CommandHub.FinaleHub.ActiveM15Host, Is.Null);
+
+                foreach (var locale in new[] { RpgUiLocalization.English, RpgUiLocalization.Chinese })
+                {
+                    RpgUiLocalization.SetLanguage(locale);
+                    card.LayoutForViewportAspect(320f / 800f);
+                    RpgFrameCapture.CaptureOverlayCanvasAt(card.Canvas,
+                        $"m15-homecoming-card-portrait-{(locale == RpgUiLocalization.Chinese ? "zh" : "en")}",
+                        320, 800);
+                }
+                Assert.That(card.Choice(0).IsInteractable(), Is.True);
+                card.Choice(0).onClick.Invoke();
+                Assert.That(resumed.ActiveHomecomingCard, Is.Null);
+                var m15 = resumed.ActiveCampaignEntry.CommandHub.FinaleHub.ActiveM15Host;
+                var view = m15?.ActiveView;
+                Assert.That(view, Is.Not.Null, "Coming ashore opens the anniversary at the stele.");
+                Assert.That(view.Heading.text, Does.Contain("纪念日"));
+                Assert.That(facts, Is.EquivalentTo(before), "Walking up to the stele records nothing yet.");
+                view.LayoutForViewportAspect(320f / 800f);
+                RpgFrameCapture.CaptureOverlayCanvasAt(view.Panel.GetComponentInParent<Canvas>(),
+                    "m15-stele-portrait-zh", 320, 800);
+
+                view.Pager.FinishAll();
+                view.ProtagonistReaderButton.onClick.Invoke();
+                view.Pager.FinishAll();
+                view.PublicTrueNameButton.onClick.Invoke();
+                view.Pager.FinishAll();
+                Assert.That(view.CarveNamesSteleButton.IsInteractable(), Is.False,
+                    "Nothing records a returnee's consent, so no names can be carved.");
+                view.KeepOriginalSteleButton.onClick.Invoke();
+                Assert.That(m15.IsCompleted, Is.True);
+                resumed.Tick(0.016f);
+                Assert.That(m15.ActiveView, Is.SameAs(view), "The closing page stays up after the save.");
+                Assert.That(resumed.ActiveHomecomingCard, Is.Null);
+                view.Pager.FinishAll();
+                view.CloseEndingButton.onClick.Invoke();
+                Assert.That(m15.ActiveView, Is.Null);
+                Assert.That(M15FinalRollCallFacts.TryRead(read, out M15FinalRollCallRecord? saved), Is.True);
+                Assert.That(saved.HasValue, Is.True);
+                Assert.That(saved.Value.Reader, Is.EqualTo(M15RollCallReader.Protagonist));
+                Assert.That(saved.Value.SteleInscription, Is.EqualTo(M15SteleInscription.KeepOriginal));
+            }
+            finally
+            {
+                resumed?.Dispose();
+                RpgUiLocalization.SetLanguage(previousLanguage);
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        private static void RecordM15KeptStele(Func<string, int> read, Action<string, int> write)
+        {
+            Assert.That(M15FinalRollCallFacts.TryRecord(new M15FinalRollCallRecord(
+                M15RollCallReader.Protagonist, M15FinalIdentityResponse.PublicTrueName,
+                M15PensionClosure.StoppedAndReconciled, M15SteleInscription.KeepOriginal,
+                0, true), read, write), Is.True);
+        }
+
+        private static Dictionary<string, int> SeedThroughM15()
+        {
+            var facts = new Dictionary<string, int>();
+            SeedThroughM09(facts);
+            Func<string, int> read = Reader(facts);
+            Action<string, int> write = (key, value) => facts[key] = value;
+            WriteM03Camp(write, M03LuConfession.NotAsked, M03SecrecyAnswer.NotTriggered);
+            RecordM10AndM11(read, write, true);
+            RecordM12(read, write, true);
+            RecordM13RouteA(read, write);
+            RecordM14RouteA(read, write);
+            RecordM15KeptStele(read, write);
+            return facts;
+        }
+
+        // Through M15 with the banquet answered, so the afternoon is next.
+        private static Dictionary<string, int> SeedThroughBanquet(M15ShenFuturePlan plan)
+        {
+            var facts = SeedThroughM15();
+            Assert.That(M15FinalRollCallFacts.TryRecordShenFuturePlan(
+                plan, Reader(facts), (key, value) => facts[key] = value), Is.True);
+            return facts;
+        }
+
+        [Test]
+        public void ShenLisBanquetQuestionIsSavedOnceAfterTheRollCall()
+        {
+            var facts = new Dictionary<string, int>();
+            SeedThroughM09(facts);
+            Func<string, int> read = Reader(facts);
+            Action<string, int> write = (key, value) => facts[key] = value;
+            WriteM03Camp(write, M03LuConfession.NotAsked, M03SecrecyAnswer.NotTriggered);
+            RecordM10AndM11(read, write, true);
+            RecordM12(read, write, true);
+            RecordM13RouteA(read, write);
+            RecordM14RouteA(read, write);
+            Assert.That(M15FinalRollCallFacts.TryRecordShenFuturePlan(
+                M15ShenFuturePlan.OpenWorkshopTogether, read, write), Is.False,
+                "No banquet before the roll call is saved.");
+            Assert.That(M16AfternoonArrival.BanquetDue(read), Is.False);
+
+            RecordM15KeptStele(read, write);
+            Assert.That(M16AfternoonArrival.BanquetDue(read), Is.True, "She stayed with the crew, so she asks.");
+            Assert.That(M16AfternoonArrival.TryBegin(read, out _), Is.False,
+                "The afternoon waits until you have answered her.");
+            Assert.That(M15FinalRollCallFacts.TryRecordShenFuturePlan((M15ShenFuturePlan)9, read, write), Is.False);
+            Assert.That(M15FinalRollCallFacts.TryRecordShenFuturePlan(
+                M15ShenFuturePlan.KeepSailing, read, write), Is.True);
+            Assert.That(M15FinalRollCallFacts.TryRecordShenFuturePlan(
+                M15ShenFuturePlan.KeepSailing, read, write), Is.True, "Saving the same answer again is a retry.");
+            Assert.That(M15FinalRollCallFacts.TryRecordShenFuturePlan(
+                M15ShenFuturePlan.PartWays, read, write), Is.False, "A saved answer is not rewritten.");
+            Assert.That(M15FinalRollCallFacts.TryReadShenFuturePlan(read, out M15ShenFuturePlan? saved), Is.True);
+            Assert.That(saved, Is.EqualTo(M15ShenFuturePlan.KeepSailing));
+            Assert.That(M16AfternoonArrival.BanquetDue(read), Is.False);
+            Assert.That(M16AfternoonArrival.TryBegin(read, out var visit), Is.True);
+            visit.Dispose();
+            Assert.That(M16AfternoonArrival.ResolveClosingTone(read),
+                Is.EqualTo(M16RespectAgencyTone.RespectedOthersChoices), "Going to sea is not a parting.");
+
+            facts[M15FinalRollCallFacts.ShenFuturePlanKey] = (int)M15ShenFuturePlan.PartWays;
+            Assert.That(M16AfternoonArrival.ResolveClosingTone(read),
+                Is.EqualTo(M16RespectAgencyTone.PartedWaysWithClosure),
+                "Telling her you part ways means she only comes to settle things.");
+
+            facts[M15FinalRollCallFacts.ConfirmedKey] = 0;
+            Assert.That(M15FinalRollCallFacts.TryReadShenFuturePlan(read, out _), Is.False,
+                "An answer without a confirmed roll call is a torn save.");
+            Assert.That(M15FinalRollCallFacts.HasAnyPersistedFacts(read), Is.True);
+            facts[M15FinalRollCallFacts.ConfirmedKey] = 1;
+
+            Assert.That(M15FinalRollCallFacts.TryResetForNewVoyage(write), Is.True);
+            Assert.That(read(M15FinalRollCallFacts.ShenFuturePlanKey), Is.Zero, "A new voyage forgets the answer.");
+
+            var split = new Dictionary<string, int>();
+            SeedThroughM09(split);
+            RecordM10AndM11(Reader(split), (key, value) => split[key] = value, false);
+            Assert.That(M16AfternoonArrival.BanquetDue(Reader(split)), Is.False);
+            Assert.That(M16AfternoonArrival.BanquetSettled(Reader(split)), Is.True,
+                "She left the crew in M08, so nobody asks at the banquet.");
+        }
+
+        [Test]
+        public void LinchaoAfternoonNeedsTheSavedRollCallAndNeverWritesTheSave()
+        {
+            var facts = new Dictionary<string, int>();
+            SeedThroughM09(facts);
+            Func<string, int> read = Reader(facts);
+            Action<string, int> write = (key, value) => facts[key] = value;
+            WriteM03Camp(write, M03LuConfession.NotAsked, M03SecrecyAnswer.NotTriggered);
+            RecordM10AndM11(read, write, true);
+            RecordM12(read, write, true);
+            RecordM13RouteA(read, write);
+            RecordM14RouteA(read, write);
+            Assert.That(M16AfternoonArrival.TryBegin(read, out _), Is.False,
+                "Without a saved roll call the epilogue has not started.");
+            RecordM15KeptStele(read, write);
+            Assert.That(M15FinalRollCallFacts.TryRecordShenFuturePlan(
+                M15ShenFuturePlan.OpenWorkshopTogether, read, write), Is.True);
+            var before = new Dictionary<string, int>(facts);
+            Assert.That(M16AfternoonArrival.TryBegin(read, out var visit), Is.True);
+            using (visit)
+            {
+                Assert.That(visit.AtLinchaoAfternoon, Is.False, "Offering the afternoon is not being outside.");
+                Assert.That(visit.ShenLiWillingToMeet, Is.True, "She stayed with the crew in M08.");
+                Assert.That(visit.ClosingTone, Is.EqualTo(M16RespectAgencyTone.RespectedOthersChoices),
+                    "Liang Bo chose for himself and Shen Li was asked first.");
+                Assert.That(visit.TryStepOutside(), Is.True);
+                Assert.That(visit.AtLinchaoAfternoon, Is.True);
+                Assert.That(visit.TryStepOutside(), Is.False, "A late callback cannot step out twice.");
+                Assert.That(facts, Is.EquivalentTo(before), "Stepping out never writes or repairs a save.");
+
+                write(M16EpilogueFacts.StandingSpotKey, (int)M16StandingSpot.MemorialSteleSunset);
+                Assert.That(visit.AtLinchaoAfternoon, Is.True, "An epilogue commit in progress is the same afternoon.");
+                facts.Remove(M16EpilogueFacts.StandingSpotKey);
+
+                write(M05LandingFacts.ArrivalSequenceKey, read(M05LandingFacts.ArrivalSequenceKey) + 1);
+                Assert.That(visit.AtLinchaoAfternoon, Is.False);
+            }
+        }
+
+        [Test]
+        public void ClosingToneOnlyCountsChoicesThatRecordWhetherSomeoneWasAsked()
+        {
+            var standard = new Dictionary<string, int>();
+            SeedThroughM09(standard);
+            RecordM10AndM11(Reader(standard), (key, value) => standard[key] = value, true);
+            Assert.That(M16AfternoonArrival.ResolveClosingTone(Reader(standard)),
+                Is.EqualTo(M16RespectAgencyTone.RespectedOthersChoices));
+
+            var split = new Dictionary<string, int>();
+            SeedThroughM09(split);
+            RecordM10AndM11(Reader(split), (key, value) => split[key] = value, false);
+            Assert.That(M16AfternoonArrival.ShenLiStillAround(Reader(split)), Is.False);
+            Assert.That(M16AfternoonArrival.ResolveClosingTone(Reader(split)),
+                Is.EqualTo(M16RespectAgencyTone.ShenLiDeclinedMeeting),
+                "She split from the crew in M08, so she never speaks the closing line.");
+
+            var even = new Dictionary<string, int>();
+            SeedThroughM09(even);
+            Func<string, int> readEven = Reader(even);
+            Action<string, int> writeEven = (key, value) => even[key] = value;
+            Assert.That(M10AssemblyFacts.TryRecord(new M10AssemblyRecord(
+                true, M10RosterAccuracy.VerifiedFirstPass, M10BattleReportSource.CarriedFromM02,
+                M10HanLedgerUse.KeepConfidential, M10SupplyContractStatus.SignedFullCoverage,
+                false, false, true), readEven, writeEven), Is.True);
+            writeEven(M08FirstWorldNoticeFacts.ShenDivisionKey, (int)M08ShenDivision.ContinueTogether);
+            Assert.That(M11ReverseRescueFacts.TryRecord(new M11ReverseRescueRecord(
+                true, M11PassEntryMethod.LandGateNegotiation, true,
+                M11ThirdSquadConscriptionStance.NotInPass, M11RescueProvider.ShenLiShallowBoat, 3, true,
+                M11ShenDivisionPact.CallItEvenNextTime), readEven, writeEven), Is.True);
+            Assert.That(M16AfternoonArrival.ResolveClosingTone(readEven),
+                Is.EqualTo(M16RespectAgencyTone.NeutralMixedExperience),
+                "Calling it even keeps a promise but does not record asking her first.");
+
+            standard[M07ExtractionFacts.LiangChoiceKey] = (int)M07LiangChoice.ForcedToBoard;
+            Assert.That(M16AfternoonArrival.ResolveClosingTone(Reader(standard)),
+                Is.EqualTo(M16RespectAgencyTone.NeutralMixedExperience),
+                "One recorded override is not yet a habit of deciding for others.");
+        }
+
+        [Test]
+        public void ContinueAfterTheRollCallSpendsAnOrdinaryAfternoonInLinchao()
+        {
+            var root = new GameObject("M16 Linchao afternoon");
+            var facts = SeedThroughBanquet(M15ShenFuturePlan.OpenWorkshopTogether);
+            Func<string, int> read = Reader(facts);
+            Action<string, int> write = (key, value) => facts[key] = value;
+            var before = new Dictionary<string, int>(facts);
+            string previousLanguage = RpgUiLocalization.Language;
+            M06MineCampSceneHost resumed = null;
+            try
+            {
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                Assert.That(M06MineCampSceneHost.TryCreateResume(root.transform,
+                    ReturnStoryResumePoint.CampaignEntry, read, write, () => { }, out resumed), Is.True);
+                Assert.That(resumed.ActiveHomecomingCard, Is.Null, "M15 is already saved.");
+                Assert.That(resumed.ActiveBanquetCard, Is.Null, "The banquet is already answered.");
+                var card = resumed.ActiveAfternoonCard;
+                Assert.That(card, Is.Not.Null, "After the roll call the story stays in Linchao for the epilogue.");
+                Assert.That(card.Heading.text, Does.Contain("纪念日之后"));
+                Assert.That(card.Body.text.Replace("\n", ""), Does.Contain("临潮"));
+                Assert.That(resumed.ActiveCampaignEntry.TryOpenNextMainStoryStage(), Is.False,
+                    "A saved roll call is not yet the afternoon walk.");
+                Assert.That(resumed.ActiveCampaignEntry.CommandHub.FinaleHub.ActiveM16Host, Is.Null);
+
+                foreach (var locale in new[] { RpgUiLocalization.English, RpgUiLocalization.Chinese })
+                {
+                    RpgUiLocalization.SetLanguage(locale);
+                    card.LayoutForViewportAspect(320f / 800f);
+                    RpgFrameCapture.CaptureOverlayCanvasAt(card.Canvas,
+                        $"m16-afternoon-card-portrait-{(locale == RpgUiLocalization.Chinese ? "zh" : "en")}",
+                        320, 800);
+                }
+                AssertNoClosingPunctuationStartsALine(card.Body);
+                Assert.That(card.Choice(0).IsInteractable(), Is.True);
+                card.Choice(0).onClick.Invoke();
+                Assert.That(resumed.ActiveAfternoonCard, Is.Null);
+                var m16 = resumed.ActiveCampaignEntry.CommandHub.FinaleHub.ActiveM16Host;
+                var view = m16?.ActiveView;
+                Assert.That(view, Is.Not.Null, "Stepping out opens the ordinary afternoon.");
+                Assert.That(view.Heading.text, Does.Contain("普通的下午"));
+                Assert.That(facts, Is.EquivalentTo(before), "Walking out records nothing yet.");
+                view.LayoutForViewportAspect(320f / 800f);
+                RpgFrameCapture.CaptureOverlayCanvasAt(view.Panel.GetComponentInParent<Canvas>(),
+                    "m16-afternoon-portrait-zh", 320, 800);
+
+                view.Pager.FinishAll();
+                view.ProceedToDeskButton.onClick.Invoke();
+                view.Pager.FinishAll();
+                view.StepOutsideButton.onClick.Invoke();
+                Assert.That(m16.Session.Phase, Is.EqualTo(M16Phase.FinalStandingAndFadeOut));
+                view.Pager.FinishAll();
+                Assert.That(view.Body.text.Replace("\n", ""), Does.Contain("椅子给你留着"),
+                    "Asking first all the way gets Shen Li's respected line.");
+                view.LayoutForViewportAspect(320f / 800f);
+                RpgFrameCapture.CaptureOverlayCanvasAt(view.Panel.GetComponentInParent<Canvas>(),
+                    "m16-evening-portrait-zh", 320, 800);
+                view.SteleButton.onClick.Invoke();
+                Assert.That(m16.IsCompleted, Is.True);
+                resumed.Tick(0.016f);
+                Assert.That(m16.ActiveView, Is.SameAs(view), "The closing page stays up after the save.");
+                Assert.That(resumed.ActiveAfternoonCard, Is.Null);
+                view.Pager.FinishAll();
+                view.CloseEndingButton.onClick.Invoke();
+                Assert.That(m16.ActiveView, Is.Null);
+                Assert.That(M16EpilogueFacts.TryRead(read, out M16EpilogueRecord? saved), Is.True);
+                Assert.That(saved.HasValue, Is.True);
+                Assert.That(saved.Value.StandingSpot, Is.EqualTo(M16StandingSpot.MemorialSteleSunset));
+                Assert.That(saved.Value.ShenLiWillingToMeet, Is.True);
+                Assert.That(saved.Value.ClosingTone, Is.EqualTo(M16RespectAgencyTone.RespectedOthersChoices));
+                Assert.That(resumed.ActiveCampaignEntry.CommandHub.FinaleHub.EvaluateNextStage(),
+                    Is.EqualTo(ReturnFinaleStage.Completed));
+            }
+            finally
+            {
+                resumed?.Dispose();
+                RpgUiLocalization.SetLanguage(previousLanguage);
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
+        public void AtTheBanquetTellingShenLiYouPartLeadsToHerSettlingThingsAtTheEnd()
+        {
+            var root = new GameObject("M15 banquet");
+            var facts = SeedThroughM15();
+            Func<string, int> read = Reader(facts);
+            Action<string, int> write = (key, value) => facts[key] = value;
+            var before = new Dictionary<string, int>(facts);
+            string previousLanguage = RpgUiLocalization.Language;
+            M06MineCampSceneHost resumed = null;
+            try
+            {
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                Assert.That(M06MineCampSceneHost.TryCreateResume(root.transform,
+                    ReturnStoryResumePoint.CampaignEntry, read, write, () => { }, out resumed), Is.True);
+                var card = resumed.ActiveBanquetCard;
+                Assert.That(card, Is.Not.Null, "The evening of the roll call, Shen Li asks at the banquet.");
+                Assert.That(resumed.ActiveAfternoonCard, Is.Null);
+                Assert.That(card.Heading.text, Does.Contain("小宴"));
+                Assert.That(card.Body.text.Replace("\n", ""), Does.Contain("她问你"));
+                Assert.That(card.ChoiceCount, Is.EqualTo(3));
+                resumed.Tick(0.016f);
+                Assert.That(resumed.ActiveBanquetCard, Is.SameAs(card), "The question waits for an answer.");
+                Assert.That(facts, Is.EquivalentTo(before), "Asking records nothing.");
+
+                foreach (var locale in new[] { RpgUiLocalization.English, RpgUiLocalization.Chinese })
+                {
+                    RpgUiLocalization.SetLanguage(locale);
+                    card.LayoutForViewportAspect(320f / 800f);
+                    RpgFrameCapture.CaptureOverlayCanvasAt(card.Canvas,
+                        $"m15-banquet-card-portrait-{(locale == RpgUiLocalization.Chinese ? "zh" : "en")}",
+                        320, 800);
+                }
+                AssertNoClosingPunctuationStartsALine(card.Body);
+                card.LayoutForViewportAspect(16f / 9f);
+                RpgFrameCapture.CaptureOverlayCanvasAt(card.Canvas, "m15-banquet-card-landscape-zh", 1280, 720);
+                card.LayoutForViewportAspect(320f / 800f);
+
+                card.Choice(2).onClick.Invoke();
+                Assert.That(M15FinalRollCallFacts.TryReadShenFuturePlan(read, out M15ShenFuturePlan? plan), Is.True);
+                Assert.That(plan, Is.EqualTo(M15ShenFuturePlan.PartWays));
+                Assert.That(resumed.ActiveBanquetCard, Is.SameAs(card), "Her answer shows on the same card.");
+                Assert.That(card.ChoiceCount, Is.EqualTo(1));
+                Assert.That(card.Body.text.Replace("\n", ""), Does.Contain("端着碗坐到长桌另一头"));
+                Assert.That(card.Body.text, Does.Not.Contain("我来修"), "She has left the table.");
+                RpgFrameCapture.CaptureOverlayCanvasAt(card.Canvas, "m15-banquet-part-portrait-zh", 320, 800);
+                resumed.Tick(0.016f);
+                Assert.That(resumed.ActiveBanquetCard, Is.SameAs(card), "The answer stays up until you leave.");
+
+                card.Choice(0).onClick.Invoke();
+                Assert.That(resumed.ActiveBanquetCard, Is.Null);
+                var afternoon = resumed.ActiveAfternoonCard;
+                Assert.That(afternoon, Is.Not.Null, "After the banquet the days in Linchao go on.");
+                afternoon.Choice(0).onClick.Invoke();
+                var m16 = resumed.ActiveCampaignEntry.CommandHub.FinaleHub.ActiveM16Host;
+                var view = m16?.ActiveView;
+                Assert.That(view, Is.Not.Null);
+                Assert.That(m16.Session.ClosingTone, Is.EqualTo(M16RespectAgencyTone.PartedWaysWithClosure));
+                view.Pager.FinishAll();
+                view.ProceedToDeskButton.onClick.Invoke();
+                view.Pager.FinishAll();
+                view.StepOutsideButton.onClick.Invoke();
+                view.Pager.FinishAll();
+                Assert.That(view.Body.text.Replace("\n", ""), Does.Contain("账也清了"),
+                    "She comes only to settle things.");
+                Assert.That(view.Body.text, Does.Not.Contain("椅子给你留着"));
+            }
+            finally
+            {
+                resumed?.Dispose();
+                RpgUiLocalization.SetLanguage(previousLanguage);
+                UnityEngine.Object.DestroyImmediate(root);
             }
         }
 

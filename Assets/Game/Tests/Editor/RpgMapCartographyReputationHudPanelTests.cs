@@ -770,5 +770,73 @@ namespace Rpg.Tests.Editor
                 Object.DestroyImmediate(root);
             }
         }
+
+        [Test]
+        public void CartographyDistrictAndMilestoneRowsLocalizeLiveWithoutRebuildingRows()
+        {
+            string originalLocale = RpgUiLocalization.Language;
+            var root = new GameObject("CartographyRowsLocaleRoot");
+            try
+            {
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                using var boot = new RpgMapSceneBootstrapper(
+                    initialMapId: RpgWorldMapId.EchoWell,
+                    overrideTileSlices: new Sprite[] { null });
+                using var panel = new RpgMapCartographyReputationHudPanel(root.transform, boot);
+                Assert.IsTrue(panel.Show());
+
+                var rows = root.transform.Find("MapCartographyReputationHudPanel/CartographyReputationModalBox/DistrictAndMilestoneRows");
+                Assert.That(rows.childCount, Is.Positive);
+
+                Transform districtRow = rows.GetChild(0);
+                Transform milestoneRow = rows.GetChild(rows.childCount - 1);
+                StringAssert.StartsWith("DistrictRow_", districtRow.name);
+                StringAssert.StartsWith("MilestoneRow_", milestoneRow.name);
+
+                Text districtLabel = districtRow.Find("Label").GetComponent<Text>();
+                Text milestoneLabel = milestoneRow.Find("Label").GetComponent<Text>();
+
+                string districtZh = districtLabel.text;
+                string milestoneZh = milestoneLabel.text;
+                StringAssert.Contains("片区]", districtZh);
+                StringAssert.Contains("区块覆盖", districtZh);
+                StringAssert.Contains("[堪舆里程碑 ·", milestoneZh);
+                StringAssert.Contains("奖励：盐银 +", milestoneZh);
+
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                Assert.AreSame(districtRow, rows.GetChild(0));
+                Assert.AreSame(milestoneRow, rows.GetChild(rows.childCount - 1));
+                StringAssert.Contains("district]", districtLabel.text.ToLowerInvariant());
+                StringAssert.Contains("Chunk coverage", districtLabel.text);
+                StringAssert.Contains("[Survey milestone ·", milestoneLabel.text);
+                StringAssert.Contains("Reward: salt silver +", milestoneLabel.text);
+
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                Assert.AreSame(districtRow, rows.GetChild(0));
+                Assert.AreEqual(districtZh, districtLabel.text);
+                Assert.AreEqual(milestoneZh, milestoneLabel.text);
+
+                Assert.IsTrue(panel.TrySelectRegion(RpgWorldMapId.RedSaltHarbor));
+                Transform remoteDistrictRow = rows.GetChild(0);
+                Text remoteDistrictLabel = remoteDistrictRow.Find("Label").GetComponent<Text>();
+                string remoteDistrictZh = remoteDistrictLabel.text;
+                StringAssert.StartsWith("[片区] ", remoteDistrictZh);
+                Assert.That(remoteDistrictZh, Does.Not.Contain("区块覆盖"));
+
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                Assert.AreSame(remoteDistrictRow, rows.GetChild(0));
+                StringAssert.StartsWith("[District] ", remoteDistrictLabel.text);
+                Assert.That(remoteDistrictLabel.text, Does.Not.Contain("Chunk coverage"));
+
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                Assert.AreSame(remoteDistrictRow, rows.GetChild(0));
+                Assert.AreEqual(remoteDistrictZh, remoteDistrictLabel.text);
+            }
+            finally
+            {
+                RpgUiLocalization.SetLanguage(originalLocale);
+                Object.DestroyImmediate(root);
+            }
+        }
     }
 }

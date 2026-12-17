@@ -43,6 +43,9 @@ namespace Rpg.Runtime
 
         private bool _isPlaying;
         private bool _wasInBattle;
+        private bool _hasCustomTitle;
+        private bool _hasCustomSubtitle;
+        private bool _localeSubscribed;
         private float _elapsed;
         private float _pollTimer;
         private BattleStingerKind _activeKind = BattleStingerKind.BattleStart;
@@ -138,6 +141,7 @@ namespace Rpg.Runtime
 
         public void EnsureVisualsBuilt()
         {
+            SubscribeLocalization();
             if (_canvasRoot != null)
             {
                 return;
@@ -207,8 +211,17 @@ namespace Rpg.Runtime
             _activeKind = kind;
 
             ResolveDefaultCopy(kind, out string defaultTitle, out string defaultSubtitle, out Color accentColor);
-            _titleText.text = string.IsNullOrWhiteSpace(customTitle) ? defaultTitle : customTitle.Trim();
-            _subtitleText.text = string.IsNullOrWhiteSpace(customSubtitle) ? defaultSubtitle : customSubtitle.Trim();
+            _hasCustomTitle = !string.IsNullOrWhiteSpace(customTitle);
+            _hasCustomSubtitle = !string.IsNullOrWhiteSpace(customSubtitle);
+            Font font = RpgUiLocalization.ResolveUiTextFont();
+            if (font != null)
+            {
+                _titleText.font = font;
+                _subtitleText.font = font;
+            }
+
+            _titleText.text = _hasCustomTitle ? customTitle.Trim() : defaultTitle;
+            _subtitleText.text = _hasCustomSubtitle ? customSubtitle.Trim() : defaultSubtitle;
             _titleText.color = accentColor;
 
             _elapsed = 0f;
@@ -221,6 +234,8 @@ namespace Rpg.Runtime
         {
             _isPlaying = false;
             _elapsed = 0f;
+            _hasCustomTitle = false;
+            _hasCustomSubtitle = false;
             if (_canvasRoot != null)
             {
                 ApplyPose(0f, 0f, 0f, 1f);
@@ -279,7 +294,10 @@ namespace Rpg.Runtime
 
         public void CleanupVisuals()
         {
+            UnsubscribeLocalization();
             _isPlaying = false;
+            _hasCustomTitle = false;
+            _hasCustomSubtitle = false;
             if (_canvasRoot != null)
             {
                 RpgPresentationMath.DestroySafe(_canvasRoot);
@@ -300,6 +318,61 @@ namespace Rpg.Runtime
             {
                 RpgPresentationMath.DestroySafe(_ribbonTexture);
                 _ribbonTexture = null;
+            }
+        }
+
+        private void SubscribeLocalization()
+        {
+            if (_localeSubscribed)
+            {
+                return;
+            }
+
+            RpgUiLocalization.Changed += HandleLocaleChanged;
+            _localeSubscribed = true;
+        }
+
+        private void UnsubscribeLocalization()
+        {
+            if (!_localeSubscribed)
+            {
+                return;
+            }
+
+            RpgUiLocalization.Changed -= HandleLocaleChanged;
+            _localeSubscribed = false;
+        }
+
+        private void HandleLocaleChanged()
+        {
+            Font font = RpgUiLocalization.ResolveUiTextFont();
+            if (font != null)
+            {
+                if (_titleText != null)
+                {
+                    _titleText.font = font;
+                }
+
+                if (_subtitleText != null)
+                {
+                    _subtitleText.font = font;
+                }
+            }
+
+            if (!_isPlaying)
+            {
+                return;
+            }
+
+            ResolveDefaultCopy(_activeKind, out string defaultTitle, out string defaultSubtitle, out _);
+            if (!_hasCustomTitle && _titleText != null)
+            {
+                _titleText.text = defaultTitle;
+            }
+
+            if (!_hasCustomSubtitle && _subtitleText != null)
+            {
+                _subtitleText.text = defaultSubtitle;
             }
         }
 

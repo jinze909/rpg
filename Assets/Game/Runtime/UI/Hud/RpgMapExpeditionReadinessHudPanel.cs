@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Text;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -242,6 +243,120 @@ namespace Rpg.Runtime
             }
         }
 
+        private void RefreshGradeBannerCopy()
+        {
+            UpdateGradeBannerFit();
+            if (_gradeBannerText == null || string.IsNullOrEmpty(_lastReport.MapDisplayNameZh))
+                return;
+
+            _gradeBannerText.text = FormatGradeBannerCopy(_lastReport);
+        }
+
+        private void UpdateGradeBannerFit()
+        {
+            if (_gradeBannerText == null)
+                return;
+
+            bool english = RpgUiLocalization.Language == RpgUiLocalization.English;
+            _gradeBannerText.fontSize = _isNarrowPortraitLayout
+                ? (english ? 32 : 38)
+                : (english ? 12 : 13);
+        }
+
+        private static string FormatGradeBannerCopy(RpgMapExpeditionReadinessReport report)
+        {
+            if (RpgUiLocalization.Language == RpgUiLocalization.Chinese &&
+                !string.IsNullOrEmpty(report.ChecklistSummaryZh))
+            {
+                return report.ChecklistSummaryZh;
+            }
+
+            var sb = new StringBuilder(192);
+            sb.Append(string.Format(
+                RpgUiLocalization.Get("map.expedition.readiness.summary_head"),
+                report.MapDisplayNameZh,
+                report.Score,
+                LocalizedGradeLabel(report.Grade),
+                LocalizedRiskLabel(report.TravelRiskLevel)));
+
+            bool recommendRest = !string.IsNullOrEmpty(report.ChecklistSummaryZh) &&
+                report.ChecklistSummaryZh.IndexOf(
+                    RpgUiLocalization.Get("map.expedition.readiness.summary_rest", RpgUiLocalization.Chinese),
+                    StringComparison.Ordinal) >= 0;
+
+            if (report.RecommendedSupplyIds != null && report.RecommendedSupplyIds.Count > 0)
+            {
+                sb.Append(RpgUiLocalization.Get("map.expedition.readiness.summary_buy"));
+                string sep = RpgUiLocalization.Get("map.expedition.readiness.list_separator");
+                for (int i = 0; i < report.RecommendedSupplyIds.Count; i++)
+                {
+                    if (i > 0)
+                        sb.Append(sep);
+                    sb.Append(LocalizedSupplyShortName(report.RecommendedSupplyIds[i]));
+                }
+            }
+            else
+            {
+                bool allReady = report.HasHealingStock && report.HasVisibilityPrep &&
+                    report.HasStealthOrFlarePrep && report.HasShortcutTools;
+                sb.Append(RpgUiLocalization.Get(allReady
+                    ? "map.expedition.readiness.summary_all_ready"
+                    : "map.expedition.readiness.summary_optional"));
+                if (!recommendRest)
+                    sb.Append(RpgUiLocalization.Get("map.expedition.readiness.summary_depart"));
+            }
+
+            if (recommendRest)
+                sb.Append(RpgUiLocalization.Get("map.expedition.readiness.summary_rest"));
+
+            return sb.ToString();
+        }
+
+        private static string LocalizedGradeLabel(RpgMapReadinessGrade grade)
+        {
+            switch (grade)
+            {
+                case RpgMapReadinessGrade.WellPrepared:
+                    return RpgUiLocalization.Get("map.expedition.readiness.grade.well_prepared");
+                case RpgMapReadinessGrade.Ready:
+                    return RpgUiLocalization.Get("map.expedition.readiness.grade.ready");
+                case RpgMapReadinessGrade.Underprepared:
+                    return RpgUiLocalization.Get("map.expedition.readiness.grade.underprepared");
+                default:
+                    return RpgUiLocalization.Get("map.expedition.readiness.grade.critical");
+            }
+        }
+
+        private static string LocalizedRiskLabel(RpgMapTravelRiskLevel level)
+        {
+            switch (level)
+            {
+                case RpgMapTravelRiskLevel.Hazardous:
+                    return RpgUiLocalization.Get("map.weather.risk.hazardous");
+                case RpgMapTravelRiskLevel.Caution:
+                    return RpgUiLocalization.Get("map.weather.risk.caution");
+                case RpgMapTravelRiskLevel.StealthAdvantage:
+                    return RpgUiLocalization.Get("map.weather.risk.stealth");
+                case RpgMapTravelRiskLevel.Safe:
+                default:
+                    return RpgUiLocalization.Get("map.weather.risk.safe");
+            }
+        }
+
+        private static string LocalizedSupplyShortName(string supplyId)
+        {
+            switch (supplyId)
+            {
+                case "gauze": return RpgUiLocalization.Get("map.field.supply.short.gauze");
+                case "rations": return RpgUiLocalization.Get("map.field.supply.short.rations");
+                case "lamp_oil": return RpgUiLocalization.Get("map.field.supply.short.lamp_oil");
+                case "damp_cloth": return RpgUiLocalization.Get("map.field.supply.short.damp_cloth");
+                case "flare": return RpgUiLocalization.Get("map.field.supply.short.flare");
+                case "iron_clamps": return RpgUiLocalization.Get("map.field.supply.short.iron_clamps");
+                default: return supplyId;
+            }
+        }
+
         private void RefreshCheckRowCopy()
         {
             for (int i = 0; i < _checkRowBindings.Count; i++)
@@ -260,6 +375,7 @@ namespace Rpg.Runtime
                 return;
 
             RefreshHeadingCopy();
+            RefreshGradeBannerCopy();
             RefreshFeedbackCopy();
             RefreshCheckRowCopy();
 
@@ -306,7 +422,7 @@ namespace Rpg.Runtime
                 _headerText.fontSize = 34;
 
                 SetAnchors(_gradeBannerRect, new Vector2(0.04f, 0.720f), new Vector2(0.96f, 0.895f));
-                _gradeBannerText.fontSize = 38;
+                UpdateGradeBannerFit();
 
                 SetAnchors(_feedbackText.rectTransform, new Vector2(0.04f, 0.640f), new Vector2(0.96f, 0.710f));
                 _feedbackText.fontSize = 36;
@@ -327,7 +443,7 @@ namespace Rpg.Runtime
                 _headerText.fontSize = 15;
 
                 SetAnchors(_gradeBannerRect, new Vector2(0.04f, 0.69f), new Vector2(0.96f, 0.87f));
-                _gradeBannerText.fontSize = 13;
+                UpdateGradeBannerFit();
 
                 SetAnchors(_feedbackText.rectTransform, new Vector2(0.04f, 0.61f), new Vector2(0.96f, 0.68f));
                 _feedbackText.fontSize = 12;
@@ -423,7 +539,7 @@ namespace Rpg.Runtime
             RefreshHeadingCopy();
 
             _gradeBannerImage.color = ResolveGradeColor(_lastReport.Grade);
-            _gradeBannerText.text = _lastReport.ChecklistSummaryZh;
+            RefreshGradeBannerCopy();
 
             bool hasRecommendations = _lastReport.RecommendedSupplyIds.Count > 0;
             _buyRecommendedButton.interactable = hasRecommendations;
