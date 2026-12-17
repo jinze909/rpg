@@ -407,7 +407,7 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
-        public void BoatyardBriefingNeedsTheBellTowerTalkAndNeverClaimsTheSixPreparations()
+        public void BoatyardBriefingNeedsTheBellTowerTalkAndTheWalkThroughTheSixPreparations()
         {
             var facts = new Dictionary<string, int>();
             SeedThroughM09(facts);
@@ -428,13 +428,105 @@ namespace Rpg.Tests.Editor
                 Assert.That(visit.FleetBriefingReady, Is.True);
                 Assert.That(visit.CanDepartNow, Is.True);
                 Assert.That(visit.SafetyPrepComplete, Is.False,
-                    "Nothing in the save proves the six preparations, so the scene never claims them.");
+                    "Sitting down at the boatyard is not yet checking the six preparations.");
                 Assert.That(visit.TryGatherAtBoatyard(), Is.False, "A late callback cannot reopen this visit.");
+                Assert.That(visit.TryWalkThroughSixPreparations(), Is.True);
+                Assert.That(visit.SafetyPrepComplete, Is.True,
+                    "Each of the six resolves by its minimum workable plan once the player checks them.");
+                Assert.That(visit.TryWalkThroughSixPreparations(), Is.False, "The check runs once per briefing.");
                 Assert.That(facts, Is.EquivalentTo(before), "Calling the crew never writes or repairs a save.");
 
                 write(M05LandingFacts.ArrivalSequenceKey, read(M05LandingFacts.ArrivalSequenceKey) + 1);
                 Assert.That(visit.FleetBriefingReady, Is.False);
                 Assert.That(visit.CanDepartNow, Is.False);
+                Assert.That(visit.SafetyPrepComplete, Is.False, "Another voyage needs its own check.");
+            }
+
+            Assert.That(M13DockEveArrival.TryBegin(read, out var early), Is.True);
+            using (early)
+                Assert.That(early.TryWalkThroughSixPreparations(), Is.False,
+                    "The six are checked at the chart table, not before the crew is called.");
+        }
+
+        [Test]
+        public void ContinueAfterTheBellTowerChecksTheSixThenTakesTheBellTowerByNight() =>
+            CheckNightDepartureFromTheBoatyard(M13ApproachRoute.RouteBBellTowerAssault);
+
+        [Test]
+        public void ContinueAfterTheBellTowerChecksTheSixThenRunsTheOldCanal() =>
+            CheckNightDepartureFromTheBoatyard(M13ApproachRoute.RouteCOldCanalNightRun);
+
+        private static void CheckNightDepartureFromTheBoatyard(M13ApproachRoute route)
+        {
+            var root = new GameObject("M13 night departure");
+            var facts = new Dictionary<string, int>();
+            SeedThroughM09(facts);
+            Func<string, int> read = Reader(facts);
+            Action<string, int> write = (key, value) => facts[key] = value;
+            WriteM03Camp(write, M03LuConfession.NotAsked, M03SecrecyAnswer.NotTriggered);
+            RecordM10AndM11(read, write, true);
+            RecordM12(read, write, true);
+            var before = new Dictionary<string, int>(facts);
+            string previousLanguage = RpgUiLocalization.Language;
+            M06MineCampSceneHost resumed = null;
+            try
+            {
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                Assert.That(M06MineCampSceneHost.TryCreateResume(root.transform,
+                    ReturnStoryResumePoint.CampaignEntry, read, write, () => { }, out resumed), Is.True);
+                var card = resumed.ActiveDockEveCard;
+                Assert.That(card, Is.Not.Null);
+                card.Choice(0).onClick.Invoke();
+                var m13 = resumed.ActiveCampaignEntry.CommandHub.FinaleHub.ActiveM13Host;
+                var view = m13?.ActiveView;
+                Assert.That(view, Is.Not.Null);
+                view.Pager.FinishAll();
+                Assert.That(view.RouteBButton.IsInteractable(), Is.False);
+                Assert.That(view.RouteCButton.IsInteractable(), Is.False);
+                Assert.That(view.CompletePrepButton.IsInteractable(), Is.True,
+                    "Checking the six preparations is the player's own step at the chart table.");
+                view.CompletePrepButton.onClick.Invoke();
+                Assert.That(m13.Session.SafetyPreparationComplete, Is.True);
+                Assert.That(view.Pager.FullText, Does.Contain("六项准备都核完了"));
+                Assert.That(view.AcceptRiskConsentButton.gameObject.activeSelf, Is.False,
+                    "With every post backed up nobody is asked to accept losing A Yuan.");
+                Assert.That(facts, Is.EquivalentTo(before), "The check itself saves nothing.");
+                view.Pager.FinishAll();
+                Assert.That(view.CompletePrepButton.IsInteractable(), Is.False);
+                Assert.That(view.RouteCButton.IsInteractable(), Is.True,
+                    "With the six checked the canal run is open.");
+                Assert.That(view.RouteBButton.IsInteractable(), Is.False,
+                    "The bell tower still needs the convoy told what three strokes mean.");
+                if (route == M13ApproachRoute.RouteBBellTowerAssault)
+                {
+                    view.AgreeThreeBellsButton.onClick.Invoke();
+                    view.Pager.FinishAll();
+                    Assert.That(view.RouteBButton.IsInteractable(), Is.True);
+                    view.LayoutForViewportAspect(320f / 800f);
+                    RpgFrameCapture.CaptureOverlayCanvasAt(view.Panel.GetComponentInParent<Canvas>(),
+                        "m13-boatyard-table-prepared-portrait-zh", 320, 800);
+                    view.RouteBButton.onClick.Invoke();
+                }
+                else
+                {
+                    view.RouteCButton.onClick.Invoke();
+                }
+                Assert.That(M13DepartureRiskFacts.TryReadDeparture(read, out M13DepartureRecord? saved), Is.True);
+                Assert.That(saved.HasValue, Is.True, "Choosing a night route saves the departure.");
+                Assert.That(saved.Value.Route, Is.EqualTo(route));
+                Assert.That(saved.Value.SafetyPreparationComplete, Is.True);
+                Assert.That(saved.Value.ExplicitHighRiskConsent, Is.False);
+                Assert.That(saved.Value.ThreeBellReverseSignalAgreed,
+                    Is.EqualTo(route == M13ApproachRoute.RouteBBellTowerAssault));
+                Assert.That(saved.Value.CanAyuanSufferHighRiskOutcome, Is.False,
+                    "With the six preparations behind every post A Yuan comes back safe.");
+            }
+            finally
+            {
+                resumed?.Dispose();
+                RpgUiLocalization.SetLanguage(previousLanguage);
+                UnityEngine.Object.DestroyImmediate(root);
+            }
             }
         }
 
@@ -655,6 +747,155 @@ namespace Rpg.Tests.Editor
                 Assert.That(saved.Value.TotalAccountedCivilians, Is.EqualTo(22));
                 Assert.That(saved.Value.AyuanOutcome, Is.EqualTo(M14AyuanOutcome.Safe));
                 Assert.That(resumed.ActiveStraitCard, Is.Null);
+            }
+            finally
+            {
+                resumed?.Dispose();
+                RpgUiLocalization.SetLanguage(previousLanguage);
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        private static void RecordM13Night(Func<string, int> read, Action<string, int> write,
+            M13ApproachRoute route)
+        {
+            Assert.That(M13DepartureRiskFacts.TryRecordDeparture(new M13DepartureRecord(
+                route, true, false, false, route == M13ApproachRoute.RouteBBellTowerAssault),
+                read, write), Is.True);
+        }
+
+        [Test]
+        public void NightApproachesTakeTheirOwnProofAndLeaveTheDayPapersAtTheDock()
+        {
+            foreach (var route in new[] {
+                M13ApproachRoute.RouteBBellTowerAssault, M13ApproachRoute.RouteCOldCanalNightRun })
+            {
+                var facts = new Dictionary<string, int>();
+                SeedThroughM09(facts);
+                Func<string, int> read = Reader(facts);
+                Action<string, int> write = (key, value) => facts[key] = value;
+                WriteM03Camp(write, M03LuConfession.NotAsked, M03SecrecyAnswer.NotTriggered);
+                RecordM10AndM11(read, write, true);
+                RecordM12(read, write, true);
+                RecordM13Night(read, write, route);
+                if (route == M13ApproachRoute.RouteCOldCanalNightRun)
+                    Assert.That(RC04DingYueReefFacts.TryRecord(new RC04ReefRecord(
+                        RC04DingYueReefFacts.RequiredListeningRounds, false,
+                        RC04Resolution.BringDingYueBack), read, write), Is.True);
+                var before = new Dictionary<string, int>(facts);
+                Assert.That(M14StraitArrival.TryBegin(read, out var visit), Is.True, route.ToString());
+                using (visit)
+                {
+                    bool tower = route == M13ApproachRoute.RouteBBellTowerAssault;
+                    Assert.That(visit.Route, Is.EqualTo(route));
+                    Assert.That(visit.NeedsActingPortGuarantee, Is.False);
+                    Assert.That(visit.ThreeOpenDoorBellsRung, Is.False, "Not up in the tower yet.");
+                    Assert.That(visit.FogRelayCompleted, Is.False, "Not in the canal yet.");
+                    Assert.That(visit.TryLandAtSquare(), Is.True);
+                    Assert.That(visit.AtStraitAction, Is.True);
+                    Assert.That(visit.ThreeOpenDoorBellsRung, Is.EqualTo(tower));
+                    Assert.That(visit.FogRelayCompleted, Is.EqualTo(!tower));
+                    Assert.That(visit.FogMasteryBonusAvailable, Is.EqualTo(!tower),
+                        "Only the canal run uses what the reef taught.");
+                    Assert.That(visit.ValidSupervisionCredentials, Is.False, "Nobody shows papers at night.");
+                    Assert.That(visit.ValidPortGuarantee, Is.False);
+                    Assert.That(visit.YiLeiPresentWithAuthority, Is.False);
+                    Assert.That(visit.LuJunPresentAtPass, Is.False,
+                        "The day witnesses belong to the square, not the night routes.");
+                    Assert.That(visit.CivilianCounts.Departing, Is.GreaterThan(0));
+                    Assert.That(facts, Is.EquivalentTo(before), "The approach never writes a save.");
+
+                    write(M05LandingFacts.ArrivalSequenceKey, read(M05LandingFacts.ArrivalSequenceKey) + 1);
+                    Assert.That(visit.ThreeOpenDoorBellsRung, Is.False);
+                    Assert.That(visit.FogRelayCompleted, Is.False);
+                    Assert.That(visit.FogMasteryBonusAvailable, Is.False);
+                }
+            }
+        }
+
+        [Test]
+        public void ContinueAfterTheTowerDepartureRingsTheBellsAndCastsOffWithAYuan() =>
+            CheckNightPassage(M13ApproachRoute.RouteBBellTowerAssault);
+
+        [Test]
+        public void ContinueAfterTheCanalDepartureRelaysTheNamesAndCastsOffWithAYuan() =>
+            CheckNightPassage(M13ApproachRoute.RouteCOldCanalNightRun);
+
+        private static void CheckNightPassage(M13ApproachRoute route)
+        {
+            bool tower = route == M13ApproachRoute.RouteBBellTowerAssault;
+            var root = new GameObject("M14 night passage");
+            var facts = new Dictionary<string, int>();
+            SeedThroughM09(facts);
+            Func<string, int> read = Reader(facts);
+            Action<string, int> write = (key, value) => facts[key] = value;
+            WriteM03Camp(write, M03LuConfession.NotAsked, M03SecrecyAnswer.NotTriggered);
+            RecordM10AndM11(read, write, true);
+            RecordM12(read, write, true);
+            RecordM13Night(read, write, route);
+            var before = new Dictionary<string, int>(facts);
+            string previousLanguage = RpgUiLocalization.Language;
+            M06MineCampSceneHost resumed = null;
+            string name = tower ? "tower" : "canal";
+            try
+            {
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                Assert.That(M06MineCampSceneHost.TryCreateResume(root.transform,
+                    ReturnStoryResumePoint.CampaignEntry, read, write, () => { }, out resumed), Is.True);
+                var card = resumed.ActiveStraitCard;
+                Assert.That(card, Is.Not.Null, "After a night departure the story goes on to Huilan.");
+                Assert.That(card.Heading.text, Does.Contain("拔锚"));
+                Assert.That(card.Body.text.Replace("\n", ""), Does.Contain(tower ? "钟楼" : "旧运渠"));
+                Assert.That(card.Body.text, Does.Not.Contain("码头"),
+                    "The night routes never tie up at the day dock.");
+                Assert.That(resumed.ActiveCampaignEntry.TryOpenNextMainStoryStage(), Is.False,
+                    "Weighing anchor is not yet the night action.");
+                foreach (var locale in new[] { RpgUiLocalization.English, RpgUiLocalization.Chinese })
+                {
+                    RpgUiLocalization.SetLanguage(locale);
+                    card.LayoutForViewportAspect(320f / 800f);
+                    RpgFrameCapture.CaptureOverlayCanvasAt(card.Canvas,
+                        $"m14-{name}-card-portrait-{(locale == RpgUiLocalization.Chinese ? "zh" : "en")}",
+                        320, 800);
+                }
+                AssertNoClosingPunctuationStartsALine(card.Body);
+                card.Choice(0).onClick.Invoke();
+                Assert.That(resumed.ActiveStraitCard, Is.Null);
+                var m14 = resumed.ActiveCampaignEntry.CommandHub.FinaleHub.ActiveM14Host;
+                var view = m14?.ActiveView;
+                Assert.That(view, Is.Not.Null, "The approach opens the night action.");
+                Assert.That(view.Heading.text, Does.Contain(tower ? "钟楼" : "旧运渠"));
+                Assert.That(facts, Is.EquivalentTo(before), "Arriving records nothing yet.");
+                view.LayoutForViewportAspect(320f / 800f);
+                RpgFrameCapture.CaptureOverlayCanvasAt(view.Panel.GetComponentInParent<Canvas>(),
+                    $"m14-{name}-portrait-zh", 320, 800);
+
+                view.Pager.FinishAll();
+                var act = tower ? view.StopAtEscortButton : view.CompleteFogRelayButton;
+                Assert.That(act.IsInteractable(), Is.True);
+                act.onClick.Invoke();
+                Assert.That(m14.Session.Phase, Is.EqualTo(M14Phase.CivilianExitVerification),
+                    tower ? "The convoy was told three strokes mean open, so the grate rises."
+                        : "Boat after boat answers in the fog, so the canal run holds.");
+                view.Pager.FinishAll();
+                view.VerifyCivilianExitButton.onClick.Invoke();
+                Assert.That(m14.Session.Phase, Is.EqualTo(M14Phase.AyuanPositionResolution));
+                Assert.That(view.Heading.text, Does.Contain("开船"),
+                    "With the six preparations behind his post A Yuan comes back to the helm.");
+                view.Pager.FinishAll();
+                view.LayoutForViewportAspect(320f / 800f);
+                RpgFrameCapture.CaptureOverlayCanvasAt(view.Panel.GetComponentInParent<Canvas>(),
+                    $"m14-{name}-cast-off-portrait-zh", 320, 800);
+                view.SettleAyuanSafeButton.onClick.Invoke();
+                Assert.That(M14FinalPassageFacts.TryRead(read, out M14FinalPassageRecord? saved), Is.True);
+                Assert.That(saved.HasValue, Is.True, "Settling A Yuan saves the passage.");
+                Assert.That(saved.Value.ExecutedRoute, Is.EqualTo(route));
+                Assert.That(saved.Value.BorderForceAction, Is.EqualTo(tower
+                    ? M14BorderForceAction.StopAtEscort : M14BorderForceAction.NotRouteB));
+                Assert.That(saved.Value.YiLeiPresentWithAuthority, Is.False);
+                Assert.That(saved.Value.LuJunPresentAtPass, Is.False);
+                Assert.That(saved.Value.FogMasteryBonusApplied, Is.False, "The reef case is not closed in this save.");
+                Assert.That(saved.Value.AyuanOutcome, Is.EqualTo(M14AyuanOutcome.Safe));
             }
             finally
             {

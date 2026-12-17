@@ -11554,6 +11554,22 @@ MonoBehaviour:
     m_Localized: "Leave the banquet"
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955270223
+    m_Localized: "The anchor chain comes up. The fleet leaves the boatyard with its lamps out and waits in the dark off Huilan. The bell tower's shadow lies across the water; the convoy knows three strokes mean the gate is open."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270224
+    m_Localized: "Lead your people to the tower"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270225
+    m_Localized: "The anchor chain comes up. The fleet leaves the boatyard with its lamps out. Fog rolls in off the water, and the mouth of the old canal waits somewhere ahead in it."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270226
+    m_Localized: "Steer into the old canal"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

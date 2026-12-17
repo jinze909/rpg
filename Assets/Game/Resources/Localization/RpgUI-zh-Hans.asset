@@ -11550,6 +11550,22 @@ MonoBehaviour:
     m_Localized: "离开小宴"
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955270223
+    m_Localized: "锚链收了上来。船队熄了灯离开船坞，停在回澜关外的暗处。钟楼的影子压在水面上。三声钟是“开门”，船队和关里的人都知道。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270224
+    m_Localized: "带人摸到钟楼下"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270225
+    m_Localized: "锚链收了上来。船队熄了灯离开船坞。雾从水面上漫起来，旧运渠的口子就在前头的雾里。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270226
+    m_Localized: "驶进旧运渠"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

@@ -423,9 +423,11 @@ namespace Rpg.Runtime
                 JiangShenPresence = () => bellTower?.JiangShenPresence ?? M12JiangShenPresence.None,
                 YiLeiPresentWithAuthority = () => bellTower?.YiLeiPresentWithAuthority == true,
                 // M13 counts as a briefing only once the crew is called to
-                // the boatyard; the six preparations are never claimed.
+                // the boatyard; the six preparations count only after the
+                // player walks through them at the chart table.
                 FleetBriefingReady = () => dockEve?.FleetBriefingReady == true,
                 SafetyPrepComplete = () => dockEve?.SafetyPrepComplete == true,
+                WalkThroughSixPreparations = () => dockEve?.TryWalkThroughSixPreparations() == true,
                 CanDepartNow = () => dockEve?.CanDepartNow == true,
                 // M14 runs only after the landing at Huilan; papers and
                 // presence come from the saved bell-tower record.
@@ -433,6 +435,11 @@ namespace Rpg.Runtime
                 ValidSupervisionCredentials = () => strait?.ValidSupervisionCredentials == true,
                 ValidPortGuarantee = () => strait?.ValidPortGuarantee == true,
                 ReadCivilianCounts = () => strait != null ? strait.CivilianCounts : default,
+                // Night routes: the tower bells and the fog relay are the
+                // route's own action, run after the approach card.
+                ThreeOpenDoorBellsRung = () => strait?.ThreeOpenDoorBellsRung == true,
+                FogRelayCompleted = () => strait?.FogRelayCompleted == true,
+                FogMasteryBonusAvailable = () => strait?.FogMasteryBonusAvailable == true,
                 M14YiLeiPresentWithAuthority = () => strait?.YiLeiPresentWithAuthority == true,
                 M14LuJunPresentAtPass = () => strait?.LuJunPresentAtPass == true,
                 // M15 opens only once the fleet is home at Linchao.
@@ -710,10 +717,29 @@ namespace Rpg.Runtime
             }
         }
 
-        private RpgStoryChoiceCardView LandingCard(M14StraitArrival visit) =>
-            new RpgStoryChoiceCardView(parent, "m14.landing.heading",
-                "m14.landing.body", true,
-                ("m14.landing.go", () => LandAtSquare(visit)));
+        // The approach follows the saved departure: the dock by day, the
+        // bell tower or the old canal by night.
+        private RpgStoryChoiceCardView LandingCard(M14StraitArrival visit)
+        {
+            string body, go;
+            switch (visit.Route)
+            {
+                case M13ApproachRoute.RouteBBellTowerAssault:
+                    body = "m14.landing.tower.body";
+                    go = "m14.landing.tower.go";
+                    break;
+                case M13ApproachRoute.RouteCOldCanalNightRun:
+                    body = "m14.landing.canal.body";
+                    go = "m14.landing.canal.go";
+                    break;
+                default:
+                    body = "m14.landing.body";
+                    go = "m14.landing.go";
+                    break;
+            }
+            return new RpgStoryChoiceCardView(parent, "m14.landing.heading", body, true,
+                (go, () => LandAtSquare(visit)));
+        }
 
         private void SecureActingPortGuarantee(M14StraitArrival visit)
         {

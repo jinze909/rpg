@@ -80,6 +80,7 @@ namespace Rpg.Runtime
         private readonly Func<bool> fleetBriefingReady;
         private readonly Func<bool> initialSafetyPrepComplete;
         private readonly Func<bool> canDepartNow;
+        private readonly Func<bool> walkThroughPreparations;
         private readonly Func<string, int> getInt;
         private readonly Action<string, int> setInt;
         private M13DepartureRiskSession session;
@@ -102,9 +103,14 @@ namespace Rpg.Runtime
             Func<bool> initialSafetyPrepComplete,
             Func<bool> canDepartNow,
             Func<string, int> getInt,
-            Action<string, int> setInt)
+            Action<string, int> setInt,
+            Func<bool> walkThroughPreparations = null)
         {
             this.parent = parent ?? throw new ArgumentNullException(nameof(parent));
+            // The scene's own walk through the six preparations at the chart
+            // table, run when the player presses "check the six preparations".
+            // It only produces scene evidence; the live read below decides.
+            this.walkThroughPreparations = walkThroughPreparations;
             this.fleetBriefingReady = fleetBriefingReady ??
                 throw new ArgumentNullException(nameof(fleetBriefingReady));
             this.initialSafetyPrepComplete = initialSafetyPrepComplete ??
@@ -214,6 +220,12 @@ namespace Rpg.Runtime
             int? arrivalSequence = openedArrivalSequence;
             if (!IsCurrentOwner(verifyingView, verifyingSession) ||
                 verifyingSession.IsDeparted || !arrivalSequence.HasValue)
+                return false;
+
+            walkThroughPreparations?.Invoke();
+            if (!IsCurrentOwner(verifyingView, verifyingSession) ||
+                verifyingSession.IsDeparted ||
+                getInt(M05LandingFacts.ArrivalSequenceKey) != arrivalSequence.Value)
                 return false;
 
             // This delegate reads the actual six-preparation state, not a
