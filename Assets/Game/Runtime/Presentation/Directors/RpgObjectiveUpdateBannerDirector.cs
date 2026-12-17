@@ -141,10 +141,7 @@ namespace Rpg.Runtime
             _canvas.overrideSorting = true;
 
             var scaler = _canvasRoot.GetComponent<CanvasScaler>();
-            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            scaler.referenceResolution = new Vector2(1920f, 1080f);
-            scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.MatchWidthOrHeight;
-            scaler.matchWidthOrHeight = 0.5f;
+            RpgUiTheme.FitReferenceArea(scaler, new Vector2(1920f, 1080f));
 
             var panelGo = new GameObject("ObjectiveBannerPanel", typeof(RectTransform), typeof(CanvasGroup), typeof(Image));
             panelGo.transform.SetParent(_canvasRoot.transform, false);
