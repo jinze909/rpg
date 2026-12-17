@@ -557,6 +557,8 @@ ADDITIONAL_UNITY_TESTS = {
             "Rpg.Tests.Editor.RC05MountainSkirmishTests.GuardingTheSaltIsAnOrkFightThatOnlyRecordsTheSkirmish",
         "ALostFightRetriesFromItsOpeningAndLeavingRestoresTheParty":
             "Rpg.Tests.Editor.RC05MountainSkirmishTests.ALostFightRetriesFromItsOpeningAndLeavingRestoresTheParty",
+        "LeavingTheSkirmishMakesTheStorysOwnOrkGroupActiveAgain":
+            "Rpg.Tests.Editor.RC05MountainSkirmishTests.LeavingTheSkirmishMakesTheStorysOwnOrkGroupActiveAgain",
     },
 }
 # Standalone editor [Test] methods must be included in the exact test
