@@ -581,6 +581,26 @@ namespace Rpg.Runtime
             _visible = false;
             RestoreOutsideFocus();
             ClearRows();
+            if (_confirmDeleteButton != null)
+            {
+                _confirmDeleteButton.onClick.RemoveAllListeners();
+            }
+
+            if (_cancelDeleteButton != null)
+            {
+                _cancelDeleteButton.onClick.RemoveAllListeners();
+            }
+
+            if (_confirmOverwriteButton != null)
+            {
+                _confirmOverwriteButton.onClick.RemoveAllListeners();
+            }
+
+            if (_cancelOverwriteButton != null)
+            {
+                _cancelOverwriteButton.onClick.RemoveAllListeners();
+            }
+
             RpgPresentationMath.DestroySafe(_rootObject);
         }
 
@@ -883,11 +903,24 @@ namespace Rpg.Runtime
                    button.isActiveAndEnabled && button.IsInteractable();
         }
 
+        private static void ClearButtonListeners(Dictionary<RpgMapSaveSlotId, Button> buttons)
+        {
+            foreach (Button btn in buttons.Values)
+            {
+                if (btn != null)
+                {
+                    btn.onClick.RemoveAllListeners();
+                }
+            }
+
+            buttons.Clear();
+        }
+
         private void ClearRows()
         {
-            _saveButtons.Clear();
-            _loadButtons.Clear();
-            _deleteButtons.Clear();
+            ClearButtonListeners(_saveButtons);
+            ClearButtonListeners(_loadButtons);
+            ClearButtonListeners(_deleteButtons);
             _slotRevisions.Clear();
             _rowBindings.Clear();
             for (int i = 0; i < _spawnedRows.Count; i++)
