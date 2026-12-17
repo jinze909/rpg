@@ -67,6 +67,7 @@ namespace Rpg.Runtime
         private bool _ownsWorldInputContext;
         private string _lastAutoSaveStatusZh = string.Empty;
         private string _lastDangerVictoryBannerZh = string.Empty;
+        private bool _isSubscribedToLocaleChanged;
 
         public RpgCampaignRoute CampaignRoute { get; private set; }
         public bool IsInitialized => _initialized &&
@@ -81,6 +82,8 @@ namespace Rpg.Runtime
         public RpgMapFieldSupplyHotbarHud SupplyHotbarHud => _supplyHotbarHud;
         public string LastAutoSaveStatusZh => _lastAutoSaveStatusZh;
         public string LastDangerVictoryBannerZh => _lastDangerVictoryBannerZh;
+        public bool IsAutoSaveNoticeVisible => _autoSaveNoticeRoot != null && _autoSaveNoticeRoot.activeSelf;
+        public string AutoSaveNoticeText => _autoSaveNoticeLabel != null ? _autoSaveNoticeLabel.text : string.Empty;
 
         // Default keyboard key for each modal. Live input reads the
         // World/Modal* actions of the project action asset (rebindable).
@@ -507,6 +510,7 @@ namespace Rpg.Runtime
                 RpgUiTheme.DefaultPaperColor, Vector2.zero, new Vector2(282f, 32f));
             _autoSaveNoticeRoot.SetActive(false);
             _autoSaveNoticeUntil = 0f;
+            SubscribeLocaleChanged();
         }
 
         private void ShowAutoSaveNotice(bool succeeded)
@@ -526,12 +530,48 @@ namespace Rpg.Runtime
             string message = RpgUiLocalization.Get(_autoSaveNoticeSucceeded
                 ? "map.runtime.quick_save.complete"
                 : "map.runtime.quick_save.failed");
+            Font font = RpgUiLocalization.ResolveUiTextFont();
+            if (font != null && _autoSaveNoticeLabel.font != font)
+                _autoSaveNoticeLabel.font = font;
             if (_autoSaveNoticeLabel.text != message)
                 _autoSaveNoticeLabel.text = message;
         }
 
+        private void SubscribeLocaleChanged()
+        {
+            if (_isSubscribedToLocaleChanged)
+            {
+                return;
+            }
+
+            RpgUiLocalization.Changed += HandleLocaleChanged;
+            _isSubscribedToLocaleChanged = true;
+        }
+
+        private void UnsubscribeLocaleChanged()
+        {
+            if (!_isSubscribedToLocaleChanged)
+            {
+                return;
+            }
+
+            RpgUiLocalization.Changed -= HandleLocaleChanged;
+            _isSubscribedToLocaleChanged = false;
+        }
+
+        private void HandleLocaleChanged()
+        {
+            if (!IsInitialized || CampaignRoute != null)
+            {
+                return;
+            }
+
+            RefreshAutoSaveNotice();
+        }
+
         public void Shutdown()
         {
+            UnsubscribeLocaleChanged();
             RpgLiveCoastalRainAndPuddleSplashOverhaul.Instance?.ReleaseCoastalDrizzle(this);
             if (CampaignRoute != null)
             {
