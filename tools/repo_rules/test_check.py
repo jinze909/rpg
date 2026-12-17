@@ -263,6 +263,13 @@ class Untracked(Repo):
 
 
 class TextRules(Repo):
+    def test_conflict_markers(self):
+        self.write("production/LOG.md", "# Log\n\n<<<<<<< HEAD\n- ours\n=======\n- theirs\n>>>>>>> origin/dev\n")
+        self.write("Assets/Game/A.cs", "class A {}\n")
+        self.write("docs/heading.md", "Title\n=======\n\nnot a marker: <<<<<<< inline\n")
+        self.assertEqual(check.check_conflict_markers(),
+                         ["conflict: production/LOG.md:3 has a merge-conflict marker"])
+
     def test_superseded_narrative(self):
         self.write("docs/narrative/SCENE_SCRIPT_P0_M00.md", "old")
         self.assertEqual(len(check.check_superseded()), 1)

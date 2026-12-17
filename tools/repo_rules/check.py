@@ -458,6 +458,27 @@ def check_localization_code_keys() -> list[str]:
             for k in LOC_CALL.findall(strip_cs_comments(read(f))) if k not in keys]
 
 
+# --- Merge hygiene -------------------------------------------------------
+
+CONFLICT_MARKER = re.compile(r"^(<{7}|>{7})(?: |$)", re.M)
+BINARY_SUFFIXES = {".png", ".dll", ".zip", ".ttf", ".otf", ".wav", ".ogg", ".mp3", ".jpg", ".jpeg"}
+
+
+def check_conflict_markers(files: list[str] | None = None) -> list[str]:
+    """No text file keeps a merge-conflict marker line; an unresolved Markdown or C# merge can
+    otherwise pass every other rule."""
+    files = git_ls() if files is None else files
+    out = []
+    for f in files:
+        if Path(f).suffix.lower() in BINARY_SUFFIXES:
+            continue
+        m = CONFLICT_MARKER.search(read(f))
+        if m:
+            line = read(f).count("\n", 0, m.start()) + 1
+            out.append(f"conflict: {f}:{line} has a merge-conflict marker")
+    return out
+
+
 # --- Narrative canon -------------------------------------------------------
 
 def check_superseded(files: list[str] | None = None) -> list[str]:
@@ -651,6 +672,7 @@ CHECKS = {
     "budget": check_budget,
     "knownissues": check_known_issues,
     "links": check_links,
+    "conflicts": check_conflict_markers,
 }
 
 
