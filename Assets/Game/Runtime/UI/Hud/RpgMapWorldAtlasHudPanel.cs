@@ -809,6 +809,14 @@ namespace Rpg.Runtime
 
         private void ClearRows()
         {
+            foreach (Button button in _travelButtons.Values)
+            {
+                if (button != null)
+                {
+                    button.onClick.RemoveAllListeners();
+                }
+            }
+
             _travelButtons.Clear();
             _travelActionCaptions.Clear();
             _rowDetailBindings.Clear();
@@ -842,6 +850,16 @@ namespace Rpg.Runtime
             _campRestFeedbackPending = false;
             if (_restEffect != null)
                 _restEffect.DestroyWorldOwned();
+            if (_campRestButton != null)
+            {
+                _campRestButton.onClick.RemoveAllListeners();
+            }
+
+            if (_closeButton != null)
+            {
+                _closeButton.onClick.RemoveAllListeners();
+            }
+
             RpgPresentationMath.DestroySafe(_rootObject);
         }
 
