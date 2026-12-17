@@ -231,10 +231,10 @@ namespace Rpg.Runtime
                 bool shortPortrait = modalHeight < ShortPortraitHeightThreshold;
                 _modalRect.sizeDelta = new Vector2(NarrowPortraitModalWidth, modalHeight);
                 SetAnchors(_headerText.rectTransform, new Vector2(0.04f, 0.935f), new Vector2(0.96f, 0.980f));
-                _headerText.fontSize = shortPortrait ? 28 : 32;
+                SetTextFontSize(_headerText, shortPortrait ? 28 : 32);
 
                 SetAnchors(_statusRibbonText.rectTransform, new Vector2(0.04f, 0.848f), new Vector2(0.96f, 0.930f));
-                _statusRibbonText.fontSize = shortPortrait ? 28 : 32;
+                SetTextFontSize(_statusRibbonText, shortPortrait ? 28 : 32);
 
                 SetAnchors(_riskRect, new Vector2(0.04f, 0.752f), new Vector2(0.96f, 0.840f));
                 UpdateRiskBannerFit();
@@ -243,10 +243,10 @@ namespace Rpg.Runtime
                 UpdateDigestBodyFit();
 
                 SetAnchors((RectTransform)_refreshButton.transform, new Vector2(0.04f, 0.092f), new Vector2(0.96f, 0.158f));
-                _refreshLabel.fontSize = shortPortrait ? 32 : 38;
+                SetTextFontSize(_refreshLabel, shortPortrait ? 32 : 38);
 
                 SetAnchors((RectTransform)_closeButton.transform, new Vector2(0.04f, 0.018f), new Vector2(0.96f, 0.084f));
-                _closeLabel.fontSize = shortPortrait ? 32 : 38;
+                SetTextFontSize(_closeLabel, shortPortrait ? 32 : 38);
 
                 ConfigureActionNavigation(true);
                 return;
@@ -254,10 +254,10 @@ namespace Rpg.Runtime
 
             _modalRect.sizeDelta = new Vector2(900f, 510f);
             SetAnchors(_headerText.rectTransform, new Vector2(0.04f, 0.90f), new Vector2(0.96f, 0.97f));
-            _headerText.fontSize = 20;
+            SetTextFontSize(_headerText, 20);
 
             SetAnchors(_statusRibbonText.rectTransform, new Vector2(0.04f, 0.82f), new Vector2(0.96f, 0.89f));
-            _statusRibbonText.fontSize = 16;
+            SetTextFontSize(_statusRibbonText, 16);
 
             SetAnchors(_riskRect, new Vector2(0.04f, 0.72f), new Vector2(0.96f, 0.81f));
             UpdateRiskBannerFit();
@@ -266,10 +266,10 @@ namespace Rpg.Runtime
             UpdateDigestBodyFit();
 
             SetAnchors((RectTransform)_refreshButton.transform, new Vector2(0.04f, 0.025f), new Vector2(0.48f, 0.125f));
-            _refreshLabel.fontSize = 16;
+            SetTextFontSize(_refreshLabel, 16);
 
             SetAnchors((RectTransform)_closeButton.transform, new Vector2(0.52f, 0.025f), new Vector2(0.96f, 0.125f));
-            _closeLabel.fontSize = 16;
+            SetTextFontSize(_closeLabel, 16);
 
             ConfigureActionNavigation(false);
         }
@@ -312,6 +312,11 @@ namespace Rpg.Runtime
                 _focusBeforeOpen = events != null ? events.currentSelectedGameObject : null;
             _visible = true;
             _rootObject.SetActive(true);
+            if (opening)
+            {
+                RpgUiTheme.ApplyButtonRestingTint(_refreshButton);
+                RpgUiTheme.ApplyButtonRestingTint(_closeButton);
+            }
             Refresh(elapsedSeconds);
             if (opening && events != null && !events.alreadySelecting && CanClick(_refreshButton))
                 events.SetSelectedGameObject(_refreshButton.gameObject);
@@ -414,13 +419,13 @@ namespace Rpg.Runtime
             if (_portraitLayout)
             {
                 bool shortPortrait = _lastModalHeight < ShortPortraitHeightThreshold;
-                _riskBannerText.fontSize = shortPortrait
+                SetTextFontSize(_riskBannerText, shortPortrait
                     ? (isEnglish ? 24 : 28)
-                    : (isEnglish ? 28 : 32);
+                    : (isEnglish ? 28 : 32));
             }
             else
             {
-                _riskBannerText.fontSize = isEnglish ? 13 : 16;
+                SetTextFontSize(_riskBannerText, isEnglish ? 13 : 16);
             }
         }
 
@@ -449,13 +454,13 @@ namespace Rpg.Runtime
             if (_portraitLayout)
             {
                 bool shortPortrait = _lastModalHeight < ShortPortraitHeightThreshold;
-                _digestBodyText.fontSize = shortPortrait
+                SetTextFontSize(_digestBodyText, shortPortrait
                     ? (isEnglish ? 22 : 26)
-                    : (isEnglish ? 26 : 32);
+                    : (isEnglish ? 26 : 32));
             }
             else
             {
-                _digestBodyText.fontSize = isEnglish ? 13 : 16;
+                SetTextFontSize(_digestBodyText, isEnglish ? 13 : 16);
             }
         }
 
@@ -568,6 +573,17 @@ namespace Rpg.Runtime
             return go;
         }
 
+        private static void SetTextFontSize(Text label, int fontSize)
+        {
+            if (label == null)
+            {
+                return;
+            }
+
+            label.fontSize = fontSize;
+            label.resizeTextMaxSize = fontSize;
+        }
+
         private static Text CreateText(
             Transform parent,
             string name,
@@ -578,20 +594,22 @@ namespace Rpg.Runtime
             TextAnchor alignment,
             Color color)
         {
-            var go = new GameObject(name, typeof(RectTransform), typeof(Text));
-            go.transform.SetParent(parent, false);
-            var rect = go.GetComponent<RectTransform>();
+            Text text = RpgUiTheme.CreateLabel(parent, fontSize, Vector2.zero, Vector2.zero, color);
+            text.gameObject.name = name;
+            RectTransform rect = text.rectTransform;
             rect.anchorMin = anchorMin;
             rect.anchorMax = anchorMax;
             rect.offsetMin = Vector2.zero;
             rect.offsetMax = Vector2.zero;
+            if (font != null)
+            {
+                text.font = font;
+            }
 
-            var text = go.GetComponent<Text>();
-            text.font = font;
-            text.fontSize = fontSize;
+            text.resizeTextForBestFit = false;
             text.alignment = alignment;
-            text.color = color;
-            text.raycastTarget = false;
+            text.horizontalOverflow = HorizontalWrapMode.Wrap;
+            text.verticalOverflow = VerticalWrapMode.Truncate;
             return text;
         }
 
@@ -612,9 +630,11 @@ namespace Rpg.Runtime
             rect.anchorMax = anchorMax;
             rect.offsetMin = Vector2.zero;
             rect.offsetMax = Vector2.zero;
-            go.GetComponent<Image>().color = Color.white;
+            var image = go.GetComponent<Image>();
+            image.color = Color.white;
 
             var btn = go.GetComponent<Button>();
+            btn.targetGraphic = image;
             btn.interactable = true;
             // Warm, dark focus keeps the white label readable and makes the
             // keyboard/handheld selection distinct from inactive slate buttons.
@@ -625,6 +645,7 @@ namespace Rpg.Runtime
             colors.selectedColor = new Color(0.45f, 0.35f, 0.19f, 1f);
             colors.disabledColor = new Color(0.14f, 0.17f, 0.21f, 0.95f);
             btn.colors = colors;
+            RpgUiTheme.ApplyButtonRestingTint(btn);
             if (onClick != null)
             {
                 btn.onClick.AddListener(() => onClick());
