@@ -10,7 +10,7 @@ namespace Rpg.Runtime
     /// mediation, partner-to-guest talks, mutual living arrangement commit, and
     /// Cheng Wu's own local vs outside-survey decision with ZH/EN localization.
     /// </summary>
-    public sealed class ST05TwoDoorsView : IDisposable
+    public sealed class ST05TwoDoorsView : IDisposable, IRpgCampaignStopView
     {
         private readonly GameObject canvasObject;
         private readonly RectTransform panel;

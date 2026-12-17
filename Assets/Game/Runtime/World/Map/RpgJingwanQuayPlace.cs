@@ -15,6 +15,8 @@ namespace Rpg.Runtime
     /// with their doorplates, Liu Ling's portrait by the door, and the old
     /// warehouse at the far east end. Liu Ling's sprite (as on the White
     /// Reed road) appears at the stage door once the rehearsal is seen.
+    /// On the house row, the courtyard gate of doors 17 and 18 (ST-05),
+    /// with Yu He and Cheng Wu at their doors.
     /// </summary>
     internal sealed class RpgJingwanQuayPlace : RpgCampaignPlace
     {
@@ -28,6 +30,7 @@ namespace Rpg.Runtime
         public const string WarehouseStop = "jingwan.old_warehouse";
         public const string IntakeWindowStop = "jingwan.intake_window";
         public const string ShackStop = "jingwan.shi_leng_shack";
+        public const string CourtyardStop = "jingwan.two_doors_courtyard";
 
         private static readonly Vector2Int Registry = new Vector2Int(15, 18);
         private static readonly Vector2Int Bench = new Vector2Int(26, 16);
@@ -39,16 +42,20 @@ namespace Rpg.Runtime
         private static readonly Vector2Int Warehouse = new Vector2Int(43, 19);
         private static readonly Vector2Int IntakeWindow = new Vector2Int(20, 19);
         private static readonly Vector2Int Shack = new Vector2Int(42, 14);
+        private static readonly Vector2Int Courtyard = new Vector2Int(27, 19);
         private readonly Func<string> directionKey;
         private readonly Func<bool> liuLingAtStageDoor;
         private readonly Func<bool> yiLeiAtWindow;
         private readonly Func<bool> pairAtShack;
+        private readonly Func<bool> chengWuAway;
 
         /// <param name="yiLeiAtWindow">Yi Lei has left the bench for the intake window (RC-02).</param>
         /// <param name="pairAtShack">Shi Leng and the old woman were sent home to the shack.</param>
+        /// <param name="chengWuAway">Cheng Wu took the survey job (ST-05) and is gone.</param>
         public RpgJingwanQuayPlace(Func<string> directionKey, Func<bool> liuLingAtStageDoor = null,
-            Func<bool> yiLeiAtWindow = null, Func<bool> pairAtShack = null)
+            Func<bool> yiLeiAtWindow = null, Func<bool> pairAtShack = null, Func<bool> chengWuAway = null)
         {
+            this.chengWuAway = chengWuAway ?? (() => false);
             this.directionKey = directionKey;
             this.liuLingAtStageDoor = liuLingAtStageDoor ?? (() => false);
             this.yiLeiAtWindow = yiLeiAtWindow ?? (() => false);
@@ -73,7 +80,8 @@ namespace Rpg.Runtime
             new RpgMapTriggerAnchor(PortraitStop, Portrait, 1.5f),
             new RpgMapTriggerAnchor(WarehouseStop, Warehouse, 1.5f),
             new RpgMapTriggerAnchor(IntakeWindowStop, IntakeWindow, 1.5f),
-            new RpgMapTriggerAnchor(ShackStop, Shack, 1.5f)
+            new RpgMapTriggerAnchor(ShackStop, Shack, 1.5f),
+            new RpgMapTriggerAnchor(CourtyardStop, Courtyard, 1.5f)
         };
 
         public override HarborTileKind Tile(int x, int y)
@@ -91,6 +99,9 @@ namespace Rpg.Runtime
                     return HarborTileKind.PackedEarth;
                 // The intake window: an alcove in the house front (RC-02).
                 if ((x == IntakeWindow.x || x == IntakeWindow.x + 1) && y == IntakeWindow.y + 1)
+                    return HarborTileKind.PackedEarth;
+                // The courtyard gate of doors 17 and 18 (ST-05).
+                if ((x == Courtyard.x || x == Courtyard.x + 1) && y == Courtyard.y + 1)
                     return HarborTileKind.PackedEarth;
                 // Shi Leng's shack by the net racks (a placeholder rack).
                 if ((x == Shack.x - 1 || x == Shack.x) && y == Shack.y + 1)
@@ -130,7 +141,10 @@ namespace Rpg.Runtime
             Prop("net_pile", 44, 12), Prop("crate", 30, 11),
             // PLACEHOLDER (ART_REVIEW_REQUIRED): Shi Leng's shack on the slope
             // is a net rack and pots until it has its own art.
-            Prop("net_rack", Shack.x - 1, Shack.y + 1), Prop("pot_1", Shack.x + 1, Shack.y + 1)
+            Prop("net_rack", Shack.x - 1, Shack.y + 1), Prop("pot_1", Shack.x + 1, Shack.y + 1),
+            // PLACEHOLDER (ART_REVIEW_REQUIRED): the courtyard of doors 17
+            // and 18 is the house front with a lantern until it has its own art.
+            Prop("lantern_pole", Courtyard.x + 2, Courtyard.y)
         };
 
         public override IEnumerable<Figure> Cast(RpgPixelArtManifest art)
@@ -148,6 +162,10 @@ namespace Rpg.Runtime
                 shown: () => !pairAtShack());
             yield return new Figure("Shi Leng at the shack", art.M03VeteranTidalGuide, new Vector2(41.6f, 14.2f),
                 Vector2Int.down, shown: pairAtShack);
+            // ST-05: Yu He by her oven, Cheng Wu at his window (borrowed sprites).
+            yield return new Figure("Yu He", art.FerryGuideIdle, new Vector2(26.6f, 19.7f), Vector2Int.down);
+            yield return new Figure("Cheng Wu", art.M03VeteranForwardLookout, new Vector2(28.4f, 19.7f),
+                Vector2Int.down, shown: () => !chengWuAway());
             yield return new Figure("Qi Que", art.QiQue, new Vector2(33.4f, 18.4f), Vector2Int.left);
             yield return new Figure("Old boatman", art.OuterHarborFisher, new Vector2(10.5f, 17.6f), Vector2Int.up);
             yield return new Figure("Old boatman 2", art.M03VeteranNetMender, new Vector2(11.6f, 17.2f), Vector2Int.left);
