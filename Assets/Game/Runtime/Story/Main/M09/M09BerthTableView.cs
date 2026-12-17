@@ -190,6 +190,7 @@ namespace Rpg.Runtime
             colors.pressedColor = new Color(0.76f, 0.70f, 0.55f, 1f);
             colors.disabledColor = new Color(0.32f, 0.36f, 0.40f, 1f);
             button.colors = colors;
+            RpgUiTheme.ApplyButtonRestingTint(button);
         }
 
         public void LayoutForViewportAspect(float aspect)
