@@ -115,5 +115,67 @@ namespace Rpg.Tests.Editor
             Assert.That(_director.CinematicsCanvas, Is.Null);
             Assert.That(_director.RibbonTexture, Is.Null);
         }
+
+        [Test]
+        public void CombatOverlaysUseExpandFitReferenceArea()
+        {
+            _director.TriggerStinger(BattleStingerKind.BattleStart);
+            CanvasScaler cinematicsScaler = _director.CinematicsCanvas.GetComponent<CanvasScaler>();
+            Assert.That(cinematicsScaler, Is.Not.Null);
+            Assert.That(cinematicsScaler.uiScaleMode, Is.EqualTo(CanvasScaler.ScaleMode.ScaleWithScreenSize));
+            Assert.That(cinematicsScaler.screenMatchMode, Is.EqualTo(CanvasScaler.ScreenMatchMode.Expand));
+            Assert.That(cinematicsScaler.referenceResolution, Is.EqualTo(new Vector2(1920f, 1080f)));
+
+            var vignetteHost = new GameObject("CombatVignetteScalerTestHost");
+            var popupsHost = new GameObject("FloatingPopupsScalerTestHost");
+            var damageHost = new GameObject("LiveDamageNumbersScalerTestHost");
+            var lowHpHost = new GameObject("LiveLowHpPulseScalerTestHost");
+            RpgCombatFeedbackVignetteDirector vignette = null;
+            RpgFloatingCombatPopupsDirector popups = null;
+            try
+            {
+                vignette = vignetteHost.AddComponent<RpgCombatFeedbackVignetteDirector>();
+                vignette.PresentHeroHealth(5, 1, 5);
+                CanvasScaler vignetteScaler = vignetteHost.GetComponentInChildren<CanvasScaler>(true);
+                Assert.That(vignetteScaler, Is.Not.Null);
+                Assert.That(vignetteScaler.uiScaleMode, Is.EqualTo(CanvasScaler.ScaleMode.ScaleWithScreenSize));
+                Assert.That(vignetteScaler.screenMatchMode, Is.EqualTo(CanvasScaler.ScreenMatchMode.Expand));
+                Assert.That(vignetteScaler.referenceResolution, Is.EqualTo(new Vector2(1920f, 1080f)));
+
+                popups = popupsHost.AddComponent<RpgFloatingCombatPopupsDirector>();
+                popups.EnsureCanvasBuilt();
+                CanvasScaler popupsScaler = popupsHost.GetComponentInChildren<CanvasScaler>(true);
+                Assert.That(popupsScaler, Is.Not.Null);
+                Assert.That(popupsScaler.uiScaleMode, Is.EqualTo(CanvasScaler.ScaleMode.ScaleWithScreenSize));
+                Assert.That(popupsScaler.screenMatchMode, Is.EqualTo(CanvasScaler.ScreenMatchMode.Expand));
+                Assert.That(popupsScaler.referenceResolution, Is.EqualTo(new Vector2(1920f, 1080f)));
+
+                var damageNumbers = damageHost.AddComponent<RpgLiveCombatFloatingDamageNumbersOverhaul>();
+                Assert.That(damageNumbers.SpawnNumber(new Vector3(1f, 2f, 0f), 28, RpgLiveCombatNumberKind.Damage), Is.True);
+                CanvasScaler damageScaler = damageHost.GetComponentInChildren<CanvasScaler>(true);
+                Assert.That(damageScaler, Is.Not.Null);
+                Assert.That(damageScaler.uiScaleMode, Is.EqualTo(CanvasScaler.ScaleMode.ScaleWithScreenSize));
+                Assert.That(damageScaler.screenMatchMode, Is.EqualTo(CanvasScaler.ScreenMatchMode.Expand));
+                Assert.That(damageScaler.referenceResolution, Is.EqualTo(new Vector2(1280f, 720f)));
+
+                var lowHp = lowHpHost.AddComponent<RpgLiveLowHpEdgePulseWarningOverhaul>();
+                lowHp.SetHpRatio(0.15f);
+                CanvasScaler lowHpScaler = lowHpHost.GetComponentInChildren<CanvasScaler>(true);
+                Assert.That(lowHpScaler, Is.Not.Null);
+                Assert.That(lowHpScaler.uiScaleMode, Is.EqualTo(CanvasScaler.ScaleMode.ScaleWithScreenSize));
+                Assert.That(lowHpScaler.screenMatchMode, Is.EqualTo(CanvasScaler.ScreenMatchMode.Expand));
+                Assert.That(lowHpScaler.referenceResolution, Is.EqualTo(new Vector2(1280f, 720f)));
+            }
+            finally
+            {
+                if (vignette != null) vignette.CleanupVisuals();
+                if (popups != null) popups.CleanupVisuals();
+                UnityEngine.Object.DestroyImmediate(vignetteHost);
+                UnityEngine.Object.DestroyImmediate(popupsHost);
+                UnityEngine.Object.DestroyImmediate(damageHost);
+                UnityEngine.Object.DestroyImmediate(lowHpHost);
+                RpgLiveLowHpEdgePulseWarningOverhaul.ReleaseCachedSprites();
+            }
+        }
     }
 }
