@@ -70,6 +70,7 @@ namespace Rpg.Runtime
         private int? banquetArrival;
         private M16AfternoonArrival afternoon;
         private RpgStoryChoiceCardView afternoonCard;
+        private M16JingwanAfternoon jingwanAfternoon;
         private int? afternoonOfferArrival;
         private bool campaignLedgerShown;
         private bool campHiddenForVoyage;
@@ -113,6 +114,9 @@ namespace Rpg.Runtime
         public RpgStoryChoiceCardView ActiveAfternoonCard =>
             afternoonCard != null && !afternoonCard.IsDisposed ? afternoonCard : null;
         public M16AfternoonArrival ActiveAfternoonArrival => afternoon;
+        /// <summary>M16 route C: the afternoon taken in Jingwan instead.</summary>
+        public M16JingwanAfternoon ActiveJingwanAfternoon =>
+            jingwanAfternoon != null && !jingwanAfternoon.IsDisposed ? jingwanAfternoon : null;
         public M08NightTownCardView ActiveShipwrightFeeCard =>
             shipwrightFeeCard != null && !shipwrightFeeCard.IsDisposed ? shipwrightFeeCard : null;
         public bool IsDisposed =>
@@ -946,7 +950,8 @@ namespace Rpg.Runtime
             {
                 afternoonCard = new RpgStoryChoiceCardView(parent, "m16.afternoon.heading",
                     "m16.afternoon.body", true,
-                    ("m16.afternoon.go", () => StepOutside(visit)));
+                    ("m16.afternoon.go", () => StepOutside(visit)),
+                    ("m16.afternoon.jingwan", () => TakeBoatToJingwan(visit)));
                 RpgInputAdapter.SetUiContext();
                 return true;
             }
@@ -981,6 +986,79 @@ namespace Rpg.Runtime
             }
             ReleaseAfternoon();
             AdvanceCampaignEntry();
+        }
+
+        // Route C: book the passage, cross, and spend the afternoon on the
+        // Jingwan quay. Nothing is written until its evening.
+        private void TakeBoatToJingwan(M16AfternoonArrival visit)
+        {
+            if (disposed || campaignEntry == null || campaignEntry.HasAnyActivePanel ||
+                ActiveAfternoonCard == null || !ReferenceEquals(afternoon, visit) ||
+                jingwanAfternoon != null)
+                return;
+
+            if (!visit.TryTakeBoatToJingwan())
+            {
+                ReleaseAfternoon();
+                AdvanceCampaignEntry();
+                return;
+            }
+
+            afternoonCard.Dispose();
+            afternoonCard = null;
+            try
+            {
+                if (M16JingwanAfternoon.TryBegin(parent, getInt, setInt, visit,
+                        JingwanAfternoonFinished, out M16JingwanAfternoon trip))
+                {
+                    jingwanAfternoon = trip;
+                    return;
+                }
+            }
+            catch (Exception error)
+            {
+                Debug.LogWarning("M16 Jingwan afternoon unavailable: " + error);
+            }
+            // The card comes back: nothing was saved.
+            ReleaseJingwanAfternoon();
+            ReleaseAfternoon();
+            afternoonOfferArrival = null;
+            AdvanceCampaignEntry();
+        }
+
+        private void JingwanAfternoonFinished()
+        {
+            ReleaseJingwanAfternoon();
+            ReleaseAfternoon();
+            AdvanceCampaignEntry();
+        }
+
+        private void ReleaseJingwanAfternoon()
+        {
+            M16JingwanAfternoon trip = jingwanAfternoon;
+            jingwanAfternoon = null;
+            trip?.Dispose();
+        }
+
+        private void TickJingwanAfternoon()
+        {
+            if (jingwanAfternoon.IsDisposed)
+            {
+                // The quay went away before the evening was saved: offer the
+                // afternoon again (an ended one has already handed off).
+                bool ended = jingwanAfternoon.Ended;
+                ReleaseJingwanAfternoon();
+                ReleaseAfternoon();
+                if (!ended) afternoonOfferArrival = null;
+                AdvanceCampaignEntry();
+                return;
+            }
+            if (PostMineCampPauseRequested())
+            {
+                OpenPause();
+                return;
+            }
+            SyncPostMineCampAspect();
         }
 
         private void ReleaseAfternoon()
@@ -1266,7 +1344,7 @@ namespace Rpg.Runtime
             // an empty screen: never open the ledger or leave from under it.
             if (nightTown != null && !nightTown.IsDisposed && !nightTown.IsHoldingForPanel)
                 return;
-            if (jingwan != null)
+            if (jingwan != null || jingwanAfternoon != null)
                 return;
             if (campaignEntry.TryOpenOptionalM09NightCrossing())
                 return;
@@ -1334,6 +1412,11 @@ namespace Rpg.Runtime
                 if (jingwan != null)
                 {
                     TickJingwan();
+                    return;
+                }
+                if (jingwanAfternoon != null)
+                {
+                    TickJingwanAfternoon();
                     return;
                 }
                 if (ActiveHuilanFerryCard != null && huilanArrival?.IsCurrent == true)
@@ -1561,7 +1644,8 @@ namespace Rpg.Runtime
                     ActiveShipwrightFeeCard != null || ActiveHuilanFerryCard != null ||
                     ActiveBellTowerCard != null || ActiveDockEveCard != null ||
                     ActiveStraitCard != null || ActiveHomecomingCard != null ||
-                    ActiveBanquetCard != null || ActiveAfternoonCard != null;
+                    ActiveBanquetCard != null || ActiveAfternoonCard != null ||
+                    ActiveJingwanAfternoon != null;
                 if (!hasPanel)
                     return false;
             }
@@ -1636,6 +1720,7 @@ namespace Rpg.Runtime
             campaignEntry?.CommandHub?.FinaleHub?.ActiveM15Host?.ActiveView?.LayoutForViewportAspect(aspect);
             ActiveBanquetCard?.LayoutForViewportAspect(aspect);
             ActiveAfternoonCard?.LayoutForViewportAspect(aspect);
+            ActiveJingwanAfternoon?.LayoutForViewportAspect(aspect);
             campaignEntry?.CommandHub?.FinaleHub?.ActiveM16Host?.ActiveView?.LayoutForViewportAspect(aspect);
         }
 
@@ -1668,6 +1753,9 @@ namespace Rpg.Runtime
             if (events != null && pauseSelection != null && pauseSelection.activeInHierarchy)
                 events.SetSelectedGameObject(pauseSelection);
             pauseSelection = null;
+            // The Jingwan quay walks on the world-map input, not gameplay's.
+            if (ActiveJingwanAfternoon?.IsWalkingQuay == true)
+                RpgInputAdapter.SetWorldMapContext();
         }
 
         public void Exit()
@@ -1693,6 +1781,7 @@ namespace Rpg.Runtime
             ReleaseStrait();
             ReleaseHomecoming();
             ReleaseBanquet();
+            ReleaseJingwanAfternoon();
             ReleaseAfternoon();
             campaignEntry?.Dispose();
             campaignEntry = null;

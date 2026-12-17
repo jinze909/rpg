@@ -11499,7 +11499,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270210
-    m_Localized: "点名散了，石碑前的人一个个回了家。之后的几天，临潮照常过日子。你留了下来。"
+    m_Localized: "点名散了，石碑前的人一个个回了家。之后的几天，临潮照常过日子。这个下午，你想在哪儿过？"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270211
@@ -11608,6 +11608,82 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 94572955270237
     m_Localized: "郁禾在烤炉边忙着。程午已经动身去了外地，院子里的规矩照旧。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270238
+    m_Localized: "搭船去镜湾"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270239
+    m_Localized: "去镜湾的船"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270240
+    m_Localized: "你去港务署登了下一班去镜湾的渡船，船票先记在账上，等领了工钱再还。\n船走了一夜。靠岸的时候，已经是另一个下午了。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270241
+    m_Localized: "上岸"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270242
+    m_Localized: "去码头账房看看，再沿新街走走"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270243
+    m_Localized: "傍晚，在码头边站一会儿"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270244
+    m_Localized: "傍晚，在码头边站一会儿  {0} / A"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270245
+    m_Localized: "码头账房"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270246
+    m_Localized: "镜湾 · 码头账房"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270247
+    m_Localized: "账房的桌上摊着这一航次的到岸名册。真正下了船的人，一行一行都核过了；愿意留下的，自己在名字后面写了新住处；还要等下一班才能团聚的，另起了一页。\n墙上钉着船债的账：哪条船还欠多少，下一班什么时候开，写得清清楚楚。\n等船的那一页还没划掉。账房先生把笔搁下：“船没来，就还在等。没领到工钱的，不写已领。”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270248
+    m_Localized: "新街"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270249
+    m_Localized: "镜湾 · 新街"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270250
+    m_Localized: "旧货栈隔成了几间临时住处，门口挂着工坊接下的订单。几个已经开始领工钱的人坐在门槛上补网，看见你，点了点头。\n有人说起回乡的事：“我先在这儿干着。往后住哪儿，等我自己想好。”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270251
+    m_Localized: "镜湾 · 傍晚"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270252
+    m_Localized: "太阳低了，海面一片金。账房关了窗，新街上有人在收网。\n临潮在海的那一边，看不见。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270253
+    m_Localized: "在码头边站到天黑"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270254
+    m_Localized: "再走走"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270255
+    m_Localized: "你在镜湾的码头边站了很久。\n海风吹过港口，远处的渡船归港。码头上的灯一盏一盏亮起来，从泊位一直亮到新街。\n画面慢慢淡出。\n\n全剧终。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270256
+    m_Localized: "合上"
     m_Metadata:
       m_Items: []
   references:

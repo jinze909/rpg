@@ -1,0 +1,78 @@
+{
+  "m16.afternoon.jingwan": {
+    "en": "Take the boat to Jingwan",
+    "zh": "搭船去镜湾"
+  },
+  "m16.jingwan.crossing.heading": {
+    "en": "THE BOAT TO JINGWAN",
+    "zh": "去镜湾的船"
+  },
+  "m16.jingwan.crossing.body": {
+    "en": "At the harbor office you put your name down for the next boat to Jingwan. The fare goes on the account, to be paid back out of wages.\nThe boat sails through the night. By the time it ties up, it is another afternoon.",
+    "zh": "你去港务署登了下一班去镜湾的渡船，船票先记在账上，等领了工钱再还。\n船走了一夜。靠岸的时候，已经是另一个下午了。"
+  },
+  "m16.jingwan.crossing.land": {
+    "en": "Go ashore",
+    "zh": "上岸"
+  },
+  "m16.jingwan.goal": {
+    "en": "Look in at the counting house, then walk the new street",
+    "zh": "去码头账房看看，再沿新街走走"
+  },
+  "m16.jingwan.evening": {
+    "en": "Evening: stand on the quay a while",
+    "zh": "傍晚，在码头边站一会儿"
+  },
+  "m16.jingwan.evening.prompt": {
+    "en": "Evening: stand on the quay a while  {0} / A",
+    "zh": "傍晚，在码头边站一会儿  {0} / A"
+  },
+  "m16.jingwan.stop.counting_house": {
+    "en": "The counting house",
+    "zh": "码头账房"
+  },
+  "m16.jingwan.counting_house.heading": {
+    "en": "JINGWAN · THE COUNTING HOUSE",
+    "zh": "镜湾 · 码头账房"
+  },
+  "m16.jingwan.counting_house.body": {
+    "en": "The landing roll for this voyage lies open on the counting-house desk. Everyone who really came ashore has been checked off, line by line; those who chose to stay wrote their new lodgings after their own names; those who must wait for the next boat to be reunited have a page of their own.\nThe ship debts are pinned to the wall: what each boat still owes, when the next one sails, all written out plainly.\nThe waiting page has not been crossed off. The clerk sets down the pen. \"No boat yet, so they're still waiting. Nobody is marked as paid who hasn't been paid.\"",
+    "zh": "账房的桌上摊着这一航次的到岸名册。真正下了船的人，一行一行都核过了；愿意留下的，自己在名字后面写了新住处；还要等下一班才能团聚的，另起了一页。\n墙上钉着船债的账：哪条船还欠多少，下一班什么时候开，写得清清楚楚。\n等船的那一页还没划掉。账房先生把笔搁下：“船没来，就还在等。没领到工钱的，不写已领。”"
+  },
+  "m16.jingwan.stop.new_street": {
+    "en": "The new street",
+    "zh": "新街"
+  },
+  "m16.jingwan.new_street.heading": {
+    "en": "JINGWAN · THE NEW STREET",
+    "zh": "镜湾 · 新街"
+  },
+  "m16.jingwan.new_street.body": {
+    "en": "The old warehouse has been partitioned into temporary lodgings, with the workshop's orders hung by the door. A few people who have started drawing wages sit on the threshold mending nets, and nod when they see you.\nSomeone brings up going home. \"I'll work here for now. Where I live after this, I'll decide once I've thought it through.\"",
+    "zh": "旧货栈隔成了几间临时住处，门口挂着工坊接下的订单。几个已经开始领工钱的人坐在门槛上补网，看见你，点了点头。\n有人说起回乡的事：“我先在这儿干着。往后住哪儿，等我自己想好。”"
+  },
+  "m16.jingwan.evening.heading": {
+    "en": "JINGWAN · EVENING",
+    "zh": "镜湾 · 傍晚"
+  },
+  "m16.jingwan.evening.body": {
+    "en": "The sun is low and the sea has gone gold. The counting house shutters its window; on the new street someone is taking in the nets.\nLinchao is across the water, out of sight.",
+    "zh": "太阳低了，海面一片金。账房关了窗，新街上有人在收网。\n临潮在海的那一边，看不见。"
+  },
+  "m16.jingwan.evening.stand": {
+    "en": "Stand on the quay until dark",
+    "zh": "在码头边站到天黑"
+  },
+  "m16.jingwan.evening.not_yet": {
+    "en": "Walk a little more",
+    "zh": "再走走"
+  },
+  "m16.jingwan.ending": {
+    "en": "You stand on the Jingwan quay a long time.\nThe sea wind crosses the harbor; out on the water, the ferry is coming home. Lamps come on one by one along the quay, from the berths all the way to the new street.\nThe picture slowly fades.\n\nThe end.",
+    "zh": "你在镜湾的码头边站了很久。\n海风吹过港口，远处的渡船归港。码头上的灯一盏一盏亮起来，从泊位一直亮到新街。\n画面慢慢淡出。\n\n全剧终。"
+  },
+  "m16.jingwan.ending.close": {
+    "en": "Close",
+    "zh": "合上"
+  }
+}
