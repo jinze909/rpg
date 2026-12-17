@@ -7,13 +7,13 @@ using UnityEngine.UI;
 namespace Rpg.Runtime
 {
     /// <summary>
-    /// Interactive UGUI Pre-Departure Expedition Readiness & Camp Shopping Checklist
+    /// Interactive UGUI Pre-Departure Expedition Readiness &amp; Camp Shopping Checklist
     /// modal panel bound to RpgMapSceneBootstrapper and
     /// RpgMapExpeditionReadinessService. Displays live 0-100 readiness score,
     /// color-coded readiness grade banner, four readiness checks, prioritized missing
     /// camp supplies, one-click auto-restock, remote destination readiness preview,
     /// and cross-region destination auto-provisioning (with optional Salt-Silver
-    /// budget cap, safest-route planning & itemized breakdown) via
+    /// budget cap, safest-route planning &amp; itemized breakdown) via
     /// RpgMapCampProvisioningService with parent CanvasGroup interactability
     /// guards and zero-leak IDisposable cleanup.
     /// </summary>
