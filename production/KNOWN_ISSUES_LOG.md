@@ -87,6 +87,7 @@
 - 手机竖屏暂停面板（2026-12-14，分支 `work/m00-phone-pause`，待推到 `codex/pending/m00-phone-pause`）。S00 部分在 dev `4a537c89` 上已修：S00 用共享的 `RpgStoryPauseView`，它有竖屏布局（227ebeb7），押送标签也已反向缩放。M00 纪念广场用自己的暂停面板，原来在 320×800 下是 480×388 的卡片、7 像素左右的字、15 像素高的按钮。现在宽高比不超过 0.60 时，卡片改为 820 宽（正常 890 高，确认返回时 586 高），标题 40 号，说明和按钮 30 号（best fit 最小 24），每行按钮 700×134（320×800 下约 45 像素高）、行距 18；暂停中转屏会重新排版，保留确认状态和当前选中项；首次打开就按竖屏排版，不必等转屏。16:9 及更宽的屏幕仍是原来的 480×388 卡片（按钮 326×46、29/19/21 号字）。仍保留 M00 自己的暂停（不换成共享暂停：M00 切换语言时不刷新文字，共享暂停的语言按钮会留下旧文字）。没有新字串。测试：`M00MemorialSquareTests.PhonePauseRowsAreThumbHeightAndApart`（320×800 与 9:16、正常与确认状态），`MemorialOpeningRequiresPhysicalApproachAndRecordsAuthoredActions` 里的 16:9→竖屏→16:9→竖屏 转屏检查（两种状态），`MemorialOpeningIsChainedOnlyAfterTheEarnedThirdBell` 里中英文各一次的竖屏首次打开、Esc/B/点按继续、导航和“隔帧才确认返回”；截图 `m00-pause-phone-{zh,en}`（960×2400）和 `m00-memorial-square-pause`（16:9）已在 `tools/collect_unity_p0.py` 登记为定尺寸画面。状态：代码完成，Unity ORK P0 尚未运行，截图还没有人打开看过。
 - 自动化证明不了（M00 竖屏暂停）。① 真机上 30 号像素字读起来是否舒服。② 刘海与圆角：编辑器里 safeArea 就是整个屏幕，卡片离屏幕边缘至少 24 单位，但没有按安全区避让。③ 手柄焦点光标：皮肤光标固定 12 单位（`RpgLiveUiArtSkinOverhaul.cs` 的 `FocusCursorName`，竖屏约 4 像素），在 134 高的按钮上可能几乎看不见，只有按钮的高亮底色可辨，未改（皮肤文件不在本次范围）。④ 宽高比 0.60–1.0（平板竖屏、方屏）仍用横屏的 480×388 卡片，不在本次范围。⑤ 竖屏下的输入检查是在编辑器原屏幕形状上跑的：每次检查前重新套用竖屏排版，但 Esc/B/点按本身走的是同一套代码，没有在真正的竖屏窗口上点到按钮的命中测试。⑥ M00 进行中切换语言不刷新暂停文字（原有行为，中文截图是重新以中文打开 M00 后拍的）。
 - 核对（2026-12-16，读代码，未跑 Unity）。“未做”里 S00 进行中切换语言只换两个按钮一条已不成立：`WhitewaterPrelude` 订阅 `RpgUiLocalization.Changed`，`RefreshStageLanguage` 重写标题、副标题、提示、当前旁白和打开的选项。其余“未做”项未核对。
+- 核对（2026-12-17，读提交和截图，没有新跑 Unity）。“未做”里又有三条已经不成立。① 手机竖屏下世界里的人名与地名标签：73fd5d78（2026-12-12，已在 codex/dev）让竖屏下的世界标签保持原有大小，有 `LinchaoSquareWorldTests`、`WhitewaterCrossingWorldTests`、`RpgUiThemeTests` 的断言。② S00 继续按钮上皮肤光标压住“▼ 1/5”：f2dfd1a0（2026-12-12，已在 codex/dev）让焦点框和光标避开分页箭头，`WhitewaterRescueChoiceInputTests` 有断言。③ M00 手机竖屏暂停面板：#2739 于 2026-12-14 合入（004e1c42）；codex/dev 截图（SOURCE 7d472c3a）里的 `m00-pause-phone-zh` 已打开看过：卡片 820 宽，四行按钮都在卡片里，字清楚，没有遮挡。仍然开放：界面缩放与字号设置、1440p 等非整数倍下像素字体笔画是否均匀、M00 暂停面板在 0.60–1.0 宽高比下仍用横屏卡片，以及 M00 进行中切换语言时暂停文字不刷新。
 
 ## DISPLAY-003 · M04–M06 在竖屏和非 16:9 屏幕上的取景（2026-12-13）
 
@@ -189,6 +190,7 @@
 
 - ② 已修（2026-12-16，[PR #2898](https://github.com/jinze909/rpg/pull/2898)，候选 `777aa4b1` 的 Unity ORK P0 [Run 49736398982](https://github.com/jinze909/rpg/actions/runs/49736398982) 通过，截图 `entry-title-after-start-over-zh` 看过：退出后标题只有“开始故事”）。确认「从头开始」时就清掉旧航次：内存里执行陆钧营地原有的同一套清除（`ReturnOpeningContinuation.TryResetPreviousOutboundFacts` 加 M03 回答），再由 Makinom 重写 AUTO 槽，所以中途退出不再出现“继续”，重启也不会。原做法把清除留到营地，玩家在 S00–M02 重玩时改过的 M00/M02 事实（后面 M06、M09、M12、RC-05 会读）会和旧航次混在一起被“继续”读到。手动检查点（槽 0）不写，仍可从“读取检查点”读回；`ReturnStoryAutosave.ChooseContinueFile` 在 AUTO 是「从头开始」写下的无航次文件且不早于检查点时不再让“继续”指向检查点。提示文案改为「旧航次进度会立即清除，已存的检查点保留。仍要从头开始吗？」。“开始故事”只在内存有航次、AUTO 有航次或“继续”可用时才问。证据：EditMode `ReturnStoryResumeM04Tests.ContinueOffersTheLatestFileNotTheFurthest`（从头开始文件的取舍）；`RpgTitleContinueTests`、`RpgTitleContinueM04Tests`（确认后事实清零、AUTO 改写、槽 0 不写、退出后无“继续”、再按“开始故事”不再问）；截图 `entry-title-after-start-over-zh`。
 - 返回标题时的“存档暂不可用”（2026-12-16，分支 `codex/pending/title-save-label-after-story`）。从开场、M00 或续玩回到标题的那一帧，检查点按钮为挡住带回来的确认键会停用一帧，原来连标签也改成“存档暂不可用”，要等下一次 0.2 秒轮询才恢复，截图里能看到。现在标签照常显示，按钮只停用这一帧，下一帧立即重新可用。`RpgTitleContinueTests.ContinueResumesTheSavedVoyageAndBeginAsksBeforeStartingOver` 断言这一帧与下一帧的标签和可用性；Unity ORK P0 以本分支同 SHA 结果为准。
+- ⑥ 通关存档的“继续”（2026-12-17，分支 `codex/pending/title-continue-finished-story`）。已记下 M16 的存档没有下一章可开，按“继续”只会打开故事账册，按钮却写着“继续”，玩家会以为还有剧情。现在只要标题给出的续玩进度（内存或盘上被选中的文件）已到 `ReturnMainChapter.StoryCompleted`，按钮就写“回看旅程 / Revisit the voyage”，按下仍打开账册；其他进度照旧写“继续”。不新增存档键：由 `ReturnStoryProgress.StoryFinished`（战役入口且章节为 StoryCompleted）判定。证据：EditMode `ReturnStoryAutosaveTests.OnlyAFinishedStoryReadsAsALookBackOnTheTitle`（各进度的判定、标签键与中英文文案），`ReturnFullHubEndToEndTests` 打通 M16 后断言存档读作已通关。未加标题截图：按钮宽度与“继续”相同（242，最小字号 12），英文文案可能被缩小字号，尚无截图核对。
 ## M08-NIGHT-TOWN-001 · M08 工坊之后的夜间临潮（2026-12-11）
 
 - 类型与状态。新玩法增量；候选 `codex/pending/m08-linchao-night-town`（PR [#2434](https://github.com/jinze909/rpg/pull/2434)），待同 SHA Unity CI。本地没有 Unity。
@@ -246,6 +248,7 @@
 - 证据。[运行 49039707609](https://github.com/jinze909/rpg/actions/runs/49039707609/job/150848345659) 有 32 项失败，涉及直接写入结案的准备数据、遗漏的对话与确认步骤、新旧签名兼容。回归覆盖两种既有结案存档从账册到 M12 林素回声、M16 陈砚来信的连续流程，并检查延期重开和审批不全时禁止结案。
 - 遗留。Facts/Session/Host 现在提供受待办方案与渡口/航次约束的独立答复和核定 API；当前视图尚无林素/秋娘/伊蕾/韩峤的实际对话选择，因此身份变更仍安全停在待办状态；不得由玩家或默认值代填。
 - 下一步。将上述 Host API 接入独立对话视图，验证玩家可以带着待办离开、取得答复并返回渡口核验。
+- 更正（2026-12-17）。上面“遗留”与“下一步”已不成立：提交 a5d3be0b（2026-12-13，“Connect RC01 household consent and registrar choices to the dialogue view”）已把林素、秋娘的答复和伊蕾、韩峤的核定做成 `RC01ChenYanView` 里的选项（`TalkLinSuButton`／`TalkQiuniangButton`、`RegistrarYiLeiButton`／`RegistrarHanQiaoButton`），游戏里的名册案入口 `ReturnRosterCasesHubHost` 用的就是这个视图。`RC01ChenYanViewHostTests.DeferredIdentityChangeReopensAndCompletesThroughTheHouseholdAndRegistrarChoices` 覆盖先暂缓离开、回来经两家与伊蕾核定后结案；`HouseholdRefusalRemainsFinalAndKeepsTheRosterEntryUnchanged` 覆盖一家拒绝。本条改为已修复，只改记录，没有改代码。
 
 ## ST01-WINDOW-001 · ST-01 第一次相遇的时段与镜湾入口（2026-12-13 更新）
 
@@ -264,7 +267,7 @@
 ## M10-JINGWAN-001 · 第三幕 M10 镜湾可走进去，占位码头与几处未验证（2026-12-13）
 
 - 类型与状态。已实现，候选 `codex/pending/m10-jingwan-arrival`。入口与流程见 RUNTIME-REACH-001 第三幕一条。creative-director 定场景，qa-lead 定验收标准（15 条），实现后由 lead-programmer 审 diff。
-- 与场景裁决的出入。① 过海卡没有复用 `m10.assembly.north.body`，改用一段短文案（`m10.crossing.body`）：会盟面板第一页本来就是那段北上文字，复用会让玩家连读两遍。② 会盟面板读到“三份记录”时，原先仍有它自己的“对账”按钮，和长凳重复；已改（2026-12-16，#2923）：长凳对上名字后，这一步的按钮改为“把长凳上对好的那一行交给伊蕾”，正文不变，对名字只在长凳做一次。③ 过海卡停在临潮码头画面上，没有海上画面。④ 名册门在 M09 之后只能翻看名册，不再有“出发”（`ReturnCampaignJourney` 只在 M08–M09 提供）；提示文案已按此写。
+- 与场景裁决的出入。① 过海卡没有复用 `m10.assembly.north.body`，改用一段短文案（`m10.crossing.body`）：会盟面板第一页本来就是那段北上文字，复用会让玩家连读两遍。② 会盟面板读到“三份记录”时，原先仍有它自己的“对账”按钮，和长凳重复；已改（2026-12-16，#2923）：长凳对上名字后，这一步的按钮改为“把长凳上对好的那一行交给伊蕾”，正文不变，对名字只在长凳做一次。③ 过海卡原先停在临潮码头画面上；已改（#2957，2026-12-17）：卡片后面换成暗底上的海图，船在海上、晨雾淡淡散开（与 M07 回航同一张占位海图），临潮小镇不再露出来。④ 名册门在 M09 之后只能翻看名册，不再有“出发”（`ReturnCampaignJourney` 只在 M08–M09 提供）；提示文案已按此写。
 - 占位美术（`PLACEHOLDER`、`ART_REVIEW_REQUIRED`）。码头格子、建筑和船都借临潮图集；书记员、蕊亚、伊蕾、祁雀借用现有 NPC 精灵（修船匠、瑟兰送信人、纪念日老妇、祁雀）。
 - 未验证的体验假设。没有计时的截止卡能不能让人感到“会盟一开就来不及”？长凳三选一，玩家能不能从“一个音一个音念了一遍”和“全家人”推出答案，还是只会挨个试？只列站点的占位码头有没有镜湾的地方感？点心铺会不会有人去？这几点自动化都证明不了。
 - 后续。院落（ST-05）接到码头上；M11 起的场景委托。戏院已接（见 ST01-WINDOW-001），接纳处已接（见 RC02-JINGWAN-001）。

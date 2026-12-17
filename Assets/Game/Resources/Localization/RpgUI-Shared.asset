@@ -11556,18 +11556,22 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270224
-    m_Key: m14.landing.tower.body
+    m_Key: ui.title.continue_finished
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270225
-    m_Key: m14.landing.tower.go
+    m_Key: m14.landing.tower.body
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270226
-    m_Key: m14.landing.canal.body
+    m_Key: m14.landing.tower.go
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270227
+    m_Key: m14.landing.canal.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270228
     m_Key: m14.landing.canal.go
     m_Metadata:
       m_Items: []

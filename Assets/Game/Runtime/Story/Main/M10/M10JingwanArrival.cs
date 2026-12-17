@@ -325,11 +325,20 @@ namespace Rpg.Runtime
             if (disposed || phase != M10JingwanPhase.FerryCard)
                 return;
             CloseCard();
-            // The town stays behind the crossing card as the boat pulls out.
             EventSystem.current?.SetSelectedGameObject(null);
             phase = M10JingwanPhase.Crossing;
-            card = new RpgStoryChoiceCardView(parent, CrossingHeadingKey, CrossingBodyKey, (LandKey, Land));
+            var crossing = new RpgStoryChoiceCardView(parent, CrossingHeadingKey, CrossingBodyKey, (LandKey, Land));
+            card = crossing;
+            // The card is read at the rail (SCENE_SCRIPT_M10 一): the boat on
+            // the open sea, the last of the morning fog lifting, not the town.
+            CrossingSea = new FogSeaCardBackdrop(crossing, CrossingFogDensity);
         }
+
+        /// <summary>Morning fog lifting off the rail on the crossing.</summary>
+        public const float CrossingFogDensity = 0.25f;
+
+        /// <summary>The sea behind the crossing card while it is up; it goes with the card.</summary>
+        internal FogSeaCardBackdrop CrossingSea { get; private set; }
 
         private void OnLedger()
         {
@@ -505,6 +514,7 @@ namespace Rpg.Runtime
         {
             RpgStoryChoiceCardView closing = card;
             card = null;
+            CrossingSea = null;
             closing?.Dispose();
         }
 
