@@ -226,6 +226,7 @@ namespace Rpg.Runtime
             // well as colour, so this cue is not dependent on hue alone.
             linSuEchoButton.colors = RpgUiTheme.ButtonTint(
                 portrait ? PortraitRecallFill : RpgUiTheme.DefaultButtonColor);
+            RpgUiTheme.ApplyButtonRestingTint(linSuEchoButton);
             if (linSuRecallMarker != null)
                 linSuRecallMarker.SetActive(portrait);
             return true;
