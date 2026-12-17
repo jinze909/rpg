@@ -7,15 +7,19 @@ namespace Rpg.Runtime
     // owns transient scene evidence only: the live save and the M13 host keep
     // exclusive ownership of campaign and departure facts.
     //
-    // Nothing in the game yet computes the six preparations of the M13 script
-    // (berths, contacts, settlement, supply, allies, Aunt Jiang's account), so
-    // the scene never reports them as done. Route A, the script's standard
-    // path, needs no such proof; the night routes stay locked.
+    // The six preparations of the M13 script (berths, contacts, settlement,
+    // supply, allies, Aunt Jiang's account) count only once the player walks
+    // through them at the chart table. Provisionally (SCENE_SCRIPT_M13.md
+    // 暂定细节, 2026-12-17) each one resolves by its minimum workable plan, as
+    // the script's general rule for the six says ("每项都有最低可行方案…没完成
+    // 的支线不封锁主线"); nothing yet computes the per-item landing capacity.
+    // The walk-through is scene evidence for tonight's briefing only.
     public sealed class M13DockEveArrival : IDisposable
     {
         private readonly Func<string, int> read;
         private readonly int arrival;
         private bool atBoatyard;
+        private bool sixPreparationsChecked;
         private bool disposed;
 
         private M13DockEveArrival(Func<string, int> read, int arrival)
@@ -51,8 +55,17 @@ namespace Rpg.Runtime
         public bool FleetBriefingReady => atBoatyard && SameSetup();
         /// <summary>The boats are here and the tide is in hand while the briefing holds.</summary>
         public bool CanDepartNow => FleetBriefingReady;
-        /// <summary>Never true until the six preparations are read from saved facts.</summary>
-        public bool SafetyPrepComplete => false;
+        /// <summary>The player walked through the six preparations during this briefing.</summary>
+        public bool SafetyPrepComplete => sixPreparationsChecked && FleetBriefingReady;
+
+        // Invoke only from the chart table's "check the six preparations".
+        public bool TryWalkThroughSixPreparations()
+        {
+            if (sixPreparationsChecked || !FleetBriefingReady)
+                return false;
+            sixPreparationsChecked = true;
+            return true;
+        }
 
         // Invoke only from the card's action, after the player called the crew.
         public bool TryGatherAtBoatyard()
@@ -66,6 +79,7 @@ namespace Rpg.Runtime
         public void Dispose()
         {
             atBoatyard = false;
+            sixPreparationsChecked = false;
             disposed = true;
         }
     }
