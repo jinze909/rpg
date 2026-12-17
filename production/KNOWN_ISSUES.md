@@ -102,7 +102,7 @@
 
 ## M10-JINGWAN-001 · 第三幕 M10 镜湾可走进去，占位码头与几处未验证（2026-12-13）
 
-- 已实现，候选 codex/pending/m10-jingwan-arrival。入口与流程见 RUNTIME-REACH-001 第三幕一条。creative-director 定场景，qa-lead 定验收标准（15 条），实现后由 lead-programmer 审 diff。
+- 已实现，入口与流程见 RUNTIME-REACH-001 第三幕一条。码头上已接戏院（ST-01）、接纳处（RC-02），院落（ST-05）2026-12-17 接上。占位码头与未验证项见 LOG。
 
 ## RC02-JINGWAN-001 · RC-02 接纳处接到镜湾码头，几处偏离与未验证（2026-12-14）
 

@@ -893,6 +893,143 @@ namespace Rpg.Tests.Editor
             }
         }
 
+        [UnityTest]
+        public IEnumerator JingwanCourtyardHousewarmingCapturesGameView()
+        {
+            EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            yield return new EnterPlayMode(expectDomainReload: true);
+            yield return null;
+            yield return RunCourtyardHousewarming();
+            yield return new ExitPlayMode();
+        }
+
+        // ST-05 on foot: the gate of doors 17 and 18 on the house row, the
+        // housewarming inside, and how it ended. Only ST-05's own facts are
+        // written, and the quay goes on.
+        private static IEnumerator RunCourtyardHousewarming()
+        {
+            float typing = RpgDialoguePager.CharactersPerSecond;
+            RpgDialoguePager.CharactersPerSecond = 0f;
+            var input = new InputTestFixture();
+            var owner = new GameObject("M10 Jingwan courtyard loop");
+            string language = RpgUiLocalization.Language;
+            M06MineCampSceneHost host = null;
+            input.Setup();
+            try
+            {
+                InputSystem.AddDevice<Gamepad>();
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                Dictionary<string, int> values = SeedThroughBerthTable();
+                Func<string, int> read = M08LinchaoNightTownTests.Reader(values);
+                var written = new List<string>();
+                host = Resume(owner.transform, values, written, () => { });
+                yield return Frames(host, 2);
+                M10JingwanArrival trip = host.ActiveJingwanArrival;
+                ReturnCampaignEntryHost entry = host.ActiveCampaignEntry;
+                Assert.That(trip.Walk.PlaceAtSpot(M10JingwanArrival.NoticeSpot), Is.True);
+                yield return Frames(host, 1);
+                Assert.That(trip.Walk.TryArriveAtSpot(), Is.True);
+                yield return Frames(host, 2);
+                entry.CommandHub.FinaleHub.ActiveM10Host.ActiveWorldNoticeView.AcknowledgeButton.onClick.Invoke();
+                yield return Frames(host, 2);
+                Assert.That(trip.Walk.PlaceAtSpot(M10JingwanArrival.FerrySpot), Is.True);
+                yield return Frames(host, 1);
+                Assert.That(trip.Walk.TryArriveAtSpot(), Is.True);
+                yield return Frames(host, 2);
+                trip.ActiveCard.Choice(M10JingwanArrival.BoardChoice).onClick.Invoke();
+                yield return Frames(host, 1);
+                trip.ActiveCard.Choice(0).onClick.Invoke();
+                yield return Frames(host, 2);
+
+                RpgMapPlayModeController map = trip.Map;
+                RpgCampaignRoute quay = trip.Quay;
+                RpgCampaignMapHud hud = quay.Hud;
+                ST05JingwanCourtyardVisit courtyard = trip.Courtyard;
+                Assert.That(courtyard, Is.Not.Null);
+
+                // The gate on the house row: the crowd, and a way in.
+                yield return WalkTo(host, map, () => quay.StopHere == ST05JingwanCourtyardVisit.CourtyardStop,
+                    new Vector2(27.5f, 18.6f));
+                hud.InvestigateButton.onClick.Invoke();
+                yield return Frames(host, 1);
+                RpgStoryChoiceCardView gate = courtyard.ActiveCard;
+                Assert.That(gate, Is.Not.Null, "The courtyard gate answers on the quay.");
+                Assert.That(gate.BodyKey, Is.EqualTo(ST05JingwanCourtyardVisit.GateBodyKey));
+                CaptureCase(hud, gate, gate.Canvas, "m10-st05-courtyard-gate", false);
+                Press(gate, ST05JingwanCourtyardVisit.GoInKey);
+                yield return Frames(host, 2);
+
+                ST05TwoDoorsView story = courtyard.ActiveView;
+                Assert.That(story, Is.Not.Null, "Going in opens the housewarming.");
+                Assert.That(story.Session.Phase, Is.EqualTo(ST05TwoDoorsPhase.UnblockStaircase));
+                CaptureCase(hud, story, story.Panel.GetComponentInParent<Canvas>(), "m10-st05-stuck-bed", true,
+                    beforeCapture: () =>
+                    {
+                        FinishPagerForChoiceCapture(story.Pager);
+                        AssertChoiceControlVisibleAndFits(story.RemoveDoorFrameButton, expectedInteractable: true);
+                        AssertChoiceControlVisibleAndFits(story.ConvertToBenchesButton, expectedInteractable: true);
+                        AssertChoiceControlVisibleAndFits(story.ReturnBedButton, expectedInteractable: true);
+                    });
+                foreach (Func<ST05TwoDoorsView, Button> step in new Func<ST05TwoDoorsView, Button>[]
+                {
+                    v => v.ConvertToBenchesButton, v => v.TestMarketGiftsButton,
+                    v => v.ResolveCourtyardButton, v => v.HearBothPartnersButton
+                })
+                {
+                    story.Pager.FinishAll();
+                    step(story).onClick.Invoke();
+                    yield return Frames(host, 1);
+                }
+                Assert.That(story.Session.Phase, Is.EqualTo(ST05TwoDoorsPhase.AgreeHomeAndKeys));
+                Assert.That(written.Distinct(), Is.EquivalentTo(NoticeKeys), "Nothing of the housewarming is saved yet.");
+                story.Pager.FinishAll();
+                story.KeepTwoDoorsButton.onClick.Invoke();
+                yield return Frames(host, 1);
+                Assert.That(story.Session.Phase, Is.EqualTo(ST05TwoDoorsPhase.AwaitChengOwnJobDecision));
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                hud.LayoutCaseForViewportAspect(story, 16f / 9f);
+                FinishPagerForChoiceCapture(story.Pager);
+                AssertChoiceControlVisibleAndFits(story.ChengStayLocalButton, expectedInteractable: true);
+                AssertChoiceControlVisibleAndFits(story.ChengOutsideSurveyButton, expectedInteractable: true);
+                hud.WorldCamera.Render();
+                RpgFrameCapture.CaptureOverlayCanvasAt(story.Panel.GetComponentInParent<Canvas>(),
+                    "m10-st05-letter-zh-960x540", 960, 540);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                story.Pager.FinishAll();
+                story.ChengOutsideSurveyButton.onClick.Invoke();
+                yield return Frames(host, 2);
+
+                // He decides himself; the stop shows how it ended.
+                Assert.That(story.IsDisposed, Is.True);
+                Assert.That(courtyard.IsSettled && courtyard.ChengWuAway, Is.True);
+                Assert.That(ST05TwoDoorsFacts.TryRead(read, out ST05TwoDoorsOutcome? saved) && saved.HasValue, Is.True);
+                Assert.That(saved.Value.Assignment, Is.EqualTo(ST05ChengAssignment.AcceptOutsideSurvey));
+                Assert.That(written.Except(NoticeKeys).All(key => key.StartsWith("rpg.story.st05.", StringComparison.Ordinal)),
+                    Is.True, "The housewarming writes only ST-05's own facts.");
+                RpgStoryChoiceCardView ending = courtyard.ActiveCard;
+                Assert.That(ending, Is.Not.Null, "How it ended stays on screen.");
+                Assert.That(ending.BodyKey, Is.EqualTo(ST05JingwanCourtyardVisit.EndingLeavesKey));
+                CaptureCase(hud, ending, ending.Canvas, "m10-st05-ending", false);
+                yield return Choose(host, ending, ST05JingwanCourtyardVisit.CloseKey);
+                Assert.That(trip.IsOnQuay, Is.True, "The quay goes on after the housewarming.");
+                Assert.That(read(M10AssemblyFacts.ConfirmedKey), Is.Zero);
+
+                // Back at the gate, the yard only says how it is now.
+                hud.InvestigateButton.onClick.Invoke();
+                yield return Frames(host, 1);
+                Assert.That(courtyard.ActiveCard?.BodyKey, Is.EqualTo(ST05JingwanCourtyardVisit.LeftKey));
+                yield return Choose(host, courtyard.ActiveCard, ST05JingwanCourtyardVisit.CloseKey);
+            }
+            finally
+            {
+                host?.Dispose();
+                UnityEngine.Object.Destroy(owner);
+                RpgUiLocalization.SetLanguage(language);
+                RpgDialoguePager.CharactersPerSecond = typing;
+                input.TearDown();
+            }
+        }
+
         // Press a choice on an open card, then Go On back to the quay.
         private static IEnumerator Choose(M06MineCampSceneHost host, RpgStoryChoiceCardView card, string key)
         {

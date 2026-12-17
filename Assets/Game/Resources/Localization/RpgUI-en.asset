@@ -11562,6 +11562,42 @@ MonoBehaviour:
     m_Localized: "Revisit the voyage"
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955270225
+    m_Localized: "Doors 17 and 18"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270226
+    m_Localized: "JINGWAN — DOORS 17 AND 18"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270227
+    m_Localized: "On the residents' lane, guests with gifts pack a courtyard gate, and nobody can get in. A shriek goes up inside the yard."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270228
+    m_Localized: "The rules of the yard are settled. Cheng Wu still holds the letter from out of town and has not made up his mind."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270229
+    m_Localized: "Go into the yard"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270230
+    m_Localized: "Not now"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270231
+    m_Localized: "The courtyard gate is shut."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270232
+    m_Localized: "Yu He is busy at her oven, and Cheng Wu has his charts spread out indoors. The rules of the yard are theirs now."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270233
+    m_Localized: "Yu He is busy at her oven. Cheng Wu has already set out for the survey, and the rules of the yard still hold."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
