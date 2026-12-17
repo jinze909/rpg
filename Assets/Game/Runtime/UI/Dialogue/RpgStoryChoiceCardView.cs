@@ -108,11 +108,27 @@ namespace Rpg.Runtime
             Refresh();
         }
 
+        /// <summary>Raised after every relayout with the aspect it used.</summary>
+        public event Action<float> LaidOut;
+
+        /// <summary>The aspect of the last layout.</summary>
+        public float LayoutAspect => layoutAspect;
+
+        /// <summary>Top edge of the bottom panel above the canvas bottom.</summary>
+        public float PanelTop =>
+            panel.anchoredPosition.y + panel.sizeDelta.y * 0.5f * panel.localScale.y;
+
         public void LayoutForViewportAspect(float aspect)
         {
             if (disposed || IsDestroyedExternally()) return;
             if (float.IsNaN(aspect) || float.IsInfinity(aspect) || aspect <= 0f)
                 return;
+            LayoutPanel(aspect);
+            LaidOut?.Invoke(aspect);
+        }
+
+        private void LayoutPanel(float aspect)
+        {
             layoutAspect = aspect;
             RpgUiTheme.ApplyViewportAspectScale(panel, aspect);
             bool portrait = aspect <= 0.60f;
