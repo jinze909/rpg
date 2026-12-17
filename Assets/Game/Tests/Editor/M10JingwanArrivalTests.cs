@@ -337,9 +337,30 @@ namespace Rpg.Tests.Editor
                 yield return Frames(host, 1);
                 RpgStoryChoiceCardView crossing = trip.ActiveCard;
                 Assert.That(crossing, Is.Not.Null);
+                // The crossing is read at the rail: the sea, not the town left behind.
+                FogSeaCardBackdrop sea = trip.CrossingSea;
+                Assert.That(sea, Is.Not.Null, "The crossing card shows the sea.");
+                Assert.That(sea.Backing.transform.parent, Is.EqualTo(crossing.Canvas.transform));
+                Assert.That(sea.Backing.transform.GetSiblingIndex(), Is.LessThan(crossing.Panel.GetSiblingIndex()),
+                    "The sea is drawn under the card.");
+                RectTransform backing = sea.Backing.rectTransform;
+                Assert.That(backing.anchorMin, Is.EqualTo(Vector2.zero));
+                Assert.That(backing.anchorMax, Is.EqualTo(Vector2.one));
+                Assert.That(sea.Backing.color.a, Is.EqualTo(1f), "The town is hidden behind the sea.");
+                Assert.That(sea.Sea.Root.gameObject.activeInHierarchy, Is.True);
+                Assert.That(sea.Sea.Ship.gameObject.activeInHierarchy, Is.True, "The boat is on the sea.");
+                foreach (float aspect in new[] { 16f / 9f, 4f / 3f, 21f / 9f, 0.4f, 0.5625f })
+                {
+                    crossing.LayoutForViewportAspect(aspect);
+                    RectTransform root = sea.Sea.Root;
+                    float seaBottom = root.anchoredPosition.y - FogSeaStage.Size.y * 0.5f * root.localScale.y;
+                    Assert.That(seaBottom, Is.GreaterThanOrEqualTo(crossing.PanelTop),
+                        $"The sea card sits above the crossing card at aspect {aspect}.");
+                }
                 CaptureFrames(trip.Walk.World, crossing.Canvas, "m10-crossing-card", crossing.LayoutForViewportAspect);
                 crossing.Choice(0).onClick.Invoke();
                 yield return Frames(host, 2);
+                Assert.That(trip.CrossingSea, Is.Null, "The sea goes with the crossing card.");
 
                 RpgMapPlayModeController map = trip.Map;
                 RpgCampaignRoute quay = trip.Quay;

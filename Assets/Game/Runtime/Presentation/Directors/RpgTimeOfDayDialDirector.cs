@@ -57,6 +57,8 @@ namespace Rpg.Runtime
         private string _appliedLanguage = string.Empty;
         private bool _hasInitializedPhase;
         private bool _isVisible;
+        private float _lastViewportWidth;
+        private bool _isSubscribedToLocaleChanged;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetStaticState()
@@ -276,10 +278,12 @@ namespace Rpg.Runtime
 
         public void CleanupVisuals()
         {
+            UnsubscribeLocaleChanged();
             _isVisible = false;
             _hasInitializedPhase = false;
             _pulseRemaining = 0f;
             _appliedLanguage = string.Empty;
+            _lastViewportWidth = 0f;
 
             if (_canvasRoot != null)
             {
@@ -396,11 +400,51 @@ namespace Rpg.Runtime
             _clockLabel.raycastTarget = false;
 
             _canvasRoot.SetActive(false);
+            SubscribeLocaleChanged();
+        }
+
+        private void SubscribeLocaleChanged()
+        {
+            if (_isSubscribedToLocaleChanged)
+            {
+                return;
+            }
+
+            RpgUiLocalization.Changed += HandleLocaleChanged;
+            _isSubscribedToLocaleChanged = true;
+        }
+
+        private void UnsubscribeLocaleChanged()
+        {
+            if (!_isSubscribedToLocaleChanged)
+            {
+                return;
+            }
+
+            RpgUiLocalization.Changed -= HandleLocaleChanged;
+            _isSubscribedToLocaleChanged = false;
+        }
+
+        private void HandleLocaleChanged()
+        {
+            if (_canvasRoot == null || !_isVisible)
+            {
+                return;
+            }
+
+            ApplyVisualState(_lastViewportWidth);
         }
 
         private void ApplyVisualState(float viewportWidth)
         {
-            _dialRect.sizeDelta = new Vector2(LayoutDialWidth(viewportWidth), DialHeight);
+            float safeWidth = RpgPresentationMath.SanitizeFinite(viewportWidth, 0f);
+            float effectiveWidth = safeWidth > 0f ? safeWidth : _lastViewportWidth;
+            if (effectiveWidth > 0f)
+            {
+                _lastViewportWidth = effectiveWidth;
+            }
+
+            _dialRect.sizeDelta = new Vector2(LayoutDialWidth(effectiveWidth), DialHeight);
 
             Color accent = ResolveAccentColor(_currentPhase);
             float pulse = TransitionPulseRatio;

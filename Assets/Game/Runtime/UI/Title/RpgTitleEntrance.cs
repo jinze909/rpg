@@ -118,6 +118,8 @@ namespace Rpg.Runtime
         private RectTransform continueRect;
         private Text continueText;
         private ReturnStoryResumePoint offeredResume;
+        // The offered save has finished the story; Continue reads as a look back.
+        private bool offeredFinishedStory;
         // Begin the story over a resume point asks first (modal, built only
         // while shown).
         private GameObject startOverDialog;
@@ -1582,11 +1584,21 @@ namespace Rpg.Runtime
             if (entryCanvas == null || prologueButton == null)
                 return;
             ReturnStoryResumePoint point = ReturnStoryResume.Evaluate();
+            ReturnStoryProgress offered = point == ReturnStoryResumePoint.CampaignEntry
+                ? LiveProgress() : new ReturnStoryProgress(point);
             // Nothing in memory (a fresh launch): offer the saved file's point.
             if (point == ReturnStoryResumePoint.None && savedFilesRead)
-                point = ContinueFile.Progress.Point;
+            {
+                offered = ContinueFile.Progress;
+                point = offered.Point;
+            }
             offeredResume = point;
             bool offer = point != ReturnStoryResumePoint.None;
+            if (offered.StoryFinished != offeredFinishedStory)
+            {
+                offeredFinishedStory = offered.StoryFinished;
+                RefreshContinueText();
+            }
             EventSystem events = EventSystem.current;
             GameObject selected = events != null ? events.currentSelectedGameObject : null;
             if (offer && continueButton == null)
@@ -1653,7 +1665,7 @@ namespace Rpg.Runtime
                 return;
             bool zh = RpgUiLocalization.Language == RpgUiLocalization.Chinese;
             continueText.font = RpgUiLocalization.PresentationFont(englishFont);
-            continueText.text = TitleCopy("ui.title.continue", zh);
+            continueText.text = TitleCopy(ContinueCopyKey(offeredFinishedStory), zh);
         }
 
         // A modal over the title menu: a dim full-screen backing that takes
@@ -1731,6 +1743,13 @@ namespace Rpg.Runtime
             startOverConfirmText.text = TitleCopy("ui.title.start_over.confirm", zh);
             startOverBackText.text = TitleCopy("ui.title.start_over.back", zh);
         }
+
+        /// <summary>
+        /// Continue's label: a finished story only reopens the story ledger,
+        /// so it reads as looking back on the voyage rather than going on.
+        /// </summary>
+        public static string ContinueCopyKey(bool storyFinished) =>
+            storyFinished ? "ui.title.continue_finished" : "ui.title.continue";
 
         private static string TitleCopy(string key, bool zh) =>
             RpgUiLocalization.Get(key, zh ? RpgUiLocalization.Chinese : RpgUiLocalization.English);

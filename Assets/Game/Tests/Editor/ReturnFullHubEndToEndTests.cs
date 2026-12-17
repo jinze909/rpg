@@ -241,6 +241,8 @@ namespace Rpg.Tests.Editor
 
                     Assert.That(ReturnStoryLedger.TryBuildSnapshot(read, out var completed), Is.True);
                     Assert.That(completed.ActiveChapter, Is.EqualTo(ReturnMainChapter.StoryCompleted));
+                    // The title offers this save as a look back on the voyage.
+                    Assert.That(ReturnStoryProgress.Read(read).StoryFinished, Is.True);
 
                     // Full downstream voyage reset clears M06-M16 and RC-01..RC-05 while preserving permanent ST-02.
                     Assert.That(ReturnStoryLedger.TryResetAllDownstreamVoyageFacts(write), Is.True);
