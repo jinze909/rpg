@@ -494,6 +494,16 @@ namespace Rpg.Runtime
             }
 
             RpgUiLocalization.Changed -= RefreshLocalizedChrome;
+            if (_refreshButton != null)
+            {
+                _refreshButton.onClick.RemoveAllListeners();
+            }
+
+            if (_closeButton != null)
+            {
+                _closeButton.onClick.RemoveAllListeners();
+            }
+
             RestoreOutsideFocus();
             _disposed = true;
             _visible = false;
