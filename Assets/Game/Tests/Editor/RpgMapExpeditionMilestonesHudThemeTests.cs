@@ -9,7 +9,7 @@ namespace Rpg.Tests.Editor
     public sealed class RpgMapExpeditionMilestonesHudThemeTests
     {
         [Test]
-        public void LabelsUseThemeBestFitAndSyncMaxSizeAcrossLayouts()
+        public void LabelsUseThemeFactoryWithoutBestFitShrinkAndSyncMaxSizeAcrossLayouts()
         {
             var host = new GameObject("Milestones theme test host");
             RpgMapSceneBootstrapper bootstrapper = null;
@@ -26,7 +26,8 @@ namespace Rpg.Tests.Editor
                 Assert.That(labels.Length, Is.GreaterThanOrEqualTo(5));
                 foreach (Text label in labels)
                 {
-                    Assert.That(label.resizeTextForBestFit, Is.True, label.name);
+                    Assert.That(label.font, Is.Not.Null, label.name);
+                    Assert.That(label.resizeTextForBestFit, Is.False, label.name);
                     Assert.That(label.resizeTextMinSize, Is.EqualTo(10), label.name);
                     Assert.That(label.resizeTextMaxSize, Is.EqualTo(label.fontSize), label.name);
                     Assert.That(label.raycastTarget, Is.False, label.name);
