@@ -527,7 +527,6 @@ namespace Rpg.Tests.Editor
                 RpgUiLocalization.SetLanguage(previousLanguage);
                 UnityEngine.Object.DestroyImmediate(root);
             }
-            }
         }
 
         [Test]
