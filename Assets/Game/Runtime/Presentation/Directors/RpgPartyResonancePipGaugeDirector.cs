@@ -46,6 +46,8 @@ namespace Rpg.Runtime
         private float _pulseRemaining;
         private float _elapsed;
         private string _appliedLanguage = string.Empty;
+        private bool _localeSubscribed;
+        private float _lastViewportWidth;
         private bool _hasInitialized;
         private bool _isVisible;
 
@@ -147,8 +149,17 @@ namespace Rpg.Runtime
                 _canvasRoot.SetActive(true);
             }
 
-            float safeWidth = viewportWidth > 0f ? viewportWidth : Screen.width;
-            ApplyVisualState(safeWidth);
+            float sanitizedWidth = RpgPresentationMath.SanitizeFinite(viewportWidth, 0f);
+            if (sanitizedWidth > 0f)
+            {
+                _lastViewportWidth = sanitizedWidth;
+            }
+            else if (_lastViewportWidth <= 0f)
+            {
+                _lastViewportWidth = Screen.width;
+            }
+
+            ApplyVisualState(_lastViewportWidth);
         }
 
         public void HideGauge()
@@ -173,6 +184,12 @@ namespace Rpg.Runtime
                 return;
             }
 
+            float sanitizedWidth = RpgPresentationMath.SanitizeFinite(viewportWidth, 0f);
+            if (sanitizedWidth > 0f)
+            {
+                _lastViewportWidth = sanitizedWidth;
+            }
+
             float dt = Mathf.Clamp(RpgPresentationMath.SanitizeFinite(deltaTime, 0f), 0f, 0.25f);
             _elapsed += dt;
             if (_pulseRemaining > 0f)
@@ -180,7 +197,7 @@ namespace Rpg.Runtime
                 _pulseRemaining = Mathf.Max(0f, _pulseRemaining - dt);
             }
 
-            ApplyVisualState(viewportWidth);
+            ApplyVisualState(sanitizedWidth > 0f ? sanitizedWidth : _lastViewportWidth);
         }
 
         public static string ResolveCaption()
@@ -202,12 +219,14 @@ namespace Rpg.Runtime
 
         public void CleanupVisuals()
         {
+            UnsubscribeLocalization();
             _isVisible = false;
             _hasInitialized = false;
             _currentPips = 0;
             _pulseRemaining = 0f;
             _elapsed = 0f;
             _appliedLanguage = string.Empty;
+            _lastViewportWidth = 0f;
 
             if (_canvasRoot != null)
             {
@@ -236,6 +255,7 @@ namespace Rpg.Runtime
 
         private void EnsureVisualsBuilt()
         {
+            SubscribeLocalization();
             if (_canvasRoot != null)
             {
                 return;
@@ -320,6 +340,45 @@ namespace Rpg.Runtime
             }
 
             _canvasRoot.SetActive(false);
+        }
+
+        private void SubscribeLocalization()
+        {
+            if (_localeSubscribed)
+            {
+                return;
+            }
+
+            RpgUiLocalization.Changed += HandleLocaleChanged;
+            _localeSubscribed = true;
+        }
+
+        private void UnsubscribeLocalization()
+        {
+            if (!_localeSubscribed)
+            {
+                return;
+            }
+
+            RpgUiLocalization.Changed -= HandleLocaleChanged;
+            _localeSubscribed = false;
+        }
+
+        private void HandleLocaleChanged()
+        {
+            if (_canvasRoot == null || _captionLabel == null)
+            {
+                return;
+            }
+
+            if (!_isVisible)
+            {
+                _appliedLanguage = RpgUiLocalization.Language;
+                _captionLabel.font = RpgUiLocalization.ResolveUiTextFont();
+                return;
+            }
+
+            ApplyVisualState(_lastViewportWidth > 0f ? _lastViewportWidth : Screen.width);
         }
 
         private void ApplyVisualState(float viewportWidth)
