@@ -58,6 +58,12 @@ namespace Rpg.Runtime
             districtPlate.gameObject.SetActive(false);
         }
 
+        private void OnEnable()
+        {
+            RpgUiLocalization.Changed -= HandleLocalizationChanged;
+            RpgUiLocalization.Changed += HandleLocalizationChanged;
+        }
+
         protected override void Update()
         {
             base.Update();
@@ -67,8 +73,21 @@ namespace Rpg.Runtime
 
         private void OnDisable()
         {
+            RpgUiLocalization.Changed -= HandleLocalizationChanged;
             if (districtPlate != null)
                 districtPlate.gameObject.SetActive(false);
+        }
+
+        protected override void OnDestroy()
+        {
+            RpgUiLocalization.Changed -= HandleLocalizationChanged;
+            base.OnDestroy();
+        }
+
+        private void HandleLocalizationChanged()
+        {
+            if (this != null && isActiveAndEnabled)
+                RefreshDistrictBadge();
         }
 
         private void RefreshDistrictBadge()
