@@ -19,8 +19,11 @@ namespace Rpg.Tests.Editor
                 bootstrapper = new RpgMapSceneBootstrapper(hostObject: host);
                 panel = new RpgMapExpeditionDigestHudPanel(host.transform, bootstrapper);
 
-                Text[] labels = host.GetComponentsInChildren<Text>(true);
-                Assert.That(labels.Length, Is.GreaterThanOrEqualTo(6));
+                Transform panelRoot = host.transform.Find("MapExpeditionDigestHudPanel");
+                Assert.That(panelRoot, Is.Not.Null);
+
+                Text[] labels = panelRoot.GetComponentsInChildren<Text>(true);
+                Assert.That(labels.Length, Is.EqualTo(6));
                 foreach (Text label in labels)
                 {
                     Assert.That(label.resizeTextForBestFit, Is.True, label.name);
@@ -40,7 +43,7 @@ namespace Rpg.Tests.Editor
                 foreach (Text label in labels)
                     Assert.That(label.resizeTextMaxSize, Is.EqualTo(label.fontSize), label.name);
 
-                Button[] buttons = host.GetComponentsInChildren<Button>(true);
+                Button[] buttons = panelRoot.GetComponentsInChildren<Button>(true);
                 Assert.That(buttons.Length, Is.EqualTo(2));
                 foreach (Button btn in buttons)
                 {
