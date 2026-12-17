@@ -304,6 +304,26 @@ namespace Rpg.Runtime
 
             _disposed = true;
             RpgUiLocalization.Changed -= RefreshLocalizedCopy;
+            foreach (Button button in _slotButtons.Values)
+            {
+                if (button == null)
+                {
+                    continue;
+                }
+
+                button.onClick.RemoveAllListeners();
+                var trigger = button.GetComponent<EventTrigger>();
+                if (trigger != null && trigger.triggers != null)
+                {
+                    for (int i = 0; i < trigger.triggers.Count; i++)
+                    {
+                        trigger.triggers[i]?.callback?.RemoveAllListeners();
+                    }
+
+                    trigger.triggers.Clear();
+                }
+            }
+
             _slotButtons.Clear();
             _slotLabels.Clear();
             RpgPresentationMath.DestroySafe(_rootObject);
