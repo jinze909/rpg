@@ -312,6 +312,11 @@ namespace Rpg.Runtime
                 _focusBeforeOpen = events != null ? events.currentSelectedGameObject : null;
             _visible = true;
             _rootObject.SetActive(true);
+            if (opening)
+            {
+                RpgUiTheme.ApplyButtonRestingTint(_refreshButton);
+                RpgUiTheme.ApplyButtonRestingTint(_closeButton);
+            }
             Refresh(elapsedSeconds);
             if (opening && events != null && !events.alreadySelecting && CanClick(_refreshButton))
                 events.SetSelectedGameObject(_refreshButton.gameObject);

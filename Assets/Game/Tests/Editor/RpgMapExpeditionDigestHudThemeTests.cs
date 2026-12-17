@@ -44,6 +44,7 @@ namespace Rpg.Tests.Editor
                 foreach (Text label in labels)
                     Assert.That(label.resizeTextMaxSize, Is.EqualTo(label.fontSize), label.name);
 
+                Assert.That(panel.Show(), Is.True);
                 Button[] buttons = panelRoot.GetComponentsInChildren<Button>(true);
                 Assert.That(buttons.Length, Is.EqualTo(2));
                 foreach (Button btn in buttons)
