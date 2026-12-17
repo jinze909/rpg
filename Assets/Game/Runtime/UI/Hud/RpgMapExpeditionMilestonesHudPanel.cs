@@ -45,7 +45,6 @@ namespace Rpg.Runtime
         private readonly Text _claimAllButtonText;
         private readonly Button _filterButton;
         private readonly Text _filterButtonText;
-        private readonly Font _font;
         private readonly struct RowBinding
         {
             public readonly Text Label;
@@ -117,7 +116,6 @@ namespace Rpg.Runtime
             Action<string, int> setInt = null)
         {
             _bootstrapper = bootstrapper ?? throw new ArgumentNullException(nameof(bootstrapper));
-            _font = RpgUiLocalization.ResolveUiTextFontOrBuiltin();
 
             Action<RpgMapExpeditionMilestoneDef> onUnlocked = def =>
             {
@@ -191,7 +189,7 @@ namespace Rpg.Runtime
                 modal.transform,
                 "HeaderLabel",
                 new Vector2(0.04f, 0.89f), new Vector2(0.70f, 0.96f),
-                _font, 15, TextAnchor.MiddleLeft,
+                15, TextAnchor.MiddleLeft,
                 new Color(0.98f, 0.86f, 0.56f, 1f));
 
             _claimAllButton = CreateActionButton(
@@ -199,7 +197,6 @@ namespace Rpg.Runtime
                 "ClaimAllButton",
                 new Vector2(0.72f, 0.89f), new Vector2(0.96f, 0.96f),
                 RpgUiLocalization.Get("map.expedition.milestones.claim_all_button"),
-                _font,
                 interactable: false,
                 HandleClaimAllClicked);
             _claimAllButtonText = _claimAllButton.GetComponentInChildren<Text>(true);
@@ -208,20 +205,20 @@ namespace Rpg.Runtime
                 modal.transform,
                 "SummaryLabel",
                 new Vector2(0.04f, 0.77f), new Vector2(0.96f, 0.88f),
-                _font, 12, TextAnchor.MiddleLeft,
+                12, TextAnchor.MiddleLeft,
                 new Color(0.84f, 0.92f, 0.96f, 1f));
 
             _statusText = CreateText(
                 modal.transform,
                 "StatusLabel",
                 new Vector2(0.04f, 0.69f), new Vector2(0.73f, 0.76f),
-                _font, 12, TextAnchor.MiddleLeft,
+                12, TextAnchor.MiddleLeft,
                 new Color(0.96f, 0.90f, 0.68f, 1f));
 
             _filterButton = CreateActionButton(
                 modal.transform, "ToggleUnclaimedFilterButton",
                 new Vector2(0.75f, 0.69f), new Vector2(0.96f, 0.76f),
-                RpgUiLocalization.Get("map.expedition.milestones.filter_all"), _font, interactable: true,
+                RpgUiLocalization.Get("map.expedition.milestones.filter_all"), interactable: true,
                 () =>
                 {
                     if (CanReceiveInput() && _filterButton != null &&
@@ -270,13 +267,13 @@ namespace Rpg.Runtime
                 SetAnchors((RectTransform)_claimAllButton.transform, new Vector2(0.04f, 0.875f), new Vector2(0.64f, 0.925f));
                 if (_claimAllButtonText != null)
                 {
-                    _claimAllButtonText.fontSize = 40;
+                    SetTextFontSize(_claimAllButtonText, 40);
                 }
 
                 SetAnchors((RectTransform)_filterButton.transform, new Vector2(0.66f, 0.875f), new Vector2(0.96f, 0.925f));
                 if (_filterButtonText != null)
                 {
-                    _filterButtonText.fontSize = 40;
+                    SetTextFontSize(_filterButtonText, 40);
                 }
 
                 SetAnchors(_summaryText.rectTransform, new Vector2(0.04f, 0.760f), new Vector2(0.96f, 0.868f));
@@ -293,13 +290,13 @@ namespace Rpg.Runtime
                 SetAnchors((RectTransform)_claimAllButton.transform, new Vector2(0.72f, 0.89f), new Vector2(0.96f, 0.96f));
                 if (_claimAllButtonText != null)
                 {
-                    _claimAllButtonText.fontSize = 12;
+                    SetTextFontSize(_claimAllButtonText, 12);
                 }
 
                 SetAnchors((RectTransform)_filterButton.transform, new Vector2(0.75f, 0.69f), new Vector2(0.96f, 0.76f));
                 if (_filterButtonText != null)
                 {
-                    _filterButtonText.fontSize = 12;
+                    SetTextFontSize(_filterButtonText, 12);
                 }
 
                 SetAnchors(_summaryText.rectTransform, new Vector2(0.04f, 0.77f), new Vector2(0.96f, 0.88f));
@@ -604,14 +601,14 @@ namespace Rpg.Runtime
         {
             if (_summaryText != null)
             {
-                _summaryText.fontSize = !_isNarrowPortraitLayout ? 12
-                    : RpgUiLocalization.Language == RpgUiLocalization.English ? 26 : 36;
+                SetTextFontSize(_summaryText, !_isNarrowPortraitLayout ? 12
+                    : RpgUiLocalization.Language == RpgUiLocalization.English ? 26 : 36);
             }
 
             if (_statusText != null)
             {
-                _statusText.fontSize = !_isNarrowPortraitLayout ? 12
-                    : RpgUiLocalization.Language == RpgUiLocalization.English ? 30 : 34;
+                SetTextFontSize(_statusText, !_isNarrowPortraitLayout ? 12
+                    : RpgUiLocalization.Language == RpgUiLocalization.English ? 30 : 34);
             }
         }
 
@@ -667,8 +664,8 @@ namespace Rpg.Runtime
         private void UpdateHeaderFit()
         {
             // The full English title is wider. Keep its single line inside the portrait header.
-            _headerText.fontSize = !_isNarrowPortraitLayout ? 15
-                : RpgUiLocalization.Language == RpgUiLocalization.English ? 36 : 44;
+            SetTextFontSize(_headerText, !_isNarrowPortraitLayout ? 15
+                : RpgUiLocalization.Language == RpgUiLocalization.English ? 36 : 44);
         }
 
         private void UpdateClaimButtonCopy()
@@ -723,7 +720,7 @@ namespace Rpg.Runtime
                 rowGo.transform,
                 "Label",
                 labelMin, labelMax,
-                _font, rowFontSize, TextAnchor.MiddleLeft,
+                rowFontSize, TextAnchor.MiddleLeft,
                 Color.white);
             text.text = label;
 
@@ -757,7 +754,7 @@ namespace Rpg.Runtime
                 if (text != null)
                 {
                     SetAnchors(text.rectTransform, labelMin, labelMax);
-                    text.fontSize = rowFontSize;
+                    SetTextFontSize(text, rowFontSize);
                 }
             }
         }
@@ -851,29 +848,36 @@ namespace Rpg.Runtime
             return go;
         }
 
+        private static void SetTextFontSize(Text label, int fontSize)
+        {
+            if (label == null)
+            {
+                return;
+            }
+
+            label.fontSize = fontSize;
+            label.resizeTextMaxSize = fontSize;
+        }
+
         private static Text CreateText(
             Transform parent,
             string name,
             Vector2 anchorMin,
             Vector2 anchorMax,
-            Font font,
             int fontSize,
             TextAnchor alignment,
             Color color)
         {
-            var go = new GameObject(name, typeof(RectTransform), typeof(Text));
-            go.transform.SetParent(parent, false);
-            var rect = go.GetComponent<RectTransform>();
+            Text text = RpgUiTheme.CreateLabel(parent, fontSize, Vector2.zero, Vector2.zero, color);
+            text.gameObject.name = name;
+            RectTransform rect = text.rectTransform;
             rect.anchorMin = anchorMin;
             rect.anchorMax = anchorMax;
             rect.offsetMin = Vector2.zero;
             rect.offsetMax = Vector2.zero;
-
-            var text = go.GetComponent<Text>();
-            text.font = font;
-            text.fontSize = fontSize;
             text.alignment = alignment;
-            text.color = color;
+            text.horizontalOverflow = HorizontalWrapMode.Wrap;
+            text.verticalOverflow = VerticalWrapMode.Truncate;
             return text;
         }
 
@@ -883,7 +887,6 @@ namespace Rpg.Runtime
             Vector2 anchorMin,
             Vector2 anchorMax,
             string label,
-            Font font,
             bool interactable,
             Action onClick)
         {
@@ -909,7 +912,7 @@ namespace Rpg.Runtime
                 go.transform,
                 "Text",
                 Vector2.zero, Vector2.one,
-                font, 12, TextAnchor.MiddleCenter,
+                12, TextAnchor.MiddleCenter,
                 Color.white);
             txt.text = label;
             return btn;
