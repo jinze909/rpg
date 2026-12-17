@@ -37,6 +37,9 @@ namespace Rpg.Runtime
         private float elapsed;
         private float duration;
         private bool toastActive;
+        private RpgToastCrestKind activeCrestKind;
+        private bool useLocalizedDefaultLabel;
+        private bool isSubscribedToLocaleChanged;
 
         public bool IsToastVisible => toastActive && toastCanvas != null && toastCanvas.enabled && toastGroup != null && toastGroup.alpha > 0.01f;
         public string CurrentLabel => labelText != null ? labelText.text : string.Empty;
@@ -112,6 +115,7 @@ namespace Rpg.Runtime
 
         private void OnDestroy()
         {
+            UnsubscribeLocaleChanged();
             SceneManager.sceneLoaded -= HandleSceneLoaded;
             if (activeInstance == this)
                 activeInstance = null;
@@ -132,18 +136,39 @@ namespace Rpg.Runtime
                 StepToast(dt);
         }
 
-        public static bool ShowSaveSealToast(string label = "已封存记录", float durationSeconds = DefaultToastDurationSeconds)
+        public static string ResolveDefaultToastLabel(RpgToastCrestKind kind)
         {
-            var instance = Instance;
-            return instance != null &&
-                instance.TriggerToast(label, RpgToastCrestKind.SaveSeal, durationSeconds);
+            bool chinese = RpgUiLocalization.Language == RpgUiLocalization.Chinese;
+            return kind == RpgToastCrestKind.JournalQuill
+                ? (chinese ? "行记已更新" : "Journal Updated")
+                : (chinese ? "已封存记录" : "Record Sealed");
         }
 
-        public static bool ShowJournalUpdateToast(string label = "行记已更新", float durationSeconds = DefaultToastDurationSeconds)
+        public static bool ShowSaveSealToast(string label = null, float durationSeconds = DefaultToastDurationSeconds)
         {
             var instance = Instance;
-            return instance != null &&
-                instance.TriggerToast(label, RpgToastCrestKind.JournalQuill, durationSeconds);
+            if (instance == null)
+                return false;
+            return string.IsNullOrWhiteSpace(label)
+                ? instance.TriggerLocalizedToast(RpgToastCrestKind.SaveSeal, durationSeconds)
+                : instance.TriggerToast(label, RpgToastCrestKind.SaveSeal, durationSeconds);
+        }
+
+        public static bool ShowJournalUpdateToast(string label = null, float durationSeconds = DefaultToastDurationSeconds)
+        {
+            var instance = Instance;
+            if (instance == null)
+                return false;
+            return string.IsNullOrWhiteSpace(label)
+                ? instance.TriggerLocalizedToast(RpgToastCrestKind.JournalQuill, durationSeconds)
+                : instance.TriggerToast(label, RpgToastCrestKind.JournalQuill, durationSeconds);
+        }
+
+        public bool TriggerLocalizedToast(
+            RpgToastCrestKind kind = RpgToastCrestKind.SaveSeal,
+            float durationSeconds = DefaultToastDurationSeconds)
+        {
+            return TriggerToastInternal(ResolveDefaultToastLabel(kind), kind, durationSeconds, localizedDefault: true);
         }
 
         public bool TriggerToast(
@@ -151,13 +176,27 @@ namespace Rpg.Runtime
             RpgToastCrestKind kind = RpgToastCrestKind.SaveSeal,
             float durationSeconds = DefaultToastDurationSeconds)
         {
+            return TriggerToastInternal(label, kind, durationSeconds, localizedDefault: false);
+        }
+
+        private bool TriggerToastInternal(
+            string label,
+            RpgToastCrestKind kind,
+            float durationSeconds,
+            bool localizedDefault)
+        {
             if (string.IsNullOrWhiteSpace(label))
                 return false;
 
             EnsureUiBuilt();
+            activeCrestKind = kind;
+            useLocalizedDefaultLabel = localizedDefault;
             crestImage.sprite = kind == RpgToastCrestKind.JournalQuill
                 ? GetOrCreateQuillSprite()
                 : GetOrCreateSealSprite();
+            Font font = RpgUiLocalization.ResolveUiTextFont();
+            if (font != null)
+                labelText.font = font;
             labelText.text = label.Trim();
 
             elapsed = 0f;
@@ -283,6 +322,38 @@ namespace Rpg.Runtime
             labelText.alignment = TextAnchor.MiddleLeft;
             labelText.color = new Color(0.96f, 0.92f, 0.80f, 1f);
             labelText.raycastTarget = false;
+            SubscribeLocaleChanged();
+        }
+
+        private void SubscribeLocaleChanged()
+        {
+            if (isSubscribedToLocaleChanged)
+                return;
+
+            RpgUiLocalization.Changed += HandleLocaleChanged;
+            isSubscribedToLocaleChanged = true;
+        }
+
+        private void UnsubscribeLocaleChanged()
+        {
+            if (!isSubscribedToLocaleChanged)
+                return;
+
+            RpgUiLocalization.Changed -= HandleLocaleChanged;
+            isSubscribedToLocaleChanged = false;
+        }
+
+        private void HandleLocaleChanged()
+        {
+            if (labelText == null)
+                return;
+
+            Font font = RpgUiLocalization.ResolveUiTextFont();
+            if (font != null)
+                labelText.font = font;
+
+            if (toastActive && useLocalizedDefaultLabel)
+                labelText.text = ResolveDefaultToastLabel(activeCrestKind);
         }
 
         private static Sprite GetOrCreatePlateSprite()
