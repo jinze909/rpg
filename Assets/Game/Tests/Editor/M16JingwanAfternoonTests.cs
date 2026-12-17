@@ -183,6 +183,10 @@ namespace Rpg.Tests.Editor
                 hud.LayoutCaseForViewportAspect(evening, 16f / 9f);
                 hud.WorldCamera.Render();
                 RpgFrameCapture.CaptureOverlayCanvasAt(evening.Canvas, "m16-jingwan-ending-en-960x540", 960, 540);
+                Canvas.ForceUpdateCanvases();
+                Assert.That(evening.Body.preferredHeight,
+                    Is.LessThanOrEqualTo(evening.Body.rectTransform.rect.height + 0.5f),
+                    "The English last page shows its last line.");
                 RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
 
                 Assert.That(M16EpilogueFacts.TryRead(read, out M16EpilogueRecord? saved), Is.True);
