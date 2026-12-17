@@ -2,10 +2,19 @@ using System;
 
 namespace Rpg.Runtime
 {
-    // After the M13 departure the fleet still has to make the landing at
-    // Huilan before the M14 square can count as the strait action. This owns
+    // After the M13 departure the fleet still has to make its approach to
+    // Huilan before M14 can count as the strait action: the landing at the
+    // square by day (route A), the climb into the bell tower at night (route
+    // B) or the run into the old canal in the fog (route C). This owns
     // transient scene evidence only: the live save and the M14 host keep
     // exclusive ownership of campaign and passage facts.
+    //
+    // Route B: the three strokes mean "open" only because the convoy and the
+    // people inside were told so at the boatyard; the saved departure says
+    // whether they were (M13 will not save route B without it). Route C: the
+    // relay of names through the fog is the canal run itself, and listening
+    // to the fog counts only when the reef case (RC-04) was closed after all
+    // three listening rounds.
     //
     // Presence and papers come from saved facts where the game records them:
     // Yi Lei's supervision copy is valid only if the bell-tower record kept
@@ -52,46 +61,75 @@ namespace Rpg.Runtime
             return true;
         }
 
-        // A confirmed M13 departure by day (route A, the only one the game
-        // can currently open), a confirmed M12 record, and a clean slate from
-        // M14 on.
-        private static bool TryReadSetup(Func<string, int> read, out M12BridgeTruthRecord m12)
+        // A confirmed M13 departure, a confirmed M12 record, and a clean
+        // slate from M14 on.
+        private static bool TryReadSetup(Func<string, int> read,
+            out M12BridgeTruthRecord m12, out M13DepartureRecord m13)
         {
             m12 = default;
+            m13 = default;
             if (!M13DepartureRiskFacts.TryReadDeparture(read, out M13DepartureRecord? departure) ||
                 !departure.HasValue ||
-                departure.Value.Route != M13ApproachRoute.RouteASupervisedCivilian ||
                 !M12BridgeTruthFacts.TryRead(read, out M12BridgeTruthRecord? bridge) || !bridge.HasValue ||
                 M14FinalPassageFacts.HasAnyPersistedFacts(read) ||
                 M14FinalPassageFacts.HasOrphanedDownstreamFacts(read))
                 return false;
             m12 = bridge.Value;
+            m13 = departure.Value;
             return true;
         }
 
-        private bool SameSetup(out M12BridgeTruthRecord m12)
+        private static bool TryReadSetup(Func<string, int> read, out M12BridgeTruthRecord m12) =>
+            TryReadSetup(read, out m12, out _);
+
+        private bool SameSetup(out M12BridgeTruthRecord m12, out M13DepartureRecord m13)
         {
             m12 = default;
+            m13 = default;
             return !disposed && read(M05LandingFacts.ArrivalSequenceKey) == arrival &&
-                TryReadSetup(read, out m12);
+                TryReadSetup(read, out m12, out m13);
         }
 
+        private bool SameSetup(out M12BridgeTruthRecord m12) => SameSetup(out m12, out _);
+
+        private bool ByDay(out M12BridgeTruthRecord m12) =>
+            SameSetup(out m12, out M13DepartureRecord m13) &&
+            m13.Route == M13ApproachRoute.RouteASupervisedCivilian;
+
+        private bool OnRoute(M13ApproachRoute route, out M13DepartureRecord m13) =>
+            SameSetup(out _, out m13) && m13.Route == route;
+
         public bool IsCurrent => SameSetup(out _);
-        /// <summary>The ship is at the near-shore dock and the player walked into the square.</summary>
+        /// <summary>The route the saved departure took, while this arrival is current.</summary>
+        public M13ApproachRoute? Route =>
+            SameSetup(out _, out M13DepartureRecord m13) ? m13.Route : (M13ApproachRoute?)null;
+        /// <summary>The fleet made its approach and the player is at the route's first action.</summary>
         public bool AtStraitAction => atSquare && SameSetup(out _);
         public bool ValidSupervisionCredentials =>
-            atSquare && SameSetup(out M12BridgeTruthRecord m12) && m12.YiLeiPresentWithAuthority;
+            atSquare && ByDay(out M12BridgeTruthRecord m12) && m12.YiLeiPresentWithAuthority;
         public bool YiLeiPresentWithAuthority => ValidSupervisionCredentials;
         public bool ValidPortGuarantee =>
-            atSquare && SameSetup(out M12BridgeTruthRecord m12) &&
+            atSquare && ByDay(out M12BridgeTruthRecord m12) &&
             (!m12.HanQiaoAlreadyOutOfOffice || actingPortGuarantee);
         /// <summary>
-        /// Han Qiao is out of office and the current harbor staff have not
-        /// yet issued the berth guarantee for this voyage.
+        /// The day landing needs a berth guarantee: Han Qiao is out of office
+        /// and the current harbor staff have not yet issued one for this
+        /// voyage. The night routes land no one at the square's berths.
         /// </summary>
         public bool NeedsActingPortGuarantee =>
-            SameSetup(out M12BridgeTruthRecord m12) && m12.HanQiaoAlreadyOutOfOffice &&
+            ByDay(out M12BridgeTruthRecord m12) && m12.HanQiaoAlreadyOutOfOffice &&
             !actingPortGuarantee;
+        /// <summary>Route B: up in the tower, and the convoy was told three strokes mean "open".</summary>
+        public bool ThreeOpenDoorBellsRung =>
+            atSquare && OnRoute(M13ApproachRoute.RouteBBellTowerAssault, out M13DepartureRecord m13) &&
+            m13.ThreeBellReverseSignalAgreed;
+        /// <summary>Route C: in the canal, where the boats answer each other name by name.</summary>
+        public bool FogRelayCompleted =>
+            atSquare && OnRoute(M13ApproachRoute.RouteCOldCanalNightRun, out _);
+        /// <summary>Route C, and the reef case taught the player to hear people in the fog.</summary>
+        public bool FogMasteryBonusAvailable =>
+            FogRelayCompleted &&
+            RC04DingYueReefFacts.TryRead(read, out RC04ReefRecord? reef) && reef.HasValue;
 
         // Invoke only from the harbor-office card's action.
         public bool TrySecureActingPortGuarantee()
@@ -101,7 +139,8 @@ namespace Rpg.Runtime
             actingPortGuarantee = true;
             return true;
         }
-        public bool LuJunPresentAtPass => AtStraitAction && StandardLuJunPresentAtPass;
+        public bool LuJunPresentAtPass =>
+            atSquare && ByDay(out _) && StandardLuJunPresentAtPass;
         public M14CivilianCounts CivilianCounts => AtStraitAction
             ? new M14CivilianCounts(StandardDeparting, StandardStaying, StandardUndecided)
             : default;

@@ -78,6 +78,10 @@
   "m14.landing.heading": {"en": "WEIGHING ANCHOR", "zh": "拔锚"},
   "m14.landing.body": {"en": "The anchor chain comes up. The fleet leaves the boatyard in the dark and makes for Huilan. By first light it has to be tied up at the near-shore dock outside the pass.", "zh": "锚链收了上来。船队趁夜离开船坞，往回澜关去。天亮以前，要靠上关外的近岸码头。"},
   "m14.landing.go": {"en": "Bring the boat in to the dock", "zh": "把船靠上码头"},
+  "m14.landing.tower.body": {"en": "The anchor chain comes up. The fleet leaves the boatyard with its lamps out and waits in the dark off Huilan. The bell tower's shadow lies across the water; the convoy knows three strokes mean the gate is open.", "zh": "锚链收了上来。船队熄了灯离开船坞，停在回澜关外的暗处。钟楼的影子压在水面上。三声钟是“开门”，船队和关里的人都知道。"},
+  "m14.landing.tower.go": {"en": "Lead your people to the tower", "zh": "带人摸到钟楼下"},
+  "m14.landing.canal.body": {"en": "The anchor chain comes up. The fleet leaves the boatyard with its lamps out. Fog rolls in off the water, and the mouth of the old canal waits somewhere ahead in it.", "zh": "锚链收了上来。船队熄了灯离开船坞。雾从水面上漫起来，旧运渠的口子就在前头的雾里。"},
+  "m14.landing.canal.go": {"en": "Steer into the old canal", "zh": "驶进旧运渠"},
   "m14.harbor_office.heading": {"en": "THE HARBOR OFFICE", "zh": "港务署"},
   "m14.harbor_office.body": {"en": "Han Qiao no longer works at the harbor office. The berths the fleet needs have to be guaranteed by whoever is on duty there now. Before the anchor comes up, you take the roster to the harbor office.", "zh": "韩峤已经不在港务署了。船队要靠的泊位，得由现在当值的港务人员出具担保。拔锚以前，你带着名单去了一趟港务署。"},
   "m14.harbor_office.go": {"en": "Ask the staff on duty for the guarantee", "zh": "请当值的人出具担保"}
