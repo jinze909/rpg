@@ -80,20 +80,35 @@ namespace Rpg.Tests.Editor
                 RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                 Assert.That(director.PlateRect.sizeDelta.x, Is.EqualTo(184f).Within(0.01f));
 
-                // Hidden plate stays hidden after fade-out across locale switches.
+                // Mid-fade-out plate still updates text live before reaching hidden state.
+                director.ShowSpeaker(SpeakerCrestKind.MineCamp);
+                director.StepPlate(0.25f, 320f);
                 director.HideSpeaker();
+                director.StepPlate(0.01f, 320f);
+                Assert.That(director.IsPlateVisible, Is.True);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                Assert.That(director.SpeakerLabelText, Is.EqualTo("Camp Steward"));
+                Assert.That(director.RoleLabelText, Is.EqualTo("Mine Camp"));
+
+                // Hidden plate stays hidden after fade-out across locale switches.
                 director.StepPlate(0.25f, 320f);
                 Assert.That(director.IsPlateVisible, Is.False);
-                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                 Assert.That(director.IsPlateVisible, Is.False);
 
-                // Cleanup unsubscribes safely.
+                // Cleanup unsubscribes safely, and re-showing re-subscribes for live updates.
                 director.ShowSpeaker(SpeakerCrestKind.HarborWatch);
                 director.CleanupVisuals();
                 Assert.That(director.IsPlateVisible, Is.False);
                 Assert.That(director.PlateCanvas, Is.Null);
-                Assert.DoesNotThrow(() => RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese));
                 Assert.DoesNotThrow(() => RpgUiLocalization.SetLanguage(RpgUiLocalization.English));
+                Assert.DoesNotThrow(() => RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese));
+
+                director.ShowSpeaker(SpeakerCrestKind.Archivist);
+                Assert.That(director.SpeakerLabelText, Is.EqualTo("档案书记"));
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                Assert.That(director.SpeakerLabelText, Is.EqualTo("Harbor Archivist"));
+                Assert.That(director.RoleLabelText, Is.EqualTo("Harbor Archive"));
             }
             finally
             {
