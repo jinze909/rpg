@@ -453,6 +453,16 @@ namespace Rpg.Runtime
 
             _disposed = true;
             RpgUiLocalization.Changed -= RefreshLocalizedCopy;
+            if (_claimAllButton != null)
+            {
+                _claimAllButton.onClick.RemoveAllListeners();
+            }
+
+            if (_filterButton != null)
+            {
+                _filterButton.onClick.RemoveAllListeners();
+            }
+
             _visible = false;
             ClearRows();
             RpgPresentationMath.DestroySafe(_rootObject);
