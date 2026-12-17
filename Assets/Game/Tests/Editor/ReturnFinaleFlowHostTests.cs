@@ -440,6 +440,7 @@ namespace Rpg.Tests.Editor
                 Assert.That(visit.FleetBriefingReady, Is.False);
                 Assert.That(visit.CanDepartNow, Is.False);
                 Assert.That(visit.SafetyPrepComplete, Is.False, "Another voyage needs its own check.");
+                write(M05LandingFacts.ArrivalSequenceKey, read(M05LandingFacts.ArrivalSequenceKey) - 1);
             }
 
             Assert.That(M13DockEveArrival.TryBegin(read, out var early), Is.True);
