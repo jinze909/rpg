@@ -54,6 +54,8 @@ namespace Rpg.Runtime
         public Func<bool> PartnersHeard { get; set; } = () => false;
         public Func<bool> MutualTrialConsent { get; set; } = () => false;
         public Func<bool> ChengJobTermsReady { get; set; } = () => false;
+        /// <summary>Called once Cheng Wu's own decision is saved and the ST-05 view has closed.</summary>
+        public Action ST05Completed { get; set; }
 
         public Func<bool> TaoJiAtWoodshop { get; set; } = () => false;
     }
@@ -405,7 +407,8 @@ namespace Rpg.Runtime
                         context.PartnersHeard,
                         context.MutualTrialConsent,
                         context.ChengJobTermsReady,
-                        getInt, setInt);
+                        getInt, setInt,
+                        context.ST05Completed);
                     return Activate(storyId, host, host.TryOpen());
                 }
                 case ReturnRegionalStoryId.ST06TaoJiHomecoming:

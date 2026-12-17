@@ -56,12 +56,13 @@
 
 ## BASE-001 · 基础体验审查（2026-12-02）
 
-- 类型与状态。基础项审查。①②③④⑤⑦⑧已处理；⑥仍待逐项复核。
+- 类型与状态。基础项审查。①—⑧都已处理；⑥ 2026-12-17 核对后关闭：这些世界地图面板目前不在玩家流程里（见下）。
 - 已修。① 英文界面原用系统 Arial（LegacyRuntime），与像素美术和中文的 Fusion Pixel 不一致；现在 `SoundwellUiLocalization.PresentationFont` / `SoundwellView.AddLabel` 对中英文都用同一像素字体（字体已核对含全部拉丁字形）。② Fusion Pixel（OFL 1.1）原无随附许可文本；已加 [许可](../docs/licenses/fusion-pixel-font-OFL.txt) 与 [第三方声明](../docs/licenses/THIRD_PARTY_NOTICES.md)。③ 窗口现可调整大小。保留 Unity 公司名、产品名与 Windows Store 包标识，避免已有存档和玩家偏好被转到新路径；游戏内继续显示《归来 / RETURN》。④ `RpgStoryPauseView` 提供继续 / 语言 / 音效 / 文字速度 / 对话记录 / 返回标题并确认，已接入 S00、开场连续流程、M04 码头核验、M05 与 M06。⑧ #2100（`f435870b`）让 Linux/Windows 独立构建在 `ThirdPartyNotices/` 随附第三方声明与 Fusion Pixel OFL；ORK/Makinom 再分发许可仍见 ENG-003。
 - 已修（2026-12-12）。⑤ M03/M04 原“米色整屏纸片卡”与就地深色面板不一致的问题，经同 SHA Unity ORK P0 画面复核已关闭。候选 `10535803d5bbaa741441384966ddfe094835e0fc` 的 [Run #8013](https://github.com/jinze909/rpg/actions/runs/48978545745) 通过；已查看 `m03-confession-card-roomy-en.png`、`m04-dock-preflight-legacy-layout-en.png`、`m04-roster-legacy-layout-en.png` 与 `m04-roster-dark-readiness-en.png`，正文面板均为深色，不再是米色整屏卡。M04 roster 另有测试断言底板使用 `RpgUiTheme.DialogueBoxColor`；本次补充 `M04DockPreflightViewTests.DockPreflightUsesDarkDialogueBackingInsteadOfPaperCard`，防止码头核验退回不透明纸片卡。
 - 剩余。⑥ 部分修复（`f3902159`，已在 codex/dev）：四境风物总录的检索结果从单行紧凑表格改为桌面双行卡片（6 项/页，标题 14px、详情 12px），面板文字统一经 `RpgUiTheme.CreateLabel`；竖屏 8 项/页的现有紧凑布局保持。其他世界地图面板仍待逐项复核与统一。
 - 后续（2026-12-12）。④ 的暂停菜单接入范围与既有回归保持不变。⑦ 需检查竖屏实际 GameView，确认地图、按钮列和文字不互相遮挡；⑥ 需先检查当前玩家流程可达的世界地图界面，再拆成独立修复。
 - 下一行动。⑥ 继续检查玩家流程可达的 Atlas 与其他世界地图面板，逐个拆成独立修复；未检查的分辨率或未接入玩家流程的视图不标为通过。
+- ⑥ 已核对（2026-12-17，读代码，未跑 Unity）。玩家流程里只有三处创建 `RpgMapPlayModeController`：战役大地图（`ReturnCampaignJourney`）、白苇绕路（`ReturnWhiteReedDetour`）和 M10 镜湾码头（`M10JingwanArrival`）。三处都只调用 `InitializeCampaign`，它不建 `RpgMapMenuRouter`（代码注释：“Do not bootstrap standalone map slots, quests, or their menus here”），`ProcessInputFrame` 在战役模式下只交给 `RpgCampaignRoute.Step`，所以 M 键的地图总览、L 键的风闻与轶事、J 键的任务志等十六个面板在游戏里打不开。完整的 `Initialize` 只有编辑器测试调用，任何场景、预制体都不含这个组件（`Bootstrap.unity` 也没有）。玩家看得到的地图界面是 `RpgCampaignRoute` 自己的标题栏、提示和“返回主线”按钮，`campaign-map-{960x540,720x540,1260x540,320x800}` 中英文截图都有，codex/dev 截图（SOURCE 72c78fe9）里 320×800 和 720×540 中文两张已打开看过，没有遮挡。⑥ 因此关闭；以后哪个面板接进战役地图，再按当时的截图复核。
 - ⑦ 已复核（2026-12-16）。原问题：Soundwell（回声井）试炼竖屏下地图缩得过小、右侧按钮列压住地图。看了 `e09370d0` 的 Unity ORK P0 [Run 49764324414](https://github.com/jinze909/rpg/actions/runs/49764324414) 截图 `trial/00-m8-portrait-pixel-perfect{,-hud-only,-world-only}`（480×800）、`trial/00-m8-square-pixel-perfect`（640×640）和 `trial/00-m8-widescreen-pixel-perfect`（960×540）。按钮已改成地图下方两列三行，提示条在按钮上方，二者都不压地图，竖屏和方屏的界面文字清楚。地图在 480×800 下仍只有 320×180（1 倍，宽 480 放不下 2 倍），画面里的地名小到读不出；真实手机竖屏宽度通常在 1080 左右，可放 3 倍。不改，理由：`RpgDevTrialEntry` 写明试炼是开发用的沙盒，标题不显示入口，只有编辑器或带 `-rpg-dev-trial` 启动的程序能进，玩家流程里没有这一屏。组合截图 `00-m8-portrait-pixel-perfect` 经世界相机把界面画进 320×180 的小框，这是截图的合成方式；游戏里按钮和提示所在的覆盖层铺满整屏，更接近 `-hud-only` 那张（见 `EchoWellSmokeHost.CaptureCore` 与 `CaptureM8` 的注释）。没有真机竖屏截图。
 
 ## WORLD-001
@@ -271,7 +272,11 @@
 - 与场景裁决的出入。① 过海卡没有复用 `m10.assembly.north.body`，改用一段短文案（`m10.crossing.body`）：会盟面板第一页本来就是那段北上文字，复用会让玩家连读两遍。② 会盟面板读到“三份记录”时，原先仍有它自己的“对账”按钮，和长凳重复；已改（2026-12-16，#2923）：长凳对上名字后，这一步的按钮改为“把长凳上对好的那一行交给伊蕾”，正文不变，对名字只在长凳做一次。③ 过海卡原先停在临潮码头画面上；已改（#2957，2026-12-17）：卡片后面换成暗底上的海图，船在海上、晨雾淡淡散开（与 M07 回航同一张占位海图），临潮小镇不再露出来。④ 名册门在 M09 之后只能翻看名册，不再有“出发”（`ReturnCampaignJourney` 只在 M08–M09 提供）；提示文案已按此写。
 - 占位美术（`PLACEHOLDER`、`ART_REVIEW_REQUIRED`）。码头格子、建筑和船都借临潮图集；书记员、蕊亚、伊蕾、祁雀借用现有 NPC 精灵（修船匠、瑟兰送信人、纪念日老妇、祁雀）。
 - 未验证的体验假设。没有计时的截止卡能不能让人感到“会盟一开就来不及”？长凳三选一，玩家能不能从“一个音一个音念了一遍”和“全家人”推出答案，还是只会挨个试？只列站点的占位码头有没有镜湾的地方感？点心铺会不会有人去？这几点自动化都证明不了。
-- 后续。院落（ST-05）接到码头上；M11 起的场景委托。戏院已接（见 ST01-WINDOW-001），接纳处已接（见 RC02-JINGWAN-001）。
+- 后续。M11 起的场景委托已接（见 RUNTIME-REACH-001）。戏院已接（见 ST01-WINDOW-001），接纳处已接（见 RC02-JINGWAN-001）。
+- 院落（ST-05，2026-12-17，分支 `codex/pending/st05-jingwan-courtyard`）。原先 ST-05“两扇门的乔迁宴”的剧情面板、存档和测试都在，但玩家走不到。现在镜湾码头的房屋一排多了“十七号院”（(27,19)，接纳处窗口和点心铺之间），郁禾和程午站在门口（借用渡口向导和老兵立绘，`PLACEHOLDER`、`ART_REVIEW_REQUIRED`）。站上去先出一张院门卡（客人堵在门口、院里一声惊叫），可以“进院子”或“先不进去”；进去后同一个站点换成原有 `ST05TwoDoorsView`（经 `ReturnRegionalStoriesHubHost`），走完卡床、旧货市场、晚宴、程午的信。程午自己拿主意后，面板不再直接关掉，而是留在“他留下／我去”那段结尾，按“继续”回码头；之后再来院门只说一句现在的样子，程午接了外派就不再站在窗下。只写 ST-05 自己的事实；家务已定、程午还没决定就离开，再来时从信开始。做法：`ST05JingwanCourtyardVisit`（仿 `ST01JingwanTheaterVisit` 的站点面板），`ST05TwoDoorsHost` 加可选的完成回调，`ST05TwoDoorsView` 实现 `IRpgCampaignStopView`。
+- 院落的暂定处理（未入 BASELINE，见 SCENE_SCRIPT_ST05 暂定细节）。面板里每一步按钮就是玩家在院子里做的事，所以各项现场证明在站在院门时成立。退货的搬运费按选项文字由两人出；“试住合用一间”作为两人一起定的选项开放。商会大厅门口的提醒卡没有算上院落：会盟一开码头就散，ST-05 这一趟没办就错过，不写、不补。
+- 院落的证据。EditMode `ST05JingwanCourtyardVisitTests`（只在院门打开、“先不进去”不写、整段只写 ST-05 自己的事实后留在结尾、家务已存时从信重开、离开院门后不打开剧情）；PlayMode `M10JingwanArrivalTests.JingwanCourtyardHousewarmingCapturesGameView` 沿真实地块走到院门、走完整段并截图 `m10-st05-courtyard-gate-{zh,en}`、`m10-st05-stuck-bed-{zh,en}`（含 320×800）、`m10-st05-letter-zh`、`m10-st05-ending-{zh,en}`，已列入必需帧。Unity ORK P0 以同 SHA 结果为准。
+- 院落自动化证明不了。玩家会不会在码头上注意到这扇门；整段都在一个面板里（旧货市场也是），会不会觉得只是读；M15 纪念日郁禾带面包、程午寄地图的回响还没接（M15 没有读 ST-05 事实）。
 
 ## RC02-JINGWAN-001 · RC-02 接纳处接到镜湾码头，几处偏离与未验证（2026-12-14）
 

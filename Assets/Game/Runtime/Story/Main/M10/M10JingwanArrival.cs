@@ -107,6 +107,8 @@ namespace Rpg.Runtime
         // Yi Lei's intake window and Shi Leng's shack once the name is matched.
         private readonly ST01JingwanTheaterVisit theater;
         private readonly RC02JingwanIntakeVisit intake;
+        // ST-05's courtyard of doors 17 and 18 on the house row.
+        private readonly ST05JingwanCourtyardVisit courtyard;
         private LinchaoTownWalk walk;
         private RpgStoryChoiceCardView card;
         private GameObject quayRoot;
@@ -126,6 +128,8 @@ namespace Rpg.Runtime
         public ST01JingwanTheaterVisit Theater => theater;
         /// <summary>RC-02 at the intake window and Shi Leng's shack (kept across ferry trips).</summary>
         public RC02JingwanIntakeVisit Intake => intake;
+        /// <summary>ST-05 at the courtyard of doors 17 and 18 (kept across ferry trips).</summary>
+        public ST05JingwanCourtyardVisit Courtyard => courtyard;
 
         private bool SameArrival => getInt(M05LandingFacts.ArrivalSequenceKey) == arrival;
 
@@ -197,6 +201,8 @@ namespace Rpg.Runtime
                 () => IsOnQuay && SameArrival, () => Quay?.StopHere);
             intake = new RC02JingwanIntakeVisit(parent, getInt, setInt,
                 () => IsOnQuay && SameArrival, () => Quay?.StopHere, () => ThreeRecordsMatched);
+            courtyard = new ST05JingwanCourtyardVisit(parent, getInt, setInt,
+                () => IsOnQuay && SameArrival, () => Quay?.StopHere);
         }
 
         /// <summary>
@@ -388,7 +394,8 @@ namespace Rpg.Runtime
                 quayRoot.transform.SetParent(parent, false);
                 Map = quayRoot.AddComponent<RpgMapPlayModeController>();
                 Map.InitializeCampaign(0, FerryBack, place: new RpgJingwanQuayPlace(() => QuayGoalKey,
-                    () => theater.LiuLingAtStageDoor, () => intake.YiLeiAtWindow, () => intake.SentHome));
+                    () => theater.LiuLingAtStageDoor, () => intake.YiLeiAtWindow, () => intake.SentHome,
+                    () => courtyard.ChengWuAway));
                 // Interact away from a stop is the keyboard and pad way to
                 // the Return ferry (its button has no navigation); taking it
                 // by mistake only costs a crossing, nothing is lost.
@@ -399,6 +406,7 @@ namespace Rpg.Runtime
                 Map.CampaignRoute.BindStop(HallStop, "m10.jingwan.stop.hall", () => IsOnQuay, OpenHall);
                 theater.Bind(Map.CampaignRoute);
                 intake.Bind(Map.CampaignRoute);
+                courtyard.Bind(Map.CampaignRoute);
                 phase = M10JingwanPhase.Quay;
             }
             catch (Exception error)
@@ -524,6 +532,7 @@ namespace Rpg.Runtime
             ActiveCard?.LayoutForViewportAspect(aspect);
             theater.LayoutForViewportAspect(aspect);
             intake.LayoutForViewportAspect(aspect);
+            courtyard.LayoutForViewportAspect(aspect);
         }
 
         private static string Text(string key, string language) => RpgUiLocalization.Get(key, language);
@@ -537,6 +546,7 @@ namespace Rpg.Runtime
             CloseCard();
             theater.Dispose();
             intake.Dispose();
+            courtyard.Dispose();
             ReleaseQuay();
             ReleaseTown();
         }

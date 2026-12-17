@@ -11576,10 +11576,46 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270229
-    m_Key: rc01.chen_yan.choice.lin_su_agrees
+    m_Key: st05.jingwan.stop.courtyard
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270230
+    m_Key: st05.jingwan.gate.heading
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270231
+    m_Key: st05.jingwan.gate.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270232
+    m_Key: st05.jingwan.gate.letter
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270233
+    m_Key: st05.jingwan.gate.go_in
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270234
+    m_Key: st05.jingwan.gate.not_now
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270235
+    m_Key: st05.jingwan.gate.closed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270236
+    m_Key: st05.jingwan.settled.stayed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270237
+    m_Key: st05.jingwan.settled.left
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270238
+    m_Key: rc01.chen_yan.choice.lin_su_agrees
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270239
     m_Key: rc01.chen_yan.choice.qiuniang_agrees
     m_Metadata:
       m_Items: []
