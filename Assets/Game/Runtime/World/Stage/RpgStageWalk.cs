@@ -839,18 +839,28 @@ namespace Rpg.Runtime
             onArrived = null;
         }
 
+        protected virtual void OnLocalizationChanged()
+        {
+        }
+
+        private void HandleLocalizationChanged()
+        {
+            Refresh();
+            OnLocalizationChanged();
+        }
+
         private void Listen()
         {
             if (listening)
                 return;
             listening = true;
-            RpgUiLocalization.Changed += Refresh;
+            RpgUiLocalization.Changed += HandleLocalizationChanged;
         }
 
         private void Unlisten()
         {
             listening = false;
-            RpgUiLocalization.Changed -= Refresh;
+            RpgUiLocalization.Changed -= HandleLocalizationChanged;
         }
 
         protected static string Copy(string english, string chinese) =>
