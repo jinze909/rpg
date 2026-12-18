@@ -38,7 +38,8 @@ namespace Rpg.Runtime
             Action<string, int> setInt,
             Action completed = null)
         {
-            this.parent = parent ?? throw new ArgumentNullException(nameof(parent));
+            if (parent == null) throw new ArgumentNullException(nameof(parent));
+            this.parent = parent;
             this.taoJiAtWoodshop = taoJiAtWoodshop ??
                 throw new ArgumentNullException(nameof(taoJiAtWoodshop));
             this.getInt = getInt ?? throw new ArgumentNullException(nameof(getInt));
