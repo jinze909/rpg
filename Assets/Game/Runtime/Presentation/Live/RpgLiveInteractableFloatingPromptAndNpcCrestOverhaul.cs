@@ -60,6 +60,12 @@ namespace Rpg.Runtime
             SceneManager.sceneLoaded -= HandleSceneLoaded;
         }
 
+        private void OnDestroy()
+        {
+            if (instance == this)
+                instance = null;
+        }
+
         private void HandleSceneLoaded(Scene scene, LoadSceneMode mode)
         {
             BindActiveInteractables();
