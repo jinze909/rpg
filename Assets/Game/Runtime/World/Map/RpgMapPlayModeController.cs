@@ -165,9 +165,16 @@ namespace Rpg.Runtime
                 effect.ReleaseCoastalDrizzle(this);
         }
 
+        private void ReleaseCoastalDrizzle()
+        {
+            var rainEffect = RpgLiveCoastalRainAndPuddleSplashOverhaul.Instance;
+            if (rainEffect != null)
+                rainEffect.ReleaseCoastalDrizzle(this);
+        }
+
         private void OnDisable()
         {
-            RpgLiveCoastalRainAndPuddleSplashOverhaul.Instance?.ReleaseCoastalDrizzle(this);
+            ReleaseCoastalDrizzle();
         }
 
         private void OnDestroy()
@@ -572,7 +579,7 @@ namespace Rpg.Runtime
         public void Shutdown()
         {
             UnsubscribeLocaleChanged();
-            RpgLiveCoastalRainAndPuddleSplashOverhaul.Instance?.ReleaseCoastalDrizzle(this);
+            ReleaseCoastalDrizzle();
             if (CampaignRoute != null)
             {
                 CampaignRoute.Dispose();
