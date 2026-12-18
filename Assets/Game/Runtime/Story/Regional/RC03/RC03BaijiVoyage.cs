@@ -149,7 +149,8 @@ namespace Rpg.Runtime
             if (disposed || boarded || !SameArrival || !Offered(getInt)) return;
             boarded = true;
             CloseCard();
-            EventSystem.current?.SetSelectedGameObject(null);
+            if (EventSystem.current != null)
+                EventSystem.current.SetSelectedGameObject(null);
             released?.Invoke();
             var crossing = new RpgStoryChoiceCardView(parent, CrossingHeadingKey, CrossingBodyKey, (LandKey, Land));
             card = crossing;
@@ -161,7 +162,8 @@ namespace Rpg.Runtime
         {
             if (disposed || !boarded || ashore) return;
             CloseCard();
-            EventSystem.current?.SetSelectedGameObject(null);
+            if (EventSystem.current != null)
+                EventSystem.current.SetSelectedGameObject(null);
             try
             {
                 islandRoot = new GameObject("RC03 Baiji Island");
