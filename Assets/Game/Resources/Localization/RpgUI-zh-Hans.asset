@@ -11914,6 +11914,34 @@ MonoBehaviour:
     m_Localized: "坐船回临潮"
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955270314
+    m_Localized: "芦汀镇 · 河灯节前夜"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270315
+    m_Localized: "芦汀镇明晚过河灯节。镇上两家作坊各托人捎来口信，都想雇你去买同一批灯骨：船坊的谢枝，漆铺的闻笙。\n去芦汀，要待到河灯节那一晚；不去，今年的河灯节就错过了。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270316
+    m_Localized: "去芦汀"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270317
+    m_Localized: "这次不去"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270318
+    m_Localized: "你照试航时的受力点一撑，灯架滑出闸口，游船擦着船尾过去了。靠岸以后，两个人当着观众，指着刚才受力的灯架和船底。\n谢枝：“这部分我修不了，得让他来。”\n闻笙：“船底那道暗榫我也动不了，得让她来。”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270319
+    m_Localized: "灯架卸了下来，舟拖上了岸。人都没事，灯舟伤得重，评奖要吃亏。靠岸以后，两个人当着观众，指着拆下的灯架和船底。\n谢枝：“这部分我修不了，得让他来。”\n闻笙：“船底那道暗榫我也动不了，得让她来。”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270320
+    m_Localized: "离开芦汀"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

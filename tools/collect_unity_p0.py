@@ -191,8 +191,14 @@ RC04_REEF_FRAMES = tuple(
     (f"rc04-reef-{stage}-960x540.png", 960, 540)
     for stage in ("boat-card-zh", "crossing-zh", "listening-zh", "ding-yue-zh", "ending-zh", "ending-en")
 )
+# ST-02 in the M02 window: ST02LutingLanternDetourTests (the word from Luting,
+# the workshops and the old lock over the river at night, and the ending).
+ST02_LUTING_FRAMES = tuple(
+    (f"st02-luting-{stage}-960x540.png", 960, 540)
+    for stage in ("word-zh", "workshops-zh", "old-lock-zh", "ending-zh", "ending-en")
+)
 CAMPAIGN_MAP_FRAMES = (CAMPAIGN_MAP_FRAMES + M10_JINGWAN_FRAMES + M16_JINGWAN_FRAMES + RC03_BAIJI_FRAMES +
-                       RC04_REEF_FRAMES)
+                       RC04_REEF_FRAMES + ST02_LUTING_FRAMES)
 # M00 pause: M00MemorialSquareTests. The custom pause card on a phone held
 # upright (320x800 captured as its 960x2400 logical canvas) in Chinese and
 # English, and the unchanged 16:9 card.
@@ -388,6 +394,10 @@ ADDITIONAL_UNITY_TESTS = {
     "Assets/Game/Tests/Editor/RC04DingYueVoyageTests.cs": {
         "QiQuesBoatFromTheQuayTakesDingYueAshore":
             "Rpg.Tests.Editor.RC04DingYueVoyageTests.QiQuesBoatFromTheQuayTakesDingYueAshore",
+    },
+    "Assets/Game/Tests/Editor/ST02LutingLanternDetourTests.cs": {
+        "GoingToLutingPlaysTheFestivalAndReadsItsEnd":
+            "Rpg.Tests.Editor.ST02LutingLanternDetourTests.GoingToLutingPlaysTheFestivalAndReadsItsEnd",
     },
     "Assets/Game/Tests/Editor/M16EpilogueGameViewEvidenceTests.cs": {
         "DeskLetterReadoutsCaptureChineseAndEnglishGameViewEvidence":
