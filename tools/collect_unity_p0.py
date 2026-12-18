@@ -167,7 +167,17 @@ M10_JINGWAN_FRAMES = tuple(
 ) + (
     ("m10-st05-letter-zh-960x540.png", 960, 540),
 )
-CAMPAIGN_MAP_FRAMES = CAMPAIGN_MAP_FRAMES + M10_JINGWAN_FRAMES
+# M16 route C: M16JingwanAfternoonTests (the afternoon card's two ways, the
+# crossing, the Jingwan quay and its stops, the evening and the last page).
+M16_JINGWAN_FRAMES = tuple(
+    (f"m16-{stage}-960x540.png", 960, 540)
+    for stage in ("afternoon-card-two-ways-zh", "jingwan-crossing-zh", "jingwan-quay-zh",
+                  "jingwan-counting-house-zh", "jingwan-evening-zh", "jingwan-ending-zh",
+                  "jingwan-ending-en")
+) + (
+    ("m16-jingwan-counting-house-zh-320x800.png", 320, 800),
+)
+CAMPAIGN_MAP_FRAMES = CAMPAIGN_MAP_FRAMES + M10_JINGWAN_FRAMES + M16_JINGWAN_FRAMES
 # M00 pause: M00MemorialSquareTests. The custom pause card on a phone held
 # upright (320x800 captured as its 960x2400 logical canvas) in Chinese and
 # English, and the unchanged 16:9 card.
@@ -351,6 +361,10 @@ ADDITIONAL_UNITY_TESTS = {
     "Assets/Game/Tests/Editor/M10WorldNoticeGameViewEvidenceTests.cs": {
         "LinchaoThirdOmenCapturesChineseAndEnglishGameViewEvidence":
             "Rpg.Tests.Editor.M10WorldNoticeGameViewEvidenceTests.LinchaoThirdOmenCapturesChineseAndEnglishGameViewEvidence",
+    },
+    "Assets/Game/Tests/Editor/M16JingwanAfternoonTests.cs": {
+        "TakingTheBoatSpendsTheAfternoonOnTheJingwanQuay":
+            "Rpg.Tests.Editor.M16JingwanAfternoonTests.TakingTheBoatSpendsTheAfternoonOnTheJingwanQuay",
     },
     "Assets/Game/Tests/Editor/M16EpilogueGameViewEvidenceTests.cs": {
         "DeskLetterReadoutsCaptureChineseAndEnglishGameViewEvidence":
