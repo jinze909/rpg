@@ -882,8 +882,10 @@ namespace Rpg.Runtime
             foreach (var item in restingPositions)
                 if (item.Key != null) item.Key.localPosition = item.Value;
             mapRenderer?.Dispose();
-            if (lineMaterial != null) Destroy(lineMaterial);
-            if (hitSound != null) Destroy(hitSound);
+            RpgPresentationMath.DestroySafe(lineMaterial);
+            lineMaterial = null;
+            RpgPresentationMath.DestroySafe(hitSound);
+            hitSound = null;
             view?.Dispose();
         }
 
