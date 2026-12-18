@@ -11735,6 +11735,22 @@ MonoBehaviour:
     m_Key: m15.banquet.guests.sit
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955270269
+    m_Key: m10.jingwan.hall.courtyard_open
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270270
+    m_Key: m10.jingwan.hall.intake_courtyard_open
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270271
+    m_Key: m10.jingwan.hall.theater_courtyard_open
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270272
+    m_Key: m10.jingwan.hall.all_open
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:
