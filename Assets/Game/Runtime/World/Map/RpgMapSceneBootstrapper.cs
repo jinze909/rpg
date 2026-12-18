@@ -69,7 +69,7 @@ namespace Rpg.Runtime
             Sprite[] overrideTileSlices = null)
         {
             _ownsHostObject = hostObject == null;
-            _hostObject = hostObject ?? new GameObject("MapSceneBootstrapperRoot");
+            _hostObject = hostObject != null ? hostObject : new GameObject("MapSceneBootstrapperRoot");
 
             _driver = _hostObject.GetComponent<RpgMapRuntimeDriver>();
             if (_driver == null)
