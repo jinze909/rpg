@@ -11734,6 +11734,82 @@ MonoBehaviour:
     m_Localized: "入座"
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955270269
+    m_Localized: "去白矶岛的短程船。按 {0}／手柄 A 下去看看。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270270
+    m_Localized: "去白矶岛"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270271
+    m_Localized: "台阶下靠着一条去赤盐群岛的短程船，今天就走。\n你的名册上，白矶矿那一页还空着：二十七人，已核验，仍在营区。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270272
+    m_Localized: "上船，去白矶岛"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270273
+    m_Localized: "还有事要办"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270274
+    m_Localized: "南下赤盐"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270275
+    m_Localized: "短程船往南走了大半天，海水从灰绿变成发白的浅蓝。\n前面就是白矶岛。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270276
+    m_Localized: "靠岸"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270277
+    m_Localized: "白矶码头"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270278
+    m_Localized: "白矶岛"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270279
+    m_Localized: "去码头边的轮班板。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270280
+    m_Localized: "坐船回临潮。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270281
+    m_Localized: "轮班板"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270282
+    m_Localized: "坐船回临潮"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270283
+    m_Localized: "坐船回临潮  {0} / A"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270284
+    m_Localized: "互助会开会。罗会长站在最前面，把轮班册翻到最后一页。举手的人比你想的多。\n会章改了：愿走者，教会了接班人，就可以走。\n蓝箬在修订本上按了手印。罗会长把她的名字划到了另一栏，什么也没说，转身去给二号泵加油。\n你的名册上，白矶矿那一页多了一行字，是罗会长的笔迹。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270285
+    m_Localized: "当夜，蓝箬搭短程船离开白矶岛，只到外港的中转点。\n两天后，二号泵坏了。半个岛停水两天，全岛百十口人都得限水。你回岛帮着抢修，罗会长没有再正眼看你。\n你的名册上，白矶矿那一页多了一行字，是罗会长的笔迹。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270286
+    m_Localized: "蓝箬留了下来。泵有人管，找她父亲的线索在你手里。\n她蹲在泵台边，拧那颗总也拧不紧的螺母，没有回头。\n你的名册上，白矶矿那一页多了一行字，是罗会长的笔迹。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270287
+    m_Localized: "继续"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

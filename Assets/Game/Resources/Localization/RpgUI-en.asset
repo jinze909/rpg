@@ -11738,6 +11738,82 @@ MonoBehaviour:
     m_Localized: "Take your seat"
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955270269
+    m_Localized: "A short-haul boat for Baiji Island. Press {0} / Pad A to go down to it."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270270
+    m_Localized: "To Baiji Island"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270271
+    m_Localized: "A short-haul boat for the Red Salt islands is tied up below the steps; it leaves today.\nIn your roster, the Baiji mine page is still blank: twenty-seven people, verified, still in the camp."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270272
+    m_Localized: "Board for Baiji Island"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270273
+    m_Localized: "Not yet, I have business here"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270274
+    m_Localized: "South to Red Salt"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270275
+    m_Localized: "The boat runs south most of the day. The water turns from grey-green to a pale, chalky blue.\nAhead is Baiji Island."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270276
+    m_Localized: "Come alongside"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270277
+    m_Localized: "Baiji Pier"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270278
+    m_Localized: "Baiji Island"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270279
+    m_Localized: "Go to the rota board at the head of the pier."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270280
+    m_Localized: "Take the boat back to Linchao."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270281
+    m_Localized: "The rota board"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270282
+    m_Localized: "Boat Back to Linchao"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270283
+    m_Localized: "Boat Back to Linchao  {0} / A"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270284
+    m_Localized: "The mutual aid society meets, and more hands go up than you expected.\nThe charter now lets anyone leave once they have taught a successor.\nLan Ruo thumbprints the new copy. Luo moves her name and goes to oil Pump Two.\nIn your roster, the Baiji page has a new line in Luo's hand."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270285
+    m_Localized: "That night Lan Ruo leaves on a short-haul boat, only as far as the outer-harbor transfer point.\nTwo days later Pump Two breaks down; half the island goes without water and everyone is rationed. You come back to help fix it. Chairman Luo no longer looks you in the eye.\nIn your roster, the Baiji page has a new line in Luo's hand."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270286
+    m_Localized: "Lan Ruo stays. The pump has someone to mind it, and the search for her father is in your hands.\nShe crouches by the pump stand, working at the nut that never stays tight, and does not look round.\nIn your roster, the Baiji page has a new line in Luo's hand."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270287
+    m_Localized: "Go On"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
