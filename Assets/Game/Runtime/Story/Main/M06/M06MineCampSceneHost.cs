@@ -74,6 +74,7 @@ namespace Rpg.Runtime
         private RpgStoryChoiceCardView afternoonCard;
         private M16JingwanAfternoon jingwanAfternoon;
         private RC03BaijiVoyage baijiVoyage;
+        private RC04DingYueVoyage reefVoyage;
         private int? afternoonOfferArrival;
         private bool campaignLedgerShown;
         private bool campHiddenForVoyage;
@@ -123,6 +124,9 @@ namespace Rpg.Runtime
         /// <summary>RC-03: the boat to Baiji Island from the M09-day quay, and the island.</summary>
         public RC03BaijiVoyage ActiveBaijiVoyage =>
             baijiVoyage != null && !baijiVoyage.IsDisposed ? baijiVoyage : null;
+        /// <summary>RC-04: Qi Que's boat from the M09-day quay into the fog, and the reef.</summary>
+        public RC04DingYueVoyage ActiveReefVoyage =>
+            reefVoyage != null && !reefVoyage.IsDisposed ? reefVoyage : null;
         public M08NightTownCardView ActiveShipwrightFeeCard =>
             shipwrightFeeCard != null && !shipwrightFeeCard.IsDisposed ? shipwrightFeeCard : null;
         public bool IsDisposed =>
@@ -1260,7 +1264,8 @@ namespace Rpg.Runtime
                     openBerthTable: OpenBerthTableFromNightTown,
                     openShipwrightFee: OpenShipwrightFeeFromNightTown,
                     noticeAlreadyRead: next == ReturnMidgameStage.M09BerthTable,
-                    baijiBoatOffered: () => RC03BaijiVoyage.Offered(getInt));
+                    baijiBoatOffered: () => RC03BaijiVoyage.Offered(getInt),
+                    reefBoatOffered: () => RC04DingYueVoyage.Offered(getInt));
                 // ShenLiPresentAtDock reads nightTown, so the spots of a town
                 // that starts walking can only be offered after the
                 // assignment above. A workshop backdrop offers them when the
@@ -1384,6 +1389,13 @@ namespace Rpg.Runtime
         private void BaijiVoyageFinished()
         {
             ReleaseBaijiVoyage();
+            ResumeTownAfterVoyage();
+        }
+
+        // Kept on walking (the town was only held) or back from the sea:
+        // the walk goes on from the quay.
+        private void ResumeTownAfterVoyage()
+        {
             if (disposed || campaignEntry == null || campaignEntry.IsDisposed)
                 return;
             // Kept on walking: the town was only held.
@@ -1399,6 +1411,62 @@ namespace Rpg.Runtime
                 return;
             ReleaseNightTown();
             AdvanceCampaignEntry();
+        }
+
+        // RC-04: at the west end of the quay, Qi Que's boat for the reef. Its
+        // card plays over the held town; boarding lets the town go for the
+        // fog and the reef, and the boat comes back to the same quay.
+        private void OfferReefBoat()
+        {
+            try
+            {
+                if (RC04DingYueVoyage.TryBegin(parent, getInt, setInt, ReleaseNightTown,
+                        ReefVoyageFinished, out RC04DingYueVoyage voyage))
+                {
+                    reefVoyage = voyage;
+                    return;
+                }
+            }
+            catch (Exception error)
+            {
+                Debug.LogWarning("RC-04 reef boat unavailable: " + error);
+                ReleaseReefVoyage();
+            }
+            if (nightTown != null && !nightTown.TryResumeWalking())
+            {
+                ReleaseNightTown();
+                AdvanceCampaignEntry();
+            }
+        }
+
+        private void ReefVoyageFinished()
+        {
+            ReleaseReefVoyage();
+            ResumeTownAfterVoyage();
+        }
+
+        private void ReleaseReefVoyage()
+        {
+            RC04DingYueVoyage voyage = reefVoyage;
+            reefVoyage = null;
+            voyage?.Dispose();
+        }
+
+        private void TickReefVoyage()
+        {
+            if (reefVoyage.IsDisposed)
+            {
+                // The panels or the card went away under us: back to Linchao.
+                ReefVoyageFinished();
+                return;
+            }
+            if (PostMineCampPauseRequested())
+            {
+                OpenPause();
+                return;
+            }
+            SyncPostMineCampAspect();
+            reefVoyage?.Tick();
         }
 
         private void ReleaseBaijiVoyage()
@@ -1465,7 +1533,7 @@ namespace Rpg.Runtime
             // an empty screen: never open the ledger or leave from under it.
             if (nightTown != null && !nightTown.IsDisposed && !nightTown.IsHoldingForPanel)
                 return;
-            if (jingwan != null || jingwanAfternoon != null || baijiVoyage != null)
+            if (jingwan != null || jingwanAfternoon != null || baijiVoyage != null || reefVoyage != null)
                 return;
             if (campaignEntry.TryOpenOptionalM09NightCrossing())
                 return;
@@ -1530,6 +1598,11 @@ namespace Rpg.Runtime
                 if (baijiVoyage != null)
                 {
                     TickBaijiVoyage();
+                    return;
+                }
+                if (reefVoyage != null)
+                {
+                    TickReefVoyage();
                     return;
                 }
                 if (nightTown != null)
@@ -1700,6 +1773,11 @@ namespace Rpg.Runtime
                 OfferBaijiBoat();
                 return;
             }
+            if (nightTown.WantsReefBoat && !campaignEntry.HasAnyActivePanel)
+            {
+                OfferReefBoat();
+                return;
+            }
             if (nightTown.HasCard || ActiveShipwrightFeeCard != null ||
                 (nightTown.IsHoldingForPanel && campaignEntry.HasAnyActivePanel))
             {
@@ -1855,6 +1933,7 @@ namespace Rpg.Runtime
             ActiveAfternoonCard?.LayoutForViewportAspect(aspect);
             ActiveJingwanAfternoon?.LayoutForViewportAspect(aspect);
             ActiveBaijiVoyage?.LayoutForViewportAspect(aspect);
+            ActiveReefVoyage?.LayoutForViewportAspect(aspect);
             campaignEntry?.CommandHub?.FinaleHub?.ActiveM16Host?.ActiveView?.LayoutForViewportAspect(aspect);
         }
 
@@ -1918,6 +1997,7 @@ namespace Rpg.Runtime
             ReleaseJingwanAfternoon();
             ReleaseAfternoon();
             ReleaseBaijiVoyage();
+            ReleaseReefVoyage();
             campaignEntry?.Dispose();
             campaignEntry = null;
             campaignLedgerShown = false;

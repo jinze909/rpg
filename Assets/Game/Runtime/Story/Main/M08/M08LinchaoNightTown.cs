@@ -87,6 +87,11 @@ namespace Rpg.Runtime
         /// <summary>RC-03: the short-haul boat for Baiji Island below the quay steps, by day after the notice.</summary>
         public const string BaijiBoatSpot = "m09.baiji_boat";
         public const string BaijiBoatArriveKey = "walk.m09.baiji_boat.arrive";
+        /// <summary>RC-04: Qi Que's boat for the Ding Yue reef, at the west end of the quay, by day after the notice.</summary>
+        public const string ReefBoatSpot = "m09.reef_boat";
+        public const string ReefBoatArriveKey = "walk.m09.reef_boat.arrive";
+        /// <summary>West along the quay from the steps, at a bollard where the fishing boats tie up.</summary>
+        public static readonly Vector2Int ReefBoatOffset = new Vector2Int(-12, 0);
 
         /// <summary>The player starts on the quay a few steps east of Shen Li, out of her reach.</summary>
         public static readonly Vector2Int SpawnOffset = new Vector2Int(3, 0);
@@ -108,6 +113,7 @@ namespace Rpg.Runtime
         private readonly Func<bool> openBerthTable;
         private readonly Func<bool> openShipwrightFee;
         private readonly Func<bool> baijiBoatOffered;
+        private readonly Func<bool> reefBoatOffered;
         private readonly int nightArrival;
         private LinchaoTownWalk walk;
         private M08NightTownCardView card;
@@ -123,6 +129,7 @@ namespace Rpg.Runtime
         private int? shipwrightArrival;
         private bool leavingForLedger;
         private bool boardingForBaiji;
+        private bool boardingForReef;
         private bool refusalShown;
         private bool sceneAtQuay;
         private bool disposed;
@@ -217,6 +224,12 @@ namespace Rpg.Runtime
         /// resumes it (TryResumeWalking).
         /// </summary>
         public bool WantsBaijiBoat => !IsDisposed && phase == M08NightTownPhase.Scene && boardingForBaiji;
+        /// <summary>
+        /// The player went west along the quay to Qi Que's boat for the reef
+        /// (RC-04). The owner shows the boat card over the held town; keeping
+        /// on walking resumes it (TryResumeWalking).
+        /// </summary>
+        public bool WantsReefBoat => !IsDisposed && phase == M08NightTownPhase.Scene && boardingForReef;
         /// <summary>True once the player was stopped at the gate this night.</summary>
         public bool RefusalShown => refusalShown;
 
@@ -248,9 +261,10 @@ namespace Rpg.Runtime
 
         private M08LinchaoNightTown(Transform parent, Func<string, int> getInt, Func<bool> dockTruthOpenable,
             Func<bool> openDockTruth, Func<bool> openNotice, Func<bool> openBerthTable,
-            Func<bool> openShipwrightFee, Func<bool> baijiBoatOffered, int nightArrival)
+            Func<bool> openShipwrightFee, Func<bool> baijiBoatOffered, Func<bool> reefBoatOffered, int nightArrival)
         {
             this.baijiBoatOffered = baijiBoatOffered;
+            this.reefBoatOffered = reefBoatOffered;
             this.parent = parent;
             this.getInt = getInt;
             this.dockTruthOpenable = dockTruthOpenable;
@@ -276,12 +290,14 @@ namespace Rpg.Runtime
         /// Qi Que is the next stop. openShipwrightFee owns that quote card,
         /// while openBerthTable opens the table at her door. While
         /// baijiBoatOffered holds, the RC-03 boat for Baiji Island waits below
-        /// the quay steps by day (WantsBaijiBoat).
+        /// the quay steps by day (WantsBaijiBoat), and while reefBoatOffered
+        /// holds Qi Que's RC-04 boat for the reef waits at the west end of the
+        /// quay (WantsReefBoat).
         /// </summary>
         public static M08LinchaoNightTown Begin(Transform parent, Func<string, int> getInt,
             Func<bool> dockTruthOpenable, Func<bool> openDockTruth, Func<bool> openNotice, bool holdAsBackdrop,
             Func<bool> openBerthTable = null, bool noticeAlreadyRead = false, Func<bool> openShipwrightFee = null,
-            Func<bool> baijiBoatOffered = null)
+            Func<bool> baijiBoatOffered = null, Func<bool> reefBoatOffered = null)
         {
             if (parent == null) throw new ArgumentNullException(nameof(parent));
             if (getInt == null) throw new ArgumentNullException(nameof(getInt));
@@ -295,7 +311,7 @@ namespace Rpg.Runtime
             if (noticeAlreadyRead && holdAsBackdrop)
                 throw new ArgumentException("A town after the notice is never a workshop backdrop.");
             var town = new M08LinchaoNightTown(parent, getInt, dockTruthOpenable, openDockTruth, openNotice,
-                openBerthTable, openShipwrightFee, baijiBoatOffered, arrival);
+                openBerthTable, openShipwrightFee, baijiBoatOffered, reefBoatOffered, arrival);
             bool needsShipwrightFee = noticeAlreadyRead && IsShipwrightFeePathPending(getInt, openShipwrightFee);
             string goal = noticeAlreadyRead
                 ? (needsShipwrightFee ? ShipwrightGoalKey : QiQueGoalKey)
@@ -434,6 +450,13 @@ namespace Rpg.Runtime
                     Text(BaijiBoatArriveKey, RpgUiLocalization.Chinese), OnBaijiBoat);
             else
                 walk.RemoveSpot(BaijiBoatSpot);
+            // RC-04: Qi Que's boat and her chart at the west end of the quay.
+            if (afterNotice && reefBoatOffered != null && reefBoatOffered())
+                walk.AddSpot(ReefBoatSpot, QuayStepsMarker, ReefBoatOffset,
+                    Text(ReefBoatArriveKey, RpgUiLocalization.English),
+                    Text(ReefBoatArriveKey, RpgUiLocalization.Chinese), OnReefBoat);
+            else
+                walk.RemoveSpot(ReefBoatSpot);
             if (afterNotice)
                 walk.AddSpot(LedgerSpot, RestMarker, Vector2Int.zero,
                     Text(LedgerArriveKey, RpgUiLocalization.English), Text(LedgerArriveKey, RpgUiLocalization.Chinese),
@@ -495,6 +518,7 @@ namespace Rpg.Runtime
             shipwrightArrival = null;
             leavingForLedger = false;
             boardingForBaiji = false;
+            boardingForReef = false;
             // The notice was read at the board this morning: walk on to Qi Que.
             if (!quayDayArrival.HasValue && world != null && !world.IsDisposed &&
                 RealDaybreakObserved && NoticeRead())
@@ -614,6 +638,20 @@ namespace Rpg.Runtime
             FaceMarker(QuayStepsMarker, Vector2Int.down);
         }
 
+        private void OnReefBoat()
+        {
+            if (IsDisposed)
+                return;
+            if (!IsAfterNotice || reefBoatOffered == null || !reefBoatOffered())
+            {
+                ResumeWalking();
+                return;
+            }
+            phase = M08NightTownPhase.Scene;
+            boardingForReef = true;
+            FaceMarker(QuayStepsMarker, ReefBoatOffset + Vector2Int.down);
+        }
+
         private void FaceMarker(string marker, Vector2Int offset)
         {
             LinchaoSquareWorld world = World;
@@ -689,6 +727,7 @@ namespace Rpg.Runtime
             shipwrightArrival = null;
             leavingForLedger = false;
             boardingForBaiji = false;
+            boardingForReef = false;
             M08NightTownCardView closing = card;
             card = null;
             closing?.Dispose();

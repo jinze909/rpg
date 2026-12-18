@@ -183,7 +183,14 @@ RC03_BAIJI_FRAMES = tuple(
     (f"rc03-baiji-{stage}-960x540.png", 960, 540)
     for stage in ("boat-card-zh", "crossing-zh", "pier-zh", "rota-board-zh", "ending-zh", "ending-en")
 )
-CAMPAIGN_MAP_FRAMES = CAMPAIGN_MAP_FRAMES + M10_JINGWAN_FRAMES + M16_JINGWAN_FRAMES + RC03_BAIJI_FRAMES
+# RC-04 by sea: RC04DingYueVoyageTests (Qi Que's boat at the M09 quay, the
+# crossing, listening in the fog, the reef and the ending).
+RC04_REEF_FRAMES = tuple(
+    (f"rc04-reef-{stage}-960x540.png", 960, 540)
+    for stage in ("boat-card-zh", "crossing-zh", "listening-zh", "ding-yue-zh", "ending-zh", "ending-en")
+)
+CAMPAIGN_MAP_FRAMES = (CAMPAIGN_MAP_FRAMES + M10_JINGWAN_FRAMES + M16_JINGWAN_FRAMES + RC03_BAIJI_FRAMES +
+                       RC04_REEF_FRAMES)
 # M00 pause: M00MemorialSquareTests. The custom pause card on a phone held
 # upright (320x800 captured as its 960x2400 logical canvas) in Chinese and
 # English, and the unchanged 16:9 card.
@@ -375,6 +382,10 @@ ADDITIONAL_UNITY_TESTS = {
     "Assets/Game/Tests/Editor/RC03BaijiVoyageTests.cs": {
         "TheBoatFromTheQuayStepsSettlesTheCaseOnBaijiIsland":
             "Rpg.Tests.Editor.RC03BaijiVoyageTests.TheBoatFromTheQuayStepsSettlesTheCaseOnBaijiIsland",
+    },
+    "Assets/Game/Tests/Editor/RC04DingYueVoyageTests.cs": {
+        "QiQuesBoatFromTheQuayTakesDingYueAshore":
+            "Rpg.Tests.Editor.RC04DingYueVoyageTests.QiQuesBoatFromTheQuayTakesDingYueAshore",
     },
     "Assets/Game/Tests/Editor/M16EpilogueGameViewEvidenceTests.cs": {
         "DeskLetterReadoutsCaptureChineseAndEnglishGameViewEvidence":

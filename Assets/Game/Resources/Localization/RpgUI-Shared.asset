@@ -11811,6 +11811,58 @@ MonoBehaviour:
     m_Key: rc03.baiji.ending.close
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955270288
+    m_Key: walk.m09.reef_boat.arrive
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270289
+    m_Key: rc04.reef.boat.heading
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270290
+    m_Key: rc04.reef.boat.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270291
+    m_Key: rc04.reef.boat.board
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270292
+    m_Key: rc04.reef.boat.not_yet
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270293
+    m_Key: rc04.reef.crossing.heading
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270294
+    m_Key: rc04.reef.crossing.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270295
+    m_Key: rc04.reef.crossing.into_fog
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270296
+    m_Key: rc04.reef.ending.lure
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270297
+    m_Key: rc04.reef.ending.beacon
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270298
+    m_Key: rc04.reef.ending.decoy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270299
+    m_Key: rc04.reef.ending.song
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270300
+    m_Key: rc04.reef.ending.close
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

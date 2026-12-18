@@ -11814,6 +11814,58 @@ MonoBehaviour:
     m_Localized: "Go On"
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955270288
+    m_Localized: "Qi Que's boat, for the fog reef to the southeast. Press {0} / Pad A to go over."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270289
+    m_Localized: "Ding Yue, Whereabouts Unknown"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270290
+    m_Localized: "At the west end of the quay, Qi Que spreads her chart on a fish basket. That fog has wrecked three boats in three months.\nQi Que: \"One tide window, no night on the reef. Past it I turn for home, whoever calls.\"\nA fisherwoman waits in the stern to show you the rock."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270291
+    m_Localized: "Board for the tide window"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270292
+    m_Localized: "Not yet, I have business here"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270293
+    m_Localized: "Southeast, Into the Fog"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270294
+    m_Localized: "Half a day southeast, and the sun fades. The fog bank is dead ahead.\nQi Que slows the boat to a crawl.\nQi Que: \"Call out. We move when you can tell who answers.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270295
+    m_Localized: "Into the fog"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270296
+    m_Localized: "A decoy on a little raft draws the voice off across the reef.\nOut of the fog, Ding Yue squints as if he hasn't seen light in years. He offers to work off the debt; the fisherwoman neither nods nor shakes her head.\nIn your roster, Ding Yue's page has a new line in her hand."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270297
+    m_Localized: "The echo stays. A beacon goes up on the outer rocks, waiting for someone to keep it, and the ships go the long way round.\nDing Yue stays on his reef, calling the names each night, and something still answers.\nIn your roster, Ding Yue's page has a new line in the fisherwoman's hand."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270298
+    m_Localized: "The decoy calls, the beast follows, and the crew strike from behind the rocks. The beast is dead.\nDing Yue has lost the only thing that ever answered him. That night no one calls names from the reef.\nIn your roster, Ding Yue's page has a new line in the fisherwoman's hand."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270299
+    m_Localized: "A Yuan sings in the bow, every verse different; the beast loses its mark and the crew strike. It is dead.\nDing Yue has lost the only thing that ever answered him. A Yuan: \"I don't think I'll dare sing in fog again.\"\nIn your roster, Ding Yue's page has a new line in the fisherwoman's hand."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270300
+    m_Localized: "Sail back to Linchao"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
