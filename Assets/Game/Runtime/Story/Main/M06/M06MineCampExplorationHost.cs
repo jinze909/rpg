@@ -113,7 +113,8 @@ namespace Rpg.Runtime
             Action<string, int> setInt,
             Action onProceedToExtraction = null)
         {
-            this.parent = parent ?? throw new ArgumentNullException(nameof(parent));
+            if (parent == null) throw new ArgumentNullException(nameof(parent));
+            this.parent = parent;
             this.getInt = getInt ?? throw new ArgumentNullException(nameof(getInt));
             this.setInt = setInt ?? throw new ArgumentNullException(nameof(setInt));
             this.onProceedToExtraction = onProceedToExtraction;
