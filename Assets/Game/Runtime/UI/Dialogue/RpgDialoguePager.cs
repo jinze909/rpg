@@ -625,6 +625,12 @@ namespace Rpg.Runtime
                 Sync();
         }
 
+        private void OnDestroy()
+        {
+            if (nextButton != null)
+                nextButton.onClick.RemoveListener(Continue);
+        }
+
         private void RefreshNameplate()
         {
             RefreshPortrait(CurrentSpeaker);

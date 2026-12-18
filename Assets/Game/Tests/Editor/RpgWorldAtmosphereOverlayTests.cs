@@ -154,5 +154,46 @@ namespace Rpg.Tests.Editor
             Assert.That(_director.MistRibbonCount, Is.EqualTo(0));
             Assert.That(_director.AmbientMoteCount, Is.EqualTo(0));
         }
+
+        [Test]
+        public void AtmosphereOverlaysUseExpandFitReferenceArea()
+        {
+            _director.EnsureVisualsBuilt();
+            CanvasScaler atmosphereScaler = _director.OverlayCanvas.GetComponent<CanvasScaler>();
+            Assert.That(atmosphereScaler, Is.Not.Null);
+            Assert.That(atmosphereScaler.uiScaleMode, Is.EqualTo(CanvasScaler.ScaleMode.ScaleWithScreenSize));
+            Assert.That(atmosphereScaler.screenMatchMode, Is.EqualTo(CanvasScaler.ScreenMatchMode.Expand));
+            Assert.That(atmosphereScaler.referenceResolution, Is.EqualTo(new Vector2(1920f, 1080f)));
+
+            var weatherHost = new GameObject("CoastalWeatherScalerTestHost");
+            var glintHost = new GameObject("HarborWaterGlintScalerTestHost");
+            RpgCoastalWeatherFxDirector weather = null;
+            RpgHarborWaterGlintDirector glint = null;
+            try
+            {
+                weather = weatherHost.AddComponent<RpgCoastalWeatherFxDirector>();
+                weather.SetWeatherMode(CoastalWeatherMode.HarborDrizzle);
+                CanvasScaler weatherScaler = weather.WeatherCanvas.GetComponent<CanvasScaler>();
+                Assert.That(weatherScaler, Is.Not.Null);
+                Assert.That(weatherScaler.uiScaleMode, Is.EqualTo(CanvasScaler.ScaleMode.ScaleWithScreenSize));
+                Assert.That(weatherScaler.screenMatchMode, Is.EqualTo(CanvasScaler.ScreenMatchMode.Expand));
+                Assert.That(weatherScaler.referenceResolution, Is.EqualTo(new Vector2(1920f, 1080f)));
+
+                glint = glintHost.AddComponent<RpgHarborWaterGlintDirector>();
+                glint.SetGlintMood(WaterGlintMood.MoonlitTide);
+                CanvasScaler glintScaler = glint.GlintCanvas.GetComponent<CanvasScaler>();
+                Assert.That(glintScaler, Is.Not.Null);
+                Assert.That(glintScaler.uiScaleMode, Is.EqualTo(CanvasScaler.ScaleMode.ScaleWithScreenSize));
+                Assert.That(glintScaler.screenMatchMode, Is.EqualTo(CanvasScaler.ScreenMatchMode.Expand));
+                Assert.That(glintScaler.referenceResolution, Is.EqualTo(new Vector2(1920f, 1080f)));
+            }
+            finally
+            {
+                if (weather != null) weather.CleanupVisuals();
+                if (glint != null) glint.CleanupVisuals();
+                UnityEngine.Object.DestroyImmediate(weatherHost);
+                UnityEngine.Object.DestroyImmediate(glintHost);
+            }
+        }
     }
 }

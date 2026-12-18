@@ -80,10 +80,7 @@ namespace Rpg.Runtime
             _canvas.pixelPerfect = true;
 
             CanvasScaler scaler = _rootObject.AddComponent<CanvasScaler>();
-            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            scaler.referenceResolution = new Vector2(320f, 180f);
-            scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.MatchWidthOrHeight;
-            scaler.matchWidthOrHeight = 0.5f;
+            RpgUiTheme.FitReferenceArea(scaler, new Vector2(320f, 180f));
 
             _haloTexture = BuildMoonHaloTexture();
             _haloSprite = Sprite.Create(

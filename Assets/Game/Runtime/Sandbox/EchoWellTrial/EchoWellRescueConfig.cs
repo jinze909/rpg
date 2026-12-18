@@ -16,6 +16,12 @@ namespace Rpg.Runtime
         [SerializeField] private int rescueExperience;
 
         private static EchoWellRescueConfig cached;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStaticState()
+        {
+            cached = null;
+        }
         public static EchoWellRescueConfig Load()
         {
             if (cached == null)

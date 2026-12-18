@@ -15,6 +15,15 @@ namespace Rpg.Runtime
         private static Sprite guardWardSprite;
         private static Sprite sparkSprite;
 
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStaticState()
+        {
+            slashArcSprite = null;
+            impactRingSprite = null;
+            guardWardSprite = null;
+            sparkSprite = null;
+        }
+
         private static bool IsFinite(float v) => !float.IsNaN(v) && !float.IsInfinity(v);
         private static bool IsFinite(Vector2 v) => IsFinite(v.x) && IsFinite(v.y);
 

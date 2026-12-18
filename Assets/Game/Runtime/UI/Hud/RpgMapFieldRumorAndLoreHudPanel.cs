@@ -682,6 +682,16 @@ namespace Rpg.Runtime
             _disposed = true;
             _visible = false;
             ClearRows();
+            if (_rumorsTabButton != null)
+            {
+                _rumorsTabButton.onClick.RemoveAllListeners();
+            }
+
+            if (_loreTabButton != null)
+            {
+                _loreTabButton.onClick.RemoveAllListeners();
+            }
+
             RpgPresentationMath.DestroySafe(_rootObject);
         }
 
@@ -742,7 +752,8 @@ namespace Rpg.Runtime
             if (img != null)
             {
                 img.color = Color.white;
-                img.canvasRenderer.SetColor(btn.colors.normalColor * btn.colors.colorMultiplier);
+                btn.targetGraphic = img;
+                RpgUiTheme.ApplyButtonRestingTint(btn);
             }
         }
 
@@ -867,6 +878,14 @@ namespace Rpg.Runtime
 
         private void ClearRows()
         {
+            foreach (Button btn in _trackButtons.Values)
+            {
+                if (btn != null)
+                {
+                    btn.onClick.RemoveAllListeners();
+                }
+            }
+
             _trackButtons.Clear();
             _trackCaptionKeys.Clear();
             _rowBindings.Clear();

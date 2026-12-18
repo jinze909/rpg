@@ -657,6 +657,21 @@ namespace Rpg.Runtime
             RpgUiLocalization.Changed -= RefreshActionButtonCopy;
             _visible = false;
             ClearRows();
+            if (_buyRecommendedButton != null)
+            {
+                _buyRecommendedButton.onClick.RemoveAllListeners();
+            }
+
+            if (_refreshButton != null)
+            {
+                _refreshButton.onClick.RemoveAllListeners();
+            }
+
+            if (_closeButton != null)
+            {
+                _closeButton.onClick.RemoveAllListeners();
+            }
+
             RpgPresentationMath.DestroySafe(_rootObject);
         }
 

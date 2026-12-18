@@ -590,6 +590,21 @@ namespace Rpg.Runtime
             _disposed = true;
             _visible = false;
             ClearRows();
+            if (_cachesTabButton != null)
+            {
+                _cachesTabButton.onClick.RemoveAllListeners();
+            }
+
+            if (_shortcutsTabButton != null)
+            {
+                _shortcutsTabButton.onClick.RemoveAllListeners();
+            }
+
+            if (_incompleteFilterButton != null)
+            {
+                _incompleteFilterButton.onClick.RemoveAllListeners();
+            }
+
             RpgPresentationMath.DestroySafe(_rootObject);
         }
 

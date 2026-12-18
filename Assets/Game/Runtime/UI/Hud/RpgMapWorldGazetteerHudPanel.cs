@@ -842,6 +842,51 @@ namespace Rpg.Runtime
             _disposed = true;
             _visible = false;
             ClearRows();
+            if (_overviewTabButton != null)
+            {
+                _overviewTabButton.onClick.RemoveAllListeners();
+            }
+
+            if (_searchTabButton != null)
+            {
+                _searchTabButton.onClick.RemoveAllListeners();
+            }
+
+            if (_submitSearchButton != null)
+            {
+                _submitSearchButton.onClick.RemoveAllListeners();
+            }
+
+            if (_previousPageButton != null)
+            {
+                _previousPageButton.onClick.RemoveAllListeners();
+            }
+
+            if (_nextPageButton != null)
+            {
+                _nextPageButton.onClick.RemoveAllListeners();
+            }
+
+            if (_toggleScopeButton != null)
+            {
+                _toggleScopeButton.onClick.RemoveAllListeners();
+            }
+
+            if (_toggleRouteButton != null)
+            {
+                _toggleRouteButton.onClick.RemoveAllListeners();
+            }
+
+            if (_clearSearchButton != null)
+            {
+                _clearSearchButton.onClick.RemoveAllListeners();
+            }
+
+            if (_closeButton != null)
+            {
+                _closeButton.onClick.RemoveAllListeners();
+            }
+
             RpgPresentationMath.DestroySafe(_rootObject);
         }
 
