@@ -273,16 +273,16 @@ namespace Rpg.Runtime
                 defenseEncounter.Stop();
             // AudioSource belongs to the scene canvas and stops with it.
             // Release the generated sample clip when the temporary scene ends.
-            if (firstBellClip != null)
-                Destroy(firstBellClip);
-            if (secondBellClip != null)
-                Destroy(secondBellClip);
-            if (thirdBellClip != null)
-                Destroy(thirdBellClip);
-            if (defenceImpactClip != null)
-                Destroy(defenceImpactClip);
-            if (defenceGuardClip != null)
-                Destroy(defenceGuardClip);
+            RpgPresentationMath.DestroySafe(firstBellClip);
+            firstBellClip = null;
+            RpgPresentationMath.DestroySafe(secondBellClip);
+            secondBellClip = null;
+            RpgPresentationMath.DestroySafe(thirdBellClip);
+            thirdBellClip = null;
+            RpgPresentationMath.DestroySafe(defenceImpactClip);
+            defenceImpactClip = null;
+            RpgPresentationMath.DestroySafe(defenceGuardClip);
+            defenceGuardClip = null;
         }
 
         // Preserve fractional world motor movement for accurate reach and
@@ -478,7 +478,7 @@ namespace Rpg.Runtime
             Action callback = onExit;
             onExit = null;
             callback?.Invoke();
-            Destroy(gameObject);
+            RpgPresentationMath.DestroySafe(gameObject);
         }
     }
 }
