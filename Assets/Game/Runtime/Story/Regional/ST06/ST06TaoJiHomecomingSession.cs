@@ -18,6 +18,7 @@ namespace Rpg.Runtime
         public ST06LetterStatus LetterStatus { get; private set; }
         public bool MarketTicketEnclosed { get; private set; }
         public ST06PlaneKeeper PlaneKeeper { get; private set; }
+        public ST06PavilionRepair PavilionRepair { get; private set; }
         public bool IsSettled { get; private set; }
 
         public bool HasUnremediatedCoverUpTrustLoss =>
@@ -81,6 +82,20 @@ namespace Rpg.Runtime
             return true;
         }
 
+        /// <summary>
+        /// 五·渡亭: how the old ferry pavilion is repaired on market day.
+        /// Decided once.
+        /// </summary>
+        public bool TryRepairPavilion(ST06PavilionRepair repair)
+        {
+            if (IsSettled || PavilionRepair != ST06PavilionRepair.NotDecided ||
+                repair == ST06PavilionRepair.NotDecided ||
+                !Enum.IsDefined(typeof(ST06PavilionRepair), repair))
+                return false;
+            PavilionRepair = repair;
+            return true;
+        }
+
         public void SetPostReturnLetterProgress(
             bool taoJiTraveledFar,
             ST06LetterStatus letterStatus,
@@ -111,7 +126,8 @@ namespace Rpg.Runtime
                 TaoJiTraveledFar,
                 LetterStatus,
                 MarketTicketEnclosed,
-                PlaneKeeper);
+                PlaneKeeper,
+                PavilionRepair);
 
             if (!ST06TaoJiHomecomingFacts.TryRecord(record, getInt, setInt))
                 return false;

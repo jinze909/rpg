@@ -11863,6 +11863,42 @@ MonoBehaviour:
     m_Key: st06.taoji_homecoming.plane.taoji
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955270301
+    m_Key: st06.taoji_homecoming.choice.market_day
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270302
+    m_Key: st06.taoji_homecoming.title.pavilion
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270303
+    m_Key: st06.taoji_homecoming.pavilion.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270304
+    m_Key: st06.taoji_homecoming.choice.pavilion_keep
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270305
+    m_Key: st06.taoji_homecoming.choice.pavilion_rebuild
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270306
+    m_Key: st06.taoji_homecoming.choice.pavilion_theirs
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270307
+    m_Key: st06.taoji_homecoming.pavilion.kept
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270308
+    m_Key: st06.taoji_homecoming.pavilion.rebuilt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270309
+    m_Key: st06.taoji_homecoming.pavilion.theirs
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

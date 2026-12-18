@@ -156,14 +156,14 @@ namespace Rpg.Tests.Editor
 
         [Test]
         public void ChinesePlaneInTheCabinetWaitsForTheSupperAndKeepsTheAnswer() =>
-            AssertPlaneInTheCabinet(RpgUiLocalization.Chinese, "刨子", "油瓶", "工作凳");
+            AssertPlaneInTheCabinet(RpgUiLocalization.Chinese, "刨子", "油瓶", "工作凳", "渡亭");
 
         [Test]
         public void EnglishPlaneInTheCabinetWaitsForTheSupperAndKeepsTheAnswer() =>
-            AssertPlaneInTheCabinet(RpgUiLocalization.English, "plane", "oil bottle", "her own bench");
+            AssertPlaneInTheCabinet(RpgUiLocalization.English, "plane", "oil bottle", "her own bench", "pavilion");
 
         private static void AssertPlaneInTheCabinet(
-            string language, string planeWord, string oilWord, string keptWord)
+            string language, string planeWord, string oilWord, string keptWord, string marketWord)
         {
             var root = new GameObject("ST06 plane in the cabinet");
             var values = new Dictionary<string, int>();
@@ -183,7 +183,8 @@ namespace Rpg.Tests.Editor
 
                 view.Pager.FinishAll();
                 view.TaoJiExplainsButton.onClick.Invoke();
-                Assert.That(view.LookInAtNightButton.gameObject.activeSelf, Is.False,
+                // Before the supper the last slot already offers market day.
+                Assert.That(SlotLabel(view.LookInAtNightButton), Does.Contain(marketWord),
                     "The cabinet waits for the night of the supper.");
 
                 view.Pager.FinishAll();
@@ -191,6 +192,8 @@ namespace Rpg.Tests.Editor
                 view.Pager.FinishAll();
                 Assert.That(view.LookInAtNightButton.gameObject.activeSelf, Is.True);
                 Assert.That(view.LookInAtNightButton.interactable, Is.True);
+                Assert.That(SlotLabel(view.LookInAtNightButton), Does.Not.Contain(marketWord),
+                    "The night of the supper comes before market day.");
 
                 view.LookInAtNightButton.onClick.Invoke();
                 Assert.That(view.Step, Is.EqualTo(ST06HomecomingViewStep.Plane));
@@ -212,8 +215,8 @@ namespace Rpg.Tests.Editor
                 Assert.That(view.Body.text, Does.Contain(oilWord));
                 Assert.That(view.Body.text, Does.Contain(keptWord));
                 view.Pager.FinishAll();
-                Assert.That(view.LookInAtNightButton.gameObject.activeSelf, Is.False,
-                    "The plane is decided once.");
+                Assert.That(SlotLabel(view.LookInAtNightButton), Does.Contain(marketWord),
+                    "The plane is decided once; the next slot is market day.");
                 Assert.That(view.SettleButton.interactable, Is.True);
 
                 view.SettleButton.onClick.Invoke();
@@ -222,6 +225,81 @@ namespace Rpg.Tests.Editor
                 Assert.That(saved.Value.PlaneKeeper, Is.EqualTo(ST06PlaneKeeper.BackToTaoJi));
                 Assert.That(saved.Value.WelcomeDinnerHeld, Is.True);
                 Assert.That(saved.Value.ChairResolution, Is.EqualTo(ST06ChairResolution.TaoJiExplainsHerself));
+            }
+            finally
+            {
+                view?.Dispose();
+                RpgUiLocalization.SetLanguage(previousLanguage);
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        private static string SlotLabel(Button button) =>
+            button.GetComponentInChildren<Text>(true).text;
+
+        [Test]
+        public void ChineseFerryPavilionOnMarketDayKeepsTheChoice() =>
+            AssertFerryPavilion(RpgUiLocalization.Chinese, "推货车的商贩", "旧匾", "朝河");
+
+        [Test]
+        public void EnglishFerryPavilionOnMarketDayKeepsTheChoice() =>
+            AssertFerryPavilion(RpgUiLocalization.English, "Cart vendor", "old sign", "faces the river");
+
+        private static void AssertFerryPavilion(
+            string language, string vendor, string signWord, string riverWord)
+        {
+            var root = new GameObject("ST06 ferry pavilion");
+            var values = new Dictionary<string, int>();
+            SeedM07TaoJiRescued(values);
+            Func<string, int> read = Reader(values);
+            Action<string, int> write = (k, v) => values[k] = v;
+            string previousLanguage = RpgUiLocalization.Language;
+            ST06TaoJiHomecomingView view = null;
+            try
+            {
+                RpgUiLocalization.SetLanguage(language);
+                Assert.That(ST06TaoJiHomecomingSession.TryCreateFromSavedFacts(read, out var session), Is.True);
+                view = new ST06TaoJiHomecomingView(root.transform, session, s =>
+                {
+                    Assert.That(s.TrySettle(read, write), Is.True);
+                });
+
+                // No supper: market day is the next thing the visit offers.
+                view.Pager.FinishAll();
+                view.RefundRebuildButton.onClick.Invoke();
+                view.Pager.FinishAll();
+                Assert.That(view.MarketDayButton.gameObject.activeSelf, Is.True);
+                view.MarketDayButton.onClick.Invoke();
+                Assert.That(view.Step, Is.EqualTo(ST06HomecomingViewStep.Pavilion));
+                Assert.That(view.Pager.ChoiceAlpha, Is.Zero,
+                    "The three plans wait until the trial walk is done.");
+                for (int i = 0; i < view.Pager.PageCount * 2 && view.Pager.CurrentSpeaker != vendor; i++)
+                    view.Pager.Continue();
+                Assert.That(view.Pager.CurrentSpeaker, Is.EqualTo(vendor),
+                    "The vendor speaks on his own page.");
+                view.Pager.FinishAll();
+                Assert.That(view.KeepOldPavilionButton.interactable, Is.True);
+                Assert.That(view.RebuildPavilionButton.interactable, Is.True);
+                Assert.That(view.TheirOwnCallButton.interactable, Is.True);
+                Assert.That(view.MarketDayButton.gameObject.activeSelf, Is.False);
+                var canvas = view.Panel.GetComponentInParent<Canvas>();
+                RpgFrameCapture.CaptureStoryCanvas(canvas, "st06-pavilion-choice-" + language);
+
+                view.RebuildPavilionButton.onClick.Invoke();
+                Assert.That(view.Step, Is.EqualTo(ST06HomecomingViewStep.PostResolution));
+                Assert.That(session.PavilionRepair, Is.EqualTo(ST06PavilionRepair.RebuildMoveSignInside));
+                Assert.That(view.Body.text, Does.Contain(signWord));
+                Assert.That(view.Body.text, Does.Contain(riverWord));
+                view.Pager.FinishAll();
+                Assert.That(view.MarketDayButton.gameObject.activeSelf, Is.False,
+                    "The pavilion is decided once.");
+
+                view.SettleButton.onClick.Invoke();
+                Assert.That(view.Step, Is.EqualTo(ST06HomecomingViewStep.Completed));
+                Assert.That(ST06TaoJiHomecomingFacts.TryRead(read, out ST06HomecomingRecord? saved), Is.True);
+                Assert.That(saved.Value.PavilionRepair, Is.EqualTo(ST06PavilionRepair.RebuildMoveSignInside));
+                Assert.That(saved.Value.PlaneKeeper, Is.EqualTo(ST06PlaneKeeper.NotDecided));
+                Assert.That(saved.Value.WelcomeDinnerHeld, Is.False);
             }
             finally
             {
@@ -254,6 +332,8 @@ namespace Rpg.Tests.Editor
                 Assert.That(ST06TaoJiHomecomingFacts.TryRead(read, out ST06HomecomingRecord? saved), Is.True);
                 Assert.That(saved.Value.PlaneKeeper, Is.EqualTo(ST06PlaneKeeper.NotDecided));
                 Assert.That(read(ST06TaoJiHomecomingFacts.PlaneKeeperKey), Is.Zero);
+                Assert.That(saved.Value.PavilionRepair, Is.EqualTo(ST06PavilionRepair.NotDecided));
+                Assert.That(read(ST06TaoJiHomecomingFacts.PavilionRepairKey), Is.Zero);
             }
             finally
             {

@@ -270,6 +270,44 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void PavilionIsRepairedOnceAndOlderSavesReadAsUndecided()
+        {
+            var values = new Dictionary<string, int>();
+            SeedM07(values, taoJiRescued: true);
+            Func<string, int> read = Reader(values);
+            Action<string, int> write = (k, v) => values[k] = v;
+
+            Assert.That(ST06TaoJiHomecomingSession.TryCreateFromSavedFacts(read, out var session), Is.True);
+            session.ResolveBrokenChair(ST06ChairResolution.TeachJointTogether);
+            Assert.That(session.TryRepairPavilion(ST06PavilionRepair.NotDecided), Is.False);
+            // Market day does not wait for the supper.
+            Assert.That(session.TryRepairPavilion(ST06PavilionRepair.TheirOwnCall), Is.True);
+            Assert.That(session.TryRepairPavilion(ST06PavilionRepair.KeepOldOpenPassage), Is.False,
+                "The pavilion is decided once.");
+
+            Assert.That(session.TrySettle(read, write), Is.True);
+            Assert.That(read(ST06TaoJiHomecomingFacts.PavilionRepairKey),
+                Is.EqualTo((int)ST06PavilionRepair.TheirOwnCall));
+            Assert.That(ST06TaoJiHomecomingFacts.TryRead(read, out ST06HomecomingRecord? saved), Is.True);
+            Assert.That(saved.Value.PavilionRepair, Is.EqualTo(ST06PavilionRepair.TheirOwnCall));
+            Assert.That(saved.Value.WelcomeDinnerHeld, Is.False);
+
+            values.Remove(ST06TaoJiHomecomingFacts.PavilionRepairKey);
+            Assert.That(ST06TaoJiHomecomingFacts.TryRead(read, out saved), Is.True);
+            Assert.That(saved.Value.PavilionRepair, Is.EqualTo(ST06PavilionRepair.NotDecided));
+
+            values[ST06TaoJiHomecomingFacts.PavilionRepairKey] = 7;
+            Assert.That(ST06TaoJiHomecomingFacts.TryRead(read, out saved), Is.True);
+            Assert.That(saved.HasValue, Is.False, "An unknown value is a torn record.");
+
+            Assert.That(ST06TaoJiHomecomingFacts.TryResetForNewVoyage(write), Is.True);
+            Assert.That(ST06TaoJiHomecomingFacts.HasAnyPersistedFacts(read), Is.False);
+            values[ST06TaoJiHomecomingFacts.PavilionRepairKey] = (int)ST06PavilionRepair.KeepOldOpenPassage;
+            Assert.That(ST06TaoJiHomecomingFacts.HasAnyPersistedFacts(read), Is.True,
+                "A torn save holding only the pavilion still counts as ST-06 begun.");
+        }
+
+        [Test]
         public void ARecordThatKeepsThePlaneWithoutTheSupperIsRefused()
         {
             var values = new Dictionary<string, int>();
