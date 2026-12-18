@@ -76,6 +76,12 @@ namespace Rpg.Runtime
             ResetDesktopTopology();
         }
 
+        private void OnDestroy()
+        {
+            if (instance == this)
+                instance = null;
+        }
+
         private void HandleSceneLoaded(Scene scene, LoadSceneMode mode)
         {
             ResetDesktopTopology();
