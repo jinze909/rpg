@@ -702,6 +702,15 @@ namespace Rpg.Runtime
             whiteReed = null;
             if (OfferLutingLanterns())
                 return;
+            GoOnAfterLuting();
+        }
+
+        // ST-03's word from Zhongling comes last in the same window.
+        private void GoOnAfterLuting()
+        {
+            lutingLanterns = null;
+            if (OfferZhonglingBathhouse())
+                return;
             GoOnToLuJun();
         }
 
@@ -709,6 +718,7 @@ namespace Rpg.Runtime
         {
             whiteReed = null;
             lutingLanterns = null;
+            zhonglingBathhouse = null;
             // Leave Linchao: Lu Jun's camp is a walk of its own.
             ReleaseSceneBackdrop();
             luJunPending = true;
@@ -759,11 +769,30 @@ namespace Rpg.Runtime
             if (variables == null || onFinished == null)
                 return false;
             lutingLanterns = ReturnLutingLanternDetour.TryOffer(transform, key => variables.GetInt(key),
-                (key, value) => variables.Set(key, value), GoOnToLuJun);
+                (key, value) => variables.Set(key, value), GoOnAfterLuting);
             if (lutingLanterns == null)
                 return false;
             // Luting's river replaces the town once the player sets off.
             lutingLanterns.LeavingTown = ReleaseSceneBackdrop;
+            return true;
+        }
+
+        private ReturnZhonglingBathhouseDetour zhonglingBathhouse;
+        /// <summary>The word from Zhongling, ST-03's bathhouse tale or its
+        /// ending between M02 and M03, or null.</summary>
+        public ReturnZhonglingBathhouseDetour ActiveZhonglingBathhouseDetour => zhonglingBathhouse;
+
+        private bool OfferZhonglingBathhouse()
+        {
+            var variables = Maki.Initialized ? Maki.Game?.Variables : null;
+            if (variables == null || onFinished == null)
+                return false;
+            zhonglingBathhouse = ReturnZhonglingBathhouseDetour.TryOffer(transform, key => variables.GetInt(key),
+                (key, value) => variables.Set(key, value), GoOnToLuJun);
+            if (zhonglingBathhouse == null)
+                return false;
+            // Zhongling's night replaces the town once the player sets off.
+            zhonglingBathhouse.LeavingTown = ReleaseSceneBackdrop;
             return true;
         }
 
@@ -1214,7 +1243,8 @@ namespace Rpg.Runtime
              qiQueNight != null || luJun != null || xiaodouFarewell != null || qiQueCup != null ||
              dockPreflight != null || townWalk != null || campWalk != null ||
              (whiteReed != null && whiteReed.IsActive) ||
-             (lutingLanterns != null && lutingLanterns.IsActive));
+             (lutingLanterns != null && lutingLanterns.IsActive) ||
+             (zhonglingBathhouse != null && zhonglingBathhouse.IsActive));
 
         private static bool UiCancelPressed()
         {
@@ -1290,6 +1320,8 @@ namespace Rpg.Runtime
             whiteReed = null;
             lutingLanterns?.Dispose();
             lutingLanterns = null;
+            zhonglingBathhouse?.Dispose();
+            zhonglingBathhouse = null;
             luJun?.Dispose();
             luJun = null;
             xiaodouFarewell?.Dispose();
@@ -1363,6 +1395,8 @@ namespace Rpg.Runtime
             whiteReed?.GoOnIfLost();
             lutingLanterns?.Tick(Time.unscaledDeltaTime);
             lutingLanterns?.GoOnIfLost();
+            zhonglingBathhouse?.Tick(Time.unscaledDeltaTime);
+            zhonglingBathhouse?.GoOnIfLost();
             if (luJunPending)
                 OpenLuJunWhenReady();
             RecoverLostCampWalk();
@@ -1387,6 +1421,7 @@ namespace Rpg.Runtime
                 qiQueNight?.LayoutForViewportAspect(aspect);
                 whiteReed?.LayoutForViewportAspect(aspect);
                 lutingLanterns?.LayoutForViewportAspect(aspect);
+                zhonglingBathhouse?.LayoutForViewportAspect(aspect);
                 luJun?.LayoutForViewportAspect(aspect);
                 xiaodouFarewell?.LayoutForViewportAspect(aspect);
                 qiQueCup?.LayoutForViewportAspect(aspect);
@@ -1416,6 +1451,8 @@ namespace Rpg.Runtime
             whiteReed = null;
             lutingLanterns?.Abandon();
             lutingLanterns = null;
+            zhonglingBathhouse?.Abandon();
+            zhonglingBathhouse = null;
             luJun?.Dispose();
             xiaodouFarewell?.Dispose();
             qiQueCup?.Dispose();
