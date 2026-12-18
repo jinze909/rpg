@@ -62,7 +62,8 @@ namespace Rpg.Runtime
                     view != ledger.ActiveView || !view.DepartureButton.isActiveAndEnabled) return;
                 arrival = sequence;
                 view.Suspend(true);
-                EventSystem.current?.SetSelectedGameObject(null);
+                if (EventSystem.current != null)
+                    EventSystem.current.SetSelectedGameObject(null);
                 if (stage == ReturnMidgameStage.M08FirstWorldNotice)
                 {
                     RestUntilDawn();
