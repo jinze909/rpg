@@ -339,13 +339,7 @@ namespace Rpg.Runtime
                 M08FirstWorldNoticeFacts.HasOrphanedRosterCaseFacts(getInt) ||
                 M09BerthTableFacts.HasAnyPersistedFacts(getInt) ||
                 M09BerthTableFacts.HasOrphanedDownstreamFacts(getInt) ||
-                getInt(ST06TaoJiHomecomingFacts.ConfirmedKey) != 0 ||
-                getInt(ST06TaoJiHomecomingFacts.ChairResolutionKey) != 0 ||
-                getInt(ST06TaoJiHomecomingFacts.CoverUpRemediatedKey) != 0 ||
-                getInt(ST06TaoJiHomecomingFacts.WelcomeDinnerKey) != 0 ||
-                getInt(ST06TaoJiHomecomingFacts.TraveledFarKey) != 0 ||
-                getInt(ST06TaoJiHomecomingFacts.LetterStatusKey) != 0 ||
-                getInt(ST06TaoJiHomecomingFacts.MarketTicketKey) != 0;
+                ST06TaoJiHomecomingFacts.HasAnyPersistedFacts(getInt);
         }
 
         private static bool CompatiblePending(Func<string, int> getInt, string key, int expected)

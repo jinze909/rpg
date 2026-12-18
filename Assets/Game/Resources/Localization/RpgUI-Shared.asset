@@ -11827,6 +11827,42 @@ MonoBehaviour:
     m_Key: m10.jingwan.hall.all_open
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955270292
+    m_Key: st06.taoji_homecoming.choice.look_in
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270293
+    m_Key: st06.taoji_homecoming.title.plane
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270294
+    m_Key: st06.taoji_homecoming.plane.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270295
+    m_Key: st06.taoji_homecoming.choice.plane_talk
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270296
+    m_Key: st06.taoji_homecoming.choice.plane_family
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270297
+    m_Key: st06.taoji_homecoming.choice.plane_oil
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270298
+    m_Key: st06.taoji_homecoming.plane.shared
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270299
+    m_Key: st06.taoji_homecoming.plane.father
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270300
+    m_Key: st06.taoji_homecoming.plane.taoji
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

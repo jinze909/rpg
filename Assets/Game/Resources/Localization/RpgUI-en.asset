@@ -11830,6 +11830,42 @@ MonoBehaviour:
     m_Localized: "The intake window is still lit, and neither the Tide Road business at the theater nor the business at doors 17 and 18 is settled. Once the assembly opens, the quay breaks up and none of it will be seen to on this visit. Push the door again to go in, or Go On to see to them first."
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955270292
+    m_Localized: "Look in at the shop that night"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270293
+    m_Localized: "QIAOXI — THE PLANE IN THE CABINET"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270294
+    m_Localized: "That night Tao Ji finds her old plane in the cabinet. The blade has a skin of rust; the wooden grip is worn smooth by hands.\nTao Ji: \"Still here.\"\nXiaoman: \"Grandpa oils it every year.\"\nTao Ji: \"You don't use it?\"\nXiaoman: \"I use my own.\"\nShe pauses. She wants to welcome her aunt home, but she won't have her own twelve years at the bench shrink down to \"minding the shop\".\nXiaoman: \"I don't dare touch that one.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270295
+    m_Localized: "\"Want me to talk it over for you?\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270296
+    m_Localized: "\"That's for the family to settle.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270297
+    m_Localized: "Hand Tao Ji the oil bottle"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270298
+    m_Localized: "You talk it through with the two of them: the plane belongs to neither, it belongs to the shop. Xiaoman stands on a stool and hangs it above the workbench, where either of them can reach it.\nTao Ji: \"Whoever uses it first oils it first.\"\nXiaoman: \"Deal.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270299
+    m_Localized: "You stay out of it. Tao Ji wraps the plane in its cloth and puts it back where it was. Xiaoman watches and says nothing.\nEarly next morning the old man drops by the shop, sits a while, and before he leaves he opens the cabinet and oils the plane."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270300
+    m_Localized: "You pass Tao Ji the oil bottle from the table.\nShe takes it, tips a little onto a cloth, and works it into the blade, stroke after stroke. Xiaoman watches from beside her and doesn't leave.\nWhen she's done, Tao Ji sets the plane on her own bench."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
