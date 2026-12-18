@@ -8,7 +8,7 @@ namespace Rpg.Tests.Editor
 {
     public sealed class ReturnFinaleFlowHostTests
     {
-        private static Func<string, int> Reader(Dictionary<string, int> values)
+        internal static Func<string, int> Reader(Dictionary<string, int> values)
         {
             return key => values.TryGetValue(key, out int value) ? value : 0;
         }
@@ -1172,7 +1172,7 @@ namespace Rpg.Tests.Editor
         }
 
         // Through M15 with the banquet answered, so the afternoon is next.
-        private static Dictionary<string, int> SeedThroughBanquet(M15ShenFuturePlan plan)
+        internal static Dictionary<string, int> SeedThroughBanquet(M15ShenFuturePlan plan)
         {
             var facts = SeedThroughM15();
             Assert.That(M15FinalRollCallFacts.TryRecordShenFuturePlan(

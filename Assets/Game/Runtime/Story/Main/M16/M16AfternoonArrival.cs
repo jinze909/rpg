@@ -15,6 +15,7 @@ namespace Rpg.Runtime
         private readonly Func<string, int> read;
         private readonly int arrival;
         private bool outside;
+        private bool tookBoat;
         private bool disposed;
 
         private M16AfternoonArrival(Func<string, int> read, int arrival)
@@ -77,15 +78,27 @@ namespace Rpg.Runtime
         public bool IsCurrent => SameSetup();
         /// <summary>The player chose to stay in Linchao and stepped outside.</summary>
         public bool AtLinchaoAfternoon => outside && SameSetup();
+        /// <summary>The player took the boat to Jingwan instead (route C).</summary>
+        public bool AtJingwanAfternoon => tookBoat && SameSetup();
         public bool ShenLiWillingToMeet => ShenLiStillAround(read);
         public M16RespectAgencyTone ClosingTone => ResolveClosingTone(read);
 
         // Invoke only from the card's action, after the player stepped out.
         public bool TryStepOutside()
         {
-            if (outside || !SameSetup())
+            if (outside || tookBoat || !SameSetup())
                 return false;
             outside = true;
+            return true;
+        }
+
+        // Invoke only from the card's action: the afternoon is spent in
+        // Jingwan, so it is never also the Linchao afternoon.
+        public bool TryTakeBoatToJingwan()
+        {
+            if (outside || tookBoat || !SameSetup())
+                return false;
+            tookBoat = true;
             return true;
         }
 
@@ -142,6 +155,7 @@ namespace Rpg.Runtime
         public void Dispose()
         {
             outside = false;
+            tookBoat = false;
             disposed = true;
         }
     }

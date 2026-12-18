@@ -217,6 +217,18 @@ namespace Rpg.Runtime
             Hud.PresentCase(investigation);
         }
 
+        /// <summary>
+        /// Shows a story card over the frozen road as a stop would (e.g. one
+        /// that Return opens); the walk resumes once the card is closed.
+        /// </summary>
+        internal bool PresentCase(IRpgCampaignStopView view)
+        {
+            if (investigation != null || view == null || view.IsDisposed) return false;
+            investigation = view;
+            Hud.PresentCase(view);
+            return true;
+        }
+
         private void Leave()
         {
             if (RpgInputAdapter.IsWorldMapContextActive) leave();
