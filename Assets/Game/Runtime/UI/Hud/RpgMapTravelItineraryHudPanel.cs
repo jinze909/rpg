@@ -815,7 +815,30 @@ namespace Rpg.Runtime
             RpgUiLocalization.Changed -= RefreshTravelActionCopy;
             _visible = false;
             ClearRows();
+            foreach (Button btn in _destinationButtons.Values)
+            {
+                if (btn != null)
+                {
+                    btn.onClick.RemoveAllListeners();
+                }
+            }
+
             _destinationButtons.Clear();
+            if (_autoProvisionButton != null)
+            {
+                _autoProvisionButton.onClick.RemoveAllListeners();
+            }
+
+            if (_departFirstLegButton != null)
+            {
+                _departFirstLegButton.onClick.RemoveAllListeners();
+            }
+
+            if (_closeButton != null)
+            {
+                _closeButton.onClick.RemoveAllListeners();
+            }
+
             RpgPresentationMath.DestroySafe(_rootObject);
         }
 

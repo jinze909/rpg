@@ -360,6 +360,7 @@ namespace Rpg.Runtime
             colors.selectedColor = Color.Lerp(colors.normalColor, brass, 0.29f);
             colors.pressedColor = Color.Lerp(colors.normalColor, brass, 0.24f);
             button.colors = colors;
+            RpgUiTheme.ApplyButtonRestingTint(button);
         }
 
         private static void LinkRow(Button button, Button left, Button right)

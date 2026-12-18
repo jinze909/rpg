@@ -103,6 +103,12 @@ namespace Rpg.Runtime
 
         private static readonly Dictionary<string, RpgTileSkin> cache = new Dictionary<string, RpgTileSkin>();
 
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStaticState()
+        {
+            cache.Clear();
+        }
+
         /// <summary>
         /// Load a skin from Resources, cached per domain once it loads; null
         /// when missing or invalid. Failures are not cached, so a later call

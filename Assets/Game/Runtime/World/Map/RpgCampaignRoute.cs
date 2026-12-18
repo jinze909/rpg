@@ -234,6 +234,18 @@ namespace Rpg.Runtime
             if (RpgInputAdapter.IsWorldMapContextActive) leave();
         }
 
+        /// <summary>A figure a story places on the road, shown while
+        /// <paramref name="shown"/> holds (e.g. Tao Ji at the stage).</summary>
+        internal void AddFigure(string name, Sprite sprite, Vector2 spot, Vector2Int facing,
+            int order, Func<bool> shown)
+        {
+            if (sprite == null || chunks == null) return;
+            RpgMapActorVisualBinder actor = Cast(name, sprite, spot, facing, order);
+            figures.Add(actor);
+            if (shown != null) comings.Add((actor, shown));
+            SyncFigures();
+        }
+
         // Figures that come and go with the story (e.g. Liu Ling at a stage door).
         private void SyncFigures()
         {
@@ -281,6 +293,8 @@ namespace Rpg.Runtime
 
         public void Dispose()
         {
+            if (Hud != null && Hud.InvestigateButton != null)
+                Hud.InvestigateButton.onClick.RemoveListener(Investigate);
             Hud?.Dispose();
             guide?.Dispose();
             liuLing?.Dispose();

@@ -285,12 +285,12 @@ namespace Rpg.Tests.Editor
         // The post-workshop campaign: M07 returned, the deposit paid and the
         // first notice read, walked to the ledger the map leaves from (the
         // M09 berth table is next).
-        private static IEnumerator ReachLedger(Transform root, CampaignRun run)
+        private static IEnumerator ReachLedger(Transform root, CampaignRun run, bool taoJiRescued = false)
         {
             Assert.That(ReturnOpeningContinuation.TryResetPreviousOutboundFacts(run.Write), Is.True);
             ReturnStoryResumeTests.SeedVerifiedM06(run.Read, run.Write, M06RescuePlan.OfficialHandover);
             Assert.That(M07ExtractionFacts.TryRecord(ReturnStoryResumeTests.RecordFor(
-                M06RescuePlan.OfficialHandover, M07LiangChoice.StayOnIsland, false, 120), run.Read, run.Write), Is.True);
+                M06RescuePlan.OfficialHandover, M07LiangChoice.StayOnIsland, taoJiRescued, 120), run.Read, run.Write), Is.True);
             Assert.That(M07ExtractionFacts.TryRecordReturnVoyage(run.Read, run.Write), Is.True);
             ReturnStoryResumeTests.PayWorkshopDeposit(run.Read, run.Write);
             // The night town walks the player to the first notice; this
@@ -783,6 +783,132 @@ namespace Rpg.Tests.Editor
 
         // Walk in small steps until the road says we are there, so the test
         // follows the map's real walkable tiles rather than fixed timings.
+        // ST-06 on the west road: Tao Ji, home from Red Salt, waits at the
+        // empty stage that stands on Qiaoxi's filled-in well.
+        [UnityTest]
+        public IEnumerator WhiteReedStageTakesTaoJiHomeAndWritesOnlyHerFacts()
+        {
+            EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            yield return new EnterPlayMode(expectDomainReload: true);
+            yield return null;
+            yield return GoHomeWithTaoJiAfterReload();
+            yield return new ExitPlayMode();
+        }
+
+        private static IEnumerator GoHomeWithTaoJiAfterReload()
+        {
+            yield return LoadBootstrap();
+            string language = RpgUiLocalization.Language;
+            var root = new GameObject("White Reed stage");
+            var run = new CampaignRun();
+            try
+            {
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                yield return ReachLedger(root.transform, run, taoJiRescued: true);
+                var entry = run.Entry;
+                var ledger = entry.CommandHub.LedgerHost.ActiveView;
+                var writes = run.Writes;
+                int Read(string key) => run.Read(key);
+                writes.Clear();
+                ledger.DepartureButton.onClick.Invoke();
+                yield return null;
+
+                var map = entry.ActiveMap;
+                var route = map.CampaignRoute;
+                var hud = route.Hud;
+                var visit = entry.ActiveHomecoming;
+                Assert.That(visit, Is.Not.Null);
+                Assert.That(visit.Offered && visit.TaoJiByTheStage, Is.True);
+
+                // Over the northern bridge and west along the plain to the
+                // empty stage, where Tao Ji stands.
+                WalkUntil(map, new RpgMapInputFrame { Move = Vector2.up },
+                    () => route.Position.y >= 20.5f, 0.75f);
+                WalkUntil(map, new RpgMapInputFrame { Move = Vector2.left },
+                    () => route.Position.x <= 21.9f, 9f);
+                WalkUntil(map, new RpgMapInputFrame { Move = Vector2.up },
+                    () => route.StopHere == ST06WhiteReedStageVisit.StageStop, 2.5f);
+                Assert.That(hud.InvestigateButton.isActiveAndEnabled, Is.True,
+                    "The real stage trigger offers Tao Ji's homecoming.");
+                hud.LayoutForViewportAspect(16f / 9f);
+                hud.WorldCamera.Render();
+                RpgFrameCapture.CaptureOverlayCanvasAt(hud.Canvas, "campaign-st06-stage-zh", 960, 540);
+
+                map.ProcessInputFrame(new RpgMapInputFrame { InteractPressed = true }, 0.016f);
+                var card = visit.ActiveCard;
+                Assert.That(card, Is.Not.Null);
+                Assert.That(card.BodyKey, Is.EqualTo(ST06WhiteReedStageVisit.WellBodyKey));
+                Assert.That(entry.ActiveMode, Is.EqualTo(ReturnCampaignEntryMode.RegionalStory));
+                Assert.That(RpgInputAdapter.IsUiContextActive, Is.True);
+                hud.LayoutCaseForViewportAspect(card, 16f / 9f);
+                hud.WorldCamera.Render();
+                RpgFrameCapture.CaptureOverlayCanvasAt(card.Canvas, "campaign-st06-well-zh", 960, 540);
+                hud.LayoutCaseForViewportAspect(card, 320f / 800f);
+                hud.WorldCamera.Render();
+                RpgFrameCapture.CaptureOverlayCanvasAt(card.Canvas, "campaign-st06-well-320x800-zh", 320, 800);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                hud.LayoutCaseForViewportAspect(card, 16f / 9f);
+                hud.WorldCamera.Render();
+                RpgFrameCapture.CaptureOverlayCanvasAt(card.Canvas, "campaign-st06-well-en", 960, 540);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+
+                card.Choice(0).onClick.Invoke(); // go with her
+                yield return null;
+                var view = visit.ActiveView;
+                Assert.That(view, Is.Not.Null, "Going with her opens the ST-06 story on the road.");
+                Assert.That(visit.ActiveCard, Is.Null);
+                Assert.That(entry.ActiveMode, Is.EqualTo(ReturnCampaignEntryMode.RegionalStory));
+                var storyCanvas = view.Panel.GetComponentInParent<Canvas>();
+                hud.LayoutCaseForViewportAspect(view, 16f / 9f);
+                hud.WorldCamera.Render();
+                RpgFrameCapture.CaptureOverlayCanvasAt(storyCanvas, "campaign-st06-chair-zh", 960, 540);
+
+                view.Pager.FinishAll();
+                view.TeachJointButton.onClick.Invoke();
+                view.Pager.FinishAll();
+                view.HoldWelcomeDinnerButton.onClick.Invoke();
+                Assert.That(writes, Is.Empty, "Nothing is saved before the goodbye.");
+                view.Pager.FinishAll();
+                view.SettleButton.onClick.Invoke();
+                yield return null;
+
+                Assert.That(view.IsDisposed, Is.True);
+                Assert.That(ST06TaoJiHomecomingFacts.TryRead(Read, out ST06HomecomingRecord? saved) && saved.HasValue, Is.True);
+                Assert.That(saved.Value.ChairResolution, Is.EqualTo(ST06ChairResolution.TeachJointTogether));
+                Assert.That(saved.Value.WelcomeDinnerHeld, Is.True);
+                Assert.That(writes.All(key => key.StartsWith("rpg.story.st06.")), Is.True,
+                    "Only ST-06 facts: " + string.Join(", ", writes));
+
+                var ending = visit.ActiveCard;
+                Assert.That(ending, Is.Not.Null, "The homecoming ends by the stage.");
+                Assert.That(ending.BodyKey, Is.EqualTo(ST06WhiteReedStageVisit.EndingBodyKey));
+                hud.LayoutCaseForViewportAspect(ending, 16f / 9f);
+                hud.WorldCamera.Render();
+                RpgFrameCapture.CaptureOverlayCanvasAt(ending.Canvas, "campaign-st06-ending-zh", 960, 540);
+                ending.Choice(0).onClick.Invoke();
+                map.ProcessInputFrame(new RpgMapInputFrame(), 0.016f);
+                Assert.That(entry.ActiveMode, Is.EqualTo(ReturnCampaignEntryMode.CampaignMap));
+                Assert.That(RpgInputAdapter.IsWorldMapContextActive, Is.True);
+
+                // She has gone home: the stage lists no entry (CAMPAIGN_MAP.md).
+                Assert.That(route.StopHere, Is.EqualTo(ST06WhiteReedStageVisit.StageStop));
+                Assert.That(visit.Offered || visit.TaoJiByTheStage, Is.False);
+                Assert.That(hud.InvestigateButton.gameObject.activeSelf, Is.False);
+
+                writes.Clear();
+                hud.ReturnButton.onClick.Invoke();
+                Assert.That(writes, Is.EquivalentTo(new[] { "rpg.story.map.white-reed.footing" }));
+                Assert.That(entry.ActiveMode, Is.EqualTo(ReturnCampaignEntryMode.StoryLedger));
+                Assert.That(entry.ActiveHomecoming, Is.Null);
+            }
+            finally
+            {
+                run.Scene?.Dispose();
+                Object.Destroy(root);
+                RpgUiLocalization.SetLanguage(language);
+            }
+        }
+
         private static void WalkUntil(RpgMapPlayModeController map, RpgMapInputFrame frame,
             System.Func<bool> done, float maxSeconds, float dt = 1f / 30f)
         {

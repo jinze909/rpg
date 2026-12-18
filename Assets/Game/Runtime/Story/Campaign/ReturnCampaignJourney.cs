@@ -23,6 +23,8 @@ namespace Rpg.Runtime
         internal RpgMapPlayModeController Map { get; private set; }
         /// <summary>RC-05 on the hill path and the salt landing (this departure).</summary>
         internal RC05MountainRoadVisit MountainRoad { get; private set; }
+        /// <summary>ST-06: Tao Ji at the stage where Qiaoxi's well was (this departure).</summary>
+        internal ST06WhiteReedStageVisit Homecoming { get; private set; }
         internal M08FirstWorldNoticeView Notice => notice?.ActiveView;
 
         internal ReturnCampaignJourney(Transform parent, Func<string, int> read,
@@ -60,7 +62,8 @@ namespace Rpg.Runtime
                     view != ledger.ActiveView || !view.DepartureButton.isActiveAndEnabled) return;
                 arrival = sequence;
                 view.Suspend(true);
-                EventSystem.current?.SetSelectedGameObject(null);
+                if (EventSystem.current != null)
+                    EventSystem.current.SetSelectedGameObject(null);
                 if (stage == ReturnMidgameStage.M08FirstWorldNotice)
                 {
                     RestUntilDawn();
@@ -83,6 +86,12 @@ namespace Rpg.Runtime
                 // The troupe played its one night between M02 and M03
                 // (ReturnWhiteReedDetour); by now it has moved on.
                 Map.CampaignRoute.ClearTroupe();
+                // ST-06: the empty stage stands on Qiaoxi's filled-in well,
+                // and Tao Ji, home from Red Salt, stands in front of it.
+                Homecoming = new ST06WhiteReedStageVisit(parent, read, write,
+                    () => Map != null && Map.CampaignRoute == route && OnTheRoadThisArrival(),
+                    () => route.StopHere);
+                Homecoming.Bind(route);
             }
             catch
             {
@@ -163,6 +172,8 @@ namespace Rpg.Runtime
             Map = null;
             MountainRoad?.Dispose();
             MountainRoad = null;
+            Homecoming?.Dispose();
+            Homecoming = null;
             if (current == null) return;
             cases.CloseActiveCase();
             regional.CloseActiveStory();

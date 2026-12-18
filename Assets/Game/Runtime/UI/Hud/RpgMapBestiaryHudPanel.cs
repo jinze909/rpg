@@ -794,6 +794,14 @@ namespace Rpg.Runtime
 
         private void ClearRows()
         {
+            foreach (Button button in _studyButtons.Values)
+            {
+                if (button != null)
+                {
+                    button.onClick.RemoveAllListeners();
+                }
+            }
+
             _studyButtons.Clear();
             _studyButtonBindings.Clear();
             _dossierRowBindings.Clear();
@@ -821,6 +829,21 @@ namespace Rpg.Runtime
             _disposed = true;
             _visible = false;
             ClearRows();
+            if (_filterButton != null)
+            {
+                _filterButton.onClick.RemoveAllListeners();
+            }
+
+            if (_tierButton != null)
+            {
+                _tierButton.onClick.RemoveAllListeners();
+            }
+
+            if (_closeButton != null)
+            {
+                _closeButton.onClick.RemoveAllListeners();
+            }
+
             RpgPresentationMath.DestroySafe(_rootObject);
         }
 

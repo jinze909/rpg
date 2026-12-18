@@ -760,6 +760,14 @@ namespace Rpg.Runtime
 
         private void ClearRows()
         {
+            foreach (Button button in _warpButtons.Values)
+            {
+                if (button != null)
+                {
+                    button.onClick.RemoveAllListeners();
+                }
+            }
+
             _warpButtons.Clear();
             _actionCaptionKeys.Clear();
             _rowBindings.Clear();
@@ -788,6 +796,11 @@ namespace Rpg.Runtime
             _disposed = true;
             _visible = false;
             ClearRows();
+            if (_closeButton != null)
+            {
+                _closeButton.onClick.RemoveAllListeners();
+            }
+
             RpgPresentationMath.DestroySafe(_rootObject);
         }
 

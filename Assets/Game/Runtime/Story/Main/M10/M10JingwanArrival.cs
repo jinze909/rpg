@@ -331,7 +331,8 @@ namespace Rpg.Runtime
             if (disposed || phase != M10JingwanPhase.FerryCard)
                 return;
             CloseCard();
-            EventSystem.current?.SetSelectedGameObject(null);
+            if (EventSystem.current != null)
+                EventSystem.current.SetSelectedGameObject(null);
             phase = M10JingwanPhase.Crossing;
             var crossing = new RpgStoryChoiceCardView(parent, CrossingHeadingKey, CrossingBodyKey, (LandKey, Land));
             card = crossing;
@@ -387,7 +388,8 @@ namespace Rpg.Runtime
                 return;
             CloseCard();
             ReleaseTown();
-            EventSystem.current?.SetSelectedGameObject(null);
+            if (EventSystem.current != null)
+                EventSystem.current.SetSelectedGameObject(null);
             try
             {
                 quayRoot = new GameObject("M10 Jingwan quay");

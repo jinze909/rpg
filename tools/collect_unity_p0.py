@@ -103,6 +103,12 @@ CAMPAIGN_MAP_FRAMES = tuple(
     ("campaign-rc05-mill-en.png", 960, 540),
     ("campaign-rc05-standoff-zh.png", 960, 540),
     ("campaign-rc05-ending-zh.png", 960, 540),
+    ("campaign-st06-stage-zh.png", 960, 540),
+    ("campaign-st06-well-zh.png", 960, 540),
+    ("campaign-st06-well-320x800-zh.png", 320, 800),
+    ("campaign-st06-well-en.png", 960, 540),
+    ("campaign-st06-chair-zh.png", 960, 540),
+    ("campaign-st06-ending-zh.png", 960, 540),
     ("campaign-st01-backstage-door-zh.png", 960, 540),
     ("campaign-st01-backstage-door-en.png", 960, 540),
     ("campaign-st01-drafts-zh.png", 960, 540),
@@ -311,6 +317,8 @@ ADDITIONAL_UNITY_TESTS = {
             "Rpg.Tests.Editor.CampaignMapTests.WhiteReedHillPathPlaysTheThirdSquadAndWritesOnlyItsResolution",
         "WhiteReedHillPathFightsForTheSaltAndReturnsToTheTalks":
             "Rpg.Tests.Editor.CampaignMapTests.WhiteReedHillPathFightsForTheSaltAndReturnsToTheTalks",
+        "WhiteReedStageTakesTaoJiHomeAndWritesOnlyHerFacts":
+            "Rpg.Tests.Editor.CampaignMapTests.WhiteReedStageTakesTaoJiHomeAndWritesOnlyHerFacts",
     },
     "Assets/Game/Tests/Editor/M10JingwanArrivalTests.cs": {
         "LinchaoFerryToTheJingwanAssemblyCapturesGameView":

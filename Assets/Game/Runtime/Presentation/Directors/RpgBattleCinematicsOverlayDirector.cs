@@ -157,11 +157,7 @@ namespace Rpg.Runtime
             _canvas.sortingOrder = OverlaySortingOrder;
             _canvas.overrideSorting = true;
 
-            var scaler = _canvasRoot.GetComponent<CanvasScaler>();
-            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            scaler.referenceResolution = new Vector2(1920f, 1080f);
-            scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.MatchWidthOrHeight;
-            scaler.matchWidthOrHeight = 0.5f;
+            RpgUiTheme.FitReferenceArea(_canvasRoot.GetComponent<CanvasScaler>(), new Vector2(1920f, 1080f));
 
             Color barColor = new Color(0.03f, 0.04f, 0.08f, 0.92f);
             Color brassTrim = new Color(0.80f, 0.64f, 0.36f, 0.88f);

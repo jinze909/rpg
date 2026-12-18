@@ -267,6 +267,11 @@ namespace Rpg.Runtime
 
             _disposed = true;
             RpgUiLocalization.Changed -= HandleLanguageChanged;
+            if (_scanButton != null)
+            {
+                _scanButton.onClick.RemoveAllListeners();
+            }
+
             _lastPings.Clear();
             RpgPresentationMath.DestroySafe(_rootObject);
         }

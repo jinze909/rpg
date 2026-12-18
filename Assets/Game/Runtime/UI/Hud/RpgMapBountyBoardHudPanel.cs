@@ -705,6 +705,26 @@ namespace Rpg.Runtime
             _disposed = true;
             _visible = false;
             ClearRows();
+            if (_activeMapTabButton != null)
+            {
+                _activeMapTabButton.onClick.RemoveAllListeners();
+            }
+
+            if (_allRegionsTabButton != null)
+            {
+                _allRegionsTabButton.onClick.RemoveAllListeners();
+            }
+
+            if (_claimButton != null)
+            {
+                _claimButton.onClick.RemoveAllListeners();
+            }
+
+            if (_closeButton != null)
+            {
+                _closeButton.onClick.RemoveAllListeners();
+            }
+
             RpgPresentationMath.DestroySafe(_rootObject);
         }
 

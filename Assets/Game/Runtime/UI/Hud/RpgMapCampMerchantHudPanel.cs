@@ -674,6 +674,19 @@ namespace Rpg.Runtime
 
         private void ClearRows()
         {
+            foreach (Button button in _buyButtons.Values)
+            {
+                if (button != null)
+                {
+                    button.onClick.RemoveAllListeners();
+                }
+            }
+
+            if (_claimBountiesButton != null)
+            {
+                _claimBountiesButton.onClick.RemoveAllListeners();
+            }
+
             _buyButtons.Clear();
             _supplyActionCaptionKeys.Clear();
             _rowBindings.Clear();
@@ -702,6 +715,16 @@ namespace Rpg.Runtime
             RpgUiLocalization.Changed -= LocalizeActions;
             _visible = false;
             ClearRows();
+            if (_suppliesTabButton != null)
+            {
+                _suppliesTabButton.onClick.RemoveAllListeners();
+            }
+
+            if (_bountiesTabButton != null)
+            {
+                _bountiesTabButton.onClick.RemoveAllListeners();
+            }
+
             RpgPresentationMath.DestroySafe(_rootObject);
         }
 

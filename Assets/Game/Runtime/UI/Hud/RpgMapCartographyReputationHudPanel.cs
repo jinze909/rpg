@@ -41,6 +41,7 @@ namespace Rpg.Runtime
         private readonly Font _font;
         private readonly Dictionary<RpgWorldMapId, Button> _regionTabButtons =
             new Dictionary<RpgWorldMapId, Button>();
+        private Button _highestStandingButton;
         private readonly List<RectTransform> _tabRects = new List<RectTransform>();
         private readonly List<Text> _tabLabels = new List<Text>();
         private readonly List<GameObject> _spawnedRows = new List<GameObject>();
@@ -496,6 +497,20 @@ namespace Rpg.Runtime
             _disposed = true;
             _visible = false;
             ClearRows();
+            foreach (KeyValuePair<RpgWorldMapId, Button> kv in _regionTabButtons)
+            {
+                if (kv.Value != null)
+                {
+                    kv.Value.onClick.RemoveAllListeners();
+                }
+            }
+
+            if (_highestStandingButton != null)
+            {
+                _highestStandingButton.onClick.RemoveAllListeners();
+                _highestStandingButton = null;
+            }
+
             _regionTabButtons.Clear();
             _tabRects.Clear();
             _tabLabels.Clear();
@@ -560,6 +575,7 @@ namespace Rpg.Runtime
             highestRect.offsetMax = Vector2.zero;
             highestGo.GetComponent<Image>().color = new Color(0.26f, 0.23f, 0.14f, 0.96f);
             var highestButton = highestGo.GetComponent<Button>();
+            _highestStandingButton = highestButton;
             highestButton.onClick.AddListener(() =>
             {
                 if (CanSelectRegion(highestButton))

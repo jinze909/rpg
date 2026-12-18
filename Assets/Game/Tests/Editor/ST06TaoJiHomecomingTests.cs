@@ -13,7 +13,7 @@ namespace Rpg.Tests.Editor
             return key => values.TryGetValue(key, out int value) ? value : 0;
         }
 
-        private static void SeedM07(
+        internal static void SeedM07(
             Dictionary<string, int> values,
             bool taoJiRescued,
             bool recordReturnVoyage = true,
