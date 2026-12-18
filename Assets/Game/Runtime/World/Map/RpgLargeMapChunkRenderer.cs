@@ -80,6 +80,16 @@ namespace Rpg.Runtime
         private bool drewRealArtSlice;
         public bool IsDisposed => disposed || rootObject == null;
 
+        private static Sprite[] ResolveDefaultTileSlices(Sprite[] tileSlices, bool useHarborPalette)
+        {
+            if (tileSlices != null)
+                return tileSlices;
+            RpgPixelArtManifest manifest = RpgPixelArtManifest.LoadDefault();
+            if (manifest == null)
+                return null;
+            return useHarborPalette ? manifest.HarborTiles : manifest.EchoWellTiles;
+        }
+
         public static RpgLargeMapChunkRenderer BuildForEchoWell(Transform parent,
             EchoWellLargeMapLayout layout, Sprite[] tileSlices = null,
             bool useSkin = true)
@@ -87,7 +97,7 @@ namespace Rpg.Runtime
             if (parent == null) throw new ArgumentNullException(nameof(parent));
             if (layout == null) throw new ArgumentNullException(nameof(layout));
 
-            Sprite[] resolvedSlices = tileSlices ?? RpgPixelArtManifest.LoadDefault()?.EchoWellTiles;
+            Sprite[] resolvedSlices = ResolveDefaultTileSlices(tileSlices, useHarborPalette: false);
             return new RpgLargeMapChunkRenderer(parent, "EchoWell large map chunks",
                 layout.Width, layout.Height,
                 (x, y) => (int)layout.Tiles[x, y],
@@ -107,7 +117,7 @@ namespace Rpg.Runtime
             if (parent == null) throw new ArgumentNullException(nameof(parent));
             if (layout == null) throw new ArgumentNullException(nameof(layout));
 
-            Sprite[] resolvedSlices = tileSlices ?? RpgPixelArtManifest.LoadDefault()?.HarborTiles;
+            Sprite[] resolvedSlices = ResolveDefaultTileSlices(tileSlices, useHarborPalette: true);
             return new RpgLargeMapChunkRenderer(parent, "Red Salt Harbor large map chunks",
                 layout.Width, layout.Height,
                 (x, y) => (int)layout.Tiles[x, y],
@@ -132,7 +142,7 @@ namespace Rpg.Runtime
             if (parent == null) throw new ArgumentNullException(nameof(parent));
             if (layout == null) throw new ArgumentNullException(nameof(layout));
 
-            Sprite[] resolvedSlices = tileSlices ?? RpgPixelArtManifest.LoadDefault()?.EchoWellTiles;
+            Sprite[] resolvedSlices = ResolveDefaultTileSlices(tileSlices, useHarborPalette: false);
             return new RpgLargeMapChunkRenderer(parent, "M06 Red Salt Mine Camp chunks",
                 layout.Width, layout.Height,
                 (x, y) => (int)layout.Tiles[x, y],
@@ -171,9 +181,7 @@ namespace Rpg.Runtime
                 streamingRadiusChunks > MaxUsefulStreamingRadius(mapWidth, mapHeight))
                 throw new ArgumentOutOfRangeException(nameof(streamingRadiusChunks));
 
-            RpgPixelArtManifest manifest = tileSlices == null ? RpgPixelArtManifest.LoadDefault() : null;
-            Sprite[] resolvedSlices = tileSlices ??
-                (useHarborPalette ? manifest?.HarborTiles : manifest?.EchoWellTiles);
+            Sprite[] resolvedSlices = ResolveDefaultTileSlices(tileSlices, useHarborPalette);
             Func<int, Color32> palette = useHarborPalette
                 ? (Func<int, Color32>)HarborFallbackColor
                 : EchoWellFallbackColor;
