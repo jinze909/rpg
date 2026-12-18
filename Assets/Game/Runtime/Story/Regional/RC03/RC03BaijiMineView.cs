@@ -10,7 +10,7 @@ namespace Rpg.Runtime
     /// / Lan Ruo consent checks, and the three-way charter decision with
     /// retry-safe Makinom persistence and ZH/EN localization.
     /// </summary>
-    public sealed class RC03BaijiMineView : IDisposable
+    public sealed class RC03BaijiMineView : IDisposable, IRpgCampaignStopView
     {
         private readonly GameObject canvasObject;
         private readonly RectTransform panel;

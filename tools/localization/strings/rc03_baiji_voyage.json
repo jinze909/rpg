@@ -1,0 +1,78 @@
+{
+  "walk.m09.baiji_boat.arrive": {
+    "en": "A short-haul boat for Baiji Island. Press {0} / Pad A to go down to it.",
+    "zh": "去白矶岛的短程船。按 {0}／手柄 A 下去看看。"
+  },
+  "rc03.baiji.boat.heading": {
+    "en": "To Baiji Island",
+    "zh": "去白矶岛"
+  },
+  "rc03.baiji.boat.body": {
+    "en": "A short-haul boat for the Red Salt islands is tied up below the steps; it leaves today.\nIn your roster, the Baiji mine page is still blank: twenty-seven people, verified, still in the camp.",
+    "zh": "台阶下靠着一条去赤盐群岛的短程船，今天就走。\n你的名册上，白矶矿那一页还空着：二十七人，已核验，仍在营区。"
+  },
+  "rc03.baiji.boat.board": {
+    "en": "Board for Baiji Island",
+    "zh": "上船，去白矶岛"
+  },
+  "rc03.baiji.boat.not_yet": {
+    "en": "Not yet, I have business here",
+    "zh": "还有事要办"
+  },
+  "rc03.baiji.crossing.heading": {
+    "en": "South to Red Salt",
+    "zh": "南下赤盐"
+  },
+  "rc03.baiji.crossing.body": {
+    "en": "The boat runs south most of the day. The water turns from grey-green to a pale, chalky blue.\nAhead is Baiji Island.",
+    "zh": "短程船往南走了大半天，海水从灰绿变成发白的浅蓝。\n前面就是白矶岛。"
+  },
+  "rc03.baiji.crossing.land": {
+    "en": "Come alongside",
+    "zh": "靠岸"
+  },
+  "rc03.baiji.place.pier": {
+    "en": "Baiji Pier",
+    "zh": "白矶码头"
+  },
+  "rc03.baiji.place.island": {
+    "en": "Baiji Island",
+    "zh": "白矶岛"
+  },
+  "rc03.baiji.goal.board": {
+    "en": "Go to the rota board at the head of the pier.",
+    "zh": "去码头边的轮班板。"
+  },
+  "rc03.baiji.goal.home": {
+    "en": "Take the boat back to Linchao.",
+    "zh": "坐船回临潮。"
+  },
+  "rc03.baiji.stop.board": {
+    "en": "The rota board",
+    "zh": "轮班板"
+  },
+  "rc03.baiji.return": {
+    "en": "Boat Back to Linchao",
+    "zh": "坐船回临潮"
+  },
+  "rc03.baiji.return.prompt": {
+    "en": "Boat Back to Linchao  {0} / A",
+    "zh": "坐船回临潮  {0} / A"
+  },
+  "rc03.baiji.ending.amend": {
+    "en": "The mutual aid society meets. Chairman Luo stands at the front and turns the rota book to its last page. More hands go up than you expected.\nThe charter is changed: anyone who wants to leave may go once they have taught a successor.\nLan Ruo presses her thumbprint on the new copy. Luo moves her name to another column without a word and goes to oil Pump Two.\nIn your roster, the Baiji mine page has one more line, in Luo's hand.",
+    "zh": "互助会开会。罗会长站在最前面，把轮班册翻到最后一页。举手的人比你想的多。\n会章改了：愿走者，教会了接班人，就可以走。\n蓝箬在修订本上按了手印。罗会长把她的名字划到了另一栏，什么也没说，转身去给二号泵加油。\n你的名册上，白矶矿那一页多了一行字，是罗会长的笔迹。"
+  },
+  "rc03.baiji.ending.slip_out": {
+    "en": "That night Lan Ruo leaves Baiji on a short-haul boat, only as far as the outer-harbor transfer point.\nTwo days later Pump Two breaks down. Half the island is without water for two days, and the whole island goes on rations. You come back to help with the repair. Chairman Luo no longer looks you in the eye.\nIn your roster, the Baiji mine page has one more line, in Luo's hand.",
+    "zh": "当夜，蓝箬搭短程船离开白矶岛，只到外港的中转点。\n两天后，二号泵坏了。半个岛停水两天，全岛百十口人都得限水。你回岛帮着抢修，罗会长没有再正眼看你。\n你的名册上，白矶矿那一页多了一行字，是罗会长的笔迹。"
+  },
+  "rc03.baiji.ending.stay_year": {
+    "en": "Lan Ruo stays. The pump has someone to mind it, and the search for her father is in your hands.\nShe crouches by the pump stand, working at the nut that never stays tight, and does not look round.\nIn your roster, the Baiji mine page has one more line, in Luo's hand.",
+    "zh": "蓝箬留了下来。泵有人管，找她父亲的线索在你手里。\n她蹲在泵台边，拧那颗总也拧不紧的螺母，没有回头。\n你的名册上，白矶矿那一页多了一行字，是罗会长的笔迹。"
+  },
+  "rc03.baiji.ending.close": {
+    "en": "Go On",
+    "zh": "继续"
+  }
+}

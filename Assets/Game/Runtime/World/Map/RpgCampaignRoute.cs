@@ -220,10 +220,13 @@ namespace Rpg.Runtime
         /// <summary>
         /// Shows a story card over the frozen road as a stop would (e.g. one
         /// that Return opens); the walk resumes once the card is closed.
+        /// A panel that has just closed can hand straight on to the next one
+        /// (e.g. a case's decision to its ending) without a frame of walking.
         /// </summary>
         internal bool PresentCase(IRpgCampaignStopView view)
         {
-            if (investigation != null || view == null || view.IsDisposed) return false;
+            if ((investigation != null && !investigation.IsDisposed) || view == null || view.IsDisposed)
+                return false;
             investigation = view;
             Hud.PresentCase(view);
             return true;
