@@ -204,7 +204,7 @@ namespace Rpg.Runtime
             Image actor = evacuee.GetComponent<Image>();
             actor.color = Color.white;
             actor.sprite = evacueesRescued == 1
-                ? art?.WhitewaterRescuerReady : art?.WhitewaterYoungShieldBearer;
+                ? (art != null ? art.WhitewaterRescuerReady : null) : (art != null ? art.WhitewaterYoungShieldBearer : null);
             evacuee.anchoredPosition = evacueesRescued == 1
                 ? new Vector2(-72f, 12f) : new Vector2(-15f, 12f);
             evacueeEscortStatus.gameObject.SetActive(false);
