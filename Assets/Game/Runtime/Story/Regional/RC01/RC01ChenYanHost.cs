@@ -35,7 +35,8 @@ namespace Rpg.Runtime
             Func<string, int> getInt,
             Action<string, int> setInt)
         {
-            this.parent = parent ?? throw new ArgumentNullException(nameof(parent));
+            if (parent == null) throw new ArgumentNullException(nameof(parent));
+            this.parent = parent;
             this.atWhiteReedFerry = atWhiteReedFerry ??
                 throw new ArgumentNullException(nameof(atWhiteReedFerry));
             this.getInt = getInt ?? throw new ArgumentNullException(nameof(getInt));
