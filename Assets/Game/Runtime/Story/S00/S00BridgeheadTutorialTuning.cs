@@ -101,6 +101,12 @@ namespace Rpg.Runtime
 
         private static S00BridgeheadTutorialTuning cached;
 
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStaticState()
+        {
+            cached = null;
+        }
+
         /// <summary>Loads the shipped asset from Resources; throws when it is missing or invalid.</summary>
         public static S00BridgeheadTutorialTuning Load()
         {
