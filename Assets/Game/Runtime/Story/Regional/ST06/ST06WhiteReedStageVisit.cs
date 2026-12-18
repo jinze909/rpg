@@ -55,7 +55,8 @@ namespace Rpg.Runtime
         public ST06WhiteReedStageVisit(Transform parent, Func<string, int> getInt,
             Action<string, int> setInt, Func<bool> live, Func<string> stopHere)
         {
-            this.parent = parent ?? throw new ArgumentNullException(nameof(parent));
+            if (parent == null) throw new ArgumentNullException(nameof(parent));
+            this.parent = parent;
             this.getInt = getInt ?? throw new ArgumentNullException(nameof(getInt));
             if (setInt == null) throw new ArgumentNullException(nameof(setInt));
             this.live = live ?? throw new ArgumentNullException(nameof(live));
@@ -91,7 +92,8 @@ namespace Rpg.Runtime
             if (route == null) throw new ArgumentNullException(nameof(route));
             present = view => route.Hud.PresentCase(view);
             route.BindStop(StageStop, StopLabelKey, () => Offered, () => Open(StageStop));
-            route.AddFigure("Tao Ji", RpgPixelArtManifest.LoadDefault()?.HarborRepairer,
+            RpgPixelArtManifest art = RpgPixelArtManifest.LoadDefault();
+            route.AddFigure("Tao Ji", art != null ? art.HarborRepairer : null,
                 TaoJiSpot, Vector2Int.right, 6, () => TaoJiByTheStage);
         }
 
