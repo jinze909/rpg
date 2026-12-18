@@ -182,6 +182,14 @@ class RedLines(Repo):
         self.asset("Assets/Game/Tests/Editor/T.cs", "[TestCase(1)] public void T(int a) {}", guid=GUID_B)
         self.assertEqual(len(check.check_code_red_lines()), 2)
 
+    def test_unity_object_null_coalescing_throw(self):
+        self.asset("Assets/Game/Runtime/Bad.cs", "class B { Transform p; B(Transform parent) { p = parent ?? throw new System.ArgumentNullException(); } }")
+        self.asset("Assets/Game/Runtime/Good.cs", "class G { Transform p; G(Transform parent) { if (parent == null) throw new System.ArgumentNullException(); p = parent; } }", guid=GUID_B)
+        self.assertEqual(
+            check.check_code_red_lines(),
+            ["code: Assets/Game/Runtime/Bad.cs uses `parent ?? throw` on a Unity Object; use `if (parent == null) throw`"],
+        )
+
     def test_meta_newline(self):
         self.write("Assets/Game/A.cs.meta", "fileFormatVersion: 2\nguid: " + GUID_A)
         self.assertEqual(len(check.check_meta_newline()), 1)
