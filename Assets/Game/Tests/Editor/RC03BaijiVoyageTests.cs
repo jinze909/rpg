@@ -178,13 +178,14 @@ namespace Rpg.Tests.Editor
                 hud.WorldCamera.Render();
                 RpgFrameCapture.CaptureOverlayCanvasAt(caseCanvas, "rc03-baiji-rota-board-zh-960x540", 960, 540);
 
-                view.CanteenVisitButton.onClick.Invoke();
-                view.PumpRoomVisitButton.onClick.Invoke();
-                view.CharterTalksButton.onClick.Invoke();
-                view.VerifyDiagramButton.onClick.Invoke();
-                view.SecureTrainingButton.onClick.Invoke();
-                Assert.That(view.AmendCharterButton.interactable, Is.True);
-                view.AmendCharterButton.onClick.Invoke();
+                // Each visit and step is read to its last page before the
+                // next choice can be pressed, as a player would.
+                yield return ClickWhenReady(host, view.Pager, () => view.CanteenVisitButton);
+                yield return ClickWhenReady(host, view.Pager, () => view.PumpRoomVisitButton);
+                yield return ClickWhenReady(host, view.Pager, () => view.CharterTalksButton);
+                yield return ClickWhenReady(host, view.Pager, () => view.VerifyDiagramButton);
+                yield return ClickWhenReady(host, view.Pager, () => view.SecureTrainingButton);
+                yield return ClickWhenReady(host, view.Pager, () => view.AmendCharterButton);
                 yield return Frames(host, 2);
 
                 Assert.That(voyage.IsSettled, Is.True);
@@ -246,6 +247,36 @@ namespace Rpg.Tests.Editor
                 if (host != null && !host.IsDisposed)
                     host.Tick(Time.unscaledDeltaTime);
             }
+        }
+
+        // Read the pager to its last page, wait for the held choice to fade
+        // in, then press it: the clicks a player makes, without timing guesses.
+        private static IEnumerator ClickWhenReady(M06MineCampSceneHost host, RpgDialoguePager pager,
+            Func<UnityEngine.UI.Button> button)
+        {
+            float deadline = Time.realtimeSinceStartup + 5f;
+            while (Time.realtimeSinceStartup < deadline)
+            {
+                UnityEngine.UI.Button target = button();
+                if (pager != null)
+                {
+                    pager.RevealPage();
+                    if (pager.HasMorePages)
+                    {
+                        pager.NextButton.onClick.Invoke();
+                        yield return Frames(host, 1);
+                        continue;
+                    }
+                }
+                if (target != null && target.IsActive() && target.IsInteractable())
+                    break;
+                yield return Frames(host, 1);
+            }
+            UnityEngine.UI.Button ready = button();
+            Assert.That(ready != null && ready.IsActive() && ready.IsInteractable(), Is.True,
+                "The choice " + (ready != null ? ready.name : "(none)") + " never became pressable.");
+            ready.onClick.Invoke();
+            yield return Frames(host, 1);
         }
 
         // Walk the island's real tiles toward a point: up the pier (x 9.5)
