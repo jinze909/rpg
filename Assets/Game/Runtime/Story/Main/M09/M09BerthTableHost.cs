@@ -48,7 +48,8 @@ namespace Rpg.Runtime
             Action<string, int> setInt,
             Func<bool> shipwrightFeePaidInWorld = null)
         {
-            this.parent = parent ?? throw new ArgumentNullException(nameof(parent));
+            if (parent == null) throw new ArgumentNullException(nameof(parent));
+            this.parent = parent;
             this.atSecondBatchTable = atSecondBatchTable ??
                 throw new ArgumentNullException(nameof(atSecondBatchTable));
             this.shenLiPresent = shenLiPresent ??

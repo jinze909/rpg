@@ -106,7 +106,8 @@ namespace Rpg.Runtime
             Action<string, int> setInt,
             Func<bool> walkThroughPreparations = null)
         {
-            this.parent = parent ?? throw new ArgumentNullException(nameof(parent));
+            if (parent == null) throw new ArgumentNullException(nameof(parent));
+            this.parent = parent;
             // The scene's own walk through the six preparations at the chart
             // table, run when the player presses "check the six preparations".
             // It only produces scene evidence; the live read below decides.
