@@ -283,7 +283,7 @@
 - 院落（ST-05，2026-12-17，分支 `codex/pending/st05-jingwan-courtyard`）。原先 ST-05“两扇门的乔迁宴”的剧情面板、存档和测试都在，但玩家走不到。现在镜湾码头的房屋一排多了“十七号院”（(27,19)，接纳处窗口和点心铺之间），郁禾和程午站在门口（借用渡口向导和老兵立绘，`PLACEHOLDER`、`ART_REVIEW_REQUIRED`）。站上去先出一张院门卡（客人堵在门口、院里一声惊叫），可以“进院子”或“先不进去”；进去后同一个站点换成原有 `ST05TwoDoorsView`（经 `ReturnRegionalStoriesHubHost`），走完卡床、旧货市场、晚宴、程午的信。程午自己拿主意后，面板不再直接关掉，而是留在“他留下／我去”那段结尾，按“继续”回码头；之后再来院门只说一句现在的样子，程午接了外派就不再站在窗下。只写 ST-05 自己的事实；家务已定、程午还没决定就离开，再来时从信开始。做法：`ST05JingwanCourtyardVisit`（仿 `ST01JingwanTheaterVisit` 的站点面板），`ST05TwoDoorsHost` 加可选的完成回调，`ST05TwoDoorsView` 实现 `IRpgCampaignStopView`。
 - 院落的暂定处理（未入 BASELINE，见 SCENE_SCRIPT_ST05 暂定细节）。面板里每一步按钮就是玩家在院子里做的事，所以各项现场证明在站在院门时成立。退货的搬运费按选项文字由两人出；“试住合用一间”作为两人一起定的选项开放。商会大厅门口的提醒卡没有算上院落：会盟一开码头就散，ST-05 这一趟没办就错过，不写、不补。
 - 院落的证据。EditMode `ST05JingwanCourtyardVisitTests`（只在院门打开、“先不进去”不写、整段只写 ST-05 自己的事实后留在结尾、家务已存时从信重开、离开院门后不打开剧情）；PlayMode `M10JingwanArrivalTests.JingwanCourtyardHousewarmingCapturesGameView` 沿真实地块走到院门、走完整段并截图 `m10-st05-courtyard-gate-{zh,en}`、`m10-st05-stuck-bed-{zh,en}`（含 320×800）、`m10-st05-letter-zh`、`m10-st05-ending-{zh,en}`，已列入必需帧。Unity ORK P0 以同 SHA 结果为准。
-- 院落自动化证明不了。玩家会不会在码头上注意到这扇门；整段都在一个面板里（旧货市场也是），会不会觉得只是读；M15 纪念日郁禾带面包、程午寄地图的回响还没接（M15 没有读 ST-05 事实）。
+- 院落自动化证明不了。玩家会不会在码头上注意到这扇门；整段都在一个面板里（旧货市场也是），会不会觉得只是读；M15 纪念日的回响已接（2026-12-17，分支 `codex/pending/m15-st05-banquet-guests`）：靠岸时记两人到场，小宴先出“入座”卡（郁禾带面包；程午接外派时是他寄到的地图、留在本地时他本人递地图），再问沈砾；`M15BanquetGuestsTests` 覆盖，截图 `m15-banquet-guests-{portrait-zh,portrait-en,landscape-zh}`。
 
 ## RC02-JINGWAN-001 · RC-02 接纳处接到镜湾码头，几处偏离与未验证（2026-12-14）
 

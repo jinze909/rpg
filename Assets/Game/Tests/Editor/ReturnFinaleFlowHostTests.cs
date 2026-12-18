@@ -611,7 +611,7 @@ namespace Rpg.Tests.Editor
 
         // At 320 px the landing card's Chinese body used to wrap with "。"
         // at the start of a line.
-        private static void AssertNoClosingPunctuationStartsALine(UnityEngine.UI.Text text)
+        internal static void AssertNoClosingPunctuationStartsALine(UnityEngine.UI.Text text)
         {
             const string closing = "，。！？、；：）」』”’…";
             var generator = new TextGenerator();
@@ -1148,12 +1148,27 @@ namespace Rpg.Tests.Editor
             }
         }
 
-        private static void RecordM15KeptStele(Func<string, int> read, Action<string, int> write)
+        internal static void RecordM15KeptStele(Func<string, int> read, Action<string, int> write)
         {
             Assert.That(M15FinalRollCallFacts.TryRecord(new M15FinalRollCallRecord(
                 M15RollCallReader.Protagonist, M15FinalIdentityResponse.PublicTrueName,
                 M15PensionClosure.StoppedAndReconciled, M15SteleInscription.KeepOriginal,
                 0, true), read, write), Is.True);
+        }
+
+        // Through the saved M14 passage: the fleet is due home to Linchao.
+        internal static Dictionary<string, int> SeedThroughM14()
+        {
+            var facts = new Dictionary<string, int>();
+            SeedThroughM09(facts);
+            Func<string, int> read = Reader(facts);
+            Action<string, int> write = (key, value) => facts[key] = value;
+            WriteM03Camp(write, M03LuConfession.NotAsked, M03SecrecyAnswer.NotTriggered);
+            RecordM10AndM11(read, write, true);
+            RecordM12(read, write, true);
+            RecordM13RouteA(read, write);
+            RecordM14RouteA(read, write);
+            return facts;
         }
 
         private static Dictionary<string, int> SeedThroughM15()
