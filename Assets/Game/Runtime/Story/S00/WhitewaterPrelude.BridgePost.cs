@@ -173,7 +173,7 @@ namespace Rpg.Runtime
                     bool visibleMarch = Mathf.Round(x) < Mathf.Round(destinations[i]);
                     farBankThreats[i].sprite = visibleMarch &&
                         Mathf.FloorToInt(Time.unscaledTime / 0.16f) % 2 == 1
-                            ? art?.BridgeGuardAdvance : art?.BridgeGuardIdle;
+                            ? (art != null ? art.BridgeGuardAdvance : null) : (art != null ? art.BridgeGuardIdle : null);
                     approaching |= movingMotor;
                 }
                 if (!approaching && advancedAfterHold)
@@ -197,7 +197,7 @@ namespace Rpg.Runtime
             // A visible attempt, not a way to rewrite the established third
             // bell or silently award a battle victory.
             cable.color = new Color(0.96f, 0.86f, 0.62f);
-            RpgStoryArtResolver.ApplyPixelSprite(cable, art?.ClampCableTaut);
+            RpgStoryArtResolver.ApplyPixelSprite(cable, art != null ? art.ClampCableTaut : null);
             // Spend the coil the player visibly called for: move that SAME
             // scene object onto the clamp, not an invented second rope or
             // an automatically completed ORK defence action.
@@ -206,7 +206,7 @@ namespace Rpg.Runtime
             // A real held-cable interaction changes Shen Li's arm and
             // wrench silhouette at the existing 2x pixel scale. Do not
             // borrow the ORK combat animator or auto-advance the history.
-            RpgStoryArtResolver.ApplyPixelSprite(shenLiFigure, art?.ShenLiBraceCable);
+            RpgStoryArtResolver.ApplyPixelSprite(shenLiFigure, art != null ? art.ShenLiBraceCable : null);
             RpgInputAdapter.SetUiContext();
             SetNarrationCopy("s00.cable.held");
             instructions.text = Copy("s00.cable.prompt");
