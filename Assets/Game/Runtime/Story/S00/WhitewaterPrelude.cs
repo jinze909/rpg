@@ -332,8 +332,8 @@ namespace Rpg.Runtime
                 marker.localScale = new Vector3(Mathf.Sign(delta.x), 1f, 1f);
             Sprite pose = moving
                 ? (((int)(Time.unscaledTime * 6f) & 1) == 0
-                    ? art?.FerryGuideWalk1 : art?.FerryGuideWalk2)
-                : art?.FerryGuideIdle;
+                    ? (art != null ? art.FerryGuideWalk1 : null) : (art != null ? art.FerryGuideWalk2 : null))
+                : (art != null ? art.FerryGuideIdle : null);
             if (playerFigure.sprite != pose)
                 RpgStoryArtResolver.ApplyPixelSprite(playerFigure, pose);
             RefreshBridgeStationReachCue();
@@ -416,7 +416,7 @@ namespace Rpg.Runtime
                 // credit a repair. Each E / Pad A is an actual gameplay action.
                 clampKnocks++;
                 RpgStoryArtResolver.ApplyPixelSprite(shenLiFigure,
-                    clampKnocks == 1 ? art?.ShenLiBridgeWrench : art?.ShenLiTurnClamp);
+                    clampKnocks == 1 ? (art != null ? art.ShenLiBridgeWrench : null) : (art != null ? art.ShenLiTurnClamp : null));
                 if (clampKnocks == 1)
                 {
                     SetNarrationCopy("s00.clamp.first_knock");

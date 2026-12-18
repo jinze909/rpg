@@ -69,34 +69,34 @@ namespace Rpg.Runtime
                 HarborSprite(HarborTileKind.BridgePlank)).rectTransform;
             sinkingFarSpan = AddTiledArt(canvas.transform, "S00 sinking far span",
                 new Vector2(-180f, 12f), new Vector2(360f, 32f),
-                art?.SinkingFarBridge).rectTransform;
+                art != null ? art.SinkingFarBridge : null).rectTransform;
             sinkingFarSpan.gameObject.SetActive(false);
             bridgeCable = AddTiledArt(canvas.transform, "S00 main cable",
                 new Vector2(0f, 34f), new Vector2(690f, 4f),
-                art?.WhitewaterBraidedLine, 1f).rectTransform;
+                art != null ? art.WhitewaterBraidedLine : null, 1f).rectTransform;
             cable = AddArt(canvas.transform, "Loose cable clamp",
-                new Vector2(ClampX, 12f), art?.ClampCableLoose);
+                new Vector2(ClampX, 12f), art != null ? art.ClampCableLoose : null);
             shenLiFigure = AddArt(canvas.transform, "S00 Shen Li",
-                new Vector2(ClampX + 58f, 18f), art?.ShenLiBridgeIdle);
+                new Vector2(ClampX + 58f, 18f), art != null ? art.ShenLiBridgeIdle : null);
             stretcher = AddArt(canvas.transform, "S00 rescue stretcher",
-                new Vector2(-320f, 23f), art?.RescueStretcher).rectTransform;
+                new Vector2(-320f, 23f), art != null ? art.RescueStretcher : null).rectTransform;
 
             // The last boat and Han Qiao stay hidden until the rescue opens.
             lastBoat = AddArt(canvas.transform, "S00 last boat",
-                new Vector2(295f, 91f), art?.WhitewaterFerryDeck).rectTransform;
+                new Vector2(295f, 91f), art != null ? art.WhitewaterFerryDeck : null).rectTransform;
             hanQiao = AddArt(canvas.transform, "S00 Han Qiao in water",
-                new Vector2(-70f, 92f), art?.HanQiaoInWater).rectTransform;
+                new Vector2(-70f, 92f), art != null ? art.HanQiaoInWater : null).rectTransform;
             rescuePoint = AddArt(canvas.transform, "S00 rescue station",
                 new Vector2(ClampX, 12f), HarborSprite(HarborTileKind.MooringPost))
                 .rectTransform;
             rescuePoint.GetComponent<Image>().color = Brass;
             soldierRescueHelper = AddArt(canvas.transform, "S00 soldier rescue helper",
-                new Vector2(RescueStationX(2) - 38f, 12f), art?.WhitewaterRescuerReady)
+                new Vector2(RescueStationX(2) - 38f, 12f), art != null ? art.WhitewaterRescuerReady : null)
                 .rectTransform;
             soldierRescueHelper.gameObject.SetActive(false);
             shenLiRescueLine = AddTiledArt(canvas.transform, "S00 Shen Li thrown rescue line",
                 new Vector2(83f, 55f), new Vector2(315f, 4f),
-                art?.WhitewaterBraidedLine, 1f).rectTransform;
+                art != null ? art.WhitewaterBraidedLine : null, 1f).rectTransform;
             shenLiRescueLine.localRotation = Quaternion.Euler(0f, 0f, -13.6f);
             shenLiRescueLine.gameObject.SetActive(false);
             lastBoat.gameObject.SetActive(false);
@@ -109,7 +109,7 @@ namespace Rpg.Runtime
                 new Vector2(EvacueeSafeX, 12f), new Vector2(14f, 62f),
                 new Color(0.66f, 0.84f, 0.59f)).rectTransform;
             evacuee = AddArt(canvas.transform, "S00 last evacuee",
-                new Vector2(EvacueeStartX, 12f), art?.WhitewaterRetreatCook).rectTransform;
+                new Vector2(EvacueeStartX, 12f), art != null ? art.WhitewaterRetreatCook : null).rectTransform;
             evacueeEscortStatus = Label(evacuee, "", 12,
                 new Vector2(0f, 32f), new Vector2(82f, 20f), Ink);
             evacueeEscortStatus.gameObject.name = "S00 evacuee escort status";
@@ -119,7 +119,7 @@ namespace Rpg.Runtime
             evacuee.gameObject.SetActive(false);
 
             spareRope = AddArt(canvas.transform, "S00 spare rope at clamp",
-                SpareRopeDock, art?.SpareRescueRope).rectTransform;
+                SpareRopeDock, art != null ? art.SpareRescueRope : null).rectTransform;
             spareRope.gameObject.SetActive(false);
             bridgePost = AddArt(canvas.transform, "S00 bridge defence post",
                 new Vector2(BridgePostX, 12f), HarborSprite(HarborTileKind.MooringPost))
@@ -140,12 +140,12 @@ namespace Rpg.Runtime
             farBankLookout.GetComponent<Image>().color = Brass;
             farBankLookout.gameObject.SetActive(false);
             playerFigure = AddArt(canvas.transform, "S00 player",
-                new Vector2(walker.x, 12f), art?.FerryGuideIdle);
+                new Vector2(walker.x, 12f), art != null ? art.FerryGuideIdle : null);
             marker = playerFigure.rectTransform;
             for (int i = 0; i < farBankThreats.Length; i++)
             {
                 farBankThreats[i] = AddArt(canvas.transform, "S00 far-bank approaching figure " + i,
-                    new Vector2(-283f + i * 34f, 22f), art?.BridgeGuardIdle);
+                    new Vector2(-283f + i * 34f, 22f), art != null ? art.BridgeGuardIdle : null);
                 farBankThreats[i].gameObject.SetActive(false);
             }
 
@@ -690,7 +690,7 @@ namespace Rpg.Runtime
 
         private Sprite HarborSprite(HarborTileKind kind)
         {
-            Sprite[] tiles = art?.HarborTiles;
+            Sprite[] tiles = art != null ? art.HarborTiles : null;
             int index = (int)kind;
             return tiles != null && index < tiles.Length ? tiles[index] : null;
         }
