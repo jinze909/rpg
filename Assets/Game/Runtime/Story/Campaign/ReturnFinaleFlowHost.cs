@@ -106,7 +106,8 @@ namespace Rpg.Runtime
             Func<string, int> getInt,
             Action<string, int> setInt)
         {
-            this.uiParent = uiParent ?? throw new ArgumentNullException(nameof(uiParent));
+            if (uiParent == null) throw new ArgumentNullException(nameof(uiParent));
+            this.uiParent = uiParent;
             this.context = context ?? throw new ArgumentNullException(nameof(context));
             this.getInt = getInt ?? throw new ArgumentNullException(nameof(getInt));
             this.setInt = setInt ?? throw new ArgumentNullException(nameof(setInt));
