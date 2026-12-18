@@ -52,10 +52,10 @@ namespace Rpg.Runtime
             if (parent == null) throw new ArgumentNullException(nameof(parent));
 
             this.idleSprite = idleSprite;
-            this.walkSprite1 = walkSprite1 ?? idleSprite;
-            this.walkSprite2 = walkSprite2 ?? this.walkSprite1;
-            this.alertOrBraceSprite = alertOrBraceSprite ?? idleSprite;
-            this.hitSprite = hitSprite ?? this.alertOrBraceSprite;
+            this.walkSprite1 = walkSprite1 != null ? walkSprite1 : idleSprite;
+            this.walkSprite2 = walkSprite2 != null ? walkSprite2 : this.walkSprite1;
+            this.alertOrBraceSprite = alertOrBraceSprite != null ? alertOrBraceSprite : idleSprite;
+            this.hitSprite = hitSprite != null ? hitSprite : this.alertOrBraceSprite;
             this.baseSortingOrder = baseSortingOrder;
             this.sortByY = sortByY;
 
