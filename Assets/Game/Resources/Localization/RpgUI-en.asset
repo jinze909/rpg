@@ -11918,6 +11918,34 @@ MonoBehaviour:
     m_Localized: "Sail back to Linchao"
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955270314
+    m_Localized: "LUTING — LANTERN FESTIVAL EVE"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270315
+    m_Localized: "Luting holds its lantern festival tomorrow night. Two workshops there have each sent word asking you to buy up the same batch of lantern frames: Xie Zhi's boatyard and Wen Sheng's lacquer shop.\nGoing means staying in Luting through festival night. If you don't go, this year's festival passes without you."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270316
+    m_Localized: "Go to Luting"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270317
+    m_Localized: "Not This Year"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270318
+    m_Localized: "You brace the pole where the hull took the strain on trial day. The frame slides free of the lock and the pleasure boat scrapes past. Ashore, the two of them point out the frame and the hull to the crowd.\nXie Zhi: \"This part I can't mend. It has to be him.\"\nWen Sheng: \"And the hidden joint in the keel, I can't touch that. It has to be her.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270319
+    m_Localized: "The frame comes off and the boat is towed ashore. Nobody is hurt, but the boat is badly damaged, and the judges will see it. Ashore, the two of them point out the frame and the hull to the crowd.\nXie Zhi: \"This part I can't mend. It has to be him.\"\nWen Sheng: \"And the hidden joint in the keel, I can't touch that. It has to be her.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270320
+    m_Localized: "Leave Luting"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

@@ -310,6 +310,7 @@ namespace Rpg.Tests.Editor
                 // Back to the main line: the walk into Lu Jun's camp.
                 hud.ReturnButton.onClick.Invoke();
                 Assert.That(opening.ActiveWhiteReedDetour, Is.Null);
+                M03LiveCoastHandoffTests.SkipTheLanternWord(opening);
                 yield return M03LiveCoastHandoffTests.WalkToLuJunsTable(opening);
                 Assert.That(ST01RegionalStoryFacts.TryRead(key => variables.GetInt(key), out saved), Is.True);
                 Assert.That(saved.Departure, Is.EqualTo(ST01DepartureChoice.TalkTogether),
