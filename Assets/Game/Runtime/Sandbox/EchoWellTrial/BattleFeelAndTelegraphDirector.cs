@@ -221,7 +221,7 @@ namespace Rpg.Runtime
         {
             if (instance != null && instance != this)
             {
-                Destroy(gameObject);
+                RpgPresentationMath.DestroySafe(gameObject);
                 return;
             }
             instance = this;
@@ -465,7 +465,7 @@ namespace Rpg.Runtime
                 p.Label.color = c;
                 if (p.Elapsed >= p.Duration)
                 {
-                    DestroyObjectSafe(p.Root);
+                    RpgPresentationMath.DestroySafe(p.Root);
                     popups.RemoveAt(i);
                 }
             }
@@ -543,21 +543,16 @@ namespace Rpg.Runtime
             if (roleStrip != null) roleStrip.SetActive(visible);
         }
 
-        private static void DestroyObjectSafe(UnityEngine.Object obj)
-        {
-            if (obj == null) return;
-            if (Application.isPlaying) Destroy(obj);
-            else DestroyImmediate(obj);
-        }
-
         private void OnDestroy()
         {
             ClearCameraShake();
             for (int i = 0; i < popups.Count; i++)
-                DestroyObjectSafe(popups[i]?.Root);
+                RpgPresentationMath.DestroySafe(popups[i]?.Root);
             popups.Clear();
-            DestroyObjectSafe(hitClip);
-            DestroyObjectSafe(guardClip);
+            RpgPresentationMath.DestroySafe(hitClip);
+            hitClip = null;
+            RpgPresentationMath.DestroySafe(guardClip);
+            guardClip = null;
             RpgUiTheme.SafeDestroyCanvas(canvasObject);
             if (instance == this)
                 instance = null;
