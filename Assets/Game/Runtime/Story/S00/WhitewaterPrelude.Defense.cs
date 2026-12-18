@@ -72,7 +72,7 @@ namespace Rpg.Runtime
             {
                 marker.localScale = preBattlePlayerScale;
                 playerFigure.color = Color.white;
-                RpgStoryArtResolver.ApplyPixelSprite(playerFigure, art?.FerryGuideIdle);
+                RpgStoryArtResolver.ApplyPixelSprite(playerFigure, art != null ? art.FerryGuideIdle : null);
             }
             defenseWon = true;
             StartCoroutine(PlayThirdBellCollapse());

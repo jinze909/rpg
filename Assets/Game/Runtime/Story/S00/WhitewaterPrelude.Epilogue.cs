@@ -52,7 +52,7 @@ namespace Rpg.Runtime
             yield return new WaitForSecondsRealtime(0.4f);
             if (phase != 17)
                 yield break;
-            RpgStoryArtResolver.ApplyPixelSprite(cable, art?.ClampCableSnapped);
+            RpgStoryArtResolver.ApplyPixelSprite(cable, art != null ? art.ClampCableSnapped : null);
             sinkingFarSpan.gameObject.SetActive(true);
             Image fallingArt = sinkingFarSpan.GetComponent<Image>();
             // Only the far (left) section sinks. The near clamp and the

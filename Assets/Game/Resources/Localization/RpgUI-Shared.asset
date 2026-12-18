@@ -11916,38 +11916,66 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270314
-    m_Key: st06.taoji_homecoming.choice.market_day
+    m_Key: st02.luting.word.heading
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270315
-    m_Key: st06.taoji_homecoming.title.pavilion
+    m_Key: st02.luting.word.body
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270316
-    m_Key: st06.taoji_homecoming.pavilion.body
+    m_Key: st02.luting.word.go
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270317
-    m_Key: st06.taoji_homecoming.choice.pavilion_keep
+    m_Key: st02.luting.word.skip
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270318
-    m_Key: st06.taoji_homecoming.choice.pavilion_rebuild
+    m_Key: st02.luting.ending.braced
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270319
-    m_Key: st06.taoji_homecoming.choice.pavilion_theirs
+    m_Key: st02.luting.ending.dismantled
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270320
-    m_Key: st06.taoji_homecoming.pavilion.kept
+    m_Key: st02.luting.ending.close
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270321
-    m_Key: st06.taoji_homecoming.pavilion.rebuilt
+    m_Key: st06.taoji_homecoming.choice.market_day
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270322
+    m_Key: st06.taoji_homecoming.title.pavilion
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270323
+    m_Key: st06.taoji_homecoming.pavilion.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270324
+    m_Key: st06.taoji_homecoming.choice.pavilion_keep
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270325
+    m_Key: st06.taoji_homecoming.choice.pavilion_rebuild
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270326
+    m_Key: st06.taoji_homecoming.choice.pavilion_theirs
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270327
+    m_Key: st06.taoji_homecoming.pavilion.kept
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270328
+    m_Key: st06.taoji_homecoming.pavilion.rebuilt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270329
     m_Key: st06.taoji_homecoming.pavilion.theirs
     m_Metadata:
       m_Items: []

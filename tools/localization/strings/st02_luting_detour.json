@@ -1,0 +1,30 @@
+{
+  "st02.luting.word.heading": {
+    "en": "LUTING — LANTERN FESTIVAL EVE",
+    "zh": "芦汀镇 · 河灯节前夜"
+  },
+  "st02.luting.word.body": {
+    "en": "Luting holds its lantern festival tomorrow night. Two workshops there have each sent word asking you to buy up the same batch of lantern frames: Xie Zhi's boatyard and Wen Sheng's lacquer shop.\nGoing means staying in Luting through festival night. If you don't go, this year's festival passes without you.",
+    "zh": "芦汀镇明晚过河灯节。镇上两家作坊各托人捎来口信，都想雇你去买同一批灯骨：船坊的谢枝，漆铺的闻笙。\n去芦汀，要待到河灯节那一晚；不去，今年的河灯节就错过了。"
+  },
+  "st02.luting.word.go": {
+    "en": "Go to Luting",
+    "zh": "去芦汀"
+  },
+  "st02.luting.word.skip": {
+    "en": "Not This Year",
+    "zh": "这次不去"
+  },
+  "st02.luting.ending.braced": {
+    "en": "You brace the pole where the hull took the strain on trial day. The frame slides free of the lock and the pleasure boat scrapes past. Ashore, the two of them point out the frame and the hull to the crowd.\nXie Zhi: \"This part I can't mend. It has to be him.\"\nWen Sheng: \"And the hidden joint in the keel, I can't touch that. It has to be her.\"",
+    "zh": "你照试航时的受力点一撑，灯架滑出闸口，游船擦着船尾过去了。靠岸以后，两个人当着观众，指着刚才受力的灯架和船底。\n谢枝：“这部分我修不了，得让他来。”\n闻笙：“船底那道暗榫我也动不了，得让她来。”"
+  },
+  "st02.luting.ending.dismantled": {
+    "en": "The frame comes off and the boat is towed ashore. Nobody is hurt, but the boat is badly damaged, and the judges will see it. Ashore, the two of them point out the frame and the hull to the crowd.\nXie Zhi: \"This part I can't mend. It has to be him.\"\nWen Sheng: \"And the hidden joint in the keel, I can't touch that. It has to be her.\"",
+    "zh": "灯架卸了下来，舟拖上了岸。人都没事，灯舟伤得重，评奖要吃亏。靠岸以后，两个人当着观众，指着拆下的灯架和船底。\n谢枝：“这部分我修不了，得让他来。”\n闻笙：“船底那道暗榫我也动不了，得让她来。”"
+  },
+  "st02.luting.ending.close": {
+    "en": "Leave Luting",
+    "zh": "离开芦汀"
+  }
+}
