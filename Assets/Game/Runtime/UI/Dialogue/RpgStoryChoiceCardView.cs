@@ -35,6 +35,9 @@ namespace Rpg.Runtime
         private string bodyKey;
         private bool? portraitLayout;
         private float layoutAspect;
+        // The scale and box the body was last wrapped for.
+        private float wrappedPixelsPerUnit = -1f;
+        private Vector2 wrappedSize;
         private int shown;
         private bool pressing;
         private bool disposed;
@@ -105,6 +108,7 @@ namespace Rpg.Runtime
 
             LayoutForViewportAspect((float)Mathf.Max(1, Screen.width) / Mathf.Max(1, Screen.height));
             RpgUiLocalization.Changed += Refresh;
+            Canvas.willRenderCanvases += KeepBodyWrapCurrent;
             Refresh();
         }
 
@@ -261,11 +265,34 @@ namespace Rpg.Runtime
             if (body.font == null)
             {
                 body.text = raw;
+                wrappedPixelsPerUnit = -1f;
                 return;
             }
             Vector2 size = body.rectTransform.rect.size;
+            wrappedPixelsPerUnit = body.pixelsPerUnit;
+            wrappedSize = size;
             body.text = RpgDialoguePager.WrapChineseKinsoku(raw, new TextGenerator(),
                 body.GetGenerationSettings(size));
+        }
+
+        // UGUI lays text out at the canvas's current scale, and glyph widths
+        // round differently at each pixel size, so a wrap worked out before
+        // the canvas scaler settled (or before the window changed size) can
+        // still put "，" at a line start. Wrap again whenever the scale or
+        // the body's box has changed since the last wrap.
+        private void KeepBodyWrapCurrent()
+        {
+            if (disposed)
+            {
+                Canvas.willRenderCanvases -= KeepBodyWrapCurrent;
+                return;
+            }
+            if (IsDestroyedExternally() || body.font == null || !body.isActiveAndEnabled)
+                return;
+            if (Mathf.Approximately(body.pixelsPerUnit, wrappedPixelsPerUnit) &&
+                body.rectTransform.rect.size == wrappedSize)
+                return;
+            ApplyBodyText();
         }
 
         private void Press(int index)
@@ -308,6 +335,7 @@ namespace Rpg.Runtime
             if (disposed) return;
             disposed = true;
             RpgUiLocalization.Changed -= Refresh;
+            Canvas.willRenderCanvases -= KeepBodyWrapCurrent;
             for (int i = 0; i < buttons.Length; i++)
             {
                 actions[i] = null;
