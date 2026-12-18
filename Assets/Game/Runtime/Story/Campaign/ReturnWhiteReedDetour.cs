@@ -79,7 +79,8 @@ namespace Rpg.Runtime
             if (disposed || Map != null) return;
             card?.Dispose();
             card = null;
-            EventSystem.current?.SetSelectedGameObject(null);
+            if (EventSystem.current != null)
+                EventSystem.current.SetSelectedGameObject(null);
             Action leavingTown = WalkingWest;
             WalkingWest = null;
             leavingTown?.Invoke();
