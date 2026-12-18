@@ -108,6 +108,8 @@ CAMPAIGN_MAP_FRAMES = tuple(
     ("campaign-st06-well-320x800-zh.png", 320, 800),
     ("campaign-st06-well-en.png", 960, 540),
     ("campaign-st06-chair-zh.png", 960, 540),
+    ("campaign-st06-plane-zh.png", 960, 540),
+    ("campaign-st06-plane-320x800-zh.png", 320, 800),
     ("campaign-st06-ending-zh.png", 960, 540),
     ("campaign-st01-backstage-door-zh.png", 960, 540),
     ("campaign-st01-backstage-door-en.png", 960, 540),

@@ -155,6 +155,114 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void ChinesePlaneInTheCabinetWaitsForTheSupperAndKeepsTheAnswer() =>
+            AssertPlaneInTheCabinet(RpgUiLocalization.Chinese, "刨子", "油瓶", "工作凳");
+
+        [Test]
+        public void EnglishPlaneInTheCabinetWaitsForTheSupperAndKeepsTheAnswer() =>
+            AssertPlaneInTheCabinet(RpgUiLocalization.English, "plane", "oil bottle", "her own bench");
+
+        private static void AssertPlaneInTheCabinet(
+            string language, string planeWord, string oilWord, string keptWord)
+        {
+            var root = new GameObject("ST06 plane in the cabinet");
+            var values = new Dictionary<string, int>();
+            SeedM07TaoJiRescued(values);
+            Func<string, int> read = Reader(values);
+            Action<string, int> write = (k, v) => values[k] = v;
+            string previousLanguage = RpgUiLocalization.Language;
+            ST06TaoJiHomecomingView view = null;
+            try
+            {
+                RpgUiLocalization.SetLanguage(language);
+                Assert.That(ST06TaoJiHomecomingSession.TryCreateFromSavedFacts(read, out var session), Is.True);
+                view = new ST06TaoJiHomecomingView(root.transform, session, s =>
+                {
+                    Assert.That(s.TrySettle(read, write), Is.True);
+                });
+
+                view.Pager.FinishAll();
+                view.TaoJiExplainsButton.onClick.Invoke();
+                Assert.That(view.LookInAtNightButton.gameObject.activeSelf, Is.False,
+                    "The cabinet waits for the night of the supper.");
+
+                view.Pager.FinishAll();
+                view.HoldWelcomeDinnerButton.onClick.Invoke();
+                view.Pager.FinishAll();
+                Assert.That(view.LookInAtNightButton.gameObject.activeSelf, Is.True);
+                Assert.That(view.LookInAtNightButton.interactable, Is.True);
+
+                view.LookInAtNightButton.onClick.Invoke();
+                Assert.That(view.Step, Is.EqualTo(ST06HomecomingViewStep.Plane));
+                Assert.That(view.Body.text, Does.Contain(planeWord));
+                Assert.That(view.Pager.ChoiceAlpha, Is.Zero,
+                    "The three answers wait until Xiaoman has said she doesn't dare touch it.");
+                view.Pager.FinishAll();
+                Assert.That(view.Pager.ChoiceAlpha, Is.EqualTo(1f));
+                Assert.That(view.TalkItOverButton.interactable, Is.True);
+                Assert.That(view.FamilyMatterButton.interactable, Is.True);
+                Assert.That(view.HandOilButton.interactable, Is.True);
+                Assert.That(view.LookInAtNightButton.gameObject.activeSelf, Is.False);
+                var canvas = view.Panel.GetComponentInParent<Canvas>();
+                RpgFrameCapture.CaptureStoryCanvas(canvas, "st06-plane-choice-" + language);
+
+                view.HandOilButton.onClick.Invoke();
+                Assert.That(view.Step, Is.EqualTo(ST06HomecomingViewStep.PostResolution));
+                Assert.That(session.PlaneKeeper, Is.EqualTo(ST06PlaneKeeper.BackToTaoJi));
+                Assert.That(view.Body.text, Does.Contain(oilWord));
+                Assert.That(view.Body.text, Does.Contain(keptWord));
+                view.Pager.FinishAll();
+                Assert.That(view.LookInAtNightButton.gameObject.activeSelf, Is.False,
+                    "The plane is decided once.");
+                Assert.That(view.SettleButton.interactable, Is.True);
+
+                view.SettleButton.onClick.Invoke();
+                Assert.That(view.Step, Is.EqualTo(ST06HomecomingViewStep.Completed));
+                Assert.That(ST06TaoJiHomecomingFacts.TryRead(read, out ST06HomecomingRecord? saved), Is.True);
+                Assert.That(saved.Value.PlaneKeeper, Is.EqualTo(ST06PlaneKeeper.BackToTaoJi));
+                Assert.That(saved.Value.WelcomeDinnerHeld, Is.True);
+                Assert.That(saved.Value.ChairResolution, Is.EqualTo(ST06ChairResolution.TaoJiExplainsHerself));
+            }
+            finally
+            {
+                view?.Dispose();
+                RpgUiLocalization.SetLanguage(previousLanguage);
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
+        public void LeavingWithoutLookingInLeavesThePlaneUndecided()
+        {
+            var root = new GameObject("ST06 plane left in the cabinet");
+            var values = new Dictionary<string, int>();
+            SeedM07TaoJiRescued(values);
+            Func<string, int> read = Reader(values);
+            Action<string, int> write = (k, v) => values[k] = v;
+            ST06TaoJiHomecomingView view = null;
+            try
+            {
+                Assert.That(ST06TaoJiHomecomingSession.TryCreateFromSavedFacts(read, out var session), Is.True);
+                view = new ST06TaoJiHomecomingView(root.transform, session, s =>
+                {
+                    Assert.That(s.TrySettle(read, write), Is.True);
+                });
+                view.RefundRebuildButton.onClick.Invoke();
+                view.HoldWelcomeDinnerButton.onClick.Invoke();
+                view.SettleButton.onClick.Invoke();
+                Assert.That(view.Step, Is.EqualTo(ST06HomecomingViewStep.Completed));
+                Assert.That(ST06TaoJiHomecomingFacts.TryRead(read, out ST06HomecomingRecord? saved), Is.True);
+                Assert.That(saved.Value.PlaneKeeper, Is.EqualTo(ST06PlaneKeeper.NotDecided));
+                Assert.That(read(ST06TaoJiHomecomingFacts.PlaneKeeperKey), Is.Zero);
+            }
+            finally
+            {
+                view?.Dispose();
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
         public void NonCoverUpResolutionHidesRemediateButtonAndSettlesCleanly()
         {
             var root = new GameObject("ST06 view teach");

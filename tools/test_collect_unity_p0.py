@@ -1544,9 +1544,10 @@ class TitleContinueFrameEvidenceTests(unittest.TestCase):
             for scene in ("hill-path-zh", "pass-zh", "salt-boat-zh", "count-zh", "mill-zh",
                           "mill-en", "standoff-zh", "ending-zh"):
                 (story / f"campaign-rc05-{scene}.png").write_bytes(self.png(960, 540))
-            for scene in ("stage-zh", "well-zh", "well-en", "chair-zh", "ending-zh"):
+            for scene in ("stage-zh", "well-zh", "well-en", "chair-zh", "plane-zh", "ending-zh"):
                 (story / f"campaign-st06-{scene}.png").write_bytes(self.png(960, 540))
-            (story / "campaign-st06-well-320x800-zh.png").write_bytes(self.png(320, 800))
+            for scene in ("well", "plane"):
+                (story / f"campaign-st06-{scene}-320x800-zh.png").write_bytes(self.png(320, 800))
             for scene in ("backstage-door-zh", "backstage-door-en", "drafts-zh", "departure-zh",
                           "departure-en", "curtain-zh", "farewell-zh", "farewell-en"):
                 (story / f"campaign-st01-{scene}.png").write_bytes(self.png(960, 540))

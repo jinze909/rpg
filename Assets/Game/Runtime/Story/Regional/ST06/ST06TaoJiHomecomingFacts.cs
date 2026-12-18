@@ -11,6 +11,19 @@ namespace Rpg.Runtime
         CoverUp = 4
     }
 
+    /// <summary>
+    /// SCENE_SCRIPT_ST06 三·柜里的刨子: who keeps Tao Ji's old plane after the
+    /// welcome supper. NotDecided covers saves from before the scene existed
+    /// and visits that left without looking in at the shop that night.
+    /// </summary>
+    public enum ST06PlaneKeeper
+    {
+        NotDecided = 0,
+        SharedOnWorkbench = 1,
+        FatherKeepsIt = 2,
+        BackToTaoJi = 3
+    }
+
     public enum ST06LetterStatus
     {
         NotSent = 0,
@@ -37,7 +50,8 @@ namespace Rpg.Runtime
             bool welcomeDinnerHeld,
             bool taoJiTraveledFar,
             ST06LetterStatus letterStatus,
-            bool marketTicketEnclosed)
+            bool marketTicketEnclosed,
+            ST06PlaneKeeper planeKeeper = ST06PlaneKeeper.NotDecided)
         {
             ChairResolution = chairResolution;
             CoverUpRemediated = coverUpRemediated;
@@ -45,6 +59,7 @@ namespace Rpg.Runtime
             TaoJiTraveledFar = taoJiTraveledFar;
             LetterStatus = letterStatus;
             MarketTicketEnclosed = marketTicketEnclosed;
+            PlaneKeeper = planeKeeper;
         }
 
         public ST06ChairResolution ChairResolution { get; }
@@ -53,6 +68,7 @@ namespace Rpg.Runtime
         public bool TaoJiTraveledFar { get; }
         public ST06LetterStatus LetterStatus { get; }
         public bool MarketTicketEnclosed { get; }
+        public ST06PlaneKeeper PlaneKeeper { get; }
 
         public bool HasUnremediatedCoverUpTrustLoss =>
             ChairResolution == ST06ChairResolution.CoverUp && !CoverUpRemediated;
@@ -70,6 +86,21 @@ namespace Rpg.Runtime
         public const string TraveledFarKey = "rpg.story.st06.traveled-far";
         public const string LetterStatusKey = "rpg.story.st06.letter-status";
         public const string MarketTicketKey = "rpg.story.st06.market-ticket-enclosed";
+        public const string PlaneKeeperKey = "rpg.story.st06.plane-keeper";
+
+        /// <summary>True when any ST-06 fact, settled or torn, is in the save.</summary>
+        public static bool HasAnyPersistedFacts(Func<string, int> getInt)
+        {
+            return getInt != null && (
+                getInt(ConfirmedKey) != 0 ||
+                getInt(ChairResolutionKey) != 0 ||
+                getInt(CoverUpRemediatedKey) != 0 ||
+                getInt(WelcomeDinnerKey) != 0 ||
+                getInt(TraveledFarKey) != 0 ||
+                getInt(LetterStatusKey) != 0 ||
+                getInt(MarketTicketKey) != 0 ||
+                getInt(PlaneKeeperKey) != 0);
+        }
 
         public static bool HasOrphanedDownstreamFacts(Func<string, int> getInt)
         {
@@ -95,7 +126,8 @@ namespace Rpg.Runtime
                 CompatiblePending(getInt, WelcomeDinnerKey, record.WelcomeDinnerHeld ? 1 : 0) &&
                 CompatiblePending(getInt, TraveledFarKey, record.TaoJiTraveledFar ? 1 : 0) &&
                 CompatiblePending(getInt, LetterStatusKey, (int)record.LetterStatus) &&
-                CompatiblePending(getInt, MarketTicketKey, record.MarketTicketEnclosed ? 1 : 0);
+                CompatiblePending(getInt, MarketTicketKey, record.MarketTicketEnclosed ? 1 : 0) &&
+                CompatiblePending(getInt, PlaneKeeperKey, (int)record.PlaneKeeper);
         }
 
         public static bool TryRecord(ST06HomecomingRecord record)
@@ -123,6 +155,7 @@ namespace Rpg.Runtime
             setInt(WelcomeDinnerKey, record.WelcomeDinnerHeld ? 1 : 0);
             setInt(TraveledFarKey, record.TaoJiTraveledFar ? 1 : 0);
             setInt(MarketTicketKey, record.MarketTicketEnclosed ? 1 : 0);
+            setInt(PlaneKeeperKey, (int)record.PlaneKeeper);
             setInt(ConfirmedKey, 1);
             return true;
         }
@@ -148,13 +181,15 @@ namespace Rpg.Runtime
             int rawTraveled = getInt(TraveledFarKey);
             int rawLetter = getInt(LetterStatusKey);
             int rawTicket = getInt(MarketTicketKey);
+            int rawPlane = getInt(PlaneKeeperKey);
 
             if (!Enum.IsDefined(typeof(ST06ChairResolution), rawChair) ||
                 !Enum.IsDefined(typeof(ST06LetterStatus), rawLetter) ||
                 (rawRemediated != 0 && rawRemediated != 1) ||
                 (rawDinner != 0 && rawDinner != 1) ||
                 (rawTraveled != 0 && rawTraveled != 1) ||
-                (rawTicket != 0 && rawTicket != 1))
+                (rawTicket != 0 && rawTicket != 1) ||
+                !Enum.IsDefined(typeof(ST06PlaneKeeper), rawPlane))
                 return true;
 
             var saved = new ST06HomecomingRecord(
@@ -163,7 +198,8 @@ namespace Rpg.Runtime
                 rawDinner == 1,
                 rawTraveled == 1,
                 (ST06LetterStatus)rawLetter,
-                rawTicket == 1);
+                rawTicket == 1,
+                (ST06PlaneKeeper)rawPlane);
             if (IsValidRecord(saved, getInt))
                 record = saved;
             return true;
@@ -180,13 +216,19 @@ namespace Rpg.Runtime
             setInt(TraveledFarKey, 0);
             setInt(LetterStatusKey, 0);
             setInt(MarketTicketKey, 0);
+            setInt(PlaneKeeperKey, 0);
             return true;
         }
 
         private static bool IsValidRecord(ST06HomecomingRecord record, Func<string, int> getInt)
         {
             if (!Enum.IsDefined(typeof(ST06ChairResolution), record.ChairResolution) ||
-                !Enum.IsDefined(typeof(ST06LetterStatus), record.LetterStatus))
+                !Enum.IsDefined(typeof(ST06LetterStatus), record.LetterStatus) ||
+                !Enum.IsDefined(typeof(ST06PlaneKeeper), record.PlaneKeeper))
+                return false;
+
+            // The plane comes out of the cabinet the night of the supper.
+            if (record.PlaneKeeper != ST06PlaneKeeper.NotDecided && !record.WelcomeDinnerHeld)
                 return false;
 
             if (record.CoverUpRemediated &&

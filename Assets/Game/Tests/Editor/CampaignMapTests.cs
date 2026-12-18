@@ -867,6 +867,20 @@ namespace Rpg.Tests.Editor
                 view.TeachJointButton.onClick.Invoke();
                 view.Pager.FinishAll();
                 view.HoldWelcomeDinnerButton.onClick.Invoke();
+                view.Pager.FinishAll();
+                // 三·柜里的刨子: that night, the plane in the cabinet.
+                view.LookInAtNightButton.onClick.Invoke();
+                Assert.That(view.Step, Is.EqualTo(ST06HomecomingViewStep.Plane));
+                view.Pager.FinishAll();
+                hud.LayoutCaseForViewportAspect(view, 16f / 9f);
+                hud.WorldCamera.Render();
+                RpgFrameCapture.CaptureOverlayCanvasAt(storyCanvas, "campaign-st06-plane-zh", 960, 540);
+                hud.LayoutCaseForViewportAspect(view, 320f / 800f);
+                hud.WorldCamera.Render();
+                RpgFrameCapture.CaptureOverlayCanvasAt(storyCanvas, "campaign-st06-plane-320x800-zh", 320, 800);
+                hud.LayoutCaseForViewportAspect(view, 16f / 9f);
+                view.TalkItOverButton.onClick.Invoke();
+                Assert.That(view.Step, Is.EqualTo(ST06HomecomingViewStep.PostResolution));
                 Assert.That(writes, Is.Empty, "Nothing is saved before the goodbye.");
                 view.Pager.FinishAll();
                 view.SettleButton.onClick.Invoke();
@@ -876,6 +890,7 @@ namespace Rpg.Tests.Editor
                 Assert.That(ST06TaoJiHomecomingFacts.TryRead(Read, out ST06HomecomingRecord? saved) && saved.HasValue, Is.True);
                 Assert.That(saved.Value.ChairResolution, Is.EqualTo(ST06ChairResolution.TeachJointTogether));
                 Assert.That(saved.Value.WelcomeDinnerHeld, Is.True);
+                Assert.That(saved.Value.PlaneKeeper, Is.EqualTo(ST06PlaneKeeper.SharedOnWorkbench));
                 Assert.That(writes.All(key => key.StartsWith("rpg.story.st06.")), Is.True,
                     "Only ST-06 facts: " + string.Join(", ", writes));
 

@@ -214,13 +214,7 @@ namespace Rpg.Runtime
                     return !ST05TwoDoorsFacts.TryRead(getInt, out ST05TwoDoorsOutcome? st05) ||
                         (st05.HasValue && st05.Value.Assignment.HasValue);
                 case ReturnRegionalStoryId.ST06TaoJiHomecoming:
-                    return getInt(ST06TaoJiHomecomingFacts.ConfirmedKey) != 0 ||
-                        getInt(ST06TaoJiHomecomingFacts.ChairResolutionKey) != 0 ||
-                        getInt(ST06TaoJiHomecomingFacts.CoverUpRemediatedKey) != 0 ||
-                        getInt(ST06TaoJiHomecomingFacts.WelcomeDinnerKey) != 0 ||
-                        getInt(ST06TaoJiHomecomingFacts.TraveledFarKey) != 0 ||
-                        getInt(ST06TaoJiHomecomingFacts.LetterStatusKey) != 0 ||
-                        getInt(ST06TaoJiHomecomingFacts.MarketTicketKey) != 0;
+                    return ST06TaoJiHomecomingFacts.HasAnyPersistedFacts(getInt);
                 default:
                     return false;
             }
