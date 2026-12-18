@@ -47,6 +47,12 @@ namespace Rpg.Runtime
 
         private static BattleFeelAndTelegraphDirector instance;
 
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStaticState()
+        {
+            instance = null;
+        }
+
         private GameObject canvasObject;
         private RectTransform overlayRoot;
         private GameObject threatBanner;
