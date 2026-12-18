@@ -73,6 +73,7 @@ namespace Rpg.Runtime
         private M16AfternoonArrival afternoon;
         private RpgStoryChoiceCardView afternoonCard;
         private M16JingwanAfternoon jingwanAfternoon;
+        private RC03BaijiVoyage baijiVoyage;
         private int? afternoonOfferArrival;
         private bool campaignLedgerShown;
         private bool campHiddenForVoyage;
@@ -119,6 +120,9 @@ namespace Rpg.Runtime
         /// <summary>M16 route C: the afternoon taken in Jingwan instead.</summary>
         public M16JingwanAfternoon ActiveJingwanAfternoon =>
             jingwanAfternoon != null && !jingwanAfternoon.IsDisposed ? jingwanAfternoon : null;
+        /// <summary>RC-03: the boat to Baiji Island from the M09-day quay, and the island.</summary>
+        public RC03BaijiVoyage ActiveBaijiVoyage =>
+            baijiVoyage != null && !baijiVoyage.IsDisposed ? baijiVoyage : null;
         public M08NightTownCardView ActiveShipwrightFeeCard =>
             shipwrightFeeCard != null && !shipwrightFeeCard.IsDisposed ? shipwrightFeeCard : null;
         public bool IsDisposed =>
@@ -1255,7 +1259,8 @@ namespace Rpg.Runtime
                     holdAsBackdrop: next == ReturnMidgameStage.M08WorkshopOrder,
                     openBerthTable: OpenBerthTableFromNightTown,
                     openShipwrightFee: OpenShipwrightFeeFromNightTown,
-                    noticeAlreadyRead: next == ReturnMidgameStage.M09BerthTable);
+                    noticeAlreadyRead: next == ReturnMidgameStage.M09BerthTable,
+                    baijiBoatOffered: () => RC03BaijiVoyage.Offered(getInt));
                 // ShenLiPresentAtDock reads nightTown, so the spots of a town
                 // that starts walking can only be offered after the
                 // assignment above. A workshop backdrop offers them when the
@@ -1350,6 +1355,75 @@ namespace Rpg.Runtime
         }
 
 
+        // RC-03: below the quay steps, the boat for Baiji Island. Its card
+        // plays over the held town; boarding lets the town go for the
+        // crossing and the island, and the boat comes back to the same steps.
+        private void OfferBaijiBoat()
+        {
+            try
+            {
+                if (RC03BaijiVoyage.TryBegin(parent, getInt, setInt, ReleaseNightTown,
+                        BaijiVoyageFinished, out RC03BaijiVoyage voyage))
+                {
+                    baijiVoyage = voyage;
+                    return;
+                }
+            }
+            catch (Exception error)
+            {
+                Debug.LogWarning("RC-03 Baiji boat unavailable: " + error);
+                ReleaseBaijiVoyage();
+            }
+            if (nightTown != null && !nightTown.TryResumeWalking())
+            {
+                ReleaseNightTown();
+                AdvanceCampaignEntry();
+            }
+        }
+
+        private void BaijiVoyageFinished()
+        {
+            ReleaseBaijiVoyage();
+            if (disposed || campaignEntry == null || campaignEntry.IsDisposed)
+                return;
+            // Kept on walking: the town was only held.
+            if (nightTown != null)
+            {
+                if (nightTown.TryResumeWalking())
+                    return;
+                ReleaseNightTown();
+            }
+            // Back from the island: the walk goes on from the quay steps.
+            BeginNightTownIfDue();
+            if (nightTown != null && nightTown.IsWalking)
+                return;
+            ReleaseNightTown();
+            AdvanceCampaignEntry();
+        }
+
+        private void ReleaseBaijiVoyage()
+        {
+            RC03BaijiVoyage voyage = baijiVoyage;
+            baijiVoyage = null;
+            voyage?.Dispose();
+        }
+
+        private void TickBaijiVoyage()
+        {
+            if (baijiVoyage.IsDisposed)
+            {
+                // The island or the card went away under us: back to Linchao.
+                BaijiVoyageFinished();
+                return;
+            }
+            if (PostMineCampPauseRequested())
+            {
+                OpenPause();
+                return;
+            }
+            SyncPostMineCampAspect();
+        }
+
         // Jiang Shen's gate by day: the town gives way to the story ledger
         // (and its departure to the campaign map). Closing the ledger walks
         // back out onto the quay while the berth table is still to come.
@@ -1391,7 +1465,7 @@ namespace Rpg.Runtime
             // an empty screen: never open the ledger or leave from under it.
             if (nightTown != null && !nightTown.IsDisposed && !nightTown.IsHoldingForPanel)
                 return;
-            if (jingwan != null || jingwanAfternoon != null)
+            if (jingwan != null || jingwanAfternoon != null || baijiVoyage != null)
                 return;
             if (campaignEntry.TryOpenOptionalM09NightCrossing())
                 return;
@@ -1451,6 +1525,13 @@ namespace Rpg.Runtime
 
             if (campaignEntry != null)
             {
+                // The Baiji boat card plays over the held town; the voyage
+                // is ticked before the town so the town is not resumed under it.
+                if (baijiVoyage != null)
+                {
+                    TickBaijiVoyage();
+                    return;
+                }
                 if (nightTown != null)
                 {
                     TickNightTown();
@@ -1614,6 +1695,11 @@ namespace Rpg.Runtime
                 LeaveNightTownForLedger();
                 return;
             }
+            if (nightTown.WantsBaijiBoat && !campaignEntry.HasAnyActivePanel)
+            {
+                OfferBaijiBoat();
+                return;
+            }
             if (nightTown.HasCard || ActiveShipwrightFeeCard != null ||
                 (nightTown.IsHoldingForPanel && campaignEntry.HasAnyActivePanel))
             {
@@ -1768,6 +1854,7 @@ namespace Rpg.Runtime
             ActiveBanquetCard?.LayoutForViewportAspect(aspect);
             ActiveAfternoonCard?.LayoutForViewportAspect(aspect);
             ActiveJingwanAfternoon?.LayoutForViewportAspect(aspect);
+            ActiveBaijiVoyage?.LayoutForViewportAspect(aspect);
             campaignEntry?.CommandHub?.FinaleHub?.ActiveM16Host?.ActiveView?.LayoutForViewportAspect(aspect);
         }
 
@@ -1830,6 +1917,7 @@ namespace Rpg.Runtime
             ReleaseBanquet();
             ReleaseJingwanAfternoon();
             ReleaseAfternoon();
+            ReleaseBaijiVoyage();
             campaignEntry?.Dispose();
             campaignEntry = null;
             campaignLedgerShown = false;

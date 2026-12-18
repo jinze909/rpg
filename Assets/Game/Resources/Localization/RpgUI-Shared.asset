@@ -11736,18 +11736,94 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270269
-    m_Key: m10.jingwan.hall.courtyard_open
+    m_Key: walk.m09.baiji_boat.arrive
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270270
-    m_Key: m10.jingwan.hall.intake_courtyard_open
+    m_Key: rc03.baiji.boat.heading
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270271
-    m_Key: m10.jingwan.hall.theater_courtyard_open
+    m_Key: rc03.baiji.boat.body
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270272
+    m_Key: rc03.baiji.boat.board
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270273
+    m_Key: rc03.baiji.boat.not_yet
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270274
+    m_Key: rc03.baiji.crossing.heading
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270275
+    m_Key: rc03.baiji.crossing.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270276
+    m_Key: rc03.baiji.crossing.land
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270277
+    m_Key: rc03.baiji.place.pier
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270278
+    m_Key: rc03.baiji.place.island
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270279
+    m_Key: rc03.baiji.goal.board
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270280
+    m_Key: rc03.baiji.goal.home
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270281
+    m_Key: rc03.baiji.stop.board
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270282
+    m_Key: rc03.baiji.return
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270283
+    m_Key: rc03.baiji.return.prompt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270284
+    m_Key: rc03.baiji.ending.amend
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270285
+    m_Key: rc03.baiji.ending.slip_out
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270286
+    m_Key: rc03.baiji.ending.stay_year
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270287
+    m_Key: rc03.baiji.ending.close
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270288
+    m_Key: m10.jingwan.hall.courtyard_open
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270289
+    m_Key: m10.jingwan.hall.intake_courtyard_open
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270290
+    m_Key: m10.jingwan.hall.theater_courtyard_open
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270291
     m_Key: m10.jingwan.hall.all_open
     m_Metadata:
       m_Items: []

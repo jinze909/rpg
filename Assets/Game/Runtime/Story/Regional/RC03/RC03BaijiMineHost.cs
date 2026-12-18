@@ -54,6 +54,9 @@ namespace Rpg.Runtime
             this.setInt = setInt ?? throw new ArgumentNullException(nameof(setInt));
         }
 
+        /// <summary>Called once a resolution is saved and the panel has closed.</summary>
+        public Action Settled { get; set; }
+
         public bool TryOpen()
         {
             if (activeView != null && activeView.IsDisposed)
@@ -152,6 +155,7 @@ namespace Rpg.Runtime
                 expectedView.Dispose();
                 activeView = null;
                 openedArrivalSequence = null;
+                Settled?.Invoke();
             }
             catch (AbandonedIslandException)
             {
