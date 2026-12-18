@@ -345,7 +345,9 @@ namespace Rpg.Runtime
             var kind = clue == M02BridgeEvidence.FerrymanLog || clue == M02BridgeEvidence.WarReportDraft
                 ? ItemPickupToastKind.Document : ItemPickupToastKind.Clue;
             // The lower right contains the clue choices and the dialogue pager.
-            RpgItemPickupToastDirector.Instance?.ShowPickup(kind, label, upperLeft: true, scope: this);
+            var toastDirector = RpgItemPickupToastDirector.Instance;
+            if (toastDirector != null)
+                toastDirector.ShowPickup(kind, label, upperLeft: true, scope: this);
             return true;
         }
 
@@ -373,7 +375,9 @@ namespace Rpg.Runtime
             if (disposed)
                 return;
             disposed = true;
-            RpgItemPickupToastDirector.Instance?.DismissForScope(this);
+            var toastDirector = RpgItemPickupToastDirector.Instance;
+            if (toastDirector != null)
+                toastDirector.DismissForScope(this);
             onFinished = null;
             walkTo = null;
             walkingTo = null;
