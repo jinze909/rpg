@@ -130,7 +130,9 @@ namespace Rpg.Runtime
             if (!Live || onQuay)
                 return;
             CloseCard();
-            EventSystem.current?.SetSelectedGameObject(null);
+            EventSystem eventSystem = EventSystem.current;
+            if (eventSystem != null)
+                eventSystem.SetSelectedGameObject(null);
             try
             {
                 quayRoot = new GameObject("M16 Jingwan afternoon");
