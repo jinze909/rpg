@@ -11615,78 +11615,86 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270238
-    m_Localized: "Take the boat to Jingwan"
+    m_Localized: "Lin Su agrees"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270239
-    m_Localized: "THE BOAT TO JINGWAN"
+    m_Localized: "Qiuniang agrees"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270240
-    m_Localized: "At the harbor office you put your name down for the next boat to Jingwan. The fare goes on the account, to be paid back out of wages.\nThe boat sails through the night. By the time it ties up, it is another afternoon."
+    m_Localized: "Take the boat to Jingwan"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270241
-    m_Localized: "Go ashore"
+    m_Localized: "THE BOAT TO JINGWAN"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270242
-    m_Localized: "Look in at the counting house, then walk the new street"
+    m_Localized: "At the harbor office you put your name down for the next boat to Jingwan. The fare goes on the account, to be paid back out of wages.\nThe boat sails through the night. By the time it ties up, it is another afternoon."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270243
-    m_Localized: "Evening: stand on the quay a while"
+    m_Localized: "Go ashore"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270244
-    m_Localized: "Evening: stand on the quay a while  {0} / A"
+    m_Localized: "Look in at the counting house, then walk the new street"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270245
-    m_Localized: "The counting house"
+    m_Localized: "Evening: stand on the quay a while"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270246
-    m_Localized: "JINGWAN · THE COUNTING HOUSE"
+    m_Localized: "Evening: stand on the quay a while  {0} / A"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270247
-    m_Localized: "The landing roll for this voyage lies open on the counting-house desk. Everyone who really came ashore has been checked off, line by line; those who chose to stay wrote their new lodgings after their own names; those who must wait for the next boat to be reunited have a page of their own.\nThe ship debts are pinned to the wall: what each boat still owes, when the next one sails, all written out plainly.\nThe waiting page has not been crossed off. The clerk sets down the pen. \"No boat yet, so they're still waiting. Nobody is marked as paid who hasn't been paid.\""
+    m_Localized: "The counting house"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270248
-    m_Localized: "The new street"
+    m_Localized: "JINGWAN · THE COUNTING HOUSE"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270249
-    m_Localized: "JINGWAN · THE NEW STREET"
+    m_Localized: "The landing roll for this voyage lies open on the counting-house desk. Everyone who really came ashore has been checked off, line by line; those who chose to stay wrote their new lodgings after their own names; those who must wait for the next boat to be reunited have a page of their own.\nThe ship debts are pinned to the wall: what each boat still owes, when the next one sails, all written out plainly.\nThe waiting page has not been crossed off. The clerk sets down the pen. \"No boat yet, so they're still waiting. Nobody is marked as paid who hasn't been paid.\""
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270250
-    m_Localized: "The old warehouse has been partitioned into temporary lodgings, with the workshop's orders hung by the door. A few people who have started drawing wages sit on the threshold mending nets, and nod when they see you.\nSomeone brings up going home. \"I'll work here for now. Where I live after this, I'll decide once I've thought it through.\""
+    m_Localized: "The new street"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270251
-    m_Localized: "JINGWAN · EVENING"
+    m_Localized: "JINGWAN · THE NEW STREET"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270252
-    m_Localized: "The sun is low and the sea has gone gold. The counting house shutters its window; on the new street someone is taking in the nets.\nLinchao is across the water, out of sight."
+    m_Localized: "The old warehouse has been partitioned into temporary lodgings, with the workshop's orders hung by the door. A few people who have started drawing wages sit on the threshold mending nets, and nod when they see you.\nSomeone brings up going home. \"I'll work here for now. Where I live after this, I'll decide once I've thought it through.\""
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270253
-    m_Localized: "Stand on the quay until dark"
+    m_Localized: "JINGWAN · EVENING"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270254
-    m_Localized: "Walk a little more"
+    m_Localized: "The sun is low and the sea has gone gold. The counting house shutters its window; on the new street someone is taking in the nets.\nLinchao is across the water, out of sight."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270255
-    m_Localized: "You stand on the Jingwan quay a long time.\nThe sea wind crosses the harbor; out on the water, the ferry is coming home. Lamps come on one by one along the quay, from the berths all the way to the new street.\nThe picture slowly fades.\n\nThe end."
+    m_Localized: "Stand on the quay until dark"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270256
+    m_Localized: "Walk a little more"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270257
+    m_Localized: "You stand on the Jingwan quay a long time.\nThe sea wind crosses the harbor; the ferry comes home and the lamps come on, berth by berth.\nThe picture slowly fades.\n\nThe end."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270258
     m_Localized: "Close"
     m_Metadata:
       m_Items: []
