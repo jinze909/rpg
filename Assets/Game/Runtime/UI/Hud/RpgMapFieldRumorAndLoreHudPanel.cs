@@ -752,7 +752,8 @@ namespace Rpg.Runtime
             if (img != null)
             {
                 img.color = Color.white;
-                img.canvasRenderer.SetColor(btn.colors.normalColor * btn.colors.colorMultiplier);
+                btn.targetGraphic = img;
+                RpgUiTheme.ApplyButtonRestingTint(btn);
             }
         }
 
