@@ -883,6 +883,16 @@ namespace Rpg.Tests.Editor
                 Assert.That(view.Step, Is.EqualTo(ST06HomecomingViewStep.PostResolution));
                 Assert.That(writes, Is.Empty, "Nothing is saved before the goodbye.");
                 view.Pager.FinishAll();
+                // 五·渡亭: market day, the old ferry pavilion.
+                view.MarketDayButton.onClick.Invoke();
+                Assert.That(view.Step, Is.EqualTo(ST06HomecomingViewStep.Pavilion));
+                view.Pager.FinishAll();
+                hud.WorldCamera.Render();
+                RpgFrameCapture.CaptureOverlayCanvasAt(storyCanvas, "campaign-st06-pavilion-zh", 960, 540);
+                view.KeepOldPavilionButton.onClick.Invoke();
+                Assert.That(view.Step, Is.EqualTo(ST06HomecomingViewStep.PostResolution));
+                Assert.That(writes, Is.Empty, "Nothing is saved before the goodbye.");
+                view.Pager.FinishAll();
                 view.SettleButton.onClick.Invoke();
                 yield return null;
 
@@ -891,6 +901,7 @@ namespace Rpg.Tests.Editor
                 Assert.That(saved.Value.ChairResolution, Is.EqualTo(ST06ChairResolution.TeachJointTogether));
                 Assert.That(saved.Value.WelcomeDinnerHeld, Is.True);
                 Assert.That(saved.Value.PlaneKeeper, Is.EqualTo(ST06PlaneKeeper.SharedOnWorkbench));
+                Assert.That(saved.Value.PavilionRepair, Is.EqualTo(ST06PavilionRepair.KeepOldOpenPassage));
                 Assert.That(writes.All(key => key.StartsWith("rpg.story.st06.")), Is.True,
                     "Only ST-06 facts: " + string.Join(", ", writes));
 

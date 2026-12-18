@@ -11963,6 +11963,42 @@ MonoBehaviour:
     m_Key: st03.zhongling.ending.close
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955270326
+    m_Key: st06.taoji_homecoming.choice.market_day
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270327
+    m_Key: st06.taoji_homecoming.title.pavilion
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270328
+    m_Key: st06.taoji_homecoming.pavilion.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270329
+    m_Key: st06.taoji_homecoming.choice.pavilion_keep
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270330
+    m_Key: st06.taoji_homecoming.choice.pavilion_rebuild
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270331
+    m_Key: st06.taoji_homecoming.choice.pavilion_theirs
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270332
+    m_Key: st06.taoji_homecoming.pavilion.kept
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270333
+    m_Key: st06.taoji_homecoming.pavilion.rebuilt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270334
+    m_Key: st06.taoji_homecoming.pavilion.theirs
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

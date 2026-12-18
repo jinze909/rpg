@@ -11966,6 +11966,42 @@ MonoBehaviour:
     m_Localized: "Leave Zhongling"
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955270326
+    m_Localized: "On market day, go see the old ferry pavilion"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270327
+    m_Localized: "QIAOXI — THE OLD FERRY PAVILION"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270328
+    m_Localized: "Market day. The old ferry pavilion needs mending, and the town has asked the Tao shop to take the job. It still has the narrow rails and the high threshold, just as Tao Ji remembers it.\nTao Ji: \"This is it. Narrow rails, high sill, the seats facing the river.\"\nCart vendor: \"I have to lift my cart over that sill every time.\"\nOld man in a wheelchair: \"I've never once been inside.\"\nTao Ji stands there a long while.\nTao Ji: \"I wanted it to stay the way it was.\"\nXiaoman: \"But not everyone back then could get in.\"\nYou check the old beams, haul over the trial pieces, and ask the people who have to go the long way round to walk it with you. Timber and wages are both short; the old pavilion and the easy way in can't both be had."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270329
+    m_Localized: "\"Keep the old pavilion and open a new way in.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270330
+    m_Localized: "\"Build it new and hang the old sign inside.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270331
+    m_Localized: "\"You two decide.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270332
+    m_Localized: "Tao Ji nods. The vendor pushes his cart through the new passage once, end to end. The wheelchair goes in too, and stops at the spot that faces the river."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270333
+    m_Localized: "They build it to the new plan: the sill comes down level with the path and the rails go wide. The old sign is taken down, wiped clean, and hung inside on the wall that faces the river. The wheelchair rolls straight in.\nTao Ji sits in the pavilion for a while, looking up at the sign.\nTao Ji: \"Same words as ever.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270334
+    m_Localized: "You step back. Tao Ji and Xiaoman crouch under the old beams and talk it over for a long time, measuring and measuring again.\nXiaoman: \"Leave the old pavilion alone. Open a way in beside it.\"\nTao Ji: \"And keep the sill. Anyone who wants to step over it can use the old door.\"\nBy the next day the new passage is open. The vendor pushes his cart through it, and the wheelchair stops at the spot that faces the river."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
