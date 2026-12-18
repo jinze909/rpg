@@ -11867,38 +11867,90 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270301
-    m_Localized: "On market day, go see the old ferry pavilion"
+    m_Localized: "Qi Que's boat, for the fog reef to the southeast. Press {0} / Pad A to go over."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270302
-    m_Localized: "QIAOXI — THE OLD FERRY PAVILION"
+    m_Localized: "Ding Yue, Whereabouts Unknown"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270303
-    m_Localized: "Market day. The old ferry pavilion needs mending, and the town has asked the Tao shop to take the job. It still has the narrow rails and the high threshold, just as Tao Ji remembers it.\nTao Ji: \"This is it. Narrow rails, high sill, the seats facing the river.\"\nCart vendor: \"I have to lift my cart over that sill every time.\"\nOld man in a wheelchair: \"I've never once been inside.\"\nTao Ji stands there a long while.\nTao Ji: \"I wanted it to stay the way it was.\"\nXiaoman: \"But not everyone back then could get in.\"\nYou check the old beams, haul over the trial pieces, and ask the people who have to go the long way round to walk it with you. Timber and wages are both short; the old pavilion and the easy way in can't both be had."
+    m_Localized: "At the west end of the quay, Qi Que spreads her chart on a fish basket. That fog has wrecked three boats in three months.\nQi Que: \"One tide window, no night on the reef. Past it I turn for home, whoever calls.\"\nA fisherwoman waits in the stern to show you the rock."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270304
-    m_Localized: "\"Keep the old pavilion and open a new way in.\""
+    m_Localized: "Board for the tide window"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270305
-    m_Localized: "\"Build it new and hang the old sign inside.\""
+    m_Localized: "Not yet, I have business here"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270306
-    m_Localized: "\"You two decide.\""
+    m_Localized: "Southeast, Into the Fog"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270307
-    m_Localized: "Tao Ji nods. The vendor pushes his cart through the new passage once, end to end. The wheelchair goes in too, and stops at the spot that faces the river."
+    m_Localized: "Half a day southeast, and the sun fades. The fog bank is dead ahead.\nQi Que slows the boat to a crawl.\nQi Que: \"Call out. We move when you can tell who answers.\""
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270308
-    m_Localized: "They build it to the new plan: the sill comes down level with the path and the rails go wide. The old sign is taken down, wiped clean, and hung inside on the wall that faces the river. The wheelchair rolls straight in.\nTao Ji sits in the pavilion for a while, looking up at the sign.\nTao Ji: \"Same words as ever.\""
+    m_Localized: "Into the fog"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270309
+    m_Localized: "A decoy on a little raft draws the voice off across the reef.\nOut of the fog, Ding Yue squints as if he hasn't seen light in years. He offers to work off the debt; the fisherwoman neither nods nor shakes her head.\nIn your roster, Ding Yue's page has a new line in her hand."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270310
+    m_Localized: "The echo stays. A beacon goes up on the outer rocks, waiting for someone to keep it, and the ships go the long way round.\nDing Yue stays on his reef, calling the names each night, and something still answers.\nIn your roster, Ding Yue's page has a new line in the fisherwoman's hand."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270311
+    m_Localized: "The decoy calls, the beast follows, and the crew strike from behind the rocks. The beast is dead.\nDing Yue has lost the only thing that ever answered him. That night no one calls names from the reef.\nIn your roster, Ding Yue's page has a new line in the fisherwoman's hand."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270312
+    m_Localized: "A Yuan sings in the bow, every verse different; the beast loses its mark and the crew strike. It is dead.\nDing Yue has lost the only thing that ever answered him. A Yuan: \"I don't think I'll dare sing in fog again.\"\nIn your roster, Ding Yue's page has a new line in the fisherwoman's hand."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270313
+    m_Localized: "Sail back to Linchao"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270314
+    m_Localized: "On market day, go see the old ferry pavilion"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270315
+    m_Localized: "QIAOXI — THE OLD FERRY PAVILION"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270316
+    m_Localized: "Market day. The old ferry pavilion needs mending, and the town has asked the Tao shop to take the job. It still has the narrow rails and the high threshold, just as Tao Ji remembers it.\nTao Ji: \"This is it. Narrow rails, high sill, the seats facing the river.\"\nCart vendor: \"I have to lift my cart over that sill every time.\"\nOld man in a wheelchair: \"I've never once been inside.\"\nTao Ji stands there a long while.\nTao Ji: \"I wanted it to stay the way it was.\"\nXiaoman: \"But not everyone back then could get in.\"\nYou check the old beams, haul over the trial pieces, and ask the people who have to go the long way round to walk it with you. Timber and wages are both short; the old pavilion and the easy way in can't both be had."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270317
+    m_Localized: "\"Keep the old pavilion and open a new way in.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270318
+    m_Localized: "\"Build it new and hang the old sign inside.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270319
+    m_Localized: "\"You two decide.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270320
+    m_Localized: "Tao Ji nods. The vendor pushes his cart through the new passage once, end to end. The wheelchair goes in too, and stops at the spot that faces the river."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270321
+    m_Localized: "They build it to the new plan: the sill comes down level with the path and the rails go wide. The old sign is taken down, wiped clean, and hung inside on the wall that faces the river. The wheelchair rolls straight in.\nTao Ji sits in the pavilion for a while, looking up at the sign.\nTao Ji: \"Same words as ever.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270322
     m_Localized: "You step back. Tao Ji and Xiaoman crouch under the old beams and talk it over for a long time, measuring and measuring again.\nXiaoman: \"Leave the old pavilion alone. Open a way in beside it.\"\nTao Ji: \"And keep the sill. Anyone who wants to step over it can use the old door.\"\nBy the next day the new passage is open. The vendor pushes his cart through it, and the wheelchair stops at the spot that faces the river."
     m_Metadata:
       m_Items: []

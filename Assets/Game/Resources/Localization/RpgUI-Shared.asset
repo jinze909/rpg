@@ -11864,38 +11864,90 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270301
-    m_Key: st06.taoji_homecoming.choice.market_day
+    m_Key: walk.m09.reef_boat.arrive
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270302
-    m_Key: st06.taoji_homecoming.title.pavilion
+    m_Key: rc04.reef.boat.heading
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270303
-    m_Key: st06.taoji_homecoming.pavilion.body
+    m_Key: rc04.reef.boat.body
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270304
-    m_Key: st06.taoji_homecoming.choice.pavilion_keep
+    m_Key: rc04.reef.boat.board
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270305
-    m_Key: st06.taoji_homecoming.choice.pavilion_rebuild
+    m_Key: rc04.reef.boat.not_yet
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270306
-    m_Key: st06.taoji_homecoming.choice.pavilion_theirs
+    m_Key: rc04.reef.crossing.heading
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270307
-    m_Key: st06.taoji_homecoming.pavilion.kept
+    m_Key: rc04.reef.crossing.body
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270308
-    m_Key: st06.taoji_homecoming.pavilion.rebuilt
+    m_Key: rc04.reef.crossing.into_fog
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270309
+    m_Key: rc04.reef.ending.lure
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270310
+    m_Key: rc04.reef.ending.beacon
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270311
+    m_Key: rc04.reef.ending.decoy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270312
+    m_Key: rc04.reef.ending.song
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270313
+    m_Key: rc04.reef.ending.close
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270314
+    m_Key: st06.taoji_homecoming.choice.market_day
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270315
+    m_Key: st06.taoji_homecoming.title.pavilion
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270316
+    m_Key: st06.taoji_homecoming.pavilion.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270317
+    m_Key: st06.taoji_homecoming.choice.pavilion_keep
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270318
+    m_Key: st06.taoji_homecoming.choice.pavilion_rebuild
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270319
+    m_Key: st06.taoji_homecoming.choice.pavilion_theirs
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270320
+    m_Key: st06.taoji_homecoming.pavilion.kept
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270321
+    m_Key: st06.taoji_homecoming.pavilion.rebuilt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270322
     m_Key: st06.taoji_homecoming.pavilion.theirs
     m_Metadata:
       m_Items: []

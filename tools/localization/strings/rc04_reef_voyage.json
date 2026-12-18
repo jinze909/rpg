@@ -1,0 +1,54 @@
+{
+  "walk.m09.reef_boat.arrive": {
+    "en": "Qi Que's boat, for the fog reef to the southeast. Press {0} / Pad A to go over.",
+    "zh": "祁雀的船，去东南方的雾礁。按 {0}／手柄 A 过去看看。"
+  },
+  "rc04.reef.boat.heading": {
+    "en": "Ding Yue, Whereabouts Unknown",
+    "zh": "丁岳，下落待查"
+  },
+  "rc04.reef.boat.body": {
+    "en": "At the west end of the quay, Qi Que spreads her chart on a fish basket. That fog has wrecked three boats in three months.\nQi Que: \"One tide window, no night on the reef. Past it I turn for home, whoever calls.\"\nA fisherwoman waits in the stern to show you the rock.",
+    "zh": "码头西头，祁雀把海图摊在倒扣的鱼筐上。东南海上那片雾，三个月撞了三条船。\n祁雀：“那片礁我绝不过夜。就一个潮窗，过了点，谁喊我都不回。”\n要跟去认礁的渔婆，已经坐在船尾了。"
+  },
+  "rc04.reef.boat.board": {
+    "en": "Board for the tide window",
+    "zh": "上船，赶这个潮窗"
+  },
+  "rc04.reef.boat.not_yet": {
+    "en": "Not yet, I have business here",
+    "zh": "还有事要办"
+  },
+  "rc04.reef.crossing.heading": {
+    "en": "Southeast, Into the Fog",
+    "zh": "往东南，进雾"
+  },
+  "rc04.reef.crossing.body": {
+    "en": "Half a day southeast, and the sun fades. The fog bank is dead ahead.\nQi Que slows the boat to a crawl.\nQi Que: \"Call out. We move when you can tell who answers.\"",
+    "zh": "船往东南走了半天，太阳一点点淡下去，雾就在船头前面。\n祁雀把船速放到最慢。\n祁雀：“喊吧。听清是谁在答，再走。”"
+  },
+  "rc04.reef.crossing.into_fog": {
+    "en": "Into the fog",
+    "zh": "进雾"
+  },
+  "rc04.reef.ending.lure": {
+    "en": "A decoy on a little raft draws the voice off across the reef.\nOut of the fog, Ding Yue squints as if he hasn't seen light in years. He offers to work off the debt; the fisherwoman neither nods nor shakes her head.\nIn your roster, Ding Yue's page has a new line in her hand.",
+    "zh": "假声源放上小筏，推向礁的另一边，雾里那个声音追了过去。\n船出了雾，丁岳眯起眼睛，像很多年没见过这么亮的光。他说愿意做工还债，渔婆没点头，也没摇头。\n名册上，丁岳那一页多了一行字，是渔婆的笔迹。"
+  },
+  "rc04.reef.ending.beacon": {
+    "en": "The echo stays. A beacon goes up on the outer rocks, waiting for someone to keep it, and the ships go the long way round.\nDing Yue stays on his reef, calling the names each night, and something still answers.\nIn your roster, Ding Yue's page has a new line in the fisherwoman's hand.",
+    "zh": "雾里的回声留着。外围立起航标，等着愿意年年来守的人，商船从此绕远。\n丁岳还在礁上，每夜叫那些名字，雾里也还有声音答他。\n名册上，丁岳那一页多了一行字，是渔婆的笔迹。"
+  },
+  "rc04.reef.ending.decoy": {
+    "en": "The decoy calls, the beast follows, and the crew strike from behind the rocks. The beast is dead.\nDing Yue has lost the only thing that ever answered him. That night no one calls names from the reef.\nIn your roster, Ding Yue's page has a new line in the fisherwoman's hand.",
+    "zh": "假声源在雾里一声声地响，兽追了过去，船工伏在礁后动了手。兽死了。\n丁岳失去了唯一的应答者。那一夜，礁上第一次没有人叫名字。\n名册上，丁岳那一页多了一行字，是渔婆的笔迹。"
+  },
+  "rc04.reef.ending.song": {
+    "en": "A Yuan sings in the bow, every verse different; the beast loses its mark and the crew strike. It is dead.\nDing Yue has lost the only thing that ever answered him. A Yuan: \"I don't think I'll dare sing in fog again.\"\nIn your roster, Ding Yue's page has a new line in the fisherwoman's hand.",
+    "zh": "阿鸢站上船头唱歌，每一遍都不一样。兽学不会，丢了目标，船工趁机伏击。兽死了。\n丁岳失去了唯一的应答者。回程时阿鸢说：“我以后不敢在雾里唱歌了。”\n名册上，丁岳那一页多了一行字，是渔婆的笔迹。"
+  },
+  "rc04.reef.ending.close": {
+    "en": "Sail back to Linchao",
+    "zh": "坐船回临潮"
+  }
+}

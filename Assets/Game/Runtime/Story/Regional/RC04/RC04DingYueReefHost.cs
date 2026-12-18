@@ -33,6 +33,8 @@ namespace Rpg.Runtime
         public RC04ReefResolutionView ActiveResolutionView =>
             (resolutionView != null && !resolutionView.IsDisposed) ? resolutionView : null;
         public bool ApproachConfirmed => approachConfirmed;
+        /// <summary>Runs once a resolution is saved and the reef panel has closed.</summary>
+        public Action Settled { get; set; }
         public bool IsDisposed => disposed;
         public bool IsResolved =>
             RC04DingYueReefFacts.TryRead(getInt, out RC04ReefRecord? saved) &&
@@ -262,6 +264,7 @@ namespace Rpg.Runtime
                 expectedView.Dispose();
                 resolutionView = null;
                 openedArrivalSequence = null;
+                Settled?.Invoke();
                 return true;
             }
             catch (AbandonedReefException)
