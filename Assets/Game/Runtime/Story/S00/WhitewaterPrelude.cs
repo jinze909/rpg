@@ -269,7 +269,8 @@ namespace Rpg.Runtime
                 skipCompletedReplay.onClick.RemoveAllListeners();
             repairPause?.Dispose();
             repairPause = null;
-            defenseEncounter?.Stop();
+            if (defenseEncounter != null)
+                defenseEncounter.Stop();
             // AudioSource belongs to the scene canvas and stops with it.
             // Release the generated sample clip when the temporary scene ends.
             if (firstBellClip != null)
@@ -469,7 +470,8 @@ namespace Rpg.Runtime
         {
             repairPause?.Dispose();
             repairPause = null;
-            defenseEncounter?.Stop();
+            if (defenseEncounter != null)
+                defenseEncounter.Stop();
             // Leaving the unfinished prologue never awards quest experience.
             // Makinom retains only dialogue/repair outcomes already earned
             // through real player interactions.
