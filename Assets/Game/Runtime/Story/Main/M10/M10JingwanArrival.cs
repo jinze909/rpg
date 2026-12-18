@@ -79,10 +79,15 @@ namespace Rpg.Runtime
         public const string MismatchKey = "m10.assembly.one_name.delay";
         public const string HallLockedKey = "m10.jingwan.hall.locked";
         /// <summary>Said once at the hall door while a quay case is still open:
-        /// RC-02 at the intake window, ST-01 at the theater, or both.</summary>
+        /// RC-02 at the intake window, ST-01 at the theater, ST-05 at doors 17
+        /// and 18, or any mix of them.</summary>
         public const string HallIntakeOpenKey = "m10.jingwan.hall.intake_open";
         public const string HallTheaterOpenKey = "m10.jingwan.hall.theater_open";
         public const string HallBothOpenKey = "m10.jingwan.hall.both_open";
+        public const string HallCourtyardOpenKey = "m10.jingwan.hall.courtyard_open";
+        public const string HallIntakeCourtyardOpenKey = "m10.jingwan.hall.intake_courtyard_open";
+        public const string HallTheaterCourtyardOpenKey = "m10.jingwan.hall.theater_courtyard_open";
+        public const string HallAllOpenKey = "m10.jingwan.hall.all_open";
         public const string PastryKey = "m10.jingwan.pastry.body";
         public const string CloseKey = "m10.jingwan.close";
         public const int BoardChoice = 0;
@@ -471,6 +476,14 @@ namespace Rpg.Runtime
             {
                 bool intakeOpen = intake.YiLeiAtWindow && !intake.IsSettled;
                 bool theaterOpen = theater.IsOpen && !theater.IsSettled;
+                // ST-05 now pays off at the M15 banquet, so missing it here
+                // costs the player something later: name it too.
+                bool courtyardOpen = courtyard.IsOpen && !courtyard.IsSettled;
+                if (courtyardOpen)
+                    return intakeOpen && theaterOpen ? HallAllOpenKey
+                        : intakeOpen ? HallIntakeCourtyardOpenKey
+                        : theaterOpen ? HallTheaterCourtyardOpenKey
+                        : HallCourtyardOpenKey;
                 return intakeOpen && theaterOpen ? HallBothOpenKey
                     : intakeOpen ? HallIntakeOpenKey
                     : theaterOpen ? HallTheaterOpenKey
@@ -482,8 +495,8 @@ namespace Rpg.Runtime
         {
             if (!ThreeRecordsMatched)
                 return StopCard(null, HallLockedKey);
-            // Submitting the assembly releases the quay, and an open RC-02 or
-            // ST-01 is missed for this visit. Say so once; the next press goes in.
+            // Submitting the assembly releases the quay, and an open RC-02,
+            // ST-01 or ST-05 is missed for this visit. Say so once; the next press goes in.
             string reminder = hallReminded ? null : HallReminderKey;
             if (reminder != null)
             {

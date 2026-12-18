@@ -143,6 +143,22 @@
     "en": "The intake window is still lit, and the Tide Road business at the west-end theater isn't settled either. Once the assembly opens, the quay breaks up and neither will be seen to on this visit. Push the door again to go in, or Go On to see to them first.",
     "zh": "接纳处的窗口还亮着，西头剧院《潮路》的事也还没了结。会盟一开，码头就散了，这两件这一趟都办不成了。再推一次门就进大厅；先去办就按“继续”。"
   },
+  "m10.jingwan.hall.courtyard_open": {
+    "en": "Guests with gifts still pack the gate of doors 17 and 18, and the business in that yard isn't settled. Once the assembly opens, the quay breaks up and that won't be seen to on this visit. Push the door again to go in, or Go On to see to it first.",
+    "zh": "十七号院门口还挤着提礼物的客人，院子里的事还没了结。会盟一开，码头就散了，那边这一趟就顾不上了。再推一次门就进大厅；先去十七号院就按“继续”。"
+  },
+  "m10.jingwan.hall.intake_courtyard_open": {
+    "en": "The intake window is still lit, and the business at doors 17 and 18 isn't settled either. Once the assembly opens, the quay breaks up and neither will be seen to on this visit. Push the door again to go in, or Go On to see to them first.",
+    "zh": "接纳处的窗口还亮着，十七号院的事也还没了结。会盟一开，码头就散了，这两件这一趟都办不成了。再推一次门就进大厅；先去办就按“继续”。"
+  },
+  "m10.jingwan.hall.theater_courtyard_open": {
+    "en": "The Tide Road business at the west-end theater isn't settled, and neither is the business at doors 17 and 18. Once the assembly opens, the quay breaks up and neither will be seen to on this visit. Push the door again to go in, or Go On to see to them first.",
+    "zh": "西头剧院《潮路》的事还没了结，十七号院的事也是。会盟一开，码头就散了，这两件这一趟都办不成了。再推一次门就进大厅；先去办就按“继续”。"
+  },
+  "m10.jingwan.hall.all_open": {
+    "en": "The intake window is still lit, and neither the Tide Road business at the theater nor the business at doors 17 and 18 is settled. Once the assembly opens, the quay breaks up and none of it will be seen to on this visit. Push the door again to go in, or Go On to see to them first.",
+    "zh": "接纳处的窗口还亮着，西头剧院《潮路》和十七号院的事也都还没了结。会盟一开，码头就散了，这几件这一趟都办不成了。再推一次门就进大厅；先去办就按“继续”。"
+  },
   "m10.jingwan.pastry.body": {
     "en": "Qi Que: \"Pastries here cost three times what they do at home. I'm buying.\"",
     "zh": "祁雀：“这里的甜点贵三倍，我买。”"

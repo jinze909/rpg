@@ -547,6 +547,10 @@ namespace Rpg.Tests.Editor
             "m10.jingwan.hall.intake_open",
             "m10.jingwan.hall.theater_open",
             "m10.jingwan.hall.both_open",
+            "m10.jingwan.hall.courtyard_open",
+            "m10.jingwan.hall.intake_courtyard_open",
+            "m10.jingwan.hall.theater_courtyard_open",
+            "m10.jingwan.hall.all_open",
             "m10.jingwan.pastry.body",
             "m10.jingwan.close",
             // tools/localization/strings/st01_jingwan_theater.json

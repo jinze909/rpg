@@ -244,6 +244,74 @@ namespace Rpg.Tests.Editor
             }
         }
 
+        private static M10JingwanArrival BoardForJingwan(M06MineCampSceneHost host)
+        {
+            M10JingwanArrival trip = host.ActiveJingwanArrival;
+            LinchaoTownWalk walk = trip.Walk;
+            Assert.That(walk.PlaceAtSpot(M10JingwanArrival.NoticeSpot), Is.True);
+            Assert.That(walk.TryArriveAtSpot(), Is.True);
+            host.ActiveCampaignEntry.CommandHub.FinaleHub.ActiveM10Host.ActiveWorldNoticeView
+                .AcknowledgeButton.onClick.Invoke();
+            host.Tick(0.016f);
+            Assert.That(walk.PlaceAtSpot(M10JingwanArrival.FerrySpot), Is.True);
+            Assert.That(walk.TryArriveAtSpot(), Is.True);
+            trip.ActiveCard.Choice(M10JingwanArrival.BoardChoice).onClick.Invoke();
+            trip.ActiveCard.Choice(0).onClick.Invoke();
+            Assert.That(trip.Phase, Is.EqualTo(M10JingwanPhase.Quay));
+            return trip;
+        }
+
+        [Test]
+        public void TheHallDoorNamesTheCourtyardUntilTheCoupleHaveSettledIt()
+        {
+            // ST-05 pays off at the M15 banquet, so the hall door, which warns
+            // that the assembly breaks up the quay, names doors 17 and 18 too.
+            Dictionary<string, int> values = SeedThroughBerthTable();
+            var written = new List<string>();
+            M06MineCampSceneHost host = Resume(root.transform, values, written, () => { });
+            try
+            {
+                M10JingwanArrival trip = BoardForJingwan(host);
+                Assert.That(trip.Intake.YiLeiAtWindow, Is.False, "The name is not matched yet.");
+                Assert.That(trip.Theater.IsOpen && trip.Courtyard.IsOpen, Is.True);
+                Assert.That(trip.HallReminderKey, Is.EqualTo(M10JingwanArrival.HallTheaterCourtyardOpenKey));
+                foreach (string key in new[]
+                {
+                    M10JingwanArrival.HallCourtyardOpenKey, M10JingwanArrival.HallIntakeCourtyardOpenKey,
+                    M10JingwanArrival.HallTheaterCourtyardOpenKey, M10JingwanArrival.HallAllOpenKey
+                })
+                {
+                    Assert.That(En(key), Does.Contain("doors 17 and 18"), key);
+                    Assert.That(RpgUiLocalization.Get(key, RpgUiLocalization.Chinese), Does.Contain("十七号院"), key);
+                }
+            }
+            finally
+            {
+                host.Dispose();
+            }
+
+            // A couple whose story is settled drops out of the reminder.
+            values = SeedThroughBerthTable();
+            Func<string, int> read = M08LinchaoNightTownTests.Reader(values);
+            Action<string, int> write = (k, v) => values[k] = v;
+            Assert.That(ST05TwoDoorsFacts.TryRecordHome(new ST05HouseholdRecord(
+                ST05BedResolution.ConvertBedToCourtyardBenches,
+                ST05HomeArrangement.KeepTwoDoorsAndCourtyardTable, false), read, write), Is.True);
+            Assert.That(ST05TwoDoorsFacts.TryRecordAssignment(ST05ChengAssignment.StayLocal, read, write), Is.True);
+            written.Clear();
+            host = Resume(root.transform, values, written, () => { });
+            try
+            {
+                M10JingwanArrival trip = BoardForJingwan(host);
+                Assert.That(trip.Courtyard.IsSettled, Is.True);
+                Assert.That(trip.HallReminderKey, Is.EqualTo(M10JingwanArrival.HallTheaterOpenKey));
+            }
+            finally
+            {
+                host.Dispose();
+            }
+        }
+
         [Test]
         public void JiangShensGateStillOpensTheLedgerAndClosingItReturnsToTheFerryTown()
         {
@@ -436,8 +504,8 @@ namespace Rpg.Tests.Editor
                 yield return Frames(host, 2);
                 Assert.That(hud.DirectionText, Is.EqualTo(En(M10JingwanArrival.HallGoalKey)));
 
-                // RC-02 and ST-01 are both open: the first push at the hall door
-                // says the assembly ends both for this visit; nothing is written.
+                // RC-02, ST-01 and ST-05 are all open: the first push at the hall
+                // door says the assembly ends them for this visit; nothing is written.
                 yield return WalkTo(host, map, () => quay.StopHere == M10JingwanArrival.HallStop,
                     new Vector2(38.5f, 18.5f));
                 Assert.That(trip.Intake.YiLeiAtWindow && !trip.Intake.IsSettled, Is.True);
@@ -446,8 +514,10 @@ namespace Rpg.Tests.Editor
                 yield return Frames(host, 1);
                 RpgStoryChoiceCardView reminder = trip.ActiveCard;
                 Assert.That(reminder, Is.Not.Null);
-                Assert.That(reminder.BodyKey, Is.EqualTo(M10JingwanArrival.HallBothOpenKey));
-                Assert.That(reminder.Body.text, Does.Contain("intake window").And.Contain("theater"));
+                Assert.That(trip.Courtyard.IsOpen && !trip.Courtyard.IsSettled, Is.True);
+                Assert.That(reminder.BodyKey, Is.EqualTo(M10JingwanArrival.HallAllOpenKey));
+                Assert.That(reminder.Body.text, Does.Contain("intake window").And.Contain("theater")
+                    .And.Contain("doors 17 and 18"));
                 Assert.That(entry.CommandHub.FinaleHub.ActiveM10Host?.ActiveView, Is.Null,
                     "The reminder does not open the assembly.");
                 RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
@@ -708,7 +778,8 @@ namespace Rpg.Tests.Editor
                 Assert.That(read(M10AssemblyFacts.ConfirmedKey), Is.Zero);
                 Assert.That(trip.Theater.IsSettled, Is.True);
                 Assert.That(trip.HallReminderKey, Is.EqualTo(trip.Intake.YiLeiAtWindow
-                    ? M10JingwanArrival.HallIntakeOpenKey : null), "A settled theater drops out of the hall reminder.");
+                    ? M10JingwanArrival.HallIntakeCourtyardOpenKey : M10JingwanArrival.HallCourtyardOpenKey),
+                    "A settled theater drops out of the hall reminder; the untouched courtyard stays.");
             }
             finally
             {
@@ -866,14 +937,14 @@ namespace Rpg.Tests.Editor
                 Assert.That(trip.IsOnQuay, Is.True);
                 Assert.That(read(M10AssemblyFacts.ConfirmedKey), Is.Zero);
 
-                // With RC-02 settled, the hall door names only the theater.
+                // With RC-02 settled, the hall door names the theater and the courtyard.
                 Assert.That(intake.IsSettled, Is.True);
-                Assert.That(trip.HallReminderKey, Is.EqualTo(M10JingwanArrival.HallTheaterOpenKey));
+                Assert.That(trip.HallReminderKey, Is.EqualTo(M10JingwanArrival.HallTheaterCourtyardOpenKey));
                 yield return WalkTo(host, map, () => quay.StopHere == M10JingwanArrival.HallStop,
                     new Vector2(38.5f, 18.5f));
                 hud.InvestigateButton.onClick.Invoke();
                 yield return Frames(host, 1);
-                Assert.That(trip.ActiveCard?.BodyKey, Is.EqualTo(M10JingwanArrival.HallTheaterOpenKey));
+                Assert.That(trip.ActiveCard?.BodyKey, Is.EqualTo(M10JingwanArrival.HallTheaterCourtyardOpenKey));
                 Assert.That(trip.ActiveCard.Body.text, Does.Not.Contain("intake window"));
                 trip.ActiveCard.Choice(0).onClick.Invoke();
                 yield return Frames(host, 2);
