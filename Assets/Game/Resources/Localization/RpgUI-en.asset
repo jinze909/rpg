@@ -11946,6 +11946,26 @@ MonoBehaviour:
     m_Localized: "Leave Luting"
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955270321
+    m_Localized: "ZHONGLING — THE CLOSED BATHHOUSE"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270322
+    m_Localized: "Word comes from Zhongling. He Di shut her bathhouse half a year ago, and someone keeps leaving her notes on her late master's old paper: \"At the third bell, open the door once more.\" She has had three and answered none.\nGoing means a night or two at Zhongling with her. If you don't go, the notes stay unanswered."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270323
+    m_Localized: "Go to Zhongling"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270324
+    m_Localized: "Not Now"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270325
+    m_Localized: "Leave Zhongling"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

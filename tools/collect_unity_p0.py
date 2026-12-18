@@ -197,8 +197,15 @@ ST02_LUTING_FRAMES = tuple(
     (f"st02-luting-{stage}-960x540.png", 960, 540)
     for stage in ("word-zh", "workshops-zh", "old-lock-zh", "ending-zh", "ending-en")
 )
+# ST-03 in the M02 window: ST03ZhonglingBathhouseDetourTests (the word from
+# Zhongling, the closed bathhouse and the plans over Zhongling at night, and
+# the ending).
+ST03_ZHONGLING_FRAMES = tuple(
+    (f"st03-zhongling-{stage}-960x540.png", 960, 540)
+    for stage in ("word-zh", "closed-zh", "plans-zh", "ending-zh", "ending-en")
+)
 CAMPAIGN_MAP_FRAMES = (CAMPAIGN_MAP_FRAMES + M10_JINGWAN_FRAMES + M16_JINGWAN_FRAMES + RC03_BAIJI_FRAMES +
-                       RC04_REEF_FRAMES + ST02_LUTING_FRAMES)
+                       RC04_REEF_FRAMES + ST02_LUTING_FRAMES + ST03_ZHONGLING_FRAMES)
 # M00 pause: M00MemorialSquareTests. The custom pause card on a phone held
 # upright (320x800 captured as its 960x2400 logical canvas) in Chinese and
 # English, and the unchanged 16:9 card.
@@ -398,6 +405,10 @@ ADDITIONAL_UNITY_TESTS = {
     "Assets/Game/Tests/Editor/ST02LutingLanternDetourTests.cs": {
         "GoingToLutingPlaysTheFestivalAndReadsItsEnd":
             "Rpg.Tests.Editor.ST02LutingLanternDetourTests.GoingToLutingPlaysTheFestivalAndReadsItsEnd",
+    },
+    "Assets/Game/Tests/Editor/ST03ZhonglingBathhouseDetourTests.cs": {
+        "GoingToZhonglingPlaysTheBathhouseAndReadsItsEnd":
+            "Rpg.Tests.Editor.ST03ZhonglingBathhouseDetourTests.GoingToZhonglingPlaysTheBathhouseAndReadsItsEnd",
     },
     "Assets/Game/Tests/Editor/M16EpilogueGameViewEvidenceTests.cs": {
         "DeskLetterReadoutsCaptureChineseAndEnglishGameViewEvidence":

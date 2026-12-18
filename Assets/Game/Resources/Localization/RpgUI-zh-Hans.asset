@@ -11942,6 +11942,26 @@ MonoBehaviour:
     m_Localized: "离开芦汀"
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955270321
+    m_Localized: "钟岭 · 关门半年的澡堂"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270322
+    m_Localized: "钟岭捎来口信。贺荻的澡堂关了半年，有人一直拿她已故师傅的旧纸给她留字条：“第三声钟，再开一次门。”她已经收了三封，一封都没回。\n去钟岭，要陪她待上一两晚；不去，那些字条就一直没人回。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270323
+    m_Localized: "去钟岭"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270324
+    m_Localized: "这次不去"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270325
+    m_Localized: "离开钟岭"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
