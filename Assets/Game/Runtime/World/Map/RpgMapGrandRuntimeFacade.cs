@@ -57,7 +57,8 @@ namespace Rpg.Runtime
             int streamingRadiusChunks = RpgExpandedWorldScale.DefaultStreamingRadiusChunks,
             Sprite[] overrideTileSlices = null)
         {
-            _parent = parent ?? throw new ArgumentNullException(nameof(parent));
+            if (parent == null) throw new ArgumentNullException(nameof(parent));
+            _parent = parent;
             _getInt = getInt ?? (_ => 0);
             _setInt = setInt ?? ((_, __) => { });
             _onToast = onToast;
