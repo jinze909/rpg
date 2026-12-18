@@ -367,10 +367,11 @@ namespace Rpg.Runtime
                         {
                             BaseEventData focus = null;
                             GameObject before = null;
-                            if (questTrackButtons.TryGetValue(q.QuestId, out Button old))
+                            if (questTrackButtons.TryGetValue(q.QuestId, out Button old) && old != null)
                             {
                                 before = old.gameObject;
-                                focus = old.GetComponent<RpgMapJournalRowFocus>()?.SelectionOwner;
+                                RpgMapJournalRowFocus rowFocus = old.GetComponent<RpgMapJournalRowFocus>();
+                                focus = rowFocus != null ? rowFocus.SelectionOwner : null;
                                 if (focus != null && focus.selectedObject != before)
                                     focus = null;
                             }
