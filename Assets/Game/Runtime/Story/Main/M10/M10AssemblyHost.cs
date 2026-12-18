@@ -55,7 +55,8 @@ namespace Rpg.Runtime
             Action<string, int> setInt,
             Func<bool> atLinchaoFerry = null)
         {
-            this.parent = parent ?? throw new ArgumentNullException(nameof(parent));
+            if (parent == null) throw new ArgumentNullException(nameof(parent));
+            this.parent = parent;
             this.atJingwanAssembly = atJingwanAssembly ??
                 throw new ArgumentNullException(nameof(atJingwanAssembly));
             this.atLinchaoFerry = atLinchaoFerry ?? (() => false);

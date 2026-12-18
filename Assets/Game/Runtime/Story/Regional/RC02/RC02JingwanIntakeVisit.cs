@@ -57,7 +57,8 @@ namespace Rpg.Runtime
         public RC02JingwanIntakeVisit(Transform parent, Func<string, int> getInt, Action<string, int> setInt,
             Func<bool> live, Func<string> stopHere, Func<bool> nameMatched)
         {
-            this.parent = parent ?? throw new ArgumentNullException(nameof(parent));
+            if (parent == null) throw new ArgumentNullException(nameof(parent));
+            this.parent = parent;
             if (getInt == null) throw new ArgumentNullException(nameof(getInt));
             if (setInt == null) throw new ArgumentNullException(nameof(setInt));
             this.live = live ?? throw new ArgumentNullException(nameof(live));
