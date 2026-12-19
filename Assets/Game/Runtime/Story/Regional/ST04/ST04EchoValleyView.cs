@@ -10,7 +10,7 @@ namespace Rpg.Runtime
     /// rescue, sound experiment, entrance, drain action and beast outcome.
     /// No button can spawn a rescued surveyor or bypass ORK combat.
     /// </summary>
-    public sealed class ST04EchoValleyView : IDisposable
+    public sealed class ST04EchoValleyView : IDisposable, IRpgCampaignStopView
     {
         private readonly GameObject canvasObject;
         private readonly RectTransform panel;

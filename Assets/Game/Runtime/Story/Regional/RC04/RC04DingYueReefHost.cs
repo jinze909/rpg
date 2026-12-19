@@ -35,6 +35,14 @@ namespace Rpg.Runtime
         public bool ApproachConfirmed => approachConfirmed;
         /// <summary>Runs once a resolution is saved and the reef panel has closed.</summary>
         public Action Settled { get; set; }
+        /// <summary>
+        /// Scene evidence for the reef panel: whether the scene can start
+        /// what a kill still lacks (A Yuan's song or the decoy ambush, and
+        /// the fight). Null: the kill choices only open on prepared evidence.
+        /// </summary>
+        public Func<RC04Resolution, bool> PreparationAvailable { get; set; }
+        /// <summary>Starts that preparation; the scene brings the player back to the reef.</summary>
+        public Action<RC04Resolution> PreparationRequested { get; set; }
         public bool IsDisposed => disposed;
         public bool IsResolved =>
             RC04DingYueReefFacts.TryRead(getInt, out RC04ReefRecord? saved) &&
@@ -156,7 +164,8 @@ namespace Rpg.Runtime
                 // Keep the original listening view until construction and
                 // its scene-evidence callbacks have finished successfully.
                 var next = new RC04ReefResolutionView(
-                    parent, expectedSession, verifiedSceneConditions, HandleResolutionRequested);
+                    parent, expectedSession, verifiedSceneConditions, HandleResolutionRequested,
+                    PreparationAvailableNow, PreparationRequestedNow);
                 try
                 {
                     RequireApproach();
@@ -277,6 +286,19 @@ namespace Rpg.Runtime
             {
                 settling = false;
             }
+        }
+
+        private bool PreparationAvailableNow(RC04Resolution resolution)
+        {
+            Func<RC04Resolution, bool> available = PreparationAvailable;
+            return !disposed && !settling && available != null &&
+                PreparationRequested != null && available(resolution);
+        }
+
+        private void PreparationRequestedNow(RC04Resolution resolution)
+        {
+            if (!PreparationAvailableNow(resolution)) return;
+            PreparationRequested(resolution);
         }
 
         private sealed class AbandonedReefException : Exception { }
