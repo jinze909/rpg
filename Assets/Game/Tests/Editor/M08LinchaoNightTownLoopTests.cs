@@ -548,14 +548,35 @@ namespace Rpg.Tests.Editor
             input.Set(gamepad.leftStick, Vector2.right);
             // Generous for a slow editor: both sides count at most 50 ms a frame.
             float deadline = Time.realtimeSinceStartup + 10f;
+            int timeChanges = 0;
+            LinchaoTimeOfDay lastTime = before;
             while (town.IsInCurtain && Time.realtimeSinceStartup < deadline)
             {
                 if (director.Phase == TransitionCurtainPhase.Closing)
                     Assert.That(town.World.TimeOfDay, Is.EqualTo(before), "The town changes only once shut.");
+
+                if (town.World.TimeOfDay != lastTime)
+                {
+                    timeChanges++;
+                    lastTime = town.World.TimeOfDay;
+                    Assert.That(director.IsCanvasActive, Is.True, "The first new town frame is hidden.");
+                    Assert.That(director.ClosedProgress, Is.GreaterThanOrEqualTo(0.98f),
+                        "The time changes before the closed curtain reveals the town.");
+                    Canvas curtain = director.CurtainCanvas;
+                    Assert.That(curtain, Is.Not.Null);
+                    string stage = before == LinchaoTimeOfDay.Day ? "nightfall" : "daybreak";
+                    RpgFrameCapture.CaptureWorldWithCanvas(town.World, curtain,
+                        "m08-town-" + stage + "-time-swap-960x540", 960, 540);
+                    RpgFrameCapture.CaptureWorldWithNativePixelCrop(town.World,
+                        "m08-town-" + stage + "-time-swap-320x800", 320, 800, overlayCanvas: curtain);
+                }
+
                 yield return Frames(host, 1);
             }
             input.Set(gamepad.leftStick, Vector2.zero);
             Assert.That(town.IsInCurtain, Is.False, "The curtain opens and gives the walk back.");
+            Assert.That(timeChanges, Is.EqualTo(1), "Observe a single time change during the curtain.");
+            Assert.That(director.IsCanvasActive, Is.False, "The curtain hides before returning input.");
             Assert.That(town.Walk.WalkerPosition, Is.EqualTo(standing), "Input is blocked under the curtain.");
             Assert.That(town.World.TimeOfDay, Is.Not.EqualTo(before));
         }
