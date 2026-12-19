@@ -504,6 +504,35 @@ namespace Rpg.Tests.Editor
 
         // ---- Real ORK -------------------------------------------------------
 
+        private static void CaptureFight(RpgSkirmishView view, string stage)
+        {
+            Canvas canvas = view.Panel.GetComponentInParent<Canvas>();
+            string originalLanguage = RpgUiLocalization.Language;
+            float originalAspect = (float)Mathf.Max(1, Screen.width) / Mathf.Max(1, Screen.height);
+            try
+            {
+                foreach (string language in new[] { RpgUiLocalization.Chinese, RpgUiLocalization.English })
+                {
+                    RpgUiLocalization.SetLanguage(language);
+                    string suffix = language == RpgUiLocalization.Chinese ? "zh" : "en";
+                    view.LayoutForViewportAspect(16f / 9f);
+                    view.Refresh();
+                    Canvas.ForceUpdateCanvases();
+                    RpgFrameCapture.CaptureOverlayCanvasAt(canvas, $"st04-beast-fight-{stage}-{suffix}-16x9", 960, 540);
+                    view.LayoutForViewportAspect(450f / 1000f);
+                    view.Refresh();
+                    Canvas.ForceUpdateCanvases();
+                    RpgFrameCapture.CaptureOverlayCanvasAt(canvas, $"st04-beast-fight-{stage}-{suffix}-portrait", 450, 1000);
+                }
+            }
+            finally
+            {
+                RpgUiLocalization.SetLanguage(originalLanguage);
+                view.LayoutForViewportAspect(originalAspect);
+                view.Refresh();
+            }
+        }
+
         private static IEnumerator WaitForFrameworks()
         {
             Assert.That(EditorApplication.isPlaying, Is.True, "Enter Play Mode from the test method itself.");
@@ -566,6 +595,7 @@ namespace Rpg.Tests.Editor
                 yield return RC05MountainSkirmishTests.WaitFor(() => fight.View.Commands[0].gameObject.activeSelf, 5,
                     "the first commands", runner);
                 Assert.That(fight.View.EnemyLine(Larger), Does.Contain("9"), "The opening card shows the lunge at Meng Hui.");
+                CaptureFight(fight.View, "hunt-opening");
 
                 yield return RC05MountainSkirmishTests.Fight(runner,
                     (rules, state, ally) => HuntLine(rules, state)[ally], 6, fight.View);
@@ -573,6 +603,7 @@ namespace Rpg.Tests.Editor
                     "ORK to end the fight", runner);
                 Assert.That(runner.Phase, Is.EqualTo(RpgSkirmishPhase.Won));
                 Assert.That(runner.Director.History.Count, Is.EqualTo(4));
+                CaptureFight(fight.View, "hunt-won");
                 AssertOrkHolds(runner.Director, runner.Director.State);
                 Assert.That(runner.Director.State.AllyHp(Sang), Is.EqualTo(1));
                 Assert.That(ORK.Game.Combatants.GetInBattle(), Is.Empty);
@@ -638,6 +669,7 @@ namespace Rpg.Tests.Editor
                     "the loss choices", runner);
                 Assert.That(fight.View.Commands[0].gameObject.activeSelf, Is.True, "Try again");
                 Assert.That(fight.View.Commands[1].gameObject.activeSelf, Is.True, "Fall back");
+                CaptureFight(fight.View, "drive-lost");
 
                 RC05MountainSkirmishTests.SubmitBattleButton(fight.View.Commands[0]); // try again
                 yield return RC05MountainSkirmishTests.WaitFor(() => runner.Phase == RpgSkirmishPhase.Fighting, 30,
