@@ -33,6 +33,10 @@ namespace Rpg.Runtime
         private readonly RC04DingYueReefSession session;
         private Func<RC04Resolution, bool> verifiedSceneConditions;
         private Func<RC04Resolution, bool> onResolutionRequested;
+        // The scene may start the work a kill needs (A Yuan's song or the
+        // decoy ambush, and the fight) from the kill's own button.
+        private Func<RC04Resolution, bool> canPrepare;
+        private Action<RC04Resolution> onPreparationRequested;
         private bool submitting;
         private bool delivered;
         private bool? portraitLayout;
@@ -59,7 +63,24 @@ namespace Rpg.Runtime
             RC04DingYueReefSession session,
             Func<RC04Resolution, bool> verifiedSceneConditions,
             Func<RC04Resolution, bool> onResolutionRequested)
+            : this(parent, session, verifiedSceneConditions, onResolutionRequested, null, null)
         {
+        }
+
+        /// <param name="canPrepare">True when the scene can start what a kill
+        /// still lacks (the song or the decoy ambush and the fight).</param>
+        /// <param name="onPreparationRequested">Starts it; the scene brings the
+        /// player back with <see cref="ReturnFromPreparation"/>.</param>
+        public RC04ReefResolutionView(
+            Transform parent,
+            RC04DingYueReefSession session,
+            Func<RC04Resolution, bool> verifiedSceneConditions,
+            Func<RC04Resolution, bool> onResolutionRequested,
+            Func<RC04Resolution, bool> canPrepare,
+            Action<RC04Resolution> onPreparationRequested)
+        {
+            this.canPrepare = canPrepare;
+            this.onPreparationRequested = onPreparationRequested;
             if (parent == null) throw new ArgumentNullException(nameof(parent));
             this.session = session ?? throw new ArgumentNullException(nameof(session));
             this.verifiedSceneConditions = verifiedSceneConditions ??
@@ -230,6 +251,46 @@ namespace Rpg.Runtime
             }
         }
 
+        /// <summary>
+        /// The kill this choice needs is not ready yet, but the scene can
+        /// start it from here (pressing the choice starts it).
+        /// </summary>
+        public bool CanPrepare(RC04Resolution resolution)
+        {
+            if (disposed || delivered || submitting || CanvasDestroyed() ||
+                !session.TidalWindowLocated || session.IsResolved ||
+                canPrepare == null || onPreparationRequested == null ||
+                (resolution != RC04Resolution.KillMimicBeastWithAyuanSong &&
+                 resolution != RC04Resolution.KillMimicBeastWithPreparedDecoy) ||
+                CanChoose(resolution))
+                return false;
+            return canPrepare(resolution);
+        }
+
+        /// <summary>
+        /// Back on the reef after the scene's preparation: the panel shows
+        /// again at the last page of the case (where what changed is
+        /// written), with the choices that are open now.
+        /// </summary>
+        public void ReturnFromPreparation()
+        {
+            if (disposed || IsDestroyedExternally()) return;
+            panel.gameObject.SetActive(true);
+            Button focus = RefreshContent();
+            restoringFinishedPager = true;
+            try
+            {
+                pager.FinishAll();
+            }
+            finally
+            {
+                restoringFinishedPager = false;
+            }
+            lastPagerPassageKey = CurrentPassageKey();
+            if (focus != null)
+                KeepFocus(focus);
+        }
+
         private string CurrentPassageKey() =>
             $"{delivered}:{session.IsResolved}:{session.TidalWindowLocated}:{session.AyuanSongPlayed}:{session.DecoyAmbushPrepared}:{session.DecoyBeastDefeatVerified}:{session.CompletedRecord?.Resolution}:{submitting}";
 
@@ -262,7 +323,9 @@ namespace Rpg.Runtime
             if (disposed || restoringFinishedPager || IsDestroyedExternally()) return;
             Button focus = RefreshContent();
             SyncPagerPreservingFinishedState(preserveFinishedPager: false);
-            if (!submitting && focus != null)
+            // Set aside while the scene prepares a kill: the scene's own
+            // card or fight keeps the focus.
+            if (!submitting && focus != null && panel.gameObject.activeInHierarchy)
                 KeepFocus(focus);
         }
 
@@ -330,7 +393,8 @@ namespace Rpg.Runtime
             for (int i = 0; i < buttons.Length; i++)
             {
                 buttons[i].gameObject.SetActive(true);
-                buttons[i].interactable = !submitting && CanChoose(choices[i]);
+                buttons[i].interactable = !submitting &&
+                    (CanChoose(choices[i]) || CanPrepare(choices[i]));
                 if (focus == null && buttons[i].interactable)
                     focus = buttons[i];
             }
@@ -379,6 +443,12 @@ namespace Rpg.Runtime
                 !buttons[index].IsActive() || !buttons[index].IsInteractable())
                 return;
             RC04Resolution choice = choices[index];
+            if (!CanChoose(choice) && CanPrepare(choice))
+            {
+                onPreparationRequested(choice);
+                if (!disposed && !IsDestroyedExternally()) Refresh();
+                return;
+            }
             // Scene facts can change between Refresh and button Submit.
             if (!CanChoose(choice))
             {
@@ -395,6 +465,8 @@ namespace Rpg.Runtime
                 delivered = true;
                 verifiedSceneConditions = null;
                 onResolutionRequested = null;
+                canPrepare = null;
+                onPreparationRequested = null;
             }
             finally
             {
@@ -430,6 +502,8 @@ namespace Rpg.Runtime
             RpgUiLocalization.Changed -= Refresh;
             verifiedSceneConditions = null;
             onResolutionRequested = null;
+            canPrepare = null;
+            onPreparationRequested = null;
             foreach (Button button in buttons)
                 if (button != null) button.onClick.RemoveAllListeners();
             RpgUiTheme.SafeDestroyCanvas(canvasObject);

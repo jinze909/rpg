@@ -148,7 +148,7 @@ namespace Rpg.Runtime
                         completedPassageKey = CurrentPassageKey();
                     Refresh();
                 }
-            }, "Aunt Jiang", "姜婶", "Han Qiao", "韩峤", "Xiaoqi", "小七", "Stonemason", "石匠");
+            }, "Aunt Jiang", "姜婶", "Han Qiao", "韩峤", "Xiaoqi", "小七", "Tao Ji", "陶霁", "Stonemason", "石匠");
             // Each spoken line gets its own page, so the nameplate turns to
             // whoever answers the roll.
             pager.SpeakerPages = true;
@@ -389,12 +389,15 @@ namespace Rpg.Runtime
         {
             bool named = session.XiaoqiHasCustomName;
             string xiaoqi = session.XiaoqiCustomName;
+            // Tao Ji comes before Xiaoqi on the roster, as on the Red Salt
+            // dock. Her line counts only the answers that actually happened.
+            string taoJi = TaoJiRollCallLine(zh);
             if (selectedReader == M15RollCallReader.Protagonist)
             {
                 string own = named
                     ? string.Format(Copy("m15.final_roll_call.rollcall.self.xiaoqi_named", zh), xiaoqi)
                     : Copy("m15.final_roll_call.rollcall.self.xiaoqi_number", zh);
-                return string.Format(Copy("m15.final_roll_call.rollcall.self.body", zh), own);
+                return string.Format(Copy("m15.final_roll_call.rollcall.self.body", zh), taoJi + own);
             }
 
             // Han Qiao and Aunt Jiang each keep their own lines, so English
@@ -403,7 +406,17 @@ namespace Rpg.Runtime
             string xiaoqiTurn = named
                 ? string.Format(Copy(han ? "m15.final_roll_call.rollcall.han.xiaoqi_named" : "m15.final_roll_call.rollcall.jiang.xiaoqi_named", zh), xiaoqi)
                 : Copy(han ? "m15.final_roll_call.rollcall.han.xiaoqi_number" : "m15.final_roll_call.rollcall.jiang.xiaoqi_number", zh);
-            return string.Format(Copy(han ? "m15.final_roll_call.rollcall.han.body" : "m15.final_roll_call.rollcall.jiang.body", zh), xiaoqiTurn);
+            return string.Format(Copy(han ? "m15.final_roll_call.rollcall.han.body" : "m15.final_roll_call.rollcall.jiang.body", zh), taoJi + xiaoqiTurn);
+        }
+
+        private string TaoJiRollCallLine(bool zh)
+        {
+            switch (session.TaoJiEarlierAnswers)
+            {
+                case 1: return Copy("m15.final_roll_call.rollcall.taoji_second", zh);
+                case 2: return Copy("m15.final_roll_call.rollcall.taoji_third", zh);
+                default: return string.Empty;
+            }
         }
 
         // How the last page was answered, as the square saw it. The player

@@ -20,7 +20,8 @@ namespace Rpg.Tests.Editor
             RC02Resolution? borrowedName = null,
             M15SteleInscription inscription = M15SteleInscription.KeepOriginal,
             RC05Resolution? thirdSquad = null,
-            RC01ChenYanOutcome chenYanOutcome = RC01ChenYanOutcome.KeepMarkedDead)
+            RC01ChenYanOutcome chenYanOutcome = RC01ChenYanOutcome.KeepMarkedDead,
+            Action<Func<string, int>, Action<string, int>> moreCases = null)
         {
             Func<string, int> read = Reader(values);
             Action<string, int> write = (k, v) => values[k] = v;
@@ -65,6 +66,7 @@ namespace Rpg.Tests.Editor
             Assert.That(M08FirstWorldNoticeFacts.TryRecord(true, read, write), Is.True);
 
             RC01TestFacts.SeedCompleted(read, write, chenYanOutcome);
+            moreCases?.Invoke(read, write);
             if (borrowedName.HasValue)
             {
                 bool adoption = borrowedName.Value == RC02Resolution.AdoptAsShiLeng;

@@ -39,6 +39,7 @@ namespace Rpg.Tests.Editor
             "pause", BindingFlags.Instance | BindingFlags.NonPublic);
 
         private GameObject root;
+        private RpgSceneTransitionCurtainDirector curtainDirector;
         private string previousLanguage;
         private InputActionAsset controls;
         private readonly List<InputAction> previouslyEnabledActions = new List<InputAction>();
@@ -62,6 +63,10 @@ namespace Rpg.Tests.Editor
         [TearDown]
         public void TearDown()
         {
+            M08LinchaoNightTown.CurtainSource = M08LinchaoNightTown.DefaultCurtainSource;
+            if (curtainDirector != null)
+                curtainDirector.CleanupVisuals();
+            curtainDirector = null;
             if (root != null)
                 UnityEngine.Object.DestroyImmediate(root);
             foreach (EventSystem system in UnityEngine.Object.FindObjectsByType<EventSystem>(FindObjectsInactive.Include))
@@ -141,6 +146,15 @@ namespace Rpg.Tests.Editor
         {
             Assert.That(map.TryGetMarker(name, out Vector2Int cell), Is.True, name);
             return cell;
+        }
+
+        // Weeks after the memorial day the festival is over: by day only the
+        // stall-keepers and a few passers-by are out, never the full crowd.
+        private static void AssertOrdinaryDay(LinchaoSquareWorld world)
+        {
+            Assert.That(world.FestivalOver, Is.True, "M08 is an ordinary day, not the memorial festival.");
+            Assert.That(world.VisibleTownspersonCount, Is.EqualTo(world.OrdinaryDayTownspersonCount));
+            Assert.That(world.VisibleTownspersonCount, Is.GreaterThan(0).And.LessThan(world.TownspersonCount));
         }
 
         private static Vector2Int WalkerCell(M08LinchaoNightTown town)
@@ -536,6 +550,8 @@ namespace Rpg.Tests.Editor
                 Assert.That(town.AtSecondBatchTable, Is.False);
                 foreach (string boatman in M08LinchaoNightTown.BoatmanKeys)
                     Assert.That(town.World.HasResidentAt(boatman), Is.True, boatman);
+                // Daybreak brings back an ordinary working morning, not the festival.
+                AssertOrdinaryDay(town.World);
                 Vector2Int board = Marker(town.World.Map, M08LinchaoNightTown.NoticeBoardMarker);
                 Assert.That(town.World.IsOccupied(board), Is.False, "The board front stays open.");
                 Assert.That(town.Walk.PlaceAtCell(board + new Vector2Int(0, -2)), Is.True);
@@ -566,6 +582,7 @@ namespace Rpg.Tests.Editor
                 Assert.That(town.IsAfterNotice, Is.True);
                 Assert.That(town.World.TimeOfDay, Is.EqualTo(LinchaoTimeOfDay.Day));
                 Assert.That(town.World.HasResidentAt(M08LinchaoNightTown.QiQueKey), Is.True);
+                AssertOrdinaryDay(town.World);
                 Assert.That(town.GoalKey, Is.EqualTo(M08LinchaoNightTown.QiQueGoalKey));
                 Assert.That(town.Walk.HasSpot(M08LinchaoNightTown.NoticeBoardSpot), Is.False);
                 Assert.That(town.Walk.HasSpot(M08LinchaoNightTown.QiQueSpot), Is.True);
@@ -715,6 +732,7 @@ namespace Rpg.Tests.Editor
                 Assert.That(town.World.HostsScene, Is.True);
                 // The workshop narration is a day in town, Shen Li at the bench.
                 Assert.That(town.World.TimeOfDay, Is.EqualTo(LinchaoTimeOfDay.Day));
+                AssertOrdinaryDay(town.World);
                 Assert.That(town.ShenLiOnQuay, Is.False);
                 Assert.That(town.IsDay, Is.False, "A daytime backdrop is not a daybreak.");
                 Assert.That(town.RealDaybreakObserved, Is.False);
@@ -734,6 +752,8 @@ namespace Rpg.Tests.Editor
                 Assert.That(town.IsWalking, Is.True);
                 Assert.That(town.World.HostsScene, Is.False);
                 Assert.That(town.World.TimeOfDay, Is.EqualTo(LinchaoTimeOfDay.Night), "Night falls once it is paid.");
+                Assert.That(town.World.FestivalOver, Is.True);
+                Assert.That(town.World.VisibleTownspersonCount, Is.Zero, "The quay at night is empty.");
                 Assert.That(town.ShenLiOnQuay, Is.True, "She waits on the quay steps.");
                 Assert.That(town.RealDaybreakObserved, Is.False);
                 Assert.That(host.ActiveCampaignEntry.MidgameHub.CanOpenOptionalDockTruth(), Is.True);
@@ -964,6 +984,7 @@ namespace Rpg.Tests.Editor
                 Assert.That(town.IsWalking, Is.True);
                 Assert.That(town.IsAfterNotice, Is.True);
                 Assert.That(town.World.TimeOfDay, Is.EqualTo(LinchaoTimeOfDay.Day));
+                AssertOrdinaryDay(town.World);
                 Assert.That(town.RealDaybreakObserved, Is.False, "No daybreak is fabricated.");
                 Assert.That(town.Walk.ObjectiveText, Is.EqualTo(En(M08LinchaoNightTown.QiQueGoalKey)));
                 Assert.That(host.ActiveCampaignEntry.ActiveMode, Is.EqualTo(ReturnCampaignEntryMode.None));
@@ -1022,5 +1043,276 @@ namespace Rpg.Tests.Editor
             }
         }
 
+            // ---------------------------------------------------------- curtain
+
+        // A curtain director the test steps by hand (edit mode has no Instance).
+        private RpgSceneTransitionCurtainDirector AddCurtain()
+        {
+            var host = new GameObject("M08 test transition curtain");
+            host.transform.SetParent(root.transform, false);
+            curtainDirector = host.AddComponent<RpgSceneTransitionCurtainDirector>();
+            RpgSceneTransitionCurtainDirector director = curtainDirector;
+            M08LinchaoNightTown.CurtainSource = () => director;
+            return director;
+        }
+
+        // 16 ms frames: the curtain sweeps, then the town is ticked with the
+        // same step (the host passes the editor's own unscaled delta, which
+        // edit mode does not control).
+        private static void RunCurtainWhile(Func<bool> condition, RpgSceneTransitionCurtainDirector director,
+            M08LinchaoNightTown town)
+        {
+            for (int frame = 0; condition(); frame++)
+            {
+                Assert.That(frame, Is.LessThan(200), "The curtain finishes within a few seconds.");
+                director.StepTransition(0.016f);
+                town?.TickCurtain(0.016f);
+            }
+        }
+
+        private static Dictionary<string, int> SeedReadyToRest()
+        {
+            Dictionary<string, int> values = SeedAfterVoyage(payDeposit: true);
+            Assert.That(M08DockTruthFacts.TryRecord(M08DockTruthResponse.AdmitSharedFear, true, Reader(values),
+                (k, v) => values[k] = v), Is.True);
+            return values;
+        }
+
+        private static void TurnIn(M08LinchaoNightTown town)
+        {
+            Assert.That(town.Walk.PlaceAtSpot(M08LinchaoNightTown.RestSpot), Is.True);
+            Assert.That(town.Walk.TryArriveAtSpot(), Is.True);
+            Assert.That(town.ActiveCard.BodyKey, Is.EqualTo(M08LinchaoNightTown.RestBodyKey));
+            town.ActiveCard.ContinueButton.onClick.Invoke();
+        }
+
+        [Test]
+        public void WorkshopNightfallWaitsBehindTheCurtainAndHoldsTheWalk()
+        {
+            Dictionary<string, int> values = SeedAfterVoyage(payDeposit: false);
+            Func<string, int> read = Reader(values);
+            var written = new List<string>();
+            RpgSceneTransitionCurtainDirector director = AddCurtain();
+            M06MineCampSceneHost host = Resume(root, values, written, () => { });
+            try
+            {
+                M08LinchaoNightTown town = host.ActiveNightTown;
+                Assert.That(town.Phase, Is.EqualTo(M08NightTownPhase.Backdrop));
+                Assert.That(director.IsTransitioning, Is.False, "The workshop backdrop opens without a curtain.");
+                M08FirstWinchOrderView workshop = host.ActiveCampaignEntry.MidgameHub.ActiveWorkshopHost.ActiveView;
+                CompleteM08Winch(workshop);
+                workshop.FinishButton.onClick.Invoke();
+                Assert.That(M08WorkshopDepositFacts.TryRead(read, out bool paid) && paid, Is.True);
+                int writesAfterDeposit = written.Count;
+                Vector2 standing = town.Walk.WalkerPosition;
+
+                host.Tick(0.016f);
+                Assert.That(town.Phase, Is.EqualTo(M08NightTownPhase.Curtain));
+                Assert.That(town.IsInCurtain, Is.True);
+                Assert.That(director.IsTransitioning, Is.True);
+                Assert.That(director.Phase, Is.EqualTo(TransitionCurtainPhase.Closing));
+                Assert.That(director.ActiveMood, Is.EqualTo(TransitionCurtainMood.TideMist));
+                Assert.That(town.World.TimeOfDay, Is.EqualTo(LinchaoTimeOfDay.Day),
+                    "Night waits until the curtain hides the town.");
+                Assert.That(town.ShenLiOnQuay, Is.False);
+                Assert.That(town.IsWalking, Is.False);
+                Assert.That(town.Walk.IsHolding, Is.True, "The walk takes no input under the curtain.");
+                Assert.That(RpgInputAdapter.IsGameplayContextActive, Is.False);
+                Assert.That(host.OpenPause(), Is.False, "No pause under the curtain.");
+                Assert.That(host.ActiveCampaignEntry.ActiveMode, Is.EqualTo(ReturnCampaignEntryMode.None));
+
+                RunCurtainWhile(() => director.Phase == TransitionCurtainPhase.Closing, director, town);
+                Assert.That(director.ClosedProgress, Is.EqualTo(1f));
+                Assert.That(town.World.TimeOfDay, Is.EqualTo(LinchaoTimeOfDay.Night), "Night falls while it is shut.");
+                Assert.That(town.ShenLiOnQuay, Is.True);
+                Assert.That(town.IsInCurtain, Is.True);
+                Assert.That(town.Walk.IsHolding, Is.True);
+
+                // The owner's next frame after the curtain opened gives the walk back.
+                RunCurtainWhile(() => director.IsTransitioning, director, null);
+                Assert.That(town.IsInCurtain, Is.True);
+                host.Tick(0.016f);
+                Assert.That(town.IsInCurtain, Is.False, "The walk resumes once the curtain has opened.");
+                Assert.That(director.IsCanvasActive, Is.False);
+                Assert.That(town.IsWalking, Is.True);
+                Assert.That(town.Phase, Is.EqualTo(M08NightTownPhase.Walking));
+                Assert.That(RpgInputAdapter.IsGameplayContextActive, Is.True);
+                Assert.That(town.Walk.ObjectiveText, Is.EqualTo(En(M08LinchaoNightTown.NightGoalKey)));
+                Assert.That(town.Walk.HasSpot(M08LinchaoNightTown.QuayStepsSpot), Is.True);
+                Assert.That(town.Walk.WalkerPosition, Is.EqualTo(standing));
+                Assert.That(written.Count, Is.EqualTo(writesAfterDeposit), "The curtain writes nothing.");
+            }
+            finally
+            {
+                host.Dispose();
+            }
+        }
+
+        [Test]
+        public void RestDaybreakWaitsBehindTheCurtainAndWritesNothing()
+        {
+            Dictionary<string, int> values = SeedReadyToRest();
+            var written = new List<string>();
+            RpgSceneTransitionCurtainDirector director = AddCurtain();
+            M06MineCampSceneHost host = Resume(root, values, written, () => { });
+            try
+            {
+                M08LinchaoNightTown town = host.ActiveNightTown;
+                TurnIn(town);
+                Assert.That(town.ActiveCard, Is.Null, "The rest card closes before the curtain.");
+                Assert.That(town.Phase, Is.EqualTo(M08NightTownPhase.Curtain));
+                Assert.That(director.IsTransitioning, Is.True);
+                Assert.That(town.World.TimeOfDay, Is.EqualTo(LinchaoTimeOfDay.Night));
+                Assert.That(town.IsDay, Is.False);
+                Assert.That(town.RealDaybreakObserved, Is.False);
+                foreach (string boatman in M08LinchaoNightTown.BoatmanKeys)
+                    Assert.That(town.World.HasResidentAt(boatman), Is.False, boatman);
+                Assert.That(town.Walk.IsHolding, Is.True);
+                host.Tick(0.016f);
+                Assert.That(town.IsInCurtain, Is.True);
+                Assert.That(town.HasCard, Is.False);
+
+                RunCurtainWhile(() => director.Phase == TransitionCurtainPhase.Closing, director, town);
+                Assert.That(town.World.TimeOfDay, Is.EqualTo(LinchaoTimeOfDay.Day), "Dawn breaks while it is shut.");
+                Assert.That(town.RealDaybreakObserved, Is.True);
+                foreach (string boatman in M08LinchaoNightTown.BoatmanKeys)
+                    Assert.That(town.World.HasResidentAt(boatman), Is.True, boatman);
+                AssertOrdinaryDay(town.World);
+                Assert.That(town.IsInCurtain, Is.True);
+
+                RunCurtainWhile(() => town.IsInCurtain, director, town);
+                Assert.That(director.IsTransitioning, Is.False);
+                Assert.That(town.IsWalking, Is.True);
+                Assert.That(town.GoalKey, Is.EqualTo(M08LinchaoNightTown.BoardGoalKey));
+                Assert.That(town.Walk.HasSpot(M08LinchaoNightTown.NoticeBoardSpot), Is.True);
+                Assert.That(town.Walk.HasSpot(M08LinchaoNightTown.RestSpot), Is.False);
+                Assert.That(host.ActiveCampaignEntry.ActiveMode, Is.EqualTo(ReturnCampaignEntryMode.None));
+                Assert.That(written, Is.Empty, "Rest, curtain and daybreak write nothing.");
+            }
+            finally
+            {
+                host.Dispose();
+            }
+        }
+
+        [Test]
+        public void TitleContinueAtNightPlaysNoCurtain()
+        {
+            Dictionary<string, int> values = SeedAfterVoyage(payDeposit: true);
+            RpgSceneTransitionCurtainDirector director = AddCurtain();
+            M06MineCampSceneHost host = Resume(root, values, new List<string>(), () => { });
+            try
+            {
+                M08LinchaoNightTown town = host.ActiveNightTown;
+                Assert.That(town.Phase, Is.EqualTo(M08NightTownPhase.Walking));
+                Assert.That(town.World.TimeOfDay, Is.EqualTo(LinchaoTimeOfDay.Night));
+                Assert.That(director.IsTransitioning, Is.False, "Continue starts at night with no curtain.");
+                host.Tick(0.016f);
+                Assert.That(town.IsWalking, Is.True);
+                Assert.That(director.IsTransitioning, Is.False);
+            }
+            finally
+            {
+                host.Dispose();
+            }
+        }
+
+        [Test]
+        public void WithoutACurtainDirectorTimeChangesAtOnce()
+        {
+            // No director at all, as in edit mode or if it failed to start.
+            M08LinchaoNightTown.CurtainSource = () => null;
+            M06MineCampSceneHost host = Resume(root, SeedReadyToRest(), new List<string>(), () => { });
+            try
+            {
+                M08LinchaoNightTown town = host.ActiveNightTown;
+                TurnIn(town);
+                Assert.That(town.IsInCurtain, Is.False);
+                Assert.That(town.IsWalking, Is.True);
+                Assert.That(town.World.TimeOfDay, Is.EqualTo(LinchaoTimeOfDay.Day));
+                Assert.That(town.RealDaybreakObserved, Is.True);
+            }
+            finally
+            {
+                host.Dispose();
+            }
+
+            // A director that is switched off never gets stepped: also at once.
+            RpgSceneTransitionCurtainDirector director = AddCurtain();
+            director.enabled = false;
+            host = Resume(root, SeedReadyToRest(), new List<string>(), () => { });
+            try
+            {
+                M08LinchaoNightTown town = host.ActiveNightTown;
+                TurnIn(town);
+                Assert.That(director.IsTransitioning, Is.False);
+                Assert.That(town.IsWalking, Is.True);
+                Assert.That(town.World.TimeOfDay, Is.EqualTo(LinchaoTimeOfDay.Day));
+            }
+            finally
+            {
+                host.Dispose();
+            }
+        }
+
+        [Test]
+        public void LostOrStalledCurtainStillGivesTheWalkBack()
+        {
+            // The director is destroyed mid-sweep, before it ever shut.
+            Dictionary<string, int> values = SeedAfterVoyage(payDeposit: false);
+            RpgSceneTransitionCurtainDirector director = AddCurtain();
+            M06MineCampSceneHost host = Resume(root, values, new List<string>(), () => { });
+            try
+            {
+                M08LinchaoNightTown town = host.ActiveNightTown;
+                M08FirstWinchOrderView workshop = host.ActiveCampaignEntry.MidgameHub.ActiveWorkshopHost.ActiveView;
+                CompleteM08Winch(workshop);
+                workshop.FinishButton.onClick.Invoke();
+                host.Tick(0.016f);
+                Assert.That(town.IsInCurtain, Is.True);
+                director.StepTransition(0.016f);
+                director.CleanupVisuals();
+                UnityEngine.Object.DestroyImmediate(director.gameObject);
+                curtainDirector = null;
+                host.Tick(0.016f);
+                Assert.That(town.IsInCurtain, Is.False);
+                Assert.That(town.IsWalking, Is.True, "A lost curtain never strands the player.");
+                Assert.That(town.World.TimeOfDay, Is.EqualTo(LinchaoTimeOfDay.Night));
+                Assert.That(town.ShenLiOnQuay, Is.True);
+            }
+            finally
+            {
+                host.Dispose();
+            }
+
+            // A curtain that never shuts (nothing steps it): the town waits
+            // CurtainTimeoutSeconds, then changes the time and walks on.
+            director = AddCurtain();
+            host = Resume(root, SeedReadyToRest(), new List<string>(), () => { });
+            try
+            {
+                M08LinchaoNightTown town = host.ActiveNightTown;
+                TurnIn(town);
+                Assert.That(town.IsInCurtain, Is.True);
+                int frames = Mathf.CeilToInt(M08LinchaoNightTown.CurtainTimeoutSeconds / 0.05f);
+                for (int i = 0; i < frames - 1; i++)
+                    town.TickCurtain(1f);
+                Assert.That(town.IsInCurtain, Is.True, "A long hitch counts as one short frame.");
+                Assert.That(town.World.TimeOfDay, Is.EqualTo(LinchaoTimeOfDay.Night));
+                // Rounding may leave the sum a hair short: one spare frame.
+                town.TickCurtain(0.05f);
+                town.TickCurtain(0.05f);
+                Assert.That(town.IsInCurtain, Is.False);
+                Assert.That(town.IsWalking, Is.True);
+                Assert.That(town.World.TimeOfDay, Is.EqualTo(LinchaoTimeOfDay.Day));
+                Assert.That(town.RealDaybreakObserved, Is.True);
+                Assert.That(director.Phase, Is.EqualTo(TransitionCurtainPhase.Closing),
+                    "The stalled curtain is left to its owner.");
+            }
+            finally
+            {
+                host.Dispose();
+            }
+        }
     }
 }

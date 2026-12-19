@@ -34,6 +34,7 @@ namespace Rpg.Runtime
         private readonly bool largePortraitCopy;
         private string bodyKey;
         private bool? portraitLayout;
+        private bool tall;
         private float layoutAspect;
         // The scale and box the body was last wrapped for.
         private float wrappedPixelsPerUnit = -1f;
@@ -122,6 +123,26 @@ namespace Rpg.Runtime
         public float PanelTop =>
             panel.anchoredPosition.y + panel.sizeDelta.y * 0.5f * panel.localScale.y;
 
+        /// <summary>
+        /// A taller panel (300 instead of 208 in landscape, 360 more in
+        /// portrait) for a body that gathers several lines, such as who came
+        /// to the M15 banquet. The bottom edge and the buttons stay put.
+        /// </summary>
+        public bool Tall
+        {
+            get => tall;
+            set
+            {
+                if (tall == value || disposed || IsDestroyedExternally())
+                    return;
+                tall = value;
+                portraitLayout = null;
+                LayoutForViewportAspect(layoutAspect > 0f ? layoutAspect
+                    : (float)Mathf.Max(1, Screen.width) / Mathf.Max(1, Screen.height));
+                Refresh();
+            }
+        }
+
         public void LayoutForViewportAspect(float aspect)
         {
             if (disposed || IsDestroyedExternally()) return;
@@ -148,17 +169,20 @@ namespace Rpg.Runtime
                 heading.resizeTextForBestFit = !large;
             // Portrait stacks the choices under the body, 84 apart.
             float stack = portrait ? 84f * (count - 1) : 0f;
-            float height = large ? 696f : portrait ? 556f + stack : 208f;
+            float height = large ? 696f : portrait ? 556f + stack + (tall ? 360f : 0f) : tall ? 300f : 208f;
             panel.sizeDelta = panelBorder.sizeDelta = new Vector2(904f, height);
             panelBacking.sizeDelta = new Vector2(900f, height - 4f);
-            panel.anchoredPosition = new Vector2(0f, portrait ? height * 0.5f + 40f : 120f);
+            // Landscape keeps the panel's bottom edge where it always was
+            // (16 above the canvas bottom) when it grows taller.
+            panel.anchoredPosition = new Vector2(0f, portrait ? height * 0.5f + 40f
+                : 120f + (height - 208f) * 0.5f);
 
             float top = height * 0.5f;
             SetRect(heading.rectTransform, 0f, top - (large ? 64f : portrait ? 60f : 26f), 842f,
                 large ? 70f : portrait ? 56f : 28f);
             SetType(heading, large ? 42 : portrait ? 32 : 19);
             float bodyTop = top - (large ? 112f : portrait ? 96f : 44f);
-            float firstButton = large ? -top + 106f : portrait ? -top + 76f + stack : -76f;
+            float firstButton = large ? -top + 106f : portrait ? -top + 76f + stack : -top + 28f;
             float bodyBottom = firstButton + (large ? 83f : portrait ? 46f : 24f);
             SetRect(body.rectTransform, 0f, (bodyTop + bodyBottom) * 0.5f, 842f, bodyTop - bodyBottom);
             SetType(body, large ? 40 : portrait ? 29 : 16);
@@ -261,7 +285,7 @@ namespace Rpg.Runtime
         // as the dialogue pager does. Re-run whenever the size or copy changes.
         private void ApplyBodyText()
         {
-            string raw = RpgUiLocalization.Get(bodyKey);
+            string raw = BodyCopy(bodyKey);
             if (body.font == null)
             {
                 body.text = raw;
@@ -273,6 +297,26 @@ namespace Rpg.Runtime
             wrappedSize = size;
             body.text = RpgDialoguePager.WrapChineseKinsoku(raw, new TextGenerator(),
                 body.GetGenerationSettings(size));
+        }
+
+        /// <summary>
+        /// Separates the keys of a body built from several string-table
+        /// entries, each read in the current language and shown on its own
+        /// line (e.g. one line per guest who came).
+        /// </summary>
+        public const char BodyKeySeparator = '|';
+
+        public static string JoinBodyKeys(params string[] keys) =>
+            string.Join(BodyKeySeparator.ToString(), keys);
+
+        private static string BodyCopy(string key)
+        {
+            if (key.IndexOf(BodyKeySeparator) < 0)
+                return RpgUiLocalization.Get(key);
+            string[] parts = key.Split(BodyKeySeparator);
+            for (int i = 0; i < parts.Length; i++)
+                parts[i] = RpgUiLocalization.Get(parts[i]);
+            return string.Join("\n", parts);
         }
 
         // UGUI lays text out at the canvas's current scale, and glyph widths

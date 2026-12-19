@@ -13,7 +13,9 @@ namespace Rpg.Tests.Editor
             return key => data.TryGetValue(key, out int value) ? value : 0;
         }
 
-        private static void SeedVerifiedExtraction(Dictionary<string, int> data)
+        private static void SeedVerifiedExtraction(Dictionary<string, int> data,
+            M07ExecutedRoute executedRoute = M07ExecutedRoute.OfficialHandover,
+            M07RouteCostFlags routeCosts = M07RouteCostFlags.HarborSupplyDebt)
         {
             Func<string, int> read = Reader(data);
             Action<string, int> write = (k, v) => data[k] = v;
@@ -36,9 +38,9 @@ namespace Rpg.Tests.Editor
                     M06LetterDeliveryOutcome.NotCarried, true), read, write), Is.True);
             Assert.That(M07ExtractionFacts.TryRecord(
                 new M07ExtractionRecord(
-                    M07ExecutedRoute.OfficialHandover,
+                    executedRoute,
                     M07PumpShutdownState.KeptRunning,
-                    M07RouteCostFlags.HarborSupplyDebt,
+                    routeCosts,
                     boardedFirstBatchCount: 10, lowerLevelEvacuatedCount: 0,
                     M07RusFate.Arrested, M07LedgerState.Preserved,
                     M07LiangChoice.StayOnIsland,
@@ -1144,5 +1146,82 @@ namespace Rpg.Tests.Editor
             }
         }
 
+        [Test]
+        public void HostCarriesVerifiedM07RouteCostsIntoTable()
+        {
+            string previousLanguage = RpgUiLocalization.Language;
+            try
+            {
+                foreach (string language in new[] { RpgUiLocalization.Chinese, RpgUiLocalization.English })
+                {
+                    RpgUiLocalization.SetLanguage(language);
+                    bool zh = language == RpgUiLocalization.Chinese;
+                    string heading = RpgUiLocalization.Get(
+                        "m09.berth_table.route_costs.heading", language).Replace("{0}", string.Empty);
+                    foreach (var (route, costs) in new[]
+                    {
+                        (M07ExecutedRoute.OfficialHandover, M07RouteCostFlags.HarborSupplyDebt),
+                        (M07ExecutedRoute.FallbackOfficialHandover,
+                            M07RouteCostFlags.HarborSupplyDebt | M07RouteCostFlags.FallbackTransferCost),
+                    })
+                    {
+                        var root = new GameObject("M09 berth table M07 route costs");
+                        var values = new Dictionary<string, int>();
+                        SeedVerifiedExtraction(values, route, costs);
+                        M09BerthTableHost host = null;
+                        try
+                        {
+                            host = NewHost(root.transform, values);
+                            Assert.That(host.TryOpen(), Is.True);
+                            M09BerthTableView view = host.ActiveView;
+                            Assert.That(host.Session.M07RouteCosts, Is.EqualTo(costs));
+                            Assert.That(view.OpeningExchangePending, Is.True);
+                            Assert.That(view.Summary.text, Does.Not.Contain(heading),
+                                "The Olin/Shen opening page carries no ledger row.");
+
+                            AdvanceBerthOpeningForTableChecks(view);
+                            string row = M09BerthTableView.RouteCostRow(costs, zh);
+                            Assert.That(row, Does.StartWith(heading));
+                            Assert.That(view.Summary.text.Split('\n')[1], Is.EqualTo(row),
+                                "The route's bill sits right under the berth summary.");
+                            Assert.That(host.Session.TotalBerths, Is.EqualTo(18));
+                            Assert.That(host.Session.PendingNames, Is.EqualTo(23));
+                            Assert.That(host.Session.CurrentShortfall, Is.EqualTo(5));
+                        }
+                        finally
+                        {
+                            host?.Dispose();
+                            UnityEngine.Object.DestroyImmediate(root);
+                        }
+                    }
+                }
+            }
+            finally
+            {
+                RpgUiLocalization.SetLanguage(previousLanguage);
+            }
+        }
+
+        [Test]
+        public void HostOpensNoLedgerWithoutAVerifiedM07Record()
+        {
+            var root = new GameObject("M09 berth table without M07");
+            var values = new Dictionary<string, int>();
+            SeedVerifiedExtraction(values);
+            values.Remove(M07ExtractionFacts.ConfirmedKey);
+            M09BerthTableHost host = null;
+            try
+            {
+                host = NewHost(root.transform, values);
+                Assert.That(host.TryOpen(), Is.False,
+                    "Without the M07 record there is no table, so no invented bill.");
+                Assert.That(host.ActiveView, Is.Null);
+            }
+            finally
+            {
+                host?.Dispose();
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
     }
 }
