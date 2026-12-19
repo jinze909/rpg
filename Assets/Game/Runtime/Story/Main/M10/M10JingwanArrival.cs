@@ -103,6 +103,18 @@ namespace Rpg.Runtime
         /// <summary>The player starts on the quay a few steps east of the steps (as in M08).</summary>
         public static readonly Vector2Int SpawnOffset = M08LinchaoNightTown.SpawnOffset;
 
+        /// <summary>
+        /// Two early travellers stopped at the ferry notice board (SCENE_SCRIPT_M10:
+        /// "早起赶船的人在告示前停下来"), keyed by name.
+        /// </summary>
+        public static readonly string[] TravellerKeys = { "m10_traveller_1", "m10_traveller_2" };
+        // Cells relative to the notice-board marker: either side of the
+        // board front (the M08 boatmen's cells), so the front stays open.
+        internal static readonly Vector2Int[] TravellerOffsets =
+        {
+            new Vector2Int(-1, 0), new Vector2Int(2, 0),
+        };
+
         private readonly Transform parent;
         private readonly Func<string, int> getInt;
         private readonly Func<bool> openNotice;
@@ -248,11 +260,33 @@ namespace Rpg.Runtime
                 return false;
             LinchaoSquareWorld world = walk.World;
             world.SetTimeOfDay(LinchaoTimeOfDay.Day);
+            // Weeks after the memorial day: an ordinary early morning, not
+            // the M00 festival crowd; the travellers at the board are the
+            // only gathering, so the fresh notice reads as news.
+            world.SetFestivalOver(true);
+            PlaceTravellers(world);
             if (world.Map.TryGetMarker(NoticeBoardMarker, out Vector2Int board))
                 walk.FaceToward(board);
             phase = M10JingwanPhase.TownWalking;
             RefreshSpots();
             return true;
+        }
+
+        private static void PlaceTravellers(LinchaoSquareWorld world)
+        {
+            RpgPixelArtManifest art = RpgPixelArtManifest.LoadDefault();
+            if (art == null || world.Map == null || !world.Map.TryGetMarker(NoticeBoardMarker, out Vector2Int board))
+                return;
+            // PLACEHOLDER / ART_REVIEW_REQUIRED: borrowed townsfolk sprites,
+            // tinted so they do not read as the M08 boatmen.
+            Sprite[] sprites = { art.MiningFamilySaltVendor, art.OuterHarborFisher };
+            Color[] tints = { new Color(0.95f, 0.92f, 0.86f), new Color(0.86f, 0.9f, 0.97f) };
+            for (int i = 0; i < TravellerKeys.Length; i++)
+            {
+                Vector2Int cell = board + TravellerOffsets[i];
+                // Face the board: the one east of it looks west.
+                world.AddResidentAtCell(cell, TravellerKeys[i], sprites[i], tints[i], TravellerOffsets[i].x > 0);
+            }
         }
 
         private void RefreshSpots()
