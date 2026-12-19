@@ -1128,9 +1128,13 @@ namespace Rpg.Tests.Editor
                 RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                 host = NewHost(root.transform, values);
                 Assert.That(host.TryOpen(), Is.True);
-                AdvanceBerthOpeningForTableChecks(host.ActiveView);
                 const string notice = "A runner brought word that the army had “borrowed” a friend's cargo ship near Huilan Pass.";
+                // Shen Li is here, so the news is read on the opening page
+                // and not repeated in the table body after Continue.
+                Assert.That(host.ActiveView.OpeningExchangePending, Is.True);
                 Assert.That(host.ActiveView.Summary.text, Does.Contain(notice));
+                AdvanceBerthOpeningForTableChecks(host.ActiveView);
+                Assert.That(host.ActiveView.Summary.text, Does.Not.Contain(notice));
                 Assert.That(M09SecondWorldNoticeFacts.TryRead(Reader(values), out bool seen), Is.True);
                 Assert.That(seen, Is.True);
                 host.ActiveView.Dispose();
