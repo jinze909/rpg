@@ -115,7 +115,7 @@ namespace Rpg.Runtime
             {
                 if (Application.isPlaying)
                 {
-                    Destroy(gameObject);
+                    RpgPresentationMath.DestroySafe(gameObject);
                 }
 
                 return;
