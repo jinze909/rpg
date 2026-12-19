@@ -1759,6 +1759,13 @@ namespace Rpg.Runtime
                 AdvanceCampaignEntry();
                 return;
             }
+            // Nightfall or daybreak behind the curtain: no input, no pause,
+            // until it opens on the new time.
+            if (nightTown.IsInCurtain)
+            {
+                nightTown.TickCurtain(Time.unscaledDeltaTime);
+                return;
+            }
             if (nightTown.IsWalking)
             {
                 if (NightTownPauseRequested())
