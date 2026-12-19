@@ -132,5 +132,53 @@ namespace Rpg.Tests.Editor
                 Object.DestroyImmediate(root);
             }
         }
+
+        // The ST-03 word card from Zhongling showed "，" at the start of its
+        // second line at 960x540: the card had wrapped at one canvas scale
+        // and was drawn at another. Whatever scale the canvas settles at,
+        // the drawn body keeps closing punctuation off a line start.
+        [Test]
+        public void StoryCardBodyRewrapsWhenTheCanvasScaleChanges()
+        {
+            string language = RpgUiLocalization.Language;
+            var root = new GameObject("Story card scale fixture");
+            RpgStoryChoiceCardView card = null;
+            try
+            {
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                card = new RpgStoryChoiceCardView(root.transform, ReturnZhonglingBathhouseDetour.HeadingKey,
+                    ReturnZhonglingBathhouseDetour.BodyKey,
+                    (ReturnZhonglingBathhouseDetour.GoKey, () => { }),
+                    (ReturnZhonglingBathhouseDetour.SkipKey, () => { }));
+                card.LayoutForViewportAspect(16f / 9f);
+                Canvas canvas = card.Canvas;
+                Assert.That(canvas.isRootCanvas, Is.True);
+                Text body = card.Body;
+                const string closing = "，。！？、；：）」』”’…";
+                for (float scale = 0.35f; scale <= 1.6f; scale += 0.05f)
+                {
+                    canvas.scaleFactor = scale;
+                    Canvas.ForceUpdateCanvases();
+                    Canvas.ForceUpdateCanvases();
+                    var generator = new TextGenerator();
+                    generator.Populate(body.text, body.GetGenerationSettings(body.rectTransform.rect.size));
+                    Assert.That(generator.lineCount, Is.GreaterThan(1), "The body wraps at scale " + scale);
+                    for (int i = 1; i < generator.lineCount; i++)
+                    {
+                        int start = generator.lines[i].startCharIdx;
+                        if (start <= 0 || start >= body.text.Length || body.text[start - 1] == '\n')
+                            continue;
+                        Assert.That(closing.IndexOf(body.text[start]), Is.LessThan(0),
+                            $"At scale {scale} line {i} starts with '{body.text[start]}': {body.text}");
+                    }
+                }
+            }
+            finally
+            {
+                card?.Dispose();
+                Object.DestroyImmediate(root);
+                RpgUiLocalization.SetLanguage(language);
+            }
+        }
     }
 }

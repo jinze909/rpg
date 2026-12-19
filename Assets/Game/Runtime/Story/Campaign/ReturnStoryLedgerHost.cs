@@ -21,7 +21,8 @@ namespace Rpg.Runtime
 
         public ReturnStoryLedgerHost(Transform uiParent, Func<string, int> customGetInt = null)
         {
-            this.uiParent = uiParent ?? throw new ArgumentNullException(nameof(uiParent));
+            if (uiParent == null) throw new ArgumentNullException(nameof(uiParent));
+            this.uiParent = uiParent;
             this.customGetInt = customGetInt;
         }
 

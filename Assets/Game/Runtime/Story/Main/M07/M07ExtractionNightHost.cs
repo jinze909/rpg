@@ -58,7 +58,8 @@ namespace Rpg.Runtime
             int fallbackBoardedCount = 180,
             M07YidaChoice defaultYidaChoice = M07YidaChoice.HandToInspector)
         {
-            this.parent = parent ?? throw new ArgumentNullException(nameof(parent));
+            if (parent == null) throw new ArgumentNullException(nameof(parent));
+            this.parent = parent;
             this.nightExtractionReady = nightExtractionReady ??
                 throw new ArgumentNullException(nameof(nightExtractionReady));
             this.taoJiRescuedInScene = taoJiRescuedInScene ??

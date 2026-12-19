@@ -84,7 +84,8 @@ namespace Rpg.Runtime
             ReturnRegionalStoriesHubContext regionalContext = null,
             ReturnFinaleFlowContext finaleContext = null)
         {
-            this.uiParent = uiParent ?? throw new ArgumentNullException(nameof(uiParent));
+            if (uiParent == null) throw new ArgumentNullException(nameof(uiParent));
+            this.uiParent = uiParent;
             if (getInt == null) throw new ArgumentNullException(nameof(getInt));
             this.setInt = setInt ?? throw new ArgumentNullException(nameof(setInt));
 

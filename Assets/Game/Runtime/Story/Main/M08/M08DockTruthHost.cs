@@ -33,7 +33,8 @@ namespace Rpg.Runtime
             Transform parent, Func<bool> shenLiPresent,
             Func<string, int> getInt, Action<string, int> setInt)
         {
-            this.parent = parent ?? throw new ArgumentNullException(nameof(parent));
+            if (parent == null) throw new ArgumentNullException(nameof(parent));
+            this.parent = parent;
             this.shenLiPresent = shenLiPresent ??
                 throw new ArgumentNullException(nameof(shenLiPresent));
             this.getInt = getInt ?? throw new ArgumentNullException(nameof(getInt));

@@ -191,9 +191,15 @@ def check_input_owner() -> list[str]:
             if LEGACY_INPUT.search(strip_cs_comments(read(f)))]
 
 
+UNITY_OBJ_DECL = re.compile(
+    r"\b(?:Transform|RectTransform|GameObject|Camera|Canvas|Sprite|Component|MonoBehaviour|Button)\s+([A-Za-z_]\w*)\b"
+)
+
+
 def check_code_red_lines() -> list[str]:
     """Red lines from docs/gameplay/WORLD_500X_EXPANSION_PLAN.md: NaN/Infinity guards use
-    !float.IsNaN && !float.IsInfinity (not IsFinite); NUnit tests use [Test], not [TestCase]."""
+    !float.IsNaN && !float.IsInfinity (not IsFinite); NUnit tests use [Test], not [TestCase];
+    runtime UnityEngine.Object checks use == null rather than ?? throw."""
     out = []
     for f in _cs(GAME):
         src = strip_cs_comments(read(f))
@@ -201,6 +207,10 @@ def check_code_red_lines() -> list[str]:
             out.append(f"code: {f} uses IsFinite; use !float.IsNaN(v) && !float.IsInfinity(v)")
         if f.startswith(GAME + "/Tests/") and re.search(r"\[\s*TestCase\b", src):
             out.append(f"code: {f} uses [TestCase]; use [Test]")
+        if f.startswith(RUNTIME + "/"):
+            for name in sorted(set(UNITY_OBJ_DECL.findall(src))):
+                if re.search(rf"\b{re.escape(name)}\s*\?\?\s*throw\b", src):
+                    out.append(f"code: {f} uses `{name} ?? throw` on a Unity Object; use `if ({name} == null) throw`")
     return out
 
 

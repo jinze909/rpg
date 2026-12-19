@@ -50,7 +50,8 @@ namespace Rpg.Runtime
             Action completed = null)
         {
             this.completed = completed;
-            this.parent = parent ?? throw new ArgumentNullException(nameof(parent));
+            if (parent == null) throw new ArgumentNullException(nameof(parent));
+            this.parent = parent;
             this.atJingwanCourtyard = atJingwanCourtyard ??
                 throw new ArgumentNullException(nameof(atJingwanCourtyard));
             this.returnHaulageFeePaid = returnHaulageFeePaid ??
