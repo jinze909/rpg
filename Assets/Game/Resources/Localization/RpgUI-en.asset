@@ -12174,6 +12174,18 @@ MonoBehaviour:
     m_Localized: "Keep the ugly cup"
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955270378
+    m_Localized: "Oulin's house is in the east lane, with dried fish hanging by the door. When you knock, he's inside cursing at a lock.\nThere's an extra bowl and pair of chopsticks on the table. Oulin carries out a plate of hot food and sets it in the middle."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270379
+    m_Localized: "Ruiya sits at the table with the fish market's accounts spread in front of her, running a finger down them line by line. At one line she stops and looks up at you.\nRuiya: \"Your share of the boat fare. I've got it written down.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270380
+    m_Localized: "Oulin hands you a pair of chopsticks.\nOulin: \"Sit down and have a taste. I'm not scoring today's lock. Nobody has to lock this door from the outside any more.\""
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

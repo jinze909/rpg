@@ -12171,6 +12171,18 @@ MonoBehaviour:
     m_Key: m16.epilogue.choice.cup_keep
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955270378
+    m_Key: m16.epilogue.afternoon.east_lane_oulin
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270379
+    m_Key: m16.epilogue.afternoon.east_lane_ruiya
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270380
+    m_Key: m16.epilogue.afternoon.east_lane_sit_down
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:
