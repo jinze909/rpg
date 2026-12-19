@@ -47,6 +47,7 @@ namespace Rpg.Runtime
         private Vector2 renderedSize;
         private int renderedFontSize;
         private Font renderedFont;
+        private float renderedPixelsPerUnit;
         private string renderedText = string.Empty;
         private TextGenerator renderGenerator;
         private int page;
@@ -239,16 +240,25 @@ namespace Rpg.Runtime
                 string shown = ShownPage;
                 if (pageText == null || string.IsNullOrEmpty(shown))
                     return shown;
+                // UGUI draws the page at the canvas's scale, and glyph widths
+                // round differently at each pixel size: break lines for the
+                // scale the page is drawn at, and again when it changes.
+                float pixelsPerUnit = pageText.pixelsPerUnit;
                 if (renderedShown == shown && renderedSize == pagedSize &&
-                    renderedFontSize == pagedFontSize && renderedFont == pagedFont)
+                    renderedFontSize == pagedFontSize && renderedFont == pagedFont &&
+                    Mathf.Approximately(renderedPixelsPerUnit, pixelsPerUnit))
                     return renderedText;
                 renderedShown = shown;
                 renderedSize = pagedSize;
                 renderedFontSize = pagedFontSize;
                 renderedFont = pagedFont;
+                renderedPixelsPerUnit = pixelsPerUnit;
                 if (renderGenerator == null)
                     renderGenerator = new TextGenerator();
-                renderedText = WrapChineseKinsoku(shown, renderGenerator, CreatePageGenerationSettings());
+                TextGenerationSettings drawn = CreatePageGenerationSettings();
+                if (pixelsPerUnit > 0f)
+                    drawn.scaleFactor = pixelsPerUnit;
+                renderedText = WrapChineseKinsoku(shown, renderGenerator, drawn);
                 return renderedText;
             }
         }

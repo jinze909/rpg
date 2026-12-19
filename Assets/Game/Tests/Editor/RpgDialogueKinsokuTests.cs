@@ -133,6 +133,62 @@ namespace Rpg.Tests.Editor
             }
         }
 
+        // Scene panels draw their pages at the canvas's scale, so a page
+        // broken for scale 1 could still start a line with "，" in any other
+        // window size. Whatever scale the canvas is at, the drawn page keeps
+        // closing punctuation off a line start.
+        [Test]
+        public void PagerPageRewrapsForTheScaleItIsDrawnAt()
+        {
+            float speed = RpgDialoguePager.CharactersPerSecond;
+            var root = new GameObject("Pager scale fixture", typeof(RectTransform), typeof(Canvas));
+            try
+            {
+                RpgDialoguePager.CharactersPerSecond = 0f;
+                RpgDialogueLog.Clear();
+                Canvas canvas = root.GetComponent<Canvas>();
+                canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+                var text = new GameObject("dialogue", typeof(RectTransform), typeof(CanvasRenderer), typeof(Text))
+                    .GetComponent<Text>();
+                text.transform.SetParent(root.transform, false);
+                text.rectTransform.sizeDelta = new Vector2(842f, 400f);
+                text.font = RpgUiLocalization.UiFontOr(Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf"));
+                text.fontSize = 16;
+                text.text = "甲";
+                var pager = RpgDialoguePager.Attach(text);
+                const string body = "钟岭捎来口信。贺荻的澡堂关了半年，有人一直拿她已故师傅的旧纸给她留字条：" +
+                    "“第三声钟，再开一次门。”她已经收了三封，一封都没回。去钟岭，要陪她待上一两晚；" +
+                    "不去，那些字条就一直没人回。";
+                text.text = body;
+                const string closing = "，。！？、；：）」』”’…";
+                var generator = new TextGenerator();
+                for (float scale = 0.35f; scale <= 1.6f; scale += 0.05f)
+                {
+                    canvas.scaleFactor = scale;
+                    pager.Sync();
+                    Text page = pager.PageText;
+                    string drawn = page.text;
+                    Assert.That(drawn.Replace("\n", string.Empty), Is.EqualTo(body), "Every character survives in order.");
+                    generator.Populate(drawn, page.GetGenerationSettings(page.rectTransform.rect.size));
+                    Assert.That(generator.lineCount, Is.GreaterThan(1), "The page wraps at scale " + scale);
+                    for (int i = 1; i < generator.lineCount; i++)
+                    {
+                        int start = generator.lines[i].startCharIdx;
+                        if (start <= 0 || start >= drawn.Length || drawn[start - 1] == '\n')
+                            continue;
+                        Assert.That(closing.IndexOf(drawn[start]), Is.LessThan(0),
+                            $"At scale {scale} line {i} starts with '{drawn[start]}': {drawn}");
+                    }
+                }
+            }
+            finally
+            {
+                RpgDialoguePager.CharactersPerSecond = speed;
+                RpgDialogueLog.Clear();
+                Object.DestroyImmediate(root);
+            }
+        }
+
         // The ST-03 word card from Zhongling showed "，" at the start of its
         // second line at 960x540: the card had wrapped at one canvas scale
         // and was drawn at another. Whatever scale the canvas settles at,
