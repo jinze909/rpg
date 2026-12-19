@@ -65,7 +65,7 @@ namespace Rpg.Tests.Editor
                 Assert.That(zh.Contains("黑泥杯"), Is.False);
                 Assert.That(view.ProceedToDeskButton.gameObject.activeSelf, Is.True);
                 StringAssert.Contains("沈砾", view.VisitWorkshopButton.GetComponentInChildren<Text>().text);
-            }, null, null);
+            }, null, null, null);
         }
 
         [Test]
