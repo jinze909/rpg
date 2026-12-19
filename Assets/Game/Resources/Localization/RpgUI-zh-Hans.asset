@@ -12006,6 +12006,10 @@ MonoBehaviour:
     m_Localized: "下一个名字是陶霁。\n陶霁从人群里往前走了一步。\n陶霁：“在。”\n她在赤盐的码头答过一次，在父亲的饭桌上答过一次。这是第三次，她答得最轻。\n"
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955270337
+    m_Localized: "门口靠着一副新刨好的木料架，木头还是白的，带着刨花的味道。是陶霁顺路送来的，她放下就走了，说桥西镇那边还有活等着。"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

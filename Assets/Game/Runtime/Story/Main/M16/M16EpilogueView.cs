@@ -443,6 +443,33 @@ namespace Rpg.Runtime
         // The walk itself: the harbor at first, then whichever place the
         // player last walked to (only that place, so the pager does not
         // replay the opening after every stop).
+        // Tao Ji's wood rack leans by the door of the open workshop only
+        // when ST-06 was played and she stayed home (SCENE_SCRIPT_M16 二).
+        // The workshop copy itself is unchanged; the rack line goes in after
+        // the given number of lines.
+        private string WithTaoJiWoodRack(string workshop, int afterLines, bool zh)
+        {
+            if (!session.TaoJiLeftWoodRack || string.IsNullOrEmpty(workshop))
+                return workshop;
+            return InsertLineAfter(workshop, afterLines,
+                Copy("m16.epilogue.afternoon.taoji_wood_rack", zh));
+        }
+
+        private static string InsertLineAfter(string text, int afterLines, string line)
+        {
+            if (string.IsNullOrEmpty(line))
+                return text;
+            int index = 0;
+            for (int i = 0; i < afterLines; i++)
+            {
+                int next = text.IndexOf('\n', index);
+                if (next < 0)
+                    return text + "\n" + line;
+                index = next + 1;
+            }
+            return text.Substring(0, index) + line + "\n" + text.Substring(index);
+        }
+
         private string FormatAfternoonBody(bool zh)
         {
             switch (lastVisitedStop)
@@ -451,11 +478,13 @@ namespace Rpg.Runtime
                     if (session.ShenLiWillingToMeet &&
                         session.ClosingTone != M16RespectAgencyTone.PartedWaysWithClosure)
                     {
-                        return Copy("m16.epilogue.afternoon.workshop_open", zh);
+                        // After the chalked name on the wall, before Shen Li comes out.
+                        return WithTaoJiWoodRack(Copy("m16.epilogue.afternoon.workshop_open", zh), 2, zh);
                     }
                     if (session.ShenLiWillingToMeet)
                     {
-                        return Copy("m16.epilogue.afternoon.workshop_busy", zh);
+                        // After the sign and the winch, before Shen Li looks up.
+                        return WithTaoJiWoodRack(Copy("m16.epilogue.afternoon.workshop_busy", zh), 1, zh);
                     }
                     return Copy("m16.epilogue.afternoon.workshop_closed", zh);
 

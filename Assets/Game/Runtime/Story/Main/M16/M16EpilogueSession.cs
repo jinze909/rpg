@@ -27,6 +27,12 @@ namespace Rpg.Runtime
         public M15SteleInscription SteleInscription { get; }
         public bool ShenLiWillingToMeet { get; }
         public M16RespectAgencyTone ClosingTone { get; }
+        /// <summary>
+        /// SCENE_SCRIPT_M16 二·陶霁: ST-06 was played through and Tao Ji did
+        /// not go travelling far, so she has dropped off a freshly planed
+        /// wood rack at the workshop door on her way past.
+        /// </summary>
+        public bool TaoJiLeftWoodRack { get; }
         public M16WalkStops StopsVisited { get; private set; } = M16WalkStops.None;
         public M16DeliveredLettersFlags LettersRead { get; private set; } = M16DeliveredLettersFlags.None;
         public bool DeskRegisterReviewed { get; private set; }
@@ -44,7 +50,8 @@ namespace Rpg.Runtime
             RC05Resolution? thirdSquadLetterResolution,
             M15SteleInscription steleInscription,
             bool shenLiWillingToMeet,
-            M16RespectAgencyTone closingTone)
+            M16RespectAgencyTone closingTone,
+            bool taoJiLeftWoodRack)
         {
             EligibleLetters = eligibleLetters;
             ChenYanLetterOutcome = chenYanLetterOutcome;
@@ -54,7 +61,18 @@ namespace Rpg.Runtime
             SteleInscription = steleInscription;
             ShenLiWillingToMeet = shenLiWillingToMeet;
             ClosingTone = closingTone;
+            TaoJiLeftWoodRack = taoJiLeftWoodRack;
         }
+
+        /// <summary>
+        /// Tao Ji drops the wood rack at the workshop only when ST-06 was
+        /// actually saved and she stayed home rather than travelling far.
+        /// </summary>
+        public static bool EvaluateTaoJiLeftWoodRack(Func<string, int> getInt) =>
+            getInt != null &&
+            ST06TaoJiHomecomingFacts.TryRead(getInt, out ST06HomecomingRecord? st06) &&
+            st06.HasValue &&
+            !st06.Value.TaoJiTraveledFar;
 
         public static bool TryCreateFromSavedFacts(
             Func<string, int> getInt,
@@ -96,7 +114,8 @@ namespace Rpg.Runtime
                 thirdSquad.HasValue)
                 thirdSquadResolution = thirdSquad.Value.Resolution;
             session = new M16EpilogueSession(eligible, chenYanOutcome, lanternBidMode, borrowedNameResolution,
-                thirdSquadResolution, m15.Value.SteleInscription, shenLiWillingToMeet, closingTone);
+                thirdSquadResolution, m15.Value.SteleInscription, shenLiWillingToMeet, closingTone,
+                EvaluateTaoJiLeftWoodRack(getInt));
             return true;
         }
 

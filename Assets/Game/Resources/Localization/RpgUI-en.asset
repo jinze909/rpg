@@ -12010,6 +12010,10 @@ MonoBehaviour:
     m_Localized: "The next name is Tao Ji.\nTao Ji steps forward out of the crowd.\nTao Ji: \"Here.\"\nShe answered once on the Red Salt dock, and once at her father's table. This is the third time, and her quietest.\n"
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955270337
+    m_Localized: "A new wood rack leans by the door, freshly planed, the wood still pale and smelling of shavings. Tao Ji dropped it off on her way past. She set it down and left at once; there was work waiting for her back in Qiaoxi."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
