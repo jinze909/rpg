@@ -68,6 +68,6 @@
   "m15.final_roll_call.rollcall.taoji_second": {"en": "The next name is Tao Ji.\nTao Ji steps forward out of the crowd.\nTao Ji: \"Here.\"\nShe answered once before, on the Red Salt dock. This is the second time.\n", "zh": "下一个名字是陶霁。\n陶霁从人群里往前走了一步。\n陶霁：“在。”\n她在赤盐的码头答过一次。这是第二次。\n"},
   "m15.final_roll_call.rollcall.taoji_third": {"en": "The next name is Tao Ji.\nTao Ji steps forward out of the crowd.\nTao Ji: \"Here.\"\nShe answered once on the Red Salt dock, and once at her father's table. This is the third time, and her quietest.\n", "zh": "下一个名字是陶霁。\n陶霁从人群里往前走了一步。\n陶霁：“在。”\n她在赤盐的码头答过一次，在父亲的饭桌上答过一次。这是第三次，她答得最轻。\n"},
   "m15.banquet.guests.opening": {"en": "That evening the small banquet is laid out by the quay: a dozen long tables pushed together, people on crates where the stools run out.", "zh": "晚上，小宴摆在码头边的空地上。长桌拼了十几张，凳子不够，有人干脆坐在木箱上。"},
-  "m15.banquet.guests.st06": {"en": "Tao Ji and Xiaoman sit side by side, and on the table in front of them are the pastries Xiaoman brought.", "zh": "陶霁和小满坐在一起，桌上摆着小满带来的点心。"},
-  "m15.banquet.guests.st06_cover_up": {"en": "Tao Ji sits with Xiaoman, who brought nothing this time. \"Those two customers are still waiting,\" Xiaoman tells you, \"for an answer and their money back.\"", "zh": "陶霁和小满坐在一起。小满没带点心来。她看了你一眼。\n小满：“那两位顾客还在等。等人跟他们说清楚，也等着退钱。”"}
+  "m15.banquet.guests.st06": {"en": "Tao Ji and Xiaoman sit side by side, with the pastries Xiaoman brought.", "zh": "陶霁和小满坐在一起，桌上摆着小满带来的点心。"},
+  "m15.banquet.guests.st06_cover_up": {"en": "Xiaoman sits by Tao Ji, empty-handed: \"Two customers are owed a word and a refund.\"", "zh": "陶霁和小满坐在一起。小满没带点心来。她看了你一眼。\n小满：“那两位顾客还在等。等人跟他们说清楚，也等着退钱。”"}
 }

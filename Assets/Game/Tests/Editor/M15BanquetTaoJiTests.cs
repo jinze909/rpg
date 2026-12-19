@@ -93,25 +93,28 @@ namespace Rpg.Tests.Editor
                     RpgUiLocalization.SetLanguage(lang);
                     string suffix = lang == RpgUiLocalization.Chinese ? "zh" : "en";
 
-                    // ST-05's couple and the cover-up line together: the
-                    // longest body the guests card can show.
-                    card = new RpgStoryChoiceCardView(root.transform, "m15.banquet.heading",
-                        RpgStoryChoiceCardView.JoinBodyKeys(M15BanquetGuests.TogetherBodyKey,
-                            M15BanquetGuests.TaoJiCoverUpKey),
-                        (M15BanquetGuests.SeatLabelKey, () => { }));
-                    card.LayoutForViewportAspect(16f / 9f);
-                    Canvas.ForceUpdateCanvases();
-                    string text = card.Body.text.Replace("\n", "");
-                    Assert.That(text, Does.Contain(lang == RpgUiLocalization.Chinese ? "郁禾" : "Yu He"));
-                    Assert.That(text, Does.Contain(lang == RpgUiLocalization.Chinese ? "小满" : "Xiaoman"));
-                    Canvas.ForceUpdateCanvases();
-                    Assert.That(card.Body.preferredHeight,
-                        Is.LessThanOrEqualTo(card.Body.rectTransform.rect.height + 0.5f),
-                        "The guests card shows its last line (" + suffix + ").");
-                    RpgFrameCapture.CaptureOverlayCanvasAt(card.Canvas,
-                        "m15-banquet-taoji-cover-up-" + suffix + "-960x540", 960, 540);
-                    card.Dispose();
-                    card = null;
+                    // ST-05's couple with either Tao Ji line: the longest
+                    // bodies the guests card can show.
+                    foreach (string taoJiKey in new[] { M15BanquetGuests.TaoJiCoverUpKey, M15BanquetGuests.TaoJiKey })
+                    {
+                        card = new RpgStoryChoiceCardView(root.transform, "m15.banquet.heading",
+                            RpgStoryChoiceCardView.JoinBodyKeys(M15BanquetGuests.TogetherBodyKey, taoJiKey),
+                            (M15BanquetGuests.SeatLabelKey, () => { }));
+                        card.LayoutForViewportAspect(16f / 9f);
+                        Canvas.ForceUpdateCanvases();
+                        string text = card.Body.text.Replace("\n", "");
+                        Assert.That(text, Does.Contain(lang == RpgUiLocalization.Chinese ? "郁禾" : "Yu He"));
+                        Assert.That(text, Does.Contain(lang == RpgUiLocalization.Chinese ? "小满" : "Xiaoman"));
+                        Canvas.ForceUpdateCanvases();
+                        Assert.That(card.Body.preferredHeight,
+                            Is.LessThanOrEqualTo(card.Body.rectTransform.rect.height + 0.5f),
+                            "The guests card shows its last line (" + suffix + ", " + taoJiKey + ").");
+                        if (taoJiKey == M15BanquetGuests.TaoJiCoverUpKey)
+                            RpgFrameCapture.CaptureOverlayCanvasAt(card.Canvas,
+                                "m15-banquet-taoji-cover-up-" + suffix + "-960x540", 960, 540);
+                        card.Dispose();
+                        card = null;
+                    }
 
                     card = new RpgStoryChoiceCardView(root.transform, "m15.banquet.heading",
                         RpgStoryChoiceCardView.JoinBodyKeys(M15BanquetGuests.OpeningKey, M15BanquetGuests.TaoJiKey),

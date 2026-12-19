@@ -12019,11 +12019,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270339
-    m_Localized: "Tao Ji and Xiaoman sit side by side, and on the table in front of them are the pastries Xiaoman brought."
+    m_Localized: "Tao Ji and Xiaoman sit side by side, with the pastries Xiaoman brought."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270340
-    m_Localized: "Tao Ji sits with Xiaoman, who brought nothing this time. \"Those two customers are still waiting,\" Xiaoman tells you, \"for an answer and their money back.\""
+    m_Localized: "Xiaoman sits by Tao Ji, empty-handed: \"Two customers are owed a word and a refund.\""
     m_Metadata:
       m_Items: []
   references:
