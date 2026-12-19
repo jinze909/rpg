@@ -129,8 +129,36 @@ namespace Rpg.Tests.Editor
                             string resultEn = PageText(view, RpgUiLocalization.English);
                             Assert.That(resultEn, Does.Contain("Unwilling, taken aboard by force"));
 
+                            view.LayoutForViewportAspect(320f / 800f);
+                            var advanceCaption = view.AdvanceButton.GetComponentInChildren<Text>(true);
+                            var continuationRect = (RectTransform)view.AdvanceButton.transform;
+                            Vector2 continuationBounds = continuationRect.rect.size;
+                            Vector2 continuationPosition = continuationRect.anchoredPosition;
+                            Assert.That(continuationBounds.y, Is.EqualTo(72f).Within(0.1f),
+                                "The caption change may not shrink the existing consequence hit target.");
+                            Assert.That(advanceCaption.text, Is.EqualTo("Continue roll call"));
+                            Assert.That(advanceCaption.fontSize, Is.EqualTo(36));
+                            Assert.That(advanceCaption.resizeTextMaxSize, Is.EqualTo(36));
+                            Assert.That(advanceCaption.preferredWidth,
+                                Is.LessThanOrEqualTo(advanceCaption.rectTransform.rect.width));
+                            Assert.That(advanceCaption.preferredHeight,
+                                Is.LessThanOrEqualTo(advanceCaption.rectTransform.rect.height));
                             RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                            Assert.That(advanceCaption.text, Is.EqualTo("继续点名"));
+                            Assert.That(continuationRect.rect.size, Is.EqualTo(continuationBounds));
+                            Assert.That(continuationRect.anchoredPosition, Is.EqualTo(continuationPosition));
+                            Assert.That(advanceCaption.fontSize, Is.EqualTo(36));
+                            Assert.That(advanceCaption.preferredWidth,
+                                Is.LessThanOrEqualTo(advanceCaption.rectTransform.rect.width));
+                            Assert.That(advanceCaption.preferredHeight,
+                                Is.LessThanOrEqualTo(advanceCaption.rectTransform.rect.height));
+                            view.LayoutForViewportAspect(16f / 9f);
+                            Assert.That(advanceCaption.fontSize, Is.EqualTo(15),
+                                "The portrait-only readability fix must not change the legacy landscape.");
                             view.AdvanceButton.onClick.Invoke();
+                            view.LayoutForViewportAspect(320f / 800f);
+                            Assert.That(advanceCaption.fontSize, Is.EqualTo(28),
+                                "The enlargement must not persist after leaving Liang's consequence.");
                         }
                         Assert.That(view.Session.Stage, Is.EqualTo(M07ExtractionStage.ReturnVoyage));
                         Assert.That(view.Session.VoyagePage, Is.EqualTo(M07ReturnVoyagePage.CastOff));

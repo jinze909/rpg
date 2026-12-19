@@ -55,6 +55,9 @@ namespace Rpg.Runtime
         private bool disposed;
         private bool narrowChoiceLayout;
         private RpgDialoguePager pager;
+        private string lastPagerPassageKey;
+        private string completedPassageKey;
+        private bool restoringFinishedPager;
 
         public M14FinalPassageSession Session => session;
         public RectTransform Panel => panel;
@@ -153,8 +156,12 @@ namespace Rpg.Runtime
             // The heading names the place and turns to whoever speaks.
             pager = RpgDialoguePager.AttachScene(body, heading, null, () =>
             {
-                if (!disposed && !CanvasDestroyed())
+                if (!disposed && !restoringFinishedPager && !CanvasDestroyed())
+                {
+                    if (pager != null && !pager.IsReading)
+                        completedPassageKey = CurrentPassageKey();
                     Refresh();
+                }
             }, "Deputy", "副手", "Supervisor", "监察人", "Yi Lei", "伊蕾", "A Yuan", "阿鸢", "Lu Jun", "陆钧");
             // Each spoken line gets its own page, so the nameplate turns
             // to the speaker while they talk.
@@ -185,6 +192,13 @@ namespace Rpg.Runtime
             RpgUiTheme.ApplyViewportAspectScale(panel, aspect);
             bool narrow = aspect <= 0.60f;
             if (narrowChoiceLayout == narrow) return;
+            bool sameRenderedPassage = lastPagerPassageKey != null &&
+                string.Equals(lastPagerPassageKey, CurrentPassageKey(), StringComparison.Ordinal);
+            bool wasFinishedBeforeLayout = sameRenderedPassage &&
+                pager != null &&
+                !pager.IsReading &&
+                (string.Equals(completedPassageKey, CurrentPassageKey(), StringComparison.Ordinal) ||
+                 pager.PageIndex > 0);
             narrowChoiceLayout = narrow;
 
             // Grow toward the top in portrait so the nameplate and the
@@ -239,7 +253,16 @@ namespace Rpg.Runtime
                 caption.resizeTextMinSize = narrow ? 36 : 14;
                 caption.resizeTextMaxSize = narrow ? 36 : 16;
             }
-            pager?.Sync();
+            if (sameRenderedPassage)
+            {
+                SyncPagerPreservingFinishedState(preserveFinishedPager: wasFinishedBeforeLayout);
+                if (!submitting && session.Phase != M14Phase.Completed)
+                    FocusFirstInteractable();
+            }
+            else
+            {
+                pager?.Sync();
+            }
         }
 
         internal void RequireCivilianCountReview()
@@ -257,7 +280,7 @@ namespace Rpg.Runtime
 
         private void Refresh(M14CivilianCounts? updatedCounts)
         {
-            if (disposed || refreshing || IsDestroyedExternally()) return;
+            if (disposed || refreshing || restoringFinishedPager || IsDestroyedExternally()) return;
             refreshing = true;
             try
             {
@@ -317,7 +340,6 @@ namespace Rpg.Runtime
                     // (a changed text would page the whole scene again).
                     if (routeBlock != RouteBlock.None)
                         body.text = RouteBlockNotice(zh);
-                    FocusFirstInteractable();
                     break;
 
                 case M14Phase.CivilianExitVerification:
@@ -355,7 +377,6 @@ namespace Rpg.Runtime
                             ? Copy("m14.final_passage.choice.sign_new", zh)
                             : Copy("m14.final_passage.choice.sign", zh));
                     }
-                    FocusFirstInteractable();
                     break;
 
                 case M14Phase.AyuanPositionResolution:
@@ -383,7 +404,6 @@ namespace Rpg.Runtime
                     }
                     if (civilianCountRetryBlocked)
                         body.text = Copy("m14.final_passage.census.retry_blocked", zh) + body.text;
-                    if (!submitting) FocusFirstInteractable();
                     break;
 
                 case M14Phase.Completed:
@@ -397,8 +417,50 @@ namespace Rpg.Runtime
                         body.text += Copy("m14.final_passage.away.undecided", zh);
                     break;
             }
-            if (pager != null)
-                pager.Sync();
+            SyncPagerPreservingFinishedState(preserveFinishedPager: false);
+            if (!submitting && session.Phase != M14Phase.Completed)
+                FocusFirstInteractable();
+        }
+
+        private string CurrentPassageKey()
+        {
+            string countsKey = shownCivilianCounts.HasValue
+                ? $"{shownCivilianCounts.Value.Departing},{shownCivilianCounts.Value.Staying},{shownCivilianCounts.Value.Undecided}"
+                : "none";
+            return $"{session.Phase}:{session.Departure.Route}:{session.Departure.CanAyuanSufferHighRiskOutcome}:{routeBlock}:{invalidCensusRecheckPending}:{civilianCountsChanged}:{civilianCountRetryBlocked}:{submitting}:{countsKey}:{session.LuJunDisposition}:{session.BorderForceAction}:{session.VerifiedDepartingCount}:{session.VerifiedStayingCount}:{session.UndecidedHoldingTicketCount}";
+        }
+
+        private void SyncPagerPreservingFinishedState(bool preserveFinishedPager)
+        {
+            if (pager == null)
+                return;
+            string passageKey = CurrentPassageKey();
+            bool samePassage = string.Equals(lastPagerPassageKey, passageKey, StringComparison.Ordinal);
+            if (!samePassage)
+                completedPassageKey = null;
+            bool finishedCurrentPassage =
+                samePassage &&
+                (string.Equals(completedPassageKey, passageKey, StringComparison.Ordinal) ||
+                 (!pager.IsReading && pager.PageIndex > 0));
+            if (finishedCurrentPassage)
+                completedPassageKey = passageKey;
+            bool restoreFinishedPager =
+                samePassage &&
+                (preserveFinishedPager || finishedCurrentPassage);
+            pager.Sync();
+            if (restoreFinishedPager)
+            {
+                restoringFinishedPager = true;
+                try
+                {
+                    pager.FinishAll();
+                }
+                finally
+                {
+                    restoringFinishedPager = false;
+                }
+            }
+            lastPagerPassageKey = passageKey;
         }
 
         // M9: copy lives in tools/localization/strings/m14_final_passage.json and the saved
@@ -419,7 +481,6 @@ namespace Rpg.Runtime
         {
             if (pager == null)
                 return choice;
-            pager.Sync();
             return pager.IsReading && pager.NextButton != null &&
                 pager.NextButton.gameObject.activeInHierarchy ? pager.NextButton : choice;
         }

@@ -44,6 +44,9 @@ namespace Rpg.Runtime
         private bool submitting;
         private bool disposed;
         private RpgDialoguePager pager;
+        private string lastPagerPassageKey;
+        private string completedPassageKey;
+        private bool restoringFinishedPager;
         private readonly Text nextLabel;
         // In play, the ending page ignores Continue for a moment after it
         // (or its last page) appears, so a double click or mashed Submit
@@ -139,8 +142,12 @@ namespace Rpg.Runtime
             // heading doubles as the nameplate while someone on the cast speaks.
             pager = RpgDialoguePager.AttachScene(body, heading, null, () =>
             {
-                if (!disposed && !CanvasDestroyed())
+                if (!disposed && !restoringFinishedPager && !CanvasDestroyed())
+                {
+                    if (pager != null && !pager.IsReading)
+                        completedPassageKey = CurrentPassageKey();
                     Refresh();
+                }
             }, "Aunt Jiang", "姜婶", "Han Qiao", "韩峤", "Xiaoqi", "小七", "Stonemason", "石匠");
             // Each spoken line gets its own page, so the nameplate turns to
             // whoever answers the roll.
@@ -166,8 +173,24 @@ namespace Rpg.Runtime
             if (float.IsNaN(aspect) || float.IsInfinity(aspect) || aspect <= 0f) return;
             viewportAspect = aspect;
             RpgUiTheme.ApplyViewportAspectScale(panel, aspect);
+            string passageKey = CurrentPassageKey();
+            bool sameRenderedPassage = lastPagerPassageKey != null &&
+                string.Equals(lastPagerPassageKey, passageKey, StringComparison.Ordinal);
+            bool wasFinishedBeforeLayout = sameRenderedPassage &&
+                pager != null &&
+                !pager.IsReading &&
+                (string.Equals(completedPassageKey, passageKey, StringComparison.Ordinal) ||
+                    pager.PageIndex > 0);
             ApplyPortraitLayout();
-            pager?.Sync();
+            if (sameRenderedPassage)
+            {
+                SyncPagerPreservingFinishedState(preserveFinishedPager: wasFinishedBeforeLayout);
+                KeepFocus();
+            }
+            else
+            {
+                pager?.Sync();
+            }
         }
 
         private void ApplyPortraitLayout()
@@ -241,9 +264,53 @@ namespace Rpg.Runtime
             previousLabel.rectTransform.offsetMax = backStep ? new Vector2(-6f, -2f) : new Vector2(-10f, -2f);
         }
 
+        private string CurrentPassageKey() =>
+            $"{step}:{selectedReader}:{selectedIdentity}:{showZhonglingStone}:{session.IsCompleted}:{session.CompletedRecord?.SteleInscription}:{submitting}";
+
+        private void SyncPagerPreservingFinishedState(bool preserveFinishedPager)
+        {
+            if (pager == null)
+                return;
+            string passageKey = CurrentPassageKey();
+            bool samePassage = string.Equals(lastPagerPassageKey, passageKey, StringComparison.Ordinal);
+            if (!samePassage)
+                completedPassageKey = null;
+            bool completedByReading = samePassage && !pager.IsReading && pager.PageIndex > 0;
+            if (completedByReading)
+                completedPassageKey = passageKey;
+            bool explicitlyCompleted = string.Equals(completedPassageKey, passageKey, StringComparison.Ordinal);
+            bool restoreFinishedPager =
+                samePassage &&
+                (preserveFinishedPager || explicitlyCompleted);
+            pager.Sync();
+            if (restoreFinishedPager && pager.IsReading)
+            {
+                restoringFinishedPager = true;
+                try
+                {
+                    pager.FinishAll();
+                    // Reflow a passage the player has already read without replaying its choice fade.
+                    pager.RevealPage();
+                }
+                finally
+                {
+                    restoringFinishedPager = false;
+                }
+            }
+            lastPagerPassageKey = passageKey;
+        }
+
+        private void KeepFocus()
+        {
+            if (submitting)
+                return;
+            Button target = step == M15RollCallViewStep.Completed ? CloseEndingButton : choiceButtons[0];
+            RpgInputAdapter.KeepDialogFocus(canvasObject.transform, ReadingFocus(target));
+        }
+
         public void Refresh()
         {
-            if (disposed || IsDestroyedExternally()) return;
+            if (disposed || restoringFinishedPager || IsDestroyedExternally()) return;
             ApplyPortraitLayout();
 
             bool zh = RpgUiLocalization.Language == RpgUiLocalization.Chinese;
@@ -274,7 +341,6 @@ namespace Rpg.Runtime
                     ShowChoice(0, Copy("m15.final_roll_call.choice.read_myself", zh));
                     ShowChoice(1, Copy("m15.final_roll_call.choice.han_reads", zh));
                     ShowChoice(2, Copy("m15.final_roll_call.choice.jiang_reads", zh));
-                    RpgInputAdapter.KeepDialogFocus(canvasObject.transform, ReadingFocus(choiceButtons[0]));
                     break;
 
                 case M15RollCallViewStep.SelectIdentityResponse:
@@ -284,7 +350,6 @@ namespace Rpg.Runtime
                         ? Copy("m15.final_roll_call.choice.answer_myself", zh)
                         : Copy("m15.final_roll_call.choice.answer_when_named", zh));
                     ShowChoice(1, Copy("m15.final_roll_call.choice.close_page", zh));
-                    RpgInputAdapter.KeepDialogFocus(canvasObject.transform, ReadingFocus(choiceButtons[0]));
                     break;
 
                 case M15RollCallViewStep.SelectSteleInscription:
@@ -295,8 +360,6 @@ namespace Rpg.Runtime
                     ShowChoice(1, Copy("m15.final_roll_call.choice.add_alive_line", zh), !submitting);
                     ShowChoice(2, Copy("m15.final_roll_call.choice.carve_names", zh), !submitting && canCarve);
                     ShowChoice(3, Copy("m15.final_roll_call.choice.blank_line", zh), !submitting);
-                    if (!submitting)
-                        RpgInputAdapter.KeepDialogFocus(canvasObject.transform, ReadingFocus(choiceButtons[0]));
                     break;
 
                 case M15RollCallViewStep.Completed:
@@ -304,11 +367,10 @@ namespace Rpg.Runtime
                     body.text = FormatCompletedBody(zh);
                     // The stele result stays up until the player moves on.
                     ShowChoice(0, Copy("m15.final_roll_call.choice.continue", zh));
-                    RpgInputAdapter.KeepDialogFocus(canvasObject.transform, ReadingFocus(CloseEndingButton));
                     break;
             }
-            if (pager != null)
-                pager.Sync();
+            SyncPagerPreservingFinishedState(preserveFinishedPager: false);
+            KeepFocus();
         }
 
         // Part one of the chapter: the harbor in the days after the passage
@@ -416,7 +478,6 @@ namespace Rpg.Runtime
         {
             if (pager == null)
                 return choice;
-            pager.Sync();
             return pager.IsReading && pager.NextButton != null &&
                 pager.NextButton.gameObject.activeInHierarchy ? pager.NextButton : choice;
         }
@@ -518,7 +579,7 @@ namespace Rpg.Runtime
 
         private void HandlePageTurned()
         {
-            if (!disposed && step == M15RollCallViewStep.Completed)
+            if (!disposed && !restoringFinishedPager && step == M15RollCallViewStep.Completed)
                 endingShownAt = Time.unscaledTime;
         }
 

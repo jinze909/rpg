@@ -87,7 +87,7 @@ namespace Rpg.Tests.Editor
                 RpgStoryChoiceCardView card = detour.Card;
                 RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                 Assert.That(card.Heading.text, Is.EqualTo("第二天傍晚 · 一张戏单"));
-                Assert.That(card.Body.text, Does.Contain("柳翎主演").And.Contain("只演这一晚"));
+                Assert.That(card.Body.text.Replace("\n", ""), Does.Contain("柳翎主演").And.Contain("只演这一晚"));
                 Assert.That(card.Choice(ReturnWhiteReedDetour.SkipChoice).GetComponentInChildren<Text>().text, Does.Contain("错过今晚的戏"));
                 RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                 Assert.That(card.Body.text, Does.Contain("this one night"));
@@ -310,6 +310,7 @@ namespace Rpg.Tests.Editor
                 // Back to the main line: the walk into Lu Jun's camp.
                 hud.ReturnButton.onClick.Invoke();
                 Assert.That(opening.ActiveWhiteReedDetour, Is.Null);
+                M03LiveCoastHandoffTests.SkipTheLanternWord(opening);
                 yield return M03LiveCoastHandoffTests.WalkToLuJunsTable(opening);
                 Assert.That(ST01RegionalStoryFacts.TryRead(key => variables.GetInt(key), out saved), Is.True);
                 Assert.That(saved.Departure, Is.EqualTo(ST01DepartureChoice.TalkTogether),

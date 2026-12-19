@@ -219,5 +219,142 @@ namespace Rpg.Tests.Editor
             Assert.DoesNotThrow(() => view.Dispose());
             Assert.That(completed, Is.Zero);
         }
+
+        [Test]
+        public void OnLocationFinishedChoiceControlsStayVisibleAcrossLanguageAndAspectChanges()
+        {
+            view = new M01DockBriefingView(root.transform, () => { }, onLocation: true);
+            var panel = Array.Find(root.GetComponentsInChildren<UnityEngine.UI.Image>(true),
+                image => image.gameObject.name == "M01 dock choice panel");
+            Assert.That(panel, Is.Not.Null);
+            Assert.That(view.Pager, Is.Not.Null);
+
+            view.Pager.FinishAll();
+            Assert.That(view.Pager.IsReading, Is.False);
+            Assert.That(panel.gameObject.activeSelf, Is.True);
+
+            RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+            view.LayoutForViewportAspect(320f / 800f);
+            AssertFinishedOpeningChoicesVisible(panel);
+
+            RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+            view.LayoutForViewportAspect(16f / 9f);
+            AssertFinishedOpeningChoicesVisible(panel);
+
+            // Advancing to the next stage changes the passage key and resets paging.
+            view.GetChoiceButton(0).onClick.Invoke();
+            Assert.That(view.Stage, Is.EqualTo(M01DockStage.OfferingCake));
+            view.Pager.FinishAll();
+            Assert.That(view.AdvanceButton.gameObject.activeSelf, Is.True);
+
+            RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+            view.LayoutForViewportAspect(320f / 800f);
+            Assert.That(view.Pager.IsReading, Is.False);
+            AssertControlVisible(view.AdvanceButton);
+
+            view.AdvanceButton.onClick.Invoke();
+            Assert.That(view.Stage, Is.EqualTo(M01DockStage.ReviewingRoutes));
+            view.Pager.FinishAll();
+
+            RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+            view.LayoutForViewportAspect(16f / 9f);
+            AssertFinishedOpeningChoicesVisible(panel);
+            AssertControlVisible(view.AdvanceButton);
+
+            // Inspecting a route changes the passage key so its terms start on page 1.
+            view.GetChoiceButton(0).onClick.Invoke();
+            Assert.That(view.InspectedLead, Is.EqualTo(M01VoyageLead.HanQiaoOfficialDock));
+            Assert.That(view.Pager.PageIndex, Is.Zero);
+            Assert.That(view.Pager.PageCount, Is.GreaterThanOrEqualTo(1));
+        }
+
+        [Test]
+        public void OnLocationFinishedChoiceControlsStayVisibleAcrossAspectChangesWithTypewriterSpeed()
+        {
+            float previousRate = RpgDialoguePager.CharactersPerSecond;
+            RpgTextSpeedLevel previousSpeed = RpgTextSpeed.Current;
+            try
+            {
+                RpgDialoguePager.CharactersPerSecond = 0.01f;
+                RpgTextSpeed.Set(RpgTextSpeedLevel.Normal);
+                view = new M01DockBriefingView(root.transform, () => { }, onLocation: true);
+                var panel = Array.Find(root.GetComponentsInChildren<UnityEngine.UI.Image>(true),
+                    image => image.gameObject.name == "M01 dock choice panel");
+                Assert.That(panel, Is.Not.Null);
+                Assert.That(view.Pager, Is.Not.Null);
+
+                view.LayoutForViewportAspect(16f / 9f);
+                Canvas.ForceUpdateCanvases();
+                view.Pager.FinishAll();
+                AssertFinishedOpeningChoicesVisible(panel);
+
+                // Switching to narrow portrait enlarges body text and reserves the
+                // next-control footer (calling pager.Sync() inside the setter).
+                // Finished choices must remain visible instead of restarting typing.
+                view.LayoutForViewportAspect(320f / 800f);
+                Canvas.ForceUpdateCanvases();
+                AssertFinishedOpeningChoicesVisible(panel);
+
+                view.LayoutForViewportAspect(16f / 9f);
+                Canvas.ForceUpdateCanvases();
+                AssertFinishedOpeningChoicesVisible(panel);
+
+                // Move to ReviewingRoutes and inspect a multi-line route terms passage.
+                view.GetChoiceButton(0).onClick.Invoke();
+                view.Pager.FinishAll();
+                view.AdvanceButton.onClick.Invoke();
+                view.Pager.FinishAll();
+                view.GetChoiceButton(0).onClick.Invoke();
+                Assert.That(view.Stage, Is.EqualTo(M01DockStage.ReviewingRoutes));
+                Assert.That(view.InspectedLead, Is.EqualTo(M01VoyageLead.HanQiaoOfficialDock));
+                view.Pager.FinishAll();
+                Canvas.ForceUpdateCanvases();
+                AssertFinishedOpeningChoicesVisible(panel);
+                AssertControlVisible(view.AdvanceButton);
+
+                view.LayoutForViewportAspect(320f / 800f);
+                Canvas.ForceUpdateCanvases();
+                AssertFinishedOpeningChoicesVisible(panel);
+                AssertControlVisible(view.AdvanceButton);
+
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                view.LayoutForViewportAspect(16f / 9f);
+                Canvas.ForceUpdateCanvases();
+                AssertFinishedOpeningChoicesVisible(panel);
+                AssertControlVisible(view.AdvanceButton);
+
+                // Inspecting a different route starts a fresh passage on page 0.
+                view.GetChoiceButton(1).onClick.Invoke();
+                Assert.That(view.InspectedLead, Is.EqualTo(M01VoyageLead.LuJunOldGuard));
+                Assert.That(view.Pager.PageIndex, Is.Zero);
+                Assert.That(view.Pager.IsReading, Is.True);
+            }
+            finally
+            {
+                RpgDialoguePager.CharactersPerSecond = previousRate;
+                RpgTextSpeed.Set(previousSpeed);
+            }
+        }
+
+        private void AssertFinishedOpeningChoicesVisible(UnityEngine.UI.Image panel)
+        {
+            Assert.That(view.Pager.IsReading, Is.False);
+            Assert.That(panel.gameObject.activeSelf, Is.True);
+            for (int i = 0; i < 3; i++)
+                AssertControlVisible(view.GetChoiceButton(i));
+        }
+
+        private static void AssertControlVisible(UnityEngine.UI.Button button)
+        {
+            Assert.That(button.gameObject.activeSelf, Is.True);
+            Assert.That(button.IsInteractable(), Is.True);
+            var group = button.GetComponent<CanvasGroup>();
+            if (group != null)
+            {
+                Assert.That(group.alpha, Is.EqualTo(1f));
+                Assert.That(group.interactable, Is.True);
+                Assert.That(group.blocksRaycasts, Is.True);
+            }
+        }
     }
 }

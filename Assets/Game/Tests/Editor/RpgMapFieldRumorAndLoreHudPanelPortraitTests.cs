@@ -37,7 +37,7 @@ namespace Rpg.Tests.Editor
                     Assert.AreEqual(new Vector2(900f, 2160f), modal.sizeDelta);
                     Assert.AreEqual(66, header.fontSize);
                     Assert.AreEqual(48, progress.fontSize);
-                    Assert.AreEqual(42, status.fontSize);
+                    Assert.AreEqual(RpgUiLocalization.Language == RpgUiLocalization.Chinese ? 42 : 30, status.fontSize);
                     Assert.Less(rumorsTab.anchorMax.x, loreTab.anchorMin.x);
                     Assert.Greater(panel.DisplayedRowCount, 0);
                     AssertRowsFit(rows, expectedTitleFontSize: 54, expectedDetailFontSize: 36, expectedButtonFontSize: 42, expectTrackButton: true);
@@ -243,6 +243,59 @@ namespace Rpg.Tests.Editor
                     Assert.Greater(checkedButtons, 0, width + "x" + height);
                 }
             });
+        }
+
+        [Test]
+        public void BilingualNavigationLabelsFitAtShortPortraitAndDesktop()
+        {
+            string previous = RpgUiLocalization.Language;
+            try
+            {
+                WithPanel((panel, canvas, rows) =>
+                {
+                    var modal = (RectTransform)rows.parent;
+                    Assert.That(modal.name, Is.EqualTo("RumorLoreModalBox"));
+                    foreach (string language in new[] { RpgUiLocalization.English, RpgUiLocalization.Chinese })
+                    {
+                        RpgUiLocalization.SetLanguage(language);
+                        foreach (Vector2Int viewport in new[] { new Vector2Int(320, 568), new Vector2Int(960, 540) })
+                        {
+                            float scale = LayOutAt(panel, canvas, RpgMapRumorLoreTab.StorySpots, viewport.x, viewport.y);
+                            string context = language + " " + viewport.x + "×" + viewport.y;
+                            foreach (string labelPath in new[] { "HeaderLabel", "ProgressLabel" })
+                            {
+                                var child = modal.Find(labelPath);
+                                Assert.That(child, Is.Not.Null, context + " " + labelPath);
+                                var label = child.GetComponent<Text>();
+                                AssertGlyphsInsideOwnRect(modal, label, scale, context);
+                                TextGenerationSettings unclippedSettings = FinalFontSettings(label);
+                                unclippedSettings.verticalOverflow = VerticalWrapMode.Overflow;
+                                var unclipped = new TextGenerator();
+                                Assert.That(unclipped.Populate(label.text, unclippedSettings), Is.True, context);
+                                Assert.That(label.cachedTextGenerator.characterCountVisible,
+                                    Is.EqualTo(unclipped.characterCountVisible), context + " " + labelPath);
+                            }
+                            foreach (string buttonPath in new[] { "Tab_FieldRumors", "Tab_StorySpots" })
+                            {
+                                var child = modal.Find(buttonPath);
+                                Assert.That(child, Is.Not.Null, context + " " + buttonPath);
+                                var label = child.GetComponentInChildren<Text>();
+                                AssertButtonLabelFullyVisible(modal, label, scale, context + " " + buttonPath);
+                            }
+                            if (viewport.x == 320)
+                            {
+                                string locale = language == RpgUiLocalization.Chinese ? "zh" : "en";
+                                RpgFrameCapture.CaptureOverlayCanvasAt(canvas,
+                                    "map-rumor-navigation-320x568-" + locale, viewport.x, viewport.y);
+                            }
+                        }
+                    }
+                });
+            }
+            finally
+            {
+                RpgUiLocalization.SetLanguage(previous);
+            }
         }
 
         private static void WithPanel(Action<RpgMapFieldRumorAndLoreHudPanel, Canvas, RectTransform> body)

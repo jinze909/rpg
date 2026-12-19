@@ -32,6 +32,8 @@ namespace Rpg.Runtime
         private bool disposed;
         private bool? portraitLayout;
         private RpgDialoguePager pager;
+        private string lastPagerPassageKey;
+        private bool restoringFinishedPager;
 
         public Button CastOffButton => castOffButton;
         /// <summary>Reads the cast-off briefing a page at a time.</summary>
@@ -92,7 +94,7 @@ namespace Rpg.Runtime
                 : null;
             pager.PageTurned += () =>
             {
-                if (!disposed && !CanvasDestroyed())
+                if (!disposed && !restoringFinishedPager && !CanvasDestroyed())
                     Refresh();
             };
             pager.HoldChoices(castOffButton);
@@ -116,6 +118,15 @@ namespace Rpg.Runtime
             bool portrait = aspect <= 0.60f;
             if (portraitLayout == portrait)
                 return;
+            bool preserveFinishedPager = false;
+            if (lastPagerPassageKey != null && pager != null && !pager.IsReading)
+            {
+                bool currentReady = TryReadStatus(out M04DepartureRecord? currentManifest, out bool currentSailed);
+                preserveFinishedPager = string.Equals(
+                    lastPagerPassageKey,
+                    PassageKey(currentReady, currentManifest, currentSailed),
+                    StringComparison.Ordinal);
+            }
             portraitLayout = portrait;
 
             float width = portrait ? 904f : 912f;
@@ -154,6 +165,13 @@ namespace Rpg.Runtime
                 }
                 pager.ReserveNextControlFooter = portrait;
                 pager.Sync();
+                if (preserveFinishedPager)
+                {
+                    RestoreFinishedPager();
+                    Button focus = ReadingFocus(castOffButton.interactable ? castOffButton : null);
+                    if (focus != null)
+                        RpgInputAdapter.KeepDialogFocus(canvasObject.transform, focus);
+                }
             }
         }
 
@@ -185,12 +203,20 @@ namespace Rpg.Runtime
 
             bool ready = TryReadStatus(out M04DepartureRecord? manifest,
                 out bool sailed);
+            string passageKey = PassageKey(ready, manifest, sailed);
+            bool preserveFinishedPager = pager != null && !pager.IsReading &&
+                string.Equals(lastPagerPassageKey, passageKey, StringComparison.Ordinal);
             if (statusIcon != null)
                 RpgStoryArtResolver.ApplyPixelSprite(statusIcon, ResolveStatusSprite(ready));
             details.text = M04CastOffCopy.Describe(
                 ready ? manifest : null, sailed, zh);
             if (pager != null)
+            {
                 pager.Sync();
+                lastPagerPassageKey = passageKey;
+                if (preserveFinishedPager)
+                    RestoreFinishedPager();
+            }
             actionLabel.text = sailed
                 ? RpgUiLocalization.Get("m04.cast_off.action.continue")
                 : RpgUiLocalization.Get("m04.cast_off.action.cast_off");
@@ -199,6 +225,30 @@ namespace Rpg.Runtime
             Button focus = ReadingFocus(castOffButton.interactable ? castOffButton : null);
             if (focus != null)
                 RpgInputAdapter.KeepDialogFocus(canvasObject.transform, focus);
+        }
+
+        private string PassageKey(bool ready, M04DepartureRecord? manifest, bool sailed)
+        {
+            if (!ready || !manifest.HasValue)
+                return "none:" + (completed ? "1" : "0");
+            M04DepartureRecord m = manifest.Value;
+            return ((int)m.Route) + ":" + m.AssignedCrew + ":" + m.AvailableBerths + ":" +
+                m.ReturneesToBook + ":" + (sailed ? "1" : "0") + ":" + (completed ? "1" : "0");
+        }
+
+        private void RestoreFinishedPager()
+        {
+            if (pager == null || !pager.IsReading)
+                return;
+            restoringFinishedPager = true;
+            try
+            {
+                pager.FinishAll();
+            }
+            finally
+            {
+                restoringFinishedPager = false;
+            }
         }
 
         // While more of the briefing waits, Submit / Pad A turns the page.

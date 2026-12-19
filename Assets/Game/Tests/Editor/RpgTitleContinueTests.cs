@@ -281,6 +281,38 @@ namespace Rpg.Tests.Editor
                         Assert.That(storyRect.Overlaps(WorldRect(label.transform)), Is.False,
                             $"'{label.text}' at aspect {aspect}");
                     }
+                    // The brass crest over the title never runs under a button.
+                    Transform crest = titleCanvas.GetComponentsInChildren<Transform>(true).SingleOrDefault(item =>
+                        item.name == RpgLiveTitleEmblemAndAtmosphereVignetteOverhaul.TitleCrestName);
+                    if (crest != null && crest.gameObject.activeInHierarchy)
+                        foreach (Button other in titleCanvas.GetComponentsInChildren<Button>(true))
+                            Assert.That(WorldRect(crest).Overlaps(WorldRect(other.transform)), Is.False,
+                                $"The title crest runs under {other.name} at aspect {aspect}.");
+                    if (aspect <= 0.60f)
+                    {
+                        // This is the actual localized controls hint, not a synthetic sample.
+                        Text footer = titleCanvas.GetComponentsInChildren<Text>(true).Single(label =>
+                            label.text == RpgUiLocalization.Get("entry.footer"));
+                        Assert.That(footer.resizeTextMinSize, Is.GreaterThanOrEqualTo(18));
+                        Assert.That(footer.resizeTextMaxSize, Is.EqualTo(19));
+                        Assert.That(footer.rectTransform.rect.width, Is.GreaterThanOrEqualTo(500f));
+                        foreach (string language in new[] { RpgUiLocalization.English, RpgUiLocalization.Chinese })
+                        {
+                            RpgUiLocalization.SetLanguage(language);
+                            Assert.That(footer.text, Is.EqualTo(RpgUiLocalization.Get("entry.footer")));
+                            var settings = footer.GetGenerationSettings(footer.rectTransform.rect.size);
+                            settings.fontSize = 19;
+                            settings.resizeTextForBestFit = false;
+                            var measure = new TextGenerator();
+                            Assert.That(measure.Populate(footer.text, settings), Is.True, language);
+                            Assert.That(measure.lines.Count, Is.EqualTo(1),
+                                "Both input actions should fit one readable line: " + language);
+                        }
+                        RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                        Rect hintRect = WorldRect(footer.transform);
+                        Assert.That(hintRect.yMax, Is.LessThan(storyRect.yMin));
+                        Assert.That(hintRect.width, Is.LessThan(WorldRect(titleCanvas.transform).width));
+                    }
                     if (!ultrawide)
                     {
                         Rect panel = WorldRect(titleCanvas.GetComponentsInChildren<Image>(true)
@@ -337,7 +369,7 @@ namespace Rpg.Tests.Editor
                 Assert.That(events.currentSelectedGameObject, Is.SameAs(back.gameObject));
                 Text message = TextUnder(entrance, "Start over confirmation card", t =>
                     t.GetComponentInParent<Button>() == null);
-                Assert.That(message.text, Is.EqualTo("旧航次进度会在进入陆钧营地时清除。仍要从头开始吗？"));
+                Assert.That(message.text, Is.EqualTo("旧航次进度会立即清除，已存的检查点保留。仍要从头开始吗？"));
                 Assert.That(back.GetComponentInChildren<Text>(true).text, Is.EqualTo("返回"));
                 Assert.That(startOver.GetComponentInChildren<Text>(true).text, Is.EqualTo("从头开始"));
                 Assert.That(message.text, Does.Not.Match("M\\d\\d"), "No chapter codes for players.");
@@ -351,7 +383,7 @@ namespace Rpg.Tests.Editor
                 RpgFrameCapture.CaptureOverlayCanvasAt(titleCanvas, "entry-title-start-over-zh", 960, 540);
                 RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                 Assert.That(message.text, Is.EqualTo(
-                    "Your previous voyage progress is cleared when you enter Lu Jun's camp. Start over?"));
+                    "Your previous voyage progress is cleared now; your saved checkpoint is kept. Start over?"));
                 Assert.That(back.GetComponentInChildren<Text>(true).text, Is.EqualTo("Back"));
                 Assert.That(startOver.GetComponentInChildren<Text>(true).text, Is.EqualTo("Start over"));
                 RpgFrameCapture.CaptureOverlayCanvasAt(titleCanvas, "entry-title-start-over-en", 960, 540);
@@ -416,18 +448,60 @@ namespace Rpg.Tests.Editor
                 Assert.That(RpgInputAdapter.IsEntryContextActive, Is.True);
                 Assert.That(run == null, Is.True, "The finished run is destroyed.");
 
-                // Start over: the question again, then the prologue. The saved
-                // facts stay until the successful later entry to Lu Jun’s camp (M03).
+                // Start over: the question again, then the prologue.
+                // TITLE-CONTINUE-001 ②: confirming drops the old voyage at
+                // once (memory and the AUTO slot), as the question says.
                 Submit(events, story);
                 Assert.That(entrance.StartOverConfirmationOpen, Is.True);
-                int savedVoyageBeforePrologue = read(M07ExtractionFacts.ReturnVoyageKey);
+                Assert.That(read(M07ExtractionFacts.ConfirmedKey), Is.EqualTo(1), "Asking changes nothing.");
                 entrance.StartOverConfirmButton.onClick.Invoke();
                 Assert.That(entrance.StartOverConfirmationOpen, Is.False);
                 Assert.That(entrance.IsTitleMenuVisible, Is.False);
-                Assert.That(entrance.GetComponentInChildren<WhitewaterPrelude>(true), Is.Not.Null);
-                Assert.That(read(M07ExtractionFacts.ConfirmedKey), Is.EqualTo(1));
-                Assert.That(read(M07ExtractionFacts.ReturnVoyageKey), Is.EqualTo(savedVoyageBeforePrologue),
-                    "Opening the prologue does not reach the later camp reset.");
+                WhitewaterPrelude prelude = entrance.GetComponentInChildren<WhitewaterPrelude>(true);
+                Assert.That(prelude, Is.Not.Null);
+                Func<string, int> live = key => Maki.Game.Variables.GetInt(key);
+                Assert.That(live(M07ExtractionFacts.ConfirmedKey), Is.Zero);
+                Assert.That(live(M07ExtractionFacts.ReturnVoyageKey), Is.Zero);
+                Assert.That(live(M05LandingFacts.ConfirmedKey), Is.Zero);
+                Assert.That(live(M03LuJunFacts.VoyageKey), Is.Zero);
+                Assert.That(ReturnOpeningContinuation.HasPreviousOutboundFacts(live), Is.False);
+                Assert.That(ReturnStoryResume.Evaluate(), Is.EqualTo(ReturnStoryResumePoint.None));
+                ReturnStorySavedFile rewritten = ReturnStorySavedFile.Describe(ReturnStoryAutosave.Slot,
+                    Maki.SaveGame.LoadFile(ReturnStoryAutosave.Slot), true);
+                Assert.That(rewritten.StartsOver, Is.True, "The AUTO slot no longer holds the old voyage.");
+                Assert.That(Maki.SaveGame.FileExists(ReturnStoryAutosave.CheckpointSlot), Is.False,
+                    "Start over never writes the manual checkpoint slot.");
+                Assert.That(entrance.ContinueFile.CanContinue, Is.False);
+
+                // Quit during S00: the title offers no Continue, now or after a restart.
+                Button saveCheckpoint = TitleButton(entrance, "Save ORK checkpoint button");
+                Text saveCheckpointLabel = saveCheckpoint.GetComponentInChildren<Text>(true);
+                prelude.Close();
+                // Back on the title the checkpoint buttons hold for one frame so
+                // the closing Submit cannot press them, but the save label never
+                // says saving is unavailable, not even for that frame.
+                Assert.That(saveCheckpointLabel.text, Is.Not.EqualTo("存档暂不可用").And.Not.EqualTo("Save unavailable"));
+                Assert.That(saveCheckpoint.interactable, Is.False, "The closing frame's Submit cannot save.");
+                yield return null;
+                Assert.That(saveCheckpointLabel.text, Is.Not.EqualTo("存档暂不可用").And.Not.EqualTo("Save unavailable"));
+                Assert.That(saveCheckpoint.interactable, Is.True, "Saving is open again the frame after.");
+                yield return null;
+                Assert.That(entrance.IsTitleMenuVisible, Is.True);
+                Assert.That(entrance.OfferedResumePoint, Is.EqualTo(ReturnStoryResumePoint.None));
+                Assert.That(entrance.ContinueButton == null, Is.True);
+                Assert.That(entrance.ContinueFile.CanContinue, Is.False);
+                Assert.That(events.currentSelectedGameObject, Is.SameAs(story.gameObject));
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                entrance.LayoutForViewportAspect(16f / 9f);
+                Canvas.ForceUpdateCanvases();
+                RpgFrameCapture.CaptureOverlayCanvasAt(titleCanvas, "entry-title-after-start-over-zh", 960, 540);
+                // Begin the story no longer asks: nothing is left to replace.
+                Submit(events, story);
+                Assert.That(entrance.StartOverConfirmationOpen, Is.False);
+                WhitewaterPrelude again = entrance.GetComponentInChildren<WhitewaterPrelude>(true);
+                Assert.That(again, Is.Not.Null);
+                again.Close();
+                yield return null;
             }
             finally
             {

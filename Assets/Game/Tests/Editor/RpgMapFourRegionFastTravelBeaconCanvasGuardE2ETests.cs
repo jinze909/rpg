@@ -65,7 +65,7 @@ namespace Rpg.Tests.Editor
                         canvas.enabled = true;
                         Assert.IsTrue(panel.TryClickWarp(target.Id));
                         Assert.AreEqual(target.Tile, host.CurrentTile);
-                        StringAssert.Contains("已传送至", panel.StatusText);
+                        StringAssert.Contains((RpgUiLocalization.Language == RpgUiLocalization.Chinese ? "已传送至" : "Warped to"), panel.StatusText);
                     }
 
                     Assert.AreEqual(0, root.transform.childCount);

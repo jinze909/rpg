@@ -265,6 +265,7 @@ namespace Rpg.Tests.Editor
             {
                 Assert.That(ST01RegionalStoryFacts.TryRead(out ST01RegionalOutcome settled) &&
                     settled.Departure.HasValue, Is.True, "Only a settled White Reed night skips the playbill.");
+                SkipTheLanternWord(opening);
                 return;
             }
             Assert.That(detour.Card, Is.Not.Null);
@@ -274,6 +275,51 @@ namespace Rpg.Tests.Editor
             Assert.That(opening.ActiveWhiteReedDetour, Is.Null);
             Assert.That(Maki.Game.Variables.GetInt(ST01RegionalStoryFacts.DepartureConfirmedKey),
                 Is.EqualTo(departure), "Missing the show is not a saved fact.");
+            SkipTheLanternWord(opening);
+        }
+
+        // Then the word from Luting (ST-02) waits in the same window while
+        // its festival can still be met; not going writes nothing
+        // (ST02LutingLanternDetourTests goes to Luting).
+        internal static void SkipTheLanternWord(ReturnOpeningContinuation opening)
+        {
+            ReturnLutingLanternDetour detour = opening.ActiveLutingLanternDetour;
+            if (detour == null)
+            {
+                Assert.That(ST02RiverLanternsFacts.TryRead(out ST02RiverLanternsRecord? settled) &&
+                    settled.HasValue, Is.True, "Only a settled festival skips the word from Luting.");
+                SkipTheBathhouseWord(opening);
+                return;
+            }
+            Assert.That(detour.Card, Is.Not.Null);
+            Assert.That(opening.ActiveCampWalk, Is.Null, "Lu Jun waits for the player's answer.");
+            int confirmed = Maki.Game.Variables.GetInt(ST02RiverLanternsFacts.ConfirmedKey);
+            detour.Card.Choice(ReturnLutingLanternDetour.SkipChoice).onClick.Invoke();
+            Assert.That(opening.ActiveLutingLanternDetour, Is.Null);
+            Assert.That(Maki.Game.Variables.GetInt(ST02RiverLanternsFacts.ConfirmedKey),
+                Is.EqualTo(confirmed), "Missing the festival is not a saved fact.");
+            SkipTheBathhouseWord(opening);
+        }
+
+        // Last in the window, the word from Zhongling (ST-03) waits while
+        // the bathhouse can still be met; not going writes nothing
+        // (ST03ZhonglingBathhouseDetourTests goes to Zhongling).
+        internal static void SkipTheBathhouseWord(ReturnOpeningContinuation opening)
+        {
+            ReturnZhonglingBathhouseDetour detour = opening.ActiveZhonglingBathhouseDetour;
+            if (detour == null)
+            {
+                Assert.That(ST03BathhouseFacts.TryRead(out ST03BathhouseRecord? settled) &&
+                    settled.HasValue, Is.True, "Only a settled bathhouse skips the word from Zhongling.");
+                return;
+            }
+            Assert.That(detour.Card, Is.Not.Null);
+            Assert.That(opening.ActiveCampWalk, Is.Null, "Lu Jun waits for the player's answer.");
+            int confirmed = Maki.Game.Variables.GetInt(ST03BathhouseFacts.ConfirmedKey);
+            detour.Card.Choice(ReturnZhonglingBathhouseDetour.SkipChoice).onClick.Invoke();
+            Assert.That(opening.ActiveZhonglingBathhouseDetour, Is.Null);
+            Assert.That(Maki.Game.Variables.GetInt(ST03BathhouseFacts.ConfirmedKey),
+                Is.EqualTo(confirmed), "Leaving the notes unanswered is not a saved fact.");
         }
 
         // M03 is reached on foot through Lu Jun's camp; the conversation then

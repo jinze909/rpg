@@ -244,6 +244,74 @@ namespace Rpg.Tests.Editor
             }
         }
 
+        private static M10JingwanArrival BoardForJingwan(M06MineCampSceneHost host)
+        {
+            M10JingwanArrival trip = host.ActiveJingwanArrival;
+            LinchaoTownWalk walk = trip.Walk;
+            Assert.That(walk.PlaceAtSpot(M10JingwanArrival.NoticeSpot), Is.True);
+            Assert.That(walk.TryArriveAtSpot(), Is.True);
+            host.ActiveCampaignEntry.CommandHub.FinaleHub.ActiveM10Host.ActiveWorldNoticeView
+                .AcknowledgeButton.onClick.Invoke();
+            host.Tick(0.016f);
+            Assert.That(walk.PlaceAtSpot(M10JingwanArrival.FerrySpot), Is.True);
+            Assert.That(walk.TryArriveAtSpot(), Is.True);
+            trip.ActiveCard.Choice(M10JingwanArrival.BoardChoice).onClick.Invoke();
+            trip.ActiveCard.Choice(0).onClick.Invoke();
+            Assert.That(trip.Phase, Is.EqualTo(M10JingwanPhase.Quay));
+            return trip;
+        }
+
+        [Test]
+        public void TheHallDoorNamesTheCourtyardUntilTheCoupleHaveSettledIt()
+        {
+            // ST-05 pays off at the M15 banquet, so the hall door, which warns
+            // that the assembly breaks up the quay, names doors 17 and 18 too.
+            Dictionary<string, int> values = SeedThroughBerthTable();
+            var written = new List<string>();
+            M06MineCampSceneHost host = Resume(root.transform, values, written, () => { });
+            try
+            {
+                M10JingwanArrival trip = BoardForJingwan(host);
+                Assert.That(trip.Intake.YiLeiAtWindow, Is.False, "The name is not matched yet.");
+                Assert.That(trip.Theater.IsOpen && trip.Courtyard.IsOpen, Is.True);
+                Assert.That(trip.HallReminderKey, Is.EqualTo(M10JingwanArrival.HallTheaterCourtyardOpenKey));
+                foreach (string key in new[]
+                {
+                    M10JingwanArrival.HallCourtyardOpenKey, M10JingwanArrival.HallIntakeCourtyardOpenKey,
+                    M10JingwanArrival.HallTheaterCourtyardOpenKey, M10JingwanArrival.HallAllOpenKey
+                })
+                {
+                    Assert.That(En(key), Does.Contain("doors 17 and 18"), key);
+                    Assert.That(RpgUiLocalization.Get(key, RpgUiLocalization.Chinese), Does.Contain("十七号院"), key);
+                }
+            }
+            finally
+            {
+                host.Dispose();
+            }
+
+            // A couple whose story is settled drops out of the reminder.
+            values = SeedThroughBerthTable();
+            Func<string, int> read = M08LinchaoNightTownTests.Reader(values);
+            Action<string, int> write = (k, v) => values[k] = v;
+            Assert.That(ST05TwoDoorsFacts.TryRecordHome(new ST05HouseholdRecord(
+                ST05BedResolution.ConvertBedToCourtyardBenches,
+                ST05HomeArrangement.KeepTwoDoorsAndCourtyardTable, false), read, write), Is.True);
+            Assert.That(ST05TwoDoorsFacts.TryRecordAssignment(ST05ChengAssignment.StayLocal, read, write), Is.True);
+            written.Clear();
+            host = Resume(root.transform, values, written, () => { });
+            try
+            {
+                M10JingwanArrival trip = BoardForJingwan(host);
+                Assert.That(trip.Courtyard.IsSettled, Is.True);
+                Assert.That(trip.HallReminderKey, Is.EqualTo(M10JingwanArrival.HallTheaterOpenKey));
+            }
+            finally
+            {
+                host.Dispose();
+            }
+        }
+
         [Test]
         public void JiangShensGateStillOpensTheLedgerAndClosingItReturnsToTheFerryTown()
         {
@@ -337,9 +405,30 @@ namespace Rpg.Tests.Editor
                 yield return Frames(host, 1);
                 RpgStoryChoiceCardView crossing = trip.ActiveCard;
                 Assert.That(crossing, Is.Not.Null);
+                // The crossing is read at the rail: the sea, not the town left behind.
+                FogSeaCardBackdrop sea = trip.CrossingSea;
+                Assert.That(sea, Is.Not.Null, "The crossing card shows the sea.");
+                Assert.That(sea.Backing.transform.parent, Is.EqualTo(crossing.Canvas.transform));
+                Assert.That(sea.Backing.transform.GetSiblingIndex(), Is.LessThan(crossing.Panel.GetSiblingIndex()),
+                    "The sea is drawn under the card.");
+                RectTransform backing = sea.Backing.rectTransform;
+                Assert.That(backing.anchorMin, Is.EqualTo(Vector2.zero));
+                Assert.That(backing.anchorMax, Is.EqualTo(Vector2.one));
+                Assert.That(sea.Backing.color.a, Is.EqualTo(1f), "The town is hidden behind the sea.");
+                Assert.That(sea.Sea.Root.gameObject.activeInHierarchy, Is.True);
+                Assert.That(sea.Sea.Ship.gameObject.activeInHierarchy, Is.True, "The boat is on the sea.");
+                foreach (float aspect in new[] { 16f / 9f, 4f / 3f, 21f / 9f, 0.4f, 0.5625f })
+                {
+                    crossing.LayoutForViewportAspect(aspect);
+                    RectTransform root = sea.Sea.Root;
+                    float seaBottom = root.anchoredPosition.y - FogSeaStage.Size.y * 0.5f * root.localScale.y;
+                    Assert.That(seaBottom, Is.GreaterThanOrEqualTo(crossing.PanelTop),
+                        $"The sea card sits above the crossing card at aspect {aspect}.");
+                }
                 CaptureFrames(trip.Walk.World, crossing.Canvas, "m10-crossing-card", crossing.LayoutForViewportAspect);
                 crossing.Choice(0).onClick.Invoke();
                 yield return Frames(host, 2);
+                Assert.That(trip.CrossingSea, Is.Null, "The sea goes with the crossing card.");
 
                 RpgMapPlayModeController map = trip.Map;
                 RpgCampaignRoute quay = trip.Quay;
@@ -415,9 +504,33 @@ namespace Rpg.Tests.Editor
                 yield return Frames(host, 2);
                 Assert.That(hud.DirectionText, Is.EqualTo(En(M10JingwanArrival.HallGoalKey)));
 
-                // The hall door opens the M10 assembly over the quay.
+                // RC-02, ST-01 and ST-05 are all open: the first push at the hall
+                // door says the assembly ends them for this visit; nothing is written.
                 yield return WalkTo(host, map, () => quay.StopHere == M10JingwanArrival.HallStop,
                     new Vector2(38.5f, 18.5f));
+                Assert.That(trip.Intake.YiLeiAtWindow && !trip.Intake.IsSettled, Is.True);
+                Assert.That(trip.Theater.IsOpen && !trip.Theater.IsSettled, Is.True);
+                hud.InvestigateButton.onClick.Invoke();
+                yield return Frames(host, 1);
+                RpgStoryChoiceCardView reminder = trip.ActiveCard;
+                Assert.That(reminder, Is.Not.Null);
+                Assert.That(trip.Courtyard.IsOpen && !trip.Courtyard.IsSettled, Is.True);
+                Assert.That(reminder.BodyKey, Is.EqualTo(M10JingwanArrival.HallAllOpenKey));
+                Assert.That(reminder.Body.text, Does.Contain("intake window").And.Contain("theater")
+                    .And.Contain("doors 17 and 18"));
+                Assert.That(entry.CommandHub.FinaleHub.ActiveM10Host?.ActiveView, Is.Null,
+                    "The reminder does not open the assembly.");
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                hud.LayoutCaseForViewportAspect(reminder, 16f / 9f);
+                hud.WorldCamera.Render();
+                RpgFrameCapture.CaptureOverlayCanvasAt(reminder.Canvas, "m10-hall-intake-open-zh-960x540", 960, 540);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                Assert.That(written.Distinct(), Is.EquivalentTo(NoticeKeys));
+                reminder.Choice(0).onClick.Invoke();
+                yield return Frames(host, 2);
+
+                // The second push opens the M10 assembly over the quay.
+                Assert.That(quay.StopHere, Is.EqualTo(M10JingwanArrival.HallStop));
                 Assert.That(trip.AtJingwanAssembly, Is.True);
                 hud.InvestigateButton.onClick.Invoke();
                 yield return Frames(host, 2);
@@ -441,6 +554,14 @@ namespace Rpg.Tests.Editor
                     Assert.That(choice.IsActive() && choice.IsInteractable(), Is.True, choice.name);
                     choice.onClick.Invoke();
                 }
+                // The bench already matched the names; the hall asks for that line.
+                assembly.Pager.FinishAll();
+                string handOver = assembly.ReconcileRecordsButton
+                    .GetComponentInChildren<UnityEngine.UI.Text>().text;
+                Assert.That(handOver,
+                    Is.EqualTo(RpgUiLocalization.Get("m10.assembly.choice.hand_matched", RpgUiLocalization.Chinese))
+                        .Or.EqualTo(RpgUiLocalization.Get("m10.assembly.choice.hand_matched", RpgUiLocalization.English)),
+                    "The hall must not ask for a second name match after the bench.");
                 ChooseAssembly(assembly.ReconcileRecordsButton);
                 assembly.Pager.FinishAll();
                 ChooseAssembly(assembly.PresentM02CopyButton.IsActive()
@@ -635,12 +756,16 @@ namespace Rpg.Tests.Editor
                 yield return Frames(host, 1);
                 ST01TheaterChoiceView choice = theater.ActiveChoiceView;
                 Assert.That(choice, Is.Not.Null, "The stage door opens the ST-01 choice.");
-                choice.Pager.FinishAll();
-                Assert.That(choice.RewriteButton.interactable, Is.True);
-                Assert.That(choice.ContractButton.interactable || choice.BoycottButton.interactable, Is.False);
-                CaptureCase(hud, choice, choice.Panel.GetComponentInParent<Canvas>(), "m10-st01-theater-choice", true);
+                CaptureCase(hud, choice, choice.Panel.GetComponentInParent<Canvas>(), "m10-st01-theater-choice", true,
+                    beforeCapture: () =>
+                    {
+                        FinishPagerForChoiceCapture(choice.Pager);
+                        AssertChoiceControlVisibleAndFits(choice.RewriteButton, expectedInteractable: true);
+                        AssertChoiceControlVisibleAndFits(choice.ContractButton, expectedInteractable: false);
+                        AssertChoiceControlVisibleAndFits(choice.BoycottButton, expectedInteractable: false);
+                    });
                 Assert.That(written.Distinct(), Is.EquivalentTo(NoticeKeys), "Nothing of the theater is saved yet.");
-                choice.Pager.FinishAll();
+                FinishPagerForChoiceCapture(choice.Pager);
                 choice.RewriteButton.onClick.Invoke();
                 yield return Frames(host, 2);
                 Assert.That(ST01RegionalStoryFacts.TryRead(read, out ST01RegionalOutcome outcome), Is.True);
@@ -651,6 +776,10 @@ namespace Rpg.Tests.Editor
                 })), "The choice writes only its own two facts.");
                 Assert.That(trip.IsOnQuay, Is.True, "The quay goes on after the choice.");
                 Assert.That(read(M10AssemblyFacts.ConfirmedKey), Is.Zero);
+                Assert.That(trip.Theater.IsSettled, Is.True);
+                Assert.That(trip.HallReminderKey, Is.EqualTo(trip.Intake.YiLeiAtWindow
+                    ? M10JingwanArrival.HallIntakeCourtyardOpenKey : M10JingwanArrival.HallCourtyardOpenKey),
+                    "A settled theater drops out of the hall reminder; the untouched courtyard stays.");
             }
             finally
             {
@@ -743,8 +872,14 @@ namespace Rpg.Tests.Editor
                 yield return Frames(host, 1);
                 RC02ZhengYuanView window = intake.ActiveView;
                 Assert.That(window, Is.Not.Null, "The window opens the RC-02 case.");
-                window.Pager.FinishAll();
-                CaptureCase(hud, window, window.Panel.GetComponentInParent<Canvas>(), "m10-rc02-intake-window", true);
+                CaptureCase(hud, window, window.Panel.GetComponentInParent<Canvas>(), "m10-rc02-intake-window", true,
+                    beforeCapture: () =>
+                    {
+                        FinishPagerForChoiceCapture(window.Pager);
+                        AssertChoiceControlVisibleAndFits(window.ToothCheckButton, expectedInteractable: true);
+                        AssertChoiceControlVisibleAndFits(window.FlankQuestionButton, expectedInteractable: true);
+                        AssertChoiceControlVisibleAndFits(window.HandQuestionButton, expectedInteractable: true);
+                    });
                 foreach (Func<RC02ZhengYuanView, Button> check in new Func<RC02ZhengYuanView, Button>[]
                     { v => v.ToothCheckButton, v => v.FlankQuestionButton, v => v.HandQuestionButton })
                 {
@@ -777,9 +912,12 @@ namespace Rpg.Tests.Editor
                 yield return Frames(host, 1);
                 RC02ZhengYuanView desk = intake.ActiveView;
                 Assert.That(desk.Session.Stage, Is.EqualTo(RC02Stage.DeskDecision));
-                desk.Pager.FinishAll();
                 RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                 hud.LayoutCaseForViewportAspect(desk, 16f / 9f);
+                FinishPagerForChoiceCapture(desk.Pager);
+                AssertChoiceControlVisibleAndFits(desk.ExposeButton, expectedInteractable: true);
+                AssertChoiceControlVisibleAndFits(desk.ExceptionButton, expectedInteractable: true);
+                AssertChoiceControlVisibleAndFits(desk.BeginAdoptionButton, expectedInteractable: true);
                 hud.WorldCamera.Render();
                 RpgFrameCapture.CaptureOverlayCanvasAt(desk.Panel.GetComponentInParent<Canvas>(),
                     "m10-rc02-desk-zh-960x540", 960, 540);
@@ -798,6 +936,160 @@ namespace Rpg.Tests.Editor
                     Is.True, "The adoption writes only RC-02's own facts.");
                 Assert.That(trip.IsOnQuay, Is.True);
                 Assert.That(read(M10AssemblyFacts.ConfirmedKey), Is.Zero);
+
+                // With RC-02 settled, the hall door names the theater and the courtyard.
+                Assert.That(intake.IsSettled, Is.True);
+                Assert.That(trip.HallReminderKey, Is.EqualTo(M10JingwanArrival.HallTheaterCourtyardOpenKey));
+                yield return WalkTo(host, map, () => quay.StopHere == M10JingwanArrival.HallStop,
+                    new Vector2(38.5f, 18.5f));
+                hud.InvestigateButton.onClick.Invoke();
+                yield return Frames(host, 1);
+                Assert.That(trip.ActiveCard?.BodyKey, Is.EqualTo(M10JingwanArrival.HallTheaterCourtyardOpenKey));
+                Assert.That(trip.ActiveCard.Body.text, Does.Not.Contain("intake window"));
+                trip.ActiveCard.Choice(0).onClick.Invoke();
+                yield return Frames(host, 2);
+                hud.InvestigateButton.onClick.Invoke();
+                yield return Frames(host, 2);
+                Assert.That(trip.ActiveCard, Is.Null, "The door reminds once per arrival.");
+                Assert.That(host.ActiveCampaignEntry.CommandHub.FinaleHub.ActiveM10Host?.ActiveView, Is.Not.Null,
+                    "The second push opens the assembly.");
+            }
+            finally
+            {
+                host?.Dispose();
+                UnityEngine.Object.Destroy(owner);
+                RpgUiLocalization.SetLanguage(language);
+                RpgDialoguePager.CharactersPerSecond = typing;
+                input.TearDown();
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator JingwanCourtyardHousewarmingCapturesGameView()
+        {
+            EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            yield return new EnterPlayMode(expectDomainReload: true);
+            yield return null;
+            yield return RunCourtyardHousewarming();
+            yield return new ExitPlayMode();
+        }
+
+        // ST-05 on foot: the gate of doors 17 and 18 on the house row, the
+        // housewarming inside, and how it ended. Only ST-05's own facts are
+        // written, and the quay goes on.
+        private static IEnumerator RunCourtyardHousewarming()
+        {
+            float typing = RpgDialoguePager.CharactersPerSecond;
+            RpgDialoguePager.CharactersPerSecond = 0f;
+            var input = new InputTestFixture();
+            var owner = new GameObject("M10 Jingwan courtyard loop");
+            string language = RpgUiLocalization.Language;
+            M06MineCampSceneHost host = null;
+            input.Setup();
+            try
+            {
+                InputSystem.AddDevice<Gamepad>();
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                Dictionary<string, int> values = SeedThroughBerthTable();
+                Func<string, int> read = M08LinchaoNightTownTests.Reader(values);
+                var written = new List<string>();
+                host = Resume(owner.transform, values, written, () => { });
+                yield return Frames(host, 2);
+                M10JingwanArrival trip = host.ActiveJingwanArrival;
+                ReturnCampaignEntryHost entry = host.ActiveCampaignEntry;
+                Assert.That(trip.Walk.PlaceAtSpot(M10JingwanArrival.NoticeSpot), Is.True);
+                yield return Frames(host, 1);
+                Assert.That(trip.Walk.TryArriveAtSpot(), Is.True);
+                yield return Frames(host, 2);
+                entry.CommandHub.FinaleHub.ActiveM10Host.ActiveWorldNoticeView.AcknowledgeButton.onClick.Invoke();
+                yield return Frames(host, 2);
+                Assert.That(trip.Walk.PlaceAtSpot(M10JingwanArrival.FerrySpot), Is.True);
+                yield return Frames(host, 1);
+                Assert.That(trip.Walk.TryArriveAtSpot(), Is.True);
+                yield return Frames(host, 2);
+                trip.ActiveCard.Choice(M10JingwanArrival.BoardChoice).onClick.Invoke();
+                yield return Frames(host, 1);
+                trip.ActiveCard.Choice(0).onClick.Invoke();
+                yield return Frames(host, 2);
+
+                RpgMapPlayModeController map = trip.Map;
+                RpgCampaignRoute quay = trip.Quay;
+                RpgCampaignMapHud hud = quay.Hud;
+                ST05JingwanCourtyardVisit courtyard = trip.Courtyard;
+                Assert.That(courtyard, Is.Not.Null);
+
+                // The gate on the house row: the crowd, and a way in.
+                yield return WalkTo(host, map, () => quay.StopHere == ST05JingwanCourtyardVisit.CourtyardStop,
+                    new Vector2(27.5f, 18.6f));
+                hud.InvestigateButton.onClick.Invoke();
+                yield return Frames(host, 1);
+                RpgStoryChoiceCardView gate = courtyard.ActiveCard;
+                Assert.That(gate, Is.Not.Null, "The courtyard gate answers on the quay.");
+                Assert.That(gate.BodyKey, Is.EqualTo(ST05JingwanCourtyardVisit.GateBodyKey));
+                CaptureCase(hud, gate, gate.Canvas, "m10-st05-courtyard-gate", false);
+                Press(gate, ST05JingwanCourtyardVisit.GoInKey);
+                yield return Frames(host, 2);
+
+                ST05TwoDoorsView story = courtyard.ActiveView;
+                Assert.That(story, Is.Not.Null, "Going in opens the housewarming.");
+                Assert.That(story.Session.Phase, Is.EqualTo(ST05TwoDoorsPhase.UnblockStaircase));
+                CaptureCase(hud, story, story.Panel.GetComponentInParent<Canvas>(), "m10-st05-stuck-bed", true,
+                    beforeCapture: () =>
+                    {
+                        FinishPagerForChoiceCapture(story.Pager);
+                        AssertChoiceControlVisibleAndFits(story.RemoveDoorFrameButton, expectedInteractable: true);
+                        AssertChoiceControlVisibleAndFits(story.ConvertToBenchesButton, expectedInteractable: true);
+                        AssertChoiceControlVisibleAndFits(story.ReturnBedButton, expectedInteractable: true);
+                    });
+                foreach (Func<ST05TwoDoorsView, Button> step in new Func<ST05TwoDoorsView, Button>[]
+                {
+                    v => v.ConvertToBenchesButton, v => v.TestMarketGiftsButton,
+                    v => v.ResolveCourtyardButton, v => v.HearBothPartnersButton
+                })
+                {
+                    story.Pager.FinishAll();
+                    step(story).onClick.Invoke();
+                    yield return Frames(host, 1);
+                }
+                Assert.That(story.Session.Phase, Is.EqualTo(ST05TwoDoorsPhase.AgreeHomeAndKeys));
+                Assert.That(written.Distinct(), Is.EquivalentTo(NoticeKeys), "Nothing of the housewarming is saved yet.");
+                story.Pager.FinishAll();
+                story.KeepTwoDoorsButton.onClick.Invoke();
+                yield return Frames(host, 1);
+                Assert.That(story.Session.Phase, Is.EqualTo(ST05TwoDoorsPhase.AwaitChengOwnJobDecision));
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                hud.LayoutCaseForViewportAspect(story, 16f / 9f);
+                FinishPagerForChoiceCapture(story.Pager);
+                AssertChoiceControlVisibleAndFits(story.ChengStayLocalButton, expectedInteractable: true);
+                AssertChoiceControlVisibleAndFits(story.ChengOutsideSurveyButton, expectedInteractable: true);
+                hud.WorldCamera.Render();
+                RpgFrameCapture.CaptureOverlayCanvasAt(story.Panel.GetComponentInParent<Canvas>(),
+                    "m10-st05-letter-zh-960x540", 960, 540);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                story.Pager.FinishAll();
+                story.ChengOutsideSurveyButton.onClick.Invoke();
+                yield return Frames(host, 2);
+
+                // He decides himself; the stop shows how it ended.
+                Assert.That(story.IsDisposed, Is.True);
+                Assert.That(courtyard.IsSettled && courtyard.ChengWuAway, Is.True);
+                Assert.That(ST05TwoDoorsFacts.TryRead(read, out ST05TwoDoorsOutcome? saved) && saved.HasValue, Is.True);
+                Assert.That(saved.Value.Assignment, Is.EqualTo(ST05ChengAssignment.AcceptOutsideSurvey));
+                Assert.That(written.Except(NoticeKeys).All(key => key.StartsWith("rpg.story.st05.", StringComparison.Ordinal)),
+                    Is.True, "The housewarming writes only ST-05's own facts.");
+                RpgStoryChoiceCardView ending = courtyard.ActiveCard;
+                Assert.That(ending, Is.Not.Null, "How it ended stays on screen.");
+                Assert.That(ending.BodyKey, Is.EqualTo(ST05JingwanCourtyardVisit.EndingLeavesKey));
+                CaptureCase(hud, ending, ending.Canvas, "m10-st05-ending", false);
+                yield return Choose(host, ending, ST05JingwanCourtyardVisit.CloseKey);
+                Assert.That(trip.IsOnQuay, Is.True, "The quay goes on after the housewarming.");
+                Assert.That(read(M10AssemblyFacts.ConfirmedKey), Is.Zero);
+
+                // Back at the gate, the yard only says how it is now.
+                hud.InvestigateButton.onClick.Invoke();
+                yield return Frames(host, 1);
+                Assert.That(courtyard.ActiveCard?.BodyKey, Is.EqualTo(ST05JingwanCourtyardVisit.LeftKey));
+                yield return Choose(host, courtyard.ActiveCard, ST05JingwanCourtyardVisit.CloseKey);
             }
             finally
             {
@@ -845,7 +1137,7 @@ namespace Rpg.Tests.Editor
         }
 
         private static void CaptureCase(RpgCampaignMapHud hud, IRpgCampaignStopView view, Canvas canvas,
-            string stage, bool portraitToo)
+            string stage, bool portraitToo, Action beforeCapture = null)
         {
             string previous = RpgUiLocalization.Language;
             try
@@ -860,6 +1152,7 @@ namespace Rpg.Tests.Editor
                     foreach (Vector2Int size in sizes)
                     {
                         hud.LayoutCaseForViewportAspect(view, (float)size.x / size.y);
+                        beforeCapture?.Invoke();
                         hud.WorldCamera.Render();
                         RpgFrameCapture.CaptureOverlayCanvasAt(canvas,
                             $"{stage}-{suffix}-{size.x}x{size.y}", size.x, size.y);
@@ -870,6 +1163,54 @@ namespace Rpg.Tests.Editor
             {
                 RpgUiLocalization.SetLanguage(previous);
             }
+        }
+
+        private static void FinishPagerForChoiceCapture(RpgDialoguePager pager)
+        {
+            Assert.That(pager, Is.Not.Null);
+            pager.FinishAll();
+            pager.RevealPage();
+            Assert.That(pager.IsReading, Is.False);
+            Assert.That(pager.HasMorePages, Is.False);
+            if (pager.NextButton != null)
+                Assert.That(pager.NextButton.gameObject.activeInHierarchy, Is.False);
+        }
+
+        private static void AssertChoiceControlVisibleAndFits(Button button, bool expectedInteractable)
+        {
+            Assert.That(button, Is.Not.Null);
+            Assert.That(button.gameObject.activeInHierarchy, Is.True, button.name);
+            var group = button.GetComponent<CanvasGroup>();
+            if (group != null)
+            {
+                Assert.That(group.alpha, Is.EqualTo(1f), button.name);
+                Assert.That(group.interactable, Is.True, button.name);
+                Assert.That(group.blocksRaycasts, Is.True, button.name);
+            }
+            Assert.That(button.IsInteractable(), Is.EqualTo(expectedInteractable), button.name);
+
+            Canvas.ForceUpdateCanvases();
+            Text label = button.GetComponentInChildren<Text>(true);
+            Assert.That(label, Is.Not.Null, button.name);
+            Assert.That(label.text, Is.Not.Empty, button.name);
+            Vector2 extent = label.rectTransform.rect.size;
+            Assert.That(extent.x, Is.GreaterThan(0f), button.name);
+            Assert.That(extent.y, Is.GreaterThan(0f), button.name);
+            var actual = new TextGenerator();
+            TextGenerationSettings actualSettings = label.GetGenerationSettings(extent);
+            Assert.That(actual.Populate(label.text, actualSettings), Is.True, button.name);
+            Assert.That(actual.characterCountVisible, Is.GreaterThan(0), button.name);
+            TextGenerationSettings unclippedSettings = label.GetGenerationSettings(extent);
+            unclippedSettings.resizeTextForBestFit = false;
+            unclippedSettings.fontSize = label.resizeTextForBestFit &&
+                actual.fontSizeUsedForBestFit > 0 && unclippedSettings.scaleFactor > 0f
+                ? Mathf.RoundToInt(actual.fontSizeUsedForBestFit / unclippedSettings.scaleFactor)
+                : label.fontSize;
+            unclippedSettings.verticalOverflow = VerticalWrapMode.Overflow;
+            var unclipped = new TextGenerator();
+            Assert.That(unclipped.Populate(label.text, unclippedSettings), Is.True, button.name);
+            Assert.That(actual.characterCountVisible, Is.EqualTo(unclipped.characterCountVisible),
+                button.name + " label must fit its actual bounds.");
         }
 
         // Drive the scene host as ReturnOpeningContinuation.Update does.

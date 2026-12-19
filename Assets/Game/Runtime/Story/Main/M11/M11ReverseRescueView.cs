@@ -29,6 +29,9 @@ namespace Rpg.Runtime
         private bool submitting;
         private bool disposed;
         private RpgDialoguePager pager;
+        private string lastPagerPassageKey;
+        private string completedPassageKey;
+        private bool restoringFinishedPager;
         private AudioSource bellSource;
         private AudioClip entryBells;
 
@@ -106,8 +109,12 @@ namespace Rpg.Runtime
             // The heading names the place and turns to whoever speaks.
             pager = RpgDialoguePager.AttachScene(body, heading, null, () =>
             {
-                if (!disposed && !CanvasDestroyed())
+                if (!disposed && !restoringFinishedPager && !CanvasDestroyed())
+                {
+                    if (pager != null && !pager.IsReading)
+                        completedPassageKey = CurrentPassageKey();
                     Refresh();
+                }
             }, "Shen Li", "沈砾", "Oulin", "欧林", "Young man", "年轻人", "Guard", "守军");
             // Each spoken line gets its own page, so the nameplate turns
             // to the speaker while they talk.
@@ -141,9 +148,26 @@ namespace Rpg.Runtime
             if (float.IsNaN(aspect) || float.IsInfinity(aspect) || aspect <= 0f)
                 return;
             RpgUiTheme.ApplyViewportAspectScale(panel, aspect);
+            bool sameRenderedPassage = lastPagerPassageKey != null &&
+                string.Equals(lastPagerPassageKey, CurrentPassageKey(), StringComparison.Ordinal);
+            bool wasFinishedBeforeLayout = sameRenderedPassage &&
+                pager != null &&
+                !pager.IsReading &&
+                string.Equals(completedPassageKey, CurrentPassageKey(), StringComparison.Ordinal);
             narrowViewport = aspect <= 0.60f;
             if (ApplyEntryLayout())
-                pager.Sync();
+            {
+                if (sameRenderedPassage)
+                {
+                    SyncPagerPreservingFinishedState(preserveFinishedPager: wasFinishedBeforeLayout);
+                    if (session.Phase != M11Phase.Completed && !submitting)
+                        FocusFirstInteractable();
+                }
+                else
+                {
+                    pager.Sync();
+                }
+            }
         }
 
         private bool ApplyEntryLayout()
@@ -167,7 +191,9 @@ namespace Rpg.Runtime
                 var rect = (RectTransform)choiceButtons[i].transform;
                 rect.anchoredPosition = portrait ? new Vector2(0f, -92f - addedHalf - 98f * i) : new Vector2(-282f + 282f * i, -72f);
                 rect.sizeDelta = portrait ? new Vector2(842f, 84f) : new Vector2(272f, 38f);
-                SetType(choiceLabels[i], portrait ? 30 : 13);
+                // Keep the 28px touch row and its separation. Match the
+                // entry body's readable type scale instead of shrinking choices.
+                SetType(choiceLabels[i], portrait ? 36 : 13);
             }
 
             var next = pager.NextButton;
@@ -195,9 +221,40 @@ namespace Rpg.Runtime
             label.resizeTextMaxSize = size;
         }
 
+        private string CurrentPassageKey() =>
+            $"{session.Phase}:{session.EntryMethod}:{session.RC05EnlistedInPass}:{session.ShenLiAccompanying}:{session.EchoCallsHeard}:{session.RescueProvider}:{session.DivisionPact}:{submitting}";
+
+        private void SyncPagerPreservingFinishedState(bool preserveFinishedPager)
+        {
+            if (pager == null)
+                return;
+            string passageKey = CurrentPassageKey();
+            bool samePassage = string.Equals(lastPagerPassageKey, passageKey, StringComparison.Ordinal);
+            if (!samePassage)
+                completedPassageKey = null;
+            bool explicitlyCompleted = string.Equals(completedPassageKey, passageKey, StringComparison.Ordinal);
+            bool restoreFinishedPager =
+                samePassage &&
+                (preserveFinishedPager || explicitlyCompleted);
+            pager.Sync();
+            if (restoreFinishedPager)
+            {
+                restoringFinishedPager = true;
+                try
+                {
+                    pager.FinishAll();
+                }
+                finally
+                {
+                    restoringFinishedPager = false;
+                }
+            }
+            lastPagerPassageKey = passageKey;
+        }
+
         public void Refresh()
         {
-            if (disposed || IsDestroyedExternally()) return;
+            if (disposed || restoringFinishedPager || IsDestroyedExternally()) return;
             ApplyEntryLayout();
 
             bool zh = RpgUiLocalization.Language == RpgUiLocalization.Chinese;
@@ -229,7 +286,6 @@ namespace Rpg.Runtime
                     ShowChoice(0, Copy("m11.reverse_rescue.choice.talk_gate", zh));
                     ShowChoice(1, Copy("m11.reverse_rescue.choice.caravan", zh));
                     ShowChoice(2, Copy("m11.reverse_rescue.choice.relief_pass", zh));
-                    FocusFirstInteractable();
                     break;
 
                 case M11Phase.ConscriptionAndTrap:
@@ -260,7 +316,6 @@ namespace Rpg.Runtime
                         body.text = entryLine + dock + Copy("m11.reverse_rescue.tickets.warehouse_chase", zh);
                         ShowChoice(0, Copy("m11.reverse_rescue.choice.run_warehouses", zh));
                     }
-                    FocusFirstInteractable();
                     break;
 
                 case M11Phase.FogExtraction:
@@ -294,7 +349,6 @@ namespace Rpg.Runtime
                         ShowChoice(0, RpgChoiceConsequences.Label(Copy("m11.reverse_rescue.choice.board_hired", zh),
                                 Copy("m11.reverse_rescue.choice.board_hired_cost", zh), zh));
                     }
-                    FocusFirstInteractable();
                     break;
 
                 case M11Phase.PostRescuePact:
@@ -309,7 +363,6 @@ namespace Rpg.Runtime
                             Copy("m11.reverse_rescue.cove.shen_hauls", zh);
                         ShowChoice(0, Copy("m11.reverse_rescue.choice.take_lu_jun", zh));
                         ShowChoice(1, Copy("m11.reverse_rescue.choice.even", zh));
-                        FocusFirstInteractable();
                     }
                     else
                     {
@@ -319,7 +372,6 @@ namespace Rpg.Runtime
                           Copy("m11.reverse_rescue.cove.shen_nods_end", zh))
                             : Copy("m11.reverse_rescue.cove.hired_arrival", zh);
                         ShowChoice(0, Copy("m11.reverse_rescue.action.daybreak", zh), !submitting);
-                        if (!submitting) FocusFirstInteractable();
                     }
                     break;
 
@@ -328,8 +380,9 @@ namespace Rpg.Runtime
                     body.text = Copy("m11.reverse_rescue.outside.body", zh);
                     break;
             }
-            if (pager != null)
-                pager.Sync();
+            SyncPagerPreservingFinishedState(preserveFinishedPager: false);
+            if (session.Phase != M11Phase.Completed && !submitting)
+                FocusFirstInteractable();
         }
 
         // M9: copy lives in tools/localization/strings/m11_reverse_rescue.json and the saved
@@ -350,7 +403,6 @@ namespace Rpg.Runtime
         {
             if (pager == null)
                 return choice;
-            pager.Sync();
             return pager.IsReading && pager.NextButton != null &&
                 pager.NextButton.gameObject.activeInHierarchy ? pager.NextButton : choice;
         }

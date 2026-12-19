@@ -33,6 +33,45 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void BannerOverlaysUseExpandFitReferenceArea()
+        {
+            var objectiveHost = new GameObject("ObjectiveBannerScalerTestHost");
+            var plaqueHost = new GameObject("SceneTransitionPlaqueScalerTestHost");
+            RpgObjectiveUpdateBannerDirector objective = null;
+            try
+            {
+                _director.EnsureVisualsBuilt();
+                CanvasScaler areaScaler = _director.BannerCanvas.GetComponent<CanvasScaler>();
+                Assert.That(areaScaler, Is.Not.Null);
+                Assert.That(areaScaler.uiScaleMode, Is.EqualTo(CanvasScaler.ScaleMode.ScaleWithScreenSize));
+                Assert.That(areaScaler.screenMatchMode, Is.EqualTo(CanvasScaler.ScreenMatchMode.Expand));
+                Assert.That(areaScaler.referenceResolution, Is.EqualTo(new Vector2(1920f, 1080f)));
+
+                objective = objectiveHost.AddComponent<RpgObjectiveUpdateBannerDirector>();
+                objective.EnsureVisualsBuilt();
+                CanvasScaler objectiveScaler = objective.BannerCanvas.GetComponent<CanvasScaler>();
+                Assert.That(objectiveScaler, Is.Not.Null);
+                Assert.That(objectiveScaler.uiScaleMode, Is.EqualTo(CanvasScaler.ScaleMode.ScaleWithScreenSize));
+                Assert.That(objectiveScaler.screenMatchMode, Is.EqualTo(CanvasScaler.ScreenMatchMode.Expand));
+                Assert.That(objectiveScaler.referenceResolution, Is.EqualTo(new Vector2(1920f, 1080f)));
+
+                var plaque = plaqueHost.AddComponent<RpgLiveSceneTransitionCurtainAndAreaCrestOverhaul>();
+                plaque.EnsureVisualHierarchy();
+                CanvasScaler plaqueScaler = plaqueHost.GetComponentInChildren<CanvasScaler>(true);
+                Assert.That(plaqueScaler, Is.Not.Null);
+                Assert.That(plaqueScaler.uiScaleMode, Is.EqualTo(CanvasScaler.ScaleMode.ScaleWithScreenSize));
+                Assert.That(plaqueScaler.screenMatchMode, Is.EqualTo(CanvasScaler.ScreenMatchMode.Expand));
+                Assert.That(plaqueScaler.referenceResolution, Is.EqualTo(new Vector2(1280f, 720f)));
+            }
+            finally
+            {
+                objective?.CleanupVisuals();
+                UnityEngine.Object.DestroyImmediate(objectiveHost);
+                UnityEngine.Object.DestroyImmediate(plaqueHost);
+            }
+        }
+
+        [Test]
         public void TrialArrival_ClearsWhenRoleCombatClaimsPresentation()
         {
             var roleHost = new GameObject("Role encounter presentation");

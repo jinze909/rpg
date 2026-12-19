@@ -57,9 +57,13 @@ namespace Rpg.Runtime
                 foreach (var prop in decor.Renderers)
                     prop.sortingOrder = RpgMapDecorRenderer.BaseSortingOrder - 1;
                 var art = RpgPixelArtManifest.LoadDefault();
-                repairer = new RpgMapActorVisualBinder(map, "Ferry repairer", art?.HarborRepairer);
-                mother = new RpgMapActorVisualBinder(map, "Ferry mother", art?.MiningFamilySaltVendor);
-                son = new RpgMapActorVisualBinder(map, "Returning fisherman", art?.OuterHarborFisher);
+                bool hasArt = art != null;
+                repairer = new RpgMapActorVisualBinder(map, "Ferry repairer",
+                    hasArt ? art.HarborRepairer : null);
+                mother = new RpgMapActorVisualBinder(map, "Ferry mother",
+                    hasArt ? art.MiningFamilySaltVendor : null);
+                son = new RpgMapActorVisualBinder(map, "Returning fisherman",
+                    hasArt ? art.OuterHarborFisher : null);
                 SyncVisuals();
             }
             catch

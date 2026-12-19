@@ -6,6 +6,7 @@ using NUnit.Framework;
 using Rpg.Runtime;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.Rendering.Universal;
 using UnityEngine.InputSystem.LowLevel;
 using UnityEngine.TestTools;
 using UnityEngine.UI;
@@ -260,6 +261,63 @@ namespace Rpg.Tests.Editor
             {
                 host?.Dispose();
                 UnityEngine.Object.DestroyImmediate(camObj);
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
+        public void ChangingMineCampRenderTargetRestoresLensWithoutWritingStoryFacts()
+        {
+            var root = new GameObject("M06 camera resize lifecycle");
+            var cameraObject = CreateTestOrthographicCamera(out Camera camera);
+            camera.enabled = false;
+            var portrait = RenderTexture.GetTemporary(320, 568, 0);
+            var landscape = RenderTexture.GetTemporary(960, 540, 0);
+            var save = new Dictionary<string, int>();
+            SeedVerifiedLanding(save);
+            var before = new Dictionary<string, int>(save);
+            M06MineCampSceneHost host = null;
+            int exits = 0;
+            try
+            {
+                camera.targetTexture = landscape;
+                host = new M06MineCampSceneHost(root.transform, camera,
+                    key => save.TryGetValue(key, out int value) ? value : 0,
+                    (key, value) => save[key] = value, () => exits++);
+                var rig = host.CameraRig;
+                var pixel = camera.GetComponent<PixelPerfectCamera>();
+                Assert.That(rig.FillsPortrait, Is.True);
+                Vector2 player = host.Exploration.PlayerPosition;
+                rig.RefreshFraming();
+                float landscapeLens = rig.VirtualCamera.Lens.OrthographicSize;
+                Assert.That(pixel.cropFrame, Is.EqualTo(PixelPerfectCamera.CropFrame.Windowbox));
+                Assert.That(pixel.refResolutionX, Is.EqualTo(RpgCameraRig.ReferenceWidth));
+
+                for (int iteration = 0; iteration < 2; iteration++)
+                {
+                    camera.targetTexture = portrait;
+                    rig.RefreshFraming();
+                    Assert.That(pixel.refResolutionX, Is.EqualTo(144));
+                    Assert.That(pixel.cropFrame, Is.EqualTo(PixelPerfectCamera.CropFrame.None));
+                    Assert.That(rig.VirtualCamera.Lens.OrthographicSize, Is.GreaterThan(landscapeLens));
+                    camera.targetTexture = landscape;
+                    rig.RefreshFraming();
+                    Assert.That(pixel.refResolutionX, Is.EqualTo(RpgCameraRig.ReferenceWidth));
+                    Assert.That(pixel.cropFrame, Is.EqualTo(PixelPerfectCamera.CropFrame.Windowbox));
+                    Assert.That(rig.VirtualCamera.Lens.OrthographicSize, Is.EqualTo(landscapeLens));
+                }
+
+                Assert.That(host.Exploration.PlayerPosition, Is.EqualTo(player));
+                Assert.That(save, Is.EquivalentTo(before));
+                Assert.That(exits, Is.Zero);
+            }
+            finally
+            {
+                camera.targetTexture = null;
+                host?.Dispose();
+                RenderTexture.ReleaseTemporary(portrait);
+                RenderTexture.ReleaseTemporary(landscape);
+                UnityEngine.Object.DestroyImmediate(cameraObject);
                 UnityEngine.Object.DestroyImmediate(root);
             }
         }

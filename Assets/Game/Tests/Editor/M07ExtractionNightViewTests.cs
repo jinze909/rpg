@@ -700,5 +700,117 @@ namespace Rpg.Tests.Editor
                 }
             }
         }
+
+        [Test]
+        public void FinishedExtractionNightControlsStayVisibleAcrossLanguageAndAspectChanges()
+        {
+            var root = new GameObject("M07 extraction choice persistence");
+            var values = new Dictionary<string, int>();
+            SeedVerifiedM06(values, M06RescuePlan.MinerShutdown, M05LetterDecision.TakePacket);
+            Func<string, int> read = Reader(values);
+            string previousLanguage = RpgUiLocalization.Language;
+            M07ExtractionNightView view = null;
+            try
+            {
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                Assert.That(M07ExtractionNightSession.TryCreateFromSavedFacts(read, out var session), Is.True);
+                view = new M07ExtractionNightView(root.transform, session, (_, __) => { });
+                Assert.That(view.Pager, Is.Not.Null);
+
+                // Stage 1: RouteExecution.
+                view.Pager.FinishAll();
+                AssertControlVisible(view.ExecutePlanButton);
+
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                view.LayoutForViewportAspect(320f / 800f);
+                Assert.That(view.Pager.IsReading, Is.False);
+                AssertControlVisible(view.ExecutePlanButton);
+
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                view.LayoutForViewportAspect(16f / 9f);
+                Assert.That(view.Pager.IsReading, Is.False);
+                AssertControlVisible(view.ExecutePlanButton);
+
+                // Advance to OulinLockAndYidaGate -> resets paging.
+                view.ExecutePlanButton.onClick.Invoke();
+                Assert.That(session.Stage, Is.EqualTo(M07ExtractionStage.OulinLockAndYidaGate));
+                Assert.That(view.Pager.PageIndex, Is.Zero);
+                view.Pager.FinishAll();
+                AssertControlVisible(view.AdvanceButton);
+
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                view.LayoutForViewportAspect(320f / 800f);
+                Assert.That(view.Pager.IsReading, Is.False);
+                AssertControlVisible(view.AdvanceButton);
+            }
+            finally
+            {
+                view?.Dispose();
+                RpgUiLocalization.SetLanguage(previousLanguage);
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
+        public void FinishedNightControlsViaContinuePersistAcrossPortraitSwitch()
+        {
+            var root = new GameObject("M07 extraction continue portrait persistence");
+            var values = new Dictionary<string, int>();
+            SeedVerifiedM06(values, M06RescuePlan.MinerShutdown, M05LetterDecision.TakePacket);
+            Func<string, int> read = Reader(values);
+            string previousLanguage = RpgUiLocalization.Language;
+            float previousTyping = RpgDialoguePager.CharactersPerSecond;
+            M07ExtractionNightView view = null;
+            try
+            {
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                RpgDialoguePager.CharactersPerSecond = 40f;
+                Assert.That(M07ExtractionNightSession.TryCreateFromSavedFacts(read, out var session), Is.True);
+                view = new M07ExtractionNightView(root.transform, session, (_, __) => { });
+                Assert.That(view.Pager, Is.Not.Null);
+
+                view.LayoutForViewportAspect(16f / 9f);
+                int guard = 0;
+                while (view.Pager.IsReading && guard++ < 64)
+                    view.Pager.Continue();
+                Assert.That(view.Pager.IsReading, Is.False);
+                view.Pager.RevealPage();
+                AssertControlVisible(view.ExecutePlanButton);
+
+                // Switching from landscape to narrow portrait reflows into more pages;
+                // the unlocked execute control must stay visible and interactive.
+                view.LayoutForViewportAspect(320f / 800f);
+                Assert.That(view.Pager.IsReading, Is.False);
+                AssertControlVisible(view.ExecutePlanButton);
+
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                Assert.That(view.Pager.IsReading, Is.False);
+                AssertControlVisible(view.ExecutePlanButton);
+
+                view.LayoutForViewportAspect(16f / 9f);
+                Assert.That(view.Pager.IsReading, Is.False);
+                AssertControlVisible(view.ExecutePlanButton);
+            }
+            finally
+            {
+                view?.Dispose();
+                RpgDialoguePager.CharactersPerSecond = previousTyping;
+                RpgUiLocalization.SetLanguage(previousLanguage);
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        private static void AssertControlVisible(Button button)
+        {
+            Assert.That(button.gameObject.activeSelf, Is.True);
+            Assert.That(button.IsInteractable(), Is.True);
+            var group = button.GetComponent<CanvasGroup>();
+            if (group != null)
+            {
+                Assert.That(group.alpha, Is.EqualTo(1f));
+                Assert.That(group.interactable, Is.True);
+                Assert.That(group.blocksRaycasts, Is.True);
+            }
+        }
     }
 }

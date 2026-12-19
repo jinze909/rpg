@@ -18,8 +18,10 @@ namespace Rpg.Tests.Editor
         public void AllFourRegions_BountyBoardHud_SwitchesScopesClaimsEligibleUnderLockGuardAndDisposesWithZeroLeak()
         {
             var root = new GameObject("FourRegionBountyBoardHudRoot");
+            string previousLanguage = RpgUiLocalization.Language;
             try
             {
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                 IReadOnlyList<RpgExpandedMapSpec> specs = RpgExpandedWorldScale.AllSpecs;
                 Assert.AreEqual(4, specs.Count);
 
@@ -154,6 +156,7 @@ namespace Rpg.Tests.Editor
             }
             finally
             {
+                RpgUiLocalization.SetLanguage(previousLanguage);
                 UnityEngine.Object.DestroyImmediate(root);
             }
         }

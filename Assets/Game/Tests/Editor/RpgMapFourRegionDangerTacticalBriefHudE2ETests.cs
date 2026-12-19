@@ -60,7 +60,11 @@ namespace Rpg.Tests.Editor
 
                         Assert.IsTrue(panel.TrySelectFilter(RpgMapDangerBriefFilter.AllZones));
                         Assert.That(panel.DisplayedRowCount, Is.EqualTo(totalZones));
-                        StringAssert.Contains("已首破 1/" + totalZones, panel.HeaderText);
+                        StringAssert.Contains(
+                            RpgUiLocalization.Language == RpgUiLocalization.Chinese
+                                ? "已首破 1/" + totalZones
+                                : "first clears 1/" + totalZones,
+                            panel.HeaderText);
 
                         var sampleTier = panel.LastBrief.Entries[0].Tier;
                         Assert.IsTrue(panel.TrySetThreatCriteria(minEffectiveThreatLevel: 1, tierFilter: sampleTier));

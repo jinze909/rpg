@@ -28,6 +28,8 @@ namespace Rpg.Runtime
         private RpgDialoguePager pager;
         private readonly Text nextLabel;
         private bool? portraitLayout;
+        private string lastPagerPassageKey;
+        private bool restoringFinishedPager;
         // Presentation only: which boat the player just looked over, so the
         // next page can show what they found there.
         private ST02InspectionFlags lastInspected = ST02InspectionFlags.None;
@@ -127,6 +129,9 @@ namespace Rpg.Runtime
             bool portrait = aspect <= 0.60f;
             if (portraitLayout == portrait)
                 return;
+            bool preserveFinishedPager = pager != null &&
+                string.Equals(lastPagerPassageKey, CurrentPassageKey(), StringComparison.Ordinal) &&
+                !pager.IsReading;
             portraitLayout = portrait;
 
             float height = portrait ? 760f : 256f;
@@ -158,7 +163,10 @@ namespace Rpg.Runtime
             nextLabel.resizeTextForBestFit = !portrait;
             nextLabel.rectTransform.offsetMin = portrait ? new Vector2(6f, 1f) : new Vector2(8f, 2f);
             nextLabel.rectTransform.offsetMax = portrait ? new Vector2(-6f, -1f) : new Vector2(-8f, -2f);
-            pager.Sync();
+            if (lastPagerPassageKey != null)
+                SyncPagerPreservingFinishedState(preserveFinishedPager);
+            else
+                pager.Sync();
         }
 
         private static void SetRect(RectTransform rect, float x, float y, float width, float height)
@@ -173,9 +181,36 @@ namespace Rpg.Runtime
             label.resizeTextMaxSize = size;
         }
 
+        private string CurrentPassageKey() =>
+            $"{session.Stage}:{lastInspected}:{session.OriginalWordsRelayed}:{session.TrialDisclosure}:{session.BidMode}:{session.LockRescue}:{submitting}";
+
+        private void SyncPagerPreservingFinishedState(bool preserveFinishedPager)
+        {
+            if (pager == null)
+                return;
+            string passageKey = CurrentPassageKey();
+            bool restoreFinishedPager =
+                string.Equals(lastPagerPassageKey, passageKey, StringComparison.Ordinal) &&
+                (preserveFinishedPager || !pager.IsReading);
+            pager.Sync();
+            if (restoreFinishedPager && pager.IsReading)
+            {
+                restoringFinishedPager = true;
+                try
+                {
+                    pager.FinishAll();
+                }
+                finally
+                {
+                    restoringFinishedPager = false;
+                }
+            }
+            lastPagerPassageKey = passageKey;
+        }
+
         public void Refresh()
         {
-            if (disposed || IsDestroyedExternally()) return;
+            if (disposed || restoringFinishedPager || IsDestroyedExternally()) return;
 
             bool zh = RpgUiLocalization.Language == RpgUiLocalization.Chinese;
             Font font = RpgUiLocalization.ResolveUiTextFont();
@@ -189,6 +224,7 @@ namespace Rpg.Runtime
                 choiceButtons[i].interactable = false;
             }
 
+            bool shouldFocus = false;
             switch (session.Stage)
             {
                 case ST02Stage.WorkshopInspection:
@@ -201,7 +237,7 @@ namespace Rpg.Runtime
                         (session.Inspections & ST02InspectionFlags.XieZhiOldBoat) == 0);
                     ShowChoice(1, Copy("st02.river_lanterns.choice.new_boat", zh),
                         (session.Inspections & ST02InspectionFlags.WenShengNewBoat) == 0);
-                    FocusFirstInteractable();
+                    shouldFocus = true;
                     break;
 
                 case ST02Stage.DockTrialAndFeedback:
@@ -215,7 +251,7 @@ namespace Rpg.Runtime
                     ShowChoice(0, Copy("st02.river_lanterns.choice.pass_words", zh),
                         !session.OriginalWordsRelayed);
                     ShowChoice(1, Copy("st02.river_lanterns.choice.ask_ferry", zh));
-                    FocusFirstInteractable();
+                    shouldFocus = true;
                     break;
 
                 case ST02Stage.TrialDisclosureChoice:
@@ -223,7 +259,7 @@ namespace Rpg.Runtime
                     body.text = Copy("st02.river_lanterns.after_trial.body", zh);
                     ShowChoice(0, Copy("st02.river_lanterns.choice.publish_both", zh));
                     ShowChoice(1, Copy("st02.river_lanterns.choice.private_results", zh));
-                    FocusFirstInteractable();
+                    shouldFocus = true;
                     break;
 
                 case ST02Stage.BiddingDecision:
@@ -233,7 +269,7 @@ namespace Rpg.Runtime
                         : Copy("st02.river_lanterns.contract.private", zh)) + Copy("st02.river_lanterns.contract.body", zh);
                     ShowChoice(0, Copy("st02.river_lanterns.choice.lead_and_sub", zh));
                     ShowChoice(1, Copy("st02.river_lanterns.choice.joint_bid", zh));
-                    FocusFirstInteractable();
+                    shouldFocus = true;
                     break;
 
                 case ST02Stage.OldLockRescue:
@@ -243,7 +279,7 @@ namespace Rpg.Runtime
                         : Copy("st02.river_lanterns.lock.separate", zh)) + Copy("st02.river_lanterns.lock.body", zh);
                     ShowChoice(0, Copy("st02.river_lanterns.choice.brace", zh), !submitting);
                     ShowChoice(1, RpgChoiceConsequences.Label(Copy("st02.river_lanterns.choice.strip_frame", zh), Copy("st02.river_lanterns.choice.strip_frame_cost", zh), zh), !submitting);
-                    if (!submitting) FocusFirstInteractable();
+                    shouldFocus = !submitting;
                     break;
 
                 case ST02Stage.Completed:
@@ -253,8 +289,9 @@ namespace Rpg.Runtime
                         : Copy("st02.river_lanterns.ending.braced", zh)) + Copy("st02.river_lanterns.ending.body", zh);
                     break;
             }
-            if (pager != null)
-                pager.Sync();
+            SyncPagerPreservingFinishedState(preserveFinishedPager: false);
+            if (shouldFocus)
+                FocusFirstInteractable();
         }
 
         // What the player finds on a boat they have just looked over.
@@ -280,14 +317,10 @@ namespace Rpg.Runtime
         private void FocusFirstInteractable()
         {
             // Read on before choosing: the next page comes first.
-            if (pager != null)
+            if (pager != null && pager.IsReading && pager.NextButton.gameObject.activeInHierarchy)
             {
-                pager.Sync();
-                if (pager.IsReading && pager.NextButton.gameObject.activeInHierarchy)
-                {
-                    RpgInputAdapter.KeepDialogFocus(canvasObject.transform, pager.NextButton);
-                    return;
-                }
+                RpgInputAdapter.KeepDialogFocus(canvasObject.transform, pager.NextButton);
+                return;
             }
             for (int i = 0; i < choiceButtons.Length; i++)
             {

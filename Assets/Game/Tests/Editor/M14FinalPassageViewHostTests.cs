@@ -134,7 +134,10 @@ namespace Rpg.Tests.Editor
                     StringAssert.Contains("先核清监察凭证和港务担保", view.Pager.FullText);
                     StringAssert.DoesNotContain("军械班退到", view.Pager.FullText);
                     StringAssert.DoesNotContain("搬来两张桌子", view.Pager.FullText);
-                    CaptureRevealedPages(view, "m14-route-a-before-verification-zh");
+                    using (var freshZh = new M14FinalPassageView(root.transform, host.Session,
+                        () => hasCredentials, () => hasGuarantee, () => false, () => false, () => false,
+                        () => new M14CivilianCounts(16, 4, 2), _ => { }))
+                        CaptureRevealedPages(freshZh, "m14-route-a-before-verification-zh");
                 }
                 finally { RpgUiLocalization.SetLanguage(entryLanguage); }
 
@@ -202,7 +205,10 @@ namespace Rpg.Tests.Editor
                     StringAssert.DoesNotContain("上了钟楼", view.Pager.FullText);
                     StringAssert.DoesNotContain("那摞蓝布", view.Pager.FullText);
                     StringAssert.DoesNotContain("拆下来的蓝布", view.Pager.FullText);
-                    CaptureRevealedPages(view, "m14-route-a-after-verification-zh");
+                    using (var freshZh = new M14FinalPassageView(root.transform, host.Session,
+                        () => hasCredentials, () => hasGuarantee, () => false, () => false, () => false,
+                        () => new M14CivilianCounts(16, 4, 2), _ => { }))
+                        CaptureRevealedPages(freshZh, "m14-route-a-after-verification-zh");
                 }
                 finally { RpgUiLocalization.SetLanguage(entryLanguage); }
 
@@ -265,7 +271,10 @@ namespace Rpg.Tests.Editor
                     StringAssert.DoesNotContain("从钟楼上下来", view.Pager.FullText);
                     StringAssert.DoesNotContain("印信放在桌角", view.Pager.FullText);
                     StringAssert.DoesNotContain("拆下来的蓝布", view.Pager.FullText);
-                    CaptureRevealedPages(view, "m14-lu-relieved-zh");
+                    using (var freshZh = new M14FinalPassageView(root.transform, host.Session,
+                        () => true, () => true, () => false, () => false, () => false,
+                        () => new M14CivilianCounts(16, 4, 2), _ => { }))
+                        CaptureRevealedPages(freshZh, "m14-lu-relieved-zh");
                     view.Pager.FinishAll();
                     view.VerifyCivilianExitButton.onClick.Invoke();
                     view.SettleAyuanSafeButton.onClick.Invoke();
@@ -446,7 +455,10 @@ namespace Rpg.Tests.Editor
                     StringAssert.Contains("Only those who freely choose to follow him", view.Pager.FullText);
                     StringAssert.DoesNotContain("comes down from the tower", view.Pager.FullText);
                     StringAssert.DoesNotContain("leads them out", view.Pager.FullText);
-                    CaptureRevealedPages(view, staying > 0 ? "m14-lu-withdraw-staying-en" : "m14-lu-withdraw-undecided-en");
+                    using (var freshEn = new M14FinalPassageView(root.transform, host.Session,
+                        () => true, () => true, () => false, () => false, () => false,
+                        () => counts, _ => { }))
+                        CaptureRevealedPages(freshEn, staying > 0 ? "m14-lu-withdraw-staying-en" : "m14-lu-withdraw-undecided-en");
                     StringAssert.DoesNotContain("a sailor at the foot of the gangplank", view.Pager.FullText);
                     view.Pager.FinishAll();
                     view.VerifyCivilianExitButton.onClick.Invoke();
@@ -458,7 +470,11 @@ namespace Rpg.Tests.Editor
                     RpgFrameCapture.CaptureStoryCanvas(view.Panel.GetComponentInParent<Canvas>(), frame);
                     RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                     StringAssert.Contains("没有人选择登船", view.Pager.FullText);
-                    CaptureRevealedPages(view, frame + "-zh");
+                    Assert.That(view.Pager.IsReading, Is.False);
+                    using (var freshZh = new M14FinalPassageView(root.transform, host.Session,
+                        () => true, () => true, () => false, () => false, () => false,
+                        () => counts, _ => { }))
+                        CaptureRevealedPages(freshZh, frame + "-zh");
                     view.Pager.FinishAll();
                     RpgFrameCapture.CaptureStoryCanvas(view.Panel.GetComponentInParent<Canvas>(), frame + "-zh");
                     view.SettleAyuanSafeButton.onClick.Invoke();
@@ -483,7 +499,10 @@ namespace Rpg.Tests.Editor
                         RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                         Assert.That(completed.Pager.FullText.Contains("Those who chose to stay"), Is.EqualTo(staying > 0));
                         Assert.That(completed.Pager.FullText.Contains("Those still undecided"), Is.EqualTo(undecided > 0));
-                        CaptureRevealedPages(completed, frame + "-completed-en");
+                        using (var completedEn = new M14FinalPassageView(root.transform, host.Session,
+                            () => true, () => true, () => false, () => false, () => false,
+                            () => counts, _ => Assert.Fail("Completed view must not submit")))
+                            CaptureRevealedPages(completedEn, frame + "-completed-en");
                         Assert.That(completed.SettleAyuanSafeButton.gameObject.activeSelf, Is.False);
                     }
                 }
@@ -637,19 +656,28 @@ namespace Rpg.Tests.Editor
                     Assert.That(ChoiceLabel(view.SettleAyuanInjuredButton), Is.EqualTo("Drag him back"));
                     Assert.That(ChoiceLabel(view.SettleAyuanLostButton), Is.EqualTo("Hold the passage"));
                     Assert.That(view.Pager.FullText, Does.Contain("One choice is left").And.Not.Contain("badly hurt"));
-                    CaptureRevealedPages(view, "m14-ayuan-last-choice-outcomes-hidden-en");
+                    using (var freshHiddenEn = new M14FinalPassageView(root.transform, host.Session,
+                        () => false, () => false, () => true, () => false, () => false,
+                        () => new M14CivilianCounts(14, 2, 0), _ => { }))
+                        CaptureRevealedPages(freshHiddenEn, "m14-ayuan-last-choice-outcomes-hidden-en");
 
                     // Turning the setting on redraws the open choice at once.
                     RpgChoiceConsequences.Set(true);
                     Assert.That(ChoiceLabel(view.SettleAyuanInjuredButton), Is.EqualTo("Drag him back (badly hurt)"));
                     Assert.That(ChoiceLabel(view.SettleAyuanLostButton), Is.EqualTo("Hold the passage (he's lost)"));
                     Assert.That(view.Pager.FullText, Does.Contain("badly hurt, and his voyage is over"));
-                    CaptureRevealedPages(view, "m14-ayuan-last-choice-outcomes-shown-en");
+                    using (var freshShownEn = new M14FinalPassageView(root.transform, host.Session,
+                        () => false, () => false, () => true, () => false, () => false,
+                        () => new M14CivilianCounts(14, 2, 0), _ => { }))
+                        CaptureRevealedPages(freshShownEn, "m14-ayuan-last-choice-outcomes-shown-en");
                     RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                     Assert.That(ChoiceLabel(view.SettleAyuanInjuredButton), Is.EqualTo("拼力拉他回来（重伤）"));
                     Assert.That(ChoiceLabel(view.SettleAyuanLostButton), Is.EqualTo("守住通路（他回不来）"));
                     Assert.That(view.Pager.FullText, Does.Contain("可要重伤离船"));
-                    CaptureRevealedPages(view, "m14-ayuan-last-choice-outcomes-shown-zh");
+                    using (var freshShownZh = new M14FinalPassageView(root.transform, host.Session,
+                        () => false, () => false, () => true, () => false, () => false,
+                        () => new M14CivilianCounts(14, 2, 0), _ => { }))
+                        CaptureRevealedPages(freshShownZh, "m14-ayuan-last-choice-outcomes-shown-zh");
                 }
                 finally
                 {
@@ -725,6 +753,71 @@ namespace Rpg.Tests.Editor
                 host?.Dispose();
                 RpgUiLocalization.SetLanguage(prevLang);
                 UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
+        public void FinishedFinalPassageChoicesStayVisibleAcrossLanguageAndAspectChanges()
+        {
+            var root = new GameObject("M14 final passage choice persistence");
+            var values = new Dictionary<string, int>();
+            SeedM13Departure(values, M13ApproachRoute.RouteASupervisedCivilian, true);
+            string previousLanguage = RpgUiLocalization.Language;
+            try
+            {
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                using (var host = new M14FinalPassageHost(
+                    root.transform, () => true, () => true, () => true,
+                    () => false, () => false, () => false,
+                    () => new M14CivilianCounts(16, 4, 2), Reader(values), (k, v) => values[k] = v))
+                {
+                    Assert.That(host.TryOpen(), Is.True);
+                    var view = host.ActiveView;
+                    Assert.That(view.Pager, Is.Not.Null);
+
+                    view.Pager.FinishAll();
+                    AssertControlVisible(view.DetainLuJunButton);
+
+                    RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                    view.LayoutForViewportAspect(320f / 800f);
+                    Assert.That(view.Pager.IsReading, Is.False);
+                    AssertControlVisible(view.DetainLuJunButton);
+
+                    RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                    view.LayoutForViewportAspect(16f / 9f);
+                    Assert.That(view.Pager.IsReading, Is.False);
+                    AssertControlVisible(view.DetainLuJunButton);
+
+                    // Advancing to CivilianExitVerification resets paging to page 0.
+                    view.DetainLuJunButton.onClick.Invoke();
+                    Assert.That(host.Session.Phase, Is.EqualTo(M14Phase.CivilianExitVerification));
+                    Assert.That(view.Pager.PageIndex, Is.Zero);
+                    view.Pager.FinishAll();
+                    AssertControlVisible(view.VerifyCivilianExitButton);
+
+                    RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                    view.LayoutForViewportAspect(320f / 800f);
+                    Assert.That(view.Pager.IsReading, Is.False);
+                    AssertControlVisible(view.VerifyCivilianExitButton);
+                }
+            }
+            finally
+            {
+                RpgUiLocalization.SetLanguage(previousLanguage);
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        private static void AssertControlVisible(Button button)
+        {
+            Assert.That(button.gameObject.activeSelf, Is.True);
+            Assert.That(button.IsInteractable(), Is.True);
+            var group = button.GetComponent<CanvasGroup>();
+            if (group != null)
+            {
+                Assert.That(group.alpha, Is.EqualTo(1f));
+                Assert.That(group.interactable, Is.True);
+                Assert.That(group.blocksRaycasts, Is.True);
             }
         }
     }

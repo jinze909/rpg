@@ -22,7 +22,8 @@ namespace Rpg.Runtime
                 return;
             phase = 6;
             next.gameObject.SetActive(false);
-            RpgStoryArtResolver.ApplyPixelSprite(hanQiao.GetComponent<Image>(), art?.HanQiaoInWater);
+            RpgStoryArtResolver.ApplyPixelSprite(hanQiao.GetComponent<Image>(),
+                art != null ? art.HanQiaoInWater : null);
             hanQiao.gameObject.SetActive(true);
             lastBoat.gameObject.SetActive(true);
             ShowRescueChoices();
@@ -77,7 +78,8 @@ namespace Rpg.Runtime
             ShowRescueChoices();
             // Returning from an uncommitted plan does not replay the orders the
             // player already read to reach those choices.
-            pager?.FinishAll();
+            if (pager != null)
+                pager.FinishAll();
             RestoreReadyChoiceFocus();
         }
 
@@ -89,11 +91,12 @@ namespace Rpg.Runtime
                 Maki.Game.Variables.Set(HanQiaoRescueKey, rescueMethod + 1);
             phase = 8;
             RpgStoryArtResolver.ApplyPixelSprite(hanQiao.GetComponent<Image>(),
-                art?.HanQiaoBeingHauled);
+                art != null ? art.HanQiaoBeingHauled : null);
             rescuePoint.gameObject.SetActive(false);
             shenLiRescueLine.gameObject.SetActive(false);
             if (rescueMethod == 2)
-                soldierRescueHelper.GetComponent<Image>().sprite = art?.WhitewaterRescuerHauling;
+                soldierRescueHelper.GetComponent<Image>().sprite =
+                    art != null ? art.WhitewaterRescuerHauling : null;
             else
                 soldierRescueHelper.gameObject.SetActive(false);
             RpgInputAdapter.SetUiContext();
@@ -129,7 +132,8 @@ namespace Rpg.Runtime
             }
             if (phase == 8 && next != null)
             {
-                RpgStoryArtResolver.ApplyPixelSprite(hanQiao.GetComponent<Image>(), art?.HanQiaoOnShore);
+                RpgStoryArtResolver.ApplyPixelSprite(hanQiao.GetComponent<Image>(),
+                    art != null ? art.HanQiaoOnShore : null);
                 instructions.text = Copy("s00.rescue.boarded");
                 next.gameObject.name = "S00 continue to final retreat";
                 Text label = next.GetComponentInChildren<Text>(true);
@@ -156,7 +160,8 @@ namespace Rpg.Runtime
             // of leaving Han Qiao visible on a stationary boat.
             StartCoroutine(LastBoatDeparts());
             evacuee.anchoredPosition = new Vector2(EvacueeStartX, 12f);
-            evacuee.GetComponent<Image>().sprite = art?.WhitewaterRetreatCook;
+            evacuee.GetComponent<Image>().sprite =
+                art != null ? art.WhitewaterRetreatCook : null;
             evacuee.GetComponent<Image>().color = Color.white;
             evacueeEscortStatus.gameObject.SetActive(false);
             evacuee.gameObject.SetActive(true);

@@ -85,7 +85,7 @@ namespace Rpg.Runtime
         {
             if (activeInstance != null && activeInstance != this)
             {
-                Destroy(gameObject);
+                RpgPresentationMath.DestroySafe(gameObject);
                 return;
             }
 
@@ -146,11 +146,7 @@ namespace Rpg.Runtime
             overlayCanvas.renderMode = RenderMode.ScreenSpaceOverlay;
             overlayCanvas.sortingOrder = 180;
 
-            var scaler = canvasGo.GetComponent<CanvasScaler>();
-            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            scaler.referenceResolution = new Vector2(1280f, 720f);
-            scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.MatchWidthOrHeight;
-            scaler.matchWidthOrHeight = 0.5f;
+            RpgUiTheme.FitReferenceArea(canvasGo.GetComponent<CanvasScaler>(), new Vector2(1280f, 720f));
 
             var imgGo = new GameObject("LowHpCrimsonEdgeVignette", typeof(RectTransform), typeof(Image));
             imgGo.transform.SetParent(canvasGo.transform, false);

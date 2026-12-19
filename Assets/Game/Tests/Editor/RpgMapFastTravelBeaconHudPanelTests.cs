@@ -9,6 +9,108 @@ namespace Rpg.Tests.Editor
     public sealed class RpgMapFastTravelBeaconHudPanelTests
     {
         [Test]
+        public void FastTravelActionsFollowLanguageWithoutMovingThePlayerOrReplacingFocusedBeacon()
+        {
+            var root = new GameObject("Bilingual beacon controls");
+            var eventObject = EventSystem.current == null ? new GameObject("Beacon event system", typeof(EventSystem)) : null;
+            EventSystem events = eventObject != null
+                ? eventObject.GetComponent<EventSystem>()
+                : EventSystem.current;
+            // A new EditMode EventSystem does not necessarily enter the global list.
+            // Keep the real fixture component so the focus assertion still exercises selection.
+            GameObject previousFocus = events.currentSelectedGameObject;
+            string previousLanguage = RpgUiLocalization.Language;
+            try
+            {
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                using var boot = new RpgMapSceneBootstrapper(initialMapId: RpgWorldMapId.RedSaltHarbor,
+                    overrideTileSlices: new Sprite[] { null });
+                using var panel = new RpgMapFastTravelBeaconHudPanel(root.transform, boot);
+                var host = boot.Driver.Facade.Session.Host;
+                const string marker = "rsh.salt-market";
+                Assert.That(host.Tracker.TryDiscoverMarker(marker), Is.True);
+                Assert.That(panel.Show(), Is.True);
+                // Show first restores the actual host screen layout. Use the same explicit
+                // short-portrait layout for both evidence captures after it has opened.
+                panel.ApplyLayoutForViewportAspect(320f / 568f);
+                var canvas = root.transform.Find("MapFastTravelBeaconHudPanel").GetComponent<Canvas>();
+                var modal = canvas.transform.Find("BeaconWarpModalBox");
+                var rows = modal.Find("BeaconRows");
+                Transform targetRow = rows.Find("BeaconRow_" + marker);
+                Button warp = targetRow.Find("WarpButton").GetComponent<Button>();
+                Button close = modal.Find("CloseBeaconPanelButton").GetComponent<Button>();
+                Button locked = null;
+                foreach (Transform row in rows)
+                {
+                    var button = row.Find("WarpButton").GetComponent<Button>();
+                    if (!button.interactable) { locked = button; break; }
+                }
+                Assert.That(locked, Is.Not.Null);
+                Text Caption(Button button) => button.GetComponentInChildren<Text>(true);
+                var targetLabel = targetRow.Find("Label").GetComponent<Text>();
+                var targetDetails = targetRow.Find("RouteDetails").GetComponent<Text>();
+                StringAssert.StartsWith("[已点亮] ", targetLabel.text);
+                StringAssert.Contains("坐标 ", targetDetails.text);
+                string authoredTitle = targetLabel.text.Substring("[已点亮] ".Length);
+                var start = host.CurrentTile;
+                int unlocked = panel.UnlockedBeaconCount;
+                events.SetSelectedGameObject(warp.gameObject);
+                Assert.That(Caption(warp).text, Is.EqualTo("立即传送"));
+                AssertAllCaptionGlyphsFit(warp, close, locked);
+                RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "map-beacon-actions-320x568-zh", 320, 568);
+
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                Assert.That(Caption(warp).text, Is.EqualTo("Warp now"));
+                Assert.That(Caption(close).text, Is.EqualTo("Close beacons"));
+                Assert.That(Caption(locked).text, Is.EqualTo("Locked"));
+                Assert.That(events.currentSelectedGameObject, Is.SameAs(warp.gameObject));
+                Assert.That(rows.Find("BeaconRow_" + marker), Is.SameAs(targetRow));
+                Assert.That(targetLabel.text, Is.EqualTo("[Lit] " + authoredTitle));
+                StringAssert.Contains("Tile ", targetDetails.text);
+                StringAssert.Contains("tiles straight", targetDetails.text);
+                Assert.That(host.CurrentTile, Is.EqualTo(start));
+                Assert.That(panel.UnlockedBeaconCount, Is.EqualTo(unlocked));
+                AssertAllCaptionGlyphsFit(warp, close, locked);
+                panel.ApplyLayoutForViewportAspect(960f / 540f);
+                AssertAllCaptionGlyphsFit(warp, close, locked);
+                panel.ApplyLayoutForViewportAspect(320f / 568f);
+                AssertAllCaptionGlyphsFit(warp, close, locked);
+                RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "map-beacon-actions-320x568-en", 320, 568);
+                Assert.That(locked.interactable, Is.False);
+                warp.onClick.Invoke();
+                Assert.That(host.CurrentTile, Is.EqualTo(new Vector2Int(1700, 1260)));
+                close.onClick.Invoke();
+                Assert.That(panel.IsVisible, Is.False);
+            }
+            finally
+            {
+                RpgUiLocalization.SetLanguage(previousLanguage);
+                if (events != null && !events.alreadySelecting) events.SetSelectedGameObject(previousFocus);
+                Object.DestroyImmediate(eventObject);
+                Object.DestroyImmediate(root);
+            }
+        }
+
+        private static void AssertAllCaptionGlyphsFit(params Button[] buttons)
+        {
+            Canvas.ForceUpdateCanvases();
+            foreach (Button button in buttons)
+            {
+                var text = button.GetComponentInChildren<Text>(true);
+                var size = text.rectTransform.rect.size;
+                Assert.That(size.x, Is.Positive, text.text);
+                Assert.That(size.y, Is.Positive, text.text);
+                Assert.That(text.preferredWidth, Is.LessThanOrEqualTo(size.x + 1f), text.text);
+                Assert.That(text.preferredHeight, Is.LessThanOrEqualTo(size.y + 1f), text.text);
+                var reference = new TextGenerator();
+                var config = text.GetGenerationSettings(size);
+                config.verticalOverflow = VerticalWrapMode.Overflow;
+                Assert.That(reference.Populate(text.text, config), Is.True, text.text);
+                Assert.That(text.cachedTextGenerator.characterCountVisible, Is.EqualTo(reference.characterCountVisible), text.text);
+            }
+        }
+
+        [Test]
         public void FastTravelBeaconHudPanel_NarrowPortraitLayout_FitsRowsWarpsAndRestoresLegacyLayout()
         {
             var root = new GameObject("BeaconPortraitLayoutRoot");
@@ -85,7 +187,7 @@ namespace Rpg.Tests.Editor
                     Assert.IsTrue(panel.TryClickWarp(marker));
                     Assert.IsTrue(panel.IsNarrowPortraitLayout);
                     Assert.AreEqual(new Vector2Int(1700, 1260), host.CurrentTile);
-                    Assert.That(panel.StatusText, Does.Contain("已传送至"));
+                    Assert.That(panel.StatusText, Does.Contain((RpgUiLocalization.Language == RpgUiLocalization.Chinese ? "已传送至" : "Warped to")));
                     Canvas.ForceUpdateCanvases();
                     Assert.GreaterOrEqual(status.rectTransform.rect.height + 1f, status.preferredHeight);
 
@@ -338,7 +440,7 @@ namespace Rpg.Tests.Editor
                     canvas.enabled = true;
                     Assert.IsTrue(panel.TryClickWarp(marker));
                     Assert.AreEqual(new Vector2Int(1700, 1260), host.CurrentTile);
-                    Assert.That(panel.StatusText, Does.Contain("已传送至"));
+                    Assert.That(panel.StatusText, Does.Contain((RpgUiLocalization.Language == RpgUiLocalization.Chinese ? "已传送至" : "Warped to")));
                     ExecuteEvents.Execute(close.gameObject, pointer, ExecuteEvents.pointerClickHandler);
                     Assert.IsFalse(panel.IsVisible, "The active beacon panel must have a clickable close action.");
                 }
@@ -396,8 +498,10 @@ namespace Rpg.Tests.Editor
         public void FastTravelBeaconHudPanel_ExplainsEncounterLockAndRestoresWarpAfterVictory()
         {
             var root = new GameObject("BeaconEncounterFeedbackTestRoot");
+            string originalLocale = RpgUiLocalization.Language;
             try
             {
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                 using (var boot = new RpgMapSceneBootstrapper(
                     initialMapId: RpgWorldMapId.RedSaltHarbor,
                     overrideTileSlices: new Sprite[] { null }))
@@ -431,24 +535,45 @@ namespace Rpg.Tests.Editor
                     staleButton.onClick.Invoke();
                     Assert.AreEqual(position, host.PlayerPosition);
                     Assert.IsTrue(host.Bridge.IsInDangerEncounter);
-                    Assert.IsTrue(panel.StatusText.Contains("遭遇战进行中"));
+                    Assert.That(panel.StatusText, Is.EqualTo("遭遇战进行中，结束后可传送"));
                     var blockedButton = root.transform.Find(buttonPath).GetComponent<UnityEngine.UI.Button>();
                     Assert.IsFalse(blockedButton.interactable);
-                    Assert.AreEqual("战斗中", blockedButton.GetComponentInChildren<UnityEngine.UI.Text>().text);
+                    var blockedCaption = blockedButton.GetComponentInChildren<Text>();
+                    Assert.That(blockedCaption.text, Is.EqualTo("战斗中"));
+                    panel.ApplyLayoutForViewportAspect(320f / 568f);
+                    RpgFrameCapture.CaptureOverlayCanvasAt(blockedButton.GetComponentInParent<Canvas>(),
+                        "map-beacon-actions-in-combat-320x568-zh", 320, 568);
+                    RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                    Assert.That(panel.StatusText, Is.EqualTo("Encounter in progress; warp when it ends"));
+                    Assert.That(blockedCaption.text, Is.EqualTo("In combat"));
+                    Assert.That(root.transform.Find(buttonPath).gameObject, Is.SameAs(blockedButton.gameObject));
+                    Assert.That(blockedButton.interactable, Is.False);
+                    panel.ApplyLayoutForViewportAspect(320f / 568f);
+                    AssertAllCaptionGlyphsFit(blockedButton);
+                    RpgFrameCapture.CaptureOverlayCanvasAt(blockedButton.GetComponentInParent<Canvas>(),
+                        "map-beacon-actions-in-combat-320x568-en", 320, 568);
+                    Assert.That(host.PlayerPosition, Is.EqualTo(position));
+                    Assert.That(host.Bridge.IsInDangerEncounter, Is.True);
                     Assert.IsFalse(panel.TryClickWarp("rsh.salt-market"));
                     Assert.GreaterOrEqual(panel.UnlockedBeaconCount, 1);
 
                     Assert.IsTrue(host.Bridge.TryResolveDangerZoneVictory(danger.Id, true, out _));
                     panel.Refresh();
-                    Assert.IsFalse(panel.StatusText.Contains("遭遇战进行中"));
-                    Assert.IsTrue(root.transform.Find(buttonPath).GetComponent<UnityEngine.UI.Button>().interactable);
+                    Assert.That(panel.StatusText, Is.Empty, "Victory clears the notice regardless of its displayed language.");
+                    var restored = root.transform.Find(buttonPath).GetComponent<Button>();
+                    Assert.That(restored.interactable, Is.True);
+                    Assert.That(restored.GetComponentInChildren<Text>().text, Is.EqualTo("Warp now"));
                     Assert.IsTrue(panel.TryClickWarp("rsh.salt-market"));
                     Assert.AreEqual(new Vector2Int(1700, 1260), host.CurrentTile);
-                    Assert.IsTrue(panel.StatusText.Contains("已传送至"));
+                    Assert.IsTrue(panel.StatusText.Contains((RpgUiLocalization.Language == RpgUiLocalization.Chinese ? "已传送至" : "Warped to")));
+                    RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                    Assert.That(panel.StatusText, Does.Contain("已传送至").And.Contain("1700,1260"),
+                        "Locale changes must localize the current region's warp receipt live without clearing it.");
                 }
             }
             finally
             {
+                RpgUiLocalization.SetLanguage(originalLocale);
                 UnityEngine.Object.DestroyImmediate(root);
             }
         }
@@ -546,7 +671,7 @@ namespace Rpg.Tests.Editor
                     Assert.IsTrue(button.IsInteractable());
                     Assert.IsTrue(panel.TryClickWarp(marker));
                     Assert.AreEqual(new Vector2Int(1700, 1260), host.CurrentTile);
-                    Assert.IsTrue(panel.StatusText.Contains("已传送至"));
+                    Assert.IsTrue(panel.StatusText.Contains((RpgUiLocalization.Language == RpgUiLocalization.Chinese ? "已传送至" : "Warped to")));
                 }
             }
             finally
@@ -582,7 +707,7 @@ namespace Rpg.Tests.Editor
                     Assert.AreEqual(start, facade.Session.Host.PlayerPosition);
                     Assert.AreEqual(minutes, facade.Atmosphere.TimeOfDayMinutes);
                     Assert.AreEqual(day, facade.Atmosphere.DayCount);
-                    Assert.That(panel.StatusText, Does.Contain("当前不可用"));
+                    Assert.That(panel.StatusText, Is.EqualTo(RpgUiLocalization.Get("map.fast_travel.panel.status.unavailable")));
                     Assert.IsFalse(panel.TryClickWarp(marker));
 
                     Assert.IsTrue(boot.SwitchMap(RpgWorldMapId.RedSaltHarbor));
@@ -590,7 +715,7 @@ namespace Rpg.Tests.Editor
                     panel.Refresh();
                     Assert.IsTrue(panel.TryClickWarp(marker));
                     Assert.AreEqual(new Vector2Int(1700, 1260), facade.Session.Host.CurrentTile);
-                    Assert.That(panel.StatusText, Does.Contain("已传送至"));
+                    Assert.That(panel.StatusText, Does.Contain((RpgUiLocalization.Language == RpgUiLocalization.Chinese ? "已传送至" : "Warped to")));
                     string receipt = panel.StatusText;
                     panel.Refresh();
                     Assert.AreEqual(receipt, panel.StatusText, "The receipt remains useful in the same region.");
@@ -646,7 +771,7 @@ namespace Rpg.Tests.Editor
                     Assert.IsTrue(button.IsInteractable());
                     Assert.IsTrue(panel.TryClickWarp(marker));
                     Assert.AreEqual(new Vector2Int(1700, 1260), host.CurrentTile);
-                    Assert.IsTrue(panel.StatusText.Contains("已传送至"));
+                    Assert.IsTrue(panel.StatusText.Contains((RpgUiLocalization.Language == RpgUiLocalization.Chinese ? "已传送至" : "Warped to")));
                 }
             }
             finally
@@ -686,8 +811,9 @@ namespace Rpg.Tests.Editor
                         "MapFastTravelBeaconHudPanel/BeaconWarpModalBox/BeaconRows/BeaconRow_rsh.salt-market");
                     var name = saltMarketRow.Find("Label").GetComponent<UnityEngine.UI.Text>();
                     var details = saltMarketRow.Find("RouteDetails").GetComponent<UnityEngine.UI.Text>();
-                    Assert.That(name.text, Does.StartWith("[未探索]").And.Not.Contain("坐标"));
-                    Assert.That(details.text, Does.Contain("1700,1260").And.Contain("直线"));
+                    bool isChinese = RpgUiLocalization.Language == RpgUiLocalization.Chinese;
+                    Assert.That(name.text, Does.StartWith(isChinese ? "[未探索]" : "[Unexplored]").And.Not.Contain(isChinese ? "坐标" : "Tile "));
+                    Assert.That(details.text, Does.Contain("1700,1260").And.Contain(isChinese ? "直线" : "tiles straight"));
                     Assert.That(name.fontSize, Is.GreaterThan(details.fontSize));
                     Assert.That(name.rectTransform.anchorMin.y, Is.GreaterThan(details.rectTransform.anchorMax.y));
                     Assert.That(details.rectTransform.anchorMax.x,
@@ -703,7 +829,7 @@ namespace Rpg.Tests.Editor
 
                     Assert.IsTrue(panel.TryClickWarp("rsh.salt-market"));
                     Assert.AreEqual(new Vector2Int(1700, 1260), boot.Driver.Facade.Session.Host.CurrentTile);
-                    Assert.IsTrue(panel.StatusText.Contains("已传送至"));
+                    Assert.IsTrue(panel.StatusText.Contains((RpgUiLocalization.Language == RpgUiLocalization.Chinese ? "已传送至" : "Warped to")));
 
                     Assert.IsTrue(panel.Hide());
                     Assert.IsFalse(panel.IsVisible);

@@ -41,7 +41,8 @@ namespace Rpg.Runtime
             Func<string, int> getInt,
             Action<string, int> setInt)
         {
-            this.parent = parent ?? throw new ArgumentNullException(nameof(parent));
+            if (parent == null) throw new ArgumentNullException(nameof(parent));
+            this.parent = parent;
             this.onBaijiIsland = onBaijiIsland ??
                 throw new ArgumentNullException(nameof(onBaijiIsland));
             this.diagramMatchedAtPumpTwo = diagramMatchedAtPumpTwo ??
@@ -53,6 +54,9 @@ namespace Rpg.Runtime
             this.getInt = getInt ?? throw new ArgumentNullException(nameof(getInt));
             this.setInt = setInt ?? throw new ArgumentNullException(nameof(setInt));
         }
+
+        /// <summary>Called once a resolution is saved and the panel has closed.</summary>
+        public Action Settled { get; set; }
 
         public bool TryOpen()
         {
@@ -152,6 +156,7 @@ namespace Rpg.Runtime
                 expectedView.Dispose();
                 activeView = null;
                 openedArrivalSequence = null;
+                Settled?.Invoke();
             }
             catch (AbandonedIslandException)
             {

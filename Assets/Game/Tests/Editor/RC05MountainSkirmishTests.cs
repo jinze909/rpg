@@ -133,7 +133,7 @@ namespace Rpg.Tests.Editor
             Assert.That(Maki.Initialized && ORK.Initialized, Is.True);
         }
 
-        private static IEnumerator WaitFor(Func<bool> done, double seconds, string what,
+        internal static IEnumerator WaitFor(Func<bool> done, double seconds, string what,
             RpgSkirmishRunner runner = null)
         {
             double deadline = EditorApplication.timeSinceStartup + seconds;
@@ -143,7 +143,7 @@ namespace Rpg.Tests.Editor
                 (runner != null ? " (" + runner.Describe() + ")" : ""));
         }
 
-        private static RpgSkirmishCommand WinningLine(RpgSkirmishRules rules, RpgSkirmishState state, int ally)
+        internal static RpgSkirmishCommand WinningLine(RpgSkirmishRules rules, RpgSkirmishState state, int ally)
         {
             RpgSkirmishCommand[] plan;
             if (state.Round == 0)
@@ -155,7 +155,7 @@ namespace Rpg.Tests.Editor
             return plan[ally];
         }
 
-        private static void SubmitBattleButton(Button button)
+        internal static void SubmitBattleButton(Button button)
         {
             Assert.That(EventSystem.current, Is.Not.Null, "The Bootstrap scene must own the UI event system.");
             Assert.That(button.IsActive() && button.IsInteractable(), Is.True, button.name);
@@ -193,7 +193,7 @@ namespace Rpg.Tests.Editor
         }
 
         /// <summary>Commits each standing ally's command as ORK asks for it, until ORK ends the fight.</summary>
-        private static IEnumerator Fight(RpgSkirmishRunner runner,
+        internal static IEnumerator Fight(RpgSkirmishRunner runner,
             Func<RpgSkirmishRules, RpgSkirmishState, int, RpgSkirmishCommand> line,
             int maxRounds, RpgSkirmishView viaUi = null)
         {
@@ -510,6 +510,51 @@ namespace Rpg.Tests.Editor
             {
                 RpgUiLocalization.SetLanguage(language);
                 host?.Dispose();
+                UnityEngine.Object.Destroy(root);
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator LeavingTheSkirmishMakesTheStorysOwnOrkGroupActiveAgain()
+        {
+            // The bridge fights from ORK group slot 0 and makes slot 0 active.
+            // A story that was playing from another slot gets that slot back.
+            EditorSceneManager.OpenScene("Assets/Game/Scenes/Bootstrap.unity", OpenSceneMode.Single);
+            yield return new EnterPlayMode(expectDomainReload: true);
+            yield return WaitForFrameworks();
+            var root = new GameObject("RC05 skirmish active group");
+            var values = new Dictionary<string, int>();
+            string language = RpgUiLocalization.Language;
+            const int StoryGroup = 1;
+            Group previous = ORK.Game.PlayerHandler.GetGroup(0);
+            GameObject controlled = ORK.Control.ControlledPlayer;
+            ORK.Game.PlayerHandler.AddGroup(StoryGroup);
+            ORK.Game.PlayerHandler.SetActiveGroup(StoryGroup, false, false);
+            RC05ThirdSquadHost host = null;
+            try
+            {
+                host = OpenAtStandoff(root.transform, values);
+                Press(host.ActiveView, host.ActiveView.GuardSaltButton);
+                RpgSkirmishRunner runner = host.ActiveSkirmish.Runner;
+                yield return WaitFor(() => runner.Phase != RpgSkirmishPhase.Loading, 45, "the ORK party", runner);
+                Assert.That(runner.Phase, Is.EqualTo(RpgSkirmishPhase.Fighting), runner.Error + " / " + runner.Describe());
+                Assert.That(ORK.Game.PlayerHandler.IsActiveGroup(0), Is.True, "The fight runs from slot 0.");
+
+                host.Dispose();
+                host = null;
+                yield return null;
+                Assert.That(ORK.Game.Combatants.GetInBattle(), Is.Empty);
+                Assert.That(ORK.Game.PlayerHandler.GetGroup(0), Is.SameAs(previous));
+                Assert.That(ORK.Game.PlayerHandler.IsActiveGroup(StoryGroup), Is.True,
+                    "The story's own group is active again after the skirmish.");
+                Assert.That(ORK.Control.ControlledPlayer, Is.SameAs(controlled));
+            }
+            finally
+            {
+                RpgUiLocalization.SetLanguage(language);
+                host?.Dispose();
+                if (ORK.Initialized)
+                    ORK.Game.PlayerHandler.SetActiveGroup(0, false, false);
                 UnityEngine.Object.Destroy(root);
             }
         }

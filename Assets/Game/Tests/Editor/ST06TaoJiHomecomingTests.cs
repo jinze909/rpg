@@ -13,7 +13,7 @@ namespace Rpg.Tests.Editor
             return key => values.TryGetValue(key, out int value) ? value : 0;
         }
 
-        private static void SeedM07(
+        internal static void SeedM07(
             Dictionary<string, int> values,
             bool taoJiRescued,
             bool recordReturnVoyage = true,
@@ -226,6 +226,104 @@ namespace Rpg.Tests.Editor
             Assert.That(ST06TaoJiHomecomingFacts.TryRead(read,
                 out ST06HomecomingRecord? saved), Is.True);
             Assert.That(saved.HasValue, Is.True);
+        }
+
+        [Test]
+        public void PlaneIsKeptOnlyAfterTheSupperAndOlderSavesReadAsUndecided()
+        {
+            var values = new Dictionary<string, int>();
+            SeedM07(values, taoJiRescued: true);
+            Func<string, int> read = Reader(values);
+            Action<string, int> write = (k, v) => values[k] = v;
+
+            Assert.That(ST06TaoJiHomecomingSession.TryCreateFromSavedFacts(read, out var session), Is.True);
+            session.ResolveBrokenChair(ST06ChairResolution.TaoJiExplainsHerself);
+            // The plane comes out of the cabinet the night of the supper.
+            Assert.That(session.TryKeepPlane(ST06PlaneKeeper.BackToTaoJi), Is.False);
+            session.RecordWelcomeDinner();
+            Assert.That(session.TryKeepPlane(ST06PlaneKeeper.NotDecided), Is.False);
+            Assert.That(session.TryKeepPlane(ST06PlaneKeeper.SharedOnWorkbench), Is.True);
+            Assert.That(session.TryKeepPlane(ST06PlaneKeeper.BackToTaoJi), Is.False,
+                "The plane is decided once.");
+            Assert.That(session.PlaneKeeper, Is.EqualTo(ST06PlaneKeeper.SharedOnWorkbench));
+
+            Assert.That(session.TrySettle(read, write), Is.True);
+            Assert.That(read(ST06TaoJiHomecomingFacts.PlaneKeeperKey),
+                Is.EqualTo((int)ST06PlaneKeeper.SharedOnWorkbench));
+            Assert.That(ST06TaoJiHomecomingFacts.TryRead(read, out ST06HomecomingRecord? saved), Is.True);
+            Assert.That(saved.Value.PlaneKeeper, Is.EqualTo(ST06PlaneKeeper.SharedOnWorkbench));
+
+            // A save made before the plane scene existed has no plane key.
+            values.Remove(ST06TaoJiHomecomingFacts.PlaneKeeperKey);
+            Assert.That(ST06TaoJiHomecomingFacts.TryRead(read, out saved), Is.True);
+            Assert.That(saved.HasValue, Is.True);
+            Assert.That(saved.Value.PlaneKeeper, Is.EqualTo(ST06PlaneKeeper.NotDecided));
+
+            // An unknown value is a torn record, not a guess.
+            values[ST06TaoJiHomecomingFacts.PlaneKeeperKey] = 9;
+            Assert.That(ST06TaoJiHomecomingFacts.TryRead(read, out saved), Is.True);
+            Assert.That(saved.HasValue, Is.False);
+
+            Assert.That(ST06TaoJiHomecomingFacts.TryResetForNewVoyage(write), Is.True);
+            Assert.That(read(ST06TaoJiHomecomingFacts.PlaneKeeperKey), Is.Zero);
+            Assert.That(ST06TaoJiHomecomingFacts.HasAnyPersistedFacts(read), Is.False);
+        }
+
+        [Test]
+        public void PavilionIsRepairedOnceAndOlderSavesReadAsUndecided()
+        {
+            var values = new Dictionary<string, int>();
+            SeedM07(values, taoJiRescued: true);
+            Func<string, int> read = Reader(values);
+            Action<string, int> write = (k, v) => values[k] = v;
+
+            Assert.That(ST06TaoJiHomecomingSession.TryCreateFromSavedFacts(read, out var session), Is.True);
+            session.ResolveBrokenChair(ST06ChairResolution.TeachJointTogether);
+            Assert.That(session.TryRepairPavilion(ST06PavilionRepair.NotDecided), Is.False);
+            // Market day does not wait for the supper.
+            Assert.That(session.TryRepairPavilion(ST06PavilionRepair.TheirOwnCall), Is.True);
+            Assert.That(session.TryRepairPavilion(ST06PavilionRepair.KeepOldOpenPassage), Is.False,
+                "The pavilion is decided once.");
+
+            Assert.That(session.TrySettle(read, write), Is.True);
+            Assert.That(read(ST06TaoJiHomecomingFacts.PavilionRepairKey),
+                Is.EqualTo((int)ST06PavilionRepair.TheirOwnCall));
+            Assert.That(ST06TaoJiHomecomingFacts.TryRead(read, out ST06HomecomingRecord? saved), Is.True);
+            Assert.That(saved.Value.PavilionRepair, Is.EqualTo(ST06PavilionRepair.TheirOwnCall));
+            Assert.That(saved.Value.WelcomeDinnerHeld, Is.False);
+
+            values.Remove(ST06TaoJiHomecomingFacts.PavilionRepairKey);
+            Assert.That(ST06TaoJiHomecomingFacts.TryRead(read, out saved), Is.True);
+            Assert.That(saved.Value.PavilionRepair, Is.EqualTo(ST06PavilionRepair.NotDecided));
+
+            values[ST06TaoJiHomecomingFacts.PavilionRepairKey] = 7;
+            Assert.That(ST06TaoJiHomecomingFacts.TryRead(read, out saved), Is.True);
+            Assert.That(saved.HasValue, Is.False, "An unknown value is a torn record.");
+
+            Assert.That(ST06TaoJiHomecomingFacts.TryResetForNewVoyage(write), Is.True);
+            Assert.That(ST06TaoJiHomecomingFacts.HasAnyPersistedFacts(read), Is.False);
+            values[ST06TaoJiHomecomingFacts.PavilionRepairKey] = (int)ST06PavilionRepair.KeepOldOpenPassage;
+            Assert.That(ST06TaoJiHomecomingFacts.HasAnyPersistedFacts(read), Is.True,
+                "A torn save holding only the pavilion still counts as ST-06 begun.");
+        }
+
+        [Test]
+        public void ARecordThatKeepsThePlaneWithoutTheSupperIsRefused()
+        {
+            var values = new Dictionary<string, int>();
+            SeedM07(values, taoJiRescued: true);
+            Func<string, int> read = Reader(values);
+            Action<string, int> write = (k, v) => values[k] = v;
+
+            var noSupper = new ST06HomecomingRecord(
+                ST06ChairResolution.RefundAndRebuild, false, false, false,
+                ST06LetterStatus.NotSent, false, ST06PlaneKeeper.BackToTaoJi);
+            Assert.That(ST06TaoJiHomecomingFacts.TryRecord(noSupper, read, write), Is.False);
+            Assert.That(ST06TaoJiHomecomingFacts.HasAnyPersistedFacts(read), Is.False);
+
+            // A torn save holding only the plane still counts as ST-06 begun.
+            values[ST06TaoJiHomecomingFacts.PlaneKeeperKey] = (int)ST06PlaneKeeper.FatherKeepsIt;
+            Assert.That(ST06TaoJiHomecomingFacts.HasAnyPersistedFacts(read), Is.True);
         }
 
     }

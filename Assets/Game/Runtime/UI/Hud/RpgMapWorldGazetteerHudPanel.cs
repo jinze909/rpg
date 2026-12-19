@@ -23,9 +23,43 @@ namespace Rpg.Runtime
     /// </summary>
     public sealed class RpgMapWorldGazetteerHudPanel : IDisposable
     {
-        // This panel is authored in Chinese only for now: read the zh-Hans table
-        // whatever the current language, so the copy matches the service records.
-        private static string Copy(string key) => RpgUiLocalization.Get(key, RpgUiLocalization.Chinese);
+        private readonly struct GazetteerRowBinding
+        {
+            public readonly Text TitleText;
+            public readonly Text DetailText;
+            public readonly bool Compact;
+            public readonly bool IsOverviewRow;
+            public readonly bool HasPrefixTag;
+            public readonly string RawTitle;
+            public readonly string BaseDetail;
+            public readonly int AmbientZoneCount;
+            public readonly int ConnectedRouteCount;
+            public readonly int CampDiscountPercent;
+
+            public GazetteerRowBinding(
+                Text titleText,
+                Text detailText,
+                bool compact,
+                bool isOverviewRow,
+                bool hasPrefixTag,
+                string rawTitle,
+                string baseDetail,
+                int ambientZoneCount,
+                int connectedRouteCount,
+                int campDiscountPercent)
+            {
+                TitleText = titleText;
+                DetailText = detailText;
+                Compact = compact;
+                IsOverviewRow = isOverviewRow;
+                HasPrefixTag = hasPrefixTag;
+                RawTitle = rawTitle;
+                BaseDetail = baseDetail;
+                AmbientZoneCount = ambientZoneCount;
+                ConnectedRouteCount = connectedRouteCount;
+                CampDiscountPercent = campDiscountPercent;
+            }
+        }
 
         private const int DesktopSearchPageSize = 6;
         private const int PhoneSearchPageSize = 8;
@@ -69,8 +103,10 @@ namespace Rpg.Runtime
         private readonly Text _pageLabel;
         private readonly Font _font;
         private readonly List<GameObject> _spawnedRows = new List<GameObject>();
+        private readonly List<GazetteerRowBinding> _rowBindings = new List<GazetteerRowBinding>();
         private List<RpgMapRegionGazetteerCard> _lastCards = new List<RpgMapRegionGazetteerCard>();
         private RpgMapGazetteerHudTab _activeTab = RpgMapGazetteerHudTab.RegionOverview;
+        private string _displayedMapNameZh = string.Empty;
         private string _searchQuery = string.Empty;
         private bool _filterActiveMapOnly;
         private bool _preferSafestRoute;
@@ -78,6 +114,10 @@ namespace Rpg.Runtime
         private int _searchPage;
         private int _searchAnchorIndex;
         private int _averageCompletionPercent;
+        private int _displayedTotalCaches;
+        private int _displayedTotalShortcuts;
+        private int _displayedTotalBounties;
+        private bool _hasHeaderMetrics;
         private bool _isNarrowPortraitLayout;
         private bool _visible;
         private bool _disposed;
@@ -94,6 +134,7 @@ namespace Rpg.Runtime
         public int DisplayedRowCount => _spawnedRows.Count;
         public int LastSearchHitCount => _lastSearchHitCount;
         private int SearchPageSize => _isNarrowPortraitLayout ? PhoneSearchPageSize : DesktopSearchPageSize;
+        private int SearchPageCount => Math.Max(1, 1 + (_lastSearchHitCount - 1) / SearchPageSize);
         public int AverageCompletionPercent => _averageCompletionPercent;
         public IReadOnlyList<RpgMapRegionGazetteerCard> LastCards => _lastCards;
         public string HeaderText => _headerText != null ? _headerText.text : string.Empty;
@@ -139,7 +180,7 @@ namespace Rpg.Runtime
             _overviewTabButton = CreateActionButton(
                 modal.transform, "Tab_RegionOverview",
                 new Vector2(0.04f, 0.80f), new Vector2(0.49f, 0.88f),
-                Copy("map.gazetteer.overview_tab"), _font,
+                RpgUiLocalization.Get("map.gazetteer.overview_tab"), _font,
                 () =>
                 {
                     if (!CanClick(_overviewTabButton))
@@ -155,7 +196,7 @@ namespace Rpg.Runtime
             _searchTabButton = CreateActionButton(
                 modal.transform, "Tab_SearchResults",
                 new Vector2(0.51f, 0.80f), new Vector2(0.96f, 0.88f),
-                Copy("map.gazetteer.search_tab"), _font,
+                RpgUiLocalization.Get("map.gazetteer.search_tab"), _font,
                 () =>
                 {
                     if (!CanClick(_searchTabButton))
@@ -173,7 +214,7 @@ namespace Rpg.Runtime
             _submitSearchButton = CreateActionButton(
                 modal.transform, "SubmitGazetteerSearchButton",
                 new Vector2(0.77f, 0.73f), new Vector2(0.96f, 0.79f),
-                Copy("map.gazetteer.submit_button"), _font, () =>
+                RpgUiLocalization.Get("map.gazetteer.submit_button"), _font, () =>
                 {
                     if (CanClick(_submitSearchButton) && _keywordInput.IsInteractable())
                         TrySearch(_keywordInput.text);
@@ -206,11 +247,11 @@ namespace Rpg.Runtime
             _searchPager = pager;
             _searchPagerRect = pagerRect;
             _previousPageButton = CreateActionButton(pager.transform, "PreviousSearchPage",
-                new Vector2(0.16f, 0f), new Vector2(0.39f, 1f), Copy("map.gazetteer.page_previous"), _font,
+                new Vector2(0.16f, 0f), new Vector2(0.39f, 1f), RpgUiLocalization.Get("map.gazetteer.page_previous"), _font,
                 () => TurnSearchPage(-1, _previousPageButton));
             _previousPageLabel = _previousPageButton.GetComponentInChildren<Text>();
             _nextPageButton = CreateActionButton(pager.transform, "NextSearchPage",
-                new Vector2(0.61f, 0f), new Vector2(0.84f, 1f), Copy("map.gazetteer.page_next"), _font,
+                new Vector2(0.61f, 0f), new Vector2(0.84f, 1f), RpgUiLocalization.Get("map.gazetteer.page_next"), _font,
                 () => TurnSearchPage(1, _nextPageButton));
             _nextPageLabel = _nextPageButton.GetComponentInChildren<Text>();
             _pageLabel = CreateText(pager.transform, "SearchPageLabel",
@@ -220,7 +261,7 @@ namespace Rpg.Runtime
             _toggleScopeButton = CreateActionButton(
                 modal.transform, "ToggleSearchScopeButton",
                 new Vector2(0.04f, 0.05f), new Vector2(0.29f, 0.13f),
-                Copy("map.gazetteer.scope_button.all"), _font,
+                RpgUiLocalization.Get("map.gazetteer.scope_button.all"), _font,
                 () =>
                 {
                     if (!CanClick(_toggleScopeButton))
@@ -237,7 +278,7 @@ namespace Rpg.Runtime
             _toggleRouteButton = CreateActionButton(
                 modal.transform, "ToggleRoutePreferenceButton",
                 new Vector2(0.31f, 0.05f), new Vector2(0.55f, 0.13f),
-                Copy("map.gazetteer.route_button.fastest"), _font,
+                RpgUiLocalization.Get("map.gazetteer.route_button.fastest"), _font,
                 () =>
                 {
                     if (!CanClick(_toggleRouteButton))
@@ -252,7 +293,7 @@ namespace Rpg.Runtime
             _clearSearchButton = CreateActionButton(
                 modal.transform, "ClearSearchButton",
                 new Vector2(0.57f, 0.05f), new Vector2(0.75f, 0.13f),
-                Copy("map.gazetteer.clear_button"), _font,
+                RpgUiLocalization.Get("map.gazetteer.clear_button"), _font,
                 () =>
                 {
                     if (!CanClick(_clearSearchButton))
@@ -270,7 +311,7 @@ namespace Rpg.Runtime
             _closeButton = CreateActionButton(
                 modal.transform, "CloseGazetteerButton",
                 new Vector2(0.77f, 0.05f), new Vector2(0.96f, 0.13f),
-                Copy("map.gazetteer.close_button"), _font,
+                RpgUiLocalization.Get("map.gazetteer.close_button"), _font,
                 () =>
                 {
                     if (!CanClick(_closeButton))
@@ -286,6 +327,176 @@ namespace Rpg.Runtime
             _rootObject.SetActive(false);
             ApplyLayoutForViewportAspect(ResolveCurrentViewportAspect());
             Refresh();
+            RefreshNavigationCaptions();
+            RpgUiLocalization.Changed += RefreshNavigationCaptions;
+        }
+
+        private void RefreshNavigationCaptions()
+        {
+            if (IsDisposed || _bootstrapper.IsDisposed) return;
+            RefreshHeaderCaption();
+            SetNavigationCaption(_overviewTabLabel, "map.gazetteer.overview_tab");
+            SetNavigationCaption(_searchTabLabel, "map.gazetteer.search_tab");
+            SetNavigationCaption(_submitSearchLabel, "map.gazetteer.submit_button");
+            SetNavigationCaption(_keywordPlaceholder, "map.gazetteer.search_placeholder");
+            SetNavigationCaption(_previousPageLabel, "map.gazetteer.page_previous");
+            SetNavigationCaption(_nextPageLabel, "map.gazetteer.page_next");
+            SetNavigationCaption(_clearSearchLabel, "map.gazetteer.clear_button");
+            SetNavigationCaption(_closeButtonLabel, "map.gazetteer.close_button");
+            RefreshScopeAndRouteCaptions();
+            RefreshRowCaptions();
+            if (_activeTab == RpgMapGazetteerHudTab.SearchResults)
+            {
+                RefreshSearchPageCaption();
+                RefreshSearchStatusCaption();
+            }
+            else
+            {
+                RefreshOverviewStatusCaption();
+            }
+        }
+
+        private void RefreshHeaderCaption()
+        {
+            if (_headerText == null || !_hasHeaderMetrics)
+            {
+                return;
+            }
+
+            _headerText.text = string.Format(RpgUiLocalization.Get("map.gazetteer.header"),
+                _averageCompletionPercent, _displayedTotalCaches, _displayedTotalShortcuts, _displayedTotalBounties);
+        }
+
+        private void RefreshRowCaptions()
+        {
+            for (int i = 0; i < _rowBindings.Count; i++)
+            {
+                GazetteerRowBinding binding = _rowBindings[i];
+                if (binding.IsOverviewRow)
+                {
+                    string title = FormatOverviewRowTitle(binding.HasPrefixTag, binding.RawTitle);
+                    string detail = FormatOverviewRowDetail(
+                        binding.BaseDetail,
+                        binding.AmbientZoneCount,
+                        binding.ConnectedRouteCount,
+                        binding.CampDiscountPercent);
+                    if (binding.Compact)
+                    {
+                        if (binding.TitleText != null)
+                        {
+                            binding.TitleText.text = FormatCompactRowText(title, detail);
+                        }
+                    }
+                    else
+                    {
+                        if (binding.TitleText != null)
+                        {
+                            binding.TitleText.text = title;
+                        }
+                        if (binding.DetailText != null)
+                        {
+                            binding.DetailText.text = detail;
+                        }
+                    }
+                }
+                else
+                {
+                    string title = FormatSearchHitTitle(binding.HasPrefixTag, binding.RawTitle);
+                    if (binding.Compact)
+                    {
+                        if (binding.TitleText != null)
+                        {
+                            binding.TitleText.text = FormatCompactRowText(title, binding.BaseDetail);
+                        }
+                    }
+                    else if (binding.TitleText != null)
+                    {
+                        binding.TitleText.text = title;
+                    }
+                }
+            }
+        }
+
+        private static string FormatOverviewRowTitle(bool isCurrent, string mapDisplayName)
+        {
+            return (isCurrent ? RpgUiLocalization.Get("map.gazetteer.current_tag") : string.Empty) + mapDisplayName;
+        }
+
+        private static string FormatOverviewRowDetail(
+            string baseDetail,
+            int ambientZoneCount,
+            int connectedRouteCount,
+            int campDiscountPercent)
+        {
+            return baseDetail + string.Format(
+                RpgUiLocalization.Get("map.gazetteer.card_extras"),
+                ambientZoneCount,
+                connectedRouteCount,
+                campDiscountPercent);
+        }
+
+        private static string FormatSearchHitTitle(bool isCompleted, string title)
+        {
+            return (isCompleted ? RpgUiLocalization.Get("map.gazetteer.completed_tag") : string.Empty) + title;
+        }
+
+        private static string FormatCompactRowText(string title, string detail)
+        {
+            return "<b>" + title + "</b> · " + detail;
+        }
+
+        private void RefreshOverviewStatusCaption()
+        {
+            if (_statusText == null || string.IsNullOrEmpty(_displayedMapNameZh))
+            {
+                return;
+            }
+
+            _statusText.text = string.Format(
+                    RpgUiLocalization.Get("map.gazetteer.overview_status"),
+                    _displayedMapNameZh) +
+                RpgUiLocalization.Get("map.gazetteer.separator") +
+                RpgUiLocalization.Get(RoutePreferenceCaptionKey);
+        }
+
+        private void RefreshSearchPageCaption()
+        {
+            // Reuse the displayed search state. Language changes must not
+            // resubmit the keyword, rebuild rows or move the current page.
+            _pageLabel.text = string.Format(RpgUiLocalization.Get("map.gazetteer.page_label"),
+                _searchPage + 1, SearchPageCount);
+        }
+
+        private void RefreshSearchStatusCaption()
+        {
+            if (string.IsNullOrWhiteSpace(_searchQuery))
+            {
+                string scopeKey = _filterActiveMapOnly
+                    ? "map.gazetteer.scope.active" : "map.gazetteer.scope.all";
+                _statusText.text = string.Format(RpgUiLocalization.Get("map.gazetteer.search_prompt"),
+                    RpgUiLocalization.Get(scopeKey));
+                return;
+            }
+
+            string hitsKey = _filterActiveMapOnly
+                ? "map.gazetteer.search_hits.active" : "map.gazetteer.search_hits.all";
+            _statusText.text = string.Format(RpgUiLocalization.Get(hitsKey),
+                _searchQuery.Trim(), _lastSearchHitCount);
+        }
+
+        private void RefreshScopeAndRouteCaptions()
+        {
+            SetNavigationCaption(_toggleScopeLabel, _filterActiveMapOnly
+                ? "map.gazetteer.scope_button.active" : "map.gazetteer.scope_button.all");
+            SetNavigationCaption(_toggleRouteLabel, RoutePreferenceCaptionKey);
+        }
+
+        private string RoutePreferenceCaptionKey => _preferSafestRoute
+            ? "map.gazetteer.route_button.safest" : "map.gazetteer.route_button.fastest";
+
+        private static void SetNavigationCaption(Text label, string key)
+        {
+            if (label != null) label.text = RpgUiLocalization.Get(key);
         }
 
         public void ApplyLayoutForViewportAspect(float viewportAspect)
@@ -518,16 +729,13 @@ namespace Rpg.Runtime
             }
 
             _averageCompletionPercent = cards.Count > 0 ? Mathf.RoundToInt((float)sumPct / cards.Count) : 0;
-            _headerText.text = string.Format(Copy("map.gazetteer.header"),
-                _averageCompletionPercent, totalCaches, totalShortcuts, totalBounties);
+            _displayedTotalCaches = totalCaches;
+            _displayedTotalShortcuts = totalShortcuts;
+            _displayedTotalBounties = totalBounties;
+            _hasHeaderMetrics = true;
+            RefreshHeaderCaption();
 
-            string routeLabel = Copy(_preferSafestRoute
-                ? "map.gazetteer.route_button.safest"
-                : "map.gazetteer.route_button.fastest");
-            UpdateButtonLabel(_toggleScopeButton, Copy(_filterActiveMapOnly
-                ? "map.gazetteer.scope_button.active"
-                : "map.gazetteer.scope_button.all"));
-            UpdateButtonLabel(_toggleRouteButton, routeLabel);
+            RefreshScopeAndRouteCaptions();
             UpdateTabHighlight();
 
             ResolveRowMetrics(out float rowHeight, out float spacing, out int rowTitleFontSize, out int rowDetailFontSize);
@@ -535,28 +743,39 @@ namespace Rpg.Runtime
             if (_activeTab == RpgMapGazetteerHudTab.RegionOverview)
             {
                 _searchPager.SetActive(false);
-                _statusText.text = string.Format(Copy("map.gazetteer.overview_status"),
-                                       facade.Session.Host.Layout.Spec.DisplayNameZh) +
-                                   Copy("map.gazetteer.separator") + routeLabel;
+                _displayedMapNameZh = facade.Session.Host.Layout.Spec.DisplayNameZh;
+                RefreshOverviewStatusCaption();
 
                 for (int i = 0; i < cards.Count; i++)
                 {
                     RpgMapRegionGazetteerCard c = cards[i];
                     bool isCurrent = c.MapId == activeMapId;
                     string cardPrefix = RpgMapWorldGazetteerService.FormatCardTitleZh(c.MapDisplayNameZh);
-                    string detail = c.FormattedCardZh.StartsWith(cardPrefix, StringComparison.Ordinal)
+                    string baseDetail = c.FormattedCardZh.StartsWith(cardPrefix, StringComparison.Ordinal)
                         ? c.FormattedCardZh.Substring(cardPrefix.Length).TrimStart('｜')
                         : c.FormattedCardZh;
-                    detail += string.Format(Copy("map.gazetteer.card_extras"),
-                        c.AmbientZoneCount, c.ConnectedRouteCount, c.CampDiscountPercent);
-                    string title = (isCurrent ? Copy("map.gazetteer.current_tag") : string.Empty) + c.MapDisplayNameZh;
+                    string detail = FormatOverviewRowDetail(
+                        baseDetail, c.AmbientZoneCount, c.ConnectedRouteCount, c.CampDiscountPercent);
+                    string title = FormatOverviewRowTitle(isCurrent, c.MapDisplayNameZh);
                     Color rowColor = isCurrent
                         ? new Color(0.16f, 0.25f, 0.34f, 0.94f)
                         : new Color(0.12f, 0.14f, 0.20f, 0.90f);
 
                     SpawnInfoRow("GazetteerRegion_" + c.MapId, i, rowHeight, spacing,
                         rowTitleFontSize, rowDetailFontSize, title, detail, rowColor,
-                        isCurrent ? new Color(0.98f, 0.88f, 0.58f, 1f) : Color.white);
+                        isCurrent ? new Color(0.98f, 0.88f, 0.58f, 1f) : Color.white,
+                        out Text rowTitle, out Text rowDetail);
+                    _rowBindings.Add(new GazetteerRowBinding(
+                        rowTitle,
+                        rowDetail,
+                        compact: false,
+                        isOverviewRow: true,
+                        hasPrefixTag: isCurrent,
+                        rawTitle: c.MapDisplayNameZh,
+                        baseDetail: baseDetail,
+                        ambientZoneCount: c.AmbientZoneCount,
+                        connectedRouteCount: c.ConnectedRouteCount,
+                        campDiscountPercent: c.CampDiscountPercent));
                 }
             }
             else
@@ -566,25 +785,14 @@ namespace Rpg.Runtime
                     RpgMapWorldGazetteerService.SearchGazetteer(_searchQuery, read, scopeFilter);
                 _lastSearchHitCount = hits.Count;
 
-                if (string.IsNullOrWhiteSpace(_searchQuery))
-                {
-                    _statusText.text = string.Format(Copy("map.gazetteer.search_prompt"),
-                        Copy(_filterActiveMapOnly ? "map.gazetteer.scope.active" : "map.gazetteer.scope.all"));
-                }
-                else
-                {
-                    _statusText.text = string.Format(Copy(_filterActiveMapOnly
-                            ? "map.gazetteer.search_hits.active"
-                            : "map.gazetteer.search_hits.all"),
-                        _searchQuery.Trim(), hits.Count);
-                }
+                RefreshSearchStatusCaption();
 
                 int pageSize = SearchPageSize;
-                int pageCount = Math.Max(1, 1 + (hits.Count - 1) / pageSize);
+                int pageCount = SearchPageCount;
                 _searchAnchorIndex = Mathf.Clamp(_searchAnchorIndex, 0, Math.Max(0, hits.Count - 1));
                 _searchPage = Mathf.Clamp(_searchPage, 0, pageCount - 1);
                 _searchPager.SetActive(pageCount > 1);
-                _pageLabel.text = string.Format(Copy("map.gazetteer.page_label"), _searchPage + 1, pageCount);
+                RefreshSearchPageCaption();
                 _previousPageButton.interactable = _searchPage > 0;
                 _nextPageButton.interactable = _searchPage + 1 < pageCount;
                 SetButtonColor(_previousPageButton, _previousPageButton.interactable);
@@ -594,16 +802,29 @@ namespace Rpg.Runtime
                 for (int i = 0; i < shown; i++)
                 {
                     RpgMapGazetteerSearchHit h = hits[first + i];
-                    string title = (h.IsCompleted ? Copy("map.gazetteer.completed_tag") : string.Empty) + h.TitleZh;
+                    string title = FormatSearchHitTitle(h.IsCompleted, h.TitleZh);
                     string detail = "[" + h.MapDisplayNameZh + "] " + h.DetailZh;
                     Color rowColor = h.IsCompleted
                         ? new Color(0.15f, 0.22f, 0.16f, 0.90f)
                         : new Color(0.12f, 0.14f, 0.19f, 0.88f);
+                    bool compact = _isNarrowPortraitLayout;
 
                     SpawnInfoRow("GazetteerHit_" + i + "_" + h.Id, i, rowHeight, spacing,
                         rowTitleFontSize, rowDetailFontSize, title, detail, rowColor,
                         h.IsCompleted ? new Color(0.80f, 0.94f, 0.80f, 1f) : Color.white,
-                        compact: _isNarrowPortraitLayout);
+                        out Text rowTitle, out Text rowDetail,
+                        compact: compact);
+                    _rowBindings.Add(new GazetteerRowBinding(
+                        rowTitle,
+                        rowDetail,
+                        compact: compact,
+                        isOverviewRow: false,
+                        hasPrefixTag: h.IsCompleted,
+                        rawTitle: h.TitleZh,
+                        baseDetail: detail,
+                        ambientZoneCount: 0,
+                        connectedRouteCount: 0,
+                        campDiscountPercent: 0));
                 }
             }
         }
@@ -615,11 +836,57 @@ namespace Rpg.Runtime
                 return;
             }
 
+            RpgUiLocalization.Changed -= RefreshNavigationCaptions;
             if (IsVisible)
                 Hide();
             _disposed = true;
             _visible = false;
             ClearRows();
+            if (_overviewTabButton != null)
+            {
+                _overviewTabButton.onClick.RemoveAllListeners();
+            }
+
+            if (_searchTabButton != null)
+            {
+                _searchTabButton.onClick.RemoveAllListeners();
+            }
+
+            if (_submitSearchButton != null)
+            {
+                _submitSearchButton.onClick.RemoveAllListeners();
+            }
+
+            if (_previousPageButton != null)
+            {
+                _previousPageButton.onClick.RemoveAllListeners();
+            }
+
+            if (_nextPageButton != null)
+            {
+                _nextPageButton.onClick.RemoveAllListeners();
+            }
+
+            if (_toggleScopeButton != null)
+            {
+                _toggleScopeButton.onClick.RemoveAllListeners();
+            }
+
+            if (_toggleRouteButton != null)
+            {
+                _toggleRouteButton.onClick.RemoveAllListeners();
+            }
+
+            if (_clearSearchButton != null)
+            {
+                _clearSearchButton.onClick.RemoveAllListeners();
+            }
+
+            if (_closeButton != null)
+            {
+                _closeButton.onClick.RemoveAllListeners();
+            }
+
             RpgPresentationMath.DestroySafe(_rootObject);
         }
 
@@ -882,6 +1149,8 @@ namespace Rpg.Runtime
             string detail,
             Color background,
             Color titleColor,
+            out Text titleTextOut,
+            out Text detailTextOut,
             bool compact = false)
         {
             var rowGo = new GameObject(name, typeof(RectTransform), typeof(Image));
@@ -905,7 +1174,9 @@ namespace Rpg.Runtime
                     _font, titleFontSize, TextAnchor.MiddleLeft,
                     titleColor);
                 text.supportRichText = true;
-                text.text = "<b>" + title + "</b> · " + detail;
+                text.text = FormatCompactRowText(title, detail);
+                titleTextOut = text;
+                detailTextOut = null;
             }
             else
             {
@@ -930,6 +1201,8 @@ namespace Rpg.Runtime
                     _font, detailFontSize, TextAnchor.MiddleLeft,
                     new Color(0.84f, 0.89f, 0.94f, 1f));
                 detailText.text = detail;
+                titleTextOut = titleText;
+                detailTextOut = detailText;
             }
 
             _spawnedRows.Add(rowGo);
@@ -937,6 +1210,7 @@ namespace Rpg.Runtime
 
         private void ClearRows()
         {
+            _rowBindings.Clear();
             for (int i = 0; i < _spawnedRows.Count; i++)
             {
                 GameObject row = _spawnedRows[i];
@@ -987,7 +1261,7 @@ namespace Rpg.Runtime
             placeholder = CreateText(box.transform, "KeywordPlaceholder",
                 new Vector2(0.025f, 0f), new Vector2(0.975f, 1f),
                 font, 14, TextAnchor.MiddleLeft, new Color(0.72f, 0.79f, 0.86f));
-            placeholder.text = Copy("map.gazetteer.search_placeholder");
+            placeholder.text = RpgUiLocalization.Get("map.gazetteer.search_placeholder");
             placeholder.raycastTarget = false;
             value = CreateText(box.transform, "KeywordText",
                 new Vector2(0.025f, 0f), new Vector2(0.975f, 1f),

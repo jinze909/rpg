@@ -1,0 +1,46 @@
+{
+  "rc05.west_road.stop.hill_path": {
+    "en": "Hill Path to Zhongling",
+    "zh": "往钟岭的山路"
+  },
+  "rc05.west_road.stop.salt_landing": {
+    "en": "Salt Boat Landing",
+    "zh": "山脚的盐船"
+  },
+  "rc05.west_road.hill.carrying": {
+    "en": "The salt sacks are still on your shoulders. The boat they're bound for is tied up by the planks south of the ferry.",
+    "zh": "盐包还压在你肩上。他们要交的那条船，就拴在渡口南边的栈板旁。"
+  },
+  "rc05.west_road.hill.closed": {
+    "en": "Fog lies on the trail today. You can't make out the trail marks.",
+    "zh": "山道上起了雾，今天看不清路标。"
+  },
+  "rc05.west_road.landing.title": {
+    "en": "THE SALT BOAT",
+    "zh": "山脚的盐船"
+  },
+  "rc05.west_road.landing.idle": {
+    "en": "A small boat is tied up by the planks. The boatman sits in the bow mending a net, his ledger weighed down under a stone.",
+    "zh": "一条小船拴在栈板边。船工坐在船头补网，账本压在一块石头底下。"
+  },
+  "rc05.west_road.landing.waiting": {
+    "en": "The small boat is tied up by the planks. The boatman sees the sacks on your shoulders and pulls his ledger out from under the stone.",
+    "zh": "小船拴在栈板边。船工看见你肩上的盐包，把账本从石头底下抽了出来。"
+  },
+  "rc05.west_road.choice.hand_over": {
+    "en": "Hand over the sacks",
+    "zh": "把盐包交给船工"
+  },
+  "rc05.west_road.landing.count": {
+    "en": "The boatman takes the sacks off your shoulders one by one, and for each one he strikes a line in his ledger.\nBoatman: \"The count's right.\"\nHe slips the mooring and poles off toward the east shore.",
+    "zh": "船工把盐包一袋一袋从你肩上接过去，每接一袋，就在账本上划一道。\n船工：“数对了。”\n他解开缆绳，把船撑往东岸。"
+  },
+  "rc05.west_road.landing.gone": {
+    "en": "The planks are empty but for a mooring post. The salt boat has gone to the east shore.",
+    "zh": "栈板边空着，只剩一根缆桩。盐船已经去了东岸。"
+  },
+  "rc05.west_road.choice.back_to_road": {
+    "en": "Back down to the road",
+    "zh": "下山，回到路上"
+  }
+}

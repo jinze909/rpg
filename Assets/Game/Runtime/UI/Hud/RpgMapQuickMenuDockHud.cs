@@ -235,6 +235,13 @@ namespace Rpg.Runtime
             _disposed = true;
             RpgUiLocalization.Changed -= RefreshCaptions;
             RpgInputAdapter.BindingOverridesChanged -= RefreshCaptions;
+            foreach (Button button in _buttons.Values)
+            {
+                if (button != null)
+                {
+                    button.onClick.RemoveAllListeners();
+                }
+            }
             _buttons.Clear();
             RpgPresentationMath.DestroySafe(_rootObject);
         }

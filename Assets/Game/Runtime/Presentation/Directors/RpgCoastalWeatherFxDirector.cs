@@ -203,11 +203,7 @@ namespace Rpg.Runtime
             _canvas.sortingOrder = WeatherSortingOrder;
             _canvas.overrideSorting = true;
 
-            var scaler = _canvasRoot.GetComponent<CanvasScaler>();
-            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            scaler.referenceResolution = new Vector2(1920f, 1080f);
-            scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.MatchWidthOrHeight;
-            scaler.matchWidthOrHeight = 0.5f;
+            RpgUiTheme.FitReferenceArea(_canvasRoot.GetComponent<CanvasScaler>(), new Vector2(1920f, 1080f));
 
             BuildStreaks(_canvasRoot.transform);
             BuildRipples(_canvasRoot.transform);

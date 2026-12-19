@@ -54,8 +54,12 @@ namespace Rpg.Runtime
         public Func<bool> PartnersHeard { get; set; } = () => false;
         public Func<bool> MutualTrialConsent { get; set; } = () => false;
         public Func<bool> ChengJobTermsReady { get; set; } = () => false;
+        /// <summary>Called once Cheng Wu's own decision is saved and the ST-05 view has closed.</summary>
+        public Action ST05Completed { get; set; }
 
         public Func<bool> TaoJiAtWoodshop { get; set; } = () => false;
+        /// <summary>ST-06 saved and its view closed (the scene shows how it ended).</summary>
+        public Action ST06Completed { get; set; }
     }
 
     /// <summary>
@@ -95,7 +99,8 @@ namespace Rpg.Runtime
             Func<string, int> getInt,
             Action<string, int> setInt)
         {
-            this.uiParent = uiParent ?? throw new ArgumentNullException(nameof(uiParent));
+            if (uiParent == null) throw new ArgumentNullException(nameof(uiParent));
+            this.uiParent = uiParent;
             this.context = context ?? throw new ArgumentNullException(nameof(context));
             this.getInt = getInt ?? throw new ArgumentNullException(nameof(getInt));
             this.setInt = setInt ?? throw new ArgumentNullException(nameof(setInt));
@@ -149,9 +154,9 @@ namespace Rpg.Runtime
 
             if (storyId == ReturnRegionalStoryId.ST06TaoJiHomecoming)
             {
-                return M07ExtractionFacts.TryReadReturnVoyage(
-                        getInt, out M07ReturnVoyageOutcome returnVoyage) &&
-                    returnVoyage == M07ReturnVoyageOutcome.PlayedWithTaoJiAtRudder;
+                // Tao Ji came home on either vessel (at the rudder or on the
+                // receiver vessel): the session decides, as its tests do.
+                return ST06TaoJiHomecomingSession.TryCreateFromSavedFacts(getInt, out _);
             }
 
             // White Reed is only ever a first meeting: once the Jingwan
@@ -210,13 +215,7 @@ namespace Rpg.Runtime
                     return !ST05TwoDoorsFacts.TryRead(getInt, out ST05TwoDoorsOutcome? st05) ||
                         (st05.HasValue && st05.Value.Assignment.HasValue);
                 case ReturnRegionalStoryId.ST06TaoJiHomecoming:
-                    return getInt(ST06TaoJiHomecomingFacts.ConfirmedKey) != 0 ||
-                        getInt(ST06TaoJiHomecomingFacts.ChairResolutionKey) != 0 ||
-                        getInt(ST06TaoJiHomecomingFacts.CoverUpRemediatedKey) != 0 ||
-                        getInt(ST06TaoJiHomecomingFacts.WelcomeDinnerKey) != 0 ||
-                        getInt(ST06TaoJiHomecomingFacts.TraveledFarKey) != 0 ||
-                        getInt(ST06TaoJiHomecomingFacts.LetterStatusKey) != 0 ||
-                        getInt(ST06TaoJiHomecomingFacts.MarketTicketKey) != 0;
+                    return ST06TaoJiHomecomingFacts.HasAnyPersistedFacts(getInt);
                 default:
                     return false;
             }
@@ -405,13 +404,15 @@ namespace Rpg.Runtime
                         context.PartnersHeard,
                         context.MutualTrialConsent,
                         context.ChengJobTermsReady,
-                        getInt, setInt);
+                        getInt, setInt,
+                        context.ST05Completed);
                     return Activate(storyId, host, host.TryOpen());
                 }
                 case ReturnRegionalStoryId.ST06TaoJiHomecoming:
                 {
                     var host = new ST06TaoJiHomecomingHost(
-                        uiParent, context.TaoJiAtWoodshop, getInt, setInt);
+                        uiParent, context.TaoJiAtWoodshop, getInt, setInt,
+                        context.ST06Completed);
                     return Activate(storyId, host, host.TryOpen());
                 }
                 default:

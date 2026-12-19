@@ -15,6 +15,7 @@ namespace Rpg.Runtime
         private readonly Func<bool> taoJiAtWoodshop;
         private readonly Func<string, int> getInt;
         private readonly Action<string, int> setInt;
+        private readonly Action completed;
         private ST06TaoJiHomecomingSession session;
         private ST06TaoJiHomecomingView activeView;
         private int? openedArrivalSequence;
@@ -34,13 +35,16 @@ namespace Rpg.Runtime
             Transform parent,
             Func<bool> taoJiAtWoodshop,
             Func<string, int> getInt,
-            Action<string, int> setInt)
+            Action<string, int> setInt,
+            Action completed = null)
         {
-            this.parent = parent ?? throw new ArgumentNullException(nameof(parent));
+            if (parent == null) throw new ArgumentNullException(nameof(parent));
+            this.parent = parent;
             this.taoJiAtWoodshop = taoJiAtWoodshop ??
                 throw new ArgumentNullException(nameof(taoJiAtWoodshop));
             this.getInt = getInt ?? throw new ArgumentNullException(nameof(getInt));
             this.setInt = setInt ?? throw new ArgumentNullException(nameof(setInt));
+            this.completed = completed;
         }
 
         public bool TryOpen()
@@ -90,13 +94,7 @@ namespace Rpg.Runtime
 
         private bool HasAnyPersistedFacts()
         {
-            return getInt(ST06TaoJiHomecomingFacts.ConfirmedKey) != 0 ||
-                getInt(ST06TaoJiHomecomingFacts.ChairResolutionKey) != 0 ||
-                getInt(ST06TaoJiHomecomingFacts.CoverUpRemediatedKey) != 0 ||
-                getInt(ST06TaoJiHomecomingFacts.WelcomeDinnerKey) != 0 ||
-                getInt(ST06TaoJiHomecomingFacts.TraveledFarKey) != 0 ||
-                getInt(ST06TaoJiHomecomingFacts.LetterStatusKey) != 0 ||
-                getInt(ST06TaoJiHomecomingFacts.MarketTicketKey) != 0;
+            return ST06TaoJiHomecomingFacts.HasAnyPersistedFacts(getInt);
         }
 
         private sealed class RetiredHomecoming : Exception { }
@@ -180,6 +178,8 @@ namespace Rpg.Runtime
                     activeView = null;
                     openedArrivalSequence = null;
                 }
+                // The homecoming is saved: the scene may show how it ended.
+                if (!disposed) completed?.Invoke();
             }
             catch (RetiredHomecoming)
             {

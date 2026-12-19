@@ -210,17 +210,22 @@ namespace Rpg.Runtime
             }
         }
 
-        public static string GetSlotDisplayNameZh(RpgMapSaveSlotId slotId)
+        private static string SlotNameKey(RpgMapSaveSlotId slotId)
         {
             switch (slotId)
             {
-                case RpgMapSaveSlotId.Slot1: return Zh("map.save_slot.name.slot1");
-                case RpgMapSaveSlotId.Slot2: return Zh("map.save_slot.name.slot2");
-                case RpgMapSaveSlotId.Slot3: return Zh("map.save_slot.name.slot3");
-                case RpgMapSaveSlotId.AutoSave: return Zh("map.save_slot.name.autosave");
-                default: return Zh("map.save_slot.name.invalid");
+                case RpgMapSaveSlotId.Slot1: return "map.save_slot.name.slot1";
+                case RpgMapSaveSlotId.Slot2: return "map.save_slot.name.slot2";
+                case RpgMapSaveSlotId.Slot3: return "map.save_slot.name.slot3";
+                case RpgMapSaveSlotId.AutoSave: return "map.save_slot.name.autosave";
+                default: return "map.save_slot.name.invalid";
             }
         }
+
+        public static string GetSlotDisplayNameZh(RpgMapSaveSlotId slotId) => Zh(SlotNameKey(slotId));
+
+        internal static string GetLocalizedSlotDisplayName(RpgMapSaveSlotId slotId) =>
+            RpgUiLocalization.Get(SlotNameKey(slotId));
 
         public bool TrySaveSlot(
             RpgMapSceneBootstrapper bootstrapper,

@@ -66,8 +66,8 @@ namespace Rpg.Runtime
                 phase = 3;
                 HideChoices();
                 cable.color = new Color(0.82f, 0.97f, 0.80f);
-                RpgStoryArtResolver.ApplyPixelSprite(cable, art?.ClampCableTaut);
-                RpgStoryArtResolver.ApplyPixelSprite(shenLiFigure, art?.ShenLiTurnClamp);
+                RpgStoryArtResolver.ApplyPixelSprite(cable, art != null ? art.ClampCableTaut : null);
+                RpgStoryArtResolver.ApplyPixelSprite(shenLiFigure, art != null ? art.ShenLiTurnClamp : null);
                 RpgInputAdapter.SetUiContext();
                 SetNarrationCopy(
                     choice == 2 ? "s00.clamp.result.demo"
@@ -117,7 +117,7 @@ namespace Rpg.Runtime
                 shenLiRescueLine.gameObject.SetActive(choice == 1);
                 soldierRescueHelper.gameObject.SetActive(choice == 2);
                 if (choice == 2)
-                    soldierRescueHelper.GetComponent<Image>().sprite = art?.WhitewaterRescuerReady;
+                    soldierRescueHelper.GetComponent<Image>().sprite = art != null ? art.WhitewaterRescuerReady : null;
                 SetNarrationCopy(
                     choice == 0 ? "s00.rescue.plan.self"
                     : choice == 1 ? "s00.rescue.plan.shen_li"
@@ -179,7 +179,10 @@ namespace Rpg.Runtime
             RefreshOpenChoiceLanguage();
             RefreshStageLayout(true);
             if (EventSystem.current != null)
-                EventSystem.current.SetSelectedGameObject(choices[0].gameObject);
+                EventSystem.current.SetSelectedGameObject(
+                    pager != null && pager.HasMorePages && pager.NextButton != null
+                        ? pager.NextButton.gameObject
+                        : choices[0].gameObject);
         }
 
         private void RestoreReadyChoiceFocus()

@@ -100,6 +100,7 @@ namespace Rpg.Runtime
         private float lastViewportWidth = -1f;
         private float lastViewportHeight = -1f;
         private string lastLanguage = string.Empty;
+        private bool isSubscribedToLocaleChanged;
 
         public Canvas OverlayCanvas => overlayCanvas;
         public RectTransform PanelRect => panelRect;
@@ -330,8 +331,12 @@ namespace Rpg.Runtime
 
         public void CleanupVisuals()
         {
+            UnsubscribeLocaleChanged();
             hasExplicitVitals = false;
             currentAlpha = 0f;
+            lastViewportWidth = -1f;
+            lastViewportHeight = -1f;
+            lastLanguage = string.Empty;
 
             if (overlayCanvas != null)
             {
@@ -447,6 +452,7 @@ namespace Rpg.Runtime
             SetRect(resonanceValueText.rectTransform, 26f, -41f, -10f, 12f, anchorTop: true);
 
             canvasGo.SetActive(false);
+            SubscribeLocaleChanged();
         }
 
         private void ApplyLayout(float viewportWidth, float viewportHeight)
@@ -503,6 +509,38 @@ namespace Rpg.Runtime
                 string resPrefix = isChinese ? "共鸣" : "RES";
                 resonanceValueText.text = $"{resPrefix} {currentResonance}/{maxResonance}";
             }
+        }
+
+        private void SubscribeLocaleChanged()
+        {
+            if (isSubscribedToLocaleChanged)
+            {
+                return;
+            }
+
+            RpgUiLocalization.Changed += HandleLocaleChanged;
+            isSubscribedToLocaleChanged = true;
+        }
+
+        private void UnsubscribeLocaleChanged()
+        {
+            if (!isSubscribedToLocaleChanged)
+            {
+                return;
+            }
+
+            RpgUiLocalization.Changed -= HandleLocaleChanged;
+            isSubscribedToLocaleChanged = false;
+        }
+
+        private void HandleLocaleChanged()
+        {
+            if (overlayCanvas == null)
+            {
+                return;
+            }
+
+            RefreshLocalizedLabels(force: true);
         }
 
         private void ApplyBarVisuals()

@@ -28,6 +28,9 @@ namespace Rpg.Runtime
         private bool disposed;
         private bool delivered;
         private RpgDialoguePager pager;
+        private string lastPagerPassageKey;
+        private string completedPassageKey;
+        private bool restoringFinishedPager;
 
         public M04XiaodouFarewell Encounter => encounter;
         /// <summary>Reads the farewell a page at a time.</summary>
@@ -80,8 +83,12 @@ namespace Rpg.Runtime
             // she speaks; "You say:" lines stay narration under the title.
             pager = RpgDialoguePager.AttachScene(dialogue, heading, null, () =>
             {
-                if (!disposed && !CanvasDestroyed())
+                if (!disposed && !restoringFinishedPager && !CanvasDestroyed())
+                {
+                    if (pager != null && !pager.IsReading)
+                        completedPassageKey = CurrentPassageKey();
                     Refresh();
+                }
             }, "Xiaodou", "小豆");
             nextLabel = pager.NextButton.GetComponentInChildren<Text>(true);
             // Each spoken line gets its own page, so the nameplate follows it.
@@ -109,6 +116,14 @@ namespace Rpg.Runtime
             bool portrait = aspect <= 0.60f;
             if (portraitLayout == portrait)
                 return;
+            string passageKey = CurrentPassageKey();
+            bool preserveFinishedPager = lastPagerPassageKey != null &&
+                pager != null &&
+                string.Equals(lastPagerPassageKey, passageKey, StringComparison.Ordinal) &&
+                (string.Equals(completedPassageKey, passageKey, StringComparison.Ordinal) ||
+                 !pager.IsReading);
+            if (preserveFinishedPager)
+                completedPassageKey = passageKey;
             portraitLayout = portrait;
 
             SetRect(stageIcon.rectTransform, -346f, portrait ? 66f : 53f, 112f, 112f);
@@ -138,6 +153,13 @@ namespace Rpg.Runtime
             ApplyChoiceSurface();
             pager.ReserveNextControlFooter = portrait;
             pager.Sync();
+            if (preserveFinishedPager)
+            {
+                RestoreFinishedPager();
+                if (!delivered)
+                    RpgInputAdapter.KeepDialogFocus(canvasObject.transform,
+                        ReadingFocus(advance.gameObject.activeInHierarchy ? advance : choices[0]));
+            }
         }
 
         private void ApplyChoiceSurface()
@@ -179,6 +201,15 @@ namespace Rpg.Runtime
                 Dispose();
                 return;
             }
+            string passageKey = CurrentPassageKey();
+            bool samePassage = string.Equals(lastPagerPassageKey, passageKey, StringComparison.Ordinal);
+            if (!samePassage)
+                completedPassageKey = null;
+            bool preserveFinishedPager = pager != null && samePassage &&
+                (string.Equals(completedPassageKey, passageKey, StringComparison.Ordinal) ||
+                 !pager.IsReading);
+            if (preserveFinishedPager)
+                completedPassageKey = passageKey;
             ApplyChoiceSurface();
             if (stageIcon != null)
                 RpgStoryArtResolver.ApplyPixelSprite(stageIcon, ResolveStageSprite());
@@ -188,7 +219,12 @@ namespace Rpg.Runtime
             heading.text = RpgUiLocalization.Get("m04.xiaodou_farewell.title");
             dialogue.text = M04XiaodouFarewellCopy.Describe(encounter, zh);
             if (pager != null)
+            {
                 pager.Sync();
+                lastPagerPassageKey = passageKey;
+                if (preserveFinishedPager)
+                    RestoreFinishedPager();
+            }
             string[] options = M04XiaodouFarewellCopy.Choices(encounter, zh);
             for (int i = 0; i < choices.Length; i++)
             {
@@ -205,6 +241,30 @@ namespace Rpg.Runtime
             if (!delivered)
                 RpgInputAdapter.KeepDialogFocus(canvasObject.transform,
                     ReadingFocus(advance.gameObject.activeInHierarchy ? advance : choices[0]));
+        }
+
+        private string CurrentPassageKey()
+        {
+            return ((int)encounter.Stage) + ":" +
+                (encounter.Answer.HasValue ? ((int)encounter.Answer.Value).ToString() : "-") + ":" +
+                (delivered ? "1" : "0");
+        }
+
+        private void RestoreFinishedPager()
+        {
+            if (pager == null)
+                return;
+            restoringFinishedPager = true;
+            try
+            {
+                if (pager.IsReading)
+                    pager.FinishAll();
+                pager.RevealPage();
+            }
+            finally
+            {
+                restoringFinishedPager = false;
+            }
         }
 
         // While more of the farewell waits, Submit / Pad A turns the page.

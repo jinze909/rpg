@@ -14,6 +14,13 @@ namespace Rpg.Runtime
     {
         public const string FerryStop = "white-reed.ferry";
         public const string TroupeStop = "white-reed.troupe";
+        // RC-05: the hill path up toward Zhongling (a 2x2 alcove in the
+        // plain's north row, west of the troupe's stage door) and the salt
+        // landing on the planks south of the ferry, where a boat waits.
+        public const string HillPathStop = "white-reed.hill-path";
+        public const string SaltLandingStop = "white-reed.salt-landing";
+        internal static readonly Vector2Int HillPath = new Vector2Int(11, 24);
+        internal static readonly Vector2Int SaltLanding = new Vector2Int(8, 14);
         // The touring stage on White Reed Plain, east of the ferry. Its
         // stage door is a 2x2 alcove cut into the north row of the plain.
         internal static readonly Vector2Int StageDoor = new Vector2Int(21, 24);
@@ -47,6 +54,8 @@ namespace Rpg.Runtime
         }
 
         public RpgCampaignMapHud Hud { get; }
+        /// <summary>The dusk wash and lamps, or null on a daytime place.</summary>
+        internal RpgCampaignEvening Evening { get; private set; }
         /// <summary>Interact away from a stop leaves the road (the ledger can
         /// send the player out again). A road that cannot be walked again
         /// leaves only through its Return button.</summary>
@@ -102,6 +111,9 @@ namespace Rpg.Runtime
                     if (figure.Shown != null) comings.Add((actor, figure.Shown));
                 }
                 SyncFigures();
+                if (this.place.Evening.HasValue)
+                    Evening = new RpgCampaignEvening(chunks.RootObject.transform, width, height,
+                        this.place.Evening.Value, this.place.Lamps);
                 Hud = new RpgCampaignMapHud(parent, world.transform, walker, Leave, this.place, returnCopyPrefix);
             }
             catch
@@ -205,9 +217,36 @@ namespace Rpg.Runtime
             Hud.PresentCase(investigation);
         }
 
+        /// <summary>
+        /// Shows a story card over the frozen road as a stop would (e.g. one
+        /// that Return opens); the walk resumes once the card is closed.
+        /// A panel that has just closed can hand straight on to the next one
+        /// (e.g. a case's decision to its ending) without a frame of walking.
+        /// </summary>
+        internal bool PresentCase(IRpgCampaignStopView view)
+        {
+            if ((investigation != null && !investigation.IsDisposed) || view == null || view.IsDisposed)
+                return false;
+            investigation = view;
+            Hud.PresentCase(view);
+            return true;
+        }
+
         private void Leave()
         {
             if (RpgInputAdapter.IsWorldMapContextActive) leave();
+        }
+
+        /// <summary>A figure a story places on the road, shown while
+        /// <paramref name="shown"/> holds (e.g. Tao Ji at the stage).</summary>
+        internal void AddFigure(string name, Sprite sprite, Vector2 spot, Vector2Int facing,
+            int order, Func<bool> shown)
+        {
+            if (sprite == null || chunks == null) return;
+            RpgMapActorVisualBinder actor = Cast(name, sprite, spot, facing, order);
+            figures.Add(actor);
+            if (shown != null) comings.Add((actor, shown));
+            SyncFigures();
         }
 
         // Figures that come and go with the story (e.g. Liu Ling at a stage door).
@@ -257,6 +296,8 @@ namespace Rpg.Runtime
 
         public void Dispose()
         {
+            if (Hud != null && Hud.InvestigateButton != null)
+                Hud.InvestigateButton.onClick.RemoveListener(Investigate);
             Hud?.Dispose();
             guide?.Dispose();
             liuLing?.Dispose();
@@ -267,6 +308,8 @@ namespace Rpg.Runtime
             figures.Clear();
             comings.Clear();
             decor?.Dispose();
+            Evening?.Dispose();
+            Evening = null;
             chunks?.Dispose();
             RpgUiTheme.SafeDestroyCanvas(world);
         }

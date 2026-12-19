@@ -59,6 +59,8 @@ namespace Rpg.Runtime
         private bool completed;
         private bool walkingToArchive;
         private bool? portraitLayout;
+        private string lastPagerPassageKey;
+        private bool restoringFinishedPager;
 
         /// <summary>Smallest body text size on location (best fit never goes below it).</summary>
         public const int OnLocationMinTextSize = 14;
@@ -293,7 +295,7 @@ namespace Rpg.Runtime
                 ApplyOnLocationNextControlLayout(portrait);
                 if (pager != null)
                 {
-                    pager.Sync();
+                    SyncPagerPreservingFinishedState();
                     LayoutClueColumn();
                     if (!completed && !WalkingToArchive)
                         RpgInputAdapter.KeepDialogFocus(canvasObject.transform, PreferredFocusTarget);
@@ -378,9 +380,36 @@ namespace Rpg.Runtime
             label.resizeTextMaxSize = size;
         }
 
+        private string CurrentPassageKey() =>
+            $"{inquiry.Location}:{inquiry.LastExamined}:{completed}";
+
+        private void SyncPagerPreservingFinishedState()
+        {
+            if (pager == null)
+                return;
+            string passageKey = CurrentPassageKey();
+            bool restoreFinishedPager =
+                string.Equals(lastPagerPassageKey, passageKey, StringComparison.Ordinal) &&
+                !pager.IsReading;
+            pager.Sync();
+            if (restoreFinishedPager && pager.IsReading)
+            {
+                restoringFinishedPager = true;
+                try
+                {
+                    pager.FinishAll();
+                }
+                finally
+                {
+                    restoringFinishedPager = false;
+                }
+            }
+            lastPagerPassageKey = passageKey;
+        }
+
         public void Refresh()
         {
-            if (disposed)
+            if (disposed || restoringFinishedPager)
                 return;
             if (CanvasDestroyed())
             {
@@ -438,7 +467,7 @@ namespace Rpg.Runtime
             continueButton.gameObject.SetActive(!completed && location != M02EvidenceLocation.Finished);
             if (OnLocation)
             {
-                pager?.Sync();
+                SyncPagerPreservingFinishedState();
                 LayoutClueColumn();
             }
             else if (portraitLayout == true)

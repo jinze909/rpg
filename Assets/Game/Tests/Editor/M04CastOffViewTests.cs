@@ -466,5 +466,78 @@ namespace Rpg.Tests.Editor
                 UnityEngine.Object.DestroyImmediate(root);
             }
         }
+
+        [Test]
+        public void FinishedCastOffButtonStaysVisibleAcrossLanguageAndAspectChanges()
+        {
+            var root = new GameObject("M04 cast off finished persistence");
+            var saved = new Dictionary<string, int>();
+            M04CastOffView view = null;
+            string previousLanguage = RpgUiLocalization.Language;
+            try
+            {
+                ConfirmReady(saved);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                bool failOnce = true;
+                view = new M04CastOffView(root.transform, Reader(saved),
+                    (key, value) => saved[key] = value, () =>
+                    {
+                        if (failOnce)
+                        {
+                            failOnce = false;
+                            throw new InvalidOperationException("Interrupted scene handoff");
+                        }
+                    });
+                view.LayoutForViewportAspect(16f / 9f);
+
+                // Ready-to-cast-off state stays visible after reading finishes.
+                view.Pager.FinishAll();
+                AssertFinishedCastOffVisible(view);
+                ExerciseLanguageAndAspectChanges(view);
+
+                // Sailed retry state also stays visible after reading finishes.
+                Assert.Throws<InvalidOperationException>(() => view.CastOffButton.onClick.Invoke());
+                Assert.That(saved[M04DepartureFacts.SailedKey], Is.EqualTo(1));
+                view.Pager.FinishAll();
+                AssertFinishedCastOffVisible(view);
+                ExerciseLanguageAndAspectChanges(view);
+            }
+            finally
+            {
+                view?.Dispose();
+                RpgUiLocalization.SetLanguage(previousLanguage);
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        private static void ExerciseLanguageAndAspectChanges(M04CastOffView view)
+        {
+            RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+            AssertFinishedCastOffVisible(view);
+
+            view.LayoutForViewportAspect(320f / 800f);
+            AssertFinishedCastOffVisible(view);
+
+            RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+            AssertFinishedCastOffVisible(view);
+
+            view.LayoutForViewportAspect(16f / 9f);
+            AssertFinishedCastOffVisible(view);
+        }
+
+        private static void AssertFinishedCastOffVisible(M04CastOffView view)
+        {
+            Assert.That(view.Pager.IsReading, Is.False);
+            Assert.That(view.Pager.NextButton.gameObject.activeInHierarchy, Is.False);
+            Assert.That(view.CastOffButton.gameObject.activeInHierarchy, Is.True);
+            Assert.That(view.CastOffButton.interactable, Is.True);
+            CanvasGroup group = view.CastOffButton.GetComponent<CanvasGroup>();
+            if (group != null)
+            {
+                Assert.That(group.alpha, Is.EqualTo(1f));
+                Assert.That(group.interactable, Is.True);
+                Assert.That(group.blocksRaycasts, Is.True);
+            }
+        }
     }
 }

@@ -11,11 +11,14 @@ namespace Rpg.Tests.Editor
         [Test]
         public void PlayModeE2E_DangerCartographyAndRumorHudUpgradesSyncLiveWorldAndZeroLeak()
         {
+            string previousLanguage = RpgUiLocalization.Language;
             var hostGo = new GameObject("MapDangerCartoRumorE2EHost");
             var panelRoot = new GameObject("MapDangerCartoRumorPanelRoot");
             var ctrl = hostGo.AddComponent<RpgMapPlayModeController>();
             try
             {
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+
                 // Warm up one-time UGUI/font caches across all tested tabs before steady-state leak baseline.
                 ctrl.Initialize(
                     overrideMap: RpgWorldMapId.EchoWell,
@@ -131,6 +134,7 @@ namespace Rpg.Tests.Editor
             finally
             {
                 ctrl.Shutdown();
+                RpgUiLocalization.SetLanguage(previousLanguage);
                 UnityEngine.Object.DestroyImmediate(panelRoot);
                 UnityEngine.Object.DestroyImmediate(hostGo);
             }

@@ -768,6 +768,16 @@ namespace Rpg.Tests.Editor
                 Assert.That(stage.Phase, Is.Zero,
                     "The replay skip is available before the player starts the roll call.");
 
+                CapturePhoneRollCallAnswers(stage, "en");
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                yield return null;
+                Assert.That(stage.Pager.IsReading, Is.False);
+                CapturePhoneRollCallAnswers(stage, "zh");
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                yield return null;
+                Assert.That(stage.Pager.IsReading, Is.False);
+                Assert.That(stage.Phase, Is.Zero);
+
                 skip.onClick.Invoke();
                 Assert.That(stage.ThirdBellStarted, Is.True);
                 Assert.That(entry.MemorialSquareOpen, Is.True,
@@ -2926,7 +2936,14 @@ namespace Rpg.Tests.Editor
                 Vector2 movedPopup = popup.rectTransform.anchoredPosition;
                 Assert.That(Vector2.Distance(movedPopup - oldPopup, cardDelta), Is.LessThan(0.1f),
                     "Active damage follows the HP card in the same layout call before the next animation tick.");
-                Assert.That(movedPopup.y - movedHome.y, Is.GreaterThanOrEqualTo(44f));
+                // Landscape: the hero card is as tall as the command panel and
+                // the damage rises inside it, above the name line (whose top is
+                // 27 above the centre) and below the card's top edge.
+                float heroHeight = (float)typeof(WhitewaterDefenseEncounter).GetField("heroCardHeight",
+                    BindingFlags.Instance | BindingFlags.NonPublic).GetValue(defence);
+                Assert.That(heroHeight, Is.GreaterThanOrEqualTo(100f));
+                Assert.That(movedPopup.y - movedHome.y,
+                    Is.GreaterThanOrEqualTo(30f).And.LessThanOrEqualTo(heroHeight * 0.5f));
                 Assert.That(((RectTransform)command.transform).anchoredPosition.y - oldCommand.y,
                     Is.EqualTo(30f).Within(0.1f));
                 Assert.That(popup.text, Is.EqualTo(text));
@@ -2981,8 +2998,7 @@ namespace Rpg.Tests.Editor
                 if (width == 960 && height == 540)
                     Assert.That(plate.yMax, Is.LessThanOrEqualTo(270f - 82f),
                         $"Plate {i} must stay below the far railing ({plate}).");
-                foreach (string part in new[] { "S00 bridgehead objective", "S00 enemy card 0",
-                             "S00 enemy card 1", "S00 enemy card 2", "S00 hero health", "S00 battle command bar" })
+                foreach (string part in HudPanelsOverTheWorld)
                 {
                     var rect = (RectTransform)hud.transform.Find(part);
                     if (!rect.gameObject.activeSelf)
@@ -2993,7 +3009,25 @@ namespace Rpg.Tests.Editor
                         $"Plate {i} runs under {part} in the {width}x{height} frame ({plate}, {panel}).");
                 }
             }
+            // The reserved bands never cover a figure on the bridge.
+            for (int f = 0; f < figureCount; f++)
+                foreach (string band in new[] { "S00 battle top band", "S00 battle bottom band" })
+                {
+                    var rect = (RectTransform)hud.transform.Find(band);
+                    Assert.That(rect, Is.Not.Null, band);
+                    var box = new Rect(rect.anchoredPosition - rect.sizeDelta * 0.5f, rect.sizeDelta);
+                    Assert.That(figures[f].Overlaps(box), Is.False,
+                        $"Figure {f} runs under {band} in the {width}x{height} frame ({figures[f]}, {box}).");
+                }
         }
+
+        // Everything the HUD draws edge to edge or as a card, for the
+        // checks that plates and figures stay in the open world between.
+        private static readonly string[] HudPanelsOverTheWorld =
+        {
+            "S00 bridgehead objective", "S00 enemy card 0", "S00 enemy card 1", "S00 enemy card 2",
+            "S00 hero health", "S00 battle command bar", "S00 battle top band", "S00 battle bottom band",
+        };
 
         /// <summary>
         /// The shared capture frames the 320x180 view; a portrait battle
@@ -3044,8 +3078,7 @@ namespace Rpg.Tests.Editor
                 Assert.That(figure.xMin >= frame.xMin + 8f && figure.xMax <= frame.xMax - 8f &&
                     figure.yMin >= frame.yMin && figure.yMax <= frame.yMax, Is.True,
                     $"Figure {f} leaves the {width}x{height} frame ({figure}).");
-                foreach (string part in new[] { "S00 bridgehead objective", "S00 enemy card 0",
-                             "S00 enemy card 1", "S00 enemy card 2", "S00 hero health", "S00 battle command bar" })
+                foreach (string part in HudPanelsOverTheWorld)
                 {
                     var rect = (RectTransform)hud.transform.Find(part);
                     if (!rect.gameObject.activeSelf)
@@ -3344,6 +3377,15 @@ namespace Rpg.Tests.Editor
                 RpgFrameCapture.CaptureWhitewaterAt(stage,
                     "s00-replay-corner-controls-" + language + "-" + shape.Name, shape.Width, shape.Height);
             }
+
+            stage.LayoutForAspect(0f);
+        }
+
+        private static void CapturePhoneRollCallAnswers(WhitewaterPrelude stage, string language)
+        {
+            bool chinese = language == "zh";
+            var canvas = (RectTransform)stage.transform.Find("S00 Whitewater playable canvas");
+            Assert.That(canvas, Is.Not.Null);
 
             // Read the roll call through to its answers on a phone: the
             // body, the nameplate, the hint and the three answers all at

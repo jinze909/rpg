@@ -106,7 +106,7 @@ namespace Rpg.Tests.Editor
 
                         shop.AddSaltSilver(20);
                         action.Invoke();
-                        StringAssert.Contains("整备报价已更新", panel.FeedbackText);
+                        Assert.AreEqual(RpgUiLocalization.Get("map.itinerary.panel.feedback.stock_changed_quote"), panel.FeedbackText);
                         Assert.AreEqual(520, shop.SaltSilverBalance);
                         Assert.AreEqual(receipt, panel.LastProvisioningReceipt);
                         Assert.AreEqual(520, panel.LastProvisioningPlan.AvailableSaltSilver);
@@ -120,7 +120,7 @@ namespace Rpg.Tests.Editor
                             shop.TryPurchaseSupply(first.ItemId, first.Quantity));
                         int balance = shop.SaltSilverBalance;
                         action.Invoke();
-                        StringAssert.Contains("整备报价已更新", panel.FeedbackText);
+                        Assert.AreEqual(RpgUiLocalization.Get("map.itinerary.panel.feedback.stock_changed_quote"), panel.FeedbackText);
                         Assert.AreEqual(balance, shop.SaltSilverBalance);
                         Assert.AreEqual(receipt, panel.LastProvisioningReceipt);
                         Assert.AreEqual(first.Quantity, shop.GetOwnedSupplyCount(first.ItemId));

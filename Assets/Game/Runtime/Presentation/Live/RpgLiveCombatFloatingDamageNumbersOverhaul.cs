@@ -120,7 +120,7 @@ namespace Rpg.Runtime
         {
             if (activeInstance != null && activeInstance != this)
             {
-                Destroy(gameObject);
+                RpgPresentationMath.DestroySafe(gameObject);
                 return;
             }
 
@@ -170,11 +170,7 @@ namespace Rpg.Runtime
             overlayCanvas.sortingOrder = 185;
             canvasRect = canvasGo.GetComponent<RectTransform>();
 
-            var scaler = canvasGo.GetComponent<CanvasScaler>();
-            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            scaler.referenceResolution = new Vector2(1280f, 720f);
-            scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.MatchWidthOrHeight;
-            scaler.matchWidthOrHeight = 0.5f;
+            RpgUiTheme.FitReferenceArea(canvasGo.GetComponent<CanvasScaler>(), new Vector2(1280f, 720f));
 
             Font popupFont = RpgUiLocalization.ResolveUiTextFont();
 

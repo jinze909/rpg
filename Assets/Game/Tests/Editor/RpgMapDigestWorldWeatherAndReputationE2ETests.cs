@@ -44,7 +44,8 @@ namespace Rpg.Tests.Editor
                 Assert.AreEqual(RpgMapModalKind.WorldGazetteer, ctrl.MenuRouter.ActiveModal);
                 Assert.IsTrue(ctrl.MenuRouter.GazetteerPanel.TryToggleSafestRoute());
                 Assert.IsTrue(ctrl.MenuRouter.GazetteerPanel.PreferSafestRoute);
-                Assert.IsTrue(ctrl.MenuRouter.GazetteerPanel.StatusText.Contains("路径：避险优先"));
+                Assert.IsTrue(ctrl.MenuRouter.GazetteerPanel.StatusText.Contains(
+                    RpgUiLocalization.Language == RpgUiLocalization.Chinese ? "路径：避险优先" : "Route: safest first"));
 
                 RpgMapRegionGazetteerCard mineCard = FindCard(ctrl.MenuRouter.GazetteerPanel.LastCards, RpgWorldMapId.MineCamp);
                 Assert.AreEqual(1, mineCard.RouteHopCount);

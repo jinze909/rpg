@@ -5,7 +5,7 @@ using UnityEngine.Localization.Tables;
 
 namespace Rpg.Runtime
 {
-    // Owns only EchoWell UGUI copy. ORK/Makinom texts retain their authority.
+    // Shared UGUI copy and font. ORK/Makinom texts retain their authority.
     // Translations exist solely in the saved Unity Localization StringTables.
     public static class RpgUiLocalization
     {
@@ -16,7 +16,7 @@ namespace Rpg.Runtime
         private static string language = English;
         public static string Language => language;
         public static event Action Changed;
-        internal const string CjkFontPath = "Fonts/RpgCjk";
+        private const string CjkFontPath = "Fonts/RpgCjk";
         private static Font cjkFont;
         private static Font builtinFallbackFont;
         // Keep references to authored tables instead of loading on every HUD
@@ -29,6 +29,7 @@ namespace Rpg.Runtime
         {
             language = English;
             Changed = null;
+            Font.textureRebuilt -= ConfigureUiAtlas;
             cjkFont = null;
             builtinFallbackFont = null;
             englishTable = null;
@@ -65,19 +66,45 @@ namespace Rpg.Runtime
             language = saved == Chinese ? Chinese : English;
         }
 
-        /// <summary>
-        /// One bundled static Noto Sans SC derivative for labels, numbers
-        /// and dialogue in both languages. See docs/licenses/THIRD_PARTY_NOTICES.md.
-        /// Null only if the asset is missing or lacks Latin glyphs.
-        /// </summary>
+        // The dynamic atlas belongs to the bundled UGUI face. Keep its
+        // fractional coverage and exclude only this screen-aligned texture
+        // from the high quality presets' forced anisotropic filtering.
+        private static void ConfigureUiAtlas(Font font)
+        {
+            if (font == null || font != cjkFont)
+                return;
+
+            Material material = font.material;
+            Texture atlas = material != null ? material.mainTexture : null;
+            if (atlas != null && atlas.anisoLevel != 0)
+                atlas.anisoLevel = 0;
+        }
+
+        private static Font LoadUiFont()
+        {
+            if (cjkFont != null)
+                return cjkFont;
+
+            cjkFont = Resources.Load<Font>(CjkFontPath);
+            if (cjkFont != null)
+            {
+                // Re-importing a font can invalidate the cached Unity object.
+                // Keep one handler, including when domain reload is disabled.
+                Font.textureRebuilt -= ConfigureUiAtlas;
+                Font.textureRebuilt += ConfigureUiAtlas;
+                ConfigureUiAtlas(cjkFont);
+            }
+            return cjkFont;
+        }
+
+        /// <summary>The bundled UI face, or null if missing or lacking Latin glyphs.</summary>
         public static Font UiFont
         {
             get
             {
-                if (cjkFont == null)
-                    cjkFont = Resources.Load<Font>(CjkFontPath);
-                return cjkFont != null && cjkFont.HasCharacter('A') && cjkFont.HasCharacter('g')
-                    ? cjkFont : null;
+                Font font = LoadUiFont();
+                return font != null && font.HasCharacter('A') && font.HasCharacter('g')
+                    ? font : null;
             }
         }
 
@@ -88,22 +115,18 @@ namespace Rpg.Runtime
             return font != null ? font : fallback;
         }
 
-        // M9: use one pinned, game-owned OFL typeface imported by Unity.
-        // The previous OS-font fallback advertised HasCharacter(true), yet
-        // rendered blank CJK glyphs on the actual CI GameView screenshots.
-        // English uses the same pixel face (its Latin glyphs); the built-in
-        // font passed in is only a fallback. ORK UI is not touched.
+        // The OS fallback can report HasCharacter but draw empty Chinese
+        // glyphs. Keep the Chinese path strict even in the Editor.
         public static Font PresentationFont(Font englishFont)
         {
             if (language != Chinese)
                 return UiFontOr(englishFont);
-            if (cjkFont == null)
-                cjkFont = Resources.Load<Font>(CjkFontPath);
-            if (cjkFont == null || !cjkFont.HasCharacter('中') ||
-                !cjkFont.HasCharacter('声') || !cjkFont.HasCharacter('铃'))
+            Font font = LoadUiFont();
+            if (font == null || !font.HasCharacter('中') ||
+                !font.HasCharacter('声') || !font.HasCharacter('铃'))
                 throw new InvalidOperationException(
                     "The pinned Chinese font is missing or lacks required glyphs: " + CjkFontPath);
-            return cjkFont;
+            return font;
         }
 
         // Unity's built-in LegacyRuntime face: the last-resort fallback when

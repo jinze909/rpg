@@ -86,7 +86,10 @@ namespace Rpg.Tests.Editor
                         Assert.IsTrue(banner.IsShowing);
                         Assert.AreEqual(1, banner.QueuedCount);
                         StringAssert.Contains(beacon.TitleZh, banner.CurrentHeadline);
-                        StringAssert.Contains("快速传送灯标", banner.CurrentSubtitle);
+                        string expectedBeaconPhrase = RpgUiLocalization.Language == RpgUiLocalization.Chinese
+                            ? "快速传送灯标"
+                            : "Fast-Travel Beacon";
+                        StringAssert.Contains(expectedBeaconPhrase, banner.CurrentSubtitle);
 
                         // Non-finite step fails closed without clearing the active toast.
                         banner.Step(float.NaN);

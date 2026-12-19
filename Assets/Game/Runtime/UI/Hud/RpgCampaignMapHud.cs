@@ -262,6 +262,8 @@ namespace Rpg.Runtime
         public void Dispose()
         {
             RpgUiLocalization.Changed -= Refresh;
+            if (ReturnButton != null) ReturnButton.onClick.RemoveAllListeners();
+            if (InvestigateButton != null) InvestigateButton.onClick.RemoveAllListeners();
             if (WorldCamera != null) WorldCamera.enabled = false;
             ReleaseTarget();
             if (Canvas != null) RpgUiTheme.SafeDestroyCanvas(Canvas.gameObject);

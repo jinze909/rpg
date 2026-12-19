@@ -177,13 +177,31 @@ namespace Rpg.Tests.Editor
                     var digestBefore = badge.WorldBulletinText;
                     RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                     Assert.AreEqual("High risk", badge.RiskLabelText);
-                    StringAssert.Contains("Gale: Rest at a campfire", badge.AdvisoryText);
+                    StringAssert.StartsWith("Gale: Rest at a campfire until next dawn.", badge.AdvisoryText);
+                    StringAssert.IsMatch(@"Clock: (Dawn|Day|Dusk|Night) in \d+ min\.$",
+                        badge.AdvisoryText);
                     StringAssert.StartsWith("In ", badge.AmbientForecastText);
                     Assert.AreEqual(digestBefore, badge.WorldBulletinText);
 
                     RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                     StringAssert.Contains("高危预警", badge.RiskLabelText);
                     StringAssert.Contains("下次异象", badge.AmbientForecastText);
+
+                    // Recovery is a new weather observation, not a countdown expiry.
+                    // Both setting changes act on the same already-open card.
+                    RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                    StringAssert.StartsWith("Gale: Rest at a campfire until next dawn.", badge.AdvisoryText);
+                    boot.Driver.Facade.Atmosphere.SetWeather(RpgWorldMapId.RedSaltHarbor, RpgMapWeatherKind.Clear);
+                    StringAssert.StartsWith("Gale:", badge.AdvisoryText);
+                    badge.Refresh(25f);
+                    Assert.IsFalse(badge.LastRecommendCampfireRest);
+                    StringAssert.StartsWith("Clear: Good conditions for travel.", badge.AdvisoryText);
+                    StringAssert.DoesNotContain("campfire", badge.AdvisoryText);
+                    StringAssert.DoesNotContain("Clock:", badge.AdvisoryText);
+
+                    RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                    StringAssert.Contains("行路平稳", badge.RiskLabelText);
+                    Assert.AreEqual(0, badge.HazardousRegionCount);
                 }
 
                 Assert.AreEqual(0, root.transform.childCount);

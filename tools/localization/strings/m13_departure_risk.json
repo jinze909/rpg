@@ -32,5 +32,8 @@
   "m13.departure_risk.scene.oulin.case": {"en": "He slides the last pick into its leather case.", "zh": "他把最后一根工具收进皮套里。"},
   "m13.departure_risk.scene.oulin.rescue_pending": {"en": "Oulin: \"The rescue still needs arranging. After this run, I’ll see to it.\"", "zh": "欧林：“接应的事还没办完。等这趟结束，我再去落实。”"},
   "m13.departure_risk.scene.a_yuan": {"en": "A Yuan sits on the gunwale, swinging his legs. He plucks a string once and doesn't sing.", "zh": "阿鸢坐在船舷上，晃着两条腿，拨了一下弦，没有唱。"},
-  "m13.departure_risk.scene.all_eyes": {"en": "Everyone has had their say. They're all looking at you.", "zh": "所有人都说完了，看着你。"}
+  "m13.departure_risk.scene.all_eyes": {"en": "Everyone has had their say. They're all looking at you.", "zh": "所有人都说完了，看着你。"},
+  "m13.dock_eve.heading": {"en": "THE EVE OF SAILING", "zh": "出发前夜"},
+  "m13.dock_eve.body": {"en": "The talk at the bell tower is over. Before the run into Huilan Pass, you call everyone willing to come down to the boatyard, so each of them can say to your face what they'll take on and where they draw the line.", "zh": "钟楼那边的话谈完了。进回澜关之前，你把愿意同行的人叫到船坞，让每个人当面说清楚自己负责哪一部分，底线在哪里。"},
+  "m13.dock_eve.gather": {"en": "Call everyone to the boatyard", "zh": "把大家叫到船坞"}
 }

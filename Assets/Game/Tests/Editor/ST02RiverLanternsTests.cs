@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using GamingIsLove.Makinom;
 using NUnit.Framework;
 using Rpg.Runtime;
+using UnityEngine;
 
 namespace Rpg.Tests.Editor
 {
@@ -191,6 +192,83 @@ namespace Rpg.Tests.Editor
             Assert.That(ST02RiverLanternsFacts.TryResetForNewGame(null), Is.False);
             if (!Maki.Initialized || Maki.Game?.Variables == null)
                 Assert.That(ST02RiverLanternsFacts.TryRead(out _), Is.False);
+        }
+
+        [Test]
+        public void FinishedChoiceControlsStayVisibleAcrossLanguageAndAspectChanges()
+        {
+            string priorLanguage = RpgUiLocalization.Language;
+            var root = new GameObject("ST02 river lanterns view test root");
+            ST02RiverLanternsView view = null;
+            try
+            {
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                var session = new ST02RiverLanternsSession();
+                view = new ST02RiverLanternsView(root.transform, session, _ => { });
+                Assert.That(view.Pager, Is.Not.Null);
+
+                view.Pager.FinishAll();
+                AssertControlVisible(view.InspectXieZhiBoatButton);
+                AssertControlVisible(view.InspectWenShengBoatButton);
+
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                view.LayoutForViewportAspect(320f / 800f);
+                Assert.That(view.Pager.IsReading, Is.False);
+                AssertControlVisible(view.InspectXieZhiBoatButton);
+                AssertControlVisible(view.InspectWenShengBoatButton);
+
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                view.LayoutForViewportAspect(16f / 9f);
+                Assert.That(view.Pager.IsReading, Is.False);
+                AssertControlVisible(view.InspectXieZhiBoatButton);
+                AssertControlVisible(view.InspectWenShengBoatButton);
+
+                // Inspecting a boat changes the passage key and resets paging to page 1.
+                view.InspectXieZhiBoatButton.onClick.Invoke();
+                Assert.That(view.Pager.PageIndex, Is.Zero);
+                view.Pager.FinishAll();
+                view.InspectWenShengBoatButton.onClick.Invoke();
+                Assert.That(session.Stage, Is.EqualTo(ST02Stage.DockTrialAndFeedback));
+                Assert.That(view.Pager.PageIndex, Is.Zero);
+                view.Pager.FinishAll();
+
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                view.LayoutForViewportAspect(320f / 800f);
+                Assert.That(view.Pager.IsReading, Is.False);
+                AssertControlVisible(view.RelayOriginalWordsButton);
+                AssertControlVisible(view.GatherDockFeedbackButton);
+
+                // Advance to TrialDisclosureChoice and confirm choices stay visible across reflow.
+                view.GatherDockFeedbackButton.onClick.Invoke();
+                Assert.That(session.Stage, Is.EqualTo(ST02Stage.TrialDisclosureChoice));
+                Assert.That(view.Pager.PageIndex, Is.Zero);
+                view.Pager.FinishAll();
+
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                view.LayoutForViewportAspect(16f / 9f);
+                Assert.That(view.Pager.IsReading, Is.False);
+                AssertControlVisible(view.PublishToBothButton);
+                AssertControlVisible(view.ReturnPrivatelyButton);
+            }
+            finally
+            {
+                view?.Dispose();
+                UnityEngine.Object.DestroyImmediate(root);
+                RpgUiLocalization.SetLanguage(priorLanguage);
+            }
+        }
+
+        private static void AssertControlVisible(UnityEngine.UI.Button button)
+        {
+            Assert.That(button.gameObject.activeSelf, Is.True);
+            Assert.That(button.IsInteractable(), Is.True);
+            var group = button.GetComponent<CanvasGroup>();
+            if (group != null)
+            {
+                Assert.That(group.alpha, Is.EqualTo(1f));
+                Assert.That(group.interactable, Is.True);
+                Assert.That(group.blocksRaycasts, Is.True);
+            }
         }
     }
 }

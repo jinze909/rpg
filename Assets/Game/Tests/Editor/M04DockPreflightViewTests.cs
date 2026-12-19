@@ -297,5 +297,76 @@ namespace Rpg.Tests.Editor
                 UnityEngine.Object.DestroyImmediate(root);
             }
         }
+
+        [Test]
+        public void FinishedAdvanceButtonStaysVisibleAcrossLanguageAndAspectChanges()
+        {
+            var root = new GameObject("M04 dock preflight finished persistence");
+            M04DockPreflightView view = null;
+            string previousLanguage = RpgUiLocalization.Language;
+            try
+            {
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                view = new M04DockPreflightView(root.transform,
+                    M03VoyageChoice.QiQueMerchant, () => { });
+                view.LayoutForViewportAspect(16f / 9f);
+
+                // Stage 1: DawnSupply
+                Assert.That(view.Stage, Is.EqualTo(M04DockPreflightStage.DawnSupply));
+                view.Pager.FinishAll();
+                AssertFinishedAdvanceVisible(view);
+                ExerciseLanguageAndAspectChanges(view);
+
+                // Stage 2: VerifyVoyageRoute
+                view.AdvanceButton.onClick.Invoke();
+                Assert.That(view.Stage, Is.EqualTo(M04DockPreflightStage.VerifyVoyageRoute));
+                view.Pager.FinishAll();
+                AssertFinishedAdvanceVisible(view);
+                ExerciseLanguageAndAspectChanges(view);
+
+                // Stage 3: VerifyPhysicalReadiness
+                view.AdvanceButton.onClick.Invoke();
+                Assert.That(view.Stage, Is.EqualTo(M04DockPreflightStage.VerifyPhysicalReadiness));
+                view.Pager.FinishAll();
+                AssertFinishedAdvanceVisible(view);
+                ExerciseLanguageAndAspectChanges(view);
+            }
+            finally
+            {
+                view?.Dispose();
+                RpgUiLocalization.SetLanguage(previousLanguage);
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        private static void ExerciseLanguageAndAspectChanges(M04DockPreflightView view)
+        {
+            RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+            AssertFinishedAdvanceVisible(view);
+
+            view.LayoutForViewportAspect(320f / 800f);
+            AssertFinishedAdvanceVisible(view);
+
+            RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+            AssertFinishedAdvanceVisible(view);
+
+            view.LayoutForViewportAspect(16f / 9f);
+            AssertFinishedAdvanceVisible(view);
+        }
+
+        private static void AssertFinishedAdvanceVisible(M04DockPreflightView view)
+        {
+            Assert.That(view.Pager.IsReading, Is.False);
+            Assert.That(view.Pager.NextButton.gameObject.activeInHierarchy, Is.False);
+            Assert.That(view.AdvanceButton.gameObject.activeInHierarchy, Is.True);
+            Assert.That(view.AdvanceButton.interactable, Is.True);
+            CanvasGroup group = view.AdvanceButton.GetComponent<CanvasGroup>();
+            if (group != null)
+            {
+                Assert.That(group.alpha, Is.EqualTo(1f));
+                Assert.That(group.interactable, Is.True);
+                Assert.That(group.blocksRaycasts, Is.True);
+            }
+        }
     }
 }

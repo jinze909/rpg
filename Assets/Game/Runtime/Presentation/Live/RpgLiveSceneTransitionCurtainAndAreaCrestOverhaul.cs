@@ -70,7 +70,7 @@ namespace Rpg.Runtime
         {
             if (activeInstance != null && activeInstance != this)
             {
-                Destroy(gameObject);
+                RpgPresentationMath.DestroySafe(gameObject);
                 return;
             }
 
@@ -122,10 +122,7 @@ namespace Rpg.Runtime
             overlayCanvas.sortingOrder = 190;
 
             var scaler = canvasGo.GetComponent<CanvasScaler>();
-            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            scaler.referenceResolution = new Vector2(1280f, 720f);
-            scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.MatchWidthOrHeight;
-            scaler.matchWidthOrHeight = 0.5f;
+            RpgUiTheme.FitReferenceArea(scaler, new Vector2(1280f, 720f));
 
             // Full-screen stepped pixel-fade curtain (disabled when alpha == 0).
             var curtainGo = new GameObject("SteppedPixelCurtain", typeof(RectTransform), typeof(Image));

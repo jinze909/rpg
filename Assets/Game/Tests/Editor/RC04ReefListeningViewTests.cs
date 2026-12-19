@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using NUnit.Framework;
 using Rpg.Runtime;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace Rpg.Tests.Editor
 {
@@ -154,6 +155,78 @@ namespace Rpg.Tests.Editor
             {
                 view?.Dispose();
                 UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
+        public void FinishedReefListeningControlsStayVisibleAcrossLanguageAndAspectChanges()
+        {
+            var root = new GameObject("RC04 listening choice persistence");
+            var session = new RC04DingYueReefSession();
+            string prevLang = RpgUiLocalization.Language;
+            RC04ReefListeningView view = null;
+            try
+            {
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                view = new RC04ReefListeningView(root.transform, session, _ => true);
+                Assert.That(view.Pager, Is.Not.Null);
+
+                // Round 1: slow/fast echo controls persist across locale & aspect changes.
+                view.Pager.FinishAll();
+                AssertControlVisible(view.SlowEchoButton);
+                AssertControlVisible(view.FastEchoButton);
+
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                view.LayoutForViewportAspect(320f / 800f);
+                Assert.That(view.Pager.IsReading, Is.False);
+                AssertControlVisible(view.SlowEchoButton);
+                AssertControlVisible(view.FastEchoButton);
+
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                view.LayoutForViewportAspect(16f / 9f);
+                Assert.That(view.Pager.IsReading, Is.False);
+                AssertControlVisible(view.SlowEchoButton);
+                AssertControlVisible(view.FastEchoButton);
+
+                // Advancing through the 3 rounds resets paging per round and unlocks ApproachButton.
+                for (int round = 0; round < 3; round++)
+                {
+                    view.SlowEchoButton.onClick.Invoke();
+                    Assert.That(view.Pager.PageIndex, Is.Zero);
+                    view.Pager.FinishAll();
+                }
+
+                Assert.That(session.TidalWindowLocated, Is.True);
+                AssertControlVisible(view.ApproachButton);
+
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                view.LayoutForViewportAspect(320f / 800f);
+                Assert.That(view.Pager.IsReading, Is.False);
+                AssertControlVisible(view.ApproachButton);
+
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                view.LayoutForViewportAspect(16f / 9f);
+                Assert.That(view.Pager.IsReading, Is.False);
+                AssertControlVisible(view.ApproachButton);
+            }
+            finally
+            {
+                view?.Dispose();
+                RpgUiLocalization.SetLanguage(prevLang);
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        private static void AssertControlVisible(Button button)
+        {
+            Assert.That(button.gameObject.activeSelf, Is.True);
+            Assert.That(button.IsInteractable(), Is.True);
+            var group = button.GetComponent<CanvasGroup>();
+            if (group != null)
+            {
+                Assert.That(group.alpha, Is.EqualTo(1f));
+                Assert.That(group.interactable, Is.True);
+                Assert.That(group.blocksRaycasts, Is.True);
             }
         }
     }

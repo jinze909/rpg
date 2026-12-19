@@ -128,5 +128,31 @@ namespace Rpg.Tests.Editor
             Assert.IsTrue(director.IsDisposed);
             Assert.IsFalse(director.IsActive);
         }
+
+        [Test]
+        public void PixelAmbientOverlaysUseExpandFitReferenceArea()
+        {
+            using (var bell = new RpgBellResonanceRippleDirector())
+            using (var petals = new RpgCoastalSeaBreezePetalsDirector())
+            using (var firefly = new RpgFireflyAndMistWispDirector())
+            using (var starlight = new RpgStarlightAndMoonHaloDirector())
+            {
+                CanvasScaler[] scalers =
+                {
+                    bell.OverlayCanvas.GetComponent<CanvasScaler>(),
+                    petals.OverlayCanvas.GetComponent<CanvasScaler>(),
+                    firefly.OverlayCanvas.GetComponent<CanvasScaler>(),
+                    starlight.OverlayCanvas.GetComponent<CanvasScaler>()
+                };
+
+                for (int i = 0; i < scalers.Length; i++)
+                {
+                    Assert.That(scalers[i], Is.Not.Null);
+                    Assert.That(scalers[i].uiScaleMode, Is.EqualTo(CanvasScaler.ScaleMode.ScaleWithScreenSize));
+                    Assert.That(scalers[i].screenMatchMode, Is.EqualTo(CanvasScaler.ScreenMatchMode.Expand));
+                    Assert.That(scalers[i].referenceResolution, Is.EqualTo(new Vector2(320f, 180f)));
+                }
+            }
+        }
     }
 }

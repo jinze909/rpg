@@ -142,6 +142,11 @@ namespace Rpg.Runtime
         private readonly StatusCard[] enemyCards = new StatusCard[EnemyCount];
         private RectTransform objectivePanel;
         private RectTransform commandPanel;
+        // Opaque bands at the top and bottom edges: the title and spearman
+        // cards sit on the top band, the hero card and commands on the bottom
+        // one, and the world camera keeps the whole bridge deck between them.
+        private RectTransform topBand;
+        private RectTransform bottomBand;
         private List<Combatant> originalBattleMembers;
         private (int Current, int Maximum) originalHeroHealth;
         private (int Current, int Maximum) originalEnemyHealth;
@@ -1202,7 +1207,10 @@ namespace Rpg.Runtime
             scaler.referenceResolution = new Vector2(960f, 540f);
             RpgUiTheme.FitReferenceArea(scaler);
             hud.gameObject.AddComponent<GraphicRaycaster>();
-            // First children: the overhead plates draw under every panel.
+            // The reserved bands draw first, under everything else.
+            topBand = CreateReservedBand("S00 battle top band", true);
+            bottomBand = CreateReservedBand("S00 battle bottom band", false);
+            // Then the overhead plates, under every panel.
             intentMarkers = new WhitewaterDefenseIntentMarkers(hud.transform, EnemyCount, SelectTarget);
 
             art = RpgPixelArtManifest.LoadDefault();
@@ -1405,6 +1413,9 @@ namespace Rpg.Runtime
         private const float CommandHelpWidth = 168f;
         private const float CommandButtonWidth = 184f;
         private const float HeroCardHeight = 58f;
+        // A card at least this tall draws the hero larger (TallHeroCard).
+        private const float TallHeroCardHeight = 100f;
+        private float heroCardHeight = HeroCardHeight;
 
         /// <summary>
         /// How many canvas units one HUD design unit takes on a screen of this
@@ -1541,11 +1552,21 @@ namespace Rpg.Runtime
             float cardWidth = Mathf.Min(250f, portrait ? 2f * halfWidth - 2f * margin : halfWidth - margin * 1.5f);
             float heroX = portrait ? 0f : -halfWidth + margin + cardWidth * 0.5f;
             float heroY = -halfHeight + margin + HeroCardHeight * 0.5f;
+            float heroHeight = HeroCardHeight;
             if (portrait)
                 heroY = list.y + panelHeight * 0.5f + EnemyCardGap + HeroCardHeight * 0.5f;
             else if (compact && heroX + cardWidth * 0.5f > panelRight - panelWidth - 8f)
                 heroY = list.y + panelHeight * 0.5f + 44f + 29f;
-            LayoutStatusCard(heroCard, new Vector2(heroX, heroY), cardWidth);
+            else
+            {
+                // Side by side with the command panel on landscape: the card
+                // fills the band to the panel's height instead of leaving an
+                // empty patch above a short card.
+                heroHeight = panelHeight;
+                heroY = list.y;
+            }
+            heroCardHeight = heroHeight;
+            LayoutStatusCard(heroCard, new Vector2(heroX, heroY), cardWidth, heroHeight);
 
             // The three spearman cards: one row. On landscape it sits in the
             // top band right of the title plate (the 50 px cards end 56 px
@@ -1571,6 +1592,16 @@ namespace Rpg.Runtime
             }
 
             ApplyUiScale();
+            // The bands run edge to edge. The top one ends at the title
+            // plate's lower edge (above the far railing); the bottom one starts
+            // at the highest part below the deck: the command panel or hero
+            // card on landscape, the spearman row on a portrait screen.
+            float topBandEdge = plate.y - PlateHeight * 0.5f;
+            float bottomBandEdge = portrait
+                ? heroY + HeroCardHeight * 0.5f + EnemyCardGap + EnemyCardHeight
+                : Mathf.Max(list.y + panelHeight * 0.5f, heroY + heroHeight * 0.5f);
+            LayoutReservedBand(topBand, topBandEdge * uiScale, halfHeight * uiScale, halfWidth * uiScale);
+            LayoutReservedBand(bottomBand, -halfHeight * uiScale, bottomBandEdge * uiScale, halfWidth * uiScale);
             float now = Time.unscaledTime;
             foreach (DamagePopup popup in popups)
                 PositionDamagePopup(popup, now);
@@ -1608,6 +1639,46 @@ namespace Rpg.Runtime
                 card.Home *= k;
                 Scale((RectTransform)card.Root.transform);
             }
+        }
+
+        private const float BandEdgeThickness = 2f;
+        private static readonly Color BandFill = new Color(0.035f, 0.045f, 0.06f, 1f);
+        private static readonly Color BandEdge = new Color(0.55f, 0.45f, 0.29f, 1f);
+
+        // An opaque strip with a thin brass line on the edge that faces the
+        // world. Not a "panel" by name, so the live skin leaves it plain.
+        private RectTransform CreateReservedBand(string objectName, bool top)
+        {
+            var band = new GameObject(objectName, typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+            band.transform.SetParent(hud.transform, false);
+            var rect = (RectTransform)band.transform;
+            rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(0.5f, 0.5f);
+            var image = band.GetComponent<Image>();
+            image.color = BandFill;
+            image.raycastTarget = false;
+            var edge = new GameObject(objectName + " edge", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+            edge.transform.SetParent(band.transform, false);
+            var edgeRect = (RectTransform)edge.transform;
+            edgeRect.anchorMin = new Vector2(0f, top ? 0f : 1f);
+            edgeRect.anchorMax = new Vector2(1f, top ? 0f : 1f);
+            edgeRect.pivot = new Vector2(0.5f, top ? 0f : 1f);
+            edgeRect.anchoredPosition = Vector2.zero;
+            edgeRect.sizeDelta = new Vector2(0f, BandEdgeThickness);
+            var edgeImage = edge.GetComponent<Image>();
+            edgeImage.color = BandEdge;
+            edgeImage.raycastTarget = false;
+            return rect;
+        }
+
+        // Places a band between two canvas heights, across the whole canvas.
+        private static void LayoutReservedBand(RectTransform band, float bottom, float top, float halfWidth)
+        {
+            if (band == null)
+                return;
+            float height = Mathf.Max(0f, top - bottom);
+            band.anchoredPosition = new Vector2(0f, bottom + height * 0.5f);
+            band.sizeDelta = new Vector2(2f * halfWidth, height);
+            band.localScale = Vector3.one;
         }
 
         private static void PositionButton(Button button, Vector2 position, float width, float height)
@@ -1901,7 +1972,8 @@ namespace Rpg.Runtime
             fill.GetComponent<Image>().raycastTarget = false;
         }
 
-        private static void LayoutStatusCard(StatusCard card, Vector2 position, float width)
+        private static void LayoutStatusCard(StatusCard card, Vector2 position, float width,
+            float height = HeroCardHeight)
         {
             if (card == null)
                 return;
@@ -1909,14 +1981,26 @@ namespace Rpg.Runtime
             card.Home = position;
             card.Width = width;
             rect.anchoredPosition = position;
-            rect.sizeDelta = new Vector2(width, 58f);
-            float textLeft = card.Portrait.enabled ? 44f : 10f;
+            rect.sizeDelta = new Vector2(width, height);
+            // A tall card (landscape, beside the command panel) shows the
+            // hero at twice the size, with larger HP text and a thicker bar,
+            // all centred on the card's middle.
+            bool tall = height >= TallHeroCardHeight;
+            float portraitScale = tall ? 2f : 1f;
+            float textLeft = card.Portrait.enabled ? (tall ? 84f : 44f) : 10f;
             float textWidth = width - textLeft - 10f;
-            card.Portrait.rectTransform.anchoredPosition = new Vector2(-width * 0.5f + 24f, 0f);
-            card.Label.rectTransform.sizeDelta = new Vector2(textWidth, 22f);
-            card.Label.rectTransform.anchoredPosition = new Vector2(-width * 0.5f + textLeft + textWidth * 0.5f, 11f);
-            card.Track.sizeDelta = new Vector2(textWidth, 10f);
-            card.Track.anchoredPosition = new Vector2(-width * 0.5f + textLeft + textWidth * 0.5f, -12f);
+            float barHeight = tall ? 12f : 8f;
+            card.Portrait.rectTransform.sizeDelta = new Vector2(28f, 42f) * portraitScale;
+            card.Portrait.rectTransform.anchoredPosition = new Vector2(-width * 0.5f + (tall ? 42f : 24f), 0f);
+            card.Label.fontSize = tall ? 18 : 15;
+            card.Label.rectTransform.sizeDelta = new Vector2(textWidth, tall ? 26f : 22f);
+            card.Label.rectTransform.anchoredPosition = new Vector2(-width * 0.5f + textLeft + textWidth * 0.5f,
+                tall ? 14f : 11f);
+            card.Track.sizeDelta = new Vector2(textWidth, barHeight + 2f);
+            card.Track.anchoredPosition = new Vector2(-width * 0.5f + textLeft + textWidth * 0.5f,
+                tall ? -14f : -12f);
+            card.Fill.sizeDelta = new Vector2(card.Fill.sizeDelta.x, barHeight);
+            card.Lag.sizeDelta = new Vector2(card.Lag.sizeDelta.x, barHeight);
             ReflowBar(card);
         }
 
@@ -2141,12 +2225,16 @@ namespace Rpg.Runtime
                 return;
             }
             float k = card.Root != null ? card.Root.transform.localScale.x : 1f;
-            // The hero's number rises above the hero card. On a portrait
+            // The hero's number rises above a short hero card. On a portrait
             // screen the spearman row stands right on top of that card, so
             // the number starts above the row instead, over the water.
             Vector2 heroOffset = portraitLayout
                 ? new Vector2(0f, HeroCardHeight * 0.5f + EnemyCardGap + EnemyCardHeight + EnemyCardGap + 12f)
-                : new Vector2(0f, 44f);
+                : heroCardHeight >= TallHeroCardHeight
+                    // Inside the tall card, above its name line: above the
+                    // card would be over the bridge deck.
+                    ? new Vector2(0f, heroCardHeight * 0.5f - 40f)
+                    : new Vector2(0f, 44f);
             popup.Label.rectTransform.localScale = new Vector3(k, k, 1f);
             popup.Label.rectTransform.anchoredPosition = card.Home + k * heroOffset + new Vector2(0f, k * 30f * rise);
         }

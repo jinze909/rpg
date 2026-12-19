@@ -22,6 +22,7 @@ namespace Rpg.Runtime
         private readonly Func<bool> chengJobTermsReady;
         private readonly Func<string, int> getInt;
         private readonly Action<string, int> setInt;
+        private readonly Action completed;
         private ST05TwoDoorsSession session;
         private ST05TwoDoorsView activeView;
         private bool disposed;
@@ -45,9 +46,12 @@ namespace Rpg.Runtime
             Func<bool> mutualTrialConsent,
             Func<bool> chengJobTermsReady,
             Func<string, int> getInt,
-            Action<string, int> setInt)
+            Action<string, int> setInt,
+            Action completed = null)
         {
-            this.parent = parent ?? throw new ArgumentNullException(nameof(parent));
+            this.completed = completed;
+            if (parent == null) throw new ArgumentNullException(nameof(parent));
+            this.parent = parent;
             this.atJingwanCourtyard = atJingwanCourtyard ??
                 throw new ArgumentNullException(nameof(atJingwanCourtyard));
             this.returnHaulageFeePaid = returnHaulageFeePaid ??
@@ -157,6 +161,9 @@ namespace Rpg.Runtime
 
             view.Dispose();
             activeView = null;
+            // The scene that opened the story shows how it ended (the view
+            // closes on the decision itself).
+            if (!disposed) completed?.Invoke();
         }
 
         private sealed class AbandonedSubmission : Exception { }

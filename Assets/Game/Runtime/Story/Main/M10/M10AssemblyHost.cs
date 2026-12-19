@@ -55,7 +55,8 @@ namespace Rpg.Runtime
             Action<string, int> setInt,
             Func<bool> atLinchaoFerry = null)
         {
-            this.parent = parent ?? throw new ArgumentNullException(nameof(parent));
+            if (parent == null) throw new ArgumentNullException(nameof(parent));
+            this.parent = parent;
             this.atJingwanAssembly = atJingwanAssembly ??
                 throw new ArgumentNullException(nameof(atJingwanAssembly));
             this.atLinchaoFerry = atLinchaoFerry ?? (() => false);
@@ -141,7 +142,9 @@ namespace Rpg.Runtime
                 carriesM02BattleReport,
                 () => M10AssemblyFacts.EvaluateRC02LeveragePenalty(getInt),
                 () => M10AssemblyFacts.EvaluateRC05SupplyNeed(getInt),
-                HandleCommitRequested);
+                HandleCommitRequested,
+                // The hall opens at the quay only after Yi Lei's bench matched the names.
+                matchedAtBench: threeRecordsMatched);
             return true;
         }
 

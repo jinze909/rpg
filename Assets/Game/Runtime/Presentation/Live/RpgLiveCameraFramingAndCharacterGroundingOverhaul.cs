@@ -76,6 +76,12 @@ namespace Rpg.Runtime
             ResetDesktopTopology();
         }
 
+        private void OnDestroy()
+        {
+            if (instance == this)
+                instance = null;
+        }
+
         private void HandleSceneLoaded(Scene scene, LoadSceneMode mode)
         {
             ResetDesktopTopology();
@@ -136,7 +142,7 @@ namespace Rpg.Runtime
                 return;
 
             EventSystem events = EventSystem.current;
-            GameObject selected = events?.currentSelectedGameObject;
+            GameObject selected = events != null ? events.currentSelectedGameObject : null;
             bool editingText = selected != null && selected.TryGetComponent<InputField>(out var field) &&
                                field.isActiveAndEnabled && field.IsInteractable() && field.isFocused;
             Mouse mouse = Mouse.current;

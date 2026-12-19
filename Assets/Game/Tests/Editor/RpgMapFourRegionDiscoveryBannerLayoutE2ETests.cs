@@ -16,9 +16,11 @@ namespace Rpg.Tests.Editor
         {
             yield return new EnterPlayMode(expectDomainReload: true);
             yield return null;
+            string previousLanguage = RpgUiLocalization.Language;
             var root = new GameObject("Discovery banner visual evidence root");
             try
             {
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                 var specs = RpgExpandedWorldScale.AllSpecs;
                 Assert.AreEqual(4, specs.Count);
                 using (var banner = new RpgMapDiscoveryBannerHud(root.transform))
@@ -68,6 +70,7 @@ namespace Rpg.Tests.Editor
             }
             finally
             {
+                RpgUiLocalization.SetLanguage(previousLanguage);
                 if (root != null)
                     UnityEngine.Object.Destroy(root);
             }

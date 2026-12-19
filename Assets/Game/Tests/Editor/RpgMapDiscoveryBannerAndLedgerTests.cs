@@ -96,7 +96,10 @@ namespace Rpg.Tests.Editor
                 Assert.That(banner.IsShowing, Is.True);
                 Assert.That(banner.QueuedCount, Is.EqualTo(1));
                 Assert.That(banner.CurrentHeadline, Does.Contain("下井主入口"));
-                Assert.That(banner.CurrentSubtitle, Does.Contain("快速传送灯标"));
+                string expectedBeaconPhrase = RpgUiLocalization.Language == RpgUiLocalization.Chinese
+                    ? "快速传送灯标"
+                    : "Fast-Travel Beacon";
+                Assert.That(banner.CurrentSubtitle, Does.Contain(expectedBeaconPhrase));
 
                 banner.Step(float.NaN);
                 Assert.That(banner.IsShowing, Is.True);
