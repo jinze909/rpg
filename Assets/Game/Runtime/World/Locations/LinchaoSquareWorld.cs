@@ -27,6 +27,10 @@ namespace Rpg.Runtime
     /// strings and the windows of the houses are lit with real point lights,
     /// and the festival crowd thins out and then goes home. Day, the
     /// default, builds exactly the sunlit town M00 and M01 use.
+    ///
+    /// Weeks later (M08) the festival is over (SetFestivalOver): only the
+    /// stall-keepers and a few passers-by are about, so the plaza reads as
+    /// an ordinary working day. The default keeps the festival.
     /// </summary>
     [DefaultExecutionOrder(-100)]
     public sealed class LinchaoSquareWorld : RpgStageWorld
@@ -82,6 +86,7 @@ namespace Rpg.Runtime
             public SpriteRenderer Renderer;
             public float Phase;
             public bool Facing;
+            public bool Vendor;
         }
 
         private sealed class Resident
@@ -115,6 +120,7 @@ namespace Rpg.Runtime
         private const int DecorativeWindowLightsPerFrame = 6;
         private readonly Queue<RpgStageCellData> pendingWindowLights = new Queue<RpgStageCellData>();
         private LinchaoTimeOfDay timeOfDay = LinchaoTimeOfDay.Day;
+        private bool festivalOver;
         private bool townLightsBuilt;
 
         protected override string ObjectPrefix => "Linchao";
@@ -145,6 +151,53 @@ namespace Rpg.Runtime
             }
         }
         protected override bool FillPortraitWorldCamera => true;
+
+        /// <summary>False (the default) on the memorial-day festival; true on an ordinary day.</summary>
+        public bool FestivalOver => festivalOver;
+
+        /// <summary>Townspeople out by day once the festival is over: the stall-keepers and a few passers-by.</summary>
+        public int OrdinaryDayTownspersonCount
+        {
+            get
+            {
+                int count = 0;
+                for (int i = 0; i < crowd.Count; i++)
+                    if (IsOut(i, crowd[i].Vendor, LinchaoTimeOfDay.Day, true))
+                        count++;
+                return count;
+            }
+        }
+
+        /// <summary>
+        /// Whether the townsperson at this place in the crowd is out: all by
+        /// day, every other one at dusk, none at night. Once the festival is
+        /// over only the vendors and every fourth festival-goer are about at
+        /// all, so the same light gives a thinner, everyday town.
+        /// </summary>
+        internal static bool IsOut(int position, bool vendor, LinchaoTimeOfDay time, bool festivalOver)
+        {
+            bool byLight = time == LinchaoTimeOfDay.Day || (time == LinchaoTimeOfDay.Dusk && position % 2 == 0);
+            return byLight && (!festivalOver || vendor || position % 4 == 0);
+        }
+
+        /// <summary>
+        /// End (or restore) the festival: on an ordinary day the festival-goers
+        /// stay home. Changes nothing else; the light stays as it is.
+        /// </summary>
+        public void SetFestivalOver(bool value)
+        {
+            if (IsDisposed)
+                return;
+            festivalOver = value;
+            RefreshCrowd();
+        }
+
+        private void RefreshCrowd()
+        {
+            for (int i = 0; i < crowd.Count; i++)
+                if (crowd[i].Renderer != null)
+                    crowd[i].Renderer.enabled = IsOut(i, crowd[i].Vendor, timeOfDay, festivalOver);
+        }
 
         public LinchaoTimeOfDay TimeOfDay => timeOfDay;
         /// <summary>Lit lantern lights (poles and strings) at this time of day.</summary>
@@ -209,10 +262,7 @@ namespace Rpg.Runtime
                     light.Light.intensity = BaseIntensity(light);
                     RefreshLight(light.Light);
                 }
-                for (int i = 0; i < crowd.Count; i++)
-                    if (crowd[i].Renderer != null)
-                        crowd[i].Renderer.enabled = value == LinchaoTimeOfDay.Day ||
-                            (value == LinchaoTimeOfDay.Dusk && i % 2 == 0);
+                RefreshCrowd();
             }
         }
 
@@ -677,13 +727,13 @@ namespace Rpg.Runtime
                 new Color(0.88f, 0.92f, 1f), new Color(1f, 0.93f, 0.84f),
             };
             for (int i = 0; i < people.Length; i++)
-                AddTownsperson("crowd_" + (i + 1), people[i], tints[i], i);
-            AddTownsperson("vendor_1", art.MiningFamilySaltVendor, Color.white, 20);
-            AddTownsperson("vendor_2", art.OuterHarborFisher, new Color(0.9f, 0.95f, 1f), 21);
-            AddTownsperson("vendor_3", art.HarborRepairer, new Color(1f, 0.9f, 0.8f), 22);
+                AddTownsperson("crowd_" + (i + 1), people[i], tints[i], i, false);
+            AddTownsperson("vendor_1", art.MiningFamilySaltVendor, Color.white, 20, true);
+            AddTownsperson("vendor_2", art.OuterHarborFisher, new Color(0.9f, 0.95f, 1f), 21, true);
+            AddTownsperson("vendor_3", art.HarborRepairer, new Color(1f, 0.9f, 0.8f), 22, true);
         }
 
-        private void AddTownsperson(string marker, Sprite sprite, Color tint, int index)
+        private void AddTownsperson(string marker, Sprite sprite, Color tint, int index, bool vendor)
         {
             if (sprite == null || !Map.TryGetMarker(marker, out Vector2Int cell))
                 return;
@@ -693,7 +743,7 @@ namespace Rpg.Runtime
             renderer.flipX = index % 2 == 1;
             PlaceOnGround(renderer, ground);
             renderer.sortingOrder = SortingOrderFor(ground.y);
-            crowd.Add(new Townsperson { Renderer = renderer, Phase = index * 1.37f, Facing = renderer.flipX });
+            crowd.Add(new Townsperson { Renderer = renderer, Phase = index * 1.37f, Facing = renderer.flipX, Vendor = vendor });
         }
 
         internal void TickCoastalBreeze(float deltaTime, float width, float height)

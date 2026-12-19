@@ -143,6 +143,15 @@ namespace Rpg.Tests.Editor
             return cell;
         }
 
+        // Weeks after the memorial day the festival is over: by day only the
+        // stall-keepers and a few passers-by are out, never the full crowd.
+        private static void AssertOrdinaryDay(LinchaoSquareWorld world)
+        {
+            Assert.That(world.FestivalOver, Is.True, "M08 is an ordinary day, not the memorial festival.");
+            Assert.That(world.VisibleTownspersonCount, Is.EqualTo(world.OrdinaryDayTownspersonCount));
+            Assert.That(world.VisibleTownspersonCount, Is.GreaterThan(0).And.LessThan(world.TownspersonCount));
+        }
+
         private static Vector2Int WalkerCell(M08LinchaoNightTown town)
         {
             Vector2 feet = town.World.Map.StageToWorld(
@@ -536,6 +545,8 @@ namespace Rpg.Tests.Editor
                 Assert.That(town.AtSecondBatchTable, Is.False);
                 foreach (string boatman in M08LinchaoNightTown.BoatmanKeys)
                     Assert.That(town.World.HasResidentAt(boatman), Is.True, boatman);
+                // Daybreak brings back an ordinary working morning, not the festival.
+                AssertOrdinaryDay(town.World);
                 Vector2Int board = Marker(town.World.Map, M08LinchaoNightTown.NoticeBoardMarker);
                 Assert.That(town.World.IsOccupied(board), Is.False, "The board front stays open.");
                 Assert.That(town.Walk.PlaceAtCell(board + new Vector2Int(0, -2)), Is.True);
@@ -566,6 +577,7 @@ namespace Rpg.Tests.Editor
                 Assert.That(town.IsAfterNotice, Is.True);
                 Assert.That(town.World.TimeOfDay, Is.EqualTo(LinchaoTimeOfDay.Day));
                 Assert.That(town.World.HasResidentAt(M08LinchaoNightTown.QiQueKey), Is.True);
+                AssertOrdinaryDay(town.World);
                 Assert.That(town.GoalKey, Is.EqualTo(M08LinchaoNightTown.QiQueGoalKey));
                 Assert.That(town.Walk.HasSpot(M08LinchaoNightTown.NoticeBoardSpot), Is.False);
                 Assert.That(town.Walk.HasSpot(M08LinchaoNightTown.QiQueSpot), Is.True);
@@ -715,6 +727,7 @@ namespace Rpg.Tests.Editor
                 Assert.That(town.World.HostsScene, Is.True);
                 // The workshop narration is a day in town, Shen Li at the bench.
                 Assert.That(town.World.TimeOfDay, Is.EqualTo(LinchaoTimeOfDay.Day));
+                AssertOrdinaryDay(town.World);
                 Assert.That(town.ShenLiOnQuay, Is.False);
                 Assert.That(town.IsDay, Is.False, "A daytime backdrop is not a daybreak.");
                 Assert.That(town.RealDaybreakObserved, Is.False);
@@ -734,6 +747,8 @@ namespace Rpg.Tests.Editor
                 Assert.That(town.IsWalking, Is.True);
                 Assert.That(town.World.HostsScene, Is.False);
                 Assert.That(town.World.TimeOfDay, Is.EqualTo(LinchaoTimeOfDay.Night), "Night falls once it is paid.");
+                Assert.That(town.World.FestivalOver, Is.True);
+                Assert.That(town.World.VisibleTownspersonCount, Is.Zero, "The quay at night is empty.");
                 Assert.That(town.ShenLiOnQuay, Is.True, "She waits on the quay steps.");
                 Assert.That(town.RealDaybreakObserved, Is.False);
                 Assert.That(host.ActiveCampaignEntry.MidgameHub.CanOpenOptionalDockTruth(), Is.True);
@@ -964,6 +979,7 @@ namespace Rpg.Tests.Editor
                 Assert.That(town.IsWalking, Is.True);
                 Assert.That(town.IsAfterNotice, Is.True);
                 Assert.That(town.World.TimeOfDay, Is.EqualTo(LinchaoTimeOfDay.Day));
+                AssertOrdinaryDay(town.World);
                 Assert.That(town.RealDaybreakObserved, Is.False, "No daybreak is fabricated.");
                 Assert.That(town.Walk.ObjectiveText, Is.EqualTo(En(M08LinchaoNightTown.QiQueGoalKey)));
                 Assert.That(host.ActiveCampaignEntry.ActiveMode, Is.EqualTo(ReturnCampaignEntryMode.None));
