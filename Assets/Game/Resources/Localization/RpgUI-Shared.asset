@@ -12011,6 +12011,18 @@ MonoBehaviour:
     m_Key: m16.epilogue.afternoon.taoji_wood_rack
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955270338
+    m_Key: m15.banquet.guests.opening
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270339
+    m_Key: m15.banquet.guests.st06
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270340
+    m_Key: m15.banquet.guests.st06_cover_up
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:
