@@ -66,7 +66,18 @@ namespace Rpg.Runtime
             ST04EchoValleyFacts.TryRead(read, out ST04EchoValleyOutcome? result) &&
             result.HasValue;
 
-        public bool TryOpen()
+        /// <summary>Called once the road choice is saved and the panel has closed.</summary>
+        public Action Settled { get; set; }
+
+        public bool TryOpen() => TryOpen(null);
+
+        /// <summary>
+        /// Opens the story on a walkable place. <paramref name="advance"/> plays
+        /// what the player already did on the map (the clues at the mule cart
+        /// and the old bell) into the fresh session and may refuse. Nothing is
+        /// written until the road choice is settled.
+        /// </summary>
+        public bool TryOpen(Func<ST04EchoValleySession, bool> advance)
         {
             if (disposed || parent == null || opening)
                 return false;
@@ -74,7 +85,7 @@ namespace Rpg.Runtime
             opening = true;
             try
             {
-                return TryOpenCore();
+                return TryOpenCore(advance);
             }
             finally
             {
@@ -82,7 +93,7 @@ namespace Rpg.Runtime
             }
         }
 
-        private bool TryOpenCore()
+        private bool TryOpenCore(Func<ST04EchoValleySession, bool> advance)
         {
             if (activeView != null && activeView.IsDisposed)
             {
@@ -103,6 +114,9 @@ namespace Rpg.Runtime
             if (disposed || parent == null ||
                 !ST04EchoValleySession.TryCreate(read, out ST04EchoValleySession created) ||
                 disposed || parent == null || activeView != null)
+                return false;
+            if (advance != null &&
+                (!advance(created) || disposed || parent == null || activeView != null))
                 return false;
 
             // Fact access may retire this host synchronously. Publish the
@@ -202,6 +216,7 @@ namespace Rpg.Runtime
 
             expectedView.Dispose();
             activeView = null;
+            Settled?.Invoke();
         }
 
         private sealed class AbandonedRoadException : Exception { }

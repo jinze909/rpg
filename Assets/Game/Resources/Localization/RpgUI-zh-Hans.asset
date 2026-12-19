@@ -12174,6 +12174,154 @@ MonoBehaviour:
     m_Localized: "右边的回声"
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955270379
+    m_Localized: "钟岭 · 山路上的废钟"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270380
+    m_Localized: "钟岭又捎来口信：山路上的驮队接连失踪，夜里，山谷深处那口废钟会自己响，一声，停很久，又一声。\n采石领班桑荆和遗迹记录员孟茴要进谷去找失联的测路队。去，就跟他们走一趟山谷；不去，他们自己进去。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270381
+    m_Localized: "去钟岭山路"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270382
+    m_Localized: "这次不去"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270383
+    m_Localized: "钟岭山路"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270384
+    m_Localized: "远处的高地"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270385
+    m_Localized: "谷口"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270386
+    m_Localized: "看看路边被拖空的骡车和那口废钟。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270387
+    m_Localized: "桑荆和孟茴在西头的谷口等着。高地在崖边小路上头。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270388
+    m_Localized: "往回走，离开钟岭。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270389
+    m_Localized: "被拖空的骡车"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270390
+    m_Localized: "废钟"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270391
+    m_Localized: "远处的高地"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270392
+    m_Localized: "谷口"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270393
+    m_Localized: "离开钟岭"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270394
+    m_Localized: "离开钟岭  {0} / A"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270395
+    m_Localized: "走开"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270396
+    m_Localized: "路边停着一辆被拖空的骡车。车辕断了，货撒了一地，骡子不见了。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270397
+    m_Localized: "蹲下看骡蹄印"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270398
+    m_Localized: "钟岭 · 废钟"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270399
+    m_Localized: "那口废钟挂在崖脚的木架上，钟绳垂进泥里。钟背后是一面长着苔藓的岩壁。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270400
+    m_Localized: "看钟绳边的泥"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270401
+    m_Localized: "看岩壁上的苔藓"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270402
+    m_Localized: "钟岭 · 远处的高地"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270403
+    m_Localized: "高地上风很大，整条山谷都在脚下。从这里摇一下铃，就看得清回声往哪走。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270404
+    m_Localized: "记下谷里的岩缝"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270405
+    m_Localized: "你记下了东边岩壁上那道裂缝。回到谷口，可以先带桑荆和孟茴上来，再顺着岩缝摸下去。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270406
+    m_Localized: "桑荆急着进谷找人，孟茴拉住了他。\n孟茴：“先把路上的痕迹看清楚。”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270407
+    m_Localized: "桑荆和孟茴等在谷口。进了谷，就得一路走到底。\n想先看清回声往哪走，就先上远处的高地。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270408
+    m_Localized: "桑荆和孟茴等在谷口。东边那道岩缝，你在高地上已经记下了。进了谷，就得一路走到底。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270409
+    m_Localized: "进谷"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270410
+    m_Localized: "先不进"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270411
+    m_Localized: "钟岭 · 后来"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270412
+    m_Localized: "后来你再走这条山路。山背的新路修好了，比原来贵，也比原来安全。\n山口立着一块展板，孟茴在上面公开改正了自己和父亲旧测绘里的错误，底下署了她的名字。\n桑荆在路口等你，只说了一句，这条长路一年多花了多少工料。他记得，是你让谁担了绕路的钱。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270413
+    m_Localized: "后来你再走这条山路。近道很快通车，路边的驿摊重新开张，卖热茶和饼，听雨壁塌了一半。\n山口立着一块展板，孟茴在上面公开改正了自己和父亲旧测绘里的错误，底下署了她的名字。\n桑荆在路口等你，冲你点了点头，没提听雨壁。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270414
+    m_Localized: "后来你再走这条山路。装置完整留下，运输道永久关闭，遗迹有限地开放了，石匠们去了替代的石场。\n山口立着一块展板，孟茴在上面公开改正了自己和父亲旧测绘里的错误，底下署了她的名字。\n桑荆在路口等你，只说了一句，石匠们如今每天要多走多少路。他记得，是你让谁担了绕路的钱。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270415
+    m_Localized: "离开钟岭"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

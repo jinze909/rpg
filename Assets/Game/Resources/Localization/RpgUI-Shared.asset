@@ -12175,6 +12175,154 @@ MonoBehaviour:
     m_Key: rc04.beast.unit.right_echo
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955270379
+    m_Key: st04.zhongling.word.heading
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270380
+    m_Key: st04.zhongling.word.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270381
+    m_Key: st04.zhongling.word.go
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270382
+    m_Key: st04.zhongling.word.skip
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270383
+    m_Key: st04.zhongling_road.place.road
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270384
+    m_Key: st04.zhongling_road.place.ridge
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270385
+    m_Key: st04.zhongling_road.place.valley_mouth
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270386
+    m_Key: st04.zhongling_road.goal.clues
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270387
+    m_Key: st04.zhongling_road.goal.valley
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270388
+    m_Key: st04.zhongling_road.goal.leave
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270389
+    m_Key: st04.zhongling_road.stop.cart
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270390
+    m_Key: st04.zhongling_road.stop.bell
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270391
+    m_Key: st04.zhongling_road.stop.ridge
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270392
+    m_Key: st04.zhongling_road.stop.mouth
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270393
+    m_Key: st04.zhongling_road.return
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270394
+    m_Key: st04.zhongling_road.return.prompt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270395
+    m_Key: st04.zhongling_road.close
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270396
+    m_Key: st04.zhongling_road.cart.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270397
+    m_Key: st04.zhongling_road.cart.look
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270398
+    m_Key: st04.zhongling_road.bell.heading
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270399
+    m_Key: st04.zhongling_road.bell.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270400
+    m_Key: st04.zhongling_road.bell.rope
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270401
+    m_Key: st04.zhongling_road.bell.moss
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270402
+    m_Key: st04.zhongling_road.ridge.heading
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270403
+    m_Key: st04.zhongling_road.ridge.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270404
+    m_Key: st04.zhongling_road.ridge.watch
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270405
+    m_Key: st04.zhongling_road.ridge.watched
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270406
+    m_Key: st04.zhongling_road.mouth.wait
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270407
+    m_Key: st04.zhongling_road.mouth.gate
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270408
+    m_Key: st04.zhongling_road.mouth.gate_ridge
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270409
+    m_Key: st04.zhongling_road.mouth.go_in
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270410
+    m_Key: st04.zhongling_road.mouth.not_yet
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270411
+    m_Key: st04.zhongling_road.ending.heading
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270412
+    m_Key: st04.zhongling_road.ending.long_road
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270413
+    m_Key: st04.zhongling_road.ending.close_well
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270414
+    m_Key: st04.zhongling_road.ending.keep_wall
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270415
+    m_Key: st04.zhongling_road.ending.leave
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:
