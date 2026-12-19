@@ -11998,6 +11998,154 @@ MonoBehaviour:
     m_Localized: "你退到一边。陶霁和小满蹲在旧梁下面商量了很久，量了又量。\n小满：“旧亭不动，旁边另开一条。”\n陶霁：“槛也留着。谁想抬脚，就从老门进。”\n第二天，新通道开出来了。商贩推着车走了一趟，轮椅停在朝着河的那个位置。"
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955270335
+    m_Localized: "钟岭 · 山路上的废钟"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270336
+    m_Localized: "钟岭又捎来口信：山路上的驮队接连失踪，夜里，山谷深处那口废钟会自己响，一声，停很久，又一声。\n采石领班桑荆和遗迹记录员孟茴要进谷去找失联的测路队。去，就跟他们走一趟山谷；不去，他们自己进去。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270337
+    m_Localized: "去钟岭山路"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270338
+    m_Localized: "这次不去"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270339
+    m_Localized: "钟岭山路"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270340
+    m_Localized: "远处的高地"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270341
+    m_Localized: "谷口"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270342
+    m_Localized: "看看路边被拖空的骡车和那口废钟。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270343
+    m_Localized: "桑荆和孟茴在西头的谷口等着。高地在崖边小路上头。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270344
+    m_Localized: "往回走，离开钟岭。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270345
+    m_Localized: "被拖空的骡车"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270346
+    m_Localized: "废钟"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270347
+    m_Localized: "远处的高地"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270348
+    m_Localized: "谷口"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270349
+    m_Localized: "离开钟岭"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270350
+    m_Localized: "离开钟岭  {0} / A"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270351
+    m_Localized: "走开"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270352
+    m_Localized: "路边停着一辆被拖空的骡车。车辕断了，货撒了一地，骡子不见了。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270353
+    m_Localized: "蹲下看骡蹄印"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270354
+    m_Localized: "钟岭 · 废钟"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270355
+    m_Localized: "那口废钟挂在崖脚的木架上，钟绳垂进泥里。钟背后是一面长着苔藓的岩壁。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270356
+    m_Localized: "看钟绳边的泥"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270357
+    m_Localized: "看岩壁上的苔藓"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270358
+    m_Localized: "钟岭 · 远处的高地"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270359
+    m_Localized: "高地上风很大，整条山谷都在脚下。从这里摇一下铃，就看得清回声往哪走。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270360
+    m_Localized: "记下谷里的岩缝"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270361
+    m_Localized: "你记下了东边岩壁上那道裂缝。回到谷口，可以先带桑荆和孟茴上来，再顺着岩缝摸下去。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270362
+    m_Localized: "桑荆急着进谷找人，孟茴拉住了他。\n孟茴：“先把路上的痕迹看清楚。”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270363
+    m_Localized: "桑荆和孟茴等在谷口。进了谷，就得一路走到底。\n想先看清回声往哪走，就先上远处的高地。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270364
+    m_Localized: "桑荆和孟茴等在谷口。东边那道岩缝，你在高地上已经记下了。进了谷，就得一路走到底。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270365
+    m_Localized: "进谷"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270366
+    m_Localized: "先不进"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270367
+    m_Localized: "钟岭 · 后来"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270368
+    m_Localized: "后来你再走这条山路。山背的新路修好了，比原来贵，也比原来安全。\n山口立着一块展板，孟茴在上面公开改正了自己和父亲旧测绘里的错误，底下署了她的名字。\n桑荆在路口等你，只说了一句，这条长路一年多花了多少工料。他记得，是你让谁担了绕路的钱。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270369
+    m_Localized: "后来你再走这条山路。近道很快通车，路边的驿摊重新开张，卖热茶和饼，听雨壁塌了一半。\n山口立着一块展板，孟茴在上面公开改正了自己和父亲旧测绘里的错误，底下署了她的名字。\n桑荆在路口等你，冲你点了点头，没提听雨壁。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270370
+    m_Localized: "后来你再走这条山路。装置完整留下，运输道永久关闭，遗迹有限地开放了，石匠们去了替代的石场。\n山口立着一块展板，孟茴在上面公开改正了自己和父亲旧测绘里的错误，底下署了她的名字。\n桑荆在路口等你，只说了一句，石匠们如今每天要多走多少路。他记得，是你让谁担了绕路的钱。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270371
+    m_Localized: "离开钟岭"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

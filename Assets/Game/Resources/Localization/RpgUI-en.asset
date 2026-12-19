@@ -12002,6 +12002,154 @@ MonoBehaviour:
     m_Localized: "You step back. Tao Ji and Xiaoman crouch under the old beams and talk it over for a long time, measuring and measuring again.\nXiaoman: \"Leave the old pavilion alone. Open a way in beside it.\"\nTao Ji: \"And keep the sill. Anyone who wants to step over it can use the old door.\"\nBy the next day the new passage is open. The vendor pushes his cart through it, and the wheelchair stops at the spot that faces the river."
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955270335
+    m_Localized: "ZHONGLING — THE OLD BELL ON THE ROAD"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270336
+    m_Localized: "More word from Zhongling: pack trains keep vanishing on the mountain road, and at night the old bell in the valley rings by itself. Once, a long silence, once again.\nSang Jing, the quarry foreman, and Meng Hui, who records ruins, are going in after the lost survey team. Go, and you walk the valley with them."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270337
+    m_Localized: "Go to the Zhongling road"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270338
+    m_Localized: "Not this time"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270339
+    m_Localized: "Zhongling Mountain Road"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270340
+    m_Localized: "The High Ground"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270341
+    m_Localized: "The Valley Mouth"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270342
+    m_Localized: "Look over the emptied mule cart and the old bell by the road."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270343
+    m_Localized: "Sang Jing and Meng Hui wait at the valley mouth, west. The high ground is up the cliff path."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270344
+    m_Localized: "Head back and leave Zhongling."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270345
+    m_Localized: "The emptied mule cart"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270346
+    m_Localized: "The old bell"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270347
+    m_Localized: "The high ground"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270348
+    m_Localized: "The valley mouth"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270349
+    m_Localized: "Leave Zhongling"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270350
+    m_Localized: "Leave Zhongling  {0} / A"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270351
+    m_Localized: "Step away"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270352
+    m_Localized: "By the road stands a mule cart, emptied. The shaft is snapped, the load is strewn about, the mule is gone."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270353
+    m_Localized: "Crouch and read the hoofprints"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270354
+    m_Localized: "ZHONGLING — THE OLD BELL"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270355
+    m_Localized: "The old bell hangs on a frame at the foot of the cliff, its rope trailing in the mud. Behind it the rock face is furred with moss."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270356
+    m_Localized: "Look at the mud by the rope"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270357
+    m_Localized: "Look at the moss on the rock"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270358
+    m_Localized: "ZHONGLING — THE HIGH GROUND"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270359
+    m_Localized: "The wind is strong up here, and the whole valley lies below you. Ring a bell from here and you would see where the echo goes."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270360
+    m_Localized: "Mark the cracks in the valley"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270361
+    m_Localized: "You mark a crack in the east wall of the valley. From the valley mouth you can bring Sang Jing and Meng Hui up here first, then work down along it."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270362
+    m_Localized: "Sang Jing wants to go in after the surveyors now. Meng Hui holds him back.\nMeng Hui: \"Read the marks on the road first.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270363
+    m_Localized: "Sang Jing and Meng Hui wait at the valley mouth. Once you go in, you see it through.\nTo see where the echo goes first, climb to the high ground."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270364
+    m_Localized: "Sang Jing and Meng Hui wait at the valley mouth. You marked the crack in the east wall from the high ground. Once you go in, you see it through."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270365
+    m_Localized: "Go into the valley"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270366
+    m_Localized: "Not yet"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270367
+    m_Localized: "ZHONGLING — LATER"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270368
+    m_Localized: "Later you walk this road again. The new road round the hill is dearer than the old, and safer.\nAt the pass, on a board, Meng Hui has corrected her father's old survey and her own errors, and signed her name.\nSang Jing, at the fork, says only what the long road costs a year. He remembers who you made pay."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270369
+    m_Localized: "Later you walk this road again. The short road opened fast; the post stall sells hot tea and flatbread again. Half the rain wall has fallen.\nAt the pass, on a board, Meng Hui has corrected her father's old survey and her own errors, and signed her name.\nSang Jing, at the fork, nods to you and says nothing of the wall."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270370
+    m_Localized: "Later you walk this road again. The device is whole, the haul road closed for good, the ruin open to a few; the stonecutters work another quarry.\nAt the pass, on a board, Meng Hui has corrected her father's old survey and her own errors, and signed her name.\nSang Jing, at the fork, says only how far his men walk now. He remembers who paid."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270371
+    m_Localized: "Leave Zhongling"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
