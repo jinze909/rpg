@@ -321,3 +321,10 @@
 - 技术限制（lead-programmer 审查）。战斗借用场景里的 `OrkPartyBridge` 资源，目前只有 Bootstrap 场景有，别的场景里会显示“暂时打不了”只能退一步；结束时恢复 ORK 玩家组 0 和受控玩家（原先激活的若不是 0 号组，2026-12-17 起也会换回那一组，`RC05MountainSkirmishTests.LeavingTheSkirmishMakesTheStorysOwnOrkGroupActiveAgain`）；原队伍成员在战前没有实体时，ORK 恢复时临时生成的实体会被销毁；`RpgLiveCombatBladeSlashAndHitFlashOverhaul` 按类型找第一个 bridge，战斗期间可能找到这场的 bridge（只影响特效）——已修，查找时跳过 `RpgStoryBattleBridge`（488eb81c，2026-12-17 核对）。
 - 山路口的标记（#2920，2026-12-16）。原先标记山路的灯杆立在凹口右边，被前面的房子整根挡住，凹口看着像墙上缺了一块。灯杆挪到凹口里头、山路往上走的地方，黄昏时的灯也跟着挪到杆顶。`WhiteReedDressingTests` 检查西路三根灯杆都没被更靠前的道具挡住、黄昏各有一盏灯在杆顶，并检查山路凹口里头有一根。灯杆仍是占位美术。
 - 下一步。从路点走到对峙、打完进入会谈的走查已由 #2915 的 `CampaignMapTests.WhiteReedHillPathFightsForTheSaltAndReturnsToTheTalks` 带截图完成（2026-12-17 核对）；有真人试玩时观察第二回合领头差役蓄满时玩家的选择。
+
+## UI-KINSOKU-SCALE-001 · 剧情面板在非标准窗口大小下仍可能把逗号断到行首（2026-12-19）
+
+- 原因：`RpgDialoguePager` 分页和断行都按缩放 1 计算（`CreatePageGenerationSettings` 把 `scaleFactor` 设成 1），UGUI 实际按画布缩放画字，各像素大小下字宽取整不同，断点会挪一个字。选择卡 `RpgStoryChoiceCardView` 同样的毛病已在 #3054 修好（缩放或文本框变化时重新断行）。
+- 试过的修法（PR #3115，已关闭不合并）：① 只把断行改成按实际缩放：M15 石碑竖屏一页多出一行，装不下（304 > 288.5）。② 分页和断行都按实际缩放：M00 港口拘票、RC-05 第三小队的页数变了，M15 石碑在测试改画布缩放后仍装不下（337.5）。
+- 真正修好需要：分页在缩放变化时重算，并且各场景按页数、页高断言的测试改成按实际缩放量。影响面大，不是一个小修。
+- 未验证：真实玩家常见分辨率（1366×768、1536×864 等）下实际出现的频率。
