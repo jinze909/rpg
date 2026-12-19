@@ -19,5 +19,11 @@
   "m09.berth_table.choice.reconcile": {"en": "\"Let's put both our lists on one table.\"", "zh": "“把我们的名单摆到一张桌上。”"},
   "m09.berth_table.choice.settle": {"en": "Go with this berth table", "zh": "就按这张床位表走"},
   "m09.berth_table.opening_exchange": {"en": "Olin: What have you promised on someone else's behalf this time?\nShen Li: Nothing.\nOlin: Then why do you have another list in your hand?\nShen Li: ...I just picked it up.", "zh": "欧林：你又替谁答应了什么？\n沈砾：没有。\n欧林：那你手里怎么多了一张单子。\n沈砾：……顺手接的。"},
-  "m09.berth_table.opening_continue": {"en": "Continue to the berth table", "zh": "查看床位表"}
+  "m09.berth_table.opening_continue": {"en": "Continue to the berth table", "zh": "查看床位表"},
+  "m09.berth_table.route_costs.heading": {"en": "Red Salt's bill, taken from this run's hold and rations: {0}", "zh": "赤盐那夜的账，从这一趟的货舱和口粮里扣：{0}"},
+  "m09.berth_table.route_costs.harbor_supply_debt": {"en": "harbor supply debt", "zh": "停港补给债"},
+  "m09.berth_table.route_costs.freight_capacity_loss": {"en": "lost freight and cargo space", "zh": "赔掉的运费和货位"},
+  "m09.berth_table.route_costs.pump_overhaul_shift": {"en": "pump overhaul and shift wages", "zh": "停泵检修与轮班工钱"},
+  "m09.berth_table.route_costs.pier_repair_injury": {"en": "pier repairs and care for the wounded", "zh": "栈桥修复与伤员救治"},
+  "m09.berth_table.route_costs.fallback_transfer": {"en": "the extra cost of switching to batched handover", "zh": "转分批移交的另一笔"}
 }

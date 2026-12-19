@@ -12079,6 +12079,30 @@ MonoBehaviour:
     m_Key: m16.epilogue.letter.zhongling_care_home
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955270355
+    m_Key: m09.berth_table.route_costs.heading
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270356
+    m_Key: m09.berth_table.route_costs.harbor_supply_debt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270357
+    m_Key: m09.berth_table.route_costs.freight_capacity_loss
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270358
+    m_Key: m09.berth_table.route_costs.pump_overhaul_shift
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270359
+    m_Key: m09.berth_table.route_costs.pier_repair_injury
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270360
+    m_Key: m09.berth_table.route_costs.fallback_transfer
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

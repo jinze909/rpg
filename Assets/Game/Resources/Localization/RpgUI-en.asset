@@ -12082,6 +12082,30 @@ MonoBehaviour:
     m_Localized: "A letter from Zhongling.\nThe old bathhouse was sold, and no new sign went up at the old site. The care home has set its bathing days, and Wu Su keeps its books."
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955270355
+    m_Localized: "Red Salt's bill, taken from this run's hold and rations: {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270356
+    m_Localized: "harbor supply debt"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270357
+    m_Localized: "lost freight and cargo space"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270358
+    m_Localized: "pump overhaul and shift wages"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270359
+    m_Localized: "pier repairs and care for the wounded"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270360
+    m_Localized: "the extra cost of switching to batched handover"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

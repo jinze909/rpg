@@ -12078,6 +12078,30 @@ MonoBehaviour:
     m_Localized: "钟岭来信。\n旧浴堂卖掉了，原址没有再挂新牌。疗养院排好了洗浴的日子，伍肃在那边记账。"
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955270355
+    m_Localized: "赤盐那夜的账，从这一趟的货舱和口粮里扣：{0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270356
+    m_Localized: "停港补给债"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270357
+    m_Localized: "赔掉的运费和货位"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270358
+    m_Localized: "停泵检修与轮班工钱"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270359
+    m_Localized: "栈桥修复与伤员救治"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270360
+    m_Localized: "转分批移交的另一笔"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
