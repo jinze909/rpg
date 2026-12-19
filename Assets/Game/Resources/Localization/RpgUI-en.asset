@@ -12150,6 +12150,30 @@ MonoBehaviour:
     m_Localized: " Ding Yue's page has a line in the fisherwoman's hand."
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955270372
+    m_Localized: "The warehouse door stands open on sacks and crates. Qi Que sits behind an old table, a ledger open in front of her and her trading house's seal in her hand. The ink was mixed wrong; it came out a purplish red.\nShe works through the ledger page by page: stamp, sign, stamp, sign, slowly and carefully.\nShe holds the seal up and looks at it.\nQi Que: \"The day it was carved, the ink came out this colour. I stared at it half the night and decided to keep it. It's fine. Nobody else in the port has it, and nobody can copy it.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270373
+    m_Localized: "The black clay cup is still in your bag, the one with the chipped rim."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270374
+    m_Localized: "You take out the black clay cup and set it on the corner of her table.\nYou say: \"I've come back to trade in the cup.\"\nQi Que turns it half around with one finger and looks at the chip.\nQi Que: \"All right. This time you pick.\"\nShe drags the little crate of cups out from under the table and pushes it over to you."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270375
+    m_Localized: "Your hand finds the chip on the black clay cup inside your bag, and you leave it there.\nThe ugly cup can stay with you a while longer."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270376
+    m_Localized: "Set the cup on her table"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270377
+    m_Localized: "Keep the ugly cup"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

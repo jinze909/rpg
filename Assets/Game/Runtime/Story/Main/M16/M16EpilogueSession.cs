@@ -11,6 +11,17 @@ namespace Rpg.Runtime
     }
 
     /// <summary>
+    /// SCENE_SCRIPT_M16 一·祁雀: what you did with the chipped black clay cup
+    /// Qi Que gave you in M04, when you still had it at her warehouse.
+    /// </summary>
+    public enum M16QiQueCupChoice
+    {
+        None = 0,
+        TradedIn = 1,
+        KeptInBag = 2
+    }
+
+    /// <summary>
     /// Authoritative M16 ("一个普通的下午") playable epilogue state machine.
     /// Allows free, pressure-free afternoon visits, reading only letters from
     /// actually completed cases, choosing the final standing spot, and settling
@@ -39,6 +50,20 @@ namespace Rpg.Runtime
         /// wood rack at the workshop door on her way past.
         /// </summary>
         public bool TaoJiLeftWoodRack { get; }
+        /// <summary>
+        /// SCENE_SCRIPT_M16 一·祁雀·杯子: the M04 save says you took Qi Que's
+        /// black clay cup with you, so you still have it at her warehouse.
+        /// </summary>
+        public bool CarriesQiQueCup { get; private set; }
+        public M16QiQueCupChoice QiQueCupChoice { get; private set; }
+        /// <summary>
+        /// At the warehouse with the cup in your bag and nothing decided yet;
+        /// the walk waits on this one choice before moving on.
+        /// </summary>
+        public bool QiQueCupPending =>
+            Phase == M16Phase.AfternoonWalk && CarriesQiQueCup &&
+            (StopsVisited & M16WalkStops.QiQueWarehouseStop) != 0 &&
+            QiQueCupChoice == M16QiQueCupChoice.None;
         public M16WalkStops StopsVisited { get; private set; } = M16WalkStops.None;
         public M16DeliveredLettersFlags LettersRead { get; private set; } = M16DeliveredLettersFlags.None;
         public bool DeskRegisterReviewed { get; private set; }
@@ -137,6 +162,7 @@ namespace Rpg.Runtime
             session = new M16EpilogueSession(eligible, chenYanOutcome, lanternBidMode, borrowedNameResolution,
                 thirdSquadResolution, m15.Value.SteleInscription, shenLiWillingToMeet, closingTone,
                 EvaluateTaoJiLeftWoodRack(getInt));
+            session.CarriesQiQueCup = M04QiQueCupFacts.TryRead(getInt, out bool carryingCup) && carryingCup;
             session.BaijiLetterResolution = baijiResolution;
             session.DingYueLetterResolution = dingYueResolution;
             session.BathhouseLetterChoice = bathhouseChoice;
@@ -162,16 +188,26 @@ namespace Rpg.Runtime
                 stop != M16WalkStops.OulinDinnerTableStop &&
                 stop != M16WalkStops.WestLaneAndHarborOfficeStop)
                 return false;
-            if ((StopsVisited & stop) != 0)
+            if ((StopsVisited & stop) != 0 || QiQueCupPending)
                 return false;
 
             StopsVisited |= stop;
             return true;
         }
 
+        /// <summary>Trade the cup in for one you pick, or keep it.</summary>
+        public bool TryDecideQiQueCup(M16QiQueCupChoice choice)
+        {
+            if (!QiQueCupPending ||
+                (choice != M16QiQueCupChoice.TradedIn && choice != M16QiQueCupChoice.KeptInBag))
+                return false;
+            QiQueCupChoice = choice;
+            return true;
+        }
+
         public bool TryProceedToDesk()
         {
-            if (Phase != M16Phase.AfternoonWalk)
+            if (Phase != M16Phase.AfternoonWalk || QiQueCupPending)
                 return false;
             Phase = M16Phase.DeskLettersAndRegister;
             return true;

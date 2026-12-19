@@ -12147,6 +12147,30 @@ MonoBehaviour:
     m_Key: m16.epilogue.desk.register_fisherwoman
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955270372
+    m_Key: m16.epilogue.afternoon.warehouse_qi_que
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270373
+    m_Key: m16.epilogue.afternoon.cup_in_bag
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270374
+    m_Key: m16.epilogue.afternoon.cup_traded_in
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270375
+    m_Key: m16.epilogue.afternoon.cup_kept
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270376
+    m_Key: m16.epilogue.choice.cup_trade_in
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270377
+    m_Key: m16.epilogue.choice.cup_keep
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

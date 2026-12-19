@@ -71,6 +71,10 @@ namespace Rpg.Runtime
         public RpgDialoguePager Pager => pager;
         public Button VisitWorkshopButton => choiceButtons[0];
         public Button VisitQiQueButton => choiceButtons[1];
+        /// <summary>At Qi Que's table with the M04 cup: set it down to trade.</summary>
+        public Button TradeInCupButton => choiceButtons[0];
+        /// <summary>At Qi Que's table with the M04 cup: keep it in the bag.</summary>
+        public Button KeepCupButton => choiceButtons[1];
         public Button VisitOulinAndWestLaneButton => choiceButtons[2];
         public Button ProceedToDeskButton => advanceButton;
         public Button ReadNextLetterButton => choiceButtons[0];
@@ -316,6 +320,12 @@ namespace Rpg.Runtime
                 case M16Phase.AfternoonWalk:
                     heading.text = Copy("m16.epilogue.title.afternoon", zh);
                     body.text = FormatAfternoonBody(zh);
+                    if (session.QiQueCupPending)
+                    {
+                        ShowChoice(0, Copy("m16.epilogue.choice.cup_trade_in", zh), true);
+                        ShowChoice(1, Copy("m16.epilogue.choice.cup_keep", zh), true);
+                        break;
+                    }
                     ShowChoice(0, Copy("m16.epilogue.choice.workshop", zh),
                         (session.StopsVisited & M16WalkStops.WorkshopStop) == 0);
                     ShowChoice(1, Copy("m16.epilogue.choice.warehouse", zh),
@@ -494,7 +504,7 @@ namespace Rpg.Runtime
                     return Copy("m16.epilogue.afternoon.workshop_closed", zh);
 
                 case M16WalkStops.QiQueWarehouseStop:
-                    return Copy("m16.epilogue.afternoon.warehouse", zh);
+                    return FormatWarehouseBody(zh);
 
                 case M16WalkStops.OulinDinnerTableStop:
                     return Copy("m16.epilogue.afternoon.east_lane", zh);
@@ -504,6 +514,24 @@ namespace Rpg.Runtime
 
                 default:
                     return Copy("m16.epilogue.afternoon.free", zh);
+            }
+        }
+
+        // SCENE_SCRIPT_M16 一·祁雀: she is at her table stamping the ledger;
+        // the cup lines follow only when the M04 cup is still in your bag.
+        private string FormatWarehouseBody(bool zh)
+        {
+            string text = Copy("m16.epilogue.afternoon.warehouse_qi_que", zh);
+            if (!session.CarriesQiQueCup)
+                return text;
+            switch (session.QiQueCupChoice)
+            {
+                case M16QiQueCupChoice.TradedIn:
+                    return text + "\n" + Copy("m16.epilogue.afternoon.cup_traded_in", zh);
+                case M16QiQueCupChoice.KeptInBag:
+                    return text + "\n" + Copy("m16.epilogue.afternoon.cup_kept", zh);
+                default:
+                    return text + "\n" + Copy("m16.epilogue.afternoon.cup_in_bag", zh);
             }
         }
 
@@ -844,6 +872,14 @@ namespace Rpg.Runtime
             switch (session.Phase)
             {
                 case M16Phase.AfternoonWalk:
+                    if (session.QiQueCupPending)
+                    {
+                        if (index < 2 && session.TryDecideQiQueCup(index == 0
+                                ? M16QiQueCupChoice.TradedIn
+                                : M16QiQueCupChoice.KeptInBag))
+                            Refresh();
+                        break;
+                    }
                     if (index == 0 && session.TryVisitStop(M16WalkStops.WorkshopStop))
                     {
                         lastVisitedStop = M16WalkStops.WorkshopStop;
