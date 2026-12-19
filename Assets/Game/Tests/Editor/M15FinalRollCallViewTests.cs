@@ -441,11 +441,14 @@ namespace Rpg.Tests.Editor
             var settings = pageText.GetGenerationSettings(rect.size);
             settings.resizeTextForBestFit = false;
             settings.fontSize = pageText.fontSize;
-            settings.scaleFactor = 1f;
+            // Measure at the scale the page is drawn at: its line breaks are
+            // worked out for that scale (pixels back to layout units).
+            float scale = pageText.pixelsPerUnit > 0f ? pageText.pixelsPerUnit : 1f;
+            settings.scaleFactor = scale;
             settings.horizontalOverflow = HorizontalWrapMode.Wrap;
             settings.verticalOverflow = VerticalWrapMode.Overflow;
             using (var generator = new TextGenerator())
-                Assert.That(generator.GetPreferredHeight(pageText.text, settings),
+                Assert.That(generator.GetPreferredHeight(pageText.text, settings) / scale,
                     Is.GreaterThan(0f).And.LessThanOrEqualTo(rect.height + 0.5f),
                     "Every revealed portrait stele page fits its actual native text rectangle.");
         }

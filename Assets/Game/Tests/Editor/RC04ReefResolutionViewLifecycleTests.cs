@@ -326,10 +326,11 @@ namespace Rpg.Tests.Editor
                     view.Pager.RevealPage();
                     Assert.That(view.Pager.PageIndex, Is.EqualTo(i));
                     var settings = body.GetGenerationSettings(body.rectTransform.rect.size);
-                    settings.scaleFactor = 1f;
+                    // Pages are broken for the scale they are drawn at.
+                    settings.scaleFactor = body.pixelsPerUnit > 0f ? body.pixelsPerUnit : 1f;
                     settings.resizeTextForBestFit = false;
                     Assert.That(body.text, Is.Not.Empty, "A page must not lose its body.");
-                    Assert.That(new TextGenerator().GetPreferredHeight(body.text, settings),
+                    Assert.That(new TextGenerator().GetPreferredHeight(body.text, settings) / settings.scaleFactor,
                         Is.LessThanOrEqualTo(body.rectTransform.rect.height + 0.5f),
                         "Enlarged body must not overflow into the footer on page " + i + suffix);
                     if (!view.Pager.HasMorePages) break;

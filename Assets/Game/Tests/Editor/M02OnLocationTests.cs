@@ -1734,8 +1734,9 @@ namespace Rpg.Tests.Editor
                 settings.resizeTextForBestFit = false;
                 settings.fontSize = body.fontSize;
                 settings.verticalOverflow = VerticalWrapMode.Overflow;
-                settings.scaleFactor = 1f;
-                Assert.That(generator.GetPreferredHeight(body.text, settings),
+                // Pages are broken for the scale they are drawn at.
+                settings.scaleFactor = body.pixelsPerUnit > 0f ? body.pixelsPerUnit : 1f;
+                Assert.That(generator.GetPreferredHeight(body.text, settings) / settings.scaleFactor,
                     Is.LessThanOrEqualTo(size.y + 0.5f),
                     "Every printed page fits its actual body height above the Next control.");
                 AssertPageFooterClear(authored, box, pager);
@@ -1808,8 +1809,9 @@ namespace Rpg.Tests.Editor
                 settings.resizeTextForBestFit = false;
                 settings.fontSize = body.fontSize;
                 settings.verticalOverflow = VerticalWrapMode.Overflow;
-                settings.scaleFactor = 1f;
-                float height = generator.GetPreferredHeight(body.text, settings);
+                // Pages are broken for the scale they are drawn at.
+                settings.scaleFactor = body.pixelsPerUnit > 0f ? body.pixelsPerUnit : 1f;
+                float height = generator.GetPreferredHeight(body.text, settings) / settings.scaleFactor;
                 Assert.That(height, Is.GreaterThan(0f).And.LessThanOrEqualTo(size.y + 0.5f),
                     "The full visible page fits above the footer.");
                 AssertPageFooterClear(authored, box, pager);

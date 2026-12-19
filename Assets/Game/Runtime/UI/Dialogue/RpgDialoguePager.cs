@@ -43,6 +43,7 @@ namespace Rpg.Runtime
         private Vector2 pagedSize;
         private int pagedFontSize;
         private Font pagedFont;
+        private float pagedScale;
         private string renderedShown;
         private Vector2 renderedSize;
         private int renderedFontSize;
@@ -255,10 +256,7 @@ namespace Rpg.Runtime
                 renderedPixelsPerUnit = pixelsPerUnit;
                 if (renderGenerator == null)
                     renderGenerator = new TextGenerator();
-                TextGenerationSettings drawn = CreatePageGenerationSettings();
-                if (pixelsPerUnit > 0f)
-                    drawn.scaleFactor = pixelsPerUnit;
-                renderedText = WrapChineseKinsoku(shown, renderGenerator, drawn);
+                renderedText = WrapChineseKinsoku(shown, renderGenerator, CreatePageGenerationSettings());
                 return renderedText;
             }
         }
@@ -477,7 +475,7 @@ namespace Rpg.Runtime
 
             Vector2 size = to.rect.size;
             if (paged != source.text || pagedSize != size || pagedFontSize != pageText.fontSize ||
-                pagedFont != pageText.font)
+                pagedFont != pageText.font || !Mathf.Approximately(pagedScale, PageScale))
             {
                 bool sameText = paged == source.text;
                 string oldPage = CurrentPage;
@@ -485,6 +483,7 @@ namespace Rpg.Runtime
                 pagedSize = size;
                 pagedFontSize = pageText.fontSize;
                 pagedFont = pageText.font;
+                pagedScale = PageScale;
                 Paginate();
                 if (!sameText)
                     readingAnchor = 0;
@@ -816,15 +815,17 @@ namespace Rpg.Runtime
             TextGenerationSettings settings = CreatePageGenerationSettings();
             var generator = new TextGenerator();
             float limit = pagedSize.y + 0.5f;
+            // The generator measures in pixels at the page's scale.
+            float Height(string value) => generator.GetPreferredHeight(value, settings) / settings.scaleFactor;
             bool Fits(string candidate)
             {
                 if (pagedSize.y <= 1f)
                     return true;
-                if (generator.GetPreferredHeight(candidate, settings) > limit)
+                if (Height(candidate) > limit)
                     return false;
                 string shown = Spoken(candidate, Speakers, speakerPages);
                 string wrapped = WrapChineseKinsoku(shown, generator, settings);
-                return ReferenceEquals(wrapped, shown) || generator.GetPreferredHeight(wrapped, settings) <= limit;
+                return ReferenceEquals(wrapped, shown) || Height(wrapped) <= limit;
             }
 
             var current = new StringBuilder();
@@ -928,13 +929,16 @@ namespace Rpg.Runtime
         private const string ChinesePageNoStart = "，。！？、；：）】》〉」』〕］｝”’…—";
         private const string ChinesePageNoEnd = "（【《〈「『〔［｛“‘";
 
+        private float PageScale => pageText != null && pageText.pixelsPerUnit > 0f ? pageText.pixelsPerUnit : 1f;
+
         private TextGenerationSettings CreatePageGenerationSettings()
         {
             var settings = pageText.GetGenerationSettings(pagedSize);
             settings.resizeTextForBestFit = false;
             settings.fontSize = pagedFontSize;
             settings.verticalOverflow = VerticalWrapMode.Overflow;
-            settings.scaleFactor = 1f;
+            // Measure at the scale the page is drawn at (see RenderedPage).
+            settings.scaleFactor = PageScale;
             return settings;
         }
 
