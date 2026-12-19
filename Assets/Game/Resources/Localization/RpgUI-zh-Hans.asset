@@ -12138,6 +12138,14 @@ MonoBehaviour:
     m_Localized: "钟岭那边捎来话：新浴舍的牌子挂在了洗衣铺的后间。"
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955270370
+    m_Localized: "白矶矿那一页多了一行字，是罗会长的笔迹。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270371
+    m_Localized: "丁岳那一页多了一行字，是渔婆的笔迹。"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

@@ -153,6 +153,58 @@ namespace Rpg.Tests.Editor
                 "Before Cheng Wu's own call their story is not done.");
         }
 
+        [Test]
+        public void TheRegisterShowsTheHandsOfSettledCasesOnly()
+        {
+            AssertRegister(null, false, false, null);
+            AssertRegister((r, w) =>
+            {
+                RecordBaiji(RC03Resolution.AmendCharterWithSuccessors, r, w);
+                RecordReef(RC04Resolution.BringDingYueBack, r, w);
+            }, true, true, "m16-register-hands");
+        }
+
+        private static void AssertRegister(Action<Func<string, int>, Action<string, int>> record,
+            bool luo, bool fisherwoman, string capture)
+        {
+            var root = new GameObject("M16 register hands");
+            string language = RpgUiLocalization.Language;
+            try
+            {
+                var values = new Dictionary<string, int>();
+                M16EpilogueLettersViewTests.SeedM15WithCompletedRC01AndST02(values, moreCases: record);
+                using (var host = new M16EpilogueHost(root.transform, () => true, () => true,
+                    () => M16RespectAgencyTone.RespectedOthersChoices, Reader(values),
+                    (key, value) => values[key] = value))
+                {
+                    RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                    Assert.That(host.TryOpen(), Is.True);
+                    var view = host.ActiveView;
+                    view.ProceedToDeskButton.onClick.Invoke();
+                    view.ReviewRegisterButton.onClick.Invoke();
+                    string zh = view.Pager.FullText.Replace("\n", "");
+                    StringAssert.Contains("林素的字", zh, "RC-01 is settled in every seed.");
+                    Assert.That(zh.Contains("罗会长的笔迹"), Is.EqualTo(luo));
+                    Assert.That(zh.Contains("渔婆的笔迹"), Is.EqualTo(fisherwoman));
+                    view.Pager.FinishAll();
+                    if (capture != null)
+                        RpgFrameCapture.CaptureStoryCanvas(view.Body.GetComponentInParent<Canvas>(), capture + "-zh");
+                    RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                    string en = view.Pager.FullText.Replace("\n", " ");
+                    Assert.That(en.Contains("Chairman Luo's hand"), Is.EqualTo(luo));
+                    Assert.That(en.Contains("the fisherwoman's hand"), Is.EqualTo(fisherwoman));
+                    view.Pager.FinishAll();
+                    if (capture != null)
+                        RpgFrameCapture.CaptureStoryCanvas(view.Body.GetComponentInParent<Canvas>(), capture + "-en");
+                }
+            }
+            finally
+            {
+                RpgUiLocalization.SetLanguage(language);
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
         // Reads the desk in order until the wanted letter opens, checking its
         // button label first and its text in both languages.
         private static void AssertLetter(M16DeliveredLettersFlags letter,

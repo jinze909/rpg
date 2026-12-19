@@ -519,8 +519,13 @@ namespace Rpg.Runtime
             if (registerJustReviewed)
             {
                 bool knowsLinSu = (session.EligibleLetters & M16DeliveredLettersFlags.RC01ChenYan) != 0;
+                // Only the hands that actually wrote on a settled case's page.
+                bool baiji = (session.EligibleLetters & M16DeliveredLettersFlags.RC03Baiji) != 0;
+                bool reef = (session.EligibleLetters & M16DeliveredLettersFlags.RC04DingYue) != 0;
                 string register = Copy("m16.epilogue.desk.register", zh) +
                       (knowsLinSu ? Copy("m16.epilogue.desk.register_lin_su", zh) : string.Empty) +
+                      (baiji ? Copy("m16.epilogue.desk.register_chairman_luo", zh) : string.Empty) +
+                      (reef ? Copy("m16.epilogue.desk.register_fisherwoman", zh) : string.Empty) +
                       Copy("m16.epilogue.desk.register_next_time", zh);
                 return register + "\n" + tail;
             }

@@ -12139,6 +12139,14 @@ MonoBehaviour:
     m_Key: m15.banquet.guests.st03_backroom
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955270370
+    m_Key: m16.epilogue.desk.register_chairman_luo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270371
+    m_Key: m16.epilogue.desk.register_fisherwoman
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

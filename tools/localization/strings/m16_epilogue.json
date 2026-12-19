@@ -102,5 +102,7 @@
   "m16.epilogue.letter.two_doors_kept": {"en": "Yu He and Cheng Wu write about how the keys, the rooms and the studio are shared. Each still has a door of their own, and the table in the courtyard belongs to both.\n", "zh": "郁禾和程午来信，写钥匙、住处和工作室是怎么分的。两扇门还是各开各的，院子里那张桌子是两个人的。\n"},
   "m16.epilogue.letter.two_doors_shared": {"en": "Yu He and Cheng Wu write about how the keys, the rooms and the studio are shared. After the trial they moved into one room, and the other became the studio.\n", "zh": "郁禾和程午来信，写钥匙、住处和工作室是怎么分的。试住以后合用了一间，另一间改成了工作室。\n"},
   "m16.epilogue.letter.two_doors_local": {"en": "Cheng Wu stayed in Jingwan, and the two of them live by the rules they set at supper for keys, visitors and the studio.", "zh": "程午留在了镜湾，两个人照晚宴上定下的钥匙、访客和工作室的规矩过日子。"},
-  "m16.epilogue.letter.two_doors_away": {"en": "Cheng Wu is still away on his survey. Yu He sends him bread by post when she can, and a chore chart for two people in two places is pinned up in the courtyard.", "zh": "程午还在外地测绘。郁禾隔一阵就寄一回面包，院子里钉着一张两个人分在两地的家务表。"}
+  "m16.epilogue.letter.two_doors_away": {"en": "Cheng Wu is still away on his survey. Yu He sends him bread by post when she can, and a chore chart for two people in two places is pinned up in the courtyard.", "zh": "程午还在外地测绘。郁禾隔一阵就寄一回面包，院子里钉着一张两个人分在两地的家务表。"},
+  "m16.epilogue.desk.register_chairman_luo": {"en": " The Baiji mine page has a line in Chairman Luo's hand.", "zh": "白矶矿那一页多了一行字，是罗会长的笔迹。"},
+  "m16.epilogue.desk.register_fisherwoman": {"en": " Ding Yue's page has a line in the fisherwoman's hand.", "zh": "丁岳那一页多了一行字，是渔婆的笔迹。"}
 }
