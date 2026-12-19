@@ -319,3 +319,11 @@
 - 技术限制（lead-programmer 审查）。战斗借用场景里的 `OrkPartyBridge` 资源，目前只有 Bootstrap 场景有，别的场景里会显示“暂时打不了”只能退一步；结束时恢复 ORK 玩家组 0 和受控玩家（原先激活的若不是 0 号组，2026-12-17 起也会换回那一组，`RC05MountainSkirmishTests.LeavingTheSkirmishMakesTheStorysOwnOrkGroupActiveAgain`）；原队伍成员在战前没有实体时，ORK 恢复时临时生成的实体会被销毁；`RpgLiveCombatBladeSlashAndHitFlashOverhaul` 按类型找第一个 bridge，战斗期间可能找到这场的 bridge（只影响特效）——已修，查找时跳过 `RpgStoryBattleBridge`（488eb81c，2026-12-17 核对）。
 - 山路口的标记（#2920，2026-12-16）。原先标记山路的灯杆立在凹口右边，被前面的房子整根挡住，凹口看着像墙上缺了一块。灯杆挪到凹口里头、山路往上走的地方，黄昏时的灯也跟着挪到杆顶。`WhiteReedDressingTests` 检查西路三根灯杆都没被更靠前的道具挡住、黄昏各有一盏灯在杆顶，并检查山路凹口里头有一根。灯杆仍是占位美术。
 - 下一步。从路点走到对峙、打完进入会谈的走查已由 #2915 的 `CampaignMapTests.WhiteReedHillPathFightsForTheSaltAndReturnsToTheTalks` 带截图完成（2026-12-17 核对）；有真人试玩时观察第二回合领头差役蓄满时玩家的选择。
+
+## RC04-BEASTFIGHT-001 · RC-04 假声源伏击战，未验证项与占位（2026-12-19）
+
+- 内容（分支 `codex/pending/rc04-beast-fight`）。设计见 [剧情战斗清单](../docs/gameplay/STORY_ENCOUNTERS.md) "RC-04 杀兽"。新类 `RC04BeastFight`（复用 `RpgSkirmishRules/Runner/View`，共享文件未改）。`RC04DingYueVoyage` 以 `offerBeastFight: true` 建 `RC04DingYueReefHost`：礁上面板选假声源伏击时先开战；赢了宿主才调用会话原有的 `TryPrepareConsentedDecoyAmbush` 与 `TryConfirmDecoyBeastDefeat`，再走原按钮的提交；输了可重来或“退回船上，另想办法”回到面板、不写任何键。名册案件中枢（`ReturnRosterCasesHubHost`）仍用原构造，不提供这场战斗。
+- 未验证。本地没有 Unity：C# 只在本机用 Unity 参考 DLL 加桩编译过运行时与测试文件（无我方文件报错），EditMode 与两条新 PlayMode 测试（`RC04BeastFightTests.TheDecoyAmbushIsAnOrkFightThatOnlyLetsTheKillBeRecorded`、`ALostAmbushRetriesThenFallsBackWithoutWriting`）以及改过断言的 `RC04DingYueVoyageTests.QiQuesBoatFromTheQuayTakesDingYueAshore` 只在 Unity ORK P0 上跑，结果以同 SHA 为准。好不好玩、数值松紧（本地模拟：最快四回合三人都站着、剩 18/37；只出手不用本事七回合且鱼叉手开场被逼退；全打借声兽六回合判负；只防不打约九回合判负），玩家会不会想到第一回合就喊掉扑鱼叉手的那一下，都没有真人验证。没有手柄或真机证据；战斗截图由 PlayMode 测试产出，未逐张看过。
+- 共享框架缺口（未改共享文件）。场景稿强调“就这一个潮窗”，但共享规则没有回合上限，输了重打不消耗潮窗，文案写成“潮窗还在”来圆；要真做潮窗倒计时，需要 `RpgSkirmishRules` 支持回合上限或超时判负。共享面板的措辞是 RC-05 定的：爪子被打掉显示“退开了”，被打倒的船工显示“被逼退了”，预告写“要打使鱼叉的船工：10”而不是“扑”，借声兽被爪子挡着时写“有人顶在前面：打他只算一半”；面板也不支持每场自己的单位立绘或动词。为避开“喝令：下一拍蓄满”，借声兽的节奏里没有蓄力拍。
+- 占位。战斗是共享 UGUI 面板（牌、我方卡、指令按钮），雾海背景在面板的半透明遮罩下；没有借声兽、爪子或船工立绘、受击动画与特效；ORK 里的战斗单位借用场景 bridge 的占位资源（ART_REVIEW_REQUIRED）。战斗借用场景里的 `OrkPartyBridge`，正式流程里祁雀的船是否在有 bridge 的场景里打，没有自动测试走到（只在测试里的 Bootstrap 场景验证）；没有 bridge 时显示“这一仗在这里打不了”，只能退回船上。
+- 叙事。两名船工的分工、借声兽扣住礁石的两只爪子、“你”凭听雾的“早半拍”喊方位、祁雀守舵不参战、输了潮窗还在，都是场景稿没有的演出，已登记在清单“新增细节登记”，待叙事复核。场景稿“入口与暂定细节·判定”一条已同步改写。

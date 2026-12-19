@@ -23,7 +23,7 @@ namespace Rpg.Runtime
         private readonly Action<string, int> setInt;
         private readonly bool offerBeastFight;
         private RC04DingYueReefSession session;
-        private RC04BeastFight activeBeastFight;
+        private IDisposable activeBeastFight;
         private RC04ReefListeningView listeningView;
         private RC04ReefResolutionView resolutionView;
         private int? openedArrivalSequence;
@@ -40,7 +40,13 @@ namespace Rpg.Runtime
         public bool ApproachConfirmed => approachConfirmed;
         /// <summary>The decoy-ambush fight on screen, if any.</summary>
         public RC04BeastFight ActiveBeastFight =>
-            activeBeastFight != null && !activeBeastFight.IsDisposed ? activeBeastFight : null;
+            activeBeastFight is RC04BeastFight fight && !fight.IsDisposed ? fight : null;
+        /// <summary>
+        /// Builds the fight (Unity parent, report). Tests replace it to
+        /// report an outcome without ORK; the scene always fights in ORK.
+        /// </summary>
+        internal Func<Transform, Action<bool>, IDisposable> BeastFightFactory { get; set; } =
+            (uiParent, finished) => new RC04BeastFight(uiParent, finished);
         /// <summary>Runs once a resolution is saved and the reef panel has closed.</summary>
         public Action Settled { get; set; }
         public bool IsDisposed => disposed;
@@ -311,20 +317,29 @@ namespace Rpg.Runtime
         // back leaves the session (and every saved key) as it was.
         private IDisposable StartBeastFight(Action<bool> finished)
         {
-            if (disposed || parent == null || finished == null || ActiveBeastFight != null ||
+            if (activeBeastFight is RC04BeastFight stale && stale.IsDisposed)
+                activeBeastFight = null;
+            if (disposed || parent == null || finished == null || activeBeastFight != null ||
                 session == null || session.IsResolved || !session.TidalWindowLocated)
                 return null;
             RC04DingYueReefSession owner = session;
             int? arrival = openedArrivalSequence;
-            activeBeastFight = new RC04BeastFight(parent, won =>
+            IDisposable started = null;
+            bool reported = false;
+            started = BeastFightFactory(parent, won =>
             {
-                activeBeastFight = null;
+                if (reported) return;
+                reported = true;
+                if (ReferenceEquals(activeBeastFight, started))
+                    activeBeastFight = null;
                 // A fight that outlived its reef visit proves nothing.
                 bool current = !disposed && ReferenceEquals(session, owner) &&
                     openedArrivalSequence == arrival;
                 finished(current && won && ConfirmAmbushVictory(owner));
             });
-            return activeBeastFight;
+            if (!reported)
+                activeBeastFight = started;
+            return started;
         }
 
         private bool ConfirmAmbushVictory(RC04DingYueReefSession owner)
@@ -353,7 +368,7 @@ namespace Rpg.Runtime
 
         private void EndBeastFight()
         {
-            RC04BeastFight fight = activeBeastFight;
+            IDisposable fight = activeBeastFight;
             activeBeastFight = null;
             fight?.Dispose();
         }

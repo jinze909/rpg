@@ -354,7 +354,7 @@ namespace Rpg.Runtime
             // Before the ambush is fought, the choice says a fight comes first.
             labels[1].text = startBeastFight != null && !session.DecoyBeastDefeatVerified
                 ? RpgChoiceConsequences.Label(Copy("rc04.reef_resolution.choice.decoy", zh),
-                    Copy("rc04.beast_fight.choice.cost", zh), zh)
+                    Copy("rc04.reef_resolution.choice.decoy_cost", zh), zh)
                 : Copy("rc04.reef_resolution.choice.decoy", zh);
             labels[2].text = RpgChoiceConsequences.Label(Copy("rc04.reef_resolution.choice.lure", zh), Copy("rc04.reef_resolution.choice.lure_cost", zh), zh);
             labels[3].text = RpgChoiceConsequences.Label(Copy("rc04.reef_resolution.choice.beacon", zh), Copy("rc04.reef_resolution.choice.beacon_cost", zh), zh);

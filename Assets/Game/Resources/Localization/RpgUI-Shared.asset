@@ -12000,31 +12000,31 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270335
-    m_Key: rc04.beast_fight.unit.you
+    m_Key: rc04.reef_resolution.choice.decoy_cost
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270336
-    m_Key: rc04.beast_fight.unit.pole_hand
+    m_Key: rc04.beast_fight.unit.you
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270337
-    m_Key: rc04.beast_fight.unit.harpooner
+    m_Key: rc04.beast_fight.unit.pole_hand
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270338
-    m_Key: rc04.beast_fight.unit.beast
+    m_Key: rc04.beast_fight.unit.harpooner
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270339
-    m_Key: rc04.beast_fight.unit.left_claw
+    m_Key: rc04.beast_fight.unit.beast
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270340
-    m_Key: rc04.beast_fight.unit.right_claw
+    m_Key: rc04.beast_fight.unit.left_claw
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270341
-    m_Key: rc04.beast_fight.choice.cost
+    m_Key: rc04.beast_fight.unit.right_claw
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270342

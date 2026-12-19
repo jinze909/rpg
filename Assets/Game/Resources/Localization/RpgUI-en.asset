@@ -12003,31 +12003,31 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270335
-    m_Localized: "You"
+    m_Localized: "an ambush to fight first"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270336
-    m_Localized: "Pole hand"
+    m_Localized: "You"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270337
-    m_Localized: "Harpooner"
+    m_Localized: "Pole hand"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270338
-    m_Localized: "Voice mimic"
+    m_Localized: "Harpooner"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270339
-    m_Localized: "Left claw"
+    m_Localized: "Voice mimic"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270340
-    m_Localized: "Right claw"
+    m_Localized: "Left claw"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270341
-    m_Localized: "an ambush to fight first"
+    m_Localized: "Right claw"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270342

@@ -11999,31 +11999,31 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270335
-    m_Localized: "你"
+    m_Localized: "先打一场伏击"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270336
-    m_Localized: "撑篙的船工"
+    m_Localized: "你"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270337
-    m_Localized: "使鱼叉的船工"
+    m_Localized: "撑篙的船工"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270338
-    m_Localized: "借声兽"
+    m_Localized: "使鱼叉的船工"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270339
-    m_Localized: "左爪"
+    m_Localized: "借声兽"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270340
-    m_Localized: "右爪"
+    m_Localized: "左爪"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270341
-    m_Localized: "先打一场伏击"
+    m_Localized: "右爪"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270342
