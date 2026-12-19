@@ -161,8 +161,10 @@ namespace Rpg.Tests.Editor
                 RpgFrameCapture.CaptureOverlayCanvasAt(reefCanvas, "rc04-reef-ding-yue-zh-960x540", 960, 540);
                 Assert.That(reef.CanChoose(RC04Resolution.KillMimicBeastWithAyuanSong), Is.False,
                     "A Yuan is not aboard.");
-                Assert.That(reef.CanChoose(RC04Resolution.KillMimicBeastWithPreparedDecoy), Is.False,
-                    "No ambush was prepared.");
+                Assert.That(reef.OffersBeastFight, Is.True, "On Qi Que's boat the ambush can be fought.");
+                Assert.That(reef.CanChoose(RC04Resolution.KillMimicBeastWithPreparedDecoy), Is.True,
+                    "The decoy kill opens the ambush fight; nothing is prepared or written yet.");
+                Assert.That(voyage.Case.Session.DecoyAmbushPrepared, Is.False);
                 Assert.That(reef.CanChoose(RC04Resolution.LeaveWithSignalBeacon), Is.True);
 
                 yield return ClickWhenReady(host, reef.Pager, () => reef.BringDingYueButton);

@@ -8,6 +8,9 @@ namespace Rpg.Runtime
     /// availability gate, monotonic M05 arrival identity, three-round salt-fog
     /// listening view, verified tidal-window reef approach handoff, and
     /// four-choice on-reef resolution view with retry-safe Makinom persistence.
+    /// When the scene offers it, the decoy-ambush kill is fought out as an
+    /// ORK story skirmish (<see cref="RC04BeastFight"/>) before the existing
+    /// commit; only a won fight prepares and verifies the session's ambush.
     /// </summary>
     public sealed class RC04DingYueReefHost : IDisposable
     {
@@ -18,7 +21,9 @@ namespace Rpg.Runtime
         private readonly Func<RC04Resolution, bool> verifiedSceneConditions;
         private readonly Func<string, int> getInt;
         private readonly Action<string, int> setInt;
+        private readonly bool offerBeastFight;
         private RC04DingYueReefSession session;
+        private RC04BeastFight activeBeastFight;
         private RC04ReefListeningView listeningView;
         private RC04ReefResolutionView resolutionView;
         private int? openedArrivalSequence;
@@ -33,6 +38,9 @@ namespace Rpg.Runtime
         public RC04ReefResolutionView ActiveResolutionView =>
             (resolutionView != null && !resolutionView.IsDisposed) ? resolutionView : null;
         public bool ApproachConfirmed => approachConfirmed;
+        /// <summary>The decoy-ambush fight on screen, if any.</summary>
+        public RC04BeastFight ActiveBeastFight =>
+            activeBeastFight != null && !activeBeastFight.IsDisposed ? activeBeastFight : null;
         /// <summary>Runs once a resolution is saved and the reef panel has closed.</summary>
         public Action Settled { get; set; }
         public bool IsDisposed => disposed;
@@ -46,8 +54,25 @@ namespace Rpg.Runtime
             Func<RC04Resolution, bool> verifiedSceneConditions,
             Func<string, int> getInt,
             Action<string, int> setInt)
+            : this(parent, canApproachReef, verifiedSceneConditions, getInt, setInt, false)
+        {
+        }
+
+        /// <param name="offerBeastFight">
+        /// True where the scene can stage the decoy ambush as an ORK fight
+        /// (Qi Que's boat at sea): the decoy-kill choice then opens
+        /// <see cref="RC04BeastFight"/> instead of staying shut.
+        /// </param>
+        public RC04DingYueReefHost(
+            Transform parent,
+            Func<bool> canApproachReef,
+            Func<RC04Resolution, bool> verifiedSceneConditions,
+            Func<string, int> getInt,
+            Action<string, int> setInt,
+            bool offerBeastFight)
         {
             if (parent == null) throw new ArgumentNullException(nameof(parent));
+            this.offerBeastFight = offerBeastFight;
             this.parent = parent;
             this.canApproachReef = canApproachReef ??
                 throw new ArgumentNullException(nameof(canApproachReef));
@@ -156,7 +181,8 @@ namespace Rpg.Runtime
                 // Keep the original listening view until construction and
                 // its scene-evidence callbacks have finished successfully.
                 var next = new RC04ReefResolutionView(
-                    parent, expectedSession, verifiedSceneConditions, HandleResolutionRequested);
+                    parent, expectedSession, verifiedSceneConditions, HandleResolutionRequested,
+                    offerBeastFight ? new Func<Action<bool>, IDisposable>(StartBeastFight) : null);
                 try
                 {
                     RequireApproach();
@@ -279,6 +305,59 @@ namespace Rpg.Runtime
             }
         }
 
+        // The reef panel's decoy-kill choice: the ambush is fought in ORK.
+        // A won fight is the actual battle the session needs; only then is
+        // the consented ambush prepared and the kill verified, so falling
+        // back leaves the session (and every saved key) as it was.
+        private IDisposable StartBeastFight(Action<bool> finished)
+        {
+            if (disposed || parent == null || finished == null || ActiveBeastFight != null ||
+                session == null || session.IsResolved || !session.TidalWindowLocated)
+                return null;
+            RC04DingYueReefSession owner = session;
+            int? arrival = openedArrivalSequence;
+            activeBeastFight = new RC04BeastFight(parent, won =>
+            {
+                activeBeastFight = null;
+                // A fight that outlived its reef visit proves nothing.
+                bool current = !disposed && ReferenceEquals(session, owner) &&
+                    openedArrivalSequence == arrival;
+                finished(current && won && ConfirmAmbushVictory(owner));
+            });
+            return activeBeastFight;
+        }
+
+        private bool ConfirmAmbushVictory(RC04DingYueReefSession owner)
+        {
+            if (owner.IsResolved || owner.AyuanSongPlayed)
+                return false;
+            if (!owner.DecoyAmbushPrepared)
+            {
+                // Safe return: the scene still holds the boat and its tide
+                // window. The hands who fought are the ones who agreed to;
+                // the won fight is the capability. The extra preparation is
+                // the decoy and the ambush laid inside that one tide window
+                // (provisional, SCENE_SCRIPT_RC04 入口与暂定细节).
+                bool safeReturn = canApproachReef() &&
+                    verifiedSceneConditions(RC04Resolution.KillMimicBeastWithPreparedDecoy);
+                if (!owner.TryPrepareConsentedDecoyAmbush(
+                        safeReturnConfirmed: safeReturn,
+                        crewVolunteered: true,
+                        combatCapable: true,
+                        extraPreparationCostPaid: true))
+                    return false;
+            }
+            return owner.DecoyBeastDefeatVerified ||
+                owner.TryConfirmDecoyBeastDefeat(actualBattleVictory: true);
+        }
+
+        private void EndBeastFight()
+        {
+            RC04BeastFight fight = activeBeastFight;
+            activeBeastFight = null;
+            fight?.Dispose();
+        }
+
         private sealed class AbandonedReefException : Exception { }
 
         private bool MatchesSessionOutcome(RC04ReefRecord saved, RC04Resolution resolution)
@@ -294,6 +373,7 @@ namespace Rpg.Runtime
         {
             if (disposed) return;
             disposed = true;
+            EndBeastFight();
             listeningView?.Dispose();
             listeningView = null;
             resolutionView?.Dispose();

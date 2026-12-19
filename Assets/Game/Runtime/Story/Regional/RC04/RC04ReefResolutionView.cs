@@ -12,6 +12,12 @@ namespace Rpg.Runtime
     ///
     /// The scene callback is the single authority to record the outcome
     /// through RC04DingYueReefSession.TryResolveReef/Makinom.
+    ///
+    /// When the scene offers the beast fight (RC04BeastFight), choosing the
+    /// decoy-ambush kill plays that ORK fight first, with this panel hidden
+    /// over the fogbound sea. Only a won fight that the scene turned into a
+    /// verified decoy kill goes on to the same commit as the button; falling
+    /// back returns to this panel with every choice as it was.
     /// </summary>
     public sealed class RC04ReefResolutionView : IDisposable
     {
@@ -33,6 +39,11 @@ namespace Rpg.Runtime
         private readonly RC04DingYueReefSession session;
         private Func<RC04Resolution, bool> verifiedSceneConditions;
         private Func<RC04Resolution, bool> onResolutionRequested;
+        // Starts the beast fight; reports true once it was won and the
+        // scene verified the decoy kill, false when the player fell back.
+        private readonly Func<Action<bool>, IDisposable> startBeastFight;
+        private IDisposable activeBeastFight;
+        private object beastFightToken;
         private bool submitting;
         private bool delivered;
         private bool? portraitLayout;
@@ -52,6 +63,10 @@ namespace Rpg.Runtime
         public Button BringDingYueButton => buttons[2];
         public Button BeaconButton => buttons[3];
         public bool ResolutionDelivered => delivered;
+        /// <summary>The decoy-ambush kill is fought out (RC04BeastFight) before it is recorded.</summary>
+        public bool OffersBeastFight => startBeastFight != null;
+        /// <summary>The beast fight is on screen and this panel is hidden under it.</summary>
+        public bool BeastFightActive => activeBeastFight != null;
         public bool IsDisposed => disposed || CanvasDestroyed();
 
         public RC04ReefResolutionView(
@@ -59,8 +74,19 @@ namespace Rpg.Runtime
             RC04DingYueReefSession session,
             Func<RC04Resolution, bool> verifiedSceneConditions,
             Func<RC04Resolution, bool> onResolutionRequested)
+            : this(parent, session, verifiedSceneConditions, onResolutionRequested, null)
+        {
+        }
+
+        public RC04ReefResolutionView(
+            Transform parent,
+            RC04DingYueReefSession session,
+            Func<RC04Resolution, bool> verifiedSceneConditions,
+            Func<RC04Resolution, bool> onResolutionRequested,
+            Func<Action<bool>, IDisposable> startBeastFight)
         {
             if (parent == null) throw new ArgumentNullException(nameof(parent));
+            this.startBeastFight = startBeastFight;
             this.session = session ?? throw new ArgumentNullException(nameof(session));
             this.verifiedSceneConditions = verifiedSceneConditions ??
                 throw new ArgumentNullException(nameof(verifiedSceneConditions));
@@ -209,7 +235,7 @@ namespace Rpg.Runtime
         public bool CanChoose(RC04Resolution resolution)
         {
             if (disposed || delivered || submitting || CanvasDestroyed() ||
-                !session.TidalWindowLocated ||
+                activeBeastFight != null || !session.TidalWindowLocated ||
                 session.IsResolved || verifiedSceneConditions == null ||
                 !verifiedSceneConditions(resolution))
                 return false;
@@ -219,9 +245,12 @@ namespace Rpg.Runtime
                 case RC04Resolution.KillMimicBeastWithAyuanSong:
                     return session.AyuanSongPlayed && !session.DecoyAmbushPrepared;
                 case RC04Resolution.KillMimicBeastWithPreparedDecoy:
-                    return session.DecoyAmbushPrepared &&
-                        session.DecoyBeastDefeatVerified &&
-                        !session.AyuanSongPlayed;
+                    if (session.AyuanSongPlayed)
+                        return false;
+                    if (session.DecoyAmbushPrepared && session.DecoyBeastDefeatVerified)
+                        return true;
+                    // Not yet fought: the choice opens the ambush fight.
+                    return startBeastFight != null && !session.DecoyBeastDefeatVerified;
                 case RC04Resolution.BringDingYueBack:
                 case RC04Resolution.LeaveWithSignalBeacon:
                     return true;
@@ -322,7 +351,11 @@ namespace Rpg.Runtime
             }
 
             labels[0].text = Copy("rc04.reef_resolution.choice.song", zh);
-            labels[1].text = Copy("rc04.reef_resolution.choice.decoy", zh);
+            // Before the ambush is fought, the choice says a fight comes first.
+            labels[1].text = startBeastFight != null && !session.DecoyBeastDefeatVerified
+                ? RpgChoiceConsequences.Label(Copy("rc04.reef_resolution.choice.decoy", zh),
+                    Copy("rc04.beast_fight.choice.cost", zh), zh)
+                : Copy("rc04.reef_resolution.choice.decoy", zh);
             labels[2].text = RpgChoiceConsequences.Label(Copy("rc04.reef_resolution.choice.lure", zh), Copy("rc04.reef_resolution.choice.lure_cost", zh), zh);
             labels[3].text = RpgChoiceConsequences.Label(Copy("rc04.reef_resolution.choice.beacon", zh), Copy("rc04.reef_resolution.choice.beacon_cost", zh), zh);
 
@@ -385,6 +418,17 @@ namespace Rpg.Runtime
                 Refresh();
                 return;
             }
+            if (choice == RC04Resolution.KillMimicBeastWithPreparedDecoy &&
+                !(session.DecoyAmbushPrepared && session.DecoyBeastDefeatVerified))
+            {
+                BeginBeastFight();
+                return;
+            }
+            Submit(choice);
+        }
+
+        private void Submit(RC04Resolution choice)
+        {
             submitting = true;
             Refresh();
             try
@@ -401,6 +445,56 @@ namespace Rpg.Runtime
                 submitting = false;
                 if (!disposed) Refresh();
             }
+        }
+
+        private void BeginBeastFight()
+        {
+            if (startBeastFight == null || activeBeastFight != null)
+                return;
+            // The fight plays over the fogbound sea (the backdrop lives in
+            // this canvas), so only the reef panel steps aside.
+            panel.gameObject.SetActive(false);
+            var token = new object();
+            beastFightToken = token;
+            IDisposable started = null;
+            try
+            {
+                started = startBeastFight(won => HandleBeastFightFinished(token, won));
+            }
+            finally
+            {
+                if (ReferenceEquals(beastFightToken, token) && started != null)
+                {
+                    activeBeastFight = started;
+                }
+                else
+                {
+                    if (ReferenceEquals(beastFightToken, token))
+                        beastFightToken = null;
+                    if (!disposed && panel != null && started == null)
+                        panel.gameObject.SetActive(true);
+                }
+            }
+        }
+
+        // Won: the decoy kill the player chose is committed exactly as the
+        // button would. Fell back: the reef panel again, nothing changed.
+        private void HandleBeastFightFinished(object token, bool won)
+        {
+            if (!ReferenceEquals(beastFightToken, token))
+                return;
+            beastFightToken = null;
+            activeBeastFight = null;
+            if (disposed || IsDestroyedExternally())
+                return;
+            panel.gameObject.SetActive(true);
+            if (won && session.DecoyAmbushPrepared && session.DecoyBeastDefeatVerified &&
+                CanChoose(RC04Resolution.KillMimicBeastWithPreparedDecoy))
+            {
+                Submit(RC04Resolution.KillMimicBeastWithPreparedDecoy);
+                return;
+            }
+            Refresh();
         }
 
         private bool IsDestroyedExternally()
@@ -428,6 +522,10 @@ namespace Rpg.Runtime
             if (disposed) return;
             disposed = true;
             RpgUiLocalization.Changed -= Refresh;
+            beastFightToken = null;
+            IDisposable fight = activeBeastFight;
+            activeBeastFight = null;
+            fight?.Dispose();
             verifiedSceneConditions = null;
             onResolutionRequested = null;
             foreach (Button button in buttons)

@@ -1,0 +1,14 @@
+{
+  "rc04.beast_fight.unit.you": {"en": "You", "zh": "你"},
+  "rc04.beast_fight.unit.pole_hand": {"en": "Pole hand", "zh": "撑篙的船工"},
+  "rc04.beast_fight.unit.harpooner": {"en": "Harpooner", "zh": "使鱼叉的船工"},
+  "rc04.beast_fight.unit.beast": {"en": "Voice mimic", "zh": "借声兽"},
+  "rc04.beast_fight.unit.left_claw": {"en": "Left claw", "zh": "左爪"},
+  "rc04.beast_fight.unit.right_claw": {"en": "Right claw", "zh": "右爪"},
+  "rc04.beast_fight.choice.cost": {"en": "an ambush to fight first", "zh": "先打一场伏击"},
+  "rc04.beast_fight.title": {"en": "The Ambush Behind the Reef", "zh": "礁后伏击"},
+  "rc04.beast_fight.objective": {"en": "The decoy calls out on the far side of the reef, and the voice mimic goes after it. While a claw still grips the rock it stays tucked behind, and your blows count half. It lunges half a beat ahead of the voice it borrowed, the early reply you heard in the fog, so you can call where it comes from. Qi Que keeps the helm and the tide window home.", "zh": "假声源在礁石另一边一声一声地响，借声兽追了过去。只要还有一只爪子扣着礁石，它就缩在后面，打它只算一半。它总比借来的那个声音早半拍扑出来，就是你在雾里听过的那种抢答，你能喊出它从哪边来。祁雀守着舵和回程的潮窗。"},
+  "rc04.beast_fight.won": {"en": "The beast lunges one last time and lands on the decoy. The harpoon comes down after it. The voice in the fog breaks off.", "zh": "借声兽最后扑了一次，扑在假声源上。鱼叉跟着落了下去。雾里那个声音断了。"},
+  "rc04.beast_fight.lost": {"en": "All three of you are driven back to the boat. Nobody is badly hurt. The beast leaves the decoy and slips back into the fog. Qi Que looks at the water: the tide window still holds.", "zh": "三个人都被逼回了船边，没有人伤得重。借声兽丢下假声源，又缩回了雾里。祁雀看了一眼潮水：潮窗还在。"},
+  "rc04.beast_fight.back_off": {"en": "Back to the boat; think again", "zh": "退回船上，另想办法"}
+}

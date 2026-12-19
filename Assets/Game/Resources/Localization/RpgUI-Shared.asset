@@ -11999,6 +11999,54 @@ MonoBehaviour:
     m_Key: st06.taoji_homecoming.pavilion.theirs
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955270335
+    m_Key: rc04.beast_fight.unit.you
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270336
+    m_Key: rc04.beast_fight.unit.pole_hand
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270337
+    m_Key: rc04.beast_fight.unit.harpooner
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270338
+    m_Key: rc04.beast_fight.unit.beast
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270339
+    m_Key: rc04.beast_fight.unit.left_claw
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270340
+    m_Key: rc04.beast_fight.unit.right_claw
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270341
+    m_Key: rc04.beast_fight.choice.cost
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270342
+    m_Key: rc04.beast_fight.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270343
+    m_Key: rc04.beast_fight.objective
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270344
+    m_Key: rc04.beast_fight.won
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270345
+    m_Key: rc04.beast_fight.lost
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270346
+    m_Key: rc04.beast_fight.back_off
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

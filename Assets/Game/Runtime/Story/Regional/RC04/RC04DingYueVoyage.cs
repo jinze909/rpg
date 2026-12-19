@@ -21,9 +21,10 @@ namespace Rpg.Runtime
     /// agrees to the one short tide window and sails from Linchao (not the
     /// Red Salt outer harbor of the scene script); the boat, the hands and the
     /// way out count as settled while the player is out on her boat. A Yuan
-    /// is not aboard and no decoy ambush is prepared, so the two ways of
-    /// killing the beast stay shut; bringing Ding Yue ashore and the beacon
-    /// are open.
+    /// is not aboard, so the song kill stays shut. The decoy-ambush kill is
+    /// fought out as an ORK story battle (<see cref="RC04BeastFight"/>, 2026-12-19):
+    /// only a won fight lets it be recorded. Bringing Ding Yue ashore and the
+    /// beacon are open as before.
     ///
     /// The crossing writes nothing; only the case's own resolution writes,
     /// through <see cref="RC04DingYueReefHost"/>.
@@ -68,7 +69,8 @@ namespace Rpg.Runtime
             this.released = released;
             this.finished = finished;
             this.arrival = arrival;
-            host = new RC04DingYueReefHost(parent, () => AtSea, _ => AtSea, getInt, setInt);
+            host = new RC04DingYueReefHost(parent, () => AtSea, _ => AtSea, getInt, setInt,
+                offerBeastFight: true);
             host.Settled = ShowEnding;
         }
 
@@ -116,6 +118,8 @@ namespace Rpg.Runtime
         public RC04ReefListeningView ActiveListening => host.ActiveListeningView;
         public RC04ReefResolutionView ActiveReef => host.ActiveResolutionView;
         public RC04DingYueReefHost Case => host;
+        /// <summary>The decoy-ambush fight over the fogbound sea, if one is on.</summary>
+        public RC04BeastFight ActiveBeastFight => host.ActiveBeastFight;
         internal FogSeaCardBackdrop CardSea { get; private set; }
         public RC04ReefFogBackdrop FogSea { get; private set; }
         /// <summary>The player has boarded: the town is gone until the boat is back.</summary>
@@ -260,6 +264,7 @@ namespace Rpg.Runtime
             RC04ReefResolutionView reef = ActiveReef;
             listening?.LayoutForViewportAspect(aspect);
             reef?.LayoutForViewportAspect(aspect);
+            host.ActiveBeastFight?.View?.LayoutForViewportAspect(aspect);
             FogSea?.Layout(aspect, seaPanel);
         }
 
