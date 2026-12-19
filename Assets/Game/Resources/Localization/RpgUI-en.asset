@@ -12126,6 +12126,22 @@ MonoBehaviour:
     m_Localized: "Someone hands you a theater ticket, signed with the stage name Liu Ling chose for herself. On it: \"I owe you a thank-you.\""
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955270366
+    m_Localized: "On the river a single lantern boat drifts by, lettered \"Made by Xie Zhi and Wen Sheng\"."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270367
+    m_Localized: "On the river two lanterns drift side by side, one lettered Xie Zhi, the other Wen Sheng."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270368
+    m_Localized: "Word comes from Zhongling: the old bathhouse has a freshly painted sign, and there is a name in the bookkeeper's column."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270369
+    m_Localized: "Word comes from Zhongling: the new bathhouse sign hangs over the laundry's back room."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

@@ -89,6 +89,45 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void TheLanternsAndTheBathhouseSignFollowTheirSettledStories()
+        {
+            var none = new Dictionary<string, int>();
+            Assert.That(M15BanquetGuests.LampsKey(Reader(none)), Is.Null);
+            Assert.That(M15BanquetGuests.BathhouseKey(Reader(none)), Is.Null);
+
+            foreach (ST02BidMode mode in new[] { ST02BidMode.JointBidWithWrittenTerms, ST02BidMode.IndependentWithSubcontract })
+            {
+                var values = new Dictionary<string, int>();
+                Assert.That(ST02RiverLanternsFacts.TryRecord(new ST02RiverLanternsRecord(
+                    ST02InspectionFlags.All, true, true, ST02TrialDisclosure.PublishToBoth, mode,
+                    ST02LockRescueMethod.BraceHullStressPoint), Reader(values), (k, v) => values[k] = v), Is.True);
+                Assert.That(M15BanquetGuests.LampsKey(Reader(values)), Is.EqualTo(
+                    mode == ST02BidMode.JointBidWithWrittenTerms
+                        ? M15BanquetGuests.LampsJointKey : M15BanquetGuests.LampsTwoKey));
+                Assert.That(M15BanquetGuests.Seated(Reader(values)), Is.True);
+                RecordRollCall(values);
+                Assert.That(M15BanquetGuests.Due(Reader(values)), Is.True);
+                Assert.That(M15BanquetGuests.BodyKey(Reader(values)), Is.EqualTo(RpgStoryChoiceCardView.JoinBodyKeys(
+                    M15BanquetGuests.OpeningKey, M15BanquetGuests.LampsKey(Reader(values)))));
+            }
+
+            var expected = new Dictionary<ST03BathhouseChoice, string>
+            {
+                { ST03BathhouseChoice.ReopenWithSubsidizedHours, M15BanquetGuests.BathhouseSignKey },
+                { ST03BathhouseChoice.ElderRunLaundryBackroom, M15BanquetGuests.BathhouseBackroomKey },
+                { ST03BathhouseChoice.SellAndRelocateToCareHome, null },
+            };
+            foreach (var pair in expected)
+            {
+                var values = new Dictionary<string, int>();
+                Assert.That(ST03BathhouseFacts.TryRecord(new ST03BathhouseRecord(pair.Key, true, true, true, true),
+                    Reader(values), (k, v) => values[k] = v), Is.True);
+                Assert.That(M15BanquetGuests.BathhouseKey(Reader(values)), Is.EqualTo(pair.Value),
+                    "A sold bathhouse puts no new sign up at the old site.");
+            }
+        }
+
+        [Test]
         public void TheTallGuestsCardFitsEveryGuestInBothLanguagesAndOrientations()
         {
             var root = new GameObject("M15 banquet guests, all of them");
@@ -104,7 +143,8 @@ namespace Rpg.Tests.Editor
                     {
                         card = new RpgStoryChoiceCardView(root.transform, "m15.banquet.heading",
                             RpgStoryChoiceCardView.JoinBodyKeys(M15BanquetGuests.TogetherBodyKey,
-                                M15BanquetGuests.TicketKeyThanks, M15BanquetGuests.TaoJiCoverUpKey),
+                                M15BanquetGuests.TicketKeyThanks, M15BanquetGuests.LampsTwoKey,
+                                M15BanquetGuests.BathhouseSignKey, M15BanquetGuests.TaoJiCoverUpKey),
                             (M15BanquetGuests.SeatLabelKey, () => { }));
                         card.Tall = true;
                         card.LayoutForViewportAspect(portrait ? 320f / 800f : 16f / 9f);

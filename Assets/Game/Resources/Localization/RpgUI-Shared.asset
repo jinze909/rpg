@@ -12123,6 +12123,22 @@ MonoBehaviour:
     m_Key: m15.banquet.guests.st01_ticket_thanks
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955270366
+    m_Key: m15.banquet.guests.st02_joint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270367
+    m_Key: m15.banquet.guests.st02_two
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270368
+    m_Key: m15.banquet.guests.st03_sign
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270369
+    m_Key: m15.banquet.guests.st03_backroom
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

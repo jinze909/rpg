@@ -12122,6 +12122,22 @@ MonoBehaviour:
     m_Localized: "有人递给你一张戏票，署着柳翎自己取的艺名，票上写着“我欠你一句谢谢”。"
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955270366
+    m_Localized: "河面上漂过一只灯舟，上面写着“谢枝·闻笙 合制”。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270367
+    m_Localized: "河面上漂着两盏灯，一盏写着谢枝，一盏写着闻笙，并排。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270368
+    m_Localized: "钟岭那边捎来话：旧浴堂的门口换了新漆的牌子，账房那一栏有一个名字。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270369
+    m_Localized: "钟岭那边捎来话：新浴舍的牌子挂在了洗衣铺的后间。"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
