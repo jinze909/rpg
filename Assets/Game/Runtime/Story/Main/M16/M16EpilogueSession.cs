@@ -24,6 +24,9 @@ namespace Rpg.Runtime
         public ST02BidMode? LanternLetterBidMode { get; }
         public RC02Resolution? BorrowedNameLetterResolution { get; }
         public RC05Resolution? ThirdSquadLetterResolution { get; }
+        public RC03Resolution? BaijiLetterResolution { get; private set; }
+        public RC04Resolution? DingYueLetterResolution { get; private set; }
+        public ST03BathhouseChoice? BathhouseLetterChoice { get; private set; }
         public M15SteleInscription SteleInscription { get; }
         public bool ShenLiWillingToMeet { get; }
         public M16RespectAgencyTone ClosingTone { get; }
@@ -113,9 +116,27 @@ namespace Rpg.Runtime
                 RC05ThirdSquadFacts.TryRead(getInt, out RC05ThirdSquadRecord? thirdSquad) &&
                 thirdSquad.HasValue)
                 thirdSquadResolution = thirdSquad.Value.Resolution;
+            RC03Resolution? baijiResolution = null;
+            if ((eligible & M16DeliveredLettersFlags.RC03Baiji) != 0 &&
+                RC03BaijiMineFacts.TryRead(getInt, out RC03BaijiMineRecord? baiji) &&
+                baiji.HasValue)
+                baijiResolution = baiji.Value.Resolution;
+            RC04Resolution? dingYueResolution = null;
+            if ((eligible & M16DeliveredLettersFlags.RC04DingYue) != 0 &&
+                RC04DingYueReefFacts.TryRead(getInt, out RC04ReefRecord? reef) &&
+                reef.HasValue)
+                dingYueResolution = reef.Value.Resolution;
+            ST03BathhouseChoice? bathhouseChoice = null;
+            if ((eligible & M16DeliveredLettersFlags.ST03Bathhouse) != 0 &&
+                ST03BathhouseFacts.TryRead(getInt, out ST03BathhouseRecord? bathhouse) &&
+                bathhouse.HasValue)
+                bathhouseChoice = bathhouse.Value.Choice;
             session = new M16EpilogueSession(eligible, chenYanOutcome, lanternBidMode, borrowedNameResolution,
                 thirdSquadResolution, m15.Value.SteleInscription, shenLiWillingToMeet, closingTone,
                 EvaluateTaoJiLeftWoodRack(getInt));
+            session.BaijiLetterResolution = baijiResolution;
+            session.DingYueLetterResolution = dingYueResolution;
+            session.BathhouseLetterChoice = bathhouseChoice;
             return true;
         }
 
@@ -150,7 +171,10 @@ namespace Rpg.Runtime
             if (letter != M16DeliveredLettersFlags.RC01ChenYan &&
                 letter != M16DeliveredLettersFlags.RC02ZhengYuan &&
                 letter != M16DeliveredLettersFlags.RC05ThirdSquad &&
-                letter != M16DeliveredLettersFlags.ST02RiverLanterns)
+                letter != M16DeliveredLettersFlags.ST02RiverLanterns &&
+                letter != M16DeliveredLettersFlags.RC03Baiji &&
+                letter != M16DeliveredLettersFlags.RC04DingYue &&
+                letter != M16DeliveredLettersFlags.ST03Bathhouse)
                 return false;
             if ((EligibleLetters & letter) == 0 || (LettersRead & letter) != 0)
                 return false;

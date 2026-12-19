@@ -12022,6 +12022,62 @@ MonoBehaviour:
     m_Localized: "陶霁和小满坐在一起。小满没带点心来。她看了你一眼。\n小满：“那两位顾客还在等。等人跟他们说清楚，也等着退钱。”"
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955270341
+    m_Localized: "拆读白矶岛来信"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270342
+    m_Localized: "拆读白矶岛的回执"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270343
+    m_Localized: "拆读丁岳来信"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270344
+    m_Localized: "拆读丁岳礁的消息"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270345
+    m_Localized: "拆读钟岭来信"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270346
+    m_Localized: "白矶岛来信，罗会长和蓝箬一起署的名。\n接手二号泵的人已经学完了。蓝箬还在白矶等跨海的舱位。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270347
+    m_Localized: "白矶岛寄来一张公事回执。\n二号泵直接供水的半岛停了两天水，全岛限量配水，后来抢修好了。信里没有一个字提蓝箬。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270348
+    m_Localized: "蓝箬寄来回信。约好的一年已经满了。\n她谢谢你替她寄信打听父亲的下落。走还是留，她说她自己定。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270349
+    m_Localized: "丁岳来信。\n夜里再没有借声兽应答，他也不再对着夜雾叫名字了。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270350
+    m_Localized: "丁岳来信，头一句先说他已经上岸做工了。\n赔偿还在谈。渔婆等他一句实话，他等渔婆一句准话。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270351
+    m_Localized: "丁岳礁那边捎来消息，航标立起来了。\n守航标的人还没定下来，礁上没人值守，过往的船还得绕远。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270352
+    m_Localized: "钟岭来信。\n旧浴堂门口换了新漆的牌子，伍肃守着柜台，账房那一栏写着他的名字。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270353
+    m_Localized: "钟岭来信。\n新牌子挂在洗衣铺后间的浴舍门口，老人们自己排着班烧水。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270354
+    m_Localized: "钟岭来信。\n旧浴堂卖掉了，原址没有再挂新牌。疗养院排好了洗浴的日子，伍肃在那边记账。"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

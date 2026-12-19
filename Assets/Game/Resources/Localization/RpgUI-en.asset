@@ -12026,6 +12026,62 @@ MonoBehaviour:
     m_Localized: "Xiaoman sits by Tao Ji, empty-handed: \"Two customers are owed a word and a refund.\""
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955270341
+    m_Localized: "Read the letter from Baiji Island"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270342
+    m_Localized: "Read the receipt from Baiji Island"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270343
+    m_Localized: "Read Ding Yue's letter"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270344
+    m_Localized: "Read the news from Ding Yue's reef"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270345
+    m_Localized: "Read the letter from Zhongling"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270346
+    m_Localized: "A letter from Baiji Island, signed by Chairman Luo and Lan Ruo together.\nThe people taking over No. 2 pump have finished their training. Lan Ruo is still waiting on Baiji for a berth across the sea."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270347
+    m_Localized: "An official receipt from Baiji Island.\nThe peninsula on No. 2 pump went without water for two days, and the whole island was rationed until the repairs were done. There is not one word about Lan Ruo."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270348
+    m_Localized: "Lan Ruo sends a reply. The year you agreed on is up.\nShe thanks you for sending letters to ask after her father. Whether she stays or goes, she writes, she will decide herself."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270349
+    m_Localized: "A letter from Ding Yue.\nNothing answers in the night any more, and he has stopped calling names into the fog."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270350
+    m_Localized: "A letter from Ding Yue. He is ashore first of all, and working.\nThe compensation is still being talked over. The fisherwoman is waiting for the truth from him, and he is waiting for her answer."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270351
+    m_Localized: "News from Ding Yue's reef: the beacon is up.\nNo one has been settled on to keep watch over it, so no one is out on the reef, and ships still go the long way round."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270352
+    m_Localized: "A letter from Zhongling.\nThe old bathhouse has a freshly painted sign over the door. Wu Su keeps the counter, and his name is in the bookkeeper's column."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270353
+    m_Localized: "A letter from Zhongling.\nThe new sign hangs over the bathhouse in the laundry's back room, and the old folk take turns heating the water themselves."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270354
+    m_Localized: "A letter from Zhongling.\nThe old bathhouse was sold, and no new sign went up at the old site. The care home has set its bathing days, and Wu Su keeps its books."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
