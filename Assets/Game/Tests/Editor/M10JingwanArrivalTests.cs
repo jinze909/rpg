@@ -125,6 +125,52 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void TheM10MorningIsAnOrdinaryDayWithTravellersAtTheNoticeBoard()
+        {
+            Dictionary<string, int> values = SeedThroughBerthTable();
+            var written = new List<string>();
+            M06MineCampSceneHost host = Resume(root.transform, values, written, () => { });
+            try
+            {
+                M10JingwanArrival trip = host.ActiveJingwanArrival;
+                Assert.That(trip, Is.Not.Null);
+                AssertOrdinaryMorningWithTravellers(trip);
+                Assert.That(written, Is.Empty, "The travellers and the ordinary morning write nothing.");
+            }
+            finally
+            {
+                host.Dispose();
+            }
+        }
+
+        // Weeks after the memorial day: daylight, no festival crowd, two
+        // early travellers either side of the board front, and the board
+        // front, the ferry steps and the spawn cell left open.
+        private static void AssertOrdinaryMorningWithTravellers(M10JingwanArrival trip)
+        {
+            LinchaoSquareWorld world = trip.Walk.World;
+            Assert.That(world.TimeOfDay, Is.EqualTo(LinchaoTimeOfDay.Day));
+            Assert.That(world.FestivalOver, Is.True, "M10 is an ordinary morning, not the M00 festival.");
+            Assert.That(world.VisibleTownspersonCount, Is.EqualTo(world.OrdinaryDayTownspersonCount));
+            Assert.That(world.VisibleTownspersonCount, Is.GreaterThan(0).And.LessThan(world.TownspersonCount));
+            Assert.That(world.Map.TryGetMarker(M10JingwanArrival.NoticeBoardMarker, out Vector2Int board), Is.True);
+            Assert.That(world.Map.TryGetMarker(M10JingwanArrival.FerryMarker, out Vector2Int ferry), Is.True);
+            Assert.That(M10JingwanArrival.TravellerKeys.Length, Is.EqualTo(2));
+            for (int i = 0; i < M10JingwanArrival.TravellerKeys.Length; i++)
+            {
+                Assert.That(world.HasResidentAt(M10JingwanArrival.TravellerKeys[i]), Is.True,
+                    M10JingwanArrival.TravellerKeys[i]);
+                Vector2Int cell = board + M10JingwanArrival.TravellerOffsets[i];
+                Assert.That(world.IsOccupied(cell), Is.True, "Traveller " + i + " stands beside the board.");
+                Assert.That(Mathf.Abs(cell.x - board.x) + Mathf.Abs(cell.y - board.y), Is.LessThanOrEqualTo(2));
+            }
+            Assert.That(world.IsOccupied(board), Is.False, "The board front stays open.");
+            Assert.That(world.IsOccupied(ferry), Is.False, "The ferry steps stay open.");
+            Assert.That(world.IsOccupied(ferry + M10JingwanArrival.SpawnOffset), Is.False,
+                "The player's spawn cell stays open.");
+        }
+
+        [Test]
         public void BeforeTheBerthTableThereIsNoJingwanFerry()
         {
             Dictionary<string, int> values = M08LinchaoNightTownTests.SeedAfterVoyage(payDeposit: true);
@@ -233,6 +279,7 @@ namespace Rpg.Tests.Editor
                 Assert.That(trip.Quay, Is.Null);
                 Assert.That(trip.IsWalkingTown, Is.True);
                 Assert.That(trip.Walk.SpotInReach, Is.EqualTo(M10JingwanArrival.FerrySpot));
+                AssertOrdinaryMorningWithTravellers(trip);
                 Assert.That(UnityEngine.Object.FindObjectsByType<RpgMapPlayModeController>(FindObjectsInactive.Include)
                     .Count(map => map != null && map.CampaignRoute != null), Is.Zero);
                 Assert.That(written.Distinct(), Is.EquivalentTo(NoticeKeys));
