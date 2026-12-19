@@ -246,11 +246,12 @@ namespace Rpg.Runtime
             SetType(heading, 19);
 
             bool openingNoticeOnDesktop = openingExchangePending && showSecondWorldNotice;
-            // The table body keeps its top edge and reaches down to just above
-            // the first exchange row, so the M07 ledger row fits beside both
-            // conversations without moving any control.
-            summary.rectTransform.anchoredPosition = new Vector2(0f, openingNoticeOnDesktop ? 0f : 38.5f);
-            summary.rectTransform.sizeDelta = new Vector2(842f, openingNoticeOnDesktop ? 244f : 161f);
+            // The table body spans from just below the heading (top 123) to
+            // just above the first exchange row (bottom -42), so the M07
+            // ledger row fits beside both conversations (8 English lines at
+            // ~20 px) with a few pixels to spare, without moving any control.
+            summary.rectTransform.anchoredPosition = new Vector2(0f, openingNoticeOnDesktop ? 0f : 40.5f);
+            summary.rectTransform.sizeDelta = new Vector2(842f, openingNoticeOnDesktop ? 244f : 165f);
             SetType(summary, 15);
 
             ApplyButtonGeometry(hanQiaoButton, hanQiaoLabel, new Vector2(-216f, -60f), new Vector2(414f, 34f), 14);
