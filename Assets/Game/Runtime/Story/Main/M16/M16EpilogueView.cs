@@ -17,8 +17,11 @@ namespace Rpg.Runtime
         {
             M16DeliveredLettersFlags.RC01ChenYan,
             M16DeliveredLettersFlags.RC02ZhengYuan,
+            M16DeliveredLettersFlags.RC03Baiji,
+            M16DeliveredLettersFlags.RC04DingYue,
             M16DeliveredLettersFlags.RC05ThirdSquad,
-            M16DeliveredLettersFlags.ST02RiverLanterns
+            M16DeliveredLettersFlags.ST02RiverLanterns,
+            M16DeliveredLettersFlags.ST03Bathhouse
         };
 
         private readonly GameObject canvasObject;
@@ -561,6 +564,16 @@ namespace Rpg.Runtime
                     return Copy("m16.epilogue.letter_button.third_squad", zh);
                 case M16DeliveredLettersFlags.ST02RiverLanterns:
                     return Copy("m16.epilogue.letter_button.two_lamps", zh);
+                case M16DeliveredLettersFlags.RC03Baiji:
+                    return Copy(session.BaijiLetterResolution == RC03Resolution.SecretlyEvacuateLanRuo
+                        ? "m16.epilogue.letter_button.baiji_receipt"
+                        : "m16.epilogue.letter_button.baiji", zh);
+                case M16DeliveredLettersFlags.RC04DingYue:
+                    return Copy(session.DingYueLetterResolution == RC04Resolution.LeaveWithSignalBeacon
+                        ? "m16.epilogue.letter_button.reef_beacon"
+                        : "m16.epilogue.letter_button.ding_yue", zh);
+                case M16DeliveredLettersFlags.ST03Bathhouse:
+                    return Copy("m16.epilogue.letter_button.zhongling", zh);
                 default:
                     return Copy("m16.epilogue.letter_button.all_read", zh);
             }
@@ -619,6 +632,41 @@ namespace Rpg.Runtime
                             return Copy("m16.epilogue.letter.two_lamps_xie_wen", zh);
                         default:
                             return Copy("m16.epilogue.letter.two_lamps", zh);
+                    }
+                case M16DeliveredLettersFlags.RC03Baiji:
+                    // RC-03 saves the chosen resolution; Lan Ruo's crossing
+                    // and the training's actual end date are not tracked.
+                    switch (session.BaijiLetterResolution)
+                    {
+                        case RC03Resolution.SecretlyEvacuateLanRuo:
+                            return Copy("m16.epilogue.letter.baiji_receipt", zh);
+                        case RC03Resolution.StayOneYearByConsent:
+                            return Copy("m16.epilogue.letter.baiji_one_year", zh);
+                        default:
+                            return Copy("m16.epilogue.letter.baiji_charter", zh);
+                    }
+                case M16DeliveredLettersFlags.RC04DingYue:
+                    // No patrol roster or settled compensation is saved, so
+                    // the beacon has no keeper and the talks are still open.
+                    switch (session.DingYueLetterResolution)
+                    {
+                        case RC04Resolution.KillMimicBeastWithAyuanSong:
+                        case RC04Resolution.KillMimicBeastWithPreparedDecoy:
+                            return Copy("m16.epilogue.letter.ding_yue_beast", zh);
+                        case RC04Resolution.LeaveWithSignalBeacon:
+                            return Copy("m16.epilogue.letter.reef_beacon", zh);
+                        default:
+                            return Copy("m16.epilogue.letter.ding_yue_ashore", zh);
+                    }
+                case M16DeliveredLettersFlags.ST03Bathhouse:
+                    switch (session.BathhouseLetterChoice)
+                    {
+                        case ST03BathhouseChoice.ElderRunLaundryBackroom:
+                            return Copy("m16.epilogue.letter.zhongling_backroom", zh);
+                        case ST03BathhouseChoice.SellAndRelocateToCareHome:
+                            return Copy("m16.epilogue.letter.zhongling_care_home", zh);
+                        default:
+                            return Copy("m16.epilogue.letter.zhongling_sign", zh);
                     }
                 default:
                     return string.Empty;

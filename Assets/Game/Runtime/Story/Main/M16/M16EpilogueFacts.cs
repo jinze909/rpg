@@ -22,7 +22,11 @@ namespace Rpg.Runtime
         RC02ZhengYuan = 1 << 1,
         RC05ThirdSquad = 1 << 2,
         ST02RiverLanterns = 1 << 3,
-        AllTracked = RC01ChenYan | RC02ZhengYuan | RC05ThirdSquad | ST02RiverLanterns
+        RC03Baiji = 1 << 4,
+        RC04DingYue = 1 << 5,
+        ST03Bathhouse = 1 << 6,
+        AllTracked = RC01ChenYan | RC02ZhengYuan | RC05ThirdSquad | ST02RiverLanterns |
+            RC03Baiji | RC04DingYue | ST03Bathhouse
     }
 
     public enum M16StandingSpot
@@ -107,6 +111,12 @@ namespace Rpg.Runtime
                 mask |= M16DeliveredLettersFlags.RC05ThirdSquad;
             if (ST02RiverLanternsFacts.TryRead(getInt, out ST02RiverLanternsRecord? st02) && st02.HasValue)
                 mask |= M16DeliveredLettersFlags.ST02RiverLanterns;
+            if (RC03BaijiMineFacts.TryRead(getInt, out RC03BaijiMineRecord? rc03) && rc03.HasValue)
+                mask |= M16DeliveredLettersFlags.RC03Baiji;
+            if (RC04DingYueReefFacts.TryRead(getInt, out RC04ReefRecord? rc04) && rc04.HasValue)
+                mask |= M16DeliveredLettersFlags.RC04DingYue;
+            if (ST03BathhouseFacts.TryRead(getInt, out ST03BathhouseRecord? st03) && st03.HasValue)
+                mask |= M16DeliveredLettersFlags.ST03Bathhouse;
             return mask;
         }
 
