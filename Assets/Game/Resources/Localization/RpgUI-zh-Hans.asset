@@ -11998,6 +11998,70 @@ MonoBehaviour:
     m_Localized: "你退到一边。陶霁和小满蹲在旧梁下面商量了很久，量了又量。\n小满：“旧亭不动，旁边另开一条。”\n陶霁：“槛也留着。谁想抬脚，就从老门进。”\n第二天，新通道开出来了。商贩推着车走了一趟，轮椅停在朝着河的那个位置。"
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955270335
+    m_Localized: "照计划走，夺下栈桥"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270336
+    m_Localized: "沈砾：“掩体后面的人我看着。你去把桥拿下来。”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270337
+    m_Localized: "赤盐栈桥"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270338
+    m_Localized: "夺下栈桥。押运队的人堵在跳板前，矿工都在你身后的掩体里。领头的押运队员一退，其余的就散；前面还有人顶着时，打他只算一半。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270339
+    m_Localized: "你"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270340
+    m_Localized: "自愿护卫甲"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270341
+    m_Localized: "自愿护卫乙"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270342
+    m_Localized: "押运队员（领头）"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270343
+    m_Localized: "押运队员甲"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270344
+    m_Localized: "押运队员乙"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270345
+    m_Localized: "押运队还占着栈桥。重新整队，再试一次。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270346
+    m_Localized: "重新整队"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270347
+    m_Localized: "路堵死了，转伊蕾的移交"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270348
+    m_Localized: "退回栈桥下"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270349
+    m_Localized: "栈桥拿下了。押运队的人扔下灯，退到盐堆后面。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270350
+    m_Localized: "你先确认撤离通道已经打开、不打仗的矿工都在掩体后面，再带着自愿的护卫夺下栈桥和巡逻艇；主泵由留守的工匠维持运转。码头毁了一段，伤员要治，修复要钱。"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

@@ -350,12 +350,15 @@ namespace Rpg.Runtime
                 !savedPlan.HasValue)
                 return;
 
+            // 强行突围 is fought for on the pier (M07PierBattle) before the
+            // night records its route; the other plans are unchanged.
             var next = new M07ExtractionNightHost(
                 parent,
                 nightExtractionReady: () =>
                     !disposed && extractionNight != null && !extractionNight.IsDisposed,
                 taoJiRescuedInScene: TaoJiMetInMineCamp,
-                getInt, setInt);
+                getInt, setInt,
+                offerPierBattle: true);
             extractionNight = next;
             if (!next.TryOpen())
             {

@@ -264,37 +264,73 @@ namespace Rpg.Runtime
 
         // The band is the fight: sheltered people and their cover at the left,
         // the party, the opponents, and the goal at the right. Nothing overlaps.
-        private void LayoutArenaBand(float y, float w, float h, float k)
+        // Every figure is sized so the whole row fits the band's width. A tall
+        // screen splits it in two rows: the stakes (cover and goal) behind,
+        // the two lines of fighters in front, so the figures stay large.
+        private void LayoutArenaBand(float y, float w, float h, float k, bool portrait)
         {
             PlaceRect(arena, 0f, y, w, h);
-            float groundH = h * 0.42f;
+            float groundH = h * (portrait ? 0.8f : 0.42f);
             PlaceRect(arenaGround.rectTransform, 0f, -h / 2f + groundH / 2f, w, groundH);
-            float fig = Mathf.Min(h * 0.62f, 72f * k);
-            float feet = -h / 2f + groundH * 0.55f;
-            float figY = feet + fig / 2f;
-            float left = -w / 2f + 8f * k;
-            float shelteredW = fig * 0.8f;
-            for (int i = 0; i < arenaSheltered.Count; i++)
-                PlaceRect(arenaSheltered[i].rectTransform, left + shelteredW / 2f + i * shelteredW * 0.9f,
-                    figY - fig * 0.12f, shelteredW, fig * 0.85f);
-            float coverX = left + shelteredW * (0.9f * arenaSheltered.Count + 0.2f) + fig * 0.4f;
-            PlaceRect(arenaCover.rectTransform, coverX, feet + fig * 0.3f, fig * 0.8f, fig * 0.6f);
-            float goalW = fig * 1.3f;
-            float goalX = w / 2f - 8f * k - goalW / 2f;
-            PlaceRect(arenaGoal.rectTransform, goalX, figY, goalW, fig);
-            float fightLeft = coverX + fig * 0.4f + 10f * k;
-            float fightRight = goalX - goalW / 2f - 10f * k;
+            float margin = 8f * k;
             float gap = 6f * k;
-            float sideW = (fightRight - fightLeft - 4f * gap * 2f) / 2f;
-            float step = Mathf.Min(fig + gap, (sideW + gap) / Mathf.Max(1, Mathf.Max(arenaAllies.Length, arenaEnemies.Length)));
-            for (int i = 0; i < arenaAllies.Length; i++)
-                PlaceRect(arenaAllies[i].rectTransform, fightLeft + step * i + fig / 2f, figY, step - gap, fig);
-            for (int i = 0; i < arenaEnemies.Length; i++)
-                PlaceRect(arenaEnemies[i].rectTransform, fightRight - step * i - fig / 2f, figY, step - gap, fig);
+            int allies = arenaAllies.Length;
+            int enemies = arenaEnemies.Length;
+            int sheltered = arenaSheltered.Count;
+            // Widths in figure heights: sheltered people step 0.72 and are 0.8
+            // wide, the cover 0.8, the goal 1.3, a fighter 1, and open ground
+            // of 0.5 between the two lines of fighters.
+            float stakesUnits = 0.72f * (sheltered - 1) + 0.8f + 0.8f + 1.3f;
+            float fightUnits = allies + enemies + 0.5f;
+            float fightGaps = gap * Mathf.Max(0, allies + enemies - 2) + 4f * gap;
+            float fig;
+            float stakesFeet;
+            float fightFeet;
+            float fightLeft;
+            float fightRight;
+            float left = -w / 2f + margin;
+            float right = w / 2f - margin;
+            if (portrait)
+            {
+                float rowH = (h - 3f * margin) / 2f;
+                fig = Mathf.Min(rowH, 72f * k, (right - left - fightGaps) / fightUnits);
+                fightFeet = -h / 2f + margin;
+                stakesFeet = fightFeet + fig + margin;
+            }
+            else
+            {
+                fig = Mathf.Min(h * 0.62f, 72f * k,
+                    (right - left - fightGaps - 2f * gap) / (fightUnits + stakesUnits));
+                fightFeet = stakesFeet = -h / 2f + groundH * 0.55f;
+            }
+
+            float shelteredW = fig * 0.8f;
+            for (int i = 0; i < sheltered; i++)
+                PlaceRect(arenaSheltered[i].rectTransform, left + shelteredW / 2f + i * fig * 0.72f,
+                    stakesFeet + fig * 0.85f / 2f, shelteredW, fig * 0.85f);
+            float coverLeft = left + fig * 0.72f * (sheltered - 1) + shelteredW + gap;
+            PlaceRect(arenaCover.rectTransform, coverLeft + fig * 0.4f, stakesFeet + fig * 0.3f,
+                fig * 0.8f, fig * 0.6f);
+            float goalW = fig * 1.3f;
+            PlaceRect(arenaGoal.rectTransform, right - goalW / 2f, stakesFeet + fig / 2f, goalW, fig);
+
+            fightLeft = portrait ? left : coverLeft + fig * 0.8f + 2f * gap;
+            fightRight = portrait ? right : right - goalW - 2f * gap;
+            float step = fig + gap;
+            for (int i = 0; i < allies; i++)
+                PlaceRect(arenaAllies[i].rectTransform, fightLeft + fig / 2f + step * i,
+                    fightFeet + fig / 2f, fig, fig);
+            for (int i = 0; i < enemies; i++)
+                PlaceRect(arenaEnemies[i].rectTransform, fightRight - fig / 2f - step * i,
+                    fightFeet + fig / 2f, fig, fig);
+            float propsLeft = fightLeft + step * allies;
+            float propsRight = fightRight - step * enemies;
             for (int i = 0; i < arenaProps.Count; i++)
             {
-                float px = Mathf.Lerp(fightLeft, fightRight, (i + 1f) / (arenaProps.Count + 1f));
-                PlaceRect(arenaProps[i].rectTransform, px, -h / 2f + groundH * 0.18f, fig * 0.7f, groundH * 0.3f);
+                float px = Mathf.Lerp(propsLeft, propsRight, (i + 1f) / (arenaProps.Count + 1f));
+                PlaceRect(arenaProps[i].rectTransform, px, fightFeet + fig * 0.12f,
+                    Mathf.Max(0f, Mathf.Min(fig * 0.7f, (propsRight - propsLeft) / (arenaProps.Count + 1f))),
+                    fig * 0.24f);
             }
         }
 
@@ -412,7 +448,7 @@ namespace Rpg.Runtime
         private void LayoutWithArena(bool portrait, float k, float y, float inner)
         {
             float arenaH = portrait ? 380f : 150f;
-            LayoutArenaBand(y - arenaH / 2f, inner, arenaH, k);
+            LayoutArenaBand(y - arenaH / 2f, inner, arenaH, k, portrait);
             y -= arenaH + (portrait ? 16f : 8f);
             float cardW = (inner - 20f) / 3f;
             float cardH = portrait ? 150f : 60f;

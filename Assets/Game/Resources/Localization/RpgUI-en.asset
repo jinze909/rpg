@@ -12002,6 +12002,70 @@ MonoBehaviour:
     m_Localized: "You step back. Tao Ji and Xiaoman crouch under the old beams and talk it over for a long time, measuring and measuring again.\nXiaoman: \"Leave the old pavilion alone. Open a way in beside it.\"\nTao Ji: \"And keep the sill. Anyone who wants to step over it can use the old door.\"\nBy the next day the new passage is open. The vendor pushes his cart through it, and the wheelchair stops at the spot that faces the river."
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955270335
+    m_Localized: "As planned: take the pier"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270336
+    m_Localized: "Shen Li: \"I'll mind the ones in cover. You go take the pier.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270337
+    m_Localized: "Red Salt Pier"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270338
+    m_Localized: "Take the pier. The escort blocks the gangway; the miners are in cover behind you. Drive back the escort's lead and the rest give way; while another guard stands in front of him, blows on him count half."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270339
+    m_Localized: "You"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270340
+    m_Localized: "Volunteer A"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270341
+    m_Localized: "Volunteer B"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270342
+    m_Localized: "Escort guard (lead)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270343
+    m_Localized: "Escort guard A"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270344
+    m_Localized: "Escort guard B"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270345
+    m_Localized: "The escort still holds the pier. Regroup and try again."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270346
+    m_Localized: "Regroup"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270347
+    m_Localized: "Blocked. Go with Yi Lei's handover"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270348
+    m_Localized: "Back under the pier"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270349
+    m_Localized: "The pier is ours. The escort men drop their lamps and fall back behind the salt heaps."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270350
+    m_Localized: "You make sure the way out is open and the miners who won't fight are in cover, then take the pier and the patrol boat with the volunteers; the craftsmen who stayed keep the main pump running. A stretch of the dock is wrecked; the wounded need care, and repairs cost money."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

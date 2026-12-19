@@ -319,3 +319,13 @@
 - 技术限制（lead-programmer 审查）。战斗借用场景里的 `OrkPartyBridge` 资源，目前只有 Bootstrap 场景有，别的场景里会显示“暂时打不了”只能退一步；结束时恢复 ORK 玩家组 0 和受控玩家（原先激活的若不是 0 号组，2026-12-17 起也会换回那一组，`RC05MountainSkirmishTests.LeavingTheSkirmishMakesTheStorysOwnOrkGroupActiveAgain`）；原队伍成员在战前没有实体时，ORK 恢复时临时生成的实体会被销毁；`RpgLiveCombatBladeSlashAndHitFlashOverhaul` 按类型找第一个 bridge，战斗期间可能找到这场的 bridge（只影响特效）——已修，查找时跳过 `RpgStoryBattleBridge`（488eb81c，2026-12-17 核对）。
 - 山路口的标记（#2920，2026-12-16）。原先标记山路的灯杆立在凹口右边，被前面的房子整根挡住，凹口看着像墙上缺了一块。灯杆挪到凹口里头、山路往上走的地方，黄昏时的灯也跟着挪到杆顶。`WhiteReedDressingTests` 检查西路三根灯杆都没被更靠前的道具挡住、黄昏各有一盏灯在杆顶，并检查山路凹口里头有一根。灯杆仍是占位美术。
 - 下一步。从路点走到对峙、打完进入会谈的走查已由 #2915 的 `CampaignMapTests.WhiteReedHillPathFightsForTheSaltAndReturnsToTheTalks` 带截图完成（2026-12-17 核对）；有真人试玩时观察第二回合领头差役蓄满时玩家的选择。
+
+## M07-PIERBATTLE-001 · M07 强行突围栈桥之战，未验证项与占位（2026-12-19）
+
+- 内容（分支 `codex/pending/m07-pier-breakout`，设计 M07_PIER_BREAKOUT_DESIGN.md 已批准、QA 验收 M07_PIER_BATTLE_QA.md）。设计见 [剧情战斗清单](../docs/gameplay/STORY_ENCOUNTERS.md) “M07 强行突围：栈桥之战”。新类 `M07PierBattle`（复用 `RpgSkirmishRules/Runner/View`，用共享面板的场地带）。`M07ExtractionNightView` 多一个可选的开战委托（为空时行为不变，原有测试照旧）；`M07ExtractionNightHost` 多一个 `offerPierBattle`（默认 false），只有 `M06MineCampSceneHost` 开营救之夜时传 true；宿主释放时结束战斗。`M07ExtractionNightSession` 未改，不加存档键；战斗结果不是剧情事实。共享面板只改了场地带的排版（竖屏时人物会互相重叠的问题：现在按宽度定人物大小，竖屏分前后两排）。
+- 未验证。本地没有 Unity：C# 只在本机用 Unity 参考 DLL 加桩编译过（我方文件无报错）。EditMode `M07PierBattleTests` 与五条 Bootstrap PlayMode `M07PierBattlePlayTests` 只在 Unity ORK P0 上跑，结果以同 SHA 为准；20 张截图（`m07-pier-battle-*`）未逐张看过。好不好玩、难度（本地穷举：最优四回合无人被逼退、剩 28/33；都打最弱的也是四回合赢，但靠跳板的护卫被逼退；不出手十一回合判负；随机合法指令约 95% 胜，偏宽容）、玩家会不会看懂领头那一棍并让护卫乙喊方位，都没有真人验证。没有手柄或真机证据。
+- 占位。场地带的人物都是借用立绘：你 `S00PlayerReady`，两名护卫 `WhitewaterRescuerReady`、`RescueRiggerIdle`，三名押运队员都是 `BridgeGuardIdle`，掩体后的矿工 `MiningFamilySaltVendor`、`WhitewaterRetreatCook`，掩体 `M07CargoCoverCrateClosed`，跳板 `M07BoardingGangwayLowered`；石堤与盐堆是纯色块（ART_REVIEW_REQUIRED）。ORK 战斗单位借用场景 bridge 的占位资源。共享面板措辞沿用 RC-05（“棍子”“喝令：下一拍蓄满”“被逼退了”）。
+- 正典张力（未处理，按批准意见照写）。场景稿说强行突围“夺下栈桥和巡逻艇”，而码头一节的固定节拍仍是巡逻艇每二十分钟扫一次码头。赢了以后两句前后都出现，需要叙事定夺。
+- 待叙事事实决定。战前直接选“路堵死了，转伊蕾的移交”仍记下强行突围的基础成本（码头修复与伤员）再加转移交成本，这是现有代码行为，本分支未改；“已经付出的损耗”在什么都没尝试时是否适用，需要决定。
+- 其他取舍。赢了以后的那一页以场景稿 §一 原句开头，原句已写主泵由留守工匠维持运转，所以这一页省掉原有的“主泵由留守工匠维持运转”一句以免重复。沈砾那句台词加了引号，按 M07 面板里人物说话的格式显示（字句与批准稿一致）。场景里没有可借用的 ORK 资源时战斗显示“打不了”，退回后本夜按旧流程直接提交路线，不让强行突围被卡死。战斗期间按取消键仍会打开矿营的暂停菜单（与其他剧情面板相同），未单独测。成长与奖励（重打不重复给）、固定站位与走位都未定，这场战斗不发经验。
+- 依赖。QA 文档担心的 PR #2692（`RpgSkirmish*`、`RpgStoryBattleBridge`）已在 dev 上，本分支直接复用，未改共享规则、导演、运行器与桥。QA 文档提到该 PR 的清单把沈砾列为参战；dev 上的清单已写不参战，本分支沿用，与创意总监意见一致。
