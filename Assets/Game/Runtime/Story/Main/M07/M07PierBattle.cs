@@ -75,7 +75,7 @@ namespace Rpg.Runtime
                 Sky = new Color(0.04f, 0.06f, 0.11f, 1f),
                 Ground = new Color(0.33f, 0.33f, 0.32f, 1f),
                 PropColor = new Color(0.86f, 0.84f, 0.78f, 1f),
-                PropCount = 2
+                PropCount = 0
             };
             if (art == null)
                 return arena;

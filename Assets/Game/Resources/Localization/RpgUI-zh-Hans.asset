@@ -10927,7 +10927,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270066
-    m_Localized: "（有人顶在前面：打他只算一半）"
+    m_Localized: "（有人挡着：打他减半）"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270067

@@ -10931,7 +10931,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270066
-    m_Localized: " (screened: your blows count half)"
+    m_Localized: " (screened: hits count half)"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270067
