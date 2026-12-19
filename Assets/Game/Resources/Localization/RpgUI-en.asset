@@ -12142,6 +12142,14 @@ MonoBehaviour:
     m_Localized: "Word comes from Zhongling: the new bathhouse sign hangs over the laundry's back room."
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955270370
+    m_Localized: " The Baiji mine page has a line in Chairman Luo's hand."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270371
+    m_Localized: " Ding Yue's page has a line in the fisherwoman's hand."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
