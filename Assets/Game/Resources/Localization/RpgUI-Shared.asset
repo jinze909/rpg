@@ -12451,6 +12451,70 @@ MonoBehaviour:
     m_Key: m09.berth_table.route_costs.fallback_transfer
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955270448
+    m_Key: m07.pier_battle.choice.take_pier
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270449
+    m_Key: m07.pier_battle.shen_li
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270450
+    m_Key: m07.pier_battle.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270451
+    m_Key: m07.pier_battle.objective
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270452
+    m_Key: m07.pier_battle.unit.you
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270453
+    m_Key: m07.pier_battle.unit.volunteer_a
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270454
+    m_Key: m07.pier_battle.unit.volunteer_b
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270455
+    m_Key: m07.pier_battle.unit.escort_lead
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270456
+    m_Key: m07.pier_battle.unit.escort_a
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270457
+    m_Key: m07.pier_battle.unit.escort_b
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270458
+    m_Key: m07.pier_battle.lost
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270459
+    m_Key: m07.pier_battle.regroup
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270460
+    m_Key: m07.pier_battle.handover
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270461
+    m_Key: m07.pier_battle.cancel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270462
+    m_Key: m07.pier_battle.won
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270463
+    m_Key: m07.pier_battle.after_victory
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

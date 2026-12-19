@@ -16,8 +16,8 @@
     "zh": "喝令：下一拍蓄满"
   },
   "battle.skirmish.intent.screened": {
-    "en": " (screened: your blows count half)",
-    "zh": "（有人顶在前面：打他只算一半）"
+    "en": " (screened: hits count half)",
+    "zh": "（有人挡着：打他减半）"
   },
   "battle.skirmish.down.enemy": {
     "en": "Backed off",

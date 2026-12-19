@@ -1,0 +1,66 @@
+{
+  "m07.pier_battle.choice.take_pier": {
+    "en": "As planned: take the pier",
+    "zh": "照计划走，夺下栈桥"
+  },
+  "m07.pier_battle.shen_li": {
+    "en": "Shen Li: \"I'll mind the ones in cover. You go take the pier.\"",
+    "zh": "沈砾：“掩体后面的人我看着。你去把桥拿下来。”"
+  },
+  "m07.pier_battle.title": {
+    "en": "Red Salt Pier",
+    "zh": "赤盐栈桥"
+  },
+  "m07.pier_battle.objective": {
+    "en": "Take the pier. The escort blocks the gangway; the miners are in cover behind you. Drive back the escort's lead and the rest give way; while another guard stands in front of him, blows on him count half.",
+    "zh": "夺下栈桥。押运队的人堵在跳板前，矿工都在你身后的掩体里。领头的押运队员一退，其余的就散；前面还有人顶着时，打他只算一半。"
+  },
+  "m07.pier_battle.unit.you": {
+    "en": "You",
+    "zh": "你"
+  },
+  "m07.pier_battle.unit.volunteer_a": {
+    "en": "Volunteer A",
+    "zh": "自愿护卫甲"
+  },
+  "m07.pier_battle.unit.volunteer_b": {
+    "en": "Volunteer B",
+    "zh": "自愿护卫乙"
+  },
+  "m07.pier_battle.unit.escort_lead": {
+    "en": "Escort guard (lead)",
+    "zh": "押运队员（领头）"
+  },
+  "m07.pier_battle.unit.escort_a": {
+    "en": "Escort guard A",
+    "zh": "押运队员甲"
+  },
+  "m07.pier_battle.unit.escort_b": {
+    "en": "Escort guard B",
+    "zh": "押运队员乙"
+  },
+  "m07.pier_battle.lost": {
+    "en": "The escort still holds the pier. Regroup and try again.",
+    "zh": "押运队还占着栈桥。重新整队，再试一次。"
+  },
+  "m07.pier_battle.regroup": {
+    "en": "Regroup",
+    "zh": "重新整队"
+  },
+  "m07.pier_battle.handover": {
+    "en": "Blocked. Go with Yi Lei's handover",
+    "zh": "路堵死了，转伊蕾的移交"
+  },
+  "m07.pier_battle.cancel": {
+    "en": "Back under the pier",
+    "zh": "退回栈桥下"
+  },
+  "m07.pier_battle.won": {
+    "en": "The pier is ours. The escort men drop their lamps and fall back behind the salt heaps.",
+    "zh": "栈桥拿下了。押运队的人扔下灯，退到盐堆后面。"
+  },
+  "m07.pier_battle.after_victory": {
+    "en": "You make sure the way out is open and the miners who won't fight are in cover, then take the pier and the patrol boat with the volunteers; the craftsmen who stayed keep the main pump running. A stretch of the dock is wrecked; the wounded need care, and repairs cost money.",
+    "zh": "你先确认撤离通道已经打开、不打仗的矿工都在掩体后面，再带着自愿的护卫夺下栈桥和巡逻艇；主泵由留守的工匠维持运转。码头毁了一段，伤员要治，修复要钱。"
+  }
+}

@@ -14,6 +14,37 @@ namespace Rpg.Runtime
         public string LostKey;
         /// <summary>The way out that skips the fight (shown after a loss).</summary>
         public string BackOffKey;
+        /// <summary>Optional label of the retry after a loss (default battle.skirmish.retry).</summary>
+        public string RetryKey;
+        /// <summary>
+        /// Optional label of the way back when ORK cannot run the fight. When
+        /// set it replaces <see cref="BackOffKey"/> there, for stories where
+        /// backing off has a cost the player did not choose.
+        /// </summary>
+        public string CancelKey;
+    }
+
+    /// <summary>
+    /// Optional picture of where the fight happens, drawn in its own band of
+    /// the panel that no card, line or button covers: the fighters, the
+    /// people the party protects, and the way the fight is about.
+    /// All sprites may be placeholders; a missing one draws a plain block.
+    /// </summary>
+    public sealed class RpgSkirmishArena
+    {
+        public Sprite[] AllySprites = Array.Empty<Sprite>();
+        public Sprite[] EnemySprites = Array.Empty<Sprite>();
+        /// <summary>What the protected people shelter behind (left edge).</summary>
+        public Sprite Cover;
+        /// <summary>The protected people, drawn behind the cover.</summary>
+        public Sprite[] Sheltered = Array.Empty<Sprite>();
+        /// <summary>What the fight is for (right edge), such as a gangway.</summary>
+        public Sprite Goal;
+        public Color Sky = new Color(0.05f, 0.08f, 0.13f, 1f);
+        public Color Ground = new Color(0.30f, 0.30f, 0.29f, 1f);
+        /// <summary>Plain shapes on the ground, such as salt heaps.</summary>
+        public Color PropColor = new Color(0.82f, 0.80f, 0.74f, 1f);
+        public int PropCount = 2;
     }
 
     /// <summary>
@@ -71,6 +102,15 @@ namespace Rpg.Runtime
         private Font terminalLogFont;
         private int terminalLogSize;
         private Vector2 terminalLogBounds;
+        private readonly RpgSkirmishArena arenaSpec;
+        private RectTransform arena;
+        private Image arenaGround;
+        private readonly List<Image> arenaProps = new List<Image>();
+        private Image arenaCover;
+        private readonly List<Image> arenaSheltered = new List<Image>();
+        private Image arenaGoal;
+        private Image[] arenaAllies = Array.Empty<Image>();
+        private Image[] arenaEnemies = Array.Empty<Image>();
 
         public RectTransform Panel => panel;
         public Text Heading => heading;
@@ -79,12 +119,57 @@ namespace Rpg.Runtime
         public IReadOnlyList<Button> Commands => commands;
         public bool IsDisposed => disposed || canvasObject == null;
 
+        public RectTransform Arena => arena;
+        /// <summary>Every fighter drawn in the arena: the party, then the opponents.</summary>
+        public IReadOnlyList<RectTransform> ArenaFighters
+        {
+            get
+            {
+                var all = new List<RectTransform>();
+                foreach (Image image in arenaAllies) all.Add(image.rectTransform);
+                foreach (Image image in arenaEnemies) all.Add(image.rectTransform);
+                return all;
+            }
+        }
+        /// <summary>The cover and the people behind it.</summary>
+        public IReadOnlyList<RectTransform> ArenaSheltered
+        {
+            get
+            {
+                var all = new List<RectTransform>();
+                if (arenaCover != null) all.Add(arenaCover.rectTransform);
+                foreach (Image image in arenaSheltered) all.Add(image.rectTransform);
+                return all;
+            }
+        }
+        public RectTransform ArenaGoal => arenaGoal != null ? arenaGoal.rectTransform : null;
+        /// <summary>Every visible text and button of the panel (the HUD).</summary>
+        public IReadOnlyList<RectTransform> HudRects
+        {
+            get
+            {
+                var all = new List<RectTransform> { heading.rectTransform, objective.rectTransform,
+                    log.rectTransform, prompt.rectTransform };
+                foreach (Card card in enemyCards) all.Add(card.Root);
+                foreach (Card card in allyCards) all.Add(card.Root);
+                foreach (Button button in commands)
+                    if (button.gameObject.activeSelf) all.Add((RectTransform)button.transform);
+                return all;
+            }
+        }
+
         public string EnemyLine(int index) => enemyCards[index].Line.text;
         public string AllyLine(int index) => allyCards[index].Line.text;
 
         public RpgSkirmishView(Transform parent, RpgSkirmishRunner runner, RpgSkirmishCopy copy,
-            Action<bool> finished)
+            Action<bool> finished) : this(parent, runner, copy, finished, null)
         {
+        }
+
+        public RpgSkirmishView(Transform parent, RpgSkirmishRunner runner, RpgSkirmishCopy copy,
+            Action<bool> finished, RpgSkirmishArena arena)
+        {
+            arenaSpec = arena;
             if (parent == null) throw new ArgumentNullException(nameof(parent));
             this.runner = runner != null ? runner : throw new ArgumentNullException(nameof(runner));
             this.copy = copy ?? throw new ArgumentNullException(nameof(copy));
@@ -101,6 +186,8 @@ namespace Rpg.Runtime
             backing = RpgUiTheme.CreatePanel(panel, "Story skirmish backing", Vector2.one,
                 new Color(0.06f, 0.09f, 0.11f, 0.97f));
 
+            if (arenaSpec != null)
+                BuildArena(runner.Rules.Allies.Count, runner.Rules.Enemies.Count);
             heading = Label(20, Accent, TextAnchor.MiddleLeft);
             objective = Label(14, Ink, TextAnchor.UpperLeft);
             log = Label(14, Ink, TextAnchor.UpperLeft);
@@ -128,6 +215,139 @@ namespace Rpg.Runtime
             runner.Changed += Refresh;
             RpgUiLocalization.Changed += Refresh;
             Refresh();
+        }
+
+        private void BuildArena(int allies, int enemies)
+        {
+            Image sky = RpgUiTheme.CreatePanel(panel, "Skirmish arena", Vector2.one, arenaSpec.Sky);
+            arena = sky.rectTransform;
+            arenaGround = RpgUiTheme.CreatePanel(arena, "Skirmish arena ground", Vector2.one, arenaSpec.Ground);
+            for (int i = 0; i < Mathf.Max(0, arenaSpec.PropCount); i++)
+                arenaProps.Add(RpgUiTheme.CreatePanel(arena, "Skirmish arena prop " + i, Vector2.one, arenaSpec.PropColor));
+            int sheltered = Mathf.Max(1, arenaSpec.Sheltered.Length);
+            for (int i = 0; i < sheltered; i++)
+                arenaSheltered.Add(Figure("Skirmish arena sheltered " + i,
+                    i < arenaSpec.Sheltered.Length ? arenaSpec.Sheltered[i] : null, false));
+            arenaCover = Figure("Skirmish arena cover", arenaSpec.Cover, false);
+            arenaGoal = Figure("Skirmish arena goal", arenaSpec.Goal, false);
+            arenaAllies = new Image[allies];
+            for (int i = 0; i < allies; i++)
+                arenaAllies[i] = Figure("Skirmish arena ally " + i,
+                    i < arenaSpec.AllySprites.Length ? arenaSpec.AllySprites[i] : null, false);
+            arenaEnemies = new Image[enemies];
+            for (int i = 0; i < enemies; i++)
+                arenaEnemies[i] = Figure("Skirmish arena opponent " + i,
+                    i < arenaSpec.EnemySprites.Length ? arenaSpec.EnemySprites[i] : null, true);
+        }
+
+        private Image Figure(string name, Sprite sprite, bool faceLeft)
+        {
+            Image image = RpgUiTheme.CreatePanel(arena, name, Vector2.one,
+                sprite != null ? Color.white : new Color(0.45f, 0.42f, 0.38f, 1f));
+            if (sprite != null)
+            {
+                RpgStoryArtResolver.ApplyPixelSprite(image, sprite);
+                image.preserveAspect = true;
+            }
+            image.raycastTarget = false;
+            if (faceLeft)
+                image.rectTransform.localScale = new Vector3(-1f, 1f, 1f);
+            return image;
+        }
+
+        private static void PlaceRect(RectTransform rect, float x, float y, float w, float h)
+        {
+            rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0.5f);
+            rect.anchoredPosition = new Vector2(x, y);
+            rect.sizeDelta = new Vector2(w, h);
+        }
+
+        // The band is the fight: sheltered people and their cover at the left,
+        // the party, the opponents, and the goal at the right. Nothing overlaps.
+        // Every figure is sized so the whole row fits the band's width. A tall
+        // screen splits it in two rows: the stakes (cover and goal) behind,
+        // the two lines of fighters in front, so the figures stay large.
+        private void LayoutArenaBand(float y, float w, float h, float k, bool portrait)
+        {
+            PlaceRect(arena, 0f, y, w, h);
+            float groundH = h * (portrait ? 0.8f : 0.42f);
+            PlaceRect(arenaGround.rectTransform, 0f, -h / 2f + groundH / 2f, w, groundH);
+            float margin = 8f * k;
+            float gap = 6f * k;
+            int allies = arenaAllies.Length;
+            int enemies = arenaEnemies.Length;
+            int sheltered = arenaSheltered.Count;
+            // Widths in figure heights: sheltered people step 0.72 and are 0.8
+            // wide, the cover 0.8, the goal 1.3, a fighter 1, and open ground
+            // of 0.5 between the two lines of fighters.
+            float stakesUnits = 0.72f * (sheltered - 1) + 0.8f + 0.8f + 1.3f;
+            float fightUnits = allies + enemies + 0.5f;
+            float fightGaps = gap * Mathf.Max(0, allies + enemies - 2) + 4f * gap;
+            float fig;
+            float stakesFeet;
+            float fightFeet;
+            float fightLeft;
+            float fightRight;
+            float left = -w / 2f + margin;
+            float right = w / 2f - margin;
+            if (portrait)
+            {
+                float rowH = (h - 3f * margin) / 2f;
+                fig = Mathf.Min(rowH, 72f * k, (right - left - fightGaps) / fightUnits);
+                fightFeet = -h / 2f + margin;
+                stakesFeet = fightFeet + fig + margin;
+            }
+            else
+            {
+                fig = Mathf.Min(h * 0.62f, 72f * k,
+                    (right - left - fightGaps - 2f * gap) / (fightUnits + stakesUnits));
+                fightFeet = stakesFeet = -h / 2f + groundH * 0.55f;
+            }
+
+            float shelteredW = fig * 0.8f;
+            for (int i = 0; i < sheltered; i++)
+                PlaceRect(arenaSheltered[i].rectTransform, left + shelteredW / 2f + i * fig * 0.72f,
+                    stakesFeet + fig * 0.85f / 2f, shelteredW, fig * 0.85f);
+            float coverLeft = left + fig * 0.72f * (sheltered - 1) + shelteredW + gap;
+            PlaceRect(arenaCover.rectTransform, coverLeft + fig * 0.4f, stakesFeet + fig * 0.3f,
+                fig * 0.8f, fig * 0.6f);
+            float goalW = fig * 1.3f;
+            PlaceRect(arenaGoal.rectTransform, right - goalW / 2f, stakesFeet + fig / 2f, goalW, fig);
+
+            fightLeft = portrait ? left : coverLeft + fig * 0.8f + 2f * gap;
+            fightRight = portrait ? right : right - goalW - 2f * gap;
+            float step = fig + gap;
+            for (int i = 0; i < allies; i++)
+                PlaceRect(arenaAllies[i].rectTransform, fightLeft + fig / 2f + step * i,
+                    fightFeet + fig / 2f, fig, fig);
+            for (int i = 0; i < enemies; i++)
+                PlaceRect(arenaEnemies[i].rectTransform, fightRight - fig / 2f - step * i,
+                    fightFeet + fig / 2f, fig, fig);
+            float propsLeft = fightLeft + step * allies;
+            float propsRight = fightRight - step * enemies;
+            for (int i = 0; i < arenaProps.Count; i++)
+            {
+                float px = Mathf.Lerp(propsLeft, propsRight, (i + 1f) / (arenaProps.Count + 1f));
+                PlaceRect(arenaProps[i].rectTransform, px, fightFeet + fig * 0.12f,
+                    Mathf.Max(0f, Mathf.Min(fig * 0.7f, (propsRight - propsLeft) / (arenaProps.Count + 1f))),
+                    fig * 0.24f);
+            }
+        }
+
+        private void RefreshArena(RpgSkirmishState state)
+        {
+            if (arena == null) return;
+            for (int i = 0; i < arenaAllies.Length; i++)
+                Fade(arenaAllies[i], state != null && !state.IsAllyUp(i));
+            for (int i = 0; i < arenaEnemies.Length; i++)
+                Fade(arenaEnemies[i], state != null && !state.IsEnemyUp(i));
+        }
+
+        private static void Fade(Image image, bool down)
+        {
+            Color c = image.color;
+            c.a = down ? 0.3f : 1f;
+            image.color = c;
         }
 
         private Text Label(int size, Color color, TextAnchor anchor)
@@ -166,7 +386,7 @@ namespace Rpg.Runtime
             portraitLayout = portrait;
             float k = portrait ? 1.9f : 1f;
             float width = 904f;
-            float height = portrait ? 1640f : 500f;
+            float height = portrait ? 1640f : (arena != null ? 530f : 500f);
             panel.sizeDelta = border.rectTransform.sizeDelta = new Vector2(width, height);
             backing.rectTransform.sizeDelta = new Vector2(width - 4f, height - 4f);
             panel.anchoredPosition = Vector2.zero;
@@ -179,6 +399,11 @@ namespace Rpg.Runtime
             Place(objective, 0f, top - 50f * k - objectiveH / 2f, inner, objectiveH, Size(14, k));
 
             float y = top - 50f * k - objectiveH - (portrait ? 18f : 8f);
+            if (arena != null)
+            {
+                LayoutWithArena(portrait, k, y, inner);
+                return;
+            }
             if (portrait)
             {
                 float cardH = 130f;
@@ -215,6 +440,46 @@ namespace Rpg.Runtime
                 float buttonW = (inner - 30f) / 4f;
                 for (int i = 0; i < CommandCount; i++)
                     PlaceButton(i, (i - 1.5f) * (buttonW + 10f), y - 22f, buttonW, 42f, Size(14, k));
+            }
+        }
+
+        // With an arena the cards sit in rows of three under the arena band,
+        // so the band stays clear of every card, line and button.
+        private void LayoutWithArena(bool portrait, float k, float y, float inner)
+        {
+            float arenaH = portrait ? 380f : 150f;
+            LayoutArenaBand(y - arenaH / 2f, inner, arenaH, k, portrait);
+            y -= arenaH + (portrait ? 16f : 8f);
+            float cardW = (inner - 20f) / 3f;
+            float cardH = portrait ? 150f : 60f;
+            for (int i = 0; i < enemyCards.Length; i++)
+                PlaceCard(enemyCards[i], (i - 1) * (cardW + 10f), y - cardH / 2f, cardW, cardH, k);
+            y -= cardH + (portrait ? 12f : 6f);
+            for (int i = 0; i < allyCards.Length; i++)
+                PlaceCard(allyCards[i], (i - 1) * (cardW + 10f), y - cardH / 2f, cardW, cardH, k);
+            y -= cardH + (portrait ? 12f : 6f);
+            if (portrait)
+            {
+                Place(log, 0f, y - 100f, inner, 200f, Size(14, k));
+                y -= 212f;
+                Place(prompt, 0f, y - 28f, inner, 56f, Size(15, k));
+                y -= 64f;
+                for (int i = 0; i < CommandCount; i++)
+                {
+                    float x = i % 2 == 0 ? -inner / 4f - 6f : inner / 4f + 6f;
+                    float row = y - 48f - (i / 2) * 108f;
+                    PlaceButton(i, x, row, inner / 2f - 12f, 96f, Size(14, k));
+                }
+            }
+            else
+            {
+                Place(log, 0f, y - 23f, inner, 46f, Size(13, k));
+                y -= 50f;
+                Place(prompt, 0f, y - 11f, inner, 22f, Size(14, k));
+                y -= 26f;
+                float buttonW = (inner - 30f) / 4f;
+                for (int i = 0; i < CommandCount; i++)
+                    PlaceButton(i, (i - 1.5f) * (buttonW + 10f), y - 20f, buttonW, 40f, Size(14, k));
             }
         }
 
@@ -283,6 +548,7 @@ namespace Rpg.Runtime
             }
             for (int i = 0; i < allyCards.Length; i++)
                 RefreshAlly(i, state, choosing);
+            RefreshArena(state);
 
             log.text = RoundLog(director);
             ClearCommands();
@@ -303,12 +569,14 @@ namespace Rpg.Runtime
                 case RpgSkirmishPhase.Lost:
                     log.text = KeepTerminalPunctuationWithText(RoundLog(director) + "\n" + T(copy.LostKey));
                     prompt.text = string.Empty;
-                    Offer(0, T("battle.skirmish.retry"), () => runner.TryRetry());
+                    Offer(0, T(string.IsNullOrEmpty(copy.RetryKey) ? "battle.skirmish.retry" : copy.RetryKey),
+                        () => runner.TryRetry());
                     Offer(1, T(copy.BackOffKey), () => Report(false));
                     break;
                 case RpgSkirmishPhase.Unavailable:
                     prompt.text = T("battle.skirmish.unavailable");
-                    Offer(0, T(copy.BackOffKey), () => Report(false));
+                    Offer(0, T(string.IsNullOrEmpty(copy.CancelKey) ? copy.BackOffKey : copy.CancelKey),
+                        () => Report(false));
                     break;
             }
             FocusFirstCommand();
