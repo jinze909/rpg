@@ -21,6 +21,12 @@ namespace Rpg.Runtime
     {
         private static CombatLockBreakRuntimeDirector instance;
 
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStaticState()
+        {
+            instance = null;
+        }
+
         private CombatLockBreakHudView hudView;
         private OrkCombatLockBreakAdapter adapter;
         private BattleContextMode activeMode = BattleContextMode.Generic;

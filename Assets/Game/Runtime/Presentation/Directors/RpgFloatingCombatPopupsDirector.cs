@@ -37,6 +37,8 @@ namespace Rpg.Runtime
             public float Elapsed;
             public float Lifetime;
             public bool IsCritical;
+            public CombatPopupKind Kind;
+            public bool UseLocalizedStatusLabel;
         }
 
         private static RpgFloatingCombatPopupsDirector _instance;
@@ -45,6 +47,7 @@ namespace Rpg.Runtime
         private Canvas _canvas;
         private readonly List<ActivePopup> _activePopups = new List<ActivePopup>(MaxActivePopups);
         private int _spawnCounter;
+        private bool _isSubscribedToLocaleChanged;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetStaticState()
@@ -66,6 +69,16 @@ namespace Rpg.Runtime
         }
         public Canvas PopupCanvas => _canvas;
         public int ActivePopupCount => _activePopups.Count;
+
+        public string GetActivePopupText(int index)
+        {
+            if (index < 0 || index >= _activePopups.Count || _activePopups[index].Label == null)
+            {
+                return string.Empty;
+            }
+
+            return _activePopups[index].Label.text;
+        }
 
         private static void EnsureRuntimeInstance()
         {
@@ -128,11 +141,8 @@ namespace Rpg.Runtime
             _canvas.sortingOrder = PopupSortingOrder;
             _canvas.overrideSorting = true;
 
-            var scaler = _canvasRoot.GetComponent<CanvasScaler>();
-            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            scaler.referenceResolution = new Vector2(1920f, 1080f);
-            scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.MatchWidthOrHeight;
-            scaler.matchWidthOrHeight = 0.5f;
+            RpgUiTheme.FitReferenceArea(_canvasRoot.GetComponent<CanvasScaler>(), new Vector2(1920f, 1080f));
+            SubscribeLocaleChanged();
         }
 
         public bool TrySpawnHealthDelta(int before, int after, Camera view, Vector3 worldPosition)
@@ -168,12 +178,22 @@ namespace Rpg.Runtime
             SpawnPopup(CombatPopupKind.Heal, "+" + clamped, normalizedViewportPos);
         }
 
+        public void SpawnStatus(CombatPopupKind kind, Vector2 normalizedViewportPos)
+        {
+            SpawnPopupInternal(kind, ResolveStatusLabel(kind), normalizedViewportPos, useLocalizedStatusLabel: true);
+        }
+
         public void SpawnStatus(CombatPopupKind kind, string label, Vector2 normalizedViewportPos)
         {
             SpawnPopup(kind, label, normalizedViewportPos);
         }
 
         public void SpawnPopup(CombatPopupKind kind, string label, Vector2 normalizedViewportPos)
+        {
+            SpawnPopupInternal(kind, label, normalizedViewportPos, useLocalizedStatusLabel: false);
+        }
+
+        private void SpawnPopupInternal(CombatPopupKind kind, string label, Vector2 normalizedViewportPos, bool useLocalizedStatusLabel)
         {
             if (string.IsNullOrWhiteSpace(label))
             {
@@ -245,7 +265,9 @@ namespace Rpg.Runtime
                 PeakHeightPx = peakHeightPx,
                 Elapsed = 0f,
                 Lifetime = isCritical ? DefaultLifetime + 0.14f : DefaultLifetime,
-                IsCritical = isCritical
+                IsCritical = isCritical,
+                Kind = kind,
+                UseLocalizedStatusLabel = useLocalizedStatusLabel
             };
 
             _activePopups.Add(entry);
@@ -278,6 +300,7 @@ namespace Rpg.Runtime
 
         public void CleanupVisuals()
         {
+            UnsubscribeLocaleChanged();
             for (int i = _activePopups.Count - 1; i >= 0; i--)
             {
                 if (_activePopups[i].Root != null)
@@ -293,6 +316,74 @@ namespace Rpg.Runtime
                 RpgPresentationMath.DestroySafe(_canvasRoot);
                 _canvasRoot = null;
                 _canvas = null;
+            }
+        }
+
+        public static string ResolveStatusLabel(CombatPopupKind kind)
+        {
+            bool chinese = RpgUiLocalization.Language == RpgUiLocalization.Chinese;
+            switch (kind)
+            {
+                case CombatPopupKind.Guard:
+                    return chinese ? "格挡" : "GUARD";
+                case CombatPopupKind.Expose:
+                    return chinese ? "破防" : "EXPOSE";
+                case CombatPopupKind.CriticalDamage:
+                    return chinese ? "暴击" : "CRIT";
+                case CombatPopupKind.Heal:
+                    return chinese ? "回复" : "HEAL";
+                default:
+                    return chinese ? "命中" : "HIT";
+            }
+        }
+
+        private void SubscribeLocaleChanged()
+        {
+            if (_isSubscribedToLocaleChanged)
+            {
+                return;
+            }
+
+            RpgUiLocalization.Changed += HandleLocaleChanged;
+            _isSubscribedToLocaleChanged = true;
+        }
+
+        private void UnsubscribeLocaleChanged()
+        {
+            if (!_isSubscribedToLocaleChanged)
+            {
+                return;
+            }
+
+            RpgUiLocalization.Changed -= HandleLocaleChanged;
+            _isSubscribedToLocaleChanged = false;
+        }
+
+        private void HandleLocaleChanged()
+        {
+            if (_canvasRoot == null || _activePopups.Count == 0)
+            {
+                return;
+            }
+
+            Font font = RpgUiLocalization.ResolveUiTextFont();
+            for (int i = 0; i < _activePopups.Count; i++)
+            {
+                ActivePopup popup = _activePopups[i];
+                if (popup.Label == null)
+                {
+                    continue;
+                }
+
+                if (font != null)
+                {
+                    popup.Label.font = font;
+                }
+
+                if (popup.UseLocalizedStatusLabel)
+                {
+                    popup.Label.text = ResolveStatusLabel(popup.Kind);
+                }
             }
         }
 

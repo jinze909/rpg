@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using NUnit.Framework;
 using Rpg.Runtime;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace Rpg.Tests.Editor
 {
@@ -760,6 +761,67 @@ namespace Rpg.Tests.Editor
             {
                 host?.Dispose();
                 UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
+        public void FinishedNightCrossingChoicesStayVisibleAcrossLanguageAndAspectChanges()
+        {
+            var root = new GameObject("M09 night choice persistence");
+            var values = new Dictionary<string, int>();
+            SeedActualLanding(values);
+            Func<string, int> read = Reader(values);
+            string prevLang = RpgUiLocalization.Language;
+            M09EastShoreNightCrossingHost host = null;
+            try
+            {
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                host = new M09EastShoreNightCrossingHost(
+                    root.transform, () => true, () => 3, () => 2,
+                    _ => true, _ => true, read, (key, value) => values[key] = value);
+                Assert.That(host.TryOpen(), Is.True);
+                var view = host.ActiveView;
+                Assert.That(view.Pager, Is.Not.Null);
+
+                view.Pager.FinishAll();
+                AssertControlVisible(view.ListenOrProceedButton);
+                AssertControlVisible(view.RiskOrRefuseButton);
+
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                view.LayoutForViewportAspect(320f / 800f);
+                Assert.That(view.Pager.IsReading, Is.False);
+                AssertControlVisible(view.ListenOrProceedButton);
+                AssertControlVisible(view.RiskOrRefuseButton);
+
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                view.LayoutForViewportAspect(16f / 9f);
+                Assert.That(view.Pager.IsReading, Is.False);
+                AssertControlVisible(view.ListenOrProceedButton);
+                AssertControlVisible(view.RiskOrRefuseButton);
+
+                // Advancing to a new stage resets the pager cleanly to page 0.
+                view.ListenOrProceedButton.onClick.Invoke();
+                Assert.That(view.Session.Stage, Is.EqualTo(M09NightCrossingStage.PatrolPassing));
+                Assert.That(view.Pager.PageIndex, Is.Zero);
+            }
+            finally
+            {
+                host?.Dispose();
+                RpgUiLocalization.SetLanguage(prevLang);
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        private static void AssertControlVisible(Button button)
+        {
+            Assert.That(button.gameObject.activeSelf, Is.True);
+            Assert.That(button.IsInteractable(), Is.True);
+            var group = button.GetComponent<CanvasGroup>();
+            if (group != null)
+            {
+                Assert.That(group.alpha, Is.EqualTo(1f));
+                Assert.That(group.interactable, Is.True);
+                Assert.That(group.blocksRaycasts, Is.True);
             }
         }
     }

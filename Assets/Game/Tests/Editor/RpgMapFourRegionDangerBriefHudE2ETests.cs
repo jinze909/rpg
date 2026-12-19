@@ -62,7 +62,11 @@ namespace Rpg.Tests.Editor
                             panel.RemainingFirstClearStandardReputation);
                         StringAssert.Contains("清剿收益预估", panel.PayoutSummaryText);
                         StringAssert.Contains("【首破悬赏余量】", panel.FirstClearSummaryText);
-                        StringAssert.Contains("余声望", panel.HeaderText);
+                        StringAssert.Contains(
+                            RpgUiLocalization.Language == RpgUiLocalization.Chinese
+                                ? "余声望"
+                                : "standing left",
+                            panel.HeaderText);
 
                         string firstMarkerId = panel.LastBrief.NearestUnclearedZone.MarkerId;
                         int initialSilver = panel.LastPayoutSummary.RemainingStandardSilver;

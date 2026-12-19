@@ -55,8 +55,11 @@ namespace Rpg.Tests.Editor
                                 oldButton.onClick.Invoke();
 
                             Assert.AreEqual(before, tracker.TrackedMarkerId);
-                            StringAssert.Contains("请确认后重新追踪", panel.StatusText);
-                            StringAssert.Contains(boot.Driver.Facade.Session.Host.Layout.Spec.DisplayNameZh, panel.HeaderText);
+                            StringAssert.Contains(RpgUiLocalization.Language == RpgUiLocalization.Chinese ? "请确认后重新追踪" : "rumor log has changed", panel.StatusText);
+                            var spec = boot.Driver.Facade.Session.Host.Layout.Spec;
+                            string expectedMapName = RpgUiLocalization.Language == RpgUiLocalization.Chinese
+                                ? spec.DisplayNameZh : spec.DisplayNameEn;
+                            StringAssert.Contains(expectedMapName, panel.HeaderText);
                             Assert.AreEqual(0, panel.HeardRumorCount);
                             Assert.IsFalse(panel.TryClickTrackRumorTarget(npc.Id));
 
@@ -67,7 +70,7 @@ namespace Rpg.Tests.Editor
                                 panel.Refresh();
                                 Assert.IsTrue(panel.TryClickTrackRumorTarget(npc.Id));
                                 Assert.AreEqual(npc.RumorTargetMarkerId, tracker.TrackedMarkerId);
-                                StringAssert.Contains("罗盘追踪", panel.StatusText);
+                                StringAssert.Contains(RpgUiLocalization.Language == RpgUiLocalization.Chinese ? "罗盘追踪" : "on the compass", panel.StatusText);
                             }
                         }
                         Assert.AreEqual(0, root.transform.childCount);

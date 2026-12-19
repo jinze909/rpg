@@ -78,6 +78,16 @@ namespace Rpg.Runtime
         /// <summary>A wrong comparison: the line goes to the back of the queue, retry at once.</summary>
         public const string MismatchKey = "m10.assembly.one_name.delay";
         public const string HallLockedKey = "m10.jingwan.hall.locked";
+        /// <summary>Said once at the hall door while a quay case is still open:
+        /// RC-02 at the intake window, ST-01 at the theater, ST-05 at doors 17
+        /// and 18, or any mix of them.</summary>
+        public const string HallIntakeOpenKey = "m10.jingwan.hall.intake_open";
+        public const string HallTheaterOpenKey = "m10.jingwan.hall.theater_open";
+        public const string HallBothOpenKey = "m10.jingwan.hall.both_open";
+        public const string HallCourtyardOpenKey = "m10.jingwan.hall.courtyard_open";
+        public const string HallIntakeCourtyardOpenKey = "m10.jingwan.hall.intake_courtyard_open";
+        public const string HallTheaterCourtyardOpenKey = "m10.jingwan.hall.theater_courtyard_open";
+        public const string HallAllOpenKey = "m10.jingwan.hall.all_open";
         public const string PastryKey = "m10.jingwan.pastry.body";
         public const string CloseKey = "m10.jingwan.close";
         public const int BoardChoice = 0;
@@ -102,11 +112,14 @@ namespace Rpg.Runtime
         // Yi Lei's intake window and Shi Leng's shack once the name is matched.
         private readonly ST01JingwanTheaterVisit theater;
         private readonly RC02JingwanIntakeVisit intake;
+        // ST-05's courtyard of doors 17 and 18 on the house row.
+        private readonly ST05JingwanCourtyardVisit courtyard;
         private LinchaoTownWalk walk;
         private RpgStoryChoiceCardView card;
         private GameObject quayRoot;
         private M10JingwanPhase phase;
         private bool registryVisited;
+        private bool hallReminded;
         private bool matched;
         private bool disposed;
 
@@ -120,6 +133,8 @@ namespace Rpg.Runtime
         public ST01JingwanTheaterVisit Theater => theater;
         /// <summary>RC-02 at the intake window and Shi Leng's shack (kept across ferry trips).</summary>
         public RC02JingwanIntakeVisit Intake => intake;
+        /// <summary>ST-05 at the courtyard of doors 17 and 18 (kept across ferry trips).</summary>
+        public ST05JingwanCourtyardVisit Courtyard => courtyard;
 
         private bool SameArrival => getInt(M05LandingFacts.ArrivalSequenceKey) == arrival;
 
@@ -191,6 +206,8 @@ namespace Rpg.Runtime
                 () => IsOnQuay && SameArrival, () => Quay?.StopHere);
             intake = new RC02JingwanIntakeVisit(parent, getInt, setInt,
                 () => IsOnQuay && SameArrival, () => Quay?.StopHere, () => ThreeRecordsMatched);
+            courtyard = new ST05JingwanCourtyardVisit(parent, getInt, setInt,
+                () => IsOnQuay && SameArrival, () => Quay?.StopHere);
         }
 
         /// <summary>
@@ -319,11 +336,21 @@ namespace Rpg.Runtime
             if (disposed || phase != M10JingwanPhase.FerryCard)
                 return;
             CloseCard();
-            // The town stays behind the crossing card as the boat pulls out.
-            EventSystem.current?.SetSelectedGameObject(null);
+            if (EventSystem.current != null)
+                EventSystem.current.SetSelectedGameObject(null);
             phase = M10JingwanPhase.Crossing;
-            card = new RpgStoryChoiceCardView(parent, CrossingHeadingKey, CrossingBodyKey, (LandKey, Land));
+            var crossing = new RpgStoryChoiceCardView(parent, CrossingHeadingKey, CrossingBodyKey, (LandKey, Land));
+            card = crossing;
+            // The card is read at the rail (SCENE_SCRIPT_M10 一): the boat on
+            // the open sea, the last of the morning fog lifting, not the town.
+            CrossingSea = new FogSeaCardBackdrop(crossing, CrossingFogDensity);
         }
+
+        /// <summary>Morning fog lifting off the rail on the crossing.</summary>
+        public const float CrossingFogDensity = 0.25f;
+
+        /// <summary>The sea behind the crossing card while it is up; it goes with the card.</summary>
+        internal FogSeaCardBackdrop CrossingSea { get; private set; }
 
         private void OnLedger()
         {
@@ -366,14 +393,16 @@ namespace Rpg.Runtime
                 return;
             CloseCard();
             ReleaseTown();
-            EventSystem.current?.SetSelectedGameObject(null);
+            if (EventSystem.current != null)
+                EventSystem.current.SetSelectedGameObject(null);
             try
             {
                 quayRoot = new GameObject("M10 Jingwan quay");
                 quayRoot.transform.SetParent(parent, false);
                 Map = quayRoot.AddComponent<RpgMapPlayModeController>();
                 Map.InitializeCampaign(0, FerryBack, place: new RpgJingwanQuayPlace(() => QuayGoalKey,
-                    () => theater.LiuLingAtStageDoor, () => intake.YiLeiAtWindow, () => intake.SentHome));
+                    () => theater.LiuLingAtStageDoor, () => intake.YiLeiAtWindow, () => intake.SentHome,
+                    () => courtyard.ChengWuAway));
                 // Interact away from a stop is the keyboard and pad way to
                 // the Return ferry (its button has no navigation); taking it
                 // by mistake only costs a crossing, nothing is lost.
@@ -384,6 +413,7 @@ namespace Rpg.Runtime
                 Map.CampaignRoute.BindStop(HallStop, "m10.jingwan.stop.hall", () => IsOnQuay, OpenHall);
                 theater.Bind(Map.CampaignRoute);
                 intake.Bind(Map.CampaignRoute);
+                courtyard.Bind(Map.CampaignRoute);
                 phase = M10JingwanPhase.Quay;
             }
             catch (Exception error)
@@ -439,10 +469,40 @@ namespace Rpg.Runtime
 
         private IRpgCampaignStopView OpenPastry() => StopCard(null, PastryKey);
 
+        /// <summary>What the hall door says first, or null when no quay case is open.</summary>
+        public string HallReminderKey
+        {
+            get
+            {
+                bool intakeOpen = intake.YiLeiAtWindow && !intake.IsSettled;
+                bool theaterOpen = theater.IsOpen && !theater.IsSettled;
+                // ST-05 now pays off at the M15 banquet, so missing it here
+                // costs the player something later: name it too.
+                bool courtyardOpen = courtyard.IsOpen && !courtyard.IsSettled;
+                if (courtyardOpen)
+                    return intakeOpen && theaterOpen ? HallAllOpenKey
+                        : intakeOpen ? HallIntakeCourtyardOpenKey
+                        : theaterOpen ? HallTheaterCourtyardOpenKey
+                        : HallCourtyardOpenKey;
+                return intakeOpen && theaterOpen ? HallBothOpenKey
+                    : intakeOpen ? HallIntakeOpenKey
+                    : theaterOpen ? HallTheaterOpenKey
+                    : null;
+            }
+        }
+
         private IRpgCampaignStopView OpenHall()
         {
             if (!ThreeRecordsMatched)
                 return StopCard(null, HallLockedKey);
+            // Submitting the assembly releases the quay, and an open RC-02,
+            // ST-01 or ST-05 is missed for this visit. Say so once; the next press goes in.
+            string reminder = hallReminded ? null : HallReminderKey;
+            if (reminder != null)
+            {
+                hallReminded = true;
+                return StopCard(null, reminder);
+            }
             return openAssembly();
         }
 
@@ -477,6 +537,7 @@ namespace Rpg.Runtime
         {
             RpgStoryChoiceCardView closing = card;
             card = null;
+            CrossingSea = null;
             closing?.Dispose();
         }
 
@@ -486,6 +547,7 @@ namespace Rpg.Runtime
             ActiveCard?.LayoutForViewportAspect(aspect);
             theater.LayoutForViewportAspect(aspect);
             intake.LayoutForViewportAspect(aspect);
+            courtyard.LayoutForViewportAspect(aspect);
         }
 
         private static string Text(string key, string language) => RpgUiLocalization.Get(key, language);
@@ -499,6 +561,7 @@ namespace Rpg.Runtime
             CloseCard();
             theater.Dispose();
             intake.Dispose();
+            courtyard.Dispose();
             ReleaseQuay();
             ReleaseTown();
         }

@@ -15,8 +15,10 @@ namespace Rpg.Tests.Editor
             foreach (var spec in RpgExpandedWorldScale.AllSpecs)
             {
                 var root = new GameObject("CacheShortcutPlayerFilter_" + spec.MapId);
+                string oldLocale = RpgUiLocalization.Language;
                 try
                 {
+                    RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                     using (var boot = new RpgMapSceneBootstrapper(
                         initialMapId: spec.MapId, overrideTileSlices: new Sprite[] { null }))
                     using (var panel = new RpgMapCacheAndShortcutHudPanel(root.transform, boot))
@@ -87,6 +89,7 @@ namespace Rpg.Tests.Editor
                 }
                 finally
                 {
+                    RpgUiLocalization.SetLanguage(oldLocale);
                     Object.DestroyImmediate(root);
                 }
             }
@@ -147,7 +150,7 @@ namespace Rpg.Tests.Editor
                             Assert.AreEqual(panel.LastProgressSummary.RemainingCacheSaltSilver, panel.RemainingCacheSaltSilver);
                             StringAssert.Contains(spec.DisplayNameZh, panel.HeaderText);
                             StringAssert.Contains("【秘藏与捷径】", panel.ProgressSummaryText);
-                            StringAssert.Contains("未领补给盐银", panel.SummaryText);
+                            StringAssert.Contains(RpgUiLocalization.Language == RpgUiLocalization.Chinese ? "未领补给盐银" : "Unclaimed cache Salt-Silver", panel.SummaryText);
                             Assert.IsNotEmpty(panel.NearestIncompleteId);
                             Assert.GreaterOrEqual(panel.NearestIncompleteDistanceTiles, 0f);
                             Assert.IsFalse(string.IsNullOrEmpty(panel.NearestIncompleteLabelZh));
@@ -169,7 +172,10 @@ namespace Rpg.Tests.Editor
                             Assert.AreEqual(1, panel.LastProgressSummary.UnlockedShortcutCount);
                             Assert.AreEqual(shortcuts.Count - 1, panel.LastProgressSummary.LockedShortcutCount);
                             Assert.AreEqual(shortcuts.Count, panel.DisplayedRowCount);
-                            StringAssert.Contains("捷径 1/" + shortcuts.Count, panel.HeaderText);
+                            string expectedShortcutProgress = (RpgUiLocalization.Language == RpgUiLocalization.Chinese
+                                ? "捷径 1/"
+                                : "shortcuts 1/") + shortcuts.Count;
+                            StringAssert.Contains(expectedShortcutProgress, panel.HeaderText);
 
                             // IncompleteOnly hides unlocked shortcut (N -> N - 1) and restores cleanly.
                             Assert.IsTrue(panel.TrySetIncompleteOnly(true));

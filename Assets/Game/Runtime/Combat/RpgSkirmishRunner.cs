@@ -36,6 +36,7 @@ namespace Rpg.Runtime
         private RpgSkirmishOrkDirector director;
         private RpgStoryBattleBridge bridge;
         private Group previousGroup;
+        private int previousActiveGroupId = -1;
         private bool previousGroupCaptured;
         private GameObject previousControlledPlayer;
         private readonly List<Combatant> previousUnspawned = new List<Combatant>();
@@ -195,12 +196,15 @@ namespace Rpg.Runtime
             if (!previousGroupCaptured)
             {
                 previousGroup = ORK.Game.PlayerHandler.GetGroup(0);
+                // The bridge puts its fighters in slot 0 and makes slot 0
+                // active; the story's party may have been active elsewhere.
+                Group active = ORK.Game.PlayerHandler.ActiveGroup;
+                previousActiveGroupId = ORK.Game.PlayerHandler.GetGroupID(active);
                 previousControlledPlayer = ORK.Control.ControlledPlayer;
                 previousUnspawned.Clear();
-                if (previousGroup != null)
-                    foreach (Combatant member in previousGroup.GetGroup())
-                        if (member != null && member.GameObject == null)
-                            previousUnspawned.Add(member);
+                CollectUnspawned(previousGroup);
+                if (active != previousGroup)
+                    CollectUnspawned(active);
                 previousGroupCaptured = true;
             }
             KeepDefeatedOpponentsInScene();
@@ -218,6 +222,14 @@ namespace Rpg.Runtime
             }
             Phase = RpgSkirmishPhase.Fighting;
             RaiseChanged();
+        }
+
+        private void CollectUnspawned(Group group)
+        {
+            if (group == null) return;
+            foreach (Combatant member in group.GetGroup())
+                if (member != null && member.GameObject == null && !previousUnspawned.Contains(member))
+                    previousUnspawned.Add(member);
         }
 
         // ORK may destroy a defeated combatant's prefab root, which here is
@@ -278,6 +290,8 @@ namespace Rpg.Runtime
                 return;
             if (ORK.Game.PlayerHandler.GetGroup(0) != previousGroup)
                 ORK.Game.PlayerHandler.SetGroup(0, previousGroup, false);
+            if (previousActiveGroupId >= 0 && !ORK.Game.PlayerHandler.IsActiveGroup(previousActiveGroupId))
+                ORK.Game.PlayerHandler.SetActiveGroup(previousActiveGroupId, false, false);
             // ORK spawns an unspawned leader where the skirmish lead stands
             // (off screen). The story party was not on the map before; keep it so.
             foreach (Combatant member in previousUnspawned)

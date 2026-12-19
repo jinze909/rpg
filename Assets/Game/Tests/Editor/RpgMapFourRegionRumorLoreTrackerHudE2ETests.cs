@@ -112,7 +112,9 @@ namespace Rpg.Tests.Editor
 
                         Assert.IsTrue(panel.TryClickTrackRumorTarget(npc.Id));
                         Assert.That(tracker.TrackedMarkerId, Is.EqualTo(npc.RumorTargetMarkerId));
-                        StringAssert.Contains("罗盘追踪", panel.StatusText);
+                        StringAssert.Contains(
+                            RpgUiLocalization.Language == RpgUiLocalization.Chinese ? "罗盘追踪" : "on the compass",
+                            panel.StatusText);
 
                         Assert.IsTrue(panel.TrySetUndiscoveredOnly(true));
                         Assert.IsTrue(panel.UndiscoveredOnly);

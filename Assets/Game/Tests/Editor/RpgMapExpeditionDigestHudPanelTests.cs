@@ -18,10 +18,12 @@ namespace Rpg.Tests.Editor
         {
             EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             yield return new EnterPlayMode(expectDomainReload: true);
+            string previousLanguage = RpgUiLocalization.Language;
             var root = new GameObject("MapExpeditionDigestVisualEvidenceRoot");
             var controller = root.AddComponent<RpgMapPlayModeController>();
             try
             {
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                 controller.Initialize(overrideMap: RpgWorldMapId.EchoWell,
                     saveStorage: new RpgMapInMemorySaveSlotStorage(), overrideTileSlices: new Sprite[] { null });
                 yield return null;
@@ -100,6 +102,7 @@ namespace Rpg.Tests.Editor
             }
             finally
             {
+                RpgUiLocalization.SetLanguage(previousLanguage);
                 controller.Shutdown();
                 UnityEngine.Object.Destroy(root);
             }
@@ -124,11 +127,13 @@ namespace Rpg.Tests.Editor
         [Test]
         public void ExpeditionDigestHudPanel_AllFourRegions_SupplyTotalMatchesDigestAtAndBeyondIntLimit()
         {
+            string previousLanguage = RpgUiLocalization.Language;
             foreach (var spec in RpgExpandedWorldScale.AllSpecs)
             {
                 var root = new GameObject("DigestSupplySummary_" + spec.MapId);
                 try
                 {
+                    RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                     using (var boot = new RpgMapSceneBootstrapper(
                         initialMapId: spec.MapId, overrideTileSlices: new Sprite[] { null }))
                     using (var panel = new RpgMapExpeditionDigestHudPanel(root.transform, boot))
@@ -180,6 +185,7 @@ namespace Rpg.Tests.Editor
                 }
                 finally
                 {
+                    RpgUiLocalization.SetLanguage(previousLanguage);
                     UnityEngine.Object.DestroyImmediate(root);
                 }
             }
@@ -287,9 +293,11 @@ namespace Rpg.Tests.Editor
         [Test]
         public void ExpeditionDigestHudPanel_RendersLiveDigestRespectsCanvasGroupLockAndZeroLeak()
         {
+            string previousLanguage = RpgUiLocalization.Language;
             var root = new GameObject("MapExpeditionDigestHudPanelTestRoot");
             try
             {
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                 // Warm up one-time UGUI/font caches before steady-state leak baseline.
                 using (var warmupBoot = new RpgMapSceneBootstrapper(
                     initialMapId: RpgWorldMapId.EchoWell,
@@ -335,7 +343,8 @@ namespace Rpg.Tests.Editor
                     Assert.AreEqual(RpgWorldMapId.EchoWell, panel.LastDigest.MapId);
                     Assert.AreEqual(RpgMapTravelRiskLevel.Safe, panel.LastDigest.TravelRiskLevel);
                     Assert.Greater(panel.LastDigest.ReadinessScore, 0);
-                    Assert.IsTrue(panel.HeaderText.Contains("远征营火手记"));
+                    StringAssert.Contains(RpgUiLocalization.Language == RpgUiLocalization.Chinese
+                        ? "远征营火手记" : "Expedition campfire journal", panel.HeaderText);
                     Assert.IsTrue(panel.StatusRibbonText.Contains("盐银 88"));
                     Assert.IsTrue(panel.RiskBannerText.Contains("平稳"));
                     Assert.IsTrue(panel.RiskBannerText.Contains("高危区域"));
@@ -381,6 +390,7 @@ namespace Rpg.Tests.Editor
             }
             finally
             {
+                RpgUiLocalization.SetLanguage(previousLanguage);
                 UnityEngine.Object.DestroyImmediate(root);
             }
         }
@@ -388,9 +398,11 @@ namespace Rpg.Tests.Editor
         [Test]
         public void ExpeditionDigestHudPanel_NarrowPortraitReflowsSafelyAndRestoresLandscape()
         {
+            string previousLanguage = RpgUiLocalization.Language;
             var root = new GameObject("MapExpeditionDigestPortraitTestRoot");
             try
             {
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                 var supplyStore = new Dictionary<string, int>(StringComparer.Ordinal)
                 {
                     ["rpg.world.supply.item.lamp_oil"] = 1
@@ -424,7 +436,7 @@ namespace Rpg.Tests.Editor
                     panel.LayoutForViewportAspect(320f / 800f);
                     Assert.AreEqual(920f, modal.sizeDelta.x, 0.5f);
                     Assert.AreEqual(2160f, modal.sizeDelta.y, 0.5f);
-                    Assert.AreEqual(40, header.fontSize);
+                    Assert.AreEqual(32, header.fontSize);
                     Assert.AreEqual(32, ribbon.fontSize);
                     Assert.AreEqual(32, riskLabel.fontSize);
                     Assert.AreEqual(32, bodyLabel.fontSize);
@@ -463,7 +475,7 @@ namespace Rpg.Tests.Editor
                     panel.LayoutForViewportAspect(320f / 568f);
                     Assert.AreEqual(920f, modal.sizeDelta.x, 0.5f);
                     Assert.AreEqual(1533.6f, modal.sizeDelta.y, 1f);
-                    Assert.AreEqual(34, header.fontSize);
+                    Assert.AreEqual(28, header.fontSize);
                     Assert.AreEqual(28, ribbon.fontSize);
                     Assert.AreEqual(28, riskLabel.fontSize);
                     Assert.AreEqual(26, bodyLabel.fontSize);
@@ -494,6 +506,7 @@ namespace Rpg.Tests.Editor
             }
             finally
             {
+                RpgUiLocalization.SetLanguage(previousLanguage);
                 UnityEngine.Object.DestroyImmediate(root);
             }
         }

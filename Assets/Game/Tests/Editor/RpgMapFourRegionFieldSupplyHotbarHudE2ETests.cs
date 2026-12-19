@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using NUnit.Framework;
 using Rpg.Runtime;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace Rpg.Tests.Editor
 {
@@ -201,6 +202,96 @@ namespace Rpg.Tests.Editor
             }
             finally
             {
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
+        public void FieldSupplyHotbarHudLiveLocale_TranslatesSlotsBuffsAndFeedbackImmediatelyWithoutRefreshTick()
+        {
+            string previousLanguage = RpgUiLocalization.Language;
+            var root = new GameObject("MapSupplyHotbarLiveLocaleRoot");
+            try
+            {
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                using (var boot = new RpgMapSceneBootstrapper(
+                    initialMapId: RpgWorldMapId.EchoWell,
+                    overrideTileSlices: new Sprite[] { null }))
+                {
+                    using (var hud = new RpgMapFieldSupplyHotbarHud(root.transform, boot))
+                    {
+                        var shop = boot.Driver.Facade.BountyAndSupply;
+                        shop.AddSaltSilver(200);
+                        Assert.AreEqual(RpgCampSupplyPurchaseStatus.Succeeded,
+                            shop.TryPurchaseSupply("lamp_oil", 2));
+                        Assert.IsTrue(hud.TryClickUseSupply("lamp_oil", 10f));
+
+                        var canvas = root.transform.Find("MapFieldSupplyHotbarHud").GetComponent<Canvas>();
+                        var panelRect = canvas.transform.Find("SupplyHotbarPanel").GetComponent<RectTransform>();
+                        var lampBtn = panelRect.Find("SupplySlot_lamp_oil").GetComponent<Button>();
+                        var lampLabel = lampBtn.transform.Find("Label").GetComponent<Text>();
+                        var lampAction = lampBtn.onClick;
+
+                        hud.LayoutForViewportAspect(320f / 568f);
+                        Canvas.ForceUpdateCanvases();
+                        Vector2 portraitSize = panelRect.sizeDelta;
+
+                        StringAssert.Contains("灯油", lampLabel.text);
+                        StringAssert.Contains("×1", lampLabel.text);
+                        StringAssert.Contains("灯油照明", hud.ActiveBuffsText);
+                        StringAssert.Contains("矿灯灯油", hud.FeedbackText);
+
+                        // Switch to English without calling Refresh(now): UI must update immediately.
+                        RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                        Canvas.ForceUpdateCanvases();
+                        StringAssert.Contains("Oil", lampLabel.text);
+                        StringAssert.Contains("×1", lampLabel.text);
+                        StringAssert.Contains("Oil", hud.ActiveBuffsText);
+                        StringAssert.Contains("Used Oil.", hud.FeedbackText);
+                        Assert.AreEqual(portraitSize, panelRect.sizeDelta);
+                        Assert.AreSame(lampAction, lampBtn.onClick);
+                        Assert.AreEqual(1, shop.GetOwnedSupplyCount("lamp_oil"));
+                        Assert.AreEqual(1, hud.ActiveBuffCount);
+                        RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "map-field-supply-hotbar-live-320x568-en", 320, 568);
+
+                        // Switch back to Chinese without calling Refresh(now).
+                        RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                        Canvas.ForceUpdateCanvases();
+                        StringAssert.Contains("灯油", lampLabel.text);
+                        StringAssert.Contains("×1", lampLabel.text);
+                        StringAssert.Contains("灯油照明", hud.ActiveBuffsText);
+                        StringAssert.Contains("矿灯灯油", hud.FeedbackText);
+                        Assert.AreEqual(portraitSize, panelRect.sizeDelta);
+                        Assert.AreSame(lampAction, lampBtn.onClick);
+                        RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "map-field-supply-hotbar-live-320x568-zh", 320, 568);
+
+                        foreach (float aspect in new[] { 320f / 800f, 16f / 9f })
+                        {
+                            hud.LayoutForViewportAspect(aspect);
+                            Canvas.ForceUpdateCanvases();
+                            Vector2 expectedSize = panelRect.sizeDelta;
+
+                            RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                            Canvas.ForceUpdateCanvases();
+                            StringAssert.Contains("Oil", lampLabel.text);
+                            StringAssert.Contains("Used Oil.", hud.FeedbackText);
+                            Assert.AreEqual(expectedSize, panelRect.sizeDelta);
+
+                            RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                            Canvas.ForceUpdateCanvases();
+                            StringAssert.Contains("灯油", lampLabel.text);
+                            StringAssert.Contains("矿灯灯油", hud.FeedbackText);
+                            Assert.AreEqual(expectedSize, panelRect.sizeDelta);
+                        }
+                    }
+
+                    // Disposed HUD must stay unsubscribed from live locale changes.
+                    RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                }
+            }
+            finally
+            {
+                RpgUiLocalization.SetLanguage(previousLanguage);
                 UnityEngine.Object.DestroyImmediate(root);
             }
         }

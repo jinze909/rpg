@@ -326,7 +326,7 @@ namespace Rpg.Tests.Editor
                 Assert.That(activeMineCamp, Is.Not.Null);
                 Assert.That(activeMineCamp.CameraRig, Is.Not.Null);
                 Assert.That(activeMineCamp.CameraRig.VirtualCamera.Lens.OrthographicSize,
-                    Is.EqualTo(5.625f).Within(0.001f));
+                    Is.EqualTo(ExpectedWorldHalfHeight(Camera.main)).Within(0.001f));
 
                 M06MineCampExplorationHost mineCamp = activeMineCamp.Exploration;
                 Vector2 spawn = mineCamp.PlayerPosition;
@@ -743,10 +743,35 @@ namespace Rpg.Tests.Editor
                 yield return Interact(input, keyboard);
                 yield return WaitForWharfCameraOnHero(dock);
                 AssertWharfHasTheOnlyCameraController(dock);
+                string dockReply = RpgUiLocalization.Get("m04.dock.hud.a_yuan_reply");
+                if (RpgUiLocalization.Language == RpgUiLocalization.English)
+                {
+                    Assert.That(dockReply, Does.Contain("I'll take the helm")
+                        .And.Contain("tender's tied up east"));
+                    Assert.That(owner.GetComponentsInChildren<Text>(false)
+                        .Any(label => label.text != null && label.text.Contains(dockReply)), Is.True,
+                        "The actual gangway HUD must display the compact English contractions.");
+                }
                 CaptureStoryGameView(owner.transform, "m04-live-wharf-gangway.png",
                     dock.PlayerPosition, "M04 wharf HUD", false);
                 // Let the live URP/Cinemachine loop see the phone target before recording.
                 yield return CaptureNativePortraitWharf(owner.transform, dock.PlayerPosition);
+                // A short portrait has a different native world crop from 320x800.
+                // Use the same real gangway, then continue the input path below.
+                Vector2 shortPortraitHero = dock.PlayerPosition;
+                Camera wharfCamera = Camera.main;
+                RenderTexture wharfTarget = wharfCamera.targetTexture;
+                Rect wharfRect = wharfCamera.rect;
+                float wharfAspect = wharfCamera.aspect;
+                yield return CaptureNativeShape(owner.transform, "m04-live-wharf-gangway-320x568.png",
+                    shortPortraitHero, "M04 wharf HUD", 320, 568);
+                Assert.That(dock.PlayerPosition, Is.EqualTo(shortPortraitHero));
+                Assert.That(Camera.main, Is.SameAs(wharfCamera));
+                Assert.That(wharfCamera.rect, Is.EqualTo(wharfRect));
+                Assert.That(wharfCamera.aspect, Is.EqualTo(wharfAspect).Within(0.001f));
+                Assert.That(wharfCamera.targetTexture, Is.EqualTo(wharfTarget),
+                    "A one-off portrait capture must not leave the live camera on a test render target.");
+                AssertDepartureUnrecorded(read);
                 yield return CaptureNativeWideShapes(owner.transform, "m04-live-wharf-gangway",
                     dock.PlayerPosition, "M04 wharf HUD");
 
@@ -812,7 +837,7 @@ namespace Rpg.Tests.Editor
                 "No second brain may compete for the wharf camera.");
             Assert.That(rig.VirtualCamera, Is.Not.Null);
             Assert.That(rig.VirtualCamera.isActiveAndEnabled, Is.True);
-            float halfHeight = RpgCameraRig.ReferenceHeight / (2f * RpgCameraRig.PixelsPerUnit);
+            float halfHeight = ExpectedWorldHalfHeight(camera);
             Assert.That(rig.VirtualCamera.Lens.OrthographicSize, Is.EqualTo(halfHeight).Within(0.001f));
 
             Vector3 target = rig.FramingTarget.position;
@@ -826,6 +851,18 @@ namespace Rpg.Tests.Editor
             Assert.That(Mathf.Abs(target.y * RpgCameraRig.PixelsPerUnit -
                 Mathf.Round(target.y * RpgCameraRig.PixelsPerUnit)), Is.LessThan(0.001f),
                 "The wharf framing must land on whole world pixels.");
+        }
+
+        // A landscape screen shows the 320x180 view at a whole zoom plus the
+        // extra world of its shape (the editor runner's 640x480 shows 320x240).
+        private static float ExpectedWorldHalfHeight(Camera camera)
+        {
+            RenderTexture target = camera != null ? camera.targetTexture : null;
+            int width = target != null ? target.width : Screen.width;
+            int height = target != null ? target.height : Screen.height;
+            return height > width
+                ? RpgCameraRig.ReferenceHeight / (2f * RpgCameraRig.PixelsPerUnit)
+                : RpgCameraRig.LandscapeWorldHalfHeight(width, height);
         }
 
         private static IEnumerator WaitForWharfCameraOnHero(M04DockVerification dock)
@@ -1241,7 +1278,7 @@ namespace Rpg.Tests.Editor
                     File.WriteAllBytes(Path.Combine(evidenceFolder, Path.GetFileNameWithoutExtension(filename) + "-world.png"),
                         portraitWorldPng);
                     Assert.That(pixelsPerWorldUnit, Is.EqualTo(integerZoom * RpgCameraRig.PixelsPerUnit).Within(0.5f),
-                        "The harbor should show a 2× world view at 320×800, not a filled but over-zoomed 4× view.");
+                        $"At {width}x{height}, the harbor must use the expected {integerZoom}x integer world scale.");
                     int worldRows = 0;
                     for (int y = 0; y < height; y++)
                     {

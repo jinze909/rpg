@@ -258,21 +258,31 @@ namespace Rpg.Runtime
 
         private void OnDestroy()
         {
+            for (int i = 0; i < choices.Length; i++)
+                if (choices[i] != null)
+                    choices[i].onClick.RemoveAllListeners();
+            if (next != null)
+                next.onClick.RemoveAllListeners();
+            if (exit != null)
+                exit.onClick.RemoveAllListeners();
+            if (skipCompletedReplay != null)
+                skipCompletedReplay.onClick.RemoveAllListeners();
             repairPause?.Dispose();
             repairPause = null;
-            defenseEncounter?.Stop();
+            if (defenseEncounter != null)
+                defenseEncounter.Stop();
             // AudioSource belongs to the scene canvas and stops with it.
             // Release the generated sample clip when the temporary scene ends.
-            if (firstBellClip != null)
-                Destroy(firstBellClip);
-            if (secondBellClip != null)
-                Destroy(secondBellClip);
-            if (thirdBellClip != null)
-                Destroy(thirdBellClip);
-            if (defenceImpactClip != null)
-                Destroy(defenceImpactClip);
-            if (defenceGuardClip != null)
-                Destroy(defenceGuardClip);
+            RpgPresentationMath.DestroySafe(firstBellClip);
+            firstBellClip = null;
+            RpgPresentationMath.DestroySafe(secondBellClip);
+            secondBellClip = null;
+            RpgPresentationMath.DestroySafe(thirdBellClip);
+            thirdBellClip = null;
+            RpgPresentationMath.DestroySafe(defenceImpactClip);
+            defenceImpactClip = null;
+            RpgPresentationMath.DestroySafe(defenceGuardClip);
+            defenceGuardClip = null;
         }
 
         // Preserve fractional world motor movement for accurate reach and
@@ -322,8 +332,8 @@ namespace Rpg.Runtime
                 marker.localScale = new Vector3(Mathf.Sign(delta.x), 1f, 1f);
             Sprite pose = moving
                 ? (((int)(Time.unscaledTime * 6f) & 1) == 0
-                    ? art?.FerryGuideWalk1 : art?.FerryGuideWalk2)
-                : art?.FerryGuideIdle;
+                    ? (art != null ? art.FerryGuideWalk1 : null) : (art != null ? art.FerryGuideWalk2 : null))
+                : (art != null ? art.FerryGuideIdle : null);
             if (playerFigure.sprite != pose)
                 RpgStoryArtResolver.ApplyPixelSprite(playerFigure, pose);
             RefreshBridgeStationReachCue();
@@ -406,7 +416,7 @@ namespace Rpg.Runtime
                 // credit a repair. Each E / Pad A is an actual gameplay action.
                 clampKnocks++;
                 RpgStoryArtResolver.ApplyPixelSprite(shenLiFigure,
-                    clampKnocks == 1 ? art?.ShenLiBridgeWrench : art?.ShenLiTurnClamp);
+                    clampKnocks == 1 ? (art != null ? art.ShenLiBridgeWrench : null) : (art != null ? art.ShenLiTurnClamp : null));
                 if (clampKnocks == 1)
                 {
                     SetNarrationCopy("s00.clamp.first_knock");
@@ -460,14 +470,15 @@ namespace Rpg.Runtime
         {
             repairPause?.Dispose();
             repairPause = null;
-            defenseEncounter?.Stop();
+            if (defenseEncounter != null)
+                defenseEncounter.Stop();
             // Leaving the unfinished prologue never awards quest experience.
             // Makinom retains only dialogue/repair outcomes already earned
             // through real player interactions.
             Action callback = onExit;
             onExit = null;
             callback?.Invoke();
-            Destroy(gameObject);
+            RpgPresentationMath.DestroySafe(gameObject);
         }
     }
 }

@@ -93,6 +93,30 @@ namespace Rpg.Tests.Editor
             // Prepare must also persist URP normalization caused by the real Player build.
             // Verify rebuilds the same committed profiles and requires a clean checkout.
             RpgBuildProfilesSetup.ValidateAndBuild();
+            // The build players get: no development switches, no test
+            // assemblies, and it must start to the title without exceptions.
+            RpgBuildProfilesSetup.ValidateAndBuildRelease();
+        }
+
+        [Test]
+        public void ReleaseBootCheckFindsManagedExceptionLinesOnly()
+        {
+            string log = string.Join("\n",
+                "Initialize engine version: 6000.6.8f1",
+                "RPG_TITLE_READY",
+                "NullReferenceException: Object reference not set to an instance of an object",
+                "  at Rpg.Runtime.Foo.Bar () [0x00000] in <00000000000000000000000000000000>:0 ",
+                "System.InvalidOperationException: Sequence contains no elements\r",
+                "UnityEngine.UnityException",
+                "Loaded ExceptionHandler module",
+                "No exceptions were thrown");
+            Assert.That(RpgBuildProfilesSetup.ReleaseBootExceptions(log), Is.EqualTo(new[]
+            {
+                "NullReferenceException: Object reference not set to an instance of an object",
+                "System.InvalidOperationException: Sequence contains no elements",
+                "UnityEngine.UnityException",
+            }));
+            Assert.That(RpgBuildProfilesSetup.ReleaseBootExceptions(null), Is.Empty);
         }
 
         [Test]

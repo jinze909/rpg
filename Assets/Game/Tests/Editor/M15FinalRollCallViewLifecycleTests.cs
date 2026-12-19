@@ -211,6 +211,7 @@ namespace Rpg.Tests.Editor
                 UnityEngine.Object.DestroyImmediate(root);
             }
         }
+
         [Test]
         public void BlankNewLineChoicePreservesOriginalInscriptionInBothLanguages()
         {
@@ -246,6 +247,77 @@ namespace Rpg.Tests.Editor
                 view?.Dispose();
                 RpgUiLocalization.SetLanguage(previousLanguage);
                 UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
+        public void FinishedRollCallChoicesStayVisibleAcrossLanguageAndAspectChanges()
+        {
+            var root = new GameObject("M15 roll call choice persistence");
+            string previousLanguage = RpgUiLocalization.Language;
+            M15FinalRollCallView view = null;
+            try
+            {
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                var session = new M15FinalRollCallSession(false, 2);
+                view = new M15FinalRollCallView(root.transform, session, (_, __, ___) => { });
+                Assert.That(view.Pager, Is.Not.Null);
+
+                view.Pager.FinishAll();
+                AssertControlVisible(view.ProtagonistReaderButton);
+                AssertControlVisible(view.HanQiaoReaderButton);
+                AssertControlVisible(view.AuntJiangReaderButton);
+
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                view.LayoutForViewportAspect(320f / 800f);
+                Assert.That(view.Pager.IsReading, Is.False);
+                AssertControlVisible(view.ProtagonistReaderButton);
+                AssertControlVisible(view.HanQiaoReaderButton);
+
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                view.LayoutForViewportAspect(16f / 9f);
+                Assert.That(view.Pager.IsReading, Is.False);
+                AssertControlVisible(view.ProtagonistReaderButton);
+
+                // Advancing to SelectIdentityResponse resets paging to page 0, and
+                // natural page-by-page completion also persists across language/aspect changes.
+                view.ProtagonistReaderButton.onClick.Invoke();
+                Assert.That(view.Step, Is.EqualTo(M15RollCallViewStep.SelectIdentityResponse));
+                Assert.That(view.Pager.PageIndex, Is.Zero);
+                while (view.Pager.HasMorePages)
+                {
+                    view.Pager.RevealPage();
+                    view.Pager.Continue();
+                }
+                view.Pager.RevealPage();
+                Assert.That(view.Pager.IsReading, Is.False);
+                AssertControlVisible(view.PublicTrueNameButton);
+                AssertControlVisible(view.PrivateCustodianButton);
+
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                view.LayoutForViewportAspect(320f / 800f);
+                Assert.That(view.Pager.IsReading, Is.False);
+                AssertControlVisible(view.PublicTrueNameButton);
+                AssertControlVisible(view.PrivateCustodianButton);
+            }
+            finally
+            {
+                view?.Dispose();
+                RpgUiLocalization.SetLanguage(previousLanguage);
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        private static void AssertControlVisible(UnityEngine.UI.Button button)
+        {
+            Assert.That(button.gameObject.activeSelf, Is.True);
+            Assert.That(button.IsInteractable(), Is.True);
+            var group = button.GetComponent<CanvasGroup>();
+            if (group != null)
+            {
+                Assert.That(group.alpha, Is.EqualTo(1f));
+                Assert.That(group.interactable, Is.True);
+                Assert.That(group.blocksRaycasts, Is.True);
             }
         }
     }

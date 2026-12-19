@@ -33,6 +33,21 @@ namespace Rpg.Runtime
             public System.Func<bool> Shown { get; }
         }
 
+        /// <summary>A warm glow drawn above the evening wash.</summary>
+        internal readonly struct Lamp
+        {
+            public Lamp(Vector2 position, float radius, Color color)
+            {
+                Position = position;
+                Radius = radius;
+                Color = color;
+            }
+
+            public Vector2 Position { get; }
+            public float Radius { get; }
+            public Color Color { get; }
+        }
+
         public abstract string WorldName { get; }
         public abstract string TilesName { get; }
         public abstract int Width { get; }
@@ -50,12 +65,42 @@ namespace Rpg.Runtime
         public virtual string ReturnKey => "ui.campaign_map.return";
         public virtual string ReturnPromptKey => "ui.campaign_map.return.prompt";
 
-        public static readonly RpgCampaignPlace WhiteReed = new WhiteReedRoad();
+        /// <summary>The dusk wash over the place, or null by day.</summary>
+        public virtual Color? Evening => null;
+        /// <summary>Lamps lit above the wash; only drawn in the evening.</summary>
+        public virtual IReadOnlyList<Lamp> Lamps => System.Array.Empty<Lamp>();
+
+        public static readonly RpgCampaignPlace WhiteReed = new WhiteReedRoad(evening: false);
+        /// <summary>The same road at dusk, the evening after the M02 playbill:
+        /// the troupe's one night, its stage and the road's lanterns lit.</summary>
+        public static readonly RpgCampaignPlace WhiteReedEvening = new WhiteReedRoad(evening: true);
 
         /// <summary>The western road, Linchao to the White Reed ferry and plain.</summary>
         private sealed class WhiteReedRoad : RpgCampaignPlace
         {
             private static readonly Vector2Int Ferry = new Vector2Int(8, 18);
+            // Dusk, close to Linchao's dusk sky (LinchaoSquareWorld.SkyColorAt):
+            // a dim rose-violet wash; lamps in lantern and footlight amber.
+            private static readonly Color DuskWash = new Color(0.30f, 0.16f, 0.24f, 0.42f);
+            private static readonly Color Lantern = new Color(1f, 0.72f, 0.36f, 0.55f);
+            private static readonly Color Footlight = new Color(1f, 0.82f, 0.5f, 0.42f);
+            private readonly bool evening;
+
+            public WhiteReedRoad(bool evening) => this.evening = evening;
+
+            public override Color? Evening => evening ? DuskWash : (Color?)null;
+
+            // The lamps sit at the top of each lantern pole (2.75 tiles tall)
+            // and along the front of the troupe's stage.
+            public override IReadOnlyList<Lamp> Lamps => !evening ? System.Array.Empty<Lamp>() : new[]
+            {
+                new Lamp(new Vector2(24.5f, 25.4f), 1.4f, Lantern),
+                new Lamp(new Vector2(49.5f, 25.4f), 1.4f, Lantern),
+                new Lamp(new Vector2(RpgCampaignRoute.HillPath.x + 0.5f, RpgCampaignRoute.HillPath.y + 3.4f), 1.4f, Lantern),
+                new Lamp(new Vector2(RpgCampaignRoute.StageDoor.x + 1f, RpgCampaignRoute.StageDoor.y + 1.6f), 2.6f, Footlight),
+                new Lamp(new Vector2(RpgCampaignRoute.StageDoor.x - 0.4f, RpgCampaignRoute.StageDoor.y + 2.8f), 0.9f, Lantern),
+                new Lamp(new Vector2(RpgCampaignRoute.StageDoor.x + 2.4f, RpgCampaignRoute.StageDoor.y + 2.8f), 0.9f, Lantern)
+            };
 
             public override string WorldName => "White Reed road";
             public override string TilesName => "West road tiles";
@@ -67,7 +112,9 @@ namespace Rpg.Runtime
             public override RpgMapTriggerAnchor[] Stops => new[]
             {
                 new RpgMapTriggerAnchor(RpgCampaignRoute.FerryStop, Ferry, 2f),
-                new RpgMapTriggerAnchor(RpgCampaignRoute.TroupeStop, RpgCampaignRoute.StageDoor, 1.5f)
+                new RpgMapTriggerAnchor(RpgCampaignRoute.TroupeStop, RpgCampaignRoute.StageDoor, 1.5f),
+                new RpgMapTriggerAnchor(RpgCampaignRoute.HillPathStop, RpgCampaignRoute.HillPath, 1.5f),
+                new RpgMapTriggerAnchor(RpgCampaignRoute.SaltLandingStop, RpgCampaignRoute.SaltLanding, 1.5f)
             };
 
             // Two plank paths around the inlet. The shore can be approached
@@ -75,6 +122,7 @@ namespace Rpg.Runtime
             public override HarborTileKind Tile(int x, int y)
             {
                 Vector2Int stageDoor = RpgCampaignRoute.StageDoor;
+                Vector2Int hillPath = RpgCampaignRoute.HillPath;
                 if (x >= 25 && x <= 39)
                 {
                     if (y == 15 || y == 16 || y == 20 || y == 21)
@@ -87,6 +135,11 @@ namespace Rpg.Runtime
                     // The stage door: a 2x2 alcove off the plain.
                     if ((x == stageDoor.x || x == stageDoor.x + 1) &&
                         (y == stageDoor.y - 1 || y == stageDoor.y))
+                        return HarborTileKind.PackedEarth;
+                    // RC-05: the foot of the hill path toward Zhongling, a
+                    // 2x2 alcove like the stage door.
+                    if ((x == hillPath.x || x == hillPath.x + 1) &&
+                        (y == hillPath.y - 1 || y == hillPath.y))
                         return HarborTileKind.PackedEarth;
                     if (y >= 23 && y <= 26) return HarborTileKind.Footprint;
                     if (y >= 14 && y <= 22)
@@ -120,8 +173,33 @@ namespace Rpg.Runtime
                     Prop("boat", 32, 11), Prop("net_pile", 41, 23), Prop("sacks", 42, 14),
                     Prop("warehouse", 45, 23), Prop("house_c", 52, 23), Prop("crate_stack", 56, 14),
                     Prop("lantern_pole", 49, 23), Prop("crate", 55, 23), Prop("barrel", 57, 23),
-                    Prop("boat", 50, 11), Prop("boat", 60, 19)
+                    Prop("boat", 50, 11), Prop("boat", 60, 19),
+                    // PLACEHOLDER (ART_REVIEW_REQUIRED): RC-05's hill path is
+                    // marked by a lantern pole and the third squad's salt by
+                    // sacks on the landing until they have their own art.
+                    // The pole stands at the head of the alcove, where the
+                    // path climbs: beside it, the house in front hid it and
+                    // the alcove read as a gap in the wall.
+                    Prop("lantern_pole", RpgCampaignRoute.HillPath.x, RpgCampaignRoute.HillPath.y + 1),
+                    Prop("sacks", RpgCampaignRoute.SaltLanding.x + 1, RpgCampaignRoute.SaltLanding.y + 1)
                 };
+            }
+
+            // The blue stall (5..7, 18..20) is staffed: its cook stands behind
+            // the counter, drawn behind the stall with head and shoulders
+            // above the awning.
+            private static readonly Vector2 StallCookSpot = new Vector2(6f, 19.75f);
+
+            // PLACEHOLDER (ART_REVIEW_REQUIRED): the salt boat's boatman is an
+            // existing fisher sprite, and the cook at the blue stall the harbor
+            // repairer, until they have their own.
+            public override IEnumerable<Figure> Cast(RpgPixelArtManifest art)
+            {
+                if (art == null) yield break;
+                yield return new Figure("Flatbread cook", art.HarborRepairer, StallCookSpot, Vector2Int.down);
+                yield return new Figure("Salt boatman", art.OuterHarborFisher,
+                    new Vector2(RpgCampaignRoute.SaltLanding.x - 0.6f, RpgCampaignRoute.SaltLanding.y + 0.2f),
+                    Vector2Int.right);
             }
 
             public override (string Place, string Direction) Copy(RpgLargeMapExplorerController walker)

@@ -50,7 +50,8 @@ namespace Rpg.Runtime
             IST04EchoValleyWorldEvidence world,
             Func<string, int> read, Action<string, int> write)
         {
-            this.parent = parent ?? throw new ArgumentNullException(nameof(parent));
+            if (parent == null) throw new ArgumentNullException(nameof(parent));
+            this.parent = parent;
             this.world = world ?? throw new ArgumentNullException(nameof(world));
             this.read = read ?? throw new ArgumentNullException(nameof(read));
             this.write = write ?? throw new ArgumentNullException(nameof(write));

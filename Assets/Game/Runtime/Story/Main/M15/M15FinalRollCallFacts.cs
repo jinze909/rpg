@@ -22,6 +22,19 @@ namespace Rpg.Runtime
         StoppedAndReconciled = 2
     }
 
+    /// <summary>
+    /// What you tell Shen Li at the small banquet after the roll call, when
+    /// she asks what you mean to do next (SCENE_SCRIPT_M15 六). Saved only
+    /// after the ceremony is confirmed; M16 reads it for her last words.
+    /// </summary>
+    public enum M15ShenFuturePlan
+    {
+        OpenWorkshopTogether = 1,
+        KeepSailing = 2,
+        OwnWorkKeepInTouch = 3,
+        PartWays = 4
+    }
+
     public enum M15SteleInscription
     {
         KeepOriginal = 1,
@@ -74,6 +87,7 @@ namespace Rpg.Runtime
         public const string SteleInscriptionKey = "rpg.story.m15.stele-inscription";
         public const string ConsentedNamesCountKey = "rpg.story.m15.consented-names-count";
         public const string XiaoqiByNumberKey = "rpg.story.m15.xiaoqi-called-by-number";
+        public const string ShenFuturePlanKey = "rpg.story.m15.shen-future-plan";
 
         public static bool IsValidRecord(M15FinalRollCallRecord record)
         {
@@ -108,7 +122,8 @@ namespace Rpg.Runtime
                 getInt(PensionClosureKey) != 0 ||
                 getInt(SteleInscriptionKey) != 0 ||
                 getInt(ConsentedNamesCountKey) != 0 ||
-                getInt(XiaoqiByNumberKey) != 0;
+                getInt(XiaoqiByNumberKey) != 0 ||
+                getInt(ShenFuturePlanKey) != 0;
         }
 
         public static bool HasOrphanedDownstreamFacts(Func<string, int> getInt)
@@ -126,6 +141,7 @@ namespace Rpg.Runtime
         {
             return getInt != null &&
                 getInt(ConfirmedKey) == 0 &&
+                getInt(ShenFuturePlanKey) == 0 &&
                 !HasOrphanedDownstreamFacts(getInt) &&
                 IsValidRecord(record) &&
                 CompatiblePending(getInt, ReaderKey, (int)record.Reader) &&
@@ -217,6 +233,48 @@ namespace Rpg.Runtime
             setInt(SteleInscriptionKey, 0);
             setInt(ConsentedNamesCountKey, 0);
             setInt(XiaoqiByNumberKey, 0);
+            setInt(ShenFuturePlanKey, 0);
+            return true;
+        }
+
+        /// <summary>
+        /// The plan you told Shen Li at the banquet. False for an unknown
+        /// value or a plan saved without a confirmed roll call (a torn save);
+        /// true with null when nothing is saved yet.
+        /// </summary>
+        public static bool TryReadShenFuturePlan(Func<string, int> getInt, out M15ShenFuturePlan? plan)
+        {
+            plan = null;
+            if (getInt == null)
+                return false;
+            int raw = getInt(ShenFuturePlanKey);
+            if (raw == 0)
+                return true;
+            if (!Enum.IsDefined(typeof(M15ShenFuturePlan), raw) ||
+                !TryRead(getInt, out M15FinalRollCallRecord? rollCall) || !rollCall.HasValue)
+                return false;
+            plan = (M15ShenFuturePlan)raw;
+            return true;
+        }
+
+        /// <summary>
+        /// Saves the plan once, after a confirmed roll call and before any
+        /// epilogue fact; a repeat of the same plan is accepted.
+        /// </summary>
+        public static bool TryRecordShenFuturePlan(
+            M15ShenFuturePlan plan, Func<string, int> getInt, Action<string, int> setInt)
+        {
+            if (getInt == null || setInt == null ||
+                !Enum.IsDefined(typeof(M15ShenFuturePlan), plan) ||
+                !TryRead(getInt, out M15FinalRollCallRecord? rollCall) || !rollCall.HasValue ||
+                M16EpilogueFacts.HasAnyPersistedFacts(getInt))
+                return false;
+            int raw = getInt(ShenFuturePlanKey);
+            if (raw == (int)plan)
+                return true;
+            if (raw != 0)
+                return false;
+            setInt(ShenFuturePlanKey, (int)plan);
             return true;
         }
     }

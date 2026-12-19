@@ -52,6 +52,11 @@ namespace Rpg.Editor
         };
         private const string BuildDirectory = "Temp/M11EchoWellTestPlayer";
         private const string ResultPath = "artifacts/p0/builds/echo-well-test-linux.json";
+        private const string ReleaseBuildDirectory = "Temp/M11ReleasePlayer";
+        private const string ReleaseResultPath = "artifacts/p0/builds/rpg-release-linux.json";
+        // Seconds the Release Player runs before `timeout` stops it. The title
+        // normally logs its ready marker within a few seconds of launch.
+        private const int ReleaseBootSeconds = 45;
         private static readonly GUID LinuxGuid =
             new GUID("cb423bfea44b4d658edb8bc5d91a3024");
 
@@ -77,6 +82,29 @@ namespace Rpg.Editor
             public bool role_battle_passed;
             public string environment =
                 "Unity 6000.6.8f1 Linux Editor CI; actual Linux Player build; not a user device";
+        }
+
+        [Serializable]
+        private sealed class ReleaseEvidence
+        {
+            public int schema_version = 1;
+            public string unity_version;
+            public string platform_guid;
+            public string target;
+            public string release_profile;
+            public string scripting_backend;
+            public string[] scenes;
+            public string result;
+            public bool development_build;
+            public int total_errors;
+            public long executable_bytes;
+            public long build_report_bytes;
+            public bool data_directory_present;
+            public bool test_hooks_absent;
+            public bool booted_to_title;
+            public int boot_exceptions;
+            public string environment =
+                "Unity 6000.6.8f1 Linux Editor CI; actual Linux Release Player build; not a user device";
         }
 
         public static void Prepare()
@@ -369,6 +397,188 @@ namespace Rpg.Editor
             Directory.CreateDirectory(Path.GetDirectoryName(ResultPath));
             File.WriteAllText(ResultPath, JsonUtility.ToJson(result, true) + "\n");
             Debug.Log("RPG_LINUX_PLAYER_BUILT");
+        }
+
+        /// <summary>
+        /// Builds the saved Release profile (no development or debugging
+        /// switches, no test assemblies) and, on Linux, starts it once to the
+        /// title. This is the build players would get; the Test profile above
+        /// is a development build with smoke hooks.
+        /// </summary>
+        public static void ValidateAndBuildRelease()
+        {
+            Validate();
+            BuildProfile profile = Load(ReleasePath, ReleaseDefine);
+            RequirePlatformFlags(profile, ReleasePath, isRelease: true);
+            if (Directory.Exists(ReleaseBuildDirectory))
+                Directory.Delete(ReleaseBuildDirectory, recursive: true);
+            Directory.CreateDirectory(ReleaseBuildDirectory);
+            string executable = ReleaseBuildDirectory + "/Rpg.x86_64";
+            var report = BuildPipeline.BuildPlayer(new BuildPlayerWithProfileOptions
+            {
+                buildProfile = profile,
+                locationPathName = executable,
+                options = BuildOptions.StrictMode
+            });
+            if (report == null || report.summary.result != BuildResult.Succeeded ||
+                report.summary.totalErrors != 0)
+                throw new InvalidOperationException("Real M11 Unity Linux Release Player build failed: " +
+                    (report == null ? "no report" : report.summary.result.ToString()));
+            if ((report.summary.options & BuildOptions.Development) != 0)
+                throw new InvalidOperationException("The M11 Release profile produced a development build.");
+            var playerFile = new FileInfo(executable);
+            if (!playerFile.Exists || playerFile.Length <= 1024)
+                throw new InvalidOperationException("Successful Release BuildReport produced no Linux Player executable.");
+            ValidateLinuxX64Binary(executable);
+            RpgPlayerNotices.ValidateCopiedNotices(RpgPlayerNotices.SourceDirectory, executable);
+            string data = ReleaseBuildDirectory + "/Rpg_Data";
+            if (!Directory.Exists(data))
+                throw new InvalidOperationException("The real built Release Player has no scene data directory.");
+            bool testHooksAbsent = ReleaseHasNoTestAssemblies(data);
+            if (!testHooksAbsent)
+                throw new InvalidOperationException(
+                    "The Release Player contains Rpg.Tests assemblies; player smoke hooks must stay in the Test profile.");
+
+            bool booted = false;
+            int bootExceptions = 0;
+            if (Application.platform == RuntimePlatform.LinuxEditor)
+            {
+                bootExceptions = VerifyReleaseBootsToTitle(executable);
+                booted = true;
+            }
+            var result = new ReleaseEvidence
+            {
+                unity_version = Application.unityVersion,
+                platform_guid = LinuxGuid.ToString(),
+                target = BuildTarget.StandaloneLinux64.ToString(),
+                release_profile = AssetDatabase.GetAssetPath(profile),
+                scripting_backend = PlayerSettings.GetScriptingBackend(NamedBuildTarget.Standalone).ToString(),
+                scenes = profile.GetScenesForBuild().Where(x => x.enabled).Select(x => x.path).ToArray(),
+                result = report.summary.result.ToString(),
+                development_build = false,
+                total_errors = report.summary.totalErrors,
+                executable_bytes = playerFile.Length,
+                build_report_bytes = (long)report.summary.totalSize,
+                data_directory_present = true,
+                test_hooks_absent = testHooksAbsent,
+                booted_to_title = booted,
+                boot_exceptions = bootExceptions,
+            };
+            Directory.CreateDirectory(Path.GetDirectoryName(ReleaseResultPath));
+            File.WriteAllText(ReleaseResultPath, JsonUtility.ToJson(result, true) + "\n");
+            Debug.Log("RPG_LINUX_RELEASE_PLAYER_BUILT");
+        }
+
+        // Mono keeps managed assemblies in Rpg_Data/Managed; IL2CPP compiles
+        // them away, so its metadata is checked by name instead.
+        private static bool ReleaseHasNoTestAssemblies(string data)
+        {
+            string managed = Path.Combine(data, "Managed");
+            if (Directory.Exists(managed))
+            {
+                if (!File.Exists(Path.Combine(managed, "Rpg.Runtime.dll")))
+                    throw new InvalidOperationException("The Release Player has no Rpg.Runtime assembly.");
+                return !Directory.GetFiles(managed, "Rpg.Tests*.dll").Any() &&
+                    !Directory.GetFiles(managed, "nunit*.dll", SearchOption.TopDirectoryOnly).Any();
+            }
+            string metadata = Path.Combine(data, "il2cpp_data", "Metadata", "global-metadata.dat");
+            if (!File.Exists(metadata))
+                throw new InvalidOperationException("The Release Player has neither Mono assemblies nor IL2CPP metadata.");
+            byte[] bytes = File.ReadAllBytes(metadata);
+            return IndexOf(bytes, System.Text.Encoding.ASCII.GetBytes("Rpg.Tests.PlayerSmoke")) < 0;
+        }
+
+        private static int IndexOf(byte[] haystack, byte[] needle)
+        {
+            for (int i = 0; i + needle.Length <= haystack.Length; i++)
+            {
+                int j = 0;
+                while (j < needle.Length && haystack[i + j] == needle[j])
+                    j++;
+                if (j == needle.Length)
+                    return i;
+            }
+            return -1;
+        }
+
+        // Starts the Release Player the way a player would (no developer
+        // arguments), lets `timeout` stop it, then reads its log: the title
+        // must have logged its ready marker and no managed exception may
+        // appear anywhere in the log.
+        private static int VerifyReleaseBootsToTitle(string executable)
+        {
+            string evidence = Path.GetFullPath(Path.GetDirectoryName(ReleaseResultPath));
+            Directory.CreateDirectory(evidence);
+            string log = Path.Combine(evidence, "release-boot.log");
+            if (File.Exists(log))
+                File.Delete(log);
+            string sandbox = Path.GetFullPath(Path.Combine(ReleaseBuildDirectory, Guid.NewGuid().ToString("N")));
+            Directory.CreateDirectory(sandbox);
+            try
+            {
+                string playerPath = Path.GetFullPath(executable);
+                bool useVirtualDisplay =
+                    string.IsNullOrEmpty(Environment.GetEnvironmentVariable("DISPLAY")) &&
+                    string.IsNullOrEmpty(Environment.GetEnvironmentVariable("WAYLAND_DISPLAY"));
+                string run = $"--kill-after=5 {ReleaseBootSeconds} \"{playerPath}\" " +
+                    $"-force-glcore -screen-fullscreen 0 -screen-width 960 -screen-height 540 -logFile \"{log}\"";
+                var start = new ProcessStartInfo
+                {
+                    FileName = useVirtualDisplay ? "xvfb-run" : "timeout",
+                    Arguments = useVirtualDisplay
+                        ? "-a -s \"-screen 0 1280x1024x24\" timeout " + run
+                        : run,
+                    WorkingDirectory = Directory.GetCurrentDirectory(),
+                    UseShellExecute = false,
+                };
+                start.EnvironmentVariables["XDG_CONFIG_HOME"] = sandbox;
+                using var player = Process.Start(start);
+                if (player == null)
+                    throw new InvalidOperationException("Could not launch the Release Player boot check.");
+                if (!player.WaitForExit((ReleaseBootSeconds + 30) * 1000))
+                {
+                    player.Kill();
+                    player.WaitForExit();
+                    throw new InvalidOperationException("Release Player boot check did not stop. " +
+                        DescribePlayerFailure(log));
+                }
+                // 124, or 137 after --kill-after: `timeout` stopped a Player that
+                // was still running, as intended. 0: the Player quit on its own.
+                // Anything else is a crash or a launch failure.
+                if (player.ExitCode != 124 && player.ExitCode != 137 && player.ExitCode != 0)
+                    throw new InvalidOperationException(
+                        $"Release Player exited with code {player.ExitCode} before the boot check ended. " +
+                        DescribePlayerFailure(log));
+                if (!File.Exists(log))
+                    throw new InvalidOperationException("Release Player wrote no log. " + DescribePlayerFailure(log));
+                string content = File.ReadAllText(log);
+                string[] exceptions = ReleaseBootExceptions(content);
+                if (!content.Contains(Rpg.Runtime.RpgTitleEntrance.TitleReadyMarker))
+                    throw new InvalidOperationException(
+                        "Release Player never reached the title. " + DescribePlayerFailure(log));
+                if (exceptions.Length > 0)
+                    throw new InvalidOperationException(
+                        "Release Player logged managed exceptions while booting: " +
+                        string.Join(" | ", exceptions.Take(5)));
+                return exceptions.Length;
+            }
+            finally
+            {
+                Directory.Delete(sandbox, recursive: true);
+            }
+        }
+
+        // A managed exception in a Player log starts its line with the
+        // exception type, e.g. "NullReferenceException: Object reference ...".
+        public static string[] ReleaseBootExceptions(string log)
+        {
+            if (string.IsNullOrEmpty(log))
+                return Array.Empty<string>();
+            return log.Split('\n')
+                .Select(line => line.TrimEnd('\r'))
+                .Where(line => System.Text.RegularExpressions.Regex.IsMatch(
+                    line, @"^[A-Za-z_][A-Za-z0-9_.`]*Exception(: |$)"))
+                .ToArray();
         }
 
         private static void VerifySaveAcrossPlayerRestart(string executable)

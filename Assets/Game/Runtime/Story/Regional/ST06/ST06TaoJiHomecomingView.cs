@@ -8,17 +8,23 @@ namespace Rpg.Runtime
     {
         ResolveChair = 0,
         PostResolution = 1,
-        Completed = 2
+        Completed = 2,
+        // 三·柜里的刨子, the night of the welcome supper.
+        Plane = 3,
+        // 五·渡亭, on market day.
+        Pavilion = 4
     }
 
     /// <summary>
     /// Bottom-anchored safe-region UGUI panel for ST-06 Tao Ji homecoming.
     /// Drives the broken-chair joint choice (RefundAndRebuild / TeachJoint /
     /// TaoJiExplains / CoverUp), surfaces explicit cover-up remediation only
-    /// when CoverUp was chosen, records welcome dinner occurrence, and
+    /// when CoverUp was chosen, records welcome dinner occurrence, offers the
+    /// plane in the cabinet the night of the supper (三·柜里的刨子), takes
+    /// the old ferry pavilion on market day (五·渡亭), and
     /// supports retry-safe Makinom settlement with ZH/EN localization.
     /// </summary>
-    public sealed class ST06TaoJiHomecomingView : IDisposable
+    public sealed class ST06TaoJiHomecomingView : IDisposable, IRpgCampaignStopView
     {
         private readonly GameObject canvasObject;
         private readonly RectTransform panel;
@@ -33,6 +39,8 @@ namespace Rpg.Runtime
         private ST06HomecomingViewStep step;
         private bool settling;
         private bool disposed;
+        private string lastPagerPassageKey;
+        private bool restoringFinishedPager;
         private RpgDialoguePager pager;
         private readonly Text nextLabel;
         private bool? portraitLayout;
@@ -40,6 +48,8 @@ namespace Rpg.Runtime
         // shows that answer rather than the whole visit again.
         private bool dinnerJustHeld;
         private bool remedyJustMade;
+        private bool planeJustKept;
+        private bool pavilionJustRepaired;
 
         public ST06TaoJiHomecomingSession Session => session;
         public ST06HomecomingViewStep Step => step;
@@ -55,6 +65,19 @@ namespace Rpg.Runtime
         public Button RemediateCoverUpButton => choiceButtons[0];
         public Button HoldWelcomeDinnerButton => choiceButtons[1];
         public Button SettleButton => choiceButtons[2];
+        /// <summary>After the supper: look in at the shop that night.</summary>
+        public Button LookInAtNightButton => choiceButtons[3];
+        public Button TalkItOverButton => choiceButtons[0];
+        public Button FamilyMatterButton => choiceButtons[1];
+        public Button HandOilButton => choiceButtons[2];
+        /// <summary>
+        /// The same slot as LookInAtNightButton: once the night is past (or
+        /// there was no supper), market day and the old ferry pavilion.
+        /// </summary>
+        public Button MarketDayButton => choiceButtons[3];
+        public Button KeepOldPavilionButton => choiceButtons[0];
+        public Button RebuildPavilionButton => choiceButtons[1];
+        public Button TheirOwnCallButton => choiceButtons[2];
         public bool IsDisposed => disposed || CanvasDestroyed();
 
         public ST06TaoJiHomecomingView(
@@ -120,9 +143,10 @@ namespace Rpg.Runtime
             // someone speaks it shows who, and each spoken line is its own page.
             pager = RpgDialoguePager.AttachScene(body, heading, null, () =>
             {
-                if (!disposed && !CanvasDestroyed())
+                if (!disposed && !restoringFinishedPager && !CanvasDestroyed())
                     Refresh();
-            }, "Tao Ji", "陶霁", "Xiaoman", "小满", "Old customer", "老顾客", "Father", "父亲");
+            }, "Tao Ji", "陶霁", "Xiaoman", "小满", "Old customer", "老顾客", "Father", "父亲",
+                "Cart vendor", "推货车的商贩", "Old man in a wheelchair", "坐轮椅的老人");
             nextLabel = pager.NextButton != null
                 ? pager.NextButton.GetComponentInChildren<Text>(true) : null;
             pager.SpeakerPages = true;
@@ -142,6 +166,9 @@ namespace Rpg.Runtime
             bool portrait = aspect <= 0.60f;
             if (portraitLayout == portrait)
                 return;
+            bool wasFinishedBeforeLayout = lastPagerPassageKey != null &&
+                string.Equals(lastPagerPassageKey, CurrentPassageKey(), StringComparison.Ordinal) &&
+                !pager.IsReading;
             portraitLayout = portrait;
 
             float height = portrait ? 860f : 256f;
@@ -179,7 +206,20 @@ namespace Rpg.Runtime
             nextLabel.rectTransform.offsetMin = portrait ? new Vector2(6f, 1f) : new Vector2(8f, 2f);
             nextLabel.rectTransform.offsetMax = portrait ? new Vector2(-6f, -1f) : new Vector2(-8f, -2f);
             pager.ReserveNextControlFooter = portrait;
-            pager.Sync();
+            if (lastPagerPassageKey != null)
+            {
+                SyncPagerPreservingFinishedState(wasFinishedBeforeLayout && !pager.HasMorePages);
+                if (step == ST06HomecomingViewStep.ResolveChair ||
+                    step == ST06HomecomingViewStep.Plane ||
+                    step == ST06HomecomingViewStep.Pavilion)
+                    KeepFocus(choiceButtons[0]);
+                else if (step == ST06HomecomingViewStep.PostResolution && !settling)
+                    KeepFocus(choiceButtons[2]);
+            }
+            else
+            {
+                pager.Sync();
+            }
         }
 
         private static void SetRect(RectTransform rect, float x, float y, float width, float height)
@@ -194,9 +234,12 @@ namespace Rpg.Runtime
             label.resizeTextMaxSize = size;
         }
 
+        private string CurrentPassageKey() =>
+            $"{step}:{session.ChairResolution}:{session.HasUnremediatedCoverUpTrustLoss}:{session.WelcomeDinnerHeld}:{session.PlaneKeeper}:{session.PavilionRepair}:{dinnerJustHeld}:{remedyJustMade}:{planeJustKept}:{pavilionJustRepaired}:{settling}";
+
         public void Refresh()
         {
-            if (disposed || IsDestroyedExternally()) return;
+            if (disposed || restoringFinishedPager || IsDestroyedExternally()) return;
 
             bool zh = RpgUiLocalization.Language == RpgUiLocalization.Chinese;
             Font font = RpgUiLocalization.ResolveUiTextFont();
@@ -210,6 +253,7 @@ namespace Rpg.Runtime
                 choiceButtons[i].interactable = false;
             }
 
+            Button focusChoice = null;
             switch (step)
             {
                 case ST06HomecomingViewStep.ResolveChair:
@@ -219,12 +263,16 @@ namespace Rpg.Runtime
                     ShowChoice(1, Copy("st06.taoji_homecoming.choice.teach", zh));
                     ShowChoice(2, Copy("st06.taoji_homecoming.choice.tell_herself", zh));
                     ShowChoice(3, Copy("st06.taoji_homecoming.choice.cover", zh));
-                    KeepFocus(choiceButtons[0]);
+                    focusChoice = choiceButtons[0];
                     break;
 
                 case ST06HomecomingViewStep.PostResolution:
                     heading.text = Copy("st06.taoji_homecoming.title.shop", zh);
-                    if (dinnerJustHeld)
+                    if (pavilionJustRepaired)
+                        body.text = PavilionOutcome(zh);
+                    else if (planeJustKept)
+                        body.text = PlaneOutcome(zh);
+                    else if (dinnerJustHeld)
                         body.text = WelcomeDinner(zh);
                     else if (remedyJustMade)
                         body.text = Copy("st06.taoji_homecoming.shop.owned_up", zh);
@@ -236,8 +284,32 @@ namespace Rpg.Runtime
                         ShowChoice(0, Copy("st06.taoji_homecoming.choice.own_up", zh), active);
                     ShowChoice(1, Copy("st06.taoji_homecoming.choice.supper", zh), active && !session.WelcomeDinnerHeld);
                     ShowChoice(2, Copy("st06.taoji_homecoming.choice.leave", zh), active);
+                    // One slot for whatever the days bring next: the night of
+                    // the supper (三), then market day (五).
+                    if (LookInIsNext())
+                        ShowChoice(3, Copy("st06.taoji_homecoming.choice.look_in", zh), active);
+                    else if (session.PavilionRepair == ST06PavilionRepair.NotDecided)
+                        ShowChoice(3, Copy("st06.taoji_homecoming.choice.market_day", zh), active);
                     if (active)
-                        KeepFocus(choiceButtons[2]);
+                        focusChoice = choiceButtons[2];
+                    break;
+
+                case ST06HomecomingViewStep.Plane:
+                    heading.text = Copy("st06.taoji_homecoming.title.plane", zh);
+                    body.text = Copy("st06.taoji_homecoming.plane.body", zh);
+                    ShowChoice(0, Copy("st06.taoji_homecoming.choice.plane_talk", zh));
+                    ShowChoice(1, Copy("st06.taoji_homecoming.choice.plane_family", zh));
+                    ShowChoice(2, Copy("st06.taoji_homecoming.choice.plane_oil", zh));
+                    focusChoice = choiceButtons[0];
+                    break;
+
+                case ST06HomecomingViewStep.Pavilion:
+                    heading.text = Copy("st06.taoji_homecoming.title.pavilion", zh);
+                    body.text = Copy("st06.taoji_homecoming.pavilion.body", zh);
+                    ShowChoice(0, Copy("st06.taoji_homecoming.choice.pavilion_keep", zh));
+                    ShowChoice(1, Copy("st06.taoji_homecoming.choice.pavilion_rebuild", zh));
+                    ShowChoice(2, Copy("st06.taoji_homecoming.choice.pavilion_theirs", zh));
+                    focusChoice = choiceButtons[0];
                     break;
 
                 case ST06HomecomingViewStep.Completed:
@@ -245,8 +317,33 @@ namespace Rpg.Runtime
                     body.text = Copy("st06.taoji_homecoming.stage.body", zh);
                     break;
             }
-            if (pager != null)
-                pager.Sync();
+            SyncPagerPreservingFinishedState(preserveFinishedPager: false);
+            if (focusChoice != null)
+                KeepFocus(focusChoice);
+        }
+
+        private void SyncPagerPreservingFinishedState(bool preserveFinishedPager)
+        {
+            if (pager == null)
+                return;
+            string passageKey = CurrentPassageKey();
+            bool restoreFinishedPager =
+                string.Equals(lastPagerPassageKey, passageKey, StringComparison.Ordinal) &&
+                (preserveFinishedPager || !pager.IsReading);
+            pager.Sync();
+            if (restoreFinishedPager && pager.IsReading)
+            {
+                restoringFinishedPager = true;
+                try
+                {
+                    pager.FinishAll();
+                }
+                finally
+                {
+                    restoringFinishedPager = false;
+                }
+            }
+            lastPagerPassageKey = passageKey;
         }
 
         // How the chair was settled with the old customer.
@@ -264,6 +361,37 @@ namespace Rpg.Runtime
                     return Copy("st06.taoji_homecoming.repair.cover_owned_up", zh);
                 default:
                     return Copy("st06.taoji_homecoming.repair.tell_herself", zh);
+            }
+        }
+
+        private bool LookInIsNext() =>
+            session.WelcomeDinnerHeld && session.PlaneKeeper == ST06PlaneKeeper.NotDecided;
+
+        // How the pavilion was repaired, the day it is decided.
+        private string PavilionOutcome(bool zh)
+        {
+            switch (session.PavilionRepair)
+            {
+                case ST06PavilionRepair.RebuildMoveSignInside:
+                    return Copy("st06.taoji_homecoming.pavilion.rebuilt", zh);
+                case ST06PavilionRepair.TheirOwnCall:
+                    return Copy("st06.taoji_homecoming.pavilion.theirs", zh);
+                default:
+                    return Copy("st06.taoji_homecoming.pavilion.kept", zh);
+            }
+        }
+
+        // Who keeps the plane, the night it is decided.
+        private string PlaneOutcome(bool zh)
+        {
+            switch (session.PlaneKeeper)
+            {
+                case ST06PlaneKeeper.SharedOnWorkbench:
+                    return Copy("st06.taoji_homecoming.plane.shared", zh);
+                case ST06PlaneKeeper.FatherKeepsIt:
+                    return Copy("st06.taoji_homecoming.plane.father", zh);
+                default:
+                    return Copy("st06.taoji_homecoming.plane.taoji", zh);
             }
         }
 
@@ -289,7 +417,6 @@ namespace Rpg.Runtime
         {
             if (pager != null)
             {
-                pager.Sync();
                 if (pager.IsReading && pager.NextButton.gameObject.activeInHierarchy)
                     choice = pager.NextButton;
             }
@@ -306,7 +433,31 @@ namespace Rpg.Runtime
             {
                 session.ResolveBrokenChair((ST06ChairResolution)(index + 1));
                 step = ST06HomecomingViewStep.PostResolution;
-                dinnerJustHeld = remedyJustMade = false;
+                dinnerJustHeld = remedyJustMade = planeJustKept = pavilionJustRepaired = false;
+                Refresh();
+                return;
+            }
+
+            if (step == ST06HomecomingViewStep.Plane && index >= 0 && index <= 2)
+            {
+                if (session.TryKeepPlane((ST06PlaneKeeper)(index + 1)))
+                {
+                    step = ST06HomecomingViewStep.PostResolution;
+                    planeJustKept = true;
+                    dinnerJustHeld = remedyJustMade = pavilionJustRepaired = false;
+                }
+                Refresh();
+                return;
+            }
+
+            if (step == ST06HomecomingViewStep.Pavilion && index >= 0 && index <= 2)
+            {
+                if (session.TryRepairPavilion((ST06PavilionRepair)(index + 1)))
+                {
+                    step = ST06HomecomingViewStep.PostResolution;
+                    pavilionJustRepaired = true;
+                    dinnerJustHeld = remedyJustMade = planeJustKept = false;
+                }
                 Refresh();
                 return;
             }
@@ -316,7 +467,7 @@ namespace Rpg.Runtime
                 if (index == 0 && session.TryRemediateCoverUp())
                 {
                     remedyJustMade = true;
-                    dinnerJustHeld = false;
+                    dinnerJustHeld = planeJustKept = pavilionJustRepaired = false;
                     Refresh();
                     return;
                 }
@@ -324,7 +475,21 @@ namespace Rpg.Runtime
                 {
                     session.RecordWelcomeDinner();
                     dinnerJustHeld = true;
-                    remedyJustMade = false;
+                    remedyJustMade = planeJustKept = pavilionJustRepaired = false;
+                    Refresh();
+                    return;
+                }
+                if (index == 3 && LookInIsNext())
+                {
+                    step = ST06HomecomingViewStep.Plane;
+                    dinnerJustHeld = remedyJustMade = planeJustKept = pavilionJustRepaired = false;
+                    Refresh();
+                    return;
+                }
+                if (index == 3 && session.PavilionRepair == ST06PavilionRepair.NotDecided)
+                {
+                    step = ST06HomecomingViewStep.Pavilion;
+                    dinnerJustHeld = remedyJustMade = planeJustKept = pavilionJustRepaired = false;
                     Refresh();
                     return;
                 }

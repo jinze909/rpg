@@ -1,6 +1,6 @@
 {
   "m04.dock.hud.heading": {"en": "Linchao wharf    Preparations {0}/2", "zh": "临潮码头　　启航准备 {0}/2"},
-  "m04.dock.hud.a_yuan_reply": {"en": "A Yuan: “I’ll take the helm. Two deckhands are aboard. The tender’s tied up east; go have a look.”", "zh": "阿鸢：“舵我来掌，船上还有两个船工。浅驳拴在东边，你去看一眼。”"},
+  "m04.dock.hud.a_yuan_reply": {"en": "A Yuan: “I'll take the helm. Two deckhands are aboard. The tender's tied up east; go have a look.”", "zh": "阿鸢：“舵我来掌，船上还有两个船工。浅驳拴在东边，你去看一眼。”"},
   "m04.dock.hud.tender_note": {"en": "The tender nudges the piles, riding high enough to skim the reefs. A letter tucked in the rail: someone will meet you at Red Salt.", "zh": "浅驳轻轻碰着桩子，吃水浅得能贴着礁过去。舷边夹着一封信：赤盐外港有人接应。"},
   "m04.dock.hud.action.gangway": {"en": "Ask A Yuan about the hull and crew", "zh": "向阿鸢核实船况与船员"},
   "m04.dock.hud.action.tender": {"en": "Check the shallow tender and landing note", "zh": "核实浅水驳船与接应书信"},

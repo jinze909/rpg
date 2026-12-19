@@ -14,8 +14,11 @@ namespace Rpg.Tests.Editor
             Font chineseFont = Resources.Load<Font>("Fonts/RpgCjk");
             Assert.IsNotNull(chineseFont);
             var root = new GameObject("MapItineraryOptionalGearRoot");
+            string originalLocale = RpgUiLocalization.Language;
             try
             {
+                // This test pins exact Chinese receipts and captures Chinese evidence.
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                 var specs = RpgExpandedWorldScale.AllSpecs;
                 Assert.AreEqual(4, specs.Count);
                 foreach (var origin in specs)
@@ -97,6 +100,7 @@ namespace Rpg.Tests.Editor
             }
             finally
             {
+                RpgUiLocalization.SetLanguage(originalLocale);
                 UnityEngine.Object.DestroyImmediate(root);
             }
         }
@@ -167,7 +171,7 @@ namespace Rpg.Tests.Editor
                             Assert.AreEqual(wallet, shop.SaltSilverBalance);
                             foreach (var item in supplies)
                                 Assert.AreEqual(stock[item.Id], shop.GetOwnedSupplyCount(item.Id), item.Id);
-                            StringAssert.Contains("请确认后重新整备", panel.FeedbackText);
+                            Assert.AreEqual(RpgUiLocalization.Get("map.itinerary.panel.feedback.origin_changed_quote"), panel.FeedbackText);
                             Assert.AreEqual(relocated, panel.LastItinerary.OriginMapId);
                             Assert.AreEqual(destination, panel.SelectedDestination);
                             Assert.IsTrue(button.IsInteractable());
@@ -217,7 +221,7 @@ namespace Rpg.Tests.Editor
                         Assert.AreEqual(before.DayCount, after.DayCount);
                         Assert.AreEqual(before.TimeOfDayMinutes, after.TimeOfDayMinutes);
                         Assert.AreEqual(wallet, boot.Driver.Facade.BountyAndSupply.SaltSilverBalance);
-                        StringAssert.Contains("请确认后重新启程", panel.FeedbackText);
+                        Assert.AreEqual(RpgUiLocalization.Get("map.itinerary.panel.feedback.origin_changed_route"), panel.FeedbackText);
                         Assert.AreEqual(relocated, panel.LastItinerary.OriginMapId);
                         Assert.AreEqual(destination, panel.SelectedDestination);
                         Assert.Greater(panel.LastItinerary.Legs.Count, 0);

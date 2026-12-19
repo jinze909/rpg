@@ -59,6 +59,10 @@ BANNED_FONT_PATTERNS = (re.compile(r"ZCOOL", re.I),)
 # extra text helps; see docs/technical/AGENT_TEXT_ABLATION.md.
 ROOT_INSTRUCTION_BUDGET = {"AGENTS.md": 2600, "CLAUDE.md": 64, "CHATGPT.md": 600}
 SKILL_BUDGET = 1600
+
+# Vendored third-party text (each folder keeps its LICENSE and pinned upstream commit).
+# It cites its upstream's own files, so `coderefs` does not apply; relative links are still checked.
+THIRD_PARTY = "third_party/"
 AGENT_BUDGET = 1400
 
 
@@ -187,9 +191,15 @@ def check_input_owner() -> list[str]:
             if LEGACY_INPUT.search(strip_cs_comments(read(f)))]
 
 
+UNITY_OBJ_DECL = re.compile(
+    r"\b(?:Transform|RectTransform|GameObject|Camera|Canvas|Sprite|Component|MonoBehaviour|Button)\s+([A-Za-z_]\w*)\b"
+)
+
+
 def check_code_red_lines() -> list[str]:
     """Red lines from docs/gameplay/WORLD_500X_EXPANSION_PLAN.md: NaN/Infinity guards use
-    !float.IsNaN && !float.IsInfinity (not IsFinite); NUnit tests use [Test], not [TestCase]."""
+    !float.IsNaN && !float.IsInfinity (not IsFinite); NUnit tests use [Test], not [TestCase];
+    runtime UnityEngine.Object checks use == null rather than ?? throw."""
     out = []
     for f in _cs(GAME):
         src = strip_cs_comments(read(f))
@@ -197,6 +207,10 @@ def check_code_red_lines() -> list[str]:
             out.append(f"code: {f} uses IsFinite; use !float.IsNaN(v) && !float.IsInfinity(v)")
         if f.startswith(GAME + "/Tests/") and re.search(r"\[\s*TestCase\b", src):
             out.append(f"code: {f} uses [TestCase]; use [Test]")
+        if f.startswith(RUNTIME + "/"):
+            for name in sorted(set(UNITY_OBJ_DECL.findall(src))):
+                if re.search(rf"\b{re.escape(name)}\s*\?\?\s*throw\b", src):
+                    out.append(f"code: {f} uses `{name} ?? throw` on a Unity Object; use `if ({name} == null) throw`")
     return out
 
 
@@ -312,7 +326,7 @@ def check_code_citations() -> list[str]:
             lines_of.setdefault(os.path.basename(f), []).append(read(f).count("\n") + 1)
     out = []
     for f in git_ls("*.md"):
-        if "Gaming Is Love" in f:
+        if "Gaming Is Love" in f or f.startswith(THIRD_PARTY):
             continue
         for n, line in enumerate(read(f).splitlines(), 1):
             for name, at in CODE_CITE.findall(line):
@@ -454,6 +468,27 @@ def check_localization_code_keys() -> list[str]:
             for k in LOC_CALL.findall(strip_cs_comments(read(f))) if k not in keys]
 
 
+# --- Merge hygiene -------------------------------------------------------
+
+CONFLICT_MARKER = re.compile(r"^(<{7}|>{7})(?: |$)", re.M)
+BINARY_SUFFIXES = {".png", ".dll", ".zip", ".ttf", ".otf", ".wav", ".ogg", ".mp3", ".jpg", ".jpeg"}
+
+
+def check_conflict_markers(files: list[str] | None = None) -> list[str]:
+    """No text file keeps a merge-conflict marker line; an unresolved Markdown or C# merge can
+    otherwise pass every other rule."""
+    files = git_ls() if files is None else files
+    out = []
+    for f in files:
+        if Path(f).suffix.lower() in BINARY_SUFFIXES:
+            continue
+        m = CONFLICT_MARKER.search(read(f))
+        if m:
+            line = read(f).count("\n", 0, m.start()) + 1
+            out.append(f"conflict: {f}:{line} has a merge-conflict marker")
+    return out
+
+
 # --- Narrative canon -------------------------------------------------------
 
 def check_superseded(files: list[str] | None = None) -> list[str]:
@@ -508,11 +543,15 @@ def check_budget() -> list[str]:
     return out
 
 
-# production/KNOWN_ISSUES.md is opened by nearly every agent run, so closed
-# entries cost context on every task. An entry whose heading ends in a closed
-# status moves verbatim, evidence included, to KNOWN_ISSUES_CLOSED.md.
+# production/KNOWN_ISSUES.md is opened by nearly every agent run, so it is an
+# index: each entry is its heading plus one status line. Evidence and history
+# live under the same heading in KNOWN_ISSUES_LOG.md (round 2 of
+# docs/technical/agent-text-eval). An entry whose heading ends in a closed
+# status moves, with its log section verbatim, to KNOWN_ISSUES_CLOSED.md.
 KNOWN_ISSUES = "production/KNOWN_ISSUES.md"
+KNOWN_ISSUES_LOG = "production/KNOWN_ISSUES_LOG.md"
 KNOWN_ISSUES_CLOSED = "production/KNOWN_ISSUES_CLOSED.md"
+KNOWN_ISSUE_STATUS_MAX = 200
 CLOSED_STATUS = re.compile(r"^(?:\d{4}-\d{2}-\d{2}\s*)?(?:已?关闭|已修复?|清理完成|closed|fixed)$", re.I)
 
 
@@ -525,13 +564,35 @@ def known_issue_closed(heading: str) -> bool:
     return bool(CLOSED_STATUS.match(last))
 
 
+def known_issue_sections(rel: str) -> dict[str, tuple[str, list[str]]]:
+    """Entry id (first word of a '## ' heading) -> (heading, non-blank body lines)."""
+    sections: dict[str, tuple[str, list[str]]] = {}
+    current = None
+    for line in read(rel).splitlines():
+        if line.startswith("## "):
+            current = line[3:].split(" ")[0]
+            sections[current] = (line[3:], [])
+        elif current and line.strip():
+            sections[current][1].append(line)
+    return sections
+
+
 def check_known_issues() -> list[str]:
     if not (ROOT / KNOWN_ISSUES).exists():
         return []
     out = []
-    for line in read(KNOWN_ISSUES).splitlines():
-        if line.startswith("## ") and known_issue_closed(line[3:]):
-            out.append(f"knownissues: '{line[3:].split(' ')[0]}' is closed; move the entry verbatim to {KNOWN_ISSUES_CLOSED}")
+    index = known_issue_sections(KNOWN_ISSUES)
+    log = known_issue_sections(KNOWN_ISSUES_LOG) if (ROOT / KNOWN_ISSUES_LOG).exists() else {}
+    for key, (heading, body) in index.items():
+        if known_issue_closed(heading):
+            out.append(f"knownissues: '{key}' is closed; move its log section verbatim to {KNOWN_ISSUES_CLOSED} and drop the index entry")
+        elif len(body) != 1 or not body[0].startswith("- ") or len(body[0]) > KNOWN_ISSUE_STATUS_MAX:
+            out.append(f"knownissues: '{key}' in {KNOWN_ISSUES} must be one '- ' status line of at most "
+                       f"{KNOWN_ISSUE_STATUS_MAX} characters; put evidence and history under the same heading in {KNOWN_ISSUES_LOG}")
+        if key not in log:
+            out.append(f"knownissues: '{key}' has no section in {KNOWN_ISSUES_LOG}")
+    for key in log.keys() - index.keys():
+        out.append(f"knownissues: '{key}' is in {KNOWN_ISSUES_LOG} but not in {KNOWN_ISSUES}; add its index line or move it to {KNOWN_ISSUES_CLOSED}")
     return out
 
 
@@ -567,8 +628,11 @@ def anchors(text: str) -> set[str]:
 
 
 def check_links(files: list[str] | None = None) -> list[str]:
-    """Relative markdown links and #anchors resolve (keeps pruned prose from dangling)."""
-    files = [f for f in (git_ls("*.md") if files is None else files) if "Gaming Is Love" not in f]
+    """Relative markdown links and #anchors resolve (keeps pruned prose from dangling).
+    Vendored upstream files are kept byte-for-byte, so their example links are not ours to fix;
+    links into them from our own files are still checked."""
+    files = [f for f in (git_ls("*.md") if files is None else files)
+             if "Gaming Is Love" not in f and not f.startswith(THIRD_PARTY)]
     cache: dict[str, set[str]] = {}
     out = []
     for f in files:
@@ -618,6 +682,7 @@ CHECKS = {
     "budget": check_budget,
     "knownissues": check_known_issues,
     "links": check_links,
+    "conflicts": check_conflict_markers,
 }
 
 

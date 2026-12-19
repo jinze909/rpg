@@ -59,7 +59,8 @@ namespace Rpg.Runtime
             Action<string, int> setInt,
             Func<bool> shenLiPresentAtJetty = null)
         {
-            this.parent = parent ?? throw new ArgumentNullException(nameof(parent));
+            if (parent == null) throw new ArgumentNullException(nameof(parent));
+            this.parent = parent;
             this.nightFerryReady = nightFerryReady ??
                 throw new ArgumentNullException(nameof(nightFerryReady));
             this.availableBerths = availableBerths ??

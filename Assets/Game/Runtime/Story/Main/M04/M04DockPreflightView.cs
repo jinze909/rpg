@@ -36,6 +36,8 @@ namespace Rpg.Runtime
         private bool disposed;
         private bool? portraitLayout;
         private RpgDialoguePager pager;
+        private string lastPagerPassageKey;
+        private bool restoringFinishedPager;
 
         public M03VoyageChoice Route { get; }
         /// <summary>Reads each dockside beat a page at a time.</summary>
@@ -99,7 +101,7 @@ namespace Rpg.Runtime
             // The heading names the check and turns to whoever speaks.
             pager = RpgDialoguePager.AttachScene(dialogue, heading, null, () =>
             {
-                if (!disposed && !CanvasDestroyed())
+                if (!disposed && !restoringFinishedPager && !CanvasDestroyed())
                     Refresh();
             }, "Courier", "随从", "Lu Jun's contact", "陆钧的联络人", "Qi Que", "祁雀");
             // Each spoken line gets its own page, so the nameplate follows it.
@@ -128,6 +130,9 @@ namespace Rpg.Runtime
             bool portrait = aspect <= 0.60f;
             if (portraitLayout == portrait)
                 return;
+            bool preserveFinishedPager = lastPagerPassageKey != null &&
+                pager != null && !pager.IsReading &&
+                string.Equals(lastPagerPassageKey, CurrentPassageKey(), StringComparison.Ordinal);
             portraitLayout = portrait;
 
             float width = portrait ? 904f : 914f;
@@ -175,6 +180,12 @@ namespace Rpg.Runtime
                 }
                 pager.ReserveNextControlFooter = portrait;
                 pager.Sync();
+                if (preserveFinishedPager)
+                {
+                    RestoreFinishedPager();
+                    if (advance.interactable)
+                        RpgInputAdapter.KeepDialogFocus(canvasObject.transform, ReadingFocus(advance));
+                }
             }
         }
 
@@ -198,6 +209,9 @@ namespace Rpg.Runtime
                 Dispose();
                 return;
             }
+            string passageKey = CurrentPassageKey();
+            bool preserveFinishedPager = pager != null && !pager.IsReading &&
+                string.Equals(lastPagerPassageKey, passageKey, StringComparison.Ordinal);
             if (stageIcon != null)
                 RpgStoryArtResolver.ApplyPixelSprite(stageIcon, ResolveStageSprite(Stage));
             bool zh = RpgUiLocalization.Language == RpgUiLocalization.Chinese;
@@ -206,7 +220,12 @@ namespace Rpg.Runtime
             heading.text = M04DockPreflightCopy.Title(Stage, zh);
             dialogue.text = M04DockPreflightCopy.Describe(Stage, Route, zh);
             if (pager != null)
+            {
                 pager.Sync();
+                lastPagerPassageKey = passageKey;
+                if (preserveFinishedPager)
+                    RestoreFinishedPager();
+            }
             advanceLabel.text = Stage == M04DockPreflightStage.VerifyPhysicalReadiness
                 ? RpgUiLocalization.Get("m04.dock.preflight.action.finish_checklist")
                 : RpgUiLocalization.Get("m04.dock.preflight.action.continue");
@@ -214,6 +233,26 @@ namespace Rpg.Runtime
             advance.interactable = !delivering && Stage != M04DockPreflightStage.Finished;
             if (advance.interactable)
                 RpgInputAdapter.KeepDialogFocus(canvasObject.transform, ReadingFocus(advance));
+        }
+
+        private string CurrentPassageKey()
+        {
+            return ((int)Stage) + ":" + (delivering ? "1" : "0");
+        }
+
+        private void RestoreFinishedPager()
+        {
+            if (pager == null || !pager.IsReading)
+                return;
+            restoringFinishedPager = true;
+            try
+            {
+                pager.FinishAll();
+            }
+            finally
+            {
+                restoringFinishedPager = false;
+            }
         }
 
         // While more of the beat waits, Submit / Pad A turns the page.

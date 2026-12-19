@@ -1,6 +1,6 @@
 {
   "map.cache.tab.caches": {"en": "Hidden caches", "zh": "暗藏补给箱"},
-  "map.cache.tab.shortcuts": {"en": "Unlockable shortcuts", "zh": "可解锁捷径"},
+  "map.cache.tab.shortcuts": {"en": "Shortcuts", "zh": "可解锁捷径"},
   "map.cache.filter.incomplete": {"en": "Incomplete only", "zh": "仅未完成"},
   "map.cache.filter.all": {"en": "Show all", "zh": "显示全部"},
   "map.cache.header": {"en": "{0} · Hidden Caches & Shortcuts (caches {1}/{2} | shortcuts {3}/{4})", "zh": "{0} · 秘藏补给与捷径图谱（补给 {1}/{2}｜捷径 {3}/{4}）"},

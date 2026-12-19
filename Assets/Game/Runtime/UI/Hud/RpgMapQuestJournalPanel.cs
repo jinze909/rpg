@@ -39,6 +39,7 @@ namespace Rpg.Runtime
         private readonly Dictionary<string, Button> questTrackButtons = new Dictionary<string, Button>(StringComparer.Ordinal);
         private readonly Dictionary<string, Button> fastTravelButtons = new Dictionary<string, Button>(StringComparer.Ordinal);
         private readonly bool useEnglish;
+        private Button closeButton;
         private RpgMapBeaconNetworkSummary lastBeaconNetworkSummary;
 
         // The journal is built for one language (useEnglish); read that locale.
@@ -237,6 +238,7 @@ namespace Rpg.Runtime
             rect.anchoredPosition = new Vector2(-30f, -30f);
             close.onClick.AddListener(() => { if (CanInvoke(close)) Hide(); });
             RpgLiveUiArtSkinOverhaul.SkinButton(close);
+            closeButton = close;
         }
 
         internal void FocusCurrentTab()
@@ -365,10 +367,11 @@ namespace Rpg.Runtime
                         {
                             BaseEventData focus = null;
                             GameObject before = null;
-                            if (questTrackButtons.TryGetValue(q.QuestId, out Button old))
+                            if (questTrackButtons.TryGetValue(q.QuestId, out Button old) && old != null)
                             {
                                 before = old.gameObject;
-                                focus = old.GetComponent<RpgMapJournalRowFocus>()?.SelectionOwner;
+                                RpgMapJournalRowFocus rowFocus = old.GetComponent<RpgMapJournalRowFocus>();
+                                focus = rowFocus != null ? rowFocus.SelectionOwner : null;
                                 if (focus != null && focus.selectedObject != before)
                                     focus = null;
                             }
@@ -570,6 +573,16 @@ namespace Rpg.Runtime
 
         private void ClearRows()
         {
+            foreach (Button button in questTrackButtons.Values)
+            {
+                if (button != null)
+                    button.onClick.RemoveAllListeners();
+            }
+            foreach (Button button in fastTravelButtons.Values)
+            {
+                if (button != null)
+                    button.onClick.RemoveAllListeners();
+            }
             questTrackButtons.Clear();
             fastTravelButtons.Clear();
             for (int i = 0; i < spawnedRows.Count; i++)
@@ -588,6 +601,20 @@ namespace Rpg.Runtime
             disposed = true;
             visible = false;
             ClearRows();
+            if (closeButton != null)
+            {
+                closeButton.onClick.RemoveAllListeners();
+                closeButton = null;
+            }
+            foreach (Image tabImage in tabBackgrounds.Values)
+            {
+                if (tabImage == null)
+                    continue;
+                Button tabButton = tabImage.GetComponent<Button>();
+                if (tabButton != null)
+                    tabButton.onClick.RemoveAllListeners();
+            }
+            tabBackgrounds.Clear();
             RpgPresentationMath.DestroySafe(rootObject);
         }
     }

@@ -118,6 +118,8 @@ namespace Rpg.Runtime
         private RectTransform continueRect;
         private Text continueText;
         private ReturnStoryResumePoint offeredResume;
+        // The offered save has finished the story; Continue reads as a look back.
+        private bool offeredFinishedStory;
         // Begin the story over a resume point asks first (modal, built only
         // while shown).
         private GameObject startOverDialog;
@@ -153,6 +155,10 @@ namespace Rpg.Runtime
         public bool StartOverConfirmationOpen => startOverDialog != null;
         public Button StartOverConfirmButton => startOverConfirmButton;
         public Button StartOverBackButton => startOverBackButton;
+
+        /// <summary>Logged once per process when the title menu first has focus.</summary>
+        public const string TitleReadyMarker = "RPG_TITLE_READY";
+        private static bool titleReadyLogged;
 
         private void Awake()
         {
@@ -593,10 +599,16 @@ namespace Rpg.Runtime
                 events.SetSelectedGameObject(fallback.gameObject);
         }
 
-        private bool CheckpointReady =>
+        private bool CheckpointReady => CheckpointSettled && lastOpeningExitFrame != Time.frameCount;
+
+        // Everything CheckpointReady asks except the one-frame guard against a
+        // Submit carried over from the story that just closed. That guard only
+        // holds the buttons for a frame; it is no reason to tell the player
+        // that saving is unavailable.
+        private bool CheckpointSettled =>
             entryCanvas != null && entryCanvas.isActiveAndEnabled && sceneLoad == null &&
             currentPrelude == null && currentMemorial == null && currentResume == null &&
-            lastOpeningExitFrame != Time.frameCount && !fileContinuePending && !SaveGameLoading &&
+            !fileContinuePending && !SaveGameLoading &&
             SceneManager.GetActiveScene().name == BootstrapSceneName &&
             Maki.Initialized && ORK.Initialized && Maki.Game?.Variables != null;
 
@@ -639,34 +651,37 @@ namespace Rpg.Runtime
         {
             if (saveCheckpointButton == null)
                 return;
-            bool ready = CheckpointReady && !checkpointLoading;
+            bool settled = CheckpointSettled && !checkpointLoading;
             bool exists = false;
-            if (ready)
+            if (settled)
             {
                 try { exists = Maki.SaveGame.FileExists(0); }
                 catch (System.Exception ex)
                 {
                     Debug.LogWarning("ORK checkpoint unavailable: " + ex.Message);
-                    ready = false;
+                    settled = false;
                 }
             }
+            // In the frame a story closes the buttons wait; the labels already
+            // read as they will a frame later (Update refreshes them then).
+            bool ready = settled && lastOpeningExitFrame != Time.frameCount;
             SetCheckpointAvailability(ready, ready && exists);
             bool zh = RpgUiLocalization.Language == RpgUiLocalization.Chinese;
             var font = RpgUiLocalization.PresentationFont(englishFont);
             saveCheckpointText.font = loadCheckpointText.font = font;
-            saveCheckpointText.text = !ready ? TitleCopy("ui.title.checkpoint.save_unavailable", zh)
+            saveCheckpointText.text = !settled ? TitleCopy("ui.title.checkpoint.save_unavailable", zh)
                 : confirmCheckpointOverwrite && exists ? TitleCopy("ui.title.checkpoint.confirm_overwrite", zh)
                 : checkpointSaved && exists ? TitleCopy("ui.title.checkpoint.saved", zh)
                 : TitleCopy("ui.title.checkpoint.save", zh);
             // A valid AUTO file is not the manual checkpoint. Keep the
             // unavailable manual control disabled, without saying there is no
             // saved progress just above a working Continue button.
-            string unavailableCheckpointKey = ready && !exists && savedAutosave.CanContinue
+            string unavailableCheckpointKey = settled && !exists && savedAutosave.CanContinue
                 ? "ui.title.checkpoint.load"
                 : "ui.title.checkpoint.none";
             loadCheckpointText.text = checkpointLoading ? TitleCopy("ui.title.checkpoint.loading", zh)
                 : checkpointReadFailed ? TitleCopy("ui.title.checkpoint.read_failed", zh)
-                : !exists || !ready ? TitleCopy(unavailableCheckpointKey, zh)
+                : !exists || !settled ? TitleCopy(unavailableCheckpointKey, zh)
                 : confirmCheckpointLoad ? TitleCopy("ui.title.checkpoint.confirm_load", zh)
                 : TitleCopy("ui.title.checkpoint.load", zh);
         }
@@ -1057,6 +1072,14 @@ namespace Rpg.Runtime
             if (EventSystem.current != null)
                 EventSystem.current.SetSelectedGameObject(DefaultStoryButton.gameObject);
             RefreshReturnOutcome();
+            // The M11 Release Player boot check has no test hooks: it reads
+            // this line in the Player log to know the title came up. Players
+            // only: Editor tests that assert on their exact log stay quiet.
+            if (!titleReadyLogged && !Application.isEditor)
+            {
+                titleReadyLogged = true;
+                Debug.Log(TitleReadyMarker);
+            }
         }
 
         // Responsive scene-local UGUI layout; no new scene or parallel input stack.
@@ -1140,10 +1163,12 @@ namespace Rpg.Runtime
             {
                 // Leave a separate row for the checkpoint pair so even a
                 // disabled slot can be read at the actual Player resolution.
-                Place(languageRect, 0f, 269f, 176f, 40f);
-                Place(saveCheckpointRect, -122f, 219f, 216f, 38f);
-                Place(loadCheckpointRect, 122f, 219f, 216f, 38f);
-                Place(footerText.rectTransform, 0f, -66f, 428f, 52f);
+                // The pair's bottom edge (212) stays above the brass crest
+                // that sits 9 above the title's top (192): 195 to 207.
+                Place(languageRect, 0f, 281f, 176f, 40f);
+                Place(saveCheckpointRect, -122f, 231f, 216f, 38f);
+                Place(loadCheckpointRect, 122f, 231f, 216f, 38f);
+                Place(footerText.rectTransform, 0f, -70f, 500f, 52f);
                 Place(sfxRect, 0f, -230f, 228f, 42f);
                 languageText.rectTransform.sizeDelta = new Vector2(164f, 34f);
                 saveCheckpointText.rectTransform.sizeDelta = loadCheckpointText.rectTransform.sizeDelta =
@@ -1199,10 +1224,10 @@ namespace Rpg.Runtime
             sfxText.resizeTextMinSize = narrowPortrait ? 17 : 11;
             sfxText.resizeTextMaxSize = narrowPortrait ? 21 : 16;
 
-            // The hint may wrap to two lines on a tall screen, but scaling
-            // it down must not make it disappear into the harbor backdrop.
-            footerText.resizeTextMinSize = narrowPortrait ? 16 : 11;
-            footerText.resizeTextMaxSize = narrowPortrait ? 20 : 15;
+            // The wider portrait footer keeps both input actions on one line,
+            // with a readable minimum size and breathing room below the menu.
+            footerText.resizeTextMinSize = narrowPortrait ? 18 : 11;
+            footerText.resizeTextMaxSize = narrowPortrait ? 19 : 15;
             footerText.color = narrowPortrait
                 ? new Color(0.92f, 0.94f, 0.89f, 1f)
                 : new Color(0.62f, 0.66f, 0.66f, 1f);
@@ -1368,8 +1393,10 @@ namespace Rpg.Runtime
             }
 
             // Makinom lacks a public outcome/marker change notification.
-            // Poll its authoritative state at a bounded UI cadence.
-            if (Time.unscaledTime >= nextOutcomeRefreshAt)
+            // Poll its authoritative state at a bounded UI cadence, and once
+            // in the frame after a story closes, when the checkpoint buttons
+            // are free again.
+            if (Time.unscaledTime >= nextOutcomeRefreshAt || lastOpeningExitFrame == Time.frameCount - 1)
             {
                 // Makinom finishes initializing after Start in a fresh boot.
                 EnsureSavedFilesRead();
@@ -1457,10 +1484,11 @@ namespace Rpg.Runtime
             var variables = Maki.Initialized ? Maki.Game?.Variables : null;
             // A voyage in memory, or one saved on disk at boot, asks first.
             EnsureSavedFilesRead();
+            // The manual checkpoint is never replaced by starting over; it only
+            // counts while Continue would offer it.
             if ((variables != null && ReturnOpeningContinuation.HasPreviousOutboundFacts(key => variables.GetInt(key))) ||
                 ReturnStoryResume.Evaluate() != ReturnStoryResumePoint.None ||
-                savedAutosave.HasOutboundFacts || savedCheckpoint.HasOutboundFacts ||
-                savedAutosave.CanContinue || savedCheckpoint.CanContinue)
+                savedAutosave.HasOutboundFacts || ContinueFile.CanContinue)
             {
                 OpenStartOverConfirmation();
                 return;
@@ -1470,11 +1498,11 @@ namespace Rpg.Runtime
 
         // A new run must not carry the previous run's M03 route: with the new
         // M00 answers it would read back as an M04 resume point mixing both
-        // runs. Only the route is cleared here; every other saved fact stays
-        // until the new visit to Lu Jun's camp, as the start-over prompt says.
-        // A committed M05 landing never reads back as M04, so that voyage
-        // keeps its route intact (its M05+ facts and checkpoints still name
-        // it) until the camp's own reset.
+        // runs. A confirmed "Start over" already cleared the whole voyage
+        // (DropPreviousVoyage); this covers the prologue opened directly
+        // (developer tools and tests). A committed M05 landing never reads
+        // back as M04, so that voyage keeps its route intact until the
+        // camp's own reset.
         private static void ForgetPreviousRoute()
         {
             var variables = Maki.Initialized ? Maki.Game?.Variables : null;
@@ -1556,11 +1584,21 @@ namespace Rpg.Runtime
             if (entryCanvas == null || prologueButton == null)
                 return;
             ReturnStoryResumePoint point = ReturnStoryResume.Evaluate();
+            ReturnStoryProgress offered = point == ReturnStoryResumePoint.CampaignEntry
+                ? LiveProgress() : new ReturnStoryProgress(point);
             // Nothing in memory (a fresh launch): offer the saved file's point.
             if (point == ReturnStoryResumePoint.None && savedFilesRead)
-                point = ContinueFile.Progress.Point;
+            {
+                offered = ContinueFile.Progress;
+                point = offered.Point;
+            }
             offeredResume = point;
             bool offer = point != ReturnStoryResumePoint.None;
+            if (offered.StoryFinished != offeredFinishedStory)
+            {
+                offeredFinishedStory = offered.StoryFinished;
+                RefreshContinueText();
+            }
             EventSystem events = EventSystem.current;
             GameObject selected = events != null ? events.currentSelectedGameObject : null;
             if (offer && continueButton == null)
@@ -1627,7 +1665,7 @@ namespace Rpg.Runtime
                 return;
             bool zh = RpgUiLocalization.Language == RpgUiLocalization.Chinese;
             continueText.font = RpgUiLocalization.PresentationFont(englishFont);
-            continueText.text = TitleCopy("ui.title.continue", zh);
+            continueText.text = TitleCopy(ContinueCopyKey(offeredFinishedStory), zh);
         }
 
         // A modal over the title menu: a dim full-screen backing that takes
@@ -1706,6 +1744,13 @@ namespace Rpg.Runtime
             startOverBackText.text = TitleCopy("ui.title.start_over.back", zh);
         }
 
+        /// <summary>
+        /// Continue's label: a finished story only reopens the story ledger,
+        /// so it reads as looking back on the voyage rather than going on.
+        /// </summary>
+        public static string ContinueCopyKey(bool storyFinished) =>
+            storyFinished ? "ui.title.continue_finished" : "ui.title.continue";
+
         private static string TitleCopy(string key, bool zh) =>
             RpgUiLocalization.Get(key, zh ? RpgUiLocalization.Chinese : RpgUiLocalization.English);
 
@@ -1714,10 +1759,52 @@ namespace Rpg.Runtime
             if (startOverDialog == null)
                 return;
             CloseStartOverConfirmation(false);
+            if (!CanOpenStory)
+                return;
             // The player chose to replace the saved voyage: a later autosave
             // may overwrite a further-along file (never before a resume point).
             startOverGranted = true;
+            DropPreviousVoyage();
             OpenPrelude();
+        }
+
+        // TITLE-CONTINUE-001 ②: the start-over question says the voyage is
+        // replaced, so replace it now rather than at the next M03 camp visit.
+        // The live store loses the old voyage (the camp's own reset plus the
+        // M03 answers), so Continue cannot resume it mixed with the new
+        // opening, and Makinom's AUTO slot is rewritten from that store, so a
+        // restart offers no Continue either. The player's manual checkpoint
+        // (slot 0) is never written here; it stays loadable from its button.
+        private void DropPreviousVoyage()
+        {
+            if (!FrameworksReady)
+                return;
+            var variables = Maki.Game.Variables;
+            Action<string, int> set = (key, value) => variables.Set(key, value);
+            if (!ReturnOpeningContinuation.TryResetPreviousOutboundFacts(set) ||
+                !M03LuJunFacts.TryResetForNewVisit(set))
+            {
+                // The camp retries the same reset before the next route.
+                Debug.LogWarning("Start over could not clear the previous voyage; the M03 camp resets it.");
+                return;
+            }
+            lastAutosaved = ReturnStoryProgress.None;
+            autosaveDeferred = false;
+            HideCheckpointSeal();
+            try
+            {
+                if (Maki.SaveGameSettings.autoSaveSlots > 0)
+                {
+                    Maki.SaveGame.Save(ReturnStoryAutosave.Slot);
+                    Debug.Log("[Save] start over rewrote the story autosave without the previous voyage");
+                }
+            }
+            catch (Exception ex)
+            {
+                Debug.LogWarning("Start over could not rewrite the story autosave: " + ex.Message);
+            }
+            RefreshSavedFiles();
+            RefreshContinueOffer();
         }
 
         // Back keeps every saved fact and returns focus to Begin the story.

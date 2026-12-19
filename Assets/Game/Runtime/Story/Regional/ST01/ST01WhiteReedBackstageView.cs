@@ -50,6 +50,8 @@ namespace Rpg.Runtime
         private bool submitting;
         private bool disposed;
         private bool? portraitLayout;
+        private string lastRenderedPassageKey;
+        private bool restoringFinishedPager;
         private Beat last = Beat.None;
         private bool draftsSeen, bookRead, ledgerRead;
         private bool heardLiuMan, heardLiuLing;
@@ -137,7 +139,7 @@ namespace Rpg.Runtime
 
             pager = RpgDialoguePager.AttachScene(body, heading, null, () =>
             {
-                if (!disposed && !CanvasDestroyed())
+                if (!disposed && !restoringFinishedPager && !CanvasDestroyed())
                     Refresh();
             }, "Liu Man", "柳蔓", "Liu Ling", "柳翎", "A Shao", "阿芍");
             nextLabel = pager.NextButton != null
@@ -159,6 +161,7 @@ namespace Rpg.Runtime
             bool portrait = aspect <= 0.60f;
             if (portraitLayout == portrait)
                 return;
+            bool keepFinished = lastRenderedPassageKey != null && pager != null && !pager.IsReading;
             portraitLayout = portrait;
 
             float height = portrait ? 780f : 256f;
@@ -195,6 +198,8 @@ namespace Rpg.Runtime
             nextLabel.rectTransform.offsetMax = portrait ? new Vector2(-6f, -1f) : new Vector2(-8f, -2f);
             pager.ReserveNextControlFooter = portrait;
             pager.Sync();
+            if (keepFinished)
+                RestoreFinishedPager();
         }
 
         private static void SetRect(RectTransform rect, float x, float y, float width, float height)
@@ -216,6 +221,8 @@ namespace Rpg.Runtime
         public void Refresh()
         {
             if (disposed || IsDestroyedExternally()) return;
+            string passageKey = CurrentPassageKey();
+            bool keepFinished = lastRenderedPassageKey == passageKey && pager != null && !pager.IsReading;
 
             Font font = RpgUiLocalization.ResolveUiTextFont();
             heading.font = body.font = leaveLabel.font = font;
@@ -290,8 +297,35 @@ namespace Rpg.Runtime
                         ShowChoice(0, T("back"));
                     break;
             }
+            lastRenderedPassageKey = passageKey;
+            if (pager != null)
+            {
+                pager.Sync();
+                if (keepFinished)
+                    RestoreFinishedPager();
+            }
             FocusFirstInteractable();
         }
+
+        // FinishAll raises PageTurned synchronously. A layout/localization
+        // restore must not re-enter Refresh through our own page callback.
+        private void RestoreFinishedPager()
+        {
+            restoringFinishedPager = true;
+            try
+            {
+                if (pager.IsReading)
+                    pager.FinishAll();
+                pager.RevealPage();
+            }
+            finally
+            {
+                restoringFinishedPager = false;
+            }
+        }
+
+        private string CurrentPassageKey() =>
+            $"{(int)session.Phase}:{(int)last}:{(session.Departure.HasValue ? (int)session.Departure.Value : -1)}:{(submitting ? 1 : 0)}";
 
         private string BeatText(Beat beat)
         {
@@ -332,11 +366,8 @@ namespace Rpg.Runtime
 
         private void FocusFirstInteractable()
         {
-            if (pager == null)
-                return;
             // Read on before choosing: the next page comes first.
-            pager.Sync();
-            if (pager.IsReading && pager.NextButton.gameObject.activeInHierarchy)
+            if (pager != null && pager.IsReading && pager.NextButton.gameObject.activeInHierarchy)
             {
                 RpgInputAdapter.KeepDialogFocus(canvasObject.transform, pager.NextButton);
                 return;

@@ -25,6 +25,13 @@ namespace Rpg.Runtime
         public int SettledStories { get; }
         public int Rank => RankOf(Point);
         public bool HasResumePoint => Rank > 0;
+        /// <summary>
+        /// The whole story is recorded (M16 confirmed): Continue can only
+        /// reopen the story ledger, so the title names it as a look back.
+        /// </summary>
+        public bool StoryFinished =>
+            Point == ReturnStoryResumePoint.CampaignEntry &&
+            Chapter == (int)ReturnMainChapter.StoryCompleted;
 
         public static readonly ReturnStoryProgress None = new ReturnStoryProgress(ReturnStoryResumePoint.None);
 
@@ -105,6 +112,12 @@ namespace Rpg.Runtime
         /// <summary>When Makinom wrote the file (see <see cref="SaveTimestampKey"/>); 0 if unknown.</summary>
         public int SaveTimestamp { get; }
         public bool CanContinue => Readable && Progress.HasResumePoint;
+        /// <summary>
+        /// A readable file with neither a resume point nor any voyage: what
+        /// "Start over" writes to the AUTO slot once the old voyage is gone
+        /// (the in-story autosave never writes a file without a resume point).
+        /// </summary>
+        public bool StartsOver => Readable && !Progress.HasResumePoint && !HasOutboundFacts;
 
         public static ReturnStorySavedFile Missing(int slot) =>
             new ReturnStorySavedFile(slot, false, false, ReturnStoryProgress.None, false);
@@ -179,10 +192,16 @@ namespace Rpg.Runtime
         /// When the times are equal or either is missing, the furthest one,
         /// AUTO on ties. (A new run after Start over may be behind an older
         /// manual checkpoint; it must still be the one Continue offers.)
+        /// An AUTO file written by Start over at or after the checkpoint's
+        /// time offers nothing: the player chose to leave that voyage, and the
+        /// checkpoint stays loadable from its own button.
         /// </summary>
         public static ReturnStorySavedFile ChooseContinueFile(ReturnStorySavedFile autosave, ReturnStorySavedFile checkpoint)
         {
             if (!checkpoint.CanContinue)
+                return autosave;
+            if (autosave.StartsOver && autosave.SaveTimestamp > 0 &&
+                autosave.SaveTimestamp >= checkpoint.SaveTimestamp)
                 return autosave;
             if (!autosave.CanContinue)
                 return checkpoint;

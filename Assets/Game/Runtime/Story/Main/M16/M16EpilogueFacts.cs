@@ -29,7 +29,9 @@ namespace Rpg.Runtime
     {
         PierSeaBreeze = 1,
         MemorialSteleSunset = 2,
-        WorkshopDoorway = 3
+        WorkshopDoorway = 3,
+        /// <summary>Route C: the evening on the Jingwan quay, away from Linchao.</summary>
+        JingwanQuay = 4
     }
 
     public enum M16RespectAgencyTone
@@ -74,8 +76,11 @@ namespace Rpg.Runtime
         public bool ShenLiWillingToMeet { get; }
         public M16RespectAgencyTone ClosingTone { get; }
 
+        // Shen Li's workshop is in Linchao: on the Jingwan quay she is not
+        // there to say it, whatever she would have said.
         public bool ShenLiSpokeClosingLine =>
-            ShenLiWillingToMeet && ClosingTone != M16RespectAgencyTone.ShenLiDeclinedMeeting;
+            ShenLiWillingToMeet && ClosingTone != M16RespectAgencyTone.ShenLiDeclinedMeeting &&
+            StandingSpot != M16StandingSpot.JingwanQuay;
     }
 
     public static class M16EpilogueFacts

@@ -14,9 +14,8 @@ namespace Rpg.Runtime
     /// </summary>
     public sealed class RpgMapCartographyReputationHudPanel : IDisposable
     {
-        // This panel is authored in Chinese only for now: read the zh-Hans table
-        // whatever the current language, so the copy matches the service records.
-        private static string Copy(string key) => RpgUiLocalization.Get(key, RpgUiLocalization.Chinese);
+        // Authored district and milestone titles retain their saved copy.
+        // The heading current-region badge, standing banner, summary banner, region selector, and district/milestone rows follow the active UI language.
 
         private const float NarrowPortraitAspect = 0.60f;
         private const float NarrowPortraitReferenceWidth = 960f;
@@ -42,10 +41,46 @@ namespace Rpg.Runtime
         private readonly Font _font;
         private readonly Dictionary<RpgWorldMapId, Button> _regionTabButtons =
             new Dictionary<RpgWorldMapId, Button>();
+        private Button _highestStandingButton;
         private readonly List<RectTransform> _tabRects = new List<RectTransform>();
         private readonly List<Text> _tabLabels = new List<Text>();
         private readonly List<GameObject> _spawnedRows = new List<GameObject>();
+        private readonly List<RowBinding> _rowBindings = new List<RowBinding>();
+
+        private readonly struct RowBinding
+        {
+            public readonly Text Label;
+            public readonly bool IsDistrict;
+            public readonly bool Flag;
+            public readonly string TitleZh;
+            public readonly int ValueA;
+            public readonly int ValueB;
+            public readonly int CoveragePercent;
+
+            public static RowBinding ForDistrict(Text label, bool isHere, string displayNameZh, int width, int height, int coveragePercent)
+                => new RowBinding(label, true, isHere, displayNameZh, width, height, coveragePercent);
+
+            public static RowBinding ForMilestone(Text label, bool claimed, string titleZh, int saltSilverReward)
+                => new RowBinding(label, false, claimed, titleZh, saltSilverReward, 0, -1);
+
+            private RowBinding(Text label, bool isDistrict, bool flag, string titleZh, int valueA, int valueB, int coveragePercent)
+            {
+                Label = label;
+                IsDistrict = isDistrict;
+                Flag = flag;
+                TitleZh = titleZh;
+                ValueA = valueA;
+                ValueB = valueB;
+                CoveragePercent = coveragePercent;
+            }
+        }
         private RpgWorldMapId _selectedMapId;
+        private string _displayedMapNameZh = string.Empty;
+        private bool _displayedIsCurrentMap;
+        private bool _hasDisplayedReputation;
+        private RpgRegionalReputationSnapshot _displayedReputation;
+        private RpgMapCompletionSummary _displayedCompletion;
+        private bool _hasDisplayedSummary;
         private RpgMapWorldReputationOverview _lastWorldReputationOverview;
         private bool _hasCurrentMapCartographyPreview;
         private RpgMapCartographyProgressPreview _lastCartographyPreview;
@@ -153,6 +188,8 @@ namespace Rpg.Runtime
             _visible = false;
             _rootObject.SetActive(false);
             Refresh();
+            RefreshLocalizedRegionTabs();
+            RpgUiLocalization.Changed += RefreshLocalizedRegionTabs;
         }
 
         public void LayoutForViewportAspect(float aspect)
@@ -354,15 +391,13 @@ namespace Rpg.Runtime
 
             RpgMapGrandRuntimeFacade facade = _bootstrapper.Driver.Facade;
             bool isCurrentMap = facade.CurrentMapId == _selectedMapId;
-            string mapNameZh = ResolveMapDisplayNameZh(_selectedMapId);
-            string honorSegment = string.IsNullOrEmpty(rep.HonorTitleZh)
-                ? string.Empty
-                : string.Format(Copy("map.reputation.panel.honor_segment"), rep.HonorTitleZh);
+            _displayedIsCurrentMap = isCurrentMap;
+            _displayedMapNameZh = ResolveMapDisplayNameZh(_selectedMapId);
+            _displayedReputation = rep;
+            _hasDisplayedReputation = true;
 
-            _headerText.text = mapNameZh + (isCurrentMap ? Copy("map.reputation.panel.current_suffix") : string.Empty);
-            _reputationText.text = string.Format(Copy("map.reputation.panel.standing"),
-                                       rep.FactionNameZh, rep.RankNameZh, rep.Points, rep.CampSupplyDiscountPercent) +
-                                   honorSegment;
+            RefreshHeadingCaption();
+            RefreshReputationCaption();
 
             UpdateTabHighlight();
 
@@ -382,38 +417,24 @@ namespace Rpg.Runtime
                 }
             }
 
-            string nextRankText = rep.PointsToNextRank > 0
-                ? string.Format(Copy("map.reputation.panel.next_rank"), rep.PointsToNextRank)
-                : Copy("map.reputation.panel.top_rank");
-
             if (isCurrentMap)
             {
                 RpgMapCompletionSummary comp = facade.GetCompletionSummary();
+                _displayedCompletion = comp;
                 _lastCartographyPreview = facade.DistrictTracker.BuildCartographyPreview(comp.OverallCompletionPercent);
                 _hasCurrentMapCartographyPreview = true;
                 _activeDistrictCoverageRatio = facade.DistrictTracker.ComputeDistrictChunkCoverageRatio(facade.DistrictTracker.CurrentDistrictId);
-                _summaryText.text = string.Format(Copy("map.reputation.panel.cartography"),
-                                        comp.OverallCompletionPercent, comp.VisitedChunks, comp.TotalChunks,
-                                        comp.DiscoveredMarkers, comp.TotalMarkers, comp.LootedCaches, comp.TotalCaches,
-                                        comp.UnlockedShortcuts, comp.TotalShortcuts,
-                                        comp.InspectedStorySpots, comp.TotalStorySpots) + "\n" +
-                                    string.Format(Copy("map.reputation.panel.milestones"),
-                                        _claimedMilestoneCount, milestones.Length, _remainingMilestoneSaltSilver,
-                                        nextRankText) + "\n" +
-                                    _lastCartographyPreview.SummaryZh + "\n" +
-                                    _lastWorldReputationOverview.SummaryLineZh;
             }
             else
             {
+                _displayedCompletion = default;
                 _hasCurrentMapCartographyPreview = false;
                 _lastCartographyPreview = default;
                 _activeDistrictCoverageRatio = 0f;
-                _summaryText.text = Copy("map.reputation.panel.remote_region") + "\n" +
-                                    string.Format(Copy("map.reputation.panel.milestones_claimed"),
-                                        _claimedMilestoneCount, milestones.Length, _remainingMilestoneSaltSilver,
-                                        nextRankText) + "\n" +
-                                    _lastWorldReputationOverview.SummaryLineZh;
             }
+
+            _hasDisplayedSummary = true;
+            RefreshSummaryCaption();
 
             IReadOnlyList<RpgMapDistrictDef> districts = RpgMapDistrictCatalog.GetDistricts(_selectedMapId);
             string activeDistrictId = isCurrentMap ? facade.DistrictTracker.CurrentDistrictId : string.Empty;
@@ -430,14 +451,12 @@ namespace Rpg.Runtime
             {
                 RpgMapDistrictDef d = districts[i];
                 bool isHere = isCurrentMap && string.Equals(d.Id, activeDistrictId, StringComparison.Ordinal);
-                string tag = Copy(isHere ? "map.reputation.panel.district_here" : "map.reputation.panel.district");
-                string coverageSegment = isCurrentMap
-                    ? string.Format(Copy("map.reputation.panel.district_coverage"),
-                        Mathf.RoundToInt(facade.DistrictTracker.ComputeDistrictChunkCoverageRatio(d.Id) * 100f))
-                    : string.Empty;
-                string line = tag + string.Format(Copy("map.reputation.panel.district_row"),
-                    d.DisplayNameZh, d.BoundsTiles.width, d.BoundsTiles.height) + coverageSegment;
-                SpawnInfoRow(
+                int coveragePercent = isCurrentMap
+                    ? Mathf.RoundToInt(facade.DistrictTracker.ComputeDistrictChunkCoverageRatio(d.Id) * 100f)
+                    : -1;
+                string line = FormatRowText(RowBinding.ForDistrict(
+                    null, isHere, d.DisplayNameZh, d.BoundsTiles.width, d.BoundsTiles.height, coveragePercent));
+                Text labelText = SpawnInfoRow(
                     "DistrictRow_" + d.Id,
                     rowIndex++,
                     rowHeight,
@@ -445,17 +464,17 @@ namespace Rpg.Runtime
                     rowFontSize,
                     line,
                     isHere ? new Color(0.18f, 0.28f, 0.22f, 0.92f) : new Color(0.12f, 0.14f, 0.19f, 0.88f));
+                _rowBindings.Add(RowBinding.ForDistrict(
+                    labelText, isHere, d.DisplayNameZh, d.BoundsTiles.width, d.BoundsTiles.height, coveragePercent));
             }
 
             for (int i = 0; i < milestones.Length; i++)
             {
                 RpgMapCartographyMilestone m = milestones[i];
                 bool claimed = read(m.MakinomKey) == 1;
-                string line = string.Format(Copy(claimed
-                        ? "map.reputation.panel.milestone_row_claimed"
-                        : "map.reputation.panel.milestone_row_open"),
-                    m.TitleZh, m.SaltSilverReward);
-                SpawnInfoRow(
+                string line = FormatRowText(RowBinding.ForMilestone(
+                    null, claimed, m.TitleZh, m.SaltSilverReward));
+                Text labelText = SpawnInfoRow(
                     "MilestoneRow_" + m.ThresholdPercent,
                     rowIndex++,
                     rowHeight,
@@ -463,6 +482,7 @@ namespace Rpg.Runtime
                     rowFontSize,
                     line,
                     claimed ? new Color(0.18f, 0.22f, 0.16f, 0.90f) : new Color(0.14f, 0.13f, 0.18f, 0.86f));
+                _rowBindings.Add(RowBinding.ForMilestone(labelText, claimed, m.TitleZh, m.SaltSilverReward));
             }
         }
 
@@ -473,9 +493,24 @@ namespace Rpg.Runtime
                 return;
             }
 
+            RpgUiLocalization.Changed -= RefreshLocalizedRegionTabs;
             _disposed = true;
             _visible = false;
             ClearRows();
+            foreach (KeyValuePair<RpgWorldMapId, Button> kv in _regionTabButtons)
+            {
+                if (kv.Value != null)
+                {
+                    kv.Value.onClick.RemoveAllListeners();
+                }
+            }
+
+            if (_highestStandingButton != null)
+            {
+                _highestStandingButton.onClick.RemoveAllListeners();
+                _highestStandingButton = null;
+            }
+
             _regionTabButtons.Clear();
             _tabRects.Clear();
             _tabLabels.Clear();
@@ -540,6 +575,7 @@ namespace Rpg.Runtime
             highestRect.offsetMax = Vector2.zero;
             highestGo.GetComponent<Image>().color = new Color(0.26f, 0.23f, 0.14f, 0.96f);
             var highestButton = highestGo.GetComponent<Button>();
+            _highestStandingButton = highestButton;
             highestButton.onClick.AddListener(() =>
             {
                 if (CanSelectRegion(highestButton))
@@ -547,10 +583,143 @@ namespace Rpg.Runtime
             });
             Text highestLabel = CreateText(highestGo.transform, "Label",
                 Vector2.zero, Vector2.one, _font, 16, TextAnchor.MiddleCenter, Color.white);
-            highestLabel.text = Copy("map.reputation.panel.highest_tab");
+            highestLabel.text = RpgUiLocalization.Get("map.reputation.panel.highest_tab");
             highestLabel.raycastTarget = false;
             _tabRects.Add(highestRect);
             _tabLabels.Add(highestLabel);
+        }
+
+        private void RefreshLocalizedRegionTabs()
+        {
+            if (IsDisposed || _bootstrapper.IsDisposed) return;
+            IReadOnlyList<RpgExpandedMapSpec> specs = RpgExpandedWorldScale.AllSpecs;
+            bool chinese = RpgUiLocalization.Language == RpgUiLocalization.Chinese;
+            for (int i = 0; i < specs.Count; i++)
+            {
+                RpgExpandedMapSpec spec = specs[i];
+                _tabLabels[i].text = chinese ? spec.DisplayNameZh : CompactEnglishRegionTab(spec);
+            }
+            _tabLabels[specs.Count].text = RpgUiLocalization.Get("map.reputation.panel.highest_tab");
+            RefreshHeadingCaption();
+            RefreshReputationCaption();
+            RefreshSummaryCaption();
+            RefreshRowCaptions();
+        }
+
+        private void RefreshRowCaptions()
+        {
+            for (int i = 0; i < _rowBindings.Count; i++)
+            {
+                RowBinding binding = _rowBindings[i];
+                if (binding.Label != null)
+                {
+                    binding.Label.text = FormatRowText(binding);
+                }
+            }
+        }
+
+        private static string FormatRowText(RowBinding binding)
+        {
+            if (binding.IsDistrict)
+            {
+                string tag = RpgUiLocalization.Get(binding.Flag
+                    ? "map.reputation.panel.district_here"
+                    : "map.reputation.panel.district");
+                string coverageSegment = binding.CoveragePercent >= 0
+                    ? string.Format(RpgUiLocalization.Get("map.reputation.panel.district_coverage"), binding.CoveragePercent)
+                    : string.Empty;
+                return tag + string.Format(RpgUiLocalization.Get("map.reputation.panel.district_row"),
+                    binding.TitleZh, binding.ValueA, binding.ValueB) + coverageSegment;
+            }
+
+            return string.Format(
+                RpgUiLocalization.Get(binding.Flag
+                    ? "map.reputation.panel.milestone_row_claimed"
+                    : "map.reputation.panel.milestone_row_open"),
+                binding.TitleZh, binding.ValueA);
+        }
+
+        private void RefreshHeadingCaption()
+        {
+            if (_headerText == null || string.IsNullOrEmpty(_displayedMapNameZh))
+            {
+                return;
+            }
+
+            _headerText.text = _displayedMapNameZh +
+                (_displayedIsCurrentMap ? RpgUiLocalization.Get("map.reputation.panel.current_suffix") : string.Empty);
+        }
+
+        private void RefreshReputationCaption()
+        {
+            if (_reputationText == null || !_hasDisplayedReputation)
+            {
+                return;
+            }
+
+            string honorSegment = string.IsNullOrEmpty(_displayedReputation.HonorTitleZh)
+                ? string.Empty
+                : string.Format(
+                    RpgUiLocalization.Get("map.reputation.panel.honor_segment"),
+                    _displayedReputation.HonorTitleZh);
+
+            _reputationText.text = string.Format(
+                    RpgUiLocalization.Get("map.reputation.panel.standing"),
+                    _displayedReputation.FactionNameZh,
+                    _displayedReputation.RankNameZh,
+                    _displayedReputation.Points,
+                    _displayedReputation.CampSupplyDiscountPercent) +
+                honorSegment;
+        }
+
+        private void RefreshSummaryCaption()
+        {
+            if (_summaryText == null || !_hasDisplayedSummary)
+            {
+                return;
+            }
+
+            string nextRankText = _displayedReputation.PointsToNextRank > 0
+                ? string.Format(RpgUiLocalization.Get("map.reputation.panel.next_rank"), _displayedReputation.PointsToNextRank)
+                : RpgUiLocalization.Get("map.reputation.panel.top_rank");
+
+            if (_displayedIsCurrentMap)
+            {
+                _summaryText.text = string.Format(RpgUiLocalization.Get("map.reputation.panel.cartography"),
+                                        _displayedCompletion.OverallCompletionPercent,
+                                        _displayedCompletion.VisitedChunks, _displayedCompletion.TotalChunks,
+                                        _displayedCompletion.DiscoveredMarkers, _displayedCompletion.TotalMarkers,
+                                        _displayedCompletion.LootedCaches, _displayedCompletion.TotalCaches,
+                                        _displayedCompletion.UnlockedShortcuts, _displayedCompletion.TotalShortcuts,
+                                        _displayedCompletion.InspectedStorySpots, _displayedCompletion.TotalStorySpots) + "\n" +
+                                    string.Format(RpgUiLocalization.Get("map.reputation.panel.milestones"),
+                                        _claimedMilestoneCount, _totalMilestoneCount, _remainingMilestoneSaltSilver,
+                                        nextRankText) + "\n" +
+                                    _lastCartographyPreview.SummaryZh + "\n" +
+                                    _lastWorldReputationOverview.SummaryLineZh;
+            }
+            else
+            {
+                _summaryText.text = RpgUiLocalization.Get("map.reputation.panel.remote_region") + "\n" +
+                                    string.Format(RpgUiLocalization.Get("map.reputation.panel.milestones_claimed"),
+                                        _claimedMilestoneCount, _totalMilestoneCount, _remainingMilestoneSaltSilver,
+                                        nextRankText) + "\n" +
+                                    _lastWorldReputationOverview.SummaryLineZh;
+            }
+        }
+
+        // Use recognizable region names, not the long atlas descriptions that wrap
+        // when the selector is divided into five compact buttons.
+        private static string CompactEnglishRegionTab(RpgExpandedMapSpec spec)
+        {
+            switch (spec.MapId)
+            {
+                case RpgWorldMapId.EchoWell: return "Echo Well";
+                case RpgWorldMapId.RedSaltHarbor: return "Red Salt Harbor";
+                case RpgWorldMapId.WhitewaterCrossing: return "Whitewater";
+                case RpgWorldMapId.MineCamp: return "Mine Camp";
+                default: return spec.DisplayNameEn;
+            }
         }
 
         private void UpdateTabHighlight()
@@ -572,7 +741,7 @@ namespace Rpg.Runtime
             }
         }
 
-        private void SpawnInfoRow(
+        private Text SpawnInfoRow(
             string name,
             int index,
             float height,
@@ -600,10 +769,12 @@ namespace Rpg.Runtime
             text.text = label;
 
             _spawnedRows.Add(rowGo);
+            return text;
         }
 
         private void ClearRows()
         {
+            _rowBindings.Clear();
             for (int i = 0; i < _spawnedRows.Count; i++)
             {
                 GameObject row = _spawnedRows[i];

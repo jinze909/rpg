@@ -224,5 +224,118 @@ namespace Rpg.Tests.Editor
                 Assert.That(fresh.SentHome || fresh.RoofConfessionHeard, Is.False, "A new arrival plays it again.");
             Assert.That(written, Is.Empty);
         }
+
+        [Test]
+        public void IntakeWindowAndDeskDecisionKeepChoiceControlsVisibleAcrossLanguageAndAspectChanges()
+        {
+            float previousTyping = RpgDialoguePager.CharactersPerSecond;
+            matched = true;
+            try
+            {
+                RpgDialoguePager.CharactersPerSecond = 0f;
+                using (RC02JingwanIntakeVisit visit = Visit())
+                {
+                    RC02ZhengYuanView window = OpenWindow(visit);
+                    window.Pager.FinishAll();
+                    window.Pager.RevealPage();
+
+                    AssertChoiceControlsAcrossLocaleAndAspect(
+                        window,
+                        "RC-02 intake window",
+                        new[] { window.ToothCheckButton, window.FlankQuestionButton, window.HandQuestionButton });
+
+                    // Advancing to a new intake check passage must reset the pager back to page 1.
+                    window.ToothCheckButton.onClick.Invoke();
+                    Assert.That(window.Pager.IsReading, Is.True,
+                        "Advancing to a new intake check passage must start at page 1.");
+
+                    Click(window, v => v.FlankQuestionButton);
+                    Click(window, v => v.HandQuestionButton);
+                    Click(window, v => v.LeaveForNowButton);
+
+                    RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                    AtShack(visit, RC02JingwanIntakeVisit.ShackNightKey, RC02JingwanIntakeVisit.WhoKey);
+                    AtShack(visit, RC02JingwanIntakeVisit.AfterKey, RC02JingwanIntakeVisit.WhyKey);
+
+                    RC02ZhengYuanView desk = OpenWindow(visit);
+                    Assert.That(desk.Session.Stage, Is.EqualTo(RC02Stage.DeskDecision));
+                    Assert.That(desk.Pager.IsReading, Is.True,
+                        "Opening the desk decision must start on page 1 before finishing.");
+                    desk.Pager.FinishAll();
+                    desk.Pager.RevealPage();
+
+                    AssertChoiceControlsAcrossLocaleAndAspect(
+                        desk,
+                        "RC-02 desk decision",
+                        new[] { desk.ExposeButton, desk.ExceptionButton, desk.BeginAdoptionButton });
+                }
+            }
+            finally
+            {
+                RpgDialoguePager.CharactersPerSecond = previousTyping;
+            }
+        }
+
+        private static void AssertChoiceControlsAcrossLocaleAndAspect(
+            RC02ZhengYuanView view, string stageName, Button[] buttons)
+        {
+            var sizes = new[] { new Vector2Int(960, 540), new Vector2Int(320, 800) };
+            foreach (string lang in new[] { RpgUiLocalization.Chinese, RpgUiLocalization.English })
+            {
+                RpgUiLocalization.SetLanguage(lang);
+                foreach (Vector2Int size in sizes)
+                {
+                    view.LayoutForViewportAspect((float)size.x / size.y);
+                    Canvas.ForceUpdateCanvases();
+                    string context = $"{stageName} ({lang}, {size.x}x{size.y})";
+
+                    Assert.That(view.Pager.IsReading, Is.False,
+                        context + " must keep finished choices visible after language/aspect changes.");
+                    Assert.That(view.Pager.ChoiceAlpha, Is.EqualTo(1f).Within(0.001f),
+                        context + " choices must stay at full opacity.");
+                    Assert.That(view.Pager.NextButton.gameObject.activeInHierarchy, Is.False,
+                        context + " next button must stay hidden once choices are shown.");
+
+                    for (int i = 0; i < buttons.Length; i++)
+                    {
+                        Button button = buttons[i];
+                        Assert.That(button.gameObject.activeInHierarchy, Is.True,
+                            context + " button " + i + " must be visible.");
+                        Assert.That(button.interactable, Is.True,
+                            context + " button " + i + " must be interactable.");
+
+                        Text label = button.GetComponentInChildren<Text>();
+                        Assert.That(label, Is.Not.Null, context + " label " + i);
+                        Assert.That(string.IsNullOrEmpty(label.text), Is.False,
+                            context + " label " + i + " must not be empty.");
+
+                        Rect labelRect = label.rectTransform.rect;
+                        Assert.That(labelRect.width, Is.GreaterThan(0f), context + " label " + i);
+                        Assert.That(labelRect.height, Is.GreaterThan(0f), context + " label " + i);
+
+                        TextGenerationSettings actualSettings = label.GetGenerationSettings(labelRect.size);
+                        var actual = new TextGenerator();
+                        Assert.That(actual.Populate(label.text, actualSettings), Is.True,
+                            context + " label " + i + " failed to populate.");
+                        Assert.That(actual.characterCountVisible, Is.GreaterThan(0),
+                            context + " label " + i + " must render visible characters.");
+
+                        TextGenerationSettings settings = actualSettings;
+                        if (label.resizeTextForBestFit && actual.fontSizeUsedForBestFit > 0)
+                        {
+                            settings.resizeTextForBestFit = false;
+                            settings.fontSize = Mathf.RoundToInt(
+                                actual.fontSizeUsedForBestFit / Mathf.Max(0.0001f, settings.scaleFactor));
+                        }
+                        settings.verticalOverflow = VerticalWrapMode.Overflow;
+                        var unclipped = new TextGenerator();
+                        Assert.That(unclipped.Populate(label.text, settings), Is.True,
+                            context + " label " + i + " failed to populate unclipped.");
+                        Assert.That(actual.characterCountVisible, Is.EqualTo(unclipped.characterCountVisible),
+                            context + " label " + i + " is clipped.");
+                    }
+                }
+            }
+        }
     }
 }

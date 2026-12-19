@@ -54,7 +54,7 @@ namespace Rpg.Tests.Editor
                             Assert.IsTrue(storage.TryRead(key, out string retained));
                             Assert.AreEqual(oldPayload, retained);
                             Assert.IsEmpty(panel.LastCampSaveJson);
-                            StringAssert.Contains("请重新确认休整", panel.StatusBannerText);
+                            Assert.AreEqual(RpgUiLocalization.Get("map.atlas.panel.stale_rest"), panel.StatusBannerText);
 
                             Assert.IsTrue(panel.TryClickCampRest());
                             Assert.IsNotEmpty(panel.LastCampSaveJson);
@@ -62,7 +62,9 @@ namespace Rpg.Tests.Editor
                             Assert.IsTrue(saved.IsOccupied);
                             Assert.IsFalse(saved.IsCorrupted);
                             Assert.AreEqual(relocated, saved.MapId);
-                            StringAssert.Contains("已存档", panel.StatusBannerText);
+                            StringAssert.Contains(
+                                RpgUiLocalization.Get("map.atlas.panel.rest_saved").Replace("{0}", string.Empty),
+                                panel.StatusBannerText);
                         }
                         Assert.AreEqual(0, root.transform.childCount);
                     }

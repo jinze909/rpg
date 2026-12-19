@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Text;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -38,21 +39,39 @@ namespace Rpg.Runtime
         private readonly RectTransform _gradeBannerRect;
         private readonly Image _gradeBannerImage;
         private readonly Text _gradeBannerText;
-        // This panel is authored in Chinese only for now: read the zh-Hans table
-        // whatever the current language, so the copy matches the service records.
-        private static string Copy(string key) => RpgUiLocalization.Get(key, RpgUiLocalization.Chinese);
-        private static string IntroFeedbackZh => Copy("map.expedition.readiness.intro");
+        // Heading, feedback banners, checklist rows, and action button labels
+        // follow the active UI language.
         private readonly Text _feedbackText;
         private readonly Button _buyRecommendedButton;
         private readonly Button _refreshButton;
         private readonly Button _closeButton;
         private readonly Font _font;
         private readonly List<GameObject> _spawnedRows = new List<GameObject>();
+        private readonly List<CheckRowBinding> _checkRowBindings = new List<CheckRowBinding>();
+
+        private readonly struct CheckRowBinding
+        {
+            public readonly Text Label;
+            public readonly bool Ready;
+            public readonly string Key;
+
+            public CheckRowBinding(Text label, bool ready, string key)
+            {
+                Label = label;
+                Ready = ready;
+                Key = key;
+            }
+        }
         private RpgMapExpeditionReadinessReport _lastReport;
         private RpgMapProvisioningReceipt _lastProvisioningReceipt;
         private RpgWorldMapId? _previewTargetMapId;
         private RpgWorldMapId _displayedOriginMapId;
+        private int _displayedSaltSilverBalance;
+        private bool _displayedRemotePreview;
         private ulong _displayedRestoreRevision;
+        private string _feedbackKey;
+        private int? _feedbackArg0;
+        private int? _feedbackArg1;
         private float _lastElapsedSeconds;
         private bool _isNarrowPortraitLayout;
         private bool _visible;
@@ -136,7 +155,7 @@ namespace Rpg.Runtime
                 new Vector2(0.04f, 0.61f), new Vector2(0.96f, 0.68f),
                 _font, 12, TextAnchor.MiddleLeft,
                 new Color(0.84f, 0.92f, 0.96f, 1f));
-            _feedbackText.text = IntroFeedbackZh;
+            SetLocalizedFeedback("map.expedition.readiness.intro");
 
             var rowsGo = new GameObject("ReadinessRows", typeof(RectTransform));
             rowsGo.transform.SetParent(modal.transform, false);
@@ -150,13 +169,13 @@ namespace Rpg.Runtime
             _buyRecommendedButton = CreateActionButton(
                 modal.transform, "BuyRecommendedSuppliesButton",
                 new Vector2(0.04f, 0.05f), new Vector2(0.46f, 0.13f),
-                Copy("map.expedition.readiness.buy_button"), _font,
+                RpgUiLocalization.Get("map.expedition.readiness.buy_button"), _font,
                 () => { HandleBuyRecommendedClicked(); });
 
             _refreshButton = CreateActionButton(
                 modal.transform, "RefreshReadinessButton",
                 new Vector2(0.49f, 0.05f), new Vector2(0.72f, 0.13f),
-                Copy("map.expedition.readiness.refresh_button"), _font,
+                RpgUiLocalization.Get("map.expedition.readiness.refresh_button"), _font,
                 () =>
                 {
                     if (!CanClick(_refreshButton))
@@ -170,7 +189,7 @@ namespace Rpg.Runtime
             _closeButton = CreateActionButton(
                 modal.transform, "CloseReadinessButton",
                 new Vector2(0.75f, 0.05f), new Vector2(0.96f, 0.13f),
-                Copy("map.expedition.readiness.close_button"), _font,
+                RpgUiLocalization.Get("map.expedition.readiness.close_button"), _font,
                 () =>
                 {
                     if (!CanClick(_closeButton))
@@ -181,10 +200,205 @@ namespace Rpg.Runtime
                     Hide();
                 });
 
+            RpgUiLocalization.Changed += RefreshActionButtonCopy;
             _visible = false;
             _rootObject.SetActive(false);
             ApplyLayoutForViewportAspect(ResolveCurrentViewportAspect());
             Refresh(0f);
+        }
+
+        private void SetLocalizedFeedback(string key, int? arg0 = null, int? arg1 = null)
+        {
+            _feedbackKey = key;
+            _feedbackArg0 = arg0;
+            _feedbackArg1 = arg1;
+            RefreshFeedbackCopy();
+        }
+
+        private void RefreshFeedbackCopy()
+        {
+            if (_feedbackText == null || string.IsNullOrEmpty(_feedbackKey))
+                return;
+
+            string template = RpgUiLocalization.Get(_feedbackKey);
+            if (_feedbackArg0.HasValue && _feedbackArg1.HasValue)
+                _feedbackText.text = string.Format(template, _feedbackArg0.Value, _feedbackArg1.Value);
+            else if (_feedbackArg0.HasValue)
+                _feedbackText.text = string.Format(template, _feedbackArg0.Value);
+            else
+                _feedbackText.text = template;
+        }
+
+        private void RefreshHeadingCopy()
+        {
+            if (_headerText != null && !string.IsNullOrEmpty(_lastReport.MapDisplayNameZh))
+            {
+                _headerText.text = string.Format(
+                    RpgUiLocalization.Get(_displayedRemotePreview
+                        ? "map.expedition.readiness.header_preview"
+                        : "map.expedition.readiness.header"),
+                    _lastReport.MapDisplayNameZh,
+                    _displayedSaltSilverBalance,
+                    _lastReport.LockedShortcutCount);
+            }
+        }
+
+        private void RefreshGradeBannerCopy()
+        {
+            UpdateGradeBannerFit();
+            if (_gradeBannerText == null || string.IsNullOrEmpty(_lastReport.MapDisplayNameZh))
+                return;
+
+            _gradeBannerText.text = FormatGradeBannerCopy(_lastReport);
+        }
+
+        private void UpdateGradeBannerFit()
+        {
+            if (_gradeBannerText == null)
+                return;
+
+            bool english = RpgUiLocalization.Language == RpgUiLocalization.English;
+            _gradeBannerText.fontSize = _isNarrowPortraitLayout
+                ? (english ? 32 : 38)
+                : (english ? 12 : 13);
+        }
+
+        private static string FormatGradeBannerCopy(RpgMapExpeditionReadinessReport report)
+        {
+            if (RpgUiLocalization.Language == RpgUiLocalization.Chinese &&
+                !string.IsNullOrEmpty(report.ChecklistSummaryZh))
+            {
+                return report.ChecklistSummaryZh;
+            }
+
+            var sb = new StringBuilder(192);
+            sb.Append(string.Format(
+                RpgUiLocalization.Get("map.expedition.readiness.summary_head"),
+                report.MapDisplayNameZh,
+                report.Score,
+                LocalizedGradeLabel(report.Grade),
+                LocalizedRiskLabel(report.TravelRiskLevel)));
+
+            bool recommendRest = !string.IsNullOrEmpty(report.ChecklistSummaryZh) &&
+                report.ChecklistSummaryZh.IndexOf(
+                    RpgUiLocalization.Get("map.expedition.readiness.summary_rest", RpgUiLocalization.Chinese),
+                    StringComparison.Ordinal) >= 0;
+
+            if (report.RecommendedSupplyIds != null && report.RecommendedSupplyIds.Count > 0)
+            {
+                sb.Append(RpgUiLocalization.Get("map.expedition.readiness.summary_buy"));
+                string sep = RpgUiLocalization.Get("map.expedition.readiness.list_separator");
+                for (int i = 0; i < report.RecommendedSupplyIds.Count; i++)
+                {
+                    if (i > 0)
+                        sb.Append(sep);
+                    sb.Append(LocalizedSupplyShortName(report.RecommendedSupplyIds[i]));
+                }
+            }
+            else
+            {
+                bool allReady = report.HasHealingStock && report.HasVisibilityPrep &&
+                    report.HasStealthOrFlarePrep && report.HasShortcutTools;
+                sb.Append(RpgUiLocalization.Get(allReady
+                    ? "map.expedition.readiness.summary_all_ready"
+                    : "map.expedition.readiness.summary_optional"));
+                if (!recommendRest)
+                    sb.Append(RpgUiLocalization.Get("map.expedition.readiness.summary_depart"));
+            }
+
+            if (recommendRest)
+                sb.Append(RpgUiLocalization.Get("map.expedition.readiness.summary_rest"));
+
+            return sb.ToString();
+        }
+
+        private static string LocalizedGradeLabel(RpgMapReadinessGrade grade)
+        {
+            switch (grade)
+            {
+                case RpgMapReadinessGrade.WellPrepared:
+                    return RpgUiLocalization.Get("map.expedition.readiness.grade.well_prepared");
+                case RpgMapReadinessGrade.Ready:
+                    return RpgUiLocalization.Get("map.expedition.readiness.grade.ready");
+                case RpgMapReadinessGrade.Underprepared:
+                    return RpgUiLocalization.Get("map.expedition.readiness.grade.underprepared");
+                default:
+                    return RpgUiLocalization.Get("map.expedition.readiness.grade.critical");
+            }
+        }
+
+        private static string LocalizedRiskLabel(RpgMapTravelRiskLevel level)
+        {
+            switch (level)
+            {
+                case RpgMapTravelRiskLevel.Hazardous:
+                    return RpgUiLocalization.Get("map.weather.risk.hazardous");
+                case RpgMapTravelRiskLevel.Caution:
+                    return RpgUiLocalization.Get("map.weather.risk.caution");
+                case RpgMapTravelRiskLevel.StealthAdvantage:
+                    return RpgUiLocalization.Get("map.weather.risk.stealth");
+                case RpgMapTravelRiskLevel.Safe:
+                default:
+                    return RpgUiLocalization.Get("map.weather.risk.safe");
+            }
+        }
+
+        private static string LocalizedSupplyShortName(string supplyId)
+        {
+            switch (supplyId)
+            {
+                case "gauze": return RpgUiLocalization.Get("map.field.supply.short.gauze");
+                case "rations": return RpgUiLocalization.Get("map.field.supply.short.rations");
+                case "lamp_oil": return RpgUiLocalization.Get("map.field.supply.short.lamp_oil");
+                case "damp_cloth": return RpgUiLocalization.Get("map.field.supply.short.damp_cloth");
+                case "flare": return RpgUiLocalization.Get("map.field.supply.short.flare");
+                case "iron_clamps": return RpgUiLocalization.Get("map.field.supply.short.iron_clamps");
+                default: return supplyId;
+            }
+        }
+
+        private void RefreshCheckRowCopy()
+        {
+            for (int i = 0; i < _checkRowBindings.Count; i++)
+            {
+                CheckRowBinding binding = _checkRowBindings[i];
+                if (binding.Label != null)
+                {
+                    binding.Label.text = CheckLabel(binding.Ready, binding.Key);
+                }
+            }
+        }
+
+        private void RefreshActionButtonCopy()
+        {
+            if (IsDisposed)
+                return;
+
+            RefreshHeadingCopy();
+            RefreshGradeBannerCopy();
+            RefreshFeedbackCopy();
+            RefreshCheckRowCopy();
+
+            if (_buyRecommendedButton != null)
+            {
+                var label = _buyRecommendedButton.GetComponentInChildren<Text>(true);
+                if (label != null)
+                    label.text = RpgUiLocalization.Get("map.expedition.readiness.buy_button");
+            }
+
+            if (_refreshButton != null)
+            {
+                var label = _refreshButton.GetComponentInChildren<Text>(true);
+                if (label != null)
+                    label.text = RpgUiLocalization.Get("map.expedition.readiness.refresh_button");
+            }
+
+            if (_closeButton != null)
+            {
+                var label = _closeButton.GetComponentInChildren<Text>(true);
+                if (label != null)
+                    label.text = RpgUiLocalization.Get("map.expedition.readiness.close_button");
+            }
         }
 
         public void ApplyLayoutForViewportAspect(float viewportAspect)
@@ -205,10 +419,10 @@ namespace Rpg.Runtime
             {
                 _modalRect.sizeDelta = nextModalSize;
                 SetAnchors(_headerText.rectTransform, new Vector2(0.04f, 0.905f), new Vector2(0.96f, 0.975f));
-                _headerText.fontSize = 42;
+                _headerText.fontSize = 34;
 
                 SetAnchors(_gradeBannerRect, new Vector2(0.04f, 0.720f), new Vector2(0.96f, 0.895f));
-                _gradeBannerText.fontSize = 38;
+                UpdateGradeBannerFit();
 
                 SetAnchors(_feedbackText.rectTransform, new Vector2(0.04f, 0.640f), new Vector2(0.96f, 0.710f));
                 _feedbackText.fontSize = 36;
@@ -229,7 +443,7 @@ namespace Rpg.Runtime
                 _headerText.fontSize = 15;
 
                 SetAnchors(_gradeBannerRect, new Vector2(0.04f, 0.69f), new Vector2(0.96f, 0.87f));
-                _gradeBannerText.fontSize = 13;
+                UpdateGradeBannerFit();
 
                 SetAnchors(_feedbackText.rectTransform, new Vector2(0.04f, 0.61f), new Vector2(0.96f, 0.68f));
                 _feedbackText.fontSize = 12;
@@ -262,7 +476,7 @@ namespace Rpg.Runtime
                 // A remote preview belongs to the closed panel session. Reopening
                 // through the map shortcut should not offer another region's basket.
                 _previewTargetMapId = null;
-                _feedbackText.text = IntroFeedbackZh;
+                SetLocalizedFeedback("map.expedition.readiness.intro");
             }
             _visible = true;
             _rootObject.SetActive(true);
@@ -320,14 +534,12 @@ namespace Rpg.Runtime
                     elapsedSeconds,
                     _supplyUseService);
 
-            int balance = _bootstrapper.Driver.Facade.BountyAndSupply.SaltSilverBalance;
-            _headerText.text = string.Format(Copy(IsPreviewingRemoteMap
-                    ? "map.expedition.readiness.header_preview"
-                    : "map.expedition.readiness.header"),
-                _lastReport.MapDisplayNameZh, balance, _lastReport.LockedShortcutCount);
+            _displayedSaltSilverBalance = _bootstrapper.Driver.Facade.BountyAndSupply.SaltSilverBalance;
+            _displayedRemotePreview = IsPreviewingRemoteMap;
+            RefreshHeadingCopy();
 
             _gradeBannerImage.color = ResolveGradeColor(_lastReport.Grade);
-            _gradeBannerText.text = _lastReport.ChecklistSummaryZh;
+            RefreshGradeBannerCopy();
 
             bool hasRecommendations = _lastReport.RecommendedSupplyIds.Count > 0;
             _buyRecommendedButton.interactable = hasRecommendations;
@@ -338,21 +550,22 @@ namespace Rpg.Runtime
                 ? FitPortraitRowHeight(280f, spacing, 4, _modalRect.sizeDelta.y)
                 : 42f;
             SpawnCheckRow("Check_Healing", 0, rowHeight, spacing,
-                CheckLabel(_lastReport.HasHealingStock, "map.expedition.readiness.check.healing"),
+                "map.expedition.readiness.check.healing",
                 _lastReport.HasHealingStock);
             SpawnCheckRow("Check_Visibility", 1, rowHeight, spacing,
-                CheckLabel(_lastReport.HasVisibilityPrep, "map.expedition.readiness.check.visibility"),
+                "map.expedition.readiness.check.visibility",
                 _lastReport.HasVisibilityPrep);
             SpawnCheckRow("Check_StealthFlare", 2, rowHeight, spacing,
-                CheckLabel(_lastReport.HasStealthOrFlarePrep, "map.expedition.readiness.check.stealth_flare"),
+                "map.expedition.readiness.check.stealth_flare",
                 _lastReport.HasStealthOrFlarePrep);
             SpawnCheckRow("Check_ShortcutTools", 3, rowHeight, spacing,
-                CheckLabel(_lastReport.HasShortcutTools, "map.expedition.readiness.check.shortcut_tools"),
+                "map.expedition.readiness.check.shortcut_tools",
                 _lastReport.HasShortcutTools);
         }
 
         private static string CheckLabel(bool ready, string key) =>
-            Copy(ready ? "map.expedition.readiness.check_ready" : "map.expedition.readiness.check_missing") + Copy(key);
+            RpgUiLocalization.Get(ready ? "map.expedition.readiness.check_ready" : "map.expedition.readiness.check_missing")
+            + RpgUiLocalization.Get(key);
 
         public bool TryClickBuyRecommended()
         {
@@ -397,6 +610,9 @@ namespace Rpg.Runtime
                 maxBudgetSaltSilver,
                 preferSafestRoute);
 
+            _feedbackKey = null;
+            _feedbackArg0 = null;
+            _feedbackArg1 = null;
             _feedbackText.text = _lastProvisioningReceipt.SummaryZh;
             if (_lastProvisioningReceipt.TotalSpentSaltSilver > 0)
             {
@@ -438,8 +654,24 @@ namespace Rpg.Runtime
             }
 
             _disposed = true;
+            RpgUiLocalization.Changed -= RefreshActionButtonCopy;
             _visible = false;
             ClearRows();
+            if (_buyRecommendedButton != null)
+            {
+                _buyRecommendedButton.onClick.RemoveAllListeners();
+            }
+
+            if (_refreshButton != null)
+            {
+                _refreshButton.onClick.RemoveAllListeners();
+            }
+
+            if (_closeButton != null)
+            {
+                _closeButton.onClick.RemoveAllListeners();
+            }
+
             RpgPresentationMath.DestroySafe(_rootObject);
         }
 
@@ -460,9 +692,9 @@ namespace Rpg.Runtime
             // A restored wallet or new departure region is a different purchase
             // context even when a remote preview still names the same destination.
             Refresh(_lastElapsedSeconds);
-            _feedbackText.text = originChanged
-                ? Copy("map.expedition.readiness.stale_region")
-                : Copy("map.expedition.readiness.stale_save");
+            SetLocalizedFeedback(originChanged
+                ? "map.expedition.readiness.stale_region"
+                : "map.expedition.readiness.stale_save");
             return true;
         }
 
@@ -482,7 +714,7 @@ namespace Rpg.Runtime
                     _bootstrapper, _lastElapsedSeconds, _supplyUseService);
             if (current.MapId != _lastReport.MapId)
             {
-                _feedbackText.text = Copy("map.expedition.readiness.stale_region");
+                SetLocalizedFeedback("map.expedition.readiness.stale_region");
                 Refresh(_lastElapsedSeconds);
                 return false;
             }
@@ -496,7 +728,7 @@ namespace Rpg.Runtime
                 if (!displayed.Contains(rec[i]))
                 {
                     Refresh(_lastElapsedSeconds);
-                    _feedbackText.text = Copy("map.expedition.readiness.stale_recommendations");
+                    SetLocalizedFeedback("map.expedition.readiness.stale_recommendations");
                     return false;
                 }
             }
@@ -504,7 +736,7 @@ namespace Rpg.Runtime
             RpgMapFieldBountyAndSupplyService shop = _bootstrapper.Driver.Facade.BountyAndSupply;
             if (rec.Count == 0)
             {
-                _feedbackText.text = Copy("map.expedition.readiness.nothing_to_buy");
+                SetLocalizedFeedback("map.expedition.readiness.nothing_to_buy");
                 Refresh(_lastElapsedSeconds);
                 return true;
             }
@@ -525,14 +757,15 @@ namespace Rpg.Runtime
 
             if (bought > 0)
             {
-                _feedbackText.text = skipped == 0
-                    ? string.Format(Copy("map.expedition.readiness.bought"), bought)
-                    : string.Format(Copy("map.expedition.readiness.bought_partial"), bought, skipped);
+                if (skipped == 0)
+                    SetLocalizedFeedback("map.expedition.readiness.bought", bought);
+                else
+                    SetLocalizedFeedback("map.expedition.readiness.bought_partial", bought, skipped);
                 _bootstrapper.StatusHud.SyncFromDriver(_bootstrapper.Driver);
             }
             else
             {
-                _feedbackText.text = Copy("map.expedition.readiness.insufficient_silver");
+                SetLocalizedFeedback("map.expedition.readiness.insufficient_silver");
             }
 
             Refresh(_lastElapsedSeconds);
@@ -544,7 +777,7 @@ namespace Rpg.Runtime
             int index,
             float height,
             float spacing,
-            string label,
+            string copyKey,
             bool passed)
         {
             var rowGo = new GameObject(name, typeof(RectTransform), typeof(Image));
@@ -566,9 +799,10 @@ namespace Rpg.Runtime
                 new Vector2(0.03f, 0.06f), new Vector2(0.97f, 0.94f),
                 _font, rowFontSize, TextAnchor.MiddleLeft,
                 Color.white);
-            text.text = label;
+            text.text = CheckLabel(passed, copyKey);
 
             _spawnedRows.Add(rowGo);
+            _checkRowBindings.Add(new CheckRowBinding(text, passed, copyKey));
         }
 
         private void ClearRows()
@@ -584,6 +818,7 @@ namespace Rpg.Runtime
             }
 
             _spawnedRows.Clear();
+            _checkRowBindings.Clear();
         }
 
         private static Vector2 ResolveNarrowPortraitModalSize(float viewportAspect)

@@ -1,0 +1,8 @@
+{
+  "st06.white_reed.stop.stage": {"en": "Tao Ji by the stage", "zh": "戏台前的陶霁"},
+  "st06.white_reed.well.heading": {"en": "QIAOXI — THE FILLED-IN WELL", "zh": "桥西镇 · 填平的井"},
+  "st06.white_reed.well.body": {"en": "The troupe has moved on. The ground in front of the empty stage is freshly tamped, a little higher than the rest and paler. Tao Ji stands on it, looking down.\nYou know her. On the voyage home she was the first to find the rudder joint working loose, and crouched down to fix it.\nTao Ji: \"Home needs someone who can mend things.\"\nTao Ji: \"There used to be a well here. I fell in once, when I was seven. Now it's a stage.\"", "zh": "戏班已经走了。空戏台前的地是新夯的，比四周高出一点，土色也浅一些。陶霁站在上面，低头看着脚下。\n你认得她。回航的船上，是她第一个发现舵榫松了，蹲下去把它修好。\n陶霁：家里缺个会修东西的人。\n陶霁：以前这儿有口井。我七岁掉进去过一次。现在这是个戏台。"},
+  "st06.white_reed.well.body_stranger": {"en": "The troupe has moved on. The ground in front of the empty stage is freshly tamped, a little higher than the rest and paler. A woman stands on it, looking down, saying something under her breath. She is Tao Ji, a carpenter, home from Red Salt.\nTao Ji: \"Home needs someone who can mend things.\"\nTao Ji: \"There used to be a well here. I fell in once, when I was seven. Now it's a stage.\"", "zh": "戏班已经走了。空戏台前的地是新夯的，比四周高出一点，土色也浅一些。一个女人站在上面，低头看着脚下，嘴里念着一句话。她叫陶霁，是个木匠，刚从赤盐回来。\n陶霁：家里缺个会修东西的人。\n陶霁：以前这儿有口井。我七岁掉进去过一次。现在这是个戏台。"},
+  "st06.white_reed.well.go_with_her": {"en": "Help her find the way home", "zh": "陪她按旧记忆找回家"},
+  "st06.white_reed.well.not_now": {"en": "Not now", "zh": "先不打扰她"}
+}

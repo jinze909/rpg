@@ -49,7 +49,7 @@ namespace Rpg.Tests.Editor
                             .GetComponent<UnityEngine.UI.Button>();
                         Assert.IsTrue(button.IsInteractable());
                         button.onClick.Invoke();
-                        StringAssert.Contains("已传送至", panel.StatusText);
+                        StringAssert.Contains((RpgUiLocalization.Language == RpgUiLocalization.Chinese ? "已传送至" : "Warped to"), panel.StatusText);
                         Assert.AreEqual(target, panel.NearestDiscoveredBeaconId);
                         AssertBeaconTextFonts(modal, chineseFont, panel.DisplayedBeaconRowCount);
                         RpgFrameCapture.CaptureStoryCanvas(canvas, "map-beacon-" + spec.MapId + "-after-warp-zh");
@@ -76,8 +76,9 @@ namespace Rpg.Tests.Editor
                 var name = row.Find("Label").GetComponent<UnityEngine.UI.Text>();
                 var details = row.Find("RouteDetails").GetComponent<UnityEngine.UI.Text>();
                 Assert.Greater(name.fontSize, details.fontSize, row.name);
-                StringAssert.Contains("坐标", details.text, row.name);
-                StringAssert.Contains("直线", details.text, row.name);
+                bool isChinese = RpgUiLocalization.Language == RpgUiLocalization.Chinese;
+                StringAssert.Contains(isChinese ? "坐标" : "Tile ", details.text, row.name);
+                StringAssert.Contains(isChinese ? "直线" : "tiles straight", details.text, row.name);
                 Assert.Greater(name.rectTransform.anchorMin.y, details.rectTransform.anchorMax.y, row.name);
                 AssertRendersGlyphs(name);
                 AssertRendersGlyphs(details);
@@ -175,7 +176,7 @@ namespace Rpg.Tests.Editor
                                 $"Beacon warp failed after CanvasGroup unlock on {spec.MapId}.");
                             Assert.AreEqual(targetUndiscoveredId, panel.NearestDiscoveredBeaconId);
                             Assert.GreaterOrEqual(panel.NearestDiscoveredBeaconDistanceTiles, 0f);
-                            StringAssert.Contains("已传送至", panel.StatusText);
+                            StringAssert.Contains((RpgUiLocalization.Language == RpgUiLocalization.Chinese ? "已传送至" : "Warped to"), panel.StatusText);
 
                             Assert.IsTrue(panel.Hide());
                             Assert.IsFalse(panel.IsVisible);

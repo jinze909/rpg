@@ -33,6 +33,8 @@ namespace Rpg.Runtime
         private bool disposed;
         private RpgDialoguePager pager;
         private readonly Text nextLabel;
+        private string lastPagerPassageKey;
+        private bool restoringFinishedPager;
 
         public RC04DingYueReefSession Session => session;
         public RectTransform Panel => panel;
@@ -96,7 +98,7 @@ namespace Rpg.Runtime
             // The heading names the scene and turns to whoever speaks.
             pager = RpgDialoguePager.AttachScene(body, heading, null, () =>
             {
-                if (!disposed && !CanvasDestroyed())
+                if (!disposed && !restoringFinishedPager && !CanvasDestroyed())
                     Refresh();
             }, "The fisherwoman", "渔婆");
             // Each spoken line gets its own page, so the nameplate turns
@@ -123,6 +125,11 @@ namespace Rpg.Runtime
             bool portrait = aspect <= 0.60f;
             if (portraitLayout == portrait)
                 return;
+            bool sameRenderedPassage = lastPagerPassageKey != null &&
+                string.Equals(lastPagerPassageKey, CurrentPassageKey(), StringComparison.Ordinal);
+            bool wasFinishedBeforeLayout = sameRenderedPassage &&
+                pager != null &&
+                !pager.IsReading;
             portraitLayout = portrait;
 
             float height = portrait ? 700f : 248f;
@@ -159,7 +166,17 @@ namespace Rpg.Runtime
             nextLabel.rectTransform.offsetMin = portrait ? new Vector2(6f, 1f) : new Vector2(8f, 2f);
             nextLabel.rectTransform.offsetMax = portrait ? new Vector2(-6f, -1f) : new Vector2(-8f, -2f);
             pager.ReserveNextControlFooter = portrait;
-            pager.Sync();
+            if (sameRenderedPassage)
+            {
+                bool preserveFinishedPager = wasFinishedBeforeLayout && !pager.HasMorePages;
+                SyncPagerPreservingFinishedState(preserveFinishedPager);
+                if (preserveFinishedPager)
+                    FocusCurrentControl();
+            }
+            else
+            {
+                pager.Sync();
+            }
         }
 
         private static void SetRect(RectTransform rect, float x, float y, float width, float height)
@@ -174,12 +191,48 @@ namespace Rpg.Runtime
             label.resizeTextMaxSize = size;
         }
 
+        private string CurrentPassageKey() =>
+            $"{session.IsResolved}:{delivered}:{session.TidalWindowLocated}:{session.CompletedListeningRounds}:{lastPickedMimic}:{requesting}";
+
+        private void SyncPagerPreservingFinishedState(bool preserveFinishedPager)
+        {
+            if (pager == null)
+                return;
+            string passageKey = CurrentPassageKey();
+            bool restoreFinishedPager =
+                string.Equals(lastPagerPassageKey, passageKey, StringComparison.Ordinal) &&
+                (preserveFinishedPager || !pager.IsReading);
+            pager.Sync();
+            if (restoreFinishedPager)
+            {
+                restoringFinishedPager = true;
+                try
+                {
+                    pager.FinishAll();
+                }
+                finally
+                {
+                    restoringFinishedPager = false;
+                }
+            }
+            lastPagerPassageKey = passageKey;
+        }
+
         public void Refresh()
         {
-            if (disposed || IsDestroyedExternally()) return;
-            RefreshContent();
-            if (pager != null)
-                pager.Sync();
+            if (disposed || restoringFinishedPager || IsDestroyedExternally()) return;
+            Button focusTarget = RefreshContent();
+            SyncPagerPreservingFinishedState(preserveFinishedPager: false);
+            if (focusTarget != null)
+                KeepFocus(focusTarget);
+        }
+
+        private void FocusCurrentControl()
+        {
+            if (approachButton.gameObject.activeSelf && approachButton.interactable)
+                KeepFocus(approachButton);
+            else if (slowEchoButton.gameObject.activeSelf && slowEchoButton.interactable)
+                KeepFocus(slowEchoButton);
         }
 
         // M9: copy lives in tools/localization/strings/rc04_reef.json and the saved
@@ -187,7 +240,7 @@ namespace Rpg.Runtime
         private static string Copy(string key, bool chinese) =>
             RpgUiLocalization.Get(key, chinese ? RpgUiLocalization.Chinese : RpgUiLocalization.English);
 
-        private void RefreshContent()
+        private Button RefreshContent()
         {
             bool zh = RpgUiLocalization.Language == RpgUiLocalization.Chinese;
             Font font = RpgUiLocalization.ResolveUiTextFont();
@@ -204,12 +257,12 @@ namespace Rpg.Runtime
             if (session.IsResolved)
             {
                 body.text = Copy("rc04.reef_listening.resolved", zh);
-                return;
+                return null;
             }
             if (delivered)
             {
                 body.text = Copy("rc04.reef_listening.delivered", zh);
-                return;
+                return null;
             }
             if (session.TidalWindowLocated)
             {
@@ -217,9 +270,7 @@ namespace Rpg.Runtime
                 approachLabel.text = Copy("rc04.reef_listening.choice.approach", zh);
                 approachButton.gameObject.SetActive(true);
                 approachButton.interactable = !requesting;
-                if (!requesting)
-                    KeepFocus(approachButton);
-                return;
+                return !requesting ? approachButton : null;
             }
 
             int round = session.CompletedListeningRounds + 1;
@@ -246,19 +297,15 @@ namespace Rpg.Runtime
             fastEchoButton.gameObject.SetActive(true);
             slowEchoButton.interactable = true;
             fastEchoButton.interactable = true;
-            KeepFocus(slowEchoButton);
+            return slowEchoButton;
         }
 
         // Read on before choosing: while another page waits, its next
         // control keeps the focus instead of the scene's own choice.
         private void KeepFocus(Button choice)
         {
-            if (pager != null)
-            {
-                pager.Sync();
-                if (pager.IsReading && pager.NextButton.gameObject.activeInHierarchy)
-                    choice = pager.NextButton;
-            }
+            if (pager != null && pager.IsReading && pager.NextButton.gameObject.activeInHierarchy)
+                choice = pager.NextButton;
             RpgInputAdapter.KeepDialogFocus(canvasObject.transform, choice);
         }
 

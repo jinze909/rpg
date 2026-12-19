@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using NUnit.Framework;
 using Rpg.Runtime;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace Rpg.Tests.Editor
 {
@@ -204,6 +205,107 @@ namespace Rpg.Tests.Editor
                 host?.Dispose();
                 RpgUiLocalization.SetLanguage(prevLang);
                 UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
+        public void FinishedTwoDoorsChoiceControlsStayVisibleAcrossLanguageAndAspectChanges()
+        {
+            var root = new GameObject("ST05 host choice persistence");
+            var values = new Dictionary<string, int>();
+            Func<string, int> read = Reader(values);
+            Action<string, int> write = (k, v) => values[k] = v;
+            string prevLang = RpgUiLocalization.Language;
+            ST05TwoDoorsHost host = null;
+            try
+            {
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                host = new ST05TwoDoorsHost(
+                    root.transform, () => true, () => true, () => true,
+                    () => true, () => true, () => true, () => true, read, write);
+                Assert.That(host.TryOpen(), Is.True);
+                var view = host.ActiveView;
+                Assert.That(view.Pager, Is.Not.Null);
+
+                view.Pager.FinishAll();
+                Assert.That(view.Pager.IsReading, Is.False);
+                AssertControlVisible(view.RemoveDoorFrameButton);
+                AssertControlVisible(view.ConvertToBenchesButton);
+                AssertControlVisible(view.ReturnBedButton);
+
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                view.LayoutForViewportAspect(320f / 800f);
+                Assert.That(view.Pager.IsReading, Is.False);
+                AssertControlVisible(view.RemoveDoorFrameButton);
+                AssertControlVisible(view.ConvertToBenchesButton);
+                AssertControlVisible(view.ReturnBedButton);
+
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                view.LayoutForViewportAspect(16f / 9f);
+                Assert.That(view.Pager.IsReading, Is.False);
+                AssertControlVisible(view.RemoveDoorFrameButton);
+                AssertControlVisible(view.ConvertToBenchesButton);
+                AssertControlVisible(view.ReturnBedButton);
+
+                // Advancing phase changes the passage key and resets paging to page 1.
+                view.RemoveDoorFrameButton.onClick.Invoke();
+                Assert.That(host.Session.Phase, Is.EqualTo(ST05TwoDoorsPhase.TestMarketGifts));
+                Assert.That(view.Pager.PageIndex, Is.Zero);
+
+                view.TestMarketGiftsButton.onClick.Invoke();
+                view.ResolveCourtyardButton.onClick.Invoke();
+                view.HearBothPartnersButton.onClick.Invoke();
+                Assert.That(host.Session.Phase, Is.EqualTo(ST05TwoDoorsPhase.AgreeHomeAndKeys));
+                Assert.That(view.Pager.PageIndex, Is.Zero);
+                view.Pager.FinishAll();
+
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                view.LayoutForViewportAspect(320f / 800f);
+                Assert.That(view.Pager.IsReading, Is.False);
+                AssertControlVisible(view.KeepTwoDoorsButton);
+                AssertControlVisible(view.TrialSharedHomeButton);
+
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                view.LayoutForViewportAspect(16f / 9f);
+                Assert.That(view.Pager.IsReading, Is.False);
+                AssertControlVisible(view.KeepTwoDoorsButton);
+                AssertControlVisible(view.TrialSharedHomeButton);
+
+                view.KeepTwoDoorsButton.onClick.Invoke();
+                Assert.That(host.Session.Phase, Is.EqualTo(ST05TwoDoorsPhase.AwaitChengOwnJobDecision));
+                Assert.That(view.Pager.PageIndex, Is.Zero);
+                view.Pager.FinishAll();
+
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                view.LayoutForViewportAspect(320f / 800f);
+                Assert.That(view.Pager.IsReading, Is.False);
+                AssertControlVisible(view.ChengStayLocalButton);
+                AssertControlVisible(view.ChengOutsideSurveyButton);
+
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                view.LayoutForViewportAspect(16f / 9f);
+                Assert.That(view.Pager.IsReading, Is.False);
+                AssertControlVisible(view.ChengStayLocalButton);
+                AssertControlVisible(view.ChengOutsideSurveyButton);
+            }
+            finally
+            {
+                host?.Dispose();
+                RpgUiLocalization.SetLanguage(prevLang);
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        private static void AssertControlVisible(Button button)
+        {
+            Assert.That(button.gameObject.activeSelf, Is.True);
+            Assert.That(button.IsInteractable(), Is.True);
+            var group = button.GetComponent<CanvasGroup>();
+            if (group != null)
+            {
+                Assert.That(group.alpha, Is.EqualTo(1f));
+                Assert.That(group.interactable, Is.True);
+                Assert.That(group.blocksRaycasts, Is.True);
             }
         }
     }

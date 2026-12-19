@@ -23,9 +23,8 @@ namespace Rpg.Runtime
         private const float NarrowPortraitViewportHeightShare = 0.90f;
         private const float ShortPortraitHeightThreshold = 1850f;
 
-        // This panel presents Chinese text regardless of the story UI language
-        // (see ResolveUiFont): read the zh-Hans table whatever the language.
-        private static string Copy(string key) => RpgUiLocalization.Get(key, RpgUiLocalization.Chinese);
+        // Authored digest records (district, weather, faction, body) stay Chinese;
+        // the heading and action buttons follow the active UI language.
 
         private readonly RpgMapSceneBootstrapper _bootstrapper;
         private readonly RpgMapFieldSupplyUseService _supplyUseService;
@@ -45,6 +44,7 @@ namespace Rpg.Runtime
         private readonly Text _closeLabel;
         private readonly Font _font;
         private RpgMapExpeditionDigest _lastDigest;
+        private string _lastDigestBodyEn = string.Empty;
         private float _lastElapsedSeconds;
         private int _refreshCount;
         private GameObject _focusBeforeOpen;
@@ -153,7 +153,7 @@ namespace Rpg.Runtime
                 modal.transform,
                 "RefreshDigestButton",
                 new Vector2(0.04f, 0.025f), new Vector2(0.48f, 0.125f),
-                Copy("map.expedition.digest.refresh_button"),
+                RpgUiLocalization.Get("map.expedition.digest.refresh_button"),
                 _font,
                 () =>
                 {
@@ -170,7 +170,7 @@ namespace Rpg.Runtime
                 modal.transform,
                 "CloseDigestButton",
                 new Vector2(0.52f, 0.025f), new Vector2(0.96f, 0.125f),
-                Copy("map.expedition.digest.close_button"),
+                RpgUiLocalization.Get("map.expedition.digest.close_button"),
                 _font,
                 () =>
                 {
@@ -189,6 +189,7 @@ namespace Rpg.Runtime
             _visible = false;
             _rootObject.SetActive(false);
             Refresh(0f);
+            RpgUiLocalization.Changed += RefreshLocalizedChrome;
         }
 
         public void LayoutForViewportAspect(float aspect)
@@ -230,22 +231,22 @@ namespace Rpg.Runtime
                 bool shortPortrait = modalHeight < ShortPortraitHeightThreshold;
                 _modalRect.sizeDelta = new Vector2(NarrowPortraitModalWidth, modalHeight);
                 SetAnchors(_headerText.rectTransform, new Vector2(0.04f, 0.935f), new Vector2(0.96f, 0.980f));
-                _headerText.fontSize = shortPortrait ? 34 : 40;
+                SetTextFontSize(_headerText, shortPortrait ? 28 : 32);
 
                 SetAnchors(_statusRibbonText.rectTransform, new Vector2(0.04f, 0.848f), new Vector2(0.96f, 0.930f));
-                _statusRibbonText.fontSize = shortPortrait ? 28 : 32;
+                SetTextFontSize(_statusRibbonText, shortPortrait ? 28 : 32);
 
                 SetAnchors(_riskRect, new Vector2(0.04f, 0.752f), new Vector2(0.96f, 0.840f));
-                _riskBannerText.fontSize = shortPortrait ? 28 : 32;
+                UpdateRiskBannerFit();
 
                 SetAnchors(_bodyRect, new Vector2(0.04f, 0.168f), new Vector2(0.96f, 0.742f));
-                _digestBodyText.fontSize = shortPortrait ? 26 : 32;
+                UpdateDigestBodyFit();
 
                 SetAnchors((RectTransform)_refreshButton.transform, new Vector2(0.04f, 0.092f), new Vector2(0.96f, 0.158f));
-                _refreshLabel.fontSize = shortPortrait ? 32 : 38;
+                SetTextFontSize(_refreshLabel, shortPortrait ? 32 : 38);
 
                 SetAnchors((RectTransform)_closeButton.transform, new Vector2(0.04f, 0.018f), new Vector2(0.96f, 0.084f));
-                _closeLabel.fontSize = shortPortrait ? 32 : 38;
+                SetTextFontSize(_closeLabel, shortPortrait ? 32 : 38);
 
                 ConfigureActionNavigation(true);
                 return;
@@ -253,22 +254,22 @@ namespace Rpg.Runtime
 
             _modalRect.sizeDelta = new Vector2(900f, 510f);
             SetAnchors(_headerText.rectTransform, new Vector2(0.04f, 0.90f), new Vector2(0.96f, 0.97f));
-            _headerText.fontSize = 20;
+            SetTextFontSize(_headerText, 20);
 
             SetAnchors(_statusRibbonText.rectTransform, new Vector2(0.04f, 0.82f), new Vector2(0.96f, 0.89f));
-            _statusRibbonText.fontSize = 16;
+            SetTextFontSize(_statusRibbonText, 16);
 
             SetAnchors(_riskRect, new Vector2(0.04f, 0.72f), new Vector2(0.96f, 0.81f));
-            _riskBannerText.fontSize = 16;
+            UpdateRiskBannerFit();
 
             SetAnchors(_bodyRect, new Vector2(0.04f, 0.145f), new Vector2(0.96f, 0.71f));
-            _digestBodyText.fontSize = 16;
+            UpdateDigestBodyFit();
 
             SetAnchors((RectTransform)_refreshButton.transform, new Vector2(0.04f, 0.025f), new Vector2(0.48f, 0.125f));
-            _refreshLabel.fontSize = 16;
+            SetTextFontSize(_refreshLabel, 16);
 
             SetAnchors((RectTransform)_closeButton.transform, new Vector2(0.52f, 0.025f), new Vector2(0.96f, 0.125f));
-            _closeLabel.fontSize = 16;
+            SetTextFontSize(_closeLabel, 16);
 
             ConfigureActionNavigation(false);
         }
@@ -311,6 +312,11 @@ namespace Rpg.Runtime
                 _focusBeforeOpen = events != null ? events.currentSelectedGameObject : null;
             _visible = true;
             _rootObject.SetActive(true);
+            if (opening)
+            {
+                RpgUiTheme.ApplyButtonRestingTint(_refreshButton);
+                RpgUiTheme.ApplyButtonRestingTint(_closeButton);
+            }
             Refresh(elapsedSeconds);
             if (opening && events != null && !events.alreadySelecting && CanClick(_refreshButton))
                 events.SetSelectedGameObject(_refreshButton.gameObject);
@@ -341,23 +347,14 @@ namespace Rpg.Runtime
             _lastDigest = RpgMapCampfireJournalDigestService.BuildDigest(
                 _bootstrapper,
                 elapsedSeconds,
-                _supplyUseService);
+                _supplyUseService,
+                out _lastDigestBodyEn);
             _refreshCount++;
 
-            _headerText.text = string.Format(Copy("map.expedition.digest.header"),
-                _lastDigest.MapDisplayNameZh, _lastDigest.DistrictDisplayNameZh);
-            _statusRibbonText.text = string.Format(Copy("map.expedition.digest.status_ribbon"),
-                _lastDigest.DayCount, _lastDigest.FormattedClock, _lastDigest.WeatherDisplayNameZh,
-                _lastDigest.FactionNameZh, _lastDigest.ReputationRankZh, _lastDigest.SaltSilverBalance,
-                _lastDigest.TotalOwnedSupplyItemsDisplayZh);
-
+            RefreshLocalizedHeading();
             _riskBannerImage.color = ResolveRiskColor(_lastDigest.TravelRiskLevel);
-            _riskBannerText.text = ResolveRiskLabelZh(_lastDigest.TravelRiskLevel) +
-                                   string.Format(Copy("map.expedition.digest.risk_banner"),
-                                       _lastDigest.ActiveMapCompletionPercent, _lastDigest.GlobalWorldCompletionPercent,
-                                       _lastDigest.ClaimableMilestoneCount, _lastDigest.HazardousRegionCount);
-
-            _digestBodyText.text = _lastDigest.FormattedDigestZh;
+            RefreshLocalizedBanners();
+            RefreshLocalizedDigestBody();
         }
 
         public bool TryClickRefresh(float elapsedSeconds = 0f)
@@ -383,11 +380,128 @@ namespace Rpg.Runtime
             return true;
         }
 
+        private void RefreshLocalizedHeading()
+        {
+            _headerText.text = string.Format(RpgUiLocalization.Get("map.expedition.digest.header"),
+                _lastDigest.MapDisplayNameZh, _lastDigest.DistrictDisplayNameZh);
+        }
+
+        private void RefreshLocalizedBanners()
+        {
+            if (_statusRibbonText != null)
+            {
+                _statusRibbonText.text = string.Format(
+                    RpgUiLocalization.Get("map.expedition.digest.status_ribbon"),
+                    _lastDigest.DayCount, _lastDigest.FormattedClock, _lastDigest.WeatherDisplayNameZh,
+                    _lastDigest.FactionNameZh, _lastDigest.ReputationRankZh, _lastDigest.SaltSilverBalance,
+                    _lastDigest.TotalOwnedSupplyItemsDisplayZh);
+            }
+
+            if (_riskBannerText != null)
+            {
+                _riskBannerText.text = ResolveRiskLabel(_lastDigest.TravelRiskLevel) +
+                    string.Format(
+                        RpgUiLocalization.Get("map.expedition.digest.risk_banner"),
+                        _lastDigest.ActiveMapCompletionPercent, _lastDigest.GlobalWorldCompletionPercent,
+                        _lastDigest.ClaimableMilestoneCount, _lastDigest.HazardousRegionCount);
+                UpdateRiskBannerFit();
+            }
+        }
+
+        private void UpdateRiskBannerFit()
+        {
+            if (_riskBannerText == null)
+            {
+                return;
+            }
+
+            bool isEnglish = RpgUiLocalization.Language == RpgUiLocalization.English;
+            if (_portraitLayout)
+            {
+                bool shortPortrait = _lastModalHeight < ShortPortraitHeightThreshold;
+                SetTextFontSize(_riskBannerText, shortPortrait
+                    ? (isEnglish ? 24 : 28)
+                    : (isEnglish ? 28 : 32));
+            }
+            else
+            {
+                SetTextFontSize(_riskBannerText, isEnglish ? 13 : 16);
+            }
+        }
+
+        private void RefreshLocalizedDigestBody()
+        {
+            if (_digestBodyText == null)
+            {
+                return;
+            }
+
+            bool isEnglish = RpgUiLocalization.Language == RpgUiLocalization.English;
+            _digestBodyText.text = isEnglish && !string.IsNullOrEmpty(_lastDigestBodyEn)
+                ? _lastDigestBodyEn
+                : _lastDigest.FormattedDigestZh;
+            UpdateDigestBodyFit();
+        }
+
+        private void UpdateDigestBodyFit()
+        {
+            if (_digestBodyText == null)
+            {
+                return;
+            }
+
+            bool isEnglish = RpgUiLocalization.Language == RpgUiLocalization.English;
+            if (_portraitLayout)
+            {
+                bool shortPortrait = _lastModalHeight < ShortPortraitHeightThreshold;
+                SetTextFontSize(_digestBodyText, shortPortrait
+                    ? (isEnglish ? 22 : 26)
+                    : (isEnglish ? 26 : 32));
+            }
+            else
+            {
+                SetTextFontSize(_digestBodyText, isEnglish ? 13 : 16);
+            }
+        }
+
+        private void RefreshLocalizedChrome()
+        {
+            if (IsDisposed)
+            {
+                return;
+            }
+
+            RefreshLocalizedHeading();
+            RefreshLocalizedBanners();
+            RefreshLocalizedDigestBody();
+
+            if (_refreshLabel != null)
+            {
+                _refreshLabel.text = RpgUiLocalization.Get("map.expedition.digest.refresh_button");
+            }
+
+            if (_closeLabel != null)
+            {
+                _closeLabel.text = RpgUiLocalization.Get("map.expedition.digest.close_button");
+            }
+        }
+
         public void Dispose()
         {
             if (_disposed)
             {
                 return;
+            }
+
+            RpgUiLocalization.Changed -= RefreshLocalizedChrome;
+            if (_refreshButton != null)
+            {
+                _refreshButton.onClick.RemoveAllListeners();
+            }
+
+            if (_closeButton != null)
+            {
+                _closeButton.onClick.RemoveAllListeners();
             }
 
             RestoreOutsideFocus();
@@ -434,16 +548,16 @@ namespace Rpg.Runtime
             }
         }
 
-        private static string ResolveRiskLabelZh(RpgMapTravelRiskLevel level)
+        private static string ResolveRiskLabel(RpgMapTravelRiskLevel level)
         {
             switch (level)
             {
                 case RpgMapTravelRiskLevel.Hazardous:
-                    return Copy("map.expedition.digest.risk.hazardous");
+                    return RpgUiLocalization.Get("map.expedition.digest.risk.hazardous");
                 case RpgMapTravelRiskLevel.Caution:
-                    return Copy("map.expedition.digest.risk.caution");
+                    return RpgUiLocalization.Get("map.expedition.digest.risk.caution");
                 default:
-                    return Copy("map.expedition.digest.risk.safe");
+                    return RpgUiLocalization.Get("map.expedition.digest.risk.safe");
             }
         }
 
@@ -469,6 +583,17 @@ namespace Rpg.Runtime
             return go;
         }
 
+        private static void SetTextFontSize(Text label, int fontSize)
+        {
+            if (label == null)
+            {
+                return;
+            }
+
+            label.fontSize = fontSize;
+            label.resizeTextMaxSize = fontSize;
+        }
+
         private static Text CreateText(
             Transform parent,
             string name,
@@ -479,20 +604,22 @@ namespace Rpg.Runtime
             TextAnchor alignment,
             Color color)
         {
-            var go = new GameObject(name, typeof(RectTransform), typeof(Text));
-            go.transform.SetParent(parent, false);
-            var rect = go.GetComponent<RectTransform>();
+            Text text = RpgUiTheme.CreateLabel(parent, fontSize, Vector2.zero, Vector2.zero, color);
+            text.gameObject.name = name;
+            RectTransform rect = text.rectTransform;
             rect.anchorMin = anchorMin;
             rect.anchorMax = anchorMax;
             rect.offsetMin = Vector2.zero;
             rect.offsetMax = Vector2.zero;
+            if (font != null)
+            {
+                text.font = font;
+            }
 
-            var text = go.GetComponent<Text>();
-            text.font = font;
-            text.fontSize = fontSize;
+            text.resizeTextForBestFit = false;
             text.alignment = alignment;
-            text.color = color;
-            text.raycastTarget = false;
+            text.horizontalOverflow = HorizontalWrapMode.Wrap;
+            text.verticalOverflow = VerticalWrapMode.Truncate;
             return text;
         }
 
@@ -513,9 +640,11 @@ namespace Rpg.Runtime
             rect.anchorMax = anchorMax;
             rect.offsetMin = Vector2.zero;
             rect.offsetMax = Vector2.zero;
-            go.GetComponent<Image>().color = Color.white;
+            var image = go.GetComponent<Image>();
+            image.color = Color.white;
 
             var btn = go.GetComponent<Button>();
+            btn.targetGraphic = image;
             btn.interactable = true;
             // Warm, dark focus keeps the white label readable and makes the
             // keyboard/handheld selection distinct from inactive slate buttons.
@@ -526,6 +655,7 @@ namespace Rpg.Runtime
             colors.selectedColor = new Color(0.45f, 0.35f, 0.19f, 1f);
             colors.disabledColor = new Color(0.14f, 0.17f, 0.21f, 0.95f);
             btn.colors = colors;
+            RpgUiTheme.ApplyButtonRestingTint(btn);
             if (onClick != null)
             {
                 btn.onClick.AddListener(() => onClick());
@@ -546,7 +676,7 @@ namespace Rpg.Runtime
             // This panel presents Chinese text regardless of the story UI language.
             // Use the same pinned OFL font as EchoWell localization rather than
             // the Latin-only builtin font (blank CJK glyphs in CI GameView).
-            Font font = Resources.Load<Font>(RpgUiLocalization.CjkFontPath);
+            Font font = RpgUiLocalization.UiFont;
             if (font == null || !font.HasCharacter('远') ||
                 !font.HasCharacter('险') || !font.HasCharacter('境'))
             {

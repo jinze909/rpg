@@ -11,6 +11,21 @@ namespace Rpg.Tests.Editor
 {
     public sealed class RpgMapWorldAtlasHudPanelTests
     {
+        private string _previousLanguage;
+
+        [SetUp]
+        public void PinChineseLocale()
+        {
+            _previousLanguage = RpgUiLocalization.Language;
+            RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+        }
+
+        [TearDown]
+        public void RestoreLocale()
+        {
+            RpgUiLocalization.SetLanguage(_previousLanguage);
+        }
+
         [Test]
         public void WorldAtlasHudPanel_AllFourRegions_ReadableRowsFitAndDoNotMutateWorld()
         {
@@ -358,14 +373,62 @@ namespace Rpg.Tests.Editor
                 atlas.LayoutForViewportAspect(aspect);
                 Assert.IsTrue(close.gameObject.activeInHierarchy);
                 var closeLabel = close.GetComponentInChildren<Text>();
+                var rest = canvas.transform.Find("AtlasModalBox/CampRestButton").GetComponent<Button>();
+                var restLabel = rest.GetComponentInChildren<Text>();
+                Transform regionRows = canvas.transform.Find("AtlasModalBox/RegionRows");
+                Transform FindActiveRegionRow(string rowName)
+                {
+                    Transform match = null;
+                    int activeCount = 0;
+                    for (int i = 0; i < regionRows.childCount; i++)
+                    {
+                        Transform child = regionRows.GetChild(i);
+                        if (child.gameObject.activeSelf && child.name == rowName)
+                        {
+                            match = child;
+                            activeCount++;
+                        }
+                    }
+                    Assert.AreEqual(1, activeCount, "Expected one active row named " + rowName);
+                    return match;
+                }
+                Transform displayedRow = FindActiveRegionRow("RegionRow_EchoWell");
+                Text hereTravelLabel = displayedRow.Find("TravelButton/Text").GetComponent<Text>();
+                Text directTravelLabel = FindActiveRegionRow("RegionRow_RedSaltHarbor").Find("TravelButton/Text").GetComponent<Text>();
+                Text noDirectTravelLabel = FindActiveRegionRow("RegionRow_MineCamp").Find("TravelButton/Text").GetComponent<Text>();
+                events.SetSelectedGameObject(close.gameObject);
+                string beforeSave = atlas.LastCampSaveJson;
                 Assert.AreEqual("返回\n[Esc / B]", closeLabel.text);
+                Assert.AreEqual("营地休整并存档", restLabel.text);
+                Assert.AreEqual("当前所在", hereTravelLabel.text);
+                Assert.AreEqual("启程（120分）", directTravelLabel.text);
+                Assert.AreEqual("未直连", noDirectTravelLabel.text);
+
                 RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
-                atlas.Refresh();
-                Assert.AreEqual("BACK\n[Esc / B]", closeLabel.text);
+                Assert.AreEqual("BACK\n[Esc / B]", closeLabel.text, "An open atlas must relabel without refresh.");
+                Assert.AreEqual("Rest at camp and save", restLabel.text);
+                Assert.AreEqual("You are here", hereTravelLabel.text);
+                Assert.AreEqual("Set out (120 min)", directTravelLabel.text);
+                Assert.AreEqual("No direct route", noDirectTravelLabel.text);
+                Assert.AreSame(displayedRow, FindActiveRegionRow("RegionRow_EchoWell"));
+                Assert.AreSame(close.gameObject, events.currentSelectedGameObject);
+                Assert.AreEqual(beforeSave, atlas.LastCampSaveJson);
+                Assert.AreEqual(position, facade.Session.Host.PlayerPosition);
                 CaptureAtlasComposition(controller, camera, "map-atlas-composed-320x800-open-en");
+                atlas.LayoutForViewportAspect(320f / 568f);
+                CaptureAtlasFrame(canvas, "map-atlas-live-actions-320x568-en", 320, 568, verifyPortrait: true);
+
                 RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
-                atlas.Refresh();
                 Assert.AreEqual("返回\n[Esc / B]", closeLabel.text);
+                Assert.AreEqual("营地休整并存档", restLabel.text);
+                Assert.AreEqual("当前所在", hereTravelLabel.text);
+                Assert.AreEqual("启程（120分）", directTravelLabel.text);
+                Assert.AreEqual("未直连", noDirectTravelLabel.text);
+                Assert.AreSame(close.gameObject, events.currentSelectedGameObject);
+                CaptureAtlasFrame(canvas, "map-atlas-live-actions-320x568-zh", 320, 568, verifyPortrait: true);
+                Assert.AreSame(displayedRow, FindActiveRegionRow("RegionRow_EchoWell"));
+                Assert.AreSame(close.gameObject, events.currentSelectedGameObject);
+                atlas.LayoutForViewportAspect(aspect);
 
                 var opened = CaptureAtlasComposition(controller, camera, "map-atlas-composed-320x800-open",
                     projectedCanvas =>
@@ -573,6 +636,13 @@ namespace Rpg.Tests.Editor
             Assert.Less(rest.xMax, close.xMin);
             Assert.Less(close.yMax, header.yMin);
             Assert.Greater(close.yMin, status.yMax);
+            foreach (Text label in new[] {
+                modal.Find("CampRestButton/Text").GetComponent<Text>(),
+                closeButton.Find("Text").GetComponent<Text>() })
+            {
+                Assert.LessOrEqual(label.preferredHeight, label.rectTransform.rect.height + 1f, label.text);
+                Assert.LessOrEqual(label.preferredWidth, label.rectTransform.rect.width + 1f, label.text);
+            }
 
             var rows = modal.Find("RegionRows");
             float previousBottom = 1f;
@@ -951,6 +1021,29 @@ namespace Rpg.Tests.Editor
                     Assert.IsFalse(panel.TryClickCampRest());
                     Assert.IsFalse(root.transform.Find(travelPath).GetComponent<UnityEngine.UI.Button>().interactable);
                     Assert.IsFalse(rest.interactable);
+                    string language = RpgUiLocalization.Language;
+                    try
+                    {
+                        var battleTravelButton = root.transform.Find(travelPath).GetComponent<UnityEngine.UI.Button>();
+                        RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                        Assert.AreEqual("In battle", rest.GetComponentInChildren<Text>().text);
+                        Assert.AreEqual("In battle", battleTravelButton.GetComponentInChildren<Text>().text);
+                        Assert.IsFalse(rest.interactable);
+                        Assert.IsFalse(battleTravelButton.interactable);
+                        RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                        Assert.AreEqual("战斗中", rest.GetComponentInChildren<Text>().text);
+                        Assert.AreEqual("战斗中", battleTravelButton.GetComponentInChildren<Text>().text);
+                        RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                        Assert.IsFalse(panel.TryClickCampRest());
+                        Assert.AreEqual("In battle", rest.GetComponentInChildren<Text>().text);
+                        Assert.AreEqual("In battle",
+                            root.transform.Find(travelPath).GetComponent<UnityEngine.UI.Button>()
+                                .GetComponentInChildren<Text>().text);
+                    }
+                    finally
+                    {
+                        RpgUiLocalization.SetLanguage(language);
+                    }
                     Assert.IsTrue(panel.StatusBannerText.Contains("遭遇战进行中"));
                     Assert.AreEqual(RpgWorldMapId.EchoWell, facade.CurrentMapId);
                     Assert.AreEqual(pos, host.PlayerPosition);

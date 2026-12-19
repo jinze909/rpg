@@ -73,6 +73,12 @@ namespace Rpg.Runtime
 
         private static BattleClashVfxDirector instance;
 
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStaticState()
+        {
+            instance = null;
+        }
+
         private GameObject canvasObject;
         private RectTransform fxRoot;
         private readonly List<ClashEffect> effects = new List<ClashEffect>();
@@ -202,7 +208,7 @@ namespace Rpg.Runtime
         {
             if (instance != null && instance != this)
             {
-                Destroy(gameObject);
+                RpgPresentationMath.DestroySafe(gameObject);
                 return;
             }
             instance = this;

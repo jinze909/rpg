@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using NUnit.Framework;
 using Rpg.Runtime;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace Rpg.Tests.Editor
 {
@@ -338,6 +339,109 @@ namespace Rpg.Tests.Editor
                 host?.Dispose();
                 RpgUiLocalization.SetLanguage(prevLang);
                 UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
+        public void FinishedThirdSquadChoiceControlsStayVisibleAcrossLanguageAndAspectChanges()
+        {
+            var root = new GameObject("RC05 choice persistence");
+            var values = new Dictionary<string, int>();
+            SeedM08RosterCasesAvailable(values);
+            Func<string, int> read = Reader(values);
+            Action<string, int> write = (k, v) => values[k] = v;
+            string prevLang = RpgUiLocalization.Language;
+            RC05ThirdSquadHost host = null;
+            try
+            {
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                host = new RC05ThirdSquadHost(
+                    root.transform, () => true, () => false, () => true,
+                    () => true, () => true, () => false, read, write);
+                Assert.That(host.TryOpen(), Is.True);
+                var view = host.ActiveView;
+                Assert.That(view.Pager, Is.Not.Null);
+
+                // Stage 1: MountainPassTracking.
+                view.Pager.FinishAll();
+                AssertControlVisible(view.ObserveRollCallButton);
+
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                view.LayoutForViewportAspect(320f / 800f);
+                Assert.That(view.Pager.IsReading, Is.False);
+                AssertControlVisible(view.ObserveRollCallButton);
+
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                view.LayoutForViewportAspect(16f / 9f);
+                Assert.That(view.Pager.IsReading, Is.False);
+                AssertControlVisible(view.ObserveRollCallButton);
+
+                // Advance to SaltGrainBoatTrial -> MillMeeting -> Standoff -> ThreePartyDecision.
+                view.ObserveRollCallButton.onClick.Invoke();
+                Assert.That(view.Pager.PageIndex, Is.Zero);
+                view.Pager.FinishAll();
+                view.DeliverSaltGrainButton.onClick.Invoke();
+                Assert.That(view.Session.Stage, Is.EqualTo(RC05Stage.MillMeeting));
+                Assert.That(view.Pager.PageIndex, Is.Zero);
+
+                view.Pager.FinishAll();
+                AssertControlVisible(view.ProceedTalksButton);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                view.LayoutForViewportAspect(320f / 800f);
+                Assert.That(view.Pager.IsReading, Is.False);
+                AssertControlVisible(view.ProceedTalksButton);
+
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                view.LayoutForViewportAspect(16f / 9f);
+                Assert.That(view.Pager.IsReading, Is.False);
+                AssertControlVisible(view.ProceedTalksButton);
+
+                view.ProceedTalksButton.onClick.Invoke();
+                Assert.That(view.AtStandoff, Is.True);
+                Assert.That(view.Pager.PageIndex, Is.Zero);
+                view.Pager.FinishAll();
+                view.ProceedTalksButton.onClick.Invoke();
+                Assert.That(view.Session.Stage, Is.EqualTo(RC05Stage.ThreePartyDecision));
+                Assert.That(view.Pager.PageIndex, Is.Zero);
+
+                // Stage 4: ThreePartyDecision choices persist across locale & aspect changes.
+                view.Pager.FinishAll();
+                AssertControlVisible(view.CivilianPardonButton);
+                AssertControlVisible(view.EnlistLuJunButton);
+                AssertControlVisible(view.ContinueSmugglingButton);
+
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                view.LayoutForViewportAspect(320f / 800f);
+                Assert.That(view.Pager.IsReading, Is.False);
+                AssertControlVisible(view.CivilianPardonButton);
+                AssertControlVisible(view.EnlistLuJunButton);
+                AssertControlVisible(view.ContinueSmugglingButton);
+
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                view.LayoutForViewportAspect(16f / 9f);
+                Assert.That(view.Pager.IsReading, Is.False);
+                AssertControlVisible(view.CivilianPardonButton);
+                AssertControlVisible(view.EnlistLuJunButton);
+                AssertControlVisible(view.ContinueSmugglingButton);
+            }
+            finally
+            {
+                host?.Dispose();
+                RpgUiLocalization.SetLanguage(prevLang);
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        private static void AssertControlVisible(Button button)
+        {
+            Assert.That(button.gameObject.activeSelf, Is.True);
+            Assert.That(button.IsInteractable(), Is.True);
+            var group = button.GetComponent<CanvasGroup>();
+            if (group != null)
+            {
+                Assert.That(group.alpha, Is.EqualTo(1f));
+                Assert.That(group.interactable, Is.True);
+                Assert.That(group.blocksRaycasts, Is.True);
             }
         }
     }

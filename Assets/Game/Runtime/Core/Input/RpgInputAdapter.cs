@@ -159,7 +159,8 @@ namespace Rpg.Runtime
             // A text field owns its keystrokes until editing ends. Keep
             // sampling latches above, but don't convert typed keys to a
             // modal switch, movement, or even a quick save.
-            GameObject selection = EventSystem.current?.currentSelectedGameObject;
+            EventSystem eventSystem = EventSystem.current;
+            GameObject selection = eventSystem != null ? eventSystem.currentSelectedGameObject : null;
             if (selection != null && selection.TryGetComponent<InputField>(out var field) &&
                 field.isActiveAndEnabled && field.IsInteractable() && field.isFocused)
                 return frame;

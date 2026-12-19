@@ -607,6 +607,9 @@ namespace Rpg.Runtime
             if (runner != null)
                 runner.Changed -= Refresh;
             RpgUiLocalization.Changed -= Refresh;
+            for (int i = 0; i < commands.Length; i++)
+                if (commands[i] != null)
+                    commands[i].onClick.RemoveAllListeners();
             RpgUiTheme.SafeDestroyCanvas(canvasObject);
         }
     }

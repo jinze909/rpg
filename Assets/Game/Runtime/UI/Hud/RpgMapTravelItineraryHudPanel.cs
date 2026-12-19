@@ -19,9 +19,6 @@ namespace Rpg.Runtime
     {
         private const float NarrowPortraitAspectThreshold = 0.60f;
         private static readonly Vector2 LegacyModalSize = new Vector2(940f, 560f);
-        // This panel is Chinese-only: its copy reads the zh-Hans Rpg UI table
-        // whatever the current UI language, exactly as the inline copy did.
-        private static string Zh(string key) => RpgUiLocalization.Get(key, RpgUiLocalization.Chinese);
         private const float NarrowPortraitReferenceWidth = 1280f;
         private const float NarrowPortraitModalWidth = 1220f;
         private const float NarrowPortraitMaxModalHeight = 2800f;
@@ -47,10 +44,28 @@ namespace Rpg.Runtime
         private readonly Button _closeButton;
         private readonly Font _font;
         private readonly List<GameObject> _spawnedRows = new List<GameObject>();
+        private readonly List<LegRowBinding> _legRowBindings = new List<LegRowBinding>();
+
+        private readonly struct LegRowBinding
+        {
+            public readonly Text Label;
+            public readonly int LegNumber;
+            public readonly RpgMapItineraryLeg Leg;
+
+            public LegRowBinding(Text label, int legNumber, RpgMapItineraryLeg leg)
+            {
+                Label = label;
+                LegNumber = legNumber;
+                Leg = leg;
+            }
+        }
         private RpgWorldMapId _selectedDestination;
         private RpgMapTravelItinerary _lastItinerary;
         private RpgMapProvisioningPlan _lastProvisioningPlan;
         private RpgMapProvisioningReceipt _lastProvisioningReceipt;
+        private string _displayedOriginNameZh = string.Empty;
+        private bool _hasDisplayedItinerary;
+        private string _feedbackKey;
         private float _lastElapsedSeconds;
         private GameObject _focusBeforeOpen;
         private bool _visible;
@@ -136,7 +151,7 @@ namespace Rpg.Runtime
                 new Vector2(0.04f, 0.61f), new Vector2(0.96f, 0.68f),
                 _font, 16, TextAnchor.MiddleLeft,
                 new Color(0.84f, 0.92f, 0.96f, 1f));
-            _feedbackText.text = Zh("map.itinerary.panel.intro");
+            SetLocalizedFeedback("map.itinerary.panel.intro");
 
             var rowsGo = new GameObject("ItineraryLegRows", typeof(RectTransform));
             rowsGo.transform.SetParent(modal.transform, false);
@@ -151,20 +166,20 @@ namespace Rpg.Runtime
             _autoProvisionButton = CreateActionButton(
                 modal.transform, "AutoProvisionItineraryButton",
                 new Vector2(0.04f, 0.05f), new Vector2(0.38f, 0.13f),
-                Zh("map.itinerary.panel.button.provision"), _font,
+                RpgUiLocalization.Get("map.itinerary.panel.button.provision"), _font,
                 HandleAutoProvisionClicked);
             _autoProvisionButtonLabel = _autoProvisionButton.GetComponentInChildren<Text>();
 
             _departFirstLegButton = CreateActionButton(
                 modal.transform, "DepartFirstLegButton",
                 new Vector2(0.40f, 0.05f), new Vector2(0.72f, 0.13f),
-                Zh("map.itinerary.panel.button.depart"), _font,
+                RpgUiLocalization.Get("map.itinerary.panel.button.depart"), _font,
                 HandleDepartFirstLegClicked);
 
             _closeButton = CreateActionButton(
                 modal.transform, "CloseItineraryButton",
                 new Vector2(0.74f, 0.05f), new Vector2(0.96f, 0.13f),
-                Zh("map.itinerary.panel.button.close"), _font,
+                RpgUiLocalization.Get("map.itinerary.panel.button.close"), _font,
                 () =>
                 {
                     if (!CanClick(_closeButton))
@@ -179,7 +194,229 @@ namespace Rpg.Runtime
             _visible = false;
             _rootObject.SetActive(false);
             Refresh(0f);
+            RpgUiLocalization.Changed += RefreshTravelActionCopy;
         }
+
+        private void RefreshTravelActionCopy()
+        {
+            if (IsDisposed || _bootstrapper.IsDisposed)
+                return;
+
+            // Keep the route, stale-quote guards, enabled states and controller focus intact.
+            _departFirstLegButton.GetComponentInChildren<Text>(true).text =
+                RpgUiLocalization.Get("map.itinerary.panel.button.depart");
+            _closeButton.GetComponentInChildren<Text>(true).text =
+                RpgUiLocalization.Get("map.itinerary.panel.button.close");
+            RefreshAutoProvisionButtonCopy();
+            RefreshHeaderCopy();
+            RefreshSummaryBannerCopy();
+            RefreshFeedbackCopy();
+            RefreshLegRowCopy();
+        }
+
+        private void RefreshLegRowCopy()
+        {
+            for (int i = 0; i < _legRowBindings.Count; i++)
+            {
+                LegRowBinding binding = _legRowBindings[i];
+                if (binding.Label != null)
+                {
+                    binding.Label.text = FormatLegRowCopy(binding.LegNumber, binding.Leg);
+                }
+            }
+        }
+
+        private static string FormatLegRowCopy(int legNumber, RpgMapItineraryLeg leg) =>
+            string.Format(RpgUiLocalization.Get("map.itinerary.panel.leg"),
+                legNumber,
+                leg.Route.RouteNameZh,
+                leg.Route.TravelMinutesInGame,
+                LocalizedRiskLabel(leg.DestinationRiskLevel)) + "\n" +
+            leg.Route.FlavorNoteZh;
+
+        private void SetLocalizedFeedback(string key)
+        {
+            _feedbackKey = key;
+            RefreshFeedbackCopy();
+        }
+
+        private void SetRawFeedback(string text)
+        {
+            _feedbackKey = null;
+            if (_feedbackText != null)
+            {
+                _feedbackText.text = text ?? string.Empty;
+            }
+        }
+
+        private void RefreshFeedbackCopy()
+        {
+            if (_feedbackText == null || string.IsNullOrEmpty(_feedbackKey))
+            {
+                return;
+            }
+
+            _feedbackText.text = RpgUiLocalization.Get(_feedbackKey);
+        }
+
+        private void RefreshAutoProvisionButtonCopy()
+        {
+            UpdateAutoProvisionButtonFit();
+            if (_autoProvisionButtonLabel == null)
+            {
+                return;
+            }
+
+            if (_autoProvisionButton.interactable)
+            {
+                // Use the quote already displayed, not a newly computed price.
+                _autoProvisionButtonLabel.text = CurrentProvisioningCostCaption();
+            }
+            else if (_hasDisplayedItinerary)
+            {
+                _autoProvisionButtonLabel.text =
+                    RpgMapCampProvisioningService.FormatPlanBreakdownLocalized(_lastProvisioningPlan);
+            }
+        }
+
+        private void UpdateAutoProvisionButtonFit()
+        {
+            if (_autoProvisionButtonLabel == null)
+            {
+                return;
+            }
+
+            bool englishBreakdown = !_autoProvisionButton.interactable &&
+                RpgUiLocalization.Language == RpgUiLocalization.English;
+            _autoProvisionButtonLabel.fontSize = _isNarrowPortraitLayout
+                ? (englishBreakdown ? 36 : 44)
+                : (englishBreakdown ? 11 : 16);
+        }
+
+        private void RefreshHeaderCopy()
+        {
+            if (_headerText == null)
+                return;
+
+            UpdateHeaderFit();
+            if (string.IsNullOrEmpty(_displayedOriginNameZh))
+                return;
+
+            _headerText.text = string.Format(
+                RpgUiLocalization.Get("map.itinerary.panel.header"),
+                _displayedOriginNameZh);
+        }
+
+        private void UpdateHeaderFit()
+        {
+            // The full English title is wider; keep its single line inside the portrait header.
+            _headerText.fontSize = !_isNarrowPortraitLayout ? 20
+                : RpgUiLocalization.Language == RpgUiLocalization.English ? 36 : 52;
+        }
+
+        private void RefreshSummaryBannerCopy()
+        {
+            UpdateSummaryBannerFit();
+            if (_summaryBannerText == null || !_hasDisplayedItinerary)
+            {
+                return;
+            }
+
+            _summaryBannerText.text = FormatSummaryBannerCopy(_lastItinerary);
+        }
+
+        private void UpdateSummaryBannerFit()
+        {
+            if (_summaryBannerText == null)
+            {
+                return;
+            }
+
+            bool english = RpgUiLocalization.Language == RpgUiLocalization.English;
+            _summaryBannerText.fontSize = _isNarrowPortraitLayout
+                ? (english ? 34 : 42)
+                : (english ? 14 : 16);
+        }
+
+        private static string FormatSummaryBannerCopy(RpgMapTravelItinerary itinerary)
+        {
+            if (!itinerary.IsReachable)
+            {
+                return RpgUiLocalization.Get(
+                    TryResolveMapNameZh(itinerary.OriginMapId, out _) &&
+                    TryResolveMapNameZh(itinerary.DestinationMapId, out _)
+                        ? "map.itinerary.unreachable"
+                        : "map.itinerary.no_path");
+            }
+
+            if (itinerary.OriginMapId == itinerary.DestinationMapId)
+            {
+                string destNameZh = TryResolveMapNameZh(itinerary.DestinationMapId, out string name)
+                    ? name
+                    : itinerary.DestinationMapId.ToString();
+                return string.Format(
+                    RpgUiLocalization.Get("map.itinerary.already_there"),
+                    destNameZh);
+            }
+
+            string originNameZh = TryResolveMapNameZh(itinerary.OriginMapId, out string oName)
+                ? oName
+                : itinerary.OriginMapId.ToString();
+            string targetNameZh = TryResolveMapNameZh(itinerary.DestinationMapId, out string dName)
+                ? dName
+                : itinerary.DestinationMapId.ToString();
+            string summary = string.Format(
+                RpgUiLocalization.Get("map.itinerary.summary.shortest"),
+                originNameZh,
+                targetNameZh,
+                itinerary.HopCount,
+                itinerary.TotalTravelMinutesInGame,
+                LocalizedRiskLabel(itinerary.HighestRiskLevel));
+            if (itinerary.RecommendCampfireStop)
+            {
+                summary = string.Format(
+                    RpgUiLocalization.Get("map.itinerary.summary.campfire_rest"),
+                    summary);
+            }
+
+            return summary;
+        }
+
+        private static bool TryResolveMapNameZh(RpgWorldMapId mapId, out string displayNameZh)
+        {
+            IReadOnlyList<RpgExpandedMapSpec> specs = RpgExpandedWorldScale.AllSpecs;
+            for (int i = 0; i < specs.Count; i++)
+            {
+                if (specs[i].MapId == mapId)
+                {
+                    displayNameZh = specs[i].DisplayNameZh;
+                    return true;
+                }
+            }
+
+            displayNameZh = string.Empty;
+            return false;
+        }
+
+        private static string LocalizedRiskLabel(RpgMapTravelRiskLevel level)
+        {
+            switch (level)
+            {
+                case RpgMapTravelRiskLevel.Hazardous:
+                    return RpgUiLocalization.Get("map.weather.risk.hazardous");
+                case RpgMapTravelRiskLevel.Caution:
+                    return RpgUiLocalization.Get("map.weather.risk.caution");
+                case RpgMapTravelRiskLevel.StealthAdvantage:
+                    return RpgUiLocalization.Get("map.weather.risk.stealth");
+                case RpgMapTravelRiskLevel.Safe:
+                default:
+                    return RpgUiLocalization.Get("map.weather.risk.safe");
+            }
+        }
+
+        private string CurrentProvisioningCostCaption() =>
+            string.Format(RpgUiLocalization.Get("map.itinerary.panel.button.provision_cost"),
+                _lastProvisioningPlan.TotalRequiredSaltSilver);
 
         public bool Show(RpgWorldMapId? destination = null, float elapsedSeconds = 0f)
         {
@@ -242,7 +479,7 @@ namespace Rpg.Runtime
             {
                 _modalRect.sizeDelta = ResolveNarrowPortraitModalSize(viewportAspect);
                 SetRectAnchors(_headerText.rectTransform, new Vector2(0.04f, 0.935f), new Vector2(0.96f, 0.980f));
-                _headerText.fontSize = 52;
+                UpdateHeaderFit();
 
                 for (int i = 0; i < specs.Count; i++)
                 {
@@ -261,7 +498,7 @@ namespace Rpg.Runtime
                 }
 
                 SetRectAnchors(_summaryBannerRect, new Vector2(0.04f, 0.690f), new Vector2(0.96f, 0.788f));
-                _summaryBannerText.fontSize = 42;
+                UpdateSummaryBannerFit();
 
                 SetRectAnchors(_feedbackText.rectTransform, new Vector2(0.04f, 0.625f), new Vector2(0.96f, 0.682f));
                 _feedbackText.fontSize = 40;
@@ -269,6 +506,7 @@ namespace Rpg.Runtime
                 SetRectAnchors(_rowsRect, new Vector2(0.04f, 0.190f), new Vector2(0.96f, 0.615f));
 
                 SetButtonLayout(_autoProvisionButton, new Vector2(0.04f, 0.105f), new Vector2(0.96f, 0.175f), 44);
+                UpdateAutoProvisionButtonFit();
                 SetButtonLayout(_departFirstLegButton, new Vector2(0.04f, 0.025f), new Vector2(0.49f, 0.095f), 44);
                 SetButtonLayout(_closeButton, new Vector2(0.51f, 0.025f), new Vector2(0.96f, 0.095f), 44);
             }
@@ -276,7 +514,7 @@ namespace Rpg.Runtime
             {
                 _modalRect.sizeDelta = LegacyModalSize;
                 SetRectAnchors(_headerText.rectTransform, new Vector2(0.04f, 0.89f), new Vector2(0.96f, 0.96f));
-                _headerText.fontSize = 20;
+                UpdateHeaderFit();
 
                 float width = specs.Count > 0 ? 0.92f / specs.Count : 0.92f;
                 for (int i = 0; i < specs.Count; i++)
@@ -292,7 +530,7 @@ namespace Rpg.Runtime
                 }
 
                 SetRectAnchors(_summaryBannerRect, new Vector2(0.04f, 0.69f), new Vector2(0.96f, 0.78f));
-                _summaryBannerText.fontSize = 16;
+                UpdateSummaryBannerFit();
 
                 SetRectAnchors(_feedbackText.rectTransform, new Vector2(0.04f, 0.61f), new Vector2(0.96f, 0.68f));
                 _feedbackText.fontSize = 16;
@@ -300,6 +538,7 @@ namespace Rpg.Runtime
                 SetRectAnchors(_rowsRect, new Vector2(0.04f, 0.16f), new Vector2(0.96f, 0.60f));
 
                 SetButtonLayout(_autoProvisionButton, new Vector2(0.04f, 0.05f), new Vector2(0.38f, 0.13f), 16);
+                UpdateAutoProvisionButtonFit();
                 SetButtonLayout(_departFirstLegButton, new Vector2(0.40f, 0.05f), new Vector2(0.72f, 0.13f), 16);
                 SetButtonLayout(_closeButton, new Vector2(0.74f, 0.05f), new Vector2(0.96f, 0.13f), 16);
             }
@@ -444,21 +683,18 @@ namespace Rpg.Runtime
                 _lastElapsedSeconds,
                 _supplyUseService);
 
-            _headerText.text = string.Format(Zh("map.itinerary.panel.header"), facade.Session.Host.Layout.Spec.DisplayNameZh);
+            _displayedOriginNameZh = facade.Session.Host.Layout.Spec.DisplayNameZh;
+            _hasDisplayedItinerary = true;
+            RefreshHeaderCopy();
             _summaryBannerImage.color = ResolveRiskColor(_lastItinerary.HighestRiskLevel);
-            _summaryBannerText.text = _lastItinerary.SummaryZh;
+            RefreshSummaryBannerCopy();
 
             UpdateDestinationHighlights();
 
             bool needsProvisioning = _lastProvisioningPlan.Lines.Count > 0;
             _autoProvisionButton.interactable = needsProvisioning;
             SetButtonColor(_autoProvisionButton, needsProvisioning);
-            if (_autoProvisionButtonLabel != null)
-            {
-                _autoProvisionButtonLabel.text = needsProvisioning
-                    ? string.Format(Zh("map.itinerary.panel.button.provision_cost"), _lastProvisioningPlan.TotalRequiredSaltSilver)
-                    : RpgMapCampProvisioningService.FormatPlanBreakdownZh(_lastProvisioningPlan);
-            }
+            RefreshAutoProvisionButtonCopy();
 
             bool canDepart = _lastItinerary.IsReachable && _lastItinerary.HopCount > 0;
             _departFirstLegButton.interactable = canDepart;
@@ -471,14 +707,13 @@ namespace Rpg.Runtime
             for (int i = 0; i < _lastItinerary.Legs.Count; i++)
             {
                 RpgMapItineraryLeg leg = _lastItinerary.Legs[i];
-                string line = string.Format(Zh("map.itinerary.panel.leg"), i + 1, leg.Route.RouteNameZh,
-                                  leg.Route.TravelMinutesInGame, leg.DestinationRiskLabelZh) + "\n" +
-                              leg.Route.FlavorNoteZh;
+                string line = FormatLegRowCopy(i + 1, leg);
                 Color rowColor = leg.DestinationRiskLevel == RpgMapTravelRiskLevel.Hazardous
                     ? new Color(0.32f, 0.14f, 0.16f, 0.92f)
                     : new Color(0.13f, 0.15f, 0.21f, 0.90f);
 
-                SpawnInfoRow("LegRow_" + i + "_" + leg.Route.RouteId, i, rowHeight, spacing, line, rowColor);
+                Text rowLabel = SpawnInfoRow("LegRow_" + i + "_" + leg.Route.RouteId, i, rowHeight, spacing, line, rowColor);
+                _legRowBindings.Add(new LegRowBinding(rowLabel, i + 1, leg));
             }
 
             if (IsVisible)
@@ -577,9 +812,33 @@ namespace Rpg.Runtime
 
             RestoreOutsideFocus();
             _disposed = true;
+            RpgUiLocalization.Changed -= RefreshTravelActionCopy;
             _visible = false;
             ClearRows();
+            foreach (Button btn in _destinationButtons.Values)
+            {
+                if (btn != null)
+                {
+                    btn.onClick.RemoveAllListeners();
+                }
+            }
+
             _destinationButtons.Clear();
+            if (_autoProvisionButton != null)
+            {
+                _autoProvisionButton.onClick.RemoveAllListeners();
+            }
+
+            if (_departFirstLegButton != null)
+            {
+                _departFirstLegButton.onClick.RemoveAllListeners();
+            }
+
+            if (_closeButton != null)
+            {
+                _closeButton.onClick.RemoveAllListeners();
+            }
+
             RpgPresentationMath.DestroySafe(_rootObject);
         }
 
@@ -632,7 +891,7 @@ namespace Rpg.Runtime
             // Replan without purchasing until the player confirms the new origin.
             if (_lastItinerary.OriginMapId != _bootstrapper.Driver.Facade.CurrentMapId)
             {
-                _feedbackText.text = Zh("map.itinerary.panel.feedback.origin_changed_quote");
+                SetLocalizedFeedback("map.itinerary.panel.feedback.origin_changed_quote");
                 Refresh(_lastElapsedSeconds);
                 return;
             }
@@ -641,7 +900,7 @@ namespace Rpg.Runtime
                 _bootstrapper, _selectedDestination, _lastElapsedSeconds, _supplyUseService);
             if (!MatchesProvisioningQuote(_lastProvisioningPlan, livePlan))
             {
-                _feedbackText.text = Zh("map.itinerary.panel.feedback.stock_changed_quote");
+                SetLocalizedFeedback("map.itinerary.panel.feedback.stock_changed_quote");
                 Refresh(_lastElapsedSeconds);
                 return;
             }
@@ -654,7 +913,7 @@ namespace Rpg.Runtime
                 supplyUseService: _supplyUseService,
                 maxBudgetSaltSilver: Math.Min(livePlan.TotalRequiredSaltSilver, livePlan.AvailableSaltSilver));
 
-            _feedbackText.text = _lastProvisioningReceipt.SummaryZh;
+            SetRawFeedback(_lastProvisioningReceipt.SummaryZh);
             if (_lastProvisioningReceipt.TotalSpentSaltSilver > 0)
             {
                 _bootstrapper.StatusHud.SyncFromDriver(_bootstrapper.Driver);
@@ -701,7 +960,7 @@ namespace Rpg.Runtime
             RpgWorldMapId liveOrigin = _bootstrapper.Driver.Facade.CurrentMapId;
             if (_lastItinerary.OriginMapId != liveOrigin || firstLeg.Route.FromMap != liveOrigin)
             {
-                _feedbackText.text = Zh("map.itinerary.panel.feedback.origin_changed_route");
+                SetLocalizedFeedback("map.itinerary.panel.feedback.origin_changed_route");
                 Refresh(_lastElapsedSeconds);
                 return;
             }
@@ -711,11 +970,11 @@ namespace Rpg.Runtime
                 firstLeg.Route.ToMap,
                 out RpgMapRegionTravelResult result))
             {
-                _feedbackText.text = result.ArrivalBannerZh;
+                SetRawFeedback(result.ArrivalBannerZh);
             }
             else
             {
-                _feedbackText.text = Zh("map.itinerary.panel.feedback.cannot_depart");
+                SetLocalizedFeedback("map.itinerary.panel.feedback.cannot_depart");
             }
 
             Refresh(_lastElapsedSeconds);
@@ -760,7 +1019,7 @@ namespace Rpg.Runtime
             }
         }
 
-        private void SpawnInfoRow(
+        private Text SpawnInfoRow(
             string name,
             int index,
             float height,
@@ -787,6 +1046,7 @@ namespace Rpg.Runtime
             text.text = label;
 
             _spawnedRows.Add(rowGo);
+            return text;
         }
 
         private void ClearRows()
@@ -802,6 +1062,7 @@ namespace Rpg.Runtime
             }
 
             _spawnedRows.Clear();
+            _legRowBindings.Clear();
         }
 
         private static GameObject CreateBox(

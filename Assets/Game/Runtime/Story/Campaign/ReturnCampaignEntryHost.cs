@@ -31,6 +31,10 @@ namespace Rpg.Runtime
         private bool disposed;
 
         public RpgMapPlayModeController ActiveMap => journey.Map;
+        /// <summary>RC-05 on the west road, while the road is out.</summary>
+        public RC05MountainRoadVisit ActiveMountainRoad => journey.MountainRoad;
+        /// <summary>ST-06 at the stage on the west road, while the road is out.</summary>
+        public ST06WhiteReedStageVisit ActiveHomecoming => journey.Homecoming;
         public M08FirstWorldNoticeView DawnNotice => journey.Notice;
 
         public ReturnMidgameFlowHost MidgameHub => midgameHub;
@@ -44,8 +48,10 @@ namespace Rpg.Runtime
                 if (disposed)
                     return ReturnCampaignEntryMode.None;
                 if (journey.Map != null)
-                    return commandHub.RosterHub.HasActiveCase ? ReturnCampaignEntryMode.RosterCase
-                        : commandHub.RegionalHub.HasActiveStory ? ReturnCampaignEntryMode.RegionalStory
+                    return commandHub.RosterHub.HasActiveCase ||
+                        journey.MountainRoad?.HasOpenPanel == true ? ReturnCampaignEntryMode.RosterCase
+                        : commandHub.RegionalHub.HasActiveStory ||
+                            journey.Homecoming?.HasOpenPanel == true ? ReturnCampaignEntryMode.RegionalStory
                         : ReturnCampaignEntryMode.CampaignMap;
                 if (journey.Notice != null)
                     return ReturnCampaignEntryMode.MidgameFlow;
@@ -78,7 +84,8 @@ namespace Rpg.Runtime
             ReturnRegionalStoriesHubContext regionalContext = null,
             ReturnFinaleFlowContext finaleContext = null)
         {
-            this.uiParent = uiParent ?? throw new ArgumentNullException(nameof(uiParent));
+            if (uiParent == null) throw new ArgumentNullException(nameof(uiParent));
+            this.uiParent = uiParent;
             if (getInt == null) throw new ArgumentNullException(nameof(getInt));
             this.setInt = setInt ?? throw new ArgumentNullException(nameof(setInt));
 

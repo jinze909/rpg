@@ -469,5 +469,63 @@ namespace Rpg.Tests.Editor
                 UnityEngine.Object.DestroyImmediate(root);
             }
         }
+
+        [Test]
+        public void StatusOverlayHudLiveLocale_TranslatesEnvironmentAndEconomyImmediatelyWithoutSyncFromDriver()
+        {
+            string previousLanguage = RpgUiLocalization.Language;
+            var root = new GameObject("StatusOverlayImmediateLiveLocaleRoot");
+            RpgMapRuntimeDriver driver = null;
+            RpgMapStatusOverlayHud hud = null;
+            try
+            {
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                var driverGo = new GameObject("StatusOverlayLocaleDriver");
+                driverGo.transform.SetParent(root.transform, false);
+                driver = driverGo.AddComponent<RpgMapRuntimeDriver>();
+                driver.AutomaticFrameUpdates = false;
+                driver.Initialize(overrideMap: RpgWorldMapId.EchoWell, overrideTileSlices: new Sprite[] { null });
+
+                hud = new RpgMapStatusOverlayHud(root.transform);
+                driver.Facade.BountyAndSupply.AddSaltSilver(45);
+                Assert.IsTrue(hud.SyncFromDriver(driver));
+                hud.LayoutForViewportAspect(320f / 568f);
+
+                string zhEnvironment = hud.EnvironmentReadout;
+                string zhEconomy = hud.WaypointAndEconomyReadout;
+                StringAssert.Contains("盐银 45", zhEconomy);
+                StringAssert.Contains("探索度", zhEconomy);
+                StringAssert.DoesNotContain("｜", zhEnvironment);
+
+                // Switch to English without calling SyncFromDriver(); portrait wrapping must stay intact.
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                StringAssert.Contains("Salt-Silver 45", hud.WaypointAndEconomyReadout);
+                StringAssert.Contains("Explored", hud.WaypointAndEconomyReadout);
+                StringAssert.DoesNotContain("盐银", hud.WaypointAndEconomyReadout);
+                Assert.AreNotEqual(zhEnvironment, hud.EnvironmentReadout);
+                StringAssert.DoesNotContain("｜", hud.EnvironmentReadout);
+
+                // Switch back to Chinese without calling SyncFromDriver().
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                Assert.AreEqual(zhEnvironment, hud.EnvironmentReadout);
+                Assert.AreEqual(zhEconomy, hud.WaypointAndEconomyReadout);
+
+                hud.Dispose();
+                hud = null;
+                Assert.DoesNotThrow(() => RpgUiLocalization.SetLanguage(RpgUiLocalization.English));
+                Assert.DoesNotThrow(() => RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese));
+            }
+            finally
+            {
+                RpgUiLocalization.SetLanguage(previousLanguage);
+                hud?.Dispose();
+                if (driver != null)
+                {
+                    driver.Shutdown();
+                }
+
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
     }
 }

@@ -47,7 +47,49 @@ namespace Rpg.Runtime
         private readonly Button _closeButton;
         private readonly Text _closeButtonLabel;
         private readonly Font _font;
+        private readonly struct RowBinding
+        {
+            public readonly Text Label;
+            public readonly bool IsAllRegions;
+            public readonly bool Claimed;
+            public readonly bool Ready;
+            public readonly bool HasActiveProgress;
+            public readonly string RegionDisplayNameZh;
+            public readonly string TitleZh;
+            public readonly string DescriptionZh;
+            public readonly int SaltSilverReward;
+            public readonly int ClampedProgress;
+            public readonly int TargetCount;
+
+            public RowBinding(
+                Text label,
+                bool isAllRegions,
+                bool claimed,
+                bool ready,
+                bool hasActiveProgress,
+                string regionDisplayNameZh,
+                string titleZh,
+                string descriptionZh,
+                int saltSilverReward,
+                int clampedProgress,
+                int targetCount)
+            {
+                Label = label;
+                IsAllRegions = isAllRegions;
+                Claimed = claimed;
+                Ready = ready;
+                HasActiveProgress = hasActiveProgress;
+                RegionDisplayNameZh = regionDisplayNameZh;
+                TitleZh = titleZh;
+                DescriptionZh = descriptionZh;
+                SaltSilverReward = saltSilverReward;
+                ClampedProgress = clampedProgress;
+                TargetCount = targetCount;
+            }
+        }
+
         private readonly List<GameObject> _spawnedRows = new List<GameObject>();
+        private readonly List<RowBinding> _rowBindings = new List<RowBinding>();
         private readonly HashSet<string> _displayedClaimIds = new HashSet<string>(StringComparer.Ordinal);
         private RpgMapBountyBoardScope _activeScope = RpgMapBountyBoardScope.ActiveMap;
         private RpgMapBountyBoardSummary _activeMapSummary;
@@ -55,6 +97,12 @@ namespace Rpg.Runtime
         private int _claimedCount;
         private int _claimableCount;
         private int _totalBountyCount;
+        private string _displayedActiveMapNameZh = string.Empty;
+        private int _displayedRemainingSaltSilver;
+        private int _displayedSaltSilverBalance;
+        private string _feedbackKey = "map.bounty.board.intro";
+        private int _feedbackClaimedCount;
+        private int _feedbackClaimedSilver;
         private bool _isNarrowPortraitLayout;
         private bool _visible;
         private bool _disposed;
@@ -113,7 +161,7 @@ namespace Rpg.Runtime
             _activeMapTabButton = CreateActionButton(
                 modal.transform, "Tab_ActiveMap",
                 new Vector2(0.04f, 0.80f), new Vector2(0.49f, 0.88f),
-                RpgUiLocalization.Get("map.bounty.board.tab.active_map", RpgUiLocalization.Chinese), _font,
+                RpgUiLocalization.Get("map.bounty.board.tab.active_map"), _font,
                 () =>
                 {
                     if (!CanClick(_activeMapTabButton))
@@ -129,7 +177,7 @@ namespace Rpg.Runtime
             _allRegionsTabButton = CreateActionButton(
                 modal.transform, "Tab_AllRegions",
                 new Vector2(0.51f, 0.80f), new Vector2(0.96f, 0.88f),
-                RpgUiLocalization.Get("map.bounty.board.tab.all_regions", RpgUiLocalization.Chinese), _font,
+                RpgUiLocalization.Get("map.bounty.board.tab.all_regions"), _font,
                 () =>
                 {
                     if (!CanClick(_allRegionsTabButton))
@@ -148,7 +196,7 @@ namespace Rpg.Runtime
                 new Vector2(0.04f, 0.72f), new Vector2(0.96f, 0.79f),
                 _font, 18, TextAnchor.MiddleLeft,
                 new Color(0.84f, 0.92f, 0.96f, 1f));
-            _feedbackText.text = RpgUiLocalization.Get("map.bounty.board.intro", RpgUiLocalization.Chinese);
+            RefreshLocalizedFeedback();
 
             var rowsGo = new GameObject("BountyRows", typeof(RectTransform));
             rowsGo.transform.SetParent(modal.transform, false);
@@ -162,14 +210,14 @@ namespace Rpg.Runtime
             _claimButton = CreateActionButton(
                 modal.transform, "ClaimEligibleBountiesButton",
                 new Vector2(0.04f, 0.05f), new Vector2(0.58f, 0.13f),
-                RpgUiLocalization.Get("map.bounty.board.claim", RpgUiLocalization.Chinese), _font,
+                RpgUiLocalization.Get("map.bounty.board.claim"), _font,
                 HandleClaimClicked);
             _claimButtonLabel = _claimButton.GetComponentInChildren<Text>();
 
             _closeButton = CreateActionButton(
                 modal.transform, "CloseBountyBoardButton",
                 new Vector2(0.62f, 0.05f), new Vector2(0.96f, 0.13f),
-                RpgUiLocalization.Get("map.bounty.board.close", RpgUiLocalization.Chinese), _font,
+                RpgUiLocalization.Get("map.bounty.board.close"), _font,
                 () =>
                 {
                     if (!CanClick(_closeButton))
@@ -185,6 +233,7 @@ namespace Rpg.Runtime
             _rootObject.SetActive(false);
             ApplyLayoutForViewportAspect(ResolveCurrentViewportAspect());
             Refresh();
+            RpgUiLocalization.Changed += RefreshLocalizedControls;
         }
 
         public void ApplyLayoutForViewportAspect(float viewportAspect)
@@ -200,7 +249,7 @@ namespace Rpg.Runtime
             {
                 _modalRect.sizeDelta = ResolveNarrowPortraitModalSize(viewportAspect);
                 SetAnchors(_headerText.rectTransform, new Vector2(0.04f, 0.905f), new Vector2(0.96f, 0.975f));
-                _headerText.fontSize = 44;
+                UpdateHeaderFit();
 
                 SetAnchors(_activeMapTabButton.GetComponent<RectTransform>(), new Vector2(0.04f, 0.845f), new Vector2(0.49f, 0.895f));
                 SetAnchors(_allRegionsTabButton.GetComponent<RectTransform>(), new Vector2(0.51f, 0.845f), new Vector2(0.96f, 0.895f));
@@ -234,7 +283,7 @@ namespace Rpg.Runtime
             {
                 _modalRect.sizeDelta = LegacyModalSize;
                 SetAnchors(_headerText.rectTransform, new Vector2(0.04f, 0.89f), new Vector2(0.96f, 0.96f));
-                _headerText.fontSize = 20;
+                UpdateHeaderFit();
 
                 SetAnchors(_activeMapTabButton.GetComponent<RectTransform>(), new Vector2(0.04f, 0.80f), new Vector2(0.49f, 0.88f));
                 SetAnchors(_allRegionsTabButton.GetComponent<RectTransform>(), new Vector2(0.51f, 0.80f), new Vector2(0.96f, 0.88f));
@@ -391,19 +440,14 @@ namespace Rpg.Runtime
                 }
             }
 
-            _headerText.text = string.Format(RpgUiLocalization.Get("map.bounty.board.header", RpgUiLocalization.Chinese),
-                activeMapNameZh, _claimedCount, _totalBountyCount, _claimableCount,
-                _activeMapSummary.RemainingSaltSilver, bountySvc.SaltSilverBalance);
+            _displayedActiveMapNameZh = activeMapNameZh;
+            _displayedRemainingSaltSilver = _activeMapSummary.RemainingSaltSilver;
+            _displayedSaltSilverBalance = bountySvc.SaltSilverBalance;
 
             UpdateTabHighlight();
             _claimButton.interactable = _claimableCount > 0;
             SetButtonColor(_claimButton, _claimableCount > 0);
-            if (_claimButtonLabel != null)
-            {
-                _claimButtonLabel.text = _claimableCount > 0
-                    ? string.Format(RpgUiLocalization.Get("map.bounty.board.claim_amount", RpgUiLocalization.Chinese), _activeMapSummary.ClaimableSaltSilver)
-                    : RpgUiLocalization.Get("map.bounty.board.claim", RpgUiLocalization.Chinese);
-            }
+            RefreshLocalizedControls();
 
             int expectedRowCount = _activeScope == RpgMapBountyBoardScope.ActiveMap
                 ? RpgMapBountyAndSupplyCatalog.GetBounties(activeMapId).Count
@@ -422,12 +466,19 @@ namespace Rpg.Runtime
                     int progress = RpgMapFieldBountyAndSupplyService.EvaluateProgressCount(b, activeSummary);
                     bool ready = !claimed && progress >= b.TargetCount;
 
-                    string tag = claimed ? RpgUiLocalization.Get("map.bounty.board.row.claimed", RpgUiLocalization.Chinese)
-                        : (ready ? RpgUiLocalization.Get("map.bounty.board.row.ready", RpgUiLocalization.Chinese) : RpgUiLocalization.Get("map.bounty.board.row.in_progress", RpgUiLocalization.Chinese));
-                    string line = string.Format(RpgUiLocalization.Get("map.bounty.board.row", RpgUiLocalization.Chinese),
-                                      tag, b.TitleZh, b.SaltSilverReward,
-                                      Math.Min(progress, b.TargetCount), b.TargetCount) + "\n" +
-                                  b.DescriptionZh;
+                    var binding = new RowBinding(
+                        null,
+                        false,
+                        claimed,
+                        ready,
+                        true,
+                        string.Empty,
+                        b.TitleZh,
+                        b.DescriptionZh,
+                        b.SaltSilverReward,
+                        Math.Min(progress, b.TargetCount),
+                        b.TargetCount);
+                    string line = FormatRowText(binding);
 
                     Color rowColor = claimed
                         ? new Color(0.15f, 0.22f, 0.16f, 0.90f)
@@ -435,7 +486,19 @@ namespace Rpg.Runtime
                             ? new Color(0.24f, 0.30f, 0.14f, 0.94f)
                             : new Color(0.12f, 0.14f, 0.20f, 0.90f));
 
-                    SpawnInfoRow("BountyRow_" + b.Id, i, rowHeight, spacing, rowFontSize, line, rowColor);
+                    Text label = SpawnInfoRow("BountyRow_" + b.Id, i, rowHeight, spacing, rowFontSize, line, rowColor);
+                    _rowBindings.Add(new RowBinding(
+                        label,
+                        binding.IsAllRegions,
+                        binding.Claimed,
+                        binding.Ready,
+                        binding.HasActiveProgress,
+                        binding.RegionDisplayNameZh,
+                        binding.TitleZh,
+                        binding.DescriptionZh,
+                        binding.SaltSilverReward,
+                        binding.ClampedProgress,
+                        binding.TargetCount));
                 }
             }
             else
@@ -452,34 +515,183 @@ namespace Rpg.Runtime
                     {
                         RpgMapFieldBountyDef b = regionBounties[i];
                         bool claimed = bountySvc.IsBountyClaimed(b);
-                        string statusTag;
-                        if (claimed)
-                        {
-                            statusTag = RpgUiLocalization.Get("map.bounty.board.all.claimed", RpgUiLocalization.Chinese);
-                        }
-                        else if (spec.MapId == activeMapId)
-                        {
-                            int progress = RpgMapFieldBountyAndSupplyService.EvaluateProgressCount(b, activeSummary);
-                            statusTag = progress >= b.TargetCount
-                                ? RpgUiLocalization.Get("map.bounty.board.all.ready", RpgUiLocalization.Chinese)
-                                : "[" + progress + "/" + b.TargetCount + "]";
-                        }
-                        else
-                        {
-                            statusTag = RpgUiLocalization.Get("map.bounty.board.all.unclaimed", RpgUiLocalization.Chinese);
-                        }
-
-                        string line = string.Format(RpgUiLocalization.Get("map.bounty.board.all.row", RpgUiLocalization.Chinese),
-                            statusTag, spec.DisplayNameZh, b.TitleZh, b.TargetCount, b.SaltSilverReward);
+                        bool hasActiveProgress = !claimed && spec.MapId == activeMapId;
+                        int activeProgress = hasActiveProgress
+                            ? RpgMapFieldBountyAndSupplyService.EvaluateProgressCount(b, activeSummary)
+                            : 0;
+                        bool ready = hasActiveProgress && activeProgress >= b.TargetCount;
+                        var binding = new RowBinding(
+                            null,
+                            true,
+                            claimed,
+                            ready,
+                            hasActiveProgress,
+                            spec.DisplayNameZh,
+                            b.TitleZh,
+                            string.Empty,
+                            b.SaltSilverReward,
+                            activeProgress,
+                            b.TargetCount);
+                        string line = FormatRowText(binding);
 
                         Color rowColor = claimed
                             ? new Color(0.15f, 0.21f, 0.16f, 0.88f)
                             : new Color(0.12f, 0.14f, 0.19f, 0.88f);
 
-                        SpawnInfoRow("AllBountyRow_" + b.Id, rowIndex++, rowHeight, spacing, rowFontSize, line, rowColor);
+                        Text label = SpawnInfoRow("AllBountyRow_" + b.Id, rowIndex++, rowHeight, spacing, rowFontSize, line, rowColor);
+                        _rowBindings.Add(new RowBinding(
+                            label,
+                            binding.IsAllRegions,
+                            binding.Claimed,
+                            binding.Ready,
+                            binding.HasActiveProgress,
+                            binding.RegionDisplayNameZh,
+                            binding.TitleZh,
+                            binding.DescriptionZh,
+                            binding.SaltSilverReward,
+                            binding.ClampedProgress,
+                            binding.TargetCount));
                     }
                 }
             }
+        }
+
+        private void RefreshLocalizedControls()
+        {
+            if (IsDisposed)
+            {
+                return;
+            }
+
+            // Keep authored bounty titles and descriptions intact. Updating
+            // controls and the last settlement message must not rebuild rows,
+            // refresh the displayed quote or perform another settlement.
+            RefreshLocalizedHeader();
+            RefreshLocalizedFeedback();
+            RefreshLocalizedRows();
+            if (_activeMapTabLabel != null)
+            {
+                _activeMapTabLabel.text = RpgUiLocalization.Get("map.bounty.board.tab.active_map");
+            }
+
+            if (_allRegionsTabLabel != null)
+            {
+                _allRegionsTabLabel.text = RpgUiLocalization.Get("map.bounty.board.tab.all_regions");
+            }
+
+            if (_claimButtonLabel != null)
+            {
+                _claimButtonLabel.text = _claimableCount > 0
+                    ? string.Format(RpgUiLocalization.Get("map.bounty.board.claim_amount"), _activeMapSummary.ClaimableSaltSilver)
+                    : RpgUiLocalization.Get("map.bounty.board.claim");
+            }
+
+            if (_closeButtonLabel != null)
+            {
+                _closeButtonLabel.text = RpgUiLocalization.Get("map.bounty.board.close");
+            }
+        }
+
+        private void RefreshLocalizedRows()
+        {
+            for (int i = 0; i < _rowBindings.Count; i++)
+            {
+                RowBinding binding = _rowBindings[i];
+                if (binding.Label != null)
+                {
+                    binding.Label.text = FormatRowText(binding);
+                }
+            }
+        }
+
+        private static string FormatRowText(in RowBinding binding)
+        {
+            if (!binding.IsAllRegions)
+            {
+                string tag = binding.Claimed
+                    ? RpgUiLocalization.Get("map.bounty.board.row.claimed")
+                    : (binding.Ready
+                        ? RpgUiLocalization.Get("map.bounty.board.row.ready")
+                        : RpgUiLocalization.Get("map.bounty.board.row.in_progress"));
+                return string.Format(
+                           RpgUiLocalization.Get("map.bounty.board.row"),
+                           tag,
+                           binding.TitleZh,
+                           binding.SaltSilverReward,
+                           binding.ClampedProgress,
+                           binding.TargetCount) + "\n" +
+                       binding.DescriptionZh;
+            }
+
+            string statusTag;
+            if (binding.Claimed)
+            {
+                statusTag = RpgUiLocalization.Get("map.bounty.board.all.claimed");
+            }
+            else if (binding.HasActiveProgress)
+            {
+                statusTag = binding.Ready
+                    ? RpgUiLocalization.Get("map.bounty.board.all.ready")
+                    : "[" + binding.ClampedProgress + "/" + binding.TargetCount + "]";
+            }
+            else
+            {
+                statusTag = RpgUiLocalization.Get("map.bounty.board.all.unclaimed");
+            }
+
+            return string.Format(
+                RpgUiLocalization.Get("map.bounty.board.all.row"),
+                statusTag,
+                binding.RegionDisplayNameZh,
+                binding.TitleZh,
+                binding.TargetCount,
+                binding.SaltSilverReward);
+        }
+
+        private void RefreshLocalizedHeader()
+        {
+            if (_headerText == null)
+            {
+                return;
+            }
+
+            UpdateHeaderFit();
+            if (string.IsNullOrEmpty(_displayedActiveMapNameZh))
+            {
+                return;
+            }
+
+            _headerText.text = string.Format(
+                RpgUiLocalization.Get("map.bounty.board.header"),
+                _displayedActiveMapNameZh,
+                _claimedCount,
+                _totalBountyCount,
+                _claimableCount,
+                _displayedRemainingSaltSilver,
+                _displayedSaltSilverBalance);
+        }
+
+        private void UpdateHeaderFit()
+        {
+            // Keep the wider English heading inside two portrait lines without vertical clipping.
+            _headerText.fontSize = !_isNarrowPortraitLayout ? 20
+                : RpgUiLocalization.Language == RpgUiLocalization.English ? 36 : 44;
+        }
+
+        private void SetFeedback(string key, int claimedCount = 0, int claimedSilver = 0)
+        {
+            _feedbackKey = key;
+            _feedbackClaimedCount = claimedCount;
+            _feedbackClaimedSilver = claimedSilver;
+            RefreshLocalizedFeedback();
+        }
+
+        private void RefreshLocalizedFeedback()
+        {
+            string template = RpgUiLocalization.Get(_feedbackKey);
+            _feedbackText.text = _feedbackKey == "map.bounty.board.feedback.claimed"
+                ? string.Format(template, _feedbackClaimedCount, _feedbackClaimedSilver)
+                : template;
         }
 
         public void Dispose()
@@ -489,9 +701,30 @@ namespace Rpg.Runtime
                 return;
             }
 
+            RpgUiLocalization.Changed -= RefreshLocalizedControls;
             _disposed = true;
             _visible = false;
             ClearRows();
+            if (_activeMapTabButton != null)
+            {
+                _activeMapTabButton.onClick.RemoveAllListeners();
+            }
+
+            if (_allRegionsTabButton != null)
+            {
+                _allRegionsTabButton.onClick.RemoveAllListeners();
+            }
+
+            if (_claimButton != null)
+            {
+                _claimButton.onClick.RemoveAllListeners();
+            }
+
+            if (_closeButton != null)
+            {
+                _closeButton.onClick.RemoveAllListeners();
+            }
+
             RpgPresentationMath.DestroySafe(_rootObject);
         }
 
@@ -625,7 +858,7 @@ namespace Rpg.Runtime
             if (facade.CurrentMapId != _activeMapSummary.MapId ||
                 _bootstrapper.SaveRestoreRevision != _displayedRestoreRevision)
             {
-                _feedbackText.text = RpgUiLocalization.Get("map.bounty.board.feedback.changed", RpgUiLocalization.Chinese);
+                SetFeedback("map.bounty.board.feedback.changed");
                 Refresh();
                 return;
             }
@@ -636,7 +869,7 @@ namespace Rpg.Runtime
                 if (IsClaimable(facade.BountyAndSupply, bounty, summary) !=
                     _displayedClaimIds.Contains(bounty.Id))
                 {
-                    _feedbackText.text = RpgUiLocalization.Get("map.bounty.board.feedback.changed", RpgUiLocalization.Chinese);
+                    SetFeedback("map.bounty.board.feedback.changed");
                     Refresh();
                     return;
                 }
@@ -651,12 +884,12 @@ namespace Rpg.Runtime
                     totalSilver += claimed[i].SaltSilverReward;
                 }
 
-                _feedbackText.text = string.Format(RpgUiLocalization.Get("map.bounty.board.feedback.claimed", RpgUiLocalization.Chinese), claimed.Count, totalSilver);
+                SetFeedback("map.bounty.board.feedback.claimed", claimed.Count, totalSilver);
                 _bootstrapper.StatusHud.SyncFromDriver(_bootstrapper.Driver);
             }
             else
             {
-                _feedbackText.text = RpgUiLocalization.Get("map.bounty.board.feedback.none", RpgUiLocalization.Chinese);
+                SetFeedback("map.bounty.board.feedback.none");
             }
 
             Refresh();
@@ -689,7 +922,7 @@ namespace Rpg.Runtime
             }
         }
 
-        private void SpawnInfoRow(
+        private Text SpawnInfoRow(
             string name,
             int index,
             float height,
@@ -717,6 +950,7 @@ namespace Rpg.Runtime
             text.text = label;
 
             _spawnedRows.Add(rowGo);
+            return text;
         }
 
         private void ClearRows()
@@ -732,6 +966,7 @@ namespace Rpg.Runtime
             }
 
             _spawnedRows.Clear();
+            _rowBindings.Clear();
         }
 
         private static GameObject CreateBox(

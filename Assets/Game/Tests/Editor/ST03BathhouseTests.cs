@@ -2,6 +2,8 @@ using System;
 using System.Collections.Generic;
 using NUnit.Framework;
 using Rpg.Runtime;
+using UnityEngine;
+using UnityEngine.UI;
 
 namespace Rpg.Tests.Editor
 {
@@ -226,6 +228,114 @@ namespace Rpg.Tests.Editor
             Assert.That(ST03BathhouseFacts.TryRead(read, out ST03BathhouseRecord? fresh),
                 Is.True);
             Assert.That(fresh.HasValue, Is.False);
+        }
+
+        [Test]
+        public void FinishedBathhouseChoiceControlsStayVisibleAcrossLanguageAndAspectChanges()
+        {
+            var root = new GameObject("ST03 bathhouse choice persistence");
+            ST03BathhouseView view = null;
+            string savedLanguage = RpgUiLocalization.Language;
+            try
+            {
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                var values = new Dictionary<string, int>();
+                Assert.That(ST03BathhouseSession.TryCreate(Reader(values),
+                    out ST03BathhouseSession session), Is.True);
+                view = new ST03BathhouseView(root.transform, session,
+                    () => true, () => true, () => true, () => true,
+                    () => session.TryCommit(Reader(values), Writer(values)));
+                Assert.That(view.Pager, Is.Not.Null);
+
+                // Phase 1: InspectClosedBathhouse (3 clue choices).
+                view.Pager.FinishAll();
+                AssertControlVisible(view.BoilerClueButton);
+                AssertControlVisible(view.LockersClueButton);
+                AssertControlVisible(view.LettersClueButton);
+
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                view.LayoutForViewportAspect(320f / 800f);
+                Assert.That(view.Pager.IsReading, Is.False);
+                AssertControlVisible(view.BoilerClueButton);
+                AssertControlVisible(view.LockersClueButton);
+                AssertControlVisible(view.LettersClueButton);
+
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                view.LayoutForViewportAspect(16f / 9f);
+                Assert.That(view.Pager.IsReading, Is.False);
+                AssertControlVisible(view.BoilerClueButton);
+
+                // Inspecting clues changes the passage key and resets paging to page 1.
+                view.BoilerClueButton.onClick.Invoke();
+                Assert.That(view.Pager.PageIndex, Is.Zero);
+                view.Pager.FinishAll();
+                view.LockersClueButton.onClick.Invoke();
+                Assert.That(view.Pager.PageIndex, Is.Zero);
+                view.Pager.FinishAll();
+                view.LettersClueButton.onClick.Invoke();
+                Assert.That(session.Phase, Is.EqualTo(ST03BathhousePhase.MeetResidentsAtCareHome));
+                Assert.That(view.Pager.PageIndex, Is.Zero);
+
+                // Advance through care home, route repair, trial night, and budget into CompareOperatingPlans.
+                view.Pager.FinishAll();
+                view.InterviewWuSuButton.onClick.Invoke();
+                Assert.That(session.Phase, Is.EqualTo(ST03BathhousePhase.RepairRouteAndTransport));
+                Assert.That(view.Pager.PageIndex, Is.Zero);
+
+                view.Pager.FinishAll();
+                view.MakeSafeRouteButton.onClick.Invoke();
+                Assert.That(session.Phase, Is.EqualTo(ST03BathhousePhase.TrialReopening));
+                Assert.That(view.Pager.PageIndex, Is.Zero);
+
+                view.Pager.FinishAll();
+                view.CompleteTrialNightButton.onClick.Invoke();
+                Assert.That(session.TrialCompleted, Is.True);
+                Assert.That(view.Pager.PageIndex, Is.Zero);
+
+                view.Pager.FinishAll();
+                view.ReconcileBudgetButton.onClick.Invoke();
+                Assert.That(session.Phase, Is.EqualTo(ST03BathhousePhase.CompareOperatingPlans));
+                Assert.That(view.Pager.PageIndex, Is.Zero);
+
+                // Verify all 3 operating-plan choices stay visible across locale & aspect changes.
+                view.Pager.FinishAll();
+                AssertControlVisible(view.ReopenSubsidizedButton);
+                AssertControlVisible(view.ElderBackroomButton);
+                AssertControlVisible(view.SellAndRelocateButton);
+
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                view.LayoutForViewportAspect(320f / 800f);
+                Assert.That(view.Pager.IsReading, Is.False);
+                AssertControlVisible(view.ReopenSubsidizedButton);
+                AssertControlVisible(view.ElderBackroomButton);
+                AssertControlVisible(view.SellAndRelocateButton);
+
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                view.LayoutForViewportAspect(16f / 9f);
+                Assert.That(view.Pager.IsReading, Is.False);
+                AssertControlVisible(view.ReopenSubsidizedButton);
+                AssertControlVisible(view.ElderBackroomButton);
+                AssertControlVisible(view.SellAndRelocateButton);
+            }
+            finally
+            {
+                view?.Dispose();
+                RpgUiLocalization.SetLanguage(savedLanguage);
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        private static void AssertControlVisible(Button button)
+        {
+            Assert.That(button.gameObject.activeSelf, Is.True);
+            Assert.That(button.IsInteractable(), Is.True);
+            var group = button.GetComponent<CanvasGroup>();
+            if (group != null)
+            {
+                Assert.That(group.alpha, Is.EqualTo(1f));
+                Assert.That(group.interactable, Is.True);
+                Assert.That(group.blocksRaycasts, Is.True);
+            }
         }
     }
 }

@@ -21,6 +21,7 @@ EXPECTED_TESTS = {
     "Rpg.Tests.Editor.P0BootstrapTests.Urp2DRendererIsTheOnlyActivePipeline",
 }
 URP2D_MARKER = "RPG_URP2D_VALIDATED"
+RELEASE_PLAYER_MARKER = "RPG_LINUX_RELEASE_PLAYER_BUILT"
 TRIAL_TESTS = {
     "Rpg.Tests.Editor.EchoWellTrialTests.PlayerCanRingWrapRetreatAndRetry",
     "Rpg.Tests.Editor.EchoWellOrkBattleTests.ThreePlayerCombatantsEnterOneOrkTurnBasedBattle",
@@ -46,6 +47,7 @@ TITLE_CONTINUE_FRAMES = (
     ("entry-title-continue-32x9-zh.png", 1920, 540),
     ("entry-title-start-over-zh.png", 960, 540),
     ("entry-title-start-over-en.png", 960, 540),
+    ("entry-title-after-start-over-zh.png", 960, 540),
     ("m07-resumed-voyage-castoff-zh.png", 960, 540),
     ("m08-resumed-campaign-entry-zh.png", 960, 540),
     # Continue at boot from the save file: RpgTitleAutosaveTests.
@@ -93,6 +95,23 @@ CAMPAIGN_MAP_FRAMES = tuple(
     ("campaign-rc01-flatbread-zh.png", 960, 540),
     ("campaign-rc01-chen-yan-consent-zh.png", 960, 540),
     ("campaign-rc01-farewell-zh.png", 960, 540),
+    ("campaign-rc05-hill-path-zh.png", 960, 540),
+    ("campaign-rc05-pass-zh.png", 960, 540),
+    ("campaign-rc05-salt-boat-zh.png", 960, 540),
+    ("campaign-rc05-count-zh.png", 960, 540),
+    ("campaign-rc05-mill-zh.png", 960, 540),
+    ("campaign-rc05-mill-en.png", 960, 540),
+    ("campaign-rc05-standoff-zh.png", 960, 540),
+    ("campaign-rc05-ending-zh.png", 960, 540),
+    ("campaign-st06-stage-zh.png", 960, 540),
+    ("campaign-st06-well-zh.png", 960, 540),
+    ("campaign-st06-well-320x800-zh.png", 320, 800),
+    ("campaign-st06-well-en.png", 960, 540),
+    ("campaign-st06-chair-zh.png", 960, 540),
+    ("campaign-st06-plane-zh.png", 960, 540),
+    ("campaign-st06-plane-320x800-zh.png", 320, 800),
+    ("campaign-st06-pavilion-zh.png", 960, 540),
+    ("campaign-st06-ending-zh.png", 960, 540),
     ("campaign-st01-backstage-door-zh.png", 960, 540),
     ("campaign-st01-backstage-door-en.png", 960, 540),
     ("campaign-st01-drafts-zh.png", 960, 540),
@@ -140,8 +159,54 @@ M10_JINGWAN_FRAMES = tuple(
     for language in ("zh", "en")
 ) + (
     ("m10-rc02-desk-zh-960x540.png", 960, 540),
+) + tuple(
+    (f"m10-st05-{stage}-{language}-960x540.png", 960, 540)
+    for stage in ("courtyard-gate", "ending")
+    for language in ("zh", "en")
+) + tuple(
+    (f"m10-st05-stuck-bed-{language}-{width}x{height}.png", width, height)
+    for language in ("zh", "en")
+    for width, height in ((960, 540), (320, 800))
+) + (
+    ("m10-st05-letter-zh-960x540.png", 960, 540),
 )
-CAMPAIGN_MAP_FRAMES = CAMPAIGN_MAP_FRAMES + M10_JINGWAN_FRAMES
+# M16 route C: M16JingwanAfternoonTests (the afternoon card's two ways, the
+# crossing, the Jingwan quay and its stops, the evening and the last page).
+M16_JINGWAN_FRAMES = tuple(
+    (f"m16-{stage}-960x540.png", 960, 540)
+    for stage in ("afternoon-card-two-ways-zh", "jingwan-crossing-zh", "jingwan-quay-zh",
+                  "jingwan-counting-house-zh", "jingwan-evening-zh", "jingwan-ending-zh",
+                  "jingwan-ending-en")
+) + (
+    ("m16-jingwan-counting-house-zh-320x800.png", 320, 800),
+)
+# RC-03 by sea: RC03BaijiVoyageTests (the boat at the M09 quay steps, the
+# crossing, the Baiji pier, Chairman Luo's rota board and the ending).
+RC03_BAIJI_FRAMES = tuple(
+    (f"rc03-baiji-{stage}-960x540.png", 960, 540)
+    for stage in ("boat-card-zh", "crossing-zh", "pier-zh", "rota-board-zh", "ending-zh", "ending-en")
+)
+# RC-04 by sea: RC04DingYueVoyageTests (Qi Que's boat at the M09 quay, the
+# crossing, listening in the fog, the reef and the ending).
+RC04_REEF_FRAMES = tuple(
+    (f"rc04-reef-{stage}-960x540.png", 960, 540)
+    for stage in ("boat-card-zh", "crossing-zh", "listening-zh", "ding-yue-zh", "ending-zh", "ending-en")
+)
+# ST-02 in the M02 window: ST02LutingLanternDetourTests (the word from Luting,
+# the workshops and the old lock over the river at night, and the ending).
+ST02_LUTING_FRAMES = tuple(
+    (f"st02-luting-{stage}-960x540.png", 960, 540)
+    for stage in ("word-zh", "workshops-zh", "old-lock-zh", "ending-zh", "ending-en")
+)
+# ST-03 in the M02 window: ST03ZhonglingBathhouseDetourTests (the word from
+# Zhongling, the closed bathhouse and the plans over Zhongling at night, and
+# the ending).
+ST03_ZHONGLING_FRAMES = tuple(
+    (f"st03-zhongling-{stage}-960x540.png", 960, 540)
+    for stage in ("word-zh", "closed-zh", "plans-zh", "ending-zh", "ending-en")
+)
+CAMPAIGN_MAP_FRAMES = (CAMPAIGN_MAP_FRAMES + M10_JINGWAN_FRAMES + M16_JINGWAN_FRAMES + RC03_BAIJI_FRAMES +
+                       RC04_REEF_FRAMES + ST02_LUTING_FRAMES + ST03_ZHONGLING_FRAMES)
 # M00 pause: M00MemorialSquareTests. The custom pause card on a phone held
 # upright (320x800 captured as its 960x2400 logical canvas) in Chinese and
 # English, and the unchanged 16:9 card.
@@ -277,6 +342,12 @@ ADDITIONAL_UNITY_TESTS = {
             "Rpg.Tests.Editor.CampaignMapTests.CampaignJourneyOpensAfterDawnAndReturnsToTheSameLedger",
         "WhiteReedReturnButtonNamesTheMissedShowInBothLanguages":
             "Rpg.Tests.Editor.CampaignMapTests.WhiteReedReturnButtonNamesTheMissedShowInBothLanguages",
+        "WhiteReedHillPathPlaysTheThirdSquadAndWritesOnlyItsResolution":
+            "Rpg.Tests.Editor.CampaignMapTests.WhiteReedHillPathPlaysTheThirdSquadAndWritesOnlyItsResolution",
+        "WhiteReedHillPathFightsForTheSaltAndReturnsToTheTalks":
+            "Rpg.Tests.Editor.CampaignMapTests.WhiteReedHillPathFightsForTheSaltAndReturnsToTheTalks",
+        "WhiteReedStageTakesTaoJiHomeAndWritesOnlyHerFacts":
+            "Rpg.Tests.Editor.CampaignMapTests.WhiteReedStageTakesTaoJiHomeAndWritesOnlyHerFacts",
     },
     "Assets/Game/Tests/Editor/M10JingwanArrivalTests.cs": {
         "LinchaoFerryToTheJingwanAssemblyCapturesGameView":
@@ -285,6 +356,8 @@ ADDITIONAL_UNITY_TESTS = {
             "Rpg.Tests.Editor.M10JingwanArrivalTests.JingwanTheaterStepsToTheST01ChoiceCapturesGameView",
         "JingwanIntakeWindowShackAndAdoptionCapturesGameView":
             "Rpg.Tests.Editor.M10JingwanArrivalTests.JingwanIntakeWindowShackAndAdoptionCapturesGameView",
+        "JingwanCourtyardHousewarmingCapturesGameView":
+            "Rpg.Tests.Editor.M10JingwanArrivalTests.JingwanCourtyardHousewarmingCapturesGameView",
     },
     "Assets/Game/Tests/Editor/ST01PlaybillDetourTests.cs": {
         "WhiteReedBackstageOpensBetweenM02AndM03AndWritesOnlyTheDeparture":
@@ -317,6 +390,26 @@ ADDITIONAL_UNITY_TESTS = {
     "Assets/Game/Tests/Editor/M10WorldNoticeGameViewEvidenceTests.cs": {
         "LinchaoThirdOmenCapturesChineseAndEnglishGameViewEvidence":
             "Rpg.Tests.Editor.M10WorldNoticeGameViewEvidenceTests.LinchaoThirdOmenCapturesChineseAndEnglishGameViewEvidence",
+    },
+    "Assets/Game/Tests/Editor/M16JingwanAfternoonTests.cs": {
+        "TakingTheBoatSpendsTheAfternoonOnTheJingwanQuay":
+            "Rpg.Tests.Editor.M16JingwanAfternoonTests.TakingTheBoatSpendsTheAfternoonOnTheJingwanQuay",
+    },
+    "Assets/Game/Tests/Editor/RC03BaijiVoyageTests.cs": {
+        "TheBoatFromTheQuayStepsSettlesTheCaseOnBaijiIsland":
+            "Rpg.Tests.Editor.RC03BaijiVoyageTests.TheBoatFromTheQuayStepsSettlesTheCaseOnBaijiIsland",
+    },
+    "Assets/Game/Tests/Editor/RC04DingYueVoyageTests.cs": {
+        "QiQuesBoatFromTheQuayTakesDingYueAshore":
+            "Rpg.Tests.Editor.RC04DingYueVoyageTests.QiQuesBoatFromTheQuayTakesDingYueAshore",
+    },
+    "Assets/Game/Tests/Editor/ST02LutingLanternDetourTests.cs": {
+        "GoingToLutingPlaysTheFestivalAndReadsItsEnd":
+            "Rpg.Tests.Editor.ST02LutingLanternDetourTests.GoingToLutingPlaysTheFestivalAndReadsItsEnd",
+    },
+    "Assets/Game/Tests/Editor/ST03ZhonglingBathhouseDetourTests.cs": {
+        "GoingToZhonglingPlaysTheBathhouseAndReadsItsEnd":
+            "Rpg.Tests.Editor.ST03ZhonglingBathhouseDetourTests.GoingToZhonglingPlaysTheBathhouseAndReadsItsEnd",
     },
     "Assets/Game/Tests/Editor/M16EpilogueGameViewEvidenceTests.cs": {
         "DeskLetterReadoutsCaptureChineseAndEnglishGameViewEvidence":
@@ -490,9 +583,17 @@ ADDITIONAL_UNITY_TESTS = {
         "ThirdBellRequiresAnEarnedDefenseCompletionAndEndsAtTwelveYearsLater":
             "Rpg.Tests.Editor.WhitewaterRescueChoiceInputTests.ThirdBellRequiresAnEarnedDefenseCompletionAndEndsAtTwelveYearsLater",
     },
+    "Assets/Game/Tests/Editor/WhitewaterRollCallChoicePersistenceTests.cs": {
+        "FinishedRollCallChoicesViaContinuePersistAcrossPortraitAndLocaleSwitches":
+            "Rpg.Tests.Editor.WhitewaterRollCallChoicePersistenceTests.FinishedRollCallChoicesViaContinuePersistAcrossPortraitAndLocaleSwitches",
+    },
     "Assets/Game/Tests/Editor/M06MineCampSceneHostLifecycleTests.cs": {
         "MineCampBackPausesAndRequiresTwoDistinctReturnPresses":
             "Rpg.Tests.Editor.M06MineCampSceneHostLifecycleTests.MineCampBackPausesAndRequiresTwoDistinctReturnPresses",
+    },
+    "Assets/Game/Tests/Editor/M15FinalRollCallViewTests.cs": {
+        "ReadSteleChoicesStayImmediatelyAvailableAfterLiveLanguageAndAspectSwitch":
+            "Rpg.Tests.Editor.M15FinalRollCallViewTests.ReadSteleChoicesStayImmediatelyAvailableAfterLiveLanguageAndAspectSwitch",
     },
     "Assets/Game/Tests/Editor/M08LinchaoNightTownLoopTests.cs": {
         "NightTownLoopFromTheWorkshopToTheNoticeCapturesGameView":
@@ -535,6 +636,8 @@ ADDITIONAL_UNITY_TESTS = {
             "Rpg.Tests.Editor.RC05MountainSkirmishTests.GuardingTheSaltIsAnOrkFightThatOnlyRecordsTheSkirmish",
         "ALostFightRetriesFromItsOpeningAndLeavingRestoresTheParty":
             "Rpg.Tests.Editor.RC05MountainSkirmishTests.ALostFightRetriesFromItsOpeningAndLeavingRestoresTheParty",
+        "LeavingTheSkirmishMakesTheStorysOwnOrkGroupActiveAgain":
+            "Rpg.Tests.Editor.RC05MountainSkirmishTests.LeavingTheSkirmishMakesTheStorysOwnOrkGroupActiveAgain",
     },
 }
 # Standalone editor [Test] methods must be included in the exact test
@@ -922,6 +1025,36 @@ def validate_build_profile_player(report):
     return errors
 
 
+def validate_release_player(report, scenes=BUILD_SCENES):
+    """The Release profile build players get: no development switches, no
+    test assemblies, and one launch that reached the title without exceptions."""
+    if not isinstance(report, dict):
+        return ["M11 Release Player report must be a JSON object."]
+    errors = []
+    expected = {
+        "schema_version": 1, "unity_version": "6000.6.8f1",
+        "platform_guid": "cb423bfea44b4d658edb8bc5d91a3024",
+        "target": "StandaloneLinux64",
+        "release_profile": "Assets/Settings/Build Profiles/Rpg Release Linux.asset",
+        "result": "Succeeded", "development_build": False,
+        "total_errors": 0, "data_directory_present": True,
+        "test_hooks_absent": True, "booted_to_title": True, "boot_exceptions": 0,
+    }
+    for k, v in expected.items():
+        if report.get(k) != v or type(report.get(k)) != type(v):
+            errors.append(f"M11 invalid Release Player field: {k}.")
+    if report.get("scenes") != list(scenes):
+        errors.append("M11 Release build used a scene list different from global ORK scenes.")
+    if report.get("scripting_backend") not in ("Mono2x", "IL2CPP"):
+        errors.append("M11 Release build has no verified Standalone scripting backend.")
+    for k in ("executable_bytes", "build_report_bytes"):
+        if type(report.get(k)) is not int or report[k] <= 1024:
+            errors.append("M11 Release requires a nonempty actual player artifact: " + k)
+    if "not a user device" not in str(report.get("environment", "")):
+        errors.append("M11 Release evidence must identify CI and not a user device.")
+    return errors
+
+
 def validate_role_battle_player_frames(builds: Path) -> list[str]:
     errors = []
     for width, height in ROLE_BATTLE_PLAYER_SIZES:
@@ -984,7 +1117,7 @@ def editmode_markers_for(mode, has_trial_scene, expected_tests):
                "RPG_AUDIO_MIXER_VALIDATED",
                "RPG_LOCALIZATION_VALIDATED")
     if full_suite:
-        markers += (ORK_UI_MARKER,)
+        markers += (ORK_UI_MARKER, RELEASE_PLAYER_MARKER)
     if trial_suite:
         markers += TRIAL_MARKERS
     if "Rpg.Tests.Editor.EchoWellTrialTests.BellOnlyRescueWorksWithoutOptionalCluesOrEscortRope" in expected_tests:
@@ -1051,6 +1184,14 @@ def collect(mode):
     performance = None
     memory_phases = None
     test_player = None
+    if full_suite:
+        try:
+            release_path = evidence / "builds" / "rpg-release-linux.json"
+            errors.extend(validate_release_player(
+                json.loads(release_path.read_text()),
+                BUILD_SCENES if has_trial_scene else BUILD_SCENES[:1]))
+        except (OSError, ValueError, TypeError, AttributeError) as error:
+            errors.append(f"Missing or invalid M11 Linux Release Player evidence: {error}")
     if trial_suite:
         try:
             report_path = evidence / "builds" / "echo-well-test-linux.json"

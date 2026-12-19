@@ -65,6 +65,12 @@ namespace Rpg.Runtime
                 RefreshDistrictBadge();
         }
 
+        protected override void OnLocalizationChanged()
+        {
+            if (this != null && isActiveAndEnabled)
+                RefreshDistrictBadge();
+        }
+
         private void OnDisable()
         {
             if (districtPlate != null)

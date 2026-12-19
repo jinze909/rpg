@@ -93,6 +93,61 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void FocusCursor_ScalesForTallPortraitButtons_AndResizesBackForDesktop()
+        {
+            RpgLiveButtonFocusOrnament.ComputeCursorMetrics(
+                new Rect(0f, 0f, 326f, 46f), out float desktopSize, out float desktopBaseX, out float desktopBob);
+            Assert.That(desktopSize, Is.EqualTo(12f));
+            Assert.That(desktopBaseX, Is.EqualTo(11f));
+            Assert.That(desktopBob, Is.EqualTo(2f));
+
+            RpgLiveButtonFocusOrnament.ComputeCursorMetrics(
+                new Rect(0f, 0f, 700f, 134f), out float portraitSize, out float portraitBaseX, out float portraitBob);
+            Assert.That(portraitSize, Is.EqualTo(34f));
+            Assert.That(portraitBaseX, Is.EqualTo(31f));
+            Assert.That(portraitBob, Is.EqualTo(6f));
+
+            RpgLiveButtonFocusOrnament.ComputeCursorMetrics(
+                new Rect(0f, 0f, 120f, 100f), out float narrowSize, out _, out _);
+            Assert.That(narrowSize, Is.LessThanOrEqualTo(16f));
+
+            var root = new GameObject("UiFocusPortraitScaleRoot", typeof(RectTransform), typeof(Canvas));
+            try
+            {
+                var btnGo = new GameObject("PauseRowButton", typeof(RectTransform), typeof(Image), typeof(Button));
+                btnGo.transform.SetParent(root.transform, false);
+                var btnRect = btnGo.GetComponent<RectTransform>();
+                btnRect.sizeDelta = new Vector2(326f, 46f);
+                var button = btnGo.GetComponent<Button>();
+                button.targetGraphic = btnGo.GetComponent<Image>();
+
+                RpgLiveUiArtSkinOverhaul.SkinButton(button);
+                var ornament = btnGo.GetComponent<RpgLiveButtonFocusOrnament>();
+                var cursorRect = btnGo.transform.Find(RpgLiveUiArtSkinOverhaul.FocusCursorName)
+                    .GetComponent<RectTransform>();
+
+                ornament.OnSelect(null);
+                Assert.That(cursorRect.sizeDelta, Is.EqualTo(new Vector2(12f, 12f)));
+
+                // Simulate portrait phone resize (e.g. M00 pause 700x134 row).
+                btnRect.sizeDelta = new Vector2(700f, 134f);
+                ornament.OnSelect(null);
+                Assert.That(cursorRect.sizeDelta, Is.EqualTo(new Vector2(34f, 34f)));
+                Assert.That(cursorRect.anchoredPosition.x, Is.InRange(25f, 37f));
+
+                // Rotate back to desktop 16:9 size.
+                btnRect.sizeDelta = new Vector2(326f, 46f);
+                ornament.OnSelect(null);
+                Assert.That(cursorRect.sizeDelta, Is.EqualTo(new Vector2(12f, 12f)));
+                Assert.That(cursorRect.anchoredPosition.x, Is.InRange(9f, 13f));
+            }
+            finally
+            {
+                Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
         public void SkinPanelImage_UpgradesNamedMenuPanels_WhileSkippingFullScreenBackdropsAndSmallDots()
         {
             var root = new GameObject("UiPanelTestRoot", typeof(RectTransform), typeof(Canvas));

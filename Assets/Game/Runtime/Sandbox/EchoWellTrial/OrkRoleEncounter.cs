@@ -102,7 +102,7 @@ namespace Rpg.Runtime
         RpgBattleTurn IRpgBattleTurnSource.ReadTurn(int lastEnemySlot) =>
             new RpgBattleTurn(EnemyChooserActive || ActiveEnemyAction.HasValue ? 0 : -1, 1,
                 party != null && party.ChoosingRescuerIndex >= 0 && !IsPresenting, IsExposed, true,
-                view?.Canvas?.transform.Find("Enemy intent") as RectTransform);
+                FindEnemyIntentRect());
 
         public static RpgEnemyImpact? ImpactOf(Threat? threat) =>
             !threat.HasValue ? (RpgEnemyImpact?)null :
@@ -230,7 +230,7 @@ namespace Rpg.Runtime
             else if (observedBattle && !ending)
             {
                 ending = true;
-                RpgBattleActionBannerDirector.Instance?.DismissRoleAction(view?.Canvas);
+                DismissRoleActionBanner(view?.Canvas);
                 submittedActions.Clear();
                 turnSubmittedParty.Clear();
                 SetExchange(party.Beast.Status.IsDead
@@ -451,10 +451,12 @@ namespace Rpg.Runtime
                 // Present the committed health result, including a real
                 // bandage recovery; no extra animation for a cancelled hit.
                 Vector3 rootPosition = member.GameObject.transform.position;
-                popups?.TrySpawnHealthDelta(lastVisualPartyHp[i], hp,
-                    encounterCamera, rootPosition + Vector3.up * 0.72f);
-                sparks?.TryTriggerHealthLoss(lastVisualPartyHp[i], hp,
-                    encounterCamera, rootPosition + Vector3.up * 0.27f);
+                if (popups != null)
+                    popups.TrySpawnHealthDelta(lastVisualPartyHp[i], hp,
+                        encounterCamera, rootPosition + Vector3.up * 0.72f);
+                if (sparks != null)
+                    sparks.TryTriggerHealthLoss(lastVisualPartyHp[i], hp,
+                        encounterCamera, rootPosition + Vector3.up * 0.27f);
                 lastVisualPartyHp[i] = hp;
             }
         }
@@ -470,10 +472,14 @@ namespace Rpg.Runtime
             float now = Time.unscaledTime;
             if (hp != lastVisualBeastHp)
             {
-                RpgFloatingCombatPopupsDirector.Instance?.TrySpawnHealthDelta(lastVisualBeastHp, hp,
-                    encounterCamera, beastRenderer.bounds.center + Vector3.up * beastRenderer.bounds.extents.y);
-                RpgCombatHitSparkDirector.Instance?.TryTriggerHealthLoss(lastVisualBeastHp, hp,
-                    encounterCamera, beastRenderer.bounds.center);
+                var beastPopups = RpgFloatingCombatPopupsDirector.Instance;
+                if (beastPopups != null)
+                    beastPopups.TrySpawnHealthDelta(lastVisualBeastHp, hp,
+                        encounterCamera, beastRenderer.bounds.center + Vector3.up * beastRenderer.bounds.extents.y);
+                var beastSparks = RpgCombatHitSparkDirector.Instance;
+                if (beastSparks != null)
+                    beastSparks.TryTriggerHealthLoss(lastVisualBeastHp, hp,
+                        encounterCamera, beastRenderer.bounds.center);
                 if (hp > 0 && hp < lastVisualBeastHp)
                     beastRecoilUntil = now + 0.32f;
                 lastVisualBeastHp = hp;
@@ -541,8 +547,9 @@ namespace Rpg.Runtime
             int index = party.ChoosingRescuerIndex;
             Combatant actor = party.Members[index];
             var button = option == 0 ? view?.PrimaryButton : view?.SecondaryButton;
-            string caption = button != null
-                ? button.GetComponentInChildren<UnityEngine.UI.Text>()?.text : null;
+            var captionLabel = button != null
+                ? button.GetComponentInChildren<UnityEngine.UI.Text>() : null;
+            string caption = captionLabel != null ? captionLabel.text : null;
 
             // Player attacks use the exact native ORK AbilityShortcut.Use path
             // proven by OrkPartyBridge.TryAttackBeast, plus role scaling.
@@ -656,9 +663,22 @@ namespace Rpg.Runtime
         private void ShowAcceptedAction(BattleActionBannerKind kind, string caption)
         {
             if (string.IsNullOrWhiteSpace(caption)) return;
-            var intent = view?.Canvas?.transform.Find("Enemy intent") as RectTransform;
-            if (intent != null)
-                RpgBattleActionBannerDirector.Instance?.ShowAction(kind, caption, roleIntent: intent);
+            var intent = FindEnemyIntentRect();
+            var banner = RpgBattleActionBannerDirector.Instance;
+            if (intent != null && banner != null)
+                banner.ShowAction(kind, caption, roleIntent: intent);
+        }
+
+        private RectTransform FindEnemyIntentRect() =>
+            view != null && view.Canvas != null
+                ? view.Canvas.transform.Find("Enemy intent") as RectTransform
+                : null;
+
+        private static void DismissRoleActionBanner(Canvas canvas)
+        {
+            var banner = RpgBattleActionBannerDirector.Instance;
+            if (banner != null)
+                banner.DismissRoleAction(canvas);
         }
 
         private void ShowStartFailure()
@@ -680,7 +700,7 @@ namespace Rpg.Runtime
             }
 
             aftermath = new EchoWellRescueAftermath(trialParty, layout, art, Leave);
-            RpgBattleActionBannerDirector.Instance?.DismissRoleAction(view.Canvas);
+            DismissRoleActionBanner(view.Canvas);
             view.Dispose();
             view = null;
             foreach (LineRenderer line in threatLines)
@@ -700,7 +720,7 @@ namespace Rpg.Runtime
         {
             if (party == null || IsPresenting || leaving) return;
             leaving = true;
-            RpgBattleActionBannerDirector.Instance?.DismissRoleAction(view?.Canvas);
+            DismissRoleActionBanner(view?.Canvas);
             party.ResetEncounter();
             GetComponent<TrialFlowController>().ReturnToBootstrap();
         }
@@ -836,7 +856,7 @@ namespace Rpg.Runtime
 
         private void OnDestroy()
         {
-            RpgBattleActionBannerDirector.Instance?.DismissRoleAction(view?.Canvas);
+            DismissRoleActionBanner(view?.Canvas);
             RpgEchoWellBattleEffects.StopAll();
             aftermath?.Dispose();
             // Restore the owning camera before another scene uses its live
@@ -862,8 +882,10 @@ namespace Rpg.Runtime
             foreach (var item in restingPositions)
                 if (item.Key != null) item.Key.localPosition = item.Value;
             mapRenderer?.Dispose();
-            if (lineMaterial != null) Destroy(lineMaterial);
-            if (hitSound != null) Destroy(hitSound);
+            RpgPresentationMath.DestroySafe(lineMaterial);
+            lineMaterial = null;
+            RpgPresentationMath.DestroySafe(hitSound);
+            hitSound = null;
             view?.Dispose();
         }
 

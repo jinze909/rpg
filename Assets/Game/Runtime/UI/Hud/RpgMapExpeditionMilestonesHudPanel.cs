@@ -14,9 +14,8 @@ namespace Rpg.Runtime
     /// </summary>
     public sealed class RpgMapExpeditionMilestonesHudPanel : IDisposable
     {
-        // This panel is authored in Chinese only for now: read the zh-Hans table
-        // whatever the current language, so the copy matches the service records.
-        private static string Copy(string key) => RpgUiLocalization.Get(key, RpgUiLocalization.Chinese);
+        // Authored milestone titles, descriptions, and SummaryLineZh are authored in Chinese,
+        // while panel chrome and row badges/framing follow the active locale.
 
         public const float NarrowPortraitAspectThreshold = 0.60f;
 
@@ -46,13 +45,53 @@ namespace Rpg.Runtime
         private readonly Text _claimAllButtonText;
         private readonly Button _filterButton;
         private readonly Text _filterButtonText;
-        private readonly Font _font;
+        private readonly struct RowBinding
+        {
+            public readonly Text Label;
+            public readonly bool IsClaimed;
+            public readonly bool IsSatisfied;
+            public readonly string TitleZh;
+            public readonly int CurrentCount;
+            public readonly int TargetCount;
+            public readonly string DescriptionZh;
+            public readonly int SaltSilverReward;
+
+            public RowBinding(
+                Text label,
+                bool isClaimed,
+                bool isSatisfied,
+                string titleZh,
+                int currentCount,
+                int targetCount,
+                string descriptionZh,
+                int saltSilverReward)
+            {
+                Label = label;
+                IsClaimed = isClaimed;
+                IsSatisfied = isSatisfied;
+                TitleZh = titleZh;
+                CurrentCount = currentCount;
+                TargetCount = targetCount;
+                DescriptionZh = descriptionZh;
+                SaltSilverReward = saltSilverReward;
+            }
+        }
+
         private readonly List<GameObject> _spawnedRows = new List<GameObject>();
+        private readonly List<RowBinding> _rowBindings = new List<RowBinding>();
         private RpgMapMilestoneSummary _lastMilestoneSummary;
         private bool _isNarrowPortraitLayout;
         private bool _unclaimedOnly;
         private int _claimableCount;
         private int _claimedCount;
+        private int _milestoneCount;
+        private int _overallCompletionPercent;
+        private RpgMapCrossMapProgressSnapshot _lastProgress;
+        private bool _hasProgress;
+        private bool _hasClaimedStatus;
+        private int _lastClaimedCount;
+        private int _lastClaimedSilver;
+        private int _lastClaimedBalance;
         private bool _visible;
         private bool _disposed;
 
@@ -77,7 +116,6 @@ namespace Rpg.Runtime
             Action<string, int> setInt = null)
         {
             _bootstrapper = bootstrapper ?? throw new ArgumentNullException(nameof(bootstrapper));
-            _font = RpgUiLocalization.ResolveUiTextFontOrBuiltin();
 
             Action<RpgMapExpeditionMilestoneDef> onUnlocked = def =>
             {
@@ -151,15 +189,14 @@ namespace Rpg.Runtime
                 modal.transform,
                 "HeaderLabel",
                 new Vector2(0.04f, 0.89f), new Vector2(0.70f, 0.96f),
-                _font, 15, TextAnchor.MiddleLeft,
+                15, TextAnchor.MiddleLeft,
                 new Color(0.98f, 0.86f, 0.56f, 1f));
 
             _claimAllButton = CreateActionButton(
                 modal.transform,
                 "ClaimAllButton",
                 new Vector2(0.72f, 0.89f), new Vector2(0.96f, 0.96f),
-                Copy("map.expedition.milestones.claim_all_button"),
-                _font,
+                RpgUiLocalization.Get("map.expedition.milestones.claim_all_button"),
                 interactable: false,
                 HandleClaimAllClicked);
             _claimAllButtonText = _claimAllButton.GetComponentInChildren<Text>(true);
@@ -168,20 +205,20 @@ namespace Rpg.Runtime
                 modal.transform,
                 "SummaryLabel",
                 new Vector2(0.04f, 0.77f), new Vector2(0.96f, 0.88f),
-                _font, 12, TextAnchor.MiddleLeft,
+                12, TextAnchor.MiddleLeft,
                 new Color(0.84f, 0.92f, 0.96f, 1f));
 
             _statusText = CreateText(
                 modal.transform,
                 "StatusLabel",
                 new Vector2(0.04f, 0.69f), new Vector2(0.73f, 0.76f),
-                _font, 12, TextAnchor.MiddleLeft,
+                12, TextAnchor.MiddleLeft,
                 new Color(0.96f, 0.90f, 0.68f, 1f));
 
             _filterButton = CreateActionButton(
                 modal.transform, "ToggleUnclaimedFilterButton",
                 new Vector2(0.75f, 0.69f), new Vector2(0.96f, 0.76f),
-                Copy("map.expedition.milestones.filter_all"), _font, interactable: true,
+                RpgUiLocalization.Get("map.expedition.milestones.filter_all"), interactable: true,
                 () =>
                 {
                     if (CanReceiveInput() && _filterButton != null &&
@@ -201,6 +238,7 @@ namespace Rpg.Runtime
             _rowsRect.offsetMax = Vector2.zero;
             _rowContainer = rowsGo.transform;
 
+            RpgUiLocalization.Changed += RefreshLocalizedCopy;
             ApplyLayoutForViewportAspect(ResolveCurrentViewportAspect());
 
             _visible = false;
@@ -225,25 +263,22 @@ namespace Rpg.Runtime
             {
                 _modalRect.sizeDelta = ComputeNarrowPortraitModalSize(viewportAspect);
                 SetAnchors(_headerText.rectTransform, new Vector2(0.04f, 0.935f), new Vector2(0.96f, 0.980f));
-                _headerText.fontSize = 44;
 
                 SetAnchors((RectTransform)_claimAllButton.transform, new Vector2(0.04f, 0.875f), new Vector2(0.64f, 0.925f));
                 if (_claimAllButtonText != null)
                 {
-                    _claimAllButtonText.fontSize = 40;
+                    SetTextFontSize(_claimAllButtonText, 40);
                 }
 
                 SetAnchors((RectTransform)_filterButton.transform, new Vector2(0.66f, 0.875f), new Vector2(0.96f, 0.925f));
                 if (_filterButtonText != null)
                 {
-                    _filterButtonText.fontSize = 40;
+                    SetTextFontSize(_filterButtonText, 40);
                 }
 
                 SetAnchors(_summaryText.rectTransform, new Vector2(0.04f, 0.760f), new Vector2(0.96f, 0.868f));
-                _summaryText.fontSize = 36;
 
                 SetAnchors(_statusText.rectTransform, new Vector2(0.04f, 0.715f), new Vector2(0.96f, 0.755f));
-                _statusText.fontSize = 34;
 
                 SetAnchors(_rowsRect, new Vector2(0.04f, 0.020f), new Vector2(0.96f, 0.710f));
             }
@@ -251,29 +286,28 @@ namespace Rpg.Runtime
             {
                 _modalRect.sizeDelta = LegacyModalSize;
                 SetAnchors(_headerText.rectTransform, new Vector2(0.04f, 0.89f), new Vector2(0.70f, 0.96f));
-                _headerText.fontSize = 15;
 
                 SetAnchors((RectTransform)_claimAllButton.transform, new Vector2(0.72f, 0.89f), new Vector2(0.96f, 0.96f));
                 if (_claimAllButtonText != null)
                 {
-                    _claimAllButtonText.fontSize = 12;
+                    SetTextFontSize(_claimAllButtonText, 12);
                 }
 
                 SetAnchors((RectTransform)_filterButton.transform, new Vector2(0.75f, 0.69f), new Vector2(0.96f, 0.76f));
                 if (_filterButtonText != null)
                 {
-                    _filterButtonText.fontSize = 12;
+                    SetTextFontSize(_filterButtonText, 12);
                 }
 
                 SetAnchors(_summaryText.rectTransform, new Vector2(0.04f, 0.77f), new Vector2(0.96f, 0.88f));
-                _summaryText.fontSize = 12;
 
                 SetAnchors(_statusText.rectTransform, new Vector2(0.04f, 0.69f), new Vector2(0.73f, 0.76f));
-                _statusText.fontSize = 12;
 
                 SetAnchors(_rowsRect, new Vector2(0.04f, 0.04f), new Vector2(0.96f, 0.67f));
             }
 
+            UpdateHeaderFit();
+            UpdateSummaryAndStatusFit();
             RelayoutSpawnedRows();
         }
 
@@ -353,27 +387,15 @@ namespace Rpg.Runtime
                 }
             }
 
-            _headerText.text = string.Format(Copy("map.expedition.milestones.header"),
-                progress.OverallWorldCompletionPercent, _claimedCount, statuses.Count);
-
-            _summaryText.text = string.Format(Copy("map.expedition.milestones.progress_line1"),
-                                    progress.LootedCaches, progress.TotalCaches,
-                                    progress.UnlockedShortcuts, progress.TotalShortcuts,
-                                    progress.HeardRumors, progress.TotalFieldNpcs,
-                                    progress.InspectedStorySpots, progress.TotalStorySpots) + "\n" +
-                                string.Format(Copy("map.expedition.milestones.progress_line2"),
-                                    progress.ClaimedBounties, progress.TotalBounties,
-                                    progress.ClaimedCartographyMilestones, progress.TotalCartographyMilestones,
-                                    progress.SwornFactions, progress.TotalFactions) + "\n" +
-                                _lastMilestoneSummary.SummaryLineZh;
+            _overallCompletionPercent = progress.OverallWorldCompletionPercent;
+            _milestoneCount = statuses.Count;
+            _lastProgress = progress;
+            _hasProgress = true;
+            UpdateHeaderCopy();
+            UpdateSummaryCopy();
 
             UpdateClaimButtonState();
-            if (_filterButtonText != null)
-            {
-                _filterButtonText.text = Copy(_unclaimedOnly
-                    ? "map.expedition.milestones.filter_unclaimed"
-                    : "map.expedition.milestones.filter_all");
-            }
+            UpdateFilterButtonCopy();
 
             int visibleRowCount = 0;
             for (int i = 0; i < statuses.Count; i++)
@@ -396,17 +418,29 @@ namespace Rpg.Runtime
                 }
 
                 RpgMapExpeditionMilestoneDef d = st.Definition;
-                string badge = Copy(st.IsClaimed
-                    ? "map.expedition.milestones.badge_claimed"
-                    : (st.IsSatisfied ? "map.expedition.milestones.badge_claimable" : "map.expedition.milestones.badge_in_progress"));
-                string line = badge + string.Format(Copy("map.expedition.milestones.row"),
-                    d.TitleZh, st.CurrentCount, d.TargetCount, d.DescriptionZh, d.SaltSilverReward);
+                string line = FormatRowText(
+                    st.IsClaimed,
+                    st.IsSatisfied,
+                    d.TitleZh,
+                    st.CurrentCount,
+                    d.TargetCount,
+                    d.DescriptionZh,
+                    d.SaltSilverReward);
 
                 Color bg = st.IsClaimed
                     ? new Color(0.16f, 0.22f, 0.16f, 0.90f)
                     : (st.IsSatisfied ? new Color(0.26f, 0.23f, 0.14f, 0.94f) : new Color(0.12f, 0.14f, 0.19f, 0.86f));
 
-                SpawnInfoRow("MilestoneRow_" + d.Id, rowIndex++, rowHeight, spacing, line, bg);
+                Text label = SpawnInfoRow("MilestoneRow_" + d.Id, rowIndex++, rowHeight, spacing, line, bg);
+                _rowBindings.Add(new RowBinding(
+                    label,
+                    st.IsClaimed,
+                    st.IsSatisfied,
+                    d.TitleZh,
+                    st.CurrentCount,
+                    d.TargetCount,
+                    d.DescriptionZh,
+                    d.SaltSilverReward));
             }
         }
 
@@ -418,6 +452,17 @@ namespace Rpg.Runtime
             }
 
             _disposed = true;
+            RpgUiLocalization.Changed -= RefreshLocalizedCopy;
+            if (_claimAllButton != null)
+            {
+                _claimAllButton.onClick.RemoveAllListeners();
+            }
+
+            if (_filterButton != null)
+            {
+                _filterButton.onClick.RemoveAllListeners();
+            }
+
             _visible = false;
             ClearRows();
             RpgPresentationMath.DestroySafe(_rootObject);
@@ -477,8 +522,11 @@ namespace Rpg.Runtime
                 }
 
                 _bootstrapper.StatusHud.SyncFromDriver(_bootstrapper.Driver);
-                _statusText.text = string.Format(Copy("map.expedition.milestones.claimed_status"),
-                    claimed.Count, totalSilver, _bootstrapper.Driver.Facade.BountyAndSupply.SaltSilverBalance);
+                _hasClaimedStatus = true;
+                _lastClaimedCount = claimed.Count;
+                _lastClaimedSilver = totalSilver;
+                _lastClaimedBalance = _bootstrapper.Driver.Facade.BountyAndSupply.SaltSilverBalance;
+                UpdateStatusCopy();
             }
 
             Refresh();
@@ -501,16 +549,162 @@ namespace Rpg.Runtime
                     : new Color(0.16f, 0.17f, 0.20f, 0.70f);
             }
 
-            if (_claimAllButtonText != null)
+            UpdateClaimButtonCopy();
+        }
+
+        private void RefreshLocalizedCopy()
+        {
+            if (IsDisposed)
             {
-                _claimAllButtonText.text = canClaim
-                    ? string.Format(Copy("map.expedition.milestones.claim_button"),
-                        _claimableCount, _lastMilestoneSummary.UnclaimedSaltSilverReward)
-                    : Copy("map.expedition.milestones.claim_none");
+                return;
+            }
+
+            UpdateHeaderCopy();
+            UpdateSummaryCopy();
+            UpdateStatusCopy();
+            UpdateClaimButtonCopy();
+            UpdateFilterButtonCopy();
+            RefreshLocalizedRows();
+        }
+
+        private void RefreshLocalizedRows()
+        {
+            for (int i = 0; i < _rowBindings.Count; i++)
+            {
+                RowBinding binding = _rowBindings[i];
+                if (binding.Label != null)
+                {
+                    binding.Label.text = FormatRowText(
+                        binding.IsClaimed,
+                        binding.IsSatisfied,
+                        binding.TitleZh,
+                        binding.CurrentCount,
+                        binding.TargetCount,
+                        binding.DescriptionZh,
+                        binding.SaltSilverReward);
+                }
             }
         }
 
-        private void SpawnInfoRow(
+        private static string FormatRowText(
+            bool isClaimed,
+            bool isSatisfied,
+            string titleZh,
+            int currentCount,
+            int targetCount,
+            string descriptionZh,
+            int saltSilverReward)
+        {
+            string badge = RpgUiLocalization.Get(isClaimed
+                ? "map.expedition.milestones.badge_claimed"
+                : (isSatisfied ? "map.expedition.milestones.badge_claimable" : "map.expedition.milestones.badge_in_progress"));
+            return badge + string.Format(
+                RpgUiLocalization.Get("map.expedition.milestones.row"),
+                titleZh,
+                currentCount,
+                targetCount,
+                descriptionZh,
+                saltSilverReward);
+        }
+
+        private void UpdateSummaryAndStatusFit()
+        {
+            if (_summaryText != null)
+            {
+                SetTextFontSize(_summaryText, !_isNarrowPortraitLayout ? 12
+                    : RpgUiLocalization.Language == RpgUiLocalization.English ? 26 : 36);
+            }
+
+            if (_statusText != null)
+            {
+                SetTextFontSize(_statusText, !_isNarrowPortraitLayout ? 12
+                    : RpgUiLocalization.Language == RpgUiLocalization.English ? 30 : 34);
+            }
+        }
+
+        private void UpdateSummaryCopy()
+        {
+            if (_summaryText == null)
+            {
+                return;
+            }
+
+            UpdateSummaryAndStatusFit();
+            if (!_hasProgress)
+            {
+                return;
+            }
+
+            _summaryText.text = string.Format(RpgUiLocalization.Get("map.expedition.milestones.progress_line1"),
+                                    _lastProgress.LootedCaches, _lastProgress.TotalCaches,
+                                    _lastProgress.UnlockedShortcuts, _lastProgress.TotalShortcuts,
+                                    _lastProgress.HeardRumors, _lastProgress.TotalFieldNpcs,
+                                    _lastProgress.InspectedStorySpots, _lastProgress.TotalStorySpots) + "\n" +
+                                string.Format(RpgUiLocalization.Get("map.expedition.milestones.progress_line2"),
+                                    _lastProgress.ClaimedBounties, _lastProgress.TotalBounties,
+                                    _lastProgress.ClaimedCartographyMilestones, _lastProgress.TotalCartographyMilestones,
+                                    _lastProgress.SwornFactions, _lastProgress.TotalFactions) + "\n" +
+                                _lastMilestoneSummary.SummaryLineZh;
+        }
+
+        private void UpdateStatusCopy()
+        {
+            if (_statusText == null)
+            {
+                return;
+            }
+
+            UpdateSummaryAndStatusFit();
+            if (!_hasClaimedStatus)
+            {
+                return;
+            }
+
+            _statusText.text = string.Format(RpgUiLocalization.Get("map.expedition.milestones.claimed_status"),
+                _lastClaimedCount, _lastClaimedSilver, _lastClaimedBalance);
+        }
+
+        private void UpdateHeaderCopy()
+        {
+            UpdateHeaderFit();
+            _headerText.text = string.Format(RpgUiLocalization.Get("map.expedition.milestones.header"),
+                _overallCompletionPercent, _claimedCount, _milestoneCount);
+        }
+
+        private void UpdateHeaderFit()
+        {
+            // The full English title is wider. Keep its single line inside the portrait header.
+            SetTextFontSize(_headerText, !_isNarrowPortraitLayout ? 15
+                : RpgUiLocalization.Language == RpgUiLocalization.English ? 36 : 44);
+        }
+
+        private void UpdateClaimButtonCopy()
+        {
+            if (_claimAllButtonText == null)
+            {
+                return;
+            }
+
+            bool canClaim = _claimableCount > 0;
+            _claimAllButtonText.text = canClaim
+                ? string.Format(RpgUiLocalization.Get("map.expedition.milestones.claim_button"),
+                    _claimableCount, _lastMilestoneSummary.UnclaimedSaltSilverReward)
+                : RpgUiLocalization.Get("map.expedition.milestones.claim_none");
+        }
+
+        private void UpdateFilterButtonCopy()
+        {
+            if (_filterButtonText == null)
+            {
+                return;
+            }
+
+            _filterButtonText.text = RpgUiLocalization.Get(_unclaimedOnly
+                ? "map.expedition.milestones.filter_unclaimed"
+                : "map.expedition.milestones.filter_all");
+        }
+
+        private Text SpawnInfoRow(
             string name,
             int index,
             float height,
@@ -536,11 +730,12 @@ namespace Rpg.Runtime
                 rowGo.transform,
                 "Label",
                 labelMin, labelMax,
-                _font, rowFontSize, TextAnchor.MiddleLeft,
+                rowFontSize, TextAnchor.MiddleLeft,
                 Color.white);
             text.text = label;
 
             _spawnedRows.Add(rowGo);
+            return text;
         }
 
         private void RelayoutSpawnedRows()
@@ -569,7 +764,7 @@ namespace Rpg.Runtime
                 if (text != null)
                 {
                     SetAnchors(text.rectTransform, labelMin, labelMax);
-                    text.fontSize = rowFontSize;
+                    SetTextFontSize(text, rowFontSize);
                 }
             }
         }
@@ -638,6 +833,7 @@ namespace Rpg.Runtime
             }
 
             _spawnedRows.Clear();
+            _rowBindings.Clear();
         }
 
         private static GameObject CreateBox(
@@ -662,29 +858,37 @@ namespace Rpg.Runtime
             return go;
         }
 
+        private static void SetTextFontSize(Text label, int fontSize)
+        {
+            if (label == null)
+            {
+                return;
+            }
+
+            label.fontSize = fontSize;
+            label.resizeTextMaxSize = fontSize;
+        }
+
         private static Text CreateText(
             Transform parent,
             string name,
             Vector2 anchorMin,
             Vector2 anchorMax,
-            Font font,
             int fontSize,
             TextAnchor alignment,
             Color color)
         {
-            var go = new GameObject(name, typeof(RectTransform), typeof(Text));
-            go.transform.SetParent(parent, false);
-            var rect = go.GetComponent<RectTransform>();
+            Text text = RpgUiTheme.CreateLabel(parent, fontSize, Vector2.zero, Vector2.zero, color);
+            text.gameObject.name = name;
+            RectTransform rect = text.rectTransform;
             rect.anchorMin = anchorMin;
             rect.anchorMax = anchorMax;
             rect.offsetMin = Vector2.zero;
             rect.offsetMax = Vector2.zero;
-
-            var text = go.GetComponent<Text>();
-            text.font = font;
-            text.fontSize = fontSize;
+            text.resizeTextForBestFit = false;
             text.alignment = alignment;
-            text.color = color;
+            text.horizontalOverflow = HorizontalWrapMode.Wrap;
+            text.verticalOverflow = VerticalWrapMode.Truncate;
             return text;
         }
 
@@ -694,7 +898,6 @@ namespace Rpg.Runtime
             Vector2 anchorMin,
             Vector2 anchorMax,
             string label,
-            Font font,
             bool interactable,
             Action onClick)
         {
@@ -720,7 +923,7 @@ namespace Rpg.Runtime
                 go.transform,
                 "Text",
                 Vector2.zero, Vector2.one,
-                font, 12, TextAnchor.MiddleCenter,
+                12, TextAnchor.MiddleCenter,
                 Color.white);
             txt.text = label;
             return btn;

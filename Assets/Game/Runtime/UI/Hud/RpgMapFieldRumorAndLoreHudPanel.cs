@@ -20,8 +20,8 @@ namespace Rpg.Runtime
     /// </summary>
     public sealed class RpgMapFieldRumorAndLoreHudPanel : IDisposable
     {
-        // The panel lists Chinese data records (NPC names, rumor hints, lore
-        // spots, bearings), so its labels stay Chinese too; the copy lives in the Rpg UI tables.
+        // Authored NPC names, rumor hints, and lore descriptions are authored in Chinese,
+        // while panel navigation, progress, row status/detail framing, and status messages follow the active locale.
         private const string ZhLocale = RpgUiLocalization.Chinese;
         private const float NarrowPortraitAspectThreshold = 0.60f;
         private const float NarrowPortraitModalWidth = 900f;
@@ -48,18 +48,62 @@ namespace Rpg.Runtime
         private readonly Text _statusText;
         private readonly Button _rumorsTabButton;
         private readonly Button _loreTabButton;
+        private readonly struct RowBinding
+        {
+            public readonly bool IsLore;
+            public readonly Text TitleLabel;
+            public readonly Text DetailLabel;
+            public readonly bool Discovered;
+            public readonly string PrimaryZh;
+            public readonly string SecondaryZh;
+            public readonly bool HasTarget;
+            public readonly string TargetTitleZh;
+            public readonly int TileX;
+            public readonly int TileY;
+
+            public RowBinding(
+                bool isLore,
+                Text titleLabel,
+                Text detailLabel,
+                bool discovered,
+                string primaryZh,
+                string secondaryZh,
+                bool hasTarget,
+                string targetTitleZh,
+                int tileX,
+                int tileY)
+            {
+                IsLore = isLore;
+                TitleLabel = titleLabel;
+                DetailLabel = detailLabel;
+                Discovered = discovered;
+                PrimaryZh = primaryZh;
+                SecondaryZh = secondaryZh;
+                HasTarget = hasTarget;
+                TargetTitleZh = targetTitleZh;
+                TileX = tileX;
+                TileY = tileY;
+            }
+        }
+
         private readonly List<GameObject> _spawnedRows = new List<GameObject>();
         private readonly Dictionary<string, Button> _trackButtons =
             new Dictionary<string, Button>(StringComparer.Ordinal);
+        private readonly Dictionary<Text, string> _trackCaptionKeys = new Dictionary<Text, string>();
+        private readonly List<RowBinding> _rowBindings = new List<RowBinding>();
         private RpgMapRumorLoreTab _activeTab = RpgMapRumorLoreTab.FieldRumors;
         private RpgMapLivingWorldProgressSummary _lastProgressSummary;
         private RpgWorldMapId? _displayedMapId;
+        private string _displayedMapNameZh = string.Empty;
+        private string _displayedMapNameEn = string.Empty;
         private ulong _displayedRestoreRevision;
         private bool _undiscoveredOnly;
         private int _heardRumorCount;
         private int _totalRumorCount;
         private int _inspectedStorySpotCount;
         private int _totalStorySpotCount;
+        private string _statusKey;
+        private string _statusTargetZh;
         private string _nearestUndiscoveredId = string.Empty;
         private float _nearestUndiscoveredDistanceTiles;
         private string _nearestUndiscoveredLabelZh = string.Empty;
@@ -131,7 +175,7 @@ namespace Rpg.Runtime
             _rumorsTabButton = CreateActionButton(
                 modal.transform, "Tab_FieldRumors",
                 new Vector2(0.04f, 0.80f), new Vector2(0.49f, 0.88f),
-                RpgUiLocalization.Get("map.rumor.tab.rumors", ZhLocale), interactable: true,
+                RpgUiLocalization.Get("map.rumor.tab.rumors"), interactable: true,
                 () =>
                 {
                     _activeTab = RpgMapRumorLoreTab.FieldRumors;
@@ -141,7 +185,7 @@ namespace Rpg.Runtime
             _loreTabButton = CreateActionButton(
                 modal.transform, "Tab_StorySpots",
                 new Vector2(0.51f, 0.80f), new Vector2(0.96f, 0.88f),
-                RpgUiLocalization.Get("map.rumor.tab.lore", ZhLocale), interactable: true,
+                RpgUiLocalization.Get("map.rumor.tab.lore"), interactable: true,
                 () =>
                 {
                     _activeTab = RpgMapRumorLoreTab.StorySpots;
@@ -168,6 +212,7 @@ namespace Rpg.Runtime
             _rootObject.SetActive(false);
             ApplyLayoutForViewportAspect(ResolveCurrentViewportAspect());
             Refresh();
+            RpgUiLocalization.Changed += RefreshLocalizedNavigation;
         }
 
         public void ApplyLayoutForViewportAspect(float viewportAspect)
@@ -198,7 +243,7 @@ namespace Rpg.Runtime
                 SetAnchors(_progressText.rectTransform, new Vector2(0.04f, 0.77f), new Vector2(0.96f, 0.83f));
                 SetTextFontSize(_progressText, 48);
                 SetAnchors(_statusText.rectTransform, new Vector2(0.04f, 0.72f), new Vector2(0.96f, 0.76f));
-                SetTextFontSize(_statusText, 42);
+                SetTextFontSize(_statusText, ResolveNarrowPortraitStatusFontSize());
 
                 SetAnchors(_rowContainerRect, new Vector2(0.04f, NarrowPortraitRowsAnchorMinY), new Vector2(0.96f, NarrowPortraitRowsAnchorMaxY));
             }
@@ -318,11 +363,15 @@ namespace Rpg.Runtime
             if (_displayedMapId != mapId ||
                 _displayedRestoreRevision != _bootstrapper.SaveRestoreRevision)
             {
+                _statusKey = null;
+                _statusTargetZh = null;
                 _statusText.text = string.Empty;
             }
             _displayedMapId = mapId;
+            var displayedSpec = facade.Session.Host.Layout.Spec;
+            _displayedMapNameZh = displayedSpec.DisplayNameZh;
+            _displayedMapNameEn = displayedSpec.DisplayNameEn;
             _displayedRestoreRevision = _bootstrapper.SaveRestoreRevision;
-            string mapNameZh = facade.Session.Host.Layout.Spec.DisplayNameZh;
             Vector2 playerPos = facade.Session.Host.PlayerPosition;
             IReadOnlyDictionary<string, int> store = _bootstrapper.Store;
             Func<string, int> read = k => (store != null && store.TryGetValue(k, out int v)) ? v : 0;
@@ -337,9 +386,7 @@ namespace Rpg.Runtime
             _inspectedStorySpotCount = _lastProgressSummary.InspectedStorySpotCount;
             _totalStorySpotCount = _lastProgressSummary.TotalStorySpotCount;
 
-            _headerText.text = string.Format(RpgUiLocalization.Get("map.rumor.header", ZhLocale), mapNameZh);
-            _progressText.text = string.Format(RpgUiLocalization.Get("map.rumor.progress", ZhLocale),
-                _heardRumorCount, _totalRumorCount, _inspectedStorySpotCount, _totalStorySpotCount);
+            RefreshLocalizedNavigation();
 
             UpdateTabHighlight();
 
@@ -389,26 +436,12 @@ namespace Rpg.Runtime
                     bool foundMarker = hasTarget &&
                         RpgWorldLandmarkCatalog.TryGetMarker(mapId, npc.RumorTargetMarkerId, out targetMarker);
 
-                    string title = string.Format(
-                        RpgUiLocalization.Get(heard ? "map.rumor.row.heard" : "map.rumor.row.unheard", ZhLocale),
-                        npc.DisplayNameZh);
-                    string detail;
-                    if (heard)
-                    {
-                        detail = foundMarker
-                            ? string.Format(RpgUiLocalization.Get("map.rumor.row.hint_with_target", ZhLocale),
-                                npc.RumorHintZh, targetMarker.TitleZh)
-                            : npc.RumorHintZh;
-                    }
-                    else
-                    {
-                        detail = string.Format(RpgUiLocalization.Get("map.rumor.row.unheard_detail", ZhLocale),
-                            npc.Tile.x, npc.Tile.y);
-                    }
-
                     bool canTrack = heard && foundMarker;
+                    string captionKey = canTrack ? "map.rumor.row.track" : "map.rumor.row.no_lead";
                     string capturedMarkerId = npc.RumorTargetMarkerId;
                     string capturedMarkerTitle = foundMarker ? targetMarker.TitleZh : string.Empty;
+                    string title = FormatRumorRowTitle(heard, npc.DisplayNameZh);
+                    string detail = FormatRumorRowDetail(heard, foundMarker, npc.RumorHintZh, capturedMarkerTitle, npc.Tile.x, npc.Tile.y);
                     Button btn = SpawnActionRow(
                         "RumorRow_" + npc.Id,
                         rowIndex++,
@@ -418,11 +451,25 @@ namespace Rpg.Runtime
                         detail,
                         heard ? new Color(0.96f, 0.86f, 0.60f, 1f) : new Color(0.82f, 0.87f, 0.92f, 1f),
                         new Color(0.86f, 0.90f, 0.94f, 1f),
-                        RpgUiLocalization.Get(canTrack ? "map.rumor.row.track" : "map.rumor.row.no_lead", ZhLocale),
+                        RpgUiLocalization.Get(captionKey),
                         canTrack,
-                        () => HandleTrackClicked(capturedMarkerId, capturedMarkerTitle));
+                        () => HandleTrackClicked(capturedMarkerId, capturedMarkerTitle),
+                        out Text titleText,
+                        out Text detailText);
 
                     _trackButtons[npc.Id] = btn;
+                    _trackCaptionKeys.Add(btn.GetComponentInChildren<Text>(true), captionKey);
+                    _rowBindings.Add(new RowBinding(
+                        isLore: false,
+                        titleText,
+                        detailText,
+                        heard,
+                        npc.DisplayNameZh,
+                        npc.RumorHintZh,
+                        foundMarker,
+                        capturedMarkerTitle,
+                        npc.Tile.x,
+                        npc.Tile.y));
                 }
             }
             else
@@ -466,13 +513,8 @@ namespace Rpg.Runtime
                         continue;
                     }
 
-                    string title = inspected
-                        ? string.Format(RpgUiLocalization.Get("map.rumor.row.inspected", ZhLocale), spot.TitleZh)
-                        : RpgUiLocalization.Get("map.rumor.row.uninspected", ZhLocale);
-                    string detail = inspected
-                        ? spot.DescriptionZh
-                        : string.Format(RpgUiLocalization.Get("map.rumor.row.uninspected_detail", ZhLocale),
-                            spot.Tile.x, spot.Tile.y);
+                    string title = FormatLoreRowTitle(inspected, spot.TitleZh);
+                    string detail = FormatLoreRowDetail(inspected, spot.DescriptionZh, spot.Tile.x, spot.Tile.y);
 
                     SpawnInfoRow(
                         "LoreRow_" + spot.Id,
@@ -482,8 +524,150 @@ namespace Rpg.Runtime
                         title,
                         detail,
                         inspected ? new Color(0.16f, 0.22f, 0.18f, 0.90f) : new Color(0.12f, 0.13f, 0.17f, 0.86f),
-                        inspected ? new Color(0.96f, 0.86f, 0.60f, 1f) : new Color(0.82f, 0.87f, 0.92f, 1f));
+                        inspected ? new Color(0.96f, 0.86f, 0.60f, 1f) : new Color(0.82f, 0.87f, 0.92f, 1f),
+                        out Text titleText,
+                        out Text detailText);
+
+                    _rowBindings.Add(new RowBinding(
+                        isLore: true,
+                        titleText,
+                        detailText,
+                        inspected,
+                        spot.TitleZh,
+                        spot.DescriptionZh,
+                        hasTarget: false,
+                        targetTitleZh: string.Empty,
+                        spot.Tile.x,
+                        spot.Tile.y));
                 }
+            }
+        }
+
+        private void RefreshLocalizedNavigation()
+        {
+            if (IsDisposed || _bootstrapper.IsDisposed)
+                return;
+
+            // Keep navigation and counts scoped to the rows currently on screen.
+            // A map handoff can happen before the host refreshes those rows.
+            string name = RpgUiLocalization.Language == ZhLocale ? _displayedMapNameZh : _displayedMapNameEn;
+            _headerText.text = string.Format(RpgUiLocalization.Get("map.rumor.header"), name);
+            _progressText.text = string.Format(RpgUiLocalization.Get("map.rumor.progress"),
+                _heardRumorCount, _totalRumorCount, _inspectedStorySpotCount, _totalStorySpotCount);
+            _rumorsTabButton.GetComponentInChildren<Text>(true).text =
+                RpgUiLocalization.Get("map.rumor.tab.rumors");
+            _loreTabButton.GetComponentInChildren<Text>(true).text =
+                RpgUiLocalization.Get("map.rumor.tab.lore");
+            foreach (var caption in _trackCaptionKeys)
+                if (caption.Key != null)
+                    caption.Key.text = RpgUiLocalization.Get(caption.Value);
+            RefreshLocalizedRows();
+            RefreshStatusText();
+        }
+
+        private void RefreshLocalizedRows()
+        {
+            for (int i = 0; i < _rowBindings.Count; i++)
+            {
+                RowBinding binding = _rowBindings[i];
+                if (binding.IsLore)
+                {
+                    if (binding.TitleLabel != null)
+                    {
+                        binding.TitleLabel.text = FormatLoreRowTitle(binding.Discovered, binding.PrimaryZh);
+                    }
+
+                    if (binding.DetailLabel != null)
+                    {
+                        binding.DetailLabel.text = FormatLoreRowDetail(
+                            binding.Discovered, binding.SecondaryZh, binding.TileX, binding.TileY);
+                    }
+                }
+                else
+                {
+                    if (binding.TitleLabel != null)
+                    {
+                        binding.TitleLabel.text = FormatRumorRowTitle(binding.Discovered, binding.PrimaryZh);
+                    }
+
+                    if (binding.DetailLabel != null)
+                    {
+                        binding.DetailLabel.text = FormatRumorRowDetail(
+                            binding.Discovered,
+                            binding.HasTarget,
+                            binding.SecondaryZh,
+                            binding.TargetTitleZh,
+                            binding.TileX,
+                            binding.TileY);
+                    }
+                }
+            }
+        }
+
+        private static string FormatRumorRowTitle(bool heard, string npcDisplayNameZh)
+        {
+            return string.Format(
+                RpgUiLocalization.Get(heard ? "map.rumor.row.heard" : "map.rumor.row.unheard"),
+                npcDisplayNameZh);
+        }
+
+        private static string FormatRumorRowDetail(
+            bool heard,
+            bool foundMarker,
+            string rumorHintZh,
+            string targetMarkerTitleZh,
+            int tileX,
+            int tileY)
+        {
+            if (heard)
+            {
+                return foundMarker
+                    ? string.Format(RpgUiLocalization.Get("map.rumor.row.hint_with_target"),
+                        rumorHintZh, targetMarkerTitleZh)
+                    : rumorHintZh;
+            }
+
+            return string.Format(RpgUiLocalization.Get("map.rumor.row.unheard_detail"), tileX, tileY);
+        }
+
+        private static string FormatLoreRowTitle(bool inspected, string spotTitleZh)
+        {
+            return inspected
+                ? string.Format(RpgUiLocalization.Get("map.rumor.row.inspected"), spotTitleZh)
+                : RpgUiLocalization.Get("map.rumor.row.uninspected");
+        }
+
+        private static string FormatLoreRowDetail(bool inspected, string spotDescriptionZh, int tileX, int tileY)
+        {
+            return inspected
+                ? spotDescriptionZh
+                : string.Format(RpgUiLocalization.Get("map.rumor.row.uninspected_detail"), tileX, tileY);
+        }
+
+        private static int ResolveNarrowPortraitStatusFontSize()
+        {
+            return RpgUiLocalization.Language == ZhLocale ? 42 : 30;
+        }
+
+        private void RefreshStatusText()
+        {
+            if (_statusText == null)
+                return;
+
+            if (_isNarrowPortraitLayout)
+                SetTextFontSize(_statusText, ResolveNarrowPortraitStatusFontSize());
+
+            if (string.IsNullOrEmpty(_statusKey))
+            {
+                _statusText.text = string.Empty;
+            }
+            else if (_statusKey == "map.rumor.tracked")
+            {
+                _statusText.text = string.Format(RpgUiLocalization.Get(_statusKey), _statusTargetZh ?? string.Empty);
+            }
+            else
+            {
+                _statusText.text = RpgUiLocalization.Get(_statusKey);
             }
         }
 
@@ -494,9 +678,20 @@ namespace Rpg.Runtime
                 return;
             }
 
+            RpgUiLocalization.Changed -= RefreshLocalizedNavigation;
             _disposed = true;
             _visible = false;
             ClearRows();
+            if (_rumorsTabButton != null)
+            {
+                _rumorsTabButton.onClick.RemoveAllListeners();
+            }
+
+            if (_loreTabButton != null)
+            {
+                _loreTabButton.onClick.RemoveAllListeners();
+            }
+
             RpgPresentationMath.DestroySafe(_rootObject);
         }
 
@@ -512,7 +707,9 @@ namespace Rpg.Runtime
             // A queued click can target a row from a previous map or save.
             // Rebuild from the authoritative state and require a new click.
             Refresh();
-            _statusText.text = RpgUiLocalization.Get("map.rumor.stale", ZhLocale);
+            _statusKey = "map.rumor.stale";
+            _statusTargetZh = null;
+            RefreshStatusText();
             return false;
         }
 
@@ -528,7 +725,9 @@ namespace Rpg.Runtime
             {
                 facade.Session.SyncHud();
                 _bootstrapper.StatusHud.SyncFromDriver(_bootstrapper.Driver);
-                _statusText.text = string.Format(RpgUiLocalization.Get("map.rumor.tracked", ZhLocale), markerTitleZh);
+                _statusKey = "map.rumor.tracked";
+                _statusTargetZh = markerTitleZh;
+                RefreshStatusText();
             }
         }
 
@@ -553,7 +752,8 @@ namespace Rpg.Runtime
             if (img != null)
             {
                 img.color = Color.white;
-                img.canvasRenderer.SetColor(btn.colors.normalColor * btn.colors.colorMultiplier);
+                btn.targetGraphic = img;
+                RpgUiTheme.ApplyButtonRestingTint(btn);
             }
         }
 
@@ -568,7 +768,9 @@ namespace Rpg.Runtime
             Color detailColor,
             string buttonLabel,
             bool interactable,
-            Action onClick)
+            Action onClick,
+            out Text titleText,
+            out Text detailText)
         {
             var rowGo = new GameObject(name, typeof(RectTransform), typeof(Image));
             rowGo.transform.SetParent(_rowContainer, false);
@@ -588,7 +790,7 @@ namespace Rpg.Runtime
             // The text column ends before the status button starts, so the
             // button never covers the end of the name or the lead line.
             float textRight = _isNarrowPortraitLayout ? PortraitRowTextRight : 0.78f;
-            Text titleText = CreateText(
+            titleText = CreateText(
                 rowGo.transform,
                 "Title",
                 new Vector2(0.02f, 0.54f), new Vector2(textRight, 0.96f),
@@ -597,7 +799,7 @@ namespace Rpg.Runtime
             titleText.fontStyle = FontStyle.Bold;
             titleText.text = title;
 
-            Text detailText = CreateText(
+            detailText = CreateText(
                 rowGo.transform,
                 "Detail",
                 new Vector2(0.02f, 0.05f), new Vector2(textRight, 0.52f),
@@ -630,7 +832,9 @@ namespace Rpg.Runtime
             string title,
             string detail,
             Color background,
-            Color titleColor)
+            Color titleColor,
+            out Text titleText,
+            out Text detailText)
         {
             var rowGo = new GameObject(name, typeof(RectTransform), typeof(Image));
             rowGo.transform.SetParent(_rowContainer, false);
@@ -645,7 +849,7 @@ namespace Rpg.Runtime
 
             int titleFontSize = _isNarrowPortraitLayout ? 54 : 18;
             int detailFontSize = _isNarrowPortraitLayout ? 36 : 14;
-            Text titleText = CreateText(
+            titleText = CreateText(
                 rowGo.transform,
                 "Title",
                 new Vector2(0.025f, 0.54f), new Vector2(0.975f, 0.96f),
@@ -654,7 +858,7 @@ namespace Rpg.Runtime
             titleText.fontStyle = FontStyle.Bold;
             titleText.text = title;
 
-            Text detailText = CreateText(
+            detailText = CreateText(
                 rowGo.transform,
                 "Detail",
                 new Vector2(0.025f, 0.05f), new Vector2(0.975f, 0.52f),
@@ -674,7 +878,17 @@ namespace Rpg.Runtime
 
         private void ClearRows()
         {
+            foreach (Button btn in _trackButtons.Values)
+            {
+                if (btn != null)
+                {
+                    btn.onClick.RemoveAllListeners();
+                }
+            }
+
             _trackButtons.Clear();
+            _trackCaptionKeys.Clear();
+            _rowBindings.Clear();
             for (int i = 0; i < _spawnedRows.Count; i++)
             {
                 GameObject row = _spawnedRows[i];

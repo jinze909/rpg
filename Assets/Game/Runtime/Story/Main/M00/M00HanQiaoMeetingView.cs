@@ -35,6 +35,8 @@ namespace Rpg.Runtime
         private bool delivered;
         private bool disposed;
         private bool? portraitLayout;
+        private string lastRenderedPassageKey;
+        private bool restoringFinishedPager;
         // Expand draws the 960-wide reference canvas at one third scale on a 320px phone.
         private const float PhonePrimaryControlHeight = 136f;
         private RpgDialoguePager pager;
@@ -106,7 +108,7 @@ namespace Rpg.Runtime
             // there is no nameplate to follow.
             pager = RpgDialoguePager.AttachScene(dialogue, null, null, () =>
             {
-                if (!disposed && !CanvasDestroyed())
+                if (!disposed && !restoringFinishedPager && !CanvasDestroyed())
                     Refresh();
             });
             pager.HoldChoices(choices);
@@ -137,6 +139,8 @@ namespace Rpg.Runtime
                 Dispose();
                 return;
             }
+            string passageKey = CurrentPassageKey();
+            bool keepFinished = lastRenderedPassageKey == passageKey && pager != null && !pager.IsReading;
             if (stageIcon != null)
                 RpgStoryArtResolver.ApplyPixelSprite(stageIcon, ResolveStageSprite());
 
@@ -158,8 +162,13 @@ namespace Rpg.Runtime
                 choices[i].gameObject.SetActive(!delivered && visible);
             }
             continueButton.gameObject.SetActive(!delivered && CurrentBeat.CanContinue);
+            lastRenderedPassageKey = passageKey;
             if (pager != null)
+            {
                 pager.Sync();
+                if (keepFinished)
+                    RestoreFinishedPager();
+            }
             Button firstVisible = CurrentBeat.CanContinue ? continueButton : null;
             if (CurrentBeat.Choices.Length != 0)
                 firstVisible = choices[0];
@@ -169,6 +178,27 @@ namespace Rpg.Runtime
             if (!delivered)
                 RpgInputAdapter.KeepDialogFocus(canvasObject.transform, firstVisible);
         }
+
+        // FinishAll raises PageTurned synchronously. A layout/localization
+        // restore must not re-enter Refresh through our own page callback.
+        private void RestoreFinishedPager()
+        {
+            restoringFinishedPager = true;
+            try
+            {
+                if (pager.IsReading)
+                    pager.FinishAll();
+                pager.RevealPage();
+            }
+            finally
+            {
+                restoringFinishedPager = false;
+            }
+        }
+
+        private string CurrentPassageKey() =>
+            $"{(int)sequence.Stage}:{(sequence.OpeningChoice.HasValue ? (int)sequence.OpeningChoice.Value : -1)}:" +
+            $"{(sequence.NextStepChoice.HasValue ? (int)sequence.NextStepChoice.Value : -1)}:{(delivered ? 1 : 0)}";
 
         private Sprite ResolveStageSprite()
         {
@@ -206,6 +236,7 @@ namespace Rpg.Runtime
             bool portrait = aspect <= 0.60f;
             if (portraitLayout == portrait)
                 return;
+            bool keepFinished = lastRenderedPassageKey != null && pager != null && !pager.IsReading;
             portraitLayout = portrait;
 
             if (backdrop != null)
@@ -259,6 +290,8 @@ namespace Rpg.Runtime
                 if (nextLabel != null)
                     SetType(nextLabel, portrait ? 30 : 14, !portrait);
                 pager.Sync();
+                if (keepFinished)
+                    RestoreFinishedPager();
             }
         }
 

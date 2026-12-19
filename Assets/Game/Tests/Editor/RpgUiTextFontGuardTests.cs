@@ -64,16 +64,23 @@ namespace Rpg.Tests.Editor
                 UnityEditor.AssetDatabase.GetAssetPath(pinned));
             Assert.That(importer.fontRenderingMode, Is.EqualTo(UnityEditor.FontRenderingMode.HintedSmooth));
             Assert.That(pinned.dynamic, Is.True, "UGUI needs the outline font at the actual screen size.");
+            var previousFiltering = QualitySettings.anisotropicFiltering;
             string previousLanguage = RpgUiLocalization.Language;
             try
             {
                 RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                 Assert.That(RpgUiLocalization.ResolveUiTextFont(), Is.SameAs(pinned),
                     "English UI text uses the pinned UI font.");
+                pinned.RequestCharactersInTexture("Attack 2 10/10", 14);
+                Assert.That(pinned.material.mainTexture.anisoLevel, Is.Zero);
 
                 RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                 Assert.That(RpgUiLocalization.ResolveUiTextFont(), Is.SameAs(pinned),
                     "Chinese UI text uses the pinned UI font.");
+                pinned.RequestCharactersInTexture("桥身在晃，举盾，沈砾呢？", 17);
+                Assert.That(pinned.material.mainTexture.anisoLevel, Is.Zero);
+                Assert.That(QualitySettings.anisotropicFiltering, Is.EqualTo(previousFiltering),
+                    "UI font sampling must not change how the world is rendered.");
             }
             finally
             {

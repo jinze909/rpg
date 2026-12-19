@@ -630,5 +630,62 @@ namespace Rpg.Tests.Editor
                 UnityEngine.Object.DestroyImmediate(root);
             }
         }
+
+        [Test]
+        public void ReconPulseHudBarLiveLocale_TranslatesButtonBannerAndPingsImmediatelyWithoutUpdateCooldownDisplay()
+        {
+            var root = new GameObject("ReconImmediateLiveLocaleRoot");
+            try
+            {
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                using (var boot = new RpgMapSceneBootstrapper(
+                    initialMapId: RpgWorldMapId.EchoWell,
+                    overrideTileSlices: new Sprite[] { null }))
+                {
+                    var bar = new RpgMapReconPulseHudBar(root.transform, boot, cooldownSeconds: 4f);
+                    try
+                    {
+                        var kind = RpgMapReconPingKind.UnheardRumorNpc;
+                        Assert.IsTrue(bar.TrySetFilterKind(kind));
+                        Assert.IsTrue(bar.TryClickPulseScan(10f));
+                        Assert.Greater(bar.LastPingCount, 0);
+                        ApplyPortraitLayout(bar);
+
+                        string zhBanner = bar.BannerText;
+                        string zhPings = bar.PingsText;
+                        StringAssert.Contains("冷却中 (4s)", bar.ButtonLabelText);
+                        StringAssert.Contains("守井老索工", zhPings);
+
+                        // Switch to English without calling UpdateCooldownDisplay().
+                        RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                        Assert.AreEqual("Wait (4s)", bar.ButtonLabelText);
+                        StringAssert.Contains("] Found ", bar.BannerText);
+                        StringAssert.Contains("Veteran Well Rigger", bar.PingsText);
+                        Canvas.ForceUpdateCanvases();
+                        AssertFitsPortrait(bar.PanelRect);
+
+                        // Switch back to Chinese without calling UpdateCooldownDisplay().
+                        RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                        Assert.AreEqual("冷却中 (4s)", bar.ButtonLabelText);
+                        Assert.AreEqual(zhBanner, bar.BannerText);
+                        Assert.AreEqual(zhPings, bar.PingsText);
+                        Canvas.ForceUpdateCanvases();
+                        AssertFitsPortrait(bar.PanelRect);
+                    }
+                    finally
+                    {
+                        bar.Dispose();
+                    }
+
+                    // Disposed bar must stay unsubscribed from live locale switches without throwing.
+                    Assert.DoesNotThrow(() => RpgUiLocalization.SetLanguage(RpgUiLocalization.English));
+                    Assert.DoesNotThrow(() => RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese));
+                }
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
     }
 }

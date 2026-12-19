@@ -139,7 +139,18 @@ jobs:
         run: |
           test "$(cat artifacts/p0/test-editor-exit-code.txt)" = 0
           grep -Fx 'RPG_WINDOWS_PLAYER_BUILT' artifacts/p0/editmode.log
+          test -f artifacts/windows-player/Rpg.exe
           test -z "$(git status --porcelain -- Assets Packages ProjectSettings)"
+
+      # The workflow's windows-boot job starts this Player on Windows.
+      - name: Keep the built Windows64 Player for the boot check
+        if: steps.phase.outputs.mode == 'windows'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: rpg-windows-player-${{ inputs.revision }}-attempt-${{ github.run_attempt }}
+          path: artifacts/windows-player/
+          if-no-files-found: error
+          retention-days: 7
 
       - name: Preserve logs, test XML, package lock, and candidate files
         if: always()

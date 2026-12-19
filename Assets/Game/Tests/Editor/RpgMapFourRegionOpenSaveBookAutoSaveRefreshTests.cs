@@ -29,6 +29,7 @@ namespace Rpg.Tests.Editor
                     const string row = "MapPlayModeUiRoot/MapSaveSlotHudPanel/SaveSlotModalBox/SaveSlotRows/SaveSlotRow_AutoSave/";
                     Button ButtonAt(string name) => host.transform.Find(row + name).GetComponent<Button>();
                     string Label() => host.transform.Find(row + "Label").GetComponent<Text>().text;
+                    string silverPrefix = RpgUiLocalization.Language == RpgUiLocalization.Chinese ? "盐银 " : "Salt silver ";
 
                     Assert.IsTrue(ctrl.QuickMenuDockHud.TryClickModalButton(RpgMapModalKind.SaveSlots), context);
                     StringAssert.Contains("0/4", panel.HeaderText, context);
@@ -41,7 +42,7 @@ namespace Rpg.Tests.Editor
                     Assert.AreEqual(RpgMapModalKind.SaveSlots, ctrl.QuickMenuDockHud.ActiveHighlightedModal, context);
                     StringAssert.Contains("1/4", panel.HeaderText, context);
                     Assert.IsTrue(ButtonAt("LoadButton").IsInteractable(), context);
-                    StringAssert.Contains("盐银 " + shop.SaltSilverBalance, Label(), context);
+                    StringAssert.Contains(silverPrefix + shop.SaltSilverBalance, Label(), context);
                     Assert.IsTrue(storage.TryRead(key, out string first), context);
                     var retiredDelete = ButtonAt("DeleteButton").onClick;
 
@@ -51,7 +52,7 @@ namespace Rpg.Tests.Editor
                     ctrl.ProcessInputFrame(new RpgMapInputFrame { QuickAutoSavePressed = true }, 0.05f);
                     Assert.IsTrue(storage.TryRead(key, out string second), context);
                     Assert.AreNotEqual(first, second, context);
-                    StringAssert.Contains("盐银 " + expectedSilver, Label(), context);
+                    StringAssert.Contains(silverPrefix + expectedSilver, Label(), context);
                     retiredDelete.Invoke();
                     Assert.IsTrue(storage.TryRead(key, out string retained), context);
                     Assert.AreEqual(second, retained, context);
@@ -60,7 +61,11 @@ namespace Rpg.Tests.Editor
                     // The current row can load the new snapshot on its first click.
                     shop.AddSaltSilver(21);
                     ButtonAt("LoadButton").onClick.Invoke();
-                    StringAssert.Contains("已读取", panel.StatusText, context);
+                    Assert.AreEqual(
+                        string.Format(RpgUiLocalization.Get("map.save_slot.status.loaded"),
+                            RpgMapSaveSlotManager.GetLocalizedSlotDisplayName(RpgMapSaveSlotId.AutoSave),
+                            spec.DisplayNameZh, expectedSilver),
+                        panel.StatusText, context);
                     Assert.AreEqual(expectedSilver, boot.Driver.Facade.BountyAndSupply.SaltSilverBalance, context);
                     Assert.AreEqual(spec.MapId, boot.Driver.Facade.CurrentMapId, context);
                     Assert.AreEqual(RpgMapModalKind.SaveSlots, ctrl.MenuRouter.ActiveModal, context);

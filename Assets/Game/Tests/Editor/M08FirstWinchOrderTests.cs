@@ -396,5 +396,66 @@ namespace Rpg.Tests.Editor
             Assert.That(session.TryAssemble(), Is.True);
             return session;
         }
+
+        [Test]
+        public void FinishedWinchOrderControlsStayVisibleAcrossLanguageAndAspectChanges()
+        {
+            var root = new GameObject("M08 winch choice persistence");
+            string previousLanguage = RpgUiLocalization.Language;
+            M08FirstWinchOrderView view = null;
+            try
+            {
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                var session = new M08FirstWinchOrderSession();
+                view = new M08FirstWinchOrderView(root.transform, session, _ => { });
+                Assert.That(view.Pager, Is.Not.Null);
+
+                view.Pager.FinishAll();
+                AssertControlVisible(view.PrimaryButton);
+                AssertControlVisible(view.SecondaryButton);
+
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                view.LayoutForViewportAspect(320f / 800f);
+                Assert.That(view.Pager.IsReading, Is.False);
+                AssertControlVisible(view.PrimaryButton);
+                AssertControlVisible(view.SecondaryButton);
+
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                view.LayoutForViewportAspect(16f / 9f);
+                Assert.That(view.Pager.IsReading, Is.False);
+                AssertControlVisible(view.PrimaryButton);
+
+                // Acquiring the gear advances the passage and resets paging to page 0.
+                view.PrimaryButton.onClick.Invoke();
+                Assert.That(session.HasScrapGear, Is.True);
+                Assert.That(view.Pager.PageIndex, Is.Zero);
+                view.Pager.FinishAll();
+                AssertControlVisible(view.SecondaryButton);
+
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                view.LayoutForViewportAspect(320f / 800f);
+                Assert.That(view.Pager.IsReading, Is.False);
+                AssertControlVisible(view.SecondaryButton);
+            }
+            finally
+            {
+                view?.Dispose();
+                RpgUiLocalization.SetLanguage(previousLanguage);
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        private static void AssertControlVisible(Button button)
+        {
+            Assert.That(button.gameObject.activeSelf, Is.True);
+            Assert.That(button.IsInteractable(), Is.True);
+            var group = button.GetComponent<CanvasGroup>();
+            if (group != null)
+            {
+                Assert.That(group.alpha, Is.EqualTo(1f));
+                Assert.That(group.interactable, Is.True);
+                Assert.That(group.blocksRaycasts, Is.True);
+            }
+        }
     }
 }

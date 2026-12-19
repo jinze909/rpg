@@ -68,7 +68,7 @@ namespace Rpg.Tests.Editor
                     Assert.AreEqual(21, ctrl.CampHaven.GetDiscountedUnitCost(mapId, "flare"));
 
                     Assert.IsTrue(ctrl.MenuRouter.OpenModal(RpgMapModalKind.CampMerchant));
-                    StringAssert.Contains("折扣 30%", ctrl.MenuRouter.MerchantPanel.HeaderText);
+                    StringAssert.Contains(RpgUiLocalization.Language == RpgUiLocalization.Chinese ? "折扣 30%" : "30% discount", ctrl.MenuRouter.MerchantPanel.HeaderText);
                     Assert.IsTrue(ctrl.MenuRouter.MerchantPanel.TryClickBuySupply("flare"));
                     expectedSilver -= 21;
                     Assert.AreEqual(expectedSilver, economy.SaltSilverBalance);

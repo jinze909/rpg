@@ -312,5 +312,113 @@ namespace Rpg.Tests.Editor
                 Assert.That(hub.CountSettledStories(), Is.EqualTo(1));
             }
         }
+
+        [Test]
+        public void FinishedChoiceControlsStayVisibleAcrossLanguageAndAspectChanges()
+        {
+            float previousTyping = RpgDialoguePager.CharactersPerSecond;
+            try
+            {
+                RpgDialoguePager.CharactersPerSecond = 0f;
+                var facts = new Facts();
+                using var host = Open(facts);
+                var view = host.ActiveView;
+                view.LeaveAfterReading = () => { };
+
+                view.Pager.FinishAll();
+                view.Pager.RevealPage();
+
+                AssertChoiceControlsAcrossLocaleAndAspect(
+                    view,
+                    "ST-01 White Reed inspect",
+                    new[] { view.WastebasketButton, view.RehearsalBookButton, view.LedgerButton });
+
+                // Advancing to a new backstage beat updates the passage cleanly.
+                view.WastebasketButton.onClick.Invoke();
+
+                Choose(view, view.RehearsalBookButton);
+                Choose(view, view.LedgerButton);
+                Choose(view, view.AskLiuManButton);
+                Choose(view, view.AskLiuLingButton);
+
+                Assert.That(view.Session.Phase, Is.EqualTo(ST01WhiteReedPhase.DecideDeparture));
+                Assert.That(view.Pager.IsReading, Is.True,
+                    "Entering the departure choice must start on page 1 before finishing.");
+
+                view.Pager.FinishAll();
+                view.Pager.RevealPage();
+
+                AssertChoiceControlsAcrossLocaleAndAspect(
+                    view,
+                    "ST-01 White Reed departure choice",
+                    new[] { view.TalkItOutButton, view.StageKidnappingButton });
+            }
+            finally
+            {
+                RpgDialoguePager.CharactersPerSecond = previousTyping;
+            }
+        }
+
+        private static void AssertChoiceControlsAcrossLocaleAndAspect(
+            ST01WhiteReedBackstageView view, string stageName, Button[] buttons)
+        {
+            var sizes = new[] { new Vector2Int(960, 540), new Vector2Int(320, 800) };
+            foreach (string lang in new[] { RpgUiLocalization.Chinese, RpgUiLocalization.English })
+            {
+                RpgUiLocalization.SetLanguage(lang);
+                foreach (Vector2Int size in sizes)
+                {
+                    view.LayoutForViewportAspect((float)size.x / size.y);
+                    Canvas.ForceUpdateCanvases();
+                    string context = $"{stageName} ({lang}, {size.x}x{size.y})";
+
+                    Assert.That(view.Pager.IsReading, Is.False,
+                        context + " must keep finished choices visible after language/aspect changes.");
+                    Assert.That(view.Pager.ChoiceAlpha, Is.EqualTo(1f).Within(0.001f),
+                        context + " choices must stay at full opacity.");
+                    Assert.That(view.Pager.NextButton.gameObject.activeInHierarchy, Is.False,
+                        context + " next button must stay hidden once choices are shown.");
+
+                    for (int i = 0; i < buttons.Length; i++)
+                    {
+                        Button button = buttons[i];
+                        Assert.That(button.gameObject.activeInHierarchy, Is.True,
+                            context + " button " + i + " must be visible.");
+                        Assert.That(button.interactable, Is.True,
+                            context + " button " + i + " must be interactable.");
+
+                        Text label = button.GetComponentInChildren<Text>();
+                        Assert.That(label, Is.Not.Null, context + " label " + i);
+                        Assert.That(string.IsNullOrEmpty(label.text), Is.False,
+                            context + " label " + i + " must not be empty.");
+
+                        Rect labelRect = label.rectTransform.rect;
+                        Assert.That(labelRect.width, Is.GreaterThan(0f), context + " label " + i);
+                        Assert.That(labelRect.height, Is.GreaterThan(0f), context + " label " + i);
+
+                        TextGenerationSettings actualSettings = label.GetGenerationSettings(labelRect.size);
+                        var actual = new TextGenerator();
+                        Assert.That(actual.Populate(label.text, actualSettings), Is.True,
+                            context + " label " + i + " failed to populate.");
+                        Assert.That(actual.characterCountVisible, Is.GreaterThan(0),
+                            context + " label " + i + " must render visible characters.");
+
+                        TextGenerationSettings settings = actualSettings;
+                        if (label.resizeTextForBestFit && actual.fontSizeUsedForBestFit > 0)
+                        {
+                            settings.resizeTextForBestFit = false;
+                            settings.fontSize = Mathf.RoundToInt(
+                                actual.fontSizeUsedForBestFit / Mathf.Max(0.0001f, settings.scaleFactor));
+                        }
+                        settings.verticalOverflow = VerticalWrapMode.Overflow;
+                        var unclipped = new TextGenerator();
+                        Assert.That(unclipped.Populate(label.text, settings), Is.True,
+                            context + " label " + i + " failed to populate unclipped.");
+                        Assert.That(actual.characterCountVisible, Is.EqualTo(unclipped.characterCountVisible),
+                            context + " label " + i + " is clipped.");
+                    }
+                }
+            }
+        }
     }
 }

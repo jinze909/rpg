@@ -6,6 +6,7 @@ using NUnit.Framework;
 using Rpg.Runtime;
 using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
@@ -73,6 +74,22 @@ namespace Rpg.Tests.Editor
                     () => route.AtWhiteReedTroupe, 2.5f);
                 Assert.That(hud.InvestigateButton.gameObject.activeSelf, Is.True,
                     "The real stage-door trigger offers the backstage stop.");
+
+                // The playbill's road is the evening road: a dusk wash over
+                // every prop and actor, lamps above it, the stage lit.
+                RpgCampaignEvening evening = route.Evening;
+                Assert.That(evening, Is.Not.Null, "The road after the playbill is at dusk.");
+                Assert.That(evening.Wash.sortingOrder, Is.GreaterThan(RpgMapDecorRenderer.SortingOrderFor(0)),
+                    "The wash covers every y-sorted prop and actor.");
+                Assert.That(evening.Lamps.Count, Is.GreaterThanOrEqualTo(3));
+                Assert.That(evening.Lamps.All(lamp => lamp.sortingOrder > evening.Wash.sortingOrder), Is.True);
+                var stage = new Vector2(RpgCampaignRoute.StageDoor.x + 1f, RpgCampaignRoute.StageDoor.y + 1.6f);
+                Assert.That(evening.Lamps.Any(lamp =>
+                    Vector2.Distance(lamp.transform.localPosition, stage) < 0.5f), Is.True, "The stage is lit.");
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                hud.LayoutForViewportAspect(16f / 9f);
+                hud.WorldCamera.Render();
+                RpgFrameCapture.CaptureOverlayCanvasAt(hud.Canvas, "campaign-white-reed-dusk-stage-zh", 960, 540);
 
                 RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                 Assert.That(returnLabel.text, Is.EqualTo("返回主线（错过今晚的戏）"),
@@ -164,6 +181,7 @@ namespace Rpg.Tests.Editor
                 Assert.That(ledger.Panel.gameObject.activeInHierarchy, Is.False);
                 Assert.That(RpgInputAdapter.IsWorldMapContextActive, Is.True);
                 var route = map.CampaignRoute;
+                Assert.That(route.Evening, Is.Null, "The daytime road has no dusk wash.");
                 CaptureRoute(route.Hud);
                 var left = new RpgMapInputFrame { Move = Vector2.left };
                 Vector2 origin = route.Position;
@@ -267,12 +285,12 @@ namespace Rpg.Tests.Editor
         // The post-workshop campaign: M07 returned, the deposit paid and the
         // first notice read, walked to the ledger the map leaves from (the
         // M09 berth table is next).
-        private static IEnumerator ReachLedger(Transform root, CampaignRun run)
+        private static IEnumerator ReachLedger(Transform root, CampaignRun run, bool taoJiRescued = false)
         {
             Assert.That(ReturnOpeningContinuation.TryResetPreviousOutboundFacts(run.Write), Is.True);
             ReturnStoryResumeTests.SeedVerifiedM06(run.Read, run.Write, M06RescuePlan.OfficialHandover);
             Assert.That(M07ExtractionFacts.TryRecord(ReturnStoryResumeTests.RecordFor(
-                M06RescuePlan.OfficialHandover, M07LiangChoice.StayOnIsland, false, 120), run.Read, run.Write), Is.True);
+                M06RescuePlan.OfficialHandover, M07LiangChoice.StayOnIsland, taoJiRescued, 120), run.Read, run.Write), Is.True);
             Assert.That(M07ExtractionFacts.TryRecordReturnVoyage(run.Read, run.Write), Is.True);
             ReturnStoryResumeTests.PayWorkshopDeposit(run.Read, run.Write);
             // The night town walks the player to the first notice; this
@@ -470,8 +488,453 @@ namespace Rpg.Tests.Editor
             }
         }
 
+        [UnityTest]
+        public IEnumerator WhiteReedHillPathPlaysTheThirdSquadAndWritesOnlyItsResolution()
+        {
+            EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            yield return new EnterPlayMode(expectDomainReload: true);
+            yield return null;
+            yield return ClimbTheHillPathAfterReload(guardSalt: false);
+            yield return new ExitPlayMode();
+        }
+
+        // RC05-SKIRMISH-001: the ORK fight at the standoff, fought on the
+        // west road itself, hands the screen from the case to the battle
+        // panel and back, with the road frozen underneath.
+        [UnityTest]
+        public IEnumerator WhiteReedHillPathFightsForTheSaltAndReturnsToTheTalks()
+        {
+            EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            yield return new EnterPlayMode(expectDomainReload: true);
+            yield return null;
+            yield return ClimbTheHillPathAfterReload(guardSalt: true);
+            yield return new ExitPlayMode();
+        }
+
+        // RC-05 on the west road: the night at the pass up the hill path,
+        // the sacks walked down to the salt boat, then the mill, the
+        // standoff and the decision back up the hill path.
+        private static IEnumerator ClimbTheHillPathAfterReload(bool guardSalt)
+        {
+            yield return LoadBootstrap();
+            string language = RpgUiLocalization.Language;
+            var root = new GameObject("White Reed hill path");
+            var run = new CampaignRun();
+            try
+            {
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                yield return ReachLedger(root.transform, run);
+                // M00: the player saw an old woman wiping Hao Lie's name.
+                run.Write(M00MemorialSquare.OldWomanStoneKey, 1);
+                var entry = run.Entry;
+                var ledger = entry.CommandHub.LedgerHost.ActiveView;
+                var writes = run.Writes;
+                int Read(string key) => run.Read(key);
+                Assert.That(entry.CommandHub.RosterHub.IsCaseAvailable(ReturnRosterCaseId.RC05ThirdSquad), Is.True);
+                writes.Clear();
+                ledger.DepartureButton.onClick.Invoke();
+                yield return null;
+
+                var map = entry.ActiveMap;
+                var route = map.CampaignRoute;
+                var hud = route.Hud;
+                var visit = entry.ActiveMountainRoad;
+                Assert.That(visit, Is.Not.Null);
+                Assert.That(visit.Offered, Is.True);
+
+                // Over the northern bridge and west along the plain to the
+                // foot of the hill path, past the empty stage.
+                WalkUntil(map, new RpgMapInputFrame { Move = Vector2.up },
+                    () => route.Position.y >= 20.5f, 0.75f);
+                WalkUntil(map, new RpgMapInputFrame { Move = Vector2.left },
+                    () => route.Position.x <= 11.9f, 9f);
+                WalkUntil(map, new RpgMapInputFrame { Move = Vector2.up },
+                    () => route.StopHere == RC05MountainRoadVisit.HillPathStop, 2.5f);
+                Assert.That(hud.InvestigateButton.isActiveAndEnabled, Is.True,
+                    "The real hill-path trigger offers the third squad's trail.");
+                hud.LayoutForViewportAspect(16f / 9f);
+                hud.WorldCamera.Render();
+                if (!guardSalt) RpgFrameCapture.CaptureOverlayCanvasAt(hud.Canvas, "campaign-rc05-hill-path-zh", 960, 540);
+
+                map.ProcessInputFrame(new RpgMapInputFrame { InteractPressed = true }, 0.016f);
+                Assert.That(entry.ActiveMode, Is.EqualTo(ReturnCampaignEntryMode.RosterCase));
+                Assert.That(RpgInputAdapter.IsUiContextActive, Is.True);
+                var view = visit.ActiveView;
+                Assert.That(view, Is.Not.Null);
+                Assert.That(view.Session.Stage, Is.EqualTo(RC05Stage.MountainPassTracking));
+                var storyCanvas = view.Panel.GetComponentInParent<Canvas>();
+                hud.LayoutCaseForViewportAspect(view, 16f / 9f);
+                hud.WorldCamera.Render();
+                if (!guardSalt) RpgFrameCapture.CaptureOverlayCanvasAt(storyCanvas, "campaign-rc05-pass-zh", 960, 540);
+                ReadThenChoose(view, view.ObserveRollCallButton);
+                Assert.That(view.Session.Stage, Is.EqualTo(RC05Stage.SaltGrainBoatTrial));
+                ReadThenChoose(view, view.DeliverSaltGrainButton);
+                Assert.That(view.IsDisposed, Is.True, "Carrying the sacks is a walk, not a line of text.");
+                Assert.That(visit.CarryingSalt, Is.True);
+                map.ProcessInputFrame(new RpgMapInputFrame(), 0.016f);
+                Assert.That(entry.ActiveMode, Is.EqualTo(ReturnCampaignEntryMode.CampaignMap));
+                Assert.That(RpgInputAdapter.IsWorldMapContextActive, Is.True);
+                Assert.That(writes, Is.Empty, "The trail and the sacks are scene events.");
+
+                // Not up the mountain again until the boat has the sacks.
+                map.ProcessInputFrame(new RpgMapInputFrame { InteractPressed = true }, 0.016f);
+                Assert.That(visit.ActiveCard, Is.Not.Null);
+                Assert.That(visit.ActiveCard.BodyKey, Is.EqualTo(RC05MountainRoadVisit.CarryingKey));
+                visit.ActiveCard.Choice(0).onClick.Invoke();
+                map.ProcessInputFrame(new RpgMapInputFrame(), 0.016f);
+                Assert.That(entry.ActiveMode, Is.EqualTo(ReturnCampaignEntryMode.CampaignMap));
+
+                // Down to the planks south of the ferry, where the boat waits.
+                WalkUntil(map, new RpgMapInputFrame { Move = Vector2.down },
+                    () => route.Position.y <= 15.6f, 2f);
+                WalkUntil(map, new RpgMapInputFrame { Move = Vector2.left },
+                    () => route.StopHere == RC05MountainRoadVisit.SaltLandingStop, 1.5f);
+                Assert.That(hud.InvestigateButton.isActiveAndEnabled, Is.True);
+                map.ProcessInputFrame(new RpgMapInputFrame { InteractPressed = true }, 0.016f);
+                var card = visit.ActiveCard;
+                Assert.That(card, Is.Not.Null);
+                Assert.That(card.BodyKey, Is.EqualTo(RC05MountainRoadVisit.LandingWaitingKey));
+                Assert.That(entry.ActiveMode, Is.EqualTo(ReturnCampaignEntryMode.RosterCase));
+                hud.LayoutCaseForViewportAspect(card, 16f / 9f);
+                hud.WorldCamera.Render();
+                if (!guardSalt) RpgFrameCapture.CaptureOverlayCanvasAt(card.Canvas, "campaign-rc05-salt-boat-zh", 960, 540);
+                card.Choice(0).onClick.Invoke();
+                Assert.That(visit.SaltDelivered, Is.True);
+                Assert.That(card.BodyKey, Is.EqualTo(RC05MountainRoadVisit.LandingCountKey));
+                Assert.That(card.Body.text.Replace("\n", ""), Does.Contain("数对了"));
+                hud.WorldCamera.Render();
+                if (!guardSalt) RpgFrameCapture.CaptureOverlayCanvasAt(card.Canvas, "campaign-rc05-count-zh", 960, 540);
+                card.Choice(0).onClick.Invoke();
+                Assert.That(card.IsDisposed, Is.True);
+                map.ProcessInputFrame(new RpgMapInputFrame(), 0.016f);
+                Assert.That(writes, Is.Empty, "The count at the boat is a scene event.");
+
+                // Back up the hill path: the squad meets the player at the mill.
+                WalkUntil(map, new RpgMapInputFrame { Move = Vector2.right },
+                    () => route.Position.x >= 11.6f, 1.5f);
+                WalkUntil(map, new RpgMapInputFrame { Move = Vector2.up },
+                    () => route.StopHere == RC05MountainRoadVisit.HillPathStop, 2.5f);
+                map.ProcessInputFrame(new RpgMapInputFrame { InteractPressed = true }, 0.016f);
+                view = visit.ActiveView;
+                Assert.That(view, Is.Not.Null);
+                Assert.That(view.Session.Stage, Is.EqualTo(RC05Stage.MillMeeting));
+                storyCanvas = view.Panel.GetComponentInParent<Canvas>();
+                hud.LayoutCaseForViewportAspect(view, 16f / 9f);
+                hud.WorldCamera.Render();
+                view.Pager.FinishAll();
+                Assert.That(view.Pager.FullText, Does.Contain("十二个人"));
+                if (!guardSalt) RpgFrameCapture.CaptureOverlayCanvasAt(storyCanvas, "campaign-rc05-mill-zh", 960, 540);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                view.Pager.FinishAll();
+                Assert.That(view.Pager.FullText, Does.Contain("Twelve men"));
+                hud.WorldCamera.Render();
+                if (!guardSalt) RpgFrameCapture.CaptureOverlayCanvasAt(storyCanvas, "campaign-rc05-mill-en", 960, 540);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+
+                ReadThenChoose(view, view.MentionStoneButton);
+                Assert.That(view.Session.OldWomanStoneMentioned, Is.True);
+                ReadThenChoose(view, view.VerifyZhengYuanButton);
+                Assert.That(view.Session.RealZhengYuanVerified, Is.True,
+                    "The squad book and the scout are at the mill.");
+                ReadThenChoose(view, view.ProceedTalksButton);
+                Assert.That(view.AtStandoff, Is.True);
+                view.Pager.FinishAll();
+                Assert.That(view.GuardSaltButton.isActiveAndEnabled && view.GuardSaltButton.IsInteractable(),
+                    Is.True, "Guarding the salt (the ORK skirmish) is offered on the road.");
+                if (!guardSalt)
+                {
+                    RpgFrameCapture.CaptureOverlayCanvasAt(storyCanvas, "campaign-rc05-standoff-zh", 960, 540);
+                    ReadThenChoose(view, view.ProceedTalksButton); // hear them out
+                }
+                else
+                {
+                    yield return GuardTheSaltOnTheRoad(entry, map, visit, view, storyCanvas);
+                }
+                Assert.That(view.Session.Stage, Is.EqualTo(RC05Stage.ThreePartyDecision));
+                Assert.That(view.Session.SkirmishOccurred, Is.EqualTo(guardSalt));
+                Assert.That(writes, Is.Empty, "Investigating is not a decision.");
+                ReadThenChoose(view, view.CivilianPardonButton);
+                Assert.That(view.IsDisposed, Is.False, "The ending stays readable after the commit.");
+                Assert.That(view.Session.Stage, Is.EqualTo(RC05Stage.Completed));
+                Assert.That(RC05ThirdSquadFacts.TryRead(Read, out RC05ThirdSquadRecord? record), Is.True);
+                Assert.That(record.HasValue, Is.True);
+                Assert.That(record.Value.Resolution, Is.EqualTo(RC05Resolution.CivilianPardon));
+                Assert.That(Read(RC05ThirdSquadFacts.RealZhengYuanVerifiedKey), Is.EqualTo(1));
+                Assert.That(Read(RC05ThirdSquadFacts.OldWomanStoneMentionedKey), Is.EqualTo(1));
+                Assert.That(Read(RC05ThirdSquadFacts.SkirmishKey), Is.EqualTo(guardSalt ? 1 : 0));
+                Assert.That(writes, Is.Not.Empty);
+                Assert.That(writes.All(key => key.StartsWith("rpg.story.rc05.")), Is.True,
+                    "Only RC-05 facts: " + string.Join(", ", writes));
+                view.Pager.FinishAll();
+                RpgFrameCapture.CaptureOverlayCanvasAt(storyCanvas,
+                    guardSalt ? "campaign-rc05-ending-fought-zh" : "campaign-rc05-ending-zh", 960, 540);
+                ReadThenChoose(view, view.BackToRoadButton);
+                Assert.That(view.IsDisposed, Is.True);
+                map.ProcessInputFrame(new RpgMapInputFrame(), 0.016f);
+                Assert.That(entry.ActiveMode, Is.EqualTo(ReturnCampaignEntryMode.CampaignMap));
+                Assert.That(RpgInputAdapter.IsWorldMapContextActive, Is.True);
+
+                // A settled case lists no entry on the road (CAMPAIGN_MAP.md).
+                Assert.That(route.StopHere, Is.EqualTo(RC05MountainRoadVisit.HillPathStop));
+                Assert.That(visit.Offered, Is.False);
+                Assert.That(hud.InvestigateButton.gameObject.activeSelf, Is.False);
+
+                writes.Clear();
+                hud.ReturnButton.onClick.Invoke();
+                Assert.That(writes, Is.EquivalentTo(new[] { "rpg.story.map.white-reed.footing" }));
+                Assert.That(entry.ActiveMode, Is.EqualTo(ReturnCampaignEntryMode.StoryLedger));
+                Assert.That(entry.ActiveMountainRoad, Is.Null);
+                Assert.That(entry.TryBuildProgressSnapshot(out var snapshot), Is.True);
+                Assert.That(snapshot.RC05State, Is.EqualTo(ReturnRosterCaseState.Settled));
+            }
+            finally
+            {
+                run.Scene?.Dispose();
+                Object.Destroy(root);
+                RpgUiLocalization.SetLanguage(language);
+            }
+        }
+
+        // At the standoff on the road: "guard the salt" starts the ORK fight.
+        // The case panel (with the frozen road above it) gives way to the
+        // battle panel, the road takes no steps or presses meanwhile, and
+        // winning brings the same case panel back for the talks.
+        private static IEnumerator GuardTheSaltOnTheRoad(ReturnCampaignEntryHost entry,
+            RpgMapPlayModeController map, RC05MountainRoadVisit visit, RC05ThirdSquadView view, Canvas storyCanvas)
+        {
+            double deadline = UnityEditor.EditorApplication.timeSinceStartup + 30;
+            while (!GamingIsLove.ORKFramework.ORK.Initialized && UnityEditor.EditorApplication.timeSinceStartup < deadline)
+                yield return null;
+            Assert.That(GamingIsLove.ORKFramework.ORK.Initialized, Is.True);
+            var party = GamingIsLove.ORKFramework.ORK.Game.PlayerHandler.GetGroup(0);
+            var route = map.CampaignRoute;
+            var hud = route.Hud;
+            Vector2 standing = route.Position;
+
+            ReadThenChoose(view, view.GuardSaltButton);
+            RC05MountainSkirmish skirmish = visit.Host.ActiveSkirmish;
+            Assert.That(skirmish, Is.Not.Null, "Guarding the salt starts the fight on the road.");
+            RpgSkirmishRunner runner = skirmish.Runner;
+            yield return RC05MountainSkirmishTests.WaitFor(() => runner.Phase != RpgSkirmishPhase.Loading,
+                45, "the ORK party on the road", runner);
+            Assert.That(runner.Phase, Is.EqualTo(RpgSkirmishPhase.Fighting),
+                "The road runs in Bootstrap, so the fight borrows its ORK bridge: " +
+                runner.Error + " / " + runner.Describe());
+            yield return RC05MountainSkirmishTests.WaitFor(() => runner.Director.ChoosingAlly >= 0, 30,
+                "the first chooser", runner);
+            yield return RC05MountainSkirmishTests.WaitFor(() => skirmish.View.Commands[0].gameObject.activeSelf, 5,
+                "the first commands", runner);
+
+            // Only the battle panel is up: no case text, no road HUD, no map input.
+            Canvas battle = skirmish.View.Panel.GetComponentInParent<Canvas>();
+            Assert.That(battle.isActiveAndEnabled, Is.True);
+            Assert.That(view.Panel.gameObject.activeInHierarchy, Is.False, "The fight panel replaces the case panel.");
+            Assert.That(storyCanvas.gameObject.activeInHierarchy, Is.False,
+                "The frozen road above the case text goes with the case panel.");
+            Assert.That(hud.Canvas.gameObject.activeInHierarchy, Is.False, "The road HUD stays down during the fight.");
+            Assert.That(entry.ActiveMode, Is.EqualTo(ReturnCampaignEntryMode.RosterCase));
+            Assert.That(RpgInputAdapter.IsUiContextActive, Is.True);
+            yield return RC05MountainSkirmishTests.WaitFor(() => EventSystem.current != null &&
+                EventSystem.current.currentSelectedGameObject == skirmish.View.Commands[0].gameObject,
+                5, "Strike receives focus on the road", runner);
+            for (int i = 0; i < 15; i++)
+                map.ProcessInputFrame(new RpgMapInputFrame { Move = Vector2.left }, 1f / 30f);
+            map.ProcessInputFrame(new RpgMapInputFrame { InteractPressed = true }, 1f / 30f);
+            Assert.That(route.Position, Is.EqualTo(standing), "The road does not walk under the fight.");
+            Assert.That(visit.ActiveCard, Is.Null);
+            Assert.That(visit.Host.ActiveSkirmish, Is.SameAs(skirmish), "A press on the road does not end the fight.");
+            Assert.That(hud.Canvas.gameObject.activeInHierarchy, Is.False);
+            RpgFrameCapture.CaptureOverlayCanvasAt(battle, "campaign-rc05-skirmish-zh", 960, 540);
+
+            yield return RC05MountainSkirmishTests.Fight(runner, RC05MountainSkirmishTests.WinningLine, 6,
+                skirmish.View);
+            yield return RC05MountainSkirmishTests.WaitFor(() => runner.Phase != RpgSkirmishPhase.Fighting, 20,
+                "ORK to end the fight on the road", runner);
+            Assert.That(runner.Phase, Is.EqualTo(RpgSkirmishPhase.Won));
+            Assert.That(GamingIsLove.ORKFramework.ORK.Game.Combatants.GetInBattle(), Is.Empty);
+            Assert.That(GamingIsLove.ORKFramework.ORK.Game.PlayerHandler.GetGroup(0), Is.SameAs(party),
+                "The road's own ORK party comes back after the fight.");
+            RpgFrameCapture.CaptureOverlayCanvasAt(battle, "campaign-rc05-skirmish-won-zh", 960, 540);
+            Assert.That(route.Position, Is.EqualTo(standing));
+
+            RC05MountainSkirmishTests.SubmitBattleButton(skirmish.View.Commands[0]); // go on
+            Assert.That(skirmish.IsDisposed, Is.True);
+            Assert.That(visit.Host.ActiveSkirmish, Is.Null);
+            Assert.That(view.IsDisposed, Is.False);
+            Assert.That(view.Panel.gameObject.activeInHierarchy, Is.True, "The case panel comes back for the talks.");
+            Assert.That(storyCanvas.gameObject.activeInHierarchy, Is.True);
+            map.ProcessInputFrame(new RpgMapInputFrame(), 1f / 30f);
+            Assert.That(entry.ActiveMode, Is.EqualTo(ReturnCampaignEntryMode.RosterCase),
+                "The talks are still the open case, not the road.");
+            Assert.That(hud.Canvas.gameObject.activeInHierarchy, Is.False);
+            Assert.That(RpgInputAdapter.IsUiContextActive, Is.True);
+            yield return RC05MountainSkirmishTests.WaitFor(() =>
+            {
+                GameObject selected = EventSystem.current != null ? EventSystem.current.currentSelectedGameObject : null;
+                return selected != null && selected.transform.IsChildOf(storyCanvas.transform);
+            }, 5, "focus back on the case panel");
+            view.Pager.FinishAll();
+            Assert.That(view.Pager.FullText, Does.Contain("山路上那一仗打完"));
+            hud.LayoutCaseForViewportAspect(view, 4f / 3f);
+            hud.LayoutCaseForViewportAspect(view, 16f / 9f);
+            hud.WorldCamera.Render();
+            RpgFrameCapture.CaptureOverlayCanvasAt(storyCanvas, "campaign-rc05-after-fight-zh", 960, 540);
+        }
+
         // Walk in small steps until the road says we are there, so the test
         // follows the map's real walkable tiles rather than fixed timings.
+        // ST-06 on the west road: Tao Ji, home from Red Salt, waits at the
+        // empty stage that stands on Qiaoxi's filled-in well.
+        [UnityTest]
+        public IEnumerator WhiteReedStageTakesTaoJiHomeAndWritesOnlyHerFacts()
+        {
+            EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            yield return new EnterPlayMode(expectDomainReload: true);
+            yield return null;
+            yield return GoHomeWithTaoJiAfterReload();
+            yield return new ExitPlayMode();
+        }
+
+        private static IEnumerator GoHomeWithTaoJiAfterReload()
+        {
+            yield return LoadBootstrap();
+            string language = RpgUiLocalization.Language;
+            var root = new GameObject("White Reed stage");
+            var run = new CampaignRun();
+            try
+            {
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                yield return ReachLedger(root.transform, run, taoJiRescued: true);
+                var entry = run.Entry;
+                var ledger = entry.CommandHub.LedgerHost.ActiveView;
+                var writes = run.Writes;
+                int Read(string key) => run.Read(key);
+                writes.Clear();
+                ledger.DepartureButton.onClick.Invoke();
+                yield return null;
+
+                var map = entry.ActiveMap;
+                var route = map.CampaignRoute;
+                var hud = route.Hud;
+                var visit = entry.ActiveHomecoming;
+                Assert.That(visit, Is.Not.Null);
+                Assert.That(visit.Offered && visit.TaoJiByTheStage, Is.True);
+
+                // Over the northern bridge and west along the plain to the
+                // empty stage, where Tao Ji stands.
+                WalkUntil(map, new RpgMapInputFrame { Move = Vector2.up },
+                    () => route.Position.y >= 20.5f, 0.75f);
+                WalkUntil(map, new RpgMapInputFrame { Move = Vector2.left },
+                    () => route.Position.x <= 21.9f, 9f);
+                WalkUntil(map, new RpgMapInputFrame { Move = Vector2.up },
+                    () => route.StopHere == ST06WhiteReedStageVisit.StageStop, 2.5f);
+                Assert.That(hud.InvestigateButton.isActiveAndEnabled, Is.True,
+                    "The real stage trigger offers Tao Ji's homecoming.");
+                hud.LayoutForViewportAspect(16f / 9f);
+                hud.WorldCamera.Render();
+                RpgFrameCapture.CaptureOverlayCanvasAt(hud.Canvas, "campaign-st06-stage-zh", 960, 540);
+
+                map.ProcessInputFrame(new RpgMapInputFrame { InteractPressed = true }, 0.016f);
+                var card = visit.ActiveCard;
+                Assert.That(card, Is.Not.Null);
+                Assert.That(card.BodyKey, Is.EqualTo(ST06WhiteReedStageVisit.WellBodyKey));
+                Assert.That(entry.ActiveMode, Is.EqualTo(ReturnCampaignEntryMode.RegionalStory));
+                Assert.That(RpgInputAdapter.IsUiContextActive, Is.True);
+                hud.LayoutCaseForViewportAspect(card, 16f / 9f);
+                hud.WorldCamera.Render();
+                RpgFrameCapture.CaptureOverlayCanvasAt(card.Canvas, "campaign-st06-well-zh", 960, 540);
+                hud.LayoutCaseForViewportAspect(card, 320f / 800f);
+                hud.WorldCamera.Render();
+                RpgFrameCapture.CaptureOverlayCanvasAt(card.Canvas, "campaign-st06-well-320x800-zh", 320, 800);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                hud.LayoutCaseForViewportAspect(card, 16f / 9f);
+                hud.WorldCamera.Render();
+                RpgFrameCapture.CaptureOverlayCanvasAt(card.Canvas, "campaign-st06-well-en", 960, 540);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+
+                card.Choice(0).onClick.Invoke(); // go with her
+                yield return null;
+                var view = visit.ActiveView;
+                Assert.That(view, Is.Not.Null, "Going with her opens the ST-06 story on the road.");
+                Assert.That(visit.ActiveCard, Is.Null);
+                Assert.That(entry.ActiveMode, Is.EqualTo(ReturnCampaignEntryMode.RegionalStory));
+                var storyCanvas = view.Panel.GetComponentInParent<Canvas>();
+                hud.LayoutCaseForViewportAspect(view, 16f / 9f);
+                hud.WorldCamera.Render();
+                RpgFrameCapture.CaptureOverlayCanvasAt(storyCanvas, "campaign-st06-chair-zh", 960, 540);
+
+                view.Pager.FinishAll();
+                view.TeachJointButton.onClick.Invoke();
+                view.Pager.FinishAll();
+                view.HoldWelcomeDinnerButton.onClick.Invoke();
+                view.Pager.FinishAll();
+                // 三·柜里的刨子: that night, the plane in the cabinet.
+                view.LookInAtNightButton.onClick.Invoke();
+                Assert.That(view.Step, Is.EqualTo(ST06HomecomingViewStep.Plane));
+                view.Pager.FinishAll();
+                hud.LayoutCaseForViewportAspect(view, 16f / 9f);
+                hud.WorldCamera.Render();
+                RpgFrameCapture.CaptureOverlayCanvasAt(storyCanvas, "campaign-st06-plane-zh", 960, 540);
+                hud.LayoutCaseForViewportAspect(view, 320f / 800f);
+                hud.WorldCamera.Render();
+                RpgFrameCapture.CaptureOverlayCanvasAt(storyCanvas, "campaign-st06-plane-320x800-zh", 320, 800);
+                hud.LayoutCaseForViewportAspect(view, 16f / 9f);
+                view.TalkItOverButton.onClick.Invoke();
+                Assert.That(view.Step, Is.EqualTo(ST06HomecomingViewStep.PostResolution));
+                Assert.That(writes, Is.Empty, "Nothing is saved before the goodbye.");
+                view.Pager.FinishAll();
+                // 五·渡亭: market day, the old ferry pavilion.
+                view.MarketDayButton.onClick.Invoke();
+                Assert.That(view.Step, Is.EqualTo(ST06HomecomingViewStep.Pavilion));
+                view.Pager.FinishAll();
+                hud.WorldCamera.Render();
+                RpgFrameCapture.CaptureOverlayCanvasAt(storyCanvas, "campaign-st06-pavilion-zh", 960, 540);
+                view.KeepOldPavilionButton.onClick.Invoke();
+                Assert.That(view.Step, Is.EqualTo(ST06HomecomingViewStep.PostResolution));
+                Assert.That(writes, Is.Empty, "Nothing is saved before the goodbye.");
+                view.Pager.FinishAll();
+                view.SettleButton.onClick.Invoke();
+                yield return null;
+
+                Assert.That(view.IsDisposed, Is.True);
+                Assert.That(ST06TaoJiHomecomingFacts.TryRead(Read, out ST06HomecomingRecord? saved) && saved.HasValue, Is.True);
+                Assert.That(saved.Value.ChairResolution, Is.EqualTo(ST06ChairResolution.TeachJointTogether));
+                Assert.That(saved.Value.WelcomeDinnerHeld, Is.True);
+                Assert.That(saved.Value.PlaneKeeper, Is.EqualTo(ST06PlaneKeeper.SharedOnWorkbench));
+                Assert.That(saved.Value.PavilionRepair, Is.EqualTo(ST06PavilionRepair.KeepOldOpenPassage));
+                Assert.That(writes.All(key => key.StartsWith("rpg.story.st06.")), Is.True,
+                    "Only ST-06 facts: " + string.Join(", ", writes));
+
+                var ending = visit.ActiveCard;
+                Assert.That(ending, Is.Not.Null, "The homecoming ends by the stage.");
+                Assert.That(ending.BodyKey, Is.EqualTo(ST06WhiteReedStageVisit.EndingBodyKey));
+                hud.LayoutCaseForViewportAspect(ending, 16f / 9f);
+                hud.WorldCamera.Render();
+                RpgFrameCapture.CaptureOverlayCanvasAt(ending.Canvas, "campaign-st06-ending-zh", 960, 540);
+                ending.Choice(0).onClick.Invoke();
+                map.ProcessInputFrame(new RpgMapInputFrame(), 0.016f);
+                Assert.That(entry.ActiveMode, Is.EqualTo(ReturnCampaignEntryMode.CampaignMap));
+                Assert.That(RpgInputAdapter.IsWorldMapContextActive, Is.True);
+
+                // She has gone home: the stage lists no entry (CAMPAIGN_MAP.md).
+                Assert.That(route.StopHere, Is.EqualTo(ST06WhiteReedStageVisit.StageStop));
+                Assert.That(visit.Offered || visit.TaoJiByTheStage, Is.False);
+                Assert.That(hud.InvestigateButton.gameObject.activeSelf, Is.False);
+
+                writes.Clear();
+                hud.ReturnButton.onClick.Invoke();
+                Assert.That(writes, Is.EquivalentTo(new[] { "rpg.story.map.white-reed.footing" }));
+                Assert.That(entry.ActiveMode, Is.EqualTo(ReturnCampaignEntryMode.StoryLedger));
+                Assert.That(entry.ActiveHomecoming, Is.Null);
+            }
+            finally
+            {
+                run.Scene?.Dispose();
+                Object.Destroy(root);
+                RpgUiLocalization.SetLanguage(language);
+            }
+        }
+
         private static void WalkUntil(RpgMapPlayModeController map, RpgMapInputFrame frame,
             System.Func<bool> done, float maxSeconds, float dt = 1f / 30f)
         {
@@ -483,6 +946,13 @@ namespace Rpg.Tests.Editor
         }
 
         private static void ReadThenChoose(RC01ChenYanView view, Button choice)
+        {
+            view.Pager.FinishAll();
+            Assert.That(choice.isActiveAndEnabled && choice.IsInteractable(), Is.True, choice.name);
+            choice.onClick.Invoke();
+        }
+
+        private static void ReadThenChoose(RC05ThirdSquadView view, Button choice)
         {
             view.Pager.FinishAll();
             Assert.That(choice.isActiveAndEnabled && choice.IsInteractable(), Is.True, choice.name);

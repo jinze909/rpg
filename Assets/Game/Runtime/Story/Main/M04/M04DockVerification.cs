@@ -7,8 +7,8 @@ namespace Rpg.Runtime
     /// <summary>Physical departure preparations for the selected M03 voyage.</summary>
     public sealed class M04DockVerification : IDisposable
     {
-        private const int Width = 48;
-        private const int Height = 26;
+        internal const int Width = 48;
+        internal const int Height = 26;
         private const int Berths = 3;
         private const float SafeBand = 0.12f;
         private static readonly RpgMapTriggerAnchor[] Stations =
@@ -82,32 +82,37 @@ namespace Rpg.Runtime
                 (x, y) => RedSaltHarborMapLayout.IsWalkable(tiles[x, y]),
                 null, Stations, 7f);
 
+            bool hasArt = art != null;
             Transform world = map.RootObject.transform;
-            hero = new RpgMapActorVisualBinder(world, "Linchao player", art?.FerryGuideIdle,
-                art?.FerryGuideWalk1, art?.FerryGuideWalk2, sortByY: false);
+            hero = new RpgMapActorVisualBinder(world, "Linchao player",
+                hasArt ? art.FerryGuideIdle : null,
+                hasArt ? art.FerryGuideWalk1 : null,
+                hasArt ? art.FerryGuideWalk2 : null, sortByY: false);
             hero.Sync(spawn, explorer.Facing, RpgActorVisualState.Idle, 0f);
-            Sprite deck = official ? art?.OfficialVoyageDeck :
-                route == M03VoyageChoice.LuJunEscort ? art?.EscortVoyageDeck : art?.WhitewaterFerryDeck;
+            Sprite deck = !hasArt ? null : official ? art.OfficialVoyageDeck :
+                route == M03VoyageChoice.LuJunEscort ? art.EscortVoyageDeck : art.WhitewaterFerryDeck;
             ship = AddSprite(world, "Moored voyage hull", deck, new Vector2(16.5f, 9f));
             ship.sortingOrder = 2;
             crew = new[]
             {
-                AddSprite(world, "A Yuan", art?.HarborRepairer, new Vector2(17.5f, 12.5f)),
-                AddSprite(world, "Forward deckhand", art?.RescueRiggerIdle, new Vector2(14.5f, 11.5f)),
-                AddSprite(world, "Aft deckhand", art?.OuterHarborFisher, new Vector2(19f, 11f))
+                AddSprite(world, "A Yuan", hasArt ? art.HarborRepairer : null, new Vector2(17.5f, 12.5f)),
+                AddSprite(world, "Forward deckhand", hasArt ? art.RescueRiggerIdle : null, new Vector2(14.5f, 11.5f)),
+                AddSprite(world, "Aft deckhand", hasArt ? art.OuterHarborFisher : null, new Vector2(19f, 11f))
             };
-            tender = AddSprite(world, "Shallow tender", art?.HarborTiles?[(int)HarborTileKind.TenderBoat],
+            Sprite[] harborTiles = hasArt ? art.HarborTiles : null;
+            tender = AddSprite(world, "Shallow tender",
+                harborTiles != null ? harborTiles[(int)HarborTileKind.TenderBoat] : null,
                 new Vector2(28.5f, 6.5f));
             tender.transform.localScale = Vector3.one * 2f;
-            AddSprite(world, "Harbor clerk", art?.SeranLetterCarrier, new Vector2(35.5f, 15f));
-            ledger = AddSprite(world, "Mooring ledger", art?.M02BridgeKeeperOpenLedger,
+            AddSprite(world, "Harbor clerk", hasArt ? art.SeranLetterCarrier : null, new Vector2(35.5f, 15f));
+            ledger = AddSprite(world, "Mooring ledger", hasArt ? art.M02BridgeKeeperOpenLedger : null,
                 new Vector2(36.5f, 15.5f));
             // The wharf is at work around the voyage: a salt seller at her
             // stall, a porter by the brazier and a fisher mending at the
             // east cargo yard. Scenery only; they stand off the walk.
-            AddSprite(world, "Wharf salt seller", art?.MiningFamilySaltVendor, new Vector2(28.5f, 20.4f));
-            AddSprite(world, "Wharf porter", art?.RescueRiggerIdle, new Vector2(10.4f, 18.6f));
-            AddSprite(world, "Wharf fisher", art?.OuterHarborFisher, new Vector2(42.4f, 15.6f)).flipX = true;
+            AddSprite(world, "Wharf salt seller", hasArt ? art.MiningFamilySaltVendor : null, new Vector2(28.5f, 20.4f));
+            AddSprite(world, "Wharf porter", hasArt ? art.RescueRiggerIdle : null, new Vector2(10.4f, 18.6f));
+            AddSprite(world, "Wharf fisher", hasArt ? art.OuterHarborFisher : null, new Vector2(42.4f, 15.6f)).flipX = true;
 
             var hudObject = new GameObject("M04 wharf HUD", typeof(RectTransform), typeof(Canvas));
             hudObject.transform.SetParent(parent, false);
@@ -327,7 +332,8 @@ namespace Rpg.Runtime
             viewportAspect = aspect;
             readiness?.LayoutForViewportAspect(aspect);
             pause?.LayoutForViewportAspect(aspect);
-            cameraRig?.RefreshFraming();
+            if (cameraRig != null)
+                cameraRig.RefreshFraming();
         }
 
         /// <summary>The wharf's only camera controller while the wharf is open.</summary>

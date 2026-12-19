@@ -226,5 +226,13 @@
   "rc01.chen_yan.choice.authority.han_qiao": {
     "en": "Submit to Han Qiao for approval",
     "zh": "提交韩峤核定"
+  },
+  "rc01.chen_yan.choice.lin_su_agrees": {
+    "en": "Lin Su agrees",
+    "zh": "林素点头"
+  },
+  "rc01.chen_yan.choice.qiuniang_agrees": {
+    "en": "Qiuniang agrees",
+    "zh": "秋娘点头"
   }
 }

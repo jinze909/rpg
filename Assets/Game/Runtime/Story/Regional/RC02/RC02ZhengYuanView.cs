@@ -26,6 +26,8 @@ namespace Rpg.Runtime
         private bool submitting;
         private bool? portraitLayout;
         private bool disposed;
+        private string lastRenderedPassageKey;
+        private bool restoringFinishedPager;
         private RpgDialoguePager pager;
         private readonly Text nextLabel;
         // What the player last asked at the window, and how the last naming
@@ -131,7 +133,7 @@ namespace Rpg.Runtime
             // The heading names the place and turns to whoever speaks.
             pager = RpgDialoguePager.AttachScene(body, heading, null, () =>
             {
-                if (!disposed && !CanvasDestroyed())
+                if (!disposed && !restoringFinishedPager && !CanvasDestroyed())
                     Refresh();
             }, "Yi Lei", "伊蕾", "Shi Leng", "石棱", "The man", "男人",
                 "The old woman", "老妇人");
@@ -157,6 +159,7 @@ namespace Rpg.Runtime
             bool portrait = aspect <= 0.60f;
             if (portraitLayout == portrait)
                 return;
+            bool keepFinished = lastRenderedPassageKey != null && pager != null && !pager.IsReading;
             portraitLayout = portrait;
 
             float height = portrait ? 780f : 256f;
@@ -193,6 +196,8 @@ namespace Rpg.Runtime
             nextLabel.rectTransform.offsetMax = portrait ? new Vector2(-6f, -1f) : new Vector2(-8f, -2f);
             pager.ReserveNextControlFooter = portrait;
             pager.Sync();
+            if (keepFinished)
+                RestoreFinishedPager();
         }
 
         private static void SetRect(RectTransform rect, float x, float y, float width, float height)
@@ -210,6 +215,9 @@ namespace Rpg.Runtime
         public void Refresh()
         {
             if (disposed || IsDestroyedExternally()) return;
+            string passageKey = CurrentPassageKey();
+            bool keepFinished = lastRenderedPassageKey == passageKey && pager != null && !pager.IsReading;
+            bool shouldFocus = false;
 
             bool zh = RpgUiLocalization.Language == RpgUiLocalization.Chinese;
             Font font = RpgUiLocalization.ResolveUiTextFont();
@@ -236,7 +244,7 @@ namespace Rpg.Runtime
                         (session.ChecksCompleted & RC02IntakeChecks.BattleFlankQuestion) == 0);
                     ShowChoice(2, Copy("rc02.zheng_yuan.choice.hand", zh),
                         (session.ChecksCompleted & RC02IntakeChecks.DominantHandQuestion) == 0);
-                    FocusFirstInteractable();
+                    shouldFocus = true;
                     break;
 
                 case RC02Stage.RoofConfession:
@@ -246,13 +254,13 @@ namespace Rpg.Runtime
                         heading.text = Copy("rc02.zheng_yuan.title.intake", zh);
                         body.text = lastScene + Copy("rc02.zheng_yuan.intake.tomorrow", zh);
                         ShowChoice(0, Copy("m10.jingwan.close", zh));
-                        FocusFirstInteractable();
+                        shouldFocus = true;
                         break;
                     }
                     heading.text = Copy("rc02.zheng_yuan.title.shack", zh);
                     body.text = lastScene + Copy("rc02.zheng_yuan.shack.body", zh);
                     ShowChoice(0, Copy("rc02.zheng_yuan.choice.who", zh));
-                    FocusFirstInteractable();
+                    shouldFocus = true;
                     break;
 
                 case RC02Stage.DeskDecision:
@@ -274,7 +282,7 @@ namespace Rpg.Runtime
                     ShowChoice(2, AnotherDay
                         ? Copy("rc02.zheng_yuan.choice.another_day", zh)
                         : Copy("rc02.zheng_yuan.choice.adopt", zh), !submitting);
-                    if (!submitting) FocusFirstInteractable();
+                    shouldFocus = !submitting;
                     break;
 
                 case RC02Stage.AdoptionNameMoment:
@@ -296,7 +304,7 @@ namespace Rpg.Runtime
                         ShowChoice(0, Copy("rc02.zheng_yuan.choice.wait_for_her", zh));
                         ShowChoice(1, Copy("rc02.zheng_yuan.choice.speak_for_her", zh));
                     }
-                    if (!submitting) FocusFirstInteractable();
+                    shouldFocus = !submitting;
                     break;
 
                 case RC02Stage.Completed:
@@ -318,9 +326,40 @@ namespace Rpg.Runtime
                     }
                     break;
             }
+            lastRenderedPassageKey = passageKey;
             if (pager != null)
+            {
                 pager.Sync();
+                if (keepFinished)
+                    RestoreFinishedPager();
+            }
+            if (shouldFocus)
+                FocusFirstInteractable();
         }
+
+        // FinishAll raises PageTurned synchronously. A layout/localization
+        // restore must not re-enter Refresh through our own page callback.
+        private void RestoreFinishedPager()
+        {
+            restoringFinishedPager = true;
+            try
+            {
+                if (pager.IsReading)
+                    pager.FinishAll();
+                pager.RevealPage();
+            }
+            finally
+            {
+                restoringFinishedPager = false;
+            }
+        }
+
+        private string CurrentPassageKey() =>
+            $"{(int)session.Stage}:{(int)lastCheck}:{(lastAttempt.HasValue ? (int)lastAttempt.Value : -1)}:" +
+            $"{(adoptionRetry ? 1 : 0)}:{(session.MotherCalledShiLeng && session.ShiLengConsented ? 1 : 0)}:" +
+            $"{(session.RealZhengYuanFound ? 1 : 0)}:" +
+            $"{(session.CompletedRecord.HasValue ? (int)session.CompletedRecord.Value.Resolution : -1)}:" +
+            $"{(leaveForNow != null ? 1 : 0)}:{(openedAtDesk ? 1 : 0)}";
 
         // After a naming that did not happen, the adoption is for another day.
         private bool AnotherDay => leaveForNow != null && lastAttempt.HasValue;
@@ -353,14 +392,10 @@ namespace Rpg.Runtime
         private void FocusFirstInteractable()
         {
             // Read on before choosing: the next page comes first.
-            if (pager != null)
+            if (pager != null && pager.IsReading && pager.NextButton.gameObject.activeInHierarchy)
             {
-                pager.Sync();
-                if (pager.IsReading && pager.NextButton.gameObject.activeInHierarchy)
-                {
-                    RpgInputAdapter.KeepDialogFocus(canvasObject.transform, pager.NextButton);
-                    return;
-                }
+                RpgInputAdapter.KeepDialogFocus(canvasObject.transform, pager.NextButton);
+                return;
             }
             for (int i = 0; i < choiceButtons.Length; i++)
             {

@@ -50,7 +50,8 @@ namespace Rpg.Runtime
             Sprite[] overrideTileSlices = null,
             bool useEnglish = false)
         {
-            this.parent = parent ?? throw new ArgumentNullException(nameof(parent));
+            if (parent == null) throw new ArgumentNullException(nameof(parent));
+            this.parent = parent;
             this.getInt = getInt;
             this.setInt = setInt;
             this.onPartyRecover = onPartyRecover;

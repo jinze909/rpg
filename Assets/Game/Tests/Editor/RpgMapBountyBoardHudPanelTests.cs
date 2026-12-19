@@ -82,9 +82,11 @@ namespace Rpg.Tests.Editor
         [Test]
         public void BountyBoardHudPanel_NarrowPortraitLayoutKeepsBothScopesAndStackedActionsReadableAndRestoresLegacy()
         {
+            string previousLanguage = RpgUiLocalization.Language;
             var root = new GameObject("MapBountyBoardNarrowPortrait");
             try
             {
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                 using (var boot = new RpgMapSceneBootstrapper(
                     initialMapId: RpgWorldMapId.EchoWell,
                     overrideTileSlices: new Sprite[] { null }))
@@ -188,6 +190,7 @@ namespace Rpg.Tests.Editor
             }
             finally
             {
+                RpgUiLocalization.SetLanguage(previousLanguage);
                 UnityEngine.Object.DestroyImmediate(root);
             }
         }
@@ -326,8 +329,10 @@ namespace Rpg.Tests.Editor
         public void BountyBoardHudPanel_SameRegionRestoreRequiresFreshClaimConfirmation()
         {
             var root = new GameObject("MapBountyBoardRestoredView");
+            string previousLanguage = RpgUiLocalization.Language;
             try
             {
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                 using (var boot = new RpgMapSceneBootstrapper(
                     initialMapId: RpgWorldMapId.EchoWell,
                     overrideTileSlices: new Sprite[] { null }))
@@ -369,7 +374,7 @@ namespace Rpg.Tests.Editor
             }
             finally
             {
-                UnityEngine.Object.DestroyImmediate(root);
+                RpgUiLocalization.SetLanguage(previousLanguage);                UnityEngine.Object.DestroyImmediate(root);
             }
         }
 
@@ -377,8 +382,10 @@ namespace Rpg.Tests.Editor
         public void BountyBoardHudPanel_RejectsStaleRegionClaimUntilBoardRefreshIsConfirmed()
         {
             var root = new GameObject("MapBountyBoardStaleRegion");
+            string previousLanguage = RpgUiLocalization.Language;
             try
             {
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                 using (var boot = new RpgMapSceneBootstrapper(
                     initialMapId: RpgWorldMapId.EchoWell,
                     overrideTileSlices: new Sprite[] { null }))
@@ -426,7 +433,7 @@ namespace Rpg.Tests.Editor
             }
             finally
             {
-                UnityEngine.Object.DestroyImmediate(root);
+                RpgUiLocalization.SetLanguage(previousLanguage);                UnityEngine.Object.DestroyImmediate(root);
             }
         }
 
@@ -434,8 +441,10 @@ namespace Rpg.Tests.Editor
         public void BountyBoardRequiresTheVisibleQuoteAfterSameRegionLiveProgressChanges()
         {
             var root = new GameObject("MapBountyBoardChangedLiveQuote");
+            string previousLanguage = RpgUiLocalization.Language;
             try
             {
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                 using (var boot = new RpgMapSceneBootstrapper(initialMapId: RpgWorldMapId.EchoWell,
                     overrideTileSlices: new Sprite[] { null }))
                 using (var panel = new RpgMapBountyBoardHudPanel(root.transform, boot))
@@ -483,7 +492,7 @@ namespace Rpg.Tests.Editor
             }
             finally
             {
-                UnityEngine.Object.DestroyImmediate(root);
+                RpgUiLocalization.SetLanguage(previousLanguage);                UnityEngine.Object.DestroyImmediate(root);
             }
         }
 
@@ -504,8 +513,10 @@ namespace Rpg.Tests.Editor
         public void BountyBoardHudPanel_SwitchesScopesClaimsCompletedBountyIdempotentlyRespectsLockAndZeroLeak()
         {
             var root = new GameObject("MapBountyBoardHudPanelTestRoot");
+            string previousLanguage = RpgUiLocalization.Language;
             try
             {
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                 // Warm up one-time UGUI/font caches before steady-state leak baseline.
                 using (var warmupBoot = new RpgMapSceneBootstrapper(
                     initialMapId: RpgWorldMapId.EchoWell,
@@ -600,6 +611,7 @@ namespace Rpg.Tests.Editor
             }
             finally
             {
+                RpgUiLocalization.SetLanguage(previousLanguage);
                 UnityEngine.Object.DestroyImmediate(root);
             }
         }

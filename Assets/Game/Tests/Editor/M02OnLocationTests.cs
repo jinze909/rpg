@@ -465,7 +465,27 @@ namespace Rpg.Tests.Editor
                     "m02-harbor-office-on-location-21x9-en", 1260, 540);
                 desk.LayoutForViewportAspect(320f / 800f);
                 AssertHarborPortraitBody(deskPager, desktopPageSize, desktopPagePosition);
-                Assert.That(deskPager.PageIndex, Is.Zero, "The new translated opening starts on its first page.");
+                Assert.That(deskPager.IsReading, Is.False,
+                    "Switching language and aspect after finishing the opening keeps choices available.");
+                Assert.That(deskPager.HasMorePages, Is.False);
+                AssertHarborPortraitChoices(authored, box, rows);
+                AssertM02NativeHitTargets(deskCanvas, rows);
+
+                // Verify a fresh English opening from page one through full portrait pagination and captures.
+                desk.Dispose();
+                desk = new M02HarborDeskView(root.transform, M01PensionChoice.RegisterLivingIdentity,
+                    outcome => deskOutcome = outcome, onLocation: true);
+                desk.LayoutForViewportAspect(16f / 9f);
+                authored = AssertTransparentCanvas("M02 harbor desk canvas");
+                box = AssertDarkPanel(authored, "M02 harbor desk dialogue box");
+                nameplate = Relative(authored, authored.Find("M02 harbor desk nameplate"));
+                topics = Enumerable.Range(0, 4).Select(desk.GetActionButton).ToArray();
+                rows = topics.Concat(new[] { desk.LeaveButton }).ToArray();
+                deskPager = desk.Dialogue.GetComponent<RpgDialoguePager>();
+                deskCanvas = root.transform.Find("M02 harbor desk canvas").GetComponent<Canvas>();
+                desk.LayoutForViewportAspect(320f / 800f);
+                AssertHarborPortraitBody(deskPager, desktopPageSize, desktopPagePosition);
+                Assert.That(deskPager.PageIndex, Is.Zero, "A fresh English opening starts on its first page.");
                 RpgFrameCapture.CaptureWorldWithCanvas(world, deskCanvas,
                     "m02-harbor-office-on-location-portrait-en", 960, 2134);
                 RpgFrameCapture.CaptureOverlayCanvasAt(deskCanvas,
@@ -495,6 +515,7 @@ namespace Rpg.Tests.Editor
                 // Stamping the papers leaves three topics and the way out in a column that fits them.
                 desk.GetActionButton((int)M02HarborDeskAction.PresentLivingRegistration).onClick.Invoke();
                 Assert.That(desk.Desk.LivingRegistryStamped, Is.True);
+                Assert.That(deskPager.PageIndex, Is.Zero, "A new desk answer starts on its first page.");
                 deskPager.FinishAll();
                 Button shipTopic = desk.GetActionButton((int)M02HarborDeskAction.AskAboutQiQueShip);
                 if (SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.Null)
@@ -815,10 +836,14 @@ namespace Rpg.Tests.Editor
                     RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                     Assert.That(night.Pager.PageText.fontSize, Is.EqualTo(30),
                         "Changing language in portrait keeps the enlarged page text.");
-                    CaptureWarehouseDebtComposition(world, warehouseCanvas, authored, box,
-                        qiQueWarehouse, player, qiQue, "en");
-                    ReadWarehousePages(night, warehouseCanvas, authored, box,
-                        "m02-qi-que-debt-320x800-overlay-en", "cleared the deed");
+                    Assert.That(night.Pager.IsReading, Is.False,
+                        "Switching language after finishing the debt passage keeps the story action usable.");
+                    Assert.That(night.Pager.HasMorePages, Is.False);
+                    CanvasGroup progressAfterSwitch = night.ProgressButton.GetComponent<CanvasGroup>();
+                    Assert.That(night.ProgressButton.gameObject.activeInHierarchy &&
+                        night.ProgressButton.interactable && progressAfterSwitch != null &&
+                        progressAfterSwitch.alpha > 0.99f && progressAfterSwitch.blocksRaycasts, Is.True);
+
                     Assert.That(night.Night.Stage, Is.EqualTo(M02QiQueNightStage.ConfrontingDebt),
                         "Turning a page must not advance the story stage.");
                     Assert.That(night.Night.DebtConfronted, Is.False);
@@ -826,6 +851,30 @@ namespace Rpg.Tests.Editor
                     Assert.That(night.Night.Stage, Is.EqualTo(M02QiQueNightStage.OfferingCake));
                     Assert.That(night.Night.DebtConfronted, Is.True);
                     Assert.That(finished, Is.Zero);
+
+                    // Verify a fresh English debt passage from page one through full portrait pagination and captures.
+                    warehouseCanvas.gameObject.SetActive(false);
+                    var englishNight = new M02QiQueNightView(root.transform, true, () => { }, onLocation: true);
+                    try
+                    {
+                        englishNight.LayoutForViewportAspect(320f / 800f);
+                        englishNight.Pager.FinishAll();
+                        englishNight.ProgressButton.onClick.Invoke();
+                        Assert.That(englishNight.Night.Stage, Is.EqualTo(M02QiQueNightStage.ConfrontingDebt));
+                        Assert.That(englishNight.Pager.PageText.fontSize, Is.EqualTo(30));
+                        Canvas englishCanvas = englishNight.Dialogue.GetComponentInParent<Canvas>();
+                        var englishAuthored = (RectTransform)englishCanvas.transform.Find("M02 Qi Que warehouse canvas panel");
+                        Rect englishBox = AssertDarkPanel(englishAuthored, "M02 Qi Que dialogue box");
+                        CaptureWarehouseDebtComposition(world, englishCanvas, englishAuthored, englishBox,
+                            qiQueWarehouse, player, qiQue, "en");
+                        ReadWarehousePages(englishNight, englishCanvas, englishAuthored, englishBox,
+                            "m02-qi-que-debt-320x800-overlay-en", "cleared the deed");
+                    }
+                    finally
+                    {
+                        englishNight.Dispose();
+                        warehouseCanvas.gameObject.SetActive(true);
+                    }
                 }
                 finally
                 {

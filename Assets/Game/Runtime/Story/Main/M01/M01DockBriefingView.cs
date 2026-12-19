@@ -37,6 +37,9 @@ namespace Rpg.Runtime
         private bool portraitLayout;
         private bool delivered;
         private bool disposed;
+        private string lastPagerPassageKey;
+        private string completedPassageKey;
+        private bool restoringFinishedPager;
 
         public M01DockStage Stage => briefing.Stage;
         public M01VoyageLead? InspectedLead => briefing.InspectedLead;
@@ -163,7 +166,7 @@ namespace Rpg.Runtime
             // the nameplate following whoever speaks (RpgDialoguePager).
             if (OnLocation)
             {
-                pager = RpgDialoguePager.AttachScene(dialogue, heading, stageIcon, Refresh, "Qi Que", "祁雀");
+                pager = RpgDialoguePager.AttachScene(dialogue, heading, stageIcon, OnPagerPageTurned, "Qi Que", "祁雀");
                 // Each spoken line gets its own page so the nameplate and
                 // portrait follow whoever is talking.
                 pager.SpeakerPages = true;
@@ -175,6 +178,16 @@ namespace Rpg.Runtime
             }
             Refresh();
             RpgUiLocalization.Changed += Refresh;
+        }
+
+        private void OnPagerPageTurned()
+        {
+            if (!disposed && !restoringFinishedPager && !CanvasDestroyed())
+            {
+                if (pager != null && !pager.IsReading)
+                    completedPassageKey = CurrentPassageKey();
+                Refresh();
+            }
         }
 
         public Button GetChoiceButton(int index)
@@ -211,6 +224,10 @@ namespace Rpg.Runtime
                 if (bodySize == onLocationBodySize)
                     return;
 
+                bool wasFinishedBeforeLayout = pager != null &&
+                    lastPagerPassageKey != null &&
+                    string.Equals(lastPagerPassageKey, CurrentPassageKey(), StringComparison.Ordinal) &&
+                    !pager.IsReading;
                 onLocationBodySize = bodySize;
                 dialogue.fontSize = dialogue.resizeTextMaxSize = bodySize;
                 ApplyOnLocationNextControlLayout(portrait);
@@ -219,7 +236,7 @@ namespace Rpg.Runtime
                     // In portrait the larger type must never run under the Next
                     // control. Preserve the original canvas and desktop layout.
                     pager.ReserveNextControlFooter = portrait;
-                    Refresh();
+                    Refresh(wasFinishedBeforeLayout);
                 }
                 return;
             }
@@ -291,9 +308,14 @@ namespace Rpg.Runtime
             label.fontSize = size;
         }
 
-        public void Refresh()
+        private string CurrentPassageKey() =>
+            $"{briefing.Stage}:{briefing.InspectedLead}:{delivered}";
+
+        public void Refresh() => Refresh(preserveFinishedPager: false);
+
+        private void Refresh(bool preserveFinishedPager)
         {
-            if (disposed)
+            if (disposed || restoringFinishedPager)
                 return;
             if (CanvasDestroyed())
             {
@@ -326,17 +348,47 @@ namespace Rpg.Runtime
                 choiceLabels[i].font = font;
                 choiceLabels[i].text = active ? beat.Choices[i] : string.Empty;
             }
-            if (choicePanel != null)
-            {
-                // Choices are separate siblings. Hiding their controls alone
-                // used to leave a blank opaque plate over the warehouse.
-                pager?.Sync();
-                choicePanel.gameObject.SetActive(anyChoice && (pager == null || !pager.HasMorePages));
-            }
             advanceLabel.text = briefing.Stage == M01DockStage.OfferingCake
                 ? RpgUiLocalization.Get("m01.dock.action.take_cake")
                 : RpgUiLocalization.Get("m01.dock.action.leave");
             advanceButton.gameObject.SetActive(!delivered && beat.CanContinue);
+            if (pager != null)
+            {
+                string passageKey = CurrentPassageKey();
+                bool samePassage = string.Equals(lastPagerPassageKey, passageKey, StringComparison.Ordinal);
+                if (!samePassage)
+                    completedPassageKey = null;
+                bool finishedCurrentPassage =
+                    samePassage &&
+                    (string.Equals(completedPassageKey, passageKey, StringComparison.Ordinal) ||
+                     !pager.IsReading);
+                if (finishedCurrentPassage)
+                    completedPassageKey = passageKey;
+                bool restoreFinishedPager =
+                    samePassage &&
+                    (preserveFinishedPager || finishedCurrentPassage);
+                pager.Sync();
+                if (restoreFinishedPager && pager.IsReading)
+                {
+                    restoringFinishedPager = true;
+                    try
+                    {
+                        pager.FinishAll();
+                        pager.RevealPage();
+                    }
+                    finally
+                    {
+                        restoringFinishedPager = false;
+                    }
+                }
+                lastPagerPassageKey = passageKey;
+            }
+            if (choicePanel != null)
+            {
+                // Choices are separate siblings. Hiding their controls alone
+                // used to leave a blank opaque plate over the warehouse.
+                choicePanel.gameObject.SetActive(anyChoice && (pager == null || !pager.HasMorePages));
+            }
             if (!delivered)
             {
                 RpgInputAdapter.KeepDialogFocus(canvasObject.transform,

@@ -87,6 +87,18 @@ namespace Rpg.Runtime
 
         private static bool IsFinite(float v) => !float.IsNaN(v) && !float.IsInfinity(v);
 
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStaticState()
+        {
+            instance = null;
+            contactShadowSprite = null;
+            turnRingSprite = null;
+            slashSprite = null;
+            impactRingSprite = null;
+            sparkSprite = null;
+            dustMoteSprite = null;
+        }
+
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void EnsureDirector()
         {
@@ -149,7 +161,7 @@ namespace Rpg.Runtime
         {
             if (instance != null && instance != this)
             {
-                Destroy(gameObject);
+                RpgPresentationMath.DestroySafe(gameObject);
                 return;
             }
             instance = this;

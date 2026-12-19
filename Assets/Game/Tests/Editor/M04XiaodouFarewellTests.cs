@@ -2,6 +2,7 @@ using System;
 using NUnit.Framework;
 using Rpg.Runtime;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace Rpg.Tests.Editor
 {
@@ -304,6 +305,80 @@ namespace Rpg.Tests.Editor
                 view?.Dispose();
                 RpgUiLocalization.SetLanguage(previousLanguage);
                 UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
+        public void FinishedChoiceAndAdvanceControlsStayVisibleAcrossLanguageAndAspectChanges()
+        {
+            var root = new GameObject("M04 Xiaodou finished persistence");
+            M04XiaodouFarewellView view = null;
+            string previousLanguage = RpgUiLocalization.Language;
+            try
+            {
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                view = new M04XiaodouFarewellView(root.transform, true, _ => { });
+                view.LayoutForViewportAspect(16f / 9f);
+
+                // Stage 1: Greeting advance button stays visible after reading finishes.
+                view.Pager.FinishAll();
+                AssertFinishedControlsVisible(view, view.AdvanceButton);
+                ExerciseLanguageAndAspectChanges(view, view.AdvanceButton);
+
+                // Stage 2: ChoosingTrueLine two choice buttons stay visible after reading finishes.
+                view.AdvanceButton.onClick.Invoke();
+                Assert.That(view.Encounter.Stage, Is.EqualTo(M04FarewellStage.ChoosingTrueLine));
+                view.Pager.FinishAll();
+                AssertFinishedControlsVisible(view, view.GetChoiceButton(0), view.GetChoiceButton(1));
+                ExerciseLanguageAndAspectChanges(view, view.GetChoiceButton(0), view.GetChoiceButton(1));
+
+                // Stage 3: HearingResponse advance button stays visible after reading finishes.
+                view.GetChoiceButton(0).onClick.Invoke();
+                Assert.That(view.Encounter.Stage, Is.EqualTo(M04FarewellStage.HearingResponse));
+                view.Pager.FinishAll();
+                AssertFinishedControlsVisible(view, view.AdvanceButton);
+                ExerciseLanguageAndAspectChanges(view, view.AdvanceButton);
+            }
+            finally
+            {
+                view?.Dispose();
+                RpgUiLocalization.SetLanguage(previousLanguage);
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        private static void ExerciseLanguageAndAspectChanges(M04XiaodouFarewellView view,
+            params Button[] expectedControls)
+        {
+            RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+            AssertFinishedControlsVisible(view, expectedControls);
+
+            view.LayoutForViewportAspect(320f / 800f);
+            AssertFinishedControlsVisible(view, expectedControls);
+
+            RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+            AssertFinishedControlsVisible(view, expectedControls);
+
+            view.LayoutForViewportAspect(16f / 9f);
+            AssertFinishedControlsVisible(view, expectedControls);
+        }
+
+        private static void AssertFinishedControlsVisible(M04XiaodouFarewellView view,
+            params Button[] expectedControls)
+        {
+            Assert.That(view.Pager.IsReading, Is.False);
+            Assert.That(view.Pager.NextButton.gameObject.activeInHierarchy, Is.False);
+            foreach (Button button in expectedControls)
+            {
+                Assert.That(button.gameObject.activeInHierarchy, Is.True, button.name);
+                Assert.That(button.interactable, Is.True, button.name);
+                CanvasGroup group = button.GetComponent<CanvasGroup>();
+                if (group != null)
+                {
+                    Assert.That(group.alpha, Is.EqualTo(1f), button.name);
+                    Assert.That(group.interactable, Is.True, button.name);
+                    Assert.That(group.blocksRaycasts, Is.True, button.name);
+                }
             }
         }
     }

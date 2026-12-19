@@ -73,7 +73,7 @@ namespace Rpg.Tests.Editor
 
                         Assert.IsTrue(beaconHud.TryClickWarp(targetBeaconId));
                         Assert.AreEqual(targetBeaconId, beaconHud.NearestDiscoveredBeaconId);
-                        StringAssert.Contains("已传送至", beaconHud.StatusText);
+                        StringAssert.Contains((RpgUiLocalization.Language == RpgUiLocalization.Chinese ? "已传送至" : "Warped to"), beaconHud.StatusText);
                         Assert.IsTrue(beaconHud.Hide());
                     }
                 }

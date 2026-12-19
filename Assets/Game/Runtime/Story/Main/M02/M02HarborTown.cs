@@ -232,8 +232,10 @@ namespace Rpg.Runtime
                     arrived, ArriveEnglish(place), ArriveChinese(place)))
                 return false;
             walk.World.SetTimeOfDay(TimeAt(place));
-            RpgObjectiveUpdateBannerDirector.Instance?.EnqueueBanner(ObjectiveBannerKind.ObjectiveUpdated,
-                RpgUiLocalization.Language == RpgUiLocalization.Chinese ? GoalChinese(place) : GoalEnglish(place));
+            var bannerDirector = RpgObjectiveUpdateBannerDirector.Instance;
+            if (bannerDirector != null)
+                bannerDirector.EnqueueBanner(ObjectiveBannerKind.ObjectiveUpdated,
+                    RpgUiLocalization.Language == RpgUiLocalization.Chinese ? GoalChinese(place) : GoalEnglish(place));
             // Applies when the walk holds again at the place.
             walk.SetSceneFraming(SceneDropAt(place), SceneShiftAt(place),
                 place == M02HarborPlace.QiQueWarehouse ? QiQueWarehousePortraitArtWidth : 0);

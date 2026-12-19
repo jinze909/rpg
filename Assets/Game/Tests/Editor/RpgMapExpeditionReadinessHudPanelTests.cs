@@ -7,6 +7,21 @@ namespace Rpg.Tests.Editor
 {
     public sealed class RpgMapExpeditionReadinessHudPanelTests
     {
+        private string _previousLanguage;
+
+        [SetUp]
+        public void PinChineseLocale()
+        {
+            _previousLanguage = RpgUiLocalization.Language;
+            RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+        }
+
+        [TearDown]
+        public void RestoreLocale()
+        {
+            RpgUiLocalization.SetLanguage(_previousLanguage);
+        }
+
         [Test]
         public void ExpeditionReadinessHudPanel_RejectsPurchasesFromStaleRestoreOrRemoteOrigin()
         {
@@ -366,9 +381,11 @@ namespace Rpg.Tests.Editor
         [Test]
         public void ExpeditionReadinessHudPanel_AutoProvisionsCrossRegionHazardousTripAndRespectsVisibilityAndLock()
         {
+            string previousLanguage = RpgUiLocalization.Language;
             var root = new GameObject("MapReadinessProvisioningHudTestRoot");
             try
             {
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                 using (var boot = new RpgMapSceneBootstrapper(
                     initialMapId: RpgWorldMapId.EchoWell,
                     overrideTileSlices: new Sprite[] { null }))
@@ -418,6 +435,12 @@ namespace Rpg.Tests.Editor
                     Assert.That(feedbackRect.anchorMin.y, Is.GreaterThan(rowsRect.anchorMax.y));
                     Assert.That(rowsRect.rect.height, Is.GreaterThanOrEqualTo(192f),
                         "All four stock checks must still fit above the footer.");
+                    var refreshCaption = readinessCanvas.transform.Find(
+                        "ReadinessModalBox/RefreshReadinessButton").GetComponentInChildren<Text>(true);
+                    var closeCaption = readinessCanvas.transform.Find(
+                        "ReadinessModalBox/CloseReadinessButton").GetComponentInChildren<Text>(true);
+                    Assert.AreEqual("刷新评估", refreshCaption.text);
+                    Assert.AreEqual("关闭整备单", closeCaption.text);
                     RpgFrameCapture.CaptureStoryCanvas(readinessCanvas, "map-readiness-remote-before-close-zh");
 
                     Assert.IsTrue(panel.Hide());
@@ -425,6 +448,8 @@ namespace Rpg.Tests.Editor
                     Assert.IsFalse(panel.IsPreviewingRemoteMap, "An earlier remote report is not the next local basket.");
                     Assert.AreEqual(RpgWorldMapId.EchoWell, panel.EvaluatedMapId);
                     StringAssert.Contains("【启程整备核验】", panel.HeaderText);
+                    Assert.AreEqual("刷新评估", refreshCaption.text);
+                    Assert.AreEqual("关闭整备单", closeCaption.text);
                     RpgFrameCapture.CaptureStoryCanvas(readinessCanvas, "map-readiness-local-after-reopen-zh");
                     Assert.AreEqual(300, facade.BountyAndSupply.SaltSilverBalance);
                     Assert.AreEqual(RpgWorldMapId.EchoWell, facade.CurrentMapId);
@@ -501,6 +526,7 @@ namespace Rpg.Tests.Editor
             }
             finally
             {
+                RpgUiLocalization.SetLanguage(previousLanguage);
                 UnityEngine.Object.DestroyImmediate(root);
             }
         }

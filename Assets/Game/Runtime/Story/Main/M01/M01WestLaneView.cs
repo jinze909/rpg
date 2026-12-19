@@ -53,6 +53,9 @@ namespace Rpg.Runtime
         private bool delivered;
         private bool disposed;
         private bool? portraitLayout;
+        private string lastPagerPassageKey;
+        private string completedPassageKey;
+        private bool restoringFinishedPager;
 
         public M01WestLaneStage Stage { get; private set; }
         public M01PensionChoice? Decision { get; private set; }
@@ -169,7 +172,7 @@ namespace Rpg.Runtime
             // the nameplate following whoever speaks (RpgDialoguePager).
             if (OnLocation)
             {
-                pager = RpgDialoguePager.AttachScene(dialogue, heading, stageIcon, Refresh, "Xiaodou", "小豆", "Aunt Jiang", "姜婶", "蒋婶", "You", "你");
+                pager = RpgDialoguePager.AttachScene(dialogue, heading, stageIcon, OnPagerPageTurned, "Xiaodou", "小豆", "Aunt Jiang", "姜婶", "蒋婶", "You", "你");
                 // Each spoken line gets its own page so the nameplate and
                 // portrait follow whoever is talking.
                 pager.SpeakerPages = true;
@@ -181,6 +184,16 @@ namespace Rpg.Runtime
             }
             Refresh();
             RpgUiLocalization.Changed += Refresh;
+        }
+
+        private void OnPagerPageTurned()
+        {
+            if (!disposed && !restoringFinishedPager && !CanvasDestroyed())
+            {
+                if (pager != null && !pager.IsReading)
+                    completedPassageKey = CurrentPassageKey();
+                Refresh();
+            }
         }
 
         public Button GetChoiceButton(int index)
@@ -217,6 +230,11 @@ namespace Rpg.Runtime
                 if (bodySize == onLocationBodySize)
                     return;
 
+                string passageKey = CurrentPassageKey();
+                bool wasFinishedBeforeLayout = pager != null &&
+                    string.Equals(lastPagerPassageKey, passageKey, StringComparison.Ordinal) &&
+                    (string.Equals(completedPassageKey, passageKey, StringComparison.Ordinal) ||
+                     (!pager.IsReading && pager.PageIndex > 0));
                 onLocationBodySize = bodySize;
                 dialogue.fontSize = dialogue.resizeTextMaxSize = bodySize;
                 if (pager != null)
@@ -226,7 +244,7 @@ namespace Rpg.Runtime
                     bool onLocationPortrait = bodySize == OnLocationPortraitBodySize;
                     pager.ReserveNextControlFooter = onLocationPortrait;
                     ApplyOnLocationNextControlLayout(onLocationPortrait);
-                    Refresh();
+                    Refresh(wasFinishedBeforeLayout);
                 }
                 return;
             }
@@ -318,9 +336,14 @@ namespace Rpg.Runtime
             label.resizeTextMaxSize = size;
         }
 
-        public void Refresh()
+        private string CurrentPassageKey() =>
+            $"{Stage}:{Decision}:{delivered}";
+
+        public void Refresh() => Refresh(preserveFinishedPager: false);
+
+        private void Refresh(bool preserveFinishedPager)
         {
-            if (disposed)
+            if (disposed || restoringFinishedPager)
                 return;
             if (CanvasDestroyed())
             {
@@ -348,9 +371,6 @@ namespace Rpg.Runtime
 
             progressButton.gameObject.SetActive(!delivered &&
                 Stage != M01WestLaneStage.ChoosingPension);
-            if (!delivered)
-                RpgInputAdapter.KeepDialogFocus(canvasObject.transform,
-                    Stage == M01WestLaneStage.ChoosingPension ? choices[0] : progressButton);
             switch (Stage)
             {
                 case M01WestLaneStage.AtDoor:
@@ -376,13 +396,51 @@ namespace Rpg.Runtime
                 default:
                     throw new InvalidOperationException("Unknown West Lane scene stage.");
             }
+            if (pager != null)
+            {
+                string passageKey = CurrentPassageKey();
+                bool samePassage = string.Equals(lastPagerPassageKey, passageKey, StringComparison.Ordinal);
+                if (!samePassage)
+                    completedPassageKey = null;
+                bool finishedCurrentPassage =
+                    samePassage &&
+                    (string.Equals(completedPassageKey, passageKey, StringComparison.Ordinal) ||
+                     (!pager.IsReading && pager.PageIndex > 0));
+                if (finishedCurrentPassage)
+                    completedPassageKey = passageKey;
+                bool restoreFinishedPager =
+                    samePassage &&
+                    (preserveFinishedPager || finishedCurrentPassage);
+                pager.Sync();
+                if (restoreFinishedPager && pager.IsReading)
+                {
+                    restoringFinishedPager = true;
+                    try
+                    {
+                        pager.FinishAll();
+                        pager.RevealPage();
+                    }
+                    finally
+                    {
+                        restoringFinishedPager = false;
+                    }
+                }
+                lastPagerPassageKey = passageKey;
+            }
             if (choicePanel != null)
             {
                 // Choices are separate siblings. Hiding their controls alone
                 // used to leave a blank opaque plate over West Lane while pages remain.
-                pager?.Sync();
                 choicePanel.gameObject.SetActive(Stage == M01WestLaneStage.ChoosingPension &&
                     (pager == null || !pager.HasMorePages));
+            }
+            if (!delivered)
+            {
+                Button target = Stage == M01WestLaneStage.ChoosingPension ? choices[0] : progressButton;
+                if (pager != null && pager.IsReading && pager.NextButton != null &&
+                    pager.NextButton.gameObject.activeInHierarchy)
+                    target = pager.NextButton;
+                RpgInputAdapter.KeepDialogFocus(canvasObject.transform, target);
             }
         }
 
