@@ -21,7 +21,9 @@ namespace Rpg.Tests.Editor
             M15SteleInscription inscription = M15SteleInscription.KeepOriginal,
             RC05Resolution? thirdSquad = null,
             RC01ChenYanOutcome chenYanOutcome = RC01ChenYanOutcome.KeepMarkedDead,
-            Action<Func<string, int>, Action<string, int>> moreCases = null)
+            Action<Func<string, int>, Action<string, int>> moreCases = null,
+            M15FinalIdentityResponse identity = M15FinalIdentityResponse.PublicTrueName,
+            M15PensionClosure pension = M15PensionClosure.StoppedAndReconciled)
         {
             Func<string, int> read = Reader(values);
             Action<string, int> write = (k, v) => values[k] = v;
@@ -86,8 +88,8 @@ namespace Rpg.Tests.Editor
 
             Assert.That(M15FinalRollCallFacts.TryRecord(new M15FinalRollCallRecord(
                 M15RollCallReader.Protagonist,
-                M15FinalIdentityResponse.PublicTrueName,
-                M15PensionClosure.StoppedAndReconciled,
+                identity,
+                pension,
                 inscription,
                 consentedVerifiedNamesCount: 0,
                 xiaoqiCalledByNumberSeventyTwo: false), read, write), Is.True);

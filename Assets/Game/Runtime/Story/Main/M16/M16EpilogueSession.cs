@@ -61,6 +61,17 @@ namespace Rpg.Runtime
         /// (deferred or not rescued is not the same as a reunion).
         /// </summary>
         public bool RuiyaAtOulinsTable { get; private set; }
+        /// <summary>
+        /// SCENE_SCRIPT_M16 一·姜婶·铁盒: the M15 roll call settled the pension
+        /// (stopped and the missing-years payments set out in instalments).
+        /// </summary>
+        public bool PensionReconciled { get; private set; }
+        /// <summary>
+        /// SCENE_SCRIPT_M16 一·小豆的台词: M04 recorded that you taught her the
+        /// line really shouted at Whitewater; otherwise she still teaches the
+        /// stage line.
+        /// </summary>
+        public bool XiaodouKnowsTheRealLine { get; private set; }
         public M16QiQueCupChoice QiQueCupChoice { get; private set; }
         /// <summary>
         /// At the warehouse with the cup in your bag and nothing decided yet;
@@ -169,6 +180,10 @@ namespace Rpg.Runtime
                 thirdSquadResolution, m15.Value.SteleInscription, shenLiWillingToMeet, closingTone,
                 EvaluateTaoJiLeftWoodRack(getInt));
             session.CarriesQiQueCup = M04QiQueCupFacts.TryRead(getInt, out bool carryingCup) && carryingCup;
+            session.PensionReconciled =
+                m15.Value.PensionClosure == M15PensionClosure.StoppedAndReconciled;
+            session.XiaodouKnowsTheRealLine =
+                M04XiaodouFarewellFacts.TryRead(getInt, out bool taughtRealLine) && taughtRealLine;
             session.RuiyaAtOulinsTable =
                 M09BerthTableFacts.ReadRuiyaOutcomeOrDeferred(getInt) == M09RuiyaOutcome.Rescued;
             session.BaijiLetterResolution = baijiResolution;

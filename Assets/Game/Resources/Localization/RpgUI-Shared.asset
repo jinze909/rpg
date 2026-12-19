@@ -12427,6 +12427,30 @@ MonoBehaviour:
     m_Key: st04.zhongling_road.ending.leave
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955270442
+    m_Key: m16.epilogue.afternoon.west_lane_quilts
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270443
+    m_Key: m16.epilogue.afternoon.west_lane_box_reconciled
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270444
+    m_Key: m16.epilogue.afternoon.west_lane_box_closed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270445
+    m_Key: m16.epilogue.afternoon.west_lane_xiaodou_rope
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270446
+    m_Key: m16.epilogue.afternoon.west_lane_xiaodou_stage
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270447
+    m_Key: m16.epilogue.afternoon.west_lane_office
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

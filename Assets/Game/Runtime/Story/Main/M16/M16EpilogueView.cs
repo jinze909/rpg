@@ -516,7 +516,16 @@ namespace Rpg.Runtime
                         Copy("m16.epilogue.afternoon.east_lane_sit_down", zh);
 
                 case M16WalkStops.WestLaneAndHarborOfficeStop:
-                    return Copy("m16.epilogue.afternoon.west_lane", zh);
+                    // SCENE_SCRIPT_M16 一·西巷: the iron box by the M15 pension
+                    // closure, Xiaodou's line by what M04 taught her.
+                    return Copy("m16.epilogue.afternoon.west_lane_quilts", zh) +
+                        Copy(session.PensionReconciled
+                            ? "m16.epilogue.afternoon.west_lane_box_reconciled"
+                            : "m16.epilogue.afternoon.west_lane_box_closed", zh) + "\n" +
+                        Copy(session.XiaodouKnowsTheRealLine
+                            ? "m16.epilogue.afternoon.west_lane_xiaodou_rope"
+                            : "m16.epilogue.afternoon.west_lane_xiaodou_stage", zh) + "\n" +
+                        Copy("m16.epilogue.afternoon.west_lane_office", zh);
 
                 default:
                     return Copy("m16.epilogue.afternoon.free", zh);

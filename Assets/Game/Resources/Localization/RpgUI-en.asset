@@ -12430,6 +12430,30 @@ MonoBehaviour:
     m_Localized: "Leave Zhongling"
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955270442
+    m_Localized: "In West Lane, Aunt Jiang and Xiaodou are airing quilts. A whole row hangs over the bamboo poles, the covers hot from the sun."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270443
+    m_Localized: " Aunt Jiang has set the iron box on the windowsill with the lid open. Inside are the instalment slips, one payment after another, and the top one has been crossed out."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270444
+    m_Localized: " Aunt Jiang has set the iron box on the windowsill with the lid shut."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270445
+    m_Localized: "Standing on a stone bench, Xiaodou teaches a crowd of smaller children in the lane their lines, one at a time.\nXiaodou: \"What the people on the bridge shouted was: who has spare rope!\"\nThe children shout it after her, all over the place. One of them shouts \"who has a spare table,\" and Xiaodou stamps her foot and teaches it again."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270446
+    m_Localized: "Standing on a stone bench, Xiaodou teaches a crowd of smaller children in the lane their lines, one at a time.\nXiaodou: \"While the bridge stands, so do I!\"\nThe children shout it after her, all over the place. Xiaodou stamps her foot and teaches it again."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270447
+    m_Localized: "Over at the harbor office there's still a line at the window, and beside every entry in the books is a space left for someone to check it."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
