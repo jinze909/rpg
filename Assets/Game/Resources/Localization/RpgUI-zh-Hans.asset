@@ -12170,6 +12170,18 @@ MonoBehaviour:
     m_Localized: "把丑杯子揣回包里"
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955270378
+    m_Localized: "欧林家在东边的巷子里，门口晒着鱼干。你敲门的时候，他正在里面骂一把锁。\n饭桌上多摆了一副碗筷。欧林端出一盘热菜，放在桌子正中。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270379
+    m_Localized: "蕊亚坐在桌边，面前摊着渔市的账目，手指头一行一行往下划，划到一处，停下来，抬头看你。\n蕊亚：“你那份船钱，我记着呢。”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270380
+    m_Localized: "欧林把筷子递给你。\n欧林：“坐下尝一口吧。今天这把门锁我不打分——因为不用从外头反锁了。”"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

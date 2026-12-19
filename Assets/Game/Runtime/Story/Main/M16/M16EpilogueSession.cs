@@ -55,6 +55,12 @@ namespace Rpg.Runtime
         /// black clay cup with you, so you still have it at her warehouse.
         /// </summary>
         public bool CarriesQiQueCup { get; private set; }
+        /// <summary>
+        /// SCENE_SCRIPT_M16 一·欧林·蕊亚: she sits at Oulin's table checking
+        /// the fish market's accounts only when M09 actually got her out
+        /// (deferred or not rescued is not the same as a reunion).
+        /// </summary>
+        public bool RuiyaAtOulinsTable { get; private set; }
         public M16QiQueCupChoice QiQueCupChoice { get; private set; }
         /// <summary>
         /// At the warehouse with the cup in your bag and nothing decided yet;
@@ -163,6 +169,8 @@ namespace Rpg.Runtime
                 thirdSquadResolution, m15.Value.SteleInscription, shenLiWillingToMeet, closingTone,
                 EvaluateTaoJiLeftWoodRack(getInt));
             session.CarriesQiQueCup = M04QiQueCupFacts.TryRead(getInt, out bool carryingCup) && carryingCup;
+            session.RuiyaAtOulinsTable =
+                M09BerthTableFacts.ReadRuiyaOutcomeOrDeferred(getInt) == M09RuiyaOutcome.Rescued;
             session.BaijiLetterResolution = baijiResolution;
             session.DingYueLetterResolution = dingYueResolution;
             session.BathhouseLetterChoice = bathhouseChoice;
