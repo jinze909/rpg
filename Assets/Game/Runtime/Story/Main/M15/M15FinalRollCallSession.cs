@@ -15,6 +15,13 @@ namespace Rpg.Runtime
         public int ConsentedVerifiedNamesCount { get; }
         public bool XiaoqiHasCustomName { get; }
         public string XiaoqiCustomName { get; }
+        /// <summary>
+        /// How many times Tao Ji has already answered "在" to her own name
+        /// before this roll call: once on the Red Salt dock (M07), once at
+        /// her father's table (ST-06 supper). 0 means she is not in the
+        /// square, so the roll call reads no line for her.
+        /// </summary>
+        public int TaoJiEarlierAnswers { get; }
         public bool IsCompleted { get; private set; }
         public M15FinalRollCallRecord? CompletedRecord { get; private set; }
         private bool committing;
@@ -22,10 +29,13 @@ namespace Rpg.Runtime
         public M15FinalRollCallSession(
             bool bridgeTruthSealed,
             int consentedVerifiedNamesCount,
-            string xiaoqiCustomName = null)
+            string xiaoqiCustomName = null,
+            int taoJiEarlierAnswers = 0)
         {
             if (consentedVerifiedNamesCount < 0)
                 throw new ArgumentOutOfRangeException(nameof(consentedVerifiedNamesCount));
+            if (taoJiEarlierAnswers < 0 || taoJiEarlierAnswers > 2)
+                throw new ArgumentOutOfRangeException(nameof(taoJiEarlierAnswers));
 
             BridgeTruthSealed = bridgeTruthSealed;
             ConsentedVerifiedNamesCount = consentedVerifiedNamesCount;
@@ -33,6 +43,28 @@ namespace Rpg.Runtime
                 ? null
                 : xiaoqiCustomName.Trim();
             XiaoqiHasCustomName = XiaoqiCustomName != null;
+            TaoJiEarlierAnswers = taoJiEarlierAnswers;
+        }
+
+        /// <summary>
+        /// SCENE_SCRIPT_M15 三·陶霁: counts the answers that actually happened.
+        /// The Red Salt dock answer needs her rescued in M07; the supper answer
+        /// needs the ST-06 welcome supper saved. She is not counted (and not
+        /// read) when she was never brought out, or when ST-06 saved that she
+        /// has gone travelling far.
+        /// </summary>
+        public static int CountTaoJiEarlierAnswers(Func<string, int> getInt)
+        {
+            if (getInt == null ||
+                !M07ExtractionFacts.TryRead(getInt, out M07ExtractionRecord? m07) ||
+                !m07.HasValue || !m07.Value.TaoJiRescued)
+                return 0;
+            if (!ST06TaoJiHomecomingFacts.TryRead(getInt, out ST06HomecomingRecord? st06) ||
+                !st06.HasValue)
+                return 1;
+            if (st06.Value.TaoJiTraveledFar)
+                return 0;
+            return st06.Value.WelcomeDinnerHeld ? 2 : 1;
         }
 
         /// <summary>

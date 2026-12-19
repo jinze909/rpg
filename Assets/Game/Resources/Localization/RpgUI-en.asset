@@ -12002,6 +12002,14 @@ MonoBehaviour:
     m_Localized: "You step back. Tao Ji and Xiaoman crouch under the old beams and talk it over for a long time, measuring and measuring again.\nXiaoman: \"Leave the old pavilion alone. Open a way in beside it.\"\nTao Ji: \"And keep the sill. Anyone who wants to step over it can use the old door.\"\nBy the next day the new passage is open. The vendor pushes his cart through it, and the wheelchair stops at the spot that faces the river."
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955270335
+    m_Localized: "The next name is Tao Ji.\nTao Ji steps forward out of the crowd.\nTao Ji: \"Here.\"\nShe answered once before, on the Red Salt dock. This is the second time.\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270336
+    m_Localized: "The next name is Tao Ji.\nTao Ji steps forward out of the crowd.\nTao Ji: \"Here.\"\nShe answered once on the Red Salt dock, and once at her father's table. This is the third time, and her quietest.\n"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
