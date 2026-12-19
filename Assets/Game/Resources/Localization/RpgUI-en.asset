@@ -12454,6 +12454,10 @@ MonoBehaviour:
     m_Localized: "the extra cost of switching to batched handover"
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955270448
+    m_Localized: "Business is left on the quay. Then the merchants' hall."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

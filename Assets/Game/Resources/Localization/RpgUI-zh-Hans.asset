@@ -12450,6 +12450,10 @@ MonoBehaviour:
     m_Localized: "转分批移交的另一笔"
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955270448
+    m_Localized: "码头上还有事没办完，办完再进商会大厅。"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

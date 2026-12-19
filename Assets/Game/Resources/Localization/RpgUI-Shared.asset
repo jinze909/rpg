@@ -12451,6 +12451,10 @@ MonoBehaviour:
     m_Key: m09.berth_table.route_costs.fallback_transfer
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955270448
+    m_Key: m10.jingwan.goal.hall_errands
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

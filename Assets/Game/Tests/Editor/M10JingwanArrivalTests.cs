@@ -360,6 +360,68 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void TheQuayGoalAfterTheMatchSaysBusinessIsLeftWhileAnErrandIsOpen()
+        {
+            string[] reminders =
+            {
+                M10JingwanArrival.HallIntakeOpenKey, M10JingwanArrival.HallTheaterOpenKey,
+                M10JingwanArrival.HallBothOpenKey, M10JingwanArrival.HallCourtyardOpenKey,
+                M10JingwanArrival.HallIntakeCourtyardOpenKey, M10JingwanArrival.HallTheaterCourtyardOpenKey,
+                M10JingwanArrival.HallAllOpenKey
+            };
+            // Before the registry desk and before the match, the old goals stand.
+            foreach (string reminder in reminders.Append(null))
+            {
+                Assert.That(M10JingwanArrival.QuayGoalFor(false, false, reminder),
+                    Is.EqualTo(M10JingwanArrival.RegistryGoalKey), reminder);
+                Assert.That(M10JingwanArrival.QuayGoalFor(true, false, reminder),
+                    Is.EqualTo(M10JingwanArrival.BenchGoalKey), reminder);
+            }
+            // After it, any open case the hall door would warn about keeps the
+            // player on the quay; with none open the goal is the hall itself.
+            foreach (string reminder in reminders)
+                Assert.That(M10JingwanArrival.QuayGoalFor(true, true, reminder),
+                    Is.EqualTo(M10JingwanArrival.HallErrandsGoalKey), reminder);
+            Assert.That(M10JingwanArrival.QuayGoalFor(true, true, null), Is.EqualTo(M10JingwanArrival.HallGoalKey));
+
+            // The live trip reads the same: on landing, the registry desk.
+            Dictionary<string, int> values = SeedThroughBerthTable();
+            M06MineCampSceneHost host = Resume(root.transform, values, new List<string>(), () => { });
+            try
+            {
+                M10JingwanArrival trip = BoardForJingwan(host);
+                Assert.That(trip.HallReminderKey, Is.Not.Null);
+                Assert.That(trip.QuayGoalKey, Is.EqualTo(M10JingwanArrival.RegistryGoalKey));
+                Assert.That(trip.Quay.Hud.DirectionText, Is.EqualTo(En(M10JingwanArrival.RegistryGoalKey)));
+            }
+            finally
+            {
+                host.Dispose();
+            }
+        }
+
+        [Test]
+        public void TheQuayErrandsGoalNamesNoPlaceTheHallDoorWouldName()
+        {
+            // The goal only says business is left; which business, the
+            // player finds on the quay or hears at the hall door.
+            string en = En(M10JingwanArrival.HallErrandsGoalKey);
+            string zh = RpgUiLocalization.Get(M10JingwanArrival.HallErrandsGoalKey, RpgUiLocalization.Chinese);
+            Assert.That(en, Is.Not.EqualTo(M10JingwanArrival.HallErrandsGoalKey));
+            Assert.That(zh, Is.Not.EqualTo(M10JingwanArrival.HallErrandsGoalKey));
+            Assert.That(en, Does.Contain("merchants' hall"));
+            Assert.That(zh, Does.Contain("商会大厅"));
+            foreach (string place in new[] { "theater", "Theater", "intake", "Intake", "17", "Tide Road", "Zheng" })
+                Assert.That(en, Does.Not.Contain(place), place);
+            foreach (string place in new[] { "剧院", "戏院", "接纳", "十七", "潮路", "郑沅" })
+                Assert.That(zh, Does.Not.Contain(place), place);
+            // No longer than goal lines the walking HUD already fits.
+            Assert.That(en.Length, Is.LessThanOrEqualTo(En("walk.m08.qi_que.goal").Length));
+            Assert.That(zh.Length, Is.LessThanOrEqualTo(
+                RpgUiLocalization.Get("walk.m08.qi_que.goal", RpgUiLocalization.Chinese).Length));
+        }
+
+        [Test]
         public void JiangShensGateStillOpensTheLedgerAndClosingItReturnsToTheFerryTown()
         {
             Dictionary<string, int> values = SeedThroughBerthTable();
@@ -549,7 +611,8 @@ namespace Rpg.Tests.Editor
                 Assert.That(values, Is.EquivalentTo(beforeChoice), "Matching the name is not saved.");
                 bench.Choice(0).onClick.Invoke();
                 yield return Frames(host, 2);
-                Assert.That(hud.DirectionText, Is.EqualTo(En(M10JingwanArrival.HallGoalKey)));
+                // RC-02, ST-01 and ST-05 are still open: business is left before the hall.
+                Assert.That(hud.DirectionText, Is.EqualTo(En(M10JingwanArrival.HallErrandsGoalKey)));
 
                 // RC-02, ST-01 and ST-05 are all open: the first push at the hall
                 // door says the assembly ends them for this visit; nothing is written.
