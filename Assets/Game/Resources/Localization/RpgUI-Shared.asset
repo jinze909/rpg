@@ -12427,6 +12427,30 @@ MonoBehaviour:
     m_Key: st04.zhongling_road.ending.leave
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955270442
+    m_Key: m09.berth_table.route_costs.heading
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270443
+    m_Key: m09.berth_table.route_costs.harbor_supply_debt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270444
+    m_Key: m09.berth_table.route_costs.freight_capacity_loss
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270445
+    m_Key: m09.berth_table.route_costs.pump_overhaul_shift
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270446
+    m_Key: m09.berth_table.route_costs.pier_repair_injury
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270447
+    m_Key: m09.berth_table.route_costs.fallback_transfer
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

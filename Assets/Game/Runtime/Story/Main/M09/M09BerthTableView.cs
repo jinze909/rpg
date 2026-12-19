@@ -246,8 +246,12 @@ namespace Rpg.Runtime
             SetType(heading, 19);
 
             bool openingNoticeOnDesktop = openingExchangePending && showSecondWorldNotice;
-            summary.rectTransform.anchoredPosition = new Vector2(0f, openingNoticeOnDesktop ? 0f : 44f);
-            summary.rectTransform.sizeDelta = new Vector2(842f, openingNoticeOnDesktop ? 244f : 150f);
+            // The table body spans from just below the heading (top 123) to
+            // just above the first exchange row (bottom -42), so the M07
+            // ledger row fits beside both conversations (8 English lines at
+            // ~20 px) with a few pixels to spare, without moving any control.
+            summary.rectTransform.anchoredPosition = new Vector2(0f, openingNoticeOnDesktop ? 0f : 40.5f);
+            summary.rectTransform.sizeDelta = new Vector2(842f, openingNoticeOnDesktop ? 244f : 165f);
             SetType(summary, 15);
 
             ApplyButtonGeometry(hanQiaoButton, hanQiaoLabel, new Vector2(-216f, -60f), new Vector2(414f, 34f), 14);
@@ -332,9 +336,14 @@ namespace Rpg.Runtime
                 ? "\n" + Copy("m09.berth_table.shen_moment", zh)
                 : string.Empty;
 
+            // What the Red Salt night still costs is on the table before the
+            // player chooses. It never changes a berth count.
+            string routeCosts = RouteCostRow(session.M07RouteCosts, zh);
+
             summary.text = string.Format(Copy("m09.berth_table.summary", zh),
                     session.TotalBerths, session.PendingNames, session.CurrentShortfall) +
                 debtNote + shenNote + "\n" +
+                (routeCosts.Length > 0 ? routeCosts + "\n" : string.Empty) +
                 secondWorldNotice + (showSecondWorldNotice ? "\n" : string.Empty) +
                 tableLine + debtMoment + shenMoment;
 
@@ -404,6 +413,35 @@ namespace Rpg.Runtime
         private static readonly Color AvailableLabelInk = RpgUiTheme.CardInkColor;
         private static readonly Color UnavailableLabelInk = new Color(
             RpgUiTheme.CardInkColor.r, RpgUiTheme.CardInkColor.g, RpgUiTheme.CardInkColor.b, 0.75f);
+
+        private static readonly (M07RouteCostFlags Flag, string Key)[] RouteCostItems =
+        {
+            (M07RouteCostFlags.HarborSupplyDebt, "m09.berth_table.route_costs.harbor_supply_debt"),
+            (M07RouteCostFlags.FreightCapacityLoss, "m09.berth_table.route_costs.freight_capacity_loss"),
+            (M07RouteCostFlags.PumpOverhaulShiftCost, "m09.berth_table.route_costs.pump_overhaul_shift"),
+            (M07RouteCostFlags.PierRepairAndInjuryCost, "m09.berth_table.route_costs.pier_repair_injury"),
+            (M07RouteCostFlags.FallbackTransferCost, "m09.berth_table.route_costs.fallback_transfer"),
+        };
+
+        /// <summary>
+        /// One ledger row naming each recorded M07 route cost in flag-bit
+        /// order, or empty when nothing known was recorded. Never "none".
+        /// </summary>
+        public static string RouteCostRow(M07RouteCostFlags costs, bool chinese)
+        {
+            string items = string.Empty;
+            foreach (var (flag, key) in RouteCostItems)
+            {
+                if ((costs & flag) == 0)
+                    continue;
+                if (items.Length > 0)
+                    items += chinese ? "\uFF1B" : "; ";
+                items += Copy(key, chinese);
+            }
+            return items.Length == 0
+                ? string.Empty
+                : string.Format(Copy("m09.berth_table.route_costs.heading", chinese), items);
+        }
 
         private static string Copy(string key, bool chinese) =>
             RpgUiLocalization.Get(key, chinese ? RpgUiLocalization.Chinese : RpgUiLocalization.English);

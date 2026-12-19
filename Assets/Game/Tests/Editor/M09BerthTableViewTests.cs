@@ -693,5 +693,282 @@ namespace Rpg.Tests.Editor
             }
         }
 
+        private static readonly (M07RouteCostFlags Flag, string Key)[] RouteCostKeys =
+        {
+            (M07RouteCostFlags.HarborSupplyDebt, "m09.berth_table.route_costs.harbor_supply_debt"),
+            (M07RouteCostFlags.FreightCapacityLoss, "m09.berth_table.route_costs.freight_capacity_loss"),
+            (M07RouteCostFlags.PumpOverhaulShiftCost, "m09.berth_table.route_costs.pump_overhaul_shift"),
+            (M07RouteCostFlags.PierRepairAndInjuryCost, "m09.berth_table.route_costs.pier_repair_injury"),
+            (M07RouteCostFlags.FallbackTransferCost, "m09.berth_table.route_costs.fallback_transfer"),
+        };
+
+        private static string RouteCostHeadingPrefix(string language) =>
+            RpgUiLocalization.Get("m09.berth_table.route_costs.heading", language)
+                .Replace("{0}", string.Empty);
+
+        [Test]
+        public void RouteCostRowListsEachRecordedCostInFlagOrder()
+        {
+            Assert.That(M09BerthTableView.RouteCostRow(
+                    M07RouteCostFlags.HarborSupplyDebt | M07RouteCostFlags.FallbackTransferCost, true),
+                Is.EqualTo("赤盐那夜的账，从这一趟的货舱和口粮里扣：停港补给债；转分批移交的另一笔"));
+            Assert.That(M09BerthTableView.RouteCostRow(
+                    M07RouteCostFlags.PierRepairAndInjuryCost | M07RouteCostFlags.FallbackTransferCost, false),
+                Is.EqualTo("Red Salt's bill, taken from this run's hold and rations: " +
+                    "pier repairs and care for the wounded; the extra cost of switching to batched handover"));
+
+            int all = 0;
+            foreach (var (flag, _) in RouteCostKeys) all |= (int)flag;
+            foreach (bool zh in new[] { true, false })
+            {
+                string language = zh ? RpgUiLocalization.Chinese : RpgUiLocalization.English;
+                string separator = zh ? "；" : "; ";
+                for (int bits = 0; bits <= all; bits++)
+                {
+                    var costs = (M07RouteCostFlags)bits;
+                    var expected = new List<string>();
+                    foreach (var (flag, key) in RouteCostKeys)
+                        if ((costs & flag) != 0)
+                            expected.Add(RpgUiLocalization.Get(key, language));
+                    string row = M09BerthTableView.RouteCostRow(costs, zh);
+                    if (expected.Count == 0)
+                    {
+                        Assert.That(row, Is.Empty, "No recorded cost prints nothing, never 'none'.");
+                        continue;
+                    }
+                    Assert.That(row, Is.EqualTo(string.Format(
+                        RpgUiLocalization.Get("m09.berth_table.route_costs.heading", language),
+                        string.Join(separator, expected))), costs.ToString());
+                    Assert.That(row, Does.Not.Contain("\n"), "One ledger row.");
+                    Assert.That(System.Text.RegularExpressions.Regex.IsMatch(row, "[0-9０-９]"), Is.False,
+                        "The ledger names costs; it invents no numbers.");
+                }
+                Assert.That(M09BerthTableView.RouteCostRow((M07RouteCostFlags)(1 << 5), zh), Is.Empty,
+                    "Unknown bits are not a cost the table can name.");
+            }
+        }
+
+        [Test]
+        public void RouteCostRowIsHiddenWithoutCostsAndOnOpeningPage()
+        {
+            string previousLanguage = RpgUiLocalization.Language;
+            try
+            {
+                foreach (string language in new[] { RpgUiLocalization.Chinese, RpgUiLocalization.English })
+                {
+                    RpgUiLocalization.SetLanguage(language);
+                    string prefix = RouteCostHeadingPrefix(language);
+                    foreach (var costs in new[] { M07RouteCostFlags.None, (M07RouteCostFlags)(1 << 5) })
+                    {
+                        var root = new GameObject("M09 berth table without route costs");
+                        M09BerthTableView view = null;
+                        try
+                        {
+                            view = new M09BerthTableView(root.transform,
+                                new M09BerthTableSession(m07RouteCosts: costs), _ => { });
+                            Assert.That(view.Summary.text, Does.Not.Contain(prefix));
+                            Assert.That(view.Summary.text, Does.Not.Contain("\n\n"),
+                                "A missing row leaves no blank line.");
+                        }
+                        finally
+                        {
+                            view?.Dispose();
+                            UnityEngine.Object.DestroyImmediate(root);
+                        }
+                    }
+
+                    var openingRoot = new GameObject("M09 berth opening without ledger");
+                    M09BerthTableView opening = null;
+                    try
+                    {
+                        opening = new M09BerthTableView(openingRoot.transform,
+                            new M09BerthTableSession(shenLiPresent: true,
+                                m07RouteCosts: M07RouteCostFlags.FreightCapacityLoss),
+                            _ => { }, showOpeningExchange: true);
+                        Assert.That(opening.OpeningExchangePending, Is.True);
+                        Assert.That(opening.Summary.text, Does.Not.Contain(prefix));
+                        opening.OpeningContinueButton.onClick.Invoke();
+                        Assert.That(opening.Summary.text, Does.Contain(prefix),
+                            "The bill is on the table once the player reaches it.");
+                    }
+                    finally
+                    {
+                        opening?.Dispose();
+                        UnityEngine.Object.DestroyImmediate(openingRoot);
+                    }
+                }
+            }
+            finally
+            {
+                RpgUiLocalization.SetLanguage(previousLanguage);
+            }
+        }
+
+        [Test]
+        public void RouteCostRowSitsBeforeTableLineAndLeavesBerthsUnchanged()
+        {
+            string previousLanguage = RpgUiLocalization.Language;
+            try
+            {
+                foreach (string language in new[] { RpgUiLocalization.Chinese, RpgUiLocalization.English })
+                {
+                    RpgUiLocalization.SetLanguage(language);
+                    bool zh = language == RpgUiLocalization.Chinese;
+                    const M07RouteCostFlags costs =
+                        M07RouteCostFlags.PumpOverhaulShiftCost | M07RouteCostFlags.FallbackTransferCost;
+                    var root = new GameObject("M09 berth table route cost placement");
+                    M09BerthTableView plain = null;
+                    M09BerthTableView ledger = null;
+                    try
+                    {
+                        var plainSession = new M09BerthTableSession();
+                        var ledgerSession = new M09BerthTableSession(m07RouteCosts: costs);
+                        plain = new M09BerthTableView(root.transform, plainSession, _ => { });
+                        ledger = new M09BerthTableView(root.transform, ledgerSession, _ => { },
+                            showSecondWorldNotice: true);
+                        string row = M09BerthTableView.RouteCostRow(costs, zh);
+                        string[] lines = ledger.Summary.text.Split('\n');
+                        Assert.That(lines[0], Is.EqualTo(plain.Summary.text.Split('\n')[0]),
+                            "The berth summary and its notes are unchanged.");
+                        Assert.That(lines[1], Is.EqualTo(row));
+                        string tableLine = string.Format(
+                            RpgUiLocalization.Get("m09.berth_table.table.short", language), 5);
+                        string notice = RpgUiLocalization.Get("m09.berth_table.second_world_notice", language);
+                        Assert.That(ledger.Summary.text.IndexOf(row, StringComparison.Ordinal),
+                            Is.LessThan(ledger.Summary.text.IndexOf(notice, StringComparison.Ordinal)));
+                        Assert.That(ledger.Summary.text.IndexOf(row, StringComparison.Ordinal),
+                            Is.LessThan(ledger.Summary.text.IndexOf(tableLine, StringComparison.Ordinal)));
+
+                        foreach (var session in new[] { plainSession, ledgerSession })
+                        {
+                            Assert.That(session.TotalBerths, Is.EqualTo(M09BerthTableFacts.DefaultBaseBerths));
+                            Assert.That(session.PendingNames, Is.EqualTo(M09BerthTableFacts.DefaultPendingNames));
+                            Assert.That(session.CurrentShortfall, Is.EqualTo(5));
+                        }
+                        ledger.QiQueButton.onClick.Invoke();
+                        plain.QiQueButton.onClick.Invoke();
+                        Assert.That(ledgerSession.TotalBerths, Is.EqualTo(plainSession.TotalBerths),
+                            "The hold-and-rations bill never takes a berth.");
+                        Assert.That(ledger.Summary.text.Split('\n')[1], Is.EqualTo(row),
+                            "The bill stays on the table after a deal.");
+                    }
+                    finally
+                    {
+                        plain?.Dispose();
+                        ledger?.Dispose();
+                        UnityEngine.Object.DestroyImmediate(root);
+                    }
+                }
+            }
+            finally
+            {
+                RpgUiLocalization.SetLanguage(previousLanguage);
+            }
+        }
+
+        private static void AssertSummaryFits(M09BerthTableView view, string context)
+        {
+            Canvas.ForceUpdateCanvases();
+            var summary = view.Summary;
+            Rect bounds = summary.rectTransform.rect;
+            var settings = summary.GetGenerationSettings(bounds.size);
+            float needed = summary.cachedTextGeneratorForLayout.GetPreferredHeight(summary.text, settings) /
+                summary.pixelsPerUnit;
+            Assert.That(needed, Is.GreaterThan(0f).And.LessThanOrEqualTo(bounds.height + 1f),
+                "The whole table body, ledger row included, fits: " + context);
+            var body = summary.rectTransform;
+            var heading = view.Heading.rectTransform;
+            Assert.That(body.anchoredPosition.y + bounds.yMax,
+                Is.LessThan(heading.anchoredPosition.y + heading.rect.yMin), context);
+            foreach (var button in new[] { view.HanQiaoButton, view.ShipwrightButton,
+                view.QiQueButton, view.ReconcileButton, view.SettleButton })
+            {
+                var rect = (RectTransform)button.transform;
+                Assert.That(body.anchoredPosition.y + bounds.yMin,
+                    Is.GreaterThan(rect.anchoredPosition.y + rect.rect.yMax), context + " " + button.name);
+            }
+        }
+
+        [Test]
+        public void RouteCostRowFitsSummaryInLandscapeAndPortrait()
+        {
+            string previousLanguage = RpgUiLocalization.Language;
+            try
+            {
+                foreach (string language in new[] { RpgUiLocalization.Chinese, RpgUiLocalization.English })
+                {
+                    RpgUiLocalization.SetLanguage(language);
+                    bool zh = language == RpgUiLocalization.Chinese;
+                    string suffix = zh ? "zh" : "en";
+                    string prefix = RouteCostHeadingPrefix(language);
+                    foreach (var costs in new[]
+                    {
+                        M07RouteCostFlags.HarborSupplyDebt | M07RouteCostFlags.FallbackTransferCost,
+                        M07RouteCostFlags.PierRepairAndInjuryCost | M07RouteCostFlags.FallbackTransferCost,
+                    })
+                    {
+                        var root = new GameObject("M09 berth table ledger fit");
+                        M09BerthTableView view = null;
+                        try
+                        {
+                            // Longest table without the first-visit notice: both
+                            // conversations, a remaining shortfall, a fallback bill.
+                            var session = new M09BerthTableSession(m07RouteCosts: costs);
+                            view = new M09BerthTableView(root.transform, session, _ => { });
+                            view.QiQueButton.onClick.Invoke();
+                            view.ReconcileButton.onClick.Invoke();
+                            Assert.That(session.CurrentShortfall, Is.GreaterThan(0));
+                            Assert.That(view.Summary.text, Does.Contain(prefix));
+                            Canvas canvas = view.Panel.GetComponentInParent<Canvas>();
+                            view.LayoutForViewportAspect(16f / 9f);
+                            AssertSummaryFits(view, "16:9 full table " + costs + " " + suffix);
+                            bool capture = costs == (M07RouteCostFlags.HarborSupplyDebt |
+                                M07RouteCostFlags.FallbackTransferCost);
+                            if (capture)
+                                RpgFrameCapture.CaptureStoryCanvas(canvas, "m09-berth-route-costs-full-" + suffix);
+                            view.LayoutForViewportAspect(320f / 800f);
+                            AssertSummaryFits(view, "320x800 full table " + costs + " " + suffix);
+                            if (capture)
+                                RpgFrameCapture.CaptureOverlayCanvasAt(canvas,
+                                    "m09-berth-route-costs-full-320x800-" + suffix, 320, 800);
+                        }
+                        finally
+                        {
+                            view?.Dispose();
+                            UnityEngine.Object.DestroyImmediate(root);
+                        }
+                    }
+
+                    // First visit without Shen Li: the world notice shares the body.
+                    var noticeRoot = new GameObject("M09 berth table ledger with notice");
+                    M09BerthTableView noticeView = null;
+                    try
+                    {
+                        noticeView = new M09BerthTableView(noticeRoot.transform,
+                            new M09BerthTableSession(shenLiPresent: false,
+                                m07RouteCosts: M07RouteCostFlags.PierRepairAndInjuryCost |
+                                    M07RouteCostFlags.FallbackTransferCost),
+                            _ => { }, showSecondWorldNotice: true);
+                        Canvas canvas = noticeView.Panel.GetComponentInParent<Canvas>();
+                        noticeView.LayoutForViewportAspect(16f / 9f);
+                        AssertSummaryFits(noticeView, "16:9 notice " + suffix);
+                        RpgFrameCapture.CaptureStoryCanvas(canvas, "m09-berth-route-costs-notice-" + suffix);
+                        noticeView.LayoutForViewportAspect(320f / 800f);
+                        AssertSummaryFits(noticeView, "320x800 notice " + suffix);
+                        RpgFrameCapture.CaptureOverlayCanvasAt(canvas,
+                            "m09-berth-route-costs-notice-320x800-" + suffix, 320, 800);
+                    }
+                    finally
+                    {
+                        noticeView?.Dispose();
+                        UnityEngine.Object.DestroyImmediate(noticeRoot);
+                    }
+                }
+            }
+            finally
+            {
+                RpgUiLocalization.SetLanguage(previousLanguage);
+            }
+        }
     }
 }

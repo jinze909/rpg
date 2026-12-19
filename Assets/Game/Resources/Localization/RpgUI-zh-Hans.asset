@@ -12426,6 +12426,30 @@ MonoBehaviour:
     m_Localized: "离开钟岭"
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955270442
+    m_Localized: "赤盐那夜的账，从这一趟的货舱和口粮里扣：{0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270443
+    m_Localized: "停港补给债"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270444
+    m_Localized: "赔掉的运费和货位"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270445
+    m_Localized: "停泵检修与轮班工钱"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270446
+    m_Localized: "栈桥修复与伤员救治"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270447
+    m_Localized: "转分批移交的另一笔"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
