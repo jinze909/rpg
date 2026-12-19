@@ -12083,246 +12083,278 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270355
-    m_Localized: "At the west end of the quay, Qi Que spreads her chart on a fish basket. That fog has wrecked three boats in three months.\nQi Que: \"One tide window, no night on the reef. Past it I turn for home, whoever calls.\"\nA fisherwoman waits in the stern to show you the rock.\nA Yuan, testing the tiller at the stern, hears it and nods your way without a word."
+    m_Localized: "Read Liu Ling's letter"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270356
-    m_Localized: "A Yuan sings in the bow, every verse different; the beast loses its mark and the crew strike. It is dead.\nDing Yue has lost the only thing that ever answered him. A Yuan: \"I don't think I'll dare sing in fog again.\" Qi Que: \"Then sing outside it.\"\nIn your roster, Ding Yue's page has a new line in the fisherwoman's hand."
+    m_Localized: "Read the letter from Yu He and Cheng Wu"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270357
-    m_Localized: "The Song in the Bow"
+    m_Localized: "Liu Ling sends the new script from her small theater. The money is never steady, but she picks the plays herself.\nAt the end she writes that her mother, Liu Man, is playing The Umbrella Borrower."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270358
-    m_Localized: "You look back at the stern. A Yuan hands the tiller to Qi Que, picks up the old lute with the missing string, and walks to the bow on his own.\nTwo of the crew take up fish spears and crouch behind the gunwale. He never sings a verse the same way twice; the beast cannot copy him and will lose its mark. But to kill it, someone still has to strike."
+    m_Localized: "Liu Ling sends the bill from her run at the grand theater. She is better known now, and the old neighbours still stop her in the street to ask her straight out.\nAt the end she writes that her mother, Liu Man, is playing The Umbrella Borrower."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270359
-    m_Localized: "Let him sing; the crew strike"
+    m_Localized: "Yu He and Cheng Wu write about how the keys, the rooms and the studio are shared. Each still has a door of their own, and the table in the courtyard belongs to both.\n"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270360
-    m_Localized: "Leave it; back to the reef"
+    m_Localized: "Yu He and Cheng Wu write about how the keys, the rooms and the studio are shared. After the trial they moved into one room, and the other became the studio.\n"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270361
-    m_Localized: "Behind the Rocks"
+    m_Localized: "Cheng Wu stayed in Jingwan, and the two of them live by the rules they set at supper for keys, visitors and the studio."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270362
-    m_Localized: "A Yuan is not on this boat; nobody can throw it off with a song.\nTo kill it you have only what you just learned about fast and slow: put a decoy on a raft, let the beast answer it, and have whoever is willing lie in wait behind the rocks.\nIt is not a risk anyone should be made to take."
+    m_Localized: "Cheng Wu is still away on his survey. Yu He sends him bread by post when she can, and a chore chart for two people in two places is pinned up in the courtyard."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270363
-    m_Localized: "Ask who is willing to fight"
+    m_Localized: "At the west end of the quay, Qi Que spreads her chart on a fish basket. That fog has wrecked three boats in three months.\nQi Que: \"One tide window, no night on the reef. Past it I turn for home, whoever calls.\"\nA fisherwoman waits in the stern to show you the rock.\nA Yuan, testing the tiller at the stern, hears it and nods your way without a word."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270364
-    m_Localized: "Two of the crew put down the lines in their hands and stand up.\nQi Que checks the tide table. \"We brought one decoy, to lead it away. An ambush means tearing down a gong for a second one, and half the tide window. Past the mark, I still turn for home.\""
+    m_Localized: "A Yuan sings in the bow, every verse different; the beast loses its mark and the crew strike. It is dead.\nDing Yue has lost the only thing that ever answered him. A Yuan: \"I don't think I'll dare sing in fog again.\" Qi Que: \"Then sing outside it.\"\nIn your roster, Ding Yue's page has a new line in the fisherwoman's hand."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270365
-    m_Localized: "Rig the decoy and lie in wait"
+    m_Localized: "The Song in the Bow"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270366
-    m_Localized: "In the Fog by the Reef"
+    m_Localized: "You look back at the stern. A Yuan hands the tiller to Qi Que, picks up the old lute with the missing string, and walks to the bow on his own.\nTwo of the crew take up fish spears and crouch behind the gunwale. He never sings a verse the same way twice; the beast cannot copy him and will lose its mark. But to kill it, someone still has to strike."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270367
-    m_Localized: "A Yuan sings in the bow, never the same verse twice, and the beast cannot follow. Drive it off while it has lost its mark. Each card shows what it will do this round."
+    m_Localized: "Let him sing; the crew strike"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270368
-    m_Localized: "The beast chases the decoy, and two echoes it throws back still shield it. While an echo stands, blows on the beast count half. Drive the beast off and the echoes scatter. Each card shows what they will do this round."
+    m_Localized: "Leave it; back to the reef"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270369
-    m_Localized: "The voice in the fog breaks off. A Yuan sings half a line more, then stops too."
+    m_Localized: "Behind the Rocks"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270370
-    m_Localized: "The decoy is still calling from its raft, but nothing in the fog goes after it now."
+    m_Localized: "A Yuan is not on this boat; nobody can throw it off with a song.\nTo kill it you have only what you just learned about fast and slow: put a decoy on a raft, let the beast answer it, and have whoever is willing lie in wait behind the rocks.\nIt is not a risk anyone should be made to take."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270371
-    m_Localized: "The crew are driven back behind the gunwale. Nobody is badly hurt. The voice in the fog is still there, copying your shouts."
+    m_Localized: "Ask who is willing to fight"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270372
-    m_Localized: "Back to the boat; leave it alive"
+    m_Localized: "Two of the crew put down the lines in their hands and stand up.\nQi Que checks the tide table. \"We brought one decoy, to lead it away. An ambush means tearing down a gong for a second one, and half the tide window. Past the mark, I still turn for home.\""
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270373
-    m_Localized: "You"
+    m_Localized: "Rig the decoy and lie in wait"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270374
-    m_Localized: "Old hand"
+    m_Localized: "In the Fog by the Reef"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270375
-    m_Localized: "Young hand"
+    m_Localized: "A Yuan sings in the bow, never the same verse twice, and the beast cannot follow. Drive it off while it has lost its mark. Each card shows what it will do this round."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270376
-    m_Localized: "Voice mimic"
+    m_Localized: "The beast chases the decoy, and two echoes it throws back still shield it. While an echo stands, blows on the beast count half. Drive the beast off and the echoes scatter. Each card shows what they will do this round."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270377
-    m_Localized: "Left echo"
+    m_Localized: "The voice in the fog breaks off. A Yuan sings half a line more, then stops too."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270378
-    m_Localized: "Right echo"
+    m_Localized: "The decoy is still calling from its raft, but nothing in the fog goes after it now."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270379
-    m_Localized: "ZHONGLING — THE OLD BELL ON THE ROAD"
+    m_Localized: "The crew are driven back behind the gunwale. Nobody is badly hurt. The voice in the fog is still there, copying your shouts."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270380
-    m_Localized: "More word from Zhongling: pack trains keep vanishing on the mountain road, and at night the old bell in the valley rings by itself. Once, a long silence, once again.\nSang Jing, the quarry foreman, and Meng Hui, who records ruins, are going in after the lost survey team. Go, and you walk the valley with them."
+    m_Localized: "Back to the boat; leave it alive"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270381
-    m_Localized: "Go to the Zhongling road"
+    m_Localized: "You"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270382
-    m_Localized: "Not this time"
+    m_Localized: "Old hand"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270383
-    m_Localized: "Zhongling Mountain Road"
+    m_Localized: "Young hand"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270384
-    m_Localized: "The High Ground"
+    m_Localized: "Voice mimic"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270385
-    m_Localized: "The Valley Mouth"
+    m_Localized: "Left echo"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270386
-    m_Localized: "Look over the emptied mule cart and the old bell by the road."
+    m_Localized: "Right echo"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270387
-    m_Localized: "Sang Jing and Meng Hui wait at the valley mouth, west. The high ground is up the cliff path."
+    m_Localized: "ZHONGLING — THE OLD BELL ON THE ROAD"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270388
-    m_Localized: "Head back and leave Zhongling."
+    m_Localized: "More word from Zhongling: pack trains keep vanishing on the mountain road, and at night the old bell in the valley rings by itself. Once, a long silence, once again.\nSang Jing, the quarry foreman, and Meng Hui, who records ruins, are going in after the lost survey team. Go, and you walk the valley with them."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270389
-    m_Localized: "The emptied mule cart"
+    m_Localized: "Go to the Zhongling road"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270390
-    m_Localized: "The old bell"
+    m_Localized: "Not this time"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270391
-    m_Localized: "The high ground"
+    m_Localized: "Zhongling Mountain Road"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270392
-    m_Localized: "The valley mouth"
+    m_Localized: "The High Ground"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270393
-    m_Localized: "Leave Zhongling"
+    m_Localized: "The Valley Mouth"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270394
-    m_Localized: "Leave Zhongling  {0} / A"
+    m_Localized: "Look over the emptied mule cart and the old bell by the road."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270395
-    m_Localized: "Step away"
+    m_Localized: "Sang Jing and Meng Hui wait at the valley mouth, west. The high ground is up the cliff path."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270396
-    m_Localized: "By the road stands a mule cart, emptied. The shaft is snapped, the load is strewn about, the mule is gone."
+    m_Localized: "Head back and leave Zhongling."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270397
-    m_Localized: "Crouch and read the hoofprints"
+    m_Localized: "The emptied mule cart"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270398
-    m_Localized: "ZHONGLING — THE OLD BELL"
+    m_Localized: "The old bell"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270399
-    m_Localized: "The old bell hangs on a frame at the foot of the cliff, its rope trailing in the mud. Behind it the rock face is furred with moss."
+    m_Localized: "The high ground"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270400
-    m_Localized: "Look at the mud by the rope"
+    m_Localized: "The valley mouth"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270401
-    m_Localized: "Look at the moss on the rock"
+    m_Localized: "Leave Zhongling"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270402
-    m_Localized: "ZHONGLING — THE HIGH GROUND"
+    m_Localized: "Leave Zhongling  {0} / A"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270403
-    m_Localized: "The wind is strong up here, and the whole valley lies below you. Ring a bell from here and you would see where the echo goes."
+    m_Localized: "Step away"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270404
-    m_Localized: "Mark the cracks in the valley"
+    m_Localized: "By the road stands a mule cart, emptied. The shaft is snapped, the load is strewn about, the mule is gone."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270405
-    m_Localized: "You mark a crack in the east wall of the valley. From the valley mouth you can bring Sang Jing and Meng Hui up here first, then work down along it."
+    m_Localized: "Crouch and read the hoofprints"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270406
-    m_Localized: "Sang Jing wants to go in after the surveyors now. Meng Hui holds him back.\nMeng Hui: \"Read the marks on the road first.\""
+    m_Localized: "ZHONGLING — THE OLD BELL"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270407
-    m_Localized: "Sang Jing and Meng Hui wait at the valley mouth. Once you go in, you see it through.\nTo see where the echo goes first, climb to the high ground."
+    m_Localized: "The old bell hangs on a frame at the foot of the cliff, its rope trailing in the mud. Behind it the rock face is furred with moss."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270408
-    m_Localized: "Sang Jing and Meng Hui wait at the valley mouth. You marked the crack in the east wall from the high ground. Once you go in, you see it through."
+    m_Localized: "Look at the mud by the rope"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270409
-    m_Localized: "Go into the valley"
+    m_Localized: "Look at the moss on the rock"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270410
-    m_Localized: "Not yet"
+    m_Localized: "ZHONGLING — THE HIGH GROUND"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270411
-    m_Localized: "ZHONGLING — LATER"
+    m_Localized: "The wind is strong up here, and the whole valley lies below you. Ring a bell from here and you would see where the echo goes."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270412
-    m_Localized: "Later you walk this road again. The new road round the hill is dearer than the old, and safer.\nAt the pass, on a board, Meng Hui has corrected her father's old survey and her own errors, and signed her name.\nSang Jing, at the fork, says only what the long road costs a year. He remembers who you made pay."
+    m_Localized: "Mark the cracks in the valley"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270413
-    m_Localized: "Later you walk this road again. The short road opened fast; the post stall sells hot tea and flatbread again. Half the rain wall has fallen.\nAt the pass, on a board, Meng Hui has corrected her father's old survey and her own errors, and signed her name.\nSang Jing, at the fork, nods to you and says nothing of the wall."
+    m_Localized: "You mark a crack in the east wall of the valley. From the valley mouth you can bring Sang Jing and Meng Hui up here first, then work down along it."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270414
-    m_Localized: "Later you walk this road again. The device is whole, the haul road closed for good, the ruin open to a few; the stonecutters work another quarry.\nAt the pass, on a board, Meng Hui has corrected her father's old survey and her own errors, and signed her name.\nSang Jing, at the fork, says only how far his men walk now. He remembers who paid."
+    m_Localized: "Sang Jing wants to go in after the surveyors now. Meng Hui holds him back.\nMeng Hui: \"Read the marks on the road first.\""
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270415
+    m_Localized: "Sang Jing and Meng Hui wait at the valley mouth. Once you go in, you see it through.\nTo see where the echo goes first, climb to the high ground."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270416
+    m_Localized: "Sang Jing and Meng Hui wait at the valley mouth. You marked the crack in the east wall from the high ground. Once you go in, you see it through."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270417
+    m_Localized: "Go into the valley"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270418
+    m_Localized: "Not yet"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270419
+    m_Localized: "ZHONGLING — LATER"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270420
+    m_Localized: "Later you walk this road again. The new road round the hill is dearer than the old, and safer.\nAt the pass, on a board, Meng Hui has corrected her father's old survey and her own errors, and signed her name.\nSang Jing, at the fork, says only what the long road costs a year. He remembers who you made pay."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270421
+    m_Localized: "Later you walk this road again. The short road opened fast; the post stall sells hot tea and flatbread again. Half the rain wall has fallen.\nAt the pass, on a board, Meng Hui has corrected her father's old survey and her own errors, and signed her name.\nSang Jing, at the fork, nods to you and says nothing of the wall."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270422
+    m_Localized: "Later you walk this road again. The device is whole, the haul road closed for good, the ruin open to a few; the stonecutters work another quarry.\nAt the pass, on a board, Meng Hui has corrected her father's old survey and her own errors, and signed her name.\nSang Jing, at the fork, says only how far his men walk now. He remembers who paid."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270423
     m_Localized: "Leave Zhongling"
     m_Metadata:
       m_Items: []

@@ -105,6 +105,54 @@ namespace Rpg.Tests.Editor
                 "钟岭来信", "原址没有再挂新牌", "no new sign went up", null);
         }
 
+        private static Action<Func<string, int>, Action<string, int>> LiuLing(ST01TheaterChoice choice) =>
+            (read, write) => Assert.That(ST01RegionalStoryFacts.TryRecordTheater(choice, read, write), Is.True);
+
+        private static Action<Func<string, int>, Action<string, int>> TwoDoors(
+            ST05HomeArrangement arrangement, ST05ChengAssignment? assignment) =>
+            (read, write) =>
+            {
+                bool shared = arrangement == ST05HomeArrangement.MutuallyAgreedTrialSharedHomeAndStudio;
+                Assert.That(ST05TwoDoorsFacts.TryRecordHome(new ST05HouseholdRecord(
+                    ST05BedResolution.ConvertBedToCourtyardBenches, arrangement, shared), read, write), Is.True);
+                if (assignment.HasValue)
+                    Assert.That(ST05TwoDoorsFacts.TryRecordAssignment(assignment.Value, read, write), Is.True);
+            };
+
+        [Test]
+        public void LiuLingWritesUnlessTheBoycottEndedIt()
+        {
+            AssertLetter(M16DeliveredLettersFlags.ST01LiuLing, LiuLing(ST01TheaterChoice.RewritePlayWithFundingRisk),
+                "柳翎来信", "小剧场的新本子", "the new script from her small theater", "m16-letter-liu-ling");
+            AssertLetter(M16DeliveredLettersFlags.ST01LiuLing, LiuLing(ST01TheaterChoice.KeepContractAndHearResidents),
+                "柳翎来信", "大剧院驻演的戏单", "her run at the grand theater", null);
+
+            var boycott = new Dictionary<string, int>();
+            M16EpilogueLettersViewTests.SeedM15WithCompletedRC01AndST02(boycott,
+                moreCases: LiuLing(ST01TheaterChoice.PublicBoycott));
+            Assert.That(M16EpilogueFacts.EvaluateEligibleLetters(Reader(boycott)) &
+                M16DeliveredLettersFlags.ST01LiuLing, Is.EqualTo(M16DeliveredLettersFlags.None),
+                "After the public boycott she sends nothing.");
+        }
+
+        [Test]
+        public void YuHeAndChengWuWriteOnceHisCallIsMade()
+        {
+            AssertLetter(M16DeliveredLettersFlags.ST05TwoDoors,
+                TwoDoors(ST05HomeArrangement.KeepTwoDoorsAndCourtyardTable, ST05ChengAssignment.StayLocal),
+                "郁禾和程午来信", "两扇门还是各开各的", "Each still has a door of their own", "m16-letter-two-doors");
+            AssertLetter(M16DeliveredLettersFlags.ST05TwoDoors,
+                TwoDoors(ST05HomeArrangement.MutuallyAgreedTrialSharedHomeAndStudio, ST05ChengAssignment.AcceptOutsideSurvey),
+                "郁禾和程午来信", "程午还在外地测绘", "Cheng Wu is still away on his survey", null);
+
+            var undecided = new Dictionary<string, int>();
+            M16EpilogueLettersViewTests.SeedM15WithCompletedRC01AndST02(undecided,
+                moreCases: TwoDoors(ST05HomeArrangement.KeepTwoDoorsAndCourtyardTable, null));
+            Assert.That(M16EpilogueFacts.EvaluateEligibleLetters(Reader(undecided)) &
+                M16DeliveredLettersFlags.ST05TwoDoors, Is.EqualTo(M16DeliveredLettersFlags.None),
+                "Before Cheng Wu's own call their story is not done.");
+        }
+
         // Reads the desk in order until the wanted letter opens, checking its
         // button label first and its text in both languages.
         private static void AssertLetter(M16DeliveredLettersFlags letter,
@@ -127,7 +175,7 @@ namespace Rpg.Tests.Editor
                     var view = host.ActiveView;
                     view.ProceedToDeskButton.onClick.Invoke();
                     bool opened = false;
-                    for (int i = 0; i < 8 && !opened; i++)
+                    for (int i = 0; i < 10 && !opened; i++)
                     {
                         string label = view.ReadNextLetterButton.GetComponentInChildren<Text>().text;
                         view.ReadNextLetterButton.onClick.Invoke();
