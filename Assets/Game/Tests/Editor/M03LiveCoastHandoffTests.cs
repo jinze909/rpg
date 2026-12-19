@@ -311,6 +311,7 @@ namespace Rpg.Tests.Editor
             {
                 Assert.That(ST03BathhouseFacts.TryRead(out ST03BathhouseRecord? settled) &&
                     settled.HasValue, Is.True, "Only a settled bathhouse skips the word from Zhongling.");
+                SkipTheEchoValleyWord(opening);
                 return;
             }
             Assert.That(detour.Card, Is.Not.Null);
@@ -320,6 +321,28 @@ namespace Rpg.Tests.Editor
             Assert.That(opening.ActiveZhonglingBathhouseDetour, Is.Null);
             Assert.That(Maki.Game.Variables.GetInt(ST03BathhouseFacts.ConfirmedKey),
                 Is.EqualTo(confirmed), "Leaving the notes unanswered is not a saved fact.");
+            SkipTheEchoValleyWord(opening);
+        }
+
+        // Last in the window, the word from the Zhongling road (ST-04) waits
+        // while the valley can still be met; not going writes nothing
+        // (ST04ZhonglingEchoValleyDetourTests walks the road).
+        internal static void SkipTheEchoValleyWord(ReturnOpeningContinuation opening)
+        {
+            ReturnZhonglingEchoValleyDetour detour = opening.ActiveZhonglingEchoValleyDetour;
+            if (detour == null)
+            {
+                Assert.That(Maki.Game.Variables.GetInt(ST04EchoValleyFacts.ConfirmedKey), Is.Not.Zero,
+                    "Only a settled valley skips the word from the Zhongling road.");
+                return;
+            }
+            Assert.That(detour.Card, Is.Not.Null);
+            Assert.That(opening.ActiveCampWalk, Is.Null, "Lu Jun waits for the player's answer.");
+            int confirmed = Maki.Game.Variables.GetInt(ST04EchoValleyFacts.ConfirmedKey);
+            detour.Card.Choice(ReturnZhonglingEchoValleyDetour.SkipChoice).onClick.Invoke();
+            Assert.That(opening.ActiveZhonglingEchoValleyDetour, Is.Null);
+            Assert.That(Maki.Game.Variables.GetInt(ST04EchoValleyFacts.ConfirmedKey),
+                Is.EqualTo(confirmed), "Staying away from the valley is not a saved fact.");
         }
 
         // M03 is reached on foot through Lu Jun's camp; the conversation then

@@ -43,6 +43,8 @@ namespace Rpg.Runtime
         public ST04EchoValleyPhase Phase { get; private set; } =
             ST04EchoValleyPhase.InspectEmptyMuleCart;
         public int SurveyorsRescued { get; private set; }
+        /// <summary>How the two adults were actually handled, once they were.</summary>
+        public ST04BeastHandling? BeastHandling => handling;
         public ST04EchoValleyOutcome? CompletedOutcome { get; private set; }
 
         public static bool TryCreate(Func<string, int> read, out ST04EchoValleySession session)
