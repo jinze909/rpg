@@ -12002,6 +12002,102 @@ MonoBehaviour:
     m_Localized: "You step back. Tao Ji and Xiaoman crouch under the old beams and talk it over for a long time, measuring and measuring again.\nXiaoman: \"Leave the old pavilion alone. Open a way in beside it.\"\nTao Ji: \"And keep the sill. Anyone who wants to step over it can use the old door.\"\nBy the next day the new passage is open. The vendor pushes his cart through it, and the wheelchair stops at the spot that faces the river."
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955270335
+    m_Localized: "At the west end of the quay, Qi Que spreads her chart on a fish basket. That fog has wrecked three boats in three months.\nQi Que: \"One tide window, no night on the reef. Past it I turn for home, whoever calls.\"\nA fisherwoman waits in the stern to show you the rock.\nA Yuan, testing the tiller at the stern, hears it and nods your way without a word."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270336
+    m_Localized: "A Yuan sings in the bow, every verse different; the beast loses its mark and the crew strike. It is dead.\nDing Yue has lost the only thing that ever answered him. A Yuan: \"I don't think I'll dare sing in fog again.\" Qi Que: \"Then sing outside it.\"\nIn your roster, Ding Yue's page has a new line in the fisherwoman's hand."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270337
+    m_Localized: "The Song in the Bow"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270338
+    m_Localized: "You look back at the stern. A Yuan hands the tiller to Qi Que, picks up the old lute with the missing string, and walks to the bow on his own.\nTwo of the crew take up fish spears and crouch behind the gunwale. He never sings a verse the same way twice; the beast cannot copy him and will lose its mark. But to kill it, someone still has to strike."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270339
+    m_Localized: "Let him sing; the crew strike"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270340
+    m_Localized: "Leave it; back to the reef"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270341
+    m_Localized: "Behind the Rocks"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270342
+    m_Localized: "A Yuan is not on this boat; nobody can throw it off with a song.\nTo kill it you have only what you just learned about fast and slow: put a decoy on a raft, let the beast answer it, and have whoever is willing lie in wait behind the rocks.\nIt is not a risk anyone should be made to take."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270343
+    m_Localized: "Ask who is willing to fight"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270344
+    m_Localized: "Two of the crew put down the lines in their hands and stand up.\nQi Que checks the tide table. \"We brought one decoy, to lead it away. An ambush means tearing down a gong for a second one, and half the tide window. Past the mark, I still turn for home.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270345
+    m_Localized: "Rig the decoy and lie in wait"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270346
+    m_Localized: "In the Fog by the Reef"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270347
+    m_Localized: "A Yuan sings in the bow, never the same verse twice, and the beast cannot follow. Drive it off while it has lost its mark. Each card shows what it will do this round."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270348
+    m_Localized: "The beast chases the decoy, and two echoes it throws back still shield it. While an echo stands, blows on the beast count half. Drive the beast off and the echoes scatter. Each card shows what they will do this round."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270349
+    m_Localized: "The voice in the fog breaks off. A Yuan sings half a line more, then stops too."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270350
+    m_Localized: "The decoy is still calling from its raft, but nothing in the fog goes after it now."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270351
+    m_Localized: "The crew are driven back behind the gunwale. Nobody is badly hurt. The voice in the fog is still there, copying your shouts."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270352
+    m_Localized: "Back to the boat; leave it alive"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270353
+    m_Localized: "You"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270354
+    m_Localized: "Old hand"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270355
+    m_Localized: "Young hand"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270356
+    m_Localized: "Voice mimic"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270357
+    m_Localized: "Left echo"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270358
+    m_Localized: "Right echo"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

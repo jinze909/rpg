@@ -11998,6 +11998,102 @@ MonoBehaviour:
     m_Localized: "你退到一边。陶霁和小满蹲在旧梁下面商量了很久，量了又量。\n小满：“旧亭不动，旁边另开一条。”\n陶霁：“槛也留着。谁想抬脚，就从老门进。”\n第二天，新通道开出来了。商贩推着车走了一趟，轮椅停在朝着河的那个位置。"
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955270335
+    m_Localized: "码头西头，祁雀把海图摊在倒扣的鱼筐上。东南海上那片雾，三个月撞了三条船。\n祁雀：“那片礁我绝不过夜。就一个潮窗，过了点，谁喊我都不回。”\n要跟去认礁的渔婆，已经坐在船尾了。\n阿鸢在船尾试舵，听见了，冲你们这边点点头，没出声。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270336
+    m_Localized: "阿鸢站上船头唱歌，每一遍都不一样。兽学不会，丢了目标，船工趁机伏击。兽死了。\n丁岳失去了唯一的应答者。回程时阿鸢说：“我以后不敢在雾里唱歌了。”祁雀说：“那就在雾外唱。”\n名册上，丁岳那一页多了一行字，是渔婆的笔迹。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270337
+    m_Localized: "船头的歌"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270338
+    m_Localized: "你回头看船尾。阿鸢把舵交给祁雀，抱起那把少了一根弦的旧琴，自己走上了船头。\n两个船工抄起鱼叉，伏到船帮后面。他每一遍都唱得不一样，兽学不会，就会丢了目标；可要它死，还得真的动手。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270339
+    m_Localized: "让他唱，船工伏击"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270340
+    m_Localized: "不杀它，回礁上再定"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270341
+    m_Localized: "伏在礁后"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270342
+    m_Localized: "阿鸢不在这条船上，没有人能唱乱它。\n要杀它，只能用刚才听出来的快慢：假声源放进小筏，让兽朝那边抢答，再由肯动手的人伏在礁后。\n这不是谁都该去冒的险。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270343
+    m_Localized: "问船上谁肯动手"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270344
+    m_Localized: "两个船工放下手里的缆绳，站了起来。\n祁雀看了看潮汐表：“船上只备了一副假声源，是留着引它走的。要伏击，就再拆一面铜锣扎一副，耗掉半个潮窗。过了点，我照样掉头。”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270345
+    m_Localized: "扎好假声源，伏击"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270346
+    m_Localized: "礁边的雾里"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270347
+    m_Localized: "阿鸢在船头唱，每一遍都不一样，兽跟不上调子。趁它丢了目标，把它打退。每张牌写着这一回合它要做什么。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270348
+    m_Localized: "兽追着假声源抢答，雾里还有两道学舌的回声护着它。回声还在时，打兽只算一半。把兽打退，回声就散了。每张牌写着这一回合它们要做什么。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270349
+    m_Localized: "雾里那个声音断了。阿鸢的歌又唱了半句，也停了。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270350
+    m_Localized: "假声源还在小筏上一声声地响，可雾里已经没有声音追它了。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270351
+    m_Localized: "船工被逼回船帮后面，没有人伤得重。雾里那个声音还在，学着你们刚才的喊声。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270352
+    m_Localized: "退回船上，不杀它"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270353
+    m_Localized: "你"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270354
+    m_Localized: "老船工"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270355
+    m_Localized: "年轻船工"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270356
+    m_Localized: "借声兽"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270357
+    m_Localized: "左边的回声"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270358
+    m_Localized: "右边的回声"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

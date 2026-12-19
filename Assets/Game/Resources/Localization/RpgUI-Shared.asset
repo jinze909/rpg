@@ -11999,6 +11999,102 @@ MonoBehaviour:
     m_Key: st06.taoji_homecoming.pavilion.theirs
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955270335
+    m_Key: rc04.reef.boat.body_ayuan
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270336
+    m_Key: rc04.reef.ending.song_qi_que
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270337
+    m_Key: rc04.beast.song.heading
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270338
+    m_Key: rc04.beast.song.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270339
+    m_Key: rc04.beast.song.sing
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270340
+    m_Key: rc04.beast.back
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270341
+    m_Key: rc04.beast.decoy.heading
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270342
+    m_Key: rc04.beast.decoy.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270343
+    m_Key: rc04.beast.decoy.ask
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270344
+    m_Key: rc04.beast.decoy.crew
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270345
+    m_Key: rc04.beast.decoy.ambush
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270346
+    m_Key: rc04.beast.fight.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270347
+    m_Key: rc04.beast.fight.objective.song
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270348
+    m_Key: rc04.beast.fight.objective.decoy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270349
+    m_Key: rc04.beast.fight.won.song
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270350
+    m_Key: rc04.beast.fight.won.decoy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270351
+    m_Key: rc04.beast.fight.lost
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270352
+    m_Key: rc04.beast.fight.back_off
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270353
+    m_Key: rc04.beast.unit.you
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270354
+    m_Key: rc04.beast.unit.old_hand
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270355
+    m_Key: rc04.beast.unit.young_hand
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270356
+    m_Key: rc04.beast.unit.beast
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270357
+    m_Key: rc04.beast.unit.left_echo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270358
+    m_Key: rc04.beast.unit.right_echo
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:
