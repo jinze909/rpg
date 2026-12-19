@@ -408,9 +408,8 @@ namespace Rpg.Tests.Editor
 
                 night.Host.Dispose(); // quit to the title mid-fight
                 Assert.That(battle.IsDisposed, Is.True);
-                yield return null;
-                yield return null;
-                Assert.That(ORK.Control.InBattle, Is.False);
+                yield return RC05MountainSkirmishTests.WaitFor(() => !ORK.Control.InBattle, 10,
+                    "ORK to leave the battle");
                 Assert.That(ORK.Game.Combatants.GetInBattle(), Is.Empty);
                 Assert.That(ORK.Game.PlayerHandler.GetGroup(0), Is.SameAs(previous));
                 CollectionAssert.AreEqual(partyHp, PartyHp(previous), "The story party's ORK HP is the pre-battle HP.");
