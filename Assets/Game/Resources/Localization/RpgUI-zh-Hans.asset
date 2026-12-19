@@ -12010,6 +12010,18 @@ MonoBehaviour:
     m_Localized: "门口靠着一副新刨好的木料架，木头还是白的，带着刨花的味道。是陶霁顺路送来的，她放下就走了，说桥西镇那边还有活等着。"
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955270338
+    m_Localized: "晚上，小宴摆在码头边的空地上。长桌拼了十几张，凳子不够，有人干脆坐在木箱上。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270339
+    m_Localized: "陶霁和小满坐在一起，桌上摆着小满带来的点心。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270340
+    m_Localized: "陶霁和小满坐在一起。小满没带点心来。她看了你一眼。\n小满：“那两位顾客还在等。等人跟他们说清楚，也等着退钱。”"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

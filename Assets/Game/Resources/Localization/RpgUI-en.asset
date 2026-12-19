@@ -12014,6 +12014,18 @@ MonoBehaviour:
     m_Localized: "A new wood rack leans by the door, freshly planed, the wood still pale and smelling of shavings. Tao Ji dropped it off on her way past. She set it down and left at once; there was work waiting for her back in Qiaoxi."
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955270338
+    m_Localized: "That evening the small banquet is laid out by the quay: a dozen long tables pushed together, people on crates where the stools run out."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270339
+    m_Localized: "Tao Ji and Xiaoman sit side by side, with the pastries Xiaoman brought."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270340
+    m_Localized: "Xiaoman sits by Tao Ji, empty-handed: \"Two customers are owed a word and a refund.\""
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

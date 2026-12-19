@@ -261,7 +261,7 @@ namespace Rpg.Runtime
         // as the dialogue pager does. Re-run whenever the size or copy changes.
         private void ApplyBodyText()
         {
-            string raw = RpgUiLocalization.Get(bodyKey);
+            string raw = BodyCopy(bodyKey);
             if (body.font == null)
             {
                 body.text = raw;
@@ -273,6 +273,26 @@ namespace Rpg.Runtime
             wrappedSize = size;
             body.text = RpgDialoguePager.WrapChineseKinsoku(raw, new TextGenerator(),
                 body.GetGenerationSettings(size));
+        }
+
+        /// <summary>
+        /// Separates the keys of a body built from several string-table
+        /// entries, each read in the current language and shown on its own
+        /// line (e.g. one line per guest who came).
+        /// </summary>
+        public const char BodyKeySeparator = '|';
+
+        public static string JoinBodyKeys(params string[] keys) =>
+            string.Join(BodyKeySeparator.ToString(), keys);
+
+        private static string BodyCopy(string key)
+        {
+            if (key.IndexOf(BodyKeySeparator) < 0)
+                return RpgUiLocalization.Get(key);
+            string[] parts = key.Split(BodyKeySeparator);
+            for (int i = 0; i < parts.Length; i++)
+                parts[i] = RpgUiLocalization.Get(parts[i]);
+            return string.Join("\n", parts);
         }
 
         // UGUI lays text out at the canvas's current scale, and glyph widths
