@@ -12123,6 +12123,30 @@ MonoBehaviour:
     m_Key: m15.banquet.guests.st01_ticket_thanks
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955270366
+    m_Key: m09.berth_table.route_costs.heading
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270367
+    m_Key: m09.berth_table.route_costs.harbor_supply_debt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270368
+    m_Key: m09.berth_table.route_costs.freight_capacity_loss
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270369
+    m_Key: m09.berth_table.route_costs.pump_overhaul_shift
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270370
+    m_Key: m09.berth_table.route_costs.pier_repair_injury
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270371
+    m_Key: m09.berth_table.route_costs.fallback_transfer
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

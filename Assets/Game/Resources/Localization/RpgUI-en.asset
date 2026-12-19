@@ -12126,6 +12126,30 @@ MonoBehaviour:
     m_Localized: "Someone hands you a theater ticket, signed with the stage name Liu Ling chose for herself. On it: \"I owe you a thank-you.\""
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955270366
+    m_Localized: "Red Salt's bill, taken from this run's hold and rations: {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270367
+    m_Localized: "harbor supply debt"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270368
+    m_Localized: "lost freight and cargo space"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270369
+    m_Localized: "pump overhaul and shift wages"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270370
+    m_Localized: "pier repairs and care for the wounded"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270371
+    m_Localized: "the extra cost of switching to batched handover"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
