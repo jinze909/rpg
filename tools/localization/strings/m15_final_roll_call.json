@@ -72,5 +72,9 @@
   "m15.banquet.guests.st06_cover_up": {"en": "Xiaoman sits by Tao Ji, empty-handed: \"Two customers are owed a word and a refund.\"", "zh": "陶霁和小满坐在一起。小满没带点心来。她看了你一眼。\n小满：“那两位顾客还在等。等人跟他们说清楚，也等着退钱。”"},
   "m15.banquet.guests.st01_ticket": {"en": "Someone hands you a theater ticket, signed with the stage name Liu Ling chose for herself.", "zh": "有人递给你一张戏票，署着柳翎自己取的艺名。"},
   "m15.banquet.guests.st01_ticket_welcome": {"en": "Someone hands you a theater ticket, signed with the stage name Liu Ling chose for herself. On it: \"Come and watch.\"", "zh": "有人递给你一张戏票，署着柳翎自己取的艺名，票上写着“欢迎来看”。"},
-  "m15.banquet.guests.st01_ticket_thanks": {"en": "Someone hands you a theater ticket, signed with the stage name Liu Ling chose for herself. On it: \"I owe you a thank-you.\"", "zh": "有人递给你一张戏票，署着柳翎自己取的艺名，票上写着“我欠你一句谢谢”。"}
+  "m15.banquet.guests.st01_ticket_thanks": {"en": "Someone hands you a theater ticket, signed with the stage name Liu Ling chose for herself. On it: \"I owe you a thank-you.\"", "zh": "有人递给你一张戏票，署着柳翎自己取的艺名，票上写着“我欠你一句谢谢”。"},
+  "m15.banquet.guests.st02_joint": {"en": "On the river a single lantern boat drifts by, lettered \"Made by Xie Zhi and Wen Sheng\".", "zh": "河面上漂过一只灯舟，上面写着“谢枝·闻笙 合制”。"},
+  "m15.banquet.guests.st02_two": {"en": "On the river two lanterns drift side by side, one lettered Xie Zhi, the other Wen Sheng.", "zh": "河面上漂着两盏灯，一盏写着谢枝，一盏写着闻笙，并排。"},
+  "m15.banquet.guests.st03_sign": {"en": "Word comes from Zhongling: the old bathhouse has a freshly painted sign, and there is a name in the bookkeeper's column.", "zh": "钟岭那边捎来话：旧浴堂的门口换了新漆的牌子，账房那一栏有一个名字。"},
+  "m15.banquet.guests.st03_backroom": {"en": "Word comes from Zhongling: the new bathhouse sign hangs over the laundry's back room.", "zh": "钟岭那边捎来话：新浴舍的牌子挂在了洗衣铺的后间。"}
 }

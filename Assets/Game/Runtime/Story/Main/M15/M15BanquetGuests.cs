@@ -35,6 +35,14 @@ namespace Rpg.Runtime
         public const string TicketKeyWelcome = "m15.banquet.guests.st01_ticket_welcome";
         /// <summary>…and "我欠你一句谢谢" when you helped stage the abduction.</summary>
         public const string TicketKeyThanks = "m15.banquet.guests.st01_ticket_thanks";
+        /// <summary>ST-02 joint contract: one lantern boat, "谢枝·闻笙 合制".</summary>
+        public const string LampsJointKey = "m15.banquet.guests.st02_joint";
+        /// <summary>ST-02 independent bids: two lamps, one name each, side by side.</summary>
+        public const string LampsTwoKey = "m15.banquet.guests.st02_two";
+        /// <summary>ST-03: the old bathhouse reopened under a freshly painted sign.</summary>
+        public const string BathhouseSignKey = "m15.banquet.guests.st03_sign";
+        /// <summary>ST-03: the new sign hangs over the laundry's back-room bath.</summary>
+        public const string BathhouseBackroomKey = "m15.banquet.guests.st03_backroom";
         /// <summary>Shen Li's question once the guests have set the scene.</summary>
         public const string SeatedShenBodyKey = "m15.banquet.body_seated";
 
@@ -93,7 +101,42 @@ namespace Rpg.Runtime
         /// who came for the anniversary, or Tao Ji and Xiaoman.
         /// </summary>
         public static bool Seated(Func<string, int> read) =>
-            ST05CoupleSeated(read) || TaoJiSeated(read) || LiuLingTicketArrived(read);
+            ST05CoupleSeated(read) || TaoJiSeated(read) || LiuLingTicketArrived(read) ||
+            LampsKey(read) != null || BathhouseKey(read) != null;
+
+        /// <summary>
+        /// SCENE_SCRIPT_M15 六·ST-02: the river lanterns once ST-02 is settled.
+        /// Whether the anniversary falls on the next festival is not saved,
+        /// so it is taken to (provisional). Null without ST-02.
+        /// </summary>
+        public static string LampsKey(Func<string, int> read)
+        {
+            if (read == null || !ST02RiverLanternsFacts.TryRead(read, out ST02RiverLanternsRecord? st02) ||
+                !st02.HasValue)
+                return null;
+            return st02.Value.BidMode == ST02BidMode.JointBidWithWrittenTerms ? LampsJointKey : LampsTwoKey;
+        }
+
+        /// <summary>
+        /// SCENE_SCRIPT_M15 六·ST-03: word of the bathhouse sign once ST-03 is
+        /// settled. Null without ST-03, and when the old bathhouse was sold
+        /// (no new sign goes up at the old site).
+        /// </summary>
+        public static string BathhouseKey(Func<string, int> read)
+        {
+            if (read == null || !ST03BathhouseFacts.TryRead(read, out ST03BathhouseRecord? st03) ||
+                !st03.HasValue)
+                return null;
+            switch (st03.Value.M15Sign)
+            {
+                case ST03M15BathhouseSign.OriginalBathhouse:
+                    return BathhouseSignKey;
+                case ST03M15BathhouseSign.LaundryBackroom:
+                    return BathhouseBackroomKey;
+                default:
+                    return null;
+            }
+        }
 
         /// <summary>Liu Ling's ticket reached you for the anniversary.</summary>
         public static bool LiuLingTicketArrived(Func<string, int> read) =>
@@ -157,6 +200,12 @@ namespace Rpg.Runtime
             var keys = new System.Collections.Generic.List<string> { first };
             if (LiuLingTicketArrived(read))
                 keys.Add(TicketKey(read));
+            string lamps = LampsKey(read);
+            if (lamps != null)
+                keys.Add(lamps);
+            string bathhouse = BathhouseKey(read);
+            if (bathhouse != null)
+                keys.Add(bathhouse);
             if (TaoJiSeated(read))
             {
                 bool coverUp = ST06TaoJiHomecomingFacts.TryRead(read, out ST06HomecomingRecord? st06) &&
