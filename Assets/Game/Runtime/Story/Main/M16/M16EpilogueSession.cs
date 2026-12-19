@@ -27,6 +27,9 @@ namespace Rpg.Runtime
         public RC03Resolution? BaijiLetterResolution { get; private set; }
         public RC04Resolution? DingYueLetterResolution { get; private set; }
         public ST03BathhouseChoice? BathhouseLetterChoice { get; private set; }
+        public ST01TheaterChoice? LiuLingLetterTheater { get; private set; }
+        public ST05HomeArrangement? TwoDoorsLetterArrangement { get; private set; }
+        public ST05ChengAssignment? TwoDoorsLetterAssignment { get; private set; }
         public M15SteleInscription SteleInscription { get; }
         public bool ShenLiWillingToMeet { get; }
         public M16RespectAgencyTone ClosingTone { get; }
@@ -137,6 +140,16 @@ namespace Rpg.Runtime
             session.BaijiLetterResolution = baijiResolution;
             session.DingYueLetterResolution = dingYueResolution;
             session.BathhouseLetterChoice = bathhouseChoice;
+            if ((eligible & M16DeliveredLettersFlags.ST01LiuLing) != 0 &&
+                ST01RegionalStoryFacts.TryRead(getInt, out ST01RegionalOutcome liuLing))
+                session.LiuLingLetterTheater = liuLing.Theater;
+            if ((eligible & M16DeliveredLettersFlags.ST05TwoDoors) != 0 &&
+                ST05TwoDoorsFacts.TryRead(getInt, out ST05TwoDoorsOutcome? twoDoors) &&
+                twoDoors.HasValue)
+            {
+                session.TwoDoorsLetterArrangement = twoDoors.Value.Home.Arrangement;
+                session.TwoDoorsLetterAssignment = twoDoors.Value.Assignment;
+            }
             return true;
         }
 
@@ -174,7 +187,9 @@ namespace Rpg.Runtime
                 letter != M16DeliveredLettersFlags.ST02RiverLanterns &&
                 letter != M16DeliveredLettersFlags.RC03Baiji &&
                 letter != M16DeliveredLettersFlags.RC04DingYue &&
-                letter != M16DeliveredLettersFlags.ST03Bathhouse)
+                letter != M16DeliveredLettersFlags.ST03Bathhouse &&
+                letter != M16DeliveredLettersFlags.ST01LiuLing &&
+                letter != M16DeliveredLettersFlags.ST05TwoDoors)
                 return false;
             if ((EligibleLetters & letter) == 0 || (LettersRead & letter) != 0)
                 return false;
