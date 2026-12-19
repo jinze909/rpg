@@ -20,8 +20,10 @@ namespace Rpg.Runtime
             M16DeliveredLettersFlags.RC03Baiji,
             M16DeliveredLettersFlags.RC04DingYue,
             M16DeliveredLettersFlags.RC05ThirdSquad,
+            M16DeliveredLettersFlags.ST01LiuLing,
             M16DeliveredLettersFlags.ST02RiverLanterns,
-            M16DeliveredLettersFlags.ST03Bathhouse
+            M16DeliveredLettersFlags.ST03Bathhouse,
+            M16DeliveredLettersFlags.ST05TwoDoors
         };
 
         private readonly GameObject canvasObject;
@@ -574,6 +576,10 @@ namespace Rpg.Runtime
                         : "m16.epilogue.letter_button.ding_yue", zh);
                 case M16DeliveredLettersFlags.ST03Bathhouse:
                     return Copy("m16.epilogue.letter_button.zhongling", zh);
+                case M16DeliveredLettersFlags.ST01LiuLing:
+                    return Copy("m16.epilogue.letter_button.liu_ling", zh);
+                case M16DeliveredLettersFlags.ST05TwoDoors:
+                    return Copy("m16.epilogue.letter_button.two_doors", zh);
                 default:
                     return Copy("m16.epilogue.letter_button.all_read", zh);
             }
@@ -668,6 +674,20 @@ namespace Rpg.Runtime
                         default:
                             return Copy("m16.epilogue.letter.zhongling_sign", zh);
                     }
+                case M16DeliveredLettersFlags.ST01LiuLing:
+                    return Copy(session.LiuLingLetterTheater == ST01TheaterChoice.KeepContractAndHearResidents
+                        ? "m16.epilogue.letter.liu_ling_grand_theater"
+                        : "m16.epilogue.letter.liu_ling_small_stage", zh);
+                case M16DeliveredLettersFlags.ST05TwoDoors:
+                    // Keys, rooms and the studio as they agreed at supper,
+                    // then how Cheng Wu's own call on the survey turned out.
+                    return Copy(session.TwoDoorsLetterArrangement ==
+                            ST05HomeArrangement.MutuallyAgreedTrialSharedHomeAndStudio
+                            ? "m16.epilogue.letter.two_doors_shared"
+                            : "m16.epilogue.letter.two_doors_kept", zh) +
+                        Copy(session.TwoDoorsLetterAssignment == ST05ChengAssignment.AcceptOutsideSurvey
+                            ? "m16.epilogue.letter.two_doors_away"
+                            : "m16.epilogue.letter.two_doors_local", zh);
                 default:
                     return string.Empty;
             }

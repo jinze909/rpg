@@ -12078,6 +12078,38 @@ MonoBehaviour:
     m_Localized: "钟岭来信。\n旧浴堂卖掉了，原址没有再挂新牌。疗养院排好了洗浴的日子，伍肃在那边记账。"
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955270355
+    m_Localized: "拆读柳翎来信"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270356
+    m_Localized: "拆读郁禾和程午来信"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270357
+    m_Localized: "柳翎寄来了小剧场的新本子。收入不稳，可演什么是她自己挑的。\n信末写着，母亲柳蔓在演《借伞人》。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270358
+    m_Localized: "柳翎寄来了大剧院驻演的戏单。名气大了，老街坊还常当面问她。\n信末写着，母亲柳蔓在演《借伞人》。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270359
+    m_Localized: "郁禾和程午来信，写钥匙、住处和工作室是怎么分的。两扇门还是各开各的，院子里那张桌子是两个人的。\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270360
+    m_Localized: "郁禾和程午来信，写钥匙、住处和工作室是怎么分的。试住以后合用了一间，另一间改成了工作室。\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270361
+    m_Localized: "程午留在了镜湾，两个人照晚宴上定下的钥匙、访客和工作室的规矩过日子。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270362
+    m_Localized: "程午还在外地测绘。郁禾隔一阵就寄一回面包，院子里钉着一张两个人分在两地的家务表。"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

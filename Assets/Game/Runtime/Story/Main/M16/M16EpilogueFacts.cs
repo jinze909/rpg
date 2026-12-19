@@ -25,8 +25,10 @@ namespace Rpg.Runtime
         RC03Baiji = 1 << 4,
         RC04DingYue = 1 << 5,
         ST03Bathhouse = 1 << 6,
+        ST01LiuLing = 1 << 7,
+        ST05TwoDoors = 1 << 8,
         AllTracked = RC01ChenYan | RC02ZhengYuan | RC05ThirdSquad | ST02RiverLanterns |
-            RC03Baiji | RC04DingYue | ST03Bathhouse
+            RC03Baiji | RC04DingYue | ST03Bathhouse | ST01LiuLing | ST05TwoDoors
     }
 
     public enum M16StandingSpot
@@ -117,6 +119,16 @@ namespace Rpg.Runtime
                 mask |= M16DeliveredLettersFlags.RC04DingYue;
             if (ST03BathhouseFacts.TryRead(getInt, out ST03BathhouseRecord? st03) && st03.HasValue)
                 mask |= M16DeliveredLettersFlags.ST03Bathhouse;
+            // Liu Ling writes only while you are still in touch: after the
+            // public boycott she sends nothing (SCENE_SCRIPT_ST01 三·M15).
+            if (ST01RegionalStoryFacts.TryRead(getInt, out ST01RegionalOutcome st01) &&
+                st01.Theater.HasValue && st01.Theater.Value != ST01TheaterChoice.PublicBoycott)
+                mask |= M16DeliveredLettersFlags.ST01LiuLing;
+            // Yu He and Cheng Wu write once their story is done through
+            // Cheng Wu's own call on the survey.
+            if (ST05TwoDoorsFacts.TryRead(getInt, out ST05TwoDoorsOutcome? st05) &&
+                st05.HasValue && st05.Value.Assignment.HasValue)
+                mask |= M16DeliveredLettersFlags.ST05TwoDoors;
             return mask;
         }
 
