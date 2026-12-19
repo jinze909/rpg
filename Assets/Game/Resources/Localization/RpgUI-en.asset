@@ -12023,7 +12023,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270340
-    m_Localized: "Tao Ji and Xiaoman sit side by side. Xiaoman hasn't brought anything. She looks at you.\nXiaoman: \"Those two customers are still waiting. For someone to tell them what went wrong, and for their money back.\""
+    m_Localized: "Tao Ji sits with Xiaoman, who brought nothing this time. \"Those two customers are still waiting,\" Xiaoman tells you, \"for an answer and their money back.\""
     m_Metadata:
       m_Items: []
   references:
