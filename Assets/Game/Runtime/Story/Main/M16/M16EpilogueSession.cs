@@ -11,6 +11,17 @@ namespace Rpg.Runtime
     }
 
     /// <summary>
+    /// SCENE_SCRIPT_M16 一·祁雀: what you did with the chipped black clay cup
+    /// Qi Que gave you in M04, when you still had it at her warehouse.
+    /// </summary>
+    public enum M16QiQueCupChoice
+    {
+        None = 0,
+        TradedIn = 1,
+        KeptInBag = 2
+    }
+
+    /// <summary>
     /// Authoritative M16 ("一个普通的下午") playable epilogue state machine.
     /// Allows free, pressure-free afternoon visits, reading only letters from
     /// actually completed cases, choosing the final standing spot, and settling
@@ -24,9 +35,41 @@ namespace Rpg.Runtime
         public ST02BidMode? LanternLetterBidMode { get; }
         public RC02Resolution? BorrowedNameLetterResolution { get; }
         public RC05Resolution? ThirdSquadLetterResolution { get; }
+        public RC03Resolution? BaijiLetterResolution { get; private set; }
+        public RC04Resolution? DingYueLetterResolution { get; private set; }
+        public ST03BathhouseChoice? BathhouseLetterChoice { get; private set; }
+        public ST01TheaterChoice? LiuLingLetterTheater { get; private set; }
+        public ST05HomeArrangement? TwoDoorsLetterArrangement { get; private set; }
+        public ST05ChengAssignment? TwoDoorsLetterAssignment { get; private set; }
         public M15SteleInscription SteleInscription { get; }
         public bool ShenLiWillingToMeet { get; }
         public M16RespectAgencyTone ClosingTone { get; }
+        /// <summary>
+        /// SCENE_SCRIPT_M16 二·陶霁: ST-06 was played through and Tao Ji did
+        /// not go travelling far, so she has dropped off a freshly planed
+        /// wood rack at the workshop door on her way past.
+        /// </summary>
+        public bool TaoJiLeftWoodRack { get; }
+        /// <summary>
+        /// SCENE_SCRIPT_M16 一·祁雀·杯子: the M04 save says you took Qi Que's
+        /// black clay cup with you, so you still have it at her warehouse.
+        /// </summary>
+        public bool CarriesQiQueCup { get; private set; }
+        /// <summary>
+        /// SCENE_SCRIPT_M16 一·欧林·蕊亚: she sits at Oulin's table checking
+        /// the fish market's accounts only when M09 actually got her out
+        /// (deferred or not rescued is not the same as a reunion).
+        /// </summary>
+        public bool RuiyaAtOulinsTable { get; private set; }
+        public M16QiQueCupChoice QiQueCupChoice { get; private set; }
+        /// <summary>
+        /// At the warehouse with the cup in your bag and nothing decided yet;
+        /// the walk waits on this one choice before moving on.
+        /// </summary>
+        public bool QiQueCupPending =>
+            Phase == M16Phase.AfternoonWalk && CarriesQiQueCup &&
+            (StopsVisited & M16WalkStops.QiQueWarehouseStop) != 0 &&
+            QiQueCupChoice == M16QiQueCupChoice.None;
         public M16WalkStops StopsVisited { get; private set; } = M16WalkStops.None;
         public M16DeliveredLettersFlags LettersRead { get; private set; } = M16DeliveredLettersFlags.None;
         public bool DeskRegisterReviewed { get; private set; }
@@ -44,7 +87,8 @@ namespace Rpg.Runtime
             RC05Resolution? thirdSquadLetterResolution,
             M15SteleInscription steleInscription,
             bool shenLiWillingToMeet,
-            M16RespectAgencyTone closingTone)
+            M16RespectAgencyTone closingTone,
+            bool taoJiLeftWoodRack)
         {
             EligibleLetters = eligibleLetters;
             ChenYanLetterOutcome = chenYanLetterOutcome;
@@ -54,7 +98,18 @@ namespace Rpg.Runtime
             SteleInscription = steleInscription;
             ShenLiWillingToMeet = shenLiWillingToMeet;
             ClosingTone = closingTone;
+            TaoJiLeftWoodRack = taoJiLeftWoodRack;
         }
+
+        /// <summary>
+        /// Tao Ji drops the wood rack at the workshop only when ST-06 was
+        /// actually saved and she stayed home rather than travelling far.
+        /// </summary>
+        public static bool EvaluateTaoJiLeftWoodRack(Func<string, int> getInt) =>
+            getInt != null &&
+            ST06TaoJiHomecomingFacts.TryRead(getInt, out ST06HomecomingRecord? st06) &&
+            st06.HasValue &&
+            !st06.Value.TaoJiTraveledFar;
 
         public static bool TryCreateFromSavedFacts(
             Func<string, int> getInt,
@@ -95,8 +150,40 @@ namespace Rpg.Runtime
                 RC05ThirdSquadFacts.TryRead(getInt, out RC05ThirdSquadRecord? thirdSquad) &&
                 thirdSquad.HasValue)
                 thirdSquadResolution = thirdSquad.Value.Resolution;
+            RC03Resolution? baijiResolution = null;
+            if ((eligible & M16DeliveredLettersFlags.RC03Baiji) != 0 &&
+                RC03BaijiMineFacts.TryRead(getInt, out RC03BaijiMineRecord? baiji) &&
+                baiji.HasValue)
+                baijiResolution = baiji.Value.Resolution;
+            RC04Resolution? dingYueResolution = null;
+            if ((eligible & M16DeliveredLettersFlags.RC04DingYue) != 0 &&
+                RC04DingYueReefFacts.TryRead(getInt, out RC04ReefRecord? reef) &&
+                reef.HasValue)
+                dingYueResolution = reef.Value.Resolution;
+            ST03BathhouseChoice? bathhouseChoice = null;
+            if ((eligible & M16DeliveredLettersFlags.ST03Bathhouse) != 0 &&
+                ST03BathhouseFacts.TryRead(getInt, out ST03BathhouseRecord? bathhouse) &&
+                bathhouse.HasValue)
+                bathhouseChoice = bathhouse.Value.Choice;
             session = new M16EpilogueSession(eligible, chenYanOutcome, lanternBidMode, borrowedNameResolution,
-                thirdSquadResolution, m15.Value.SteleInscription, shenLiWillingToMeet, closingTone);
+                thirdSquadResolution, m15.Value.SteleInscription, shenLiWillingToMeet, closingTone,
+                EvaluateTaoJiLeftWoodRack(getInt));
+            session.CarriesQiQueCup = M04QiQueCupFacts.TryRead(getInt, out bool carryingCup) && carryingCup;
+            session.RuiyaAtOulinsTable =
+                M09BerthTableFacts.ReadRuiyaOutcomeOrDeferred(getInt) == M09RuiyaOutcome.Rescued;
+            session.BaijiLetterResolution = baijiResolution;
+            session.DingYueLetterResolution = dingYueResolution;
+            session.BathhouseLetterChoice = bathhouseChoice;
+            if ((eligible & M16DeliveredLettersFlags.ST01LiuLing) != 0 &&
+                ST01RegionalStoryFacts.TryRead(getInt, out ST01RegionalOutcome liuLing))
+                session.LiuLingLetterTheater = liuLing.Theater;
+            if ((eligible & M16DeliveredLettersFlags.ST05TwoDoors) != 0 &&
+                ST05TwoDoorsFacts.TryRead(getInt, out ST05TwoDoorsOutcome? twoDoors) &&
+                twoDoors.HasValue)
+            {
+                session.TwoDoorsLetterArrangement = twoDoors.Value.Home.Arrangement;
+                session.TwoDoorsLetterAssignment = twoDoors.Value.Assignment;
+            }
             return true;
         }
 
@@ -109,16 +196,26 @@ namespace Rpg.Runtime
                 stop != M16WalkStops.OulinDinnerTableStop &&
                 stop != M16WalkStops.WestLaneAndHarborOfficeStop)
                 return false;
-            if ((StopsVisited & stop) != 0)
+            if ((StopsVisited & stop) != 0 || QiQueCupPending)
                 return false;
 
             StopsVisited |= stop;
             return true;
         }
 
+        /// <summary>Trade the cup in for one you pick, or keep it.</summary>
+        public bool TryDecideQiQueCup(M16QiQueCupChoice choice)
+        {
+            if (!QiQueCupPending ||
+                (choice != M16QiQueCupChoice.TradedIn && choice != M16QiQueCupChoice.KeptInBag))
+                return false;
+            QiQueCupChoice = choice;
+            return true;
+        }
+
         public bool TryProceedToDesk()
         {
-            if (Phase != M16Phase.AfternoonWalk)
+            if (Phase != M16Phase.AfternoonWalk || QiQueCupPending)
                 return false;
             Phase = M16Phase.DeskLettersAndRegister;
             return true;
@@ -131,7 +228,12 @@ namespace Rpg.Runtime
             if (letter != M16DeliveredLettersFlags.RC01ChenYan &&
                 letter != M16DeliveredLettersFlags.RC02ZhengYuan &&
                 letter != M16DeliveredLettersFlags.RC05ThirdSquad &&
-                letter != M16DeliveredLettersFlags.ST02RiverLanterns)
+                letter != M16DeliveredLettersFlags.ST02RiverLanterns &&
+                letter != M16DeliveredLettersFlags.RC03Baiji &&
+                letter != M16DeliveredLettersFlags.RC04DingYue &&
+                letter != M16DeliveredLettersFlags.ST03Bathhouse &&
+                letter != M16DeliveredLettersFlags.ST01LiuLing &&
+                letter != M16DeliveredLettersFlags.ST05TwoDoors)
                 return false;
             if ((EligibleLetters & letter) == 0 || (LettersRead & letter) != 0)
                 return false;

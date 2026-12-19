@@ -15,7 +15,12 @@ namespace Rpg.Runtime
         Card = 3,
         /// <summary>Held behind a campaign panel opened at a town spot (dock truth, notice, M09 berth table), or leaving for the ledger.</summary>
         Scene = 4,
-        Released = 5
+        Released = 5,
+        /// <summary>
+        /// Night falls (after the workshop) or day breaks (after the rest)
+        /// behind the transition curtain: the walk is held and takes no input.
+        /// </summary>
+        Curtain = 6
     }
 
     /// <summary>
@@ -31,6 +36,11 @@ namespace Rpg.Runtime
     /// still open) stops at the gate with her own words and the night goes
     /// on; otherwise the player sleeps until daybreak and boatmen gather at
     /// the notice board.
+    /// Nightfall after the workshop and daybreak after the rest play behind
+    /// the Linchao transition curtain (RpgSceneTransitionCurtainDirector)
+    /// when it exists: the town changes while the curtain is shut and the
+    /// walk, held meanwhile, resumes once it opens. Without a director (edit
+    /// mode) the change is instant; a title Continue never plays it.
     ///
     /// Once the notice is read the day goes on in the same town: the
     /// warehouse-door interaction (warehouse_door) opens the M09 berth table.
@@ -96,6 +106,24 @@ namespace Rpg.Runtime
         /// <summary>The player starts on the quay a few steps east of Shen Li, out of her reach.</summary>
         public static readonly Vector2Int SpawnOffset = new Vector2Int(3, 0);
 
+        // The Linchao curtain that hides nightfall and daybreak: it closes,
+        // holds shut while the town changes, then opens on the new time.
+        public const float CurtainCloseSeconds = 0.28f;
+        public const float CurtainHoldSeconds = 0.30f;
+        public const float CurtainOpenSeconds = 0.40f;
+        /// <summary>The longest the walk waits for a curtain that stalls or is restarted by someone else.</summary>
+        public const float CurtainTimeoutSeconds = 2.5f;
+        private const float MaxCurtainFrameSeconds = 0.05f;
+
+        /// <summary>
+        /// The curtain director, or null to change the time at once (edit
+        /// mode has no Instance). Tests substitute a director they step.
+        /// </summary>
+        internal static Func<RpgSceneTransitionCurtainDirector> CurtainSource = DefaultCurtainSource;
+
+        internal static RpgSceneTransitionCurtainDirector DefaultCurtainSource() =>
+            RpgSceneTransitionCurtainDirector.Instance;
+
         /// <summary>The boatmen round the notice board by day, keyed by name.</summary>
         public static readonly string[] BoatmanKeys = { "m08_boatman_1", "m08_boatman_2", "m08_boatman_3" };
         // Cells relative to the notice-board marker: either side of the
@@ -133,6 +161,12 @@ namespace Rpg.Runtime
         private bool refusalShown;
         private bool sceneAtQuay;
         private bool disposed;
+        // The curtain playing over a time change, and whether that change
+        // (daybreak, else nightfall) still waits for the curtain to shut.
+        private RpgSceneTransitionCurtainDirector curtain;
+        private bool curtainChangePending;
+        private bool curtainIsDaybreak;
+        private float curtainElapsed;
 
         public M08NightTownPhase Phase => phase;
         public LinchaoTownWalk Walk => walk != null ? walk : null;
@@ -148,6 +182,8 @@ namespace Rpg.Runtime
         public bool IsHoldingForPanel =>
             !IsDisposed && (phase == M08NightTownPhase.Backdrop || phase == M08NightTownPhase.Scene);
         public bool IsBackdrop => !IsDisposed && phase == M08NightTownPhase.Backdrop;
+        /// <summary>Night falls or day breaks behind the curtain; the owner calls TickCurtain each frame.</summary>
+        public bool IsInCurtain => !IsDisposed && phase == M08NightTownPhase.Curtain;
         /// <summary>True once the player turned in and woke to daylight in this town, or it began after the notice.</summary>
         public bool IsDay => daybreakArrival.HasValue || quayDayArrival.HasValue;
 
@@ -334,6 +370,10 @@ namespace Rpg.Runtime
                 }
                 if (world.Map.TryGetMarker(QuayStepsMarker, out Vector2Int steps))
                     walk.FaceToward(steps);
+                // Weeks after the memorial day: an ordinary working town on
+                // every branch (workshop day, night, morning quay), so the
+                // boatmen at the notice board are the only gathering.
+                world.SetFestivalOver(true);
                 if (noticeAlreadyRead)
                 {
                     // The morning after the notice: no night falls again.
@@ -481,7 +521,8 @@ namespace Rpg.Runtime
         {
             if (IsDisposed || card != null)
                 return false;
-            if (phase == M08NightTownPhase.Walking)
+            // The walk comes back by itself once the curtain opens.
+            if (phase == M08NightTownPhase.Walking || phase == M08NightTownPhase.Curtain)
                 return true;
             if (phase != M08NightTownPhase.Backdrop && phase != M08NightTownPhase.Scene)
                 return false;
@@ -505,9 +546,14 @@ namespace Rpg.Runtime
             if (IsDisposed || !walk.IsHolding)
                 return false;
             LinchaoSquareWorld world = World;
-            // The workshop is paid: night falls over the town it played in.
+            // The workshop is paid: night falls over the town it played in,
+            // behind the curtain when there is one.
             if (phase == M08NightTownPhase.Backdrop && world != null && !world.IsDisposed && !IsDay)
+            {
+                if (TryBeginCurtain(daybreak: false))
+                    return true;
                 FallNight(world);
+            }
             // She gets up with the player once her reply is saved.
             if (sceneAtQuay && world != null &&
                 M08DockTruthFacts.TryRead(getInt, out M08DockTruthResponse? reply) && reply.HasValue)
@@ -677,20 +723,98 @@ namespace Rpg.Runtime
             M08NightTownCardView closing = card;
             card = null;
             closing?.Dispose();
-            if (rest)
+            if (rest && CanBreakDay())
+            {
+                if (TryBeginCurtain(daybreak: true))
+                    return;
                 BreakDay();
+            }
             ResumeWalking();
+        }
+
+        // ---------------------------------------------------------- curtain
+
+        // Close the curtain over a time change; false (change at once) when
+        // there is no live director to play it.
+        private bool TryBeginCurtain(bool daybreak)
+        {
+            RpgSceneTransitionCurtainDirector director = CurtainSource != null ? CurtainSource() : null;
+            if (director == null || !director.enabled || !director.gameObject.activeInHierarchy)
+                return false;
+            director.TriggerTransition(TransitionCurtainMood.TideMist,
+                CurtainCloseSeconds, CurtainHoldSeconds, CurtainOpenSeconds);
+            if (!director.IsTransitioning)
+                return false;
+            curtain = director;
+            curtainChangePending = true;
+            curtainIsDaybreak = daybreak;
+            curtainElapsed = 0f;
+            phase = M08NightTownPhase.Curtain;
+            return true;
+        }
+
+        /// <summary>
+        /// The owner calls this every frame while IsInCurtain. The time
+        /// changes once the curtain is shut and the walk resumes once it has
+        /// opened. A curtain that is destroyed, cancelled or stalls past
+        /// CurtainTimeoutSeconds still changes the time and gives the walk
+        /// back, so the player is never stranded behind it.
+        /// </summary>
+        public void TickCurtain(float deltaSeconds)
+        {
+            if (!IsInCurtain)
+                return;
+            // One frame counts for at most MaxCurtainFrameSeconds, as in the
+            // director, so a long hitch cannot cut the curtain short.
+            if (deltaSeconds > 0f)
+                curtainElapsed += Mathf.Min(deltaSeconds, MaxCurtainFrameSeconds);
+            RpgSceneTransitionCurtainDirector director = curtain;
+            bool playing = director != null && director.IsTransitioning;
+            bool shut = playing && director.Phase != TransitionCurtainPhase.Closing;
+            bool timedOut = curtainElapsed >= CurtainTimeoutSeconds;
+            if (curtainChangePending && (shut || !playing || timedOut))
+                ApplyCurtainChange();
+            if (playing && !timedOut)
+                return;
+            curtain = null;
+            if (!ResumeWalking())
+            {
+                // The walk cannot come back: hand the town to the owner as a
+                // held scene with no panel, which it resumes or releases.
+                phase = M08NightTownPhase.Scene;
+            }
+        }
+
+        private void ApplyCurtainChange()
+        {
+            curtainChangePending = false;
+            if (curtainIsDaybreak)
+            {
+                BreakDay();
+                return;
+            }
+            LinchaoSquareWorld world = World;
+            if (world != null && !world.IsDisposed && !IsDay)
+                FallNight(world);
         }
 
         // The player slept at Jiang Shen's: the lamps go out over a morning
         // town and a few boatmen gather round the dock notice board. Only
-        // for the arrival this night began in.
-        private void BreakDay()
+        // for the arrival this night began in. The festival stays over (set
+        // once in Begin), so daylight brings back stall-keepers, not a crowd.
+        private bool CanBreakDay()
         {
             LinchaoSquareWorld world = World;
             int arrival = getInt(M05LandingFacts.ArrivalSequenceKey);
-            if (world == null || world.IsDisposed || arrival < 0 || arrival != nightArrival)
+            return world != null && !world.IsDisposed && arrival >= 0 && arrival == nightArrival;
+        }
+
+        private void BreakDay()
+        {
+            if (!CanBreakDay())
                 return;
+            LinchaoSquareWorld world = World;
+            int arrival = getInt(M05LandingFacts.ArrivalSequenceKey);
             world.RemoveResident(ShenLiKey);
             world.SetTimeOfDay(LinchaoTimeOfDay.Day);
             daybreakArrival = arrival;
@@ -728,6 +852,9 @@ namespace Rpg.Runtime
             leavingForLedger = false;
             boardingForBaiji = false;
             boardingForReef = false;
+            // A curtain already playing opens by itself over whatever comes next.
+            curtain = null;
+            curtainChangePending = false;
             M08NightTownCardView closing = card;
             card = null;
             closing?.Dispose();

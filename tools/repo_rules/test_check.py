@@ -139,6 +139,30 @@ class Architecture(Repo):
                    guid="dddddddddddddddddddddddddddddddd")
         self.assertEqual(len(check.check_file_writes()), 4)
 
+    def test_runtime_directory_and_metadata_tampering_rejected(self):
+        hits = {
+            "DirDelete": "System.IO.Directory.Delete(dir, true);",
+            "DirMove": "Directory.Move(a, b);",
+            "Attrs": "File.SetAttributes(p, FileAttributes.Hidden);",
+            "Stamp": "File.SetLastWriteTimeUtc(p, t);",
+            "Encrypt": "File.Encrypt(p);",
+            "Info": "new FileInfo(p).Delete();",
+            "DirInfo": "new DirectoryInfo(d).MoveTo(e);",
+            "FileUtil": "UnityEditor.FileUtil.DeleteFileOrDirectory(p);",
+        }
+        for i, (name, body) in enumerate(hits.items()):
+            self.asset(f"Assets/Game/Runtime/Story/{name}.cs", body, guid=f"{i + 1:x}" * 32)
+        self.assertEqual(len(check.check_file_writes()), len(hits))
+
+    def test_destructive_lookalikes_comments_and_tests_allowed(self):
+        self.asset("Assets/Game/Runtime/Story/Look.cs",
+                   "// Directory.Delete(d) and new FileInfo(p) are ORK's call\n"
+                   "bool e = Directory.Exists(d); Profile.Delete(id); MyDirectory.Move(a);\n"
+                   "x = Mathf.MoveTowards(x, 1f, d); arr.CopyTo(other, 0); var f = File.ReadAllBytes(p);")
+        self.asset("Assets/Game/Tests/Editor/Cleanup.cs",
+                   "Directory.Delete(tmp, true); new FileInfo(p).Delete(); File.SetAttributes(p, a);", guid=GUID_B)
+        self.assertEqual(check.check_file_writes(), [])
+
     def test_save_key_namespace(self):
         self.asset("Assets/Game/Runtime/A.cs", 'const string K = "rpg.misc.thing.v1"; const string J = "rpg.story";')
         self.assertEqual(len(check.check_save_keys()), 2)

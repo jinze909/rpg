@@ -17,8 +17,13 @@ namespace Rpg.Runtime
         {
             M16DeliveredLettersFlags.RC01ChenYan,
             M16DeliveredLettersFlags.RC02ZhengYuan,
+            M16DeliveredLettersFlags.RC03Baiji,
+            M16DeliveredLettersFlags.RC04DingYue,
             M16DeliveredLettersFlags.RC05ThirdSquad,
-            M16DeliveredLettersFlags.ST02RiverLanterns
+            M16DeliveredLettersFlags.ST01LiuLing,
+            M16DeliveredLettersFlags.ST02RiverLanterns,
+            M16DeliveredLettersFlags.ST03Bathhouse,
+            M16DeliveredLettersFlags.ST05TwoDoors
         };
 
         private readonly GameObject canvasObject;
@@ -66,6 +71,10 @@ namespace Rpg.Runtime
         public RpgDialoguePager Pager => pager;
         public Button VisitWorkshopButton => choiceButtons[0];
         public Button VisitQiQueButton => choiceButtons[1];
+        /// <summary>At Qi Que's table with the M04 cup: set it down to trade.</summary>
+        public Button TradeInCupButton => choiceButtons[0];
+        /// <summary>At Qi Que's table with the M04 cup: keep it in the bag.</summary>
+        public Button KeepCupButton => choiceButtons[1];
         public Button VisitOulinAndWestLaneButton => choiceButtons[2];
         public Button ProceedToDeskButton => advanceButton;
         public Button ReadNextLetterButton => choiceButtons[0];
@@ -311,6 +320,12 @@ namespace Rpg.Runtime
                 case M16Phase.AfternoonWalk:
                     heading.text = Copy("m16.epilogue.title.afternoon", zh);
                     body.text = FormatAfternoonBody(zh);
+                    if (session.QiQueCupPending)
+                    {
+                        ShowChoice(0, Copy("m16.epilogue.choice.cup_trade_in", zh), true);
+                        ShowChoice(1, Copy("m16.epilogue.choice.cup_keep", zh), true);
+                        break;
+                    }
                     ShowChoice(0, Copy("m16.epilogue.choice.workshop", zh),
                         (session.StopsVisited & M16WalkStops.WorkshopStop) == 0);
                     ShowChoice(1, Copy("m16.epilogue.choice.warehouse", zh),
@@ -443,6 +458,33 @@ namespace Rpg.Runtime
         // The walk itself: the harbor at first, then whichever place the
         // player last walked to (only that place, so the pager does not
         // replay the opening after every stop).
+        // Tao Ji's wood rack leans by the door of the open workshop only
+        // when ST-06 was played and she stayed home (SCENE_SCRIPT_M16 二).
+        // The workshop copy itself is unchanged; the rack line goes in after
+        // the given number of lines.
+        private string WithTaoJiWoodRack(string workshop, int afterLines, bool zh)
+        {
+            if (!session.TaoJiLeftWoodRack || string.IsNullOrEmpty(workshop))
+                return workshop;
+            return InsertLineAfter(workshop, afterLines,
+                Copy("m16.epilogue.afternoon.taoji_wood_rack", zh));
+        }
+
+        private static string InsertLineAfter(string text, int afterLines, string line)
+        {
+            if (string.IsNullOrEmpty(line))
+                return text;
+            int index = 0;
+            for (int i = 0; i < afterLines; i++)
+            {
+                int next = text.IndexOf('\n', index);
+                if (next < 0)
+                    return text + "\n" + line;
+                index = next + 1;
+            }
+            return text.Substring(0, index) + line + "\n" + text.Substring(index);
+        }
+
         private string FormatAfternoonBody(bool zh)
         {
             switch (lastVisitedStop)
@@ -451,25 +493,51 @@ namespace Rpg.Runtime
                     if (session.ShenLiWillingToMeet &&
                         session.ClosingTone != M16RespectAgencyTone.PartedWaysWithClosure)
                     {
-                        return Copy("m16.epilogue.afternoon.workshop_open", zh);
+                        // After the chalked name on the wall, before Shen Li comes out.
+                        return WithTaoJiWoodRack(Copy("m16.epilogue.afternoon.workshop_open", zh), 2, zh);
                     }
                     if (session.ShenLiWillingToMeet)
                     {
-                        return Copy("m16.epilogue.afternoon.workshop_busy", zh);
+                        // After the sign and the winch, before Shen Li looks up.
+                        return WithTaoJiWoodRack(Copy("m16.epilogue.afternoon.workshop_busy", zh), 1, zh);
                     }
                     return Copy("m16.epilogue.afternoon.workshop_closed", zh);
 
                 case M16WalkStops.QiQueWarehouseStop:
-                    return Copy("m16.epilogue.afternoon.warehouse", zh);
+                    return FormatWarehouseBody(zh);
 
                 case M16WalkStops.OulinDinnerTableStop:
-                    return Copy("m16.epilogue.afternoon.east_lane", zh);
+                    // SCENE_SCRIPT_M16 一·欧林家的饭桌. Liang's fried fish is left
+                    // out: no save records that it was sent or arrived.
+                    return Copy("m16.epilogue.afternoon.east_lane_oulin", zh) + "\n" +
+                        (session.RuiyaAtOulinsTable
+                            ? Copy("m16.epilogue.afternoon.east_lane_ruiya", zh) + "\n"
+                            : string.Empty) +
+                        Copy("m16.epilogue.afternoon.east_lane_sit_down", zh);
 
                 case M16WalkStops.WestLaneAndHarborOfficeStop:
                     return Copy("m16.epilogue.afternoon.west_lane", zh);
 
                 default:
                     return Copy("m16.epilogue.afternoon.free", zh);
+            }
+        }
+
+        // SCENE_SCRIPT_M16 一·祁雀: she is at her table stamping the ledger;
+        // the cup lines follow only when the M04 cup is still in your bag.
+        private string FormatWarehouseBody(bool zh)
+        {
+            string text = Copy("m16.epilogue.afternoon.warehouse_qi_que", zh);
+            if (!session.CarriesQiQueCup)
+                return text;
+            switch (session.QiQueCupChoice)
+            {
+                case M16QiQueCupChoice.TradedIn:
+                    return text + "\n" + Copy("m16.epilogue.afternoon.cup_traded_in", zh);
+                case M16QiQueCupChoice.KeptInBag:
+                    return text + "\n" + Copy("m16.epilogue.afternoon.cup_kept", zh);
+                default:
+                    return text + "\n" + Copy("m16.epilogue.afternoon.cup_in_bag", zh);
             }
         }
 
@@ -485,8 +553,13 @@ namespace Rpg.Runtime
             if (registerJustReviewed)
             {
                 bool knowsLinSu = (session.EligibleLetters & M16DeliveredLettersFlags.RC01ChenYan) != 0;
+                // Only the hands that actually wrote on a settled case's page.
+                bool baiji = (session.EligibleLetters & M16DeliveredLettersFlags.RC03Baiji) != 0;
+                bool reef = (session.EligibleLetters & M16DeliveredLettersFlags.RC04DingYue) != 0;
                 string register = Copy("m16.epilogue.desk.register", zh) +
                       (knowsLinSu ? Copy("m16.epilogue.desk.register_lin_su", zh) : string.Empty) +
+                      (baiji ? Copy("m16.epilogue.desk.register_chairman_luo", zh) : string.Empty) +
+                      (reef ? Copy("m16.epilogue.desk.register_fisherwoman", zh) : string.Empty) +
                       Copy("m16.epilogue.desk.register_next_time", zh);
                 return register + "\n" + tail;
             }
@@ -532,6 +605,20 @@ namespace Rpg.Runtime
                     return Copy("m16.epilogue.letter_button.third_squad", zh);
                 case M16DeliveredLettersFlags.ST02RiverLanterns:
                     return Copy("m16.epilogue.letter_button.two_lamps", zh);
+                case M16DeliveredLettersFlags.RC03Baiji:
+                    return Copy(session.BaijiLetterResolution == RC03Resolution.SecretlyEvacuateLanRuo
+                        ? "m16.epilogue.letter_button.baiji_receipt"
+                        : "m16.epilogue.letter_button.baiji", zh);
+                case M16DeliveredLettersFlags.RC04DingYue:
+                    return Copy(session.DingYueLetterResolution == RC04Resolution.LeaveWithSignalBeacon
+                        ? "m16.epilogue.letter_button.reef_beacon"
+                        : "m16.epilogue.letter_button.ding_yue", zh);
+                case M16DeliveredLettersFlags.ST03Bathhouse:
+                    return Copy("m16.epilogue.letter_button.zhongling", zh);
+                case M16DeliveredLettersFlags.ST01LiuLing:
+                    return Copy("m16.epilogue.letter_button.liu_ling", zh);
+                case M16DeliveredLettersFlags.ST05TwoDoors:
+                    return Copy("m16.epilogue.letter_button.two_doors", zh);
                 default:
                     return Copy("m16.epilogue.letter_button.all_read", zh);
             }
@@ -591,6 +678,55 @@ namespace Rpg.Runtime
                         default:
                             return Copy("m16.epilogue.letter.two_lamps", zh);
                     }
+                case M16DeliveredLettersFlags.RC03Baiji:
+                    // RC-03 saves the chosen resolution; Lan Ruo's crossing
+                    // and the training's actual end date are not tracked.
+                    switch (session.BaijiLetterResolution)
+                    {
+                        case RC03Resolution.SecretlyEvacuateLanRuo:
+                            return Copy("m16.epilogue.letter.baiji_receipt", zh);
+                        case RC03Resolution.StayOneYearByConsent:
+                            return Copy("m16.epilogue.letter.baiji_one_year", zh);
+                        default:
+                            return Copy("m16.epilogue.letter.baiji_charter", zh);
+                    }
+                case M16DeliveredLettersFlags.RC04DingYue:
+                    // No patrol roster or settled compensation is saved, so
+                    // the beacon has no keeper and the talks are still open.
+                    switch (session.DingYueLetterResolution)
+                    {
+                        case RC04Resolution.KillMimicBeastWithAyuanSong:
+                        case RC04Resolution.KillMimicBeastWithPreparedDecoy:
+                            return Copy("m16.epilogue.letter.ding_yue_beast", zh);
+                        case RC04Resolution.LeaveWithSignalBeacon:
+                            return Copy("m16.epilogue.letter.reef_beacon", zh);
+                        default:
+                            return Copy("m16.epilogue.letter.ding_yue_ashore", zh);
+                    }
+                case M16DeliveredLettersFlags.ST03Bathhouse:
+                    switch (session.BathhouseLetterChoice)
+                    {
+                        case ST03BathhouseChoice.ElderRunLaundryBackroom:
+                            return Copy("m16.epilogue.letter.zhongling_backroom", zh);
+                        case ST03BathhouseChoice.SellAndRelocateToCareHome:
+                            return Copy("m16.epilogue.letter.zhongling_care_home", zh);
+                        default:
+                            return Copy("m16.epilogue.letter.zhongling_sign", zh);
+                    }
+                case M16DeliveredLettersFlags.ST01LiuLing:
+                    return Copy(session.LiuLingLetterTheater == ST01TheaterChoice.KeepContractAndHearResidents
+                        ? "m16.epilogue.letter.liu_ling_grand_theater"
+                        : "m16.epilogue.letter.liu_ling_small_stage", zh);
+                case M16DeliveredLettersFlags.ST05TwoDoors:
+                    // Keys, rooms and the studio as they agreed at supper,
+                    // then how Cheng Wu's own call on the survey turned out.
+                    return Copy(session.TwoDoorsLetterArrangement ==
+                            ST05HomeArrangement.MutuallyAgreedTrialSharedHomeAndStudio
+                            ? "m16.epilogue.letter.two_doors_shared"
+                            : "m16.epilogue.letter.two_doors_kept", zh) +
+                        Copy(session.TwoDoorsLetterAssignment == ST05ChengAssignment.AcceptOutsideSurvey
+                            ? "m16.epilogue.letter.two_doors_away"
+                            : "m16.epilogue.letter.two_doors_local", zh);
                 default:
                     return string.Empty;
             }
@@ -742,6 +878,14 @@ namespace Rpg.Runtime
             switch (session.Phase)
             {
                 case M16Phase.AfternoonWalk:
+                    if (session.QiQueCupPending)
+                    {
+                        if (index < 2 && session.TryDecideQiQueCup(index == 0
+                                ? M16QiQueCupChoice.TradedIn
+                                : M16QiQueCupChoice.KeptInBag))
+                            Refresh();
+                        break;
+                    }
                     if (index == 0 && session.TryVisitStop(M16WalkStops.WorkshopStop))
                     {
                         lastVisitedStop = M16WalkStops.WorkshopStop;

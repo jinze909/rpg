@@ -116,6 +116,8 @@ namespace Rpg.Tests.Editor
                 Assert.That(workshop.Session.IsCompleted, Is.True);
                 yield return ClickWhenReady(host, workshop.Pager, () => workshop.FinishButton);
                 yield return Frames(host, 2);
+                // Night falls behind the Linchao curtain; the walk waits for it.
+                yield return WaitOutCurtain(host, town, input, gamepad, LinchaoTimeOfDay.Day);
 
                 // Night on the quay: the player walks, Shen Li on the steps.
                 Assert.That(host.ActiveNightTown, Is.SameAs(town));
@@ -304,6 +306,8 @@ namespace Rpg.Tests.Editor
                 Assert.That(town.World.TimeOfDay, Is.EqualTo(LinchaoTimeOfDay.Night));
                 CaptureFrames(town.World, rest.Canvas, "m08-town-rest-card", town.LayoutForViewportAspect);
                 rest.ContinueButton.onClick.Invoke();
+                // Dawn breaks behind the curtain; the walk waits for it.
+                yield return WaitOutCurtain(host, town, input, gamepad, LinchaoTimeOfDay.Night);
                 yield return Frames(host, 1);
                 Assert.That(town.World.TimeOfDay, Is.EqualTo(LinchaoTimeOfDay.Day));
                 Assert.That(town.RealDaybreakObserved, Is.True);
@@ -528,6 +532,53 @@ namespace Rpg.Tests.Editor
                 if (host != null && !host.IsDisposed)
                     host.Tick(Time.unscaledDeltaTime);
             }
+        }
+
+        // The town changes time behind the transition curtain: until it has
+        // shut the old time still shows, and while it plays a held stick
+        // moves no one.
+        private static IEnumerator WaitOutCurtain(M06MineCampSceneHost host, M08LinchaoNightTown town,
+            InputTestFixture input, Gamepad gamepad, LinchaoTimeOfDay before)
+        {
+            RpgSceneTransitionCurtainDirector director = RpgSceneTransitionCurtainDirector.Instance;
+            Assert.That(director, Is.Not.Null, "Play mode has the scene transition curtain.");
+            Assert.That(town.IsInCurtain, Is.True, "The time change plays behind the curtain.");
+            Assert.That(town.IsWalking, Is.False);
+            Vector2 standing = town.Walk.WalkerPosition;
+            input.Set(gamepad.leftStick, Vector2.right);
+            // Generous for a slow editor: both sides count at most 50 ms a frame.
+            float deadline = Time.realtimeSinceStartup + 10f;
+            int timeChanges = 0;
+            LinchaoTimeOfDay lastTime = before;
+            while (town.IsInCurtain && Time.realtimeSinceStartup < deadline)
+            {
+                if (director.Phase == TransitionCurtainPhase.Closing)
+                    Assert.That(town.World.TimeOfDay, Is.EqualTo(before), "The town changes only once shut.");
+
+                if (town.World.TimeOfDay != lastTime)
+                {
+                    timeChanges++;
+                    lastTime = town.World.TimeOfDay;
+                    Assert.That(director.IsCanvasActive, Is.True, "The first new town frame is hidden.");
+                    Assert.That(director.ClosedProgress, Is.GreaterThanOrEqualTo(0.98f),
+                        "The time changes before the closed curtain reveals the town.");
+                    Canvas curtain = director.CurtainCanvas;
+                    Assert.That(curtain, Is.Not.Null);
+                    string stage = before == LinchaoTimeOfDay.Day ? "nightfall" : "daybreak";
+                    RpgFrameCapture.CaptureWorldWithCanvas(town.World, curtain,
+                        "m08-town-" + stage + "-time-swap-960x540", 960, 540);
+                    RpgFrameCapture.CaptureWorldWithNativePixelCrop(town.World,
+                        "m08-town-" + stage + "-time-swap-320x800", 320, 800, overlayCanvas: curtain);
+                }
+
+                yield return Frames(host, 1);
+            }
+            input.Set(gamepad.leftStick, Vector2.zero);
+            Assert.That(town.IsInCurtain, Is.False, "The curtain opens and gives the walk back.");
+            Assert.That(timeChanges, Is.EqualTo(1), "Observe a single time change during the curtain.");
+            Assert.That(director.IsCanvasActive, Is.False, "The curtain hides before returning input.");
+            Assert.That(town.Walk.WalkerPosition, Is.EqualTo(standing), "Input is blocked under the curtain.");
+            Assert.That(town.World.TimeOfDay, Is.Not.EqualTo(before));
         }
 
         // A fresh press on its own frame, then release, until done or two seconds pass.

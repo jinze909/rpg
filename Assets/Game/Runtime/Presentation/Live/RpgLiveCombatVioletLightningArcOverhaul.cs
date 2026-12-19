@@ -88,7 +88,7 @@ namespace Rpg.Runtime
         {
             if (Application.isPlaying && s_instance != null && s_instance != this)
             {
-                Destroy(gameObject);
+                RpgPresentationMath.DestroySafe(gameObject);
                 return;
             }
 

@@ -160,7 +160,9 @@ namespace Rpg.Tests.Editor
                     "The fog goes under the reef panel.");
                 RpgFrameCapture.CaptureOverlayCanvasAt(reefCanvas, "rc04-reef-ding-yue-zh-960x540", 960, 540);
                 Assert.That(reef.CanChoose(RC04Resolution.KillMimicBeastWithAyuanSong), Is.False,
-                    "A Yuan is not aboard.");
+                    "Nothing is killed before A Yuan sings and the crew win the fight (RC04BeastBranchesTests).");
+                Assert.That(reef.CanPrepare(RC04Resolution.KillMimicBeastWithAyuanSong), Is.True,
+                    "A Yuan sailed on Qi Que's route: he can be asked to sing.");
                 Assert.That(reef.CanChoose(RC04Resolution.KillMimicBeastWithPreparedDecoy), Is.False,
                     "No ambush was prepared.");
                 Assert.That(reef.CanChoose(RC04Resolution.LeaveWithSignalBeacon), Is.True);
