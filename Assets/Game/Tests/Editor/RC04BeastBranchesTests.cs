@@ -204,7 +204,7 @@ namespace Rpg.Tests.Editor
                 Assert.That(reef.BringDingYueButton.interactable, Is.True);
 
                 Press(reef, reef.SongKillButton);
-                LogAssert.Expect(LogType.Warning, new System.Text.RegularExpressions.Regex("Story skirmish unavailable"));
+                LogAssert.Expect(UnityEngine.LogType.Warning, new System.Text.RegularExpressions.Regex("Story skirmish unavailable"));
                 voyage.Boat.ActiveCard.Choice(0).onClick.Invoke(); // let him sing
                 RC04ReefSkirmish fight = voyage.Boat.ActiveFight;
                 Assert.That(fight, Is.Not.Null);
@@ -247,7 +247,7 @@ namespace Rpg.Tests.Editor
                 Assert.That(card.BodyKey, Is.EqualTo(RC04DingYueVoyage.CrewBodyKey));
                 Assert.That(voyage.Boat.ActiveFight, Is.Null, "Asking is not yet fighting.");
 
-                LogAssert.Expect(LogType.Warning, new System.Text.RegularExpressions.Regex("Story skirmish unavailable"));
+                LogAssert.Expect(UnityEngine.LogType.Warning, new System.Text.RegularExpressions.Regex("Story skirmish unavailable"));
                 card.Choice(0).onClick.Invoke(); // rig the decoy, lie in wait
                 RC04ReefSkirmish fight = voyage.Boat.ActiveFight;
                 Assert.That(fight, Is.Not.Null);
