@@ -918,6 +918,8 @@ namespace Rpg.Runtime
                 banquetSeating = true;
                 banquetCard = new RpgStoryChoiceCardView(parent, "m15.banquet.heading",
                     M15BanquetGuests.BodyKey(getInt), (M15BanquetGuests.SeatLabelKey, () => TakeBanquetSeat()));
+                // Up to four lines of guests (ST-05, the ticket, Tao Ji).
+                banquetCard.Tall = true;
                 RpgInputAdapter.SetUiContext();
                 return true;
             }
