@@ -45,6 +45,8 @@ namespace Rpg.Runtime
         private ST04RoadResolution? pendingResolution;
         private bool disposed;
         private bool opening;
+        // The adult-beast story battle of this opening, if one is on screen.
+        private ST04BeastFight activeBeastFight;
 
         public ST04EchoValleyHost(Transform parent,
             IST04EchoValleyWorldEvidence world,
@@ -61,6 +63,8 @@ namespace Rpg.Runtime
             activeView != null && !activeView.IsDisposed ? activeView : null;
         public ST04EchoValleySession Session => session;
         public bool IsDisposed => disposed;
+        public ST04BeastFight ActiveBeastFight =>
+            activeBeastFight != null && !activeBeastFight.IsDisposed ? activeBeastFight : null;
 
         public bool IsCommitted =>
             ST04EchoValleyFacts.TryRead(read, out ST04EchoValleyOutcome? result) &&
@@ -107,8 +111,10 @@ namespace Rpg.Runtime
 
             // Fact access may retire this host synchronously. Publish the
             // session only once the original opening still owns a live view.
+            EndBeastFight();
             var createdView = new ST04EchoValleyView(
-                parent, created, world, CanChooseRoad, HandleRoadChoice);
+                parent, created, world, CanChooseRoad, HandleRoadChoice,
+                (handling, finished) => StartBeastFight(created, handling, finished));
             if (disposed || parent == null || createdView.IsDisposed)
             {
                 createdView.Dispose();
@@ -120,6 +126,32 @@ namespace Rpg.Runtime
             pendingResolution = null;
             activeView = createdView;
             return true;
+        }
+
+        private IDisposable StartBeastFight(ST04EchoValleySession owner,
+            ST04BeastHandling handling, Action<bool> finished)
+        {
+            if (disposed || parent == null || finished == null || ActiveBeastFight != null ||
+                owner == null || !world.AtValley || !world.SangJingAndMengHuiPresent)
+                return null;
+            ST04BeastFight fight = null;
+            fight = new ST04BeastFight(parent, handling, won =>
+            {
+                if (ReferenceEquals(activeBeastFight, fight))
+                    activeBeastFight = null;
+                // A retired opening's fight cannot settle the current one.
+                if (disposed || !ReferenceEquals(session, owner)) return;
+                finished(won);
+            });
+            activeBeastFight = fight;
+            return fight;
+        }
+
+        private void EndBeastFight()
+        {
+            ST04BeastFight fight = activeBeastFight;
+            activeBeastFight = null;
+            fight?.Dispose();
         }
 
         private bool CanChooseRoad(ST04RoadResolution choice)
@@ -223,6 +255,7 @@ namespace Rpg.Runtime
         {
             if (disposed) return;
             disposed = true;
+            EndBeastFight();
             activeView?.Dispose();
             activeView = null;
         }

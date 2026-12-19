@@ -11031,7 +11031,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270091
-    m_Localized: "{0}: call out where {1}'s stick will fall."
+    m_Localized: "{0}: call out where {1} is coming from."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270092
@@ -12000,6 +12000,78 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 94572955270334
     m_Localized: "You step back. Tao Ji and Xiaoman crouch under the old beams and talk it over for a long time, measuring and measuring again.\nXiaoman: \"Leave the old pavilion alone. Open a way in beside it.\"\nTao Ji: \"And keep the sill. Anyone who wants to step over it can use the old door.\"\nBy the next day the new passage is open. The vendor pushes his cart through it, and the wheelchair stops at the spot that faces the river."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270335
+    m_Localized: "You"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270336
+    m_Localized: "Sang Jing"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270337
+    m_Localized: "Meng Hui"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270338
+    m_Localized: "Larger adult"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270339
+    m_Localized: "Smaller adult"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270340
+    m_Localized: "Hunt down both adults"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270341
+    m_Localized: "Lead them home up the ridge"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270342
+    m_Localized: "Drive them off the road"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270343
+    m_Localized: "Hunting the Adults"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270344
+    m_Localized: "It ends when both adults are down. Each card shows who it lunges at this round, and how hard. Call where one comes from and that lunge misses; Sang Jing can stand in front of Meng Hui."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270345
+    m_Localized: "The larger adult lunges one last time, strikes the stone troughs and lies still. The smaller one goes down after it. In the changed echoes there is only the sound of water."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270346
+    m_Localized: "All three of you are pushed back against the rock. Nobody is badly hurt, but both adults still circle in the dark, chasing your echoes."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270347
+    m_Localized: "Holding the Adults Off"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270348
+    m_Localized: "Meng Hui rings the half-muffled bell, so both adults go for her first. Drive both back and they leave you to follow its dull note. Sang Jing can stand in front of her; you can call where they come from."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270349
+    m_Localized: "Both adults lunge at nothing a few times and circle. Then they leave you and follow the dull note of Meng Hui's bell away."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270350
+    m_Localized: "All three of you are pushed back against the rock. Nobody is badly hurt. Meng Hui still has the bell, and both adults are still here."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270351
+    m_Localized: "Fall back to the narrows"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270352
+    m_Localized: "You fall back to the narrows and catch your breath.\n"
     m_Metadata:
       m_Items: []
   references:

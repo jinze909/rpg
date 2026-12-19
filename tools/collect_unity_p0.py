@@ -639,6 +639,12 @@ ADDITIONAL_UNITY_TESTS = {
         "LeavingTheSkirmishMakesTheStorysOwnOrkGroupActiveAgain":
             "Rpg.Tests.Editor.RC05MountainSkirmishTests.LeavingTheSkirmishMakesTheStorysOwnOrkGroupActiveAgain",
     },
+    "Assets/Game/Tests/Editor/ST04BeastFightTests.cs": {
+        "HuntingTheAdultsIsAnOrkFightThatWritesOnlyTheChosenHandling":
+            "Rpg.Tests.Editor.ST04BeastFightTests.HuntingTheAdultsIsAnOrkFightThatWritesOnlyTheChosenHandling",
+        "ALostDriveOffRetriesThenFallsBackWithoutWriting":
+            "Rpg.Tests.Editor.ST04BeastFightTests.ALostDriveOffRetriesThenFallsBackWithoutWriting",
+    },
 }
 # Standalone editor [Test] methods must be included in the exact test
 # manifest too. The UnityTest registry below only recognizes IEnumerator,

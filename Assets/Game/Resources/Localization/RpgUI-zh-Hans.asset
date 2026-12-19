@@ -11027,7 +11027,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270091
-    m_Localized: "{0}抢先喊出{1}棍子落下的方向。"
+    m_Localized: "{0}抢先喊出{1}从哪边来。"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270092
@@ -11996,6 +11996,78 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 94572955270334
     m_Localized: "你退到一边。陶霁和小满蹲在旧梁下面商量了很久，量了又量。\n小满：“旧亭不动，旁边另开一条。”\n陶霁：“槛也留着。谁想抬脚，就从老门进。”\n第二天，新通道开出来了。商贩推着车走了一趟，轮椅停在朝着河的那个位置。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270335
+    m_Localized: "你"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270336
+    m_Localized: "桑荆"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270337
+    m_Localized: "孟茴"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270338
+    m_Localized: "大成兽"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270339
+    m_Localized: "小成兽"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270340
+    m_Localized: "猎杀两只成兽"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270341
+    m_Localized: "用半闷的铃引它们回上岭"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270342
+    m_Localized: "把它们赶开，隔在路外"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270343
+    m_Localized: "猎杀成兽"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270344
+    m_Localized: "两只成兽都倒下，这一仗才算完。牌上写着它这一回合扑谁、多重。你喊出它从哪边来，那一扑就落空；桑荆能挡在孟茴前面。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270345
+    m_Localized: "大成兽最后扑了一次，撞在石槽上，不再动了。小的那只跟着倒下。变了调的回声里，只剩下水声。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270346
+    m_Localized: "三个人都被逼到了石壁边上，没有人伤得重。两只成兽还在暗处打转，追着你们的回声。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270347
+    m_Localized: "牵制成兽"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270348
+    m_Localized: "孟茴摇着包了一半的铃，两只成兽先扑她。把它们都逼退，它们就丢下你们，只追那半闷的铃声。桑荆能挡在她前面，你能喊出它们从哪边来。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270349
+    m_Localized: "两只成兽扑了几次空，转了几圈，丢下你们，追着孟茴那半闷的铃声走远了。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270350
+    m_Localized: "三个人都被逼到了石壁边上，没有人伤得重。铃还在孟茴手里，两只成兽还没有走。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270351
+    m_Localized: "退回狭道，另想办法"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270352
+    m_Localized: "你们退回狭道，喘了口气。\n"
     m_Metadata:
       m_Items: []
   references:

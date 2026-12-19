@@ -319,3 +319,12 @@
 - 技术限制（lead-programmer 审查）。战斗借用场景里的 `OrkPartyBridge` 资源，目前只有 Bootstrap 场景有，别的场景里会显示“暂时打不了”只能退一步；结束时恢复 ORK 玩家组 0 和受控玩家（原先激活的若不是 0 号组，2026-12-17 起也会换回那一组，`RC05MountainSkirmishTests.LeavingTheSkirmishMakesTheStorysOwnOrkGroupActiveAgain`）；原队伍成员在战前没有实体时，ORK 恢复时临时生成的实体会被销毁；`RpgLiveCombatBladeSlashAndHitFlashOverhaul` 按类型找第一个 bridge，战斗期间可能找到这场的 bridge（只影响特效）——已修，查找时跳过 `RpgStoryBattleBridge`（488eb81c，2026-12-17 核对）。
 - 山路口的标记（#2920，2026-12-16）。原先标记山路的灯杆立在凹口右边，被前面的房子整根挡住，凹口看着像墙上缺了一块。灯杆挪到凹口里头、山路往上走的地方，黄昏时的灯也跟着挪到杆顶。`WhiteReedDressingTests` 检查西路三根灯杆都没被更靠前的道具挡住、黄昏各有一盏灯在杆顶，并检查山路凹口里头有一根。灯杆仍是占位美术。
 - 下一步。从路点走到对峙、打完进入会谈的走查已由 #2915 的 `CampaignMapTests.WhiteReedHillPathFightsForTheSaltAndReturnsToTheTalks` 带截图完成（2026-12-17 核对）；有真人试玩时观察第二回合领头差役蓄满时玩家的选择。
+
+## ST04-BEASTFIGHT-001 · ST-04 泄水之后的成兽战，未验证项与占位（2026-12-19）
+
+- 内容（分支 `codex/pending/st04-beast-fight`）。设计见 [剧情战斗清单](../docs/gameplay/STORY_ENCOUNTERS.md) "ST-04 借声兽"。新类 `ST04BeastFight`（复用 `RpgSkirmishRules/Runner/View`，共享文件未改）。`ST04EchoValleyView` 在"变了调的回声"一页、世界还没结算成兽时，三个选项改为开战；赢了调用原有 `TryResolveBeasts`，输了可重来或"退回狭道，另想办法"回到选项、不写任何键。世界已结算时按钮行为不变。
+- 未验证。本地没有 Unity：C# 编译、EditMode 与两条新 PlayMode 测试（`ST04BeastFightTests.HuntingTheAdultsIsAnOrkFightThatWritesOnlyTheChosenHandling`、`ALostDriveOffRetriesThenFallsBackWithoutWriting`）只在 Unity ORK P0 上跑，结果以同 SHA 为准。好不好玩、数值松紧（本地模拟：猎杀最快四回合、桑荆剩 1；只打不用本事五回合且孟茴被逼退；只防不打约十二回合判负。牵制最快三到四回合；只打孟茴被逼退；只防约九回合判负）、玩家能否想到先喊掉开场扑孟茴的那一下，都没有真人验证。没有截图、手柄或真机证据。
+- 无入口。ST-04 仍没有狭谷世界和地图入口（见 RUNTIME-REACH-001），也没有场景提供 `IST04EchoValleyWorldEvidence`，所以这一仗目前只在测试里走得到；战斗借用场景里的 `OrkPartyBridge`，只有 Bootstrap 有，别处会显示"这一仗在这里打不了"只能退回狭道。
+- 占位。战斗是共享 UGUI 面板（成兽卡、我方卡、指令按钮），没有成兽或人物立绘、受击动画与特效；ORK 里的战斗单位借用场景 bridge 的占位资源（ART_REVIEW_REQUIRED）。`RpgStoryArtResolver` 里没有借声兽或桑荆、孟茴的图，这一仗没有接任何图。
+- 措辞。共享面板的词是 RC-05 定的：被打倒的成兽显示"退开了"（猎杀战里也是），预告写"要打孟茴"而不是"扑"。共享日志"喊方位"原写"棍子落下的方向"，本分支改成中性的"{1}从哪边来"（RC-05 读作"差役甲从哪边来"）。其余按 RC-05 的措辞是否要分场景，要等共享面板支持每场自己的文案（`RpgSkirmishView.cs` 另有人在改，本分支未动）。
+- 叙事。泄水之后打这一仗、孟茴摇半闷的铃、"你"喊方位、成兽先扑孟茴，都是场景稿没有的演出，已登记在清单"新增细节登记"，待叙事复核；第一节狭道口的遭遇仍不是战斗。
