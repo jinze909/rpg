@@ -2,7 +2,8 @@ using System;
 
 namespace Rpg.Runtime
 {
-    // Who sits down at the M15 banquet besides your own crew. ST-06's Tao Ji
+    // Who sits down at the M15 banquet besides your own crew. ST-01: Liu
+    // Ling's ticket arrives by post when you are still in touch. ST-06's Tao Ji
     // and Xiaoman sit together once ST-06 is saved and she stayed home
     // (with Xiaoman's word on the customers if the chair cover-up was never
     // made right). ST-05's couple: once their story in the Jingwan courtyard is
@@ -28,6 +29,12 @@ namespace Rpg.Runtime
         /// says the two customers are still owed an explanation and a refund.
         /// </summary>
         public const string TaoJiCoverUpKey = "m15.banquet.guests.st06_cover_up";
+        /// <summary>ST-01: Liu Ling's ticket, signed with her stage name.</summary>
+        public const string TicketKeyGeneral = "m15.banquet.guests.st01_ticket";
+        /// <summary>…and "欢迎来看" when you talked it through with her at White Reed.</summary>
+        public const string TicketKeyWelcome = "m15.banquet.guests.st01_ticket_welcome";
+        /// <summary>…and "我欠你一句谢谢" when you helped stage the abduction.</summary>
+        public const string TicketKeyThanks = "m15.banquet.guests.st01_ticket_thanks";
         /// <summary>Shen Li's question once the guests have set the scene.</summary>
         public const string SeatedShenBodyKey = "m15.banquet.body_seated";
 
@@ -39,6 +46,33 @@ namespace Rpg.Runtime
         /// through Cheng Wu's decision, they already came, or M15 has begun.
         /// </summary>
         public static bool TryArrive(Func<string, int> read, Action<string, int> write)
+        {
+            // Liu Ling's ticket comes by post for the anniversary, whether or
+            // not ST-05's couple come; both are saved before the roll call.
+            bool ticket = TrySendLiuLingTicket(read, write);
+            return TryArriveST05(read, write) || ticket;
+        }
+
+        /// <summary>
+        /// SCENE_SCRIPT_ST01 三·M15: while you are still in touch after the
+        /// second meeting (any theater choice but the public boycott), Liu
+        /// Ling posts a ticket signed with her stage name, and it arrives
+        /// for the anniversary. False (and nothing written) without that
+        /// meeting, after the boycott, once it has arrived, or once M15 began.
+        /// </summary>
+        public static bool TrySendLiuLingTicket(Func<string, int> read, Action<string, int> write)
+        {
+            if (read == null || write == null ||
+                ST01RegionalStoryFacts.HasOrphanedDownstreamFacts(read) ||
+                !ST01RegionalStoryFacts.TryRead(read, out ST01RegionalOutcome st01) ||
+                !st01.Theater.HasValue || st01.Theater.Value == ST01TheaterChoice.PublicBoycott ||
+                st01.Ticket == ST01TicketStatus.Delivered)
+                return false;
+            return ST01RegionalStoryFacts.TryMarkTicketSent(read, write) &&
+                ST01RegionalStoryFacts.TryMarkTicketDelivered(read, write);
+        }
+
+        private static bool TryArriveST05(Func<string, int> read, Action<string, int> write)
         {
             if (read == null || write == null ||
                 ST05TwoDoorsFacts.HasOrphanedDownstreamFacts(read) ||
@@ -59,7 +93,29 @@ namespace Rpg.Runtime
         /// who came for the anniversary, or Tao Ji and Xiaoman.
         /// </summary>
         public static bool Seated(Func<string, int> read) =>
-            ST05CoupleSeated(read) || TaoJiSeated(read);
+            ST05CoupleSeated(read) || TaoJiSeated(read) || LiuLingTicketArrived(read);
+
+        /// <summary>Liu Ling's ticket reached you for the anniversary.</summary>
+        public static bool LiuLingTicketArrived(Func<string, int> read) =>
+            read != null &&
+            ST01RegionalStoryFacts.TryRead(read, out ST01RegionalOutcome st01) &&
+            st01.ShowM15Ticket;
+
+        /// <summary>The ticket's line, worded by what Liu Ling wrote on it.</summary>
+        public static string TicketKey(Func<string, int> read)
+        {
+            if (!ST01RegionalStoryFacts.TryRead(read, out ST01RegionalOutcome st01))
+                return TicketKeyGeneral;
+            switch (st01.M15TicketInscription)
+            {
+                case ST01TicketInscription.WelcomeToWatch:
+                    return TicketKeyWelcome;
+                case ST01TicketInscription.ThanksForHelping:
+                    return TicketKeyThanks;
+                default:
+                    return TicketKeyGeneral;
+            }
+        }
 
         /// <summary>True once ST-05's couple came for the anniversary.</summary>
         public static bool ST05CoupleSeated(Func<string, int> read) =>
@@ -98,11 +154,16 @@ namespace Rpg.Runtime
                 : ST05TwoDoorsFacts.TryRead(read, out ST05TwoDoorsOutcome? st05) &&
                     st05.HasValue && st05.Value.ShowM15LetterInsteadOfCheng
                     ? AwayBodyKey : TogetherBodyKey;
-            if (!TaoJiSeated(read))
-                return first;
-            bool coverUp = ST06TaoJiHomecomingFacts.TryRead(read, out ST06HomecomingRecord? st06) &&
-                st06.HasValue && st06.Value.HasUnremediatedCoverUpTrustLoss;
-            return RpgStoryChoiceCardView.JoinBodyKeys(first, coverUp ? TaoJiCoverUpKey : TaoJiKey);
+            var keys = new System.Collections.Generic.List<string> { first };
+            if (LiuLingTicketArrived(read))
+                keys.Add(TicketKey(read));
+            if (TaoJiSeated(read))
+            {
+                bool coverUp = ST06TaoJiHomecomingFacts.TryRead(read, out ST06HomecomingRecord? st06) &&
+                    st06.HasValue && st06.Value.HasUnremediatedCoverUpTrustLoss;
+                keys.Add(coverUp ? TaoJiCoverUpKey : TaoJiKey);
+            }
+            return keys.Count == 1 ? first : RpgStoryChoiceCardView.JoinBodyKeys(keys.ToArray());
         }
     }
 }

@@ -12110,6 +12110,18 @@ MonoBehaviour:
     m_Localized: "程午还在外地测绘。郁禾隔一阵就寄一回面包，院子里钉着一张两个人分在两地的家务表。"
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955270363
+    m_Localized: "有人递给你一张戏票，署着柳翎自己取的艺名。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270364
+    m_Localized: "有人递给你一张戏票，署着柳翎自己取的艺名，票上写着“欢迎来看”。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270365
+    m_Localized: "有人递给你一张戏票，署着柳翎自己取的艺名，票上写着“我欠你一句谢谢”。"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

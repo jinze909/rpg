@@ -12114,6 +12114,18 @@ MonoBehaviour:
     m_Localized: "Cheng Wu is still away on his survey. Yu He sends him bread by post when she can, and a chore chart for two people in two places is pinned up in the courtyard."
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955270363
+    m_Localized: "Someone hands you a theater ticket, signed with the stage name Liu Ling chose for herself."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270364
+    m_Localized: "Someone hands you a theater ticket, signed with the stage name Liu Ling chose for herself. On it: \"Come and watch.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270365
+    m_Localized: "Someone hands you a theater ticket, signed with the stage name Liu Ling chose for herself. On it: \"I owe you a thank-you.\""
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
