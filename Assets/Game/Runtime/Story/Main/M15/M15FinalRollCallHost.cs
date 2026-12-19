@@ -97,11 +97,13 @@ namespace Rpg.Runtime
             bool sealedTruth = bridgeTruthSealed();
             string customName = xiaoqiCustomName?.Invoke();
             bool showStone = ShowZhonglingStoneOnMonument;
+            int taoJiEarlierAnswers = M15FinalRollCallSession.CountTaoJiEarlierAnswers(getInt);
             if (getInt(M05LandingFacts.ArrivalSequenceKey) != arrivalSequence ||
                 disposed || parent == null)
                 return false;
 
-            session = new M15FinalRollCallSession(sealedTruth, consentedCount, customName);
+            session = new M15FinalRollCallSession(
+                sealedTruth, consentedCount, customName, taoJiEarlierAnswers);
             openedArrivalSequence = arrivalSequence;
             activeView = new M15FinalRollCallView(
                 parent, session, HandleRollCallSubmitted, showStone, HandleEndingDismissed);
