@@ -151,7 +151,10 @@ namespace Rpg.Runtime
         {
             if (art == null) yield break;
             yield return new Figure("Registry clerk", art.HarborRepairer, new Vector2(16f, 19.6f), Vector2Int.down);
-            yield return new Figure("Ruiya", art.SeranLetterCarrier, new Vector2(18.2f, 18.4f), Vector2Int.left);
+            // PLACEHOLDER (ART_REVIEW_REQUIRED): Ruiya, the fish-market
+            // bookkeeper, borrows the evacuee hugging a bundle (her ledgers)
+            // so she never shares Liu Ling's look at the theater door.
+            yield return new Figure("Ruiya", art.WhitewaterRetreatCook, new Vector2(18.2f, 18.4f), Vector2Int.left);
             yield return new Figure("Yi Lei", art.M00MemorialWoman, new Vector2(27.3f, 17.4f), Vector2Int.left,
                 shown: () => !yiLeiAtWindow());
             yield return new Figure("Yi Lei at the window", art.M00MemorialWoman, new Vector2(20.5f, 19.7f),
