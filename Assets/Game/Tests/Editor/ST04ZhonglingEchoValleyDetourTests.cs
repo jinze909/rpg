@@ -233,6 +233,12 @@ namespace Rpg.Tests.Editor
         [Test]
         public void OnTheRoadTheBeastsAreFoughtAndFallingBackWritesNothing()
         {
+            // Earlier PlayMode tests leave Bootstrap.unity open with an
+            // OrkPartyBridge; start from an empty scene so the skirmish is
+            // genuinely unavailable here.
+            EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            previousEventSystems.Clear();
+            root = new GameObject("ST04 Zhongling road tests");
             using (ST04ZhonglingRoadVisit visit = NewVisit())
             {
                 ReadTheRoad(visit);
@@ -258,6 +264,7 @@ namespace Rpg.Tests.Editor
                 ST04BeastFight fight = visit.Host.ActiveBeastFight;
                 Assert.That(fight, Is.Not.Null, "Penning them in is fought, not taken on credit.");
                 Assert.That(fight.Handling, Is.EqualTo(ST04BeastHandling.ContainedAwayFromClosedRoad));
+                Assert.That(fight.Runner.Phase, Is.EqualTo(RpgSkirmishPhase.Unavailable));
                 Assert.That(view.BeastFightActive, Is.True);
                 Assert.That(view.Session.Phase, Is.EqualTo(ST04EchoValleyPhase.HandleBeasts));
                 Assert.That(written, Is.Empty, "Nothing is saved while the fight is on.");
@@ -276,12 +283,10 @@ namespace Rpg.Tests.Editor
         [UnityTest]
         public IEnumerator WalkingTheZhonglingRoadIntoTheValleySettlesTheLongRoad()
         {
-            EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            // The beasts are fought in ORK, so the road runs in Bootstrap.
+            EditorSceneManager.OpenScene("Assets/Game/Scenes/Bootstrap.unity", OpenSceneMode.Single);
             yield return new EnterPlayMode(expectDomainReload: true);
             yield return null;
-            // The beasts are fought in ORK, so the road runs in Bootstrap.
-            EditorSceneManager.LoadSceneInPlayMode("Assets/Game/Scenes/Bootstrap.unity",
-                new UnityEngine.SceneManagement.LoadSceneParameters(UnityEngine.SceneManagement.LoadSceneMode.Single));
             double deadline = UnityEditor.EditorApplication.timeSinceStartup + 30;
             while ((!GamingIsLove.Makinom.Maki.Initialized || !GamingIsLove.ORKFramework.ORK.Initialized) &&
                    UnityEditor.EditorApplication.timeSinceStartup < deadline)
@@ -398,6 +403,9 @@ namespace Rpg.Tests.Editor
                 yield return RC05MountainSkirmishTests.WaitFor(() => fight.View.Commands[0].gameObject.activeSelf, 5,
                     "the first commands", runner);
                 Assert.That(view.Panel.gameObject.activeInHierarchy, Is.False, "The fight replaces the valley panel.");
+                fight.View.LayoutForViewportAspect(16f / 9f);
+                fight.View.Refresh();
+                Canvas.ForceUpdateCanvases();
                 RpgFrameCapture.CaptureOverlayCanvasAt(fight.View.Panel.GetComponentInParent<Canvas>(),
                     "st04-zhongling-beast-fight-zh-960x540", 960, 540);
                 yield return RC05MountainSkirmishTests.Fight(runner,
