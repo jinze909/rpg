@@ -133,6 +133,80 @@ namespace Rpg.Tests.Editor
             }
         }
 
+        [Test]
+        public void PagerRewrapsOnCanvasResizeWhenTheSamePageStillFits()
+        {
+            var root = new GameObject("Page resize fixture", typeof(RectTransform), typeof(Canvas));
+            try
+            {
+                Canvas canvas = root.GetComponent<Canvas>();
+                var text = new GameObject("dialogue", typeof(RectTransform), typeof(CanvasRenderer), typeof(Text))
+                    .GetComponent<Text>();
+                text.transform.SetParent(root.transform, false);
+                text.font = RpgUiLocalization.UiFontOr(Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf"));
+                text.fontSize = 17;
+                const string body = "甲乙丙丁，戊己庚辛。甲乙丙丁，戊己庚辛。";
+                const float height = 240f;
+                text.text = body;
+                text.rectTransform.sizeDelta = new Vector2(120f, height);
+                var pager = RpgDialoguePager.Attach(text);
+                var generator = new TextGenerator();
+                bool foundDifferentWrap = false;
+                for (float scale = 0.55f; scale <= 1.45f && !foundDifferentWrap; scale += 0.1f)
+                {
+                    for (int width = 65; width <= 155; width++)
+                    {
+                        // Reproduce a resize without changing the dialogue
+                        // content or its box in reference canvas units.
+                        canvas.scaleFactor = 1f;
+                        text.rectTransform.sizeDelta = new Vector2(width, height);
+                        Canvas.ForceUpdateCanvases();
+                        pager.RevealPage();
+                        string before = pager.PageText.text;
+                        canvas.scaleFactor = scale;
+                        Canvas.ForceUpdateCanvases();
+                        var actual = pager.PageText.GetGenerationSettings(pager.PageText.rectTransform.rect.size);
+                        actual.verticalOverflow = VerticalWrapMode.Overflow;
+                        actual.resizeTextForBestFit = false;
+                        string expected = RpgDialoguePager.WrapChineseKinsoku(body, generator, actual);
+                        if (expected == before)
+                            continue;
+                        generator.Populate(before, actual);
+                        bool badBefore = false;
+                        for (int n = 1; n < generator.lineCount; n++)
+                        {
+                            int start = generator.lines[n].startCharIdx;
+                            if (start > 0 && start < before.Length && "，。".IndexOf(before[start]) >= 0)
+                                badBefore = true;
+                        }
+                        if (!badBefore)
+                            continue;
+                        pager.RevealPage();
+                        Assert.That(pager.CurrentPage, Is.EqualTo(body));
+                        Assert.That(pager.PageCount, Is.EqualTo(1));
+                        Assert.That(pager.PageText.text, Is.EqualTo(expected));
+                        Assert.That(pager.PageText.text.Replace("\n", ""), Is.EqualTo(body));
+                        Assert.That(pager.PageText.preferredHeight,
+                            Is.LessThanOrEqualTo(pager.PageText.rectTransform.rect.height + 0.5f));
+                        generator.Populate(pager.PageText.text, actual);
+                        for (int n = 1; n < generator.lineCount; n++)
+                        {
+                            int start = generator.lines[n].startCharIdx;
+                            if (start > 0 && start < expected.Length)
+                                Assert.That("，。".IndexOf(expected[start]), Is.LessThan(0));
+                        }
+                        foundDifferentWrap = true;
+                        break;
+                    }
+                }
+                Assert.That(foundDifferentWrap, Is.True, "Exercise an actual comma-at-start reproduction.");
+            }
+            finally
+            {
+                Object.DestroyImmediate(root);
+            }
+        }
+
         // The ST-03 word card from Zhongling showed "，" at the start of its
         // second line at 960x540: the card had wrapped at one canvas scale
         // and was drawn at another. Whatever scale the canvas settles at,
