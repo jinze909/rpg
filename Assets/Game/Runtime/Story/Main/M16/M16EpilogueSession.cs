@@ -87,6 +87,12 @@ namespace Rpg.Runtime
         public M07RusFate? RusFate { get; private set; }
         /// <summary>M07 handed Yida to the inspector, so his testimony is in the file.</summary>
         public bool YidaTestimonyInFile { get; private set; }
+        /// <summary>
+        /// SCENE_SCRIPT_M16 一·陆钧: how M14 route A settled Lu Jun at the
+        /// pass; NotSettledInRouteA when another route was taken or M14 is
+        /// not saved.
+        /// </summary>
+        public M14LuJunDisposition LuJunDisposition { get; private set; }
         public M16QiQueCupChoice QiQueCupChoice { get; private set; }
         /// <summary>
         /// At the warehouse with the cup in your bag and nothing decided yet;
@@ -209,6 +215,8 @@ namespace Rpg.Runtime
             session.HanQiaoLostHisSeat =
                 M10AssemblyFacts.TryRead(getInt, out M10AssemblyRecord? m10) &&
                 m10.HasValue && m10.Value.ExposedHanQiaoPublicly;
+            if (M14FinalPassageFacts.TryRead(getInt, out M14FinalPassageRecord? m14) && m14.HasValue)
+                session.LuJunDisposition = m14.Value.LuJunDisposition;
             if (M07ExtractionFacts.TryRead(getInt, out M07ExtractionRecord? m07) && m07.HasValue)
             {
                 session.RusFate = m07.Value.RusFate;

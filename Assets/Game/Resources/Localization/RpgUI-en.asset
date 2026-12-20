@@ -12735,30 +12735,42 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270518
-    m_Localized: "Read the letter from Meng Hui and Sang Jing"
+    m_Localized: " Lu Jun's pile is thicker. He handed over the pass and left with the people who chose to stay with him. The conscription orders, the boats he held, the tickets he took: page by page, it has all been kept."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270519
-    m_Localized: "A letter from Zhongling, signed by Meng Hui and Sang Jing together.\nInside is a copy of the board at the pass: every error in her father's old survey and her own, corrected one by one, with her name signed below."
+    m_Localized: " Lu Jun's pile is thicker. He was relieved of command at the pass. The conscription orders, the boats he held, the tickets he took: page by page, it has all been kept."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270520
-    m_Localized: "\nThe short road is open again, and the post stall sells hot tea and flatbread once more. Half the rain wall has fallen."
+    m_Localized: " Lu Jun's pile is thicker. He was held at the pass and is waiting for his hearing. The conscription orders, the boats he held, the tickets he took: page by page, it has all been kept."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270521
-    m_Localized: "\nThe long road over the ridge is finished: dearer than the old one, and safer. At the end Sang Jing reckons up what the long way costs each year in labor and materials."
+    m_Localized: "Read the letter from Meng Hui and Sang Jing"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270522
-    m_Localized: "\nThe haul road is closed for good. The device stands whole, and the ruin is open to a few. No stone comes down the mountain now, and the letter does not say when it will."
+    m_Localized: "A letter from Zhongling, signed by Meng Hui and Sang Jing together.\nInside is a copy of the board at the pass: every error in her father's old survey and her own, corrected one by one, with her name signed below."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270523
-    m_Localized: "\nThe haul road is closed for good. The device stands whole, and the ruin is open to a few. The stonecutters work another quarry now, and its haul route is settled."
+    m_Localized: "\nThe short road is open again, and the post stall sells hot tea and flatbread once more. Half the rain wall has fallen."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270524
+    m_Localized: "\nThe long road over the ridge is finished: dearer than the old one, and safer. At the end Sang Jing reckons up what the long way costs each year in labor and materials."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270525
+    m_Localized: "\nThe haul road is closed for good. The device stands whole, and the ruin is open to a few. No stone comes down the mountain now, and the letter does not say when it will."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270526
+    m_Localized: "\nThe haul road is closed for good. The device stands whole, and the ruin is open to a few. The stonecutters work another quarry now, and its haul route is settled."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270527
     m_Localized: "\nThey took Linchao's stone order, and the stone has reached Linchao."
     m_Metadata:
       m_Items: []
