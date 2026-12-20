@@ -16,7 +16,8 @@ namespace Rpg.Runtime
     /// warehouse at the far east end. Liu Ling's sprite (as on the White
     /// Reed road) appears at the stage door once the rehearsal is seen.
     /// On the house row, the courtyard gate of doors 17 and 18 (ST-05),
-    /// with Yu He and Cheng Wu at their doors.
+    /// with Yu He and Cheng Wu at their doors. M16 route C walks the same
+    /// quay a year on: its cast is whoever the save puts in Jingwan.
     /// </summary>
     internal sealed class RpgJingwanQuayPlace : RpgCampaignPlace
     {
@@ -48,18 +49,29 @@ namespace Rpg.Runtime
         private readonly Func<bool> yiLeiAtWindow;
         private readonly Func<bool> pairAtShack;
         private readonly Func<bool> chengWuAway;
+        private readonly Func<bool> shiLengShown;
+        private readonly Func<bool> oldWomanAtWindow;
+        private readonly bool m16;
 
         /// <param name="yiLeiAtWindow">Yi Lei has left the bench for the intake window (RC-02).</param>
         /// <param name="pairAtShack">Shi Leng and the old woman were sent home to the shack.</param>
         /// <param name="chengWuAway">Cheng Wu took the survey job (ST-05) and is gone.</param>
+        /// <param name="shiLengShown">Shi Leng is in Jingwan at all (default: yes, as in M10).</param>
+        /// <param name="oldWomanAtWindow">The old woman sits outside the intake window
+        /// (default: until the pair is sent home, as in M10).</param>
+        /// <param name="m16">A year on (M16 route C): Ruiya, Yi Lei and Qi Que are in Linchao.</param>
         public RpgJingwanQuayPlace(Func<string> directionKey, Func<bool> liuLingAtStageDoor = null,
-            Func<bool> yiLeiAtWindow = null, Func<bool> pairAtShack = null, Func<bool> chengWuAway = null)
+            Func<bool> yiLeiAtWindow = null, Func<bool> pairAtShack = null, Func<bool> chengWuAway = null,
+            Func<bool> shiLengShown = null, Func<bool> oldWomanAtWindow = null, bool m16 = false)
         {
             this.chengWuAway = chengWuAway ?? (() => false);
             this.directionKey = directionKey;
             this.liuLingAtStageDoor = liuLingAtStageDoor ?? (() => false);
             this.yiLeiAtWindow = yiLeiAtWindow ?? (() => false);
             this.pairAtShack = pairAtShack ?? (() => false);
+            this.shiLengShown = shiLengShown ?? (() => true);
+            this.oldWomanAtWindow = oldWomanAtWindow ?? (() => !this.pairAtShack());
+            this.m16 = m16;
         }
 
         public override string WorldName => "Jingwan quay";
@@ -151,25 +163,30 @@ namespace Rpg.Runtime
         {
             if (art == null) yield break;
             yield return new Figure("Registry clerk", art.HarborRepairer, new Vector2(16f, 19.6f), Vector2Int.down);
+            // A year on (M16) Ruiya, Yi Lei and Qi Que are in Linchao.
+            Func<bool> inM10 = () => !m16;
             // PLACEHOLDER (ART_REVIEW_REQUIRED): Ruiya, the fish-market
             // bookkeeper, borrows the evacuee hugging a bundle (her ledgers)
             // so she never shares Liu Ling's look at the theater door.
-            yield return new Figure("Ruiya", art.WhitewaterRetreatCook, new Vector2(18.2f, 18.4f), Vector2Int.left);
+            yield return new Figure("Ruiya", art.WhitewaterRetreatCook, new Vector2(18.2f, 18.4f), Vector2Int.left,
+                shown: inM10);
             yield return new Figure("Yi Lei", art.M00MemorialWoman, new Vector2(27.3f, 17.4f), Vector2Int.left,
-                shown: () => !yiLeiAtWindow());
+                shown: () => !m16 && !yiLeiAtWindow());
             yield return new Figure("Yi Lei at the window", art.M00MemorialWoman, new Vector2(20.5f, 19.7f),
-                Vector2Int.down, shown: yiLeiAtWindow);
+                Vector2Int.down, shown: () => !m16 && yiLeiAtWindow());
             yield return new Figure("Shi Leng", art.M03VeteranTidalGuide, new Vector2(20.4f, 18.2f), Vector2Int.up,
-                shown: () => !pairAtShack());
+                shown: () => shiLengShown() && !pairAtShack());
             yield return new Figure("Old woman", art.JiangAunt, new Vector2(21.3f, 18.0f), Vector2Int.up,
-                shown: () => !pairAtShack());
+                shown: oldWomanAtWindow);
             yield return new Figure("Shi Leng at the shack", art.M03VeteranTidalGuide, new Vector2(41.6f, 14.2f),
-                Vector2Int.down, shown: pairAtShack);
+                Vector2Int.down, shown: () => shiLengShown() && pairAtShack());
             // ST-05: Yu He by her oven, Cheng Wu at his window (borrowed sprites).
-            yield return new Figure("Yu He", art.FerryGuideIdle, new Vector2(26.6f, 19.7f), Vector2Int.down);
+            // PLACEHOLDER (ART_REVIEW_REQUIRED): Yu He borrows the M00 veteran,
+            // a look no one else wears on this quay; never the hero's own.
+            yield return new Figure("Yu He", art.M00Veteran, new Vector2(26.6f, 19.7f), Vector2Int.down);
             yield return new Figure("Cheng Wu", art.M03VeteranForwardLookout, new Vector2(28.4f, 19.7f),
                 Vector2Int.down, shown: () => !chengWuAway());
-            yield return new Figure("Qi Que", art.QiQue, new Vector2(33.4f, 18.4f), Vector2Int.left);
+            yield return new Figure("Qi Que", art.QiQue, new Vector2(33.4f, 18.4f), Vector2Int.left, shown: inM10);
             yield return new Figure("Old boatman", art.OuterHarborFisher, new Vector2(10.5f, 17.6f), Vector2Int.up);
             yield return new Figure("Old boatman 2", art.M03VeteranNetMender, new Vector2(11.6f, 17.2f), Vector2Int.left);
             yield return new Figure("Warehouse owner", art.MiningFamilySaltVendor, new Vector2(43.6f, 19.5f), Vector2Int.down);
