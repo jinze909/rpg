@@ -2857,9 +2857,10 @@ namespace Rpg.Tests.Editor
                 // The same moment on an upright 320x800 phone (its 960x2400
                 // logical canvas: the HUD lays out and scales for that shape).
                 CaptureBridgeBattle(stage, bridge, hud, name + "-zh-portrait", 960, 2400);
-                float chineseShortLens = NeedsShortPortraitBattleEvidence(name)
-                    ? CaptureShortPortraitBattle(stage, bridge, hud, name + "-zh-320x568")
-                    : float.NaN;
+                float chineseShortLens = float.NaN;
+                if (NeedsShortPortraitBattleEvidence(name))
+                    yield return CaptureShortPortraitBattle(stage, bridge, hud, name + "-zh-320x568",
+                        lens => chineseShortLens = lens);
                 RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                 yield return null;
                 yield return null;
@@ -2867,7 +2868,9 @@ namespace Rpg.Tests.Editor
                 CaptureBridgeBattle(stage, bridge, hud, name + "-en-portrait", 960, 2400);
                 if (NeedsShortPortraitBattleEvidence(name))
                 {
-                    float englishShortLens = CaptureShortPortraitBattle(stage, bridge, hud, name + "-en-320x568");
+                    float englishShortLens = float.NaN;
+                    yield return CaptureShortPortraitBattle(stage, bridge, hud, name + "-en-320x568",
+                        lens => englishShortLens = lens);
                     if (!float.IsNaN(chineseShortLens))
                         Assert.That(englishShortLens, Is.EqualTo(chineseShortLens).Within(0.01f),
                             "A language change must not alter the live 320x568 battle camera lens.");
@@ -2882,11 +2885,11 @@ namespace Rpg.Tests.Editor
         private static bool NeedsShortPortraitBattleEvidence(string stage) =>
             stage == "s00-tutorial-t1-intents" || stage == "s00-tutorial-t4-steady-sway";
 
-        private static float CaptureShortPortraitBattle(WhitewaterPrelude stage, Canvas bridge, Canvas hud,
-            string name)
+        private static IEnumerator CaptureShortPortraitBattle(WhitewaterPrelude stage, Canvas bridge, Canvas hud,
+            string name, Action<float> receiveLens)
         {
             if (SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.Null)
-                return float.NaN;
+                yield break;
             const int width = 320;
             const int height = 568;
             RpgStageWorld world = stage.CrossingWorld;
@@ -2928,8 +2931,19 @@ namespace Rpg.Tests.Editor
                 camera.Render();
                 Debug.Log($"S00 portrait pixel warm-up {name}: target={width}x{height}, " +
                     $"pixelLens={pixelPerfect.orthographicSize:R}, reference={pixelPerfect.refResolutionX}x{pixelPerfect.refResolutionY}");
+                int warmedFrame = Time.frameCount;
+                // A camera already evaluated by Cinemachine this frame will
+                // retain its previous state even if the target has changed.
+                // Keep the probe target alive, then tick on the next frame.
+                yield return null;
+                Assert.That(Time.frameCount, Is.GreaterThan(warmedFrame));
+                layout.Invoke(defence, new object[] { (float)width / height });
+                world.CutCameraToFocus();
                 brain.ManualUpdate();
-                Debug.Log($"S00 short probe {name}: lens={camera.orthographicSize:R}, position={camera.transform.position}");
+                var activeCamera = brain.ActiveVirtualCamera;
+                float stateLens = activeCamera != null ? activeCamera.State.Lens.OrthographicSize : float.NaN;
+                Debug.Log($"S00 short probe {name}: warmFrame={warmedFrame}, tickFrame={Time.frameCount}, " +
+                    $"virtualLens={stateLens:R}, lens={camera.orthographicSize:R}, position={camera.transform.position}");
                 defence.RefreshIntentMarkers();
                 float evidenceLens = float.NaN;
                 RpgFrameCapture.CaptureWorldWithNativePixelCrop(world, name, width, height,
@@ -2951,7 +2965,7 @@ namespace Rpg.Tests.Editor
                                 Is.True, $"Figure {i} leaves native capture {name}: {figures[i]}.");
                         AssertIntentPlatesInFrame(defence, hud, width, height);
                     }, overlayCanvas: hud);
-                return evidenceLens;
+                receiveLens(evidenceLens);
             }
             finally
             {
