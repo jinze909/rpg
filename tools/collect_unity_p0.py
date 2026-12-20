@@ -227,7 +227,8 @@ M07_PIER_BATTLE_FRAMES = tuple(
 # the ending).
 ST04_ZHONGLING_FRAMES = tuple(
     (f"st04-zhongling-{stage}-960x540.png", 960, 540)
-    for stage in ("word-zh", "road-zh", "cart-zh", "mouth-zh", "sluice-zh", "ending-zh", "ending-en")
+    for stage in ("word-zh", "road-zh", "cart-zh", "mouth-zh", "beast-fight-zh", "sluice-zh", "ending-zh",
+                  "ending-en")
 )
 CAMPAIGN_MAP_FRAMES = (CAMPAIGN_MAP_FRAMES + M10_JINGWAN_FRAMES + M16_JINGWAN_FRAMES + RC03_BAIJI_FRAMES +
                        RC04_REEF_FRAMES + RC04_BEAST_FRAMES + ST02_LUTING_FRAMES + ST03_ZHONGLING_FRAMES +
