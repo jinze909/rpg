@@ -230,6 +230,7 @@ namespace Rpg.Runtime
                 M06RescuePlanFacts.TryResetForNewVoyage(setInt) &&
                 M07ExtractionFacts.TryResetForNewVoyage(setInt) &&
                 M08DockTruthFacts.TryResetForNewVoyage(setInt) &&
+                M08CourtyardDinnerFacts.TryResetForNewVoyage(setInt) &&
                 M08FirstWorldNoticeFacts.TryResetForNewVoyage(setInt) &&
                 M08WorkshopDepositFacts.TryResetForNewVoyage(setInt) &&
                 M09BerthTableFacts.TryResetForNewVoyage(setInt) &&

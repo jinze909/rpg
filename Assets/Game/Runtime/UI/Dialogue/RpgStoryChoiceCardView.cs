@@ -171,7 +171,7 @@ namespace Rpg.Runtime
             layoutAspect = aspect;
             RpgUiTheme.ApplyViewportAspectScale(panel, aspect);
             bool portrait = aspect <= 0.60f;
-            bool largeTargets = portrait && largePortraitChoiceTargets && shown > 1;
+            bool largeTargets = portrait && largePortraitChoiceTargets && (shown > 1 || (shown == 1 && buttons.Length == 1));
             // The 9:16 three-choice stack needs a small optical lift for
             // the middle label. Keep the button and its focus target fixed;
             // the taller portrait and landscape layouts retain their center.

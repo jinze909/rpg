@@ -12847,6 +12847,58 @@ MonoBehaviour:
     m_Key: m15.final_roll_call.answer.han_third_call
     m_Metadata:
       m_Items: []
+  - m_Id: 5727850317242222
+    m_Key: m08.courtyard_dinner.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8556861621450053
+    m_Key: m08.courtyard_dinner.table
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6263369239408112
+    m_Key: m08.courtyard_dinner.table_tao_ji
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7485179666204914
+    m_Key: m08.courtyard_dinner.table_others
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8345658907386375
+    m_Key: m08.courtyard_dinner.oranges
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8864589292819017
+    m_Key: m08.courtyard_dinner.choice.offer_names
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6889822536473519
+    m_Key: m08.courtyard_dinner.choice.no_rush
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5038907264748505
+    m_Key: m08.courtyard_dinner.after.names
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5522721926517564
+    m_Key: m08.courtyard_dinner.after.no_rush
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8902192887601673
+    m_Key: m08.courtyard_dinner.olin
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8808914724710302
+    m_Key: m08.courtyard_dinner.family_letter
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5879502671384246
+    m_Key: m08.courtyard_dinner.lu_jun
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8386367522917059
+    m_Key: m08.courtyard_dinner.choice.finish
+    m_Metadata:
+      m_Items: []
   - m_Id: 5731687920430872
     m_Key: m15.final_roll_call.rollcall.third_squad
     m_Metadata:

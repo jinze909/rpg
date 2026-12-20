@@ -89,6 +89,24 @@ namespace Rpg.Tests.Editor
             key => values.TryGetValue(key, out int value) ? value : 0;
 
         /// <summary>A save whose voyage home closed its roster (M07 done), optionally with the M08 deposit paid.</summary>
+        // SCENE_SCRIPT_M08 一·小院饭桌: once the workshop is paid the courtyard
+        // supper opens before night falls; read it, answer Xiaoqi, finish it.
+        internal static void EatCourtyardDinner(M06MineCampSceneHost host,
+            M08XiaoqiNameAdvice answer = M08XiaoqiNameAdvice.OfferedSomeNames)
+        {
+            host.Tick(0.016f);
+            M08CourtyardDinnerView dinner = host.ActiveCourtyardDinner;
+            Assert.That(dinner, Is.Not.Null, "The courtyard supper comes before night falls.");
+            Assert.That(host.ActiveNightTown.Phase, Is.EqualTo(M08NightTownPhase.Backdrop),
+                "Night waits for the supper.");
+            dinner.Pager.FinishAll();
+            (answer == M08XiaoqiNameAdvice.NoRush ? dinner.NoRushButton : dinner.OfferNamesButton).onClick.Invoke();
+            Assert.That(dinner.Answer, Is.EqualTo(answer));
+            dinner.Pager.FinishAll();
+            dinner.FinishButton.onClick.Invoke();
+            Assert.That(host.ActiveCourtyardDinner, Is.Null);
+        }
+
         internal static Dictionary<string, int> SeedAfterVoyage(bool payDeposit,
             M07LiangChoice liang = M07LiangChoice.StayOnIsland)
         {
@@ -746,6 +764,7 @@ namespace Rpg.Tests.Editor
 
                 CompleteM08Winch(workshop);
                 workshop.FinishButton.onClick.Invoke();
+                EatCourtyardDinner(host);
                 Assert.That(M08WorkshopDepositFacts.TryRead(read, out bool paid) && paid, Is.True);
                 host.Tick(0.016f);
                 Assert.That(host.ActiveNightTown, Is.SameAs(town));
@@ -1102,6 +1121,7 @@ namespace Rpg.Tests.Editor
                 M08FirstWinchOrderView workshop = host.ActiveCampaignEntry.MidgameHub.ActiveWorkshopHost.ActiveView;
                 CompleteM08Winch(workshop);
                 workshop.FinishButton.onClick.Invoke();
+                EatCourtyardDinner(host);
                 Assert.That(M08WorkshopDepositFacts.TryRead(read, out bool paid) && paid, Is.True);
                 int writesAfterDeposit = written.Count;
                 Vector2 standing = town.Walk.WalkerPosition;
@@ -1268,6 +1288,7 @@ namespace Rpg.Tests.Editor
                 M08FirstWinchOrderView workshop = host.ActiveCampaignEntry.MidgameHub.ActiveWorkshopHost.ActiveView;
                 CompleteM08Winch(workshop);
                 workshop.FinishButton.onClick.Invoke();
+                EatCourtyardDinner(host);
                 host.Tick(0.016f);
                 Assert.That(town.IsInCurtain, Is.True);
                 director.StepTransition(0.016f);
